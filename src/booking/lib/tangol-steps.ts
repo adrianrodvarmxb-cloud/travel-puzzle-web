@@ -78,7 +78,8 @@ const entero = (v: string | undefined, min: number, max: number): number | undef
   return n >= min && n <= max ? n : undefined;
 };
 const cubre = (r: { validFrom: string | null; validTo: string | null }, date: string) => (!r.validFrom || date >= r.validFrom) && (!r.validTo || date <= r.validTo);
-const enRango = (r: { paxFrom: number | null; paxTo: number | null }, pax: number) => (r.paxFrom === null || pax >= r.paxFrom) && (r.paxTo === null || pax <= r.paxTo);
+/** Rango de grupo: `PaxFrom`/`PaxTo` en null o 0 no limitan (Tangol manda 0 cuando la tarifa no distingue tamaño de grupo). */
+const enRango = (r: { paxFrom: number | null; paxTo: number | null }, pax: number) => (!r.paxFrom || r.paxFrom <= 0 || pax >= r.paxFrom) && (!r.paxTo || r.paxTo <= 0 || pax <= r.paxTo);
 
 /** Cadena de consulta de la página de reserva en orden fijo (paso, fecha, opcion, adultos, ninos, bebes). */
 // REQ-10959

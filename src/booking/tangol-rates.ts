@@ -17,10 +17,23 @@ export interface TangolRatesDeps {
   log: (donde: string, err: unknown) => void;
 }
 
-/** Llave distinta de la del calendario de la ficha (`rates:…:v1`, forma resumida): aquí viajan las tarifas completas. */
+/** Llave distinta de la del calendario de la ficha (`rates:…:v1`, forma resumida): aquí viajan las tarifas completas (v2: en USD). */
 // REQ-10959
 export function tangolRatesCacheKey(externalId: number): string {
-  return `rates:tangol:${externalId}:full:v1`;
+  return `rates:tangol:${externalId}:full:v2`;
+}
+
+/** Moneda de la tarifa de Tangol en el sitio (REQ-10510): la misma que pide el sync; con "0" Tangol contesta en ARS. */
+export const TANGOL_RATES_CURRENCY = "USD";
+
+/**
+ * Lo que se le pide a Tangol: la misma moneda que el sync (`DEFAULT_RATES_CURRENCY`, USD: el precio de la ficha y el
+ * aproximado en MXN salen de ahí; con "0" el preview contestó en ARS, 28-11-2026) y el idioma del catálogo ("0"),
+ * salvo que las variables digan otra cosa. Puro.
+ */
+// REQ-10959
+export function tangolRatesRequest(env: Pick<Env, "TANGOL_LANGUAGE_CODE" | "TANGOL_CURRENCY_CODE">, externalId: number): { tourId: number; languageCode: string; currency: string } {
+  return { tourId: externalId, languageCode: env.TANGOL_LANGUAGE_CODE?.trim() || "0", currency: env.TANGOL_CURRENCY_CODE?.trim() || TANGOL_RATES_CURRENCY };
 }
 
 // REQ-10959
@@ -55,7 +68,7 @@ export async function tangolRatesDeps(env: Env): Promise<TangolRatesDeps> {
   const api = config ? createTangolApi({ config, fetch }) : null;
   return {
     getRates: api
-      ? (externalId) => api.getTourRates({ tourId: externalId, languageCode: env.TANGOL_LANGUAGE_CODE ?? "1", currency: env.TANGOL_CURRENCY_CODE ?? "0" })
+      ? (externalId) => api.getTourRates(tangolRatesRequest(env, externalId))
       : null,
     cached: (key, load) => cached(cacheKey("reserva", { key }), POLICY.tourDetail, load),
     log: (donde, err) => console.error(donde, err instanceof Error ? err.message : err),

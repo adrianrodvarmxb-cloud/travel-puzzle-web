@@ -79,6 +79,12 @@ describe("REQ-10959: cotización por personas con la tarifa pública", () => {
     expect(tangolPeopleQuote(rates, { date: "2026-12-02", option: "A", adults: 3, children: 1, infants: 0 }).total).toBe(3 * 90 + 45);
   });
 
+  it("REQ-10959: PaxFrom/PaxTo en 0 o null no limitan el tamaño de grupo (así manda Tangol la tarifa sin rangos)", () => {
+    const sinRango: TangolRates = { ...rates, rates: [{ option: "B", currency: "USD", paxFrom: 0, paxTo: 0, rackAdult: 120, rackChild: null, rackInfant: null, validFrom: null, validTo: null }, { option: "A", currency: "USD", paxFrom: null, paxTo: null, rackAdult: 100, rackChild: 50, rackInfant: 0, validFrom: null, validTo: null }] };
+    expect(tangolPeopleQuote(sinRango, { date: "2026-12-02", option: "B", adults: 7, children: 0, infants: 0 }).total).toBe(840);
+    expect(tangolPeopleQuote(sinRango, { date: "2026-12-02", option: "A", adults: 1, children: 2, infants: 0 }).total).toBe(200);
+  });
+
   it("REQ-10959: sin tarifa de niño o de bebé para esa opción no se cotiza y se dice por qué (nunca se inventa un precio)", () => {
     const ninos = tangolPeopleQuote(rates, { date: "2026-12-02", option: "B", adults: 2, children: 1, infants: 0 });
     expect(ninos.ok).toBe(false);
