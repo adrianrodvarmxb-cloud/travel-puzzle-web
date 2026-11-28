@@ -105,6 +105,11 @@
       "/en/destinos",
       "/en/destinos/mx/ciudad-de-mexico"
     ],
+    "BOOKING_FLOW_UNICO_ENABLED": [
+      "/reservar/minitrekking-glaciar-perito-moreno",
+      "/reservar/minitrekking-glaciar-perito-moreno?paso=people",
+      "/en/reservar/minitrekking-glaciar-perito-moreno"
+    ],
     "TANGOL_ENABLED": [
       "/destinos/ar",
       "/destinos/ar/bariloche",

@@ -40,6 +40,21 @@ describe("páginas institucionales tras bandera", () => {
     expect(flaggedSmokePages(both, { BLOG_ENABLED: "true", BLOG_SHOW_DRAFTS: "true" }, {})).toEqual(["/blog"]);
   });
 
+  it("REQ-10959: una bandera en \"preview\" suma sus páginas solo cuando el humo corre contra un host de preview; en producción no", () => {
+    const flagged = { BOOKING_FLOW_UNICO_ENABLED: ["/reservar/tour-ejemplo"] };
+    expect(flaggedSmokePages(flagged, { BOOKING_FLOW_UNICO_ENABLED: "preview" }, {})).toEqual([]);
+    expect(flaggedSmokePages(flagged, { BOOKING_FLOW_UNICO_ENABLED: "preview" }, {}, { previewHost: false })).toEqual([]);
+    expect(flaggedSmokePages(flagged, { BOOKING_FLOW_UNICO_ENABLED: "preview" }, {}, { previewHost: true })).toEqual(["/reservar/tour-ejemplo"]);
+    expect(flaggedSmokePages(flagged, { BOOKING_FLOW_UNICO_ENABLED: "false" }, {}, { previewHost: true })).toEqual([]);
+    expect(flaggedSmokePages(flagged, { BOOKING_FLOW_UNICO_ENABLED: "true" }, {}, { previewHost: false })).toEqual(["/reservar/tour-ejemplo"]);
+  });
+
+  it("REQ-10959: tests/smoke/pages.json declara la página de reserva de un tour de Tangol bajo BOOKING_FLOW_UNICO_ENABLED y no en las fijas", () => {
+    const cfg = JSON.parse(readFileSync("tests/smoke/pages.json", "utf8")) as { fixed: string[]; flagged: Record<string, string[]> };
+    expect(cfg.fixed.some((p) => p.startsWith("/reservar/"))).toBe(false);
+    expect(cfg.flagged.BOOKING_FLOW_UNICO_ENABLED).toContain("/reservar/minitrekking-glaciar-perito-moreno");
+  });
+
   it("REQ-242: tests/smoke/pages.json declara /nosotros bajo su bandera y no en las fijas", () => {
     const cfg = JSON.parse(readFileSync("tests/smoke/pages.json", "utf8")) as { fixed: string[]; flagged: Record<string, string[]> };
     expect(cfg.fixed).not.toContain("/nosotros");
