@@ -12,6 +12,7 @@ import { discoverPages, flaggedDiscoverRules, isErrorScreen, isHydrationError, l
 import { hreflangContractFailures, parseLocaleHead } from "../i18n/lib/contract";
 import { evidenceSlug, firstDifference, loadFailed } from "../ops/lib/smoke-evidence";
 import { flaggedSmokePages, wranglerVars } from "../site/lib/pages";
+import { isPreviewHost } from "../ficha/lib/flags";
 import { fichaContractFailures, isFichaPath } from "../seo/lib/ficha-contract";
 import { blogSmokePaths } from "../blog/lib/seo";
 import { loadPosts } from "../blog/load";
@@ -52,7 +53,9 @@ const vars = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
 const blogOn = (process.env.BLOG_ENABLED ?? vars.BLOG_ENABLED) === "true";
 // REQ-1231 + REQ-1236: con PRIMERA_PIEZA encendida, las páginas de ciudad de las guías más recientes (hasta 5) son fijas.
 const guidesOn = (process.env.PRIMERA_PIEZA_ENABLED ?? vars.PRIMERA_PIEZA_ENABLED) === "true";
-const fixed = [...new Set([...config.fixed, ...flaggedSmokePages(config.flagged, vars, process.env), ...(blogOn ? blogSmokePaths(loadPosts()) : []), ...(guidesOn ? guideSmokePaths(loadGuides()) : [])])];
+// REQ-10959: contra un preview (`.workers.dev`), las banderas en "preview" también suman sus páginas.
+const previewHost = isPreviewHost(new URL(base).host);
+const fixed = [...new Set([...config.fixed, ...flaggedSmokePages(config.flagged, vars, process.env, { previewHost }), ...(blogOn ? blogSmokePaths(loadPosts()) : []), ...(guidesOn ? guideSmokePaths(loadGuides()) : [])])];
 // REQ-675: con LOCALE_URLS_ENABLED también se descubre una ficha en inglés.
 const discoverRules = [...config.discover, ...flaggedDiscoverRules(config, vars, process.env)];
 // REQ-676: el contrato de idioma lee el HTML como lo recibe un buscador.

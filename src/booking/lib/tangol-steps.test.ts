@@ -1,0 +1,143 @@
+// REQ-10959: pasos «fecha y horario» y «personas» de Tangol en el paso de reserva único. npx vitest run src/booking/lib/tangol-steps.test.ts
+import { describe, expect, it } from "vitest";
+import type { TangolRates } from "@/tangol/lib/schemas";
+import { tangolCalendar, tangolDateOptions, tangolPeopleQuote, tangolQuery, tangolSteps } from "./tangol-steps";
+
+/** Tarifas públicas como las deja `parseTourRates` (sin neto ni comisión). Dos opciones, dos rangos de grupo. */
+const rates: TangolRates = {
+  tourId: 2490,
+  currency: "USD",
+  discarded: 0,
+  options: [
+    { code: "A", description: "Salida de mañana", startTime: "08:00", minRate: null, hoursBooking: 24, hoursCancelation: 48, operationDaysRaw: "Lunes, Miércoles y Viernes" },
+    { code: "B", description: "Salida de tarde", startTime: "14:00", minRate: null, hoursBooking: 24, hoursCancelation: 48, operationDaysRaw: null },
+  ],
+  rates: [
+    { option: "A", currency: "USD", paxFrom: 1, paxTo: 3, rackAdult: 100, rackChild: 50, rackInfant: 0, validFrom: "2026-12-01", validTo: "2027-03-31" },
+    { option: "A", currency: "USD", paxFrom: 4, paxTo: 10, rackAdult: 90, rackChild: 45, rackInfant: 0, validFrom: "2026-12-01", validTo: "2027-03-31" },
+    { option: "B", currency: "USD", paxFrom: 1, paxTo: 10, rackAdult: 120, rackChild: null, rackInfant: null, validFrom: "2026-12-01", validTo: "2027-03-31" },
+  ],
+  blackouts: [{ from: "2026-12-24", to: "2026-12-25" }],
+};
+
+const now = new Date("2026-11-28T15:00:00Z");
+const today = "2026-11-28";
+const base = { rates, today, now, months: 3, lang: "es" as const, slug: "tour-ejemplo", ages: { childFrom: 3, childTo: 11 } };
+
+describe("REQ-10959: calendario de Tangol para elegir fecha", () => {
+  it("REQ-10959: solo se ofrecen los días con tarifa vigente, de operación de alguna opción, fuera de bloqueos y con la anticipación", () => {
+    const cal = tangolCalendar(rates, { today, now, months: 3 });
+    expect(cal).not.toBeNull();
+    const dias = new Map(cal!.months.flatMap((m) => m.days).map((d) => [d.date, d]));
+    expect(dias.get("2026-11-30")?.bookable).toBe(false); // antes de la vigencia (1-12)
+    expect(dias.get("2026-12-01")?.bookable).toBe(true); // martes: la opción B opera todos los días
+    expect(dias.get("2026-12-24")?.bookable).toBe(false); // bloqueo
+    expect(dias.get("2026-12-02")?.bookable).toBe(true); // miércoles: A y B
+    expect(cal!.currency).toBe("USD");
+    // El precio «desde» del día es la tarifa pública más baja; nunca un neto.
+    expect(dias.get("2026-12-02")?.from).toBe(90);
+    // Un martes solo opera B: el «desde» del día es el de B, no el de una opción que ese día no sale.
+    expect(dias.get("2026-12-01")?.from).toBe(120);
+  });
+
+  it("REQ-10959: sin ninguna fecha que se ofrezca en la ventana no hay calendario (nada de fachada vacía)", () => {
+    expect(tangolCalendar({ ...rates, blackouts: [{ from: "2026-11-01", to: "2027-12-31" }] }, { today, now, months: 3 })).toBeNull();
+  });
+});
+
+describe("REQ-10959: opciones y horarios del día elegido", () => {
+  it("REQ-10959: un martes solo sale la opción que opera ese día, con su horario y su precio público de adulto", () => {
+    const ops = tangolDateOptions(rates, "2026-12-01", { now });
+    expect(ops.map((o) => o.code)).toEqual(["B"]);
+    expect(ops[0]).toMatchObject({ name: "Salida de tarde", startTime: "14:00", adult: 120, currency: "USD" });
+  });
+
+  it("REQ-10959: un miércoles salen las dos; el precio de adulto es el más bajo de las tarifas vigentes de la opción", () => {
+    const ops = tangolDateOptions(rates, "2026-12-02", { now });
+    expect(ops.map((o) => o.code)).toEqual(["A", "B"]);
+    expect(ops[0].adult).toBe(90);
+  });
+
+  it("REQ-10959: con menos anticipación que `hoursBooking` o en bloqueo no sale ninguna opción", () => {
+    expect(tangolDateOptions(rates, "2026-12-01", { now: new Date("2026-12-01T10:00:00Z") })).toEqual([]);
+    expect(tangolDateOptions(rates, "2026-12-25", { now })).toEqual([]);
+  });
+});
+
+describe("REQ-10959: cotización por personas con la tarifa pública", () => {
+  it("REQ-10959: el total es tarifa pública × personas del rango de grupo que cubre al grupo (adultos + niños)", () => {
+    const q = tangolPeopleQuote(rates, { date: "2026-12-02", option: "A", adults: 2, children: 1, infants: 1 });
+    expect(q.ok).toBe(true);
+    expect(q.lines).toEqual([
+      { kind: "adult", count: 2, unit: 100, subtotal: 200 },
+      { kind: "child", count: 1, unit: 50, subtotal: 50 },
+      { kind: "infant", count: 1, unit: 0, subtotal: 0 },
+    ]);
+    expect(q.total).toBe(250);
+    expect(q.currency).toBe("USD");
+    // Grupo de 4 cae en el segundo rango.
+    expect(tangolPeopleQuote(rates, { date: "2026-12-02", option: "A", adults: 3, children: 1, infants: 0 }).total).toBe(3 * 90 + 45);
+  });
+
+  it("REQ-10959: PaxFrom/PaxTo en 0 o null no limitan el tamaño de grupo (así manda Tangol la tarifa sin rangos)", () => {
+    const sinRango: TangolRates = { ...rates, rates: [{ option: "B", currency: "USD", paxFrom: 0, paxTo: 0, rackAdult: 120, rackChild: null, rackInfant: null, validFrom: null, validTo: null }, { option: "A", currency: "USD", paxFrom: null, paxTo: null, rackAdult: 100, rackChild: 50, rackInfant: 0, validFrom: null, validTo: null }] };
+    expect(tangolPeopleQuote(sinRango, { date: "2026-12-02", option: "B", adults: 7, children: 0, infants: 0 }).total).toBe(840);
+    expect(tangolPeopleQuote(sinRango, { date: "2026-12-02", option: "A", adults: 1, children: 2, infants: 0 }).total).toBe(200);
+  });
+
+  it("REQ-10959: sin tarifa de niño o de bebé para esa opción no se cotiza y se dice por qué (nunca se inventa un precio)", () => {
+    const ninos = tangolPeopleQuote(rates, { date: "2026-12-02", option: "B", adults: 2, children: 1, infants: 0 });
+    expect(ninos.ok).toBe(false);
+    expect(ninos.reason).toBe("no-children");
+    expect(ninos.total).toBeNull();
+    const bebes = tangolPeopleQuote(rates, { date: "2026-12-02", option: "B", adults: 2, children: 0, infants: 1 });
+    expect(bebes.reason).toBe("no-infants");
+  });
+
+  it("REQ-10959: fuera de todo rango de grupo, sin adultos, o fecha u opción que no se ofrecen → sin total", () => {
+    expect(tangolPeopleQuote(rates, { date: "2026-12-02", option: "A", adults: 11, children: 0, infants: 0 }).reason).toBe("no-range");
+    expect(tangolPeopleQuote(rates, { date: "2026-12-02", option: "A", adults: 0, children: 2, infants: 0 }).reason).toBe("no-adults");
+    expect(tangolPeopleQuote(rates, { date: "2026-12-01", option: "A", adults: 2, children: 0, infants: 0 }).reason).toBe("not-offered");
+    expect(tangolPeopleQuote(rates, { date: "2026-12-02", option: "Z", adults: 2, children: 0, infants: 0 }).reason).toBe("not-offered");
+  });
+});
+
+describe("REQ-10959: modelo de los dos pasos desde la URL", () => {
+  it("REQ-10959: sin fecha válida solo hay calendario; la fecha de la URL se acepta solo si se ofrece", () => {
+    const sin = tangolSteps({ ...base, query: {} });
+    expect(sin.date).toBeNull();
+    expect(sin.options).toEqual([]);
+    expect(sin.calendar?.copy.note).toMatch(/elige/i);
+    expect(tangolSteps({ ...base, query: { fecha: "2026-12-24" } }).date).toBeNull();
+    const con = tangolSteps({ ...base, query: { fecha: "2026-12-02" } });
+    expect(con.date).toBe("2026-12-02");
+    expect(con.options.map((o) => o.code)).toEqual(["A", "B"]);
+    expect(con.options[0].href).toBe("/reservar/tour-ejemplo?paso=people&fecha=2026-12-02&opcion=A&adultos=2&ninos=0&bebes=0");
+  });
+
+  it("REQ-10959: con fecha y opción válidas se cotiza con las personas de la URL (adultos 1–20, niños y bebés 0–20; por omisión 2/0/0) y sale el enlace al siguiente paso", () => {
+    const m = tangolSteps({ ...base, query: { fecha: "2026-12-02", opcion: "A", adultos: "3", ninos: "1", bebes: "0" } });
+    expect(m.option?.code).toBe("A");
+    expect(m.people).toEqual({ adults: 3, children: 1, infants: 0 });
+    expect(m.quote?.total).toBe(3 * 90 + 45);
+    expect(m.ages).toEqual({ childFrom: 3, childTo: 11 });
+    expect(m.nextHref).toBe("/reservar/tour-ejemplo?paso=details&fecha=2026-12-02&opcion=A&adultos=3&ninos=1&bebes=0");
+    expect(m.childrenOffered).toBe(true);
+    expect(m.infantsOffered).toBe(true);
+    const raro = tangolSteps({ ...base, query: { fecha: "2026-12-02", opcion: "A", adultos: "99", ninos: "-1", bebes: "x" } });
+    expect(raro.people).toEqual({ adults: 2, children: 0, infants: 0 });
+  });
+
+  it("REQ-10959: sin cotización válida no hay enlace al siguiente paso; la opción B no ofrece niños ni bebés", () => {
+    const m = tangolSteps({ ...base, query: { fecha: "2026-12-02", opcion: "B", adultos: "2", ninos: "1" } });
+    expect(m.quote?.ok).toBe(false);
+    expect(m.nextHref).toBeNull();
+    expect(m.childrenOffered).toBe(false);
+    expect(m.infantsOffered).toBe(false);
+  });
+
+  it("REQ-10959: la cadena de consulta va en orden fijo y sin lo que no aplica", () => {
+    expect(tangolQuery({ paso: "date-time", date: null, option: null, people: null })).toBe("paso=date-time");
+    expect(tangolQuery({ paso: "date-time", date: "2026-12-02", option: null, people: { adults: 2, children: 0, infants: 0 } })).toBe("paso=date-time&fecha=2026-12-02&adultos=2&ninos=0&bebes=0");
+  });
+});

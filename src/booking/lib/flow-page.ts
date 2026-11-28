@@ -13,6 +13,7 @@ import type { Query } from "@/ficha/lib/prefill";
 import { prefillQuery } from "@/ficha/lib/prefill";
 import type { BookingRead } from "@/ficha/lib/readers/booking";
 import type { FlowChannel, FlowPayment, FlowPlan, FlowStep } from "./flow";
+import type { TangolStepsModel } from "./tangol-steps";
 
 /** Etiqueta de cada paso en los 6 idiomas de la página (REQ-10635). */
 export const FLOW_STEP_LABELS: Record<FichaLang, Record<FlowStep, string>> = {
@@ -49,6 +50,8 @@ export interface FlowPageModel {
   next: FlowStep | null;
   summary: FlowSummary;
   prefill: BookingRead["prefill"];
+  /** REQ-10959 · Datos de los pasos de Tangol (fecha, opciones, personas), que la ruta carga en vivo; ausente o null = sin cuerpo (cae al asesor). */
+  tangol?: TangolStepsModel | null;
 }
 
 const STEP_IDS: readonly FlowStep[] = ["date-time", "people", "details", "payment", "confirmation", "my-booking", "advisor"];
