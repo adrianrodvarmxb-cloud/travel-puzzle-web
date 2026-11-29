@@ -41,10 +41,13 @@ export interface ProviderTourRef {
   fromPrice?: { adult: number; currency: string | null } | null;
 }
 
-/** Llave de la caché: una por tour y proveedor (las tarifas no dependen del mes que se pinte). */
-// REQ-3468
+/**
+ * Llave de la caché: una por tour y proveedor (las tarifas no dependen del mes que se pinte).
+ * REQ-10960: `v2` porque lo guardado como `v1` se pidió con la moneda «0» (ARS) y no se reutiliza.
+ */
+// REQ-3468, REQ-10960
 export function ratesCacheKey(tour: ProviderTourRef): string {
-  return `rates:${tour.providerId}:${tour.externalId}:v1`;
+  return `rates:${tour.providerId}:${tour.externalId}:v2`;
 }
 
 /**
