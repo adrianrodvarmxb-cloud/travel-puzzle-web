@@ -9,6 +9,7 @@
  * ruta cae al asesor (regla 7 del blindaje). Nada de aquí reserva ni cobra.
  */
 import type { TangolRates } from "@/tangol/lib/schemas";
+import { tangolRatesRequest } from "@/tangol/lib/rates-request";
 
 export interface TangolRatesDeps {
   /** Tarifas del tour por la pasarela; null = no hay forma de pedirlas (bandera apagada o sin pasarela). */
@@ -23,18 +24,14 @@ export function tangolRatesCacheKey(externalId: number): string {
   return `rates:tangol:${externalId}:full:v2`;
 }
 
-/** Moneda de la tarifa de Tangol en el sitio (REQ-10510): la misma que pide el sync; con "0" Tangol contesta en ARS. */
-export const TANGOL_RATES_CURRENCY = "USD";
-
 /**
  * Lo que se le pide a Tangol: la misma moneda que el sync (`DEFAULT_RATES_CURRENCY`, USD: el precio de la ficha y el
  * aproximado en MXN salen de ahí; con "0" el preview contestó en ARS, 28-11-2026) y el idioma del catálogo ("0"),
- * salvo que las variables digan otra cosa. Puro.
+ * salvo que las variables digan otra cosa. REQ-10960: la regla vive en `@/tangol/lib/rates-request` y la comparte el
+ * calendario de la ficha (`src/tours/availability-deps.ts`); aquí se reexporta para no mover a quien ya la usa.
  */
-// REQ-10959
-export function tangolRatesRequest(env: Pick<Env, "TANGOL_LANGUAGE_CODE" | "TANGOL_CURRENCY_CODE">, externalId: number): { tourId: number; languageCode: string; currency: string } {
-  return { tourId: externalId, languageCode: env.TANGOL_LANGUAGE_CODE?.trim() || "0", currency: env.TANGOL_CURRENCY_CODE?.trim() || TANGOL_RATES_CURRENCY };
-}
+// REQ-10959, REQ-10960
+export { TANGOL_RATES_CURRENCY, tangolRatesRequest } from "@/tangol/lib/rates-request";
 
 // REQ-10959
 export async function loadTangolRates(externalId: number, deps: TangolRatesDeps): Promise<TangolRates | null> {
