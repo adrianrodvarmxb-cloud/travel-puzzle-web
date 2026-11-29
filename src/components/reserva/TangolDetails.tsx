@@ -1,0 +1,158 @@
+import type { FichaLang } from '@/ficha/lib/model';
+import type { QuoteLineKind } from '@/booking/lib/tangol-steps';
+import { tangolDetailsErrorText, type TravellerKind } from '@/booking/lib/tangol-details';
+import { dayPrice } from '@/tours/lib/calendar-view';
+import type { FlowStepBodyProps } from './FlowStepper';
+
+/**
+ * REQ-10962 · Ola 8, PR «tus datos»: cuerpo del paso «tus datos» de un tour de Tangol en la página del paso de reserva
+ * único. Pinta lo que ya decidió `tangolDetailsModel` (`page.tangolDetails`): titular con contacto, una fila por
+ * viajero (G8 = B), hotel (obligatorio solo si la opción recoge), comentarios, la leyenda de datos a Uruguay y
+ * Argentina con liga al aviso (G9 = B, sin casilla), el resumen con la tarifa pública y la política de la opción.
+ * Sin JS propio: formulario POST a `/api/tangol/compra`, que hoy contesta «disabled» (el cobro con retención es el
+ * PR 4; `MakeBooking`, el PR 4a). Nada de aquí reserva ni cobra. Sin modelo (fecha u opción que ya no se ofrece) manda
+ * de vuelta a elegir fecha.
+ */
+
+interface Copy {
+  title: string;
+  holder: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  travellers: string;
+  kind: Record<TravellerKind, string>;
+  age: string;
+  ages: (a: number, b: number) => string;
+  hotel: string;
+  hotelOptional: string;
+  comments: string;
+  summary: string;
+  line: Record<QuoteLineKind, string>;
+  total: string;
+  operator: string;
+  cancel: (h: number) => string;
+  next: string;
+  back: string;
+  notOffered: string;
+  pickDate: string;
+}
+
+const COPY: Record<FichaLang, Copy> = {
+  es: { title: 'Tus datos', holder: 'Quien reserva', firstName: 'Nombre', lastName: 'Apellido', email: 'Correo', phone: 'Teléfono (con lada)', travellers: 'Viajeros', kind: { adult: 'Adulto', child: 'Niño', infant: 'Bebé' }, age: 'Edad', ages: (a, b) => `${a} a ${b} años`, hotel: 'Hotel donde te recogemos', hotelOptional: 'Hotel (si aplica)', comments: 'Comentarios', summary: 'Tu reserva', line: { adult: 'Adultos', child: 'Niños', infant: 'Bebés' }, total: 'Total', operator: 'Opera: Tangol Tours', cancel: (h) => `Cancelación sin cargo hasta ${h} h antes.`, next: 'Continuar al pago', back: 'Cambiar personas', notOffered: 'Esa fecha u opción ya no se ofrece; elige otra.', pickDate: 'Elegir fecha' },
+  en: { title: 'Your details', holder: 'Booking contact', firstName: 'First name', lastName: 'Last name', email: 'Email', phone: 'Phone (with country code)', travellers: 'Travellers', kind: { adult: 'Adult', child: 'Child', infant: 'Infant' }, age: 'Age', ages: (a, b) => `${a} to ${b} years`, hotel: 'Hotel for pickup', hotelOptional: 'Hotel (if any)', comments: 'Comments', summary: 'Your booking', line: { adult: 'Adults', child: 'Children', infant: 'Infants' }, total: 'Total', operator: 'Operated by: Tangol Tours', cancel: (h) => `Free cancellation up to ${h} h before.`, next: 'Continue to payment', back: 'Change people', notOffered: 'That date or option is no longer offered; choose another.', pickDate: 'Choose a date' },
+  pt: { title: 'Seus dados', holder: 'Quem reserva', firstName: 'Nome', lastName: 'Sobrenome', email: 'E-mail', phone: 'Telefone (com código do país)', travellers: 'Viajantes', kind: { adult: 'Adulto', child: 'Criança', infant: 'Bebê' }, age: 'Idade', ages: (a, b) => `${a} a ${b} anos`, hotel: 'Hotel onde buscamos você', hotelOptional: 'Hotel (se houver)', comments: 'Comentários', summary: 'Sua reserva', line: { adult: 'Adultos', child: 'Crianças', infant: 'Bebês' }, total: 'Total', operator: 'Opera: Tangol Tours', cancel: (h) => `Cancelamento sem custo até ${h} h antes.`, next: 'Continuar para o pagamento', back: 'Mudar pessoas', notOffered: 'Essa data ou opção já não se oferece; escolha outra.', pickDate: 'Escolher data' },
+  fr: { title: 'Vos coordonnées', holder: 'Personne qui réserve', firstName: 'Prénom', lastName: 'Nom', email: 'E-mail', phone: 'Téléphone (avec indicatif)', travellers: 'Voyageurs', kind: { adult: 'Adulte', child: 'Enfant', infant: 'Bébé' }, age: 'Âge', ages: (a, b) => `${a} à ${b} ans`, hotel: 'Hôtel de prise en charge', hotelOptional: 'Hôtel (le cas échéant)', comments: 'Commentaires', summary: 'Votre réservation', line: { adult: 'Adultes', child: 'Enfants', infant: 'Bébés' }, total: 'Total', operator: 'Opéré par : Tangol Tours', cancel: (h) => `Annulation sans frais jusqu'à ${h} h avant.`, next: 'Continuer vers le paiement', back: 'Modifier les personnes', notOffered: "Cette date ou option n'est plus proposée ; choisissez-en une autre.", pickDate: 'Choisir une date' },
+  de: { title: 'Ihre Daten', holder: 'Buchende Person', firstName: 'Vorname', lastName: 'Nachname', email: 'E-Mail', phone: 'Telefon (mit Vorwahl)', travellers: 'Reisende', kind: { adult: 'Erwachsener', child: 'Kind', infant: 'Kleinkind' }, age: 'Alter', ages: (a, b) => `${a} bis ${b} Jahre`, hotel: 'Hotel für die Abholung', hotelOptional: 'Hotel (falls vorhanden)', comments: 'Anmerkungen', summary: 'Ihre Buchung', line: { adult: 'Erwachsene', child: 'Kinder', infant: 'Kleinkinder' }, total: 'Gesamt', operator: 'Durchgeführt von: Tangol Tours', cancel: (h) => `Kostenlose Stornierung bis ${h} Std. vorher.`, next: 'Weiter zur Zahlung', back: 'Personen ändern', notOffered: 'Dieses Datum oder diese Option wird nicht mehr angeboten; wählen Sie eine andere.', pickDate: 'Datum wählen' },
+  it: { title: 'I tuoi dati', holder: 'Chi prenota', firstName: 'Nome', lastName: 'Cognome', email: 'E-mail', phone: 'Telefono (con prefisso)', travellers: 'Viaggiatori', kind: { adult: 'Adulto', child: 'Bambino', infant: 'Neonato' }, age: 'Età', ages: (a, b) => `${a} a ${b} anni`, hotel: 'Hotel per il prelievo', hotelOptional: 'Hotel (se presente)', comments: 'Commenti', summary: 'La tua prenotazione', line: { adult: 'Adulti', child: 'Bambini', infant: 'Neonati' }, total: 'Totale', operator: 'Operato da: Tangol Tours', cancel: (h) => `Cancellazione gratuita fino a ${h} h prima.`, next: 'Continua al pagamento', back: 'Cambia persone', notOffered: 'Quella data o opzione non è più offerta; scegline un’altra.', pickDate: 'Scegli una data' },
+};
+
+const copy = (lang: FichaLang): Copy => COPY[lang] ?? COPY.es;
+const campo = 'w-full rounded-lg bg-white px-3 py-2 text-[#1A1A1A]';
+const etiqueta = 'block text-sm';
+const boton = 'inline-block rounded-full bg-[#C12909] px-5 py-2 text-sm font-semibold text-white hover:bg-[#a52208]';
+const enlace = 'text-sm text-white underline-offset-2 hover:underline';
+
+function Texto({ name, label, type = 'text', required = true, autoComplete }: { name: string; label: string; type?: string; required?: boolean; autoComplete?: string }) {
+  return (
+    <label className={etiqueta}>
+      <span className="mb-1 block text-white/90">{label}</span>
+      <input name={name} type={type} required={required} maxLength={type === 'email' ? 160 : 80} autoComplete={autoComplete} className={campo} />
+    </label>
+  );
+}
+
+// REQ-10962
+export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
+  const c = copy(lang);
+  const m = page.tangolDetails;
+  if (!m) {
+    const fecha = page.tangol?.dateStepHref ?? page.steps.find((s) => s.id === 'date-time')?.href ?? '#';
+    return (
+      <div data-tangol="details" className="space-y-3 text-white">
+        <p className="text-sm text-white/80">{c.notOffered}</p>
+        <a href={fecha} className={boton}>{c.pickDate}</a>
+      </div>
+    );
+  }
+  const precio = (n: number | null) => dayPrice(n, m.summary.currency);
+  return (
+    <div data-tangol="details" className="space-y-6 text-white">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-xl font-bold">{c.title}</h2>
+        <a href={m.backHref} className={enlace}>{c.back}</a>
+      </div>
+
+      <div data-resumen-reserva="" data-total={m.summary.total} className="rounded-2xl bg-white/10 p-4">
+        <p className="font-semibold">{c.summary}</p>
+        <p className="text-sm text-white/80">{m.date}{m.option.startTime ? ` · ${m.option.startTime}` : ''} · {m.option.name}</p>
+        <ul className="mt-2 space-y-1 text-sm text-white/90">
+          {m.summary.lines.map((l) => (
+            <li key={l.kind} className="flex justify-between"><span>{c.line[l.kind]} × {l.count}</span><span>{precio(l.subtotal) ?? '0'}</span></li>
+          ))}
+        </ul>
+        <p className="mt-3 flex justify-between text-lg font-bold"><span>{c.total}</span><span>{precio(m.summary.total) ?? `${m.summary.currency ?? ''} ${m.summary.total}`}</span></p>
+        <p className="mt-2 text-xs text-white/70">{c.operator}</p>
+        {m.summary.cancelHours !== null && m.summary.cancelHours > 0 && <p className="text-xs text-white/70">{c.cancel(m.summary.cancelHours)}</p>}
+      </div>
+
+      {m.error && <p data-error={m.error} role="alert" className="rounded-xl bg-white/20 p-3 text-sm">{tangolDetailsErrorText(m.error, lang)}</p>}
+
+      <form method="post" action={m.action} className="space-y-6">
+        <input type="hidden" name="slug" value={m.slug} />
+        <input type="hidden" name="fecha" value={m.date} />
+        <input type="hidden" name="opcion" value={m.option.code} />
+        <input type="hidden" name="adultos" value={String(m.people.adults)} />
+        <input type="hidden" name="ninos" value={String(m.people.children)} />
+        <input type="hidden" name="bebes" value={String(m.people.infants)} />
+        <input type="hidden" name="idioma" value={m.language} />
+
+        <fieldset className="space-y-3 rounded-2xl bg-white/10 p-4">
+          <legend className="px-1 font-semibold">{c.holder}</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Texto name="nombre" label={c.firstName} autoComplete="given-name" />
+            <Texto name="apellido" label={c.lastName} autoComplete="family-name" />
+            <Texto name="correo" label={c.email} type="email" autoComplete="email" />
+            <Texto name="telefono" label={c.phone} type="tel" autoComplete="tel" />
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-3 rounded-2xl bg-white/10 p-4">
+          <legend className="px-1 font-semibold">{c.travellers}</legend>
+          {m.travellers.map((t) => (
+            <div key={t.index} data-viajero={t.kind} className="grid gap-3 sm:grid-cols-[auto_1fr_1fr_auto] sm:items-end">
+              <input type="hidden" name={`viajero_${t.index}_tipo`} value={t.kind} />
+              <span className="text-sm text-white/90">{t.index + 1}. {c.kind[t.kind]}</span>
+              <Texto name={`viajero_${t.index}_nombre`} label={c.firstName} />
+              <Texto name={`viajero_${t.index}_apellido`} label={c.lastName} />
+              {t.kind === 'child' && (
+                <label className={etiqueta}>
+                  <span className="mb-1 block text-white/90">{c.age}{t.ages ? ` (${c.ages(t.ages.childFrom, t.ages.childTo)})` : ''}</span>
+                  <input name={`viajero_${t.index}_edad`} type="number" inputMode="numeric" required min={t.ages?.childFrom ?? 0} max={t.ages?.childTo ?? 17} className={`${campo} w-24`} />
+                </label>
+              )}
+            </div>
+          ))}
+        </fieldset>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className={etiqueta}>
+            <span className="mb-1 block text-white/90">{m.hotelRequired ? c.hotel : c.hotelOptional}</span>
+            <input name="hotel" type="text" required={m.hotelRequired} maxLength={160} className={campo} />
+          </label>
+          <label className={etiqueta}>
+            <span className="mb-1 block text-white/90">{c.comments}</span>
+            <textarea name="comentarios" maxLength={500} rows={2} className={campo} />
+          </label>
+        </div>
+
+        <p data-aviso-datos="" className="text-sm text-white/80">
+          {m.legend.text} <a href={m.legend.privacyHref} className={enlace}>{m.legend.privacyLabel}</a>
+        </p>
+
+        <button type="submit" className={boton}>{c.next}</button>
+      </form>
+    </div>
+  );
+}
