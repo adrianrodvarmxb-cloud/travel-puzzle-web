@@ -41,6 +41,16 @@ describe("guías propias de ciudad", () => {
     expect(problems({ sections: copied }, { cityText: city }).join(" ")).toMatch(/C2: texto copiado de la página de la ciudad/);
   });
 
+  it("REQ-10963: la ciudad tiene página si está en el catálogo (200 con ≥1 tour activo) aunque no esté en el sitemap; sin catálogo ni sitemap, no", () => {
+    const cityPages = new Set(["/destinos/es/barcelona"]);
+    const bcn = { pais: "es", ciudad: "barcelona", nombre: "Barcelona", targetTerm: "guia de prueba de barcelona" };
+    expect(problems(bcn)).toContain("la ciudad /destinos/es/barcelona no tiene página publicada");
+    expect(problems(bcn, { cityPages })).not.toContain("la ciudad /destinos/es/barcelona no tiene página publicada");
+    expect(problems({ pais: "xx", ciudad: "nada" }, { cityPages })).toContain("la ciudad /destinos/xx/nada no tiene página publicada");
+    // La ciudad del sitemap sigue valiendo (París no está en cityPages y sí en knownPaths).
+    expect(problems({}, { cityPages })).not.toContain("la ciudad /destinos/fr/paris no tiene página publicada");
+  });
+
   it("REQ-1225: enlaces internos que responden; la ciudad existe; una guía por ciudad", () => {
     const broken = [...sampleGuide().sections.slice(0, 2), { ...sampleGuide().sections[2], body: [w(80), "Ve a [otra](/destinos/xx/nada)."] }];
     expect(problems({ sections: broken })).toContain("enlace que no resuelve: /destinos/xx/nada");

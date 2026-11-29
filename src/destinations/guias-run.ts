@@ -1,8 +1,12 @@
 /**
  * Raíz con I/O de las guías de ciudad (REQ-1225, REQ-1226, REQ-1229, REQ-1232). La lógica vive en lib/guia.ts; aquí se
  * juntan rutas publicadas (sitemaps de producción), texto de la página de la ciudad (C2), términos del blog y fecha.
+ * REQ-10963 (decisión A del PO, 29-11-2026): «ciudad con página» sale del catálogo del sitio (`/api/guias/ciudades`:
+ * ciudades con ≥1 tour activo, estén o no en el sitemap), para candidatas y para el validador; si ese catálogo no
+ * responde, se sigue con los sitemaps como antes y se avisa. Las ciudades del calendario del blog van primero.
  */
 import { guideProblems, guideCityPath, nextGuideCities, GUIDES_PER_DAY, type CityGuide, type CityGuideInput } from "./lib/guia";
+import { calendarCities, citiesByTours, parseCityPages, type CityPage } from "./lib/guias-catalog";
 import { loadGuides } from "./guias";
 import { ORDEN_GUIAS } from "./content/guias-orden";
 import { knownPathsFromSitemaps, visibleText, todayCdmx, registryPosts } from "@/blog/diario-run";
@@ -20,11 +24,31 @@ export function blogTerms(): { term: string; label: string }[] {
   ];
 }
 
+/** REQ-10963: ruta del catálogo de ciudades con página (solo lectura, pública). */
+export const CITY_PAGES_PATH = "/api/guias/ciudades";
+
+/** REQ-10963: ciudades con página según el catálogo del sitio; null si no se pudo leer (se avisa y se sigue con los sitemaps). */
+export async function cityPagesFromSite(siteUrl: string, fetchFn: Fetch, log: (l: string) => void = console.error): Promise<CityPage[] | null> {
+  const site = siteUrl.replace(/\/+$/, "");
+  try {
+    const r = await fetchFn(`${site}${CITY_PAGES_PATH}`);
+    if (!r.ok) { log(`[guías] catálogo de ciudades ${CITY_PAGES_PATH} respondió ${r.status}; se usan los sitemaps`); return null; }
+    const pages = parseCityPages(JSON.parse(await r.text()));
+    if (!pages.length) { log(`[guías] catálogo de ciudades ${CITY_PAGES_PATH} vacío; se usan los sitemaps`); return null; }
+    return pages;
+  } catch (e) {
+    log(`[guías] catálogo de ciudades ${CITY_PAGES_PATH} no se pudo leer (${(e as Error)?.message ?? e}); se usan los sitemaps`);
+    return null;
+  }
+}
+
 // REQ-1232 + REQ-1236: valida de 1 a 5 guías contra el sitio y entre sí (cada una ve a las anteriores como existentes).
-export async function validateGuidesAgainstSite(inputs: CityGuideInput[], o: { siteUrl: string; fetch: Fetch; now: Date; today?: string; existing?: CityGuide[] }): Promise<{ ok: true; guides: CityGuide[] } | { ok: false; problems: string[] }> {
+// REQ-10963: la ciudad puede estar solo en el catálogo (fuera del sitemap).
+export async function validateGuidesAgainstSite(inputs: CityGuideInput[], o: { siteUrl: string; fetch: Fetch; now: Date; today?: string; existing?: CityGuide[]; log?: (l: string) => void }): Promise<{ ok: true; guides: CityGuide[] } | { ok: false; problems: string[] }> {
   const site = o.siteUrl.replace(/\/+$/, "");
   if (!Array.isArray(inputs) || inputs.length < 1 || inputs.length > GUIDES_PER_DAY) return { ok: false, problems: [`el archivo trae de 1 a ${GUIDES_PER_DAY} guías (arreglo JSON)`] };
-  const knownPaths = await knownPathsFromSitemaps(site, o.fetch);
+  const [knownPaths, catalogo] = await Promise.all([knownPathsFromSitemaps(site, o.fetch), cityPagesFromSite(site, o.fetch, o.log)]);
+  const cityPages = catalogo ? new Set(catalogo.map((p) => p.path)) : undefined;
   const today = o.today ?? todayCdmx(o.now);
   const existing = [...(o.existing ?? loadGuides())];
   const otherTerms = blogTerms();
@@ -34,7 +58,7 @@ export async function validateGuidesAgainstSite(inputs: CityGuideInput[], o: { s
     const path = `/destinos/${(input as { pais?: string }).pais}/${(input as { ciudad?: string }).ciudad}`;
     const page = await o.fetch(`${site}${path}`).catch(() => null);
     const cityText = page?.ok ? visibleText(await page.text()) : undefined;
-    const r = guideProblems(input, { today, existing, knownPaths, otherTerms, cityText });
+    const r = guideProblems(input, { today, existing, knownPaths, cityPages, otherTerms, cityText });
     if (r.ok) { ok.push(r.guide); existing.push(r.guide); } else problems.push(...r.problems.map((p) => `guía ${i + 1} (${path}): ${p}`));
   }
   return problems.length ? { ok: false, problems } : { ok: true, guides: ok };
@@ -48,11 +72,16 @@ export function citiesByExperiences(paths: Set<string>): string[] {
 }
 
 // REQ-1229 + REQ-1236: las 5 ciudades que tocan hoy.
-export async function guidesForToday(o: { siteUrl: string; fetch: Fetch }): Promise<{ ciudades: string[]; publicadas: number }> {
-  const paths = await knownPathsFromSitemaps(o.siteUrl, o.fetch);
+// REQ-10963: primero las del calendario del blog, luego las 37 con viaje propio, luego por tours activos del catálogo;
+// «con página» = en el catálogo (o en el sitemap si el catálogo no respondió).
+export async function guidesForToday(o: { siteUrl: string; fetch: Fetch; log?: (l: string) => void }): Promise<{ ciudades: string[]; publicadas: number }> {
+  const [paths, catalogo] = await Promise.all([knownPathsFromSitemaps(o.siteUrl, o.fetch, o.log), cityPagesFromSite(o.siteUrl, o.fetch, o.log)]);
   const existing = loadGuides();
-  const withPage = (k: string) => paths.has(`/destinos/${k}`);
-  return { ciudades: nextGuideCities({ order: ORDEN_GUIAS.filter(withPage), byExperiences: citiesByExperiences(paths), existing }), publicadas: existing.length };
+  const keys = catalogo ? new Set(catalogo.map((p) => p.key)) : null;
+  const withPage = (k: string) => (keys ? keys.has(k) : paths.has(`/destinos/${k}`));
+  const order = [...calendarCities(CALENDARIO), ...ORDEN_GUIAS].filter(withPage);
+  const byExperiences = catalogo ? citiesByTours(catalogo) : citiesByExperiences(paths);
+  return { ciudades: nextGuideCities({ order, byExperiences, existing }), publicadas: existing.length };
 }
 
 export { guideCityPath };
