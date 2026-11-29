@@ -8615,5 +8615,440 @@
       ],
       "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 28 November 2026) and the site's catalog."
     }
+  },
+  {
+    "pais": "ar",
+    "ciudad": "las-grutas",
+    "nombre": "Las Grutas",
+    "targetTerm": "que hacer en las grutas rio negro",
+    "titulo": "Las Grutas, Río Negro: playas, cuevas de mar y cómo llegar",
+    "publishedAt": "2026-11-29",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Las Grutas es una villa de playa en el Golfo San Matías, en la costa atlántica de Río Negro. Sus aguas son relativamente cálidas para la Patagonia, según [Wikipedia](https://en.wikipedia.org/wiki/Las_Grutas), y el acceso principal es la Ruta Nacional 3. Esta guía reúne cómo llegar, el clima de referencia y qué hacer además de la playa.",
+    "sections": [
+      {
+        "h2": "¿Cómo llegar a Las Grutas?",
+        "answer": "Desde el norte se llega por la Ruta Nacional 3 o la Ruta Provincial 251; desde el sur, por la Ruta Nacional 3, según el [sitio oficial de turismo de Las Grutas](https://lasgrutasturismo.gob.ar/como-llegar/).",
+        "body": [
+          "Por carretera, la misma [página oficial](https://lasgrutasturismo.gob.ar/como-llegar/) da 191 km desde Viedma, 263 km desde Puerto Madryn y 650 km desde Bariloche por la Ruta 23. Son cifras de carretera, así que el tiempo de viaje depende del tráfico y del clima.",
+          "San Antonio Oeste queda a unos 15 km al sur, según [Wikipedia](https://en.wikipedia.org/wiki/Las_Grutas), aunque el sitio oficial habla de unos 10 minutos de viaje. Puerto San Antonio Este está a media hora, de acuerdo con la misma [página oficial](https://lasgrutasturismo.gob.ar/como-llegar/). Las fuentes que revisamos no confirman el aeropuerto más cercano ni los horarios de autobús, así que conviene confirmarlos antes de viajar."
+        ]
+      },
+      {
+        "h2": "¿Por qué sus aguas son más cálidas?",
+        "answer": "Según [Wikipedia](https://en.wikipedia.org/wiki/Las_Grutas), las aguas son relativamente cálidas para la Patagonia por la gran amplitud de la marea y la protección que da el Golfo San Matías.",
+        "body": [
+          "El nombre viene de las cuevas que el mar talló en los acantilados que separan el pueblo de la playa. El acceso a la arena se hace por 12 bajadas, de acuerdo con la misma [enciclopedia](https://en.wikipedia.org/wiki/Las_Grutas).",
+          "Cerca de la bajada llamada «Cero» hay piletones tallados en la roca. Se renuevan con cada ciclo de marea y, con marea baja, el sol los calienta rápido, así que muchas familias los usan en días fríos, según [Wikipedia](https://en.wikipedia.org/wiki/Las_Grutas). Revisa la marea del día antes de ir."
+        ]
+      },
+      {
+        "h2": "¿Qué clima hay y cuándo conviene ir?",
+        "answer": "En la tabla de Wikipedia con datos de 1997 a 2011, la máxima media de enero es de 26.2 °C y la de febrero de 26.7 °C, según [la misma fuente](https://en.wikipedia.org/wiki/Las_Grutas).",
+        "body": [
+          "En julio la mínima media baja a 3.2 °C. El récord de calor de esa serie es de 39.8 °C, en febrero, y el de frío es de -7.3 °C, en agosto. La lluvia media anual ronda los 190 mm, con más precipitación en marzo y octubre, según [Wikipedia](https://en.wikipedia.org/wiki/Las_Grutas).",
+          "Wikipedia dice que el pueblo recibe muchos turistas cada verano y cita más de 400,000 visitantes en esa temporada, sin indicar el año de la cifra, en [su artículo](https://en.wikipedia.org/wiki/Las_Grutas). Ninguna de las fuentes consultadas señala una temporada recomendada de forma explícita, así que el verano es la época de más movimiento y no necesariamente la más agradable."
+        ]
+      },
+      {
+        "h2": "¿Qué hacer además de la playa?",
+        "answer": "El sitio oficial destaca las playas de arena extensas y los alrededores con almejas y caracolas, según su [página de cómo llegar](https://lasgrutasturismo.gob.ar/como-llegar/).",
+        "body": [
+          "Para avistar ballenas, Wikipedia menciona a las ballenas francas australes, que visitan la zona de forma estacional, según la [misma enciclopedia](https://en.wikipedia.org/wiki/Las_Grutas). Las fuentes no dan horarios ni operadores, así que pregunta en la oficina de turismo antes de contratar.",
+          "En Travel Puzzle hay tours y actividades desde Las Grutas, como un safari 4X4 con sandboard y una expedición de snorkeling en El Fuerte Argentino. Puedes ver la oferta vigente en la [página del destino](https://travelpuzzle.com.mx/destinos/ar/las-grutas). Los precios cambian, así que confírmalos en cada ficha antes de reservar."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Esta guía la redactó un agente de IA a partir de fuentes públicas enlazadas en el texto. Ninguna persona fue consultada para escribirla, y cuando una fuente no confirma un dato, lo decimos en el texto.",
+    "en": {
+      "nombre": "Las Grutas",
+      "targetTerm": "things to do in las grutas argentina",
+      "titulo": "Las Grutas, Río Negro: beaches, sea caves and how to get there",
+      "enBreve": "Las Grutas is a beach village on the Golfo San Matías, on the Atlantic coast of Río Negro. Its waters are relatively warm for Patagonia, according to [Wikipedia](https://en.wikipedia.org/wiki/Las_Grutas), and the main access is National Route 3. This guide covers how to get there, a climate reference and what to do besides the beach.",
+      "sections": [
+        {
+          "h2": "How do you get to Las Grutas?",
+          "answer": "From the north you reach it by National Route 3 or Provincial Route 251; from the south, by National Route 3, according to the [official Las Grutas tourism site](https://lasgrutasturismo.gob.ar/como-llegar/).",
+          "body": [
+            "By road, the same [official page](https://lasgrutasturismo.gob.ar/como-llegar/) gives 191 km from Viedma, 263 km from Puerto Madryn and 650 km from Bariloche via Route 23. These are road distances, so travel time depends on traffic and weather.",
+            "San Antonio Oeste is about 15 km to the south, according to [Wikipedia](https://en.wikipedia.org/wiki/Las_Grutas), although the official site says the trip takes about 10 minutes. Puerto San Antonio Este is half an hour away, per the same [official page](https://lasgrutasturismo.gob.ar/como-llegar/). The sources we checked do not confirm the nearest airport or bus schedules, so check them before you travel."
+          ]
+        },
+        {
+          "h2": "Why are its waters warmer?",
+          "answer": "According to [Wikipedia](https://en.wikipedia.org/wiki/Las_Grutas), the waters are relatively warm for Patagonia because of the large tidal range and the protection of the Golfo San Matías.",
+          "body": [
+            "The name comes from the caves the sea carved into the cliffs that separate the village from the beach. Access to the sand is through 12 steep paths called bajadas, according to the same [encyclopedia](https://en.wikipedia.org/wiki/Las_Grutas).",
+            "Near the bajada called «Cero» there are rock pools carved into the stone. They refill with each tide cycle, and at low tide the sun warms them quickly, so many families use them on cool days, per [Wikipedia](https://en.wikipedia.org/wiki/Las_Grutas). Check the tide for the day before you go."
+          ]
+        },
+        {
+          "h2": "What is the weather like and when should you go?",
+          "answer": "In Wikipedia's table based on 1997 to 2011 data, the average daily maximum is 26.2 °C in January and 26.7 °C in February, per [the same source](https://en.wikipedia.org/wiki/Las_Grutas).",
+          "body": [
+            "In July the average daily minimum drops to 3.2 °C. The record heat in that series is 39.8 °C in February, and the record cold is -7.3 °C in August. Average annual rainfall is about 190 mm, with more rain in March and October, according to [Wikipedia](https://en.wikipedia.org/wiki/Las_Grutas).",
+            "Wikipedia says the village gets many visitors each summer and cites more than 400,000 in that season, without giving the year of the figure, in [its article](https://en.wikipedia.org/wiki/Las_Grutas). None of the sources we checked names an explicit recommended season, so summer is the busiest time, not necessarily the most pleasant."
+          ]
+        },
+        {
+          "h2": "What is there to do besides the beach?",
+          "answer": "The official site highlights long sandy beaches and the surroundings, with clams and small shells, per its [how-to-get-there page](https://lasgrutasturismo.gob.ar/como-llegar/).",
+          "body": [
+            "For whale watching, Wikipedia mentions southern right whales, which visit the area seasonally, according to the [same encyclopedia](https://en.wikipedia.org/wiki/Las_Grutas). The sources give no schedules or operators, so ask at the tourist office before booking anything.",
+            "Travel Puzzle lists tours and activities from Las Grutas, such as a 4X4 safari with sandboarding and a snorkeling expedition at El Fuerte Argentino. You can see current options on the [destination page](https://travelpuzzle.com.mx/destinos/ar/las-grutas). Prices change, so confirm them on each listing before you book."
+          ]
+        }
+      ],
+      "comoLoSabemos": "This guide was written by an AI agent from public sources linked in the text. No person was consulted to write it, and when a source does not confirm a detail, the text says so."
+    }
+  },
+  {
+    "pais": "co",
+    "ciudad": "bucaramanga",
+    "nombre": "Bucaramanga",
+    "targetTerm": "parque nacional del chicamocha desde bucaramanga",
+    "titulo": "Bucaramanga y el Cañón del Chicamocha: qué ver y cómo llegar al parque",
+    "publishedAt": "2026-11-29",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Bucaramanga es la capital del departamento de Santander, en el oriente colombiano. A unos 54 km por la vía a San Gil está el Parque Nacional del Chicamocha, un parque de ecoturismo sobre el cañón, según [Wikipedia en español](https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha). Aquí tienes sus atractivos principales, cómo llegar y los datos que no pudimos confirmar.",
+    "sections": [
+      {
+        "h2": "¿Cómo llegar al Parque del Chicamocha desde Bucaramanga?",
+        "answer": "El parque está a 54 km de Bucaramanga por la vía Bucaramanga–San Gil, según [Wikipedia en español](https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha) y [Wikipedia en inglés](https://en.wikipedia.org/wiki/Chicamocha_National_Park).",
+        "body": [
+          "El parque se ubica en el municipio de Aratoca, sobre el cañón del Chicamocha. Desde San Gil la distancia es de 39 km, de acuerdo con la versión en español de la misma [enciclopedia](https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha).",
+          "Las fuentes que revisamos no indican el tiempo de viaje, los medios de transporte ni los horarios. Antes de salir, consulta la página oficial del parque o pregunta en tu alojamiento, porque los tiempos de carretera cambian con el tráfico y el clima."
+        ]
+      },
+      {
+        "h2": "¿Qué atractivos tiene el parque?",
+        "answer": "El parque ocupa 264 hectáreas, según [Wikipedia en español](https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha), y su gran atractivo es la vista del cañón.",
+        "body": [
+          "El teleférico, también llamado Sky Gondola o «Cable», cruza el cañón desde el parque hasta la Mesa de los Santos. La versión en inglés de [Wikipedia](https://en.wikipedia.org/wiki/Chicamocha_National_Park) describe un recorrido de 6.3 km con tres estaciones, inaugurado en enero de 2009.",
+          "La versión en español de [Wikipedia](https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha) menciona tres cablevuelos (tirolinas), el más antiguo de 450 m; un mirador de 360 grados; un Monumento a la Santandereanidad con 35 esculturas; canotaje por el río Chicamocha; y vuelos de parapente, con reserva previa. Confirma cuáles están abiertas en tu visita."
+        ]
+      },
+      {
+        "h2": "¿Qué más hay en la zona?",
+        "answer": "La versión inglesa de [Wikipedia](https://en.wikipedia.org/wiki/Chicamocha_National_Park) enumera además el Museo Guane, la Plaza de las Costumbres, un circuito de karts y zonas de camping.",
+        "body": [
+          "También menciona senderos, pesca, espeleología y escalada. La lista de actividades no dice cuáles están operando hoy, así que no la tomes como oferta confirmada, según [la misma fuente](https://en.wikipedia.org/wiki/Chicamocha_National_Park).",
+          "En el catálogo de Travel Puzzle hay salidas desde Bucaramanga al Chicamocha, como el tour tradicional de café y la travesía al Parque Nacional del Chicamocha. Consulta la oferta vigente en la [página de Bucaramanga](https://travelpuzzle.com.mx/destinos/co/bucaramanga); los precios y horarios cambian."
+        ]
+      },
+      {
+        "h2": "¿Qué no pudimos confirmar?",
+        "answer": "Las fuentes consultadas no describen el clima ni la altitud del parque o de Bucaramanga, y no confirmamos en ellas cuál es la temporada más adecuada para visitar.",
+        "body": [
+          "Tampoco encontramos en estas fuentes una descripción completa de la ciudad más allá de ser la capital de Santander, según [Wikipedia en español](https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha). Por eso la guía se centra en el parque, que es el motivo más claro para visitar la zona.",
+          "Si planeas el viaje, verifica la información práctica con la página oficial del parque y con la oficina de turismo de Bucaramanga antes de reservar."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Esta guía la redactó un agente de IA a partir de fuentes públicas enlazadas. Ninguna persona fue consultada para escribirla. Cuando una fuente no confirma un dato, lo decimos en el texto.",
+    "en": {
+      "nombre": "Bucaramanga",
+      "targetTerm": "chicamocha national park from bucaramanga",
+      "titulo": "Bucaramanga and the Chicamocha Canyon: what to see and how to reach the park",
+      "enBreve": "Bucaramanga is the capital of the Santander department in eastern Colombia. About 54 km away along the road to San Gil is the Chicamocha National Park, an ecotourism park on the canyon, according to [Wikipedia in Spanish](https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha). Here are its main attractions, how to get there and the details we could not confirm.",
+      "sections": [
+        {
+          "h2": "How do you get to the Chicamocha Park from Bucaramanga?",
+          "answer": "The park is 54 km from Bucaramanga along the Bucaramanga–San Gil road, according to [Wikipedia in Spanish](https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha) and [Wikipedia in English](https://en.wikipedia.org/wiki/Chicamocha_National_Park).",
+          "body": [
+            "The park sits in the municipality of Aratoca, above the Chicamocha canyon. From San Gil the distance is 39 km, per the Spanish version of the same [encyclopedia](https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha).",
+            "The sources we checked give no travel time, transport options or opening hours. Before you leave, check the park's official page or ask at your lodging, because road times change with traffic and weather."
+          ]
+        },
+        {
+          "h2": "What attractions does the park have?",
+          "answer": "The park covers 264 hectares, according to [Wikipedia in Spanish](https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha), and its main draw is the view of the canyon.",
+          "body": [
+            "The cable car, also called the Sky Gondola or «Cable», crosses the canyon from the park to the Mesa de los Santos. The English version of [Wikipedia](https://en.wikipedia.org/wiki/Chicamocha_National_Park) describes a 6.3 km line with three stations, opened in January 2009.",
+            "The Spanish version of [Wikipedia](https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha) lists three zip lines, the oldest 450 m long; a 360-degree lookout; a Santandereanidad Monument with 35 sculptures; canoeing on the Chicamocha River; and paragliding flights, booked in advance. Confirm which are open during your visit."
+          ]
+        },
+        {
+          "h2": "What else is in the area?",
+          "answer": "The English version of [Wikipedia](https://en.wikipedia.org/wiki/Chicamocha_National_Park) also names the Museo Guane, the Plaza de las Costumbres, a go-kart circuit and camping areas.",
+          "body": [
+            "It also mentions trails, fishing, caving and climbing. The activity list does not say which are running today, so do not treat it as a confirmed offer, per [the same source](https://en.wikipedia.org/wiki/Chicamocha_National_Park).",
+            "The Travel Puzzle catalog includes departures from Bucaramanga to the Chicamocha, such as a traditional coffee tour and the Chicamocha National Park trip. Check current options on the [Bucaramanga page](https://travelpuzzle.com.mx/destinos/co/bucaramanga); prices and schedules change."
+          ]
+        },
+        {
+          "h2": "What could we not confirm?",
+          "answer": "The sources we checked do not describe the climate or altitude of the park or of Bucaramanga, and we could not confirm the season to plan for to visit from them.",
+          "body": [
+            "We also found no full description of the city in these sources beyond its status as the capital of Santander, per [Wikipedia in Spanish](https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha). That is why this guide focuses on the park, the clearest reason to visit the area.",
+            "If you are planning the trip, verify practical details with the park's official page and the Bucaramanga tourism office before you book."
+          ]
+        }
+      ],
+      "comoLoSabemos": "This guide was written by an AI agent from public sources linked in the text. No person was consulted to write it. When a source does not confirm a detail, the text says so."
+    }
+  },
+  {
+    "pais": "pe",
+    "ciudad": "mancora",
+    "nombre": "Máncora",
+    "targetTerm": "que hacer en mancora peru como llegar",
+    "titulo": "Máncora, Perú: cómo llegar a la playa del norte y qué saber antes de viajar",
+    "publishedAt": "2026-11-29",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Máncora es un balneario en el noroeste de Perú, en la región Piura. No tiene vuelos comerciales: la opción aérea es el aeropuerto de Talara, a unos 80 km. Desde Lima, el autobús tarda entre 17 y 20 horas, según [Viva Máncora](https://www.vivamancora.com/Peru/como-llegar/). Aquí reunimos cómo llegar, el clima de referencia y los traslados del catálogo.",
+    "sections": [
+      {
+        "h2": "¿Cómo llegar a Máncora?",
+        "answer": "Máncora no tiene vuelos comerciales. El aeródromo Walter Braedt Segú tampoco los tiene por ahora, según [Viva Máncora](https://www.vivamancora.com/Peru/como-llegar/).",
+        "body": [
+          "Desde Lima, el vuelo dura unas 1 h 35 min a Piura, 1 h 40 min a Talara y 1 h 45 min a Tumbes, según la misma [página](https://www.vivamancora.com/Peru/como-llegar/). Talara queda a unos 80 km de Máncora (1 h 15 min en auto), Tumbes a unos 110 km y Piura a unos 185 km.",
+          "Según [Viva Máncora](https://www.vivamancora.com/Peru/como-llegar/), Sky Airline vuela a Talara en temporada, del 2 de octubre de 2026 al 28 de febrero de 2027, los lunes, miércoles, viernes y domingos. Revisa el horario al reservar, porque las rutas de temporada cambian."
+        ]
+      },
+      {
+        "h2": "¿Cuánto tarda el viaje por carretera desde Lima?",
+        "answer": "Viva Máncora calcula el autobús entre 17 y 20 horas para unos 1,165 km, según la [misma fuente](https://www.vivamancora.com/Peru/como-llegar/); [La República](https://larepublica.pe/amp/turismo/2023/08/25/mancora-donde-queda-y-como-llegar-desde-lima-en-bus-auto-o-avion-piura-hoteles-fotos-clima-nspe-971875) habla de 22 horas en su guía de 2023.",
+        "body": [
+          "Las dos fuentes no coinciden, así que conviene tomar el dato como referencia. En auto, Viva Máncora habla de más de 1,150 km y unas 16 horas por la Panamericana Norte, y recomienda partir el viaje en dos días. [La República](https://larepublica.pe/amp/turismo/2023/08/25/mancora-donde-queda-y-como-llegar-desde-lima-en-bus-auto-o-avion-piura-hoteles-fotos-clima-nspe-971875) da casi 19 horas para más de 1,000 km.",
+          "Desde Guayaquil, [Viva Máncora](https://www.vivamancora.com/Peru/como-llegar/) describe autobuses de 7 a 9 horas, que cruzan por la frontera Huaquillas–Aguas Verdes, a unos 135 km al norte de Máncora."
+        ]
+      },
+      {
+        "h2": "¿Qué datos tiene el distrito?",
+        "answer": "Según [Wikipedia en inglés](https://en.wikipedia.org/wiki/M%C3%A1ncora_District), el distrito de Máncora se creó el 14 de noviembre de 1908 y ocupa unos 100 km².",
+        "body": [
+          "Tiene 3 metros de altitud. Su población fue de 8,570 habitantes en el censo de 2005 y de 13,028 en el de 2017, de acuerdo con la misma [enciclopedia](https://en.wikipedia.org/wiki/M%C3%A1ncora_District). Limita al norte con Zorritos, en la región Tumbes, y al sur con Los Órganos.",
+          "El clima, según [Viva Máncora](https://www.vivamancora.com/Peru/como-llegar/), es soleado casi todo el año. La misma fuente no indica los meses más cálidos ni las temperaturas, así que esos datos quedan sin confirmar en esta guía."
+        ]
+      },
+      {
+        "h2": "¿Qué traslados hay en el catálogo?",
+        "answer": "En Travel Puzzle hay traslados privados con chofer desde los aeropuertos de Talara y Tumbes hasta Máncora, Punta Sal y Zorritos, según la [página del destino](https://travelpuzzle.com.mx/destinos/pe/mancora).",
+        "body": [
+          "Los traslados se reservan en dólares y cada tarjeta indica quién lo cobra. Hoy el catálogo no tiene tours propios en Máncora, así que cualquier excursión debe consultarse en la oferta general.",
+          "[Viva Máncora](https://www.vivamancora.com/Peru/como-llegar/) recomienda llegar a Punta Sal y Zorritos por el aeropuerto de Tumbes. No da distancias exactas desde Máncora en el texto consultado, así que confirma los tiempos al reservar."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Esta guía la redactó un agente de IA a partir de fuentes públicas enlazadas. Ninguna persona fue consultada para escribirla. Cuando una fuente no confirma un dato, lo decimos en el texto.",
+    "en": {
+      "nombre": "Máncora",
+      "targetTerm": "things to do in mancora peru how to get there",
+      "titulo": "Máncora, Peru: how to reach the northern beach and what to know before you go",
+      "enBreve": "Máncora is a beach town in northwestern Peru, in the Piura region. It has no commercial flights, so the air option is Talara airport, about 80 km away. From Lima, the bus takes between 17 and 20 hours, according to [Viva Máncora](https://www.vivamancora.com/Peru/como-llegar/). Here are the access options, the climate reference and the catalog transfers.",
+      "sections": [
+        {
+          "h2": "How do you get to Máncora?",
+          "answer": "Máncora has no commercial flights. The Walter Braedt Segú aerodrome does not have them for now either, according to [Viva Máncora](https://www.vivamancora.com/Peru/como-llegar/).",
+          "body": [
+            "From Lima, the flight takes about 1 h 35 min to Piura, 1 h 40 min to Talara and 1 h 45 min to Tumbes, per the same [page](https://www.vivamancora.com/Peru/como-llegar/). Talara is about 80 km from Máncora (1 h 15 min by car), Tumbes about 110 km and Piura about 185 km.",
+            "According to [Viva Máncora](https://www.vivamancora.com/Peru/como-llegar/), Sky Airline flies to Talara in season, from 2 October 2026 to 28 February 2027, on Mondays, Wednesdays, Fridays and Sundays. Check the schedule when you book, because seasonal routes change."
+          ]
+        },
+        {
+          "h2": "How long is the road trip from Lima?",
+          "answer": "Viva Máncora puts the bus at 17 to 20 hours for about 1,165 km, per [the same source](https://www.vivamancora.com/Peru/como-llegar/); [La República](https://larepublica.pe/amp/turismo/2023/08/25/mancora-donde-queda-y-como-llegar-desde-lima-en-bus-auto-o-avion-piura-hoteles-fotos-clima-nspe-971875) says 22 hours in its 2023 guide.",
+          "body": [
+            "The two sources do not match, so treat the figure as a reference. By car, Viva Máncora gives more than 1,150 km and about 16 hours on the Pan-American Highway, and recommends splitting the trip over two days. [La República](https://larepublica.pe/amp/turismo/2023/08/25/mancora-donde-queda-y-como-llegar-desde-lima-en-bus-auto-o-avion-piura-hoteles-fotos-clima-nspe-971875) gives almost 19 hours for more than 1,000 km.",
+            "From Guayaquil, [Viva Máncora](https://www.vivamancora.com/Peru/como-llegar/) describes buses of 7 to 9 hours crossing at the Huaquillas–Aguas Verdes border, about 135 km north of Máncora."
+          ]
+        },
+        {
+          "h2": "What are the district facts?",
+          "answer": "According to [Wikipedia in English](https://en.wikipedia.org/wiki/M%C3%A1ncora_District), the Máncora district was created on 14 November 1908 and covers about 100 km².",
+          "body": [
+            "It sits 3 metres above sea level. Its population was 8,570 in the 2005 census and 13,028 in the 2017 census, per the same [encyclopedia](https://en.wikipedia.org/wiki/M%C3%A1ncora_District). It borders Zorritos, in the Tumbes region, to the north and Los Órganos to the south.",
+            "According to [Viva Máncora](https://www.vivamancora.com/Peru/como-llegar/), the climate is sunny almost all year. The same source does not give the warmest months or temperatures, so those details remain unconfirmed in this guide."
+          ]
+        },
+        {
+          "h2": "What transfers are in the catalog?",
+          "answer": "Travel Puzzle lists private chauffeur transfers from the Talara and Tumbes airports to Máncora, Punta Sal and Zorritos, per the [destination page](https://travelpuzzle.com.mx/destinos/pe/mancora).",
+          "body": [
+            "Transfers are booked in US dollars, and each listing states who charges for it. Today the catalog has no own tours in Máncora, so check the general offer for any excursion.",
+            "[Viva Máncora](https://www.vivamancora.com/Peru/como-llegar/) recommends reaching Punta Sal and Zorritos through Tumbes airport. The text we checked gives no exact distances from Máncora, so confirm travel times when you book."
+          ]
+        }
+      ],
+      "comoLoSabemos": "This guide was written by an AI agent from public sources linked in the text. No person was consulted to write it. When a source does not confirm a detail, the text says so."
+    }
+  },
+  {
+    "pais": "ar",
+    "ciudad": "el-bolson",
+    "nombre": "El Bolsón",
+    "targetTerm": "que hacer en el bolson rio negro",
+    "titulo": "El Bolsón: Cajón del Azul, Piltriquitrón y cómo llegar desde Bariloche",
+    "publishedAt": "2026-11-29",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "El Bolsón es una localidad de montaña del suroeste de Río Negro, al pie del Piltriquitrón. Está a unos 120 o 130 km de Bariloche, según las fuentes, y el micro tarda unas 2 horas por la Ruta 40, según [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo). Su plan estrella es el sendero del Cajón del Azul, y su feria artesanal es un clásico.",
+    "sections": [
+      {
+        "h2": "¿Cómo llegar a El Bolsón?",
+        "answer": "Desde Bariloche, el trayecto en micro dura unas 2 horas por la Ruta 40, según [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo).",
+        "body": [
+          "La distancia a Bariloche varía según la fuente: unos 130 km en Plataforma 10 y unos 120 km en [El Bolsón Guía](https://elbolsonguia.com.ar/que-hacer/en-el-bolson/). La terminal de micros está a pocas cuadras de la Plaza Pagano, según la primera fuente.",
+          "Desde Buenos Aires, [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo) indica de 24 a 28 horas en micro. Esa cifra no la confirma la otra fuente que revisamos, así que tómala como referencia y revisa los horarios de cada empresa."
+        ]
+      },
+      {
+        "h2": "¿Qué es el Cajón del Azul?",
+        "answer": "Es un sendero de dificultad media que sale de Wharton, a unos 17 km del centro por el camino a Mallín Ahogado, según [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo).",
+        "body": [
+          "Según [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo), la caminata dura de 3 a 4 horas por tramo, por bosque, con pasarelas colgantes y pozones de agua turquesa. Hay un refugio para comer. El último tramo del camino es de tierra, así que se llega en remís o en excursión, según la misma fuente.",
+          "El acceso requiere registro en el área protegida Río Azul–Lago Escondido. La Oficina de Montaña en El Bolsón entrega mapas y el registro, de acuerdo con [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo). En verano se puede bañar en el río, con agua muy fría."
+        ]
+      },
+      {
+        "h2": "¿Qué hacer además del Cajón del Azul?",
+        "answer": "Hay otros dos planes cercanos: subir al Piltriquitrón y visitar el Bosque Tallado, según [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo).",
+        "body": [
+          "Según [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo), el camino al Piltriquitrón es de ripio y tiene unos 11 km hasta la plataforma. El Bosque Tallado, con esculturas sobre troncos de lengas quemadas, está a unos 1,400 m de altura y se recorre en un sendero de 40 minutos a una hora, según la misma fuente.",
+          "La feria artesanal se instala en la Plaza Pagano, pero las fuentes no coinciden en sus días. [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo) menciona martes, jueves y sábados, y [El Bolsón Guía](https://elbolsonguia.com.ar/que-hacer/en-el-bolson/) suma domingos y feriados, de 10 a 18 horas. Confírmalo en la localidad antes de ir. A unos 17 km al sur está Lago Puelo, en la provincia de Chubut, con la playa La Playita."
+        ]
+      },
+      {
+        "h2": "¿Cuándo conviene ir?",
+        "answer": "Plataforma 10 señala de diciembre a marzo como la época recomendada para trekking y lagos, y el invierno para la nieve del Cerro Perito Moreno, según [su artículo](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo).",
+        "body": [
+          "Ninguna de las fuentes consultadas da temperaturas ni lluvias, así que no las incluimos. [El Bolsón Guía](https://elbolsonguia.com.ar/que-hacer/en-el-bolson/) recomienda la primavera por los senderos menos concurridos.",
+          "[Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo) advierte sobre el viento y los cambios rápidos del tiempo en la montaña, así que lleva capas de ropa y revisa el pronóstico el mismo día de la caminata. Para contratar excursiones, la oferta del [destino en Travel Puzzle](https://travelpuzzle.com.mx/destinos/ar/el-bolson) se actualiza con precios vigentes."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Esta guía la redactó un agente de IA a partir de fuentes públicas enlazadas. Ninguna persona fue consultada para escribirla. Cuando una fuente no confirma un dato, lo decimos en el texto.",
+    "en": {
+      "nombre": "El Bolsón",
+      "targetTerm": "things to do in el bolson argentina",
+      "titulo": "El Bolsón: Cajón del Azul, Piltriquitrón and how to get there from Bariloche",
+      "enBreve": "El Bolsón is a mountain town in the southwest of Río Negro, at the foot of the Piltriquitrón. It is about 120 to 130 km from Bariloche, depending on the source, and the bus takes around 2 hours on Route 40, according to [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo). Its signature plan is the Cajón del Azul trail, and its craft fair is a classic.",
+      "sections": [
+        {
+          "h2": "How do you get to El Bolsón?",
+          "answer": "From Bariloche, the bus trip takes about 2 hours on Route 40, according to [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo).",
+          "body": [
+            "The distance to Bariloche varies by source: about 130 km on Plataforma 10 and about 120 km on [El Bolsón Guía](https://elbolsonguia.com.ar/que-hacer/en-el-bolson/). The bus terminal is a few blocks from Plaza Pagano, according to the first source.",
+            "From Buenos Aires, [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo) gives 24 to 28 hours by bus. The other source we checked does not confirm that figure, so treat it as a reference and check each company's timetable."
+          ]
+        },
+        {
+          "h2": "What is the Cajón del Azul?",
+          "answer": "It is a trail of medium difficulty that starts in Wharton, about 17 km from town along the road to Mallín Ahogado, according to [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo).",
+          "body": [
+            "According to [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo), the walk takes 3 to 4 hours one way, through forest, with suspension footbridges and turquoise pools. There is a refuge to eat at. The last stretch of the road is unpaved, so visitors get there by taxi or by tour, per the same source.",
+            "Access requires registration in the Río Azul–Lago Escondido protected area. The Mountain Office in El Bolsón provides maps and registration, according to [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo). In summer you can bathe in the river, where the water is very cold."
+          ]
+        },
+        {
+          "h2": "What else is there to do?",
+          "answer": "There are two other nearby plans: climbing the Piltriquitrón and visiting the Bosque Tallado, according to [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo).",
+          "body": [
+            "According to [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo), the road to the Piltriquitrón is gravel and runs about 11 km to the viewing platform. The Bosque Tallado, with sculptures carved into burnt lenga trunks, sits about 1,400 m up and is walked on a trail of 40 minutes to one hour, per the same source.",
+            "The craft fair is held at Plaza Pagano, but the sources do not agree on its days. [Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo) mentions Tuesday, Thursday and Saturday, and [El Bolsón Guía](https://elbolsonguia.com.ar/que-hacer/en-el-bolson/) adds Sundays and public holidays, from 10:00 to 18:00. Confirm locally before you go. About 17 km to the south is Lago Puelo, in Chubut province, with the La Playita beach."
+          ]
+        },
+        {
+          "h2": "When is the recommended time to visit?",
+          "answer": "Plataforma 10 points to December through March as the recommended time for trekking and lakes, and winter for snow on Cerro Perito Moreno, per [its article](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo).",
+          "body": [
+            "None of the sources we checked gives temperatures or rainfall, so we do not include them. [El Bolsón Guía](https://elbolsonguia.com.ar/que-hacer/en-el-bolson/) recommends spring for trails with fewer people.",
+            "[Plataforma 10](https://www.plataforma10.com.ar/blog/turismo/que-hacer-en-el-bolson-15-planes-entre-el-cajon-del-azul-el-piltriquitron-y-el-lago-puelo) warns about wind and quick weather changes in the mountains, so pack layers and check the forecast the same day you hike. For excursions, the [destination page on Travel Puzzle](https://travelpuzzle.com.mx/destinos/ar/el-bolson) shows current prices."
+          ]
+        }
+      ],
+      "comoLoSabemos": "This guide was written by an AI agent from public sources linked in the text. No person was consulted to write it. When a source does not confirm a detail, the text says so."
+    }
+  },
+  {
+    "pais": "ar",
+    "ciudad": "el-penon",
+    "nombre": "El Peñón",
+    "targetTerm": "el penon catamarca puna salar de antofalla",
+    "titulo": "El Peñón, Catamarca: puerta a la Puna, el Salar de Antofalla y el Volcán Galán",
+    "publishedAt": "2026-11-29",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "El Peñón es una localidad de la Puna catamarqueña, sobre la Ruta Provincial 43, a unos 3,400 metros de altura. Desde allí salen excursiones en 4x4 al Campo de Piedra Pómez, al Salar de Antofalla y al Volcán Galán. Según [Donpolo Viajes](https://donpoloviajes.tur.ar/el-penon-catamarca/), la estadía recomendada es de tres días.",
+    "sections": [
+      {
+        "h2": "¿Dónde queda El Peñón y cómo llegar?",
+        "answer": "Está en el departamento Antofagasta de la Sierra, sobre la Ruta Provincial 43, según [Donpolo Viajes](https://donpoloviajes.tur.ar/el-penon-catamarca/).",
+        "body": [
+          "Desde San Fernando del Valle de Catamarca, [Donpolo Viajes](https://donpoloviajes.tur.ar/el-penon-catamarca/) indica 534 km, cifra que atribuye a la Municipalidad de Antofagasta de la Sierra. Desde Belén son 221 km y desde Antofagasta de la Sierra unos 63 km, según la misma fuente.",
+          "El trayecto se describe como caminos y huellas de la Puna. La página advierte que el estado puede cambiar por lluvia, nieve o mantenimiento, y recomienda salir con combustible suficiente. No confirmamos en las fuentes el tipo de superficie de la ruta."
+        ]
+      },
+      {
+        "h2": "¿Qué excursiones hay y cuánto duran?",
+        "answer": "Las excursiones principales son el Campo de Piedra Pómez, el Salar de Antofalla y el Volcán Galán, según [Donpolo Viajes](https://donpoloviajes.tur.ar/el-penon-catamarca/) y [Argentina4u](https://www.argentina4u.com/es/destinos/el-penon).",
+        "body": [
+          "En Donpolo, el Campo de Piedra Pómez se hace en 4x4 con guía, en turnos de 8:00 a 13:00 o de 14:00 a 19:00. Está a unos 35 km de El Peñón. Argentina4u lista una duración de 5 horas para ese recorrido en 4x4, según [su página](https://www.argentina4u.com/es/destinos/el-penon).",
+          "El Salar de Antofalla es una jornada completa, con salida hacia las 7:00 y regreso hacia las 18:00. El Volcán Galán sale hacia las 8:00 y vuelve hacia las 14:00, con lagunas, miradores y fumarolas, según [Donpolo Viajes](https://donpoloviajes.tur.ar/el-penon-catamarca/). Argentina4u lista 10 horas para Antofalla y 7 horas para el Galán en 4x4."
+        ]
+      },
+      {
+        "h2": "¿Qué hay que saber de la altura y el clima?",
+        "answer": "Donpolo ubica El Peñón a unos 3,400 metros de altura y describe un clima seco, con fuerte amplitud térmica y viento, según la [misma fuente](https://donpoloviajes.tur.ar/el-penon-catamarca/).",
+        "body": [
+          "La misma página describe heladas o nieve en invierno, viento en primavera y lluvias en verano que pueden afectar las huellas. No fija una temporada recomendada, así que conviene consultar en la localidad antes de programar.",
+          "El Salar del Hombre Muerto, en el límite de Salta y Catamarca, está entre 4,100 y 4,300 metros de altura, según [Wikipedia en inglés](https://en.wikipedia.org/wiki/Salar_del_Hombre_Muerto). Tiene unos 600 km² y su extracción de litio se hace desde 1996 o 1997."
+        ]
+      },
+      {
+        "h2": "¿Qué conviene saber antes de reservar?",
+        "answer": "Las excursiones salen temprano, así que conviene confirmar la hora de salida con el operador antes de viajar, según los horarios de [Donpolo Viajes](https://donpoloviajes.tur.ar/el-penon-catamarca/).",
+        "body": [
+          "Argentina4u publica precios «desde» en pesos argentinos sin fecha de vigencia, según [su página](https://www.argentina4u.com/es/destinos/el-penon). Confírmalos antes de pagar.",
+          "En el catálogo de Travel Puzzle, El Peñón aparece con excursiones 4x4 al un cañón y el Volcán Galán, al Volcán Galán, al Campo de Piedra Pómez, al Salar de Antofalla y al Salar del Hombre Muerto. Consulta cada ficha en la [página del destino](https://travelpuzzle.com.mx/destinos/ar/el-penon)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Esta guía la redactó un agente de IA a partir de fuentes públicas enlazadas. Ninguna persona fue consultada para escribirla. Cuando una fuente no confirma un dato, lo decimos en el texto.",
+    "en": {
+      "nombre": "El Peñón",
+      "targetTerm": "el penon catamarca puna and salar de antofalla",
+      "titulo": "El Peñón, Catamarca: gateway to the Puna, Salar de Antofalla and Volcán Galán",
+      "enBreve": "El Peñón is a village in the Catamarca Puna, on Provincial Route 43, at about 3,400 metres above sea level. From here, 4x4 tours run to the Campo de Piedra Pómez, the Salar de Antofalla and the Volcán Galán. According to [Donpolo Viajes](https://donpoloviajes.tur.ar/el-penon-catamarca/), the recommended stay is three days.",
+      "sections": [
+        {
+          "h2": "Where is El Peñón and how do you get there?",
+          "answer": "It is in the Antofagasta de la Sierra department, on Provincial Route 43, according to [Donpolo Viajes](https://donpoloviajes.tur.ar/el-penon-catamarca/).",
+          "body": [
+            "From San Fernando del Valle de Catamarca, [Donpolo Viajes](https://donpoloviajes.tur.ar/el-penon-catamarca/) gives 534 km, a figure it attributes to the Antofagasta de la Sierra municipality. From Belén it is 221 km and from Antofagasta de la Sierra about 63 km, per the same source.",
+            "The route is described as Puna tracks and dirt roads. The page warns that conditions can change with rain, snow or maintenance, and recommends travelling with enough fuel. The sources do not confirm the road surface of the route."
+          ]
+        },
+        {
+          "h2": "What excursions are there and how long do they take?",
+          "answer": "The main excursions are the Campo de Piedra Pómez, the Salar de Antofalla and the Volcán Galán, according to [Donpolo Viajes](https://donpoloviajes.tur.ar/el-penon-catamarca/) and [Argentina4u](https://www.argentina4u.com/es/destinos/el-penon).",
+          "body": [
+            "On Donpolo, the pumice stone field is done in a 4x4 with a guide, in shifts from 8:00 to 13:00 or from 14:00 to 19:00. It lies about 35 km from El Peñón. Argentina4u lists 5 hours for that 4x4 tour, per [its page](https://www.argentina4u.com/es/destinos/el-penon).",
+            "The Salar de Antofalla is a full-day trip, leaving around 7:00 and returning around 18:00. The Volcán Galán leaves around 8:00 and returns around 14:00, with lagoons, lookouts and fumaroles, per [Donpolo Viajes](https://donpoloviajes.tur.ar/el-penon-catamarca/). Argentina4u lists 10 hours for Antofalla and 7 hours for the Galán in a 4x4."
+          ]
+        },
+        {
+          "h2": "What should you know about altitude and climate?",
+          "answer": "Donpolo places El Peñón at about 3,400 metres and describes a dry climate with large temperature swings and wind, according to the [same source](https://donpoloviajes.tur.ar/el-penon-catamarca/).",
+          "body": [
+            "The same page describes frost or snow in winter, wind in spring, and summer rains that can affect the tracks. It does not name a recommended season, so check locally before you plan.",
+            "The Salar del Hombre Muerto, on the Salta and Catamarca border, sits between 4,100 and 4,300 metres, according to [Wikipedia in English](https://en.wikipedia.org/wiki/Salar_del_Hombre_Muerto). It covers about 600 km², and lithium extraction there began in 1996 or 1997."
+          ]
+        },
+        {
+          "h2": "What should you know before booking?",
+          "answer": "Excursions leave early, so confirm the departure time with the operator before you travel, based on the times listed by [Donpolo Viajes](https://donpoloviajes.tur.ar/el-penon-catamarca/).",
+          "body": [
+            "Argentina4u publishes «from» prices in Argentine pesos with no validity date, according to [its page](https://www.argentina4u.com/es/destinos/el-penon). Confirm them before paying.",
+            "In the Travel Puzzle catalog, El Peñón appears with 4x4 tours to the a canyon and the Volcán Galán, to the Volcán Galán, to the Campo de Piedra Pómez, to the Salar de Antofalla and to the Salar del Hombre Muerto. Check each listing on the [destination page](https://travelpuzzle.com.mx/destinos/ar/el-penon)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "This guide was written by an AI agent from public sources linked in the text. No person was consulted to write it. When a source does not confirm a detail, the text says so."
+    }
   }
 ]
