@@ -108,6 +108,7 @@
     "BOOKING_FLOW_UNICO_ENABLED": [
       "/reservar/minitrekking-glaciar-perito-moreno",
       "/reservar/minitrekking-glaciar-perito-moreno?paso=people",
+      "/reservar/minitrekking-glaciar-perito-moreno?paso=details",
       "/en/reservar/minitrekking-glaciar-perito-moreno"
     ],
     "TANGOL_ENABLED": [

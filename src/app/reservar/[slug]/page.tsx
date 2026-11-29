@@ -7,9 +7,11 @@ import { siteFooterFromEnv } from '@/layout/lib/site-footer';
 import { AdvisorLink } from '@/components/ficha/panel/AdvisorLink';
 import { FlowStepper, type FlowStepBodies } from '@/components/reserva/FlowStepper';
 import { TangolDateTimeBody, TangolPeopleBody } from '@/components/reserva/TangolSteps';
+import { TangolDetailsBody } from '@/components/reserva/TangolDetails';
 import { bookingFlow, bookingFlowUnicoOn } from '@/booking/lib/flow';
 import { flowPage } from '@/booking/lib/flow-page';
 import { tangolSteps, type TangolStepsModel } from '@/booking/lib/tangol-steps';
+import { tangolDetailsModel, type TangolDetailsModel } from '@/booking/lib/tangol-details';
 import { loadTangolRates, tangolRatesDeps } from '@/booking/tangol-rates';
 import type { FichaLang } from '@/ficha/lib/model';
 import { advisorLinkView } from '@/ficha/lib/panel-view';
@@ -26,7 +28,10 @@ import { loadTourFicha, tourFichaDeps } from '@/ficha/source-tour';
  * 3. `flowPage` arma los pasos, el actual y el resumen; los cuerpos de los pasos llegan registrados por props.
  * 4. REQ-10959 (PR 3): con canal `tangol-api`, las tarifas públicas se piden en vivo por la pasarela (caché corta,
  *    `loadTangolRates`) y `tangolSteps` arma «fecha y horario» y «personas»; si no cargan, no se registra ningún
- *    cuerpo y todo cae al asesor. «Tus datos» y el cobro con Stripe (PR 4) siguen sin cuerpo. Nada cobra.
+ *    cuerpo y todo cae al asesor.
+ * 5. REQ-10962 («tus datos»): con fecha, opción y total válidos, `tangolDetailsModel` arma el formulario del titular y
+ *    los viajeros (G8 = B) con la leyenda de datos (G9 = B); se manda a `/api/tangol/compra`, que hoy contesta
+ *    «disabled» (el cobro con Stripe es el PR 4). Nada cobra.
  * Solo tours (`Tour`); los viajes de agencia y Big Bus (`Trip`) entran cuando su cuerpo exista.
  */
 export const dynamic = 'force-dynamic';
@@ -60,16 +65,18 @@ export default async function ReservarPage({ params, searchParams }: Props) {
     // REQ-10959: pasos de Tangol con tarifas en vivo; sin tarifas, sin cuerpos (asesor).
     let bodies: FlowStepBodies = {};
     let tangol: TangolStepsModel | null = null;
+    let tangolDetails: TangolDetailsModel | null = null;
     const externalId = Number(f.externalRef);
     if (flow.channel === 'tangol-api' && Number.isInteger(externalId) && externalId > 0) {
         const rates = await loadTangolRates(externalId, await tangolRatesDeps(env));
         if (rates) {
             const now = deps.now();
             tangol = tangolSteps({ rates, today: now.toISOString().slice(0, 10), now, months: 6, lang, slug, query, ages: f.facts.ages, prefill: { adults: read.prefill.adultos, children: read.prefill.ninos } });
-            bodies = { 'date-time': TangolDateTimeBody, people: TangolPeopleBody };
+            tangolDetails = tangolDetailsModel({ tangol, lang, slug, query });
+            bodies = { 'date-time': TangolDateTimeBody, people: TangolPeopleBody, details: TangolDetailsBody };
         }
     }
-    const page = { ...base, tangol };
+    const page = { ...base, tangol, tangolDetails };
 
     return (
         <div className="min-h-screen bg-background">

@@ -1,0 +1,96 @@
+// REQ-10962: cuerpo «tus datos» de Tangol en la página del paso de reserva. npx vitest run src/components/reserva/TangolDetails.test.ts
+import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { fichaEjemplo } from "@/ficha/lib/fixtures";
+import { readBooking } from "@/ficha/lib/readers/booking";
+import type { TangolRates } from "@/tangol/lib/schemas";
+import { flowPage, type FlowPageModel } from "@/booking/lib/flow-page";
+import type { FlowPlan } from "@/booking/lib/flow";
+import { tangolSteps } from "@/booking/lib/tangol-steps";
+import { tangolDetailsModel } from "@/booking/lib/tangol-details";
+import { TangolDetailsBody } from "./TangolDetails";
+
+const r = renderToStaticMarkup;
+const rates: TangolRates = {
+  tourId: 2490, currency: "USD", discarded: 0,
+  options: [
+    { code: "A", description: "Salida de mañana", startTime: "08:00", minRate: null, hoursBooking: 24, hoursCancelation: 48, operationDaysRaw: null },
+    { code: "H", description: "Con traslado desde hotel", startTime: "07:00", minRate: null, hoursBooking: 24, hoursCancelation: 48, operationDaysRaw: null },
+  ],
+  rates: [
+    { option: "A", currency: "USD", paxFrom: 1, paxTo: 10, rackAdult: 100, rackChild: 50, rackInfant: 0, validFrom: "2026-12-01", validTo: "2027-03-31" },
+    { option: "H", currency: "USD", paxFrom: 1, paxTo: 10, rackAdult: 130, rackChild: 65, rackInfant: 0, validFrom: "2026-12-01", validTo: "2027-03-31" },
+  ],
+  blackouts: [],
+};
+const flags = { bookings: false, paidTours: false, directPurchase: false };
+const flow: FlowPlan = { unified: true, steps: ["date-time", "people", "details", "payment", "confirmation", "my-booking"], channel: "tangol-api", payment: "stripe-travelpuzzle", leadHours: 24 };
+const now = new Date("2026-11-28T15:00:00Z");
+
+function pagina(query: Record<string, string>, lang: "es" | "en" = "es"): FlowPageModel {
+  const read = readBooking(fichaEjemplo(), { path: "/destinos/argentina/el-calafate/tour-ejemplo", flags, query });
+  const page = flowPage({ read, flow, lang, slug: "tour-ejemplo", query });
+  const tangol = tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang, slug: "tour-ejemplo", query, ages: { childFrom: 3, childTo: 11 } });
+  return { ...page, tangol, tangolDetails: tangolDetailsModel({ tangol, lang, slug: "tour-ejemplo", query }) };
+}
+
+const q = { paso: "details", fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "1", bebes: "0" };
+
+describe("REQ-10962: cuerpo «tus datos» de Tangol", () => {
+  it("REQ-10962: formulario POST a /api/tangol/compra con lo de la URL oculto, titular, una fila por viajero (la del niño con su edad), hotel opcional, comentarios, leyenda G9 con liga al aviso y botón a pago; sin casilla de consentimiento", () => {
+    const out = r(createElement(TangolDetailsBody, { page: pagina(q), lang: "es" }));
+    expect(out).toContain('method="post"');
+    expect(out).toContain('action="/api/tangol/compra"');
+    for (const [k, v] of [["slug", "tour-ejemplo"], ["fecha", "2026-12-02"], ["opcion", "A"], ["adultos", "2"], ["ninos", "1"], ["bebes", "0"], ["idioma", "es"]]) {
+      expect(out).toContain(`type="hidden" name="${k}" value="${v}"`);
+    }
+    for (const n of ["nombre", "apellido", "correo", "telefono"]) expect(out).toContain(`name="${n}"`);
+    expect(out).toContain('name="viajero_0_tipo" value="adult"');
+    expect(out).toContain('name="viajero_1_tipo" value="adult"');
+    expect(out).toContain('name="viajero_2_tipo" value="child"');
+    expect(out).toContain('name="viajero_2_edad"');
+    expect(out).toContain("3 a 11");
+    expect(out).not.toContain('name="viajero_0_edad"');
+    expect(out).toContain('name="hotel"');
+    expect(out).not.toMatch(/<input[^>]*required[^>]*name="hotel"/);
+    expect(out).toContain('name="comentarios"');
+    expect(out).toContain('data-aviso-datos=""');
+    expect(out).toContain("Tangol Tours, en Uruguay y Argentina");
+    expect(out).toContain('href="/privacidad"');
+    expect(out).not.toContain('type="checkbox"');
+    expect(out).toContain('type="submit"');
+    expect(out).toContain("Continuar al pago");
+    expect(out).not.toMatch(/neto|comisi|utilidad|euro/i);
+  });
+
+  it("REQ-10962: resumen con fecha, horario, opción, personas, total con tarifa pública, operador y política de la opción", () => {
+    const out = r(createElement(TangolDetailsBody, { page: pagina(q), lang: "es" }));
+    expect(out).toContain('data-resumen-reserva=""');
+    expect(out).toContain("2026-12-02");
+    expect(out).toContain("08:00");
+    expect(out).toContain("Salida de mañana");
+    expect(out).toContain('data-total="250"');
+    expect(out).toContain("USD 250");
+    expect(out).toContain("Opera: Tangol Tours");
+    expect(out).toContain("48 h");
+  });
+
+  it("REQ-10962: con recogida en hotel, el campo hotel es obligatorio", () => {
+    const out = r(createElement(TangolDetailsBody, { page: pagina({ ...q, opcion: "H" }), lang: "es" }));
+    expect(out).toMatch(/<input[^>]*required[^>]*name="hotel"/);
+  });
+
+  it("REQ-10962: `?error=disabled` muestra el aviso de que el pago en línea aún no está y el enlace de regreso a personas; en inglés en inglés", () => {
+    const out = r(createElement(TangolDetailsBody, { page: pagina({ ...q, error: "disabled" }, "en"), lang: "en" }));
+    expect(out).toContain('data-error="disabled"');
+    expect(out).toContain("not available yet");
+    expect(out).toContain('href="/reservar/tour-ejemplo?paso=people&amp;fecha=2026-12-02&amp;opcion=A&amp;adultos=2&amp;ninos=1&amp;bebes=0"');
+  });
+
+  it("REQ-10962: sin modelo (fecha u opción que ya no se ofrece) no pide datos: manda de vuelta a elegir", () => {
+    const out = r(createElement(TangolDetailsBody, { page: pagina({ ...q, opcion: "ZZ" }), lang: "es" }));
+    expect(out).not.toContain('method="post"');
+    expect(out).toContain("paso=date-time");
+  });
+});

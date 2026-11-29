@@ -53,6 +53,8 @@ describe("páginas institucionales tras bandera", () => {
     const cfg = JSON.parse(readFileSync("tests/smoke/pages.json", "utf8")) as { fixed: string[]; flagged: Record<string, string[]> };
     expect(cfg.fixed.some((p) => p.startsWith("/reservar/"))).toBe(false);
     expect(cfg.flagged.BOOKING_FLOW_UNICO_ENABLED).toContain("/reservar/minitrekking-glaciar-perito-moreno");
+    // REQ-10962: el paso «tus datos» también se carga en el humo (sin fecha cae a «elegir fecha», nunca a un cobro).
+    expect(cfg.flagged.BOOKING_FLOW_UNICO_ENABLED).toContain("/reservar/minitrekking-glaciar-perito-moreno?paso=details");
   });
 
   it("REQ-242: tests/smoke/pages.json declara /nosotros bajo su bandera y no en las fijas", () => {
