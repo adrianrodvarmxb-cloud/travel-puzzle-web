@@ -145,6 +145,18 @@ describe("REQ-10962: modelo del paso «tus datos» (G9 = B: leyenda de datos a U
     expect(tangolDetailsModel({ tangol: pasos(otro), lang: "es", slug: "tour-ejemplo", query: otro })?.error).toBeNull();
   });
 
+  it("REQ-10964: los motivos del cobro (precio que cambió, opción que ya no se ofrece, sin tarifas) tienen texto en los 6 idiomas y se leen de la URL", () => {
+    for (const lang of ["es", "en", "pt", "fr", "de", "it"] as const) {
+      for (const code of ["price-changed", "not-offered", "unavailable"] as const) expect(tangolDetailsErrorText(code, lang).length).toBeGreaterThan(10);
+    }
+    expect(tangolDetailsErrorText("price-changed", "es")).toMatch(/precio/i);
+    expect(tangolDetailsErrorText("not-offered", "es")).toMatch(/fecha/i);
+    expect(tangolDetailsErrorText("unavailable", "es")).toMatch(/asesor/i);
+    const q = { ...query, error: "price-changed" };
+    expect(tangolDetailsModel({ tangol: pasos(q), lang: "es", slug: "tour-ejemplo", query: q })?.error).toBe("price-changed");
+    expect(detailsReturnPath({ slug: "tour-ejemplo", date: "2026-12-02", option: "A", people: null }, "price-changed")).toContain("error=price-changed");
+  });
+
   it("REQ-10962: la leyenda sale en los 6 idiomas de la página", () => {
     for (const lang of ["es", "en", "pt", "fr", "de", "it"] as const) {
       const m = tangolDetailsModel({ tangol: pasos(query), lang, slug: "tour-ejemplo", query });

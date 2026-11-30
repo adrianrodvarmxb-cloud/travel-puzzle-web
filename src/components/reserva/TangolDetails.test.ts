@@ -76,6 +76,11 @@ describe("REQ-10962: cuerpo «tus datos» de Tangol", () => {
     expect(out).toContain("48 h");
   });
 
+  it("REQ-10964: el formulario manda el total que vio el cliente (campo oculto `total`) para re-cotizar antes de cobrar (G10 = A)", () => {
+    const out = r(createElement(TangolDetailsBody, { page: pagina(q), lang: "es" }));
+    expect(out).toContain('type="hidden" name="total" value="250"');
+  });
+
   it("REQ-10962: con recogida en hotel, el campo hotel es obligatorio", () => {
     const out = r(createElement(TangolDetailsBody, { page: pagina({ ...q, opcion: "H" }), lang: "es" }));
     expect(out).toMatch(/<input[^>]*required[^>]*name="hotel"/);
