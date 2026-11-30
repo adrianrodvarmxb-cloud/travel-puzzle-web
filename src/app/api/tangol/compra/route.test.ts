@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TangolRates } from "@/tangol/lib/schemas";
 import type { TangolPurchaseDeps } from "@/booking/tangol-purchase";
-import { compra, errorDeCompra } from "./route";
+import { compra, errorDeCompra } from "@/booking/tangol-purchase-route";
+import { POST } from "./route";
 
 const rates: TangolRates = {
   tourId: 2490,
@@ -50,6 +51,7 @@ describe("REQ-10962: POST /api/tangol/compra", () => {
   it("REQ-10962: con la bandera apagada la ruta no existe (404)", async () => {
     process.env.BOOKING_FLOW_UNICO_ENABLED = "false";
     expect((await compra(forma(), fake().loader)).status).toBe(404);
+    expect((await POST(forma())).status).toBe(404);
   });
 
   it("REQ-10962: en preview, con la bandera en «preview» pero desde un host que no es de preview, 404", async () => {
