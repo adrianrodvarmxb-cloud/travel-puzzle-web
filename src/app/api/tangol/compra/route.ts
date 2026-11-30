@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { bookingFlowUnicoOn } from '@/booking/lib/flow';
 import { bookingPagePath } from '@/booking/lib/flow-page';
-import { detailsReturnPath, tangolDetailsFromForm, type FormValues } from '@/booking/lib/tangol-details';
+import { detailsReturnPath, tangolDetailsFromForm, type DetailsError, type FormValues } from '@/booking/lib/tangol-details';
+import { seenTotal, type PurchaseCode } from '@/booking/lib/tangol-purchase';
 import { tangolPeopleFromQuery } from '@/booking/lib/tangol-steps';
+import { startTangolPurchase, type TangolPurchaseDeps } from '@/booking/tangol-purchase';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,14 +30,34 @@ async function leer(request: Request): Promise<FormValues | null> {
 
 const texto = (f: FormValues, k: string) => (Array.isArray(f[k]) ? f[k]![0] : f[k]) ?? '';
 
+/** REQ-10964: el motivo del orquestador como `?error=` del paso; sin tour o sin Stripe el cliente cae al asesor. */
+// REQ-10964
+export function errorDeCompra(code: PurchaseCode): DetailsError {
+    if (code === 'not-found' || code === 'stripe-error') return 'unavailable';
+    return code;
+}
+
+/** Las dependencias reales se arman en cada petición (DIP); la prueba las inyecta. */
+// REQ-10964
+export type PurchaseDepsLoader = (env: Record<string, string | undefined>) => Promise<TangolPurchaseDeps>;
+const depsReales: PurchaseDepsLoader = async (env) => (await import('@/booking/tangol-purchase-deps')).tangolPurchaseDeps(env);
+
 /**
  * REQ-10962 · Ola 8, paso «tus datos» de Tangol. Recibe el formulario del paso, lo valida y regresa al paso con el
- * motivo. HOY NO RESERVA NI COBRA: con el formulario válido contesta `error=disabled` (el cobro con retención de
- * Stripe es el PR 4, G1 = B; `MakeBooking` por la pasarela es el PR 4a) y el cliente cae al asesor. No guarda nada.
- * Sin la bandera `BOOKING_FLOW_UNICO_ENABLED` (o en «preview» fuera de un host de preview) la ruta no existe: 404.
+ * motivo si algo falla. REQ-10964 (PR 4): con el formulario válido re-cotiza en vivo (G10 = A), comprueba las edades y
+ * el hotel, y solo con `STRIPE_HOLD_ENABLED` y `STRIPE_ENABLED` encendidas da de alta `TripRequest` + `Payment`
+ * (G11 = A) y manda al cliente al checkout de retención de Stripe (G1 = B); con la retención apagada contesta
+ * `error=disabled` y nada se guarda (hoy). `MakeBooking` por la pasarela es el PR 4a. Sin la bandera
+ * `BOOKING_FLOW_UNICO_ENABLED` (o en «preview» fuera de un host de preview) la ruta no existe: 404.
  */
-// REQ-10962
+// REQ-10962, REQ-10964
 export async function POST(request: Request) {
+    return compra(request, depsReales);
+}
+
+/** La ruta con las dependencias por parámetro; la prueba pasa las suyas. */
+// REQ-10964
+export async function compra(request: Request, deps: PurchaseDepsLoader) {
     const env = process.env as Record<string, string | undefined>;
     if (!bookingFlowUnicoOn(env, request.headers.get('host'))) return new NextResponse(null, { status: 404 });
 
@@ -45,7 +67,7 @@ export async function POST(request: Request) {
 
     const fecha = texto(form, 'fecha');
     const opcion = texto(form, 'opcion');
-    const vuelta = (error: 'datos' | 'travellers-count' | 'disabled') =>
+    const vuelta = (error: DetailsError) =>
         NextResponse.redirect(
             new URL(detailsReturnPath({ slug, date: FECHA.test(fecha) ? fecha : null, option: CODE.test(opcion) ? opcion : null, people: tangolPeopleFromQuery(form) }, error), request.url),
             303,
@@ -53,7 +75,8 @@ export async function POST(request: Request) {
 
     const parsed = tangolDetailsFromForm(form);
     if (!parsed.ok) return vuelta(parsed.code);
-    // PR 4 (REQ-10766, G1 = B): aquí irá re-cotizar en vivo (G10 = A), `checkTravellers` con las edades de la ficha y la
-    // recogida de la opción, la retención en Stripe y el alta en `TripRequest` + `Payment` (G11 = A). Nada de eso existe aún.
-    return vuelta('disabled');
+    const r = await startTangolPurchase(parsed.value, seenTotal(texto(form, 'total')), await deps(env));
+    if (!r.ok) return vuelta(errorDeCompra(r.code));
+    // Retención abierta: el cliente paga en Stripe; el aviso «held» del webhook (REQ-3482) cierra el ciclo y PR 4a reserva.
+    return NextResponse.redirect(r.url, 303);
 }

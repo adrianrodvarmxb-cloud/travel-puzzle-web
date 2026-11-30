@@ -107,6 +107,8 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
         <input type="hidden" name="ninos" value={String(m.people.children)} />
         <input type="hidden" name="bebes" value={String(m.people.infants)} />
         <input type="hidden" name="idioma" value={m.language} />
+        {/* REQ-10964: el total que vio el cliente; la ruta re-cotiza en vivo y, si cambió, avisa antes de cobrar (G10 = A). */}
+        <input type="hidden" name="total" value={String(m.summary.total)} />
 
         <fieldset className="space-y-3 rounded-2xl bg-white/10 p-4">
           <legend className="px-1 font-semibold">{c.holder}</legend>
