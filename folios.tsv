@@ -9384,3 +9384,4 @@ REQ-10969	docs/inc-030-verificacion-3de5	2026-12-01 17:14	Opus 17:38: guidesForT
 REQ-10970	docs/inc-030-verificacion-3de5	2026-12-01 18:23	INC-031: ChunkLoadError tras deploy por HTML de otro build servido desde la caché (Opus 1-12)
 REQ-10971	main	2026-12-01 18:25	
 REQ-10972	docs/inc-031-humo-produccion	2026-12-01 19:09	
+REQ-10973	feat/req-10924-freetour-antes-de-ir	2026-12-01 22:17	
