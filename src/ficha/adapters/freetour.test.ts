@@ -68,3 +68,56 @@ describe("REQ-10778: FREETOUR → modelo de la ficha", () => {
     expect(JSON.stringify(f)).not.toContain("7700 900000");
   });
 });
+
+// REQ-10924: paridad con la plantilla vieja: «No incluye» (bloque 10), «Antes de ir» (bloque 13) y «Condiciones» (bloque 14).
+import { visibleBlocks } from "../lib/blocks";
+import { includesView } from "../lib/practical-view";
+import { beforeYouGoView } from "../lib/conditions-view";
+
+const ctx = { faq: 0, freetourFaqEnabled: false, milaEnabled: false, reviews: 0, crossSell: 0, others: 0 } as Parameters<typeof visibleBlocks>[1];
+
+describe("REQ-10924: FREETOUR lleva «No incluye», «Antes de ir» y «Condiciones» de su fila a la ficha única", () => {
+  it("REQ-10924: sin dato en la fila (fixture real), los bloques 10 (solo con «No incluye») y 13 no salen y nada se inventa", () => {
+    const f = freetourToFicha(base());
+    expect(f.excludes).toEqual([]);
+    expect(f.whatToBring).toEqual([]);
+    expect(f.requirements).toEqual([]);
+    expect(f.facts.difficulty).toBeNull();
+    const blocks = visibleBlocks(f, ctx);
+    expect(blocks).not.toContain("antes-de-ir");
+    expect(includesView(f.includes, f.excludes).excludes).toEqual([]);
+  });
+  it("REQ-10924: con «No incluye», «Qué llevar», requisitos y dificultad en la fila (columnas 0031/0032, JSON como texto o lista), el adaptador los lleva a los bloques 10 y 13 y a los datos clave", () => {
+    const row = {
+      ...base().row,
+      excludes: JSON.stringify(["Entradas a monumentos", "Comida y bebida"]),
+      whatToBring: "Ropa cómoda\nParaguas",
+      physicalRequirements: "<p>Caminata de 2 km por calles empedradas</p>",
+      difficulty: "Fácil",
+    };
+    const f = freetourToFicha({ ...base(), row });
+    expect(checkFicha(f).ok).toBe(true);
+    expect(f.excludes).toEqual(["Entradas a monumentos", "Comida y bebida"]);
+    expect(f.whatToBring).toEqual(["Ropa cómoda", "Paraguas"]);
+    expect(f.requirements).toEqual(["Caminata de 2 km por calles empedradas"]);
+    expect(f.facts.difficulty).toBe(1);
+    expect(visibleBlocks(f, ctx)).toContain("antes-de-ir");
+    expect(includesView(f.includes, f.excludes)).toMatchObject({ excludes: ["Entradas a monumentos", "Comida y bebida"], columns: 2 });
+    expect(beforeYouGoView(f.whatToBring, f.requirements)).toEqual({ bring: ["Ropa cómoda", "Paraguas"], requirements: ["Caminata de 2 km por calles empedradas"] });
+    // La lista ya convertida (Prisma) también cuenta.
+    expect(freetourToFicha({ ...base(), row: { ...row, excludes: ["Propinas"] } }).excludes).toEqual(["Propinas"]);
+  });
+  it("REQ-10924: la política de cancelación del proveedor entra a «Condiciones» con una sola política (REQ-10655): en un tour de pago manda el plazo más estricto; sin plazo en el texto, 24 h (D3); un free tour sigue «gratis hasta el inicio»", () => {
+    const paid = { ...base().row, priceValue: 25, priceCurrency: "EUR" };
+    expect(freetourToFicha({ ...base(), row: { ...paid, cancellationPolicy: "Cancelación gratuita hasta 48 horas antes del tour." } }).cancellation).toEqual({ hours: 48, text: null });
+    expect(freetourToFicha({ ...base(), row: { ...paid, cancellationPolicy: "Cancelación gratuita hasta 2 horas antes." } }).cancellation).toEqual({ hours: 24, text: null });
+    expect(freetourToFicha({ ...base(), row: { ...paid, cancellationPolicy: "Se devuelve el importe salvo en caso de no presentarse." } }).cancellation).toEqual({ hours: 24, text: null });
+    expect(freetourToFicha({ ...base(), row: { ...base().row, cancellationPolicy: "Cancelación gratuita hasta 48 horas antes del tour." } }).cancellation).toEqual({ hours: null, text: "Cancelación gratis hasta el inicio del tour." });
+  });
+  it("REQ-10924: los textos del proveedor no traen teléfonos ni correos al modelo (REQ-10540)", () => {
+    const f = freetourToFicha({ ...base(), row: { ...base().row, whatToBring: "Ropa cómoda. Dudas al +44 7700 900000.", providerNotes: "Escríbenos a hola@ejemplo.com" } });
+    expect(checkFicha(f).ok).toBe(true);
+    expect(JSON.stringify(f)).not.toMatch(/7700 900000|hola@ejemplo\.com/);
+    expect(f.whatToBring).toEqual(["Ropa cómoda."]);
+  });
+});
