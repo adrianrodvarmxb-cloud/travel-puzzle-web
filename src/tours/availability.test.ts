@@ -1,6 +1,6 @@
 // REQ-3468, REQ-3470 — la carga de la disponibilidad: una llamada por tour, caché compartida y la ficha no se cae.
 import { describe, expect, it, vi } from "vitest";
-import { loadProviderAvailability, type AvailabilityDeps } from "./availability";
+import { loadProviderAvailability, ratesCacheKey, type AvailabilityDeps } from "./availability";
 
 /** Respuesta de ejemplo con la forma de `parseTourRates`. Nunca se llama a Tangol ni a la pasarela. */
 const tarifasDeEjemplo = {
@@ -51,6 +51,11 @@ describe("REQ-3468: carga de la disponibilidad de un tour de proveedor", () => {
     expect(new Set(c.llaves).size).toBe(1);
     expect(c.llaves[0]).toContain("tangol");
     expect(c.llaves[0]).toContain("4312");
+  });
+
+  it("REQ-10960: la llave de la caché es v2: lo guardado como v1 se pidió en ARS (moneda «0») y no se reutiliza", () => {
+    expect(ratesCacheKey(tourTangol)).toBe("rates:tangol:4312:v2");
+    expect(ratesCacheKey(tourTangol)).not.toContain(":v1");
   });
 
   it("REQ-3468: un proveedor de fechas sueltas no llama a nadie", async () => {
