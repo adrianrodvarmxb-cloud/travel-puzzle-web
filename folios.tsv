@@ -9382,3 +9382,4 @@ REQ-10967	HEAD	2026-12-01 06:43	Avisos de las agentes (Constructora) al WhatsApp
 REQ-10968	feat/req-garantias-proveedor-on	2026-12-01 07:15	
 REQ-10969	docs/inc-030-verificacion-3de5	2026-12-01 17:14	Opus 17:38: guidesForToday recibe las guías existentes por parámetro (el test de REQ-10963/10965 no depende de guias.json; desbloquea #825)
 REQ-10970	docs/inc-030-verificacion-3de5	2026-12-01 18:23	INC-031: ChunkLoadError tras deploy por HTML de otro build servido desde la caché (Opus 1-12)
+REQ-10971	main	2026-12-01 18:25	
