@@ -13,10 +13,14 @@ import type { CalendarViewModel } from '@/tours/lib/calendar-view';
  *
  * Los días informan, no se eligen: mientras la reserva en línea de proveedor no exista, un día que parezca
  * un botón sería una fachada. Apartar sigue siendo el camino que ya tiene la ficha.
+ *
+ * REQ-10959 (ola 8, PR 3): en la página del paso de reserva, con `selectHref`, cada día ofrecido es un enlace
+ * (`selectHref` + fecha) y `selected` marca el elegido. Sin esas props (la ficha), todo sigue igual (LSP).
  */
-// REQ-3469, REQ-3471
-export function ProviderDateCalendar({ view }: { view: CalendarViewModel }) {
-    const [i, setI] = useState(Math.min(Math.max(view.start, 0), view.months.length - 1));
+// REQ-3469, REQ-3471, REQ-10959
+export function ProviderDateCalendar({ view, selectHref, selected = null }: { view: CalendarViewModel; selectHref?: string; selected?: string | null }) {
+    const inicial = selected ? view.months.findIndex((m) => m.cells.some((c) => c?.date === selected)) : -1;
+    const [i, setI] = useState(Math.min(Math.max(inicial >= 0 ? inicial : view.start, 0), view.months.length - 1));
     const mes = view.months[i];
     if (!mes) return null;
 
@@ -57,21 +61,37 @@ export function ProviderDateCalendar({ view }: { view: CalendarViewModel }) {
                     c === null ? (
                         <div key={`v${k}`} className="min-h-12" />
                     ) : (
-                        <div
-                            key={c.date}
-                            data-ofrecido={c.bookable ? 'true' : 'false'}
-                            title={c.bookable ? (c.price ?? (c.quote ? view.copy.quote : undefined)) : view.copy.closed}
-                            className={`flex min-h-12 flex-col items-center justify-center rounded-lg px-0.5 py-1 text-center ${
-                                c.bookable
-                                    ? 'bg-muted text-foreground border-b-2 border-tp-blue-primary'
-                                    : 'text-muted-foreground/30 line-through'
-                            }`}
-                        >
-                            <span className="text-sm font-medium leading-none">{c.day}</span>
-                            {c.price && <span className="mt-1 block text-[10px] leading-none text-muted-foreground">{c.price}</span>}
-                            {/* REQ-10863 (G3): se ofrece sin precio publicado; se dice, no se inventa. */}
-                            {!c.price && c.quote && <span className="mt-1 block text-[9px] leading-none text-muted-foreground">{view.copy.quote}</span>}
-                        </div>
+                        (() => {
+                            const elegido = selected !== null && c.date === selected;
+                            const enlace = !!selectHref && c.bookable;
+                            const clase = `flex min-h-12 flex-col items-center justify-center rounded-lg px-0.5 py-1 text-center ${
+                                elegido
+                                    ? 'bg-[#C12909] text-white'
+                                    : c.bookable
+                                      ? `bg-muted text-foreground border-b-2 border-tp-blue-primary${enlace ? ' hover:bg-tp-blue-primary/10' : ''}`
+                                      : 'text-muted-foreground/30 line-through'
+                            }`;
+                            const contenido = (
+                                <>
+                                    <span className="text-sm font-medium leading-none">{c.day}</span>
+                                    {c.price && <span className={`mt-1 block text-[10px] leading-none ${elegido ? 'text-white/90' : 'text-muted-foreground'}`}>{c.price}</span>}
+                                    {/* REQ-10863 (G3): se ofrece sin precio publicado; se dice, no se inventa. */}
+                                    {!c.price && c.quote && <span className="mt-1 block text-[9px] leading-none text-muted-foreground">{view.copy.quote}</span>}
+                                </>
+                            );
+                            const comunes = {
+                                'data-ofrecido': c.bookable ? 'true' : 'false',
+                                'data-elegido': elegido ? 'true' : undefined,
+                                'aria-current': elegido ? ('date' as const) : undefined,
+                                title: c.bookable ? (c.price ?? (c.quote ? view.copy.quote : undefined)) : view.copy.closed,
+                                className: clase,
+                            };
+                            return enlace ? (
+                                <a key={c.date} href={`${selectHref}${c.date}`} {...comunes}>{contenido}</a>
+                            ) : (
+                                <div key={c.date} {...comunes}>{contenido}</div>
+                            );
+                        })()
                     ),
                 )}
             </div>
