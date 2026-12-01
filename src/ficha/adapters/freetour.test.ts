@@ -1,8 +1,11 @@
 // REQ-10778: adaptador de FREETOUR contra un fixture real (D1 de producción, 17-11-2026, datos públicos).
 import { describe, expect, it } from "vitest";
 import fixture from "../../../tests/fixtures/freetour/tour-30042-edimburgo.json";
-import { freetourToFicha, type FreetourInput } from "./freetour";
+import { FREETOUR_FREE_CANCEL_TEXT, freeTourCancellation, freetourToFicha, type FreetourInput } from "./freetour";
 import { checkFicha } from "../schemas/ficha";
+import { conditionsView } from "../lib/conditions-view";
+import { cancellationSummary } from "../lib/cancellation";
+import { bookingSteps } from "@/trips/lib/booking-steps";
 
 const base = (): FreetourInput => ({
   row: fixture as unknown as FreetourInput["row"],
@@ -25,7 +28,22 @@ describe("REQ-10778: FREETOUR → modelo de la ficha", () => {
     expect(f.facts).toEqual({ durationMinutes: 120, schedule: null, languages: ["de", "en", "es", "fr", "it"], season: null, difficulty: null, ages: null });
     expect(f.includes).toContain("Guía local");
     expect(f.booking).toEqual({ mode: "calendar", chargedBy: "none", leadHours: null });
-    expect(f.cancellation).toEqual({ hours: null, text: null }); // gratis hasta el inicio (D3)
+    expect(f.cancellation).toEqual({ hours: null, text: "Cancelación gratis hasta el inicio del tour." }); // gratis hasta el inicio (D3, REQ-10923)
+  });
+  it("REQ-10923: un free tour cancela «gratis hasta el inicio» en el idioma de la ficha (D3); nunca vacío ni «none»; el panel y el bloque 14 lo muestran", () => {
+    const langs: FreetourInput["lang"][] = ["es", "en", "pt", "fr", "de", "it"];
+    for (const lang of langs) {
+      const f = freetourToFicha({ ...base(), lang });
+      expect(f.cancellation?.hours).toBeNull();
+      expect(f.cancellation?.text).toBe(FREETOUR_FREE_CANCEL_TEXT[lang]);
+      expect(f.cancellation?.text).not.toMatch(/^\s*$|none/i);
+    }
+    expect(freeTourCancellation("en")).toEqual({ hours: null, text: "Free cancellation until the tour starts." });
+    const f = freetourToFicha(base());
+    expect(conditionsView(f.cancellation, "es", bookingSteps("es", { cardHold: false })).cancellation).toBe("Cancelación gratis hasta el inicio del tour.");
+    expect(cancellationSummary(f.cancellation?.hours, "es") ?? f.cancellation?.text).toBe("Cancelación gratis hasta el inicio del tour.");
+    // Un tour de pago no cambia (24 h, D3).
+    expect(freetourToFicha({ ...base(), row: { ...base().row, priceValue: 25, priceCurrency: "EUR" } }).cancellation).toEqual({ hours: 24, text: null });
   });
   it("REQ-10778: «En breve» oculto (REQ-570) y la descripción va en párrafos sin reescribir (C2)", () => {
     const f = freetourToFicha(base());
