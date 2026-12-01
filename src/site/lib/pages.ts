@@ -53,8 +53,13 @@ export function wranglerVars(jsonc: string): Record<string, string> {
 }
 
 // REQ-242: páginas de la prueba de humo que dependen de una bandera ("A+B" = las dos). El entorno del runner manda sobre wrangler.
-export function flaggedSmokePages(flagged: Record<string, string[]> | undefined, vars: Record<string, string>, env: Record<string, string | undefined>): string[] {
+// REQ-10959: una bandera en "preview" (tres valores, REQ-10859) cuenta como encendida solo cuando el humo corre contra un host de preview
+// (`.workers.dev`): así la página tras bandera se prueba en el PR y no se exige en producción, donde sigue siendo 404.
+export function flaggedSmokePages(flagged: Record<string, string[]> | undefined, vars: Record<string, string>, env: Record<string, string | undefined>, opts: { previewHost?: boolean } = {}): string[] {
   if (!flagged) return [];
-  const on = (flag: string) => (env[flag] ?? vars[flag]) === "true";
+  const on = (flag: string) => {
+    const v = env[flag] ?? vars[flag];
+    return v === "true" || (v === "preview" && opts.previewHost === true);
+  };
   return Object.entries(flagged).filter(([key]) => key.split("+").every(on)).flatMap(([, paths]) => paths);
 }

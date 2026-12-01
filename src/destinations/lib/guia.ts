@@ -97,6 +97,11 @@ export interface GuideCtx {
   existing: CityGuide[];
   /** Rutas que responden (sitemaps de producción + fijas). */
   knownPaths: Set<string>;
+  /**
+   * REQ-10963: páginas de ciudad según el catálogo (`/destinos/<pais>/<ciudad>` con ≥1 tour activo), estén o no en el
+   * sitemap. Sin este dato, la ciudad se comprueba solo contra `knownPaths` (como antes).
+   */
+  cityPages?: Set<string>;
   /** Términos de los artículos del blog, sus pilares y el calendario. */
   otherTerms: { term: string; label: string }[];
   /** Texto visible de la página de la ciudad (C2). */
@@ -141,8 +146,8 @@ export function guideProblems(input: unknown, ctx: GuideCtx): { ok: true; guide:
   }
   // REQ-3336 (gate B2): la versión en inglés es obligatoria y cumple las mismas reglas.
   out.push(...guideEnProblems(g, ctx));
-  // REQ-1225
-  if (!ctx.knownPaths.has(guideCityPath(g))) out.push(`la ciudad ${guideCityPath(g)} no tiene página publicada`);
+  // REQ-1225 + REQ-10963: la ciudad tiene página si está en el catálogo o en el sitemap.
+  if (!ctx.knownPaths.has(guideCityPath(g)) && !ctx.cityPages?.has(guideCityPath(g))) out.push(`la ciudad ${guideCityPath(g)} no tiene página publicada`);
   if (ctx.existing.some((x) => guideKey(x) === guideKey(g))) out.push(`la ciudad ${guideKey(g)} ya tiene guía`);
   for (const l of links) {
     if (!l.href.startsWith("/")) continue;
