@@ -113,6 +113,34 @@ describe('REQ-3498: worker.ts usa la caché', () => {
     const { readFileSync } = await import('node:fs');
     const w = readFileSync('worker.ts', 'utf8');
     expect(w).toContain("import { serveWithCache, type PageCache } from \"./src/perf/worker-cache\"");
-    expect(w).toMatch(/serveWithCache\(request, \(\) => handler\.fetch\(request, env, ctx\), \(caches as unknown as \{ default: PageCache \}\)\.default, ctx\)/);
+    expect(w).toMatch(/serveWithCache\(request, \(\) => handler\.fetch\(request, env, ctx\), \(caches as unknown as \{ default: PageCache \}\)\.default, ctx, \{ build: env\.CF_VERSION_METADATA\?\.id \?\? "" \}\)/); // REQ-10971
+  });
+});
+
+// REQ-10971 (INC-031): tras publicar otra versión, la copia STALE de la anterior no se sirve (apuntaba a chunks que ya no existen).
+describe('REQ-10971: la caché no cruza versiones del Worker', () => {
+  it('REQ-10971: la copia guardada por la versión anterior no sale como STALE en la nueva versión: se renderiza de nuevo (MISS) y se guarda aparte', async () => {
+    const cache = fakeCache(); const origin = vi.fn(async () => page());
+    let t = 1_000_000;
+    const c1 = ctx();
+    await serveWithCache(new Request('https://travelpuzzle.com.mx/tours'), origin, cache, c1, { now: () => t, build: 'v1' });
+    await c1.done();
+    t += 10 * 60_000; // ya pasó la frescura (5 min): en la misma versión saldría STALE
+    const c2 = ctx();
+    const r = await serveWithCache(new Request('https://travelpuzzle.com.mx/tours'), origin, cache, c2, { now: () => t, build: 'v2' });
+    await c2.done();
+    expect(r.headers.get('x-tp-cache')).toBe('MISS');
+    expect(origin).toHaveBeenCalledTimes(2);
+    expect([...cache.m.keys()].sort()).toEqual(['https://travelpuzzle.com.mx/tours?__tpv=v1#tp-lang=', 'https://travelpuzzle.com.mx/tours?__tpv=v2#tp-lang=']);
+    const r2 = await serveWithCache(new Request('https://travelpuzzle.com.mx/tours'), origin, cache, ctx(), { now: () => t, build: 'v2' });
+    expect(r2.headers.get('x-tp-cache')).toBe('HIT');
+  });
+});
+
+describe('REQ-10971: la versión del Worker llega al Worker', () => {
+  it('REQ-10971: wrangler.jsonc declara el binding version_metadata CF_VERSION_METADATA', async () => {
+    const { readFileSync } = await import('node:fs');
+    const w = readFileSync('wrangler.jsonc', 'utf8');
+    expect(w).toMatch(/"version_metadata":\s*\{\s*"binding":\s*"CF_VERSION_METADATA"\s*\}/);
   });
 });

@@ -24,8 +24,15 @@ export function parseCookies(header: string | null): Record<string, string> {
   return out;
 }
 
-/** Llave de la Cache API (URL + idioma de la cookie), o null si esta petición no usa la caché. */
-export function workerCacheKey(request: Request): string | null {
+/** REQ-10971 (INC-031): parámetro de la llave con la versión del Worker; nunca llega al sitio (la llave no es la petición). */
+export const BUILD_PARAM = '__tpv';
+
+/**
+ * Llave de la Cache API (URL + idioma de la cookie), o null si esta petición no usa la caché.
+ * REQ-10971 (INC-031): con `build` (id de la versión del Worker), la llave lo lleva en la query, así una copia de respaldo
+ * de la versión anterior (que apunta a chunks `_next/static` que ya no existen) nunca se sirve desde la versión nueva.
+ */
+export function workerCacheKey(request: Request, build: string = ''): string | null {
   if (request.method !== 'GET') return null;
   if (NEXT_INTERNAL.some((h) => request.headers.has(h))) return null;
   const url = new URL(request.url);
@@ -33,6 +40,8 @@ export function workerCacheKey(request: Request): string | null {
   const cookies = parseCookies(request.headers.get('cookie'));
   if (!edgeCacheHeader({ method: 'GET', pathname: url.pathname, cookieNames: Object.keys(cookies) })) return null;
   url.hash = '';
+  url.searchParams.delete(BUILD_PARAM);
+  if (build) url.searchParams.set(BUILD_PARAM, build);
   return `${url.toString()}#tp-lang=${cookies.preferredLanguage ?? ''}`;
 }
 

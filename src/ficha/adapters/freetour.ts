@@ -19,6 +19,25 @@ export const FREETOUR = "freetour";
 /** D3: tours de pago, gratis con reembolso hasta 24 h antes. */
 export const FREETOUR_PAID_CANCEL_HOURS = 24;
 
+/**
+ * REQ-10923 (paridad con la plantilla vieja, REQ-10911): un free tour se cancela gratis hasta el inicio (D3, términos §11).
+ * Sin plazo en horas no hay resumen, así que va como texto por idioma fijo (INC-001); nunca vacío ni «none».
+ */
+export const FREETOUR_FREE_CANCEL_TEXT: Record<FichaLang, string> = {
+  es: "Cancelación gratis hasta el inicio del tour.",
+  en: "Free cancellation until the tour starts.",
+  pt: "Cancelamento grátis até o início do tour.",
+  fr: "Annulation gratuite jusqu'au début du tour.",
+  de: "Kostenlose Stornierung bis zum Beginn der Tour.",
+  it: "Cancellazione gratuita fino all'inizio del tour.",
+};
+
+/** Cancelación de un free tour: gratis hasta el inicio, en el idioma de la ficha. */
+// REQ-10923
+export function freeTourCancellation(lang: FichaLang): { hours: null; text: string } {
+  return { hours: null, text: FREETOUR_FREE_CANCEL_TEXT[lang] ?? FREETOUR_FREE_CANCEL_TEXT.es };
+}
+
 export interface FreetourRow {
   id: string; externalId: number | string; providerId: string | null; slug: string | null; providerTitle: string | null;
   priceValue: number | string | null; priceCurrency: string | null; durationMinutes: number | null; titleImageURL: string | null;
@@ -81,7 +100,7 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
     options: [],
     whatToBring: [],
     requirements: [],
-    cancellation: free ? { hours: null, text: null } : { hours: FREETOUR_PAID_CANCEL_HOURS, text: null },
+    cancellation: free ? freeTourCancellation(i.lang) : { hours: FREETOUR_PAID_CANCEL_HOURS, text: null }, // REQ-10923
     notes: htmlToLines(r.providerNotes),
     operator: underTitleOperator(providerId, r.providerTitle),
     booking: { mode: "calendar", chargedBy: free ? "none" : "provider", leadHours: null },
