@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import fixture from "../../../tests/fixtures/freetour/tour-30042-edimburgo.json";
 import { FREETOUR_FREE_CANCEL_TEXT, freeTourCancellation, freetourToFicha, type FreetourInput } from "./freetour";
 import { checkFicha } from "../schemas/ficha";
-import { conditionsView } from "../lib/conditions-view";
+import { beforeYouGoView, conditionsView } from "../lib/conditions-view";
+import { includesView } from "../lib/practical-view";
 import { cancellationSummary } from "../lib/cancellation";
 import { bookingSteps } from "@/trips/lib/booking-steps";
 
@@ -44,6 +45,39 @@ describe("REQ-10778: FREETOUR → modelo de la ficha", () => {
     expect(cancellationSummary(f.cancellation?.hours, "es") ?? f.cancellation?.text).toBe("Cancelación gratis hasta el inicio del tour.");
     // Un tour de pago no cambia (24 h, D3).
     expect(freetourToFicha({ ...base(), row: { ...base().row, priceValue: 25, priceCurrency: "EUR" } }).cancellation).toEqual({ hours: 24, text: null });
+  });
+  it("REQ-10924: «No incluye», «Antes de ir» (qué llevar y requisitos) y la política del proveedor llegan a los bloques 10, 13 y 14 cuando la fila los trae; sin dato, nada", () => {
+    // Sin dato (el fixture real de un free tour): listas vacías y el bloque no sale, como hasta hoy.
+    const vacio = freetourToFicha(base());
+    expect(vacio.excludes).toEqual([]);
+    expect(vacio.whatToBring).toEqual([]);
+    expect(vacio.requirements).toEqual([]);
+    expect(beforeYouGoView(vacio.whatToBring, vacio.requirements)).toBeNull();
+    expect(includesView(vacio.includes, vacio.excludes).columns).toBe(1);
+
+    // Con las columnas 0031/0032 llenas (las mismas que lee la plantilla vieja, `practicalInfo`), la nueva las muestra.
+    const row = {
+      ...base().row,
+      excludes: JSON.stringify(["Entradas a monumentos", "Comida y bebida", ""]),
+      whatToBring: "<p>Calzado cómodo</p><p>Ropa para lluvia</p>",
+      physicalRequirements: "Caminata de 2 horas.\nNo apto para sillas de ruedas.",
+    };
+    const f = freetourToFicha({ ...base(), row });
+    expect(checkFicha(f).ok).toBe(true);
+    expect(f.excludes).toEqual(["Entradas a monumentos", "Comida y bebida"]);
+    expect(includesView(f.includes, f.excludes).columns).toBe(2);
+    expect(f.whatToBring).toEqual(["Calzado cómodo", "Ropa para lluvia"]);
+    expect(f.requirements).toEqual(["Caminata de 2 horas.", "No apto para sillas de ruedas."]);
+    expect(beforeYouGoView(f.whatToBring, f.requirements)).toEqual({ bring: ["Calzado cómodo", "Ropa para lluvia"], requirements: ["Caminata de 2 horas.", "No apto para sillas de ruedas."] });
+
+    // Bloque 14: un tour de pago con texto de política del proveedor lleva el plazo más estricto (REQ-10655); un free tour
+    // no cambia: sigue «gratis hasta el inicio» (REQ-10923).
+    const pago = freetourToFicha({ ...base(), row: { ...row, priceValue: 25, priceCurrency: "EUR", cancellationPolicy: "Gratis hasta 48 horas antes" } });
+    expect(pago.cancellation).toEqual({ hours: 48, text: null });
+    const pagoTexto = freetourToFicha({ ...base(), row: { ...row, priceValue: 25, priceCurrency: "EUR", cancellationPolicy: "<p>No reembolsable en temporada alta.</p>" } });
+    expect(pagoTexto.cancellation).toEqual({ hours: 24, text: "No reembolsable en temporada alta." });
+    expect(conditionsView(pagoTexto.cancellation, "es", bookingSteps("es", { cardHold: false })).cancellation).toBe("Cancelación sin cargo hasta 24 h antes de la salida.");
+    expect(freetourToFicha({ ...base(), row: { ...row, cancellationPolicy: "Gratis hasta 48 horas antes" } }).cancellation).toEqual({ hours: null, text: FREETOUR_FREE_CANCEL_TEXT.es });
   });
   it("REQ-10778: «En breve» oculto (REQ-570) y la descripción va en párrafos sin reescribir (C2)", () => {
     const f = freetourToFicha(base());

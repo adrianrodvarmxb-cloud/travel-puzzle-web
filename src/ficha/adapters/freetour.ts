@@ -5,7 +5,9 @@
  * - el operador sigue visible como hoy hasta la revisión de cumplimiento (C4: título real y nombre del proveedor);
  * - free tour: sin precio (propina al guía), cancelación gratis hasta el inicio (D3); de pago: gratis hasta 24 h antes;
  * - cobra FREETOUR (D5), nunca Travel Puzzle; reserva por calendario (eventos en vivo, E2);
- * - texto del proveedor sin reescribir (C2): la descripción se sanea, no se edita.
+ * - texto del proveedor sin reescribir (C2): la descripción se sanea, no se edita;
+ * - REQ-10924 (paridad con la plantilla vieja, REQ-10911): «No incluye», qué llevar, requisitos y la política del
+ *   proveedor salen de las columnas 0031/0032 de la fila cuando las trae; sin dato, el bloque no sale.
  */
 import type { FichaLang, FichaModel } from "../lib/model";
 import type { TaxonomyBlock } from "@/taxonomy/lib/block";
@@ -14,6 +16,7 @@ import { publicRating } from "../lib/rating-visibility";
 import { underTitleOperator } from "../lib/operator";
 import { isTravelerFavorite } from "@/tours/lib/favorite";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
+import { hoursFromPolicyText, singleCancellation } from "../lib/cancellation";
 
 export const FREETOUR = "freetour";
 /** D3: tours de pago, gratis con reembolso hasta 24 h antes. */
@@ -45,6 +48,15 @@ export interface FreetourRow {
   meetingPoint: { title?: string | null; coordinates?: string | null } | null;
   includes: unknown; images: unknown; guideLanguages: unknown;
   providerNotes?: string | null;
+  /**
+   * REQ-10924: columnas 0031/0032 que la plantilla vieja ya muestra (`tours/lib/practical-info.ts`) y la nueva no
+   * llevaba: «No incluye» (bloque 10), qué llevar y requisitos («Antes de ir», bloque 13) y la política del proveedor
+   * (bloque 14). Llegan por SQL como texto (el JSON, en texto) o ya convertidas; sin dato, el bloque no sale.
+   */
+  excludes?: unknown;
+  whatToBring?: string | null;
+  physicalRequirements?: string | null;
+  cancellationPolicy?: string | null;
 }
 
 export interface FreetourInput {
@@ -59,6 +71,22 @@ export interface FreetourInput {
 
 const num = (v: unknown): number | null => { const n = typeof v === "string" ? Number(v) : v; return typeof n === "number" && Number.isFinite(n) ? n : null; };
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => htmlToText(String(x ?? ""))).filter(Boolean) : []);
+/** REQ-10924: una lista JSON leída por SQL llega como texto; por Prisma, ya como arreglo. Texto que no es JSON, nada. */
+const list = (v: unknown): string[] => {
+  if (typeof v !== "string") return strs(v);
+  try { return strs(JSON.parse(v)); } catch { return []; }
+};
+
+/**
+ * REQ-10924 · Bloque 14 de un tour de pago: el plazo D3 (24 h) y, si el texto del proveedor dice un plazo mayor, el más
+ * estricto (REQ-10655, igual que la plantilla vieja); si el texto no dice plazo, se conserva como texto del proveedor.
+ */
+// REQ-10924
+export function paidTourCancellation(policy: string | null | undefined): { hours: number; text: string | null } {
+  const text = htmlToText(policy) || null;
+  const una = singleCancellation({ structuredHours: [FREETOUR_PAID_CANCEL_HOURS], text });
+  return { hours: una.hours ?? FREETOUR_PAID_CANCEL_HOURS, text: hoursFromPolicyText(text) === null ? text : null };
+}
 /** `images` de FREETOUR viene como [{ id, URL }] (y a veces como lista de URL). */
 const imageUrls = (v: unknown): string[] =>
   Array.isArray(v) ? v.map((x) => (typeof x === "string" ? x : (x as { URL?: unknown })?.URL)).filter((u): u is string => typeof u === "string" && /^https?:\/\//.test(u)) : [];
@@ -92,15 +120,15 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
     descriptionHtml,
     itinerary: [],
     includes: strs(r.includes),
-    excludes: [],
+    excludes: list(r.excludes), // REQ-10924
     meeting: i.map?.kind === "exact" ? { kind: "exact", lat: i.map.lat, lng: i.map.lng, title: meetingTitle }
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }
       : { kind: "none", title: meetingTitle },
     price: free ? null : { amount: price, currency: r.priceCurrency || "EUR", per: "person" },
     options: [],
-    whatToBring: [],
-    requirements: [],
-    cancellation: free ? freeTourCancellation(i.lang) : { hours: FREETOUR_PAID_CANCEL_HOURS, text: null }, // REQ-10923
+    whatToBring: htmlToLines(r.whatToBring), // REQ-10924
+    requirements: htmlToLines(r.physicalRequirements), // REQ-10924
+    cancellation: free ? freeTourCancellation(i.lang) : paidTourCancellation(r.cancellationPolicy), // REQ-10923, REQ-10924
     notes: htmlToLines(r.providerNotes),
     operator: underTitleOperator(providerId, r.providerTitle),
     booking: { mode: "calendar", chargedBy: free ? "none" : "provider", leadHours: null },
