@@ -2,7 +2,7 @@
 
 Generado por `npx tsx src/scripts/dependencias-detenidas.ts` desde `docs/requisitos.md`, `wrangler.jsonc` y los workflows. No se edita a mano. El motivo sale de las palabras del estado de cada fila; «Sin clasificar» se revisa a mano.
 
-Filas de requisitos: 1487 · sin cerrar: 526
+Filas de requisitos: 1488 · sin cerrar: 526
 
 ## Resumen por motivo
 
@@ -27,7 +27,7 @@ Filas de requisitos: 1487 · sin cerrar: 526
 |---|---|---|---|---|
 | `BIGBUS_OCTO_ENABLED` | apagada | wrangler.jsonc | REQ-10953 | CUMPLIDO (registrada; no es código) |
 | `PROVIDER_CALENDAR_ENABLED` | apagada | wrangler.jsonc | REQ-10960 | CUMPLIDO en código (29-11-2026, constructora Fable: `src/tangol/lib/rates-request.test.ts` 2, `src/tours/availability-deps.test.ts` 3 (2 rojo → verde + 1 de car |
-| `FICHA_UNICA_FREETOUR_ENABLED` | apagada | wrangler.jsonc | REQ-10973 | PENDIENTE |
+| `FICHA_UNICA_FREETOUR_ENABLED` | apagada | wrangler.jsonc | REQ-10974 | CUMPLIDO en código (1-12-2026, constructora Fable: `src/ficha/adapters/freetour.ts` con `whiteLabelText`/`whiteLabelList` y `dificultadDesdeTexto`; `npx vitest  |
 | `FICHA_ADDONS_ENABLED` | apagada | wrangler.jsonc | REQ-10944 | PENDIENTE (decisión A firmada el 26 nov 2026; PR de la migración y PR del sync por abrir) |
 | `CART_ADD_ENABLED` | apagada | wrangler.jsonc | REQ-10951 | PENDIENTE (camino autorizado el 26-11-2026; falta la preview con la bandera encendida y las capturas) |
 | `SEARCH_LOG_ENABLED` | apagada | wrangler.jsonc | REQ-1311 | BLOQUEADO |
