@@ -21,6 +21,8 @@
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "travel-puzzle-web" }
   ],
+  // REQ-10971 (INC-031): id de la versión publicada, parte de la llave de la caché de páginas (worker.ts).
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "d1_databases": [
     {
       "binding": "DB",

@@ -13,6 +13,8 @@ import { serveWithCache, type PageCache } from "./src/perf/worker-cache";
 
 interface Env {
   CRON_SECRET?: string;
+  // REQ-10971 (INC-031): id de la versión publicada (binding version_metadata de wrangler.jsonc); parte de la llave de la caché.
+  CF_VERSION_METADATA?: { id?: string; tag?: string };
 }
 
 // Tipos mínimos del runtime de Workers (el archivo de tipos generado solo trae las variables).
@@ -25,8 +27,9 @@ interface IncomingEmail { raw: ReadableStream; from: string; to: string }
 
 export default {
   // REQ-3318 + REQ-3498: páginas públicas sin sesión salen de la Cache API (5 min); solo un 200 se guarda.
+  // REQ-10971 (INC-031): la llave lleva la versión del Worker: una copia de la versión anterior nunca sale desde la nueva.
   async fetch(request: Request, env: Env, ctx: WorkerContext): Promise<Response> {
-    return serveWithCache(request, () => handler.fetch(request, env, ctx), (caches as unknown as { default: PageCache }).default, ctx);
+    return serveWithCache(request, () => handler.fetch(request, env, ctx), (caches as unknown as { default: PageCache }).default, ctx, { build: env.CF_VERSION_METADATA?.id ?? "" });
   },
 
   async email(message: IncomingEmail, env: Env, ctx: WorkerContext) {

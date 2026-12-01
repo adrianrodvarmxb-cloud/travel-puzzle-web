@@ -6,7 +6,8 @@ import { stripEdgeCacheUnlessOk } from './lib/edge-cache';
 
 export type PageCache = { match(key: string): Promise<Response | undefined>; put(key: string, res: Response): Promise<void> };
 export type WaitCtx = { waitUntil(p: Promise<unknown>): void };
-export type ServeOptions = { now?: () => number };
+/** REQ-10971: `build` es el id de la versión del Worker (CF_VERSION_METADATA); vacío en local. */
+export type ServeOptions = { now?: () => number; build?: string };
 
 /** Una sola renovación por llave e isolate a la vez (varias visitas STALE seguidas no multiplican el render). */
 const refreshing = new Map<string, number>();
@@ -32,7 +33,7 @@ function refreshInBackground(key: string, origin: () => Promise<Response>, cache
 
 export async function serveWithCache(request: Request, origin: () => Promise<Response>, cache: PageCache, ctx: WaitCtx, opts: ServeOptions = {}): Promise<Response> {
   const now = (opts.now ?? Date.now)();
-  const key = workerCacheKey(request);
+  const key = workerCacheKey(request, opts.build ?? '');
   if (key) {
     try {
       const hit = await cache.match(key);
