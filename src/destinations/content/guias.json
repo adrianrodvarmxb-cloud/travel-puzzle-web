@@ -9216,5 +9216,414 @@
       ],
       "comoLoSabemos": "Written by the Travel Puzzle editorial team with AI assistance, based on two public linked sources checked on November 30, 2026."
     }
+  },
+  {
+    "pais": "ec",
+    "ciudad": "cuenca",
+    "nombre": "Cuenca",
+    "targetTerm": "guia de cuenca para visitar el parque nacional cajas",
+    "titulo": "Guía de Cuenca: cómo visitar el Parque Nacional Cajas",
+    "publishedAt": "2026-12-01",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "El Parque Nacional Cajas recibe visitantes de 08:00 a 16:30, según [El Mercurio](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/) del 4 de abril de 2026. Antes de caminar hay que registrarse en un punto de control, y el parque está entre 3.200 y 4.500 metros de altitud, así que el frío y la neblina cambian rápido. Lleva ropa impermeable, agua y calzado para terreno irregular.",
+    "sections": [
+      {
+        "h2": "¿A qué hora se puede entrar al Parque Nacional Cajas?",
+        "answer": "El ingreso es de 08:00 a 16:30, según [El Mercurio](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/), nota del 4 de abril de 2026.",
+        "body": [
+          "La misma [nota](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/) indica que el parqueo de la Laguna Toreadora es limitado, por lo que conviene llegar temprano. Como el horario de la nota puede cambiar, confírmalo con ETAPA EP, que administra el parque, en el Contact Center 188 que señala su [página de tasas y valores](https://www.etapa.net.ec/gestion-ambiental/parque-nacional-cajas/visitar-el-pnc/tasas-y-valores/)."
+        ]
+      },
+      {
+        "h2": "¿Qué hay que hacer antes de empezar un recorrido?",
+        "answer": "Registrarte en un punto de control, como Toreadora o Soldados, indicando tu ruta, cuántas personas van y cuánto tiempo calculas quedarte, según [El Mercurio](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/).",
+        "body": [
+          "Toreadora está en el kilómetro 32 de la vía Cuenca–Molleturo, de acuerdo con la misma [fuente](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/). La nota aclara que la aplicación oficial del parque no sustituye ese registro."
+        ]
+      },
+      {
+        "h2": "¿Cuánto dura cada ruta?",
+        "answer": "Depende del sendero: la Laguna Toreadora se recorre en 1,5 a 2 horas y otras rutas llegan a más de 4 horas, según [El Mercurio](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/).",
+        "body": [
+          "Para dos senderos de dificultad moderada, García Moreno y Naturaleza e Historia Humana, la [nota](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/) calcula de 2 a 3,5 horas. El Cerro San Luis toma unas 3 horas y tiene pendientes pronunciadas. El tramo de Llaviucu está cerrado por restauración ecológica tras los incendios de 2024, sin fecha de reapertura."
+        ]
+      },
+      {
+        "h2": "¿Qué llevar y qué está prohibido?",
+        "answer": "Ropa abrigada e impermeable, calzado para terreno irregular, agua suficiente y alimentos energéticos, según [El Mercurio](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/).",
+        "body": [
+          "Según esa [fuente](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/), el guía es obligatorio para grupos de operadoras y para quienes no conocen las rutas, y están prohibidos las mascotas, las fogatas, dejar residuos y salir de los senderos."
+        ]
+      },
+      {
+        "h2": "¿Se paga entrada?",
+        "answer": "ETAPA EP lista un cobro por persona y por día para turistas, pero su [página de tasas y valores](https://www.etapa.net.ec/gestion-ambiental/parque-nacional-cajas/visitar-el-pnc/tasas-y-valores/) no muestra el monto.",
+        "body": [
+          "La [página](https://www.etapa.net.ec/gestion-ambiental/parque-nacional-cajas/visitar-el-pnc/tasas-y-valores/), con datos de 2023 y 2024, remite al Contact Center 188 para consultas. Pregunta el monto vigente antes de ir, porque no pudimos confirmarlo en una fuente pública legible."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de dos fuentes públicas enlazadas consultadas el 1 de diciembre de 2026.",
+    "en": {
+      "targetTerm": "cuenca travel guide for visiting cajas national park",
+      "titulo": "Cuenca guide: how to visit Cajas National Park",
+      "enBreve": "Cajas National Park receives visitors from 08:00 to 16:30, according to [El Mercurio](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/) of 4 April 2026. Before hiking you must register at a checkpoint, and the park sits between 3,200 and 4,500 meters above sea level, so cold and fog change quickly. Bring waterproof clothing, water and shoes for uneven terrain.",
+      "sections": [
+        {
+          "h2": "What time can you enter Cajas National Park?",
+          "answer": "Entry is from 08:00 to 16:30, according to [El Mercurio](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/), in an article of 4 April 2026.",
+          "body": [
+            "The same [article](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/) says parking at Laguna Toreadora is limited, so arrive early. Since the hours in the article may change, confirm them with ETAPA EP, which manages the park, at the Contact Center 188 noted on its [fees page](https://www.etapa.net.ec/gestion-ambiental/parque-nacional-cajas/visitar-el-pnc/tasas-y-valores/)."
+          ]
+        },
+        {
+          "h2": "What should you do before starting a route?",
+          "answer": "Register at a checkpoint, such as Toreadora or Soldados, stating your route, how many people are going and how long you plan to stay, according to [El Mercurio](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/).",
+          "body": [
+            "Toreadora is at kilometer 32 of the Cuenca–Molleturo road, according to the same [source](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/). The article clarifies that the park's official app does not replace that registration."
+          ]
+        },
+        {
+          "h2": "How long does each route take?",
+          "answer": "It depends on the trail: Laguna Toreadora takes 1.5 to 2 hours and other routes exceed 4 hours, according to [El Mercurio](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/).",
+          "body": [
+            "For two moderate trails, García Moreno and Naturaleza e Historia Humana, the [article](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/) estimates 2 to 3.5 hours. Cerro San Luis takes about 3 hours and has steep slopes. The Llaviucu section is closed for ecological restoration after the 2024 fires, with no reopening date."
+          ]
+        },
+        {
+          "h2": "What should you bring and what is prohibited?",
+          "answer": "Warm waterproof clothing, shoes for uneven terrain, enough water and energy food, according to [El Mercurio](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/).",
+          "body": [
+            "According to that [source](https://elmercurio.com.ec/cuenca/2026/04/04/parque-nacional-cajas-rutas-recorridos-y-recomendaciones-para-turistas/), a guide is mandatory for tour-operator groups and for anyone who does not know the routes, and pets, bonfires, leaving waste and leaving the trails are prohibited."
+          ]
+        },
+        {
+          "h2": "Is there an entrance fee?",
+          "answer": "ETAPA EP lists a per-person, per-day charge for tourists, but its [fees page](https://www.etapa.net.ec/gestion-ambiental/parque-nacional-cajas/visitar-el-pnc/tasas-y-valores/) does not show the amount.",
+          "body": [
+            "The [page](https://www.etapa.net.ec/gestion-ambiental/parque-nacional-cajas/visitar-el-pnc/tasas-y-valores/), with data from 2023 and 2024, refers to the Contact Center 188 for questions. Ask for the current amount before going, because we could not confirm it in a legible public source."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on two public sources linked and consulted on 1 December 2026.",
+      "nombre": "Cuenca"
+    }
+  },
+  {
+    "pais": "ar",
+    "ciudad": "rosario",
+    "nombre": "Rosario",
+    "targetTerm": "guia de rosario para visitar el monumento a la bandera",
+    "titulo": "Guía de Rosario: cómo visitar el Monumento a la Bandera",
+    "publishedAt": "2026-12-01",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "El Monumento Nacional a la Bandera está en Santa Fe 581, según el [ente turístico de Rosario](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en). La Galería de Honor y la Cripta de Belgrano son gratis, y subir al mirador cuesta $2000 pesos argentinos. La cima está a 70 metros, según [Cadena 3](https://www.cadena3.com/noticia/operativo-verano-2024/la-imperdible-vista-de-rosario-desde-la-cima-del-monumento-a-la-bandera_379475). Los horarios cambian por día; confírmalos antes de ir.",
+    "sections": [
+      {
+        "h2": "¿Dónde está el Monumento a la Bandera?",
+        "answer": "En Santa Fe 581, a pocos pasos del río y del centro histórico, según el [ente turístico de Rosario](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en).",
+        "body": [
+          "La misma [página](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en) explica que es el sitio donde Manuel Belgrano izó la bandera en 1812. Las obras comenzaron en 1943 y se inauguró el 20 de junio de 1957, de acuerdo con esa fuente."
+        ]
+      },
+      {
+        "h2": "¿Cuáles son los horarios?",
+        "answer": "La Galería de Honor abre de martes a domingo de 9:00 a 19:00; lunes y días posteriores a feriados, de 13:00 a 19:00, según el [ente turístico](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en).",
+        "body": [
+          "La Cripta de Belgrano y el ascenso al mirador abren de lunes a viernes de 13:00 a 19:00, y sábados, domingos y feriados de 9:00 a 13:00 y de 14:00 a 19:00, según la [página oficial](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en). Esa página no tiene fecha visible, así que conviene confirmar los horarios antes de ir."
+        ]
+      },
+      {
+        "h2": "¿Cuánto cuesta entrar?",
+        "answer": "La Galería de Honor y la Cripta de Belgrano son gratis, y subir al mirador cuesta $2000, según el [ente turístico](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en).",
+        "body": [
+          "Los boletos se venden hasta 30 minutos antes del cierre, y los menores de 5 años y las personas con discapacidad entran gratis, de acuerdo con la misma [fuente](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en). Una [nota de Cadena 3](https://www.cadena3.com/noticia/operativo-verano-2024/la-imperdible-vista-de-rosario-desde-la-cima-del-monumento-a-la-bandera_379475) de enero de 2024 daba otro precio, así que usa el de la página oficial y reconfírmalo."
+        ]
+      },
+      {
+        "h2": "¿Qué se ve desde la cima?",
+        "answer": "La cima está a 70 metros de altura y tiene cuatro miradores, según [Cadena 3](https://www.cadena3.com/noticia/operativo-verano-2024/la-imperdible-vista-de-rosario-desde-la-cima-del-monumento-a-la-bandera_379475), nota del 27 de enero de 2024.",
+        "body": [
+          "Desde arriba se aprecia Rosario y el río, de acuerdo con esa [nota](https://www.cadena3.com/noticia/operativo-verano-2024/la-imperdible-vista-de-rosario-desde-la-cima-del-monumento-a-la-bandera_379475). Si te interesa la historia, combina la visita con un recorrido por el centro, que queda a pocos pasos según el [ente turístico](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de dos fuentes públicas enlazadas consultadas el 1 de diciembre de 2026.",
+    "en": {
+      "targetTerm": "rosario travel guide for visiting the flag memorial",
+      "titulo": "Rosario guide: how to visit the National Flag Memorial",
+      "enBreve": "The National Flag Memorial is at Santa Fe 581, according to [Rosario's tourism board](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en). The Hall of Honor and Belgrano's Crypt are free, and going up to the lookout costs $2000 Argentine pesos. The top is 70 meters high, according to [Cadena 3](https://www.cadena3.com/noticia/operativo-verano-2024/la-imperdible-vista-de-rosario-desde-la-cima-del-monumento-a-la-bandera_379475). Hours vary by day; confirm them before going.",
+      "sections": [
+        {
+          "h2": "Where is the Flag Memorial?",
+          "answer": "At Santa Fe 581, a few steps from the river and the historic center, according to [Rosario's tourism board](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en).",
+          "body": [
+            "The same [page](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en) explains that it is the site where Manuel Belgrano raised the flag in 1812. Construction began in 1943 and it was inaugurated on 20 June 1957, according to that source."
+          ]
+        },
+        {
+          "h2": "What are the opening hours?",
+          "answer": "The Hall of Honor opens Tuesday to Sunday from 9:00 to 19:00; Mondays and days after holidays, from 13:00 to 19:00, according to the [tourism board](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en).",
+          "body": [
+            "Belgrano's Crypt and the climb to the lookout open Monday to Friday from 13:00 to 19:00, and Saturdays, Sundays and holidays from 9:00 to 13:00 and 14:00 to 19:00, according to the [official page](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en). That page shows no date, so confirm the hours before going."
+          ]
+        },
+        {
+          "h2": "How much does it cost to enter?",
+          "answer": "The Hall of Honor and Belgrano's Crypt are free, and going up to the lookout costs $2000, according to the [tourism board](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en).",
+          "body": [
+            "Tickets are sold until 30 minutes before closing, and children under 5 and people with disabilities enter free, according to the same [source](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en). A January 2024 [Cadena 3 article](https://www.cadena3.com/noticia/operativo-verano-2024/la-imperdible-vista-de-rosario-desde-la-cima-del-monumento-a-la-bandera_379475) gave a different price, so use the official page's and reconfirm it."
+          ]
+        },
+        {
+          "h2": "What can you see from the top?",
+          "answer": "The top is 70 meters high and has four lookouts, according to [Cadena 3](https://www.cadena3.com/noticia/operativo-verano-2024/la-imperdible-vista-de-rosario-desde-la-cima-del-monumento-a-la-bandera_379475), in an article of 27 January 2024.",
+          "body": [
+            "From above you can see Rosario and the river, according to that [article](https://www.cadena3.com/noticia/operativo-verano-2024/la-imperdible-vista-de-rosario-desde-la-cima-del-monumento-a-la-bandera_379475). If you like history, combine the visit with a walk through the center, which is a few steps away according to the [tourism board](https://rosario.tur.ar/donde-ir/patrimonio/monumento-nacional-a-la-bandera?lang=en)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on two public sources linked and consulted on 1 December 2026.",
+      "nombre": "Rosario"
+    }
+  },
+  {
+    "pais": "co",
+    "ciudad": "guatape",
+    "nombre": "Guatapé",
+    "targetTerm": "guia de guatape para subir la piedra del penol",
+    "titulo": "Guía de Guatapé: cómo subir la Piedra del Peñol",
+    "publishedAt": "2026-12-01",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "La Piedra del Peñol mide 220 metros de altura y desde su cima se ve el embalse de El Peñol, según el [sitio de turismo de Colombia](https://colombia.travel/es/medellin/sube-la-piedra-de-guatape). Abre de 8:00 a 18:00 todos los días, según [El Espectador](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/) en junio de 2025, y la subida toma unos 30 minutos. Las fuentes no coinciden en el número de escalones.",
+    "sections": [
+      {
+        "h2": "¿Qué es la Piedra del Peñol y dónde queda?",
+        "answer": "Es una roca de 220 metros de altura en la vereda La Piedra, 2 kilómetros antes de llegar a Guatapé, en Antioquia, según el [sitio de turismo de Colombia](https://colombia.travel/es/medellin/sube-la-piedra-de-guatape).",
+        "body": [
+          "Desde la cima hay vista panorámica del embalse de El Peñol, de acuerdo con la misma [fuente](https://colombia.travel/es/medellin/sube-la-piedra-de-guatape). Cerca hay restaurantes y hospedaje, así que puedes combinar la subida con una comida en la zona antes de regresar."
+        ]
+      },
+      {
+        "h2": "¿Cuántos escalones tiene y cuánto se tarda en subir?",
+        "answer": "El sitio de turismo de Colombia habla de 649 escalones, [El Espectador](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/) de 740 peldaños; las fuentes no coinciden, así que prepárate para una subida larga.",
+        "body": [
+          "Según [El Espectador](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/), la subida toma unos 30 minutos, según el ritmo y la condición física. La nota señala que las escaleras están señalizadas y con medidas de protección."
+        ]
+      },
+      {
+        "h2": "¿Cuál es el horario y cuánto cuesta?",
+        "answer": "Abre los 365 días del año, de 8:00 a. m. a 6:00 p. m., según [El Espectador](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/), nota del 17 de junio de 2025.",
+        "body": [
+          "La entrada costaba $30.000 pesos colombianos en 2025, de acuerdo con esa [fuente](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/). No encontramos una página del administrador de la Piedra, así que reconfirma horario y precio antes de ir."
+        ]
+      },
+      {
+        "h2": "¿Cómo llegar desde Medellín?",
+        "answer": "Por la autopista Medellín–Bogotá con desvío hacia Marinilla–El Peñol–Guatapé: son unos 81 kilómetros y cerca de 1 h 50 min en carro, según [El Espectador](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/).",
+        "body": [
+          "En bus, la misma [nota](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/) indica que sale desde la Terminal del Norte de Medellín directo a Guatapé, con un pasaje estimado de $15.000 pesos colombianos."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de dos fuentes públicas enlazadas consultadas el 1 de diciembre de 2026.",
+    "en": {
+      "targetTerm": "guatape travel guide for climbing el penol rock",
+      "titulo": "Guatapé guide: how to climb El Peñol Rock",
+      "enBreve": "El Peñol Rock is 220 meters high and from its top you can see the El Peñol reservoir, according to [Colombia's tourism site](https://colombia.travel/es/medellin/sube-la-piedra-de-guatape). It opens from 8:00 to 18:00 every day, according to [El Espectador](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/) in June 2025, and the climb takes about 30 minutes. The sources do not agree on the number of steps.",
+      "sections": [
+        {
+          "h2": "What is El Peñol Rock and where is it?",
+          "answer": "It is a 220-meter-high rock in the vereda La Piedra, 2 kilometers before reaching Guatapé, in Antioquia, according to [Colombia's tourism site](https://colombia.travel/es/medellin/sube-la-piedra-de-guatape).",
+          "body": [
+            "From the top there is a panoramic view of the El Peñol reservoir, according to the same [source](https://colombia.travel/es/medellin/sube-la-piedra-de-guatape). Restaurants and lodging are nearby, so you can combine the climb with a meal in the area before heading back to town and plan the rest of your day around it."
+          ]
+        },
+        {
+          "h2": "How many steps are there and how long does the climb take?",
+          "answer": "Colombia's tourism site mentions 649 steps, [El Espectador](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/) 740; the sources do not agree, so be ready for a long climb.",
+          "body": [
+            "According to [El Espectador](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/), the climb takes about 30 minutes, depending on pace and fitness. The article notes the stairs are marked and have protective measures."
+          ]
+        },
+        {
+          "h2": "What are the hours and how much does it cost?",
+          "answer": "It opens 365 days a year, from 8:00 a.m. to 6:00 p.m., according to [El Espectador](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/), in an article of 17 June 2025.",
+          "body": [
+            "Admission was $30,000 Colombian pesos in 2025, according to that [source](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/). We did not find a page from the Rock's operator, so reconfirm hours and price before going."
+          ]
+        },
+        {
+          "h2": "How do you get there from Medellín?",
+          "answer": "By the Medellín–Bogotá highway with a detour toward Marinilla–El Peñol–Guatapé: about 81 kilometers and nearly 1 h 50 min by car, according to [El Espectador](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/).",
+          "body": [
+            "By bus, the same [article](https://www.elespectador.com/turismo/piedra-del-penol-cuantas-escaleras-tiene-y-cuanto-se-demora-en-subir/) says it leaves from Medellín's Terminal del Norte directly to Guatapé, with an estimated fare of $15,000 Colombian pesos."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on two public sources linked and consulted on 1 December 2026.",
+      "nombre": "Guatapé"
+    }
+  },
+  {
+    "pais": "ar",
+    "ciudad": "san-luis",
+    "nombre": "San Luis",
+    "targetTerm": "guia de san luis para visitar sierra de las quijadas",
+    "titulo": "Guía de San Luis: cómo visitar el Parque Nacional Sierra de las Quijadas",
+    "publishedAt": "2026-12-01",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "El Parque Nacional Sierra de las Quijadas está a unos 120 kilómetros de la ciudad de San Luis por la Ruta Nacional 147, según [C5N](https://www.c5n.com/lifestyle/turismo-argentina-el-destino-magico-san-luis-codearse-la-naturaleza-un-parque-nacional-n216933). Abre de 8:00 a 19:00, con último ingreso a las 17:00. La [página oficial de tarifas](https://www.argentina.gob.ar/parquesnacionales/sierradelasquijadas/tarifas) indica que el cobro de entrada está suspendido temporalmente; confírmalo antes de ir.",
+    "sections": [
+      {
+        "h2": "¿A qué distancia está de la ciudad de San Luis?",
+        "answer": "A unos 120 kilómetros por la Ruta Nacional 147, según [C5N](https://www.c5n.com/lifestyle/turismo-argentina-el-destino-magico-san-luis-codearse-la-naturaleza-un-parque-nacional-n216933), nota del 9 de octubre de 2025.",
+        "body": [
+          "La misma [nota](https://www.c5n.com/lifestyle/turismo-argentina-el-destino-magico-san-luis-codearse-la-naturaleza-un-parque-nacional-n216933) indica que el parque tiene unas 150.000 hectáreas y fue creado en 1991. Merlo queda a 180 km y Mendoza a 260 km de ahí."
+        ]
+      },
+      {
+        "h2": "¿Qué horario tiene y se paga entrada?",
+        "answer": "Abre todos los días de 8:00 a 19:00, con último ingreso a las 17:00, según [C5N](https://www.c5n.com/lifestyle/turismo-argentina-el-destino-magico-san-luis-codearse-la-naturaleza-un-parque-nacional-n216933); ese horario no pudimos contrastarlo con la página oficial.",
+        "body": [
+          "La [página de tarifas de Parques Nacionales](https://www.argentina.gob.ar/parquesnacionales/sierradelasquijadas/tarifas), modificada el 23 de febrero de 2026, avisa que el cobro de entrada está temporalmente suspendido sin fecha de reanudación. Si se retoma, la tarifa general listada es de $20.000 pesos argentinos, con tarifas menores para residentes y estudiantes."
+        ]
+      },
+      {
+        "h2": "¿Qué senderos hay?",
+        "answer": "Hay cinco: Miradores (2.230 m, 1,5 h), Flora (1.300 m, 45 min), Huellas del Pasado (3.000 m, 2,5 h, con guía), Guanacos (5.000 m, 3 h) y Farallones (9.000 m, 4 h, con guía), según la [página oficial de actividades](https://www.argentina.gob.ar/node/152760).",
+        "body": [
+          "Guanacos es autoguiado con registro previo en la oficina de informes de la entrada, de acuerdo con esa [fuente](https://www.argentina.gob.ar/node/152760). C5N sostiene que exige guía, pero prevalece la información oficial."
+        ]
+      },
+      {
+        "h2": "¿Se puede acampar?",
+        "answer": "La [página oficial](https://www.argentina.gob.ar/node/152760) dice que el camping hoy no está abierto y remite a consultar por correo o teléfono.",
+        "body": [
+          "Según [C5N](https://www.c5n.com/lifestyle/turismo-argentina-el-destino-magico-san-luis-codearse-la-naturaleza-un-parque-nacional-n216933), el camping Don Pilar tiene 12 parcelas, pero no hay agua potable, por lo que habría que llevarla. Confirma su estado con el parque antes de planear una noche."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de dos fuentes públicas enlazadas consultadas el 1 de diciembre de 2026.",
+    "en": {
+      "targetTerm": "san luis travel guide for sierra de las quijadas",
+      "titulo": "San Luis guide: how to visit Sierra de las Quijadas National Park",
+      "enBreve": "Sierra de las Quijadas National Park is about 120 kilometers from the city of San Luis along National Route 147, according to [C5N](https://www.c5n.com/lifestyle/turismo-argentina-el-destino-magico-san-luis-codearse-la-naturaleza-un-parque-nacional-n216933). It opens from 8:00 to 19:00, with last entry at 17:00. The [official fees page](https://www.argentina.gob.ar/parquesnacionales/sierradelasquijadas/tarifas) says entrance charges are temporarily suspended; confirm before going.",
+      "sections": [
+        {
+          "h2": "How far is it from the city of San Luis?",
+          "answer": "About 120 kilometers along National Route 147, according to [C5N](https://www.c5n.com/lifestyle/turismo-argentina-el-destino-magico-san-luis-codearse-la-naturaleza-un-parque-nacional-n216933), in an article of 9 October 2025.",
+          "body": [
+            "The same [article](https://www.c5n.com/lifestyle/turismo-argentina-el-destino-magico-san-luis-codearse-la-naturaleza-un-parque-nacional-n216933) says the park covers about 150,000 hectares and was created in 1991. Merlo is 180 km away and Mendoza 260 km."
+          ]
+        },
+        {
+          "h2": "What are the hours and is there an entrance fee?",
+          "answer": "It opens every day from 8:00 to 19:00, with last entry at 17:00, according to [C5N](https://www.c5n.com/lifestyle/turismo-argentina-el-destino-magico-san-luis-codearse-la-naturaleza-un-parque-nacional-n216933); we could not check those hours against the official page.",
+          "body": [
+            "The [National Parks fees page](https://www.argentina.gob.ar/parquesnacionales/sierradelasquijadas/tarifas), modified on 23 February 2026, warns that entrance charges are temporarily suspended with no date for resuming. If charging resumes, the general fee listed is $20,000 Argentine pesos, with lower fees for residents and students, so check which category applies to you."
+          ]
+        },
+        {
+          "h2": "What trails are there?",
+          "answer": "There are five: Miradores (2,230 m, 1.5 h), Flora (1,300 m, 45 min), Huellas del Pasado (3,000 m, 2.5 h, guided), Guanacos (5,000 m, 3 h) and Farallones (9,000 m, 4 h, guided), according to the [official activities page](https://www.argentina.gob.ar/node/152760).",
+          "body": [
+            "Guanacos is self-guided with prior registration at the entrance information office, according to that [source](https://www.argentina.gob.ar/node/152760). C5N claims it requires a guide, but the official information prevails."
+          ]
+        },
+        {
+          "h2": "Can you camp?",
+          "answer": "The [official page](https://www.argentina.gob.ar/node/152760) says the campground is not open today and tells visitors to ask by email or phone.",
+          "body": [
+            "According to [C5N](https://www.c5n.com/lifestyle/turismo-argentina-el-destino-magico-san-luis-codearse-la-naturaleza-un-parque-nacional-n216933), the Don Pilar campground has 12 plots, but there is no drinking water, so you would need to bring your own. Confirm its status with the park before planning a night there."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on two public sources linked and consulted on 1 December 2026.",
+      "nombre": "San Luis"
+    }
+  },
+  {
+    "pais": "bo",
+    "ciudad": "potosi",
+    "nombre": "Potosí",
+    "targetTerm": "guia de potosi para visitar la casa nacional de moneda",
+    "titulo": "Guía de Potosí: cómo visitar la Casa Nacional de Moneda",
+    "publishedAt": "2026-12-01",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Potosí está a unos 4.000 metros de altitud y es patrimonio de la humanidad, según la [UNESCO](https://whc.unesco.org/en/list/420). La Casa Nacional de Moneda abría de lunes a sábado de 9:00 a 15:00 y su visita guiada duraba unas 2 horas, según [Correo del Sur](https://correodelsur.com/panorama/20220508/la-casa-nacional-de-moneda-el-presente-de-un-rico-pasado.html) en mayo de 2022. Son datos de hace años: confírmalos antes de ir.",
+    "sections": [
+      {
+        "h2": "¿Por qué es importante Potosí?",
+        "answer": "La UNESCO la reconoce porque en el siglo XVI fue el mayor complejo industrial del mundo, tras el hallazgo de plata en el Cerro de Potosí en la década de 1540, según la [ficha del sitio](https://whc.unesco.org/en/list/420).",
+        "body": [
+          "La [UNESCO](https://whc.unesco.org/en/list/420) explica que se conserva la cadena de producción de la plata y la ciudad colonial, con sus iglesias y barrios. También advierte que la minería dejó inestable el Cerro Rico y parte de su cima se ha derrumbado."
+        ]
+      },
+      {
+        "h2": "¿Qué altitud tiene y qué conviene considerar?",
+        "answer": "La ciudad está a unos 4.000 metros de altitud, según la [UNESCO](https://whc.unesco.org/en/list/420).",
+        "body": [
+          "A esa altura conviene llegar sin prisa y descansar el primer día. Si tienes dudas de salud, consulta a un médico antes de viajar."
+        ]
+      },
+      {
+        "h2": "¿Qué es la Casa Nacional de Moneda?",
+        "answer": "Es un museo en un edificio de 7.570 m² que abrió el 7 de febrero de 1930, según [Correo del Sur](https://correodelsur.com/panorama/20220508/la-casa-nacional-de-moneda-el-presente-de-un-rico-pasado.html), nota del 8 de mayo de 2022.",
+        "body": [
+          "Según esa [nota](https://correodelsur.com/panorama/20220508/la-casa-nacional-de-moneda-el-presente-de-un-rico-pasado.html), tiene 73 salas, algunas cerradas, y 23 colecciones. Acuñó moneda para Bolivia hasta 1951 y ofrece una visita virtual en línea."
+        ]
+      },
+      {
+        "h2": "¿Cuál es el horario y cuánto cuesta?",
+        "answer": "En mayo de 2022 abría de lunes a sábado de 9:00 a 15:00, con entrada de Bs 10 y Bs 40 para extranjeros, según [Correo del Sur](https://correodelsur.com/panorama/20220508/la-casa-nacional-de-moneda-el-presente-de-un-rico-pasado.html).",
+        "body": [
+          "La visita guiada duraba unas 2 horas y los menores de 10 años y adultos mayores entraban gratis, de acuerdo con la misma [nota](https://correodelsur.com/panorama/20220508/la-casa-nacional-de-moneda-el-presente-de-un-rico-pasado.html). Como los datos tienen más de cuatro años y no encontramos una página oficial vigente, reconfirma horario y precio antes de ir."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de dos fuentes públicas enlazadas consultadas el 1 de diciembre de 2026.",
+    "en": {
+      "targetTerm": "potosi travel guide for visiting the casa nacional de moneda",
+      "titulo": "Potosí guide: how to visit the Casa Nacional de Moneda",
+      "enBreve": "Potosí sits at about 4,000 meters above sea level and is a World Heritage city, according to [UNESCO](https://whc.unesco.org/en/list/420). The Casa Nacional de Moneda opened Monday to Saturday from 9:00 to 15:00 and its guided visit lasted about 2 hours, according to [Correo del Sur](https://correodelsur.com/panorama/20220508/la-casa-nacional-de-moneda-el-presente-de-un-rico-pasado.html) in May 2022. That data is years old: confirm before going.",
+      "sections": [
+        {
+          "h2": "Why is Potosí important?",
+          "answer": "UNESCO recognizes it because in the 16th century it was the world's largest industrial complex, after silver was found on the Cerro de Potosí in the 1540s, according to the [site listing](https://whc.unesco.org/en/list/420).",
+          "body": [
+            "[UNESCO](https://whc.unesco.org/en/list/420) explains that the silver production chain and the colonial city, with its churches and neighborhoods, are preserved. It also warns that mining left Cerro Rico unstable and part of its summit has collapsed."
+          ]
+        },
+        {
+          "h2": "What is the altitude and what should you consider?",
+          "answer": "The city is at about 4,000 meters above sea level, according to [UNESCO](https://whc.unesco.org/en/list/420).",
+          "body": [
+            "At that height it is wise to arrive without rushing and rest the first day. If you have health concerns, consult a doctor before traveling."
+          ]
+        },
+        {
+          "h2": "What is the Casa Nacional de Moneda?",
+          "answer": "It is a museum in a 7,570 m² building that opened on 7 February 1930, according to [Correo del Sur](https://correodelsur.com/panorama/20220508/la-casa-nacional-de-moneda-el-presente-de-un-rico-pasado.html), in an article of 8 May 2022.",
+          "body": [
+            "According to that [article](https://correodelsur.com/panorama/20220508/la-casa-nacional-de-moneda-el-presente-de-un-rico-pasado.html), it has 73 rooms, some closed, and 23 collections. It minted coins for Bolivia until 1951 and offers an online virtual visit."
+          ]
+        },
+        {
+          "h2": "What are the hours and how much does it cost?",
+          "answer": "In May 2022 it opened Monday to Saturday from 9:00 to 15:00, with admission of Bs 10 and Bs 40 for foreigners, according to [Correo del Sur](https://correodelsur.com/panorama/20220508/la-casa-nacional-de-moneda-el-presente-de-un-rico-pasado.html).",
+          "body": [
+            "The guided visit lasted about 2 hours and children under 10 and older adults entered free, according to the same [article](https://correodelsur.com/panorama/20220508/la-casa-nacional-de-moneda-el-presente-de-un-rico-pasado.html). Since the data is more than four years old and we found no current official page, reconfirm hours and price before going."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on two public sources linked and consulted on 1 December 2026.",
+      "nombre": "Potosí"
+    }
   }
 ]
