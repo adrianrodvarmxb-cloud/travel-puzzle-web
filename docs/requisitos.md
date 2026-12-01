@@ -2241,6 +2241,11 @@ Petición literal del PO (mensaje «FIRMAS Y DECISIONES DEL PO — 26 nov 2026»
 |---|---|---|---|---|---|
 | REQ-10969 | CÓDIGO | Origen: el PR diario de guías #825 (run 46677291560, 1-12-2026) no se publicó porque fallaron 2 tests de REQ-10963/10965 al traer la guía de Rosario: `guidesForToday` leía `src/destinations/content/guias.json` real y el test daba por hecho que Rosario no tenía guía. Dado `guidesForToday`, cuando recibe `existing` (guías ya publicadas), entonces usa esas y no las del archivo; sin `existing`, las de guias.json (comportamiento de producción igual). Los tests de REQ-10963/10965 inyectan París y Pekín. | constructora (Opus) | REQ-10963, REQ-10965 | CUMPLIDO en código (1-12-2026: `src/destinations/guias-run.ts`, `src/destinations/guias-run.test.ts` +1; rojo → verde comprobado; con el guias.json de #825, `src/destinations/` 295/295 verdes) |
 
+## REQ-10970: INC-031, «Application error» por HTML de otro build servido desde la caché (Opus, 1 dic 2026)
+| ID | Tipo | Requisito (petición literal / Dado-Cuando-Entonces) | Responsable | Depende de | Estado |
+|---|---|---|---|---|---|
+| REQ-10970 | VALIDACIÓN | Origen: humo de producción del deploy de #827 (run 46707676371) y humo del preview de #826; las mismas 4 fichas de `/viajes` a 390 px dieron ChunkLoadError. Dado un deploy nuevo, cuando la caché de páginas del Worker tiene una copia de un build anterior, entonces no la sirve (ni como HIT ni como STALE) y el visitante no ve «Application error». Corrección A/B/C en `docs/incidentes/INC-031.md` §3. | PO decide; constructora corrige | REQ-10956 | ABIERTO (incidente registrado; corrección pendiente de la decisión del PO) |
+
 ## REQ-10968: garantías por proveedor encendidas, sin Contrato de Adhesión en las fichas (orden del PO del 1 dic 2026)
 | ID | Tipo | Requisito (petición literal / Dado-Cuando-Entonces) | Responsable | Depende de | Estado |
 |---|---|---|---|---|---|
