@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { workerCacheKey, isStorable, toStored, toClient, parseCookies } from './worker-cache';
+import { workerCacheKey, isStorable, toStored, toClient, parseCookies, storedState, FRESH_SEC, STALE_SEC } from './worker-cache';
 import { EDGE_CACHE_HEADER, EDGE_CACHE_VALUE } from './edge-cache';
 
 const req = (url: string, h: Record<string, string> = {}, method = 'GET') => new Request(url, { method, headers: h });
@@ -35,15 +35,30 @@ describe('REQ-3498: qué respuestas se guardan y cómo salen', () => {
     expect(isStorable(new Response('x', { status: 500, headers: { [EDGE_CACHE_HEADER]: EDGE_CACHE_VALUE } }))).toBe(false);
     expect(isStorable(ok({ 'set-cookie': 'a=1' }))).toBe(false);
   });
-  it('REQ-3498: la copia guardada vive 5 min en la Cache API y no lleva la marca del borde', () => {
-    const s = toStored(ok());
-    expect(s.headers.get('cache-control')).toBe('public, max-age=300');
+  it('REQ-3498 / REQ-10956: la copia guardada vive 5 min fresca + 1 día de respaldo en la Cache API, con su hora, y sin la marca del borde', () => {
+    const s = toStored(ok(), 1_700_000_000_000);
+    expect(FRESH_SEC).toBe(300);
+    expect(STALE_SEC).toBe(86400);
+    expect(s.headers.get('cache-control')).toBe('public, max-age=86700');
+    expect(s.headers.get('x-tp-stored-at')).toBe('1700000000000');
     expect(s.headers.get(EDGE_CACHE_HEADER)).toBeNull();
+  });
+  it('REQ-10956 (INC-030, gate B): la copia es fresca 5 min; después es respaldo hasta 1 día; sin hora (copias viejas) cuenta como fresca', () => {
+    const at = 1_700_000_000_000;
+    const s = toStored(ok(), at);
+    expect(storedState(s, at + 299_000)).toBe('fresh');
+    expect(storedState(s, at + 301_000)).toBe('stale');
+    expect(storedState(s, at + 86_700_000 + 1)).toBe('expired');
+    expect(storedState(new Response('x', { headers: { 'cache-control': 'public, max-age=300' } }), at)).toBe('fresh');
   });
   it('REQ-3498: al navegador siempre le sale private/no-store, con x-tp-cache', async () => {
     const c = toClient(toStored(ok()), 'HIT');
     expect(c.headers.get('cache-control')).toBe('private, no-cache, no-store, max-age=0, must-revalidate');
     expect(c.headers.get('x-tp-cache')).toBe('HIT');
+    expect(c.headers.get('x-tp-stored-at')).toBeNull();
     expect(await c.text()).toBe('<html>hola</html>');
+  });
+  it('REQ-10956: la copia de respaldo sale como STALE', () => {
+    expect(toClient(toStored(ok()), 'STALE').headers.get('x-tp-cache')).toBe('STALE');
   });
 });
