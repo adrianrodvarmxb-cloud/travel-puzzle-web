@@ -62,3 +62,21 @@ describe('REQ-3498: qué respuestas se guardan y cómo salen', () => {
     expect(toClient(toStored(ok()), 'STALE').headers.get('x-tp-cache')).toBe('STALE');
   });
 });
+
+// REQ-10971 (INC-031): la copia de respaldo no debe cruzar versiones del Worker (sus chunks ya no existen tras publicar).
+describe('REQ-10971: la llave lleva la versión del Worker', () => {
+  it('REQ-10971: con versión, la llave la lleva en la query (parte segura de la Cache API) y conserva el idioma', () => {
+    expect(workerCacheKey(req('https://travelpuzzle.com.mx/tours?ciudad=roma'), 'v-abc')).toBe('https://travelpuzzle.com.mx/tours?ciudad=roma&__tpv=v-abc#tp-lang=');
+    expect(workerCacheKey(req('https://travelpuzzle.com.mx/tours', { cookie: 'preferredLanguage=en' }), 'v-abc')).toBe('https://travelpuzzle.com.mx/tours?__tpv=v-abc#tp-lang=en');
+  });
+  it('REQ-10971: dos versiones distintas nunca comparten llave; sin versión (local), la llave de siempre', () => {
+    const r = () => req('https://travelpuzzle.com.mx/destinos/gb/londres');
+    expect(workerCacheKey(r(), 'v1')).not.toBe(workerCacheKey(r(), 'v2'));
+    expect(workerCacheKey(r())).toBe('https://travelpuzzle.com.mx/destinos/gb/londres#tp-lang=');
+    expect(workerCacheKey(r(), '')).toBe(workerCacheKey(r()));
+  });
+  it('REQ-10971: el sitio no ve el parámetro de versión (la llave no es la petición) y la versión no abre rutas privadas', () => {
+    expect(workerCacheKey(req('https://travelpuzzle.com.mx/admin/viajes'), 'v1')).toBeNull();
+    expect(workerCacheKey(req('https://travelpuzzle.com.mx/tours?__tpv=falsa'), 'v1')).toBe('https://travelpuzzle.com.mx/tours?__tpv=v1#tp-lang=');
+  });
+});
