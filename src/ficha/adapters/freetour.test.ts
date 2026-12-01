@@ -7,6 +7,9 @@ import { beforeYouGoView, conditionsView } from "../lib/conditions-view";
 import { includesView } from "../lib/practical-view";
 import { cancellationSummary } from "../lib/cancellation";
 import { bookingSteps } from "@/trips/lib/booking-steps";
+import { visibleBlocks } from "../lib/blocks";
+
+const ctx = { faq: 0, freetourFaqEnabled: false, milaEnabled: false, reviews: 0, crossSell: 0, others: 0 } as Parameters<typeof visibleBlocks>[1];
 
 const base = (): FreetourInput => ({
   row: fixture as unknown as FreetourInput["row"],
@@ -100,5 +103,37 @@ describe("REQ-10778: FREETOUR → modelo de la ficha", () => {
     const f = freetourToFicha({ ...base(), row: { ...base().row, providerPhone: "+44 7700 900000" } as never });
     expect(checkFicha(f).ok).toBe(true);
     expect(JSON.stringify(f)).not.toContain("7700 900000");
+  });
+});
+
+// REQ-10974: marca blanca (REQ-10540) en los textos del proveedor que REQ-10924 trajo al adaptador, y la dificultad en los datos clave.
+describe("REQ-10974: FREETOUR, los textos del proveedor pasan por la marca blanca y la dificultad llega a los datos clave", () => {
+  it("REQ-10974: la frase con teléfono, correo o enlace se cae de «Qué llevar», requisitos, notas, «No incluye» y la política; el resto se queda", () => {
+    const row = {
+      ...base().row,
+      priceValue: 25, priceCurrency: "EUR",
+      whatToBring: "Ropa cómoda. Dudas al +44 7700 900000.",
+      physicalRequirements: "<p>Caminata de 2 km</p><p>Más en www.ejemplo.com/tour</p>",
+      providerNotes: "Escríbenos a hola@ejemplo.com\nLlega 10 minutos antes.",
+      excludes: JSON.stringify(["Entradas", "Reserva en ejemplo.com"]),
+      cancellationPolicy: "No reembolsable en temporada alta. Consulta al +34 600 123 456.",
+    };
+    const f = freetourToFicha({ ...base(), row });
+    expect(checkFicha(f).ok).toBe(true);
+    expect(JSON.stringify(f)).not.toMatch(/7700 900000|hola@ejemplo\.com|ejemplo\.com|600 123 456/);
+    expect(f.whatToBring).toEqual(["Ropa cómoda."]);
+    expect(f.requirements).toEqual(["Caminata de 2 km"]);
+    expect(f.notes).toEqual(["Llega 10 minutos antes."]);
+    expect(f.excludes).toEqual(["Entradas"]);
+    expect(f.cancellation).toEqual({ hours: 24, text: "No reembolsable en temporada alta." });
+    // Si solo queda contacto, no queda nada: el bloque no sale.
+    const solo = freetourToFicha({ ...base(), row: { ...base().row, whatToBring: "Llama al +44 7700 900000", physicalRequirements: null } });
+    expect(solo.whatToBring).toEqual([]);
+    expect(visibleBlocks(solo, ctx)).not.toContain("antes-de-ir");
+  });
+  it("REQ-10974: la dificultad de la fila (texto del proveedor) llega como nivel 1–5 a los datos clave, como en Tangol; sin dato, null", () => {
+    expect(freetourToFicha({ ...base(), row: { ...base().row, difficulty: "Fácil" } }).facts.difficulty).toBe(1);
+    expect(freetourToFicha({ ...base(), row: { ...base().row, physicalRequirements: "Trekking exigente de alta montaña" } }).facts.difficulty).not.toBeNull();
+    expect(freetourToFicha(base()).facts.difficulty).toBeNull();
   });
 });

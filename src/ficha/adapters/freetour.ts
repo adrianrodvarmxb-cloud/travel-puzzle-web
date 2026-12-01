@@ -7,7 +7,9 @@
  * - cobra FREETOUR (D5), nunca Travel Puzzle; reserva por calendario (eventos en vivo, E2);
  * - texto del proveedor sin reescribir (C2): la descripción se sanea, no se edita;
  * - REQ-10924 (paridad con la plantilla vieja, REQ-10911): «No incluye», qué llevar, requisitos y la política del
- *   proveedor salen de las columnas 0031/0032 de la fila cuando las trae; sin dato, el bloque no sale.
+ *   proveedor salen de las columnas 0031/0032 de la fila cuando las trae; sin dato, el bloque no sale;
+ * - REQ-10974: esos textos pasan por la marca blanca (REQ-10540: la frase con teléfono, correo o enlace se cae, como en
+ *   la plantilla vieja) y la dificultad de la fila llega como nivel 1–5 a los datos clave (como en Tangol).
  */
 import type { FichaLang, FichaModel } from "../lib/model";
 import type { TaxonomyBlock } from "@/taxonomy/lib/block";
@@ -17,6 +19,8 @@ import { underTitleOperator } from "../lib/operator";
 import { isTravelerFavorite } from "@/tours/lib/favorite";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { hoursFromPolicyText, singleCancellation } from "../lib/cancellation";
+import { dificultadDesdeTexto } from "@/taxonomy/lib/difficulty";
+import { whiteLabelList, whiteLabelText } from "@/tours/lib/practical-info";
 
 export const FREETOUR = "freetour";
 /** D3: tours de pago, gratis con reembolso hasta 24 h antes. */
@@ -57,6 +61,8 @@ export interface FreetourRow {
   whatToBring?: string | null;
   physicalRequirements?: string | null;
   cancellationPolicy?: string | null;
+  /** REQ-10974: dificultad en texto del proveedor (columna 0032), como la lee Tangol. */
+  difficulty?: string | null;
 }
 
 export interface FreetourInput {
@@ -73,9 +79,12 @@ const num = (v: unknown): number | null => { const n = typeof v === "string" ? N
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => htmlToText(String(x ?? ""))).filter(Boolean) : []);
 /** REQ-10924: una lista JSON leída por SQL llega como texto; por Prisma, ya como arreglo. Texto que no es JSON, nada. */
 const list = (v: unknown): string[] => {
-  if (typeof v !== "string") return strs(v);
-  try { return strs(JSON.parse(v)); } catch { return []; }
+  if (typeof v !== "string") return whiteLabelList(strs(v)); // REQ-10974
+  try { return whiteLabelList(strs(JSON.parse(v))); } catch { return []; }
 };
+/** Renglones del proveedor con marca blanca (REQ-10540): se cae la frase con teléfono, correo o enlace. */
+// REQ-10974
+const providerLines = (html: string | null | undefined): string[] => htmlToLines(whiteLabelText(htmlToLines(html).join("\n")));
 
 /**
  * REQ-10924 · Bloque 14 de un tour de pago: el plazo D3 (24 h) y, si el texto del proveedor dice un plazo mayor, el más
@@ -83,7 +92,7 @@ const list = (v: unknown): string[] => {
  */
 // REQ-10924
 export function paidTourCancellation(policy: string | null | undefined): { hours: number; text: string | null } {
-  const text = htmlToText(policy) || null;
+  const text = whiteLabelText(htmlToText(policy)) || null; // REQ-10974: marca blanca
   const una = singleCancellation({ structuredHours: [FREETOUR_PAID_CANCEL_HOURS], text });
   return { hours: una.hours ?? FREETOUR_PAID_CANCEL_HOURS, text: hoursFromPolicyText(text) === null ? text : null };
 }
@@ -106,6 +115,7 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
   const gallery = imageUrls(r.images);
   const meetingTitle = htmlToText(r.meetingPoint?.title) || null;
   const descriptionHtml = /<[a-z][\s\S]*>/i.test(i.translation.description ?? "") ? sanitizeHtml(i.translation.description) : plainToHtml(i.translation.description);
+  const dif = dificultadDesdeTexto(r.difficulty ?? r.physicalRequirements); // REQ-10974
 
   return {
     id: r.id, provider: FREETOUR, externalRef: String(r.externalId), code: null, slug: r.slug, lang: i.lang, section: "experiencias",
@@ -114,7 +124,7 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
     title: htmlToText(i.translation.title),
     rating: rating === null && reviews === 0 ? null : { value: rating, count: reviews, favorite: isTravelerFavorite({ rating, reviews }) },
     taxonomy: i.taxonomy,
-    facts: { durationMinutes: r.durationMinutes && r.durationMinutes > 0 ? r.durationMinutes : null, schedule: null, languages: strs(r.guideLanguages).map((l) => l.toLowerCase()), season: null, difficulty: null, ages: null },
+    facts: { durationMinutes: r.durationMinutes && r.durationMinutes > 0 ? r.durationMinutes : null, schedule: null, languages: strs(r.guideLanguages).map((l) => l.toLowerCase()), season: null, difficulty: dif?.nivel ?? null, ages: null },
     brief: null, // REQ-570: «En breve» oculto en FREETOUR
     highlights: [],
     descriptionHtml,
@@ -126,10 +136,10 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
       : { kind: "none", title: meetingTitle },
     price: free ? null : { amount: price, currency: r.priceCurrency || "EUR", per: "person" },
     options: [],
-    whatToBring: htmlToLines(r.whatToBring), // REQ-10924
-    requirements: htmlToLines(r.physicalRequirements), // REQ-10924
+    whatToBring: providerLines(r.whatToBring), // REQ-10924, REQ-10974
+    requirements: providerLines(r.physicalRequirements), // REQ-10924, REQ-10974
     cancellation: free ? freeTourCancellation(i.lang) : paidTourCancellation(r.cancellationPolicy), // REQ-10923, REQ-10924
-    notes: htmlToLines(r.providerNotes),
+    notes: providerLines(r.providerNotes), // REQ-10974
     operator: underTitleOperator(providerId, r.providerTitle),
     booking: { mode: "calendar", chargedBy: free ? "none" : "provider", leadHours: null },
   };
