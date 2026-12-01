@@ -9380,3 +9380,4 @@ REQ-10965	feat/guias-prioridad-proveedores	2026-12-01 04:43	Guías de ciudad: pr
 REQ-10966	HEAD	2026-12-01 06:39	Hotelbeds: integración de pruebas (hoteles, actividades, traslados) y certificación
 REQ-10967	HEAD	2026-12-01 06:43	Avisos de las agentes (Constructora) al WhatsApp del PO por el puente de Mila
 REQ-10968	feat/req-garantias-proveedor-on	2026-12-01 07:15	
+REQ-10969	docs/inc-030-verificacion-3de5	2026-12-01 17:14	Opus 17:38: guidesForToday recibe las guías existentes por parámetro (el test de REQ-10963/10965 no depende de guias.json; desbloquea #825)
