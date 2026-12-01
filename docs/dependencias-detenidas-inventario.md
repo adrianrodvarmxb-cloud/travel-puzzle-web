@@ -2,7 +2,7 @@
 
 Generado por `npx tsx src/scripts/dependencias-detenidas.ts` desde `docs/requisitos.md`, `wrangler.jsonc` y los workflows. No se edita a mano. El motivo sale de las palabras del estado de cada fila; «Sin clasificar» se revisa a mano.
 
-Filas de requisitos: 1485 · sin cerrar: 528
+Filas de requisitos: 1485 · sin cerrar: 527
 
 ## Resumen por motivo
 
@@ -20,7 +20,6 @@ Filas de requisitos: 1485 · sin cerrar: 528
 | Sin iniciar (el estado no dice qué falta) | 11 |
 | Ola posterior del plan | 6 |
 | A medias (el estado no dice qué falta) | 5 |
-| Bandera apagada sin motivo escrito | 1 |
 
 ## Banderas apagadas y variables vacías
 
@@ -631,9 +630,3 @@ Filas de requisitos: 1485 · sin cerrar: 528
 | REQ-1577 | (tabla vieja) | — | EN CURSO (revisión 17-11-2026, constructora): folio PLAN, sin marca propia en src; `TANGOL_ENABLED="true"` ya en `wrangler.jsonc:81` y REQ-1554 firmado; faltan por cerrar sus hijos: REQ-3370, REQ-3371 y REQ-3372 (filas d |
 | REQ-10512 | DATOS | — | EN CURSO · Qué falta (inventario frente 5, 23-11-2026, 6.º lote; conteos = pruebas con el folio en el nombre en la suite completa de hoy, 4,640 verdes / 0 rojas): nada técnico: en D1 de producción (consulta de solo lectu |
 | REQ-10521 | CÓDIGO | — | EN CURSO (tests verdes; PR) · Qué falta (inventario frente 5, 23-11-2026, 6.º lote; conteos = pruebas con el folio en el nombre en la suite completa de hoy, 4,640 verdes / 0 rojas): el estado «PR» está desfasado: código  |
-
-## Bandera apagada sin motivo escrito (1)
-
-| Folio | Tipo | Depende de | Estado |
-|---|---|---|---|
-| REQ-10950 | BANDERA | — | PENDIENTE (firma recibida el 26-11-2026) |
