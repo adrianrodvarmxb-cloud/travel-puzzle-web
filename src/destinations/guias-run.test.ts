@@ -68,3 +68,17 @@ describe("REQ-10963: guías por catálogo (decisión A del PO, 29-11-2026)", () 
     expect(r.ciudades).not.toContain("es/barcelona");
   });
 });
+
+// REQ-10965 (PO, 30-11-2026): el agente de guías da prioridad a las ciudades con proveedores distintos de FREETOUR.
+describe("REQ-10965: prioridad a ciudades con proveedores distintos de FREETOUR", () => {
+  it("REQ-10965: una ciudad con proveedor distinto de FREETOUR va antes que las del calendario solo FREETOUR; dentro de cada grupo, el orden de siempre", async () => {
+    const conProveedores = catalogo.map((c) => ({ ...c, providerIds: c.key === "ar/rosario" ? ["tangol"] : [] }));
+    const site: Record<string, string> = { ...conCatalogo, [`${SITE}${CITY_PAGES_PATH}`]: JSON.stringify(conProveedores) };
+    const fp = async (u: string) => ({ ok: u in site, status: u in site ? 200 : 404, text: async () => site[u] ?? "" });
+    const r = await guidesForToday({ siteUrl: SITE, fetch: fp });
+    expect(r.ciudades.slice(0, 3)).toEqual(["ar/rosario", "es/sevilla", "es/barcelona"]);
+    // Sin proveedores distintos de FREETOUR, el orden de REQ-10963 no cambia.
+    const sin = await guidesForToday({ siteUrl: SITE, fetch: fc });
+    expect(sin.ciudades.slice(0, 2)).toEqual(["es/sevilla", "es/barcelona"]);
+  });
+});
