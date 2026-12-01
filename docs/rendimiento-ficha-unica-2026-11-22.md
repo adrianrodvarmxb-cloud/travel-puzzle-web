@@ -60,3 +60,15 @@ Sin comprimir: móvil 1,631 → 1,600 KB (−31 KB), escritorio 2,130 → 2,100 
 | `/tours` | 517 → 495 ms | 381–817 → 378–659 | 1,884 → 1,666 ms |
 
 - La diferencia queda dentro del ruido. REQ-1562 sigue NO CUMPLIDO. Lo siguiente con más peso: el `QueryClient` que se vuelve a crear cuando el idioma está listo (`QueryProvider`, `isReady`) y la pantalla de carga de pantalla completa (decisión del PO).
+
+## 1-12-2026 · Medición en producción y qué pesa en el arranque (REQ-1560/1562, abre REQ-10979)
+- Lighthouse 12.2.1 móvil contra `www.travelpuzzle.com.mx` (main `0a2ca8a`), 3 corridas, desde el contenedor de la constructora (Opus, 23:40 UTC).
+
+| Página | TBT (corridas) | LCP (corridas) | Peso | Arranque JS (mediana) |
+|---|---|---|---|---|
+| `/tours` | 560 / 381 / 564 ms | 3.85 / 4.59 / 5.43 s | 972 KB | 1,484 ms |
+| Ficha de El Calafate | 511 / 443 / 356 ms | 5.65 / 5.24 / 5.00 s | 665 KB | 975 ms |
+
+- Quién se lleva el arranque: el chunk `1255-*.js` (runtime del App Router de Next, 171 KB sin comprimir; 892 ms de script en `/tours`, 506 en la ficha) y el propio documento (913 ms en `/tours`, sin script: análisis del HTML y del payload RSC). En la ficha también `main-app` (221 ms). El chunk 1255 es de Next: baja solo si hay menos que hidratar.
+- **Hallazgo (REQ-10979):** el HTML de `/tours` pesa 626 KB sin comprimir (63 KB transferidos); 450 KB son el payload RSC y de ellos **355 KB son `ownTrips`**, los 246 viajes propios con todos sus campos (`summary`, `cities`, `price`, `path`, `dates` 120 KB, `createdAt`, `agencyId`, `dayTrip`…). `initialToursData` (la página de 50 tours) solo pesa 28 KB porque ya pasa por `slimToursPage`. Recortar `ownTrips` a los campos que usa el navegador es el siguiente PR de la ola 15, con medición antes y después.
+- REQ-1560, REQ-1562 siguen NO CUMPLIDO; REQ-1563 cumple en móvil en las dos páginas.
