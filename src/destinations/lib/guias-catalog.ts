@@ -27,7 +27,9 @@ export interface CityPage {
 
 /** REQ-10965: lo mínimo de un tour para saber su proveedor (sin providerId = freetour, como en el sitio). */
 interface TourLite { providerId?: string | null }
-interface CityLite { slug: string; href: string; activeTours: number; indexed: boolean; freeTours?: readonly TourLite[]; paidTours?: readonly TourLite[]; transportTrips?: readonly TourLite[] }
+/** REQ-10965: listas de tours del nodo de ciudad (opcionales: el árbol anterior no las traía). */
+interface CityTours { freeTours?: readonly TourLite[]; paidTours?: readonly TourLite[]; transportTrips?: readonly TourLite[] }
+interface CityLite extends CityTours { slug: string; href: string; activeTours: number; indexed: boolean }
 interface CountryLite { slug: string; cities: readonly CityLite[] }
 
 const PATH = /^\/destinos\/([a-z]{2})\/([a-z0-9-]+)$/;
@@ -36,7 +38,7 @@ const PROVIDER_ID = /^[a-z0-9_-]+$/;
 
 /** REQ-10965: proveedores distintos de «freetour» entre los tours del catálogo de la ciudad (los viajes propios no llevan providerId y no cuentan). */
 // REQ-10965
-export function cityProviderIds(city: Pick<CityLite, "freeTours" | "paidTours" | "transportTrips">): string[] {
+export function cityProviderIds(city: CityTours): string[] {
   const ids = new Set<string>();
   for (const t of [...(city.freeTours ?? []), ...(city.paidTours ?? []), ...(city.transportTrips ?? [])]) {
     const id = t.providerId?.trim() || FREETOUR;
