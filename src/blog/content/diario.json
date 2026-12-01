@@ -6682,5 +6682,334 @@
         }
       ]
     }
+  },
+  {
+    "slug": "visitas-guiadas-en-barcelona",
+    "pillar": "europa",
+    "targetTerm": "visitas guiadas en barcelona",
+    "title": "¿Qué debo saber antes de elegir una visita guiada en Barcelona?",
+    "summary": "Grupos de hasta 20 personas en el casco antiguo, sin altavoz, y museos con horarios que cambian en diciembre: qué mirar antes de elegir una visita guiada.",
+    "draft": false,
+    "publishedAt": "2026-12-01",
+    "author": "claudia",
+    "categoria": "viajes",
+    "origen": "agente-diario",
+    "mix": "pago",
+    "tema": {
+      "tipo": "calendario",
+      "clusterId": "EU-09",
+      "fuentes": []
+    },
+    "enBreve": "En Barcelona, las visitas guiadas por el casco antiguo son de grupos pequeños: el ayuntamiento limita a 20 personas los grupos con guía en [Ciutat Vella](https://barcelona.cat/infobarcelona/en/es-renoven-les-mesures-en-favor-de-la-convivencia-i-el-descans-veinal-a-ciutat-vella_1427036.html) y prohíbe explicar con altavoz. Hay caminatas con guía, audioguías para ir a tu ritmo y excursiones de un día. Revisa también el museo que incluya tu recorrido: el [Museu Picasso](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours) cierra los lunes.",
+    "entrada": "Elegir una visita guiada en Barcelona se complica porque hay caminatas, audioguías y excursiones que se parecen. Aquí juntamos las reglas del centro histórico y los horarios de un museo que suele entrar en los recorridos. Forma parte de la guía [Europa, primer viaje](/blog/europa); cuando tengas fechas, mira los [tours en Europa](/tours?search=Europa).",
+    "sections": [
+      {
+        "h2": "¿Cuántas personas puede tener una visita guiada por el centro histórico de Barcelona?",
+        "answer": "Hasta 20: el ayuntamiento limita a 20 personas los grupos con guía en [Ciutat Vella](https://barcelona.cat/infobarcelona/en/es-renoven-les-mesures-en-favor-de-la-convivencia-i-el-descans-veinal-a-ciutat-vella_1427036.html) y prohíbe explicar con altavoz.",
+        "body": [
+          "Según esa [página del ayuntamiento](https://barcelona.cat/infobarcelona/en/es-renoven-les-mesures-en-favor-de-la-convivencia-i-el-descans-veinal-a-ciutat-vella_1427036.html), publicada el 13 de agosto de 2024, la medida se prorrogó hasta 2028 y se recomienda a los guías usar sistemas de radio para no molestar a los vecinos. Para ti significa recorridos más pequeños y, a veces, auriculares en lugar de megáfono.",
+          "Como la [página del ayuntamiento](https://barcelona.cat/infobarcelona/en/es-renoven-les-mesures-en-favor-de-la-convivencia-i-el-descans-veinal-a-ciutat-vella_1427036.html) es de 2024, confirma en la ficha del recorrido cuántas personas admite y cómo se explica."
+        ]
+      },
+      {
+        "h2": "¿Qué formatos de visita guiada puedes elegir en Barcelona?",
+        "answer": "Los más comunes son la caminata con guía, la audioguía para ir a tu ritmo y la excursión de un día fuera de la ciudad.",
+        "body": [
+          "Una **caminata** es un recorrido a pie con guía por un barrio o un tema, como el Barrio Gótico o el modernismo. Un **autoguiado** funciona con una aplicación de audio: tú eliges cuándo empezar y cuánto tardas. Una **excursión de un día** sale de la ciudad, por ejemplo hacia la costa.",
+          "Cuando tengas fechas, compara opciones entre los [tours en Europa](/tours?search=Europa) y lee la ficha completa de cada uno."
+        ]
+      },
+      {
+        "h2": "¿Cuándo abre el Museu Picasso y cuándo se entra gratis?",
+        "answer": "Abre de martes a domingo, de 10:00 a 19:00, y cierra los lunes, según su [sitio oficial](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours) consultado el 1 de diciembre de 2026.",
+        "body": [
+          "Según la misma [página del museo](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours), cierra el 25 de diciembre y el 1 de enero, y el 24 y el 31 de diciembre abre solo de 10:00 a 14:00. La taquilla cierra 30 minutos antes.",
+          "Es gratis el primer domingo de cada mes y los jueves de 16:00 a 19:00, con reserva previa, que abre cuatro días antes a las 10:00, según el [museo](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours)."
+        ]
+      },
+      {
+        "h2": "¿Cuánto cuesta la entrada al Museu Picasso?",
+        "answer": "La entrada general cuesta 14 € en línea y 15 € en taquilla, con precios válidos hasta el 31 de diciembre de 2026, según el [museo](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours).",
+        "body": [
+          "El museo también ofrece tarifas reducidas y entrada gratuita para ciertos perfiles con acreditación; los detalles están en su [página de entradas](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours). Si un recorrido incluye el museo, revisa en su ficha qué entrada trae y que el museo [cierra los lunes](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours)."
+        ]
+      },
+      {
+        "h2": "¿Qué visita conviene elegir según el tiempo y el ritmo?",
+        "answer": "Con poco tiempo, una caminata; si prefieres ir sin horario, una audioguía; si tienes un día libre, una excursión fuera de la ciudad.",
+        "body": [
+          "Si es tu primera vez, empieza por una caminata por el barrio donde te alojes y deja para después lo que requiere más horas. Si viajas con niños o te cansan los grupos, la audioguía te deja parar cuando quieras. Y si ya conoces el centro, una excursión de un día cambia el paisaje.",
+          "Si tu viaje sigue por otra ciudad, mira cómo se planea un recorrido similar en [tours guiados en Lisboa](/blog/europa/tours-guiados-en-lisboa)."
+        ]
+      },
+      {
+        "h2": "¿Qué conviene revisar antes de elegir?",
+        "answer": "Qué incluye la ficha, el idioma, el día de la semana y si el recorrido pasa por zonas con reglas para grupos.",
+        "body": [],
+        "list": [
+          "Qué incluye la ficha y qué no: entradas, auriculares o punto de encuentro, si lo indica.",
+          "El idioma y la duración que marca la ficha.",
+          "Si pasas por Ciutat Vella, los grupos con guía son pequeños y sin altavoz, según el [ayuntamiento](https://barcelona.cat/infobarcelona/en/es-renoven-les-mesures-en-favor-de-la-convivencia-i-el-descans-veinal-a-ciutat-vella_1427036.html).",
+          "El día de la semana: el [Museu Picasso](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours) cierra los lunes."
+        ]
+      }
+    ],
+    "datos": [
+      {
+        "text": "Los grupos con guía en Ciutat Vella tienen un máximo de 20 personas y no pueden usar altavoz.",
+        "source": {
+          "label": "Ayuntamiento de Barcelona (Info Barcelona)",
+          "url": "https://barcelona.cat/infobarcelona/en/es-renoven-les-mesures-en-favor-de-la-convivencia-i-el-descans-veinal-a-ciutat-vella_1427036.html"
+        },
+        "checkedAt": "2026-12-01"
+      },
+      {
+        "text": "El Museu Picasso abre de martes a domingo, de 10:00 a 19:00, y cierra los lunes.",
+        "source": {
+          "label": "Museu Picasso de Barcelona",
+          "url": "https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours"
+        },
+        "checkedAt": "2026-12-01"
+      },
+      {
+        "text": "La entrada general al Museu Picasso cuesta 14 € en línea y 15 € en taquilla, con precios válidos hasta el 31 de diciembre de 2026.",
+        "source": {
+          "label": "Museu Picasso de Barcelona",
+          "url": "https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours"
+        },
+        "checkedAt": "2026-12-01"
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 1 de diciembre de 2026) y del catálogo del sitio.",
+    "visual": {
+      "kind": "tabla",
+      "caption": "Museu Picasso de Barcelona: lo que indica el museo para planear la visita, consultado el 1 de diciembre de 2026.",
+      "head": [
+        "Dato",
+        "Lo que indica el museo"
+      ],
+      "rows": [
+        [
+          "Horario habitual",
+          "Martes a domingo, de 10:00 a 19:00"
+        ],
+        [
+          "Cierra",
+          "Lunes, 1 de enero, 1 de mayo, 24 de junio y 25 de diciembre"
+        ],
+        [
+          "24 y 31 de diciembre",
+          "De 10:00 a 14:00"
+        ],
+        [
+          "Entrada general",
+          "14 € en línea · 15 € en taquilla (hasta el 31 de diciembre de 2026)"
+        ],
+        [
+          "Entrada gratuita",
+          "Primer domingo de cada mes y jueves de 16:00 a 19:00, con reserva"
+        ]
+      ],
+      "source": {
+        "label": "Museu Picasso de Barcelona",
+        "url": "https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours"
+      }
+    },
+    "faq": [
+      {
+        "q": "¿Se puede entrar al Museu Picasso los lunes?",
+        "a": "No: el museo cierra los lunes, según su [sitio oficial](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours)."
+      },
+      {
+        "q": "¿Cuántas personas hay en un grupo guiado en el casco antiguo?",
+        "a": "Hasta 20, por la regla de [Ciutat Vella](https://barcelona.cat/infobarcelona/en/es-renoven-les-mesures-en-favor-de-la-convivencia-i-el-descans-veinal-a-ciutat-vella_1427036.html); un recorrido puede tener menos."
+      }
+    ],
+    "cta": {
+      "kind": "comercial",
+      "label": "Ver tours en Europa"
+    },
+    "cover": {
+      "src": "/blog/img/visitas-guiadas-en-barcelona/portada-arco",
+      "alt": "Arco de ladrillo rojo con relieves y torrecillas bajo un cielo azul, en Barcelona",
+      "credit": "Foto: Pourya Gohari / Unsplash",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "origen": {
+        "banco": "unsplash",
+        "id": "MJbDRwgfNl0",
+        "pagina": "https://unsplash.com/photos/a-large-arch-in-the-middle-of-a-street-MJbDRwgfNl0",
+        "autor": "Pourya Gohari",
+        "descarga": "https://images.unsplash.com/photo-1727990080058-c2b1c0be6047"
+      }
+    },
+    "imagenes": [
+      {
+        "formato": "dos",
+        "despues": 1,
+        "pie": "Calles estrechas del casco antiguo de Barcelona: por eso los grupos con guía son pequeños.",
+        "fotos": [
+          {
+            "src": "/blog/img/visitas-guiadas-en-barcelona/calle-arbolada",
+            "alt": "Calle estrecha de Barcelona con edificios altos, árboles y bolardos",
+            "credit": "Foto: Herr Kirlian / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "X6o9QhsxkmM",
+              "pagina": "https://unsplash.com/photos/a-narrow-street-lined-with-tall-buildings-and-trees-X6o9QhsxkmM",
+              "autor": "Herr Kirlian",
+              "descarga": "https://images.unsplash.com/photo-1562773591-3cd17611df5e"
+            }
+          },
+          {
+            "src": "/blog/img/visitas-guiadas-en-barcelona/callejon-noche",
+            "alt": "Calle del Barrio Gótico al anochecer, con un puente de piedra y farolas encendidas",
+            "credit": "Foto: Chalo Gallardo / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "NWyPsr6BQUQ",
+              "pagina": "https://unsplash.com/photos/a-narrow-alley-way-with-a-light-on-at-night-NWyPsr6BQUQ",
+              "autor": "Chalo Gallardo",
+              "descarga": "https://images.unsplash.com/photo-1703244355676-95561db44fb1"
+            }
+          }
+        ]
+      }
+    ],
+    "en": {
+      "targetTerm": "guided tours in barcelona",
+      "title": "What should I know before choosing a guided tour in Barcelona?",
+      "summary": "Groups of up to 20 people in the old town, no loudspeakers, and museum hours that change in December: what to check before choosing a guided tour.",
+      "enBreve": "In Barcelona, guided tours of the old town are for small groups: the city council limits guided groups in [Ciutat Vella](https://barcelona.cat/infobarcelona/en/es-renoven-les-mesures-en-favor-de-la-convivencia-i-el-descans-veinal-a-ciutat-vella_1427036.html) to 20 people and bans loudspeakers. There are guided walks, audio guides at your own pace and day trips. Also check the museum your route includes: the [Museu Picasso](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours) is closed on Mondays.",
+      "entrada": "Choosing a guided tour in Barcelona gets complicated because walks, audio guides and day trips look alike. Here we gather the rules of the historic center and the hours of a museum that often features in tours. It is part of the guide [Europe, first trip](/blog/europa); once you have dates, see the [tours in Europe](/tours?search=Europa).",
+      "sections": [
+        {
+          "h2": "How many people can a guided tour of Barcelona's historic center have?",
+          "answer": "Up to 20: the city council limits guided groups in [Ciutat Vella](https://barcelona.cat/infobarcelona/en/es-renoven-les-mesures-en-favor-de-la-convivencia-i-el-descans-veinal-a-ciutat-vella_1427036.html) to 20 people and bans explaining with a loudspeaker.",
+          "body": [
+            "According to that [city council page](https://barcelona.cat/infobarcelona/en/es-renoven-les-mesures-en-favor-de-la-convivencia-i-el-descans-veinal-a-ciutat-vella_1427036.html), published on 13 August 2024, the measure was extended until 2028 and guides are advised to use radio systems so as not to disturb residents. For you it means smaller tours and, sometimes, headsets instead of a megaphone.",
+            "Since the [city council page](https://barcelona.cat/infobarcelona/en/es-renoven-les-mesures-en-favor-de-la-convivencia-i-el-descans-veinal-a-ciutat-vella_1427036.html) dates from 2024, confirm on the tour's listing how many people it admits and how it is narrated."
+          ]
+        },
+        {
+          "h2": "Which guided-tour formats can you choose in Barcelona?",
+          "answer": "The most common are the guided walk, the audio guide at your own pace and the day trip out of the city.",
+          "body": [
+            "A **walk** is a guided route on foot through a neighborhood or around a theme, such as the Gothic Quarter or Modernisme. A **self-guided** tour uses an audio app: you choose when to start and how long it takes. A **day trip** leaves the city, for example toward the coast.",
+            "Once you have dates, compare options among the [tours in Europe](/tours?search=Europa) and read each listing in full."
+          ]
+        },
+        {
+          "h2": "When does the Museu Picasso open and when is it free?",
+          "answer": "It opens Tuesday to Sunday, from 10:00 to 19:00, and is closed on Mondays, according to its [official site](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours) checked on 1 December 2026.",
+          "body": [
+            "According to the same [museum page](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours), it is closed on 25 December and 1 January, and on 24 and 31 December it opens only from 10:00 to 14:00. The ticket office closes 30 minutes earlier.",
+            "It is free on the first Sunday of each month and on Thursdays from 16:00 to 19:00, with prior booking, which opens four days earlier at 10:00, according to the [museum](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours)."
+          ]
+        },
+        {
+          "h2": "How much is admission to the Museu Picasso?",
+          "answer": "General admission costs €14 online and €15 at the ticket office, with prices valid until 31 December 2026, according to the [museum](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours).",
+          "body": [
+            "The museum also offers reduced rates and free entry for certain profiles with accreditation; the details are on its [tickets page](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours). If a tour includes the museum, check its listing for which ticket it brings and remember the museum [is closed on Mondays](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours)."
+          ]
+        },
+        {
+          "h2": "Which tour suits my time and pace?",
+          "answer": "With little time, a walk; if you prefer no schedule, an audio guide; if you have a free day, a day trip out of the city.",
+          "body": [
+            "If it is your first time, start with a walk through the neighborhood where you are staying and leave for later whatever needs more hours. If you travel with children or groups tire you, the audio guide lets you stop whenever you like. And if you already know the center, a day trip changes the scenery.",
+            "If your trip continues to another city, see how a similar route is planned in [guided tours in Lisbon](/blog/europa/tours-guiados-en-lisboa)."
+          ]
+        },
+        {
+          "h2": "What should I check before choosing?",
+          "answer": "What the listing includes, the language, the day of the week and whether the route passes through areas with rules for groups.",
+          "body": [],
+          "list": [
+            "What the listing includes and what it does not: tickets, headsets or meeting point, if it says so.",
+            "The language and duration the listing shows.",
+            "If you pass through Ciutat Vella, guided groups are small and without loudspeakers, according to the [city council](https://barcelona.cat/infobarcelona/en/es-renoven-les-mesures-en-favor-de-la-convivencia-i-el-descans-veinal-a-ciutat-vella_1427036.html).",
+            "The day of the week: the [Museu Picasso](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours) is closed on Mondays."
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "Guided groups in Ciutat Vella are limited to 20 people and cannot use a loudspeaker."
+        },
+        {
+          "text": "The Museu Picasso is open Tuesday to Sunday, from 10:00 to 19:00, and closed on Mondays."
+        },
+        {
+          "text": "General admission to the Museu Picasso costs €14 online and €15 at the ticket office, with prices valid until 31 December 2026."
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (consulted on 1 December 2026) and the site's catalog.",
+      "visual": {
+        "caption": "Museu Picasso in Barcelona: what the museum states for planning a visit, checked on 1 December 2026.",
+        "head": [
+          "Item",
+          "What the museum states"
+        ],
+        "rows": [
+          [
+            "Regular hours",
+            "Tuesday to Sunday, from 10:00 to 19:00"
+          ],
+          [
+            "Closed",
+            "Mondays, 1 January, 1 May, 24 June and 25 December"
+          ],
+          [
+            "24 and 31 December",
+            "From 10:00 to 14:00"
+          ],
+          [
+            "General admission",
+            "€14 online · €15 at the ticket office (until 31 December 2026)"
+          ],
+          [
+            "Free admission",
+            "First Sunday of each month and Thursdays from 16:00 to 19:00, with booking"
+          ]
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can I enter the Museu Picasso on Mondays?",
+          "a": "No: the museum is closed on Mondays, according to its [official site](https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours)."
+        },
+        {
+          "q": "How many people are in a guided group in the old town?",
+          "a": "Up to 20, under the [Ciutat Vella](https://barcelona.cat/infobarcelona/en/es-renoven-les-mesures-en-favor-de-la-convivencia-i-el-descans-veinal-a-ciutat-vella_1427036.html) rule; a tour can have fewer."
+        }
+      ],
+      "cta": {
+        "label": "See tours in Europe"
+      },
+      "cover": {
+        "alt": "Red-brick arch with reliefs and small towers under a blue sky, in Barcelona"
+      },
+      "imagenes": [
+        {
+          "pie": "Narrow streets in Barcelona's old town, which is why guided groups are small.",
+          "alts": [
+            "Narrow Barcelona street with tall buildings, trees and bollards",
+            "Gothic Quarter street at dusk, with a stone bridge and lit street lamps"
+          ]
+        }
+      ]
+    }
   }
 ]
