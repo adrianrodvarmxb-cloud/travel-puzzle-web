@@ -4,9 +4,11 @@
  * REQ-10963 (decisión A del PO, 29-11-2026): «ciudad con página» sale del catálogo del sitio (`/api/guias/ciudades`:
  * ciudades con ≥1 tour activo, estén o no en el sitemap), para candidatas y para el validador; si ese catálogo no
  * responde, se sigue con los sitemaps como antes y se avisa. Las ciudades del calendario del blog van primero.
+ * REQ-10965 (PO, 30-11-2026): con el catálogo, las ciudades con al menos un proveedor distinto de FREETOUR van antes;
+ * dentro de cada grupo, el orden de siempre. Solo cambia la elección del agente; nada visible para el cliente.
  */
 import { guideProblems, guideCityPath, nextGuideCities, GUIDES_PER_DAY, type CityGuide, type CityGuideInput } from "./lib/guia";
-import { calendarCities, citiesByTours, parseCityPages, type CityPage } from "./lib/guias-catalog";
+import { calendarCities, citiesByTours, parseCityPages, prioritizeOtherProviders, type CityPage } from "./lib/guias-catalog";
 import { loadGuides } from "./guias";
 import { ORDEN_GUIAS } from "./content/guias-orden";
 import { knownPathsFromSitemaps, visibleText, todayCdmx, registryPosts } from "@/blog/diario-run";
@@ -74,6 +76,7 @@ export function citiesByExperiences(paths: Set<string>): string[] {
 // REQ-1229 + REQ-1236: las 5 ciudades que tocan hoy.
 // REQ-10963: primero las del calendario del blog, luego las 37 con viaje propio, luego por tours activos del catálogo;
 // «con página» = en el catálogo (o en el sitemap si el catálogo no respondió).
+// REQ-10965: sobre esa secuencia, las ciudades con proveedores distintos de FREETOUR pasan al frente (orden estable).
 export async function guidesForToday(o: { siteUrl: string; fetch: Fetch; log?: (l: string) => void }): Promise<{ ciudades: string[]; publicadas: number }> {
   const [paths, catalogo] = await Promise.all([knownPathsFromSitemaps(o.siteUrl, o.fetch, o.log), cityPagesFromSite(o.siteUrl, o.fetch, o.log)]);
   const existing = loadGuides();
@@ -81,7 +84,8 @@ export async function guidesForToday(o: { siteUrl: string; fetch: Fetch; log?: (
   const withPage = (k: string) => (keys ? keys.has(k) : paths.has(`/destinos/${k}`));
   const order = [...calendarCities(CALENDARIO), ...ORDEN_GUIAS].filter(withPage);
   const byExperiences = catalogo ? citiesByTours(catalogo) : citiesByExperiences(paths);
-  return { ciudades: nextGuideCities({ order, byExperiences, existing }), publicadas: existing.length };
+  const sequence = catalogo ? prioritizeOtherProviders([...new Set([...order, ...byExperiences])], catalogo) : null; // REQ-10965
+  return { ciudades: nextGuideCities(sequence ? { order: sequence, byExperiences: [], existing } : { order, byExperiences, existing }), publicadas: existing.length };
 }
 
 export { guideCityPath };
