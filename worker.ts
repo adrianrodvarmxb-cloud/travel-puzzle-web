@@ -13,6 +13,8 @@ import { serveWithCache, type PageCache } from "./src/perf/worker-cache";
 
 interface Env {
   CRON_SECRET?: string;
+  // REQ-10971 (INC-031): id de la versión publicada (binding version_metadata de wrangler.jsonc); parte de la llave de la caché.
+  CF_VERSION_METADATA?: { id?: string; tag?: string };
 }
 
 // Tipos mínimos del runtime de Workers (el archivo de tipos generado solo trae las variables).
@@ -25,8 +27,9 @@ interface IncomingEmail { raw: ReadableStream; from: string; to: string }
 
 export default {
   // REQ-3318 + REQ-3498: páginas públicas sin sesión salen de la Cache API (5 min); solo un 200 se guarda.
+  // REQ-10971 (INC-031): la llave lleva la versión del Worker: una copia de la versión anterior nunca sale desde la nueva.
   async fetch(request: Request, env: Env, ctx: WorkerContext): Promise<Response> {
-    return serveWithCache(request, () => handler.fetch(request, env, ctx), (caches as unknown as { default: PageCache }).default, ctx);
+    return serveWithCache(request, () => handler.fetch(request, env, ctx), (caches as unknown as { default: PageCache }).default, ctx, { build: env.CF_VERSION_METADATA?.id ?? "" });
   },
 
   async email(message: IncomingEmail, env: Env, ctx: WorkerContext) {
@@ -76,6 +79,13 @@ export default {
     if (ahora.getUTCMinutes() === 0) {
       const proveedores = new Request("https://internal/api/cron/proveedores", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
       ctx.waitUntil(handler.fetch(proveedores, env, ctx).then(async (res: Response) => console.log(`[cron] proveedores → ${res.status} ${await res.text()}`)));
+    }
+
+    // REQ-3484: cada hora (minuto 30), aviso del día 5 y liberación de retenciones de tarjeta vencidas.
+    // La ruta no hace nada mientras STRIPE_HOLD_ENABLED no sea "true".
+    if (ahora.getUTCMinutes() === 30) {
+      const retenciones = new Request("https://internal/api/cron/retenciones", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+      ctx.waitUntil(handler.fetch(retenciones, env, ctx).then(async (res: Response) => console.log(`[cron] retenciones → ${res.status} ${await res.text()}`)));
     }
 
     // REQ-3416: una vez al día (12:20 UTC), catálogo de Big Bus por Ventrata OCTO. La ruta no hace nada mientras
