@@ -8,6 +8,8 @@
  * - texto del proveedor sin reescribir (C2): la descripción se sanea, no se edita;
  * - REQ-10924 (paridad con la plantilla vieja, REQ-10911): «No incluye», qué llevar, requisitos y la política del
  *   proveedor salen de las columnas 0031/0032 de la fila cuando las trae; sin dato, el bloque no sale;
+ * - REQ-10921: un free tour lleva la guía de propina de la plantilla vieja (`tours/lib/tip-guide.ts`: cómo funciona,
+ *   sugerido del destino y consejos), sin precio y sin nombrar a FREETOUR; un tour de pago no la lleva;
  * - REQ-10974: esos textos pasan por la marca blanca (REQ-10540: la frase con teléfono, correo o enlace se cae, como en
  *   la plantilla vieja) y la dificultad de la fila llega como nivel 1–5 a los datos clave (como en Tangol).
  */
@@ -21,6 +23,7 @@ import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { hoursFromPolicyText, singleCancellation } from "../lib/cancellation";
 import { dificultadDesdeTexto } from "@/taxonomy/lib/difficulty";
 import { whiteLabelList, whiteLabelText } from "@/tours/lib/practical-info";
+import { tipGuide } from "@/tours/lib/tip-guide";
 
 export const FREETOUR = "freetour";
 /** D3: tours de pago, gratis con reembolso hasta 24 h antes. */
@@ -140,6 +143,7 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
     requirements: providerLines(r.physicalRequirements), // REQ-10924, REQ-10974
     cancellation: free ? freeTourCancellation(i.lang) : paidTourCancellation(r.cancellationPolicy), // REQ-10923, REQ-10924
     notes: providerLines(r.providerNotes), // REQ-10974
+    tipGuide: free ? tipGuide(i.country.code, i.lang) : null, // REQ-10921
     operator: underTitleOperator(providerId, r.providerTitle),
     booking: { mode: "calendar", chargedBy: free ? "none" : "provider", leadHours: null },
   };
