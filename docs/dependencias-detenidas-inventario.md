@@ -2,24 +2,25 @@
 
 Generado por `npx tsx src/scripts/dependencias-detenidas.ts` desde `docs/requisitos.md`, `wrangler.jsonc` y los workflows. No se edita a mano. El motivo sale de las palabras del estado de cada fila; «Sin clasificar» se revisa a mano.
 
-Filas de requisitos: 1488 · sin cerrar: 526
+Filas de requisitos: 1493 · sin cerrar: 526
 
 ## Resumen por motivo
 
 | Qué lo detiene | Filas |
 |---|---|
-| Decisión, firma u OK del PO | 213 |
-| Depende de otro folio sin cerrar | 100 |
+| Decisión, firma u OK del PO | 214 |
+| Depende de otro folio sin cerrar | 98 |
 | Pieza sin construir o en borrador | 59 |
 | Falta publicar (PR, humo o merge) | 49 |
 | Tercero (proveedor u otra empresa) | 19 |
 | Tarea a mano del PO | 19 |
 | Abogado | 15 |
-| Carga de datos o migración | 15 |
 | Secreto o variable por cargar | 15 |
+| Carga de datos o migración | 14 |
 | Sin iniciar (el estado no dice qué falta) | 11 |
 | Ola posterior del plan | 6 |
-| A medias (el estado no dice qué falta) | 5 |
+| A medias (el estado no dice qué falta) | 6 |
+| Sin clasificar (revisar a mano) | 1 |
 
 ## Banderas apagadas y variables vacías
 
@@ -28,7 +29,7 @@ Filas de requisitos: 1488 · sin cerrar: 526
 | `BIGBUS_OCTO_ENABLED` | apagada | wrangler.jsonc | REQ-10953 | CUMPLIDO (registrada; no es código) |
 | `PROVIDER_CALENDAR_ENABLED` | apagada | wrangler.jsonc | REQ-10960 | CUMPLIDO en código (29-11-2026, constructora Fable: `src/tangol/lib/rates-request.test.ts` 2, `src/tours/availability-deps.test.ts` 3 (2 rojo → verde + 1 de car |
 | `FICHA_UNICA_FREETOUR_ENABLED` | apagada | wrangler.jsonc | REQ-10974 | CUMPLIDO en código (1-12-2026, constructora Fable: `src/ficha/adapters/freetour.ts` con `whiteLabelText`/`whiteLabelList` y `dificultadDesdeTexto`; `npx vitest  |
-| `FICHA_ADDONS_ENABLED` | apagada | wrangler.jsonc | REQ-10944 | PENDIENTE (decisión A firmada el 26 nov 2026; PR de la migración y PR del sync por abrir) |
+| `FICHA_ADDONS_ENABLED` | apagada | wrangler.jsonc | REQ-10944 | EN CURSO (2-12-2026, constructora Fable): migración `migrations/0036_tour_option.sql` en main (#785) con `src/tangol/migration-0036.test.ts` 4/4 (columnas y tip |
 | `CART_ADD_ENABLED` | apagada | wrangler.jsonc | REQ-10951 | PENDIENTE (camino autorizado el 26-11-2026; falta la preview con la bandera encendida y las capturas) |
 | `SEARCH_LOG_ENABLED` | apagada | wrangler.jsonc | REQ-1311 | BLOQUEADO |
 | `STRIPE_HOLD_ENABLED` | apagada | wrangler.jsonc | REQ-10565 | BLOQUEADO (es el «PR 4a» de la ola 8: `MakeBooking` tras el aviso «held» del webhook de REQ-3482, con `GetBookingDetails` ante respuesta dudosa y captura o libe |
@@ -44,7 +45,7 @@ Filas de requisitos: 1488 · sin cerrar: 526
 | `VISA_ENABLED` | apagada | wrangler.jsonc | REQ-10907 | PENDIENTE · Qué falta (inventario frente 5, 27-11-2026, 7.º lote; 0 pruebas con el folio en el nombre salvo donde se dice): falta construir: `visaInfo` solo lo  |
 | `ETIAS_ENABLED` | apagada | wrangler.jsonc | REQ-1315 | BLOQUEADO (a propósito) · Qué falta (inventario frente 5, 27-11-2026, 7.º lote; 0 pruebas con el folio en el nombre salvo donde se dice): nada que construir: la |
 
-## Decisión, firma u OK del PO (213)
+## Decisión, firma u OK del PO (214)
 
 | Folio | Tipo | Depende de | Estado |
 |---|---|---|---|
@@ -260,9 +261,10 @@ Filas de requisitos: 1488 · sin cerrar: 526
 | REQ-10941 | DEFINICIÓN | — | PENDIENTE (decisión) |
 | REQ-10942 | VALIDACIÓN | — | EN CURSO |
 | REQ-10952 | CÓDIGO | — | EN CURSO (27-11-2026, constructora Fable, PR 1: `src/booking/lib/flow.ts` puro: `bookingFlowUnicoOn` (bandera `BOOKING_FLOW_UNICO_ENABLED` en "false" en `wrangler.jsonc`, tres valores como REQ-10859) y `bookingFlow` (pas |
+| REQ-10944 | CÓDIGO | — | EN CURSO (2-12-2026, constructora Fable): migración `migrations/0036_tour_option.sql` en main (#785) con `src/tangol/migration-0036.test.ts` 4/4 (columnas y tipos, unicidad (tourId, code), llave foránea con borrado en ca |
 | REQ-10945 | DATOS | — | PENDIENTE (decisión firmada el 26 nov 2026; archivo por armar en una sesión con el tarifario a la mano). **27-11-2026:** el PO firmó el margen el 26 nov por el chat (porcentaje anotado solo en `proveedores/fantastica-chi |
 
-## Depende de otro folio sin cerrar (100)
+## Depende de otro folio sin cerrar (98)
 
 | Folio | Tipo | Depende de | Estado |
 |---|---|---|---|
@@ -347,7 +349,6 @@ Filas de requisitos: 1488 · sin cerrar: 526
 | REQ-10915 | CÓDIGO | REQ-10889 | PENDIENTE |
 | REQ-10918 | CÓDIGO | REQ-10907 | PENDIENTE |
 | REQ-10920 | DATOS | REQ-10913 | PENDIENTE |
-| REQ-10921 | CÓDIGO | REQ-10911 | PENDIENTE |
 | REQ-10922 | CÓDIGO | REQ-10911 | PENDIENTE |
 | REQ-10925 | CÓDIGO | REQ-10911 | PENDIENTE |
 | REQ-10885 | DEFINICIÓN | REQ-10670, REQ-10684 | EN CURSO (26-11-2026: plan `docs/plan-cambios-proveedores-sin-api-2026-11.md` firmado desde su creación, REQ-10886; frente #586; PR 1 = REQ-10887) |
@@ -359,7 +360,6 @@ Filas de requisitos: 1488 · sin cerrar: 526
 | REQ-10936 | CÓDIGO | REQ-10913, REQ-10917 | PENDIENTE |
 | REQ-10939 | CÓDIGO | REQ-10905 | PENDIENTE |
 | REQ-10956 | DEFINICIÓN | REQ-1560 | EN CURSO (opción A elegida por el PO el 1-12-2026; corrección en código, verificación §4 pendiente. 27-11-2026: incidente registrado con evidencia; relanzamiento único aplicado al deploy de #781, verde; decisión A/B/C pe |
-| REQ-10973 | CÓDIGO | REQ-10911 | PENDIENTE |
 | REQ-10559 | CÓDIGO | REQ-10558 | BLOQUEADO (igual que REQ-10558: sin el esquema de las respuestas no hay Zod que escribir. Los enumerables ya están en `docs/plan-reservas-tangol-2026-11.md` §11) |
 | REQ-10562 | CÓDIGO | REQ-10558 | PENDIENTE (depende de REQ-10558 y de la pregunta 3 a Hernán, sin respuesta al 30-11-2026) |
 | REQ-10565 | CÓDIGO | REQ-3483 | BLOQUEADO (es el «PR 4a» de la ola 8: `MakeBooking` tras el aviso «held» del webhook de REQ-3482, con `GetBookingDetails` ante respuesta dudosa y captura o liberación según G3 = A. Falta el esquema exacto del swagger, ve |
@@ -439,44 +439,44 @@ Filas de requisitos: 1488 · sin cerrar: 526
 | REQ-007 | (tabla vieja) | — | CUMPLIDO en código (3 pruebas verdes, `cross-sell.test.ts`, `match.test.ts`; franja en `TripDetailView.tsx:189`). Pendiente: humo visual 390/1366 de la franja en producción, sin evidencia en el repo (17-11-2026 (construc |
 | REQ-093 | (tabla vieja) | — | PENDIENTE → **REEMPLAZADO** por REQ-400 (menú con «Experiencias»; la etiqueta la implementa REQ-174, PR #141) (6-11-2026, plan de taxonomía; el código actual sigue vigente hasta que el nuevo esté CUMPLIDO) · Qué falta (i |
 | REQ-158 | (tabla vieja) | — | EN CURSO (PR #127) · Qué falta (inventario frente 5, 1-12-2026, 8.º lote): nada técnico: #127 se fusionó el 6-11-2026 y `TRANSPORT_ENABLED` está en "true" en `wrangler.jsonc`; el estado «PR #127» está desfasado; falta qu |
-| REQ-221 | (tabla vieja) | — | CUMPLIDO (unitarias); verificación en logs de producción PENDIENTE tras el merge |
+| REQ-221 | (tabla vieja) | — | CUMPLIDO (unitarias); verificación en logs de producción PENDIENTE tras el merge · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy en la sesión, 168/168 verdes en 23 a |
 | REQ-613 | (tabla vieja) | — | BLOQUEADO (aviso de privacidad sin aprobar ni publicar) |
 | REQ-616 | (tabla vieja) | — | EN CURSO (encendida en su PR; CUMPLIDO tras el humo en producción) |
 | REQ-618 | (tabla vieja) | — | EN CURSO (encendida en su PR; CUMPLIDO tras el humo en producción) |
 | REQ-619 | (tabla vieja) | — | PENDIENTE · Qué falta (inventario frente 5, 20-11-2026): nada técnico: `TAXONOMY_CIRCUITS_ENABLED` ya está en "true" en main (encendido con #355 y humo de producción verde, ver REQ-1303); falta pasarlo a REEMPLAZADO por  |
 | REQ-622 | (tabla vieja) | — | PENDIENTE · Qué falta (inventario frente 5, 20-11-2026): nada técnico: `CONTACTO_ENABLED` ya está en "true" en main y /contacto en el humo (REQ-1308 CUMPLIDO, #283); falta pasarlo a REEMPLAZADO por REQ-1308 |
 | REQ-623 | (tabla vieja) | — | PENDIENTE · Qué falta (inventario frente 5, 20-11-2026): nada técnico: `EXPERTOS_ENABLED` ya está en "true" en main y /asesores en el humo (REQ-1308 y REQ-3382, #431); falta pasarlo a REEMPLAZADO por REQ-3382 |
-| REQ-774 | (tabla vieja) | — | EN CURSO (src/ingest/lib/flags.test.ts; falta publicar y revisar el primer sync) |
-| REQ-1247 | (tabla vieja) | — | EN CURSO (test verde; falta la corrida tras el merge) |
-| REQ-1257 | (tabla vieja) | — | EN CURSO (test verde; falta humo del PR) |
+| REQ-774 | (tabla vieja) | — | EN CURSO (src/ingest/lib/flags.test.ts; falta publicar y revisar el primer sync) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy en la sesión, 168/168 verdes en 23 a |
+| REQ-1247 | (tabla vieja) | — | EN CURSO (test verde; falta la corrida tras el merge) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy en la sesión, 168/168 verdes en 23 archivos): código en main (3 |
+| REQ-1257 | (tabla vieja) | — | EN CURSO (test verde; falta humo del PR) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy en la sesión, 168/168 verdes en 23 archivos): nada técnico: el código y su p |
 | REQ-1266 | (tabla vieja) | — | EN CURSO (test verde; falta humo del PR) |
 | REQ-1348 | CÓDIGO | — | CUMPLIDO en código (#279 en main; test de contrato y sinónimos verde). Pendiente: humo del deploy no registrado en el repo (17-11-2026 (constructora, REQ-10742)) · Qué falta (inventario frente 5, 1-12-2026, 8.º lote): na |
 | REQ-1349 | CÓDIGO | — | EN MAIN (#277, test verde; deploy y humo NO VERIFICADOS) · Qué falta (inventario frente 5, 1-12-2026, 8.º lote): nada técnico: #277 se fusionó el 7-11-2026, `vitest -t "REQ-1349"` da 9 verdes hoy y todos los deploys de m |
-| REQ-1359 | CÓDIGO | — | CUMPLIDO en código (deploy 42428767660 verde). Pendiente: medición en frío con humo de producción, sin evidencia en el repo (17-11-2026 (constructora, REQ-10742)) |
-| REQ-1615 | CÓDIGO | — | EN CURSO (tests verdes; falta humo y merge) |
+| REQ-1359 | CÓDIGO | — | CUMPLIDO en código (deploy 42428767660 verde). Pendiente: medición en frío con humo de producción, sin evidencia en el repo (17-11-2026 (constructora, REQ-10742)) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; p |
+| REQ-1615 | CÓDIGO | — | EN CURSO (tests verdes; falta humo y merge) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy en la sesión, 168/168 verdes en 23 archivos): nada técnico: el código y s |
 | REQ-1634 | (tabla vieja) | — | PENDIENTE (gate C1: plan y gates propios antes de código; viene de INC-009) · Qué falta (inventario frente 5, 22-11-2026, 4.º lote): REQ-1359 (copia anterior al cambiar la versión de la llave `destinos`) ya está CUMPLIDO |
-| REQ-3316 | CÓDIGO | — | EN CURSO (PR abierto; el merge es del PO) |
-| REQ-1623 | DEFINICIÓN | — | EN CURSO (migración escrita y probada, consultas actualizadas, suite verde; falta merge y luego el OK para aplicarla) |
+| REQ-3316 | CÓDIGO | — | EN CURSO (PR abierto; el merge es del PO) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy en la sesión, 168/168 verdes en 23 archivos): nada técnico: el código y su  |
+| REQ-1623 | DEFINICIÓN | — | EN CURSO (migración escrita y probada, consultas actualizadas, suite verde; falta merge y luego el OK para aplicarla) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy |
 | REQ-3370 | CÓDIGO | — | EN CURSO · Qué falta (inventario frente 5, 21-11-2026, 3.er lote): código en main (`src/tangol/lib/tour-rows.ts`, #425 y #460 fusionados); `vitest -t "REQ-3370"` 5 verdes hoy; falta solo que la auditoría lo cierre con es |
-| REQ-3380 | CÓDIGO | — | EN CURSO (PR abierto; el merge es del PO) |
-| REQ-3381 | CÓDIGO | — | EN CURSO (PR abierto; el merge es del PO) |
+| REQ-3380 | CÓDIGO | — | EN CURSO (PR abierto; el merge es del PO) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy en la sesión, 168/168 verdes en 23 archivos): nada técnico: el código y su  |
+| REQ-3381 | CÓDIGO | — | EN CURSO (PR abierto; el merge es del PO) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy en la sesión, 168/168 verdes en 23 archivos): nada técnico: el código y su  |
 | REQ-3333 | CÓDIGO | — | EN CURSO · Qué falta (inventario frente 5, 21-11-2026, 3.er lote): código en main (`src/destinations/lib/guias-index.ts`, #421 fusionado); `vitest -t "REQ-3333"` 8 verdes hoy; /guias responde 200 en producción; falta sol |
 | REQ-3337 | CÓDIGO | — | EN CURSO (ejemplo bilingüe y validador listos; el prompt se cambia con el merge) |
 | REQ-3449 | CÓDIGO | — | EN CURSO · Qué falta (inventario frente 5, 21-11-2026, 3.er lote): código en main (`src/blog/lib/i18n.ts`, `schema.ts`; #448 y #464 fusionados); `vitest -t "REQ-3449"` 10 verdes hoy; /en/blog responde 200; falta solo el  |
-| REQ-3367 | CÓDIGO | — | CUMPLIDO (21 pruebas verdes en `src/tangol/lib/cities.test.ts`; falta merge, que es del PO) |
-| REQ-3368 | CÓDIGO | — | CUMPLIDO (pruebas verdes en `src/tangol/lib/cities.test.ts`; falta merge) |
+| REQ-3367 | CÓDIGO | — | CUMPLIDO (21 pruebas verdes en `src/tangol/lib/cities.test.ts`; falta merge, que es del PO) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy en la sesión, 168/168 ver |
+| REQ-3368 | CÓDIGO | — | CUMPLIDO (pruebas verdes en `src/tangol/lib/cities.test.ts`; falta merge) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy en la sesión, 168/168 verdes en 23 archivos |
 | REQ-3416 | CÓDIGO | — | SIN VERIFICAR (el código está en main, `src/app/api/cron/bigbus-sync/route.ts`, pero no hay ninguna prueba que cite el folio; incumple el punto 2 del protocolo. Se verifica con la bandera encendida en preview, REQ-3424)  |
 | REQ-3423 | CÓDIGO | — | EN CURSO (lógica con test verde en `public-view.test.ts`; falta la revisión visual, REQ-3424) · Qué falta (inventario frente 5, 22-11-2026, 5.º lote): 6 pruebas verdes hoy (`src/octo/lib/public-view.test.ts`); `BigBusBuy |
 | REQ-3441 | CÓDIGO | — | EN CURSO · Qué falta (inventario frente 5, 21-11-2026, 3.er lote): código en main (`src/catalog/lib/provider-countries.ts`, #441 fusionado); `vitest -t "REQ-3441"` 28 verdes hoy; falta solo el cierre de la auditoría. |
-| REQ-3499 | CÓDIGO | — | EN CURSO (prueba roja sin el arreglo y verde con él; falta merge) |
-| REQ-3526 | CÓDIGO | — | EN CURSO (tests verdes; PR abierto, falta humo y merge del PO) |
+| REQ-3499 | CÓDIGO | — | EN CURSO (prueba roja sin el arreglo y verde con él; falta merge) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy en la sesión, 168/168 verdes en 23 archivos): nada  |
+| REQ-3526 | CÓDIGO | — | EN CURSO (tests verdes; PR abierto, falta humo y merge del PO) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy en la sesión, 168/168 verdes en 23 archivos): nada téc |
 | REQ-10510 | CÓDIGO | — | EN CURSO · Qué falta (inventario frente 5, 21-11-2026, 3.er lote): código en main (`src/tangol/sync.ts`, #537 fusionado); `vitest -t "REQ-10510"` 33 verdes hoy; falta solo el cierre de la auditoría. |
 | REQ-10511 | CÓDIGO | — | EN CURSO · Qué falta (inventario frente 5, 21-11-2026, 3.er lote): código en main (`src/tangol/lib/details.ts`, `tour-rows.ts`; #537 y #543 fusionados); `vitest -t "REQ-10511"` 12 verdes hoy; falta solo el cierre de la a |
 | REQ-10518 | CÓDIGO | — | EN CURSO (prueba en verde; PR #537) · Qué falta (inventario frente 5, 23-11-2026, 6.º lote; conteos = pruebas con el folio en el nombre en la suite completa de hoy, 4,640 verdes / 0 rojas): PR #537 fusionado el 13-11 (ca |
 | REQ-10577 | VALIDACIÓN | — | CUMPLIDO (17-11-2026, constructora: #507 fusionado el 14-11, #548 y #551 fusionados el 17-11 bajo la autorización global REQ-10743; la fila seguía en PENDIENTE por omisión) · Qué falta (inventario frente 5, 1-12-2026, 8. |
-| REQ-10647 | CÓDIGO | — | CUMPLIDO (prueba en verde y humo contra producción el 14 nov 2026; falta el merge) |
-| REQ-10651 | CÓDIGO | — | CUMPLIDO en código (pruebas en verde el 14 nov 2026; la casilla Proveedor se corrigió tras INC-022). Pendiente: humo visual de la corrección en producción, sin evidencia en el repo (17-11-2026 (constructora, REQ-10742)) |
-| REQ-10655 | CÓDIGO | — | CUMPLIDO en código (8 pruebas en verde, `cancellation.test.ts`; Condiciones verificado en producción). Pendiente: humo visual del resumen junto al título tras INC-023 en producción (17-11-2026 (constructora, REQ-10742)) |
+| REQ-10647 | CÓDIGO | — | CUMPLIDO (prueba en verde y humo contra producción el 14 nov 2026; falta el merge) · Qué falta (inventario frente 5, 2-12-2026, 10.º lote; pruebas con el folio en el nombre corridas hoy en la sesión, 168/168 verdes en 23 |
+| REQ-10651 | CÓDIGO | — | CUMPLIDO en código (pruebas en verde el 14 nov 2026; la casilla Proveedor se corrigió tras INC-022). Pendiente: humo visual de la corrección en producción, sin evidencia en el repo (17-11-2026 (constructora, REQ-10742))  |
+| REQ-10655 | CÓDIGO | — | CUMPLIDO en código (8 pruebas en verde, `cancellation.test.ts`; Condiciones verificado en producción). Pendiente: humo visual del resumen junto al título tras INC-023 en producción (17-11-2026 (constructora, REQ-10742))  |
 | REQ-10694 | CÓDIGO | — | SIN VERIFICAR (en main no hay prueba que cite el folio; su prueba vive en la rama de #596, `feat/proveedores-conector`). En la rama: CUMPLIDO (15 nov 2026: 12 pruebas en verde, `npx vitest run src/proveedores/lib/conecto |
 | REQ-10745 | CÓDIGO | — | CUMPLIDO en código (prueba roja → verde, 2 pruebas `REQ-10745` + 5 de REQ-10741 y `workflows-build.test.ts`). Pendiente: humo en la siguiente corrida real del workflow `geo-coordenadas-ciudad.yml` (17-11-2026 (constructo |
 | REQ-10746 | CÓDIGO | — | CUMPLIDO (17-11-2026): `src/ops/lib/migracion-una.test.ts` 5/5, `src/ops/migracion-una-workflow.test.ts` 4/4; corridas reales en producción con la 0033 (run 44016153517) y la 0034 (run 44025171251), ambas con humo verde  |
@@ -553,26 +553,6 @@ Filas de requisitos: 1488 · sin cerrar: 526
 | REQ-10568 | CÓDIGO | — | EN CURSO (la leyenda ya está construida y probada bajo REQ-10962: «Tus datos se comparten con Tangol Tours, en Uruguay y Argentina, solo para operar tu reserva» con liga a `/privacidad`, 6 idiomas). PENDIENTE sujeto a re |
 | REQ-1590 | DEFINICIÓN | — | SIN VERIFICAR (sin prueba; revisar contra `legal/plantilla-acuerdo-intermediacion-2026-11.md`) |
 
-## Carga de datos o migración (15)
-
-| Folio | Tipo | Depende de | Estado |
-|---|---|---|---|
-| REQ-048 | (tabla vieja) | — | EN CURSO (falta migración y encender con OK) |
-| REQ-049 | (tabla vieja) | — | EN CURSO (migración 0012 y sync tras DEPARTURES_SYNC_ENABLED) |
-| REQ-087 | (tabla vieja) | — | CUMPLIDO en código (8 pruebas verdes, `assign-slugs.test.ts`, `dry-run.test.ts`). Pendiente: medición en D1 (solo lectura) de cuántas ciudades homónimas viven hoy con sufijo; es carga de datos, no código (17-11-2026 (con |
-| REQ-110 | (tabla vieja) | — | EN CURSO (vista, agregada y WhatsApp se registran en los logs del Worker; «reservada» está definida y probada, se emite cuando exista la reserva desde el carrito) · Qué falta (inventario frente 5, 22-11-2026, 4.º lote):  |
-| REQ-366 | (tabla vieja) | — | CUMPLIDO (migración pendiente de OK) |
-| REQ-471 | (tabla vieja) | — | EN CURSO (revisión 17-11-2026, constructora): código y pruebas verdes (`src/ops/geo-escribir-workflow.test.ts` 6/6, `src/geo/lib/escritura.test.ts` 26/26; workflow `.github/workflows/geo-escribir-geonameid.yml`); falta l |
-| REQ-418 | (tabla vieja) | — | EN CURSO (17-11-2026, constructora: 2 pruebas verdes en `attributes.test.ts`; FALTA: la bandera `TAXONOMY_ATTRS_EXTRA_ENABLED` no existe en `wrangler.jsonc`, el gate es `DEFAULT_GATES.atributosExtra = false` fijo en `src |
-| REQ-1354 | CÓDIGO | — | SIN VERIFICAR: es carga de datos, no código: medir en D1 (solo lectura) los viajes de Inca World contra los 76 importados y explicar la diferencia (1 viaje); ningún test puede cerrarlo (17-11-2026 (constructora, REQ-1074 |
-| REQ-1361 | CÓDIGO | — | PENDIENTE (verificado con curl, Corrida 12 nov 2026 12:55 UTC: /tours muestra «8,343 experiencias disponibles» y el inicio trae 8,343 en sus datos; /nosotros trae 8,127. Las dos cifras subieron desde la corrida de 06:54  |
-| REQ-1388 | CÓDIGO | — | EN CURSO (datos sin periodos) |
-| REQ-1665 | CÓDIGO | — | EN CURSO (11 nov 2026: código y tests verdes en feat/proveedores-mila; falta migración y bandera) |
-| REQ-1672 | CÓDIGO | — | EN CURSO (11 nov 2026: código, tests y build verdes en feat/proveedores-mila; falta migración, bandera, REQ-1584 y REQ-1585) |
-| REQ-10798 | CÓDIGO | — | PENDIENTE · Qué falta (inventario frente 5, 21-11-2026, 3.er lote): la línea discreta «Opera en destino» de la ficha ya existe (bloque 15, REQ-10833); faltan los datos de contacto y asistencia en destino de Tangol (dato  |
-| REQ-10891 | DATOS | — | CUMPLIDO en código (26-11-2026, constructora Fable: guardián `src/trips/lib/imports-coherencia.test.ts` 2 pruebas y `src/trips/lib/trip-facts.test.ts` +1, rojo → verde; `infoHalfDay` + `halfDay` en 6 idiomas; líneas «Dur |
-| REQ-10944 | CÓDIGO | — | PENDIENTE (decisión A firmada el 26 nov 2026; PR de la migración y PR del sync por abrir) |
-
 ## Secreto o variable por cargar (15)
 
 | Folio | Tipo | Depende de | Estado |
@@ -592,6 +572,25 @@ Filas de requisitos: 1488 · sin cerrar: 526
 | REQ-10731 | BANDERA | — | EN CURSO (16-11-2026 18:02 CDMX: el PO pidió cargar el secreto desde el chat, «hazlo tu», y dio los cinco destinatarios; `AVISO_PO_EMAIL` cargado en los secretos de Actions y `RESEND_API_KEY` ya existía; bandera encendid |
 | REQ-10758 | CÓDIGO | — | CUMPLIDO en código (17-11-2026: `src/ops/puente-avisos-workflow.test.ts` 3/3; ops+aviso+proveedores 327 verdes; tsc limpio). Falta: el PO carga `MILA_AVISOS_SECRET` en GitHub → travel-puzzle-web → Settings → Secrets and  |
 | REQ-10878 | CÓDIGO | — | CUMPLIDO en código (25-11-2026, constructora Fable: `src/tangol/lib/sync-plan.test.ts` +1, `src/tangol/lib/diario-plan.test.ts` 4, `src/tangol/diario.test.ts` 6, `src/tangol/sync-workflow.test.ts` 4 nuevas + candados de  |
+
+## Carga de datos o migración (14)
+
+| Folio | Tipo | Depende de | Estado |
+|---|---|---|---|
+| REQ-048 | (tabla vieja) | — | EN CURSO (falta migración y encender con OK) |
+| REQ-049 | (tabla vieja) | — | EN CURSO (migración 0012 y sync tras DEPARTURES_SYNC_ENABLED) |
+| REQ-087 | (tabla vieja) | — | CUMPLIDO en código (8 pruebas verdes, `assign-slugs.test.ts`, `dry-run.test.ts`). Pendiente: medición en D1 (solo lectura) de cuántas ciudades homónimas viven hoy con sufijo; es carga de datos, no código (17-11-2026 (con |
+| REQ-110 | (tabla vieja) | — | EN CURSO (vista, agregada y WhatsApp se registran en los logs del Worker; «reservada» está definida y probada, se emite cuando exista la reserva desde el carrito) · Qué falta (inventario frente 5, 22-11-2026, 4.º lote):  |
+| REQ-366 | (tabla vieja) | — | CUMPLIDO (migración pendiente de OK) |
+| REQ-471 | (tabla vieja) | — | EN CURSO (revisión 17-11-2026, constructora): código y pruebas verdes (`src/ops/geo-escribir-workflow.test.ts` 6/6, `src/geo/lib/escritura.test.ts` 26/26; workflow `.github/workflows/geo-escribir-geonameid.yml`); falta l |
+| REQ-418 | (tabla vieja) | — | EN CURSO (17-11-2026, constructora: 2 pruebas verdes en `attributes.test.ts`; FALTA: la bandera `TAXONOMY_ATTRS_EXTRA_ENABLED` no existe en `wrangler.jsonc`, el gate es `DEFAULT_GATES.atributosExtra = false` fijo en `src |
+| REQ-1354 | CÓDIGO | — | SIN VERIFICAR: es carga de datos, no código: medir en D1 (solo lectura) los viajes de Inca World contra los 76 importados y explicar la diferencia (1 viaje); ningún test puede cerrarlo (17-11-2026 (constructora, REQ-1074 |
+| REQ-1361 | CÓDIGO | — | PENDIENTE (verificado con curl, Corrida 12 nov 2026 12:55 UTC: /tours muestra «8,343 experiencias disponibles» y el inicio trae 8,343 en sus datos; /nosotros trae 8,127. Las dos cifras subieron desde la corrida de 06:54  |
+| REQ-1388 | CÓDIGO | — | EN CURSO (datos sin periodos) |
+| REQ-1665 | CÓDIGO | — | EN CURSO (11 nov 2026: código y tests verdes en feat/proveedores-mila; falta migración y bandera) |
+| REQ-1672 | CÓDIGO | — | EN CURSO (11 nov 2026: código, tests y build verdes en feat/proveedores-mila; falta migración, bandera, REQ-1584 y REQ-1585) |
+| REQ-10798 | CÓDIGO | — | PENDIENTE · Qué falta (inventario frente 5, 21-11-2026, 3.er lote): la línea discreta «Opera en destino» de la ficha ya existe (bloque 15, REQ-10833); faltan los datos de contacto y asistencia en destino de Tangol (dato  |
+| REQ-10891 | DATOS | — | CUMPLIDO en código (26-11-2026, constructora Fable: guardián `src/trips/lib/imports-coherencia.test.ts` 2 pruebas y `src/trips/lib/trip-facts.test.ts` +1, rojo → verde; `infoHalfDay` + `halfDay` en 6 idiomas; líneas «Dur |
 
 ## Sin iniciar (el estado no dice qué falta) (11)
 
@@ -620,7 +619,7 @@ Filas de requisitos: 1488 · sin cerrar: 526
 | REQ-3350 | CÓDIGO | — | EN CURSO (zoefel-mila REQ-031 fusionado en #203 tras `FOTOS_ON` apagada; falta la firma de encendido de la ola 11) |
 | REQ-10641 | CÓDIGO | — | PENDIENTE · Qué falta (inventario frente 5, 20-11-2026, 2.º lote): espera FichaView (ola 7, Opus); falta la prueba automática de accesibilidad en el humo a 390/1366. |
 
-## A medias (el estado no dice qué falta) (5)
+## A medias (el estado no dice qué falta) (6)
 
 | Folio | Tipo | Depende de | Estado |
 |---|---|---|---|
@@ -629,3 +628,10 @@ Filas de requisitos: 1488 · sin cerrar: 526
 | REQ-1577 | (tabla vieja) | — | EN CURSO (revisión 17-11-2026, constructora): folio PLAN, sin marca propia en src; `TANGOL_ENABLED="true"` ya en `wrangler.jsonc:81` y REQ-1554 firmado; faltan por cerrar sus hijos: REQ-3370, REQ-3371 y REQ-3372 (filas d |
 | REQ-10512 | DATOS | — | EN CURSO · Qué falta (inventario frente 5, 23-11-2026, 6.º lote; conteos = pruebas con el folio en el nombre en la suite completa de hoy, 4,640 verdes / 0 rojas): nada técnico: en D1 de producción (consulta de solo lectu |
 | REQ-10521 | CÓDIGO | — | EN CURSO (tests verdes; PR) · Qué falta (inventario frente 5, 23-11-2026, 6.º lote; conteos = pruebas con el folio en el nombre en la suite completa de hoy, 4,640 verdes / 0 rojas): el estado «PR» está desfasado: código  |
+| REQ-10979 | CÓDIGO | — | EN CURSO (2-12-2026, Opus 23:38 CDMX: `ownTrips` viaja compacto: fechas en tramos `[inicio, días]` que el navegador reconstruye igual (mismo filtro de fecha), sin `agencyId` ni `dayTrip`, y sin los «no» ni `durationMinut |
+
+## Sin clasificar (revisar a mano) (1)
+
+| Folio | Tipo | Depende de | Estado |
+|---|---|---|---|
+| REQ-10981 | CÓDIGO | — | CUMPLIDO en código (2-12-2026, constructora Fable: `src/tangol/lib/catalog-rules.ts` (`TANGOL_COUNTRIES_OUT = []`, motivo con el folio nuevo), `src/tangol/lib/sync-plan.ts` (`tangolCountryCodes` lee `TANGOL_COUNTRIES_OUT |
