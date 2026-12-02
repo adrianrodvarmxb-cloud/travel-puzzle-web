@@ -63,13 +63,18 @@ export interface TourFichaPageExtras {
   kiwitaxi?: TransferCardView | null;
   /** REQ-10862: experiencias de pago y gratis de la ciudad (`loadOtherExperiences`) para el bloque 20; sin ellas, el bloque no sale. */
   others?: OthersResult | null;
+  /**
+   * REQ-10973: host de la petición. Con él se decide si el adaptador de FREETOUR se monta (`FICHA_UNICA_FREETOUR_ENABLED`
+   * "true", o "preview" solo en versiones sin tráfico); sin host, FREETOUR solo con "true". Tangol no lo necesita.
+   */
+  host?: string | null;
 }
 
 export interface TourFichaPage { ficha: FichaModel; path: string; page: FichaPageViews }
 
-// REQ-10859
+// REQ-10859, REQ-10973
 export async function loadTourFichaPage(deps: TourFichaDeps, slug: string, lang: FichaLang, x: TourFichaPageExtras): Promise<TourFichaPage | null> {
-  const { load, path } = await loadTourFicha(deps, slug, lang);
+  const { load, path } = await loadTourFicha(deps, slug, lang, { freetour: fichaUnicaOn(deps.env, "freetour", x.host ?? null) }); // REQ-10973
   if (!load.ok || !path) return null;
   const f = load.ficha;
   const page = fichaPageViews({
