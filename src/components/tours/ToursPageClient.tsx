@@ -14,6 +14,7 @@ import { formatChips } from '@/tours/lib/format-chips';
 import type { FormatDef } from '@/taxonomy/lib/format-defs';
 import type { TripCard } from '@/trips/public-load';
 import { unpackOwnTrips, type PackedTrip } from '@/tours/lib/own-trips-payload';
+import { unpackTripsInBrowser, type CompactTrips } from '@/tours/lib/own-trips-compact';
 import { isOwnKindFilter, isToursKindFilter, type ToursKindFilter } from '@/trips/lib/public';
 import { TourFiltersPanel } from '@/components/tours/TourFiltersPanel';
 import { TourGridSkeleton } from '@/components/tours/TourGridSkeleton';
@@ -62,6 +63,8 @@ interface ToursPageClientProps {
     ownTrips?: TripCard[];
     /** REQ-10979: los mismos viajes, compactos (fechas en tramos, sin campos que la página no usa); si viene, manda. */
     ownTripsPacked?: PackedTrip[];
+    /** REQ-10979 parte 2: los mismos viajes con tabla de textos repetidos y números cortos; si viene, manda sobre los anteriores. */
+    ownTripsCompact?: CompactTrips;
     /** id de país del catálogo → código ISO, para filtrar los viajes por país. */
     countryCodeById?: Record<number, string>;
     /** Fecha de hoy (YYYY-MM-DD) calculada en el servidor. */
@@ -87,6 +90,7 @@ export function ToursPageClient({
     initialLanguage,
     ownTrips: ownTripsFull = [],
     ownTripsPacked,
+    ownTripsCompact,
     countryCodeById = {},
     today,
     showDepartures = false,
@@ -97,7 +101,10 @@ export function ToursPageClient({
     logSearches = false,
 }: ToursPageClientProps) {
     // REQ-10979: el servidor manda los viajes compactos; aquí se desempacan una vez (mismos filtros, tarjetas y mapa).
-    const ownTrips = useMemo(() => (ownTripsPacked ? unpackOwnTrips(ownTripsPacked) : ownTripsFull), [ownTripsPacked, ownTripsFull]);
+    const ownTrips = useMemo(
+        () => (ownTripsCompact ? unpackTripsInBrowser(ownTripsCompact) : ownTripsPacked ? unpackOwnTrips(ownTripsPacked) : ownTripsFull),
+        [ownTripsCompact, ownTripsPacked, ownTripsFull],
+    );
     const { t, language } = useLanguage();
     const router = useRouter();
     const pathname = usePathname();
