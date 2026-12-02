@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   agencyTripsFromImport,
   reservedCities,
-  tangolTourDecision,
+  TANGOL_COUNTRIES_OUT, tangolTourDecision,
   type AgencyTripPlace,
 } from "./catalog-rules";
 
@@ -23,18 +23,18 @@ const raiz = path.resolve(__dirname, "../../..");
 const cargar = (archivo: string) => agencyTripsFromImport(JSON.parse(readFileSync(path.join(raiz, "imports", archivo), "utf8")));
 
 describe("reglas del catálogo de Tangol", () => {
-  it("REQ-3373: un tour de México queda fuera siempre, haya o no viajes nuestros", () => {
-    expect(tangolTourDecision({ country: "MX", city: "Cancún" }, todos)).toEqual({
+  it("REQ-10981: un tour de México se publica como el de cualquier país sin agencia (reemplaza a REQ-3373); la lista de países fuera queda vacía y sigue inyectable", () => {
+    expect(TANGOL_COUNTRIES_OUT).toEqual([]);
+    expect(tangolTourDecision({ country: "MX", city: "Cancún" }, todos)).toEqual({ publicar: true });
+    expect(tangolTourDecision({ country: "mx", city: "Tulum" }, [])).toEqual({ publicar: true });
+    // La regla sigue viva por parámetro: un país fuera se guarda oculto con su motivo.
+    expect(tangolTourDecision({ country: "MX", city: "Cancún" }, todos, { countriesOut: ["MX"] })).toEqual({
       publicar: false,
-      motivo: "MX no entra en el catálogo de Tangol (REQ-3373)",
-    });
-    expect(tangolTourDecision({ country: "mx", city: "Tulum" }, [])).toEqual({
-      publicar: false,
-      motivo: "MX no entra en el catálogo de Tangol (REQ-3373)",
+      motivo: "MX no entra en el catálogo de Tangol (REQ-10981)",
     });
   });
 
-  it("REQ-3373: el resto de Sudamérica se publica completo (no hay agencia que lo reserve)", () => {
+  it("REQ-10981: el resto de Sudamérica se publica completo (no hay agencia que lo reserve)", () => {
     expect(tangolTourDecision({ country: "AR", city: "Buenos Aires" }, todos)).toEqual({ publicar: true });
     expect(tangolTourDecision({ country: "CL", city: "Santiago" }, todos)).toEqual({ publicar: true });
     expect(tangolTourDecision({ country: "BR", city: "Río de Janeiro" }, todos)).toEqual({ publicar: true });
