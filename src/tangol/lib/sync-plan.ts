@@ -4,7 +4,7 @@
  * Aquí vive TODO lo que se puede decidir sin I/O, para que el paso del sync (`src/tangol/sync.ts`)
  * sea solo «pedir → planear → escribir». Reusa, sin reescribir, las piezas que ya existen:
  *   - `toTangolTourRows`  (REQ-3370/3371/3372)  → la fila de `Tour` y su traducción.
- *   - `tangolTourDecision` (REQ-3373/3374/3375) → Perú y Colombia reservados, México fuera.
+ *   - `tangolTourDecision` (REQ-10981/3374/3375) → Perú y Colombia reservados; México entra (REQ-10981, antes fuera por REQ-3373).
  *   - `planProviderCities` (REQ-3367/3368)      → ciudad del catálogo o ciudad nueva con id del rango.
  * Y recibe por parámetro (DIP) las tarifas, las ciudades y los países que ya existen, y los viajes
  * de agencia: este archivo nunca los va a buscar.
@@ -17,7 +17,7 @@
 import { mexicoDay, mexicoHour, DAILY_START_HOUR } from "@/catalog/lib/sync-plan";
 import { LANGUAGES, type TranslationRow } from "@/catalog/lib/tour-rows";
 import { planProviderCities, type ExistingCity, type PendingCity, type ProviderCityPlan } from "./cities";
-import { tangolTourDecision, type AgencyTripPlace, type TangolRulesDeps } from "./catalog-rules";
+import { TANGOL_COUNTRIES_OUT, tangolTourDecision, type AgencyTripPlace, type TangolRulesDeps } from "./catalog-rules";
 import {
   TANGOL_PROVIDER_ID,
   toTangolTourRows,
@@ -56,15 +56,15 @@ export type TangolStep =
   | { action: "idle" };
 
 /**
- * REQ-3463: países de los que se piden destinos. Se quitan los que las reglas dejan fuera (México,
- * REQ-3373) antes de gastar una llamada, y los que el propio Tangol declara sin tours.
+ * REQ-3463: países de los que se piden destinos. Se quitan los que las reglas dejan fuera (`TANGOL_COUNTRIES_OUT`,
+ * hoy ninguno: REQ-10981 metió a México) antes de gastar una llamada, y los que el propio Tangol declara sin tours.
  */
 // REQ-3463
 export function tangolCountryCodes(
   countries: readonly TangolCountry[],
   deps: Pick<TangolRulesDeps, "countriesOut"> = {},
 ): string[] {
-  const fuera = new Set((deps.countriesOut ?? ["MX"]).map((c) => c.trim().toUpperCase()));
+  const fuera = new Set((deps.countriesOut ?? TANGOL_COUNTRIES_OUT).map((c) => c.trim().toUpperCase())); // REQ-10981
   const codes = countries
     .map((c) => (c.isoCode ?? "").trim().toUpperCase())
     .filter((c, i, all) => /^[A-Z]{2}$/.test(c) && all.indexOf(c) === i && !fuera.has(c))

@@ -65,16 +65,17 @@ const CUSCO = { id: 200, name: "Cusco", countryCode: "PE", toursQty: 3 };
 const INCA: AgencyTripPlace[] = [{ agency: "Inca World Peru", countries: ["PE"], cities: ["Cusco"] }];
 
 describe("REQ-3463: países y destinos de los que se pide el catálogo", () => {
-  it("REQ-3463: México nunca se pide (REQ-3373) y los países sin tours tampoco", () => {
-    const codes = tangolCountryCodes([
+  it("REQ-10981: México sí se pide (reemplaza a REQ-3373); los países sin tours no, y un país fuera por parámetro tampoco", () => {
+    const paises = [
       { isoCode: "mx", name: "México", toursQty: 40 },
       { isoCode: "AR", name: "Argentina", toursQty: 300 },
       { isoCode: "BR", name: "Brasil", toursQty: 0 },
       { isoCode: "PE", name: "Perú", toursQty: null },
       { isoCode: "", name: "basura", toursQty: 1 },
       { isoCode: "AR", name: "repetido", toursQty: 300 },
-    ]);
-    expect(codes).toEqual(["AR", "PE"]);
+    ];
+    expect(tangolCountryCodes(paises)).toEqual(["AR", "MX", "PE"]);
+    expect(tangolCountryCodes(paises, { countriesOut: ["MX"] })).toEqual(["AR", "PE"]); // REQ-3463: la exclusión sigue inyectable
   });
 
   it("REQ-3463: los destinos se ordenan por id y sin repetir, para poder retomar el lote", () => {
@@ -168,7 +169,7 @@ describe("REQ-3463: un lote de destinos se convierte en filas de Tour", () => {
     expect(plan.excluidos[0].motivo).toMatch(/Inca World/);
   });
 
-  it("REQ-3463: México nunca entra, aunque no haya viajes nuestros", () => {
+  it("REQ-10981: México entra al catálogo aunque no haya viajes nuestros (reemplaza a REQ-3373)", () => {
     const plan = planTangolBatch({
       destinos: [{ id: 300, name: "Cancún", countryCode: "MX", toursQty: 9 }],
       toursPorDestino: new Map([[300, [tour(7)]]]),
@@ -178,8 +179,8 @@ describe("REQ-3463: un lote de destinos se convierte en filas de Tour", () => {
       agencyTrips: [],
       seenAt: now,
     });
-    expect(plan.rows).toHaveLength(0);
-    expect(plan.excluidos[0].motivo).toMatch(/REQ-3373/);
+    expect(plan.rows).toHaveLength(1);
+    expect(plan.excluidos).toHaveLength(0);
   });
 
   it("REQ-3463: un registro malo se descarta, se cuenta y no tumba el lote", () => {

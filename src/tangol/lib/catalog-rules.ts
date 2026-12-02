@@ -5,7 +5,8 @@
  * país/ciudad del tour de Tangol, y decide si se publica o se guarda oculto. No lee la base, no llama
  * a la API y no sabe nada de Prisma ni de D1: el I/O vive en quien lo llama (DIP).
  *
- * - REQ-3373: el catálogo es toda Sudamérica menos México; México nunca entra.
+ * - REQ-10981 (antes REQ-3373): hoy ningún país queda fuera (México entra desde el 2-12-2026, firma 5 del PO del 1-12);
+ *   `TANGOL_COUNTRIES_OUT` sigue como lista vacía e inyectable por si vuelve a reservarse un país.
  * - REQ-3374: un país reservado (Perú → Inca World, Colombia → Destino Colombia) publica solo las
  *   ciudades donde esa agencia NO tiene viajes. Una sola regla por país, con su lista en datos.
  * - REQ-3375: el cruce de nombres de ciudad es el de REQ-1606 (`tripCityMatch`), no otro criterio.
@@ -41,8 +42,12 @@ export interface ReservedCountry {
   aliases: string[];
 }
 
-/** REQ-3373: países que nunca entran al catálogo de Tangol. */
-export const TANGOL_COUNTRIES_OUT: readonly string[] = ["MX"];
+/**
+ * REQ-10981 (PO, 1-12-2026, firma 5: «publicar los tours de Tangol en MX»; reemplaza a REQ-3373, que dejaba fuera a
+ * México): hoy ningún país queda fuera del catálogo de Tangol. La regla sigue viva (y se inyecta por `countriesOut`)
+ * por si el PO vuelve a reservar un país.
+ */
+export const TANGOL_COUNTRIES_OUT: readonly string[] = [];
 
 /** REQ-3374, REQ-3440: la cobertura concreta vive en los datos (viajes de agencia); aquí solo qué agencia reserva qué país. */
 export const TANGOL_RESERVED_COUNTRIES: readonly ReservedCountry[] = [
@@ -116,7 +121,7 @@ export function reservedCities(
  * ¿Se publica este tour de Tangol? `agencyTrips` son los viajes de agencia que ya existen (publicados o
  * en borrador), recibidos por parámetro: la cobertura es un dato, no código.
  */
-// REQ-3373 REQ-3374 REQ-3375
+// REQ-10981 REQ-3374 REQ-3375
 export function tangolTourDecision(
   tour: TangolTourPlace,
   agencyTrips: readonly AgencyTripPlace[],
@@ -125,9 +130,9 @@ export function tangolTourDecision(
   const iso2 = up(tour.country ?? "");
   const city = (tour.city ?? "").trim();
   if (!iso2 || !city) return { publicar: false, motivo: "El tour no trae país o ciudad; se guarda oculto (REQ-3373)" };
-  // REQ-3373: México nunca entra, haya o no viajes nuestros.
+  // REQ-10981 (antes REQ-3373): un país de `countriesOut` nunca entra, haya o no viajes nuestros; hoy la lista está vacía.
   if ((deps.countriesOut ?? TANGOL_COUNTRIES_OUT).map(up).includes(iso2)) {
-    return { publicar: false, motivo: `${iso2} no entra en el catálogo de Tangol (REQ-3373)` };
+    return { publicar: false, motivo: `${iso2} no entra en el catálogo de Tangol (REQ-10981)` };
   }
   // REQ-3374: una sola regla para todo país reservado; los demás países se publican completos.
   const rule = (deps.reserved ?? TANGOL_RESERVED_COUNTRIES).find((r) => up(r.iso2) === iso2);
