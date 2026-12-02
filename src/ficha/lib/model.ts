@@ -10,6 +10,7 @@
  * - Textos ya en el idioma pedido (`lang`); nada de `Intl` en el cliente (INC-001).
  * - Puro: solo tipos. La validación vive en `src/ficha/schemas/ficha.ts`.
  */
+import type { TipGuide } from "@/tours/lib/tip-guide";
 
 export type FichaLang = "es" | "en" | "pt" | "fr" | "de" | "it";
 
@@ -154,6 +155,11 @@ export interface FichaModel {
   options: FichaOption[];
   /** REQ-10881 (ola 12, REQ-10636): adicionales del proveedor a precio final; opcional para no romper a quien arma el modelo. */
   addons?: FichaAddon[];
+  /**
+   * REQ-10921 (paridad con la plantilla vieja, REQ-10911): guía de propina de un free tour (cómo funciona, sugerido del
+   * destino y consejos; `tours/lib/tip-guide.ts`), ya en el idioma. Solo en fichas sin precio; opcional: null o ausente = no sale.
+   */
+  tipGuide?: TipGuide | null;
   // 13 Antes de ir
   whatToBring: string[];
   requirements: string[];
