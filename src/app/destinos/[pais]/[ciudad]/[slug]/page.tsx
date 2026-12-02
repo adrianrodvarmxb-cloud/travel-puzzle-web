@@ -162,6 +162,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 transport: props.crossSell?.items ?? [], // REQ-10860: la franja de hoy (`transportForPlace`) alimenta el bloque 19
                 kiwitaxi: props.transfer ?? null,
                 others, // REQ-10862
+                host: h.get('host'), // REQ-10973: con FICHA_UNICA_FREETOUR_ENABLED para este host se monta el adaptador de FREETOUR
             }).catch((e) => { console.error('[destinos] ficha única:', (e as Error).message); return null; });
             if (unica) {
                 // REQ-10860: el mapa del punto de encuentro (mismo mapa de cliente de hoy) va como children del bloque 11.
