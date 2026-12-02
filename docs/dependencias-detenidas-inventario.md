@@ -2,18 +2,18 @@
 
 Generado por `npx tsx src/scripts/dependencias-detenidas.ts` desde `docs/requisitos.md`, `wrangler.jsonc` y los workflows. No se edita a mano. El motivo sale de las palabras del estado de cada fila; «Sin clasificar» se revisa a mano.
 
-Filas de requisitos: 1493 · sin cerrar: 526
+Filas de requisitos: 1498 · sin cerrar: 531
 
 ## Resumen por motivo
 
 | Qué lo detiene | Filas |
 |---|---|
 | Decisión, firma u OK del PO | 214 |
-| Depende de otro folio sin cerrar | 98 |
+| Depende de otro folio sin cerrar | 102 |
 | Pieza sin construir o en borrador | 59 |
 | Falta publicar (PR, humo o merge) | 49 |
+| Tarea a mano del PO | 20 |
 | Tercero (proveedor u otra empresa) | 19 |
-| Tarea a mano del PO | 19 |
 | Abogado | 15 |
 | Secreto o variable por cargar | 15 |
 | Carga de datos o migración | 14 |
@@ -41,7 +41,7 @@ Filas de requisitos: 1493 · sin cerrar: 526
 | `MARKETING_CONSENT_ENABLED` | apagada | wrangler.jsonc | REQ-1313 | BLOQUEADO (las dos que quedan en "false" en main; esperan la revisión del abogado, REQ-1323) |
 | `BLOG_SHOW_DRAFTS` | apagada | wrangler.jsonc | REQ-256 | CUMPLIDO (apagado; src/blog/lib/registry.test.ts) |
 | `SOCIAL_LINKEDIN_ENABLED` | apagada | wrangler.jsonc | REQ-1310 | EN CURSO (Facebook encendida: #293, deploy 42561967397 verde, 8-11; Instagram encendida: #301, deploy 42577832647 verde, 9-11; falta `SOCIAL_LINKEDIN_ENABLED`,  |
-| `CART_PAYMENTS_ENABLED` | apagada | wrangler.jsonc | REQ-10951 | PENDIENTE (camino autorizado el 26-11-2026; falta la preview con la bandera encendida y las capturas) |
+| `CART_PAYMENTS_ENABLED` | apagada | wrangler.jsonc | REQ-10986 | BLOQUEADO (2-12-2026, constructora Fable 2:38: el código lee un solo `STRIPE_SECRET_KEY`; se preguntó al PO con qué nombre cargó las llaves de prueba; sin respu |
 | `VISA_ENABLED` | apagada | wrangler.jsonc | REQ-10907 | PENDIENTE · Qué falta (inventario frente 5, 27-11-2026, 7.º lote; 0 pruebas con el folio en el nombre salvo donde se dice): falta construir: `visaInfo` solo lo  |
 | `ETIAS_ENABLED` | apagada | wrangler.jsonc | REQ-1315 | BLOQUEADO (a propósito) · Qué falta (inventario frente 5, 27-11-2026, 7.º lote; 0 pruebas con el folio en el nombre salvo donde se dice): nada que construir: la |
 
@@ -264,7 +264,7 @@ Filas de requisitos: 1493 · sin cerrar: 526
 | REQ-10944 | CÓDIGO | — | EN CURSO (2-12-2026, constructora Fable): migración `migrations/0036_tour_option.sql` en main (#785) con `src/tangol/migration-0036.test.ts` 4/4 (columnas y tipos, unicidad (tourId, code), llave foránea con borrado en ca |
 | REQ-10945 | DATOS | — | PENDIENTE (decisión firmada el 26 nov 2026; archivo por armar en una sesión con el tarifario a la mano). **27-11-2026:** el PO firmó el margen el 26 nov por el chat (porcentaje anotado solo en `proveedores/fantastica-chi |
 
-## Depende de otro folio sin cerrar (98)
+## Depende de otro folio sin cerrar (102)
 
 | Folio | Tipo | Depende de | Estado |
 |---|---|---|---|
@@ -360,6 +360,10 @@ Filas de requisitos: 1493 · sin cerrar: 526
 | REQ-10936 | CÓDIGO | REQ-10913, REQ-10917 | PENDIENTE |
 | REQ-10939 | CÓDIGO | REQ-10905 | PENDIENTE |
 | REQ-10956 | DEFINICIÓN | REQ-1560 | EN CURSO (opción A elegida por el PO el 1-12-2026; corrección en código, verificación §4 pendiente. 27-11-2026: incidente registrado con evidencia; relanzamiento único aplicado al deploy de #781, verde; decisión A/B/C pe |
+| REQ-10983 | DEFINICIÓN | REQ-10982 | PENDIENTE (espera REQ-10982) |
+| REQ-10984 | TAREA-PO | REQ-10982 | PENDIENTE (2-12-2026: el pedido no está en «Zoefel IA») |
+| REQ-10985 | DEFINICIÓN | REQ-10976, REQ-10850 | PENDIENTE (#681 sigue en borrador; ranura Fable) |
+| REQ-10986 | VALIDACIÓN | REQ-3482, REQ-3484 | BLOQUEADO (2-12-2026, constructora Fable 2:38: el código lee un solo `STRIPE_SECRET_KEY`; se preguntó al PO con qué nombre cargó las llaves de prueba; sin respuesta registrada) |
 | REQ-10559 | CÓDIGO | REQ-10558 | BLOQUEADO (igual que REQ-10558: sin el esquema de las respuestas no hay Zod que escribir. Los enumerables ya están en `docs/plan-reservas-tangol-2026-11.md` §11) |
 | REQ-10562 | CÓDIGO | REQ-10558 | PENDIENTE (depende de REQ-10558 y de la pregunta 3 a Hernán, sin respuesta al 30-11-2026) |
 | REQ-10565 | CÓDIGO | REQ-3483 | BLOQUEADO (es el «PR 4a» de la ola 8: `MakeBooking` tras el aviso «held» del webhook de REQ-3482, con `GetBookingDetails` ante respuesta dudosa y captura o liberación según G3 = A. Falta el esquema exacto del swagger, ve |
@@ -412,7 +416,7 @@ Filas de requisitos: 1493 · sin cerrar: 526
 | REQ-10793 | CÓDIGO | — | PENDIENTE · Qué falta (inventario frente 5, 21-11-2026, 3.er lote): sin código (ningún archivo cita el folio): falta la casilla §E no premarcada bajo «Régimen alimenticio o necesidades especiales» en el formulario de res |
 | REQ-10802 | CÓDIGO | — | PENDIENTE · Qué falta (inventario frente 5, 21-11-2026, 3.er lote): sin código: no existen todavía las versiones traducidas de T&C, Privacidad ni Cookies (hoy /en/terminos, /en/privacidad y /en/cookies responden 302); de |
 | REQ-10805 | CÓDIGO | — | PENDIENTE · Qué falta (inventario frente 5, 21-11-2026, 3.er lote): sin código: /terminos en producción no tiene «Programa Puzzle Rewards» (0 coincidencias); falta dato del PO: mecánica de acumulación, equivalencia de ca |
-| REQ-10812 | BANDERA | — | EN CURSO (19-11-2026: PR preparado en la rama `feat/req-10812-borradores-auto`, sin fusionar; envíos manuales registrados: por confirmar en /admin/borradores) |
+| REQ-10812 | BANDERA | — | EN CURSO (19-11-2026: PR preparado en la rama `feat/req-10812-borradores-auto`, sin fusionar; envíos manuales registrados: por confirmar en /admin/borradores) · **REEMPLAZADO por REQ-10985** (firma 8 del PO, 1-12-2026 ~2 |
 | REQ-10899 | CÓDIGO | — | PENDIENTE · Qué falta (inventario frente 5, 27-11-2026, 7.º lote; 0 pruebas con el folio en el nombre salvo donde se dice): falta construir: la frase «No te cobramos nada hasta confirmar» solo existe en el formulario de  |
 | REQ-10900 | CÓDIGO | — | PENDIENTE · Qué falta (inventario frente 5, 27-11-2026, 7.º lote; 0 pruebas con el folio en el nombre salvo donde se dice): falta construir: el bloque 9 sale solo si `itinerary` tiene días (`src/ficha/lib/blocks.ts:48`)  |
 | REQ-10901 | CÓDIGO | — | PENDIENTE · Qué falta (inventario frente 5, 27-11-2026, 7.º lote; 0 pruebas con el folio en el nombre salvo donde se dice): falta construir: `endPoint` existe en el esquema de viajes (`src/trips/schemas/trip.ts`) y la pl |
@@ -485,6 +489,31 @@ Filas de requisitos: 1493 · sin cerrar: 526
 | REQ-10951 | BANDERA | — | PENDIENTE (camino autorizado el 26-11-2026; falta la preview con la bandera encendida y las capturas) |
 | REQ-3457 | DEFINICIÓN | — | SIN VERIFICAR (plan sin fusionar; las piezas se verifican en sus folios) |
 
+## Tarea a mano del PO (20)
+
+| Folio | Tipo | Depende de | Estado |
+|---|---|---|---|
+| REQ-1322 | TAREA-PO | — | EN CURSO |
+| REQ-1323 | TAREA-PO | — | PENDIENTE |
+| REQ-1324 | TAREA-PO | — | PENDIENTE (PO 11-11: faltan «tour de otros proveedores y propios con nuestro Stripe»; pasos en docs/runbook/prueba-cobro-stripe-proveedores.md) |
+| REQ-1325 | TAREA-PO | — | PENDIENTE |
+| REQ-1326 | TAREA-PO | — | PENDIENTE |
+| REQ-1327 | TAREA-PO | — | PENDIENTE |
+| REQ-1364 | TAREA-PO | — | EN CURSO (Beibei respondió el 12 nov 2026 04:51 UTC: «Tiene razón, debería ser No.18 de la Página 122»; Gran Lujo: «SÍ, es lo mismo». El acuerdo está «bajo la revisión del Sr. Zhou Fan, director de nuestra empresa, por f |
+| REQ-1365 | TAREA-PO | — | EN CURSO (claulet@ a Destino Colombia, 11 nov 2026 23:55 UTC, con el acuerdo para revisión: pide marcar lo que cambió de los T&C de 2023 y la cancelación de hoteles por plan PC-016 a PC-030. Sin respuesta; Corrida 12 nov |
+| REQ-1366 | TAREA-PO | — | EN CURSO (claulet@ a Rositsa, 11 nov 2026 23:54 UTC, con el acuerdo ES/EN para revisión: pide cancelación y cambio de fecha por producto y permiso escrito de fotos y logo en la web. Sin respuesta; el ticket #742920 quedó |
+| REQ-1369 | TAREA-PO | — | PENDIENTE |
+| REQ-1370 | TAREA-PO | — | PENDIENTE |
+| REQ-1393 | TAREA-PO | — | PENDIENTE |
+| REQ-1394 | TAREA-PO | — | PENDIENTE |
+| REQ-1536 | TAREA-PO | — | PENDIENTE |
+| REQ-1408 | TAREA-PO | — | PENDIENTE |
+| REQ-1409 | TAREA-PO | — | PENDIENTE |
+| REQ-1584 | TAREA-PO | — | PENDIENTE |
+| REQ-10797 | TAREA-PO | — | PENDIENTE |
+| REQ-10800 | TAREA-PO | — | PENDIENTE |
+| REQ-10982 | TAREA-PO | — | PENDIENTE (2-12-2026 11:40 CDMX, constructora Opus: en «Zoefel IA» no hay ningún `claude/pedido-*.md` ni esquema del swagger) |
+
 ## Tercero (proveedor u otra empresa) (19)
 
 | Folio | Tipo | Depende de | Estado |
@@ -508,30 +537,6 @@ Filas de requisitos: 1493 · sin cerrar: 526
 | REQ-10558 | CÓDIGO | — | BLOQUEADO (plan firmado; falta el esquema exacto de `MakeBooking`, `CancelBooking` y `GetBookingDetails` del swagger de Tangol: la corrida programada no puede leer `tangolapi.tangol.com` y el extracto del 13-11 vive en e |
 | REQ-10561 | CÓDIGO | — | BLOQUEADO en la parte de armar `MakeBooking` y clasificar su respuesta (esquema exacto pendiente, ver REQ-10558). La parte de cotización y viajeros que cuadran con las personas ya está en REQ-10962 (`checkTravellers`) y  |
 | REQ-10571 | TAREA-PO | — | EN CURSO (el PO mandó 5 de las 12 preguntas el 16-11-2026 11:00 UTC y Hernán contestó el mismo día 14:49 UTC con `Enumerables.txt`: mismo endpoint con `ModoTest`, confirmación inmediata, `RequestStatus.Status` 0 = SUCCES |
-
-## Tarea a mano del PO (19)
-
-| Folio | Tipo | Depende de | Estado |
-|---|---|---|---|
-| REQ-1322 | TAREA-PO | — | EN CURSO |
-| REQ-1323 | TAREA-PO | — | PENDIENTE |
-| REQ-1324 | TAREA-PO | — | PENDIENTE (PO 11-11: faltan «tour de otros proveedores y propios con nuestro Stripe»; pasos en docs/runbook/prueba-cobro-stripe-proveedores.md) |
-| REQ-1325 | TAREA-PO | — | PENDIENTE |
-| REQ-1326 | TAREA-PO | — | PENDIENTE |
-| REQ-1327 | TAREA-PO | — | PENDIENTE |
-| REQ-1364 | TAREA-PO | — | EN CURSO (Beibei respondió el 12 nov 2026 04:51 UTC: «Tiene razón, debería ser No.18 de la Página 122»; Gran Lujo: «SÍ, es lo mismo». El acuerdo está «bajo la revisión del Sr. Zhou Fan, director de nuestra empresa, por f |
-| REQ-1365 | TAREA-PO | — | EN CURSO (claulet@ a Destino Colombia, 11 nov 2026 23:55 UTC, con el acuerdo para revisión: pide marcar lo que cambió de los T&C de 2023 y la cancelación de hoteles por plan PC-016 a PC-030. Sin respuesta; Corrida 12 nov |
-| REQ-1366 | TAREA-PO | — | EN CURSO (claulet@ a Rositsa, 11 nov 2026 23:54 UTC, con el acuerdo ES/EN para revisión: pide cancelación y cambio de fecha por producto y permiso escrito de fotos y logo en la web. Sin respuesta; el ticket #742920 quedó |
-| REQ-1369 | TAREA-PO | — | PENDIENTE |
-| REQ-1370 | TAREA-PO | — | PENDIENTE |
-| REQ-1393 | TAREA-PO | — | PENDIENTE |
-| REQ-1394 | TAREA-PO | — | PENDIENTE |
-| REQ-1536 | TAREA-PO | — | PENDIENTE |
-| REQ-1408 | TAREA-PO | — | PENDIENTE |
-| REQ-1409 | TAREA-PO | — | PENDIENTE |
-| REQ-1584 | TAREA-PO | — | PENDIENTE |
-| REQ-10797 | TAREA-PO | — | PENDIENTE |
-| REQ-10800 | TAREA-PO | — | PENDIENTE |
 
 ## Abogado (15)
 
