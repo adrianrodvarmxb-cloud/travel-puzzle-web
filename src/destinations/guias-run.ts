@@ -77,9 +77,10 @@ export function citiesByExperiences(paths: Set<string>): string[] {
 // REQ-10963: primero las del calendario del blog, luego las 37 con viaje propio, luego por tours activos del catálogo;
 // «con página» = en el catálogo (o en el sitemap si el catálogo no respondió).
 // REQ-10965: sobre esa secuencia, las ciudades con proveedores distintos de FREETOUR pasan al frente (orden estable).
-export async function guidesForToday(o: { siteUrl: string; fetch: Fetch; log?: (l: string) => void }): Promise<{ ciudades: string[]; publicadas: number }> {
+// REQ-10969: las guías ya publicadas se pueden inyectar (`existing`); por omisión, las de guias.json.
+export async function guidesForToday(o: { siteUrl: string; fetch: Fetch; log?: (l: string) => void; existing?: ReturnType<typeof loadGuides> }): Promise<{ ciudades: string[]; publicadas: number }> {
   const [paths, catalogo] = await Promise.all([knownPathsFromSitemaps(o.siteUrl, o.fetch, o.log), cityPagesFromSite(o.siteUrl, o.fetch, o.log)]);
-  const existing = loadGuides();
+  const existing = o.existing ?? loadGuides();
   const keys = catalogo ? new Set(catalogo.map((p) => p.key)) : null;
   const withPage = (k: string) => (keys ? keys.has(k) : paths.has(`/destinos/${k}`));
   const order = [...calendarCities(CALENDARIO), ...ORDEN_GUIAS].filter(withPage);
