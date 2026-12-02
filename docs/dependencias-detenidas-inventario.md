@@ -2,14 +2,14 @@
 
 Generado por `npx tsx src/scripts/dependencias-detenidas.ts` desde `docs/requisitos.md`, `wrangler.jsonc` y los workflows. No se edita a mano. El motivo sale de las palabras del estado de cada fila; «Sin clasificar» se revisa a mano.
 
-Filas de requisitos: 1485 · sin cerrar: 527
+Filas de requisitos: 1488 · sin cerrar: 526
 
 ## Resumen por motivo
 
 | Qué lo detiene | Filas |
 |---|---|
 | Decisión, firma u OK del PO | 213 |
-| Depende de otro folio sin cerrar | 101 |
+| Depende de otro folio sin cerrar | 100 |
 | Pieza sin construir o en borrador | 59 |
 | Falta publicar (PR, humo o merge) | 49 |
 | Tercero (proveedor u otra empresa) | 19 |
@@ -27,7 +27,7 @@ Filas de requisitos: 1485 · sin cerrar: 527
 |---|---|---|---|---|
 | `BIGBUS_OCTO_ENABLED` | apagada | wrangler.jsonc | REQ-10953 | CUMPLIDO (registrada; no es código) |
 | `PROVIDER_CALENDAR_ENABLED` | apagada | wrangler.jsonc | REQ-10960 | CUMPLIDO en código (29-11-2026, constructora Fable: `src/tangol/lib/rates-request.test.ts` 2, `src/tours/availability-deps.test.ts` 3 (2 rojo → verde + 1 de car |
-| `FICHA_UNICA_FREETOUR_ENABLED` | apagada | wrangler.jsonc | REQ-10911 | PENDIENTE |
+| `FICHA_UNICA_FREETOUR_ENABLED` | apagada | wrangler.jsonc | REQ-10974 | CUMPLIDO en código (1-12-2026, constructora Fable: `src/ficha/adapters/freetour.ts` con `whiteLabelText`/`whiteLabelList` y `dificultadDesdeTexto`; `npx vitest  |
 | `FICHA_ADDONS_ENABLED` | apagada | wrangler.jsonc | REQ-10944 | PENDIENTE (decisión A firmada el 26 nov 2026; PR de la migración y PR del sync por abrir) |
 | `CART_ADD_ENABLED` | apagada | wrangler.jsonc | REQ-10951 | PENDIENTE (camino autorizado el 26-11-2026; falta la preview con la bandera encendida y las capturas) |
 | `SEARCH_LOG_ENABLED` | apagada | wrangler.jsonc | REQ-1311 | BLOQUEADO |
@@ -66,18 +66,18 @@ Filas de requisitos: 1485 · sin cerrar: 527
 | REQ-432 | (tabla vieja) | — | PENDIENTE (metas: gate G-T3) · Qué falta (inventario frente 5, 22-11-2026, 4.º lote): G-T3 sigue como «metas propuestas» (sin firma de los números) en `docs/gates-taxonomia-2026-11.md`; STATUS.md ya tiene la tabla con lo |
 | REQ-450 | (tabla vieja) | — | EN CURSO (tests verdes; falta preview con la bandera y OK del PO) — **REEMPLAZADO en parte por REQ-850** (solo Favoritos, todos, por páginas) y **por REQ-10515/10516** (la parte «solo con reseñas reales»: lo sin reseñas  |
 | REQ-453 | (tabla vieja) | — | EN CURSO (tests verdes; falta preview con la bandera y OK del PO) — **REEMPLAZADO en parte por REQ-852** (todas las excursiones, por páginas; el tope de 9 ya no aplica) y **por REQ-10515/10516** (gate C6: lo sin reseñas, |
-| REQ-174 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) |
-| REQ-582 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) |
-| REQ-583 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) |
-| REQ-584 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) |
-| REQ-585 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) |
-| REQ-520 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) |
-| REQ-521 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) — **REEMPLAZADO en parte por REQ-860** (la posición: ya no va sobre la foto) |
-| REQ-522 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) |
-| REQ-523 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) |
-| REQ-524 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) |
-| REQ-525 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) |
-| REQ-526 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) — **REEMPLAZADO en parte por REQ-860** («★ Favorito» sale de la foto; la categoría se queda) |
+| REQ-174 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) · Qué falta (inventario frente 5, 1-12-2026, 9.º lote; pruebas con el folio en el nombre corridas hoy y producción revisada por curl a las 23:30 UTC): nada técnico: 12 pruebas ver |
+| REQ-582 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) · Qué falta (inventario frente 5, 1-12-2026, 9.º lote; pruebas con el folio en el nombre corridas hoy y producción revisada por curl a las 23:30 UTC): nada técnico: 8 pruebas verd |
+| REQ-583 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) · Qué falta (inventario frente 5, 1-12-2026, 9.º lote; pruebas con el folio en el nombre corridas hoy y producción revisada por curl a las 23:30 UTC): nada técnico: 1 prueba verde |
+| REQ-584 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) · Qué falta (inventario frente 5, 1-12-2026, 9.º lote; pruebas con el folio en el nombre corridas hoy y producción revisada por curl a las 23:30 UTC): nada técnico: 3 pruebas verd |
+| REQ-585 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) · Qué falta (inventario frente 5, 1-12-2026, 9.º lote; pruebas con el folio en el nombre corridas hoy y producción revisada por curl a las 23:30 UTC): nada técnico: 8 pruebas verd |
+| REQ-520 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) · Qué falta (inventario frente 5, 1-12-2026, 9.º lote; pruebas con el folio en el nombre corridas hoy y producción revisada por curl a las 23:30 UTC): nada técnico: 9 pruebas verd |
+| REQ-521 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) — **REEMPLAZADO en parte por REQ-860** (la posición: ya no va sobre la foto) · Qué falta (inventario frente 5, 1-12-2026, 9.º lote; pruebas con el folio en el nombre corridas hoy  |
+| REQ-522 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) · Qué falta (inventario frente 5, 1-12-2026, 9.º lote; pruebas con el folio en el nombre corridas hoy y producción revisada por curl a las 23:30 UTC): nada técnico: 8 pruebas verd |
+| REQ-523 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) · Qué falta (inventario frente 5, 1-12-2026, 9.º lote; pruebas con el folio en el nombre corridas hoy y producción revisada por curl a las 23:30 UTC): nada técnico: 4 pruebas verd |
+| REQ-524 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) · Qué falta (inventario frente 5, 1-12-2026, 9.º lote; pruebas con el folio en el nombre corridas hoy y producción revisada por curl a las 23:30 UTC): nada técnico: 6 pruebas verd |
+| REQ-525 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) · Qué falta (inventario frente 5, 1-12-2026, 9.º lote; pruebas con el folio en el nombre corridas hoy y producción revisada por curl a las 23:30 UTC): nada técnico: 3 pruebas verd |
+| REQ-526 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) — **REEMPLAZADO en parte por REQ-860** («★ Favorito» sale de la foto; la categoría se queda) · Qué falta (inventario frente 5, 1-12-2026, 9.º lote; pruebas con el folio en el nomb |
 | REQ-531 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) — **parte EN «Free tour» REEMPLAZADA por REQ-1103** (PO, 7 nov 2026, 06:06: en inglés la categoría es «Free Puzzle») — **fila «Tour → Visita guiada» REEMPLAZADA por REQ-1250** (de |
 | REQ-527 | (tabla vieja) | — | CUMPLIDO en código (revisión 17-11-2026): 2 pruebas verdes (`ExperienceCard.test.ts`), carruseles en producción (auditoría 7-11-2026, D02/D03); falta la firma visual del PO del look and feel (sin registro en el repo) |
 | REQ-530 | (tabla vieja) | — | CUMPLIDO (falta OK del PO para publicar) |
@@ -262,7 +262,7 @@ Filas de requisitos: 1485 · sin cerrar: 527
 | REQ-10952 | CÓDIGO | — | EN CURSO (27-11-2026, constructora Fable, PR 1: `src/booking/lib/flow.ts` puro: `bookingFlowUnicoOn` (bandera `BOOKING_FLOW_UNICO_ENABLED` en "false" en `wrangler.jsonc`, tres valores como REQ-10859) y `bookingFlow` (pas |
 | REQ-10945 | DATOS | — | PENDIENTE (decisión firmada el 26 nov 2026; archivo por armar en una sesión con el tarifario a la mano). **27-11-2026:** el PO firmó el margen el 26 nov por el chat (porcentaje anotado solo en `proveedores/fantastica-chi |
 
-## Depende de otro folio sin cerrar (101)
+## Depende de otro folio sin cerrar (100)
 
 | Folio | Tipo | Depende de | Estado |
 |---|---|---|---|
@@ -349,8 +349,6 @@ Filas de requisitos: 1485 · sin cerrar: 527
 | REQ-10920 | DATOS | REQ-10913 | PENDIENTE |
 | REQ-10921 | CÓDIGO | REQ-10911 | PENDIENTE |
 | REQ-10922 | CÓDIGO | REQ-10911 | PENDIENTE |
-| REQ-10923 | CÓDIGO | REQ-10911 | PENDIENTE |
-| REQ-10924 | CÓDIGO | REQ-10911 | PENDIENTE |
 | REQ-10925 | CÓDIGO | REQ-10911 | PENDIENTE |
 | REQ-10885 | DEFINICIÓN | REQ-10670, REQ-10684 | EN CURSO (26-11-2026: plan `docs/plan-cambios-proveedores-sin-api-2026-11.md` firmado desde su creación, REQ-10886; frente #586; PR 1 = REQ-10887) |
 | REQ-10926 | CÓDIGO | REQ-10914 | PENDIENTE |
@@ -361,6 +359,7 @@ Filas de requisitos: 1485 · sin cerrar: 527
 | REQ-10936 | CÓDIGO | REQ-10913, REQ-10917 | PENDIENTE |
 | REQ-10939 | CÓDIGO | REQ-10905 | PENDIENTE |
 | REQ-10956 | DEFINICIÓN | REQ-1560 | EN CURSO (opción A elegida por el PO el 1-12-2026; corrección en código, verificación §4 pendiente. 27-11-2026: incidente registrado con evidencia; relanzamiento único aplicado al deploy de #781, verde; decisión A/B/C pe |
+| REQ-10973 | CÓDIGO | REQ-10911 | PENDIENTE |
 | REQ-10559 | CÓDIGO | REQ-10558 | BLOQUEADO (igual que REQ-10558: sin el esquema de las respuestas no hay Zod que escribir. Los enumerables ya están en `docs/plan-reservas-tangol-2026-11.md` §11) |
 | REQ-10562 | CÓDIGO | REQ-10558 | PENDIENTE (depende de REQ-10558 y de la pregunta 3 a Hernán, sin respuesta al 30-11-2026) |
 | REQ-10565 | CÓDIGO | REQ-3483 | BLOQUEADO (es el «PR 4a» de la ola 8: `MakeBooking` tras el aviso «held» del webhook de REQ-3482, con `GetBookingDetails` ante respuesta dudosa y captura o liberación según G3 = A. Falta el esquema exacto del swagger, ve |
