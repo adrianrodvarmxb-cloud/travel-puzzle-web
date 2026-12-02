@@ -18,6 +18,7 @@
     "/en/destinos/cn/pekin",
     "/en/guias",
     "/sitemap-index.xml",
+    "/api/guias/ciudades",
     "/mi-cuenta/entrar",
     "/tours?search=trekking",
     "/arma-tu-viaje",
@@ -104,6 +105,12 @@
       "/en/tours",
       "/en/destinos",
       "/en/destinos/mx/ciudad-de-mexico"
+    ],
+    "BOOKING_FLOW_UNICO_ENABLED": [
+      "/reservar/minitrekking-glaciar-perito-moreno",
+      "/reservar/minitrekking-glaciar-perito-moreno?paso=people",
+      "/reservar/minitrekking-glaciar-perito-moreno?paso=details",
+      "/en/reservar/minitrekking-glaciar-perito-moreno"
     ],
     "TANGOL_ENABLED": [
       "/destinos/ar",

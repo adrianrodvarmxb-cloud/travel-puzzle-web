@@ -173,10 +173,10 @@ describe("REQ-3463: un paso del sync de Tangol", () => {
     expect(filas.map((f) => f.tour.priceCurrency)).toEqual(["ARS", "ARS"]);
   });
 
-  it("REQ-3463: México no se le pide a Tangol (una llamada menos, REQ-3373)", async () => {
+  it("REQ-10981: México también se le pide a Tangol (reemplaza a REQ-3373)", async () => {
     const getDestinations = vi.fn(fakeApi().getDestinations);
     await correr({ api: fakeApi({ getDestinations }) });
-    expect(getDestinations.mock.calls.map((c) => c[0])).toEqual(["AR", "PE"]);
+    expect(getDestinations.mock.calls.map((c) => c[0])).toEqual(["AR", "MX", "PE"]);
   });
 
   it("REQ-3463: la ciudad reservada a Inca World no se escribe y queda contada", async () => {

@@ -89,3 +89,71 @@ describe("REQ-10843: fila de Tour (Tangol) → entrada del adaptador → modelo"
     expect(tourFichaModel(s, { lang: "es", env })!.whatToBring).toEqual(["Solo gorra"]);
   });
 });
+
+// REQ-10973: el adaptador de FREETOUR montado en `tourFichaModel` (hasta hoy solo Tangol; FREETOUR devolvía null).
+import freetourFixture from "../../../tests/fixtures/freetour/tour-30042-edimburgo.json";
+
+const { translation: ftTr, city: ftCity, country: ftCountry, _fuente: _f, whatToBring: ftWtb, physicalRequirements: ftReq, difficulty: ftDif, providerNotes: ftNotes, childAgeFrom: ftCaf, childAgeTo: ftCat, ...ftTour } = freetourFixture as typeof freetourFixture & { _fuente?: unknown };
+const freetourSource = (over: Partial<TourFichaSource> = {}): TourFichaSource => ({
+  tour: {
+    ...ftTour,
+    translations: [{ language: "es", title: ftTr.title, brief: ftTr.brief, description: ftTr.description }, { language: "en", title: "Essential Edinburgh Free Tour", brief: null, description: "Old Town walk." }],
+    city: { slug: ftCity.slug, translations: { es: ftCity.name, en: "Edinburgh" }, lat: 55.95, lng: -3.19 },
+    country: { code: "GBR", iso2: ftCountry.code, translations: { es: ftCountry.name, en: "United Kingdom" } },
+  } as unknown as TourFichaSource["tour"],
+  practical: { whatToBring: ftWtb, physicalRequirements: ftReq, difficulty: ftDif, providerNotes: ftNotes, childAgeFrom: ftCaf, childAgeTo: ftCat },
+  ...over,
+});
+
+describe("REQ-10973: fila de Tour (FREETOUR) → adaptador de FREETOUR → modelo, solo cuando se pide", () => {
+  it("REQ-10973: sin pedirlo (por omisión), FREETOUR sigue en null: Mila, /reservar y la compra no cambian (decisión 42)", () => {
+    expect(tourFichaModel(freetourSource(), { lang: "es", env })).toBeNull();
+    expect(tourFichaModel(freetourSource(), { lang: "es", env, freetour: false })).toBeNull();
+    expect(tourFichaInput(freetourSource(), { lang: "es", env, freetour: true })).toBeNull(); // la entrada de Tangol no se arma con FREETOUR
+  });
+
+  it("REQ-10973: con `freetour: true` el fixture real se arma con `freetourToFicha` y pasa el esquema: sin precio, punto exacto, idiomas, taxonomía", () => {
+    const f = tourFichaModel(freetourSource(), { lang: "es", env, freetour: true });
+    expect(f).not.toBeNull();
+    expect(checkFicha(f!).ok).toBe(true);
+    expect(f).toMatchObject({ provider: "freetour", externalRef: "30042", slug: ftTour.slug, title: "Free Tour Esencial de Edimburgo: Centro Histórico", city: { slug: "edimburgo", name: "Edimburgo" }, country: { code: "SCT", name: "Escocia" }, price: null });
+    expect(f!.meeting).toMatchObject({ kind: "exact", lat: 55.94973722793411, lng: -3.1912206033568036 });
+    expect(f!.facts.languages).toEqual(["de", "en", "es", "fr", "it"]);
+    expect(f!.taxonomy.tipo).not.toBeNull();
+    expect(f!.cancellation?.text).toBe("Cancelación gratis hasta el inicio del tour."); // REQ-10923
+    expect(f!.booking).toEqual({ mode: "calendar", chargedBy: "none", leadHours: null });
+  });
+
+  it("REQ-10973: el idioma pedido elige la traducción y el nombre de la ciudad, como en Tangol", () => {
+    const f = tourFichaModel(freetourSource(), { lang: "en", env, freetour: true })!;
+    expect(f.title).toBe("Essential Edinburgh Free Tour");
+    expect(f.city.name).toBe("Edinburgh");
+    expect(f.cancellation?.text).toBe("Free cancellation until the tour starts.");
+  });
+
+  it("REQ-10973: las columnas 0031/0032 por SQL (texto) llegan a los bloques; sin fila práctica, esos bloques quedan vacíos (nunca inventa)", () => {
+    const s = tourFichaSource(freetourSource().tour, { excludes: '["Propinas"]', whatToBring: "<p>Paraguas</p>", physicalRequirements: "Caminata ligera", difficulty: "Fácil", providerNotes: "Llega 10 minutos antes." });
+    const f = tourFichaModel(s, { lang: "es", env, freetour: true })!;
+    expect(f.excludes).toEqual(["Propinas"]);
+    expect(f.whatToBring).toEqual(["Paraguas"]);
+    expect(f.requirements).toEqual(["Caminata ligera"]);
+    expect(f.notes).toEqual(["Llega 10 minutos antes."]);
+    expect(f.facts.difficulty).toBe(1);
+    const sin = tourFichaModel(freetourSource({ practical: null }), { lang: "es", env, freetour: true })!;
+    expect(sin.excludes).toEqual([]);
+    expect(sin.whatToBring).toEqual([]);
+    expect(sin.notes).toEqual([]);
+  });
+
+  it("REQ-10973: sin punto exacto, mapa de zona con la ciudad (misma regla que Tangol); sin ZONE_MAP_ENABLED, sin mapa", () => {
+    const s = freetourSource(); (s.tour as { meetingPoint: unknown }).meetingPoint = { title: "Plaza", coordinates: null };
+    expect(tourFichaModel(s, { lang: "es", env, freetour: true })!.meeting).toMatchObject({ kind: "zone", lat: 55.95, lng: -3.19 });
+    expect(tourFichaModel(s, { lang: "es", env: {}, freetour: true })!.meeting).toEqual({ kind: "none", title: "Plaza" });
+  });
+
+  it("REQ-10973: Tangol no cambia con la opción puesta; otro proveedor (bigbus) sigue en null", () => {
+    expect(tourFichaModel(source(), { lang: "es", env, freetour: true })).toMatchObject({ provider: "tangol", externalRef: "43" });
+    const b = source(); (b.tour as { providerId: string }).providerId = "bigbus";
+    expect(tourFichaModel(b, { lang: "es", env, freetour: true })).toBeNull();
+  });
+});

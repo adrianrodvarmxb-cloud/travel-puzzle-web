@@ -194,4 +194,28 @@ describe("REQ-10870: viaje de agencia o Big Bus → plantilla única", () => {
     expect(tripUsesFichaUnica({ FICHA_UNICA_TANGOL_ENABLED: "true" }, prev)).toBe(false);
     expect(tripUsesFichaUnica({}, prev)).toBe(false);
   });
+
+  // REQ-10973: con FICHA_UNICA_FREETOUR_ENABLED la página monta el adaptador de FREETOUR; apagada, null (la plantilla de hoy).
+  it("REQ-10973: un tour de FREETOUR se arma con la plantilla única solo con la bandera encendida para el host; apagada, null", async () => {
+    const ft = (): TourRowWithRelations => ({ ...row(), providerId: "freetour", priceValue: 0, priceCurrency: "EUR" } as TourRowWithRelations);
+    const prev = "pr-999-travel-puzzle-web.x.workers.dev";
+    const apagada = await loadTourFichaPage(deps({ tourBySlug: async () => ft() }), fixture.slug, "es", { ...extras, host: prev });
+    expect(apagada).toBeNull();
+    const d = deps({ tourBySlug: async () => ft(), env: { ...env, FICHA_UNICA_FREETOUR_ENABLED: "preview" } });
+    expect(await loadTourFichaPage(d, fixture.slug, "es", { ...extras, host: "www.travelpuzzle.com.mx" })).toBeNull(); // preview: producción sigue como hoy
+    const p = await loadTourFichaPage(d, fixture.slug, "es", { ...extras, host: prev });
+    expect(p).not.toBeNull();
+    if (!p) return;
+    expect(p.ficha.provider).toBe("freetour");
+    expect(p.ficha.price).toBeNull();
+    expect(p.page.order.slice(0, 3)).toEqual(["migas", "galeria", "titulo"]);
+    const html = renderToStaticMarkup(createElement(FichaView, {
+      order: p.page.order, views: p.page.views,
+      panel: createElement(FichaPanel, { panel: p.page.panel, lang: p.ficha.lang, controls: {} }), enrichment: true,
+    }));
+    expect(html).toContain("Glaciar Perito Moreno");
+    expect(html).toContain('data-panel="reserva"');
+    expect(html).not.toContain("N/D");
+    expect(html).not.toMatch(/neto|margen/i);
+  });
 });

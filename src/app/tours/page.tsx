@@ -19,6 +19,7 @@ import { formatDefs } from '@/taxonomy/lib/format-defs';
 import { DEFAULT_DICTIONARY } from '@/taxonomy/data';
 import { catalogName, catalogTitle } from '@/tours/lib/catalog-name';
 import { slimToursPage, slimCountries } from '@/tours/lib/page-payload';
+import { packTripsForBrowser } from '@/tours/lib/own-trips-compact';
 import { JsonLd } from '@/components/destinations/JsonLd';
 import { toursItemList } from '@/seo/lib/listing-ld';
 import { canonicalHrefs } from '@/seo/lib/itemlist';
@@ -141,7 +142,8 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
         lastUpdatedFormatted: formattedLastUpdated,
       }}
       initialLanguage={language}
-      ownTrips={ownTrips}
+      // REQ-10979: compactos, con tabla de textos repetidos (el JSON-LD de arriba usa las tarjetas completas).
+      ownTripsCompact={packTripsForBrowser(ownTrips)}
       countryCodeById={countryCodeById}
       today={today}
       showDepartures={process.env.DEPARTURE_FILTERS_ENABLED === 'true'}

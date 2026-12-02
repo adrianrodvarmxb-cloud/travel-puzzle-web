@@ -49,8 +49,16 @@ describe("contenido de /nosotros", () => {
     }
   });
 
+  it("REQ-10980: el RNT nuevo (alfanumérico) sale completo en /nosotros y el anterior ya no aparece", () => {
+    expect(agencyFacts().rnt).toBe("0410005dffc63");
+    expect(agencyFacts("Registro Nacional de Turismo No. 0410005dffc63.").rnt).toBe("0410005dffc63");
+    const agencia = aboutContent("es").sections.find((s) => s.id === "agencia")!;
+    expect(JSON.stringify(agencia)).toContain("0410005dffc63");
+    expect(JSON.stringify(aboutContent("en"))).not.toContain("04100050179");
+  });
+
   it("REQ-243: los datos de la agencia salen del texto vigente de /terminos (fuente única), sin domicilio", () => {
-    expect(agencyFacts()).toEqual({ holder: "Claudia Leticia Rodríguez Laveaga", rnt: "04100050179", profeco: "6635-2023" });
+    expect(agencyFacts()).toEqual({ holder: "Claudia Leticia Rodríguez Laveaga", rnt: "0410005dffc63", profeco: "6635-2023" });
     expect(agencyFacts("texto sin datos")).toEqual({ holder: null, rnt: null, profeco: null });
     const agencia = aboutContent("es").sections.find((s) => s.id === "agencia")!;
     expect(JSON.stringify(agencia)).not.toMatch(/Lázaro|Cárdenas|Esperanza|34080/);

@@ -10,7 +10,7 @@
  * y llegan en `others`. Si el modelo no se arma, devuelve null y la página pinta la plantilla de hoy.
  */
 import type { FxRates } from "@/trips/lib/money";
-import { addonsOn, fichaUnicaOn, fichaUnicaProviderFor, localCurrencyOn } from "./lib/flags";
+import { addonsOn, fichaUnicaOn, fichaUnicaProviderFor, localCurrencyOn, providerGuaranteesOn } from "./lib/flags";
 import { fxTableFromMxn } from "./lib/local-price";
 import type { FichaLang, FichaModel } from "./lib/model";
 import type { TransferCardView } from "@/trips/lib/transfer-card";
@@ -37,6 +37,7 @@ export function pageFlags(env: Env): PageViewFlags {
     freetourGuarantees: false,
     localCurrency: localCurrencyOn(env), // REQ-10874
     addons: addonsOn(env), // REQ-10882
+    providerGuarantees: providerGuaranteesOn(env), // REQ-10889
   };
 }
 
@@ -62,13 +63,18 @@ export interface TourFichaPageExtras {
   kiwitaxi?: TransferCardView | null;
   /** REQ-10862: experiencias de pago y gratis de la ciudad (`loadOtherExperiences`) para el bloque 20; sin ellas, el bloque no sale. */
   others?: OthersResult | null;
+  /**
+   * REQ-10973: host de la petición. Con él se decide si el adaptador de FREETOUR se monta (`FICHA_UNICA_FREETOUR_ENABLED`
+   * "true", o "preview" solo en versiones sin tráfico); sin host, FREETOUR solo con "true". Tangol no lo necesita.
+   */
+  host?: string | null;
 }
 
 export interface TourFichaPage { ficha: FichaModel; path: string; page: FichaPageViews }
 
-// REQ-10859
+// REQ-10859, REQ-10973
 export async function loadTourFichaPage(deps: TourFichaDeps, slug: string, lang: FichaLang, x: TourFichaPageExtras): Promise<TourFichaPage | null> {
-  const { load, path } = await loadTourFicha(deps, slug, lang);
+  const { load, path } = await loadTourFicha(deps, slug, lang, { freetour: fichaUnicaOn(deps.env, "freetour", x.host ?? null) }); // REQ-10973
   if (!load.ok || !path) return null;
   const f = load.ficha;
   const page = fichaPageViews({

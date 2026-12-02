@@ -6,6 +6,7 @@ import { BookingControl, type BookingControlSlotProps } from "./BookingControl";
 import { PaymentNote } from "./PaymentNote";
 import { AddToTripButton } from "./AddToTripButton";
 import { AdvisorLink } from "./AdvisorLink";
+import { TipGuideNote } from "./TipGuideNote";
 import { panelView, type PanelContext } from "@/ficha/lib/panel-view";
 import { panelPlan, type PanelFlags } from "@/ficha/lib/panel-plan";
 import { fichaEjemplo } from "@/ficha/lib/fixtures";
@@ -54,6 +55,19 @@ describe("Panel de reserva de la ficha única (componentes)", () => {
     expect(r(createElement(PaymentNote, { view: null }))).toBe("");
   });
 
+  it("REQ-10921: la guía de propina se pinta en el panel con título, sugerido y consejos; null no pinta nada", () => {
+    const guia = { title: "¿Cómo funciona un free tour?", intro: "Reservar no cuesta.", amount: "€10 a €15 por persona", amountLabel: "Sugerido en este destino", tips: ["Paga en efectivo al terminar el recorrido.", "Lleva billetes chicos o cambio."] };
+    const out = r(createElement(TipGuideNote, { view: guia }));
+    expect(out).toContain("data-propina");
+    expect(out).toContain("¿Cómo funciona un free tour?");
+    expect(out).toContain("Sugerido en este destino");
+    expect(out).toContain("€10 a €15 por persona");
+    expect(out).toContain("Lleva billetes chicos o cambio.");
+    expect(out).not.toContain("N/D");
+    expect(r(createElement(TipGuideNote, { view: null }))).toBe("");
+    const sinMonto = r(createElement(TipGuideNote, { view: { ...guia, amount: null } }));
+    expect(sinMonto).not.toContain("Sugerido en este destino");
+  });
   it("REQ-10855: «Agregar a mi viaje» con la referencia y «Por cotizar» sin monto", () => {
     const out = r(createElement(AddToTripButton, { view: build(fichaEjemplo(), off).addToTrip }));
     expect(out).toContain('data-agregar="por-cotizar"');
