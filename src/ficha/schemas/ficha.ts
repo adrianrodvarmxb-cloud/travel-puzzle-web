@@ -48,6 +48,8 @@ export const fichaSchema = z.object({
   price: price.nullable(),
   options: z.array(z.object({ id: z.string().min(1), name: z.string().min(1), price: price.nullable(), transferIncluded: z.boolean().nullable(), startTime: z.string().nullable() })),
   providerId: z.string().nullable().optional(), // REQ-10889
+  // REQ-10921: guía de propina del free tour; opcional.
+  tipGuide: z.object({ title: z.string().min(1), intro: z.string().min(1), amount: z.string().nullable(), amountLabel: z.string().min(1), tips: z.array(z.string()) }).nullable().optional(),
   // REQ-10881 (ola 12): adicionales a precio final; opcional.
   addons: z
     .array(

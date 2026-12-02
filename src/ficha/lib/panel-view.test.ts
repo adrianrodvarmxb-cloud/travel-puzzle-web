@@ -72,6 +72,19 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
     expect(v.advisor!.title).toBe("Apártalo con un asesor");
   });
 
+  it("REQ-10921: la guía de propina va al panel solo cuando la ficha la trae y no tiene precio (con reservas encendidas o con el asesor); con precio o sin guía, null", () => {
+    const guia = { title: "¿Cómo funciona un free tour?", intro: "Reservar no cuesta.", amount: "€10 a €15 por persona", amountLabel: "Sugerido en este destino", tips: ["Paga en efectivo al terminar el recorrido."] };
+    const free: FichaModel = { ...fichaEjemplo(), price: null, options: [], booking: { mode: "calendar", chargedBy: "none", leadHours: null }, tipGuide: guia };
+    const on: PanelFlags = { bookings: true, paidTours: true, directPurchase: true };
+    const v = panelView(free, panelPlan(free, on), ctx());
+    expect(v.payment?.key).toBe("tip-at-end");
+    expect(v.tipGuide).toEqual(guia);
+    expect(panelView(free, panelPlan(free, off), ctx()).tipGuide).toEqual(guia); // con el asesor también, como hoy
+    const sinGuia = panelView({ ...free, tipGuide: null }, panelPlan(free, off), ctx());
+    expect(sinGuia.tipGuide).toBeNull();
+    const pagado: FichaModel = { ...fichaEjemplo(), tipGuide: guia };
+    expect(panelView(pagado, panelPlan(pagado, off), ctx()).tipGuide).toBeNull();
+  });
   it("REQ-10874: con LOCAL_CURRENCY_ENABLED el precio lleva la ruta de /api/precio-local (sin país en el HTML); apagada o gratis, no", () => {
     const v = view(ficha(), off, ctx({ localCurrency: true }));
     expect(v.price!.text).toBe("USD $98 por persona · se cobra en USD");

@@ -34,6 +34,22 @@ describe("REQ-10778: FREETOUR → modelo de la ficha", () => {
     expect(f.booking).toEqual({ mode: "calendar", chargedBy: "none", leadHours: null });
     expect(f.cancellation).toEqual({ hours: null, text: "Cancelación gratis hasta el inicio del tour." }); // gratis hasta el inicio (D3, REQ-10923)
   });
+  it("REQ-10921: un free tour lleva la guía de propina de hoy (título, cómo funciona, sugerido del destino y consejos), sin precio y sin nombrar a FREETOUR; un tour de pago no la lleva", () => {
+    const f = freetourToFicha(base());
+    expect(f.tipGuide).toMatchObject({ title: "¿Cómo funciona un free tour?", amountLabel: "Sugerido en este destino" });
+    expect(f.tipGuide?.amount).toBeNull(); // «SCT» no tiene región en `tip-guide` (igual que hoy): sin sugerido
+    const gb = freetourToFicha({ ...base(), country: { code: "GB", name: "Reino Unido" } });
+    expect(gb.tipGuide?.amount).toContain("€10 a €15"); // GB → Europa
+    expect(f.tipGuide?.tips.length).toBeGreaterThan(0);
+    const texto = JSON.stringify(f.tipGuide).toLowerCase();
+    expect(texto).not.toContain("freetour");
+    expect(f.price).toBeNull();
+    const en = freetourToFicha({ ...base(), lang: "en" });
+    expect(en.tipGuide?.title).toBe("How does a free tour work?");
+    const pago = freetourToFicha({ ...base(), row: { ...base().row, priceValue: 25, priceCurrency: "EUR" } });
+    expect(pago.tipGuide).toBeNull();
+    expect(checkFicha(f).ok).toBe(true);
+  });
   it("REQ-10923: un free tour cancela «gratis hasta el inicio» en el idioma de la ficha (D3); nunca vacío ni «none»; el panel y el bloque 14 lo muestran", () => {
     const langs: FreetourInput["lang"][] = ["es", "en", "pt", "fr", "de", "it"];
     for (const lang of langs) {
