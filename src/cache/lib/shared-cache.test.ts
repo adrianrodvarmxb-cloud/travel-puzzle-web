@@ -150,6 +150,55 @@ describe("INC-030: estampida tras el tope de espera (REQ-10987)", () => {
     expect(await p0).toEqual({ v: 10 });
   });
 
+  it("REQ-10989: isolate nuevo con la carga en curso: 20 visitantes que vencen el tope leen la copia vencida de L2 UNA sola vez y comparten el mismo objeto (una sola copia en memoria)", async () => {
+    const l2 = memL2();
+    let now = 0;
+    await createSharedCache({ l2, now: () => now }).get("k", policy, async () => ({ v: "vieja" }));
+    const get = vi.spyOn(l2, "get");
+    now = 61_000; // vencida (ttl 60 s) pero dentro de staleSec
+    // Isolate recién nacido tras publicar: sin L1; una petición ya arma el árbol (11–18 s de D1).
+    // Topes de espera reales pero cortos (2 ms): la búsqueda de la copia vencida en L2 tarda menos que el tope.
+    const delay = () => new Promise<void>((r) => setTimeout(r, 2));
+    const c = createSharedCache({ l2, now: () => now, waitMs: 1500, maxWaitMs: 20_000, delay });
+    const slow = slowLoad({ v: "nueva" });
+    const p0 = c.get("k", policy, slow.load);
+    get.mockClear(); // la lectura de L2 de esa carga no cuenta
+    const others = vi.fn(async () => ({ v: "otra" }));
+    const served = await Promise.all(Array.from({ length: 20 }, () => c.get("k", policy, others)));
+    expect(others).not.toHaveBeenCalled();
+    expect(served.every((x) => x.v === "vieja")).toBe(true);
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(new Set(served).size).toBe(1);
+    // La copia queda en L1: el siguiente visitante que venza el tope tampoco vuelve a L2.
+    expect(await c.get("k", policy, others)).toBe(served[0]);
+    expect(get).toHaveBeenCalledTimes(1);
+    slow.done();
+    expect(await p0).toEqual({ v: "nueva" });
+  });
+
+  it("REQ-10989: versión nueva en curso en un isolate nuevo: la copia de la versión anterior (previousKeys) se lee de L2 y se parsea una sola vez", async () => {
+    const l2 = memL2();
+    let now = 0;
+    await createSharedCache({ l2, now: () => now }).get("destinos?v=9", policy, async () => ({ v: 9 }));
+    const get = vi.spyOn(l2, "get");
+    now = 1000;
+    const delay = () => new Promise<void>((r) => setTimeout(r, 2));
+    const c = createSharedCache({ l2, now: () => now, waitMs: 1500, delay });
+    const slow = slowLoad({ v: 10 });
+    const p0 = c.get("destinos?v=10", policy, slow.load);
+    get.mockClear();
+    const others = vi.fn(async () => ({ v: -1 }));
+    const opts = { previousKeys: ["destinos?v=9"] };
+    const served = await Promise.all(Array.from({ length: 20 }, () => c.get("destinos?v=10", policy, others, opts)));
+    expect(others).not.toHaveBeenCalled();
+    expect(served.every((x) => x.v === 9)).toBe(true);
+    expect(new Set(served).size).toBe(1);
+    // La versión anterior se lee y parsea una sola vez (queda en L1); la llave nueva no tiene copia y su búsqueda en L2 es un fallo barato.
+    expect(get.mock.calls.filter(([k]) => k === "destinos?v=9")).toHaveLength(1);
+    slow.done();
+    expect(await p0).toEqual({ v: 10 });
+  });
+
   it("REQ-10987: sin copia y con la carga en curso colgada más allá del tope largo, el visitante hace la suya (y solo una)", async () => {
     let now = 0;
     const c = createSharedCache({ l2: memL2(), now: () => now, waitMs: 1500, maxWaitMs: 20_000, delay: async () => {} });
