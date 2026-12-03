@@ -53,3 +53,26 @@ export function tailHighlights(lines: string[]): string[] {
   }
   return out;
 }
+
+/**
+ * REQ-10956: `wrangler tail --format json` escribe cada evento con sangría (el objeto abre con «{» y cierra con «}» en
+ * la columna 0). Devuelve un texto por evento (el objeto entero en una sola cadena) y, tal cual, cada línea suelta de
+ * nivel 0 que no sea JSON (avisos de wrangler). Un registro de una línea por evento sale igual.
+ */
+export function splitTailEvents(text: string): string[] {
+  const out: string[] = [];
+  let buffer: string[] | null = null;
+  for (const raw of text.split("\n")) {
+    const line = raw.replace(/\r$/, "");
+    if (buffer) {
+      buffer.push(line);
+      if (line === "}") { out.push(buffer.join("\n")); buffer = null; }
+      continue;
+    }
+    if (!line.trim()) continue;
+    if (line === "{") { buffer = [line]; continue; }
+    out.push(line);
+  }
+  if (buffer) out.push(buffer.join("\n"));
+  return out;
+}

@@ -250,8 +250,8 @@ jobs:
           echo "::error::La prueba de humo en producción falló; se regresó a la versión anterior."
           exit 1
 
-      # REQ-10956 (INC-030): cierra el registro en vivo y deja su resumen (5xx, excepciones y avisos [cache]) en el job;
-      # el archivo completo viaja en el artefacto de evidencia de abajo.
+      # REQ-10956 (INC-030): cierra el registro en vivo y deja su resumen (5xx, excepciones y avisos [cache]) en el job y
+      # en el artefacto de evidencia (`worker-tail-resumen.txt`). El registro crudo se borra aquí mismo: nunca sale del runner.
       - name: Cerrar el registro del Worker (INC-030)
         if: always()
         continue-on-error: true
@@ -259,7 +259,10 @@ jobs:
           [ -n "${{ steps.tail.outputs.pid }}" ] && kill "${{ steps.tail.outputs.pid }}" 2>/dev/null || true
           pkill -f "wrangler tail" 2>/dev/null || true
           sleep 2
-          { echo "### Registro del Worker (INC-030)"; echo '```'; npx tsx src/scripts/worker-tail-resumen.ts smoke-evidencia/worker-tail.jsonl | head -200; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          # Solo el resumen sale del runner: el crudo lleva IP y cabeceras de visitantes y el repo es público.
+          npx tsx src/scripts/worker-tail-resumen.ts smoke-evidencia/worker-tail.jsonl > smoke-evidencia/worker-tail-resumen.txt
+          rm -f smoke-evidencia/worker-tail.jsonl smoke-evidencia/worker-tail.err
+          { echo "### Registro del Worker (INC-030)"; echo '```'; head -200 smoke-evidencia/worker-tail-resumen.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
       # REQ-500 (INC-007): la evidencia de cualquier falla de humo queda como artefacto del job (solo páginas públicas).
       - name: Evidencia de la prueba de humo
