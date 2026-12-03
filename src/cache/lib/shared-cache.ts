@@ -5,6 +5,8 @@
  *  stale-while-error: si la base falla, se sirve la última copia buena dentro de `staleSec`.
  *  REQ-10987 (INC-030): si otra petición ya está cargando la llave y la espera corta vence, se sirve la copia
  *  vencida (L1, L2 o versión anterior) o se sigue esperando esa misma carga; nunca una estampida de cargas a D1.
+ *  REQ-10989 (INC-030): esa copia vencida se lee de L2 y se parsea UNA sola vez por isolate (queda en L1 y la búsqueda
+ *  es single-flight por llave): N visitantes comparten el mismo objeto, no N copias del árbol en memoria.
  * Puro: el almacén L2 y el reloj se inyectan.
  */
 export interface L2Store {
@@ -60,12 +62,30 @@ export function createSharedCache(deps: {
     try { return await deps.l2.get(key); } catch (e) { log("l2.get", e); return null; }
   }
 
+  // REQ-10989 (INC-030): búsquedas de copia vencida en curso, una por llave, para que N visitantes que vencen el tope
+  // en un isolate recién nacido no lean ni parseen N veces el mismo árbol de L2 (N copias en memoria → «exceeded memory»).
+  const staleJobs = new Map<string, Promise<unknown | null>>();
+
+  /** Lee una llave de L2 y, si sirve dentro de `maxStale`, la parsea UNA vez y la deja en L1 (misma copia para todos). */
+  async function parsedFromL2(key: string, maxStale: number): Promise<unknown | null> {
+    const mem = l1.get(key);
+    if (mem && now() - mem.at < maxStale) return mem.value;
+    const shared = await l2get(key);
+    if (!shared || now() - shared.at >= maxStale) return null;
+    try {
+      const again = l1.get(key); // REQ-10989: otra petición pudo guardarla mientras se leía L2
+      if (again && now() - again.at < maxStale) return again.value;
+      const value = JSON.parse(shared.body) as unknown;
+      l1.set(key, { at: shared.at, value });
+      return value;
+    } catch (e) { log("l2.parse", e); return null; }
+  }
+
   /** REQ-1359: la copia más reciente de una versión anterior que aún sirva (dentro de `staleSec` y con la forma aceptada). */
   async function previous(opts: StaleOptions, maxStale: number): Promise<unknown | null> {
     for (const k of opts.previousKeys ?? []) {
-      const mem = l1.get(k);
-      const cand = mem ? { at: mem.at, value: mem.value } : await l2get(k).then((r) => (r ? { at: r.at, value: JSON.parse(r.body) as unknown } : null)).catch(() => null);
-      if (cand && now() - cand.at < maxStale && (!opts.accept || opts.accept(cand.value))) return cand.value;
+      const value = await parsedFromL2(k, maxStale).catch(() => null);
+      if (value !== null && (!opts.accept || opts.accept(value))) return value;
     }
     return null;
   }
@@ -73,11 +93,15 @@ export function createSharedCache(deps: {
   /** REQ-10987: la copia vencida más reciente que aún sirva (L1 de la llave, L2 de la llave o versión anterior), dentro de `maxStale`. */
   async function staleCopy(key: string, hit: { at: number; value: unknown } | undefined, maxStale: number, opts: StaleOptions): Promise<unknown | null> {
     if (hit && now() - hit.at < maxStale) return hit.value;
-    const shared = await l2get(key);
-    if (shared && now() - shared.at < maxStale) {
-      try { return JSON.parse(shared.body) as unknown; } catch (e) { log("l2.parse", e); }
+    // REQ-10989: una sola búsqueda por llave a la vez; las demás peticiones esperan esa (con tope, REQ-036) y comparten el objeto.
+    const running = staleJobs.get(key);
+    if (running) {
+      const r = await Promise.race([running.catch(() => null), delay(waitMs).then(() => TIMEOUT)]);
+      if (r !== TIMEOUT) return r as unknown | null;
     }
-    return previous(opts, maxStale);
+    const job = (async () => (await parsedFromL2(key, maxStale)) ?? previous(opts, maxStale))();
+    staleJobs.set(key, job);
+    try { return await job; } finally { if (staleJobs.get(key) === job) staleJobs.delete(key); }
   }
 
   return {
