@@ -26,3 +26,55 @@ describe("REQ-10956: resumen del registro en vivo del Worker", () => {
     expect(tailHighlights(["Successfully created tail, expires at …", ""])).toEqual(["Successfully created tail, expires at …"]);
   });
 });
+
+// REQ-10956 (deploy 47072007001, 3-12-2026): `wrangler tail --format json` escribe cada evento CON SANGRÍA (varias
+// líneas por objeto); leído línea por línea el resumen tomaba cada línea suelta como «aviso» (133,014 líneas de 1,138
+// eventos). Además el registro crudo lleva `cf-connecting-ip` y `accept-language` de visitantes reales: en un repo público
+// nunca viaja al artefacto; solo el resumen (hora, estado, método, ruta, cf-ray, avisos [cache]).
+import { splitTailEvents } from "./worker-tail";
+
+describe("REQ-10956: registro con sangría y sin datos de visitantes", () => {
+  const pretty = [
+    "Successfully created tail, expires at 2026-12-03T15:00:00Z",
+    "{",
+    '  "outcome": "ok",',
+    '  "eventTimestamp": 1796276001000,',
+    '  "logs": [],',
+    '  "exceptions": [],',
+    '  "event": {',
+    '    "request": {',
+    '      "url": "https://travelpuzzle.com.mx/en",',
+    '      "method": "GET",',
+    '      "headers": {',
+    '        "cf-connecting-ip": "203.0.113.9",',
+    '        "cf-ray": "a641-SJC"',
+    "      }",
+    "    },",
+    '    "response": {',
+    '      "status": 503',
+    "    }",
+    "  }",
+    "}",
+    "{",
+    '  "outcome": "ok",',
+    '  "event": { "request": { "url": "https://travelpuzzle.com.mx/", "method": "GET" }, "response": { "status": 200 } },',
+    '  "logs": []',
+    "}",
+  ];
+  it("REQ-10956: junta las líneas de cada objeto con sangría en un evento y conserva los avisos de wrangler", () => {
+    const parts = splitTailEvents(pretty.join("\n"));
+    expect(parts).toHaveLength(3);
+    expect(parts[0]).toBe("Successfully created tail, expires at 2026-12-03T15:00:00Z");
+    expect(JSON.parse(parts[1]).event.response.status).toBe(503);
+    expect(JSON.parse(parts[2]).event.response.status).toBe(200);
+  });
+  it("REQ-10956: el resumen del registro con sangría cuenta 1 línea por 503 y nunca copia la IP del visitante", () => {
+    const out = tailHighlights(splitTailEvents(pretty.join("\n")));
+    expect(out).toEqual(["Successfully created tail, expires at 2026-12-03T15:00:00Z", "2026-12-03T05:33:21Z 503 GET /en cf-ray=a641-SJC"]);
+    expect(out.join("\n")).not.toContain("203.0.113.9");
+  });
+  it("REQ-10956: un registro de una línea por evento sigue igual", () => {
+    const one = '{"outcome":"ok","event":{"request":{"url":"https://travelpuzzle.com.mx/en","method":"GET"},"response":{"status":503}},"logs":[],"eventTimestamp":1796276001000}';
+    expect(splitTailEvents(`${one}\n${one}\n`)).toEqual([one, one]);
+  });
+});

@@ -27,4 +27,10 @@ describe("REQ-10956: registro en vivo del Worker en el deploy", () => {
     expect(step).toMatch(/npx tsx src\/scripts\/worker-tail-resumen\.ts smoke-evidencia\/worker-tail\.jsonl/);
     expect(step).toMatch(/GITHUB_STEP_SUMMARY/);
   });
+  it("REQ-10956: el registro crudo (con IP y cabeceras de visitantes) nunca viaja al artefacto del repo público: solo el resumen", () => {
+    const step = wf.slice(at("Cerrar el registro del Worker (INC-030)"), at("Evidencia de la prueba de humo"));
+    expect(step).toMatch(/worker-tail-resumen\.ts smoke-evidencia\/worker-tail\.jsonl[^\n]*smoke-evidencia\/worker-tail-resumen\.txt/);
+    expect(step).toMatch(/rm -f smoke-evidencia\/worker-tail\.jsonl smoke-evidencia\/worker-tail\.err/);
+    expect(step.indexOf("rm -f smoke-evidencia/worker-tail.jsonl")).toBeGreaterThan(step.indexOf("worker-tail-resumen.ts"));
+  });
 });
