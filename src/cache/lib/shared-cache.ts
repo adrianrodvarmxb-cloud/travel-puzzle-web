@@ -3,6 +3,8 @@
  *  L1: memoria del isolate, con single-flight (N peticiones simultáneas = 1 consulta).
  *  L2: caché compartida del centro de datos (Cache API de Cloudflare), inyectada.
  *  stale-while-error: si la base falla, se sirve la última copia buena dentro de `staleSec`.
+ *  REQ-10987 (INC-030): si otra petición ya está cargando la llave y la espera corta vence, se sirve la copia
+ *  vencida (L1, L2 o versión anterior) o se sigue esperando esa misma carga; nunca una estampida de cargas a D1.
  * Puro: el almacén L2 y el reloj se inyectan.
  */
 export interface L2Store {
@@ -31,12 +33,19 @@ export function cacheKey(prefix: string, parts: Record<string, unknown>): string
 
 export function createSharedCache(deps: {
   l2: L2Store; now?: () => number; onError?: (where: string, err: unknown) => void;
-  /** REQ-036: cuánto espera un visitante la consulta que ya lanzó otro antes de hacer la suya. */
+  /** REQ-036: cuánto espera un visitante la consulta que ya lanzó otro antes de buscar una copia vencida. */
   waitMs?: number; delay?: (ms: number) => Promise<void>;
+  /**
+   * REQ-10987 (INC-030): tope largo, contado desde que empezó la consulta en curso. Sin copia vencida que servir,
+   * el visitante sigue esperando esa misma consulta hasta este tope; solo pasado este hace la suya (una promesa
+   * colgada de otra petición no detiene al sitio). Nunca N cargas de D1 a la vez por la misma llave.
+   */
+  maxWaitMs?: number;
 }) {
   const now = deps.now ?? (() => Date.now());
   const log = deps.onError ?? (() => {});
   const waitMs = deps.waitMs ?? 1500;
+  const maxWaitMs = deps.maxWaitMs ?? 20_000;
   const delay = deps.delay ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const l1 = new Map<string, { at: number; value: unknown }>();
   // REQ-036 (INC-003): en Workers una promesa creada por otra petición puede no resolverse nunca
@@ -61,6 +70,16 @@ export function createSharedCache(deps: {
     return null;
   }
 
+  /** REQ-10987: la copia vencida más reciente que aún sirva (L1 de la llave, L2 de la llave o versión anterior), dentro de `maxStale`. */
+  async function staleCopy(key: string, hit: { at: number; value: unknown } | undefined, maxStale: number, opts: StaleOptions): Promise<unknown | null> {
+    if (hit && now() - hit.at < maxStale) return hit.value;
+    const shared = await l2get(key);
+    if (shared && now() - shared.at < maxStale) {
+      try { return JSON.parse(shared.body) as unknown; } catch (e) { log("l2.parse", e); }
+    }
+    return previous(opts, maxStale);
+  }
+
   return {
     async get<T>(key: string, policy: CachePolicy, load: () => Promise<T>, opts: StaleOptions = {}): Promise<T> {
       const ttl = policy.ttlSec * 1000;
@@ -69,10 +88,22 @@ export function createSharedCache(deps: {
       if (hit && now() - hit.at < ttl) return hit.value as T;
 
       const running = inflight.get(key);
-      if (running && now() - running.at < waitMs) {
-        const r = await Promise.race([running.job.then((v) => v, () => TIMEOUT), delay(waitMs).then(() => TIMEOUT)]);
+      if (running) {
+        const settled = running.job.then((v) => v, () => TIMEOUT);
+        const r = await Promise.race([settled, delay(waitMs).then(() => TIMEOUT)]);
         if (r !== TIMEOUT) return r as T;
         log('inflight-timeout', key);
+        // REQ-10987 (INC-030): tras el tope corto, antes que lanzar otra carga, se sirve una copia vencida
+        // (L1, L2 o versión anterior) mientras la consulta en curso termina (stale-while-revalidate).
+        const stale = await staleCopy(key, hit, maxStale, opts);
+        if (stale) { log('inflight-stale-served', key); return stale as T; }
+        // Sin copia: se sigue esperando la misma consulta hasta el tope largo (desde que empezó).
+        const left = maxWaitMs - (now() - running.at);
+        if (left > 0) {
+          const r2 = await Promise.race([settled, delay(left).then(() => TIMEOUT)]);
+          if (r2 !== TIMEOUT) return r2 as T;
+        }
+        log('inflight-abandoned', key);
       }
 
       const job = (async () => {
