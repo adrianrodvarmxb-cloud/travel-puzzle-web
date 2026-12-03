@@ -9398,3 +9398,4 @@ REQ-10983	docs/firmas-po-2026-12-01-folios	2026-12-02 17:40	firmas del PO 1-12-2
 REQ-10984	docs/firmas-po-2026-12-01-folios	2026-12-02 17:40	firmas del PO 1-12-2026 22:00: pedidos/swagger, FICHA_UNICA a true, reemplazo de REQ-10812, porcentajes de cancelación, Stripe modo pruebas
 REQ-10985	docs/firmas-po-2026-12-01-folios	2026-12-02 17:40	firmas del PO 1-12-2026 22:00: pedidos/swagger, FICHA_UNICA a true, reemplazo de REQ-10812, porcentajes de cancelación, Stripe modo pruebas
 REQ-10986	docs/firmas-po-2026-12-01-folios	2026-12-02 17:40	firmas del PO 1-12-2026 22:00: pedidos/swagger, FICHA_UNICA a true, reemplazo de REQ-10812, porcentajes de cancelación, Stripe modo pruebas
+REQ-10987	fix/req-shared-cache-estampida	2026-12-03 14:40	
