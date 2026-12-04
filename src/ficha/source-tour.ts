@@ -5,7 +5,8 @@
  * 1. pide la fila de `Tour` por slug a la dependencia inyectada (en producción, Prisma público: el filtro de proveedores
  *    tras bandera ya viene puesto, REQ-3311; un tour apagado o retirado no existe para nadie);
  * 2. pide la fila práctica (columnas 0031/0032, SQL aparte); si falla, sigue sin ella y lo registra (regla 7);
- * 3. arma el modelo con `tourFichaModel` (REQ-10843; otro proveedor → null → not-found);
+ * 3. arma el modelo con `tourFichaModel` (REQ-10843; otro proveedor → null → not-found; FREETOUR solo si `opts.freetour`
+ *    lo pide, REQ-10973: lo pide la ficha pública con su bandera encendida, nunca Mila ni la reserva);
  * 4. lo pasa por `loadFicha` (REQ-10827): esquema, mínimo de calidad y hora de lectura.
  * Recibe la base, las banderas y el reloj por parámetro (DIP); nunca importa Prisma ni lee `process.env` aquí.
  */
@@ -34,8 +35,11 @@ export interface TourFichaLoaded {
   path: string | null;
 }
 
-// REQ-10844
-export async function loadTourFicha(deps: TourFichaDeps, slug: string, lang: FichaLang): Promise<TourFichaLoaded> {
+/** Opciones de la carga. REQ-10973: `freetour` monta el adaptador de FREETOUR; por omisión no (decisión 42). */
+export interface TourFichaLoadOptions { freetour?: boolean }
+
+// REQ-10844, REQ-10973
+export async function loadTourFicha(deps: TourFichaDeps, slug: string, lang: FichaLang, opts: TourFichaLoadOptions = {}): Promise<TourFichaLoaded> {
   let providerId: string | null = null;
   let path: string | null = null;
   const source = async () => {
@@ -56,7 +60,7 @@ export async function loadTourFicha(deps: TourFichaDeps, slug: string, lang: Fic
         deps.log?.({ kind: "options", reason: (e as Error).message });
       }
     }
-    const model = tourFichaModel({ tour: t, practical, options }, { lang, env: deps.env });
+    const model = tourFichaModel({ tour: t, practical, options }, { lang, env: deps.env, freetour: opts.freetour === true }); // REQ-10973
     if (model) path = tourFichaPath(t);
     return model;
   };

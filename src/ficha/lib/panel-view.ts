@@ -8,6 +8,7 @@
  * - Precio: `local-price.ts` (decisión 32); cancelación resumida junto al precio: `cancellationSummary` (decisión 34).
  * - Texto de pago: uno por clave del plan; ningún texto depende del proveedor (INC-020). Reusa los textos ya firmados:
  *   propina (`tours.tipNote`), pago al reservar y en el punto de encuentro (REQ-097) y el plazo único (REQ-10653).
+ * - Guía de propina (REQ-10921, paridad REQ-10911): solo en una ficha sin precio y si la ficha la trae, con cualquier control.
  * - «Agregar a mi viaje» en toda ficha (decisión 23); sin cobro en línea la pieza entra «por cotizar», sin monto.
  * - Ayuda: «Mila» en todas las fichas y el asesor por WhatsApp en FREETOUR (decisiones 42 y 43).
  * Si falta el dato, la pieza es null y no se pinta; nunca «N/D».
@@ -24,6 +25,7 @@ import type { PanelPlan } from "./panel-plan";
 import { advisorConfirmation } from "./payment-copy";
 import type { FichaPrefill } from "./prefill";
 import { referenciaFicha, whatsappLink } from "./whatsapp-context";
+import type { TipGuide } from "@/tours/lib/tip-guide";
 
 export interface PanelContext {
   /** País del visitante (lo lee el borde, fuera del HTML en caché). */
@@ -53,6 +55,8 @@ export interface PanelView {
   payment: PaymentNoteView | null;
   addToTrip: AddToTripView | null;
   advisor: AdvisorLinkView | null;
+  /** REQ-10921: guía de propina del free tour (como en la plantilla vieja); null si la ficha no la trae o no es propina al final. */
+  tipGuide: TipGuide | null;
 }
 
 const ADD: Record<"es" | "en", { label: string; quote: string }> = {
@@ -102,6 +106,12 @@ export function advisorLinkView(f: FichaModel, c: Pick<PanelContext, "whatsapp" 
   return { kind: mila ? "mila" : "asesor", title: copy.advisorTitle, cta: mila ? milaCta(f.lang) : copy.advisorCta, href };
 }
 
+/** REQ-10921: la guía de propina solo en una ficha sin precio (free tour, como la plantilla vieja con `price === 0`); si no, null. */
+// REQ-10921
+export function tipGuideView(f: Pick<FichaModel, "tipGuide" | "price">): TipGuide | null {
+  return f.price ? null : (f.tipGuide ?? null);
+}
+
 /** Vista completa del panel; cada pieza va a su componente (ISP). */
 // REQ-10851
 export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): PanelView {
@@ -113,9 +123,11 @@ export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): Pane
           localUrl: c.localCurrency && f.price.amount > 0 ? localPriceUrl(f.price, f.lang) : null, // REQ-10874
         }
       : null,
-    cancellation: cancellationSummary(f.cancellation?.hours, f.lang),
+    // REQ-10897: resumen corto de la política real junto al precio: horas resumidas o, si no, el texto real del producto; sin dato, null.
+    cancellation: cancellationSummary(f.cancellation?.hours, f.lang) ?? (f.cancellation?.text?.trim() || null),
     payment: ((t) => (t ? { key: plan.paymentNote, text: t } : null))(paymentNoteText(plan, f)),
     addToTrip: addToTripView(f, plan, c.cartEnabled),
     advisor: advisorLinkView(f, c),
+    tipGuide: tipGuideView(f), // REQ-10921
   };
 }

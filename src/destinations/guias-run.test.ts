@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { validateGuidesAgainstSite, citiesByExperiences, blogTerms } from "./guias-run";
+import { validateGuidesAgainstSite, citiesByExperiences, blogTerms, guidesForToday, cityPagesFromSite, CITY_PAGES_PATH } from "./guias-run";
 import { sampleGuide, w } from "./fixtures/guias";
+import { loadGuides } from "./guias";
 
 const SITE = "https://t.mx";
 const pages: Record<string, string> = {
@@ -29,5 +30,74 @@ describe("guías de ciudad contra el sitio", () => {
   it("REQ-1229: ciudades por número de fichas publicadas; la guía no choca con términos del blog", () => {
     expect(citiesByExperiences(new Set(["/destinos/fr/paris/a", "/destinos/fr/paris/b", "/destinos/cn/pekin/c", "/destinos/fr/paris"]))).toEqual(["fr/paris", "cn/pekin"]);
     expect(blogTerms().some((t) => t.label === "EU-01")).toBe(true);
+  });
+});
+
+// REQ-10963: ciudades con página según el catálogo (endpoint del sitio), no según el sitemap.
+const catalogo = [
+  { key: "es/sevilla", path: "/destinos/es/sevilla", tours: 119, indexed: false },
+  { key: "es/barcelona", path: "/destinos/es/barcelona", tours: 110, indexed: false },
+  { key: "fr/paris", path: "/destinos/fr/paris", tours: 95, indexed: true },
+  { key: "cn/pekin", path: "/destinos/cn/pekin", tours: 40, indexed: true },
+  { key: "ar/rosario", path: "/destinos/ar/rosario", tours: 12, indexed: true },
+];
+const conCatalogo: Record<string, string> = { ...pages, [`${SITE}${CITY_PAGES_PATH}`]: JSON.stringify(catalogo), [`${SITE}/destinos/es/barcelona`]: "<h1>Barcelona</h1>" };
+const fc = async (u: string) => ({ ok: u in conCatalogo, status: u in conCatalogo ? 200 : 404, text: async () => conCatalogo[u] ?? "" });
+// REQ-10969: las guías ya publicadas se inyectan; el test no depende de src/destinations/content/guias.json (que el agente diario va llenando).
+const yaPublicadas = loadGuides([
+  sampleGuide({ pais: "fr", ciudad: "paris", nombre: "París", targetTerm: "guia de prueba de paris" }),
+  sampleGuide({ pais: "cn", ciudad: "pekin", nombre: "Pekín", targetTerm: "guia de prueba de pekin" }),
+]);
+
+describe("REQ-10963: guías por catálogo (decisión A del PO, 29-11-2026)", () => {
+  it("REQ-10963: una ciudad con solo tours de FREETOUR y sin guía (fuera del sitemap) es candidata, y las del calendario del blog van primero", async () => {
+    const r = await guidesForToday({ siteUrl: SITE, fetch: fc, existing: yaPublicadas });
+    // Sevilla (EU-02) y Barcelona (EU-09) están en el calendario del blog y no tienen guía; París y Pekín ya la tienen.
+    expect(r.ciudades.slice(0, 2)).toEqual(["es/sevilla", "es/barcelona"]);
+    expect(r.ciudades).toContain("ar/rosario");
+    expect(r.ciudades).not.toContain("fr/paris");
+  });
+
+  it("REQ-10963: el validador acepta la guía de una ciudad que está en el catálogo aunque no esté en el sitemap", async () => {
+    const bcn = sampleGuide({ pais: "es", ciudad: "barcelona", nombre: "Barcelona", targetTerm: "guia de prueba de barcelona" });
+    const sinCatalogo = await validateGuidesAgainstSite([bcn], { siteUrl: SITE, fetch: f, now, existing: [] });
+    expect(sinCatalogo.ok ? [] : sinCatalogo.problems.join(" ")).toMatch(/no tiene página publicada/);
+    const ok = await validateGuidesAgainstSite([bcn], { siteUrl: SITE, fetch: fc, now, existing: [] });
+    expect(ok.ok ? [] : ok.problems).toEqual([]);
+  });
+
+  it("REQ-10963: si el catálogo no responde, la lista vuelve a los sitemaps (como antes) y se avisa", async () => {
+    const log: string[] = [];
+    expect(await cityPagesFromSite(SITE, f, (l) => log.push(l))).toBeNull();
+    expect(log.join(" ")).toMatch(/catálogo de ciudades/);
+    const r = await guidesForToday({ siteUrl: SITE, fetch: f, log: () => {} });
+    expect(r.ciudades).not.toContain("es/barcelona");
+  });
+});
+
+// REQ-10965 (PO, 30-11-2026): el agente de guías da prioridad a las ciudades con proveedores distintos de FREETOUR.
+describe("REQ-10965: prioridad a ciudades con proveedores distintos de FREETOUR", () => {
+  it("REQ-10965: una ciudad con proveedor distinto de FREETOUR va antes que las del calendario solo FREETOUR; dentro de cada grupo, el orden de siempre", async () => {
+    const conProveedores = catalogo.map((c) => ({ ...c, providerIds: c.key === "ar/rosario" ? ["tangol"] : [] }));
+    const site: Record<string, string> = { ...conCatalogo, [`${SITE}${CITY_PAGES_PATH}`]: JSON.stringify(conProveedores) };
+    const fp = async (u: string) => ({ ok: u in site, status: u in site ? 200 : 404, text: async () => site[u] ?? "" });
+    const r = await guidesForToday({ siteUrl: SITE, fetch: fp, existing: yaPublicadas });
+    expect(r.ciudades.slice(0, 3)).toEqual(["ar/rosario", "es/sevilla", "es/barcelona"]);
+    // Sin proveedores distintos de FREETOUR, el orden de REQ-10963 no cambia.
+    const sin = await guidesForToday({ siteUrl: SITE, fetch: fc, existing: yaPublicadas });
+    expect(sin.ciudades.slice(0, 2)).toEqual(["es/sevilla", "es/barcelona"]);
+  });
+});
+
+// REQ-10969 (Opus 1-12-2026): el PR diario de guías #825 trajo la guía de Rosario y estos tests se rompieron porque leían guias.json real.
+describe("REQ-10969: guidesForToday recibe las guías ya publicadas por parámetro", () => {
+  it("REQ-10969: una ciudad con guía inyectada ya no es candidata y el conteo usa las inyectadas", async () => {
+    const conRosario = [...yaPublicadas, ...loadGuides([sampleGuide({ pais: "ar", ciudad: "rosario", nombre: "Rosario", targetTerm: "guia de prueba de rosario" })])];
+    const r = await guidesForToday({ siteUrl: SITE, fetch: fc, existing: conRosario });
+    expect(r.ciudades).not.toContain("ar/rosario");
+    expect(r.publicadas).toBe(3);
+    const sinNinguna = await guidesForToday({ siteUrl: SITE, fetch: fc, existing: [] });
+    expect(sinNinguna.ciudades).toContain("fr/paris");
+    expect(sinNinguna.publicadas).toBe(0);
   });
 });

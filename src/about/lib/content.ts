@@ -54,7 +54,8 @@ export function agencyFacts(terms: string = TERMINOS): { holder: string | null; 
   const holder = /^([A-ZÁÉÍÓÚÑ ]+), con nombre comercial TRAVEL PUZZLE/.exec(terms)?.[1] ?? null;
   return {
     holder: holder ? titleCase(holder.trim()) : null,
-    rnt: /Registro Nacional de Turismo No\. (\d+)/.exec(terms)?.[1] ?? null,
+    // REQ-10980: el folio del RNT puede ser alfanumérico (p. ej. 0410005dffc63).
+    rnt: /Registro Nacional de Turismo No\. ([0-9A-Za-z]+)/.exec(terms)?.[1] ?? null,
     profeco: /Procuraduría Federal del Consumidor con el No\. ([\d-]+)/.exec(terms)?.[1] ?? null,
   };
 }

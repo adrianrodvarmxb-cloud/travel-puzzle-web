@@ -57,8 +57,13 @@ describe("contenido legal", () => {
     });
   }
 
+  it("REQ-10980: los T&C traen el RNT nuevo 0410005dffc63 y ya no el 04100050179", () => {
+    expect(TERMINOS).toContain("Registro Nacional de Turismo No. 0410005dffc63.");
+    expect(TERMINOS).not.toContain("04100050179");
+  });
+
   it("T&C muestran RNT, registro Profeco, Durango y las reglas de los tours", () => {
-    for (const s of ["04100050179", "6635-2023", "Durango", "propina", "24 horas", "cláusula novena", "48 (cuarenta y ocho)", "puntualmente", "reventa"]) {
+    for (const s of ["0410005dffc63", "6635-2023", "Durango", "propina", "24 horas", "cláusula novena", "48 (cuarenta y ocho)", "puntualmente", "reventa"]) {
       expect(TERMINOS).toContain(s);
     }
   });

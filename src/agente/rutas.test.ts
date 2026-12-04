@@ -66,7 +66,7 @@ describe("REQ-150/151: revisión en vivo y liga prellenada", () => {
 describe("REQ-3347/REQ-3348: contenido y legal por la ventana del agente (rehecho sobre main, ola 6)", () => {
   it("REQ-3348: términos reales del sitio con el RNT y la sección que responde, con liga al apartado", async () => {
     const r = await (await legal(req("/api/agente/legal?q=cancelación"))).json();
-    expect(r.empresa).toContain("04100050179");
+    expect(r.empresa).toContain("0410005dffc63");
     expect(r.empresa).not.toMatch(/neto|margen/i);
     expect(r.secciones.length).toBeGreaterThan(0);
     expect(r.secciones[0].enlace).toMatch(/^https:\/\/travelpuzzle\.com\.mx\/(terminos|privacidad)#/);

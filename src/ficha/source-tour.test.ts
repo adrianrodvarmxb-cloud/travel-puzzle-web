@@ -59,6 +59,16 @@ describe("REQ-10844: tour de Tangol → modelo validado", () => {
     expect(tourBySlug).toHaveBeenCalledWith("x");
     expect(practicalRow).not.toHaveBeenCalled();
   });
+  it("REQ-10973: FREETOUR se arma solo cuando la opción lo pide (la ficha con FICHA_UNICA_FREETOUR_ENABLED); por omisión sigue not-found", async () => {
+    const d = deps({ tourBySlug: async () => ({ ...row(), providerId: "freetour" }) });
+    const off = await loadTourFicha(d, fixture.slug, "es");
+    expect(off.load.ok).toBe(false);
+    const on = await loadTourFicha(d, fixture.slug, "es", { freetour: true });
+    expect(on.load.ok).toBe(true);
+    expect(on.providerId).toBe("freetour");
+    expect(on.path).toBe("/destinos/ar/el-calafate/glaciar-perito-moreno");
+    if (on.load.ok) expect(on.load.ficha.provider).toBe("freetour");
+  });
 });
 
 describe("REQ-10944: opciones con precio público desde TourOption (0036)", () => {

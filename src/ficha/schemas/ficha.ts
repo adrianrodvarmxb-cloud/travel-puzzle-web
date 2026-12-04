@@ -32,6 +32,7 @@ export const fichaSchema = z.object({
     season: z.string().nullable(),
     difficulty: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).nullable(),
     ages: z.object({ childFrom: z.number().int().nonnegative(), childTo: z.number().int().nonnegative() }).nullable(),
+    minPax: z.number().int().positive().nullable().optional(), // REQ-10898
   }),
   brief: z.string().nullable(),
   highlights: z.array(z.string().min(1)),
@@ -46,6 +47,9 @@ export const fichaSchema = z.object({
   ]),
   price: price.nullable(),
   options: z.array(z.object({ id: z.string().min(1), name: z.string().min(1), price: price.nullable(), transferIncluded: z.boolean().nullable(), startTime: z.string().nullable() })),
+  providerId: z.string().nullable().optional(), // REQ-10889
+  // REQ-10921: guía de propina del free tour; opcional.
+  tipGuide: z.object({ title: z.string().min(1), intro: z.string().min(1), amount: z.string().nullable(), amountLabel: z.string().min(1), tips: z.array(z.string()) }).nullable().optional(),
   // REQ-10881 (ola 12): adicionales a precio final; opcional.
   addons: z
     .array(
