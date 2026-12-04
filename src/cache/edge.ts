@@ -1,5 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { createSharedCache, type L2Store, type CachePolicy, type StaleOptions } from './lib/shared-cache';
+import { L1_LIMITS } from './lib/l1-limits';
 
 /**
  * REQ-032: caché compartida real. L2 = Cache API de Cloudflare (por centro de datos, sin costo y
@@ -27,6 +28,7 @@ function cloudflareL2(): L2Store {
 const shared = createSharedCache({
   l2: cloudflareL2(),
   onError: (where, err) => console.warn(`[cache] ${where}:`, err instanceof Error ? err.message : err),
+  l1Limits: L1_LIMITS, // REQ-10994 (INC-032): un índice del catálogo por isolate
 });
 
 /** Políticas (segundos). El catálogo se sincroniza una vez al día; 5–60 min es seguro. */

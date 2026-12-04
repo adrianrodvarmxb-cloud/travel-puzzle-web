@@ -209,3 +209,93 @@ describe("INC-030: estampida tras el tope de espera (REQ-10987)", () => {
     expect(own).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("INC-032: tope de L1 por familia de llave (REQ-10994)", () => {
+  const policy = { ttlSec: 60, staleSec: 600 };
+  const k = (language: string) => cacheKey("catalog", { language, v: 7 });
+
+  it("REQ-10994: con tope 1 para «catalog», el isolate guarda UN solo índice del catálogo: al cargar otro idioma, el anterior sale de L1", async () => {
+    const l2 = memL2();
+    const c = createSharedCache({ l2, now: () => 0, l1Limits: { catalog: 1 } });
+    const loads: string[] = [];
+    const load = (language: string) => async () => { loads.push(language); return { language }; };
+    await c.get(k("es"), policy, load("es"));
+    await c.get(k("en"), policy, load("en"));
+    // «es» ya no está en L1: se vuelve a tomar de L2 (sin tocar la base) y entonces sale «en».
+    const get = vi.spyOn(l2, "get");
+    expect(await c.get(k("es"), policy, load("es"))).toEqual({ language: "es" });
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(loads).toEqual(["es", "en"]);
+    expect(await c.get(k("en"), policy, load("en"))).toEqual({ language: "en" });
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(loads).toEqual(["es", "en"]);
+  });
+
+  it("REQ-10994: el tope es por familia (el prefijo antes de «?»): las llaves de otras familias no cuentan ni se desalojan", async () => {
+    const l2 = memL2();
+    const c = createSharedCache({ l2, now: () => 0, l1Limits: { catalog: 1 } });
+    const get = vi.spyOn(l2, "get");
+    await c.get(cacheKey("tour", { tourId: 1 }), policy, async () => ({ id: 1 }));
+    await c.get(cacheKey("tour", { tourId: 2 }), policy, async () => ({ id: 2 }));
+    await c.get(k("es"), policy, async () => ({ language: "es" }));
+    await c.get(k("en"), policy, async () => ({ language: "en" }));
+    get.mockClear();
+    // Los dos tours siguen en L1 (sin tope) y «en» también: ninguno vuelve a L2.
+    await c.get(cacheKey("tour", { tourId: 1 }), policy, async () => ({ id: 9 }));
+    await c.get(cacheKey("tour", { tourId: 2 }), policy, async () => ({ id: 9 }));
+    await c.get(k("en"), policy, async () => ({ language: "x" }));
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  it("REQ-10994: con tope 2 sale el índice menos usado (LRU), no el más viejo por fecha", async () => {
+    const l2 = memL2();
+    let now = 0;
+    const c = createSharedCache({ l2, now: () => now, l1Limits: { catalog: 2 } });
+    await c.get(k("es"), policy, async () => ({ language: "es" }));
+    now = 1_000;
+    await c.get(k("en"), policy, async () => ({ language: "en" }));
+    now = 2_000;
+    await c.get(k("es"), policy, async () => ({ language: "no" })); // «es» se usó más recientemente que «en»
+    now = 3_000;
+    await c.get(k("pt"), policy, async () => ({ language: "pt" })); // desaloja «en»
+    const get = vi.spyOn(l2, "get");
+    await c.get(k("es"), policy, async () => ({ language: "no" }));
+    await c.get(k("pt"), policy, async () => ({ language: "no" }));
+    expect(get).not.toHaveBeenCalled();
+    await c.get(k("en"), policy, async () => ({ language: "no" }));
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it("REQ-10994: la copia vencida que se parsea de L2 (REQ-10989) también respeta el tope: nunca dos índices del catálogo por isolate", async () => {
+    const l2 = memL2();
+    let now = 0;
+    const warm = createSharedCache({ l2, now: () => now });
+    await warm.get(k("es"), policy, async () => ({ language: "es" }));
+    await warm.get(k("en"), policy, async () => ({ language: "en" }));
+    now = 61_000; // vencidas (ttl 60 s) pero dentro de staleSec
+    const delay = () => new Promise<void>((r) => setTimeout(r, 2));
+    const c = createSharedCache({ l2, now: () => now, waitMs: 1500, maxWaitMs: 20_000, delay, l1Limits: { catalog: 1 } });
+    const hang = new Promise<never>(() => {});
+    const pEs = c.get(k("es"), policy, () => hang); // carga en curso de «es»
+    const pEn = c.get(k("en"), policy, () => hang); // carga en curso de «en»
+    // Dos visitantes vencen el tope corto y reciben la copia vencida de cada idioma.
+    expect(await c.get(k("es"), policy, async () => ({ language: "no" }))).toEqual({ language: "es" });
+    expect(await c.get(k("en"), policy, async () => ({ language: "no" }))).toEqual({ language: "en" });
+    // Solo el último parseado queda en L1: el otro vuelve a L2 (una lectura más), no se acumulan.
+    const get = vi.spyOn(l2, "get");
+    expect(await c.get(k("es"), policy, async () => ({ language: "no" }))).toEqual({ language: "es" });
+    expect(get).toHaveBeenCalledTimes(1);
+    void pEs; void pEn;
+  });
+
+  it("REQ-10994: sin l1Limits todo sigue igual (sin tope: varios idiomas conviven en L1)", async () => {
+    const l2 = memL2();
+    const c = createSharedCache({ l2, now: () => 0 });
+    await c.get(k("es"), policy, async () => ({ language: "es" }));
+    await c.get(k("en"), policy, async () => ({ language: "en" }));
+    const get = vi.spyOn(l2, "get");
+    await c.get(k("es"), policy, async () => ({ language: "no" }));
+    await c.get(k("en"), policy, async () => ({ language: "no" }));
+    expect(get).not.toHaveBeenCalled();
+  });
+});

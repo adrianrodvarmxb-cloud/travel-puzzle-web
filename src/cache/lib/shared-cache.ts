@@ -7,6 +7,8 @@
  *  vencida (L1, L2 o versión anterior) o se sigue esperando esa misma carga; nunca una estampida de cargas a D1.
  *  REQ-10989 (INC-030): esa copia vencida se lee de L2 y se parsea UNA sola vez por isolate (queda en L1 y la búsqueda
  *  es single-flight por llave): N visitantes comparten el mismo objeto, no N copias del árbol en memoria.
+ *  REQ-10994 (INC-032): tope de L1 por familia de llave (`l1Limits`, el prefijo antes de «?»): la familia `catalog`
+ *  guarda UN índice por isolate; al entrar otro idioma sale el menos usado (LRU). Sin tope, una familia no se desaloja.
  * Puro: el almacén L2 y el reloj se inyectan.
  */
 export interface L2Store {
@@ -43,13 +45,36 @@ export function createSharedCache(deps: {
    * colgada de otra petición no detiene al sitio). Nunca N cargas de D1 a la vez por la misma llave.
    */
   maxWaitMs?: number;
+  /**
+   * REQ-10994 (INC-032): cuántas llaves de cada familia (prefijo antes de «?») caben en L1 a la vez. Sin entrada, sin tope.
+   * El índice del catálogo pesa ~18 MB por idioma parseado: sin tope, 6 idiomas en un isolate = «Worker exceeded memory».
+   */
+  l1Limits?: Record<string, number>;
 }) {
   const now = deps.now ?? (() => Date.now());
   const log = deps.onError ?? (() => {});
   const waitMs = deps.waitMs ?? 1500;
   const maxWaitMs = deps.maxWaitMs ?? 20_000;
   const delay = deps.delay ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
-  const l1 = new Map<string, { at: number; value: unknown }>();
+  const l1 = new Map<string, { at: number; value: unknown; used: number }>();
+  const l1Limits = deps.l1Limits ?? {};
+  let tick = 0; // REQ-10994: orden de uso (LRU), independiente del reloj inyectado
+  const familyOf = (key: string) => { const i = key.indexOf('?'); return i < 0 ? key : key.slice(0, i); };
+  /** REQ-10994: guarda en L1 y, si la familia rebasa su tope, desaloja las llaves menos usadas de esa familia. */
+  function l1set(key: string, entry: { at: number; value: unknown }) {
+    l1.set(key, { ...entry, used: ++tick });
+    const family = familyOf(key);
+    const limit = l1Limits[family];
+    if (!limit || limit < 1) return;
+    const siblings = [...l1.entries()].filter(([k]) => familyOf(k) === family).sort((a, b) => a[1].used - b[1].used);
+    for (let i = 0; i < siblings.length - limit; i++) { l1.delete(siblings[i][0]); log('l1-evicted', siblings[i][0]); }
+  }
+  /** REQ-10994: lectura de L1 que marca la llave como usada (para el LRU del tope). */
+  function l1hit(key: string) {
+    const mem = l1.get(key);
+    if (mem) mem.used = ++tick;
+    return mem;
+  }
   // REQ-036 (INC-003): en Workers una promesa creada por otra petición puede no resolverse nunca
   // ("A promise was resolved ... from a different request context"); por eso se espera con tope.
   const inflight = new Map<string, { at: number; job: Promise<unknown> }>();
@@ -68,15 +93,15 @@ export function createSharedCache(deps: {
 
   /** Lee una llave de L2 y, si sirve dentro de `maxStale`, la parsea UNA vez y la deja en L1 (misma copia para todos). */
   async function parsedFromL2(key: string, maxStale: number): Promise<unknown | null> {
-    const mem = l1.get(key);
+    const mem = l1hit(key);
     if (mem && now() - mem.at < maxStale) return mem.value;
     const shared = await l2get(key);
     if (!shared || now() - shared.at >= maxStale) return null;
     try {
-      const again = l1.get(key); // REQ-10989: otra petición pudo guardarla mientras se leía L2
+      const again = l1hit(key); // REQ-10989: otra petición pudo guardarla mientras se leía L2
       if (again && now() - again.at < maxStale) return again.value;
       const value = JSON.parse(shared.body) as unknown;
-      l1.set(key, { at: shared.at, value });
+      l1set(key, { at: shared.at, value });
       return value;
     } catch (e) { log("l2.parse", e); return null; }
   }
@@ -108,7 +133,7 @@ export function createSharedCache(deps: {
     async get<T>(key: string, policy: CachePolicy, load: () => Promise<T>, opts: StaleOptions = {}): Promise<T> {
       const ttl = policy.ttlSec * 1000;
       const maxStale = ttl + policy.staleSec * 1000;
-      const hit = l1.get(key);
+      const hit = l1hit(key);
       if (hit && now() - hit.at < ttl) return hit.value as T;
 
       const running = inflight.get(key);
@@ -134,7 +159,7 @@ export function createSharedCache(deps: {
         const shared = await l2get(key);
         if (shared && now() - shared.at < ttl) {
           const value = JSON.parse(shared.body) as T;
-          l1.set(key, { at: shared.at, value });
+          l1set(key, { at: shared.at, value });
           return value;
         }
         // REQ-1359: llave nueva sin copia (cambio de versión): se sirve la de la versión anterior y la nueva se arma aparte.
@@ -148,7 +173,7 @@ export function createSharedCache(deps: {
                 try {
                   const value = await load();
                   const at = now();
-                  l1.set(key, { at, value });
+                  l1set(key, { at, value });
                   await deps.l2.put(key, { at, body: JSON.stringify(value) }, policy.ttlSec + policy.staleSec);
                 } catch (e) { log("background-refresh", e); } finally { refreshing.delete(key); }
               })());
@@ -160,7 +185,7 @@ export function createSharedCache(deps: {
         try {
           const value = await load();
           const at = now();
-          l1.set(key, { at, value });
+          l1set(key, { at, value });
           try { await deps.l2.put(key, { at, body: JSON.stringify(value) }, policy.ttlSec + policy.staleSec); } catch (e) { log("l2.put", e); }
           return value;
         } catch (err) {
