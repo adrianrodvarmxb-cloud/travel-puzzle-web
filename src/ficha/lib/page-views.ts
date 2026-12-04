@@ -10,7 +10,7 @@
 import { bookingSteps } from "@/trips/lib/booking-steps";
 import type { TransferCardView } from "@/trips/lib/transfer-card";
 import { blocksFor, type BlockContext, type BlockId } from "./blocks";
-import { briefHeading, briefText } from "./brief-view";
+import { briefHeading, briefParts, briefText } from "./brief-view";
 import {
   faqBlockView, milaBlockView, reviewsBlockView,
   type FaqBlockView, type FichaReviewInput, type MilaBlockView, type ReviewsBlockView,
@@ -83,7 +83,7 @@ export interface FichaViews {
   titulo?: { view: TitleView };
   taxonomia?: { chips: TaxonomyChip[] };
   "datos-clave"?: { rows: KeyFactRow[] };
-  "en-breve"?: { text: string | null; heading: string };
+  "en-breve"?: { text: string | null; heading: string; rest?: string | null; moreLabel?: string };
   destacado?: { items: string[]; heading: string };
   descripcion?: { html: string | null; heading: string };
   itinerario?: { days: ItineraryDayView[]; heading: string };
@@ -118,6 +118,12 @@ export function transportCardsFrom(items: ReadonlyArray<{ id: string; path: stri
     .map((i) => ({ id: i.id, title: i.title.trim(), href: i.path, provider: i.provider ?? null, imageUrl: i.image ?? null }));
 }
 
+/** REQ-11070 (pedido de ficha C2): «En breve» con la primera parte a la vista y el resto tras «Ver más». */
+function enBreveView(text: string | null, lang: FichaModel["lang"]): NonNullable<FichaViews["en-breve"]> {
+  const p = briefParts(text, lang);
+  return { text: p?.lead ?? null, heading: briefHeading(lang), rest: p?.rest ?? null, moreLabel: p?.moreLabel };
+}
+
 /** Las props de los 21 bloques, siempre completas; la plantilla pinta solo los de `order`. */
 // REQ-10858
 export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): FichaViews {
@@ -130,7 +136,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
     titulo: { view: titleView({ title: f.title, rating: f.rating, provider: f.provider, lang }) },
     taxonomia: { chips: taxonomyChips(f.taxonomy, f.provider) },
     "datos-clave": { rows: keyFactsRows(f.facts, lang, { cancellationHours: f.cancellation?.hours ?? null }) }, // REQ-11065 (pedido de ficha M1)
-    "en-breve": { text: briefText({ brief: f.brief, provider: f.provider, operator: f.operator }), heading: briefHeading(lang) },
+    "en-breve": enBreveView(briefText({ brief: f.brief, provider: f.provider, operator: f.operator }), lang), // REQ-11070 (pedido de ficha C2)
     destacado: { items: highlightItems(f.highlights), heading: contentHeading("destacado", lang) },
     descripcion: { html: descriptionHtml(f.descriptionHtml, f.provider), heading: contentHeading("descripcion", lang) },
     itinerario: { days: itineraryDays(f.itinerary, lang), heading: contentHeading("itinerario", lang) },
