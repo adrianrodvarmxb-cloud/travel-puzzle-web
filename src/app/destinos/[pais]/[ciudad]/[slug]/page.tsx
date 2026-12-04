@@ -33,6 +33,7 @@ import { headers } from 'next/headers';
 import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView'; // REQ-10859
 import { Navbar } from '@/components/layout/Navbar';
 import { FichaPanel } from '@/components/ficha/FichaPanel';
+import { fichaControls } from '@/components/ficha/panel/controls'; // REQ-10925
 import { FichaMeetingMap } from '@/components/ficha/blocks/FichaMeetingMap'; // REQ-10860
 import { TourMobileBar } from '@/components/tours/one/TourMobileBar';
 import { loadTourFichaPage, tourUsesFichaUnica, tripUsesFichaUnica } from '@/ficha/page';
@@ -180,7 +181,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                                 order={unica.page.order}
                                 views={views}
                                 enrichment={full.enrichment}
-                                panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={{}} />}
+                                panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={fichaControls(unica.ficha) /* REQ-10925: calendario en vivo solo en FREETOUR */} />}
                                 // REQ-10860 (decisión 25): la barra fija de celular de hoy, sin cambios; Tangol se aparta con el asesor (REQ-10573).
                                 mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language) : null} mode="advisor" whatsapp={props.whatsapp} /> : undefined}
                             />

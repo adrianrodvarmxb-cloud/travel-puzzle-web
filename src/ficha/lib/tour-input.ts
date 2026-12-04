@@ -132,7 +132,8 @@ export function tourFichaInput(s: TourFichaSource, o: TourFichaOptions): TangolI
 
 /**
  * REQ-10973 · Entrada del adaptador de FREETOUR desde la fila guardada y la fila práctica (0031/0032: «No incluye»,
- * qué llevar, requisitos, dificultad, notas y política, REQ-10924/10974); null si el proveedor no es FREETOUR.
+ * qué llevar, requisitos, dificultad, notas y política, REQ-10924/10974; reglas de disponibilidad para el horario,
+ * REQ-10925); null si el proveedor no es FREETOUR.
  * Misma taxonomía y mapa que Tangol (`commonInput`). Expuesta para probar cada pieza.
  */
 // REQ-10973
@@ -152,6 +153,7 @@ export function freetourFichaInput(s: TourFichaSource, o: TourFichaOptions): Fre
     physicalRequirements: (p.physicalRequirements as string | null | undefined) ?? null,
     difficulty: (p.difficulty as string | null | undefined) ?? null,
     providerNotes: (p.providerNotes as string | null | undefined) ?? null,
+    availabilityRules: json(p.availabilityRules) ?? t.availabilityRules ?? null, // REQ-10925
   };
   const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;
   return { row, ...commonInput(s, o, providerId, languages) };

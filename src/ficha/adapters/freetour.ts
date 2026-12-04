@@ -11,7 +11,9 @@
  * - REQ-10921: un free tour lleva la guía de propina de la plantilla vieja (`tours/lib/tip-guide.ts`: cómo funciona,
  *   sugerido del destino y consejos), sin precio y sin nombrar a FREETOUR; un tour de pago no la lleva;
  * - REQ-10974: esos textos pasan por la marca blanca (REQ-10540: la frase con teléfono, correo o enlace se cae, como en
- *   la plantilla vieja) y la dificultad de la fila llega como nivel 1–5 a los datos clave (como en Tangol).
+ *   la plantilla vieja) y la dificultad de la fila llega como nivel 1–5 a los datos clave (como en Tangol);
+ * - REQ-10925 (paridad): los horarios de salida de `availabilityRules.options[].startTime` van a los datos clave como
+ *   «Hora de salida» (REQ-10898), con la misma lectura que la plantilla vieja (`departureTimes`, REQ-10538); sin dato, null.
  */
 import type { FichaLang, FichaModel } from "../lib/model";
 import type { TaxonomyBlock } from "@/taxonomy/lib/block";
@@ -22,7 +24,7 @@ import { isTravelerFavorite } from "@/tours/lib/favorite";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { hoursFromPolicyText, singleCancellation } from "../lib/cancellation";
 import { dificultadDesdeTexto } from "@/taxonomy/lib/difficulty";
-import { whiteLabelList, whiteLabelText } from "@/tours/lib/practical-info";
+import { departureTimes, whiteLabelList, whiteLabelText } from "@/tours/lib/practical-info";
 import { tipGuide } from "@/tours/lib/tip-guide";
 
 export const FREETOUR = "freetour";
@@ -66,6 +68,8 @@ export interface FreetourRow {
   cancellationPolicy?: string | null;
   /** REQ-10974: dificultad en texto del proveedor (columna 0032), como la lee Tangol. */
   difficulty?: string | null;
+  /** REQ-10925: reglas de disponibilidad de FREETOUR (`options[].startTime`), como JSON o como texto JSON por SQL. */
+  availabilityRules?: unknown;
 }
 
 export interface FreetourInput {
@@ -99,6 +103,14 @@ export function paidTourCancellation(policy: string | null | undefined): { hours
   const una = singleCancellation({ structuredHours: [FREETOUR_PAID_CANCEL_HOURS], text });
   return { hours: una.hours ?? FREETOUR_PAID_CANCEL_HOURS, text: hoursFromPolicyText(text) === null ? text : null };
 }
+/** REQ-10925: horarios de salida distintos y ordenados (HH:MM), con la lectura de la plantilla vieja; texto que no es JSON, nada. */
+// REQ-10925
+export function freetourSchedule(rules: unknown): string | null {
+  let r = rules;
+  if (typeof r === "string") { try { r = JSON.parse(r); } catch { return null; } }
+  const times = departureTimes(r);
+  return times.length ? times.join(" · ") : null;
+}
 /** `images` de FREETOUR viene como [{ id, URL }] (y a veces como lista de URL). */
 const imageUrls = (v: unknown): string[] =>
   Array.isArray(v) ? v.map((x) => (typeof x === "string" ? x : (x as { URL?: unknown })?.URL)).filter((u): u is string => typeof u === "string" && /^https?:\/\//.test(u)) : [];
@@ -127,7 +139,7 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
     title: htmlToText(i.translation.title),
     rating: rating === null && reviews === 0 ? null : { value: rating, count: reviews, favorite: isTravelerFavorite({ rating, reviews }) },
     taxonomy: i.taxonomy,
-    facts: { durationMinutes: r.durationMinutes && r.durationMinutes > 0 ? r.durationMinutes : null, schedule: null, languages: strs(r.guideLanguages).map((l) => l.toLowerCase()), season: null, difficulty: dif?.nivel ?? null, ages: null },
+    facts: { durationMinutes: r.durationMinutes && r.durationMinutes > 0 ? r.durationMinutes : null, schedule: freetourSchedule(r.availabilityRules) /* REQ-10925 */, languages: strs(r.guideLanguages).map((l) => l.toLowerCase()), season: null, difficulty: dif?.nivel ?? null, ages: null },
     brief: null, // REQ-570: «En breve» oculto en FREETOUR
     highlights: [],
     descriptionHtml,

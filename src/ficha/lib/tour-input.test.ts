@@ -157,3 +157,14 @@ describe("REQ-10973: fila de Tour (FREETOUR) → adaptador de FREETOUR → model
     expect(tourFichaModel(b, { lang: "es", env, freetour: true })).toBeNull();
   });
 });
+
+// REQ-10925: las reglas de disponibilidad de la fila (o de la fila práctica por SQL) llegan al adaptador de FREETOUR.
+describe("REQ-10925: `availabilityRules` de FREETOUR llega al adaptador y sale como «Hora de salida»", () => {
+  it("REQ-10925: desde la fila de Tour (ya convertida) y desde la fila práctica por SQL (texto JSON); sin dato, null", () => {
+    const s = freetourSource(); (s.tour as { availabilityRules?: unknown }).availabilityRules = { options: [{ startTime: "10:00" }, { startTime: "16:30" }] };
+    expect(tourFichaModel(s, { lang: "es", env, freetour: true })!.facts.schedule).toBe("10:00 · 16:30");
+    const sql = tourFichaSource(freetourSource().tour, { availabilityRules: '{"options":[{"startTime":"12:15"}]}' });
+    expect(tourFichaModel(sql, { lang: "es", env, freetour: true })!.facts.schedule).toBe("12:15");
+    expect(tourFichaModel(freetourSource(), { lang: "es", env, freetour: true })!.facts.schedule).toBeNull();
+  });
+});
