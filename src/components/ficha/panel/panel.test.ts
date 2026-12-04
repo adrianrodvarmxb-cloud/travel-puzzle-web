@@ -7,6 +7,8 @@ import { PaymentNote } from "./PaymentNote";
 import { AddToTripButton } from "./AddToTripButton";
 import { AdvisorLink } from "./AdvisorLink";
 import { TipGuideNote } from "./TipGuideNote";
+import { PaidPolicyPanelNote } from "./PaidPolicyPanelNote";
+import { FichaPanel } from "../FichaPanel";
 import { panelView, type PanelContext } from "@/ficha/lib/panel-view";
 import { panelPlan, type PanelFlags } from "@/ficha/lib/panel-plan";
 import { fichaEjemplo } from "@/ficha/lib/fixtures";
@@ -112,5 +114,18 @@ describe("REQ-10925: controles registrados para la ficha", () => {
     const plan = panelPlan({ ...fichaEjemplo(), provider: "freetour", price: null, booking: ft.booking }, on);
     const fallback = createElement("a", null, "asesor");
     expect(r(createElement(BookingControl, { plan, lang: "es", controls: fichaControls({ ...fichaEjemplo(), provider: "tangol" }), fallback }))).toContain("asesor");
+  });
+
+  it("REQ-10922: el aviso de política de pago de FREETOUR se pinta en el panel bajo el texto de pago; null no pinta nada", () => {
+    const pago = build({ ...fichaEjemplo(), provider: "freetour", price: { amount: 20, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "provider", leadHours: null } }, on);
+    const out = r(createElement(PaidPolicyPanelNote, { view: pago.paidPolicy }));
+    expect(out).toContain("data-politica-pago");
+    expect(out).toContain("24 h");
+    expect(out).toContain("reembolso de tu pago es automático");
+    expect(out).toContain("euros (EUR)");
+    expect(out).not.toContain("N/D");
+    expect(r(createElement(PaidPolicyPanelNote, { view: null }))).toBe("");
+    const panel = r(createElement(FichaPanel, { panel: pago, lang: "es", controls: { calendar: Calendario } }));
+    expect(panel.indexOf("data-politica-pago")).toBeGreaterThan(panel.indexOf("data-pago="));
   });
 });
