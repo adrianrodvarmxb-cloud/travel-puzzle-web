@@ -135,6 +135,19 @@ jobs:
       - name: Navegador para la prueba de humo
         run: npx playwright install --with-deps chromium
 
+      # REQ-10956 (INC-030): registro en vivo del Worker desde antes de calentar la versión subida hasta después del humo
+      # de producción. Es la única forma de ver, para un 503 de «/en», qué hizo el Worker (avisos «[cache] …» de la
+      # renovación, excepciones). Corre en segundo plano, nunca decide el deploy, y se cierra en el paso de abajo.
+      - name: Registro en vivo del Worker (INC-030)
+        id: tail
+        continue-on-error: true
+        run: |
+          mkdir -p smoke-evidencia
+          nohup npx wrangler tail travel-puzzle-web --format json > smoke-evidencia/worker-tail.jsonl 2> smoke-evidencia/worker-tail.err &
+          echo "pid=$!" >> "$GITHUB_OUTPUT"
+          sleep 8
+          echo "wrangler tail abierto (pid $!): $(head -c 300 smoke-evidencia/worker-tail.err | tr '\n' ' ')"
+
       # REQ-10947 (INC-029 en el deploy, 27-11-2026): la primera petición a «/en» de la versión recién subida devolvía 500/503
       # (arranque en frío) y tumbaba el contrato de idioma del humo que decide publicar (runs 45878292218, 45881533461 y
       # 45934201603 del 26-11). Se calientan «/» y «/en» antes, como en el humo del PR (REQ-10943); este paso no decide nada:
@@ -236,6 +249,20 @@ jobs:
           yes | npx wrangler rollback --message "rollback automatico: prueba de humo fallida ${{ github.sha }}"
           echo "::error::La prueba de humo en producción falló; se regresó a la versión anterior."
           exit 1
+
+      # REQ-10956 (INC-030): cierra el registro en vivo y deja su resumen (5xx, excepciones y avisos [cache]) en el job y
+      # en el artefacto de evidencia (`worker-tail-resumen.txt`). El registro crudo se borra aquí mismo: nunca sale del runner.
+      - name: Cerrar el registro del Worker (INC-030)
+        if: always()
+        continue-on-error: true
+        run: |
+          [ -n "${{ steps.tail.outputs.pid }}" ] && kill "${{ steps.tail.outputs.pid }}" 2>/dev/null || true
+          pkill -f "wrangler tail" 2>/dev/null || true
+          sleep 2
+          # Solo el resumen sale del runner: el crudo lleva IP y cabeceras de visitantes y el repo es público.
+          npx tsx src/scripts/worker-tail-resumen.ts smoke-evidencia/worker-tail.jsonl > smoke-evidencia/worker-tail-resumen.txt
+          rm -f smoke-evidencia/worker-tail.jsonl smoke-evidencia/worker-tail.err
+          { echo "### Registro del Worker (INC-030)"; echo '```'; head -200 smoke-evidencia/worker-tail-resumen.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
       # REQ-500 (INC-007): la evidencia de cualquier falla de humo queda como artefacto del job (solo páginas públicas).
       - name: Evidencia de la prueba de humo
