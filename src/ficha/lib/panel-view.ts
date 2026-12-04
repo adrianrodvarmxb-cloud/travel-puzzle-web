@@ -15,7 +15,7 @@
  */
 import { translations } from "@/lib/translations";
 import { bookingCopy } from "@/tours/lib/booking-cta";
-import { paidPolicy } from "@/tours/lib/paid-policy";
+import { paidPolicy, paidPolicyConfirmed, type ShownPolicy } from "@/tours/lib/paid-policy";
 import { FREETOUR_PROVIDER } from "./blocks";
 import { cancellationTag } from "./cancellation";
 import { milaCta } from "./closing-view";
@@ -57,6 +57,8 @@ export interface PanelView {
   advisor: AdvisorLinkView | null;
   /** REQ-10921: guía de propina del free tour (como en la plantilla vieja); null si la ficha no la trae o no es propina al final. */
   tipGuide: TipGuide | null;
+  /** REQ-10922: aviso de política de pago de un tour de FREETOUR de pago (cancelación, reembolso confirmado y cargo en euros por un tercero), como en la plantilla vieja; null en los demás casos. */
+  paidPolicy: ShownPolicy | null;
 }
 
 const ADD: Record<"es" | "en", { label: string; quote: string }> = {
@@ -112,6 +114,19 @@ export function tipGuideView(f: Pick<FichaModel, "tipGuide" | "price">): TipGuid
   return f.price ? null : (f.tipGuide ?? null);
 }
 
+/**
+ * REQ-10922 (paridad con la plantilla vieja, REQ-10911): un tour de FREETOUR de pago que se cobra en la plataforma del
+ * proveedor («provider-checkout») lleva el aviso de política de pago de hoy: cancelación hasta 24 h, el reembolso que
+ * FREETOUR confirmó por escrito (`CONFIRMED_REFUND_TEXT`; sin confirmación, esa línea no sale) y el cargo en euros por un
+ * tercero (D3/REQ-10651). Sin precio o sin moneda del cargo, null. Free tour, Tangol y el asesor nunca lo llevan (INC-020).
+ */
+// REQ-10922
+export function paidPolicyView(f: Pick<FichaModel, "price" | "lang" | "provider">, plan: PanelPlan): ShownPolicy | null {
+  if (f.provider !== FREETOUR_PROVIDER || plan.paymentNote !== "provider-checkout") return null;
+  if (!f.price || f.price.amount <= 0 || !plan.chargeCurrency) return null;
+  return paidPolicyConfirmed(null, f.lang); // el monto ya va en el texto de pago del panel (REQ-10854)
+}
+
 /** Vista completa del panel; cada pieza va a su componente (ISP). */
 // REQ-10851
 export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): PanelView {
@@ -129,5 +144,6 @@ export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): Pane
     addToTrip: addToTripView(f, plan, c.cartEnabled),
     advisor: advisorLinkView(f, c),
     tipGuide: tipGuideView(f), // REQ-10921
+    paidPolicy: paidPolicyView(f, plan), // REQ-10922
   };
 }
