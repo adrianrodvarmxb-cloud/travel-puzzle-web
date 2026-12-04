@@ -10149,5 +10149,84 @@
       ],
       "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 3 December 2026) and the site's catalog."
     }
+  },
+  {
+    "pais": "mx",
+    "ciudad": "ciudad-de-mexico",
+    "nombre": "Ciudad de México",
+    "targetTerm": "guia de la ciudad de mexico para turistas",
+    "titulo": "Guía de la Ciudad de México: museos, Metro y por dónde empezar",
+    "publishedAt": "2026-12-03",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "La Ciudad de México concentra sus visitas más buscadas en dos zonas: el Centro Histórico y Chapultepec. Sus dos museos principales abren de martes a domingo, según el [INAH](https://lugares.inah.gob.mx/en/node/4955), y el Metro cuesta $5 por viaje, según la [guía oficial de la ciudad](https://mexicocity.cdmx.gob.mx/e/getting-around/using-the-metro/). Dos o tres días permiten recorrer ambas zonas con calma.",
+    "sections": [
+      {
+        "h2": "¿Por dónde empiezo en la Ciudad de México?",
+        "answer": "Una forma sencilla es dividir la visita en dos zonas: el Centro Histórico, que se recorre a pie, y Chapultepec, donde están los museos más visitados ([INAH](https://lugares.inah.gob.mx/en/node/4955)).",
+        "body": [
+          "El Museo Nacional de Antropología y el Castillo de Chapultepec quedan en la misma zona, según las fichas del [INAH](https://lugares.inah.gob.mx/en/node/4955) y del [INAH](https://lugares.inah.gob.mx/en/node/4961). Por eso conviene reservarles una jornada completa en lugar de repartirlos en días distintos."
+        ]
+      },
+      {
+        "h2": "¿Cuándo abren los museos de Chapultepec y cuánto cuestan?",
+        "answer": "Ambos abren de martes a domingo: Antropología de 9:00 a 18:00 h y el Castillo de 9:00 a 17:00 h, con entrada de $105 para visitantes nacionales y $210 para extranjeros, según el INAH ([Antropología](https://lugares.inah.gob.mx/en/node/4955), [Castillo](https://lugares.inah.gob.mx/en/node/4961)).",
+        "body": [
+          "El domingo la entrada es gratuita para ciudadanos mexicanos, según la ficha del [Museo de Antropología](https://lugares.inah.gob.mx/en/node/4955). El INAH advierte que la información puede cambiar sin previo aviso, así que confirma horario y precio antes de ir."
+        ]
+      },
+      {
+        "h2": "¿Cómo me muevo en Metro?",
+        "answer": "Un viaje en Metro cuesta $5 y se paga con la Tarjeta de Movilidad Integrada, según la [guía oficial de la ciudad](https://mexicocity.cdmx.gob.mx/e/getting-around/using-the-metro/).",
+        "body": [
+          "La misma guía indica que el boleto magnético de papel dejó de usarse el 1 de marzo de 2024. También señala que la línea 2 cruza el Zócalo y Bellas Artes, y que la línea 7 sirve para llegar a Chapultepec ([guía oficial](https://mexicocity.cdmx.gob.mx/e/getting-around/using-the-metro/))."
+        ]
+      },
+      {
+        "h2": "¿Cómo armo mi visita?",
+        "answer": "Reserva al menos dos días: uno para el Centro Histórico y otro para Chapultepec, y deja margen entre visitas.",
+        "body": [
+          "En la [búsqueda de experiencias en la Ciudad de México](/tours?search=Ciudad%20de%20M%C3%A9xico) están las experiencias que ofrecemos con Travel Puzzle, entre caminatas, visitas guiadas y audioguías. Elige una visita guiada por jornada y recorre el resto por tu cuenta."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 3 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Ciudad de México",
+      "targetTerm": "mexico city travel guide for tourists",
+      "titulo": "Mexico City guide: museums, the Metro and where to start",
+      "enBreve": "Mexico City concentrates its most sought-after visits in two areas: the Historic Center and Chapultepec. Its two main museums open Tuesday to Sunday, according to [INAH](https://lugares.inah.gob.mx/en/node/4955), and the Metro costs $5 per trip, according to the [city's official guide](https://mexicocity.cdmx.gob.mx/e/getting-around/using-the-metro/). Two or three days let you cover both areas calmly.",
+      "sections": [
+        {
+          "h2": "Where do I start in Mexico City?",
+          "answer": "A simple approach is to split the visit into two areas: the Historic Center, covered on foot, and Chapultepec, home to the most visited museums ([INAH](https://lugares.inah.gob.mx/en/node/4955)).",
+          "body": [
+            "The National Museum of Anthropology and Chapultepec Castle are in the same area, according to the pages of [INAH](https://lugares.inah.gob.mx/en/node/4955) and [INAH](https://lugares.inah.gob.mx/en/node/4961). That is why it makes sense to give them a full day instead of spreading them over different days."
+          ]
+        },
+        {
+          "h2": "When do the Chapultepec museums open and how much do they cost?",
+          "answer": "Both open Tuesday to Sunday: Anthropology from 9:00 to 18:00 and the Castle from 9:00 to 17:00, with entry of $105 for national visitors and $210 for foreign visitors, according to INAH ([Anthropology](https://lugares.inah.gob.mx/en/node/4955), [Castle](https://lugares.inah.gob.mx/en/node/4961)).",
+          "body": [
+            "On Sundays entry is free for Mexican citizens, according to the page of the [Museum of Anthropology](https://lugares.inah.gob.mx/en/node/4955). INAH warns that the information may change without notice, so confirm hours and price before you go."
+          ]
+        },
+        {
+          "h2": "How do I get around by Metro?",
+          "answer": "One Metro trip costs $5 and is paid with the Integrated Mobility Card, according to the [city's official guide](https://mexicocity.cdmx.gob.mx/e/getting-around/using-the-metro/).",
+          "body": [
+            "The same guide says the paper magnetic ticket was retired on 1 March 2024. It also notes that line 2 crosses the Zócalo and Bellas Artes, and that line 7 is the way to reach Chapultepec ([official guide](https://mexicocity.cdmx.gob.mx/e/getting-around/using-the-metro/))."
+          ]
+        },
+        {
+          "h2": "How do I put my visit together?",
+          "answer": "Book at least two days: one for the Historic Center and another for Chapultepec, and leave room between visits.",
+          "body": [
+            "On the [search for experiences in Mexico City](/tours?search=Ciudad%20de%20M%C3%A9xico) you will find the experiences we offer with Travel Puzzle, including walks, guided visits and audio guides. Pick one guided visit per day and explore the rest on your own."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 3 December 2026) and the site's catalog."
+    }
   }
 ]
