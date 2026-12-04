@@ -130,6 +130,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
   const { f, flags } = i;
   const lang = f.lang;
   const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency }); // REQ-10879
+  const conditions = conditionsView(f.cancellation, lang, bookingSteps(lang, { cardHold: flags.cardHold }));
   return {
     migas: { items: fichaCrumbs({ country: f.country, city: f.city, title: f.title, lang }) },
     galeria: { layout: galleryLayout(f.gallery), title: f.title },
@@ -155,10 +156,11 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
       text: { heading: conditionsText("antesDeIr", lang), bring: conditionsText("queLlevar", lang), requirements: conditionsText("requisitos", lang) },
     },
     condiciones: {
-      view: conditionsView(f.cancellation, lang, bookingSteps(lang, { cardHold: flags.cardHold })),
+      view: conditions,
       text: { heading: conditionsText("condiciones", lang), cancellation: conditionsText("cancelacion", lang) },
     },
-    "informacion-importante": { view: importantInfoView(f.notes, f.operator, lang), heading: conditionsText("informacion", lang) },
+    // REQ-11073 (pedido de ficha F1): con la cancelación ya en Condiciones, su nota no se repite aquí.
+    "informacion-importante": { view: importantInfoView(f.notes, f.operator, lang, { cancellationShown: conditions.cancellation !== null }), heading: conditionsText("informacion", lang) },
     preguntas: { view: faqBlockView(f) },
     mila: { view: milaBlockView(f, i.whatsapp, i.prefill) },
     resenas: { view: reviewsBlockView(f, i.reviews.items, i.reviews.total), language: lang },

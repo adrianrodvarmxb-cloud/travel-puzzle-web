@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { InfoImportanteBlock } from "@/components/ficha/blocks/InfoImportanteBlock";
 import { beforeYouGoView, conditionsText, conditionsView, importantInfoView, withoutRequestNotes } from "./conditions-view";
 import { bookingSteps } from "@/trips/lib/booking-steps";
 
@@ -70,5 +73,39 @@ describe("REQ-10902: el plazo de confirmación se dice completo una sola vez", (
     expect(importantInfoView(["Reserva bajo solicitud: confirmamos con el operador."], null, "es")).toBeNull();
     // Una nota que menciona la solicitud en medio del texto no se toca.
     expect(withoutRequestNotes(["Las extensiones se venden bajo solicitud con el circuito."])).toEqual(["Las extensiones se venden bajo solicitud con el circuito."]);
+  });
+});
+
+/** Notas reales de Big Bus Londres (BBT-GB-M01-010): `importantInfo` en renglones + `priceNote` + `endPoint`, como las junta el adaptador de viajes. */
+const BIG_BUS = [
+  "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.",
+  "Operador local: Big Bus Tours.",
+  "Sube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.",
+  "Audioguía en español.",
+  "Precio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.",
+  "Precio publicado en GBP y convertido a USD con el tipo de cambio del 6 nov 2026 (redondeado hacia arriba); se confirma al reservar.",
+  "Cancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+  "Precio por persona, desde. Edad de niño: se confirma al reservar.",
+  "Cualquier parada de la ruta.",
+];
+
+describe("REQ-11073 (pedido de ficha F1): «Información importante» solo con lo que decide; lo del precio en letra chica", () => {
+  it("REQ-11073: Big Bus Londres queda en cómo funciona el boleto y la audioguía; tipo de cambio y fecha del precio en letra chica; sin viñetas huérfanas ni la cancelación repetida", () => {
+    const v = importantInfoView(BIG_BUS, null, "es", { cancellationShown: true })!;
+    expect(v.notes).toEqual([BIG_BUS[2], BIG_BUS[3]]);
+    expect(v.fine).toEqual([BIG_BUS[4], BIG_BUS[5], BIG_BUS[7]]);
+    expect(JSON.stringify(v)).not.toContain("Cualquier parada de la ruta.\"");
+  });
+
+  it("REQ-11073: sin la cancelación en Condiciones, su nota se queda; una nota que no repite ni habla del precio no se toca", () => {
+    expect(importantInfoView(BIG_BUS, null, "es")!.notes).toContain(BIG_BUS[6]);
+    expect(importantInfoView(["Precio por persona en USD, en grupo con guía de habla inglesa."], null, "es")).toEqual({ notes: ["Precio por persona en USD, en grupo con guía de habla inglesa."], operatorLine: null });
+  });
+
+  it("REQ-11073: el bloque pinta la letra chica aparte, más pequeña, después de las notas", () => {
+    const html = renderToStaticMarkup(createElement(InfoImportanteBlock, { view: importantInfoView(BIG_BUS, null, "es", { cancellationShown: true }), heading: "Información importante" }));
+    expect(html).toContain("data-letra-chica");
+    expect(html.indexOf("Audioguía")).toBeLessThan(html.indexOf("data-letra-chica"));
+    expect(html.match(/<li/g)).toHaveLength(2);
   });
 });
