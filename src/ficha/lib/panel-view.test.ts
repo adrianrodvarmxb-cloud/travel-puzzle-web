@@ -102,4 +102,22 @@ describe("REQ-10897: cancelación junto al precio", () => {
     expect(view(ficha({ cancellation: { hours: null, text: "  " } }), off).cancellation).toBeNull();
     expect(view(ficha({ cancellation: null }), off).cancellation).toBeNull();
   });
+
+  it("REQ-10922: un tour de FREETOUR de pago lleva el aviso de política de pago de hoy (cancelación, reembolso confirmado y cargo en euros por un tercero); free tour, Tangol o asesor, null", () => {
+    const pago = view(ficha({ provider: "freetour", price: { amount: 20, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "provider", leadHours: null } }), on);
+    expect(pago.paidPolicy).not.toBeNull();
+    expect(pago.paidPolicy!.payment).toBeNull(); // el monto ya va en el texto de pago del panel
+    expect(pago.paidPolicy!.cancel).toContain("24 h");
+    expect(pago.paidPolicy!.noShow).toContain("reembolso de tu pago es automático");
+    expect(pago.paidPolicy!.chargeNote).toContain("euros (EUR)");
+    const en = view(ficha({ lang: "en", provider: "freetour", price: { amount: 20, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "provider", leadHours: null } }), on);
+    expect(en.paidPolicy!.chargeNote).toContain("euros (EUR)");
+    expect(en.paidPolicy!.noShow).toContain("refunded automatically");
+    // Sin dato (sin precio o sin moneda del cargo), nada.
+    expect(view(ficha({ provider: "freetour", price: null, booking: { mode: "calendar", chargedBy: "provider", leadHours: null } }), on).paidPolicy).toBeNull();
+    // Free tour (propina), Tangol y el asesor no lo llevan: es la política de FREETOUR.
+    expect(view(ficha({ provider: "freetour", price: { amount: 0, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "none", leadHours: null } }), on).paidPolicy).toBeNull();
+    expect(view(ficha({ provider: "tangol", booking: { mode: "calendar", chargedBy: "travelpuzzle", leadHours: null } }), on).paidPolicy).toBeNull();
+    expect(view(ficha({ provider: "freetour", price: { amount: 20, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "provider", leadHours: null } }), off).paidPolicy).toBeNull();
+  });
 });
