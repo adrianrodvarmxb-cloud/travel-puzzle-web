@@ -13,6 +13,7 @@ import { breadcrumbJsonLd, faqJsonLd, touristDestinationJsonLd } from "@/seo/lib
 import { clip } from "@/seo/lib/meta";
 import { PRIMERA_PIEZA_LABEL } from "@/tours/lib/menu";
 import { tourHeading, type TourHeading } from "@/tours/lib/title";
+import { normalizeProviderTitle } from "@/ficha/lib/title-normalize";
 import { primeraPiezaBadge } from "@/tours/lib/badge";
 import { eventNotice } from "@/tours/lib/notice";
 import { operatedBy } from "@/tours/lib/favorite";
@@ -230,9 +231,13 @@ export interface TourDetailFacts {
 // REQ-831: noindex por proveedor (FREETOUR hasta su permiso).
 // REQ-570…578, REQ-581: marcado ["Product","TouristTrip"], datos de servidor, «En breve» y facetas según el interruptor del proveedor.
 // REQ-10686: con `block` (TAXONOMY_BLOCK_ENABLED) los chips y el marcado leen el mismo bloque único de taxonomía.
-export function tourPage({ country, city, tour, siteUrl, lang, image, labels = false, detail = null, today = null, block = false }: { country: CountryNode; city: CityNode; tour: TourCardModel; siteUrl: string; lang: string; image?: string | null; labels?: boolean; detail?: TourDetailFacts | null; today?: string | null; block?: boolean }): TourPageModel {
+export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, labels = false, detail = null, today = null, block = false }: { country: CountryNode; city: CityNode; tour: TourCardModel; siteUrl: string; lang: string; image?: string | null; labels?: boolean; detail?: TourDetailFacts | null; today?: string | null; block?: boolean }): TourPageModel {
   const L: SupportedLanguage = (["es", "en", "pt", "fr", "it", "de"] as const).find((x) => x === lang) ?? "es";
   const k = hubCopy(L);
+  // REQ-10995 (pedido de ficha D1): el título de Tangol se normaliza aquí también (H1, <title>, migas y marcado), el
+  // mismo que arma la ficha única, para que el `name` del marcado sea el H1 (contrato del humo).
+  const tangol = (detail?.providerId?.trim() || rawTour.providerId?.trim() || "").toLowerCase() === "tangol";
+  const tour: TourCardModel = tangol ? { ...rawTour, title: normalizeProviderTitle(rawTour.title) } : rawTour;
   const crumbs = [homeCrumb(L), destinosCrumb(L), { name: country.name, href: country.href }, { name: city.name, href: city.href }, { name: tour.title, href: tour.href }];
   // Dos tours con el mismo título real en la ciudad: el proveedor los distingue (title único, REQ-099).
   const twins = allTours(city).filter((t) => t.id !== tour.id && fold(t.title) === fold(tour.title)).length > 0;
