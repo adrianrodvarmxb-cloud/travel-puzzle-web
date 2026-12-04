@@ -49,3 +49,8 @@ export function normalizeProviderTitle(title: string): string {
     })
     .join(" ");
 }
+
+/** REQ-10995: el título que se pinta para un proveedor; solo Tangol se normaliza (misma regla que el marcado). Puro. */
+export function titleForProvider(title: string, providerId: string | null | undefined): string {
+  return (providerId ?? "").trim().toLowerCase() === "tangol" ? normalizeProviderTitle(title) : title;
+}

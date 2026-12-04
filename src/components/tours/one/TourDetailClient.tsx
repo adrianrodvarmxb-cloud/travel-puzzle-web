@@ -37,6 +37,7 @@ import { TourMobileBar } from './TourMobileBar';
 import { sidebarPlan } from '@/tours/lib/sidebar-plan'; // REQ-10573
 import { freetourSourceId } from '@/tours/lib/provider-source'; // REQ-10578
 import { tipGuide } from '@/tours/lib/tip-guide';
+import { titleForProvider } from '@/ficha/lib/title-normalize'; // REQ-10995
 import { paidPolicyConfirmed } from '@/tours/lib/paid-policy';
 import { useEventsByTourFTData } from '@/lib/api/hooks/useEventsByTourFTData';
 import { Breadcrumbs } from '@/components/destinations/Breadcrumbs';
@@ -109,8 +110,16 @@ export function TourDetailClient({
         ? transformDBTourToUITour(tourMockData as unknown as TourWithRelations, language)
         : null;
 
-    // Determine which tour to display
+    // REQ-10995: el H1 de la plantilla de hoy sale de aquí (de `tourDB` cuando hay datos de la base, no de `initialTour`);
+    // el título de Tangol se normaliza igual que el marcado (contrato del humo: el name del marcado es el H1).
+    const titleProvider = (initialTourData as { providerId?: string | null } | null)?.providerId ?? null;
     const tour = useMemo<Tour | null>(() => {
+        const picked = pickTour();
+        return picked ? { ...picked, title: titleForProvider(picked.title, titleProvider) } : null;
+    }, [tourDB, tourFTData, initialTour, language, initialLanguage, titleProvider]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // Determine which tour to display
+    function pickTour(): Tour | null {
         // Use initial tour if language matches and no new data
         if (language === initialLanguage && initialTour && !tourDB) {
             return initialTour;
@@ -124,7 +133,7 @@ export function TourDetailClient({
             return tourFTData;
         }
         return null;
-    }, [tourDB, tourFTData, initialTour, language, initialLanguage]);
+    }
     // REQ-10573: el calendario y la política de FREETOUR solo para FREETOUR; otros proveedores, con asesor.
     const plan = sidebarPlan({ providerId: (initialTourData as { providerId?: string | null } | null)?.providerId ?? null, bookingsEnabled, paidEnabled, price: tour?.price ?? 0 });
 
