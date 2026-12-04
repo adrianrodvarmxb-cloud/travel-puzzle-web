@@ -18,7 +18,7 @@ describe("datos clave de la ficha única", () => {
     expect(rows).toEqual([
       { id: "duracion", label: "Duration", value: "2 h 30 min" },
       { id: "temporada", label: "Season", value: "Oct–Apr" },
-      { id: "dificultad", label: "Difficulty", value: "3 of 5" },
+      { id: "dificultad", label: "Physical effort", value: "3 of 5" }, // REQ-11065 (pedido de ficha M1): «esfuerzo»
     ]);
     expect(keyFactsRows({ durationMinutes: null, schedule: " ", languages: [], season: null, difficulty: null, ages: null }, "de")).toEqual([]);
   });
@@ -39,5 +39,22 @@ describe("REQ-10898: hora de salida y mínimo de personas en los datos clave", (
     expect(keyFactsRows({ ...f, minPax: 1 }, "en").find((r) => r.id === "minimo")).toEqual({ id: "minimo", label: "Minimum group", value: "1 person" });
     expect(keyFactsRows({ ...f, schedule: null, minPax: null }, "es").map((r) => r.id)).toEqual(["duracion", "idiomas", "dificultad", "edades"]);
     expect(keyFactsRows({ ...f, minPax: 0 }, "es").some((r) => r.id === "minimo")).toBe(false);
+  });
+});
+
+describe("REQ-11065 (pedido de ficha M1 y C2): datos clave en una fila con íconos, con cancelación y la edad de niño agrupada", () => {
+  it("REQ-11065: con horas de cancelación, la fila «Cancelación» va después del idioma con la etiqueta corta; sin dato, no sale", () => {
+    const f = fichaEjemplo();
+    const rows = keyFactsRows(f.facts, "es", { cancellationHours: 24 });
+    expect(rows.map((r) => r.id)).toEqual(["duracion", "horarios", "idiomas", "cancelacion", "dificultad", "edades"]);
+    expect(rows.find((r) => r.id === "cancelacion")).toEqual({ id: "cancelacion", label: "Cancelación", value: "Gratis hasta 24 h antes" });
+    expect(keyFactsRows(f.facts, "en", { cancellationHours: 96 }).find((r) => r.id === "cancelacion")?.value).toBe("Free up to 4 days before");
+    expect(keyFactsRows(f.facts, "es", { cancellationHours: null }).some((r) => r.id === "cancelacion")).toBe(false);
+    expect(keyFactsRows(f.facts, "es").some((r) => r.id === "cancelacion")).toBe(false);
+  });
+
+  it("REQ-11065: la dificultad se llama «Esfuerzo físico» (M1)", () => {
+    expect(keyFactsRows(fichaEjemplo().facts, "es").find((r) => r.id === "dificultad")?.label).toBe("Esfuerzo físico");
+    expect(keyFactsRows(fichaEjemplo().facts, "en").find((r) => r.id === "dificultad")?.label).toBe("Physical effort");
   });
 });

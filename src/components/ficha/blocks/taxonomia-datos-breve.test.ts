@@ -37,3 +37,26 @@ describe("Bloques 4, 5 y 6 de la ficha única", () => {
     expect(html(createElement(EnBreveBlock, { text: briefText({ ...f, provider: "freetour" }), heading: briefHeading("es") }))).toBe("");
   });
 });
+
+describe("REQ-11070 (pedido de ficha C2): «En breve» con «Ver más»", () => {
+  it("REQ-11070: con resto, el bloque pinta la primera parte y el resto en un «Ver más» nativo (sin JavaScript); sin resto, sin «Ver más»", () => {
+    const out = html(createElement(EnBreveBlock, { text: "Primera oración.", rest: "Segunda oración.", moreLabel: "Ver más", heading: "En breve" }));
+    expect(out).toContain("Primera oración.");
+    expect(out).toContain("<details");
+    expect(out).toContain("<summary");
+    expect(out).toContain("Ver más");
+    expect(out).toContain("Segunda oración.");
+    expect(html(createElement(EnBreveBlock, { text: "Solo esto.", heading: "En breve" }))).not.toContain("<details");
+  });
+});
+
+describe("REQ-11065 (pedido de ficha M1 y C2): datos clave como fila con íconos", () => {
+  it("REQ-11065: cada dato lleva su ícono y todos van en una sola fila que se acomoda (la edad de niño ya no queda suelta en una casilla)", () => {
+    const out = html(createElement(DatosClaveBlock, { rows: keyFactsRows(f.facts, f.lang, { cancellationHours: 24 }) }));
+    expect(out).toContain('data-fila="datos-clave"');
+    expect(out.match(/data-icono=/g)).toHaveLength(6);
+    expect(out).toContain('data-dato="edades"');
+    expect(out).toContain("Gratis hasta 24 h antes");
+    expect(out).not.toContain("grid-cols-2");
+  });
+});

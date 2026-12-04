@@ -18,7 +18,8 @@ describe("Bloques 16, 17 y 18 de la ficha única", () => {
     expect(view).not.toBeNull();
     const out = r(createElement(PreguntasBlock, { view }));
     expect(out).toContain('data-bloque="preguntas"');
-    expect(out).toContain("¿Cuánto dura?");
+    expect(out).toContain("¿En qué idioma es?");
+    expect(out).not.toContain("¿Cuánto dura?"); // REQ-11068 (pedido de ficha M5): la duración ya está en Datos clave
     expect(out).not.toContain("N/D");
     const vacia = { ...f, cancellation: null, facts: { ...f.facts, duration: null, languages: [], ages: null }, meeting: { ...f.meeting, title: null }, whatToBring: [], price: null };
     expect(faqBlockView(vacia)).toBeNull();
@@ -29,8 +30,10 @@ describe("Bloques 16, 17 y 18 de la ficha única", () => {
     const out = r(createElement(PreguntasBlock, { view: faqBlockView(f) }));
     expect(FAQ_LEGEND_K).toBe("La información aquí resumida tiene carácter orientativo; las condiciones exactas, horarios definitivos y reglas de cancelación aplicables a su reserva son los establecidos en la ficha específica del servicio, en su confirmación y en nuestros Términos y Condiciones.");
     expect(out.trimEnd().endsWith(`<p data-leyenda="k" class="mt-3 text-xs text-white/60">${FAQ_LEGEND_K}</p></section>`)).toBe(true);
-    const dur = keyFactsRows(f.facts, f.lang).find((x) => x.id === "duracion")!.value;
-    expect(faqBlockView(f)!.items.find((i) => i.id === "duracion")!.a).toContain(dur);
+    // REQ-11068 (pedido de ficha M5): la duración ya no se repite como pregunta; la única duración de la ficha es la de
+    // «Datos clave» (la del voucher), así que no puede haber dos cifras distintas.
+    expect(keyFactsRows(f.facts, f.lang).find((x) => x.id === "duracion")!.value).toBeTruthy();
+    expect(faqBlockView(f)!.items.find((i) => i.id === "duracion")).toBeUndefined();
     expect(faqBlockView({ ...f, lang: "en" })!.legend).toBe(FAQ_LEGEND_K);
   });
 

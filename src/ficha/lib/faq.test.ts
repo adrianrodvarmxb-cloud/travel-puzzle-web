@@ -6,11 +6,19 @@ import { keyFactsRows } from "./key-facts";
 import { faqFor, faqVisible } from "./faq";
 
 const help = (lang: "es" | "en", id: string) => faqTopics(lang).flatMap((t) => t.items).find((i) => i.id === id)!;
+/** Una experiencia que cobra un tercero (p. ej. FREETOUR de pago, por su enlace): ahí sí aplican «cómo se paga» y «llegar tarde». */
+const cobraTercero = () => {
+  const f = fichaEjemplo();
+  f.booking = { mode: "calendar", chargedBy: "provider", leadHours: null };
+  return f;
+};
 
 describe("REQ-10822: preguntas frecuentes de la ficha, por regla y solo con datos reales (REQ-10630)", () => {
-  it("REQ-10822: la ficha de ejemplo arma preguntas de cancelación, duración, punto de encuentro, idioma, qué llevar, niños y pago", () => {
+  it("REQ-10822 / REQ-11068: la ficha de ejemplo (cobra Travel Puzzle) arma idioma, qué llevar y niños", () => {
     const ids = faqFor(fichaEjemplo()).map((q) => q.id);
-    expect(ids).toEqual(["duracion", "punto-de-encuentro", "idioma", "que-llevar", "ninos", "pago", "llegar-tarde"]); // REQ-10998: sin «cancelación» (ya está completa en Condiciones)
+    // REQ-10998: sin «cancelación» (ya está completa en Condiciones). REQ-11068 (pedido de ficha M5/F11): sin duración ni
+    // punto de encuentro (ya están en Datos clave y en su bloque) y sin «pago» ni «llegar tarde» cuando cobra Travel Puzzle.
+    expect(ids).toEqual(["idioma", "que-llevar", "ninos"]);
   });
 
   it("REQ-10998 (pedido de ficha D3): la cancelación va completa UNA vez (Condiciones) y no se repite como pregunta frecuente", () => {
@@ -38,23 +46,17 @@ describe("REQ-10822: preguntas frecuentes de la ficha, por regla y solo con dato
     expect(faqVisible(faqFor(fichaEjemplo()))).toBe(true);
   });
 
-  it("REQ-10822: duración e idioma salen del mismo dato que «Datos clave» (y el voucher; REQ-10803)", () => {
+  it("REQ-10822: el idioma sale del mismo dato que «Datos clave» (y el voucher; REQ-10803)", () => {
     const f = fichaEjemplo();
     const rows = keyFactsRows(f.facts, "es");
-    const qs = faqFor(f);
-    expect(qs.find((q) => q.id === "duracion")!.a).toContain(rows.find((r) => r.id === "duracion")!.value);
-    expect(qs.find((q) => q.id === "idioma")!.a).toContain(rows.find((r) => r.id === "idiomas")!.value);
+    expect(faqFor(f).find((q) => q.id === "idioma")!.a).toContain(rows.find((r) => r.id === "idiomas")!.value);
   });
 
-  it("REQ-10822: los textos generales son los mismos de /ayuda (pago, qué llevar, llegar tarde) en español e inglés", () => {
-    const es = faqFor(fichaEjemplo());
-    expect(es.find((q) => q.id === "pago")!.a).toBe(help("es", "pago").a);
-    expect(es.find((q) => q.id === "que-llevar")!.q).toBe(help("es", "que-llevar").q);
-    expect(es.find((q) => q.id === "llegar-tarde")!.a).toBe(help("es", "no-llego").a);
+  it("REQ-10822: «qué llevar» usa la pregunta de /ayuda en español e inglés", () => {
+    expect(faqFor(fichaEjemplo()).find((q) => q.id === "que-llevar")!.q).toBe(help("es", "que-llevar").q);
     const f = fichaEjemplo(); f.lang = "en";
-    const en = faqFor(f);
-    expect(en.find((q) => q.id === "pago")!.a).toBe(help("en", "pago").a);
-    expect(en.find((q) => q.id === "cancelacion")).toBeUndefined(); // REQ-10998 (pedido de ficha D3)
+    expect(faqFor(f).find((q) => q.id === "que-llevar")!.q).toBe(help("en", "que-llevar").q);
+    expect(faqFor(f).find((q) => q.id === "cancelacion")).toBeUndefined(); // REQ-10998 (pedido de ficha D3)
   });
 
   it("REQ-10822: un free tour usa el texto de propina de /ayuda en lugar del de pago", () => {
@@ -66,16 +68,35 @@ describe("REQ-10822: preguntas frecuentes de la ficha, por regla y solo con dato
     expect(qs.find((q) => q.id === "gratis")!.a).toBe(help("es", "gratis").a);
   });
 
-  it("REQ-10822: zona aproximada sin título no inventa dirección; con título lo repite", () => {
-    const f = fichaEjemplo();
-    f.meeting = { kind: "zone", lat: -50.3, lng: -72.3, radiusM: 800, title: null };
-    expect(faqFor(f).find((q) => q.id === "punto-de-encuentro")).toBeUndefined();
-    f.meeting = { kind: "zone", lat: -50.3, lng: -72.3, radiusM: 800, title: "Centro de El Calafate" };
-    expect(faqFor(f).find((q) => q.id === "punto-de-encuentro")!.a).toContain("Centro de El Calafate");
+  it("REQ-10822: ninguna pregunta nombra al operador ni trae neto o teléfonos", () => {
+    const todo = JSON.stringify([...faqFor(fichaEjemplo()), ...faqFor(cobraTercero())]);
+    expect(todo).not.toMatch(/Operador de ejemplo|neto|\+?\d{10,}/);
+  });
+});
+
+describe("REQ-11068 (pedido de ficha M5 y F11): solo preguntas que aportan algo nuevo y que aplican al tipo de cobro", () => {
+  it("REQ-11068: nunca repiten la duración ni el punto de encuentro (ya están en Datos clave y en su bloque)", () => {
+    for (const f of [fichaEjemplo(), cobraTercero()]) {
+      const ids = faqFor(f).map((q) => q.id);
+      expect(ids).not.toContain("duracion");
+      expect(ids).not.toContain("punto-de-encuentro");
+    }
   });
 
-  it("REQ-10822: ninguna pregunta nombra al operador ni trae neto o teléfonos", () => {
-    const todo = JSON.stringify(faqFor(fichaEjemplo()));
-    expect(todo).not.toMatch(/Operador de ejemplo|neto|\+?\d{10,}/);
+  it("REQ-11068: «¿Cómo se pagan…?» y «¿Qué pasa si llego tarde…?» solo cuando cobra un tercero (no en lo que cobra Travel Puzzle, p. ej. Perú o Big Bus)", () => {
+    const tp = faqFor(fichaEjemplo()).map((q) => q.id);
+    expect(tp).not.toContain("pago");
+    expect(tp).not.toContain("llegar-tarde");
+    const tercero = faqFor(cobraTercero());
+    expect(tercero.map((q) => q.id)).toEqual(["idioma", "que-llevar", "ninos", "pago", "llegar-tarde"]);
+  });
+
+  it("REQ-11068: el texto dice «experiencias», no «tours»", () => {
+    const es = faqFor(cobraTercero());
+    expect(es.find((q) => q.id === "pago")!.q).toBe("¿Cómo se pagan las experiencias con costo?");
+    expect(JSON.stringify(es)).not.toMatch(/\btours?\b/i);
+    const f = cobraTercero(); f.lang = "en";
+    expect(faqFor(f).find((q) => q.id === "pago")!.q).toBe("How do I pay for paid experiences?");
+    expect(JSON.stringify(faqFor(f))).not.toMatch(/\btours?\b/i);
   });
 });

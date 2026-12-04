@@ -5,16 +5,23 @@
  */
 import type { FichaItineraryDay, FichaLang } from "./model";
 import { sanitizeHtml } from "./text";
+import { FREETOUR_PROVIDER } from "./blocks";
+import { formatDescription } from "./description-format";
 
 // REQ-10817
 export function highlightItems(items: string[]): string[] {
   return [...new Set(items.map((s) => s.trim()).filter(Boolean))];
 }
 
-/** El proveedor no cambia la regla: se sanea igual para todos y el texto no se reescribe (FREETOUR incluido). */
-// REQ-10818
-export function descriptionHtml(html: string | null, _provider: string): string | null {
-  return sanitizeHtml(html);
+/**
+ * El proveedor no cambia la regla: se sanea igual para todos y el texto no se reescribe (FREETOUR incluido).
+ * REQ-11066 (pedido de ficha M2, M3 y F9): fuera de FREETOUR, además se acomoda para leerse (bloques de 2 oraciones,
+ * paradas como lista real, negritas solo para nombres cortos) sin cambiar una palabra; FREETOUR queda solo saneado.
+ */
+// REQ-10818 REQ-11066
+export function descriptionHtml(html: string | null, provider: string): string | null {
+  const clean = sanitizeHtml(html);
+  return provider === FREETOUR_PROVIDER ? clean : formatDescription(clean);
 }
 
 const DAY: Record<FichaLang, string> = { es: "Día", en: "Day", pt: "Dia", fr: "Jour", de: "Tag", it: "Giorno" };
