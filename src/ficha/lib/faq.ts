@@ -13,7 +13,6 @@
  */
 import { faqTopics } from "@/help/lib/faq";
 import { FAQ_MIN } from "./blocks";
-import { cancellationSummary } from "./cancellation";
 import { keyFactsRows } from "./key-facts";
 import type { FichaModel } from "./model";
 
@@ -59,8 +58,8 @@ export function faqFor(f: FichaModel): FichaFaq[] {
   const fact = (id: string) => facts.find((r) => r.id === id)?.value ?? null;
   const out: FichaFaq[] = [];
 
-  const cancel = cancellationSummary(f.cancellation?.hours, lang);
-  if (cancel) out.push({ id: "cancelacion", q: c.cancelacion, a: cancel });
+  // REQ-10998 (pedido de ficha D3): la cancelación va completa una sola vez (Condiciones) y como etiqueta junto al
+  // precio; ya no se repite como pregunta frecuente.
 
   const dur = fact("duracion");
   if (dur) out.push({ id: "duracion", q: c.duracion, a: c.duracionA(dur) });

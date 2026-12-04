@@ -37,6 +37,20 @@ const SUMMARY = {
   en: { h: (n: number) => `Free cancellation up to ${n} h before departure.`, d: (n: number) => `Free cancellation up to ${n} days before departure.` },
 };
 
+// REQ-10998 (pedido de ficha D3): junto al precio va solo una etiqueta corta; la frase completa queda en «Condiciones».
+const TAG = {
+  es: { h: (n: number) => `Cancelación gratis hasta ${n} h`, d: (n: number) => `Cancelación gratis hasta ${n} días` },
+  en: { h: (n: number) => `Free cancellation up to ${n} h`, d: (n: number) => `Free cancellation up to ${n} days` },
+};
+
+/** Etiqueta corta del mismo plazo, para el panel y la barra; en días desde 72 h cuando es exacto. */
+// REQ-10998
+export function cancellationTag(hours: number | null | undefined, lang: string): string | null {
+  if (typeof hours !== "number" || !Number.isFinite(hours) || hours <= 0) return null;
+  const t = lang === "es" ? TAG.es : TAG.en;
+  return hours >= 72 && hours % 24 === 0 ? t.d(hours / 24) : t.h(hours);
+}
+
 /** El mismo plazo, resumido junto al título; en días desde 72 h cuando es exacto. */
 // REQ-10655
 export function cancellationSummary(hours: number | null | undefined, lang: string): string | null {
