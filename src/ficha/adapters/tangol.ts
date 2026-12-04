@@ -62,7 +62,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
     .map((o) => ({ id: String(o.code), name: typeof o.startTime === "string" ? `${title} · ${o.startTime}` : title, price: null, transferIncluded: null, startTime: typeof o.startTime === "string" ? o.startTime : null }));
   // REQ-10944: precio público y traslado de cada opción desde `TourOption`; sin filas, igual que antes.
   const options: FichaOption[] = i.optionRecords?.length ? optionsWithRecords(sinPrecio, i.optionRecords, title) : sinPrecio;
-  const starts = [...new Set(options.map((o) => o.startTime).filter((s): s is string => !!s))];
+  const starts = [...new Set(options.map((o) => o.startTime).filter((s): s is string => !!s))].sort(); // REQ-11065: «HH:MM» en orden
   const lead = opts.map((o) => num(o.hoursBooking)).filter((n): n is number => n !== null && n > 0);
   const cancel = singleCancellation({ structuredHours: opts.map((o) => num(o.hoursCancelation)), text: r.cancellationPolicy });
   const dif = dificultadDesdeTexto(r.difficulty ?? r.physicalRequirements);

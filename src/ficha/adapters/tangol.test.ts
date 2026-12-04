@@ -28,7 +28,8 @@ describe("REQ-10995 (pedido de ficha D1): el título de Tangol se normaliza sin 
     expect(checkFicha(f).ok).toBe(true);
     expect(f).toMatchObject({ provider: "tangol", externalRef: "43", slug: "glaciar-perito-moreno", section: "experiencias", title: "Glaciar Perito Moreno" });
     expect(f.gallery).toHaveLength(6);
-    expect(f.facts).toMatchObject({ durationMinutes: 480, schedule: "09:00 · 07:15", languages: ["es", "en"], difficulty: 1, ages: { childFrom: 3, childTo: 9 }, season: null });
+    // REQ-11065 (pedido de ficha M1): la hora de salida de los datos clave va en orden (antes «09:00 · 07:15»; en Ushuaia «09:00 · 10:00 · 15:00 · 14:00»).
+    expect(f.facts).toMatchObject({ durationMinutes: 480, schedule: "07:15 · 09:00", languages: ["es", "en"], difficulty: 1, ages: { childFrom: 3, childTo: 9 }, season: null });
     expect(f.includes).toEqual(["Servicio de transporte.", "Guías Español/Inglés.", "Opcional: Navegación frente al Glaciar Perito Moreno."]);
     expect(f.excludes).toHaveLength(4);
     expect(f.whatToBring).toEqual(["Cámara de fotos.", "Ropa de abrigo.", "Lentes de sol.", "Dinero para gastos personales."]);

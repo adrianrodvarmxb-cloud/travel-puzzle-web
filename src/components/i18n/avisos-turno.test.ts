@@ -20,6 +20,8 @@ describe("REQ-11069: avisos uno a la vez y por encima de la barra de reserva", (
 
   it("REQ-11069: los dos avisos llevan `data-aviso` y, con la barra fija en la página (ambas barras con `data-barra-celular`), suben por encima de ella en celular", () => {
     expect(src("src/components/legal/CookiesBanner.tsx")).toContain('data-aviso="cookies"');
+    // En celular el aviso de cookies es compacto (letra chica y menos relleno) para tapar lo menos posible la primera pantalla.
+    expect(src("src/components/legal/CookiesBanner.tsx")).toContain("px-3 py-2.5 text-xs shadow-lg sm:flex-row sm:items-center sm:gap-3 sm:px-4 sm:py-3 sm:text-sm");
     expect(src("src/components/i18n/LanguageSuggestion.tsx")).toContain('data-aviso="idioma"');
     expect(src("src/components/tours/one/TourMobileBar.tsx")).toContain("data-barra-celular");
     expect(src("src/components/ficha/panel/MobileBar.tsx")).toContain("data-barra-celular");
