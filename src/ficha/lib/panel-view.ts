@@ -5,7 +5,7 @@
  * del plan de `panel-plan.ts` (quién cobra y con qué control) y de un contexto que entrega el servidor. Puro: sin I/O,
  * sin banderas (llegan resueltas en `PanelContext`), sin reloj, sin `Intl` (INC-001).
  *
- * - Precio: `local-price.ts` (decisión 32); cancelación resumida junto al precio: `cancellationSummary` (decisión 34).
+ * - Precio: `local-price.ts` (decisión 32); cancelación como etiqueta corta junto al precio: `cancellationTag` (decisión 34; REQ-10998, pedido de ficha D3).
  * - Texto de pago: uno por clave del plan; ningún texto depende del proveedor (INC-020). Reusa los textos ya firmados:
  *   propina (`tours.tipNote`), pago al reservar y en el punto de encuentro (REQ-097) y el plazo único (REQ-10653).
  * - Guía de propina (REQ-10921, paridad REQ-10911): solo en una ficha sin precio y si la ficha la trae, con cualquier control.
@@ -17,7 +17,7 @@ import { translations } from "@/lib/translations";
 import { bookingCopy } from "@/tours/lib/booking-cta";
 import { paidPolicy, paidPolicyConfirmed, type ShownPolicy } from "@/tours/lib/paid-policy";
 import { FREETOUR_PROVIDER } from "./blocks";
-import { cancellationSummary } from "./cancellation";
+import { cancellationTag } from "./cancellation";
 import { milaCta } from "./closing-view";
 import { localPrice, localPriceUrl, type FxTable } from "./local-price";
 import type { FichaLang, FichaModel } from "./model";
@@ -139,7 +139,7 @@ export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): Pane
         }
       : null,
     // REQ-10897: resumen corto de la política real junto al precio: horas resumidas o, si no, el texto real del producto; sin dato, null.
-    cancellation: cancellationSummary(f.cancellation?.hours, f.lang) ?? (f.cancellation?.text?.trim() || null),
+    cancellation: cancellationTag(f.cancellation?.hours, f.lang) ?? (f.cancellation?.text?.trim() || null), // REQ-10998 (D3): etiqueta corta; la completa va en Condiciones
     payment: ((t) => (t ? { key: plan.paymentNote, text: t } : null))(paymentNoteText(plan, f)),
     addToTrip: addToTripView(f, plan, c.cartEnabled),
     advisor: advisorLinkView(f, c),
