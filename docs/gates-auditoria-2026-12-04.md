@@ -17,5 +17,6 @@ Firmados por el PO el 4-12-2026 entre 13:58 y 14:20 CDMX, uno por uno y con opci
 | 11 | Pasos del panel de Cloudflare (Tangol en Transformations, Rate Limiting, Turnstile) | «Yo con tu Chrome (Recomendado)» | REQ-11010, REQ-11005 |
 | 12 | Secretos y variables | «Yo con tu Chrome»: lo automático lo genera el workflow; los valores que solo tiene el PO los carga el agente desde su Chrome, sin escribirlos en el chat ni en el repo | REQ-11019, 11021, 11024, 11039 |
 | 13 | Pasarela de cPanel | «Yo con tu Chrome (Recomendado)», con reserva de prueba que se cancela | REQ-11058 |
+| 14 | Correo verificado (FREETOUR desde enero) | «opción 3 de una vez hagámoslo para todos los proveedores creo que ya estaba avanzado el tema de crear cuenta chécalo» → cuenta obligatoria para reservar en línea con cualquier proveedor (cuentas ya en producción) | REQ-11075 |
 
-Orden de ejecución resultante: ola 1 (seguridad) → plan de KV para firma → ola 7 (caché KV) → olas 2, 3, 4, 5, 6, 8. Los pasos con Chrome se hacen cuando el PO encienda el conector, y al terminar se le recuerda apagarlo.
+Orden de ejecución resultante: ola 1 (seguridad + REQ-11075) → plan de KV para firma → ola 7 (caché KV) → olas 2, 3, 4, 5, 6, 8. Los pasos con Chrome se hacen cuando el PO encienda el conector, y al terminar se le recuerda apagarlo.
