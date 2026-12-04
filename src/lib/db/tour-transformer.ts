@@ -1,4 +1,5 @@
 import { sellerFor } from "@/ficha/lib/operator";
+import { normalizeProviderTitle } from '@/ficha/lib/title-normalize';
 import { publicRating } from "@/ficha/lib/rating-visibility";
 import { Tour, MeetingPoint, CountryWithTranslations, CityWithTranslations, TourAPI, SupportedLanguage } from '@/types';
 import type { TourWithRelations } from './repositories/tour-repository';
@@ -43,7 +44,9 @@ export function transformDBTourToUITour(dbTour: TourWithRelations, language: str
   return {
     id: dbTour.id,
     externalId: dbTour.externalId,
-    title: translation?.title || '',
+    // REQ-10995 (pedido de ficha D1): el título de Tangol se normaliza aquí para la plantilla de hoy (H1 y refetch del
+    // cliente), igual que en el marcado (page-model) y en la plantilla única (adaptador): el name del marcado es el H1.
+    title: String(dbTour.providerId ?? '').toLowerCase() === 'tangol' ? normalizeProviderTitle(translation?.title || '') : translation?.title || '',
     brief: translation?.brief || null,
     description: translation?.description || null,
     destination: cityName,
