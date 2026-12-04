@@ -2,7 +2,7 @@ import { getD1 } from '@/lib/prisma';
 import { cityNamesOf } from '@/taxonomy/lib/text';
 import { cached, cacheKey } from '@/cache/edge';
 import { withRetry } from '@/tours/lib/d1-load';
-import { toEntry, CATALOG_SHAPE, type CatalogEntry } from './lib/query';
+import { toEntry, CATALOG_SHAPE, CATALOG_VERSION, type CatalogEntry } from './lib/query';
 import { catalogClassifier, catalogFacets } from '@/taxonomy/lib/publish';
 import { DEFAULT_DICTIONARY, DEFAULT_MAPPINGS } from '@/taxonomy/data';
 
@@ -22,7 +22,7 @@ WHERE t.isActive = 1`;
 export function loadCatalog(language: string): Promise<CatalogEntry[]> {
   // REQ-058: la firma de forma invalida la caché cuando cambian los campos del índice
   // T4: v3 agrega el formato de la taxonomía a cada entrada (lo usa /tours solo con TAXONOMY_FILTERS_ENABLED).
-  return cached(cacheKey('catalog', { language, v: 6, shape: CATALOG_SHAPE }) /* REQ-1250: v4 = Tour / Visita guiada / Caminata; REQ-1260: v5 = cat. 8 por su tipo real; REQ-1421/1422: v6 = temas y atributos */, { ttlSec: 1800, staleSec: 86400 }, () =>
+  return cached(cacheKey('catalog', { language, v: CATALOG_VERSION, shape: CATALOG_SHAPE }) /* REQ-10993: v7 = fechas en una cadena (historial en CATALOG_VERSION) */, { ttlSec: 1800, staleSec: 86400 }, () =>
     withRetry(async () => {
       const db = getD1() as unknown as { prepare(s: string): { bind(...v: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }> } } };
       const { results } = await db.prepare(SQL).bind(language).all();
