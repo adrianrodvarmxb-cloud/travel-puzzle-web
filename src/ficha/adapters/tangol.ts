@@ -7,6 +7,8 @@
  */
 import type { FichaLang, FichaModel, FichaOption } from "../lib/model";
 import { optionsWithRecords, type TourOptionRecord } from "../lib/option-records";
+import { normalizeProviderTitle } from "../lib/title-normalize";
+import { effortLine } from "../lib/effort-line";
 import type { TaxonomyBlock } from "@/taxonomy/lib/block";
 import type { FichaMapView } from "@/map/lib/city-pin";
 import { publicRating } from "../lib/rating-visibility";
@@ -53,11 +55,12 @@ export function tangolToFicha(i: TangolInput): FichaModel {
   const r = i.row;
   const { rating, reviews } = publicRating(r.providerId, num(r.rating), r.reviewsNumber ?? 0);
   const opts = rules(r.availabilityRules);
+  const title = normalizeProviderTitle(htmlToText(i.translation.title)); // REQ-10995 (pedido de ficha D1)
   const sinPrecio: FichaOption[] = opts
     .filter((o) => typeof o.code === "string" || typeof o.code === "number")
-    .map((o) => ({ id: String(o.code), name: typeof o.startTime === "string" ? `${i.translation.title} · ${o.startTime}` : i.translation.title, price: null, transferIncluded: null, startTime: typeof o.startTime === "string" ? o.startTime : null }));
+    .map((o) => ({ id: String(o.code), name: typeof o.startTime === "string" ? `${title} · ${o.startTime}` : title, price: null, transferIncluded: null, startTime: typeof o.startTime === "string" ? o.startTime : null }));
   // REQ-10944: precio público y traslado de cada opción desde `TourOption`; sin filas, igual que antes.
-  const options: FichaOption[] = i.optionRecords?.length ? optionsWithRecords(sinPrecio, i.optionRecords, htmlToText(i.translation.title)) : sinPrecio;
+  const options: FichaOption[] = i.optionRecords?.length ? optionsWithRecords(sinPrecio, i.optionRecords, title) : sinPrecio;
   const starts = [...new Set(options.map((o) => o.startTime).filter((s): s is string => !!s))];
   const lead = opts.map((o) => num(o.hoursBooking)).filter((n): n is number => n !== null && n > 0);
   const cancel = singleCancellation({ structuredHours: opts.map((o) => num(o.hoursCancelation)), text: r.cancellationPolicy });
@@ -72,7 +75,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
     providerId: r.providerId ?? TANGOL, // REQ-10889
     country: i.country, city: i.city,
     gallery: (gallery.length ? gallery : r.titleImageURL ? [r.titleImageURL] : []).map((url) => ({ url, alt: null })),
-    title: htmlToText(i.translation.title),
+    title, // REQ-10995 (pedido de ficha D1)
     rating: rating === null && reviews === 0 ? null : { value: rating, count: reviews, favorite: isTravelerFavorite({ rating, reviews }) },
     taxonomy: i.taxonomy,
     facts: {
@@ -97,7 +100,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
     // REQ-10881 (ola 12): el traslado como adicional, solo cuando las opciones traen precio y dato de traslado (REQ-10944: desde `TourOption`).
     addons: [transferAddonFromOptions(options, i.lang)].filter((a): a is NonNullable<typeof a> => a !== null),
     whatToBring: htmlToLines(r.whatToBring),
-    requirements: htmlToLines(r.physicalRequirements),
+    requirements: effortLine(htmlToLines(r.physicalRequirements), i.lang), // REQ-10996 (pedido de ficha D4)
     cancellation: cancel.hours === null && !cancel.text ? null : cancel,
     notes: htmlToLines(r.providerNotes),
     operator: operatorLine(r.providerId, r.providerTitle),

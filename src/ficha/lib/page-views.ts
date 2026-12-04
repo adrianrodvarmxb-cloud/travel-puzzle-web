@@ -30,7 +30,7 @@ import type { FxTable } from "./local-price";
 import type { FichaModel } from "./model";
 import { panelPlan, type PanelFlags, type PanelPlan } from "./panel-plan";
 import { panelView, type PanelView } from "./panel-view";
-import { includesView, meetingView, optionCards, practicalText, type IncludesView, type MeetingView, type OptionCard } from "./practical-view";
+import { includesView, meetingView, optionCards, optionsHeading, practicalText, type IncludesView, type MeetingView, type OptionCard } from "./practical-view";
 import { addonCards, type AddonCard } from "./addons";
 import type { FichaPrefill } from "./prefill";
 import { taxonomyChips, type TaxonomyChip } from "./taxonomy-view";
@@ -123,6 +123,7 @@ export function transportCardsFrom(items: ReadonlyArray<{ id: string; path: stri
 export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): FichaViews {
   const { f, flags } = i;
   const lang = f.lang;
+  const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency }); // REQ-10879
   return {
     migas: { items: fichaCrumbs({ country: f.country, city: f.city, title: f.title, lang }) },
     galeria: { layout: galleryLayout(f.gallery), title: f.title },
@@ -139,8 +140,8 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
       text: { heading: practicalText("puntoDeEncuentro", lang), directions: practicalText("comoLlegar", lang), zone: practicalText("zona", lang), zoneNote: practicalText("zonaNota", lang) },
     },
     opciones: {
-      cards: optionCards(f.options, lang, { localCurrency: !!flags.localCurrency }), // REQ-10879
-      heading: practicalText("opciones", lang),
+      cards: optionCardsView,
+      heading: optionsHeading(optionCardsView, lang), // REQ-10997 (pedido de ficha D2/F7)
       addons: flags.addons ? addonCards(f.addons ?? [], lang, { localCurrency: !!flags.localCurrency, today: i.today }) : [], // REQ-10881, REQ-10882
     },
     "antes-de-ir": {

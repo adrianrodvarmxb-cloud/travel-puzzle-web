@@ -211,7 +211,7 @@ describe("REQ-10783: HTML del proveedor", () => {
     expect(v.beforeYouGo?.items).toEqual(expect.arrayContaining([
       { key: "whatToBring", text: "Cámara de fotos.\nRopa de abrigo." },
       { key: "difficulty", text: "Bajo." },
-      { key: "providerNotes", text: "*El pick up se realiza solo desde hoteles del centro." },
+      { key: "providerNotes", text: "El pick up se realiza solo desde hoteles del centro." }, // REQ-10996 (pedido de ficha D4): sin la marca «*» del proveedor
     ]));
     expect(JSON.stringify(v)).not.toMatch(/<p>|&nbsp;/);
   });

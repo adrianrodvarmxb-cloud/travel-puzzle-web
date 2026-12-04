@@ -41,6 +41,17 @@ describe("REQ-099: titles y H1 por página", () => {
     expect(paid.meta.title).toBe("Xochimilco en trajinera – Tour en Ciudad de México | Travel Puzzle");
   });
 
+  it("REQ-10995 (pedido de ficha D1): un tour de Tangol en Mayúsculas Por Palabra sale normalizado en H1, <title>, migas y marcado; otro proveedor no cambia", () => {
+    const raw = { ...cdmx.city.paidTours[0], title: "Navegacion Canal Beagle E Isla De Los Lobos", providerId: "tangol" };
+    const p = tourPage({ country: cdmx.country, city: cdmx.city, tour: raw, siteUrl: site, lang: "es" });
+    expect(p.heading.h1).toBe("Navegación Canal Beagle e Isla de los Lobos");
+    expect(p.meta.title.startsWith("Navegación Canal Beagle e Isla de los Lobos")).toBe(true);
+    expect(JSON.stringify(p.jsonLd)).toContain("Navegación Canal Beagle e Isla de los Lobos");
+    expect(JSON.stringify(p.jsonLd)).not.toContain("Navegacion Canal Beagle E Isla");
+    const other = tourPage({ country: cdmx.country, city: cdmx.city, tour: { ...raw, providerId: "freetour" }, siteUrl: site, lang: "es" });
+    expect(other.heading.h1).toBe("Navegacion Canal Beagle E Isla De Los Lobos");
+  });
+
   it("REQ-099: ningún title se repite entre las páginas generadas", () => {
     const pages = [
       { url: "/la-primera-pieza", title: primeraPiezaPage(tree, site).meta.title },

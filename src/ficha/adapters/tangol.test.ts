@@ -15,6 +15,14 @@ const base = (): TangolInput => ({
 });
 
 describe("REQ-10777: Tangol → modelo de la ficha", () => {
+
+describe("REQ-10995 (pedido de ficha D1): el título de Tangol se normaliza sin reescribirlo", () => {
+  it("REQ-10995: «Navegacion Canal Beagle E Isla De Los Lobos» sale «Navegación Canal Beagle e Isla de los Lobos» (también en <title>, que lee el mismo campo)", () => {
+    const f = tangolToFicha({ ...base(), translation: { ...base().translation, title: "Navegacion Canal Beagle E Isla De Los Lobos" } });
+    expect(f.title).toBe("Navegación Canal Beagle e Isla de los Lobos");
+    expect(f.options.every((o) => !o.name.startsWith("Navegacion "))).toBe(true);
+  });
+});
   it("REQ-10777: el fixture real pasa el esquema y llena los bloques con dato; sin dato queda null o vacío (nunca N/D)", () => {
     const f = tangolToFicha(base());
     expect(checkFicha(f).ok).toBe(true);
@@ -24,8 +32,8 @@ describe("REQ-10777: Tangol → modelo de la ficha", () => {
     expect(f.includes).toEqual(["Servicio de transporte.", "Guías Español/Inglés.", "Opcional: Navegación frente al Glaciar Perito Moreno."]);
     expect(f.excludes).toHaveLength(4);
     expect(f.whatToBring).toEqual(["Cámara de fotos.", "Ropa de abrigo.", "Lentes de sol.", "Dinero para gastos personales."]);
-    expect(f.requirements).toEqual(["Bajo."]);
-    expect(f.notes[0]).toMatch(/^\*El pick up/);
+    expect(f.requirements).toEqual(["Esfuerzo físico: bajo"]); // REQ-10996 (pedido de ficha D4)
+    expect(f.notes[0]).toMatch(/^El pick up/); // REQ-10996 (D4): sin la marca «*» del proveedor
     expect(f.price).toEqual({ amount: 98, currency: "USD", per: "person" });
     expect(f.options.map((o) => o.id)).toEqual(["38", "53673"]);
     expect(f.highlights).toEqual([]); expect(f.itinerary).toEqual([]); expect(f.brief).toMatch(/^La excursión al Glaciar/);

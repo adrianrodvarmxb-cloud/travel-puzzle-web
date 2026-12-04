@@ -47,6 +47,8 @@ export function meetingView(m: FichaMeeting): MeetingView | null {
 export interface OptionCard {
   id: string;
   name: string;
+  /** REQ-10997 (pedido de ficha D2/F7): salidas de la opción como etiquetas («09:00 · 10:00…»); vacío si no hay hora. */
+  startTimes: string[];
   /** Precio en la moneda del proveedor, igual para todos (el HTML va en caché, REQ-3318). */
   priceLabel: string | null;
   /** REQ-10879: ruta para que el navegador pida el precio en la moneda del visitante; null = no se pide. */
@@ -72,28 +74,53 @@ const OPTION_COPY: Record<FichaLang, OptionCopy> = {
  * cada opción con precio lleva `localUrl` para que el navegador pida su precio local a `/api/precio-local`, como el
  * panel (REQ-10874); sin precio no hay nada que convertir.
  */
-// REQ-10830 REQ-10879
+// REQ-10997: el nombre de una opción de Tangol es «Título · HH:MM»; para agrupar se quita la hora del final.
+const TIME_SUFFIX = /\s*[·\-–]\s*\d{1,2}:\d{2}\s*(?:hs?)?$/i;
+const baseName = (name: string) => name.replace(TIME_SUFFIX, "").trim();
+
+// REQ-10830 REQ-10879 REQ-10997
 export function optionCards(options: FichaOption[], lang: FichaLang, opts: { localCurrency?: boolean } = {}): OptionCard[] {
   if (options.length <= 1) return [];
   const c = OPTION_COPY[lang] ?? OPTION_COPY.es;
-  return options
+  const cards: OptionCard[] = options
     .filter((o) => o.name.trim() !== "")
     .map((o) => ({
       id: o.id,
       name: o.name.trim(),
+      startTimes: o.startTime?.trim() ? [o.startTime.trim()] : [],
       priceLabel: o.price && o.price.amount > 0 ? `${formatAmount(o.price.amount, o.price.currency, lang)} ${c.per[o.price.per]}` : null,
       localUrl: opts.localCurrency && o.price && o.price.amount > 0 ? localPriceUrl(o.price, lang) : null, // REQ-10879
       transfer: o.transferIncluded === null ? null : o.transferIncluded ? c.withTransfer : c.withoutTransfer,
       startTime: o.startTime?.trim() || null,
     }));
+  // REQ-10997 (pedido de ficha D2/F7): opciones que solo cambian de hora (mismo nombre base, precio y traslado) se
+  // juntan en una tarjeta con las salidas como etiquetas, sin repetir la hora en el nombre.
+  const groups = new Map<string, OptionCard>();
+  for (const card of cards) {
+    const name = baseName(card.name);
+    const key = `${name}\u0000${card.priceLabel ?? ""}\u0000${card.transfer ?? ""}`;
+    const g = groups.get(key);
+    if (!g) { groups.set(key, { ...card, name, startTimes: [...card.startTimes] }); continue; }
+    for (const t of card.startTimes) if (!g.startTimes.includes(t)) g.startTimes.push(t);
+  }
+  const grouped = [...groups.values()].map((g) => ({ ...g, startTimes: [...g.startTimes].sort(), startTime: g.startTimes.length === 1 ? g.startTimes[0] : null }));
+  if (grouped.length === 1 && grouped[0].startTimes.length <= 1) return [];
+  return grouped;
 }
 
-type PracticalHeading = "incluye" | "noIncluye" | "puntoDeEncuentro" | "opciones" | "comoLlegar" | "zona" | "zonaNota";
+/** REQ-10997 (F7): con una sola tarjeta de salidas el bloque se llama «Horarios de salida»; si no, «Opciones y precios». */
+// REQ-10997
+export function optionsHeading(cards: OptionCard[], lang: FichaLang): string {
+  return cards.length === 1 && cards[0].startTimes.length > 1 ? practicalText("horarios", lang) : practicalText("opciones", lang);
+}
+
+type PracticalHeading = "incluye" | "noIncluye" | "puntoDeEncuentro" | "opciones" | "horarios" | "comoLlegar" | "zona" | "zonaNota";
 const HEADINGS: Record<PracticalHeading, Record<FichaLang, string>> = {
   incluye: { es: "Incluye", en: "Included", pt: "Inclui", fr: "Inclus", de: "Inklusive", it: "Incluso" },
   noIncluye: { es: "No incluye", en: "Not included", pt: "Não inclui", fr: "Non inclus", de: "Nicht inklusive", it: "Non incluso" },
   puntoDeEncuentro: { es: "Punto de encuentro", en: "Meeting point", pt: "Ponto de encontro", fr: "Point de rendez-vous", de: "Treffpunkt", it: "Punto d'incontro" },
   opciones: { es: "Opciones y precios", en: "Options and prices", pt: "Opções e preços", fr: "Options et prix", de: "Optionen und Preise", it: "Opzioni e prezzi" },
+  horarios: { es: "Horarios de salida", en: "Departure times", pt: "Horários de saída", fr: "Horaires de départ", de: "Abfahrtszeiten", it: "Orari di partenza" }, // REQ-10997
   comoLlegar: { es: "Cómo llegar", en: "Get directions", pt: "Como chegar", fr: "Itinéraire", de: "Route", it: "Indicazioni" },
   zona: { es: "Zona aproximada", en: "Approximate area", pt: "Área aproximada", fr: "Zone approximative", de: "Ungefähres Gebiet", it: "Zona approssimativa" },
   zonaNota: { es: "el punto exacto se confirma al reservar.", en: "the exact point is confirmed when you book.", pt: "o ponto exato é confirmado na reserva.", fr: "le point exact est confirmé à la réservation.", de: "der genaue Ort wird bei der Buchung bestätigt.", it: "il punto esatto viene confermato alla prenotazione." },
