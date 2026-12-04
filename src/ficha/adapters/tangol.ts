@@ -18,6 +18,7 @@ import { transferAddonFromOptions } from "../lib/addons";
 import { isTravelerFavorite } from "@/tours/lib/favorite";
 import { dificultadDesdeTexto } from "@/taxonomy/lib/difficulty";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
+import { multilineText } from "../lib/meeting-groups";
 
 export const TANGOL = "tangol";
 
@@ -95,6 +96,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
     meeting: i.map?.kind === "exact" ? { kind: "exact", lat: i.map.lat, lng: i.map.lng, title: meetingTitle }
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }
       : { kind: "none", title: meetingTitle },
+    meetingText: multilineText(r.meetingPoint?.title), // REQ-11071 (pedido de ficha C3)
     price: price !== null && price > 0 && r.priceCurrency ? { amount: price, currency: r.priceCurrency, per: "person" } : null,
     options: options.length > 1 ? options : [],
     // REQ-10881 (ola 12): el traslado como adicional, solo cuando las opciones traen precio y dato de traslado (REQ-10944: desde `TourOption`).

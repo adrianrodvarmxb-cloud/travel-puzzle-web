@@ -142,7 +142,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
     itinerario: { days: itineraryDays(f.itinerary, lang), heading: contentHeading("itinerario", lang) },
     incluye: { view: includesView(f.includes, f.excludes), headings: { incluye: practicalText("incluye", lang), noIncluye: practicalText("noIncluye", lang) } },
     "punto-de-encuentro": {
-      view: meetingView(f.meeting),
+      view: meetingView(f.meeting, f.meetingText ?? null), // REQ-11071 (pedido de ficha C3)
       text: { heading: practicalText("puntoDeEncuentro", lang), directions: practicalText("comoLlegar", lang), zone: practicalText("zona", lang), zoneNote: practicalText("zonaNota", lang) },
     },
     opciones: {
