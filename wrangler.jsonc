@@ -114,7 +114,7 @@
     // común, un proveedor por bandera: "false" = la ficha de hoy; "preview" = la plantilla nueva solo en versiones sin tráfico
     // (*.workers.dev, localhost: humo del PR y revisión visual del PO), producción como hoy; "true" = en producción.
     // Regreso: "false" (no toca datos). FREETOUR solo tras la revisión de cumplimiento; viajes y Big Bus después de Tangol.
-    "FICHA_UNICA_TANGOL_ENABLED": "preview", // 22-11-2026 (constructora, REQ-10859): humo del PR con la plantilla montada en preview; producción sin cambio
+    "FICHA_UNICA_TANGOL_ENABLED": "true", // 4-12-2026 (sesión viva Fable, REQ-10999; orden B del PO tras D1–D5 corregidos: #882, #883): plantilla única en producción para Tangol. Antes "preview" (22-11-2026, REQ-10859). Regreso: "preview"
     "FICHA_UNICA_FREETOUR_ENABLED": "false",
     "FICHA_UNICA_TRIP_ENABLED": "preview", // 24-11-2026 (constructora Fable, REQ-10870): viajes de agencia y Big Bus con la plantilla única en preview; producción sin cambio
     // Ficha única, ola 8 «Paso de reserva único» (plan §7; decisión 7 = B REQ-10586; REQ-10635; firmas REQ-10766 y REQ-10775;
