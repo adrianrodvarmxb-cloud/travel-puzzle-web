@@ -10,7 +10,13 @@ const help = (lang: "es" | "en", id: string) => faqTopics(lang).flatMap((t) => t
 describe("REQ-10822: preguntas frecuentes de la ficha, por regla y solo con datos reales (REQ-10630)", () => {
   it("REQ-10822: la ficha de ejemplo arma preguntas de cancelación, duración, punto de encuentro, idioma, qué llevar, niños y pago", () => {
     const ids = faqFor(fichaEjemplo()).map((q) => q.id);
-    expect(ids).toEqual(["cancelacion", "duracion", "punto-de-encuentro", "idioma", "que-llevar", "ninos", "pago", "llegar-tarde"]);
+    expect(ids).toEqual(["duracion", "punto-de-encuentro", "idioma", "que-llevar", "ninos", "pago", "llegar-tarde"]); // REQ-10998: sin «cancelación» (ya está completa en Condiciones)
+  });
+
+  it("REQ-10998 (pedido de ficha D3): la cancelación va completa UNA vez (Condiciones) y no se repite como pregunta frecuente", () => {
+    const f = fichaEjemplo();
+    expect(f.cancellation?.hours).toBeTruthy();
+    expect(faqFor(f).some((q) => q.id === "cancelacion" || /cancel/i.test(q.q))).toBe(false);
   });
 
   it("REQ-10822: sin dato no hay pregunta; nunca «N/D»", () => {
@@ -48,7 +54,7 @@ describe("REQ-10822: preguntas frecuentes de la ficha, por regla y solo con dato
     const f = fichaEjemplo(); f.lang = "en";
     const en = faqFor(f);
     expect(en.find((q) => q.id === "pago")!.a).toBe(help("en", "pago").a);
-    expect(en.find((q) => q.id === "cancelacion")!.a).toBe("Free cancellation up to 48 h before departure.");
+    expect(en.find((q) => q.id === "cancelacion")).toBeUndefined(); // REQ-10998 (pedido de ficha D3)
   });
 
   it("REQ-10822: un free tour usa el texto de propina de /ayuda en lugar del de pago", () => {

@@ -69,7 +69,7 @@ describe("REQ-10826: página, Mila, correo, reserva y buscador dan el mismo dato
     expect(email.common.duration).toBe("8 h");
     expect(email.common.duration).toBe(page.common.duration);
     expect(mila.view.duration).toBe(page.common.duration);
-    expect(email.common.cancellation).toBe(page.faq.find((q) => q.id === "cancelacion")!.a);
+    expect(email.common.cancellation).toBe(page.common.cancellation); // REQ-10998 (D3): la FAQ ya no repite la cancelación; la fuente común sigue siendo la misma
     expect(mila.view.cancellation).toBe(email.common.cancellation);
     expect(email.operatorLine).toBe("Servicio operado en destino por: Tangol Tours");
   });
