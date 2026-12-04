@@ -34,3 +34,15 @@ describe("REQ-10910: barra fija en celular para viajes", () => {
     expect(renderToStaticMarkup(createElement(MobileBar, { view: null }))).toBe("");
   });
 });
+
+describe("REQ-11074 (pedido de ficha F2): el mismo precio «desde» en celular y en escritorio", () => {
+  it("REQ-11074: la barra de celular lleva exactamente el precio del panel de escritorio (misma cifra, misma regla), con la misma fuente", () => {
+    for (const p of [panel(), panel({ price: { amount: 52, currency: "USD", per: "person" } }), panel({ price: { amount: 87, currency: "GBP", per: "person" } })]) {
+      expect(mobileBarView(p, "es")?.priceText).toBe(p.price?.text ?? null);
+      expect(mobileBarView(p, "es")?.localUrl).toBe(p.price?.localUrl ?? null);
+    }
+    const bar = renderToStaticMarkup(createElement(MobileBar, { view: mobileBarView(panel(), "es") }));
+    expect(bar).toMatch(/data-barra-precio(="true")? class="font-display/);
+    expect(bar).not.toMatch(/font-(mono|data)/);
+  });
+});
