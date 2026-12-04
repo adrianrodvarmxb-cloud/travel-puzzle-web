@@ -6,6 +6,7 @@
  */
 import type { FichaLang, FichaMeeting, FichaOption } from "./model";
 import { formatAmount, localPriceUrl } from "./local-price";
+import { meetingGroups, type MeetingGroup } from "./meeting-groups";
 
 const clean = (items: string[]) => [...new Set(items.map((s) => s.trim()).filter(Boolean))];
 
@@ -20,10 +21,12 @@ export function includesView(includes: string[], excludes: string[]): IncludesVi
   return { includes: inc, excludes: exc, columns };
 }
 
+/** REQ-11071: con texto de varios renglones (por temporada), la lista en grupos; si no, no viene. */
+type MeetingExtra = { groups?: MeetingGroup[] };
 export type MeetingView =
-  | { kind: "exact"; lat: number; lng: number; title: string | null; directionsUrl: string }
-  | { kind: "zone"; lat: number; lng: number; radiusM: number; title: string | null }
-  | { kind: "text"; title: string };
+  | ({ kind: "exact"; lat: number; lng: number; title: string | null; directionsUrl: string } & MeetingExtra)
+  | ({ kind: "zone"; lat: number; lng: number; radiusM: number; title: string | null } & MeetingExtra)
+  | ({ kind: "text"; title: string } & MeetingExtra);
 
 const validCoord = (lat: number, lng: number) =>
   Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0);
@@ -32,16 +35,18 @@ const validCoord = (lat: number, lng: number) =>
  * Bloque 11: punto exacto → mapa y «Cómo llegar»; zona → círculo sin botón (decisión 28); sin coordenadas válidas,
  * solo el texto del punto si lo hay; sin nada, null (el bloque no sale). Nunca un centro inventado (0,0).
  */
-// REQ-10829
-export function meetingView(m: FichaMeeting): MeetingView | null {
+// REQ-10829 REQ-11071
+export function meetingView(m: FichaMeeting, text?: string | null): MeetingView | null {
   const title = m.title?.trim() || null;
+  const groups = meetingGroups(text);
+  const extra: MeetingExtra = groups ? { groups } : {}; // REQ-11071 (pedido de ficha C3)
   if (m.kind === "exact" && validCoord(m.lat, m.lng)) {
-    return { kind: "exact", lat: m.lat, lng: m.lng, title, directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}` };
+    return { kind: "exact", lat: m.lat, lng: m.lng, title, directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}`, ...extra };
   }
   if (m.kind === "zone" && validCoord(m.lat, m.lng) && m.radiusM > 0) {
-    return { kind: "zone", lat: m.lat, lng: m.lng, radiusM: m.radiusM, title };
+    return { kind: "zone", lat: m.lat, lng: m.lng, radiusM: m.radiusM, title, ...extra };
   }
-  return title ? { kind: "text", title } : null;
+  return title ? { kind: "text", title, ...extra } : null;
 }
 
 export interface OptionCard {

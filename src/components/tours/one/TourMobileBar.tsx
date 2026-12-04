@@ -20,7 +20,7 @@ export function TourMobileBar({ tour, mode, whatsapp, onAdvisorClick, priceLabel
   const label = priceLabel && tour.price > 0 && priceLabel.amount === tour.price ? priceLabel : null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0A1330]/95 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 backdrop-blur lg:hidden">
+    <div data-barra-celular className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0A1330]/95 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 backdrop-blur lg:hidden">
       <div className="mx-auto flex max-w-xl items-center justify-between gap-4">
         <div className="min-w-0">
           <p className={`font-display truncate text-lg font-bold leading-tight ${tour.price === 0 ? 'text-free' : 'text-white'}`}>{label ? label.main : priceText(tour.price, tour.currency, t('tours.free'))}</p>

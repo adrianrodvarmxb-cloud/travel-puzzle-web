@@ -150,6 +150,8 @@ export interface FichaModel {
   excludes: string[];
   // 11 Punto de encuentro
   meeting: FichaMeeting;
+  /** REQ-11071 (pedido de ficha C3): el texto del punto de encuentro con sus renglones (por temporada); opcional. */
+  meetingText?: string | null;
   // 12 Opciones y precios
   price: FichaPrice | null;
   options: FichaOption[];

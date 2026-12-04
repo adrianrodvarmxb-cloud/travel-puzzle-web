@@ -45,6 +45,7 @@ export const fichaSchema = z.object({
     z.object({ kind: z.literal("zone"), lat, lng, radiusM: z.number().positive(), title: z.string().nullable() }),
     z.object({ kind: z.literal("none"), title: z.string().nullable() }),
   ]),
+  meetingText: z.string().nullable().optional(), // REQ-11071 (pedido de ficha C3)
   price: price.nullable(),
   options: z.array(z.object({ id: z.string().min(1), name: z.string().min(1), price: price.nullable(), transferIncluded: z.boolean().nullable(), startTime: z.string().nullable() })),
   providerId: z.string().nullable().optional(), // REQ-10889
