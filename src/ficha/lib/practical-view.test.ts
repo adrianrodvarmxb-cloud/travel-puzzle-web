@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { includesView, meetingView, optionCards, practicalText } from "./practical-view";
+import { includesView, meetingView, optionCards, optionsHeading, practicalText } from "./practical-view";
 import type { FichaOption } from "./model";
 
 const opt = (id: string, extra: Partial<FichaOption> = {}): FichaOption => ({ id, name: `Opción ${id}`, price: null, transferIncluded: null, startTime: null, ...extra });
@@ -31,7 +31,7 @@ describe("Ficha única, bloques 10–12 (lógica)", () => {
       opt("c"),
     ], "es");
     expect(cards).toHaveLength(3);
-    expect(cards[0]).toEqual({ id: "a", name: "Opción a", priceLabel: "MXN $1,782 por persona", localUrl: null, transfer: "Con traslado", startTime: "09:00" });
+    expect(cards[0]).toEqual({ id: "a", name: "Opción a", priceLabel: "MXN $1,782 por persona", localUrl: null, transfer: "Con traslado", startTime: "09:00", startTimes: ["09:00"] });
     expect(cards[1].priceLabel).toBeNull();
     expect(cards[1].transfer).toBe("Sin traslado");
     expect(cards[2].transfer).toBeNull();
@@ -51,6 +51,40 @@ describe("Ficha única, bloques 10–12 (lógica)", () => {
     expect(on[2].localUrl).toBe("/api/precio-local?amount=85&currency=EUR&per=group&lang=en");
     expect(optionCards(opts, "en", { localCurrency: false }).every((c) => c.localUrl === null)).toBe(true);
     expect(optionCards(opts, "en").every((c) => c.localUrl === null)).toBe(true);
+  });
+
+  it("REQ-10997 (pedido de ficha D2/F7): opciones que solo cambian de hora se juntan en UNA tarjeta con las salidas como etiquetas, sin repetir la hora en el nombre", () => {
+    const t = "Navegación Canal Beagle e Isla de los Lobos";
+    const cards = optionCards([
+      opt("68", { name: `${t} · 09:00`, startTime: "09:00" }),
+      opt("3786", { name: `${t} · 10:00`, startTime: "10:00" }),
+      opt("3787", { name: `${t} · 15:00`, startTime: "15:00" }),
+      opt("69", { name: `${t} · 14:00`, startTime: "14:00" }),
+    ], "es");
+    expect(cards).toHaveLength(1);
+    expect(cards[0].name).toBe(t);
+    expect(cards[0].startTimes).toEqual(["09:00", "10:00", "14:00", "15:00"]);
+    expect(cards[0].startTime).toBeNull();
+    expect(cards[0].priceLabel).toBeNull();
+    // Con precio igual en todas, una tarjeta con ese precio; con precios distintos, siguen aparte.
+    const mismo = optionCards([
+      opt("a", { name: `${t} · 09:00`, startTime: "09:00", price: { amount: 111, currency: "USD", per: "person" } }),
+      opt("b", { name: `${t} · 15:00`, startTime: "15:00", price: { amount: 111, currency: "USD", per: "person" } }),
+    ], "es");
+    expect(mismo).toHaveLength(1);
+    expect(mismo[0].priceLabel).toBe("USD $111 por persona");
+    const distinto = optionCards([
+      opt("a", { name: `${t} · 09:00`, startTime: "09:00", price: { amount: 111, currency: "USD", per: "person" } }),
+      opt("b", { name: `${t} · 15:00`, startTime: "15:00", price: { amount: 130, currency: "USD", per: "person" } }),
+    ], "es");
+    expect(distinto).toHaveLength(2);
+    expect(distinto.map((c) => c.startTimes)).toEqual([["09:00"], ["15:00"]]);
+    // Opciones con nombre distinto no se mezclan; una sola opción sigue sin tarjeta.
+    expect(optionCards([opt("a", { name: "Con traslado" }), opt("b", { name: "Sin traslado" })], "es")).toHaveLength(2);
+    expect(optionCards([opt("a", { name: `${t} · 09:00`, startTime: "09:00" })], "es")).toEqual([]);
+    expect(optionsHeading(cards, "es")).toBe("Horarios de salida");
+    expect(optionsHeading(distinto, "es")).toBe("Opciones y precios");
+    expect(optionsHeading(cards, "en")).toBe("Departure times");
   });
 
   it("REQ-10828 REQ-10829 REQ-10830: textos en cada idioma, español por defecto", () => {
