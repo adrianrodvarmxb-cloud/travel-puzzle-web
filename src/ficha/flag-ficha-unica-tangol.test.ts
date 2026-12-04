@@ -5,7 +5,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { fichaUnicaOn } from "./lib/flags";
 
-const vars = (JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/\/\/[^\n"]*$/gm, "")) as { vars: Record<string, string> }).vars;
+const wrangler = readFileSync("wrangler.jsonc", "utf8");
+const valor = (name: string) => wrangler.match(new RegExp(`"${name}":\\s*"([^"]*)"`))?.[1];
+const vars: Record<string, string | undefined> = {
+  FICHA_UNICA_TANGOL_ENABLED: valor("FICHA_UNICA_TANGOL_ENABLED"),
+  FICHA_UNICA_FREETOUR_ENABLED: valor("FICHA_UNICA_FREETOUR_ENABLED"),
+  FICHA_UNICA_TRIP_ENABLED: valor("FICHA_UNICA_TRIP_ENABLED"),
+};
 
 describe("REQ-10999: la plantilla única de Tangol encendida en producción", () => {
   it("REQ-10999: wrangler.jsonc trae FICHA_UNICA_TANGOL_ENABLED = \"true\" y FREETOUR sigue en \"false\"", () => {
