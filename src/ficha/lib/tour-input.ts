@@ -14,6 +14,7 @@
  * Puro: sin Prisma, sin `fetch`, sin `process.env` (banderas y clasificador llegan por parámetro).
  */
 import { tangolToFicha, TANGOL, type TangolInput, type TangolRow } from "../adapters/tangol";
+import type { TourOptionRecord } from "./option-records";
 import { freetourToFicha, FREETOUR, type FreetourInput, type FreetourRow } from "../adapters/freetour";
 import type { FichaLang, FichaModel } from "./model";
 import { taxonomyBlock, taxonomyBlockEnabled } from "@/taxonomy/lib/block";
@@ -44,6 +45,8 @@ export interface TourFichaSource {
   tour: TourRowWithRelations;
   /** Columnas 0031/0032 leídas por SQL (`PRACTICAL_COLUMNS`); null si la base falló o la migración no está. */
   practical: Record<string, unknown> | null;
+  /** REQ-10944: filas de `TourOption` (0036) leídas por SQL; sin ellas (o sin la migración) las opciones van sin precio. */
+  options?: readonly TourOptionRecord[] | null;
 }
 
 export interface TourFichaOptions {
@@ -61,8 +64,8 @@ export interface TourFichaOptions {
 
 /** Junta la fila con la fila práctica (la práctica manda en lo que trae). */
 // REQ-10843
-export function tourFichaSource(tour: TourRowWithRelations, practical: Record<string, unknown> | null): TourFichaSource {
-  return { tour, practical };
+export function tourFichaSource(tour: TourRowWithRelations, practical: Record<string, unknown> | null, options: readonly TourOptionRecord[] | null = null): TourFichaSource {
+  return { tour, practical, options };
 }
 
 /** Ruta pública de la ficha, la misma de las tarjetas (`tourPath`); null si falta el slug del tour o de la ciudad. */
@@ -124,7 +127,7 @@ export function tourFichaInput(s: TourFichaSource, o: TourFichaOptions): TangolI
     childAgeTo: num(p.childAgeTo),
   };
   const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;
-  return { row, ...commonInput(s, o, providerId, languages) };
+  return { row, ...commonInput(s, o, providerId, languages), optionRecords: s.options ?? [] }; // REQ-10944
 }
 
 /**
