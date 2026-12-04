@@ -15,6 +15,7 @@ import { tourPage } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
 import { destinosLanguage, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import type { SupportedLanguage } from '@/types';
+import { normalizeProviderTitle } from '@/ficha/lib/title-normalize';
 import { loadTourDetailProps } from '@/tours/detail-props';
 import { isTravelerFavorite } from '@/tours/lib/favorite';
 import { tourPriceLabel } from '@/tours/lib/price-label';
@@ -141,7 +142,12 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         // REQ-588: con enriquecimiento, del servidor; en FREETOUR se pinta en el cliente (como antes del #204), con data-nosnippet.
         const guide = full.facts.guideLanguages ? guideLanguagesLabel(row?.guideLanguages, language) : [];
         // REQ-10651: la casilla Proveedor y la tarjeta lateral dicen la marca que vende; el operador va en «Opera en destino».
-        const shownTour = props.initialTour ? { ...props.initialTour, provider: sellerFor(row?.providerId, props.initialTour.provider) ?? props.initialTour.provider } : props.initialTour;
+        // REQ-10995 (pedido de ficha D1): la plantilla de hoy pinta su H1 desde el tour cargado; el título de Tangol va
+        // normalizado igual que el marcado y la plantilla única (contrato del humo: el name del marcado es el H1).
+        const tangolTitle = (row?.providerId ?? tour.providerId ?? '').trim().toLowerCase() === 'tangol';
+        const shownTour = props.initialTour
+            ? { ...props.initialTour, title: tangolTitle ? normalizeProviderTitle(props.initialTour.title) : props.initialTour.title, provider: sellerFor(row?.providerId, props.initialTour.provider) ?? props.initialTour.provider }
+            : props.initialTour;
         const guideClientOnly = !full.enrichment ? { label: filtersCopy(language).language, codes: row?.guideLanguages ?? null } : null;
         // REQ-10859 (ola 7, plan §7: Tangol primero): con FICHA_UNICA_TANGOL_ENABLED ("true", o "preview" solo en versiones
         // sin tráfico) la ficha se pinta con la plantilla única de 21 bloques desde el modelo común; el JSON-LD es el mismo.
