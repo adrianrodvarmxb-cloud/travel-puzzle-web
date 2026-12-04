@@ -19,3 +19,11 @@ describe("REQ-10651: la casilla Proveedor que pinta el navegador", () => {
     expect(transformDBTourToUITour(fila({ providerId: null, providerTitle: "Angus Coutts" }), "es").provider).toBe("Angus Coutts");
   });
 });
+
+describe("REQ-10995 (pedido de ficha D1): el título de Tangol en la plantilla de hoy", () => {
+  it("REQ-10995: el H1 y el refetch del navegador usan el título normalizado (el name del marcado es el H1); otro proveedor no cambia", () => {
+    const raw = { languageCode: "es", title: "San Martin De Los Andes Por Los Siete Lagos", brief: null, description: null, url: "" };
+    expect(transformDBTourToUITour(fila({ providerId: "tangol", translations: [raw] }), "es").title).toBe("San Martín de los Andes por los Siete Lagos");
+    expect(transformDBTourToUITour(fila({ providerId: "freetour", translations: [raw] }), "es").title).toBe("San Martin De Los Andes Por Los Siete Lagos");
+  });
+});
