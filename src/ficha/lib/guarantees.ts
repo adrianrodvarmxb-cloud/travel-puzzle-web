@@ -34,7 +34,9 @@ import { providerGuaranteesFor, type ProviderGuarantee } from "./provider-guaran
 export const GUARANTEE_L = {
   tourConCosto: "Precio final a la vista en la moneda del operador, con su equivalente aproximado en pesos. Cancelación gratuita hasta 24/48 h antes según lo indicado en la ficha. Si el operador cancela la actividad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.",
   boletos: "Tu boleto llega por correo electrónico con código de acceso. Si el operador no puede emitirlo por falta de disponibilidad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.",
-  circuito: "Cotización detallada sin cargos ocultos, respaldada por nuestro Contrato de Adhesión registrado ante PROFECO (núm. 6635-2023). Cambios y cancelaciones conforme a las condiciones del contrato.",
+  // REQ-10991 (pedido-garantias-sin-adhesion, PO 1-12-2026): el contrato de adhesión 6635-2023 aplica solo a lo que opera
+  // Travel Puzzle (hoy nada publicado); cada experiencia se rige por los términos de su proveedor. Texto aprobado por el PO.
+  circuito: "Cotización detallada sin cargos ocultos. Cada experiencia la opera su proveedor bajo sus propios términos y condiciones, que puedes ver antes de pagar. Cambios y cancelaciones conforme a las condiciones de cada proveedor.",
   afiliado: "Lo reservas y pagas directamente con Kiwitaxi bajo sus propias políticas y términos de cancelación; Travel Puzzle te brinda apoyo informativo para contactar al proveedor si surge alguna incidencia.",
 } as const;
 
@@ -86,9 +88,11 @@ export function noShowFor(f: Pick<FichaModel, "provider" | "section" | "taxonomy
   return guaranteesFor(f).some((g) => g.id === "tour-con-costo") ? NO_SHOW_G : null;
 }
 
+// REQ-10991: el enlace nombra al proveedor solo cuando existe su apartado en /terminos (ancla); sin ancla, el enlace
+// general, sin prometer un documento que no está.
 const COPY = {
-  es: { heading: "Garantías", terms: "Consulta los Términos y condiciones de este servicio", noShow: "Inasistencia (no-show) y puntualidad" },
-  en: { heading: "Guarantees", terms: "See the Terms and conditions for this service", noShow: "No-show and punctuality" },
+  es: { heading: "Garantías", terms: "Consulta los términos y condiciones", termsOf: (p: string) => `Consulta los términos y condiciones de ${p}`, noShow: "Inasistencia (no-show) y puntualidad" },
+  en: { heading: "Guarantees", terms: "See the terms and conditions", termsOf: (p: string) => `See the terms and conditions of ${p}`, noShow: "No-show and punctuality" },
 };
 
 export interface GuaranteesNoShowView { heading: string; text: string }
@@ -97,11 +101,13 @@ export interface GuaranteesBlockView { heading: string; items: FichaGuarantee[];
 /** Bloque 21: garantías específicas (si hay) y, siempre, el enlace a T&C (con el ancla del proveedor si existe). */
 // REQ-10848 REQ-10804 REQ-10796
 export function guaranteesBlockView(
-  f: Pick<FichaModel, "provider" | "section" | "taxonomy" | "price" | "booking" | "lang"> & Partial<Pick<FichaModel, "providerId">>,
+  f: Pick<FichaModel, "provider" | "section" | "taxonomy" | "price" | "booking" | "lang"> & Partial<Pick<FichaModel, "providerId" | "operator">>,
   opts: { freetourGuarantees?: boolean; providerGuarantees?: boolean; providerAnchor?: string | null } = {},
 ): GuaranteesBlockView {
   const c = (f.lang as FichaLang) === "es" ? COPY.es : COPY.en;
   const anchor = (opts.providerAnchor ?? "").replace(/[^a-z0-9-]/gi, "");
   const noShow = noShowFor(f);
-  return { heading: c.heading, items: guaranteesFor(f, opts), noShow: noShow ? { heading: c.noShow, text: noShow } : null, termsHref: anchor ? `${LEGAL_PATHS.terms}#${anchor}` : LEGAL_PATHS.terms, termsLabel: c.terms };
+  const operator = (f.operator ?? "").trim();
+  const termsLabel = anchor && operator ? c.termsOf(operator) : c.terms; // REQ-10991
+  return { heading: c.heading, items: guaranteesFor(f, opts), noShow: noShow ? { heading: c.noShow, text: noShow } : null, termsHref: anchor ? `${LEGAL_PATHS.terms}#${anchor}` : LEGAL_PATHS.terms, termsLabel };
 }
