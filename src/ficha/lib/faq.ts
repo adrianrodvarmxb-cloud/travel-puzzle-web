@@ -31,6 +31,11 @@ const COPY = {
     ninos: "¿Pueden ir niños?",
     ninosA: (a: number, b: number) => `Sí. La tarifa de niño aplica de ${a} a ${b} años.`,
     lista: (xs: string[]) => xs.join(", ") + ".",
+    // REQ-11068 (pedido de ficha F11): «experiencias», no «tours».
+    pago: "¿Cómo se pagan las experiencias con costo?",
+    pagoA: "El precio, la forma de pago y la política de cancelación se muestran en cada experiencia antes de reservar, y vienen también en tu confirmación.",
+    tarde: "¿Qué pasa si llego tarde o no me presento?",
+    tardeA: "Preséntate puntual en el punto de encuentro: si no, el prestador puede negarte el acceso sin reembolso. En las experiencias con costo, no presentarte puede generar el cargo que la experiencia indique antes de reservar.",
   },
   en: {
     cancelacion: "Can I cancel free of charge?",
@@ -43,6 +48,10 @@ const COPY = {
     ninos: "Can children join?",
     ninosA: (a: number, b: number) => `Yes. The child rate applies from ${a} to ${b} years old.`,
     lista: (xs: string[]) => xs.join(", ") + ".",
+    pago: "How do I pay for paid experiences?",
+    pagoA: "The price, payment method and cancellation policy are shown on each experience before you book, and they're also in your confirmation.",
+    tarde: "What if I'm late or don't show up?",
+    tardeA: "Be on time at the meeting point: otherwise the provider may deny access without a refund. On paid experiences, not showing up may incur the charge the experience states before booking.",
   },
 };
 
@@ -61,11 +70,12 @@ export function faqFor(f: FichaModel): FichaFaq[] {
   // REQ-10998 (pedido de ficha D3): la cancelación va completa una sola vez (Condiciones) y como etiqueta junto al
   // precio; ya no se repite como pregunta frecuente.
 
-  const dur = fact("duracion");
-  if (dur) out.push({ id: "duracion", q: c.duracion, a: c.duracionA(dur) });
-
+  // REQ-11068 (pedido de ficha M5): «solo las que aportan algo nuevo». La duración ya está en Datos clave y el punto de
+  // encuentro en su bloque: ya no se repiten como pregunta (el texto queda en COPY por si se vuelven a pedir).
   const meetingTitle = f.meeting.title?.trim();
-  if (meetingTitle) out.push({ id: "punto-de-encuentro", q: c.punto, a: c.puntoA(meetingTitle) });
+  // REQ-11068 (pedido de ficha M5/F11): «cómo se paga» y «llegar tarde» solo aplican cuando cobra un tercero (su enlace o
+  // en destino); lo que cobra Travel Puzzle ya lo explica el panel y la cláusula de inasistencia de Garantías.
+  const terceroCobra = f.booking.chargedBy !== "travelpuzzle";
 
   const idioma = fact("idiomas");
   if (idioma) out.push({ id: "idioma", q: c.idioma, a: c.idiomaA(idioma) });
@@ -76,13 +86,12 @@ export function faqFor(f: FichaModel): FichaFaq[] {
 
   if (f.facts.ages && f.facts.ages.childTo >= f.facts.ages.childFrom) out.push({ id: "ninos", q: c.ninos, a: c.ninosA(f.facts.ages.childFrom, f.facts.ages.childTo) });
 
-  if (f.price) {
-    const h = helpItem(lang, isFree(f) ? "gratis" : "pago");
-    if (h) out.push({ id: isFree(f) ? "gratis" : "pago", q: h.q, a: h.a });
-  }
+  if (f.price && isFree(f)) {
+    const h = helpItem(lang, "gratis");
+    if (h) out.push({ id: "gratis", q: h.q, a: h.a });
+  } else if (f.price && terceroCobra) out.push({ id: "pago", q: c.pago, a: c.pagoA }); // REQ-11068
 
-  const tarde = helpItem(lang, "no-llego");
-  if (meetingTitle && tarde) out.push({ id: "llegar-tarde", q: tarde.q, a: tarde.a });
+  if (meetingTitle && terceroCobra) out.push({ id: "llegar-tarde", q: c.tarde, a: c.tardeA }); // REQ-11068
 
   return out;
 }
