@@ -100,3 +100,17 @@ describe("Panel de reserva de la ficha única (componentes)", () => {
     expect(plano).not.toContain("data-precio-local");
   });
 });
+
+// REQ-10925: registro de controles por ficha: el calendario en vivo solo para FREETOUR; Tangol y el resto, vacío (asesor).
+import { fichaControls } from "./controls";
+describe("REQ-10925: controles registrados para la ficha", () => {
+  it("REQ-10925: un free tour con reserva por calendario registra `calendar`; Tangol u otro proveedor no registra nada y el panel cae al asesor", () => {
+    const ft = { provider: "freetour", id: "cl1", externalRef: "30042", booking: { mode: "calendar" as const, chargedBy: "none" as const, leadHours: null } };
+    expect(Object.keys(fichaControls(ft))).toEqual(["calendar"]);
+    expect(fichaControls({ ...ft, provider: "tangol" })).toEqual({});
+    expect(fichaControls({ ...fichaEjemplo() })).toEqual({});
+    const plan = panelPlan({ ...fichaEjemplo(), provider: "freetour", price: null, booking: ft.booking }, on);
+    const fallback = createElement("a", null, "asesor");
+    expect(r(createElement(BookingControl, { plan, lang: "es", controls: fichaControls({ ...fichaEjemplo(), provider: "tangol" }), fallback }))).toContain("asesor");
+  });
+});

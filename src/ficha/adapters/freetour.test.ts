@@ -153,3 +153,22 @@ describe("REQ-10974: FREETOUR, los textos del proveedor pasan por la marca blanc
     expect(freetourToFicha(base()).facts.difficulty).toBeNull();
   });
 });
+
+// REQ-10925 (paridad con la plantilla vieja, REQ-10911): horario de salida en los datos clave («Hora de salida», REQ-10898).
+describe("REQ-10925: horario de salida de FREETOUR en los datos clave", () => {
+  const con = (rules: unknown): FreetourInput => { const i = base(); i.row = { ...i.row, availabilityRules: rules }; return i; };
+  it("REQ-10925: los `startTime` de `availabilityRules.options` llegan a `facts.schedule` en HH:MM, sin repetidos y ordenados (como la plantilla vieja, REQ-10538)", () => {
+    const f = freetourToFicha(con({ options: [{ startTime: "11:30", hoursCancelation: 0 }, { startTime: "9:00" }, { startTime: "11:30" }] }));
+    expect(f.facts.schedule).toBe("09:00 · 11:30");
+    expect(checkFicha(f).ok).toBe(true);
+  });
+  it("REQ-10925: las reglas llegan por SQL como texto JSON y también se leen; un horario inválido se ignora", () => {
+    expect(freetourToFicha(con('{"options":[{"startTime":"10:00"},{"startTime":"25:99"},{"startTime":null}]}')).facts.schedule).toBe("10:00");
+  });
+  it("REQ-10925: sin reglas, sin opciones o con texto que no es JSON, el horario queda en null (nunca inventa)", () => {
+    expect(freetourToFicha(base()).facts.schedule).toBeNull();
+    expect(freetourToFicha(con(null)).facts.schedule).toBeNull();
+    expect(freetourToFicha(con({ options: [] })).facts.schedule).toBeNull();
+    expect(freetourToFicha(con("no es json")).facts.schedule).toBeNull();
+  });
+});
