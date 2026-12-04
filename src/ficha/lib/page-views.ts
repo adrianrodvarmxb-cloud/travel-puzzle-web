@@ -129,7 +129,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
     galeria: { layout: galleryLayout(f.gallery), title: f.title },
     titulo: { view: titleView({ title: f.title, rating: f.rating, provider: f.provider, lang }) },
     taxonomia: { chips: taxonomyChips(f.taxonomy, f.provider) },
-    "datos-clave": { rows: keyFactsRows(f.facts, lang) },
+    "datos-clave": { rows: keyFactsRows(f.facts, lang, { cancellationHours: f.cancellation?.hours ?? null }) }, // REQ-11065 (pedido de ficha M1)
     "en-breve": { text: briefText({ brief: f.brief, provider: f.provider, operator: f.operator }), heading: briefHeading(lang) },
     destacado: { items: highlightItems(f.highlights), heading: contentHeading("destacado", lang) },
     descripcion: { html: descriptionHtml(f.descriptionHtml, f.provider), heading: contentHeading("descripcion", lang) },

@@ -1,17 +1,37 @@
-import type { KeyFactRow } from '@/ficha/lib/key-facts';
+import type { ReactNode } from 'react';
+import type { KeyFactId, KeyFactRow } from '@/ficha/lib/key-facts';
+
+/** REQ-11065 (pedido de ficha M1): un ícono de línea por dato, del mismo trazo; decorativo (el texto lleva la etiqueta). */
+const ICON: Record<KeyFactId, ReactNode> = {
+    duracion: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+    horarios: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>,
+    idiomas: <><path d="M4 6h16v10H9l-5 4z" /></>,
+    cancelacion: <><path d="M5 12l4 4 10-10" /></>,
+    minimo: <><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 1 0 0-6M21 20c0-2-1.5-4-4-4.7" /></>,
+    temporada: <><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" /></>,
+    dificultad: <><path d="M3 20l6-10 4 6 3-4 5 8z" /></>,
+    edades: <><circle cx="12" cy="7" r="3" /><path d="M7 21v-5a5 5 0 0 1 10 0v5" /></>,
+};
 
 /**
  * REQ-10815 · Bloque 5 «Datos clave» de la ficha única. Solo pinta las filas con dato (ISP); sin filas no pinta nada
  * (nunca casillas vacías ni «N/D»). Sin hooks: sirve en servidor (DIP).
+ * REQ-11065 (pedido de ficha M1 y C2): una sola fila con íconos que se acomoda al ancho (ya no casillas en rejilla, donde
+ * la edad de niño quedaba suelta en celular).
  */
 export function DatosClaveBlock({ rows }: { rows: KeyFactRow[] }) {
     if (rows.length === 0) return null;
     return (
-        <dl data-bloque="datos-clave" className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3">
+        <dl data-bloque="datos-clave" data-fila="datos-clave" className="mb-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-white/10 py-4">
             {rows.map((r) => (
-                <div key={r.id} data-dato={r.id} className="rounded-xl border border-white/10 bg-[#121D45] p-3">
-                    <dt className="font-data text-[11px] uppercase tracking-[0.15em] text-[#A9B6D6]">{r.label}</dt>
-                    <dd className="mt-1 text-sm font-semibold text-white">{r.value}</dd>
+                <div key={r.id} data-dato={r.id} className="flex min-w-0 items-start gap-2">
+                    <svg data-icono={r.id} aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-[#7CC4FF]">
+                        {ICON[r.id]}
+                    </svg>
+                    <div className="min-w-0">
+                        <dt className="font-data text-[11px] uppercase tracking-[0.15em] text-[#A9B6D6]">{r.label}</dt>
+                        <dd className="text-sm font-semibold text-white">{r.value}</dd>
+                    </div>
                 </div>
             ))}
         </dl>
