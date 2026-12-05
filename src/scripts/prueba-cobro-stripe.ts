@@ -51,8 +51,9 @@ async function pagarEnCheckout(page: Page, url: string, ancho: number, alto: num
 
 // REQ-11110: con Adaptive Pricing, Stripe muestra primero la divisa del visitante (el runner está en EE. UU.).
 // Espera el monto; si Stripe pide «Elige divisa», elige pesos (MXN) y vuelve a revisar. Nunca paga en otra divisa.
+
 async function textoDe(page: Page): Promise<string> {
-  return (await page.textContent("body").catch(() => "")) ?? "";
+  return (await page.evaluate(() => document.body.innerText).catch(() => "")) ?? "";
 }
 
 async function esperarPesos(page: Page, ms: number): Promise<boolean> {
@@ -72,6 +73,15 @@ async function asegurarPesos(page: Page): Promise<void> {
       if (await o.count().catch(() => 0)) { await o.first().click({ timeout: 10_000 }).catch(() => undefined); if (await esperarPesos(page, 10_000)) return; }
     }
   }
+  // Diagnóstico para el artifact: texto visible y nombres accesibles de botones y radios (sin datos de tarjeta).
+  const diag = await page.evaluate(() => {
+    const nombres = Array.from(document.querySelectorAll("button, [role=radio], [role=tab], [role=button], input[type=radio], label"))
+      .map((e) => `${e.tagName.toLowerCase()}[${e.getAttribute("role") ?? ""}] ${(e.getAttribute("aria-label") ?? "")} | ${(e as HTMLElement).innerText ?? ""}`.replace(/\s+/g, " ").trim())
+      .filter((t) => t.length > 3).slice(0, 80);
+    const marcos = Array.from(document.querySelectorAll("iframe")).map((f) => f.getAttribute("name") ?? f.getAttribute("title") ?? "iframe");
+    return { texto: document.body.innerText.slice(0, 4000), nombres, marcos };
+  }).catch((e) => ({ error: String(e) }));
+  writeFileSync(join(SALIDA, "checkout-diagnostico.json"), JSON.stringify(diag, null, 2));
   const visible = (await textoDe(page)).replace(/\s+/g, " ").match(/[A-Z]{0,3}\$?\s?\d+[.,]\d{2}\s?[A-Z$]{0,3}/g)?.slice(0, 3).join(" · ") ?? "sin montos";
   throw new Error(`El Checkout no muestra $10.00 MXN (muestra: ${visible})`);
 }
