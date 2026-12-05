@@ -1,15 +1,21 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 5 dic 2026, 07:20 UTC (01:20 CDMX): sesión viva (Opus). **Auditoría 4-12, ola 1a PUBLICADA (#899)** y **ola 1b en PR (cuenta obligatoria para reservar, REQ-11075)**: servidor exige sesión en FREETOUR, Big Bus, viajes de agencia y Tangol y usa el correo verificado; los 4 formularios muestran «Entra para reservar» (Google o enlace) en 6 idiomas y regresan a la misma página. Plan de caché KV para firma en `docs/plan-cache-kv-2026-12-05.md`.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11075 | Cuenta obligatoria para reservar en línea | NUEVO | `src/accounts/lib/booking-identity.ts`, `src/accounts/booking-session.ts`, `src/components/account/LoginToBook.tsx`, 4 rutas y 4 formularios | `booking-identity.test.ts`, `LoginToBook.test.ts`, `booking-login-wiring.test.ts`, `login.test.ts`, `tangol/compra/route.test.ts` | EN CURSO |
+
 Actualizado: 5 dic 2026, 07:10 UTC (01:10 CDMX): sesión viva (Opus). **Auditoría 4-12, ola 1a (seguridad, sin cambio visible; frente #888):** REQ-11001 (sin `syncTours` público), 11004 (encabezados de seguridad), 11006 (proxies FREETOUR solo campos públicos), 11021 (LINK_SECRET y panel de reseñas con sesión ADMIN), 11023 (permisos de workflows, dependencias menores), 11024 (Bearer en tiempo constante, `AUTH_URL`). REQ-11030 (robots) en pausa: choca con REQ-103/585, se pregunta al PO.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11001 | Sin acción pública `syncTours` | NUEVO | `src/actions/tours.ts`, `src/lib/queries/tours.ts` | `src/actions/server-actions-policy.test.ts` | EN CURSO |
-| REQ-11004 | Encabezados de seguridad | NUEVO | `src/ops/lib/security-headers.ts`, `next.config.ts`, `public/_headers` | `src/ops/lib/security-headers.test.ts` | EN CURSO |
-| REQ-11006 | Proxies FREETOUR con campos públicos | NUEVO | `src/lib/api/lib/public-proxy.ts`, `src/app/api/freetour/*` | `src/lib/api/lib/public-proxy.test.ts` | EN CURSO |
-| REQ-11021 | Llave por propósito y panel de reseñas con ADMIN | NUEVO | `src/ops/lib/purpose-key.ts`, `src/reviews/customer.ts`, `src/app/admin/resenas/page.tsx`, `src/app/api/reviews/moderate/route.ts` | `purpose-key.test.ts`, `src/reviews/customer.test.ts` | EN CURSO |
-| REQ-11023 | Permisos de workflows y dependencias | NUEVO | `.github/workflows/*.yml`, `package-lock.json` | `src/ops/workflow-permissions.test.ts` | EN CURSO |
-| REQ-11024 | Bearer en tiempo constante, AUTH_URL, sanitizador | NUEVO | `src/ops/lib/cron-auth.ts`, 9 rutas, `wrangler.jsonc` | `cron-auth.test.ts`, `src/ficha/lib/sanitize.test.ts` | EN CURSO |
+| REQ-11001 | Sin acción pública `syncTours` | NUEVO | `src/actions/tours.ts`, `src/lib/queries/tours.ts` | `src/actions/server-actions-policy.test.ts` | CUMPLIDO |
+| REQ-11004 | Encabezados de seguridad | NUEVO | `src/ops/lib/security-headers.ts`, `next.config.ts`, `public/_headers` | `src/ops/lib/security-headers.test.ts` | CUMPLIDO |
+| REQ-11006 | Proxies FREETOUR con campos públicos | NUEVO | `src/lib/api/lib/public-proxy.ts`, `src/app/api/freetour/*` | `src/lib/api/lib/public-proxy.test.ts` | CUMPLIDO |
+| REQ-11021 | Llave por propósito y panel de reseñas con ADMIN | NUEVO | `src/ops/lib/purpose-key.ts`, `src/reviews/customer.ts`, `src/app/admin/resenas/page.tsx`, `src/app/api/reviews/moderate/route.ts` | `purpose-key.test.ts`, `src/reviews/customer.test.ts` | CUMPLIDO |
+| REQ-11023 | Permisos de workflows y dependencias | NUEVO | `.github/workflows/*.yml`, `package-lock.json` | `src/ops/workflow-permissions.test.ts` | CUMPLIDO |
+| REQ-11024 | Bearer en tiempo constante, AUTH_URL, sanitizador | NUEVO | `src/ops/lib/cron-auth.ts`, 9 rutas, `wrangler.jsonc` | `cron-auth.test.ts`, `src/ficha/lib/sanitize.test.ts` | CUMPLIDO |
 
 Actualizado: 4 dic 2026, 20:25 UTC (14:25 CDMX): sesión viva (Opus). **Auditoría 4-12, firmas del PO (13 decisiones, `docs/gates-auditoria-2026-12-04.md`):** Fase 2 en autopilot con OK visual; REQ-11011/11036/11038/11018 REEMPLAZADOS por REQ-11060…11064 (logo animado ligero; solo foto de reemplazo, los chips eran correctos por REQ-1250; Primera Pieza con página editorial propia y hubs por ciudad; FREETOUR: soporte respondió el 2-12, el PO pide que Ignacio confirme todo). Orden: ola 1 → plan KV → ola 7 → resto. Matriz: | REQ-11060…11064 | Reemplazos por firma del PO | NUEVO | `docs/gates-auditoria-2026-12-04.md` | — | PENDIENTE |
 Actualizado: 4 dic 2026, 20:15 UTC (14:15 CDMX): sesión viva (Opus). **Auditoría completa, Fase 1 (frente #888, solo lectura):** 59 hallazgos (3 Críticos, 15 Altos) de 6 agentes en `docs/auditorias/auditoria-2026-12-04.md`, registrados como REQ-11001…11059 PENDIENTE con orden en 8 olas; capturas base 1366/390 de 9 páginas. Sin código tocado (solo docs y `graphify-out/` en `.gitignore`). Fase 2 espera OK del PO. Matriz: | REQ-11001…11059 | Mejoras de la auditoría 4-12-2026 | NUEVO | `docs/auditorias/auditoria-2026-12-04.md` | — | PENDIENTE |

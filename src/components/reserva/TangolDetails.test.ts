@@ -10,8 +10,13 @@ import type { FlowPlan } from "@/booking/lib/flow";
 import { tangolSteps } from "@/booking/lib/tangol-steps";
 import { tangolDetailsModel } from "@/booking/lib/tangol-details";
 import { TangolDetailsBody } from "./TangolDetails";
+import { SessionProvider } from "next-auth/react";
+import type { ReactElement } from "react";
 
-const r = renderToStaticMarkup;
+// REQ-11075: el paso «tus datos» ya exige sesión (con NEXT_PUBLIC_BOOKING_LOGIN_REQUIRED, como en el CI y producción);
+// estas pruebas pintan el formulario de un cliente que ya entró. El bloque sin sesión se prueba en LoginToBook.test.ts.
+const SESION = { user: { email: "ana@correo.com" }, expires: "2099-01-01T00:00:00.000Z" } as unknown as import("next-auth").Session;
+const r = (el: ReactElement) => renderToStaticMarkup(createElement(SessionProvider, { session: SESION, children: el }));
 const rates: TangolRates = {
   tourId: 2490, currency: "USD", discarded: 0,
   options: [

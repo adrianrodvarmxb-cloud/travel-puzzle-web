@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
 import { buildPurchaseBody, plainPrice, type PublicDay } from '@/octo/lib/public-view';
 import type { CityPlan } from '@/octo/lib/catalog';
+import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
 
 const COPY = {
     es: {
@@ -25,6 +26,7 @@ const DAYS_AHEAD = 60;
  */
 export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 'es' | 'en'; today: string }) {
     const c = COPY[lang];
+    const sessionEmail = useSessionEmail(); // REQ-11075
     const [city, setCity] = useState<CityPlan | null>(null);
     const [key, setKey] = useState('');
     const [days, setDays] = useState<PublicDay[]>([]);
@@ -69,7 +71,7 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
     if (!city || !option) return null;
 
     const total = Object.values(qty).reduce((n, v) => n + v, 0);
-    const canPay = !busy && !!date && total > 0 && total <= 20 && form.consent && form.firstName && form.lastName && form.email && form.phone.length >= 6;
+    const canPay = !busy && !!date && total > 0 && total <= 20 && form.consent && form.firstName && form.lastName && (sessionEmail ?? form.email) && form.phone.length >= 6;
 
     async function pay() {
         setBusy(true);
@@ -78,7 +80,7 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
             const res = await fetch('/api/bigbus/compra', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(buildPurchaseBody({ ref: cityRef, productId, optionId, date, qty, ...form, language: lang })),
+                body: JSON.stringify(buildPurchaseBody({ ref: cityRef, productId, optionId, date, qty, ...form, email: sessionEmail ?? form.email, language: lang })),
             });
             const j = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
             if (res.ok && j.url) window.location.assign(j.url);
@@ -135,10 +137,12 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
                     </div>
                 ))}
             </fieldset>
+            {/* REQ-11075: sin sesión, «Entra para reservar» en lugar de los datos y el pago. */}
+            <LoginToBook lang={lang}>
             <div className="mb-3 grid grid-cols-2 gap-2">
                 <input className={input} placeholder={c.first} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} autoComplete="given-name" />
                 <input className={input} placeholder={c.last} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} autoComplete="family-name" />
-                <input className={`${input} col-span-2`} type="email" placeholder={c.email} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" />
+                <input className={`${input} col-span-2`} type="email" placeholder={c.email} value={sessionEmail ?? form.email} readOnly={!!sessionEmail} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" />
                 <input className={`${input} col-span-2`} type="tel" placeholder={c.phone} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} autoComplete="tel" />
             </div>
             <label className="mb-3 flex items-start gap-2">
@@ -155,6 +159,7 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
                 {busy ? c.paying : c.pay}
             </button>
             <p className="mt-2 text-xs">{c.note}</p>
+            </LoginToBook>
         </section>
     );
 }

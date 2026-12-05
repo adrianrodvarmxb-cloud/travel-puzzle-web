@@ -30,6 +30,7 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
   # REQ-1598: cuentas de cliente encendidas (Next fija NEXT_PUBLIC_* al construir). Apagar = quitar esta línea.
   NEXT_PUBLIC_ACCOUNTS_ENABLED: "true"
+  NEXT_PUBLIC_BOOKING_LOGIN_REQUIRED: "true" # REQ-11075
 
 # REQ-11024/REQ-11023 (auditoría 4-12-2026, H23): GITHUB_TOKEN con permisos mínimos (solo lee el repo; subir artefactos no requiere más).
 permissions:
