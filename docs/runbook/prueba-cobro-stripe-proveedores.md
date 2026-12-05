@@ -27,3 +27,11 @@ Repetir el paso 3 con monto **1**, moneda **USD**: el enlace debe cobrar en MXN 
 | 2 propio | | | | | | |
 
 Si un paso falla: no repetir el cobro; anotar el paso, la hora y la captura, y abrir INC-### con esos datos.
+
+## Prueba automática en MODO DE PRUEBAS (REQ-11081; firma 2 del PO, 5-12-2026; destraba REQ-10986)
+No necesita la sesión del PO ni su tarjeta. La corre el workflow **«Prueba de cobro Stripe (modo pruebas)»** (`.github/workflows/prueba-cobro-stripe.yml`, a mano desde Actions).
+1. Requisitos: `PRUEBA_COBRO_ON="true"` en `wrangler.jsonc` (solo mientras se corre; regreso `"false"`) y el secreto **`PRUEBA_COBRO_TOKEN`** (mínimo 24 caracteres, el mismo valor) cargado por el PO en Cloudflare (Worker travel-puzzle-web → Secrets) y en GitHub (Settings → Secrets and variables → Actions → Secrets). La llave de Stripe cargada en Cloudflare debe ser la de prueba (`sk_test_`); el script no la ve: deduce el modo por la sesión.
+2. Pasos del script (`src/scripts/prueba-cobro-stripe.ts`): crear solicitud «Prueba TP» (correo del equipo, marcada «no atender») + enlace de $10 MXN anticipo → si la sesión no es `cs_test_` **se detiene sin pagar** (salida 2) → Checkout a 390 y 1366 px con capturas → pago con 4242 → espera el webhook (pago y solicitud «paid», hasta 2 min) → reembolso por la ruta interna → verifica «refunded».
+3. Evidencia: `tmp/prueba-cobro/reporte.md` y capturas en el resumen y el artefacto del run. Pegar el resultado en la tabla de arriba y en STATUS.md.
+4. Si sale ROJO en el paso 4 (webhook): revisar en Stripe (modo pruebas) que el endpoint apunte a `https://travelpuzzle.com.mx/api/stripe/webhook` y que `STRIPE_WEBHOOK_SECRET` sea el de prueba; el cobro de prueba se reembolsa desde el panel de Stripe (modo pruebas).
+5. VERDE → la constructora enciende `STRIPE_HOLD_ENABLED` y `CART_PAYMENTS_ENABLED`, una por PR con humo entre ellas (orden D del PO). La prueba REAL con la tarjeta del PO sigue PENDIENTE.
