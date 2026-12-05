@@ -1,5 +1,12 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 5 dic 2026, 20:40 UTC (14:40 CDMX): sesión viva (Opus). **Cierre de la ola 1 de la auditoría (frente #888):** 1a (#899) y 1b (#900) publicadas con humo de producción verde. CUMPLIDO: REQ-11001, 11004, 11006, 11021, 11023, 11024, 11075, 11077. Pendiente: REQ-11030 (robots, choca con REQ-103/585: pregunta al PO). INC-033 (cuenta de Cloudflare en plan gratuito) resuelto por el PO a las 18:49 UTC; sitio 200. Sigue: plan de caché KV (`docs/plan-cache-kv-2026-12-05.md`) para firma.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11075 | Cuenta obligatoria para reservar en línea | NUEVO | `src/accounts/*`, 4 rutas, 4 formularios | `booking-identity.test.ts`, `LoginToBook.test.ts`, `booking-login-wiring.test.ts` | CUMPLIDO |
+
+Actualizado: 5 dic 2026, 20:05 UTC (sesión viva). **REQ-11105:** `PRUEBA_COBRO_ON` a "true" tras cargar el PO `PRUEBA_COBRO_TOKEN`; siguiente: workflow «Prueba de cobro Stripe (modo pruebas)» y, si sale verde, encender `STRIPE_HOLD_ENABLED` y `CART_PAYMENTS_ENABLED` (un PR cada una). Matriz: | REQ-11105 | prueba de cobro habilitada | `wrangler.jsonc` | `flag-prueba-cobro-on.test.ts` | CUMPLIDO en código |
 Actualizado: 5 dic 2026, 19:15 UTC: sesión de auditoría (Opus, #888). **INC-033 (REQ-11082) CERRADO:** el PO reactivó el plan de pago y R2; deploy de main 47555878584 con humo de producción en verde (156 cargas, 19:13 UTC). Preventivos: REQ-11095 y REQ-11096 (PR #906).
 
 Actualizado: 5 dic 2026, 17:45 UTC (11:45 CDMX): constructora (Opus). **INC-033 (REQ-11082) sigue:** plan gratuito; deploy 47543062451 rechazado (R2 10136), `diario` 47541435948 abortado (D1 7500); `/tours` y `/destinos` 500. Nada fusionado.
@@ -33,6 +40,7 @@ Actualizado: 5 dic 2026, 07:10 UTC (01:10 CDMX): sesión viva (Opus). **Auditor�
 | REQ-11023 | Permisos de workflows y dependencias | NUEVO | `.github/workflows/*.yml`, `package-lock.json` | `src/ops/workflow-permissions.test.ts` | CUMPLIDO |
 | REQ-11024 | Bearer en tiempo constante, AUTH_URL, sanitizador | NUEVO | `src/ops/lib/cron-auth.ts`, 9 rutas, `wrangler.jsonc` | `cron-auth.test.ts`, `src/ficha/lib/sanitize.test.ts` | CUMPLIDO |
 | REQ-11109 | Presupuesto de filas leídas de D1 por consulta (reemplaza 11096) | NUEVO | `src/perf/lib/presupuesto-d1.ts`, `src/scripts/presupuesto-d1.ts`, `.github/workflows/presupuesto-d1.yml` | `src/perf/lib/presupuesto-d1.test.ts` | EN CURSO |
+| REQ-11095 | Alerta horaria de plan, R2, lecturas de D1 y sitio al PO | NUEVO | `src/ops/lib/salud-cuenta.ts`, `src/scripts/salud-cuenta.ts`, `.github/workflows/salud-cuenta.yml` | `src/ops/lib/salud-cuenta.test.ts` (11) | EN CURSO |
 
 Actualizado: 4 dic 2026, 20:25 UTC (14:25 CDMX): sesión viva (Opus). **Auditoría 4-12, firmas del PO (13 decisiones, `docs/gates-auditoria-2026-12-04.md`):** Fase 2 en autopilot con OK visual; REQ-11011/11036/11038/11018 REEMPLAZADOS por REQ-11060…11064 (logo animado ligero; solo foto de reemplazo, los chips eran correctos por REQ-1250; Primera Pieza con página editorial propia y hubs por ciudad; FREETOUR: soporte respondió el 2-12, el PO pide que Ignacio confirme todo). Orden: ola 1 → plan KV → ola 7 → resto. Matriz: | REQ-11060…11064 | Reemplazos por firma del PO | NUEVO | `docs/gates-auditoria-2026-12-04.md` | — | PENDIENTE |
 Actualizado: 4 dic 2026, 20:15 UTC (14:15 CDMX): sesión viva (Opus). **Auditoría completa, Fase 1 (frente #888, solo lectura):** 59 hallazgos (3 Críticos, 15 Altos) de 6 agentes en `docs/auditorias/auditoria-2026-12-04.md`, registrados como REQ-11001…11059 PENDIENTE con orden en 8 olas; capturas base 1366/390 de 9 páginas. Sin código tocado (solo docs y `graphify-out/` en `.gitignore`). Fase 2 espera OK del PO. Matriz: | REQ-11001…11059 | Mejoras de la auditoría 4-12-2026 | NUEVO | `docs/auditorias/auditoria-2026-12-04.md` | — | PENDIENTE |
@@ -1798,3 +1806,11 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-10965 | `providerIds` por ciudad en `/api/guias/ciudades` y prioridad del agente de guías a ciudades con proveedores distintos de FREETOUR; nada visible para el cliente | NUEVO (PO 30-11) | `src/destinations/lib/guias-catalog.ts`, `src/destinations/guias-run.ts` | `src/destinations/lib/guias-catalog.test.ts`, `src/destinations/guias-run.test.ts` | CUMPLIDO en código (30-11; publicación con suite, build y humo) |
+
+## Regla A: origen y prioridad no FREETOUR (PO, 5-12-2026 14:42 CDMX; frente #922) — matriz de trazabilidad
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11111 | Regla A firmada (no FREETOUR primero por ciudad y categoría; en guías, ciudades con proveedor no FREETOUR primero); postura SEO sin indexar FREETOUR | NUEVO (PO 5-12) | `docs/requisitos.md` | — (DEFINICIÓN) | CUMPLIDO (firma del PO) |
+| REQ-11034 | Una sola canónica de viaje en /destinos indexable (causa raíz: los viajes caían en «freetour» y salían noindex con hreflang, 249 fichas en producción); `/viajes` y `/viajes/{destino}` → 301 a /destinos | Auditoría H34 | `src/destinations/lib/page-model.ts`, `src/trips/lib/viajes-hub.ts`, `src/app/viajes/route.ts`, `src/app/viajes/[destino]/route.ts`, `src/app/viajes/viajes-hub-response.ts` | `src/destinations/lib/viaje-canonico.test.ts`, `src/trips/lib/viajes-hub.test.ts` | CUMPLIDO en código (5-12; rojo → verde con stash) |
+| REQ-11112 | `/la-primera-pieza` noindex, follow y fuera de los sitemaps mientras muestre tarjetas de FREETOUR | H38 (retoma REQ-11038) | `src/destinations/lib/page-model.ts`, `src/seo/lib/sitemaps.ts` | `src/destinations/lib/sitemap-sin-freetour.test.ts` | CUMPLIDO en código (5-12; rojo → verde) |
+| REQ-11113 | Ninguna ficha de FREETOUR ni página noindex en los sitemaps; toda URL de sitemap 200, indexable y con canónica propia (`sitemaps-revisar.ts`) | NUEVO (PO 5-12) | `src/seo/lib/sitemap-audit.ts`, `src/scripts/sitemaps-revisar.ts` | `src/destinations/lib/sitemap-sin-freetour.test.ts`, `src/seo/lib/sitemap-audit.test.ts` | CUMPLIDO en código (5-12); revisión de producción tras el deploy |
