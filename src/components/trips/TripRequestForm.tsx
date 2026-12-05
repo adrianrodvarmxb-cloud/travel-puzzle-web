@@ -8,6 +8,7 @@ import type { DayAvailability } from '@/trips/lib/day-price';
 import { formatMoney } from '@/trips/lib/money';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
 import type { TripOption } from '@/trips/lib/pricing';
+import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
 
 interface Props {
     tripId: string;
@@ -38,6 +39,7 @@ const label = 'mb-1 block text-xs font-semibold text-[#C9D6F5]';
 /** Formulario de la ficha (documento 2024): reserva (fecha + horario + opción) o personalizado. */
 export function TripRequestForm(p: Props) {
     const c = tripCopy(p.lang);
+    const sessionEmail = useSessionEmail(); // REQ-11075
     const router = useRouter();
     const [date, setDate] = useState(p.custom ? '' : p.prellenado?.fecha ?? '');
     const [time, setTime] = useState('');
@@ -118,11 +120,13 @@ export function TripRequestForm(p: Props) {
                     <label key={i}><span className={label}>{c.childAge(i + 1)}</span><input type="number" min={0} max={17} value={a} onChange={(e) => setAges(ages.map((x, j) => (j === i ? Number(e.target.value) : x)))} className={field} /></label>
                 ))}</div>
             )}
+            {/* REQ-11075: sin sesión, «Entra para reservar» en lugar de los datos y el envío. */}
+            <LoginToBook lang={p.lang}>
             <div className="grid grid-cols-2 gap-2">
                 <input name="firstName" required placeholder={c.firstName} className={field} autoComplete="given-name" />
                 <input name="lastName" required placeholder={c.lastName} className={field} autoComplete="family-name" />
             </div>
-            <input name="email" type="email" required placeholder={c.email} className={field} autoComplete="email" />
+            <input name="email" type="email" required placeholder={c.email} className={field} autoComplete="email" defaultValue={sessionEmail ?? undefined} readOnly={!!sessionEmail} key={sessionEmail ?? "sin-sesion"} />
             <input name="phone" type="tel" required placeholder={c.phone} className={field} autoComplete="tel" />
             {p.hotelPickup && <input name="hotel" placeholder={c.hotelName} className={field} />}
             <textarea name="comments" rows={2} placeholder={c.comments} className={field} />
@@ -134,6 +138,7 @@ export function TripRequestForm(p: Props) {
             {est !== null && <p className="text-sm text-[#D5DCEE]">{c.estimate}: <strong className="text-white">{formatMoney(est, p.currency, p.lang)}</strong> <span className="block text-xs text-[#7F8DB0]">{c.estimateNote}</span></p>}
             {error && <p className="text-sm text-[#FF8A73]">{error}</p>}
             <button type="submit" disabled={busy || (!p.custom && (!date || (p.availability.slots.length > 0 && !time)))} className="w-full rounded-full bg-[#008DFF] px-5 py-3 text-sm font-bold text-white disabled:opacity-40">{busy ? c.sending : c.send}</button>
+            </LoginToBook>
         </form>
     );
 }

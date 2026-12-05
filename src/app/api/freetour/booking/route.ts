@@ -20,6 +20,7 @@ import { needsCheckout } from '@/booking/lib/after-booking';
 import { isRefundPolicyConfirmed } from '@/tours/lib/paid-policy';
 import { sendConfirmationFor } from '@/booking/confirmation-send';
 import { isAdultContactCheckEnabled } from '@/booking/lib/adult-contact';
+import { sessionIdentity } from '@/accounts/booking-session';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,6 +46,10 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
         return NextResponse.json({ error: 'invalid_booking', details: parsed.error.flatten() }, { status: 400 });
     }
+    // REQ-11075: con BOOKING_LOGIN_REQUIRED se reserva solo con sesión y con el correo verificado de la sesión.
+    const who = await sessionIdentity(parsed.data.customer.email);
+    if (!who.ok) return NextResponse.json({ error: 'login_required' }, { status: 401 });
+    parsed.data.customer.email = who.email;
 
     try {
         const ftConfig = resolveFreetourConfig(process.env);
