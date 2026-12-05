@@ -1,4 +1,4 @@
-# Plan do-plan — caché global en KV (REQ-11002, REQ-11047) · para firma del PO
+# Plan do-plan — caché global en KV (REQ-11002, REQ-11047) · FIRMADO por el PO el 5-12-2026
 
 Origen: auditoría 4-12-2026, hallazgo H02 (Crítico). Decisión del PO (4-12-2026, decisión 10): «Plan ya, ejecutar tras ola 1». Frente #888.
 
@@ -70,3 +70,9 @@ Cambian:
 ## 7. Riesgos y regreso
 - KV tarda hasta 60 s en propagarse entre centros de datos. Un centro de datos puede servir una copia de hace un minuto; el catálogo se sincroniza una vez al día, así que no afecta.
 - Regreso: quitar el binding `CACHE_KV` en `wrangler.jsonc`. `tiered-l2` sin KV se comporta exactamente como hoy (test).
+
+## Firmas del PO (5-12-2026, opción múltiple)
+- A: «Solo datos pesados (Recomendado)».
+- B: «Lo creo yo (Recomendado)» → namespace `travel-puzzle-cache` creado por el agente con el conector de Cloudflare (id `2870ace143cc40569d998c86dc25fa7d`).
+- C: «Alerta al 50 %» → aviso por WhatsApp (Mila) si el uso de KV pasa de la mitad de lo incluido; va en un PR aparte (workflow diario).
+- D: «En el mismo KV (Recomendado)».
