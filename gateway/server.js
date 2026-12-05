@@ -11,6 +11,7 @@
 //   FREETOUR_LOCAL_ADDRESS   IP de salida registrada en Freetour (obligatorio; 66.29.153.81)
 //   TANGOL_EMAIL, TANGOL_CLAVE  acceso a la API de Tangol (opcionales, van juntos; REQ-1551). Sale por la misma IP.
 //   TANGOL_BASE_URL          por defecto https://tangolapi.tangol.com
+//   TANGOL_BOOKING_LIVE      "true" = reservas reales en Tangol (REQ-10558); sin ella todo va con ModoTest
 //   PORT                     lo pone cPanel
 import http from "node:http";
 import { existsSync, readFileSync } from "node:fs";
@@ -74,7 +75,7 @@ const server = http.createServer((req, res) => {
     const path = new URL(req.url, "http://x").pathname.replace(/\/+$/, "").replace(/^.*(\/health|\/freetour|\/tangol)$/, "$1");
     const out = await handleRequest(
       { method: req.method, path, headers: req.headers, body },
-      { secret: process.env.GATEWAY_SECRET, now: Date.now, freetour, tangol, log, dedupe }
+      { secret: process.env.GATEWAY_SECRET, now: Date.now, freetour, tangol, log, dedupe, tangolBookingLive: process.env.TANGOL_BOOKING_LIVE === "true" } // REQ-10558
     );
     res.writeHead(out.status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     res.end(JSON.stringify(out.json));
