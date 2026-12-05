@@ -22,6 +22,8 @@ import { createLineageRepo } from '@/taxonomy/lineage-repository';
 import { rawArchiveFromEnv } from '@/ingest/deps';
 import countries from '../../../../../data/countries.json';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
+import { cacheKvText } from '@/cache/kv-binding';
+import { kvTokenStore } from '@/freetour/lib/token-store';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,7 +45,9 @@ export async function GET(request: Request) {
   }
 
   try {
-    const api = createFreetourApi({ config: resolveFreetourConfig(process.env), fetch });
+    // REQ-11047: el token se comparte entre ticks del cron por KV (≤ 30 /login al día en lugar de uno por tick).
+    const kvText = cacheKvText();
+    const api = createFreetourApi({ config: resolveFreetourConfig(process.env), fetch, tokenStore: kvText ? kvTokenStore(kvText) : undefined });
     const prisma = getPrisma({ todosLosProveedores: true }); // REQ-3311: el sync ve todos los proveedores
     const now = new Date();
     // REQ-071…078: sync blindado (staging, barrera de cordura, hash, presencia, log). Apagado = sync de hoy, idéntico.
