@@ -199,9 +199,19 @@ jobs:
           RUTA: ${{ steps.validar.outputs.path }}
         run: |
           echo "Prueba de humo del preview" > "$RUNNER_TEMP/blog/paso"
-          code=$(curl -s -o /dev/null -w '%{http_code}' "$PREVIEW$RUTA")
+          # REQ-11104: un 503 transitorio del preview no debe perder la entrada del día; 3 intentos antes de fallar.
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$PREVIEW$RUTA")
+            [ "$code" = "200" ] && break
+            echo "La entrada respondió $code (intento $i/3)."; sleep 30
+          done
           [ "$code" = "200" ] || { echo "- la entrada responde $code en el preview ($RUTA)" > "$RUNNER_TEMP/blog/motivo"; exit 1; }
-          npx tsx src/scripts/smoke.ts "$PREVIEW"
+          ok=0
+          for i in 1 2 3; do
+            npx tsx src/scripts/smoke.ts "$PREVIEW" && { ok=1; break; }
+            echo "La prueba de humo falló (intento $i/3)."; sleep 30
+          done
+          [ "$ok" = 1 ] || exit 1
 
       - name: Evidencia de la prueba de humo
         if: always()
