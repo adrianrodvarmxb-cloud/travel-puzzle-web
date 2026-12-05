@@ -8,11 +8,12 @@ import { fichaUnicaOn } from "./lib/flags";
 
 const wrangler = readFileSync("wrangler.jsonc", "utf8");
 const valor = (name: string) => wrangler.match(new RegExp(`"${name}":\\s*"([^"]*)"`))?.[1];
-const vars = { FICHA_UNICA_FREETOUR_ENABLED: valor("FICHA_UNICA_FREETOUR_ENABLED") };
+// REQ-11103 la pasó a "true": este archivo prueba el modo "preview" (el regreso) con el valor fijo.
+const vars = { FICHA_UNICA_FREETOUR_ENABLED: "preview" };
 
 describe("REQ-11078: plantilla única de FREETOUR solo en versiones sin tráfico", () => {
-  it("REQ-11078: wrangler.jsonc trae FICHA_UNICA_FREETOUR_ENABLED = \"preview\"", () => {
-    expect(vars.FICHA_UNICA_FREETOUR_ENABLED).toBe("preview");
+  it("REQ-11078 (REEMPLAZADO en parte por REQ-11103): wrangler.jsonc ya no la deja apagada", () => {
+    expect(["preview", "true"]).toContain(valor("FICHA_UNICA_FREETOUR_ENABLED"));
   });
   it("REQ-11078: producción sigue con la ficha de hoy; el preview y localhost muestran la nueva", () => {
     expect(fichaUnicaOn(vars, "freetour", "travelpuzzle.com.mx")).toBe(false);
