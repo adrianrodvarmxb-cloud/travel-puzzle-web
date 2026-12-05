@@ -6,7 +6,7 @@ Este registro es la fuente número 2 de la skill `cumplimiento-freetour`. Lo que
 
 | Fecha | Quién (correo) | Pregunta o tema | Respuesta literal (extracto) | Qué habilita | Bandera o REQ |
 |---|---|---|---|---|---|
-| 2024-07-05 | Ignacio Merino (i.merino@freetour.com) | Redes sociales | Se puede decir que hay free tours y anunciar la alianza etiquetando a FREETOUR | Publicaciones en redes sobre la alianza | — |
+| 2024-07-05 | Ignacio Merino (imerino@freetour.com) | Redes sociales | Se puede decir que hay free tours y anunciar la alianza etiquetando a FREETOUR | Publicaciones en redes sobre la alianza | — |
 | 2025-04-09 | Ignacio Merino | Partners con varias ofertas | Da como referencia a partners que mezclan ofertas (Hellotickets, planificadores con IA) | Mostrar otros proveedores en el sitio y el carrito | Cumplimiento I |
 | 2026-11-04 | Soporte FREETOUR | Correos de FREETOUR a clientes de Modo 2 | Se desactivan los correos propios de FREETOUR | Travel Puzzle envía todos los correos | REQ-080 (validar en cada release) |
 | 2026-12-02 | Soporte FREETOUR, Elias Hormazabal (support@freetour.com; mensaje `1a2370139e745940`) | Las 7 preguntas del correo del 25-11 a Ignacio | «1-2-3-4: Si, por supuesto, el usuario/el trafico es vuestro […] 5- Confirmado […] 7- No es necesario» · no firman contratos · retiro mínimo 30 € SEPA / 200 € no SEPA por banco / 30 € por PayPal · desde enero, reservas afiliadas solo con email verificado | Respuesta de soporte, **no** de Partnerships. Decisión del PO (4-12-2026, «Que Ignacio confirme todo»): no habilita nada hasta que Ignacio Merino lo confirme por escrito; `FREETOUR_CHATBOT_ENABLED` y `FREETOUR_POSTTOUR_PROMO_ENABLED` siguen en false | REQ-11064, REQ-11075 |
