@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 5 dic 2026, 17:45 UTC (11:45 CDMX): constructora (Opus). **INC-033 (REQ-11082) sigue:** plan gratuito; deploy 47543062451 rechazado (R2 10136), `diario` 47541435948 abortado (D1 7500); `/tours` y `/destinos` 500. Nada fusionado.
+
 Actualizado: 5 dic 2026, 12:45 UTC (06:45 CDMX): constructora (Opus). **INC-033 (REQ-11082), SITIO CAÍDO:** el deploy de #902 (solo docs) publicó cef27e2c y el humo de producción falló (503 «1102», `exceededCpu` en todo); el rollback a 2ab9d83b lo rechazó Cloudflare porque R2 está desactivado en la cuenta. Espera al PO (plan/R2 en Cloudflare). No fusionar nada hasta entonces.
 
 Actualizado: 5 dic 2026, 12:05 UTC (06:05 CDMX): constructora (Opus). **INC-032 (REQ-10990) evidencias 19–23 e INC-030 (REQ-10956) D32–D36, docs:** deploys de #897, #891, #899, #791 y #901 sin regreso, 0 `exceededMemory`, 0 5xx en `/en`; memoria 7/5, `/tours` en frío < 10 s 4 de 6 (11.8 y 10.48 s fuera): cierre de INC-032 a decisión del PO. `TourOption` = 0 filas a las 11:40 UTC: el `diario` del 5-12 no había corrido; lanzado a mano tras las 12:15 UTC.
