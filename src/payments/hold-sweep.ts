@@ -7,7 +7,7 @@ type Mail = { to: string; subject: string; html: string; text: string };
 
 export interface HeldRow {
   payment: { id: string; paymentIntent: string | null; amountCentavos: number; kind: PaymentKind };
-  request: { id: string; ref: string; tripTitle: string; email: string; firstName: string };
+  request: { id: string; ref: string; tripTitle: string; email: string; firstName: string; /** REQ-11087 */ operator?: string | null };
   /** Cuándo quedó retenida (el pago pasa a «held» una sola vez). */
   heldAt: Date;
 }
@@ -34,7 +34,7 @@ export async function runHoldSweep(d: SweepDeps): Promise<SweepResult> {
   let noticed = 0, expired = 0, failed = 0;
   for (const h of await d.listHeld()) {
     const { payment: p, request: r } = h;
-    const info = { ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos: p.amountCentavos, logoUrl: d.logoUrl };
+    const info = { ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos: p.amountCentavos, logoUrl: d.logoUrl, operator: r.operator ?? null }; // REQ-11087
     try {
       const c = classifyHold(h.heldAt, d.now);
       if (c.stage === "notice") {

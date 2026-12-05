@@ -40,6 +40,8 @@ export interface RequestInfo {
   adults: number;
   children: number;
   infants: number;
+  /** REQ-11087 (L4): prestador que opera la experiencia. */
+  operator?: string | null;
 }
 
 /** «2 adultos, 1 niño» para el correo. */
@@ -185,7 +187,7 @@ export async function onPurchasePaid(requestId: string, d: PurchaseDeps): Promis
     await d.setRequestStatus(requestId, "confirmed");
     const pax = [req.optionName, paxLabel(req)].filter(Boolean).join(" · ");
     await d
-      .sendCustomer({ to: req.email, ...buildTicketEmail({ ref: req.ref, title: req.tripTitle, date: req.date, pax, firstName: req.firstName, logoUrl: d.logoUrl }, delivery) })
+      .sendCustomer({ to: req.email, ...buildTicketEmail({ ref: req.ref, title: req.tripTitle, date: req.date, pax, firstName: req.firstName, logoUrl: d.logoUrl, operator: req.operator ?? null }, delivery) })
       .catch((e) => log(`correo del boleto ${req.ref}`, e));
     return "confirmed";
   } catch (e) {

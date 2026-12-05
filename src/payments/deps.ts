@@ -11,6 +11,7 @@ import type { HoldDeps } from "./hold";
 import type { SettleDeps } from "./settle";
 import type { SweepDeps } from "./hold-sweep";
 import { purchaseHooksFromEnv } from "@/octo/deps";
+import { operatorForTrip } from "./operator-lookup";
 
 const env = () => process.env as Record<string, string | undefined>;
 
@@ -29,8 +30,10 @@ function mailer() {
 }
 
 async function findRequest(id: string): Promise<PayRequest | null> {
-  const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true } });
-  return r ?? null;
+  const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true, tripId: true } });
+  if (!r) return null;
+  const { tripId, ...rest } = r;
+  return { ...rest, operator: await operatorForTrip(tripId) }; // REQ-11087
 }
 
 const setRequestStatus = (id: string, status: string) => getPrisma().tripRequest.update({ where: { id }, data: { status } });
@@ -138,8 +141,10 @@ export function settleDeps(): SettleDeps {
     siteUrl: site,
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
     async findHeld(ref) {
-      const r = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, date: true, adults: true, children: true, infants: true } });
-      if (!r) return null;
+      const row = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, date: true, adults: true, children: true, infants: true, tripId: true } });
+      if (!row) return null;
+      const { tripId, ...base } = row;
+      const r = { ...base, operator: await operatorForTrip(tripId) }; // REQ-11087
       const p = await prisma.payment.findFirst({
         where: { requestId: r.id, status: "held" }, orderBy: { createdAt: "desc" },
         select: { id: true, paymentIntent: true, amountCentavos: true, originalAmount: true, originalCurrency: true, kind: true },
@@ -181,7 +186,8 @@ export function sweepDeps(): SweepDeps {
       });
       const out = [];
       for (const p of rows) {
-        const r = await prisma.tripRequest.findUnique({ where: { id: p.requestId }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true } });
+        const row = await prisma.tripRequest.findUnique({ where: { id: p.requestId }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, tripId: true } });
+        const r = row ? { id: row.id, ref: row.ref, tripTitle: row.tripTitle, email: row.email, firstName: row.firstName, operator: await operatorForTrip(row.tripId) } : null; // REQ-11087
         if (r) out.push({ payment: { id: p.id, paymentIntent: p.paymentIntent, amountCentavos: p.amountCentavos, kind: p.kind as PaymentKind }, request: r, heldAt: p.updatedAt });
       }
       return out;

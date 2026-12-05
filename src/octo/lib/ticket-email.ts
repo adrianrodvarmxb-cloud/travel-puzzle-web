@@ -2,6 +2,7 @@
 import { esc, kit, renderShell, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import type { Delivery } from "./booking-flow";
+import { OPERATOR_LABEL } from "@/payments/lib/operator";
 
 export interface TicketMailInput {
   ref: string;
@@ -10,6 +11,8 @@ export interface TicketMailInput {
   pax: string;
   firstName: string;
   logoUrl: string;
+  /** REQ-11087 (L4): prestador que opera el servicio; sin dato no se inventa. */
+  operator?: string | null;
 }
 
 const LABELS = { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Te armamos tu viaje" };
@@ -34,6 +37,7 @@ export function buildTicketEmail(i: TicketMailInput, d: Delivery) {
     ["Experiencia", i.title],
     ["Fecha", i.date],
     ["Personas", i.pax],
+    ...(i.operator?.trim() ? [[OPERATOR_LABEL, i.operator.trim()] as [string, string]] : []), // REQ-11087
     ["Referencia del operador", ref],
   ];
   const codes = d.items

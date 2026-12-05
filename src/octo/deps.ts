@@ -3,6 +3,7 @@
  * Prisma (TripRequest, Payment), Stripe, Banxico y Resend. Todo lo de aquí es I/O; la lógica vive en el dominio.
  */
 import { getD1, getPrisma } from "@/lib/prisma";
+import { operatorForTrip } from "@/payments/operator-lookup";
 import { sendEmail } from "@/notifications/resend";
 import { loadFx } from "@/trips/public-load";
 import { createStripeClient } from "@/payments/stripe-client";
@@ -114,7 +115,13 @@ export function purchaseDeps(): PurchaseDeps {
     tripIdFor: (ref) => idFor(AGENCY_INITIALS, ref),
     saveRequest: async (row) => void (await prisma.tripRequest.create({ data: row as never })),
     setRequestStatus: (id, status) => prisma.tripRequest.update({ where: { id }, data: { status } }),
-    findRequest: async (id) => (await prisma.tripRequest.findUnique({ where: { id }, select: REQ_SELECT })) as RequestInfo | null,
+    // REQ-11087 (L4): con el operador para el boleto.
+    findRequest: async (id) => {
+      const r = await prisma.tripRequest.findUnique({ where: { id }, select: { ...REQ_SELECT, tripId: true } });
+      if (!r) return null;
+      const { tripId, ...rest } = r;
+      return { ...rest, operator: await operatorForTrip(tripId) } as RequestInfo;
+    },
     findRequestByRef: async (ref, email) => {
       const r = await prisma.tripRequest.findUnique({ where: { ref }, select: REQ_SELECT });
       return r && r.email.trim().toLowerCase() === email ? (r as RequestInfo) : null;
