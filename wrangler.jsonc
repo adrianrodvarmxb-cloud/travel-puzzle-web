@@ -33,6 +33,11 @@
     }
   ],
   // Fotos de los viajes propios y de agencias (punto 17). Bucket creado en el panel de Cloudflare.
+  // REQ-11002 / REQ-11047 (gates A1, B1, D1 del PO, 5-12-2026): caché global de datos pesados y token de FREETOUR.
+  // Regreso: quitar este bloque (createTieredL2 sin KV se comporta como antes).
+  "kv_namespaces": [
+    { "binding": "CACHE_KV", "id": "2870ace143cc40569d998c86dc25fa7d" }
+  ],
   "r2_buckets": [
     { "binding": "TRIP_IMAGES", "bucket_name": "travel-puzzle-trips" },
     // REQ-771: copia exacta del proveedor (lleva netos). Bucket PRIVADO, sin r2.dev ni dominio propio (run 42373825524).
@@ -177,7 +182,7 @@
     // REQ-11081 (firma 2 del PO, 5-12-2026; REQ-10986): ruta interna /api/ops/prueba-cobro de la prueba automática de cobro en
     // MODO DE PRUEBAS de Stripe (workflow «Prueba de cobro Stripe (modo pruebas)»). Pide además el secreto PRUEBA_COBRO_TOKEN
     // (lo carga el PO en Cloudflare y en GitHub Actions con el mismo nombre). "true" solo mientras se corre la prueba. Regreso: "false".
-    "PRUEBA_COBRO_ON": "false",
+    "PRUEBA_COBRO_ON": "true", // 5-12-2026 (sesión viva, REQ-11105; PO cargó PRUEBA_COBRO_TOKEN en Cloudflare y GitHub): habilita la ruta interna de la prueba de cobro en modo pruebas (REQ-11081). Regreso: "false"
     // Enlace de pago de Stripe para solicitudes (REQ-114..119). "true" solo tras migración 0013, webhook creado y OK del PO.
     "STRIPE_ENABLED": "true",
     // Colchón de tipo de cambio para cobros en USD/EUR (gate B1).

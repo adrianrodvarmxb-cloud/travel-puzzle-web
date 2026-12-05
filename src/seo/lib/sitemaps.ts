@@ -21,6 +21,8 @@ export interface SitemapInput {
   tours: ({ countrySlug: string; citySlug: string; slug: string | null; status: TourStatus; contentUpdatedAt: string } & Langs)[];
   /** REQ-663: idiomas del hub /destinos (con la bandera). */
   hubLangs?: readonly SupportedLanguage[];
+  /** REQ-11112: false = /la-primera-pieza no es indexable (muestra contenido de FREETOUR) y no entra. Sin el campo, entra como antes. */
+  primeraPieza?: boolean;
   /** REQ-584: fichas /viajes canónicas (ver sitemaps-viajes.ts), con el updatedAt del viaje. */
   trips?: { path: string; updatedAt: string }[];
 }
@@ -49,7 +51,7 @@ export function sitemapIndexXml(entries: UrlEntry[]): string {
 
 // REQ-102
 // REQ-276: `extraIndex` suma otros sitemaps al índice (p. ej. sitemap-paginas.xml); vacío = igual que antes.
-export function buildSitemaps({ siteUrl, countries, cities, tours, trips = [], hubLangs }: SitemapInput, extraIndex: UrlEntry[] = []): { index: string; files: Record<string, string> } {
+export function buildSitemaps({ siteUrl, countries, cities, tours, trips = [], hubLangs, primeraPieza = true }: SitemapInput, extraIndex: UrlEntry[] = []): { index: string; files: Record<string, string> } {
   const site = siteUrl.replace(/\/+$/, "");
   const abs = (p: string) => `${site}${p}`;
   // REQ-663: una entrada por idioma indexable con sus alternates; sin `langs`, la de siempre.
@@ -79,7 +81,7 @@ export function buildSitemaps({ siteUrl, countries, cities, tours, trips = [], h
   const all = latest([...cityLastmod.values()]);
 
   const destinos: UrlEntry[] = [
-    { loc: abs(ROUTES.primeraPieza), lastmod: day(all) },
+    ...(primeraPieza ? [{ loc: abs(ROUTES.primeraPieza), lastmod: day(all) }] : []), // REQ-11112
     ...expand(ROUTES.destinos, day(all), hubLangs),
     ...[...countryOk].flatMap((p) => expand(countryPath(p), day(countryLastmod(p)), langsOf.get(`p:${p}`))),
     ...[...cityLastmod].flatMap(([k, v]) => { const [p, c] = k.split("/"); return expand(cityPath(p, c), day(v), langsOf.get(`c:${k}`)); }),

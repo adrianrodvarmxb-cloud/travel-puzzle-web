@@ -100,3 +100,17 @@ describe("REQ-1349: JSON-LD de la ficha con el itinerario de todas las ciudades"
     expect(ld.itinerary?.itemListElement.map((e) => e.position)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 });
+
+// REQ-11034 (H34): la URL de un viaje que está en el sitemap es indexable. Causa raíz (5-12-2026): los viajes no llevan
+// providerId y tourPage los tomaba por «freetour» → noindex con hreflang (LOCALE_URLS_ENABLED), 249 fichas en producción.
+describe("REQ-11034: la canónica de un viaje en /destinos es indexable", () => {
+  it("REQ-11034: el viaje de su ciudad canónica (indexada) tiene meta.index true y está en el sitemap", async () => {
+    const { tourPage } = await import("./page-model");
+    const c = tree.find((x) => x.slug === "cn")!;
+    const ci = c.cities.find((x) => x.slug === "pekin")!;
+    const t = ci.ownTrips.find((x) => x.href.endsWith(`/${CHINA.slug}`))!;
+    expect(ci.indexed && c.indexable).toBe(true);
+    // En inglés solo si tiene título en inglés (REQ-662); este viaje no lo tiene y tampoco entra en inglés al sitemap.
+    expect(tourPage({ country: c, city: ci, tour: t, siteUrl: "https://travelpuzzle.com.mx", lang: "es" }).meta.index).toBe(true);
+  });
+});
