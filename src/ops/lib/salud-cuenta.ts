@@ -11,12 +11,18 @@ export interface ObservacionCuenta {
   lecturasD1Hoy: number | null;
   /** Código HTTP del sitio (0 = no respondió). */
   sitio: { status: number };
+  /** REQ-11121: operaciones de KV en lo que va del mes (UTC); null o ausente si la analítica no respondió. */
+  kvMes?: { lecturas: number; escrituras: number } | null;
 }
-export type Causa = "r2" | "d1-tope" | "d1-lecturas" | "sitio";
+export type Causa = "r2" | "d1-tope" | "d1-lecturas" | "sitio" | "kv-uso";
 export interface Alerta { causa: Causa; evidencia: string }
 
 /** 70 % del tope diario gratuito de D1 (5,000,000 filas leídas): INC-033 cayó al pasarlo. */
 export const UMBRAL_LECTURAS_D1 = 3_500_000;
+
+/** REQ-11121: incluido al mes en Workers Paid (10 M lecturas, 1 M escrituras); se avisa al 50 % (gate C del plan de KV). */
+export const KV_INCLUIDO_MES = { lecturas: 10_000_000, escrituras: 1_000_000 };
+export const KV_UMBRAL = 0.5;
 
 const api = (r: RespuestaApi) => `HTTP ${r.status ?? "?"}${r.codigo ? ` código ${r.codigo}` : ""}`;
 
@@ -27,6 +33,12 @@ export function evaluarSaludCuenta(o: ObservacionCuenta): Alerta[] {
   if (!o.d1.ok) out.push({ causa: "d1-tope", evidencia: `D1 no responde (${api(o.d1)}); 7500 = tope diario del plan gratuito` });
   if (o.lecturasD1Hoy !== null && o.lecturasD1Hoy >= UMBRAL_LECTURAS_D1)
     out.push({ causa: "d1-lecturas", evidencia: `D1 lleva ${o.lecturasD1Hoy.toLocaleString("en-US")} filas leídas hoy (umbral ${UMBRAL_LECTURAS_D1.toLocaleString("en-US")})` });
+  // REQ-11121
+  if (o.kvMes) {
+    const n = (x: number) => x.toLocaleString("en-US");
+    const pasados = (["lecturas", "escrituras"] as const).filter((k) => o.kvMes![k] >= KV_INCLUIDO_MES[k] * KV_UMBRAL);
+    if (pasados.length) out.push({ causa: "kv-uso", evidencia: `KV lleva este mes ${pasados.map((k) => `${n(o.kvMes![k])} ${k} de ${n(KV_INCLUIDO_MES[k])} incluidas`).join(" y ")} (aviso al 50 %)` });
+  }
   if (o.sitio.status === 0 || o.sitio.status >= 500) out.push({ causa: "sitio", evidencia: `travelpuzzle.com.mx responde ${o.sitio.status || "sin respuesta"}` });
   return out;
 }
