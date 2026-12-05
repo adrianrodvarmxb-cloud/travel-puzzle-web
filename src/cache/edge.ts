@@ -54,6 +54,7 @@ function backgroundOf(): StaleOptions['background'] {
 
 export function cached<T>(key: string, policy: CachePolicy, load: () => Promise<T>, stale?: Omit<StaleOptions, 'background'>): Promise<T> {
   // REQ-1359: con llaves anteriores declaradas, la primera petición tras un cambio de versión sirve la copia anterior.
-  return shared.get(key, policy, load, stale?.previousKeys?.length ? { ...stale, background: backgroundOf() } : {});
+  // REQ-11076 (INC-032): con `swr`, la copia vencida de la misma llave se sirve y se rearma en segundo plano.
+  return shared.get(key, policy, load, stale?.previousKeys?.length || stale?.swr ? { ...stale, background: backgroundOf() } : {});
 }
 export { cacheKey } from './lib/shared-cache';

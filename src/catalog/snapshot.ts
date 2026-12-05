@@ -33,5 +33,9 @@ export function loadCatalog(language: string): Promise<CatalogEntry[]> {
         return { ...entry, formato: c.formato, ...catalogFacets(c) }; // REQ-1421 / REQ-1422
       });
     }),
+    // REQ-11076 (INC-032): vencido (> 30 min) pero dentro del día, el índice se sirve de la copia de L2 (parse de ~12 MB,
+    // 2–7 s) y se recarga de D1 (11–18 s, ~57 MB de pico) en segundo plano, una reconstrucción a la vez por isolate:
+    // el primer `/tours` tras promover ya no carga D1 en la respuesta ni se encima con el árbol de destinos (REQ-1359).
+    { swr: true },
   );
 }

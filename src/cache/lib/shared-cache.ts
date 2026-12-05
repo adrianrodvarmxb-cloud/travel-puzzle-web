@@ -27,6 +27,12 @@ export interface StaleOptions {
   accept?: (value: unknown) => boolean;
   /** waitUntil: la reconstrucción sigue después de responder. */
   background?: (job: Promise<unknown>) => void;
+  /**
+   * REQ-11076 (INC-032): stale-while-revalidate de la propia llave. Vencida (más de `ttlSec`) pero dentro de
+   * `staleSec`, se sirve la copia que haya (L1 o L2) y la nueva se arma en segundo plano, como REQ-1359 con la versión
+   * anterior. Solo actúa con `background`; sin él (build, tests), se espera la carga como hoy.
+   */
+  swr?: boolean;
 }
 
 export function cacheKey(prefix: string, parts: Record<string, unknown>): string {
@@ -78,10 +84,34 @@ export function createSharedCache(deps: {
   // REQ-036 (INC-003): en Workers una promesa creada por otra petición puede no resolverse nunca
   // ("A promise was resolved ... from a different request context"); por eso se espera con tope.
   const inflight = new Map<string, { at: number; job: Promise<unknown> }>();
-  // REQ-1359: llaves que ya se están reconstruyendo en segundo plano (una sola reconstrucción por isolate a la vez).
+  // REQ-1359: llaves que ya se están reconstruyendo en segundo plano (una sola reconstrucción por llave a la vez).
   const refreshing = new Map<string, number>();
   const REFRESH_GUARD_MS = 60_000;
   const TIMEOUT = Symbol('timeout');
+
+  /**
+   * REQ-1359 / REQ-11076: arma la llave en segundo plano (waitUntil) y la deja en L1 y L2. Devuelve false si no arrancó:
+   * la misma llave ya se está armando, o bien (REQ-11076, INC-032) OTRA llave se está armando en este isolate: solo corre
+   * UNA reconstrucción a la vez, porque el índice del catálogo (~57 MB de pico desde D1) encimado con el árbol de
+   * destinos pasaba de los 128 MB del isolate (`exceededMemory` en el primer `/tours` tras promover). La que no arrancó
+   * la lanza la siguiente petición; mientras, se sigue sirviendo la copia que hay.
+   */
+  function scheduleRefresh<T>(key: string, policy: CachePolicy, load: () => Promise<T>, background: NonNullable<StaleOptions['background']>): boolean {
+    const t = now();
+    const started = refreshing.get(key);
+    if (started && t - started <= REFRESH_GUARD_MS) return false;
+    for (const [k, at] of refreshing) if (k !== key && t - at <= REFRESH_GUARD_MS) { log('refresh-deferred', key); return false; }
+    refreshing.set(key, t);
+    background((async () => {
+      try {
+        const value = await load();
+        const at = now();
+        l1set(key, { at, value });
+        await deps.l2.put(key, { at, body: JSON.stringify(value) }, policy.ttlSec + policy.staleSec);
+      } catch (e) { log("background-refresh", e); } finally { refreshing.delete(key); }
+    })());
+    return true;
+  }
 
   async function l2get(key: string) {
     try { return await deps.l2.get(key); } catch (e) { log("l2.get", e); return null; }
@@ -162,22 +192,26 @@ export function createSharedCache(deps: {
           l1set(key, { at: shared.at, value });
           return value;
         }
+        // REQ-11076 (INC-032): copia vencida de la misma llave dentro de staleSec (L1 primero: el mismo objeto, sin volver
+        // a parsear; si no, L2 parseada una sola vez): se sirve ya y la nueva se arma en segundo plano.
+        if (opts.swr && opts.background) {
+          let stale: unknown = hit && now() - hit.at < maxStale ? hit.value : null;
+          if (stale == null && shared && now() - shared.at < maxStale) {
+            const again = l1hit(key); // otra petición pudo guardarla mientras se leía L2
+            if (again && now() - again.at < maxStale) stale = again.value;
+            else { try { stale = JSON.parse(shared.body) as unknown; l1set(key, { at: shared.at, value: stale }); } catch (e) { log("l2.parse", e); stale = null; } }
+          }
+          if (stale != null) {
+            scheduleRefresh(key, policy, load, opts.background);
+            log("swr-served", key);
+            return stale as T;
+          }
+        }
         // REQ-1359: llave nueva sin copia (cambio de versión): se sirve la de la versión anterior y la nueva se arma aparte.
         if (opts.background && opts.previousKeys?.length && !shared && !hit) {
           const prev = await previous(opts, maxStale);
           if (prev) {
-            const started = refreshing.get(key);
-            if (!started || now() - started > REFRESH_GUARD_MS) {
-              refreshing.set(key, now());
-              opts.background((async () => {
-                try {
-                  const value = await load();
-                  const at = now();
-                  l1set(key, { at, value });
-                  await deps.l2.put(key, { at, body: JSON.stringify(value) }, policy.ttlSec + policy.staleSec);
-                } catch (e) { log("background-refresh", e); } finally { refreshing.delete(key); }
-              })());
-            }
+            scheduleRefresh(key, policy, load, opts.background);
             log("previous-served", key);
             return prev as T;
           }
