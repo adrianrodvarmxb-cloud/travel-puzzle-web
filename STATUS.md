@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 5 dic 2026, 20:30 UTC (14:30 CDMX): sesión viva (Fable, fork). **REQ-11106, R2 de Fantástica China a USD 1,548 (firma del PO «Subir a 1,548»):** import con `adult` 1548, R2 entra al calendario (44 viajes) con precio por temporada y +360 fuera de lunes/martes/jueves; «Actualizar campos de viajes» acepta `options` (recalcula `priceFrom`) y `refs`. Tests `field-patch` +3 y `calendario-fantastica-china` +1, rojo → verde. Falta: merge, workflow con escribir=true y carga del calendario; el blog cita aún USD $1,471. Matriz: | REQ-11106 | «Desde» de R2 a 1,548 y R2 en el calendario | NUEVO | `src/trips/lib/field-patch.ts`, `imports/…fantasticachina-2027.json` (2), workflow | `src/trips/lib/field-patch.test.ts`, `src/trips/lib/calendario-fantastica-china.test.ts` | EN CURSO |
+
 Actualizado: 5 dic 2026, 07:20 UTC (01:20 CDMX): sesión viva (Opus). **Auditoría 4-12, ola 1a PUBLICADA (#899)** y **ola 1b en PR (cuenta obligatoria para reservar, REQ-11075)**: servidor exige sesión en FREETOUR, Big Bus, viajes de agencia y Tangol y usa el correo verificado; los 4 formularios muestran «Entra para reservar» (Google o enlace) en 6 idiomas y regresan a la misma página. Plan de caché KV para firma en `docs/plan-cache-kv-2026-12-05.md`.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
