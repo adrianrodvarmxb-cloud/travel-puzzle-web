@@ -119,7 +119,7 @@
     // (*.workers.dev, localhost: humo del PR y revisión visual del PO), producción como hoy; "true" = en producción.
     // Regreso: "false" (no toca datos). FREETOUR solo tras la revisión de cumplimiento; viajes y Big Bus después de Tangol.
     "FICHA_UNICA_TANGOL_ENABLED": "true", // 4-12-2026 (sesión viva Fable, REQ-10999; orden B del PO tras D1–D5 corregidos: #882, #883): plantilla única en producción para Tangol. Antes "preview" (22-11-2026, REQ-10859). Regreso: "preview"
-    "FICHA_UNICA_FREETOUR_ENABLED": "preview", // 5-12-2026 (sesión viva, REQ-11078; PO: «sí y con el resto que corresponda a este frente»): plantilla única de FREETOUR solo en versiones sin tráfico, para la comparación vieja vs nueva (REQ-10911) y la revisión de cumplimiento; producción sin cambio. "true" = OK del PO en el momento. Regreso: "false"
+    "FICHA_UNICA_FREETOUR_ENABLED": "true", // 5-12-2026 (sesión viva, REQ-11103; PO: «enciende FREETOUR»): plantilla única de FREETOUR en producción tras la comparación y la revisión de cumplimiento (#898, REQ-11078…11080). Promoción sigue apagada (FREETOUR_POSTTOUR_PROMO_ENABLED, FREETOUR_CHATBOT_ENABLED). Antes "preview" (REQ-11078). Regreso: "preview"
     "FICHA_UNICA_TRIP_ENABLED": "true", // 4-12-2026 (constructora Fable, REQ-11000; firma 2 del PO REQ-10983 y orden B, tras Tangol REQ-10999): viajes de agencia y Big Bus con la plantilla única en producción. Antes "preview" (24-11-2026, REQ-10870). Regreso: "preview"
     // Ficha única, ola 8 «Paso de reserva único» (plan §7; decisión 7 = B REQ-10586; REQ-10635; firmas REQ-10766 y REQ-10775;
     // código REQ-10952). "false" = el flujo de hoy, control por control; "preview" = el flujo único solo en versiones sin
@@ -177,7 +177,7 @@
     // REQ-11081 (firma 2 del PO, 5-12-2026; REQ-10986): ruta interna /api/ops/prueba-cobro de la prueba automática de cobro en
     // MODO DE PRUEBAS de Stripe (workflow «Prueba de cobro Stripe (modo pruebas)»). Pide además el secreto PRUEBA_COBRO_TOKEN
     // (lo carga el PO en Cloudflare y en GitHub Actions con el mismo nombre). "true" solo mientras se corre la prueba. Regreso: "false".
-    "PRUEBA_COBRO_ON": "false",
+    "PRUEBA_COBRO_ON": "true", // 5-12-2026 (sesión viva, REQ-11105; PO cargó PRUEBA_COBRO_TOKEN en Cloudflare y GitHub): habilita la ruta interna de la prueba de cobro en modo pruebas (REQ-11081). Regreso: "false"
     // Enlace de pago de Stripe para solicitudes (REQ-114..119). "true" solo tras migración 0013, webhook creado y OK del PO.
     "STRIPE_ENABLED": "true",
     // Colchón de tipo de cambio para cobros en USD/EUR (gate B1).
