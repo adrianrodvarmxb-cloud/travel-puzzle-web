@@ -1,5 +1,6 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 5 dic 2026, 20:05 UTC (sesión viva). **REQ-11105:** `PRUEBA_COBRO_ON` a "true" tras cargar el PO `PRUEBA_COBRO_TOKEN`; siguiente: workflow «Prueba de cobro Stripe (modo pruebas)» y, si sale verde, encender `STRIPE_HOLD_ENABLED` y `CART_PAYMENTS_ENABLED` (un PR cada una). Matriz: | REQ-11105 | prueba de cobro habilitada | `wrangler.jsonc` | `flag-prueba-cobro-on.test.ts` | CUMPLIDO en código |
 Actualizado: 5 dic 2026, 19:15 UTC: sesión de auditoría (Opus, #888). **INC-033 (REQ-11082) CERRADO:** el PO reactivó el plan de pago y R2; deploy de main 47555878584 con humo de producción en verde (156 cargas, 19:13 UTC). Preventivos: REQ-11095 y REQ-11096 (PR #906).
 
 Actualizado: 5 dic 2026, 17:45 UTC (11:45 CDMX): constructora (Opus). **INC-033 (REQ-11082) sigue:** plan gratuito; deploy 47543062451 rechazado (R2 10136), `diario` 47541435948 abortado (D1 7500); `/tours` y `/destinos` 500. Nada fusionado.
