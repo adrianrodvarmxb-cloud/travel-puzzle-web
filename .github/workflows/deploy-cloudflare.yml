@@ -36,6 +36,10 @@ env:
 permissions:
   contents: read
 
+# REQ-11024/REQ-11023 (auditoría 4-12-2026, H23): GITHUB_TOKEN con permisos mínimos (solo lee el repo; subir artefactos no requiere más).
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
