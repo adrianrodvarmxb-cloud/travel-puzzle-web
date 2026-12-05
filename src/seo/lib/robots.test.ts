@@ -8,12 +8,33 @@ describe("REQ-103: robots.txt para buscadores con IA", () => {
     for (const bot of AI_SEARCH_BOTS) expect(r).toContain(`User-agent: ${bot}\nAllow: /`);
     expect(r).toContain("User-agent: *\nAllow: /");
   });
-  it("REQ-103 + REQ-089: nunca bloquea páginas (las ciudades en noindex tampoco van en robots)", () => {
-    expect(robotsTxt({ sitemapUrl: "https://t.mx/sitemap-index.xml" })).not.toMatch(/Disallow/i);
+  // REQ-11030 reemplaza en esta parte a REQ-103 («sin Disallow»): solo se bloquean rutas privadas o de API, nunca páginas de contenido.
+  it("REQ-103 + REQ-089 + REQ-11030: no bloquea páginas de contenido (las ciudades en noindex tampoco van en robots)", () => {
+    const r = robotsTxt({ sitemapUrl: "https://t.mx/sitemap-index.xml" });
+    const dis = [...r.matchAll(/^Disallow:\s*(.+)$/gim)].map((m) => m[1].trim());
+    for (const path of ["/", "/destinos/es/barcelona", "/destinos/pe/cusco/city-tour", "/la-primera-pieza", "/tours", "/viajes/peru/kuelap", "/guias", "/blog/x", "/_next/static/chunks/a.js", "/sitemap-index.xml"]) {
+      expect(dis.some((d) => path.startsWith(d)), path).toBe(false);
+    }
   });
   it("REQ-103: el Sitemap solo aparece cuando existe", () => {
     expect(robotsTxt({})).not.toContain("Sitemap:");
     expect(robotsTxt({ sitemapUrl: "https://t.mx/sitemap-index.xml" })).toContain("Sitemap: https://t.mx/sitemap-index.xml");
+  });
+});
+
+describe("REQ-11030: robots.txt bloquea rutas privadas y de API", () => {
+  const PRIVADAS = ["/api/", "/admin/", "/mi-cuenta", "/reserva/", "/reservar", "/arma-tu-viaje", "/events/"];
+  it("REQ-11030: cada grupo (* y bots de IA) lleva Disallow de /api/, /admin/, /mi-cuenta, /reserva/, /reservar, /arma-tu-viaje y /events/", () => {
+    const r = robotsTxt({ sitemapUrl: "https://t.mx/sitemap-index.xml" });
+    const groups = r.trim().split(/\n\s*\n/).filter((g) => /^User-agent:/m.test(g));
+    expect(groups).toHaveLength(1 + AI_SEARCH_BOTS.length);
+    for (const g of groups) for (const p of PRIVADAS) expect(g).toContain(`\nDisallow: ${p}`);
+  });
+  it("REQ-11030: no bloquea /_next/static ni el Sitemap", () => {
+    const r = robotsTxt({ sitemapUrl: "https://t.mx/sitemap-index.xml" });
+    expect(r).not.toMatch(/Disallow:\s*\/_next/);
+    expect(r).not.toMatch(/Disallow:\s*\/\s*$/m);
+    expect(r).toContain("Sitemap: https://t.mx/sitemap-index.xml");
   });
 });
 

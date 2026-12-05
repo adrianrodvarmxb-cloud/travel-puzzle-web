@@ -44,6 +44,8 @@ export function sitemapInput(tree: CountryNode[], siteUrl: string, o: { locales?
   return {
     siteUrl,
     ...(o.locales ? { hubLangs: HUB_LANGS } : {}),
+    // REQ-11112: /la-primera-pieza solo entra si su página es indexable (misma regla que su metadata).
+    primeraPieza: primeraPiezaPage(tree, siteUrl).meta.index,
     countries: tree.map((c) => ({ slug: c.slug, indexable: c.indexable, ...L(() => countryLangs(c)) })),
     cities: tree.flatMap((c) => c.cities.map((ci) => ({ countrySlug: c.slug, slug: ci.slug, indexable: ci.indexed, guideUpdatedAt: ci.guideUpdatedAt, ...L(() => cityLangs(ci, c)) }))),
     tours: tree.flatMap((c) =>
@@ -103,12 +105,15 @@ export function primeraPiezaPage(tree: CountryNode[], siteUrl: string, perCountr
     .filter((g) => g.total > 0);
   const crumbs = [HOME, { name: PRIMERA_PIEZA_LABEL, href: ROUTES.primeraPieza }];
   const countries = groups.length;
+  // REQ-11112 (H38): mientras muestre alguna tarjeta de un proveedor sin permiso de indexar (FREETOUR; sin proveedor
+  // cuenta igual, REQ-831), noindex, follow y fuera del sitemap. Se revierte con el mismo interruptor (PROVIDER_INDEXABLE).
+  const showsNonIndexable = groups.some((g) => g.tours.some((t) => t.kind !== "own" && !indexableProvider(t.providerId ?? "freetour")));
   return {
     meta: {
       title: hubTitle(PRIMERA_PIEZA_LABEL),
       description: clip(`Free tours con guías locales en ${plural(countries, "país", "países")}: reservar es gratis y al final le das al guía lo que consideres justo.`),
       canonical: canonicalUrl(siteUrl, ROUTES.primeraPieza),
-      index: groups.some((g) => g.indexable),
+      index: groups.some((g) => g.indexable) && !showsNonIndexable,
     } satisfies PageMeta,
     h1: PRIMERA_PIEZA_LABEL,
     crumbs,
@@ -288,7 +293,9 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
     meta: localeMeta({
       title: (tax && L === "es" && tourTitleByFormat({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour, formato: tax.formato })) || (L === "es" ? tourTitle({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour }) : k.tourTitle(shownTitle, city.name, tour.isFreeTour)),
       description: clip(tax && L === "es" ? tourDescription({ formato: tax.formato, guiaEnPersona: tax.guia, isFreeTour: tour.isFreeTour, city: city.name, notice: notice[0] ?? null }) : k.tourDescription(tour.isFreeTour, city.name, notice[0] ?? null)),
-      index: city.indexed && country.indexable && indexableProvider(provider), // REQ-831; noindex = sin hreflang (REQ-662)
+      // REQ-831; noindex = sin hreflang (REQ-662). REQ-11034: un viaje (kind own) no tiene proveedor de catálogo y se
+      // indexa siempre, como en sitemapInput; antes caía en «freetour» y salía noindex con hreflang.
+      index: city.indexed && country.indexable && (tour.kind === "own" || indexableProvider(provider)),
     }, siteUrl, tour.href, L, tourLangs(tour, city, country)),
     crumbs,
     heading: tourHeading({ title: tour.title, provider: tour.provider, isFreeTour: tour.isFreeTour }),
