@@ -7,6 +7,7 @@ import { PeopleSelector } from './PeopleSelector';
 import { useBookingForm } from './Contexts';
 import { PrivacyFormNotice } from '@/components/legal/PrivacyFormNotice';
 import { checkAdultContact } from '@/booking/lib/adult-contact';
+import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
 
 interface EventDetailData {
   id: number;
@@ -30,6 +31,7 @@ interface EventBookingFormProps {
 
 /** Paso 1: 01 Personas y 02 Tus datos (estilo de los correos). La validación vive en el contexto. */
 export function EventBookingForm({ eventDetailData, isLoading = false, error, onNext }: EventBookingFormProps) {
+  const sessionEmail = useSessionEmail(); // REQ-11075
   const { form, errors, handlers, isFormValid, submitError, isReady, adultContactCheck, contactIsAdult, setContactIsAdult } = useBookingForm();
 
   if (!isReady) return <p className="px-6 py-8 text-sm text-gray-500">Cargando formulario…</p>;
@@ -53,13 +55,15 @@ export function EventBookingForm({ eventDetailData, isLoading = false, error, on
         <PeopleSelector eventDetailData={eventDetailData} value={form.adults} onChange={(value) => handlers.adults(value)} isLoading={isLoading} />
       </section>
 
+      {/* REQ-11075: sin sesión, «Entra para reservar» en lugar de los datos y el botón. */}
+      <LoginToBook lang="es" tone="light">
       <section className="px-6">
         <Eyebrow n={2}>Tus datos</Eyebrow>
         <h2 className="mb-3 text-[21px] font-bold tracking-tight text-[#0A1330]">¿A nombre de quién?</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input type="text" label="Nombre" value={form.customer.firstName} onChange={(e) => handlers.customer.firstName(e.target.value)} error={errors.customer?.firstName} required className="w-full" />
           <Input type="text" label="Apellido" value={form.customer.lastName} onChange={(e) => handlers.customer.lastName(e.target.value)} error={errors.customer?.lastName} required className="w-full" />
-          <Input type="email" label="Correo" value={form.customer.email} onChange={(e) => handlers.customer.email(e.target.value)} error={errors.customer?.email} required className="w-full" />
+          <Input type="email" label="Correo" value={sessionEmail ?? form.customer.email} onChange={(e) => handlers.customer.email(e.target.value)} readOnly={!!sessionEmail} error={errors.customer?.email} required className="w-full" />
           <Input type="tel" label={phoneLabel(eventDetailData?.isPhoneRequired)} value={form.customer.phone || ''} onChange={(e) => handlers.customer.phone(e.target.value)} error={errors.customer?.phone} className="w-full" />
         </div>
         <p className="mt-2 text-[13px] text-gray-500">Te mandamos la confirmación a este correo.</p>
@@ -80,6 +84,7 @@ export function EventBookingForm({ eventDetailData, isLoading = false, error, on
           Continuar &nbsp;→
         </button>
       </section>
+      </LoginToBook>
     </form>
   );
 }

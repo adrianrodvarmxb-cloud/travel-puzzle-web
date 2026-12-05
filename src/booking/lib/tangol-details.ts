@@ -121,7 +121,7 @@ export function checkTravellers(v: TangolDetailsInput, ctx: { ages: { childFrom:
 
 /** Ruta de regreso al paso «tus datos» con lo que había en la URL y el motivo. */
 // REQ-10962
-export function detailsReturnPath(i: { slug: string; date: string | null; option: string | null; people: TangolPeople | null }, error: DetailsError): string {
+export function detailsReturnPath(i: { slug: string; date: string | null; option: string | null; people: TangolPeople | null }, error?: DetailsError): string {
   const qs = new URLSearchParams();
   qs.set("paso", "details");
   if (i.date) qs.set("fecha", i.date);
@@ -131,7 +131,7 @@ export function detailsReturnPath(i: { slug: string; date: string | null; option
     qs.set("ninos", String(i.people.children));
     qs.set("bebes", String(i.people.infants));
   }
-  qs.set("error", error);
+  if (error) qs.set("error", error); // REQ-11075: sin error = regreso tras entrar a la cuenta
   return `${bookingPagePath(i.slug)}?${qs.toString()}`;
 }
 
