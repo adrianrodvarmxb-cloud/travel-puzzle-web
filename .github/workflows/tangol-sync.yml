@@ -310,3 +310,13 @@ jobs:
       # REQ-3539: el runner no trae el navegador.
       - name: Prueba de humo en producción (diario)
         run: npx playwright install --with-deps chromium && npx tsx src/scripts/smoke.ts https://travelpuzzle.com.mx
+      # REQ-11055: si cualquier paso del ciclo diario falla, aviso al PO (correo y WhatsApp de Mila) con el enlace a la corrida.
+      - name: Aviso al PO si falló
+        if: failure()
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          AVISO_PO_EMAIL: ${{ secrets.AVISO_PO_EMAIL }}
+          MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
+          MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
+          RESUMEN_DESTINOS: "5215548538822"
+        run: npx tsx src/scripts/aviso-fallo.ts "Sync diario de Tangol"
