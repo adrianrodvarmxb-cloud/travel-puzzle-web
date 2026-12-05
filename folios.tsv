@@ -9521,3 +9521,4 @@ REQ-11106	feat/fch-r2-1548	2026-12-05 20:04
 REQ-11107	feat/auditoria-ola0-alerta-cuenta	2026-12-05 20:21	PostHog sin cookies (gate 11097 A)
 REQ-11108	feat/auditoria-ola1c-seguridad	2026-12-05 20:59	CSP report-only con reportes y script-src por dominios (reemplaza 11093)
 REQ-11109	feat/auditoria-ola2-proxy-csp	2026-12-05 21:05	Presupuesto de filas leídas de D1 por consulta (reemplaza 11096)
+REQ-11110	HEAD	2026-12-05 22:39	
