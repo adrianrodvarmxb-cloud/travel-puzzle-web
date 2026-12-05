@@ -49,3 +49,21 @@ describe("REQ-11109: presupuesto de filas leídas de D1 por consulta (reemplaza 
     expect(wf).not.toMatch(/d1 execute|--command/);
   });
 });
+
+describe("REQ-11109: el script arranca en el runner y respeta el semáforo", () => {
+  it("REQ-11109: con insights dentro del presupuesto sale 0 e imprime el reporte; sobre el presupuesto sale 1", async () => {
+    const { spawnSync } = await import("node:child_process");
+    const { writeFileSync, mkdtempSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { tmpdir } = await import("node:os");
+    const dir = mkdtempSync(join(tmpdir(), "d1-"));
+    const corre = (x: InsightD1[]) => { const f = join(dir, `i${x.length}.json`); writeFileSync(f, JSON.stringify(x));
+      return spawnSync(process.execPath, ["node_modules/tsx/dist/cli.mjs", "src/scripts/presupuesto-d1.ts", f], { encoding: "utf8" }); };
+    const bien = corre([q("SELECT 1", 1, 10)]);
+    expect(bien.status).toBe(0);
+    expect(bien.stdout).toContain("Resultado: VERDE");
+    const mal = corre([q("SELECT * FROM Tour", 50_000, 2), q("SELECT 2", 1, 1)]);
+    expect(mal.status).toBe(1);
+    expect(mal.stdout).toContain("Resultado: ROJO");
+  }, 60_000);
+});
