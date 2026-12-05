@@ -62,10 +62,10 @@ async function moderationUrl(d: CustomerReviewDeps, id: string, action: "publish
   return `${site(d)}/resenas/moderar?id=${encodeURIComponent(id)}&a=${action}&exp=${exp}&sig=${sig}`;
 }
 
-/** Enlace firmado al panel /admin/resenas (vence en 7 días). */
+/** Enlace al panel /admin/resenas. REQ-11021: sin firma; el panel pide entrar con una cuenta ADMIN. */
+// REQ-11021
 export async function adminUrl(d: CustomerReviewDeps): Promise<string> {
-  const exp = d.now.getTime() + LINK_TTL_MS;
-  return `${site(d)}/admin/resenas?exp=${exp}&sig=${await signLink(d.secret, "admin", exp)}`;
+  return `${site(d)}/admin/resenas`;
 }
 
 export async function adminLinkValid(q: { exp: number; sig: string }, d: CustomerReviewDeps): Promise<boolean> {
@@ -117,9 +117,11 @@ export type ModerateResult = "published" | "hidden" | "invalid" | "not_found" | 
 /** Publica u oculta con un enlace firmado (correo o panel). Publicar exige consentimiento. */
 export async function moderateReview(
   q: { id: string; action: "publish" | "hide"; exp: number; sig: string },
-  d: CustomerReviewDeps
+  d: CustomerReviewDeps,
+  ctx: { adminSession?: boolean } = {}
 ): Promise<ModerateResult> {
-  const ok = (await verifyLink(d.secret, `${q.action}:${q.id}`, q.exp, q.sig, d.now)) || (await adminLinkValid(q, d));
+  // REQ-11021: vale la firma de ESA acción (botón del correo) o una sesión ADMIN (panel); la firma «admin» del panel ya no.
+  const ok = ctx.adminSession === true || (await verifyLink(d.secret, `${q.action}:${q.id}`, q.exp, q.sig, d.now));
   if (!ok) return "invalid";
   const review = await d.findReviewById(q.id);
   if (!review) return "not_found";

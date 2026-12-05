@@ -14,5 +14,6 @@ export const moderateInputSchema = z.object({
   id: z.string().min(1).max(64),
   action: z.enum(["publish", "hide"]),
   exp: z.number().int(),
-  sig: z.string().min(10).max(200),
+  // REQ-11021: desde el panel (sesión ADMIN) no viaja firma.
+  sig: z.string().max(200),
 });

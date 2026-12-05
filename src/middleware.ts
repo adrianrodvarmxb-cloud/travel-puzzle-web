@@ -71,7 +71,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Admin-only routes
-  const adminRoutes = ['/dashboard', '/admin/viajes', '/admin/solicitudes'];
+  const adminRoutes = ['/dashboard', '/admin/viajes', '/admin/solicitudes', '/admin/resenas']; // REQ-11021
   const isAdminRoute = adminRoutes.some(route => pathname.startsWith(route));
   
   if (isAdminRoute) {

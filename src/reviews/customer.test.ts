@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { submitReview, moderateReview, reviewPageState, adminLinkValid, type CustomerReviewDeps, type StoredReview } from "./customer";
+import { submitReview, moderateReview, reviewPageState, adminLinkValid, adminUrl, type CustomerReviewDeps, type StoredReview } from "./customer";
 import { signLink } from "./lib/customer-review";
 import type { BookingRecord } from "@/booking/lib/booking-record";
 
@@ -85,5 +85,26 @@ describe("reseña del cliente", () => {
     const exp = now.getTime() + 1000;
     expect(await adminLinkValid({ exp, sig: await signLink(d.secret, "admin", exp) }, d)).toBe(true);
     expect(await adminLinkValid({ exp, sig: "nope-nope-nope" }, d)).toBe(false);
+  });
+});
+
+describe("REQ-11021: el panel de reseñas exige sesión ADMIN", () => {
+  it("REQ-11021: la firma del enlace viejo del panel ya no publica ni oculta", async () => {
+    const { d } = deps();
+    await submitReview({ token: record.manageToken, rate: 5, content: "Genial", consent: true }, d);
+    const exp = now.getTime() + 1000;
+    const adminSig = await signLink(d.secret, "admin", exp);
+    expect(await moderateReview({ id: "r1", action: "publish", exp, sig: adminSig }, d)).toBe("invalid");
+  });
+  it("REQ-11021: con sesión ADMIN se modera sin firma", async () => {
+    const { d, store } = deps();
+    await submitReview({ token: record.manageToken, rate: 5, content: "Genial", consent: true }, d);
+    expect(await moderateReview({ id: "r1", action: "publish", exp: 0, sig: "" }, d, { adminSession: true })).toBe("published");
+    expect(store.get("r1")?.status).toBe("published");
+    expect(await moderateReview({ id: "r1", action: "hide", exp: 0, sig: "" }, d, { adminSession: false })).toBe("invalid");
+  });
+  it("REQ-11021: el aviso enlaza al panel sin firma (pide entrar)", async () => {
+    const { d } = deps();
+    expect(await adminUrl(d)).toBe("https://travelpuzzle.com.mx/admin/resenas");
   });
 });

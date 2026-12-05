@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
+import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import {
   fetchTours,
   fetchTourById,
@@ -9,7 +9,6 @@ import {
   fetchCities,
   fetchCitiesFromAPI,
   fetchToursMetadata,
-  syncTours,
   fetchTourHighlights,
 } from '@/actions/tours';
 import type { TourFilters } from '@/lib/db/repositories/tour-repository';
@@ -139,22 +138,7 @@ export function useToursMetadata() {
   });
 }
 
-/**
- * Mutation hook to sync tours from API
- */
-export function useSyncTours() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (maxPages?: number) => syncTours(maxPages),
-    onSuccess: () => {
-      // Invalidate all tour-related queries after successful sync
-      queryClient.invalidateQueries({ queryKey: tourKeys.all });
-      queryClient.invalidateQueries({ queryKey: tourKeys.countries() });
-      queryClient.invalidateQueries({ queryKey: tourKeys.cities() });
-    },
-  });
-}
+// REQ-11001: `useSyncTours` se retiró junto con la acción pública `syncTours` (nadie la usaba en la UI).
 
 /**
  * Hook to prefetch next page of tours
