@@ -5,7 +5,7 @@
 /** Credenciales que vienen de los secretos de GitHub: se envían siempre que tengan valor. */
 export const SECRETOS_DE_GITHUB = ["FREETOUR_EMAIL", "FREETOUR_PASSWORD", "GATEWAY_SECRET", "RESEND_API_KEY", "BANXICO_TOKEN", "MILA_AVISOS_SECRET" /* REQ-10758: puente de avisos a WhatsApp (Mila) */] as const;
 /** Claves internas: se generan una sola vez y después se conservan (la versión las hereda). */
-export const CLAVES_INTERNAS = ["CRON_SECRET", "AUTH_SECRET"] as const;
+export const CLAVES_INTERNAS = ["CRON_SECRET", "AUTH_SECRET", "LINK_SECRET" /* REQ-11021 */] as const;
 
 // REQ-155
 export function armarSecretos(p: {

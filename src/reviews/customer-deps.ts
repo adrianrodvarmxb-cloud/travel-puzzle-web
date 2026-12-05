@@ -1,3 +1,4 @@
+import { linkSecret } from '@/ops/lib/purpose-key';
 import { getPrisma } from '@/lib/prisma';
 import { createBookingRepo } from '@/booking/repository';
 import { getTourSummary } from '@/booking/tour-summary';
@@ -11,7 +12,7 @@ export function customerReviewDeps(now = new Date()): CustomerReviewDeps {
   const env = process.env as Record<string, string | undefined>;
   return {
     now,
-    secret: env.CRON_SECRET ?? '',
+    secret: linkSecret(env, 'review-link'), // REQ-11021
     siteUrl: env.SITE_URL ?? '',
     findBooking: (token) => bookings.findByToken(token),
     findReviewByRef: (refNumber) => prisma.customerReview.findUnique({ where: { refNumber } }) as Promise<StoredReview | null>,

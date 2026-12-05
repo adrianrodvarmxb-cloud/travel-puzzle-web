@@ -49,6 +49,8 @@
     "FREETOUR_API_VERSION": "2.2",
     // Auth.js fuera de Vercel necesita confiar en el host del Worker
     "AUTH_TRUST_HOST": "true",
+    // REQ-11024 (auditoría 4-12-2026, H24): Auth.js arma callbacks y redirecciones con este origen fijo, no con el header Host.
+    "AUTH_URL": "https://travelpuzzle.com.mx",
     // Pasarela de reservas en el servidor de Namecheap (IP registrada en Freetour)
     "GATEWAY_URL": "https://pasarela.travelpuzzle.com.mx",
     // Interruptor de reservas reales. "true" solo con OK, después de probar en producción.

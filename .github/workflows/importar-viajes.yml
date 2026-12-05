@@ -25,6 +25,10 @@ env:
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
   CLOUDFLARE_ACCOUNT_ID: 8f59d128de3553d7b9b929aaa9be920f
   ARCHIVO: imports/${{ inputs.archivo || 'incaworld-etapa1.json' }}
+# REQ-11024/REQ-11023 (auditoría 4-12-2026, H23): GITHUB_TOKEN con permisos mínimos (solo lee el repo; subir artefactos no requiere más).
+permissions:
+  contents: read
+
 jobs:
   importar:
     runs-on: ubuntu-latest

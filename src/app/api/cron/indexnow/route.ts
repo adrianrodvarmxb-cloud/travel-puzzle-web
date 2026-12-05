@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { runIndexNow } from '@/seo/indexnow-run';
 import { sitemapFiles } from '@/destinations/sitemaps';
 import { siteUrl } from '@/destinations/server';
+import { cronAutorizado } from '@/ops/lib/cron-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,7 +11,8 @@ export const dynamic = 'force-dynamic';
  * La llama el cron del Worker una vez al día. Tras INDEXNOW_ENABLED="false": apagada responde «skipped».
  */
 export async function GET(request: Request) {
-    if (!process.env.CRON_SECRET || request.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+    if (!cronAutorizado(request.headers.get('authorization'), process.env.CRON_SECRET)) // REQ-11024
+    {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const r = await runIndexNow({ env: process.env as Record<string, string | undefined>, siteUrl: siteUrl(), now: new Date(), getFiles: sitemapFiles, fetch });

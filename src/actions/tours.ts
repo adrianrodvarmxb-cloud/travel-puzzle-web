@@ -12,7 +12,6 @@ import {
   getToursMetadata,
   type TourFilters,
 } from '@/lib/db/repositories/tour-repository';
-import { syncToursFromAPI } from '@/lib/db/sync/tour-sync';
 import { freeTourClient } from '@/lib/api/freetour-client';
 import type { PaginationParams } from '@/lib/db/pagination';
 import { withRetry } from '@/tours/lib/d1-load';
@@ -190,18 +189,9 @@ export async function fetchToursMetadata() {
   }
 }
 
-/**
- * Sync tours from FreeTour API to database
- * This should be called manually or via a cron job
- */
-export async function syncTours(maxPages?: number) {
-  try {
-    return await syncToursFromAPI(maxPages);
-  } catch (error) {
-    console.error('Error syncing tours:', error);
-    throw new Error('Failed to sync tours');
-  }
-}
+// REQ-11001 (auditoría 4-12-2026, H01): aquí había `syncTours()`. Por estar en un archivo 'use server' cualquiera
+// podía dispararla sin sesión (escribía el catálogo en D1 y gastaba cuota de FREETOUR). El sync corre solo desde
+// el cron del Worker (sync blindado) y desde `src/scripts/sync-tours.ts`, que llaman a `syncToursFromAPI` directo.
 
 
 /** Frases destacadas de reseñas reales para las tarjetas de la lista de tours. */
