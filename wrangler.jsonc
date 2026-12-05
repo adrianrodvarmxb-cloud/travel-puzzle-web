@@ -51,6 +51,8 @@
     "AUTH_TRUST_HOST": "true",
     // REQ-11024 (auditoría 4-12-2026, H24): Auth.js arma callbacks y redirecciones con este origen fijo, no con el header Host.
     "AUTH_URL": "https://travelpuzzle.com.mx",
+    // REQ-11075 (decisión 14 del PO, 4-12-2026): reservar o pagar en línea exige sesión; la reserva usa el correo verificado. Regreso: "false".
+    "BOOKING_LOGIN_REQUIRED": "true",
     // Pasarela de reservas en el servidor de Namecheap (IP registrada en Freetour)
     "GATEWAY_URL": "https://pasarela.travelpuzzle.com.mx",
     // Interruptor de reservas reales. "true" solo con OK, después de probar en producción.

@@ -63,3 +63,19 @@ describe("REQ-1591: usar el enlace", () => {
     expect(users.size).toBe(0);
   });
 });
+
+describe("REQ-11075: el enlace para entrar regresa a la reserva", () => {
+  it("REQ-11075: el enlace del correo lleva la ruta de regreso saneada", async () => {
+    const sent: { html: string; text: string }[] = [];
+    const d = {
+      now: new Date("2026-12-05T00:00:00Z"), secret: "s".repeat(32), siteUrl: "https://travelpuzzle.com.mx", accountsEnabled: true,
+      findUser: async () => null, createUser: async () => { throw new Error("no"); }, touchUser: async () => undefined,
+      send: async (e: { html: string; text: string }) => { sent.push(e); },
+    };
+    await requestLoginLink("ana@correo.com", d, "/events/42?fecha=2026-12-10");
+    expect(sent[0].text).toContain("&volver=%2Fevents%2F42%3Ffecha%3D2026-12-10");
+    sent.length = 0;
+    await requestLoginLink("ana@correo.com", d, "//evil.com");
+    expect(sent[0].text).not.toContain("volver=");
+  });
+});

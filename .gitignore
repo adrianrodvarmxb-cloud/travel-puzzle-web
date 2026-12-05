@@ -59,3 +59,6 @@ next-env.d.ts
 /smoke-evidencia
 /data/countries.json
 graphify-out/
+
+# graphify: mapa local del código, no se versiona (REQ-11102)
+graphify-out/
