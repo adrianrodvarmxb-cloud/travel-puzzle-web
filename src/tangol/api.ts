@@ -1,10 +1,11 @@
 import type { TangolConfig } from "./lib/config";
 import { countrySchema, destinationSchema, infoTourSchema, parseEach, parseTourRates } from "./lib/schemas";
 import { signRequest } from "../booking/lib/signature";
+import { classifyMakeBooking, type MakeBookingOutcome, type MakeBookingPayload } from "./lib/booking-request";
 
 /** Error con el status real de la pasarela (o de Tangol, que la pasarela reenvía). */
 export class TangolError extends Error {
-  constructor(message: string, readonly status: number) {
+  constructor(message: string, readonly status: number, readonly body: unknown = null) {
     super(message);
     this.name = "TangolError";
   }
@@ -24,9 +25,13 @@ interface Deps {
 
 export type TangolReadOp = "getCountries" | "getDestinations" | "getTourList" | "getTourDetailsList" | "getTourRates";
 
+export interface GetBookingDetailsInput { bookingReference?: string; bookingConfirmation?: string; languageCode?: number }
+export interface CancelBookingInput { bookingReference: string; bookingConfirmation: string; languageCode: number; currency: string; comments?: string }
+
 /**
- * Cliente de solo lectura de Tangol (ola 1). Todo va por la pasarela firmada (`POST /tangol`), que se
- * autentica con Tangol y sale por la IP registrada. Reservas y cancelaciones van en la ola 4 (REQ-1548).
+ * Cliente de Tangol: lectura (ola 1) y, desde la ola 8 PR 4a, reservas (REQ-10561). Todo va por la pasarela
+ * firmada (`POST /tangol`), que se autentica con Tangol, sale por la IP registrada, pone `ModoTest` (REQ-10558)
+ * y quita neto y comisión de las respuestas (REQ-10559).
  */
 // REQ-1552, REQ-1541, REQ-1542
 export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, timeoutMs = 35_000, onRaw }: Deps) {
@@ -45,7 +50,7 @@ export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, time
       signal: AbortSignal.timeout(timeoutMs),
     });
     const json = (await res.json().catch(() => null)) as { error?: string } | null;
-    if (!res.ok) throw new TangolError(json?.error ?? `Pasarela respondió ${res.status}`, res.status);
+    if (!res.ok) throw new TangolError(json?.error ?? `Pasarela respondió ${res.status}`, res.status, json);
     return json;
   }
 
@@ -87,6 +92,28 @@ export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, time
     // REQ-1542
     async getTourRates(p: { tourId: number; languageCode: string; currency: string }) {
       return parseTourRates(await read("getTourRates", { ...p }));
+    },
+    /**
+     * REQ-10561: reserva. Nunca lanza: una respuesta de error de la pasarela o de red se clasifica como «dudosa»
+     * (el orquestador consulta `getBookingDetails` antes de decidir y jamás repite `makeBooking`, REQ-10565).
+     */
+    async makeBooking(p: MakeBookingPayload): Promise<MakeBookingOutcome> {
+      try {
+        return classifyMakeBooking(await call("makeBooking", { ...p }));
+      } catch (e) {
+        // 422 = Tangol rechazó (Status 1): el cuerpo trae el motivo y se clasifica; lo demás es dudoso.
+        if (e instanceof TangolError && e.status === 422 && e.body) return classifyMakeBooking(e.body);
+        console.error(`[tangol] makeBooking ${p.bookingReference}: ${(e as Error)?.message ?? String(e)}`);
+        return { kind: "doubtful", reason: "sin cuerpo" };
+      }
+    },
+    // REQ-10561: consulta de una reserva (ante una respuesta dudosa).
+    async getBookingDetails(p: GetBookingDetailsInput): Promise<unknown> {
+      return call("getBookingDetails", { ...p });
+    },
+    // REQ-10561: cancelación por la pasarela (lleva ModoTest igual que la reserva).
+    async cancelBooking(p: CancelBookingInput): Promise<unknown> {
+      return call("cancelBooking", { ...p });
     },
   };
 }
