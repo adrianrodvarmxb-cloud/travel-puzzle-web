@@ -17,7 +17,7 @@ const vars: Record<string, string | undefined> = {
 describe("REQ-11000: la plantilla única de viajes y Big Bus encendida en producción", () => {
   it("REQ-11000: wrangler.jsonc trae FICHA_UNICA_TRIP_ENABLED = \"true\" y FREETOUR sigue en \"false\"", () => {
     expect(vars.FICHA_UNICA_TRIP_ENABLED).toBe("true");
-    expect(vars.FICHA_UNICA_FREETOUR_ENABLED).toBe("false");
+    expect(vars.FICHA_UNICA_FREETOUR_ENABLED).not.toBe("true"); // REQ-11078: "preview" (producción apagada)
   });
 
   it("REQ-11000: con ese valor, un viaje en el host de producción usa la plantilla única; FREETOUR no", () => {

@@ -16,7 +16,7 @@ const vars: Record<string, string | undefined> = {
 describe("REQ-10999: la plantilla única de Tangol encendida en producción", () => {
   it("REQ-10999: wrangler.jsonc trae FICHA_UNICA_TANGOL_ENABLED = \"true\" y FREETOUR sigue en \"false\"", () => {
     expect(vars.FICHA_UNICA_TANGOL_ENABLED).toBe("true");
-    expect(vars.FICHA_UNICA_FREETOUR_ENABLED).toBe("false");
+    expect(vars.FICHA_UNICA_FREETOUR_ENABLED).not.toBe("true"); // REQ-11078: "preview" (producción apagada)
   });
 
   it("REQ-10999: con ese valor, un tour de Tangol en el host de producción usa la plantilla única; FREETOUR no", () => {
