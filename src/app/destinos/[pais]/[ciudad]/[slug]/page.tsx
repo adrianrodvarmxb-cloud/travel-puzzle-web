@@ -15,6 +15,7 @@ import { tourPage } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
 import { destinosLanguage, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import type { SupportedLanguage } from '@/types';
+import { tagProviderReviews } from '@/ficha/lib/closing-view';
 import { loadTourDetailProps } from '@/tours/detail-props';
 import { isTravelerFavorite } from '@/tours/lib/favorite';
 import { tourPriceLabel } from '@/tours/lib/price-label';
@@ -158,7 +159,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 .catch((e) => { console.error('[destinos] otras experiencias:', (e as Error).message); return null; });
             const unica = await loadTourFichaPage(await tourFichaDeps(), (await params).slug, fichaLang, {
                 query: (await searchParams) ?? {},
-                reviews: { items: props.reviews ?? [], total: props.reviewsTotal ?? 0 },
+                reviews: { items: tagProviderReviews(props.reviews ?? [], row?.providerId ?? tour.providerId), total: props.reviewsTotal ?? 0 }, // REQ-11080
                 fx: rates,
                 visitorCountry: h.get('cf-ipcountry'),
                 transport: props.crossSell?.items ?? [], // REQ-10860: la franja de hoy (`transportForPlace`) alimenta el bloque 19
