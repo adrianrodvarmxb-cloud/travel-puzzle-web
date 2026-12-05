@@ -3,6 +3,7 @@
  * compacto del catálogo (una lectura por idioma cada 30 min), en vez de COUNT + LIKE en D1 en cada
  * visita. D1 solo entrega los 20 tours de la página por id. Puro.
  */
+import { nonFreetourFirst } from "@/tours/lib/orden-origen"; // REQ-11116
 import { FORMATOS_FILTRO } from "@/taxonomy/lib/filters";
 import { durationRangeWhere, type DurationRange } from "@/tours/lib/duration";
 import { freshSummary } from "@/departures/lib/summary";
@@ -31,8 +32,12 @@ export interface CatalogEntry {
   formato?: string;
   /** REQ-1421 / REQ-1422: temas y atributos del filtro (los calcula el cargador del índice). */
   temas?: string[]; atributos?: string[];
+  /** REQ-11116: proveedor del tour (sin dato = FREETOUR, como REQ-831), para el orden no FREETOUR primero. */
+  providerId?: string;
 }
 export interface CatalogFilters {
+  /** REQ-11116: ORDEN_NO_FREETOUR_PRIMERO encendida (lo decide quien llama). */
+  nonFreetourFirst?: boolean;
   countryId?: number; cityId?: number; categoryId?: number; minPrice?: number; maxPrice?: number;
   durationRange?: DurationRange | null; search?: string;
   /** REQ-049: idioma del guía (es, en…) y fecha disponible (YYYY-MM-DD). */
@@ -86,7 +91,8 @@ export function toEntry(r: Record<string, unknown>, _lang: string, now: Date = n
   const dep = freshSummary({ languages: list(r.guideLanguages), dates: list(r.departureDates) }, r.departuresSyncedAt ? String(r.departuresSyncedAt) : null, now);
   return {
     languages: dep?.languages ?? null, dates: packDates(dep?.dates), // REQ-10993
-    id: String(r.id), cityId: Number(r.cityId), countryId: Number(r.countryId), categoryId: num(r.categoryId),
+    id: String(r.id), providerId: r.providerId == null ? undefined : String(r.providerId), // REQ-11116
+    cityId: Number(r.cityId), countryId: Number(r.countryId), categoryId: num(r.categoryId),
     price: num(r.priceValue), rating: num(r.rating), reviews: Number(r.reviewsNumber ?? 0) || 0,
     durationMinutes: num(r.durationMinutes), createdAt: time(r.createdAt), updatedAt: time(r.updatedAt),
     text: normalize([r.title, r.brief, names(r.cityTr), names(r.countryTr)].filter(Boolean).join(" ")),
@@ -211,6 +217,13 @@ export function queryCatalog(entries: CatalogEntry[], f: CatalogFilters, p: Cata
   const hit = base.filter((x) => formatOk(x) && temaOk(x) && atribOk(x));
   if (useRank && !(p.sortBy && SORT[p.sortBy])) hit.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!); // REQ-048: relevancia
   else sortBy(hit, p.sortBy === "relevance" ? { sortBy: "reviewsNumber", sortOrder: "desc" } : p); // sin FTS: más reseñas
+  // REQ-11116 (Regla A): con ORDEN_NO_FREETOUR_PRIMERO y el orden por omisión (reseñas) o por relevancia, dentro de cada
+  // ciudad y categoría primero lo no FREETOUR; antes de paginar. Un orden elegido (precio, calificación, duración) manda.
+  const explicitSort = !!p.sortBy && p.sortBy !== "relevance" && p.sortBy !== "reviewsNumber";
+  if (f.nonFreetourFirst && !explicitSort) {
+    const ordered = nonFreetourFirst(hit, (x) => ({ providerId: x.providerId }), (x) => `${x.cityId}|${x.formato ?? ((x.price ?? 0) > 0 ? "pago" : "libre")}`);
+    hit.splice(0, hit.length, ...ordered);
+  }
   const limit = Math.min(100, Math.max(1, p.limit || 20));
   const page = Math.max(1, p.page || 1);
   return { ids: hit.slice((page - 1) * limit, page * limit).map((x) => x.id), total: hit.length, page, limit, formatCounts, temaCounts, atribCounts };
