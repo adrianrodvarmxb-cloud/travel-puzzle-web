@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 5 dic 2026, 07:20 UTC (01:20 CDMX): sesión viva (Opus). **Auditoría 4-12, ola 1a PUBLICADA (#899)** y **ola 1b en PR (cuenta obligatoria para reservar, REQ-11075)**: servidor exige sesión en FREETOUR, Big Bus, viajes de agencia y Tangol y usa el correo verificado; los 4 formularios muestran «Entra para reservar» (Google o enlace) en 6 idiomas y regresan a la misma página. Plan de caché KV para firma en `docs/plan-cache-kv-2026-12-05.md`.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11075 | Cuenta obligatoria para reservar en línea | NUEVO | `src/accounts/lib/booking-identity.ts`, `src/accounts/booking-session.ts`, `src/components/account/LoginToBook.tsx`, 4 rutas y 4 formularios | `booking-identity.test.ts`, `LoginToBook.test.ts`, `booking-login-wiring.test.ts`, `login.test.ts`, `tangol/compra/route.test.ts` | EN CURSO |
+
 Actualizado: 5 dic 2026, 07:10 UTC (01:10 CDMX): sesión viva (Opus). **Auditoría 4-12, ola 1a (seguridad, sin cambio visible; frente #888):** REQ-11001 (sin `syncTours` público), 11004 (encabezados de seguridad), 11006 (proxies FREETOUR solo campos públicos), 11021 (LINK_SECRET y panel de reseñas con sesión ADMIN), 11023 (permisos de workflows, dependencias menores), 11024 (Bearer en tiempo constante, `AUTH_URL`). REQ-11030 (robots) en pausa: choca con REQ-103/585, se pregunta al PO.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
