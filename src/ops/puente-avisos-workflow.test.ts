@@ -12,7 +12,7 @@ const wrangler = readFileSync("wrangler.jsonc", "utf8");
 describe("REQ-10758 / REQ-1663: puente de avisos del lado del sitio", () => {
   it("REQ-10758: MILA_AVISOS_SECRET es un secreto de GitHub que viaja con la versión del Worker", () => {
     expect(SECRETOS_DE_GITHUB).toContain("MILA_AVISOS_SECRET");
-    expect(armarSecretos({ env: { MILA_AVISOS_SECRET: "x" }, existentes: ["CRON_SECRET", "AUTH_SECRET"], generar: () => "g" }).secretos).toEqual({ MILA_AVISOS_SECRET: "x" });
+    expect(armarSecretos({ env: { MILA_AVISOS_SECRET: "x" }, existentes: ["CRON_SECRET", "AUTH_SECRET", "LINK_SECRET"] /* REQ-11021 */, generar: () => "g" }).secretos).toEqual({ MILA_AVISOS_SECRET: "x" });
     expect(deploy).toMatch(/MILA_AVISOS_SECRET: \$\{\{ secrets\.MILA_AVISOS_SECRET \}\}/);
   });
   it("REQ-10758: MILA_AVISOS_URL apunta al puente de Mila y el aviso por tipo nuevo lo lleva en los dos pasos de tangol-sync a mano y en el ciclo diario (REQ-10878)", () => {

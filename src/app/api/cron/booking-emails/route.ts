@@ -10,6 +10,7 @@ import { getWeather, coordsOf } from '@/notifications/weather';
 import { sendEmail } from '@/notifications/resend';
 import { isBookingsEnabled, paidInRecommendations } from '@/booking/lib/flags';
 import { freetourPromoFlags } from '@/freetour/lib/promo-policy';
+import { cronAutorizado } from '@/ops/lib/cron-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,8 @@ export const dynamic = 'force-dynamic';
  * (hasta que exista la página de reseñas).
  */
 export async function GET(request: Request) {
-    if (!process.env.CRON_SECRET || request.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+    if (!cronAutorizado(request.headers.get('authorization'), process.env.CRON_SECRET)) // REQ-11024
+    {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const enabled = isBookingsEnabled(process.env.EMAILS_ENABLED);

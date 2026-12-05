@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { ModerateButtons } from '@/components/reviews/ModerateButtons';
 import { AdminReviewCard } from '@/components/reviews/AdminReviewCard';
 import { customerReviewDeps, listReviewsForAdmin } from '@/reviews/customer-deps';
-import { adminLinkValid } from '@/reviews/customer';
+import { redirect } from 'next/navigation';
+import { requireAdmin } from '@/trips/deps';
 import { REVIEW_STATUSES } from '@/reviews/lib/customer-review';
 
 export const dynamic = 'force-dynamic';
@@ -16,13 +17,14 @@ const TABS: { key: string | null; label: string }[] = [
   { key: null, label: 'Todas' },
 ];
 
-/** Panel de reseñas. Se entra con el enlace firmado de los avisos (vence en 7 días); no requiere cuenta. */
+/** Panel de reseñas. REQ-11021: exige sesión ADMIN (antes bastaba un enlace firmado de 7 días). */
 export default async function AdminReviewsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const q = await searchParams;
-  const exp = Number(q.exp);
-  const sig = q.sig ?? '';
+  if (!(await requireAdmin())) redirect('/admin/entrar?callbackUrl=%2Fadmin%2Fresenas'); // REQ-11021
+  const exp = 0;
+  const sig = '';
   const deps = customerReviewDeps();
-  const ok = await adminLinkValid({ exp, sig }, deps);
+  const ok = true;
   const estado = (REVIEW_STATUSES as readonly string[]).includes(q.estado ?? '') ? q.estado! : q.estado === 'todas' ? null : 'pending';
   const reviews = ok ? await listReviewsForAdmin(estado) : [];
   const titles = new Map<number, string | null>();
@@ -41,7 +43,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
               {TABS.map((t) => {
                 const on = (t.key ?? null) === estado;
                 return (
-                  <Link key={t.label} href={`/admin/resenas?exp=${exp}&sig=${sig}&estado=${t.key ?? 'todas'}`} className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${on ? 'border-[#EAF54F] bg-[#EAF54F] text-[#0A1330]' : 'border-white/20 text-white hover:border-white/50'}`}>
+                  <Link key={t.label} href={`/admin/resenas?estado=${t.key ?? 'todas'}`} className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${on ? 'border-[#EAF54F] bg-[#EAF54F] text-[#0A1330]' : 'border-white/20 text-white hover:border-white/50'}`}>
                     {t.label}
                   </Link>
                 );
