@@ -1,0 +1,48 @@
+# REQ-11104: vigía de la publicación diaria. Cada noche (21:30 CDMX) revisa en main que hoy haya entrada del blog y guías de ciudad.
+# Si falta alguna, abre o comenta el issue «Vigía: hoy no se publicó» (etiqueta vigia-publicacion) con los días seguidos sin publicar.
+# Solo lee main y escribe issues: no publica ni toca banderas, secretos, DNS ni pagos.
+name: Vigía de publicación diaria
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Revisar blog y guías de hoy (CDMX)
+        run: |
+          # A las 21:30 CDMX la fecha de CDMX sigue siendo la del día que se revisa.
+          hoy=$(TZ=America/Mexico_City date +%F)
+          ultima() { grep -o "\"publishedAt\": \"[0-9-]*\"" "$1" | grep -o "[0-9]\{4\}-[0-9-]*" | sort | tail -1; }
+          dias() { echo $(( ( $(date -d "$hoy" +%s) - $(date -d "$1" +%s) ) / 86400 )); }
+          blog=$(ultima src/blog/content/diario.json)
+          guias=$(ultima src/destinations/content/guias.json)
+          faltan=""
+          [ "$blog" = "$hoy" ] || faltan="$faltan- Blog: última entrada del $blog ($(dias "$blog") día(s) sin publicar).\n"
+          [ "$guias" = "$hoy" ] || faltan="$faltan- Guías de ciudad: última del $guias ($(dias "$guias") día(s) sin publicar).\n"
+          if [ -z "$faltan" ]; then echo "Hoy ($hoy) hay blog y guías."; exit 0; fi
+          cuerpo="**Hoy no se publicó todo** — $hoy (CDMX)\n\n${faltan}\nRevisa los issues «Blog diario: no se publicó» y «Guías de ciudad: no se publicó», y las corridas de los workflows «Blog diario» y «Guías de ciudad»."
+          gh api "repos/$REPO/labels" -f name=vigia-publicacion -f color=b60205 -f description="Días sin publicar blog o guías" > /dev/null 2>&1 || true
+          n=$(gh api "repos/$REPO/issues?state=open&labels=vigia-publicacion&per_page=1" --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh api "repos/$REPO/issues/$n/comments" -f body="$(printf "$cuerpo")" > /dev/null
+          else
+            gh api "repos/$REPO/issues" -f title="Vigía: hoy no se publicó" -f body="$(printf "$cuerpo")" -f "labels[]=vigia-publicacion" > /dev/null
+          fi
+          echo "Faltó publicar; issue actualizado."; exit 1

@@ -168,12 +168,22 @@ jobs:
           RUTAS: ${{ steps.validar.outputs.rutas }}
         run: |
           echo "Prueba de humo del preview" > "$RUNNER_TEMP/guias/paso"
+          # REQ-11104: reintentos para fallos transitorios del preview (503); un fallo real sigue fallando tras 3 intentos.
           for r in $RUTAS; do
-            code=$(curl -s -o page.html -w '%{http_code}' "$PREVIEW$r")
+            for i in 1 2 3; do
+              code=$(curl -s -o page.html -w '%{http_code}' "$PREVIEW$r")
+              [ "$code" = "200" ] && break
+              echo "$r respondió $code (intento $i/3)."; sleep 30
+            done
             [ "$code" = "200" ] || { echo "- la ciudad responde $code en el preview ($r)" > "$RUNNER_TEMP/guias/motivo"; exit 1; }
             grep -q 'aria-label="En breve"' page.html || { echo "- la guía no aparece en $r" > "$RUNNER_TEMP/guias/motivo"; exit 1; }
           done
-          npx tsx src/scripts/smoke.ts "$PREVIEW"
+          ok=0
+          for i in 1 2 3; do
+            npx tsx src/scripts/smoke.ts "$PREVIEW" && { ok=1; break; }
+            echo "La prueba de humo falló (intento $i/3)."; sleep 30
+          done
+          [ "$ok" = 1 ] || exit 1
 
       - name: Evidencia de la prueba de humo
         if: always()
@@ -193,21 +203,27 @@ jobs:
       - name: Publicar en Cloudflare (deploy con su humo y regreso automático)
         run: |
           echo "Deploy de producción" > "$RUNNER_TEMP/guias/paso"
-          desde=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          gh api -X POST "repos/$REPO/actions/workflows/deploy-cloudflare.yml/dispatches" -f ref=main
-          id=""
-          for i in $(seq 1 20); do
-            sleep 15
-            id=$(gh api "repos/$REPO/actions/workflows/deploy-cloudflare.yml/runs?event=workflow_dispatch&branch=main&per_page=5" --jq "[.workflow_runs[] | select(.created_at >= \"$desde\")][0].id // empty")
-            [ -n "$id" ] && break
+          # REQ-11104: el merge ya ocurrió; si el deploy falla o no arranca se despacha una segunda vez (el regreso automático protege producción).
+          for intento in 1 2; do
+            desde=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            gh api -X POST "repos/$REPO/actions/workflows/deploy-cloudflare.yml/dispatches" -f ref=main
+            id=""
+            for i in $(seq 1 20); do
+              sleep 15
+              id=$(gh api "repos/$REPO/actions/workflows/deploy-cloudflare.yml/runs?event=workflow_dispatch&branch=main&per_page=5" --jq "[.workflow_runs[] | select(.created_at >= \"$desde\")][0].id // empty")
+              [ -n "$id" ] && break
+            done
+            if [ -z "$id" ]; then echo "- no arrancó el deploy (intento $intento/2)" > "$RUNNER_TEMP/guias/motivo"; continue; fi
+            for i in $(seq 1 120); do
+              st=$(gh api "repos/$REPO/actions/runs/$id" --jq '.status + " " + (.conclusion // "")')
+              case "$st" in
+                "completed success") echo "Deploy $id en verde."; exit 0;;
+                completed*) echo "- el deploy $id terminó: $st (con su regreso automático si falló el humo de producción; intento $intento/2)" > "$RUNNER_TEMP/guias/motivo"; break;;
+              esac
+              sleep 30
+            done
           done
-          [ -n "$id" ] || { echo "- no arrancó el deploy" > "$RUNNER_TEMP/guias/motivo"; exit 1; }
-          for i in $(seq 1 120); do
-            st=$(gh api "repos/$REPO/actions/runs/$id" --jq '.status + " " + (.conclusion // "")')
-            case "$st" in completed\ success) echo "Deploy $id en verde."; exit 0;; completed*) echo "- el deploy $id terminó: $st (con su regreso automático si falló el humo de producción)" > "$RUNNER_TEMP/guias/motivo"; exit 1;; esac
-            sleep 30
-          done
-          echo "- el deploy $id no terminó en 60 min" > "$RUNNER_TEMP/guias/motivo"; exit 1
+          exit 1
 
       - name: Registrar la publicación
         run: |

@@ -63,7 +63,7 @@ Archivo JSON con estos campos (el esquema está en `src/blog/lib/schema.ts`):
 | `summary` | ≤155 caracteres, coherente con el texto |
 | `draft` | `false` |
 | `publishedAt` | `hoy` del paso 1. **Sin** `updatedAt` |
-| `author` / `origen` | `"editorial"` / `"agente-diario"` |
+| `author` / `categoria` / `origen` | `"claudia"` / `"viajes"` / `"agente-diario"` (REQ-1410: la firma sale de la categoría; el validador lo exige. En el texto, el autor sigue siendo el Equipo editorial) |
 | `mix` | `toca` del paso 1 |
 | `tema` | `{ "tipo": "trending", "fuentes": [{ "label", "url", "fecha" }] }` o `{ "tipo": "calendario", "clusterId": "EU-01", "fuentes": [] }` |
 | `enBreve` (bloque 3) | **40 a 80 palabras**: respuesta, condición clave y matiz |
@@ -84,6 +84,8 @@ Formato de texto: `[texto descriptivo](/ruta)` o `[texto](https://…)`, y `**ne
 
 **Enlaces internos:**
 - solo rutas que existen: `/blog/{pilar}`, entradas publicadas de `terminosUsados` (`publicado: true`), `/destinos/{pais}/{ciudad}`, fichas `/destinos/{pais}/{ciudad}/{tour}`, `/tours?search=…`, `/la-primera-pieza`;
+- las fichas solo valen si salen en los sitemaps de producción (`sitemap-tours-{pais}.xml`); si no, el validador dice «enlace que no resuelve». Para precios y tipos de una ficha que no está, enlaza la página de la ciudad (`/destinos/{pais}/{ciudad}`) y escribe el título entre «»;
+- el `title` no lleva cifras sueltas («dos días», no «2 días»): el validador de redes exige fuente para cada cifra;
 - si el pilar ya tiene entradas publicadas, enlaza al menos a **una hermana** dentro del texto.
 
 **Vocabulario prohibido** (el validador exige cero):
@@ -134,6 +136,7 @@ Formato de texto: `[texto descriptivo](/ruta)` o `[texto](https://…)`, y `**ne
 Sin la versión en inglés, el validador rechaza la entrada y no se publica.
 
 ## Paso 4 — Valida en local (máximo 3 intentos)
+> Los intentos se cuentan por corrida de `validar`. Antes de gastar uno, relee la lista de reglas de arriba (autor, categoría, enlaces a fichas, cifras en el título, largo de `visual.caption` ≤160): casi todos los rechazos de noviembre y diciembre salían de ahí.
 Guarda el archivo en `docs/blog/entradas/{hoy}.json` y corre:
 ```
 npx tsx src/scripts/blog-imagenes.ts docs/blog/entradas/{hoy}.json
