@@ -17,8 +17,14 @@ export interface CatalogEntry {
   id: string; cityId: number; countryId: number; categoryId: number | null;
   price: number | null; rating: number | null; reviews: number; durationMinutes: number | null;
   createdAt: number; updatedAt: number; text: string;
-  /** REQ-049: idiomas del guía y fechas con salida (null = sin dato vigente). */
-  languages?: string[] | null; dates?: string[] | null;
+  /** REQ-049: idiomas del guía (null = sin dato vigente). */
+  languages?: string[] | null;
+  /**
+   * REQ-049: fechas con salida (null = sin dato vigente). REQ-10993 (INC-032): UNA cadena «YYYY-MM-DD,YYYY-MM-DD»
+   * (packDates/hasDate), no un arreglo: en producción son 359,635 fechas en 9,576 tours y el arreglo costaba ~10 MB
+   * por idioma en el isolate (medición en INC-032 §2).
+   */
+  dates?: string | null;
   /** REQ-057: nombres del destino en todos los idiomas (normalizados), para reconocer búsquedas por destino. */
   cityNames?: string[]; countryNames?: string[];
   /** T4: formato de la taxonomía (lo calcula el cargador del índice). */
@@ -66,11 +72,20 @@ const list = (v: unknown): string[] => {
   try { const a = typeof v === "string" ? JSON.parse(v) : v; return Array.isArray(a) ? a.filter((x): x is string => typeof x === "string") : []; } catch { return []; }
 };
 
+/** REQ-10993: fechas → una cadena separada por comas; sin fechas, null. */
+export function packDates(dates: readonly string[] | null | undefined): string | null {
+  return dates && dates.length ? dates.join(",") : null;
+}
+/** REQ-10993: ¿la entrada tiene salida ese día exacto? (ni un pedazo de fecha ni una vecina). */
+export function hasDate(x: Pick<CatalogEntry, "dates">, date: string): boolean {
+  return !!x.dates && !!date && `,${x.dates},`.includes(`,${date},`);
+}
+
 export function toEntry(r: Record<string, unknown>, _lang: string, now: Date = new Date()): CatalogEntry {
   // REQ-049: el resumen de salidas solo cuenta si está vigente
   const dep = freshSummary({ languages: list(r.guideLanguages), dates: list(r.departureDates) }, r.departuresSyncedAt ? String(r.departuresSyncedAt) : null, now);
   return {
-    languages: dep?.languages ?? null, dates: dep?.dates ?? null,
+    languages: dep?.languages ?? null, dates: packDates(dep?.dates), // REQ-10993
     id: String(r.id), cityId: Number(r.cityId), countryId: Number(r.countryId), categoryId: num(r.categoryId),
     price: num(r.priceValue), rating: num(r.rating), reviews: Number(r.reviewsNumber ?? 0) || 0,
     durationMinutes: num(r.durationMinutes), createdAt: time(r.createdAt), updatedAt: time(r.updatedAt),
@@ -172,7 +187,7 @@ export function queryCatalog(entries: CatalogEntry[], f: CatalogFilters, p: Cata
     (f.maxPrice === undefined || f.maxPrice === null || (x.price ?? 0) <= f.maxPrice) &&
     (!dur || (x.durationMinutes !== null && (dur.gt === undefined || x.durationMinutes > dur.gt) && (dur.lte === undefined || x.durationMinutes <= dur.lte))) &&
     (!f.guideLanguage || (x.languages ?? []).includes(f.guideLanguage)) && // REQ-049
-    (!f.date || (x.dates ?? []).includes(f.date)) &&
+    (!f.date || hasDate(x, f.date)) && // REQ-10993
     (!f.groups?.length || f.groups.includes(categoryGroupOf(x.categoryId))) && // REQ-051
     // REQ-052: Freetour cancela gratis (24 h). REQ-053/054: no informa privado ni recogida → no se afirma.
     !f.privateOnly && !f.hotelPickup &&
@@ -215,3 +230,9 @@ function sortBy(hit: CatalogEntry[], p: CatalogPage) {
 
 /** REQ-058: firma de la forma de las entradas; va en la llave de caché para que un cambio de forma invalide lo guardado. */
 export const CATALOG_SHAPE = Object.keys(toEntry({ id: "x", cityId: 1, countryId: 1 }, "es")).sort().join(",");
+/**
+ * Versión de la copia en caché del índice (la llave de L1/L2). Sube cuando cambia lo que guarda una entrada sin cambiar sus
+ * llaves: v4 Tour / Visita guiada / Caminata (REQ-1250); v5 cat. 8 por su tipo real (REQ-1260); v6 temas y atributos
+ * (REQ-1421/1422); v7 fechas en una cadena (REQ-10993).
+ */
+export const CATALOG_VERSION = 7;

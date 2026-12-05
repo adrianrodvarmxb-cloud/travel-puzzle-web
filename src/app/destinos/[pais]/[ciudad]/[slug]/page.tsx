@@ -33,6 +33,7 @@ import { headers } from 'next/headers';
 import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView'; // REQ-10859
 import { Navbar } from '@/components/layout/Navbar';
 import { FichaPanel } from '@/components/ficha/FichaPanel';
+import { fichaControls } from '@/components/ficha/panel/controls'; // REQ-10925
 import { FichaMeetingMap } from '@/components/ficha/blocks/FichaMeetingMap'; // REQ-10860
 import { TourMobileBar } from '@/components/tours/one/TourMobileBar';
 import { loadTourFichaPage, tourUsesFichaUnica, tripUsesFichaUnica } from '@/ficha/page';
@@ -40,6 +41,7 @@ import { TripFichaUnica } from '@/components/trips/TripFichaUnica'; // REQ-10870
 import { tourFichaDeps } from '@/ficha/source-tour';
 import { loadOtherExperiences, otherExperiencesDeps } from '@/ficha/others'; // REQ-10862
 import { paidInRecommendations } from '@/booking/lib/flags'; // REQ-014
+import { localCurrencyOn } from '@/ficha/lib/flags'; // REQ-10893
 import type { FichaLang } from '@/ficha/lib/model';
 
 export const dynamic = 'force-dynamic';
@@ -139,6 +141,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         // REQ-588: con enriquecimiento, del servidor; en FREETOUR se pinta en el cliente (como antes del #204), con data-nosnippet.
         const guide = full.facts.guideLanguages ? guideLanguagesLabel(row?.guideLanguages, language) : [];
         // REQ-10651: la casilla Proveedor y la tarjeta lateral dicen la marca que vende; el operador va en «Opera en destino».
+        // REQ-10995 (pedido de ficha D1): el título de Tangol ya llega normalizado desde `transformDBTourToUITour`.
         const shownTour = props.initialTour ? { ...props.initialTour, provider: sellerFor(row?.providerId, props.initialTour.provider) ?? props.initialTour.provider } : props.initialTour;
         const guideClientOnly = !full.enrichment ? { label: filtersCopy(language).language, codes: row?.guideLanguages ?? null } : null;
         // REQ-10859 (ola 7, plan §7: Tangol primero): con FICHA_UNICA_TANGOL_ENABLED ("true", o "preview" solo en versiones
@@ -151,7 +154,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         if (tourUsesFichaUnica(envUnica, row?.providerId, h.get('host'))) {
             const fichaLang = (['es', 'en', 'pt', 'fr', 'de', 'it'].includes(language) ? language : 'es') as FichaLang;
             // REQ-10862: «Otras experiencias en la ciudad» (bloque 20) desde la base; si falla, el bloque no sale y la ficha sigue (regla 7).
-            const others = await loadOtherExperiences(await otherExperiencesDeps(), { cityId: city.id, excludeId: tour.id, lang: fichaLang, includePaid: paidInRecommendations(envUnica), rates })
+            const others = await loadOtherExperiences(await otherExperiencesDeps(), { cityId: city.id, excludeId: tour.id, lang: fichaLang, includePaid: paidInRecommendations(envUnica), rates, localCurrency: localCurrencyOn(envUnica) }) // REQ-10893
                 .catch((e) => { console.error('[destinos] otras experiencias:', (e as Error).message); return null; });
             const unica = await loadTourFichaPage(await tourFichaDeps(), (await params).slug, fichaLang, {
                 query: (await searchParams) ?? {},
@@ -161,6 +164,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 transport: props.crossSell?.items ?? [], // REQ-10860: la franja de hoy (`transportForPlace`) alimenta el bloque 19
                 kiwitaxi: props.transfer ?? null,
                 others, // REQ-10862
+                host: h.get('host'), // REQ-10973: con FICHA_UNICA_FREETOUR_ENABLED para este host se monta el adaptador de FREETOUR
             }).catch((e) => { console.error('[destinos] ficha única:', (e as Error).message); return null; });
             if (unica) {
                 // REQ-10860: el mapa del punto de encuentro (mismo mapa de cliente de hoy) va como children del bloque 11.
@@ -178,7 +182,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                                 order={unica.page.order}
                                 views={views}
                                 enrichment={full.enrichment}
-                                panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={{}} />}
+                                panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={fichaControls(unica.ficha) /* REQ-10925: calendario en vivo solo en FREETOUR */} />}
                                 // REQ-10860 (decisión 25): la barra fija de celular de hoy, sin cambios; Tangol se aparta con el asesor (REQ-10573).
                                 mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language) : null} mode="advisor" whatsapp={props.whatsapp} /> : undefined}
                             />

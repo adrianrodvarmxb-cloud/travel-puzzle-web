@@ -5,7 +5,7 @@ import { IncluyeBlock } from "./IncluyeBlock";
 import { PuntoEncuentroBlock } from "./PuntoEncuentroBlock";
 import { OpcionesBlock } from "./OpcionesBlock";
 import { addonCards } from "@/ficha/lib/addons";
-import { includesView, meetingView, optionCards, practicalText } from "@/ficha/lib/practical-view";
+import { includesView, meetingView, optionCards, optionsHeading, practicalText } from "@/ficha/lib/practical-view";
 import { fichaEjemplo } from "@/ficha/lib/fixtures";
 
 const f = fichaEjemplo();
@@ -53,6 +53,26 @@ describe("Bloques 10, 11 y 12 de la ficha única", () => {
 
   it("REQ-10881: los adicionales se pintan aparte (`data-adicional`) con precio final; sin adicionales ni opciones, nada", () => {
     expect(r(createElement(OpcionesBlock, { cards: [], heading: "x", addons: [] }))).toBe("");
+  });
+
+  it("REQ-10997 (pedido de ficha D2/F7): cuatro salidas del mismo tour son UNA tarjeta con etiquetas de hora, bajo «Horarios de salida», sin «09:0009:00»", () => {
+    const t = "Navegación Canal Beagle e Isla de los Lobos";
+    const cards = optionCards([
+      { id: "68", name: `${t} · 09:00`, price: null, transferIncluded: null, startTime: "09:00" },
+      { id: "3786", name: `${t} · 10:00`, price: null, transferIncluded: null, startTime: "10:00" },
+      { id: "3787", name: `${t} · 15:00`, price: null, transferIncluded: null, startTime: "15:00" },
+      { id: "69", name: `${t} · 14:00`, price: null, transferIncluded: null, startTime: "14:00" },
+    ], "es");
+    const out = r(createElement(OpcionesBlock, { cards, heading: optionsHeading(cards, "es") }));
+    expect(out).toContain("Horarios de salida");
+    expect((out.match(/data-opcion=/g) ?? []).length).toBe(1);
+    expect(out).toContain("data-salidas");
+    for (const h of ["09:00", "10:00", "14:00", "15:00"]) expect(out).toContain(`>${h}<`);
+    expect(out).not.toMatch(/09:0009:00|· 09:00/);
+    expect(out).not.toContain("N/D");
+  });
+
+  it("REQ-10881: los adicionales se pintan aparte (`data-adicional`) con precio final; sin adicionales ni opciones, nada (continuación)", () => {
     const out = r(createElement(OpcionesBlock, {
       cards: [],
       heading: practicalText("opciones", "es"),

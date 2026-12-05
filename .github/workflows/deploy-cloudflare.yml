@@ -135,6 +135,35 @@ jobs:
       - name: Navegador para la prueba de humo
         run: npx playwright install --with-deps chromium
 
+      # REQ-10956 (INC-030): registro en vivo del Worker desde antes de calentar la versión subida hasta después del humo
+      # de producción. Es la única forma de ver, para un 503 de «/en», qué hizo el Worker (avisos «[cache] …» de la
+      # renovación, excepciones). Corre en segundo plano, nunca decide el deploy, y se cierra en el paso de abajo.
+      - name: Registro en vivo del Worker (INC-030)
+        id: tail
+        continue-on-error: true
+        run: |
+          mkdir -p smoke-evidencia
+          nohup npx wrangler tail travel-puzzle-web --format json > smoke-evidencia/worker-tail.jsonl 2> smoke-evidencia/worker-tail.err &
+          echo "pid=$!" >> "$GITHUB_OUTPUT"
+          sleep 8
+          echo "wrangler tail abierto (pid $!): $(head -c 300 smoke-evidencia/worker-tail.err | tr '\n' ' ')"
+
+      # REQ-10947 (INC-029 en el deploy, 27-11-2026): la primera petición a «/en» de la versión recién subida devolvía 500/503
+      # (arranque en frío) y tumbaba el contrato de idioma del humo que decide publicar (runs 45878292218, 45881533461 y
+      # 45934201603 del 26-11). Se calientan «/» y «/en» antes, como en el humo del PR (REQ-10943); este paso no decide nada:
+      # un 503 real en el contrato sigue contando a la primera (REQ-1579) y el humo sigue bloqueando la publicación.
+      - name: Calentar la versión subida (INC-029)
+        continue-on-error: true
+        run: |
+          for p in / /en; do
+            for intento in 1 2 3; do
+              r=$(curl -s -o /dev/null -A "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)" -w "%{http_code} %{time_total}" --max-time 60 "${{ steps.version.outputs.url }}$p" || echo "000 60")
+              echo "calentar versión $p intento $intento: $r"
+              case "${r%% *}" in 2*|3*) break ;; esac
+              sleep 10
+            done
+          done
+
       # 2) Prueba de humo contra esa versión: 390 y 1366 px, sin excepciones ni "Application error".
       # REQ-500 (INC-007): si una página falla, guarda HTML crudo, DOM, errores y captura, y la recarga una vez.
       - name: Prueba de humo (antes de publicar)
@@ -200,6 +229,8 @@ jobs:
               sleep 15
             done
           done
+          # REQ-10868 (INC-028, corrección A): además, todas las páginas fijas del humo más las guías publicadas hoy.
+          npx tsx src/scripts/calentar-paginas.ts https://travelpuzzle.com.mx
           # REQ-10842 (INC-027): un 200 no basta; /tours y /en/tours deben traer ≥ 2 fichas de viaje antes del humo.
           npx tsx src/scripts/calentar-tours.ts https://travelpuzzle.com.mx
 
@@ -218,6 +249,20 @@ jobs:
           yes | npx wrangler rollback --message "rollback automatico: prueba de humo fallida ${{ github.sha }}"
           echo "::error::La prueba de humo en producción falló; se regresó a la versión anterior."
           exit 1
+
+      # REQ-10956 (INC-030): cierra el registro en vivo y deja su resumen (5xx, excepciones y avisos [cache]) en el job y
+      # en el artefacto de evidencia (`worker-tail-resumen.txt`). El registro crudo se borra aquí mismo: nunca sale del runner.
+      - name: Cerrar el registro del Worker (INC-030)
+        if: always()
+        continue-on-error: true
+        run: |
+          [ -n "${{ steps.tail.outputs.pid }}" ] && kill "${{ steps.tail.outputs.pid }}" 2>/dev/null || true
+          pkill -f "wrangler tail" 2>/dev/null || true
+          sleep 2
+          # Solo el resumen sale del runner: el crudo lleva IP y cabeceras de visitantes y el repo es público.
+          npx tsx src/scripts/worker-tail-resumen.ts smoke-evidencia/worker-tail.jsonl > smoke-evidencia/worker-tail-resumen.txt
+          rm -f smoke-evidencia/worker-tail.jsonl smoke-evidencia/worker-tail.err
+          { echo "### Registro del Worker (INC-030)"; echo '```'; head -200 smoke-evidencia/worker-tail-resumen.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
       # REQ-500 (INC-007): la evidencia de cualquier falla de humo queda como artefacto del job (solo páginas públicas).
       - name: Evidencia de la prueba de humo

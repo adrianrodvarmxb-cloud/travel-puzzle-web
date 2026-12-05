@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { normalize, toEntry, queryCatalog, splitDestination, CATALOG_SHAPE, type CatalogEntry } from "./query";
+import { normalize, toEntry, queryCatalog, splitDestination, CATALOG_SHAPE, CATALOG_VERSION, packDates, hasDate, type CatalogEntry } from "./query";
 
 const e = (id: string, o: Partial<CatalogEntry> = {}): CatalogEntry => ({
   id, cityId: 1, countryId: 1, categoryId: 1, price: 0, rating: null, reviews: 0, durationMinutes: null,
@@ -54,8 +54,8 @@ describe("INC-003: catálogo en memoria (REQ-035)", () => {
 
 describe("REQ-049 filtros de idioma del guía y fecha disponible", () => {
   const entries = [
-    e("es", { languages: ["es"], dates: ["2026-11-10"] }),
-    e("en", { languages: ["en", "es"], dates: ["2026-11-10", "2026-11-11"] }),
+    e("es", { languages: ["es"], dates: "2026-11-10" }),
+    e("en", { languages: ["en", "es"], dates: "2026-11-10,2026-11-11" }),
     e("sin", { languages: null, dates: null }), // sin dato vigente
   ];
   it("REQ-049: idioma deja solo los tours con salida en ese idioma; sin dato no se afirma", () => {
@@ -74,7 +74,7 @@ describe("REQ-049 toEntry lee el resumen solo si está vigente", () => {
   it("REQ-049: resumen reciente → idiomas y fechas; viejo o ausente → null", () => {
     const base = { id: "t", cityId: 1, countryId: 1, guideLanguages: '["es","en"]', departureDates: '["2026-11-10"]' };
     const now = new Date("2026-11-05T12:00:00Z");
-    expect(toEntry({ ...base, departuresSyncedAt: "2026-11-05T01:00:00.000+00:00" }, "es", now)).toMatchObject({ languages: ["es", "en"], dates: ["2026-11-10"] });
+    expect(toEntry({ ...base, departuresSyncedAt: "2026-11-05T01:00:00.000+00:00" }, "es", now)).toMatchObject({ languages: ["es", "en"], dates: "2026-11-10" });
     expect(toEntry({ ...base, departuresSyncedAt: "2026-10-01T01:00:00.000+00:00" }, "es", now)).toMatchObject({ languages: null, dates: null });
     expect(toEntry({ id: "t", cityId: 1, countryId: 1 }, "es", now)).toMatchObject({ languages: null, dates: null });
   });
@@ -224,5 +224,42 @@ describe("REQ-122 destino dentro del texto (como GetYourGuide/Civitatis)", () =>
     expect(off("Roma")).toEqual(["roma1", "roma2"]);
     expect(off("Roma tour")).toEqual(["flo", "roma1"]); // comportamiento previo (REQ-057), sin cambios
     expect(off("tours en Roma")).toEqual([]);
+  });
+});
+
+// REQ-10993 (INC-032): las fechas con salida de cada entrada viajan y viven en UNA cadena («2026-11-10,2026-11-11»), no en
+// un arreglo: en producción son 359,635 fechas en 9,576 tours (37.5 por tour), ~10 MB menos por idioma en el isolate.
+describe("REQ-10993 fechas del índice en una sola cadena", () => {
+  const now = new Date("2026-11-05T12:00:00Z");
+  const base = { id: "t", cityId: 1, countryId: 1, guideLanguages: '["es","en"]', departureDates: '["2026-11-10","2026-11-11"]', departuresSyncedAt: "2026-11-05T01:00:00.000+00:00" };
+  it("REQ-10993: toEntry empaca las fechas en una cadena separada por comas; sin dato vigente, null", () => {
+    expect(toEntry(base, "es", now)).toMatchObject({ dates: "2026-11-10,2026-11-11" });
+    expect(packDates([])).toBeNull();
+    expect(packDates(null)).toBeNull();
+    expect(packDates(["2026-11-10"])).toBe("2026-11-10");
+  });
+  it("REQ-10993: hasDate reconoce la fecha exacta y no un pedazo ni un vecino", () => {
+    const x = toEntry(base, "es", now);
+    expect(hasDate(x, "2026-11-10")).toBe(true);
+    expect(hasDate(x, "2026-11-11")).toBe(true);
+    expect(hasDate(x, "2026-11-1")).toBe(false);
+    expect(hasDate(x, "026-11-10")).toBe(false);
+    expect(hasDate(x, "2026-11-12")).toBe(false);
+    expect(hasDate(e("sin", { dates: null }), "2026-11-10")).toBe(false);
+  });
+  it("REQ-10993: el filtro de fecha de queryCatalog da lo mismo que con el arreglo de antes", () => {
+    const entries = [
+      e("es", { dates: packDates(["2026-11-10"]) }),
+      e("en", { dates: packDates(["2026-11-10", "2026-11-11"]) }),
+      e("sin", { dates: null }),
+    ];
+    expect(queryCatalog(entries, { date: "2026-11-11" }, {}).ids).toEqual(["en"]);
+    expect(queryCatalog(entries, { date: "2026-11-10" }, {}).ids.sort()).toEqual(["en", "es"]);
+    expect(queryCatalog(entries, { date: "2026-11" }, {}).ids).toEqual([]);
+    expect(queryCatalog(entries, {}, {}).ids).toHaveLength(3);
+  });
+  it("REQ-10993: la forma del índice cambia (CATALOG_SHAPE sigue listando «dates»; la versión de la caché sube a 7)", () => {
+    expect(CATALOG_SHAPE.split(",")).toContain("dates");
+    expect(CATALOG_VERSION).toBe(7);
   });
 });

@@ -17,7 +17,7 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
   it("REQ-10851: precio con la moneda del cargo y cancelación resumida junto al precio (decisiones 32 y 34)", () => {
     const v = view(ficha(), off);
     expect(v.price!.text).toBe("USD $98 por persona · se cobra en USD");
-    expect(v.cancellation).toContain("48");
+    expect(v.cancellation).toBe("Cancelación gratis hasta 48 h"); // REQ-10998 (pedido de ficha D3): etiqueta corta junto al precio
     const mx = view(ficha(), off, ctx({ visitorCountry: "MX", fx: { base: "USD", date: "2026-11-21", rates: { MXN: 18.2 } } }));
     expect(mx.price!.text).toContain("MXN $1,784 aprox.");
     expect(mx.price!.text).toContain("se cobra en USD $98");
@@ -72,6 +72,19 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
     expect(v.advisor!.title).toBe("Apártalo con un asesor");
   });
 
+  it("REQ-10921: la guía de propina va al panel solo cuando la ficha la trae y no tiene precio (con reservas encendidas o con el asesor); con precio o sin guía, null", () => {
+    const guia = { title: "¿Cómo funciona un free tour?", intro: "Reservar no cuesta.", amount: "€10 a €15 por persona", amountLabel: "Sugerido en este destino", tips: ["Paga en efectivo al terminar el recorrido."] };
+    const free: FichaModel = { ...fichaEjemplo(), price: null, options: [], booking: { mode: "calendar", chargedBy: "none", leadHours: null }, tipGuide: guia };
+    const on: PanelFlags = { bookings: true, paidTours: true, directPurchase: true };
+    const v = panelView(free, panelPlan(free, on), ctx());
+    expect(v.payment?.key).toBe("tip-at-end");
+    expect(v.tipGuide).toEqual(guia);
+    expect(panelView(free, panelPlan(free, off), ctx()).tipGuide).toEqual(guia); // con el asesor también, como hoy
+    const sinGuia = panelView({ ...free, tipGuide: null }, panelPlan(free, off), ctx());
+    expect(sinGuia.tipGuide).toBeNull();
+    const pagado: FichaModel = { ...fichaEjemplo(), tipGuide: guia };
+    expect(panelView(pagado, panelPlan(pagado, off), ctx()).tipGuide).toBeNull();
+  });
   it("REQ-10874: con LOCAL_CURRENCY_ENABLED el precio lleva la ruta de /api/precio-local (sin país en el HTML); apagada o gratis, no", () => {
     const v = view(ficha(), off, ctx({ localCurrency: true }));
     expect(v.price!.text).toBe("USD $98 por persona · se cobra en USD");
@@ -79,5 +92,32 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
     expect(view(ficha(), off, ctx({ localCurrency: false })).price!.localUrl).toBeNull();
     expect(view(ficha(), off).price!.localUrl).toBeNull();
     expect(view(ficha({ price: { amount: 0, currency: "EUR", per: "person" } }), off, ctx({ localCurrency: true })).price!.localUrl).toBeNull();
+  });
+});
+
+describe("REQ-10897: cancelación junto al precio", () => {
+  it("REQ-10897: con horas, el resumen; sin horas pero con texto real («No reembolsable»), ese texto; sin dato, nada (nunca «none»)", () => {
+    expect(view(ficha({ cancellation: { hours: 48, text: null } }), off).cancellation).toContain("48");
+    expect(view(ficha({ cancellation: { hours: null, text: "No reembolsable" } }), off).cancellation).toBe("No reembolsable");
+    expect(view(ficha({ cancellation: { hours: null, text: "  " } }), off).cancellation).toBeNull();
+    expect(view(ficha({ cancellation: null }), off).cancellation).toBeNull();
+  });
+
+  it("REQ-10922: un tour de FREETOUR de pago lleva el aviso de política de pago de hoy (cancelación, reembolso confirmado y cargo en euros por un tercero); free tour, Tangol o asesor, null", () => {
+    const pago = view(ficha({ provider: "freetour", price: { amount: 20, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "provider", leadHours: null } }), on);
+    expect(pago.paidPolicy).not.toBeNull();
+    expect(pago.paidPolicy!.payment).toBeNull(); // el monto ya va en el texto de pago del panel
+    expect(pago.paidPolicy!.cancel).toContain("24 h");
+    expect(pago.paidPolicy!.noShow).toContain("reembolso de tu pago es automático");
+    expect(pago.paidPolicy!.chargeNote).toContain("euros (EUR)");
+    const en = view(ficha({ lang: "en", provider: "freetour", price: { amount: 20, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "provider", leadHours: null } }), on);
+    expect(en.paidPolicy!.chargeNote).toContain("euros (EUR)");
+    expect(en.paidPolicy!.noShow).toContain("refunded automatically");
+    // Sin dato (sin precio o sin moneda del cargo), nada.
+    expect(view(ficha({ provider: "freetour", price: null, booking: { mode: "calendar", chargedBy: "provider", leadHours: null } }), on).paidPolicy).toBeNull();
+    // Free tour (propina), Tangol y el asesor no lo llevan: es la política de FREETOUR.
+    expect(view(ficha({ provider: "freetour", price: { amount: 0, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "none", leadHours: null } }), on).paidPolicy).toBeNull();
+    expect(view(ficha({ provider: "tangol", booking: { mode: "calendar", chargedBy: "travelpuzzle", leadHours: null } }), on).paidPolicy).toBeNull();
+    expect(view(ficha({ provider: "freetour", price: { amount: 20, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "provider", leadHours: null } }), off).paidPolicy).toBeNull();
   });
 });

@@ -10,6 +10,7 @@
  * - Textos ya en el idioma pedido (`lang`); nada de `Intl` en el cliente (INC-001).
  * - Puro: solo tipos. La validación vive en `src/ficha/schemas/ficha.ts`.
  */
+import type { TipGuide } from "@/tours/lib/tip-guide";
 
 export type FichaLang = "es" | "en" | "pt" | "fr" | "de" | "it";
 
@@ -49,6 +50,8 @@ export interface FichaKeyFacts {
   difficulty: 1 | 2 | 3 | 4 | 5 | null;
   /** Edades de niño e infante tal como las da el proveedor. */
   ages: { childFrom: number; childTo: number } | null;
+  /** REQ-10898: mínimo de personas para que el servicio se confirme (dato del proveedor); null = no lo dice. */
+  minPax?: number | null;
 }
 
 export type FichaMeeting =
@@ -114,6 +117,8 @@ export interface FichaModel {
   provider: string;
   /** Identificador del proveedor (externalId de Tour o ref del viaje). */
   externalRef: string;
+  /** REQ-10889: id del proveedor u operador para los datos por proveedor (`providerId` de Tour o `agencyId` del viaje); opcional. */
+  providerId?: string | null;
   /** Código Travel Puzzle cuando existe (viajes); null en tours. */
   code: string | null;
   slug: string | null;
@@ -145,11 +150,18 @@ export interface FichaModel {
   excludes: string[];
   // 11 Punto de encuentro
   meeting: FichaMeeting;
+  /** REQ-11071 (pedido de ficha C3): el texto del punto de encuentro con sus renglones (por temporada); opcional. */
+  meetingText?: string | null;
   // 12 Opciones y precios
   price: FichaPrice | null;
   options: FichaOption[];
   /** REQ-10881 (ola 12, REQ-10636): adicionales del proveedor a precio final; opcional para no romper a quien arma el modelo. */
   addons?: FichaAddon[];
+  /**
+   * REQ-10921 (paridad con la plantilla vieja, REQ-10911): guía de propina de un free tour (cómo funciona, sugerido del
+   * destino y consejos; `tours/lib/tip-guide.ts`), ya en el idioma. Solo en fichas sin precio; opcional: null o ausente = no sale.
+   */
+  tipGuide?: TipGuide | null;
   // 13 Antes de ir
   whatToBring: string[];
   requirements: string[];

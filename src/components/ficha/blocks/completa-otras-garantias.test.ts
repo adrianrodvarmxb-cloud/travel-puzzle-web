@@ -56,7 +56,10 @@ describe("Bloques 19, 20 y 21 de la ficha única", () => {
   it("REQ-10804: §L literal y ningún «100 %» que no sea «de lo pagado a Travel Puzzle»", () => {
     expect(GUARANTEE_L.tourConCosto).toBe("Precio final a la vista en la moneda del operador, con su equivalente aproximado en pesos. Cancelación gratuita hasta 24/48 h antes según lo indicado en la ficha. Si el operador cancela la actividad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.");
     expect(GUARANTEE_L.boletos).toBe("Tu boleto llega por correo electrónico con código de acceso. Si el operador no puede emitirlo por falta de disponibilidad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.");
-    expect(GUARANTEE_L.circuito).toBe("Cotización detallada sin cargos ocultos, respaldada por nuestro Contrato de Adhesión registrado ante PROFECO (núm. 6635-2023). Cambios y cancelaciones conforme a las condiciones del contrato.");
+    // REQ-10991 (pedido-garantias-sin-adhesion, PO 1-12-2026): el contrato de adhesión 6635-2023 aplica solo a lo que opera
+    // Travel Puzzle (hoy nada); cada experiencia se rige por los términos de su proveedor. Texto aprobado por el PO tal cual.
+    expect(GUARANTEE_L.circuito).toBe("Cotización detallada sin cargos ocultos. Cada experiencia la opera su proveedor bajo sus propios términos y condiciones, que puedes ver antes de pagar. Cambios y cancelaciones conforme a las condiciones de cada proveedor.");
+    expect(GUARANTEE_L.circuito).not.toMatch(/PROFECO|Adhesi|6635/i);
     expect(GUARANTEE_L.afiliado).toBe("Lo reservas y pagas directamente con Kiwitaxi bajo sus propias políticas y términos de cancelación; Travel Puzzle te brinda apoyo informativo para contactar al proveedor si surge alguna incidencia.");
     for (const t of [...Object.values(GUARANTEE_L), ...Object.values(GUARANTEE_1711)]) {
       for (const m of t.matchAll(/100 %/g)) expect(t.slice(m.index!, m.index! + 40)).toBe("100 % de lo pagado a Travel Puzzle.");
@@ -86,7 +89,22 @@ describe("Bloques 19, 20 y 21 de la ficha única", () => {
     expect(sin).not.toContain("<h2");
     expect(sin).toContain('href="/terminos"');
     expect(guaranteesBlockView(f, { providerAnchor: "tangol\"><script>" }).termsHref).toBe("/terminos#tangolscript");
-    expect(guaranteesBlockView({ ...f, lang: "en" }).termsLabel).toBe("See the Terms and conditions for this service");
+    expect(guaranteesBlockView({ ...f, lang: "en" }).termsLabel).toBe("See the terms and conditions");
+  });
+
+  it("REQ-10991: el enlace del pie nombra al proveedor solo cuando existe su apartado en /terminos; sin ancla, enlace general sin prometer un documento que no está", () => {
+    const con = guaranteesBlockView({ ...f, operator: "Inca World" }, { providerAnchor: "inca-world" });
+    expect(con.termsLabel).toBe("Consulta los términos y condiciones de Inca World");
+    expect(con.termsHref).toBe("/terminos#inca-world");
+    const sinAncla = guaranteesBlockView({ ...f, operator: "Inca World" });
+    expect(sinAncla.termsLabel).toBe("Consulta los términos y condiciones");
+    expect(sinAncla.termsHref).toBe("/terminos");
+    const sinNombre = guaranteesBlockView({ ...f, operator: null }, { providerAnchor: "tangol" });
+    expect(sinNombre.termsLabel).toBe("Consulta los términos y condiciones");
+    expect(guaranteesBlockView({ ...f, lang: "en", operator: "Inca World" }, { providerAnchor: "inca-world" }).termsLabel).toBe("See the terms and conditions of Inca World");
+    // Ningún texto del bloque menciona el contrato de adhesión, aunque la bandera de garantías por proveedor esté apagada.
+    const circuito = guaranteesBlockView({ ...f, provider: "propios" });
+    expect(JSON.stringify(circuito)).not.toMatch(/PROFECO|Adhesi|6635/i);
   });
 
   it("REQ-10796: §G literal en la ficha de tour con costo, igual que en /terminos; free tour y lo que no cobra Travel Puzzle no la llevan", () => {

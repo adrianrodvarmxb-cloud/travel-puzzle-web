@@ -4,6 +4,8 @@ import type { PanelView } from '@/ficha/lib/panel-view';
 import { PricePanel } from './panel/PricePanel';
 import { BookingControl, type BookingControls } from './panel/BookingControl';
 import { PaymentNote } from './panel/PaymentNote';
+import { TipGuideNote } from './panel/TipGuideNote';
+import { PaidPolicyPanelNote } from './panel/PaidPolicyPanelNote';
 import { AddToTripButton } from './panel/AddToTripButton';
 import { AdvisorLink } from './panel/AdvisorLink';
 
@@ -11,7 +13,7 @@ import { AdvisorLink } from './panel/AdvisorLink';
  * REQ-10859 · Panel de reserva compuesto (plan §3: precio, control de reserva, texto de pago, «Agregar a mi viaje» y
  * ayuda). Solo compone las cinco piezas de `panel/` con la vista que arma `panelView` (REQ-10851): no lee base,
  * banderas ni proveedor (DIP). Los controles llegan registrados por props (OCP); sin el pedido, el asesor (INC-020).
- * «Agregar» sin `onAdd` no pinta nada (el carrito en servidor llega con la ola 10, REQ-10602).
+ * REQ-10921: la guía de propina del free tour va bajo el texto de pago. REQ-10922: el aviso de política de pago de FREETOUR (tour de pago) también. «Agregar» sin `onAdd` no pinta nada (el carrito en servidor llega con la ola 10, REQ-10602).
  */
 export function FichaPanel({ panel, lang, controls, onAdd }: { panel: PanelView; lang: FichaLang; controls: BookingControls; onAdd?: (ref: string, quote: boolean) => void }) {
     const advisor = <AdvisorLink view={panel.advisor} />;
@@ -19,6 +21,8 @@ export function FichaPanel({ panel, lang, controls, onAdd }: { panel: PanelView;
         <PricePanel price={panel.price} cancellation={panel.cancellation}>
             <BookingControl plan={panel.plan} lang={lang} controls={controls} fallback={advisor} />
             <PaymentNote view={panel.payment} />
+            <TipGuideNote view={panel.tipGuide} />{/* REQ-10921 */}
+            <PaidPolicyPanelNote view={panel.paidPolicy} />{/* REQ-10922 */}
             {onAdd && <AddToTripButton view={panel.addToTrip} onAdd={onAdd} />}
             {panel.plan.control !== 'advisor' && controls[panel.plan.control] && <AdvisorLink view={panel.advisor} compact />}
         </PricePanel>

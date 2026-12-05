@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cancellationSummary, hoursFromPolicyText, singleCancellation } from "./cancellation";
+import { cancellationSummary, cancellationTag, hoursFromPolicyText, singleCancellation } from "./cancellation";
 import { practicalInfo } from "@/tours/lib/practical-info";
 import { tourPage } from "@/destinations/lib/page-model";
 import { destinationTree, findCity } from "@/destinations/lib/catalog";
@@ -63,4 +63,15 @@ describe("REQ-10655: cableado del aviso en la ficha (INC-023)", () => {
     expect(page).toMatch(/cancellationHours: props\.practical\?\.conditions\?\.freeCancellation\?\.hours/);
   });
 });
+
+describe("REQ-10998 (pedido de ficha D3): etiqueta corta junto al precio", () => {
+  it("REQ-10998: la etiqueta es corta («Cancelación gratis hasta 24 h»), la frase completa queda para Condiciones; sin plazo, nada", () => {
+    expect(cancellationTag(24, "es")).toBe("Cancelación gratis hasta 24 h");
+    expect(cancellationTag(72, "es")).toBe("Cancelación gratis hasta 3 días");
+    expect(cancellationTag(48, "en")).toBe("Free cancellation up to 48 h");
+    expect(cancellationTag(null, "es")).toBeNull();
+    expect(cancellationTag(0, "es")).toBeNull();
+  });
+});
+
 

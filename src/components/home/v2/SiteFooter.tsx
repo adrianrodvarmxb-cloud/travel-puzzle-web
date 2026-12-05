@@ -35,7 +35,7 @@ function FooterGroup({ title, children }: { title: string; children: React.React
         {title}
         <span aria-hidden className="md:hidden">{open ? '−' : '+'}</span>
       </button>
-      <div className={`${open ? '' : 'hidden '}mt-2 space-y-2 text-sm md:block`}>{children}</div>
+      <div className={`${open ? '' : 'hidden '}mb-3 mt-1 space-y-2 text-sm md:mb-0 md:mt-2 md:block`}>{children}</div>
     </div>
   );
 }
@@ -70,10 +70,11 @@ export function SiteFooter({ contact, helpEnabled = false }: { contact: FooterCo
   });
 
   return (
-    <footer className="bg-[#0A1330] px-4 pb-24 pt-12 text-white/80 md:pb-12">
+    // REQ-11072 (pedido de ficha C6): en celular, sin huecos grandes entre grupos (acordeones pegados con una línea fina).
+    <footer data-pie="compacto" className="bg-[#0A1330] px-4 pb-24 pt-8 text-white/80 md:pb-12 md:pt-12">
       <div className="h-1 w-full bg-[linear-gradient(90deg,#008DFF,#EAF54F,#C12909)]" />
-      <div className="container mx-auto mt-10 grid max-w-6xl gap-10 md:grid-cols-4">
-        <div>
+      <div className="container mx-auto mt-6 grid max-w-6xl gap-0 divide-y divide-white/10 md:mt-10 md:grid-cols-4 md:gap-10 md:divide-y-0">
+        <div className="pb-4 md:pb-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-animado-tp-oscuro.gif" alt="Travel Puzzle" width={120} height={96} loading="lazy" decoding="async" className="h-auto w-[120px]" /* REQ-1564 */ />
           {SHOW_FOOTER_SLOGAN && <p className="mt-3 font-mono text-xs uppercase tracking-[0.3em] text-[#EAF54F]">{c.footerSlogan}</p>}
@@ -86,7 +87,7 @@ export function SiteFooter({ contact, helpEnabled = false }: { contact: FooterCo
           </FooterGroup>
         ))}
         {contact.socials.length > 0 && (
-          <div>
+          <div className="pt-4 md:pt-0">
             <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/50">{c.footerFollow}</p>
             <div className="mt-3 flex gap-3">
               {contact.socials.map((s) => (
@@ -99,7 +100,7 @@ export function SiteFooter({ contact, helpEnabled = false }: { contact: FooterCo
           </div>
         )}
       </div>
-      <p className="container mx-auto mt-10 max-w-6xl border-t border-white/10 pt-6 text-xs text-white/50">
+      <p className="container mx-auto mt-6 max-w-6xl border-t md:mt-10 border-white/10 pt-6 text-xs text-white/50">
         {c.footerRights(year ?? new Date().getFullYear())} · travelpuzzle.com.mx
         {' · '}<Link href={LEGAL_PATHS.terms} className="hover:text-white">{legal.terms}</Link>
         {' · '}<Link href={LEGAL_PATHS.privacy} className="hover:text-white">{legal.privacy}</Link>

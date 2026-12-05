@@ -6,6 +6,9 @@ import { BookingControl, type BookingControlSlotProps } from "./BookingControl";
 import { PaymentNote } from "./PaymentNote";
 import { AddToTripButton } from "./AddToTripButton";
 import { AdvisorLink } from "./AdvisorLink";
+import { TipGuideNote } from "./TipGuideNote";
+import { PaidPolicyPanelNote } from "./PaidPolicyPanelNote";
+import { FichaPanel } from "../FichaPanel";
 import { panelView, type PanelContext } from "@/ficha/lib/panel-view";
 import { panelPlan, type PanelFlags } from "@/ficha/lib/panel-plan";
 import { fichaEjemplo } from "@/ficha/lib/fixtures";
@@ -54,6 +57,19 @@ describe("Panel de reserva de la ficha única (componentes)", () => {
     expect(r(createElement(PaymentNote, { view: null }))).toBe("");
   });
 
+  it("REQ-10921: la guía de propina se pinta en el panel con título, sugerido y consejos; null no pinta nada", () => {
+    const guia = { title: "¿Cómo funciona un free tour?", intro: "Reservar no cuesta.", amount: "€10 a €15 por persona", amountLabel: "Sugerido en este destino", tips: ["Paga en efectivo al terminar el recorrido.", "Lleva billetes chicos o cambio."] };
+    const out = r(createElement(TipGuideNote, { view: guia }));
+    expect(out).toContain("data-propina");
+    expect(out).toContain("¿Cómo funciona un free tour?");
+    expect(out).toContain("Sugerido en este destino");
+    expect(out).toContain("€10 a €15 por persona");
+    expect(out).toContain("Lleva billetes chicos o cambio.");
+    expect(out).not.toContain("N/D");
+    expect(r(createElement(TipGuideNote, { view: null }))).toBe("");
+    const sinMonto = r(createElement(TipGuideNote, { view: { ...guia, amount: null } }));
+    expect(sinMonto).not.toContain("Sugerido en este destino");
+  });
   it("REQ-10855: «Agregar a mi viaje» con la referencia y «Por cotizar» sin monto", () => {
     const out = r(createElement(AddToTripButton, { view: build(fichaEjemplo(), off).addToTrip }));
     expect(out).toContain('data-agregar="por-cotizar"');
@@ -84,5 +100,32 @@ describe("Panel de reserva de la ficha única (componentes)", () => {
     const plano = r(createElement(PricePanel, { price: build(fichaEjemplo(), off).price, cancellation: null }));
     expect(plano).toContain("se cobra en USD");
     expect(plano).not.toContain("data-precio-local");
+  });
+});
+
+// REQ-10925: registro de controles por ficha: el calendario en vivo solo para FREETOUR; Tangol y el resto, vacío (asesor).
+import { fichaControls } from "./controls";
+describe("REQ-10925: controles registrados para la ficha", () => {
+  it("REQ-10925: un free tour con reserva por calendario registra `calendar`; Tangol u otro proveedor no registra nada y el panel cae al asesor", () => {
+    const ft = { provider: "freetour", id: "cl1", externalRef: "30042", booking: { mode: "calendar" as const, chargedBy: "none" as const, leadHours: null } };
+    expect(Object.keys(fichaControls(ft))).toEqual(["calendar"]);
+    expect(fichaControls({ ...ft, provider: "tangol" })).toEqual({});
+    expect(fichaControls({ ...fichaEjemplo() })).toEqual({});
+    const plan = panelPlan({ ...fichaEjemplo(), provider: "freetour", price: null, booking: ft.booking }, on);
+    const fallback = createElement("a", null, "asesor");
+    expect(r(createElement(BookingControl, { plan, lang: "es", controls: fichaControls({ ...fichaEjemplo(), provider: "tangol" }), fallback }))).toContain("asesor");
+  });
+
+  it("REQ-10922: el aviso de política de pago de FREETOUR se pinta en el panel bajo el texto de pago; null no pinta nada", () => {
+    const pago = build({ ...fichaEjemplo(), provider: "freetour", price: { amount: 20, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "provider", leadHours: null } }, on);
+    const out = r(createElement(PaidPolicyPanelNote, { view: pago.paidPolicy }));
+    expect(out).toContain("data-politica-pago");
+    expect(out).toContain("24 h");
+    expect(out).toContain("reembolso de tu pago es automático");
+    expect(out).toContain("euros (EUR)");
+    expect(out).not.toContain("N/D");
+    expect(r(createElement(PaidPolicyPanelNote, { view: null }))).toBe("");
+    const panel = r(createElement(FichaPanel, { panel: pago, lang: "es", controls: { calendar: Calendario } }));
+    expect(panel.indexOf("data-politica-pago")).toBeGreaterThan(panel.indexOf("data-pago="));
   });
 });

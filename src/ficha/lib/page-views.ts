@@ -10,7 +10,7 @@
 import { bookingSteps } from "@/trips/lib/booking-steps";
 import type { TransferCardView } from "@/trips/lib/transfer-card";
 import { blocksFor, type BlockContext, type BlockId } from "./blocks";
-import { briefHeading, briefText } from "./brief-view";
+import { briefHeading, briefParts, briefText } from "./brief-view";
 import {
   faqBlockView, milaBlockView, reviewsBlockView,
   type FaqBlockView, type FichaReviewInput, type MilaBlockView, type ReviewsBlockView,
@@ -30,7 +30,7 @@ import type { FxTable } from "./local-price";
 import type { FichaModel } from "./model";
 import { panelPlan, type PanelFlags, type PanelPlan } from "./panel-plan";
 import { panelView, type PanelView } from "./panel-view";
-import { includesView, meetingView, optionCards, practicalText, type IncludesView, type MeetingView, type OptionCard } from "./practical-view";
+import { includesView, meetingView, optionCards, optionsHeading, practicalText, type IncludesView, type MeetingView, type OptionCard } from "./practical-view";
 import { addonCards, type AddonCard } from "./addons";
 import type { FichaPrefill } from "./prefill";
 import { taxonomyChips, type TaxonomyChip } from "./taxonomy-view";
@@ -48,6 +48,8 @@ export interface PageViewFlags extends PanelFlags, Pick<BlockContext, "milaEnabl
   localCurrency?: boolean;
   /** REQ-10882: FICHA_ADDONS_ENABLED; encendida, el bloque 12 lleva los adicionales visibles del proveedor (REQ-10881). */
   addons?: boolean;
+  /** REQ-10889: FICHA_PROVIDER_GUARANTEES_ENABLED; encendida, el bloque 21 de un viaje de agencia muestra solo las garantías del proveedor. */
+  providerGuarantees?: boolean;
 }
 
 export interface PageViewsInput {
@@ -81,7 +83,7 @@ export interface FichaViews {
   titulo?: { view: TitleView };
   taxonomia?: { chips: TaxonomyChip[] };
   "datos-clave"?: { rows: KeyFactRow[] };
-  "en-breve"?: { text: string | null; heading: string };
+  "en-breve"?: { text: string | null; heading: string; rest?: string | null; moreLabel?: string };
   destacado?: { items: string[]; heading: string };
   descripcion?: { html: string | null; heading: string };
   itinerario?: { days: ItineraryDayView[]; heading: string };
@@ -116,29 +118,37 @@ export function transportCardsFrom(items: ReadonlyArray<{ id: string; path: stri
     .map((i) => ({ id: i.id, title: i.title.trim(), href: i.path, provider: i.provider ?? null, imageUrl: i.image ?? null }));
 }
 
+/** REQ-11070 (pedido de ficha C2): «En breve» con la primera parte a la vista y el resto tras «Ver más». */
+function enBreveView(text: string | null, lang: FichaModel["lang"]): NonNullable<FichaViews["en-breve"]> {
+  const p = briefParts(text, lang);
+  return { text: p?.lead ?? null, heading: briefHeading(lang), rest: p?.rest ?? null, moreLabel: p?.moreLabel };
+}
+
 /** Las props de los 21 bloques, siempre completas; la plantilla pinta solo los de `order`. */
 // REQ-10858
 export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): FichaViews {
   const { f, flags } = i;
   const lang = f.lang;
+  const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency }); // REQ-10879
+  const conditions = conditionsView(f.cancellation, lang, bookingSteps(lang, { cardHold: flags.cardHold }));
   return {
     migas: { items: fichaCrumbs({ country: f.country, city: f.city, title: f.title, lang }) },
     galeria: { layout: galleryLayout(f.gallery), title: f.title },
     titulo: { view: titleView({ title: f.title, rating: f.rating, provider: f.provider, lang }) },
     taxonomia: { chips: taxonomyChips(f.taxonomy, f.provider) },
-    "datos-clave": { rows: keyFactsRows(f.facts, lang) },
-    "en-breve": { text: briefText({ brief: f.brief, provider: f.provider, operator: f.operator }), heading: briefHeading(lang) },
+    "datos-clave": { rows: keyFactsRows(f.facts, lang, { cancellationHours: f.cancellation?.hours ?? null }) }, // REQ-11065 (pedido de ficha M1)
+    "en-breve": enBreveView(briefText({ brief: f.brief, provider: f.provider, operator: f.operator }), lang), // REQ-11070 (pedido de ficha C2)
     destacado: { items: highlightItems(f.highlights), heading: contentHeading("destacado", lang) },
     descripcion: { html: descriptionHtml(f.descriptionHtml, f.provider), heading: contentHeading("descripcion", lang) },
     itinerario: { days: itineraryDays(f.itinerary, lang), heading: contentHeading("itinerario", lang) },
     incluye: { view: includesView(f.includes, f.excludes), headings: { incluye: practicalText("incluye", lang), noIncluye: practicalText("noIncluye", lang) } },
     "punto-de-encuentro": {
-      view: meetingView(f.meeting),
+      view: meetingView(f.meeting, f.meetingText ?? null), // REQ-11071 (pedido de ficha C3)
       text: { heading: practicalText("puntoDeEncuentro", lang), directions: practicalText("comoLlegar", lang), zone: practicalText("zona", lang), zoneNote: practicalText("zonaNota", lang) },
     },
     opciones: {
-      cards: optionCards(f.options, lang, { localCurrency: !!flags.localCurrency }), // REQ-10879
-      heading: practicalText("opciones", lang),
+      cards: optionCardsView,
+      heading: optionsHeading(optionCardsView, lang), // REQ-10997 (pedido de ficha D2/F7)
       addons: flags.addons ? addonCards(f.addons ?? [], lang, { localCurrency: !!flags.localCurrency, today: i.today }) : [], // REQ-10881, REQ-10882
     },
     "antes-de-ir": {
@@ -146,16 +156,17 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
       text: { heading: conditionsText("antesDeIr", lang), bring: conditionsText("queLlevar", lang), requirements: conditionsText("requisitos", lang) },
     },
     condiciones: {
-      view: conditionsView(f.cancellation, lang, bookingSteps(lang, { cardHold: flags.cardHold })),
+      view: conditions,
       text: { heading: conditionsText("condiciones", lang), cancellation: conditionsText("cancelacion", lang) },
     },
-    "informacion-importante": { view: importantInfoView(f.notes, f.operator, lang), heading: conditionsText("informacion", lang) },
+    // REQ-11073 (pedido de ficha F1): con la cancelación ya en Condiciones, su nota no se repite aquí.
+    "informacion-importante": { view: importantInfoView(f.notes, f.operator, lang, { cancellationShown: conditions.cancellation !== null }), heading: conditionsText("informacion", lang) },
     preguntas: { view: faqBlockView(f) },
     mila: { view: milaBlockView(f, i.whatsapp, i.prefill) },
     resenas: { view: reviewsBlockView(f, i.reviews.items, i.reviews.total), language: lang },
     "completa-tu-viaje": { view: completeTripBlockView(f, i.transport, i.kiwitaxi) },
     "otras-experiencias": { view: otherExperiencesBlockView(f, i.others.paid, i.others.free, { includePaid: i.others.includePaid }) },
-    garantias: { view: guaranteesBlockView(f, { freetourGuarantees: flags.freetourGuarantees, providerAnchor: i.providerAnchor ?? null }) },
+    garantias: { view: guaranteesBlockView(f, { freetourGuarantees: flags.freetourGuarantees, providerGuarantees: flags.providerGuarantees, providerAnchor: i.providerAnchor ?? null }) }, // REQ-10889
   };
 }
 

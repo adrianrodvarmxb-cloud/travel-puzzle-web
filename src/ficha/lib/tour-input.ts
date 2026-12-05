@@ -8,10 +8,14 @@
  * - Traducción del idioma pedido; sin ella, español; sin ninguna, el título del proveedor.
  * - Taxonomía con el clasificador oficial (`catalogClassifier`) y el bloque con la decisión 11 según las banderas.
  * - Mapa: punto exacto del punto de encuentro; sin él, zona con las coordenadas de la ciudad (`fichaMapView`).
- * - Solo Tangol tiene adaptador hoy: otro proveedor devuelve null (FREETOUR nunca llega a Mila, decisión 42).
+ * - Tangol siempre; FREETOUR (REQ-10973) solo cuando la opción `freetour` lo pide (la ficha con
+ *   `FICHA_UNICA_FREETOUR_ENABLED` encendida para el host): por omisión devuelve null, así que Mila, `/reservar` y la
+ *   compra de Tangol no cambian (FREETOUR nunca llega a Mila, decisión 42, REQ-148). Otro proveedor, null.
  * Puro: sin Prisma, sin `fetch`, sin `process.env` (banderas y clasificador llegan por parámetro).
  */
 import { tangolToFicha, TANGOL, type TangolInput, type TangolRow } from "../adapters/tangol";
+import type { TourOptionRecord } from "./option-records";
+import { freetourToFicha, FREETOUR, type FreetourInput, type FreetourRow } from "../adapters/freetour";
 import type { FichaLang, FichaModel } from "./model";
 import { taxonomyBlock, taxonomyBlockEnabled } from "@/taxonomy/lib/block";
 import { catalogClassifier, type CatalogClassifier } from "@/taxonomy/lib/publish";
@@ -41,6 +45,8 @@ export interface TourFichaSource {
   tour: TourRowWithRelations;
   /** Columnas 0031/0032 leídas por SQL (`PRACTICAL_COLUMNS`); null si la base falló o la migración no está. */
   practical: Record<string, unknown> | null;
+  /** REQ-10944: filas de `TourOption` (0036) leídas por SQL; sin ellas (o sin la migración) las opciones van sin precio. */
+  options?: readonly TourOptionRecord[] | null;
 }
 
 export interface TourFichaOptions {
@@ -49,12 +55,17 @@ export interface TourFichaOptions {
   env: GeoFlagsEnv & { TAXONOMY_BLOCK_ENABLED?: string; TAXONOMY_PUBLISH_ENABLED?: string };
   /** Clasificador de la taxonomía; por defecto el oficial con el diccionario y los mapeos publicados. */
   classifier?: CatalogClassifier;
+  /**
+   * REQ-10973: monta el adaptador de FREETOUR (`adapters/freetour.ts`). Lo pide solo la ficha pública con
+   * `FICHA_UNICA_FREETOUR_ENABLED` encendida para el host; por omisión (false) FREETOUR sigue en null, como hoy.
+   */
+  freetour?: boolean;
 }
 
 /** Junta la fila con la fila práctica (la práctica manda en lo que trae). */
 // REQ-10843
-export function tourFichaSource(tour: TourRowWithRelations, practical: Record<string, unknown> | null): TourFichaSource {
-  return { tour, practical };
+export function tourFichaSource(tour: TourRowWithRelations, practical: Record<string, unknown> | null, options: readonly TourOptionRecord[] | null = null): TourFichaSource {
+  return { tour, practical, options };
 }
 
 /** Ruta pública de la ficha, la misma de las tarjetas (`tourPath`); null si falta el slug del tour o de la ciudad. */
@@ -72,17 +83,35 @@ const num = (v: unknown): number | null => { const n = typeof v === "string" ? N
 /** Las columnas JSON leídas por SQL llegan como texto; por Prisma, ya como objeto. Texto que no es JSON, tal cual. */
 const json = (v: unknown): unknown => { if (typeof v !== "string") return v; try { return JSON.parse(v); } catch { return v; } };
 
-/** Entrada del adaptador de Tangol desde la fila guardada; null si el proveedor no es Tangol. Expuesta para probar cada pieza. */
-// REQ-10843
-export function tourFichaInput(s: TourFichaSource, o: TourFichaOptions): TangolInput | null {
+/** Lo que comparten las entradas de los adaptadores (traducción, ciudad, país, taxonomía y mapa). */
+// REQ-10843, REQ-10973
+function commonInput(s: TourFichaSource, o: TourFichaOptions, providerId: string, languages: string[] | null): Omit<TangolInput, "row"> {
   const t = s.tour;
-  const providerId = (t.providerId ?? "").trim().toLowerCase();
-  if (providerId !== TANGOL) return null;
-  const p = s.practical ?? {};
   const tr = pickTranslation(t.translations ?? [], o.lang);
   const title = tr?.title ?? t.providerTitle ?? "";
   const cityName = cityLabel(t.city.translations, o.lang) ?? "";
   const iso2 = (t.country.iso2 ?? "").trim().toUpperCase();
+  const classifier = o.classifier ?? catalogClassifier(DEFAULT_DICTIONARY, DEFAULT_MAPPINGS);
+  const cls = classifier({ providerId, categoryId: t.categoryId, price: num(t.priceValue), durationMinutes: t.durationMinutes, title: htmlToText(title), cities: cityName ? [cityName] : undefined, languages });
+  return {
+    translation: { title, brief: tr?.brief ?? null, description: tr?.description ?? null },
+    city: { slug: t.city.slug ?? "", name: cityName },
+    country: { code: iso2, name: cityLabel(t.country.translations, o.lang) ?? "" },
+    lang: o.lang,
+    taxonomy: taxonomyBlock({ formato: cls.formato, temas: (cls.temas ?? []) as Parameters<typeof taxonomyBlock>[0]["temas"], atributos: cls.atributos ?? [] }, { proveedor: providerId, lang: o.lang, decision11: taxonomyBlockEnabled(o.env) }),
+    map: fichaMapView(parseCoords(t.meetingPoint?.coordinates ?? null), { lat: t.city.lat ?? null, lng: t.city.lng ?? null }, o.env),
+  };
+}
+
+const providerOf = (s: TourFichaSource): string => (s.tour.providerId ?? "").trim().toLowerCase();
+
+/** Entrada del adaptador de Tangol desde la fila guardada; null si el proveedor no es Tangol. Expuesta para probar cada pieza. */
+// REQ-10843
+export function tourFichaInput(s: TourFichaSource, o: TourFichaOptions): TangolInput | null {
+  const t = s.tour;
+  const providerId = providerOf(s);
+  if (providerId !== TANGOL) return null;
+  const p = s.practical ?? {};
   const row: TangolRow = {
     ...t,
     providerTitle: (p.providerTitle as string | null | undefined) ?? t.providerTitle ?? null,
@@ -97,23 +126,50 @@ export function tourFichaInput(s: TourFichaSource, o: TourFichaOptions): TangolI
     childAgeFrom: num(p.childAgeFrom),
     childAgeTo: num(p.childAgeTo),
   };
-  const classifier = o.classifier ?? catalogClassifier(DEFAULT_DICTIONARY, DEFAULT_MAPPINGS);
   const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;
-  const cls = classifier({ providerId, categoryId: t.categoryId, price: num(t.priceValue), durationMinutes: t.durationMinutes, title: htmlToText(title), cities: cityName ? [cityName] : undefined, languages });
-  return {
-    row,
-    translation: { title, brief: tr?.brief ?? null, description: tr?.description ?? null },
-    city: { slug: t.city.slug ?? "", name: cityName },
-    country: { code: iso2, name: cityLabel(t.country.translations, o.lang) ?? "" },
-    lang: o.lang,
-    taxonomy: taxonomyBlock({ formato: cls.formato, temas: (cls.temas ?? []) as Parameters<typeof taxonomyBlock>[0]["temas"], atributos: cls.atributos ?? [] }, { proveedor: providerId, lang: o.lang, decision11: taxonomyBlockEnabled(o.env) }),
-    map: fichaMapView(parseCoords(t.meetingPoint?.coordinates ?? null), { lat: t.city.lat ?? null, lng: t.city.lng ?? null }, o.env),
-  };
+  return { row, ...commonInput(s, o, providerId, languages), optionRecords: s.options ?? [] }; // REQ-10944
 }
 
-/** Modelo de la ficha de un tour de Tangol (lo que `load.ts` valida después); null si no es Tangol. */
-// REQ-10843
+/**
+ * REQ-10973 · Entrada del adaptador de FREETOUR desde la fila guardada y la fila práctica (0031/0032: «No incluye»,
+ * qué llevar, requisitos, dificultad, notas y política, REQ-10924/10974; reglas de disponibilidad para el horario,
+ * REQ-10925); null si el proveedor no es FREETOUR.
+ * Misma taxonomía y mapa que Tangol (`commonInput`). Expuesta para probar cada pieza.
+ */
+// REQ-10973
+export function freetourFichaInput(s: TourFichaSource, o: TourFichaOptions): FreetourInput | null {
+  const t = s.tour;
+  const providerId = providerOf(s);
+  if (providerId !== FREETOUR) return null;
+  const p = s.practical ?? {};
+  const row: FreetourRow = {
+    id: t.id, externalId: t.externalId, providerId: t.providerId, slug: t.slug, providerTitle: (p.providerTitle as string | null | undefined) ?? t.providerTitle ?? null,
+    priceValue: t.priceValue, priceCurrency: t.priceCurrency, durationMinutes: t.durationMinutes, titleImageURL: t.titleImageURL,
+    rating: t.rating, reviewsNumber: t.reviewsNumber, meetingPoint: t.meetingPoint, includes: t.includes, images: t.images,
+    guideLanguages: json(p.guideLanguages) ?? t.guideLanguages ?? [],
+    excludes: json(p.excludes) ?? t.excludes ?? null,
+    cancellationPolicy: (p.cancellationPolicy as string | null | undefined) ?? t.cancellationPolicy ?? null,
+    whatToBring: (p.whatToBring as string | null | undefined) ?? null,
+    physicalRequirements: (p.physicalRequirements as string | null | undefined) ?? null,
+    difficulty: (p.difficulty as string | null | undefined) ?? null,
+    providerNotes: (p.providerNotes as string | null | undefined) ?? null,
+    availabilityRules: json(p.availabilityRules) ?? t.availabilityRules ?? null, // REQ-10925
+  };
+  const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;
+  return { row, ...commonInput(s, o, providerId, languages) };
+}
+
+/**
+ * Modelo de la ficha de un tour (lo que `load.ts` valida después): Tangol siempre; FREETOUR solo con `o.freetour`
+ * (REQ-10973); otro proveedor, null.
+ */
+// REQ-10843, REQ-10973
 export function tourFichaModel(s: TourFichaSource, o: TourFichaOptions): FichaModel | null {
   const input = tourFichaInput(s, o);
-  return input ? tangolToFicha(input) : null;
+  if (input) return tangolToFicha(input);
+  if (o.freetour) {
+    const ft = freetourFichaInput(s, o);
+    if (ft) return freetourToFicha(ft);
+  }
+  return null;
 }

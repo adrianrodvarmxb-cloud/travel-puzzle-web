@@ -148,3 +148,16 @@ export async function rawWithRetry<T extends { status: number | null }>(
   }
   return { last, attempts };
 }
+
+/**
+ * REQ-10956 (INC-030): rastro del borde de una respuesta cruda del contrato de idioma. `x-tp-cache` dice si la página
+ * salió de la caché del Worker (HIT / STALE / MISS) y `cf-ray` identifica la petición y el PoP de Cloudflare; con los
+ * dos, una `/en` en 503 se puede buscar en los registros del Worker. Sin cabecera se dice «(sin cabecera)»: una 503
+ * sin `x-tp-cache` no pasó por la caché del Worker (vino de antes: el borde o el propio arranque).
+ */
+export function edgeTrace(headers: Record<string, string | undefined>): string {
+  const lower: Record<string, string> = {};
+  for (const [k, v] of Object.entries(headers)) if (typeof v === "string") lower[k.toLowerCase()] = v.trim();
+  const show = (name: string) => `${name}=${lower[name] || "(sin cabecera)"}`;
+  return `${show("x-tp-cache")} ${show("cf-ray")}`;
+}

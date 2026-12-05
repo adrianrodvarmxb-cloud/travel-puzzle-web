@@ -5,18 +5,19 @@
  * del plan de `panel-plan.ts` (quién cobra y con qué control) y de un contexto que entrega el servidor. Puro: sin I/O,
  * sin banderas (llegan resueltas en `PanelContext`), sin reloj, sin `Intl` (INC-001).
  *
- * - Precio: `local-price.ts` (decisión 32); cancelación resumida junto al precio: `cancellationSummary` (decisión 34).
+ * - Precio: `local-price.ts` (decisión 32); cancelación como etiqueta corta junto al precio: `cancellationTag` (decisión 34; REQ-10998, pedido de ficha D3).
  * - Texto de pago: uno por clave del plan; ningún texto depende del proveedor (INC-020). Reusa los textos ya firmados:
  *   propina (`tours.tipNote`), pago al reservar y en el punto de encuentro (REQ-097) y el plazo único (REQ-10653).
+ * - Guía de propina (REQ-10921, paridad REQ-10911): solo en una ficha sin precio y si la ficha la trae, con cualquier control.
  * - «Agregar a mi viaje» en toda ficha (decisión 23); sin cobro en línea la pieza entra «por cotizar», sin monto.
  * - Ayuda: «Mila» en todas las fichas y el asesor por WhatsApp en FREETOUR (decisiones 42 y 43).
  * Si falta el dato, la pieza es null y no se pinta; nunca «N/D».
  */
 import { translations } from "@/lib/translations";
 import { bookingCopy } from "@/tours/lib/booking-cta";
-import { paidPolicy } from "@/tours/lib/paid-policy";
+import { paidPolicy, paidPolicyConfirmed, type ShownPolicy } from "@/tours/lib/paid-policy";
 import { FREETOUR_PROVIDER } from "./blocks";
-import { cancellationSummary } from "./cancellation";
+import { cancellationTag } from "./cancellation";
 import { milaCta } from "./closing-view";
 import { localPrice, localPriceUrl, type FxTable } from "./local-price";
 import type { FichaLang, FichaModel } from "./model";
@@ -24,6 +25,7 @@ import type { PanelPlan } from "./panel-plan";
 import { advisorConfirmation } from "./payment-copy";
 import type { FichaPrefill } from "./prefill";
 import { referenciaFicha, whatsappLink } from "./whatsapp-context";
+import type { TipGuide } from "@/tours/lib/tip-guide";
 
 export interface PanelContext {
   /** País del visitante (lo lee el borde, fuera del HTML en caché). */
@@ -53,6 +55,10 @@ export interface PanelView {
   payment: PaymentNoteView | null;
   addToTrip: AddToTripView | null;
   advisor: AdvisorLinkView | null;
+  /** REQ-10921: guía de propina del free tour (como en la plantilla vieja); null si la ficha no la trae o no es propina al final. */
+  tipGuide: TipGuide | null;
+  /** REQ-10922: aviso de política de pago de un tour de FREETOUR de pago (cancelación, reembolso confirmado y cargo en euros por un tercero), como en la plantilla vieja; null en los demás casos. */
+  paidPolicy: ShownPolicy | null;
 }
 
 const ADD: Record<"es" | "en", { label: string; quote: string }> = {
@@ -102,6 +108,25 @@ export function advisorLinkView(f: FichaModel, c: Pick<PanelContext, "whatsapp" 
   return { kind: mila ? "mila" : "asesor", title: copy.advisorTitle, cta: mila ? milaCta(f.lang) : copy.advisorCta, href };
 }
 
+/** REQ-10921: la guía de propina solo en una ficha sin precio (free tour, como la plantilla vieja con `price === 0`); si no, null. */
+// REQ-10921
+export function tipGuideView(f: Pick<FichaModel, "tipGuide" | "price">): TipGuide | null {
+  return f.price ? null : (f.tipGuide ?? null);
+}
+
+/**
+ * REQ-10922 (paridad con la plantilla vieja, REQ-10911): un tour de FREETOUR de pago que se cobra en la plataforma del
+ * proveedor («provider-checkout») lleva el aviso de política de pago de hoy: cancelación hasta 24 h, el reembolso que
+ * FREETOUR confirmó por escrito (`CONFIRMED_REFUND_TEXT`; sin confirmación, esa línea no sale) y el cargo en euros por un
+ * tercero (D3/REQ-10651). Sin precio o sin moneda del cargo, null. Free tour, Tangol y el asesor nunca lo llevan (INC-020).
+ */
+// REQ-10922
+export function paidPolicyView(f: Pick<FichaModel, "price" | "lang" | "provider">, plan: PanelPlan): ShownPolicy | null {
+  if (f.provider !== FREETOUR_PROVIDER || plan.paymentNote !== "provider-checkout") return null;
+  if (!f.price || f.price.amount <= 0 || !plan.chargeCurrency) return null;
+  return paidPolicyConfirmed(null, f.lang); // el monto ya va en el texto de pago del panel (REQ-10854)
+}
+
 /** Vista completa del panel; cada pieza va a su componente (ISP). */
 // REQ-10851
 export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): PanelView {
@@ -113,9 +138,12 @@ export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): Pane
           localUrl: c.localCurrency && f.price.amount > 0 ? localPriceUrl(f.price, f.lang) : null, // REQ-10874
         }
       : null,
-    cancellation: cancellationSummary(f.cancellation?.hours, f.lang),
+    // REQ-10897: resumen corto de la política real junto al precio: horas resumidas o, si no, el texto real del producto; sin dato, null.
+    cancellation: cancellationTag(f.cancellation?.hours, f.lang) ?? (f.cancellation?.text?.trim() || null), // REQ-10998 (D3): etiqueta corta; la completa va en Condiciones
     payment: ((t) => (t ? { key: plan.paymentNote, text: t } : null))(paymentNoteText(plan, f)),
     addToTrip: addToTripView(f, plan, c.cartEnabled),
     advisor: advisorLinkView(f, c),
+    tipGuide: tipGuideView(f), // REQ-10921
+    paidPolicy: paidPolicyView(f, plan), // REQ-10922
   };
 }

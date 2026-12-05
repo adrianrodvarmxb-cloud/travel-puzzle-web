@@ -6,12 +6,19 @@ export function decodeEntities(s: string): string {
   return s.replace(/&(?:nbsp|amp|lt|gt|quot|#39|aacute|eacute|iacute|oacute|uacute|ntilde);/g, (m) => ENTITIES[m] ?? m).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
 }
 
+// REQ-10996 (pedido de ficha D5): una etiqueta en línea (negrita, cursiva, span…) no separa palabras; el proveedor
+// manda «<b>navegació</b>n» y antes salía «navegació n». Las de bloque (p, div, li, br, h1…) sí separan.
+const INLINE_TAG = /<\/?(?:b|strong|i|em|u|s|span|a|small|sup|sub|mark|font)(?:\s[^>]*)?>/gi;
+
 /** Quita etiquetas y deja un solo espacio; sin saltos de línea. */
-// REQ-10777
+// REQ-10777 REQ-10996
 export function htmlToText(html: string | null | undefined): string {
   if (!html) return "";
-  return decodeEntities(html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  return decodeEntities(html.replace(INLINE_TAG, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 }
+
+// REQ-10996 (pedido de ficha D4): marca de viñeta que el proveedor escribe a mano («*Ropa cómoda», «- Faro», «• Isla»).
+const BULLET_MARK = /^(?:[*\-•·–—]\s*)+/;
 
 /** Un renglón por `<p>`, `<li>` o `<br>`; vacíos fuera. Texto plano con saltos de línea también se parte. */
 // REQ-10777
@@ -20,7 +27,7 @@ export function htmlToLines(html: string | null | undefined): string[] {
   return html
     .replace(/<\/(p|li|div|h\d)>/gi, "\n").replace(/<br\s*\/?>/gi, "\n")
     .split(/\n+/)
-    .map((l) => htmlToText(l))
+    .map((l) => htmlToText(l).replace(BULLET_MARK, "").trim()) // REQ-10996
     .filter(Boolean);
 }
 

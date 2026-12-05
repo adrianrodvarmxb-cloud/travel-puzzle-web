@@ -6,9 +6,10 @@
 #    REQ-3464 en lo del horario): corre solo con `schedule` SOLO si la variable de GitHub TANGOL_SYNC_DIARIO_ENABLED
 #    es 'true' (la carga el PO en Settings → Variables; «Ya lo avisamos, encender», PO 25-11-2026). Repite los pasos
 #    por lotes hasta cerrar la corrida (src/scripts/tangol-sync-diario.ts): export → plan con escritura → copia a R2 →
-#    SQL en D1; antes, bookmark de Time Travel; después, slugs y humo en producción. No arranca otro lote desde las
-#    8:45 UTC para no pisar el sync de FREETOUR (3:00 CDMX) y espera si hay un deploy en curso. Mismo candado de
-#    concurrencia `datos-produccion` que el resto de los workflows de datos.
+#    SQL en D1; antes, bookmark de Time Travel; después, slugs y humo en producción. No arranca otro lote dentro de la
+#    ventana del sync de FREETOUR (8:45–12:15 UTC; REQ-10957: antes era un tope abierto desde las 8:45 y las corridas
+#    que GitHub dispara ~10 h tarde escribían un solo lote) ni pasados 90 min desde el inicio (el job tiene 120), y
+#    espera si hay un deploy en curso. Mismo candado de concurrencia `datos-produccion` que el resto de los workflows de datos.
 #
 # Candados y avisos (hay que leerlos antes de marcar la casilla):
 #  - La migración 0026 (quita "Tour_externalId_key") puede NO estar aplicada. Si no lo está, el primer
@@ -22,11 +23,18 @@
 #  - Antes de escribir se anota el punto de regreso de D1 (Time Travel) y se deja en el resumen.
 name: Tangol sync de tours
 on:
-  # REQ-10878: 7:00 UTC = 1:00 CDMX (G-D1). El job `diario` solo corre con TANGOL_SYNC_DIARIO_ENABLED == 'true'.
+  # REQ-10878: 7:17 UTC = 1:17 CDMX (G-D1). El job `diario` corre solo con TANGOL_SYNC_DIARIO_ENABLED == 'true'.
+  # REQ-10954 (27-11-2026): con «0 7» GitHub disparó una sola corrida programada (26-11 a las 17:27 UTC, 10 h tarde) y
+  # ninguna el 27: los crons en punto se retrasan o se descartan en horas cargadas. Minuto no en punto y, además, el
+  # job `diario` se puede lanzar a mano con la casilla `diario` (misma corrida, mismos candados y bookmark).
   schedule:
-    - cron: "0 7 * * *"
+    - cron: "17 7 * * *"
   workflow_dispatch:
     inputs:
+      diario:
+        description: "Lanzar la corrida DIARIA a mano (REQ-10954): escribe en producción igual que la programada, con bookmark de Time Travel; el job a mano no corre"
+        type: boolean
+        default: false
       escribir:
         description: "Escribir en producción (Country, City, Tour) — candado del PO"
         type: boolean
@@ -51,7 +59,7 @@ env:
   CLOUDFLARE_ACCOUNT_ID: 8f59d128de3553d7b9b929aaa9be920f
 jobs:
   sync:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && !inputs.diario
     runs-on: ubuntu-latest
     # REQ-3536 (INC-015 / carga real): con 60 destinos el plan tarda ~19 min y la copia a R2 (2,756 objetos) ~15; 30 min cortaba la
     # corrida 43466215988 antes de escribir. El job no toca D1 hasta el paso «Escribir en D1», así que un corte largo no deja nada a medias.
@@ -119,6 +127,8 @@ jobs:
           GATEWAY_URL: ${{ steps.pasarela.outputs.url }}
           GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
           TANGOL_RATES_CURRENCY: ${{ inputs.moneda || 'USD' }}
+          # REQ-10944: TourOption (0036) solo cuando el PO aplicó la migración y encendió el var del repo.
+          TANGOL_OPTIONS_TABLE_ON: ${{ vars.TANGOL_OPTIONS_TABLE_ON || 'false' }}
           # REQ-10731: aviso al PO por tipo nuevo (REQ-10730), encendido el 16-11-2026 solo por correo (REQ-10744: varios destinatarios).
           # REQ-10758: también por WhatsApp al PO por el puente de Mila (REQ-035/REQ-045), solo a los números permitidos allá.
           AVISO_TIPO_NUEVO_ENABLED: "true"
@@ -136,6 +146,8 @@ jobs:
           GATEWAY_URL: ${{ steps.pasarela.outputs.url }}
           GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
           TANGOL_RATES_CURRENCY: ${{ inputs.moneda || 'USD' }}
+          # REQ-10944: TourOption (0036) solo cuando el PO aplicó la migración y encendió el var del repo.
+          TANGOL_OPTIONS_TABLE_ON: ${{ vars.TANGOL_OPTIONS_TABLE_ON || 'false' }}
           # REQ-10731: aviso al PO por tipo nuevo (REQ-10730), encendido el 16-11-2026 solo por correo (REQ-10744: varios destinatarios).
           # REQ-10758: también por WhatsApp al PO por el puente de Mila (REQ-035/REQ-045), solo a los números permitidos allá.
           AVISO_TIPO_NUEVO_ENABLED: "true"
@@ -213,7 +225,7 @@ jobs:
   # TANGOL_SYNC_DIARIO_ENABLED = 'true' (Settings → Secrets and variables → Actions → Variables). Regreso: borrar la
   # variable o ponerla en 'false'; los datos se regresan con el bookmark de Time Travel del resumen.
   diario:
-    if: github.event_name == 'schedule' && vars.TANGOL_SYNC_DIARIO_ENABLED == 'true'
+    if: (github.event_name == 'schedule' && vars.TANGOL_SYNC_DIARIO_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.diario)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -272,6 +284,7 @@ jobs:
           GATEWAY_URL: ${{ steps.pasarela.outputs.url }}
           GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
           TANGOL_RATES_CURRENCY: "USD"
+          TANGOL_OPTIONS_TABLE_ON: ${{ vars.TANGOL_OPTIONS_TABLE_ON || 'false' }} # REQ-10944
           # REQ-10731 / REQ-10758: aviso de tipo nuevo; REQ-10876: aviso del tope por los mismos canales.
           AVISO_TIPO_NUEVO_ENABLED: "true"
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
