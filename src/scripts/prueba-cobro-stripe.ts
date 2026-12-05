@@ -15,7 +15,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Page } from "playwright";
-import { modoDeSesion } from "../payments/lib/prueba-cobro";
+import { hayElegirDivisa, modoDeSesion, muestraDiezPesos } from "../payments/lib/prueba-cobro";
 
 type Paso = { n: number; nombre: string; estado: "VERDE" | "ROJO" | "NO CORRIDO" | "DETENIDO"; detalle: string; hora: string };
 
@@ -49,10 +49,36 @@ async function pagarEnCheckout(page: Page, url: string, ancho: number, alto: num
   await page.screenshot({ path: captura, fullPage: true });
 }
 
+// REQ-11110: con Adaptive Pricing, Stripe muestra primero la divisa del visitante (el runner está en EE. UU.).
+// Espera el monto; si Stripe pide «Elige divisa», elige pesos (MXN) y vuelve a revisar. Nunca paga en otra divisa.
+async function textoDe(page: Page): Promise<string> {
+  return (await page.textContent("body").catch(() => "")) ?? "";
+}
+
+async function esperarPesos(page: Page, ms: number): Promise<boolean> {
+  const fin = Date.now() + ms;
+  while (Date.now() < fin) {
+    if (muestraDiezPesos(await textoDe(page))) return true;
+    await page.waitForTimeout(500);
+  }
+  return muestraDiezPesos(await textoDe(page));
+}
+
+async function asegurarPesos(page: Page): Promise<void> {
+  if (await esperarPesos(page, 10_000)) return;
+  if (hayElegirDivisa(await textoDe(page))) {
+    const opciones = [page.getByRole("radio", { name: /MXN|MX\$|peso/i }), page.getByRole("button", { name: /MXN|MX\$|peso/i }), page.getByText(/MXN|MX\$/)];
+    for (const o of opciones) {
+      if (await o.count().catch(() => 0)) { await o.first().click({ timeout: 10_000 }).catch(() => undefined); if (await esperarPesos(page, 10_000)) return; }
+    }
+  }
+  const visible = (await textoDe(page)).replace(/\s+/g, " ").match(/[A-Z]{0,3}\$?\s?\d+[.,]\d{2}\s?[A-Z$]{0,3}/g)?.slice(0, 3).join(" · ") ?? "sin montos";
+  throw new Error(`El Checkout no muestra $10.00 MXN (muestra: ${visible})`);
+}
+
 async function llenarYPagar(page: Page): Promise<void> {
   // Stripe Checkout alojado: campos con id estables (cardNumber, cardExpiry, cardCvc, billingName) y botón de envío.
-  const texto = await page.textContent("body").catch(() => "");
-  if (!/10\.00|10,00/.test(texto ?? "")) throw new Error("El Checkout no muestra $10.00");
+  await asegurarPesos(page);
   const email = page.locator("#email");
   if (await email.count()) { const v = await email.inputValue().catch(() => ""); if (!v) await email.fill("info@travelpuzzle.com.mx"); }
   await page.locator("#cardNumber").fill(TARJETA_PRUEBA);

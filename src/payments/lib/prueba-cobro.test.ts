@@ -6,6 +6,8 @@ import {
   puedeReembolsar,
   pruebaCobroHabilitada,
   PRUEBA_TP,
+  muestraDiezPesos,
+  hayElegirDivisa,
 } from "./prueba-cobro";
 
 const now = new Date("2026-12-05T08:00:00Z");
@@ -58,5 +60,25 @@ describe("REQ-11081: prueba automática de cobro en modo de pruebas de Stripe (l
     expect(pruebaCobroHabilitada({ PRUEBA_COBRO_ON: "true", PRUEBA_COBRO_TOKEN: "corta" })).toBe(false);
     expect(pruebaCobroHabilitada({ PRUEBA_COBRO_ON: "true" })).toBe(false);
     expect(pruebaCobroHabilitada({})).toBe(false);
+  });
+});
+
+// REQ-11110: Stripe Adaptive Pricing muestra otra divisa a visitantes de fuera de México (el runner de GitHub está en EE. UU.).
+describe("REQ-11110: monto en pesos visible en el Checkout", () => {
+  it("REQ-11110: reconoce $10.00, MX$10.00 y 10,00 MXN", () => {
+    expect(muestraDiezPesos("Total $10.00")).toBe(true);
+    expect(muestraDiezPesos("MX$10.00")).toBe(true);
+    expect(muestraDiezPesos("10,00 MXN")).toBe(true);
+    expect(muestraDiezPesos("MXN 10.00")).toBe(true);
+  });
+  it("REQ-11110: la divisa convertida no cuenta como pesos", () => {
+    expect(muestraDiezPesos("Elige divisa Anticipo 0,53 US$")).toBe(false);
+    expect(muestraDiezPesos("US$10.00")).toBe(false);
+    expect(muestraDiezPesos("")).toBe(false);
+  });
+  it("REQ-11110: detecta el selector de divisa de Stripe", () => {
+    expect(hayElegirDivisa("Pagar Elige divisa 0,53 US$")).toBe(true);
+    expect(hayElegirDivisa("Choose a currency")).toBe(true);
+    expect(hayElegirDivisa("Total $10.00")).toBe(false);
   });
 });

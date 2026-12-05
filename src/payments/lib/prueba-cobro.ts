@@ -77,3 +77,25 @@ export function puedeReembolsar(p: PagoReembolsable, r: SolicitudMarcada): { ok:
 export function pruebaCobroHabilitada(env: Record<string, string | undefined>): boolean {
   return env.PRUEBA_COBRO_ON === "true" && typeof env.PRUEBA_COBRO_TOKEN === "string" && env.PRUEBA_COBRO_TOKEN.length >= 24;
 }
+
+/**
+ * REQ-11110: ¿el Checkout ya muestra el monto de la prueba en pesos ($10.00 MXN)?
+ * Con Adaptive Pricing, Stripe enseña primero la divisa del visitante (el runner de GitHub está en EE. UU.: «0,53 US$»).
+ * Acepta «$10.00», «MX$10.00», «10,00 MXN» y «MXN 10.00»; rechaza «US$10.00» y cualquier otra divisa.
+ */
+export function muestraDiezPesos(texto: string): boolean {
+  const t = texto.replace(/ /g, " ");
+  const re = /(US|CA|AU|NZ|HK|SG|R)?\$\s?10[.,]00(?!\d)|10[.,]00\s?MXN|MXN\s?10[.,]00/g;
+  for (const m of t.matchAll(re)) {
+    if (m[1] && m[1] !== "MX") continue;
+    const antes = t.slice(Math.max(0, (m.index ?? 0) - 2), m.index ?? 0);
+    if (m[0].startsWith("$") && /[A-Z]$/.test(antes) && !antes.endsWith("MX")) continue;
+    return true;
+  }
+  return false;
+}
+
+/** REQ-11110: Stripe pide elegir divisa (Adaptive Pricing) en lugar de mostrar solo pesos. */
+export function hayElegirDivisa(texto: string): boolean {
+  return /elige (la |una )?divisa|choose (a |your )?currency/i.test(texto);
+}
