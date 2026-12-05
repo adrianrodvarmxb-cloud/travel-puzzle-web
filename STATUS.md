@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 5 dic 2026, 23:45 UTC (17:45 CDMX): constructora (Opus). **REQ-11122 (frente 5):** 15 filas de `docs/requisitos.md` con «|» sin escapar o sin encabezado corregidas; `celdas()` y el inventario respetan `\|`; guardián `src/ops/requisitos-tabla.test.ts` (5 verdes). REQ-11015 sale de «Sin clasificar». Matriz: | REQ-11122 | Celdas con «\|» en la tabla de requisitos | NUEVO | `src/ops/lib/requisitos-evidencia.ts`, `src/scripts/dependencias-detenidas.ts`, `docs/requisitos.md` | `src/ops/requisitos-tabla.test.ts` | CUMPLIDO |
+
 Actualizado: 5 dic 2026, 20:40 UTC (14:40 CDMX): sesión viva (Opus). **Cierre de la ola 1 de la auditoría (frente #888):** 1a (#899) y 1b (#900) publicadas con humo de producción verde. CUMPLIDO: REQ-11001, 11004, 11006, 11021, 11023, 11024, 11075, 11077. Pendiente: REQ-11030 (robots, choca con REQ-103/585: pregunta al PO). INC-033 (cuenta de Cloudflare en plan gratuito) resuelto por el PO a las 18:49 UTC; sitio 200. Sigue: plan de caché KV (`docs/plan-cache-kv-2026-12-05.md`) para firma.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
