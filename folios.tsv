@@ -9518,3 +9518,4 @@ REQ-11103	feat/freetour-true	2026-12-05 18:03
 REQ-11104	fix/publicacion-diaria-reintentos	2026-12-05 18:47	
 REQ-11105	feat/prueba-cobro-on	2026-12-05 19:58	
 REQ-11106	feat/fch-r2-1548	2026-12-05 20:04	
+REQ-11107	feat/auditoria-ola0-alerta-cuenta	2026-12-05 20:21	PostHog sin cookies (gate 11097 A)
