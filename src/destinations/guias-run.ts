@@ -8,7 +8,7 @@
  * dentro de cada grupo, el orden de siempre. Solo cambia la elección del agente; nada visible para el cliente.
  */
 import { guideProblems, guideCityPath, nextGuideCities, GUIDES_PER_DAY, type CityGuide, type CityGuideInput } from "./lib/guia";
-import { calendarCities, citiesByTours, parseCityPages, prioritizeOtherProviders, type CityPage } from "./lib/guias-catalog";
+import { calendarCities, citiesByTours, parseCityPages, prioritizeOtherProviders, priorityProblem, type CityPage } from "./lib/guias-catalog";
 import { loadGuides } from "./guias";
 import { ORDEN_GUIAS } from "./content/guias-orden";
 import { knownPathsFromSitemaps, visibleText, todayCdmx, registryPosts } from "@/blog/diario-run";
@@ -63,6 +63,15 @@ export async function validateGuidesAgainstSite(inputs: CityGuideInput[], o: { s
     const r = guideProblems(input, { today, existing, knownPaths, cityPages, otherTerms, cityText });
     if (r.ok) { ok.push(r.guide); existing.push(r.guide); } else problems.push(...r.problems.map((p) => `guía ${i + 1} (${path}): ${p}`));
   }
+  // REQ-11115: misma prioridad que el agente (REQ-10965). Cubiertas = ya publicadas + todas las de esta entrada.
+  if (catalogo) {
+    const covered = new Set([...existing.map((g) => `${g.pais}/${g.ciudad}`), ...inputs.map((x) => `${(x as { pais?: string }).pais}/${(x as { ciudad?: string }).ciudad}`)]);
+    for (const [i, input] of inputs.entries()) {
+      const key = `${(input as { pais?: string }).pais}/${(input as { ciudad?: string }).ciudad}`;
+      const p = priorityProblem(key, catalogo, covered);
+      if (p) problems.push(`guía ${i + 1} (/destinos/${key}): ${p}`);
+    }
+  }
   return problems.length ? { ok: false, problems } : { ok: true, guides: ok };
 }
 
@@ -78,7 +87,8 @@ export function citiesByExperiences(paths: Set<string>): string[] {
 // «con página» = en el catálogo (o en el sitemap si el catálogo no respondió).
 // REQ-10965: sobre esa secuencia, las ciudades con proveedores distintos de FREETOUR pasan al frente (orden estable).
 // REQ-10969: las guías ya publicadas se pueden inyectar (`existing`); por omisión, las de guias.json.
-export async function guidesForToday(o: { siteUrl: string; fetch: Fetch; log?: (l: string) => void; existing?: ReturnType<typeof loadGuides> }): Promise<{ ciudades: string[]; publicadas: number }> {
+// REQ-11115: devuelve además los providerIds de cada ciudad del día (vacío = solo FREETOUR) para que el agente los vea.
+export async function guidesForToday(o: { siteUrl: string; fetch: Fetch; log?: (l: string) => void; existing?: ReturnType<typeof loadGuides> }): Promise<{ ciudades: string[]; publicadas: number; proveedores: Record<string, string[]> }> {
   const [paths, catalogo] = await Promise.all([knownPathsFromSitemaps(o.siteUrl, o.fetch, o.log), cityPagesFromSite(o.siteUrl, o.fetch, o.log)]);
   const existing = o.existing ?? loadGuides();
   const keys = catalogo ? new Set(catalogo.map((p) => p.key)) : null;
@@ -86,7 +96,9 @@ export async function guidesForToday(o: { siteUrl: string; fetch: Fetch; log?: (
   const order = [...calendarCities(CALENDARIO), ...ORDEN_GUIAS].filter(withPage);
   const byExperiences = catalogo ? citiesByTours(catalogo) : citiesByExperiences(paths);
   const sequence = catalogo ? prioritizeOtherProviders([...new Set([...order, ...byExperiences])], catalogo) : null; // REQ-10965
-  return { ciudades: nextGuideCities(sequence ? { order: sequence, byExperiences: [], existing } : { order, byExperiences, existing }), publicadas: existing.length };
+  const ciudades = nextGuideCities(sequence ? { order: sequence, byExperiences: [], existing } : { order, byExperiences, existing });
+  const ids = new Map((catalogo ?? []).map((p) => [p.key, p.providerIds]));
+  return { ciudades, publicadas: existing.length, proveedores: Object.fromEntries(ciudades.map((k) => [k, ids.get(k) ?? []])) };
 }
 
 export { guideCityPath };

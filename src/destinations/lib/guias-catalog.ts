@@ -96,3 +96,20 @@ export function prioritizeOtherProviders(keys: readonly string[], pages: readonl
   const withOthers = new Set(pages.filter((p) => p.providerIds.length > 0).map((p) => p.key));
   return [...keys.filter((k) => withOthers.has(k)), ...keys.filter((k) => !withOthers.has(k))];
 }
+
+/**
+ * REQ-11115 (PO, 5-12-2026): la misma prioridad de REQ-10965, vista desde el validador. Ciudades con al menos un proveedor
+ * distinto de FREETOUR que todavía no tienen guía ni vienen en la entrada (`covered`), en el orden del catálogo.
+ */
+export function pendingPriorityCities(pages: readonly CityPage[], covered: ReadonlySet<string>): string[] {
+  return pages.filter((p) => p.providerIds.length > 0 && !covered.has(p.key)).map((p) => p.key);
+}
+
+// REQ-11115: la guía de una ciudad sin proveedores distintos de FREETOUR espera a que esas ciudades tengan la suya.
+export function priorityProblem(key: string, pages: readonly CityPage[], covered: ReadonlySet<string>): string | null {
+  if (pages.find((p) => p.key === key)?.providerIds.length) return null;
+  const pending = pendingPriorityCities(pages, covered);
+  if (!pending.length) return null;
+  const shown = pending.slice(0, 5).join(", ");
+  return `primero van las ciudades con proveedores distintos de FREETOUR que aún no tienen guía (${pending.length}: ${shown}${pending.length > 5 ? ", …" : ""}); usa las de \`guias-tema.ts\` (REQ-10965, REQ-11115)`;
+}
