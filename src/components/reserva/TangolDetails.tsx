@@ -3,6 +3,8 @@ import type { QuoteLineKind } from '@/booking/lib/tangol-steps';
 import { tangolDetailsErrorText, type TravellerKind } from '@/booking/lib/tangol-details';
 import { dayPrice } from '@/tours/lib/calendar-view';
 import type { FlowStepBodyProps } from './FlowStepper';
+import { LoginToBook } from '@/components/account/LoginToBook';
+import { SessionEmailInput } from '@/components/account/SessionEmailInput';
 
 /**
  * REQ-10962 · Ola 8, PR «tus datos»: cuerpo del paso «tus datos» de un tour de Tangol en la página del paso de reserva
@@ -99,6 +101,8 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
 
       {m.error && <p data-error={m.error} role="alert" className="rounded-xl bg-white/20 p-3 text-sm">{tangolDetailsErrorText(m.error, lang)}</p>}
 
+      {/* REQ-11075: sin sesión, «Entra para reservar» en lugar del formulario. */}
+      <LoginToBook lang={lang}>
       <form method="post" action={m.action} className="space-y-6">
         <input type="hidden" name="slug" value={m.slug} />
         <input type="hidden" name="fecha" value={m.date} />
@@ -115,7 +119,11 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
           <div className="grid gap-3 sm:grid-cols-2">
             <Texto name="nombre" label={c.firstName} autoComplete="given-name" />
             <Texto name="apellido" label={c.lastName} autoComplete="family-name" />
-            <Texto name="correo" label={c.email} type="email" autoComplete="email" />
+            {/* REQ-11075: con sesión, el correo verificado (no editable). */}
+            <label className={etiqueta}>
+              <span className="mb-1 block text-white/90">{c.email}</span>
+              <SessionEmailInput name="correo" className={campo} />
+            </label>
             <Texto name="telefono" label={c.phone} type="tel" autoComplete="tel" />
           </div>
         </fieldset>
@@ -155,6 +163,7 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
 
         <button type="submit" className={boton}>{c.next}</button>
       </form>
+      </LoginToBook>
     </div>
   );
 }

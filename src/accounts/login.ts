@@ -4,6 +4,7 @@
  */
 import { accountFingerprint, signLoginLink, verifyLoginLink, LOGIN_LINK_TTL_MS, normEmail } from "./lib/login-link";
 import { buildLoginLinkEmail } from "./lib/login-email";
+import { safeReturnTo, DEFAULT_RETURN_TO } from "./lib/booking-identity";
 
 export interface AccountUser { id: string; email: string; name: string | null; role: string; updatedAt: Date }
 
@@ -22,14 +23,16 @@ export interface LoginDeps {
 const fp = (u: AccountUser | null) => accountFingerprint(u ? u.updatedAt.toISOString() : null);
 
 // REQ-1599
-export async function requestLoginLink(rawEmail: string, d: LoginDeps): Promise<"sent"> {
+export async function requestLoginLink(rawEmail: string, d: LoginDeps, returnTo?: string): Promise<"sent"> {
   if (!d.accountsEnabled) return "sent";
   const email = normEmail(rawEmail);
   try {
     const exp = d.now.getTime() + LOGIN_LINK_TTL_MS;
     const sig = await signLoginLink(d.secret, email, await fp(await d.findUser(email)), exp);
     const base = d.siteUrl.replace(/\/+$/, "");
-    const url = `${base}/mi-cuenta/entrar/verificar?email=${encodeURIComponent(email)}&exp=${exp}&sig=${sig}`;
+    // REQ-11075: si viene de reservar, el enlace regresa a esa página (ruta saneada; no entra en la firma).
+    const volver = safeReturnTo(returnTo);
+    const url = `${base}/mi-cuenta/entrar/verificar?email=${encodeURIComponent(email)}&exp=${exp}&sig=${sig}${volver !== DEFAULT_RETURN_TO ? `&volver=${encodeURIComponent(volver)}` : ""}`;
     await d.send({ to: email, ...buildLoginLinkEmail({ url, logoUrl: `${base}/brand/logo-tp-320.png` }) });
   } catch (error) {
     console.error("[cuenta] no se envió el enlace para entrar:", (error as Error).message);

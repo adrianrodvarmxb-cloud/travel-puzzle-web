@@ -4,6 +4,7 @@ import { submitRequest } from '@/trips/requests';
 import { anyTripsVisible, requestDeps } from '@/trips/public-load';
 import { startRequestHold } from '@/payments/hold';
 import { holdDeps } from '@/payments/deps';
+import { sessionIdentity } from '@/accounts/booking-session';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,10 @@ export async function POST(request: Request) {
         const first = parsed.error.issues[0];
         return NextResponse.json({ error: first?.path.includes('website') ? 'No se pudo enviar' : first?.message && !first.message.startsWith('Invalid') ? first.message : 'Revisa los datos del formulario' }, { status: 400 });
     }
+    // REQ-11075: solo con sesión y con el correo verificado de la sesión.
+    const who = await sessionIdentity(parsed.data.email);
+    if (!who.ok) return NextResponse.json({ error: 'Entra a tu cuenta para enviar la solicitud.', code: 'login_required' }, { status: 401 });
+    parsed.data.email = who.email;
     const r = await submitRequest(parsed.data, await requestDeps());
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: 409 });
     // REQ-3482: con STRIPE_HOLD_ENABLED la solicitud sigue al checkout con la tarjeta en retención; apagada, todo igual que hoy.
