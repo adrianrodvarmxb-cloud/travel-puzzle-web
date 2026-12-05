@@ -78,6 +78,18 @@ export interface ReviewsBlockView { heading: string; totalText: string | null; i
 
 const strip = ({ provider: _p, ...r }: FichaReviewInput): ReviewView => r;
 
+/**
+ * REQ-11080: las reseñas que trae la caché del proveedor del tour (hoy solo FREETOUR, `tours/detail-props.ts`) no
+ * llevan de dónde vienen; aquí se etiquetan con el proveedor de la ficha para que el bloque 18 las reconozca como
+ * reseñas de ese tour (C7). No toca las que ya traen proveedor; sin proveedor, igual. Pura.
+ */
+// REQ-11080
+export function tagProviderReviews(reviews: readonly FichaReviewInput[], provider: string | null | undefined): FichaReviewInput[] {
+  const p = (provider ?? "").trim().toLowerCase();
+  if (!p) return [...reviews];
+  return reviews.map((r) => ((r.provider ?? "").trim() ? r : { ...r, provider: p }));
+}
+
 /** Bloque 18: reseñas del mismo proveedor y las propias; null si no queda ninguna. */
 // REQ-10841
 export function reviewsBlockView(f: Pick<FichaModel, "provider" | "lang">, reviews: FichaReviewInput[], total: number): ReviewsBlockView | null {
