@@ -196,3 +196,33 @@ export function sweepDeps(): SweepDeps {
     sendCustomer: base.sendCustomer, sendTeam: base.sendTeam,
   };
 }
+
+/**
+ * REQ-11081: prueba automática de cobro en modo de pruebas (firma 2 del PO, 5-12-2026; REQ-10986).
+ * Solo la usa `/api/ops/prueba-cobro` (bandera PRUEBA_COBRO_ON + llave PRUEBA_COBRO_TOKEN).
+ * Los correos de la solicitud y del pago van al correo del equipo, nunca a un cliente.
+ */
+export async function pruebaCobroDeps(): Promise<import("./prueba-cobro").PruebaCobroDeps> {
+  const e = env();
+  const prisma = getPrisma();
+  const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch });
+  const { submitRequest } = await import("@/trips/requests");
+  const { requestDeps } = await import("@/trips/public-load");
+  const selReq = { id: true, ref: true, status: true, firstName: true, lastName: true, comments: true } as const;
+  const selPay = { id: true, requestId: true, status: true, stripeSessionId: true, paymentIntent: true, checkoutUrl: true, amountCentavos: true } as const;
+  return {
+    now: new Date(),
+    teamEmail: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx",
+    findTripIdByCode: async (code) => (await prisma.trip.findFirst({ where: { code, status: "published" }, select: { id: true } }))?.id ?? null,
+    submit: async (input) => submitRequest(input, await requestDeps()),
+    findRequestByRef: (ref) => prisma.tripRequest.findUnique({ where: { ref }, select: selReq }),
+    findRequestById: (id) => prisma.tripRequest.findUnique({ where: { id }, select: selReq }),
+    createLink: (input) => createPaymentLink(input, linkDeps()),
+    latestPaymentOfRequest: (requestId) => prisma.payment.findFirst({ where: { requestId }, orderBy: { createdAt: "desc" }, select: selPay }),
+    findPayment: (id) => prisma.payment.findUnique({ where: { id }, select: selPay }),
+    refund: (pi, key) => stripe.refundPaymentIntent(pi, key),
+    // Solo desde «paid»: repetir la llamada no vuelve a marcar.
+    markRefunded: async (id) => (await prisma.payment.updateMany({ where: { id, status: "paid" }, data: { status: "refunded" } })).count > 0,
+    setRequestStatus,
+  };
+}
