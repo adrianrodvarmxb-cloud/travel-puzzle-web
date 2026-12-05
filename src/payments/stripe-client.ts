@@ -38,5 +38,11 @@ export function createStripeClient({ secretKey, fetch }: { secretKey: string; fe
     async cancelPaymentIntent(id: string, idempotencyKey: string): Promise<void> {
       await post(`/payment_intents/${encodeURIComponent(id)}/cancel`, {}, idempotencyKey);
     },
+    // REQ-11081: reembolso total de un cobro (la prueba automática reembolsa lo que ella misma pagó).
+    async refundPaymentIntent(paymentIntent: string, idempotencyKey: string): Promise<{ id: string }> {
+      const r = await post("/refunds", { payment_intent: paymentIntent }, idempotencyKey);
+      if (typeof r.id !== "string") throw new Error("Stripe: reembolso sin id");
+      return { id: r.id };
+    },
   };
 }

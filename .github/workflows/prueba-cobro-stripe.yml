@@ -1,0 +1,49 @@
+# REQ-11081 (firma 2 del PO, 5-12-2026; REQ-10986 §B): prueba automática de cobro con Stripe en MODO DE PRUEBAS.
+# No necesita la sesión del PO: la ruta interna /api/ops/prueba-cobro (bandera PRUEBA_COBRO_ON + secreto PRUEBA_COBRO_TOKEN)
+# crea la solicitud «Prueba TP» y su enlace de $10 MXN; Playwright paga con la tarjeta 4242 SOLO si la sesión es cs_test_
+# (si es cs_live_ se detiene sin pagar y lo reporta); verifica el webhook y la solicitud pagada; reembolsa por la misma ruta.
+# El secreto lo carga el PO en GitHub (Settings → Secrets and variables → Actions) y en Cloudflare con el mismo nombre. Nunca se imprime.
+name: Prueba de cobro Stripe (modo pruebas)
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Sitio contra el que se corre (producción con la llave de prueba cargada, o una versión de vista previa)
+        default: https://travelpuzzle.com.mx
+        required: true
+      code:
+        description: Código del viaje publicado para la solicitud «Prueba TP»
+        default: IWP-PE-T01-029
+        required: true
+permissions:
+  contents: read
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Pruebas unitarias de la pieza
+        run: npx vitest run src/payments/lib/prueba-cobro.test.ts src/payments/prueba-cobro.test.ts src/payments/prueba-cobro-route.test.ts src/payments/stripe-client.test.ts
+      - name: Navegador
+        run: npx playwright install --with-deps chromium
+      - name: Prueba de cobro (modo pruebas)
+        env:
+          PRUEBA_COBRO_TOKEN: ${{ secrets.PRUEBA_COBRO_TOKEN }}
+          SITIO: ${{ inputs.url }}
+          CODIGO: ${{ inputs.code }}
+        run: |
+          if [ -z "$PRUEBA_COBRO_TOKEN" ]; then echo "Falta el secreto PRUEBA_COBRO_TOKEN en GitHub Actions"; exit 1; fi
+          npx tsx src/scripts/prueba-cobro-stripe.ts --url "$SITIO" --code "$CODIGO" --salida tmp/prueba-cobro
+      - name: Reporte
+        if: always()
+        run: cat tmp/prueba-cobro/reporte.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "Sin reporte" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prueba-cobro-stripe
+          path: tmp/prueba-cobro/
+          if-no-files-found: ignore

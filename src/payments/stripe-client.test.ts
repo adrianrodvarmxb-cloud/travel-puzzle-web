@@ -26,6 +26,15 @@ describe("cliente de Stripe: cobrar y liberar una retención", () => {
     const { stripe } = client({ ok: false, status: 400, json: { error: { message: "ya capturado" } } });
     await expect(stripe.capturePaymentIntent("pi_1", 1000, "k")).rejects.toThrow("Stripe 400: ya capturado");
   });
+  it("REQ-11081: reembolsar manda el PaymentIntent a /refunds con su llave de idempotencia y devuelve el id", async () => {
+    const { fetch, stripe } = client({ json: { id: "re_1", status: "succeeded" } });
+    const r = await stripe.refundPaymentIntent("pi_1", "refund_pay_1");
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toBe("https://api.stripe.com/v1/refunds");
+    expect(String(init.body)).toBe("payment_intent=pi_1");
+    expect((init.headers as Record<string, string>)["Idempotency-Key"]).toBe("refund_pay_1");
+    expect(r).toEqual({ id: "re_1" });
+  });
   it("REQ-159: crear una sesión sigue sin llave de idempotencia", async () => {
     const { fetch, stripe } = client({ json: { id: "cs_1", url: "https://checkout.stripe.com/c/pay/cs_1" } });
     await stripe.createCheckoutSession({ mode: "payment" });
