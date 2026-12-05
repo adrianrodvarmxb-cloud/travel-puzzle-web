@@ -33,7 +33,27 @@ export function conditionsView(c: FichaCancellation | null, lang: FichaLang, how
   return { cancellation, howTitle: how.title, howSteps: clean(how.steps) };
 }
 
-export interface ImportantInfoView { notes: string[]; operatorLine: string | null }
+export interface ImportantInfoView {
+  notes: string[];
+  operatorLine: string | null;
+  /** REQ-11073 (pedido de ficha F1): letra chica (tipo de cambio, fecha y forma de publicación del precio); solo si hay. */
+  fine?: string[];
+}
+
+/** REQ-11073: notas de cómo se publicó o convirtió el precio: van en letra chica. */
+const FINE_PRINT = /tipo de cambio|exchange rate|publicado (por|en)|published (by|in)|^\s*precio por persona, desde\b|^\s*price per person, from\b/i;
+/** REQ-11073: la cancelación del proveedor ya sale completa en «Condiciones» (REQ-10998): aquí no se repite. */
+const CANCEL_NOTE = /^\s*(cancelación|cancelacion|cancellation)\s*:/i;
+const norm = (s: string) => s.toLowerCase().replace(/[.;:,\s]+$/g, "").replace(/\s+/g, " ").trim();
+
+/** REQ-11073: fuera una nota que ya está dicha dentro de otra (p. ej. «Cualquier parada de la ruta.» suelta). */
+// REQ-11073
+export function withoutContainedNotes(notes: readonly string[]): string[] {
+  return notes.filter((n, i) => {
+    const k = norm(n);
+    return !k || !notes.some((o, j) => j !== i && o.length > n.length && norm(o).includes(k));
+  });
+}
 
 /** Bloque 15: notas del proveedor y «Opera en destino: X» (el modelo ya trae `operator` null cuando no se muestra). */
 // REQ-10833
@@ -49,12 +69,16 @@ export function withoutRequestNotes(notes: readonly string[]): string[] {
   return notes.filter((n) => !REQUEST_NOTE.test(n));
 }
 
-export function importantInfoView(notes: string[], operator: string | null, lang: FichaLang): ImportantInfoView | null {
+// REQ-10833 REQ-11073
+export function importantInfoView(notes: string[], operator: string | null, lang: FichaLang, opts: { cancellationShown?: boolean } = {}): ImportantInfoView | null {
   // REQ-10895: el operador solo en la línea discreta; REQ-10902: el plazo de confirmación solo en «Cómo funciona tu reserva»
-  const n = clean(withoutRequestNotes(withoutOperatorNotes(notes)));
+  const base = clean(withoutContainedNotes(withoutRequestNotes(withoutOperatorNotes(notes)))) // REQ-11073: sin huérfanas
+    .filter((s) => !(opts.cancellationShown && CANCEL_NOTE.test(s))); // REQ-11073: la cancelación ya está en Condiciones
+  const fine = base.filter((s) => FINE_PRINT.test(s));
+  const n = base.filter((s) => !FINE_PRINT.test(s));
   const op = operator?.trim() || null;
-  if (!n.length && !op) return null;
-  return { notes: n, operatorLine: op ? `${OPERATES[lang] ?? OPERATES.es}: ${op}` : null };
+  if (!n.length && !fine.length && !op) return null;
+  return { notes: n, operatorLine: op ? `${OPERATES[lang] ?? OPERATES.es}: ${op}` : null, ...(fine.length ? { fine } : {}) };
 }
 
 const OPERATES: Record<FichaLang, string> = { es: "Opera en destino", en: "Operated locally by", pt: "Opera no destino", fr: "Opéré sur place par", de: "Vor Ort durchgeführt von", it: "Operato a destinazione da" };

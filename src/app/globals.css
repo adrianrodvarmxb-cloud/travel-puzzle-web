@@ -104,6 +104,14 @@ body {
   font-feature-settings: "rlig" 1, "calt" 1;
 }
 
+/* REQ-11069 (pedido de ficha C1 y C5): en celular, con la barra fija de reserva en la página, los avisos (cookies, idioma)
+   suben por encima de ella: la barra se ve desde la primera pantalla y el aviso no tapa el precio ni el botón. */
+@media (max-width: 1023px) {
+  body:has([data-barra-celular]) [data-aviso] {
+    bottom: calc(env(safe-area-inset-bottom) + 5.5rem);
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

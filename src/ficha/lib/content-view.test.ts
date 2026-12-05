@@ -8,7 +8,8 @@ describe("bloques de contenido de la ficha única", () => {
   });
 
   it("REQ-10818: descripción saneada (sin script ni atributos); FREETOUR no se reescribe, solo se sanea", () => {
-    expect(descriptionHtml('<p class="x">Hola <script>alert(1)</script><b>mundo</b></p>', "ejemplo")).toBe("<p>Hola <b>mundo</b></p>");
+    // REQ-11066 (pedido de ficha M3): fuera de FREETOUR la negrita se escribe siempre como <strong>.
+    expect(descriptionHtml('<p class="x">Hola <script>alert(1)</script><b>mundo</b></p>', "ejemplo")).toBe("<p>Hola <strong>mundo</strong></p>");
     expect(descriptionHtml("<p>Texto original de FREETOUR.</p>", "freetour")).toBe("<p>Texto original de FREETOUR.</p>");
     expect(descriptionHtml("<p>&nbsp;</p>", "ejemplo")).toBeNull();
     expect(descriptionHtml(null, "ejemplo")).toBeNull();
