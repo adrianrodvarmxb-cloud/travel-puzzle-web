@@ -111,5 +111,5 @@ export function priorityProblem(key: string, pages: readonly CityPage[], covered
   const pending = pendingPriorityCities(pages, covered);
   if (!pending.length) return null;
   const shown = pending.slice(0, 5).join(", ");
-  return `primero van las ciudades con proveedores distintos de FREETOUR que aún no tienen guía (${pending.length}: ${shown}${pending.length > 5 ? ", …" : ""}); usa las de \`guias-tema.ts\` (REQ-10965, REQ-11115)`;
+  return `primero van las ciudades con providerIds (otros proveedores) que aún no tienen guía (${pending.length}: ${shown}${pending.length > 5 ? ", …" : ""}); usa las de \`guias-tema.ts\` (REQ-10965, REQ-11115)`;
 }
