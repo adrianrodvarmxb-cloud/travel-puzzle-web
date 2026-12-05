@@ -1,6 +1,6 @@
 /**
- * robots.txt y llms.txt. Puros. Nunca se bloquea una página de contenido en robots.txt: lo que no se debe indexar
- * va con noindex (REQ-089). Solo se bloquean rutas privadas y de API (REQ-11030). llms.txt no copia textos de FREETOUR ni lo nombra.
+ * robots.txt y llms.txt. Puros. Nunca se bloquea una página en robots.txt: lo que no se debe indexar
+ * va con noindex (REQ-089). llms.txt no copia textos de FREETOUR ni lo nombra.
  */
 import { ROUTES } from "@/destinations/lib/routes";
 import { PRIMERA_PIEZA_LABEL } from "@/tours/lib/menu";
@@ -8,16 +8,9 @@ import { catalogName } from "@/tours/lib/catalog-name";
 
 export const AI_SEARCH_BOTS = ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot", "Claude-User"] as const;
 
-/**
- * REQ-11030 (auditoría H30): rutas privadas o de API que ningún bot debe rastrear. Nunca una página de contenido
- * ni /_next/static (Google lo necesita para pintar). Reemplaza en esta parte el «sin Disallow» de REQ-103/REQ-585.
- */
-export const ROBOTS_DISALLOW = ["/api/", "/admin/", "/mi-cuenta", "/reserva/", "/reservar", "/arma-tu-viaje", "/events/"] as const;
-
-// REQ-103 REQ-585 REQ-11030: Bingbot y Googlebot caen en «*» (Allow: / y los Disallow de rutas privadas).
+// REQ-103 REQ-585: sin Disallow; Bingbot y Googlebot caen en «*» (Allow: /).
 export function robotsTxt({ sitemapUrl }: { sitemapUrl?: string }): string {
-  const dis = ROBOTS_DISALLOW.map((p) => `\nDisallow: ${p}`).join("");
-  const groups = ["*", ...AI_SEARCH_BOTS].map((ua) => `User-agent: ${ua}\nAllow: /${dis}`);
+  const groups = ["*", ...AI_SEARCH_BOTS].map((ua) => `User-agent: ${ua}\nAllow: /`);
   return `${groups.join("\n\n")}\n${sitemapUrl ? `\nSitemap: ${sitemapUrl}\n` : ""}`;
 }
 
