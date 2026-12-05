@@ -72,13 +72,13 @@ export type ReembolsoResult =
   | { ok: false; code: "payment_not_found" | "request_not_found" | "live" | "not_paid" | "no_intent" | "not_test_request" | "stripe_error"; detail?: string };
 
 /** Paso 7 del runbook: reembolso total, solo de lo que esta prueba creó y solo en modo de pruebas. Idempotente. */
-export async function reembolsarPrueba(paymentId: string, d: PruebaCobroDeps): Promise<ReembolsoResult> {
+export async function reembolsarPrueba(paymentId: string, d: PruebaCobroDeps, opts: { vivo?: boolean } = {}): Promise<ReembolsoResult> {
   const pago = await d.findPayment(paymentId);
   if (!pago) return { ok: false, code: "payment_not_found" };
   const req = await d.findRequestById(pago.requestId);
   if (!req) return { ok: false, code: "request_not_found" };
   if (pago.status === "refunded") return { ok: true, paymentId: pago.id, refundId: "", ref: req.ref, yaReembolsado: true };
-  const puede = puedeReembolsar(pago, req);
+  const puede = puedeReembolsar(pago, req, { vivo: opts.vivo === true, centavos: pago.amountCentavos }); // REQ-11120
   if (!puede.ok) return { ok: false, code: puede.code };
   let refund: { id: string };
   try {

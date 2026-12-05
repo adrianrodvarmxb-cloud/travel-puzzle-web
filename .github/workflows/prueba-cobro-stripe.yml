@@ -15,6 +15,15 @@ on:
         description: Código del viaje publicado para la solicitud «Prueba TP»
         default: IWP-PE-T01-029
         required: true
+      modo:
+        description: "prueba = modo pruebas con 4242 · vivo-crear = enlace real de $10 MXN que paga el PO · vivo-verificar = revisa el webhook real y reembolsa (REQ-11120)"
+        type: choice
+        options: [prueba, vivo-crear, vivo-verificar]
+        default: prueba
+      pago:
+        description: "Solo para vivo-verificar: el pay_… que dio vivo-crear"
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -35,9 +44,11 @@ jobs:
           PRUEBA_COBRO_TOKEN: ${{ secrets.PRUEBA_COBRO_TOKEN }}
           SITIO: ${{ inputs.url }}
           CODIGO: ${{ inputs.code }}
+          MODO: ${{ inputs.modo }}
+          PAGO: ${{ inputs.pago }}
         run: |
           if [ -z "$PRUEBA_COBRO_TOKEN" ]; then echo "Falta el secreto PRUEBA_COBRO_TOKEN en GitHub Actions"; exit 1; fi
-          npx tsx src/scripts/prueba-cobro-stripe.ts --url "$SITIO" --code "$CODIGO" --salida tmp/prueba-cobro
+          npx tsx src/scripts/prueba-cobro-stripe.ts --url "$SITIO" --code "$CODIGO" --salida tmp/prueba-cobro --modo "$MODO" --pago "$PAGO"
       - name: Reporte
         if: always()
         run: cat tmp/prueba-cobro/reporte.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "Sin reporte" >> "$GITHUB_STEP_SUMMARY"

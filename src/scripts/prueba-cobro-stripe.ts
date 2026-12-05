@@ -26,6 +26,10 @@ const SALIDA = arg("salida", "tmp/prueba-cobro");
 const TOKEN = process.env.PRUEBA_COBRO_TOKEN ?? "";
 const TARJETA_PRUEBA = "4242424242424242"; // tarjeta de prueba de Stripe: solo funciona con llaves de prueba
 const ESPERA_WEBHOOK_MS = 120_000;
+// REQ-11120: prueba en REAL en dos corridas: «vivo-crear» deja el enlace de $10 MXN para que lo pague el PO con su tarjeta;
+// «vivo-verificar» (con --pago pay_…) revisa que el webhook real lo marque pagado y lo reembolsa. El robot nunca paga en real.
+const MODO = arg("modo", "prueba");
+const PAGO_VIVO = arg("pago", "");
 
 const hora = () => new Date().toISOString();
 const pasos: Paso[] = [];
@@ -154,6 +158,7 @@ async function main(): Promise<number> {
   mkdirSync(SALIDA, { recursive: true });
   const extra: Record<string, string> = { sitio: URL_BASE, viaje: CODE };
   if (!TOKEN) { anota(0, "Llave PRUEBA_COBRO_TOKEN", "ROJO", "falta el secreto en el workflow"); writeFileSync(join(SALIDA, "reporte.md"), reporte("ROJO", extra)); return 1; }
+  if (MODO === "vivo-verificar") return verificarVivo(extra);
 
   // 1. Crear
   const creado = await api<Crear>({ action: "crear", code: CODE });
@@ -167,6 +172,12 @@ async function main(): Promise<number> {
 
   // 2. Modo
   const modo = modoDeSesion(c.sessionId) === "test" && modoDeSesion(c.checkoutUrl) !== "live" ? "test" : modoDeSesion(c.sessionId);
+  if (MODO === "vivo-crear") {
+    if (modo !== "live") { anota(2, "Sesión en vivo (cs_live_)", "ROJO", `la sesión es ${modo}: la llave cargada no es la real`); writeFileSync(join(SALIDA, "reporte.md"), reporte("ROJO", extra)); return 1; }
+    extra["ENLACE PARA EL PO ($10 MXN reales)"] = c.checkoutUrl;
+    anota(2, "Sesión en vivo (cs_live_)", "VERDE", `enlace en el resumen de la corrida; al pagarlo, correr «vivo-verificar» con pago ${c.paymentId}`);
+    writeFileSync(join(SALIDA, "reporte.md"), reporte("ENLACE LISTO: lo paga el PO", extra)); return 0;
+  }
   if (modo !== "test") {
     anota(2, "Sesión de prueba (cs_test_)", "DETENIDO", `la sesión es ${modo}: NO SE PAGA. La llave cargada en Cloudflare no es de prueba.`);
     for (const [n, nombre] of [[3, "Checkout 390/1366 y pago 4242"], [4, "Webhook: pago y solicitud «paid»"], [5, "Reembolso"]] as const) anota(n, nombre, "NO CORRIDO");
@@ -209,6 +220,25 @@ async function main(): Promise<number> {
   extra.reembolso = re.json.refundId;
   anota(5, "Reembolso", refunded ? "VERDE" : "ROJO", `refund ${re.json.refundId}; pago ${fin.ok ? fin.paymentStatus : fin.code}`);
   writeFileSync(join(SALIDA, "reporte.md"), reporte(refunded ? "VERDE" : "ROJO", extra));
+  return refunded ? 0 : 1;
+}
+
+async function verificarVivo(extra: Record<string, string>): Promise<number> {
+  extra.paymentId = PAGO_VIVO; extra.modo = "live";
+  if (!/^pay_[a-z0-9]+$/i.test(PAGO_VIVO)) { anota(4, "Webhook real: pago y solicitud «paid»", "ROJO", "falta --pago pay_…"); writeFileSync(join(SALIDA, "reporte.md"), reporte("ROJO", extra)); return 1; }
+  const estado = await esperarPagado(PAGO_VIVO);
+  if (!estado.ok || estado.paymentStatus !== "paid" || estado.modo !== "live") {
+    anota(4, "Webhook real: pago y solicitud «paid»", "ROJO", `${JSON.stringify(estado)} (¿el webhook real apunta al sitio y STRIPE_WEBHOOK_SECRET es el real?)`);
+    anota(5, "Reembolso", "NO CORRIDO"); writeFileSync(join(SALIDA, "reporte.md"), reporte("ROJO", extra)); return 1;
+  }
+  anota(4, "Webhook real: pago y solicitud «paid»", "VERDE", `pago ${estado.paymentStatus}, solicitud ${estado.requestStatus}`);
+  const re = await api<Reembolso>({ action: "reembolsar", paymentId: PAGO_VIVO });
+  if (!re.json.ok) { anota(5, "Reembolso", "ROJO", `HTTP ${re.status} ${JSON.stringify(re.json)}`); writeFileSync(join(SALIDA, "reporte.md"), reporte("ROJO", extra)); return 1; }
+  const fin = (await api<Estado>({ action: "estado", paymentId: PAGO_VIVO })).json;
+  const refunded = fin.ok && fin.paymentStatus === "refunded";
+  extra.reembolso = re.json.refundId;
+  anota(5, "Reembolso", refunded ? "VERDE" : "ROJO", `refund ${re.json.refundId}; pago ${fin.ok ? fin.paymentStatus : fin.code}`);
+  writeFileSync(join(SALIDA, "reporte.md"), reporte(refunded ? "VERDE (real)" : "ROJO", extra));
   return refunded ? 0 : 1;
 }
 

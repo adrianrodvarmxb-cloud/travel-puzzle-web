@@ -65,12 +65,21 @@ export interface PagoReembolsable { status: string; stripeSessionId: string; pay
 export type MotivoNoReembolso = "live" | "not_paid" | "no_intent" | "not_test_request";
 
 /** Condiciones para reembolsar: pago pagado, sesión de prueba, con intento de pago y solicitud de prueba. */
-export function puedeReembolsar(p: PagoReembolsable, r: SolicitudMarcada): { ok: true } | { ok: false; code: MotivoNoReembolso } {
+// REQ-11120: en vivo solo con PRUEBA_COBRO_VIVO_ON y solo la solicitud «Prueba TP» de hasta $10 MXN (1,000 centavos).
+export const PRUEBA_COBRO_VIVO_MAX_CENTAVOS = 1000;
+export function puedeReembolsar(p: PagoReembolsable, r: SolicitudMarcada, opts: { vivo?: boolean; centavos?: number } = {}): { ok: true } | { ok: false; code: MotivoNoReembolso } {
   if (!esSolicitudDePrueba(r)) return { ok: false, code: "not_test_request" };
-  if (modoDeSesion(p.stripeSessionId) !== "test") return { ok: false, code: "live" };
+  const modo = modoDeSesion(p.stripeSessionId);
+  const vivoPermitido = modo === "live" && opts.vivo === true && typeof opts.centavos === "number" && opts.centavos > 0 && opts.centavos <= PRUEBA_COBRO_VIVO_MAX_CENTAVOS;
+  if (modo !== "test" && !vivoPermitido) return { ok: false, code: "live" };
   if (p.status !== "paid") return { ok: false, code: "not_paid" };
   if (!p.paymentIntent || !p.paymentIntent.startsWith("pi_")) return { ok: false, code: "no_intent" };
   return { ok: true };
+}
+
+/** REQ-11120: permiso para reembolsar la prueba pagada en vivo por el PO. */
+export function reembolsoVivoPermitido(env: Record<string, string | undefined>): boolean {
+  return env.PRUEBA_COBRO_VIVO_ON === "true";
 }
 
 /** La ruta interna existe solo con la bandera en "true" y una llave cargada (mínimo 24 caracteres, como la del agente). */

@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 5 dic 2026, 23:50 UTC (sesión viva). **REQ-11120:** prueba de cobro en REAL (PO: «Pago $10 y reembolsas»): `PRUEBA_COBRO_VIVO_ON`="true", modos `vivo-crear` / `vivo-verificar` del workflow. Matriz: | REQ-11120 | reembolso de la prueba en vivo | `src/payments/lib/prueba-cobro.ts`, `prueba-cobro.ts`, `prueba-cobro-route.ts`, `wrangler.jsonc`, script y workflow | `prueba-cobro.test.ts`, `flag-prueba-cobro-vivo-on.test.ts` | CUMPLIDO en código |
+
 Actualizado: 5 dic 2026, 22:55 UTC (sesión viva). **REQ-11110:** la prueba automática de cobro elige pesos (MXN) cuando Stripe muestra «Elige divisa» al runner de EE. UU. Matriz: | REQ-11110 | prueba de cobro en pesos | `src/payments/lib/prueba-cobro.ts`, `src/scripts/prueba-cobro-stripe.ts` | `prueba-cobro.test.ts` | CUMPLIDO en código |
 Actualizado: 5 dic 2026, 20:40 UTC (14:40 CDMX): sesión viva (Opus). **Cierre de la ola 1 de la auditoría (frente #888):** 1a (#899) y 1b (#900) publicadas con humo de producción verde. CUMPLIDO: REQ-11001, 11004, 11006, 11021, 11023, 11024, 11075, 11077. Pendiente: REQ-11030 (robots, choca con REQ-103/585: pregunta al PO). INC-033 (cuenta de Cloudflare en plan gratuito) resuelto por el PO a las 18:49 UTC; sitio 200. Sigue: plan de caché KV (`docs/plan-cache-kv-2026-12-05.md`) para firma.
 

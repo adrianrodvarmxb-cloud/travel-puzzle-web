@@ -3,7 +3,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { autorizado } from '@/agente/lib/catalogo';
-import { pruebaCobroHabilitada } from './lib/prueba-cobro';
+import { pruebaCobroHabilitada, reembolsoVivoPermitido } from './lib/prueba-cobro';
 import { isStripeEnabled } from './lib/checkout';
 import { crearPrueba, estadoPrueba, reembolsarPrueba, type PruebaCobroDeps } from './prueba-cobro';
 
@@ -33,7 +33,7 @@ export async function pruebaCobro(req: Request, cargar: () => Promise<PruebaCobr
     const d = await cargar();
     const r = parsed.data.action === 'crear' ? await crearPrueba({ code: parsed.data.code }, d)
         : parsed.data.action === 'estado' ? await estadoPrueba(parsed.data.paymentId, d)
-        : await reembolsarPrueba(parsed.data.paymentId, d);
+        : await reembolsarPrueba(parsed.data.paymentId, d, { vivo: reembolsoVivoPermitido(env) }); // REQ-11120
     if (r.ok) return NextResponse.json(r, sinCache);
     return NextResponse.json(r, { status: STATUS[r.code] ?? 400, ...sinCache });
 }

@@ -183,6 +183,7 @@
     // MODO DE PRUEBAS de Stripe (workflow «Prueba de cobro Stripe (modo pruebas)»). Pide además el secreto PRUEBA_COBRO_TOKEN
     // (lo carga el PO en Cloudflare y en GitHub Actions con el mismo nombre). "true" solo mientras se corre la prueba. Regreso: "false".
     "PRUEBA_COBRO_ON": "true", // 5-12-2026 (sesión viva, REQ-11105; PO cargó PRUEBA_COBRO_TOKEN en Cloudflare y GitHub): habilita la ruta interna de la prueba de cobro en modo pruebas (REQ-11081). Regreso: "false"
+    "PRUEBA_COBRO_VIVO_ON": "true", // 5-12-2026 (sesión viva, REQ-11120; PO: «hagámoslo de una vez en ambiente real», «Pago $10 y reembolsas»): la ruta interna puede reembolsar SOLO la solicitud «Prueba TP» de hasta $10 MXN pagada en vivo por el PO. Regreso: "false"
     // Enlace de pago de Stripe para solicitudes (REQ-114..119). "true" solo tras migración 0013, webhook creado y OK del PO.
     "STRIPE_ENABLED": "true",
     // Colchón de tipo de cambio para cobros en USD/EUR (gate B1).

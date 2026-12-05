@@ -80,4 +80,14 @@ describe("REQ-11081: prueba automática de cobro (orquestación)", () => {
     expect(await reembolsarPrueba("pay_1", d)).toEqual({ ok: false, code: "stripe_error", detail: "Stripe 402: charge_already_refunded" });
     expect(d.calls.some((c) => c.startsWith("refunded:"))).toBe(false);
   });
+
+  it("REQ-11120: con permiso en vivo reembolsa la prueba de $10 MXN; sin permiso o con más monto, no", async () => {
+    const refund = vi.fn(async () => ({ id: "re_vivo" }));
+    const vivo = { ...pagoTest, stripeSessionId: "cs_live_1", amountCentavos: 1000 };
+    expect(await reembolsarPrueba("pay_1", deps({ findPayment: async () => vivo, refund }))).toEqual({ ok: false, code: "live" });
+    expect(await reembolsarPrueba("pay_1", deps({ findPayment: async () => ({ ...vivo, amountCentavos: 5000 }), refund }), { vivo: true })).toEqual({ ok: false, code: "live" });
+    expect(refund).not.toHaveBeenCalled();
+    expect(await reembolsarPrueba("pay_1", deps({ findPayment: async () => vivo, refund }), { vivo: true })).toMatchObject({ ok: true, refundId: "re_vivo" });
+    expect(refund).toHaveBeenCalledTimes(1);
+  });
 });

@@ -8,6 +8,7 @@ import {
   PRUEBA_TP,
   muestraDiezPesos,
   hayElegirDivisa,
+  reembolsoVivoPermitido,
 } from "./prueba-cobro";
 
 const now = new Date("2026-12-05T08:00:00Z");
@@ -80,5 +81,26 @@ describe("REQ-11110: monto en pesos visible en el Checkout", () => {
     expect(hayElegirDivisa("Pagar Elige divisa 0,53 US$")).toBe(true);
     expect(hayElegirDivisa("Choose a currency")).toBe(true);
     expect(hayElegirDivisa("Total $10.00")).toBe(false);
+  });
+});
+
+// REQ-11120: el PO firmó (5-12-2026, sesión viva) «Pago $10 y reembolsas»: prueba en REAL pagada por él y reembolsada por la ruta.
+describe("REQ-11120: reembolso de la prueba en vivo", () => {
+  const req = { firstName: PRUEBA_TP.firstName, lastName: PRUEBA_TP.lastName, comments: `${PRUEBA_TP.marca} x` };
+  const vivo = { status: "paid", stripeSessionId: "cs_live_abc", paymentIntent: "pi_1" };
+  it("REQ-11120: sin permiso en vivo sigue rechazando", () => {
+    expect(puedeReembolsar(vivo, req)).toEqual({ ok: false, code: "live" });
+    expect(puedeReembolsar(vivo, req, { vivo: false, centavos: 1000 })).toEqual({ ok: false, code: "live" });
+  });
+  it("REQ-11120: con permiso, solo la solicitud de prueba de hasta $10 MXN", () => {
+    expect(puedeReembolsar(vivo, req, { vivo: true, centavos: 1000 })).toEqual({ ok: true });
+    expect(puedeReembolsar(vivo, req, { vivo: true, centavos: 1001 })).toEqual({ ok: false, code: "live" });
+    expect(puedeReembolsar(vivo, req, { vivo: true })).toEqual({ ok: false, code: "live" });
+    expect(puedeReembolsar(vivo, { ...req, firstName: "Ana" }, { vivo: true, centavos: 1000 })).toEqual({ ok: false, code: "not_test_request" });
+  });
+  it("REQ-11120: la bandera PRUEBA_COBRO_VIVO_ON solo vale con \"true\"", () => {
+    expect(reembolsoVivoPermitido({ PRUEBA_COBRO_VIVO_ON: "true" })).toBe(true);
+    expect(reembolsoVivoPermitido({ PRUEBA_COBRO_VIVO_ON: "false" })).toBe(false);
+    expect(reembolsoVivoPermitido({})).toBe(false);
   });
 });
