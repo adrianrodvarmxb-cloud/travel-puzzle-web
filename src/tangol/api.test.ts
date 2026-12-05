@@ -85,3 +85,46 @@ describe("REQ-3517: el cliente entrega la respuesta íntegra antes de validarla 
     await expect(api.getCountries()).resolves.toEqual(expect.objectContaining({ items: [] }));
   });
 });
+
+describe("createTangolApi · reservas (REQ-10561)", () => {
+  const payload = { bookingReference: "TP-ABC123", languageCode: "0", currency: "USD", adults: 1, children: 0, infants: 0, contactEmail: "ana@example.com", contactPhone: "+52 55", comments: "", travellers: [{ ageBand: 0 as const, firstName: "Ana", lastName: "Pérez" }], tours: [{ type: 2, tourId: "1234", tourDate: "2027-01-15T00:00:00", quotationDate: "2026-12-05T15:00:00", tourOption: "AM", tourOptionCode: "AM-01", currency: 1, adults: 1, children: 0, infants: 0 }], idempotencyKey: "intento-1" };
+
+  it("REQ-10561: makeBooking manda op makeBooking a la pasarela (nunca ModoTest desde aquí) y clasifica la respuesta", async () => {
+    const f = fakeFetch({ RequestStatus: { Status: 0 }, BookingReference: "TP-ABC123", BookingConfirmation: "TG-999", Currency: "USD", TotalRackAmount: 90, ModoTest: true });
+    const api = createTangolApi({ config, fetch: f as unknown as typeof fetch });
+    const r = await api.makeBooking(payload);
+    const { body } = sent(f);
+    expect(body.op).toBe("makeBooking");
+    expect(body.payload).toEqual(payload);
+    expect(JSON.stringify(body)).not.toMatch(/ModoTest/i);
+    expect(r).toEqual({ kind: "confirmed", confirmation: "TG-999", reference: "TP-ABC123", total: 90, currency: "USD", modoTest: true });
+  });
+
+  it("REQ-10561: un 422 de la pasarela (Tangol rechazó) se clasifica como rechazada sin lanzar; un 502 o timeout es dudosa", async () => {
+    const f = fakeFetch({ RequestStatus: { Status: 1, Error: { ErrorCode: "NOAVAIL", ErrorMessage: "Sin cupo" } }, ModoTest: true }, 422);
+    const api = createTangolApi({ config, fetch: f as unknown as typeof fetch });
+    expect(await api.makeBooking(payload)).toEqual({ kind: "rejected", code: "NOAVAIL", message: "Sin cupo", modoTest: true });
+
+    const f2 = fakeFetch({ error: "Tangol no disponible" }, 502);
+    const api2 = createTangolApi({ config, fetch: f2 as unknown as typeof fetch });
+    expect(await api2.makeBooking(payload)).toEqual({ kind: "doubtful", reason: "sin cuerpo" });
+
+    const f3 = vi.fn(async () => { throw Object.assign(new Error("t"), { name: "TimeoutError" }); });
+    const api3 = createTangolApi({ config, fetch: f3 as unknown as typeof fetch });
+    expect(await api3.makeBooking(payload)).toEqual({ kind: "doubtful", reason: "sin cuerpo" });
+  });
+
+  it("REQ-10561: getBookingDetails y cancelBooking van por la pasarela y devuelven el cuerpo tal cual (ya sin neto)", async () => {
+    const f = fakeFetch({ BookingReference: "TP-ABC123", BookingConfirmation: "TG-999", Status: "CONFIRMED" });
+    const api = createTangolApi({ config, fetch: f as unknown as typeof fetch });
+    const d = await api.getBookingDetails({ bookingReference: "TP-ABC123", bookingConfirmation: "TG-999" });
+    expect(sent(f).body).toEqual({ op: "getBookingDetails", payload: { bookingReference: "TP-ABC123", bookingConfirmation: "TG-999" } });
+    expect(d).toEqual({ BookingReference: "TP-ABC123", BookingConfirmation: "TG-999", Status: "CONFIRMED" });
+
+    const f2 = fakeFetch({ RequestStatus: { Status: 0 }, BookingConfirmation: "TG-999", TotalCancelAmount: 0 });
+    const api2 = createTangolApi({ config, fetch: f2 as unknown as typeof fetch });
+    const c = await api2.cancelBooking({ bookingReference: "TP-ABC123", bookingConfirmation: "TG-999", languageCode: 0, currency: "USD", comments: "cliente" });
+    expect(sent(f2).body.op).toBe("cancelBooking");
+    expect(c).toEqual({ RequestStatus: { Status: 0 }, BookingConfirmation: "TG-999", TotalCancelAmount: 0 });
+  });
+});
