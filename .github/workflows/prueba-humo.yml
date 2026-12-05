@@ -21,6 +21,7 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
   # REQ-1598: cuentas de cliente encendidas (Next fija NEXT_PUBLIC_* al construir). Apagar = quitar esta línea.
   NEXT_PUBLIC_ACCOUNTS_ENABLED: "true"
+  NEXT_PUBLIC_BOOKING_LOGIN_REQUIRED: "true" # REQ-11075
 
 jobs:
   smoke:
