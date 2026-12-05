@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 5 dic 2026, 20:40 UTC (14:40 CDMX): sesión viva (Opus). **Cierre de la ola 1 de la auditoría (frente #888):** 1a (#899) y 1b (#900) publicadas con humo de producción verde. CUMPLIDO: REQ-11001, 11004, 11006, 11021, 11023, 11024, 11075, 11077. Pendiente: REQ-11030 (robots, choca con REQ-103/585: pregunta al PO). INC-033 (cuenta de Cloudflare en plan gratuito) resuelto por el PO a las 18:49 UTC; sitio 200. Sigue: plan de caché KV (`docs/plan-cache-kv-2026-12-05.md`) para firma.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11075 | Cuenta obligatoria para reservar en línea | NUEVO | `src/accounts/*`, 4 rutas, 4 formularios | `booking-identity.test.ts`, `LoginToBook.test.ts`, `booking-login-wiring.test.ts` | CUMPLIDO |
+
 Actualizado: 5 dic 2026, 20:05 UTC (sesión viva). **REQ-11105:** `PRUEBA_COBRO_ON` a "true" tras cargar el PO `PRUEBA_COBRO_TOKEN`; siguiente: workflow «Prueba de cobro Stripe (modo pruebas)» y, si sale verde, encender `STRIPE_HOLD_ENABLED` y `CART_PAYMENTS_ENABLED` (un PR cada una). Matriz: | REQ-11105 | prueba de cobro habilitada | `wrangler.jsonc` | `flag-prueba-cobro-on.test.ts` | CUMPLIDO en código |
 Actualizado: 5 dic 2026, 19:15 UTC: sesión de auditoría (Opus, #888). **INC-033 (REQ-11082) CERRADO:** el PO reactivó el plan de pago y R2; deploy de main 47555878584 con humo de producción en verde (156 cargas, 19:13 UTC). Preventivos: REQ-11095 y REQ-11096 (PR #906).
 
