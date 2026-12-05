@@ -6,6 +6,7 @@ Actualizado: 5 dic 2026, 17:45 UTC (11:45 CDMX): constructora (Opus). **INC-033 
 
 Actualizado: 5 dic 2026, 12:45 UTC (06:45 CDMX): constructora (Opus). **INC-033 (REQ-11082), SITIO CAÍDO:** el deploy de #902 (solo docs) publicó cef27e2c y el humo de producción falló (503 «1102», `exceededCpu` en todo); el rollback a 2ab9d83b lo rechazó Cloudflare porque R2 está desactivado en la cuenta. Espera al PO (plan/R2 en Cloudflare). No fusionar nada hasta entonces.
 
+Actualizado: 5 dic 2026, 18:20 UTC: sesión viva (fork de encendidos). **REQ-11103:** `FICHA_UNICA_FREETOUR_ENABLED` = "true" (PO: «enciende FREETOUR»), sobre #898; promoción sigue apagada. Matriz: | REQ-11103 | FREETOUR plantilla única en producción | `wrangler.jsonc` | `src/ficha/flag-ficha-unica-freetour-true.test.ts` | CUMPLIDO en código; humo pendiente (D1 agotado) |
 Actualizado: 5 dic 2026, 07:20 UTC (01:20 CDMX): sesión viva (Opus). **Auditoría 4-12, ola 1a PUBLICADA (#899)** y **ola 1b en PR (cuenta obligatoria para reservar, REQ-11075)**: servidor exige sesión en FREETOUR, Big Bus, viajes de agencia y Tangol y usa el correo verificado; los 4 formularios muestran «Entra para reservar» (Google o enlace) en 6 idiomas y regresan a la misma página. Plan de caché KV para firma en `docs/plan-cache-kv-2026-12-05.md`.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
