@@ -9534,3 +9534,4 @@ REQ-11119	fix/prueba-cobro-divisa	2026-12-05 23:23
 REQ-11120	fix/prueba-cobro-divisa	2026-12-05 23:23	
 REQ-11121	feat/alerta-kv-50	2026-12-05 23:25	
 REQ-11122	opus/corrida-2026-12-05-1738	2026-12-05 23:41	
+REQ-11123	feat/revisiones-proveedores	2026-12-05 23:44	PO: constructora revisa correos desde 21-11 y carga preguntas pendientes de 6 proveedores (REQ-10813/10850)
