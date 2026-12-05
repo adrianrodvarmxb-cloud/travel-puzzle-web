@@ -196,3 +196,7 @@ export function filasPerdidas(rama: string, main: string): string[] {
   const enRama = leerFolios(rama);
   return [...leerFolios(main).keys()].filter((id) => !enRama.has(id));
 }
+
+/** REQ-11077: búfer para `git show` de docs/requisitos.md. Con el de Node (1 MiB) el archivo llegaba vacío al pasar de 1 MiB y todas las filas salían como «perdidas». */
+// REQ-11077
+export const GIT_MAX_BUFFER = 64 * 1024 * 1024;
