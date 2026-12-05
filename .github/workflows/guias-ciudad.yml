@@ -33,6 +33,7 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
   # REQ-3494: el preview se construye igual que producción (REQ-1598); sin esto, /mi-cuenta/entrar da 404 en el humo.
   NEXT_PUBLIC_ACCOUNTS_ENABLED: "true"
+  NEXT_PUBLIC_BOOKING_LOGIN_REQUIRED: "true" # REQ-11075
   GH_TOKEN: ${{ github.token }}
   REPO: ${{ github.repository }}
 

@@ -65,6 +65,14 @@ describe("REQ-10962: POST /api/tangol/compra", () => {
     expect(r.headers.get("location")).toBe("https://preview.workers.dev/reservar/tour-ejemplo?paso=details&fecha=2026-12-02&opcion=A&adultos=1&ninos=0&bebes=0&error=datos");
   });
 
+  it("REQ-11075: sin sesión (regla encendida) → 303 a entrar con regreso a este paso; nada se guarda", async () => {
+    const f = fake();
+    const r = await compra(forma(), f.loader, async () => ({ ok: false, reason: "login_required" }));
+    expect(r.status).toBe(303);
+    expect(r.headers.get("location")).toBe("https://preview.workers.dev/mi-cuenta/entrar?volver=%2Freservar%2Ftour-ejemplo%3Fpaso%3Ddetails%26fecha%3D2026-12-02%26opcion%3DA%26adultos%3D1%26ninos%3D0%26bebes%3D0");
+    expect(f.saved).toHaveLength(0);
+  });
+
   it("REQ-10962: viajeros que no cuadran → `error=travellers-count`", async () => {
     const r = await compra(forma({ adultos: "2" }), fake().loader);
     expect(r.status).toBe(303);
