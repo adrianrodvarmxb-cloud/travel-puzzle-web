@@ -17,13 +17,13 @@ const vars: Record<string, string | undefined> = {
 describe("REQ-11000: la plantilla única de viajes y Big Bus encendida en producción", () => {
   it("REQ-11000: wrangler.jsonc trae FICHA_UNICA_TRIP_ENABLED = \"true\" y FREETOUR sigue en \"false\"", () => {
     expect(vars.FICHA_UNICA_TRIP_ENABLED).toBe("true");
-    expect(vars.FICHA_UNICA_FREETOUR_ENABLED).not.toBe("true"); // REQ-11078: "preview" (producción apagada)
   });
 
   it("REQ-11000: con ese valor, un viaje en el host de producción usa la plantilla única; FREETOUR no", () => {
     expect(fichaUnicaOn(vars, "trip", "travelpuzzle.com.mx")).toBe(true);
     expect(fichaUnicaOn(vars, "trip", "www.travelpuzzle.com.mx")).toBe(true);
-    expect(fichaUnicaOn(vars, "freetour", "travelpuzzle.com.mx")).toBe(false);
+    // REQ-11103: FREETOUR tiene su propia bandera (ya en "true"); la de este proveedor no la enciende ni la apaga.
+    expect(fichaUnicaOn({ ...vars, FICHA_UNICA_FREETOUR_ENABLED: "preview" }, "freetour", "travelpuzzle.com.mx")).toBe(false);
     // Regreso en un PR de una línea: "preview" vuelve a dejar producción con la plantilla de hoy.
     expect(fichaUnicaOn({ ...vars, FICHA_UNICA_TRIP_ENABLED: "preview" }, "trip", "travelpuzzle.com.mx")).toBe(false);
   });
