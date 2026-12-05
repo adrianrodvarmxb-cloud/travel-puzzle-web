@@ -194,3 +194,11 @@ describe("REQ-3493: un PR no puede borrar filas de requisitos que main ya tiene"
     expect(filasPerdidas(rama, main)).toEqual([]);
   });
 });
+
+describe("REQ-11077: folio.ts lee requisitos.md aunque pase de 1 MiB", () => {
+  it("REQ-11077: el búfer de git cabe 8 veces el archivo actual (antes 1 MiB por defecto: falso «FILA PERDIDA»)", async () => {
+    const { GIT_MAX_BUFFER } = await import("./folios");
+    const { statSync } = await import("node:fs");
+    expect(GIT_MAX_BUFFER).toBeGreaterThanOrEqual(8 * statSync("docs/requisitos.md").size);
+  });
+});

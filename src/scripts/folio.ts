@@ -13,6 +13,7 @@ import {
   ARCHIVO_REGISTRO,
   CORTE_RESERVA,
   RAMA_REGISTRO,
+  GIT_MAX_BUFFER,
   apartarExacto,
   apartarFolios,
   choques,
@@ -34,6 +35,7 @@ function git(args: string[], entrada?: string): string {
   return execFileSync("git", args, {
     encoding: "utf8",
     input: entrada,
+    maxBuffer: GIT_MAX_BUFFER, // REQ-11077
     stdio: [entrada === undefined ? "ignore" : "pipe", "pipe", "pipe"],
   });
 }
