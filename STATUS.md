@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 5 dic 2026, 19:15 UTC: sesión de auditoría (Opus, #888). **INC-033 (REQ-11082) CERRADO:** el PO reactivó el plan de pago y R2; deploy de main 47555878584 con humo de producción en verde (156 cargas, 19:13 UTC). Preventivos: REQ-11095 y REQ-11096 (PR #906).
+
 Actualizado: 5 dic 2026, 17:45 UTC (11:45 CDMX): constructora (Opus). **INC-033 (REQ-11082) sigue:** plan gratuito; deploy 47543062451 rechazado (R2 10136), `diario` 47541435948 abortado (D1 7500); `/tours` y `/destinos` 500. Nada fusionado.
 
 Actualizado: 5 dic 2026, 12:45 UTC (06:45 CDMX): constructora (Opus). **INC-033 (REQ-11082), SITIO CAÍDO:** el deploy de #902 (solo docs) publicó cef27e2c y el humo de producción falló (503 «1102», `exceededCpu` en todo); el rollback a 2ab9d83b lo rechazó Cloudflare porque R2 está desactivado en la cuenta. Espera al PO (plan/R2 en Cloudflare). No fusionar nada hasta entonces.
