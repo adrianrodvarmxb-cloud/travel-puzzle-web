@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { cardProvider } from '@/tours/lib/experience-card';
 import type { Metadata } from 'next';
 import { loadManageView } from '@/booking/manage';
 import { manageDeps } from '@/booking/manage-deps';
@@ -48,7 +49,7 @@ export default async function ManageBookingPage({ params, searchParams }: { para
     const notice = cancelNotice({ paid, eventUtcDate: record.eventUtcDate }, new Date());
     const rows: [string, string | null][] = [
         ['Tour', title],
-        ['Organiza', tour?.provider ?? null],
+        ['Organiza', cardProvider(tour?.provider)], // REQ-11087 (L4): el voucher nombra al operador, nunca a FREETOUR
         ['Fecha y hora', when],
         ['Duración', tour?.duration ?? null],
         ['Idioma del tour', tourLang],

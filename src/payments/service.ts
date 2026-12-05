@@ -4,7 +4,7 @@ import { chargeAmount, buildCheckoutParams, sessionExpiry, type PayCurrency, typ
 import { parsePaymentEvent } from "./lib/webhook";
 import { buildPaymentLinkEmail, buildPaidCustomerEmail, buildPaidTeamEmail, buildHeldCustomerEmail, buildHeldTeamEmail } from "./lib/email";
 
-export interface PayRequest { id: string; ref: string; tripTitle: string; email: string; firstName: string; language: string }
+export interface PayRequest { id: string; ref: string; tripTitle: string; email: string; firstName: string; language: string; /** REQ-11087 (L4) */ operator?: string | null }
 type Mail = { to: string; subject: string; html: string; text: string };
 
 export interface PaymentRow {
@@ -70,7 +70,7 @@ export async function createPaymentLink(
   // REQ-3482: la retención redirige al cliente al checkout al enviar la solicitud: ni correo de enlace ni estado «Cotizada».
   if (input.hold) return { ok: true, url: session.url, centavos: charge.centavos };
   await d.setRequestStatus(req.id, "quoted");
-  const mail = buildPaymentLinkEmail({ ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: input.kind, centavos: charge.centavos, logoUrl: d.logoUrl }, session.url);
+  const mail = buildPaymentLinkEmail({ ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: input.kind, centavos: charge.centavos, logoUrl: d.logoUrl, operator: req.operator ?? null }, session.url);
   await d.sendCustomer({ to: req.email, ...mail }).catch((e) => console.error(`[pagos] correo de enlace ${req.ref}:`, (e as Error).message));
   return { ok: true, url: session.url, centavos: charge.centavos };
 }
@@ -119,7 +119,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     await d.setRequestStatus(heldNow.requestId, "held");
     const hreq = await d.findRequest(heldNow.requestId);
     if (hreq) {
-      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, logoUrl: d.logoUrl };
+      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, logoUrl: d.logoUrl, operator: hreq.operator ?? null }; // REQ-11087
       await d.sendCustomer({ to: hreq.email, ...buildHeldCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo retenida ${hreq.ref}:`, (e as Error).message));
       await d.sendTeam(buildHeldTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo retenida ${hreq.ref}:`, (e as Error).message));
     }
@@ -134,7 +134,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
   const handled = d.afterPaid ? await d.afterPaid(changed.requestId).catch((e) => { console.error(`[pagos] compra directa ${changed.requestId}:`, (e as Error).message); return false; }) : false;
   const req = await d.findRequest(changed.requestId);
   if (req) {
-    const info = { ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: changed.kind, centavos: changed.amountCentavos, logoUrl: d.logoUrl };
+    const info = { ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: changed.kind, centavos: changed.amountCentavos, logoUrl: d.logoUrl, operator: req.operator ?? null }; // REQ-11087
     if (!handled) await d.sendCustomer({ to: req.email, ...buildPaidCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo pagado ${req.ref}:`, (e as Error).message));
     await d.sendTeam(buildPaidTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo ${req.ref}:`, (e as Error).message));
   }

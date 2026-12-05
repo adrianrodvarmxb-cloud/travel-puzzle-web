@@ -2,9 +2,12 @@
 import { esc, kit, renderShell, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { kindLabel, type PaymentKind } from "./checkout";
+import { OPERATOR_LABEL } from "./operator";
 
 export interface PayMailInput {
   ref: string; tripTitle: string; firstName: string; kind: PaymentKind; centavos: number; logoUrl: string;
+  /** REQ-11087 (L4): prestador que opera el servicio («Opera en destino: …»); sin dato no se inventa. */
+  operator?: string | null;
 }
 
 const LABELS = { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Te armamos tu viaje" };
@@ -21,7 +24,8 @@ function shell(subject: string, preheader: string, logoUrl: string, body: string
 
 function summary(i: PayMailInput) {
   const { N9, LINE, SOFT } = UI;
-  const rows: [string, string][] = [["Folio", i.ref], ["Viaje", i.tripTitle], ["Concepto", kindLabel(i.kind)], ["Monto", formatMXN(i.centavos)]];
+  const op = i.operator?.trim() || null; // REQ-11087
+  const rows: [string, string][] = [["Folio", i.ref], ["Viaje", i.tripTitle], ...(op ? [[OPERATOR_LABEL, op] as [string, string]] : []), ["Concepto", kindLabel(i.kind)], ["Monto", formatMXN(i.centavos)]];
   const html = `<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${rows
     .map(([k, v]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:110px">${esc(k)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(v)}</td></tr>`)
     .join("")}</table>`;
