@@ -1,0 +1,44 @@
+# REQ-11095 (auditoría delta 5-12-2026, D07; preventivo de INC-033): cada hora revisa R2, D1, las lecturas de D1 del día
+# y el sitio. Si algo falla, abre un issue «alerta-cuenta» (un aviso por causa y día) y avisa al PO por correo y por el
+# puente de Mila. Solo lee Cloudflare; nunca escribe en la base. Corre en GitHub y no en el Worker, para avisar aunque
+# el Worker esté caído.
+name: Salud de la cuenta Cloudflare
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: salud-cuenta
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Revisar R2, D1 y sitio
+        run: npx tsx src/scripts/salud-cuenta.ts
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 8f59d128de3553d7b9b929aaa9be920f
+          D1_DATABASE_ID: 31470fbd-6df6-4f4d-9f45-0f696395d27b
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          AVISO_PO_EMAIL: ${{ secrets.AVISO_PO_EMAIL }}
+          MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
+          MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
+          # El número de WhatsApp del PO va como secreto (REQ-11019: sin teléfonos en el repo); sin él solo sale el correo.
+          AVISO_PO_WHATSAPP: ${{ secrets.AVISO_PO_WHATSAPP }}
