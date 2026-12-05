@@ -4,6 +4,7 @@ import { proveedoresDeps, proveedoresEncendido } from '@/proveedores/deps';
 import { procesarEntrante } from '@/proveedores/entrante';
 import { revisarTarifa } from '@/proveedores/tarifa';
 import { tarifaDeps } from '@/proveedores/deps';
+import { cronAutorizado } from '@/ops/lib/cron-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +12,8 @@ const direcciones = (xs?: { address?: string }[]) => (xs ?? []).map((x) => x.add
 
 /** REQ-1291, REQ-1296: el Worker reenvía aquí cada copia de los correos de comercial@ (correo crudo en el cuerpo). */
 export async function POST(request: Request) {
-    if (!process.env.CRON_SECRET || request.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+    if (!cronAutorizado(request.headers.get('authorization'), process.env.CRON_SECRET)) // REQ-11024
+    {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const env = process.env as Record<string, string | undefined>;

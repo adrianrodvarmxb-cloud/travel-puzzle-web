@@ -15,3 +15,10 @@
 
 /maplibre/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+# REQ-11004: encabezados de seguridad también en los estáticos.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

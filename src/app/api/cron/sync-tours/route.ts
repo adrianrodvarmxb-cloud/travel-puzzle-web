@@ -21,6 +21,7 @@ import { taxonomyLineageEnabled } from '@/taxonomy/lib/lineage';
 import { createLineageRepo } from '@/taxonomy/lineage-repository';
 import { rawArchiveFromEnv } from '@/ingest/deps';
 import countries from '../../../../../data/countries.json';
+import { cronAutorizado } from '@/ops/lib/cron-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,8 @@ const REVIEWS_PER_TICK = 5;
 const DEPARTURES_PER_TICK = 8;
 export async function GET(request: Request) {
   const authHeader = request.headers.get('authorization');
-  if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronAutorizado(authHeader, process.env.CRON_SECRET)) // REQ-11024
+  {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

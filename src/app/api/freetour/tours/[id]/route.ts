@@ -1,37 +1,17 @@
 import { NextResponse } from 'next/server';
 import { NextRequest } from 'next/server';
 import { freeTourClient } from '@/lib/api/freetour-client';
+import { proxyError, publicTour, publicTourId } from '@/lib/api/lib/public-proxy';
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+/** GET /api/freetour/tours/[id] — ficha en vivo. REQ-11006: id numérico, solo campos públicos, error sin detalles internos. */
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const tourId = publicTourId((await params).id);
+  if (!tourId) return NextResponse.json({ error: 'Id no válido' }, { status: 400 });
   try {
-    const resolvedParams = await params;
-    const tourId = resolvedParams.id;
-
-    if (!tourId) {
-      return NextResponse.json(
-        { error: 'Tour ID is required' },
-        { status: 400 }
-      );
-    }
-
-    // Fetch tour from FreeTour API (server-side, no CORS issues)
-    const response = await freeTourClient.fetchTourById(tourId);
-
-    return NextResponse.json(response);
+    return NextResponse.json(publicTour(await freeTourClient.fetchTourById(tourId)));
   } catch (error) {
     console.error('FreeTour API proxy error:', error);
-    // Check if error has a status code (404, 400, etc.)
-    const status = (error as any)?.status || 500;
-    return NextResponse.json(
-      {
-        error: 'Failed to fetch tour from FreeTour API',
-        details: error instanceof Error ? error.message : 'Unknown error'
-      },
-      { status }
-    );
+    const r = proxyError(error);
+    return NextResponse.json(r.body, { status: r.status });
   }
 }
-
