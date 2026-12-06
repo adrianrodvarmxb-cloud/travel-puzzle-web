@@ -41,7 +41,7 @@ export async function enviarVencidos(deps: DepsBorradores, remitente: string): P
   const r = { enviados: 0, vencidos: vencidos.length, errores: [] as string[], esperan: esperan.length };
   for (const b of enviar) {
     try {
-      const mensajeId = await deps.enviar({ from: remitente, to: b.para, cc: b.cc, subject: b.asunto, text: b.texto, inReplyTo: b.inReplyTo ?? undefined });
+      const mensajeId = await deps.enviar({ from: remitente, to: b.para, cc: b.cc, subject: b.asunto, text: b.texto, inReplyTo: b.inReplyTo ?? undefined, idempotencyKey: `borrador-${b.id}` }); // REQ-11053
       await deps.repo.guardar(b.id, { estado: "enviado", mensajeId, enviadoEn: deps.hoy, updatedAt: deps.hoy });
       r.enviados++;
     } catch (e) {

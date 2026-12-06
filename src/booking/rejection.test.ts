@@ -66,3 +66,16 @@ describe("REQ-079 rechazo por webhook", () => {
     expect(order).toEqual(["get", "notify"]);
   });
 });
+
+describe("REQ-11057: dos avisos simultáneos de rechazo mandan un solo correo", () => {
+  it("REQ-11057: si otro aviso ya marcó la reserva (la escritura condicional no cambia nada), no se notifica", async () => {
+    let marcada = false;
+    const d = deps({ setStatus: vi.fn(async () => { if (marcada) return false; marcada = true; return true; }) });
+    const [a, b] = await Promise.all([
+      handleRejection({ refNumber: record.refNumber }, d),
+      handleRejection({ refNumber: record.refNumber }, d),
+    ]);
+    expect([a, b].sort()).toEqual(["already", "processed"]);
+    expect(d.notify).toHaveBeenCalledTimes(1);
+  });
+});

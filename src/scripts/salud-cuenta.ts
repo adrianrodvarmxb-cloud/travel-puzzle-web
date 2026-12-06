@@ -55,25 +55,32 @@ async function sitio(): Promise<{ status: number }> {
 const gh = (path: string, init?: RequestInit) => fetch(`https://api.github.com/repos/${env.REPO}${path}`, { ...init,
   headers: { authorization: `Bearer ${env.GH_TOKEN}`, accept: "application/vnd.github+json", "content-type": "application/json" } });
 
-const obs = {
-  r2: await api(`${cf}/r2/buckets`),
-  d1: await api(`${cf}/d1/database/${env.D1_DATABASE_ID}/query`, { method: "POST", body: JSON.stringify({ sql: "SELECT 1" }) }),
-  lecturasD1Hoy: await lecturasD1(),
-  sitio: await sitio(),
-  kvMes: await kvMes(), // REQ-11121
-};
-console.log(`[salud-cuenta] ${hoy} ${JSON.stringify(obs)}`);
-const alertas = evaluarSaludCuenta(obs);
-const abiertos = (await (await gh("/issues?labels=alerta-cuenta&state=all&per_page=100")).json()) as { title: string }[];
-const nuevas = causasNuevas(alertas, abiertos.map((i) => i.title), hoy);
-for (const a of nuevas) {
-  const r = await gh("/issues", { method: "POST", body: JSON.stringify({ title: tituloAlerta(hoy, a.causa), labels: ["alerta-cuenta"],
-    body: `REQ-11095 · ${a.evidencia}\n\nRevisa Cloudflare → Billing y R2 (ver INC-033).` }) });
-  if (!r.ok) console.error(`[salud-cuenta] no se pudo abrir el issue de ${a.causa}: ${r.status}`);
+// tsx compila los scripts a CJS: sin await de nivel superior (REQ-11095, run 47580185124).
+async function main(): Promise<void> {
+  const faltan = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "D1_DATABASE_ID", "GH_TOKEN", "REPO"].filter((k) => !env[k]);
+  if (faltan.length) { console.error(`[salud-cuenta] Faltan variables: ${faltan.join(", ")}`); process.exitCode = 2; return; }
+  const obs = {
+    r2: await api(`${cf}/r2/buckets`),
+    d1: await api(`${cf}/d1/database/${env.D1_DATABASE_ID}/query`, { method: "POST", body: JSON.stringify({ sql: "SELECT 1" }) }),
+    lecturasD1Hoy: await lecturasD1(),
+    sitio: await sitio(),
+    kvMes: await kvMes(), // REQ-11121
+  };
+  console.log(`[salud-cuenta] ${hoy} ${JSON.stringify(obs)}`);
+  const alertas = evaluarSaludCuenta(obs);
+  const abiertos = (await (await gh("/issues?labels=alerta-cuenta&state=all&per_page=100")).json()) as { title: string }[];
+  const nuevas = causasNuevas(alertas, abiertos.map((i) => i.title), hoy);
+  for (const a of nuevas) {
+    const r = await gh("/issues", { method: "POST", body: JSON.stringify({ title: tituloAlerta(hoy, a.causa), labels: ["alerta-cuenta"],
+      body: `REQ-11095 · ${a.evidencia}\n\nRevisa Cloudflare → Billing y R2 (ver INC-033).` }) });
+    if (!r.ok) console.error(`[salud-cuenta] no se pudo abrir el issue de ${a.causa}: ${r.status}`);
+  }
+  if (nuevas.length) {
+    const texto = `Travel Puzzle: alerta de la cuenta de Cloudflare (${hoy}).\n${nuevas.map((a) => `• ${a.evidencia}`).join("\n")}\nRevisa Billing y R2 en Cloudflare.`;
+    const r = await avisarPO({ asunto: `Alerta de cuenta Cloudflare (${hoy})`, texto }, canalesAvisoPODesdeEntorno(env, { fetch, sendEmail, log: console.log }));
+    if (!r.canales.length) process.exitCode = 1; // nadie recibió el aviso: que el run quede en rojo
+  }
+  console.log(`[salud-cuenta] causas=${alertas.map((a) => a.causa).join(",") || "ninguna"} nuevas=${nuevas.length}`);
 }
-if (nuevas.length) {
-  const texto = `Travel Puzzle: alerta de la cuenta de Cloudflare (${hoy}).\n${nuevas.map((a) => `• ${a.evidencia}`).join("\n")}\nRevisa Billing y R2 en Cloudflare.`;
-  const r = await avisarPO({ asunto: `Alerta de cuenta Cloudflare (${hoy})`, texto }, canalesAvisoPODesdeEntorno(env, { fetch, sendEmail, log: console.log }));
-  if (!r.canales.length) process.exitCode = 1; // nadie recibió el aviso: que el run quede en rojo
-}
-console.log(`[salud-cuenta] causas=${alertas.map((a) => a.causa).join(",") || "ninguna"} nuevas=${nuevas.length}`);
+
+main().catch((e) => { console.error("[salud-cuenta] falló:", e); process.exitCode = 1; });

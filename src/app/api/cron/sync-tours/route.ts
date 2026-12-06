@@ -24,6 +24,8 @@ import countries from '../../../../../data/countries.json';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
 import { cacheKvText } from '@/cache/kv-binding';
 import { kvTokenStore } from '@/freetour/lib/token-store';
+import { avisarPO, canalesAvisoPODesdeEntorno } from '@/notifications/aviso-po';
+import { sendEmail } from '@/notifications/resend';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,6 +60,8 @@ export async function GET(request: Request) {
         repo: guardedRepo,
         countries: countries as never,
         now,
+        // REQ-11050: el PO se entera de cada corrida abortada (correo y WhatsApp de Mila).
+        notify: (asunto, texto) => avisarPO({ asunto, texto }, canalesAvisoPODesdeEntorno(process.env, { fetch, sendEmail, log: console.log })),
         // REQ-090: al cerrar cada corrida exitosa guarda el estado de indexación de las ciudades (14 días reales).
         indexing: createCityIndexRepo(getD1() as never),
         rebuildSearch: searchRebuilder(process.env, getD1), // REQ-048/365
