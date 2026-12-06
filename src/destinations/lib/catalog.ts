@@ -280,8 +280,20 @@ export function tripCityMatch(trip: Pick<TripRow, "countries" | "cities">, iso2:
   // REQ-1606: si el nombre completo no coincide, se prueba sin su última palabra («Beijing Solo» → Beijing).
   const lessLast = (n: string) => { const w = bare(n).split(" "); return w.length > 1 ? w.slice(0, -1).join(" ") : ""; };
   if (trip.cities.some((n) => cityNames.has(fold(n)) || cityNames.has(bare(n)))) return 2;
-  return trip.cities.some((n) => !!lessLast(n) && cityNames.has(lessLast(n))) ? 1 : 0;
+  if (trip.cities.some((n) => !!lessLast(n) && cityNames.has(lessLast(n)))) return 1;
+  // REQ-11132: un lugar sin página en /destinos cuenta (débil) para la ciudad más cercana que sí la tiene.
+  const nearest = NEAREST_CITY[iso2.toUpperCase()] ?? {};
+  return trip.cities.some((n) => { const to = nearest[bare(n)]; return !!to && cityNames.has(to); }) ? 1 : 0;
 }
+
+/**
+ * REQ-11132 (PO, 6-12-2026, «Ciudad más cercana»): lugares sin página en /destinos → la ciudad más cercana con página,
+ * por país ISO-2 y con nombres ya plegados (sin acentos, minúsculas). Regla del dominio, para todos los proveedores
+ * (REQ-10709). Si un lugar llega a tener página propia, se quita de aquí.
+ */
+export const NEAREST_CITY: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  PE: { callao: "lima", "el callao": "lima", "la punta": "lima", ollantaytambo: "cusco", "valle sagrado": "cusco", "valle sagrado de los incas": "cusco", urubamba: "cusco" },
+};
 
 // REQ-092 (gate 4): a qué ciudad de /destinos entra un viaje propio.
 // REQ-1349: su URL canónica = la ciudad de INICIO (la primera del viaje que tenga página), no el orden de la base;
