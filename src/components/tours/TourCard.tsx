@@ -7,6 +7,7 @@ import { useLanguage } from '@/lib/language-context';
 import { formatRating } from '@/home/lib/format';
 import { TravelerFavoriteBadge } from './TravelerFavoriteBadge';
 import { plainText } from '@/tours/lib/provider-html'; // REQ-10544
+import { CardImage } from '@/components/ui/CardImage'; // REQ-11013
 
 interface TourCardProps {
   tour: Tour;
@@ -30,7 +31,7 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, highlight, priceLabel 
       <div className="relative aspect-[16/10] bg-[#1B2A5E]">
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl} alt={tour.title} loading="lazy" className="h-full w-full object-cover" />
+          <CardImage src={imageUrl} alt={tour.title} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="h-full w-full object-cover" />
         ) : (
           <span className="flex h-full items-center justify-center text-4xl opacity-50" aria-hidden>🌍</span>
         )}

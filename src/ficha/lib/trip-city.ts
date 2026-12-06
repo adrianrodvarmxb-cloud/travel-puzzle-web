@@ -7,7 +7,7 @@
  * viaje en su orden (la de inicio primero, REQ-1349). Puro: sin I/O ni banderas. Sin coincidencia devuelve null: nunca
  * se inventa una ciudad ni se toma «la primera del país».
  */
-import { tripCityMatch } from "@/destinations/lib/catalog";
+import { tripPlaceMatch } from "@/destinations/lib/catalog"; // REQ-11132
 
 /** Lo mínimo de una fila de `City` (con el ISO-2 de su país) para el cruce. */
 export interface CatalogCityRef { id: number; iso2: string; translations: unknown }
@@ -20,7 +20,7 @@ export function tripCityIdFor(trip: TripPlaceNames, cities: ReadonlyArray<Catalo
   for (const name of trip.cities) {
     let best: { score: number; id: number } | null = null;
     for (const c of cities) {
-      const m = tripCityMatch({ countries, cities: [name] }, c.iso2, c.translations);
+      const m = tripPlaceMatch({ countries, cities: [name] }, c.iso2, c.translations); // REQ-11132
       if (m > 0 && (!best || m > best.score)) best = { score: m, id: c.id };
       if (best?.score === 2) break;
     }
