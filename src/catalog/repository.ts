@@ -1,3 +1,4 @@
+import { esCiudadDeRelleno } from "./lib/placeholder-city";
 import type { PrismaClient, Prisma } from "@prisma/client";
 import type { CatalogRepo } from "./sync";
 import { upsertRows, runBatch, type D1Like } from "@/lib/d1/batch";
@@ -42,8 +43,9 @@ export function createCatalogRepo(prisma: PrismaClient, db: D1Like, newId: () =>
 
     async existingCityIds(ids) {
       if (ids.length === 0) return [];
-      const rows = await prisma.city.findMany({ where: { id: { in: ids } }, select: { id: true } });
-      return rows.map((r) => r.id);
+      const rows = await prisma.city.findMany({ where: { id: { in: ids } }, select: { id: true, translations: true } });
+      // REQ-11052: una ciudad de relleno («Ciudad 1234») no cuenta como existente: se vuelve a pedir su nombre.
+      return rows.filter((r) => !esCiudadDeRelleno(r.id, r.translations)).map((r) => r.id);
     },
 
     // REQ-3462: escribe `iso2` cuando la fila lo trae (países propios de un proveedor, REQ-3441);

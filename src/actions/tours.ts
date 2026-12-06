@@ -1,5 +1,6 @@
 'use server';
 
+import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
 import { taxonomyFiltersEnabled } from '@/taxonomy/lib/filters';
 import { loadTourHighlights } from '@/reviews/load';
 import {
@@ -70,7 +71,7 @@ export async function fetchTours(
   const filters: TourFilters = { ...clientFilters, taxonomy, formatos: taxonomy ? clientFilters.formatos ?? [] : [], temas: taxonomy ? clientFilters.temas ?? [] : [], atributos: taxonomy ? clientFilters.atributos ?? [] : [] }; // REQ-1421 / REQ-1422
   try {
     // REQ-032: caché compartida (L1+L2) con single-flight; REQ-029: reintento si D1 está saturada.
-    const list = await cached(cacheKey('tours', { ...filters, ...pagination, v: 'temas-1421' /* REQ-1250: las filas traen el formato del índice; REQ-1421/1422: temas y atributos */ }), POLICY.toursList, async () => {
+    const list = await cached(cacheKey('tours', { ...filters, ...pagination, v: 'temas-1421' /* REQ-1250: las filas traen el formato del índice; REQ-1421/1422: temas y atributos */, orden: isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>) /* REQ-11116 */ }), POLICY.toursList, async () => {
       const result = await withRetry(() => getToursFromCatalog(filters, pagination));
       return JSON.parse(JSON.stringify(serializeDecimals(result)));
     });

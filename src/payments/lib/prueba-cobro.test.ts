@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  urlDePruebaPermitida,
   modoDeSesion,
   solicitudDePrueba,
   esSolicitudDePrueba,
@@ -53,10 +54,28 @@ describe("REQ-11081: prueba automática de cobro en modo de pruebas de Stripe (l
   });
 
   it("REQ-11081: la ruta solo existe con PRUEBA_COBRO_ON=\"true\" y una llave de al menos 24 caracteres", () => {
-    expect(pruebaCobroHabilitada({ PRUEBA_COBRO_ON: "true", PRUEBA_COBRO_TOKEN: "a".repeat(24) })).toBe(true);
+    expect(pruebaCobroHabilitada({ PRUEBA_COBRO_ON: "true", PRUEBA_COBRO_TOKEN: "a".repeat(24), STRIPE_SECRET_KEY: "sk_test_x" })).toBe(true);
     expect(pruebaCobroHabilitada({ PRUEBA_COBRO_ON: "false", PRUEBA_COBRO_TOKEN: "a".repeat(24) })).toBe(false);
     expect(pruebaCobroHabilitada({ PRUEBA_COBRO_ON: "true", PRUEBA_COBRO_TOKEN: "corta" })).toBe(false);
     expect(pruebaCobroHabilitada({ PRUEBA_COBRO_ON: "true" })).toBe(false);
     expect(pruebaCobroHabilitada({})).toBe(false);
+  });
+});
+
+describe("REQ-11089: la prueba de cobro solo corre en modo pruebas y fuera de producción", () => {
+  const base = { PRUEBA_COBRO_ON: "true", PRUEBA_COBRO_TOKEN: "a".repeat(24) };
+  it("REQ-11089: sin llave sk_test_ la ruta no existe (llave en vivo, restringida o ausente)", () => {
+    expect(pruebaCobroHabilitada({ ...base, STRIPE_SECRET_KEY: "sk_test_abc" })).toBe(true);
+    expect(pruebaCobroHabilitada({ ...base, STRIPE_SECRET_KEY: "sk_live_abc" })).toBe(false);
+    expect(pruebaCobroHabilitada({ ...base, STRIPE_SECRET_KEY: "rk_test_abc" })).toBe(false);
+    expect(pruebaCobroHabilitada(base)).toBe(false);
+  });
+  it("REQ-11089: el script rechaza producción y exige https de vista previa", () => {
+    expect(urlDePruebaPermitida("https://travelpuzzle.com.mx")).toBe(false);
+    expect(urlDePruebaPermitida("https://www.travelpuzzle.com.mx/")).toBe(false);
+    expect(urlDePruebaPermitida("https://abc123-travel-puzzle-web.adrianrodvarmxb.workers.dev")).toBe(true);
+    expect(urlDePruebaPermitida("http://abc.workers.dev")).toBe(false);
+    expect(urlDePruebaPermitida("")).toBe(false);
+    expect(urlDePruebaPermitida("no es url")).toBe(false);
   });
 });

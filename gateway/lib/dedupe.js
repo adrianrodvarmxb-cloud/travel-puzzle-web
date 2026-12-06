@@ -1,7 +1,7 @@
 // Evita reservas duplicadas: el mismo intento (token del formulario + mismos datos)
 // se manda a Freetour una sola vez durante 24 h; los repetidos reciben la primera respuesta.
 // Solo se recuerdan las respuestas buenas: un error se puede reintentar.
-// Vive en memoria: si cPanel reinicia la app se olvida (el sitio además bloquea traslapes).
+// REQ-11058: con `store` (archivo, ver dedupe-store.js) las respuestas buenas sobreviven un reinicio de la app.
 import { createHash } from "node:crypto";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -16,8 +16,14 @@ export function bookingKey(p) {
 
 const isOk = (res) => res && res.status >= 200 && res.status < 300;
 
-export function createDedupe({ ttlMs = DAY_MS, max = 5000, now = Date.now } = {}) {
-  const entries = new Map(); // llave → { at, promise }; en orden de llegada
+// REQ-11058
+export function createDedupe({ ttlMs = DAY_MS, max = 5000, now = Date.now, store = null } = {}) {
+  const entries = new Map(); // llave → { at, promise, res? }; en orden de llegada
+  // REQ-11058: al arrancar, lo guardado que sigue vigente.
+  for (const [k, e] of store?.load() ?? []) {
+    if (now() - e.at <= ttlMs && isOk(e.res)) entries.set(k, { at: e.at, promise: Promise.resolve(e.res), res: e.res });
+  }
+  const persist = () => store?.save([...entries].filter(([, e]) => e.res).map(([k, e]) => [k, { at: e.at, res: e.res }]));
 
   function sweep() {
     const t = now();
@@ -41,6 +47,7 @@ export function createDedupe({ ttlMs = DAY_MS, max = 5000, now = Date.now } = {}
       try {
         const res = await promise;
         if (!isOk(res)) entries.delete(key);
+        else if (store) { const e = entries.get(key); if (e) e.res = res; persist(); } // REQ-11058
         return { res, replayed: false };
       } catch (error) {
         entries.delete(key);

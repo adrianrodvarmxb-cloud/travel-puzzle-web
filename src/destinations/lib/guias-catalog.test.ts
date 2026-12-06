@@ -1,6 +1,7 @@
 // REQ-10963: «ciudad con página» para las guías se define por el catálogo, no por el sitemap. npx vitest run src/destinations/lib/guias-catalog.test.ts
 import { describe, expect, it } from "vitest";
 import { calendarCities, cityPagesFromTree, citiesByTours, parseCityPages } from "./guias-catalog";
+import { pendingPriorityCities, priorityProblem } from "./guias-catalog";
 
 const tree = [
   { slug: "es", cities: [
@@ -95,5 +96,27 @@ describe("REQ-10965: proveedores distintos de FREETOUR por ciudad, solo para el 
     expect(prioritizeOtherProviders(orden, pages)).toEqual(["gb/londres", "ar/rosario", "es/sevilla", "fr/paris", "cn/pekin"]);
     // Sin proveedores distintos de FREETOUR en ninguna ciudad, el orden no cambia.
     expect(prioritizeOtherProviders(orden, pages.map((p) => ({ ...p, providerIds: [] })))).toEqual(orden);
+  });
+});
+
+describe("REQ-11115: misma regla de prioridad para el agente y el validador", () => {
+  const pages = [
+    { key: "ar/rosario", path: "/destinos/ar/rosario", tours: 12, indexed: true, providerIds: ["tangol"] },
+    { key: "ar/tigre", path: "/destinos/ar/tigre", tours: 3, indexed: false, providerIds: ["tangol"] },
+    { key: "es/sevilla", path: "/destinos/es/sevilla", tours: 119, indexed: false, providerIds: [] },
+  ];
+  it("REQ-11115: pendientes = ciudades con proveedores distintos de FREETOUR sin guía y fuera de la entrada, en el orden del catálogo", () => {
+    expect(pendingPriorityCities(pages, new Set())).toEqual(["ar/rosario", "ar/tigre"]);
+    expect(pendingPriorityCities(pages, new Set(["ar/rosario"]))).toEqual(["ar/tigre"]);
+    expect(pendingPriorityCities(pages.map((p) => ({ ...p, providerIds: [] })), new Set())).toEqual([]);
+  });
+  it("REQ-11115: una ciudad sin proveedores distintos de FREETOUR tiene problema si hay pendientes; una con ellos nunca", () => {
+    expect(priorityProblem("es/sevilla", pages, new Set())).toMatch(/ar\/rosario, ar\/tigre/);
+    expect(priorityProblem("es/sevilla", pages, new Set(["ar/rosario", "ar/tigre"]))).toBeNull();
+    expect(priorityProblem("ar/tigre", pages, new Set())).toBeNull();
+  });
+  it("REQ-11115: el orden del agente (prioritizeOtherProviders) pone primero justo las que el validador exige", () => {
+    const orden = prioritizeOtherProviders(["es/sevilla", "ar/tigre", "ar/rosario"], pages);
+    expect(orden.slice(0, 2).sort()).toEqual(pendingPriorityCities(pages, new Set()).sort());
   });
 });

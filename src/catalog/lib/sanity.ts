@@ -13,8 +13,12 @@ export type PageResult<T> =
   | { ok: true; tours: T[]; totalPages: number; dropped: number }
   | { ok: false; reason: AbortReason; detail: string };
 
-const isTour = (t: unknown): t is { id: number } =>
-  typeof t === "object" && t !== null && typeof (t as { id?: unknown }).id === "number";
+// REQ-11048: además del id, los campos sin los que `toTourRows` lanza (precio y duración). Un tour sin ellos se descarta y se cuenta.
+const isTour = (t: unknown): t is { id: number } => {
+  if (typeof t !== "object" || t === null) return false;
+  const x = t as { id?: unknown; price?: unknown; length?: unknown };
+  return typeof x.id === "number" && typeof x.price === "object" && x.price !== null && typeof x.length === "string";
+};
 
 /**
  * Valida la respuesta de GET /tours?page=N. Un registro sin id se descarta y se cuenta;
