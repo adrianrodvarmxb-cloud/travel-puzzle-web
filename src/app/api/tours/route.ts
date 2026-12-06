@@ -1,3 +1,4 @@
+import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
 import { NextResponse } from 'next/server';
 import { NextRequest } from 'next/server';
 import { getToursWithFilters, getToursFromCatalog, getToursMetadata } from '@/lib/db/repositories/tour-repository';
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
 
     // Fetch tours with filters and pagination
     // REQ-032: misma caché compartida que la página /tours.
-    const toursData = await cached(cacheKey('api-tours', { ...filters, ...pagination, baseUrl, v: 'tipos-1260' /* REQ-1250 */ }), POLICY.toursList,
+    const toursData = await cached(cacheKey('api-tours', { ...filters, ...pagination, baseUrl, v: 'tipos-1260' /* REQ-1250 */, orden: isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>) /* REQ-11116 */ }), POLICY.toursList,
       async () => JSON.parse(JSON.stringify(await withRetry(() => getToursFromCatalog(filters, pagination, baseUrl)))));
     const metadata = await cached('tours-metadata', POLICY.metadata, () => withRetry(() => getToursMetadata()));
 
