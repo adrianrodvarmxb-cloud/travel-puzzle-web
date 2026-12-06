@@ -78,3 +78,27 @@ describe("REQ-10898: hora de salida y mínimo de personas del viaje llegan a los
     expect(sin.facts.minPax).toBeNull();
   });
 });
+
+// REQ-11086 · Homologación del pedido C3 (PO, 5-12-2026: «debe quedar totalmente homologado»): el punto de encuentro de
+// un viaje de agencia con turnos o temporadas sale como lista por temporada, igual que Tangol. Caso sintético realista
+// (D1 agotado el 5-12; en `imports/` ninguna agencia trae hoy turnos en el punto de encuentro).
+import { meetingView } from "../lib/practical-view";
+describe("REQ-11086: punto de encuentro por temporada en viajes de agencia", () => {
+  it("REQ-11086: instrucciones con temporadas → grupos; sin cambiar el texto del proveedor", () => {
+    const row = { ...base().row, meetingPoints: [{ name: "Muelle turístico de Ushuaia", instructions: "Abril a Septiembre:<br>Turno AM: 09:00 hs<br>Turno PM: 15:00 hs<br><br>Octubre a Marzo:<br>Turno AM: 09:30 hs<br>Turno PM: 15:30 hs" }] };
+    const f = tripToFicha({ ...base(), row });
+    const v = meetingView(f.meeting, f.meetingText ?? null);
+    expect(v?.groups).toEqual([
+      { heading: null, items: ["Muelle turístico de Ushuaia"] },
+      { heading: "Abril a Septiembre", items: ["Turno AM: 09:00 hs", "Turno PM: 15:00 hs"] },
+      { heading: "Octubre a Marzo", items: ["Turno AM: 09:30 hs", "Turno PM: 15:30 hs"] },
+    ]);
+    expect(checkFicha(f).ok).toBe(true);
+  });
+  it("REQ-11086: un punto de una sola línea sigue como hoy (sin grupos)", () => {
+    const row = { ...base().row, meetingPoints: [{ name: "Lobby del hotel", instructions: "" }] };
+    const f = tripToFicha({ ...base(), row });
+    expect(meetingView(f.meeting, f.meetingText ?? null)?.groups).toBeUndefined();
+    expect(f.meeting.title).toBe("Lobby del hotel");
+  });
+});

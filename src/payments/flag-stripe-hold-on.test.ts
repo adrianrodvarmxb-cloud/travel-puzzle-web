@@ -10,7 +10,5 @@ describe("REQ-11129: retención en tarjeta encendida en real", () => {
     expect(wrangler).toMatch(/"STRIPE_HOLD_ENABLED":\s*"true"/);
     expect(wrangler).toMatch(/"STRIPE_ENABLED":\s*"true"/);
   });
-  it("REQ-11129: el carrito sigue apagado hasta su propio PR (REQ-11130)", () => {
-    expect(wrangler).toMatch(/"CART_PAYMENTS_ENABLED":\s*"false"/);
-  });
+  // «El carrito sigue apagado hasta su propio PR» quedó REEMPLAZADA por REQ-11130 (src/payments/flag-cart-payments-on.test.ts).
 });
