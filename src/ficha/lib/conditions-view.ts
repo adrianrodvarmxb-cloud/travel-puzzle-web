@@ -7,7 +7,7 @@
  */
 import type { FichaCancellation, FichaLang } from "./model";
 import { cancellationSummary } from "./cancellation";
-import { withoutOperatorNotes } from "./operator";
+import { operatedByLabel, withoutOperatorNotes } from "./operator"; // REQ-11118
 
 const clean = (items: string[]) => [...new Set(items.map((s) => s.trim()).filter(Boolean))];
 
@@ -78,10 +78,11 @@ export function importantInfoView(notes: string[], operator: string | null, lang
   const n = base.filter((s) => !FINE_PRINT.test(s));
   const op = operator?.trim() || null;
   if (!n.length && !fine.length && !op) return null;
-  return { notes: n, operatorLine: op ? `${OPERATES[lang] ?? OPERATES.es}: ${op}` : null, ...(fine.length ? { fine } : {}) };
+  return { notes: n, operatorLine: op ? operatedByLabel(op, lang) : null /* REQ-11118: antes «Opera en destino: X» (OPERATES) */, ...(fine.length ? { fine } : {}) };
 }
 
-const OPERATES: Record<FichaLang, string> = { es: "Opera en destino", en: "Operated locally by", pt: "Opera no destino", fr: "Opéré sur place par", de: "Vor Ort durchgeführt von", it: "Operato a destinazione da" };
+// Sin uso desde REQ-11118 (operatedByLabel); se conserva por la regla de no borrar código.
+export const OPERATES: Record<FichaLang, string> = { es: "Opera en destino", en: "Operated locally by", pt: "Opera no destino", fr: "Opéré sur place par", de: "Vor Ort durchgeführt von", it: "Operato a destinazione da" };
 
 type Key = "antesDeIr" | "queLlevar" | "requisitos" | "condiciones" | "cancelacion" | "informacion";
 const TEXT: Record<Key, Record<FichaLang, string>> = {

@@ -5,6 +5,8 @@
  * Pura: sin I/O, sin reloj y sin idioma. El dato no cambia (Tour.providerTitle sigue guardando al operador);
  * solo cambia dónde se muestra.
  */
+import { mentionsPlatform } from "@/reviews/lib/platform-mention"; // REQ-11118
+
 export const SELLER_BRAND = "Travel Puzzle";
 
 /**
@@ -50,4 +52,19 @@ const OPERATOR_NOTE = /^\s*(operador\s+local|operado\s+por|opera\s+en\s+destino|
 // REQ-10895
 export function withoutOperatorNotes(notes: readonly string[]): string[] {
   return notes.filter((n) => !OPERATOR_NOTE.test(n));
+}
+
+/**
+ * REQ-11118 (Regla A, PO 5-12-2026): «Operado por {operador}» en tarjetas y fichas de proveedores que no son FREETOUR,
+ * en español e inglés (los otros idiomas, con la misma forma). Reemplaza la redacción «Opera en destino: X» de la
+ * decisión 38 (REQ-10651); el lugar y la regla de una sola mención (REQ-10895) no cambian. Sin nombre, o si el nombre
+ * menciona a FREETOUR, null. Quien llama decide que el proveedor no es FREETOUR (FREETOUR no cambia). Pura.
+ */
+const OPERATED_BY: Record<string, string> = { es: "Operado por", en: "Operated by", pt: "Operado por", fr: "Opéré par", de: "Durchgeführt von", it: "Operato da" };
+
+// REQ-11118
+export function operatedByLabel(operator: string | null | undefined, lang: string): string | null {
+  const n = name(operator);
+  if (!n || mentionsPlatform(n)) return null;
+  return `${OPERATED_BY[lang] ?? OPERATED_BY.es} ${n}`;
 }
