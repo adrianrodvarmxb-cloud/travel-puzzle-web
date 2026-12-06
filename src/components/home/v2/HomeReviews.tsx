@@ -7,7 +7,7 @@ import { nameIn } from '@/home/lib/destinations';
 import type { HomeReview } from '@/home/load';
 import { MobileRail } from './MobileRail';
 
-const LOCALES: Record<string, string> = { en: 'en-US', es: 'es-MX', pt: 'pt-BR', de: 'de-DE', fr: 'fr-FR', it: 'it-IT' };
+import { reviewMonth } from '@/reviews/lib/date';
 
 /** Reseñas reales de 5 ★ de tours distintos; cada una lleva a su tour. */
 const SHOW_SOURCE_LINE = false;
@@ -31,7 +31,7 @@ export function HomeReviews({ reviews, average }: { reviews: HomeReview[]; avera
         </div>
         <MobileRail gridClass="sm:grid-cols-2 lg:col-span-8">
           {reviews.map((r) => {
-            const date = new Date(r.addedAt).toLocaleDateString(LOCALES[language] ?? 'en-US', { year: 'numeric', month: 'long' });
+            const date = reviewMonth(r.addedAt, language) /* REQ-11025 */;
             const body = (
               <>
                 <span className="tracking-[2px] text-[#F5B301]" aria-label={`${r.rate} / 5`}>★★★★★</span>

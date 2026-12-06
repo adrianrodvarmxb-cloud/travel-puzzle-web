@@ -270,6 +270,7 @@ model Review {
 
   @@index([tourExternalId, addedAt])
   @@index([rate])
+  @@index([rate, addedAt]) // REQ-11127
 }
 
 // Control de la caché de reseñas por tour.

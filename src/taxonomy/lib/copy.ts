@@ -30,7 +30,9 @@ export function cityFormatChips(cards: readonly FormatCard[], lang = "es"): { sl
 export function cityIntro(city: string, free: number, tours: readonly FormatCard[]): string {
   const allGuided = tours.every((t) => t.guiaEnPersona !== false);
   // REQ-271: la categoría es «Pieza libre» (PO, 6-11).
-  return `${free} en Pieza libre y ${tours.length} ${allGuided ? "tours con guías locales" : "tours y experiencias"} en ${city}.`;
+  // REQ-11015: sin conteos en 0.
+  const parts = [free > 0 ? `${free} en Pieza libre` : "", tours.length > 0 ? `${tours.length} ${allGuided ? "tours con guías locales" : "tours y experiencias"}` : ""].filter(Boolean);
+  return `${parts.join(" y ")} en ${city}.`;
 }
 
 /** REQ-415: etiquetas de la ficha (el formato; los temas se agregan cuando el PO firme la muestra). REQ-544: más los atributos faceta. */
