@@ -60,3 +60,22 @@ describe('REQ-3318: el borde solo guarda respuestas 200 (el plan gratis no permi
     expect(readFileSync('worker.ts', 'utf8')).not.toMatch(/fetch: handler\.fetch,/);
   });
 });
+
+describe("REQ-11016: sugerencias del buscador en caché", () => {
+  it("REQ-11016: GET /api/search/suggest sin sesión es guardable; el resto de /api sigue fuera", () => {
+    expect(edgeCacheHeader({ method: "GET", pathname: "/api/search/suggest", cookieNames: [] })).toBe(EDGE_CACHE_VALUE);
+    expect(edgeCacheHeader({ method: "GET", pathname: "/api/search/suggest", cookieNames: ["authjs.session-token"] })).toBeNull();
+    expect(edgeCacheHeader({ method: "POST", pathname: "/api/search/suggest", cookieNames: [] })).toBeNull();
+    expect(edgeCacheHeader({ method: "GET", pathname: "/api/search", cookieNames: [] })).toBeNull();
+    expect(edgeCacheHeader({ method: "GET", pathname: "/api/freetour/tours", cookieNames: [] })).toBeNull();
+  });
+});
+
+describe("REQ-11016: la ruta de sugerencias marca su respuesta como guardable", () => {
+  it("REQ-11016: el 200 lleva el encabezado del borde y la respuesta de error no", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/app/api/search/suggest/route.ts", "utf8");
+    expect(src).toMatch(/NextResponse\.json\(body, \{ headers: \{ \[EDGE_CACHE_HEADER\]: EDGE_CACHE_VALUE \} \}\)/);
+    expect(src).toMatch(/return NextResponse\.json\(\{ q, corrected: false, correctedLabel: null, items: \[\] \}\);/);
+  });
+});

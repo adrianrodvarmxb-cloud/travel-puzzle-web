@@ -16,7 +16,11 @@ export function hasSessionCookie(cookieNames: string[]): boolean {
   return cookieNames.some((n) => SESSION_COOKIES.some((s) => n === s || n.startsWith(`${s}.`)));
 }
 
+/** REQ-11016: única ruta de /api guardable (sugerencias del buscador: iguales para todos, 1.2–4.8 s sin caché). */
+const CACHEABLE_API = ['/api/search/suggest'];
+
 function isPrivatePath(pathname: string): boolean {
+  if (CACHEABLE_API.includes(pathname)) return false; // REQ-11016
   return PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
