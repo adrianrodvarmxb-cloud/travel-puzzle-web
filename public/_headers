@@ -13,6 +13,10 @@
 /logo-*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 
+# REQ-11042: imagen para redes (antes max-age=0).
+/og*.jpg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 /maplibre/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 

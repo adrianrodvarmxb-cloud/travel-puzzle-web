@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { buildFieldPatchSql } from "./field-patch";
+import { buildFieldPatchSql, filterRefs } from "./field-patch";
 
 const rows = [
   { ref: "FCH-R1", trip: { minPax: 2, importantInfo: "Lleva pasaporte.\nHabitación triple: es una doble con cama plegable.", titleEs: "No se toca" } },
@@ -28,5 +28,30 @@ describe("REQ-10726 corrección puntual de campos de viajes", () => {
     expect(r.sql.length).toBe(51);
     expect(new Set(r.ids).size).toBe(51);
     expect(r.sql.every((s) => s.startsWith(`UPDATE "Trip" SET "minPax"=2,"importantInfo"='`))).toBe(true);
+  });
+});
+
+describe("REQ-11106 cambio del «desde» de un viaje ya publicado (R2 de Fantástica China a USD 1,548)", () => {
+  const opts = [{ id: "v0", name: "Tour regular", mode: "group", adult: 1548, child: null, infant: null, childAgeMin: 3, childAgeMax: 11 }];
+  it("REQ-11106: «options» se escribe como JSON y arrastra «priceFrom» (el mínimo de las opciones), sin tocar nada más", () => {
+    const r = buildFieldPatchSql([{ ref: "FCH-R2", trip: { options: opts, titleEs: "No se toca" } }], "FCH", ["options"], "ag-fch");
+    expect(r.ids).toEqual(["fch-fch-r2"]);
+    expect(r.sql[0]).toBe(`UPDATE "Trip" SET "options"='${JSON.stringify(opts)}',"priceFrom"=1548 WHERE "id"='fch-fch-r2' AND "agencyId"='ag-fch';`);
+    expect(r.sql[0]).not.toMatch(/titleEs|status|availability/);
+  });
+  it("REQ-11106: rechaza opciones sin precio de adulto", () => {
+    expect(() => buildFieldPatchSql([{ ref: "X", trip: { options: [{ id: "v0", adult: null }] } }], "FCH", ["options"], "ag-fch")).toThrow(/sin precio/);
+    expect(() => buildFieldPatchSql([{ ref: "X", trip: { options: "nada" } }], "FCH", ["options"], "ag-fch")).toThrow(/sin precio/);
+  });
+  it("REQ-11106: el filtro de referencias deja solo las pedidas y falla si una no existe en el archivo", () => {
+    const b = JSON.parse(readFileSync("imports/fantasticachina-2027.json", "utf8")) as { agency: { id: string; initials: string }; trips: { ref: string; trip: Record<string, unknown> }[] };
+    expect(filterRefs(b.trips, "").length).toBe(51);
+    const solo = filterRefs(b.trips, " FCH-R2 ");
+    expect(solo.map((t) => t.ref)).toEqual(["FCH-R2"]);
+    expect(() => filterRefs(b.trips, "FCH-R2,FCH-NO")).toThrow(/FCH-NO/);
+    const r = buildFieldPatchSql(solo, b.agency.initials, ["options"], b.agency.id);
+    expect(r.sql).toHaveLength(1);
+    expect(r.sql[0]).toContain(`"priceFrom"=1548 WHERE "id"='fch-fch-r2' AND "agencyId"='ag-fch';`);
+    expect(r.sql[0]).toContain(`"adult":1548`);
   });
 });
