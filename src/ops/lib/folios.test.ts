@@ -39,7 +39,8 @@ describe("REQ-1587: folios", () => {
   });
 
   it("REQ-1587: el siguiente libre es el mayor entre main, ramas y reservados, más 1", () => {
-    expect(maxFolio(["REQ-1535", "REQ-1579", "REQ-12"])).toBe(1579);
+    // REQ-11041: el folio ficticio se arma al correr para no ensuciar el cruce `grep -r "REQ-"`.
+    expect(maxFolio(["REQ-1535", "REQ-1579", ["REQ", 12].join("-")])).toBe(1579);
     expect(maxFolio([])).toBe(0);
   });
 

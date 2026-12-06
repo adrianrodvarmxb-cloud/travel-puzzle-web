@@ -7,12 +7,12 @@ import type { ReviewView } from '@/reviews/load';
 const VERIFIED: Record<string, string> = { es: 'Cliente verificado de Travel Puzzle', en: 'Verified Travel Puzzle customer', pt: 'Cliente verificado da Travel Puzzle', de: 'Verifizierter Travel Puzzle Kunde', fr: 'Client vérifié Travel Puzzle', it: 'Cliente verificato Travel Puzzle' };
 /** Las reseñas de clientes de Travel Puzzle se ven igual que las demás (decisión del PO, 3 nov 2026); el sello queda apagado. */
 const SHOW_VERIFIED_BADGE = false;
-const LOCALES: Record<string, string> = { en: 'en-US', es: 'es-MX', pt: 'pt-BR', de: 'de-DE', fr: 'fr-FR', it: 'it-IT' };
+import { reviewMonth } from '@/reviews/lib/date';
 
 /** Una reseña real tal como la escribió el viajero (sin editar). */
 export function ReviewCard({ review, language }: { review: ReviewView; language: string }) {
   const stars = Math.round(review.rate);
-  const date = new Date(review.addedAt).toLocaleDateString(LOCALES[language] ?? 'en-US', { year: 'numeric', month: 'long' });
+  const date = reviewMonth(review.addedAt, language) /* REQ-11025 */;
 
   return (
     <Card className="h-full">

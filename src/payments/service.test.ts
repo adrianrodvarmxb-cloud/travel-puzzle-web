@@ -253,6 +253,33 @@ describe("retención al solicitar (REQ-3482)", () => {
     expect(d.sendCustomer).not.toHaveBeenCalled();
     expect(d.setRequestStatus).not.toHaveBeenCalled();
   });
+  it("REQ-10566: con afterHeld, tras los correos de la retención se pide la reserva con la ref de la solicitud", async () => {
+    const order: string[] = [];
+    const d = whDeps({
+      sendCustomer: vi.fn(async () => { order.push("cliente"); return "m"; }),
+      sendTeam: vi.fn(async () => { order.push("equipo"); return "m"; }),
+      afterHeld: vi.fn(async () => { order.push("reserva"); }),
+    });
+    expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
+    expect(d.afterHeld).toHaveBeenCalledWith(request.ref);
+    expect(order).toEqual(["cliente", "equipo", "reserva"]);
+  });
+  it("REQ-10566: si la reserva tras la retención truena, el aviso sigue «held» (Stripe no reintenta en bucle)", async () => {
+    const d = whDeps({ afterHeld: vi.fn(async () => { throw new Error("pasarela caída"); }) });
+    expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
+    expect(d.sendCustomer).toHaveBeenCalledTimes(1);
+  });
+  it("REQ-10566: aviso repetido no pide la reserva otra vez", async () => {
+    const d = whDeps({ markHeld: vi.fn(async () => null), afterHeld: vi.fn(async () => undefined) });
+    expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("duplicate");
+    expect(d.afterHeld).not.toHaveBeenCalled();
+  });
+  it("REQ-10566: el pago normal (no retenido) nunca pide la reserva de Tangol", async () => {
+    const paid = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_p", payment_status: "paid", amount_total: 150000, currency: "mxn", payment_intent: "pi_p", metadata: { payment_id: "pay_p" } } } });
+    const d = whDeps({ markPaid: vi.fn(async () => held), afterHeld: vi.fn(async () => undefined) });
+    expect(await handleStripeWebhook(paid, "sig", d)).toBe("paid");
+    expect(d.afterHeld).not.toHaveBeenCalled();
+  });
   it("REQ-3482: sin markHeld (retención sin conectar) el aviso se ignora y no toca nada", async () => {
     const d = whDeps({ markHeld: undefined });
     expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("ignored");
