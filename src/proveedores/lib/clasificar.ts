@@ -19,3 +19,15 @@ export function direccionesRebotadas(texto: string, conocidas: string[]): string
   const t = texto.toLowerCase();
   return conocidas.map((x) => x.toLowerCase()).filter((x) => t.includes(x));
 }
+
+// REQ-11022: el servidor que recibió el correo marcó SPF, DKIM o DMARC como fallidos (sin encabezado no se juzga).
+export function autenticacionFallida(encabezados?: Record<string, string>): boolean {
+  const ar = Object.entries(encabezados ?? {}).filter(([k]) => k.toLowerCase() === "authentication-results").map(([, v]) => String(v).toLowerCase()).join(";");
+  return /\b(spf=(soft)?fail|dkim=fail|dmarc=fail)\b/.test(ar);
+}
+
+// REQ-11022: Message-ID al que responde el correo, si lo trae.
+export function respondeA(encabezados?: Record<string, string>): string | null {
+  const v = Object.entries(encabezados ?? {}).find(([k]) => k.toLowerCase() === "in-reply-to")?.[1];
+  return v ? String(v).trim() : null;
+}
