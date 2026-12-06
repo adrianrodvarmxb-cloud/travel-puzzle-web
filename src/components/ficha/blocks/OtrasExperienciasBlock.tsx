@@ -1,6 +1,6 @@
-import { imgLoading, transformedSrc } from '@/perf/lib/image';
 import type { OtherExperiencesBlockView } from '@/ficha/lib/cross-sell-view';
 import { LocalPrice } from '../panel/LocalPrice';
+import { CardImage } from '@/components/ui/CardImage'; // REQ-11013
 
 /**
  * REQ-10847 · Bloque 20 «Otras experiencias en la ciudad» de la ficha única: tarjetas ya mezcladas 60/40 y con tope
@@ -19,7 +19,7 @@ export function OtrasExperienciasBlock({ view }: { view: OtherExperiencesBlockVi
                         <a href={c.href} data-experiencia className="block h-full overflow-hidden rounded-xl border border-white/10 bg-white/5 text-white hover:border-white/30">
                             {c.imageUrl && (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={transformedSrc(c.imageUrl, 640)} alt="" {...imgLoading(false)} className="h-36 w-full object-cover" />
+                                <CardImage src={c.imageUrl} alt="" className="h-36 w-full object-cover" />
                             )}
                             <span className="block p-4">
                                 <span className="block font-semibold">{c.title}</span>

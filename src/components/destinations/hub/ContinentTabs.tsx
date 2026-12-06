@@ -7,6 +7,7 @@ import type { HubGroup } from '@/destinations/lib/destinos-hub';
 import { hubCopy } from '@/destinations/lib/hub-copy';
 import { experiencesCount } from '@/tours/lib/catalog-name';
 import { formatCount } from '@/home/lib/format';
+import { CardImage, TILE_SIZES } from '@/components/ui/CardImage'; // REQ-11013
 
 /**
  * REQ-3476 (gate C): pestañas por continente con foto por país. Todas las pestañas van en el HTML servido
@@ -40,8 +41,7 @@ export function ContinentTabs({ lang, groups }: { lang: string; groups: HubGroup
                             <li key={x.href}>
                                 <Link href={x.href} className="group block overflow-hidden rounded-2xl border border-white/10 bg-[#121D45] transition-colors hover:border-[#008DFF]/60">
                                     <div className="relative aspect-[4/3] overflow-hidden bg-[linear-gradient(135deg,#16245A,#0E1A40)]">
-                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        {x.image && <img src={x.image} alt={x.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
+                                        {x.image && <CardImage src={x.image} alt={x.name} sizes={TILE_SIZES} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
                                     </div>
                                     <div className="px-4 py-3">
                                         <p className="font-display text-base font-semibold text-white">{x.name}</p>

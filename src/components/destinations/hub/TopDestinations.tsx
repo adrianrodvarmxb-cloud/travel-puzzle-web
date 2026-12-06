@@ -3,6 +3,7 @@ import { destinosHubCopy } from '@/destinations/lib/destinos-hub-copy';
 import type { HubCity } from '@/destinations/lib/destinos-hub';
 import { experiencesCount } from '@/tours/lib/catalog-name';
 import { formatCount } from '@/home/lib/format';
+import { CardImage, TILE_SIZES } from '@/components/ui/CardImage'; // REQ-11013
 
 /** REQ-3475 (gate B): las 8 ciudades del inicio, en mosaico con foto; la primera grande. */
 export function TopDestinations({ lang, cities }: { lang: string; cities: HubCity[] }) {
@@ -18,8 +19,7 @@ export function TopDestinations({ lang, cities }: { lang: string; cities: HubCit
                     return (
                         <li key={d.href} className={big ? 'col-span-2 md:row-span-2' : ''}>
                             <Link href={d.href} className={`group relative block h-full overflow-hidden rounded-2xl bg-[#121D45] ${big ? 'aspect-[4/3] md:aspect-auto' : 'aspect-square md:aspect-auto'}`}>
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={d.image} alt={d.name} loading={k < 2 ? 'eager' : 'lazy'} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                <CardImage src={d.image} alt={d.name} sizes={TILE_SIZES} priority={k < 2} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                                 <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(10,19,48,0.92))]" />
                                 <div className="absolute inset-x-4 bottom-4">
                                     <p className="font-data text-[10px] uppercase tracking-[0.2em] text-[#EAF54F]">{d.country}</p>

@@ -2,13 +2,14 @@
 import Link from '@/components/i18n/LocalizedLink';
 import type { TripCopy } from '@/trips/lib/copy';
 import type { TripCard } from '@/trips/public-load';
+import { CardImage } from '@/components/ui/CardImage'; // REQ-11013
 
 /** Tarjeta de viaje propio o de agencia (en /tours va marcada, gate L). */
 export function OwnTripCard({ trip, c, lang, marked = false }: { trip: TripCard; c: TripCopy; lang: string; marked?: boolean }) {
     return (
         <Link href={trip.path} className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#EAF54F]/40 bg-[#121D45] text-white transition-transform duration-300 hover:-translate-y-1">
             <div className="relative aspect-[16/10] bg-[#1B2A5E]">
-                {trip.image && <img src={trip.image} alt={trip.title} loading="lazy" className="h-full w-full object-cover" />}
+                {trip.image && <CardImage src={trip.image} alt={trip.title} className="h-full w-full object-cover" />}
                 {marked && <span className="font-data absolute left-3 top-3 rounded-md bg-[#EAF54F] px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[#0A1330]">{c.recommended}</span>}
                 <span className="font-data absolute bottom-3 left-3 rounded-md bg-[#0A1330]/75 px-2 py-0.5 text-[10px] uppercase tracking-[0.15em] text-[#7CC4FF]">{c.kinds[trip.kind]}</span>
             </div>
