@@ -1,7 +1,7 @@
 'use client';
 
 import { upcomingEvents } from '@/tours/lib/upcoming';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/lib/language-context';
 import { ChevronLeftIcon, ChevronRightIcon, ClockIcon } from '@/assets/svg';
@@ -22,7 +22,10 @@ export function TourAvailabilityCalendar({ events, tourId }: TourAvailabilityCal
 
     // Group events and get available dates
     // REQ-016: sin horarios pasados (Freetour también los devuelve).
-    const upcoming = useMemo(() => upcomingEvents(events, Date.now()), [events]);
+    // REQ-11007 (INC-001): la hora se toma después de montar, nunca al pintar (servidor y navegador pintan igual).
+    const [now, setNow] = useState<number | null>(null);
+    useEffect(() => setNow(Date.now()), [events]);
+    const upcoming = useMemo(() => (now === null ? [] : upcomingEvents(events, now)), [events, now]);
     const { eventsByDate, availableDates } = useEventsGrouping(upcoming);
 
     // Handle date selection with localStorage
