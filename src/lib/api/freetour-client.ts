@@ -96,6 +96,8 @@ export class FreeTourClient {
   private accessToken: string | null = null;
   private tokenExpiresAt: Date | null = null;
   private authenticating: Promise<void> | null = null;
+  /** REQ-11056: tras un login fallido no se reintenta hasta esta hora (muchos intentos bloquean la cuenta, regla E4). */
+  private loginBloqueadoHasta = 0;
 
   private validateEnvironmentVariables(): void {
     if (!process.env.FREETOUR_EMAIL || !process.env.FREETOUR_PASSWORD) {
@@ -105,11 +107,13 @@ export class FreeTourClient {
     }
   }
 
+  // REQ-11056
   async authenticate(): Promise<void> {
     this.validateEnvironmentVariables();
+    if (Date.now() < this.loginBloqueadoHasta) throw new Error('FreeTour auth: espera un minuto antes de reintentar el login');
 
     console.log('[FreeTourClient] Authenticating...');
-    const response = await fetch(`${this.baseURL}/login`, {
+    const response = await fetchConLimite(`${this.baseURL}/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -121,6 +125,7 @@ export class FreeTourClient {
     if (!response.ok) {
       const errorText = await response.text();
       console.error('[FreeTourClient] Auth error response:', errorText);
+      this.loginBloqueadoHasta = Date.now() + 60_000; // REQ-11056
       throw new Error(`FreeTour auth failed: ${response.status} ${response.statusText} - ${errorText}`);
     }
 
@@ -174,7 +179,7 @@ export class FreeTourClient {
       throw new Error('FreeTour authentication failed: No access token available');
     }
 
-    const response = await fetch(`${this.baseURL}/tours?page=${page}`, {
+    const response = await fetchConLimite(`${this.baseURL}/tours?page=${page}`, {
       headers: {
         'Authorization': `Bearer ${this.accessToken}`,
         'Content-Type': 'application/json',
@@ -195,7 +200,7 @@ export class FreeTourClient {
       throw new Error('FreeTour authentication failed: No access token available');
     }
 
-    const response = await fetch(`${this.baseURL}/tours/${tourId}`, {
+    const response = await fetchConLimite(`${this.baseURL}/tours/${tourId}`, {
       headers: {
         'Authorization': `Bearer ${this.accessToken}`,
         'Content-Type': 'application/json',
@@ -215,7 +220,7 @@ export class FreeTourClient {
         }
 
         // Retry the request once
-        const retryResponse = await fetch(`${this.baseURL}/tours/${tourId}`, {
+        const retryResponse = await fetchConLimite(`${this.baseURL}/tours/${tourId}`, {
           headers: {
             'Authorization': `Bearer ${this.accessToken}`,
             'Content-Type': 'application/json',
@@ -246,7 +251,7 @@ export class FreeTourClient {
       throw new Error('FreeTour authentication failed: No access token available');
     }
 
-    const response = await fetch(`${this.baseURL}/countries`, {
+    const response = await fetchConLimite(`${this.baseURL}/countries`, {
       headers: {
         'Authorization': `Bearer ${this.accessToken}`,
         'Content-Type': 'application/json',
@@ -267,7 +272,7 @@ export class FreeTourClient {
       throw new Error('FreeTour authentication failed: No access token available');
     }
 
-    const response = await fetch(`${this.baseURL}/cities/${countryId}?haveActive=1`, {
+    const response = await fetchConLimite(`${this.baseURL}/cities/${countryId}?haveActive=1`, {
       headers: {
         'Authorization': `Bearer ${this.accessToken}`,
         'Content-Type': 'application/json',

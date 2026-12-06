@@ -33,6 +33,9 @@ export function withVersion(baseUrl: string, version: ApiVersion): string {
   return baseUrl.replace(/\/v\.2\.\d+$/, `/v.${version}`);
 }
 
+/** REQ-11046: tope de cada llamada del sync (una petición colgada ya no deja el paso abierto). */
+export const FREETOUR_TIMEOUT_MS = 30_000;
+
 // El token dura 1 hora; se renueva a los 50 minutos.
 const TOKEN_TTL_MS = 50 * 60 * 1000;
 
@@ -54,6 +57,17 @@ export function createFreetourApi({ config, fetch: fetchImpl, now = Date.now, to
     return body;
   }
 
+  /** REQ-11046: tope de tiempo; si vence (o falla la red) es status 0 para que `planRetry` reintente con espera. */
+  // REQ-11046
+  async function call(url: string, init: RequestInit, isLogin = false): Promise<Response> {
+    try {
+      return await fetchImpl(url, { ...init, signal: AbortSignal.timeout(FREETOUR_TIMEOUT_MS) });
+    } catch (e) {
+      const name = (e as { name?: string })?.name;
+      throw new FreetourError(name === "TimeoutError" || name === "AbortError" ? "FREETOUR no respondió a tiempo" : `Error de red: ${(e as Error)?.message ?? e}`, 0, null, null, isLogin);
+    }
+  }
+
   async function login(): Promise<string> {
     if (token && now() < expiresAt) return token;
     // REQ-11047: primero el token guardado por otro tick, si le quedan más de 5 min; si el almacén falla, se sigue.
@@ -65,11 +79,11 @@ export function createFreetourApi({ config, fetch: fetchImpl, now = Date.now, to
         return token;
       }
     }
-    const res = await fetchImpl(`${config.baseUrl}/login`, {
+    const res = await call(`${config.baseUrl}/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: config.email, password: config.password }),
-    });
+    }, true);
     const body = await parse(res, true);
     token = body.data.token.accessToken as string;
     expiresAt = now() + TOKEN_TTL_MS;
@@ -79,7 +93,7 @@ export function createFreetourApi({ config, fetch: fetchImpl, now = Date.now, to
 
   async function request(method: "GET" | "POST", path: string, payload?: unknown, version: ApiVersion = "2.0") {
     const accessToken = await login();
-    const res = await fetchImpl(`${withVersion(config.baseUrl, version)}${path}`, {
+    const res = await call(`${withVersion(config.baseUrl, version)}${path}`, {
       method,
       headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
       body: payload === undefined ? undefined : JSON.stringify(payload),

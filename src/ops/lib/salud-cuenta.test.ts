@@ -69,3 +69,28 @@ describe("REQ-11095: workflow horario de salud de la cuenta", () => {
     expect(wf).not.toMatch(/\b52\d{10}\b/);
   });
 });
+
+describe("REQ-11095: el script del chequeo arranca en el runner (tsx compila a CJS)", () => {
+  it("REQ-11095: sin variables de Cloudflare sale con código 2 antes de tocar ninguna API", async () => {
+    const { spawnSync } = await import("node:child_process");
+    const env = { ...process.env, CLOUDFLARE_API_TOKEN: "", CLOUDFLARE_ACCOUNT_ID: "", D1_DATABASE_ID: "" };
+    const r = spawnSync(process.execPath, ["node_modules/tsx/dist/cli.mjs", "src/scripts/salud-cuenta.ts"], { env, encoding: "utf8" });
+    expect(r.stderr).not.toMatch(/Top-level await/);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain("Faltan");
+  }, 60_000);
+});
+
+describe("REQ-11121: alerta al 50 % de lo incluido de KV (gate C del plan de KV)", () => {
+  const sano = { r2: { ok: true }, d1: { ok: true }, lecturasD1Hoy: 1, sitio: { status: 200 } };
+  it("REQ-11121: lecturas o escrituras del mes en o sobre el 50 % de lo incluido avisan; debajo no", () => {
+    expect(evaluarSaludCuenta({ ...sano, kvMes: { lecturas: 4_999_999, escrituras: 499_999 } })).toEqual([]);
+    const l = evaluarSaludCuenta({ ...sano, kvMes: { lecturas: 5_000_000, escrituras: 0 } });
+    expect(l.map((a) => a.causa)).toEqual(["kv-uso"]);
+    expect(l[0].evidencia).toMatch(/5,000,000.*10,000,000/);
+    expect(evaluarSaludCuenta({ ...sano, kvMes: { lecturas: 0, escrituras: 500_000 } }).map((a) => a.causa)).toEqual(["kv-uso"]);
+  });
+  it("REQ-11121: uso desconocido (la analítica falló) no inventa alerta", () => {
+    expect(evaluarSaludCuenta({ ...sano, kvMes: null })).toEqual([]);
+  });
+});

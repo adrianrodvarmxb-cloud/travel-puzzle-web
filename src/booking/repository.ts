@@ -46,8 +46,10 @@ export function createBookingRepo(prisma: PrismaClient) {
     async listPendingPayments() {
       return prisma.freetourBooking.findMany({ where: { paymentStatus: "pending" }, select: PAYMENT_SELECT, take: 100 });
     },
+    /** REQ-11057: escritura condicional; devuelve si cambió algo (dos avisos simultáneos no notifican dos veces). */
     async setStatus(refNumber: string, status: string) {
-      await prisma.freetourBooking.update({ where: { refNumber }, data: { status } });
+      const r = await prisma.freetourBooking.updateMany({ where: { refNumber, status: { not: status } }, data: { status } });
+      return r.count > 0;
     },
     /** Reservas activas con el tour entre dos instantes ("YYYY-MM-DD HH:MM:SS" UTC). */
     async listActiveBetween(fromUtc: string, toUtc: string) {

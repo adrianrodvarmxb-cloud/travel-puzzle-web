@@ -10,6 +10,7 @@
 // @ts-ignore: lo genera `opennextjs-cloudflare build` (puede no existir aún)
 import { default as handler } from "./.open-next/worker.js";
 import { serveWithCache, type PageCache } from "./src/perf/worker-cache";
+import { enVentanaBigBus } from "./src/octo/lib/sync-window";
 
 interface Env {
   CRON_SECRET?: string;
@@ -88,9 +89,9 @@ export default {
       ctx.waitUntil(handler.fetch(retenciones, env, ctx).then(async (res: Response) => console.log(`[cron] retenciones → ${res.status} ${await res.text()}`)));
     }
 
-    // REQ-3416: una vez al día (12:20 UTC), catálogo de Big Bus por Ventrata OCTO. La ruta no hace nada mientras
-    // BIGBUS_OCTO_ENABLED no sea "true".
-    if (now.getUTCHours() === 12 && now.getUTCMinutes() === 20) {
+    // REQ-3416: una vez al día, catálogo de Big Bus por Ventrata OCTO. La ruta no hace nada mientras
+    // BIGBUS_OCTO_ENABLED no sea "true". REQ-11051: ventana 12:20–12:50 UTC cada 10 min; la ruta corre hasta que sale bien.
+    if (enVentanaBigBus(now)) {
       const bigbus = new Request("https://internal/api/cron/bigbus-sync", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
       ctx.waitUntil(handler.fetch(bigbus, env, ctx).then(async (res: Response) => console.log(`[cron] bigbus-sync → ${res.status} ${await res.text()}`)));
     }
