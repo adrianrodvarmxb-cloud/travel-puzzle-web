@@ -15,6 +15,7 @@ import { policySummary, policyText, type CancellationPolicy } from "@/trips/lib/
 import { tripCopy } from "@/trips/lib/copy";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { infoDepartureTime } from "@/trips/lib/trip-facts";
+import { multilineText } from "../lib/meeting-groups";
 
 export const TRIP_PROVIDER = "propios";
 /** Formatos de taxonomía que viven en la sección Traslados (decisión 1). */
@@ -81,6 +82,11 @@ export function tripToFicha(i: TripInput): FichaModel {
     .filter((d) => d.text);
   const first = Array.isArray(r.meetingPoints) ? (r.meetingPoints as RawMeeting[])[0] : undefined;
   const meetingTitle = first ? [first.name, first.instructions].filter((x): x is string => typeof x === "string" && x.trim() !== "").map(htmlToText).join(" · ") || null : null;
+  // REQ-11086 (homologación del pedido C3): nombre e instrucciones de los puntos de encuentro con sus renglones, para que
+  // turnos o temporadas salgan como lista por temporada (`meetingGroups`), igual que Tangol; el texto no cambia.
+  const meetingText = multilineText((Array.isArray(r.meetingPoints) ? (r.meetingPoints as RawMeeting[]) : [])
+    .map((m) => [m.name, m.instructions].filter((x): x is string => typeof x === "string" && x.trim() !== "").join("\n"))
+    .filter(Boolean).join("\n\n"));
   const ages = options.length ? (r.options as RawOption[]).find((o) => typeof o.childAgeMin === "number" && typeof o.childAgeMax === "number") : undefined;
 
   return {
@@ -110,6 +116,7 @@ export function tripToFicha(i: TripInput): FichaModel {
     meeting: i.map?.kind === "exact" ? { kind: "exact", lat: i.map.lat, lng: i.map.lng, title: meetingTitle }
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }
       : { kind: "none", title: meetingTitle },
+    meetingText, // REQ-11086
     price: typeof r.priceFrom === "number" && r.priceFrom > 0 ? { amount: r.priceFrom, currency: r.currency, per: "person" } : null,
     options: options.length > 1 ? options : [],
     whatToBring: htmlToLines(r.whatToBring),
