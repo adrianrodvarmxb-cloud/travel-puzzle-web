@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
-import Image from 'next/image';
+import React, { useEffect, useState } from 'react';
+import { whenIdle } from '@/perf/lib/idle';
+import { LOGO_POSTER, LOGO_VIDEO } from '@/perf/lib/logo';
 
 type LogoSize = 'sm' | 'md' | 'lg' | 'xl' | number;
 type LogoShape = 'square' | 'circle' | 'faded';
@@ -26,32 +27,48 @@ const shapeStyles: Record<LogoShape, string> = {
   faded: 'rounded-lg opacity-70 blur-[0.5px]',
 };
 
-export const Logo = ({ 
-  size = 'md', 
-  shape = 'square', 
+/** REQ-11060: primero el cuadro final (≈ 2 KB) y, con el navegador libre, el video animado de ≤ 40 KB. */
+function useLogoAnimado(): boolean {
+  const [animado, setAnimado] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let vivo = true;
+    void whenIdle().then(() => { if (vivo) setAnimado(true); });
+    return () => { vivo = false; };
+  }, []);
+  return animado;
+}
+
+export const Logo = ({
+  size = 'md',
+  shape = 'square',
   className = '',
   alt = 'Travel Puzzle Logo'
 }: LogoProps) => {
-  // Determine pixel size
   const pixelSize = typeof size === 'number' ? size : sizeMap[size];
-  
-  // Get shape classes
   const shapeClass = shapeStyles[shape];
-  
+  const animado = useLogoAnimado();
+
   return (
-    <div 
+    <div
       className={`relative overflow-hidden ${shapeClass} ${className}`}
       style={{ width: pixelSize, height: pixelSize }}
     >
-      <Image
-        src="/brand/logo-animado-128.webp"
-        alt={alt}
-        fill
-        sizes={`${pixelSize}px`}
-        className="object-cover"
-        unoptimized // REQ-1563 (gate A): mismo logo animado en WebP de 178 KB; sin preload (antes GIF de 6.4 MB precargado)
-      />
+      {animado ? (
+        <video
+          src={LOGO_VIDEO}
+          poster={LOGO_POSTER}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-label={alt}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={LOGO_POSTER} alt={alt} width={pixelSize} height={pixelSize} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      )}
     </div>
   );
 };
-

@@ -9,6 +9,7 @@ import type { HomeTour } from '@/home/load';
 import { TravelerFavoriteBadge } from '@/components/tours/TravelerFavoriteBadge';
 import { HomeCarousel } from './HomeCarousel';
 import { fromHomeTour } from '@/tours/lib/card-sources';
+import { CardImage } from '@/components/ui/CardImage'; // REQ-11013
 
 export type PriceLabels = Record<string, { main: string; approx: string | null }>;
 
@@ -39,7 +40,7 @@ export function HomeTourCard({ t, language, c, priceLabel }: { t: HomeTour; lang
     <Link href={`/tours/${t.id}`} className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121D45] text-white transition-transform duration-300 hover:-translate-y-1">
       <div className="relative aspect-[16/10] bg-[#1B2A5E]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={t.image} alt={title} loading="lazy" className="h-full w-full object-cover" />
+        <CardImage src={t.image} alt={title} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="h-full w-full object-cover" />
         {t.isFree && (
           <span className="font-data absolute right-3 top-3 rounded-md border border-free bg-[#0A1330]/70 px-2 py-0.5 text-[10px] uppercase tracking-[0.15em] text-free">{c.freeBadge}</span>
         )}
