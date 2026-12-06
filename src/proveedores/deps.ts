@@ -21,7 +21,7 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   const repo = createProveedoresRepo(db);
   const contacto = createContactoRepo(db); // REQ-3430: lista compartida con la revisión cada 6 h
   const enviar = async (c: Correo) => {
-    const id = await sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: c.from, to: c.to[0], subject: c.subject, text: c.text, html: "", cc: c.cc, replyTo: "comercial@travelpuzzle.com.mx", ...(c.inReplyTo && { headers: { "In-Reply-To": c.inReplyTo, References: c.inReplyTo } }) });
+    const id = await sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: c.from, to: c.to[0], subject: c.subject, text: c.text, html: "", cc: c.cc, replyTo: "comercial@travelpuzzle.com.mx", idempotencyKey: c.idempotencyKey, ...(c.inReplyTo && { headers: { "In-Reply-To": c.inReplyTo, References: c.inReplyTo } }) });
     return `<${id}@resend.dev>`;
   };
   const subir = (ruta: string, contenido: Uint8Array, tipo: string) =>

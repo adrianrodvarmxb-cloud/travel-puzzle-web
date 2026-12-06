@@ -32,9 +32,9 @@ describe("Bloques 13, 14 y 15 de la ficha única", () => {
     expect(sin).toContain("Cómo funciona tu reserva");
   });
 
-  it("REQ-10833: «Opera en destino» discreto; sin notas ni operador no pinta", () => {
+  it("REQ-10833: «Operado por» discreto (REQ-11118); sin notas ni operador no pinta", () => {
     const out = r(createElement(InfoImportanteBlock, { view: importantInfoView(f.notes, f.operator, f.lang), heading: conditionsText("informacion", "es") }));
-    expect(out).toContain("Opera en destino: Operador de ejemplo");
+    expect(out).toContain("Operado por Operador de ejemplo" /* REQ-11118 */);
     expect(r(createElement(InfoImportanteBlock, { view: importantInfoView([], null, "es"), heading: "x" }))).toBe("");
   });
 });

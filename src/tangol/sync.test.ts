@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { runTangolSyncStep, cityTranslations, type TangolReadApi, type TangolSyncRepo } from "./sync";
+import { TangolError } from "./api";
 import type { TangolSyncState } from "./lib/sync-plan";
 import type { ExistingCity } from "./lib/cities";
 import { parseTourRates, type TangolTour } from "./lib/schemas";
@@ -344,5 +345,30 @@ describe("REQ-10528: el detalle se pide con GetTourDetailsList (la lista nunca t
     const r = await api.getTourDetailsList({ tourIds: [9], languageCode: "0", currency: "USD" });
     expect(r).toHaveLength(1);
     expect(JSON.stringify(llamadas[0])).toContain("getTourDetailsList");
+  });
+});
+
+describe("REQ-11049: una falla pasajera de tarifas no oculta tours de Tangol", () => {
+  it("REQ-11049: si la tarifa falla por tiempo o 5xx, se reintenta una vez y el tour se escribe", async () => {
+    let intentos = 0;
+    const api = fakeApi({ getTourRates: async ({ tourId }) => { if (Number(tourId) === 1234 && intentos++ === 0) throw new TangolError("Pasarela respondió 502", 502); return tarifas(Number(tourId)); } });
+    const report = await correr({ api, esperar: async () => undefined });
+    expect(intentos).toBe(2);
+    expect(report.conteo).toMatchObject({ escritos: 2 });
+  });
+  it("REQ-11049: un 4xx no se reintenta", async () => {
+    let intentos = 0;
+    const api = fakeApi({ getTourRates: async ({ tourId }) => { if (Number(tourId) === 1234) { intentos++; throw new TangolError("no existe", 404); } return tarifas(Number(tourId)); } });
+    await correr({ api, esperar: async () => undefined });
+    expect(intentos).toBe(1);
+  });
+  it("REQ-11049: si la tarifa sigue fallando, el tour cuenta como visto (no avanza a oculto) aunque no se reescriba", async () => {
+    const { repo, guardado } = spyRepo();
+    const vistos: number[][] = [];
+    repo.marcarVistos = async (ids) => { vistos.push([...ids]); };
+    const api = fakeApi({ getTourRates: async ({ tourId }) => { if (Number(tourId) === 1234) throw new TangolError("timeout", 0); return tarifas(Number(tourId)); } });
+    await correr({ api, ensayo: false, esperar: async () => undefined }, repo);
+    expect(vistos).toEqual([[1234]]);
+    expect(guardado.length).toBeGreaterThan(0);
   });
 });

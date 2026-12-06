@@ -9,7 +9,7 @@
  */
 import { bookingSteps } from "@/trips/lib/booking-steps";
 import type { TransferCardView } from "@/trips/lib/transfer-card";
-import { blocksFor, type BlockContext, type BlockId } from "./blocks";
+import { blocksFor, FREETOUR_PROVIDER, type BlockContext, type BlockId } from "./blocks";
 import { briefHeading, briefParts, briefText } from "./brief-view";
 import {
   faqBlockView, milaBlockView, reviewsBlockView,
@@ -130,7 +130,10 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
   const { f, flags } = i;
   const lang = f.lang;
   const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency }); // REQ-10879
-  const conditions = conditionsView(f.cancellation, lang, bookingSteps(lang, { cardHold: flags.cardHold }));
+  // REQ-11079: en FREETOUR la reserva va por calendario en vivo y cobra el proveedor (D5, D6): los pasos de solicitud,
+  // confirmación en 48 h y liga de Stripe no aplican; el panel explica su cobro y la cancelación sale aquí igual.
+  const steps = bookingSteps(lang, { cardHold: flags.cardHold });
+  const conditions = conditionsView(f.cancellation, lang, f.provider === FREETOUR_PROVIDER ? { ...steps, steps: [] } : steps);
   return {
     migas: { items: fichaCrumbs({ country: f.country, city: f.city, title: f.title, lang }) },
     galeria: { layout: galleryLayout(f.gallery), title: f.title },

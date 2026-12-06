@@ -1,3 +1,5 @@
+import { cityToursSection } from '@/destinations/lib/catalog'; // REQ-11116
+import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
 import { ToursByFormat } from '@/components/destinations/ToursByFormat';
 import { cityFormatChips, cityIntro, taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
 import { cityFreeIntro, freeSectionTitle } from '@/destinations/lib/pieza-libre-copy';
@@ -54,7 +56,8 @@ export default async function CityPage({ params }: Props) {
     const groups = hubModel(DEFAULT_REGISTRY, { whatsapp: contactFromEnv(env).whatsapp, citiesByEntry: Object.fromEntries(requestCities) });
     const transport = cityTransportCards(groups, city.name, trasladosMode(env) !== 'hidden');
     // REQ-172: el transporte (Big Bus…) no es un tour: city.ownTrips ya no lo trae; va en Traslados.
-    const tours = [...city.paidTours, ...city.ownTrips];
+    // REQ-11116 (Regla A): con ORDEN_NO_FREETOUR_PRIMERO, en esta sección lo no FREETOUR primero (viajes incluidos).
+    const tours = cityToursSection(city, isOrdenNoFreetourPrimero(env));
     // REQ-170: tipo de cambio para el «aprox. MXN» de las tarjetas de pago; si falla, solo EUR.
     const rates = city.paidTours.length ? await loadFx().catch(() => null) : null;
     // T5 (REQ-414, REQ-416): chips de formato e intro sin prometer «guías locales» a lo autoguiado, tras TAXONOMY_LABELS_ENABLED.

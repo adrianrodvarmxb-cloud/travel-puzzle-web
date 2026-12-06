@@ -184,6 +184,7 @@ export function validarCarga(carga: Partial<Record<string, Pregunta[]>>, directo
     if (actual && actual !== "[]") motivos.push(`${id}: ya tiene preguntas cargadas; no se pisan`);
     const sinRevision = motivoSinRevision(id, revisiones[id]); // REQ-10850
     if (sinRevision) motivos.push(sinRevision);
+    if ((PUBLICADOS_G5 as readonly string[]).includes(id)) motivos.push(...motivosReformuladas(id as PublicadoG5, revisiones[id])); // REQ-11123
     for (const pr of lista) if (!sinMontos(pr.es) || !sinMontos(pr.en)) motivos.push(`${pr.id}: trae un monto, porcentaje, cuenta o dato fiscal`);
   }
   return motivos;
@@ -205,31 +206,107 @@ export interface RevisionCompleta {
   contestadas: number; // preguntas quitadas porque ya estaban contestadas
   /** id de la pregunta quitada → dónde está la respuesta (correo, documento o expediente, con fecha). */
   quitadas: Record<string, string>;
+  /**
+   * REQ-11123: id de la pregunta que sigue abierta → su texto reducido a solo lo que falta, con la fuente de lo que ya se
+   * contestó. La lista inicial no se toca (es el historial de lo que se pidió); lo que se carga es la versión reformulada.
+   */
+  reformuladas?: Record<string, { es: string; en: string; fuente: string }>;
 }
 
 // REQ-10850: se llena proveedor por proveedor al terminar su revisión; null = sin revisar = no se carga.
 export const REVISIONES: Record<PublicadoG5, RevisionCompleta | null> = {
-  // 21-11-2026: hilo principal (27 correos, 16 sep a 11 nov), acuerdo enviado el 11 nov sin respuesta, casos de Trade Support y recibos; sin correos nuevos desde el 11 nov. Las 5 siguen abiertas.
-  "big-bus-tours": { fecha: "2026-11-21", hilos: 4, adjuntos: true, contrato: true, expediente: "proveedores/big-bus-expediente-2026-11-18.md", contestadas: 0, quitadas: {} },
-  // 21-11-2026: hilo principal (3 al 13 nov), comunicado del IVA y sus términos y condiciones de noviembre 2023 (PDF leído completo); acuerdo enviado el 11 nov, en revisión con su representante legal.
-  "destino-colombia": {
-    fecha: "2026-11-21", hilos: 2, adjuntos: true, contrato: true, expediente: "proveedores/destino-colombia-expediente-2026-11-17.md", contestadas: 2,
+  // REQ-11123, 06-12-2026: 4 hilos con mensajes posteriores al 21-11 leídos completos (principal: 25 nov y 1 dic nuestros, 26 nov
+  // Rosie, 4 dic Tony Wong; casos 751038 y 754661 de Trade Support). El 4 dic Tony contestó los 8 puntos; sus adjuntos son solo
+  // imágenes de firma: el «Global Trade Agreement» que dice adjuntar no llegó. Sin cambios en `legal/vigente/` (Big Bus no tiene ahí).
+  "big-bus-tours": {
+    fecha: "2026-12-06", hilos: 6, adjuntos: true, contrato: true, expediente: "proveedores/big-bus-expediente-2026-11-18.md", contestadas: 2,
     quitadas: {
-      "destino-colombia:01": "Términos y condiciones (nov 2023, adjunto del 6 nov): tours y traslados con menos de 48 h, 100 %; hoteles según cada hotel, informado al confirmar; no hay política fija por circuito",
-      "destino-colombia:03": "Términos y condiciones (nov 2023): todas las reservas se prepagan en USD en las fechas de la liquidación; correo del 6 nov: pago total antes del ingreso",
+      "big-bus-tours:03": "Correo de Tony Wong del 4 dic 2026, punto 4: Big Bus aprueba el uso de todas las fotos y logos que entregue directamente al revendedor (sitio incluido)",
+      "big-bus-tours:05": "Correo de Tony Wong del 4 dic 2026, punto 7: número de IVA de Big Bus Tours Limited y firmante Tony Wong (Head of Sales, Americas); domicilio de oficinas en la firma de Rosie (Londres)",
+    },
+    reformuladas: {
+      "big-bus-tours:01": {
+        es: "Cómo se hace un cambio de fecha de una reserva de la plataforma de socios, y cómo se tramita el reembolso cuando se cancela a tiempo (sus términos de la plataforma dicen que el socio no reembolsa directamente).",
+        en: "How to change the date of a partner platform booking, and how the refund is handled when it is cancelled in time (your platform terms say the partner cannot refund directly).",
+        fuente: "Tony Wong, 4 dic 2026, punto 1: cancelación con reembolso total hasta 24 horas en todos los productos; falta el cambio de fecha y el trámite del reembolso",
+      },
+      "big-bus-tours:02": {
+        es: "El volumen mínimo de ventas para calificar a la cuenta a crédito con facturación mensual, y si el pago sigue siendo con tarjeta cuando reservemos por la API de Ventrata.",
+        en: "The minimum sales volume to qualify for a credit account with monthly billing, and whether payment is still by card once we book through the Ventrata API.",
+        fuente: "Tony Wong, 4 dic 2026, punto 3: hoy tarjeta en la plataforma; transferencia solo con cuenta a crédito mensual si se califica",
+      },
+      "big-bus-tours:04": {
+        es: "Reenviarnos el Big Bus Global Trade Agreement, que no llegó adjunto a su correo del 4 de diciembre, y sus comentarios a nuestro acuerdo de intermediación; nuestra idea es incluir el suyo como anexo del nuestro.",
+        en: "Please resend the Big Bus Global Trade Agreement, which was not attached to your email of 4 December, and your comments on our intermediation agreement; our idea is to include yours as an annex to ours.",
+        fuente: "Tony Wong, 4 dic 2026, punto 5: dice adjuntar el Global Trade Agreement (el correo no lo trae) y pregunta si se firman ambos o el suyo como anexo",
+      },
     },
   },
-  // 21-11-2026: hilo único (12 correos, 24 ago a 19 nov), Condiciones generales 2027 y 15 tarifarios; acuerdo v2 enviado el 16 nov y v4 en el Proyecto.
+  // REQ-11123, 06-12-2026: desde el 21-11 solo llegaron boletines de marketing@ (23 y 25 nov, 1 y 3 dic). El del 23 nov,
+  // «Colombia 2027: conoce nuestros circuitos», trae 20 enlaces a sus «Circuitos por Colombia 2027» con «tarifas netas en USD»
+  // que pueden contestar la pregunta 02 (tarifas para compras después del 15 dic 2026), pero el proxy de la nube no abre esos
+  // enlaces (URL demasiado larga). Sin leerlos la revisión no está completa: NO SE CARGA hasta que alguien los abra (REQ-10850).
+  // REQ-11128, 06-12-2026: se abrieron los 21 enlaces del boletín «Colombia 2027: conoce nuestros circuitos» (23 nov,
+  // marketing@): son los PDF de los circuitos PC 010–PC 030, «Actualizado Nov 17/26», con tarifas netas USD Ene–Dic 2026 y
+  // Ene–Dic 2027 (no se copian aquí). Su enlace «Ver Términos y Condiciones aquí» (destinocolombia.com/page/terminos-y-condiciones)
+  // responde 404. Ningún hilo trae comentarios al acuerdo.
+  "destino-colombia": {
+    fecha: "2026-12-06", hilos: 6, adjuntos: true, contrato: true, expediente: "proveedores/destino-colombia-expediente-2026-11-17.md", contestadas: 3,
+    quitadas: {
+      "destino-colombia:01": "Términos y condiciones (nov 2023, adjunto del 6 nov): tours y traslados con menos de 48 h, 100 %; hoteles según cada hotel, informado al confirmar; no hay política fija por circuito",
+      "destino-colombia:02": "Boletín «Colombia 2027: conoce nuestros circuitos» (23 nov 2026): los 21 PDF Circuitos por Colombia 2027, actualizados el 17 nov 2026, traen tarifas de enero a diciembre de 2027",
+      "destino-colombia:03": "Términos y condiciones (nov 2023): todas las reservas se prepagan en USD en las fechas de la liquidación; correo del 6 nov: pago total antes del ingreso",
+    },
+    reformuladas: {
+      "destino-colombia:04": {
+        es: "Sus términos y condiciones vigentes: el enlace «Ver Términos y Condiciones aquí» de los circuitos 2027 responde 404; ¿nos los pueden enviar, marcando lo que cambió frente a la versión de 2023?",
+        en: "Your current terms and conditions: the «Ver Términos y Condiciones aquí» link in the 2027 circuits returns a 404; could you send them, marking what changed from the 2023 version?",
+        fuente: "Boletín del 23 nov 2026: los 21 PDF enlazan a destinocolombia.com/page/terminos-y-condiciones, que responde 404 (revisado el 6 dic 2026)",
+      },
+    },
+  },
+  // REQ-11123, 06-12-2026: hilo del acuerdo v3 (26 nov nuestro, 27 nov Priya, 2 dic RNT nuestro, 2 dic Priya con licencia,
+  // constitución, GST, PAN y póliza, revisados el 3 dic; la imagen de la cuenta no se copia). Priya pasa el acuerdo a firma; no
+  // mandó fotos, montos de Navidad ni el documento del firmante. Contrato vigente: v3 ES/EN, solo cambió el RNT de la Parte A.
   "exotic-escapes": {
-    fecha: "2026-11-21", hilos: 1, adjuntos: true, contrato: true, expediente: "proveedores/exotic-escapes-expediente-2026-11-15.md", contestadas: 3,
+    fecha: "2026-12-06", hilos: 2, adjuntos: true, contrato: true, expediente: "proveedores/exotic-escapes-expediente-2026-11-15.md", contestadas: 3,
     quitadas: {
       "exotic-escapes:01": "Correo de Priya Chauhan del 19 nov 2026: emite Exotic o su proveedor autorizado y asiste con cambios o reembolsos según la aerolínea",
       "exotic-escapes:02": "Correo de Priya Chauhan del 19 nov 2026: Sri Lanka tiene la misma cancelación que India; la de agencias ya está en sus Condiciones generales 2027",
       "exotic-escapes:04": "Correo de Priya Chauhan del 19 nov 2026: acepta la cláusula 8.2",
     },
+    reformuladas: {
+      "exotic-escapes:03": {
+        es: "Los suplementos de Navidad y Año Nuevo y las cenas obligatorias por destino y hotel (quedaron de enviarlos al confirmarlos con sus proveedores), y las fechas del Festival de Kandy 2027.",
+        en: "The Christmas and New Year supplements and compulsory dinners by destination and hotel (you offered to send them once confirmed with your suppliers), and the dates of the Kandy Festival 2027.",
+        fuente: "Priya Chauhan, 19 nov 2026, punto 4: los suplementos dependen de destino, hotel y fecha y los mandan al confirmarlos; no llegaron al 6 dic; Kandy sin respuesta",
+      },
+      "exotic-escapes:05": {
+        es: "El enlace con las fotos que nos ofrecieron por WeTransfer y su permiso por escrito para usarlas con crédito a Exotic Escapes (cláusula 6.1), y el nombre, cargo y documento de facultades de quien firmará el acuerdo.",
+        en: "The link to the photos you offered via WeTransfer and your written permission to use them with credit to Exotic Escapes (clause 6.1), and the name, title and proof of authority of the person who will sign the agreement.",
+        fuente: "Priya Chauhan, 2 dic 2026: licencia de operador, constitución, GST, PAN y póliza recibidos (datos legales y Anexo 2 cubiertos); fotos y firmante siguen sin llegar",
+      },
+    },
   },
-  // 21-11-2026: hilo del programa de verano 2027 (4 a 6 nov), hilo de la v2 (11 y 16 nov, nuestros), aviso de cancelación del 22 oct con su hoja de cálculo y programas de verano e invierno (leídos), T&C B2B 2026.
-  "extime-travel": { fecha: "2026-11-21", hilos: 4, adjuntos: true, contrato: true, expediente: "proveedores/extime-expediente-2026-11-15.md", contestadas: 0, quitadas: {} },
+  // REQ-11123, 06-12-2026: hilo del programa 2027 V2 (23 nov dos de Amandine; 25 nov, 1 y 2 dic nuestros; 4 dic Amandine con la 49B de
+  // invierno, la hoja de cancelación y el acuerdo de depósito y crédito, leídos el 5 dic) e hilo nuevo con Palisis (4 dic). Contrato
+  // vigente: v3, solo cambió el RNT. Extime no ha comentado el acuerdo.
+  "extime-travel": {
+    fecha: "2026-12-06", hilos: 5, adjuntos: true, contrato: true, expediente: "proveedores/extime-expediente-2026-11-15.md", contestadas: 4,
+    quitadas: {
+      "extime-travel:01": "Correo de Amandine del 4 dic 2026: fotos de los 20 productos por enlaces de SwissTransfer, autorizadas con el crédito «© Extime Travel»",
+      "extime-travel:02": "Correo de Amandine del 23 nov 2026: los 46 productos son actividades sin guía, por eso no indican idioma; sus agentes hablan inglés y español",
+      "extime-travel:03": "Correo de Amandine del 4 dic 2026: los dos programas de 5 días están vigentes; 5D4N incluye alojamiento y 5D no",
+      "extime-travel:04": "Correos de Amandine del 23 nov (propuso fechas) y del 4 dic 2026: sin problema en seguir por correo; la llamada ya no se pide",
+    },
+    reformuladas: {
+      "extime-travel:05": {
+        es: "Sus comentarios al acuerdo de intermediación v3 que les enviamos el 25 de noviembre (con el registro de turismo actualizado el 2 de diciembre), o su conformidad para pasarlo a firma con Pierre Dubernet.",
+        en: "Your comments on the v3 intermediation agreement we sent on 25 November (with the tourism registry updated on 2 December), or your approval to move it to signature with Pierre Dubernet.",
+        fuente: "Amandine, 4 dic 2026: firmante Pierre Dubernet, secretario general; no comenta el acuerdo",
+      },
+    },
+  },
   // 21-11-2026: los 5 hilos (2026-2027 y temporadas anteriores), tarifarios 2027-2028 leídos (condiciones completas) y acuerdo v2 con control de cambios; respuestas del 12, 17 y 19 nov.
   "fantastica-china": {
     fecha: "2026-11-21", hilos: 5, adjuntos: true, contrato: true, expediente: "proveedores/fantastica-china-expediente-2026-11-15.md", contestadas: 5,
@@ -241,24 +318,34 @@ export const REVISIONES: Record<PublicadoG5, RevisionCompleta | null> = {
       "fantastica-china:05": "Fotos autorizadas con crédito el 4 nov 2026; razón social dada por Zhou Fan el 17 y 19 nov; los datos legales completos llegan con la firma del acuerdo (Anexo 2), ya pedida",
     },
   },
-  // 26-11-2026, revisión PARCIAL (sigue bloqueada por `adjuntos: false`): los 4 hilos con centralincaworldtravel@ (3 de
-  // presentación de 2024-2025 sin respuesta y el hilo «Seguimiento a nuestra reunión» con 8 correos, 24 jul 2024 y 3 a 9 nov 2026),
-  // sin correos de incaworldperu@/incaworldtravel@ ni del dominio; leídos los 4 programas PDF compartidos por Drive (Descubriendo
-  // el Perú 9D, Maravilla del Perú 12D/11N, Misterios 11D/10N y Ruta del Sur) y la constancia GERCETUR (datos legales); anexo
-  // `legal/anexo-acuerdo-inca-world-peru-2026-11.md` revisado (acuerdo NO enviado: ningún correo lo lleva). Lo que falta leer es el
-  // tarifario B2B 2026-2027 (PDF de 23 MB del 4 nov): Gmail no lo entrega por API arriba de 12 MB y no está en Drive; César dice
-  // que sus condiciones de reserva, pago, modificación y cancelación van ahí. Hasta leerlo, no se carga nada (REQ-10850).
+  // REQ-11123, 06-12-2026: revisión COMPLETA. Tarifario B2B 2026-2027 leído completo desde Drive (12 secciones: presentación,
+  // información, Lima, Cusco, Machu Picchu, Puno, Arequipa, Paracas/Ica/Nazca, Chachapoyas, suplementos, programas y términos B2B);
+  // sin correos nuevos de Inca World desde el 9 nov (búsqueda del 6 dic por sus tres cuentas y el nombre). Sin acuerdo propio
+  // (aceptaron por correo el resumen de publicación del 4 nov). Las tarifas netas no se copian aquí ni al expediente.
   "inca-world-peru": {
-    fecha: "2026-11-26", hilos: 4, adjuntos: false, contrato: true, expediente: "proveedores/inca-world-peru-expediente-2026-11-26.md", contestadas: 3,
+    fecha: "2026-12-06", hilos: 4, adjuntos: true, contrato: true, expediente: "proveedores/inca-world-expediente-2026-11-17.md", contestadas: 3,
     quitadas: {
-      "inca-world-peru:01": "Correo de César Pilares del 5 nov 2026, punto 4: no hay penalidad fija de 61 a 31 días; entradas a Machu Picchu y otros ingresos no reembolsables una vez comprados, boletos de tren según el operador ferroviario, los demás servicios según los proveedores y los gastos incurridos, hoteles con política especial se informan al confirmar",
+      "inca-world-peru:01": "Correo de César Pilares del 5 nov 2026, punto 4: no hay penalidad fija de 61 a 31 días; entradas a Machu Picchu y otros ingresos no reembolsables una vez comprados, boletos de tren según el operador ferroviario, los demás servicios según los proveedores y los gastos incurridos, hoteles con política especial se informan al confirmar. El tarifario (T&C B2B, cláusula 8) tampoco trae ese tramo",
       "inca-world-peru:02": "Correo de César Pilares del 5 nov 2026, puntos 1, 2 y 6: vigencia 1 ene a 31 dic 2027; precio por persona en doble desde 2 pasajeros, hotel 3 estrellas, sencilla al mismo valor que la doble; los productos sin tarifa (MP-04 a MP-06, CUS-TR11/TR12, ICA-01, PROG-TRK-05 y suplementos) se cotizan caso por caso",
       "inca-world-peru:04": "Correo de César Pilares del 5 nov 2026, punto 7 (reservas: centralincaworldtravel@gmail.com; emergencias 24/7 el teléfono que ya tenemos) y del 9 nov 2026 (fotos oficiales por tour y por destino enviadas en «inca world peru.rar» por Drive; REQ-1524)",
     },
+    reformuladas: {
+      "inca-world-peru:03": {
+        es: "La anticipación mínima para reservar los servicios que no son Machu Picchu ni Huayna Picchu (en sus programas vemos 10 y 60 días según el caso), y la duración vigente de «Siguiendo la Ruta del Sur»: el tarifario y el itinerario dicen 8 días y 7 noches, y su correo del 5 de noviembre dice 9 días y 8 noches.",
+        en: "The minimum booking lead time for services other than Machu Picchu and Huayna Picchu (your programmes show 10 and 60 days depending on the case), and the current duration of «Siguiendo la Ruta del Sur»: the rate sheet and the itinerary say 8 days and 7 nights, while your email of 5 November says 9 days and 8 nights.",
+        fuente: "Tarifario B2B 2026-2027, «Información del tarifario» y T&C 11: Machu Picchu 3 meses y Huayna Picchu 7 meses; sección Programas: «Descubriendo el Perú» 9D/8N (la duración corregida queda contestada) y «Siguiendo la Ruta del Sur» 8D/7N, distinto del correo del 5 nov",
+      },
+      "inca-world-peru:05": {
+        es: "Si tienen API, portal de agencias o un listado en Excel de sus servicios; la forma de pago ya la tenemos en su tarifario.",
+        en: "Whether you have an API, an agency portal or an Excel listing of your services; we already have the payment terms from your rate sheet.",
+        fuente: "Tarifario B2B 2026-2027, T&C 6: agencias nuevas en prepago, plazos y condiciones al confirmar cada reserva, transferencia bancaria o enlace de pago con tarjeta",
+      },
+    },
   },
-  // 21-11-2026: hilo único «COTIZACION» (2024 y 4 a 6 nov 2026), T&C 2026 y tarifarios 2027 de Kuala Lumpur y Singapur leídos; sin acuerdo enviado.
+  // REQ-11123, 06-12-2026: sin correos nuevos desde el 21-11 (búsqueda por dominio y nombre: ningún hilo); sin acuerdo en
+  // `legal/vigente/`. Las 3 preguntas siguen abiertas tal cual.
   "turismo-asiatico": {
-    fecha: "2026-11-21", hilos: 1, adjuntos: true, contrato: true, expediente: "proveedores/turismo-asiatico-expediente-2026-11-18.md", contestadas: 2,
+    fecha: "2026-12-06", hilos: 1, adjuntos: true, contrato: true, expediente: "proveedores/turismo-asiatico-expediente-2026-11-18.md", contestadas: 2,
     quitadas: {
       "turismo-asiatico:03": "Correo de Sergi del 5 nov 2026: llegadas los miércoles a Kuala Lumpur y los domingos a Singapur; no venden vuelos internos",
       "turismo-asiatico:05": "T&C 2026 y firma de Sergi: razón social, número de empresa y licencia; fotos: no autorizan, recomiendan banco de imágenes (5 nov 2026); el acuerdo lo enviamos nosotros",
@@ -267,9 +354,25 @@ export const REVISIONES: Record<PublicadoG5, RevisionCompleta | null> = {
 };
 
 // REQ-10850: lo que de verdad falta preguntar: la lista inicial menos lo que la revisión encontró contestado.
+// REQ-11123: y lo que sigue abierto, reformulado a solo lo que falta.
 export function preguntasPorCargar(id: PublicadoG5, revisiones: Partial<Record<string, RevisionCompleta | null>> = REVISIONES): Pregunta[] {
   const quitadas = revisiones[id]?.quitadas ?? {};
-  return PREGUNTAS_INICIALES[id].filter((pr) => !(pr.id in quitadas));
+  const reformuladas = revisiones[id]?.reformuladas ?? {};
+  return PREGUNTAS_INICIALES[id]
+    .filter((pr) => !(pr.id in quitadas))
+    .map((pr) => (reformuladas[pr.id] ? { ...pr, es: reformuladas[pr.id].es, en: reformuladas[pr.id].en } : pr));
+}
+
+/** REQ-11123: una reformulación debe ser de una pregunta que existe, que no se quitó, con fuente y sin montos. Vacío = ok. */
+export function motivosReformuladas(id: PublicadoG5, r: RevisionCompleta | null | undefined): string[] {
+  const motivos: string[] = [];
+  for (const [q, v] of Object.entries(r?.reformuladas ?? {})) {
+    if (!PREGUNTAS_INICIALES[id].some((p) => p.id === q)) motivos.push(`${q}: reformulada pero no existe`);
+    if (r && q in r.quitadas) motivos.push(`${q}: reformulada y quitada a la vez`);
+    if (!v.fuente.trim()) motivos.push(`${q}: reformulada sin fuente`);
+    if (!sinMontos(v.es) || !sinMontos(v.en)) motivos.push(`${q}: la reformulación trae un monto, porcentaje, cuenta o dato fiscal`);
+  }
+  return motivos;
 }
 
 // REQ-10850

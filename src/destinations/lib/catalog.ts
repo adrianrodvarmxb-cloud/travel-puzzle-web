@@ -9,6 +9,7 @@
  * - Indexación: cityMeetsRule + la gracia de 14 días con el estado guardado (REQ-089/090/091); solo cuentan los tours
  *   indexables (REQ-1200) y la guía propia indexa por sí sola (REQ-1201).
  */
+import { nonFreetourFirst } from "@/tours/lib/orden-origen"; // REQ-11116
 import { cityName } from "./dry-run";
 import { countryIso2, countryTranslations } from "./ids";
 import { cityHasPage, cityMeetsRule, countryIndexable, nextCityIndexState } from "./indexing";
@@ -267,7 +268,7 @@ export function destinationTree({ countries, cities, tours, trips, now, taxonomy
 /** ¿El viaje propio es de esta ciudad? País ISO-2 y nombre de ciudad (sin acentos ni mayúsculas, en cualquier idioma). */
 // REQ-1575: exportada para que el mapa use la misma regla que /destinos.
 export function tripInCity(trip: Pick<TripRow, "countries" | "cities">, iso2: string, cityTranslations: unknown): boolean {
-  return tripCityMatch(trip, iso2, cityTranslations) > 0;
+  return tripPlaceMatch(trip, iso2, cityTranslations) > 0; // REQ-11132
 }
 
 /** REQ-1606: 2 = nombre exacto (o sin la nota entre paréntesis), 1 = coincide sin la última palabra, 0 = no es de la ciudad. */
@@ -281,6 +282,29 @@ export function tripCityMatch(trip: Pick<TripRow, "countries" | "cities">, iso2:
   if (trip.cities.some((n) => cityNames.has(fold(n)) || cityNames.has(bare(n)))) return 2;
   return trip.cities.some((n) => !!lessLast(n) && cityNames.has(lessLast(n))) ? 1 : 0;
 }
+
+/**
+ * REQ-11132: dónde se MUESTRA un viaje propio. Igual que `tripCityMatch` (REQ-1606) y, si no hay coincidencia, un lugar
+ * sin página en /destinos cuenta (débil, 1) para la ciudad más cercana que sí la tiene (`NEAREST_CITY`). Solo para
+ * ubicar viajes (árbol, mapa, ficha); el cruce de ciudades de proveedores y la cobertura de agencias (REQ-3375/3402)
+ * siguen con el nombre literal de `tripCityMatch`.
+ */
+export function tripPlaceMatch(trip: Pick<TripRow, "countries" | "cities">, iso2: string, cityTranslations: unknown): 0 | 1 | 2 {
+  const literal = tripCityMatch(trip, iso2, cityTranslations);
+  if (literal > 0) return literal;
+  const nearest = NEAREST_CITY[iso2.toUpperCase()] ?? {};
+  const near = trip.cities.map((n) => nearest[fold(n.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " "))]).filter((x): x is string => !!x);
+  return near.length && tripCityMatch({ countries: trip.countries, cities: near }, iso2, cityTranslations) > 0 ? 1 : 0;
+}
+
+/**
+ * REQ-11132 (PO, 6-12-2026, «Ciudad más cercana»): lugares sin página en /destinos → la ciudad más cercana con página,
+ * por país ISO-2 y con nombres ya plegados (sin acentos, minúsculas). Regla del dominio, para todos los proveedores
+ * (REQ-10709). Si un lugar llega a tener página propia, se quita de aquí.
+ */
+export const NEAREST_CITY: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  PE: { callao: "lima", "el callao": "lima", "la punta": "lima", ollantaytambo: "cusco", "valle sagrado": "cusco", "valle sagrado de los incas": "cusco", urubamba: "cusco", chachapoyas: "chiclayo", kuelap: "chiclayo" },
+};
 
 // REQ-092 (gate 4): a qué ciudad de /destinos entra un viaje propio.
 // REQ-1349: su URL canónica = la ciudad de INICIO (la primera del viaje que tenga página), no el orden de la base;
@@ -308,3 +332,24 @@ export function findCity(tree: CountryNode[], pais: string, ciudad: string): { c
 export const allTours = (city: CityNode) => [...city.freeTours, ...city.paidTours, ...city.ownTrips, ...city.transportTrips];
 /** REQ-1262: todo lo que tiene ficha en la ciudad (lo listado y las experiencias en línea). */
 export const fichaTours = (city: CityNode) => [...allTours(city), ...(city.onlineTours ?? [])];
+
+/**
+ * REQ-11116 (Regla A, ORDEN_NO_FREETOUR_PRIMERO): dentro de cada ciudad, en cada lista (libres y de pago), primero los
+ * tours de proveedores que no son FREETOUR; cada grupo conserva su orden por reseñas. No muta el árbol (viene de caché).
+ */
+// REQ-11116
+export function nonFreetourFirstTree(tree: CountryNode[]): CountryNode[] {
+  const order = (xs: TourCardModel[]) => nonFreetourFirst(xs, (t) => ({ providerId: t.providerId, kind: t.kind }));
+  return tree.map((c) => ({ ...c, cities: c.cities.map((ci) => ({ ...ci, freeTours: order(ci.freeTours), paidTours: order(ci.paidTours) })) }));
+}
+
+/**
+ * REQ-11116 (Regla A): la sección «Tours» de la ciudad junta los tours de pago y los viajes propios o de agencia. Con
+ * ORDEN_NO_FREETOUR_PRIMERO, dentro de esa sección van primero los que no son FREETOUR (los viajes también); cada grupo
+ * conserva su orden. Apagada, como antes: tours de pago y después los viajes. Pura.
+ */
+// REQ-11116
+export function cityToursSection(city: Pick<CityNode, "paidTours" | "ownTrips">, orden: boolean): TourCardModel[] {
+  const all = [...city.paidTours, ...city.ownTrips];
+  return orden ? nonFreetourFirst(all, (t) => ({ providerId: t.providerId, kind: t.kind })) : all;
+}

@@ -11,12 +11,18 @@ export function publicTourId(raw: string | undefined | null): string | null {
 }
 
 /** Campos de `TourAPI` que usa la ficha (`transformFTTourToUITour`); lo demás del proveedor se descarta. */
+// REQ-11091: también los objetos anidados se filtran (z.object descarta llaves desconocidas) y no sale `providerPhone`.
+const zLang = z.object({ en: z.string().nullish(), es: z.string().nullish(), pt: z.string().nullish(), de: z.string().nullish(), fr: z.string().nullish(), it: z.string().nullish() });
 const zTour = z.object({
-  id: z.number(), updatedAt: z.string().nullish(), title: z.unknown(), brief: z.unknown(), description: z.unknown(),
-  providerTitle: z.string().nullish(), providerPhone: z.string().nullish(), URL: z.string().nullish(), URLs: z.unknown(),
-  price: z.unknown(), length: z.string().nullish(), meetingPoint: z.unknown(), cityId: z.number().nullish(), countryId: z.number().nullish(),
-  includes: z.unknown(), POIs: z.unknown(), titleImageURL: z.string().nullish(), categoryId: z.number().nullish(),
-  images: z.unknown(), videoURL: z.string().nullish(), rating: z.number().nullish(), reviewsNumber: z.number().nullish(),
+  id: z.number(), updatedAt: z.string().nullish(), title: zLang.nullish(), brief: zLang.nullish(), description: zLang.nullish(),
+  providerTitle: z.string().nullish(), URL: z.string().nullish(), URLs: zLang.nullish(),
+  price: z.object({ value: z.number().nullish(), currency: z.string().nullish() }).nullish(), length: z.string().nullish(),
+  meetingPoint: z.object({ title: z.string().nullish(), coordinates: z.string().nullish(), googlePlaceId: z.string().nullish() }).nullish(),
+  cityId: z.number().nullish(), countryId: z.number().nullish(), includes: z.array(z.string()).nullish(),
+  POIs: z.array(z.object({ id: z.number().nullish(), title: z.string().nullish(), googlePlaceId: z.string().nullish() })).nullish(),
+  titleImageURL: z.string().nullish(), categoryId: z.number().nullish(),
+  images: z.array(z.object({ id: z.number().nullish(), URL: z.string() })).nullish(), videoURL: z.string().nullish(),
+  rating: z.number().nullish(), reviewsNumber: z.number().nullish(),
 });
 
 // REQ-11006

@@ -4,7 +4,7 @@ import { signIn } from 'next-auth/react';
 import { inputCls, primaryBtn, ghostBtn } from './styles';
 
 /** REQ-1599: entrar sin contraseña (enlace al correo) o con Google. */
-export function AccountSignIn() {
+export function AccountSignIn({ returnTo = '/mi-cuenta/reservas' }: { returnTo?: string }) {
     const [busy, setBusy] = useState(false);
     const [sentTo, setSentTo] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -14,7 +14,7 @@ export function AccountSignIn() {
         setBusy(true);
         setError(null);
         const email = String(new FormData(e.currentTarget).get('email') ?? '').trim();
-        const res = await fetch('/api/cuenta/enlace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) }).catch(() => null);
+        const res = await fetch('/api/cuenta/enlace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, volver: returnTo }) }).catch(() => null);
         setBusy(false);
         if (!res?.ok) return setError('Escribe un correo válido.');
         setSentTo(email);
@@ -39,7 +39,7 @@ export function AccountSignIn() {
                 {error && <p className="text-sm text-[#FF8A73]">{error}</p>}
             </form>
             <div className="border-t border-white/10 pt-6">
-                <button type="button" onClick={() => signIn('google', { callbackUrl: '/mi-cuenta/reservas' })} className={ghostBtn}>Entrar con Google</button>
+                <button type="button" onClick={() => signIn('google', { callbackUrl: returnTo })} className={ghostBtn}>Entrar con Google</button>
             </div>
             <p className="text-xs text-[#7F8FBF]">Sin contraseñas. Al entrar aceptas el <a href="/privacidad" className="underline">aviso de privacidad</a>.</p>
         </div>

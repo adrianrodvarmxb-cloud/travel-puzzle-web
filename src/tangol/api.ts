@@ -1,6 +1,7 @@
 import type { TangolConfig } from "./lib/config";
 import { countrySchema, destinationSchema, infoTourSchema, parseEach, parseTourRates } from "./lib/schemas";
 import { signRequest } from "../booking/lib/signature";
+import { makeBookingPayload, parseMakeBooking, parseCancelBooking, parseBookingDetails, type MakeBookingInput } from "./lib/booking";
 
 /** Error con el status real de la pasarela (o de Tangol, que la pasarela reenvía). */
 export class TangolError extends Error {
@@ -26,7 +27,7 @@ export type TangolReadOp = "getCountries" | "getDestinations" | "getTourList" | 
 
 /**
  * Cliente de solo lectura de Tangol (ola 1). Todo va por la pasarela firmada (`POST /tangol`), que se
- * autentica con Tangol y sale por la IP registrada. Reservas y cancelaciones van en la ola 4 (REQ-1548).
+ * autentica con Tangol y sale por la IP registrada. Reservas y cancelaciones: ola 8, PR 4a (REQ-10558, REQ-10559), aún sin quién las llame (orquestador REQ-10565).
  */
 // REQ-1552, REQ-1541, REQ-1542
 export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, timeoutMs = 35_000, onRaw }: Deps) {
@@ -87,6 +88,26 @@ export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, time
     // REQ-1542
     async getTourRates(p: { tourId: number; languageCode: string; currency: string }) {
       return parseTourRates(await read("getTourRates", { ...p }));
+    },
+    // REQ-10559 (ola 8, PR 4a): reservas. Van por `call` (nunca `read`): la respuesta lleva datos del viajero y
+    // nunca se guarda como copia cruda; la pasarela ya quita neto y comisión y aquí se arma campo por campo.
+    async makeBooking(input: MakeBookingInput) {
+      return parseMakeBooking(await call("makeBooking", { ...makeBookingPayload(input) }));
+    },
+    // REQ-10559: LanguageCode ENTERO 0–4 en CancelBooking (ESP=0).
+    async cancelBooking(p: { bookingReference: string; bookingConfirmation: string; currency: string; languageCode?: number; comments?: string; modoTest?: boolean }) {
+      const payload: Record<string, unknown> = { bookingReference: p.bookingReference, bookingConfirmation: p.bookingConfirmation, languageCode: p.languageCode ?? 0, currency: p.currency };
+      if (p.comments) payload.comments = p.comments;
+      payload.modoTest = p.modoTest === false ? false : true;
+      return parseCancelBooking(await call("cancelBooking", payload));
+    },
+    // REQ-10559: ante una respuesta dudosa de MakeBooking se consulta antes de cobrar o liberar (G3).
+    async getBookingDetails(p: { bookingReference?: string; bookingConfirmation?: string; languageCode?: number }) {
+      const payload: Record<string, unknown> = {};
+      if (p.bookingReference) payload.bookingReference = p.bookingReference;
+      if (p.bookingConfirmation) payload.bookingConfirmation = p.bookingConfirmation;
+      payload.languageCode = p.languageCode ?? 0;
+      return parseBookingDetails(await call("getBookingDetails", payload));
     },
   };
 }

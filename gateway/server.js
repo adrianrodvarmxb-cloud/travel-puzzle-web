@@ -11,6 +11,7 @@
 //   FREETOUR_LOCAL_ADDRESS   IP de salida registrada en Freetour (obligatorio; 66.29.153.81)
 //   TANGOL_EMAIL, TANGOL_CLAVE  acceso a la API de Tangol (opcionales, van juntos; REQ-1551). Sale por la misma IP.
 //   TANGOL_BASE_URL          por defecto https://tangolapi.tangol.com
+//   TANGOL_BOOKING_LIVE      "true" = reservas reales en Tangol (REQ-10558); sin ella todo va con ModoTest
 //   PORT                     lo pone cPanel
 import http from "node:http";
 import { existsSync, readFileSync } from "node:fs";
@@ -18,6 +19,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { handleRequest } from "./lib/handler.js";
 import { createFreetourClient } from "./lib/freetour.js";
+import { createFileStore } from "./lib/dedupe-store.js";
 import { createDedupe } from "./lib/dedupe.js";
 import { checkConfig } from "./lib/config.js";
 import { resolveBaseUrl } from "./lib/api-version.js";
@@ -56,7 +58,8 @@ const tangol = process.env.TANGOL_EMAIL && process.env.TANGOL_CLAVE
       localAddress: process.env.FREETOUR_LOCAL_ADDRESS,
     })
   : null;
-const dedupe = createDedupe();
+// REQ-11058: el dedupe se guarda en archivo (DEDUPE_FILE o tmp/dedupe.json junto a la app) y sobrevive reinicios.
+const dedupe = createDedupe({ store: createFileStore(process.env.DEDUPE_FILE || new URL("./tmp/dedupe.json", import.meta.url).pathname) });
 
 const log = (event, data) => console.log(JSON.stringify({ t: new Date().toISOString(), event, ...data }));
 
@@ -74,7 +77,7 @@ const server = http.createServer((req, res) => {
     const path = new URL(req.url, "http://x").pathname.replace(/\/+$/, "").replace(/^.*(\/health|\/freetour|\/tangol)$/, "$1");
     const out = await handleRequest(
       { method: req.method, path, headers: req.headers, body },
-      { secret: process.env.GATEWAY_SECRET, now: Date.now, freetour, tangol, log, dedupe }
+      { secret: process.env.GATEWAY_SECRET, now: Date.now, freetour, tangol, log, dedupe, tangolBookingLive: process.env.TANGOL_BOOKING_LIVE === "true" } // REQ-10558
     );
     res.writeHead(out.status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     res.end(JSON.stringify(out.json));

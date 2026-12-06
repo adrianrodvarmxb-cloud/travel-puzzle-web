@@ -22,6 +22,10 @@ import { createLineageRepo } from '@/taxonomy/lineage-repository';
 import { rawArchiveFromEnv } from '@/ingest/deps';
 import countries from '../../../../../data/countries.json';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
+import { cacheKvText } from '@/cache/kv-binding';
+import { kvTokenStore } from '@/freetour/lib/token-store';
+import { avisarPO, canalesAvisoPODesdeEntorno } from '@/notifications/aviso-po';
+import { sendEmail } from '@/notifications/resend';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,7 +47,9 @@ export async function GET(request: Request) {
   }
 
   try {
-    const api = createFreetourApi({ config: resolveFreetourConfig(process.env), fetch });
+    // REQ-11047: el token se comparte entre ticks del cron por KV (≤ 30 /login al día en lugar de uno por tick).
+    const kvText = cacheKvText();
+    const api = createFreetourApi({ config: resolveFreetourConfig(process.env), fetch, tokenStore: kvText ? kvTokenStore(kvText) : undefined });
     const prisma = getPrisma({ todosLosProveedores: true }); // REQ-3311: el sync ve todos los proveedores
     const now = new Date();
     // REQ-071…078: sync blindado (staging, barrera de cordura, hash, presencia, log). Apagado = sync de hoy, idéntico.
@@ -54,6 +60,8 @@ export async function GET(request: Request) {
         repo: guardedRepo,
         countries: countries as never,
         now,
+        // REQ-11050: el PO se entera de cada corrida abortada (correo y WhatsApp de Mila).
+        notify: (asunto, texto) => avisarPO({ asunto, texto }, canalesAvisoPODesdeEntorno(process.env, { fetch, sendEmail, log: console.log })),
         // REQ-090: al cerrar cada corrida exitosa guarda el estado de indexación de las ciudades (14 días reales).
         indexing: createCityIndexRepo(getD1() as never),
         rebuildSearch: searchRebuilder(process.env, getD1), // REQ-048/365

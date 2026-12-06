@@ -51,9 +51,10 @@ describe("createTangolClient", () => {
 });
 
 describe("toTangolRequest", () => {
-  it("REQ-1551: solo 5 operaciones de lectura; reservar o autenticar desde fuera se rechaza", () => {
-    expect(TANGOL_OPERATION_NAMES).toEqual(["getCountries", "getDestinations", "getTourList", "getTourDetailsList", "getTourRates"]);
-    expect(toTangolRequest("makeBooking", {})).toEqual({ ok: false, reason: "operación no permitida" });
+  // REQ-1551 reemplazado en parte por REQ-10558 (ola 8, PR 4a): se suman las 3 de reserva, que validan sus datos.
+  it("REQ-1551: las 5 de lectura siguen; autenticar desde fuera se rechaza y reservar sin datos válidos también (REQ-10558)", () => {
+    expect(TANGOL_OPERATION_NAMES.slice(0, 5)).toEqual(["getCountries", "getDestinations", "getTourList", "getTourDetailsList", "getTourRates"]);
+    expect(toTangolRequest("makeBooking", {}).ok).toBe(false);
     expect(toTangolRequest("authenticate", {}).ok).toBe(false);
     expect(toTangolRequest("__proto__", {}).ok).toBe(false);
   });
