@@ -246,11 +246,23 @@ export const REVISIONES: Record<PublicadoG5, RevisionCompleta | null> = {
   // «Colombia 2027: conoce nuestros circuitos», trae 20 enlaces a sus «Circuitos por Colombia 2027» con «tarifas netas en USD»
   // que pueden contestar la pregunta 02 (tarifas para compras después del 15 dic 2026), pero el proxy de la nube no abre esos
   // enlaces (URL demasiado larga). Sin leerlos la revisión no está completa: NO SE CARGA hasta que alguien los abra (REQ-10850).
+  // REQ-11128, 06-12-2026: se abrieron los 21 enlaces del boletín «Colombia 2027: conoce nuestros circuitos» (23 nov,
+  // marketing@): son los PDF de los circuitos PC 010–PC 030, «Actualizado Nov 17/26», con tarifas netas USD Ene–Dic 2026 y
+  // Ene–Dic 2027 (no se copian aquí). Su enlace «Ver Términos y Condiciones aquí» (destinocolombia.com/page/terminos-y-condiciones)
+  // responde 404. Ningún hilo trae comentarios al acuerdo.
   "destino-colombia": {
-    fecha: "2026-12-06", hilos: 6, adjuntos: false, contrato: true, expediente: "proveedores/destino-colombia-expediente-2026-11-17.md", contestadas: 2,
+    fecha: "2026-12-06", hilos: 6, adjuntos: true, contrato: true, expediente: "proveedores/destino-colombia-expediente-2026-11-17.md", contestadas: 3,
     quitadas: {
       "destino-colombia:01": "Términos y condiciones (nov 2023, adjunto del 6 nov): tours y traslados con menos de 48 h, 100 %; hoteles según cada hotel, informado al confirmar; no hay política fija por circuito",
+      "destino-colombia:02": "Boletín «Colombia 2027: conoce nuestros circuitos» (23 nov 2026): los 21 PDF Circuitos por Colombia 2027, actualizados el 17 nov 2026, traen tarifas de enero a diciembre de 2027",
       "destino-colombia:03": "Términos y condiciones (nov 2023): todas las reservas se prepagan en USD en las fechas de la liquidación; correo del 6 nov: pago total antes del ingreso",
+    },
+    reformuladas: {
+      "destino-colombia:04": {
+        es: "Sus términos y condiciones vigentes: el enlace «Ver Términos y Condiciones aquí» de los circuitos 2027 responde 404; ¿nos los pueden enviar, marcando lo que cambió frente a la versión de 2023?",
+        en: "Your current terms and conditions: the «Ver Términos y Condiciones aquí» link in the 2027 circuits returns a 404; could you send them, marking what changed from the 2023 version?",
+        fuente: "Boletín del 23 nov 2026: los 21 PDF enlazan a destinocolombia.com/page/terminos-y-condiciones, que responde 404 (revisado el 6 dic 2026)",
+      },
     },
   },
   // REQ-11123, 06-12-2026: hilo del acuerdo v3 (26 nov nuestro, 27 nov Priya, 2 dic RNT nuestro, 2 dic Priya con licencia,

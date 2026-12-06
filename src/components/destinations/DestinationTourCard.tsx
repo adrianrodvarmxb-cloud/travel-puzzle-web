@@ -10,6 +10,7 @@ import type { FxRates } from '@/trips/lib/money';
 import { ExperienceCard } from '@/components/tours/ExperienceCard';
 import { fromDestinationTour } from '@/tours/lib/card-sources';
 import { tourPriceLabel } from '@/tours/lib/price-label';
+import { CardImage } from '@/components/ui/CardImage'; // REQ-11013
 
 /** Oculto desde REQ-170 (la tarjeta usa cardPrice, con MXN aproximado). Se conserva por la regla de no borrar código. */
 export const price = (t: TourCardModel) =>
@@ -35,7 +36,7 @@ export function DestinationTourCard({ tour, rates = null, guideCopy = false }: {
             <div className="aspect-[16/10] bg-[#1B2A5E]">
                 {tour.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={tour.image} alt={tour.title} loading="lazy" className="h-full w-full object-cover" />
+                    <CardImage src={tour.image} alt={tour.title} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="h-full w-full object-cover" />
                 ) : (
                     <span className="flex h-full items-center justify-center text-4xl opacity-50" aria-hidden>🌍</span>
                 )}
