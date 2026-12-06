@@ -52,6 +52,8 @@ export function transformDBTourToUITour(dbTour: TourWithRelations, language: str
     destination: cityName,
     // REQ-10651 (INC-022): el navegador recalcula el tour con esta función; la casilla Proveedor dice la marca que vende.
     provider: sellerFor((dbTour as { providerId?: string | null }).providerId, dbTour.providerTitle) ?? dbTour.providerTitle,
+    providerId: (dbTour as { providerId?: string | null }).providerId ?? null, // REQ-11118
+    operator: dbTour.providerTitle ?? null, // REQ-11118
     providerPhone: dbTour.providerPhone,
     price: Number(dbTour.priceValue),
     currency: dbTour.priceCurrency,

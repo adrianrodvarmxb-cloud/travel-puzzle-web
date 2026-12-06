@@ -23,9 +23,9 @@ describe("Ficha única, bloques 13–15 (lógica)", () => {
     expect(conditionsView(null, "es", how).cancellation).toBeNull();
   });
 
-  it("REQ-10833: notas y la línea «Opera en destino: …»; sin operador ni notas, null", () => {
-    expect(importantInfoView(["Llevar DNI"], "Operador X", "es")).toEqual({ notes: ["Llevar DNI"], operatorLine: "Opera en destino: Operador X" });
-    expect(importantInfoView([], "Operador X", "en")?.operatorLine).toBe("Operated locally by: Operador X");
+  it("REQ-10833: notas y la línea «Operado por …» (redacción de REQ-11118); sin operador ni notas, null", () => {
+    expect(importantInfoView(["Llevar DNI"], "Operador X", "es")).toEqual({ notes: ["Llevar DNI"], operatorLine: "Operado por Operador X" /* REQ-11118 */ });
+    expect(importantInfoView([], "Operador X", "en")?.operatorLine).toBe("Operated by Operador X" /* REQ-11118 */);
     expect(importantInfoView(["Nota"], null, "es")?.operatorLine).toBeNull();
     expect(importantInfoView([], "  ", "es")).toBeNull();
   });
@@ -49,8 +49,10 @@ describe("REQ-10895: el operador se dice una sola vez (decisión 38)", () => {
     ];
     const v = importantInfoView(notas, "Turismo Asiático", "es");
     expect(v?.notes).toEqual([notas[0], notas[5]]);
-    expect(v?.operatorLine).toBe("Opera en destino: Turismo Asiático");
-    expect(JSON.stringify(v)).not.toMatch(/Operador local|Operado por|Local operator|Operated by/);
+    expect(v?.operatorLine).toBe("Operado por Turismo Asiático" /* REQ-11118 */);
+    expect(JSON.stringify(v?.notes)).not.toMatch(/Operador local|Operado por|Local operator|Operated by/);
+    // REQ-11118: la línea dice «Operado por …»; el operador sigue apareciendo exactamente una vez en todo el bloque.
+    expect(JSON.stringify(v).match(/Operador local|Operado por|Local operator|Operated by/g)).toHaveLength(1);
     // Una nota que solo menciona al operador en medio del texto no se toca.
     expect(importantInfoView(["El operador local confirma en 48 h."], null, "es")?.notes).toEqual(["El operador local confirma en 48 h."]);
     // Solo notas de operador y sin línea discreta: el bloque no sale.
