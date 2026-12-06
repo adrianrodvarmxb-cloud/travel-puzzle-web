@@ -9,6 +9,11 @@ describe('REQ-11037: /tours a 1366 con 3 tarjetas por fila (lista:mapa 2:1)', ()
     expect(s).toContain('md:grid-cols-2 xl:grid-cols-3');
     expect(s).toContain('xl:col-span-3 xl:col-start-auto xl:block');
   });
+  it('REQ-11037: los viajes de agencias que encabezan la lista usan la misma rejilla de 3', () => {
+    const v = readFileSync('src/components/trips/OwnTripsInTours.tsx', 'utf8');
+    expect(v).toContain('md:grid-cols-2 xl:grid-cols-3');
+    expect(v).not.toContain('xl:grid-cols-2');
+  });
   it('REQ-11037: filtros + lista + mapa siguen sumando 12 columnas', () => {
     expect(s).toContain('lg:col-span-1 xl:col-span-3');
     expect(3 + 6 + 3).toBe(12);
