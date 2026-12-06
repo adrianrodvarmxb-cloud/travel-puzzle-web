@@ -1,6 +1,7 @@
 // I/O · REQ-3430: atiende el acceso protegido de la revisión cada 6 h a la lista compartida. Recibe repo, hora, secreto y bandera por parámetro.
 import { z } from "zod";
 import { consultar, type Apartado } from "./lib/consulta";
+import { cronAutorizado } from "@/ops/lib/cron-auth";
 
 export interface PeticionContacto { autorizacion: string | null; metodo: "GET" | "POST"; proveedor: string | null; cuerpo?: unknown }
 export interface DepsContacto {
@@ -17,7 +18,7 @@ const Cuerpo = z.discriminatedUnion("accion", [
 
 // REQ-3430
 export async function atenderContacto(p: PeticionContacto, d: DepsContacto): Promise<Respuesta> {
-  if (!d.secreto || p.autorizacion !== `Bearer ${d.secreto}`) return { status: 401, cuerpo: { error: "Unauthorized" } };
+  if (!cronAutorizado(p.autorizacion, d.secreto)) return { status: 401, cuerpo: { error: "Unauthorized" } }; // REQ-11092
   if (!d.encendido) return { status: 200, cuerpo: { ok: false, motivo: "proveedores_off" } };
   const proveedor = (p.proveedor ?? "").trim();
   if (!/^[a-z0-9-]{1,80}$/.test(proveedor)) return { status: 400, cuerpo: { error: "proveedor inválido" } };
