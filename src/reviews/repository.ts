@@ -74,7 +74,8 @@ export interface HighlightRepo {
 
 export function createHighlightRepo(prisma: PrismaClient): HighlightRepo {
   const select = { id: true, tourExternalId: true, reviewerName: true, language: true, title: true, content: true, rate: true, addedAt: true } as const;
-  const where = { rate: { gte: 5 }, content: { not: null } };
+  // REQ-11127: igualdad (la nota máxima es 5) para que el índice (rate, addedAt) dé el orden sin leer toda la tabla.
+  const where = { rate: 5, content: { not: null } };
   return {
     async listFiveStarForTours(ids) {
       if (!ids.length) return [];
