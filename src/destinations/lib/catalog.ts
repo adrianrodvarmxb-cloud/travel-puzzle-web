@@ -268,7 +268,7 @@ export function destinationTree({ countries, cities, tours, trips, now, taxonomy
 /** ¿El viaje propio es de esta ciudad? País ISO-2 y nombre de ciudad (sin acentos ni mayúsculas, en cualquier idioma). */
 // REQ-1575: exportada para que el mapa use la misma regla que /destinos.
 export function tripInCity(trip: Pick<TripRow, "countries" | "cities">, iso2: string, cityTranslations: unknown): boolean {
-  return tripCityMatch(trip, iso2, cityTranslations) > 0;
+  return tripPlaceMatch(trip, iso2, cityTranslations) > 0; // REQ-11132
 }
 
 /** REQ-1606: 2 = nombre exacto (o sin la nota entre paréntesis), 1 = coincide sin la última palabra, 0 = no es de la ciudad. */
@@ -280,10 +280,21 @@ export function tripCityMatch(trip: Pick<TripRow, "countries" | "cities">, iso2:
   // REQ-1606: si el nombre completo no coincide, se prueba sin su última palabra («Beijing Solo» → Beijing).
   const lessLast = (n: string) => { const w = bare(n).split(" "); return w.length > 1 ? w.slice(0, -1).join(" ") : ""; };
   if (trip.cities.some((n) => cityNames.has(fold(n)) || cityNames.has(bare(n)))) return 2;
-  if (trip.cities.some((n) => !!lessLast(n) && cityNames.has(lessLast(n)))) return 1;
-  // REQ-11132: un lugar sin página en /destinos cuenta (débil) para la ciudad más cercana que sí la tiene.
+  return trip.cities.some((n) => !!lessLast(n) && cityNames.has(lessLast(n))) ? 1 : 0;
+}
+
+/**
+ * REQ-11132: dónde se MUESTRA un viaje propio. Igual que `tripCityMatch` (REQ-1606) y, si no hay coincidencia, un lugar
+ * sin página en /destinos cuenta (débil, 1) para la ciudad más cercana que sí la tiene (`NEAREST_CITY`). Solo para
+ * ubicar viajes (árbol, mapa, ficha); el cruce de ciudades de proveedores y la cobertura de agencias (REQ-3375/3402)
+ * siguen con el nombre literal de `tripCityMatch`.
+ */
+export function tripPlaceMatch(trip: Pick<TripRow, "countries" | "cities">, iso2: string, cityTranslations: unknown): 0 | 1 | 2 {
+  const literal = tripCityMatch(trip, iso2, cityTranslations);
+  if (literal > 0) return literal;
   const nearest = NEAREST_CITY[iso2.toUpperCase()] ?? {};
-  return trip.cities.some((n) => { const to = nearest[bare(n)]; return !!to && cityNames.has(to); }) ? 1 : 0;
+  const near = trip.cities.map((n) => nearest[fold(n.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " "))]).filter((x): x is string => !!x);
+  return near.length && tripCityMatch({ countries: trip.countries, cities: near }, iso2, cityTranslations) > 0 ? 1 : 0;
 }
 
 /**
