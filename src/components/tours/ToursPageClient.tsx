@@ -448,7 +448,7 @@ export function ToursPageClient({
                     </aside>
 
                     {/* Tours (en celular y tablet se oculta cuando se ve el mapa) */}
-                    <div className={`lg:col-span-3 xl:col-span-5 ${view === 'map' ? 'hidden xl:block' : ''}`}>
+                    <div className={`lg:col-span-3 xl:col-span-6 ${view === 'map' ? 'hidden xl:block' : ''}`} /* REQ-11037: lista:mapa 2:1 */>
                         {/* REQ-546…549: con TAXONOMY_FILTERS_ENABLED, los chips son los tipos principales (mismas etiquetas que la
                             tarjeta, desde los datos) y filtran con ?formato=; sin ella quedan los chips viejos por Trip.kind (ocultos, no borrados). */}
                         {taxonomy
@@ -473,7 +473,7 @@ export function ToursPageClient({
                                 {showSuggest && uiFilters.search && (
                                     <SectionBoundary name="busqueda-nota"><SearchNote q={uiFilters.search} language={language} recoveredFrom={recoveredFrom} /></SectionBoundary>
                                 )}
-                                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-2">
+                                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" /* REQ-11037: 3 tarjetas por fila a 1366 */>
                                     {tours.map((tour, i) => (
                                         <div key={tour.id} onMouseEnter={() => setActiveId(tour.id)} onMouseLeave={() => setActiveId(null)}
                                             onClickCapture={logSearches ? () => logClick(((pagination.page ?? 1) - 1) * (pageInfo?.perPage ?? 20) + i + 1) : undefined}>
@@ -509,7 +509,7 @@ export function ToursPageClient({
                     </div>
 
                     {/* Mapa: columna fija en escritorio; en celular y tablet, con el botón Mapa/Lista */}
-                    <div className={`${view === 'map' ? 'block' : 'hidden'} lg:col-span-3 lg:col-start-2 xl:col-span-4 xl:col-start-auto xl:block`}>
+                    <div className={`${view === 'map' ? 'block' : 'hidden'} lg:col-span-3 lg:col-start-2 xl:col-span-3 xl:col-start-auto xl:block`}>
                         <div className="h-[calc(100vh-180px)] xl:sticky xl:top-24 xl:h-[calc(100vh-112px)]">
                             {TOURS_MAP_SHOWS_ALL ? <WorldMap fill /> : <ToursMap pins={mapPins} activeId={activeId} />}
                         </div>

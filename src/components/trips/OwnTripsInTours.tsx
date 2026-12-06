@@ -37,7 +37,7 @@ export function OwnTripsInTours({ trips, countryCode, kind, lang, search, cityNa
     if (!list.length) return null;
     return (
         <div className="mb-5">
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" /* REQ-11037: misma rejilla que los tours */>
                 {visibleSlice(list, shown).map((t, i) => <ExperienceCard key={t.id} card={fromTripCard(t, lang, c.from)} priority={i < 1} /* REQ-1564: en celular la 2.ª ya cae bajo el pliegue */ />)}
             </div>
             {hasMore(shown, list.length) && (
