@@ -120,3 +120,12 @@ describe("blindaje: si D1 falla, el middleware no rompe la página", () => {
     await expect(go("/tours/ck1", repo({ tourPlaceById: async () => { throw new Error("D1 DB is overloaded"); } }))).rejects.toThrow(/D1 DB is overloaded/);
   });
 });
+
+// REQ-11029 (auditoría 4-12, H29): caracterización. La 301 de /tours/{id} ya vivía en el middleware (REQ-092), no en la
+// página; verificado en producción el 6-12-2026 (FREETOUR y Tangol con slug → 301; sin slug sigue 200).
+describe("REQ-11029: /tours/{id} redirige a la URL canónica de /destinos", () => {
+  it("REQ-11029: tour de cualquier proveedor con slug → 301 a /destinos/{pais}/{ciudad}/{slug}", async () => {
+    const tangol = place({ id: "786dcb80", slug: "glaciar-perito-moreno-en-privado", countrySlug: "ar", citySlug: "el-calafate" });
+    expect(await go("/tours/786dcb80", repo({ tourPlaceById: async () => tangol }))).toEqual({ type: "redirect", status: 301, location: "/destinos/ar/el-calafate/glaciar-perito-moreno-en-privado" });
+  });
+});

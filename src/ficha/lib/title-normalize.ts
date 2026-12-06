@@ -44,8 +44,24 @@ export function normalizeProviderTitle(title: string): string {
       const core = w.replace(/[^\p{L}\p{N}]/gu, "");
       const lower = core.toLowerCase();
       let out = w;
-      if (titleCase && i > 0 && CONNECTORS.has(lower) && core === w) out = lower;
+      // REQ-11084: una palabra en MAYÚSCULAS no baja (títulos en mayúsculas o siglas: «CHINA EN SU TOTALIDAD»).
+      if (titleCase && i > 0 && CONNECTORS.has(lower) && core === w && /^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]*$/.test(core)) out = lower;
       return out === w ? withAccent(w) : out;
     })
     .join(" ");
+}
+
+/** Proveedores cuyo título se muestra tal cual llega (cumplimiento de FREETOUR: título real, sin reescribir). */
+const TITLE_AS_IS = new Set(["freetour"]);
+
+/**
+ * REQ-11084 · Homologación (PO, 5-12-2026: «extiéndelo todo, debe quedar totalmente homologado»; REQ-10709): la regla D1
+ * vale para todo proveedor salvo FREETOUR, en la plantilla única y en la de hoy (H1, `<title>`, JSON-LD y tarjetas leen
+ * este mismo valor). Solo en español: conectores y tildes son del español. Puro.
+ */
+// REQ-11084
+export function displayTitle(providerId: string | null | undefined, title: string, lang: string): string {
+  const p = (providerId ?? "").trim().toLowerCase();
+  if (TITLE_AS_IS.has(p) || lang !== "es") return title;
+  return normalizeProviderTitle(title);
 }
