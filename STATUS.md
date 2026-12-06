@@ -5,6 +5,7 @@ Actualizado: 5 dic 2026, 20:40 UTC (14:40 CDMX): sesión viva (Opus). **Cierre d
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11075 | Cuenta obligatoria para reservar en línea | NUEVO | `src/accounts/*`, 4 rutas, 4 formularios | `booking-identity.test.ts`, `LoginToBook.test.ts`, `booking-login-wiring.test.ts` | CUMPLIDO |
+| REQ-11017 | Banner de cookies compacto: franja abajo en celular, 360 px abajo a la derecha en escritorio, pintado cuando el navegador queda libre | NUEVO | `src/legal/lib/cookies-banner-layout.ts`, `src/components/legal/CookiesBanner.tsx` | `legal/lib/cookies-banner-layout.test.ts` | EN CURSO |
 | REQ-11121 | Alerta al 50 % de lo incluido de KV (lecturas o escrituras del mes) en el chequeo horario de la cuenta | NUEVO | `src/ops/lib/salud-cuenta.ts`, `src/scripts/salud-cuenta.ts` | `ops/lib/salud-cuenta.test.ts` | CUMPLIDO |
 
 Actualizado: 5 dic 2026, 20:05 UTC (sesión viva). **REQ-11105:** `PRUEBA_COBRO_ON` a "true" tras cargar el PO `PRUEBA_COBRO_TOKEN`; siguiente: workflow «Prueba de cobro Stripe (modo pruebas)» y, si sale verde, encender `STRIPE_HOLD_ENABLED` y `CART_PAYMENTS_ENABLED` (un PR cada una). Matriz: | REQ-11105 | prueba de cobro habilitada | `wrangler.jsonc` | `flag-prueba-cobro-on.test.ts` | CUMPLIDO en código |
