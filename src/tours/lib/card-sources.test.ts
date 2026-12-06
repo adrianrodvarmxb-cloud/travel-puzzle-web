@@ -68,3 +68,11 @@ describe("REQ-668: las tarjetas enlazan la ficha final", () => {
     expect(fromDestinationTour(d, { price: null, lang: "en" }).category).toBe("Free Puzzle") // REQ-1103;
   });
 });
+
+describe("REQ-11140: la tarjeta de /tours nunca muestra HTML del proveedor", () => {
+  it("REQ-11140: el brief con etiquetas sale como texto", () => {
+    const d = fromCatalogTour({ ...tour, brief: '<div style="text-align:justify;"><font face="Arial">Alta&nbsp;montaña</font></div>' }, { lang: "es" }).description;
+    expect(d).not.toMatch(/[<>]/);
+    expect(d).toContain("montaña");
+  });
+});

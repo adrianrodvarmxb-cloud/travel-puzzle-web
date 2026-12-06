@@ -8,6 +8,7 @@ import type { TourCardModel } from "@/destinations/lib/catalog";
 import type { TripCard } from "@/trips/public-load";
 import { nameIn } from "@/home/lib/destinations";
 import { isNonFreetour } from "./orden-origen"; // REQ-11118
+import { plainText } from "./provider-html"; // REQ-11140
 import { cardDuration, cardPrice, experienceCard, type ExperienceCardModel, type PriceParts } from "./experience-card";
 
 /** /tours: el formato y la etiqueta de precio llegan armados de la acción del servidor (fetchTours). */
@@ -15,7 +16,7 @@ import { cardDuration, cardPrice, experienceCard, type ExperienceCardModel, type
 export function fromCatalogTour(t: Tour, o: { lang: string; formato?: string | null; priceLabel?: PriceParts | null; highlight?: string | null; href?: string | null; freeCancel?: boolean }): ExperienceCardModel {
   return experienceCard({
     key: t.id, href: o.href || `/tours/${t.id}`, title: t.title, image: t.images.find((x) => x && x.trim()) ?? t.titleImageURL ?? null,
-    city: t.destination, duration: cardDuration({ raw: t.duration }, o.lang), description: o.highlight ? `“${o.highlight}”` : t.brief,
+    city: t.destination, duration: cardDuration({ raw: t.duration }, o.lang), description: o.highlight ? `“${o.highlight}”` : plainText(t.brief) /* REQ-11140: sin HTML del proveedor */,
     formato: o.formato, rating: t.rating, reviews: t.reviewsNumber, providerId: t.providerId ?? null,
     // REQ-11118: no FREETOUR → el operador real («Operado por …»); FREETOUR y sin dato, como antes.
     provider: isNonFreetour({ providerId: t.providerId }) ? (t.operator ?? t.provider) : t.provider,
