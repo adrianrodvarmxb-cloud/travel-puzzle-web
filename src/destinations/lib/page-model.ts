@@ -8,7 +8,7 @@ import { allTours, type CityNode, type CountryNode, type TourCardModel } from ".
 import { ROUTES } from "./routes";
 import { itemListJsonLd } from "@/seo/lib/itemlist";
 import { canonicalUrl, featuredActivities } from "@/seo/lib/hub";
-import { freeToursCityTitle, hubTitle, tourTitle, fichaDescription } from "@/seo/lib/titles";
+import { freeToursCityTitle, hubTitle, tourTitle, fichaDescription, capFichaTitle } from "@/seo/lib/titles";
 import { breadcrumbJsonLd, faqJsonLd, touristDestinationJsonLd } from "@/seo/lib/jsonld";
 import { clip } from "@/seo/lib/meta";
 import { PRIMERA_PIEZA_LABEL } from "@/tours/lib/menu";
@@ -291,7 +291,8 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
     facets,
     // REQ-665/REQ-667: title y description en el idioma de la ruta. Con TAXONOMY_LABELS_ENABLED (solo español hoy) aplica solo en es.
     meta: localeMeta({
-      title: (tax && L === "es" && tourTitleByFormat({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour, formato: tax.formato })) || (L === "es" ? tourTitle({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour }) : k.tourTitle(shownTitle, city.name, tour.isFreeTour)),
+      // REQ-11141: tope de 60 en todo idioma y proveedor.
+      title: capFichaTitle((tax && L === "es" && tourTitleByFormat({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour, formato: tax.formato })) || (L === "es" ? tourTitle({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour }) : k.tourTitle(shownTitle, city.name, tour.isFreeTour))),
       // REQ-11032: con duración y precio (el precio en texto fijo del servidor, sin Intl).
       description: fichaDescription(tax && L === "es" ? tourDescription({ formato: tax.formato, guiaEnPersona: tax.guia, isFreeTour: tour.isFreeTour, city: city.name, notice: notice[0] ?? null }) : k.tourDescription(tour.isFreeTour, city.name, notice[0] ?? null), { duration, price: !tour.isFreeTour && tour.price > 0 && tour.currency ? `${L === "es" ? "Desde" : "From"} ${tour.currency} ${Math.round(tour.price)}` : tour.priceLabel ?? null }, L),
       // REQ-831; noindex = sin hreflang (REQ-662). REQ-11034: un viaje (kind own) no tiene proveedor de catálogo y se
