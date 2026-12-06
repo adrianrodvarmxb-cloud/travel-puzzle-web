@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readPage, checkRun, MAX_DROP } from "./sanity";
 
-const tour = (id: number) => ({ id, cityId: 1, countryId: 1 });
+const tour = (id: number) => ({ id, cityId: 1, countryId: 1, price: { adult: 0 }, length: "2h" });
 
 describe("readPage (barrera por página)", () => {
   it("REQ-071: una página válida devuelve sus tours y el total de páginas", () => {
@@ -22,6 +22,13 @@ describe("readPage (barrera por página)", () => {
 
   it("REQ-071: un registro sin id numérico se descarta y se cuenta, no tumba la página", () => {
     const res = readPage({ data: { tours: [tour(1), { id: "x" }, null], totalPages: 1 } });
+    expect(res).toEqual({ ok: true, tours: [tour(1)], totalPages: 1, dropped: 2 });
+  });
+
+  it("REQ-11048: un tour sin precio o sin duración se descarta y se cuenta", () => {
+    const sinPrecio = { ...tour(2), price: undefined };
+    const sinDuracion = { ...tour(3), length: undefined };
+    const res = readPage({ data: { tours: [tour(1), sinPrecio, sinDuracion], totalPages: 1 } });
     expect(res).toEqual({ ok: true, tours: [tour(1)], totalPages: 1, dropped: 2 });
   });
 });

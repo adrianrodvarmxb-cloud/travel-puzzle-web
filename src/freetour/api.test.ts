@@ -67,3 +67,21 @@ describe("createFreetourApi", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("REQ-11046: las llamadas del sync a FREETOUR tienen tope de tiempo", () => {
+  it("REQ-11046: login y consulta llevan una señal de tiempo máximo", async () => {
+    const signals: unknown[] = [];
+    const f = vi.fn(async (url: string, init?: RequestInit) => {
+      signals.push(init?.signal);
+      return url.endsWith("/login") ? new Response(JSON.stringify({ data: { token: { accessToken: "t" } } })) : new Response(JSON.stringify({ data: [] }));
+    });
+    await createFreetourApi({ config: { baseUrl: "https://ft.x/partnersAPI/v.2.0", email: "e", password: "p" } as never, fetch: f as never }).get("/tours?page=1");
+    expect(signals).toHaveLength(2);
+    for (const s of signals) expect(s).toBeInstanceOf(AbortSignal);
+  });
+  it("REQ-11046: si vence el tiempo es un error de red (status 0) para que el sync lo reintente", async () => {
+    const f = vi.fn(async () => { throw Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" }); });
+    const err = await createFreetourApi({ config: { baseUrl: "https://ft.x/partnersAPI/v.2.0", email: "e", password: "p" } as never, fetch: f as never }).get("/x").catch((e) => e);
+    expect(err.status).toBe(0);
+  });
+});

@@ -106,6 +106,15 @@ export function createTangolSqlRepo(data: TangolExport, newId: () => string = ()
       if (opts.optionsTable) stmts.push(...tourOptionStatements(rows.map((r) => ({ providerId: r.tour.providerId, externalId: r.tour.externalId, options: r.tour.options ?? [] })), new Date()));
     },
 
+    /** REQ-11049: tours listados cuya tarifa falló: solo `lastSeenAt`, por lotes bajo el tope de parámetros de D1. */
+    // REQ-11049
+    async marcarVistos(externalIds, seenAt) {
+      for (let i = 0; i < externalIds.length; i += 90) {
+        const ids = externalIds.slice(i, i + 90);
+        stmts.push({ sql: `UPDATE "Tour" SET "lastSeenAt" = ? WHERE "providerId" = ? AND "externalId" IN (${ids.map(() => "?").join(", ")})`, params: [sqlValue(seenAt), TANGOL_PROVIDER_ID, ...ids] });
+      }
+    },
+
     statements() {
       return [...stmts];
     },

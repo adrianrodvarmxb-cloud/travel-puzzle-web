@@ -1,3 +1,4 @@
+import { nombreDeRelleno } from "./lib/placeholder-city";
 import type { TourAPI } from "@/types";
 import { planSyncStep, type SyncState } from "./lib/sync-plan";
 import { toTourRows, cityIdsOf, countryRows, placeholderCountry, LANGUAGES, type TourRow, type TranslationRow } from "./lib/tour-rows";
@@ -103,8 +104,11 @@ export async function ensurePlaces({ api, repo, tours, allCountries }: {
       missing.map((id) => ({
         id,
         countryId,
-        translations: Object.fromEntries(LANGUAGES.map((l) => [l, names.get(id)?.[l] || `Ciudad ${id}`])),
+        translations: Object.fromEntries(LANGUAGES.map((l) => [l, names.get(id)?.[l] || nombreDeRelleno(id)])),
       }))
     );
+    // REQ-11052: queda constancia de las que siguen sin nombre (se repiden en el siguiente sync).
+    const sinNombre = missing.filter((id) => !names.has(id));
+    if (sinNombre.length) console.error(`[sync] ciudades sin nombre del país ${countryId}: ${sinNombre.join(", ")} (se repiden en el próximo sync)`);
   }
 }
