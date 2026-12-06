@@ -6,6 +6,7 @@ import { homeCopy } from '@/home/lib/copy';
 import { nameIn, type DestinationCard } from '@/home/lib/destinations';
 import { formatCount } from '@/home/lib/format';
 import { SectionHeading } from './SectionHeading';
+import { CardImage } from '@/components/ui/CardImage'; // REQ-11013
 
 /** Destinos en mosaico: el primero grande y cuatro más; con su número de tours (REQ-3380). */
 export function PopularDestinations({ destinations, totalCities }: { destinations: DestinationCard[]; totalCities: number }) {
@@ -32,7 +33,7 @@ export function PopularDestinations({ destinations, totalCities }: { destination
               className={`group relative block overflow-hidden rounded-2xl bg-[#121D45] transition-transform duration-300 hover:-translate-y-1 ${big ? 'col-span-2 aspect-[4/3] md:row-span-2 md:aspect-auto' : 'aspect-square md:aspect-auto'}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={d.image} alt={city} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <CardImage src={d.image} alt={city} sizes="(max-width: 640px) 50vw, 25vw" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(10,19,48,0.9))]" />
               <div className="absolute inset-x-4 bottom-4 md:inset-x-5">
                 {big && <p className="font-data text-[11px] uppercase tracking-[0.2em] text-[#EAF54F]">{nameIn(d.countryNames, language)}</p>}

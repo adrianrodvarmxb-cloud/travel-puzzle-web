@@ -271,7 +271,7 @@ export function destinationTree({ countries, cities, tours, trips, now, taxonomy
 /** ¿El viaje propio es de esta ciudad? País ISO-2 y nombre de ciudad (sin acentos ni mayúsculas, en cualquier idioma). */
 // REQ-1575: exportada para que el mapa use la misma regla que /destinos.
 export function tripInCity(trip: Pick<TripRow, "countries" | "cities">, iso2: string, cityTranslations: unknown): boolean {
-  return tripCityMatch(trip, iso2, cityTranslations) > 0;
+  return tripPlaceMatch(trip, iso2, cityTranslations) > 0; // REQ-11132
 }
 
 /** REQ-1606: 2 = nombre exacto (o sin la nota entre paréntesis), 1 = coincide sin la última palabra, 0 = no es de la ciudad. */
@@ -285,6 +285,29 @@ export function tripCityMatch(trip: Pick<TripRow, "countries" | "cities">, iso2:
   if (trip.cities.some((n) => cityNames.has(fold(n)) || cityNames.has(bare(n)))) return 2;
   return trip.cities.some((n) => !!lessLast(n) && cityNames.has(lessLast(n))) ? 1 : 0;
 }
+
+/**
+ * REQ-11132: dónde se MUESTRA un viaje propio. Igual que `tripCityMatch` (REQ-1606) y, si no hay coincidencia, un lugar
+ * sin página en /destinos cuenta (débil, 1) para la ciudad más cercana que sí la tiene (`NEAREST_CITY`). Solo para
+ * ubicar viajes (árbol, mapa, ficha); el cruce de ciudades de proveedores y la cobertura de agencias (REQ-3375/3402)
+ * siguen con el nombre literal de `tripCityMatch`.
+ */
+export function tripPlaceMatch(trip: Pick<TripRow, "countries" | "cities">, iso2: string, cityTranslations: unknown): 0 | 1 | 2 {
+  const literal = tripCityMatch(trip, iso2, cityTranslations);
+  if (literal > 0) return literal;
+  const nearest = NEAREST_CITY[iso2.toUpperCase()] ?? {};
+  const near = trip.cities.map((n) => nearest[fold(n.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " "))]).filter((x): x is string => !!x);
+  return near.length && tripCityMatch({ countries: trip.countries, cities: near }, iso2, cityTranslations) > 0 ? 1 : 0;
+}
+
+/**
+ * REQ-11132 (PO, 6-12-2026, «Ciudad más cercana»): lugares sin página en /destinos → la ciudad más cercana con página,
+ * por país ISO-2 y con nombres ya plegados (sin acentos, minúsculas). Regla del dominio, para todos los proveedores
+ * (REQ-10709). Si un lugar llega a tener página propia, se quita de aquí.
+ */
+export const NEAREST_CITY: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  PE: { callao: "lima", "el callao": "lima", "la punta": "lima", ollantaytambo: "cusco", "valle sagrado": "cusco", "valle sagrado de los incas": "cusco", urubamba: "cusco", chachapoyas: "chiclayo", kuelap: "chiclayo" },
+};
 
 // REQ-092 (gate 4): a qué ciudad de /destinos entra un viaje propio.
 // REQ-1349: su URL canónica = la ciudad de INICIO (la primera del viaje que tenga página), no el orden de la base;

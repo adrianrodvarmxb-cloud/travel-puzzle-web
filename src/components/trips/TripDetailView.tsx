@@ -4,6 +4,7 @@
  * `path` es la URL canónica de la ficha (la de /viajes hoy, o la de /destinos con PRIMERA_PIEZA_ENABLED).
  */
 import { circuitFacts, taxonomyCircuitsEnabled } from '@/taxonomy/lib/circuit-facts';
+import { displayTitle } from '@/ficha/lib/title-normalize';
 import { DEFAULT_DICTIONARY } from '@/taxonomy/data';
 import type { Metadata } from 'next';
 import type React from 'react';
@@ -51,7 +52,7 @@ export type TripData = NonNullable<Awaited<ReturnType<typeof loadTripBySlug>>>;
 
 export async function tripMetadata(data: TripData, path: string): Promise<Metadata> {
     const lang = await getRouteLanguage();
-    const title = localized(data.translations, lang, 'title', data.trip.titleEs);
+    const title = displayTitle((data.trip as { agencyId?: string | null }).agencyId ?? 'propios', localized(data.translations, lang, 'title', data.trip.titleEs), lang); // REQ-11084
     const description = localized(data.translations, lang, 'summary', data.trip.summaryEs);
     const image = data.trip.images[0] ? imageUrl(data.trip.images[0].key) : undefined;
     return {
