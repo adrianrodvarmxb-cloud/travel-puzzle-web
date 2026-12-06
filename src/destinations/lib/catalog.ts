@@ -9,6 +9,7 @@
  * - Indexación: cityMeetsRule + la gracia de 14 días con el estado guardado (REQ-089/090/091); solo cuentan los tours
  *   indexables (REQ-1200) y la guía propia indexa por sí sola (REQ-1201).
  */
+import { nonFreetourFirst } from "@/tours/lib/orden-origen"; // REQ-11116
 import { cityName } from "./dry-run";
 import { countryIso2, countryTranslations } from "./ids";
 import { cityHasPage, cityMeetsRule, countryIndexable, nextCityIndexState } from "./indexing";
@@ -308,3 +309,13 @@ export function findCity(tree: CountryNode[], pais: string, ciudad: string): { c
 export const allTours = (city: CityNode) => [...city.freeTours, ...city.paidTours, ...city.ownTrips, ...city.transportTrips];
 /** REQ-1262: todo lo que tiene ficha en la ciudad (lo listado y las experiencias en línea). */
 export const fichaTours = (city: CityNode) => [...allTours(city), ...(city.onlineTours ?? [])];
+
+/**
+ * REQ-11116 (Regla A, ORDEN_NO_FREETOUR_PRIMERO): dentro de cada ciudad, en cada lista (libres y de pago), primero los
+ * tours de proveedores que no son FREETOUR; cada grupo conserva su orden por reseñas. No muta el árbol (viene de caché).
+ */
+// REQ-11116
+export function nonFreetourFirstTree(tree: CountryNode[]): CountryNode[] {
+  const order = (xs: TourCardModel[]) => nonFreetourFirst(xs, (t) => ({ providerId: t.providerId, kind: t.kind }));
+  return tree.map((c) => ({ ...c, cities: c.cities.map((ci) => ({ ...ci, freeTours: order(ci.freeTours), paidTours: order(ci.paidTours) })) }));
+}

@@ -73,9 +73,20 @@ export function puedeReembolsar(p: PagoReembolsable, r: SolicitudMarcada): { ok:
   return { ok: true };
 }
 
-/** La ruta interna existe solo con la bandera en "true" y una llave cargada (mínimo 24 caracteres, como la del agente). */
+/** La ruta interna existe solo con la bandera en "true", una llave cargada (mínimo 24 caracteres, como la del agente) y Stripe en modo pruebas. */
+// REQ-11089: sin `sk_test_` la ruta no existe, aunque la bandera quede encendida con la llave en vivo.
 export function pruebaCobroHabilitada(env: Record<string, string | undefined>): boolean {
-  return env.PRUEBA_COBRO_ON === "true" && typeof env.PRUEBA_COBRO_TOKEN === "string" && env.PRUEBA_COBRO_TOKEN.length >= 24;
+  return env.PRUEBA_COBRO_ON === "true" && typeof env.PRUEBA_COBRO_TOKEN === "string" && env.PRUEBA_COBRO_TOKEN.length >= 24
+    && (env.STRIPE_SECRET_KEY ?? "").startsWith("sk_test_");
+}
+
+/** La prueba corre contra una versión de vista previa (https), nunca contra el dominio de producción. */
+// REQ-11089
+export function urlDePruebaPermitida(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && !/(^|\.)travelpuzzle\.com\.mx$/.test(u.hostname);
+  } catch { return false; }
 }
 
 /**

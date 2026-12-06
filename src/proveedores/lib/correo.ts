@@ -6,7 +6,8 @@ export const COPIAS = ["claulet@travelpuzzle.com.mx", "adrianrodvar@travelpuzzle
 export const FIRMA = "Mila\nDel equipo de Travel Puzzle\ncomercial@travelpuzzle.com.mx · +52 55 3649 0320 · travelpuzzle.com.mx";
 export const FIRMA_EN = "Mila\nTravel Puzzle team\ncomercial@travelpuzzle.com.mx · +52 55 3649 0320 · travelpuzzle.com.mx";
 
-export interface Correo { from: string; to: string[]; cc: string[]; subject: string; text: string; inReplyTo?: string }
+/** REQ-11053: `idempotencyKey` evita que un reintento reenvíe el mismo correo (Resend lo respeta 24 h). */
+export interface Correo { from: string; to: string[]; cc: string[]; subject: string; text: string; inReplyTo?: string; idempotencyKey?: string }
 
 // REQ-1294: rellena {campos}; una línea con un campo vacío no sale (nunca se inventa un dato).
 export function rellenar(plantilla: string, datos: Record<string, string | undefined>): string {

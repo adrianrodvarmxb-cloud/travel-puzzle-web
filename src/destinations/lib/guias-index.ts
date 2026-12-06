@@ -2,6 +2,8 @@
  * REQ-3333 / REQ-3335: índice de las guías de ciudad (página /guias y columna «Guías» del pie). Puro.
  * Recibe las guías y el nombre del país por parámetro (DIP), así una guía nueva entra sola.
  */
+import { isNonFreetour } from "@/tours/lib/orden-origen"; // REQ-11116
+import type { CountryNode } from "./catalog"; // REQ-11116
 import { guideCityPath, guideIn, guideLangs, type CityGuide, type GuideLang } from "./guia";
 import { localeAlternates } from "@/i18n/lib/alternates";
 import type { SupportedLanguage } from "@/types";
@@ -78,4 +80,22 @@ export function guidesSitemapUrls(guides: CityGuide[], siteUrl: string): { loc: 
   if (!guides.length) return [];
   const last = guides.map((g) => g.publishedAt).sort().at(-1) ?? null;
   return [{ loc: `${siteUrl.replace(/\/+$/, "")}${GUIDES_PATH}`, lastmod: last }];
+}
+
+/**
+ * REQ-11116 (Regla A, ORDEN_NO_FREETOUR_PRIMERO): en /guias van primero las ciudades con algún proveedor que no es
+ * FREETOUR, dentro de cada país, y primero los países que tienen alguna. El resto conserva su orden. Pura.
+ */
+// REQ-11116
+export function guidesIndexNonFreetourFirst(index: GuideCountry[], withOthers: ReadonlySet<string>): GuideCountry[] {
+  const has = (c: GuideCityLink) => withOthers.has(c.href.replace(/#.*$/, ""));
+  const countries = index.map((country) => ({ ...country, cities: [...country.cities.filter(has), ...country.cities.filter((c) => !has(c))] }));
+  const any = (c: GuideCountry) => c.cities.some(has);
+  return [...countries.filter(any), ...countries.filter((c) => !any(c))];
+}
+
+/** REQ-11116: rutas de ciudad (/destinos/{pais}/{ciudad}) con algún tour de un proveedor no FREETOUR o viaje propio. */
+// REQ-11116
+export function citiesWithOtherProviders(tree: CountryNode[]): Set<string> {
+  return new Set(tree.flatMap((c) => c.cities.filter((ci) => [...ci.freeTours, ...ci.paidTours, ...ci.ownTrips].some((t) => isNonFreetour({ providerId: t.providerId, kind: t.kind }))).map((ci) => ci.href)));
 }

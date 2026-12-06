@@ -90,6 +90,9 @@ export interface Tour {
   description: string | null; // Current language - can be null/undefined
   destination: string;
   provider: string;
+  /** REQ-11118: proveedor de la fila (Tour.providerId) y operador real (providerTitle) para «Operado por». Opcionales. */
+  providerId?: string | null;
+  operator?: string | null;
   providerPhone: string | null; // Can be null
   price: number;
   currency: string;

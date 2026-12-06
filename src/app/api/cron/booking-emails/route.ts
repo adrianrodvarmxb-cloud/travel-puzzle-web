@@ -51,7 +51,7 @@ export async function GET(request: Request) {
         sentKinds: (refs) => repo.sentKinds(refs),
         markSent: (ref, kind) => repo.markSent(ref, kind),
         freetourStatus: async (ref) => (await gateway.getBooking(ref)).status,
-        setStatus: (ref, status) => repo.setStatus(ref, status),
+        setStatus: async (ref, status) => { await repo.setStatus(ref, status); },
         getDuration: async (id) => (id ? (await getTourSummary(prisma, id, 'es'))?.duration ?? null : null),
         send: (kind, record) =>
             kind === 'review'

@@ -101,3 +101,31 @@ describe("REQ-10969: guidesForToday recibe las guías ya publicadas por parámet
     expect(sinNinguna.publicadas).toBe(0);
   });
 });
+
+// REQ-11115 (PO, 5-12-2026): el validador aplica la misma prioridad que el agente (REQ-10965): no pasa la guía de una
+// ciudad sin proveedores distintos de FREETOUR mientras quede alguna ciudad con ellos sin guía y fuera de la entrada.
+describe("REQ-11115: el validador de guías exige primero las ciudades con proveedores distintos de FREETOUR", () => {
+  const bcn = sampleGuide({ pais: "es", ciudad: "barcelona", nombre: "Barcelona", targetTerm: "guia de prueba de barcelona" });
+  const ros = sampleGuide({ pais: "ar", ciudad: "rosario", nombre: "Rosario", targetTerm: "guia de prueba de rosario" });
+  const conProveedores = [...catalogo, { key: "es/barcelona", path: "/destinos/es/barcelona", tours: 110, indexed: false }].map((c) => ({ ...c, providerIds: c.key === "ar/rosario" ? ["tangol"] : [] }));
+  const site: Record<string, string> = { ...conCatalogo, [`${SITE}${CITY_PAGES_PATH}`]: JSON.stringify(conProveedores), [`${SITE}/destinos/ar/rosario`]: "<h1>Rosario</h1>" };
+  const fp = async (u: string) => ({ ok: u in site, status: u in site ? 200 : 404, text: async () => site[u] ?? "" });
+
+  it("REQ-11115: Barcelona (solo FREETOUR) se rechaza mientras Rosario (Tangol) no tenga guía, y el motivo nombra a Rosario", async () => {
+    const r = await validateGuidesAgainstSite([bcn], { siteUrl: SITE, fetch: fp, now, existing: [] });
+    expect(r.ok).toBe(false);
+    expect(r.ok ? "" : r.problems.join(" ")).toMatch(/ar\/rosario/);
+  });
+  it("REQ-11115: pasa si Rosario va en la misma entrada o ya tiene guía; y la guía de Rosario pasa sola", async () => {
+    const juntas = await validateGuidesAgainstSite([ros, bcn], { siteUrl: SITE, fetch: fp, now, existing: [] });
+    expect(juntas.ok ? [] : juntas.problems).toEqual([]);
+    const yaTiene = await validateGuidesAgainstSite([bcn], { siteUrl: SITE, fetch: fp, now, existing: [ros as never] });
+    expect(yaTiene.ok ? [] : yaTiene.problems).toEqual([]);
+    const sola = await validateGuidesAgainstSite([ros], { siteUrl: SITE, fetch: fp, now, existing: [] });
+    expect(sola.ok ? [] : sola.problems).toEqual([]);
+  });
+  it("REQ-11115: sin catálogo (o sin proveedores distintos de FREETOUR) no se aplica, como antes", async () => {
+    const ok = await validateGuidesAgainstSite([bcn], { siteUrl: SITE, fetch: fc, now, existing: [] });
+    expect(ok.ok ? [] : ok.problems).toEqual([]);
+  });
+});

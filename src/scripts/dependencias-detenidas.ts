@@ -4,6 +4,7 @@
  */
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { celdas } from "../ops/lib/requisitos-evidencia";
 
 type Fila = { id: string; tipo: string; estado: string; detalle: string; texto: string; bloqueadoPor: string[] };
 const CERRADO = /^(CUMPLIDO|CERRADO|REEMPLAZADO|DECIDIDO|CANCELADO|DESCARTADO)\b(?![^|]*\b(PENDIENTE|falta|faltan)\b)/i;
@@ -38,11 +39,12 @@ export function motivo(estado: string, tipo = "", bloqueoAbierto: string[] = [])
   return "Sin clasificar (revisar a mano)";
 }
 
-function filas(md: string): Fila[] {
+/** REQ-10742 / REQ-11122: filas de la tabla de requisitos; `\\|` dentro de una celda no la parte. */
+export function filas(md: string): Fila[] {
   const out: Fila[] = [];
   for (const l of md.split("\n")) {
     if (!l.startsWith("| REQ-")) continue;
-    const p = l.replace(/^\|/, "").replace(/\|\s*$/, "").split("|").map((x) => x.trim());
+    const p = celdas(l);
     if (p.length < 4) continue;
     const tipo = /^(CÓDIGO|BANDERA|DEFINICIÓN|VALIDACIÓN|TAREA-PO|DATOS|TAREA|PRUEBA)\b/.exec(p[1])?.[1] ?? "(tabla vieja)";
     const bloqueadoPor = p.length >= 6 ? [...p[p.length - 2].matchAll(/REQ-\d+/g)].map((m) => m[0]) : [];

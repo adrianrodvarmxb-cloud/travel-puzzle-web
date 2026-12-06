@@ -7,6 +7,7 @@ import type { HomeTour } from "@/home/load";
 import type { TourCardModel } from "@/destinations/lib/catalog";
 import type { TripCard } from "@/trips/public-load";
 import { nameIn } from "@/home/lib/destinations";
+import { isNonFreetour } from "./orden-origen"; // REQ-11118
 import { cardDuration, cardPrice, experienceCard, type ExperienceCardModel, type PriceParts } from "./experience-card";
 
 /** /tours: el formato y la etiqueta de precio llegan armados de la acción del servidor (fetchTours). */
@@ -15,7 +16,9 @@ export function fromCatalogTour(t: Tour, o: { lang: string; formato?: string | n
   return experienceCard({
     key: t.id, href: o.href || `/tours/${t.id}`, title: t.title, image: t.images.find((x) => x && x.trim()) ?? t.titleImageURL ?? null,
     city: t.destination, duration: cardDuration({ raw: t.duration }, o.lang), description: o.highlight ? `“${o.highlight}”` : t.brief,
-    formato: o.formato, rating: t.rating, reviews: t.reviewsNumber, provider: t.provider,
+    formato: o.formato, rating: t.rating, reviews: t.reviewsNumber, providerId: t.providerId ?? null,
+    // REQ-11118: no FREETOUR → el operador real («Operado por …»); FREETOUR y sin dato, como antes.
+    provider: isNonFreetour({ providerId: t.providerId }) ? (t.operator ?? t.provider) : t.provider,
     price: cardPrice({ free: t.price === 0, label: o.priceLabel ?? null, price: t.price, currency: t.currency }, o.lang),
   }, o.lang);
 }
@@ -26,7 +29,7 @@ export function fromHomeTour(t: HomeTour, o: { lang: string; priceLabel?: PriceP
     key: t.id, href: t.href || `/tours/${t.id}` /* REQ-668 */, title: nameIn(t.titles, o.lang), image: t.image,
     city: nameIn(t.cityNames, o.lang), duration: cardDuration({ minutes: t.durationMinutes ?? null, raw: t.duration }, o.lang),
     description: t.quote ? `“${t.quote}”` : t.briefs ? nameIn(t.briefs, o.lang) || null : null,
-    formato: t.formato, rating: t.rating, reviews: t.reviews, ratingHidden: t.ratingHidden /* REQ-10652 */, provider: t.provider ?? null,
+    formato: t.formato, rating: t.rating, reviews: t.reviews, ratingHidden: t.ratingHidden /* REQ-10652 */, provider: t.provider ?? null, operated: t.operated /* REQ-11118 */,
     price: cardPrice({ free: t.isFree, label: o.priceLabel ?? null, price: t.price, currency: t.currency }, o.lang),
   }, o.lang);
 }
@@ -43,6 +46,7 @@ export function fromDestinationTour(t: TourCardModel, o: { price: PriceParts | n
     key: t.id, href: t.href, title: t.title, image: t.image, city: t.city ?? o.city ?? null,
     duration: cardDuration({ raw: t.duration, days: t.durationDays ?? null }, lang), description: t.summary ?? null,
     formato: t.formato, rating: t.rating, reviews: t.reviews, providerId: t.providerId ?? null /* REQ-10652 */, provider: t.provider, price,
+    operated: isNonFreetour({ providerId: t.providerId, kind: t.kind }) || undefined, // REQ-11118
   }, lang);
 }
 
@@ -52,7 +56,7 @@ export function fromTripCard(t: TripCard, lang: string, from: string): Experienc
   return experienceCard({
     key: t.id, href: t.path, title: t.title, image: t.image, city: t.cities[0] ?? t.places ?? null,
     duration: cardDuration({ days: t.durationDays }, lang), description: t.summary || null,
-    formato: t.formato, rating: null, reviews: 0, provider: t.provider ?? null, price,
+    formato: t.formato, rating: null, reviews: 0, provider: t.provider ?? null, operated: true /* REQ-11118: agencia o Travel Puzzle */, price,
   }, lang);
 }
 

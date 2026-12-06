@@ -9,6 +9,7 @@ import { esHoraResumen } from '@/proveedores/lib/resumen';
 import { tarifaDeps } from '@/proveedores/deps';
 import { aplicarVigentes } from '@/proveedores/tarifa';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
+import { correrEtapa } from '@/ops/lib/etapas';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,12 +24,14 @@ export async function GET(request: Request) {
     const { repo, enviar, avisar, destinos, contacto, borrador, borradores, avisarPO } = proveedoresDeps(env);
     const hoy = new Date().toISOString();
     // REQ-10693: sin `borrador` (bandeja apagada) la revisión no manda nada directo: lo reporta como detenido.
-    const reporte = await revisionDiaria({ repo, borrador, hoy, log: console.log, contacto }) /* REQ-3430 */;
+    // REQ-11054: cada etapa va aislada; si una lanza, las demás corren igual y el error sale en la respuesta.
+    const errores: { etapa: string; error: string }[] = [];
+    const reporte = await correrEtapa("revision", () => revisionDiaria({ repo, borrador, hoy, log: console.log, contacto }) /* REQ-3430 */, errores);
     // REQ-10693: lo que llegó a su hora sale ahora; lo cancelado por el PO no. REQ-10762: en modo manual el cron no manda nada.
-    const salidas = borradoresEncendido(env) ? await enviarVencidos({ repo: borradores, enviar, hoy, siteUrl: env.SITE_URL ?? "", avisarPO, log: console.log, modo: modoBorradores(env) }, REMITENTE) : null;
+    const salidas = borradoresEncendido(env) ? await correrEtapa("borradores", () => enviarVencidos({ repo: borradores, enviar, hoy, siteUrl: env.SITE_URL ?? "", avisarPO, log: console.log, modo: modoBorradores(env) }, REMITENTE), errores) : null;
     // REQ-1568: lunes 9:00 de México, el resumen semanal (solo con el puente de avisos configurado).
-    const resumen = esHoraResumen(hoy) && env.MILA_AVISOS_URL ? await mandarResumen({ repo, avisar, destinos, hoy }) : null;
+    const resumen = esHoraResumen(hoy) && env.MILA_AVISOS_URL ? await correrEtapa("resumen", () => mandarResumen({ repo, avisar, destinos, hoy }), errores) : null;
     // REQ-1672: los cambios de tarifa confirmados cuya fecha ya llegó pasan al precio de la página.
-    const tarifas = await aplicarVigentes(tarifaDeps(env, hoy));
-    return NextResponse.json({ success: true, ...reporte, salidas, resumen, tarifas });
+    const tarifas = await correrEtapa("tarifas", () => aplicarVigentes(tarifaDeps(env, hoy)), errores);
+    return NextResponse.json({ success: errores.length === 0, ...(reporte ?? {}), salidas, resumen, tarifas, errores });
 }

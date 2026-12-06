@@ -26,3 +26,16 @@ describe("adjuntos", () => {
     expect(body.attachments).toEqual([{ filename: "invitacion.ics", content: "QQ==", content_type: "text/calendar; method=REQUEST" }]);
   });
 });
+
+describe("REQ-11053: idempotencia en Resend", () => {
+  it("REQ-11053: con idempotencyKey manda la cabecera Idempotency-Key", async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify({ id: "re_1" })));
+    await sendEmail({ apiKey: "k", fetch: f as never }, { from: "a", to: "b", subject: "s", html: "", text: "t", idempotencyKey: "borrador-b1" });
+    expect((f.mock.calls[0] as unknown as [string, RequestInit])[1].headers).toMatchObject({ "Idempotency-Key": "borrador-b1" });
+  });
+  it("REQ-11053: sin idempotencyKey no manda la cabecera", async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify({ id: "re_1" })));
+    await sendEmail({ apiKey: "k", fetch: f as never }, { from: "a", to: "b", subject: "s", html: "", text: "t" });
+    expect((f.mock.calls[0] as unknown as [string, RequestInit])[1].headers).not.toHaveProperty("Idempotency-Key");
+  });
+});
