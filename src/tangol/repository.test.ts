@@ -160,3 +160,18 @@ describe("REQ-10944: TourOption (0036) solo con la tabla encendida", () => {
     expect(repo.sql()).not.toMatch(/net|utilidad|comision/i);
   });
 });
+
+describe("REQ-11049: tours de Tangol vistos sin tarifa", () => {
+  it("REQ-11049: marcarVistos solo actualiza lastSeenAt de esos tours de Tangol (ni contenido ni otros proveedores)", async () => {
+    const repo = createTangolSqlRepo(vacio, newId);
+    await repo.marcarVistos!([1234, 5678], new Date("2026-12-05T07:17:00Z"));
+    const [s] = repo.statements();
+    expect(s.sql).toMatch(/^UPDATE "Tour" SET "lastSeenAt" = \? WHERE "providerId" = \? AND "externalId" IN \(\?, \?\)$/);
+    expect(s.params).toEqual(["2026-12-05T07:17:00.000+00:00", "tangol", 1234, 5678]);
+  });
+  it("REQ-11049: sin tours no genera sentencia", async () => {
+    const repo = createTangolSqlRepo(vacio, newId);
+    await repo.marcarVistos!([], new Date());
+    expect(repo.statements()).toEqual([]);
+  });
+});

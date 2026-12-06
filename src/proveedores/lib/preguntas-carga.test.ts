@@ -1,7 +1,7 @@
 // REQ-10813 (plan REQ-3457 §3 y §8): carga inicial de las preguntas abiertas de los 7 proveedores publicados.
 // npx vitest run src/proveedores/lib/preguntas-carga.test.ts
 import { describe, it, expect } from "vitest";
-import { PREGUNTAS_INICIALES, PUBLICADOS_G5, REVISIONES, motivoSinRevision, preguntasPorCargar, sinMontos, sqlCargaPreguntas, sqlRegresoPreguntas, resumenPreguntas, validarCarga, type RevisionCompleta } from "./preguntas-carga";
+import { PREGUNTAS_INICIALES, PUBLICADOS_G5, REVISIONES, motivoSinRevision, motivosReformuladas, preguntasPorCargar, sinMontos, sqlCargaPreguntas, sqlRegresoPreguntas, resumenPreguntas, validarCarga, type RevisionCompleta } from "./preguntas-carga";
 import { leerPreguntas, abiertas, textoRecordatorio } from "./preguntas";
 import { DIRECTORIO_APROBADO } from "./directorio";
 
@@ -94,15 +94,14 @@ describe("REQ-10813: SQL de carga con punto de regreso; simula por defecto", () 
 });
 
 describe("REQ-10850: ninguna pregunta a un proveedor sin revisión completa", () => {
-  it("REQ-10850: Inca World tiene revisión parcial (4 hilos, 4 programas PDF, constancia, anexo y expediente) pero su tarifario de 23 MB sigue sin leerse: no se puede cargar", () => {
+  it("REQ-11123: Inca World ya tiene revisión completa (tarifario B2B leído desde Drive): pasa el candado; Destino Colombia queda fuera porque los enlaces de su boletín del 23 nov no se pudieron abrir", () => {
     const r = REVISIONES["inca-world-peru"];
-    expect(r).not.toBeNull();
-    expect(r?.hilos).toBe(4);
-    expect(r?.adjuntos).toBe(false);
-    expect(r?.contrato).toBe(true);
-    expect(r?.expediente).toBe("proveedores/inca-world-peru-expediente-2026-11-26.md");
-    expect(motivoSinRevision("inca-world-peru", r)).toBe("inca-world-peru: revisión incompleta (falta adjuntos) (REQ-10850)");
-    expect(validarCarga({ "inca-world-peru": PREGUNTAS_INICIALES["inca-world-peru"] }, DIRECTORIO_APROBADO, {})).toContain("inca-world-peru: revisión incompleta (falta adjuntos) (REQ-10850)");
+    expect(r?.adjuntos).toBe(true);
+    expect(r?.fecha).toBe("2026-12-06");
+    expect(r?.expediente).toBe("proveedores/inca-world-expediente-2026-11-17.md");
+    expect(motivoSinRevision("inca-world-peru", r)).toBeNull();
+    expect(validarCarga({ "inca-world-peru": preguntasPorCargar("inca-world-peru") }, DIRECTORIO_APROBADO, {})).toEqual([]);
+    expect(validarCarga({ "destino-colombia": preguntasPorCargar("destino-colombia") }, DIRECTORIO_APROBADO, {})).toContain("destino-colombia: revisión incompleta (falta adjuntos) (REQ-10850)");
   });
 
   it("REQ-10850: a Inca World se le quitan las 3 preguntas que César contestó el 5 y el 9 de nov (cancelación, tarifas y contacto/fotos); quedan calendario y alta sin datos legales", () => {
@@ -121,8 +120,8 @@ describe("REQ-10850: ninguna pregunta a un proveedor sin revisión completa", ()
     for (const id of PUBLICADOS_G5) {
       const r = REVISIONES[id];
       if (!r) continue;
-      // Inca World es la única parcial (falta su tarifario); las demás tienen que estar completas.
-      if (id === "inca-world-peru") expect(motivoSinRevision(id, r)).toMatch(/falta adjuntos\)/);
+      // REQ-11123: Destino Colombia es la única parcial (enlaces del boletín del 23 nov sin abrir); las demás están completas.
+      if (id === "destino-colombia") expect(motivoSinRevision(id, r)).toMatch(/falta adjuntos\)/);
       else expect(motivoSinRevision(id, r)).toBeNull();
       expect(Object.keys(r.quitadas).length).toBe(r.contestadas);
       for (const q of Object.keys(r.quitadas)) expect(PREGUNTAS_INICIALES[id].some((p) => p.id === q)).toBe(true);
@@ -141,5 +140,44 @@ describe("REQ-10850: ninguna pregunta a un proveedor sin revisión completa", ()
     const m = validarCarga({ "destino-colombia": PREGUNTAS_INICIALES["destino-colombia"], "extime-travel": PREGUNTAS_INICIALES["extime-travel"] }, DIRECTORIO_APROBADO, {}, { "destino-colombia": REVISADO });
     expect(m.some((x) => x.startsWith("destino-colombia"))).toBe(false);
     expect(m).toContain("extime-travel: sin revisión completa de hilos, adjuntos, contrato y expediente (REQ-10850)");
+  });
+});
+
+describe("REQ-11123: revisión del 6 dic 2026 (cita REQ-10813 y REQ-10850): se quita lo contestado y lo abierto se reformula a lo que falta", () => {
+  it("REQ-11123: quedan Big Bus 3, Extime 1, Exotic 2, Turismo Asiático 3, Inca World 2 y Fantástica China 0", () => {
+    const ids = (id: (typeof PUBLICADOS_G5)[number]) => preguntasPorCargar(id).map((p) => p.id);
+    expect(ids("big-bus-tours")).toEqual(["big-bus-tours:01", "big-bus-tours:02", "big-bus-tours:04"]);
+    expect(ids("extime-travel")).toEqual(["extime-travel:05"]);
+    expect(ids("exotic-escapes")).toEqual(["exotic-escapes:03", "exotic-escapes:05"]);
+    expect(ids("turismo-asiatico")).toEqual(["turismo-asiatico:01", "turismo-asiatico:02", "turismo-asiatico:04"]);
+    expect(ids("inca-world-peru")).toEqual(["inca-world-peru:03", "inca-world-peru:05"]);
+    expect(ids("fantastica-china")).toEqual([]);
+  });
+  it("REQ-11123: lo que se carga es la versión reformulada y la lista inicial no cambia", () => {
+    const bb = preguntasPorCargar("big-bus-tours");
+    expect(bb.find((p) => p.id === "big-bus-tours:04")?.es).toMatch(/Global Trade Agreement/);
+    expect(PREGUNTAS_INICIALES["big-bus-tours"].find((p) => p.id === "big-bus-tours:04")?.es).toMatch(/términos y condiciones para socios/);
+    const inca = preguntasPorCargar("inca-world-peru");
+    expect(inca.find((p) => p.id === "inca-world-peru:03")?.es).toMatch(/Ruta del Sur/);
+    expect(inca.find((p) => p.id === "inca-world-peru:03")?.es).not.toMatch(/Descubriendo el Perú/);
+    expect(inca.find((p) => p.id === "inca-world-peru:05")?.es).not.toMatch(/forma y el plazo/i);
+    for (const p of inca) expect(p.cerrada).toBeNull();
+  });
+  it("REQ-11123: toda reformulación tiene fuente, existe, no está quitada y no trae montos; el candado la revisa", () => {
+    for (const id of PUBLICADOS_G5) expect(motivosReformuladas(id, REVISIONES[id]), id).toEqual([]);
+    const base = REVISIONES["extime-travel"]!;
+    const mala: RevisionCompleta = { ...base, reformuladas: { "extime-travel:01": { es: "¿Cuesta EUR 90?", en: "Is it EUR 90?", fuente: "" } } };
+    const m = motivosReformuladas("extime-travel", mala);
+    expect(m).toContain("extime-travel:01: reformulada y quitada a la vez");
+    expect(m).toContain("extime-travel:01: reformulada sin fuente");
+    expect(m.join(" ")).toMatch(/monto/);
+    expect(validarCarga({ "extime-travel": preguntasPorCargar("extime-travel", { "extime-travel": mala }) }, DIRECTORIO_APROBADO, {}, { "extime-travel": mala }).join(" ")).toMatch(/reformulada/);
+  });
+  it("REQ-11123: los 5 que pasan el candado (sin Destino Colombia ni Fantástica China) suman 11 preguntas y generan un UPDATE cada uno", () => {
+    const ids = ["big-bus-tours", "extime-travel", "exotic-escapes", "turismo-asiatico", "inca-world-peru"] as const;
+    const carga = Object.fromEntries(ids.map((id) => [id, preguntasPorCargar(id)]));
+    expect(validarCarga(carga, DIRECTORIO_APROBADO, {})).toEqual([]);
+    expect(resumenPreguntas(carga).total).toBe(11);
+    expect(sqlCargaPreguntas(carga, "2026-12-06").trim().split("\n")).toHaveLength(5);
   });
 });

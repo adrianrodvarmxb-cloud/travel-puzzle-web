@@ -1,4 +1,5 @@
 /** REQ-290: GET /api/search/suggest?q=&language= → sugerencias agrupadas. 404 con SEARCH_SUGGEST_ENABLED apagada. */
+import { isOrdenNoFreetourPrimero } from "@/tours/lib/orden-origen"; // REQ-11116
 import { NextRequest, NextResponse } from "next/server";
 import { cached, cacheKey, POLICY } from "@/cache/edge";
 import { fold } from "@/search/lib/normalize";
@@ -10,7 +11,7 @@ export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams.get("q") ?? "";
   const language = pickLanguage(request.nextUrl.searchParams.get("language"));
   try {
-    const body = await cached(cacheKey("suggest", { language, q: fold(q).slice(0, 80), v: 2 } /* REQ-1615 */), POLICY.toursList, async () => (await suggestFor(suggestDeps(), q, language)) ?? { q, corrected: false, correctedLabel: null, items: [] });
+    const body = await cached(cacheKey("suggest", { language, q: fold(q).slice(0, 80), v: 2, orden: isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>) } /* REQ-1615; REQ-11116 */), POLICY.toursList, async () => (await suggestFor(suggestDeps(), q, language)) ?? { q, corrected: false, correctedLabel: null, items: [] });
     return NextResponse.json(body);
   } catch (error) {
     console.error("[busqueda] sugerencias no disponibles:", (error as Error).message);

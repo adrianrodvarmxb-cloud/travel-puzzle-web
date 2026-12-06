@@ -1,16 +1,32 @@
 /**
- * robots.txt y llms.txt. Puros. Nunca se bloquea una página en robots.txt: lo que no se debe indexar
- * va con noindex (REQ-089). llms.txt no copia textos de FREETOUR ni lo nombra.
+ * robots.txt y llms.txt. Puros. Las páginas que no se indexan van con noindex (REQ-089); robots.txt solo bloquea rutas
+ * sin valor para buscar (REQ-11030). llms.txt no copia textos de FREETOUR ni lo nombra.
  */
 import { ROUTES } from "@/destinations/lib/routes";
 import { PRIMERA_PIEZA_LABEL } from "@/tours/lib/menu";
 import { catalogName } from "@/tours/lib/catalog-name";
+import { LOCALES } from "@/i18n/lib/locales";
 
 export const AI_SEARCH_BOTS = ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot", "Claude-User"] as const;
 
-// REQ-103 REQ-585: sin Disallow; Bingbot y Googlebot caen en «*» (Allow: /).
+/**
+ * REQ-11030 (PO, 5-12-2026: «Como los referentes»; reemplaza el «sin Disallow» de REQ-103): como Civitatis, GetYourGuide y
+ * Viator, se bloquea solo lo que no sirve para buscar: lo técnico, la cuenta del cliente, las confirmaciones, el paso de
+ * reserva, el carrito y los parámetros de seguimiento. Fichas, destinos, listados, blog y guías siguen abiertos (REQ-585).
+ */
+const BLOQUEADAS = ["/api/", "/admin/", "/mi-cuenta", "/reserva/", "/reservar", "/events/", "/arma-tu-viaje"];
+const PARAMETROS = ["utm_", "gclid=", "fbclid="];
+
+// REQ-11030
+export function disallowLines(): string[] {
+  const conIdioma = LOCALES.filter((l) => l !== "es").flatMap((l) => BLOQUEADAS.filter((p) => !p.startsWith("/api/") && !p.startsWith("/admin/")).map((p) => `/${l}${p}`));
+  return [...BLOQUEADAS, ...conIdioma, ...PARAMETROS.map((q) => `/*?*${q}`)].map((p) => `Disallow: ${p}`);
+}
+
+// REQ-103 REQ-585 REQ-11030: Bingbot y Googlebot caen en «*»; los buscadores con IA tienen las mismas reglas (como GetYourGuide).
 export function robotsTxt({ sitemapUrl }: { sitemapUrl?: string }): string {
-  const groups = ["*", ...AI_SEARCH_BOTS].map((ua) => `User-agent: ${ua}\nAllow: /`);
+  const reglas = disallowLines().join("\n");
+  const groups = ["*", ...AI_SEARCH_BOTS].map((ua) => `User-agent: ${ua}\nAllow: /\n${reglas}`);
   return `${groups.join("\n\n")}\n${sitemapUrl ? `\nSitemap: ${sitemapUrl}\n` : ""}`;
 }
 

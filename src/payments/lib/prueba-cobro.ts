@@ -73,7 +73,40 @@ export function puedeReembolsar(p: PagoReembolsable, r: SolicitudMarcada): { ok:
   return { ok: true };
 }
 
-/** La ruta interna existe solo con la bandera en "true" y una llave cargada (mínimo 24 caracteres, como la del agente). */
+/** La ruta interna existe solo con la bandera en "true", una llave cargada (mínimo 24 caracteres, como la del agente) y Stripe en modo pruebas. */
+// REQ-11089: sin `sk_test_` la ruta no existe, aunque la bandera quede encendida con la llave en vivo.
 export function pruebaCobroHabilitada(env: Record<string, string | undefined>): boolean {
-  return env.PRUEBA_COBRO_ON === "true" && typeof env.PRUEBA_COBRO_TOKEN === "string" && env.PRUEBA_COBRO_TOKEN.length >= 24;
+  return env.PRUEBA_COBRO_ON === "true" && typeof env.PRUEBA_COBRO_TOKEN === "string" && env.PRUEBA_COBRO_TOKEN.length >= 24
+    && (env.STRIPE_SECRET_KEY ?? "").startsWith("sk_test_");
+}
+
+/** La prueba corre contra una versión de vista previa (https), nunca contra el dominio de producción. */
+// REQ-11089
+export function urlDePruebaPermitida(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && !/(^|\.)travelpuzzle\.com\.mx$/.test(u.hostname);
+  } catch { return false; }
+}
+
+/**
+ * REQ-11110: ¿el Checkout ya muestra el monto de la prueba en pesos ($10.00 MXN)?
+ * Con Adaptive Pricing, Stripe enseña primero la divisa del visitante (el runner de GitHub está en EE. UU.: «0,53 US$»).
+ * Acepta «$10.00», «MX$10.00», «10,00 MXN» y «MXN 10.00»; rechaza «US$10.00» y cualquier otra divisa.
+ */
+export function muestraDiezPesos(texto: string): boolean {
+  const t = texto.replace(/ /g, " ");
+  const re = /(US|CA|AU|NZ|HK|SG|R)?\$\s?10[.,]00(?!\d)|10[.,]00\s?MXN|MXN\s?10[.,]00/g;
+  for (const m of t.matchAll(re)) {
+    if (m[1] && m[1] !== "MX") continue;
+    const antes = t.slice(Math.max(0, (m.index ?? 0) - 2), m.index ?? 0);
+    if (m[0].startsWith("$") && /[A-Z]$/.test(antes) && !antes.endsWith("MX")) continue;
+    return true;
+  }
+  return false;
+}
+
+/** REQ-11110: Stripe pide elegir divisa (Adaptive Pricing) en lugar de mostrar solo pesos. */
+export function hayElegirDivisa(texto: string): boolean {
+  return /elige (la |una )?divisa|choose (a |your )?currency/i.test(texto);
 }

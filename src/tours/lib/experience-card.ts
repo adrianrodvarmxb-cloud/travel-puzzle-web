@@ -18,6 +18,8 @@ import { isTravelerFavorite } from "./favorite";
 import { showsProviderRating, withHiddenRating } from "@/ficha/lib/rating-visibility";
 import { durationMinutes as parseDuration } from "./duration";
 import { mentionsPlatform } from "@/reviews/lib/platform-mention";
+import { operatedByLabel } from "@/ficha/lib/operator"; // REQ-11118
+import { isNonFreetour } from "./orden-origen"; // REQ-11118
 
 export const CARD_LANGS = ["es", "en", "pt", "de", "fr", "it"] as const;
 export type CardLang = (typeof CARD_LANGS)[number];
@@ -139,6 +141,8 @@ export interface CardInput {
   /** REQ-10652: la misma regla cuando la fuente no manda el providerId (inicio, REQ-10517) sino la marca de nota oculta. */
   ratingHidden?: boolean;
   provider: string | null;
+  /** REQ-11118: el proveedor de la fila no es FREETOUR (viajes, agencias) aunque no venga providerId; sin dato, lo decide providerId. */
+  operated?: boolean;
   price: CardPrice | null;
 }
 
@@ -161,7 +165,8 @@ export function experienceCard(i: CardInput, lang: string): ExperienceCardModel 
     meta: [i.city?.trim(), i.duration?.trim()].filter(Boolean).join(" · "),
     description: i.description?.trim() ? i.description.trim() : null,
     rating: value && reviews > 0 ? { value, count: c.reviews(formatCount(reviews, cardLang(lang))) } : null,
-    provider: cardProvider(i.provider),
+    // REQ-11118: proveedor no FREETOUR → «Operado por {operador}»; FREETOUR como siempre (nunca se nombra).
+    provider: (i.operated ?? isNonFreetour({ providerId: i.providerId })) ? operatedByLabel(i.provider, lang) : cardProvider(i.provider),
     price: i.price,
   };
 }

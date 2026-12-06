@@ -33,6 +33,11 @@
     }
   ],
   // Fotos de los viajes propios y de agencias (punto 17). Bucket creado en el panel de Cloudflare.
+  // REQ-11002 / REQ-11047 (gates A1, B1, D1 del PO, 5-12-2026): caché global de datos pesados y token de FREETOUR.
+  // Regreso: quitar este bloque (createTieredL2 sin KV se comporta como antes).
+  "kv_namespaces": [
+    { "binding": "CACHE_KV", "id": "2870ace143cc40569d998c86dc25fa7d" }
+  ],
   "r2_buckets": [
     { "binding": "TRIP_IMAGES", "bucket_name": "travel-puzzle-trips" },
     // REQ-771: copia exacta del proveedor (lleva netos). Bucket PRIVADO, sin r2.dev ni dominio propio (run 42373825524).
@@ -241,6 +246,10 @@
     // La Primera Pieza (REQ-093, REQ-103): menú con La Primera Pieza y Destinos, y /llms.txt. "true" solo cuando
     // existan /la-primera-pieza y /destinos (Olas 3 y 4), con preview, prueba de humo y OK del PO.
     "PRIMERA_PIEZA_ENABLED": "true",
+    // REQ-11116 (Regla A, PO 5-12-2026): en /tours, buscador, mapa y listas de cada ciudad, dentro de cada ciudad y
+    // categoría van primero los tours de proveedores que no son FREETOUR. REQ-11117: encendida en su propio PR con humo verde
+    // (PO 5-12-2026: «Enciéndela en el mismo bloque cuando el humo salga verde»). Regreso: "false".
+    "ORDEN_NO_FREETOUR_PRIMERO": "true",
     // URL por idioma (Gate 3, REQ-650…676): /en, /pt, /fr, /it, /de con el idioma de la URL; la cookie solo sugiere.
     // Apagada = como hoy (idioma por cookie, /en/... da 404). "true" con preview encendido, prueba de humo y OK del PO.
     // REQ-677: encendida con OK del PO (Gate 3 «URL por idioma ya»), tras Olas 0–3 en main y ensayo #216 en verde.

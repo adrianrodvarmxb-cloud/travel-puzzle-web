@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { handleRequest } from "./lib/handler.js";
 import { createFreetourClient } from "./lib/freetour.js";
+import { createFileStore } from "./lib/dedupe-store.js";
 import { createDedupe } from "./lib/dedupe.js";
 import { checkConfig } from "./lib/config.js";
 import { resolveBaseUrl } from "./lib/api-version.js";
@@ -56,7 +57,8 @@ const tangol = process.env.TANGOL_EMAIL && process.env.TANGOL_CLAVE
       localAddress: process.env.FREETOUR_LOCAL_ADDRESS,
     })
   : null;
-const dedupe = createDedupe();
+// REQ-11058: el dedupe se guarda en archivo (DEDUPE_FILE o tmp/dedupe.json junto a la app) y sobrevive reinicios.
+const dedupe = createDedupe({ store: createFileStore(process.env.DEDUPE_FILE || new URL("./tmp/dedupe.json", import.meta.url).pathname) });
 
 const log = (event, data) => console.log(JSON.stringify({ t: new Date().toISOString(), event, ...data }));
 

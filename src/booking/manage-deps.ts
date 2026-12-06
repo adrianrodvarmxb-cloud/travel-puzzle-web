@@ -18,7 +18,7 @@ export function manageDeps() {
             const b = await gateway.getBooking(ref);
             return { status: b.status, canBeCanceled: Number(b.canBeCanceled), canBeEdited: Number(b.canBeEdited) };
         },
-        setStatus: (ref, status) => repo.setStatus(ref, status),
+        setStatus: async (ref, status) => { await repo.setStatus(ref, status); },
         cancel: (r) => gateway.cancelBooking(r),
         edit: (r) => gateway.editBooking(r),
         getEventForEdit: (eventId, ref) => gateway.getEventForEdit(eventId, ref),
