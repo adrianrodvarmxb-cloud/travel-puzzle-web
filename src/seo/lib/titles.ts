@@ -33,3 +33,10 @@ export function findDuplicateTitles(pages: { url: string; title: string }[]): { 
   }
   return [...by].filter(([, urls]) => urls.length > 1).map(([title, urls]) => ({ title, urls }));
 }
+
+// REQ-11032: la description genérica («Tour en X con un guía local.») suma duración y precio, para todo proveedor.
+export function fichaDescription(base: string, f: { duration: string | null; price: string | null }, lang: string): string {
+  const es = lang === "es";
+  const parts = [base.trim(), f.duration ? `${es ? "Duración" : "Duration"}: ${f.duration}.` : "", f.price ? `${f.price}.` : ""];
+  return clip(parts.filter(Boolean).join(" "));
+}

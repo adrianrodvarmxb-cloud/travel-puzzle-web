@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/destinations/JsonLd";
+import { siteOrganizationLd } from "@/seo/lib/listing-ld";
+import { contactFromEnv } from "@/booking/tour-summary";
 import localFont from "next/font/local";
 import { SessionProvider } from "next-auth/react";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 // REQ-10869: el servidor elige el diccionario; el navegador solo recibe el del idioma de la URL.
 import { translations } from "@/lib/translations";
-import { SITE_META } from "@/seo/lib/meta";
+import { SITE_META, OG_IMAGES } from "@/seo/lib/meta";
 import { AffiliateDrive } from "@/components/affiliates/AffiliateDrive";
 import { driveConfig } from "@/affiliates/lib/drive";
 import { FeatureFlagsProvider } from "@/components/providers/FeatureFlags";
@@ -97,7 +100,7 @@ export const metadata: Metadata = {
     title: SITE_META.title,
     description: SITE_META.description,
     url: "/",
-    images: [{ url: SITE_META.image, width: 1200, height: 630, alt: "Travel Puzzle · Tu próximo viaje, pieza por pieza." }],
+    images: OG_IMAGES,
   },
   twitter: { card: "summary_large_image", title: SITE_META.title, description: SITE_META.description, images: [SITE_META.image] },
 };
@@ -124,6 +127,8 @@ export default async function RootLayout({
         className="antialiased"
         suppressHydrationWarning
       >
+        {/* REQ-11031: Organization con @id compartido en todas las páginas */}
+        <JsonLd data={[siteOrganizationLd(process.env.SITE_URL || "https://travelpuzzle.com.mx", contactFromEnv(env).socials)]} />
         {/* REQ-221: errores del navegador a los logs del Worker (client-error) */}
         <ClientErrorListener />
         <SessionProvider>
