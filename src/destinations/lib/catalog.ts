@@ -292,7 +292,7 @@ export function tripCityMatch(trip: Pick<TripRow, "countries" | "cities">, iso2:
  * (REQ-10709). Si un lugar llega a tener página propia, se quita de aquí.
  */
 export const NEAREST_CITY: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  PE: { callao: "lima", "el callao": "lima", "la punta": "lima", ollantaytambo: "cusco", "valle sagrado": "cusco", "valle sagrado de los incas": "cusco", urubamba: "cusco" },
+  PE: { callao: "lima", "el callao": "lima", "la punta": "lima", ollantaytambo: "cusco", "valle sagrado": "cusco", "valle sagrado de los incas": "cusco", urubamba: "cusco", chachapoyas: "chiclayo", kuelap: "chiclayo" },
 };
 
 // REQ-092 (gate 4): a qué ciudad de /destinos entra un viaje propio.

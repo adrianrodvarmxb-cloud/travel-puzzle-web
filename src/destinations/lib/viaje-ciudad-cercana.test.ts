@@ -6,6 +6,7 @@ import { ownTripPlace, tripCityMatch } from "./catalog";
 const cities = [
   { id: 1, slug: "lima", iso2: "PE", translations: { es: "Lima", en: "Lima" } },
   { id: 2, slug: "cusco", iso2: "PE", translations: { es: "Cusco", en: "Cusco" } },
+  { id: 3, slug: "chiclayo", iso2: "PE", translations: { es: "Chiclayo", en: "Chiclayo" } },
 ] as unknown as Parameters<typeof ownTripPlace>[1];
 
 describe("REQ-11132: viajes sin ciudad en /destinos van a la ciudad más cercana", () => {
@@ -19,6 +20,11 @@ describe("REQ-11132: viajes sin ciudad en /destinos van a la ciudad más cercana
     expect(ownTripPlace({ slug: "mapi-ollanta", countries: ["PE"], cities: ["Valle Sagrado"] }, cities)?.citySlug).toBe("cusco");
   });
 
+  it("REQ-11132: Kuélap (Chachapoyas) entra en Chiclayo (PO, 6-12-2026)", () => {
+    expect(ownTripPlace({ slug: "kuelap", countries: ["PE"], cities: ["Chachapoyas"] }, cities)?.citySlug).toBe("chiclayo");
+    expect(ownTripPlace({ slug: "kuelap", countries: ["PE"], cities: ["Kuélap"] }, cities)?.citySlug).toBe("chiclayo");
+  });
+
   it("REQ-11132: la ciudad cercana cuenta como coincidencia débil (1), nunca como exacta", () => {
     expect(tripCityMatch({ countries: ["PE"], cities: ["Callao"] }, "PE", { es: "Lima" })).toBe(1);
     expect(tripCityMatch({ countries: ["PE"], cities: ["Lima"] }, "PE", { es: "Lima" })).toBe(2);
@@ -26,6 +32,6 @@ describe("REQ-11132: viajes sin ciudad en /destinos van a la ciudad más cercana
 
   it("REQ-11132: solo dentro del mismo país, y lo que no está en la lista sigue sin ciudad", () => {
     expect(tripCityMatch({ countries: ["CL"], cities: ["Callao"] }, "CL", { es: "Lima" })).toBe(0);
-    expect(ownTripPlace({ slug: "kuelap", countries: ["PE"], cities: ["Chachapoyas"] }, cities)).toBeNull();
+    expect(ownTripPlace({ slug: "x", countries: ["PE"], cities: ["Iquitos"] }, cities)).toBeNull();
   });
 });
