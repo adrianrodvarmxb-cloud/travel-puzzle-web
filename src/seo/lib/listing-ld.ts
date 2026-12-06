@@ -5,6 +5,8 @@
 import type { HomeDayTrip, HomeTour } from "@/home/load";
 import type { TripCard } from "@/trips/public-load";
 import { itemListJsonLd } from "./itemlist";
+import { breadcrumbJsonLd, organizationJsonLd } from "./jsonld";
+import { ORG_ID } from "./pages-jsonld";
 
 const NAMES = { es: { featured: "Los más elegidos", dayTrips: "Excursiones de un día" }, en: { featured: "Travelers' top picks", dayTrips: "Day trips" } };
 const titleIn = (t: HomeTour, lang: string) => t.titles[lang] ?? t.titles.es ?? t.titles.en ?? "";
@@ -20,4 +22,20 @@ export function homeItemLists({ siteUrl, lang, featured, dayTrips, resolve }: { 
 // REQ-582
 export function toursItemList({ siteUrl, name, tours, trips, resolve }: { siteUrl: string; name: string; tours: { id: string; title: string }[]; trips: Pick<TripCard, "title" | "path">[]; resolve?: Map<string, string> }) {
   return itemListJsonLd({ siteUrl, name, resolve, items: [...tours.map((t) => ({ name: t.title, href: `/tours/${t.id}` })), ...trips.map((t) => ({ name: t.title, href: t.path }))] });
+}
+
+// REQ-11031: migas de un catálogo (/tours) para que Google muestre la ruta y no la URL.
+export function catalogBreadcrumb(siteUrl: string, home: string, name: string, path: string) {
+  const site = siteUrl.replace(/\/+$/, "");
+  return breadcrumbJsonLd([{ name: home, url: `${site}/` }, { name, url: `${site}${path}` }]);
+}
+
+// REQ-11031: /guias listaba ciudades sin ningún JSON-LD.
+export function guidesItemList(siteUrl: string, name: string, index: { cities: { nombre: string; href: string }[] }[]) {
+  return itemListJsonLd({ siteUrl, name, items: index.flatMap((c) => c.cities.map((ci) => ({ name: ci.nombre, href: ci.href }))) });
+}
+
+// REQ-11031: Organization con el mismo @id que el inicio, /nosotros y /contacto (REQ-245), en todo el sitio.
+export function siteOrganizationLd(siteUrl: string, socials: { name: string; url: string }[]) {
+  return { ...organizationJsonLd(siteUrl, socials.map((s) => s.url)), "@id": ORG_ID(siteUrl) };
 }

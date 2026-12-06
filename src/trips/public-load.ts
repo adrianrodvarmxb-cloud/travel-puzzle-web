@@ -3,6 +3,7 @@
  * Usa traducciones (respaldo en español) y tipo de cambio de Banxico con caché diaria.
  */
 import { cache } from "react";
+import { displayTitle } from "@/ficha/lib/title-normalize";
 import { getPrisma } from "@/lib/prisma";
 import { withRetry } from "@/tours/lib/d1-load";
 import { createTripBySlugLoader, loadPublishedTripBySlug } from "./lib/trip-by-slug";
@@ -96,7 +97,8 @@ export function toCard(t: StoredTrip & { translations?: unknown; createdAt?: Dat
   const dep = summarize(ownTripDepartures({ languages: t.languages ?? [], availability: { weekdays: t.availability?.weekdays ?? [], closedDates: t.availability?.closedDates ?? [] }, minNoticeHours: t.minNoticeHours ?? 0 }, today, HORIZON_DAYS), today);
   return {
     id: t.id, path: tripPath(t), code: t.code, kind: t.kind,
-    title: localized(tr, lang, "title", t.titleEs), summary: localized(tr, lang, "summary", t.summaryEs),
+    title: displayTitle((t as { agencyId?: string | null }).agencyId ?? "propios", localized(tr, lang, "title", t.titleEs), lang), // REQ-11084
+    summary: localized(tr, lang, "summary", t.summaryEs),
     image: t.images[0] ? imageUrl(t.images[0].key) : null, countries: t.countries, places: cardPlaces(t.countries, lang), cities: t.cities, durationDays: t.durationDays,
     price: priceDisplay(t.priceFrom, t.currency, fx, lang), priceFrom: t.priceFrom, priceFromEur: priceInEur(t.priceFrom, t.currency, fx),
     languages: dep.languages, dates: dep.dates, group: ownTripGroup(t.kind, t.category),

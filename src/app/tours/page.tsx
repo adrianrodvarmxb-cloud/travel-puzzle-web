@@ -4,6 +4,7 @@ import { siteFooterFromEnv } from '@/layout/lib/site-footer';
 import { fetchTours, fetchCountries, fetchToursMetadata } from '@/actions/tours';
 import { getRouteLanguage } from '@/i18n/server';
 import { hubLocaleMetadata } from '@/i18n/metadata';
+import { OG_IMAGES } from '@/seo/lib/meta';
 import type { TourFilters } from '@/lib/db/repositories/tour-repository';
 import type { PaginationParams } from '@/lib/db/pagination';
 import { parseSort, sortToPagination } from '@/tours/lib/sort';
@@ -21,7 +22,8 @@ import { catalogName, catalogTitle } from '@/tours/lib/catalog-name';
 import { slimToursPage, slimCountries } from '@/tours/lib/page-payload';
 import { packTripsForBrowser } from '@/tours/lib/own-trips-compact';
 import { JsonLd } from '@/components/destinations/JsonLd';
-import { toursItemList } from '@/seo/lib/listing-ld';
+import { catalogBreadcrumb, toursItemList } from '@/seo/lib/listing-ld';
+import { hubCopy } from '@/destinations/lib/hub-copy';
 import { canonicalHrefs } from '@/seo/lib/itemlist';
 import { getDestinations, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import { transformDBToursToUITours } from '@/lib/db/tour-transformer';
@@ -39,7 +41,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   // REQ-660 REQ-661 REQ-670 (Gate 3): con LOCALE_URLS_ENABLED, canonical del idioma y hreflang; con filtro, noindex y sin hreflang.
   const loc = await hubLocaleMetadata('/tours', { filtered: !!r.robots });
   if (loc) return { title: { absolute: title }, ...loc.meta, openGraph: { title, ...loc.meta.openGraph } };
-  return { title: { absolute: title }, openGraph: { title }, ...(r.robots ? { robots: r.robots, alternates: { canonical: r.canonical } } : {}) };
+  return { title: { absolute: title }, openGraph: { title, images: OG_IMAGES /* REQ-11014 */ }, ...(r.robots ? { robots: r.robots, alternates: { canonical: r.canonical } } : {}) };
 }
 
 interface ToursPageProps {
@@ -132,7 +134,8 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
 
   return (
     <>
-    {list && <JsonLd data={[list]} />}
+    {/* REQ-11031: migas además del ItemList */}
+    <JsonLd data={[catalogBreadcrumb(siteUrl(), hubCopy(language).home, catalogName(language), '/tours'), ...(list ? [list] : [])]} />
     <ToursPageClient
       // REQ-10873: al navegador solo lo que pintan la tarjeta y el pin (el JSON-LD de arriba usa las filas completas).
       initialToursData={slimToursPage(toursData, language)}
