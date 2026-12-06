@@ -25,6 +25,8 @@ import { loadFx } from '@/trips/public-load';
 import { getDestinations } from '@/destinations/server';
 import { canonicalHrefs } from '@/seo/lib/itemlist';
 import { withFinalHref } from '@/tours/lib/card-sources';
+import { loadFreeCancelIds } from '@/tours/card-cancel-load'; // REQ-11140
+import { getD1 } from '@/lib/prisma';
 
 /**
  * Serialize Prisma Decimals and Dates to plain values for client components
@@ -71,9 +73,11 @@ export async function fetchTours(
   const filters: TourFilters = { ...clientFilters, taxonomy, formatos: taxonomy ? clientFilters.formatos ?? [] : [], temas: taxonomy ? clientFilters.temas ?? [] : [], atributos: taxonomy ? clientFilters.atributos ?? [] : [] }; // REQ-1421 / REQ-1422
   try {
     // REQ-032: caché compartida (L1+L2) con single-flight; REQ-029: reintento si D1 está saturada.
-    const list = await cached(cacheKey('tours', { ...filters, ...pagination, v: 'temas-1421' /* REQ-1250: las filas traen el formato del índice; REQ-1421/1422: temas y atributos */, orden: isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>) /* REQ-11116 */ }), POLICY.toursList, async () => {
+    const list = await cached(cacheKey('tours', { ...filters, ...pagination, v: 'cancel-11140' /* REQ-1250: las filas traen el formato del índice; REQ-1421/1422: temas y atributos */, orden: isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>) /* REQ-11116 */ }), POLICY.toursList, async () => {
       const result = await withRetry(() => getToursFromCatalog(filters, pagination));
-      return JSON.parse(JSON.stringify(serializeDecimals(result)));
+      // REQ-11140: «Cancelación gratis» de cada tarjeta, dentro de la caché del listado (no suma lecturas por visita).
+      const cardCancel = await loadFreeCancelIds(getD1() as never, result.data.map((t) => t.id), process.env as Record<string, string | undefined>);
+      return JSON.parse(JSON.stringify(serializeDecimals({ ...result, cardCancel })));
     });
     type Row = { id: string; priceValue?: number | string; priceCurrency?: string; categoryId?: number; durationMinutes?: number | null; providerId?: string; translations?: { title?: string }[]; formato?: string; city?: { translations?: unknown } };
     const rows = ((list as { data?: Row[] }).data ?? []);

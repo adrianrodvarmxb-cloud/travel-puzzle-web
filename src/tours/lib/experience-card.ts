@@ -53,15 +53,15 @@ export function categoryLabel(formato: string | null | undefined, lang: string):
   return CATEGORY_FALLBACK[cardLang(lang)];
 }
 
-interface CardCopy { favorite: string; reviews: (n: string) => string; free: string; from: string; days: (n: number) => string }
+interface CardCopy { favorite: string; reviews: (n: string) => string; free: string; from: string; days: (n: number) => string; freeCancel: string }
 /** REQ-521, REQ-524, REQ-525: textos de la tarjeta en los 6 idiomas. «Free tour» verde igual en todos (como hoy). */
 export const CARD_COPY: Record<CardLang, CardCopy> = {
-  es: { favorite: "Favorito", reviews: (n) => `${n} reseñas`, free: "Free tour", from: "Desde", days: (n) => `${n} ${n === 1 ? "día" : "días"}` },
-  en: { favorite: "Favorite", reviews: (n) => `${n} reviews`, free: "Free tour", from: "From", days: (n) => `${n} ${n === 1 ? "day" : "days"}` },
-  pt: { favorite: "Favorito", reviews: (n) => `${n} avaliações`, free: "Free tour", from: "A partir de", days: (n) => `${n} ${n === 1 ? "dia" : "dias"}` },
-  de: { favorite: "Favorit", reviews: (n) => `${n} Bewertungen`, free: "Free tour", from: "Ab", days: (n) => `${n} ${n === 1 ? "Tag" : "Tage"}` },
-  fr: { favorite: "Favori", reviews: (n) => `${n} avis`, free: "Free tour", from: "À partir de", days: (n) => `${n} ${n === 1 ? "jour" : "jours"}` },
-  it: { favorite: "Preferito", reviews: (n) => `${n} recensioni`, free: "Free tour", from: "Da", days: (n) => `${n} ${n === 1 ? "giorno" : "giorni"}` },
+  es: { favorite: "Favorito", reviews: (n) => `${n} reseñas`, free: "Free tour", from: "Desde", days: (n) => `${n} ${n === 1 ? "día" : "días"}`, freeCancel: "Cancelación gratis" },
+  en: { favorite: "Favorite", reviews: (n) => `${n} reviews`, free: "Free tour", from: "From", days: (n) => `${n} ${n === 1 ? "day" : "days"}`, freeCancel: "Free cancellation" },
+  pt: { favorite: "Favorito", reviews: (n) => `${n} avaliações`, free: "Free tour", from: "A partir de", days: (n) => `${n} ${n === 1 ? "dia" : "dias"}`, freeCancel: "Cancelamento grátis" },
+  de: { favorite: "Favorit", reviews: (n) => `${n} Bewertungen`, free: "Free tour", from: "Ab", days: (n) => `${n} ${n === 1 ? "Tag" : "Tage"}`, freeCancel: "Kostenlose Stornierung" },
+  fr: { favorite: "Favori", reviews: (n) => `${n} avis`, free: "Free tour", from: "À partir de", days: (n) => `${n} ${n === 1 ? "jour" : "jours"}`, freeCancel: "Annulation gratuite" },
+  it: { favorite: "Preferito", reviews: (n) => `${n} recensioni`, free: "Free tour", from: "Da", days: (n) => `${n} ${n === 1 ? "giorno" : "giorni"}`, freeCancel: "Cancellazione gratuita" },
 };
 
 // REQ-806: el mismo detector que la línea del operador y las reseñas (REQ-171): también «free tour .com».
@@ -123,6 +123,8 @@ export interface ExperienceCardModel {
   provider: string | null;
   /** REQ-525 */
   price: CardPrice | null;
+  /** REQ-11140: «Cancelación gratis» solo si el proveedor trae el plazo; null = no se pinta. */
+  freeCancel: string | null;
 }
 
 export interface CardInput {
@@ -144,6 +146,8 @@ export interface CardInput {
   /** REQ-11118: el proveedor de la fila no es FREETOUR (viajes, agencias) aunque no venga providerId; sin dato, lo decide providerId. */
   operated?: boolean;
   price: CardPrice | null;
+  /** REQ-11140 */
+  freeCancel?: boolean;
 }
 
 // REQ-520 REQ-521 REQ-522 REQ-523 REQ-524
@@ -168,5 +172,6 @@ export function experienceCard(i: CardInput, lang: string): ExperienceCardModel 
     // REQ-11118: proveedor no FREETOUR → «Operado por {operador}»; FREETOUR como siempre (nunca se nombra).
     provider: (i.operated ?? isNonFreetour({ providerId: i.providerId })) ? operatedByLabel(i.provider, lang) : cardProvider(i.provider),
     price: i.price,
+    freeCancel: i.freeCancel ? c.freeCancel : null, // REQ-11140
   };
 }

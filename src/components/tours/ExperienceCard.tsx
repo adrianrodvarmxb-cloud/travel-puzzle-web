@@ -75,6 +75,8 @@ export function ExperienceCard({ card, look = 'standard', featured = false, prio
                     {card.price && (
                         <p data-testid="card-price" className={`text-sm font-semibold ${card.price.free ? 'text-free' : 'text-white'}`}>{card.price.text}</p>
                     )}
+                    {/* REQ-11140: solo si el proveedor trae el plazo (nunca se inventa). */}
+                    {card.freeCancel && <p data-testid="card-free-cancel" className="mt-1 text-xs font-semibold text-free">✓ {card.freeCancel}</p>}
                     <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/10 pt-2.5 text-sm">
                         <span data-testid="card-rating" className="shrink-0 whitespace-nowrap">
                             {card.rating && <><span className="text-[#F5B301]" aria-hidden>★</span> <b>{card.rating.value}</b> <span className="text-[#A9B6D6]">· {card.rating.count}</span></>}

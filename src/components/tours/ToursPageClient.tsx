@@ -411,7 +411,8 @@ export function ToursPageClient({
     // REQ-340/342: una búsqueda y sus clics, sin datos personales (apagado: no manda nada)
     const logClick = useSearchLog(logSearches, uiFilters.search, language, pageInfo?.total, isLoadingTours);
     // REQ-170 / REQ-522: etiquetas de precio y formato armadas en el servidor (fetchTours).
-    const cardExtras = currentToursData as { priceLabels?: Record<string, { main: string; approx: string | null }>; cardFormats?: Record<string, string>; cardHrefs?: Record<string, string> } | undefined;
+    const cardExtras = currentToursData as { priceLabels?: Record<string, { main: string; approx: string | null }>; cardFormats?: Record<string, string>; cardHrefs?: Record<string, string>; cardCancel?: string[] } | undefined;
+    const cancelIds = new Set(cardExtras?.cardCancel ?? []); // REQ-11140
 
     return (
         <div className="min-h-screen bg-background">
@@ -448,7 +449,8 @@ export function ToursPageClient({
                     </aside>
 
                     {/* Tours (en celular y tablet se oculta cuando se ve el mapa) */}
-                    <div className={`lg:col-span-3 xl:col-span-5 ${view === 'map' ? 'hidden xl:block' : ''}`}>
+                    {/* REQ-11140: la lista ocupa todo el ancho junto a los filtros; el mapa va tras el botón (GetYourGuide, Civitatis). */}
+                    <div className={`lg:col-span-3 xl:col-span-9 ${view === 'map' ? 'hidden' : ''}`}>
                         {/* REQ-546…549: con TAXONOMY_FILTERS_ENABLED, los chips son los tipos principales (mismas etiquetas que la
                             tarjeta, desde los datos) y filtran con ?formato=; sin ella quedan los chips viejos por Trip.kind (ocultos, no borrados). */}
                         {taxonomy
@@ -473,12 +475,12 @@ export function ToursPageClient({
                                 {showSuggest && uiFilters.search && (
                                     <SectionBoundary name="busqueda-nota"><SearchNote q={uiFilters.search} language={language} recoveredFrom={recoveredFrom} /></SectionBoundary>
                                 )}
-                                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-2">
+                                <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
                                     {tours.map((tour, i) => (
                                         <div key={tour.id} onMouseEnter={() => setActiveId(tour.id)} onMouseLeave={() => setActiveId(null)}
                                             onClickCapture={logSearches ? () => logClick(((pagination.page ?? 1) - 1) * (pageInfo?.perPage ?? 20) + i + 1) : undefined}>
                                             {/* REQ-520: tarjeta única (TourCard queda sin uso, no se borra). */}
-                                            <ExperienceCard card={fromCatalogTour(tour, { lang: language, highlight: highlights?.[tour.externalId]?.text, formato: cardExtras?.cardFormats?.[tour.id], priceLabel: cardExtras?.priceLabels?.[tour.id] ?? null, href: cardExtras?.cardHrefs?.[tour.id] })} priority={i < 1 && (pagination.page ?? 1) === 1 && !ownTrips.length} />
+                                            <ExperienceCard card={fromCatalogTour(tour, { lang: language, highlight: highlights?.[tour.externalId]?.text, formato: cardExtras?.cardFormats?.[tour.id], priceLabel: cardExtras?.priceLabels?.[tour.id] ?? null, href: cardExtras?.cardHrefs?.[tour.id], freeCancel: cancelIds.has(tour.id) })} priority={i < 1 && (pagination.page ?? 1) === 1 && !ownTrips.length} />
                                         </div>
                                     ))}
                                 </div>
@@ -508,8 +510,8 @@ export function ToursPageClient({
                         )}
                     </div>
 
-                    {/* Mapa: columna fija en escritorio; en celular y tablet, con el botón Mapa/Lista */}
-                    <div className={`${view === 'map' ? 'block' : 'hidden'} lg:col-span-3 lg:col-start-2 xl:col-span-4 xl:col-start-auto xl:block`}>
+                    {/* Mapa: con el botón Mapa/Lista en todos los anchos (REQ-11140) */}
+                    <div className={`${view === 'map' ? 'block' : 'hidden'} lg:col-span-3 lg:col-start-2 xl:col-span-9 xl:col-start-auto`}>
                         <div className="h-[calc(100vh-180px)] xl:sticky xl:top-24 xl:h-[calc(100vh-112px)]">
                             {TOURS_MAP_SHOWS_ALL ? <WorldMap fill /> : <ToursMap pins={mapPins} activeId={activeId} />}
                         </div>
