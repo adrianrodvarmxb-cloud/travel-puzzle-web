@@ -1,0 +1,69 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { parse } from "yaml";
+import { evaluarPresupuestoD1, reporteD1, PRESUPUESTO_D1, type InsightD1 } from "./presupuesto-d1";
+
+const q = (query: string, avgRowsRead: number, numberOfTimesRun: number): InsightD1 => ({ query, avgRowsRead, numberOfTimesRun, totalRowsRead: avgRowsRead * numberOfTimesRun });
+
+describe("REQ-11109: presupuesto de filas leídas de D1 por consulta (reemplaza REQ-11096)", () => {
+  it("REQ-11109: presupuestos iniciales: 20,000 filas por ejecución y 3,500,000 al día (70 % del tope gratuito)", () => {
+    expect(PRESUPUESTO_D1).toEqual({ filasPorEjecucion: 20_000, filasDelDia: 3_500_000 });
+  });
+
+  it("REQ-11109: dentro del presupuesto no hay excedidas", () => {
+    const r = evaluarPresupuestoD1([q("SELECT * FROM Tour WHERE id = ?", 1, 5000), q("SELECT count(*) FROM City", 900, 100)]);
+    expect(r.ok).toBe(true);
+    expect(r.excedidas).toEqual([]);
+    expect(r.total).toBe(5000 + 90_000);
+  });
+
+  it("REQ-11109: una consulta que escanea de más por ejecución se marca (aunque corra pocas veces)", () => {
+    const r = evaluarPresupuestoD1([q("SELECT * FROM Tour ORDER BY rating", 20_001, 3), q("SELECT 1", 0, 10)]);
+    expect(r.ok).toBe(false);
+    expect(r.excedidas.map((x) => x.query)).toEqual(["SELECT * FROM Tour ORDER BY rating"]);
+  });
+
+  it("REQ-11109: el total del día sobre el presupuesto falla aunque cada consulta sea barata", () => {
+    const r = evaluarPresupuestoD1([q("SELECT * FROM Tour WHERE cityId = ?", 100, 35_000)]);
+    expect(r.total).toBe(3_500_000);
+    expect(r.ok).toBe(false);
+    expect(r.excedidas).toEqual([]);
+  });
+
+  it("REQ-11109: el reporte ordena por filas totales, compacta el SQL y no pasa de 10 filas", () => {
+    const muchas = Array.from({ length: 12 }, (_, i) => q(`SELECT   *\n FROM T${i}`, i, 10));
+    const md = reporteD1(evaluarPresupuestoD1(muchas));
+    const filas = md.split("\n").filter((l) => l.startsWith("| SELECT"));
+    expect(filas).toHaveLength(10);
+    expect(filas[0]).toContain("SELECT * FROM T11");
+    expect(md).toMatch(/Resultado: (VERDE|ROJO)/);
+  });
+
+  it("REQ-11109: el workflow corre a diario, solo lee D1 y usa el script real", () => {
+    const wf = readFileSync(".github/workflows/presupuesto-d1.yml", "utf8");
+    const y = parse(wf) as { on: { schedule: { cron: string }[] }; permissions: Record<string, string> };
+    expect(y.on.schedule[0].cron).toMatch(/^\d+ \d+ \* \* \*$/);
+    expect(y.permissions).toEqual({ contents: "read" });
+    expect(wf).toContain("wrangler d1 insights travel-puzzle --sort-by reads");
+    expect(wf).toContain("npx tsx src/scripts/presupuesto-d1.ts");
+    expect(wf).not.toMatch(/d1 execute|--command/);
+  });
+});
+
+describe("REQ-11109: el script arranca en el runner y respeta el semáforo", () => {
+  it("REQ-11109: con insights dentro del presupuesto sale 0 e imprime el reporte; sobre el presupuesto sale 1", async () => {
+    const { spawnSync } = await import("node:child_process");
+    const { writeFileSync, mkdtempSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { tmpdir } = await import("node:os");
+    const dir = mkdtempSync(join(tmpdir(), "d1-"));
+    const corre = (x: InsightD1[]) => { const f = join(dir, `i${x.length}.json`); writeFileSync(f, JSON.stringify(x));
+      return spawnSync(process.execPath, ["node_modules/tsx/dist/cli.mjs", "src/scripts/presupuesto-d1.ts", f], { encoding: "utf8" }); };
+    const bien = corre([q("SELECT 1", 1, 10)]);
+    expect(bien.status).toBe(0);
+    expect(bien.stdout).toContain("Resultado: VERDE");
+    const mal = corre([q("SELECT * FROM Tour", 50_000, 2), q("SELECT 2", 1, 1)]);
+    expect(mal.status).toBe(1);
+    expect(mal.stdout).toContain("Resultado: ROJO");
+  }, 60_000);
+});
