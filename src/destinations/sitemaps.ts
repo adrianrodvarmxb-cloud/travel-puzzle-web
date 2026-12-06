@@ -2,6 +2,7 @@
  * REQ-102: respuesta de los sitemaps (route handlers). Tras PRIMERA_PIEZA_ENABLED: apagada = 404, como hoy.
  * Se calculan del árbol de destinos (caché de 5 min), así que se rehacen solos después de cada sync.
  */
+import { TEXT_CACHE } from '@/perf/lib/headers';
 import { buildSitemaps, pagesIndexLastmod } from '@/seo/lib/sitemaps';
 import { sitemapInput } from './lib/page-model';
 import { getDestinations, getPublishedTripRows, primeraPiezaOn, siteUrl } from './server';
@@ -11,7 +12,7 @@ import { isKindVisible, visibilityFromEnv } from '@/trips/lib/visibility';
 import { sitePagesSitemap } from '@/site/server';
 import { localeUrlsEnabled } from '@/i18n/lib/flags';
 
-const XML = { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' };
+const XML = { 'content-type': 'application/xml; charset=utf-8', 'cache-control': TEXT_CACHE }; // REQ-11042
 const notFound = () => new Response('Not found', { status: 404 });
 
 // REQ-102 REQ-584
