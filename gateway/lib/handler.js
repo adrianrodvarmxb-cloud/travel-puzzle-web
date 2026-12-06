@@ -11,8 +11,8 @@ const scrub = (m) =>
     ? m.replace(/[^\s@]+@[^\s@]+/g, "[correo]").replace(/\+?\d[\d\s-]{6,}\d/g, "[número]").slice(0, 200)
     : null;
 
-export async function handleRequest({ method, path, headers, body }, { secret, now, freetour, tangol, log, dedupe, tangolBookingLive = false }) {
-  if (method === "GET" && path === "/health") return { status: 200, json: { ok: true } };
+export async function handleRequest({ method, path, headers, body }, { secret, now, freetour, tangol, log, dedupe, tangolBookingLive = false, version }) {
+  if (method === "GET" && path === "/health") return { status: 200, json: version ? { ok: true, version } : { ok: true } }; // REQ-11131: versión publicada
   if (method !== "POST" || (path !== "/freetour" && path !== "/tangol")) return { status: 404, json: { error: "not found" } };
 
   const check = verify(secret, {
