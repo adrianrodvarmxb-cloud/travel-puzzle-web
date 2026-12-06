@@ -13,7 +13,9 @@ export const freeSectionTitle = (): string => `${PIEZA_LIBRE} (${PRIMERA_PIEZA_L
 
 /** Intro de la ciudad. */
 export function cityFreeIntro(city: string, free: number, tours: number): string {
-  return `${free} en ${PIEZA_LIBRE} y ${tours} ${tours === 1 ? "tour" : "tours"} con guías locales en ${city}.`;
+  // REQ-11015: sin conteos en 0.
+  const parts = [free > 0 ? `${free} en ${PIEZA_LIBRE}` : "", tours > 0 ? `${tours} ${tours === 1 ? "tour" : "tours"}` : ""].filter(Boolean);
+  return `${parts.join(" y ")} con guías locales en ${city}.`;
 }
 
 /** Título de respaldo (asunto y calendario de los correos) cuando no se encontró el tour. */
