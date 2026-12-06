@@ -1,5 +1,6 @@
-// Lista cerrada de operaciones de lectura que la pasarela puede hacer en Tangol (REQ-1551).
-// Reservas y cancelaciones van en la ola 4 (REQ-1548). Cualquier otra cosa se rechaza.
+// Lista cerrada de operaciones que la pasarela puede hacer en Tangol (REQ-1551).
+// REQ-10558 (ola 8, PR 4a): se suman reservar, cancelar y consultar una reserva. Cualquier otra cosa se rechaza.
+import { makeBookingRequest, cancelBookingRequest, bookingDetailsRequest } from "./tangol-booking.js";
 
 const isInt = (v, min = 0, max = Number.MAX_SAFE_INTEGER) => Number.isInteger(v) && v >= min && v <= max;
 const isCode = (v) => typeof v === "string" && /^[A-Za-z0-9]{1,10}$/.test(v);
@@ -30,13 +31,20 @@ const OPERATIONS = {
     if (!isInt(p.tourId, 1) || !isCode(p.languageCode) || !isCode(p.currency)) return bad("datos de tarifas");
     return { ok: true, method: "POST", path: "/Tour/GetTourRates", body: { TourId: p.tourId, LanguageCode: p.languageCode, Currency: p.currency } };
   },
+  // REQ-10558
+  makeBooking: (p, opts) => makeBookingRequest(p, opts),
+  cancelBooking: (p, opts) => cancelBookingRequest(p, opts),
+  getBookingDetails: (p) => bookingDetailsRequest(p),
 };
+
+/** REQ-10558: operaciones que tocan reservas (se deduplican o limpian distinto que las lecturas). */
+export const TANGOL_BOOKING_OPS = ["makeBooking", "cancelBooking", "getBookingDetails"];
 
 export const TANGOL_OPERATION_NAMES = Object.keys(OPERATIONS);
 
-// REQ-1551
-export function toTangolRequest(op, payload) {
+// REQ-1551, REQ-10558: `live` = TANGOL_BOOKING_LIVE de la pasarela; sin ella toda reserva va con ModoTest.
+export function toTangolRequest(op, payload, { live = false } = {}) {
   const fn = Object.hasOwn(OPERATIONS, op) ? OPERATIONS[op] : null;
   if (!fn) return bad("operación no permitida");
-  return fn(payload && typeof payload === "object" ? payload : {});
+  return fn(payload && typeof payload === "object" && !Array.isArray(payload) ? payload : {}, { live });
 }

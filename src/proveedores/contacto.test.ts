@@ -55,3 +55,17 @@ describe("REQ-3430: repositorio y migración de la lista compartida", () => {
     expect(readFileSync("migrations/0027_proveedores_mila.sql", "utf8")).toMatch(/CREATE TABLE IF NOT EXISTS "ProveedorContacto"/);
   });
 });
+
+describe("REQ-11092: Bearer de /api/proveedores/contacto en tiempo constante (completa REQ-11024)", () => {
+  it("REQ-11092: acepta solo el secreto exacto, también con el mismo largo", async () => {
+    const m = memoria();
+    expect((await pedir(m, { token: "s3" })).status).toBe(200);
+    expect((await pedir(m, { token: "s4" })).status).toBe(401);
+    expect((await pedir(m, { token: "s33" })).status).toBe(401);
+  });
+  it("REQ-11092: usa cronAutorizado y no compara el Bearer con !==", () => {
+    const src = readFileSync("src/proveedores/contacto.ts", "utf8");
+    expect(src).toContain("cronAutorizado(");
+    expect(src).not.toMatch(/!==\s*`Bearer/);
+  });
+});

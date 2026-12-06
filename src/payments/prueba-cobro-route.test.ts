@@ -4,7 +4,7 @@ import type { PruebaCobroDeps } from "./prueba-cobro";
 import { PRUEBA_TP } from "./lib/prueba-cobro";
 
 const TOKEN = "t".repeat(32);
-const ON = { PRUEBA_COBRO_ON: "true", PRUEBA_COBRO_TOKEN: TOKEN, STRIPE_ENABLED: "true" };
+const ON = { PRUEBA_COBRO_ON: "true", PRUEBA_COBRO_TOKEN: TOKEN, STRIPE_ENABLED: "true", STRIPE_SECRET_KEY: "sk_test_x" };
 
 const deps = (): PruebaCobroDeps => ({
   now: new Date("2026-12-05T08:00:00Z"), teamEmail: "info@travelpuzzle.com.mx",
@@ -29,6 +29,8 @@ describe("REQ-11081: POST /api/ops/prueba-cobro", () => {
     expect((await pruebaCobro(post({ action: "crear" }), cargar, { ...ON, PRUEBA_COBRO_ON: "false" })).status).toBe(404);
     expect((await pruebaCobro(post({ action: "crear" }), cargar, { ...ON, PRUEBA_COBRO_TOKEN: undefined })).status).toBe(404);
     expect((await pruebaCobro(post({ action: "crear" }), cargar, { ...ON, STRIPE_ENABLED: "false" })).status).toBe(404);
+    // REQ-11089: con la llave en vivo la ruta no existe aunque la bandera esté encendida.
+    expect((await pruebaCobro(post({ action: "crear" }), cargar, { ...ON, STRIPE_SECRET_KEY: "sk_live_x" })).status).toBe(404);
     expect(cargar).not.toHaveBeenCalled();
   });
   it("REQ-11081: con la bandera encendida pero llave incorrecta o ausente responde 401", async () => {
