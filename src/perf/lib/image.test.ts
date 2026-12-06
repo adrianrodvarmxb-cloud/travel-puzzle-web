@@ -50,3 +50,21 @@ describe('REQ-1563: imágenes responsivas (srcset) con Transformations', () => {
     expect(transformedSrcSet('https://evil.example/x.jpg', [320], true)).toBeUndefined();
   });
 });
+
+describe('REQ-11012: rotador de fotos del inicio monta solo anterior, visible y siguiente', () => {
+  it('REQ-11012: de 10 fotos monta 3 (la anterior termina su desvanecido)', async () => {
+    const { rotatorSlidesToMount } = await import('./image');
+    expect(rotatorSlidesToMount(10, 0)).toEqual([0, 1, 9]);
+    expect(rotatorSlidesToMount(10, 4)).toEqual([3, 4, 5]);
+    expect(rotatorSlidesToMount(2, 1)).toEqual([0, 1]);
+    expect(rotatorSlidesToMount(1, 0)).toEqual([0]);
+    expect(rotatorSlidesToMount(0, 0)).toEqual([]);
+  });
+
+  it('REQ-11012: el componente usa la lista y foto transformada a 640 px', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('src/components/home/v2/ImageRotator.tsx', 'utf8');
+    expect(src).toContain('rotatorSlidesToMount(');
+    expect(src).toContain('transformedSrc(');
+  });
+});
