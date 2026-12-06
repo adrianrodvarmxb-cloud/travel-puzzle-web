@@ -33,6 +33,12 @@ cambiar reserva, ver el evento para un cambio, crear pago y ver estado del pago.
 4. **Start**. Probar: `https://pasarela.travelpuzzle.com.mx/health` → `{"ok":true}`.
 5. En el sitio: `GATEWAY_URL=https://pasarela.travelpuzzle.com.mx` (en wrangler.jsonc) y el mismo `GATEWAY_SECRET`.
 
+## Actualizar (REQ-11131)
+El workflow «Pasarela a cPanel» (`.github/workflows/pasarela-cpanel.yml`) sube `gateway/` a `~/pasarela` por FTPS cada vez que
+cambia en `main` (o a mano), reinicia la app con `tmp/restart.txt` y verifica que `/health` responda `{"ok":true,"version":"<commit>"}`.
+Pide en GitHub Actions `PASARELA_FTP_HOST`, `PASARELA_FTP_USER` y `PASARELA_FTP_PASSWORD` (cuenta FTP con raíz en `~/pasarela`).
+No sube pruebas, `.env`, `node_modules` ni `tmp/dedupe.json`; las variables de la app se quedan en cPanel.
+
 ## Pruebas
 `npx vitest run gateway` (desde la raíz del repo).
 
