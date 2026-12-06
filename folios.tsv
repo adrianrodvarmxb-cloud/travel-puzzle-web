@@ -9542,3 +9542,4 @@ REQ-11127	feat/plan412-ola5-calidad	2026-12-06 04:44
 REQ-11128	feat/req-11125-destino-colombia-boletin	2026-12-06 05:01	PO: revisar enlaces del boletín 23-11 de Destino Colombia y cargar sus preguntas (REQ-11123/10850)
 REQ-11129	feat/stripe-hold-on	2026-12-06 05:59	
 REQ-11130	feat/stripe-hold-on	2026-12-06 05:59	
+REQ-11131	ops/pasarela-ftp	2026-12-06 06:10	
