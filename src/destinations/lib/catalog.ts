@@ -319,3 +319,14 @@ export function nonFreetourFirstTree(tree: CountryNode[]): CountryNode[] {
   const order = (xs: TourCardModel[]) => nonFreetourFirst(xs, (t) => ({ providerId: t.providerId, kind: t.kind }));
   return tree.map((c) => ({ ...c, cities: c.cities.map((ci) => ({ ...ci, freeTours: order(ci.freeTours), paidTours: order(ci.paidTours) })) }));
 }
+
+/**
+ * REQ-11116 (Regla A): la sección «Tours» de la ciudad junta los tours de pago y los viajes propios o de agencia. Con
+ * ORDEN_NO_FREETOUR_PRIMERO, dentro de esa sección van primero los que no son FREETOUR (los viajes también); cada grupo
+ * conserva su orden. Apagada, como antes: tours de pago y después los viajes. Pura.
+ */
+// REQ-11116
+export function cityToursSection(city: Pick<CityNode, "paidTours" | "ownTrips">, orden: boolean): TourCardModel[] {
+  const all = [...city.paidTours, ...city.ownTrips];
+  return orden ? nonFreetourFirst(all, (t) => ({ providerId: t.providerId, kind: t.kind })) : all;
+}
