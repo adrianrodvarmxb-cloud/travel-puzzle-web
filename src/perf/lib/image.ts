@@ -43,6 +43,12 @@ export function heroSlidesToMount(total: number, shown: number, wanted: number):
   return [...new Set([shown % total, wanted % total])].sort((a, b) => a - b);
 }
 
+/** REQ-11012: el rotador del inicio monta solo la foto anterior (termina su desvanecido), la visible y la siguiente. */
+export function rotatorSlidesToMount(total: number, shown: number): number[] {
+  if (total < 1) return [];
+  return [...new Set([(shown - 1 + total) % total, shown % total, (shown + 1) % total])].sort((a, b) => a - b);
+}
+
 /**
  * REQ-1563: `srcset` con un candidato por ancho (descriptor `w`), para que el navegador baje solo el
  * tamaño que necesita. Sin bandera o con una imagen no transformable devuelve undefined (queda `src`).
