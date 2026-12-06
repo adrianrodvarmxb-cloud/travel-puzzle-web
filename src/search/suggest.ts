@@ -3,6 +3,7 @@
  * Recibe sus dependencias por parámetro (DIP): las rutas /api/search/* le pasan el catálogo y los nombres reales.
  * Nombres y títulos se validan con Zod; un registro malo se descarta y se registra, no tumba la respuesta.
  */
+import { isOrdenNoFreetourPrimero } from "@/tours/lib/orden-origen"; // REQ-11116
 import { z } from "zod";
 import type { CatalogEntry } from "@/catalog/lib/query";
 import { groupLabel } from "@/tours/lib/extra-filters";
@@ -16,7 +17,7 @@ import type { FuzzyResult } from "./lib/fuzzy";
 /** Interruptor SEARCH_SUGGEST_ENABLED (apagado por defecto). */
 export const isSearchSuggest = (v: string | undefined) => v === "true";
 
-export interface SuggestEnv { SEARCH_SUGGEST_ENABLED?: string; SEARCH_V2_ENABLED?: string; SEARCH_FUZZY_ENABLED?: string }
+export interface SuggestEnv { SEARCH_SUGGEST_ENABLED?: string; SEARCH_V2_ENABLED?: string; SEARCH_FUZZY_ENABLED?: string; /** REQ-11116 */ ORDEN_NO_FREETOUR_PRIMERO?: string }
 export interface SuggestDeps {
   loadCatalog(language: string): Promise<CatalogEntry[]>;
   /** REQ-1615: viajes propios y de agencia publicados (opcional; sin él, el autocompletado no los sugiere). */
@@ -92,7 +93,7 @@ export async function suggestFor(deps: SuggestDeps, rawQ: string | null, languag
   if (!q) return { q: rawQ ?? "", corrected: false, correctedLabel: null, items: [] };
   const entries = await deps.loadCatalog(language);
   const resolved = await resolve(deps, entries, q);
-  const plan = planSuggestions(entries, resolved, isSearchV2(deps.env.SEARCH_V2_ENABLED));
+  const plan = planSuggestions(entries, resolved, isSearchV2(deps.env.SEARCH_V2_ENABLED), isOrdenNoFreetourPrimero(deps.env)); // REQ-11116
   // REQ-1615: los viajes de agencia también se sugieren (catálogo único, REQ-1605); si fallan, no tumban el resto.
   const [labels, titles, trips] = await Promise.all([
     labelsFor(deps, [...plan.didYouMean, ...plan.destinations], language),
@@ -117,7 +118,7 @@ export async function recoverFor(deps: SuggestDeps, rawQ: string | null, languag
   if (!q) return null;
   const entries = await deps.loadCatalog(language);
   const resolved = await resolve(deps, entries, q);
-  const plan = planRecovery(entries, resolved, isSearchV2(deps.env.SEARCH_V2_ENABLED));
+  const plan = planRecovery(entries, resolved, isSearchV2(deps.env.SEARCH_V2_ENABLED), isOrdenNoFreetourPrimero(deps.env)); // REQ-11116
   const tourIds = plan.alternatives.flatMap((a) => a.tourIds);
   const [labels, titles] = await Promise.all([labelsFor(deps, [...plan.didYouMean, ...plan.popular], language), titlesFor(deps, tourIds, language)]);
   const c = suggestCopy(language);

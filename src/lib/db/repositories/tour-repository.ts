@@ -1,3 +1,4 @@
+import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
 import { prisma, getD1 } from '@/lib/prisma';
 import { paginatedQuery, buildPaginationLinks, PaginationParams, PaginatedResponse } from '../pagination';
 import { loadCatalog } from '@/catalog/snapshot';
@@ -152,6 +153,7 @@ export async function getToursFromCatalog(
     taxonomy: filters.taxonomy, formatos: filters.formatos, // T4
     temas: filters.temas, atributos: filters.atributos, // REQ-1421 / REQ-1422
     formatosTours: TOURS_FORMATOS, // REQ-1256: del diccionario
+    nonFreetourFirst: isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>), // REQ-11116
   }, pagination);
   const rows = ids.length
     ? await prisma.tour.findMany({
