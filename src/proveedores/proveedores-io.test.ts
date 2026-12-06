@@ -324,12 +324,20 @@ describe("REQ-11022: correo con SPF/DKIM fallido y fuera de un hilo propio", () 
 
   it("REQ-11022: si responde a un hilo nuestro, o la autenticación pasa, se procesa como siempre", async () => {
     for (const [enc, previo] of [[{ ...FALLA, "In-Reply-To": "<nuestro@x>" }, true], [{ "Authentication-Results": "mx.example; spf=pass; dkim=pass" }, false], [{}, false]] as const) {
-      const m = memoria([base({ id: "inca", correos: ["x@inca.com"], etapa: "contactado" })]);
-      if (previo) await m.repo.registrarMensaje({ id: "<nuestro@x>", proveedorId: "inca", direccion: "salida", asunto: "", resumen: "", fecha: "", tipo: "manual" });
+      const m = memoria([base({ id: "inca", correos: ["x@inca.com"], etapa: "contactado", hiloId: previo ? "<nuestro@x>" : null })]);
       let tarifas = 0;
       const r = await procesarEntrante(correo(enc), { repo: m.repo, subir: async () => {}, tarifa: async () => { tarifas++; } });
       expect(r.estado).toBe("registrado");
       expect(tarifas).toBe(1);
     }
+  });
+
+  it("REQ-11022: un sospechoso no sirve de ancla: el segundo falsificado que le responde también queda sospechoso", async () => {
+    const m = memoria([base({ id: "inca", correos: ["x@inca.com"], etapa: "contactado", hiloId: "<nuestro@x>" })]);
+    let tarifas = 0;
+    await procesarEntrante(correo(FALLA), { repo: m.repo, subir: async () => {}, tarifa: async () => { tarifas++; } });
+    const r = await procesarEntrante({ ...correo({ ...FALLA, "In-Reply-To": "<f@x>" }), messageId: "<f2@x>" }, { repo: m.repo, subir: async () => {}, tarifa: async () => { tarifas++; } });
+    expect(r.estado).toBe("sospechoso");
+    expect(tarifas).toBe(0);
   });
 });

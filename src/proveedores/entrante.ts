@@ -52,10 +52,11 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
     await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: "entrada", asunto: c.asunto, resumen: c.texto, fecha: c.fecha, tipo: "automatica" });
     return { estado: "automatica", proveedorId: id };
   }
-  // REQ-11022: From posiblemente falsificado (SPF/DKIM/DMARC fallido) y fuera de un hilo nuestro: queda en el historial
-  // como «sospechoso», sin cambiar etapa, sin subir adjuntos y sin revisar tarifas.
+  // REQ-11022: From posiblemente falsificado (SPF/DKIM/DMARC fallido) y fuera del hilo vigente del proveedor: queda en el
+  // historial como «sospechoso», sin cambiar etapa, sin subir adjuntos y sin revisar tarifas. Solo vale `p.hiloId`
+  // (lo fijan nuestros envíos y correos que pasaron); un mensaje sospechoso nunca lo fija, así no sirve de ancla.
   const hilo = respondeA(c.encabezados);
-  if (!deNosotros && autenticacionFallida(c.encabezados) && !(hilo && await deps.repo.yaRegistrado(hilo))) {
+  if (!deNosotros && autenticacionFallida(c.encabezados) && !(hilo && p.hiloId && hilo === p.hiloId)) {
     await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: "entrada", asunto: c.asunto, resumen: c.texto, fecha: c.fecha, tipo: "sospechoso" });
     deps.log?.(`[proveedores] correo sospechoso de ${c.de} (${id}): autenticación fallida`);
     return { estado: "sospechoso", proveedorId: id };
