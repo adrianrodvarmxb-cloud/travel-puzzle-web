@@ -3,6 +3,7 @@ import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { DestinationsLayout, Section } from '@/components/destinations/DestinationsLayout';
 import { toMetadata } from '@/destinations/metadata';
+import { guidesItemList } from '@/seo/lib/listing-ld';
 import { destinosLanguage, getDestinations, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
 import { guidesIndexFor, loadGuides } from '@/destinations/guias';
@@ -40,7 +41,7 @@ export default async function GuiasPage() {
     const c = guidesPageCopy(l.lang);
     const crumbs = [{ name: c.home, href: '/' }, { name: c.h1, href: GUIDES_PATH }];
     return (
-        <DestinationsLayout eyebrow="Travel Puzzle" h1={c.h1} intro={c.lead} crumbs={crumbs} featured={null} jsonLd={[]}>
+        <DestinationsLayout eyebrow="Travel Puzzle" h1={c.h1} intro={c.lead} crumbs={crumbs} featured={null} jsonLd={[guidesItemList(siteUrl(), c.h1, index)].filter((x) => x !== null) /* REQ-11031 */}>
             {index.map((country) => (
                 <Section key={country.pais} id={country.pais} title={country.name} subtitle={c.count(country.count)}>
                     <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

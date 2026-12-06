@@ -9,6 +9,9 @@ export const SITE_META = {
   image: "/og-2.jpg",
 };
 
+/** REQ-11014: el `openGraph` de una página reemplaza entero al del layout; cada página lo repite. */
+export const OG_IMAGES = [{ url: SITE_META.image, width: 1200, height: 630, alt: "Travel Puzzle · Tu próximo viaje, pieza por pieza." }];
+
 /** Corta el texto en un límite sin romper palabras. */
 export function clip(text: string, max = 160): string {
   const clean = text.replace(/\s+/g, " ").trim();

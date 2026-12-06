@@ -50,3 +50,18 @@ describe("REQ-10835: viaje guardado → entrada del adaptador → modelo", () =>
     expect(checkFicha(b).ok).toBe(true);
   });
 });
+
+// REQ-11084: el título de un viaje de agencia en Mayúsculas Por Palabra sale igual de normalizado en la ficha única y
+// en la tarjeta de la plantilla de hoy (H1, `<title>` y JSON-LD leen la tarjeta): contrato REQ-580 name = H1.
+import { toCard } from "@/trips/public-load";
+describe("REQ-11084: título homologado en viajes de agencia", () => {
+  it("REQ-11084: ficha única y tarjeta (H1 de hoy y marcado) dan el mismo título normalizado; en inglés, sin tocar", () => {
+    const trip = { ...(fixture as unknown as StoredTrip), titleEs: "Excursion De Dia Completo A La Peninsula De Paracas" } as StoredTrip;
+    const s = { ...source(), trip, translations: {} as never };
+    const esperado = "Excursión de Día Completo a la Península de Paracas";
+    expect(tripFichaInput(s, { lang: "es", env, siteUrl }).texts.title).toBe(esperado);
+    expect(toCard({ ...trip, translations: {} }, "es", null).title).toBe(esperado);
+    const en = { ...source(), trip, translations: { en: { title: { text: "Full Day Excursion To Paracas", source: "x" } } } as never };
+    expect(tripFichaInput(en, { lang: "en", env, siteUrl }).texts.title).toBe("Full Day Excursion To Paracas");
+  });
+});

@@ -93,3 +93,23 @@ describe("Ficha única, bloques 10–12 (lógica)", () => {
     expect(practicalText("opciones", "xx" as never)).toBe("Opciones y precios");
   });
 });
+
+// REQ-11085 · Homologación del pedido D2/F7 (PO, 5-12-2026: «debe quedar totalmente homologado»): las salidas como
+// etiquetas valen para cualquier proveedor, también cuando la hora solo viene en el nombre (viajes de agencia, Big Bus).
+describe("REQ-11085: salidas como etiquetas para todos los proveedores", () => {
+  const opt = (id: string, name: string, amount: number | null, startTime: string | null = null) => ({ id, name, price: amount ? { amount, currency: "USD", per: "person" as const } : null, transferIncluded: null, startTime });
+  it("REQ-11085: opciones de agencia que solo cambian de hora en el nombre → una tarjeta con sus salidas", () => {
+    const cards = optionCards([opt("a", "Tour panorámico de Lima · 09:00", 45), opt("b", "Tour panorámico de Lima · 15:00", 45), opt("c", "Tour panorámico de Lima - 10:30 hs", 45)], "es");
+    expect(cards).toHaveLength(1);
+    expect(cards[0].name).toBe("Tour panorámico de Lima");
+    expect(cards[0].startTimes).toEqual(["09:00", "10:30", "15:00"]);
+  });
+  it("REQ-11085: opciones repetidas idénticas (mismo nombre y precio, sin hora) se juntan; si cambia el precio, no", () => {
+    expect(optionCards([opt("a", "Essential · 24 horas", 52), opt("b", "Essential · 24 horas", 52), opt("c", "Explore · 48 horas", 87)], "es").map((c) => c.name)).toEqual(["Essential · 24 horas", "Explore · 48 horas"]);
+    expect(optionCards([opt("a", "Circuito · 09:00", 100), opt("b", "Circuito · 15:00", 120)], "es")).toHaveLength(2);
+  });
+  it("REQ-11085: «24 horas» o «1 h» en el nombre no se confunden con una hora de salida", () => {
+    const cards = optionCards([opt("a", "Essential · 24 horas, con crucero 1 h", 52), opt("b", "Explore · 48 horas, con crucero 1 h", 87)], "es");
+    expect(cards.map((c) => c.startTimes)).toEqual([[], []]);
+  });
+});
