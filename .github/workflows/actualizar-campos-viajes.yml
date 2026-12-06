@@ -1,5 +1,6 @@
 # REQ-10726: corrección puntual de campos de viajes ya cargados, a partir de un archivo de imports/.
-# Solo escribe los campos de la lista cerrada de src/trips/lib/field-patch.ts (hoy: minPax e importantInfo).
+# Solo escribe los campos de la lista cerrada de src/trips/lib/field-patch.ts (hoy: minPax, importantInfo y options).
+# REQ-11106: «options» recalcula «priceFrom» (el «desde»); con «refs» solo toca esos viajes (p. ej. FCH-R2).
 # No toca estado, código, slug, fotos, taxonomía ni dificultad. Solo se dispara a mano.
 # Con escribir=false (default): respaldo de las filas, SQL como artefacto y conteo; no escribe.
 # Con escribir=true: respaldo → UPDATE por id y agencia → verificación (mismo número de filas, valores iguales al archivo).
@@ -12,9 +13,13 @@ on:
         description: "Archivo en imports/ (p. ej. fantasticachina-2027.json)"
         required: true
       campos:
-        description: "Campos, separados por coma (minPax,importantInfo)"
+        description: "Campos, separados por coma (minPax,importantInfo,options)"
         required: true
         default: "minPax,importantInfo"
+      refs:
+        description: "Solo estas referencias, separadas por coma (p. ej. FCH-R2). Vacío = todas las del archivo"
+        required: false
+        default: ""
       escribir:
         description: "Escribir en producción (candado: datos de producción)"
         type: boolean
@@ -27,6 +32,7 @@ env:
   CLOUDFLARE_ACCOUNT_ID: 8f59d128de3553d7b9b929aaa9be920f
   ARCHIVO: imports/${{ inputs.archivo }}
   CAMPOS: ${{ inputs.campos }}
+  REFS: ${{ inputs.refs }}
 jobs:
   campos:
     runs-on: ubuntu-latest
@@ -43,13 +49,14 @@ jobs:
       - name: Preparar SQL (no toca producción)
         run: |
           set -euo pipefail
-          npx tsx src/scripts/patch-trips.ts "$ARCHIVO" salida "$CAMPOS"
+          npx tsx src/scripts/patch-trips.ts "$ARCHIVO" salida "$CAMPOS" "$REFS"
+          cat salida/patch.sql
           echo "AGENCIA=$(cat salida/agencia.txt)" >> "$GITHUB_ENV"
           echo "ESPERADOS=$(grep -c . salida/ids.txt)" >> "$GITHUB_ENV"
       - name: Respaldo de las filas (solo lectura)
         run: |
           set -euo pipefail
-          npx wrangler d1 execute travel-puzzle --remote --json --command "SELECT \"id\", \"code\", \"status\", \"minPax\", \"importantInfo\", \"updatedAt\" FROM \"Trip\" WHERE \"agencyId\" = '$AGENCIA'" > salida/antes.json
+          npx wrangler d1 execute travel-puzzle --remote --json --command "SELECT \"id\", \"code\", \"status\", \"minPax\", \"importantInfo\", \"options\", \"priceFrom\", \"updatedAt\" FROM \"Trip\" WHERE \"agencyId\" = '$AGENCIA'" > salida/antes.json
           n=$(jq '[.[0].results[].id] | length' salida/antes.json)
           jq -r '.[0].results[].id' salida/antes.json | sort > salida/ids-base.txt
           faltan=$(sort salida/ids.txt | comm -23 - salida/ids-base.txt | wc -l)
@@ -60,7 +67,7 @@ jobs:
         run: |
           set -euo pipefail
           npx wrangler d1 execute travel-puzzle --remote --file salida/patch.sql > salida/escritura.log 2>&1 || { tail -20 salida/escritura.log; exit 1; }
-          npx wrangler d1 execute travel-puzzle --remote --json --command "SELECT \"id\", \"status\", \"minPax\", \"importantInfo\" FROM \"Trip\" WHERE \"agencyId\" = '$AGENCIA'" > salida/despues.json
+          npx wrangler d1 execute travel-puzzle --remote --json --command "SELECT \"id\", \"status\", \"minPax\", \"importantInfo\", \"options\", \"priceFrom\" FROM \"Trip\" WHERE \"agencyId\" = '$AGENCIA'" > salida/despues.json
           antes=$(jq -c '[.[0].results[] | {id, status}] | sort_by(.id)' salida/antes.json)
           despues=$(jq -c '[.[0].results[] | {id, status}] | sort_by(.id)' salida/despues.json)
           [ "$antes" = "$despues" ] || { echo "::error::Cambió el estado o el número de viajes"; exit 1; }
@@ -69,10 +76,14 @@ jobs:
             const b=JSON.parse(fs.readFileSync(process.env.ARCHIVO,'utf8'));
             const d=JSON.parse(fs.readFileSync('salida/despues.json','utf8'))[0].results;
             const campos=process.env.CAMPOS.split(',').map(s=>s.trim());
+            const refs=(process.env.REFS||'').split(',').map(s=>s.trim()).filter(Boolean);
+            const viajes=refs.length?b.trips.filter(t=>refs.includes(t.ref)):b.trips;
+            const igual=(c,a,e)=>c==='options'?JSON.stringify(typeof a==='string'?JSON.parse(a):a)===JSON.stringify(e):a===e;
+            const desde=(o)=>{const p=o.map(x=>x.adult).filter(x=>typeof x==='number'&&x>0);return p.length?Math.min(...p):null;};
             const id=(r)=>(b.agency.initials+'-'+r).toLowerCase().replace(/[^a-z0-9]+/g,'-');
             let mal=0;
-            for(const t of b.trips){const f=d.find(x=>x.id===id(t.ref)); for(const c of campos){ if(!f||f[c]!==t.trip[c]) mal++; }}
-            console.log('Viajes verificados:',b.trips.length,'· diferencias:',mal);
+            for(const t of viajes){const f=d.find(x=>x.id===id(t.ref)); for(const c of campos){ if(!f||!igual(c,f[c],t.trip[c])) mal++; } if(f&&campos.includes('options')&&f.priceFrom!==desde(t.trip.options)) mal++;}
+            console.log('Viajes verificados:',viajes.length,'· diferencias:',mal);
             if(mal) process.exit(1);
           "
       - uses: actions/upload-artifact@v4

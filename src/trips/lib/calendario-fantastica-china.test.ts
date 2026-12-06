@@ -28,19 +28,31 @@ const precio = (ref: string, fecha: string, opcion: string) => {
 };
 
 describe("calendario de Fantástica China 2027/28 (REQ-10945)", () => {
-  it("REQ-10945: 43 viajes publicados, todos en el import con su mismo «desde» como base, y todos cambian; R2 queda fuera hasta que el PO decida su «desde»", () => {
+  it("REQ-10945 / REQ-11106: 44 viajes publicados, todos en el import con su mismo «desde» como base, y todos cambian; R2 entra con su «desde» de USD 1,548 (PO, 5-12-2026)", () => {
     expect(calendario.agency).toEqual({ id: "ag-fch", initials: "FCH" });
     expect(plan.faltan).toEqual([]);
-    expect(calendario.trips).toHaveLength(43);
+    expect(calendario.trips).toHaveLength(44);
     expect(plan.cambios.map((c) => c.ref).sort()).toEqual(calendario.trips.map((t) => t.ref).sort());
     const refs = calendario.trips.map((t) => t.ref);
-    expect(refs).not.toContain("FCH-R2");
+    expect(refs).toContain("FCH-R2");
     for (const r of ["FCH-R17", "FCH-R18", "FCH-R19", "FCH-R20", "FCH-R21", "FCH-R22", "FCH-R23"]) expect(refs).not.toContain(r); // borradores
     for (const t of calendario.trips) {
       const pub = bundle.trips.find((b) => b.ref === t.ref)!;
       expect(pub.status, t.ref).toBe("published");
       for (const [id, base] of Object.entries(t.base)) expect(pub.trip.options.find((o) => o.id === id)?.adult, `${t.ref}/${id}`).toBe(base);
     }
+  });
+
+  it("REQ-11106: R2 (Beijing-Xi'an-Shanghai 8 días): «desde» 1,548 en temporada baja, precio por temporada, +360 fuera de lunes/martes/jueves y sin salida en el Año Nuevo Chino", () => {
+    expect(bundle.trips.find((t) => t.ref === "FCH-R2")!.trip.options[0].adult).toBe(1548);
+    expect(precio("FCH-R2", "2027-04-05", "v0")).toEqual({ status: "open", adult: 1554 }); // lunes
+    expect(precio("FCH-R2", "2027-04-07", "v0")).toEqual({ status: "open", adult: 1554 + 360 }); // miércoles
+    expect(precio("FCH-R2", "2027-06-08", "v0")).toEqual({ status: "open", adult: 1572 }); // martes
+    expect(precio("FCH-R2", "2027-09-09", "v0")).toEqual({ status: "open", adult: 1602 }); // jueves
+    expect(precio("FCH-R2", "2027-11-15", "v0")).toEqual({ status: "open", adult: 1548 }); // temporada baja = «desde»
+    expect(precio("FCH-R2", "2028-01-24", "v0")).toEqual({ status: "closed", adult: null }); // Año Nuevo Chino
+    expect(precio("FCH-R2", "2028-02-07", "v0")).toEqual({ status: "open", adult: 1554 });
+    expect(precio("FCH-R2", "2028-03-27", "v0")).toEqual({ status: "closed", adult: null }); // fuera de vigencia
   });
 
   it("REQ-10945: Tour Regular Básico (R1, lunes/martes/jueves): temporada de salida, Feria de Cantón en abril y octubre, sin salida en el Año Nuevo Chino", () => {
