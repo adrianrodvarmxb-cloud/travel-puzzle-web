@@ -237,6 +237,9 @@ export function destinationTree({ countries, cities, tours, trips, now, taxonomy
           city: cityLabel, durationDays: tr.durationDays ?? null, summary: tr.summary ?? null, // REQ-523
           ...(tr.titleEn !== undefined && { titleEn: tr.titleEn ?? null }), // REQ-662
         }));
+      // REQ-11061: una experiencia sin foto toma la de otra de su ciudad (antes la tarjeta pintaba 🌍).
+      const cityPhoto = [...mine, ...here, ...freetourTransfers].find((t) => t.image?.trim())?.image ?? null;
+      if (cityPhoto) for (const t of [...mine, ...here, ...freetourTransfers]) if (!t.image?.trim()) t.image = cityPhoto;
       // REQ-172: el transporte no es un tour; cuenta para que la ciudad tenga página, pero se lista en Traslados.
       const transportIds = new Set(trips.filter((tr) => tr.kind === "transporte").map((tr) => tr.id));
       const own = here.filter((t) => !transportIds.has(t.id));

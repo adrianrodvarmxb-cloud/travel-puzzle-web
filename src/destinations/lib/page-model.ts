@@ -175,7 +175,8 @@ export function cityPage(country: CountryNode, city: CityNode, siteUrl: string, 
   const crumbs = [homeCrumb(lang), destinosCrumb(lang), { name: country.name, href: country.href }, { name: city.name, href: city.href }];
   const faq = cityFaq(city, lang);
   const sameAsCountry = fold(city.name) === fold(country.name);
-  const title = city.freeTours.length ? k.freeToursCityTitle(city.name) : hubTitle(sameAsCountry ? `${city.name}, ${country.name}` : city.name);
+  // REQ-11015 (gate 4 del PO): sin free tours, «Qué hacer en {ciudad}: tours y excursiones | Travel Puzzle».
+  const title = city.freeTours.length ? k.freeToursCityTitle(city.name) : k.cityToursTitle(sameAsCountry ? `${city.name}, ${country.name}` : city.name);
   const tours = city.paidTours.length + city.ownTrips.length;
   return {
     meta: localeMeta({
