@@ -304,3 +304,32 @@ describe("REQ-10811: respuesta del proveedor → propuesta de cierre al PO", () 
     expect(m.mensajes).toHaveLength(1);
   });
 });
+
+// REQ-11022 (auditoría 4-12, H22): un `From` falsificado no registra aviso de tarifa.
+describe("REQ-11022: correo con SPF/DKIM fallido y fuera de un hilo propio", () => {
+  const correo = (encabezados: Record<string, string>) => ({ messageId: "<f@x>", fecha: "2026-12-06T09:00:00Z", de: "x@inca.com", para: ["comercial@travelpuzzle.com.mx"], cc: [],
+    asunto: "Nuevas tarifas", texto: "Subimos 20 %", encabezados, adjuntos: [{ nombre: "Tarifario 2027.pdf", tipo: "application/pdf", contenido: new Uint8Array([1]) }] });
+  const FALLA = { "Authentication-Results": "mx.example; spf=fail smtp.mailfrom=inca.com; dkim=fail header.d=inca.com" };
+
+  it("REQ-11022: se marca sospechoso: sin aviso de tarifa, sin documentos y sin cambio de etapa", async () => {
+    const m = memoria([base({ id: "inca", correos: ["x@inca.com"], etapa: "contactado" })]);
+    let tarifas = 0; const subidos: string[] = [];
+    const r = await procesarEntrante(correo(FALLA), { repo: m.repo, subir: async (ruta) => { subidos.push(ruta); }, tarifa: async () => { tarifas++; } });
+    expect(r).toEqual({ estado: "sospechoso", proveedorId: "inca" });
+    expect(tarifas).toBe(0);
+    expect(subidos).toEqual([]);
+    expect(m.lista[0].etapa).toBe("contactado");
+    expect(m.mensajes.map((x) => x.tipo)).toEqual(["sospechoso"]);
+  });
+
+  it("REQ-11022: si responde a un hilo nuestro, o la autenticación pasa, se procesa como siempre", async () => {
+    for (const [enc, previo] of [[{ ...FALLA, "In-Reply-To": "<nuestro@x>" }, true], [{ "Authentication-Results": "mx.example; spf=pass; dkim=pass" }, false], [{}, false]] as const) {
+      const m = memoria([base({ id: "inca", correos: ["x@inca.com"], etapa: "contactado" })]);
+      if (previo) await m.repo.registrarMensaje({ id: "<nuestro@x>", proveedorId: "inca", direccion: "salida", asunto: "", resumen: "", fecha: "", tipo: "manual" });
+      let tarifas = 0;
+      const r = await procesarEntrante(correo(enc), { repo: m.repo, subir: async () => {}, tarifa: async () => { tarifas++; } });
+      expect(r.estado).toBe("registrado");
+      expect(tarifas).toBe(1);
+    }
+  });
+});
