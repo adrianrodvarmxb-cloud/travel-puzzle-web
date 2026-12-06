@@ -40,3 +40,11 @@ export function fichaDescription(base: string, f: { duration: string | null; pri
   const parts = [base.trim(), f.duration ? `${es ? "Duración" : "Duration"}: ${f.duration}.` : "", f.price ? `${f.price}.` : ""];
   return clip(parts.filter(Boolean).join(" "));
 }
+
+// REQ-11141: el title de ficha no pasa de 60; se pierde primero la marca y luego se recorta en palabra completa
+// (reemplaza REQ-099/415 solo para fichas, PO 6-12-2026).
+export function capFichaTitle(title: string, max = 60): string {
+  if (title.length <= max) return title;
+  const sinMarca = title.endsWith(` | ${BRAND}`) ? title.slice(0, -` | ${BRAND}`.length) : title;
+  return sinMarca.length <= max ? sinMarca : clip(sinMarca, max - 1);
+}

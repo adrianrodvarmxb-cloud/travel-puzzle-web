@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { HOME_TITLE, homeDescription, hubTitle, freeToursCityTitle, tourTitle, findDuplicateTitles } from "./titles";
+import { HOME_TITLE, homeDescription, hubTitle, freeToursCityTitle, tourTitle, findDuplicateTitles, capFichaTitle } from "./titles";
 
 describe("REQ-099: titles únicos por tipo de página", () => {
   it("REQ-099: home con marca, qué ofrece y alcance", () => {
@@ -31,5 +31,21 @@ describe("REQ-099: titles únicos por tipo de página", () => {
       { url: "/c", title: "Y | Travel Puzzle" },
     ]);
     expect(dups).toEqual([{ title: "x | travel puzzle", urls: ["/a", "/b"] }]);
+  });
+});
+
+describe("REQ-11141: title de ficha con tope de 60 (PO 6-12-2026)", () => {
+  it("REQ-11141: si cabe, no cambia (marca incluida)", () => {
+    expect(capFichaTitle("Free tour por Cusco – Free tour en Cusco | Travel Puzzle")).toBe("Free tour por Cusco – Free tour en Cusco | Travel Puzzle");
+  });
+  it("REQ-11141: si se pasa, primero quita la marca", () => {
+    const t = capFichaTitle("Valle Sagrado de los Incas completo – Tour en Cusco | Travel Puzzle");
+    expect(t).toBe("Valle Sagrado de los Incas completo – Tour en Cusco");
+  });
+  it("REQ-11141: si aún se pasa, recorta en palabra completa y nunca supera 60", () => {
+    const t = capFichaTitle("Machu Picchu Full Day desde Cusco con almuerzo buffet y guía – Excursión desde Cusco | Travel Puzzle");
+    expect(t.length).toBeLessThanOrEqual(60);
+    expect(t.endsWith("…")).toBe(true);
+    expect(t).not.toContain("Travel Puzzle");
   });
 });

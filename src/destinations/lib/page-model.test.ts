@@ -36,9 +36,10 @@ describe("REQ-099: titles y H1 por página", () => {
 
   it("REQ-099: ficha de free tour y de pago", () => {
     const free = tourPage({ country: cdmx.country, city: cdmx.city, tour: cdmx.city.freeTours[0], siteUrl: site, lang: "es" });
-    expect(free.meta.title).toBe("Centro Histórico – Free tour en Ciudad de México | Travel Puzzle");
+    // REQ-11141: 63 caracteres con la marca → se quita la marca (tope 60 en fichas, PO 6-12-2026).
+    expect(free.meta.title).toBe("Centro Histórico – Free tour en Ciudad de México");
     const paid = tourPage({ country: cdmx.country, city: cdmx.city, tour: cdmx.city.paidTours[0], siteUrl: site, lang: "es" });
-    expect(paid.meta.title).toBe("Xochimilco en trajinera – Tour en Ciudad de México | Travel Puzzle");
+    expect(paid.meta.title).toBe("Xochimilco en trajinera – Tour en Ciudad de México"); // REQ-11141
   });
 
   it("REQ-10995 (pedido de ficha D1): un tour de Tangol en Mayúsculas Por Palabra sale normalizado en H1, <title>, migas y marcado; otro proveedor no cambia", () => {
@@ -359,7 +360,7 @@ describe("T5 ficha con etiquetas y copy por formato (TAXONOMY_LABELS_ENABLED)", 
   });
   it("G-T9 excursión: title «– Excursión desde {Ciudad}»; el H1 sigue siendo el título real (REQ-415)", () => {
     const p = page("Excursión a Teotihuacán");
-    expect(p.meta.title).toMatch(/^Excursión a Teotihuacán – Excursión desde Ciudad de México \| /);
+    expect(p.meta.title).toMatch(/^Excursión a Teotihuacán – Excursión desde Ciudad de México/); // REQ-11141: sin marca si pasa de 60
     expect(p.heading.h1).toBe("Excursión a Teotihuacán");
   });
   it("REQ-415 con la bandera apagada la ficha es la de hoy (sin etiquetas, copy de siempre)", () => {
