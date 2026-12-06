@@ -10,6 +10,8 @@ import { FREE_PUZZLE_LABEL } from "@/tours/lib/pieza-libre";
 
 const BRAND = SITE_META.name;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** REQ-11015: une solo las partes con conteo > 0 («0 free tours y 54 tours» → «54 tours»). */
+const counts = (parts: [number, string][], and: string) => parts.filter(([n]) => n > 0).map(([, t]) => t).join(` ${and} `);
 
 export interface HubCopy {
   home: string;
@@ -26,6 +28,8 @@ export interface HubCopy {
   countryCityTours: (free: number, tours: number) => string;
   cityList: (city: string) => string;
   freeToursCityTitle: (city: string) => string;
+  /** REQ-11015: ciudad sin free tours (gate 4 del PO, 4-12-2026). */
+  cityToursTitle: (city: string) => string;
   cityDescription: (free: number, tours: number, city: string, country: string) => string;
   cityFreeIntro: (city: string, free: number, tours: number) => string;
   freeSection: string;
@@ -61,8 +65,9 @@ const ES: HubCopy = {
   countryCityTours: (free, tours) => `${free} free tours · ${tours} tours`,
   cityList: (city) => `Experiencias en ${city}`,
   freeToursCityTitle: (city) => `Free tours en ${city.trim()}: tú decides cuánto vale | ${BRAND}`,
-  cityDescription: (free, tours, city, country) => `${plural(free, "free tour", "free tours")} y ${plural(tours, "tour", "tours")} en ${city}, ${country}, con guías locales. Reserva en línea o con un asesor por WhatsApp.`,
-  cityFreeIntro: (city, free, tours) => `${free} en Pieza libre y ${tours} ${tours === 1 ? "tour" : "tours"} con guías locales en ${city}.`,
+  cityToursTitle: (city) => `Qué hacer en ${city.trim()}: tours y excursiones | ${BRAND}`, // REQ-11015
+  cityDescription: (free, tours, city, country) => `${counts([[free, plural(free, "free tour", "free tours")], [tours, plural(tours, "tour", "tours")]], "y")} en ${city}, ${country}, con guías locales. Reserva en línea o con un asesor por WhatsApp.`, // REQ-11015
+  cityFreeIntro: (city, free, tours) => `${counts([[free, `${free} en Pieza libre`], [tours, plural(tours, "tour", "tours")]], "y")} con guías locales en ${city}.`, // REQ-11015
   freeSection: `Pieza libre (${PRIMERA_PIEZA_LABEL})`,
   freeSubtitle: "Reservar es gratis; al final le das al guía lo que consideres justo.",
   freeHeading: () => `Pieza libre (${PRIMERA_PIEZA_LABEL})`, // REQ-1329: en español, igual que hoy
@@ -103,9 +108,10 @@ const EN: HubCopy = {
   countryCityTours: (free, tours) => `${free} free tours · ${tours} tours`,
   cityList: (city) => `Experiences in ${city}`,
   freeToursCityTitle: (city) => `Free tours in ${city.trim()}: you decide what it's worth | ${BRAND}`,
-  cityDescription: (free, tours, city, country) => `${plural(free, "free tour", "free tours")} and ${plural(tours, "tour", "tours")} in ${city}, ${country}, with local guides. Book online or with an advisor on WhatsApp.`,
+  cityToursTitle: (city) => `Things to do in ${city.trim()}: tours and excursions | ${BRAND}`, // REQ-11015
+  cityDescription: (free, tours, city, country) => `${counts([[free, plural(free, "free tour", "free tours")], [tours, plural(tours, "tour", "tours")]], "and")} in ${city}, ${country}, with local guides. Book online or with an advisor on WhatsApp.`, // REQ-11015
   // REQ-1103 (PO 7-11 06:06, reemplaza REQ-1102): en inglés la categoría es «Free Puzzle»; «La Primera Pieza» no cambia.
-  cityFreeIntro: (city, free, tours) => `${free} in ${FREE_PUZZLE_LABEL} and ${plural(tours, "tour", "tours")} with local guides in ${city}.`,
+  cityFreeIntro: (city, free, tours) => `${counts([[free, `${free} in ${FREE_PUZZLE_LABEL}`], [tours, plural(tours, "tour", "tours")]], "and")} with local guides in ${city}.`, // REQ-11015
   freeSection: `${FREE_PUZZLE_LABEL} (${PRIMERA_PIEZA_LABEL})`,
   freeSubtitle: "Booking is free; at the end you give the guide what you think is fair.",
   // REQ-1329 (PO 7-11 15:29): texto propio; la última frase es obligatoria (D2: un grupo grande puede pagar tarifa fija).
