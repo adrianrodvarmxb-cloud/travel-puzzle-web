@@ -1,3 +1,4 @@
+import { isNonFreetour } from "@/tours/lib/orden-origen"; // REQ-11118
 import { catalogClassifier, FORMATOS_PRESENCIALES, type CatalogClassifier } from "@/taxonomy/lib/publish";
 import { cityNamesOf } from "@/taxonomy/lib/text";
 import { DEFAULT_DICTIONARY, DEFAULT_MAPPINGS } from "@/taxonomy/data";
@@ -37,6 +38,8 @@ export interface HomeTour {
   provider?: string | null;
   /** REQ-10652: true = la nota del proveedor es solo interna (Tangol); la tarjeta no la pinta. El orden se calcula con el dato real. */
   ratingHidden?: true;
+  /** REQ-11118: proveedor no FREETOUR → la tarjeta dice «Operado por {provider}». */
+  operated?: true;
   /** REQ-522: formato de la taxonomía (src/tours/lib/card-format.ts), calculado aquí en el servidor. */
   formato?: string | null;
   durationMinutes?: number | null;
@@ -197,6 +200,7 @@ function cardExtras(t: CardExtrasRow) {
   return {
     provider: t.providerTitle ?? null,
     ...(showsProviderRating(t.providerId) ? {} : { ratingHidden: true as const }), // REQ-10652
+    ...(isNonFreetour({ providerId: t.providerId }) ? { operated: true as const } : {}), // REQ-11118
     formato: catalogTourFormat({ categoryId: t.categoryId, price: Number(t.priceValue), durationMinutes: t.durationMinutes, titles: t.translations.filter((x) => x.language === "es" || x.language === "en").map((x) => x.title), cities: cityNamesOf(t.city?.translations) }, t.providerId), // REQ-1253; REQ-10515
     durationMinutes: t.durationMinutes ?? null,
     briefs: Object.fromEntries(t.translations.filter((x) => x.brief && x.brief.trim()).map((x) => [x.language, x.brief as string])),
