@@ -9,6 +9,7 @@
  */
 import type { PayCurrency } from "@/payments/lib/checkout";
 import type { TangolDetailsInput, TangolTraveller } from "./tangol-details";
+import { travellersMachineLine } from "./tangol-travellers";
 
 /** Lo que el orquestador necesita saber del tour (de la ficha; nunca neto ni comisión, REQ-1543). */
 export interface TangolTourInfo {
@@ -97,6 +98,7 @@ export function tangolRequestRow(i: TangolRequestRowInput): Record<string, unkno
     estimate: quote.total,
     currency: quote.currency,
     consent: true,
-    notes: `Reserva de Tangol por API (tour ${tour.externalId}, opción ${option.code}). ${travellersNote(input.travellers)}`,
+    // REQ-11143: además, la línea de máquina con nombre y apellido por separado para MakeBooking (PR 4c-ii).
+    notes: `Reserva de Tangol por API (tour ${tour.externalId}, opción ${option.code}). ${travellersNote(input.travellers)}\n${travellersMachineLine(input.travellers)}`,
   };
 }

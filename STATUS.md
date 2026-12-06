@@ -1,5 +1,6 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 6 dic 2026, 21:00 UTC (15:00 CDMX): constructora (Fable). **Ola 8, REQ-11143:** viajeros de Tangol estructurados en `notes` (`[viajeros-v1]`, `parseTravellersLine`) para que el PR 4c-ii arme `MakeBooking` con nombre y apellido por separado. Sin migración ni bandera.
 Actualizado: 6 dic 2026, 17:55 UTC (11:55 CDMX): constructora (Opus). **Frente 5, 8.º lote (REQ-10742):** «qué falta» en 20 folios sin nota (REQ-11003, 11005, 11009, 11015, 11020, 11026, 11027, 11028, 11033, 11035, 11037, 11040, 11043, 11098, 11107, 616, 618, 1266, 3337, 3416), solo docs; inventario regenerado. Listos para cierre en la auditoría: REQ-616, 618, 1266. Mecánicos para Opus: REQ-3416 (prueba) y REQ-11098 (301 de /sitemap.xml).
 Actualizado: 6 dic 2026, 11:50 UTC (05:50 CDMX): constructora (Opus). **Ola 15, elemento del LCP:** en `/tours` móvil el LCP es el aviso de cookies (mediana 4.04 s, H1 con el FCP a 1.24 s) → REQ-11138 (decisión del PO); en la ficha de Tangol es la foto sin transformar de `www.tangol.com` (403 en Transformations) → REQ-11139 (tarea del PO). Medición en `docs/rendimiento-ficha-unica-2026-11-22.md` §6-12.
 Actualizado: 6 dic 2026, 08:50 UTC (02:50 CDMX): constructora (Fable). **Ola 8 PR 4b, REQ-10565:** orquestador de Tangol tras la retención (`reserveAfterHold`), sin conectar todavía (REQ-10566). Matriz: | REQ-10565 | MakeBooking → cobrar, liberar o revisar | `src/tangol/booking.ts`, `src/tangol/lib/booking-decision.ts` | `src/tangol/booking.test.ts`, `src/tangol/lib/booking-decision.test.ts` | CUMPLIDO en código |
@@ -15,6 +16,7 @@ Actualizado: 5 dic 2026, 20:40 UTC (14:40 CDMX): sesión viva (Opus). **Cierre d
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11143 | Viajeros de Tangol estructurados en `notes` para MakeBooking | NUEVO | `src/booking/lib/tangol-travellers.ts`, `src/booking/lib/tangol-purchase.ts` | `booking/lib/tangol-travellers.test.ts` | CUMPLIDO |
 | REQ-10566 | Ola 8 PR 4c-i: gancho `afterHeld` del webhook de Stripe tras la retención y bandera `TANGOL_RESERVA_AUTO_ENABLED` = "false" (sin conectar) | NUEVO | `src/payments/service.ts`, `src/tangol/lib/reserve-flag.ts`, `wrangler.jsonc` | `payments/service.test.ts`, `tangol/lib/reserve-flag.test.ts` | EN CURSO |
 | REQ-10979 · REQ-10981 | Cierre con medición en producción (5-12, Opus 23:38): RSC de `/tours` 238 KB (< 250 KB), Lighthouse 5 corridas; 17 tours de Tangol en México publicados | RETRO | `docs/rendimiento-ficha-unica-2026-11-22.md`, `docs/requisitos.md` | `own-trips-compact.test.ts`, `own-trips-payload.test.ts`, `src/tangol` (3) | CUMPLIDO |
 | REQ-11075 | Cuenta obligatoria para reservar en línea | NUEVO | `src/accounts/*`, 4 rutas, 4 formularios | `booking-identity.test.ts`, `LoginToBook.test.ts`, `booking-login-wiring.test.ts` | CUMPLIDO |
