@@ -56,6 +56,9 @@ Actualizado: 5 dic 2026, 07:10 UTC (01:10 CDMX): sesión viva (Opus). **Auditor�
 | REQ-11021 | Llave por propósito y panel de reseñas con ADMIN | NUEVO | `src/ops/lib/purpose-key.ts`, `src/reviews/customer.ts`, `src/app/admin/resenas/page.tsx`, `src/app/api/reviews/moderate/route.ts` | `purpose-key.test.ts`, `src/reviews/customer.test.ts` | CUMPLIDO |
 | REQ-11023 | Permisos de workflows y dependencias | NUEVO | `.github/workflows/*.yml`, `package-lock.json` | `src/ops/workflow-permissions.test.ts` | CUMPLIDO |
 | REQ-11024 | Bearer en tiempo constante, AUTH_URL, sanitizador | NUEVO | `src/ops/lib/cron-auth.ts`, 9 rutas, `wrangler.jsonc` | `cron-auth.test.ts`, `src/ficha/lib/sanitize.test.ts` | CUMPLIDO |
+| REQ-11012 | Rotador del inicio monta 3 fotos transformadas (antes 93 crudas) | NUEVO | `src/perf/lib/image.ts`, `src/components/home/v2/ImageRotator.tsx` | `src/perf/lib/image.test.ts` | EN CURSO |
+| REQ-11016 | Sugerencias del buscador con caché de navegador de 60 s | NUEVO | `src/app/api/search/suggest/route.ts` | `src/app/api/search/suggest/route.test.ts` | EN CURSO |
+| REQ-11042 | Caché de navegador para og.jpg, robots, llms y sitemaps | NUEVO | `public/_headers`, `src/perf/lib/headers.ts`, rutas de robots/llms/sitemaps | `src/perf/lib/text-cache.test.ts` | EN CURSO |
 | REQ-11109 | Presupuesto de filas leídas de D1 por consulta (reemplaza 11096) | NUEVO | `src/perf/lib/presupuesto-d1.ts`, `src/scripts/presupuesto-d1.ts`, `.github/workflows/presupuesto-d1.yml` | `src/perf/lib/presupuesto-d1.test.ts` | EN CURSO |
 | REQ-11091 | Proxy FREETOUR con objetos anidados filtrados y sin `providerPhone` | NUEVO | `src/lib/api/lib/public-proxy.ts` | `src/lib/api/lib/public-proxy.test.ts` | EN CURSO |
 | REQ-11108 | CSP report-only con reportes y `script-src` por dominios (reemplaza 11093) | NUEVO | `src/ops/lib/security-headers.ts`, `src/ops/lib/csp-report.ts`, `src/app/api/csp-report/route.ts` | `src/ops/lib/csp-report.test.ts` | EN CURSO |
