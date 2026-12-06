@@ -172,6 +172,7 @@ jobs:
       # 2) Prueba de humo contra esa versión: 390 y 1366 px, sin excepciones ni "Application error".
       # REQ-500 (INC-007): si una página falla, guarda HTML crudo, DOM, errores y captura, y la recarga una vez.
       - name: Prueba de humo (antes de publicar)
+        timeout-minutes: 15 # REQ-11134: sin tope, un humo colgado frena la cola de publicación
         env:
           SMOKE_EVIDENCE_DIR: smoke-evidencia/antes-de-publicar
         run: npx tsx src/scripts/smoke.ts "${{ steps.version.outputs.url }}"
@@ -242,6 +243,7 @@ jobs:
       # 4) Prueba de humo en producción; si falla, se regresa a la versión anterior y el job queda en rojo.
       - name: Prueba de humo (producción)
         id: smoke_prod
+        timeout-minutes: 15 # REQ-11134: si se cuelga cuenta como fallo y se regresa a la versión anterior
         if: always() && steps.publicar.outcome == 'success'
         continue-on-error: true
         env:
