@@ -31,3 +31,6 @@ export function cacheControlFor(rules: HeaderRule[], path: string): string | nul
   for (const r of rules) if (matches(r.pattern, path) && r.headers['cache-control']) return r.headers['cache-control'];
   return null;
 }
+
+/** REQ-11042: robots, llms y sitemaps: 1 h en el navegador y renovación en segundo plano hasta 1 día. */
+export const TEXT_CACHE = 'public, max-age=3600, stale-while-revalidate=86400';
