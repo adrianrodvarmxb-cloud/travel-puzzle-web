@@ -56,6 +56,10 @@ Actualizado: 5 dic 2026, 07:10 UTC (01:10 CDMX): sesión viva (Opus). **Auditor�
 | REQ-11021 | Llave por propósito y panel de reseñas con ADMIN | NUEVO | `src/ops/lib/purpose-key.ts`, `src/reviews/customer.ts`, `src/app/admin/resenas/page.tsx`, `src/app/api/reviews/moderate/route.ts` | `purpose-key.test.ts`, `src/reviews/customer.test.ts` | CUMPLIDO |
 | REQ-11023 | Permisos de workflows y dependencias | NUEVO | `.github/workflows/*.yml`, `package-lock.json` | `src/ops/workflow-permissions.test.ts` | CUMPLIDO |
 | REQ-11024 | Bearer en tiempo constante, AUTH_URL, sanitizador | NUEVO | `src/ops/lib/cron-auth.ts`, 9 rutas, `wrangler.jsonc` | `cron-auth.test.ts`, `src/ficha/lib/sanitize.test.ts` | CUMPLIDO |
+| REQ-11007 | Calendario sin Date.now() al pintar | NUEVO | `src/components/tours/one/TourAvailabilityCalendar.tsx` | `src/components/tours/one/TourAvailabilityCalendar.test.ts` | EN CURSO |
+| REQ-11025 | Mes de reseña con zona UTC fija | NUEVO | `src/reviews/lib/date.ts`, `HomeReviews.tsx`, `ReviewCard.tsx` | `src/reviews/lib/date.test.ts` | EN CURSO |
+| REQ-11041 | Sin folios ficticios literales en pruebas | NUEVO | `src/ops/requisitos-evidencia.test.ts`, `src/ops/lib/folios.test.ts` | `src/ops/fixtures-folios.test.ts` | EN CURSO |
+| REQ-11044 | Rewards oculto (no exportado) | NUEVO | `src/components/home/index.ts` | `src/components/home/rewards-oculto.test.ts` | EN CURSO |
 | REQ-11109 | Presupuesto de filas leídas de D1 por consulta (reemplaza 11096) | NUEVO | `src/perf/lib/presupuesto-d1.ts`, `src/scripts/presupuesto-d1.ts`, `.github/workflows/presupuesto-d1.yml` | `src/perf/lib/presupuesto-d1.test.ts` | EN CURSO |
 | REQ-11091 | Proxy FREETOUR con objetos anidados filtrados y sin `providerPhone` | NUEVO | `src/lib/api/lib/public-proxy.ts` | `src/lib/api/lib/public-proxy.test.ts` | EN CURSO |
 | REQ-11108 | CSP report-only con reportes y `script-src` por dominios (reemplaza 11093) | NUEVO | `src/ops/lib/security-headers.ts`, `src/ops/lib/csp-report.ts`, `src/app/api/csp-report/route.ts` | `src/ops/lib/csp-report.test.ts` | EN CURSO |
