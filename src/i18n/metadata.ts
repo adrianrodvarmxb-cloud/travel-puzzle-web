@@ -8,6 +8,7 @@ import { routeLanguageState } from "./server";
 import { localeUrlsEnabled } from "./lib/flags";
 import { hubAlternates } from "./lib/alternates";
 import { ogLocale } from "./lib/locales";
+import { OG_IMAGES } from "@/seo/lib/meta";
 
 import { SITE_URL_DEFAULT } from "@/destinations/load";
 
@@ -23,7 +24,7 @@ export async function hubLocaleMetadata(path: string, o: { filtered?: boolean } 
     meta: {
       alternates: { canonical: a.canonical, ...(a.languages ? { languages: a.languages } : {}) },
       ...(a.index ? {} : { robots: { index: false, follow: true } }),
-      openGraph: { locale: ogLocale(s.lang), url: a.canonical },
+      openGraph: { locale: ogLocale(s.lang), url: a.canonical, images: OG_IMAGES }, // REQ-11014
     },
   };
 }
