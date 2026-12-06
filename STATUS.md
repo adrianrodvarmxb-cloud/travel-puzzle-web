@@ -327,6 +327,7 @@ Actualizado: 16 nov 2026, 13:40 UTC (07:40 CDMX): ficha única, ola 3: publicado
 Actualizado: 15 nov 2026, 22:30 UTC (16:30 CDMX): ficha única, ola 3: medio «En tren» publicado y verificado en producción (REQ-10703, #603); REQ-10724 registrado (#604); siguen REQ-10699 (Renta), REQ-10701 (Campo y vida rural), REQ-10707 (etiquetas incluido) y la categoría original (decisión 14).
 Actualizado: 15 nov 2026, 09:00 UTC (03:00 CDMX): ficha única, ola 3: bloque único de taxonomía construido tras `TAXONOMY_BLOCK_ENABLED="false"` (REQ-10686, REQ-10687); sigue la aplicación de la decisión 9 (#580, REQ-10662) y la categoría original (decisión 14).
 Actualizado: 6 dic 2026, 06:00 UTC (00:00 CDMX): constructora (Fable). **REQ-11129:** `STRIPE_HOLD_ENABLED` a "true" en real (PO en vivo: «hazlo ya todo en real y prende»; llaves y webhook reales cargados). Matriz: | REQ-11129 | retención en tarjeta en real | NUEVO | `wrangler.jsonc` | `src/payments/flag-stripe-hold-on.test.ts` | EN CURSO |
+Actualizado: 6 dic 2026, 08:05 UTC (02:05 CDMX): constructora (Fable). **INC-034 / REQ-11135 abierto:** 500 intermitente en `/reservar/minitrekking-glaciar-perito-moreno` en el humo de PR (2 veces). Matriz: | REQ-11135 | INC-034 reservar 500 intermitente | NUEVO | `docs/incidentes/INC-034.md` | — | EN CURSO |
 
 
 ## Ficha única, ola 6 «Modelo común» (17 nov 2026) — matriz de trazabilidad
