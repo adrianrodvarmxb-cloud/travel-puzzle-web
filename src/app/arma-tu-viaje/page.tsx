@@ -132,7 +132,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 Reserva un tour y desde el enlace de tu reserva te ayudamos a armar lo demás.
                             </p>
                             <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white hover:bg-sky-400">
-                                Ver tours
+                                Ver experiencias {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
                             </Link>
                         </>
                     )}
