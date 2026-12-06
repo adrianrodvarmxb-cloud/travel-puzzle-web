@@ -13,6 +13,7 @@ import { cancellationSummary } from "./cancellation";
 import { keyFactsRows } from "./key-facts";
 import { formatAmount } from "./local-price";
 import type { BookingMode, FichaModel, FichaPrice } from "./model";
+import { operatedByLabel } from "./operator"; // REQ-11125
 import { htmlToLines } from "./text";
 import { referenciaFicha } from "./whatsapp-context";
 
@@ -35,7 +36,7 @@ export interface AgentView {
   excludes: string[];
   whatToBring: string[];
   options: AgentOption[];
-  /** Igual que la ficha pública: línea «Opera en destino» (decisión 38) o null. */
+  /** Igual que la ficha pública: línea «Operado por» (decisión 38, redacción de REQ-11118 y REQ-11125) o null. */
   operator: string | null;
   booking: { mode: BookingMode; path: string };
 }
@@ -91,7 +92,8 @@ export function agentViewText(f: FichaModel, ctx: { path: string }): string | nu
   if (v.includes.length) out.push(`${c.includes}: ${v.includes.join(", ")}`);
   if (v.excludes.length) out.push(`${c.excludes}: ${v.excludes.join(", ")}`);
   if (v.options.length > 1) out.push(`${c.options}: ${v.options.map((o) => `${o.name} (${priceText(o.price, c, f.lang)})`).join("; ")}`);
-  if (v.operator) out.push(`${c.operator}: ${v.operator}`);
+  const operated = operatedByLabel(v.operator, f.lang === "es" ? "es" : "en"); // REQ-11125
+  if (operated) out.push(operated);
   const how = v.booking.mode === "request" ? ` (${c.request})` : v.booking.mode === "advisor" ? ` (${c.advisor})` : "";
   out.push(`${c.book}: ${v.booking.path}${how}`);
   return out.join("\n");

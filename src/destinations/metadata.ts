@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { PageMeta } from './lib/page-model';
 import { ogLocale } from '@/i18n/lib/locales';
+import { OG_IMAGES } from '@/seo/lib/meta';
 
 /**
  * REQ-089/099/101: title absoluto, canonical propio y noindex (follow) cuando la página no se indexa.
@@ -17,7 +18,7 @@ export function toMetadata(m: PageMeta, image?: string | null, o: { hreflang?: b
         openGraph: {
             type: 'website', title: m.title, description: m.description, url: m.canonical,
             ...(o.hreflang && m.lang ? { locale: ogLocale(m.lang) } : {}),
-            ...(image?.startsWith('https://') ? { images: [{ url: image }] } : {}),
+            images: image?.startsWith('https://') ? [{ url: image }] : OG_IMAGES, // REQ-11014
         },
     };
 }

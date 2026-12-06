@@ -101,7 +101,20 @@ describe("REQ-10850: ninguna pregunta a un proveedor sin revisión completa", ()
     expect(r?.expediente).toBe("proveedores/inca-world-expediente-2026-11-17.md");
     expect(motivoSinRevision("inca-world-peru", r)).toBeNull();
     expect(validarCarga({ "inca-world-peru": preguntasPorCargar("inca-world-peru") }, DIRECTORIO_APROBADO, {})).toEqual([]);
-    expect(validarCarga({ "destino-colombia": preguntasPorCargar("destino-colombia") }, DIRECTORIO_APROBADO, {})).toContain("destino-colombia: revisión incompleta (falta adjuntos) (REQ-10850)");
+  });
+
+  it("REQ-11128: Destino Colombia ya tiene revisión completa (los 21 circuitos 2027 del boletín del 23 nov abiertos); se quita la de tarifas y la de términos pide el enlace que da 404", () => {
+    const r = REVISIONES["destino-colombia"];
+    expect(r?.adjuntos).toBe(true);
+    expect(r?.fecha).toBe("2026-12-06");
+    expect(motivoSinRevision("destino-colombia", r)).toBeNull();
+    expect(validarCarga({ "destino-colombia": preguntasPorCargar("destino-colombia") }, DIRECTORIO_APROBADO, {})).toEqual([]);
+    expect(motivosReformuladas("destino-colombia", r)).toEqual([]);
+    expect(preguntasPorCargar("destino-colombia").map((p) => p.id)).toEqual(["destino-colombia:04", "destino-colombia:05"]);
+    expect(r?.quitadas["destino-colombia:02"]).toMatch(/Circuitos por Colombia 2027/);
+    const q4 = preguntasPorCargar("destino-colombia").find((p) => p.id === "destino-colombia:04");
+    expect(q4?.es).toMatch(/404/);
+    expect(q4?.en).toMatch(/404/);
   });
 
   it("REQ-10850: a Inca World se le quitan las 3 preguntas que César contestó el 5 y el 9 de nov (cancelación, tarifas y contacto/fotos); quedan calendario y alta sin datos legales", () => {
@@ -120,9 +133,8 @@ describe("REQ-10850: ninguna pregunta a un proveedor sin revisión completa", ()
     for (const id of PUBLICADOS_G5) {
       const r = REVISIONES[id];
       if (!r) continue;
-      // REQ-11123: Destino Colombia es la única parcial (enlaces del boletín del 23 nov sin abrir); las demás están completas.
-      if (id === "destino-colombia") expect(motivoSinRevision(id, r)).toMatch(/falta adjuntos\)/);
-      else expect(motivoSinRevision(id, r)).toBeNull();
+      // REQ-11128: desde el 6 dic todas las revisiones están completas (Destino Colombia ya con su boletín abierto).
+      expect(motivoSinRevision(id, r)).toBeNull();
       expect(Object.keys(r.quitadas).length).toBe(r.contestadas);
       for (const q of Object.keys(r.quitadas)) expect(PREGUNTAS_INICIALES[id].some((p) => p.id === q)).toBe(true);
     }

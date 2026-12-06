@@ -5,9 +5,10 @@ describe('REQ-1563: logo del encabezado ligero (gate A)', () => {
   it('REQ-1563: el logo animado servido pesa menos de 250 KB', () => {
     expect(statSync('public/brand/logo-animado-128.webp').size).toBeLessThan(250 * 1024);
   });
-  it('REQ-1563: Logo.tsx usa el WebP ligero y no precarga el GIF de 6.4 MB', () => {
+  // REQ-11060 reemplaza la parte del WebP: ahora es video de ≤ 40 KB (ver src/perf/lib/logo.test.ts).
+  it('REQ-1563: Logo.tsx no precarga el GIF de 6.4 MB', () => {
     const src = readFileSync('src/components/layout/Logo.tsx', 'utf8');
-    expect(src).toContain('/brand/logo-animado-128.webp');
+    expect(src).toContain('LOGO_VIDEO');
     expect(src).not.toContain('/logo-travel.gif');
     expect(src).not.toMatch(/\bpriority\b/);
   });
