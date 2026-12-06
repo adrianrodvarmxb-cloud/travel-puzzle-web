@@ -54,6 +54,8 @@ export interface TangolSyncRepo {
   upsertCities(rows: readonly NewCity[]): Promise<void>;
   /** REQ-3461: escritura por (proveedor, número). */
   upsertTours(rows: readonly { tour: TangolTourRow; translations: TranslationRow[] }[]): Promise<void>;
+  /** REQ-11049: tours que Tangol sí listó pero cuya tarifa falló: solo se actualiza `lastSeenAt` (no cuentan como faltantes). */
+  marcarVistos?(externalIds: readonly number[], seenAt: Date): Promise<void>;
 }
 
 type Parsed<T> = { items: T[]; discarded: number };
@@ -98,6 +100,8 @@ export interface TangolSyncDeps {
   /** REQ-3502: por omisión, la categoría de su TypeCode|SubTypeCode en mapping/tangol.json (`categoriaIdDeTangol`). */
   categoryId?: (tour: TangolTour) => number;
   rules?: TangolRulesDeps;
+  /** REQ-11049: espera antes de reintentar una tarifa (inyectable para las pruebas). */
+  esperar?: (ms: number) => Promise<void>;
   /** Alta de países propios del proveedor; por omisión, el dato versionado del repo (REQ-3442). */
   planCountries?: (countries: readonly ExistingCountry[]) => ProviderCountryPlan;
 }
@@ -132,6 +136,16 @@ export interface TangolSyncReport {
 }
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+/** REQ-11049: espera antes del reintento de una tarifa. */
+export const REINTENTO_TARIFA_MS = 3_000;
+/** REQ-11049: tiempo, red (status 0 o sin status) o 5xx; un 4xx es definitivo. */
+// REQ-11049
+export function esPasajero(e: unknown): boolean {
+  const s = (e as { status?: unknown } | null)?.status;
+  const n = (e as { name?: unknown } | null)?.name;
+  if (n === "TimeoutError" || n === "AbortError") return true;
+  return typeof s !== "number" || s === 0 || s >= 500;
+}
 
 /** REQ-3463: un paso del sync de Tangol. Devuelve lo que hizo (o lo que haría, en ensayo). */
 export const DEFAULT_RATES_CURRENCY = "USD"; // REQ-10510
@@ -142,7 +156,9 @@ export async function runTangolSyncStep(deps: TangolSyncDeps): Promise<TangolSyn
     api, repo, now, agencyTrips, ensayo = true, batch = DESTINATIONS_PER_STEP, reiniciar = false,
     languageCode = 0, currency = 0, ratesLanguage = "0", ratesCurrency = DEFAULT_RATES_CURRENCY,
     fallbackCurrency = null, categoryId = categoriaIdDeTangol /* REQ-3502 */, rules, planCountries = planCountriesFromRepoData,
+    esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
   } = deps;
+  const sinTarifa: number[] = []; // REQ-11049
 
   const errores: TangolSyncReport["errores"] = [];
   const monedas: Record<string, number> = {};
@@ -229,13 +245,17 @@ export async function runTangolSyncStep(deps: TangolSyncDeps): Promise<TangolSyn
       conteos.push({ id: destino.id, name: destino.name, declarados: destino.toursQty, recibidos: lista.items.length, invalidos: lista.discarded });
       for (const tour of lista.items) {
         try {
-          const resumen = summarizeRates(await api.getTourRates({ tourId: tour.tourId, languageCode: ratesLanguage, currency: ratesCurrency }));
+          // REQ-11049: un reintento con espera si la falla es pasajera (tiempo, red o 5xx).
+          const pedir = () => api.getTourRates({ tourId: tour.tourId, languageCode: ratesLanguage, currency: ratesCurrency });
+          const crudas = await pedir().catch(async (e) => { if (!esPasajero(e)) throw e; await esperar(REINTENTO_TARIFA_MS); return pedir(); });
+          const resumen = summarizeRates(crudas);
           tarifas.set(tour.tourId, resumen);
           // REQ-10510: la moneda que devolvió Tangol (la de la tarifa, o la del encabezado), para el resumen.
           const moneda = (resumen.rates[0]?.currency ?? resumen.currency ?? "").trim().toUpperCase() || "sin-moneda";
           monedas[moneda] = (monedas[moneda] ?? 0) + 1;
         } catch (e) {
           tarifas.set(tour.tourId, null);
+          sinTarifa.push(tour.tourId); // REQ-11049
           errores.push({ donde: `tarifas del tour ${tour.tourId}`, error: msg(e) });
         }
       }
@@ -265,6 +285,8 @@ export async function runTangolSyncStep(deps: TangolSyncDeps): Promise<TangolSyn
   if (!ensayo) {
     if (plan.cities.nuevas.length > 0) await repo.upsertCities(plan.cities.nuevas);
     if (plan.rows.length > 0) await repo.upsertTours(plan.rows);
+    // REQ-11049: el tour sigue en la lista de Tangol; no se reescribe, pero tampoco cuenta como faltante.
+    if (sinTarifa.length > 0) await repo.marcarVistos?.(sinTarifa, runStartedAt);
     await repo.saveState({
       status: step.to >= orden.length ? "completed" : "in_progress",
       nextPage: step.to + 1,
