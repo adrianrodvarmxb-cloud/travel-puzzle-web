@@ -87,3 +87,17 @@ Sin comprimir: móvil 1,631 → 1,600 KB (−31 KB), escritorio 2,130 → 2,100 
 | Peso transferido | 972 KB | 969 KB |
 
 - La medición «antes» tuvo 3 corridas, no 5, y no se puede repetir porque producción ya cambió. El LCP no mejora de forma medible desde el contenedor (varía entre corridas); el arranque JS y el TBT bajan. REQ-1560 y REQ-1562 siguen como estaban: el peso grande de `/tours` es el mapa (REQ-1563, decisión del PO).
+
+## 6-12-2026 · Qué elemento marca el LCP (REQ-11138, REQ-11139)
+- Producción `de47b095`, Playwright con Chromium del contenedor, Moto G4, red 150 ms / 1.6 Mbps, CPU ×4, `PerformanceObserver` de `largest-contentful-paint`, 5 corridas (constructora Opus, ~11:30 UTC). Lighthouse 12.2.1 ya no da el elemento con este Chromium (falla `RootCauses`), por eso el observador.
+
+| Página | Elemento LCP (5/5 corridas) | LCP (corridas) | Mediana | FCP mediana |
+|---|---|---|---|---|
+| `/tours` | texto del aviso de cookies (21,783 px²) | 4.12 / 3.82 / 4.04 / 4.06 / 3.86 s | 4.04 s | 1.24 s |
+| Ficha Tangol El Calafate | foto de galería desde `www.tangol.com` (JPG 126 KB, sin transformar) | 3.93 / 2.95 / 3.00 / 2.97 / 2.97 s | 2.97 s | 1.18 s |
+| `/` | foto del hero por `/cdn-cgi/image` (width 1200) | 2.81 / 2.71 / 2.86 / 2.92 / 2.61 s | 2.81 s | 1.22 s |
+
+- `/tours`: el H1 se pinta con el FCP; el aviso (pintado tras `whenIdle`, 168 × 136 px en celular) es más grande y llega ~2.8 s después. Decisión del PO en REQ-11138.
+- Ficha de Tangol: Transformations responde 403 para `www.tangol.com` (no es origen permitido). Tarea del PO en REQ-11139.
+- Este método no es Lighthouse: los números no se comparan con las tablas de arriba, solo entre páginas del mismo día. REQ-1560 sigue NO CUMPLIDO.
+
