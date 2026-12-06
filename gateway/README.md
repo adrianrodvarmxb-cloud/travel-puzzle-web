@@ -19,8 +19,8 @@ cambiar reserva, ver el evento para un cambio, crear pago y ver estado del pago.
 - **No arranca sin `FREETOUR_LOCAL_ADDRESS`** (debe ser una IP): sin ella Freetour rechaza sin avisar claro.
 - **Sin reservas duplicadas:** el formulario manda un token por intento; la misma reserva repetida en 24 h
   (doble clic, reintento tras un error) recibe la primera respuesta sin volver a llamar a Freetour.
-  Vive en memoria: si la app se reinicia se olvida, y entonces el sitio bloquea los traslapes
-  (mismo correo y mismo horario con reserva activa).
+  REQ-11058: las respuestas buenas se guardan en `tmp/dedupe.json` (o `DEDUPE_FILE`) y sobreviven un reinicio
+  de la app. Además, el sitio bloquea los traslapes (mismo correo y mismo horario con reserva activa).
 - **Login con espera:** tras un login fallido espera 60 s antes de reintentar (evita bloqueos de la cuenta).
 - **Registro con `errorMessage`** de Freetour, sin correos ni teléfonos.
 

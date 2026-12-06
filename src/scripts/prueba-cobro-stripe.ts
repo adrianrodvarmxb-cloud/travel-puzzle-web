@@ -2,7 +2,7 @@
  * REQ-11081 · Prueba automática de cobro con Stripe en MODO DE PRUEBAS (firma 2 del PO, 5-12-2026; REQ-10986 §B).
  * La corre el workflow «Prueba de cobro Stripe (modo pruebas)» en GitHub Actions; no necesita la sesión del PO.
  *
- *   PRUEBA_COBRO_TOKEN=… npx tsx src/scripts/prueba-cobro-stripe.ts [--url https://travelpuzzle.com.mx] [--code IWP-PE-T01-029] [--salida tmp/prueba-cobro]
+ *   PRUEBA_COBRO_TOKEN=… npx tsx src/scripts/prueba-cobro-stripe.ts --url https://<vista-previa>.workers.dev [--code IWP-PE-T01-029] [--salida tmp/prueba-cobro]
  *
  * Pasos (los del runbook docs/runbook/prueba-cobro-stripe-proveedores.md):
  *   1. crear: solicitud «Prueba TP» + enlace de $10 MXN anticipo (ruta interna protegida).
@@ -15,12 +15,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Page } from "playwright";
-import { modoDeSesion } from "../payments/lib/prueba-cobro";
+import { modoDeSesion, urlDePruebaPermitida } from "../payments/lib/prueba-cobro";
 
 type Paso = { n: number; nombre: string; estado: "VERDE" | "ROJO" | "NO CORRIDO" | "DETENIDO"; detalle: string; hora: string };
 
 const arg = (k: string, def: string) => { const i = process.argv.indexOf(`--${k}`); return i > -1 && process.argv[i + 1] ? process.argv[i + 1] : def; };
-const URL_BASE = arg("url", "https://travelpuzzle.com.mx").replace(/\/+$/, "");
+const URL_BASE = arg("url", "").replace(/\/+$/, "");
 const CODE = arg("code", "IWP-PE-T01-029");
 const SALIDA = arg("salida", "tmp/prueba-cobro");
 const TOKEN = process.env.PRUEBA_COBRO_TOKEN ?? "";
@@ -89,6 +89,8 @@ function reporte(resultado: string, extra: Record<string, string>): string {
 async function main(): Promise<number> {
   mkdirSync(SALIDA, { recursive: true });
   const extra: Record<string, string> = { sitio: URL_BASE, viaje: CODE };
+  // REQ-11089: nunca contra producción.
+  if (!urlDePruebaPermitida(URL_BASE)) { anota(0, "Sitio", "ROJO", "--url debe ser https de una versión de vista previa, nunca travelpuzzle.com.mx"); writeFileSync(join(SALIDA, "reporte.md"), reporte("ROJO", extra)); return 1; }
   if (!TOKEN) { anota(0, "Llave PRUEBA_COBRO_TOKEN", "ROJO", "falta el secreto en el workflow"); writeFileSync(join(SALIDA, "reporte.md"), reporte("ROJO", extra)); return 1; }
 
   // 1. Crear

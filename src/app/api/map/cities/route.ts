@@ -1,3 +1,4 @@
+import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
 import { paidInRecommendations } from '@/booking/lib/flags';
 import { NextRequest, NextResponse } from 'next/server';
 import { getPrisma } from '@/lib/prisma';
@@ -27,8 +28,9 @@ export async function GET(request: NextRequest) {
   if (request.nextUrl.searchParams.has('cityId')) {
     if (!Number.isInteger(cityId) || cityId <= 0) return NextResponse.json({ error: 'cityId inválido' }, { status: 400 });
     const includePaid = paidInRecommendations(process.env);
+    const orden = isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>); // REQ-11116
     // REQ-032: caché compartida 1 h (antes cada clic consultaba D1).
-    const card = await cached(cacheKey('map-city', { cityId, includePaid, own: String(vis.own), v: '3' }), { ttlSec: 3600, staleSec: 86400 }, () => withRetry(() => loadCityCard(cityId, { prisma, includePaid, vis })));
+    const card = await cached(cacheKey('map-city', { cityId, includePaid, own: String(vis.own), v: '3', orden: String(orden) }), { ttlSec: 3600, staleSec: 86400 }, () => withRetry(() => loadCityCard(cityId, { prisma, includePaid, vis, orden })));
     if (!card) return NextResponse.json({ error: 'sin tours' }, { status: 404 });
     return NextResponse.json(card, { headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=3600' } });
   }

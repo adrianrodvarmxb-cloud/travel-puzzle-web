@@ -511,3 +511,51 @@ describe("REQ-744 si falla el archivo crudo, el sync de FREETOUR sigue igual", (
     expect(res.every((r) => !("raw" in r))).toBe(true);
   });
 });
+
+describe("Ola 2 de la auditoría: robustez del sync de FREETOUR", () => {
+  it("REQ-11048: un tour sin precio o sin duración se descarta y se cuenta; el resto de la página se guarda y la corrida termina", async () => {
+    const db = memoryRepo();
+    const malos = BASE_CATALOG.map((t) => (t.id === 2 ? { ...t, price: undefined } : t.id === 3 ? { ...t, length: undefined } : t)) as FeedTour[];
+    const r = await runDay(db, pagedFeed(malos), day(1));
+    expect(r.some((x) => x.action === "abort")).toBe(false);
+    expect(r.find((x) => x.page === 1)?.dropped).toBe(1);
+    expect(db.tours.has(1)).toBe(true);
+    expect(db.tours.has(2)).toBe(false);
+  });
+
+  it("REQ-11048: una excepción al guardar la página cuenta como fallo y se reintenta (no tumba el cron)", async () => {
+    const db = memoryRepo();
+    const stage = db.repo.stage;
+    let fails = 1;
+    db.repo.stage = async (...a) => { if (fails-- > 0) throw new Error("D1 ocupada"); return stage(...a); };
+    const api = feedApi(pagedFeed(BASE_CATALOG));
+    const r1 = await runGuardedSyncStep({ api, repo: db.repo, countries: countries as never, now: day(1), newId });
+    expect(r1.action).toBe("retry");
+    expect(db.runs[db.runs.length - 1].failures).toBe(1);
+  });
+
+  it("REQ-11050: si la corrida aborta, se avisa al PO una vez", async () => {
+    const db = memoryRepo();
+    const notify = vi.fn(async () => undefined);
+    const api = feedApi(() => EMPTY_FEED);
+    const r = await runGuardedSyncStep({ api, repo: db.repo, countries: countries as never, now: day(1), newId, notify });
+    expect(r.action).toBe("abort");
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect((notify.mock.calls[0] as unknown as [string])[0]).toMatch(/sync de FREETOUR/i);
+  });
+
+  it("REQ-11059: mientras un paso lee una página, el tick siguiente espera (no repite la llamada a FREETOUR)", async () => {
+    const db = memoryRepo();
+    await runDay(db, pagedFeed(BASE_CATALOG), day(1));
+    let release!: () => void;
+    const lenta = { get: vi.fn((path: string) => path.startsWith("/tours?page=") ? new Promise((res) => { release = () => res(pagedFeed(BASE_CATALOG)(Number(path.split("=")[1]))); }) : Promise.resolve({ data: [] })) };
+    const t0 = day(2);
+    const primero = runGuardedSyncStep({ api: lenta, repo: db.repo, countries: countries as never, now: t0, newId });
+    await new Promise((r) => setTimeout(r, 0));
+    const segundo = await runGuardedSyncStep({ api: lenta, repo: db.repo, countries: countries as never, now: new Date(t0.getTime() + 60_000), newId });
+    expect(segundo.action).toBe("wait");
+    release();
+    await primero;
+    expect(lenta.get.mock.calls.filter(([p]) => String(p).startsWith("/tours?page=")).length).toBe(1);
+  });
+});

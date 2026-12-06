@@ -3,9 +3,10 @@ import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { DestinationsLayout, Section } from '@/components/destinations/DestinationsLayout';
 import { toMetadata } from '@/destinations/metadata';
-import { destinosLanguage, primeraPiezaOn, siteUrl } from '@/destinations/server';
+import { destinosLanguage, getDestinations, primeraPiezaOn, siteUrl } from '@/destinations/server';
+import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
 import { guidesIndexFor, loadGuides } from '@/destinations/guias';
-import { GUIDES_PATH, guidesLangs, guidesPageCopy, guidesPageMeta } from '@/destinations/lib/guias-index';
+import { GUIDES_PATH, citiesWithOtherProviders, guidesIndexNonFreetourFirst, guidesLangs, guidesPageCopy, guidesPageMeta } from '@/destinations/lib/guias-index';
 import type { GuideLang } from '@/destinations/lib/guia';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,12 @@ export default async function GuiasPage() {
     if (!primeraPiezaOn()) notFound();
     const l = await pageLang();
     if (!l) notFound();
-    const index = guidesIndexFor(l.lang);
+    const base = guidesIndexFor(l.lang);
+    // REQ-11116 (Regla A): con ORDEN_NO_FREETOUR_PRIMERO, primero las ciudades con algún proveedor no FREETOUR. Si el árbol
+    // de destinos falla, el índice queda como hoy (la página no depende de él).
+    const index = isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>)
+        ? await getDestinations().then((tree) => guidesIndexNonFreetourFirst(base, citiesWithOtherProviders(tree)), () => base)
+        : base;
     if (!index.length) notFound();
     const c = guidesPageCopy(l.lang);
     const crumbs = [{ name: c.home, href: '/' }, { name: c.h1, href: GUIDES_PATH }];

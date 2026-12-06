@@ -33,6 +33,20 @@ async function lecturasD1(): Promise<number | null> {
   } catch { return null; }
 }
 
+/** REQ-11121: lecturas y escrituras de KV del mes en curso (GraphQL `kvOperationsAdaptiveGroups`). */
+async function kvMes(): Promise<{ lecturas: number; escrituras: number } | null> {
+  const query = `query($a:string!,$d:Date!,$h:Date!){viewer{accounts(filter:{accountTag:$a}){kvOperationsAdaptiveGroups(limit:10000,filter:{date_geq:$d,date_leq:$h}){sum{requests} dimensions{actionType}}}}}`;
+  try {
+    const r = await fetch("https://api.cloudflare.com/client/v4/graphql", { method: "POST", headers: auth, signal: AbortSignal.timeout(30_000),
+      body: JSON.stringify({ query, variables: { a: env.CLOUDFLARE_ACCOUNT_ID, d: `${hoy.slice(0, 7)}-01`, h: hoy } }) });
+    const j = (await r.json()) as { data?: { viewer?: { accounts?: { kvOperationsAdaptiveGroups?: { sum: { requests: number }; dimensions: { actionType: string } }[] }[] } } };
+    const g = j.data?.viewer?.accounts?.[0]?.kvOperationsAdaptiveGroups;
+    if (!g) return null;
+    const suma = (t: string) => g.filter((x) => x.dimensions.actionType === t).reduce((s, x) => s + (x.sum.requests ?? 0), 0);
+    return { lecturas: suma("read"), escrituras: suma("write") };
+  } catch { return null; }
+}
+
 async function sitio(): Promise<{ status: number }> {
   try { return { status: (await fetch("https://travelpuzzle.com.mx/robots.txt", { signal: AbortSignal.timeout(30_000) })).status }; }
   catch { return { status: 0 }; }
@@ -50,6 +64,7 @@ async function main(): Promise<void> {
     d1: await api(`${cf}/d1/database/${env.D1_DATABASE_ID}/query`, { method: "POST", body: JSON.stringify({ sql: "SELECT 1" }) }),
     lecturasD1Hoy: await lecturasD1(),
     sitio: await sitio(),
+    kvMes: await kvMes(), // REQ-11121
   };
   console.log(`[salud-cuenta] ${hoy} ${JSON.stringify(obs)}`);
   const alertas = evaluarSaludCuenta(obs);

@@ -93,8 +93,8 @@ describe("REQ-10730 aviso al PO por correo y WhatsApp", () => {
     // Ensayo y plan de escritura del job a mano, y el ciclo del job diario (REQ-10878).
     expect(wf.match(/AVISO_TIPO_NUEVO_ENABLED: "true"/g)).toHaveLength(3);
     expect(wf).not.toContain('AVISO_TIPO_NUEVO_ENABLED: "false"');
-    expect(wf.match(/RESEND_API_KEY: \$\{\{ secrets\.RESEND_API_KEY \}\}/g)).toHaveLength(3);
-    expect(wf.match(/AVISO_PO_EMAIL: \$\{\{ secrets\.AVISO_PO_EMAIL \}\}/g)).toHaveLength(3);
+    expect(wf.match(/RESEND_API_KEY: \$\{\{ secrets\.RESEND_API_KEY \}\}/g)).toHaveLength(4); // + aviso de fallo del ciclo diario (REQ-11055)
+    expect(wf.match(/AVISO_PO_EMAIL: \$\{\{ secrets\.AVISO_PO_EMAIL \}\}/g)).toHaveLength(4); // + aviso de fallo (REQ-11055)
     expect(wf).not.toMatch(/AVISO_PO_EMAIL: .*@/); // los correos nunca van escritos en el repo
   });
 });

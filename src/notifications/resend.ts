@@ -11,6 +11,8 @@ export interface OutgoingEmail {
   headers?: Record<string, string>;
   /** Adjuntos en base64 (p. ej. la invitación de calendario). */
   attachments?: { filename: string; content: string; contentType?: string }[];
+  /** REQ-11053: Resend no repite el envío con la misma llave durante 24 h. */
+  idempotencyKey?: string;
 }
 
 export async function sendEmail(
@@ -19,7 +21,7 @@ export async function sendEmail(
 ): Promise<string> {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", ...(email.idempotencyKey && { "Idempotency-Key": email.idempotencyKey }) }, // REQ-11053
     body: JSON.stringify({
       from: email.from,
       to: [email.to],
