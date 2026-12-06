@@ -12,7 +12,8 @@ export async function GET(request: NextRequest) {
   const language = pickLanguage(request.nextUrl.searchParams.get("language"));
   try {
     const body = await cached(cacheKey("suggest", { language, q: fold(q).slice(0, 80), v: 2, orden: isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>) } /* REQ-1615; REQ-11116 */), POLICY.toursList, async () => (await suggestFor(suggestDeps(), q, language)) ?? { q, corrected: false, correctedLabel: null, items: [] });
-    return NextResponse.json(body);
+    // REQ-11016: cada tecla repetía la consulta; el navegador guarda 60 s (el error de abajo no se guarda).
+    return NextResponse.json(body, { headers: { "cache-control": "public, max-age=60, stale-while-revalidate=600" } });
   } catch (error) {
     console.error("[busqueda] sugerencias no disponibles:", (error as Error).message);
     return NextResponse.json({ q, corrected: false, correctedLabel: null, items: [] });

@@ -7,6 +7,7 @@ import { llmsTxt } from "@/seo/lib/robots";
 import { isPrimeraPiezaEnabled } from "@/tours/lib/menu";
 import { getDestinations, siteUrl } from "@/destinations/server";
 import { sitePagesForLlms, blogForLlms } from "@/site/server";
+import { TEXT_CACHE } from "@/perf/lib/headers";
 
 export const dynamic = "force-dynamic";
 
@@ -15,5 +16,5 @@ export async function GET() {
   const site = siteUrl().replace(/\/+$/, "");
   const tree = await getDestinations().catch((e) => { console.error("[llms.txt] sin destinos:", (e as Error).message); return []; });
   const destinations = tree.filter((c) => c.indexable).map((c) => ({ name: c.name, url: `${site}${c.href}` }));
-  return new Response(llmsTxt({ siteUrl: site, destinations, pages: sitePagesForLlms(), blog: blogForLlms() }), { headers: { "content-type": "text/plain; charset=utf-8" } });
+  return new Response(llmsTxt({ siteUrl: site, destinations, pages: sitePagesForLlms(), blog: blogForLlms() }), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": TEXT_CACHE } } /* REQ-11042 */);
 }
