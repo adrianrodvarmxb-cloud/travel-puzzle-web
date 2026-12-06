@@ -34,3 +34,30 @@ describe("REQ-11006: proxies de FREETOUR solo con campos públicos", () => {
     expect(JSON.stringify(r.body)).not.toMatch(/secret|token|xyz/);
   });
 });
+
+describe("REQ-11091: el proxy de FREETOUR filtra también los objetos anidados", () => {
+  const raw = { data: { id: 1, updatedAt: "x",
+    title: { es: "T", en: "T", internalNote: "n" }, brief: { es: "b" }, description: { es: "d" },
+    providerTitle: "P", providerPhone: "+52 55 0000 0000", URL: "u", URLs: { es: "https://f/es", net: "x" },
+    price: { value: 10, currency: "EUR", net: 7, commission: 3 }, length: "2:00",
+    meetingPoint: { title: "Plaza", coordinates: "1,2", googlePlaceId: "g", contactPhone: "x" }, cityId: 2, countryId: 3,
+    includes: ["Guía"], POIs: [{ id: 1, title: "Museo", googlePlaceId: "p", supplierCode: "s" }], titleImageURL: null, categoryId: 4,
+    images: [{ id: 5, URL: "https://img/1.jpg", uploadedBy: "ops@x" }], videoURL: null, rating: 4.9, reviewsNumber: 10 }, status: 200 };
+
+  it("REQ-11091: solo salen los campos anidados que usa la ficha", () => {
+    const d = publicTour(raw).data as Record<string, unknown>;
+    expect(d.price).toEqual({ value: 10, currency: "EUR" });
+    expect(d.meetingPoint).toEqual({ title: "Plaza", coordinates: "1,2", googlePlaceId: "g" });
+    expect(d.title).toEqual({ es: "T", en: "T" });
+    expect(d.URLs).toEqual({ es: "https://f/es" });
+    expect(d.POIs).toEqual([{ id: 1, title: "Museo", googlePlaceId: "p" }]);
+    expect(d.images).toEqual([{ id: 5, URL: "https://img/1.jpg" }]);
+    expect(d.includes).toEqual(["Guía"]);
+  });
+
+  it("REQ-11091: nunca reenvía el teléfono del proveedor ni netos", () => {
+    const json = JSON.stringify(publicTour(raw));
+    expect(json).not.toContain("providerPhone");
+    expect(json).not.toMatch(/net|commission|uploadedBy|supplierCode|contactPhone|internalNote/);
+  });
+});

@@ -80,7 +80,14 @@ interface Deps {
   chunkSize?: number;
   /** REQ-743: archivo crudo (R2 privado + ProviderRecord). Solo viene con RAW_ARCHIVE_ENABLED="true" y el binding. */
   rawArchive?: RawArchive;
+  /** REQ-11050: aviso al PO (correo y WhatsApp de Mila) cuando una corrida aborta. */
+  notify?: (asunto: string, texto: string) => Promise<unknown>;
 }
+
+/** REQ-11059: candado del paso en curso; el tick siguiente espera en lugar de repetir la página. */
+export const STEP_LOCK_MS = 2 * 60 * 1000;
+/** REQ-11048: tope de fallos seguidos (igual que `planRetry`). */
+const MAX_STEP_FAILURES = 5;
 
 export const PUBLISH_CHUNK = 100;
 /** Corridas cuyo staging (y respaldo) se conserva. */
@@ -91,6 +98,11 @@ type TourPayload = { tour: Omit<TourRow, "lastSeenAt"> & { lastSeenAt: string | 
 // REQ-071, REQ-072, REQ-073, REQ-074, REQ-077, REQ-078
 export async function runGuardedSyncStep(deps: Deps) {
   const result = await step(deps);
+  // REQ-11050: el PO se entera de cada corrida abortada (antes solo quedaba en los logs del Worker).
+  if (result.action === "abort" && deps.notify) {
+    const r = result as { runId?: string; reason?: string; detail?: string };
+    await deps.notify(`Sync de FREETOUR abortado (${r.reason})`, `La corrida ${r.runId} se abortó: ${r.detail}. El sitio sigue con el último catálogo bueno; se reintenta en la próxima ventana.`).catch((e) => console.error("[sync] no se pudo avisar al PO:", (e as Error).message));
+  }
   const last = await deps.repo.lastSuccess();
   return { ...result, health: syncHealth(last?.finishedAt ?? null, deps.now) };
 }
@@ -137,6 +149,8 @@ async function stagePage({ api, repo, countries, now, run, page, start, rawArchi
   api: Deps["api"]; repo: GuardedRepo; countries: Deps["countries"]; now: Date; run: RunState; page: number; start: boolean; rawArchive?: RawArchive;
 }) {
   let body: unknown;
+  // REQ-11059: candado mientras se lee la página (si este paso tarda más de un minuto, el tick siguiente espera).
+  await repo.updateRun(run.id, { notBefore: new Date(now.getTime() + STEP_LOCK_MS) }, now);
   try {
     body = await api.get(`/tours?page=${page}`);
   } catch (e) {
@@ -155,6 +169,24 @@ async function stagePage({ api, repo, countries, now, run, page, start, rawArchi
   const read = readPage<TourAPI>(body);
   if (!read.ok) return abort(repo, run, now, read.reason, `página ${page}: ${read.detail}`);
 
+  // REQ-11048: una excepción al procesar o guardar la página cuenta como fallo (abort al 5.º), no tumba el cron.
+  try {
+    return await savePage({ api, repo, countries, now, run, page, start, read, rawField });
+  } catch (e) {
+    const failures = run.failures + 1;
+    const detail = `página ${page}: ${(e as Error)?.message ?? e}`;
+    if (failures >= MAX_STEP_FAILURES) return abort(repo, run, now, "error", detail);
+    const notBefore = new Date(now.getTime() + 60_000 * 2 ** Math.min(failures - 1, 3));
+    await repo.updateRun(run.id, { failures, notBefore }, now);
+    console.error(`[sync] ${detail} (fallo ${failures}/${MAX_STEP_FAILURES}); se reintenta.`);
+    return { action: "retry" as const, runId: run.id, page, status: 0, notBefore: notBefore.toISOString() };
+  }
+}
+
+async function savePage({ api, repo, countries, now, run, page, start, read, rawField }: {
+  api: Deps["api"]; repo: GuardedRepo; countries: Deps["countries"]; now: Date; run: RunState; page: number; start: boolean;
+  read: { tours: TourAPI[]; totalPages: number; dropped: number }; rawField: Record<string, unknown>;
+}) {
   const allCountries = countryRows(countries);
   if (start) await repo.upsertCountries(allCountries);
   await ensurePlaces({ api: api as never, repo, tours: read.tours, allCountries });

@@ -149,3 +149,21 @@ describe("REQ-10762: modo manual de la bandeja", () => {
     expect(enviosManuales([f("enviado", "PO (panel)"), f("enviado", null), f("cancelado", "PO (panel)"), f("enviado", "PO (panel)")])).toBe(2);
   });
 });
+
+describe("REQ-11053: un borrador nunca sale dos veces", () => {
+  it("REQ-11053: cada envío lleva una llave de idempotencia fija por borrador; si guardar «enviado» falla, el reintento usa la misma llave", async () => {
+    const m = memoria();
+    const deps = { repo: m.repo, enviar: async () => "msg", hoy: HOY, siteUrl: "https://s", nuevoId: () => "b1" };
+    await dejarBorrador(CORREO, { proveedorId: "a", proveedor: "A", tipo: "recordatorio", enviarEn: HOY }, deps);
+    const guardar = m.repo.guardar;
+    let caida = true;
+    m.repo.guardar = async (id, c) => { if (caida) throw new Error("D1 caída"); return guardar(id, c); };
+    const llaves: (string | undefined)[] = [];
+    const enviar = async (c: Correo) => { llaves.push(c.idempotencyKey); return "re_1"; };
+    await enviarVencidos({ ...deps, enviar }, "Mila").catch(() => undefined);
+    caida = false;
+    await enviarVencidos({ ...deps, enviar }, "Mila");
+    expect(llaves).toEqual(["borrador-b1", "borrador-b1"]);
+    expect(m.filas[0].estado).toBe("enviado");
+  });
+});

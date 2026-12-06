@@ -1,3 +1,4 @@
+import { nonFreetourFirst } from "@/tours/lib/orden-origen"; // REQ-11116
 import { publicRating } from "@/ficha/lib/rating-visibility"; // REQ-10652
 import type { PrismaClient } from "@prisma/client";
 import { cardTours } from "./lib/cities";
@@ -120,9 +121,12 @@ async function loadTourCities(prisma: PrismaClient, env: GeoFlagsEnv = process.e
 }
 
 const TITLE_LANGS = ["es", "en", "pt", "de", "fr", "it"];
+/** REQ-11116: candidatos por lista para que un tour no FREETOUR con pocas reseñas alcance la tarjeta. */
+const ORDEN_CANDIDATES = 30;
 
 /** Tarjeta de una ciudad: cuántos tours tiene y 3 recomendados (regla 60/40). Null si no hay o falla. */
-export async function loadCityCard(cityId: number, { prisma, includePaid, vis }: { prisma: PrismaClient; includePaid: boolean; vis: Visibility }): Promise<CityCard | null> {
+// REQ-11116: con `orden` (ORDEN_NO_FREETOUR_PRIMERO) se piden más candidatos y lo no FREETOUR va primero antes de recortar a 3.
+export async function loadCityCard(cityId: number, { prisma, includePaid, vis, orden = false }: { prisma: PrismaClient; includePaid: boolean; vis: Visibility; orden?: boolean }): Promise<CityCard | null> {
   try {
     // REQ-1575: los viajes de la ciudad entran primero en la parte de pago de la tarjeta.
     const { trips, cities } = await loadMapTrips(prisma, vis);
@@ -133,14 +137,16 @@ export async function loadCityCard(cityId: number, { prisma, includePaid, vis }:
     } as const;
     const base = { cityId, isActive: true };
     const order = [{ reviewsNumber: "desc" as const }];
+    const take = orden ? ORDEN_CANDIDATES : 3; // REQ-11116
     const [city, count, paid, free] = await Promise.all([
       prisma.city.findUnique({ where: { id: cityId }, select: { id: true, countryId: true, translations: true } }),
       prisma.tour.count({ where: base }),
-      includePaid ? prisma.tour.findMany({ where: { ...base, priceValue: { gt: 0 } }, orderBy: order, take: 3, select }) : Promise.resolve([]),
-      prisma.tour.findMany({ where: { ...base, priceValue: 0 }, orderBy: order, take: 3, select }),
+      includePaid ? prisma.tour.findMany({ where: { ...base, priceValue: { gt: 0 } }, orderBy: order, take, select }) : Promise.resolve([]),
+      prisma.tour.findMany({ where: { ...base, priceValue: 0 }, orderBy: order, take, select }),
     ]);
     if (!city || count + tripsHere.length === 0) return null;
-    const tourItems = (list: typeof paid) => list.map((t) => ({
+    const pick = (list: typeof paid) => (orden ? nonFreetourFirst(list, (t) => ({ providerId: t.providerId })) : list).slice(0, 3); // REQ-11116
+    const tourItems = (list: typeof paid) => pick(list).map((t) => ({
       id: t.id,
       titles: Object.fromEntries(t.translations.map((x) => [x.language, x.title])),
       image: t.titleImageURL?.startsWith("https://") ? t.titleImageURL : null,

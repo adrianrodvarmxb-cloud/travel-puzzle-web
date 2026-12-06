@@ -9,6 +9,8 @@ import { detailsReturnPath, tangolDetailsFromForm, type DetailsError, type FormV
 import { seenTotal, type PurchaseCode } from '@/booking/lib/tangol-purchase';
 import { tangolPeopleFromQuery } from '@/booking/lib/tangol-steps';
 import { startTangolPurchase, type TangolPurchaseDeps } from '@/booking/tangol-purchase';
+import { sessionIdentity } from '@/accounts/booking-session';
+import { loginUrlFor, type BookingIdentity } from '@/accounts/lib/booking-identity';
 
 const SLUG = /^[a-z0-9-]{1,200}$/;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
@@ -54,7 +56,7 @@ export const depsReales: PurchaseDepsLoader = async (env) => (await import('@/bo
  */
 /** La ruta con las dependencias por parámetro; `route.ts` pasa las reales y la prueba las suyas. */
 // REQ-10962, REQ-10964
-export async function compra(request: Request, deps: PurchaseDepsLoader) {
+export async function compra(request: Request, deps: PurchaseDepsLoader, identity: (email: string) => Promise<BookingIdentity> = sessionIdentity) {
     const env = process.env as Record<string, string | undefined>;
     if (!bookingFlowUnicoOn(env, request.headers.get('host'))) return new NextResponse(null, { status: 404 });
 
@@ -72,6 +74,13 @@ export async function compra(request: Request, deps: PurchaseDepsLoader) {
 
     const parsed = tangolDetailsFromForm(form);
     if (!parsed.ok) return vuelta(parsed.code);
+    // REQ-11075: sin sesión, a entrar y de regreso a este paso; con sesión, el correo de la reserva es el verificado.
+    const who = await identity(parsed.value.holder.email);
+    if (!who.ok) {
+        const back = detailsReturnPath({ slug, date: FECHA.test(fecha) ? fecha : null, option: CODE.test(opcion) ? opcion : null, people: tangolPeopleFromQuery(form) });
+        return NextResponse.redirect(new URL(loginUrlFor(back), request.url), 303);
+    }
+    parsed.value.holder.email = who.email;
     const r = await startTangolPurchase(parsed.value, seenTotal(texto(form, 'total')), await deps(env));
     if (!r.ok) return vuelta(errorDeCompra(r.code));
     // Retención abierta: el cliente paga en Stripe; el aviso «held» del webhook (REQ-3482) cierra el ciclo y PR 4a reserva.

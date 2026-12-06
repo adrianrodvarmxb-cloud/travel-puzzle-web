@@ -17,7 +17,8 @@ interface Deps {
   findByRef(refNumber: string): Promise<BookingRecord | null>;
   /** Estado actual en Freetour, o null si no se pudo consultar. */
   freetourStatus(refNumber: string): Promise<string | null>;
-  setStatus(refNumber: string, status: string): Promise<void>;
+  /** REQ-11057: escritura condicional; `false` = otro aviso ya la había marcado (no se vuelve a notificar). */
+  setStatus(refNumber: string, status: string): Promise<boolean | void>;
   notify(record: BookingRecord, reason: string | null): Promise<unknown>;
 }
 
@@ -37,7 +38,8 @@ export async function handleRejection(body: unknown, deps: Deps): Promise<Reject
   if (status === null) return "retry";
   if (status !== "rejected") return "not_rejected";
 
-  await deps.setStatus(refNumber, "rejected");
+  // REQ-11057: solo el aviso que de verdad cambió el estado manda el correo.
+  if ((await deps.setStatus(refNumber, "rejected")) === false) return "already";
   await deps.notify({ ...record, status: "rejected" }, reason);
   return "processed";
 }

@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: Sitio contra el que se corre (producción con la llave de prueba cargada, o una versión de vista previa)
-        default: https://travelpuzzle.com.mx
+        # REQ-11089: sin valor por omisión; el script rechaza el dominio de producción.
+        description: URL https de una versión de vista previa con su propia llave de prueba (nunca producción)
         required: true
       code:
         description: Código del viaje publicado para la solicitud «Prueba TP»
@@ -40,10 +40,5 @@ jobs:
           npx tsx src/scripts/prueba-cobro-stripe.ts --url "$SITIO" --code "$CODIGO" --salida tmp/prueba-cobro
       - name: Reporte
         if: always()
-        run: cat tmp/prueba-cobro/reporte.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "Sin reporte" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: prueba-cobro-stripe
-          path: tmp/prueba-cobro/
-          if-no-files-found: ignore
+        # REQ-11090: repo público: solo la línea del resultado; ni ids de pago ni capturas salen del runner.
+        run: grep -m1 '^\*\*Resultado' tmp/prueba-cobro/reporte.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "Sin reporte" >> "$GITHUB_STEP_SUMMARY"

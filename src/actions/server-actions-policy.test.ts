@@ -31,5 +31,5 @@ describe("REQ-11001: acciones de servidor sin escrituras públicas", () => {
   it("REQ-11001: src/actions/tours.ts ya no expone syncTours", async () => {
     const mod = await import("./tours");
     expect("syncTours" in mod).toBe(false);
-  });
+  }, 30_000); // importar el módulo arrastra Prisma y la caché: bajo la suite completa pasa de 5 s
 });

@@ -3,6 +3,7 @@
  * Puro: recibe el catálogo en memoria y lo que ya resolvió el buscador tolerante (S2) y devuelve ids; la raíz
  * (src/search/suggest.ts) pone nombres y títulos. Sin Intl, sin fechas, sin azar (INC-001).
  */
+import { nonFreetourFirst } from "@/tours/lib/orden-origen"; // REQ-11116
 import { splitDestination, type CatalogEntry } from "@/catalog/lib/query";
 import { CATEGORY_GROUPS, categoryGroupOf } from "@/tours/lib/extra-filters";
 import { fold, foldTokens } from "./normalize";
@@ -108,7 +109,8 @@ export function suggestCategories(entries: CatalogEntry[], text: string, max = M
  * «germany» confunde (hallazgo del ensayo del 6 nov 2026).
  */
 // REQ-290
-export function suggestTours(entries: CatalogEntry[], text: string, searchV2: boolean, max = MAX_TOURS): { ids: string[]; total: number } {
+// REQ-11116: con `orden` (ORDEN_NO_FREETOUR_PRIMERO), dentro de cada ciudad y categoría primero lo no FREETOUR, antes de recortar.
+export function suggestTours(entries: CatalogEntry[], text: string, searchV2: boolean, max = MAX_TOURS, orden = false): { ids: string[]; total: number } {
   const split = searchV2 ? splitDestination(entries, text) : null;
   const pool = split ? entries.filter(split.match) : entries;
   const all = foldTokens(split ? split.rest : text);
@@ -120,14 +122,16 @@ export function suggestTours(entries: CatalogEntry[], text: string, searchV2: bo
     hits = whole.length ? whole : pool.filter((x) => { const t = tokens(x); return words.every((w) => t.some((k) => k.startsWith(w))); });
     if (!hits.length && split) hits = pool; // REQ-122: si el resto no encuentra nada en el destino, todo el destino
   } else if (!split) hits = [];
-  const ids = [...hits].sort((a, b) => b.reviews - a.reviews || (a.id < b.id ? -1 : 1)).slice(0, max).map((x) => x.id);
+  const sorted = [...hits].sort((a, b) => b.reviews - a.reviews || (a.id < b.id ? -1 : 1));
+  const ordered = orden ? nonFreetourFirst(sorted, (x) => ({ providerId: x.providerId }), (x) => `${x.cityId}|${x.formato ?? ((x.price ?? 0) > 0 ? "pago" : "libre")}`) : sorted;
+  const ids = ordered.slice(0, max).map((x) => x.id);
   return { ids, total: hits.length };
 }
 
 // REQ-290 REQ-291
-export function planSuggestions(entries: CatalogEntry[], resolved: FuzzyResult, searchV2: boolean): SuggestPlan {
+export function planSuggestions(entries: CatalogEntry[], resolved: FuzzyResult, searchV2: boolean, orden = false): SuggestPlan {
   const destinations = suggestDestinations(entries, resolved);
-  const tours = suggestTours(entries, resolved.text, searchV2);
+  const tours = suggestTours(entries, resolved.text, searchV2, MAX_TOURS, orden); // REQ-11116
   const categories = suggestCategories(entries, resolved.text);
   // tope total: los destinos primero, luego tours y categorías (máx. 10 en escritorio; el celular corta a 6 al pintar)
   const room = MAX_ITEMS_DESKTOP - destinations.length;
@@ -168,9 +172,9 @@ export function dropOneWord(text: string): string[] {
 }
 
 // REQ-292
-export function planRecovery(entries: CatalogEntry[], resolved: FuzzyResult, searchV2: boolean): RecoveryPlan {
+export function planRecovery(entries: CatalogEntry[], resolved: FuzzyResult, searchV2: boolean, orden = false): RecoveryPlan {
   const alternatives = dropOneWord(resolved.text)
-    .map((query) => { const r = suggestTours(entries, query, searchV2, PREVIEW_TOURS); return { query, total: r.total, tourIds: r.ids }; })
+    .map((query) => { const r = suggestTours(entries, query, searchV2, PREVIEW_TOURS, orden); return { query, total: r.total, tourIds: r.ids }; })
     .filter((a) => a.total > 0)
     .sort((a, b) => b.total - a.total || (a.query < b.query ? -1 : 1))
     .slice(0, MAX_ALTERNATIVES);
