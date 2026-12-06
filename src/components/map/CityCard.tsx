@@ -7,6 +7,8 @@ import { nameIn } from '@/home/lib/destinations';
 import { formatCount, formatRating } from '@/home/lib/format';
 import type { CityCard as CityCardData } from '@/map/load';
 import { cardHref } from '@/map/lib/card-href';
+import { CardImage } from '@/components/ui/CardImage'; // REQ-11013
+import { THUMB_WIDTHS } from '@/perf/lib/card-image';
 
 /** Tarjeta flotante de una ciudad del mapa: total de tours y 3 recomendados (regla 60/40). */
 export function CityCard({ card, loading, onClose }: { card: CityCardData | null; loading: boolean; onClose: () => void }) {
@@ -36,7 +38,7 @@ export function CityCard({ card, loading, onClose }: { card: CityCardData | null
                   <Link href={cardHref(t)} className="flex gap-3 rounded-xl p-2 hover:bg-white/5">
                     {t.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={t.image} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+                      <CardImage src={t.image} alt="" sizes="56px" widths={THUMB_WIDTHS} width={56} height={56} className="h-14 w-14 shrink-0 rounded-lg object-cover" />
                     ) : (
                       <span className="h-14 w-14 shrink-0 rounded-lg bg-[#1B2A5E]" />
                     )}
