@@ -7,7 +7,8 @@ describe('REQ-1563: logo del encabezado ligero (gate A)', () => {
   });
   it('REQ-1563: Logo.tsx usa el WebP ligero y no precarga el GIF de 6.4 MB', () => {
     const src = readFileSync('src/components/layout/Logo.tsx', 'utf8');
-    expect(src).toContain('/brand/logo-animado-128.webp');
+    // REQ-11060: el WebP ligero ahora es logo-animado-96.webp (≤ 40 KB, más estricto que los 250 KB de REQ-1563).
+    expect(src).toContain('/brand/logo-animado-96.webp');
     expect(src).not.toContain('/logo-travel.gif');
     expect(src).not.toMatch(/\bpriority\b/);
   });
@@ -30,5 +31,20 @@ describe('REQ-1564: íconos de redes del pie de página fuera de la carga inicia
     const tag = readFileSync('src/components/home/v2/SiteFooter.tsx', 'utf8').match(/<img src=\{`\/brand\/social\/[^>]*\/>/)?.[0] ?? '';
     expect(tag).toMatch(/loading="lazy"/);
     expect(tag).toMatch(/decoding="async"/);
+  });
+});
+
+// REQ-11060 (gate 2 del PO, 4-12-2026: «Animado más ligero»; reemplaza REQ-11011).
+describe('REQ-11060: logo animado del encabezado ≤ 40 KB y sin competir con el LCP', () => {
+  it('REQ-11060: el archivo del encabezado sigue animado y pesa ≤ 40 KB', async () => {
+    const sharp = (await import('sharp')).default;
+    const f = 'public/brand/logo-animado-96.webp';
+    expect(statSync(f).size).toBeLessThanOrEqual(40 * 1024);
+    expect((await sharp(f, { animated: true }).metadata()).pages ?? 1).toBeGreaterThan(1);
+  });
+  it('REQ-11060: Logo.tsx usa el archivo ligero con prioridad de descarga baja', () => {
+    const src = readFileSync('src/components/layout/Logo.tsx', 'utf8');
+    expect(src).toContain('/brand/logo-animado-96.webp');
+    expect(src).toMatch(/fetchPriority="low"/);
   });
 });

@@ -44,12 +44,13 @@ export const Logo = ({
       style={{ width: pixelSize, height: pixelSize }}
     >
       <Image
-        src="/brand/logo-animado-128.webp"
+        src="/brand/logo-animado-96.webp"
         alt={alt}
         fill
         sizes={`${pixelSize}px`}
         className="object-cover"
-        unoptimized // REQ-1563 (gate A): mismo logo animado en WebP de 178 KB; sin preload (antes GIF de 6.4 MB precargado)
+        fetchPriority="low" // REQ-11060: el logo no compite con la foto principal (LCP)
+        unoptimized // REQ-11060: animado de 39 KB (62 cuadros, 96 px; antes 183 KB). REQ-1563: sin preload
       />
     </div>
   );
