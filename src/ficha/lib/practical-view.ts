@@ -82,6 +82,12 @@ const OPTION_COPY: Record<FichaLang, OptionCopy> = {
 // REQ-10997: el nombre de una opción de Tangol es «Título · HH:MM»; para agrupar se quita la hora del final.
 const TIME_SUFFIX = /\s*[·\-–]\s*\d{1,2}:\d{2}\s*(?:hs?)?$/i;
 const baseName = (name: string) => name.replace(TIME_SUFFIX, "").trim();
+/** REQ-11085: hora de salida al final del nombre («… · 09:00», «… - 10:30 hs») cuando el proveedor no la manda aparte. */
+// REQ-11085
+const timeInName = (name: string): string | null => {
+  const m = /[·\-–]\s*(\d{1,2}):(\d{2})\s*(?:hs?)?$/i.exec(name.trim());
+  return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null;
+};
 
 // REQ-10830 REQ-10879 REQ-10997
 export function optionCards(options: FichaOption[], lang: FichaLang, opts: { localCurrency?: boolean } = {}): OptionCard[] {
@@ -92,11 +98,11 @@ export function optionCards(options: FichaOption[], lang: FichaLang, opts: { loc
     .map((o) => ({
       id: o.id,
       name: o.name.trim(),
-      startTimes: o.startTime?.trim() ? [o.startTime.trim()] : [],
+      startTimes: o.startTime?.trim() ? [o.startTime.trim()] : timeInName(o.name) ? [timeInName(o.name) as string] : [], // REQ-11085
       priceLabel: o.price && o.price.amount > 0 ? `${formatAmount(o.price.amount, o.price.currency, lang)} ${c.per[o.price.per]}` : null,
       localUrl: opts.localCurrency && o.price && o.price.amount > 0 ? localPriceUrl(o.price, lang) : null, // REQ-10879
       transfer: o.transferIncluded === null ? null : o.transferIncluded ? c.withTransfer : c.withoutTransfer,
-      startTime: o.startTime?.trim() || null,
+      startTime: o.startTime?.trim() || timeInName(o.name),
     }));
   // REQ-10997 (pedido de ficha D2/F7): opciones que solo cambian de hora (mismo nombre base, precio y traslado) se
   // juntan en una tarjeta con las salidas como etiquetas, sin repetir la hora en el nombre.

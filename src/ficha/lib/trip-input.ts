@@ -13,6 +13,7 @@
  * Puro: sin Prisma, sin `fetch`, sin `process.env` (las banderas llegan por parámetro).
  */
 import { tripToFicha, type TripInput } from "../adapters/trip";
+import { displayTitle } from "./title-normalize";
 import type { FichaLang, FichaModel } from "./model";
 import type { StoredTrip } from "@/trips/manage";
 import { localized, type Translations } from "@/trips/lib/translation";
@@ -55,7 +56,7 @@ export function absoluteUrl(siteUrl: string, path: string): string {
 export function tripFichaInput(s: TripFichaSource, o: TripFichaOptions): TripInput {
   const t = s.trip;
   const tr = s.translations ?? {};
-  const title = localized(tr, o.lang, "title", t.titleEs);
+  const title = displayTitle((t as { agencyId?: string | null }).agencyId ?? "propios", localized(tr, o.lang, "title", t.titleEs), o.lang); // REQ-11084
   const titleEn = localized(tr, "en", "title", t.titleEs);
   const dayTrip = isDayTripTrip({ kind: t.kind, durationDays: t.durationDays, titles: [t.titleEs, titleEn] });
   const format = tripFormat({ id: t.id, kind: t.kind, priceFrom: t.priceFrom, durationDays: t.durationDays, titles: [t.titleEs, titleEn], dayTrip, resumen: t.summaryEs ?? "" });
