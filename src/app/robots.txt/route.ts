@@ -6,11 +6,12 @@
  */
 import { robotsTxt } from "@/seo/lib/robots";
 import { isPrimeraPiezaEnabled } from "@/tours/lib/menu";
+import { TEXT_CACHE } from "@/perf/lib/headers";
 
 export const dynamic = "force-dynamic";
 
 export function GET() {
   const site = (process.env.SITE_URL || "https://travelpuzzle.com.mx").replace(/\/+$/, "");
   const sitemapUrl = isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED) ? `${site}/sitemap-index.xml` : undefined;
-  return new Response(robotsTxt({ sitemapUrl }), { headers: { "content-type": "text/plain; charset=utf-8" } });
+  return new Response(robotsTxt({ sitemapUrl }), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": TEXT_CACHE } }); // REQ-11042
 }
