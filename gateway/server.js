@@ -13,6 +13,7 @@
 //   TANGOL_BASE_URL          por defecto https://tangolapi.tangol.com
 //   TANGOL_BOOKING_LIVE      "true" = reservas reales en Tangol (REQ-10558); sin ella todo va con ModoTest
 //   PORT                     lo pone cPanel
+// REQ-11131: version.txt (lo escribe el workflow «Pasarela a cPanel» con el commit) sale en GET /health.
 import http from "node:http";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -27,6 +28,8 @@ import { createTangolClient } from "./lib/tangol.js";
 
 const MAX_BODY = 32 * 1024;
 const here = dirname(fileURLToPath(import.meta.url));
+const versionFile = join(here, "version.txt");
+const version = existsSync(versionFile) ? readFileSync(versionFile, "utf8").trim() : undefined; // REQ-11131
 
 // .env opcional junto a este archivo (no sobreescribe variables ya definidas)
 const envFile = join(here, ".env");
@@ -77,7 +80,7 @@ const server = http.createServer((req, res) => {
     const path = new URL(req.url, "http://x").pathname.replace(/\/+$/, "").replace(/^.*(\/health|\/freetour|\/tangol)$/, "$1");
     const out = await handleRequest(
       { method: req.method, path, headers: req.headers, body },
-      { secret: process.env.GATEWAY_SECRET, now: Date.now, freetour, tangol, log, dedupe, tangolBookingLive: process.env.TANGOL_BOOKING_LIVE === "true" } // REQ-10558
+      { secret: process.env.GATEWAY_SECRET, now: Date.now, freetour, tangol, log, dedupe, tangolBookingLive: process.env.TANGOL_BOOKING_LIVE === "true", version } // REQ-10558, REQ-11131
     );
     res.writeHead(out.status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     res.end(JSON.stringify(out.json));
