@@ -349,6 +349,7 @@ Actualizado: 6 dic 2026, 06:20 UTC (00:20 CDMX): constructora (Fable). **REQ-111
 Actualizado: 6 dic 2026, 06:00 UTC (00:00 CDMX): constructora (Fable). **REQ-11129:** `STRIPE_HOLD_ENABLED` a "true" en real (PO en vivo: «hazlo ya todo en real y prende»; llaves y webhook reales cargados). Matriz: | REQ-11129 | retención en tarjeta en real | NUEVO | `wrangler.jsonc` | `src/payments/flag-stripe-hold-on.test.ts` | EN CURSO |
 Actualizado: 6 dic 2026, 07:05 UTC (01:05 CDMX): constructora (Fable). **REQ-11134:** tope de 15 min a las pruebas de humo del deploy. Matriz: | REQ-11134 | humo del deploy con tope de tiempo | NUEVO | `.github/workflows/deploy-cloudflare.yml` | `src/ops/humo-tope-tiempo.test.ts` | CUMPLIDO |
 Actualizado: 6 dic 2026, 06:50 UTC (00:50 CDMX): constructora (Fable). **REQ-11130:** `CART_PAYMENTS_ENABLED` a "true" en real, tras REQ-11129 (#962). Matriz: | REQ-11130 | cobros del carrito en real | NUEVO | `wrangler.jsonc` | `src/payments/flag-cart-payments-on.test.ts` | EN CURSO |
+Actualizado: 7 dic 2026 (constructora Fable, en vivo). **REQ-11148:** precio sin «aprox.» y nota del tipo de cambio. Matriz: | REQ-11148 | precio sin aprox. con nota | NUEVO | `src/ficha/lib/local-price.ts`, `panel-view.ts`, `LocalPrice.tsx`, `PricePanel.tsx`, `api/precio-local` | `local-price.test.ts`, `precio-nota.test.ts` | CUMPLIDO |
 
 
 ## Ficha única, ola 6 «Modelo común» (17 nov 2026) — matriz de trazabilidad
