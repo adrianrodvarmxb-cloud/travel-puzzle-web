@@ -3,7 +3,7 @@ import { marcarRecibidos, puntosDeDocumento } from "./lib/checklist";
 import { aplicarEvento } from "./lib/etapas";
 import { proveedorDeCorreo } from "./lib/identificar";
 import { rutaDocumento } from "./lib/documentos";
-import { tipoEntrante, direccionesRebotadas } from "./lib/clasificar";
+import { tipoEntrante, direccionesRebotadas, autenticacionFallida, respondeA } from "./lib/clasificar";
 import { abiertas, proponerCierres, textoPropuestaCierre } from "./lib/preguntas"; // REQ-10811
 import type { ProveedorFila, ProveedoresRepo } from "./repository";
 
@@ -21,7 +21,7 @@ export interface DepsEntrante {
   avisarPO?: (asunto: string, texto: string) => Promise<void>;
 }
 
-export type ResultadoEntrante = { estado: "duplicado" | "sin_proveedor" | "nuestro" }
+export type ResultadoEntrante = { estado: "duplicado" | "sin_proveedor" | "nuestro" } | { estado: "sospechoso"; proveedorId: string }
   | { estado: "automatica"; proveedorId: string } | { estado: "rebote"; proveedorId: string; correos: string[] } | { estado: "registrado"; proveedorId: string; documentos: number; fallidos: number; propuestas?: number /* REQ-10811 */ };
 
 const INTERNO = /@(.+\.)?travelpuzzle\.com(\.mx)?$/i;
@@ -51,6 +51,15 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
   if (!deNosotros && tipo === "automatica") {
     await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: "entrada", asunto: c.asunto, resumen: c.texto, fecha: c.fecha, tipo: "automatica" });
     return { estado: "automatica", proveedorId: id };
+  }
+  // REQ-11022: From posiblemente falsificado (SPF/DKIM/DMARC fallido) y fuera del hilo vigente del proveedor: queda en el
+  // historial como «sospechoso», sin cambiar etapa, sin subir adjuntos y sin revisar tarifas. Solo vale `p.hiloId`
+  // (lo fijan nuestros envíos y correos que pasaron); un mensaje sospechoso nunca lo fija, así no sirve de ancla.
+  const hilo = respondeA(c.encabezados);
+  if (!deNosotros && autenticacionFallida(c.encabezados) && !(hilo && p.hiloId && hilo === p.hiloId)) {
+    await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: "entrada", asunto: c.asunto, resumen: c.texto, fecha: c.fecha, tipo: "sospechoso" });
+    deps.log?.(`[proveedores] correo sospechoso de ${c.de} (${id}): autenticación fallida`);
+    return { estado: "sospechoso", proveedorId: id };
   }
   await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: deNosotros ? "salida" : "entrada", asunto: c.asunto, resumen: c.texto, fecha: c.fecha, tipo: deNosotros ? "manual" : "respuesta" });
   const s = aplicarEvento(p, deNosotros ? "enviamos" : "contestaron", c.fecha);

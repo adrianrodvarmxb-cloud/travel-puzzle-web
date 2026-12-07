@@ -178,7 +178,9 @@
     // "true" solo después de aplicar la migración 0014 y con OK del PO. Apagado = sync de hoy, sin cambios.
     "SYNC_GUARD_ENABLED": "true",
     // Retención en tarjeta con Stripe al solicitar (REQ-059). "true" solo cuando el cobro diferido exista en producción.
-    "STRIPE_HOLD_ENABLED": "false",
+    "STRIPE_HOLD_ENABLED": "true", // 5-12-2026 (constructora Fable, REQ-11129; PO en vivo: «hazlo ya todo en real y prende», llaves y webhook reales cargados en Cloudflare): retención en tarjeta en producción. Regreso: "false"
+    // Ola 8, PR 4c (REQ-10566): tras el aviso «held» de una reserva de Tangol, MakeBooking por la pasarela y captura o liberación (REQ-10565). "false" = el equipo reserva a mano (hoy).
+    "TANGOL_RESERVA_AUTO_ENABLED": "false",
     // REQ-11081 (firma 2 del PO, 5-12-2026; REQ-10986): ruta interna /api/ops/prueba-cobro de la prueba automática de cobro en
     // MODO DE PRUEBAS de Stripe (workflow «Prueba de cobro Stripe (modo pruebas)»). Pide además el secreto PRUEBA_COBRO_TOKEN
     // (lo carga el PO en Cloudflare y en GitHub Actions con el mismo nombre). "true" solo mientras se corre la prueba. Regreso: "false".
@@ -283,7 +285,7 @@
     // «Arma tu viaje» y carrusel de acompañamiento (REQ-104…110). Apagada = /arma-tu-viaje responde 404. "true" con preview y OK del PO.
     "ARMA_TU_VIAJE_ENABLED": "true",
     // Cobros del carrito por adaptador (paymentUrl de Stripe, REQ-107). Candado de pagos: "true" solo con OK del PO.
-    "CART_PAYMENTS_ENABLED": "false",
+    "CART_PAYMENTS_ENABLED": "true", // 6-12-2026 (constructora Fable, REQ-11130; PO en vivo: «hazlo ya todo en real y prende»; tras REQ-11129 con humo verde): cobros del carrito por Stripe en real. Regreso: "false"
     // Tarjetas de asesoría de visa y ETIAS en el carrusel (REQ-109). "true" con OK del PO.
     "VISA_ENABLED": "false",
     "ETIAS_ENABLED": "false",
