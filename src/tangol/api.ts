@@ -11,6 +11,14 @@ export class TangolError extends Error {
   }
 }
 
+/** REQ-11151: qué dijo Tangol en un 4xx sin RequestStatus: su Message y los NOMBRES de los campos (nunca valores). */
+function tangolErrorDetail(json: { Message?: unknown; ModelState?: unknown } | null): string {
+  if (!json || typeof json !== "object") return "";
+  const msg = typeof json.Message === "string" ? json.Message.slice(0, 120) : "";
+  const campos = json.ModelState && typeof json.ModelState === "object" ? Object.keys(json.ModelState).slice(0, 8).join(", ") : "";
+  return msg || campos ? ` (Tangol: ${[msg, campos && `campos: ${campos}`].filter(Boolean).join(" · ")})` : "";
+}
+
 interface Deps {
   config: TangolConfig;
   fetch: typeof fetch;
@@ -45,8 +53,10 @@ export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, time
       body,
       signal: AbortSignal.timeout(timeoutMs),
     });
-    const json = (await res.json().catch(() => null)) as { error?: string } | null;
-    if (!res.ok) throw new TangolError(json?.error ?? `Pasarela respondió ${res.status}`, res.status);
+    const json = (await res.json().catch(() => null)) as { error?: string; RequestStatus?: unknown; Message?: unknown; ModelState?: unknown } | null;
+    // REQ-11151: Tangol puede contestar una reserva rechazada con 4xx y su RequestStatus: eso es un resultado, no un error.
+    if (!res.ok && json && typeof json === "object" && json.RequestStatus && /^(makeBooking|cancelBooking)$/.test(op)) return json;
+    if (!res.ok) throw new TangolError(json?.error ?? `Pasarela respondió ${res.status}${tangolErrorDetail(json)}`, res.status);
     return json;
   }
 
