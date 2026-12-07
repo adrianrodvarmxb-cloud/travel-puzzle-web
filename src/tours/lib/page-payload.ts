@@ -40,6 +40,7 @@ export interface ToursPagePayload<R> {
   priceLabels?: unknown;
   cardFormats?: unknown;
   cardHrefs?: unknown;
+  cardCancel?: unknown; // REQ-11140
 }
 
 /** Nombres solo en el idioma de la página y en inglés (el respaldo). */

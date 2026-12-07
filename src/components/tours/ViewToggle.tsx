@@ -12,7 +12,7 @@ export function ViewToggle({ view, onChange }: { view: ToursView; onChange: (v: 
     <button
       type="button"
       onClick={() => onChange(next)}
-      className="fixed bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-full bg-[#0A1330] px-5 py-3 text-sm font-semibold text-white shadow-2xl ring-1 ring-white/20 hover:bg-[#121D45] xl:hidden"
+      className="fixed bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-full bg-[#0A1330] px-5 py-3 text-sm font-semibold text-white shadow-2xl ring-1 ring-white/20 hover:bg-[#121D45]"
     >
       {next === 'map' ? `🗺 ${t('tours.map.show', 'Map')}` : `☰ ${t('tours.map.list', 'List')}`}
     </button>
