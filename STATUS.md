@@ -18,6 +18,7 @@ Actualizado: 5 dic 2026, 20:40 UTC (14:40 CDMX): sesión viva (Opus). **Cierre d
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11144 | Tablero en vivo del PO en un issue de GitHub (cada 30 min) | NUEVO | `src/ops/lib/tablero-en-vivo.ts`, `src/scripts/tablero-en-vivo.ts`, `.github/workflows/tablero-en-vivo.yml` | `ops/lib/tablero-en-vivo.test.ts` | CUMPLIDO |
 | REQ-11098 | `/sitemap.xml` → 301 a `/sitemap-index.xml` (auditoría delta D10) | NUEVO | `src/seo/lib/redirects.ts`, `next.config.ts` | `seo/lib/redirects.test.ts` | CUMPLIDO |
 | REQ-11143 | Viajeros de Tangol estructurados en `notes` para MakeBooking | NUEVO | `src/booking/lib/tangol-travellers.ts`, `src/booking/lib/tangol-purchase.ts` | `booking/lib/tangol-travellers.test.ts` | CUMPLIDO |
 | REQ-10566 | Ola 8 PR 4c-i + 4c-ii: gancho `afterHeld` conectado en `webhookDeps` con `ReserveDeps` reales (apartado único en `OctoBooking`), tras `TANGOL_RESERVA_AUTO_ENABLED` = "false" | NUEVO | `src/payments/service.ts`, `src/payments/deps.ts`, `src/tangol/booking-deps.ts`, `src/tangol/lib/booking-input.ts`, `src/tangol/lib/reserve-flag.ts`, `wrangler.jsonc` | `payments/service.test.ts`, `tangol/lib/reserve-flag.test.ts`, `tangol/lib/booking-input.test.ts`, `tangol/booking-deps.test.ts` | EN CURSO |
