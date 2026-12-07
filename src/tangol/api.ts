@@ -19,6 +19,12 @@ function tangolErrorDetail(json: { Message?: unknown; ModelState?: unknown } | n
   return msg || campos ? ` (Tangol: ${[msg, campos && `campos: ${campos}`].filter(Boolean).join(" · ")})` : "";
 }
 
+/** REQ-11151: si la respuesta no es JSON (p. ej. una página de error del servidor), su título o primeras palabras, sin datos. */
+function noJson(raw: string): string {
+  const t = /<title>([^<]{1,80})<\/title>/i.exec(raw)?.[1] ?? raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  return t ? ` (respuesta no JSON: ${t})` : " (respuesta vacía)";
+}
+
 interface Deps {
   config: TangolConfig;
   fetch: typeof fetch;
@@ -53,10 +59,11 @@ export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, time
       body,
       signal: AbortSignal.timeout(timeoutMs),
     });
-    const json = (await res.json().catch(() => null)) as { error?: string; RequestStatus?: unknown; Message?: unknown; ModelState?: unknown } | null;
+    const raw = await res.text().catch(() => "");
+    const json = ((): { error?: string; RequestStatus?: unknown; Message?: unknown; ModelState?: unknown } | null => { try { return JSON.parse(raw); } catch { return null; } })();
     // REQ-11151: Tangol puede contestar una reserva rechazada con 4xx y su RequestStatus: eso es un resultado, no un error.
     if (!res.ok && json && typeof json === "object" && json.RequestStatus && /^(makeBooking|cancelBooking)$/.test(op)) return json;
-    if (!res.ok) throw new TangolError(json?.error ?? `Pasarela respondió ${res.status}${tangolErrorDetail(json)}`, res.status);
+    if (!res.ok) throw new TangolError(json?.error ?? `Pasarela respondió ${res.status}${tangolErrorDetail(json)}${json ? "" : noJson(raw)}`, res.status);
     return json;
   }
 
