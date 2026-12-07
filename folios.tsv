@@ -9561,3 +9561,4 @@ REQ-11146	fix/stripe-secretos-github	2026-12-07 03:17
 REQ-11147	fix/calendario-llena-fecha	2026-12-07 03:19	
 REQ-11148	fix/precio-sin-aprox	2026-12-07 03:24	
 REQ-11149	fix/sin-aviso-retencion-tangol	2026-12-07 03:30	
+REQ-11150	feat/req-10570-matriz-tangol	2026-12-07 04:29	
