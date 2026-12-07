@@ -9558,3 +9558,4 @@ REQ-11143	feat/req-viajeros-tangol	2026-12-06 20:39
 REQ-11144	main	2026-12-07 02:27	Tablero en vivo para el PO (issue de GitHub, cada 30 min)
 REQ-11145	feat/arma-carrusel-orden	2026-12-07 02:37	
 REQ-11146	fix/stripe-secretos-github	2026-12-07 03:17	
+REQ-11147	fix/calendario-llena-fecha	2026-12-07 03:19	
