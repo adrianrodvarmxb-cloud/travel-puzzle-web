@@ -1,0 +1,36 @@
+# REQ-10570 / REQ-11150: matriz G6 de reservas de Tangol en ModoTest contra la pasarela real (adulto, niño, infante,
+# fecha no ofrecida, opción sin tarifa y cancelación). Nunca manda modoTest:false; si Tangol responde que no fue de prueba,
+# cancela y se detiene. Solo a mano. No toca la base, Stripe ni a ningún cliente.
+name: Matriz G6 de Tangol (ModoTest)
+on:
+  workflow_dispatch:
+    inputs:
+      tour:
+        description: ID de Tangol del tour (externalId)
+        required: true
+permissions:
+  contents: read
+jobs:
+  matriz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Pruebas de la pieza
+        run: npx vitest run src/tangol/lib/matriz-g6.test.ts
+      - name: URL de la pasarela (de wrangler.jsonc)
+        id: pasarela
+        run: |
+          echo "url=$(grep -oE '"GATEWAY_URL": *"[^"]+"' wrangler.jsonc | sed -E 's/.*"(https[^"]+)"/\1/')" >> "$GITHUB_OUTPUT"
+      - name: Matriz en ModoTest
+        env:
+          GATEWAY_URL: ${{ steps.pasarela.outputs.url }}
+          GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
+          TOUR: ${{ inputs.tour }}
+        run: |
+          [[ "$TOUR" =~ ^[0-9]+$ ]] || { echo "::error::tour no es un número"; exit 1; }
+          npx tsx src/scripts/tangol-matriz-g6.ts "$TOUR" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
