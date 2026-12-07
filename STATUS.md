@@ -17,6 +17,7 @@ Actualizado: 5 dic 2026, 20:40 UTC (14:40 CDMX): sesión viva (Opus). **Cierre d
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11098 | `/sitemap.xml` → 301 a `/sitemap-index.xml` (auditoría delta D10) | NUEVO | `src/seo/lib/redirects.ts`, `next.config.ts` | `seo/lib/redirects.test.ts` | CUMPLIDO |
 | REQ-11143 | Viajeros de Tangol estructurados en `notes` para MakeBooking | NUEVO | `src/booking/lib/tangol-travellers.ts`, `src/booking/lib/tangol-purchase.ts` | `booking/lib/tangol-travellers.test.ts` | CUMPLIDO |
 | REQ-10566 | Ola 8 PR 4c-i: gancho `afterHeld` del webhook de Stripe tras la retención y bandera `TANGOL_RESERVA_AUTO_ENABLED` = "false" (sin conectar) | NUEVO | `src/payments/service.ts`, `src/tangol/lib/reserve-flag.ts`, `wrangler.jsonc` | `payments/service.test.ts`, `tangol/lib/reserve-flag.test.ts` | EN CURSO |
 | REQ-10979 · REQ-10981 | Cierre con medición en producción (5-12, Opus 23:38): RSC de `/tours` 238 KB (< 250 KB), Lighthouse 5 corridas; 17 tours de Tangol en México publicados | RETRO | `docs/rendimiento-ficha-unica-2026-11-22.md`, `docs/requisitos.md` | `own-trips-compact.test.ts`, `own-trips-payload.test.ts`, `src/tangol` (3) | CUMPLIDO |
