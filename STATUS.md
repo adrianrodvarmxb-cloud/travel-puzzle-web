@@ -458,6 +458,7 @@ Actualizado: 7 dic 2026 (constructora Fable, en vivo). **REQ-11148:** precio sin
 Actualizado: 7 dic 2026 (constructora Fable, en vivo). **REQ-11147:** clic en el calendario del viaje llena la fecha de la solicitud. Matriz: | REQ-11147 | calendario elige fecha | NUEVO | `src/components/trips/TripCalendarioSolicitud.tsx`, `TripRequestForm.tsx`, `ProviderDateCalendar.tsx`, `TripFichaUnica.tsx` | `src/components/trips/TripCalendarioSolicitud.test.ts` | CUMPLIDO |
 Actualizado: 7 dic 2026 (constructora Fable, en vivo). **REQ-11146:** llaves de Stripe con cada versión desde GitHub (el checkout seguía en `cs_test_`). Matriz: | REQ-11146 | Stripe en secretos de GitHub | NUEVO | `src/ops/lib/worker-secrets.ts`, `.github/workflows/deploy-cloudflare.yml` | `src/ops/stripe-secretos-deploy.test.ts` | EN CURSO |
 Actualizado: 7 dic 2026 (constructora Fable, en vivo). **REQ-11150:** workflow de la matriz G6 de Tangol en ModoTest. Matriz: | REQ-11150 | matriz G6 Tangol ModoTest | NUEVO | `src/tangol/lib/matriz-g6.ts`, `src/scripts/tangol-matriz-g6.ts`, `.github/workflows/tangol-matriz-g6.yml` | `src/tangol/lib/matriz-g6.test.ts` | EN CURSO |
+Actualizado: 7 dic 2026 (constructora Fable, en vivo con el PO). **REQ-11145:** carrusel de /arma-tu-viaje sin reserva con lo no FREETOUR primero. Matriz: | REQ-11145 | carrusel Arma tu viaje, Regla A | NUEVO | `src/cart/lib/empty-carousel.ts`, `src/app/arma-tu-viaje/page.tsx` | `src/cart/lib/empty-carousel.test.ts` | CUMPLIDO |
 
 
 ## Ficha única, ola 6 «Modelo común» (17 nov 2026) — matriz de trazabilidad

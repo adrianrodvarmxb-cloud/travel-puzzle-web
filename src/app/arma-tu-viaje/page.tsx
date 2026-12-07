@@ -25,6 +25,7 @@ import { coveredRequestEntries, nearbyExperiences } from '@/companions/lib/nearb
 import { loadNearbyCandidates, loadOriginPoint, type NearbyDb } from '@/companions/nearby-load';
 import { loadCarouselPageCards } from '@/home/carousel-load'; // REQ-11142
 import { emptyStateCarousel } from '@/cart/lib/empty-carousel';
+import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen';
 import { CardRail } from '@/components/tours/CardRail';
 import { ExperienceCard } from '@/components/tours/ExperienceCard';
 
@@ -105,7 +106,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     });
     const footer = { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials };
     // REQ-11142: sin reserva, carrusel con la mezcla 60 % pago / 40 % free (inventario y caché de «Los más elegidos»).
-    const suggestions = model.piece ? [] : emptyStateCarousel(await loadCarouselPageCards({ c: 'elegidos', p: 1, lang: 'es' }).then((r) => r.cards).catch(() => []));
+    const suggestions = model.piece ? [] : emptyStateCarousel(await loadCarouselPageCards({ c: 'elegidos', p: 1, lang: 'es' }).then((r) => r.cards).catch(() => []), 10, { orden: isOrdenNoFreetourPrimero(env) }); // REQ-11145
 
     return (
         <div className="min-h-screen bg-background">
