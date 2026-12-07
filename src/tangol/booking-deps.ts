@@ -1,0 +1,153 @@
+/**
+ * Ola 8, PR 4c-ii · Dependencias de `reserveAfterHold` (REQ-10565) para conectarlo al aviso «held» del webhook de
+ * Stripe (REQ-10566). `createTangolReserveDeps` arma `ReserveDeps` con I/O inyectado (probado con dobles);
+ * `tangolReserveDepsFromEnv` solo cablea D1, Prisma, la pasarela de Tangol, `settleHold` y el correo del equipo.
+ * G11 = A: la reserva vive en `OctoBooking` con provider='tangol' (sin tabla nueva ni migración); el «apartado»
+ * es la fila con `uuid` único, así un webhook repetido nunca dispara un segundo `MakeBooking`.
+ */
+import type { ReserveDeps, TangolBookingStatus } from "./booking";
+import type { BookingDetailsResult, MakeBookingInput, MakeBookingResult } from "./lib/booking";
+import { tangolBookingInput, tangolBookingUuid, type TangolRequestForBooking } from "./lib/booking-input";
+import type { SettleInput, SettleResult } from "../payments/settle";
+
+export interface ClaimRow {
+  id: string;
+  uuid: string;
+  provider: "tangol";
+  requestId: string;
+  paymentId: string;
+  productId: string;
+  optionId: string;
+  availabilityId: string;
+  status: "RESERVING";
+}
+
+export interface ReserveIo {
+  findRequest(ref: string): Promise<(TangolRequestForBooking & { id: string }) | null>;
+  /** Pago retenido vigente de la solicitud; null si no hay (no se reserva). */
+  findHeldPaymentId(requestId: string): Promise<string | null>;
+  /** Inserta la fila solo si no existe su `uuid`; false si ya estaba (otro intento). */
+  insertClaim(row: ClaimRow): Promise<boolean>;
+  updateBooking(uuid: string, data: { status: TangolBookingStatus; supplierReference: string | null; delivery: string | null }): Promise<unknown>;
+}
+
+export interface TangolReserveOptions {
+  enabled: boolean;
+  io: ReserveIo;
+  api: {
+    makeBooking(input: MakeBookingInput): Promise<MakeBookingResult>;
+    getBookingDetails(p: { bookingReference: string }): Promise<BookingDetailsResult>;
+  };
+  settle(input: SettleInput): Promise<SettleResult>;
+  sendTeam(m: { subject: string; html: string; text: string }): Promise<unknown>;
+}
+
+const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// REQ-10566
+export function createTangolReserveDeps(o: TangolReserveOptions): ReserveDeps {
+  const loaded = new Map<string, { input: MakeBookingInput; requestId: string; paymentId: string }>();
+  return {
+    enabled: o.enabled,
+    async loadInput(ref) {
+      const r = await o.io.findRequest(ref);
+      if (!r) return null;
+      const input = tangolBookingInput(r);
+      if (!input) return null;
+      const paymentId = await o.io.findHeldPaymentId(r.id);
+      if (!paymentId) return null;
+      loaded.set(ref, { input, requestId: r.id, paymentId });
+      return input;
+    },
+    async claim(ref) {
+      const l = loaded.get(ref);
+      if (!l) return false;
+      return o.io.insertClaim({
+        id: `tgb_${crypto.randomUUID().replace(/-/g, "")}`,
+        uuid: tangolBookingUuid(ref),
+        provider: "tangol",
+        requestId: l.requestId,
+        paymentId: l.paymentId,
+        productId: String(l.input.tour.tourId),
+        optionId: l.input.tour.optionCode,
+        availabilityId: l.input.tour.date,
+        status: "RESERVING",
+      });
+    },
+    makeBooking: (input) => o.api.makeBooking(input),
+    getBookingDetails: (p) => o.api.getBookingDetails(p),
+    settle: (input) => o.settle(input),
+    saveBooking: (b) =>
+      o.io.updateBooking(tangolBookingUuid(b.ref), {
+        status: b.status,
+        supplierReference: b.bookingConfirmation,
+        delivery: b.modoTest === null ? null : JSON.stringify({ modoTest: b.modoTest }),
+      }),
+    notifyTeam: (m) => o.sendTeam({ subject: m.subject, text: m.text, html: `<p>${escapeHtml(m.text)}</p>` }),
+  };
+}
+
+interface D1Exec {
+  prepare(sql: string): { bind(...v: unknown[]): { run(): Promise<{ meta?: { changes?: number } } | unknown> } };
+}
+
+/** Cableado real (solo lo llama el webhook con `TANGOL_RESERVA_AUTO_ENABLED` = "true"). */
+// REQ-10566
+export async function tangolReserveDepsFromEnv(env: Record<string, string | undefined>): Promise<ReserveDeps> {
+  const [{ getD1, getPrisma }, { createTangolApi }, { tangolConfig }, { settleHold }, { settleDeps }, { isTangolReserveOn }] = await Promise.all([
+    import("@/lib/prisma"), import("./api"), import("./lib/config"), import("../payments/settle"), import("../payments/deps"), import("./lib/reserve-flag"),
+  ]);
+  const config = tangolConfig(env);
+  const sd = settleDeps();
+  const prisma = getPrisma();
+  const d1 = () => getD1() as unknown as D1Exec;
+  const api = config ? createTangolApi({ config, fetch }) : null;
+  const sel = { id: true, ref: true, kind: true, date: true, optionId: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, hotel: true, comments: true, language: true, notes: true } as const;
+  return createTangolReserveDeps({
+    enabled: isTangolReserveOn(env.TANGOL_RESERVA_AUTO_ENABLED) && api !== null && sd.enabled,
+    io: {
+      findRequest: (ref) => prisma.tripRequest.findUnique({ where: { ref }, select: sel }),
+      findHeldPaymentId: async (requestId) =>
+        (await prisma.payment.findFirst({ where: { requestId, status: "held" }, orderBy: { createdAt: "desc" }, select: { id: true } }))?.id ?? null,
+      async insertClaim(row) {
+        const cols = Object.keys(row) as (keyof ClaimRow)[];
+        const res = await d1()
+          .prepare(`INSERT OR IGNORE INTO "OctoBooking" (${cols.map((c) => `"${c}"`).join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`)
+          .bind(...cols.map((c) => row[c]))
+          .run();
+        return Number((res as { meta?: { changes?: number } })?.meta?.changes ?? 0) > 0;
+      },
+      updateBooking: (uuid, data) =>
+        d1()
+          .prepare(`UPDATE "OctoBooking" SET "status" = ?, "supplierReference" = ?, "delivery" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "uuid" = ? AND "provider" = 'tangol'`)
+          .bind(data.status, data.supplierReference, data.delivery, uuid)
+          .run(),
+    },
+    api: {
+      makeBooking: (input) => api!.makeBooking(input),
+      getBookingDetails: (p) => api!.getBookingDetails(p),
+    },
+    settle: (input) => settleHold(input, sd),
+    sendTeam: sd.sendTeam,
+  });
+}
+
+/**
+ * Gancho `afterHeld` del webhook (REQ-10566): con la bandera apagada no agrega nada y el aviso «held» queda como hoy
+ * (el equipo reserva a mano). Encendida, reserva con Tangol; si no es de Tangol, `reserveAfterHold` no hace nada.
+ */
+// REQ-10566
+export function tangolHeldHookFromEnv(
+  env: Record<string, string | undefined>,
+  load: (env: Record<string, string | undefined>) => Promise<ReserveDeps> = tangolReserveDepsFromEnv,
+): { afterHeld?: (ref: string) => Promise<unknown> } {
+  if (env.TANGOL_RESERVA_AUTO_ENABLED !== "true") return {};
+  return {
+    async afterHeld(ref) {
+      const { reserveAfterHold } = await import("./booking");
+      const r = await reserveAfterHold(ref, await load(env));
+      console.log(`[tangol-reserva] ${ref} → ${r.ok ? r.result : r.code}`);
+      return r;
+    },
+  };
+}
