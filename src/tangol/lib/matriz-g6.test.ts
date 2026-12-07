@@ -52,3 +52,12 @@ describe("REQ-11150: el workflow de la matriz solo corre a mano y nunca en real"
     expect(sc).not.toMatch(/modoTest:\s*false/);
   });
 });
+
+describe("REQ-11150: el script corre en el runner (sin await de nivel superior)", () => {
+  it("REQ-11150: todo el trabajo va dentro de main()", async () => {
+    const { readFileSync } = await import("node:fs");
+    const sc = readFileSync("src/scripts/tangol-matriz-g6.ts", "utf8");
+    const fuera = sc.slice(0, sc.indexOf("async function main"));
+    expect(fuera).not.toMatch(/\bawait\b/);
+  });
+});
