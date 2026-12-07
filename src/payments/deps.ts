@@ -11,6 +11,7 @@ import type { HoldDeps } from "./hold";
 import type { SettleDeps } from "./settle";
 import type { SweepDeps } from "./hold-sweep";
 import { purchaseHooksFromEnv } from "@/octo/deps";
+import { tangolHeldHookFromEnv } from "@/tangol/booking-deps";
 
 const env = () => process.env as Record<string, string | undefined>;
 
@@ -99,6 +100,8 @@ export function webhookDeps(): WebhookDeps {
     sendTeam: m.team,
     // REQ-3419: compra directa de Big Bus (solo con BIGBUS_OCTO_ENABLED encendida; si no, no agrega nada).
     ...purchaseHooksFromEnv(),
+    // REQ-10566: reserva automática de Tangol tras la retención (solo con TANGOL_RESERVA_AUTO_ENABLED = "true").
+    ...tangolHeldHookFromEnv(e),
   };
 }
 
