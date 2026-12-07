@@ -1,0 +1,94 @@
+import { describe, it, expect, vi } from "vitest";
+import { createTangolReserveDeps, type ReserveIo } from "./booking-deps";
+import { reserveAfterHold } from "./booking";
+import { travellersMachineLine } from "@/booking/lib/tangol-travellers";
+import type { MakeBookingResult } from "./lib/booking";
+
+const req = {
+  id: "req_1", ref: "TP-1001", kind: "reserva", date: "2027-01-15", optionId: "68", optionName: "Regular",
+  adults: 1, children: 0, infants: 0, email: "ana@example.com", phone: "", hotel: "", comments: "", language: "es",
+  notes: `Reserva de Tangol por API (tour 1234, opción 68).\n${travellersMachineLine([{ kind: "adult", firstName: "Ana", lastName: "Prueba", age: null }])}`,
+};
+
+function io(o: Partial<ReserveIo> = {}) {
+  const rows = new Map<string, Record<string, unknown>>();
+  const base: ReserveIo = {
+    findRequest: vi.fn(async (ref: string) => (ref === req.ref ? req : null)),
+    findHeldPaymentId: vi.fn(async () => "pay_1"),
+    insertClaim: vi.fn(async (row) => { if (rows.has(row.uuid)) return false; rows.set(row.uuid, { ...row }); return true; }),
+    updateBooking: vi.fn(async (uuid, data) => { rows.set(uuid, { ...rows.get(uuid), ...data }); }),
+    ...o,
+  };
+  return { io: base, rows };
+}
+const confirmed: MakeBookingResult = { outcome: "confirmed", bookingReference: "TP-1001", bookingConfirmation: "TG-9", currency: "USD", totalRackAmount: 100, modoTest: true, tours: [], error: null };
+
+function make(o: { enabled?: boolean; io?: ReserveIo } = {}) {
+  const t = io();
+  const api = { makeBooking: vi.fn(async () => confirmed), getBookingDetails: vi.fn() };
+  const settle = vi.fn(async () => ({ ok: true as const, result: "captured" as const, centavos: 1 }));
+  const sendTeam = vi.fn(async () => undefined);
+  const deps = createTangolReserveDeps({ enabled: o.enabled ?? true, io: o.io ?? t.io, api, settle, sendTeam });
+  return { deps, api, settle, sendTeam, rows: t.rows, io: o.io ?? t.io };
+}
+
+describe("REQ-10566: dependencias de la reserva automática de Tangol (PR 4c-ii)", () => {
+  it("REQ-10566: carga la solicitud, aparta una sola vez en OctoBooking (provider tangol) y guarda la confirmación", async () => {
+    const m = make();
+    const r = await reserveAfterHold("TP-1001", m.deps);
+    expect(r).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-9" });
+    expect(m.io.insertClaim).toHaveBeenCalledWith(expect.objectContaining({
+      uuid: "tangol:TP-1001", provider: "tangol", requestId: "req_1", paymentId: "pay_1", productId: "1234", optionId: "68", availabilityId: "2027-01-15", status: "RESERVING",
+    }));
+    expect(m.rows.get("tangol:TP-1001")).toMatchObject({ status: "CONFIRMED", supplierReference: "TG-9", delivery: JSON.stringify({ modoTest: true }) });
+    expect(m.settle).toHaveBeenCalledWith(expect.objectContaining({ ref: "TP-1001", action: "capture" }));
+  });
+
+  it("REQ-10566: un webhook repetido no llama dos veces a MakeBooking", async () => {
+    const m = make();
+    await reserveAfterHold("TP-1001", m.deps);
+    const again = createTangolReserveDeps({ enabled: true, io: m.io, api: m.api, settle: m.settle, sendTeam: m.sendTeam });
+    expect(await reserveAfterHold("TP-1001", again)).toEqual({ ok: false, code: "duplicate" });
+    expect(m.api.makeBooking).toHaveBeenCalledTimes(1);
+  });
+
+  it("REQ-10566: sin pago retenido no aparta ni llama a Tangol", async () => {
+    const t = io({ findHeldPaymentId: vi.fn(async () => null) });
+    const m = make({ io: t.io });
+    expect(await reserveAfterHold("TP-1001", m.deps)).toEqual({ ok: false, code: "not_tangol" });
+    expect(m.api.makeBooking).not.toHaveBeenCalled();
+  });
+
+  it("REQ-10566: solicitud que no es de Tangol → not_tangol", async () => {
+    const m = make();
+    expect(await reserveAfterHold("TP-9999", m.deps)).toEqual({ ok: false, code: "not_tangol" });
+    expect(m.io.insertClaim).not.toHaveBeenCalled();
+  });
+
+  it("REQ-10566: el aviso al equipo va por el correo del equipo con texto y html escapado", async () => {
+    const m = make();
+    await m.deps.notifyTeam({ subject: "Tangol TP-1001: revisar", text: "a <b> & c" });
+    expect(m.sendTeam).toHaveBeenCalledWith({ subject: "Tangol TP-1001: revisar", text: "a <b> & c", html: "<p>a &lt;b&gt; &amp; c</p>" });
+  });
+
+  it("REQ-10566: apagada, enabled queda en false", () => {
+    expect(make({ enabled: false }).deps.enabled).toBe(false);
+  });
+});
+
+describe("REQ-10566: gancho del webhook con TANGOL_RESERVA_AUTO_ENABLED", () => {
+  it("REQ-10566: apagada (o cualquier valor que no sea \"true\") no agrega afterHeld", async () => {
+    const { tangolHeldHookFromEnv } = await import("./booking-deps");
+    const load = vi.fn();
+    expect(tangolHeldHookFromEnv({}, load)).toEqual({});
+    expect(tangolHeldHookFromEnv({ TANGOL_RESERVA_AUTO_ENABLED: "false" }, load)).toEqual({});
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it("REQ-10566: encendida, afterHeld corre la reserva con las dependencias reales", async () => {
+    const { tangolHeldHookFromEnv } = await import("./booking-deps");
+    const m = make();
+    const hook = tangolHeldHookFromEnv({ TANGOL_RESERVA_AUTO_ENABLED: "true" }, async () => m.deps);
+    expect(await hook.afterHeld!("TP-1001")).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-9" });
+  });
+});

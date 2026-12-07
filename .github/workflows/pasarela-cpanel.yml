@@ -1,0 +1,67 @@
+# REQ-11131 (PO, 6-12-2026: «hazlo tú» → «Action con FTP»): sube la pasarela (gateway/) a ~/pasarela del cPanel de
+# Namecheap por FTPS, reinicia la app de Node (tmp/restart.txt de Passenger) y verifica que /health responda con este commit.
+# Secretos (los carga el PO en GitHub → Settings → Secrets and variables → Actions; nunca en el repo):
+#   PASARELA_FTP_HOST      servidor FTP del cPanel (p. ej. ftp.travelpuzzle.com.mx)
+#   PASARELA_FTP_USER      cuenta FTP con raíz en ~/pasarela
+#   PASARELA_FTP_PASSWORD  su contraseña
+# Las variables de la app (GATEWAY_SECRET, FREETOUR_*, TANGOL_*) se quedan en cPanel: este workflow no las toca.
+name: Pasarela a cPanel
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["gateway/**"]
+concurrency:
+  group: pasarela-cpanel
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Pruebas de la pasarela
+        run: npx vitest run gateway
+      - name: Faltan secretos
+        env:
+          H: ${{ secrets.PASARELA_FTP_HOST }}
+          U: ${{ secrets.PASARELA_FTP_USER }}
+          P: ${{ secrets.PASARELA_FTP_PASSWORD }}
+        run: |
+          [ -n "$H" ] && [ -n "$U" ] && [ -n "$P" ] || { echo "::error::Faltan PASARELA_FTP_HOST, PASARELA_FTP_USER o PASARELA_FTP_PASSWORD en GitHub Actions."; exit 1; }
+      - name: Versión y reinicio
+        run: |
+          echo "${GITHUB_SHA::7}" > gateway/version.txt
+          mkdir -p gateway/tmp && date -u +%FT%TZ > gateway/tmp/restart.txt
+      - name: Subir por FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.PASARELA_FTP_HOST }}
+          username: ${{ secrets.PASARELA_FTP_USER }}
+          password: ${{ secrets.PASARELA_FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./gateway/
+          server-dir: ./
+          dangerous-clean-slate: "false"
+          exclude: |
+            **/*.test.js
+            **/.env
+            **/node_modules/**
+            tmp/dedupe.json
+            tmp/dedupe.json.tmp
+      - name: Verificar /health con este commit
+        run: |
+          url=$(grep -oE '"GATEWAY_URL": *"[^"]+"' wrangler.jsonc | sed -E 's/.*"(https[^"]+)"/\1/')
+          esperado="${GITHUB_SHA::7}"
+          for i in $(seq 1 12); do
+            r=$(curl -fsS --max-time 10 "$url/health" || true)
+            echo "intento $i: $r"
+            echo "$r" | grep -q "\"version\":\"$esperado\"" && { echo "Pasarela arriba con $esperado"; exit 0; }
+            sleep 10
+          done
+          echo "::error::La pasarela no respondió con la versión $esperado en 2 minutos."; exit 1

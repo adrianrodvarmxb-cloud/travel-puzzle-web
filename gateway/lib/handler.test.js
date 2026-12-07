@@ -47,6 +47,11 @@ describe("handleRequest", () => {
     expect(await handleRequest({ method: "GET", path: "/health", headers: {}, body: "" }, deps())).toEqual({ status: 200, json: { ok: true } });
   });
 
+  it("REQ-11131: GET /health dice la versión publicada cuando la hay (para verificar el deploy por FTP)", async () => {
+    const out = await handleRequest({ method: "GET", path: "/health", headers: {}, body: "" }, { ...deps(), version: "abc1234" });
+    expect(out).toEqual({ status: 200, json: { ok: true, version: "abc1234" } });
+  });
+
   it("con firma válida, llama a Freetour y devuelve su respuesta", async () => {
     const d = deps();
     const out = await handleRequest(signed({ op: "getBooking", payload: { refNumber: "R1" } }), d);
