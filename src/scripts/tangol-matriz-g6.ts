@@ -1,0 +1,41 @@
+// REQ-10570 / REQ-11150: corre la matriz G6 de reservas de Tangol contra la pasarela real, SIEMPRE en ModoTest.
+// Uso (en el workflow «Matriz G6 de Tangol»): npx tsx src/scripts/tangol-matriz-g6.ts <tourId>
+// Nunca pide reservas reales (deja el ModoTest por omisión de la pasarela). Si Tangol responde que una reserva no fue de prueba, la cancela y se detiene (salida 2).
+// Cada reserva confirmada se cancela al final de su caso. No imprime credenciales ni netos.
+import { createTangolApi } from "@/tangol/api";
+import { tangolRatesRequest } from "@/tangol/lib/rates-request";
+import { tangolCalendar, tangolDateOptions } from "@/booking/lib/tangol-steps";
+import { evaluarCaso, planMatriz, primerDiaOfrecido } from "@/tangol/lib/matriz-g6";
+
+const tourId = Number(process.argv[2]);
+const { GATEWAY_URL, GATEWAY_SECRET } = process.env;
+if (!Number.isInteger(tourId) || tourId <= 0) { console.error("Uso: tangol-matriz-g6.ts <tourId>"); process.exit(1); }
+if (!GATEWAY_URL || !GATEWAY_SECRET) { console.error("Faltan GATEWAY_URL o GATEWAY_SECRET"); process.exit(1); }
+
+const api = createTangolApi({ config: { gatewayUrl: GATEWAY_URL, secret: GATEWAY_SECRET }, fetch });
+const now = new Date();
+const rates = await api.getTourRates(tangolRatesRequest({ TANGOL_LANGUAGE_CODE: process.env.TANGOL_LANGUAGE_CODE, TANGOL_CURRENCY_CODE: process.env.TANGOL_CURRENCY_CODE }, tourId));
+const date = primerDiaOfrecido(tangolCalendar(rates, { today: now.toISOString().slice(0, 10), now, months: 6 }));
+if (!date) { console.log(`[ROJO] tour ${tourId}: sin días ofrecidos en 6 meses; elige otro tour.`); process.exit(1); }
+const option = tangolDateOptions(rates, date, { now })[0];
+if (!option) { console.log(`[ROJO] tour ${tourId}: el ${date} no tiene opción.`); process.exit(1); }
+
+const ref = `MATRIZ-${now.toISOString().slice(0, 16).replace(/\D/g, "")}`;
+const fechaNoOfrecida = new Date(now.getTime() + 600 * 864e5).toISOString().slice(0, 10);
+console.log(`Tour ${tourId} · fecha ${date} · opción ${option.code} · ref ${ref}`);
+let fallas = 0;
+for (const c of planMatriz({ tourId, date, optionCode: option.code, fechaNoOfrecida, ref })) {
+  let r;
+  try { r = await api.makeBooking(c.input); } catch (e) { console.log(`[ROJO] ${c.nombre}: error de la pasarela (${e instanceof Error ? e.message : "?"})`); fallas++; continue; }
+  const v = evaluarCaso(c.espera, r);
+  if (r.outcome === "confirmed" && r.bookingConfirmation) {
+    const k = await api.cancelBooking({ bookingReference: c.input.bookingReference, bookingConfirmation: r.bookingConfirmation, currency: "USD", modoTest: true }).catch(() => null);
+    console.log(`   cancelación de ${c.nombre}: ${k?.outcome ?? "sin respuesta"}${k?.modoTest === false ? " (NO fue ModoTest)" : ""}`);
+    if (k?.outcome !== "canceled") fallas++;
+  }
+  console.log(`${v.ok ? "[VERDE]" : "[ROJO]"} ${c.nombre}: esperaba ${c.espera}, salió ${r.outcome}${r.error ? ` (${r.error.code ?? ""} ${r.error.message ?? ""})` : ""} · ModoTest=${r.modoTest}`);
+  if (v.fatal) { console.log("[ROJO] Tangol respondió que NO fue ModoTest: se detiene la matriz."); process.exit(2); }
+  if (!v.ok) fallas++;
+}
+console.log(fallas ? `**Resultado: ROJO (${fallas} fallas)**` : "**Resultado: VERDE**");
+process.exit(fallas ? 1 : 0);
