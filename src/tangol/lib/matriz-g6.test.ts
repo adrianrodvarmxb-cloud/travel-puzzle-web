@@ -94,3 +94,24 @@ describe("REQ-11160: la matriz puede mandar la opción también en TourOption", 
     expect(wf).toMatch(/\^\(codigo\|ambos\)\$/);
   });
 });
+
+describe("REQ-11161: la matriz prueba el LanguageCode y el Currency de la reserva que se le indiquen", () => {
+  it("REQ-11161: por omisión «ESP» y «USD»; con idioma «0» y moneda «1» la carga los lleva tal cual", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    const sin = makeBookingPayload(planMatriz(base)[0].input);
+    expect(sin).toMatchObject({ languageCode: "ESP", currency: "USD" });
+    const con = planMatriz({ ...base, tipo: 2, idioma: "0", moneda: "1" });
+    expect(con.every((c) => c.input.languageCode === "0" && c.input.currency === "1")).toBe(true);
+    expect(makeBookingPayload(con[0].input)).toMatchObject({ languageCode: "0", currency: "1" });
+  });
+  it("REQ-11161: el workflow pide idioma y moneda (por omisión ESP y USD) y se los pasa al script", async () => {
+    const { readFileSync } = await import("node:fs");
+    const wf = readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
+    expect(wf).toMatch(/idioma:[\s\S]*default: "ESP"/);
+    expect(wf).toMatch(/moneda:[\s\S]*default: "USD"/);
+    expect(wf).toMatch(/"\$IDIOMA" "\$MONEDA"/);
+    const script = readFileSync("src/scripts/tangol-matriz-g6.ts", "utf8");
+    expect(script).toMatch(/process\.argv\[5\]/);
+    expect(script).toMatch(/process\.argv\[6\]/);
+  });
+});

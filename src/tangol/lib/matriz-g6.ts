@@ -14,15 +14,16 @@ const persona = (ageBand: TravellerInput["ageBand"], n: number): TravellerInput 
 // REQ-10570
 // REQ-11160: `opcion` «ambos» manda el código también en TourOption (diagnóstico de «Option NOT Found»).
 // REQ-11160: `tipo` es el TourType de Tangol (MULTISERVICE=0, PACKAGE=1, SERVICE=2, TICKET=3, OPTION=4); sin él, la carga usa 4.
-export function planMatriz(p: { tourId: number; date: string; optionCode: string; fechaNoOfrecida: string; ref: string; tipo?: number; opcion?: "codigo" | "ambos" }): CasoMatriz[] {
+// REQ-11161: `idioma` y `moneda` son el LanguageCode y el Currency de la reserva (texto); sin ellos, «ESP» y «USD» como hasta hoy.
+export function planMatriz(p: { tourId: number; date: string; optionCode: string; fechaNoOfrecida: string; ref: string; tipo?: number; opcion?: "codigo" | "ambos"; idioma?: string; moneda?: string }): CasoMatriz[] {
   const caso = (nombre: string, espera: Esperado, slug: string, travellers: TravellerInput[], date = p.date, optionCode = p.optionCode): CasoMatriz => ({
     nombre,
     espera,
     input: {
       idempotencyKey: `${p.ref}-${slug}`,
       bookingReference: `${p.ref}-${slug}`,
-      languageCode: "ESP",
-      currency: "USD",
+      languageCode: p.idioma ?? "ESP",
+      currency: p.moneda ?? "USD",
       contactEmail: "reservas@travelpuzzle.com.mx",
       comments: "PRUEBA AUTOMATICA EN MODOTEST - NO OPERAR",
       travellers,
