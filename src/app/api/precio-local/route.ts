@@ -21,5 +21,5 @@ export async function GET(request: NextRequest) {
   const visitorCountry = visitorCountryFrom((n) => request.headers.get(n));
   const fx = await loadFxTable().catch(() => null);
   const p = localPrice(q.price, { visitorCountry, fx, lang: q.lang });
-  return NextResponse.json({ text: p.text, shown: p.shown, charge: p.charge, country: visitorCountry, date: fx?.date ?? null }, { headers: NO_STORE });
+  return NextResponse.json({ text: p.text, note: p.note ?? null /* REQ-11148 */, shown: p.shown, charge: p.charge, country: visitorCountry, date: fx?.date ?? null }, { headers: NO_STORE });
 }
