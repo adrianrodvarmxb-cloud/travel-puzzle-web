@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 10 dic 2026, 22:50 UTC (16:50 CDMX): hilo «Deshacer cambios del agente de Consulta Legal». **REQ-11184:** el sync blindado de Freetour lee `Tour` solo con `providerId = 'freetour'` (presencia, hash, respaldo y línea base); antes contaba los tours de Tangol como faltantes y, con 92 números repetidos, podía cruzar estados o respaldos. Limpieza: PR #1036 e issue #1037 cerrados sin fusionar; folios REQ-11184…19999 apartados por error liberados (REQ-11181…11183 son del hilo de Mila y se quedan).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11184 | Sync de Freetour: lecturas de `Tour` acotadas a su proveedor | NUEVO (cita REQ-3461) | `src/catalog/guarded-repository.ts` | `src/catalog/guarded-repository-proveedor.test.ts` | CUMPLIDO en código |
+
 Actualizado: 10 dic 2026, 20:20 UTC (14:20 CDMX): constructora (Fable). **Ola 10, REQ-11163 (PR 1 de 4):** reglas puras del carrito en servidor (decisión 24) en `src/cart/lib/server-store.ts`: la ficha manda referencia/fecha/personas, el precio lo pone el servidor, «por cotizar» sin monto, sin FREETOUR, sin duplicados, tope de 30 piezas, carrito ajeno no se lee, totales por moneda e itinerario por día. No visible; siguen migración, repositorio/ruta y la lista por día en /arma-tu-viaje. Matriz: | REQ-11163 | Carrito en servidor: reglas puras | NUEVO | `src/cart/lib/server-store.ts` | `cart/lib/server-store.test.ts` | EN CURSO |
 Actualizado: 10 dic 2026, 20:45 UTC (14:45 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11175:** `/api/agente/cliente` (reservas y pagos del titular verificado, con retención en tarjeta) para que Mila atienda un folio ella misma; tras `AGENTE_CLIENTES_ON` (nace "false"). Frente #1027.
 
