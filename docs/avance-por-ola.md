@@ -146,12 +146,13 @@ Sin folios abiertos.
 
 | Folio | Estado | Bandera | Qué falta | Quién la bloquea |
 |---|---|---|---|---|
-| REQ-11008 | PENDIENTE (Fase 2 aprobada: «Autopilot + OK visual», PO, 4-12-2026 ~14:00 CDMX, revisión punto por punto con opción múltiple (frente #888))… | — | ver «Estado» | Ola posterior del plan · agente |
+| REQ-11008 | PENDIENTE (Fase 2 aprobada: «Autopilot + OK visual», PO, 4-12-2026 ~14:00 CDMX, revisión punto por punto con opción múltiple (frente #888))… | — | cálculo de hoy: 149 filas de la tabla con estado CUMPLIDO cuyo folio no aparece en `src/`, `gateway/` ni `tests/` (sin separar tipo; p. ej. REQ-033, 067, 069, 070); la guarda `src/ops/requisitos-evidencia.test.ts` solo cubre filas tipo CÓD… | Decisión, firma u OK del PO · agente |
 
-### Ola 15 · 1 abiertas de 1
+### Ola 15 · 2 abiertas de 2
 
 | Folio | Estado | Bandera | Qué falta | Quién la bloquea |
 |---|---|---|---|---|
+| REQ-11010 | PENDIENTE (Fase 2 aprobada: «Autopilot + OK visual», PO, 4-12-2026 ~14:00 CDMX, revisión punto por punto con opción múltiple (frente #888))… | — | nada construido con el folio: `REMOTE_OK` (`src/perf/lib/image.ts:18`) no incluye `www.tangol.com`, así que sus fotos salen sin `/cdn-cgi/image/`; falta que el PO agregue el origen en Images › Transformations (candado del panel), luego sum… | Tercero (proveedor u otra empresa) · agente + PO (origen permitido en Transf… |
 | REQ-11035 | PENDIENTE (Fase 2 aprobada: «Autopilot + OK visual», PO, 4-12-2026 ~14:00 CDMX, revisión punto por punto con opción múltiple (frente #888)) | — | `/tours` sigue mandando `ownTripsCompact` en el HTML (`src/app/tours/page.tsx:149`) y Poppins precarga 5 pesos, 300 a 700 (`src/app/layout.tsx`, `preload: true`); falta diferirlo al abrir mapa o chips, precargar solo 400/600/700 y medir an… | Ola posterior del plan · agente |
 
 ## Otros planes
