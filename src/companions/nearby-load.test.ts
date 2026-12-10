@@ -23,6 +23,13 @@ describe("Lectura de experiencias cercanas (REQ-320, REQ-322)", () => {
     expect((d.trip.findMany as ReturnType<typeof vi.fn>).mock.calls[0][0].where).toEqual({ status: "published" });
   });
 
+  it("REQ-11186: no sugiere viajes de un proveedor no combinable (Extime) en «Arma tu viaje»; los demás siguen", async () => {
+    const rows = [row({ id: "iw", agency: { id: "ag-iwp", name: "Inca World Peru" } }), row({ id: "ext", agency: { id: "ag-ext", name: "Extime Travel" } }), row({ id: "sin" })];
+    const d = db(rows);
+    expect((await loadNearbyCandidates(d, ALL)).map((c) => c.id)).toEqual(["iw", "sin"]);
+    expect((d.trip.findMany as ReturnType<typeof vi.fn>).mock.calls[0][0].select.agency).toEqual({ select: { id: true, name: true } });
+  });
+
   it("REQ-320: respeta los interruptores (transporte aparte) y descarta registros malos sin tumbar la lista", async () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     const rows = [row(), row({ id: "bb", kind: "transporte" }), row({ id: "bad", titleEs: "" }), null];
