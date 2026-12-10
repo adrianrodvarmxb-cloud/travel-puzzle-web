@@ -19,6 +19,15 @@ const source = (over: Partial<TourFichaSource> = {}): TourFichaSource => ({
 });
 const env = { ZONE_MAP_ENABLED: "true", TAXONOMY_BLOCK_ENABLED: "true", TAXONOMY_PUBLISH_ENABLED: "true" };
 
+describe("REQ-11173: un partido de Tangol entra por el mismo adaptador", () => {
+  it("REQ-11173: providerId «tangol-partidos» arma el modelo con asesor", () => {
+    const base = source();
+    const s = { ...base, tour: { ...base.tour, providerId: "tangol-partidos" } as TourFichaSource["tour"], practical: { ...base.practical, providerId: "tangol-partidos" } };
+    const f = tourFichaModel(s, { lang: "es", env });
+    expect(f).toMatchObject({ provider: "tangol-partidos", booking: { mode: "advisor" } });
+  });
+});
+
 describe("REQ-10843: fila de Tour (Tangol) → entrada del adaptador → modelo", () => {
   it("REQ-10843: el mismo fixture que REQ-10777 pasa el esquema con los mismos bloques (paridad con la ficha pública)", () => {
     const f = tourFichaModel(source(), { lang: "es", env });

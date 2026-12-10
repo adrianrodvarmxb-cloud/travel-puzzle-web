@@ -66,3 +66,19 @@ describe("REQ-10995 (pedido de ficha D1): el título de Tangol se normaliza sin 
     expect(g.facts.schedule).toBeNull(); expect(g.booking.leadHours).toBeNull(); expect(g.cancellation).toBeNull();
   });
 });
+
+describe("REQ-11173: entradas a partidos de Tangol en la plantilla de Tangol, con asesor y sin reserva en línea", () => {
+  const partido = (): TangolInput => ({ ...base(), row: { ...base().row, providerId: "tangol-partidos" } as TangolInput["row"] });
+  it("REQ-11173: el partido se aparta con un asesor (G4: MakeBooking sigue con el error 07) y nunca va por la API de Tangol", () => {
+    const f = tangolToFicha(partido());
+    expect(checkFicha(f).ok).toBe(true);
+    expect(f.provider).toBe("tangol-partidos");
+    expect(f.providerId).toBe("tangol-partidos");
+    expect(f.booking).toMatchObject({ mode: "advisor", chargedBy: "none" });
+  });
+  it("REQ-11173: un tour de Tangol sigue igual (solicitud que cobra Travel Puzzle)", () => {
+    const f = tangolToFicha(base());
+    expect(f.provider).toBe("tangol");
+    expect(f.booking).toMatchObject({ mode: "request", chargedBy: "travelpuzzle" });
+  });
+});
