@@ -352,6 +352,7 @@ Actualizado: 6 dic 2026, 07:05 UTC (01:05 CDMX): constructora (Fable). **REQ-111
 Actualizado: 6 dic 2026, 06:50 UTC (00:50 CDMX): constructora (Fable). **REQ-11130:** `CART_PAYMENTS_ENABLED` a "true" en real, tras REQ-11129 (#962). Matriz: | REQ-11130 | cobros del carrito en real | NUEVO | `wrangler.jsonc` | `src/payments/flag-cart-payments-on.test.ts` | EN CURSO |
 Actualizado: 7 dic 2026 (constructora Fable, en vivo). **REQ-11149:** sin aviso de retención en Tangol. Matriz: | REQ-11149 | Tangol sin aviso de retención | NUEVO | `src/ficha/lib/page-views.ts` | `src/ficha/lib/tangol-sin-retencion.test.ts` | CUMPLIDO |
 Actualizado: 7 dic 2026 (constructora Fable, en vivo). **REQ-11146:** llaves de Stripe con cada versión desde GitHub (el checkout seguía en `cs_test_`). Matriz: | REQ-11146 | Stripe en secretos de GitHub | NUEVO | `src/ops/lib/worker-secrets.ts`, `.github/workflows/deploy-cloudflare.yml` | `src/ops/stripe-secretos-deploy.test.ts` | EN CURSO |
+Actualizado: 7 dic 2026 (constructora Fable, en vivo). **REQ-11150:** workflow de la matriz G6 de Tangol en ModoTest. Matriz: | REQ-11150 | matriz G6 Tangol ModoTest | NUEVO | `src/tangol/lib/matriz-g6.ts`, `src/scripts/tangol-matriz-g6.ts`, `.github/workflows/tangol-matriz-g6.yml` | `src/tangol/lib/matriz-g6.test.ts` | EN CURSO |
 
 
 ## Ficha única, ola 6 «Modelo común» (17 nov 2026) — matriz de trazabilidad

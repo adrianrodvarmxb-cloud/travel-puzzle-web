@@ -1,0 +1,54 @@
+// REQ-10570 / REQ-11150: matriz G6 de reservas de Tangol en ModoTest (adulto, niño, infante, fecha no ofrecida, opción
+// sin tarifa y cancelación), para probar el flujo antes de encender la reserva automática en producción.
+import { describe, expect, it } from "vitest";
+import { planMatriz, evaluarCaso, primerDiaOfrecido } from "./matriz-g6";
+
+const base = { tourId: 123, date: "2027-01-15", optionCode: "OPT1", fechaNoOfrecida: "2028-06-01", ref: "MATRIZ-1" };
+
+describe("REQ-10570: plan de la matriz G6", () => {
+  it("REQ-10570: arma 5 casos con su resultado esperado y viajeros de prueba (nunca datos de clientes)", () => {
+    const casos = planMatriz(base);
+    expect(casos.map((c) => [c.nombre, c.espera])).toEqual([
+      ["adulto", "confirmed"], ["niño", "confirmed"], ["infante", "confirmed"], ["fecha no ofrecida", "rejected"], ["opción sin tarifa", "rejected"],
+    ]);
+    expect(casos[1].input.travellers.map((t) => t.ageBand)).toEqual(["ADU", "CHD"]);
+    expect(casos[2].input.travellers.map((t) => t.ageBand)).toEqual(["ADU", "INF"]);
+    expect(casos[3].input.tour.date).toBe("2028-06-01");
+    expect(casos[4].input.tour.optionCode).not.toBe("OPT1");
+    for (const c of casos) {
+      expect(c.input.contactEmail).toMatch(/@travelpuzzle\.com\.mx$/);
+      expect(c.input.bookingReference).toMatch(/^MATRIZ-1-/);
+      expect(c.input.travellers.every((t) => t.lastName === "Prueba")).toBe(true);
+    }
+  });
+});
+
+describe("REQ-10570: evaluación de cada caso", () => {
+  it("REQ-10570: pasa si el resultado es el esperado y la respuesta dice ModoTest", () => {
+    expect(evaluarCaso("confirmed", { outcome: "confirmed", modoTest: true })).toEqual({ ok: true, fatal: false });
+    expect(evaluarCaso("rejected", { outcome: "rejected", modoTest: true })).toEqual({ ok: true, fatal: false });
+    expect(evaluarCaso("confirmed", { outcome: "doubtful", modoTest: true }).ok).toBe(false);
+  });
+  it("REQ-10570: si Tangol responde que NO fue ModoTest, es fatal (se cancela y se detiene la matriz)", () => {
+    expect(evaluarCaso("confirmed", { outcome: "confirmed", modoTest: false })).toEqual({ ok: false, fatal: true });
+  });
+});
+
+describe("REQ-10570: primer día ofrecido", () => {
+  it("REQ-10570: toma el primer día con salida del calendario; sin días, null", () => {
+    const cal = { start: 0, currency: "USD", months: [{ month: "2027-01", days: [{ date: "2027-01-01", bookable: false }, { date: "2027-01-05", bookable: true }] }] };
+    expect(primerDiaOfrecido(cal as never)).toBe("2027-01-05");
+    expect(primerDiaOfrecido(null)).toBeNull();
+  });
+});
+
+describe("REQ-11150: el workflow de la matriz solo corre a mano y nunca en real", () => {
+  it("REQ-11150: workflow_dispatch, valida el tour y el script nunca manda modoTest:false", async () => {
+    const { readFileSync } = await import("node:fs");
+    const wf = readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
+    expect(wf).toMatch(/on:\n  workflow_dispatch:/);
+    expect(wf).not.toMatch(/\n  push:|\n  schedule:/);
+    const sc = readFileSync("src/scripts/tangol-matriz-g6.ts", "utf8");
+    expect(sc).not.toMatch(/modoTest:\s*false/);
+  });
+});
