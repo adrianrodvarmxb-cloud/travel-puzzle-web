@@ -5,6 +5,10 @@
 # con el mismo nombre. Nunca se imprime ni se escribe en el repo.
 name: Prueba TourCMS (canal 3930)
 on:
+  # Mientras el PR no esté en main (workflow_dispatch solo existe desde main), corre al subir cambios de la pieza a su rama.
+  push:
+    branches: [claude/project-thread-bdyxu8]
+    paths: ['.github/workflows/tourcms-prueba.yml', 'src/tourcms/**', 'src/scripts/tourcms-prueba.ts']
   workflow_dispatch:
     inputs:
       agent_id:
@@ -34,10 +38,10 @@ jobs:
       - name: Prueba en el canal 3930
         env:
           EXTIME_TOURCMS_ENABLED: "true"
-          TOURCMS_AGENT_ID: ${{ inputs.agent_id }}
+          TOURCMS_AGENT_ID: ${{ inputs.agent_id || '59657' }}
           TOURCMS_API_KEY: ${{ secrets.TOURCMS_API_KEY }}
           EXTIME_TOURCMS_CHANNEL_ID: "3930"
-          TOUR: ${{ inputs.tour_id }}
+          TOUR: ${{ inputs.tour_id || '107' }}
           FECHA: ${{ inputs.fecha }}
         run: |
           if [ -z "$TOURCMS_API_KEY" ]; then echo "Falta el secreto TOURCMS_API_KEY en GitHub Actions"; exit 1; fi
