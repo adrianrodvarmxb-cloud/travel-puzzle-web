@@ -1,5 +1,6 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 10 dic 2026, 21:20 UTC (15:20 CDMX): hilo «Cruzar adicionales de 7 proveedores» (Opus). **Ola 12:** REQ-11171 CUMPLIDO (adicionales escritos en producción con respaldo, 101 viajes, 0 diferencias); REQ-11180 enciende `FICHA_ADDONS_ENABLED` en su propio PR, pendiente del OK visual del PO. Matriz: | REQ-11171 | adicionales en producción | NUEVO | `imports/*.json` | workflow «Actualizar campos de viajes» (verificación) | CUMPLIDO | · | REQ-11180 | bandera de adicionales | NUEVO | `wrangler.jsonc` | humo del PR con la bandera | CUMPLIDO al fusionar (con OK visual del PO) |
 Actualizado: 10 dic 2026, 20:45 UTC (14:45 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11175:** `/api/agente/cliente` (reservas y pagos del titular verificado, con retención en tarjeta) para que Mila atienda un folio ella misma; tras `AGENTE_CLIENTES_ON` (nace "false"). Frente #1027.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

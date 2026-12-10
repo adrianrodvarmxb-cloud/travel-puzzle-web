@@ -141,7 +141,11 @@
     // plantilla única (REQ-10636; el traslado de Tangol sale de sus opciones con y sin traslado). Entra apagada: las
     // opciones de Tangol aún no traen tarifa pública ni dato de traslado (eso lo guarda el sync en el PR 2 de la ola).
     // Regreso: "false" (no toca datos).
-    "FICHA_ADDONS_ENABLED": "false",
+    // REQ-11180 (10-12-2026, hilo «Cruzar adicionales de 7 proveedores», ola 12): se enciende tras cargar en producción los
+    // adicionales de los 7 proveedores de carga manual (REQ-11171: 6 archivos, 101 viajes, 0 diferencias) con obligatorio,
+    // condición, «A consultar» y «Desde» (REQ-10913, REQ-11169). Tangol sigue sin traslado como adicional hasta que el sync
+    // guarde su tarifa (sin precio no sale nada). Solo con el OK visual del PO. Regreso: "false" (no toca datos).
+    "FICHA_ADDONS_ENABLED": "true",
     // REQ-10889 (26-11-2026, constructora Fable; decisión del PO REQ-10888 «Solo las del proveedor»): el bloque 21 de un viaje
     // de agencia muestra solo las garantías del proveedor (de su expediente) en vez del §L «circuito» con PROFECO.
     // Encendida el 1-12-2026 (REQ-10968, orden del PO: garantías sin Contrato de Adhesión, «publícalo ya»; el PO revisa el
