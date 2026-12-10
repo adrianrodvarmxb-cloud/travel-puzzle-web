@@ -11,12 +11,28 @@ export class TangolError extends Error {
   }
 }
 
-/** REQ-11151: qué dijo Tangol en un 4xx sin RequestStatus: su Message y los NOMBRES de los campos (nunca valores). */
-function tangolErrorDetail(json: { Message?: unknown; ModelState?: unknown } | null): string {
-  if (!json || typeof json !== "object") return "";
-  const msg = typeof json.Message === "string" ? json.Message.slice(0, 120) : "";
-  const campos = json.ModelState && typeof json.ModelState === "object" ? Object.keys(json.ModelState).slice(0, 8).join(", ") : "";
-  return msg || campos ? ` (Tangol: ${[msg, campos && `campos: ${campos}`].filter(Boolean).join(" · ")})` : "";
+/** REQ-11158: quita lo que vaya entre comillas y los correos (pueden ser datos del viajero). */
+function sinValores(t: string): string {
+  return t.replace(/'[^']*'|"[^"]*"/g, "…").replace(/[^\s@]+@[^\s@]+/g, "[correo]").replace(/\s+/g, " ").trim().slice(0, 120);
+}
+
+/**
+ * REQ-11151, REQ-11158: qué dijo Tangol en un 4xx sin RequestStatus: su mensaje y los NOMBRES de los campos (nunca valores).
+ * Lee Web API 2 (Message/ModelState), ProblemDetails (title/errors), camelCase, un texto JSON suelto y el `raw` con que la
+ * pasarela envuelve un cuerpo no JSON; si no reconoce nada, dice qué claves trajo.
+ */
+function tangolErrorDetail(json: unknown): string {
+  if (typeof json === "string") return json.trim() ? ` (Tangol: ${sinValores(json)})` : "";
+  if (!json || typeof json !== "object" || Array.isArray(json)) return "";
+  const o = json as Record<string, unknown>;
+  if (typeof o.raw === "string") return noJson(o.raw);
+  const texto = [o.Message, o.message, o.title, o.detail].find((v): v is string => typeof v === "string" && v.trim() !== "");
+  const msg = texto ? sinValores(texto) : "";
+  const estado = [o.ModelState, o.modelState, o.errors].find((v) => v && typeof v === "object");
+  const campos = estado ? Object.keys(estado).slice(0, 8).join(", ") : "";
+  if (msg || campos) return ` (Tangol: ${[msg, campos && `campos: ${campos}`].filter(Boolean).join(" · ")})`;
+  const claves = Object.keys(o).slice(0, 8).join(", ");
+  return claves ? ` (Tangol, claves: ${claves})` : "";
 }
 
 /** REQ-11151: si la respuesta no es JSON (p. ej. una página de error del servidor), su título o primeras palabras, sin datos. */
@@ -60,10 +76,10 @@ export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, time
       signal: AbortSignal.timeout(timeoutMs),
     });
     const raw = await res.text().catch(() => "");
-    const json = ((): { error?: string; RequestStatus?: unknown; Message?: unknown; ModelState?: unknown } | null => { try { return JSON.parse(raw); } catch { return null; } })();
+    const json = ((): { error?: string; RequestStatus?: unknown } | null => { try { return JSON.parse(raw); } catch { return null; } })();
     // REQ-11151: Tangol puede contestar una reserva rechazada con 4xx y su RequestStatus: eso es un resultado, no un error.
     if (!res.ok && json && typeof json === "object" && json.RequestStatus && /^(makeBooking|cancelBooking)$/.test(op)) return json;
-    if (!res.ok) throw new TangolError(json?.error ?? `Pasarela respondió ${res.status}${tangolErrorDetail(json)}${json ? "" : noJson(raw)}`, res.status);
+    if (!res.ok) throw new TangolError((typeof json?.error === "string" ? json.error : null) ?? `Pasarela respondió ${res.status}${tangolErrorDetail(json)}${json ? "" : noJson(raw)}`, res.status);
     return json;
   }
 
