@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 10 dic 2026, 23:10 UTC (17:10 CDMX): hilo «Deshacer cambios del agente de Consulta Legal». **REQ-11185:** sin «freetour» por omisión al guardar tours: cada fila lleva el id de su proveedor del directorio o no se guarda; calificación, slug y presencia piden el proveedor; la desactivación vieja del sync de Freetour solo toca Freetour. Cruce de ids (`src/proveedores/lib/cruce-ids.ts`): en producción, 0 problemas con los 9 proveedores publicados. Hotelbeds aún no está en el directorio (`Proveedor`).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11185 | Cada proveedor guarda con su id del directorio; sin «freetour» por omisión; cruce de ids | NUEVO (reemplaza en parte REQ-3461) | `src/catalog/lib/sql.ts`, `src/catalog/repository.ts`, `src/proveedores/lib/cruce-ids.ts` | `src/catalog/lib/sql.test.ts`, `src/proveedores/lib/cruce-ids.test.ts` | CUMPLIDO en código |
+
 Actualizado: 10 dic 2026, 20:20 UTC (14:20 CDMX): constructora (Fable). **Ola 10, REQ-11163 (PR 1 de 4):** reglas puras del carrito en servidor (decisión 24) en `src/cart/lib/server-store.ts`: la ficha manda referencia/fecha/personas, el precio lo pone el servidor, «por cotizar» sin monto, sin FREETOUR, sin duplicados, tope de 30 piezas, carrito ajeno no se lee, totales por moneda e itinerario por día. No visible; siguen migración, repositorio/ruta y la lista por día en /arma-tu-viaje. Matriz: | REQ-11163 | Carrito en servidor: reglas puras | NUEVO | `src/cart/lib/server-store.ts` | `cart/lib/server-store.test.ts` | EN CURSO |
 Actualizado: 10 dic 2026, 20:45 UTC (14:45 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11175:** `/api/agente/cliente` (reservas y pagos del titular verificado, con retención en tarjeta) para que Mila atienda un folio ella misma; tras `AGENTE_CLIENTES_ON` (nace "false"). Frente #1027.
 
