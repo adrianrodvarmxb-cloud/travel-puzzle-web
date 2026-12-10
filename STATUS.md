@@ -1,6 +1,12 @@
 # STATUS — travel-puzzle-web
 
 Actualizado: 10 dic 2026, 17:45 UTC (11:45 CDMX): hilo del proyecto (Opus). **Ola 8, REQ-11161:** la matriz G6 de Tangol prueba idioma, moneda, QuotationDate, TourLanguage, Sgl/Dbl, hora, TourId = opción y la opción en TourOption o por nombre, e imprime los campos de opción y tarifa. 18 corridas en ModoTest (tours 58, 47, 66): ninguna reserva confirmada; tipo 0 → «Option NOT Found», tipo 1 con QuotationDate → «Rate NOT Found», tipo 2 → «Tour Id NOT Found», tipo 4 → «Tour ID not active». Hallazgo: las tarifas traen TourId interno 275083 (≠ 58); con él y tipo 4 + QuotationDate Tangol llega a cotizar y responde «Error quoting tour option: 275083». Matriz: | REQ-11161 | variantes de MakeBooking en la matriz G6 | NUEVO | `src/tangol/lib/matriz-g6.ts`, `src/tangol/lib/booking.ts`, `src/scripts/tangol-matriz-g6.ts`, `.github/workflows/tangol-matriz-g6.yml` | `src/tangol/lib/matriz-g6.test.ts` | CUMPLIDO |
+Actualizado: 10 dic 2026, 21:45 UTC (15:45 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11181/11182:** la reserva del titular trae `cancelacionYCambios` (política del proveedor, si procede cancelar o cambiar, % de reembolso y retención). Par en zoefel-mila REQ-053 (REQ-11183).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11181 | Mila evalúa la política de cambio, cancelación y reembolso de cada reserva | NUEVO | `src/agente/lib/politica.ts`, `src/agente/lib/cliente.ts`, `src/app/api/agente/cliente/route.ts` | `politica.test.ts`, `cliente.test.ts` | EN CURSO |
+| REQ-11182 | Retención según los términos del proveedor | NUEVO | `src/agente/lib/politica.ts` | `politica.test.ts` | EN CURSO |
 Actualizado: 10 dic 2026, 21:00 UTC (15:00 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11178:** al mandar /contacto o una solicitud, el viajero sigue por WhatsApp con Mila y su mensaje o folio ya escrito (él inicia la conversación; sin plantilla pagada). Frente #1027.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
