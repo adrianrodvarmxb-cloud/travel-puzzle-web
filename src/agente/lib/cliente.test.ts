@@ -1,0 +1,61 @@
+// REQ-11175 (retoma REQ-3356 y REQ-3357): Mila solo ve las reservas y pagos del titular verificado.
+// npx vitest run src/agente/lib/cliente.test.ts
+import { describe, it, expect } from "vitest";
+import { verificarTitular, resumenReserva, mismoTelefono, clientesEncendido } from "./cliente";
+
+const sol = (o: object) => ({ id: "r1", ref: "SOL-20261210-E180", tripTitle: "Triángulo de Oro", kind: "reserva", status: "quoted", date: "2027-04-01", endDate: null,
+  optionName: "Doble", adults: 2, children: 0, infants: 0, email: "ana@correo.com", phone: "+52 618 112 9459", notes: "nota interna", ...o });
+const s1 = sol({});
+const s2 = sol({ id: "r2", ref: "SOL-20261210-ZZZZ", phone: "+52 55 0000 0000", email: "otro@correo.com" });
+const pagos = [
+  { requestId: "r1", kind: "anticipo", amountCentavos: 2600000, currency: "MXN", status: "paid", paidAt: new Date("2026-11-10T10:00:00Z"), checkoutUrl: "https://pay/x", expiresAt: new Date("2026-11-11") },
+  { requestId: "r1", kind: "liquidacion", amountCentavos: 2600000, currency: "MXN", status: "pending", paidAt: null, checkoutUrl: "https://pay/y", expiresAt: new Date("2026-12-01") },
+];
+
+describe("REQ-11175: verificación del titular", () => {
+  it("REQ-11175: el número de WhatsApp coincide con el de la reserva (con o sin 52/1): responde directo", () => {
+    expect(mismoTelefono("5216181129459", "+52 618 112 9459")).toBe(true);
+    expect(verificarTitular({ telefono: "526181129459" }, [s1, s2])).toEqual({ ok: true, via: "telefono", ids: ["r1"] });
+  });
+  it("REQ-11175: si el número no coincide, pide folio y correo; con ambos correctos responde solo esa reserva", () => {
+    expect(verificarTitular({ telefono: "5219999999999" }, [s1, s2])).toEqual({ ok: false, pide: "folio_y_correo" });
+    expect(verificarTitular({ telefono: "5219999999999", folio: "sol-20261210-e180", correo: "ANA@correo.com " }, [s1, s2])).toEqual({ ok: true, via: "folio_y_correo", ids: ["r1"] });
+  });
+  it("REQ-11175: folio correcto con correo de otra persona no da nada", () => {
+    expect(verificarTitular({ folio: "SOL-20261210-E180", correo: "otro@correo.com" }, [s1, s2])).toEqual({ ok: false, pide: "folio_y_correo" });
+  });
+  it("REQ-11175: solo el folio, sin correo y desde otro número, no da nada", () => {
+    expect(verificarTitular({ telefono: "5219999999999", folio: "SOL-20261210-E180" }, [s1])).toEqual({ ok: false, pide: "folio_y_correo" });
+  });
+});
+
+describe("REQ-11175: resumen de la reserva para el titular", () => {
+  it("REQ-11175: estado, qué sigue, viaje, fecha, personas, pagos hechos y pendiente con su liga; sin notas internas", () => {
+    const r = resumenReserva(s1, pagos, new Date("2026-11-12T12:00:00Z"));
+    expect(r).toMatchObject({ folio: "SOL-20261210-E180", viaje: "Triángulo de Oro", estado: "Cotizada", fecha: "2027-04-01", personas: "2 adultos", opcion: "Doble",
+      pagos: [{ concepto: "Anticipo", monto: "$26,000.00 MXN", estado: "pagado", fecha: "2026-11-10" }, { concepto: "Liquidación", monto: "$26,000.00 MXN", estado: "pendiente", liga: "https://pay/y" }] });
+    expect(r.queSigue).toMatch(/liga de pago/);
+    expect(JSON.stringify(r)).not.toContain("nota interna");
+  });
+  it("REQ-11175: una liga de pago vencida no se manda", () => {
+    const r = resumenReserva(s1, pagos, new Date("2026-12-02T00:00:00Z"));
+    expect(r.pagos[1]).toEqual({ concepto: "Liquidación", monto: "$26,000.00 MXN", estado: "liga vencida" });
+  });
+  it("REQ-11175: tarjeta retenida: Mila sabe que no hay cargo todavía y qué sigue (como la ficha)", () => {
+    const held = [{ requestId: "r1", kind: "total", amountCentavos: 1400, currency: "MXN", status: "held", paidAt: null, checkoutUrl: "https://pay/h", expiresAt: new Date("2026-12-11") }];
+    const r = resumenReserva(sol({ status: "held" }), held, new Date("2026-12-10T20:30:00Z"));
+    expect(r.estado).toBe("Tarjeta retenida");
+    expect(r.pagos).toEqual([{ concepto: "Pago total", monto: "$14.00 MXN", estado: "tarjeta retenida, sin cargo todavía" }]);
+    expect(r.queSigue).toMatch(/si hay lugar, se cobra/);
+    expect(JSON.stringify(r)).not.toContain("https://pay/h");
+  });
+  it("REQ-11175: retención liberada se dice sin cargo", () => {
+    const rel = [{ requestId: "r1", kind: "total", amountCentavos: 1400, currency: "MXN", status: "released", paidAt: null, checkoutUrl: "x", expiresAt: new Date() }];
+    expect(resumenReserva(s1, rel, new Date()).pagos[0].estado).toBe("retención liberada, sin cargo");
+  });
+  it("REQ-11175: la bandera AGENTE_CLIENTES_ON manda", () => {
+    expect(clientesEncendido({ AGENTE_CLIENTES_ON: "true" })).toBe(true);
+    expect(clientesEncendido({ AGENTE_CLIENTES_ON: "false" })).toBe(false);
+    expect(clientesEncendido({})).toBe(false);
+  });
+});
