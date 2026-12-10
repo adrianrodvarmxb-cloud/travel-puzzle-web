@@ -56,6 +56,10 @@ on:
         description: "PickUpLocation con el primer lugar de salida de la opción: no, id (PlaceId) o nombre (PlaceName). REQ-11161"
         required: false
         default: "no"
+      desde:
+        description: "Días mínimos de anticipación para la fecha de prueba (0 = el primer día ofrecido). REQ-11161"
+        required: false
+        default: "0"
 permissions:
   contents: read
 jobs:
@@ -103,6 +107,7 @@ jobs:
           MONEDA_TOUR: ${{ inputs.monedaTour }}
           VIAJEROS: ${{ inputs.viajeros }}
           RECOGIDA: ${{ inputs.recogida }}
+          DESDE: ${{ inputs.desde }}
         run: |
           [[ "$TOUR" =~ ^[0-9]+$ ]] || { echo "::error::tour no es un número"; exit 1; }
           [[ "$TIPO" =~ ^[0-4]$ ]] || { echo "::error::tipo debe ser 0-4"; exit 1; }
@@ -110,6 +115,7 @@ jobs:
           [[ "$IDIOMA" =~ ^[A-Za-z0-9]{1,10}$ ]] || { echo "::error::idioma inválido"; exit 1; }
           [[ "$MONEDA" =~ ^[A-Za-z0-9]{1,10}$ ]] || { echo "::error::moneda inválida"; exit 1; }
           [[ "$COTIZACION" =~ ^(hoy|fecha|no)$ ]] || { echo "::error::cotizacion debe ser hoy, fecha o no"; exit 1; }
+          [[ "$DESDE" =~ ^[0-9]{1,3}$ ]] || { echo "::error::desde debe ser un número de días"; exit 1; }
           [[ "$RECOGIDA" =~ ^(no|id|nombre)$ ]] || { echo "::error::recogida debe ser no, id o nombre"; exit 1; }
           [[ "$VIAJEROS" =~ ^(si|no)$ ]] || { echo "::error::viajeros debe ser si o no"; exit 1; }
           [[ "$MONEDA_TOUR" =~ ^[01]$ ]] || { echo "::error::monedaTour debe ser 0 o 1"; exit 1; }
@@ -117,5 +123,5 @@ jobs:
           [[ "$HORA" =~ ^(si|no)$ ]] || { echo "::error::hora debe ser si o no"; exit 1; }
           [[ "$PAX" =~ ^(dbl|sgl|none)$ ]] || { echo "::error::pax debe ser dbl, sgl o none"; exit 1; }
           [[ "$IDIOMA_TOUR" =~ ^[0-6]$ ]] || { echo "::error::idiomaTour debe ser 0-6"; exit 1; }
-          npx tsx src/scripts/tangol-matriz-g6.ts "$TOUR" "$TIPO" "$OPCION" "$IDIOMA" "$MONEDA" "$COTIZACION" "$IDIOMA_TOUR" "$PAX" "$HORA" "$ID_RESERVA" "$MONEDA_TOUR" "$VIAJEROS" "$RECOGIDA" | tee -a "$GITHUB_STEP_SUMMARY"
+          npx tsx src/scripts/tangol-matriz-g6.ts "$TOUR" "$TIPO" "$OPCION" "$IDIOMA" "$MONEDA" "$COTIZACION" "$IDIOMA_TOUR" "$PAX" "$HORA" "$ID_RESERVA" "$MONEDA_TOUR" "$VIAJEROS" "$RECOGIDA" "$DESDE" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"

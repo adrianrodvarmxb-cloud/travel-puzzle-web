@@ -63,7 +63,11 @@ async function main(): Promise<never> {
   const api = createTangolApi({ config: { gatewayUrl: GATEWAY_URL!, secret: GATEWAY_SECRET! }, fetch, onRaw });
   const now = new Date();
   const rates = await api.getTourRates(tangolRatesRequest({ TANGOL_LANGUAGE_CODE: process.env.TANGOL_LANGUAGE_CODE, TANGOL_CURRENCY_CODE: process.env.TANGOL_CURRENCY_CODE }, tourId));
-  const date = primerDiaOfrecido(tangolCalendar(rates, { today: now.toISOString().slice(0, 10), now, months: 6 }));
+  // REQ-11161: «desde» = días mínimos de anticipación para elegir la fecha (por omisión, el primer día ofrecido).
+  const desde = Math.max(0, Math.min(150, Number(process.argv[15] ?? "0") || 0));
+  const cal = tangolCalendar(rates, { today: now.toISOString().slice(0, 10), now, months: 6 });
+  const limite = new Date(now.getTime() + desde * 864e5).toISOString().slice(0, 10);
+  const date = primerDiaOfrecido(cal && desde ? { ...cal, months: cal.months.map((m) => ({ ...m, days: m.days.filter((d) => d.date >= limite) })) } : cal);
   if (!date) { console.log(`[ROJO] tour ${tourId}: sin días ofrecidos en 6 meses; elige otro tour.`); process.exit(1); }
   const option = tangolDateOptions(rates, date, { now })[0];
   if (!option) { console.log(`[ROJO] tour ${tourId}: el ${date} no tiene opción.`); process.exit(1); }
