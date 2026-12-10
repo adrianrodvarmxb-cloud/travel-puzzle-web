@@ -184,7 +184,53 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 516,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -358,7 +404,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -536,7 +642,60 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 504,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "tren-guilin-hk",
+      "kind": "optional",
+      "name": "Tren rápido Guilin–Hong Kong en clase turista",
+      "price": 168,
+      "perPerson": true
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -696,7 +855,44 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 240,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -869,7 +1065,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 504,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -1061,7 +1317,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 600,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -1247,7 +1563,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 1476,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -1434,7 +1810,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 1488,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -1613,7 +2049,58 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 408,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -1792,7 +2279,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 528,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -1976,7 +2523,58 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 564,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -2168,7 +2766,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 840,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -2355,7 +3013,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 864,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -2539,7 +3257,58 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 708,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -2716,7 +3485,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 780,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -2902,7 +3731,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 840,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -3110,7 +3999,44 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 684,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -3254,7 +4180,19 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -3395,7 +4333,19 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -3525,7 +4475,19 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -3670,7 +4632,19 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -3815,7 +4789,19 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -3960,7 +4946,19 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -4064,7 +5062,19 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -4261,7 +5271,58 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 720,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -4448,7 +5509,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 684,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -4622,7 +5743,51 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 600,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -4808,7 +5973,53 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 780,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -4996,7 +6207,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 780,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -5184,7 +6455,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 672,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -5333,7 +6664,37 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 234,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -5507,7 +6868,58 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 696,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -5676,7 +7088,58 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 480,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -5849,7 +7312,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 600,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -6049,7 +7572,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 828,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -6231,7 +7814,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 744,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -6413,7 +8056,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 708,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -6595,7 +8298,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 732,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -6777,7 +8540,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 696,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -6950,7 +8773,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 564,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -7132,7 +9015,67 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 732,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "disney",
+      "kind": "extension",
+      "name": "Noches extra en Shanghai con entrada a Disneyland",
+      "price": 420,
+      "perPerson": true,
+      "from": true,
+      "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+      "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+      "season": {
+       "from": "2027-03-29",
+       "to": "2028-03-28"
+      }
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -7354,7 +9297,53 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 1248,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada y día de salida."
+     },
+     {
+      "id": "acrobacia",
+      "kind": "optional",
+      "name": "Espectáculo de acrobacia en Beijing",
+      "price": 60,
+      "perPerson": true
+     },
+     {
+      "id": "vuelo-bjs-xia",
+      "kind": "internal-flight",
+      "name": "Vuelo Beijing–Xi'an en lugar del tren rápido",
+      "price": 336,
+      "perPerson": true,
+      "condition": "Se pide al reservar; salidas de lunes, martes y jueves",
+      "note": "Clase turista, con tasas; lo emite Fantástica China y los horarios dependen de la aerolínea."
+     },
+     {
+      "id": "noche-extra",
+      "kind": "extra-night",
+      "name": "Noche extra en Beijing o Shanghai con desayuno",
+      "price": 144,
+      "perPerson": true,
+      "condition": "Antes o después del circuito, máximo 2 noches",
+      "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -7548,7 +9537,28 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 1163,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -7742,7 +9752,28 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 1163,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -7921,7 +9952,28 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 1000,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -8100,7 +10152,28 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 1000,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -8280,7 +10353,28 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 550,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -8449,7 +10543,28 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 900,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -8642,7 +10757,28 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 1425,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -8836,7 +10972,28 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 1375,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   },
   {
@@ -9043,7 +11200,28 @@
     "availability": {
      "weekdays": []
     },
-    "minPax": 2
+    "minPax": 2,
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 1750,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona; varía por temporada."
+     },
+     {
+      "id": "reserva-28",
+      "kind": "date-surcharge",
+      "name": "Suplemento por reserva con menos de 28 días",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     }
+    ]
    }
   }
  ]
