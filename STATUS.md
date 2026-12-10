@@ -6,6 +6,18 @@ Actualizado: 10 dic 2026, 23:10 UTC (17:10 CDMX): hilo «Deshacer cambios del ag
 |---|---|---|---|---|---|
 | REQ-11185 | Cada proveedor guarda con su id del directorio; sin «freetour» por omisión; cruce de ids | NUEVO (reemplaza en parte REQ-3461) | `src/catalog/lib/sql.ts`, `src/catalog/repository.ts`, `src/proveedores/lib/cruce-ids.ts` | `src/catalog/lib/sql.test.ts`, `src/proveedores/lib/cruce-ids.test.ts` | CUMPLIDO en código |
 
+Actualizado: 10 dic 2026, 22:50 UTC (16:50 CDMX): hilo «Deshacer cambios del agente de Consulta Legal». **REQ-11184:** el sync blindado de Freetour lee `Tour` solo con `providerId = 'freetour'` (presencia, hash, respaldo y línea base); antes contaba los tours de Tangol como faltantes y, con 92 números repetidos, podía cruzar estados o respaldos. Limpieza: PR #1036 e issue #1037 cerrados sin fusionar; folios REQ-11184…19999 apartados por error liberados (REQ-11181…11183 son del hilo de Mila y se quedan).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11184 | Sync de Freetour: lecturas de `Tour` acotadas a su proveedor | NUEVO (cita REQ-3461) | `src/catalog/guarded-repository.ts` | `src/catalog/guarded-repository-proveedor.test.ts` | CUMPLIDO en código |
+
+Actualizado: 10 dic 2026, 21:45 UTC (15:45 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11181/11182:** la reserva del titular trae `cancelacionYCambios` (política del proveedor, si procede cancelar o cambiar, % de reembolso y retención). Par en zoefel-mila REQ-053 (REQ-11183).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11181 | Mila evalúa la política de cambio, cancelación y reembolso de cada reserva | NUEVO | `src/agente/lib/politica.ts`, `src/agente/lib/cliente.ts`, `src/app/api/agente/cliente/route.ts` | `politica.test.ts`, `cliente.test.ts` | EN CURSO |
+| REQ-11182 | Retención según los términos del proveedor | NUEVO | `src/agente/lib/politica.ts` | `politica.test.ts` | EN CURSO |
 Actualizado: 10 dic 2026, 21:00 UTC (15:00 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11178:** al mandar /contacto o una solicitud, el viajero sigue por WhatsApp con Mila y su mensaje o folio ya escrito (él inicia la conversación; sin plantilla pagada). Frente #1027.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
