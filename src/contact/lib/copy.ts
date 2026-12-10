@@ -23,7 +23,7 @@ export interface ContactCopy {
   form: {
     title: string; text: string; name: string; email: string; phone: string; phoneHint: string; topic: string;
     topics: Record<Topic, string>; message: string; consentA: string; consentLink: string; send: string; sending: string;
-    sent: string; sentText: string; errorGeneric: string; errorUnavailable: string; fallback: string;
+    sent: string; sentText: string; sentWa: string; sentWaCta: string; sentWaMail: string; errorGeneric: string; errorUnavailable: string; fallback: string;
   };
 }
 
@@ -62,6 +62,10 @@ const ES: ContactCopy = {
     sending: "Enviando…",
     sent: "Recibimos tu mensaje.",
     sentText: "Te respondemos al correo que nos diste, de 10:00 a 14:00 y de 16:00 a 20:00 horas.",
+    // REQ-11178: con WhatsApp, el viajero sigue la conversación con Mila (él la inicia; sin plantilla pagada).
+    sentWa: "Para atenderte ahora, sigue por WhatsApp: tu mensaje ya va escrito y Mila, nuestra asistente virtual, te contesta ahí.",
+    sentWaCta: "Seguir por WhatsApp con Mila",
+    sentWaMail: "Si prefieres, te respondemos al correo que nos diste, de 10:00 a 14:00 y de 16:00 a 20:00 horas.",
     errorGeneric: "No se pudo enviar. Revisa los datos o escríbenos por WhatsApp.",
     errorUnavailable: "El formulario no está disponible ahora. Escríbenos por WhatsApp o por correo.",
     fallback: "Escríbenos por WhatsApp",
@@ -96,6 +100,9 @@ const EN: ContactCopy = {
     sending: "Sending…",
     sent: "We got your message.",
     sentText: "We'll reply to the email you gave us, from 10:00 to 14:00 and 16:00 to 20:00.",
+    sentWa: "To get help now, continue on WhatsApp: your message is already written and Mila, our virtual assistant, will reply there.",
+    sentWaCta: "Continue on WhatsApp with Mila",
+    sentWaMail: "If you prefer, we'll reply to the email you gave us, from 10:00 to 14:00 and 16:00 to 20:00.",
     errorGeneric: "It couldn't be sent. Check your details or message us on WhatsApp.",
     errorUnavailable: "The form isn't available right now. Message us on WhatsApp or by email.",
     fallback: "Message us on WhatsApp",

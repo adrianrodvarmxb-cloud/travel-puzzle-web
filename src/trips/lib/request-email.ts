@@ -9,9 +9,11 @@ export interface RequestSummary {
   logoUrl: string; whatsapp?: string; adminUrl: string;
 }
 
+// REQ-11178 (PO, 10-12-2026): el viajero sigue por WhatsApp con su folio y Mila le da seguimiento. LEGACY (documento 2024):
+// "En breve un agente se comunicará contigo para dar seguimiento a tu solicitud." / "Escríbenos por WhatsApp".
 const COPY = {
-  es: { subject: "Travel Puzzle / Solicitud de cotización", title: "Recibimos tu solicitud", lead: "En breve un agente se comunicará contigo para dar seguimiento a tu solicitud.", folio: "Folio", trip: "Viaje", when: "Fecha", option: "Opción", pax: "Personas", est: "Estimado", note: "El estimado es informativo; tu asesor te confirma precio y disponibilidad.", wa: "Escríbenos por WhatsApp" },
-  en: { subject: "Travel Puzzle / Quote request", title: "We received your request", lead: "An agent will contact you shortly to follow up on your request.", folio: "Reference", trip: "Trip", when: "Date", option: "Option", pax: "Travelers", est: "Estimate", note: "The estimate is for reference; your advisor will confirm price and availability.", wa: "Message us on WhatsApp" },
+  es: { subject: "Travel Puzzle / Solicitud de cotización", title: "Recibimos tu solicitud", lead: "Sigue por WhatsApp con tu folio: Mila, nuestra asistente virtual, te da seguimiento ahí.", folio: "Folio", trip: "Viaje", when: "Fecha", option: "Opción", pax: "Personas", est: "Estimado", note: "El estimado es informativo; tu asesor te confirma precio y disponibilidad.", wa: "Seguir por WhatsApp con Mila" },
+  en: { subject: "Travel Puzzle / Quote request", title: "We received your request", lead: "Continue on WhatsApp with your reference: Mila, our virtual assistant, will follow up there.", folio: "Reference", trip: "Trip", when: "Date", option: "Option", pax: "Travelers", est: "Estimate", note: "The estimate is for reference; your advisor will confirm price and availability.", wa: "Continue on WhatsApp with Mila" },
 };
 
 export function buildRequestCustomerEmail(s: RequestSummary, lang: string) {
