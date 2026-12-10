@@ -115,3 +115,17 @@ describe("REQ-11161: la matriz prueba el LanguageCode y el Currency de la reserv
     expect(script).toMatch(/process\.argv\[6\]/);
   });
 });
+
+describe("REQ-11161: la matriz prueba QuotationDate y TourLanguage", () => {
+  it("REQ-11161: sin cotización no manda QuotationDate e idioma del tour 2; con ellos los lleva a cada caso", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    const sin = makeBookingPayload(planMatriz(base)[0].input).tours[0];
+    expect(sin.quotationDate).toBeUndefined();
+    expect(sin.tourLanguage).toBe(2);
+    const con = makeBookingPayload(planMatriz({ ...base, tipo: 0, cotizacion: "2026-12-10", idiomaTour: 0 })[0].input).tours[0];
+    expect(con).toMatchObject({ type: 0, quotationDate: "2026-12-10", tourLanguage: 0 });
+    const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
+    expect(wf).toMatch(/\^\(hoy\|no\)\$/);
+    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR"/);
+  });
+});

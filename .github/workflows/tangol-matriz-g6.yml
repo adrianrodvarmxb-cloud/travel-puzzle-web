@@ -24,6 +24,14 @@ on:
         description: "Currency de la reserva (USD o el número 0-3). REQ-11161"
         required: false
         default: "USD"
+      cotizacion:
+        description: "QuotationDate: hoy (fecha de hoy) o no (vacía). REQ-11161"
+        required: false
+        default: "no"
+      idiomaTour:
+        description: "TourLanguage (0 A_CONFIRMAR, 2 ESP, 3 ENG…). REQ-11161"
+        required: false
+        default: "2"
 permissions:
   contents: read
 jobs:
@@ -50,11 +58,15 @@ jobs:
           OPCION: ${{ inputs.opcion }}
           IDIOMA: ${{ inputs.idioma }}
           MONEDA: ${{ inputs.moneda }}
+          COTIZACION: ${{ inputs.cotizacion }}
+          IDIOMA_TOUR: ${{ inputs.idiomaTour }}
         run: |
           [[ "$TOUR" =~ ^[0-9]+$ ]] || { echo "::error::tour no es un número"; exit 1; }
           [[ "$TIPO" =~ ^[0-4]$ ]] || { echo "::error::tipo debe ser 0-4"; exit 1; }
           [[ "$OPCION" =~ ^(codigo|ambos)$ ]] || { echo "::error::opcion debe ser codigo o ambos"; exit 1; }
           [[ "$IDIOMA" =~ ^[A-Za-z0-9]{1,10}$ ]] || { echo "::error::idioma inválido"; exit 1; }
           [[ "$MONEDA" =~ ^[A-Za-z0-9]{1,10}$ ]] || { echo "::error::moneda inválida"; exit 1; }
-          npx tsx src/scripts/tangol-matriz-g6.ts "$TOUR" "$TIPO" "$OPCION" "$IDIOMA" "$MONEDA" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$COTIZACION" =~ ^(hoy|no)$ ]] || { echo "::error::cotizacion debe ser hoy o no"; exit 1; }
+          [[ "$IDIOMA_TOUR" =~ ^[0-6]$ ]] || { echo "::error::idiomaTour debe ser 0-6"; exit 1; }
+          npx tsx src/scripts/tangol-matriz-g6.ts "$TOUR" "$TIPO" "$OPCION" "$IDIOMA" "$MONEDA" "$COTIZACION" "$IDIOMA_TOUR" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"
