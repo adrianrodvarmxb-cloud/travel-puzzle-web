@@ -67,17 +67,20 @@ Sin folios abiertos.
 |---|---|---|---|---|
 | REQ-10787 | PENDIENTE | — | PENDIENTE (el estado no dice qué falta) | Decisión, firma u OK del PO · agente |
 | REQ-10951 | PENDIENTE (camino autorizado el 26-11-2026; falta la preview con la bandera encendida y las capturas) | `CART_ADD_ENABLED`=false, `CART_PAYMENTS_ENABLED`=true | ver «Estado» | Falta publicar (PR, humo o merge) · agente / PO (OK visual) |
-| REQ-11163 | EN CURSO (PR 1 de 4, 10-12: reglas puras `src/cart/lib/server-store.ts` con 10 pruebas verdes; faltan migración, repositorio y ruta, y la l… | — | ver «Estado» | Carga de datos o migración · agente (Fable) |
+| REQ-11163 | EN CURSO | — | EN CURSO (el estado no dice qué falta) | A medias (el estado no dice qué falta) · agente (Fable) |
 
-### Ola 11 · Mila en la ficha y recorrido de Mila · 0 abiertas de 5
-
-Sin folios abiertos.
-
-### Ola 12 · Opciones, adicionales y filtros · 1 abiertas de 13
+### Ola 11 · Mila en la ficha y recorrido de Mila · 1 abiertas de 6
 
 | Folio | Estado | Bandera | Qué falta | Quién la bloquea |
 |---|---|---|---|---|
-| REQ-10944 | EN CURSO (2-12-2026, constructora Fable): migración `migrations/0036_tour_option.sql` en main (#785) con `src/tangol/migration-0036.test.ts… | `FICHA_ADDONS_ENABLED`=true, `TANGOL_OPTIONS_TABLE_ON`=no está en wrangler.jsonc | ver «Estado» | Decisión, firma u OK del PO · agente / PO |
+| REQ-10806 | PENDIENTE | — | sin código en este repo: es un PR en zoefel-mila con el mensaje §N y conversaciones de prueba (ranura Fable, ola 11) y, para el número real, la firma del PO en el momento. | Decisión, firma u OK del PO · agente |
+
+### Ola 12 · Opciones, adicionales y filtros · 2 abiertas de 12
+
+| Folio | Estado | Bandera | Qué falta | Quién la bloquea |
+|---|---|---|---|---|
+| REQ-10944 | EN CURSO (2-12-2026, constructora Fable): migración `migrations/0036_tour_option.sql` en main (#785) con `src/tangol/migration-0036.test.ts… | `FICHA_ADDONS_ENABLED`=false, `TANGOL_OPTIONS_TABLE_ON`=no está en wrangler.jsonc | ver «Estado» | Decisión, firma u OK del PO · agente / PO |
+| REQ-11171 | EN CURSO (imports listos y validados con el esquema: 296 viajes, 0 errores; falta la escritura en producción tras el merge) | `FICHA_ADDONS_ENABLED`=false | ver «Estado» | Falta publicar (PR, humo o merge) · agente |
 
 ### Ola 13 · Cobro · 1 abiertas de 2
 
