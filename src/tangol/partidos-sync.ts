@@ -11,12 +11,12 @@
  */
 import type { TranslationRow } from "@/catalog/lib/tour-rows";
 import type { ExistingCity } from "./lib/cities";
-import { lugarDePartido, ocultarPartidosNoVistosSql, planPartidos, type Partido, type PartidosPlan } from "./lib/partidos";
+import { diagnosticoEntradas, lugarDePartido, ocultarPartidosNoVistosSql, planPartidos, type Partido, type PartidosPlan, type RevisionCrudo } from "./lib/partidos";
 import { ownCityPath } from "./lib/sync-plan";
 import type { TangolTourRow } from "./lib/tour-rows";
 
 export interface PartidosApi {
-  getAvailableGamesAndTickets(p: { languageCode: string; currency: string }): Promise<{ items: Partido[]; discarded: number }>;
+  getAvailableGamesAndTickets(p: { languageCode: string; currency: string }): Promise<{ items: Partido[]; discarded: number; revision?: RevisionCrudo }>;
 }
 
 export interface PartidosRepo {
@@ -47,6 +47,9 @@ export interface PartidosSyncReport {
   /** SQL que oculta lo no visto; null en ensayo, con error o sin partidos. Lo agrega el script al archivo del sync. */
   ocultarSql: string | null;
   error: string | null;
+  /** REQ-11172: qué trajo Tangol y por qué las entradas no se ofrecen (conteos y nombres de campos; sin precios, neto ni comisión). */
+  revision: RevisionCrudo | null;
+  diagnostico: ReturnType<typeof diagnosticoEntradas> | null;
 }
 
 /** Moneda y código de idioma que se le piden a Tangol; los mismos que las tarifas de los tours (REQ-10510). */
@@ -56,7 +59,7 @@ export const PARTIDOS_CURRENCY = "USD";
 // REQ-11172
 export async function runPartidosStep(deps: PartidosSyncDeps): Promise<PartidosSyncReport> {
   const { api, repo, ciudadesConTangol, now, ensayo = true, languageCode = PARTIDOS_LANGUAGE, currency = PARTIDOS_CURRENCY } = deps;
-  const base: PartidosSyncReport = { ensayo, invalidos: 0, conteo: null, descartados: [], monedas: {}, ocultarSql: null, error: null };
+  const base: PartidosSyncReport = { ensayo, invalidos: 0, conteo: null, descartados: [], monedas: {}, ocultarSql: null, error: null, revision: null, diagnostico: null };
 
   let lista: Awaited<ReturnType<PartidosApi["getAvailableGamesAndTickets"]>>;
   try {
@@ -78,7 +81,10 @@ export async function runPartidosStep(deps: PartidosSyncDeps): Promise<PartidosS
   const monedas: Record<string, number> = {};
   for (const r of plan.rows) monedas[r.tour.priceCurrency ?? "sin-moneda"] = (monedas[r.tour.priceCurrency ?? "sin-moneda"] ?? 0) + 1;
 
-  const report: PartidosSyncReport = { ...base, invalidos: lista.discarded, conteo: plan.conteo, descartados: plan.descartados.slice(0, 20), monedas };
+  const report: PartidosSyncReport = {
+    ...base, invalidos: lista.discarded, conteo: plan.conteo, descartados: plan.descartados.slice(0, 20), monedas,
+    revision: lista.revision ?? null, diagnostico: diagnosticoEntradas(lista.items),
+  };
   if (ensayo || lista.items.length === 0) return report;
 
   if (plan.rows.length) await repo.upsertTours(plan.rows);
@@ -97,4 +103,16 @@ export function formatPartidosReport(r: PartidosSyncReport): string {
     .join(", ");
   const monedas = Object.entries(r.monedas).map(([m, n]) => `${m} ${n}`).join(", ");
   return `Partidos (${r.ensayo ? "ensayo" : "escritura"}): recibidos ${c.recibidos}, ${r.ensayo ? "se escribirían" : "escritos"} ${c.escritos}${motivos ? `; descartados: ${motivos}` : ""}${r.invalidos ? `; inválidos ${r.invalidos}` : ""}${monedas ? `; monedas: ${monedas}` : ""}.`;
+}
+
+/** Segunda línea del resumen: por qué no se ofrecen las entradas (para afinar la regla con datos reales). */
+// REQ-11172
+export function formatDiagnosticoPartidos(r: PartidosSyncReport): string | null {
+  if (!r.diagnostico) return null;
+  const d = r.diagnostico;
+  const v = r.revision;
+  const crudo = v
+    ? ` · crudo: ${v.entradasCrudas} entradas, ${v.entradasInvalidas} inválidas${Object.keys(v.camposInvalidos).length ? ` (${Object.entries(v.camposInvalidos).map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}; campos de partido: ${v.llavesPartido.join(", ") || "—"}; campos de entrada: ${v.llavesEntrada.join(", ") || "—"}`
+    : "";
+  return `Partidos, entradas: ${JSON.stringify(d)}${crudo}`;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { formatPartidosReport, runPartidosStep, type PartidosApi, type PartidosRepo } from "./partidos-sync";
+import { formatDiagnosticoPartidos, formatPartidosReport, runPartidosStep, type PartidosApi, type PartidosRepo } from "./partidos-sync";
 import { parsePartidos } from "./lib/partidos";
 
 const partido = (Id: number, over: Record<string, unknown> = {}) => ({
@@ -46,5 +46,21 @@ describe("paso de partidos del sync de Tangol", () => {
   it("REQ-3404: el reporte del workflow no lleva precios, neto ni comisión", async () => {
     const rep = await runPartidosStep({ api: api([partido(1)]), repo: repo(), ciudadesConTangol: new Set([3435910]), now });
     expect(JSON.stringify(rep)).not.toMatch(/Neto|Comision|"100"|: ?100\b/);
+  });
+});
+
+describe("diagnóstico de entradas con datos reales", () => {
+  it("REQ-11172: cuenta por qué no se ofrecen las entradas y qué campos trajo Tangol, sin precios, neto ni comisión", async () => {
+    const body = [
+      partido(1, { ListDispo: [] }),
+      partido(2, { ListDispo: [{ DispoId: 21, Precio: 0, Moneda: "USD", Neto: 9, Comision: 1, Capacidad: null, Activo: "N" }, { DispoId: "x", Precio: 5 }] }),
+    ];
+    const rep = await runPartidosStep({ api: api(body), repo: repo(), ciudadesConTangol: new Set([3435910]), now });
+    expect(rep.diagnostico).toMatchObject({ partidosSinEntradas: 1, entradas: 1, ofrecibles: 0, inactivas: 1, sinPrecio: 1, capacidadNula: 1, activo: { N: 1 } });
+    expect(rep.revision).toMatchObject({ entradasCrudas: 2, entradasInvalidas: 1, camposInvalidos: { DispoId: 1 } });
+    expect(rep.revision?.llavesEntrada).toEqual(["Activo", "Capacidad", "DispoId", "Moneda", "Precio"]);
+    const linea = formatDiagnosticoPartidos(rep) ?? "";
+    expect(linea).toContain("campos de entrada: Activo, Capacidad, DispoId, Moneda, Precio");
+    expect(linea).not.toMatch(/Neto|Comision/);
   });
 });

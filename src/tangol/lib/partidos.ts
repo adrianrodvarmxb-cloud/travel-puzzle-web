@@ -94,10 +94,14 @@ export function listaDePartidos(body: unknown): unknown[] {
 
 /** Valida partido por partido: uno malo se descarta y se cuenta (regla 8); una entrada mala se descarta sola. */
 // REQ-11172, REQ-3404
-export function parsePartidos(body: unknown): { items: Partido[]; discarded: number } {
+export function parsePartidos(body: unknown): { items: Partido[]; discarded: number; revision: RevisionCrudo } {
   const items: Partido[] = [];
   let discarded = 0;
+  const revision: RevisionCrudo = { entradasCrudas: 0, entradasInvalidas: 0, camposInvalidos: {}, llavesPartido: [], llavesEntrada: [] };
+  const llavesP = new Set<string>();
+  const llavesE = new Set<string>();
   for (const raw of listaDePartidos(body)) {
+    if (raw && typeof raw === "object") for (const k of Object.keys(raw)) llavesP.add(k);
     const r = webPartidoSchema.safeParse(raw);
     if (!r.success) {
       discarded++;
@@ -106,12 +110,56 @@ export function parsePartidos(body: unknown): { items: Partido[]; discarded: num
     const { ListDispo, ...rest } = r.data;
     const entradas: PartidoDispo[] = [];
     for (const d of ListDispo ?? []) {
+      revision.entradasCrudas++;
+      if (d && typeof d === "object") for (const k of Object.keys(d)) llavesE.add(k);
       const e = partidoDispoSchema.safeParse(d);
       if (e.success) entradas.push(e.data);
+      else {
+        revision.entradasInvalidas++;
+        for (const issue of e.error.issues) {
+          const campo = String(issue.path[0] ?? "?");
+          revision.camposInvalidos[campo] = (revision.camposInvalidos[campo] ?? 0) + 1;
+        }
+      }
     }
     items.push({ ...rest, entradas });
   }
-  return { items, discarded };
+  // REQ-3404: solo NOMBRES de campos y nunca los del neto o la comisión.
+  const publicas = (s: Set<string>) => [...s].filter((k) => !/neto|comision|commission|nett/i.test(k)).sort();
+  revision.llavesPartido = publicas(llavesP);
+  revision.llavesEntrada = publicas(llavesE);
+  return { items, discarded, revision };
+}
+
+/** REQ-11172: qué trajo la respuesta cruda, sin valores: cuántas entradas, cuántas inválidas, por qué campo, y los nombres de los campos. */
+export interface RevisionCrudo {
+  entradasCrudas: number;
+  entradasInvalidas: number;
+  camposInvalidos: Record<string, number>;
+  llavesPartido: string[];
+  llavesEntrada: string[];
+}
+
+/** Por qué las entradas válidas no se ofrecen (conteos, sin precios): para afinar la regla con datos reales. */
+// REQ-11172
+export function diagnosticoEntradas(partidos: readonly Pick<Partido, "entradas">[]): Record<string, number | Record<string, number>> {
+  let sinEntradas = 0, entradas = 0, inactivas = 0, sinPrecio = 0, sinLugares = 0, capacidadNula = 0, ofrecibles = 0;
+  const activo: Record<string, number> = {};
+  const monedas: Record<string, number> = {};
+  for (const p of partidos) {
+    if (!p.entradas.length) sinEntradas++;
+    for (const e of p.entradas) {
+      entradas++;
+      activo[e.Activo ?? "(vacío)"] = (activo[e.Activo ?? "(vacío)"] ?? 0) + 1;
+      monedas[e.Moneda ?? "(vacío)"] = (monedas[e.Moneda ?? "(vacío)"] ?? 0) + 1;
+      if (!siTangol(e.Activo)) inactivas++;
+      if (!((e.Precio ?? 0) > 0)) sinPrecio++;
+      if (e.Capacidad === null) capacidadNula++;
+      else if (e.Capacidad <= 0) sinLugares++;
+    }
+    ofrecibles += entradasDisponibles(p).length;
+  }
+  return { partidosSinEntradas: sinEntradas, entradas, ofrecibles, inactivas, sinPrecio, sinLugares, capacidadNula, activo, monedas };
 }
 
 const NO = /^(n|no|0|false|f|inactivo)$/i;
