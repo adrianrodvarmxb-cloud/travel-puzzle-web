@@ -1,6 +1,6 @@
 'use client';
 import { PolicyLink } from './PolicyLink';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { tripCopy } from '@/trips/lib/copy';
 import { availableTimes, estimateFor } from '@/trips/lib/request';
@@ -31,6 +31,10 @@ interface Props {
     bookNote?: string;
     /** REQ-150: fecha y personas que manda el agente de WhatsApp en la liga (?fecha=&adultos=&ninos=). Opcional. */
     prellenado?: { fecha?: string; adultos?: number; ninos?: number };
+    /** REQ-11147: fecha elegida en el calendario de la ficha; al cambiar, llena el campo «Fecha». Opcional. */
+    fechaElegida?: string | null;
+    /** REQ-11147: avisa cuando la persona cambia la fecha en el campo, para marcarla en el calendario. Opcional. */
+    onFechaCambia?: (fecha: string) => void;
 }
 
 const field = 'w-full rounded-xl border border-white/15 bg-[#0A1330] px-3.5 py-2.5 text-sm text-white placeholder:text-[#5F73AD] focus:border-[#008DFF] focus:outline-none';
@@ -43,6 +47,8 @@ export function TripRequestForm(p: Props) {
     const router = useRouter();
     const [date, setDate] = useState(p.custom ? '' : p.prellenado?.fecha ?? '');
     const [time, setTime] = useState('');
+    // REQ-11147: un clic en el calendario llena la fecha (y borra el horario elegido para otra fecha).
+    useEffect(() => { if (p.fechaElegida && !p.custom) { setDate(p.fechaElegida); setTime(''); } }, [p.fechaElegida, p.custom]);
     const [optionId, setOptionId] = useState(p.options[0]?.id ?? '');
     const [pax, setPax] = useState({ adults: p.prellenado?.adultos ?? 2, children: p.prellenado?.ninos ?? 0, infants: 0 });
     const [ages, setAges] = useState<number[]>(() => Array.from({ length: p.prellenado?.ninos ?? 0 }, () => 7));
@@ -99,7 +105,7 @@ export function TripRequestForm(p: Props) {
             ) : (
                 <>
                     <label className="block"><span className={label}>{c.date}</span>
-                        <input type="date" required value={date} min={now.toISOString().slice(0, 10)} onChange={(e) => { setDate(e.target.value); setTime(''); }} className={field} /></label>
+                        <input type="date" required value={date} min={now.toISOString().slice(0, 10)} onChange={(e) => { setDate(e.target.value); setTime(''); p.onFechaCambia?.(e.target.value); }} className={field} /></label>
                     {date && p.availability.slots.length > 0 && (
                         times.length ? (
                             <div><span className={label}>{c.time}</span>
