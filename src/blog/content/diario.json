@@ -7717,5 +7717,298 @@
         }
       ]
     }
+  },
+  {
+    "slug": "internet-en-china-para-turistas",
+    "pillar": "china",
+    "targetTerm": "internet en china para turistas",
+    "title": "¿Cómo tener internet en China siendo turista: SIM, eSIM y apps bloqueadas?",
+    "summary": "Con pasaporte puedes sacar una SIM china, hay eSIM en algunas compañías y varias apps de Occidente están bloqueadas. Lo que dicen las fuentes oficiales.",
+    "draft": false,
+    "publishedAt": "2026-12-10",
+    "author": "claudia",
+    "categoria": "viajes",
+    "origen": "agente-diario",
+    "mix": "pago",
+    "tema": {
+      "tipo": "calendario",
+      "clusterId": "CN-06",
+      "fuentes": []
+    },
+    "enBreve": "Sí puedes tener internet en China, pero no igual que en México. El [Reino Unido](https://www.gov.uk/foreign-travel-advice/china/safety-and-security) indica que Google, Facebook, YouTube y X están bloqueados de forma permanente. Para conectarte, la [guía del Ministerio de Comercio de China (19 ene 2026)](https://www.enghunan.gov.cn/hneng/Services/QuickLinks/QA/202601/t20260119_33679943.html) dice que puedes sacar una SIM con tu pasaporte en China Telecom, China Mobile o China Unicom, y que algunas ofrecen eSIM. Instala antes las apps que vas a usar.",
+    "entrada": "Llegar a China y descubrir que tus mapas o tu correo no abren es un mal arranque. Aquí juntamos lo que dicen fuentes oficiales sobre la SIM local, la eSIM y las apps que no funcionan, para que salgas con el teléfono listo. Es parte de la guía [Viajar a China desde México](/blog/china); cuando tengas fechas, mira los [viajes a China](/destinos/cn).",
+    "sections": [
+      {
+        "h2": "¿Funcionan Google, WhatsApp y mis redes en China?",
+        "answer": "No todas: según el [gobierno del Reino Unido](https://www.gov.uk/foreign-travel-advice/china/safety-and-security), las autoridades chinas controlan el acceso a internet y Google, Facebook, YouTube y X están bloqueados de forma permanente.",
+        "body": [
+          "El [gobierno de Canadá (actualizado el 7 dic 2026)](https://travel.gc.ca/destinations/china) agrega que China bloquea varios sitios, redes sociales, buscadores y servicios en línea dentro de su territorio. El [Reino Unido](https://www.gov.uk/foreign-travel-advice/china/safety-and-security) advierte que otros sitios pueden bloquearse a veces y que el acceso puede limitarse en fechas políticas clave."
+        ]
+      },
+      {
+        "h2": "¿Puedo comprar una SIM china con mi pasaporte?",
+        "answer": "Sí: la [guía del Ministerio de Comercio de China (19 ene 2026)](https://www.enghunan.gov.cn/hneng/Services/QuickLinks/QA/202601/t20260119_33679943.html) indica que los extranjeros pueden llevar su pasaporte a las oficinas de China Telecom, China Mobile o China Unicom para sacar una SIM y activar el servicio.",
+        "body": [
+          "En Pekín, la [guía del gobierno municipal](https://english.beijing.gov.cn/quickguideservices/purchasingsimcards/) dice que con un pasaporte vigente se pueden pedir hasta cinco SIM, cada una con su número, sin cargo por el trámite; el plan se paga según la tarifa de cada compañía.",
+          "Esa misma [guía de Pekín](https://english.beijing.gov.cn/quickguideservices/purchasingsimcards/) recomienda ir a una oficina propia de la compañía, llamar antes para confirmar que atienden a extranjeros y llevar una app de traducción. Las oficinas suelen abrir de 8:30 a 20:00, aunque el horario cambia."
+        ]
+      },
+      {
+        "h2": "¿Se puede recoger la SIM al llegar al aeropuerto de Pekín?",
+        "answer": "Sí: el [gobierno de Pekín](https://english.beijing.gov.cn/specials/beijingservice/pek/sim/) explica que puedes pedir la SIM en línea y recogerla en el mostrador «Beijing Service» del aeropuerto, o tramitarla ahí mismo.",
+        "body": [
+          "Según la [guía de Pekín](https://english.beijing.gov.cn/quickguideservices/purchasingsimcards/), la SIM de China Mobile se recoge en el aeropuerto internacional Capital y la de China Unicom en el aeropuerto Daxing. Con un número local, dice el [gobierno de Pekín](https://english.beijing.gov.cn/specials/beijingservice/pek/sim/), puedes usar apps de transporte, comida a domicilio, boletos de parques y pagos electrónicos."
+        ]
+      },
+      {
+        "h2": "¿Hay eSIM en China y cuántos datos necesito?",
+        "answer": "Algunas compañías ofrecen eSIM, según la [guía del Ministerio de Comercio de China (19 ene 2026)](https://www.enghunan.gov.cn/hneng/Services/QuickLinks/QA/202601/t20260119_33679943.html); confirma con la compañía antes de contratar.",
+        "body": [
+          "Esa [guía del Ministerio de Comercio](https://www.enghunan.gov.cn/hneng/Services/QuickLinks/QA/202601/t20260119_33679943.html) explica que los planes suelen incluir minutos y datos con un tope, y que si el tope es bajo el acceso a internet puede suspenderse. Si usas mucho el mapa, la traducción y el pago con el teléfono, pide un plan con más datos."
+        ]
+      },
+      {
+        "h2": "¿Qué cuidar al usar el teléfono en China?",
+        "answer": "La privacidad: el [gobierno de Canadá (7 dic 2026)](https://travel.gc.ca/destinations/china) advierte que tus comunicaciones pueden ser vigiladas y que en la frontera pueden revisar el contenido de tus dispositivos.",
+        "body": [
+          "El [Reino Unido](https://www.gov.uk/foreign-travel-advice/china/safety-and-security) señala que los productos y servicios en línea, como las VPN, necesitan licencia del gobierno chino. [Canadá](https://travel.gc.ca/destinations/china) pide cuidado con los códigos QR de fuentes no oficiales, porque las estafas por teléfono son comunes.",
+          "El teléfono también es tu cartera: el [Reino Unido](https://www.gov.uk/foreign-travel-advice/china/safety-and-security) dice que pagar con WeChat o Alipay es casi universal. Si aún no lo resuelves, revisa [cómo pagar en China siendo turista](/blog/china/como-pagar-en-china-siendo-turista)."
+        ]
+      },
+      {
+        "h2": "¿Qué viajes a China puedes ver antes de salir?",
+        "answer": "En el catálogo de Travel Puzzle hay circuitos como [«China: Beijing Solo 4 días»](/destinos/cn/pekin/china-beijing-solo-4-dias-fch-cn-c04-004) (4 días, desde USD $546 por persona) y [«China: Beijing-Shanghai 6 días»](/destinos/cn/pekin/china-beijing-shanghai-6-dias-fch-cn-c06-009) (6 días, desde USD $1,050 por persona).",
+        "body": [
+          "Lo que incluye cada circuito y sus fechas están en su ficha. Para ver visitas guiadas y excursiones de un día, abre [Pekín](/destinos/cn/pekin) y [Shanghái](/destinos/cn/shanghai)."
+        ]
+      }
+    ],
+    "datos": [
+      {
+        "text": "Con un pasaporte vigente se pueden pedir hasta cinco SIM en Pekín, cada una con un número distinto.",
+        "source": {
+          "label": "Gobierno de Pekín",
+          "url": "https://english.beijing.gov.cn/quickguideservices/purchasingsimcards/"
+        },
+        "checkedAt": "2026-12-10"
+      },
+      {
+        "text": "Google, Facebook, YouTube y X están bloqueados de forma permanente en China continental.",
+        "source": {
+          "label": "Gobierno del Reino Unido",
+          "url": "https://www.gov.uk/foreign-travel-advice/china/safety-and-security"
+        },
+        "checkedAt": "2026-12-10"
+      },
+      {
+        "text": "Algunas compañías telefónicas de China ofrecen eSIM; conviene confirmarlo con la compañía antes de contratar.",
+        "source": {
+          "label": "Ministerio de Comercio de China",
+          "url": "https://www.enghunan.gov.cn/hneng/Services/QuickLinks/QA/202601/t20260119_33679943.html"
+        },
+        "checkedAt": "2026-12-10"
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 10 de diciembre de 2026) y del catálogo del sitio. La guía de SIM del gobierno de Pekín no muestra fecha de publicación.",
+    "visual": {
+      "kind": "tabla",
+      "caption": "Formas de conectarte en China y lo que dicen las fuentes. Fuente: Gobierno de Pekín y Ministerio de Comercio de China.",
+      "head": [
+        "Opción",
+        "Qué dicen las fuentes"
+      ],
+      "rows": [
+        [
+          "SIM en oficina de la compañía",
+          "Con pasaporte; hasta cinco SIM por persona en Pekín, sin cargo por el trámite"
+        ],
+        [
+          "SIM en el aeropuerto de Pekín",
+          "Se pide en línea y se recoge en el mostrador «Beijing Service»"
+        ],
+        [
+          "eSIM",
+          "Algunas compañías la ofrecen; confirma antes de contratar"
+        ]
+      ],
+      "source": {
+        "label": "Gobierno de Pekín",
+        "url": "https://english.beijing.gov.cn/quickguideservices/purchasingsimcards/"
+      }
+    },
+    "cta": {
+      "kind": "comercial",
+      "label": "Ver viajes a China"
+    },
+    "cover": {
+      "src": "/blog/img/internet-en-china-para-turistas/portada-pekin-noche",
+      "alt": "Calle de restaurantes iluminada de noche en Pekín, con gente caminando frente a los locales",
+      "credit": "Foto: ran liwen / Unsplash",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "origen": {
+        "banco": "unsplash",
+        "id": "QvnUxeDCIeU",
+        "pagina": "https://unsplash.com/photos/a-group-of-people-walking-down-a-street-at-night-QvnUxeDCIeU",
+        "autor": "ran liwen",
+        "descarga": "https://images.unsplash.com/photo-1694429808129-ac535996bb9e"
+      }
+    },
+    "imagenes": [
+      {
+        "formato": "columna",
+        "despues": 0,
+        "pie": "El teléfono es mapa, traductor y cartera en China: conviene llegar con él listo.",
+        "fotos": [
+          {
+            "src": "/blog/img/internet-en-china-para-turistas/telefono-chongqing",
+            "alt": "Joven mirando su teléfono dentro de un local en Chongqing",
+            "credit": "Foto: Owen Winkel / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "5bekMv8dsiM",
+              "pagina": "https://unsplash.com/photos/man-using-smartphone-indoors-5bekMv8dsiM",
+              "autor": "Owen Winkel",
+              "descarga": "https://images.unsplash.com/photo-1575295126001-2b4a7190c57f"
+            }
+          }
+        ]
+      },
+      {
+        "formato": "columna",
+        "despues": 3,
+        "pie": "Faroles en una zona de restaurantes de Pekín.",
+        "fotos": [
+          {
+            "src": "/blog/img/internet-en-china-para-turistas/faroles-pekin",
+            "alt": "Faroles rojos encendidos colgados sobre una calle de noche en Pekín",
+            "credit": "Foto: Elvir K / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "0y6Y56Pw6DA",
+              "pagina": "https://unsplash.com/photos/orange-paper-lanterns-during-night-time-0y6Y56Pw6DA",
+              "autor": "Elvir K",
+              "descarga": "https://images.unsplash.com/photo-1517009832553-cfcd067adf81"
+            }
+          }
+        ]
+      }
+    ],
+    "en": {
+      "targetTerm": "internet in china for tourists",
+      "title": "How to get internet in China as a tourist: SIM, eSIM and blocked apps?",
+      "summary": "With a passport you can get a Chinese SIM, some carriers offer eSIM and several Western apps are blocked. What the official sources say.",
+      "enBreve": "Yes, you can get online in China, but not the way you do in Mexico. The [United Kingdom](https://www.gov.uk/foreign-travel-advice/china/safety-and-security) says Google, Facebook, YouTube and X are permanently blocked. To connect, the [Chinese Ministry of Commerce guide (19 Jan 2026)](https://www.enghunan.gov.cn/hneng/Services/QuickLinks/QA/202601/t20260119_33679943.html) says you can get a SIM with your passport at China Telecom, China Mobile or China Unicom, and that some offer eSIM. Install the apps you need before you go.",
+      "entrada": "Landing in China and finding that your maps or email won't open is a bad start. Here we gather what official sources say about local SIMs, eSIMs and the apps that don't work, so you leave with your phone ready. It is part of the guide [Traveling to China from Mexico](/blog/china); once you have dates, see the [trips to China](/destinos/cn).",
+      "sections": [
+        {
+          "h2": "Do Google, WhatsApp and my social networks work in China?",
+          "answer": "Not all of them: according to the [UK government](https://www.gov.uk/foreign-travel-advice/china/safety-and-security), Chinese authorities control internet access and Google, Facebook, YouTube and X are permanently blocked.",
+          "body": [
+            "The [Government of Canada (updated 7 Dec 2026)](https://travel.gc.ca/destinations/china) adds that China blocks several websites, social networks, search engines and online services within its territory. The [United Kingdom](https://www.gov.uk/foreign-travel-advice/china/safety-and-security) warns that other sites may sometimes be blocked and that access can be limited around key political dates."
+          ]
+        },
+        {
+          "h2": "Can I buy a Chinese SIM with my passport?",
+          "answer": "Yes: the [Chinese Ministry of Commerce guide (19 Jan 2026)](https://www.enghunan.gov.cn/hneng/Services/QuickLinks/QA/202601/t20260119_33679943.html) says foreigners can take their passport to China Telecom, China Mobile or China Unicom offices to get a SIM and activate service.",
+          "body": [
+            "In Beijing, the [city government guide](https://english.beijing.gov.cn/quickguideservices/purchasingsimcards/) says anyone with a valid passport can apply for up to five SIMs, each with its own number, with no processing fee; the plan is charged at each carrier's rates.",
+            "That same [Beijing guide](https://english.beijing.gov.cn/quickguideservices/purchasingsimcards/) recommends going to a carrier-run office, calling ahead to confirm they serve foreigners and having a translation app. Offices usually open from 8:30 to 20:00, though hours vary."
+          ]
+        },
+        {
+          "h2": "Can I pick up a SIM when I land at a Beijing airport?",
+          "answer": "Yes: the [Beijing government](https://english.beijing.gov.cn/specials/beijingservice/pek/sim/) explains that you can apply for the SIM online and collect it at the «Beijing Service» airport counter, or apply right there.",
+          "body": [
+            "According to the [Beijing guide](https://english.beijing.gov.cn/quickguideservices/purchasingsimcards/), China Mobile SIMs are collected at Beijing Capital International Airport and China Unicom SIMs at Daxing airport. With a local number, says the [Beijing government](https://english.beijing.gov.cn/specials/beijingservice/pek/sim/), you can use ride-hailing, food delivery, park ticket and electronic payment apps."
+          ]
+        },
+        {
+          "h2": "Is there eSIM in China and how much data do I need?",
+          "answer": "Some carriers offer eSIM, according to the [Chinese Ministry of Commerce guide (19 Jan 2026)](https://www.enghunan.gov.cn/hneng/Services/QuickLinks/QA/202601/t20260119_33679943.html); confirm with the carrier before you sign up.",
+          "body": [
+            "That [Ministry of Commerce guide](https://www.enghunan.gov.cn/hneng/Services/QuickLinks/QA/202601/t20260119_33679943.html) explains that plans usually include minutes and data with a cap, and that internet access may be suspended if the cap is low. If you rely on maps, translation and phone payments, ask for a plan with more data."
+          ]
+        },
+        {
+          "h2": "What should I watch out for when using my phone in China?",
+          "answer": "Privacy: the [Government of Canada (7 Dec 2026)](https://travel.gc.ca/destinations/china) warns that your communications may be monitored and that border officials may review the content of your devices.",
+          "body": [
+            "The [United Kingdom](https://www.gov.uk/foreign-travel-advice/china/safety-and-security) notes that online products and services, such as VPNs, need a license from the Chinese government. [Canada](https://travel.gc.ca/destinations/china) advises care with QR codes from unofficial sources, because phone scams are common.",
+            "Your phone is also your wallet: the [United Kingdom](https://www.gov.uk/foreign-travel-advice/china/safety-and-security) says paying with WeChat or Alipay is almost universal. If you haven't sorted it out yet, see [how to pay in China as a tourist](/blog/china/como-pagar-en-china-siendo-turista)."
+          ]
+        },
+        {
+          "h2": "What trips to China can you look at before leaving?",
+          "answer": "The Travel Puzzle catalog has tours such as [«China: Beijing Solo 4 días»](/destinos/cn/pekin/china-beijing-solo-4-dias-fch-cn-c04-004) (4 days, from USD $546 per person) and [«China: Beijing-Shanghai 6 días»](/destinos/cn/pekin/china-beijing-shanghai-6-dias-fch-cn-c06-009) (6 days, from USD $1,050 per person).",
+          "body": [
+            "What each tour includes and its dates are on its listing. To see guided visits and day trips, open [Beijing](/destinos/cn/pekin) and [Shanghai](/destinos/cn/shanghai)."
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "With a valid passport you can apply for up to five SIMs in Beijing, each with a different number."
+        },
+        {
+          "text": "Google, Facebook, YouTube and X are permanently blocked in mainland China."
+        },
+        {
+          "text": "Some Chinese carriers offer eSIM; it is worth confirming with the carrier before you sign up."
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 10 December 2026) and the site's catalog. The Beijing government SIM guide shows no publication date.",
+      "visual": {
+        "caption": "Ways to get connected in China and what the sources say. Source: Beijing government and Chinese Ministry of Commerce.",
+        "head": [
+          "Option",
+          "What the sources say"
+        ],
+        "rows": [
+          [
+            "SIM at a carrier office",
+            "With a passport; up to five SIMs per person in Beijing, no processing fee"
+          ],
+          [
+            "SIM at a Beijing airport",
+            "Apply online and collect at the «Beijing Service» counter"
+          ],
+          [
+            "eSIM",
+            "Some carriers offer it; confirm before you sign up"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "See trips to China"
+      },
+      "cover": {
+        "alt": "Restaurant street lit up at night in Beijing, with people walking past the shops"
+      },
+      "imagenes": [
+        {
+          "pie": "In China your phone is your map, translator and wallet: arrive with it ready.",
+          "alts": [
+            "Young man looking at his phone inside a shop in Chongqing"
+          ]
+        },
+        {
+          "pie": "Lanterns in a Beijing dining district.",
+          "alts": [
+            "Lit red lanterns hanging over a street at night in Beijing"
+          ]
+        }
+      ]
+    }
   }
 ]
