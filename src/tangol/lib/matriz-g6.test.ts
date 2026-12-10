@@ -61,3 +61,36 @@ describe("REQ-11150: el script corre en el runner (sin await de nivel superior)"
     expect(fuera).not.toMatch(/\bawait\b/);
   });
 });
+
+describe("REQ-11160: la matriz prueba el TourType que se le indique", () => {
+  it("REQ-11160: sin tipo deja el de siempre (OPTION=4 en la carga); con tipo 2 (SERVICE) lo lleva a cada caso", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    const sin = planMatriz(base);
+    expect(sin.every((c) => c.input.tour.type === undefined)).toBe(true);
+    expect(makeBookingPayload(sin[0].input).tours[0].type).toBe(4);
+    const con = planMatriz({ ...base, tipo: 2 });
+    expect(con.every((c) => c.input.tour.type === 2)).toBe(true);
+    expect(makeBookingPayload(con[0].input).tours[0].type).toBe(2);
+  });
+  it("REQ-11160: el workflow pide el tipo (0–4, por omisión 4) y el script lo valida antes de mandarlo", async () => {
+    const { readFileSync } = await import("node:fs");
+    const wf = readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
+    expect(wf).toMatch(/tipo:/);
+    expect(wf).toMatch(/default: "4"/);
+    expect(wf).toMatch(/\^\[0-4\]\$/);
+    const script = readFileSync("src/scripts/tangol-matriz-g6.ts", "utf8");
+    expect(script).toMatch(/process\.argv\[3\]/);
+  });
+});
+
+describe("REQ-11160: la matriz puede mandar la opción también en TourOption", () => {
+  it("REQ-11160: con opcion «ambos» TourOption y TourOptionCode llevan el código; por omisión TourOption va vacío", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    expect(makeBookingPayload(planMatriz(base)[0].input).tours[0].tourOption).toBe("");
+    const t = makeBookingPayload(planMatriz({ ...base, tipo: 0, opcion: "ambos" })[0].input).tours[0];
+    expect(t).toMatchObject({ type: 0, tourOption: "OPT1", tourOptionCode: "OPT1" });
+    const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
+    expect(wf).toMatch(/opcion:/);
+    expect(wf).toMatch(/\^\(codigo\|ambos\)\$/);
+  });
+});
