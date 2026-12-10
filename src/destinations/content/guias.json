@@ -11015,5 +11015,404 @@
       ],
       "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 6 December 2026) and the site catalog."
     }
+  },
+  {
+    "pais": "ar",
+    "ciudad": "buenos-aires",
+    "nombre": "Buenos Aires",
+    "targetTerm": "que hacer en buenos aires en tu primer viaje",
+    "titulo": "Guía de Buenos Aires: barrios, visitas y requisitos para tu primer viaje",
+    "publishedAt": "2026-12-10",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Buenos Aires se disfruta por barrios: La Boca, San Telmo, Recoleta, Palermo y el centro político alrededor de Plaza de Mayo, como resume el [sitio oficial de turismo de Argentina](https://www.argentina.travel/novedades/8-lugares-imperdibles-de-buenos-aires). Con pasaporte mexicano no se pide visa para turismo de hasta 90 días, según el [Consulado argentino en México](https://cmexi.cancilleria.gob.ar/es/visa-de-turismo-tourist-visa). El cementerio de la Recoleta ofrece recorridos guiados gratuitos en español, según el [Gobierno de la Ciudad](https://buenosaires.gob.ar/gcaba_historico/visitas-turisticas-al-cementerio-de-la-recoleta).",
+    "sections": [
+      {
+        "h2": "¿Qué barrios ver en un primer viaje?",
+        "answer": "Recoleta, La Boca, San Telmo, Palermo y la zona de Plaza de Mayo son los que propone el [sitio oficial de turismo de Argentina](https://www.argentina.travel/novedades/8-lugares-imperdibles-de-buenos-aires) para conocer la ciudad.",
+        "body": [
+          "En La Boca está Caminito, una calle museo de casas de colores, cerca de la Fundación Proa y de La Bombonera. San Telmo es uno de los barrios más antiguos, con feria de antigüedades los domingos en la Plaza Dorrego. En Plaza de Mayo están la Casa Rosada, la Catedral Metropolitana y el Cabildo, de acuerdo con la misma [guía de Argentina.travel](https://www.argentina.travel/novedades/8-lugares-imperdibles-de-buenos-aires).",
+          "Palermo suma parques, el Jardín Japonés y el Rosedal, y por la noche se llenan sus calles de bares. Puerto Madero queda junto al río y es cómodo para caminar al atardecer."
+        ]
+      },
+      {
+        "h2": "¿Cómo se visita el cementerio de la Recoleta?",
+        "answer": "Abre a visitas turísticas todos los días de 9 a 17 h, y hay recorridos guiados gratuitos en español cada hora desde el acceso principal, según el [Gobierno de la Ciudad de Buenos Aires](https://buenosaires.gob.ar/gcaba_historico/visitas-turisticas-al-cementerio-de-la-recoleta).",
+        "body": [
+          "Entre semana los recorridos salen de 10 a 16 h, y los sábados, domingos y feriados de 9 a 16 h, indica la misma [página del Gobierno de la Ciudad](https://buenosaires.gob.ar/gcaba_historico/visitas-turisticas-al-cementerio-de-la-recoleta). Ahí está la tumba de Eva Perón, y muy cerca quedan el Museo Nacional de Bellas Artes y la Plaza Francia, según [Argentina.travel](https://www.argentina.travel/novedades/8-lugares-imperdibles-de-buenos-aires)."
+        ]
+      },
+      {
+        "h2": "¿Qué piden a un mexicano para entrar a Argentina?",
+        "answer": "No se pide visa para turismo de hasta 90 días con pasaporte mexicano vigente, según el [Consulado General de Argentina en México](https://cmexi.cancilleria.gob.ar/es/visa-de-turismo-tourist-visa).",
+        "body": [
+          "Al llegar pueden pedirte el boleto de regreso, comprobar fondos para tu estancia y la reserva de hotel o una carta de invitación. La estancia se puede prorrogar ante la Dirección Nacional de Migraciones antes de que venza, explica la misma [página consular](https://cmexi.cancilleria.gob.ar/es/visa-de-turismo-tourist-visa)."
+        ]
+      },
+      {
+        "h2": "¿Cómo armar tus días en Buenos Aires?",
+        "answer": "Dedica cada mañana a un barrio, camina con calma y deja la noche para cenar o ver un espectáculo de tango.",
+        "body": [
+          "En la [página de Buenos Aires](/destinos/ar/buenos-aires) están las experiencias que puedes reservar con Travel Puzzle: recorridos a pie de la colección Pieza libre por La Boca, Recoleta y San Telmo, visitas guiadas, excursiones y traslados. Si prefieres que te ayudemos a ordenar los días, escríbenos y te armamos tu viaje."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 10 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Buenos Aires",
+      "targetTerm": "things to do in buenos aires on a first trip",
+      "titulo": "Buenos Aires guide: neighborhoods, visits and entry rules for your first trip",
+      "enBreve": "Buenos Aires is best explored neighborhood by neighborhood: La Boca, San Telmo, Recoleta, Palermo and the political center around Plaza de Mayo, as the [official Argentina tourism site](https://www.argentina.travel/novedades/8-lugares-imperdibles-de-buenos-aires) sums up. Mexican passport holders don't need a visa for tourism of up to 90 days, according to the [Argentine Consulate in Mexico](https://cmexi.cancilleria.gob.ar/es/visa-de-turismo-tourist-visa). Recoleta Cemetery offers free guided tours in Spanish, according to the [City Government](https://buenosaires.gob.ar/gcaba_historico/visitas-turisticas-al-cementerio-de-la-recoleta).",
+      "sections": [
+        {
+          "h2": "Which neighborhoods should you see on a first trip?",
+          "answer": "Recoleta, La Boca, San Telmo, Palermo and the Plaza de Mayo area are the ones the [official Argentina tourism site](https://www.argentina.travel/novedades/8-lugares-imperdibles-de-buenos-aires) suggests to get to know the city.",
+          "body": [
+            "La Boca is home to Caminito, a street museum of colorful houses, close to Fundación Proa and La Bombonera stadium. San Telmo is one of the oldest neighborhoods, with an antiques fair on Sundays in Plaza Dorrego. Plaza de Mayo holds the Casa Rosada, the Metropolitan Cathedral and the Cabildo, according to the same [Argentina.travel guide](https://www.argentina.travel/novedades/8-lugares-imperdibles-de-buenos-aires).",
+            "Palermo adds parks, the Japanese Garden and the Rose Garden, and its streets fill with bars at night. Puerto Madero sits by the river and is an easy place to walk at sunset."
+          ]
+        },
+        {
+          "h2": "How do you visit Recoleta Cemetery?",
+          "answer": "It is open for tourist visits every day from 9:00 to 17:00, with free guided tours in Spanish every hour from the main entrance, according to the [Buenos Aires City Government](https://buenosaires.gob.ar/gcaba_historico/visitas-turisticas-al-cementerio-de-la-recoleta).",
+          "body": [
+            "On weekdays tours run from 10:00 to 16:00, and on Saturdays, Sundays and holidays from 9:00 to 16:00, says the same [City Government page](https://buenosaires.gob.ar/gcaba_historico/visitas-turisticas-al-cementerio-de-la-recoleta). Eva Perón's tomb is there, and the National Museum of Fine Arts and Plaza Francia are close by, according to [Argentina.travel](https://www.argentina.travel/novedades/8-lugares-imperdibles-de-buenos-aires)."
+          ]
+        },
+        {
+          "h2": "What does a Mexican traveler need to enter Argentina?",
+          "answer": "No visa is required for tourism of up to 90 days with a valid Mexican passport, according to the [Consulate General of Argentina in Mexico](https://cmexi.cancilleria.gob.ar/es/visa-de-turismo-tourist-visa).",
+          "body": [
+            "On arrival you may be asked for a return ticket, proof of funds for your stay and a hotel booking or an invitation letter. The stay can be extended with the National Migration Directorate before it expires, the same [consular page](https://cmexi.cancilleria.gob.ar/es/visa-de-turismo-tourist-visa) explains."
+          ]
+        },
+        {
+          "h2": "How should you plan your days in Buenos Aires?",
+          "answer": "Give each morning to one neighborhood, walk without rushing and keep the evening for dinner or a tango show.",
+          "body": [
+            "On the [Buenos Aires page](/destinos/ar/buenos-aires) you'll find the experiences you can book with Travel Puzzle: walking tours from the Free Puzzle collection in La Boca, Recoleta and San Telmo, guided visits, day trips and transfers. If you'd like help putting your days in order, write to us and we'll plan your trip."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with the help of AI, based on the linked public sources (checked on December 10, 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "ar",
+    "ciudad": "antofagasta-de-la-sierra",
+    "nombre": "Antofagasta de la Sierra",
+    "targetTerm": "como visitar el campo de piedra pomez en catamarca",
+    "titulo": "Guía de Antofagasta de la Sierra: cómo visitar la Puna de Catamarca",
+    "publishedAt": "2026-12-10",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Antofagasta de la Sierra es la base para recorrer la Puna de Catamarca y el Campo de Piedra Pómez, un paisaje volcánico a unos 3,300 metros de altura al que se entra en 4x4, según [Welcome Argentina](https://www.welcomeargentina.com/antofagasta/pomez-stone-field.html). El acceso se contrata en El Peñón, a unos 40 km por la Ruta Provincial 43, explica [Ámbito](https://www.ambito.com/lifestyle/el-tesoro-oculto-catamarca-que-parece-otro-planeta-y-es-perfecto-visitar-otono-n6266934). Conviene ir por la mañana, con guía y sin prisa por la altura.",
+    "sections": [
+      {
+        "h2": "¿Qué es el Campo de Piedra Pómez?",
+        "answer": "Es un campo de roca volcánica blanca en el departamento de Antofagasta de la Sierra, a unos 3,300 metros sobre el nivel del mar, según [Welcome Argentina](https://www.welcomeargentina.com/antofagasta/pomez-stone-field.html).",
+        "body": [
+          "Dentro se estacionan los vehículos y el resto se recorre a pie por circuitos señalizados, como Gigantes de Piedra Pómez, La Lagunita Escondida y Balcones de Laguna Purulla, describe la misma [guía de Welcome Argentina](https://www.welcomeargentina.com/antofagasta/pomez-stone-field.html).",
+          "Es un lugar frágil: lo que llevas, lo traes de regreso, y no se toca ni se mueve ninguna roca."
+        ]
+      },
+      {
+        "h2": "¿Cómo se llega desde Antofagasta de la Sierra?",
+        "answer": "Por la Ruta Provincial 43 hasta El Peñón, a unos 40 km, donde se contratan las camionetas 4x4 que entran al campo, según [Ámbito](https://www.ambito.com/lifestyle/el-tesoro-oculto-catamarca-que-parece-otro-planeta-y-es-perfecto-visitar-otono-n6266934).",
+        "body": [
+          "Los recorridos largos suman el volcán Carachi Pampa, su laguna con flamencos, el Salar de la Hoyada y las Dunas Blancas, de acuerdo con la misma [nota de Ámbito](https://www.ambito.com/lifestyle/el-tesoro-oculto-catamarca-que-parece-otro-planeta-y-es-perfecto-visitar-otono-n6266934). [Welcome Argentina](https://www.welcomeargentina.com/antofagasta/pomez-stone-field.html) recomienda avisar a los guardaparques de El Peñón antes de entrar y contratar un guía o baqueano de la zona."
+        ]
+      },
+      {
+        "h2": "¿Qué cuidar por la altura y el clima?",
+        "answer": "Consulta a tu médico antes del viaje por la altura y sal temprano, porque por la tarde el viento es fuerte, aconseja [Welcome Argentina](https://www.welcomeargentina.com/antofagasta/pomez-stone-field.html).",
+        "body": [
+          "Las visitas pueden durar hasta las 17 h, según la misma [página](https://www.welcomeargentina.com/antofagasta/pomez-stone-field.html). Lleva agua, protector solar, gorra y ropa en capas: la luz de la mañana y del atardecer resalta el color de la piedra, como cuenta [Ámbito](https://www.ambito.com/lifestyle/el-tesoro-oculto-catamarca-que-parece-otro-planeta-y-es-perfecto-visitar-otono-n6266934)."
+        ]
+      },
+      {
+        "h2": "¿Qué experiencias hay en Antofagasta de la Sierra?",
+        "answer": "Excursiones de día a los paisajes de la Puna, con transporte y guía.",
+        "body": [
+          "En la [página de Antofagasta de la Sierra](/destinos/ar/antofagasta-de-la-sierra) están las excursiones que puedes reservar con Travel Puzzle: al Campo de Piedra Pómez, a los salares de Antofalla y del Hombre Muerto y al volcán Galán. Si quieres sumar este tramo a un viaje por el norte de Argentina, escríbenos y te armamos tu viaje."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 10 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Antofagasta de la Sierra",
+      "targetTerm": "how to visit the pumice stone field in catamarca",
+      "titulo": "Antofagasta de la Sierra guide: how to visit the Puna of Catamarca",
+      "enBreve": "Antofagasta de la Sierra is the base for exploring the Puna of Catamarca and the Pumice Stone Field, a volcanic landscape about 3,300 meters high that you enter by 4x4, according to [Welcome Argentina](https://www.welcomeargentina.com/antofagasta/pomez-stone-field.html). Access is arranged in El Peñón, about 40 km along Provincial Route 43, [Ámbito](https://www.ambito.com/lifestyle/el-tesoro-oculto-catamarca-que-parece-otro-planeta-y-es-perfecto-visitar-otono-n6266934) explains. It's best to go in the morning, with a guide and without rushing because of the altitude.",
+      "sections": [
+        {
+          "h2": "What is the Pumice Stone Field?",
+          "answer": "It's a field of white volcanic rock in the Antofagasta de la Sierra department, about 3,300 meters above sea level, according to [Welcome Argentina](https://www.welcomeargentina.com/antofagasta/pomez-stone-field.html).",
+          "body": [
+            "Inside, vehicles are parked and the rest is covered on foot along marked circuits such as Giants of Pumice Stone, La Lagunita Escondida and Balcones de Laguna Purulla, the same [Welcome Argentina guide](https://www.welcomeargentina.com/antofagasta/pomez-stone-field.html) describes.",
+            "It's a fragile place: whatever you bring, you take back with you, and no rock is touched or moved."
+          ]
+        },
+        {
+          "h2": "How do you get there from Antofagasta de la Sierra?",
+          "answer": "Along Provincial Route 43 to El Peñón, about 40 km away, where you hire the 4x4 trucks that drive into the field, according to [Ámbito](https://www.ambito.com/lifestyle/el-tesoro-oculto-catamarca-que-parece-otro-planeta-y-es-perfecto-visitar-otono-n6266934).",
+          "body": [
+            "Longer tours add the Carachi Pampa volcano, its lagoon with flamingos, the Salar de la Hoyada and the White Dunes, according to the same [Ámbito article](https://www.ambito.com/lifestyle/el-tesoro-oculto-catamarca-que-parece-otro-planeta-y-es-perfecto-visitar-otono-n6266934). [Welcome Argentina](https://www.welcomeargentina.com/antofagasta/pomez-stone-field.html) recommends notifying the park rangers in El Peñón before going in and hiring a local guide."
+          ]
+        },
+        {
+          "h2": "What should you watch for with altitude and weather?",
+          "answer": "See your doctor before the trip because of the altitude, and set out early, since the wind is strong in the afternoon, [Welcome Argentina](https://www.welcomeargentina.com/antofagasta/pomez-stone-field.html) advises.",
+          "body": [
+            "Visits can run until 17:00, according to the same [page](https://www.welcomeargentina.com/antofagasta/pomez-stone-field.html). Bring water, sunscreen, a cap and layers: morning and sunset light bring out the color of the stone, as [Ámbito](https://www.ambito.com/lifestyle/el-tesoro-oculto-catamarca-que-parece-otro-planeta-y-es-perfecto-visitar-otono-n6266934) notes."
+          ]
+        },
+        {
+          "h2": "What experiences are there in Antofagasta de la Sierra?",
+          "answer": "Day trips to the landscapes of the Puna, with transport and a guide.",
+          "body": [
+            "On the [Antofagasta de la Sierra page](/destinos/ar/antofagasta-de-la-sierra) you'll find the trips you can book with Travel Puzzle: to the Pumice Stone Field, the Antofalla and Hombre Muerto salt flats and the Galán volcano. If you want to add this leg to a trip through northern Argentina, write to us and we'll plan your trip."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with the help of AI, based on the linked public sources (checked on December 10, 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "br",
+    "ciudad": "jericoacoara",
+    "nombre": "Jericoacoara",
+    "targetTerm": "que hacer en jericoacoara",
+    "titulo": "Guía de Jericoacoara: parque nacional, tasa de entrada y paseos en buggy",
+    "publishedAt": "2026-12-10",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Jericoacoara es una villa de playa dentro de un parque nacional de dunas y lagunas en el estado de Ceará, Brasil, administrado por el ICMBio, según [Wikipedia](https://en.wikipedia.org/wiki/Jericoacoara_National_Park). Para entrar a la villa se paga una tasa de turismo sustentable, por adelantado o a la llegada, según [O Povo](https://www.opovo.com.br/noticias/economia/2023/02/01/taxa-de-turismo-para-entrar-em-jericoacoara-aumentou-veja-valores.html). Los mexicanos no necesitan visa para viajar a Brasil como turistas, según el [Consulado de México en São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos).",
+    "sections": [
+      {
+        "h2": "¿Qué es el Parque Nacional de Jericoacoara?",
+        "answer": "Es un área protegida de unas 8,850 hectáreas en el municipio de Jijoca de Jericoacoara, creada como parque nacional en 2002 y administrada por el ICMBio, según [Wikipedia](https://en.wikipedia.org/wiki/Jericoacoara_National_Park).",
+        "body": [
+          "Antes, desde 1984, la zona era un Área de Protección Ambiental, explica el mismo [artículo de Wikipedia](https://en.wikipedia.org/wiki/Jericoacoara_National_Park). El paisaje mezcla dunas, lagunas entre la arena y playa, así que conviene moverse con operadores autorizados y respetar las zonas cerradas al tránsito."
+        ]
+      },
+      {
+        "h2": "¿Cuánto cuesta la tasa para entrar a la villa?",
+        "answer": "En 2023 la Taxa de Turismo Sustentável quedó en R$ 41.50 por estancias de hasta 10 días, más R$ 4.15 por cada día extra, según [O Povo](https://www.opovo.com.br/noticias/economia/2023/02/01/taxa-de-turismo-para-entrar-em-jericoacoara-aumentou-veja-valores.html).",
+        "body": [
+          "Se puede pagar por adelantado en el sitio de la alcaldía o en la entrada de la villa. Están exentos los niños de hasta 12 años, los mayores de 60, las personas con discapacidad y los residentes, que deben comprobarlo al llegar, según la misma [nota de O Povo](https://www.opovo.com.br/noticias/economia/2023/02/01/taxa-de-turismo-para-entrar-em-jericoacoara-aumentou-veja-valores.html). Revisa el monto vigente antes de viajar."
+        ]
+      },
+      {
+        "h2": "¿Qué piden a un mexicano para entrar a Brasil?",
+        "answer": "No se pide visa para turismo, pero migración puede pedir el boleto de viaje redondo y los datos de hospedaje, según el [Consulado de México en São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos).",
+        "body": [
+          "El consulado también recomienda un pasaporte con validez mínima de seis meses, un seguro de gastos médicos con cobertura internacional y usar repelente por el dengue, en su misma [página de recomendaciones](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos)."
+        ]
+      },
+      {
+        "h2": "¿Cómo armar tus días en Jericoacoara?",
+        "answer": "Reserva un paseo en buggy por las lagunas y deja la tarde libre para ver el atardecer desde las dunas.",
+        "body": [
+          "En la [página de Jericoacoara](/destinos/br/jericoacoara) están las experiencias que puedes reservar con Travel Puzzle: paseos en buggy a Tatajuba, a la Ilha do Amor y a la Lagoa do Paraíso, y el traslado entre los hoteles de la villa y Fortaleza. Si prefieres que te ayudemos a ordenar el viaje, escríbenos y te armamos tu viaje."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 10 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Jericoacoara",
+      "targetTerm": "things to do in jericoacoara",
+      "titulo": "Jericoacoara guide: national park, entry fee and buggy trips",
+      "enBreve": "Jericoacoara is a beach village inside a national park of dunes and lagoons in the state of Ceará, Brazil, managed by ICMBio, according to [Wikipedia](https://en.wikipedia.org/wiki/Jericoacoara_National_Park). To enter the village you pay a sustainable tourism fee, in advance or on arrival, according to [O Povo](https://www.opovo.com.br/noticias/economia/2023/02/01/taxa-de-turismo-para-entrar-em-jericoacoara-aumentou-veja-valores.html). Mexican citizens don't need a visa to travel to Brazil as tourists, according to the [Consulate of Mexico in São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos).",
+      "sections": [
+        {
+          "h2": "What is Jericoacoara National Park?",
+          "answer": "It's a protected area of about 8,850 hectares in the municipality of Jijoca de Jericoacoara, created as a national park in 2002 and managed by ICMBio, according to [Wikipedia](https://en.wikipedia.org/wiki/Jericoacoara_National_Park).",
+          "body": [
+            "Before that, from 1984, the area was an Environmental Protection Area, the same [Wikipedia article](https://en.wikipedia.org/wiki/Jericoacoara_National_Park) explains. The landscape mixes dunes, lagoons among the sand and beach, so it's best to move around with authorized operators and respect areas closed to traffic."
+          ]
+        },
+        {
+          "h2": "How much is the fee to enter the village?",
+          "answer": "In 2023 the Sustainable Tourism Fee was set at R$ 41.50 for stays of up to 10 days, plus R$ 4.15 for each extra day, according to [O Povo](https://www.opovo.com.br/noticias/economia/2023/02/01/taxa-de-turismo-para-entrar-em-jericoacoara-aumentou-veja-valores.html).",
+          "body": [
+            "It can be paid in advance on the city hall website or at the village entrance. Children up to 12, people over 60, people with disabilities and residents are exempt and must prove it on arrival, according to the same [O Povo article](https://www.opovo.com.br/noticias/economia/2023/02/01/taxa-de-turismo-para-entrar-em-jericoacoara-aumentou-veja-valores.html). Check the current amount before you travel."
+          ]
+        },
+        {
+          "h2": "What does a Mexican traveler need to enter Brazil?",
+          "answer": "No visa is required for tourism, but immigration may ask for a round-trip ticket and your accommodation details, according to the [Consulate of Mexico in São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos).",
+          "body": [
+            "The consulate also recommends a passport valid for at least six months, medical insurance with international coverage and using repellent because of dengue, on the same [recommendations page](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos)."
+          ]
+        },
+        {
+          "h2": "How should you plan your days in Jericoacoara?",
+          "answer": "Book a buggy trip through the lagoons and keep the afternoon free to watch the sunset from the dunes.",
+          "body": [
+            "On the [Jericoacoara page](/destinos/br/jericoacoara) you'll find the experiences you can book with Travel Puzzle: buggy trips to Tatajuba, Ilha do Amor and Lagoa do Paraíso, and the transfer between the village hotels and Fortaleza. If you'd like help putting the trip in order, write to us and we'll plan your trip."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with the help of AI, based on the linked public sources (checked on December 10, 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "br",
+    "ciudad": "porto-seguro",
+    "nombre": "Porto Seguro",
+    "targetTerm": "que hacer en porto seguro y trancoso",
+    "titulo": "Guía de Porto Seguro: centro histórico, Trancoso y qué saber antes de ir",
+    "publishedAt": "2026-12-10",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Porto Seguro, en el sur de Bahía, fue el punto donde desembarcaron los portugueses en 1500 y conserva un centro histórico colonial, según el [Estado de Minas](https://www.em.com.br/emfoco/?p=8846). Desde ahí se visitan Arraial d'Ajuda y el Quadrado de Trancoso. Los mexicanos no necesitan visa para viajar a Brasil como turistas, según el [Consulado de México en São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos).",
+    "sections": [
+      {
+        "h2": "¿Por qué es importante Porto Seguro en la historia de Brasil?",
+        "answer": "Fue el lugar donde desembarcaron los portugueses en 1500, según el [Estado de Minas](https://www.em.com.br/emfoco/?p=8846).",
+        "body": [
+          "En el centro histórico está la Iglesia de Nossa Senhora da Pena, y el Memorial da Epopeia do Descobrimento muestra modelos de las embarcaciones de Cabral, describe la misma [nota del Estado de Minas](https://www.em.com.br/emfoco/?p=8846). Conviene ir temprano, antes del calor del mediodía."
+        ]
+      },
+      {
+        "h2": "¿Qué ver en Trancoso y Arraial d'Ajuda?",
+        "answer": "En Trancoso, el Quadrado Histórico; en Arraial d'Ajuda, una villa con tiendas y restaurantes, según el [Estado de Minas](https://www.em.com.br/emfoco/?p=8846).",
+        "body": [
+          "La misma [nota](https://www.em.com.br/emfoco/?p=8846) menciona el Parque Nacional de Monte Pascoal como otro punto de la región. Si vas a varias villas, agrúpalas por día para no pasar la mañana en traslados."
+        ]
+      },
+      {
+        "h2": "¿Qué piden a un mexicano para entrar a Brasil?",
+        "answer": "No se pide visa para turismo, pero migración puede pedir el boleto de viaje redondo y los datos de hospedaje, según el [Consulado de México en São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos).",
+        "body": [
+          "El consulado recomienda además un pasaporte con validez mínima de seis meses, registrarte en el Sistema de Registro de Mexicanos en el Exterior y llevar una copia del pasaporte, en su misma [página de recomendaciones](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos)."
+        ]
+      },
+      {
+        "h2": "¿Cómo armar tus días en Porto Seguro?",
+        "answer": "Un día para el centro histórico, otro para Trancoso y el resto para la playa.",
+        "body": [
+          "En la [página de Porto Seguro](/destinos/br/porto-seguro) están las experiencias que puedes reservar con Travel Puzzle: paseos por Porto Seguro y por Trancoso, y traslados del aeropuerto a los hoteles de Porto Seguro y de Trancoso. Si prefieres que te ayudemos a ordenar los días, escríbenos y te armamos tu viaje."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 10 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Porto Seguro",
+      "targetTerm": "things to do in porto seguro and trancoso",
+      "titulo": "Porto Seguro guide: historic center, Trancoso and what to know before you go",
+      "enBreve": "Porto Seguro, in southern Bahia, is where the Portuguese landed in 1500, and it keeps a colonial historic center, according to [Estado de Minas](https://www.em.com.br/emfoco/?p=8846). From there you can visit Arraial d'Ajuda and the Quadrado in Trancoso. Mexican citizens don't need a visa to travel to Brazil as tourists, according to the [Consulate of Mexico in São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos).",
+      "sections": [
+        {
+          "h2": "Why is Porto Seguro important in Brazil's history?",
+          "answer": "It's where the Portuguese landed in 1500, according to [Estado de Minas](https://www.em.com.br/emfoco/?p=8846).",
+          "body": [
+            "The historic center holds the Church of Nossa Senhora da Pena, and the Memorial da Epopeia do Descobrimento shows models of Cabral's ships, the same [Estado de Minas article](https://www.em.com.br/emfoco/?p=8846) describes. It's best to go early, before the midday heat."
+          ]
+        },
+        {
+          "h2": "What to see in Trancoso and Arraial d'Ajuda?",
+          "answer": "In Trancoso, the Quadrado Histórico; in Arraial d'Ajuda, a village with shops and restaurants, according to [Estado de Minas](https://www.em.com.br/emfoco/?p=8846).",
+          "body": [
+            "The same [article](https://www.em.com.br/emfoco/?p=8846) mentions Monte Pascoal National Park as another stop in the region. If you're visiting several villages, group them by day so you don't spend the morning in transfers."
+          ]
+        },
+        {
+          "h2": "What does a Mexican traveler need to enter Brazil?",
+          "answer": "No visa is required for tourism, but immigration may ask for a round-trip ticket and your accommodation details, according to the [Consulate of Mexico in São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos).",
+          "body": [
+            "The consulate also recommends a passport valid for at least six months, signing up for the Mexican registry for citizens abroad and carrying a copy of your passport, on the same [recommendations page](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos)."
+          ]
+        },
+        {
+          "h2": "How should you plan your days in Porto Seguro?",
+          "answer": "One day for the historic center, another for Trancoso and the rest for the beach.",
+          "body": [
+            "On the [Porto Seguro page](/destinos/br/porto-seguro) you'll find the experiences you can book with Travel Puzzle: outings in Porto Seguro and Trancoso, and transfers from the airport to hotels in Porto Seguro and Trancoso. If you'd like help putting your days in order, write to us and we'll plan your trip."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with the help of AI, based on the linked public sources (checked on December 10, 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "cl",
+    "ciudad": "balmaceda",
+    "nombre": "Balmaceda",
+    "targetTerm": "como llegar a coyhaique desde el aeropuerto de balmaceda",
+    "titulo": "Guía de Balmaceda: la puerta aérea a Coyhaique y la Patagonia de Aysén",
+    "publishedAt": "2026-12-10",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Balmaceda es la puerta aérea de la Región de Aysén: su aeródromo está a 55 km al sureste de Coyhaique, la capital regional, según la [Dirección General de Concesiones del MOP](https://concesiones.mop.gob.cl/uploads/sites/4/2025/02/Informe_Ejecutivo_RA-Austral_2024_11.pdf). Desde ahí salen los traslados a Coyhaique, Puerto Chacabuco, Puyuhuapi y Futaleufú. Cerca de Coyhaique, la Reserva Nacional Coyhaique tiene senderos a Laguna Verde, según [Frommer's](https://www.frommers.com/destinations/coyhaique/attractions/reserva-nacional-coyhaique).",
+    "sections": [
+      {
+        "h2": "¿Dónde queda el aeródromo de Balmaceda?",
+        "answer": "A 55 km al sureste de Coyhaique, en la Región de Aysén, según la [Dirección General de Concesiones del MOP](https://concesiones.mop.gob.cl/uploads/sites/4/2025/02/Informe_Ejecutivo_RA-Austral_2024_11.pdf).",
+        "body": [
+          "El mismo [informe de concesiones](https://concesiones.mop.gob.cl/uploads/sites/4/2025/02/Informe_Ejecutivo_RA-Austral_2024_11.pdf) describe la construcción de un nuevo edificio terminal de pasajeros con puentes de embarque. Al aterrizar, lo práctico es tener resuelto el traslado, porque los destinos de la región quedan lejos entre sí."
+        ]
+      },
+      {
+        "h2": "¿Qué hacer en Coyhaique al llegar?",
+        "answer": "Visitar la Reserva Nacional Coyhaique, a casi 5 km del centro en la ruta a Puerto Aysén, según [Frommer's](https://www.frommers.com/destinations/coyhaique/attractions/reserva-nacional-coyhaique).",
+        "body": [
+          "Un sendero corto lleva a una zona de campamento y sigue hasta Laguna Verde, y el Sendero Las Piedras ofrece vistas de la ciudad. De noviembre a marzo abre de 8:30 a 21:00, y de abril a octubre de 8:30 a 17:30, según la misma [ficha de Frommer's](https://www.frommers.com/destinations/coyhaique/attractions/reserva-nacional-coyhaique); en la entrada, los guardaparques dan la información de los senderos."
+        ]
+      },
+      {
+        "h2": "¿Qué permiso de turista da Chile?",
+        "answer": "El permiso de turista dura hasta 90 días y no permite trabajar con pago, según el [Servicio Nacional de Migraciones de Chile](https://serviciomigraciones.cl/permanencia-transitoria/subcategorias/turistas/).",
+        "body": [
+          "El mismo [Servicio Nacional de Migraciones](https://serviciomigraciones.cl/permanencia-transitoria/subcategorias/turistas/) aclara que a personas de algunos países se les puede pedir autorización previa o visa, y que la lista la publica el Consulado de Chile. Revísala antes de comprar tus vuelos."
+        ]
+      },
+      {
+        "h2": "¿Cómo armar tu llegada a Aysén?",
+        "answer": "Reserva el traslado desde el aeropuerto según tu primera noche: Coyhaique, la costa o el norte de la región.",
+        "body": [
+          "En la [página de Balmaceda](/destinos/cl/balmaceda) están los traslados que puedes reservar con Travel Puzzle desde el aeropuerto o desde Coyhaique hacia la ciudad de Coyhaique, Puerto Chacabuco, Puyuhuapi y Futaleufú. Si quieres que te ayudemos a armar el recorrido por la Patagonia, escríbenos y te armamos tu viaje."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 10 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Balmaceda",
+      "targetTerm": "how to get to coyhaique from balmaceda airport",
+      "titulo": "Balmaceda guide: the air gateway to Coyhaique and Aysén Patagonia",
+      "enBreve": "Balmaceda is the air gateway to the Aysén Region: its airfield is 55 km southeast of Coyhaique, the regional capital, according to Chile's [Public Works concessions office](https://concesiones.mop.gob.cl/uploads/sites/4/2025/02/Informe_Ejecutivo_RA-Austral_2024_11.pdf). Transfers leave from there to Coyhaique, Puerto Chacabuco, Puyuhuapi and Futaleufú. Near Coyhaique, the Coyhaique National Reserve has trails to Laguna Verde, according to [Frommer's](https://www.frommers.com/destinations/coyhaique/attractions/reserva-nacional-coyhaique).",
+      "sections": [
+        {
+          "h2": "Where is Balmaceda airfield?",
+          "answer": "55 km southeast of Coyhaique, in the Aysén Region, according to Chile's [Public Works concessions office](https://concesiones.mop.gob.cl/uploads/sites/4/2025/02/Informe_Ejecutivo_RA-Austral_2024_11.pdf).",
+          "body": [
+            "The same [concessions report](https://concesiones.mop.gob.cl/uploads/sites/4/2025/02/Informe_Ejecutivo_RA-Austral_2024_11.pdf) describes the construction of a new passenger terminal with boarding bridges. When you land, it helps to have your transfer sorted, because destinations in the region are far apart."
+          ]
+        },
+        {
+          "h2": "What to do in Coyhaique when you arrive?",
+          "answer": "Visit the Coyhaique National Reserve, almost 5 km from downtown on the road to Puerto Aysén, according to [Frommer's](https://www.frommers.com/destinations/coyhaique/attractions/reserva-nacional-coyhaique).",
+          "body": [
+            "A short trail leads to a campground and continues to Laguna Verde, and the Las Piedras trail offers views over the city. From November to March it opens from 8:30 to 21:00, and from April to October from 8:30 to 17:30, according to the same [Frommer's listing](https://www.frommers.com/destinations/coyhaique/attractions/reserva-nacional-coyhaique); at the entrance, rangers provide trail information."
+          ]
+        },
+        {
+          "h2": "What tourist permit does Chile give?",
+          "answer": "The tourist permit lasts up to 90 days and does not allow paid work, according to Chile's [National Migration Service](https://serviciomigraciones.cl/permanencia-transitoria/subcategorias/turistas/).",
+          "body": [
+            "The same [National Migration Service](https://serviciomigraciones.cl/permanencia-transitoria/subcategorias/turistas/) notes that people from some countries may be asked for prior authorization or a visa, and that the list is published by the Consulate of Chile. Check it before you buy your flights."
+          ]
+        },
+        {
+          "h2": "How should you plan your arrival in Aysén?",
+          "answer": "Book the airport transfer based on your first night: Coyhaique, the coast or the north of the region.",
+          "body": [
+            "On the [Balmaceda page](/destinos/cl/balmaceda) you'll find the transfers you can book with Travel Puzzle from the airport or from Coyhaique to the city of Coyhaique, Puerto Chacabuco, Puyuhuapi and Futaleufú. If you'd like help planning your route through Patagonia, write to us and we'll plan your trip."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with the help of AI, based on the linked public sources (checked on December 10, 2026) and the site's catalog."
+    }
   }
 ]
