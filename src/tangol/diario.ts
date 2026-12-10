@@ -35,7 +35,7 @@ export const EXPORT_QUERIES: ReadonlyArray<{ archivo: string; sql: string }> = [
   { archivo: "cities.json", sql: 'SELECT c."id", c."countryId", c."translations", c."slug", c."stateCode", c."geonameid", co."iso2" FROM "City" c JOIN "Country" co ON co."id" = c."countryId"' },
   { archivo: "sync.json", sql: `SELECT "status", "nextPage", "totalPages", "runStartedAt" FROM "SyncMetadata" WHERE "provider" = 'tangol'` },
   { archivo: "provider-record.json", sql: `SELECT "externalId", "rawHash", "lastSeenAt" FROM "ProviderRecord" WHERE "provider" = 'tangol'` },
-  { archivo: "tangol-tours.json", sql: `SELECT "externalId", "syncStatus", "missingRuns", "isActive", "lastSeenAt" FROM "Tour" WHERE "providerId" = 'tangol'` },
+  { archivo: "tangol-tours.json", sql: `SELECT "externalId", "syncStatus", "missingRuns", "isActive", "lastSeenAt", "cityId" FROM "Tour" WHERE "providerId" = 'tangol'` }, // REQ-11172: cityId desempata la ciudad de los partidos
 ];
 
 export interface PasoDiario { paso: number; accion: AccionPaso; sqlAplicado: boolean; copia: "ok" | "incompleta" | "sin-objetos"; decision: DecisionDiaria }
