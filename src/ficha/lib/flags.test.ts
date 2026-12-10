@@ -34,6 +34,10 @@ describe("flags: FICHA_UNICA_*_ENABLED con modo preview (ola 7)", () => {
     expect(fichaUnicaProviderFor("trip", null)).toBe("trip");
   });
 
+  it("REQ-11173: las entradas a partidos de Tangol usan la plantilla de Tangol (misma bandera)", () => {
+    expect(fichaUnicaProviderFor("tour", "tangol-partidos")).toBe("tangol");
+  });
+
   it("REQ-10859: la tabla de cambio de la ficha sale de las tasas de Banxico (MXN por USD/EUR)", () => {
     const t = fxTableFromMxn({ USD: 20, EUR: 22, date: "2026-11-22" });
     expect(t?.base).toBe("MXN");

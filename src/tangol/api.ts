@@ -1,5 +1,6 @@
 import type { TangolConfig } from "./lib/config";
 import { countrySchema, destinationSchema, infoTourSchema, parseEach, parseTourRates } from "./lib/schemas";
+import { parsePartidos } from "./lib/partidos";
 import { signRequest } from "../booking/lib/signature";
 import { makeBookingPayload, parseMakeBooking, parseCancelBooking, parseBookingDetails, type MakeBookingInput } from "./lib/booking";
 
@@ -53,7 +54,7 @@ interface Deps {
   onRaw?: (op: TangolReadOp, params: Record<string, unknown>, body: unknown) => unknown;
 }
 
-export type TangolReadOp = "getCountries" | "getDestinations" | "getTourList" | "getTourDetailsList" | "getTourRates";
+export type TangolReadOp = "getCountries" | "getDestinations" | "getTourList" | "getTourDetailsList" | "getTourRates" | "getAvailableGamesAndTickets";
 
 /**
  * Cliente de solo lectura de Tangol (ola 1). Todo va por la pasarela firmada (`POST /tangol`), que se
@@ -121,6 +122,10 @@ export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, time
     // REQ-1542
     async getTourRates(p: { tourId: number; languageCode: string; currency: string }) {
       return parseTourRates(await read("getTourRates", { ...p }));
+    },
+    // REQ-11172: partidos con sus entradas. REQ-3404: `parsePartidos` deja fuera Neto, Comision y Link.
+    async getAvailableGamesAndTickets(p: { languageCode: string; currency: string }) {
+      return parsePartidos(await read("getAvailableGamesAndTickets", { ...p }));
     },
     // REQ-10559 (ola 8, PR 4a): reservas. Van por `call` (nunca `read`): la respuesta lleva datos del viajero y
     // nunca se guarda como copia cruda; la pasarela ya quita neto y comisión y aquí se arma campo por campo.

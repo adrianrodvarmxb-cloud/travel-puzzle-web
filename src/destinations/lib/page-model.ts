@@ -242,7 +242,7 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
   const k = hubCopy(L);
   // REQ-10995 (pedido de ficha D1): el título de Tangol se normaliza aquí también (H1, <title>, migas y marcado), el
   // mismo que arma la ficha única, para que el `name` del marcado sea el H1 (contrato del humo).
-  const tangol = (detail?.providerId?.trim() || rawTour.providerId?.trim() || "").toLowerCase() === "tangol";
+  const tangol = (detail?.providerId?.trim() || rawTour.providerId?.trim() || "").toLowerCase() === "tangol" || (detail?.providerId?.trim() || rawTour.providerId?.trim() || "").toLowerCase() === "tangol-partidos"; // REQ-11173: mismo título que la ficha
   const tour: TourCardModel = tangol ? { ...rawTour, title: normalizeProviderTitle(rawTour.title) } : rawTour;
   const crumbs = [homeCrumb(L), destinosCrumb(L), { name: country.name, href: country.href }, { name: city.name, href: city.href }, { name: tour.title, href: tour.href }];
   // Dos tours con el mismo título real en la ciudad: el proveedor los distingue (title único, REQ-099).
