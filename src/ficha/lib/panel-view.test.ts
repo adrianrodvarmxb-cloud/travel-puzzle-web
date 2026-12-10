@@ -19,9 +19,8 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
     expect(v.price!.text).toBe("USD $98 por persona · se cobra en USD");
     expect(v.cancellation).toBe("Cancelación gratis hasta 48 h"); // REQ-10998 (pedido de ficha D3): etiqueta corta junto al precio
     const mx = view(ficha(), off, ctx({ visitorCountry: "MX", fx: { base: "USD", date: "2026-11-21", rates: { MXN: 18.2 } } }));
-    expect(mx.price!.text).toBe("MXN $1,784 por persona"); // REQ-11148
-    expect(mx.price!.note).toContain("Se cobra en USD");
-    expect(mx.price!.note).toContain("Se cobra en USD $98"); // REQ-11148: el cargo pasa a la nota
+    expect(mx.price!.text).toContain("MXN $1,784 aprox.");
+    expect(mx.price!.text).toContain("se cobra en USD $98");
     expect(view(ficha({ price: null }), off).price).toBeNull();
     expect(view(ficha({ cancellation: null }), off).cancellation).toBeNull();
   });

@@ -1,6 +1,6 @@
 import type React from 'react';
 import type { PriceView } from '@/ficha/lib/panel-view';
-import { LocalPrice, PriceNote } from './LocalPrice';
+import { LocalPrice } from './LocalPrice';
 
 /**
  * REQ-10852 · Panel de reserva de la ficha única (plan §3 y §5): precio en la moneda del visitante con la moneda del
@@ -15,7 +15,7 @@ export function PricePanel({ price, cancellation, children }: { price: PriceView
         <aside id="reserva" data-panel="reserva" className="scroll-mt-20 rounded-xl border border-white/10 bg-white/5 p-6">
             {price && (
                 <p data-precio className="font-display text-2xl font-bold text-white">
-                    {price.localUrl ? <LocalPrice text={price.text} localUrl={price.localUrl} note={price.note} withNote /> : <>{price.text}{price.note && <PriceNote text={price.note} />}</>}
+                    {price.localUrl ? <LocalPrice text={price.text} localUrl={price.localUrl} /> : price.text}
                 </p>
             )}
             {cancellation && <p data-cancelacion className="mt-1 text-sm text-[#E3E9F7]">{cancellation}</p>}

@@ -8,28 +8,16 @@ import { useEffect, useState } from 'react';
  * (ahí el borde sabe el país) y reemplaza el texto. Si la ruta falla, no responde o está apagada, se queda el texto
  * del servidor: nunca un precio vacío ni inventado. Sin `Intl` ni fechas al pintar (INC-001): el texto llega hecho.
  */
-// REQ-11148: con `withNote`, debajo va la nota chica del tipo de cambio (la del servidor o la que llegue con el precio local).
-export function LocalPrice({ text, localUrl, note = null, withNote = false }: { text: string; localUrl: string | null | undefined; note?: string | null; withNote?: boolean }) {
+export function LocalPrice({ text, localUrl }: { text: string; localUrl: string | null | undefined }) {
     const [shown, setShown] = useState(text);
-    const [nota, setNota] = useState<string | null>(note);
     useEffect(() => {
         if (!localUrl) return;
         const ctrl = new AbortController();
         fetch(localUrl, { signal: ctrl.signal, headers: { Accept: 'application/json' } })
             .then((r) => (r.ok ? r.json() : null))
-            .then((j: { text?: unknown; note?: unknown } | null) => { if (j && typeof j.text === 'string' && j.text) { setShown(j.text); setNota(typeof j.note === 'string' && j.note ? j.note : null); } })
+            .then((j: { text?: unknown } | null) => { if (j && typeof j.text === 'string' && j.text) setShown(j.text); })
             .catch(() => {});
         return () => ctrl.abort();
     }, [localUrl]);
-    return (
-        <>
-            <span data-precio-local={localUrl ? (shown === text ? 'servidor' : 'visitante') : undefined}>{shown}</span>
-            {withNote && nota && <PriceNote text={nota} />}
-        </>
-    );
-}
-
-/** REQ-11148: nota chica bajo el precio (moneda del cargo y tipo de cambio). */
-export function PriceNote({ text }: { text: string }) {
-    return <span data-precio-nota className="mt-1 block font-sans text-xs font-normal text-[#A9B6D6]">{text}</span>;
+    return <span data-precio-local={localUrl ? (shown === text ? 'servidor' : 'visitante') : undefined}>{shown}</span>;
 }

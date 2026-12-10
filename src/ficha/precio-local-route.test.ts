@@ -24,8 +24,7 @@ describe("REQ-10874: precio en la moneda del visitante por ruta (ola 9, decisió
     expect(r.shown.approx).toBe(true);
     expect(r.shown.amount).toBe(Math.ceil(98 * 18.5 * (1100 / 21)));
     expect(r.charge).toEqual({ amount: 98, currency: "USD" });
-    expect(r.text).toMatch(/^ARS \$[\d,]+ por persona$/); // REQ-11148: sin «aprox.»; el cargo va en la nota
-    expect(r.note).toBe("Se cobra en USD $98. El monto en ARS puede variar según el tipo de cambio.");
+    expect(r.text).toMatch(/^ARS \$[\d,]+ aprox\. por persona · se cobra en USD \$98$/);
     expect(r.date).toBe("2026-11-24");
   });
 

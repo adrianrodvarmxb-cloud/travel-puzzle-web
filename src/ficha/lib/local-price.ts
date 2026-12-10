@@ -19,8 +19,6 @@ export interface LocalPrice {
   /** Lo que de verdad se cobra; null si es gratis. */
   charge: { amount: number; currency: string } | null;
   text: string;
-  /** REQ-11148: nota chica bajo el precio convertido (moneda del cargo y tipo de cambio); solo cuando se convierte. */
-  note?: string;
 }
 
 /** Moneda por país del visitante (ISO 3166-1 alfa-2 → ISO 4217). Solo países con moneda propia conocida. */
@@ -66,14 +64,14 @@ export function formatAmount(amount: number, currency: string, lang: FichaLang |
   return `${currency} ${sym}${grouped}${dec ? `.${dec}` : ""}`;
 }
 
-interface Copy { approx: string; charged: string; free: string; per: Record<FichaPrice["per"], string>; fxNote: (charge: string, shown: string) => string }
+interface Copy { approx: string; charged: string; free: string; per: Record<FichaPrice["per"], string> }
 const COPY: Record<FichaLang, Copy> = {
-  es: { approx: "aprox.", charged: "se cobra en", free: "Gratis", per: { person: "por persona", group: "por grupo", total: "en total" }, fxNote: (ch, sh) => `Se cobra en ${ch}. El monto en ${sh} puede variar según el tipo de cambio.` },
-  en: { approx: "approx.", charged: "charged in", free: "Free", per: { person: "per person", group: "per group", total: "in total" }, fxNote: (ch, sh) => `Charged in ${ch}. The ${sh} amount may vary with the exchange rate.` },
-  pt: { approx: "aprox.", charged: "cobrado em", free: "Grátis", per: { person: "por pessoa", group: "por grupo", total: "no total" }, fxNote: (ch, sh) => `Cobrado em ${ch}. O valor em ${sh} pode variar conforme o câmbio.` },
-  fr: { approx: "env.", charged: "facturé en", free: "Gratuit", per: { person: "par personne", group: "par groupe", total: "au total" }, fxNote: (ch, sh) => `Facturé en ${ch}. Le montant en ${sh} peut varier selon le taux de change.` },
-  de: { approx: "ca.", charged: "abgerechnet in", free: "Kostenlos", per: { person: "pro Person", group: "pro Gruppe", total: "insgesamt" }, fxNote: (ch, sh) => `Abgerechnet in ${ch}. Der Betrag in ${sh} kann je nach Wechselkurs abweichen.` },
-  it: { approx: "circa", charged: "addebitato in", free: "Gratis", per: { person: "a persona", group: "a gruppo", total: "in totale" }, fxNote: (ch, sh) => `Addebitato in ${ch}. L'importo in ${sh} può variare in base al cambio.` },
+  es: { approx: "aprox.", charged: "se cobra en", free: "Gratis", per: { person: "por persona", group: "por grupo", total: "en total" } },
+  en: { approx: "approx.", charged: "charged in", free: "Free", per: { person: "per person", group: "per group", total: "in total" } },
+  pt: { approx: "aprox.", charged: "cobrado em", free: "Grátis", per: { person: "por pessoa", group: "por grupo", total: "no total" } },
+  fr: { approx: "env.", charged: "facturé en", free: "Gratuit", per: { person: "par personne", group: "par groupe", total: "au total" } },
+  de: { approx: "ca.", charged: "abgerechnet in", free: "Kostenlos", per: { person: "pro Person", group: "pro Gruppe", total: "insgesamt" } },
+  it: { approx: "circa", charged: "addebitato in", free: "Gratis", per: { person: "a persona", group: "a gruppo", total: "in totale" } },
 };
 
 /** Precio que ve el visitante: en su moneda si se puede convertir, si no en la del proveedor; siempre con la del cargo. */
@@ -93,9 +91,7 @@ export function localPrice(price: FichaPrice, ctx: { visitorCountry: string | nu
       return {
         shown: { amount: shownAmount, currency: cur, approx: true },
         charge,
-        // REQ-11148: sin «aprox.»; la moneda del cargo y el tipo de cambio van en la nota (como los referentes).
-        text: `${formatAmount(shownAmount, cur, ctx.lang)} ${c.per[price.per]}`,
-        note: c.fxNote(formatAmount(price.amount, price.currency, ctx.lang), cur),
+        text: `${formatAmount(shownAmount, cur, ctx.lang)} ${c.approx} ${c.per[price.per]} · ${c.charged} ${formatAmount(price.amount, price.currency, ctx.lang)}`,
       };
     }
   }
