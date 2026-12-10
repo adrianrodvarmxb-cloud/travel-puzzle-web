@@ -55,3 +55,34 @@ describe("REQ-11151: respuestas 4xx de Tangol en reservas", () => {
     await expect(api.makeBooking(input)).rejects.not.toThrow(/Ana/);
   });
 });
+
+describe("REQ-11158: detalle de los 4xx de Tangol en otros formatos (matriz G6 sin detalle)", () => {
+  const input = {
+    idempotencyKey: "k", bookingReference: "TP-1", languageCode: "ESP", currency: "USD", contactEmail: "a@example.com",
+    travellers: [{ ageBand: "ADU" as const, firstName: "A", lastName: "B" }],
+    tour: { tourId: 9, optionCode: "68", date: "2027-01-15", currency: 1 as const },
+  };
+  const responde = (body: unknown) => createTangolApi({ config, fetch: (async () => new Response(JSON.stringify(body), { status: 400 })) as unknown as typeof fetch });
+  it("REQ-11158: ProblemDetails (title y errors) da el título y los nombres de campos, sin valores", async () => {
+    const api = responde({ title: "One or more validation errors occurred.", status: 400, errors: { "listTravellers[0].BirthDate": ["The value 'Ana' is not valid"] } });
+    await expect(api.makeBooking(input)).rejects.toThrow(/400.*One or more validation errors.*listTravellers\[0\]\.BirthDate/);
+    await expect(api.makeBooking(input)).rejects.not.toThrow(/Ana/);
+  });
+  it("REQ-11158: message en minúscula y modelState en camelCase también se leen", async () => {
+    const api = responde({ message: "The request is invalid.", modelState: { "request.Currency": ["x"] } });
+    await expect(api.makeBooking(input)).rejects.toThrow(/400.*The request is invalid\..*request\.Currency/);
+  });
+  it("REQ-11158: un cuerpo que es solo texto JSON se muestra sin lo que vaya entre comillas ni correos", async () => {
+    const api = responde("Tour 'Bariloche' no disponible para ana@example.com");
+    await expect(api.makeBooking(input)).rejects.toThrow(/400.*Tangol: Tour … no disponible para \[correo\]/);
+    await expect(api.makeBooking(input)).rejects.not.toThrow(/Bariloche|ana@/);
+  });
+  it("REQ-11158: si la pasarela envolvió un cuerpo no JSON en raw, se muestra su título o primeras palabras", async () => {
+    const api = responde({ raw: "<html><head><title>Bad Request - Invalid Header</title></head></html>" });
+    await expect(api.makeBooking(input)).rejects.toThrow(/400.*respuesta no JSON: Bad Request - Invalid Header/);
+  });
+  it("REQ-11158: un objeto sin campos conocidos al menos dice qué claves trajo", async () => {
+    const api = responde({ ErrorCode: "E1", Detalle: "x" });
+    await expect(api.makeBooking(input)).rejects.toThrow(/400.*claves: ErrorCode, Detalle/);
+  });
+});
