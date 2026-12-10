@@ -1,0 +1,44 @@
+# REQ-11174: prueba de punta a punta de la integración con TourCMS (Extime) SOLO en el canal de prueba 3930 de Palisis.
+# Hace: límite de llamadas → productos → Show Tour → disponibilidad → reserva temporal → confirma → cancela por API.
+# El script se niega a correr contra cualquier canal que no sea el 3930. No toca el sitio ni la bandera EXTIME_TOURCMS_ENABLED.
+# La clave privada la carga el PO en GitHub (Settings → Secrets and variables → Actions → TOURCMS_API_KEY) y en Cloudflare
+# con el mismo nombre. Nunca se imprime ni se escribe en el repo.
+name: Prueba TourCMS (canal 3930)
+on:
+  workflow_dispatch:
+    inputs:
+      agent_id:
+        description: Agent ID de Travel Puzzle en TourCMS (no es secreto)
+        default: "59657"
+        required: true
+      tour_id:
+        description: Producto de prueba del canal 3930 (107 freesale, 108 varias salidas, 48 notas, 75 por cantidad)
+        default: "107"
+        required: true
+      fecha:
+        description: Fecha YYYY-MM-DD (vacío = dentro de 30 días)
+        required: false
+permissions:
+  contents: read
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Pruebas unitarias de la pieza
+        run: npx vitest run src/tourcms
+      - name: Prueba en el canal 3930
+        env:
+          EXTIME_TOURCMS_ENABLED: "true"
+          TOURCMS_AGENT_ID: ${{ inputs.agent_id }}
+          TOURCMS_API_KEY: ${{ secrets.TOURCMS_API_KEY }}
+          EXTIME_TOURCMS_CHANNEL_ID: "3930"
+          TOUR: ${{ inputs.tour_id }}
+          FECHA: ${{ inputs.fecha }}
+        run: |
+          if [ -z "$TOURCMS_API_KEY" ]; then echo "Falta el secreto TOURCMS_API_KEY en GitHub Actions"; exit 1; fi
+          npx tsx src/scripts/tourcms-prueba.ts "$TOUR" $FECHA
