@@ -1,0 +1,100 @@
+/**
+ * REQ-11172 · Paso de las entradas a partidos de Tangol dentro del sync (plan REQ-3403, G5: se refresca con la corrida
+ * diaria). Raíz del dominio: hace la lectura y recibe TODO por parámetro (DIP); lo que decide vive en `lib/partidos.ts`.
+ *
+ *   1. pide `GetAvailableGamesAndTickets` (una llamada: partidos con sus entradas);
+ *   2. resuelve la ciudad de cada partido y arma las filas (proveedor `tangol-partidos`);
+ *   3. sin ensayo: UPSERT de las filas y, aparte, el SQL que oculta lo que ya no se ofrece.
+ *
+ * Blindaje: si Tangol falla o no manda ningún partido, no se escribe ni se oculta nada (una caída no vacía la línea).
+ * Lo escrito queda tras `TANGOL_PARTIDOS_ENABLED` del sitio: el público no lo ve hasta encenderla.
+ */
+import type { TranslationRow } from "@/catalog/lib/tour-rows";
+import type { ExistingCity } from "./lib/cities";
+import { lugarDePartido, ocultarPartidosNoVistosSql, planPartidos, type Partido, type PartidosPlan } from "./lib/partidos";
+import { ownCityPath } from "./lib/sync-plan";
+import type { TangolTourRow } from "./lib/tour-rows";
+
+export interface PartidosApi {
+  getAvailableGamesAndTickets(p: { languageCode: string; currency: string }): Promise<{ items: Partido[]; discarded: number }>;
+}
+
+export interface PartidosRepo {
+  existingCities(): Promise<ExistingCity[]>;
+  upsertTours(rows: readonly { tour: TangolTourRow; translations: TranslationRow[] }[]): Promise<void>;
+}
+
+export interface PartidosSyncDeps {
+  api: PartidosApi;
+  repo: PartidosRepo;
+  /** Ciudades donde Tangol ya tiene tours (desempata nombres repetidos, p. ej. «Buenos Aires»). */
+  ciudadesConTangol: ReadonlySet<number>;
+  now: Date;
+  /** Por omisión SÍ: lee y cuenta, no escribe. */
+  ensayo?: boolean;
+  languageCode?: string;
+  currency?: string;
+}
+
+export interface PartidosSyncReport {
+  ensayo: boolean;
+  invalidos: number;
+  conteo: PartidosPlan["conteo"] | null;
+  /** Hasta 20 descartes de ejemplo para el resumen (id y motivo; nada de precios). */
+  descartados: PartidosPlan["descartados"];
+  /** Monedas de las filas escritas (para ver en el resumen qué devolvió Tangol). */
+  monedas: Record<string, number>;
+  /** SQL que oculta lo no visto; null en ensayo, con error o sin partidos. Lo agrega el script al archivo del sync. */
+  ocultarSql: string | null;
+  error: string | null;
+}
+
+/** Moneda y código de idioma que se le piden a Tangol; los mismos que las tarifas de los tours (REQ-10510). */
+export const PARTIDOS_LANGUAGE = "0";
+export const PARTIDOS_CURRENCY = "USD";
+
+// REQ-11172
+export async function runPartidosStep(deps: PartidosSyncDeps): Promise<PartidosSyncReport> {
+  const { api, repo, ciudadesConTangol, now, ensayo = true, languageCode = PARTIDOS_LANGUAGE, currency = PARTIDOS_CURRENCY } = deps;
+  const base: PartidosSyncReport = { ensayo, invalidos: 0, conteo: null, descartados: [], monedas: {}, ocultarSql: null, error: null };
+
+  let lista: Awaited<ReturnType<PartidosApi["getAvailableGamesAndTickets"]>>;
+  try {
+    lista = await api.getAvailableGamesAndTickets({ languageCode, currency });
+  } catch (e) {
+    return { ...base, error: e instanceof Error ? e.message : String(e) };
+  }
+
+  const cities = await repo.existingCities();
+  const plan = planPartidos(lista.items, {
+    place: (p) => lugarDePartido(p.Ciudad, cities, ciudadesConTangol),
+    url: (p) => {
+      const c = lugarDePartido(p.Ciudad, cities, ciudadesConTangol);
+      return c ? ownCityPath(c) : "/tours";
+    },
+    seenAt: now,
+    hoy: now.toISOString().slice(0, 10),
+  });
+  const monedas: Record<string, number> = {};
+  for (const r of plan.rows) monedas[r.tour.priceCurrency ?? "sin-moneda"] = (monedas[r.tour.priceCurrency ?? "sin-moneda"] ?? 0) + 1;
+
+  const report: PartidosSyncReport = { ...base, invalidos: lista.discarded, conteo: plan.conteo, descartados: plan.descartados.slice(0, 20), monedas };
+  if (ensayo || lista.items.length === 0) return report;
+
+  if (plan.rows.length) await repo.upsertTours(plan.rows);
+  return { ...report, ocultarSql: plan.rows.length ? ocultarPartidosNoVistosSql(plan.rows.map((r) => r.tour.externalId)) : null };
+}
+
+/** Una línea legible para el resumen del workflow. */
+// REQ-11172
+export function formatPartidosReport(r: PartidosSyncReport): string {
+  if (r.error) return `Partidos: Tangol falló (${r.error}); no se escribe ni se oculta nada.`;
+  if (!r.conteo) return "Partidos: sin datos.";
+  const c = r.conteo;
+  const motivos = (["pasado", "inactivo", "sin-entradas", "sin-ciudad", "sin-moneda", "sin-fecha", "sin-titulo"] as const)
+    .filter((k) => c[k] > 0)
+    .map((k) => `${k} ${c[k]}`)
+    .join(", ");
+  const monedas = Object.entries(r.monedas).map(([m, n]) => `${m} ${n}`).join(", ");
+  return `Partidos (${r.ensayo ? "ensayo" : "escritura"}): recibidos ${c.recibidos}, ${r.ensayo ? "se escribirían" : "escritos"} ${c.escritos}${motivos ? `; descartados: ${motivos}` : ""}${r.invalidos ? `; inválidos ${r.invalidos}` : ""}${monedas ? `; monedas: ${monedas}` : ""}.`;
+}

@@ -17,15 +17,21 @@ describe("REQ-3506: TANGOL_ENABLED encendida en producción (gate C)", () => {
   });
 
   it("REQ-3506: con el valor de wrangler.jsonc el gate C ya no esconde a Tangol", () => {
-    const env = { TANGOL_ENABLED: wranglerVars(wrangler).TANGOL_ENABLED };
-    expect(hiddenProviders(env)).toEqual([]);
-    expect(providerWhere(env)).toEqual({});
-    expect(providerSql(env, "t")).toBe("");
+    // REQ-11172: los partidos de Tangol tienen su propia bandera (apagada); Tangol ya no se esconde.
+    const env = { TANGOL_ENABLED: wranglerVars(wrangler).TANGOL_ENABLED, TANGOL_PARTIDOS_ENABLED: wranglerVars(wrangler).TANGOL_PARTIDOS_ENABLED };
+    expect(hiddenProviders(env)).not.toContain("tangol");
+    expect(providerWhere(env)).toEqual(env.TANGOL_PARTIDOS_ENABLED === "true" ? {} : { providerId: { notIn: ["tangol-partidos"] } });
+    expect(providerSql(env, "t")).not.toMatch(/'tangol'/);
   });
 
   it("REQ-3506: plan de regreso: con la bandera en \"false\" el gate C vuelve a esconder a Tangol sin tocar datos", () => {
-    expect(hiddenProviders({ TANGOL_ENABLED: "false" })).toEqual(["tangol"]);
-    expect(providerSql({ TANGOL_ENABLED: "false" }, "t")).toBe(` AND "t"."providerId" NOT IN ('tangol')`);
+    expect(hiddenProviders({ TANGOL_ENABLED: "false" })).toEqual(["tangol", "tangol-partidos"]);
+    expect(providerSql({ TANGOL_ENABLED: "false" }, "t")).toBe(` AND "t"."providerId" NOT IN ('tangol', 'tangol-partidos')`);
+  });
+
+  it("REQ-11172: TANGOL_PARTIDOS_ENABLED nace apagada en wrangler.jsonc y esconde solo a los partidos", () => {
+    expect(wranglerVars(wrangler).TANGOL_PARTIDOS_ENABLED).toBe("false");
+    expect(hiddenProviders({ TANGOL_ENABLED: "true", TANGOL_PARTIDOS_ENABLED: wranglerVars(wrangler).TANGOL_PARTIDOS_ENABLED })).toEqual(["tangol-partidos"]);
   });
 
   it("REQ-3506: la pasarela del sync sigue con su propia bandera (el sitio no llama a Tangol)", () => {

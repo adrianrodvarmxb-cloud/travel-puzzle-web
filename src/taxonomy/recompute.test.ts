@@ -168,6 +168,7 @@ describe("REQ-409 lógica pura del recálculo", () => {
     // REQ-1250; REQ-1260: mapeo de FREETOUR nuevo: diccionario y FREETOUR nuevos; el recálculo arranca otra corrida.
     // REQ-3465: entra el mapeo de Tangol, así que la huella cambia y el recálculo arranca una corrida nueva (lo esperado).
     // REQ-3502: el mapeo de Tangol pasa a categoría por categoría (versión 2026-11-12b): otra corrida nueva, también esperada.
-    expect(mappingVersion(D, M)).toBe("dict:2026-11-07|freetour:2026-11-07b|propios:2026-11-06|tangol:2026-11-12b");
+    // REQ-11172: entra el mapeo de las entradas a partidos de Tangol: otra corrida nueva, también esperada.
+    expect(mappingVersion(D, M)).toBe("dict:2026-11-07|freetour:2026-11-07b|propios:2026-11-06|tangol:2026-11-12b|tangol-partidos:2026-12-10");
   });
 });
