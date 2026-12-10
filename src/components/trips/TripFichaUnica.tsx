@@ -27,6 +27,7 @@ import { FichaPanel } from '@/components/ficha/FichaPanel';
 import { FichaMeetingMap } from '@/components/ficha/blocks/FichaMeetingMap';
 import type { BookingControls } from '@/components/ficha/panel/BookingControl';
 import { TripRequestForm } from '@/components/trips/TripRequestForm';
+import { TripCalendarioSolicitud } from '@/components/trips/TripCalendarioSolicitud'; // REQ-11147
 import { BigBusBuyBox } from '@/components/trips/BigBusBuyBox';
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
 import { calendarView } from '@/tours/lib/calendar-view';
@@ -112,18 +113,30 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
     const prellenado = leerPrefill(query, unica.ficha);
     // REQ-3423: compra directa de Big Bus solo con BIGBUS_OCTO_ENABLED y ciudad OCTO; sin ella, el panel cae al asesor (INC-020).
     const bigBusRef = bigBusOctoConfig(env) ? bigBusRefForTrip(trip.id, Object.keys(bigBusCities).filter((k) => !k.startsWith('_'))) : null;
+    const form = {
+        tripId: trip.id, custom: trip.kind === 'personalizado', currency: trip.currency, lang, returnPath: path,
+        options: trip.options.map((o) => ({ ...o, name: L(`options.${o.id}.name`, o.name) })), availability: trip.availability,
+        minNoticeHours: trip.minNoticeHours, hotelPickup: trip.hotelPickup, policy,
+        policyItems: cancel, policyTitle: c.cancellation, closeLabel: 'OK', bookTitle: steps.formTitle, bookNote: steps.formNote, prellenado,
+    };
     const controls: BookingControls = {
         'request-form': () => (
             <div className="space-y-5" data-control-viaje="cotizacion">
-                {calendario && (
+                {calendario && trip.kind !== 'personalizado' ? (
+                    // REQ-11147: un clic en el calendario llena la fecha de la solicitud.
                     <SectionBoundary name="calendario-viaje">
-                        <div data-calendario-viaje="true"><ProviderDateCalendar view={calendario} /></div>
+                        <TripCalendarioSolicitud calendario={calendario} form={form} />
                     </SectionBoundary>
+                ) : (
+                    <>
+                        {calendario && (
+                            <SectionBoundary name="calendario-viaje">
+                                <div data-calendario-viaje="true"><ProviderDateCalendar view={calendario} /></div>
+                            </SectionBoundary>
+                        )}
+                        <TripRequestForm {...form} />
+                    </>
                 )}
-                <TripRequestForm tripId={trip.id} custom={trip.kind === 'personalizado'} currency={trip.currency} lang={lang} returnPath={path}
-                    options={trip.options.map((o) => ({ ...o, name: L(`options.${o.id}.name`, o.name) }))} availability={trip.availability}
-                    minNoticeHours={trip.minNoticeHours} hotelPickup={trip.hotelPickup} policy={policy}
-                    policyItems={cancel} policyTitle={c.cancellation} closeLabel="OK" bookTitle={steps.formTitle} bookNote={steps.formNote} prellenado={prellenado} />
             </div>
         ),
         ...(bigBusRef ? { 'purchase-box': () => <SectionBoundary name="compra-bigbus"><BigBusBuyBox cityRef={bigBusRef} lang={lang === 'en' ? 'en' : 'es'} today={new Date().toISOString().slice(0, 10)} /></SectionBoundary> } : {}),
