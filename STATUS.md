@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 10 dic 2026, 22:50 UTC (16:50 CDMX): hilo «Deshacer cambios del agente de Consulta Legal». **REQ-11184:** el sync blindado de Freetour lee `Tour` solo con `providerId = 'freetour'` (presencia, hash, respaldo y línea base); antes contaba los tours de Tangol como faltantes y, con 92 números repetidos, podía cruzar estados o respaldos. Limpieza: PR #1036 e issue #1037 cerrados sin fusionar; folios REQ-11184…19999 apartados por error liberados (REQ-11181…11183 son del hilo de Mila y se quedan).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11184 | Sync de Freetour: lecturas de `Tour` acotadas a su proveedor | NUEVO (cita REQ-3461) | `src/catalog/guarded-repository.ts` | `src/catalog/guarded-repository-proveedor.test.ts` | CUMPLIDO en código |
+
 Actualizado: 10 dic 2026, 21:45 UTC (15:45 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11181/11182:** la reserva del titular trae `cancelacionYCambios` (política del proveedor, si procede cancelar o cambiar, % de reembolso y retención). Par en zoefel-mila REQ-053 (REQ-11183).
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
