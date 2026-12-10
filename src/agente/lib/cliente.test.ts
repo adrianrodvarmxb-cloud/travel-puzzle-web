@@ -59,3 +59,14 @@ describe("REQ-11175: resumen de la reserva para el titular", () => {
     expect(clientesEncendido({})).toBe(false);
   });
 });
+
+describe("REQ-11181: la reserva trae si procede cancelar o cambiar", () => {
+  it("REQ-11181: con la política de su ficha, el resumen dice si procede y por qué", () => {
+    const r = resumenReserva(sol({ date: "2026-12-20" }), [], new Date("2026-12-10T20:00:00Z"), { type: "standard", tiers: [] });
+    expect(r.cancelacionYCambios).toMatchObject({ cancelar: { procede: true, reembolsoPct: 100 }, cambiar: { procede: true } });
+  });
+  it("REQ-11181: cerrada o sin política, no trae evaluación", () => {
+    expect(resumenReserva(sol({ status: "closed" }), [], new Date(), { type: "standard", tiers: [] }).cancelacionYCambios).toBeUndefined();
+    expect(resumenReserva(sol({}), [], new Date(), null).cancelacionYCambios).toBeUndefined();
+  });
+});

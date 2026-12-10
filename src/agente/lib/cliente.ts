@@ -2,10 +2,14 @@
 // Solo las solicitudes y pagos del titular verificado: por su número de WhatsApp o, si no coincide, por folio y correo
 // juntos. Nunca notas internas, netos ni datos de otra persona. Con la retención en tarjeta (held/released, REQ-3483).
 import { REQUEST_STATUS_LABEL, type RequestStatus } from "@/trips/lib/request";
+import type { CancellationPolicy } from "@/trips/lib/cancel-policy";
+import { evaluarPolitica } from "./politica";
 
 export interface SolicitudCliente {
   id: string; ref: string; tripTitle: string; kind: string; status: string; date: string; endDate: string | null; optionName: string | null;
   adults: number; children: number; infants: number; email: string; phone: string;
+  /** REQ-11181: para leer la política de su ficha y la hora de salida. */
+  tripId?: string; time?: string;
 }
 export interface PagoCliente { requestId: string; kind: string; amountCentavos: number; currency: string; status: string; paidAt: Date | null; checkoutUrl: string; expiresAt: Date }
 export type Verificacion = { ok: true; via: "telefono" | "folio_y_correo"; ids: string[] } | { ok: false; pide: "folio_y_correo" };
@@ -45,8 +49,11 @@ const SIGUE: Record<string, string> = {
 };
 
 // REQ-11175 (REQ-3356): lo que Mila puede decirle al titular de su reserva.
-export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora: Date) {
+// REQ-11181: con la política de su ficha, si hoy procede cancelar o cambiar (solo mientras no esté cerrada).
+export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora: Date, politica?: CancellationPolicy | null) {
+  const evaluacion = politica && s.status !== "closed" ? evaluarPolitica(politica, { date: s.date, time: s.time }, ahora) : null;
   return {
+    ...(evaluacion && { cancelacionYCambios: evaluacion }),
     folio: s.ref, viaje: s.tripTitle, tipo: s.kind, estado: REQUEST_STATUS_LABEL[s.status as RequestStatus] ?? s.status,
     queSigue: SIGUE[s.status] ?? "",
     fecha: s.date, ...(s.endDate && { fechaFin: s.endDate }), opcion: s.optionName ?? "", personas: personas(s),
