@@ -12,6 +12,7 @@ import { loadManageView } from '@/booking/manage';
 import { manageDeps } from '@/booking/manage-deps';
 import { getPrisma } from '@/lib/prisma';
 import { cartFlags } from '@/cart/lib/flags';
+import { SIN_SERVICIOS_ADICIONALES } from '@/cart/lib/notice';
 import { buildArmaTuViajeModel, cartIdFromToken, parseTripQuery } from '@/cart/lib/page-model';
 import { createWhatsAppAdvisor } from '@/cart/adapters/whatsapp';
 import { buildRegistryAdapters } from '@/cart/adapters';
@@ -115,9 +116,13 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 <p className="mt-1 text-lg font-semibold text-white">{model.piece.title}</p>
                                 <p className="text-sm text-slate-300">{model.piece.when} · {model.piece.cost}</p>
                             </div>
-                            <SectionBoundary name="carrusel-arma-tu-viaje">
-                                <CompanionCarousel cards={model.cards} cityCode={model.cityCode ?? ''} transferWidgetSrc={transfersWidgetUrl('es')} />
-                            </SectionBoundary>
+                            {flags.addons ? (
+                                <SectionBoundary name="carrusel-arma-tu-viaje">
+                                    <CompanionCarousel cards={model.cards} cityCode={model.cityCode ?? ''} transferWidgetSrc={transfersWidgetUrl('es')} />
+                                </SectionBoundary>
+                            ) : (
+                                <p className="mt-6 rounded-2xl border border-sky-400/30 bg-sky-400/10 p-4 text-sm text-slate-200">{SIN_SERVICIOS_ADICIONALES}</p>
+                            )}
                         </>
                     ) : (
                         <>

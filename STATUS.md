@@ -1899,3 +1899,5 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-11125 | «Operado por» / «Operated by» también en la vista interna de Mila (cita REQ-11118 y REQ-10709); el correo y voucher quedan con el literal del dictamen hasta que decida el PO | NUEVO | `src/ficha/lib/agent-view.ts` | `ficha/lib/agent-view-operado.test.ts` | CUMPLIDO en código |
 | REQ-11132 | Viajes sin ciudad en /destinos van a la ciudad más cercana con página (El Callao → Lima, Ollantaytambo → Cusco, Kuélap → Chiclayo) | NUEVO (PO 6-12) | `src/destinations/lib/catalog.ts` | `destinations/lib/viaje-ciudad-cercana.test.ts` | CUMPLIDO en código |
 | REQ-11133 | Voucher y correo conservan «Servicio operado en destino por» (dictamen); web y Mila «Operado por» | NUEVO (PO 6-12) | — | `ficha/lib/readers/parity.test.ts` | CUMPLIDO (decisión) |
+
+| REQ-11178 | src/cart/lib/notice.ts, src/cart/lib/flags.ts, src/app/arma-tu-viaje/page.tsx | src/cart/lib/addons.test.ts | CUMPLIDO (rama, sin deploy) |
