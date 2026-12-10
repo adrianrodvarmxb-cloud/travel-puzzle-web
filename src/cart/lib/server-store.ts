@@ -110,3 +110,44 @@ export function itineraryByDay(lines: readonly ServerCartLine[]): { date: string
     lines: byDay.get(date)!.slice().sort((a, b) => a.addedAt.localeCompare(b.addedAt)),
   }));
 }
+
+const storedLine = z.object({
+  ref: z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/),
+  date: isoDay,
+  adults: z.number().int().min(1).max(20),
+  children: z.number().int().min(0).max(20),
+  kind: z.enum(["experiencia", "traslado"]),
+  provider: z.string().min(1),
+  title: z.string(),
+  quote: z.boolean(),
+  amount: z.number().nonnegative().nullable(),
+  currency: z.string().regex(/^[A-Z]{3}$/).nullable(),
+  addedAt: z.string().min(1),
+});
+
+/**
+ * Lee las líneas guardadas en base (columna JSON de `ServerCart`). Una línea que no pasa el esquema, de FREETOUR o
+ * repetida se descarta y se cuenta (regla 8 del blindaje: un registro malo no tumba la página); nunca más de `MAX_LINES`.
+ */
+// REQ-11163
+export function parseStoredLines(raw: string | null | undefined): { lines: ServerCartLine[]; dropped: number } {
+  let data: unknown;
+  try { data = JSON.parse(raw ?? "[]"); } catch { return { lines: [], dropped: 1 }; }
+  if (!Array.isArray(data)) return { lines: [], dropped: 1 };
+  const lines: ServerCartLine[] = [];
+  let dropped = 0;
+  for (const item of data) {
+    const r = storedLine.safeParse(item);
+    if (!r.success || r.data.provider === FREETOUR || lines.length >= MAX_LINES
+      || lines.some((l) => l.ref === r.data.ref && l.date === r.data.date)) { dropped++; continue; }
+    const l = r.data;
+    lines.push(l.quote || l.amount === null || l.currency === null ? { ...l, quote: true, amount: null, currency: null } : l);
+  }
+  return { lines, dropped };
+}
+
+/** Huella del dueño válida: SHA-256 en hexadecimal (64 caracteres), igual que el CHECK de la migración 0038. */
+// REQ-11163
+export function isOwnerHash(s: string): boolean {
+  return /^[0-9a-f]{64}$/.test(s);
+}
