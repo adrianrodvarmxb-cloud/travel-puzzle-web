@@ -101,4 +101,12 @@ describe("REQ-11086: punto de encuentro por temporada en viajes de agencia", () 
     expect(meetingView(f.meeting, f.meetingText ?? null)?.groups).toBeUndefined();
     expect(f.meeting.title).toBe("Lobby del hotel");
   });
+
+  it("REQ-11169: los extras del viaje llegan como adicionales, con el nombre ya traducido; sin extras, ninguno", () => {
+    const row = { ...base().row, currency: "USD", extras: [{ id: "acro", kind: "optional", name: "Espectáculo de acrobacia", price: 60, perPerson: true }] };
+    const f = tripToFicha({ ...base(), row, texts: { ...base().texts, extras: [{ name: "Acrobatics show", condition: "" }] } });
+    expect(f.addons).toEqual([{ id: "acro", kind: "optional", name: "Acrobatics show", price: { amount: 60, currency: "USD", per: "person" }, season: null, note: null }]);
+    expect(tripToFicha({ ...base(), row: { ...base().row, extras: [] } }).addons).toEqual([]);
+  });
 });
+

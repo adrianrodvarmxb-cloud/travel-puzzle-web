@@ -44,29 +44,30 @@ Sin folios abiertos.
 | REQ-10870 | EN CURSO (24-11-2026, constructora Fable 2:38: `npx vitest run src/ficha src/trips/ficha-ld.test.ts src/components/ficha` 221/221; humo del… | `FICHA_UNICA_TRIP_ENABLED`=true, `TRIP_CALENDAR_ENABLED`=true, `BIGBUS_OCTO_ENABLED`=false | ver «Estado» | Decisión, firma u OK del PO · agente |
 | REQ-10872 | EN CURSO (24-11-2026, constructora Fable 14:38: `src/ficha/lib/trip-city.test.ts` 4/4, `src/ficha/trip-city.test.ts` 3/3, `src/ficha/page.t… | — | ver «Estado» | A medias (el estado no dice qué falta) · agente |
 
-### Ola 8 · Paso de reserva único · 7 abiertas de 22
+### Ola 8 · Paso de reserva único · 8 abiertas de 24
 
 | Folio | Estado | Bandera | Qué falta | Quién la bloquea |
 |---|---|---|---|---|
-| REQ-10645 | PENDIENTE (falta la definición del PO) | — | ver «Estado» | Decisión, firma u OK del PO · PO |
-| REQ-10646 | PENDIENTE (falta la definición del PO y la revisión del abogado) | — | ver «Estado» | Abogado · PO |
+| REQ-10646 | EN CURSO (definición del PO, 10-12-2026 17:58 UTC: se sigue la regla de cada proveedor, edades y tarifas, como Viator, GetYourGuide y Civit… | — | ver «Estado» | Abogado · PO |
 | REQ-10952 | EN CURSO (27-11-2026, constructora Fable, PR 1: `src/booking/lib/flow.ts` puro: `bookingFlowUnicoOn` (bandera `BOOKING_FLOW_UNICO_ENABLED` … | `BOOKING_FLOW_UNICO_ENABLED`=preview | ver «Estado» | Decisión, firma u OK del PO · agente |
 | REQ-10558 | CUMPLIDO en código (5-12-2026, ola 8 PR 4a, sesión viva): `gateway/lib/tangol-booking.js` + `tangol-operations.js` + `handler.js` + `server… | — | ver «Estado» | Ola posterior del plan · agente |
 | REQ-10561 | CUMPLIDO en código la parte de armar `MakeBooking` y clasificar su respuesta (5-12-2026, ola 8 PR 4a: `makeBookingPayload` cuenta Adu/Child… | — | ver «Estado» | Ola posterior del plan · agente |
 | REQ-10565 | CUMPLIDO en código (6-12-2026, constructora Fable, PR 4b: `src/tangol/booking.ts` `reserveAfterHold` + `src/tangol/lib/booking-decision.ts`… | `STRIPE_HOLD_ENABLED`=true | ver «Estado» | Tercero (proveedor u otra empresa) · agente |
 | REQ-10566 | EN CURSO (6-12-2026 noche, PR 4c-ii: `webhookDeps` ya conecta `afterHeld` con `tangolHeldHookFromEnv` solo con `TANGOL_RESERVA_AUTO_ENABLED… | `TANGOL_RESERVA_AUTO_ENABLED`=false | ver «Estado» | Tercero (proveedor u otra empresa) · agente |
+| REQ-11165 | PENDIENTE | — | PENDIENTE (el estado no dice qué falta) | Sin iniciar (el estado no dice qué falta) · agente |
+| REQ-11166 | PENDIENTE | — | PENDIENTE (el estado no dice qué falta) | Sin iniciar (el estado no dice qué falta) · agente |
 
 ### Ola 9 · Moneda del visitante · 0 abiertas de 7
 
 Sin folios abiertos.
 
-### Ola 10 · Carrito · 3 abiertas de 7
+### Ola 10 · Carrito · 3 abiertas de 8
 
 | Folio | Estado | Bandera | Qué falta | Quién la bloquea |
 |---|---|---|---|---|
 | REQ-10787 | PENDIENTE | — | PENDIENTE (el estado no dice qué falta) | Decisión, firma u OK del PO · agente |
-| REQ-10941 | PENDIENTE (decisión) | — | ver «Estado» | Decisión, firma u OK del PO · PO |
 | REQ-10951 | PENDIENTE (camino autorizado el 26-11-2026; falta la preview con la bandera encendida y las capturas) | `CART_ADD_ENABLED`=false, `CART_PAYMENTS_ENABLED`=true | ver «Estado» | Falta publicar (PR, humo o merge) · agente / PO (OK visual) |
+| REQ-11163 | EN CURSO | — | EN CURSO (el estado no dice qué falta) | A medias (el estado no dice qué falta) · agente (Fable) |
 
 ### Ola 11 · Mila en la ficha y recorrido de Mila · 1 abiertas de 6
 
@@ -74,13 +75,12 @@ Sin folios abiertos.
 |---|---|---|---|---|
 | REQ-10806 | PENDIENTE | — | sin código en este repo: es un PR en zoefel-mila con el mensaje §N y conversaciones de prueba (ranura Fable, ola 11) y, para el número real, la firma del PO en el momento. | Decisión, firma u OK del PO · agente |
 
-### Ola 12 · Opciones, adicionales y filtros · 3 abiertas de 10
+### Ola 12 · Opciones, adicionales y filtros · 2 abiertas de 12
 
 | Folio | Estado | Bandera | Qué falta | Quién la bloquea |
 |---|---|---|---|---|
-| REQ-10906 | EN CURSO (cruce de imports hecho el 26-11-2026; falta el cruce con los documentos confidenciales que pasa el PO) | — | ver «Estado» | Decisión, firma u OK del PO · agente / PO |
-| REQ-10913 | PENDIENTE | `FICHA_ADDONS_ENABLED`=false | falta construir: `src/ficha/lib/addons.ts` no tiene `required`, `condition` ni `quote` (solo `kind`, precio y temporada); depende de la ola 12 (PR #785, #786 y #787 abiertos, ranura Fable). Falta ampliar `FichaAddon` en `model.ts`, `addonF… | Pieza sin construir o en borrador · agente |
 | REQ-10944 | EN CURSO (2-12-2026, constructora Fable): migración `migrations/0036_tour_option.sql` en main (#785) con `src/tangol/migration-0036.test.ts… | `FICHA_ADDONS_ENABLED`=false, `TANGOL_OPTIONS_TABLE_ON`=no está en wrangler.jsonc | ver «Estado» | Decisión, firma u OK del PO · agente / PO |
+| REQ-11171 | EN CURSO (imports listos y validados con el esquema: 296 viajes, 0 errores; falta la escritura en producción tras el merge) | `FICHA_ADDONS_ENABLED`=false | ver «Estado» | Falta publicar (PR, humo o merge) · agente |
 
 ### Ola 13 · Cobro · 1 abiertas de 2
 
@@ -95,12 +95,12 @@ Sin folios abiertos.
 | REQ-10790 | PENDIENTE | — | sin código: el inciso (d) va dentro de §C; se cumple con el mismo PR de REQ-10789 (misma pregunta del PO). | Pieza sin construir o en borrador · agente |
 | REQ-10802 | PENDIENTE | — | sin código: no existen todavía las versiones traducidas de T&C, Privacidad ni Cookies (hoy /en/terminos, /en/privacidad y /en/cookies responden 302); depende de REQ-10638 (ola 14). Al generarlas, §J al inicio y al pie con test. | Pieza sin construir o en borrador · agente |
 
-### Ola 15 · Rendimiento · 2 abiertas de 11
+### Ola 15 · Rendimiento · 2 abiertas de 12
 
 | Folio | Estado | Bandera | Qué falta | Quién la bloquea |
 |---|---|---|---|---|
-| REQ-11138 | PENDIENTE (decisión del PO; el texto del aviso es del dictamen y no se toca) | — | ver «Estado» | Decisión, firma u OK del PO · — |
 | REQ-11139 | PENDIENTE (PO) | — | ver «Estado» | Tarea a mano del PO · — |
+| REQ-11164 | CUMPLIDO en código (10-12-2026: `cookies-banner-layout.ts`, `CookiesBanner.tsx`; `cookies-banner-layout.test.ts` 5/5); falta OK visual del … | — | ver «Estado» | Sin clasificar (revisar a mano) · agente (Fable) |
 
 ### Ola P · Alta de proveedores · 0 abiertas de 1
 
