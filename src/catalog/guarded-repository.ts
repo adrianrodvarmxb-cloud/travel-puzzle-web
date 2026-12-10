@@ -25,11 +25,12 @@ export interface D1Read {
 /** D1 acepta como máximo 100 parámetros por sentencia. */
 const IN_CHUNK = 100;
 
-async function selectIn(db: D1Read, sql: (marks: string) => string, ids: number[]) {
+async function selectIn(db: D1Read, sql: (marks: string) => string, ids: number[], before: unknown[] = []) {
   const out: Record<string, unknown>[] = [];
-  for (let i = 0; i < ids.length; i += IN_CHUNK) {
-    const part = ids.slice(i, i + IN_CHUNK);
-    const { results } = await db.prepare(sql(part.map(() => "?").join(", "))).bind(...part).all();
+  const size = IN_CHUNK - before.length;
+  for (let i = 0; i < ids.length; i += size) {
+    const part = ids.slice(i, i + size);
+    const { results } = await db.prepare(sql(part.map(() => "?").join(", "))).bind(...before, ...part).all();
     out.push(...results);
   }
   return out;
@@ -41,7 +42,7 @@ const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
  * GuardedRepo sobre D1 (migración 0014). Lecturas con Prisma; escrituras en batch directo a D1.
  * Solo lo usa el sync blindado (SYNC_GUARD_ENABLED="true").
  */
-// REQ-071, REQ-072, REQ-073, REQ-074, REQ-078
+// REQ-071, REQ-072, REQ-073, REQ-074, REQ-078, REQ-11184
 export function createGuardedRepo(prisma: PrismaClient, db: D1Read, newId: () => string = () => crypto.randomUUID()): GuardedRepo {
   const places = createCatalogRepo(prisma, db as D1Like, newId);
 
@@ -70,7 +71,8 @@ export function createGuardedRepo(prisma: PrismaClient, db: D1Read, newId: () =>
       return r ? { finishedAt: r.finishedAt!, seen: r.seen } : null;
     },
 
-    activeCount: () => prisma.tour.count({ where: { isActive: true } }),
+    // REQ-11184: solo los tours de Freetour; los de Tangol (u otro proveedor) no son línea base de esta corrida.
+    activeCount: () => prisma.tour.count({ where: { isActive: true, providerId: PROVIDER } }),
 
     async createRun({ id, startedAt, baseline }) {
       await prisma.syncRun.create({ data: { id, provider: PROVIDER, status: "staging", startedAt, baseline, updatedAt: startedAt } });
@@ -88,8 +90,10 @@ export function createGuardedRepo(prisma: PrismaClient, db: D1Read, newId: () =>
       }]);
     },
 
+    // REQ-11184: el número de tour se repite entre proveedores (92 choques Freetour/Tangol en producción, 10-12-2026);
+    // sin el proveedor, el hash de un tour de Tangol se comparaba contra el de Freetour con el mismo número.
     async storedTours(externalIds) {
-      const rows = await selectIn(db, (m) => `SELECT "externalId", "contentHash", "rating", "reviewsNumber" FROM "Tour" WHERE "externalId" IN (${m})`, externalIds);
+      const rows = await selectIn(db, (m) => `SELECT "externalId", "contentHash", "rating", "reviewsNumber" FROM "Tour" WHERE "providerId" = ? AND "externalId" IN (${m})`, externalIds, [PROVIDER]);
       return new Map(rows.map((r) => [Number(r.externalId), {
         contentHash: (r.contentHash as string | null) ?? null, rating: num(r.rating), reviewsNumber: Number(r.reviewsNumber ?? 0),
       }]));
@@ -116,11 +120,13 @@ export function createGuardedRepo(prisma: PrismaClient, db: D1Read, newId: () =>
       return rows.map((r): StagedRow => ({ externalId: r.externalId, hash: r.hash, kind: r.kind as StageKind, payload: r.payload }));
     },
 
+    // REQ-11184: solo los tours de Freetour. Antes entraban los de Tangol: contaban como «faltantes» (≈1,375 por
+    // corrida) y, si su número chocaba con uno de Freetour, su estado podía caer en el tour de Freetour.
     async presenceInputs(runId) {
       const { results } = await db.prepare(
         'SELECT t."externalId", t."syncStatus", t."missingRuns", t."isActive", (s."externalId" IS NOT NULL) AS "seen" FROM "Tour" t' +
-        ' LEFT JOIN "TourStage" s ON s."runId" = ? AND s."externalId" = t."externalId"'
-      ).bind(runId).all();
+        ' LEFT JOIN "TourStage" s ON s."runId" = ? AND s."externalId" = t."externalId" WHERE t."providerId" = ?'
+      ).bind(runId, PROVIDER).all();
       return results.map((r) => ({
         externalId: Number(r.externalId), syncStatus: String(r.syncStatus), missingRuns: Number(r.missingRuns),
         isActive: Number(r.isActive) === 1 || r.isActive === true, seen: Number(r.seen) === 1 || r.seen === true,
@@ -143,9 +149,10 @@ export function createGuardedRepo(prisma: PrismaClient, db: D1Read, newId: () =>
       // Respaldo: la fila actual (tal como está en D1) de cada tour que se va a sobrescribir, con sus
       // traducciones; va en el mismo batch que la escritura.
       const ids = input.tours.map((t) => t.tour.externalId);
+      // REQ-11184: el respaldo es la fila de Freetour; sin el proveedor podía guardarse la de Tangol con el mismo número.
       const [current, translations] = await Promise.all([
-        selectIn(db, (m) => `SELECT * FROM "Tour" WHERE "externalId" IN (${m})`, ids),
-        selectIn(db, (m) => `SELECT t."externalId", tr."language", tr."title", tr."brief", tr."description", tr."url" FROM "TourTranslation" tr JOIN "Tour" t ON t."id" = tr."tourId" WHERE t."externalId" IN (${m})`, ids),
+        selectIn(db, (m) => `SELECT * FROM "Tour" WHERE "providerId" = ? AND "externalId" IN (${m})`, ids, [PROVIDER]),
+        selectIn(db, (m) => `SELECT t."externalId", tr."language", tr."title", tr."brief", tr."description", tr."url" FROM "TourTranslation" tr JOIN "Tour" t ON t."id" = tr."tourId" WHERE t."providerId" = ? AND t."externalId" IN (${m})`, ids, [PROVIDER]),
       ]);
       const backups = current.map((row) => ({
         externalId: Number(row.externalId),
