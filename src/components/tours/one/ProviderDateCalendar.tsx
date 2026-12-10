@@ -16,10 +16,9 @@ import type { CalendarViewModel } from '@/tours/lib/calendar-view';
  *
  * REQ-10959 (ola 8, PR 3): en la página del paso de reserva, con `selectHref`, cada día ofrecido es un enlace
  * (`selectHref` + fecha) y `selected` marca el elegido. Sin esas props (la ficha), todo sigue igual (LSP).
- * REQ-11147: con `onSelect` (ficha del viaje), cada día ofrecido es un botón que avisa la fecha elegida al formulario.
  */
-// REQ-3469, REQ-3471, REQ-10959, REQ-11147
-export function ProviderDateCalendar({ view, selectHref, selected = null, onSelect }: { view: CalendarViewModel; selectHref?: string; selected?: string | null; onSelect?: (date: string) => void }) {
+// REQ-3469, REQ-3471, REQ-10959
+export function ProviderDateCalendar({ view, selectHref, selected = null }: { view: CalendarViewModel; selectHref?: string; selected?: string | null }) {
     const inicial = selected ? view.months.findIndex((m) => m.cells.some((c) => c?.date === selected)) : -1;
     const [i, setI] = useState(Math.min(Math.max(inicial >= 0 ? inicial : view.start, 0), view.months.length - 1));
     const mes = view.months[i];
@@ -65,12 +64,11 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                         (() => {
                             const elegido = selected !== null && c.date === selected;
                             const enlace = !!selectHref && c.bookable;
-                            const boton = !enlace && !!onSelect && c.bookable; // REQ-11147
                             const clase = `flex min-h-12 flex-col items-center justify-center rounded-lg px-0.5 py-1 text-center ${
                                 elegido
                                     ? 'bg-[#C12909] text-white'
                                     : c.bookable
-                                      ? `bg-muted text-foreground border-b-2 border-tp-blue-primary${enlace || boton ? ' cursor-pointer hover:bg-tp-blue-primary/10' : ''}`
+                                      ? `bg-muted text-foreground border-b-2 border-tp-blue-primary${enlace ? ' hover:bg-tp-blue-primary/10' : ''}`
                                       : 'text-muted-foreground/30 line-through'
                             }`;
                             const contenido = (
@@ -88,7 +86,6 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                                 title: c.bookable ? (c.price ?? (c.quote ? view.copy.quote : undefined)) : view.copy.closed,
                                 className: clase,
                             };
-                            if (boton) return <button key={c.date} type="button" data-fecha={c.date} onClick={() => onSelect!(c.date)} {...comunes}>{contenido}</button>;
                             return enlace ? (
                                 <a key={c.date} href={`${selectHref}${c.date}`} {...comunes}>{contenido}</a>
                             ) : (
