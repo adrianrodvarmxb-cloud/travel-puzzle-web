@@ -19,3 +19,19 @@ describe("REQ-11017: banner de cookies compacto que no tapa el buscador ni el H1
     expect(src).toMatch(/BANNER_CLASSES/);
   });
 });
+
+describe("REQ-11164: en celular el aviso es una barra compacta abajo (decisión del PO, 10-12-2026)", () => {
+  it("REQ-11164: el texto ocupa a lo más 2 líneas en celular y completo en escritorio", async () => {
+    const { TEXT_CLASSES, TEXT_OPEN_CLASSES } = await import("./cookies-banner-layout");
+    expect(TEXT_CLASSES).toMatch(/\bline-clamp-2\b/);
+    expect(TEXT_CLASSES).toMatch(/\bsm:line-clamp-none\b/);
+    expect(TEXT_OPEN_CLASSES).not.toMatch(/line-clamp-2/);
+  });
+  it("REQ-11164: el texto completo del dictamen sigue en la página y se abre con «Leer más» en celular", () => {
+    const src = readFileSync("src/components/legal/CookiesBanner.tsx", "utf8");
+    expect(src).toMatch(/\{t\.texto\}/);
+    expect(src).toMatch(/aria-expanded/);
+    expect(src).toMatch(/Leer más/);
+    expect(src).toMatch(/sm:hidden/);
+  });
+});
