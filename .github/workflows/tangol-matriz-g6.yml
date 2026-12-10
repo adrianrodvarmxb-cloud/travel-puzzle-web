@@ -75,7 +75,7 @@ jobs:
         run: |
           curl -sS -m 60 https://tangolapi.tangol.com/swagger/docs/v1 -o swagger.json || exit 0
           echo "Operaciones:"; jq -r '.paths | to_entries[] | .key as $p | .value | to_entries[] | "\(.key|ascii_upcase) \($p) \(.value.summary // "") \(.value.description // "")"' swagger.json
-          for d in MakeBookingRequest TourBookingRequest Traveller MakeBookingResponse TourBookingResponse; do echo "== $d"; jq -c --arg d "$d" '.definitions[$d]' swagger.json; done
+          echo "== Todas las definiciones:"; jq -c '.definitions | to_entries[] | {(.key): (.value.properties | with_entries(.value |= ((.type // .["$ref"] // "") + (if .enum then " enum " + (.enum|tostring) else "" end) + (if .format then " " + .format else "" end) + (if .items then " de " + (.items.type // .items["$ref"]) else "" end))))}' swagger.json
           echo "== Definiciones con Quot, Option o Rate:"; jq -r '.definitions | keys[] | select(test("Quot|Option|Rate|Pax|Booking";"i"))' swagger.json
           echo "== Parámetros y ejemplos de MakeBooking:"; jq -c '.paths["/Tour/MakeBooking"]' swagger.json
           echo "== Textos con description o example en todo el swagger:"; jq -c '[paths(..) as $p | select($p[-1]=="description" or $p[-1]=="example" or $p[-1]=="x-example") | {p: ($p|map(tostring)|join(".")), v: getpath($p)}]' swagger.json | head -c 20000
