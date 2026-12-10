@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import {
+  addLine, canRead, emptyServerCart, itineraryByDay, MAX_LINES, parseAddInput, removeLine, totalsByCurrency,
+  type PricedPiece, type ServerCart,
+} from "./server-store";
+
+const OWNER = "a".repeat(64);
+const AT = "2026-12-10T20:00:00.000Z";
+const tangol: PricedPiece = { provider: "tangol", title: "Glaciar Perito Moreno", quote: false, amount: 1500, currency: "MXN" };
+const quote: PricedPiece = { provider: "exotic-escapes", title: "Circuito Rajastán", quote: true, amount: 999, currency: "USD" };
+
+describe("REQ-11163 carrito en servidor (decisión 24): reglas puras", () => {
+  it("REQ-11163: acepta lo que manda la ficha (referencia, fecha y personas) y nunca un monto del cliente", () => {
+    const r = parseAddInput({ ref: "tangol-58", date: "2027-01-15", adults: 2, children: 1, kind: "experiencia", amount: 1 });
+    expect(r).toEqual({ ok: true, value: { ref: "tangol-58", date: "2027-01-15", adults: 2, children: 1, kind: "experiencia" } });
+  });
+
+  it("REQ-11163: rechaza fecha inválida, sin adultos, demasiadas personas o referencia rara", () => {
+    expect(parseAddInput({ ref: "tangol-58", date: "2027-02-30", adults: 2 }).ok).toBe(false);
+    expect(parseAddInput({ ref: "tangol-58", date: "15/01/2027", adults: 2 }).ok).toBe(false);
+    expect(parseAddInput({ ref: "tangol-58", date: "2027-01-15", adults: 0 }).ok).toBe(false);
+    expect(parseAddInput({ ref: "tangol-58", date: "2027-01-15", adults: 30 }).ok).toBe(false);
+    expect(parseAddInput({ ref: "<script>", date: "2027-01-15", adults: 1 }).ok).toBe(false);
+    expect(parseAddInput(null).ok).toBe(false);
+  });
+
+  it("REQ-11163: sin FREETOUR, una pieza de FREETOUR no entra desde la ficha", () => {
+    const input = { ref: "freetour-12", date: "2027-01-15", adults: 1, children: 0, kind: "experiencia" as const };
+    expect(() => addLine(emptyServerCart("c1", OWNER), input, { ...tangol, provider: "freetour" }, AT)).toThrow(/no se agrega/);
+  });
+
+  it("REQ-11163: la pieza «por cotizar» entra sin monto aunque el catálogo traiga uno", () => {
+    const input = { ref: "exotic-7", date: "2027-01-20", adults: 2, children: 0, kind: "experiencia" as const };
+    const cart = addLine(emptyServerCart("c1", OWNER), input, quote, AT);
+    expect(cart.lines[0]).toMatchObject({ quote: true, amount: null, currency: null });
+  });
+
+  it("REQ-11163: la misma pieza en el mismo día no se duplica: se actualizan las personas", () => {
+    const input = { ref: "tangol-58", date: "2027-01-15", adults: 2, children: 0, kind: "experiencia" as const };
+    let cart = addLine(emptyServerCart("c1", OWNER), input, tangol, AT);
+    cart = addLine(cart, { ...input, adults: 3 }, tangol, "2026-12-10T21:00:00.000Z");
+    expect(cart.lines).toHaveLength(1);
+    expect(cart.lines[0].adults).toBe(3);
+    cart = addLine(cart, { ...input, date: "2027-01-16" }, tangol, AT);
+    expect(cart.lines).toHaveLength(2);
+  });
+
+  it("REQ-11163: tope de piezas por carrito", () => {
+    let cart: ServerCart = emptyServerCart("c1", OWNER);
+    for (let i = 0; i < MAX_LINES; i++) {
+      cart = addLine(cart, { ref: `tangol-${i}`, date: "2027-01-15", adults: 1, children: 0, kind: "experiencia" }, tangol, AT);
+    }
+    expect(() => addLine(cart, { ref: "tangol-x", date: "2027-01-15", adults: 1, children: 0, kind: "experiencia" }, tangol, AT)).toThrow();
+  });
+
+  it("REQ-11163: quitar una pieza es inmutable", () => {
+    const input = { ref: "tangol-58", date: "2027-01-15", adults: 2, children: 0, kind: "experiencia" as const };
+    const cart = addLine(emptyServerCart("c1", OWNER), input, tangol, AT);
+    const after = removeLine(cart, "tangol-58", "2027-01-15");
+    expect(after.lines).toHaveLength(0);
+    expect(cart.lines).toHaveLength(1);
+  });
+
+  it("REQ-11163: carrito ajeno no se lee (dueño distinto, vacío o mal formado)", () => {
+    const cart = emptyServerCart("c1", OWNER);
+    expect(canRead(cart, OWNER)).toBe(true);
+    expect(canRead(cart, "b".repeat(64))).toBe(false);
+    expect(canRead(cart, "")).toBe(false);
+    expect(canRead(cart, OWNER.slice(0, 10))).toBe(false);
+    expect(canRead(null, OWNER)).toBe(false);
+  });
+
+  it("REQ-11163: totales por moneda; lo «por cotizar» no suma y se cuenta aparte", () => {
+    let cart = emptyServerCart("c1", OWNER);
+    cart = addLine(cart, { ref: "tangol-58", date: "2027-01-15", adults: 2, children: 0, kind: "experiencia" }, tangol, AT);
+    cart = addLine(cart, { ref: "tangol-59", date: "2027-01-16", adults: 2, children: 0, kind: "experiencia" }, { ...tangol, amount: 500 }, AT);
+    cart = addLine(cart, { ref: "bigbus-1", date: "2027-01-16", adults: 2, children: 0, kind: "traslado" }, { ...tangol, provider: "big-bus", currency: "USD", amount: 40 }, AT);
+    cart = addLine(cart, { ref: "exotic-7", date: "2027-01-20", adults: 2, children: 0, kind: "experiencia" }, quote, AT);
+    expect(totalsByCurrency(cart.lines)).toEqual({ totals: { MXN: 2000, USD: 40 }, quotes: 1 });
+  });
+
+  it("REQ-11163: itinerario por día, en orden de fecha y de agregado", () => {
+    let cart = emptyServerCart("c1", OWNER);
+    cart = addLine(cart, { ref: "tangol-59", date: "2027-01-16", adults: 1, children: 0, kind: "experiencia" }, tangol, "2026-12-10T20:00:00.000Z");
+    cart = addLine(cart, { ref: "tangol-58", date: "2027-01-15", adults: 1, children: 0, kind: "experiencia" }, tangol, "2026-12-10T20:05:00.000Z");
+    cart = addLine(cart, { ref: "bigbus-1", date: "2027-01-16", adults: 1, children: 0, kind: "traslado" }, tangol, "2026-12-10T19:00:00.000Z");
+    const days = itineraryByDay(cart.lines);
+    expect(days.map((d) => d.date)).toEqual(["2027-01-15", "2027-01-16"]);
+    expect(days[1].lines.map((l) => l.ref)).toEqual(["bigbus-1", "tangol-59"]);
+  });
+});
