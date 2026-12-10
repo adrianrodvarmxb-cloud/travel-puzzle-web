@@ -64,3 +64,20 @@ describe("diagnóstico de entradas con datos reales", () => {
     expect(linea).not.toMatch(/Neto|Comision/);
   });
 });
+
+describe("entradas pedidas partido por partido", () => {
+  it("REQ-11172: lo que la lista trae sin entradas se completa con GetWebPartidosDispo; un fallo no tumba el paso", async () => {
+    const lista = parsePartidos([partido(1, { ListDispo: [] }), partido(2, { ListDispo: [] }), partido(3, { Ciudad: "Atlantis" })]);
+    const dispo = vi.fn(async ({ partidoId }: { partidoId: number }) => {
+      if (partidoId === 2) throw new Error("502");
+      return parsePartidos([partido(partidoId)]).items[0].entradas;
+    });
+    const r = repo();
+    const rep = await runPartidosStep({ api: { getAvailableGamesAndTickets: async () => lista, getWebPartidosDispo: dispo }, repo: r, ciudadesConTangol: new Set([3435910]), now, ensayo: false });
+    expect(dispo).toHaveBeenCalledTimes(2);
+    expect(rep.entradasAparte).toEqual({ pedidas: 2, fallidas: 1 });
+    expect(rep.conteo).toMatchObject({ escritos: 1, "sin-entradas": 1, "sin-ciudad": 1 });
+    expect(rep.ciudadesSinResolver).toEqual(["Atlantis"]);
+    expect(formatDiagnosticoPartidos(rep)).toContain("entradas pedidas aparte: 2 (fallidas 1) · ciudades sin resolver: Atlantis");
+  });
+});

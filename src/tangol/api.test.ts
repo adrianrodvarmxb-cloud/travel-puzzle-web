@@ -27,6 +27,15 @@ describe("createTangolApi (por la pasarela)", () => {
     expect(f.mock.calls.some((c) => String(c[0]).includes("tangol.com"))).toBe(false);
   });
 
+  it("REQ-11172, REQ-3404: entradas de un partido por la pasarela, sin neto ni comisión", async () => {
+    const f = fakeFetch([{ DispoId: 1, Precio: 100, Moneda: "USD", Neto: 80, Comision: 20 }]);
+    const api = createTangolApi({ config, fetch: f as unknown as typeof fetch });
+    const r = await api.getWebPartidosDispo({ partidoId: 5, languageCode: "0", currency: "USD" });
+    expect(sent(f).body).toEqual({ op: "getWebPartidosDispo", payload: { partidoId: 5, languageCode: "0", currency: "USD" } });
+    expect(r).toHaveLength(1);
+    expect(JSON.stringify(r)).not.toMatch(/Neto|Comision/);
+  });
+
   it("REQ-11172, REQ-3404: partidos por la pasarela; Neto, Comision y Link no salen del cliente", async () => {
     const f = fakeFetch([{ Id: 5, EquiLocal: "A", EquiVisitante: "B", Link: "https://www.tangol.com/x", ListDispo: [{ DispoId: 1, Precio: 100, Moneda: "USD", Neto: 80, Comision: 20 }] }]);
     const api = createTangolApi({ config, fetch: f as unknown as typeof fetch });

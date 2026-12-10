@@ -11,12 +11,14 @@
  */
 import type { TranslationRow } from "@/catalog/lib/tour-rows";
 import type { ExistingCity } from "./lib/cities";
-import { diagnosticoEntradas, lugarDePartido, ocultarPartidosNoVistosSql, planPartidos, type Partido, type PartidosPlan, type RevisionCrudo } from "./lib/partidos";
+import { diagnosticoEntradas, lugarDePartido, type PartidoDispo, ocultarPartidosNoVistosSql, planPartidos, type Partido, type PartidosPlan, type RevisionCrudo } from "./lib/partidos";
 import { ownCityPath } from "./lib/sync-plan";
 import type { TangolTourRow } from "./lib/tour-rows";
 
 export interface PartidosApi {
   getAvailableGamesAndTickets(p: { languageCode: string; currency: string }): Promise<{ items: Partido[]; discarded: number; revision?: RevisionCrudo }>;
+  /** REQ-11172: entradas de un partido; la lista general solo trae las de algunos (10-12-2026: 1 de 44). */
+  getWebPartidosDispo?(p: { partidoId: number; languageCode: string; currency: string }): Promise<PartidoDispo[]>;
 }
 
 export interface PartidosRepo {
@@ -50,6 +52,10 @@ export interface PartidosSyncReport {
   /** REQ-11172: qué trajo Tangol y por qué las entradas no se ofrecen (conteos y nombres de campos; sin precios, neto ni comisión). */
   revision: RevisionCrudo | null;
   diagnostico: ReturnType<typeof diagnosticoEntradas> | null;
+  /** REQ-11172: partidos cuyas entradas se pidieron aparte, y cuántas de esas llamadas fallaron. */
+  entradasAparte: { pedidas: number; fallidas: number };
+  /** Nombres de ciudad que no se resolvieron (dato público, para mapearlas). */
+  ciudadesSinResolver: string[];
 }
 
 /** Moneda y código de idioma que se le piden a Tangol; los mismos que las tarifas de los tours (REQ-10510). */
@@ -59,13 +65,27 @@ export const PARTIDOS_CURRENCY = "USD";
 // REQ-11172
 export async function runPartidosStep(deps: PartidosSyncDeps): Promise<PartidosSyncReport> {
   const { api, repo, ciudadesConTangol, now, ensayo = true, languageCode = PARTIDOS_LANGUAGE, currency = PARTIDOS_CURRENCY } = deps;
-  const base: PartidosSyncReport = { ensayo, invalidos: 0, conteo: null, descartados: [], monedas: {}, ocultarSql: null, error: null, revision: null, diagnostico: null };
+  const base: PartidosSyncReport = { ensayo, invalidos: 0, conteo: null, descartados: [], monedas: {}, ocultarSql: null, error: null, revision: null, diagnostico: null, entradasAparte: { pedidas: 0, fallidas: 0 }, ciudadesSinResolver: [] };
 
   let lista: Awaited<ReturnType<PartidosApi["getAvailableGamesAndTickets"]>>;
   try {
     lista = await api.getAvailableGamesAndTickets({ languageCode, currency });
   } catch (e) {
     return { ...base, error: e instanceof Error ? e.message : String(e) };
+  }
+
+  // REQ-11172: lo que la lista trae sin entradas se completa partido por partido; un fallo deja ese partido sin entradas (se oculta) y no tumba el paso.
+  const entradasAparte = { pedidas: 0, fallidas: 0 };
+  if (api.getWebPartidosDispo) {
+    for (const p of lista.items) {
+      if (p.entradas.length) continue;
+      entradasAparte.pedidas++;
+      try {
+        p.entradas = await api.getWebPartidosDispo({ partidoId: p.Id, languageCode, currency });
+      } catch {
+        entradasAparte.fallidas++;
+      }
+    }
   }
 
   const cities = await repo.existingCities();
@@ -83,7 +103,8 @@ export async function runPartidosStep(deps: PartidosSyncDeps): Promise<PartidosS
 
   const report: PartidosSyncReport = {
     ...base, invalidos: lista.discarded, conteo: plan.conteo, descartados: plan.descartados.slice(0, 20), monedas,
-    revision: lista.revision ?? null, diagnostico: diagnosticoEntradas(lista.items),
+    revision: lista.revision ?? null, diagnostico: diagnosticoEntradas(lista.items), entradasAparte,
+    ciudadesSinResolver: [...new Set(lista.items.filter((p) => plan.descartados.some((d) => d.id === p.Id && d.reason === "sin-ciudad")).map((p) => p.Ciudad ?? "(vacía)"))],
   };
   if (ensayo || lista.items.length === 0) return report;
 
@@ -114,5 +135,7 @@ export function formatDiagnosticoPartidos(r: PartidosSyncReport): string | null 
   const crudo = v
     ? ` · crudo: ${v.entradasCrudas} entradas, ${v.entradasInvalidas} inválidas${Object.keys(v.camposInvalidos).length ? ` (${Object.entries(v.camposInvalidos).map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}; campos de partido: ${v.llavesPartido.join(", ") || "—"}; campos de entrada: ${v.llavesEntrada.join(", ") || "—"}`
     : "";
-  return `Partidos, entradas: ${JSON.stringify(d)}${crudo}`;
+  const aparte = r.entradasAparte.pedidas ? ` · entradas pedidas aparte: ${r.entradasAparte.pedidas} (fallidas ${r.entradasAparte.fallidas})` : "";
+  const sinCiudad = r.ciudadesSinResolver.length ? ` · ciudades sin resolver: ${r.ciudadesSinResolver.join(", ")}` : "";
+  return `Partidos, entradas: ${JSON.stringify(d)}${aparte}${sinCiudad}${crudo}`;
 }

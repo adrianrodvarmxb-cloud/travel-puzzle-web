@@ -92,6 +92,17 @@ export function listaDePartidos(body: unknown): unknown[] {
   return [];
 }
 
+/** REQ-11172: respuesta de `GetWebPartidosDispo` (entradas de un partido). REQ-3404: sin Neto ni Comision. */
+// REQ-11172, REQ-3404
+export function parseEntradas(body: unknown): PartidoDispo[] {
+  const out: PartidoDispo[] = [];
+  for (const d of listaDePartidos(body)) {
+    const e = partidoDispoSchema.safeParse(d);
+    if (e.success) out.push(e.data);
+  }
+  return out;
+}
+
 /** Valida partido por partido: uno malo se descarta y se cuenta (regla 8); una entrada mala se descarta sola. */
 // REQ-11172, REQ-3404
 export function parsePartidos(body: unknown): { items: Partido[]; discarded: number; revision: RevisionCrudo } {
