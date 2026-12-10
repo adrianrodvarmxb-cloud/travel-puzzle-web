@@ -1,0 +1,49 @@
+/**
+ * REQ-10570 / REQ-11150 · Matriz G6 de reservas de Tangol en ModoTest: qué casos se prueban y cómo se juzga cada uno.
+ * Puro: no llama a la pasarela (eso lo hace `src/scripts/tangol-matriz-g6.ts`). Los viajeros son de prueba y el correo
+ * es del equipo: nunca datos de clientes. Una respuesta sin ModoTest es fatal: se cancela y se detiene todo.
+ */
+import type { BookingOutcome, MakeBookingInput, TravellerInput } from "./booking";
+import type { ProviderCalendar } from "@/tours/lib/provider-availability";
+
+export type Esperado = Extract<BookingOutcome, "confirmed" | "rejected">;
+export interface CasoMatriz { nombre: string; espera: Esperado; input: MakeBookingInput }
+
+const persona = (ageBand: TravellerInput["ageBand"], n: number): TravellerInput => ({ ageBand, firstName: `Viajero${n}`, lastName: "Prueba" });
+
+// REQ-10570
+export function planMatriz(p: { tourId: number; date: string; optionCode: string; fechaNoOfrecida: string; ref: string }): CasoMatriz[] {
+  const caso = (nombre: string, espera: Esperado, slug: string, travellers: TravellerInput[], date = p.date, optionCode = p.optionCode): CasoMatriz => ({
+    nombre,
+    espera,
+    input: {
+      idempotencyKey: `${p.ref}-${slug}`,
+      bookingReference: `${p.ref}-${slug}`,
+      languageCode: "ESP",
+      currency: "USD",
+      contactEmail: "reservas@travelpuzzle.com.mx",
+      comments: "PRUEBA AUTOMATICA EN MODOTEST - NO OPERAR",
+      travellers,
+      tour: { tourId: p.tourId, optionCode, date, currency: 1, tourLanguage: 2 },
+    },
+  });
+  return [
+    caso("adulto", "confirmed", "adu", [persona("ADU", 1)]),
+    caso("niño", "confirmed", "chd", [persona("ADU", 1), persona("CHD", 2)]),
+    caso("infante", "confirmed", "inf", [persona("ADU", 1), persona("INF", 2)]),
+    caso("fecha no ofrecida", "rejected", "fecha", [persona("ADU", 1)], p.fechaNoOfrecida),
+    caso("opción sin tarifa", "rejected", "opcion", [persona("ADU", 1)], p.date, `${p.optionCode}-NO-EXISTE`),
+  ];
+}
+
+// REQ-10570
+export function evaluarCaso(espera: Esperado, r: { outcome: BookingOutcome; modoTest: boolean | null }): { ok: boolean; fatal: boolean } {
+  if (r.modoTest === false) return { ok: false, fatal: true };
+  return { ok: r.outcome === espera, fatal: false };
+}
+
+// REQ-10570
+export function primerDiaOfrecido(cal: ProviderCalendar | null): string | null {
+  for (const m of cal?.months ?? []) for (const d of m.days) if (d.bookable) return d.date;
+  return null;
+}
