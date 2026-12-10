@@ -9,6 +9,7 @@ import { loadTripFicha, tripFichaDeps } from '@/ficha/source';
 import { loadTourFicha, tourFichaDeps } from '@/ficha/source-tour';
 import { readMila } from '@/ficha/lib/readers/mila';
 import { puerta, sinCache } from '../respuesta';
+import { freetourPromoFlags } from '@/freetour/lib/promo-policy';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,9 +31,10 @@ export async function GET(req: NextRequest) {
         }
         if (viaje.load.reason !== 'not-found') return NextResponse.json({ error: 'not_found' }, { status: 404 });
         // REQ-10845: no era un viaje; ¿es un tour de Tangol?
-        const tour = await loadTourFicha(await tourFichaDeps(), slug, lang);
+        const freetour = freetourPromoFlags(process.env as Record<string, string | undefined>).chatbot; // REQ-11179
+        const tour = await loadTourFicha(await tourFichaDeps(), slug, lang, { freetour });
         if (!tour.load.ok || !tour.path || !tour.providerId || !proveedores.has(tour.providerId)) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-        const read = readMila(tour.load.ficha, { path: tour.path });
+        const read = readMila(tour.load.ficha, { path: tour.path, freetour });
         if (!read) return NextResponse.json({ error: 'not_found' }, { status: 404 });
         return NextResponse.json(detalleAgente(tour.load.ficha, read, { base, agencyId: null, proveedor: tour.providerId }), sinCache);
     } catch (e) {
