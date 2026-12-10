@@ -166,7 +166,7 @@ describe("REQ-10877: el sync de Tangol exporta la presencia y el script cierra l
   const script = readFileSync("src/scripts/tangol-sync.ts", "utf8");
   it("REQ-10877: el export de solo lectura trae externalId, syncStatus, missingRuns, isActive y lastSeenAt de los tours de Tangol", () => {
     const exportar = y.split(/\n {6}- /).find((p) => p.startsWith("name: Export de D1")) ?? "";
-    expect(exportar).toMatch(/SELECT "externalId", "syncStatus", "missingRuns", "isActive", "lastSeenAt" FROM "Tour" WHERE "providerId" = '"'"'tangol'"'"'[\s\S]*tangol-tours\.json/);
+    expect(exportar).toMatch(/SELECT "externalId", "syncStatus", "missingRuns", "isActive", "lastSeenAt", "cityId" FROM "Tour" WHERE "providerId" = '"'"'tangol'"'"'[\s\S]*tangol-tours\.json/);
   });
   it("REQ-10876: el script evalúa el tope al cerrar, avisa al PO y solo con --escribir agrega la presencia al SQL", () => {
     expect(script).toMatch(/report\.action === "finish"/);
@@ -174,6 +174,22 @@ describe("REQ-10877: el sync de Tangol exporta la presencia y el script cierra l
     expect(script).toMatch(/avisarPO\(cierre\.aviso/);
     expect(script).toMatch(/if \(escribir && cierre\.updates\.length > 0\)/);
     expect(script).toMatch(/presenceStatements\(cierre\.updates, TANGOL_PROVIDER_ID\)/);
+  });
+});
+
+describe("REQ-11172: partidos de Tangol en el sync, tras su var del repo", () => {
+  const script = readFileSync("src/scripts/tangol-sync.ts", "utf8");
+  it("REQ-11172: los tres pasos pasan TANGOL_PARTIDOS_SYNC_ENABLED desde el var del repo, apagado por omisión", () => {
+    expect(wf.match(/TANGOL_PARTIDOS_SYNC_ENABLED: \$\{\{ vars\.TANGOL_PARTIDOS_SYNC_ENABLED \|\| 'false' \}\}/g) ?? []).toHaveLength(3);
+  });
+  it("REQ-11172: la casilla «partidos» agrega --partidos a los dos comandos a mano", () => {
+    expect(wf).toMatch(/partidos:\n\s+description: .*\n\s+type: boolean\n\s+default: false/);
+    expect(wf.match(/\$\{\{ inputs\.partidos && '--partidos' \|\| '' \}\}/g) ?? []).toHaveLength(2);
+  });
+  it("REQ-11172: escribe solo con --escribir y el var; al cierre o a mano; los slugs cubren a los partidos", () => {
+    expect(script).toMatch(/ensayo: !\(escribir && partidosSync\)/);
+    expect(script).toMatch(/conPartidos \|\| \(report\.action === "finish" && partidosSync\)/);
+    expect(wf.match(/"providerId" IN \('"'"'tangol'"'"', '"'"'tangol-partidos'"'"'\)/g) ?? []).toHaveLength(2);
   });
 });
 
