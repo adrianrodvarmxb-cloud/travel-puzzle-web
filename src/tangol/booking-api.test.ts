@@ -34,3 +34,24 @@ describe("REQ-10559: cliente de reservas de Tangol por la pasarela", () => {
     expect(JSON.parse(String(f2.mock.calls[0][1]!.body))).toEqual({ op: "cancelBooking", payload: { bookingReference: "TP-1", bookingConfirmation: "C-1", languageCode: 0, currency: "USD", modoTest: true } });
   });
 });
+
+describe("REQ-11151: respuestas 4xx de Tangol en reservas", () => {
+  const input = {
+    idempotencyKey: "k", bookingReference: "TP-1", languageCode: "ESP", currency: "USD", contactEmail: "a@example.com",
+    travellers: [{ ageBand: "ADU" as const, firstName: "A", lastName: "B" }],
+    tour: { tourId: 9, optionCode: "68", date: "2027-01-15", currency: 1 as const },
+  };
+  it("REQ-11151: un 400 con RequestStatus se entrega como resultado (rechazada), no como error de la pasarela", async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify({ RequestStatus: { Status: 1, Error: { ErrorCode: "E12", ErrorMessage: "Fecha no disponible" } }, ModoTest: true }), { status: 400 }));
+    const api = createTangolApi({ config, fetch: f as unknown as typeof fetch });
+    const r = await api.makeBooking(input);
+    expect(r.outcome).toBe("rejected");
+    expect(r.error).toEqual({ code: "E12", message: "Fecha no disponible" });
+  });
+  it("REQ-11151: un 400 sin RequestStatus dice qué contestó Tangol (Message y nombres de campos), sin valores", async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify({ Message: "The request is invalid.", ModelState: { "request.listTravellers[0].BirthDate": ["The value 'Ana' is not valid"] } }), { status: 400 }));
+    const api = createTangolApi({ config, fetch: f as unknown as typeof fetch });
+    await expect(api.makeBooking(input)).rejects.toThrow(/400.*The request is invalid\..*request\.listTravellers\[0\]\.BirthDate/);
+    await expect(api.makeBooking(input)).rejects.not.toThrow(/Ana/);
+  });
+});

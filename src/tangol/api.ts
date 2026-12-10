@@ -11,6 +11,20 @@ export class TangolError extends Error {
   }
 }
 
+/** REQ-11151: qué dijo Tangol en un 4xx sin RequestStatus: su Message y los NOMBRES de los campos (nunca valores). */
+function tangolErrorDetail(json: { Message?: unknown; ModelState?: unknown } | null): string {
+  if (!json || typeof json !== "object") return "";
+  const msg = typeof json.Message === "string" ? json.Message.slice(0, 120) : "";
+  const campos = json.ModelState && typeof json.ModelState === "object" ? Object.keys(json.ModelState).slice(0, 8).join(", ") : "";
+  return msg || campos ? ` (Tangol: ${[msg, campos && `campos: ${campos}`].filter(Boolean).join(" · ")})` : "";
+}
+
+/** REQ-11151: si la respuesta no es JSON (p. ej. una página de error del servidor), su título o primeras palabras, sin datos. */
+function noJson(raw: string): string {
+  const t = /<title>([^<]{1,80})<\/title>/i.exec(raw)?.[1] ?? raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  return t ? ` (respuesta no JSON: ${t})` : " (respuesta vacía)";
+}
+
 interface Deps {
   config: TangolConfig;
   fetch: typeof fetch;
@@ -45,8 +59,11 @@ export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, time
       body,
       signal: AbortSignal.timeout(timeoutMs),
     });
-    const json = (await res.json().catch(() => null)) as { error?: string } | null;
-    if (!res.ok) throw new TangolError(json?.error ?? `Pasarela respondió ${res.status}`, res.status);
+    const raw = await res.text().catch(() => "");
+    const json = ((): { error?: string; RequestStatus?: unknown; Message?: unknown; ModelState?: unknown } | null => { try { return JSON.parse(raw); } catch { return null; } })();
+    // REQ-11151: Tangol puede contestar una reserva rechazada con 4xx y su RequestStatus: eso es un resultado, no un error.
+    if (!res.ok && json && typeof json === "object" && json.RequestStatus && /^(makeBooking|cancelBooking)$/.test(op)) return json;
+    if (!res.ok) throw new TangolError(json?.error ?? `Pasarela respondió ${res.status}${tangolErrorDetail(json)}${json ? "" : noJson(raw)}`, res.status);
     return json;
   }
 
