@@ -6,3 +6,11 @@
 export const BANNER_CLASSES =
   "fixed inset-x-0 bottom-0 z-50 flex items-center gap-3 border-t border-border bg-background px-3 py-2 text-[11px] leading-snug shadow-lg " +
   "sm:inset-x-auto sm:bottom-4 sm:right-4 sm:max-w-[360px] sm:flex-col sm:items-stretch sm:gap-2 sm:rounded-xl sm:border sm:px-4 sm:py-3 sm:text-xs";
+
+/**
+ * REQ-11164 (decisión del PO, 10-12-2026, ola 15): en celular, barra compacta abajo. El texto del dictamen se corta a
+ * 2 líneas (sigue completo en la página para lectores de pantalla y se abre con «Leer más»); en escritorio, completo.
+ * Así el aviso deja de ser el elemento más grande de /tours en celular (REQ-11138).
+ */
+export const TEXT_CLASSES = "min-w-0 flex-1 line-clamp-2 sm:line-clamp-none";
+export const TEXT_OPEN_CLASSES = "min-w-0 flex-1";
