@@ -12,8 +12,9 @@ export interface CasoMatriz { nombre: string; espera: Esperado; input: MakeBooki
 const persona = (ageBand: TravellerInput["ageBand"], n: number): TravellerInput => ({ ageBand, firstName: `Viajero${n}`, lastName: "Prueba" });
 
 // REQ-10570
+// REQ-11160: `opcion` «ambos» manda el código también en TourOption (diagnóstico de «Option NOT Found»).
 // REQ-11160: `tipo` es el TourType de Tangol (MULTISERVICE=0, PACKAGE=1, SERVICE=2, TICKET=3, OPTION=4); sin él, la carga usa 4.
-export function planMatriz(p: { tourId: number; date: string; optionCode: string; fechaNoOfrecida: string; ref: string; tipo?: number }): CasoMatriz[] {
+export function planMatriz(p: { tourId: number; date: string; optionCode: string; fechaNoOfrecida: string; ref: string; tipo?: number; opcion?: "codigo" | "ambos" }): CasoMatriz[] {
   const caso = (nombre: string, espera: Esperado, slug: string, travellers: TravellerInput[], date = p.date, optionCode = p.optionCode): CasoMatriz => ({
     nombre,
     espera,
@@ -25,7 +26,7 @@ export function planMatriz(p: { tourId: number; date: string; optionCode: string
       contactEmail: "reservas@travelpuzzle.com.mx",
       comments: "PRUEBA AUTOMATICA EN MODOTEST - NO OPERAR",
       travellers,
-      tour: { tourId: p.tourId, optionCode, date, currency: 1, tourLanguage: 2, ...(p.tipo === undefined ? {} : { type: p.tipo }) },
+      tour: { tourId: p.tourId, optionCode, date, currency: 1, tourLanguage: 2, ...(p.tipo === undefined ? {} : { type: p.tipo }), ...(p.opcion === "ambos" ? { optionName: optionCode } : {}) },
     },
   });
   return [

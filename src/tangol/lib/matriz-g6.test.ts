@@ -82,3 +82,15 @@ describe("REQ-11160: la matriz prueba el TourType que se le indique", () => {
     expect(script).toMatch(/process\.argv\[3\]/);
   });
 });
+
+describe("REQ-11160: la matriz puede mandar la opción también en TourOption", () => {
+  it("REQ-11160: con opcion «ambos» TourOption y TourOptionCode llevan el código; por omisión TourOption va vacío", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    expect(makeBookingPayload(planMatriz(base)[0].input).tours[0].tourOption).toBe("");
+    const t = makeBookingPayload(planMatriz({ ...base, tipo: 0, opcion: "ambos" })[0].input).tours[0];
+    expect(t).toMatchObject({ type: 0, tourOption: "OPT1", tourOptionCode: "OPT1" });
+    const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
+    expect(wf).toMatch(/opcion:/);
+    expect(wf).toMatch(/\^\(codigo\|ambos\)\$/);
+  });
+});

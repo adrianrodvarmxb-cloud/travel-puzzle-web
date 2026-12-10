@@ -12,6 +12,10 @@ on:
         description: "TourType de Tangol (0 MULTISERVICE, 1 PACKAGE, 2 SERVICE, 3 TICKET, 4 OPTION). REQ-11160"
         required: false
         default: "4"
+      opcion:
+        description: "Dónde va la opción: codigo (solo TourOptionCode) o ambos (también TourOption). REQ-11160"
+        required: false
+        default: "codigo"
 permissions:
   contents: read
 jobs:
@@ -35,8 +39,10 @@ jobs:
           GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
           TOUR: ${{ inputs.tour }}
           TIPO: ${{ inputs.tipo }}
+          OPCION: ${{ inputs.opcion }}
         run: |
           [[ "$TOUR" =~ ^[0-9]+$ ]] || { echo "::error::tour no es un número"; exit 1; }
           [[ "$TIPO" =~ ^[0-4]$ ]] || { echo "::error::tipo debe ser 0-4"; exit 1; }
-          npx tsx src/scripts/tangol-matriz-g6.ts "$TOUR" "$TIPO" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$OPCION" =~ ^(codigo|ambos)$ ]] || { echo "::error::opcion debe ser codigo o ambos"; exit 1; }
+          npx tsx src/scripts/tangol-matriz-g6.ts "$TOUR" "$TIPO" "$OPCION" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"
