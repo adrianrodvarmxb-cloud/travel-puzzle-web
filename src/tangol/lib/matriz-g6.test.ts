@@ -126,7 +126,7 @@ describe("REQ-11161: la matriz prueba QuotationDate y TourLanguage", () => {
     expect(con).toMatchObject({ type: 0, quotationDate: "2026-12-10", tourLanguage: 0 });
     const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
     expect(wf).toMatch(/\^\(hoy\|fecha\|no\)\$/);
-    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX" "\$HORA" "\$ID_RESERVA"/);
+    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX" "\$HORA" "\$ID_RESERVA" "\$MONEDA_TOUR"/);
   });
   it("REQ-11161: por omisión los adultos van en Dbl; con pax «sgl» van en Sgl", async () => {
     const { makeBookingPayload } = await import("./booking");
@@ -164,5 +164,14 @@ describe("REQ-11161: TourId de la tarifa", () => {
     const sc = readFileSync("src/scripts/tangol-matriz-g6.ts", "utf8");
     expect(sc).toMatch(/idDeTarifa\.set\(r\.TourOption, r\.TourId\)/);
     expect(sc).toMatch(/tourId: idServicio \?\? tourId/);
+  });
+});
+
+describe("REQ-11161: moneda del tour y sin habitación", () => {
+  it("REQ-11161: monedaTour 0 manda Currency 0; pax «none» deja Sgl y Dbl en 0", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    const t = makeBookingPayload(planMatriz({ ...base, monedaTour: 0, paxIn: "none" })[0].input).tours[0];
+    expect(t).toMatchObject({ currency: 0, sgl: 0, dbl: 0 });
+    expect(makeBookingPayload(planMatriz(base)[0].input).tours[0].currency).toBe(1);
   });
 });

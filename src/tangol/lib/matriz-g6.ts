@@ -17,7 +17,7 @@ const persona = (ageBand: TravellerInput["ageBand"], n: number): TravellerInput 
 // REQ-11161: `cotizacion` (AAAA-MM-DD) va en QuotationDate e `idiomaTour` (TourLanguage 0–6) en cada tour; sin ellos, sin fecha y 2 (ESP).
 // REQ-11161: `opcion` «opcion» = código solo en TourOption; «descripcion» = nombre de la opción en TourOption; `hora` HH:MM va en TourDate.
 // REQ-11161: `idioma` y `moneda` son el LanguageCode y el Currency de la reserva (texto); sin ellos, «ESP» y «USD» como hasta hoy.
-export function planMatriz(p: { tourId: number; date: string; optionCode: string; fechaNoOfrecida: string; ref: string; tipo?: number; opcion?: "codigo" | "ambos" | "opcion" | "descripcion"; descripcion?: string; hora?: string; idReserva?: "tour" | "opcion"; idioma?: string; moneda?: string; cotizacion?: string; idiomaTour?: number; paxIn?: "sgl" | "dbl" }): CasoMatriz[] {
+export function planMatriz(p: { tourId: number; date: string; optionCode: string; fechaNoOfrecida: string; ref: string; tipo?: number; opcion?: "codigo" | "ambos" | "opcion" | "descripcion"; descripcion?: string; hora?: string; idReserva?: "tour" | "opcion"; idioma?: string; moneda?: string; cotizacion?: string; idiomaTour?: number; paxIn?: "sgl" | "dbl" | "none"; monedaTour?: 0 | 1 }): CasoMatriz[] {
   const caso = (nombre: string, espera: Esperado, slug: string, travellers: TravellerInput[], date = p.date, optionCode = p.optionCode): CasoMatriz => ({
     nombre,
     espera,
@@ -29,7 +29,7 @@ export function planMatriz(p: { tourId: number; date: string; optionCode: string
       contactEmail: "reservas@travelpuzzle.com.mx",
       comments: "PRUEBA AUTOMATICA EN MODOTEST - NO OPERAR",
       travellers,
-      tour: { tourId: p.tourId, optionCode, date, currency: 1, tourLanguage: p.idiomaTour ?? 2, ...(p.cotizacion ? { quotationDate: p.cotizacion } : {}), ...(p.paxIn ? { paxIn: p.paxIn } : {}), ...(p.tipo === undefined ? {} : { type: p.tipo }), ...(p.opcion === "ambos" ? { optionName: optionCode } : {}), ...(p.opcion === "opcion" ? { optionIn: "option" as const } : {}), ...(p.opcion === "descripcion" && p.descripcion ? { optionName: p.descripcion } : {}), ...(p.hora ? { time: p.hora } : {}), ...(p.idReserva === "opcion" ? { idFrom: "option" as const } : {}) },
+      tour: { tourId: p.tourId, optionCode, date, currency: p.monedaTour ?? 1, tourLanguage: p.idiomaTour ?? 2, ...(p.cotizacion ? { quotationDate: p.cotizacion } : {}), ...(p.paxIn ? { paxIn: p.paxIn } : {}), ...(p.tipo === undefined ? {} : { type: p.tipo }), ...(p.opcion === "ambos" ? { optionName: optionCode } : {}), ...(p.opcion === "opcion" ? { optionIn: "option" as const } : {}), ...(p.opcion === "descripcion" && p.descripcion ? { optionName: p.descripcion } : {}), ...(p.hora ? { time: p.hora } : {}), ...(p.idReserva === "opcion" ? { idFrom: "option" as const } : {}) },
     },
   });
   return [

@@ -48,7 +48,7 @@ export interface MakeBookingInput {
     pickUpLocation?: string;
     pickUpTime?: string;
     /** REQ-11161: en qué campo van los adultos (Sgl o Dbl); por omisión Dbl, como hasta hoy. */
-    paxIn?: "sgl" | "dbl";
+    paxIn?: "sgl" | "dbl" | "none";
     /** REQ-11161: «option» manda el código en TourOption y deja TourOptionCode vacío (como los partidos). */
     optionIn?: "code" | "option";
     /** REQ-11161: hora de salida HH:MM; si viene, TourDate lleva la hora. */
@@ -123,7 +123,7 @@ export function makeBookingPayload(raw: MakeBookingInput): MakeBookingPayload {
     tourOption: t.optionIn === "option" ? t.optionCode : t.optionName ?? "", // REQ-11161
     tourOptionCode: t.optionIn === "option" ? "" : t.optionCode,
     currency: t.currency,
-    sgl: t.paxIn === "sgl" ? adu : 0, dbl: t.paxIn === "sgl" ? 0 : adu, tpl: 0, cpl: 0, child, inf, // REQ-11161
+    sgl: t.paxIn === "sgl" ? adu : 0, dbl: t.paxIn === "sgl" || t.paxIn === "none" ? 0 : adu, tpl: 0, cpl: 0, child, inf, // REQ-11161
     tourLanguage: t.tourLanguage ?? 0,
     ...(t.pickUpLocation ? { pickUpLocation: t.pickUpLocation } : {}),
     ...(t.pickUpTime ? { pickUpTime: t.pickUpTime } : {}),
