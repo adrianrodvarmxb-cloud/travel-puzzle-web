@@ -9,7 +9,11 @@ import { evaluarCaso, planMatriz, primerDiaOfrecido } from "@/tangol/lib/matriz-
 
 const tourId = Number(process.argv[2]);
 const { GATEWAY_URL, GATEWAY_SECRET } = process.env;
-if (!Number.isInteger(tourId) || tourId <= 0) { console.error("Uso: tangol-matriz-g6.ts <tourId>"); process.exit(1); }
+// REQ-11160: tipo opcional (TourType 0–4); sin él, la carga manda 4 (OPTION) como hasta hoy.
+const tipoArg = process.argv[3];
+const tipo = tipoArg === undefined || tipoArg === "" ? undefined : Number(tipoArg);
+if (!Number.isInteger(tourId) || tourId <= 0) { console.error("Uso: tangol-matriz-g6.ts <tourId> [tipo 0-4]"); process.exit(1); }
+if (tipo !== undefined && !(Number.isInteger(tipo) && tipo >= 0 && tipo <= 4)) { console.error("tipo debe ser 0-4"); process.exit(1); }
 if (!GATEWAY_URL || !GATEWAY_SECRET) { console.error("Faltan GATEWAY_URL o GATEWAY_SECRET"); process.exit(1); }
 
 // REQ-11150: todo dentro de main() (tsx compila a cjs en el runner y no acepta esperas sueltas).
@@ -24,9 +28,9 @@ async function main(): Promise<never> {
 
   const ref = `MATRIZ-${now.toISOString().slice(0, 16).replace(/\D/g, "")}`;
   const fechaNoOfrecida = new Date(now.getTime() + 600 * 864e5).toISOString().slice(0, 10);
-  console.log(`Tour ${tourId} · fecha ${date} · opción ${option.code} · ref ${ref}`);
+  console.log(`Tour ${tourId} · tipo ${tipo ?? 4} · fecha ${date} · opción ${option.code} · ref ${ref}`);
   let fallas = 0;
-  for (const c of planMatriz({ tourId, date, optionCode: option.code, fechaNoOfrecida, ref })) {
+  for (const c of planMatriz({ tourId, date, optionCode: option.code, fechaNoOfrecida, ref, tipo })) {
     let r;
     try { r = await api.makeBooking(c.input); } catch (e) { console.log(`[ROJO] ${c.nombre}: error de la pasarela (${e instanceof Error ? e.message : "?"})`); fallas++; continue; }
     const v = evaluarCaso(c.espera, r);

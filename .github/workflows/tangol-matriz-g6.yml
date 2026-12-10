@@ -8,6 +8,10 @@ on:
       tour:
         description: ID de Tangol del tour (externalId)
         required: true
+      tipo:
+        description: "TourType de Tangol (0 MULTISERVICE, 1 PACKAGE, 2 SERVICE, 3 TICKET, 4 OPTION). REQ-11160"
+        required: false
+        default: "4"
 permissions:
   contents: read
 jobs:
@@ -30,7 +34,9 @@ jobs:
           GATEWAY_URL: ${{ steps.pasarela.outputs.url }}
           GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
           TOUR: ${{ inputs.tour }}
+          TIPO: ${{ inputs.tipo }}
         run: |
           [[ "$TOUR" =~ ^[0-9]+$ ]] || { echo "::error::tour no es un número"; exit 1; }
-          npx tsx src/scripts/tangol-matriz-g6.ts "$TOUR" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$TIPO" =~ ^[0-4]$ ]] || { echo "::error::tipo debe ser 0-4"; exit 1; }
+          npx tsx src/scripts/tangol-matriz-g6.ts "$TOUR" "$TIPO" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"
