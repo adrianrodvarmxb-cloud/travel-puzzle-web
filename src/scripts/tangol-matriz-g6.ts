@@ -42,7 +42,9 @@ async function main(): Promise<never> {
     const limpio = (x: unknown) => Object.fromEntries(Object.entries((x ?? {}) as Record<string, unknown>).filter(([k, v]) => !oculto.test(k) && (v === null || typeof v !== "object")));
     console.log(`GetTourRates · campos del tour: ${Object.keys(b).filter((k) => !oculto.test(k)).join(", ")}`);
     for (const o of (Array.isArray(b.ListTourOption) ? b.ListTourOption : []).slice(0, 3)) console.log(`  opción: ${JSON.stringify(limpio(o))}`);
-    for (const r of (Array.isArray(b.ListTourRate) ? b.ListTourRate : []).slice(0, 2)) console.log(`  tarifa (campos): ${Object.keys((r ?? {}) as object).filter((k) => !oculto.test(k)).join(", ")}`);
+    console.log(`  encabezado: ${JSON.stringify({ ...limpio(b), HtmlRates: typeof b.HtmlRates === "string" ? `${b.HtmlRates.length} caracteres` : b.HtmlRates })}`);
+    for (const r of (Array.isArray(b.ListTourRate) ? b.ListTourRate : []).slice(0, 8)) console.log(`  tarifa: ${JSON.stringify(limpio(r))}`);
+    for (const x of (Array.isArray(b.ListBlackDate) ? b.ListBlackDate : []).slice(0, 3)) console.log(`  bloqueo: ${JSON.stringify(limpio(x))}`);
   };
   const api = createTangolApi({ config: { gatewayUrl: GATEWAY_URL!, secret: GATEWAY_SECRET! }, fetch, onRaw });
   const now = new Date();
