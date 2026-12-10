@@ -5,6 +5,7 @@
  * ficha. Un carrito solo lo lee su dueño (huella de su cookie). La lectura y escritura en base van en `cart/repository`.
  */
 import { z } from "zod";
+import { motivoNoCombinable } from "./combinable";
 
 export const MAX_LINES = 30;
 export const FREETOUR = "freetour";
@@ -57,7 +58,7 @@ export function emptyServerCart(id: string, ownerHash: string): ServerCart {
 }
 
 /** Agrega o actualiza (misma pieza y mismo día = se cambian las personas, no se duplica). */
-// REQ-11163
+// REQ-11163 REQ-11186
 export function addLine(cart: ServerCart, input: AddInput, piece: PricedPiece, addedAt: string): ServerCart {
   if (piece.provider === FREETOUR) throw new ServerCartError("Esta pieza no se agrega desde la ficha.");
   const priced = piece.quote || piece.amount === null || piece.currency === null
@@ -70,6 +71,9 @@ export function addLine(cart: ServerCart, input: AddInput, piece: PricedPiece, a
     lines[i] = { ...line, addedAt: cart.lines[i].addedAt };
     return { ...cart, lines };
   }
+  // REQ-11186: un proveedor no combinable (p. ej. Extime, cláusula 1.7) no comparte carrito con otros proveedores.
+  const noCombina = motivoNoCombinable(cart.lines.map((l) => l.provider), piece.provider);
+  if (noCombina) throw new ServerCartError(noCombina);
   if (cart.lines.length >= MAX_LINES) throw new ServerCartError(`El viaje admite hasta ${MAX_LINES} piezas.`);
   return { ...cart, lines: [...cart.lines, line] };
 }

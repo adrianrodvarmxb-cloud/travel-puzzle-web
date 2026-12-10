@@ -6,6 +6,7 @@
  * (la tarjeta cae al asesor) y se registra; nunca rompe la página.
  */
 import { z } from "zod";
+import { esCombinable } from "@/cart/lib/combinable";
 import { tripPath } from "@/trips/lib/public";
 import { imageUrl } from "@/trips/lib/image";
 import { isKindVisible, type Visibility } from "@/trips/lib/visibility";
@@ -18,7 +19,7 @@ export interface NearbyDb {
       where: { status: "published" };
       select: {
         id: true; slug: true; kind: true; titleEs: true; countries: true; cities: true; priceFrom: true; currency: true;
-        images: true; meetingPoints: true; durationDays: true; agency: { select: { name: true } };
+        images: true; meetingPoints: true; durationDays: true; agency: { select: { id: true; name: true } };
       };
       take: number;
     }): Promise<unknown[]>;
@@ -42,7 +43,7 @@ const zRow = z.object({
   images: z.array(z.object({ key: z.string().min(1) }).passthrough()).catch([]),
   meetingPoints: z.array(z.object({ lat: z.number().nullable().catch(null), lng: z.number().nullable().catch(null) }).passthrough()).catch([]),
   durationDays: z.number().int().nullable().catch(null),
-  agency: z.object({ name: z.string() }).nullable().catch(null),
+  agency: z.object({ id: z.string().optional(), name: z.string() }).nullable().catch(null),
 });
 
 const coordsOf = (mp: unknown): string | null => {
@@ -56,7 +57,7 @@ export async function loadNearbyCandidates(db: NearbyDb, vis: Visibility): Promi
   try {
     const rows = await db.trip.findMany({
       where: { status: "published" },
-      select: { id: true, slug: true, kind: true, titleEs: true, countries: true, cities: true, priceFrom: true, currency: true, images: true, meetingPoints: true, durationDays: true, agency: { select: { name: true } } },
+      select: { id: true, slug: true, kind: true, titleEs: true, countries: true, cities: true, priceFrom: true, currency: true, images: true, meetingPoints: true, durationDays: true, agency: { select: { id: true, name: true } } },
       take: 500,
     });
     return rows.flatMap((raw) => {
@@ -67,6 +68,8 @@ export async function loadNearbyCandidates(db: NearbyDb, vis: Visibility): Promi
       }
       const t = r.data;
       if (!isKindVisible(t.kind, vis)) return [];
+      // REQ-11186: «Arma tu viaje» junta piezas de varios proveedores; uno no combinable (Extime, cláusula 1.7) no se sugiere.
+      if (t.agency?.id && !esCombinable(t.agency.id)) return [];
       return [{
         provider: "trip", id: t.id, kind: t.kind, title: t.titleEs, path: tripPath({ slug: t.slug, countries: t.countries }),
         image: t.images[0] ? imageUrl(t.images[0].key) : null, cities: t.cities, countries: t.countries.map((c) => c.toUpperCase()),

@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 10 dic 2026, 23:20 UTC (17:20 CDMX): hilo «Deshacer cambios del agente de Consulta Legal». **REQ-11186:** regla de carrito por proveedor (`src/cart/lib/combinable.ts`): Extime (cláusula 1.7) no comparte carrito con otros proveedores, en el carrito en servidor (`addLine`) y en las sugerencias de «Arma tu viaje»; los demás siguen igual.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11186 | Extime no se combina en el carrito con otros proveedores (regla por proveedor) | NUEVO | `src/cart/lib/combinable.ts`, `src/cart/lib/server-store.ts`, `src/companions/nearby-load.ts` | `combinable.test.ts`, `server-store.test.ts`, `nearby-load.test.ts` | CUMPLIDO en código |
+
 Actualizado: 10 dic 2026, 23:10 UTC (17:10 CDMX): hilo «Deshacer cambios del agente de Consulta Legal». **REQ-11185:** sin «freetour» por omisión al guardar tours: cada fila lleva el id de su proveedor del directorio o no se guarda; calificación, slug y presencia piden el proveedor; la desactivación vieja del sync de Freetour solo toca Freetour. Cruce de ids (`src/proveedores/lib/cruce-ids.ts`): en producción, 0 problemas con los 9 proveedores publicados. Hotelbeds aún no está en el directorio (`Proveedor`).
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
