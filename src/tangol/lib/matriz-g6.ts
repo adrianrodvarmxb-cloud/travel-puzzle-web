@@ -19,7 +19,7 @@ export function planMatriz(p: { tourId: number; date: string; optionCode: string
     input: {
       idempotencyKey: `${p.ref}-${slug}`,
       bookingReference: `${p.ref}-${slug}`,
-      languageCode: "ESP",
+      languageCode: process.env.MATRIZ_LANG ?? "ESP",
       currency: "USD",
       contactEmail: "reservas@travelpuzzle.com.mx",
       comments: "PRUEBA AUTOMATICA EN MODOTEST - NO OPERAR",
