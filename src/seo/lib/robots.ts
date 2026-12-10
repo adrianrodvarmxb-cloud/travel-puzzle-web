@@ -45,6 +45,8 @@ export function llmsTxt({ siteUrl, destinations, pages = [], blog = [] }: { site
     `- [Destinos](${site}${ROUTES.destinos}): países y ciudades con sus free tours, tours y traslados.`,
     // REQ-173 + REQ-174: misma etiqueta que el menú; la URL sigue siendo /tours.
     `- [${catalogName("es")}](${site}/tours): buscador de experiencias.`,
+    // REQ-11162: catálogo completo para asistentes de IA.
+    `- [Catálogo completo](${site}/llms-full.txt): todas las experiencias por país y ciudad, con el enlace a su ficha.`,
     "",
     ...(destinations.length ? ["## Destinos", "", ...destinations.map((d) => `- [${d.name}](${d.url})`), ""] : []),
     // REQ-276: páginas institucionales y blog encendidos.
