@@ -133,7 +133,9 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
   // REQ-11079: en FREETOUR la reserva va por calendario en vivo y cobra el proveedor (D5, D6): los pasos de solicitud,
   // confirmación en 48 h y liga de Stripe no aplican; el panel explica su cobro y la cancelación sale aquí igual.
   const steps = bookingSteps(lang, { cardHold: flags.cardHold });
-  const conditions = conditionsView(f.cancellation, lang, f.provider === FREETOUR_PROVIDER ? { ...steps, steps: [] } : steps);
+  // REQ-11149: en Tangol tampoco: la retención dura segundos y la reserva y el cobro pasan en el mismo momento (PO, 6-12-2026).
+  const sinPasos = f.provider === FREETOUR_PROVIDER || f.provider === "tangol";
+  const conditions = conditionsView(f.cancellation, lang, sinPasos ? { ...steps, steps: [] } : steps);
   return {
     migas: { items: fichaCrumbs({ country: f.country, city: f.city, title: f.title, lang }) },
     galeria: { layout: galleryLayout(f.gallery), title: f.title },
