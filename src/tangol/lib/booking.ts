@@ -53,6 +53,8 @@ export interface MakeBookingInput {
     optionIn?: "code" | "option";
     /** REQ-11161: hora de salida HH:MM; si viene, TourDate lleva la hora. */
     time?: string;
+    /** REQ-11161: «option» manda en TourId el código de la opción (TourType OPTION); por omisión el ID del tour. */
+    idFrom?: "tour" | "option";
   };
   /** Solo `false` explícito pide reserva real (y la pasarela además exige TANGOL_BOOKING_LIVE). */
   modoTest?: boolean;
@@ -115,7 +117,7 @@ export function makeBookingPayload(raw: MakeBookingInput): MakeBookingPayload {
   const t = raw.tour;
   const tourRow: MakeBookingPayload["tours"][number] = {
     type: t.type ?? 4,
-    tourId: String(t.tourId),
+    tourId: t.idFrom === "option" && /^\d{1,10}$/.test(t.optionCode) ? t.optionCode : String(t.tourId), // REQ-11161
     tourDate: t.time && /^\d{2}:\d{2}$/.test(t.time) ? `${t.date}T${t.time}:00` : t.date, // REQ-11161
     ...(t.quotationDate ? { quotationDate: t.quotationDate } : {}),
     tourOption: t.optionIn === "option" ? t.optionCode : t.optionName ?? "", // REQ-11161

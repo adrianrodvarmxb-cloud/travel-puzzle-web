@@ -126,7 +126,7 @@ describe("REQ-11161: la matriz prueba QuotationDate y TourLanguage", () => {
     expect(con).toMatchObject({ type: 0, quotationDate: "2026-12-10", tourLanguage: 0 });
     const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
     expect(wf).toMatch(/\^\(hoy\|fecha\|no\)\$/);
-    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX" "\$HORA"/);
+    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX" "\$HORA" "\$ID_RESERVA"/);
   });
   it("REQ-11161: por omisión los adultos van en Dbl; con pax «sgl» van en Sgl", async () => {
     const { makeBookingPayload } = await import("./booking");
@@ -144,5 +144,15 @@ describe("REQ-11161: la matriz prueba otras formas de mandar la opción y la hor
     expect(t({ ...base, opcion: "descripcion", descripcion: "Lagos" })).toMatchObject({ tourOption: "Lagos", tourOptionCode: "OPT1" });
     expect(t({ ...base, hora: "09:00" }).tourDate).toBe(`${base.date}T09:00:00`);
     expect(t(base).tourDate).toBe(base.date);
+  });
+});
+
+describe("REQ-11161: la matriz puede mandar en TourId el código de la opción", () => {
+  it("REQ-11161: por omisión TourId es el ID del tour; con idReserva «opcion» y código numérico va el código", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    const t = (x: Parameters<typeof planMatriz>[0]) => makeBookingPayload(planMatriz(x)[0].input).tours[0];
+    expect(t({ ...base, optionCode: "82" }).tourId).toBe("123");
+    expect(t({ ...base, optionCode: "82", idReserva: "opcion", tipo: 4 })).toMatchObject({ tourId: "82", type: 4, tourOptionCode: "82" });
+    expect(t({ ...base, idReserva: "opcion" }).tourId).toBe("123");
   });
 });
