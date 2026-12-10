@@ -33,6 +33,7 @@ import { TANGOL_DAILY_START_HOUR } from "../tangol/lib/sync-plan";
 import { presenceStatements } from "../catalog/lib/sql";
 import { renderSqlFile } from "../lib/d1/sql-file";
 import { TANGOL_PROVIDER_ID } from "../tangol/lib/tour-rows";
+import { formatPartidosReport, runPartidosStep } from "../tangol/partidos-sync";
 import {
   createTangolSqlRepo,
   readExportRows,
@@ -44,6 +45,8 @@ import {
 const args = process.argv.slice(2);
 const escribir = args.includes("--escribir");
 const reiniciar = args.includes("--reiniciar"); // REQ-10518
+// REQ-11172: `--partidos` corre el paso de partidos en este mismo modo (ensayo o escritura) aunque no sea el cierre.
+const conPartidos = args.includes("--partidos");
 const posicionales: string[] = [];
 let lote: number | undefined;
 let copia: string | undefined;
@@ -115,7 +118,7 @@ function agencyTrips(): AgencyTripPlace[] {
   const onRaw = archivo
     ? async (op: TangolReadOp, params: Record<string, unknown>, body: unknown) => {
         // REQ-10528: el detalle aún no se archiva en R2 (TangolOperation no lo conoce); se lee y se usa, sin copia.
-        if (op === "getTourDetailsList") return;
+        if (op === "getTourDetailsList" || op === "getAvailableGamesAndTickets") return; // REQ-11172: igual con los partidos
         const r = await archiveTangolResponse(archivo.archive, {
           operation: op,
           body,
@@ -129,8 +132,9 @@ function agencyTrips(): AgencyTripPlace[] {
 
   // REQ-10510: moneda de las tarifas; por omisión USD (DEFAULT_RATES_CURRENCY). Se cambia con la casilla «moneda» del workflow.
   const ratesCurrency = (process.env.TANGOL_RATES_CURRENCY ?? "").trim() || DEFAULT_RATES_CURRENCY;
+  const api = createTangolApi({ config, fetch, onRaw });
   const report = await runTangolSyncStep({
-    api: createTangolApi({ config, fetch, onRaw }),
+    api,
     repo,
     now: new Date(),
     agencyTrips: agencyTrips(),
@@ -190,10 +194,27 @@ function agencyTrips(): AgencyTripPlace[] {
     }
   }
 
+  // REQ-11172 (plan REQ-3403, G5): entradas a partidos, una vez por corrida (al cierre) o a mano con --partidos. Escribir
+  // pide además la variable de GitHub TANGOL_PARTIDOS_SYNC_ENABLED = 'true'; sin ella el paso solo cuenta. Lo escrito
+  // queda oculto al público mientras TANGOL_PARTIDOS_ENABLED (wrangler.jsonc) no sea "true".
+  let partidosSql = "";
+  const partidosSync = (process.env.TANGOL_PARTIDOS_SYNC_ENABLED ?? "").trim() === "true";
+  if (conPartidos || (report.action === "finish" && partidosSync)) {
+    const archivoTours = join(entrada, "tangol-tours.json");
+    const ciudadesConTangol = new Set(
+      existsSync(archivoTours) ? readExportRows<{ cityId?: unknown }>(json("tangol-tours.json")).map((r) => Number(r.cityId)).filter((n) => Number.isInteger(n) && n > 0) : [],
+    );
+    const partidos = await runPartidosStep({ api, repo, ciudadesConTangol, now: new Date(), ensayo: !(escribir && partidosSync) });
+    console.log(formatPartidosReport(partidos));
+    if (partidos.error) console.log(`::warning::${formatPartidosReport(partidos)}`);
+    if (partidos.ocultarSql) partidosSql = `\n-- REQ-11172: partidos que Tangol ya no ofrece (se ocultan, no se borran)\n${partidos.ocultarSql}\n`;
+    writeFileSync(join(salida, "partidos.json"), JSON.stringify({ ...partidos, ocultarSql: partidos.ocultarSql ? "sí" : null }, null, 2));
+  }
+
   if (escribir) {
     const stmts = repo.statements();
     const cabecera = `Tangol REQ-3463: ${stmts.length} sentencias · destinos ${report.lote?.from ?? "-"}-${report.lote?.to ?? "-"} de ${report.totalDestinos} · generado ${new Date().toISOString()}`;
-    writeFileSync(join(salida, "tangol.sql"), repo.sql(cabecera) + cierreSql);
+    writeFileSync(join(salida, "tangol.sql"), repo.sql(cabecera) + cierreSql + partidosSql);
     console.log(`SQL generado: ${stmts.length} sentencias en ${join(salida, "tangol.sql")} (NO aplicado).${cierreSql ? " Incluye la presencia del cierre (REQ-10877)." : ""}`);
   }
 

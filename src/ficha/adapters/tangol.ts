@@ -21,6 +21,11 @@ import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { multilineText } from "../lib/meeting-groups";
 
 export const TANGOL = "tangol";
+/**
+ * REQ-11173: entradas a partidos de Tangol (proveedor propio, `src/tangol/lib/partidos.ts`). Misma plantilla, pero se
+ * apartan con un asesor: la reserva en línea de Tangol sigue con el error 07 (G4) y el canal nunca es «tangol-api».
+ */
+export const TANGOL_PARTIDOS = "tangol-partidos";
 
 export interface TangolRow {
   id: string; externalId: number | string; providerId: string; slug: string | null; providerTitle: string | null;
@@ -67,12 +72,13 @@ export function tangolToFicha(i: TangolInput): FichaModel {
   const cancel = singleCancellation({ structuredHours: opts.map((o) => num(o.hoursCancelation)), text: r.cancellationPolicy });
   const dif = dificultadDesdeTexto(r.difficulty ?? r.physicalRequirements);
   const price = num(r.priceValue);
+  const partido = (r.providerId ?? "").trim().toLowerCase() === TANGOL_PARTIDOS; // REQ-11173
   const meetingTitle = htmlToText(r.meetingPoint?.title) || null;
   const gallery = strs(r.images).filter((u) => /^https?:\/\//.test(u));
   const ages = r.childAgeFrom !== null && r.childAgeTo !== null && r.childAgeTo >= r.childAgeFrom ? { childFrom: r.childAgeFrom, childTo: r.childAgeTo } : null;
 
   return {
-    id: r.id, provider: TANGOL, externalRef: String(r.externalId), code: null, slug: r.slug, lang: i.lang, section: "experiencias",
+    id: r.id, provider: partido ? TANGOL_PARTIDOS : TANGOL, externalRef: String(r.externalId), code: null, slug: r.slug, lang: i.lang, section: "experiencias",
     providerId: r.providerId ?? TANGOL, // REQ-10889
     country: i.country, city: i.city,
     gallery: (gallery.length ? gallery : r.titleImageURL ? [r.titleImageURL] : []).map((url) => ({ url, alt: null })),
@@ -106,6 +112,9 @@ export function tangolToFicha(i: TangolInput): FichaModel {
     cancellation: cancel.hours === null && !cancel.text ? null : cancel,
     notes: htmlToLines(r.providerNotes),
     operator: operatorLine(r.providerId, r.providerTitle),
-    booking: { mode: "request", chargedBy: "travelpuzzle", leadHours: lead.length ? Math.max(...lead) : null },
+    // REQ-11173: el partido lo confirma un asesor (sin cobro en línea); el tour sigue como solicitud que cobra Travel Puzzle.
+    booking: partido
+      ? { mode: "advisor", chargedBy: "none", leadHours: lead.length ? Math.max(...lead) : null }
+      : { mode: "request", chargedBy: "travelpuzzle", leadHours: lead.length ? Math.max(...lead) : null },
   };
 }
