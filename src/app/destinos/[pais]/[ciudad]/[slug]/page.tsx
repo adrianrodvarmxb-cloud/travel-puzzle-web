@@ -35,6 +35,7 @@ import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView'; 
 import { Navbar } from '@/components/layout/Navbar';
 import { FichaPanel } from '@/components/ficha/FichaPanel';
 import { fichaControls } from '@/components/ficha/panel/controls'; // REQ-10925
+import { mobileBooking } from '@/ficha/lib/mobile-booking'; // REQ-11159
 import { FichaMeetingMap } from '@/components/ficha/blocks/FichaMeetingMap'; // REQ-10860
 import { TourMobileBar } from '@/components/tours/one/TourMobileBar';
 import { loadTourFichaPage, tourUsesFichaUnica, tripUsesFichaUnica } from '@/ficha/page';
@@ -173,6 +174,8 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 const views: FichaBlockViews = punto
                     ? { ...unica.page.views, 'punto-de-encuentro': { ...punto, children: <FichaMeetingMap view={punto.view} label={punto.text.heading} /> } }
                     : unica.page.views;
+                const controls = fichaControls(unica.ficha);
+                const movil = mobileBooking(unica.page.panel.plan, controls); // REQ-11159
                 // Mismo marco que la ficha de hoy: barra de navegación y fondo oscuro (`tp-dark`), pie una sola vez.
                 return (
                     <div className="min-h-screen bg-background">
@@ -183,9 +186,11 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                                 order={unica.page.order}
                                 views={views}
                                 enrichment={full.enrichment}
-                                panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={fichaControls(unica.ficha) /* REQ-10925: calendario en vivo solo en FREETOUR */} />}
-                                // REQ-10860 (decisión 25): la barra fija de celular de hoy, sin cambios; Tangol se aparta con el asesor (REQ-10573).
-                                mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language) : null} mode="advisor" whatsapp={props.whatsapp} /> : undefined}
+                                panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls /* REQ-10925: calendario en vivo solo en FREETOUR */} />}
+                                // REQ-11159: con el calendario de FREETOUR, el panel se pinta también en celular y la barra salta a
+                                // `#disponibilidad`, como la plantilla vieja; sin calendario, el asesor (Tangol, REQ-10573; REQ-10860).
+                                panelOnMobile={movil.panelOnMobile}
+                                mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language) : null} mode={movil.barMode} whatsapp={props.whatsapp} /> : undefined}
                             />
                         </div>
                         {footer}
