@@ -12,7 +12,9 @@ const { GATEWAY_URL, GATEWAY_SECRET } = process.env;
 // REQ-11160: tipo opcional (TourType 0–4); sin él, la carga manda 4 (OPTION) como hasta hoy.
 const tipoArg = process.argv[3];
 const tipo = tipoArg === undefined || tipoArg === "" ? undefined : Number(tipoArg);
-const opcion = process.argv[4] === "ambos" ? "ambos" : "codigo";
+const opcionArg = process.argv[4];
+const opcion = opcionArg === "ambos" || opcionArg === "opcion" || opcionArg === "descripcion" ? opcionArg : "codigo"; // REQ-11161
+const conHora = process.argv[10] === "si"; // REQ-11161
 // REQ-11161: LanguageCode y Currency de la reserva (texto corto); vacíos = «ESP» y «USD».
 const idioma = process.argv[5] || undefined;
 const moneda = process.argv[6] || undefined;
@@ -51,9 +53,9 @@ async function main(): Promise<never> {
 
   const ref = `MATRIZ-${now.toISOString().slice(0, 16).replace(/\D/g, "")}`;
   const fechaNoOfrecida = new Date(now.getTime() + 600 * 864e5).toISOString().slice(0, 10);
-  console.log(`Tour ${tourId} · tipo ${tipo ?? 4} · idioma ${idioma ?? "ESP"} · moneda ${moneda ?? "USD"} · cotización ${cotizacionArg || "no"} · idioma del tour ${idiomaTour ?? 2} · adultos en ${paxIn ?? "dbl"} · opción en ${opcion} · fecha ${date} · opción ${option.code} · ref ${ref}`);
+  console.log(`Tour ${tourId} · tipo ${tipo ?? 4} · idioma ${idioma ?? "ESP"} · moneda ${moneda ?? "USD"} · cotización ${cotizacionArg || "no"} · idioma del tour ${idiomaTour ?? 2} · adultos en ${paxIn ?? "dbl"} · opción en ${opcion} · hora ${conHora ? option.startTime ?? "sin hora" : "no"} · fecha ${date} · opción ${option.code} · ref ${ref}`);
   let fallas = 0;
-  for (const c of planMatriz({ tourId, date, optionCode: option.code, fechaNoOfrecida, ref, tipo, opcion, idioma, moneda, idiomaTour, paxIn, cotizacion: cotizacionArg === "hoy" ? now.toISOString().slice(0, 10) : cotizacionArg === "fecha" ? date : undefined })) {
+  for (const c of planMatriz({ tourId, date, optionCode: option.code, fechaNoOfrecida, ref, tipo, opcion, descripcion: option.name, hora: conHora && option.startTime ? option.startTime.slice(0, 5) : undefined, idioma, moneda, idiomaTour, paxIn, cotizacion: cotizacionArg === "hoy" ? now.toISOString().slice(0, 10) : cotizacionArg === "fecha" ? date : undefined })) {
     let r;
     try { r = await api.makeBooking(c.input); } catch (e) { console.log(`[ROJO] ${c.nombre}: error de la pasarela (${e instanceof Error ? e.message : "?"})`); fallas++; continue; }
     const v = evaluarCaso(c.espera, r);

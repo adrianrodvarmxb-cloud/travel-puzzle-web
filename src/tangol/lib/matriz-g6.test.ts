@@ -91,7 +91,7 @@ describe("REQ-11160: la matriz puede mandar la opción también en TourOption", 
     expect(t).toMatchObject({ type: 0, tourOption: "OPT1", tourOptionCode: "OPT1" });
     const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
     expect(wf).toMatch(/opcion:/);
-    expect(wf).toMatch(/\^\(codigo\|ambos\)\$/);
+    expect(wf).toMatch(/\^\(codigo\|ambos\|opcion\|descripcion\)\$/);
   });
 });
 
@@ -126,12 +126,23 @@ describe("REQ-11161: la matriz prueba QuotationDate y TourLanguage", () => {
     expect(con).toMatchObject({ type: 0, quotationDate: "2026-12-10", tourLanguage: 0 });
     const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
     expect(wf).toMatch(/\^\(hoy\|fecha\|no\)\$/);
-    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX"/);
+    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX" "\$HORA"/);
   });
   it("REQ-11161: por omisión los adultos van en Dbl; con pax «sgl» van en Sgl", async () => {
     const { makeBookingPayload } = await import("./booking");
     const t = (x?: "sgl" | "dbl") => makeBookingPayload(planMatriz({ ...base, paxIn: x })[1].input).tours[0];
     expect(t()).toMatchObject({ sgl: 0, dbl: 1, child: 1 });
     expect(t("sgl")).toMatchObject({ sgl: 1, dbl: 0, child: 1 });
+  });
+});
+
+describe("REQ-11161: la matriz prueba otras formas de mandar la opción y la hora", () => {
+  it("REQ-11161: «opcion» deja el código solo en TourOption; «descripcion» manda el nombre; la hora va en TourDate", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    const t = (x: Parameters<typeof planMatriz>[0]) => makeBookingPayload(planMatriz(x)[0].input).tours[0];
+    expect(t({ ...base, opcion: "opcion" })).toMatchObject({ tourOption: "OPT1", tourOptionCode: "" });
+    expect(t({ ...base, opcion: "descripcion", descripcion: "Lagos" })).toMatchObject({ tourOption: "Lagos", tourOptionCode: "OPT1" });
+    expect(t({ ...base, hora: "09:00" }).tourDate).toBe(`${base.date}T09:00:00`);
+    expect(t(base).tourDate).toBe(base.date);
   });
 });
