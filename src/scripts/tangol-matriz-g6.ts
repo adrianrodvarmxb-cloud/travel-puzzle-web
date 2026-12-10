@@ -19,6 +19,9 @@ const conHora = process.argv[10] === "si"; // REQ-11161
 // REQ-11161: qué va en TourId. «tarifa» = el TourId que trae cada fila de ListTourRate (ID interno del servicio, ≠ ID del catálogo).
 const idReserva = process.argv[11] === "opcion" ? "opcion" : process.argv[11] === "tarifa" ? "tarifa" : "tour";
 const idDeTarifa = new Map<string, number>();
+// REQ-11161: lugares de salida (ListLocations de cada opción) y modo de PickUpLocation: no, id (PlaceId) o nombre (PlaceName).
+const lugares = new Map<string, { PlaceId?: string; PlaceName?: string; RelationType?: number }[]>();
+const recogidaArg = ["id", "nombre"].includes(process.argv[14] ?? "") ? (process.argv[14] as "id" | "nombre") : "no";
 // REQ-11161: LanguageCode y Currency de la reserva (texto corto); vacíos = «ESP» y «USD».
 const idioma = process.argv[5] || undefined;
 const moneda = process.argv[6] || undefined;
@@ -47,6 +50,11 @@ async function main(): Promise<never> {
     const limpio = (x: unknown) => Object.fromEntries(Object.entries((x ?? {}) as Record<string, unknown>).filter(([k, v]) => !oculto.test(k) && (v === null || typeof v !== "object")));
     console.log(`GetTourRates · campos del tour: ${Object.keys(b).filter((k) => !oculto.test(k)).join(", ")}`);
     for (const o of (Array.isArray(b.ListTourOption) ? b.ListTourOption : []).slice(0, 3)) console.log(`  opción: ${JSON.stringify(limpio(o))}`);
+    for (const o of (Array.isArray(b.ListTourOption) ? b.ListTourOption : []) as Record<string, unknown>[]) {
+      const ls = Array.isArray(o?.ListLocations) ? (o.ListLocations as { PlaceId?: string; PlaceName?: string; RelationType?: number }[]) : [];
+      if (typeof o?.Code === "string" && !lugares.has(o.Code)) lugares.set(o.Code, ls);
+      if (typeof o?.Code === "string") console.log(`  lugares de la opción ${o.Code}: ${JSON.stringify(ls.slice(0, 5).map((l) => ({ PlaceId: l.PlaceId, PlaceName: l.PlaceName, RelationType: l.RelationType })))}`);
+    }
     console.log(`  encabezado: ${JSON.stringify({ ...limpio(b), HtmlRates: typeof b.HtmlRates === "string" ? `${b.HtmlRates.length} caracteres` : b.HtmlRates })}`);
     for (const r of (Array.isArray(b.ListTourRate) ? b.ListTourRate : []) as Record<string, unknown>[]) if (typeof r?.TourOption === "string" && typeof r?.TourId === "number" && !idDeTarifa.has(r.TourOption)) idDeTarifa.set(r.TourOption, r.TourId);
     for (const r of (Array.isArray(b.ListTourRate) ? b.ListTourRate : []).slice(0, 8)) console.log(`  tarifa: ${JSON.stringify(limpio(r))}`);
@@ -64,11 +72,14 @@ async function main(): Promise<never> {
   if (idReserva === "tarifa" && !idServicio) { console.log(`[ROJO] la tarifa de la opción ${option.code} no trae TourId.`); process.exit(1); }
   // REQ-11161: diagnóstico. ¿Qué devuelve GetTourRates con el ID interno de la tarifa?
   if (idServicio) await api.getTourRates(tangolRatesRequest({ TANGOL_LANGUAGE_CODE: process.env.TANGOL_LANGUAGE_CODE, TANGOL_CURRENCY_CODE: process.env.TANGOL_CURRENCY_CODE }, idServicio)).then((x) => console.log(`GetTourRates(${idServicio}): ${x.options.length} opciones, ${x.rates.length} tarifas`)).catch((e) => console.log(`GetTourRates(${idServicio}): ${e instanceof Error ? e.message.slice(0, 200) : "error"}`));
+  const lugar = (lugares.get(option.code) ?? [])[0];
+  const recogida = recogidaArg !== "no" && lugar ? { lugar: String(recogidaArg === "id" ? lugar.PlaceId ?? "" : lugar.PlaceName ?? "").slice(0, 200), hora: option.startTime ? option.startTime.slice(0, 5) : undefined } : undefined;
+  if (recogidaArg !== "no" && !lugar) console.log(`(la opción ${option.code} no trae lugares de salida)`);
   const ref = `MATRIZ-${now.toISOString().slice(0, 16).replace(/\D/g, "")}`;
   const fechaNoOfrecida = new Date(now.getTime() + 600 * 864e5).toISOString().slice(0, 10);
-  console.log(`Tour ${tourId} · tipo ${tipo ?? 4} · idioma ${idioma ?? "ESP"} · moneda ${moneda ?? "USD"} · cotización ${cotizacionArg || "no"} · idioma del tour ${idiomaTour ?? 2} · adultos en ${paxIn ?? "dbl"} · moneda del tour ${monedaTour} · viajeros ${viajerosCompletos ? "completos" : "solo nombre"} · TourId = ${idReserva}${idServicio ? ` (${idServicio})` : ""} · opción en ${opcion} · hora ${conHora ? option.startTime ?? "sin hora" : "no"} · fecha ${date} · opción ${option.code} · ref ${ref}`);
+  console.log(`Tour ${tourId} · tipo ${tipo ?? 4} · idioma ${idioma ?? "ESP"} · moneda ${moneda ?? "USD"} · cotización ${cotizacionArg || "no"} · idioma del tour ${idiomaTour ?? 2} · adultos en ${paxIn ?? "dbl"} · moneda del tour ${monedaTour} · viajeros ${viajerosCompletos ? "completos" : "solo nombre"} · recogida ${recogida ? `${recogida.lugar} ${recogida.hora ?? ""}` : "no"} · TourId = ${idReserva}${idServicio ? ` (${idServicio})` : ""} · opción en ${opcion} · hora ${conHora ? option.startTime ?? "sin hora" : "no"} · fecha ${date} · opción ${option.code} · ref ${ref}`);
   let fallas = 0;
-  for (const c of planMatriz({ tourId: idServicio ?? tourId, date, optionCode: option.code, fechaNoOfrecida, ref, tipo, opcion: opcion === "tour" ? "descripcion" : opcion, descripcion: opcion === "tour" ? String(tourId) : option.name, idReserva: idReserva === "opcion" ? "opcion" : "tour", hora: conHora && option.startTime ? option.startTime.slice(0, 5) : undefined, idioma, moneda, idiomaTour, paxIn, monedaTour, viajerosCompletos, cotizacion: cotizacionArg === "hoy" ? now.toISOString().slice(0, 10) : cotizacionArg === "fecha" ? date : undefined })) {
+  for (const c of planMatriz({ tourId: idServicio ?? tourId, date, optionCode: option.code, fechaNoOfrecida, ref, tipo, opcion: opcion === "tour" ? "descripcion" : opcion, descripcion: opcion === "tour" ? String(tourId) : option.name, idReserva: idReserva === "opcion" ? "opcion" : "tour", hora: conHora && option.startTime ? option.startTime.slice(0, 5) : undefined, idioma, moneda, idiomaTour, paxIn, monedaTour, viajerosCompletos, recogida, cotizacion: cotizacionArg === "hoy" ? now.toISOString().slice(0, 10) : cotizacionArg === "fecha" ? date : undefined })) {
     let r;
     try { r = await api.makeBooking(c.input); } catch (e) { console.log(`[ROJO] ${c.nombre}: error de la pasarela (${e instanceof Error ? e.message : "?"})`); fallas++; continue; }
     const v = evaluarCaso(c.espera, r);

@@ -126,7 +126,7 @@ describe("REQ-11161: la matriz prueba QuotationDate y TourLanguage", () => {
     expect(con).toMatchObject({ type: 0, quotationDate: "2026-12-10", tourLanguage: 0 });
     const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
     expect(wf).toMatch(/\^\(hoy\|fecha\|no\)\$/);
-    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX" "\$HORA" "\$ID_RESERVA" "\$MONEDA_TOUR" "\$VIAJEROS"/);
+    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX" "\$HORA" "\$ID_RESERVA" "\$MONEDA_TOUR" "\$VIAJEROS" "\$RECOGIDA"/);
   });
   it("REQ-11161: por omisión los adultos van en Dbl; con pax «sgl» van en Sgl", async () => {
     const { makeBookingPayload } = await import("./booking");
@@ -184,5 +184,14 @@ describe("REQ-11161: viajeros de prueba completos", () => {
     expect(con[1]).toMatchObject({ ageBand: "CHD", birthDate: "2018-05-10" });
     const sin = makeBookingPayload(planMatriz(base)[0].input).travellers[0];
     expect(sin).toEqual({ ageBand: "ADU", firstName: "Viajero1", lastName: "Prueba" });
+  });
+});
+
+describe("REQ-11161: lugar y hora de salida", () => {
+  it("REQ-11161: con recogida la carga lleva PickUpLocation y PickUpTime; sin ella no", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    const t = makeBookingPayload(planMatriz({ ...base, recogida: { lugar: "1234", hora: "09:00" } })[0].input).tours[0];
+    expect(t).toMatchObject({ pickUpLocation: "1234", pickUpTime: "09:00" });
+    expect(makeBookingPayload(planMatriz(base)[0].input).tours[0].pickUpLocation).toBeUndefined();
   });
 });
