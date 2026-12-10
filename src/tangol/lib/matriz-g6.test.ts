@@ -126,7 +126,7 @@ describe("REQ-11161: la matriz prueba QuotationDate y TourLanguage", () => {
     expect(con).toMatchObject({ type: 0, quotationDate: "2026-12-10", tourLanguage: 0 });
     const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
     expect(wf).toMatch(/\^\(hoy\|fecha\|no\)\$/);
-    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX" "\$HORA" "\$ID_RESERVA" "\$MONEDA_TOUR"/);
+    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX" "\$HORA" "\$ID_RESERVA" "\$MONEDA_TOUR" "\$VIAJEROS"/);
   });
   it("REQ-11161: por omisión los adultos van en Dbl; con pax «sgl» van en Sgl", async () => {
     const { makeBookingPayload } = await import("./booking");
@@ -173,5 +173,16 @@ describe("REQ-11161: moneda del tour y sin habitación", () => {
     const t = makeBookingPayload(planMatriz({ ...base, monedaTour: 0, paxIn: "none" })[0].input).tours[0];
     expect(t).toMatchObject({ currency: 0, sgl: 0, dbl: 0 });
     expect(makeBookingPayload(planMatriz(base)[0].input).tours[0].currency).toBe(1);
+  });
+});
+
+describe("REQ-11161: viajeros de prueba completos", () => {
+  it("REQ-11161: con viajerosCompletos cada viajero lleva fecha de nacimiento según su banda y documento; sin él, solo nombre", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    const con = makeBookingPayload(planMatriz({ ...base, viajerosCompletos: true })[1].input).travellers;
+    expect(con[0]).toMatchObject({ ageBand: "ADU", birthDate: "1985-05-10", docNumber: "TP000001", nationality: "MX" });
+    expect(con[1]).toMatchObject({ ageBand: "CHD", birthDate: "2018-05-10" });
+    const sin = makeBookingPayload(planMatriz(base)[0].input).travellers[0];
+    expect(sin).toEqual({ ageBand: "ADU", firstName: "Viajero1", lastName: "Prueba" });
   });
 });

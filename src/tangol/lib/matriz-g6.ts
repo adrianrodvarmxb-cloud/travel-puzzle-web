@@ -9,7 +9,12 @@ import type { ProviderCalendar } from "@/tours/lib/provider-availability";
 export type Esperado = Extract<BookingOutcome, "confirmed" | "rejected">;
 export interface CasoMatriz { nombre: string; espera: Esperado; input: MakeBookingInput }
 
-const persona = (ageBand: TravellerInput["ageBand"], n: number): TravellerInput => ({ ageBand, firstName: `Viajero${n}`, lastName: "Prueba" });
+const personaBase = (ageBand: TravellerInput["ageBand"], n: number): TravellerInput => ({ ageBand, firstName: `Viajero${n}`, lastName: "Prueba" });
+// REQ-11161: viajero de prueba con todos los campos (fecha de nacimiento según la banda, documento, género, nacionalidad, hotel).
+const NACIMIENTO = { ADU: "1985-05-10", CHD: "2018-05-10", INF: "2025-05-10" } as const;
+const personaCompleta = (ageBand: TravellerInput["ageBand"], n: number): TravellerInput => ({
+  ...personaBase(ageBand, n), birthDate: NACIMIENTO[ageBand], docType: "0", docNumber: `TP00000${n}`, nationality: "MX", hotel: "Hotel de prueba", email: "reservas@travelpuzzle.com.mx", phone: "+525500000000",
+});
 
 // REQ-10570
 // REQ-11160: `opcion` «ambos» manda el código también en TourOption (diagnóstico de «Option NOT Found»).
@@ -17,7 +22,8 @@ const persona = (ageBand: TravellerInput["ageBand"], n: number): TravellerInput 
 // REQ-11161: `cotizacion` (AAAA-MM-DD) va en QuotationDate e `idiomaTour` (TourLanguage 0–6) en cada tour; sin ellos, sin fecha y 2 (ESP).
 // REQ-11161: `opcion` «opcion» = código solo en TourOption; «descripcion» = nombre de la opción en TourOption; `hora` HH:MM va en TourDate.
 // REQ-11161: `idioma` y `moneda` son el LanguageCode y el Currency de la reserva (texto); sin ellos, «ESP» y «USD» como hasta hoy.
-export function planMatriz(p: { tourId: number; date: string; optionCode: string; fechaNoOfrecida: string; ref: string; tipo?: number; opcion?: "codigo" | "ambos" | "opcion" | "descripcion"; descripcion?: string; hora?: string; idReserva?: "tour" | "opcion"; idioma?: string; moneda?: string; cotizacion?: string; idiomaTour?: number; paxIn?: "sgl" | "dbl" | "none"; monedaTour?: 0 | 1 }): CasoMatriz[] {
+export function planMatriz(p: { tourId: number; date: string; optionCode: string; fechaNoOfrecida: string; ref: string; tipo?: number; opcion?: "codigo" | "ambos" | "opcion" | "descripcion"; descripcion?: string; hora?: string; idReserva?: "tour" | "opcion"; idioma?: string; moneda?: string; cotizacion?: string; idiomaTour?: number; paxIn?: "sgl" | "dbl" | "none"; monedaTour?: 0 | 1; viajerosCompletos?: boolean }): CasoMatriz[] {
+  const persona = p.viajerosCompletos ? personaCompleta : personaBase;
   const caso = (nombre: string, espera: Esperado, slug: string, travellers: TravellerInput[], date = p.date, optionCode = p.optionCode): CasoMatriz => ({
     nombre,
     espera,

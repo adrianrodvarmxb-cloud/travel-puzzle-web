@@ -48,6 +48,10 @@ on:
         description: "Currency de cada tour: 1 USD o 0 ARS. REQ-11161"
         required: false
         default: "1"
+      viajeros:
+        description: "si = viajeros de prueba con fecha de nacimiento, documento, género, nacionalidad y hotel. REQ-11161"
+        required: false
+        default: "no"
 permissions:
   contents: read
 jobs:
@@ -65,6 +69,19 @@ jobs:
         id: pasarela
         run: |
           echo "url=$(grep -oE '"GATEWAY_URL": *"[^"]+"' wrangler.jsonc | sed -E 's/.*"(https[^"]+)"/\1/')" >> "$GITHUB_OUTPUT"
+      # REQ-11161: diagnóstico. Lee el swagger público de Tangol desde el runner y guarda los esquemas completos.
+      - name: Swagger de Tangol (solo lectura)
+        continue-on-error: true
+        run: |
+          curl -sS -m 60 https://tangolapi.tangol.com/swagger/docs/v1 -o swagger.json || exit 0
+          echo "Operaciones:"; jq -r '.paths | to_entries[] | .key as $p | .value | to_entries[] | "\(.key|ascii_upcase) \($p) \(.value.summary // "") \(.value.description // "")"' swagger.json
+          for d in MakeBookingRequest TourBookingRequest Traveller MakeBookingResponse TourBookingResponse; do echo "== $d"; jq -c --arg d "$d" '.definitions[$d]' swagger.json; done
+          echo "== Definiciones con Quot, Option o Rate:"; jq -r '.definitions | keys[] | select(test("Quot|Option|Rate|Pax|Booking";"i"))' swagger.json
+          echo "== Parámetros y ejemplos de MakeBooking:"; jq -c '.paths["/Tour/MakeBooking"]' swagger.json
+          echo "== Textos con description o example en todo el swagger:"; jq -c '[paths(..) as $p | select($p[-1]=="description" or $p[-1]=="example" or $p[-1]=="x-example") | {p: ($p|map(tostring)|join(".")), v: getpath($p)}]' swagger.json | head -c 20000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: swagger-tangol, path: swagger.json, if-no-files-found: ignore }
       - name: Matriz en ModoTest
         env:
           GATEWAY_URL: ${{ steps.pasarela.outputs.url }}
@@ -80,6 +97,7 @@ jobs:
           HORA: ${{ inputs.hora }}
           ID_RESERVA: ${{ inputs.idReserva }}
           MONEDA_TOUR: ${{ inputs.monedaTour }}
+          VIAJEROS: ${{ inputs.viajeros }}
         run: |
           [[ "$TOUR" =~ ^[0-9]+$ ]] || { echo "::error::tour no es un número"; exit 1; }
           [[ "$TIPO" =~ ^[0-4]$ ]] || { echo "::error::tipo debe ser 0-4"; exit 1; }
@@ -87,10 +105,11 @@ jobs:
           [[ "$IDIOMA" =~ ^[A-Za-z0-9]{1,10}$ ]] || { echo "::error::idioma inválido"; exit 1; }
           [[ "$MONEDA" =~ ^[A-Za-z0-9]{1,10}$ ]] || { echo "::error::moneda inválida"; exit 1; }
           [[ "$COTIZACION" =~ ^(hoy|fecha|no)$ ]] || { echo "::error::cotizacion debe ser hoy, fecha o no"; exit 1; }
+          [[ "$VIAJEROS" =~ ^(si|no)$ ]] || { echo "::error::viajeros debe ser si o no"; exit 1; }
           [[ "$MONEDA_TOUR" =~ ^[01]$ ]] || { echo "::error::monedaTour debe ser 0 o 1"; exit 1; }
           [[ "$ID_RESERVA" =~ ^(tour|tarifa|opcion)$ ]] || { echo "::error::idReserva debe ser tour, tarifa u opcion"; exit 1; }
           [[ "$HORA" =~ ^(si|no)$ ]] || { echo "::error::hora debe ser si o no"; exit 1; }
           [[ "$PAX" =~ ^(dbl|sgl|none)$ ]] || { echo "::error::pax debe ser dbl, sgl o none"; exit 1; }
           [[ "$IDIOMA_TOUR" =~ ^[0-6]$ ]] || { echo "::error::idiomaTour debe ser 0-6"; exit 1; }
-          npx tsx src/scripts/tangol-matriz-g6.ts "$TOUR" "$TIPO" "$OPCION" "$IDIOMA" "$MONEDA" "$COTIZACION" "$IDIOMA_TOUR" "$PAX" "$HORA" "$ID_RESERVA" "$MONEDA_TOUR" | tee -a "$GITHUB_STEP_SUMMARY"
+          npx tsx src/scripts/tangol-matriz-g6.ts "$TOUR" "$TIPO" "$OPCION" "$IDIOMA" "$MONEDA" "$COTIZACION" "$IDIOMA_TOUR" "$PAX" "$HORA" "$ID_RESERVA" "$MONEDA_TOUR" "$VIAJEROS" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"
