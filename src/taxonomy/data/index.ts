@@ -8,6 +8,7 @@ import rawDictionary from "./dictionary.json";
 import rawFreetour from "./mapping/freetour.json";
 import rawPropios from "./mapping/propios.json";
 import rawTangol from "./mapping/tangol.json";
+import rawTangolPartidos from "./mapping/tangol-partidos.json"; // REQ-11172
 import rawExtime from "./mapping/extime.json";
 import rawExoticEscapes from "./mapping/exoticescapes.json";
 import rawBigBus from "./mapping/bigbus.json";
@@ -18,7 +19,7 @@ import rawTurismoAsiatico from "./mapping/turismoasiatico.json";
 
 export const DEFAULT_DICTIONARY: Dictionary = parseDictionary(rawDictionary);
 export const DEFAULT_MAPPINGS: Record<string, Mapping> = Object.fromEntries(
-  [rawFreetour, rawPropios, rawTangol].map((raw) => { const m = parseMapping(raw); return [m.proveedor, m]; }),
+  [rawFreetour, rawPropios, rawTangol, rawTangolPartidos].map((raw) => { const m = parseMapping(raw); return [m.proveedor, m]; }),
 );
 
 /**

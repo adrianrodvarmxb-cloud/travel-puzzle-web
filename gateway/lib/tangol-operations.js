@@ -31,6 +31,11 @@ const OPERATIONS = {
     if (!isInt(p.tourId, 1) || !isCode(p.languageCode) || !isCode(p.currency)) return bad("datos de tarifas");
     return { ok: true, method: "POST", path: "/Tour/GetTourRates", body: { TourId: p.tourId, LanguageCode: p.languageCode, Currency: p.currency } };
   },
+  // REQ-11172: entradas a partidos (solo lectura). Swagger: POST /Tour/GetAvailableGamesAndTickets { LanguageCode, Currency }.
+  getAvailableGamesAndTickets(p) {
+    if (!isCode(p.languageCode) || !isCode(p.currency)) return bad("idioma o moneda");
+    return { ok: true, method: "POST", path: "/Tour/GetAvailableGamesAndTickets", body: { LanguageCode: p.languageCode, Currency: p.currency } };
+  },
   // REQ-10558
   makeBooking: (p, opts) => makeBookingRequest(p, opts),
   cancelBooking: (p, opts) => cancelBookingRequest(p, opts),

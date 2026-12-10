@@ -47,6 +47,10 @@ on:
         description: "Destinos por paso (vacío = 10)"
         required: false
         default: ""
+      partidos:
+        description: "REQ-11172: correr también el paso de entradas a partidos (en ensayo solo cuenta; escribir pide el var TANGOL_PARTIDOS_SYNC_ENABLED)"
+        type: boolean
+        default: false
       moneda:
         description: "Moneda que se le pide a Tangol en las tarifas (REQ-10510; vacío = USD). La fila guarda la que Tangol devuelve."
         required: false
@@ -118,7 +122,7 @@ jobs:
             --command 'SELECT "externalId", "rawHash", "lastSeenAt" FROM "ProviderRecord" WHERE "provider" = '"'"'tangol'"'"'' > tmp/tangol-export/provider-record.json
           # REQ-10876 / REQ-10877 (D1): presencia de los tours de Tangol para el cierre (tope del 80 % y ocultar tras dos corridas).
           npx wrangler d1 execute travel-puzzle --remote --json \
-            --command 'SELECT "externalId", "syncStatus", "missingRuns", "isActive", "lastSeenAt" FROM "Tour" WHERE "providerId" = '"'"'tangol'"'"'' > tmp/tangol-export/tangol-tours.json
+            --command 'SELECT "externalId", "syncStatus", "missingRuns", "isActive", "lastSeenAt", "cityId" FROM "Tour" WHERE "providerId" = '"'"'tangol'"'"'' > tmp/tangol-export/tangol-tours.json
 
       - name: Ensayo (cuenta y reporta; no escribe)
         if: ${{ !inputs.escribir }}
@@ -129,6 +133,8 @@ jobs:
           TANGOL_RATES_CURRENCY: ${{ inputs.moneda || 'USD' }}
           # REQ-10944: TourOption (0036) solo cuando el PO aplicó la migración y encendió el var del repo.
           TANGOL_OPTIONS_TABLE_ON: ${{ vars.TANGOL_OPTIONS_TABLE_ON || 'false' }}
+          # REQ-11172: escribir partidos de Tangol solo con el var del repo (apagado por omisión); el sitio los oculta aparte.
+          TANGOL_PARTIDOS_SYNC_ENABLED: ${{ vars.TANGOL_PARTIDOS_SYNC_ENABLED || 'false' }}
           # REQ-10731: aviso al PO por tipo nuevo (REQ-10730), encendido el 16-11-2026 solo por correo (REQ-10744: varios destinatarios).
           # REQ-10758: también por WhatsApp al PO por el puente de Mila (REQ-035/REQ-045), solo a los números permitidos allá.
           AVISO_TIPO_NUEVO_ENABLED: "true"
@@ -137,7 +143,7 @@ jobs:
           MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
           RESUMEN_DESTINOS: "5215548538822,5215536490320,5216181129459"
-        run: npx tsx src/scripts/tangol-sync.ts tmp/tangol-export tmp/tangol-salida ${{ inputs.lote && format('--lote {0}', inputs.lote) || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
+        run: npx tsx src/scripts/tangol-sync.ts tmp/tangol-export tmp/tangol-salida ${{ inputs.partidos && '--partidos' || '' }} ${{ inputs.lote && format('--lote {0}', inputs.lote) || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Plan de escritura (genera el SQL; todavía NO lo aplica)
         if: ${{ inputs.escribir }}
@@ -148,6 +154,8 @@ jobs:
           TANGOL_RATES_CURRENCY: ${{ inputs.moneda || 'USD' }}
           # REQ-10944: TourOption (0036) solo cuando el PO aplicó la migración y encendió el var del repo.
           TANGOL_OPTIONS_TABLE_ON: ${{ vars.TANGOL_OPTIONS_TABLE_ON || 'false' }}
+          # REQ-11172: escribir partidos de Tangol solo con el var del repo (apagado por omisión); el sitio los oculta aparte.
+          TANGOL_PARTIDOS_SYNC_ENABLED: ${{ vars.TANGOL_PARTIDOS_SYNC_ENABLED || 'false' }}
           # REQ-10731: aviso al PO por tipo nuevo (REQ-10730), encendido el 16-11-2026 solo por correo (REQ-10744: varios destinatarios).
           # REQ-10758: también por WhatsApp al PO por el puente de Mila (REQ-035/REQ-045), solo a los números permitidos allá.
           AVISO_TIPO_NUEVO_ENABLED: "true"
@@ -157,7 +165,7 @@ jobs:
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
           RESUMEN_DESTINOS: "5215548538822,5215536490320,5216181129459"
         # REQ-3519: --copia arma la copia exacta (con el neto) en tmp/tangol-copia, FUERA del artefacto público.
-        run: npx tsx src/scripts/tangol-sync.ts tmp/tangol-export tmp/tangol-salida --escribir --copia tmp/tangol-copia ${{ inputs.reiniciar && '--reiniciar' || '' }} ${{ inputs.lote && format('--lote {0}', inputs.lote) || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
+        run: npx tsx src/scripts/tangol-sync.ts tmp/tangol-export tmp/tangol-salida --escribir --copia tmp/tangol-copia ${{ inputs.partidos && '--partidos' || '' }} ${{ inputs.reiniciar && '--reiniciar' || '' }} ${{ inputs.lote && format('--lote {0}', inputs.lote) || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -212,7 +220,7 @@ jobs:
           npx wrangler d1 execute travel-puzzle --remote --json \
             --command 'SELECT "id", "providerId", "externalId", "slug" FROM "Tour" WHERE "slug" IS NOT NULL' > tmp/tangol-export/slugs-existentes.json
           npx wrangler d1 execute travel-puzzle --remote --json \
-            --command 'SELECT t."id", t."externalId", es."title" AS "titleEs", en."title" AS "titleEn" FROM "Tour" t LEFT JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = '"'"'es'"'"' LEFT JOIN "TourTranslation" en ON en."tourId" = t."id" AND en."language" = '"'"'en'"'"' WHERE t."providerId" = '"'"'tangol'"'"' AND t."slug" IS NULL' > tmp/tangol-export/tours-sin-slug.json
+            --command 'SELECT t."id", t."externalId", es."title" AS "titleEs", en."title" AS "titleEn" FROM "Tour" t LEFT JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = '"'"'es'"'"' LEFT JOIN "TourTranslation" en ON en."tourId" = t."id" AND en."language" = '"'"'en'"'"' WHERE t."providerId" IN ('"'"'tangol'"'"', '"'"'tangol-partidos'"'"') AND t."slug" IS NULL' > tmp/tangol-export/tours-sin-slug.json
           npx tsx src/scripts/tangol-slugs.ts tmp/tangol-export tmp/tangol-salida | tee -a "$GITHUB_STEP_SUMMARY"
           if grep -q '^UPDATE' tmp/tangol-salida/slugs.sql; then npx wrangler d1 execute travel-puzzle --remote --file tmp/tangol-salida/slugs.sql; fi
 
@@ -285,6 +293,7 @@ jobs:
           GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
           TANGOL_RATES_CURRENCY: "USD"
           TANGOL_OPTIONS_TABLE_ON: ${{ vars.TANGOL_OPTIONS_TABLE_ON || 'false' }} # REQ-10944
+          TANGOL_PARTIDOS_SYNC_ENABLED: ${{ vars.TANGOL_PARTIDOS_SYNC_ENABLED || 'false' }} # REQ-11172: partidos al cierre de la corrida
           # REQ-10731 / REQ-10758: aviso de tipo nuevo; REQ-10876: aviso del tope por los mismos canales.
           AVISO_TIPO_NUEVO_ENABLED: "true"
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
@@ -304,7 +313,7 @@ jobs:
           npx wrangler d1 execute travel-puzzle --remote --json \
             --command 'SELECT "id", "providerId", "externalId", "slug" FROM "Tour" WHERE "slug" IS NOT NULL' > tmp/tangol-export/slugs-existentes.json
           npx wrangler d1 execute travel-puzzle --remote --json \
-            --command 'SELECT t."id", t."externalId", es."title" AS "titleEs", en."title" AS "titleEn" FROM "Tour" t LEFT JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = '"'"'es'"'"' LEFT JOIN "TourTranslation" en ON en."tourId" = t."id" AND en."language" = '"'"'en'"'"' WHERE t."providerId" = '"'"'tangol'"'"' AND t."slug" IS NULL' > tmp/tangol-export/tours-sin-slug.json
+            --command 'SELECT t."id", t."externalId", es."title" AS "titleEs", en."title" AS "titleEn" FROM "Tour" t LEFT JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = '"'"'es'"'"' LEFT JOIN "TourTranslation" en ON en."tourId" = t."id" AND en."language" = '"'"'en'"'"' WHERE t."providerId" IN ('"'"'tangol'"'"', '"'"'tangol-partidos'"'"') AND t."slug" IS NULL' > tmp/tangol-export/tours-sin-slug.json
           npx tsx src/scripts/tangol-slugs.ts tmp/tangol-export tmp/tangol-salida | tee -a "$GITHUB_STEP_SUMMARY"
           if grep -q '^UPDATE' tmp/tangol-salida/slugs.sql; then npx wrangler d1 execute travel-puzzle --remote --file tmp/tangol-salida/slugs.sql; fi
       # REQ-3539: el runner no trae el navegador.
