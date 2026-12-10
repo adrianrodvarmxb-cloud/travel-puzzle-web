@@ -92,7 +92,21 @@ export const tripInputSchema = z.object({
   priceFrom: z.number().nullable().optional(), // ignorado: se calcula
   priceNote: text(200).default(""),
   options: z.array(optionSchema).max(MAX_OPTIONS).default([]),
-  extras: z.array(z.object({ name: text(120).min(1), price: z.number().min(0).max(10_000_000), perPerson: z.boolean().default(true) })).max(20).default([]),
+  // REQ-11170 (ola 12): los adicionales llevan, opcionales, su tipo, si son obligatorios, cuándo aplican, «a consultar»,
+  // «desde», temporada y nota. El precio es el público (final); sin neto. Un extra viejo ({name, price, perPerson}) sigue igual.
+  extras: z.array(z.object({
+    id: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
+    kind: z.enum(["transfer", "single-room", "half-board", "full-board", "internal-flight", "extension", "extra-night", "optional", "date-surcharge", "other"]).optional(),
+    name: text(120).min(1),
+    price: z.number().min(0).max(10_000_000),
+    perPerson: z.boolean().default(true),
+    required: z.boolean().optional(),
+    condition: text(200).optional(),
+    quote: z.boolean().optional(),
+    from: z.boolean().optional(),
+    season: z.object({ from: z.string().regex(ISO_DATE), to: z.string().regex(ISO_DATE) }).optional(),
+    note: text(300).optional(),
+  })).max(30).default([]),
   availability: availabilitySchema.prefault({}),
   minNoticeHours: z.number().int().min(0).max(24 * 60).default(24),
   cancellation: cancellationSchema.prefault({}),

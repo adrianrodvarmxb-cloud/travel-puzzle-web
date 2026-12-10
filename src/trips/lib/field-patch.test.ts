@@ -54,4 +54,13 @@ describe("REQ-11106 cambio del «desde» de un viaje ya publicado (R2 de Fantás
     expect(r.sql[0]).toContain(`"priceFrom"=1548 WHERE "id"='fch-fch-r2' AND "agencyId"='ag-fch';`);
     expect(r.sql[0]).toContain(`"adult":1548`);
   });
+
+  it("REQ-11170: «extras» se escribe como JSON y no toca «priceFrom»", () => {
+    const extras = [{ id: "acro", kind: "optional", name: "Acrobacia en Beijing", price: 60, perPerson: true }];
+    const r = buildFieldPatchSql([{ ref: "FCH-R1", trip: { extras } }], "FCH", ["extras"], "ag-fch");
+    expect(r.sql).toHaveLength(1);
+    expect(r.sql[0]).toContain(`"extras"='${JSON.stringify(extras)}'`);
+    expect(r.sql[0]).not.toContain("priceFrom");
+  });
 });
+

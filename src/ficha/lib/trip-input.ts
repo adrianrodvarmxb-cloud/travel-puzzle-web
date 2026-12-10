@@ -68,6 +68,11 @@ export function tripFichaInput(s: TripFichaSource, o: TripFichaOptions): TripInp
       title,
       summary: localized(tr, o.lang, "summary", t.summaryEs ?? "") || null,
       description: localized(tr, o.lang, "description", t.descriptionEs ?? "") || null,
+      // REQ-11169: nombre y condición de cada adicional en el idioma pedido, con respaldo en español.
+      extras: (t.extras ?? []).map((x, i) => ({
+        name: localized(tr, o.lang, `extras.${i}.name`, x.name),
+        condition: localized(tr, o.lang, `extras.${i}.condition`, (x as { condition?: string | null }).condition ?? ""),
+      })),
     },
     gallery: t.images.map((im) => ({ url: absoluteUrl(o.siteUrl, imageUrl(im.key)), alt: im.alt?.trim() || null })),
     city: { slug: slugify(cityName), name: cityName },
