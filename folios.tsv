@@ -9597,3 +9597,4 @@ REQ-11182	HEAD	2026-12-10 21:23
 REQ-11183	HEAD	2026-12-10 21:23	
 REQ-11184	claude/project-thread-c72ldj	2026-12-10 22:23	sync Freetour: lecturas de Tour acotadas al proveedor
 REQ-11185	claude/proveedor-id-c72ldj	2026-12-10 22:39	providerId explícito por proveedor (sin freetour por omisión) y cruce de ids
+REQ-11186	claude/extime-carrito-c72ldj	2026-12-10 22:52	Extime no se combina en el carrito con otros proveedores (regla por proveedor, cláusula 1.7)
