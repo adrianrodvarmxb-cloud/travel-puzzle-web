@@ -95,12 +95,12 @@ Sin folios abiertos.
 | REQ-10790 | PENDIENTE | — | sin código: el inciso (d) va dentro de §C; se cumple con el mismo PR de REQ-10789 (misma pregunta del PO). | Pieza sin construir o en borrador · agente |
 | REQ-10802 | PENDIENTE | — | sin código: no existen todavía las versiones traducidas de T&C, Privacidad ni Cookies (hoy /en/terminos, /en/privacidad y /en/cookies responden 302); depende de REQ-10638 (ola 14). Al generarlas, §J al inicio y al pie con test. | Pieza sin construir o en borrador · agente |
 
-### Ola 15 · Rendimiento · 2 abiertas de 11
+### Ola 15 · Rendimiento · 2 abiertas de 12
 
 | Folio | Estado | Bandera | Qué falta | Quién la bloquea |
 |---|---|---|---|---|
-| REQ-11138 | PENDIENTE (decisión del PO; el texto del aviso es del dictamen y no se toca) | — | ver «Estado» | Decisión, firma u OK del PO · — |
 | REQ-11139 | PENDIENTE (PO) | — | ver «Estado» | Tarea a mano del PO · — |
+| REQ-11164 | CUMPLIDO en código (10-12-2026: `cookies-banner-layout.ts`, `CookiesBanner.tsx`; `cookies-banner-layout.test.ts` 5/5); falta OK visual del … | — | ver «Estado» | Sin clasificar (revisar a mano) · agente (Fable) |
 
 ### Ola P · Alta de proveedores · 0 abiertas de 1
 
