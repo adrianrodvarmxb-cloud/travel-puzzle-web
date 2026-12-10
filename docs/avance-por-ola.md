@@ -67,7 +67,7 @@ Sin folios abiertos.
 |---|---|---|---|---|
 | REQ-10787 | PENDIENTE | — | PENDIENTE (el estado no dice qué falta) | Decisión, firma u OK del PO · agente |
 | REQ-10951 | PENDIENTE (camino autorizado el 26-11-2026; falta la preview con la bandera encendida y las capturas) | `CART_ADD_ENABLED`=false, `CART_PAYMENTS_ENABLED`=true | ver «Estado» | Falta publicar (PR, humo o merge) · agente / PO (OK visual) |
-| REQ-11163 | EN CURSO | — | EN CURSO (el estado no dice qué falta) | A medias (el estado no dice qué falta) · agente (Fable) |
+| REQ-11163 | EN CURSO (PR 1 de 4, 10-12: reglas puras `src/cart/lib/server-store.ts` con 10 pruebas verdes; faltan migración, repositorio y ruta, y la l… | — | ver «Estado» | Carga de datos o migración · agente (Fable) |
 
 ### Ola 11 · Mila en la ficha y recorrido de Mila · 0 abiertas de 5
 
