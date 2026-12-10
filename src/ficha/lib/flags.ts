@@ -44,7 +44,7 @@ export function fichaUnicaOn(env: Record<string, string | undefined>, provider: 
 export function fichaUnicaProviderFor(table: "tour" | "trip", providerId: string | null | undefined): FichaUnicaProvider | null {
   if (table === "trip") return "trip";
   const p = (providerId ?? "").trim().toLowerCase();
-  if (p === "tangol") return "tangol";
+  if (p === "tangol" || p === "tangol-partidos") return "tangol"; // REQ-11173: los partidos van con la plantilla de Tangol
   if (p === "freetour") return "freetour";
   return null;
 }

@@ -51,6 +51,14 @@ describe("createTangolClient", () => {
 });
 
 describe("toTangolRequest", () => {
+  it("REQ-11172: lectura de partidos y entradas con el cuerpo del Swagger; idioma o moneda inválidos se rechazan", () => {
+    expect(toTangolRequest("getAvailableGamesAndTickets", { languageCode: "0", currency: "USD" })).toEqual({
+      ok: true, method: "POST", path: "/Tour/GetAvailableGamesAndTickets", body: { LanguageCode: "0", Currency: "USD" },
+    });
+    expect(toTangolRequest("getAvailableGamesAndTickets", { languageCode: "0; DROP", currency: "USD" }).ok).toBe(false);
+    expect(toTangolRequest("getAvailableGamesAndTickets", {}).ok).toBe(false);
+  });
+
   // REQ-1551 reemplazado en parte por REQ-10558 (ola 8, PR 4a): se suman las 3 de reserva, que validan sus datos.
   it("REQ-1551: las 5 de lectura siguen; autenticar desde fuera se rechaza y reservar sin datos válidos también (REQ-10558)", () => {
     expect(TANGOL_OPERATION_NAMES.slice(0, 5)).toEqual(["getCountries", "getDestinations", "getTourList", "getTourDetailsList", "getTourRates"]);
