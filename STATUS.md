@@ -1,5 +1,12 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 10 dic 2026, 21:45 UTC (15:45 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11181/11182:** la reserva del titular trae `cancelacionYCambios` (política del proveedor, si procede cancelar o cambiar, % de reembolso y retención). Par en zoefel-mila REQ-053 (REQ-11183).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11181 | Mila evalúa la política de cambio, cancelación y reembolso de cada reserva | NUEVO | `src/agente/lib/politica.ts`, `src/agente/lib/cliente.ts`, `src/app/api/agente/cliente/route.ts` | `politica.test.ts`, `cliente.test.ts` | EN CURSO |
+| REQ-11182 | Retención según los términos del proveedor | NUEVO | `src/agente/lib/politica.ts` | `politica.test.ts` | EN CURSO |
+
 Actualizado: 10 dic 2026, 20:45 UTC (14:45 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11175:** `/api/agente/cliente` (reservas y pagos del titular verificado, con retención en tarjeta) para que Mila atienda un folio ella misma; tras `AGENTE_CLIENTES_ON` (nace "false"). Frente #1027.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
