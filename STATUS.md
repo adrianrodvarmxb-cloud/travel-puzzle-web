@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 10 dic 2026, 21:40 UTC (15:40 CDMX): constructora. **Ruta crítica 5, REQ-10956 CUMPLIDO e INC-030 CERRADO:** §4 completo: `diario` 6/5 (6, 7, 8 y 9 dic, `/en` 200) y 27+/5 deploys sin 5xx en `/en`; las 5 rojas de deploy desde el 5-12 fueron por otra causa (INC-032, CPU en `/blog`, subida sin preview). Matriz: | REQ-10956 | `/en` sin 5xx intermitente | `src/cache/lib/shared-cache.ts`, `src/perf/lib/worker-cache.ts`, `docs/incidentes/INC-030.md` | `cache/lib/shared-cache.test.ts`, `perf/lib/worker-cache.test.ts`, `perf/worker-cache.test.ts`, `ops/lib/worker-tail*.test.ts`, `ops/lib/smoke-rastro-borde.test.ts` (54/54) | CUMPLIDO |
+
 Actualizado: 10 dic 2026, 20:45 UTC (14:45 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11175:** `/api/agente/cliente` (reservas y pagos del titular verificado, con retención en tarjeta) para que Mila atienda un folio ella misma; tras `AGENTE_CLIENTES_ON` (nace "false"). Frente #1027.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
