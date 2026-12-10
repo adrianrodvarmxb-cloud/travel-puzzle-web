@@ -248,8 +248,8 @@
     // del PO; la llave AGENTE_TOKEN viaja con la versión (REQ-188).
     "AGENTE_API_ENABLED": "true",
     // REQ-11175 (PO, 10-12-2026: «lo debe atender Mila, nada se lo impide»): /api/agente/cliente, reservas y pagos del titular
-    // verificado (su WhatsApp, o folio y correo) para que Mila atienda un folio. Nace apagada; se enciende en su propio PR. Regreso: "false".
-    "AGENTE_CLIENTES_ON": "false",
+    // verificado (su WhatsApp, o folio y correo) para que Mila atienda un folio. Nació apagada (#1028); ENCENDIDA el 10-12-2026 (REQ-11177, autopilot REQ-10743, humo verde). Regreso: "false".
+    "AGENTE_CLIENTES_ON": "true",
     "TRANSFERS_ENABLED": "true",
     "AFFILIATES_ENABLED": "true",
     // La Primera Pieza (REQ-093, REQ-103): menú con La Primera Pieza y Destinos, y /llms.txt. "true" solo cuando
