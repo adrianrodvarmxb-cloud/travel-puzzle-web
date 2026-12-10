@@ -14,7 +14,8 @@ export type BookingControls = Partial<Record<PanelControl, React.ComponentType<B
 export function BookingControl({ plan, lang, controls, fallback }: { plan: PanelPlan; lang: FichaLang; controls: BookingControls; fallback: React.ReactNode }) {
     const Control = plan.control === 'advisor' ? undefined : controls[plan.control];
     return (
-        <div data-control={Control ? plan.control : 'advisor'}>
+        // REQ-11159: el calendario lleva el ancla `#disponibilidad` a la que salta la barra fija de celular (como la plantilla vieja).
+        <div data-control={Control ? plan.control : 'advisor'} {...(Control && plan.control === 'calendar' ? { id: 'disponibilidad', className: 'scroll-mt-24' } : {})}>
             {Control ? <Control plan={plan} lang={lang} /> : fallback}
         </div>
     );
