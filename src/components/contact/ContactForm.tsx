@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from '@/components/i18n/LocalizedLink';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
 import type { ContactCopy } from '@/contact/lib/copy';
+import { prefillContacto, waConMensaje } from '@/contact/lib/whatsapp-handoff';
 
 const field = 'mt-1 w-full rounded-xl border border-white/15 bg-[#0A1330] px-4 py-3 text-[15px] text-white placeholder:text-[#7F8DB0] focus:border-[#008DFF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008DFF]/60';
 const label = 'font-data text-[11px] uppercase tracking-[0.2em] text-[#A9B6D6]';
@@ -16,6 +17,7 @@ export function ContactForm({ c, lang, waHref, endpoint = '/api/contacto' }: { c
   const start = useRef<number | null>(null);
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const [waSent, setWaSent] = useState<string | null>(null); // REQ-11178
   useEffect(() => { start.current = performance.now(); }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -38,7 +40,12 @@ export function ContactForm({ c, lang, waHref, endpoint = '/api/contacto' }: { c
     try {
       const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      if (res.ok) { setState('sent'); return; }
+      if (res.ok) {
+        // REQ-11178: el viajero sigue por WhatsApp con su mensaje ya escrito; él abre la conversación con Mila.
+        const topicLabel = c.topics[body.topic as keyof typeof c.topics] ?? '';
+        setWaSent(waConMensaje(waHref, prefillContacto({ name: body.name, topicLabel, message: body.message }, lang)));
+        setState('sent'); return;
+      }
       setError(res.status === 503 || res.status === 404 ? c.errorUnavailable : res.status === 400 && json.error ? json.error : c.errorGeneric);
     } catch {
       setError(c.errorGeneric);
@@ -50,7 +57,19 @@ export function ContactForm({ c, lang, waHref, endpoint = '/api/contacto' }: { c
     return (
       <div role="status" className="rounded-2xl border border-[#EAF54F]/50 bg-[#0E1A40] p-6">
         <p className="font-display text-xl font-bold text-white">{c.sent}</p>
-        <p className="mt-2 text-[#C9D6F5]">{c.sentText}</p>
+        {waSent ? (
+          <>
+            <p className="mt-2 text-[#C9D6F5]">{c.sentWa}</p>
+            <a href={waSent} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-3 rounded-2xl bg-[#25D366] px-5 py-3 font-semibold text-[#0A1330] hover:opacity-90">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/social/whatsapp.png" alt="" width={24} height={24} className="rounded-full" />
+              {c.sentWaCta} →
+            </a>
+            <p className="mt-3 text-sm text-[#A9B6D6]">{c.sentWaMail}</p>
+          </>
+        ) : (
+          <p className="mt-2 text-[#C9D6F5]">{c.sentText}</p>
+        )}
       </div>
     );
   }
