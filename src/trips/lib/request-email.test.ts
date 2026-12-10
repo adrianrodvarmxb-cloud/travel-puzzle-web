@@ -9,11 +9,13 @@ const s: RequestSummary = {
 };
 
 describe("correos de solicitud", () => {
-  it("al cliente: asunto del documento 2024, folio y 'en breve un agente'", () => {
+  it("REQ-11178: al cliente: asunto del documento 2024, folio y seguir por WhatsApp con Mila (antes «en breve un agente»)", () => {
     const e = buildRequestCustomerEmail(s, "es");
     expect(e.subject).toBe("Travel Puzzle / Solicitud de cotización");
     expect(e.html).toContain("SOL-20261103-AB12");
-    expect(e.text).toMatch(/En breve un agente se comunicará/);
+    expect(e.text).toMatch(/Sigue por WhatsApp con tu folio: Mila/);
+    expect(e.text).toContain("https://wa.me/525536490320?text=Hola%20Travel%20Puzzle%2C%20mi%20folio%20es%20SOL-20261103-AB12.");
+    expect(e.text).not.toMatch(/En breve un agente/);
     expect(e.html).not.toMatch(/freetour/i);
     expect(e.html).toContain("Vegetariana &lt;b&gt;");
   });
