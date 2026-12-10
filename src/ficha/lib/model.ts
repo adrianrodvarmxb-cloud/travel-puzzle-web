@@ -95,6 +95,14 @@ export interface FichaAddon {
   season: { from: string; to: string } | null;
   /** Nota al cliente (en vuelos internos, la cláusula de deslinde; obligatoria para que salga). */
   note: string | null;
+  /** REQ-10913: obligatorio (se suma al precio cuando aplica su condición, p. ej. cena de gala del 24 y 31 dic). */
+  required?: boolean;
+  /** REQ-10913: cuándo aplica, en el idioma de la ficha (fecha, horario de vuelo, día de la semana…); null = siempre. */
+  condition?: string | null;
+  /** REQ-10913: «a consultar»: el proveedor lo cobra pero no da monto fijo; se muestra sin precio en vez de ocultarse. */
+  quote?: boolean;
+  /** REQ-11169: el monto es el mínimo («desde») porque varía por temporada, hotel o salida. */
+  from?: boolean;
 }
 
 export interface FichaCancellation {

@@ -9,7 +9,9 @@ import { priceFrom } from "./pricing";
 /** Campos que se pueden corregir así. Lista cerrada: agregar uno es una decisión, no un parámetro libre. */
 // REQ-11106: «options» (precio por opción) entra a la lista por decisión del PO (R2 de Fantástica China a USD 1,548, 5-12-2026);
 // al escribirlo se recalcula «priceFrom» igual que en la carga completa, para que tarjeta y ficha digan lo mismo.
-export const PATCHABLE_FIELDS = ["minPax", "importantInfo", "options"] as const;
+// REQ-11170 (ola 12, 10-12-2026): «extras» (adicionales con precio público) entra para cargar el cruce de adicionales de los
+// 7 proveedores de carga manual sin recargar los viajes; se escribe como JSON y no toca «priceFrom».
+export const PATCHABLE_FIELDS = ["minPax", "importantInfo", "options", "extras"] as const;
 export type PatchableField = (typeof PATCHABLE_FIELDS)[number];
 
 export interface PatchRow { ref: string; trip: Record<string, unknown> }

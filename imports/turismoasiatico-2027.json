@@ -136,7 +136,27 @@
       "childAgeMax": 11
      }
     ],
-    "extras": [],
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 426,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona sobre el precio en doble; varía por hotel."
+     },
+     {
+      "id": "traslado-nocturno",
+      "kind": "date-surcharge",
+      "name": "Recargo por traslado nocturno (50 %)",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Traslados entre las 23:00 y las 07:00"
+     }
+    ],
     "availability": {
      "weekdays": [
       3
@@ -361,7 +381,27 @@
       "childAgeMax": 11
      }
     ],
-    "extras": [],
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 306,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona sobre el precio en doble; varía por hotel."
+     },
+     {
+      "id": "traslado-nocturno",
+      "kind": "date-surcharge",
+      "name": "Recargo por traslado nocturno (50 %)",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Traslados entre las 23:00 y las 07:00"
+     }
+    ],
     "availability": {
      "weekdays": [
       3
@@ -554,7 +594,27 @@
       "childAgeMax": 11
      }
     ],
-    "extras": [],
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 390,
+      "perPerson": true,
+      "from": true,
+      "note": "Suplemento por persona sobre el precio en doble; varía por hotel."
+     },
+     {
+      "id": "traslado-nocturno",
+      "kind": "date-surcharge",
+      "name": "Recargo por traslado nocturno (50 %)",
+      "price": 0,
+      "perPerson": true,
+      "required": true,
+      "quote": true,
+      "condition": "Traslados entre las 23:00 y las 07:00"
+     }
+    ],
     "availability": {
      "weekdays": [
       0

@@ -16,6 +16,7 @@ import { tripCopy } from "@/trips/lib/copy";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { infoDepartureTime } from "@/trips/lib/trip-facts";
 import { multilineText } from "../lib/meeting-groups";
+import { tripAddons, type TripAddonTexts } from "../lib/trip-addons";
 
 export const TRIP_PROVIDER = "propios";
 /** Formatos de taxonomía que viven en la sección Traslados (decisión 1). */
@@ -29,12 +30,14 @@ export interface TripRow {
   languages: unknown; options: unknown; minNoticeHours: number; cancellation: unknown; endPoint: string;
   /** REQ-10898: mínimo de personas (dato del proveedor); opcional. */
   minPax?: number | null;
+  /** REQ-11169: adicionales del viaje (precio público); opcional. */
+  extras?: unknown;
 }
 
 export interface TripInput {
   row: TripRow;
   /** Textos ya en el idioma pedido. */
-  texts: { title: string; summary: string | null; description: string | null };
+  texts: { title: string; summary: string | null; description: string | null; /** REQ-11169: nombre y condición de cada extra, ya en el idioma. */ extras?: TripAddonTexts[] };
   gallery: { url: string; alt: string | null }[];
   /** Ciudad y país principales de la ficha (la primera ciudad del viaje). */
   city: { slug: string; name: string };
@@ -119,6 +122,7 @@ export function tripToFicha(i: TripInput): FichaModel {
     meetingText, // REQ-11086
     price: typeof r.priceFrom === "number" && r.priceFrom > 0 ? { amount: r.priceFrom, currency: r.currency, per: "person" } : null,
     options: options.length > 1 ? options : [],
+    addons: tripAddons(r.extras, { currency: r.currency, texts: i.texts.extras }), // REQ-11169 (se ven solo con FICHA_ADDONS_ENABLED)
     whatToBring: htmlToLines(r.whatToBring),
     requirements: htmlToLines(r.accessibility),
     cancellation: cancellation(r.cancellation, i.lang), // REQ-10890

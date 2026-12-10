@@ -15,7 +15,7 @@ interface Source {
   titleEs: string; summaryEs: string; descriptionEs: string; importantInfo: string; whatToBring: string; accessibility: string;
   visaInfo: string; priceNote: string; videoCaption: string; endPoint: string;
   highlights: string[]; includes: string[]; excludes: string[];
-  itinerary: { title: string; text: string }[]; options: { id: string; name: string }[]; extras: { name: string }[];
+  itinerary: { title: string; text: string }[]; options: { id: string; name: string }[]; extras: { name: string; condition?: string }[];
   meetingPoints: { instructions: string }[];
 }
 
@@ -31,7 +31,7 @@ export function sourceStrings(t: Source): Record<string, string> {
   t.excludes.forEach((v, i) => put(`excludes.${i}`, v));
   t.itinerary.forEach((d, i) => { put(`itinerary.${i}.title`, d.title); put(`itinerary.${i}.text`, d.text); });
   t.options.forEach((o) => put(`options.${o.id}.name`, o.name));
-  t.extras.forEach((x, i) => put(`extras.${i}.name`, x.name));
+  t.extras.forEach((x, i) => { put(`extras.${i}.name`, x.name); put(`extras.${i}.condition`, x.condition); }); // REQ-11170
   t.meetingPoints.forEach((p, i) => put(`meetingPoints.${i}.instructions`, p.instructions));
   return out;
 }
@@ -151,7 +151,7 @@ export function keyLabel(key: string): string {
     case "excludes": return `No incluye ${n}`;
     case "itinerary": return `Día ${n} · ${b === "title" ? "título" : "texto"}`;
     case "options": return "Nombre de la opción";
-    case "extras": return `Extra ${n}`;
+    case "extras": return b === "condition" ? `Extra ${n} · cuándo aplica` : `Extra ${n}`;
     case "meetingPoints": return `Punto de encuentro ${n} · indicaciones`;
     default: return key;
   }
