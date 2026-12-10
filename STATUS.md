@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 10 dic 2026, 23:10 UTC (17:10 CDMX): hilo «Deshacer cambios del agente de Consulta Legal». **REQ-11185:** sin «freetour» por omisión al guardar tours: cada fila lleva el id de su proveedor del directorio o no se guarda; calificación, slug y presencia piden el proveedor; la desactivación vieja del sync de Freetour solo toca Freetour. Cruce de ids (`src/proveedores/lib/cruce-ids.ts`): en producción, 0 problemas con los 9 proveedores publicados. Hotelbeds aún no está en el directorio (`Proveedor`).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11185 | Cada proveedor guarda con su id del directorio; sin «freetour» por omisión; cruce de ids | NUEVO (reemplaza en parte REQ-3461) | `src/catalog/lib/sql.ts`, `src/catalog/repository.ts`, `src/proveedores/lib/cruce-ids.ts` | `src/catalog/lib/sql.test.ts`, `src/proveedores/lib/cruce-ids.test.ts` | CUMPLIDO en código |
+
 Actualizado: 10 dic 2026, 22:50 UTC (16:50 CDMX): hilo «Deshacer cambios del agente de Consulta Legal». **REQ-11184:** el sync blindado de Freetour lee `Tour` solo con `providerId = 'freetour'` (presencia, hash, respaldo y línea base); antes contaba los tours de Tangol como faltantes y, con 92 números repetidos, podía cruzar estados o respaldos. Limpieza: PR #1036 e issue #1037 cerrados sin fusionar; folios REQ-11184…19999 apartados por error liberados (REQ-11181…11183 son del hilo de Mila y se quedan).
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
