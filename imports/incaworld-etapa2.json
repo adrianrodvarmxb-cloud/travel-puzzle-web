@@ -2721,7 +2721,17 @@
       5,
       6
      ]
-    }
+    },
+    "extras": [
+     {
+      "id": "mejora-tren",
+      "kind": "optional",
+      "name": "Mejora de tren (Vistadome, Observatory o First Class)",
+      "price": 0,
+      "perPerson": true,
+      "quote": true
+     }
+    ]
    }
   },
   {
@@ -3434,7 +3444,25 @@
       5,
       6
      ]
-    }
+    },
+    "extras": [
+     {
+      "id": "mejora-tren",
+      "kind": "optional",
+      "name": "Mejora de tren (Vistadome, Observatory o First Class)",
+      "price": 0,
+      "perPerson": true,
+      "quote": true
+     },
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 0,
+      "perPerson": true,
+      "quote": true
+     }
+    ]
    }
   },
   {
@@ -3534,7 +3562,17 @@
       5,
       6
      ]
-    }
+    },
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 0,
+      "perPerson": true,
+      "quote": true
+     }
+    ]
    }
   },
   {
