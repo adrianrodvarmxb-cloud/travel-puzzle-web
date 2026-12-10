@@ -74,13 +74,12 @@ Sin folios abiertos.
 |---|---|---|---|---|
 | REQ-10806 | PENDIENTE | — | sin código en este repo: es un PR en zoefel-mila con el mensaje §N y conversaciones de prueba (ranura Fable, ola 11) y, para el número real, la firma del PO en el momento. | Decisión, firma u OK del PO · agente |
 
-### Ola 12 · Opciones, adicionales y filtros · 3 abiertas de 10
+### Ola 12 · Opciones, adicionales y filtros · 2 abiertas de 12
 
 | Folio | Estado | Bandera | Qué falta | Quién la bloquea |
 |---|---|---|---|---|
-| REQ-10906 | EN CURSO (cruce de imports hecho el 26-11-2026; falta el cruce con los documentos confidenciales que pasa el PO) | — | ver «Estado» | Decisión, firma u OK del PO · agente / PO |
-| REQ-10913 | PENDIENTE | `FICHA_ADDONS_ENABLED`=false | falta construir: `src/ficha/lib/addons.ts` no tiene `required`, `condition` ni `quote` (solo `kind`, precio y temporada); depende de la ola 12 (PR #785, #786 y #787 abiertos, ranura Fable). Falta ampliar `FichaAddon` en `model.ts`, `addonF… | Pieza sin construir o en borrador · agente |
 | REQ-10944 | EN CURSO (2-12-2026, constructora Fable): migración `migrations/0036_tour_option.sql` en main (#785) con `src/tangol/migration-0036.test.ts… | `FICHA_ADDONS_ENABLED`=false, `TANGOL_OPTIONS_TABLE_ON`=no está en wrangler.jsonc | ver «Estado» | Decisión, firma u OK del PO · agente / PO |
+| REQ-11171 | EN CURSO (imports listos y validados con el esquema: 296 viajes, 0 errores; falta la escritura en producción tras el merge) | `FICHA_ADDONS_ENABLED`=false | ver «Estado» | Falta publicar (PR, humo o merge) · agente |
 
 ### Ola 13 · Cobro · 1 abiertas de 2
 

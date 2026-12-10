@@ -2399,6 +2399,15 @@
      "Comidas",
      "Suplemento de habitación individual",
      "Propinas"
+    ],
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 65,
+      "perPerson": true
+     }
     ]
    }
   },
@@ -2527,6 +2536,15 @@
      "Comidas no indicadas",
      "Suplemento de habitación individual",
      "Propinas"
+    ],
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 101,
+      "perPerson": true
+     }
     ]
    }
   },
@@ -20999,6 +21017,28 @@
      "Comidas y bebidas no indicadas",
      "Traslados no indicados",
      "Propinas"
+    ],
+    "extras": [
+     {
+      "id": "individual-invierno",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 776,
+      "perPerson": true,
+      "season": {
+       "from": "2026-11-01",
+       "to": "2027-03-31"
+      }
+     },
+     {
+      "id": "individual-verano",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 0,
+      "perPerson": true,
+      "quote": true,
+      "condition": "Salidas de abril a octubre de 2027"
+     }
     ]
    }
   },
@@ -21292,6 +21332,28 @@
      "Comidas y bebidas no indicadas",
      "Traslados no indicados",
      "Propinas"
+    ],
+    "extras": [
+     {
+      "id": "individual-invierno",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 938.5,
+      "perPerson": true,
+      "season": {
+       "from": "2026-11-01",
+       "to": "2027-03-31"
+      }
+     },
+     {
+      "id": "individual-verano",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 0,
+      "perPerson": true,
+      "quote": true,
+      "condition": "Salidas de abril a octubre de 2027"
+     }
     ]
    }
   },
@@ -21587,6 +21649,28 @@
      "Comidas y bebidas no indicadas",
      "Traslados no indicados",
      "Propinas"
+    ],
+    "extras": [
+     {
+      "id": "individual-invierno",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 1101,
+      "perPerson": true,
+      "season": {
+       "from": "2026-11-01",
+       "to": "2027-03-31"
+      }
+     },
+     {
+      "id": "individual-verano",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 0,
+      "perPerson": true,
+      "quote": true,
+      "condition": "Salidas de abril a octubre de 2027"
+     }
     ]
    }
   },
@@ -21884,6 +21968,28 @@
      "Comidas y bebidas no indicadas",
      "Traslados no indicados",
      "Propinas"
+    ],
+    "extras": [
+     {
+      "id": "individual-invierno",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 1263.5,
+      "perPerson": true,
+      "season": {
+       "from": "2026-11-01",
+       "to": "2027-03-31"
+      }
+     },
+     {
+      "id": "individual-verano",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 0,
+      "perPerson": true,
+      "quote": true,
+      "condition": "Salidas de abril a octubre de 2027"
+     }
     ]
    }
   },
@@ -22175,6 +22281,28 @@
      "Comidas y bebidas no indicadas",
      "Traslados no indicados",
      "Propinas"
+    ],
+    "extras": [
+     {
+      "id": "individual-invierno",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 1426,
+      "perPerson": true,
+      "season": {
+       "from": "2026-11-01",
+       "to": "2027-03-31"
+      }
+     },
+     {
+      "id": "individual-verano",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 0,
+      "perPerson": true,
+      "quote": true,
+      "condition": "Salidas de abril a octubre de 2027"
+     }
     ]
    }
   },
@@ -22300,6 +22428,15 @@
     "excludes": [
      "Comidas y bebidas no indicadas",
      "Propinas"
+    ],
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 65,
+      "perPerson": true
+     }
     ]
    }
   },
@@ -22419,6 +22556,16 @@
      "Comidas y bebidas no indicadas",
      "Traslados no indicados",
      "Propinas"
+    ],
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 0,
+      "perPerson": true,
+      "quote": true
+     }
     ]
    }
   },
@@ -22537,6 +22684,16 @@
     "excludes": [
      "Comidas y bebidas no indicadas",
      "Propinas"
+    ],
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 0,
+      "perPerson": true,
+      "quote": true
+     }
     ]
    }
   },
@@ -22662,6 +22819,16 @@
     "excludes": [
      "Comidas y bebidas no indicadas",
      "Propinas"
+    ],
+    "extras": [
+     {
+      "id": "individual",
+      "kind": "single-room",
+      "name": "Habitación individual",
+      "price": 0,
+      "perPerson": true,
+      "quote": true
+     }
     ]
    }
   },
