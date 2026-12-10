@@ -156,3 +156,13 @@ describe("REQ-11161: la matriz puede mandar en TourId el código de la opción",
     expect(t({ ...base, idReserva: "opcion" }).tourId).toBe("123");
   });
 });
+
+describe("REQ-11161: TourId de la tarifa", () => {
+  it("REQ-11161: el workflow acepta idReserva «tarifa» y el script toma el TourId de ListTourRate", async () => {
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8")).toMatch(/\^\(tour\|tarifa\|opcion\)\$/);
+    const sc = readFileSync("src/scripts/tangol-matriz-g6.ts", "utf8");
+    expect(sc).toMatch(/idDeTarifa\.set\(r\.TourOption, r\.TourId\)/);
+    expect(sc).toMatch(/tourId: idServicio \?\? tourId/);
+  });
+});

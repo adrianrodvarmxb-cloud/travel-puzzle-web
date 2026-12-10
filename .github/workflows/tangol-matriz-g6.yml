@@ -41,7 +41,7 @@ on:
         required: false
         default: "no"
       idReserva:
-        description: "Qué va en TourId: tour (ID del tour) u opcion (código de la opción). REQ-11161"
+        description: "Qué va en TourId: tour (ID del catálogo), tarifa (TourId de ListTourRate) u opcion (código de la opción). REQ-11161"
         required: false
         default: "tour"
 permissions:
@@ -82,7 +82,7 @@ jobs:
           [[ "$IDIOMA" =~ ^[A-Za-z0-9]{1,10}$ ]] || { echo "::error::idioma inválido"; exit 1; }
           [[ "$MONEDA" =~ ^[A-Za-z0-9]{1,10}$ ]] || { echo "::error::moneda inválida"; exit 1; }
           [[ "$COTIZACION" =~ ^(hoy|fecha|no)$ ]] || { echo "::error::cotizacion debe ser hoy, fecha o no"; exit 1; }
-          [[ "$ID_RESERVA" =~ ^(tour|opcion)$ ]] || { echo "::error::idReserva debe ser tour u opcion"; exit 1; }
+          [[ "$ID_RESERVA" =~ ^(tour|tarifa|opcion)$ ]] || { echo "::error::idReserva debe ser tour, tarifa u opcion"; exit 1; }
           [[ "$HORA" =~ ^(si|no)$ ]] || { echo "::error::hora debe ser si o no"; exit 1; }
           [[ "$PAX" =~ ^(dbl|sgl)$ ]] || { echo "::error::pax debe ser dbl o sgl"; exit 1; }
           [[ "$IDIOMA_TOUR" =~ ^[0-6]$ ]] || { echo "::error::idiomaTour debe ser 0-6"; exit 1; }
