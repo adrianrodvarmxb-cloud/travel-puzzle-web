@@ -5,6 +5,7 @@ import { MAX_PARAMS } from "@/lib/d1/batch";
 const now = new Date("2026-10-30T10:00:00Z");
 const row = (externalId: number) => ({
   tour: {
+    providerId: "freetour", // REQ-11185: cada fila lleva su proveedor; no hay «freetour» por omisión
     externalId, providerTitle: "p", providerPhone: null, priceValue: 0, priceCurrency: "EUR", duration: "2:00", durationMinutes: 120,
     titleImageURL: null, categoryId: 1, rating: 4.5, reviewsNumber: 3, cityId: 10, countryId: 99,
     meetingPoint: { es: "Zócalo" }, includes: [], POIs: null, images: [], videoURL: null, isActive: true as const, lastSeenAt: now,
@@ -49,7 +50,7 @@ describe("sync blindado: sentencias", () => {
   });
 
   it("REQ-073: un cambio solo de calificación actualiza rating y reseñas sin tocar updatedAt", () => {
-    const [s] = ratingStatements([{ externalId: 5, rating: 4.9, reviewsNumber: 10 }]);
+    const [s] = ratingStatements([{ externalId: 5, rating: 4.9, reviewsNumber: 10 }], "freetour");
     expect(s.sql).toBe('UPDATE "Tour" SET "rating" = ?, "reviewsNumber" = ? WHERE "providerId" = ? AND "externalId" = ?');
     expect(s.params).toEqual([4.9, 10, "freetour", 5]);
   });
@@ -71,7 +72,7 @@ describe("sync blindado: sentencias", () => {
   it("REQ-074: las transiciones de presencia se agrupan por estado sin pasar de 100 parámetros", () => {
     const updates = Array.from({ length: 250 }, (_, i) => ({ externalId: i + 1, syncStatus: "missing" as const, missingRuns: 1, isActive: true }));
     updates.push({ externalId: 999, syncStatus: "removed" as never, missingRuns: 3, isActive: false });
-    const stmts = presenceStatements(updates);
+    const stmts = presenceStatements(updates, "freetour");
     expect(stmts.every((s) => s.params.length <= MAX_PARAMS)).toBe(true);
     expect(stmts[0].sql).toMatch(/^UPDATE "Tour" SET "syncStatus" = \?, "missingRuns" = \?, "isActive" = \? WHERE "providerId" = \? AND "externalId" IN \(/);
     const ids = stmts.flatMap((s) => s.params.slice(4));
@@ -115,7 +116,7 @@ describe("sync blindado: sentencias", () => {
 
 describe("slugs del sync blindado", () => {
   it("REQ-086: solo llena el slug vacío; nunca sobrescribe uno guardado", () => {
-    const [st] = slugStatements([{ externalId: 7, slug: "tour-7" }]);
+    const [st] = slugStatements([{ externalId: 7, slug: "tour-7" }], "freetour");
     expect(st.sql).toBe('UPDATE "Tour" SET "slug" = ? WHERE "providerId" = ? AND "externalId" = ? AND "slug" IS NULL');
     expect(st.params).toEqual(["tour-7", "freetour", 7]);
   });
@@ -156,7 +157,7 @@ describe("REQ-3461: un tour se identifica por (providerId, externalId)", () => {
     expect(stmts[0].sql).not.toMatch(/SET .*"externalId" = excluded/);
     expect(stmts[0].sql).not.toMatch(/SET .*"id" = excluded/);
     expect(stmts[0].sql).not.toMatch(/"createdAt" = excluded/);
-    // Una fila de Freetour (sin providerId propio) se guarda como "freetour", igual que el DEFAULT de la columna.
+    // Una fila de Freetour lleva "freetour" explícito (REQ-11185: ya no hay valor por omisión).
     expect(stmts[0].params[1]).toBe("freetour");
     expect(stmts[0].params[2]).toBe(6782);
   });
@@ -197,11 +198,11 @@ describe("REQ-3461: un tour se identifica por (providerId, externalId)", () => {
   });
 
   it("REQ-3461: calificación, slug y presencia también apuntan a un solo proveedor", () => {
-    const [slug] = slugStatements([{ externalId: 7, slug: "tour-7" }]);
+    const [slug] = slugStatements([{ externalId: 7, slug: "tour-7" }], "freetour");
     expect(slug.sql).toBe('UPDATE "Tour" SET "slug" = ? WHERE "providerId" = ? AND "externalId" = ? AND "slug" IS NULL');
     expect(slug.params).toEqual(["tour-7", "freetour", 7]);
 
-    const [presence] = presenceStatements([{ externalId: 9, syncStatus: "missing", missingRuns: 1, isActive: true }]);
+    const [presence] = presenceStatements([{ externalId: 9, syncStatus: "missing", missingRuns: 1, isActive: true }], "freetour");
     expect(presence.sql).toMatch(/WHERE "providerId" = \? AND "externalId" IN \(\?\)$/);
     expect(presence.params).toEqual(["missing", 1, 1, "freetour", 9]);
   });
@@ -213,6 +214,29 @@ describe("REQ-3461: un tour se identifica por (providerId, externalId)", () => {
     expect(presence.params).toEqual(["removed", 3, 0, "tangol", 9]);
     const [slug] = slugStatements([{ externalId: 9, slug: "s" }], "tangol");
     expect(slug.params).toEqual(["s", "tangol", 9]);
+  });
+});
+
+describe("REQ-11185: cada proveedor escribe con su propio id; nunca «freetour» por omisión", () => {
+  const sin = () => { const r = row(1); const { providerId: _p, ...tour } = r.tour; return { ...r, tour }; };
+
+  it("REQ-11185: una fila sin providerId no se escribe (antes quedaba como FREETOUR)", () => {
+    expect(() => tourStatements([sin() as never], now, () => "x")).toThrow(/REQ-11185/);
+    expect(() => tourStatements([{ ...row(1), tour: { ...row(1).tour, providerId: "  " } }], now, () => "x")).toThrow(/REQ-11185/);
+  });
+
+  it("REQ-11185: cada proveedor del directorio queda con su id, también uno nuevo", () => {
+    for (const id of ["freetour", "tangol", "hotelbeds", "big-bus-tours", "proveedor-futuro"]) {
+      const [insert] = tourStatements([{ ...row(7), tour: { ...row(7).tour, providerId: id } }], now, () => "x");
+      expect(insert.params[1]).toBe(id);
+    }
+  });
+
+  it("REQ-11185: el sync de Freetour (publishTourStatements y publishBatch) pone «freetour» explícito aunque la fila no lo traiga", () => {
+    const [insert] = publishTourStatements([{ ...sin(), hash: "h" } as never], now, () => "x");
+    expect(insert.params[1]).toBe("freetour");
+    const stmts = publishBatch({ runId: "r", startedAt: now, now, newId: () => "x", tours: [], ratings: [{ externalId: 5, rating: 1, reviewsNumber: 1 }], slugs: [{ externalId: 5, slug: "s" }], backups: [], cursor: 5, finalize: null });
+    expect(stmts.filter((s) => s.sql.startsWith('UPDATE "Tour"')).every((s) => s.params.includes("freetour"))).toBe(true);
   });
 });
 

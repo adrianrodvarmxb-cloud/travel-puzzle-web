@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { clientesEncendido, verificarTitular, resumenReserva, type PagoCliente, type SolicitudCliente } from '@/agente/lib/cliente';
 import { puerta, sinCache } from '../respuesta';
+import { cancellationSchema } from '@/trips/schemas/trip';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +14,7 @@ export async function GET(req: NextRequest) {
     try {
         const { getPrisma } = await import('@/lib/prisma');
         const prisma = getPrisma();
-        const select = { id: true, ref: true, tripTitle: true, kind: true, status: true, date: true, endDate: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true } as const;
+        const select = { id: true, ref: true, tripTitle: true, kind: true, status: true, date: true, endDate: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, tripId: true, time: true } as const;
         const candidatas: SolicitudCliente[] = q.folio
             ? await prisma.tripRequest.findMany({ where: { ref: q.folio.trim().toUpperCase() }, select })
             : await prisma.tripRequest.findMany({ orderBy: { createdAt: 'desc' }, take: 2000, select });
@@ -21,7 +22,11 @@ export async function GET(req: NextRequest) {
         if (!v.ok) return NextResponse.json(v, sinCache);
         const pagos = (await prisma.payment.findMany({ where: { requestId: { in: v.ids } } })) as PagoCliente[];
         const ahora = new Date();
-        return NextResponse.json({ ok: true, via: v.via, reservas: candidatas.filter((s) => v.ids.includes(s.id)).map((s) => resumenReserva(s, pagos, ahora)) }, sinCache);
+        const mias = candidatas.filter((s) => v.ids.includes(s.id));
+        // REQ-11181: la política de cancelación de la ficha de cada reserva (la que aceptó al reservar).
+        const trips = await prisma.trip.findMany({ where: { id: { in: [...new Set(mias.map((s) => s.tripId).filter((x): x is string => Boolean(x)))] } }, select: { id: true, cancellation: true } }).catch(() => []);
+        const politicaDe = (id?: string) => { const c = trips.find((t: { id: string; cancellation: unknown }) => t.id === id)?.cancellation; const p = cancellationSchema.safeParse(c); return p.success ? p.data : null; };
+        return NextResponse.json({ ok: true, via: v.via, reservas: mias.map((s) => resumenReserva(s, pagos, ahora, politicaDe(s.tripId))) }, sinCache);
     } catch (e) {
         console.error('[agente] cliente:', (e as Error).message);
         return NextResponse.json({ error: 'unavailable' }, { status: 503 });
