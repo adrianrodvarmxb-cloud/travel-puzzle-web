@@ -5,6 +5,7 @@ Actualizado: 10 dic 2026, 21:00 UTC (15:00 CDMX): hilo «Poner a Mila a atender 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11178 | Contacto y solicitud siguen por WhatsApp con Mila, mensaje ya escrito | NUEVO | `src/contact/lib/whatsapp-handoff.ts`, `src/components/contact/ContactForm.tsx`, `src/contact/lib/copy.ts`, `src/trips/lib/copy.ts`, `src/trips/lib/request-email.ts` | `contact/lib/whatsapp-handoff.test.ts`, `trips/lib/request-email.test.ts` | EN CURSO (tests verdes; falta humo y merge) |
+Actualizado: 10 dic 2026, 20:20 UTC (14:20 CDMX): constructora (Fable). **Ola 10, REQ-11163 (PR 1 de 4):** reglas puras del carrito en servidor (decisión 24) en `src/cart/lib/server-store.ts`: la ficha manda referencia/fecha/personas, el precio lo pone el servidor, «por cotizar» sin monto, sin FREETOUR, sin duplicados, tope de 30 piezas, carrito ajeno no se lee, totales por moneda e itinerario por día. No visible; siguen migración, repositorio/ruta y la lista por día en /arma-tu-viaje. Matriz: | REQ-11163 | Carrito en servidor: reglas puras | NUEVO | `src/cart/lib/server-store.ts` | `cart/lib/server-store.test.ts` | EN CURSO |
 Actualizado: 10 dic 2026, 20:45 UTC (14:45 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11175:** `/api/agente/cliente` (reservas y pagos del titular verificado, con retención en tarjeta) para que Mila atienda un folio ella misma; tras `AGENTE_CLIENTES_ON` (nace "false"). Frente #1027.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
