@@ -1,0 +1,21 @@
+{
+  "proveedor": "tangol-partidos",
+  "version": "2026-12-10",
+  "revisado": "REQ-11172 (plan REQ-3403, G2): las entradas a partidos de Tangol son un tipo más del catálogo único (REQ-1605), con el trato de los referentes (GetYourGuide y Viator: «sports tickets» dentro de tickets y del tema deportes). Regla del PO del 10-12-2026: decidir como los referentes y lo que define el proveedor.",
+  "precioCeroEsPiezaLibre": false,
+  "permiteConfirmacionInmediata": false,
+  "categorias": [
+    {
+      "id": "9000035",
+      "nombre_es": "Entradas a partidos de fútbol",
+      "nombre_en": "Football match tickets",
+      "formato": "entradas",
+      "temas": ["deportivo"],
+      "atributos": [],
+      "reglasPorPalabra": [],
+      "estado": "activo",
+      "fijo": true,
+      "nota": "Una fila por partido (proveedor tangol-partidos, src/tangol/lib/partidos.ts). Fijo: el título «Local vs Visitante» no debe cambiar el formato por palabras. Sin reserva en línea: confirma un asesor (G4)."
+    }
+  ]
+}

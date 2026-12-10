@@ -3,7 +3,7 @@ import { loadPracticalInfo, loadPracticalRow, PRACTICAL_COLUMNS, BASE_COLUMNS, t
 
 afterEach(() => vi.restoreAllMocks());
 
-const ON = { TANGOL_ENABLED: "true" };
+const ON = { TANGOL_ENABLED: "true", TANGOL_PARTIDOS_ENABLED: "true" }; // REQ-11172: los partidos tienen su propia bandera
 
 type Row = Record<string, unknown>;
 /** D1 de prueba: responde según las columnas que existen (simula la base antes y después de la 0032). */
@@ -73,7 +73,7 @@ describe("REQ-10536 / REQ-10537: la ficha carga los datos prácticos con SQL apa
   it("REQ-3311: con la bandera del proveedor apagada, la consulta lleva el filtro del gate C", async () => {
     const db = fakeDb([...PRACTICAL_COLUMNS], fila);
     await loadPracticalInfo(db, "tour-1", "es", {});
-    expect(db.calls[0].sql).toContain(`AND "Tour"."providerId" NOT IN ('tangol')`);
+    expect(db.calls[0].sql).toContain(`AND "Tour"."providerId" NOT IN ('tangol', 'tangol-partidos')`); // REQ-11172
     const on = fakeDb([...PRACTICAL_COLUMNS], fila);
     await loadPracticalInfo(on, "tour-1", "es", ON);
     expect(on.calls[0].sql).not.toContain("NOT IN");

@@ -13,7 +13,7 @@
  *   compra de Tangol no cambian (FREETOUR nunca llega a Mila, decisión 42, REQ-148). Otro proveedor, null.
  * Puro: sin Prisma, sin `fetch`, sin `process.env` (banderas y clasificador llegan por parámetro).
  */
-import { tangolToFicha, TANGOL, type TangolInput, type TangolRow } from "../adapters/tangol";
+import { tangolToFicha, TANGOL, TANGOL_PARTIDOS, type TangolInput, type TangolRow } from "../adapters/tangol";
 import type { TourOptionRecord } from "./option-records";
 import { freetourToFicha, FREETOUR, type FreetourInput, type FreetourRow } from "../adapters/freetour";
 import type { FichaLang, FichaModel } from "./model";
@@ -110,7 +110,7 @@ const providerOf = (s: TourFichaSource): string => (s.tour.providerId ?? "").tri
 export function tourFichaInput(s: TourFichaSource, o: TourFichaOptions): TangolInput | null {
   const t = s.tour;
   const providerId = providerOf(s);
-  if (providerId !== TANGOL) return null;
+  if (providerId !== TANGOL && providerId !== TANGOL_PARTIDOS) return null; // REQ-11173
   const p = s.practical ?? {};
   const row: TangolRow = {
     ...t,

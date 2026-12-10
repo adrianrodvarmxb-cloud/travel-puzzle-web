@@ -10,11 +10,15 @@
 
 export interface ProviderVisibilityEnv {
   TANGOL_ENABLED?: string;
+  /** REQ-11172: entradas a partidos de Tangol (proveedor `tangol-partidos`); "true" con preview, humo y OK visual. */
+  TANGOL_PARTIDOS_ENABLED?: string;
 }
 
 /** Proveedores que siguen tras su bandera. Al agregar uno nuevo, se suma aquí y en ningún otro lado. */
 const TRAS_BANDERA: readonly { providerId: string; encendida: (env: ProviderVisibilityEnv) => boolean }[] = [
   { providerId: "tangol", encendida: (env) => env.TANGOL_ENABLED === "true" },
+  // REQ-11172: los partidos tienen su propia bandera y además dependen de la de Tangol.
+  { providerId: "tangol-partidos", encendida: (env) => env.TANGOL_ENABLED === "true" && env.TANGOL_PARTIDOS_ENABLED === "true" },
 ];
 
 const SEGURO = /^[A-Za-z0-9_]+$/;
