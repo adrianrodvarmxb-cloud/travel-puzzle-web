@@ -20,7 +20,9 @@ const moneda = process.argv[6] || undefined;
 const cotizacionArg = process.argv[7] || "";
 const idiomaTourArg = process.argv[8] || "";
 const idiomaTour = idiomaTourArg === "" ? undefined : Number(idiomaTourArg);
-if (!["", "hoy", "no"].includes(cotizacionArg)) { console.error("cotizacion: hoy o no"); process.exit(1); }
+// REQ-11161: «fecha» pone en QuotationDate la misma fecha del tour.
+const paxIn = process.argv[9] === "sgl" ? "sgl" : process.argv[9] === "dbl" ? "dbl" : undefined;
+if (!["", "hoy", "no", "fecha"].includes(cotizacionArg)) { console.error("cotizacion: hoy, fecha o no"); process.exit(1); }
 if (idiomaTour !== undefined && !(Number.isInteger(idiomaTour) && idiomaTour >= 0 && idiomaTour <= 6)) { console.error("idiomaTour debe ser 0-6"); process.exit(1); }
 if ([idioma, moneda].some((v) => v !== undefined && !/^[A-Za-z0-9]{1,10}$/.test(v))) { console.error("idioma y moneda: texto corto sin espacios"); process.exit(1); }
 if (!Number.isInteger(tourId) || tourId <= 0) { console.error("Uso: tangol-matriz-g6.ts <tourId> [tipo 0-4] [codigo|ambos] [idioma] [moneda] [hoy|no] [idiomaTour 0-6]"); process.exit(1); }
@@ -29,7 +31,17 @@ if (!GATEWAY_URL || !GATEWAY_SECRET) { console.error("Faltan GATEWAY_URL o GATEW
 
 // REQ-11150: todo dentro de main() (tsx compila a cjs en el runner y no acepta esperas sueltas).
 async function main(): Promise<never> {
-  const api = createTangolApi({ config: { gatewayUrl: GATEWAY_URL!, secret: GATEWAY_SECRET! }, fetch });
+  // REQ-11161: diagnóstico. Imprime los campos que trae cada opción y tarifa de GetTourRates (sin netos, utilidad ni comisión).
+  const onRaw = (op: string, _p: unknown, body: unknown) => {
+    if (op !== "getTourRates" || !body || typeof body !== "object") return;
+    const b = body as Record<string, unknown>;
+    const oculto = /net|util|comis|commission|cost/i;
+    const limpio = (x: unknown) => Object.fromEntries(Object.entries((x ?? {}) as Record<string, unknown>).filter(([k, v]) => !oculto.test(k) && (v === null || typeof v !== "object")));
+    console.log(`GetTourRates · campos del tour: ${Object.keys(b).filter((k) => !oculto.test(k)).join(", ")}`);
+    for (const o of (Array.isArray(b.ListTourOption) ? b.ListTourOption : []).slice(0, 3)) console.log(`  opción: ${JSON.stringify(limpio(o))}`);
+    for (const r of (Array.isArray(b.ListTourRate) ? b.ListTourRate : []).slice(0, 2)) console.log(`  tarifa (campos): ${Object.keys((r ?? {}) as object).filter((k) => !oculto.test(k)).join(", ")}`);
+  };
+  const api = createTangolApi({ config: { gatewayUrl: GATEWAY_URL!, secret: GATEWAY_SECRET! }, fetch, onRaw });
   const now = new Date();
   const rates = await api.getTourRates(tangolRatesRequest({ TANGOL_LANGUAGE_CODE: process.env.TANGOL_LANGUAGE_CODE, TANGOL_CURRENCY_CODE: process.env.TANGOL_CURRENCY_CODE }, tourId));
   const date = primerDiaOfrecido(tangolCalendar(rates, { today: now.toISOString().slice(0, 10), now, months: 6 }));
@@ -39,9 +51,9 @@ async function main(): Promise<never> {
 
   const ref = `MATRIZ-${now.toISOString().slice(0, 16).replace(/\D/g, "")}`;
   const fechaNoOfrecida = new Date(now.getTime() + 600 * 864e5).toISOString().slice(0, 10);
-  console.log(`Tour ${tourId} · tipo ${tipo ?? 4} · idioma ${idioma ?? "ESP"} · moneda ${moneda ?? "USD"} · cotización ${cotizacionArg || "no"} · idioma del tour ${idiomaTour ?? 2} · opción en ${opcion} · fecha ${date} · opción ${option.code} · ref ${ref}`);
+  console.log(`Tour ${tourId} · tipo ${tipo ?? 4} · idioma ${idioma ?? "ESP"} · moneda ${moneda ?? "USD"} · cotización ${cotizacionArg || "no"} · idioma del tour ${idiomaTour ?? 2} · adultos en ${paxIn ?? "dbl"} · opción en ${opcion} · fecha ${date} · opción ${option.code} · ref ${ref}`);
   let fallas = 0;
-  for (const c of planMatriz({ tourId, date, optionCode: option.code, fechaNoOfrecida, ref, tipo, opcion, idioma, moneda, idiomaTour, cotizacion: cotizacionArg === "hoy" ? now.toISOString().slice(0, 10) : undefined })) {
+  for (const c of planMatriz({ tourId, date, optionCode: option.code, fechaNoOfrecida, ref, tipo, opcion, idioma, moneda, idiomaTour, paxIn, cotizacion: cotizacionArg === "hoy" ? now.toISOString().slice(0, 10) : cotizacionArg === "fecha" ? date : undefined })) {
     let r;
     try { r = await api.makeBooking(c.input); } catch (e) { console.log(`[ROJO] ${c.nombre}: error de la pasarela (${e instanceof Error ? e.message : "?"})`); fallas++; continue; }
     const v = evaluarCaso(c.espera, r);

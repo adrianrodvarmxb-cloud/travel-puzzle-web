@@ -47,6 +47,8 @@ export interface MakeBookingInput {
     type?: number;
     pickUpLocation?: string;
     pickUpTime?: string;
+    /** REQ-11161: en qué campo van los adultos (Sgl o Dbl); por omisión Dbl, como hasta hoy. */
+    paxIn?: "sgl" | "dbl";
   };
   /** Solo `false` explícito pide reserva real (y la pasarela además exige TANGOL_BOOKING_LIVE). */
   modoTest?: boolean;
@@ -115,7 +117,7 @@ export function makeBookingPayload(raw: MakeBookingInput): MakeBookingPayload {
     tourOption: t.optionName ?? "",
     tourOptionCode: t.optionCode,
     currency: t.currency,
-    sgl: 0, dbl: adu, tpl: 0, cpl: 0, child, inf,
+    sgl: t.paxIn === "sgl" ? adu : 0, dbl: t.paxIn === "sgl" ? 0 : adu, tpl: 0, cpl: 0, child, inf, // REQ-11161
     tourLanguage: t.tourLanguage ?? 0,
     ...(t.pickUpLocation ? { pickUpLocation: t.pickUpLocation } : {}),
     ...(t.pickUpTime ? { pickUpTime: t.pickUpTime } : {}),

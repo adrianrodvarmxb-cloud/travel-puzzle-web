@@ -125,7 +125,13 @@ describe("REQ-11161: la matriz prueba QuotationDate y TourLanguage", () => {
     const con = makeBookingPayload(planMatriz({ ...base, tipo: 0, cotizacion: "2026-12-10", idiomaTour: 0 })[0].input).tours[0];
     expect(con).toMatchObject({ type: 0, quotationDate: "2026-12-10", tourLanguage: 0 });
     const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
-    expect(wf).toMatch(/\^\(hoy\|no\)\$/);
-    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR"/);
+    expect(wf).toMatch(/\^\(hoy\|fecha\|no\)\$/);
+    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX"/);
+  });
+  it("REQ-11161: por omisión los adultos van en Dbl; con pax «sgl» van en Sgl", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    const t = (x?: "sgl" | "dbl") => makeBookingPayload(planMatriz({ ...base, paxIn: x })[1].input).tours[0];
+    expect(t()).toMatchObject({ sgl: 0, dbl: 1, child: 1 });
+    expect(t("sgl")).toMatchObject({ sgl: 1, dbl: 0, child: 1 });
   });
 });
