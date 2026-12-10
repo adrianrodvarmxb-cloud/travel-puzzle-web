@@ -5,7 +5,7 @@ import { useOptionalLanguage } from '@/lib/language-context';
 import { CLAVE_ENTENDIDO, bannerVisible, textoBanner } from '@/legal/lib/cookies';
 import { NOTICE_ATTR, NOTICE_EVENT } from '@/i18n/lib/suggest';
 import { whenIdle } from '@/perf/lib/idle';
-import { BANNER_CLASSES } from '@/legal/lib/cookies-banner-layout';
+import { BANNER_CLASSES, TEXT_CLASSES, TEXT_OPEN_CLASSES } from '@/legal/lib/cookies-banner-layout';
 
 /**
  * REQ-10788 (Dictamen del abogado, 19-11-2026, puntos 2 y 4): banner informativo de cookies (§B, es/en) con «Entendido» y
@@ -16,6 +16,7 @@ import { BANNER_CLASSES } from '@/legal/lib/cookies-banner-layout';
 export function CookiesBanner({ enabled }: { enabled: boolean }) {
   const lang = useOptionalLanguage()?.language;
   const [visible, setVisible] = useState(false);
+  const [abierto, setAbierto] = useState(false); // REQ-11164
 
   useEffect(() => {
     let vivo = true;
@@ -49,7 +50,15 @@ export function CookiesBanner({ enabled }: { enabled: boolean }) {
   };
   return (
     <div role="region" aria-label={t.verPolitica} lang={lang === 'en' ? 'en' : 'es'} data-aviso="cookies" className={BANNER_CLASSES}>
-      <span className="flex-1">{t.texto}</span>
+      {/* REQ-11164: barra compacta en celular (2 líneas); «Leer más» abre el texto completo del dictamen. */}
+      <span className="flex min-w-0 flex-1 flex-col items-start">
+        <span id="aviso-cookies-texto" className={abierto ? TEXT_OPEN_CLASSES : TEXT_CLASSES}>{t.texto}</span>
+        {!abierto && (
+          <button type="button" aria-expanded={abierto} aria-controls="aviso-cookies-texto" onClick={() => setAbierto(true)} className="font-semibold text-primary underline-offset-2 hover:underline sm:hidden">
+            {lang === 'en' ? 'Read more' : 'Leer más'}
+          </button>
+        )}
+      </span>
       <span className="flex shrink-0 items-center gap-3 sm:justify-end">
         <a href="/cookies" className="font-semibold text-primary underline-offset-2 hover:underline">{t.verPolitica}</a>
         <button type="button" onClick={cerrar} className="rounded-lg bg-primary px-3 py-1.5 font-semibold text-primary-foreground hover:opacity-90">{t.entendido}</button>
