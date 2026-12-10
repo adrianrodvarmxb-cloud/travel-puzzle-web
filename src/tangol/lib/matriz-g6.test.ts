@@ -91,7 +91,7 @@ describe("REQ-11160: la matriz puede mandar la opción también en TourOption", 
     expect(t).toMatchObject({ type: 0, tourOption: "OPT1", tourOptionCode: "OPT1" });
     const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
     expect(wf).toMatch(/opcion:/);
-    expect(wf).toMatch(/\^\(codigo\|ambos\|opcion\|descripcion\)\$/);
+    expect(wf).toMatch(/\^\(codigo\|ambos\|opcion\|descripcion\|tour\)\$/);
   });
 });
 

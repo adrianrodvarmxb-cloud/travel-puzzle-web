@@ -13,7 +13,8 @@ const { GATEWAY_URL, GATEWAY_SECRET } = process.env;
 const tipoArg = process.argv[3];
 const tipo = tipoArg === undefined || tipoArg === "" ? undefined : Number(tipoArg);
 const opcionArg = process.argv[4];
-const opcion = opcionArg === "ambos" || opcionArg === "opcion" || opcionArg === "descripcion" ? opcionArg : "codigo"; // REQ-11161
+// REQ-11161: «tour» = ID del catálogo en TourOption y el código de la opción en TourOptionCode.
+const opcion = opcionArg === "ambos" || opcionArg === "opcion" || opcionArg === "descripcion" || opcionArg === "tour" ? opcionArg : "codigo";
 const conHora = process.argv[10] === "si"; // REQ-11161
 // REQ-11161: qué va en TourId. «tarifa» = el TourId que trae cada fila de ListTourRate (ID interno del servicio, ≠ ID del catálogo).
 const idReserva = process.argv[11] === "opcion" ? "opcion" : process.argv[11] === "tarifa" ? "tarifa" : "tour";
@@ -63,7 +64,7 @@ async function main(): Promise<never> {
   const fechaNoOfrecida = new Date(now.getTime() + 600 * 864e5).toISOString().slice(0, 10);
   console.log(`Tour ${tourId} · tipo ${tipo ?? 4} · idioma ${idioma ?? "ESP"} · moneda ${moneda ?? "USD"} · cotización ${cotizacionArg || "no"} · idioma del tour ${idiomaTour ?? 2} · adultos en ${paxIn ?? "dbl"} · TourId = ${idReserva}${idServicio ? ` (${idServicio})` : ""} · opción en ${opcion} · hora ${conHora ? option.startTime ?? "sin hora" : "no"} · fecha ${date} · opción ${option.code} · ref ${ref}`);
   let fallas = 0;
-  for (const c of planMatriz({ tourId: idServicio ?? tourId, date, optionCode: option.code, fechaNoOfrecida, ref, tipo, opcion, descripcion: option.name, idReserva: idReserva === "opcion" ? "opcion" : "tour", hora: conHora && option.startTime ? option.startTime.slice(0, 5) : undefined, idioma, moneda, idiomaTour, paxIn, cotizacion: cotizacionArg === "hoy" ? now.toISOString().slice(0, 10) : cotizacionArg === "fecha" ? date : undefined })) {
+  for (const c of planMatriz({ tourId: idServicio ?? tourId, date, optionCode: option.code, fechaNoOfrecida, ref, tipo, opcion: opcion === "tour" ? "descripcion" : opcion, descripcion: opcion === "tour" ? String(tourId) : option.name, idReserva: idReserva === "opcion" ? "opcion" : "tour", hora: conHora && option.startTime ? option.startTime.slice(0, 5) : undefined, idioma, moneda, idiomaTour, paxIn, cotizacion: cotizacionArg === "hoy" ? now.toISOString().slice(0, 10) : cotizacionArg === "fecha" ? date : undefined })) {
     let r;
     try { r = await api.makeBooking(c.input); } catch (e) { console.log(`[ROJO] ${c.nombre}: error de la pasarela (${e instanceof Error ? e.message : "?"})`); fallas++; continue; }
     const v = evaluarCaso(c.espera, r);
