@@ -21,13 +21,17 @@ describe("REQ-10823: precio en la moneda del visitante y moneda del cargo (decis
     expect(convert(98, "USD", "MXN", null)).toBeNull();
   });
 
-  it("REQ-10823: visitante mexicano ve pesos aproximados y siempre la moneda del cargo", () => {
+  // REQ-11148 reemplaza el texto de REQ-10823 (PO, 6-12-2026: «quitar eso de aproximadamente… una nota pequeña abajo
+  // que diga según el tipo de cambio»): el precio va sin «aprox.» y la moneda del cargo pasa a la nota.
+  it("REQ-11148: visitante mexicano ve pesos sin «aprox.» y la nota dice la moneda del cargo y el tipo de cambio", () => {
     const p = localPrice(usd, { visitorCountry: "MX", fx, lang: "es" });
     expect(p).toEqual({
       shown: { amount: 1782, currency: "MXN", approx: true },
       charge: { amount: 98, currency: "USD" },
-      text: "MXN $1,782 aprox. por persona · se cobra en USD $98",
+      text: "MXN $1,782 por persona",
+      note: "Se cobra en USD $98. El monto en MXN puede variar según el tipo de cambio.",
     });
+    expect(p.text).not.toMatch(/aprox/);
   });
 
   it("REQ-10823: misma moneda del visitante y del proveedor: sin conversión ni «aprox.»", () => {
@@ -55,7 +59,8 @@ describe("REQ-10823: precio en la moneda del visitante y moneda del cargo (decis
     const eur = { amount: 100, currency: "EUR", per: "person" as const };
     const br = localPrice(eur, { visitorCountry: "BR", fx, lang: "es" }); // BRL no está en la tabla
     expect(br.shown).toEqual({ amount: 110, currency: "USD", approx: true });
-    expect(br.text).toBe("USD $110 aprox. por persona · se cobra en EUR €100");
+    expect(br.text).toBe("USD $110 por persona"); // REQ-11148
+    expect(br.note).toBe("Se cobra en EUR €100. El monto en USD puede variar según el tipo de cambio.");
     // Sin tasa para USD tampoco: moneda del proveedor.
     const sinUsd = localPrice(eur, { visitorCountry: "BR", fx: { base: "EUR", date: "2026-11-20", rates: { MXN: 20 } }, lang: "es" });
     expect(sinUsd.shown).toEqual({ amount: 100, currency: "EUR", approx: false });

@@ -7,7 +7,7 @@ const respuesta = { TourId: 2490, ListTourOption: [], ListTourRate: [], ListBlac
 
 describe("REQ-10960: cableado del calendario de la ficha con la pasarela de Tangol", () => {
   it("REQ-10960: a Tangol se le piden las tarifas en USD y en el idioma del catálogo (antes moneda «0» = ARS e idioma «1»)", async () => {
-    const fetchImpl = vi.fn(async () => ({ ok: true, status: 200, json: async () => respuesta }) as unknown as Response);
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify(respuesta), { status: 200 }));
     const deps = availabilityDeps(env, "2026-11-29", { fetch: fetchImpl as unknown as typeof fetch });
     expect(deps.rangeRates).not.toBeNull();
     const rango = await deps.rangeRates!(2490);
@@ -17,7 +17,7 @@ describe("REQ-10960: cableado del calendario de la ficha con la pasarela de Tang
   });
 
   it("REQ-10960: las variables TANGOL_CURRENCY_CODE y TANGOL_LANGUAGE_CODE siguen mandando cuando tienen valor", async () => {
-    const fetchImpl = vi.fn(async () => ({ ok: true, status: 200, json: async () => respuesta }) as unknown as Response);
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify(respuesta), { status: 200 }));
     const deps = availabilityDeps({ ...env, TANGOL_CURRENCY_CODE: "1", TANGOL_LANGUAGE_CODE: "1" }, "2026-11-29", { fetch: fetchImpl as unknown as typeof fetch });
     await deps.rangeRates!(2490);
     const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
