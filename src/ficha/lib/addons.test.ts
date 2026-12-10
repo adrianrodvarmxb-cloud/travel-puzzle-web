@@ -63,9 +63,30 @@ describe("addons (ola 12, REQ-10636): adicionales a precio final, sin neto", () 
 
   it("REQ-10881: las tarjetas llevan el precio en la moneda del proveedor y, con la moneda local, la ruta de /api/precio-local", () => {
     const cards = addonCards([addon({ id: "ind", kind: "single-room", name: "Habitación individual", price: usd(250) }), addon({ id: "alta", kind: "date-surcharge", name: "Temporada alta", price: usd(40), season: { from: "2026-12-15", to: "2027-01-10" } })], "es", { localCurrency: true });
-    expect(cards[0]).toEqual({ id: "ind", kind: "single-room", name: "Habitación individual", priceLabel: "USD $250 por persona", localUrl: "/api/precio-local?amount=250&currency=USD&per=person&lang=es", seasonLabel: null, note: null });
+    expect(cards[0]).toEqual({ id: "ind", kind: "single-room", name: "Habitación individual", priceLabel: "USD $250 por persona", localUrl: "/api/precio-local?amount=250&currency=USD&per=person&lang=es", seasonLabel: null, note: null, required: false, condition: null, quote: false, requiredLabel: null });
     expect(cards[1].seasonLabel).toBe("Del 2026-12-15 al 2027-01-10");
     expect(addonCards([addon({ id: "ind", price: usd(250) })], "en", { localCurrency: false })[0].localUrl).toBeNull();
     expect(addonCards([addon({ id: "q", price: null })], "es", { localCurrency: true })).toEqual([]); // sin precio, no sale
+  });
+
+  it("REQ-10913: «a consultar» sale sin monto y sin ruta de moneda local, en vez de ocultarse; sin «a consultar» y sin precio sigue sin salir", () => {
+    const q = addon({ id: "navidad", kind: "date-surcharge", name: "Cena de gala de Navidad", price: null, quote: true, required: true, condition: "Salidas que incluyen el 24 de diciembre" });
+    expect(visibleAddons([q, addon({ id: "sin", price: null })]).map((a) => a.id)).toEqual(["navidad"]);
+    const [c] = addonCards([q], "es", { localCurrency: true });
+    expect(c).toMatchObject({ id: "navidad", priceLabel: "A consultar", localUrl: null, required: true, quote: true, condition: "Salidas que incluyen el 24 de diciembre", requiredLabel: "Obligatorio" });
+    expect(addonCards([q], "en", { localCurrency: false })[0].priceLabel).toBe("On request");
+  });
+
+  it("REQ-10913: obligatorio y condición viajan del registro a la tarjeta; los obligatorios van primero, como el aviso de los referentes", () => {
+    const rec = addonFromRecord({ id: "noct", kind: "date-surcharge", name: "Traslado nocturno", required: true, condition: "Vuelos que llegan entre 19:00 y 06:00", quote: true, price: null, net: 9 });
+    expect(rec).toEqual({ id: "noct", kind: "date-surcharge", name: "Traslado nocturno", price: null, season: null, note: null, required: true, condition: "Vuelos que llegan entre 19:00 y 06:00", quote: true });
+    const cards = addonCards([addon({ id: "op", kind: "optional", price: usd(60) }), addon({ id: "ob", required: true, price: usd(138) })], "es", { localCurrency: false });
+    expect(cards.map((x) => [x.id, x.required])).toEqual([["ob", true], ["op", false]]);
+  });
+
+  it("REQ-11169: un monto «desde» se rotula como tal (varía por temporada u hotel)", () => {
+    const [c] = addonCards([addon({ id: "ind", kind: "single-room", price: usd(516), from: true })], "es", { localCurrency: false });
+    expect(c.priceLabel).toBe("Desde USD $516 por persona");
+    expect(addonFromRecord({ id: "ind", kind: "single-room", name: "Individual", price: { amount: 516, currency: "USD", per: "person" }, from: true })?.from).toBe(true);
   });
 });

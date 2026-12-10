@@ -8,6 +8,7 @@ import { LocalPrice } from '../panel/LocalPrice';
  * nada. Sin hooks (DIP). REQ-10879: con `localUrl` el precio de la opción lo actualiza `LocalPrice` en el navegador
  * con la moneda del visitante, como el panel. REQ-10881 (ola 12, REQ-10636): los adicionales del proveedor llegan ya
  * filtrados (solo con precio final) y solo con `FICHA_ADDONS_ENABLED`; apagada llegan vacíos y el bloque es el de hoy.
+ * REQ-10913: los obligatorios llegan primero con su rótulo; «A consultar» sale sin monto.
  */
 export function OpcionesBlock({ cards, heading, addons = [] }: { cards: OptionCard[]; heading: string; addons?: AddonCard[] }) {
     if (cards.length === 0 && addons.length === 0) return null;
@@ -40,12 +41,16 @@ export function OpcionesBlock({ cards, heading, addons = [] }: { cards: OptionCa
             {addons.length > 0 && (
                 <ul data-adicionales className="mt-3 grid gap-3 sm:grid-cols-2">
                     {addons.map((a) => (
-                        <li key={a.id} data-adicional={a.id} className="rounded-xl border border-dashed border-white/15 p-4">
-                            <h3 className="font-semibold text-white">{a.name}</h3>
-                            {(a.seasonLabel || a.note) && (
-                                <p className="mt-1 text-sm text-white/70">{[a.seasonLabel, a.note].filter(Boolean).join(' · ')}</p>
+                        <li key={a.id} data-adicional={a.id} data-obligatorio={a.required ? '' : undefined} className={`rounded-xl border p-4 ${a.required ? 'border-[#EAF54F]/40' : 'border-dashed border-white/15'}`}>
+                            {/* REQ-10913: obligatorio con su rótulo, cuándo aplica y «A consultar» sin monto */}
+                            {a.requiredLabel && (
+                                <span className="mb-1 inline-block rounded-full border border-[#EAF54F]/50 px-2 py-0.5 text-xs font-semibold text-[#EAF54F]">{a.requiredLabel}</span>
                             )}
-                            <p className="mt-2 font-data text-[#EAF54F]">
+                            <h3 className="font-semibold text-white">{a.name}</h3>
+                            {(a.condition || a.seasonLabel || a.note) && (
+                                <p className="mt-1 text-sm text-white/70">{[a.condition, a.seasonLabel, a.note].filter(Boolean).join(' · ')}</p>
+                            )}
+                            <p className={`mt-2 font-data ${a.quote ? 'text-white/80' : 'text-[#EAF54F]'}`}>
                                 {a.localUrl ? <LocalPrice text={a.priceLabel} localUrl={a.localUrl} /> : a.priceLabel}
                             </p>
                         </li>
