@@ -10,26 +10,54 @@ export function toMXN(amount: number, currency: Cur, rates: FxRates | null): num
   return Math.ceil(amount * rates[currency]);
 }
 
+/**
+ * REQ-11211 (PO, 11 dic 2026, opción A): el colchón de tipo de cambio de Stripe (STRIPE_FX_CUSHION_PCT) va DENTRO del
+ * precio que ve el cliente: sitio, Mila y Stripe dan el mismo monto final en pesos, fijado al reservar (como GYG/Booking).
+ * Debe coincidir con wrangler.jsonc (lo revisa money.test.ts).
+ */
+export const FX_CUSHION_PCT_DEFAULT = 3;
+
+/** REQ-11211: misma regla que el cobro (finito, 0–20; si no, 3). */
+export function fxCushionPct(raw: unknown): number {
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 && n <= 20 ? n : FX_CUSHION_PCT_DEFAULT;
+}
+
+/** REQ-11211: pesos finales = monto × FIX × (1 + colchón), hacia arriba. La MISMA fórmula que cobra Stripe (chargeAmount). */
+export function finalMXN(amount: number, currency: Cur, rates: FxRates | null, cushionPct = FX_CUSHION_PCT_DEFAULT): number | null {
+  if (currency === "MXN") return Math.ceil(amount);
+  if (!rates) return null;
+  return Math.ceil(Number((amount * rates[currency] * (1 + cushionPct / 100)).toFixed(6)));
+}
+
 export function formatMoney(amount: number, currency: Cur, lang = "es"): string {
   const whole = Number.isInteger(amount);
   const n = amount.toLocaleString(lang === "es" ? "es-MX" : "en-US", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
   return `${currency} ${SYMBOL[currency]}${n}`;
 }
 
-const NOTE: Record<string, { fix: string; pay: string }> = {
-  es: { fix: "Tipo de cambio FIX Banxico", pay: "Pagadero en pesos al tipo de cambio del día" },
-  en: { fix: "Banxico FIX exchange rate", pay: "Payable in Mexican pesos at the day's exchange rate" },
-  pt: { fix: "Câmbio FIX Banxico", pay: "Pagável em pesos mexicanos ao câmbio do dia" },
-  de: { fix: "Banxico-FIX-Wechselkurs", pay: "Zahlbar in mexikanischen Pesos zum Tageskurs" },
-  fr: { fix: "Taux de change FIX Banxico", pay: "Payable en pesos mexicains au taux du jour" },
-  it: { fix: "Cambio FIX Banxico", pay: "Pagabile in pesos messicani al cambio del giorno" },
+const NOTE: Record<string, { fix: string; pay: string; final: string }> = {
+  es: { fix: "Tipo de cambio FIX Banxico", pay: "Pagadero en pesos al tipo de cambio del día", final: "Precio final en pesos" },
+  en: { fix: "Banxico FIX exchange rate", pay: "Payable in Mexican pesos at the day's exchange rate", final: "Final price in Mexican pesos" },
+  pt: { fix: "Câmbio FIX Banxico", pay: "Pagável em pesos mexicanos ao câmbio do dia", final: "Preço final em pesos mexicanos" },
+  de: { fix: "Banxico-FIX-Wechselkurs", pay: "Zahlbar in mexikanischen Pesos zum Tageskurs", final: "Endpreis in mexikanischen Pesos" },
+  fr: { fix: "Taux de change FIX Banxico", pay: "Payable en pesos mexicains au taux du jour", final: "Prix final en pesos mexicains" },
+  it: { fix: "Cambio FIX Banxico", pay: "Pagabile in pesos messicani al cambio del giorno", final: "Prezzo finale in pesos messicani" },
 };
+
+/** REQ-11211: true = pesos finales con el colchón (opción A). false regresa a pesos al FIX con la moneda original al lado. */
+export const PRECIO_FINAL_MXN = true;
 
 /** Lo que se muestra: pesos grande + original, o el original con la nota si no hay tipo de cambio. */
 export function priceDisplay(amount: number | null, currency: Cur, rates: FxRates | null, lang = "es") {
   if (amount === null) return null;
   const note = NOTE[lang] ?? NOTE.en;
   if (currency === "MXN") return { main: formatMoney(Math.ceil(amount), "MXN", lang), original: null, rateNote: null };
+  if (PRECIO_FINAL_MXN) { // REQ-11211
+    const fin = finalMXN(amount, currency, rates);
+    if (fin === null) return { main: formatMoney(amount, currency, lang), original: null, rateNote: note.pay };
+    return { main: formatMoney(fin, "MXN", lang), original: null, rateNote: note.final };
+  }
   const mxn = toMXN(amount, currency, rates);
   if (mxn === null || !rates) return { main: formatMoney(amount, currency, lang), original: null, rateNote: note.pay };
   return { main: formatMoney(mxn, "MXN", lang), original: formatMoney(amount, currency, lang), rateNote: `${note.fix} ${rates.date}: ${rates[currency]}` };

@@ -4,6 +4,7 @@
 import type { Correo } from "./lib/correo";
 import { aplicarAccion, avisoInterno, clasificar, enlaceBorrador, type Accion, type Borrador, type ModoBorradores } from "./lib/borradores";
 import type { BorradoresRepo } from "./borrador-repo";
+import { avisoParaAprobar, buscarPorCodigo, codigoBorrador, leerComandoBorrador } from "./lib/aprobacion-whatsapp"; // REQ-11156
 
 export interface DepsBorradores {
   repo: BorradoresRepo;
@@ -22,11 +23,14 @@ export interface DepsBorradores {
 }
 
 /** REQ-10693: deja el correo como borrador programado y le avisa al PO con el enlace. Nunca envía. */
-export async function dejarBorrador(c: Correo, p: { proveedorId: string; proveedor: string; tipo: string; enviarEn: string; zonaHoraria?: string }, deps: DepsBorradores): Promise<{ id: string; enlace: string; enviarEn: string }> {
+export async function dejarBorrador(c: Correo, p: { proveedorId: string; proveedor: string; tipo: string; enviarEn: string; zonaHoraria?: string; aprobacion?: { contexto: string; idioma: string } }, deps: DepsBorradores): Promise<{ id: string; enlace: string; enviarEn: string }> {
   const id = (deps.nuevoId ?? (() => crypto.randomUUID()))();
   const b = await deps.repo.crear({ id, proveedorId: p.proveedorId, tipo: p.tipo, para: c.to, cc: c.cc, asunto: c.subject, texto: c.text, inReplyTo: c.inReplyTo ?? null, enviarEn: p.enviarEn }, deps.hoy);
   const enlace = enlaceBorrador(deps.siteUrl, b.id);
-  const aviso = avisoInterno(b, p.proveedor, enlace, p.zonaHoraria, deps.modo ?? "auto");
+  // REQ-11156: en modo «whatsapp» Adri recibe el correo completo con lo que Mila revisó y lo aprueba con «sí B-…».
+  const aviso = deps.modo === "whatsapp" && p.aprobacion
+    ? { asunto: `Aprobar seguimiento a ${p.proveedor} (${codigoBorrador(b.id)})`, texto: avisoParaAprobar({ borrador: b, proveedor: p.proveedor, idioma: p.aprobacion.idioma, contexto: p.aprobacion.contexto, enlace }) }
+    : avisoInterno(b, p.proveedor, enlace, p.zonaHoraria, deps.modo ?? "auto");
   await deps.avisarPO?.(aviso.asunto, aviso.texto).catch((e) => deps.log?.(`[borradores] aviso al PO: ${(e as Error).message}`));
   return { id: b.id, enlace, enviarEn: b.enviarEn };
 }
@@ -55,11 +59,34 @@ export async function enviarVencidos(deps: DepsBorradores, remitente: string): P
 }
 
 /** REQ-10693: el PO cancela, edita o manda ya un borrador desde /admin/borradores. */
-export async function accionDelPO(id: string, a: Accion, deps: Pick<DepsBorradores, "repo" | "hoy">): Promise<{ ok: true; borrador: Borrador } | { ok: false; motivo: string }> {
+export async function accionDelPO(id: string, a: Accion, deps: Pick<DepsBorradores, "repo" | "hoy">, quien?: string): Promise<{ ok: true; borrador: Borrador } | { ok: false; motivo: string }> {
   const b = await deps.repo.porId(id);
   if (!b) return { ok: false, motivo: "no existe" };
-  const r = aplicarAccion(b, a, deps.hoy);
+  const r = aplicarAccion(b, a, deps.hoy, quien);
   if (!r.ok) return r;
   await deps.repo.guardar(id, r.cambios);
   return { ok: true, borrador: { ...b, ...r.cambios } };
+}
+
+/**
+ * REQ-11156: Adri contesta por WhatsApp «sí B-…» (sale ese borrador, solo ese) o «no B-…» (se cancela). Solo en modo
+ * «whatsapp»; en otro modo no hace nada. Devuelve el texto que Mila le contesta a Adri.
+ */
+export async function aprobarPorWhatsApp(texto: string, deps: DepsBorradores, remitente: string): Promise<{ ok: boolean; respuesta: string }> {
+  if (deps.modo !== "whatsapp") return { ok: false, respuesta: "La aprobación por WhatsApp está apagada; usa el panel de borradores." };
+  const cmd = leerComandoBorrador(texto);
+  if (!cmd) return { ok: false, respuesta: "No entendí. Escribe «sí B-XXXXXX» para enviarlo o «no B-XXXXXX» para no mandarlo." };
+  const hallado = buscarPorCodigo(await deps.repo.porEstado(["programado"]), cmd.codigo);
+  if (!hallado.ok) return { ok: false, respuesta: hallado.motivo };
+  const b = hallado.borrador;
+  if (cmd.accion === "cancelar") {
+    const r = await accionDelPO(b.id, { accion: "cancelar", motivo: "no aprobado por el PO (WhatsApp)" }, deps, "PO (WhatsApp)");
+    return r.ok ? { ok: true, respuesta: `Listo, ${cmd.codigo} no se manda.` } : { ok: false, respuesta: `No pude cancelarlo: ${r.motivo}.` };
+  }
+  const r = await accionDelPO(b.id, { accion: "enviar_ahora" }, deps, "PO (WhatsApp)");
+  if (!r.ok) return { ok: false, respuesta: `No pude mandarlo: ${r.motivo}.` };
+  const salida = await enviarVencidos({ ...deps, soloId: b.id }, remitente);
+  return salida.enviados === 1
+    ? { ok: true, respuesta: `Enviado ${cmd.codigo} a ${b.para.join(", ")}.` }
+    : { ok: false, respuesta: `No salió ${cmd.codigo}: ${salida.errores[0] ?? "error desconocido"}. Revísalo en el panel.` };
 }

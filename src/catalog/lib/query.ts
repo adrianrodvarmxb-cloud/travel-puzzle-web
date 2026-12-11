@@ -3,7 +3,7 @@
  * compacto del catálogo (una lectura por idioma cada 30 min), en vez de COUNT + LIKE en D1 en cada
  * visita. D1 solo entrega los 20 tours de la página por id. Puro.
  */
-import { nonFreetourFirst } from "@/tours/lib/orden-origen"; // REQ-11116
+import { conCostoPrimero } from "@/tours/lib/orden-origen"; // REQ-11116 REQ-11218
 import { FORMATOS_FILTRO } from "@/taxonomy/lib/filters";
 import { durationRangeWhere, type DurationRange } from "@/tours/lib/duration";
 import { freshSummary } from "@/departures/lib/summary";
@@ -221,7 +221,9 @@ export function queryCatalog(entries: CatalogEntry[], f: CatalogFilters, p: Cata
   // ciudad y categoría primero lo no FREETOUR; antes de paginar. Un orden elegido (precio, calificación, duración) manda.
   const explicitSort = !!p.sortBy && p.sortBy !== "relevance" && p.sortBy !== "reviewsNumber";
   if (f.nonFreetourFirst && !explicitSort) {
-    const ordered = nonFreetourFirst(hit, (x) => ({ providerId: x.providerId }), (x) => `${x.cityId}|${x.formato ?? ((x.price ?? 0) > 0 ? "pago" : "libre")}`);
+    // REQ-11218 (PO, 11-12-2026): en todo el listado, no solo dentro de cada ciudad: primero lo con costo de otros
+    // proveedores y los viajes, luego FREETOUR con costo y al final los free tours.
+    const ordered = conCostoPrimero(hit, (x) => ({ providerId: x.providerId, price: x.price, free: x.formato === "pieza-libre" }));
     hit.splice(0, hit.length, ...ordered);
   }
   const limit = Math.min(100, Math.max(1, p.limit || 20));

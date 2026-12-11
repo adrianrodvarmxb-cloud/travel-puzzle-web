@@ -1,0 +1,36 @@
+// REQ-11206 → REQ-11211: Mila da el mismo precio que el sitio y que Stripe (PO, 11 dic 2026, opción A).
+import { describe, it, expect } from "vitest";
+import { precioAgente } from "./precio";
+import { aTourAgente, type TourIndiceRow } from "./catalogo";
+import { chargeAmount } from "@/payments/lib/checkout";
+
+const rates = { USD: 18, EUR: 20.5, date: "10/12/2026" };
+const fila = (providerId: string, priceValue: number, priceCurrency: string) => ({ id: "1", slug: "piramides", providerId, priceValue, priceCurrency, durationMinutes: 420, departureDates: [],
+  title: "Pirámides", brief: "x", citySlug: "el-cairo", cityTranslations: { es: "El Cairo" }, countryIso2: "EG", countryTranslations: { es: "Egipto" } }) as unknown as TourIndiceRow;
+
+describe("REQ-11211: precio para Mila igual al del sitio y al de Stripe", () => {
+  it("REQ-11211: lo cobra Stripe (Tangol USD) → pesos finales con el 3 %, sin «aprox.»", () => {
+    expect(precioAgente(98, "USD", rates, "es", { providerId: "tangol" })).toBe("MXN $1,817 por persona");
+  });
+  it("REQ-11211: el monto de Mila es exactamente el que cobra Stripe", () => {
+    const pesos = (chargeAmount(98, "USD", rates, 3)?.centavos ?? 0) / 100;
+    expect(precioAgente(98, "USD", rates, "es", { providerId: "tangol" })).toBe(`MXN $${pesos.toLocaleString("es-MX")} por persona`);
+    const eur = (chargeAmount(25, "EUR", rates, 3)?.centavos ?? 0) / 100;
+    expect(precioAgente(25, "EUR", rates, "es", { providerId: "extime" })).toBe(`MXN $${eur} por persona`);
+  });
+  it("REQ-11211: FREETOUR cobra en EUR en su checkout → EUR primero, pesos aprox. y comisiones del banco (D4)", () => {
+    expect(precioAgente(25, "EUR", rates, "es", { providerId: "freetour" })).toBe("EUR €25 por persona (aprox. MXN $513; se paga en EUR; tu banco puede aplicar comisiones)");
+  });
+  it("REQ-11211: MXN igual; sin tipo de cambio, la moneda original; 0 → null", () => {
+    expect(precioAgente(1431, "MXN", rates, "es")).toBe("MXN $1,431 por persona");
+    expect(precioAgente(25, "USD", null, "es", { providerId: "tangol" })).toBe("USD $25 por persona");
+    expect(precioAgente(0, "EUR", rates, "es")).toBeNull();
+  });
+  it("REQ-11211: inglés", () => {
+    expect(precioAgente(25, "USD", rates, "en", { providerId: "tangol" })).toBe("MXN $464 per person");
+  });
+  it("REQ-11211: el índice de tours pasa el proveedor (Tangol final, FREETOUR en EUR)", () => {
+    expect(aTourAgente(fila("tangol", 98, "USD"), "es", { rates })?.price).toBe("MXN $1,817 por persona");
+    expect(aTourAgente(fila("freetour", 25, "EUR"), "es", { freetour: true, rates })?.price).toBe("EUR €25 por persona (aprox. MXN $513; se paga en EUR; tu banco puede aplicar comisiones)");
+  });
+});

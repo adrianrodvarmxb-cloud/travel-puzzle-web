@@ -5,6 +5,7 @@ import { withRetry } from '@/tours/lib/d1-load';
 import { toEntry, CATALOG_SHAPE, CATALOG_VERSION, type CatalogEntry } from './lib/query';
 import { catalogClassifier, catalogFacets } from '@/taxonomy/lib/publish';
 import { DEFAULT_DICTIONARY, DEFAULT_MAPPINGS } from '@/taxonomy/data';
+import { catalogExperiencesTotal } from '@/tours/lib/available-catalog';
 
 /**
  * REQ-035: índice compacto del catálogo por idioma. Una sola consulta (JOIN, sin parámetros por id)
@@ -38,4 +39,16 @@ export function loadCatalog(language: string): Promise<CatalogEntry[]> {
     // el primer `/tours` tras promover ya no carga D1 en la respuesta ni se encima con el árbol de destinos (REQ-1359).
     { swr: true },
   );
+}
+
+/**
+ * REQ-11249 (11-12-2026): el inicio solo necesita UN número del catálogo (tours de Experiencias). Antes armaba el índice
+ * completo (~12 MB de JSON, ~18 MB parseado, ~57 MB de pico al recargar de D1) junto con el inicio y el árbol de destinos,
+ * y el isolate moría con «Worker exceeded memory limit» (503 en `/` y `/en`, tail del 11-12 19:01–19:02 UTC).
+ * Ahora el total vive en su propia llave chica (familia `catalogTotal`, en KV para todos los centros de datos) y solo se
+ * recalcula, en segundo plano, cuando vence (1 h; la copia sirve hasta 7 días). El catálogo se sincroniza una vez al día.
+ */
+export function loadCatalogTotal(language: string, taxonomy: boolean): Promise<number> {
+  return cached(cacheKey('catalogTotal', { language, taxonomy, v: CATALOG_VERSION }), { ttlSec: 3600, staleSec: 7 * 86400 },
+    () => loadCatalog(language).then((e) => catalogExperiencesTotal(e, taxonomy)), { swr: true });
 }

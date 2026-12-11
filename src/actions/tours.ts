@@ -92,7 +92,7 @@ export async function fetchTours(
     const cardHrefs: Record<string, string> = Object.fromEntries(rows.map((t) => [t.id, fin(t).href]));
     const paid = rows.filter((t) => Number(t.priceValue ?? 0) > 0);
     const rates = paid.length ? await loadFx().catch(() => null) : null;
-    const priceLabels: CardPriceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.priceValue, currency: t.priceCurrency })), rates, filters.language === 'es' ? 'es' : 'en');
+    const priceLabels: CardPriceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.priceValue, currency: t.priceCurrency, providerId: t.providerId })), rates, filters.language === 'es' ? 'es' : 'en');
     return { ...list, priceLabels, cardFormats, cardHrefs };
   } catch (error) {
     console.error('Error fetching tours:', error);

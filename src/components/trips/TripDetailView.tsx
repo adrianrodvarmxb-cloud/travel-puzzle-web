@@ -73,7 +73,7 @@ export async function TripDetailView({ data, path, breadcrumbs, prellenado }: { 
     const contact = contactFromEnv(env);
     const wa = contact.whatsapp ? `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(`Hola Travel Puzzle, quiero cotizar "${trip.titleEs}" (${trip.code}).`)}` : null;
     // REQ-112: opciones en la moneda original del operador con pesos aproximados (decisión del PO, 5 nov 2026). Reversible: false vuelve a pesos primero.
-    const OPTIONS_IN_ORIGINAL = true;
+    const OPTIONS_IN_ORIGINAL = false; // REQ-11211 (PO, 11 dic 2026, opción A): opciones en pesos finales, el mismo monto que cobra Stripe.
     const opt = (n: number | null) => (n === null ? '—' : OPTIONS_IN_ORIGINAL ? optionPrice(n, trip.currency, fx, lang) : priceDisplay(n, trip.currency, fx, lang)?.main ?? '—');
     // REQ-007: en la ficha de un transporte, tours de la misma ciudad (o país). Si falla, la ficha sigue.
     const cs = crossSellCopy(lang);

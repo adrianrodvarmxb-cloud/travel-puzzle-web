@@ -20,6 +20,6 @@ export async function GET(request: NextRequest) {
   if (!q) return NextResponse.json({ error: "consulta inválida" }, { status: 400, headers: NO_STORE });
   const visitorCountry = visitorCountryFrom((n) => request.headers.get(n));
   const fx = await loadFxTable().catch(() => null);
-  const p = localPrice(q.price, { visitorCountry, fx, lang: q.lang });
+  const p = localPrice(q.price, { visitorCountry, fx, lang: q.lang, cobroStripe: q.cobroStripe }); // REQ-11211
   return NextResponse.json({ text: p.text, note: p.note ?? null /* REQ-11148 */, shown: p.shown, charge: p.charge, country: visitorCountry, date: fx?.date ?? null }, { headers: NO_STORE });
 }
