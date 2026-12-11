@@ -132,3 +132,20 @@ describe("REQ-10558: /tangol con reservas en el manejador", () => {
     expect(d.tangol.call).not.toHaveBeenCalled();
   });
 });
+
+describe("REQ-11235: campos del ejemplo de MakeBooking de Tangol (11-12-2026)", () => {
+  it("REQ-11235: acepta fechas con fracción y zona horaria, y pasa ResellerId, SupplierId y Timestamp", () => {
+    const t = { ...tour, tourId: "275083", tourOption: "", tourOptionCode: "", sgl: 1, dbl: 0, child: 0, tourDate: "2026-12-13T09:00:00-03:00", quotationDate: "2026-12-11T10:11:26.4401561-03:00", pickUpLocation: "TravelerHotel", pickUpTime: "", resellerId: "XXXXX", supplierId: "0", timestamp: "2026-12-11T10:11:26.4401592-03:00" };
+    const r = toTangolRequest("makeBooking", { ...make, adu: 1, child: 0, travellers: [traveller], tours: [t] });
+    expect(r.ok).toBe(true);
+    expect(r.body.listTourBookingRequest[0]).toMatchObject({ TourId: "275083", TourDate: "2026-12-13T09:00:00-03:00", QuotationDate: "2026-12-11T10:11:26.4401561-03:00", ResellerId: "XXXXX", SupplierId: "0", Timestamp: "2026-12-11T10:11:26.4401592-03:00", TourOption: "", TourOptionCode: "" });
+  });
+  it("REQ-11235: sin esos campos la carga no los lleva (igual que antes) y una fecha mal escrita se rechaza", () => {
+    const r = toTangolRequest("makeBooking", make);
+    expect(r.ok).toBe(true);
+    expect(r.body.listTourBookingRequest[0]).not.toHaveProperty("ResellerId");
+    expect(r.body.listTourBookingRequest[0]).not.toHaveProperty("Timestamp");
+    expect(toTangolRequest("makeBooking", { ...make, tours: [{ ...tour, quotationDate: "11/12/2026" }] }).ok).toBe(false);
+    expect(toTangolRequest("makeBooking", { ...make, tours: [{ ...tour, timestamp: "ayer" }] }).ok).toBe(false);
+  });
+});
