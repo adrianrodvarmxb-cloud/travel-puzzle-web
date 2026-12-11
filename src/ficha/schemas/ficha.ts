@@ -65,6 +65,7 @@ export const fichaSchema = z.object({
     )
     .optional(),
   whatToBring: z.array(z.string().min(1)),
+  visa: z.array(z.string().min(1)).optional(), // REQ-10907
   requirements: z.array(z.string().min(1)),
   cancellation: z.object({ hours: z.number().positive().nullable(), text: z.string().nullable() }).nullable(),
   notes: z.array(z.string().min(1)),

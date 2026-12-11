@@ -11,14 +11,16 @@ import { operatedByLabel, withoutOperatorNotes } from "./operator"; // REQ-11118
 
 const clean = (items: string[]) => [...new Set(items.map((s) => s.trim()).filter(Boolean))];
 
-export interface BeforeYouGoView { bring: string[]; requirements: string[] }
+export interface BeforeYouGoView { bring: string[]; requirements: string[]; /** REQ-10907: solo cuando hay texto. */ visa?: string[] }
 
-/** Bloque 13: qué llevar y requisitos, sin vacíos ni repetidos; null si no hay nada. */
-// REQ-10831
-export function beforeYouGoView(whatToBring: string[], requirements: string[]): BeforeYouGoView | null {
+/** Bloque 13: qué llevar, requisitos y (REQ-10907) «Visa y requisitos», sin vacíos ni repetidos; null si no hay nada. */
+// REQ-10831 REQ-10907
+export function beforeYouGoView(whatToBring: string[], requirements: string[], visa: string[] = []): BeforeYouGoView | null {
   const bring = clean(whatToBring);
   const req = clean(requirements);
-  return bring.length || req.length ? { bring, requirements: req } : null;
+  const v = clean(visa);
+  if (!bring.length && !req.length && !v.length) return null;
+  return v.length ? { bring, requirements: req, visa: v } : { bring, requirements: req };
 }
 
 export interface ConditionsView { cancellation: string | null; howTitle: string; howSteps: string[] }
@@ -84,11 +86,12 @@ export function importantInfoView(notes: string[], operator: string | null, lang
 // Sin uso desde REQ-11118 (operatedByLabel); se conserva por la regla de no borrar código.
 export const OPERATES: Record<FichaLang, string> = { es: "Opera en destino", en: "Operated locally by", pt: "Opera no destino", fr: "Opéré sur place par", de: "Vor Ort durchgeführt von", it: "Operato a destinazione da" };
 
-type Key = "antesDeIr" | "queLlevar" | "requisitos" | "condiciones" | "cancelacion" | "informacion";
+type Key = "antesDeIr" | "queLlevar" | "requisitos" | "visa" | "condiciones" | "cancelacion" | "informacion";
 const TEXT: Record<Key, Record<FichaLang, string>> = {
   antesDeIr: { es: "Antes de ir", en: "Before you go", pt: "Antes de ir", fr: "Avant de partir", de: "Bevor du losgehst", it: "Prima di partire" },
   queLlevar: { es: "Qué llevar", en: "What to bring", pt: "O que levar", fr: "À emporter", de: "Was du mitbringen solltest", it: "Cosa portare" },
   requisitos: { es: "Requisitos", en: "Requirements", pt: "Requisitos", fr: "Conditions requises", de: "Voraussetzungen", it: "Requisiti" },
+  visa: { es: "Visa y requisitos", en: "Visa & requirements", pt: "Visto e requisitos", fr: "Visa et exigences", de: "Visum & Voraussetzungen", it: "Visto e requisiti" }, // REQ-10907 (los de `tripCopy`)
   condiciones: { es: "Condiciones", en: "Conditions", pt: "Condições", fr: "Conditions", de: "Bedingungen", it: "Condizioni" },
   cancelacion: { es: "Cancelación", en: "Cancellation", pt: "Cancelamento", fr: "Annulation", de: "Stornierung", it: "Cancellazione" },
   informacion: { es: "Información importante", en: "Important information", pt: "Informações importantes", fr: "Informations importantes", de: "Wichtige Informationen", it: "Informazioni importanti" },

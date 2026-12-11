@@ -172,6 +172,8 @@ export interface FichaModel {
   tipGuide?: TipGuide | null;
   // 13 Antes de ir
   whatToBring: string[];
+  /** REQ-10907: «Visa y requisitos» del proveedor, renglón por renglón y sin cambiar su texto; opcional ([] o ausente = no sale). */
+  visa?: string[];
   requirements: string[];
   // 14 Condiciones
   cancellation: FichaCancellation | null;

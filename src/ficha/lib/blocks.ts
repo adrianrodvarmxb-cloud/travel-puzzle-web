@@ -49,7 +49,7 @@ export function blockVisible(id: BlockId, f: FichaModel, c: BlockContext): boole
     case "incluye": return f.includes.length > 0 || f.excludes.length > 0;
     case "punto-de-encuentro": return f.meeting.kind !== "none" || has(f.meeting.title);
     case "opciones": return f.options.length > 1;
-    case "antes-de-ir": return f.whatToBring.length > 0 || f.requirements.length > 0;
+    case "antes-de-ir": return f.whatToBring.length > 0 || f.requirements.length > 0 || (f.visa?.length ?? 0) > 0; // REQ-10907
     case "condiciones": return true; // una sola cancelación y «Cómo funciona tu reserva» (decisiones 33 y 34) siempre
     case "informacion-importante": return f.notes.length > 0 || !!f.operator;
     case "preguntas": return c.faq >= FAQ_MIN && (!freetour || c.freetourFaqEnabled);

@@ -91,7 +91,7 @@ export interface FichaViews {
   incluye?: { view: IncludesView; headings: { incluye: string; noIncluye: string } };
   "punto-de-encuentro"?: { view: MeetingView | null; text: { heading: string; directions: string; zone: string; zoneNote: string } };
   opciones?: { cards: OptionCard[]; heading: string; addons?: AddonCard[] };
-  "antes-de-ir"?: { view: BeforeYouGoView | null; text: { heading: string; bring: string; requirements: string } };
+  "antes-de-ir"?: { view: BeforeYouGoView | null; text: { heading: string; bring: string; requirements: string; /** REQ-10907 */ visa?: string } };
   condiciones?: { view: ConditionsView; text: { heading: string; cancellation: string } };
   "informacion-importante"?: { view: ImportantInfoView | null; heading: string };
   preguntas?: { view: FaqBlockView | null };
@@ -158,8 +158,8 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
       addons: flags.addons ? addonCards(f.addons ?? [], lang, { localCurrency: !!flags.localCurrency, today: i.today, cobroStripe: cobroStripeDe(f) }) : [], // REQ-10881, REQ-10882
     },
     "antes-de-ir": {
-      view: beforeYouGoView(f.whatToBring, f.requirements),
-      text: { heading: conditionsText("antesDeIr", lang), bring: conditionsText("queLlevar", lang), requirements: conditionsText("requisitos", lang) },
+      view: beforeYouGoView(f.whatToBring, f.requirements, f.visa ?? []), // REQ-10907
+      text: { heading: conditionsText("antesDeIr", lang), bring: conditionsText("queLlevar", lang), requirements: conditionsText("requisitos", lang), visa: conditionsText("visa", lang) },
     },
     condiciones: {
       view: conditions,
