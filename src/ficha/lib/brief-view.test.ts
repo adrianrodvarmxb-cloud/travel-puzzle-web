@@ -2,10 +2,16 @@ import { describe, expect, it } from "vitest";
 import { BRIEF_LEAD_MAX, briefParts, briefText } from "./brief-view";
 
 describe("«En breve» de la ficha única", () => {
-  it("REQ-10816: sale el texto del modelo; oculto en FREETOUR (REQ-570) y si viene vacío", () => {
+  it("REQ-10816: sale el texto del modelo; vacío no sale", () => {
     expect(briefText({ brief: " Un día en el glaciar. ", provider: "ejemplo", operator: "Operador X" })).toBe("Un día en el glaciar.");
-    expect(briefText({ brief: "Un día en el glaciar.", provider: "freetour", operator: null })).toBeNull();
     expect(briefText({ brief: "  ", provider: "ejemplo", operator: null })).toBeNull();
+  });
+
+  // REQ-11197 reemplaza el «oculto en FREETOUR» de REQ-570: lo decide el interruptor de enriquecimiento del proveedor.
+  it("REQ-11197: FREETOUR lleva «En breve» (con su permiso) y la frase que nombra a FREETOUR se cae", () => {
+    expect(briefText({ brief: "Un día en el glaciar.", provider: "freetour", operator: null })).toBe("Un día en el glaciar.");
+    expect(briefText({ brief: "Recorre el centro a pie. Reserva gratis en FREETOUR.com.", provider: "freetour", operator: null })).toBe("Recorre el centro a pie.");
+    expect(briefText({ brief: "Reserva en freetour.com.", provider: "freetour", operator: null })).toBeNull();
   });
 
   it("REQ-10816: nunca nombra al operador: si el texto lo menciona, el bloque se oculta", () => {

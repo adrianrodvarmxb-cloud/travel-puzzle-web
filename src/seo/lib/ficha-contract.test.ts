@@ -149,17 +149,16 @@ describe("REQ-580: el contrato detecta lo que no cumple", () => {
     expect(fichaContractFailures(good.replace('"@context"', '"@context" oops'), { enrichment: true }).join(" ")).toMatch(/no parsea/);
     expect(fichaContractFailures(good, { enrichment: false }).join(" ")).toMatch(/En breve/);
   });
-  it("REQ-588: sin enriquecimiento, idiomas o punto de encuentro en el marcado, o el dato visible sin data-nosnippet, fallan el contrato", () => {
+  // REQ-11197: FREETOUR ya se enriquece; su ficha cumple el contrato como cualquier proveedor. El candado de REQ-570/REQ-588
+  // sigue para un proveedor que se apague: la misma página revisada «sin enriquecimiento» falla por cada dato nuevo.
+  it("REQ-11197: la ficha de FREETOUR cumple el contrato con enriquecimiento; apagada, el contrato de REQ-570/REQ-588 la detendría", () => {
     const ft = tourHtml("freetour", false).html;
-    expect(fichaContractFailures(ft, { enrichment: false })).toEqual([]);
-    const conPlace = ft.replace('"@type":["Product","TouristTrip"]', '"@type":["Product","TouristTrip"],"tripOrigin":{"@type":"Place","name":"Zócalo"}');
-    expect(fichaContractFailures(conPlace, { enrichment: false }).join(" ")).toMatch(/REQ-588/);
-    const conIdioma = ft.replace('"@type":["Product","TouristTrip"]', '"@type":["Product","TouristTrip"],"inLanguage":"es"');
-    expect(fichaContractFailures(conIdioma, { enrichment: false }).join(" ")).toMatch(/REQ-588/);
-    const conProp = ft.replace('"additionalProperty":[', '"additionalProperty":[{"@type":"PropertyValue","name":"Idiomas del guía","value":"Inglés"},');
-    expect(fichaContractFailures(conProp, { enrichment: false }).join(" ")).toMatch(/REQ-588/);
-    const sinNosnippet = ft.replace(/(data-hecho="punto-encuentro"[^>]*?) data-nosnippet(="")?/, "$1");
-    expect(fichaContractFailures(sinNosnippet, { enrichment: false }).join(" ")).toMatch(/data-nosnippet/);
+    expect(fichaContractFailures(ft, { enrichment: true })).toEqual([]);
+    expect(ft).not.toMatch(/freetour\.com|"freetour"/i);
+    const off = fichaContractFailures(ft, { enrichment: false }).join(" ");
+    expect(off).toMatch(/REQ-570/);
+    expect(off).toMatch(/REQ-588/);
+    expect(off).toMatch(/data-nosnippet/);
   });
   it("REQ-580: precio y duración del marcado deben verse en la página", () => {
     expect(fichaContractFailures(good.replace(/EUR €1,890/g, ""), { enrichment: true }).join(" ")).toMatch(/precio 1890/);

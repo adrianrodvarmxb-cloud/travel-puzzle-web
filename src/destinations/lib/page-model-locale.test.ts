@@ -54,8 +54,8 @@ describe("páginas de /destinos por idioma (Gate 3, Ola 2)", () => {
     expect(ld).toContain(`"url":"${t.meta.canonical}"`);
     expect(ld).toContain(`${site}/en/destinos/mx`);
     expect(ld).not.toContain(`"url":"${site}${pick(cdmx, "Historic Centre").href}"`);
-    // FREETOUR C2: sin texto nuevo en ningún idioma.
-    expect(tourPage({ country: cdmx.country, city: cdmx.city, tour: pick(cdmx, "Zocalo free tour"), siteUrl: site, lang: "en" }).enrichment).toBe(false);
+    // REQ-11197 (reemplaza a C2 para FREETOUR): con su permiso escrito, también se enriquece en inglés.
+    expect(tourPage({ country: cdmx.country, city: cdmx.city, tour: pick(cdmx, "Zocalo free tour"), siteUrl: site, lang: "en" }).enrichment).toBe(true);
   });
 
   it("REQ-662: ficha sin título del proveedor en inglés = noindex en /en y fuera del hreflang", () => {
@@ -74,18 +74,19 @@ describe("páginas de /destinos por idioma (Gate 3, Ola 2)", () => {
   });
 });
 
-describe("FREETOUR noindex + idiomas (REQ-831, REQ-832, REQ-662)", () => {
-  it("REQ-831/REQ-662: la ficha de FREETOUR es noindex y sin hreflang en todos los idiomas, aunque tenga texto en inglés", () => {
-    for (const [lang, c, title] of [["es", es, "Free tour Zócalo"], ["en", cdmx, "Zocalo free tour"]] as const) {
-      const m = tourPage({ country: c.country, city: c.city, tour: pick(c, title), siteUrl: site, lang }).meta;
-      expect(m.index, lang).toBe(false);
-      expect(m.languages, lang).toBeNull();
-    }
+// REQ-11197 reemplaza a REQ-831/REQ-832 para FREETOUR: con su permiso escrito, sus fichas se indexan con hreflang y entran a los sitemaps.
+describe("FREETOUR indexable + idiomas (REQ-11197, REQ-662)", () => {
+  it("REQ-11197/REQ-662: la ficha de FREETOUR es indexable con hreflang; en inglés solo si tiene texto en inglés", () => {
+    const m = tourPage({ country: es.country, city: es.city, tour: pick(es, "Free tour Zócalo"), siteUrl: site, lang: "es" }).meta;
+    expect(m.index).toBe(true);
+    expect(m.languages).not.toBeNull();
+    const e = tourPage({ country: cdmx.country, city: cdmx.city, tour: pick(cdmx, "Zocalo free tour"), siteUrl: site, lang: "en" }).meta;
+    expect(e.index).toBe(true);
   });
-  it("REQ-832/REQ-663: la ficha de FREETOUR no entra a los sitemaps en ningún idioma; la ciudad sí", () => {
+  it("REQ-11197/REQ-663: la ficha de FREETOUR entra a sitemap-tours-mx.xml; la ciudad sigue en sitemap-destinos.xml", () => {
     const { files } = buildSitemaps(sitemapInput(tree, site, { locales: true }));
     const href = pick(es, "Free tour Zócalo").href;
-    expect(files["sitemap-tours-mx.xml"]).not.toContain(href);
+    expect(files["sitemap-tours-mx.xml"]).toContain(`<loc>${site}${href}</loc>`);
     expect(files["sitemap-destinos.xml"]).toContain(`<loc>${site}/en/destinos/mx/ciudad-de-mexico</loc>`);
   });
 });

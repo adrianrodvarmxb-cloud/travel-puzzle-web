@@ -110,6 +110,15 @@ export function classifyBlock(
   return taxonomyBlock(r, { proveedor: input.proveedor, lang: o.lang, dict, decision11: o.decision11 });
 }
 
+/**
+ * REQ-11197: ¿el bloque de la ficha sale del formato y los atributos que publica el sync (decisión 10, FREETOUR) en vez
+ * de clasificarse en vivo? Antes lo decidía «sin enriquecimiento»; ahora FREETOUR se enriquece y sus chips no cambian.
+ */
+// REQ-11197
+export function publishedBlockOnly(proveedor: string): boolean {
+  return proveedor === FREETOUR;
+}
+
 // Lectores: una lectura por superficie, todas del mismo bloque (decisión 3: un lector por superficie).
 /** Tarjeta: la etiqueta de la foto (hoy `categoryLabel`). */
 export function blockCardLabel(b: TaxonomyBlock): string | null {
