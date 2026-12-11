@@ -8,6 +8,7 @@
  */
 import { z } from "zod";
 import { esc, UI } from "@/notifications/lib/email-layout";
+import { assistanceRows } from "./destination-assistance";
 
 export const SIMBOLOGIAS = ["QR_CODE", "CODE_128", "TEXTO"] as const;
 export type Simbologia = (typeof SIMBOLOGIAS)[number];
@@ -109,13 +110,15 @@ export function textoPases(e: EntregaPases): string[] {
     s.codigos.forEach((c, n) => lineas.push(`- ${nombreCodigo(c, n, s.codigos.length)}: ${c.valor}`));
     s.enlaces.forEach((l) => lineas.push(`- ${nombreEnlace(l)}: ${l.url}`));
   }
+  // REQ-10798: el voucher dice quién opera en destino y cómo pedir asistencia (si el proveedor tiene esos datos).
+  for (const [k, v] of assistanceRows(e.proveedor, "es")) lineas.push(`${k}: ${v}`);
   return lineas;
 }
 
 /** Bloque HTML para el correo de confirmación de cualquier proveedor (mismo estilo que el boleto de Big Bus). */
 // REQ-11187
 export function htmlPases(e: EntregaPases): string {
-  return e.servicios
+  const servicios = e.servicios
     .map((s) => {
       const ref = s.referenciaProveedor ? `<div style="font-size:12px;color:#5B6B8C;margin-top:4px">Ref. del operador: ${esc(s.referenciaProveedor)}</div>` : "";
       const codigos = s.codigos
@@ -127,4 +130,9 @@ export function htmlPases(e: EntregaPases): string {
       return `<div style="margin-top:16px;padding:14px 16px;border:1px solid ${UI.LINE};border-radius:12px"><div style="font-size:15px;font-weight:700;color:${UI.N9}">${esc(s.servicio)}</div>${ref}${codigos}${enlaces}</div>`;
     })
     .join("");
+  // REQ-10798: operador y asistencia en destino al pie del voucher.
+  const asistencia = assistanceRows(e.proveedor, "es")
+    .map(([k, v]) => `<div style="margin-top:6px;font-size:13px;color:#5B6B8C">${esc(k)}: <strong style="color:${UI.N9}">${esc(v)}</strong></div>`)
+    .join("");
+  return servicios + (asistencia ? `<div style="margin-top:16px">${asistencia}</div>` : "");
 }

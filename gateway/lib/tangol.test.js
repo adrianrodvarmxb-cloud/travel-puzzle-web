@@ -59,6 +59,10 @@ describe("toTangolRequest", () => {
     expect(toTangolRequest("getAvailableGamesAndTickets", {}).ok).toBe(false);
   });
 
+  it("REQ-11172: estadios por GET /Tour/GetEstadios, sin parámetros", () => {
+    expect(toTangolRequest("getEstadios", { x: 1 })).toEqual({ ok: true, method: "GET", path: "/Tour/GetEstadios" });
+  });
+
   it("REQ-11172: entradas de un partido por GetWebPartidosDispo; sin id de partido válido se rechaza", () => {
     expect(toTangolRequest("getWebPartidosDispo", { partidoId: 501, languageCode: "0", currency: "USD" })).toEqual({
       ok: true, method: "POST", path: "/Tour/GetWebPartidosDispo", body: { PartidoId: 501, LanguageCode: "0", Currency: "USD" },
