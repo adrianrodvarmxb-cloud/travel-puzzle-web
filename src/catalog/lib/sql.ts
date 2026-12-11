@@ -2,7 +2,7 @@ import { upsertRows, sqlValue, MAX_PARAMS, type Stmt } from "@/lib/d1/batch";
 import type { TourRow, TranslationRow } from "./tour-rows";
 import type { StageKind } from "./content-hash";
 import type { PresenceUpdate } from "./presence";
-import { DEFAULT_PROVIDER } from "@/destinations/lib/ids";
+import { DEFAULT_PROVIDER as FREETOUR_PROVIDER } from "@/destinations/lib/ids";
 
 /**
  * REQ-3461: un tour se identifica por (`providerId`, `externalId`), no por `externalId` solo.
@@ -19,13 +19,25 @@ const TOUR_FIELDS = [
   "videoURL", "isActive", "lastSeenAt",
 ] as const;
 
-/** Fila de tour de cualquier proveedor. Sin `providerId` es de Freetour, como el DEFAULT de la columna. */
-export type ProviderTourRow = TourRow & { providerId?: string };
+/**
+ * Fila de tour de cualquier proveedor. REQ-11185: el `providerId` es obligatorio y es el id del proveedor en el
+ * directorio (tabla "Proveedor"): ya no hay «freetour» por omisión, para que un proveedor nuevo nunca quede
+ * guardado como FREETOUR por olvido.
+ */
+export type ProviderTourRow = TourRow & { providerId: string };
 
-/** REQ-3461: el proveedor de una fila; por omisión, Freetour. */
-// REQ-3461
-export function rowProvider(tour: ProviderTourRow): string {
-  return (tour.providerId ?? "").trim() || DEFAULT_PROVIDER;
+/** REQ-3461 / REQ-11185: el proveedor de una fila. Sin proveedor, falla: no se escribe a medias ni a nombre de otro. */
+// REQ-3461 REQ-11185
+export function rowProvider(tour: { providerId?: string | null }): string {
+  const id = (tour.providerId ?? "").trim();
+  if (!id) throw new Error("REQ-11185: fila de Tour sin providerId; cada proveedor escribe con su id del directorio");
+  return id;
+}
+
+/** REQ-11185: las filas del sync de Freetour llevan su proveedor de forma explícita (no por omisión). */
+// REQ-11185
+export function asFreetour<R extends { tour: TourRow }>(rows: readonly R[]): (R & { tour: ProviderTourRow })[] {
+  return rows.map((r) => ({ ...r, tour: { ...r.tour, providerId: FREETOUR_PROVIDER } })) as (R & { tour: ProviderTourRow })[];
 }
 
 /**
@@ -152,7 +164,8 @@ export function publishTourStatements(
   now: Date,
   newId: () => string
 ): Stmt[] {
-  return buildTourStatements(rows, now, newId, ["contentHash"], (r) => [r.hash]);
+  // REQ-11185: el sync blindado es solo de Freetour; su id va explícito en cada fila.
+  return buildTourStatements(asFreetour(rows), now, newId, ["contentHash"], (r) => [r.hash]);
 }
 
 /**
@@ -160,8 +173,8 @@ export function publishTourStatements(
  * REQ-3461: acotado al proveedor, para que una reseña de Freetour no caiga en un tour de Tangol
  * con el mismo número una vez aplicada la 0026.
  */
-// REQ-073 REQ-3461
-export function ratingStatements(rows: RatingRow[], provider: string = DEFAULT_PROVIDER): Stmt[] {
+// REQ-073 REQ-3461 REQ-11185 (proveedor obligatorio)
+export function ratingStatements(rows: RatingRow[], provider: string): Stmt[] {
   return rows.map((r) => ({
     sql: 'UPDATE "Tour" SET "rating" = ?, "reviewsNumber" = ? WHERE "providerId" = ? AND "externalId" = ?',
     params: [r.rating, r.reviewsNumber, provider, r.externalId].map(sqlValue),
@@ -193,8 +206,8 @@ export function backupStatements(runId: string, rows: { externalId: number; prev
  * Transiciones de presencia agrupadas por estado (máximo 100 parámetros por sentencia).
  * REQ-3461: acotadas al proveedor de la corrida; nunca desactivan los tours de otro proveedor.
  */
-// REQ-074 REQ-3461
-export function presenceStatements(updates: PresenceUpdate[], provider: string = DEFAULT_PROVIDER): Stmt[] {
+// REQ-074 REQ-3461 REQ-11185 (proveedor obligatorio)
+export function presenceStatements(updates: PresenceUpdate[], provider: string): Stmt[] {
   const groups = new Map<string, PresenceUpdate[]>();
   for (const u of updates) {
     const key = `${u.syncStatus}|${u.missingRuns}|${u.isActive}`;
@@ -219,8 +232,8 @@ export function presenceStatements(updates: PresenceUpdate[], provider: string =
  * Slug de un tour nuevo (REQ-086). Solo llena el vacío; el trigger Tour_slug_inmutable impide cambiar uno guardado.
  * REQ-3461: acotado al proveedor, para no poner el slug de un tour de Freetour en uno de Tangol.
  */
-// REQ-086 REQ-3461
-export function slugStatements(slugs: { externalId: number; slug: string }[], provider: string = DEFAULT_PROVIDER): Stmt[] {
+// REQ-086 REQ-3461 REQ-11185 (proveedor obligatorio)
+export function slugStatements(slugs: { externalId: number; slug: string }[], provider: string): Stmt[] {
   return slugs.map((s) => ({
     sql: 'UPDATE "Tour" SET "slug" = ? WHERE "providerId" = ? AND "externalId" = ? AND "slug" IS NULL',
     params: [s.slug, provider, s.externalId],
@@ -265,15 +278,15 @@ export function publishBatch(p: PublishInput): Stmt[] {
   const stmts: Stmt[] = [
     ...backupStatements(p.runId, p.backups),
     ...publishTourStatements(p.tours, p.now, p.newId),
-    ...slugStatements(p.slugs ?? []),
-    ...ratingStatements(p.ratings),
+    ...slugStatements(p.slugs ?? [], FREETOUR_PROVIDER),
+    ...ratingStatements(p.ratings, FREETOUR_PROVIDER),
   ];
   if (!p.finalize) {
     stmts.push({ sql: 'UPDATE "SyncRun" SET "publishCursor" = ?, "updatedAt" = ? WHERE "id" = ?', params: [p.cursor, sqlValue(p.now), p.runId] });
     return stmts;
   }
   const { updates, counts, seen, totalPages } = p.finalize;
-  stmts.push(...presenceStatements(updates));
+  stmts.push(...presenceStatements(updates, FREETOUR_PROVIDER));
   stmts.push({
     sql:
       'UPDATE "SyncRun" SET "status" = \'succeeded\', "finishedAt" = ?, "publishCursor" = ?, "missing" = ?, "removed" = ?, "reactivated" = ?, "updatedAt" = ? WHERE "id" = ?',
