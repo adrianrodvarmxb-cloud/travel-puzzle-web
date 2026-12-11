@@ -101,7 +101,7 @@ describe("REQ-11295 leerGmail", () => {
     expect(nuevos[1].resumen).toBe("[gmail] Aquí va.");
     expect(documentos).toEqual([expect.objectContaining({ mensajeId: "<b2@ejemplo-dmc.test>", id: "proveedores-docs/ejemplo/2026-12-10/lista.pdf" })]);
     expect(subidas).toContain("proveedores-docs/ejemplo/2026-12-10/lista.pdf");
-    expect(p).toMatchObject({ etapa: "respondio", ultimoSuyo: new Date(T + 3_600_000).toISOString(), hiloId: "<b2@ejemplo-dmc.test>" });
+    expect(p).toMatchObject({ etapa: "respondio", ultimoSuyo: new Date(T + 3_600_000).toISOString(), hiloId: "<a1@travelpuzzle.com.mx> <b2@ejemplo-dmc.test>" /* REQ-11291: hiloId es la cadena del hilo */ });
   });
 
   it("REQ-11295: un correo más viejo que el último de su lado solo entra al historial (no regresa la etapa ni el hilo)", async () => {
