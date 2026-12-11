@@ -8,7 +8,7 @@ import { AddToTripButton } from "./AddToTripButton";
 import { AdvisorLink } from "./AdvisorLink";
 import { TipGuideNote } from "./TipGuideNote";
 import { PaidPolicyPanelNote } from "./PaidPolicyPanelNote";
-import { FichaPanel } from "../FichaPanel";
+import { FichaMobileAdd, FichaPanel } from "../FichaPanel";
 import { panelView, type PanelContext } from "@/ficha/lib/panel-view";
 import { panelPlan, type PanelFlags } from "@/ficha/lib/panel-plan";
 import { fichaEjemplo } from "@/ficha/lib/fixtures";
@@ -127,5 +127,18 @@ describe("REQ-10925: controles registrados para la ficha", () => {
     expect(r(createElement(PaidPolicyPanelNote, { view: null }))).toBe("");
     const panel = r(createElement(FichaPanel, { panel: pago, lang: "es", controls: { calendar: Calendario } }));
     expect(panel.indexOf("data-politica-pago")).toBeGreaterThan(panel.indexOf("data-pago="));
+  });
+
+  it("REQ-11163: con `cart` el panel y el cuerpo en celular montan «Agregar» del carrito en servidor; sin carrito encendido, nada", () => {
+    const v = build(fichaEjemplo(), off);
+    const cart = { source: "tour" as const, slug: "lago-escondido", lang: "es" as const };
+    const panel = r(createElement(FichaPanel, { panel: v, lang: "es", controls: {}, cart }));
+    expect(panel).toContain('data-carrito="servidor"');
+    expect(panel).toContain(`data-ref="${v.addToTrip!.ref}"`);
+    expect(r(createElement(FichaMobileAdd, { panel: v, cart }))).toContain('data-carrito="servidor"');
+    expect(r(createElement(FichaPanel, { panel: v, lang: "es", controls: {} }))).not.toContain("data-agregar");
+    const apagado = panelView(fichaEjemplo(), panelPlan(fichaEjemplo(), off), { ...ctx, cartEnabled: false });
+    expect(r(createElement(FichaPanel, { panel: apagado, lang: "es", controls: {}, cart }))).not.toContain("data-agregar");
+    expect(r(createElement(FichaMobileAdd, { panel: apagado, cart }))).toBe("");
   });
 });
