@@ -7,6 +7,10 @@
 import { createTourcmsApi } from "../tourcms/api";
 import { TOURCMS_TEST_CHANNEL_ID, tourcmsConfig } from "../tourcms/lib/config";
 import { pickComponent } from "../tourcms/lib/booking-flow";
+import { textoPases } from "../booking/lib/pases";
+
+// REQ-11187: 2 personas por omisión para ver un código por pasajero
+const PAX = Math.max(1, Number(process.env.PAX ?? 2) || 2);
 
 async function main() {
   const config = tourcmsConfig(process.env as Record<string, string | undefined>);
@@ -19,16 +23,20 @@ async function main() {
   console.log("1. Límite de llamadas:", JSON.stringify(await api.rateLimitStatus()).slice(0, 200));
   console.log("2. Productos del canal:", JSON.stringify(await api.listTours()).slice(0, 300));
   console.log("3. Show Tour:", JSON.stringify(await api.showTour(Number(tourArg))).slice(0, 300));
-  const comps = await api.checkAvailability({ tourId: Number(tourArg), date, rates: { [rate]: 1 } });
+  const comps = await api.checkAvailability({ tourId: Number(tourArg), date, rates: { [rate]: PAX } });
   console.log(`4. Disponibilidad ${date}:`, comps.length, "componentes");
   const comp = pickComponent(comps) ?? comps[0];
   if (!comp) return console.log("Sin disponibilidad ese día; prueba otra fecha.");
-  const start = await api.startBooking({ totalCustomers: 1, agentRef: `TP-PRUEBA-${Date.now()}`, components: [{ componentKey: comp.componentKey }], customers: [{ firstname: "Prueba", surname: "Travel Puzzle" }] });
+  const start = await api.startBooking({ totalCustomers: PAX, agentRef: `TP-PRUEBA-${Date.now()}`, components: [{ componentKey: comp.componentKey }], customers: Array.from({ length: PAX }, (_, n) => ({ firstname: `Prueba${n + 1}`, surname: "Travel Puzzle" })) });
   console.log("5. Reserva temporal:", start);
   if (start.kind !== "held") return;
   const commit = await api.commitBooking(start.bookingId);
-  console.log("6. Confirmación:", commit);
+  console.log("6. Confirmación:", JSON.stringify(commit, null, 1));
   if (commit.kind === "error") return console.log("Borrando la temporal:", await api.deleteTemporaryBooking(start.bookingId));
+  // REQ-11187: códigos por pasajero y pases por URL en el modelo común
+  const show = await api.showBooking(start.bookingId);
+  console.log("6b. Show Booking (pases):", JSON.stringify(show, null, 1));
+  console.log("6c. Texto para el cliente:\n" + textoPases(show.pases).join("\n"));
   console.log("7. Cancelación por API:", await api.cancelBooking(start.bookingId, "Prueba de integración Travel Puzzle"));
 }
 

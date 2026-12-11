@@ -4,6 +4,8 @@
  * y la cancelación por API obligatoria antes de conectar cualquier cuenta real. Puro.
  */
 import { asArray, text, type XmlNode } from "./xml";
+import { pasesTourcms } from "./pases";
+import type { EntregaPases } from "@/booking/lib/pases";
 
 export interface AvailabilityQuery {
   tourId: number;
@@ -96,7 +98,7 @@ export function startOutcome(response: XmlNode): StartOutcome {
 }
 
 export type CommitOutcome =
-  | { kind: "confirmed"; bookingId: string; voucherUrl: string }
+  | { kind: "confirmed"; bookingId: string; voucherUrl: string; /** REQ-11187 */ pases: EntregaPases }
   | { kind: "provisional"; bookingId: string }
   | { kind: "error"; error: string };
 
@@ -110,7 +112,7 @@ export function commitOutcome(response: XmlNode): CommitOutcome {
   const b = (response.booking ?? {}) as XmlNode;
   const bookingId = text(b.booking_id);
   const status = text(b.status);
-  if (status === "2") return { kind: "confirmed", bookingId, voucherUrl: text(b.voucher_url) };
+  if (status === "2") return { kind: "confirmed", bookingId, voucherUrl: text(b.voucher_url), pases: pasesTourcms(b) }; // REQ-11187
   if (status === "1") return { kind: "provisional", bookingId };
   return { kind: "error", error: `Estado ${status || "vacío"} tras confirmar` };
 }

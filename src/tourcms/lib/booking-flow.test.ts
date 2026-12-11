@@ -35,7 +35,7 @@ describe("flujo de reserva TourCMS", () => {
   });
 
   it("REQ-11174: Commit solo es confirmada con estado 2", () => {
-    expect(commitOutcome(parseTourcmsXml(`<response><error>OK</error><booking><booking_id>9</booking_id><status>2</status><voucher_url>https://v</voucher_url></booking></response>`))).toEqual({ kind: "confirmed", bookingId: "9", voucherUrl: "https://v" });
+    expect(commitOutcome(parseTourcmsXml(`<response><error>OK</error><booking><booking_id>9</booking_id><status>2</status><voucher_url>https://v</voucher_url></booking></response>`))).toMatchObject({ kind: "confirmed", bookingId: "9", voucherUrl: "https://v" });
     expect(commitOutcome(parseTourcmsXml(`<response><error>OK</error><booking><booking_id>9</booking_id><status>1</status></booking></response>`)).kind).toBe("provisional");
     expect(commitOutcome(parseTourcmsXml(`<response><error>SUPPLIER_SUBSYSTEM_ERROR</error><supplier_subsystem_message>Sin cupo</supplier_subsystem_message></response>`))).toEqual({ kind: "error", error: "SUPPLIER_SUBSYSTEM_ERROR: Sin cupo" });
   });

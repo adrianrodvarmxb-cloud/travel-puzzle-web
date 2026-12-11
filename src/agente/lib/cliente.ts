@@ -4,6 +4,7 @@
 import { REQUEST_STATUS_LABEL, type RequestStatus } from "@/trips/lib/request";
 import type { CancellationPolicy } from "@/trips/lib/cancel-policy";
 import { evaluarPolitica } from "./politica";
+import { hayPases, textoPases, type EntregaPases } from "@/booking/lib/pases";
 
 export interface SolicitudCliente {
   id: string; ref: string; tripTitle: string; kind: string; status: string; date: string; endDate: string | null; optionName: string | null;
@@ -50,10 +51,12 @@ const SIGUE: Record<string, string> = {
 
 // REQ-11175 (REQ-3356): lo que Mila puede decirle al titular de su reserva.
 // REQ-11181: con la política de su ficha, si hoy procede cancelar o cambiar (solo mientras no esté cerrada).
-export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora: Date, politica?: CancellationPolicy | null) {
+// REQ-11187: con los boletos del proveedor (código por pasajero o pase por URL), de cualquier proveedor que los entregue.
+export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora: Date, politica?: CancellationPolicy | null, pases?: EntregaPases | null) {
   const evaluacion = politica && s.status !== "closed" ? evaluarPolitica(politica, { date: s.date, time: s.time }, ahora) : null;
   return {
     ...(evaluacion && { cancelacionYCambios: evaluacion }),
+    ...(hayPases(pases) && { boletos: textoPases(pases) }),
     folio: s.ref, viaje: s.tripTitle, tipo: s.kind, estado: REQUEST_STATUS_LABEL[s.status as RequestStatus] ?? s.status,
     queSigue: SIGUE[s.status] ?? "",
     fecha: s.date, ...(s.endDate && { fechaFin: s.endDate }), opcion: s.optionName ?? "", personas: personas(s),

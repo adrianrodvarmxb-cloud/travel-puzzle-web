@@ -6,6 +6,7 @@
 import type { TourcmsConfig } from "./lib/config";
 import { tourcmsHeaders, type TourcmsVerb } from "./lib/signature";
 import { cancelBookingXml, commitBookingXml, parseTourcmsXml, startBookingXml, text, type StartBookingInput, type XmlNode } from "./lib/xml";
+import { pasesTourcms } from "./lib/pases";
 import {
   availabilityPath,
   cancelOutcome,
@@ -69,6 +70,11 @@ export function createTourcmsApi({ config, fetch: fetchImpl, now = Date.now }: D
     startBooking: async (input: StartBookingInput) => startOutcome(await call("POST", "/c/booking/new/start.xml", startBookingXml(input))),
     /** 3) Commit new booking (confirma). */
     commitBooking: async (bookingId: string) => commitOutcome(await call("POST", "/c/booking/new/commit.xml", commitBookingXml(bookingId))),
+    /** REQ-11187: Show Booking, con los códigos por pasajero y los pases por URL del operador. */
+    showBooking: async (bookingId: string) => {
+      const r = ok(await call("GET", `/c/booking/show.xml?booking_id=${encodeURIComponent(bookingId)}`));
+      return { voucherUrl: text(((r.booking ?? {}) as XmlNode).voucher_url), pases: pasesTourcms((r.booking ?? {}) as XmlNode) };
+    },
     /** Cancelación por API, obligatoria según Palisis. */
     cancelBooking: async (bookingId: string, note?: string) =>
       cancelOutcome(await call("POST", "/c/booking/cancel.xml", cancelBookingXml(bookingId, note))),
