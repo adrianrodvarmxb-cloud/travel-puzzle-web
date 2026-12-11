@@ -24,6 +24,8 @@ export function GarantiasBlock({ view }: { view: GuaranteesBlockView }) {
             )}
             <a href={view.termsHref} data-terminos className="text-sm text-[#008DFF] underline">{view.termsLabel}</a>
             {view.sellerLine && <p data-vendido className="mt-3 text-sm text-white/60">{view.sellerLine}</p>}
+            {/* REQ-11243: RNT de la agencia que vende (el contrato de adhesión no va en este bloque: REQ-10991). */}
+            {view.registry?.rnt && <p data-credenciales="ficha" className="mt-2 text-xs text-white/50">{view.registry.rnt}</p>}
         </section>
     );
 }
