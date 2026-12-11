@@ -27,8 +27,9 @@ describe("estimate", () => {
     expect(estimate(opt, { adults: 2, children: 1, infants: 1 }, "2027-03-05", av.seasons)).toBe(2600);
     expect(estimate(opt, { adults: 2, children: 0, infants: 0 }, "2027-07-10", av.seasons)).toBe(2200);
   });
-  it("si falta un precio, no se estima", () => {
-    expect(estimate({ adult: 1000, child: null, infant: null }, { adults: 1, children: 1, infants: 0 }, "2027-03-05", [])).toBeNull();
+  // REQ-11166 (reemplaza el criterio anterior «sin precio de niño no se estima»): sin precio de niño paga como adulto.
+  it("REQ-11166: sin precio de adulto no se estima; sin precio de niño, el niño paga como adulto", () => {
+    expect(estimate({ adult: 1000, child: null, infant: null }, { adults: 1, children: 1, infants: 0 }, "2027-03-05", [])).toBe(2000);
     expect(estimate(null, { adults: 1, children: 0, infants: 0 }, "2027-03-05", [])).toBeNull();
   });
 });

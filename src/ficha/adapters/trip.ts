@@ -15,6 +15,7 @@ import { policySummary, policyText, type CancellationPolicy } from "@/trips/lib/
 import { tripCopy } from "@/trips/lib/copy";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { infoDepartureTime } from "@/trips/lib/trip-facts";
+import { childRange } from "@/trips/lib/minors"; // REQ-11166
 import { multilineText } from "../lib/meeting-groups";
 import { tripAddons, type TripAddonTexts } from "../lib/trip-addons";
 
@@ -55,7 +56,7 @@ export interface TripInput {
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => htmlToText(String(x ?? ""))).filter(Boolean) : []);
 const level = (n: number | null): FichaModel["facts"]["difficulty"] => (n === 1 || n === 2 || n === 3 || n === 4 || n === 5 ? n : null);
 
-interface RawOption { id?: unknown; name?: unknown; adult?: unknown; childAgeMin?: unknown; childAgeMax?: unknown }
+interface RawOption { id?: unknown; name?: unknown; adult?: unknown; child?: unknown; childAgeMin?: unknown; childAgeMax?: unknown }
 interface RawDay { title?: unknown; text?: unknown }
 interface RawMeeting { name?: unknown; instructions?: unknown }
 
@@ -90,7 +91,8 @@ export function tripToFicha(i: TripInput): FichaModel {
   const meetingText = multilineText((Array.isArray(r.meetingPoints) ? (r.meetingPoints as RawMeeting[]) : [])
     .map((m) => [m.name, m.instructions].filter((x): x is string => typeof x === "string" && x.trim() !== "").join("\n"))
     .filter(Boolean).join("\n\n"));
-  const ages = options.length ? (r.options as RawOption[]).find((o) => typeof o.childAgeMin === "number" && typeof o.childAgeMax === "number") : undefined;
+  // REQ-11166: la edad de niño solo sale de una opción con tarifa de niño del proveedor (sin ella no se inventa el 3–11).
+  const ages = options.length ? (r.options as RawOption[]).map((o) => childRange({ child: typeof o.child === "number" ? o.child : null, infant: null, childAgeMin: o.childAgeMin as number, childAgeMax: o.childAgeMax as number })).find((x) => x !== null) ?? null : null;
 
   return {
     id: r.id, provider: TRIP_PROVIDER, externalRef: r.code, code: r.code, slug: r.slug, lang: i.lang, section,
@@ -107,7 +109,7 @@ export function tripToFicha(i: TripInput): FichaModel {
       languages: strs(r.languages).map((l) => l.toLowerCase()),
       season: null,
       difficulty: level(r.difficultyLevel),
-      ages: ages ? { childFrom: ages.childAgeMin as number, childTo: ages.childAgeMax as number } : null,
+      ages,
       minPax: typeof r.minPax === "number" && r.minPax > 0 ? r.minPax : null, // REQ-10898
     },
     brief: htmlToText(i.texts.summary) || null,
