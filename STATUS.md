@@ -1,5 +1,10 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación diaria de guías, blog y redes». **REQ-11232:** reintentos pasajeros dentro de guías y blog (humo completo, suite, merge 405, deploy) y «Guardia de publicación diaria» en GitHub Actions con reserva de contenido en la rama `reserva/contenido`.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11232 | Publicación diaria garantizada: reintentos + guardia sin Claude + reserva | NUEVO (PO 11-12) | `src/ops/lib/guardia-publicacion.ts`, `src/scripts/guardia-publicacion.ts`, `.github/workflows/guardia-publicacion.yml`, `.github/workflows/reserva-contenido.yml`, `guias-ciudad.yml`, `blog-diario.yml` | `src/ops/lib/guardia-publicacion.test.ts`, `src/ops/guardia-workflows.test.ts` | CUMPLIDO en código |
 Actualizado: 11 dic 2026, 19:15 UTC (13:15 CDMX): hilo «Enriquecer calendario y Arma tu viaje con adicionales». **REQ-11223…11228 (REQ-10936, opción B del PO):** los adicionales del proveedor se eligen en el panel de reserva con el total recalculado, llegan a la solicitud, a los correos y a Mila; el calendario marca con un puntito los días con recargo o adicional especial; Arma tu viaje se abre tras solicitar un viaje de agencia con sus adicionales. Todo tras `FICHA_ADDONS_ENABLED "panel"` ("preview"). `npx vitest run` 862 archivos, 5,897 pruebas verdes; `npx tsc --noEmit` 0 errores.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -7,7 +12,7 @@ Actualizado: 11 dic 2026, 19:15 UTC (13:15 CDMX): hilo «Enriquecer calendario y
 | REQ-11223 | Adicionales elegibles en el panel de reserva | NUEVO | `src/trips/lib/addon-pick.ts`, `src/components/trips/TripRequestForm.tsx`, `TripFichaUnica.tsx` | `src/trips/lib/addon-pick.test.ts` | CUMPLIDO en código |
 | REQ-11224 | Total con adicionales, validado en servidor | NUEVO | `src/trips/requests.ts`, `src/trips/schemas/request.ts` | `addon-pick.test.ts`, `src/trips/requests.test.ts` | CUMPLIDO en código |
 | REQ-11225 | Adicionales en notas, correos y Mila | NUEVO | `src/trips/lib/request-email.ts`, `src/agente/lib/cliente.ts` | `requests.test.ts`, `src/agente/lib/cliente.test.ts` | CUMPLIDO en código |
-| REQ-11226 | `FICHA_ADDONS_ENABLED` "panel-preview"/"panel" (sin variable nueva: tope de 128) | NUEVO | `wrangler.jsonc`, `addon-pick.ts` | `addon-pick.test.ts` | EN CURSO ("panel-preview") |
+| REQ-11226 | `FICHA_ADDONS_ENABLED` "panel-preview"/"panel" (sin variable nueva: tope de 128) | NUEVO | `wrangler.jsonc`, `addon-pick.ts` | `addon-pick.test.ts` | "panel" en producción (OK del PO, 11-12 13:43 CDMX) |
 | REQ-11227 | Arma tu viaje tras solicitar un viaje de agencia | NUEVO | `src/cart/lib/trip-piece.ts`, `src/app/arma-tu-viaje/page.tsx`, `src/app/viajes/gracias/page.tsx` | `src/cart/lib/trip-piece.test.ts` | CUMPLIDO en código |
 | REQ-11228 | Puntito en el calendario en días especiales | NUEVO | `src/trips/lib/special-days.ts`, `ProviderDateCalendar.tsx`, imports | `src/trips/lib/special-days.test.ts` | CUMPLIDO en código; datos PENDIENTES |
 
@@ -15,6 +20,7 @@ Actualizado: 11 dic 2026, 07:10 UTC (11 dic 01:10 CDMX): hilo «Poner primero la
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11249 | El inicio pide solo el total del catálogo (INC-034: 503 por memoria en `/` y `/en`) | NUEVO | `src/catalog/snapshot.ts`, `src/app/page.tsx`, `src/cache/lib/tiered-l2.ts` | `src/perf/inicio-sin-indice.test.ts` | CUMPLIDO |
 | REQ-11218 | Con costo primero y free tours al final en todas las listas | NUEVO | `src/tours/lib/orden-origen.ts`, `src/catalog/lib/query.ts`, `src/search/lib/suggest.ts`, `src/home/lib/carousel-pages.ts`, `src/ficha/lib/cross-sell-view.ts`, `src/agente/lib/catalogo.ts` | `orden-costo.test.ts`, `query-orden-origen.test.ts`, `suggest-orden-origen.test.ts`, `carousel-costo.test.ts`, `load.test.ts`, `otras-costo.test.ts`, `buscar-costo.test.ts` | CUMPLIDO en código |
 | REQ-11219 | Blog y guías destacan primero experiencias con costo | NUEVO | `docs/blog/agente-diario.md`, `docs/guias/agente-guias.md` | `agente-guias-costo-doc.test.ts` | CUMPLIDO en doc |
 Actualizado: 11 dic 2026, 14:45 UTC (08:45 CDMX): constructora (Fable). **REQ-11163 (ola 10), escritura condicionada del carrito en servidor:** dos peticiones a la vez ya no se pisan (`src/cart/repository.ts`, `src/cart/carrito.ts`, adaptador D1 de la ruta con `meta.changes`). La 0038 ya está en D1 (corrida 48761948127). Requisito previo para encender CART_ADD_ENABLED.
@@ -2035,3 +2041,4 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 
 | REQ-11242 | Contrato Profeco 6635-2023 publicado: página /contrato-de-adhesion con PDF, enlace en /terminos y en la solicitud de circuitos | NUEVO (PO 11-12) | src/legal/lib/credenciales.ts, src/app/contrato-de-adhesion/page.tsx, src/components/legal/CredencialesAgencia.tsx, src/app/terminos/page.tsx, src/components/trips/TripRequestForm.tsx | src/legal/lib/credenciales.test.ts | EN CURSO |
 | REQ-11243 | RNT y contrato Profeco visibles: pie del sitio, ficha, solicitud de circuitos y correos | NUEVO (PO 11-12) | src/legal/lib/credenciales.ts, src/components/home/v2/SiteFooter.tsx, src/ficha/lib/guarantees.ts, src/components/ficha/blocks/GarantiasBlock.tsx, src/notifications/lib/email-layout.ts | src/legal/lib/credenciales.test.ts | EN CURSO |
+| REQ-11244 | Pie: «Hablar con Mila» primero en Ayuda (reemplaza REQ-3431) | NUEVO (PO 11-12) | src/layout/lib/nav-model.ts | src/layout/lib/nav-model.test.ts | EN CURSO |

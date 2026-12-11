@@ -63,7 +63,7 @@ Archivo JSON con estos campos (el esquema está en `src/blog/lib/schema.ts`):
 | `summary` | ≤155 caracteres, coherente con el texto |
 | `draft` | `false` |
 | `publishedAt` | `hoy` del paso 1. **Sin** `updatedAt` |
-| `author` / `origen` | `"editorial"` / `"agente-diario"` |
+| `author` / `categoria` / `origen` | `"claudia"` / `"viajes"` / `"agente-diario"` (misma autora de todas las entradas anteriores; el validador lo exige, PO 11 dic 2026) |
 | `mix` | `toca` del paso 1 |
 | `tema` | `{ "tipo": "trending", "fuentes": [{ "label", "url", "fecha" }] }` o `{ "tipo": "calendario", "clusterId": "EU-01", "fuentes": [] }` |
 | `enBreve` (bloque 3) | **40 a 80 palabras**: respuesta, condición clave y matiz |
@@ -144,7 +144,7 @@ npx tsx src/scripts/blog-diario.ts validar docs/blog/entradas/{hoy}.json --archi
 - No subas esas imágenes: el workflow las genera de nuevo.
 - `ok: true` → sigue al paso 5.
 - `ok: false` → corrige **cada** motivo de `problems` sin inventar nada: si falta la fuente de un dato, quita el dato o busca su fuente. Vuelve a validar.
-- Si después de 3 intentos sigue fallando: **NO PUBLICAR**. Reporta los motivos y termina.
+- Sigue corrigiendo hasta que pase (REQ-11232, PO 11 dic 2026: «pase lo que pase se publica diario»), siempre sin inventar: si un dato no tiene fuente, quítalo. No pidas OK por el número de rondas. Solo si de plano no se puede sostener el tema con fuentes, cambia al siguiente tema del calendario.
 
 ## Paso 5 — Envía la entrada al workflow (una sola vía)
 **A. Por `workflow_dispatch`** (preferida):
@@ -160,6 +160,10 @@ git commit -m "blog(entrada): {hoy} — {clusterId o trending}"
 git push origin blog/entrada-{hoy}
 ```
 Nunca hagas push a `main`, ni force-push, ni merge, ni abras el PR tú: lo hace el workflow.
+
+**Si el workflow falla (REQ-11232):** por algo pasajero (prueba de humo, pruebas, merge o deploy), relánzalo tú sin pedir OK con `gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/runs/<run_id>/rerun-failed-jobs`, hasta 3 intentos en total. Si falla su validador, corrige y vuelve a enviar. Si aun así no sale, la «Guardia de publicación diaria» (GitHub Actions, 18:30/20:30/22:30 CDMX) lo reintenta y, si hace falta, publica de la reserva.
+
+**Reserva (REQ-11232):** después de enviar la de hoy, revisa cuántas entradas hay en la rama `reserva/contenido` (`gh api "repos/adrianrodvarmxb-cloud/travel-puzzle-web/contents/blog?ref=reserva/contenido" --jq length`; 404 = 0). Si hay menos de 5, escribe UNA entrada extra con un tema de **calendario** (no trending: caduca), tomado de los **últimos** pendientes del calendario para no chocar con los próximos días, sin fechas ni «esta semana» que caduquen; misma plantilla, mismas reglas. Valídala y mándala con `gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/workflows/reserva-contenido.yml/dispatches -f ref=main -f "inputs[tipo]=blog" -f "inputs[contenido]=$(base64 -w0 <reserva.json>)"`. Es la red de seguridad para los días en que esta tarea no corre.
 
 ## Paso 5 bis — Redes del día (LinkedIn, Facebook, Instagram)
 No escribes nada aparte: el workflow arma los textos de las tres redes **desde tu entrada**, con el mismo tema adaptado a cada red, y las láminas de Instagram (portada + 3 o 4 datos con su fuente). Por eso:
@@ -209,7 +213,7 @@ Cada guía va también en inglés, en su campo `en` (gate B2, REQ-3337; ver `doc
    ```
    npx tsx src/scripts/guias-ciudad.ts validar docs/guias/entradas/{hoy}.json
    ```
-   Hasta 3 intentos, corrigiendo cada motivo sin inventar. Si no pasa, **NO PUBLICAR** las guías y repórtalo. La entrada del blog sigue su camino aparte.
+   Corrige cada motivo sin inventar hasta que pase (REQ-11232); la guía que de plano no se sostenga con fuentes se cambia por la siguiente ciudad. La entrada del blog sigue su camino aparte.
 5. **Envía:**
    ```
    gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/workflows/guias-ciudad.yml/dispatches \
