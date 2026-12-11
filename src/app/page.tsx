@@ -39,9 +39,8 @@ import { hubLocaleMetadata } from '@/i18n/metadata';
 import { pageCopy } from '@/i18n/lib/copy';
 import type { Metadata } from "next";
 import { formatCount } from "@/home/lib/format";
-import { loadCatalog } from "@/catalog/snapshot";
+import { loadCatalogTotal } from "@/catalog/snapshot";
 import { experienciasDisponibles } from "@/tours/lib/available";
-import { catalogExperiencesTotal } from "@/tours/lib/available-catalog";
 import { taxonomyFiltersEnabled } from "@/taxonomy/lib/filters";
 import { withToursText } from "@/home/lib/hero";
 import { JsonLd } from "@/components/destinations/JsonLd";
@@ -82,7 +81,8 @@ export default async function Home() {
   const numLang = lang === "en" ? "en" : "es";
   // REQ-1346 (INC-008): el mismo total que el encabezado y el filtro de /tours: tours de Experiencias (mismo índice, sin
   // transporte) + viajes sin transporte. Si el índice falla, el conteo de antes (la sección no se cae).
-  const toursEnExperiencias = await loadCatalog(lang).then((e) => catalogExperiencesTotal(e, taxonomyFiltersEnabled(env))).catch(() => null);
+  // REQ-11249: solo el total, de su llave chica; el inicio ya no arma el índice completo del catálogo (memoria del isolate).
+  const toursEnExperiencias = await loadCatalogTotal(lang, taxonomyFiltersEnabled(env)).catch(() => null);
   const stats = toursEnExperiencias === null ? data.stats : { ...data.stats, tours: experienciasDisponibles(toursEnExperiencias, allTrips) };
   const counts = { tours: formatCount(stats.tours, numLang), cities: formatCount(data.stats.cities, numLang), countries: formatCount(data.stats.countries, numLang) };
   const hero = withToursText(data.hero, numLang);

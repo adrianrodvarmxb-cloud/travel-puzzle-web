@@ -23,6 +23,12 @@ import { pieceDay } from '@/cart/lib/piece';
 import { loadFx, siteVisibility } from '@/trips/public-load';
 import { coveredRequestEntries, nearbyExperiences } from '@/companions/lib/nearby';
 import { loadNearbyCandidates, loadOriginPoint, type NearbyDb } from '@/companions/nearby-load';
+import { headers } from 'next/headers';
+import { addonsPickOn } from '@/trips/lib/addon-pick';
+import { isKindVisible } from '@/trips/lib/visibility';
+import { formatMoney } from '@/trips/lib/money';
+import { createTripRepo } from '@/trips/repository';
+import { addonRequestText, parseTripPieceQuery, tripPieceFrom, type TripPieceResult } from '@/cart/lib/trip-piece';
 import { loadCarouselPageCards } from '@/home/carousel-load'; // REQ-11142
 import { emptyStateCarousel } from '@/cart/lib/empty-carousel';
 import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen';
@@ -66,31 +72,46 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
             return { title: s.title, cityName: s.cityName ?? null, country: place?.country?.iso2 ?? place?.country?.code ?? null, citySlug: place?.city?.slug ?? null };
         },
     });
+    // REQ-11227 (opción B del PO): sin reserva de free tour, la pieza puede ser el viaje de agencia recién solicitado
+    // (?viaje=&fecha=&adultos=&ninos=&folio=), con FICHA_ADDONS_ENABLED ("panel"/"panel-preview"). Si algo falla, la página sigue como hoy.
+    const tripQ = !piece && addonsPickOn(env.FICHA_ADDONS_ENABLED, (await headers()).get('host')) ? parseTripPieceQuery(sp) : null;
+    const viaje: (TripPieceResult & { currency: 'MXN' | 'USD' | 'EUR'; folio: string | null }) | null = tripQ
+        ? await createTripRepo(getPrisma()).findById(tripQ.tripId)
+            .then((t) => {
+                const r = t && isKindVisible(t.kind, siteVisibility()) ? tripPieceFrom(t, tripQ) : null;
+                return r && t ? { ...r, currency: t.currency, folio: tripQ.folio } : null;
+            })
+            .catch((e) => { console.error('[arma-tu-viaje] viaje solicitado:', (e as Error).message); return null; })
+        : null;
+    const pieza = piece ?? viaje?.piece ?? null;
     const contact = contactFromEnv(env);
     const query = parseTripQuery(sp);
     // REQ-120 / REQ-121: complementos del registro (Kiwitaxi deeplink, Big Bus en solicitud…) prellenados con
     // la ciudad, la fecha y las personas de la primera pieza; si un adaptador falla, esa tarjeta cae a WhatsApp.
     const db: TripCitiesDb = { trip: { findMany: (args) => (getPrisma() as unknown as TripCitiesDb).trip.findMany(args) } };
     const adapters = buildRegistryAdapters(DEFAULT_REGISTRY, { whatsapp: contact.whatsapp, citiesFor: (e) => providerCities(db, e.provider) });
-    const probes = piece && token
+    // REQ-11227: un proveedor no combinable (REQ-11186) no lleva carrusel de otros proveedores.
+    const carrusel = pieza && (!viaje || viaje.combinable);
+    const cartKey = token ?? (viaje ? viaje.folio ?? `viaje-${tripQ?.tripId ?? ''}` : null);
+    const probes = pieza && carrusel && cartKey
         ? await probeRegistry(DEFAULT_REGISTRY, adapters, {
-            type: 'tour', cityCode: piece.cityCode ?? query.cityCode ?? '', cityName: piece.cityName, country: piece.country ?? '',
+            type: 'tour', cityCode: pieza.cityCode ?? query.cityCode ?? '', cityName: pieza.cityName, country: pieza.country ?? '',
             // REQ-180: día en la ciudad del tour.
-            date: pieceDay(piece.localDate, piece.date) ?? piece.date.slice(0, 10), people: piece.people, cartId: cartIdFromToken(token),
+            date: pieceDay(pieza.localDate, pieza.date) ?? pieza.date.slice(0, 10), people: pieza.people, cartId: cartIdFromToken(cartKey),
         })
         : {};
     // REQ-320 / REQ-322: experiencias ya cargadas cerca (ciudad → país → 300 km → 800 km), calculadas en el servidor.
     const nearDb = getPrisma() as unknown as NearbyDb;
-    const fx = piece ? await loadFx().catch(() => null) : null;
-    const nearby = piece
+    const fx = pieza ? await loadFx().catch(() => null) : null;
+    const nearby = pieza && carrusel
         ? nearbyExperiences({
-            origin: { cityName: piece.cityName, country: piece.country ?? null, point: await loadOriginPoint(nearDb, tourExternalId) },
+            origin: { cityName: pieza.cityName, country: pieza.country ?? null, point: await loadOriginPoint(nearDb, tourExternalId) },
             candidates: await loadNearbyCandidates(nearDb, siteVisibility()),
             fx,
         })
         : { tier: null, items: [] };
-    const model = buildArmaTuViajeModel({
-        piece,
+    const built = buildArmaTuViajeModel({
+        piece: pieza,
         query,
         advisor: createWhatsAppAdvisor(contact.whatsapp),
         probes,
@@ -104,6 +125,8 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
         // T7 (REQ-429): primera tarjeta por formato, tras TAXONOMY_CART_ENABLED.
         firstByFormat: taxonomyCartEnabled(env),
     });
+    const model = carrusel ? built : { ...built, cards: [] };
+    const waAdd = (text: string) => (contact.whatsapp ? `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}` : null);
     const footer = { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials };
     // REQ-11142: sin reserva, carrusel con la mezcla 60 % pago / 40 % free (inventario y caché de «Los más elegidos»).
     const suggestions = model.piece ? [] : emptyStateCarousel(await loadCarouselPageCards({ c: 'elegidos', p: 1, lang: 'es' }).then((r) => r.cards).catch(() => []), 10, { orden: isOrdenNoFreetourPrimero(env) }); // REQ-11145
@@ -122,6 +145,28 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 <p className="mt-1 text-lg font-semibold text-white">{model.piece.title}</p>
                                 <p className="text-sm text-slate-300">{model.piece.when} · {model.piece.cost}</p>
                             </div>
+                            {viaje && viaje.addons.length > 0 && (
+                                // REQ-11227: adicionales del viaje solicitado; se piden con Mila por WhatsApp (sin cobro aquí).
+                                <SectionBoundary name="adicionales-arma-tu-viaje">
+                                    <div data-adicionales-arma className="mt-8">
+                                        <h2 className="text-xl font-bold text-white">Adicionales de tu viaje</h2>
+                                        <p className="mt-1 text-sm text-slate-300">Los ofrece el operador de tu viaje. Pídelos y Mila te confirma precio y disponibilidad.</p>
+                                        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                                            {viaje.addons.map((a) => {
+                                                const href = waAdd(addonRequestText(a, viaje.piece.title, viaje.folio));
+                                                return (
+                                                    <li key={a.id} data-adicional-arma={a.id} className="rounded-xl border border-white/15 p-4">
+                                                        <p className="font-semibold text-white">{a.name}</p>
+                                                        <p className="mt-1 text-sm text-[#EAF54F]">{a.price === null ? 'A consultar' : `${a.from ? 'Desde ' : ''}${formatMoney(a.price, viaje.currency, 'es')} ${a.perPerson ? 'por persona' : 'por grupo'}`}</p>
+                                                        {a.condition && <p className="mt-1 text-xs text-slate-400">{a.condition}</p>}
+                                                        {href && <a href={href} className="mt-3 inline-flex min-h-11 items-center rounded-full bg-[#25D366] px-4 text-sm font-semibold text-[#0A1330]">Pedirlo con Mila</a>}
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    </div>
+                                </SectionBoundary>
+                            )}
                             <SectionBoundary name="carrusel-arma-tu-viaje">
                                 <CompanionCarousel cards={model.cards} cityCode={model.cityCode ?? ''} transferWidgetSrc={transfersWidgetUrl('es')} />
                             </SectionBoundary>

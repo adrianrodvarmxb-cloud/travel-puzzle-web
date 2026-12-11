@@ -223,7 +223,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "vuelos-nacionales",
@@ -453,7 +459,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "vuelos-nacionales",
@@ -689,7 +701,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "eje-aeropuerto",
@@ -933,7 +951,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "vuelos-nacionales",
@@ -1180,7 +1204,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "vuelos-nacionales",
@@ -1416,7 +1446,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "vuelos-nacionales",
@@ -1656,7 +1692,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "vuelos-nacionales",
@@ -1906,7 +1948,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "eje-aeropuerto",
@@ -2156,7 +2204,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "eje-aeropuerto",
@@ -2449,7 +2503,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "eje-aeropuerto",
