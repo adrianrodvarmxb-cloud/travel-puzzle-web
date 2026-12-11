@@ -66,7 +66,8 @@ export function localCurrencyOn(env: Record<string, string | undefined>): boolea
  */
 // REQ-10882
 export function addonsOn(env: Record<string, string | undefined>): boolean {
-  return (env.FICHA_ADDONS_ENABLED ?? "").trim().toLowerCase() === "true";
+  // REQ-11226: "panel-preview" y "panel" también encienden la ficha (amplían la bandera; ver `addonsPickOn`).
+  return ["true", "panel-preview", "panel"].includes((env.FICHA_ADDONS_ENABLED ?? "").trim().toLowerCase());
 }
 
 /**

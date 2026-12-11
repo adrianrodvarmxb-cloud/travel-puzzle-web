@@ -98,3 +98,15 @@ describe("REQ-10730 aviso al PO por correo y WhatsApp", () => {
     expect(wf).not.toMatch(/AVISO_PO_EMAIL: .*@/); // los correos nunca van escritos en el repo
   });
 });
+
+describe("REQ-11234: sin AVISO_PO_EMAIL el correo va a Adri y Claudia", () => {
+  it("REQ-11234: el Worker no tiene AVISO_PO_EMAIL; con Resend, el correo sale a los dos correos del PO", async () => {
+    const enviados: string[] = [];
+    const sendEmail = vi.fn(async (_c: unknown, m: { to: string }) => { enviados.push(m.to); return "id"; });
+    const deps = avisoTipoNuevoDeps({ AVISO_TIPO_NUEVO_ENABLED: "true", RESEND_API_KEY: "k" }, { fetch: vi.fn() as unknown as typeof fetch, sendEmail: sendEmail as never });
+    await deps.correo!({ asunto: "A", texto: "T" });
+    expect(enviados).toEqual(["adrianrodvar@travelpuzzle.com.mx", "claulet@travelpuzzle.com.mx"]);
+    expect(avisoTipoNuevoDeps({ AVISO_TIPO_NUEVO_ENABLED: "true" }, { fetch: vi.fn() as unknown as typeof fetch, sendEmail: sendEmail as never }).correo).toBeUndefined();
+  });
+});
+
