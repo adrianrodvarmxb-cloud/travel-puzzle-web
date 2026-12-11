@@ -23,7 +23,10 @@ import { pieceDay } from '@/cart/lib/piece';
 import { loadFx, siteVisibility } from '@/trips/public-load';
 import { coveredRequestEntries, nearbyExperiences } from '@/companions/lib/nearby';
 import { loadNearbyCandidates, loadOriginPoint, type NearbyDb } from '@/companions/nearby-load';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { loadTripByDay } from '@/cart/por-dia'; // REQ-11163
+import { CART_COOKIE } from '@/cart/lib/priced-piece';
+import { TripByDay } from '@/components/cart/TripByDay';
 import { addonsPickOn } from '@/trips/lib/addon-pick';
 import { isKindVisible } from '@/trips/lib/visibility';
 import { formatMoney } from '@/trips/lib/money';
@@ -131,6 +134,13 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     // REQ-11142: sin reserva, carrusel con la mezcla 60 % pago / 40 % free (inventario y caché de «Los más elegidos»).
     const suggestions = model.piece ? [] : emptyStateCarousel(await loadCarouselPageCards({ c: 'elegidos', p: 1, lang: 'es' }).then((r) => r.cards).catch(() => []), 10, { orden: isOrdenNoFreetourPrimero(env) }); // REQ-11145
 
+    // REQ-11163 (PR 4): «Tu viaje por día» desde el carrito en servidor (cookie del dueño), tras CART_ADD_ENABLED.
+    // Si la base falla, la sección no sale y la página sigue (regla 7).
+    const porDia = await loadTripByDay(env.CART_ADD_ENABLED === 'true', async () => {
+        const [{ getCarrito }, { carritoDeps }] = await Promise.all([import('@/cart/carrito'), import('@/cart/carrito-deps')]);
+        return getCarrito(await carritoDeps(), (await cookies()).get(CART_COOKIE)?.value ?? null);
+    }, (m) => console.error('[arma-tu-viaje] carrito:', m));
+
     return (
         <div className="min-h-screen bg-background">
             <Navbar />
@@ -145,6 +155,9 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 <p className="mt-1 text-lg font-semibold text-white">{model.piece.title}</p>
                                 <p className="text-sm text-slate-300">{model.piece.when} · {model.piece.cost}</p>
                             </div>
+                            <SectionBoundary name="viaje-por-dia">{/* REQ-11163 */}
+                                <TripByDay view={porDia} />
+                            </SectionBoundary>
                             {viaje && viaje.addons.length > 0 && (
                                 // REQ-11227: adicionales del viaje solicitado; se piden con Mila por WhatsApp (sin cobro aquí).
                                 <SectionBoundary name="adicionales-arma-tu-viaje">
@@ -173,12 +186,22 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                         </>
                     ) : (
                         <>
-                            <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">Tu viaje empieza con tu primera pieza</h1>
-                            <p className="mt-3 max-w-2xl text-slate-300">
-                                Reserva un tour y desde el enlace de tu reserva te ayudamos a armar lo demás.
-                            </p>
+                            {porDia.empty ? (
+                                <>
+                                    <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">Tu viaje empieza con tu primera pieza</h1>
+                                    <p className="mt-3 max-w-2xl text-slate-300">
+                                        Reserva un tour y desde el enlace de tu reserva te ayudamos a armar lo demás.
+                                    </p>
+                                </>
+                            ) : (
+                                // REQ-11163: lo agregado desde las fichas, por día.
+                                <>
+                                    <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">Tu viaje</h1>
+                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} /></SectionBoundary>
+                                </>
+                            )}
                             <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white hover:bg-sky-400">
-                                Ver experiencias {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
+                                {porDia.empty ? 'Ver experiencias' : 'Agregar más experiencias'} {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
                             </Link>
                         </>
                     )}

@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 21:55 UTC (15:55 CDMX): constructora (Fable). **REQ-11163 (ola 10, PR 4 de 4):** «Tu viaje por día» en /arma-tu-viaje con lo agregado desde las fichas (carrito en servidor), total por moneda y «Quitar». Tras CART_ADD_ENABLED (apagada); se enciende con preview y OK visual del PO.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11163 | «Tu viaje por día» en Arma tu viaje | NUEVO | `src/cart/lib/itinerary-view.ts`, `src/cart/por-dia.ts`, `src/cart/carrito-deps.ts`, `src/components/cart/TripByDay.tsx`, `src/app/arma-tu-viaje/page.tsx` | `itinerary-view.test.ts`, `por-dia.test.ts`, `TripByDay.test.ts` | EN CURSO (falta OK visual y encender) |
+
 Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación diaria de guías, blog y redes». **REQ-11232:** reintentos pasajeros dentro de guías y blog (humo completo, suite, merge 405, deploy) y «Guardia de publicación diaria» en GitHub Actions con reserva de contenido en la rama `reserva/contenido`.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
