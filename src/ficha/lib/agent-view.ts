@@ -45,8 +45,9 @@ const lines = (html: string | null): string | null => { const t = htmlToLines(ht
 
 /** Vista de Mila; null si el proveedor no puede llegar a un bot (FREETOUR). */
 // REQ-10825
-export function agentView(f: FichaModel, ctx: { path: string }): AgentView | null {
-  if (f.provider === FREETOUR_PROVIDER) return null;
+export function agentView(f: FichaModel, ctx: { path: string; freetour?: boolean }): AgentView | null {
+  // REQ-11179: FREETOUR llega a Mila solo con FREETOUR_CHATBOT_ENABLED (autorización del soporte de FREETOUR, 2-12-2026).
+  if (f.provider === FREETOUR_PROVIDER && ctx.freetour !== true) return null;
   const facts = keyFactsRows(f.facts, f.lang);
   return {
     id: f.id,
@@ -78,7 +79,7 @@ const priceText = (p: FichaPrice | null, c: (typeof COPY)["es"], lang: FichaMode
 
 /** Texto corto para el prompt de Mila; null si la ficha no puede llegar a Mila. */
 // REQ-10825
-export function agentViewText(f: FichaModel, ctx: { path: string }): string | null {
+export function agentViewText(f: FichaModel, ctx: { path: string; freetour?: boolean }): string | null {
   const v = agentView(f, ctx);
   if (!v) return null;
   const c = f.lang === "es" ? COPY.es : COPY.en;
