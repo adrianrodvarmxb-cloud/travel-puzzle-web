@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { COPIAS, FIRMA, FIRMA_EN, REMITENTE } from "@/proveedores/lib/correo";
+import { firmaSeguimiento } from "@/proveedores/lib/metodo-seguimiento";
 import { CONFIG_RESERVA_INICIAL } from "./config-inicial";
-import { armarSolicitud, folioReserva, horaProveedor, traeDatosDeDinero, type DatosSolicitud } from "./solicitud";
+import { armarSolicitud, bloqueosSolicitud, folioReserva, horaProveedor, saludoDe, SALUDO_GENERICO, traeDatosDeDinero, type DatosSolicitud } from "./solicitud";
 import type { ConfigReserva } from "./config";
 
 const cfg = (id: string, extra: Partial<ConfigReserva> = {}): ConfigReserva => ({
@@ -22,11 +23,11 @@ describe("correo de solicitud de reserva (REQ-11255)", () => {
     expect(s.correo.subject).toBe("[TP-ABC123] Solicitud de reserva · Beijing clásico 4 días");
     expect(s.correo.from).toBe(REMITENTE);
     expect(s.correo.to).toEqual(["operacion03@fantasticachina.com"]);
-    expect(s.correo.cc).toEqual(COPIAS);
+    expect(s.correo.cc).toEqual([...COPIAS, "zhoufan@fantasticachina.com", "beibei@fantasticachina.com"]); // REQ-11290: cc del hilo
     expect(s.correo.text).toContain("Les pedimos responder antes del 2026-12-12 20:00 (Asia/Shanghai).");
     expect(s.correo.text).toContain(enlaces.confirmar);
     expect(s.correo.text).toContain(enlaces.rechazar);
-    expect(s.correo.text.endsWith(FIRMA)).toBe(true);
+    expect(s.correo.text.endsWith(firmaSeguimiento("fantastica-china", "es"))).toBe(true); // REQ-11290
     expect(s.correo.idempotencyKey).toBe("reserva-TP-ABC123-fantastica-china");
     expect(s.faltantes).toEqual([]);
   });
@@ -59,7 +60,8 @@ describe("correo de solicitud de reserva (REQ-11255)", () => {
     expect(s.correo.subject).toBe("[TP-ABC9] Booking request · Beijing clásico 4 días");
     expect(s.correo.text).toContain("Please reply before 2026-12-12 17:30 (Asia/Kolkata).");
     expect(s.correo.text).toContain("Travelers' names: Ana Pérez, Luis Gómez");
-    expect(s.correo.text.endsWith(FIRMA_EN)).toBe(true);
+    expect(s.correo.text.endsWith(firmaSeguimiento("exotic-escapes", "en"))).toBe(true); // REQ-11290: firma de Adri
+    expect(s.correo.text).not.toMatch(/deadline/i);
   });
 
   it("REQ-11255: un dato del convenio que falta se marca pendiente (no se inventa) y se reporta", () => {
@@ -81,5 +83,49 @@ describe("correo de solicitud de reserva (REQ-11255)", () => {
   it("REQ-11255: folio y hora del proveedor sin depender del idioma del servidor", () => {
     expect(folioReserva(" tp-x1 ")).toBe("TP-X1");
     expect(horaProveedor("2026-12-12T12:00:00.000Z", "America/Lima")).toBe("2026-12-12 07:00 (America/Lima)");
+  });
+});
+
+describe("la solicitud sale como Adri escribe a cada proveedor (REQ-11290)", () => {
+  it("REQ-11290: saludo exacto del método por proveedor; sin análisis, el genérico formal de su idioma", () => {
+    const saludo = (id: string) => armarSolicitud({ config: cfg(id), datos: datos(), corteAt: CORTE, enlaces })!.correo.text.split("\n")[0];
+    expect(saludo("fantastica-china")).toBe("Estimado Zhou Fan, estimada Beibei:");
+    expect(saludo("exotic-escapes")).toBe("Estimada Priya:");
+    expect(saludo("destino-colombia")).toBe("Estimado equipo de reservas:");
+    expect(saludo("jordan-experience")).toBe("Estimado equipo de reservas:");
+    expect(saludoDe({ saludo: null, idioma: "en", trato: "usted" })).toBe(SALUDO_GENERICO.en.usted);
+  });
+
+  it("REQ-11290: firma del método (Adri para Exotic, Claudia para los demás), nunca la de Mila", () => {
+    const texto = (id: string) => armarSolicitud({ config: cfg(id), datos: datos(), corteAt: CORTE, enlaces })!.correo.text;
+    expect(texto("exotic-escapes")).toContain("Adrián Rodvar\nDirector Growth Marketing");
+    expect(texto("destino-colombia")).toContain("Claudia Rodríguez\nFounder & CEO");
+    for (const id of ["exotic-escapes", "destino-colombia"]) {
+      expect(texto(id)).toContain("Travel Puzzle es parte de GRUPO VARROD · SABERHOY ESPODER");
+      expect(texto(id).endsWith(FIRMA)).toBe(false);
+      expect(texto(id).endsWith(FIRMA_EN)).toBe(false);
+    }
+  });
+
+  it("REQ-11290: de tú cuando el proveedor se tutea («Hola Hernán:»)", () => {
+    const s = armarSolicitud({ config: cfg("destino-colombia", { saludo: "Hola Hernán:", trato: "tu" }), datos: datos({ datos: { nombres: "Ana" } }), corteAt: CORTE, enlaces })!;
+    expect(s.correo.text.startsWith("Hola Hernán:\n\nTe pedimos confirmar disponibilidad")).toBe(true);
+    expect(s.correo.text).toContain("Te pedimos responder antes del");
+    expect(s.correo.text).toContain("te lo enviamos en cuanto lo tengamos");
+    expect(s.correo.text).not.toMatch(/\bLes\b|respondan/);
+  });
+
+  it("REQ-11290: no sale si revisarSeguimiento marca nuestro texto (abogado, fecha límite, versión final)", () => {
+    expect(armarSolicitud({ config: cfg("fantastica-china"), datos: datos({ viaje: "Tour revisado por el abogado" }), corteAt: CORTE, enlaces })).toBeNull();
+    expect(armarSolicitud({ config: cfg("fantastica-china", { saludo: "Estimado Zhou Fan (fecha límite hoy):" }), datos: datos(), corteAt: CORTE, enlaces })).toBeNull();
+    expect(armarSolicitud({ config: cfg("exotic-escapes", { idioma: "en" }), datos: datos({ viaje: "Final version tour" }), corteAt: CORTE, enlaces })).toBeNull();
+  });
+
+  it("REQ-11290: los números del viajero (pasaporte, cédula, teléfono) y los enlaces no bloquean; un monto sí", () => {
+    const d = datos({ datos: { nombres: "Ana", pasaporte: "123456789", documento: "1020304050", vuelos: "AM98", fechas: "10-13 mar", contacto: "5512345678" } });
+    expect(armarSolicitud({ config: cfg("destino-colombia"), datos: d, corteAt: CORTE, enlaces: { confirmar: `${enlaces.confirmar}12345678`, rechazar: enlaces.rechazar } })).not.toBeNull();
+    expect(bloqueosSolicitud("Cuenta 123456789", [])).not.toEqual([]);
+    expect(bloqueosSolicitud("Pasaporte 123456789", ["123456789"])).toEqual([]);
+    expect(armarSolicitud({ config: cfg("destino-colombia"), datos: datos({ datos: { nombres: "Ana", documento: "pagó 300 USD" } }), corteAt: CORTE, enlaces })).toBeNull();
   });
 });
