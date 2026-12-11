@@ -18,13 +18,13 @@ describe("gate C: con TANGOL_ENABLED apagada no sale nada de Tangol", () => {
     ext.query.tour.$allOperations({ operation: "findMany", args: { where: { isActive: true } }, query });
     ext.query.tour.$allOperations({ operation: "count", args: {}, query });
     ext.query.tour.$allOperations({ operation: "upsert", args: { where: { id: "x" }, create: {}, update: {} }, query });
-    expect(vistos[0]).toEqual({ where: { isActive: true, providerId: { notIn: ["tangol"] } } });
-    expect(vistos[1]).toEqual({ where: { providerId: { notIn: ["tangol"] } } });
+    expect(vistos[0]).toEqual({ where: { isActive: true, providerId: { notIn: ["tangol", "tangol-partidos"] } } });
+    expect(vistos[1]).toEqual({ where: { providerId: { notIn: ["tangol", "tangol-partidos"] } } });
     expect(vistos[2]).toEqual({ where: { id: "x" }, create: {}, update: {} });
   });
 
-  it("REQ-3312: con la bandera encendida la extensión no toca nada", () => {
-    const ext = providerExtension({ TANGOL_ENABLED: "true" });
+  it("REQ-3312: con las banderas encendidas (Tangol y sus partidos, REQ-11172) la extensión no toca nada", () => {
+    const ext = providerExtension({ TANGOL_ENABLED: "true", TANGOL_PARTIDOS_ENABLED: "true" });
     const vistos: unknown[] = [];
     ext.query.tour.$allOperations({ operation: "findMany", args: { where: { isActive: true } }, query: (a) => vistos.push(a) });
     expect(vistos[0]).toEqual({ where: { isActive: true } });
@@ -49,6 +49,7 @@ describe("gate C: con TANGOL_ENABLED apagada no sale nada de Tangol", () => {
       "src/tangol/lib/option-sql.ts",                        // REQ-10944: sentencias del sync (resuelven el id del tour por proveedor y número para escribir TourOption)
       "src/search/lib/fts-query.ts", "src/search/lib/fts-stem.ts", // construyen el índice FTS (debe tener todo; el filtro va al servir)
       "src/departures/repository.ts",                        // trabajo interno de salidas (no es una vista pública)
+      "src/proveedores/lib/cruce-ids.ts",                    // REQ-11185: auditoría interna de ids de proveedor (ve todo a propósito; no es vista pública)
       "src/notifications/lib/", "src/booking/",              // correos y fichas de una reserva ya hecha
       "src/trips/lib/", "src/taxonomy/", "src/seo/lib/titles.ts", "src/destinations/lib/hub-copy.ts", // textos, no lecturas de tours
     ];

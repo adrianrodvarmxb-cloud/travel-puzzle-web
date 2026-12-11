@@ -2,7 +2,7 @@ import { esCiudadDeRelleno } from "./lib/placeholder-city";
 import type { PrismaClient, Prisma } from "@prisma/client";
 import type { CatalogRepo } from "./sync";
 import { upsertRows, runBatch, type D1Like } from "@/lib/d1/batch";
-import { countryStatements, tourStatements } from "./lib/sql";
+import { asFreetour, countryStatements, tourStatements } from "./lib/sql";
 import { avoidCodeClashes } from "./lib/tour-rows";
 
 const PROVIDER = "freetour";
@@ -63,12 +63,13 @@ export function createCatalogRepo(prisma: PrismaClient, db: D1Like, newId: () =>
     },
 
     async upsertTours(rows) {
-      await runBatch(db, tourStatements(rows, new Date(), newId));
+      await runBatch(db, tourStatements(asFreetour(rows), new Date(), newId)); // REQ-11185
     },
 
     async deactivateNotSeenSince(date) {
       const res = await prisma.tour.updateMany({
-        where: { isActive: true, OR: [{ lastSeenAt: null }, { lastSeenAt: { lt: date } }] },
+        // REQ-11185: el sync de Freetour solo desactiva tours de Freetour, nunca los de Tangol u otro proveedor.
+        where: { providerId: "freetour", isActive: true, OR: [{ lastSeenAt: null }, { lastSeenAt: { lt: date } }] },
         data: { isActive: false },
       });
       return res.count;

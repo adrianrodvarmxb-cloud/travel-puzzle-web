@@ -1,0 +1,116 @@
+/**
+ * REQ-11163 · carrito en servidor (decisión 24, REQ-10602; plan de ficha única, ola 10). Reglas puras e inmutables:
+ * la ficha solo manda referencia, fecha, personas y tipo; el precio lo pone el servidor desde el catálogo
+ * (`PricedPiece`), nunca el cliente. La pieza «por cotizar» entra sin monto (decisión 23). FREETOUR no entra desde la
+ * ficha. Un carrito solo lo lee su dueño (huella de su cookie). La lectura y escritura en base van en `cart/repository`.
+ */
+import { z } from "zod";
+import { motivoNoCombinable } from "./combinable";
+
+export const MAX_LINES = 30;
+export const FREETOUR = "freetour";
+
+export type LineKind = "experiencia" | "traslado";
+
+export interface AddInput { ref: string; date: string; adults: number; children: number; kind: LineKind }
+
+/** Lo que el servidor resuelve del catálogo para una referencia. */
+/** `amount` = total de la línea para las personas pedidas (lo calcula el servidor). */
+export interface PricedPiece { provider: string; title: string; quote: boolean; amount: number | null; currency: string | null }
+
+export interface ServerCartLine extends AddInput {
+  provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; addedAt: string;
+}
+
+export interface ServerCart { id: string; ownerHash: string; lines: ServerCartLine[] }
+
+export class ServerCartError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ServerCartError";
+  }
+}
+
+const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((s) => {
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+});
+
+const addSchema = z.object({
+  ref: z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/),
+  date: isoDay,
+  adults: z.number().int().min(1).max(20),
+  children: z.number().int().min(0).max(20).default(0),
+  kind: z.enum(["experiencia", "traslado"]).default("experiencia"),
+});
+
+// REQ-11163
+export function parseAddInput(raw: unknown): { ok: true; value: AddInput } | { ok: false; error: string } {
+  const r = addSchema.safeParse(raw);
+  if (!r.success) return { ok: false, error: "Datos de la pieza inválidos." };
+  const { ref, date, adults, children, kind } = r.data;
+  return { ok: true, value: { ref, date, adults, children, kind } };
+}
+
+// REQ-11163
+export function emptyServerCart(id: string, ownerHash: string): ServerCart {
+  return { id, ownerHash, lines: [] };
+}
+
+/** Agrega o actualiza (misma pieza y mismo día = se cambian las personas, no se duplica). */
+// REQ-11163 REQ-11186
+export function addLine(cart: ServerCart, input: AddInput, piece: PricedPiece, addedAt: string): ServerCart {
+  if (piece.provider === FREETOUR) throw new ServerCartError("Esta pieza no se agrega desde la ficha.");
+  const priced = piece.quote || piece.amount === null || piece.currency === null
+    ? { quote: true, amount: null, currency: null }
+    : { quote: false, amount: piece.amount, currency: piece.currency };
+  const line: ServerCartLine = { ...input, provider: piece.provider, title: piece.title, ...priced, addedAt };
+  const i = cart.lines.findIndex((l) => l.ref === input.ref && l.date === input.date);
+  if (i >= 0) {
+    const lines = cart.lines.slice();
+    lines[i] = { ...line, addedAt: cart.lines[i].addedAt };
+    return { ...cart, lines };
+  }
+  // REQ-11186: un proveedor no combinable (p. ej. Extime, cláusula 1.7) no comparte carrito con otros proveedores.
+  const noCombina = motivoNoCombinable(cart.lines.map((l) => l.provider), piece.provider);
+  if (noCombina) throw new ServerCartError(noCombina);
+  if (cart.lines.length >= MAX_LINES) throw new ServerCartError(`El viaje admite hasta ${MAX_LINES} piezas.`);
+  return { ...cart, lines: [...cart.lines, line] };
+}
+
+// REQ-11163
+export function removeLine(cart: ServerCart, ref: string, date: string): ServerCart {
+  return { ...cart, lines: cart.lines.filter((l) => !(l.ref === ref && l.date === date)) };
+}
+
+/** Carrito ajeno no se lee: la huella del dueño debe coincidir completa (comparación sin salida temprana). */
+// REQ-11163
+export function canRead(cart: ServerCart | null, ownerHash: string): boolean {
+  if (!cart || !ownerHash || ownerHash.length !== cart.ownerHash.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ownerHash.length; i++) diff |= ownerHash.charCodeAt(i) ^ cart.ownerHash.charCodeAt(i);
+  return diff === 0;
+}
+
+/** Totales por moneda: `amount` es el total de la línea para sus personas, ya calculado por el servidor. */
+// REQ-11163
+export function totalsByCurrency(lines: readonly ServerCartLine[]): { totals: Record<string, number>; quotes: number } {
+  const totals: Record<string, number> = {};
+  let quotes = 0;
+  for (const l of lines) {
+    if (l.quote || l.amount === null || l.currency === null) { quotes++; continue; }
+    totals[l.currency] = (totals[l.currency] ?? 0) + l.amount;
+  }
+  return { totals, quotes };
+}
+
+/** Itinerario por día: fechas en orden y, dentro del día, en orden de agregado. */
+// REQ-11163
+export function itineraryByDay(lines: readonly ServerCartLine[]): { date: string; lines: ServerCartLine[] }[] {
+  const byDay = new Map<string, ServerCartLine[]>();
+  for (const l of lines) byDay.set(l.date, [...(byDay.get(l.date) ?? []), l]);
+  return [...byDay.keys()].sort().map((date) => ({
+    date,
+    lines: byDay.get(date)!.slice().sort((a, b) => a.addedAt.localeCompare(b.addedAt)),
+  }));
+}

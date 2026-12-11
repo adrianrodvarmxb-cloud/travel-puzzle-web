@@ -1,0 +1,69 @@
+/**
+ * Puro · REQ-11181 (PO, 10-12-2026: «debe consultar políticas de cambio, reembolso o cancelación según cada proveedor y si
+ * procede lo debe hacer ella; si no procede se le da la explicación al cliente»). Evalúa, con la política de la ficha (la que
+ * el proveedor dio y el cliente aceptó al reservar, REQ-040), si hoy procede cancelar o cambiar y cuánto se devuelve.
+ * Como Viator, GetYourGuide y Civitatis: cancelación gratis dentro del plazo; un cambio de fecha se trata como cancelar y
+ * volver a reservar (sujeto a lugar), así que procede sin cargo solo dentro del plazo gratis. Sin reloj propio (`ahora`).
+ */
+import type { CancellationPolicy } from "@/trips/lib/cancel-policy";
+
+export interface EvaluacionPolitica {
+  /** Texto de la política para repetirle al cliente. */
+  politica: string;
+  diasAntes: number;
+  cancelar: { procede: boolean; reembolsoPct: number; motivo: string };
+  cambiar: { procede: boolean; motivo: string };
+  /** REQ-11182 (retención, PO 10-12-2026): qué ofrecer antes de cancelar, solo lo que permiten los términos del proveedor. */
+  retencion: string;
+}
+
+const HORA = 3600_000;
+
+/** Porcentaje que se devuelve si se cancela con `horasAntes` de anticipación. */
+// REQ-11181
+export function reembolsoPct(p: CancellationPolicy, horasAntes: number): number {
+  if (horasAntes <= 0) return 0;
+  if (p.type === "standard") return horasAntes >= 24 ? 100 : 0;
+  if (p.type === "none") return 0;
+  const dias = horasAntes / 24;
+  const ok = p.tiers.filter((t) => dias >= t.daysBefore).map((t) => t.refundPct);
+  return ok.length ? Math.max(...ok) : 0;
+}
+
+export function textoPolitica(p: CancellationPolicy): string {
+  if (p.type === "standard") return "Cancelación sin cargo hasta 24 h antes de la salida; después no hay reembolso.";
+  if (p.type === "none") return "Esta experiencia no es reembolsable.";
+  const tiers = [...p.tiers].sort((a, b) => b.daysBefore - a.daysBefore);
+  if (!tiers.length) return "Esta experiencia no es reembolsable.";
+  return tiers.map((t) => `${t.refundPct}% de reembolso cancelando con ${t.daysBefore} días o más de anticipación`).join("; ") + "; fuera de eso, sin reembolso.";
+}
+
+/** `salida`: AAAA-MM-DD (y hora HH:MM si la hay), hora del centro de México (UTC-6). */
+// REQ-11181
+export function evaluarPolitica(p: CancellationPolicy, salida: { date: string; time?: string }, ahora: Date): EvaluacionPolitica {
+  const hora = /^\d{2}:\d{2}$/.test(salida.time ?? "") ? salida.time! : "00:00";
+  const inicio = Date.parse(`${salida.date}T${hora}:00-06:00`);
+  const horasAntes = Number.isFinite(inicio) ? (inicio - ahora.getTime()) / HORA : -1;
+  const pct = reembolsoPct(p, horasAntes);
+  const politica = textoPolitica(p);
+  const diasAntes = Math.max(0, Math.floor(horasAntes / 24));
+  if (horasAntes <= 0) {
+    return { politica, diasAntes: 0, retencion: "", cancelar: { procede: false, reembolsoPct: 0, motivo: "La fecha del servicio ya pasó o es hoy; ya no se puede cancelar ni cambiar." },
+      cambiar: { procede: false, motivo: "La fecha del servicio ya pasó o es hoy." } };
+  }
+  // REQ-11182: retención como Viator/GetYourGuide, sin salirse de los términos del proveedor.
+  const retencion = pct >= 100
+    ? "Antes de cancelar, ofrécele cambiar de fecha sin costo (sujeto a lugar); si aun así quiere cancelar, procede con el 100 %."
+    : pct > 0
+      ? `Antes de cancelar, recuérdale que hoy solo se devuelve el ${pct} % y que la experiencia sigue en pie; no ofrezcas un cambio sin costo, porque los términos del proveedor no lo dan.`
+      : "No hay reembolso ni cambio sin costo según los términos del proveedor: explícalo con empatía y recuérdale que su lugar sigue apartado.";
+  return {
+    politica, diasAntes, retencion,
+    cancelar: pct > 0
+      ? { procede: true, reembolsoPct: pct, motivo: pct >= 100 ? "Está dentro del plazo de cancelación sin cargo: se devuelve el 100 %." : `Según la política, cancelando hoy se devuelve el ${pct} %.` }
+      : { procede: false, reembolsoPct: 0, motivo: `Según la política del proveedor, cancelando hoy (${diasAntes} días antes) ya no hay reembolso.` },
+    cambiar: pct >= 100
+      ? { procede: true, motivo: "Está dentro del plazo sin cargo: se puede cambiar de fecha, sujeto a lugar en la nueva fecha." }
+      : { procede: false, motivo: "Fuera del plazo sin cargo, el proveedor no acepta cambios sin costo; se puede cancelar según la política." },
+  };
+}
