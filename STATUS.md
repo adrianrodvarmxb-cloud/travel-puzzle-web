@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 22:05 UTC (16:05 CDMX): hilo «Poner a Mila a reservar con proveedores sin API». **REQ-11252:** aviso al PO por WhatsApp y correo con los datos para pedir la reserva al proveedor cada vez que se retiene una tarjeta (decisión del PO).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11252 | Aviso al PO por cada tarjeta retenida con los datos para pedir la reserva al proveedor | NUEVO (PO 11-12) | `src/payments/lib/held-po.ts`, `src/payments/held-po.ts`, `src/payments/service.ts`, `src/payments/deps.ts` | `src/payments/lib/held-po.test.ts`, `src/payments/held-po.test.ts`, `src/payments/service.test.ts` | CUMPLIDO en código |
+
 Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación diaria de guías, blog y redes». **REQ-11232:** reintentos pasajeros dentro de guías y blog (humo completo, suite, merge 405, deploy) y «Guardia de publicación diaria» en GitHub Actions con reserva de contenido en la rama `reserva/contenido`.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
