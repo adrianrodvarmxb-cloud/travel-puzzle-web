@@ -33,7 +33,7 @@ import { TANGOL_DAILY_START_HOUR } from "../tangol/lib/sync-plan";
 import { presenceStatements } from "../catalog/lib/sql";
 import { renderSqlFile } from "../lib/d1/sql-file";
 import { TANGOL_PROVIDER_ID } from "../tangol/lib/tour-rows";
-import { formatPartidosReport, runPartidosStep } from "../tangol/partidos-sync";
+import { formatDiagnosticoPartidos, formatPartidosReport, runPartidosStep } from "../tangol/partidos-sync";
 import {
   createTangolSqlRepo,
   readExportRows,
@@ -118,7 +118,7 @@ function agencyTrips(): AgencyTripPlace[] {
   const onRaw = archivo
     ? async (op: TangolReadOp, params: Record<string, unknown>, body: unknown) => {
         // REQ-10528: el detalle aún no se archiva en R2 (TangolOperation no lo conoce); se lee y se usa, sin copia.
-        if (op === "getTourDetailsList" || op === "getAvailableGamesAndTickets") return; // REQ-11172: igual con los partidos
+        if (op === "getTourDetailsList" || op === "getAvailableGamesAndTickets" || op === "getWebPartidosDispo") return; // REQ-11172: igual con los partidos
         const r = await archiveTangolResponse(archivo.archive, {
           operation: op,
           body,
@@ -206,6 +206,8 @@ function agencyTrips(): AgencyTripPlace[] {
     );
     const partidos = await runPartidosStep({ api, repo, ciudadesConTangol, now: new Date(), ensayo: !(escribir && partidosSync) });
     console.log(formatPartidosReport(partidos));
+    const diag = formatDiagnosticoPartidos(partidos); // REQ-11172: por qué no se ofrecen las entradas (sin precios)
+    if (diag) console.log(diag);
     if (partidos.error) console.log(`::warning::${formatPartidosReport(partidos)}`);
     if (partidos.ocultarSql) partidosSql = `\n-- REQ-11172: partidos que Tangol ya no ofrece (se ocultan, no se borran)\n${partidos.ocultarSql}\n`;
     writeFileSync(join(salida, "partidos.json"), JSON.stringify({ ...partidos, ocultarSql: partidos.ocultarSql ? "sí" : null }, null, 2));
