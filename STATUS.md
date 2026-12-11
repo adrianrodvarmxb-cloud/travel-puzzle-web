@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 20:45 UTC (14:45 CDMX): constructora (Fable). **REQ-11163 (ola 10):** «Agregar a mi viaje» conectado en la ficha (tour y viaje): pide fecha y personas y guarda en el carrito en servidor sin mandar precio. Tras CART_ADD_ENABLED (apagada). Falta PR 4: lista por día en /arma-tu-viaje.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11163 | «Agregar a mi viaje» de la ficha al carrito en servidor | NUEVO | `src/cart/lib/add-request.ts`, `src/components/ficha/panel/AddToTripForm.tsx`, `src/components/ficha/FichaPanel.tsx` | `src/cart/lib/add-request.test.ts`, `src/components/ficha/panel/panel.test.ts` | EN CURSO (PR 4 pendiente) |
+
 Actualizado: 11 dic 2026, 07:10 UTC (11 dic 01:10 CDMX): hilo «Poner primero las experiencias con costo». **REQ-11218:** en todas las listas (/tours, búsqueda, autocompletado, carruseles del inicio, «Otras experiencias» y búsqueda de Mila) primero lo con costo, luego FREETOUR con costo y al final los free tours, en toda la lista y no solo por ciudad. **REQ-11219:** prompts del blog y de guías destacan primero experiencias con costo.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
