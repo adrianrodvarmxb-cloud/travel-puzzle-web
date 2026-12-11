@@ -9,6 +9,7 @@ import { AppProviders } from "@/components/providers/AppProviders";
 // REQ-10869: el servidor elige el diccionario; el navegador solo recibe el del idioma de la URL.
 import { translations } from "@/lib/translations";
 import { SITE_META, OG_IMAGES } from "@/seo/lib/meta";
+import { TITLE_TEMPLATE } from "@/seo/lib/titles";
 import { AffiliateDrive } from "@/components/affiliates/AffiliateDrive";
 import { driveConfig } from "@/affiliates/lib/drive";
 import { FeatureFlagsProvider } from "@/components/providers/FeatureFlags";
@@ -90,7 +91,7 @@ const jetbrainsMono = localFont({
 // Vista previa al compartir (WhatsApp, Facebook, LinkedIn, X) e íconos: ver src/seo/lib/meta.ts
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "https://travelpuzzle.com.mx"),
-  title: { default: SITE_META.title, template: `%s · ${SITE_META.name}` },
+  title: { default: SITE_META.title, template: TITLE_TEMPLATE /* REQ-11273: «Sección | Travel Puzzle» (LEGACY_TITLE_TEMPLATE = «·») */ },
   description: SITE_META.description,
   applicationName: SITE_META.name,
   openGraph: {
