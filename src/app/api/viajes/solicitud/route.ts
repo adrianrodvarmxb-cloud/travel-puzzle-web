@@ -21,9 +21,9 @@ export async function POST(request: Request) {
     const who = await sessionIdentity(parsed.data.email);
     if (!who.ok) return NextResponse.json({ error: 'Entra a tu cuenta para enviar la solicitud.', code: 'login_required' }, { status: 401 });
     parsed.data.email = who.email;
-    // REQ-11226: los adicionales elegidos solo cuentan con TRIP_ADDONS_PICK_ENABLED ("preview" = solo en workers.dev).
+    // REQ-11226: los adicionales elegidos solo cuentan con FICHA_ADDONS_ENABLED ("panel"/"panel-preview").
     const host = request.headers.get('host') ?? new URL(request.url).host;
-    const deps = { ...(await requestDeps()), addonsEnabled: addonsPickOn(process.env.TRIP_ADDONS_PICK_ENABLED, host) };
+    const deps = { ...(await requestDeps()), addonsEnabled: addonsPickOn(process.env.FICHA_ADDONS_ENABLED, host) };
     const r = await submitRequest(parsed.data, deps);
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: 409 });
     // REQ-3482: con STRIPE_HOLD_ENABLED la solicitud sigue al checkout con la tarjeta en retención; apagada, todo igual que hoy.

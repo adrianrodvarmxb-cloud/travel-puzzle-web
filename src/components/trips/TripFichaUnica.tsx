@@ -104,8 +104,8 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
     // Mismo marcado que la ficha de hoy (REQ-576/577/581).
     const ld = tripFichaLd({ data, path, lang, env });
     // REQ-10863: calendario con precio por día, tras TRIP_CALENDAR_ENABLED; sin un solo día, null (nunca un calendario vacío).
-    // REQ-11226 / REQ-11228: con TRIP_ADDONS_PICK_ENABLED, puntito en los días con recargo o adicional especial y adicionales en el panel.
-    const conAdicionales = addonsPickOn(env.TRIP_ADDONS_PICK_ENABLED, h.get('host'));
+    // REQ-11226 / REQ-11228: con FICHA_ADDONS_ENABLED ("panel"/"panel-preview"), puntito en los días con recargo o adicional especial y adicionales en el panel.
+    const conAdicionales = addonsPickOn(env.FICHA_ADDONS_ENABLED, h.get('host'));
     const calendario = isTripCalendarEnabled(env.TRIP_CALENDAR_ENABLED)
         ? (() => {
             const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 });
@@ -127,7 +127,7 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
         options: trip.options.map((o) => ({ ...o, name: L(`options.${o.id}.name`, o.name) })), availability: trip.availability,
         minNoticeHours: trip.minNoticeHours, hotelPickup: trip.hotelPickup, policy,
         policyItems: cancel, policyTitle: c.cancellation, closeLabel: 'OK', bookTitle: steps.formTitle, bookNote: steps.formNote, prellenado,
-        // REQ-11223 / REQ-11226: los adicionales del proveedor se eligen en el panel solo con TRIP_ADDONS_PICK_ENABLED.
+        // REQ-11223 / REQ-11226: los adicionales del proveedor se eligen en el panel solo con FICHA_ADDONS_ENABLED ("panel"/"panel-preview").
         ...(conAdicionales && trip.extras.length > 0
             ? { addons: { extras: trip.extras, durationDays: trip.durationDays, texts: trip.extras.map((x, i) => ({ name: L(`extras.${i}.name`, x.name), condition: x.condition ? L(`extras.${i}.condition`, x.condition) : null })) } }
             : {}),

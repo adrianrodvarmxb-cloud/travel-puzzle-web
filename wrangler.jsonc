@@ -148,13 +148,13 @@
     // adicionales de los 7 proveedores de carga manual (REQ-11171: 6 archivos, 101 viajes, 0 diferencias) con obligatorio,
     // condición, «A consultar» y «Desde» (REQ-10913, REQ-11169). Tangol sigue sin traslado como adicional hasta que el sync
     // guarde su tarifa (sin precio no sale nada). Solo con el OK visual del PO. Regreso: "false" (no toca datos).
-    "FICHA_ADDONS_ENABLED": "true",
-    // REQ-11226 (11-12-2026, hilo «Enriquecer calendario y Arma tu viaje con adicionales»; REQ-10936): en el panel de
-    // reserva del viaje se marcan los adicionales opcionales del proveedor (precio público); los elegidos con precio suman
-    // al estimado Y A LA RETENCIÓN EN TARJETA (STRIPE_HOLD_ENABLED), los «a consultar» se piden sin sumar y los
-    // obligatorios salen como «Puede aplicar». "preview" = solo en *.workers.dev (humo y OK visual del PO). "true" solo
-    // con el OK del PO (cambia el monto que se retiene). Regreso: "false" (no toca datos).
-    "TRIP_ADDONS_PICK_ENABLED": "preview",
+    // REQ-11226 (11-12-2026, hilo «Enriquecer calendario y Arma tu viaje con adicionales»; REQ-10936). Sin variable nueva:
+    // el Worker llegó al tope de 128 variables de texto de Cloudflare (error 10055 en el humo de #1085). Valores:
+    // "true" = solo la ficha (como hasta hoy); "panel-preview" = además, en *.workers.dev, el panel con adicionales
+    // elegibles, el puntito del calendario y Arma tu viaje tras la solicitud; "panel" = eso mismo en producción. Con
+    // "panel", lo elegido con precio suma al estimado Y A LA RETENCIÓN EN TARJETA: solo con el OK del PO.
+    // Regreso del panel: "true" (la ficha sigue igual; no toca datos).
+    "FICHA_ADDONS_ENABLED": "panel-preview",
     // REQ-10889 (26-11-2026, constructora Fable; decisión del PO REQ-10888 «Solo las del proveedor»): el bloque 21 de un viaje
     // de agencia muestra solo las garantías del proveedor (de su expediente) en vez del §L «circuito» con PROFECO.
     // Encendida el 1-12-2026 (REQ-10968, orden del PO: garantías sin Contrato de Adhesión, «publícalo ya»; el PO revisa el

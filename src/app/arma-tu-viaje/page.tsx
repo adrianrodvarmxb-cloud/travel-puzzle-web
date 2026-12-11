@@ -68,8 +68,8 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
         },
     });
     // REQ-11227 (opción B del PO): sin reserva de free tour, la pieza puede ser el viaje de agencia recién solicitado
-    // (?viaje=&fecha=&adultos=&ninos=&folio=), con TRIP_ADDONS_PICK_ENABLED. Si algo falla, la página sigue como hoy.
-    const tripQ = !piece && addonsPickOn(env.TRIP_ADDONS_PICK_ENABLED, (await headers()).get('host')) ? parseTripPieceQuery(sp) : null;
+    // (?viaje=&fecha=&adultos=&ninos=&folio=), con FICHA_ADDONS_ENABLED ("panel"/"panel-preview"). Si algo falla, la página sigue como hoy.
+    const tripQ = !piece && addonsPickOn(env.FICHA_ADDONS_ENABLED, (await headers()).get('host')) ? parseTripPieceQuery(sp) : null;
     const viaje: (TripPieceResult & { currency: 'MXN' | 'USD' | 'EUR'; folio: string | null }) | null = tripQ
         ? await createTripRepo(getPrisma()).findById(tripQ.tripId)
             .then((t) => {

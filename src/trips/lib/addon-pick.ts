@@ -85,13 +85,15 @@ export function addonsFromNotes(notes: string | null | undefined): string | null
 }
 
 /**
- * Bandera `TRIP_ADDONS_PICK_ENABLED` (REQ-11226): "false" = el panel como hoy; "preview" = solo en `*.workers.dev` y
- * localhost (humo y OK visual del PO); "true" = producción. Encendida, lo elegido suma al estimado y a la retención.
+ * REQ-11226: se lee de `FICHA_ADDONS_ENABLED` (no es una variable nueva: el Worker llegó al tope de 128 variables de
+ * texto de Cloudflare, error 10055). "true" = solo la ficha, como hasta hoy (panel, calendario y Arma tu viaje como
+ * hoy); "panel-preview" = además panel, puntito y Arma tu viaje solo en `*.workers.dev` y localhost (humo y OK visual);
+ * "panel" = además en producción. Encendido, lo elegido suma al estimado y a la retención en tarjeta.
  */
 // REQ-11226
 export function addonsPickOn(value: string | undefined | null, host: string | null | undefined): boolean {
   const v = (value ?? "").trim().toLowerCase();
-  if (v === "true") return true;
-  if (v === "preview") return isPreviewHost(host);
+  if (v === "panel") return true;
+  if (v === "panel-preview") return isPreviewHost(host);
   return false;
 }

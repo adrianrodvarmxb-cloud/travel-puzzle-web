@@ -38,7 +38,7 @@ interface Props {
     fechaElegida?: string | null;
     /** REQ-11147: avisa cuando la persona cambia la fecha en el campo, para marcarla en el calendario. Opcional. */
     onFechaCambia?: (fecha: string) => void;
-    /** REQ-11223: adicionales del proveedor (precio público) y sus textos traducidos; solo llegan con TRIP_ADDONS_PICK_ENABLED. */
+    /** REQ-11223: adicionales del proveedor (precio público) y sus textos traducidos; solo llegan con FICHA_ADDONS_ENABLED ("panel"/"panel-preview"). */
     addons?: { extras: unknown; texts: AddonTexts[]; durationDays?: number | null };
 }
 

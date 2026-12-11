@@ -48,11 +48,11 @@ describe("addon-pick (panel de reserva con adicionales)", () => {
     expect(addonsFromNotes(null)).toBeNull();
   });
 
-  it("REQ-11226: bandera apagada por omisión; «preview» solo en workers.dev y localhost", () => {
+  it("REQ-11226: FICHA_ADDONS_ENABLED «true» deja el panel como hoy; «panel-preview» solo en workers.dev y localhost; «panel» en producción", () => {
     expect(addonsPickOn(undefined, "travelpuzzle.com.mx")).toBe(false);
-    expect(addonsPickOn("false", "localhost")).toBe(false);
-    expect(addonsPickOn("preview", "travelpuzzle.com.mx")).toBe(false);
-    expect(addonsPickOn("preview", "pr-1-travel-puzzle-web.x.workers.dev")).toBe(true);
-    expect(addonsPickOn(" TRUE ", "travelpuzzle.com.mx")).toBe(true);
+    expect(addonsPickOn("true", "localhost")).toBe(false);
+    expect(addonsPickOn("panel-preview", "travelpuzzle.com.mx")).toBe(false);
+    expect(addonsPickOn("panel-preview", "pr-1-travel-puzzle-web.x.workers.dev")).toBe(true);
+    expect(addonsPickOn(" PANEL ", "travelpuzzle.com.mx")).toBe(true);
   });
 });

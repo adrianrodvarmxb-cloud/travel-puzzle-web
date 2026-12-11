@@ -24,7 +24,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
     const c = tripCopy(await getRouteLanguage());
     // REQ-11227 (opción B del PO): tras solicitar un viaje de agencia, «Arma tu viaje» con sus adicionales y complementos.
     const env = process.env as Record<string, string | undefined>;
-    const pieza = cartFlags(env).enabled && addonsPickOn(env.TRIP_ADDONS_PICK_ENABLED, (await headers()).get('host')) ? parseTripPieceQuery({ ...q, folio: folio ?? undefined }) : null;
+    const pieza = cartFlags(env).enabled && addonsPickOn(env.FICHA_ADDONS_ENABLED, (await headers()).get('host')) ? parseTripPieceQuery({ ...q, folio: folio ?? undefined }) : null;
     const arma = pieza ? tripPieceHref(pieza) : null;
     const wa = process.env.WHATSAPP_NUMBER ? `https://wa.me/${process.env.WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola Travel Puzzle, mi folio es ${folio ?? ''}.`)}` : null;
     return (

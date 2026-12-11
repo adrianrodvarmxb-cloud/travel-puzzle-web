@@ -18,7 +18,7 @@ type Mail = { to: string; subject: string; html: string; text: string };
 
 export interface RequestDeps {
   now: Date; random: () => string; siteUrl: string; whatsapp?: string;
-  /** REQ-11226: TRIP_ADDONS_PICK_ENABLED ya resuelta para esta petición; apagada, los adicionales elegidos se ignoran. */
+  /** REQ-11226: FICHA_ADDONS_ENABLED ("panel"/"panel-preview") ya resuelta para esta petición; apagada, los adicionales elegidos se ignoran. */
   addonsEnabled?: boolean;
   /** Solo viajes publicados. */
   findTrip(id: string): Promise<PublicTrip | null>;
