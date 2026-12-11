@@ -1,9 +1,13 @@
 /** I/O de las páginas institucionales para sitemap y llms.txt (lee process.env y el registro del blog). */
 import { sitePagesFromEnv, PAGE_PATHS, pageLabel, type SitePageKey } from "./lib/pages";
-import { sitePagesUrls } from "./lib/sitemap";
+import { hubPagesUrls, pagesWithLocales, sitePagesUrls } from "./lib/sitemap";
 import { blogEnv, loadPosts } from "@/blog/load";
-import { blogSitemapUrls, blogLlmsEntries } from "@/blog/lib/seo";
-import { guidesSitemapUrls } from "@/destinations/lib/guias-index";
+import { blogSitemapUrls, blogLlmsEntries, blogSitemapLangs } from "@/blog/lib/seo";
+import { guidesSitemapUrls, guidesLangs, GUIDES_PATH } from "@/destinations/lib/guias-index";
+import { LOCALES } from "@/i18n/lib/locales";
+import { localeUrlsEnabled } from "@/i18n/lib/flags";
+import type { UrlEntry } from "@/seo/lib/sitemaps";
+import type { SupportedLanguage } from "@/types";
 import { loadGuides } from "@/destinations/guias";
 import { isPrimeraPiezaEnabled } from "@/tours/lib/menu";
 
@@ -17,6 +21,27 @@ export function sitePagesSitemap() {
   // REQ-3334: el índice de guías de ciudad, cuando /destinos está encendido.
   const guias = isPrimeraPiezaEnabled(e.PRIMERA_PIEZA_ENABLED) ? guidesSitemapUrls(loadGuides(), site()) : [];
   return [...sitePagesUrls(sitePagesFromEnv(e), blog, site()), ...guias];
+}
+
+/**
+ * REQ-11272: sitemap-paginas.xml completo: home y /tours (lastmod = último cambio real del catálogo, o sin fecha),
+ * institucionales, blog y /guias. Con LOCALE_URLS_ENABLED, lo que existe en inglés sale con hreflang es/en/x-default
+ * con los mismos idiomas que su metadata (home y /tours: hubAlternates; blog: blogLangs/postLangs; /guias: guidesLangs).
+ */
+// REQ-11272
+export function sitePagesSitemapEntries(o: { catalogLastmod: string | null }): UrlEntry[] {
+  const e = env();
+  const posts = blogEnv(e).enabled ? loadPosts() : [];
+  const guides = isPrimeraPiezaEnabled(e.PRIMERA_PIEZA_ENABLED) ? loadGuides() : [];
+  const base = [...hubPagesUrls(site(), o.catalogLastmod), ...sitePagesUrls(sitePagesFromEnv(e), blogSitemapUrls(posts, site()), site()), ...guidesSitemapUrls(guides, site())];
+  if (!localeUrlsEnabled(e)) return base;
+  const langs: Record<string, readonly SupportedLanguage[]> = {
+    "/": LOCALES,
+    "/tours": LOCALES,
+    ...(sitePagesFromEnv(e).blog ? blogSitemapLangs(posts) : {}),
+    ...(guides.length ? { [GUIDES_PATH]: guidesLangs(guides) } : {}),
+  };
+  return pagesWithLocales(base, site(), (p) => langs[p]);
 }
 
 /** REQ-276: páginas para llms.txt (el blog solo si tiene publicados). */

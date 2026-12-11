@@ -2045,3 +2045,4 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-11190 | Voucher y correo: «Reserva con Travel Puzzle · Operado por X» (validación del abogado) | NUEVO (PO 11-12) | — | — | REEMPLAZADO (PO: dejar el del abogado; rige REQ-11133) |
 | REQ-11191 | Voucher: contacto Travel Puzzle y teléfono de emergencia del operador | NUEVO (PO 11-12) | — | — | CUMPLIDO |
 | REQ-11244 | Pie: «Hablar con Mila» primero en Ayuda (reemplaza REQ-3431) | NUEVO (PO 11-12) | src/layout/lib/nav-model.ts | src/layout/lib/nav-model.test.ts | EN CURSO |
+| REQ-11272 | Sitemaps: home y /tours en sitemap-paginas.xml con lastmod real, hreflang es/en en páginas con versión en inglés y ningún <loc> repetido entre sitemaps | NUEVO (PO 11-12) | src/seo/lib/sitemaps.ts, src/site/lib/sitemap.ts, src/blog/lib/seo.ts, src/site/server.ts, src/destinations/sitemaps.ts, src/app/sitemap-paginas.xml/route.ts | src/seo/lib/sitemaps-req-11272.test.ts | CUMPLIDO |
