@@ -316,7 +316,7 @@ export function buildBookingConfirmationEmail(d: BookingEmailData) {
     [t.language, orTbc(tourLang)],
     [t.people, people],
     [t.meeting, orTbc(d.meetingPoint)],
-    ...(d.destinationAssistance ?? []), // REQ-10798
+    ...(d.destinationAssistance ?? []).filter(([k, v]) => k.trim() && v.trim()), // REQ-10798: sin filas vacías
   ];
   const v = d.variant && d.variant !== "confirmation" ? t.variants[d.variant] : null;
   const badge = v?.badge ?? t.badge, hero = v?.hero ?? t.hero;

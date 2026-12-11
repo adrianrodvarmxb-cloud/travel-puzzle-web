@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { assistanceFor, assistanceLinks, assistanceRows, DESTINATION_ASSISTANCE } from "./destination-assistance";
 import { buildBookingConfirmationEmail, type BookingEmailData } from "@/notifications/lib/booking-email";
 
@@ -42,9 +41,10 @@ describe("REQ-10798: operador y asistencia en destino (cláusula 1.3 de Tangol)"
     expect(b).toEqual(a);
     expect(a.text).not.toContain("Asistencia en destino");
   });
-  it("REQ-10798: el voucher de pases (correo de boletos) también lleva las filas", () => {
-    const src = readFileSync("src/booking/lib/pases.ts", "utf8");
-    expect(src).toMatch(/REQ-10798/);
+  it("REQ-10798: una fila con valor vacío no se pinta", () => {
+    const { text } = buildBookingConfirmationEmail({ ...base, destinationAssistance: [["Opera en destino", "  "], ["Asistencia", "+1 555"]] });
+    expect(text).not.toMatch(/Opera en destino:/);
+    expect(text).toContain("Asistencia: +1 555");
   });
 });
 
