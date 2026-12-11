@@ -84,6 +84,7 @@ export function tripFichaInput(s: TripFichaSource, o: TripFichaOptions): TripInp
     agencyName: s.agencyName,
     // REQ-10870: la misma duración que lleva el marcado de la ficha (`durationLabel`, REQ-576): paridad entre lo que se ve y lo que leen los bots.
     durationText: durationLabel(t, tripCopy(o.lang)),
+    visaInfo: localized(tr, o.lang, "visaInfo", (t as { visaInfo?: string }).visaInfo ?? "") || null, // REQ-10907
   };
 }
 
