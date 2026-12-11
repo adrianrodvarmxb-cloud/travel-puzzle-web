@@ -1,5 +1,6 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 00:20 UTC (10 dic 18:20 CDMX): hilo «Acelerar fotos de Tangol en Cloudflare» (Opus). **Ola 15, REQ-11167 CUMPLIDO:** bandera `TANGOL_IMAGE_TRANSFORMS_ENABLED` encendida; las fotos de Tangol salen por `/cdn-cgi/image/` (Cloudflare acepta *.tangol.com; foto de prueba 205 KB JPG → 30 KB AVIF). Matriz: | REQ-11167 | fotos de Tangol por Transformations | NUEVO | `src/perf/lib/image.ts` | `src/perf/lib/image.test.ts` | CUMPLIDO |
 Actualizado: 10 dic 2026, 18:15 UTC (12:15 CDMX): hilo «Acelerar fotos de Tangol en Cloudflare» (Opus). **Ola 15, REQ-11167:** las fotos de Tangol (`www.tangol.com/Fotos/`) pueden pasar por Cloudflare Image Transformations, tras la bandera `TANGOL_IMAGE_TRANSFORMS_ENABLED` (apagada hasta que Cloudflare acepte el origen; hoy da 9401). Matriz: | REQ-11167 | fotos de Tangol por Transformations | NUEVO | `src/perf/lib/image.ts` | `src/perf/lib/image.test.ts` | EN CURSO |
 Actualizado: 10 dic 2026, 23:20 UTC (17:20 CDMX): hilo «Deshacer cambios del agente de Consulta Legal». **REQ-11186:** regla de carrito por proveedor (`src/cart/lib/combinable.ts`): Extime (cláusula 1.7) no comparte carrito con otros proveedores, en el carrito en servidor (`addLine`) y en las sugerencias de «Arma tu viaje»; los demás siguen igual.
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { imgLoading, transformedSrc, transformedSrcSet, heroSlidesToMount, IMAGE_TRANSFORMS_ENABLED, TRANSFORM_ZONE, TANGOL_IMAGE_ORIGIN, remoteOrigins } from './image';
+import { imgLoading, transformedSrc, transformedSrcSet, heroSlidesToMount, IMAGE_TRANSFORMS_ENABLED, TRANSFORM_ZONE, TANGOL_IMAGE_ORIGIN, TANGOL_IMAGE_TRANSFORMS_ENABLED, remoteOrigins } from './image';
 import { PROVIDER_IMAGE_ORIGIN } from '@/freetour/lib/image-origin';
 
 describe('REQ-1564: carga de imágenes (lógica pura)', () => {
@@ -85,6 +85,11 @@ describe('REQ-11167: fotos de Tangol por Cloudflare Image Transformations (tras 
     expect(remoteOrigins(true)).toContain(TANGOL_IMAGE_ORIGIN);
     expect(transformedSrc(foto, 480, true, true)).toBe(`${TRANSFORM_ZONE}/cdn-cgi/image/width=480,quality=75,format=auto,fit=scale-down/${foto}`);
     expect(transformedSrcSet(foto, [320, 640], true, true)).toContain('/cdn-cgi/image/width=320');
+  });
+
+  it('REQ-11167: la bandera está encendida (Cloudflare acepta *.tangol.com desde el 10-12-2026)', () => {
+    expect(TANGOL_IMAGE_TRANSFORMS_ENABLED).toBe(true);
+    expect(transformedSrc(foto, 640)).toContain('/cdn-cgi/image/width=640');
   });
 
   it('REQ-11167: otras rutas de tangol.com no se transforman', () => {
