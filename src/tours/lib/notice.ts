@@ -4,6 +4,9 @@
  */
 import { formatMoney, toMXN, type FxRates } from "@/trips/lib/money";
 
+/** REQ-11250 (PO, 11-12-2026): no hay «experiencias gratis»; el concepto es «Free tour», igual en todos los idiomas, con su explicación. */
+export const FREE_TOUR_LABEL = "Free tour";
+
 export const BASE_FREE_NOTICE: Record<"es" | "en", string> = {
   es: "Reservar es gratis; al final le das al guía lo que consideres justo. Cancelación gratis en cualquier momento.",
   en: "Booking is free; at the end you give the guide what you think is fair. Free cancellation at any time.",

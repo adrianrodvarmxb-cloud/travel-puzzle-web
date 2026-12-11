@@ -1,5 +1,10 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 21:50 UTC (15:50 CDMX): hilo «Poner primero las experiencias con costo». **REQ-11250:** no hay «experiencias gratis»: en todos los canales un free tour se nombra «Free tour» con su explicación; «Gratis» como precio se quitó de la lista de ciudad, «Otras experiencias», la ficha, la vista de Mila y el precio local.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11250 | «Free tour» con su explicación, nunca «Gratis» | NUEVO | `src/tours/lib/notice.ts`, `src/tours/lib/price-label.ts`, `src/components/destinations/DestinationTourCard.tsx`, `src/ficha/lib/others-input.ts`, `src/ficha/lib/readers/common.ts`, `src/ficha/lib/local-price.ts`, `docs/blog/agente-diario.md`, `docs/guias/agente-guias.md` | `free-tour-concepto.test.ts`, `agente-guias-costo-doc.test.ts` | CUMPLIDO en código |
 Actualizado: 11 dic 2026, 06:50 UTC (00:50 CDMX): hilo «Habilitar publicación automática en LinkedIn». **REQ-11217:** LinkedIn puede publicar en el perfil personal del PO (producto «Share on LinkedIn», `w_member_social`) cuando no hay `LINKEDIN_ORG_ID`; el autor sale de `/v2/userinfo` o, sin OpenID, de `/v2/me` (`r_basicprofile`). Aviso en el issue «Redes del día» desde el día 50 del token (`LINKEDIN_TOKEN_FECHA`). `SOCIAL_LINKEDIN_ENABLED` sigue en "false": falta el token del PO y su OK.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
