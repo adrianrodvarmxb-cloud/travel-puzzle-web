@@ -6,15 +6,20 @@ import { buildRequestCustomerEmail, buildRequestTeamEmail } from "./lib/request-
 import { formatMoney } from "./lib/money";
 import type { RequestInput } from "./schemas/request";
 import type { TripOption } from "./lib/pricing";
+import { addonChoices, addonsLine, addonsTotal, pickedAddons, ADDONS_NOTE_PREFIX } from "./lib/addon-pick";
 
 interface PublicTrip {
   id: string; code: string; titleEs: string; kind: string; currency: "MXN" | "USD" | "EUR"; minNoticeHours: number; path: string;
   options: TripOption[]; availability: DayAvailability & { slots: { time: string; capacity: number | null }[] };
+  /** REQ-11224: adicionales del proveedor (precio público). */
+  extras?: unknown;
 }
 type Mail = { to: string; subject: string; html: string; text: string };
 
 export interface RequestDeps {
   now: Date; random: () => string; siteUrl: string; whatsapp?: string;
+  /** REQ-11226: FICHA_ADDONS_ENABLED ("panel"/"panel-preview") ya resuelta para esta petición; apagada, los adicionales elegidos se ignoran. */
+  addonsEnabled?: boolean;
   /** Solo viajes publicados. */
   findTrip(id: string): Promise<PublicTrip | null>;
   save(row: Record<string, unknown>): Promise<void>;
@@ -31,6 +36,7 @@ export async function submitRequest(r: RequestInput, d: RequestDeps): Promise<{ 
 
   let option: TripOption | null = null;
   let est: number | null = null;
+  let picked: ReturnType<typeof pickedAddons> = [];
   let when: string;
   if (r.kind === "reserva") {
     if (!isDateOpen(r.date, trip.availability, trip.minNoticeHours, d.now)) return { ok: false, error: "Esa fecha no está disponible. Elige otra." };
@@ -42,12 +48,19 @@ export async function submitRequest(r: RequestInput, d: RequestDeps): Promise<{ 
       return { ok: false, error: `Los niños de esta opción son de ${option.childAgeMin} a ${option.childAgeMax} años; los mayores cuentan como adultos.` };
     }
     est = estimateFor(option, r, r.date, trip.availability); // REQ-3454
+    // REQ-11224: los adicionales elegidos (solo con la bandera) se validan contra el viaje y suman al estimado con su precio público.
+    if (d.addonsEnabled && r.addonIds.length) {
+      picked = pickedAddons(addonChoices(trip.extras, { date: r.date }).choices, r.addonIds);
+      if (est !== null) est += addonsTotal(picked, r);
+    }
     when = r.time ? `${r.date} · ${r.time}` : r.date;
   } else {
     when = `${r.startDate} → ${r.endDate} · ${r.serviceType === "private" ? "Privado" : "En grupo"}`;
   }
 
   const ref = requestRef(d.now, d.random());
+  // REQ-11225: la línea de adicionales va a las notas internas (el equipo la ve en el panel; Mila lee solo esa línea).
+  const addons = picked.length ? addonsLine(picked, (n) => formatMoney(n, trip.currency, "es")) : null;
   await d.save({
     ref, tripId: trip.id, tripCode: trip.code, tripTitle: trip.titleEs, kind: r.kind, status: "new",
     date: r.kind === "reserva" ? r.date : r.startDate, endDate: r.kind === "personalizado" ? r.endDate : null, time: r.kind === "reserva" ? r.time : "",
@@ -55,12 +68,13 @@ export async function submitRequest(r: RequestInput, d: RequestDeps): Promise<{ 
     adults: r.adults, children: r.children, infants: r.infants, childAges: r.childAges,
     firstName: r.firstName, lastName: r.lastName, email: r.email, phone: r.phone, hotel: r.hotel, comments: r.comments, language: r.language,
     estimate: est, currency: trip.currency, consent: true,
+    ...(addons ? { notes: `${ADDONS_NOTE_PREFIX}${addons}` } : {}),
   });
 
   const site = d.siteUrl.replace(/\/+$/, "");
   const summary = {
     ref, tripTitle: trip.titleEs, tripCode: trip.code, tripUrl: `${site}${trip.path}`, kind: r.kind, when, option: option?.name ?? null, pax: paxText(r),
-    estimate: est !== null ? formatMoney(est, trip.currency, r.language) : null, name: `${r.firstName} ${r.lastName}`, email: r.email, phone: r.phone,
+    estimate: est !== null ? formatMoney(est, trip.currency, r.language) : null, addons, name: `${r.firstName} ${r.lastName}`, email: r.email, phone: r.phone,
     hotel: r.hotel, comments: r.comments, logoUrl: `${site}/brand/logo-tp-oscuro.png`, whatsapp: d.whatsapp, adminUrl: `${site}/admin/solicitudes`,
   };
   // Los correos nunca tumban la solicitud (ya quedó guardada).
