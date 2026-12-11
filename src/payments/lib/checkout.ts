@@ -1,5 +1,5 @@
 /** Cobro con Stripe Checkout (gates A, B1, C1 — docs/gates-stripe-2026-11.md). Puro. */
-import type { FxRates } from "@/trips/lib/money";
+import { finalMXN, type FxRates } from "@/trips/lib/money";
 
 export type PayCurrency = "MXN" | "USD" | "EUR";
 export type PaymentKind = "anticipo" | "liquidacion" | "total";
@@ -27,7 +27,7 @@ export function chargeAmount(amount: number, currency: PayCurrency, rates: FxRat
   } else {
     if (!rates) return null;
     fxRate = rates[currency];
-    const pesos = Math.ceil(Number((amount * fxRate * (1 + cushionPct / 100)).toFixed(6)));
+    const pesos = finalMXN(amount, currency, rates, cushionPct) as number; // REQ-11211: la misma fórmula que ve el cliente
     centavos = pesos * 100;
   }
   if (centavos < MIN_CENTAVOS) return null;

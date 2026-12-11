@@ -36,8 +36,8 @@ describe("page-views: las props de los 21 bloques y el panel desde el modelo (ol
     const on = fichaViews(input({ f, flags: { ...flags, localCurrency: true } }));
     expect(on.opciones?.cards.map((c) => c.priceLabel)).toEqual(["USD $120 por persona", "USD $98 por persona"]);
     expect(on.opciones?.cards.map((c) => c.localUrl)).toEqual([
-      "/api/precio-local?amount=120&currency=USD&per=person&lang=es",
-      "/api/precio-local?amount=98&currency=USD&per=person&lang=es",
+      "/api/precio-local?amount=120&currency=USD&per=person&lang=es&cobro=stripe", // REQ-11211
+      "/api/precio-local?amount=98&currency=USD&per=person&lang=es&cobro=stripe",
     ]);
   });
 
@@ -51,7 +51,7 @@ describe("page-views: las props de los 21 bloques y el panel desde el modelo (ol
     const off = fichaViews(input({ f }));
     expect(off.opciones?.addons).toEqual([]);
     const on = fichaViews(input({ f, flags: { ...flags, addons: true, localCurrency: true }, today: "2026-11-26" }));
-    expect(on.opciones?.addons?.map((a) => [a.id, a.priceLabel, a.localUrl])).toEqual([["ind", "USD $250 por persona", "/api/precio-local?amount=250&currency=USD&per=person&lang=es"]]);
+    expect(on.opciones?.addons?.map((a) => [a.id, a.priceLabel, a.localUrl])).toEqual([["ind", "USD $250 por persona", "/api/precio-local?amount=250&currency=USD&per=person&lang=es&cobro=stripe"]]);
     expect(JSON.stringify(on.opciones)).not.toMatch(/net|markup|commission/i);
   });
 

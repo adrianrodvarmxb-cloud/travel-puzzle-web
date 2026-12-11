@@ -66,7 +66,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
         }
         // REQ-170: con PRIMERA_PIEZA_ENABLED, EUR con MXN aproximado (calculado aquí, idioma fijo; INC-001).
         const rates = primeraPiezaOn() && props.initialTour && props.initialTour.price > 0 ? await loadFx().catch(() => null) : null;
-        const priceLabel = primeraPiezaOn() && props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language) : null;
+        const priceLabel = primeraPiezaOn() && props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language, { providerId: (props.initialTourData as { providerId?: string | null } | null | undefined)?.providerId }) : null;
         // REQ-1101 (D07): el mismo pie del home que el resto del sitio.
         return (
             <>

@@ -90,7 +90,7 @@ const timeInName = (name: string): string | null => {
 };
 
 // REQ-10830 REQ-10879 REQ-10997
-export function optionCards(options: FichaOption[], lang: FichaLang, opts: { localCurrency?: boolean } = {}): OptionCard[] {
+export function optionCards(options: FichaOption[], lang: FichaLang, opts: { localCurrency?: boolean; /** REQ-11211 */ cobroStripe?: boolean } = {}): OptionCard[] {
   if (options.length <= 1) return [];
   const c = OPTION_COPY[lang] ?? OPTION_COPY.es;
   const cards: OptionCard[] = options
@@ -100,7 +100,7 @@ export function optionCards(options: FichaOption[], lang: FichaLang, opts: { loc
       name: o.name.trim(),
       startTimes: o.startTime?.trim() ? [o.startTime.trim()] : timeInName(o.name) ? [timeInName(o.name) as string] : [], // REQ-11085
       priceLabel: o.price && o.price.amount > 0 ? `${formatAmount(o.price.amount, o.price.currency, lang)} ${c.per[o.price.per]}` : null,
-      localUrl: opts.localCurrency && o.price && o.price.amount > 0 ? localPriceUrl(o.price, lang) : null, // REQ-10879
+      localUrl: opts.localCurrency && o.price && o.price.amount > 0 ? localPriceUrl(o.price, lang, { cobroStripe: opts.cobroStripe }) : null, // REQ-10879, REQ-11211
       transfer: o.transferIncluded === null ? null : o.transferIncluded ? c.withTransfer : c.withoutTransfer,
       startTime: o.startTime?.trim() || timeInName(o.name),
     }));

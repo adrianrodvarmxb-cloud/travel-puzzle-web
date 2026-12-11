@@ -34,7 +34,7 @@ describe("Experiencias cercanas para la tarjeta de tour (REQ-320…322)", () => 
     expect(r.items[0]).toMatchObject({ title: "City Tour en Cusco", image: "https://img/iw-cusco-city.jpg", path: "/viajes/x/iw-cusco-city", operator: "Inca World Peru", multiDay: false });
     expect(r.items[2].multiDay).toBe(true);
     // precio en su moneda con los pesos aproximados (REQ-112), calculado en el servidor
-    expect(r.items[1].price).toBe("Desde USD $35 (aprox. MXN $648)");
+    expect(r.items[1].price).toBe("Desde MXN $667"); // REQ-11211: viaje de agencia, pesos finales con el 3 %
   });
 
   it("REQ-320: Londres → Big Bus (misma ciudad), nunca el free tour de FREETOUR", () => {

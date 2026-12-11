@@ -5,6 +5,7 @@
 import { getD1, getPrisma } from "@/lib/prisma";
 import { sendEmail } from "@/notifications/resend";
 import { loadFx } from "@/trips/public-load";
+import { fxCushionPct } from "@/trips/lib/money";
 import { createStripeClient } from "@/payments/stripe-client";
 import { isStripeEnabled } from "@/payments/lib/checkout";
 import { requestRef } from "@/trips/lib/request";
@@ -97,13 +98,13 @@ export function purchaseDeps(): PurchaseDeps {
   const prisma = getPrisma();
   const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch });
   const site = (e.SITE_URL ?? "").replace(/\/+$/, "");
-  const cushion = Number(e.STRIPE_FX_CUSHION_PCT);
+  const cushion = fxCushionPct(e.STRIPE_FX_CUSHION_PCT); // REQ-11211
   const m = mailer();
   return {
     now: new Date(),
     siteUrl: site,
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
-    cushionPct: Number.isFinite(cushion) && cushion >= 0 && cushion <= 20 ? cushion : 3,
+    cushionPct: cushion,
     api: octoApiFromEnv(),
     stripeEnabled: isStripeEnabled(e.STRIPE_ENABLED),
     newUuid: () => crypto.randomUUID(),

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { tourPriceLabel, priceLabelsFor } from "./price-label";
+import { tourPriceLabel, priceLabelsFor, cobraElProveedor } from "./price-label";
 
 const rates = { USD: 18.5, EUR: 20.37, date: "05/11/2026" };
 
@@ -38,10 +38,12 @@ describe("REQ-170: tarjetas de /tours y destacadas del inicio (EUR + MXN aprox.,
 
 describe("REQ-10510: un tour en USD (Tangol) se muestra con MXN aproximado igual que EUR, sin cambiar EUR", () => {
   it("REQ-10510: ficha: USD con el FIX de Banxico, hacia arriba al peso, y la nota no nombra al proveedor ni al neto", () => {
+    // REQ-11211 (opción A): Tangol lo cobra Stripe en pesos → precio final con el 3 %, sin «aprox.» ni nota aparte.
     const l = tourPriceLabel(22, "USD", rates, "es");
-    expect(l).toEqual({ amount: 22, main: "USD $22", approx: "aprox. MXN $407", note: "La conversión a pesos es aproximada." });
+    expect(l).toEqual({ amount: 22, main: "MXN $420", approx: null, note: "" });
     expect(JSON.stringify(l).toLowerCase()).not.toMatch(/tangol|neto|comisi/);
-    expect(tourPriceLabel(22, "USD", rates, "en")?.approx).toBe("approx. MXN $407");
+    expect(tourPriceLabel(22, "USD", rates, "en")?.main).toBe("MXN $420");
+    expect(tourPriceLabel(22, "USD", rates, "es", { providerId: "tangol" })?.main).toBe("MXN $420");
   });
   it("REQ-10510: sin tipo de cambio, solo USD (no se inventan pesos)", () => {
     expect(tourPriceLabel(22, "USD", null, "es")).toMatchObject({ main: "USD $22", approx: null });
@@ -51,7 +53,17 @@ describe("REQ-10510: un tour en USD (Tangol) se muestra con MXN aproximado igual
   });
   it("REQ-10510: el mapa por id incluye el tour en USD junto a los de EUR", () => {
     const labels = priceLabelsFor([{ id: "t1", price: 22, currency: "USD" }, { id: "t2", price: "25", currency: "EUR" }], rates, "es");
-    expect(labels.t1).toEqual({ main: "USD $22", approx: "aprox. MXN $407" });
+    expect(labels.t1).toEqual({ main: "MXN $420", approx: null }); // REQ-11211
     expect(labels.t2).toEqual({ main: "EUR €25", approx: "aprox. MXN $510" });
+  });
+});
+
+describe("REQ-11211: quién cobra decide cómo se muestra", () => {
+  it("REQ-11211: FREETOUR (cobra en EUR en su checkout) sigue en EUR con pesos aproximados; otro proveedor en EUR, pesos finales", () => {
+    expect(tourPriceLabel(25, "EUR", rates, "es", { providerId: "freetour" })).toMatchObject({ main: "EUR €25", approx: "aprox. MXN $510" });
+    expect(tourPriceLabel(25, "EUR", rates, "es", { providerId: "extime" })).toMatchObject({ main: "MXN $525", approx: null, note: "" });
+    expect(cobraElProveedor("EUR")).toBe(true);
+    expect(cobraElProveedor("USD")).toBe(false);
+    expect(cobraElProveedor("EUR", "tangol")).toBe(false);
   });
 });
