@@ -13,7 +13,7 @@ export function FromBlog({ cards, guide, lang, className = 'mt-12' }: { cards: P
   return (
     <section id="blog" aria-labelledby="del-blog" className={className}>
       <h2 id="del-blog" className="font-display text-2xl font-semibold text-white">{c.title}</h2>
-      <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{cards.map((p) => <PostCard key={p.href} p={p} />)}</div>
+      <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{cards.map((p) => <PostCard key={p.href} p={p} lazy />)}</div>
       <div className="mt-5 flex flex-wrap gap-3">
         {guide && <Link href={guide.href} className="inline-flex min-h-11 items-center rounded-full bg-[#008DFF] px-5 text-sm font-semibold text-white hover:bg-[#2EA0FF]">{c.guide}: {guide.label}</Link>}
         <Link href="/blog" className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white hover:bg-white/10">{c.all}</Link>
