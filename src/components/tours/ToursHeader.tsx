@@ -6,6 +6,7 @@ import { sortOptions, type TourSort } from '@/tours/lib/sort';
 import { SearchSuggestList, useSearchSuggest } from '@/components/search/SearchSuggest';
 import type { SuggestItem } from '@/search/suggest';
 import { formatCount } from '@/home/lib/format';
+import { Breadcrumbs } from '@/components/destinations/Breadcrumbs';
 
 interface ToursHeaderProps {
   total: number;
@@ -16,10 +17,12 @@ interface ToursHeaderProps {
   onSort: (sort: TourSort) => void;
   /** REQ-290: autocompletado (SEARCH_SUGGEST_ENABLED, la decide el servidor). Apagado = el buscador de siempre. */
   suggest?: boolean;
+  /** REQ-11274: migas visibles; el mismo arreglo que alimenta el BreadcrumbList de la página. */
+  crumbs?: { name: string; href: string }[];
 }
 
 /** Encabezado oscuro de /tours: H1 = nombre del menú (REQ-174), buscador grande, conteo real y "Ordenar por". */
-export function ToursHeader({ total, lastUpdated, search, onSearch, sort, onSort, suggest = false }: ToursHeaderProps) {
+export function ToursHeader({ total, lastUpdated, search, onSearch, sort, onSort, suggest = false, crumbs }: ToursHeaderProps) {
   const { t, language } = useLanguage();
   const [q, setQ] = useState(search);
   useEffect(() => setQ(search), [search]);
@@ -34,7 +37,9 @@ export function ToursHeader({ total, lastUpdated, search, onSearch, sort, onSort
 
   return (
     <section className="border-b border-white/10">
-      <div className="mx-auto max-w-[1280px] px-4 pb-10 pt-12 md:px-8 md:pt-16">
+      <div className={`mx-auto max-w-[1280px] px-4 pb-10 md:px-8 ${crumbs?.length ? 'pt-8 md:pt-10' : 'pt-12 md:pt-16'}`}>
+        {/* REQ-11274: migas como en destinos (mismo componente y la misma separación hasta el eyebrow). */}
+        {crumbs?.length ? <div className="mb-6"><Breadcrumbs items={crumbs} /></div> : null}
         <p className="font-data mb-3 text-xs uppercase tracking-[0.3em] text-[#EAF54F]">{t('tours.eyebrow', '{count} EXPERIENCES AVAILABLE').replace('{count}', count)}</p>
         <h1 className="font-display mb-6 text-4xl font-bold leading-[1.05] text-white md:text-6xl">{t('tours.headline', 'Experiences')}</h1>
         <form

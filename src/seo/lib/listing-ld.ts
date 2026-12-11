@@ -7,6 +7,8 @@ import type { TripCard } from "@/trips/public-load";
 import { itemListJsonLd } from "./itemlist";
 import { breadcrumbJsonLd, organizationJsonLd } from "./jsonld";
 import { ORG_ID } from "./pages-jsonld";
+import { localizedUrl } from "@/i18n/lib/alternates";
+import type { SupportedLanguage } from "@/types";
 
 const NAMES = { es: { featured: "Los más elegidos", dayTrips: "Excursiones de un día" }, en: { featured: "Travelers' top picks", dayTrips: "Day trips" } };
 const titleIn = (t: HomeTour, lang: string) => t.titles[lang] ?? t.titles.es ?? t.titles.en ?? "";
@@ -26,8 +28,21 @@ export function toursItemList({ siteUrl, name, tours, trips, resolve }: { siteUr
 
 // REQ-11031: migas de un catálogo (/tours) para que Google muestre la ruta y no la URL.
 export function catalogBreadcrumb(siteUrl: string, home: string, name: string, path: string) {
+  return crumbsBreadcrumb(siteUrl, catalogCrumbs(home, name, path)); // REQ-11274: mismas migas que se pintan
+}
+
+export type PageCrumb = { name: string; href: string };
+
+// REQ-11274: migas de un hub de un nivel («Inicio › Experiencias»); las pinta <Breadcrumbs> y alimentan el BreadcrumbList.
+export function catalogCrumbs(home: string, name: string, path: string): PageCrumb[] {
+  return [{ name: home, href: "/" }, { name, href: path }];
+}
+
+// REQ-11274: BreadcrumbList del MISMO arreglo que se pinta. Con `lang` (idioma en la URL), las URL llevan su prefijo,
+// como los enlaces visibles (LocalizedLink); sin él, la URL de siempre.
+export function crumbsBreadcrumb(siteUrl: string, crumbs: PageCrumb[], lang?: SupportedLanguage) {
   const site = siteUrl.replace(/\/+$/, "");
-  return breadcrumbJsonLd([{ name: home, url: `${site}/` }, { name, url: `${site}${path}` }]);
+  return breadcrumbJsonLd(crumbs.map((c) => ({ name: c.name, url: lang ? localizedUrl(site, c.href, lang) : `${site}${c.href}` })));
 }
 
 // REQ-11031: /guias listaba ciudades sin ningún JSON-LD.

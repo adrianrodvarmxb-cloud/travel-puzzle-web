@@ -49,6 +49,8 @@ import type { SlimTourRow, ToursPagePayload } from '@/tours/lib/page-payload';
 import { SupportedLanguage } from '@/types';
 
 interface ToursPageClientProps {
+    /** REQ-11274: migas visibles de /tours (las mismas del BreadcrumbList, armadas en el servidor). */
+    crumbs?: { name: string; href: string }[];
     /** REQ-10873: carga recortada (`slimToursPage`): solo lo que pintan la tarjeta y el pin. */
     initialToursData: ToursPagePayload<SlimTourRow> | null;
     initialCountriesData: CountryWithTranslations[];
@@ -98,6 +100,7 @@ export function ToursPageClient({
     mxnPerEur = null,
     taxonomy = false,
     showSuggest = false,
+    crumbs, // REQ-11274
     logSearches = false,
 }: ToursPageClientProps) {
     // REQ-10979: el servidor manda los viajes compactos; aquí se desempacan una vez (mismos filtros, tarjetas y mapa).
@@ -427,6 +430,7 @@ export function ToursPageClient({
                     sort={sort}
                     onSort={handleSortChange}
                     suggest={showSuggest}
+                    crumbs={crumbs}
                 />
 
                 <div id="tours-results" className="mx-auto grid max-w-[1600px] scroll-mt-20 grid-cols-1 gap-6 px-4 pt-8 md:px-8 lg:grid-cols-4 xl:grid-cols-12">
