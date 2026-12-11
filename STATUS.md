@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 21:50 UTC (15:50 CDMX): hilo «Poner primero las experiencias con costo». **REQ-11250:** no hay «experiencias gratis»: en todos los canales un free tour se nombra «Free tour» con su explicación; «Gratis» como precio se quitó de la lista de ciudad, «Otras experiencias», la ficha, la vista de Mila y el precio local.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11250 | «Free tour» con su explicación, nunca «Gratis» | NUEVO | `src/tours/lib/notice.ts`, `src/tours/lib/price-label.ts`, `src/components/destinations/DestinationTourCard.tsx`, `src/ficha/lib/others-input.ts`, `src/ficha/lib/readers/common.ts`, `src/ficha/lib/local-price.ts`, `docs/blog/agente-diario.md`, `docs/guias/agente-guias.md` | `free-tour-concepto.test.ts`, `agente-guias-costo-doc.test.ts` | CUMPLIDO en código |
+
 Actualizado: 11 dic 2026, 07:10 UTC (11 dic 01:10 CDMX): hilo «Poner primero las experiencias con costo». **REQ-11218:** en todas las listas (/tours, búsqueda, autocompletado, carruseles del inicio, «Otras experiencias» y búsqueda de Mila) primero lo con costo, luego FREETOUR con costo y al final los free tours, en toda la lista y no solo por ciudad. **REQ-11219:** prompts del blog y de guías destacan primero experiencias con costo.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

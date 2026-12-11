@@ -100,6 +100,7 @@ Formato de texto: `[texto descriptivo](/ruta)` o `[texto](https://…)`, y `**ne
 - no nombras a FREETOUR ni a los guías como operadores de Travel Puzzle;
 - las reseñas son del tour, nunca de Travel Puzzle;
 - en un free tour, reservar es gratis y al final cada quien le da al guía lo que considere justo. No prometas precio, cupo ni idioma que la ficha no diga.
+- «Free tour», nunca «gratis» (REQ-11250, PO 11-12-2026: «no hay experiencias gratis el concepto es freetour y debe conservar la explicacion que definimos»): no escribas «experiencia gratis», «tour gratis» ni «gratis» como precio. Di «free tour» y, la primera vez, su explicación: «reservar es gratis y al final le das al guía lo que consideres justo». «Gratis» solo vale para cosas que no vendemos (la entrada a un museo, un parque) o para «cancelación gratis».
 - Los precios de tours de pago son aproximados y en EUR, como la ficha. No digas que se pagan en línea.
 
 **Imágenes (premium, REQ-1050…1057):**
