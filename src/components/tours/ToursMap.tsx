@@ -18,7 +18,7 @@ interface ToursMapProps {
 /** Mapa de /tours: un pin con el precio por tour de la página actual y por viaje de cualquier proveedor (REQ-3527); al tocarlo abre una tarjeta. */
 export function ToursMap({ pins, activeId }: ToursMapProps) {
   const { t } = useLanguage();
-  const free = t('tours.free', 'Free');
+  const free = t('tours.free', 'Free tour') /* REQ-11250 */;
   // REQ-271: el pin dice «Pieza libre»; la tarjeta del pin conserva el precio verde «Free tour».
   const pin = t('tours.freePin', 'Free tour');
   // REQ-3527: un viaje sin precio «Desde» dice «Cotizar», no «Free tour».
