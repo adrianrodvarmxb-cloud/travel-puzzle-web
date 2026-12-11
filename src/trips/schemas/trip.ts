@@ -106,6 +106,8 @@ export const tripInputSchema = z.object({
     from: z.boolean().optional(),
     season: z.object({ from: z.string().regex(ISO_DATE), to: z.string().regex(ISO_DATE) }).optional(),
     note: text(300).optional(),
+    // REQ-11228: días del año («MM-DD») en que aplica si el viaje los incluye (p. ej. la cena de gala del 24 y 31 dic).
+    appliesOn: z.array(z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/)).max(20).optional(),
   })).max(30).default([]),
   availability: availabilitySchema.prefault({}),
   minNoticeHours: z.number().int().min(0).max(24 * 60).default(24),

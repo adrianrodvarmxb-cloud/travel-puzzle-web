@@ -13,7 +13,8 @@ export interface KvLike {
 }
 
 /** Familias (prefijo antes de «?») que van a KV: índice del catálogo, árbol de destinos y home. */
-export const KV_FAMILIES = ["catalog", "destinos", "home", "homeCarouselOrder", "homeCarouselPage"] as const;
+// REQ-11249: `catalogTotal` (el número del inicio) también, para que un centro de datos nuevo no rearme el índice por él.
+export const KV_FAMILIES = ["catalog", "destinos", "home", "homeCarouselOrder", "homeCarouselPage", "catalogTotal"] as const;
 /** KV exige un TTL de al menos 60 s. */
 const KV_MIN_TTL = 60;
 /** Copia local que se llena desde KV (la frescura la decide `at`, no este TTL). */

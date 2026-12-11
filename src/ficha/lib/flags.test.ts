@@ -62,6 +62,9 @@ describe("flags: FICHA_ADDONS_ENABLED (ola 12)", () => {
     expect(addonsOn({ FICHA_ADDONS_ENABLED: " TRUE " })).toBe(true);
     expect(addonsOn({ FICHA_ADDONS_ENABLED: "preview" })).toBe(false);
     expect(addonsOn({ FICHA_ADDONS_ENABLED: "false" })).toBe(false);
+    // REQ-11226: los valores nuevos del panel también dejan la ficha como con "true".
+    expect(addonsOn({ FICHA_ADDONS_ENABLED: "panel-preview" })).toBe(true);
+    expect(addonsOn({ FICHA_ADDONS_ENABLED: "panel" })).toBe(true);
     expect(addonsOn({})).toBe(false);
   });
 });
