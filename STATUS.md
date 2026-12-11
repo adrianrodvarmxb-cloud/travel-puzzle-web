@@ -1,6 +1,13 @@
 # STATUS — travel-puzzle-web
 
 Actualizado: 11 dic 2026, 02:50 UTC (10 dic 20:50 CDMX): constructora (Fable). **Ola 10, REQ-11163 PR 3 de 4:** ruta `/api/arma-tu-viaje/carrito` (GET/POST/DELETE) con cookie del dueño `tp_carrito` (HttpOnly; en base solo la huella SHA-256), precio puesto por el servidor desde la ficha publicada (`src/cart/lib/priced-piece.ts`), proveedor del directorio (agencia → `Proveedor.id`, Extime no combinable), tras CART_ADD_ENABLED (apagada = 404, no toca la base). Falta el `onAdd` de la ficha y la lista por día (PR 4). Matriz: | REQ-11163 | carrito en servidor: ruta y cookie | NUEVO | `src/cart/carrito.ts`, `src/cart/lib/priced-piece.ts`, `src/app/api/arma-tu-viaje/carrito/route.ts` | `cart/carrito.test.ts`, `cart/lib/priced-piece.test.ts` | EN CURSO |
+Actualizado: 11 dic 2026, 01:10 UTC (10 dic 19:10 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11192/11193:** Mila ejecuta cambios de fecha y cancelaciones según la política del proveedor (`POST /api/agente/gestion`, apagada con `AGENTE_GESTION_ON`); libera retenciones con `AGENTE_DINERO_ON`; los reembolsos siempre piden el OK del PO.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11192 | Mila ejecuta cambio de fecha y cancelación según la política del proveedor, con retención primero | NUEVO | `src/agente/lib/gestion.ts`, `src/agente/gestion.ts`, `src/app/api/agente/gestion/route.ts`, `src/agente/lib/cliente.ts`, `wrangler.jsonc` | `gestion.test.ts` (lib y orquestador), `gestion-ruta.test.ts` | EN CURSO |
+| REQ-11193 | Liberar retención sola; reembolso solo con OK del PO | NUEVO | `src/agente/lib/gestion.ts`, `src/agente/gestion.ts`, `src/payments/stripe-client.ts` | `gestion.test.ts`, `stripe-client.test.ts` | EN CURSO |
+
 Actualizado: 11 dic 2026, 03:30 UTC (10 dic 21:30 CDMX): hilo «Cerrar folios ya hechos con evidencia» (Opus, verificación independiente, sin código). **Lotes 1 y 2:** 94 folios abiertos pasan a CUMPLIDO con evidencia corrida hoy (suite completa 5,705/5,705 verde con pruebas del folio, banderas en `wrangler.jsonc`, «Migraciones pendientes» run 48694919586 = solo falta 0038, «Respaldo de la taxonomía» run 48696510540, deploy de main 48690724959 verde y humo propio contra producción a 390/1366, 162 cargas sin errores) y 9 pasan a REEMPLAZADO por el folio que ya los cumple. Cada fila de `docs/requisitos.md` conserva su estado anterior tras «Antes:». Avance: CUMPLIDO 1,156 → 1,250 de 1,688 (68.5 % → 74.1 %; 94 de este hilo y 1 de otro hilo ya en main); con la regla nueva del PO (sin reemplazados ni cancelados en el total) 71.0 % → 77.2 %.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -1802,6 +1809,7 @@ Plan firmado en `docs/plan-ficha-unica-2026-11.md`; 52 decisiones firmadas en `d
 | REQ-10630 a REQ-10633 | Confirmaciones: preguntas frecuentes, idiomas de la taxonomía, T&C traducidos, rendimiento | NUEVO | `docs/gates-ficha-unica-2026-11.md` | — (definiciones) | CUMPLIDO (firmadas 14 nov 2026) |
 | REQ-10634 | Requisitos sin folio | NUEVO | `docs/gates-ficha-unica-2026-11.md` | — | CUMPLIDO (PO: «Los seis ahora») |
 | REQ-10641 a REQ-10646 | Accesibilidad, voucher, cancelación con reembolso, cupones, lista de espera y menores | NUEVO | — (sin código todavía) | — | PENDIENTE (cupones, lista de espera y menores esperan definición del PO) |
+| REQ-11165 | Lista de espera: WhatsApp y correo, 2 h para pagar | NUEVO | `src/waitlist/lib/queue.ts` | `src/waitlist/lib/queue.test.ts` | EN CURSO (PR 1 de 4) |
 | REQ-10798 | Operador y asistencia en destino de Tangol en confirmación y voucher | NUEVO | `src/booking/lib/destination-assistance.ts`, `src/booking/lib/pases.ts`, `src/notifications/lib/booking-email.ts` | `src/booking/lib/destination-assistance.test.ts` | CUMPLIDO en código |
 | REQ-10641 | Accesibilidad de la ficha: axe-core (WCAG 2.1 AA) en el humo a 390/1366 | NUEVO | `src/ops/lib/a11y.ts`, `src/scripts/smoke.ts`, `DatosClaveBlock.tsx`, `TripRequestForm.tsx`, `ReviewCard.tsx` | `src/ops/lib/a11y.test.ts` | EN CURSO (falta el contraste, con OK visual) |
 | REQ-10525, 10527, 10528, 10544, 10545, 10573, 10578 | Arreglos de Tangol ya publicados (#542, #543, #552, #554, #555) | NUEVO | ver sus filas | 28 pruebas en verde el 14 nov (`npx vitest run -t`) | CUMPLIDO |
