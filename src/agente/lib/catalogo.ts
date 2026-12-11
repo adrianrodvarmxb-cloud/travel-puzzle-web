@@ -3,6 +3,8 @@
 // de docs/freetour), G2 C (busca cuando el mensaje trae destino/fecha/tipo; revisa en vivo antes de dar la liga) y
 // G3 C (liga a la ficha con fecha y personas ya puestas; se reserva y paga en el sitio).
 
+import { precioAgente } from "./precio";
+import type { FxRates } from "@/trips/lib/money";
 import { tourPath } from "@/destinations/lib/routes";
 
 /** REQ-148: proveedor bloqueado. Un bot no vende tours de FREETOUR sin su autorización escrita (B3). */
@@ -46,7 +48,7 @@ const precioPublico = (amount: number, currency: string, lang: string): string |
  * REQ-10849 (decisión 40): un tour del índice entra a `buscarViajes` como un `ViajeAgente` más, con la ruta pública de
  * su ficha (`/destinos/<iso2>/<ciudad>/<slug>`) y su proveedor; FREETOUR nunca (decisión 42). Sin slug, ciudad o país → null.
  */
-export function aTourAgente(r: TourIndiceRow, lang: string, o: { freetour?: boolean } = {}): ViajeAgente | null {
+export function aTourAgente(r: TourIndiceRow, lang: string, o: { freetour?: boolean; rates?: FxRates | null } = {}): ViajeAgente | null {
   const providerId = (r.providerId ?? "").trim().toLowerCase();
   const iso2 = (r.countryIso2 ?? "").trim().toLowerCase();
   if (!providerId || (providerId === FREETOUR && o.freetour !== true) || !r.slug || !r.citySlug || !iso2) return null;
@@ -60,7 +62,7 @@ export function aTourAgente(r: TourIndiceRow, lang: string, o: { freetour?: bool
     // REQ-11179: un free tour (precio 0) se dice como en su ficha: sin costo, con propina al guía al final.
     price: providerId === FREETOUR && !(Number(r.priceValue) > 0)
       ? (lang === "en" ? "Free tour: at the end, tip the guide what you think is fair" : "Free tour: al final, deja al guía la propina que consideres justa")
-      : precioPublico(Number(r.priceValue), r.priceCurrency, lang),
+      : o.rates !== undefined ? precioAgente(Number(r.priceValue), r.priceCurrency, o.rates, lang) : precioPublico(Number(r.priceValue), r.priceCurrency, lang), // REQ-11206
     durationDays: r.durationMinutes ? Math.max(1, Math.ceil(r.durationMinutes / 1440)) : null,
     dates: fechas(r.departureDates),
   };

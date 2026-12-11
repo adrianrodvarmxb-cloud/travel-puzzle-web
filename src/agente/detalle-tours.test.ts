@@ -70,3 +70,14 @@ describe("REQ-10845: Mila ve e informa sobre los tours de Tangol (decisión 40)"
     expect(d.operador).toBe("Tangol Tours");
   });
 });
+
+describe("REQ-11206: la ficha para Mila trae el precio en pesos", () => {
+  it("REQ-11206: un tour cobrado en USD llega con precioTexto en MXN aprox. y la moneda de cobro al lado", async () => {
+    const pl = await import("@/trips/public-load");
+    const spy = vi.spyOn(pl, "loadFx").mockResolvedValue({ USD: 18, EUR: 20.5, date: "10/12/2026" });
+    const r = await (await detalle(req(`/api/agente/detalle?slug=${tangol.slug}&proveedores=tangol`))).json();
+    expect(r.precioTexto).toBe("MXN $1,764 aprox. por persona (se cobra en USD $98)");
+    expect(r.texto).toContain("Precio en pesos (dalo así al cliente): MXN $1,764 aprox.");
+    spy.mockRestore();
+  });
+});

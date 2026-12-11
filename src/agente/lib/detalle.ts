@@ -8,6 +8,8 @@
 import type { FichaModel } from "@/ficha/lib/model";
 import type { MilaRead } from "@/ficha/lib/readers/mila";
 import { enlacePrellenado } from "./catalogo";
+import { precioAgente } from "./precio";
+import type { FxRates } from "@/trips/lib/money";
 
 export interface DetalleAgente {
   slug: string | null;
@@ -41,10 +43,13 @@ export interface DetalleAgente {
 export const proveedorDeViaje = (agencyId: string | null): string => (agencyId ? `agencia:${agencyId}` : "propios");
 
 // REQ-10837
-export function detalleAgente(f: FichaModel, read: MilaRead, o: { base: string; agencyId: string | null; /** REQ-10845: id del proveedor de un tour (`tangol`); sin él, el de viajes. */ proveedor?: string }): DetalleAgente {
+export function detalleAgente(f: FichaModel, read: MilaRead, o: { base: string; agencyId: string | null; /** REQ-10845: id del proveedor de un tour (`tangol`); sin él, el de viajes. */ proveedor?: string; /** REQ-11206: tipo de cambio para dar el precio en pesos. */ rates?: FxRates | null }): DetalleAgente {
   const v = read.view;
   const enlace = enlacePrellenado(o.base, v.booking.path, {});
   const precio = (p: FichaModel["price"]) => (p ? { monto: p.amount, moneda: p.currency, por: p.per } : null);
+  // REQ-11206: precio por persona en pesos (aprox. si se cobra en otra moneda), como los referentes en la moneda del cliente.
+  const enPesos = o.rates !== undefined && v.price && v.price.per === "person" && String(v.price.currency).toUpperCase() !== "MXN"
+    ? precioAgente(v.price.amount, v.price.currency, o.rates, f.lang) : null;
   return {
     slug: f.slug,
     codigo: v.reference,
@@ -55,7 +60,7 @@ export function detalleAgente(f: FichaModel, read: MilaRead, o: { base: string; 
     duracion: v.duration,
     idiomas: v.languages,
     precio: precio(v.price),
-    precioTexto: read.common.priceText,
+    precioTexto: enPesos ?? read.common.priceText, // REQ-11206
     cancelacion: v.cancellation,
     puntoEncuentro: v.meeting,
     incluye: v.includes,
@@ -68,6 +73,6 @@ export function detalleAgente(f: FichaModel, read: MilaRead, o: { base: string; 
     reserva: { modo: v.booking.mode, enlace },
     fotos: f.gallery.filter((g) => /^https:\/\//.test(g.url)).map((g) => ({ url: g.url, alt: g.alt })),
     enlace,
-    texto: read.text,
+    texto: enPesos ? `${read.text}\n${f.lang === "en" ? "Price in Mexican pesos" : "Precio en pesos (dalo así al cliente)"}: ${enPesos}` : read.text, // REQ-11206
   };
 }
