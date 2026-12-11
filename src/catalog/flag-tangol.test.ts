@@ -29,9 +29,18 @@ describe("REQ-3506: TANGOL_ENABLED encendida en producción (gate C)", () => {
     expect(providerSql({ TANGOL_ENABLED: "false" }, "t")).toBe(` AND "t"."providerId" NOT IN ('tangol', 'tangol-partidos')`);
   });
 
-  it("REQ-11172: TANGOL_PARTIDOS_ENABLED nace apagada en wrangler.jsonc y esconde solo a los partidos", () => {
-    expect(wranglerVars(wrangler).TANGOL_PARTIDOS_ENABLED).toBe("false");
-    expect(hiddenProviders({ TANGOL_ENABLED: "true", TANGOL_PARTIDOS_ENABLED: wranglerVars(wrangler).TANGOL_PARTIDOS_ENABLED })).toEqual(["tangol-partidos"]);
+  it("REQ-11172: apagada, TANGOL_PARTIDOS_ENABLED esconde solo a los partidos", () => {
+    expect(hiddenProviders({ TANGOL_ENABLED: "true", TANGOL_PARTIDOS_ENABLED: "false" })).toEqual(["tangol-partidos"]);
+  });
+
+  it("REQ-11220: wrangler.jsonc enciende TANGOL_PARTIDOS_ENABLED y el gate C ya no esconde a los partidos", () => {
+    expect(wranglerVars(wrangler).TANGOL_PARTIDOS_ENABLED).toBe("true");
+    expect(hiddenProviders({ TANGOL_ENABLED: "true", TANGOL_PARTIDOS_ENABLED: wranglerVars(wrangler).TANGOL_PARTIDOS_ENABLED })).toEqual([]);
+  });
+
+  it("REQ-11220: Buenos Aires (donde están los partidos) va en el humo bajo las dos banderas", () => {
+    const config = parseSmokeConfig(JSON.parse(readFileSync("tests/smoke/pages.json", "utf8")));
+    expect(config.flagged["TANGOL_ENABLED+TANGOL_PARTIDOS_ENABLED"]).toEqual(expect.arrayContaining(["/destinos/ar/buenos-aires"]));
   });
 
   it("REQ-3506: la pasarela del sync sigue con su propia bandera (el sitio no llama a Tangol)", () => {
