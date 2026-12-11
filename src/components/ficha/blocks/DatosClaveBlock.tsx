@@ -24,14 +24,16 @@ export function DatosClaveBlock({ rows }: { rows: KeyFactRow[] }) {
     return (
         <dl data-bloque="datos-clave" data-fila="datos-clave" className="mb-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-white/10 py-4">
             {rows.map((r) => (
-                <div key={r.id} data-dato={r.id} className="flex min-w-0 items-start gap-2">
-                    <svg data-icono={r.id} aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-[#7CC4FF]">
-                        {ICON[r.id]}
-                    </svg>
-                    <div className="min-w-0">
-                        <dt className="font-data text-[11px] uppercase tracking-[0.15em] text-[#A9B6D6]">{r.label}</dt>
-                        <dd className="text-sm font-semibold text-white">{r.value}</dd>
-                    </div>
+                // REQ-10641: dentro de <dl> cada grupo es un <div> con solo <dt> y <dd> (WCAG 1.3.1); el ícono va dentro
+                // del <dt> en posición absoluta, así se ve igual que antes (20 px + 8 px de separación = pl-7).
+                <div key={r.id} data-dato={r.id} className="relative min-w-0 pl-7">
+                    <dt className="font-data text-[11px] uppercase tracking-[0.15em] text-[#A9B6D6]">
+                        <svg data-icono={r.id} aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="absolute left-0 top-0.5 shrink-0 text-[#7CC4FF]">
+                            {ICON[r.id]}
+                        </svg>
+                        {r.label}
+                    </dt>
+                    <dd className="text-sm font-semibold text-white">{r.value}</dd>
                 </div>
             ))}
         </dl>

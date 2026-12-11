@@ -19,6 +19,11 @@ import { loadPosts } from "../blog/load";
 import { guideSmokePaths } from "../destinations/lib/guia";
 import { HTML_TIMEOUT_MS, RESOURCE_WAIT_MS } from "../ops/lib/calentado";
 import { loadGuides } from "../destinations/guias";
+import { createRequire } from "node:module";
+import { A11Y_TAGS, a11yVerdict, type AxeViolation } from "../ops/lib/a11y";
+
+// REQ-10641: axe-core (WCAG 2.1 AA) se inyecta en cada ficha que respondió 200.
+const AXE_SOURCE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
 /** REQ-500: carpeta de evidencia (el workflow la sube como artefacto). */
 const EVIDENCE_DIR = process.env.SMOKE_EVIDENCE_DIR || "smoke-evidencia";
@@ -138,6 +143,9 @@ const BOT_UA = "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingb
   const results: SmokeResult[] = [];
   // REQ-580: contrato de las fichas de producto sobre el HTML crudo del servidor (lo que leen los bots sin JS).
   const contractFailures: string[] = [];
+  // REQ-10641: accesibilidad de las fichas a 390 y 1366 (fallas tumban el humo; avisos solo se listan).
+  const a11yFailures: string[] = [];
+  const a11yWarnings: string[] = [];
   for (const [viewport, opts] of [[390, { ...devices["Pixel 7"] }], [1366, { viewport: { width: 1366, height: 900 } }]] as const) {
     const ctx = await browser.newContext({ ...opts, locale: "es-MX" });
     // INC-001: el navegador del cliente puede traducir países distinto que el servidor.
@@ -164,6 +172,21 @@ const BOT_UA = "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingb
         console.log(`${fails.length ? "✗" : "✓"} contrato de ficha (enriquecimiento ${enrichment}) ${path}`);
         contractFailures.push(...fails.map((x) => `contrato de ficha ${path}: ${x}`));
       }
+      if (result.status === 200 && !result.appError && isFichaPath(path)) {
+        try {
+          await first.page.addScriptTag({ content: AXE_SOURCE });
+          const violations = (await first.page.evaluate(async (tags) => {
+            const r = await (window as unknown as { axe: { run: (c: Document, o: unknown) => Promise<{ violations: unknown[] }> } }).axe.run(document, { runOnly: { type: "tag", values: tags } });
+            return r.violations;
+          }, [...A11Y_TAGS])) as AxeViolation[];
+          const a = a11yVerdict(path, viewport, violations);
+          console.log(`${a.failures.length ? "✗" : "✓"} accesibilidad @${viewport} ${path}: ${a.failures.length} falla(s), ${a.warnings.length} aviso(s)`);
+          a11yFailures.push(...a.failures);
+          a11yWarnings.push(...a.warnings);
+        } catch (e) {
+          a11yFailures.push(`accesibilidad @${viewport} ${path}: axe no corrió (${(e as Error).message})`);
+        }
+      }
       await first.page.close();
       results.push(result);
     }
@@ -172,7 +195,8 @@ const BOT_UA = "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingb
   await browser.close();
 
   for (const r of results) console.log(`${r.status ?? "---"} @${r.viewport} ${r.path}${r.appError || r.pageErrors.length ? "  ✗" : "  ✓"}`);
-  const v = smokeVerdict(results, [...discovered.failures, ...legacyFailures(config.legacy, legacyStatus), ...contractFailures, ...localeFailures]);
+  if (a11yWarnings.length) console.log(`\nAvisos de accesibilidad (REQ-10641, no tumban el humo):\n- ${a11yWarnings.join("\n- ")}`);
+  const v = smokeVerdict(results, [...discovered.failures, ...legacyFailures(config.legacy, legacyStatus), ...contractFailures, ...localeFailures, ...a11yFailures]);
   if (!v.ok) {
     console.error(`\nPRUEBA DE HUMO FALLIDA (${v.failures.length}):\n- ${v.failures.join("\n- ")}`);
     if (savedEvidence > 0) console.error(`\nEvidencia (REQ-500): ${savedEvidence} carga(s) guardada(s) en ${EVIDENCE_DIR}/ (artefacto del job).`);
