@@ -11,7 +11,7 @@ import { contactFromEnv, getTourSummary } from '@/booking/tour-summary';
 import { loadManageView } from '@/booking/manage';
 import { manageDeps } from '@/booking/manage-deps';
 import { getPrisma } from '@/lib/prisma';
-import { cartFlags } from '@/cart/lib/flags';
+import { cartAddOn, cartFlags } from '@/cart/lib/flags';
 import { buildArmaTuViajeModel, cartIdFromToken, parseTripQuery } from '@/cart/lib/page-model';
 import { createWhatsAppAdvisor } from '@/cart/adapters/whatsapp';
 import { buildRegistryAdapters } from '@/cart/adapters';
@@ -136,9 +136,10 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
 
     // REQ-11163 (PR 4): «Tu viaje por día» desde el carrito en servidor (cookie del dueño), tras CART_ADD_ENABLED.
     // Si la base falla, la sección no sale y la página sigue (regla 7).
-    const porDia = await loadTripByDay(env.CART_ADD_ENABLED === 'true', async () => {
+    const host = (await headers()).get('host');
+    const porDia = await loadTripByDay(cartAddOn(env, host), async () => {
         const [{ getCarrito }, { carritoDeps }] = await Promise.all([import('@/cart/carrito'), import('@/cart/carrito-deps')]);
-        return getCarrito(await carritoDeps(), (await cookies()).get(CART_COOKIE)?.value ?? null);
+        return getCarrito(await carritoDeps(host), (await cookies()).get(CART_COOKIE)?.value ?? null);
     }, (m) => console.error('[arma-tu-viaje] carrito:', m));
 
     return (

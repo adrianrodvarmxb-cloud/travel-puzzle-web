@@ -6,9 +6,10 @@
 import type { CarritoDeps } from './carrito';
 
 // REQ-11163
-export async function carritoDeps(): Promise<CarritoDeps> {
+export async function carritoDeps(host: string | null = null): Promise<CarritoDeps> {
     const env = process.env as Record<string, string | undefined>;
-    const enabled = env.CART_ADD_ENABLED === 'true';
+    const { cartAddOn } = await import('@/cart/lib/flags');
+    const enabled = cartAddOn(env, host); // REQ-11163: "preview" solo en versiones sin tráfico
     const { getD1 } = await import('@/lib/prisma');
     const { createServerCartRepo } = await import('@/cart/repository');
     const { pageFlags } = await import('@/ficha/page');
@@ -22,7 +23,7 @@ export async function carritoDeps(): Promise<CarritoDeps> {
             return Number(r?.meta?.changes ?? 0);
         },
     }, (m) => console.warn('[carrito]', m));
-    const flags = pageFlags(env);
+    const flags = pageFlags(env, host);
     const planFlags = { bookings: flags.bookings, paidTours: flags.paidTours, directPurchase: flags.directPurchase };
     return {
         enabled,

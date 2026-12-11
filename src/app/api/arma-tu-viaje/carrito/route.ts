@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
  * quita una línea. Solo arma dependencias; la lógica vive en `src/cart/carrito.ts`. Con CART_ADD_ENABLED apagada: 404.
  * Nunca se guarda en caché del borde (respuesta por dueño, `private, no-store`).
  */
-const deps = carritoDeps;
+const hostOf = (req: Request) => req.headers.get('host') ?? new URL(req.url).host;
 
 function reply(r: CarritoResponse): NextResponse {
     const res = r.status === 404 && r.body === null ? new NextResponse(null, { status: 404 }) : NextResponse.json(r.body, { status: r.status });
@@ -22,15 +22,15 @@ function reply(r: CarritoResponse): NextResponse {
 const cookieOf = (req: Request) => readCookie(req.headers.get('cookie'), CART_COOKIE);
 
 export async function GET(req: Request) {
-    return reply(await getCarrito(await deps(), cookieOf(req)));
+    return reply(await getCarrito(await carritoDeps(hostOf(req)), cookieOf(req)));
 }
 
 export async function POST(req: Request) {
     const body = await req.json().catch(() => null);
-    return reply(await postCarrito(await deps(), cookieOf(req), body));
+    return reply(await postCarrito(await carritoDeps(hostOf(req)), cookieOf(req), body));
 }
 
 export async function DELETE(req: Request) {
     const body = await req.json().catch(() => null);
-    return reply(await deleteCarritoLine(await deps(), cookieOf(req), body));
+    return reply(await deleteCarritoLine(await carritoDeps(hostOf(req)), cookieOf(req), body));
 }
