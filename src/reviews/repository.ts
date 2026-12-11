@@ -72,14 +72,31 @@ export interface HighlightRepo {
   listRecentFiveStar(limit: number): Promise<TourReview[]>;
 }
 
+/** REQ-11241: fila cruda de D1 → TourReview (addedAt llega como texto ISO). */
+export function aTourReview(r: Record<string, unknown>): TourReview {
+  return {
+    id: Number(r.id), tourExternalId: Number(r.tourExternalId), reviewerName: String(r.reviewerName ?? ""), language: String(r.language ?? ""),
+    title: r.title == null ? null : String(r.title), content: r.content == null ? null : String(r.content), rate: Number(r.rate),
+    addedAt: r.addedAt instanceof Date ? r.addedAt : new Date(String(r.addedAt)),
+  };
+}
+
 export function createHighlightRepo(prisma: PrismaClient): HighlightRepo {
   const select = { id: true, tourExternalId: true, reviewerName: true, language: true, title: true, content: true, rate: true, addedAt: true } as const;
   // REQ-11127: igualdad (la nota máxima es 5) para que el índice (rate, addedAt) dé el orden sin leer toda la tabla.
   const where = { rate: 5, content: { not: null } };
   return {
+    // REQ-11241: con «rate = 5» SQLite elegía Review_rate_addedAt_idx y recorría TODAS las reseñas de 5 ★ (~120 mil filas
+    // por consulta) cuando los tours tenían pocas reseñas. «+rate» quita ese índice para el filtro y SQLite usa
+    // (tourExternalId, addedAt): lee solo las reseñas de esos tours (medido en producción: 120,063 → 33 filas).
     async listFiveStarForTours(ids) {
-      if (!ids.length) return [];
-      return prisma.review.findMany({ where: { ...where, tourExternalId: { in: ids.slice(0, 50) } }, orderBy: { addedAt: "desc" }, take: 500, select });
+      const lista = ids.filter((n) => Number.isInteger(n)).slice(0, 50);
+      if (!lista.length) return [];
+      const marcas = lista.map(() => "?").join(", ");
+      const filas = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+        `SELECT "id", "tourExternalId", "reviewerName", "language", "title", "content", "rate", "addedAt" FROM "Review"
+         WHERE +"rate" = 5 AND "content" IS NOT NULL AND "tourExternalId" IN (${marcas}) ORDER BY "addedAt" DESC LIMIT 500`, ...lista);
+      return filas.map(aTourReview);
     },
     async listRecentFiveStar(limit) {
       return prisma.review.findMany({ where, orderBy: { addedAt: "desc" }, take: limit, select });
