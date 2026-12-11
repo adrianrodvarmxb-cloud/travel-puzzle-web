@@ -2,6 +2,7 @@
 // npx vitest run src/agente/lib/cliente.test.ts
 import { describe, it, expect } from "vitest";
 import { verificarTitular, resumenReserva, mismoTelefono, clientesEncendido } from "./cliente";
+import { normalizarEntrega } from "@/booking/lib/pases";
 
 const sol = (o: object) => ({ id: "r1", ref: "SOL-20261210-E180", tripTitle: "Triángulo de Oro", kind: "reserva", status: "quoted", date: "2027-04-01", endDate: null,
   optionName: "Doble", adults: 2, children: 0, infants: 0, email: "ana@correo.com", phone: "+52 618 112 9459", notes: "nota interna", ...o });
@@ -68,5 +69,38 @@ describe("REQ-11181: la reserva trae si procede cancelar o cambiar", () => {
   it("REQ-11181: cerrada o sin política, no trae evaluación", () => {
     expect(resumenReserva(sol({ status: "closed" }), [], new Date(), { type: "standard", tiers: [] }).cancelacionYCambios).toBeUndefined();
     expect(resumenReserva(sol({}), [], new Date(), null).cancelacionYCambios).toBeUndefined();
+  });
+  it("REQ-11187: Mila le da al titular sus boletos (código por pasajero o pase por URL) de cualquier proveedor", () => {
+    const pases = normalizarEntrega("TourCMS", [{ servicio: "Louvre", codigos: [{ valor: "T1" }, { valor: "T2" }], enlaces: [{ url: "https://op/v.pdf", formato: "pdf" }] }]);
+    const r = resumenReserva(sol({ status: "paid" }), [], new Date(), null, pases);
+    expect(r.boletos).toEqual(["Louvre", "- Boleto 1 de 2: T1", "- Boleto 2 de 2: T2", "- Abrir boleto (PDF): https://op/v.pdf"]);
+    expect(resumenReserva(sol({ status: "paid" }), [], new Date(), null, null).boletos).toBeUndefined();
+  });
+});
+
+describe("REQ-11214: Mila ve la etapa del dinero de cada reserva", () => {
+  const base = { estado: "sin_pagar" as const, pagadoEn: null, devolucionPedidaEn: null, devueltoCentavos: null, devueltoEn: null, reembolsadoCentavos: 0, nota: "interna" };
+  it("REQ-11214: cobrado, pagado al proveedor, devolución pedida y devuelta, con la regla", () => {
+    expect(resumenReserva(s1, pagos, new Date(), null, null, null).dinero).toMatchObject({ etapa: "cobrado" });
+    expect(resumenReserva(s1, pagos, new Date(), null, null, { ...base, estado: "pagado" }).dinero).toMatchObject({ etapa: "pagado_al_proveedor" });
+    const pedida = resumenReserva(s1, pagos, new Date(), null, null, { ...base, estado: "devolucion_pedida" }).dinero;
+    expect(pedida?.explicacion).toMatch(/en cuanto el operador la regrese/);
+    expect(pedida?.regla).toMatch(/solo por el monto que devuelve/);
+    const dev = resumenReserva(s1, pagos, new Date(), null, null, { ...base, estado: "devuelto", devueltoCentavos: 1_000_000 }).dinero;
+    expect(dev).toMatchObject({ etapa: "devuelto", devueltoPorElOperador: "$10,000.00 MXN" });
+  });
+  it("REQ-11214: si no se pudo leer, no inventa la etapa; nunca expone la nota interna", () => {
+    expect(resumenReserva(s1, pagos, new Date()).dinero).toBeUndefined();
+    expect(JSON.stringify(resumenReserva(s1, pagos, new Date(), null, null, { ...base, estado: "pagado" }))).not.toMatch(/interna/);
+  });
+});
+
+describe("REQ-11225: adicionales elegidos para Mila", () => {
+  it("REQ-11225: Mila recibe solo la línea de adicionales, nunca el resto de las notas internas", () => {
+    const conNotas = { ...s1, notes: "Nota interna: proveedor confirma el 3\nAdicionales elegidos: Habitación individual (USD 372 por persona)" };
+    const r = resumenReserva(conNotas, [], new Date("2026-11-12T12:00:00Z")) as Record<string, unknown>;
+    expect(r.adicionales).toBe("Habitación individual (USD 372 por persona)");
+    expect(JSON.stringify(r)).not.toContain("Nota interna");
+    expect(resumenReserva({ ...s1, notes: "solo internas" }, [], new Date("2026-11-12T12:00:00Z"))).not.toHaveProperty("adicionales");
   });
 });

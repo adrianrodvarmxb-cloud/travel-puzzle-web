@@ -5,6 +5,7 @@
  */
 import { circuitFacts, taxonomyCircuitsEnabled } from '@/taxonomy/lib/circuit-facts';
 import { displayTitle } from '@/ficha/lib/title-normalize';
+import { hubTitle } from '@/seo/lib/titles'; // REQ-11273
 import { DEFAULT_DICTIONARY } from '@/taxonomy/data';
 import type { Metadata } from 'next';
 import type React from 'react';
@@ -56,7 +57,7 @@ export async function tripMetadata(data: TripData, path: string): Promise<Metada
     const description = localized(data.translations, lang, 'summary', data.trip.summaryEs);
     const image = data.trip.images[0] ? imageUrl(data.trip.images[0].key) : undefined;
     return {
-        title: { absolute: `${title} · Travel Puzzle` },
+        title: { absolute: hubTitle(title) }, // REQ-11273: «Viaje | Travel Puzzle»
         description,
         alternates: { canonical: path },
         openGraph: { type: 'website', title, description, url: path, ...(image && { images: [{ url: image }] }) },
@@ -73,7 +74,7 @@ export async function TripDetailView({ data, path, breadcrumbs, prellenado }: { 
     const contact = contactFromEnv(env);
     const wa = contact.whatsapp ? `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(`Hola Travel Puzzle, quiero cotizar "${trip.titleEs}" (${trip.code}).`)}` : null;
     // REQ-112: opciones en la moneda original del operador con pesos aproximados (decisión del PO, 5 nov 2026). Reversible: false vuelve a pesos primero.
-    const OPTIONS_IN_ORIGINAL = true;
+    const OPTIONS_IN_ORIGINAL = false; // REQ-11211 (PO, 11 dic 2026, opción A): opciones en pesos finales, el mismo monto que cobra Stripe.
     const opt = (n: number | null) => (n === null ? '—' : OPTIONS_IN_ORIGINAL ? optionPrice(n, trip.currency, fx, lang) : priceDisplay(n, trip.currency, fx, lang)?.main ?? '—');
     // REQ-007: en la ficha de un transporte, tours de la misma ciudad (o país). Si falla, la ficha sigue.
     const cs = crossSellCopy(lang);

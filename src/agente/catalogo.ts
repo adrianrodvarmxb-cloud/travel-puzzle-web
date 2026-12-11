@@ -1,26 +1,29 @@
 // Catálogo para el agente de WhatsApp (REQ-148..152). Orquesta: lee las tarjetas publicadas (con su caché) y las
 // agencias; la lógica pura vive en ./lib/catalogo. Las dependencias llegan por parámetro.
 import type { TripCard } from "@/trips/public-load";
-import { aTourAgente, type TourIndiceRow, type ViajeAgente } from "./lib/catalogo";
+import { aTourAgente, FREETOUR, type TourIndiceRow, type ViajeAgente } from "./lib/catalogo";
+import type { FxRates } from "@/trips/lib/money";
 
 export interface CatalogoDeps {
   tarjetas(lang: string): Promise<TripCard[]>;
   agencias(): Promise<{ id: string; name: string }[]>;
   /** REQ-10849: índice ligero de los tours con adaptador en el modelo común (hoy Tangol); opcional en las pruebas viejas. */
-  tours?(lang: string): Promise<TourIndiceRow[]>;
+  tours?(lang: string, o?: { freetour?: boolean }): Promise<TourIndiceRow[]>;
 }
 
 /** Proveedores de tours que entran a la búsqueda del agente (decisión 40). FREETOUR jamás (decisión 42). */
 export const TOURS_PROVEEDORES_AGENTE = ["tangol"] as const;
+/** REQ-11179: con FREETOUR_CHATBOT_ENABLED, FREETOUR entra también a la búsqueda del agente. */
+export const toursProveedoresAgente = (o: { freetour?: boolean } = {}): string[] => [...TOURS_PROVEEDORES_AGENTE, ...(o.freetour === true ? [FREETOUR] : [])];
 
 /**
  * REQ-10849: los tours del índice como `ViajeAgente`, para que `buscarViajes` los puntúe junto a los viajes.
  * Si el índice falla, la búsqueda sigue solo con viajes (regla 7) y se registra.
  */
-export async function toursParaAgente(deps: CatalogoDeps, lang = "es", log: (m: string) => void = (m) => console.warn("[agente] tours:", m)): Promise<ViajeAgente[]> {
+export async function toursParaAgente(deps: CatalogoDeps, lang = "es", log: (m: string) => void = (m) => console.warn("[agente] tours:", m), o: { freetour?: boolean; rates?: FxRates | null } = {}): Promise<ViajeAgente[]> {
   if (!deps.tours) return [];
   try {
-    return (await deps.tours(lang)).map((r) => aTourAgente(r, lang)).filter((v): v is ViajeAgente => v !== null);
+    return (await deps.tours(lang, { freetour: o.freetour })).map((r) => aTourAgente(r, lang, o)).filter((v): v is ViajeAgente => v !== null); // REQ-11206: rates → precio en MXN
   } catch (e) {
     log((e as Error).message);
     return [];
@@ -52,14 +55,14 @@ export async function catalogoDeps(): Promise<CatalogoDeps> {
  * catálogo y reintento ante D1 saturada). Candado 1 del gate C (REQ-3311): `providerSql` quita a los proveedores tras
  * bandera apagada; un tour retirado (`syncStatus` = removed, 0014) no existe. Solo columnas públicas: ni neto ni teléfonos.
  */
-export async function indiceToursAgente(lang: string): Promise<TourIndiceRow[]> {
+export async function indiceToursAgente(lang: string, o: { freetour?: boolean } = {}): Promise<TourIndiceRow[]> {
   const { getD1 } = await import("@/lib/prisma");
   const { providerSql } = await import("@/catalog/lib/provider-visibility");
   const { cached, cacheKey, POLICY } = await import("@/cache/edge");
   const { withRetry } = await import("@/tours/lib/d1-load");
   const env = process.env as Record<string, string | undefined>;
   const idioma = lang === "en" ? "en" : "es";
-  const proveedores = TOURS_PROVEEDORES_AGENTE.map((p) => `'${p}'`).join(", ");
+  const proveedores = toursProveedoresAgente(o).map((p) => `'${p}'`).join(", "); // REQ-11179
   const sql = `SELECT t."id", t."slug", t."providerId", t."priceValue", t."priceCurrency", t."durationMinutes", t."departureDates",
       tr."title", tr."brief", c."slug" AS "citySlug", c."translations" AS "cityTranslations", co."iso2" AS "countryIso2", co."translations" AS "countryTranslations"
     FROM "Tour" t
@@ -68,7 +71,7 @@ export async function indiceToursAgente(lang: string): Promise<TourIndiceRow[]> 
     JOIN "Country" co ON co."id" = t."countryId"
     WHERE t."isActive" = 1 AND t."providerId" IN (${proveedores}) AND COALESCE(t."syncStatus", 'active') <> 'removed'${providerSql(env, "t")}`;
   type D1 = { prepare(sql: string): { bind(...v: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }> } } };
-  return cached(cacheKey("agenteTours", { lang: idioma, v: "1" }), POLICY.toursList, () => withRetry(async () => {
+  return cached(cacheKey("agenteTours", { lang: idioma, v: "1", ft: o.freetour === true ? "1" : "0" }), POLICY.toursList, () => withRetry(async () => {
     const { results } = await (getD1() as unknown as D1).prepare(sql).bind(idioma).all();
     return results.map((r) => ({ ...r, priceValue: Number(r.priceValue) })) as unknown as TourIndiceRow[];
   }));

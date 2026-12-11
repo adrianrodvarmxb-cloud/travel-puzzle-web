@@ -1,0 +1,97 @@
+/**
+ * REQ-11192 / REQ-11193: ejecuta lo que decidió `decidirGestion` (cambio de fecha o cancelación pedidos por el titular a
+ * Mila). Dependencias por parámetro (DIP): base, Stripe y correo. Cada paso de dinero va con llave de idempotencia y la marca
+ * del pago es condicional, para que un reintento nunca libere ni reembolse dos veces.
+ */
+import type { PlanGestion, SolicitudGestion, PagoGestion } from "./lib/gestion";
+
+type Mail = { to: string; subject: string; text: string; html: string };
+
+export interface GestionDeps {
+  updateRequest(id: string, data: { date?: string; time?: string; endDate?: string | null; status?: string; notes?: string }): Promise<unknown>;
+  cancelHold(paymentIntent: string, idempotencyKey: string): Promise<unknown>;
+  refund(paymentIntent: string, centavos: number, idempotencyKey: string): Promise<unknown>;
+  expireSession(sessionId: string): Promise<unknown>;
+  /** Cambia el estado del pago solo si sigue en `from`; false si ya cambió (reintento). */
+  markPayment(id: string, from: string, to: string): Promise<boolean>;
+  sendCustomer(m: Mail): Promise<unknown>;
+  sendTeam(m: Omit<Mail, "to">): Promise<unknown>;
+  /** Correo del proveedor de la ficha, o "" si no lo tiene. */
+  sendProvider(m: Omit<Mail, "to">): Promise<unknown>;
+  /** REQ-11213: deja la devolución del proveedor como pedida (o sin devolución) en "ProviderSettlement". */
+  registrarDevolucion?(requestId: string, estado: "devolucion_pedida" | "sin_devolucion", nota: string): Promise<unknown>;
+}
+
+export interface Titular { email: string; firstName: string; notes: string }
+export type ResultadoGestion = { ok: true; hecho: "cambiar_fecha" | "cancelar"; mensaje: string } | { ok: false; code: "stripe_error"; motivo: string };
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const mail = (subject: string, text: string) => ({ subject, text, html: text.split("\n").map((l) => `<p>${esc(l)}</p>`).join("") });
+const quiet = async (label: string, p: () => Promise<unknown>) => { try { await p(); } catch (e) { console.error(`[gestion] ${label}:`, (e as Error).message); } };
+const sello = (ahora: Date, t: string) => `[${ahora.toISOString().slice(0, 16)}Z Mila] ${t}`;
+
+// REQ-11192
+export async function ejecutarGestion(plan: Extract<PlanGestion, { ok: true }>, s: SolicitudGestion, t: Titular, ahora: Date, d: GestionDeps): Promise<ResultadoGestion> {
+  if (plan.tipo === "cambiar_fecha") {
+    const antes = `${s.date}${s.time ? ` ${s.time}` : ""}`, despues = `${plan.fecha}${plan.hora ? ` ${plan.hora}` : ""}`;
+    const nota = sello(ahora, `Cambio de fecha pedido por el titular por WhatsApp: ${antes} → ${despues} (dentro del plazo sin costo de la política).`);
+    await d.updateRequest(s.id, { date: plan.fecha, time: plan.hora, endDate: plan.endDate, notes: t.notes ? `${t.notes}\n${nota}` : nota });
+    await quiet("correo cliente", () => d.sendCustomer({ to: t.email, ...mail(`Tu reserva ${s.ref} cambió de fecha`, `Hola ${t.firstName}:\n${plan.mensaje}\nViaje: ${s.tripTitle}. Folio: ${s.ref}.`) }));
+    await quiet("aviso equipo", () => d.sendTeam(mail(`Mila cambió la fecha de ${s.ref}`, `${s.tripTitle}: ${antes} → ${despues}. ${plan.confirmada ? "La reserva ya estaba confirmada: se le pidió el cambio al proveedor por correo; confirma el lugar." : "Aún sin confirmar con el proveedor: confirma el lugar en la nueva fecha."}`)));
+    if (plan.confirmada) {
+      await quiet("correo proveedor", () => d.sendProvider(mail(`Cambio de fecha · reserva ${s.ref}`, `Hola:\nEl cliente de la reserva ${s.ref} (${s.tripTitle}) pide cambiar del ${antes} al ${despues}, dentro del plazo sin costo de su política.\n¿Nos confirman lugar en la nueva fecha? Gracias.\nTravel Puzzle`)));
+    }
+    return { ok: true, hecho: "cambiar_fecha", mensaje: plan.mensaje };
+  }
+
+  // Cancelar: primero el dinero. Cada paso hecho queda anotado; si Stripe falla, no se cierra nada y el aviso al equipo dice
+  // qué sí se hizo. Una falla al guardar el estado del pago (Stripe ya respondió) no se reporta como falla del banco.
+  const hechos: string[] = [];
+  const pendientes: string[] = [];
+  const marcar = async (id: string, from: string, to: string) => {
+    try { await d.markPayment(id, from, to); } catch (e) { pendientes.push(`marcar ${id} como ${to} (${(e as Error).message})`); }
+  };
+  try {
+    for (const p of plan.liberar) {
+      await d.cancelHold(p.paymentIntent!, `release_${p.id}`);
+      hechos.push(`retención ${p.id} liberada`);
+      await marcar(p.id, "held", "released");
+    }
+    for (const r of plan.reembolsar) {
+      await d.refund(r.pago.paymentIntent!, r.centavos, `refund_${r.pago.id}`);
+      hechos.push(`reembolso de $${(r.centavos / 100).toFixed(2)} MXN del pago ${r.pago.id}`);
+      await marcar(r.pago.id, "paid", "refunded");
+    }
+  } catch (e) {
+    console.error(`[gestion] dinero ${s.ref}:`, (e as Error).message);
+    const ya = hechos.length ? ` Ya se hizo: ${hechos.join("; ")}.` : " No se movió dinero.";
+    await quiet("aviso falla", () => d.sendTeam(mail(`Mila no pudo cancelar ${s.ref}`, `Stripe respondió con error (${(e as Error).message}).${ya} Termina en el gestor; la solicitud sigue abierta.`)));
+    return { ok: false, code: "stripe_error", motivo: "No se pudo completar con el banco; el equipo lo revisa y te confirmamos por aquí." };
+  }
+  for (const p of plan.expirar) {
+    try { await d.expireSession(p.stripeSessionId); await marcar(p.id, "pending", "replaced"); }
+    catch (e) { pendientes.push(`la liga de pago ${p.id} sigue abierta: expírala (${(e as Error).message})`); }
+  }
+  const total = plan.reembolsar.reduce((a, r) => a + r.centavos, 0);
+  const detalle = [plan.liberar.length ? "retención liberada sin cargo" : "", total ? `reembolso del ${plan.reembolsoPct} % ($${(total / 100).toFixed(2)} MXN)` : "", plan.devolucion && plan.devolucion.pct > 0 ? `devolución pedida al proveedor (hasta ${plan.devolucion.pct} %)` : "", !plan.liberar.length && !total && !plan.devolucion?.pct ? "sin movimiento de dinero" : ""].filter(Boolean).join("; ");
+  const nota = sello(ahora, `Cancelada por el titular por WhatsApp según la política del proveedor: ${detalle}.`);
+  try { await d.updateRequest(s.id, { status: "closed", notes: t.notes ? `${t.notes}\n${nota}` : nota }); }
+  catch (e) { pendientes.push(`cerrar la solicitud en el gestor (${(e as Error).message})`); }
+  // REQ-11213: con cobro, la devolución queda pedida al proveedor; el reembolso sale solo por lo que el proveedor devuelva.
+  const dev = plan.devolucion;
+  if (dev && d.registrarDevolucion) {
+    try { await d.registrarDevolucion(s.id, dev.pct > 0 ? "devolucion_pedida" : "sin_devolucion", `Cancelada por Mila; términos del proveedor: hasta ${dev.pct} %.`); }
+    catch (e) { pendientes.push(`marcar la devolución del proveedor en el gestor (${(e as Error).message})`); }
+  }
+  const avisoDev = dev && dev.pct > 0
+    ? ` Se le pidió al proveedor la devolución según sus términos (hasta ${dev.pct} %). Cuando la regrese, anota el monto en /admin/solicitudes: el reembolso al cliente sale solo por ese monto.`
+    : dev ? " Según los términos del proveedor, sin devolución." : "";
+  await quiet("correo cliente", () => d.sendCustomer({ to: t.email, ...mail(`Tu reserva ${s.ref} quedó cancelada`, `Hola ${t.firstName}:\n${plan.mensaje}\nViaje: ${s.tripTitle}. Folio: ${s.ref}.`) }));
+  await quiet("aviso equipo", () => d.sendTeam(mail(`Mila canceló ${s.ref}`, `${s.tripTitle} (${s.date}): ${detalle}.${plan.confirmada ? " Ya estaba confirmada: se le avisó al proveedor por correo." : ""}${avisoDev}${pendientes.length ? ` PENDIENTE: ${pendientes.join("; ")}.` : ""}`)));
+  if (plan.confirmada || dev) {
+    await quiet("correo proveedor", () => d.sendProvider(mail(`Cancelación · reserva ${s.ref}`, `Hola:\nEl cliente de la reserva ${s.ref} (${s.tripTitle}, ${s.date}) la cancela, conforme a su política de cancelación.\n${dev && dev.pct > 0 ? `Según sus términos corresponde una devolución de hasta el ${dev.pct} %: por favor confírmennos la cancelación, el monto que devuelven y cuándo.` : "Por favor confírmennos la cancelación."} Gracias.\nTravel Puzzle`)));
+  }
+  return { ok: true, hecho: "cancelar", mensaje: plan.mensaje };
+}
+
+export type { PagoGestion };

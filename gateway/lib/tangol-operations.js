@@ -36,6 +36,15 @@ const OPERATIONS = {
     if (!isCode(p.languageCode) || !isCode(p.currency)) return bad("idioma o moneda");
     return { ok: true, method: "POST", path: "/Tour/GetAvailableGamesAndTickets", body: { LanguageCode: p.languageCode, Currency: p.currency } };
   },
+  // REQ-11172: estadios (la ciudad del partido llega como código, p. ej. «BUE»; el estadio trae su destino y localidad).
+  getEstadios() {
+    return { ok: true, method: "GET", path: "/Tour/GetEstadios" };
+  },
+  // REQ-11172: entradas de UN partido (GetAvailableGamesAndTickets solo trae las de algunos; 10-12-2026: 1 de 44).
+  getWebPartidosDispo(p) {
+    if (!isInt(p.partidoId, 1) || !isCode(p.languageCode) || !isCode(p.currency)) return bad("datos del partido");
+    return { ok: true, method: "POST", path: "/Tour/GetWebPartidosDispo", body: { PartidoId: p.partidoId, LanguageCode: p.languageCode, Currency: p.currency } };
+  },
   // REQ-10558
   makeBooking: (p, opts) => makeBookingRequest(p, opts),
   cancelBooking: (p, opts) => cancelBookingRequest(p, opts),
@@ -48,8 +57,9 @@ export const TANGOL_BOOKING_OPS = ["makeBooking", "cancelBooking", "getBookingDe
 export const TANGOL_OPERATION_NAMES = Object.keys(OPERATIONS);
 
 // REQ-1551, REQ-10558: `live` = TANGOL_BOOKING_LIVE de la pasarela; sin ella toda reserva va con ModoTest.
-export function toTangolRequest(op, payload, { live = false } = {}) {
+// REQ-11292: `resellerId` = código de cliente de Tangol (variable de la pasarela).
+export function toTangolRequest(op, payload, { live = false, resellerId } = {}) {
   const fn = Object.hasOwn(OPERATIONS, op) ? OPERATIONS[op] : null;
   if (!fn) return bad("operación no permitida");
-  return fn(payload && typeof payload === "object" && !Array.isArray(payload) ? payload : {}, { live });
+  return fn(payload && typeof payload === "object" && !Array.isArray(payload) ? payload : {}, { live, resellerId });
 }

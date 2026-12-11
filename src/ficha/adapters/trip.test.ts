@@ -27,7 +27,7 @@ describe("REQ-10779: viaje de agencia → modelo de la ficha", () => {
     expect(f.highlights).toHaveLength(5);
     expect(f.options.map((o) => [o.id, o.price?.amount])).toEqual([["h4", 1836], ["h5", 2352]]);
     expect(f.price).toEqual({ amount: 1836, currency: "USD", per: "person" });
-    expect(f.facts).toMatchObject({ durationMinutes: 7 * 1440, languages: ["es"], difficulty: 2, ages: { childFrom: 3, childTo: 11 } });
+    expect(f.facts).toMatchObject({ durationMinutes: 7 * 1440, languages: ["es"], difficulty: 2, ages: null }); // REQ-11166: sin tarifa de niño del proveedor no se dice edad (el 3–11 era el valor por omisión del esquema)
     expect(f.gallery[0].alt).toBe("Plantaciones de té de Cameron Highlands");
     expect(f.meeting).toMatchObject({ kind: "exact", title: expect.stringContaining("Aeropuerto Internacional de Kuala Lumpur") });
     expect(f.booking).toEqual({ mode: "request", chargedBy: "travelpuzzle", leadHours: 744 });

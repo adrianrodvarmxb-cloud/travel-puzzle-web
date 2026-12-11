@@ -2,11 +2,15 @@
 import { PolicyLink } from './PolicyLink';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { tripCopy } from '@/trips/lib/copy';
+import { addonCopy, tripCopy } from '@/trips/lib/copy';
+import { addonChoices, addonsTotal, pickedAddons, type AddonTexts } from '@/trips/lib/addon-pick';
+import { datedExtrasOn } from '@/trips/lib/special-days';
+import { daySupplement } from '@/trips/lib/day-price';
 import { availableTimes, estimateFor } from '@/trips/lib/request';
 import type { DayAvailability } from '@/trips/lib/day-price';
 import { formatMoney } from '@/trips/lib/money';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
+import { credencialesView } from '@/legal/lib/credenciales';
 import type { TripOption } from '@/trips/lib/pricing';
 import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
 
@@ -35,6 +39,8 @@ interface Props {
     fechaElegida?: string | null;
     /** REQ-11147: avisa cuando la persona cambia la fecha en el campo, para marcarla en el calendario. Opcional. */
     onFechaCambia?: (fecha: string) => void;
+    /** REQ-11223: adicionales del proveedor (precio público) y sus textos traducidos; solo llegan con FICHA_ADDONS_ENABLED ("panel"/"panel-preview"). */
+    addons?: { extras: unknown; texts: AddonTexts[]; durationDays?: number | null };
 }
 
 const field = 'w-full rounded-xl border border-white/15 bg-[#0A1330] px-3.5 py-2.5 text-sm text-white placeholder:text-[#5F73AD] focus:border-[#008DFF] focus:outline-none';
@@ -58,7 +64,17 @@ export function TripRequestForm(p: Props) {
     const now = useMemo(() => new Date(), []);
     const times = date ? availableTimes(date, p.availability, p.minNoticeHours, now) : [];
     const option = p.options.find((o) => o.id === optionId) ?? null;
-    const est = !p.custom && date ? estimateFor(option, pax, date, p.availability) : null; // REQ-3454
+    const base = !p.custom && date ? estimateFor(option, pax, date, p.availability) : null; // REQ-3454
+    // REQ-11223 / REQ-11224: adicionales elegibles para la fecha; los elegidos con precio suman al estimado.
+    const [addonIds, setAddonIds] = useState<string[]>([]);
+    const ac = addonCopy(p.lang);
+    const offer = useMemo(() => (p.addons && !p.custom ? addonChoices(p.addons.extras, { texts: p.addons.texts, date: date || null }) : { choices: [], notices: [] }), [p.addons, p.custom, date]);
+    const picked = pickedAddons(offer.choices, addonIds);
+    // REQ-11228: lo especial de la fecha elegida (el recargo ya va en el precio; los obligatorios con fecha, a la vista).
+    const recargo = p.addons && date && option ? daySupplement(date, p.availability, option.id) : 0;
+    const enTuFecha = p.addons && date ? datedExtrasOn(date, p.addons.extras, p.addons.durationDays).filter((x) => x.required).map((x) => x.name) : [];
+    const est = base !== null ? base + addonsTotal(picked, pax) : null;
+    const toggleAddon = (id: string) => setAddonIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
     const setChildren = (n: number) => { setPax({ ...pax, children: n }); setAges((a) => Array.from({ length: n }, (_, i) => a[i] ?? 7)); };
 
     async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -72,7 +88,7 @@ export function TripRequestForm(p: Props) {
         };
         const body = p.custom
             ? { kind: 'personalizado', startDate: f.get('startDate'), endDate: f.get('endDate'), serviceType: f.get('serviceType'), ...common }
-            : { kind: 'reserva', date, time, optionId, ...common };
+            : { kind: 'reserva', date, time, optionId, addonIds: picked.map((a) => a.id), ...common };
         setBusy(true);
         const res = await fetch('/api/viajes/solicitud', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const json = await res.json().catch(() => ({}));
@@ -80,15 +96,18 @@ export function TripRequestForm(p: Props) {
         if (!res.ok) return setError(json.error ?? 'No se pudo enviar');
         // REQ-3482: con la retención encendida el servidor devuelve el checkout de Stripe (solo https://checkout.stripe.com).
         if (typeof json.checkoutUrl === 'string' && json.checkoutUrl.startsWith('https://checkout.stripe.com/')) { window.location.assign(json.checkoutUrl); return; }
-        router.push(`/viajes/gracias?folio=${encodeURIComponent(json.ref)}&volver=${encodeURIComponent(p.returnPath)}`);
+        // REQ-11227: con adicionales encendidos, la página de gracias ofrece «Arma tu viaje» con el viaje, la fecha y las personas.
+        const arma = p.addons && !p.custom && date ? `&viaje=${encodeURIComponent(p.tripId)}&fecha=${date}&adultos=${pax.adults}&ninos=${pax.children}` : '';
+        router.push(`/viajes/gracias?folio=${encodeURIComponent(json.ref)}&volver=${encodeURIComponent(p.returnPath)}${arma}`);
     }
 
     const counter = (key: 'adults' | 'children' | 'infants', min: number) => (
-        <div>
+        // REQ-10641: el contador va dentro de su <label> para que el lector de pantalla lo anuncie (mismo aspecto).
+        <label className="block">
             <span className={label}>{c[key]}</span>
             <input type="number" min={min} max={99} value={pax[key]} className={field}
                 onChange={(e) => { const n = Math.max(min, Number(e.target.value) || 0); if (key === 'children') setChildren(n); else setPax({ ...pax, [key]: n }); }} />
-        </div>
+        </label>
     );
 
     return (
@@ -120,6 +139,29 @@ export function TripRequestForm(p: Props) {
                     )}
                 </>
             )}
+            {(offer.choices.length > 0 || offer.notices.length > 0 || recargo > 0) && (
+                // REQ-11223: los opcionales se marcan (como GetYourGuide y Viator); los obligatorios con condición, como aviso.
+                <fieldset data-adicionales-panel className="space-y-2 rounded-xl border border-white/10 p-3">
+                    <legend className="px-1 text-xs font-semibold text-[#C9D6F5]">{ac.title}</legend>
+                    {offer.choices.map((a) => (
+                        <label key={a.id} data-adicional-panel={a.id} className="flex items-start gap-2 text-sm text-white">
+                            <input type="checkbox" className="mt-1" checked={addonIds.includes(a.id)} onChange={() => toggleAddon(a.id)} />
+                            <span>
+                                {a.name}
+                                <span className="block text-xs text-[#C9D6F5]">
+                                    {a.price === null ? ac.quote : `${a.from ? `${ac.from} ` : ''}${formatMoney(a.price, p.currency, p.lang)} ${a.perPerson ? ac.perPerson : ac.perGroup}`}
+                                    {a.condition ? ` · ${a.condition}` : ''}
+                                </span>
+                            </span>
+                        </label>
+                    ))}
+                    {recargo > 0 && <p data-recargo-fecha className="text-xs text-[#EAF54F]">{ac.surchargeIncluded}: {formatMoney(recargo, p.currency, p.lang)} {ac.perPerson}</p>}
+                    {enTuFecha.length > 0 && <p data-aplica-fecha className="text-xs text-[#EAF54F]">{ac.onYourDate}: {enTuFecha.join('; ')}</p>}
+                    {offer.notices.some((n) => !enTuFecha.includes(n.name)) && (
+                        <p className="text-xs text-[#C9D6F5]">{ac.mayApply}: {offer.notices.filter((n) => !enTuFecha.includes(n.name)).map((n) => (n.condition ? `${n.name} (${n.condition})` : n.name)).join('; ')}</p>
+                    )}
+                </fieldset>
+            )}
             <div className="grid grid-cols-3 gap-2">{counter('adults', 1)}{counter('children', 0)}{counter('infants', 0)}</div>
             {ages.length > 0 && (
                 <div className="grid grid-cols-3 gap-2">{ages.map((a, i) => (
@@ -141,10 +183,25 @@ export function TripRequestForm(p: Props) {
                 <input name="consent" type="checkbox" required className="mt-0.5" />
                 <span>{c.consentA} <a href={LEGAL_PATHS.terms} target="_blank" className="underline">{c.terms}</a>{p.policyItems?.length ? <>, <PolicyLink label={c.policyAccept} title={p.policyTitle ?? c.policyAccept} items={p.policyItems} closeLabel={p.closeLabel ?? "OK"} /></> : p.policy ? <>, <a href="#cancelacion" className="underline">{c.policyAccept}</a> ({p.policy})</> : null} {c.consentB} <a href={LEGAL_PATHS.privacy} target="_blank" className="underline">{c.privacy}</a>.</span>
             </label>
-            {est !== null && <p className="text-sm text-[#D5DCEE]">{c.estimate}: <strong className="text-white">{formatMoney(est, p.currency, p.lang)}</strong> <span className="block text-xs text-[#7F8DB0]">{c.estimateNote}</span></p>}
+            {/* REQ-11242 / REQ-11243 (dictamen punto 13): el contrato de adhesión y el RNT, a la vista en el flujo de compra de circuitos. */}
+            <CredencialesSolicitud lang={p.lang} />
+            {est !== null && <p className="text-sm text-[#D5DCEE]">{picked.some((a) => a.price !== null) ? ac.total : c.estimate}: <strong className="text-white">{formatMoney(est, p.currency, p.lang)}</strong> <span className="block text-xs text-[#7F8DB0]">{c.estimateNote}</span></p>}
             {error && <p className="text-sm text-[#FF8A73]">{error}</p>}
             <button type="submit" disabled={busy || (!p.custom && (!date || (p.availability.slots.length > 0 && !time)))} className="w-full rounded-full bg-[#008DFF] px-5 py-3 text-sm font-bold text-white disabled:opacity-40">{busy ? c.sending : c.send}</button>
             </LoginToBook>
         </form>
+    );
+}
+
+/** REQ-11242: «RNT … · Contrato de adhesión Profeco No. … (PDF)», informativo; no dice que el contrato cubra este viaje (REQ-10991). */
+function CredencialesSolicitud({ lang }: { lang: string }) {
+    const v = credencialesView(lang);
+    if (!v.rnt && !v.pdf) return null;
+    return (
+        <p data-credenciales="solicitud" className="text-xs text-[#C9D6F5]">
+            {v.rnt}
+            {v.rnt && v.contrato && ' · '}
+            {v.contrato && v.pdf && <a href={v.pdf.href} target="_blank" rel="noopener" className="underline">{v.contrato.label} (PDF)</a>}
+        </p>
     );
 }

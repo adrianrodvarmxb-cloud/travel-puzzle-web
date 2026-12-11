@@ -6,6 +6,7 @@ import { isTravelerFavorite, operatedBy } from '@/tours/lib/favorite';
 import { operatedByFor } from '@/taxonomy/lib/copy';
 import { primeraPiezaBadge } from '@/tours/lib/badge';
 import { cardPrice } from '@/tours/lib/price-label';
+import { FREE_TOUR_LABEL } from '@/tours/lib/notice'; // REQ-11250
 import type { FxRates } from '@/trips/lib/money';
 import { ExperienceCard } from '@/components/tours/ExperienceCard';
 import { fromDestinationTour } from '@/tours/lib/card-sources';
@@ -14,7 +15,7 @@ import { CardImage } from '@/components/ui/CardImage'; // REQ-11013
 
 /** Oculto desde REQ-170 (la tarjeta usa cardPrice, con MXN aproximado). Se conserva por la regla de no borrar código. */
 export const price = (t: TourCardModel) =>
-    t.kind === 'own' ? t.priceLabel ?? 'A cotizar' : t.isFreeTour ? 'Gratis' : `Desde ${t.currency} ${Number.isInteger(t.price) ? t.price : t.price.toFixed(2)}`;
+    t.kind === 'own' ? t.priceLabel ?? 'A cotizar' : t.isFreeTour ? FREE_TOUR_LABEL /* REQ-11250 */ : `Desde ${t.currency} ${Number.isInteger(t.price) ? t.price : t.price.toFixed(2)}`;
 
 /**
  * Sin uso desde REQ-520 (TourGrid pinta ExperienceCard); se conserva por la regla de no borrar código.
@@ -69,7 +70,7 @@ export function TourGrid({ tours, rates = null, lang = 'es' }: { tours: TourCard
         <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {/* REQ-520: tarjeta única (guideCopy de T5 no aplica: la tarjeta nombra al operador sin «guía local»); el precio de pago (REQ-170, D4) se arma aquí en el servidor con idioma fijo. */}
             {tours.map((t) => {
-                const label = t.kind === 'own' || t.isFreeTour ? null : tourPriceLabel(t.price, t.currency, rates, lang);
+                const label = t.kind === 'own' || t.isFreeTour ? null : tourPriceLabel(t.price, t.currency, rates, lang, { providerId: t.providerId }); // REQ-11211
                 return <li key={t.id}><ExperienceCard card={fromDestinationTour(t, { price: label ? { main: label.main, approx: label.approx } : null, lang })} /></li>;
             })}
         </ul>

@@ -13,7 +13,7 @@ describe("REQ-10870: JSON-LD del viaje igual con cualquiera de las dos plantilla
     const n = fichaJsonLd(ld.ficha);
     expect(n["@type"]).toEqual(["Product", "TouristTrip"]);
     expect(n.url).toBe(`https://travelpuzzle.com.mx${path}`);
-    expect(n.offers).toMatchObject({ price: fixture.priceFrom, priceCurrency: "USD" });
+    expect(n.offers).toMatchObject({ price: Math.ceil(Number((fixture.priceFrom * 20 * 1.03).toFixed(6))), priceCurrency: "MXN" }); // REQ-11211: lo que cobra Stripe (pesos finales)
     expect(n.provider).toEqual({ "@type": "Organization", name: "Turismo Asiático" });
     expect(ld.ficha.images).toHaveLength(fixture.images.length);
     expect(ld.ficha.images[0]).toMatch(/\/api\/viajes\/foto\//);

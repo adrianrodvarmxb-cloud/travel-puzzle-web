@@ -7,6 +7,7 @@
  * (INC-001). Qué bloque sale lo decide `blocksFor` (REQ-10780); aquí solo se arma lo que cada bloque pinta.
  * Un bloque cuya vista queda en null igual recibe sus props: el componente ya devuelve vacío sin «N/D».
  */
+import { OPERATOR_AT_END } from "./operator"; // REQ-11189
 import { bookingSteps } from "@/trips/lib/booking-steps";
 import type { TransferCardView } from "@/trips/lib/transfer-card";
 import { blocksFor, FREETOUR_PROVIDER, type BlockContext, type BlockId } from "./blocks";
@@ -29,7 +30,7 @@ import { keyFactsRows, type KeyFactRow } from "./key-facts";
 import type { FxTable } from "./local-price";
 import type { FichaModel } from "./model";
 import { panelPlan, type PanelFlags, type PanelPlan } from "./panel-plan";
-import { panelView, type PanelView } from "./panel-view";
+import { cobroStripeDe, panelView, type PanelView } from "./panel-view";
 import { includesView, meetingView, optionCards, optionsHeading, practicalText, type IncludesView, type MeetingView, type OptionCard } from "./practical-view";
 import { addonCards, type AddonCard } from "./addons";
 import type { FichaPrefill } from "./prefill";
@@ -129,7 +130,7 @@ function enBreveView(text: string | null, lang: FichaModel["lang"]): NonNullable
 export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): FichaViews {
   const { f, flags } = i;
   const lang = f.lang;
-  const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency }); // REQ-10879
+  const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency, cobroStripe: cobroStripeDe(f) }); // REQ-10879, REQ-11211
   // REQ-11079: en FREETOUR la reserva va por calendario en vivo y cobra el proveedor (D5, D6): los pasos de solicitud,
   // confirmación en 48 h y liga de Stripe no aplican; el panel explica su cobro y la cancelación sale aquí igual.
   const steps = bookingSteps(lang, { cardHold: flags.cardHold });
@@ -154,7 +155,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
     opciones: {
       cards: optionCardsView,
       heading: optionsHeading(optionCardsView, lang), // REQ-10997 (pedido de ficha D2/F7)
-      addons: flags.addons ? addonCards(f.addons ?? [], lang, { localCurrency: !!flags.localCurrency, today: i.today }) : [], // REQ-10881, REQ-10882
+      addons: flags.addons ? addonCards(f.addons ?? [], lang, { localCurrency: !!flags.localCurrency, today: i.today, cobroStripe: cobroStripeDe(f) }) : [], // REQ-10881, REQ-10882
     },
     "antes-de-ir": {
       view: beforeYouGoView(f.whatToBring, f.requirements),
@@ -165,7 +166,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
       text: { heading: conditionsText("condiciones", lang), cancellation: conditionsText("cancelacion", lang) },
     },
     // REQ-11073 (pedido de ficha F1): con la cancelación ya en Condiciones, su nota no se repite aquí.
-    "informacion-importante": { view: importantInfoView(f.notes, f.operator, lang, { cancellationShown: conditions.cancellation !== null }), heading: conditionsText("informacion", lang) },
+    "informacion-importante": { view: importantInfoView(f.notes, OPERATOR_AT_END ? null : f.operator /* REQ-11189: va al pie */, lang, { cancellationShown: conditions.cancellation !== null }), heading: conditionsText("informacion", lang) },
     preguntas: { view: faqBlockView(f) },
     mila: { view: milaBlockView(f, i.whatsapp, i.prefill) },
     resenas: { view: reviewsBlockView(f, i.reviews.items, i.reviews.total), language: lang },

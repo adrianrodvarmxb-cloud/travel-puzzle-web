@@ -142,7 +142,7 @@ jobs:
           AVISO_PO_EMAIL: ${{ secrets.AVISO_PO_EMAIL }}
           MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
-          RESUMEN_DESTINOS: "5215548538822,5215536490320,5216181129459"
+          RESUMEN_DESTINOS: "5216184486729,5216181129459|5215536490320" # REQ-11234
         run: npx tsx src/scripts/tangol-sync.ts tmp/tangol-export tmp/tangol-salida ${{ inputs.partidos && '--partidos' || '' }} ${{ inputs.lote && format('--lote {0}', inputs.lote) || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Plan de escritura (genera el SQL; todavía NO lo aplica)
@@ -163,7 +163,7 @@ jobs:
           AVISO_PO_EMAIL: ${{ secrets.AVISO_PO_EMAIL }}
           MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
-          RESUMEN_DESTINOS: "5215548538822,5215536490320,5216181129459"
+          RESUMEN_DESTINOS: "5216184486729,5216181129459|5215536490320" # REQ-11234
         # REQ-3519: --copia arma la copia exacta (con el neto) en tmp/tangol-copia, FUERA del artefacto público.
         run: npx tsx src/scripts/tangol-sync.ts tmp/tangol-export tmp/tangol-salida --escribir --copia tmp/tangol-copia ${{ inputs.partidos && '--partidos' || '' }} ${{ inputs.reiniciar && '--reiniciar' || '' }} ${{ inputs.lote && format('--lote {0}', inputs.lote) || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -220,7 +220,7 @@ jobs:
           npx wrangler d1 execute travel-puzzle --remote --json \
             --command 'SELECT "id", "providerId", "externalId", "slug" FROM "Tour" WHERE "slug" IS NOT NULL' > tmp/tangol-export/slugs-existentes.json
           npx wrangler d1 execute travel-puzzle --remote --json \
-            --command 'SELECT t."id", t."externalId", es."title" AS "titleEs", en."title" AS "titleEn" FROM "Tour" t LEFT JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = '"'"'es'"'"' LEFT JOIN "TourTranslation" en ON en."tourId" = t."id" AND en."language" = '"'"'en'"'"' WHERE t."providerId" IN ('"'"'tangol'"'"', '"'"'tangol-partidos'"'"') AND t."slug" IS NULL' > tmp/tangol-export/tours-sin-slug.json
+            --command 'SELECT t."id", t."providerId", t."externalId", es."title" AS "titleEs", en."title" AS "titleEn" FROM "Tour" t LEFT JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = '"'"'es'"'"' LEFT JOIN "TourTranslation" en ON en."tourId" = t."id" AND en."language" = '"'"'en'"'"' WHERE t."providerId" IN ('"'"'tangol'"'"', '"'"'tangol-partidos'"'"') AND t."slug" IS NULL' > tmp/tangol-export/tours-sin-slug.json
           npx tsx src/scripts/tangol-slugs.ts tmp/tangol-export tmp/tangol-salida | tee -a "$GITHUB_STEP_SUMMARY"
           if grep -q '^UPDATE' tmp/tangol-salida/slugs.sql; then npx wrangler d1 execute travel-puzzle --remote --file tmp/tangol-salida/slugs.sql; fi
 
@@ -300,7 +300,7 @@ jobs:
           AVISO_PO_EMAIL: ${{ secrets.AVISO_PO_EMAIL }}
           MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
-          RESUMEN_DESTINOS: "5215548538822,5215536490320,5216181129459"
+          RESUMEN_DESTINOS: "5216184486729,5216181129459|5215536490320" # REQ-11234
         run: npx tsx src/scripts/tangol-sync-diario.ts
       - uses: actions/upload-artifact@v4
         if: always()
@@ -313,7 +313,7 @@ jobs:
           npx wrangler d1 execute travel-puzzle --remote --json \
             --command 'SELECT "id", "providerId", "externalId", "slug" FROM "Tour" WHERE "slug" IS NOT NULL' > tmp/tangol-export/slugs-existentes.json
           npx wrangler d1 execute travel-puzzle --remote --json \
-            --command 'SELECT t."id", t."externalId", es."title" AS "titleEs", en."title" AS "titleEn" FROM "Tour" t LEFT JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = '"'"'es'"'"' LEFT JOIN "TourTranslation" en ON en."tourId" = t."id" AND en."language" = '"'"'en'"'"' WHERE t."providerId" IN ('"'"'tangol'"'"', '"'"'tangol-partidos'"'"') AND t."slug" IS NULL' > tmp/tangol-export/tours-sin-slug.json
+            --command 'SELECT t."id", t."providerId", t."externalId", es."title" AS "titleEs", en."title" AS "titleEn" FROM "Tour" t LEFT JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = '"'"'es'"'"' LEFT JOIN "TourTranslation" en ON en."tourId" = t."id" AND en."language" = '"'"'en'"'"' WHERE t."providerId" IN ('"'"'tangol'"'"', '"'"'tangol-partidos'"'"') AND t."slug" IS NULL' > tmp/tangol-export/tours-sin-slug.json
           npx tsx src/scripts/tangol-slugs.ts tmp/tangol-export tmp/tangol-salida | tee -a "$GITHUB_STEP_SUMMARY"
           if grep -q '^UPDATE' tmp/tangol-salida/slugs.sql; then npx wrangler d1 execute travel-puzzle --remote --file tmp/tangol-salida/slugs.sql; fi
       # REQ-3539: el runner no trae el navegador.
@@ -327,5 +327,5 @@ jobs:
           AVISO_PO_EMAIL: ${{ secrets.AVISO_PO_EMAIL }}
           MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
-          RESUMEN_DESTINOS: "5215548538822"
+          RESUMEN_DESTINOS: "5216184486729,5216181129459|" # REQ-11234
         run: npx tsx src/scripts/aviso-fallo.ts "Sync diario de Tangol"

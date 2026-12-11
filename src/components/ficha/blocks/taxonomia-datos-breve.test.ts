@@ -29,12 +29,13 @@ describe("Bloques 4, 5 y 6 de la ficha única", () => {
     expect(html(createElement(DatosClaveBlock, { rows: [] }))).toBe("");
   });
 
-  it("REQ-10816: «En breve» sale con su título; en FREETOUR no pinta nada y nunca nombra al operador", () => {
+  it("REQ-10816 / REQ-11197: «En breve» sale con su título, también en FREETOUR (con su permiso), y nunca nombra al operador", () => {
     const out = html(createElement(EnBreveBlock, { text: briefText(f), heading: briefHeading(f.lang) }));
     expect(out).toContain("En breve");
     expect(out).toContain("Un día en el glaciar.");
     expect(out).not.toContain(f.operator!);
-    expect(html(createElement(EnBreveBlock, { text: briefText({ ...f, provider: "freetour" }), heading: briefHeading("es") }))).toBe("");
+    expect(html(createElement(EnBreveBlock, { text: briefText({ ...f, provider: "freetour" }), heading: briefHeading("es") }))).toContain("Un día en el glaciar.");
+    expect(html(createElement(EnBreveBlock, { text: briefText({ ...f, brief: "", provider: "freetour" }), heading: briefHeading("es") }))).toBe("");
   });
 });
 

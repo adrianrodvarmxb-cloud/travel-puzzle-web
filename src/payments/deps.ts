@@ -2,6 +2,7 @@
 import { getPrisma } from "@/lib/prisma";
 import { sendEmail } from "@/notifications/resend";
 import { loadFx } from "@/trips/public-load";
+import { fxCushionPct } from "@/trips/lib/money";
 import { createStripeClient } from "./stripe-client";
 import { isStripeEnabled, type PaymentKind, type PayCurrency } from "./lib/checkout";
 import { isHoldEnabled } from "./lib/hold";
@@ -18,8 +19,7 @@ const env = () => process.env as Record<string, string | undefined>;
 export const stripeEnabled = () => isStripeEnabled(env().STRIPE_ENABLED);
 
 function cushion(): number {
-  const n = Number(env().STRIPE_FX_CUSHION_PCT);
-  return Number.isFinite(n) && n >= 0 && n <= 20 ? n : 3;
+  return fxCushionPct(env().STRIPE_FX_CUSHION_PCT); // REQ-11211: misma regla que el precio que ve el cliente
 }
 
 function mailer() {
@@ -30,7 +30,7 @@ function mailer() {
 }
 
 async function findRequest(id: string): Promise<PayRequest | null> {
-  const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true } });
+  const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true, date: true, adults: true, children: true, infants: true } }); // REQ-3523
   return r ?? null;
 }
 

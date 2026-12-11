@@ -73,3 +73,13 @@ describe("REQ-10786 historial interno de versiones de la política", () => {
     expect(politicaCookiesVigente("2026-01-01")).toBeNull();
   });
 });
+
+// REQ-10787 (dictamen del abogado, 19-11-2026, punto 3): afiliados en la política y mención en el banner.
+describe("REQ-10787: afiliados (Travelpayouts / Kiwitaxi) en la política y en el banner", () => {
+  it("REQ-10787: la política vigente nombra a los socios afiliados y el banner avisa que aplican sus propias políticas", () => {
+    const politica = POLITICA_COOKIES;
+    expect(politica).toContain("Cookies de socios comerciales y afiliados");
+    expect(politica).toContain("Travelpayouts / Kiwitaxi");
+    expect(BANNER_COOKIES.es.texto).toContain("los enlaces a socios externos aplican sus propias políticas al abrirse");
+  });
+});

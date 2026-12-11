@@ -1,16 +1,19 @@
 /**
- * REQ-10816 · Ficha única, ola 7, bloque 6 «En breve» (plan §3): oculto en FREETOUR (REQ-570: su descripción no se
+ * REQ-10816 · Ficha única, ola 7, bloque 6 «En breve» (plan §3): oculto si el proveedor no se enriquece (REQ-570; FREETOUR sí, REQ-11197; su descripción no se
  * enriquece) y sin nombre del operador; si el texto lo menciona, el bloque no sale (no se reescribe a mano). Vacío,
  * no sale. Puro.
  */
-import { FREETOUR_PROVIDER } from "./blocks";
+import { indexableEnrichment } from "@/seo/lib/enrichment";
+import { scrubDescription } from "@/tours/lib/provider-text";
 
 export interface BriefInput { brief: string | null; provider: string; operator: string | null }
 
 // REQ-10816
+// REQ-11197: oculto solo si el proveedor no permite enriquecimiento (antes: siempre en FREETOUR); la frase que nombra
+// a FREETOUR se cae (D31, mismo detector que la descripción, REQ-1240).
 export function briefText({ brief, provider, operator }: BriefInput): string | null {
-  if (provider === FREETOUR_PROVIDER) return null;
-  const text = (brief ?? "").trim();
+  if (!indexableEnrichment(provider)) return null;
+  const text = (scrubDescription(brief) ?? "").trim();
   if (!text) return null;
   const op = (operator ?? "").trim().toLowerCase();
   if (op && text.toLowerCase().includes(op)) return null;

@@ -14,8 +14,19 @@ export const IMAGE_TRANSFORMS_ENABLED = true;
  */
 export const TRANSFORM_ZONE = 'https://travelpuzzle.com.mx';
 
-/** Orígenes remotos que Transformations puede leer (los mismos que `images.remotePatterns`). */
-const REMOTE_OK = [PROVIDER_IMAGE_ORIGIN, 'https://images.pexels.com/'];
+/** REQ-11167: ruta de las fotos de Tangol (catálogo, `https://www.tangol.com/Fotos/Tours/...`). */
+export const TANGOL_IMAGE_ORIGIN = 'https://www.tangol.com/Fotos/';
+
+/**
+ * REQ-11167 (ola 15, PO 10-12-2026): fotos de Tangol por Transformations. Encendida el 11-12-2026: el PO dio
+ * de alta *.tangol.com en los orígenes permitidos de la zona (prueba: 200, AVIF, 205 KB → 30 KB). Para apagar: false (un PR).
+ */
+export const TANGOL_IMAGE_TRANSFORMS_ENABLED = true;
+
+/** Orígenes remotos que Transformations puede leer. REQ-11167: Tangol solo con su bandera. */
+export function remoteOrigins(tangol: boolean = TANGOL_IMAGE_TRANSFORMS_ENABLED): string[] {
+  return [PROVIDER_IMAGE_ORIGIN, 'https://images.pexels.com/', ...(tangol ? [TANGOL_IMAGE_ORIGIN] : [])];
+}
 const RASTER = /\.(jpe?g|png|webp)(\?|$)/i;
 
 export type ImgLoading = { loading: 'eager' | 'lazy'; decoding: 'async'; fetchPriority?: 'high' };
@@ -26,10 +37,11 @@ export function imgLoading(aboveTheFold: boolean): ImgLoading {
 }
 
 /** REQ-1563: URL redimensionada por Cloudflare (`/cdn-cgi/image/...`); sin bandera, la misma URL. */
-export function transformedSrc(src: string, width: number, enabled: boolean = IMAGE_TRANSFORMS_ENABLED): string {
+// REQ-11167: `tangol` decide si las fotos de Tangol también pasan por Transformations.
+export function transformedSrc(src: string, width: number, enabled: boolean = IMAGE_TRANSFORMS_ENABLED, tangol: boolean = TANGOL_IMAGE_TRANSFORMS_ENABLED): string {
   if (!enabled || !src || !RASTER.test(src)) return src;
   const local = src.startsWith('/') && !src.startsWith('//');
-  if (!local && !REMOTE_OK.some((o) => src.startsWith(o))) return src;
+  if (!local && !remoteOrigins(tangol).some((o) => src.startsWith(o))) return src;
   const opts = `width=${width},quality=75,format=auto,fit=scale-down`;
   return `${TRANSFORM_ZONE}/cdn-cgi/image/${opts}${local ? src : `/${src}`}`;
 }
@@ -53,9 +65,9 @@ export function rotatorSlidesToMount(total: number, shown: number): number[] {
  * REQ-1563: `srcset` con un candidato por ancho (descriptor `w`), para que el navegador baje solo el
  * tamaño que necesita. Sin bandera o con una imagen no transformable devuelve undefined (queda `src`).
  */
-export function transformedSrcSet(src: string, widths: number[], enabled: boolean = IMAGE_TRANSFORMS_ENABLED): string | undefined {
+export function transformedSrcSet(src: string, widths: number[], enabled: boolean = IMAGE_TRANSFORMS_ENABLED, tangol: boolean = TANGOL_IMAGE_TRANSFORMS_ENABLED): string | undefined {
   if (!enabled) return undefined;
-  const parts = widths.map((w) => ({ w, url: transformedSrc(src, w, true) }));
+  const parts = widths.map((w) => ({ w, url: transformedSrc(src, w, true, tangol) }));
   if (parts.some((p) => p.url === src)) return undefined;
   return parts.map((p) => `${p.url} ${p.w}w`).join(', ');
 }

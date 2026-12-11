@@ -5,6 +5,7 @@
     "/traslados",
     "/viajes/reino-unido/bus-turistico-hop-on-hop-off-en-londres-bbt-gb-m01-010",
     "/terminos",
+    "/contrato-de-adhesion",
     "/privacidad",
     "/cookies",
     "/robots.txt",
@@ -32,7 +33,8 @@
     "/destinos/my/kuala-lumpur/malasia-esencial-kuala-lumpur-penang-y-selva-de-belum-tas-my-c07-001",
     "/en/destinos/my/kuala-lumpur/malasia-esencial-kuala-lumpur-penang-y-selva-de-belum-tas-my-c07-001",
     "/destinos/co/bogota/colombia-esencial-bogota-medellin-y-cartagena-8-dias-dco-co-c08-001",
-    "/en/destinos/co/bogota/colombia-esencial-bogota-medellin-y-cartagena-8-dias-dco-co-c08-001"
+    "/en/destinos/co/bogota/colombia-esencial-bogota-medellin-y-cartagena-8-dias-dco-co-c08-001",
+    "/sitemap-tours-mx.xml"
   ],
   "discover": [
     {
@@ -119,6 +121,9 @@
       "/destinos/cl",
       "/tours?search=bariloche",
       "/destinos/py"
+    ],
+    "TANGOL_ENABLED+TANGOL_PARTIDOS_ENABLED": [
+      "/destinos/ar/buenos-aires"
     ]
   },
   "flaggedDiscover": {

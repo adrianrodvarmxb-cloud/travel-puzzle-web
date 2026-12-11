@@ -1,0 +1,46 @@
+/**
+ * REQ-11216 · Condiciones de cada prestador dentro de «Prestadores de servicios» (/terminos). Puro.
+ *
+ * Regla del PO (11-12-2026): esta lista se actualiza cada vez que se suma un proveedor y cada vez que se firma
+ * un acuerdo, siguiendo las recomendaciones del abogado. Como los referentes (Viator, GetYourGuide, Civitatis,
+ * Booking), los T&C describen las condiciones por tipo de prestador y NO nombran al operador: su nombre va en
+ * la ficha y en la confirmación (§C del dictamen; cláusulas 1.3 y 7.3 del acuerdo con Tangol; regla de marca
+ * de FREETOUR). El test exige una entrada para cada proveedor que entra al catálogo tras su bandera.
+ */
+
+export interface CondicionPrestador {
+  /** `Proveedor.id` (o ids) a los que aplica. Interno: nunca se publica. */
+  providerIds: readonly string[];
+  /** De dónde salen las condiciones (acuerdo firmado, términos públicos, expediente). Interno. */
+  fuente: string;
+  /** Texto público, sin el nombre del operador. */
+  texto: string;
+}
+
+// REQ-11216
+export const CONDICIONES_PRESTADORES: readonly CondicionPrestador[] = [
+  {
+    providerIds: ["freetour"],
+    fuente: "Términos públicos del proveedor (§8, §9.1, §11, §12; términos de afiliados §1.2, §1.4), su expediente en knowledge/proveedores y la regla de marca del PO del 10-12-2026.",
+    texto: "Tours a propina de guías locales de una plataforma internacional de tours a propina: la reservación no tiene costo y se puede cancelar sin costo hasta antes del inicio; la propina es voluntaria y se entrega directamente al guía al terminar. Cuando por el tamaño del grupo o por el tipo de tour la ficha indique un precio, el pago se hace en euros en la página de pago del prestador y no lo cobra Travel Puzzle; el importe en pesos que se muestra es aproximado y el banco puede cobrar comisiones. Esos tours se cancelan sin costo y con reembolso hasta 24 horas antes del inicio; después no hay reembolso. Si el guía rechaza o cancela la reservación, el reembolso es automático. En algunos destinos el pago se hace en el punto de encuentro, y la ficha lo indica. La persona que reserva debe ser mayor de edad.",
+  },
+  {
+    providerIds: ["tangol", "tangol-partidos"],
+    fuente: "Acuerdo de intermediación v4.1 firmado por ambas partes el 9-12-2026 (cláusulas 1.3, 5.3, 5.4 y 6.2), revisado por el abogado (19-11-2026); expediente tangol-expediente-2026-11-15 §4.",
+    texto: "Tours, traslados y entradas de un operador receptivo en Sudamérica y México: cuando el pago se hace en Travel Puzzle, se cobra en pesos mexicanos (inciso b). La ficha, la confirmación y el comprobante indican quién opera en destino, con su teléfono de emergencias 24 h y su WhatsApp de asistencia. Se cancela sin costo hasta 24 horas antes del servicio, salvo que la ficha indique otro plazo. Si el operador cancela un servicio confirmado por causas que le son imputables, se reembolsa el 100 % de lo pagado. Si suspende el servicio por clima o fuerza mayor, se avisa de inmediato y se ofrece reprogramar; si EL CLIENTE no lo acepta, se reembolsa lo no prestado, salvo gastos de terceros que la ficha haya informado antes de la compra. Los reembolsos se hacen por el mismo medio de pago usado en la compra.",
+  },
+];
+
+// REQ-11216
+export function prestadorCubierto(providerId: string): boolean {
+  return CONDICIONES_PRESTADORES.some((c) => c.providerIds.includes(providerId));
+}
+
+/** Bloque para /terminos (formato de LegalDocument: párrafo e incisos «- »). */
+// REQ-11216
+export function bloqueCondicionesPrestadores(): string {
+  return [
+    "Condiciones particulares de los prestadores con los que trabaja hoy Travel Puzzle (el nombre del operador está en la ficha y la confirmación de cada servicio):",
+    ...CONDICIONES_PRESTADORES.map((c) => `- ${c.texto}`),
+  ].join("\n");
+}

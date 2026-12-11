@@ -73,8 +73,8 @@
     // la constructora pasa MODO a "auto" en su PR (salen solos a su hora si nadie los cancela). Regreso: ON = "false".
     "PROVEEDORES_BORRADORES_ON": "true",
     "PROVEEDORES_BORRADORES_MODO": "manual",
-    // REQ-1568: resumen semanal (Adri, Claudia y 618 112 9459). MILA_AVISOS_URL se llena con el puente de REQ-1663; el secreto MILA_AVISOS_SECRET lo carga el PO.
-    "RESUMEN_DESTINOS": "5215548538822,5215536490320,5216181129459",
+    // REQ-1568: resumen semanal (Adri, Claudia y 618 112 9459). REQ-11234 (PO, 11-12-2026): antes de «|» van los números del PO (618 448 6729, que reemplaza al 55 4853 8822, y 618 112 9459); cada aviso al PO les llega a los dos y además por correo. MILA_AVISOS_URL se llena con el puente de REQ-1663; el secreto MILA_AVISOS_SECRET lo carga el PO.
+    "RESUMEN_DESTINOS": "5216184486729,5216181129459|5215536490320",
     // REQ-10758 (17-11-2026): puente de Mila encendido (zoefel-mila REQ-045); el secreto MILA_AVISOS_SECRET viaja con la versión (worker-secrets.ts).
     "MILA_AVISOS_URL": "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos",
     // Correo post-tour pidiendo reseña: se enciende cuando exista la página de reseñas.
@@ -92,7 +92,7 @@
     "TANGOL_ENABLED": "true",
     // REQ-11172 (plan REQ-3403): entradas a partidos de Tangol (proveedor `tangol-partidos`), un tipo más en /tours, mapa,
     // buscador y filtros. "true" solo con preview con datos, humo 390/1366 y OK visual del PO. Regreso: "false" (no toca datos).
-    "TANGOL_PARTIDOS_ENABLED": "false",
+    "TANGOL_PARTIDOS_ENABLED": "true",
     // REQ-3324, REQ-3329: Big Bus por la API Ventrata OCTO (src/octo). Llama directo (sin IP registrada); la llave va
     // como secreto BIGBUS_OCTO_API_KEY. "true" en preview con la llave de prueba, humo y OK del PO; "live" tras certificar.
     "BIGBUS_OCTO_ENABLED": "false",
@@ -144,7 +144,17 @@
     // plantilla única (REQ-10636; el traslado de Tangol sale de sus opciones con y sin traslado). Entra apagada: las
     // opciones de Tangol aún no traen tarifa pública ni dato de traslado (eso lo guarda el sync en el PR 2 de la ola).
     // Regreso: "false" (no toca datos).
-    "FICHA_ADDONS_ENABLED": "false",
+    // REQ-11180 (10-12-2026, hilo «Cruzar adicionales de 7 proveedores», ola 12): se enciende tras cargar en producción los
+    // adicionales de los 7 proveedores de carga manual (REQ-11171: 6 archivos, 101 viajes, 0 diferencias) con obligatorio,
+    // condición, «A consultar» y «Desde» (REQ-10913, REQ-11169). Tangol sigue sin traslado como adicional hasta que el sync
+    // guarde su tarifa (sin precio no sale nada). Solo con el OK visual del PO. Regreso: "false" (no toca datos).
+    // REQ-11226 (11-12-2026, hilo «Enriquecer calendario y Arma tu viaje con adicionales»; REQ-10936). Sin variable nueva:
+    // el Worker llegó al tope de 128 variables de texto de Cloudflare (error 10055 en el humo de #1085). Valores:
+    // "true" = solo la ficha (como hasta hoy); "panel-preview" = además, en *.workers.dev, el panel con adicionales
+    // elegibles, el puntito del calendario y Arma tu viaje tras la solicitud; "panel" = eso mismo en producción. Con
+    // "panel", lo elegido con precio suma al estimado Y A LA RETENCIÓN EN TARJETA: solo con el OK del PO.
+    // Regreso del panel: "true" (la ficha sigue igual; no toca datos).
+    "FICHA_ADDONS_ENABLED": "panel", // 11-12-2026 (REQ-11226; PO en la tarjeta del hilo, 13:43 CDMX: «Fusionar y encender en real»): panel, puntito y Arma tu viaje en producción; la retención incluye los adicionales elegidos. Antes "panel-preview". Regreso: "true"
     // REQ-10889 (26-11-2026, constructora Fable; decisión del PO REQ-10888 «Solo las del proveedor»): el bloque 21 de un viaje
     // de agencia muestra solo las garantías del proveedor (de su expediente) en vez del §L «circuito» con PROFECO.
     // Encendida el 1-12-2026 (REQ-10968, orden del PO: garantías sin Contrato de Adhesión, «publícalo ya»; el PO revisa el
@@ -184,18 +194,27 @@
     "STRIPE_HOLD_ENABLED": "true", // 5-12-2026 (constructora Fable, REQ-11129; PO en vivo: «hazlo ya todo en real y prende», llaves y webhook reales cargados en Cloudflare): retención en tarjeta en producción. Regreso: "false"
     // Ola 8, PR 4c (REQ-10566): tras el aviso «held» de una reserva de Tangol, MakeBooking por la pasarela y captura o liberación (REQ-10565). "false" = el equipo reserva a mano (hoy).
     "TANGOL_RESERVA_AUTO_ENABLED": "false",
+    // REQ-11174: API de Extime Travel por TourCMS (Palisis). Pide además TOURCMS_AGENT_ID, el secreto TOURCMS_API_KEY y
+    // EXTIME_TOURCMS_CHANNEL_ID (los da TourCMS al registrarnos como agente y Extime al conectar su canal). "true" solo tras
+    // la validación de Palisis, preview con la bandera encendida, humo y OK visual del PO.
+    "EXTIME_TOURCMS_ENABLED": "false",
     // REQ-11081 (firma 2 del PO, 5-12-2026; REQ-10986): ruta interna /api/ops/prueba-cobro de la prueba automática de cobro en
     // MODO DE PRUEBAS de Stripe (workflow «Prueba de cobro Stripe (modo pruebas)»). Pide además el secreto PRUEBA_COBRO_TOKEN
     // (lo carga el PO en Cloudflare y en GitHub Actions con el mismo nombre). "true" solo mientras se corre la prueba. Regreso: "false".
-    "PRUEBA_COBRO_ON": "true", // 5-12-2026 (sesión viva, REQ-11105; PO cargó PRUEBA_COBRO_TOKEN en Cloudflare y GitHub): habilita la ruta interna de la prueba de cobro en modo pruebas (REQ-11081). Regreso: "false"
+    "PRUEBA_COBRO_ON": "false", // 11-12-2026 (REQ-11229; PO: «Sí, apágalo»): la prueba de cobro real cerró en verde el 10-12; la ruta interna vuelve a 404. Antes "true" (5-12, REQ-11105). Regreso: "true"
     // Enlace de pago de Stripe para solicitudes (REQ-114..119). "true" solo tras migración 0013, webhook creado y OK del PO.
     "STRIPE_ENABLED": "true",
     // Colchón de tipo de cambio para cobros en USD/EUR (gate B1).
     "STRIPE_FX_CUSHION_PCT": "3",
     // REQ-081: post-tour (correo o WhatsApp) que promueva tours de FREETOUR. "true" solo con autorización escrita en docs/freetour/autorizaciones.md.
-    "FREETOUR_POSTTOUR_PROMO_ENABLED": "false",
+    // REQ-11201: "true" por decisión del PO (10-12-2026 18:56 CDMX, «Sí, con consentimiento y baja») e instrucción del 11-12-2026
+    // («PRENDELO D EUNA VEZ», REQ-11222); autorización de soporte de FREETOUR 2-12-2026. Solo el correo de después del tour, con
+    // consentimiento guardado y sin baja (REQ-11204). Regreso: "false".
+    "FREETOUR_POSTTOUR_PROMO_ENABLED": "true",
     // REQ-081: chatbot (Mila u otro) que ofrezca o reserve tours de FREETOUR. "true" solo con autorización escrita.
-    "FREETOUR_CHATBOT_ENABLED": "false",
+    // REQ-11205: "true" por decisión del PO (10-12-2026 14:58 CDMX, «Sí, con el sí de soporte»; soporte de FREETOUR 2-12-2026:
+    // «Sí» al asistente, docs/freetour/autorizaciones.md). Regreso: "false".
+    "FREETOUR_CHATBOT_ENABLED": "true",
     // Taxonomía T7 (REQ-428, REQ-429): el carrito usa el formato (excursiones → day_trip, entradas → tickets) y la primera tarjeta
     // del carrusel se elige por formato. Sin efecto visible mientras «Arma tu viaje» esté apagada. "true" con preview, humo y OK del PO.
     "TAXONOMY_CART_ENABLED": "true",
@@ -235,7 +254,9 @@
     // REQ-3310: encendida (PO, 12 nov 2026), después de REQ-3309.
     "ADULT_CONTACT_CHECK_ENABLED": "true",
     // REQ-084: casilla de marketing (LFPDPPP) en el registro. "true" con texto aprobado por PO y abogado y con el consentimiento guardado (migración).
-    "MARKETING_CONSENT_ENABLED": "false",
+    // REQ-11221: "true" por instrucción del PO (11-12-2026 06:07 UTC, «SI FUSIONALO Y PRENDELO DE UNA VEZ», REQ-11222): casilla opcional
+    // de recomendaciones en el paso de reserva, guardada con fecha, versión y método (REQ-11202, migración 0039). Regreso: "false".
+    "MARKETING_CONSENT_ENABLED": "true",
     // REQ-084, REQ-10788: página /cookies y banner informativo con el texto del dictamen del abogado (19-11-2026, punto 4).
     // Encendida el 19-11-2026 con humo en preview con la bandera encendida. Regreso: "false" (la página da 404 y el banner no sale).
     "COOKIES_POLICY_ENABLED": "true",
@@ -249,6 +270,14 @@
     // REQ-11175 (PO, 10-12-2026: «lo debe atender Mila, nada se lo impide»): /api/agente/cliente, reservas y pagos del titular
     // verificado (su WhatsApp, o folio y correo) para que Mila atienda un folio. Nació apagada (#1028); ENCENDIDA el 10-12-2026 (REQ-11177, autopilot REQ-10743, humo verde). Regreso: "false".
     "AGENTE_CLIENTES_ON": "true",
+    // REQ-11192: Mila ejecuta cambios de fecha y cancelaciones (POST /api/agente/gestion). REQ-11193: liberar retenciones.
+    // Los reembolsos nunca salen solos: piden el OK del PO (poAprobado).
+    // ENCENDIDA el 11-12-2026 (REQ-11208, autopilot REQ-10743, humo verde): no mueve dinero por sí sola (cambios de fecha y
+    // cancelaciones sin cobro; reembolsos solo con el botón del PO). Regreso: "false".
+    "AGENTE_GESTION_ON": "true",
+    // REQ-11230 (PO, 11-12-2026: «Sí, solo liberar», sin prueba de $14): Mila libera retenciones (sin cargo) al cancelar según
+    // la política del proveedor. Los reembolsos siguen pidiendo el botón del PO (REQ-11207/11213). Regreso: "false".
+    "AGENTE_DINERO_ON": "true",
     "TRANSFERS_ENABLED": "true",
     "AFFILIATES_ENABLED": "true",
     // La Primera Pieza (REQ-093, REQ-103): menú con La Primera Pieza y Destinos, y /llms.txt. "true" solo cuando
@@ -285,7 +314,10 @@
     // Redes del día (REQ-1076): publicación automática por red desde .github/workflows/redes-diario.yml. Apagadas = el
     // workflow deja los textos y láminas en el issue «Redes del día» para publicarlos a mano. "true" solo con los
     // tokens del PO como secretos de GitHub (docs/redes/conexion.md), una red por PR y con su OK.
-    "SOCIAL_LINKEDIN_ENABLED": "false",
+    // REQ-11231: LinkedIn encendida con OK del PO (tarjeta, 11-12-2026) como la página de Travel Puzzle: "pagina" =
+    // encendida solo para la página; sin el secreto LINKEDIN_ORG_ID no publica (no cae al perfil). "true" = página o
+    // perfil. Para apagar: "false" en un PR. (Sin variable nueva: el Worker está en el tope de 128.)
+    "SOCIAL_LINKEDIN_ENABLED": "pagina",
     "SOCIAL_FACEBOOK_ENABLED": "true",
     "SOCIAL_INSTAGRAM_ENABLED": "true",
     // «Arma tu viaje» y carrusel de acompañamiento (REQ-104…110). Apagada = /arma-tu-viaje responde 404. "true" con preview y OK del PO.

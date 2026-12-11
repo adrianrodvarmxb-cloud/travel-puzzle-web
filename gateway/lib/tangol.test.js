@@ -59,6 +59,18 @@ describe("toTangolRequest", () => {
     expect(toTangolRequest("getAvailableGamesAndTickets", {}).ok).toBe(false);
   });
 
+  it("REQ-11172: estadios por GET /Tour/GetEstadios, sin parámetros", () => {
+    expect(toTangolRequest("getEstadios", { x: 1 })).toEqual({ ok: true, method: "GET", path: "/Tour/GetEstadios" });
+  });
+
+  it("REQ-11172: entradas de un partido por GetWebPartidosDispo; sin id de partido válido se rechaza", () => {
+    expect(toTangolRequest("getWebPartidosDispo", { partidoId: 501, languageCode: "0", currency: "USD" })).toEqual({
+      ok: true, method: "POST", path: "/Tour/GetWebPartidosDispo", body: { PartidoId: 501, LanguageCode: "0", Currency: "USD" },
+    });
+    expect(toTangolRequest("getWebPartidosDispo", { partidoId: "501", languageCode: "0", currency: "USD" }).ok).toBe(false);
+    expect(toTangolRequest("getWebPartidosDispo", { partidoId: 0, languageCode: "0", currency: "USD" }).ok).toBe(false);
+  });
+
   // REQ-1551 reemplazado en parte por REQ-10558 (ola 8, PR 4a): se suman las 3 de reserva, que validan sus datos.
   it("REQ-1551: las 5 de lectura siguen; autenticar desde fuera se rechaza y reservar sin datos válidos también (REQ-10558)", () => {
     expect(TANGOL_OPERATION_NAMES.slice(0, 5)).toEqual(["getCountries", "getDestinations", "getTourList", "getTourDetailsList", "getTourRates"]);

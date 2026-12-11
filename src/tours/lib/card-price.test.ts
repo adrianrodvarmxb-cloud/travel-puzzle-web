@@ -11,15 +11,15 @@ describe("REQ-170: tarjetas de la lista de ciudad con EUR y MXN aproximado", () 
     expect(cardPrice({ kind: "paid", isFreeTour: false, price: 25, currency: "EUR" }, null)).toEqual({ main: "Desde EUR €25", approx: null });
   });
   it("REQ-170: free tour y viaje propio quedan como hoy", () => {
-    expect(cardPrice({ kind: "free", isFreeTour: true, price: 0, currency: "EUR" }, rates)).toEqual({ main: "Gratis", approx: null });
+    expect(cardPrice({ kind: "free", isFreeTour: true, price: 0, currency: "EUR" }, rates)).toEqual({ main: "Free tour" /* REQ-11250 */, approx: null });
     expect(cardPrice({ kind: "own", isFreeTour: false, price: 0, currency: "MXN", priceLabel: "Desde MXN $9,900" }, rates)).toEqual({ main: "Desde MXN $9,900", approx: null });
     expect(cardPrice({ kind: "own", isFreeTour: false, price: 0, currency: "MXN" }, rates)).toEqual({ main: "A cotizar", approx: null });
   });
 });
 
 describe("REQ-10510: tarjetas con precio en USD (Tangol)", () => {
-  it("REQ-10510: «Desde USD $22» y «aprox. MXN $407» con el FIX; sin tipo de cambio solo USD", () => {
-    expect(cardPrice({ kind: "paid", isFreeTour: false, price: 22, currency: "USD" }, rates)).toEqual({ main: "Desde USD $22", approx: "aprox. MXN $407" });
+  it("REQ-11211: «Desde MXN $420» final con el 3 % (cobra Stripe); sin tipo de cambio solo USD", () => {
+    expect(cardPrice({ kind: "paid", isFreeTour: false, price: 22, currency: "USD" }, rates)).toEqual({ main: "Desde MXN $420", approx: null });
     expect(cardPrice({ kind: "paid", isFreeTour: false, price: 22, currency: "USD" }, null)).toEqual({ main: "Desde USD $22", approx: null });
   });
   it("REQ-10510: una moneda que el sitio no convierte (ARS, la que devolvía Tangol) queda sin MXN aproximado, sin inventar", () => {

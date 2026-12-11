@@ -5,6 +5,7 @@
  * ficha. Un carrito solo lo lee su dueño (huella de su cookie). La lectura y escritura en base van en `cart/repository`.
  */
 import { z } from "zod";
+import { motivoNoCombinable } from "./combinable";
 
 export const MAX_LINES = 30;
 export const FREETOUR = "freetour";
@@ -21,7 +22,11 @@ export interface ServerCartLine extends AddInput {
   provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; addedAt: string;
 }
 
-export interface ServerCart { id: string; ownerHash: string; lines: ServerCartLine[] }
+/**
+ * `version`: el JSON de líneas tal como se leyó de la base (escritura condicionada, REQ-11163). Sin `version` el
+ * carrito es nuevo y solo se inserta si no existe; con `version` solo se escribe si nadie lo cambió desde la lectura.
+ */
+export interface ServerCart { id: string; ownerHash: string; lines: ServerCartLine[]; version?: string }
 
 export class ServerCartError extends Error {
   constructor(message: string) {
@@ -57,7 +62,7 @@ export function emptyServerCart(id: string, ownerHash: string): ServerCart {
 }
 
 /** Agrega o actualiza (misma pieza y mismo día = se cambian las personas, no se duplica). */
-// REQ-11163
+// REQ-11163 REQ-11186
 export function addLine(cart: ServerCart, input: AddInput, piece: PricedPiece, addedAt: string): ServerCart {
   if (piece.provider === FREETOUR) throw new ServerCartError("Esta pieza no se agrega desde la ficha.");
   const priced = piece.quote || piece.amount === null || piece.currency === null
@@ -70,6 +75,9 @@ export function addLine(cart: ServerCart, input: AddInput, piece: PricedPiece, a
     lines[i] = { ...line, addedAt: cart.lines[i].addedAt };
     return { ...cart, lines };
   }
+  // REQ-11186: un proveedor no combinable (p. ej. Extime, cláusula 1.7) no comparte carrito con otros proveedores.
+  const noCombina = motivoNoCombinable(cart.lines.map((l) => l.provider), piece.provider);
+  if (noCombina) throw new ServerCartError(noCombina);
   if (cart.lines.length >= MAX_LINES) throw new ServerCartError(`El viaje admite hasta ${MAX_LINES} piezas.`);
   return { ...cart, lines: [...cart.lines, line] };
 }
@@ -109,4 +117,45 @@ export function itineraryByDay(lines: readonly ServerCartLine[]): { date: string
     date,
     lines: byDay.get(date)!.slice().sort((a, b) => a.addedAt.localeCompare(b.addedAt)),
   }));
+}
+
+const storedLine = z.object({
+  ref: z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/),
+  date: isoDay,
+  adults: z.number().int().min(1).max(20),
+  children: z.number().int().min(0).max(20),
+  kind: z.enum(["experiencia", "traslado"]),
+  provider: z.string().min(1),
+  title: z.string(),
+  quote: z.boolean(),
+  amount: z.number().nonnegative().nullable(),
+  currency: z.string().regex(/^[A-Z]{3}$/).nullable(),
+  addedAt: z.string().min(1),
+});
+
+/**
+ * Lee las líneas guardadas en base (columna JSON de `ServerCart`). Una línea que no pasa el esquema, de FREETOUR o
+ * repetida se descarta y se cuenta (regla 8 del blindaje: un registro malo no tumba la página); nunca más de `MAX_LINES`.
+ */
+// REQ-11163
+export function parseStoredLines(raw: string | null | undefined): { lines: ServerCartLine[]; dropped: number } {
+  let data: unknown;
+  try { data = JSON.parse(raw ?? "[]"); } catch { return { lines: [], dropped: 1 }; }
+  if (!Array.isArray(data)) return { lines: [], dropped: 1 };
+  const lines: ServerCartLine[] = [];
+  let dropped = 0;
+  for (const item of data) {
+    const r = storedLine.safeParse(item);
+    if (!r.success || r.data.provider === FREETOUR || lines.length >= MAX_LINES
+      || lines.some((l) => l.ref === r.data.ref && l.date === r.data.date)) { dropped++; continue; }
+    const l = r.data;
+    lines.push(l.quote || l.amount === null || l.currency === null ? { ...l, quote: true, amount: null, currency: null } : l);
+  }
+  return { lines, dropped };
+}
+
+/** Huella del dueño válida: SHA-256 en hexadecimal (64 caracteres), igual que el CHECK de la migración 0038. */
+// REQ-11163
+export function isOwnerHash(s: string): boolean {
+  return /^[0-9a-f]{64}$/.test(s);
 }

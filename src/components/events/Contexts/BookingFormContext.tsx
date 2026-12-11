@@ -1,6 +1,7 @@
 'use client';
 
 import { nextStepAfterBooking } from '@/booking/lib/after-booking';
+import { consentField } from '@/marketing/lib/consent';
 import React, { createContext, useContext, ReactNode, useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { buildFTBookingDTO, FTBookingErrorsMap, FTBookingHandlers } from '@/lib/api/schemas/FTBooking.Schema';
@@ -33,6 +34,10 @@ interface BookingFormContextValue {
     adultContactCheck: boolean;
     contactIsAdult: boolean;
     setContactIsAdult: (v: boolean) => void;
+    /** REQ-11202: MARKETING_CONSENT_ENABLED; casilla opcional de recomendaciones, sin marcar. */
+    marketingConsentEnabled: boolean;
+    marketingConsent: boolean;
+    setMarketingConsent: (v: boolean) => void;
 }
 
 const BookingFormContext = createContext<BookingFormContextValue | undefined>(undefined);
@@ -42,9 +47,10 @@ interface BookingFormProviderProps {
     eventId: string;
     bookingsEnabled: boolean;
     adultContactCheck?: boolean;
+    marketingConsentEnabled?: boolean;
 }
 
-export function BookingFormProvider({ children, eventId, bookingsEnabled, adultContactCheck = false }: BookingFormProviderProps) {
+export function BookingFormProvider({ children, eventId, bookingsEnabled, adultContactCheck = false, marketingConsentEnabled = false }: BookingFormProviderProps) {
     const { data: session } = useSession();
     const builderService = buildFTBookingDTO();
     const {
@@ -65,6 +71,8 @@ export function BookingFormProvider({ children, eventId, bookingsEnabled, adultC
     const [tripUrl, setTripUrl] = useState<string | null>(null);
     // REQ-083: casilla «soy mayor de edad», sin marcar por omisión.
     const [contactIsAdult, setContactIsAdult] = useState(false);
+    // REQ-11202: casilla de recomendaciones, sin marcar por omisión.
+    const [marketingConsent, setMarketingConsent] = useState(false);
     // Un token por formulario: si el envío se repite (doble clic, reintento), la pasarela no duplica la reserva.
     const [idempotencyKey] = useState(() => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : undefined));
 
@@ -113,7 +121,7 @@ export function BookingFormProvider({ children, eventId, bookingsEnabled, adultC
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ ...form, idempotencyKey, ...(adultContactCheck && { contactIsAdult }) }),
+                body: JSON.stringify({ ...form, idempotencyKey, ...(adultContactCheck && { contactIsAdult }), ...consentField(marketingConsentEnabled, marketingConsent) }),
             });
 
             const result = await response.json();
@@ -156,6 +164,9 @@ export function BookingFormProvider({ children, eventId, bookingsEnabled, adultC
         adultContactCheck,
         contactIsAdult,
         setContactIsAdult,
+        marketingConsentEnabled,
+        marketingConsent,
+        setMarketingConsent,
     };
 
     return (

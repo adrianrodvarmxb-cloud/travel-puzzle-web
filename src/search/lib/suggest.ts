@@ -3,7 +3,7 @@
  * Puro: recibe el catálogo en memoria y lo que ya resolvió el buscador tolerante (S2) y devuelve ids; la raíz
  * (src/search/suggest.ts) pone nombres y títulos. Sin Intl, sin fechas, sin azar (INC-001).
  */
-import { nonFreetourFirst } from "@/tours/lib/orden-origen"; // REQ-11116
+import { conCostoPrimero } from "@/tours/lib/orden-origen"; // REQ-11116 REQ-11218
 import { splitDestination, type CatalogEntry } from "@/catalog/lib/query";
 import { CATEGORY_GROUPS, categoryGroupOf } from "@/tours/lib/extra-filters";
 import { fold, foldTokens } from "./normalize";
@@ -109,7 +109,7 @@ export function suggestCategories(entries: CatalogEntry[], text: string, max = M
  * «germany» confunde (hallazgo del ensayo del 6 nov 2026).
  */
 // REQ-290
-// REQ-11116: con `orden` (ORDEN_NO_FREETOUR_PRIMERO), dentro de cada ciudad y categoría primero lo no FREETOUR, antes de recortar.
+// REQ-11116 REQ-11218: con `orden` (ORDEN_NO_FREETOUR_PRIMERO), primero lo con costo de otros proveedores, luego FREETOUR con costo y al final los free tours, en toda la lista y antes de recortar.
 export function suggestTours(entries: CatalogEntry[], text: string, searchV2: boolean, max = MAX_TOURS, orden = false): { ids: string[]; total: number } {
   const split = searchV2 ? splitDestination(entries, text) : null;
   const pool = split ? entries.filter(split.match) : entries;
@@ -123,7 +123,7 @@ export function suggestTours(entries: CatalogEntry[], text: string, searchV2: bo
     if (!hits.length && split) hits = pool; // REQ-122: si el resto no encuentra nada en el destino, todo el destino
   } else if (!split) hits = [];
   const sorted = [...hits].sort((a, b) => b.reviews - a.reviews || (a.id < b.id ? -1 : 1));
-  const ordered = orden ? nonFreetourFirst(sorted, (x) => ({ providerId: x.providerId }), (x) => `${x.cityId}|${x.formato ?? ((x.price ?? 0) > 0 ? "pago" : "libre")}`) : sorted;
+  const ordered = orden ? conCostoPrimero(sorted, (x) => ({ providerId: x.providerId, price: x.price, free: x.formato === "pieza-libre" })) : sorted; // REQ-11218
   const ids = ordered.slice(0, max).map((x) => x.id);
   return { ids, total: hits.length };
 }

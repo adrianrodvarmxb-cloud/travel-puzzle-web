@@ -3,6 +3,8 @@
  * «Actividades destacadas», FAQ y textos de la ficha. Puro: recibe el árbol de catalog.ts.
  * FREETOUR nunca se menciona al cliente (regla del PO).
  */
+import { finalMXN, type FxRates } from "@/trips/lib/money"; // REQ-11211
+import { cobraElProveedor } from "@/tours/lib/price-label";
 import { operatedByFor, tourDescription, tourLabels, tourTitleByFormat } from "@/taxonomy/lib/copy";
 import { allTours, type CityNode, type CountryNode, type TourCardModel } from "./catalog";
 import { ROUTES } from "./routes";
@@ -24,7 +26,7 @@ import type { SitemapInput } from "@/seo/lib/sitemaps";
 import { enBreve, fichaJsonLd, guideLanguagesLabel, nextAvailability, type FichaInput } from "@/seo/lib/ficha-ld";
 import { indexableEnrichment, indexableProvider } from "@/seo/lib/enrichment";
 import { fichaFacets } from "@/seo/lib/taxonomy-facets";
-import { blockFacets, blockLabels, classifyBlock, taxonomyBlock } from "@/taxonomy/lib/block";
+import { blockFacets, blockLabels, classifyBlock, publishedBlockOnly, taxonomyBlock } from "@/taxonomy/lib/block";
 import { cardDuration } from "@/tours/lib/experience-card";
 import { freshSummary } from "@/departures/lib/summary";
 import type { SupportedLanguage } from "@/types";
@@ -189,7 +191,8 @@ export function cityPage(country: CountryNode, city: CityNode, siteUrl: string, 
     featured: featuredIn(allTours(city), lang),
     faq,
     jsonLd: [
-      touristDestinationJsonLd({ name: `${city.name}, ${country.name}`, url: urlIn(siteUrl, city.href, lang), countryCode: country.iso2 }),
+      // REQ-11271: @id #destino para el about del Article de la guía.
+      touristDestinationJsonLd({ name: `${city.name}, ${country.name}`, url: urlIn(siteUrl, city.href, lang), countryCode: country.iso2, id: `${urlIn(siteUrl, city.href, lang)}#destino` }),
       crumbsLd(siteUrl, crumbs, lang),
       ...[faqJsonLd(faq)].filter((x): x is NonNullable<typeof x> => !!x),
       ...present([listLd(siteUrl, k.cityList(city.name), [...city.freeTours, ...city.paidTours, ...city.ownTrips], lang)]),
@@ -234,10 +237,10 @@ export interface TourDetailFacts {
 }
 
 // REQ-094 REQ-095 REQ-096 REQ-097 REQ-098 REQ-099 REQ-100: ficha bajo /destinos.
-// REQ-831: noindex por proveedor (FREETOUR hasta su permiso).
+// REQ-831: noindex por proveedor (FREETOUR hasta su permiso; REQ-11197: ya lo tiene).
 // REQ-570…578, REQ-581: marcado ["Product","TouristTrip"], datos de servidor, «En breve» y facetas según el interruptor del proveedor.
 // REQ-10686: con `block` (TAXONOMY_BLOCK_ENABLED) los chips y el marcado leen el mismo bloque único de taxonomía.
-export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, labels = false, detail = null, today = null, block = false }: { country: CountryNode; city: CityNode; tour: TourCardModel; siteUrl: string; lang: string; image?: string | null; labels?: boolean; detail?: TourDetailFacts | null; today?: string | null; block?: boolean }): TourPageModel {
+export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, labels = false, detail = null, today = null, block = false, rates = null }: { /** REQ-11211: tipo de cambio para el Offer en pesos finales. */ rates?: FxRates | null; country: CountryNode; city: CityNode; tour: TourCardModel; siteUrl: string; lang: string; image?: string | null; labels?: boolean; detail?: TourDetailFacts | null; today?: string | null; block?: boolean }): TourPageModel {
   const L: SupportedLanguage = (["es", "en", "pt", "fr", "it", "de"] as const).find((x) => x === lang) ?? "es";
   const k = hubCopy(L);
   // REQ-10995 (pedido de ficha D1): el título de Tangol se normaliza aquí también (H1, <title>, migas y marcado), el
@@ -269,17 +272,22 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
   // REQ-10686 (bloque único, tras TAXONOMY_BLOCK_ENABLED): un solo bloque para chips y marcado. Con enriquecimiento se
   // clasifica en vivo (como fichaFacets); sin él (FREETOUR), el bloque sale del formato y los atributos publicados y la
   // decisión 10 lo deja en tipo + dos facetas. Apagado: fichaFacets y tourLabels, como hoy.
+  // REQ-11197: FREETOUR (ya con enriquecimiento) sigue con su formato publicado (decisión 10); los chips no cambian.
   const bloque = block
-    ? enrichment
+    ? enrichment && !publishedBlockOnly(provider)
       ? classifyBlock(clasificable, { lang, decision11: true })
       : taxonomyBlock({ formato: (tour.formato ?? "por-revisar") as "por-revisar", temas: [], atributos: tour.atributos ?? [] }, { proveedor: provider, lang, decision11: true })
     : null;
-  // REQ-581: sin enriquecimiento (FREETOUR) las facetas siguen vacías también con el bloque; los chips sí salen (decisión 10).
+  // REQ-581: sin enriquecimiento las facetas siguen vacías también con el bloque; los chips sí salen (decisión 10).
+  // REQ-11197: FREETOUR ya se enriquece: sus facetas son las de sus chips (tipo + dos, decisión 10).
   const facets = !enrichment ? { tipo: null, etiquetas: [] } : bloque ? blockFacets(bloque) : fichaFacets(clasificable, lang);
   const mp = detail?.meetingPoint?.title?.trim() ? detail.meetingPoint : null;
+  // REQ-11211: si lo cobra Stripe (todo, salvo FREETOUR), el Offer y la descripción dicen los pesos finales que se ven y se cobran.
+  const finMxn = !tour.isFreeTour && tour.price > 0 && (tour.currency === "USD" || tour.currency === "EUR") && !cobraElProveedor(tour.currency, provider)
+    ? finalMXN(tour.price, tour.currency, rates) : null;
   const ficha: FichaInput = {
     provider, lang, url: urlIn(siteUrl, tour.href, L), name: tour.title, images: [image ?? tour.image, ...(detail?.images ?? [])], // REQ-820: fichaImages quita repetidas y deja 4
-    operator: tour.provider, operatorInBrief: operatorInBrief(provider), free: tour.isFreeTour, price: tour.isFreeTour ? 0 : tour.price, currency: tour.currency,
+    operator: tour.provider, operatorInBrief: operatorInBrief(provider), free: tour.isFreeTour, price: tour.isFreeTour ? 0 : finMxn ?? tour.price, currency: finMxn !== null ? "MXN" : tour.currency,
     availability: today && fresh(detail?.departuresSyncedAt, today) ? nextAvailability(detail?.departureDates, today) : null,
     duration, languages: langs, place: `${city.name}, ${country.name}`,
     meetingPoint: mp && enrichment ? { name: mp.title!.trim(), address: mp.address ?? null, lat: mp.lat ?? null, lng: mp.lng ?? null } : null,
@@ -295,7 +303,7 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
       // REQ-11141: tope de 60 en todo idioma y proveedor.
       title: capFichaTitle((tax && L === "es" && tourTitleByFormat({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour, formato: tax.formato })) || (L === "es" ? tourTitle({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour }) : k.tourTitle(shownTitle, city.name, tour.isFreeTour))),
       // REQ-11032: con duración y precio (el precio en texto fijo del servidor, sin Intl).
-      description: fichaDescription(tax && L === "es" ? tourDescription({ formato: tax.formato, guiaEnPersona: tax.guia, isFreeTour: tour.isFreeTour, city: city.name, notice: notice[0] ?? null }) : k.tourDescription(tour.isFreeTour, city.name, notice[0] ?? null), { duration, price: !tour.isFreeTour && tour.price > 0 && tour.currency ? `${L === "es" ? "Desde" : "From"} ${tour.currency} ${Math.round(tour.price)}` : tour.priceLabel ?? null }, L),
+      description: fichaDescription(tax && L === "es" ? tourDescription({ formato: tax.formato, guiaEnPersona: tax.guia, isFreeTour: tour.isFreeTour, city: city.name, notice: notice[0] ?? null }) : k.tourDescription(tour.isFreeTour, city.name, notice[0] ?? null), { duration, price: !tour.isFreeTour && tour.price > 0 && tour.currency ? `${L === "es" ? "Desde" : "From"} ${finMxn !== null ? `MXN ${finMxn}` : `${tour.currency} ${Math.round(tour.price)}`}` : tour.priceLabel ?? null }, L),
       // REQ-831; noindex = sin hreflang (REQ-662). REQ-11034: un viaje (kind own) no tiene proveedor de catálogo y se
       // indexa siempre, como en sitemapInput; antes caía en «freetour» y salía noindex con hreflang.
       index: city.indexed && country.indexable && (tour.kind === "own" || indexableProvider(provider)),

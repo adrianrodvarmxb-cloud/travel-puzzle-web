@@ -21,6 +21,9 @@ import { isRefundPolicyConfirmed } from '@/tours/lib/paid-policy';
 import { sendConfirmationFor } from '@/booking/confirmation-send';
 import { isAdultContactCheckEnabled } from '@/booking/lib/adult-contact';
 import { sessionIdentity } from '@/accounts/booking-session';
+import { recordBookingConsent } from '@/marketing/booking-consent';
+import { marketingRepo } from '@/marketing/deps';
+import { isMarketingConsentEnabled } from '@/legal/lib/marketing-consent';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +44,7 @@ const STATUS: Record<BookingRejectionCode, number> = {
  * Detrás del interruptor BOOKINGS_ENABLED ("true" para activar).
  */
 export async function POST(request: NextRequest) {
-    const raw = (await request.json().catch(() => null)) as { idempotencyKey?: unknown; contactIsAdult?: unknown } | null;
+    const raw = (await request.json().catch(() => null)) as { idempotencyKey?: unknown; contactIsAdult?: unknown; marketingConsent?: unknown } | null;
     const parsed = zFTBookingDTO.safeParse(raw);
     if (!parsed.success) {
         return NextResponse.json({ error: 'invalid_booking', details: parsed.error.flatten() }, { status: 400 });
@@ -79,6 +82,8 @@ export async function POST(request: NextRequest) {
                 now: new Date(),
             }
         );
+        // REQ-11202: casilla opcional de recomendaciones (MARKETING_CONSENT_ENABLED); se guarda con fecha, versión y método.
+        if (record) await recordBookingConsent(raw?.marketingConsent, who.email, { enabled: isMarketingConsentEnabled(process.env.MARKETING_CONSENT_ENABLED), repo: marketingRepo(), now: new Date() });
         if (record && needsCheckout({ isPaid, payNow: price })) {
             // REQ-011: tour de pago → checkout de Freetour; la confirmación sale al quedar pagado (REQ-012).
             const gw = createGatewayClient({ url: process.env.GATEWAY_URL ?? '', secret: process.env.GATEWAY_SECRET ?? '', fetch });

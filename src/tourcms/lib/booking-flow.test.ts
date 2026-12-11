@@ -1,0 +1,48 @@
+import { describe, it, expect } from "vitest";
+import { availabilityPath, cancelOutcome, commitOutcome, parseAvailability, pickComponent, startOutcome } from "./booking-flow";
+import { parseTourcmsXml } from "./xml";
+
+const AVAIL = `<response><error>OK</error><available_components>
+<component><component_key>K1</component_key><start_date>2027-05-01</start_date><start_time>08:00</start_time><total_price>198.00</total_price><sale_currency>EUR</sale_currency>
+<pickup_points><pickup><pickup_key>P1</pickup_key><pickup_name>Hotel</pickup_name></pickup></pickup_points></component>
+<component><component_key>K2</component_key><start_date>2027-05-01</start_date><start_time>13:00</start_time><total_price>198.00</total_price><sale_currency>EUR</sale_currency></component>
+<component><component_key></component_key><total_price>x</total_price></component>
+</available_components></response>`;
+
+describe("flujo de reserva TourCMS", () => {
+  it("REQ-11174: arma la consulta de disponibilidad con fecha y tarifas", () => {
+    expect(availabilityPath({ tourId: 107, date: "2027-05-01", rates: { r1: 2, r2: 0 } })).toBe(
+      "/c/tour/datesprices/checkavail.xml?id=107&date=2027-05-01&r1=2",
+    );
+    expect(() => availabilityPath({ tourId: 107, date: "1/5/2027", rates: { r1: 1 } })).toThrow();
+    expect(() => availabilityPath({ tourId: 107, date: "2027-05-01", rates: {} })).toThrow();
+  });
+
+  it("REQ-11174: lee los componentes, descarta registros malos y elige por hora", () => {
+    const comps = parseAvailability(parseTourcmsXml(AVAIL));
+    expect(comps.map((c) => c.componentKey)).toEqual(["K1", "K2"]);
+    expect(comps[0].pickups).toEqual([{ key: "P1", name: "Hotel" }]);
+    expect(pickComponent(comps, "13:00")?.componentKey).toBe("K2");
+    expect(pickComponent(comps)).toBeNull(); // con varias salidas no se adivina
+    expect(pickComponent([comps[0]])?.componentKey).toBe("K1");
+  });
+
+  it("REQ-11174: Start devuelve la reserva temporal o no disponible", () => {
+    const held = startOutcome(parseTourcmsXml(`<response><error>OK</error><booking><booking_id>9</booking_id><hold_time_seconds>900</hold_time_seconds><sales_revenue>198</sales_revenue><sale_currency>EUR</sale_currency><commission>25.74</commission><unavailable_component_count>0</unavailable_component_count></booking></response>`));
+    expect(held).toEqual({ kind: "held", bookingId: "9", holdSeconds: 900, total: 198, currency: "EUR", commission: 25.74 });
+    expect(startOutcome(parseTourcmsXml(`<response><error>OK</error><booking><booking_id>9</booking_id><unavailable_component_count>1</unavailable_component_count></booking></response>`))).toEqual({ kind: "unavailable" });
+    expect(startOutcome(parseTourcmsXml(`<response><error>INVALID_COMPONENT_KEY</error></response>`))).toEqual({ kind: "error", error: "INVALID_COMPONENT_KEY" });
+  });
+
+  it("REQ-11174: Commit solo es confirmada con estado 2", () => {
+    expect(commitOutcome(parseTourcmsXml(`<response><error>OK</error><booking><booking_id>9</booking_id><status>2</status><voucher_url>https://v</voucher_url></booking></response>`))).toMatchObject({ kind: "confirmed", bookingId: "9", voucherUrl: "https://v" });
+    expect(commitOutcome(parseTourcmsXml(`<response><error>OK</error><booking><booking_id>9</booking_id><status>1</status></booking></response>`)).kind).toBe("provisional");
+    expect(commitOutcome(parseTourcmsXml(`<response><error>SUPPLIER_SUBSYSTEM_ERROR</error><supplier_subsystem_message>Sin cupo</supplier_subsystem_message></response>`))).toEqual({ kind: "error", error: "SUPPLIER_SUBSYSTEM_ERROR: Sin cupo" });
+  });
+
+  it("REQ-11174: la cancelación acepta OK y PREVIOUSLY CANCELLED", () => {
+    expect(cancelOutcome(parseTourcmsXml(`<response><error>OK</error></response>`))).toEqual({ kind: "cancelled", already: false });
+    expect(cancelOutcome(parseTourcmsXml(`<response><error>PREVIOUSLY CANCELLED</error></response>`))).toEqual({ kind: "cancelled", already: true });
+    expect(cancelOutcome(parseTourcmsXml(`<response><error>CANCELLATION DATE EXCEEDED</error></response>`)).kind).toBe("error");
+  });
+});

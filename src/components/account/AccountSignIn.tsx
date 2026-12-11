@@ -41,7 +41,8 @@ export function AccountSignIn({ returnTo = '/mi-cuenta/reservas' }: { returnTo?:
             <div className="border-t border-white/10 pt-6">
                 <button type="button" onClick={() => signIn('google', { callbackUrl: returnTo })} className={ghostBtn}>Entrar con Google</button>
             </div>
-            <p className="text-xs text-[#7F8FBF]">Sin contraseñas. Al entrar aceptas el <a href="/privacidad" className="underline">aviso de privacidad</a>.</p>
+            {/* REQ-11200: antes «Al entrar aceptas el aviso de privacidad». */}
+            <p className="text-xs text-[#7F8FBF]">Sin contraseñas. Al continuar aceptas los <a href="/terminos" className="underline">Términos</a> y el <a href="/privacidad" className="underline">Aviso de privacidad</a>.</p>
         </div>
     );
 }

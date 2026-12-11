@@ -14,6 +14,8 @@ import { referenciaFicha } from "../whatsapp-context";
 export interface ReaderContext {
   /** Ruta pública de la ficha (sin dominio). */
   path: string;
+  /** REQ-11179: FREETOUR_CHATBOT_ENABLED; sin ella FREETOUR no llega a Mila. */
+  freetour?: boolean;
 }
 
 /** Lo que toda superficie repite igual. */
@@ -42,7 +44,8 @@ const PER: Record<FichaLang, Record<FichaPrice["per"], string>> = {
   de: { person: "pro Person", group: "pro Gruppe", total: "insgesamt" },
   it: { person: "a persona", group: "a gruppo", total: "in totale" },
 };
-const FREE: Record<FichaLang, string> = { es: "Gratis", en: "Free", pt: "Grátis", fr: "Gratuit", de: "Kostenlos", it: "Gratis" };
+// REQ-11250: un free tour se nombra «Free tour» en todos los idiomas, nunca «Gratis».
+const FREE: Record<FichaLang, string> = { es: "Free tour", en: "Free tour", pt: "Free tour", fr: "Free tour", de: "Free tour", it: "Free tour" };
 
 /** Precio del proveedor en texto (la moneda del visitante la agrega la página con `localPrice`). */
 // REQ-10826

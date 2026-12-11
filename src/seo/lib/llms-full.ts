@@ -7,8 +7,10 @@
  */
 import { allTours, type CountryNode, type TourCardModel } from "@/destinations/lib/catalog";
 import { indexableProvider } from "./enrichment";
+import { scrubName } from "@/tours/lib/provider-text";
 
-const clean = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").replace(/[[\]]/g, "").trim();
+// REQ-11197: con FREETOUR indexable, ningún texto del catálogo la nombra (D31, C3); «free tour» genérico se queda.
+const clean = (s: string | null | undefined) => scrubName((s ?? "").replace(/\s+/g, " ").replace(/[[\]]/g, "").trim());
 
 function line(site: string, t: TourCardModel): string {
   const facts = [clean(t.formato), clean(t.duration)].filter(Boolean).join(" · ");

@@ -98,9 +98,10 @@ describe("REQ-10778: FREETOUR → modelo de la ficha", () => {
     expect(conditionsView(pagoTexto.cancellation, "es", bookingSteps("es", { cardHold: false })).cancellation).toBe("Cancelación sin cargo hasta 24 h antes de la salida.");
     expect(freetourToFicha({ ...base(), row: { ...row, cancellationPolicy: "Gratis hasta 48 horas antes" } }).cancellation).toEqual({ hours: null, text: FREETOUR_FREE_CANCEL_TEXT.es });
   });
-  it("REQ-10778: «En breve» oculto (REQ-570) y la descripción va en párrafos sin reescribir (C2)", () => {
-    const f = freetourToFicha(base());
-    expect(f.brief).toBeNull();
+  it("REQ-11197: «En breve» sale del resumen del proveedor (antes oculto por REQ-570) y la descripción va en párrafos sin reescribir (C2)", () => {
+    const f = freetourToFicha({ ...base(), translation: { ...base().translation, brief: "<p>Recorre el centro <b>a pie</b>.</p>" } });
+    expect(f.brief).toBe("Recorre el centro a pie.");
+    expect(freetourToFicha({ ...base(), translation: { ...base().translation, brief: null } }).brief).toBeNull();
     expect(f.descriptionHtml).toMatch(/^<p>En este recorrido hablaremos/);
     expect(f.descriptionHtml).toContain("</p><p>También visitaremos");
     expect(f.descriptionHtml).not.toMatch(/style=|<span/);

@@ -71,6 +71,7 @@ export const webPartidoSchema = z.object({
   Estadio: str,
   KickOffTime: str,
   Competencia: str,
+  EstId: int,
   EquiLocal: str,
   EquiVisitante: str,
   HorasCancelacion: int,
@@ -92,12 +93,64 @@ export function listaDePartidos(body: unknown): unknown[] {
   return [];
 }
 
+/** REQ-11172: estadio de Tangol; solo lo que sirve para ubicar el partido (la ciudad del partido llega como código, «BUE»). */
+export const estadioSchema = z.object({
+  EstId: z.coerce.number().int().positive(),
+  EstCodCiudad: str,
+  EstDestino: str,
+  EstLocalidad: str,
+  EstPais: str,
+});
+export type Estadio = z.output<typeof estadioSchema>;
+
+// REQ-11172: un estadio malo se descarta y se cuenta (regla 8).
+export function parseEstadios(body: unknown): { items: Estadio[]; invalidos: number } {
+  const items: Estadio[] = [];
+  let invalidos = 0;
+  for (const e of listaDePartidos(body)) {
+    const r = estadioSchema.safeParse(e);
+    if (r.success) items.push(r.data);
+    else invalidos++;
+  }
+  return { items, invalidos };
+}
+
+/**
+ * Nombres con que se busca la ciudad del partido: su `Ciudad` y, de su estadio (por `EstId`), el destino y la localidad.
+ * Sin estadio útil por id (no está o no trae destino ni localidad), del código de ciudad se toman los destinos de todos sus estadios (no la localidad, que es de cada estadio).
+ * Así «BUE» se resuelve con «Buenos Aires» sin adivinar códigos.
+ */
+// REQ-11172
+export function nombresDeCiudad(p: Pick<Partido, "Ciudad" | "EstId">, estadios: readonly Estadio[]): string[] {
+  const codigo = (p.Ciudad ?? "").trim().toUpperCase();
+  const propio = p.EstId !== null ? estadios.find((e) => e.EstId === p.EstId) : undefined;
+  const propioSirve = Boolean(propio?.EstDestino?.trim() || propio?.EstLocalidad?.trim());
+  const mismoCodigo = propioSirve || !codigo ? [] : estadios.filter((e) => (e.EstCodCiudad ?? "").trim().toUpperCase() === codigo);
+  const nombres = [p.Ciudad, propio?.EstDestino, propio?.EstLocalidad, ...mismoCodigo.map((e) => e.EstDestino)];
+  return [...new Set(nombres.map((x) => (x ?? "").trim()).filter(Boolean))];
+}
+
+/** REQ-11172: respuesta de `GetWebPartidosDispo` (entradas de un partido). REQ-3404: sin Neto ni Comision. */
+// REQ-11172, REQ-3404
+export function parseEntradas(body: unknown): PartidoDispo[] {
+  const out: PartidoDispo[] = [];
+  for (const d of listaDePartidos(body)) {
+    const e = partidoDispoSchema.safeParse(d);
+    if (e.success) out.push(e.data);
+  }
+  return out;
+}
+
 /** Valida partido por partido: uno malo se descarta y se cuenta (regla 8); una entrada mala se descarta sola. */
 // REQ-11172, REQ-3404
-export function parsePartidos(body: unknown): { items: Partido[]; discarded: number } {
+export function parsePartidos(body: unknown): { items: Partido[]; discarded: number; revision: RevisionCrudo } {
   const items: Partido[] = [];
   let discarded = 0;
+  const revision: RevisionCrudo = { entradasCrudas: 0, entradasInvalidas: 0, camposInvalidos: {}, llavesPartido: [], llavesEntrada: [] };
+  const llavesP = new Set<string>();
+  const llavesE = new Set<string>();
   for (const raw of listaDePartidos(body)) {
+    if (raw && typeof raw === "object") for (const k of Object.keys(raw)) llavesP.add(k);
     const r = webPartidoSchema.safeParse(raw);
     if (!r.success) {
       discarded++;
@@ -106,12 +159,56 @@ export function parsePartidos(body: unknown): { items: Partido[]; discarded: num
     const { ListDispo, ...rest } = r.data;
     const entradas: PartidoDispo[] = [];
     for (const d of ListDispo ?? []) {
+      revision.entradasCrudas++;
+      if (d && typeof d === "object") for (const k of Object.keys(d)) llavesE.add(k);
       const e = partidoDispoSchema.safeParse(d);
       if (e.success) entradas.push(e.data);
+      else {
+        revision.entradasInvalidas++;
+        for (const issue of e.error.issues) {
+          const campo = String(issue.path[0] ?? "?");
+          revision.camposInvalidos[campo] = (revision.camposInvalidos[campo] ?? 0) + 1;
+        }
+      }
     }
     items.push({ ...rest, entradas });
   }
-  return { items, discarded };
+  // REQ-3404: solo NOMBRES de campos y nunca los del neto o la comisión.
+  const publicas = (s: Set<string>) => [...s].filter((k) => !/neto|comision|commission|nett/i.test(k)).sort();
+  revision.llavesPartido = publicas(llavesP);
+  revision.llavesEntrada = publicas(llavesE);
+  return { items, discarded, revision };
+}
+
+/** REQ-11172: qué trajo la respuesta cruda, sin valores: cuántas entradas, cuántas inválidas, por qué campo, y los nombres de los campos. */
+export interface RevisionCrudo {
+  entradasCrudas: number;
+  entradasInvalidas: number;
+  camposInvalidos: Record<string, number>;
+  llavesPartido: string[];
+  llavesEntrada: string[];
+}
+
+/** Por qué las entradas válidas no se ofrecen (conteos, sin precios): para afinar la regla con datos reales. */
+// REQ-11172
+export function diagnosticoEntradas(partidos: readonly Pick<Partido, "entradas">[]): Record<string, number | Record<string, number>> {
+  let sinEntradas = 0, entradas = 0, inactivas = 0, sinPrecio = 0, sinLugares = 0, capacidadNula = 0, ofrecibles = 0;
+  const activo: Record<string, number> = {};
+  const monedas: Record<string, number> = {};
+  for (const p of partidos) {
+    if (!p.entradas.length) sinEntradas++;
+    for (const e of p.entradas) {
+      entradas++;
+      activo[e.Activo ?? "(vacío)"] = (activo[e.Activo ?? "(vacío)"] ?? 0) + 1;
+      monedas[e.Moneda ?? "(vacío)"] = (monedas[e.Moneda ?? "(vacío)"] ?? 0) + 1;
+      if (!siTangol(e.Activo)) inactivas++;
+      if (!((e.Precio ?? 0) > 0)) sinPrecio++;
+      if (e.Capacidad === null) capacidadNula++;
+      else if (e.Capacidad <= 0) sinLugares++;
+    }
+    ofrecibles += entradasDisponibles(p).length;
+  }
+  return { partidosSinEntradas: sinEntradas, entradas, ofrecibles, inactivas, sinPrecio, sinLugares, capacidadNula, activo, monedas };
 }
 
 const NO = /^(n|no|0|false|f|inactivo)$/i;
@@ -160,8 +257,12 @@ function hora(v: string | null): string | null {
 export function tituloPartido(p: Pick<Partido, "EquiLocal" | "EquiVisitante" | "Partido">): string {
   const local = scrubProviderName(p.EquiLocal);
   const visita = scrubProviderName(p.EquiVisitante);
-  if (local && visita) return `${local} vs ${visita}`;
-  return scrubProviderName(p.Partido);
+  const igual = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  if (local && visita && !igual(local, visita)) return `${local} vs ${visita}`;
+  // REQ-11172: mismo nombre en los dos equipos (partido homenaje): su nombre propio, si no es otro «X vs X»; si no, el equipo.
+  const partido = scrubProviderName(p.Partido);
+  if (partido && !(local && igual(partido, `${local} vs ${visita}`))) return partido;
+  return local || visita || partido;
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
