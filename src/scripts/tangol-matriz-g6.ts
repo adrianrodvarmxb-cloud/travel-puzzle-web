@@ -95,10 +95,10 @@ async function main(): Promise<never> {
     const v = evaluarCaso(c.espera, r);
     if (r.outcome === "confirmed" && r.bookingConfirmation) {
       const k = await api.cancelBooking({ bookingReference: c.input.bookingReference, bookingConfirmation: r.bookingConfirmation, currency: "USD", modoTest: true }).catch(() => null);
-      console.log(`   cancelación de ${c.nombre}: ${k?.outcome ?? "sin respuesta"}${k?.modoTest === false ? " (NO fue ModoTest)" : ""}`);
+      console.log(`   cancelación de ${c.nombre} (${r.bookingConfirmation}): ${k?.outcome ?? "sin respuesta"}${k?.error ? ` (${k.error.code ?? ""} ${k.error.message ?? ""})` : ""}${k?.modoTest === false ? " (NO fue ModoTest)" : ""}`); // REQ-11301
       if (k?.outcome !== "canceled") fallas++;
     }
-    console.log(`${v.ok ? "[VERDE]" : "[ROJO]"} ${c.nombre}: esperaba ${c.espera}, salió ${r.outcome}${r.error ? ` (${r.error.code ?? ""} ${r.error.message ?? ""})` : ""} · ModoTest=${r.modoTest}`);
+    console.log(`${v.ok ? "[VERDE]" : "[ROJO]"} ${c.nombre}: esperaba ${c.espera}, salió ${r.outcome}${r.bookingConfirmation ? ` ${r.bookingConfirmation}` : ""}${r.error ? ` (${r.error.code ?? ""} ${r.error.message ?? ""})` : ""} · ModoTest=${r.modoTest}`);
     if (v.fatal) { console.log("[ROJO] Tangol respondió que NO fue ModoTest: se detiene la matriz."); process.exit(2); }
     if (!v.ok) fallas++;
   }

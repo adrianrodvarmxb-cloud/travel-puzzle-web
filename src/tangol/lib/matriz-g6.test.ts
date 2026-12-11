@@ -230,3 +230,13 @@ describe("REQ-11161: viajero y ExternalReference como el ejemplo de Tangol", () 
     expect(p.tours[0].externalReference).toBe("MATRIZ-X");
   });
 });
+
+describe("REQ-11301: ModoTest=false solo es fatal si Tangol confirmó", () => {
+  it("REQ-11301: una respuesta de error con ModoTest=false no detiene la matriz (no hubo reserva)", () => {
+    expect(evaluarCaso("rejected", { outcome: "rejected", modoTest: false })).toEqual({ ok: true, fatal: false });
+    expect(evaluarCaso("confirmed", { outcome: "rejected", modoTest: false })).toEqual({ ok: false, fatal: false });
+  });
+  it("REQ-11301: confirmada con ModoTest=false sigue siendo fatal", () => {
+    expect(evaluarCaso("confirmed", { outcome: "confirmed", modoTest: false })).toEqual({ ok: false, fatal: true });
+  });
+});

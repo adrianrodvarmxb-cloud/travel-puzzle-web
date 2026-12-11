@@ -53,8 +53,9 @@ export function planMatriz(p: { tourId: number; date: string; optionCode: string
 }
 
 // REQ-10570
+// REQ-11301: Tangol responde ModoTest=false en sus respuestas de ERROR (sin reserva); solo es fatal si además confirmó.
 export function evaluarCaso(espera: Esperado, r: { outcome: BookingOutcome; modoTest: boolean | null }): { ok: boolean; fatal: boolean } {
-  if (r.modoTest === false) return { ok: false, fatal: true };
+  if (r.modoTest === false && r.outcome === "confirmed") return { ok: false, fatal: true };
   return { ok: r.outcome === espera, fatal: false };
 }
 
