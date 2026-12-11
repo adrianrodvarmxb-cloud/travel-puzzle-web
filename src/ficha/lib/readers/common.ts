@@ -14,6 +14,8 @@ import { referenciaFicha } from "../whatsapp-context";
 export interface ReaderContext {
   /** Ruta pública de la ficha (sin dominio). */
   path: string;
+  /** REQ-11179: FREETOUR_CHATBOT_ENABLED; sin ella FREETOUR no llega a Mila. */
+  freetour?: boolean;
 }
 
 /** Lo que toda superficie repite igual. */
