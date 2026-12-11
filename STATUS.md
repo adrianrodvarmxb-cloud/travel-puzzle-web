@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 07:10 UTC (11 dic 01:10 CDMX): hilo «Poner primero las experiencias con costo». **REQ-11218:** en todas las listas (/tours, búsqueda, autocompletado, carruseles del inicio, «Otras experiencias» y búsqueda de Mila) primero lo con costo, luego FREETOUR con costo y al final los free tours, en toda la lista y no solo por ciudad. **REQ-11219:** prompts del blog y de guías destacan primero experiencias con costo.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11218 | Con costo primero y free tours al final en todas las listas | NUEVO | `src/tours/lib/orden-origen.ts`, `src/catalog/lib/query.ts`, `src/search/lib/suggest.ts`, `src/home/lib/carousel-pages.ts`, `src/ficha/lib/cross-sell-view.ts`, `src/agente/lib/catalogo.ts` | `orden-costo.test.ts`, `query-orden-origen.test.ts`, `suggest-orden-origen.test.ts`, `carousel-costo.test.ts`, `load.test.ts`, `otras-costo.test.ts`, `buscar-costo.test.ts` | CUMPLIDO en código |
+| REQ-11219 | Blog y guías destacan primero experiencias con costo | NUEVO | `docs/blog/agente-diario.md`, `docs/guias/agente-guias.md` | `agente-guias-costo-doc.test.ts` | CUMPLIDO en doc |
 Actualizado: 11 dic 2026, 14:45 UTC (08:45 CDMX): constructora (Fable). **REQ-11163 (ola 10), escritura condicionada del carrito en servidor:** dos peticiones a la vez ya no se pisan (`src/cart/repository.ts`, `src/cart/carrito.ts`, adaptador D1 de la ruta con `meta.changes`). La 0038 ya está en D1 (corrida 48761948127). Requisito previo para encender CART_ADD_ENABLED.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -22,6 +28,7 @@ Actualizado: 11 dic 2026, 01:10 UTC (10 dic 19:10 CDMX): hilo «Poner a Mila a a
 |---|---|---|---|---|---|
 | REQ-11192 | Mila ejecuta cambio de fecha y cancelación según la política del proveedor, con retención primero | NUEVO | `src/agente/lib/gestion.ts`, `src/agente/gestion.ts`, `src/app/api/agente/gestion/route.ts`, `src/agente/lib/cliente.ts`, `wrangler.jsonc` | `gestion.test.ts` (lib y orquestador), `gestion-ruta.test.ts` | EN CURSO |
 | REQ-11193 | Liberar retención sola; reembolso solo con OK del PO | NUEVO | `src/agente/lib/gestion.ts`, `src/agente/gestion.ts`, `src/payments/stripe-client.ts` | `gestion.test.ts`, `stripe-client.test.ts` | EN CURSO |
+| REQ-11230 | Encender AGENTE_DINERO_ON (Mila libera retenciones; reembolsos con el PO) | NUEVO | `wrangler.jsonc` | `gestion-ruta.test.ts` | CUMPLIDO |
 | REQ-11229 | Apagar PRUEBA_COBRO_ON (prueba de cobro cerrada) | NUEVO | `wrangler.jsonc` | `flag-prueba-cobro-on.test.ts` | CUMPLIDO |
 | REQ-11208 | Encender AGENTE_GESTION_ON (cambios de fecha y cancelaciones sin cobro) | NUEVO | `wrangler.jsonc` | `gestion-ruta.test.ts` | CUMPLIDO |
 | REQ-11207 | El PO aprueba el reembolso desde /admin/solicitudes (vista previa + «Sí, aprobar») | NUEVO | `src/agente/gestion-deps.ts`, `src/app/api/admin/solicitudes/[id]/reembolso/route.ts`, `src/components/admin/RefundControl.tsx`, `src/app/admin/solicitudes/page.tsx` | `reembolso-admin.test.ts` | EN CURSO |
