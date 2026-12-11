@@ -126,7 +126,7 @@ describe("REQ-11161: la matriz prueba QuotationDate y TourLanguage", () => {
     expect(con).toMatchObject({ type: 0, quotationDate: "2026-12-10", tourLanguage: 0 });
     const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
     expect(wf).toMatch(/\^\(hoy\|ahora\|fecha\|no\)\$/);
-    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX" "\$HORA" "\$ID_RESERVA" "\$MONEDA_TOUR" "\$VIAJEROS" "\$RECOGIDA" "\$DESDE"/);
+    expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX" "\$HORA" "\$ID_RESERVA" "\$MONEDA_TOUR" "\$VIAJEROS" "\$RECOGIDA" "\$DESDE" "\$FORMATO"/);
   });
   it("REQ-11161: por omisión los adultos van en Dbl; con pax «sgl» van en Sgl", async () => {
     const { makeBookingPayload } = await import("./booking");
@@ -208,5 +208,15 @@ describe("REQ-11161: QuotationDate con hora", () => {
     const { makeBookingPayload } = await import("./booking");
     expect(makeBookingPayload(planMatriz({ ...base, cotizacion: "2026-12-11T16:40:00" })[0].input).tours[0].quotationDate).toBe("2026-12-11T16:40:00");
     expect(() => makeBookingPayload(planMatriz({ ...base, cotizacion: "11/12/2026" })[0].input)).toThrow();
+  });
+});
+
+describe("REQ-11161: formato del ejemplo de Tangol", () => {
+  it("REQ-11161: con formatoTangol la carga lleva TourDate con −03:00, ResellerId, SupplierId y Timestamp; sin él, no", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    const f = { offset: "-03:00", resellerId: "TP", supplierId: "0", timestamp: "2026-12-11T16:40:00-03:00" };
+    const t = makeBookingPayload(planMatriz({ ...base, hora: "09:00", formatoTangol: f, cotizacion: "2026-12-11T16:40:00-03:00" })[0].input).tours[0];
+    expect(t).toMatchObject({ tourDate: `${base.date}T09:00:00-03:00`, quotationDate: "2026-12-11T16:40:00-03:00", resellerId: "TP", supplierId: "0", timestamp: f.timestamp });
+    expect(makeBookingPayload(planMatriz(base)[0].input).tours[0]).not.toHaveProperty("resellerId");
   });
 });

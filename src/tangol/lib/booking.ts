@@ -55,6 +55,8 @@ export interface MakeBookingInput {
     time?: string;
     /** REQ-11161: «option» manda en TourId el código de la opción (TourType OPTION); por omisión el ID del tour. */
     idFrom?: "tour" | "option";
+    /** REQ-11161: formato del ejemplo de Tangol (11-12-2026): TourDate con −03:00 y ResellerId, SupplierId, Timestamp. */
+    tangolFormat?: { offset: string; resellerId: string; supplierId: string; timestamp: string };
   };
   /** Solo `false` explícito pide reserva real (y la pasarela además exige TANGOL_BOOKING_LIVE). */
   modoTest?: boolean;
@@ -75,7 +77,7 @@ const inputSchema = z.object({
     optionCode: z.string().min(1).max(30),
     date: z.string().regex(ISO_DAY),
     // REQ-11161: también fecha y hora (AAAA-MM-DDTHH:MM:SS, hora de Buenos Aires): Tangol cotiza con tarifas vigentes desde «ahora».
-    quotationDate: z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2})?$/).optional(),
+    quotationDate: z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{2})?)?$/).optional(),
     currency: z.number().int().min(0).max(3),
     tourLanguage: z.number().int().min(0).max(6).optional(),
     type: z.number().int().min(0).max(4).optional(),
@@ -98,6 +100,7 @@ export interface MakeBookingPayload {
   travellers: TravellerInput[];
   tours: Array<{
     type: number; tourId: string; tourDate: string; quotationDate?: string; tourOption: string; tourOptionCode: string; currency: number;
+    resellerId?: string; supplierId?: string; timestamp?: string;
     sgl: number; dbl: number; tpl: number; cpl: number; child: number; inf: number; tourLanguage: number; pickUpLocation?: string; pickUpTime?: string;
   }>;
   modoTest: boolean;
@@ -119,7 +122,7 @@ export function makeBookingPayload(raw: MakeBookingInput): MakeBookingPayload {
   const tourRow: MakeBookingPayload["tours"][number] = {
     type: t.type ?? 4,
     tourId: t.idFrom === "option" && /^\d{1,10}$/.test(t.optionCode) ? t.optionCode : String(t.tourId), // REQ-11161
-    tourDate: t.time && /^\d{2}:\d{2}$/.test(t.time) ? `${t.date}T${t.time}:00` : t.date, // REQ-11161
+    tourDate: (t.time && /^\d{2}:\d{2}$/.test(t.time) ? `${t.date}T${t.time}:00` : t.date) + (t.tangolFormat && t.time ? t.tangolFormat.offset : ""), // REQ-11161
     ...(t.quotationDate ? { quotationDate: t.quotationDate } : {}),
     tourOption: t.optionIn === "option" ? t.optionCode : t.optionIn === "none" ? "" : t.optionName ?? "", // REQ-11161
     tourOptionCode: t.optionIn === "option" || t.optionIn === "none" ? "" : t.optionCode,
@@ -128,6 +131,7 @@ export function makeBookingPayload(raw: MakeBookingInput): MakeBookingPayload {
     tourLanguage: t.tourLanguage ?? 0,
     ...(t.pickUpLocation ? { pickUpLocation: t.pickUpLocation } : {}),
     ...(t.pickUpTime ? { pickUpTime: t.pickUpTime } : {}),
+    ...(t.tangolFormat ? { resellerId: t.tangolFormat.resellerId, supplierId: t.tangolFormat.supplierId, timestamp: t.tangolFormat.timestamp } : {}), // REQ-11161
   };
   const travellers = raw.travellers.map((x) => {
     const out: TravellerInput = { ageBand: x.ageBand, firstName: x.firstName.trim(), lastName: x.lastName.trim() };
