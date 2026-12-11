@@ -117,15 +117,15 @@ export function parseEstadios(body: unknown): { items: Estadio[]; invalidos: num
 
 /**
  * Nombres con que se busca la ciudad del partido: su `Ciudad` y, de su estadio (por `EstId`), el destino y la localidad.
- * Sin estadio por id, del código de ciudad solo se toma el destino: la localidad sería la de un estadio cualquiera.
+ * Sin estadio por id, del código de ciudad se toman los destinos de todos sus estadios (no la localidad, que es de cada estadio).
  * Así «BUE» se resuelve con «Buenos Aires» sin adivinar códigos.
  */
 // REQ-11172
 export function nombresDeCiudad(p: Pick<Partido, "Ciudad" | "EstId">, estadios: readonly Estadio[]): string[] {
   const codigo = (p.Ciudad ?? "").trim().toUpperCase();
   const propio = p.EstId !== null ? estadios.find((e) => e.EstId === p.EstId) : undefined;
-  const mismoCodigo = propio ? undefined : estadios.find((e) => codigo && (e.EstCodCiudad ?? "").trim().toUpperCase() === codigo);
-  const nombres = [p.Ciudad, propio?.EstDestino ?? mismoCodigo?.EstDestino, propio?.EstLocalidad];
+  const mismoCodigo = propio || !codigo ? [] : estadios.filter((e) => (e.EstCodCiudad ?? "").trim().toUpperCase() === codigo);
+  const nombres = [p.Ciudad, propio?.EstDestino, propio?.EstLocalidad, ...mismoCodigo.map((e) => e.EstDestino)];
   return [...new Set(nombres.map((x) => (x ?? "").trim()).filter(Boolean))];
 }
 

@@ -101,6 +101,7 @@ export async function runPartidosStep(deps: PartidosSyncDeps): Promise<PartidosS
       estadios = r.items;
       lecturaEstadios.recibidos = r.items.length;
       lecturaEstadios.invalidos = r.invalidos;
+      lecturaEstadios.fallo = r.items.length === 0; // lista vacía o toda inválida = lectura fallida
     } catch {
       lecturaEstadios.fallo = true;
     }

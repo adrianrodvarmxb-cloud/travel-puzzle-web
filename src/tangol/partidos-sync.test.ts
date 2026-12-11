@@ -121,4 +121,14 @@ describe("ciudad del partido en código", () => {
     expect(r.upsertTours).toHaveBeenCalledTimes(1);
     expect(rep.ocultarSql).toBeNull();
   });
+
+  it("REQ-11172: una lista de estadios vacía o toda inválida cuenta como falla y tampoco oculta nada", async () => {
+    const lista = parsePartidos([partido(8, { Ciudad: "BUE", EstId: 4 }), partido(9)]);
+    const rep = await runPartidosStep({
+      api: { getAvailableGamesAndTickets: async () => lista, getEstadios: async () => ({ items: [], invalidos: 3 }) },
+      repo: repo(), ciudadesConTangol: new Set([3435910]), now, ensayo: false,
+    });
+    expect(rep.estadios).toEqual({ recibidos: 0, invalidos: 3, fallo: true });
+    expect(rep.ocultarSql).toBeNull();
+  });
 });
