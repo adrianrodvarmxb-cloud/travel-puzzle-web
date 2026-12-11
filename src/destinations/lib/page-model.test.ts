@@ -42,6 +42,16 @@ describe("REQ-099: titles y H1 por página", () => {
     expect(paid.meta.title).toBe("Xochimilco en trajinera – Tour en Ciudad de México"); // REQ-11141
   });
 
+  it("REQ-11211: tour de Tangol (cobra Stripe) → Offer y descripción en pesos finales; FREETOUR sigue en EUR", () => {
+    const rates = { USD: 18, EUR: 20, date: "10/12/2026" };
+    const offer = (p: ReturnType<typeof tourPage>) => (p.jsonLd as Record<string, unknown>[]).map((n) => n.offers as { price: number; priceCurrency: string } | undefined).find(Boolean);
+    const tangol = tourPage({ country: cdmx.country, city: cdmx.city, tour: { ...cdmx.city.paidTours[0], providerId: "tangol", price: 94, currency: "USD" }, siteUrl: site, lang: "es", rates });
+    expect(offer(tangol)).toMatchObject({ price: 1743, priceCurrency: "MXN" }); // ceil(94 × 18 × 1.03)
+    expect(tangol.meta.description).toContain("MXN 1743");
+    const ft = tourPage({ country: cdmx.country, city: cdmx.city, tour: { ...cdmx.city.paidTours[0], providerId: "freetour", price: 30, currency: "EUR" }, siteUrl: site, lang: "es", rates });
+    expect(offer(ft)).toMatchObject({ price: 30, priceCurrency: "EUR" });
+  });
+
   it("REQ-10995 (pedido de ficha D1): un tour de Tangol en Mayúsculas Por Palabra sale normalizado en H1, <title>, migas y marcado; otro proveedor no cambia", () => {
     const raw = { ...cdmx.city.paidTours[0], title: "Navegacion Canal Beagle E Isla De Los Lobos", providerId: "tangol" };
     const p = tourPage({ country: cdmx.country, city: cdmx.city, tour: raw, siteUrl: site, lang: "es" });
