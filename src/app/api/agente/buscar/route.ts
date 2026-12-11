@@ -7,6 +7,7 @@ import { catalogoDeps, toursParaAgente, viajesParaAgente } from '@/agente/catalo
 import { puerta, sinCache } from '../respuesta';
 import { freetourPromoFlags } from '@/freetour/lib/promo-policy';
 import { loadFx } from '@/trips/public-load'; // REQ-11206
+// REQ-11233: `q` llega a los tours para filtrar antes de convertir (Mila corta a los 2.5 s).
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
         const deps = await catalogoDeps();
         const freetour = freetourPromoFlags(process.env as Record<string, string | undefined>).chatbot; // REQ-11179
         const pideTours = proveedores.some((p) => !p.startsWith('agencia:') && p !== 'propios');
-        const [viajes, tours] = await Promise.all([viajesParaAgente(deps, 'es'), pideTours ? toursParaAgente(deps, 'es', undefined, { freetour, rates: await loadFx().catch(() => null) }) : Promise.resolve([])]);
+        const [viajes, tours] = await Promise.all([viajesParaAgente(deps, 'es'), pideTours ? toursParaAgente(deps, 'es', undefined, { freetour, rates: await loadFx().catch(() => null), q }) : Promise.resolve([])]);
         const base = process.env.SITE_URL ?? 'https://travelpuzzle.com.mx';
         const resultados = buscarViajes([...viajes, ...tours], { q, proveedores, freetour }).map((v) => ({
             slug: v.slug, titulo: v.title, resumen: v.summary.slice(0, 280), lugares: v.places, ciudades: v.cities, tipo: v.kind,

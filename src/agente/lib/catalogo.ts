@@ -56,16 +56,21 @@ export function aTourAgente(r: TourIndiceRow, lang: string, o: { freetour?: bool
   try { path = tourPath(iso2, r.citySlug, r.slug); } catch { return null; }
   const city = etiqueta(r.cityTranslations, lang);
   const country = etiqueta(r.countryTranslations, lang);
-  return {
+  // REQ-11179: un free tour (precio 0) se dice como en su ficha: sin costo, con propina al guía al final.
+  const calcula = (): string | null => providerId === FREETOUR && !(Number(r.priceValue) > 0)
+    ? (lang === "en" ? "Free tour: at the end, tip the guide what you think is fair" : "Free tour: al final, deja al guía la propina que consideres justa")
+    : o.rates !== undefined ? precioAgente(Number(r.priceValue), r.priceCurrency, o.rates, lang, { providerId }) : precioPublico(Number(r.priceValue), r.priceCurrency, lang); // REQ-11206
+  const v = {
     slug: r.slug, path, title: sinHtml(r.title), summary: sinHtml(r.brief),
     places: country ?? "", cities: city ? [city] : [], kind: "tour", agencyId: null, proveedor: providerId,
-    // REQ-11179: un free tour (precio 0) se dice como en su ficha: sin costo, con propina al guía al final.
-    price: providerId === FREETOUR && !(Number(r.priceValue) > 0)
-      ? (lang === "en" ? "Free tour: at the end, tip the guide what you think is fair" : "Free tour: al final, deja al guía la propina que consideres justa")
-      : o.rates !== undefined ? precioAgente(Number(r.priceValue), r.priceCurrency, o.rates, lang, { providerId }) : precioPublico(Number(r.priceValue), r.priceCurrency, lang), // REQ-11206
+    price: null as string | null,
     durationDays: r.durationMinutes ? Math.max(1, Math.ceil(r.durationMinutes / 1440)) : null,
     dates: fechas(r.departureDates),
   };
+  // REQ-11233: el precio se calcula solo al leerlo (la búsqueda puntúa ~10 mil tours y responde 5); mismo valor.
+  let precio: string | null | undefined;
+  Object.defineProperty(v, "price", { enumerable: true, configurable: true, get: () => (precio === undefined ? (precio = calcula()) : precio) });
+  return v;
 }
 
 /** REQ-10845 (decisión 40): proveedor de tours con adaptador en el modelo común; sale solo si el sitio lo tiene encendido. */
@@ -85,6 +90,24 @@ export function listaProveedores(agencias: { id: string; name: string }[], tours
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const VACIAS = new Set("a al algo alguna alguno con de del el en es hay hola la las lo los me mi para por que quiero quisiera tienen tour tours un una unos viaje viajes y ir buenas buenos dias tardes noches gracias info informacion".split(" "));
 const palabras = (s: string) => norm(s).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 3 && !VACIAS.has(w));
+
+/**
+ * REQ-11233: antes de convertir ~10 mil filas de tours, deja solo las que contienen alguna palabra de la búsqueda en
+ * su título, resumen, ciudad o país (texto crudo, sin acentos). Es un superconjunto de lo que `buscarViajes` puntúa > 0,
+ * así que el resultado de la búsqueda no cambia; solo se ahorra CPU. Sin palabras útiles → ninguna fila.
+ */
+export function prefiltroTours<R extends Pick<TourIndiceRow, "title" | "brief" | "cityTranslations" | "countryTranslations">>(rows: R[], q: string): R[] {
+  const terms = palabras(q);
+  if (!terms.length) return [];
+  const nombres = (x: unknown): string => {
+    const t = typeof x === "string" ? (() => { try { return JSON.parse(x); } catch { return x; } })() : x;
+    return t && typeof t === "object" ? Object.values(t).filter((v) => typeof v === "string").join(" ") : String(t ?? "");
+  };
+  return rows.filter((r) => {
+    const h = norm(`${r.title ?? ""} ${r.brief ?? ""} ${nombres(r.cityTranslations)} ${nombres(r.countryTranslations)}`);
+    return terms.some((t) => h.includes(t));
+  });
+}
 
 // REQ-149: los 5 viajes que mejor coinciden, solo de proveedores encendidos y nunca de FREETOUR.
 export function buscarViajes(viajes: ViajeAgente[], { q, proveedores, limite = 5, freetour = false }: { q: string; proveedores: string[]; limite?: number; freetour?: boolean }): ViajeAgente[] {

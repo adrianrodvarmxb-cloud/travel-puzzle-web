@@ -1,7 +1,7 @@
 // Catálogo para el agente de WhatsApp (REQ-148..152). Orquesta: lee las tarjetas publicadas (con su caché) y las
 // agencias; la lógica pura vive en ./lib/catalogo. Las dependencias llegan por parámetro.
 import type { TripCard } from "@/trips/public-load";
-import { aTourAgente, FREETOUR, type TourIndiceRow, type ViajeAgente } from "./lib/catalogo";
+import { aTourAgente, FREETOUR, prefiltroTours, type TourIndiceRow, type ViajeAgente } from "./lib/catalogo";
 import type { FxRates } from "@/trips/lib/money";
 
 export interface CatalogoDeps {
@@ -20,10 +20,11 @@ export const toursProveedoresAgente = (o: { freetour?: boolean } = {}): string[]
  * REQ-10849: los tours del índice como `ViajeAgente`, para que `buscarViajes` los puntúe junto a los viajes.
  * Si el índice falla, la búsqueda sigue solo con viajes (regla 7) y se registra.
  */
-export async function toursParaAgente(deps: CatalogoDeps, lang = "es", log: (m: string) => void = (m) => console.warn("[agente] tours:", m), o: { freetour?: boolean; rates?: FxRates | null } = {}): Promise<ViajeAgente[]> {
+export async function toursParaAgente(deps: CatalogoDeps, lang = "es", log: (m: string) => void = (m) => console.warn("[agente] tours:", m), o: { freetour?: boolean; rates?: FxRates | null; /** REQ-11233: con la búsqueda, solo se convierten las filas que la contienen. */ q?: string } = {}): Promise<ViajeAgente[]> {
   if (!deps.tours) return [];
   try {
-    return (await deps.tours(lang, { freetour: o.freetour })).map((r) => aTourAgente(r, lang, o)).filter((v): v is ViajeAgente => v !== null); // REQ-11206: rates → precio en MXN
+    const filas = await deps.tours(lang, { freetour: o.freetour });
+    return (o.q === undefined ? filas : prefiltroTours(filas, o.q)).map((r) => aTourAgente(r, lang, o)).filter((v): v is ViajeAgente => v !== null); // REQ-11206: rates → precio en MXN
   } catch (e) {
     log((e as Error).message);
     return [];
