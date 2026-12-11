@@ -9,6 +9,7 @@ import { pillarBySlug } from "./pillars";
 import { imageUrl, imageVariants } from "./images";
 import { postPath, pillarPath, pillarsWithPosts } from "./registry";
 import { ORG_ID } from "@/seo/lib/pages-jsonld";
+import { personId } from "@/seo/lib/entidad";
 import type { UrlEntry } from "@/seo/lib/sitemaps";
 
 const base = (u: string) => u.replace(/\/+$/, "");
@@ -39,6 +40,7 @@ export function blogPostingJsonLd(p: Post, author: Author, siteUrl: string) {
       ? { "@type": "Organization", name: author.name, url: `${site}/`, parentOrganization: { "@id": ORG_ID(site) } }
       : {
           "@type": "Person",
+          "@id": personId(site, author), // REQ-11270: la misma Person del grafo del sitio
           name: author.name,
           ...(author.jobTitle ? { jobTitle: author.jobTitle } : {}),
           ...(author.sameAs.length ? { sameAs: author.sameAs } : {}),
