@@ -23,6 +23,7 @@ describe("REQ-11078: plantilla única de FREETOUR solo en versiones sin tráfico
   });
   it("REQ-11078: las banderas de promoción de FREETOUR siguen apagadas (pedido de arranque, condición 2)", () => {
     expect(valor("FREETOUR_POSTTOUR_PROMO_ENABLED")).toBe("false");
-    expect(valor("FREETOUR_CHATBOT_ENABLED")).toBe("false");
+    // REQ-11205: el chatbot (Mila) se enciende por decisión del PO del 10-12-2026; la promoción post-tour sigue apagada.
+    expect(valor("FREETOUR_CHATBOT_ENABLED")).toBe("true");
   });
 });

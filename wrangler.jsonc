@@ -188,6 +188,10 @@
     "STRIPE_HOLD_ENABLED": "true", // 5-12-2026 (constructora Fable, REQ-11129; PO en vivo: «hazlo ya todo en real y prende», llaves y webhook reales cargados en Cloudflare): retención en tarjeta en producción. Regreso: "false"
     // Ola 8, PR 4c (REQ-10566): tras el aviso «held» de una reserva de Tangol, MakeBooking por la pasarela y captura o liberación (REQ-10565). "false" = el equipo reserva a mano (hoy).
     "TANGOL_RESERVA_AUTO_ENABLED": "false",
+    // REQ-11174: API de Extime Travel por TourCMS (Palisis). Pide además TOURCMS_AGENT_ID, el secreto TOURCMS_API_KEY y
+    // EXTIME_TOURCMS_CHANNEL_ID (los da TourCMS al registrarnos como agente y Extime al conectar su canal). "true" solo tras
+    // la validación de Palisis, preview con la bandera encendida, humo y OK visual del PO.
+    "EXTIME_TOURCMS_ENABLED": "false",
     // REQ-11081 (firma 2 del PO, 5-12-2026; REQ-10986): ruta interna /api/ops/prueba-cobro de la prueba automática de cobro en
     // MODO DE PRUEBAS de Stripe (workflow «Prueba de cobro Stripe (modo pruebas)»). Pide además el secreto PRUEBA_COBRO_TOKEN
     // (lo carga el PO en Cloudflare y en GitHub Actions con el mismo nombre). "true" solo mientras se corre la prueba. Regreso: "false".
@@ -199,7 +203,9 @@
     // REQ-081: post-tour (correo o WhatsApp) que promueva tours de FREETOUR. "true" solo con autorización escrita en docs/freetour/autorizaciones.md.
     "FREETOUR_POSTTOUR_PROMO_ENABLED": "false",
     // REQ-081: chatbot (Mila u otro) que ofrezca o reserve tours de FREETOUR. "true" solo con autorización escrita.
-    "FREETOUR_CHATBOT_ENABLED": "false",
+    // REQ-11205: "true" por decisión del PO (10-12-2026 14:58 CDMX, «Sí, con el sí de soporte»; soporte de FREETOUR 2-12-2026:
+    // «Sí» al asistente, docs/freetour/autorizaciones.md). Regreso: "false".
+    "FREETOUR_CHATBOT_ENABLED": "true",
     // Taxonomía T7 (REQ-428, REQ-429): el carrito usa el formato (excursiones → day_trip, entradas → tickets) y la primera tarjeta
     // del carrusel se elige por formato. Sin efecto visible mientras «Arma tu viaje» esté apagada. "true" con preview, humo y OK del PO.
     "TAXONOMY_CART_ENABLED": "true",
