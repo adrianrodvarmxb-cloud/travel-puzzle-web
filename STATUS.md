@@ -1,5 +1,10 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 20:45 UTC (14:45 CDMX): constructora (Fable). **REQ-11163 (ola 10):** «Agregar a mi viaje» conectado en la ficha (tour y viaje): pide fecha y personas y guarda en el carrito en servidor sin mandar precio. Tras CART_ADD_ENABLED (apagada). Falta PR 4: lista por día en /arma-tu-viaje.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11163 | «Agregar a mi viaje» de la ficha al carrito en servidor | NUEVO | `src/cart/lib/add-request.ts`, `src/components/ficha/panel/AddToTripForm.tsx`, `src/components/ficha/FichaPanel.tsx` | `src/cart/lib/add-request.test.ts`, `src/components/ficha/panel/panel.test.ts` | EN CURSO (PR 4 pendiente) |
 Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación diaria de guías, blog y redes». **REQ-11232:** reintentos pasajeros dentro de guías y blog (humo completo, suite, merge 405, deploy) y «Guardia de publicación diaria» en GitHub Actions con reserva de contenido en la rama `reserva/contenido`.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
