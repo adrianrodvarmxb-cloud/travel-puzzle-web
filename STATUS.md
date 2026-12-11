@@ -9,6 +9,7 @@ Actualizado: 11 dic 2026, 06:50 UTC (00:50 CDMX): hilo «Habilitar publicación 
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11231 | Encender LinkedIn en la página de Travel Puzzle (valor "pagina") | NUEVO | `wrangler.jsonc`, `src/redes/lib/api.ts` | `src/redes/workflow-redes.test.ts`, `src/redes/lib/linkedin-perfil.test.ts` | CUMPLIDO en código (primera corrida pendiente) |
 | REQ-11217 | LinkedIn en perfil personal o página, con aviso de vencimiento del token | NUEVO | `src/redes/lib/api.ts`, `src/redes/lib/linkedin-token.ts`, `src/redes/run.ts`, `src/scripts/redes-diario.ts`, `.github/workflows/redes-diario.yml`, `docs/redes/conexion.md` | `src/redes/lib/linkedin-perfil.test.ts` (9) | CUMPLIDO en código (bandera apagada; sin probar contra LinkedIn: falta token) |
 Actualizado: 11 dic 2026, 20:45 UTC (14:45 CDMX): constructora (Fable). **REQ-11163 (ola 10):** «Agregar a mi viaje» conectado en la ficha (tour y viaje): pide fecha y personas y guarda en el carrito en servidor sin mandar precio. Tras CART_ADD_ENABLED (apagada). Falta PR 4: lista por día en /arma-tu-viaje.
 
@@ -2064,4 +2065,8 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-11242 | Contrato Profeco 6635-2023 publicado: página /contrato-de-adhesion con PDF, enlace en /terminos y en la solicitud de circuitos | NUEVO (PO 11-12) | src/legal/lib/credenciales.ts, src/app/contrato-de-adhesion/page.tsx, src/components/legal/CredencialesAgencia.tsx, src/app/terminos/page.tsx, src/components/trips/TripRequestForm.tsx | src/legal/lib/credenciales.test.ts | EN CURSO |
 | REQ-11243 | RNT y contrato Profeco visibles: pie del sitio, ficha, solicitud de circuitos y correos | NUEVO (PO 11-12) | src/legal/lib/credenciales.ts, src/components/home/v2/SiteFooter.tsx, src/ficha/lib/guarantees.ts, src/components/ficha/blocks/GarantiasBlock.tsx, src/notifications/lib/email-layout.ts | src/legal/lib/credenciales.test.ts | EN CURSO |
 | REQ-11244 | Pie: «Hablar con Mila» primero en Ayuda (reemplaza REQ-3431) | NUEVO (PO 11-12) | src/layout/lib/nav-model.ts | src/layout/lib/nav-model.test.ts | EN CURSO |
+| REQ-11269 | Revisión SEO: aplicar lo de Valor Proyectos (comparativo y PRs) | NUEVO (PO 11-12) | docs/seo/valor-proyectos-aplicado.md | — (documento) | CUMPLIDO |
+| REQ-11275 | Indexación a mano y monitoreo de 2 meses en Search Console | NUEVO (PO 11-12) | docs/seo/indexacion.md, docs/seo/reportes-monitoreo.md | — (tarea del PO) | PENDIENTE |
+| REQ-11276 | Reglas SEO de Valor Proyectos en el prompt de las guías | NUEVO (PO 11-12) | docs/guias/agente-guias.md | src/destinations/agente-guias-doc.test.ts | CUMPLIDO |
+| REQ-11272 | Sitemaps: home y /tours en sitemap-paginas.xml con lastmod real, hreflang es/en en páginas con versión en inglés y ningún <loc> repetido entre sitemaps | NUEVO (PO 11-12) | src/seo/lib/sitemaps.ts, src/site/lib/sitemap.ts, src/blog/lib/seo.ts, src/site/server.ts, src/destinations/sitemaps.ts, src/app/sitemap-paginas.xml/route.ts | src/seo/lib/sitemaps-req-11272.test.ts | CUMPLIDO |
 | REQ-11245 | Ficha única: traslados de la ciudad como complemento en el panel («como los referentes») | NUEVO (PO 11-12) | — | — | PENDIENTE |
