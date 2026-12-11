@@ -1,5 +1,10 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 06:50 UTC (00:50 CDMX): hilo «Habilitar publicación automática en LinkedIn». **REQ-11217:** LinkedIn puede publicar en el perfil personal del PO (producto «Share on LinkedIn», `w_member_social`) cuando no hay `LINKEDIN_ORG_ID`; el autor sale de `/v2/userinfo` o, sin OpenID, de `/v2/me` (`r_basicprofile`). Aviso en el issue «Redes del día» desde el día 50 del token (`LINKEDIN_TOKEN_FECHA`). `SOCIAL_LINKEDIN_ENABLED` sigue en "false": falta el token del PO y su OK.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11217 | LinkedIn en perfil personal o página, con aviso de vencimiento del token | NUEVO | `src/redes/lib/api.ts`, `src/redes/lib/linkedin-token.ts`, `src/redes/run.ts`, `src/scripts/redes-diario.ts`, `.github/workflows/redes-diario.yml`, `docs/redes/conexion.md` | `src/redes/lib/linkedin-perfil.test.ts` (9) | CUMPLIDO en código (bandera apagada; sin probar contra LinkedIn: falta token) |
 Actualizado: 11 dic 2026, 20:45 UTC (14:45 CDMX): constructora (Fable). **REQ-11163 (ola 10):** «Agregar a mi viaje» conectado en la ficha (tour y viaje): pide fecha y personas y guarda en el carrito en servidor sin mandar precio. Tras CART_ADD_ENABLED (apagada). Falta PR 4: lista por día en /arma-tu-viaje.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -156,6 +161,7 @@ Actualizado: 5 dic 2026, 20:40 UTC (14:40 CDMX): sesión viva (Opus). **Cierre d
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11144 | Tablero en vivo del PO en un issue de GitHub (cada 30 min) | NUEVO | `src/ops/lib/tablero-en-vivo.ts`, `src/scripts/tablero-en-vivo.ts`, `.github/workflows/tablero-en-vivo.yml` | `ops/lib/tablero-en-vivo.test.ts` | CUMPLIDO |
 | REQ-11098 | `/sitemap.xml` → 301 a `/sitemap-index.xml` (auditoría delta D10) | NUEVO | `src/seo/lib/redirects.ts`, `next.config.ts` | `seo/lib/redirects.test.ts` | CUMPLIDO |
 | REQ-11143 | Viajeros de Tangol estructurados en `notes` para MakeBooking | NUEVO | `src/booking/lib/tangol-travellers.ts`, `src/booking/lib/tangol-purchase.ts` | `booking/lib/tangol-travellers.test.ts` | CUMPLIDO |
 | REQ-10566 | Ola 8 PR 4c-i + 4c-ii: gancho `afterHeld` conectado en `webhookDeps` con `ReserveDeps` reales (apartado único en `OctoBooking`), tras `TANGOL_RESERVA_AUTO_ENABLED` = "false" | NUEVO | `src/payments/service.ts`, `src/payments/deps.ts`, `src/tangol/booking-deps.ts`, `src/tangol/lib/booking-input.ts`, `src/tangol/lib/reserve-flag.ts`, `wrangler.jsonc` | `payments/service.test.ts`, `tangol/lib/reserve-flag.test.ts`, `tangol/lib/booking-input.test.ts`, `tangol/booking-deps.test.ts` | EN CURSO |
@@ -1954,7 +1960,7 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-10794 | Punto 10 (CÓDIGO): Marca blanca: operador SIEMPRE en el comprobante. Voucher y correo de confirmación con «Servicio operado en de… | NUEVO | — | — | PENDIENTE |
 | REQ-10795 | Punto 11 (CÓDIGO): Terminación y plazo de reclamación (art. 90 LFPC): suspensión o cancelación de cuenta solo por incumplimiento,… | NUEVO | `src/legal/lib/terminos.ts` | `src/legal/lib/terminos-dictamen.test.ts` | CUMPLIDO en código (19-11-2026; `src/legal/lib/terminos-dictamen.test.ts` 3/3) |
 | REQ-10796 | Punto 12 (CÓDIGO): Cláusula de no-show lista (§G) en /terminos y en fichas de tours con costo. | NUEVO | `src/legal/lib/terminos.ts`, `src/legal/lib/no-show.ts`, `src/ficha/lib/guarantees.ts`, `src/components/ficha/blocks/GarantiasBlock.tsx` | `src/legal/lib/terminos-dictamen.test.ts`, `src/components/ficha/blocks/completa-otras-garantias.test.ts` | CUMPLIDO (25-11-2026: /terminos desde el 19-11, `terminos-dictamen.test.ts`; fichas de tours con costo cobrados por Travel Puzzle en el bloque 21 de la plantilla única, `src/legal/lib/no-show.ts` + `noShowFor`, `completa-otras-garantias.test.ts`; free tour, circuitos, boletos, traslados y terceros no la llevan) |
-| REQ-10797 | Punto 13 (TAREA-PO): Publicar el contrato Profeco: PDF íntegro descargable en /terminos y en el flujo de compra de circuitos (arts.… | NUEVO | — | — | PENDIENTE |
+| REQ-10797 | Punto 13 (TAREA-PO): Publicar el contrato Profeco: PDF íntegro descargable en /terminos y en el flujo de compra de circuitos (arts.… | NUEVO | public/legal/contrato-adhesion-profeco-6635-2023.pdf | src/legal/lib/credenciales.test.ts | EN CURSO (PDF localizado 11-12; se publica con REQ-11242) |
 | REQ-10798 | Punto 14 (CÓDIGO): Cl. 1.3 aceptada con blindaje: «Opera en destino: Tangol Tours» en ficha, confirmación y voucher, más datos de… | NUEVO | — | — | PENDIENTE |
 | REQ-10799 | Punto 15 (DEFINICIÓN): Cl. 7.1 contrapropuesta acotada y 7.3 aceptada: reservas desde fichas del catálogo de Tangol van por su API; n… | NUEVO | — | — | PENDIENTE |
 | REQ-10800 | Punto 16 (TAREA-PO): Anexo 4 con visto bueno condicionado: ningún cambio de cuenta sin validación por llamada o videollamada; llama… | NUEVO | — | — | PENDIENTE |
@@ -2045,5 +2051,9 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-11209 | FREETOUR: «Reserva con Travel Puzzle · Operado por X» al final de la ficha (no «Vendido por») | NUEVO (PO 11-12) | `src/ficha/lib/operator.ts`, `src/ficha/lib/guarantees.ts` | `ficha/lib/vendido-operado-pie.test.ts` | CUMPLIDO en código |
 | REQ-11190 | Voucher y correo: «Reserva con Travel Puzzle · Operado por X» (validación del abogado) | NUEVO (PO 11-12) | — | — | REEMPLAZADO (PO: dejar el del abogado; rige REQ-11133) |
 | REQ-11191 | Voucher: contacto Travel Puzzle y teléfono de emergencia del operador | NUEVO (PO 11-12) | — | — | CUMPLIDO |
+
+| REQ-11242 | Contrato Profeco 6635-2023 publicado: página /contrato-de-adhesion con PDF, enlace en /terminos y en la solicitud de circuitos | NUEVO (PO 11-12) | src/legal/lib/credenciales.ts, src/app/contrato-de-adhesion/page.tsx, src/components/legal/CredencialesAgencia.tsx, src/app/terminos/page.tsx, src/components/trips/TripRequestForm.tsx | src/legal/lib/credenciales.test.ts | EN CURSO |
+| REQ-11243 | RNT y contrato Profeco visibles: pie del sitio, ficha, solicitud de circuitos y correos | NUEVO (PO 11-12) | src/legal/lib/credenciales.ts, src/components/home/v2/SiteFooter.tsx, src/ficha/lib/guarantees.ts, src/components/ficha/blocks/GarantiasBlock.tsx, src/notifications/lib/email-layout.ts | src/legal/lib/credenciales.test.ts | EN CURSO |
 | REQ-11244 | Pie: «Hablar con Mila» primero en Ayuda (reemplaza REQ-3431) | NUEVO (PO 11-12) | src/layout/lib/nav-model.ts | src/layout/lib/nav-model.test.ts | EN CURSO |
 | REQ-10907 | Ficha única, bloque 13: «Visa y requisitos» con `visaInfo` | RETRO (inventario 27-11) | `src/ficha/lib/conditions-view.ts`, `src/ficha/adapters/trip.ts`, `src/ficha/lib/trip-input.ts`, `src/components/ficha/blocks/AntesDeIrBlock.tsx` | `src/ficha/lib/visa-antes-de-ir.test.ts` | EN CURSO (falta OK visual) |
+| REQ-11245 | Ficha única: traslados de la ciudad como complemento en el panel («como los referentes») | NUEVO (PO 11-12) | — | — | PENDIENTE |
