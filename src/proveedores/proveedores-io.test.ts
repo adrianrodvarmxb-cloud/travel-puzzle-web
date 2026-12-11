@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { procesarEntrante } from "./entrante";
 import { revisionDiaria } from "./diario";
-import type { ProveedorFila, ProveedoresRepo } from "./repository";
+import { guardarHiloProveedor, type ProveedorFila, type ProveedoresRepo } from "./repository"; // REQ-11291
 import type { Correo } from "./lib/correo";
 
 const base = (x: Partial<ProveedorFila>): ProveedorFila => ({
@@ -340,5 +340,37 @@ describe("REQ-11022: correo con SPF/DKIM fallido y fuera de un hilo propio", () 
     const r = await procesarEntrante({ ...correo({ ...FALLA, "In-Reply-To": "<f@x>" }), messageId: "<f2@x>" }, { repo: m.repo, subir: async () => {}, tarifa: async () => { tarifas++; } });
     expect(r.estado).toBe("sospechoso");
     expect(tarifas).toBe(0);
+  });
+});
+
+// REQ-11291: `hiloId` guarda la cadena del hilo (Message-IDs); el último es al que se responde.
+describe("REQ-11291: el hilo del proveedor al llegar un correo", () => {
+  const FALLA = { "Authentication-Results": "mx.example; spf=fail smtp.mailfrom=inca.com; dkim=fail header.d=inca.com" };
+  const correo = (encabezados: Record<string, string>, messageId = "<r@inca.com>") => ({ messageId, fecha: "2026-12-06T09:00:00Z", de: "x@inca.com", para: ["comercial@travelpuzzle.com.mx"], cc: [],
+    asunto: "Re: Travel Puzzle", texto: "Gracias", encabezados, adjuntos: [] });
+
+  it("REQ-11291: la respuesta del proveedor deja su References más su Message-ID", async () => {
+    const m = memoria([base({ id: "inca", correos: ["x@inca.com"], etapa: "contactado", hiloId: "<a@x> <borrador-b1.1@travelpuzzle.com.mx>" })]);
+    await procesarEntrante(correo({ "In-Reply-To": "<borrador-b1.1@travelpuzzle.com.mx>", References: "<a@x> <borrador-b1.1@travelpuzzle.com.mx>" }), { repo: m.repo, subir: async () => {} });
+    expect(m.lista[0].hiloId).toBe("<a@x> <borrador-b1.1@travelpuzzle.com.mx> <r@inca.com>");
+  });
+
+  it("REQ-11291: con autenticación fallida, responder al último Message-ID de la cadena sigue contando como hilo nuestro; a uno viejo, no", async () => {
+    const hiloId = "<a@x> <borrador-b1.1@travelpuzzle.com.mx>";
+    const ok = memoria([base({ id: "inca", correos: ["x@inca.com"], etapa: "contactado", hiloId })]);
+    expect((await procesarEntrante(correo({ ...FALLA, "In-Reply-To": "<borrador-b1.1@travelpuzzle.com.mx>" }), { repo: ok.repo, subir: async () => {} })).estado).toBe("registrado");
+    const viejo = memoria([base({ id: "inca", correos: ["x@inca.com"], etapa: "contactado", hiloId })]);
+    expect((await procesarEntrante(correo({ ...FALLA, "In-Reply-To": "<a@x>" }), { repo: viejo.repo, subir: async () => {} })).estado).toBe("sospechoso");
+    expect(viejo.lista[0].hiloId).toBe(hiloId);
+  });
+});
+
+describe("REQ-11291: guardarHiloProveedor", () => {
+  it("REQ-11291: actualiza solo hiloId (y updatedAt) del proveedor; una cadena vacía no escribe", async () => {
+    const llamadas: unknown[][] = [];
+    const db = { all: async () => [], run: async (...a: unknown[]) => { llamadas.push(a); } };
+    await guardarHiloProveedor(db, "tangol", "<a@x> <b@x>", "2026-12-11T10:00:00Z");
+    await guardarHiloProveedor(db, "tangol", " ", "2026-12-11T10:00:00Z");
+    expect(llamadas).toEqual([[`UPDATE "Proveedor" SET "hiloId"=?, "updatedAt"=? WHERE "id"=?`, "<a@x> <b@x>", "2026-12-11T10:00:00Z", "tangol"]]);
   });
 });

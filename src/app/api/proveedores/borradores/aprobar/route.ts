@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     if (!proveedoresEncendido(env) || !borradoresEncendido(env) || modoBorradores(env) !== 'whatsapp')
         return NextResponse.json({ ok: false, respuesta: 'La aprobación por WhatsApp está apagada; usa el panel de borradores.' });
     if (!parsed.success) return NextResponse.json({ ok: false, respuesta: 'Datos inválidos' }, { status: 400 });
-    const { borradores, enviar, avisarPO } = proveedoresDeps(env);
-    const r = await aprobarPorWhatsApp(parsed.data.texto, { repo: borradores, enviar, hoy: new Date().toISOString(), siteUrl: env.SITE_URL ?? '', avisarPO, log: console.log, modo: 'whatsapp' }, REMITENTE);
+    const { borradores, enviar, avisarPO, guardarHilo } = proveedoresDeps(env); // REQ-11291
+    const r = await aprobarPorWhatsApp(parsed.data.texto, { repo: borradores, enviar, hoy: new Date().toISOString(), siteUrl: env.SITE_URL ?? '', avisarPO, log: console.log, modo: 'whatsapp', guardarHilo }, REMITENTE);
     return NextResponse.json(r);
 }

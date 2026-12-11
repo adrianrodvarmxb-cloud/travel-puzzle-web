@@ -88,3 +88,9 @@ export const dbDePrisma = (prisma: { $queryRawUnsafe<T>(q: string, ...v: unknown
   all: <T,>(sql: string, ...p: unknown[]) => prisma.$queryRawUnsafe<T[]>(sql, ...p),
   run: async (sql: string, ...p: unknown[]) => { await prisma.$executeRawUnsafe(sql, ...p); },
 });
+
+/** REQ-11291: deja en `hiloId` la cadena del hilo (Message-IDs; el último es nuestro envío real). Solo esa columna. */
+export async function guardarHiloProveedor(db: Db, id: string, hilo: string, ahora: string): Promise<void> {
+  if (!hilo.trim()) return;
+  await db.run(`UPDATE "Proveedor" SET "hiloId"=?, "updatedAt"=? WHERE "id"=?`, hilo, ahora, id);
+}
