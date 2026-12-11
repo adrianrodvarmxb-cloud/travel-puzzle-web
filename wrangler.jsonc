@@ -154,7 +154,7 @@
     // elegibles, el puntito del calendario y Arma tu viaje tras la solicitud; "panel" = eso mismo en producción. Con
     // "panel", lo elegido con precio suma al estimado Y A LA RETENCIÓN EN TARJETA: solo con el OK del PO.
     // Regreso del panel: "true" (la ficha sigue igual; no toca datos).
-    "FICHA_ADDONS_ENABLED": "panel-preview",
+    "FICHA_ADDONS_ENABLED": "panel", // 11-12-2026 (REQ-11226; PO en la tarjeta del hilo, 13:43 CDMX: «Fusionar y encender en real»): panel, puntito y Arma tu viaje en producción; la retención incluye los adicionales elegidos. Antes "panel-preview". Regreso: "true"
     // REQ-10889 (26-11-2026, constructora Fable; decisión del PO REQ-10888 «Solo las del proveedor»): el bloque 21 de un viaje
     // de agencia muestra solo las garantías del proveedor (de su expediente) en vez del §L «circuito» con PROFECO.
     // Encendida el 1-12-2026 (REQ-10968, orden del PO: garantías sin Contrato de Adhesión, «publícalo ya»; el PO revisa el
