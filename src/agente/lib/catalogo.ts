@@ -46,10 +46,10 @@ const precioPublico = (amount: number, currency: string, lang: string): string |
  * REQ-10849 (decisión 40): un tour del índice entra a `buscarViajes` como un `ViajeAgente` más, con la ruta pública de
  * su ficha (`/destinos/<iso2>/<ciudad>/<slug>`) y su proveedor; FREETOUR nunca (decisión 42). Sin slug, ciudad o país → null.
  */
-export function aTourAgente(r: TourIndiceRow, lang: string): ViajeAgente | null {
+export function aTourAgente(r: TourIndiceRow, lang: string, o: { freetour?: boolean } = {}): ViajeAgente | null {
   const providerId = (r.providerId ?? "").trim().toLowerCase();
   const iso2 = (r.countryIso2 ?? "").trim().toLowerCase();
-  if (!providerId || providerId === FREETOUR || !r.slug || !r.citySlug || !iso2) return null;
+  if (!providerId || (providerId === FREETOUR && o.freetour !== true) || !r.slug || !r.citySlug || !iso2) return null;
   let path: string;
   try { path = tourPath(iso2, r.citySlug, r.slug); } catch { return null; }
   const city = etiqueta(r.cityTranslations, lang);
@@ -57,7 +57,10 @@ export function aTourAgente(r: TourIndiceRow, lang: string): ViajeAgente | null 
   return {
     slug: r.slug, path, title: sinHtml(r.title), summary: sinHtml(r.brief),
     places: country ?? "", cities: city ? [city] : [], kind: "tour", agencyId: null, proveedor: providerId,
-    price: precioPublico(Number(r.priceValue), r.priceCurrency, lang),
+    // REQ-11179: un free tour (precio 0) se dice como en su ficha: sin costo, con propina al guía al final.
+    price: providerId === FREETOUR && !(Number(r.priceValue) > 0)
+      ? (lang === "en" ? "Free tour: at the end, tip the guide what you think is fair" : "Free tour: al final, deja al guía la propina que consideres justa")
+      : precioPublico(Number(r.priceValue), r.priceCurrency, lang),
     durationDays: r.durationMinutes ? Math.max(1, Math.ceil(r.durationMinutes / 1440)) : null,
     dates: fechas(r.departureDates),
   };
@@ -67,12 +70,13 @@ export function aTourAgente(r: TourIndiceRow, lang: string): ViajeAgente | null 
 export const TANGOL_PROVEEDOR: Proveedor = { id: "tangol", nombre: "Tangol (tours y excursiones en Sudamérica)", bloqueado: false };
 
 // REQ-148, REQ-10845
-export function listaProveedores(agencias: { id: string; name: string }[], tours: { tangol?: boolean } = {}): Proveedor[] {
+export function listaProveedores(agencias: { id: string; name: string }[], tours: { tangol?: boolean; freetour?: boolean } = {}): Proveedor[] {
   return [
     { id: "propios", nombre: "Viajes propios de Travel Puzzle", bloqueado: false },
     ...agencias.map((a) => ({ id: `agencia:${a.id}`, nombre: a.name, bloqueado: false })),
     ...(tours.tangol ? [TANGOL_PROVEEDOR] : []),
-    { id: FREETOUR, nombre: "FREETOUR.com", bloqueado: true, motivo: MOTIVO_FREETOUR },
+    // REQ-11179: con FREETOUR_CHATBOT_ENABLED se desbloquea (autorización del soporte de FREETOUR, 2-12-2026).
+    tours.freetour === true ? { id: FREETOUR, nombre: "FREETOUR.com (free tours y tours de pago)", bloqueado: false } : { id: FREETOUR, nombre: "FREETOUR.com", bloqueado: true, motivo: MOTIVO_FREETOUR },
   ];
 }
 
@@ -81,8 +85,8 @@ const VACIAS = new Set("a al algo alguna alguno con de del el en es hay hola la 
 const palabras = (s: string) => norm(s).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 3 && !VACIAS.has(w));
 
 // REQ-149: los 5 viajes que mejor coinciden, solo de proveedores encendidos y nunca de FREETOUR.
-export function buscarViajes(viajes: ViajeAgente[], { q, proveedores, limite = 5 }: { q: string; proveedores: string[]; limite?: number }): ViajeAgente[] {
-  const permitidos = new Set(proveedores.filter((p) => p !== FREETOUR));
+export function buscarViajes(viajes: ViajeAgente[], { q, proveedores, limite = 5, freetour = false }: { q: string; proveedores: string[]; limite?: number; freetour?: boolean }): ViajeAgente[] {
+  const permitidos = new Set(proveedores.filter((p) => freetour || p !== FREETOUR)); // REQ-11179
   const terms = palabras(q);
   if (!terms.length || !permitidos.size) return [];
   const puntua = (v: ViajeAgente) => {
