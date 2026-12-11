@@ -56,18 +56,19 @@ describe("REQ-3335: enlaces de la columna «Guías» del pie (gate A3)", () => {
   });
 });
 
+// REQ-11273: el separador del title pasa de «·» a «|» (sitelinks).
 describe("REQ-3334: página /guias", () => {
   it("REQ-3334: title, descripción y canonical en español; hreflang es/en cuando hay guías en inglés", async () => {
     const { guidesPageMeta } = await import("./guias-index");
     const m = guidesPageMeta({ lang: "es", siteUrl: "https://travelpuzzle.com.mx", langs: ["es", "en"] });
-    expect(m).toMatchObject({ title: "Guías de ciudad · Travel Puzzle", canonical: "https://travelpuzzle.com.mx/guias", index: true, lang: "es" });
+    expect(m).toMatchObject({ title: "Guías de ciudad | Travel Puzzle", canonical: "https://travelpuzzle.com.mx/guias", index: true, lang: "es" });
     expect(m.languages).toMatchObject({ es: "https://travelpuzzle.com.mx/guias", en: "https://travelpuzzle.com.mx/en/guias" });
   });
 
   it("REQ-3334: en inglés, título en inglés y canonical /en/guias", async () => {
     const { guidesPageMeta } = await import("./guias-index");
     const m = guidesPageMeta({ lang: "en", siteUrl: "https://travelpuzzle.com.mx", langs: ["es", "en"] });
-    expect(m).toMatchObject({ title: "City guides · Travel Puzzle", canonical: "https://travelpuzzle.com.mx/en/guias", index: true });
+    expect(m).toMatchObject({ title: "City guides | Travel Puzzle", canonical: "https://travelpuzzle.com.mx/en/guias", index: true });
   });
 
   it("REQ-3334: idiomas de la página: los que tienen al menos una guía", async () => {

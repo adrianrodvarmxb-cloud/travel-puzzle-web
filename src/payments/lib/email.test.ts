@@ -70,3 +70,18 @@ describe("buildHoldNoticeTeamEmail", () => {
     expect(m.text).toContain("se libera sola");
   });
 });
+
+import { buildPaidCustomerEmail as pagado } from "./email";
+describe("REQ-3523: constancia de contratación en el correo de pago (implementa REQ-3388)", () => {
+  const base = { ref: "TP-ABC123", tripTitle: "Cusco mágico", firstName: "Ana", kind: "anticipo" as const, centavos: 2600000, logoUrl: "https://x/logo.png" };
+  it("REQ-3523: con los datos de la empresa, el correo trae la constancia: agencia con RNT, folio, viaje, fecha, personas, monto y ligas al contrato y al aviso", () => {
+    const m = pagado({ ...base, fecha: "2027-04-01", personas: "2 adultos", empresa: "CLAUDIA LETICIA RODRÍGUEZ LAVEAGA, con nombre comercial TRAVEL PUZZLE. Registro Nacional de Turismo No. 04100050179.", siteUrl: "https://travelpuzzle.com.mx" });
+    for (const s of ["Constancia de contratación", "Registro Nacional de Turismo No. 04100050179", "TP-ABC123", "Cusco mágico", "2027-04-01", "2 adultos", "MXN $26,000",
+      "https://travelpuzzle.com.mx/terminos", "https://travelpuzzle.com.mx/privacidad", "confirmación del prestador final",
+      "Contrato de adhesión registrado ante Profeco No. 6635-2023: https://travelpuzzle.com.mx/contrato-de-adhesion"]) expect(m.text).toContain(s); // REQ-11242
+    expect(m.html).toContain("Constancia de contratación");
+  });
+  it("REQ-3523: sin datos de la empresa, el correo queda como antes (LSP)", () => {
+    expect(pagado(base).text).not.toContain("Constancia");
+  });
+});

@@ -36,7 +36,7 @@ export interface OtherCardsOptions {
 }
 export interface OtherCards { paid: OtherCard[]; free: OtherCard[] }
 
-const COPY = { es: { from: "Desde", free: "Gratis" }, en: { from: "From", free: "Free" } };
+const COPY = { es: { from: "Desde", free: "Free tour" }, en: { from: "From", free: "Free tour" } }; // REQ-11250
 const copy = (lang: FichaLang) => (lang === "es" ? COPY.es : COPY.en);
 
 const num = (v: unknown): number => { const n = typeof v === "string" ? Number(v) : v; return typeof n === "number" && Number.isFinite(n) ? n : 0; };

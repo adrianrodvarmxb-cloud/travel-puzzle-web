@@ -56,7 +56,7 @@ async function mandar(p: ProveedorFila, tipo: TipoCorreo, deps: DepsDiario, r: R
   }
   const t = plantilla(tipo, p.idioma, datos);
   const correo = armarCorreo({ para: p.correos.filter((x) => !p.correosInvalidos.map((y) => y.toLowerCase()).includes(x.toLowerCase())), // REQ-1565
-    asunto: rellenar(t.asunto, datos), cuerpo: rellenar(t.cuerpo, datos), idioma: p.idioma, inReplyTo: tipo === "recordatorio" ? p.hiloId ?? undefined : undefined, firma: deps.firma?.(p.id, p.idioma) });
+    asunto: rellenar(t.asunto, datos), cuerpo: rellenar(t.cuerpo, datos), idioma: p.idioma, inReplyTo: tipo === "recordatorio" ? p.hiloId ?? undefined : undefined /* REQ-11291: la cadena completa del hilo */, firma: deps.firma?.(p.id, p.idioma) });
   if (!correo) return false;
   // REQ-10693: nunca directo. Borrador programado al siguiente día hábil a las 5:00 CDMX; el PO recibe el enlace.
   if (!deps.borrador) throw new Error(SIN_BUZON);
