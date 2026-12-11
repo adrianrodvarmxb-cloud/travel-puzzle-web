@@ -41,4 +41,31 @@ describe("submitRequest", () => {
     expect((await submitRequest(input, d)).ok).toBe(true);
     expect(d.save).toHaveBeenCalled();
   });
+
+  it("REQ-11224: con la bandera, los adicionales elegidos se validan y suman al estimado; REQ-11225: van a notas y correos", async () => {
+    const conExtras = { ...trip, extras: [
+      { id: "individual", name: "Habitación individual", price: 300, perPerson: true },
+      { id: "traslado", name: "Traslado privado", price: 500, perPerson: false },
+      { id: "cena", name: "Cena de gala", price: 0, required: true },
+      { name: "Vuelo interno", price: 0, quote: true },
+    ] };
+    const d = deps({ findTrip: vi.fn(async () => conExtras), addonsEnabled: true });
+    const conIds = { ...input, addonIds: ["individual", "traslado", "cena", "x3", "nada"] } as typeof input;
+    expect((await submitRequest(conIds, d)).ok).toBe(true);
+    // 2600 base + 300 × 3 personas + 500 por grupo; la cena obligatoria no se elige y el vuelo «a consultar» no suma.
+    expect(d.save).toHaveBeenCalledWith(expect.objectContaining({ estimate: 2600 + 900 + 500, notes: expect.stringContaining("Adicionales elegidos: Habitación individual") }));
+    const saved = (d.save as ReturnType<typeof vi.fn>).mock.calls[0][0] as { notes: string };
+    expect(saved.notes).toContain("Vuelo interno (a consultar)");
+    expect(saved.notes).not.toContain("Cena de gala");
+    expect(d.sendTeam).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining("Adicionales: Habitación individual") }));
+    expect(d.sendCustomer).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining("Adicionales: Habitación individual") }));
+  });
+  it("REQ-11226: con la bandera apagada, los adicionales elegidos se ignoran (estimado y notas como hoy)", async () => {
+    const conExtras = { ...trip, extras: [{ id: "individual", name: "Habitación individual", price: 300, perPerson: true }] };
+    const d = deps({ findTrip: vi.fn(async () => conExtras) });
+    await submitRequest({ ...input, addonIds: ["individual"] } as typeof input, d);
+    const saved = (d.save as ReturnType<typeof vi.fn>).mock.calls[0][0] as Record<string, unknown>;
+    expect(saved.estimate).toBe(2600);
+    expect(saved).not.toHaveProperty("notes");
+  });
 });

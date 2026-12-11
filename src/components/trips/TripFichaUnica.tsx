@@ -56,6 +56,8 @@ import { transferCard, transferCardEnabled } from '@/trips/lib/transfer-card';
 import { loadOtherExperiences, otherExperiencesDeps } from '@/ficha/others'; // REQ-10862
 import { loadTripCityId, tripCityDeps } from '@/ficha/trip-city'; // REQ-10872
 import { paidInRecommendations } from '@/booking/lib/flags'; // REQ-014
+import { addonsPickOn } from '@/trips/lib/addon-pick'; // REQ-11226
+import { isSpecialDay, markSpecialDays } from '@/trips/lib/special-days'; // REQ-11228
 
 export type TripQuery = Record<string, string | string[] | undefined>;
 
@@ -103,8 +105,15 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
     // Mismo marcado que la ficha de hoy (REQ-576/577/581).
     const ld = tripFichaLd({ data, path, lang, env });
     // REQ-10863: calendario con precio por día, tras TRIP_CALENDAR_ENABLED; sin un solo día, null (nunca un calendario vacío).
+    // REQ-11226 / REQ-11228: con FICHA_ADDONS_ENABLED ("panel"/"panel-preview"), puntito en los días con recargo o adicional especial y adicionales en el panel.
+    const conAdicionales = addonsPickOn(env.FICHA_ADDONS_ENABLED, h.get('host'));
     const calendario = isTripCalendarEnabled(env.TRIP_CALENDAR_ENABLED)
-        ? (() => { const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 }); return cal ? calendarView(cal, lang) : null; })()
+        ? (() => {
+            const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 });
+            if (!cal) return null;
+            const vista = calendarView(cal, lang);
+            return conAdicionales ? markSpecialDays(vista, (d) => isSpecialDay(d, trip), lang) : vista;
+        })()
         : null;
     // REQ-040 / REQ-059: la política se acepta al enviar y «Cómo funciona tu reserva» solo promete lo que existe (como hoy).
     const policy = policyText(policySummary(trip.cancellation), c);
@@ -119,6 +128,10 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
         options: trip.options.map((o) => ({ ...o, name: L(`options.${o.id}.name`, o.name) })), availability: trip.availability,
         minNoticeHours: trip.minNoticeHours, hotelPickup: trip.hotelPickup, policy,
         policyItems: cancel, policyTitle: c.cancellation, closeLabel: 'OK', bookTitle: steps.formTitle, bookNote: steps.formNote, prellenado,
+        // REQ-11223 / REQ-11226: los adicionales del proveedor se eligen en el panel solo con FICHA_ADDONS_ENABLED ("panel"/"panel-preview").
+        ...(conAdicionales && trip.extras.length > 0
+            ? { addons: { extras: trip.extras, durationDays: trip.durationDays, texts: trip.extras.map((x, i) => ({ name: L(`extras.${i}.name`, x.name), condition: x.condition ? L(`extras.${i}.condition`, x.condition) : null })) } }
+            : {}),
     };
     const controls: BookingControls = {
         'request-form': () => (

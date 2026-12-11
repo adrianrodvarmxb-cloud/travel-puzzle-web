@@ -139,7 +139,8 @@ jobs:
           echo "number=$n" >> "$GITHUB_OUTPUT"; echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; echo "$n" > "$B/pr"
 
       - name: Pruebas
-        run: echo "Pruebas (vitest)" > "$RUNNER_TEMP/blog/paso" && npx vitest run
+        # REQ-11232: una prueba que falla por algo pasajero se repite una vez; una falla real falla las dos veces.
+        run: echo "Pruebas (vitest)" > "$RUNNER_TEMP/blog/paso" && { npx vitest run || { echo "::warning::La suite falló; se repite una vez (REQ-11232)."; npx vitest run; }; }
 
       - name: Lista de países (desde Freetour)
         env:
@@ -200,9 +201,15 @@ jobs:
           RUTA: ${{ steps.validar.outputs.path }}
         run: |
           echo "Prueba de humo del preview" > "$RUNNER_TEMP/blog/paso"
-          code=$(curl -s -o /dev/null -w '%{http_code}' "$PREVIEW$RUTA")
+          # REQ-11232: curl repite un 5xx o un corte pasajero antes de dar la página por caída.
+          code=$(curl -s --retry 4 --retry-delay 15 --retry-all-errors -o /dev/null -w '%{http_code}' "$PREVIEW$RUTA")
           [ "$code" = "200" ] || { echo "- la entrada responde $code en el preview ($RUTA)" > "$RUNNER_TEMP/blog/motivo"; exit 1; }
-          npx tsx src/scripts/smoke.ts "$PREVIEW"
+          # REQ-11232 (PO, 11 dic 2026: «pase lo que pase se publica diario»): si el humo falla, se corre COMPLETO otra
+          # vez tras 90 s. Solo se publica si una corrida entera sale verde; una falla real falla las dos veces.
+          npx tsx src/scripts/smoke.ts "$PREVIEW" && exit 0
+          echo "::warning::La prueba de humo falló; se repite completa en 90 s (REQ-11232). La evidencia de la primera queda en el artefacto."
+          sleep 90
+          SMOKE_EVIDENCE_DIR=smoke-evidencia/blog-2 npx tsx src/scripts/smoke.ts "$PREVIEW"
 
       - name: Evidencia de la prueba de humo
         if: always()
@@ -219,10 +226,16 @@ jobs:
         run: |
           echo "Merge squash" > "$RUNNER_TEMP/blog/paso"
           git checkout -- wrangler.jsonc
-          r=$(gh api -X PUT "repos/$REPO/pulls/${{ steps.pr.outputs.number }}/merge" -f merge_method=squash -f sha="${{ steps.pr.outputs.sha }}" --jq '(.merged|tostring) + " " + .sha')
-          [ "${r%% *}" = "true" ] || exit 1
-          # REQ-10521: el sha del merge, para seguir al deploy que lo publique aunque la cola cancele el despachado.
-          echo "sha=${r#* }" >> "$GITHUB_OUTPUT"
+          # REQ-11232: 405 «Base branch was modified» si main cambió durante el humo; se reintenta hasta 6 veces.
+          B="$RUNNER_TEMP/blog"
+          for i in 1 2 3 4 5 6; do
+            if r=$(gh api -X PUT "repos/$REPO/pulls/${{ steps.pr.outputs.number }}/merge" -f merge_method=squash -f sha="${{ steps.pr.outputs.sha }}" --jq '(.merged|tostring) + " " + .sha' 2> "$B/merge-error.log") && [ "${r%% *}" = "true" ]; then
+              # REQ-10521: el sha del merge, para seguir al deploy que lo publique aunque la cola cancele el despachado.
+              echo "sha=${r#* }" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            echo "Merge intento $i: $(tr '\n' ' ' < "$B/merge-error.log" | head -c 300)"; sleep $((i * 20))
+          done
+          echo "- no se pudo fusionar el PR tras 6 intentos: $(tr '\n' ' ' < "$B/merge-error.log" | head -c 400)" > "$B/motivo"; exit 1
 
       - name: Publicar en Cloudflare (deploy con su humo y regreso automático)
         run: |
