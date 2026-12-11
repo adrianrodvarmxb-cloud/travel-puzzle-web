@@ -22,6 +22,7 @@ Actualizado: 11 dic 2026, 01:10 UTC (10 dic 19:10 CDMX): hilo «Poner a Mila a a
 |---|---|---|---|---|---|
 | REQ-11192 | Mila ejecuta cambio de fecha y cancelación según la política del proveedor, con retención primero | NUEVO | `src/agente/lib/gestion.ts`, `src/agente/gestion.ts`, `src/app/api/agente/gestion/route.ts`, `src/agente/lib/cliente.ts`, `wrangler.jsonc` | `gestion.test.ts` (lib y orquestador), `gestion-ruta.test.ts` | EN CURSO |
 | REQ-11193 | Liberar retención sola; reembolso solo con OK del PO | NUEVO | `src/agente/lib/gestion.ts`, `src/agente/gestion.ts`, `src/payments/stripe-client.ts` | `gestion.test.ts`, `stripe-client.test.ts` | EN CURSO |
+| REQ-11230 | Encender AGENTE_DINERO_ON (Mila libera retenciones; reembolsos con el PO) | NUEVO | `wrangler.jsonc` | `gestion-ruta.test.ts` | CUMPLIDO |
 | REQ-11208 | Encender AGENTE_GESTION_ON (cambios de fecha y cancelaciones sin cobro) | NUEVO | `wrangler.jsonc` | `gestion-ruta.test.ts` | CUMPLIDO |
 | REQ-11207 | El PO aprueba el reembolso desde /admin/solicitudes (vista previa + «Sí, aprobar») | NUEVO | `src/agente/gestion-deps.ts`, `src/app/api/admin/solicitudes/[id]/reembolso/route.ts`, `src/components/admin/RefundControl.tsx`, `src/app/admin/solicitudes/page.tsx` | `reembolso-admin.test.ts` | EN CURSO |
 
