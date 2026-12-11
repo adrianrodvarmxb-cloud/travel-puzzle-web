@@ -18,6 +18,10 @@ export interface TravellerInput {
   docNumber?: string;
   birthDate?: string;
   hotel?: string;
+  /** REQ-11161: como el ejemplo de Tangol (11-12-2026); Tangol guarda null como fecha mínima. */
+  docIssuedDate?: string;
+  docExpirationDate?: string;
+  gender?: string;
 }
 export interface MakeBookingInput {
   /** Llave del intento (la pasarela deduplica 24 h). */
@@ -56,7 +60,7 @@ export interface MakeBookingInput {
     /** REQ-11161: «option» manda en TourId el código de la opción (TourType OPTION); por omisión el ID del tour. */
     idFrom?: "tour" | "option";
     /** REQ-11161: formato del ejemplo de Tangol (11-12-2026): TourDate con −03:00 y ResellerId, SupplierId, Timestamp. */
-    tangolFormat?: { offset: string; resellerId: string; supplierId: string; timestamp: string };
+    tangolFormat?: { offset: string; resellerId: string; supplierId: string; timestamp: string; externalReference?: string };
   };
   /** Solo `false` explícito pide reserva real (y la pasarela además exige TANGOL_BOOKING_LIVE). */
   modoTest?: boolean;
@@ -100,7 +104,7 @@ export interface MakeBookingPayload {
   travellers: TravellerInput[];
   tours: Array<{
     type: number; tourId: string; tourDate: string; quotationDate?: string; tourOption: string; tourOptionCode: string; currency: number;
-    resellerId?: string; supplierId?: string; timestamp?: string;
+    resellerId?: string; supplierId?: string; timestamp?: string; externalReference?: string;
     sgl: number; dbl: number; tpl: number; cpl: number; child: number; inf: number; tourLanguage: number; pickUpLocation?: string; pickUpTime?: string;
   }>;
   modoTest: boolean;
@@ -131,11 +135,11 @@ export function makeBookingPayload(raw: MakeBookingInput): MakeBookingPayload {
     tourLanguage: t.tourLanguage ?? 0,
     ...(t.pickUpLocation ? { pickUpLocation: t.pickUpLocation } : {}),
     ...(t.pickUpTime ? { pickUpTime: t.pickUpTime } : {}),
-    ...(t.tangolFormat ? { resellerId: t.tangolFormat.resellerId, supplierId: t.tangolFormat.supplierId, timestamp: t.tangolFormat.timestamp } : {}), // REQ-11161
+    ...(t.tangolFormat ? { resellerId: t.tangolFormat.resellerId, supplierId: t.tangolFormat.supplierId, timestamp: t.tangolFormat.timestamp, ...(t.tangolFormat.externalReference ? { externalReference: t.tangolFormat.externalReference } : {}) } : {}), // REQ-11161
   };
   const travellers = raw.travellers.map((x) => {
     const out: TravellerInput = { ageBand: x.ageBand, firstName: x.firstName.trim(), lastName: x.lastName.trim() };
-    for (const k of ["email", "phone", "nationality", "docType", "docNumber", "birthDate", "hotel"] as const) if (x[k]) out[k] = x[k];
+    for (const k of ["email", "phone", "nationality", "docType", "docNumber", "birthDate", "hotel", "docIssuedDate", "docExpirationDate", "gender"] as const) if (x[k]) out[k] = x[k]; // REQ-11161
     return out;
   });
   return {

@@ -16,14 +16,19 @@ const personaCompleta = (ageBand: TravellerInput["ageBand"], n: number): Travell
   ...personaBase(ageBand, n), birthDate: NACIMIENTO[ageBand], docType: "0", docNumber: `TP00000${n}`, nationality: "MX", hotel: "Hotel de prueba", email: "reservas@travelpuzzle.com.mx", phone: "+525500000000",
 });
 
+// REQ-11161: viajero igual al del ejemplo de MakeBooking de Tangol (11-12-2026): fechas con hora, emisión y vencimiento del documento.
+const personaTangol = (ageBand: TravellerInput["ageBand"], n: number): TravellerInput => ({
+  ...personaBase(ageBand, n), birthDate: `${NACIMIENTO[ageBand]}T00:00:00`, docIssuedDate: "2020-01-01T00:00:00", docExpirationDate: "2030-01-01T00:00:00", hotel: "TravelerHotel", email: "reservas@travelpuzzle.com.mx", phone: "+525500000000",
+});
+
 // REQ-10570
 // REQ-11160: `opcion` «ambos» manda el código también en TourOption (diagnóstico de «Option NOT Found»).
 // REQ-11160: `tipo` es el TourType de Tangol (MULTISERVICE=0, PACKAGE=1, SERVICE=2, TICKET=3, OPTION=4); sin él, la carga usa 4.
 // REQ-11161: `cotizacion` (AAAA-MM-DD) va en QuotationDate e `idiomaTour` (TourLanguage 0–6) en cada tour; sin ellos, sin fecha y 2 (ESP).
 // REQ-11161: `opcion` «opcion» = código solo en TourOption; «descripcion» = nombre de la opción en TourOption; `hora` HH:MM va en TourDate.
 // REQ-11161: `idioma` y `moneda` son el LanguageCode y el Currency de la reserva (texto); sin ellos, «ESP» y «USD» como hasta hoy.
-export function planMatriz(p: { tourId: number; date: string; optionCode: string; fechaNoOfrecida: string; ref: string; tipo?: number; opcion?: "codigo" | "ambos" | "opcion" | "descripcion" | "vacio"; descripcion?: string; hora?: string; idReserva?: "tour" | "opcion"; idioma?: string; moneda?: string; cotizacion?: string; idiomaTour?: number; paxIn?: "sgl" | "dbl" | "none"; monedaTour?: 0 | 1; viajerosCompletos?: boolean; recogida?: { lugar: string; hora?: string }; formatoTangol?: { offset: string; resellerId: string; supplierId: string; timestamp: string } }): CasoMatriz[] {
-  const persona = p.viajerosCompletos ? personaCompleta : personaBase;
+export function planMatriz(p: { tourId: number; date: string; optionCode: string; fechaNoOfrecida: string; ref: string; tipo?: number; opcion?: "codigo" | "ambos" | "opcion" | "descripcion" | "vacio"; descripcion?: string; hora?: string; idReserva?: "tour" | "opcion"; idioma?: string; moneda?: string; cotizacion?: string; idiomaTour?: number; paxIn?: "sgl" | "dbl" | "none"; monedaTour?: 0 | 1; viajerosCompletos?: boolean; recogida?: { lugar: string; hora?: string }; formatoTangol?: { offset: string; resellerId: string; supplierId: string; timestamp: string; externalReference?: string } }): CasoMatriz[] {
+  const persona = p.formatoTangol ? personaTangol : p.viajerosCompletos ? personaCompleta : personaBase; // REQ-11161
   const caso = (nombre: string, espera: Esperado, slug: string, travellers: TravellerInput[], date = p.date, optionCode = p.optionCode): CasoMatriz => ({
     nombre,
     espera,

@@ -1,5 +1,6 @@
 // REQ-10570 / REQ-11150: matriz G6 de reservas de Tangol en ModoTest (adulto, niño, infante, fecha no ofrecida, opción
 // sin tarifa y cancelación), para probar el flujo antes de encender la reserva automática en producción.
+import { makeBookingPayload } from "./booking";
 import { describe, expect, it } from "vitest";
 import { planMatriz, evaluarCaso, primerDiaOfrecido } from "./matriz-g6";
 
@@ -218,5 +219,14 @@ describe("REQ-11161: formato del ejemplo de Tangol", () => {
     const t = makeBookingPayload(planMatriz({ ...base, hora: "09:00", formatoTangol: f, cotizacion: "2026-12-11T16:40:00-03:00" })[0].input).tours[0];
     expect(t).toMatchObject({ tourDate: `${base.date}T09:00:00-03:00`, quotationDate: "2026-12-11T16:40:00-03:00", resellerId: "TP", supplierId: "0", timestamp: f.timestamp });
     expect(makeBookingPayload(planMatriz(base)[0].input).tours[0]).not.toHaveProperty("resellerId");
+  });
+});
+
+describe("REQ-11161: viajero y ExternalReference como el ejemplo de Tangol", () => {
+  it("REQ-11161: con formato Tangol el viajero lleva fechas con hora, emisión y vencimiento, y el tour su ExternalReference", () => {
+    const [c] = planMatriz({ tourId: 275083, date: "2026-12-14", optionCode: "82", fechaNoOfrecida: "2028-08-01", ref: "MATRIZ-X", tipo: 4, opcion: "vacio", hora: "09:00", formatoTangol: { offset: "-03:00", resellerId: "TP", supplierId: "0", timestamp: "2026-12-11T19:29:00-03:00", externalReference: "MATRIZ-X" } });
+    const p = makeBookingPayload(c.input);
+    expect(p.travellers[0]).toMatchObject({ birthDate: "1985-05-10T00:00:00", docIssuedDate: "2020-01-01T00:00:00", docExpirationDate: "2030-01-01T00:00:00", hotel: "TravelerHotel" });
+    expect(p.tours[0].externalReference).toBe("MATRIZ-X");
   });
 });
