@@ -94,3 +94,13 @@ describe("REQ-11214: Mila ve la etapa del dinero de cada reserva", () => {
     expect(JSON.stringify(resumenReserva(s1, pagos, new Date(), null, null, { ...base, estado: "pagado" }))).not.toMatch(/interna/);
   });
 });
+
+describe("REQ-11225: adicionales elegidos para Mila", () => {
+  it("REQ-11225: Mila recibe solo la línea de adicionales, nunca el resto de las notas internas", () => {
+    const conNotas = { ...s1, notes: "Nota interna: proveedor confirma el 3\nAdicionales elegidos: Habitación individual (USD 372 por persona)" };
+    const r = resumenReserva(conNotas, [], new Date("2026-11-12T12:00:00Z")) as Record<string, unknown>;
+    expect(r.adicionales).toBe("Habitación individual (USD 372 por persona)");
+    expect(JSON.stringify(r)).not.toContain("Nota interna");
+    expect(resumenReserva({ ...s1, notes: "solo internas" }, [], new Date("2026-11-12T12:00:00Z"))).not.toHaveProperty("adicionales");
+  });
+});
