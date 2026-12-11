@@ -3,7 +3,7 @@
  * Todo generador de ficha (tour o viaje) lo consulta antes de agregar contenido indexable nuevo: descripción
  * en el marcado, «En breve», tipo principal, etiquetas o keywords. Las correcciones técnicas del marcado que ya
  * existe (moneda, quitar reseñas de terceros) aplican a todos.
- * - FREETOUR C2: false hasta tener permiso escrito de FREETOUR.
+ * - FREETOUR: true desde REQ-11197 (permiso escrito del 7-12-2026); antes false por C2.
  * - Cualquier otro proveedor (viajes propios, agencias, proveedores nuevos): true.
  * Para apagar a un proveedor nuevo basta con agregarlo aquí en false.
  */
@@ -21,10 +21,9 @@ export function indexableEnrichment(provider: string | null | undefined): boolea
  * REQ-830: «noindex hasta su permiso» (decisión del PO, 6 nov 2026, 22:36). Puro.
  * Las fichas de un proveedor en false llevan `robots: noindex, follow` y salen de los sitemaps; sus tarjetas y
  * enlaces internos siguen, y la regla de indexación de la ciudad (REQ-089/REQ-407) no cambia.
- * - FREETOUR: false hasta tener el permiso escrito (guardarlo en docs/freetour/autorizaciones.md).
- *   Para revertir: quitar `freetour: false` de esta tabla (y su prueba REQ-830).
+ * - FREETOUR: true desde REQ-11197 (permiso en docs/freetour/autorizaciones.md). Para volver al noindex: `freetour: false`.
  * REQ-1200…1205: la misma tabla decide qué tours cuentan para indexar una ciudad (y en cascada su país, sitemaps,
- * hreflang e IndexNow). Quitar `freetour: false` revierte todo en un solo cambio.
+ * hreflang e IndexNow). Cambiar `freetour` en esta tabla mueve todo en un solo cambio.
  */
 // REQ-11197: mismo permiso y misma decisión; FREETOUR se indexa, entra a los sitemaps y cuenta para indexar su ciudad.
 export const PROVIDER_INDEXABLE: Readonly<Record<string, boolean>> = Object.freeze({ freetour: true });

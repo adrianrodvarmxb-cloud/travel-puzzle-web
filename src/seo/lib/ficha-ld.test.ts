@@ -135,6 +135,11 @@ describe("REQ-577: «En breve» (respuesta primero)", () => {
     const t = enBreve({ ...base, provider: "freetour", operator: "FREETOUR.com", tipo: "", includes: ["Guía local", "Mapa de freetour.com"], description: "Reserva en FREETOUR.com. Recorre el museo." })!;
     expect(t).not.toMatch(/freetour/i);
   });
+  it("REQ-11197: duración, idiomas y precio tampoco cuelan la marca (revisión del PR 1049)", () => {
+    const i = { ...base, provider: "freetour", duration: "2 h (FREETOUR.com)", languagesTitle: "Idiomas freetour", languages: ["Español (FREETOUR.com)"], priceText: "Desde aprox. EUR €10 en FREETOUR.com", free: false };
+    expect(enBreve(i)).not.toMatch(/freetour/i);
+    expect(JSON.stringify(fichaJsonLd(i))).not.toMatch(/freetour/i);
+  });
 });
 
 describe("REQ-820: Product con image (Rich Results: «Fichas de comerciantes»)", () => {

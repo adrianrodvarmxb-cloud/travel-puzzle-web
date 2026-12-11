@@ -89,6 +89,10 @@ function sinMarca(i: FichaInput): FichaInput {
     cancellation: scrubDescription(i.cancellation),
     place: scrubName(i.place) || null,
     meetingPoint: mp,
+    duration: scrubName(i.duration) || null,
+    languagesTitle: scrubName(i.languagesTitle) || null,
+    languages: i.languages ? scrubList(i.languages) : i.languages,
+    priceText: scrubName(i.priceText) || null,
   };
 }
 const clean = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
