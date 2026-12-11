@@ -1,4 +1,5 @@
 // REQ-11175 (REQ-3356, REQ-3357): reservas y pagos del titular para el servicio de Mila. Detrás de AGENTE_CLIENTES_ON.
+import { leerLiquidaciones, type D1Devolucion } from '@/agente/devolucion-store';
 import { NextRequest, NextResponse } from 'next/server';
 import { clientesEncendido, verificarTitular, resumenReserva, type PagoCliente, type SolicitudCliente } from '@/agente/lib/cliente';
 import { puerta, sinCache } from '../respuesta';
@@ -26,7 +27,12 @@ export async function GET(req: NextRequest) {
         // REQ-11181: la política de cancelación de la ficha de cada reserva (la que aceptó al reservar).
         const trips = await prisma.trip.findMany({ where: { id: { in: [...new Set(mias.map((s) => s.tripId).filter((x): x is string => Boolean(x)))] } }, select: { id: true, cancellation: true } }).catch(() => []);
         const politicaDe = (id?: string) => { const c = trips.find((t: { id: string; cancellation: unknown }) => t.id === id)?.cancellation; const p = cancellationSchema.safeParse(c); return p.success ? p.data : null; };
-        return NextResponse.json({ ok: true, via: v.via, reservas: mias.map((s) => resumenReserva(s, pagos, ahora, politicaDe(s.tripId))) }, sinCache);
+        // REQ-11214: la etapa del dinero del lado del proveedor; si no se puede leer, no se inventa (sin `dinero`).
+        const liqs = await (async () => {
+            try { const { getD1 } = await import('@/lib/prisma'); return await leerLiquidaciones(getD1() as unknown as D1Devolucion, mias.map((s) => s.id)); }
+            catch (e) { console.error('[agente] liquidaciones:', (e as Error).message); return null; }
+        })();
+        return NextResponse.json({ ok: true, via: v.via, reservas: mias.map((s) => resumenReserva(s, pagos, ahora, politicaDe(s.tripId), null, liqs ? (liqs.get(s.id) ?? null) : undefined)) }, sinCache);
     } catch (e) {
         console.error('[agente] cliente:', (e as Error).message);
         return NextResponse.json({ error: 'unavailable' }, { status: 503 });
