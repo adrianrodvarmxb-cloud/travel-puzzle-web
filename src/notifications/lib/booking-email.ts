@@ -59,6 +59,8 @@ export interface BookingEmailData {
   paidPolicy?: { cancel: string; noShow: string } | null;
   /** REQ-264: bloque de venta cruzada (sin FREETOUR), ya armado; null o ausente = no se pinta. */
   crossSell?: CrossSellBlock | null;
+  /** REQ-10798: operador y asistencia en destino del proveedor (`assistanceRows`); vacío o ausente = no se pinta. */
+  destinationAssistance?: [string, string][];
   /** Canales de Travel Puzzle; cada uno aparece solo si está configurado. */
   contact?: {
     /** Número de WhatsApp en formato internacional, solo dígitos (52155...). */
@@ -314,6 +316,7 @@ export function buildBookingConfirmationEmail(d: BookingEmailData) {
     [t.language, orTbc(tourLang)],
     [t.people, people],
     [t.meeting, orTbc(d.meetingPoint)],
+    ...(d.destinationAssistance ?? []), // REQ-10798
   ];
   const v = d.variant && d.variant !== "confirmation" ? t.variants[d.variant] : null;
   const badge = v?.badge ?? t.badge, hero = v?.hero ?? t.hero;
