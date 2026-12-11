@@ -4,6 +4,7 @@ Actualizado: 11 dic 2026, 06:50 UTC (00:50 CDMX): hilo «Habilitar publicación 
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11231 | Encender LinkedIn en la página de Travel Puzzle (valor "pagina") | NUEVO | `wrangler.jsonc`, `src/redes/lib/api.ts` | `src/redes/workflow-redes.test.ts`, `src/redes/lib/linkedin-perfil.test.ts` | CUMPLIDO en código (primera corrida pendiente) |
 | REQ-11217 | LinkedIn en perfil personal o página, con aviso de vencimiento del token | NUEVO | `src/redes/lib/api.ts`, `src/redes/lib/linkedin-token.ts`, `src/redes/run.ts`, `src/scripts/redes-diario.ts`, `.github/workflows/redes-diario.yml`, `docs/redes/conexion.md` | `src/redes/lib/linkedin-perfil.test.ts` (9) | CUMPLIDO en código (bandera apagada; sin probar contra LinkedIn: falta token) |
 Actualizado: 11 dic 2026, 20:45 UTC (14:45 CDMX): constructora (Fable). **REQ-11163 (ola 10):** «Agregar a mi viaje» conectado en la ficha (tour y viaje): pide fecha y personas y guarda en el carrito en servidor sin mandar precio. Tras CART_ADD_ENABLED (apagada). Falta PR 4: lista por día en /arma-tu-viaje.
 
