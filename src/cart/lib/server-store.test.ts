@@ -9,6 +9,26 @@ const AT = "2026-12-10T20:00:00.000Z";
 const tangol: PricedPiece = { provider: "tangol", title: "Glaciar Perito Moreno", quote: false, amount: 1500, currency: "MXN" };
 const quote: PricedPiece = { provider: "exotic-escapes", title: "Circuito Rajastán", quote: true, amount: 999, currency: "USD" };
 
+describe("REQ-11186: Extime no comparte carrito con otros proveedores", () => {
+  const extime: PricedPiece = { provider: "extime-travel", title: "Versalles", quote: false, amount: 2000, currency: "MXN" };
+  const at = (c: ServerCart, ref: string, p: PricedPiece) => addLine(c, { ref, date: "2027-01-15", adults: 2, children: 0, kind: "experiencia" }, p, AT);
+
+  it("REQ-11186: Extime no entra a un carrito con Tangol, ni Tangol a uno con Extime; el carrito no cambia", () => {
+    const conTangol = at(emptyServerCart("c1", OWNER), "tangol-58", tangol);
+    expect(() => at(conTangol, "ext-1", extime)).toThrow(/se reserva por separado/);
+    const conExtime = at(emptyServerCart("c2", OWNER), "ext-1", extime);
+    expect(() => at(conExtime, "tangol-58", tangol)).toThrow(/se reserva por separado/);
+    expect(conExtime.lines.map((l) => l.provider)).toEqual(["extime-travel"]);
+  });
+
+  it("REQ-11186: dos piezas de Extime sí; y los demás proveedores se siguen combinando", () => {
+    const dos = at(at(emptyServerCart("c3", OWNER), "ext-1", extime), "ext-2", extime);
+    expect(dos.lines).toHaveLength(2);
+    const mixto = at(at(emptyServerCart("c4", OWNER), "tangol-58", tangol), "exo-1", quote);
+    expect(mixto.lines.map((l) => l.provider)).toEqual(["tangol", "exotic-escapes"]);
+  });
+});
+
 describe("REQ-11163 carrito en servidor (decisión 24): reglas puras", () => {
   it("REQ-11163: acepta lo que manda la ficha (referencia, fecha y personas) y nunca un monto del cliente", () => {
     const r = parseAddInput({ ref: "tangol-58", date: "2027-01-15", adults: 2, children: 1, kind: "experiencia", amount: 1 });
