@@ -52,8 +52,8 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                                         {isHoldEnabled(process.env.STRIPE_HOLD_ENABLED) && mine.some((p) => p.status === 'held') && (
                                             <HoldControl id={r.id} amountText={formatMXN(mine.find((p) => p.status === 'held')!.amountCentavos)} />
                                         )}
-                                        {/* REQ-11207: el PO aprueba aquí el reembolso que Mila dejó pendiente. */}
-                                        {gestionEncendida(process.env as Record<string, string | undefined>) && r.status !== 'closed' && mine.some((p) => p.status === 'paid') && <RefundControl id={r.id} />}
+                                        {/* REQ-11207 / REQ-11212: dinero del lado del proveedor y reembolso solo por lo que devolvió (también ya cancelada). */}
+                                        {gestionEncendida(process.env as Record<string, string | undefined>) && mine.some((p) => p.status === 'paid' || p.status === 'refunded') && <RefundControl id={r.id} />}
                                         {r.status !== 'paid' && r.status !== 'closed' && (
                                             <PaymentLinkControl id={r.id} hasPending={mine.some((p) => p.status === 'pending')} defaultAmount={r.estimate} defaultCurrency={r.currency} />
                                         )}

@@ -49,26 +49,27 @@ describe("decidirGestion", () => {
     expect(decidirGestion(base({ pagos: [pago("held")], retencionOfrecida: true, dinero: false }))).toMatchObject({ ok: false, code: "needs_po" });
   });
 
-  it("REQ-11193: un reembolso nunca sale sin el OK del PO; con su OK, el % de la política", () => {
-    const sinOk = decidirGestion(base({ pagos: [pago("paid", 10_000)], retencionOfrecida: true }));
-    expect(sinOk).toMatchObject({ ok: false, code: "reembolso_po", reembolsoPct: 100, centavos: 10_000 });
-    const conOk = decidirGestion(base({ pagos: [pago("paid", 10_000)], retencionOfrecida: true, poAprobado: true }));
-    expect(conOk).toMatchObject({ ok: true, tipo: "cancelar", reembolsoPct: 100 });
-    if (conOk.ok && conOk.tipo === "cancelar") expect(conOk.reembolsar).toEqual([{ pago: pago("paid", 10_000), centavos: 10_000 }]);
+  it("REQ-11213: con cobro, Mila cancela y pide la devolución al proveedor; nunca reembolsa aquí, ni con poAprobado", () => {
+    for (const poAprobado of [false, true]) {
+      const p = decidirGestion(base({ pagos: [pago("paid", 10_000)], retencionOfrecida: true, poAprobado }));
+      expect(p).toMatchObject({ ok: true, tipo: "cancelar", reembolsar: [], devolucion: { pct: 100 } });
+      if (p.ok) expect(p.mensaje).toMatch(/en cuanto el operador la regrese, y por el monto que regrese/);
+    }
   });
 
   it("REQ-11192: política por tramos: 50 % sin ofrecer cambio gratis (no lo dan los términos)", () => {
     const politica = { type: "custom" as const, tiers: [{ daysBefore: 60, refundPct: 100 }, { daysBefore: 7, refundPct: 50 }] };
     const p = decidirGestion(base({ politica, pagos: [pago("paid", 9_999)] }));
-    expect(p).toMatchObject({ ok: false, code: "reembolso_po", reembolsoPct: 50, centavos: 4_999 });
+    // REQ-11213: el % de los términos solo se le pide al proveedor; no se calcula un reembolso.
+    expect(p).toMatchObject({ ok: true, tipo: "cancelar", reembolsar: [], devolucion: { pct: 50 } });
   });
 
   it("REQ-11192: no reembolsable: explica; si acepta sin reembolso, se cancela sin mover dinero", () => {
     const politica = { type: "none" as const, tiers: [] };
     expect(decidirGestion(base({ politica, pagos: [pago("paid")] }))).toMatchObject({ ok: false, code: "no_procede" });
     const p = decidirGestion(base({ politica, pagos: [pago("paid")], aceptaSinReembolso: true }));
-    expect(p).toMatchObject({ ok: true, tipo: "cancelar", reembolsar: [], liberar: [] });
-    if (p.ok) expect(p.mensaje).toMatch(/no tiene reembolso/);
+    expect(p).toMatchObject({ ok: true, tipo: "cancelar", reembolsar: [], liberar: [], devolucion: { pct: 0 } });
+    if (p.ok) expect(p.mensaje).toMatch(/no tiene devolución/);
   });
 
   it("REQ-11192: sin pagos, cancelar solo cierra la solicitud", () => {
@@ -78,9 +79,9 @@ describe("decidirGestion", () => {
 });
 
 describe("decidirGestion (revisión)", () => {
-  it("REQ-11193: un reembolso aprobado por el PO no depende de AGENTE_DINERO_ON (esa es para liberar)", () => {
-    const p = decidirGestion(base({ pagos: [pago("paid", 10_000)], retencionOfrecida: true, poAprobado: true, dinero: false }));
-    expect(p).toMatchObject({ ok: true, tipo: "cancelar" });
+  it("REQ-11213: cancelar con cobro no depende de AGENTE_DINERO_ON (esa es para liberar retenciones)", () => {
+    const p = decidirGestion(base({ pagos: [pago("paid", 10_000)], retencionOfrecida: true, dinero: false }));
+    expect(p).toMatchObject({ ok: true, tipo: "cancelar", reembolsar: [] });
   });
   it("REQ-11192: sin reembolso, el % reportado es 0", () => {
     const p = decidirGestion(base({ solicitud: { ...base().solicitud, status: "quoted" }, retencionOfrecida: true }));

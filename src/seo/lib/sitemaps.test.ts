@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildSitemaps, urlsetXml } from "./sitemaps";
+import { buildSitemaps, SITEMAP_MAX_URLS, urlsetXml } from "./sitemaps";
 
 const site = "https://travelpuzzle.com.mx";
 const input = {
@@ -62,5 +62,31 @@ describe("REQ-102: sitemaps por país con lastmod real", () => {
   });
   it("REQ-102: escapa caracteres especiales en las URLs", () => {
     expect(urlsetXml([{ loc: "https://t.mx/a?b=1&c=2", lastmod: null }])).toContain("<loc>https://t.mx/a?b=1&amp;c=2</loc>");
+  });
+});
+
+describe("REQ-11198: el sitemap de fichas de un país se divide en partes", () => {
+  const many = {
+    siteUrl: site,
+    countries: [{ slug: "es", indexable: true }],
+    cities: [{ countrySlug: "es", slug: "madrid", indexable: true, guideUpdatedAt: null }],
+    tours: Array.from({ length: 7 }, (_, i) => ({ countrySlug: "es", citySlug: "madrid", slug: `t${i}`, status: "active" as const, contentUpdatedAt: `2026-12-0${i + 1}T00:00:00Z` })),
+  };
+  const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  it("REQ-11198: con más URLs que el tope, la primera parte conserva el nombre y las demás llevan -2, -3…; todas en el índice", () => {
+    const { index, files } = buildSitemaps({ ...many, maxUrlsPerFile: 3 });
+    expect(Object.keys(files).filter((f) => f.startsWith("sitemap-tours-es")).sort()).toEqual(["sitemap-tours-es-2.xml", "sitemap-tours-es-3.xml", "sitemap-tours-es.xml"]);
+    expect(locs(files["sitemap-tours-es.xml"])).toHaveLength(3);
+    expect(locs(files["sitemap-tours-es-3.xml"])).toEqual([`${site}/destinos/es/madrid/t6`]);
+    const all = ["sitemap-tours-es.xml", "sitemap-tours-es-2.xml", "sitemap-tours-es-3.xml"].flatMap((f) => locs(files[f]));
+    expect(new Set(all).size).toBe(7);
+    for (const f of ["sitemap-tours-es.xml", "sitemap-tours-es-2.xml", "sitemap-tours-es-3.xml"]) expect(index).toContain(`<loc>${site}/${f}</loc>`);
+    // lastmod de cada parte = el más reciente de sus fichas.
+    expect(index).toContain(`<loc>${site}/sitemap-tours-es-3.xml</loc><lastmod>2026-12-07</lastmod>`);
+  });
+  it("REQ-11198: sin pasar del tope, un solo archivo como antes; el tope por omisión deja margen bajo los 50 000 de Google", () => {
+    const { files } = buildSitemaps(many);
+    expect(Object.keys(files).filter((f) => f.startsWith("sitemap-tours-es"))).toEqual(["sitemap-tours-es.xml"]);
+    expect(SITEMAP_MAX_URLS).toBeLessThanOrEqual(10_000);
   });
 });

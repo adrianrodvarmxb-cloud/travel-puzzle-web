@@ -261,7 +261,9 @@
     "AGENTE_CLIENTES_ON": "true",
     // REQ-11192: Mila ejecuta cambios de fecha y cancelaciones (POST /api/agente/gestion). REQ-11193: liberar retenciones.
     // Los reembolsos nunca salen solos: piden el OK del PO (poAprobado).
-    "AGENTE_GESTION_ON": "false",
+    // ENCENDIDA el 11-12-2026 (REQ-11208, autopilot REQ-10743, humo verde): no mueve dinero por sí sola (cambios de fecha y
+    // cancelaciones sin cobro; reembolsos solo con el botón del PO). Regreso: "false". AGENTE_DINERO_ON sigue apagada hasta el OK del PO.
+    "AGENTE_GESTION_ON": "true",
     "AGENTE_DINERO_ON": "false",
     "TRANSFERS_ENABLED": "true",
     "AFFILIATES_ENABLED": "true",

@@ -47,13 +47,21 @@ describe("ejecutarGestion", () => {
     expect(log.some((l) => l.startsWith("proveedor"))).toBe(false);
   });
 
-  it("REQ-11193: reembolso aprobado por el PO: el monto de la política, marcado refunded, y aviso al proveedor", async () => {
+  it("REQ-11213: con cobro no reembolsa: cierra, deja la devolución pedida y le pide al proveedor el monto", async () => {
     const { d, log } = fakes();
+    const devs: string[] = [];
+    d.registrarDevolucion = async (id, estado) => { devs.push(`${id} ${estado}`); };
+    const avisos: string[] = [];
+    d.sendTeam = async (m) => { avisos.push(m.text); };
+    const prov: string[] = [];
+    d.sendProvider = async (m) => { prov.push(m.text); };
     const pagos = [{ id: "p1", status: "paid", amountCentavos: 10_000, paymentIntent: "pi_1", stripeSessionId: "cs_1" }];
-    await ejecutarGestion(plan({ pagos, poAprobado: true }), s, t, ahora, d);
-    expect(log).toContain("refund pi_1 10000");
-    expect(log).toContain("mark p1 paid>refunded");
-    expect(log).toContain("proveedor Cancelación · reserva SOL-1");
+    const r = await ejecutarGestion(plan({ pagos, poAprobado: true }), s, t, ahora, d);
+    expect(r).toMatchObject({ ok: true, hecho: "cancelar" });
+    expect(log.some((l) => l.startsWith("refund"))).toBe(false);
+    expect(devs).toEqual(["r1 devolucion_pedida"]);
+    expect(avisos[0]).toMatch(/el reembolso al cliente sale solo por ese monto/);
+    expect(prov[0]).toMatch(/el monto que devuelven y cuándo/);
   });
 
   it("REQ-11193: si Stripe falla, no cierra la solicitud y avisa al equipo", async () => {
@@ -67,16 +75,15 @@ describe("ejecutarGestion", () => {
 });
 
 describe("ejecutarGestion (revisión)", () => {
-  it("REQ-11193: si el reembolso falla después de liberar, el aviso dice qué sí se hizo", async () => {
-    const { d, log } = fakes();
-    d.refund = async () => { throw new Error("boom"); };
+  it("REQ-11213: si marcar la devolución falla, igual cierra y lo deja como pendiente en el aviso", async () => {
+    const { d } = fakes();
+    d.registrarDevolucion = async () => { throw new Error("d1"); };
     const avisos: string[] = [];
     d.sendTeam = async (m) => { avisos.push(m.text); };
-    const pagos = [{ id: "p1", status: "held", amountCentavos: 1400, paymentIntent: "pi_1", stripeSessionId: "cs_1" }, { id: "p2", status: "paid", amountCentavos: 5000, paymentIntent: "pi_2", stripeSessionId: "cs_2" }];
-    const r = await ejecutarGestion(plan({ pagos, poAprobado: true }), s, t, ahora, d);
-    expect(r).toMatchObject({ ok: false, code: "stripe_error" });
-    expect(avisos[0]).toMatch(/Ya se hizo: retención p1 liberada/);
-    expect(log.some((l) => l.startsWith("update"))).toBe(false);
+    const pagos = [{ id: "p2", status: "paid", amountCentavos: 5000, paymentIntent: "pi_2", stripeSessionId: "cs_2" }];
+    const r = await ejecutarGestion(plan({ pagos }), s, t, ahora, d);
+    expect(r).toMatchObject({ ok: true, hecho: "cancelar" });
+    expect(avisos[0]).toMatch(/PENDIENTE: marcar la devolución del proveedor/);
   });
   it("REQ-11193: si guardar el estado del pago o expirar la liga falla, igual cierra y avisa lo pendiente", async () => {
     const { d } = fakes();

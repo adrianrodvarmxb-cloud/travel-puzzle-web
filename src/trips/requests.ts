@@ -1,5 +1,6 @@
 /** Solicitudes de cotización (gate M): validar contra el viaje, guardar y avisar. Dependencias por parámetro. */
 import { isDateOpen, availableTimes, estimateFor, requestRef } from "./lib/request";
+import { hasChildRule } from "./lib/minors";
 import type { DayAvailability } from "./lib/day-price";
 import { buildRequestCustomerEmail, buildRequestTeamEmail } from "./lib/request-email";
 import { formatMoney } from "./lib/money";
@@ -36,7 +37,8 @@ export async function submitRequest(r: RequestInput, d: RequestDeps): Promise<{ 
     const times = availableTimes(r.date, trip.availability, trip.minNoticeHours, d.now);
     if (times.length && !times.includes(r.time)) return { ok: false, error: "Ese horario no está disponible." };
     option = trip.options.find((o) => o.id === r.optionId) ?? trip.options[0] ?? null;
-    if (option && r.childAges.some((a) => a < option!.childAgeMin || a > option!.childAgeMax)) {
+    // REQ-11166: el rango de edad solo vale si el proveedor tiene tarifa de niño; sin ella, el menor paga como adulto.
+    if (option && hasChildRule(option) && r.childAges.some((a) => a < option!.childAgeMin || a > option!.childAgeMax)) {
       return { ok: false, error: `Los niños de esta opción son de ${option.childAgeMin} a ${option.childAgeMax} años; los mayores cuentan como adultos.` };
     }
     est = estimateFor(option, r, r.date, trip.availability); // REQ-3454
