@@ -20,7 +20,7 @@ describe("REQ-500 (INC-007): la evidencia de la prueba de humo queda como artefa
 
   it("REQ-500: el deploy sube la evidencia siempre (también si falló o se regresó), al final del job", () => {
     const s = paso(deploy, "Evidencia de la prueba de humo");
-    expect(s.uses).toMatch(/^actions\/upload-artifact@v\d+$/);
+    expect(s.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/); // REQ-11278: fijada a SHA
     expect(s.if).toMatch(/always\(\)/);
     expect(s.with).toMatchObject({ path: "smoke-evidencia/", "if-no-files-found": "ignore" });
     expect(deploy.indexOf(s)).toBe(deploy.length - 1);
@@ -29,7 +29,7 @@ describe("REQ-500 (INC-007): la evidencia de la prueba de humo queda como artefa
   it("REQ-500: el PR también sube su evidencia siempre", () => {
     expect(paso(pr, "Prueba de humo").env?.SMOKE_EVIDENCE_DIR).toBe("smoke-evidencia/pr");
     const s = paso(pr, "Evidencia de la prueba de humo");
-    expect(s.uses).toMatch(/^actions\/upload-artifact@v\d+$/);
+    expect(s.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/); // REQ-11278: fijada a SHA
     expect(s.if).toMatch(/always\(\)/);
     expect(s.with).toMatchObject({ path: "smoke-evidencia/", "if-no-files-found": "ignore" });
   });

@@ -31,10 +31,10 @@ jobs:
     # REQ-10520: las redes esperan hasta 60 min a que el artículo y las láminas respondan 200.
     timeout-minutes: 80
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: main
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
           cache: npm
@@ -65,7 +65,7 @@ jobs:
           mkdir -p redes-salida/laminas
           cp public/blog/img/"$slug"/ig-*.jpg redes-salida/laminas/ 2>/dev/null || echo "sin láminas en public/blog/img/$slug"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: redes-del-dia-${{ github.run_id }}

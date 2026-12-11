@@ -2045,3 +2045,4 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-11190 | Voucher y correo: «Reserva con Travel Puzzle · Operado por X» (validación del abogado) | NUEVO (PO 11-12) | — | — | REEMPLAZADO (PO: dejar el del abogado; rige REQ-11133) |
 | REQ-11191 | Voucher: contacto Travel Puzzle y teléfono de emergencia del operador | NUEVO (PO 11-12) | — | — | CUMPLIDO |
 | REQ-11244 | Pie: «Hablar con Mila» primero en Ayuda (reemplaza REQ-3431) | NUEVO (PO 11-12) | src/layout/lib/nav-model.ts | src/layout/lib/nav-model.test.ts | EN CURSO |
+| REQ-11278 | Acciones de GitHub fijadas a SHA (incluye FTP de la pasarela y create-pull-request) + Dependabot github-actions/npm | NUEVO (revisión de seguridad 11-12) | `.github/workflows/*.yml`, `.github/dependabot.yml` | `src/ops/acciones-fijadas.test.ts` (+ 4 tests de workflows ajustados a SHA) | CUMPLIDO |

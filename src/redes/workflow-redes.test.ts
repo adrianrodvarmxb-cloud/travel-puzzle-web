@@ -27,7 +27,7 @@ describe("workflow redes-diario.yml", () => {
 
   it("REQ-1080 + REQ-1081: una red que falla no detiene el resto; artefacto e issue «Redes del día» siempre que algo quede manual", () => {
     expect(wf).toMatch(/- name: Textos, validación y publicación por red\s+id: redes\s+continue-on-error: true/);
-    expect(wf).toMatch(/uses: actions\/upload-artifact@v4\s+if: always\(\)/);
+    expect(wf).toMatch(/uses: actions\/upload-artifact@[0-9a-f]{40} # v4[.\d]*\s+if: always\(\)/); // REQ-11278: fijada a SHA
     expect(wf).toContain("Redes del día: ${r.fecha} — ${r.titulo}");
     expect(wf).toContain('title="Redes: no se publicó"');
     expect(wf).toMatch(/Issue «Redes: no se publicó» \(motivo por red\)"\s+if: steps\.redes\.outcome == 'failure'/);

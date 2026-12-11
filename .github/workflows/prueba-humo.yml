@@ -28,8 +28,8 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
           cache: npm
@@ -119,7 +119,7 @@ jobs:
         run: npx tsx src/scripts/offscreen-images.ts "${{ steps.version.outputs.url }}" / /tours /viajes/reino-unido/bus-turistico-hop-on-hop-off-en-londres-bbt-gb-m01-010 /destinos/mx/ciudad-de-mexico /destinos/ar/el-calafate/minitrekking-glaciar-perito-moreno
       - name: Evidencia de la prueba de humo
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: evidencia-humo-pr-${{ github.event.pull_request.number }}-${{ github.run_attempt }}
           path: smoke-evidencia/
