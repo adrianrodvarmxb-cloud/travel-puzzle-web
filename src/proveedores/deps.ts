@@ -10,6 +10,7 @@ import { modoBorradores } from "./lib/borradores"; // REQ-10762
 import { dejarBorrador } from "./borradores";
 import { leerDestinos } from "./lib/destinos-po"; // REQ-11234
 import { avisarAlPO } from "./aviso-po"; // REQ-11234
+import { firmaSeguimiento } from "./lib/metodo-seguimiento"; // REQ-11251
 import { createTarifasRepo } from "./tarifa-repo";
 import { createContactoRepo } from "./contacto-repo";
 import type { DepsTarifa } from "./tarifa";
@@ -50,7 +51,9 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
     ? async (c: Correo, p: Parameters<typeof dejarBorrador>[1]) => // REQ-11156: lleva `aprobacion`
         dejarBorrador(c, p, { repo: borradores, enviar, hoy: new Date().toISOString(), siteUrl: env.SITE_URL ?? "https://travelpuzzle.com.mx", avisarPO, log: console.log, modo: modoBorradores(env) /* REQ-10762 */ })
     : undefined;
-  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO };
+  // REQ-11251: en modo «whatsapp», cada correo lleva la firma del método de Adri (él o Claudia, según el proveedor).
+  const firma = modoBorradores(env) === "whatsapp" ? firmaSeguimiento : undefined;
+  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma };
 }
 
 /** REQ-10693: la bandeja de borradores programados; exige la migración 0034 aplicada. */
