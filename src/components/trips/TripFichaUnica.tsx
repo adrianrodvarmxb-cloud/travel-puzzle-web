@@ -24,6 +24,7 @@ import { JsonLd } from '@/components/destinations/JsonLd';
 import { SectionBoundary } from '@/components/common/SectionBoundary';
 import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView';
 import { FichaPanel } from '@/components/ficha/FichaPanel';
+import { addLocator } from '@/cart/lib/add-request'; // REQ-11163
 import { FichaMeetingMap } from '@/components/ficha/blocks/FichaMeetingMap';
 import type { BookingControls } from '@/components/ficha/panel/BookingControl';
 import { TripRequestForm } from '@/components/trips/TripRequestForm';
@@ -169,7 +170,7 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
                     order={unica.page.order}
                     views={views}
                     enrichment={true}
-                    panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls} />}
+                    panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls} cart={addLocator('viaje', trip.slug, unica.ficha.lang) ?? undefined /* REQ-11163 */} />}
                     panelOnMobile // el panel va debajo del contenido en celular; la barra fija (REQ-10910) lleva a él
                     mobileBar={<MobileBar view={mobileBarView(unica.page.panel, unica.ficha.lang)} />}
                 />
