@@ -11,6 +11,7 @@ import { readMila } from '@/ficha/lib/readers/mila';
 import { puerta, sinCache } from '../respuesta';
 import { freetourPromoFlags } from '@/freetour/lib/promo-policy';
 import { loadFx } from '@/trips/public-load'; // REQ-11206
+import { fichaEnPesosFinales } from '@/agente/lib/precio'; // REQ-11237
 
 export const dynamic = 'force-dynamic';
 
@@ -26,18 +27,22 @@ export async function GET(req: NextRequest) {
         const viaje = await loadTripFicha(await tripFichaDeps(), slug, lang);
         if (viaje.load.ok) {
             if (!viaje.path || !proveedores.has(proveedorDeViaje(viaje.agencyId))) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-            const read = readMila(viaje.load.ficha, { path: viaje.path });
+            const rates = await loadFx().catch(() => null);
+            const ficha = fichaEnPesosFinales(viaje.load.ficha, rates, 'agencia'); // REQ-11237: viaje de agencia = Stripe
+            const read = readMila(ficha, { path: viaje.path });
             if (!read) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-            return NextResponse.json(detalleAgente(viaje.load.ficha, read, { base, agencyId: viaje.agencyId, rates: await loadFx().catch(() => null) }), sinCache);
+            return NextResponse.json(detalleAgente(ficha, read, { base, agencyId: viaje.agencyId, rates }), sinCache);
         }
         if (viaje.load.reason !== 'not-found') return NextResponse.json({ error: 'not_found' }, { status: 404 });
         // REQ-10845: no era un viaje; ¿es un tour de Tangol?
         const freetour = freetourPromoFlags(process.env as Record<string, string | undefined>).chatbot; // REQ-11179
         const tour = await loadTourFicha(await tourFichaDeps(), slug, lang, { freetour });
         if (!tour.load.ok || !tour.path || !tour.providerId || !proveedores.has(tour.providerId)) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-        const read = readMila(tour.load.ficha, { path: tour.path, freetour });
+        const rates = await loadFx().catch(() => null);
+        const ficha = fichaEnPesosFinales(tour.load.ficha, rates, tour.providerId); // REQ-11237
+        const read = readMila(ficha, { path: tour.path, freetour });
         if (!read) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-        return NextResponse.json(detalleAgente(tour.load.ficha, read, { base, agencyId: null, proveedor: tour.providerId, rates: await loadFx().catch(() => null) }), sinCache);
+        return NextResponse.json(detalleAgente(ficha, read, { base, agencyId: null, proveedor: tour.providerId, rates }), sinCache);
     } catch (e) {
         console.error('[agente] detalle:', (e as Error).message);
         return NextResponse.json({ error: 'unavailable' }, { status: 503 });
