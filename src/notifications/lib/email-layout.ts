@@ -3,6 +3,7 @@
  * cuerpo blanco y pie con logo animado y redes. Funciones puras.
  */
 import { BRAND as B } from "./brand";
+import { credencialesTexto } from "@/legal/lib/credenciales"; // REQ-11243
 
 export const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -143,6 +144,7 @@ ${o.body}
 ${footerLinks.length ? `<div style="font-family:${MONO};font-size:10px;letter-spacing:2px;text-transform:uppercase;color:${UI.DIM};margin-bottom:10px">${esc(o.labels.follow)}</div>
 <div style="margin-bottom:12px">${footerLinks.join("")}</div>` : ""}
 <div style="font-size:12px;color:#C9D6F5">${esc(o.labels.footer)}</div>
+${credencialesTexto(o.lang) ? `<div data-credenciales style="font-size:11px;color:#9AAEE0;margin-top:4px">${esc(credencialesTexto(o.lang))}</div>` : ""}
 ${o.credit ? `<div style="font-family:${MONO};font-size:10px;color:#5F73AD;margin-top:4px">${esc(o.credit)}</div>` : ""}
 </td></tr></table>
 </td></tr>

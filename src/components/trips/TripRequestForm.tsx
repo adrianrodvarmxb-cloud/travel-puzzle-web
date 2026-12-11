@@ -10,6 +10,7 @@ import { availableTimes, estimateFor } from '@/trips/lib/request';
 import type { DayAvailability } from '@/trips/lib/day-price';
 import { formatMoney } from '@/trips/lib/money';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
+import { credencialesView } from '@/legal/lib/credenciales';
 import type { TripOption } from '@/trips/lib/pricing';
 import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
 
@@ -182,10 +183,25 @@ export function TripRequestForm(p: Props) {
                 <input name="consent" type="checkbox" required className="mt-0.5" />
                 <span>{c.consentA} <a href={LEGAL_PATHS.terms} target="_blank" className="underline">{c.terms}</a>{p.policyItems?.length ? <>, <PolicyLink label={c.policyAccept} title={p.policyTitle ?? c.policyAccept} items={p.policyItems} closeLabel={p.closeLabel ?? "OK"} /></> : p.policy ? <>, <a href="#cancelacion" className="underline">{c.policyAccept}</a> ({p.policy})</> : null} {c.consentB} <a href={LEGAL_PATHS.privacy} target="_blank" className="underline">{c.privacy}</a>.</span>
             </label>
+            {/* REQ-11242 / REQ-11243 (dictamen punto 13): el contrato de adhesión y el RNT, a la vista en el flujo de compra de circuitos. */}
+            <CredencialesSolicitud lang={p.lang} />
             {est !== null && <p className="text-sm text-[#D5DCEE]">{picked.some((a) => a.price !== null) ? ac.total : c.estimate}: <strong className="text-white">{formatMoney(est, p.currency, p.lang)}</strong> <span className="block text-xs text-[#7F8DB0]">{c.estimateNote}</span></p>}
             {error && <p className="text-sm text-[#FF8A73]">{error}</p>}
             <button type="submit" disabled={busy || (!p.custom && (!date || (p.availability.slots.length > 0 && !time)))} className="w-full rounded-full bg-[#008DFF] px-5 py-3 text-sm font-bold text-white disabled:opacity-40">{busy ? c.sending : c.send}</button>
             </LoginToBook>
         </form>
+    );
+}
+
+/** REQ-11242: «RNT … · Contrato de adhesión Profeco No. … (PDF)», informativo; no dice que el contrato cubra este viaje (REQ-10991). */
+function CredencialesSolicitud({ lang }: { lang: string }) {
+    const v = credencialesView(lang);
+    if (!v.rnt && !v.pdf) return null;
+    return (
+        <p data-credenciales="solicitud" className="text-xs text-[#C9D6F5]">
+            {v.rnt}
+            {v.rnt && v.contrato && ' · '}
+            {v.contrato && v.pdf && <a href={v.pdf.href} target="_blank" rel="noopener" className="underline">{v.contrato.label} (PDF)</a>}
+        </p>
     );
 }
