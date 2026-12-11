@@ -34,11 +34,13 @@ export function organizationJsonLd(siteUrl: string, sameAs: string[]) {
 }
 
 // REQ-100: TouristDestination con addressCountry ISO 3166-1 alfa-2.
-export function touristDestinationJsonLd({ name, url, countryCode }: { name: string; url: string; countryCode: string | null }) {
+// REQ-11271: `id` opcional para que otro nodo (el Article de la guía) lo cite en about.
+export function touristDestinationJsonLd({ name, url, countryCode, id }: { name: string; url: string; countryCode: string | null; id?: string }) {
   const iso2 = (countryCode ?? "").trim().toUpperCase();
   return {
     "@context": CTX,
     "@type": "TouristDestination",
+    ...(id ? { "@id": id } : {}),
     name,
     url,
     ...(/^[A-Z]{2}$/.test(iso2) ? { address: { "@type": "PostalAddress", addressCountry: iso2 } } : {}),

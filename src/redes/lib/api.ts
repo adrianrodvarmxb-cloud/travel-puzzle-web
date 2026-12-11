@@ -15,7 +15,8 @@ type Env = Record<string, string | undefined>;
 
 // REQ-1076: SOCIAL_*_ENABLED en wrangler.jsonc, todas en "false" hasta que el PO conecte cada red.
 export function socialFlags(vars: Env): Record<RedName, boolean> {
-  return { linkedin: vars.SOCIAL_LINKEDIN_ENABLED === "true", facebook: vars.SOCIAL_FACEBOOK_ENABLED === "true", instagram: vars.SOCIAL_INSTAGRAM_ENABLED === "true" };
+  // REQ-11231: "pagina" también enciende LinkedIn (solo como la página); sin variable nueva (tope de 128 del Worker).
+  return { linkedin: vars.SOCIAL_LINKEDIN_ENABLED === "true" || vars.SOCIAL_LINKEDIN_ENABLED === "pagina", facebook: vars.SOCIAL_FACEBOOK_ENABLED === "true", instagram: vars.SOCIAL_INSTAGRAM_ENABLED === "true" };
 }
 
 const NEEDS: Record<RedName, string[]> = {
@@ -40,6 +41,8 @@ export function redesConfig(vars: Env, secrets: Env): RedesConfig {
   const why = (r: RedName): Manual | null => {
     if (!flags[r]) return { mode: "manual", motivo: `${FLAG[r]} apagada` };
     const missing = NEEDS[r].filter((k) => !secrets[k]);
+    // REQ-11231: con SOCIAL_LINKEDIN_ENABLED = "pagina", sin LINKEDIN_ORG_ID no cae al perfil personal: queda manual.
+    if (r === "linkedin" && vars.SOCIAL_LINKEDIN_ENABLED === "pagina" && !secrets.LINKEDIN_ORG_ID) missing.push("LINKEDIN_ORG_ID (destino: página)");
     return missing.length ? { mode: "manual", motivo: `faltan secretos: ${missing.join(", ")}` } : null;
   };
   return {
