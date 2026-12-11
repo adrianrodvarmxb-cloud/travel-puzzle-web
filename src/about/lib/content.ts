@@ -83,8 +83,10 @@ const ES = (): AboutContent => ({
     {
       id: "historia", kind: "story", status: "pendiente", eyebrow: "Nuestra historia", title: "Una viajera que armaba sus propios viajes",
       paragraphs: [
-        "Claudia Leticia Rodríguez Laveaga, [PO: cargo que se publica; «fundadora y CEO» no aparece en ningún documento vigente], viaja desde [PO: «desde muy joven» o «desde los 22 años»: el Drive dice las dos]. Hoy ha visitado [PO: número actual de países; en 2023 eran «más de 30»] países.",
-        "Por años armó sus propios itinerarios: vuelos, hoteles, tours y rutas en tren. Con esa idea creó Travel Puzzle en [PO: Durango o Ciudad de México] en [PO: año de fundación].",
+        // REQ-11261 (PO, 11-12-2026): datos de Adri para la historia; sigue «pendiente» hasta que Claudia apruebe el texto y mande su retrato.
+        "Claudia Leticia Rodríguez Laveaga, fundadora y directora de Travel Puzzle, viaja desde los 22 años. Egresada del Tecnológico de Monterrey como licenciada en Ciencias de la Comunicación, con su primer sueldo cumplió la meta que de niña les había compartido a sus papás: conocer Europa. Ahí empezó su pasión por los viajes; hoy ha visitado más de 40 países.",
+        "Por años armó sus propios itinerarios: vuelos, hoteles, tours y rutas en tren. El 16 de mayo de 2023, en la Ciudad de México, decidió que esa experiencia sería su empresa: así nació Travel Puzzle, con Japón, Corea y Tailandia como primera oferta.",
+        "A los tres meses ya operaba sus primeros paquetes, la saga «Descubre Japón by Travel Puzzle». [PO: aprobación de Claudia del texto completo]",
       ],
       photo: null,
       caption: "[PO: retrato horizontal de al menos 1200 px con permiso de uso; biografia.jpg es una captura de texto y no sirve]",

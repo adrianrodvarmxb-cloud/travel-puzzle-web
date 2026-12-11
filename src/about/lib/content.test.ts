@@ -79,3 +79,14 @@ describe("contenido de /nosotros", () => {
     expect(ids.sort()).toEqual([...ABOUT_SECTIONS].sort());
   });
 });
+
+describe("REQ-11261: historia de Nosotros con los datos del PO, oculta hasta la aprobación de Claudia", async () => {
+  const { aboutContent, visibleAboutSections } = await import("./content");
+  it("REQ-11261: el borrador trae cargo, 22 años, Tec de Monterrey, más de 40 países y la fundación del 16-5-2023 en la CDMX, y no sale", () => {
+    const c = aboutContent("es");
+    const h = c.sections.find((s) => s.id === "historia");
+    const txt = h && h.kind === "story" ? h.paragraphs.join(" ") : "";
+    for (const s of ["fundadora y directora", "desde los 22 años", "Tecnológico de Monterrey", "más de 40 países", "16 de mayo de 2023", "Ciudad de México"]) expect(txt).toContain(s);
+    expect(visibleAboutSections(c).some((s) => s.id === "historia")).toBe(false);
+  });
+});

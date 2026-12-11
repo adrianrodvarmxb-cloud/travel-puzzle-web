@@ -2038,3 +2038,4 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-11209 | FREETOUR: «Reserva con Travel Puzzle · Operado por X» al final de la ficha (no «Vendido por») | NUEVO (PO 11-12) | `src/ficha/lib/operator.ts`, `src/ficha/lib/guarantees.ts` | `ficha/lib/vendido-operado-pie.test.ts` | CUMPLIDO en código |
 | REQ-11190 | Voucher y correo: «Reserva con Travel Puzzle · Operado por X» (validación del abogado) | NUEVO (PO 11-12) | — | — | REEMPLAZADO (PO: dejar el del abogado; rige REQ-11133) |
 | REQ-11191 | Voucher: contacto Travel Puzzle y teléfono de emergencia del operador | NUEVO (PO 11-12) | — | — | CUMPLIDO |
+| REQ-11261 | Historia de /nosotros con los datos del PO; oculta hasta aprobación de Claudia y su retrato | NUEVO (PO 11-12) | src/about/lib/content.ts | src/about/lib/content.test.ts | EN CURSO |
