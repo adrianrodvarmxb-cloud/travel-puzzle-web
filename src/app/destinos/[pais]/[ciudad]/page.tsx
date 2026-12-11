@@ -1,3 +1,5 @@
+import { FromBlog } from '@/components/blog/FromBlog';
+import { fromBlog } from '@/blog/related-server';
 import { cityToursSection } from '@/destinations/lib/catalog'; // REQ-11116
 import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
 import { ToursByFormat } from '@/components/destinations/ToursByFormat';
@@ -67,6 +69,7 @@ export default async function CityPage({ params }: Props) {
     const guiaRepo = guideFor(pais, ciudad); // REQ-1230
     // REQ-3336: la guía en el idioma de la página; en otro idioma nunca se muestra el texto en español.
     const guia = guiaRepo ? guideIn(guiaRepo, lang) : null;
+    const blog = fromBlog({ pais, ciudad }, lang); // REQ-11268
     return (
         <DestinationsLayout eyebrow={country.name} h1={p.h1} crumbs={p.crumbs} featured={p.featured} jsonLd={p.jsonLd}
             intro={labels ? cityIntro(city.name, city.freeTours.length, tours) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length)}>
@@ -109,6 +112,7 @@ export default async function CityPage({ params }: Props) {
                     <div className="mt-4 max-w-3xl whitespace-pre-line leading-relaxed text-[#D5DCEE]">{city.guide}</div>
                 </Section>
             )}
+            <FromBlog cards={blog.cards} guide={blog.guide} lang={lang} />
             <Section id="preguntas" title={k.faqTitle}>
                 <dl className="mt-4 max-w-3xl space-y-5">
                     {p.faq.map((f) => (
