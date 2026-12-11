@@ -136,8 +136,11 @@ export async function runPartidosStep(deps: PartidosSyncDeps): Promise<PartidosS
 
   if (plan.rows.length) await repo.upsertTours(plan.rows);
   // REQ-11172: sin estadios, un partido con ciudad en código queda «sin-ciudad» solo por la falla; no se oculta nada ese día.
+  // Tampoco se oculta un partido descartado solo por «sin-ciudad» (estadios incompletos): queda como estaba.
   const ocultar = plan.rows.length && !lecturaEstadios.fallo;
-  return { ...report, ocultarSql: ocultar ? ocultarPartidosNoVistosSql(plan.rows.map((r) => r.tour.externalId)) : null };
+  const sinCiudad = plan.descartados.filter((d) => d.reason === "sin-ciudad").map((d) => d.id);
+  const vistos = [...plan.rows.map((r) => r.tour.externalId), ...sinCiudad];
+  return { ...report, ocultarSql: ocultar ? ocultarPartidosNoVistosSql(vistos) : null };
 }
 
 /** Una línea legible para el resumen del workflow. */

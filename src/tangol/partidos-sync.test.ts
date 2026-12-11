@@ -122,6 +122,16 @@ describe("ciudad del partido en código", () => {
     expect(rep.ocultarSql).toBeNull();
   });
 
+  it("REQ-11172: con estadios incompletos, el partido «sin-ciudad» no se oculta (queda como estaba)", async () => {
+    const lista = parsePartidos([partido(8, { Ciudad: "XYZ", EstId: 77 }), partido(9)]);
+    const rep = await runPartidosStep({
+      api: { getAvailableGamesAndTickets: async () => lista, getEstadios: async () => ({ items: [{ EstId: 4, EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "La Boca", EstPais: "AR" }], invalidos: 0 }) },
+      repo: repo(), ciudadesConTangol: new Set([3435910]), now, ensayo: false,
+    });
+    expect(rep.conteo).toMatchObject({ escritos: 1, "sin-ciudad": 1 });
+    expect(rep.ocultarSql).toContain("NOT IN (8, 9)");
+  });
+
   it("REQ-11172: una lista de estadios vacía o toda inválida cuenta como falla y tampoco oculta nada", async () => {
     const lista = parsePartidos([partido(8, { Ciudad: "BUE", EstId: 4 }), partido(9)]);
     const rep = await runPartidosStep({

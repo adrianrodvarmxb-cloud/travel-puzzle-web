@@ -160,6 +160,15 @@ describe("estadios", () => {
     expect(nombresDeCiudad({ Ciudad: "bue", EstId: null }, items)).toEqual(["bue", "Buenos Aires"]);
   });
 
+  it("REQ-11172: si el EstId no está o su estadio no trae destino ni localidad, se usan los del código", () => {
+    const { items } = parseEstadios([
+      { EstId: 1, EstCodCiudad: "BUE", EstDestino: null, EstLocalidad: null, EstPais: "AR" },
+      { EstId: 4, EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "La Boca", EstPais: "AR" },
+    ]);
+    expect(nombresDeCiudad({ Ciudad: "BUE", EstId: 1 }, items)).toEqual(["BUE", "Buenos Aires"]);
+    expect(nombresDeCiudad({ Ciudad: "BUE", EstId: 99 }, items)).toEqual(["BUE", "Buenos Aires"]);
+  });
+
   it("REQ-11172: sin EstId, se prueban los destinos de todos los estadios con ese código", () => {
     const { items } = parseEstadios([
       { EstId: 1, EstCodCiudad: "BUE", EstDestino: "CABA", EstLocalidad: "Núñez", EstPais: "AR" },
