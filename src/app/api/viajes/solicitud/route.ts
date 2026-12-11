@@ -5,6 +5,7 @@ import { anyTripsVisible, requestDeps } from '@/trips/public-load';
 import { startRequestHold } from '@/payments/hold';
 import { holdDeps } from '@/payments/deps';
 import { sessionIdentity } from '@/accounts/booking-session';
+import { addonsPickOn } from '@/trips/lib/addon-pick';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,10 @@ export async function POST(request: Request) {
     const who = await sessionIdentity(parsed.data.email);
     if (!who.ok) return NextResponse.json({ error: 'Entra a tu cuenta para enviar la solicitud.', code: 'login_required' }, { status: 401 });
     parsed.data.email = who.email;
-    const r = await submitRequest(parsed.data, await requestDeps());
+    // REQ-11226: los adicionales elegidos solo cuentan con TRIP_ADDONS_PICK_ENABLED ("preview" = solo en workers.dev).
+    const host = request.headers.get('host') ?? new URL(request.url).host;
+    const deps = { ...(await requestDeps()), addonsEnabled: addonsPickOn(process.env.TRIP_ADDONS_PICK_ENABLED, host) };
+    const r = await submitRequest(parsed.data, deps);
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: 409 });
     // REQ-3482: con STRIPE_HOLD_ENABLED la solicitud sigue al checkout con la tarjeta en retención; apagada, todo igual que hoy.
     const hold = await startRequestHold(r.ref, holdDeps());

@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     try {
         const { getPrisma } = await import('@/lib/prisma');
         const prisma = getPrisma();
-        const select = { id: true, ref: true, tripTitle: true, kind: true, status: true, date: true, endDate: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, tripId: true, time: true } as const;
+        const select = { id: true, ref: true, tripTitle: true, kind: true, status: true, date: true, endDate: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, tripId: true, time: true, notes: true } as const;
         const candidatas: SolicitudCliente[] = q.folio
             ? await prisma.tripRequest.findMany({ where: { ref: q.folio.trim().toUpperCase() }, select })
             : await prisma.tripRequest.findMany({ orderBy: { createdAt: 'desc' }, take: 2000, select });

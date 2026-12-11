@@ -1,5 +1,16 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 19:15 UTC (13:15 CDMX): hilo «Enriquecer calendario y Arma tu viaje con adicionales». **REQ-11223…11228 (REQ-10936, opción B del PO):** los adicionales del proveedor se eligen en el panel de reserva con el total recalculado, llegan a la solicitud, a los correos y a Mila; el calendario marca con un puntito los días con recargo o adicional especial; Arma tu viaje se abre tras solicitar un viaje de agencia con sus adicionales. Todo tras `TRIP_ADDONS_PICK_ENABLED` ("preview"). `npx vitest run` 862 archivos, 5,897 pruebas verdes; `npx tsc --noEmit` 0 errores.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11223 | Adicionales elegibles en el panel de reserva | NUEVO | `src/trips/lib/addon-pick.ts`, `src/components/trips/TripRequestForm.tsx`, `TripFichaUnica.tsx` | `src/trips/lib/addon-pick.test.ts` | CUMPLIDO en código |
+| REQ-11224 | Total con adicionales, validado en servidor | NUEVO | `src/trips/requests.ts`, `src/trips/schemas/request.ts` | `addon-pick.test.ts`, `src/trips/requests.test.ts` | CUMPLIDO en código |
+| REQ-11225 | Adicionales en notas, correos y Mila | NUEVO | `src/trips/lib/request-email.ts`, `src/agente/lib/cliente.ts` | `requests.test.ts`, `src/agente/lib/cliente.test.ts` | CUMPLIDO en código |
+| REQ-11226 | Bandera `TRIP_ADDONS_PICK_ENABLED` | NUEVO | `wrangler.jsonc`, `addon-pick.ts` | `addon-pick.test.ts` | EN CURSO ("preview") |
+| REQ-11227 | Arma tu viaje tras solicitar un viaje de agencia | NUEVO | `src/cart/lib/trip-piece.ts`, `src/app/arma-tu-viaje/page.tsx`, `src/app/viajes/gracias/page.tsx` | `src/cart/lib/trip-piece.test.ts` | CUMPLIDO en código |
+| REQ-11228 | Puntito en el calendario en días especiales | NUEVO | `src/trips/lib/special-days.ts`, `ProviderDateCalendar.tsx`, imports | `src/trips/lib/special-days.test.ts` | CUMPLIDO en código; datos PENDIENTES |
+
 Actualizado: 11 dic 2026, 14:45 UTC (08:45 CDMX): constructora (Fable). **REQ-11163 (ola 10), escritura condicionada del carrito en servidor:** dos peticiones a la vez ya no se pisan (`src/cart/repository.ts`, `src/cart/carrito.ts`, adaptador D1 de la ruta con `meta.changes`). La 0038 ya está en D1 (corrida 48761948127). Requisito previo para encender CART_ADD_ENABLED.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

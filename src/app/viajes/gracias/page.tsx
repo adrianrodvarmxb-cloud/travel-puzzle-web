@@ -8,16 +8,24 @@ import { isHelpVisible } from '@/help/lib/faq';
 import { tripCopy } from '@/trips/lib/copy';
 import { anyTripsVisible } from '@/trips/public-load';
 import { getRouteLanguage } from '@/i18n/server';
+import { headers } from 'next/headers';
+import { addonsPickOn } from '@/trips/lib/addon-pick';
+import { cartFlags } from '@/cart/lib/flags';
+import { parseTripPieceQuery, tripPieceHref } from '@/cart/lib/trip-piece';
 
 export const metadata: Metadata = { title: 'Gracias · Travel Puzzle', robots: { index: false, follow: false } };
 
 /** Thank you page de la solicitud (documento 2024). */
-export default async function ThanksPage({ searchParams }: { searchParams: Promise<{ folio?: string; volver?: string }> }) {
+export default async function ThanksPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
     if (!anyTripsVisible()) notFound();
     const q = await searchParams;
     const folio = /^SOL-\d{8}-[A-Z0-9]{4}$/.test(q.folio ?? '') ? q.folio! : null;
     const back = q.volver?.startsWith('/viajes/') ? q.volver : '/tours';
     const c = tripCopy(await getRouteLanguage());
+    // REQ-11227 (opción B del PO): tras solicitar un viaje de agencia, «Arma tu viaje» con sus adicionales y complementos.
+    const env = process.env as Record<string, string | undefined>;
+    const pieza = cartFlags(env).enabled && addonsPickOn(env.TRIP_ADDONS_PICK_ENABLED, (await headers()).get('host')) ? parseTripPieceQuery({ ...q, folio: folio ?? undefined }) : null;
+    const arma = pieza ? tripPieceHref(pieza) : null;
     const wa = process.env.WHATSAPP_NUMBER ? `https://wa.me/${process.env.WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola Travel Puzzle, mi folio es ${folio ?? ''}.`)}` : null;
     return (
         <div className="min-h-screen bg-background">
@@ -30,6 +38,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
                     {folio && <p className="font-data mt-6 text-sm uppercase tracking-[0.2em] text-[#A9B6D6]">{c.thanksFolio}: <span className="text-white">{folio}</span></p>}
                     <p className="mt-2 text-sm text-[#A9B6D6]">{c.thanksMail}</p>
                     <div className="mt-8 flex flex-col items-center gap-3">
+                        {arma && <Link href={arma} data-arma-tu-viaje className="rounded-full bg-[#EAF54F] px-6 py-3 text-sm font-bold text-[#0A1330]">{c.thanksBuild}</Link>}
                         {wa && <a href={wa} className="rounded-full bg-[#25D366] px-6 py-3 text-sm font-bold text-[#0A1330]">{c.thanksWa}</a>}
                         <Link href={back} className="text-sm text-[#7CC4FF] underline">{c.thanksBack}</Link>
                     </div>
