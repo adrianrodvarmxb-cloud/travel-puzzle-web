@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 23:15 UTC (17:15 CDMX): agente «rendimiento» (Opus). **REQ-11017:** medido en producción: el aviso no tapa buscador ni H1 a 390 ni a 1366 y no es el LCP; a 1366 tapa la tarjeta «En pantalla» del hero del inicio y a 390 la franja de la primera tarjeta de /tours que asoma al pie. Gate para el PO en el PR.
+
 Actualizado: 11 dic 2026, 20:45 UTC (14:45 CDMX): constructora (Fable). **REQ-11163 (ola 10):** «Agregar a mi viaje» conectado en la ficha (tour y viaje): pide fecha y personas y guarda en el carrito en servidor sin mandar precio. Tras CART_ADD_ENABLED (apagada). Falta PR 4: lista por día en /arma-tu-viaje.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -160,7 +162,7 @@ Actualizado: 5 dic 2026, 20:40 UTC (14:40 CDMX): sesión viva (Opus). **Cierre d
 | REQ-10566 | Ola 8 PR 4c-i + 4c-ii: gancho `afterHeld` conectado en `webhookDeps` con `ReserveDeps` reales (apartado único en `OctoBooking`), tras `TANGOL_RESERVA_AUTO_ENABLED` = "false" | NUEVO | `src/payments/service.ts`, `src/payments/deps.ts`, `src/tangol/booking-deps.ts`, `src/tangol/lib/booking-input.ts`, `src/tangol/lib/reserve-flag.ts`, `wrangler.jsonc` | `payments/service.test.ts`, `tangol/lib/reserve-flag.test.ts`, `tangol/lib/booking-input.test.ts`, `tangol/booking-deps.test.ts` | EN CURSO |
 | REQ-10979 · REQ-10981 | Cierre con medición en producción (5-12, Opus 23:38): RSC de `/tours` 238 KB (< 250 KB), Lighthouse 5 corridas; 17 tours de Tangol en México publicados | RETRO | `docs/rendimiento-ficha-unica-2026-11-22.md`, `docs/requisitos.md` | `own-trips-compact.test.ts`, `own-trips-payload.test.ts`, `src/tangol` (3) | CUMPLIDO |
 | REQ-11075 | Cuenta obligatoria para reservar en línea | NUEVO | `src/accounts/*`, 4 rutas, 4 formularios | `booking-identity.test.ts`, `LoginToBook.test.ts`, `booking-login-wiring.test.ts` | CUMPLIDO |
-| REQ-11017 | Banner de cookies compacto: franja abajo en celular, 360 px abajo a la derecha en escritorio, pintado cuando el navegador queda libre | NUEVO | `src/legal/lib/cookies-banner-layout.ts`, `src/components/legal/CookiesBanner.tsx` | `legal/lib/cookies-banner-layout.test.ts` | EN CURSO |
+| REQ-11017 | Banner de cookies compacto: franja abajo en celular, 360 px abajo a la derecha en escritorio, pintado cuando el navegador queda libre | NUEVO | `src/legal/lib/cookies-banner-layout.ts`, `src/components/legal/CookiesBanner.tsx` | `legal/lib/cookies-banner-layout.test.ts` | EN CURSO (medido 11-12; falta OK visual y gate de la tarjeta «En pantalla» a 1366) |
 | REQ-11060 | Logo animado en video de 32 KB (antes WebP de 183 KB), cuadro fijo primero y video cuando el navegador queda libre | NUEVO | `src/components/layout/Logo.tsx`, `src/perf/lib/logo.ts`, `public/brand/logo-animado-128.mp4`, `public/brand/logo-tp-128.webp` | `perf/lib/logo.test.ts` | EN CURSO |
 | REQ-11013 | `CardImage` común con srcset 320/480/640, sizes y medidas en las 8 tarjetas | NUEVO | `src/components/ui/CardImage.tsx`, `src/perf/lib/card-image.ts` y 8 tarjetas | `perf/lib/card-image.test.ts` | EN CURSO |
 | REQ-11121 | Alerta al 50 % de lo incluido de KV (lecturas o escrituras del mes) en el chequeo horario de la cuenta | NUEVO | `src/ops/lib/salud-cuenta.ts`, `src/scripts/salud-cuenta.ts` | `ops/lib/salud-cuenta.test.ts` | CUMPLIDO |
