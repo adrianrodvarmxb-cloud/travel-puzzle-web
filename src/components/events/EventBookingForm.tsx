@@ -8,6 +8,8 @@ import { useBookingForm } from './Contexts';
 import { PrivacyFormNotice } from '@/components/legal/PrivacyFormNotice';
 import { checkAdultContact } from '@/booking/lib/adult-contact';
 import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
+import { MarketingConsentCheckbox } from '@/components/legal/MarketingConsentCheckbox';
+import { CONSENT_COPY } from '@/marketing/lib/consent';
 
 interface EventDetailData {
   id: number;
@@ -32,7 +34,7 @@ interface EventBookingFormProps {
 /** Paso 1: 01 Personas y 02 Tus datos (estilo de los correos). La validación vive en el contexto. */
 export function EventBookingForm({ eventDetailData, isLoading = false, error, onNext }: EventBookingFormProps) {
   const sessionEmail = useSessionEmail(); // REQ-11075
-  const { form, errors, handlers, isFormValid, submitError, isReady, adultContactCheck, contactIsAdult, setContactIsAdult } = useBookingForm();
+  const { form, errors, handlers, isFormValid, submitError, isReady, adultContactCheck, contactIsAdult, setContactIsAdult, marketingConsentEnabled, marketingConsent, setMarketingConsent } = useBookingForm();
 
   if (!isReady) return <p className="px-6 py-8 text-sm text-gray-500">Cargando formulario…</p>;
 
@@ -73,6 +75,12 @@ export function EventBookingForm({ eventDetailData, isLoading = false, error, on
             <input type="checkbox" name="contactIsAdult" checked={contactIsAdult} onChange={(e) => setContactIsAdult(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0" />
             <span>Soy mayor de edad y seré la persona de contacto de esta reserva.</span>
           </label>
+        )}
+        {marketingConsentEnabled && (
+          // REQ-11202: casilla aparte, opcional y sin marcar; no condiciona la reserva.
+          <div className="mt-3">
+            <MarketingConsentCheckbox copy={CONSENT_COPY.es} checked={marketingConsent} onChange={setMarketingConsent} />
+          </div>
         )}
       </section>
 
