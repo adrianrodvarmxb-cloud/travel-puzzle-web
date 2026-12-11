@@ -40,6 +40,9 @@ export async function avisarTipoNuevo(tipos: readonly TipoNuevo[], deps: DepsAvi
 
 /** Canales reales desde el entorno (Actions o Worker). Sin variables, sin canal: el aviso se omite y queda en el log. */
 // REQ-10730
+/** REQ-11234: correos del PO cuando no hay AVISO_PO_EMAIL (los mismos de las copias de proveedores). */
+export const AVISO_PO_POR_DEFECTO = ["adrianrodvar@travelpuzzle.com.mx", "claulet@travelpuzzle.com.mx"];
+
 /** REQ-10744: lista de correos de `AVISO_PO_EMAIL` (separados por coma o punto y coma), sin vacíos ni repetidos. */
 export function destinatarios(valor: string | undefined): string[] {
   return [...new Set((valor ?? "").split(/[,;]/).map((x) => x.trim().toLowerCase()).filter(Boolean))];
@@ -50,10 +53,11 @@ export function avisoTipoNuevoDeps(
   io: { fetch: typeof fetch; sendEmail: (o: { apiKey: string; fetch: typeof fetch }, e: { from: string; to: string; subject: string; text: string; html: string }) => Promise<string>; hoy?: string; log?: (l: string) => void },
 ): DepsAvisoTipoNuevo {
   const encendido = env.AVISO_TIPO_NUEVO_ENABLED === "true";
-  const correo = env.RESEND_API_KEY && destinatarios(env.AVISO_PO_EMAIL).length > 0
+  // REQ-11234 (PO, 11-12-2026): sin AVISO_PO_EMAIL (el Worker no lo tiene y no admite variables nuevas), van a Adri y Claudia.
+  const destinos = destinatarios(env.AVISO_PO_EMAIL).length ? destinatarios(env.AVISO_PO_EMAIL) : AVISO_PO_POR_DEFECTO;
+  const correo = env.RESEND_API_KEY
     ? async (c: { asunto: string; texto: string }) => {
         // REQ-10744: varios destinatarios separados por coma; uno por envío, y uno que falla no detiene a los demás.
-        const destinos = destinatarios(env.AVISO_PO_EMAIL);
         const r = await Promise.allSettled(destinos.map((to) =>
           io.sendEmail({ apiKey: env.RESEND_API_KEY!, fetch: io.fetch }, { from: env.AVISO_FROM ?? "Travel Puzzle <no-reply@travelpuzzle.com.mx>", to, subject: c.asunto, text: c.texto, html: "" })));
         const fallos = r.filter((x) => x.status === "rejected").length;
