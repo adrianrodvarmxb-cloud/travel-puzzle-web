@@ -29,6 +29,7 @@ import { TRIP_PROVIDER } from "../adapters/trip";
 import { FREETOUR_PROVIDER } from "./blocks";
 import type { FichaLang, FichaModel } from "./model";
 import { providerGuaranteesFor, type ProviderGuarantee } from "./provider-guarantees";
+import { credencialesView } from "@/legal/lib/credenciales";
 
 /** §L del dictamen (19-11-2026, punto 20), literal. No se edita sin la firma del abogado. */
 // REQ-10804
@@ -97,7 +98,7 @@ const COPY = {
 };
 
 export interface GuaranteesNoShowView { heading: string; text: string }
-export interface GuaranteesBlockView { heading: string; items: FichaGuarantee[]; noShow?: GuaranteesNoShowView | null; termsHref: string; termsLabel: string; /** REQ-11189 */ sellerLine?: string | null }
+export interface GuaranteesBlockView { heading: string; items: FichaGuarantee[]; noShow?: GuaranteesNoShowView | null; termsHref: string; termsLabel: string; /** REQ-11189 */ sellerLine?: string | null; /** REQ-11243: RNT de la agencia, junto a «Vendido por». Sin el contrato de adhesión: REQ-10991 lo saca del bloque. */ registry?: { rnt: string | null } }
 
 /** Bloque 21: garantías específicas (si hay) y, siempre, el enlace a T&C (con el ancla del proveedor si existe). */
 // REQ-10848 REQ-10804 REQ-10796
@@ -112,5 +113,5 @@ export function guaranteesBlockView(
   const termsLabel = anchor && operator ? c.termsOf(operator) : c.terms; // REQ-10991
   // REQ-11189: «Vendido por Travel Puzzle · Operado por X»; REQ-11209: en FREETOUR, «Reserva con Travel Puzzle · Operado por X».
   const sellerLine = !OPERATOR_AT_END ? null : f.provider === "freetour" ? bookedWithAndOperatedLabel(operator, f.lang) : soldAndOperatedLabel(operator, f.lang);
-  return { heading: c.heading, items: guaranteesFor(f, opts), noShow: noShow ? { heading: c.noShow, text: noShow } : null, termsHref: anchor ? `${LEGAL_PATHS.terms}#${anchor}` : LEGAL_PATHS.terms, termsLabel, ...(sellerLine ? { sellerLine } : {}) };
+  return { heading: c.heading, items: guaranteesFor(f, opts), noShow: noShow ? { heading: c.noShow, text: noShow } : null, termsHref: anchor ? `${LEGAL_PATHS.terms}#${anchor}` : LEGAL_PATHS.terms, termsLabel, ...(sellerLine ? { sellerLine } : {}), registry: { rnt: credencialesView(f.lang).rnt } }; // REQ-11243 (solo RNT; REQ-10991)
 }
