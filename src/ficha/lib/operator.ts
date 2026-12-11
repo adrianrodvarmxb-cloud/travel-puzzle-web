@@ -68,3 +68,32 @@ export function operatedByLabel(operator: string | null | undefined, lang: strin
   if (!n || mentionsPlatform(n)) return null;
   return `${OPERATED_BY[lang] ?? OPERATED_BY.es} ${n}`;
 }
+
+/**
+ * REQ-11189 (PO, 11-12-2026, «Línea discreta al final»): al final de la ficha, la marca que vende y el operador en una sola
+ * línea: «Vendido por Travel Puzzle · Operado por X». Misma regla que `operatedByLabel` (sin nombre o si menciona a la
+ * plataforma, null). Pura.
+ */
+const SOLD_BY: Record<string, string> = { es: "Vendido por", en: "Sold by", pt: "Vendido por", fr: "Vendu par", de: "Verkauft von", it: "Venduto da" };
+
+// REQ-11189
+export function soldAndOperatedLabel(operator: string | null | undefined, lang: string): string | null {
+  const operated = operatedByLabel(operator, lang);
+  return operated ? `${SOLD_BY[lang] ?? SOLD_BY.es} ${SELLER_BRAND} · ${operated}` : null;
+}
+
+/**
+ * REQ-11209 (PO, 11-12-2026, tras la revisión de cumplimiento con FREETOUR): en FREETOUR Travel Puzzle no cobra (free tour
+ * a propina; los de pago los cobra FREETOUR), así que no dice «Vendido por» sino «Reserva con Travel Puzzle · Operado por X»
+ * (Modo 2: el cliente reserva con Travel Puzzle). Misma regla de nombre que `operatedByLabel`. Pura.
+ */
+const BOOK_WITH: Record<string, string> = { es: "Reserva con", en: "Book with", pt: "Reserve com", fr: "Réservez avec", de: "Buchen bei", it: "Prenota con" };
+
+// REQ-11209
+export function bookedWithAndOperatedLabel(operator: string | null | undefined, lang: string): string | null {
+  const operated = operatedByLabel(operator, lang);
+  return operated ? `${BOOK_WITH[lang] ?? BOOK_WITH.es} ${SELLER_BRAND} · ${operated}` : null;
+}
+
+/** REQ-11189: el operador va al final (pie) y no en «Información importante». false = como REQ-11118. */
+export const OPERATOR_AT_END = true;

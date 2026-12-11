@@ -220,7 +220,7 @@ jobs:
           npx wrangler d1 execute travel-puzzle --remote --json \
             --command 'SELECT "id", "providerId", "externalId", "slug" FROM "Tour" WHERE "slug" IS NOT NULL' > tmp/tangol-export/slugs-existentes.json
           npx wrangler d1 execute travel-puzzle --remote --json \
-            --command 'SELECT t."id", t."externalId", es."title" AS "titleEs", en."title" AS "titleEn" FROM "Tour" t LEFT JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = '"'"'es'"'"' LEFT JOIN "TourTranslation" en ON en."tourId" = t."id" AND en."language" = '"'"'en'"'"' WHERE t."providerId" IN ('"'"'tangol'"'"', '"'"'tangol-partidos'"'"') AND t."slug" IS NULL' > tmp/tangol-export/tours-sin-slug.json
+            --command 'SELECT t."id", t."providerId", t."externalId", es."title" AS "titleEs", en."title" AS "titleEn" FROM "Tour" t LEFT JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = '"'"'es'"'"' LEFT JOIN "TourTranslation" en ON en."tourId" = t."id" AND en."language" = '"'"'en'"'"' WHERE t."providerId" IN ('"'"'tangol'"'"', '"'"'tangol-partidos'"'"') AND t."slug" IS NULL' > tmp/tangol-export/tours-sin-slug.json
           npx tsx src/scripts/tangol-slugs.ts tmp/tangol-export tmp/tangol-salida | tee -a "$GITHUB_STEP_SUMMARY"
           if grep -q '^UPDATE' tmp/tangol-salida/slugs.sql; then npx wrangler d1 execute travel-puzzle --remote --file tmp/tangol-salida/slugs.sql; fi
 
@@ -313,7 +313,7 @@ jobs:
           npx wrangler d1 execute travel-puzzle --remote --json \
             --command 'SELECT "id", "providerId", "externalId", "slug" FROM "Tour" WHERE "slug" IS NOT NULL' > tmp/tangol-export/slugs-existentes.json
           npx wrangler d1 execute travel-puzzle --remote --json \
-            --command 'SELECT t."id", t."externalId", es."title" AS "titleEs", en."title" AS "titleEn" FROM "Tour" t LEFT JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = '"'"'es'"'"' LEFT JOIN "TourTranslation" en ON en."tourId" = t."id" AND en."language" = '"'"'en'"'"' WHERE t."providerId" IN ('"'"'tangol'"'"', '"'"'tangol-partidos'"'"') AND t."slug" IS NULL' > tmp/tangol-export/tours-sin-slug.json
+            --command 'SELECT t."id", t."providerId", t."externalId", es."title" AS "titleEs", en."title" AS "titleEn" FROM "Tour" t LEFT JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = '"'"'es'"'"' LEFT JOIN "TourTranslation" en ON en."tourId" = t."id" AND en."language" = '"'"'en'"'"' WHERE t."providerId" IN ('"'"'tangol'"'"', '"'"'tangol-partidos'"'"') AND t."slug" IS NULL' > tmp/tangol-export/tours-sin-slug.json
           npx tsx src/scripts/tangol-slugs.ts tmp/tangol-export tmp/tangol-salida | tee -a "$GITHUB_STEP_SUMMARY"
           if grep -q '^UPDATE' tmp/tangol-salida/slugs.sql; then npx wrangler d1 execute travel-puzzle --remote --file tmp/tangol-salida/slugs.sql; fi
       # REQ-3539: el runner no trae el navegador.
