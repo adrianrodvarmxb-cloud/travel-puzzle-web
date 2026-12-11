@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación diaria de guías, blog y redes». **REQ-11232:** reintentos pasajeros dentro de guías y blog (humo completo, suite, merge 405, deploy) y «Guardia de publicación diaria» en GitHub Actions con reserva de contenido en la rama `reserva/contenido`.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11232 | Publicación diaria garantizada: reintentos + guardia sin Claude + reserva | NUEVO (PO 11-12) | `src/ops/lib/guardia-publicacion.ts`, `src/scripts/guardia-publicacion.ts`, `.github/workflows/guardia-publicacion.yml`, `.github/workflows/reserva-contenido.yml`, `guias-ciudad.yml`, `blog-diario.yml` | `src/ops/lib/guardia-publicacion.test.ts`, `src/ops/guardia-workflows.test.ts` | CUMPLIDO en código |
+
 Actualizado: 11 dic 2026, 14:45 UTC (08:45 CDMX): constructora (Fable). **REQ-11163 (ola 10), escritura condicionada del carrito en servidor:** dos peticiones a la vez ya no se pisan (`src/cart/repository.ts`, `src/cart/carrito.ts`, adaptador D1 de la ruta con `meta.changes`). La 0038 ya está en D1 (corrida 48761948127). Requisito previo para encender CART_ADD_ENABLED.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
