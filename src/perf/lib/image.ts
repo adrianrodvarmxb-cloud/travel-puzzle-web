@@ -18,10 +18,10 @@ export const TRANSFORM_ZONE = 'https://travelpuzzle.com.mx';
 export const TANGOL_IMAGE_ORIGIN = 'https://www.tangol.com/Fotos/';
 
 /**
- * REQ-11167 (ola 15, PO 10-12-2026): fotos de Tangol por Transformations. Apagada hasta que www.tangol.com
- * esté en los orígenes permitidos de la zona (hoy Cloudflare responde 9401). Para encender: true (un PR).
+ * REQ-11167 (ola 15, PO 10-12-2026): fotos de Tangol por Transformations. Encendida el 11-12-2026: el PO dio
+ * de alta *.tangol.com en los orígenes permitidos de la zona (prueba: 200, AVIF, 205 KB → 30 KB). Para apagar: false (un PR).
  */
-export const TANGOL_IMAGE_TRANSFORMS_ENABLED = false;
+export const TANGOL_IMAGE_TRANSFORMS_ENABLED = true;
 
 /** Orígenes remotos que Transformations puede leer. REQ-11167: Tangol solo con su bandera. */
 export function remoteOrigins(tangol: boolean = TANGOL_IMAGE_TRANSFORMS_ENABLED): string[] {
