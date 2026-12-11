@@ -94,3 +94,12 @@ describe("REQ-11121: alerta al 50 % de lo incluido de KV (gate C del plan de KV)
     expect(evaluarSaludCuenta({ ...sano, kvMes: null })).toEqual([]);
   });
 });
+
+describe("REQ-11236: la búsqueda de Mila entra a la salud horaria", () => {
+  it("REQ-11236: un problema de la búsqueda de Mila es la causa «agente»", async () => {
+    const { evaluarSaludCuenta } = await import("./salud-cuenta");
+    const base = { r2: { ok: true }, d1: { ok: true }, lecturasD1Hoy: 0, sitio: { status: 200 } };
+    expect(evaluarSaludCuenta({ ...base, agente: null })).toEqual([]);
+    expect(evaluarSaludCuenta({ ...base, agente: "la búsqueda de Mila tarda 3000 ms" })).toEqual([{ causa: "agente", evidencia: "la búsqueda de Mila tarda 3000 ms" }]);
+  });
+});

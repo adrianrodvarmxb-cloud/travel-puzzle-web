@@ -91,22 +91,38 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 const VACIAS = new Set("a al algo alguna alguno con de del el en es hay hola la las lo los me mi para por que quiero quisiera tienen tour tours un una unos viaje viajes y ir buenas buenos dias tardes noches gracias info informacion".split(" "));
 const palabras = (s: string) => norm(s).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 3 && !VACIAS.has(w));
 
+const nombresDe = (x: unknown): string => {
+  const t = typeof x === "string" ? (() => { try { return JSON.parse(x); } catch { return x; } })() : x;
+  return t && typeof t === "object" ? Object.values(t).filter((v) => typeof v === "string").join(" ") : String(t ?? "");
+};
+type FilaBuscable = Pick<TourIndiceRow, "title" | "brief" | "cityTranslations" | "countryTranslations">;
+
+/**
+ * REQ-11236: índice de búsqueda: el texto de cada fila (título, resumen, ciudad y país, sin acentos) se normaliza UNA
+ * vez; cada búsqueda solo compara palabras. `filtra(q)` = `prefiltroTours(filas, q)`.
+ */
+export interface IndiceTours<R> { filtra(q: string): R[]; size: number }
+export function indiceTours<R extends FilaBuscable>(rows: R[]): IndiceTours<R> {
+  const textos = rows.map((r) => norm(`${r.title ?? ""} ${r.brief ?? ""} ${nombresDe(r.cityTranslations)} ${nombresDe(r.countryTranslations)}`));
+  return {
+    size: rows.length,
+    filtra: (q) => {
+      const terms = palabras(q);
+      if (!terms.length) return [];
+      const out: R[] = [];
+      for (let i = 0; i < rows.length; i++) if (terms.some((t) => textos[i].includes(t))) out.push(rows[i]);
+      return out;
+    },
+  };
+}
+
 /**
  * REQ-11233: antes de convertir ~10 mil filas de tours, deja solo las que contienen alguna palabra de la búsqueda en
  * su título, resumen, ciudad o país (texto crudo, sin acentos). Es un superconjunto de lo que `buscarViajes` puntúa > 0,
  * así que el resultado de la búsqueda no cambia; solo se ahorra CPU. Sin palabras útiles → ninguna fila.
  */
-export function prefiltroTours<R extends Pick<TourIndiceRow, "title" | "brief" | "cityTranslations" | "countryTranslations">>(rows: R[], q: string): R[] {
-  const terms = palabras(q);
-  if (!terms.length) return [];
-  const nombres = (x: unknown): string => {
-    const t = typeof x === "string" ? (() => { try { return JSON.parse(x); } catch { return x; } })() : x;
-    return t && typeof t === "object" ? Object.values(t).filter((v) => typeof v === "string").join(" ") : String(t ?? "");
-  };
-  return rows.filter((r) => {
-    const h = norm(`${r.title ?? ""} ${r.brief ?? ""} ${nombres(r.cityTranslations)} ${nombres(r.countryTranslations)}`);
-    return terms.some((t) => h.includes(t));
-  });
+export function prefiltroTours<R extends FilaBuscable>(rows: R[], q: string): R[] {
+  return indiceTours(rows).filtra(q);
 }
 
 // REQ-149: los 5 viajes que mejor coinciden, solo de proveedores encendidos y nunca de FREETOUR.
