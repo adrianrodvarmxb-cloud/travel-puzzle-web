@@ -1,6 +1,8 @@
-# Runbook · Credencial de Gmail para que Mila lea los hilos de proveedores (REQ-11295)
+# Runbook · Credencial de Gmail para que Mila lea los hilos de proveedores (REQ-11295, REQ-11299)
 
-Mila lee, solo lectura, el buzón **travelpuzzlemexico@gmail.com** (ahí llegan adrianrodvar@, claulet@ y comercial@) para registrar los hilos con proveedores. Necesita un solo secreto del Worker, `GMAIL_TP_OAUTH`. Sin él, la lectura queda apagada sola (log `gmail sin credencial`) y todo sigue como hoy. También depende de `PROVEEDORES_MILA_ON`.
+Mila lee, solo lectura, el buzón **travelpuzzlemexico@gmail.com** (ahí llegan adrianrodvar@, claulet@ y comercial@) para registrar los hilos con proveedores. Necesita un solo secreto, `GMAIL_TP_OAUTH`, **en GitHub Actions, no en Cloudflare**. Sin él, el workflow «Gmail de proveedores» termina en verde con el aviso `gmail sin credencial` y todo sigue como hoy. En el sitio también depende de `PROVEEDORES_MILA_ON`.
+
+**Por qué en GitHub Actions (REQ-11299):** el Worker travel-puzzle-web ya tiene 128 variables entre texto y secretos, el máximo de Cloudflare («Variables per Worker (secrets + text) 128», error 10055); un secreto más no cabe. Por eso la lectura corre en `.github/workflows/gmail-proveedores.yml` (cada hora, de lunes a viernes de 8:00 a 19:00 CDMX, y a mano): el script `src/scripts/gmail-proveedores.ts` lee Gmail y le manda cada mensaje nuevo al sitio (`POST /api/proveedores/gmail`), que lo guarda igual que un correo de comercial@ y sube sus documentos a cPanel. El sitio acepta al script con `MILA_AVISOS_SECRET`, que ya está cargado en GitHub y en el Worker: no hay que cargar nada más.
 
 Ningún valor real va en el chat, en el repo ni en este documento. Lo carga el PO.
 
@@ -30,23 +32,25 @@ Ningún valor real va en el chat, en el repo ni en este documento. Lo carga el P
 5. En «Step 2» dale **Exchange authorization code for tokens** y copia el **Refresh token**.
 6. Opcional: en el engrane, quita las credenciales del Playground al terminar.
 
-## 5. Cargar el secreto en Cloudflare
+## 5. Cargar el secreto en GitHub Actions
 El valor es un JSON en una sola línea:
 
 ```
 {"client_id":"<ID de cliente>","client_secret":"<secreto del cliente>","refresh_token":"<refresh token>"}
 ```
 
-- **Con wrangler** (en la carpeta del repo): `npx wrangler secret put GMAIL_TP_OAUTH` y pega el JSON cuando lo pida.
-- **Desde el panel:** Cloudflare → Workers y Pages → el Worker del sitio → Configuración → Variables y secretos → Agregar → tipo **Secreto**, nombre `GMAIL_TP_OAUTH`, valor el JSON → Implementar.
+1. GitHub → repositorio **travel-puzzle-web** → **Settings → Secrets and variables → Actions**.
+2. Pestaña **Secrets** → **New repository secret**.
+3. Nombre: `GMAIL_TP_OAUTH`. Valor: el JSON. → **Add secret**.
 
-No se agrega nada a `wrangler.jsonc` (el Worker está en el tope de 128 variables): es un secreto.
+No va en Cloudflare ni en `wrangler.jsonc` (el Worker está en el tope de 128 variables). Un test falla si el nombre aparece en `wrangler.jsonc` o en el código del Worker.
 
 ## 6. Comprobar
-- En la siguiente corrida del cron de proveedores (cada hora), la respuesta trae `gmail: { estado: "leido", hilos, nuevos, registrados, documentos, errores }`.
-- Si dice `sin_credencial`, el secreto no está o el JSON está incompleto.
+- GitHub → **Actions → Gmail de proveedores → Run workflow** (o espera la siguiente hora en horario de oficina). El resumen de la corrida trae `{ estado: "leido", consultas, hilos, nuevos, registrados, historicos, documentos, errores }`.
+- Si sale el aviso `gmail sin credencial`, el secreto no está en GitHub Actions o el JSON está incompleto.
+- Si sale `sitio 401`, falta `MILA_AVISOS_SECRET` en GitHub o no coincide con el del Worker. Si el sitio contesta `proveedores_off`, `PROVEEDORES_MILA_ON` está apagado y no se lee nada.
 - Si sale el error `gmail token 400: invalid_grant`, el refresh token caducó o se revocó: repite el paso 4 (y revisa que la app esté **En producción**).
 - Los mensajes leídos de Gmail quedan en el historial del proveedor con «[gmail]» al inicio del resumen.
 
 ## Regreso
-Borra el secreto `GMAIL_TP_OAUTH` en Cloudflare (la lectura se apaga sola) o revierte el PR. Para cortar el acceso desde Google: https://myaccount.google.com/permissions → quita la app.
+Borra el secreto `GMAIL_TP_OAUTH` en GitHub Actions (la lectura se apaga sola), desactiva el workflow «Gmail de proveedores» (Actions → … → Disable workflow) o revierte el PR. Para cortar el acceso desde Google: https://myaccount.google.com/permissions → quita la app.

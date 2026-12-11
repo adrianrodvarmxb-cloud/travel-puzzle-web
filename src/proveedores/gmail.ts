@@ -1,9 +1,11 @@
-// I/O · REQ-11295: Mila lee en Gmail (travelpuzzlemexico@gmail.com) los hilos con proveedores que salen de adrianrodvar@ y
-// claulet@ (y comercial@), y guarda cada mensaje nuevo en ProveedorMensaje con la misma forma que entrante (procesarEntrante),
-// para que la revisión diaria, «ya respondido» y la propuesta de cierre lo usen igual. Solo lectura (scope gmail.readonly).
-// Recibe todo por parámetro (fetch, repos, subir): no importa D1 ni cPanel.
-import { procesarEntrante, type DepsEntrante } from "./entrante";
-import { proveedorDeCorreo } from "./lib/identificar";
+// I/O · REQ-11295, REQ-11299: Mila lee en Gmail (travelpuzzlemexico@gmail.com) los hilos con proveedores que salen de
+// adrianrodvar@ y claulet@ (y comercial@). REQ-11299: la lectura corre en GitHub Actions (src/scripts/gmail-proveedores.ts),
+// no en el Worker, porque el Worker ya tiene las 128 variables que permite Cloudflare y la credencial de Gmail no cabe.
+// El script solo lee Gmail; lo que guarda lo hace el Worker (ruta /api/proveedores/gmail) con el mismo `procesarEntrante`
+// que los correos de comercial@, así la lógica de proveedores vive en un solo lugar. Solo lectura (scope gmail.readonly).
+// Recibe todo por parámetro (fetch, repos, el cliente del sitio): no importa D1 ni cPanel.
+import { procesarEntrante, type DepsEntrante, type ResultadoEntrante } from "./entrante";
+import { proveedorDeCorreo, type ContactoProveedor } from "./lib/identificar";
 import {
   TOPES, adjuntosABajar, consultaProveedor, decodificarBase64Url, mensajesDeHilo, nuevos,
   type GmailCredencial, type GmailHiloApi, type MensajeGmail,
@@ -22,8 +24,49 @@ export interface GmailLecturaRepo {
   ultimaLectura(proveedorId: string, hasta: string): Promise<string | null>;
 }
 
-export interface DepsGmail extends Omit<DepsEntrante, "repo"> {
-  credencial: GmailCredencial | null; fetch: typeof fetch; repo: ProveedoresRepo; lectura: GmailLecturaRepo; hoy: string;
+// --- Lado del Worker (REQ-11299): plan de consultas, deduplicación y registro por procesarEntrante ---
+
+/** REQ-11299: un proveedor que se busca en Gmail, con la consulta ya armada. */
+export interface ConsultaGmail extends ContactoProveedor { q: string }
+
+/** REQ-11299: un mensaje de Gmail ya normalizado y con sus adjuntos bajados (base64), como lo manda el script. */
+export interface MensajeGmailEntrante {
+  messageId: string; fecha: string; de: string; para: string[]; cc: string[]; asunto: string; texto: string;
+  encabezados: Record<string, string>; enviadoPorNosotros: boolean;
+  adjuntos: { nombre: string; tipo: string; base64: string }[];
+}
+
+// REQ-11295, REQ-11299: a quién se busca y con qué consulta (desde su última lectura). Bloqueados y FREETOUR nunca.
+export async function planGmail(deps: { repo: ProveedoresRepo; lectura: GmailLecturaRepo; hoy: string }): Promise<ConsultaGmail[]> {
+  const out: ConsultaGmail[] = [];
+  for (const p of (await deps.repo.todos()).filter((x) => !x.bloqueado)) {
+    const q = consultaProveedor(p, await deps.lectura.ultimaLectura(p.id, deps.hoy), deps.hoy);
+    if (q) out.push({ id: p.id, correos: p.correos, dominios: p.dominios, q });
+  }
+  return out;
+}
+
+// REQ-11295, REQ-11299: cada mensaje entra por el mismo camino que comercial@ (procesarEntrante), marcado como de Gmail y
+// sin regresar el estado del proveedor si es más viejo que su último mensaje.
+export function registrarGmail(m: MensajeGmailEntrante, deps: DepsEntrante): Promise<ResultadoEntrante> {
+  return procesarEntrante({
+    messageId: m.messageId, fecha: m.fecha, de: m.de, para: m.para, cc: m.cc, asunto: m.asunto, texto: m.texto, encabezados: m.encabezados,
+    adjuntos: m.adjuntos.map((a) => ({ nombre: a.nombre, tipo: a.tipo, contenido: decodificarBase64Url(a.base64) })),
+    origen: "gmail", deNosotros: m.enviadoPorNosotros, noRetroceder: true,
+  }, deps);
+}
+
+// --- Lado de GitHub Actions (REQ-11299): lee Gmail y le manda al sitio lo nuevo ---
+
+/** REQ-11299: lo que el script necesita del sitio (ruta /api/proveedores/gmail del Worker). */
+export interface SitioGmail {
+  plan(hoy: string): Promise<ConsultaGmail[]>;
+  registrados(ids: string[]): Promise<string[]>;
+  registrar(m: MensajeGmailEntrante): Promise<ResultadoEntrante>;
+}
+
+export interface DepsGmail {
+  credencial: GmailCredencial | null; fetch: typeof fetch; sitio: SitioGmail; hoy: string; log?: (m: string) => void;
 }
 
 export type ReporteGmail = { estado: "sin_credencial" }
@@ -45,30 +88,28 @@ async function getJson<T>(f: typeof fetch, token: string, url: string): Promise<
   return (await res.json()) as T;
 }
 
-async function bajarAdjunto(f: typeof fetch, token: string, gmailId: string, attachmentId: string): Promise<Uint8Array> {
+async function bajarAdjunto(f: typeof fetch, token: string, gmailId: string, attachmentId: string): Promise<string> {
   const r = await getJson<{ data?: string }>(f, token, `${API}/messages/${encodeURIComponent(gmailId)}/attachments/${encodeURIComponent(attachmentId)}`);
   if (!r.data) throw new Error("adjunto vacío");
-  return decodificarBase64Url(r.data);
+  return r.data;
 }
 
-// REQ-11295: lee los hilos de cada proveedor (con topes), registra lo nuevo y sube sus documentos a cPanel.
+// REQ-11295, REQ-11299: lee los hilos de cada proveedor (con topes) y le manda al sitio cada mensaje nuevo con sus documentos.
 // Sin la credencial no hace nada (log «gmail sin credencial»). Un hilo o mensaje que falla no detiene a los demás.
 export async function leerGmail(deps: DepsGmail): Promise<ReporteGmail> {
   if (!deps.credencial) { deps.log?.("[proveedores] gmail sin credencial"); return { estado: "sin_credencial" }; }
   const r = { estado: "leido" as const, consultas: 0, hilos: 0, nuevos: 0, registrados: 0, historicos: 0, documentos: 0, errores: [] as string[] };
   const token = await tokenDeAcceso(deps.credencial, deps.fetch);
   const buzon = await getJson<{ emailAddress?: string }>(deps.fetch, token, `${API}/profile`).then((p) => p.emailAddress, () => undefined);
-  const proveedores = (await deps.repo.todos()).filter((p) => !p.bloqueado);
+  const plan = await deps.sitio.plan(deps.hoy);
 
   // 1. Hilos por proveedor, desde su última lectura (tope por proveedor y por corrida).
   const hilos: string[] = [];
-  for (const p of proveedores) {
+  for (const p of plan) {
     if (hilos.length >= TOPES.hilos) break;
-    const q = consultaProveedor(p, await deps.lectura.ultimaLectura(p.id, deps.hoy), deps.hoy);
-    if (!q) continue;
     try {
       r.consultas++;
-      const l = await getJson<{ threads?: { id: string }[] }>(deps.fetch, token, `${API}/threads?maxResults=${TOPES.hilosPorProveedor}&q=${encodeURIComponent(q)}`);
+      const l = await getJson<{ threads?: { id: string }[] }>(deps.fetch, token, `${API}/threads?maxResults=${TOPES.hilosPorProveedor}&q=${encodeURIComponent(p.q)}`);
       for (const t of l.threads ?? []) if (!hilos.includes(t.id) && hilos.length < TOPES.hilos) hilos.push(t.id);
     } catch (e) { r.errores.push(`${p.id}: ${(e as Error).message}`); }
   }
@@ -81,25 +122,26 @@ export async function leerGmail(deps: DepsGmail): Promise<ReporteGmail> {
       r.hilos++;
     } catch (e) { r.errores.push(`hilo ${id}: ${(e as Error).message}`); }
   }
-  mensajes = nuevos(mensajes.sort((a, b) => a.fecha.localeCompare(b.fecha)), await deps.lectura.idsRegistrados([...new Set(mensajes.map((m) => m.messageId))]));
+  const ids = [...new Set(mensajes.map((m) => m.messageId))];
+  mensajes = nuevos(mensajes.sort((a, b) => a.fecha.localeCompare(b.fecha)), ids.length ? await deps.sitio.registrados(ids) : []);
   mensajes = mensajes.slice(0, TOPES.mensajes);
   r.nuevos = mensajes.length;
 
-  // 3. Cada mensaje entra por el mismo camino que comercial@ (procesarEntrante), marcado como de Gmail.
+  // 3. Solo lo de un proveedor conocido; sus documentos se bajan aquí y el sitio los sube a cPanel.
   for (const m of mensajes) {
     try {
-      const pid = proveedorDeCorreo([m.de, ...m.para, ...m.cc], proveedores);
+      const pid = proveedorDeCorreo([m.de, ...m.para, ...m.cc], plan);
       if (!pid) continue;
-      const adjuntos: { nombre: string; tipo: string; contenido: Uint8Array }[] = [];
+      const adjuntos: MensajeGmailEntrante["adjuntos"] = [];
       for (const a of adjuntosABajar(m, pid)) {
         try {
-          adjuntos.push({ nombre: a.nombre, tipo: a.mime, contenido: a.datos ? decodificarBase64Url(a.datos) : await bajarAdjunto(deps.fetch, token, m.gmailId, a.attachmentId!) });
+          adjuntos.push({ nombre: a.nombre, tipo: a.mime, base64: a.datos ?? await bajarAdjunto(deps.fetch, token, m.gmailId, a.attachmentId!) });
         } catch (e) { r.errores.push(`adjunto ${a.nombre}: ${(e as Error).message}`); }
       }
-      const res = await procesarEntrante({
-        messageId: m.messageId, fecha: m.fecha, de: m.de, para: m.para, cc: m.cc, asunto: m.asunto, texto: m.texto, adjuntos,
-        encabezados: m.encabezados, origen: "gmail", deNosotros: m.enviadoPorNosotros, noRetroceder: true,
-      }, { repo: deps.repo, subir: deps.subir, log: deps.log, tarifa: deps.tarifa, avisarPO: deps.avisarPO });
+      const res = await deps.sitio.registrar({
+        messageId: m.messageId, fecha: m.fecha, de: m.de, para: m.para, cc: m.cc, asunto: m.asunto, texto: m.texto,
+        encabezados: m.encabezados, enviadoPorNosotros: m.enviadoPorNosotros, adjuntos,
+      });
       if (res.estado === "duplicado" || res.estado === "sin_proveedor") continue;
       r.registrados++;
       if (res.estado === "registrado") { r.documentos += res.documentos; if (res.historico) r.historicos++; }
@@ -107,4 +149,26 @@ export async function leerGmail(deps: DepsGmail): Promise<ReporteGmail> {
   }
   deps.log?.(`[proveedores] gmail: ${r.hilos} hilos, ${r.nuevos} nuevos, ${r.registrados} registrados, ${r.documentos} documentos, ${r.errores.length} errores`);
   return r;
+}
+
+// REQ-11299: cliente HTTP del sitio para el script (Bearer compartido; nunca se registra).
+// Con PROVEEDORES_MILA_ON apagado el sitio contesta `skipped`: el plan queda vacío y no se lee nada.
+export function sitioHttp(cfg: { url: string; secreto: string; fetch: typeof fetch; log?: (m: string) => void }): SitioGmail {
+  const post = async <T>(cuerpo: unknown): Promise<T> => {
+    const res = await cfg.fetch(`${cfg.url.replace(/\/$/, "")}/api/proveedores/gmail`, {
+      method: "POST", headers: { authorization: `Bearer ${cfg.secreto}`, "content-type": "application/json" }, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(60_000),
+    });
+    const json = (await res.json().catch(() => null)) as (T & { error?: string; skipped?: string }) | null;
+    if (!res.ok || !json) throw new Error(`sitio ${res.status}: ${json?.error ?? "sin detalle"}`);
+    return json;
+  };
+  return {
+    plan: async (hoy) => {
+      const r = await post<{ proveedores?: ConsultaGmail[]; skipped?: string }>({ accion: "plan", hoy });
+      if (r.skipped) cfg.log?.(`[proveedores] el sitio no lee gmail: ${r.skipped}`);
+      return r.proveedores ?? [];
+    },
+    registrados: async (ids) => (await post<{ ids: string[] }>({ accion: "registrados", ids })).ids,
+    registrar: async (mensaje) => (await post<{ resultado: ResultadoEntrante }>({ accion: "registrar", mensaje })).resultado,
+  };
 }

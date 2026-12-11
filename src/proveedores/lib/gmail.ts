@@ -4,12 +4,13 @@
 import { BLOQUEADOS } from "./identificar";
 import { rutaDocumento } from "./documentos";
 
-/** REQ-11295: el único secreto, `GMAIL_TP_OAUTH` (JSON). Lo carga el PO en Cloudflare; nunca vive en el repo. */
+/** REQ-11295, REQ-11299: la credencial de Gmail (JSON). Es un secreto de GitHub Actions que carga el PO (docs/runbook/gmail-mila.md);
+ * nunca vive en el repo ni en el Worker. */
 export interface GmailCredencial { client_id: string; client_secret: string; refresh_token: string }
 
 /** REQ-11295: el scope es solo lectura. */
 export const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
-/** REQ-11295: topes por corrida (el cron corre cada hora). */
+/** REQ-11295: topes por corrida (el workflow corre cada hora en horario de oficina). */
 export const TOPES = { hilosPorProveedor: 5, hilos: 15, mensajes: 40, bytesAdjunto: 15 * 1024 * 1024 } as const;
 /** REQ-11295: sin lectura previa del proveedor, se leen los últimos 30 días; nunca más de 90. */
 export const DIAS = { porOmision: 30, maximo: 90, margen: 1 } as const;

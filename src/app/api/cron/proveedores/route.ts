@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { borradoresEncendido, gmailDeps, proveedoresDeps, proveedoresEncendido } from '@/proveedores/deps';
-import { leerGmail } from '@/proveedores/gmail'; // REQ-11295
+import { borradoresEncendido, proveedoresDeps, proveedoresEncendido } from '@/proveedores/deps';
 import { enviarVencidos } from '@/proveedores/borradores';
 import { REMITENTE } from '@/proveedores/lib/correo';
 import { modoBorradores } from '@/proveedores/lib/borradores'; // REQ-10762
@@ -27,9 +26,8 @@ export async function GET(request: Request) {
     // REQ-10693: sin `borrador` (bandeja apagada) la revisión no manda nada directo: lo reporta como detenido.
     // REQ-11054: cada etapa va aislada; si una lanza, las demás corren igual y el error sale en la respuesta.
     const errores: { etapa: string; error: string }[] = [];
-    // REQ-11295: antes de la revisión, Mila lee en Gmail los hilos con proveedores (adrianrodvar@, claulet@, comercial@).
-    // Sin GMAIL_TP_OAUTH no hace nada; si Gmail falla, la etapa queda en `errores` y la revisión corre igual.
-    const gmail = await correrEtapa("gmail", () => leerGmail(gmailDeps(env, hoy)), errores);
+    // REQ-11299: la lectura de Gmail de proveedores (REQ-11295) ya no corre aquí: corre en GitHub Actions
+    // (.github/workflows/gmail-proveedores.yml) y entra por /api/proveedores/gmail, porque el Worker está en el tope de 128 variables.
     const reporte = await correrEtapa("revision", () => revisionDiaria({ repo, borrador, hoy, log: console.log, contacto, firma }) /* REQ-3430, REQ-11251 */, errores);
     // REQ-10693: lo que llegó a su hora sale ahora; lo cancelado por el PO no. REQ-10762: en modo manual el cron no manda nada.
     const salidas = borradoresEncendido(env) ? await correrEtapa("borradores", () => enviarVencidos({ repo: borradores, enviar, hoy, siteUrl: env.SITE_URL ?? "", avisarPO, log: console.log, modo: modoBorradores(env) }, REMITENTE), errores) : null;
@@ -37,5 +35,5 @@ export async function GET(request: Request) {
     const resumen = esHoraResumen(hoy) && env.MILA_AVISOS_URL ? await correrEtapa("resumen", () => mandarResumen({ repo, avisar, destinos, hoy }), errores) : null;
     // REQ-1672: los cambios de tarifa confirmados cuya fecha ya llegó pasan al precio de la página.
     const tarifas = await correrEtapa("tarifas", () => aplicarVigentes(tarifaDeps(env, hoy)), errores);
-    return NextResponse.json({ success: errores.length === 0, ...(reporte ?? {}), gmail, salidas, resumen, tarifas, errores });
+    return NextResponse.json({ success: errores.length === 0, ...(reporte ?? {}), salidas, resumen, tarifas, errores });
 }
