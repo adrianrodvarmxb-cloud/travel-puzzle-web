@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { createHash } from "node:crypto";
+import { fichaEjemplo } from "@/ficha/lib/fixtures";
+import type { FichaModel } from "@/ficha/lib/model";
+import type { PanelPlan } from "@/ficha/lib/panel-plan";
+import type { ServerCart } from "./lib/server-store";
+import { deleteCarritoLine, getCarrito, postCarrito, type CarritoDeps } from "./carrito";
+
+const plan = { control: "request-form", chargedBy: "travelpuzzle", chargeCurrency: "USD", paymentNote: "pay-now", fellBackToAdvisor: false, leadHours: null } as PanelPlan;
+const ID = "123e4567-e89b-42d3-a456-426614174000";
+const SECRET = "s".repeat(43);
+
+function deps(over: Partial<CarritoDeps> = {}, fichas: Record<string, FichaModel> = {}) {
+  const store = new Map<string, ServerCart>();
+  const d: CarritoDeps = {
+    enabled: true,
+    repo: {
+      load: async (id, h) => { const c = store.get(id); return c && c.ownerHash === h ? c : null; },
+      save: async (c) => { const prev = store.get(c.id); if (!prev || prev.ownerHash === c.ownerHash) store.set(c.id, c); },
+    },
+    ficha: async (_s, slug) => (fichas[slug] ? { ficha: fichas[slug], plan } : null),
+    proveedorDeAgencia: async (a) => (a === "ag-ext" ? "extime-travel" : null),
+    sha256: async (t) => createHash("sha256").update(t).digest("hex"),
+    randomId: () => ID,
+    randomSecret: () => SECRET,
+    now: () => new Date("2026-12-11T03:00:00Z"),
+    ...over,
+  };
+  return { d, store };
+}
+const tour = fichaEjemplo();
+const extime: FichaModel = { ...fichaEjemplo(), slug: "versalles", provider: "propios", code: "EXT-FR-01", externalRef: "EXT-FR-01", providerId: "ag-ext", title: "Versalles" };
+const add = { source: "tour", slug: "tour-ejemplo", ref: "ejemplo-1", date: "2027-01-15", adults: 2, children: 0 };
+const cookieOf = (h?: string) => (h ?? "").split(";")[0].split("=")[1];
+
+describe("REQ-11163: ruta del carrito en servidor", () => {
+  it("REQ-11163: con CART_ADD_ENABLED apagada responde 404 y no toca la base", async () => {
+    const { d, store } = deps({ enabled: false }, { "tour-ejemplo": tour });
+    expect((await getCarrito(d, null)).status).toBe(404);
+    expect((await postCarrito(d, null, add)).status).toBe(404);
+    expect(store.size).toBe(0);
+  });
+  it("REQ-11163: agregar crea el carrito con cookie nueva; en base solo la huella del secreto", async () => {
+    const { d, store } = deps({}, { "tour-ejemplo": tour });
+    const r = await postCarrito(d, null, add);
+    expect(r.status).toBe(200);
+    expect(r.setCookie).toMatch(/^tp_carrito=.+HttpOnly/);
+    const saved = store.get(ID)!;
+    expect(saved.ownerHash).toBe(createHash("sha256").update(SECRET).digest("hex"));
+    expect(JSON.stringify(saved)).not.toContain(SECRET);
+    expect(saved.lines[0]).toMatchObject({ provider: "ejemplo", amount: 196, currency: "USD", quote: false });
+  });
+  it("REQ-11163: el dueño lee su carrito por día; sin cookie o con otra, vacío", async () => {
+    const { d } = deps({}, { "tour-ejemplo": tour });
+    const c = cookieOf((await postCarrito(d, null, add)).setCookie);
+    const mine = (await getCarrito(d, c)).body as { lines: unknown[]; days: { date: string }[]; totals: Record<string, number> };
+    expect(mine.lines).toHaveLength(1);
+    expect(mine.days[0].date).toBe("2027-01-15");
+    expect(mine.totals).toEqual({ USD: 196 });
+    expect(((await getCarrito(d, `${ID}.${"x".repeat(43)}`)).body as { lines: unknown[] }).lines).toHaveLength(0);
+    expect(((await getCarrito(d, null)).body as { lines: unknown[] }).lines).toHaveLength(0);
+  });
+  it("REQ-11163: ficha inexistente 404, referencia que no es la de la ficha 409, fecha pasada 400", async () => {
+    const { d } = deps({}, { "tour-ejemplo": tour });
+    expect((await postCarrito(d, null, { ...add, slug: "otra" })).status).toBe(404);
+    expect((await postCarrito(d, null, { ...add, ref: "ejemplo-9" })).status).toBe(409);
+    expect((await postCarrito(d, null, { ...add, date: "2026-12-01" })).status).toBe(400);
+  });
+  it("REQ-11163 REQ-11186: un viaje de Extime (agencia ag-ext) no se junta con otro proveedor", async () => {
+    const { d } = deps({}, { "tour-ejemplo": tour, versalles: extime });
+    const c = cookieOf((await postCarrito(d, null, add)).setCookie);
+    const r = await postCarrito(d, c, { source: "viaje", slug: "versalles", ref: "EXT-FR-01", date: "2027-01-16", adults: 2 });
+    expect(r.status).toBe(409);
+    expect((r.body as { error: string }).error).toMatch(/se reserva por separado/);
+  });
+  it("REQ-11163: quitar una línea solo con la cookie del dueño", async () => {
+    const { d, store } = deps({}, { "tour-ejemplo": tour });
+    const c = cookieOf((await postCarrito(d, null, add)).setCookie);
+    await deleteCarritoLine(d, `${ID}.${"x".repeat(43)}`, { ref: "ejemplo-1", date: "2027-01-15" });
+    expect(store.get(ID)!.lines).toHaveLength(1);
+    await deleteCarritoLine(d, c, { ref: "ejemplo-1", date: "2027-01-15" });
+    expect(store.get(ID)!.lines).toHaveLength(0);
+  });
+});

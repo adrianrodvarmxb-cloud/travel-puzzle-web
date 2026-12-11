@@ -1,5 +1,6 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 02:50 UTC (10 dic 20:50 CDMX): constructora (Fable). **Ola 10, REQ-11163 PR 3 de 4:** ruta `/api/arma-tu-viaje/carrito` (GET/POST/DELETE) con cookie del dueño `tp_carrito` (HttpOnly; en base solo la huella SHA-256), precio puesto por el servidor desde la ficha publicada (`src/cart/lib/priced-piece.ts`), proveedor del directorio (agencia → `Proveedor.id`, Extime no combinable), tras CART_ADD_ENABLED (apagada = 404, no toca la base). Falta el `onAdd` de la ficha y la lista por día (PR 4). Matriz: | REQ-11163 | carrito en servidor: ruta y cookie | NUEVO | `src/cart/carrito.ts`, `src/cart/lib/priced-piece.ts`, `src/app/api/arma-tu-viaje/carrito/route.ts` | `cart/carrito.test.ts`, `cart/lib/priced-piece.test.ts` | EN CURSO |
 Actualizado: 11 dic 2026, 06:40 UTC (11 dic 00:40 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11212/11213/11214:** regla del PO para todos los proveedores: no se devuelve dinero de reembolso hasta que el proveedor lo devuelva, y solo lo que devuelva. Mila cancela según los términos y pide la devolución; el PO anota en el gestor qué pasa con el dinero del proveedor y reembolsa solo lo devuelto; Mila ve la etapa del dinero de cada reserva.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
