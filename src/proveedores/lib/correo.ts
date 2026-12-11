@@ -1,7 +1,8 @@
 // Puro · REQ-1294 (P1 C, P2 B, P3): el correo que manda Mila. Plantillas en docs/proveedores/plantillas-correo.md.
 import { BLOQUEADOS } from "./identificar";
+import { MILA_REMITENTE } from "../../notifications/lib/remitente-mila";
 
-export const REMITENTE = "Mila · Travel Puzzle <comercial@travelpuzzle.com.mx>";
+export const REMITENTE = MILA_REMITENTE; // REQ-11284: fuente única del buzón de Mila
 export const COPIAS = ["claulet@travelpuzzle.com.mx", "adrianrodvar@travelpuzzle.com.mx"];
 export const FIRMA = "Mila\nDel equipo de Travel Puzzle\ncomercial@travelpuzzle.com.mx · +52 55 3649 0320 · travelpuzzle.com.mx";
 export const FIRMA_EN = "Mila\nTravel Puzzle team\ncomercial@travelpuzzle.com.mx · +52 55 3649 0320 · travelpuzzle.com.mx";

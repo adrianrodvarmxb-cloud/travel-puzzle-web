@@ -1,4 +1,5 @@
 // I/O · arma las dependencias reales (D1, Resend y cPanel) desde el entorno. Solo lo usan las rutas.
+import { MILA_CORREO, MILA_REMITENTE } from "../notifications/lib/remitente-mila"; // REQ-11284
 import { getPrisma } from "@/lib/prisma";
 import { sendEmail } from "@/notifications/resend";
 import { createProveedoresRepo, dbDePrisma } from "./repository";
@@ -23,7 +24,7 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   const repo = createProveedoresRepo(db);
   const contacto = createContactoRepo(db); // REQ-3430: lista compartida con la revisión cada 6 h
   const enviar = async (c: Correo) => {
-    const id = await sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: c.from, to: c.to[0], subject: c.subject, text: c.text, html: "", cc: c.cc, replyTo: "comercial@travelpuzzle.com.mx", idempotencyKey: c.idempotencyKey, ...(c.inReplyTo && { headers: { "In-Reply-To": c.inReplyTo, References: c.inReplyTo } }) });
+    const id = await sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: MILA_REMITENTE /* REQ-11284: siempre comercial@, aunque el llamador pase otro */, to: c.to[0], subject: c.subject, text: c.text, html: "", cc: c.cc, replyTo: MILA_CORREO, idempotencyKey: c.idempotencyKey, ...(c.inReplyTo && { headers: { "In-Reply-To": c.inReplyTo, References: c.inReplyTo } }) });
     return `<${id}@resend.dev>`;
   };
   const subir = (ruta: string, contenido: Uint8Array, tipo: string) =>
