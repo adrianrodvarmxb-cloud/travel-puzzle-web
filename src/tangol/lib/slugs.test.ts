@@ -27,6 +27,11 @@ describe("REQ-10509: slugs de los tours de Tangol", () => {
     expect(slugs.filter((s) => s.startsWith("free-tour-de-bariloche")).length).toBe(2);
     expect(out.find((s) => s.externalId === 5)?.slug).toBeTruthy();
   });
+  it("REQ-11172: un partido (tangol-partidos) recibe su slug con su propio proveedor, no con el de los tours", () => {
+    const out = slugsFaltantes(existentes, [{ id: "p1", providerId: "tangol-partidos", externalId: 9, titleEs: "Carlos Tevez", titleEn: null }]);
+    expect(out).toHaveLength(1);
+    expect(out[0].params).toEqual([out[0].slug, "tangol-partidos", 9]);
+  });
   it("REQ-10509: el orden de llegada no cambia el resultado", () => {
     const a = [{ id: "t3", externalId: 3, titleEs: "Igual", titleEn: null }, { id: "t4", externalId: 4, titleEs: "Igual", titleEn: null }];
     expect(slugsFaltantes(existentes, a).map((s) => s.slug)).toEqual(slugsFaltantes(existentes, [...a].reverse()).map((s) => s.slug));
