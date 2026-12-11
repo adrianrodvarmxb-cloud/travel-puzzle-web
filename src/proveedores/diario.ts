@@ -15,6 +15,7 @@ import { fechaLocal } from "./lib/horario";
 import { apartarEnvio, consultar, type Apartado } from "./lib/consulta";
 import { abiertas, textoRecordatorio } from "./lib/preguntas";
 import { SIN_BUZON, proximoEnvio, type BorradorProgramado } from "./lib/programacion";
+import { contextoSeguimiento, nombresRecibidos } from "./lib/aprobacion-whatsapp"; // REQ-11156
 
 // REQ-3430: lista privada compartida con la revisión cada 6 h (opcional para no romper usos actuales; en producción la arma deps.ts).
 export interface ContactoCompartido { listar: (proveedorId: string) => Promise<Apartado[]>; apartar: (a: Apartado) => Promise<void> }
@@ -23,7 +24,7 @@ export interface DepsDiario {
   /** REQ-10693: ya no se usa para proveedores (nunca se envía directo); queda por compatibilidad con otros usos. */
   enviar?: (c: Correo) => Promise<string>;
   /** REQ-10693: deja el correo en la bandeja de borradores programados (/admin/borradores) y devuelve su id y enlace; la bandeja avisa al PO. */
-  borrador?: (c: Correo, p: { proveedorId: string; proveedor: string; tipo: string; enviarEn: string; zonaHoraria?: string }) => Promise<BorradorProgramado>;
+  borrador?: (c: Correo, p: { proveedorId: string; proveedor: string; tipo: string; enviarEn: string; zonaHoraria?: string; aprobacion?: { contexto: string; idioma: string } }) => Promise<BorradorProgramado>;
   hoy: string; log?: (m: string) => void; contacto?: ContactoCompartido;
 }
 // REQ-1297: «porPresentar» = los proveedores de la tanda del día cuyo primer correo manda Adri (Mila no lo envía).
@@ -58,7 +59,10 @@ async function mandar(p: ProveedorFila, tipo: TipoCorreo, deps: DepsDiario, r: R
   // REQ-10693: nunca directo. Borrador programado al siguiente día hábil a las 5:00 CDMX; el PO recibe el enlace.
   if (!deps.borrador) throw new Error(SIN_BUZON);
   const enviarEn = proximoEnvio(deps.hoy, p.zonaHoraria);
-  const b = await deps.borrador(correo, { proveedorId: p.id, proveedor: p.nombre, tipo, enviarEn, zonaHoraria: p.zonaHoraria });
+  // REQ-11156: lo que Mila revisó (pendientes, respuestas, documentos), en español para Adri; la bandeja lo usa en modo «whatsapp».
+  const contexto = contextoSeguimiento({ preguntas: p.preguntas ?? [], recibidos: nombresRecibidos(p.checklist ?? []), ultimoSuyo: p.ultimoSuyo, ultimoNuestro: p.ultimoNuestro,
+    faltan: pedidosDeAlta({ tipo: clase, integracion: p.integracion, cobro: p.cobro, idioma: "es", recibidos: p.checklist ?? [] }) });
+  const b = await deps.borrador(correo, { proveedorId: p.id, proveedor: p.nombre, tipo, enviarEn, zonaHoraria: p.zonaHoraria, aprobacion: { contexto, idioma: p.idioma } });
   await deps.repo.registrarMensaje({ id: b.id, proveedorId: p.id, direccion: "salida", asunto: correo.subject, resumen: `[borrador programado ${enviarEn}] ${correo.text}`, fecha: enviarEn, tipo });
   // El seguimiento cuenta desde la hora programada (si el PO lo borra, el siguiente ciclo vuelve a proponerlo).
   const s = aplicarEvento(p, "enviamos", enviarEn, tipo === "recordatorio");
