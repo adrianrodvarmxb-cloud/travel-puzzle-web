@@ -30,6 +30,7 @@ describe("estimate", () => {
   // REQ-11166 (reemplaza el criterio anterior «sin precio de niño no se estima»): sin precio de niño paga como adulto.
   it("REQ-11166: sin precio de adulto no se estima; sin precio de niño, el niño paga como adulto", () => {
     expect(estimate({ adult: 1000, child: null, infant: null }, { adults: 1, children: 1, infants: 0 }, "2027-03-05", [])).toBe(2000);
+    expect(estimate({ adult: null, child: 500, infant: 0 }, { adults: 1, children: 1, infants: 0 }, "2027-03-05", [])).toBeNull();
     expect(estimate(null, { adults: 1, children: 0, infants: 0 }, "2027-03-05", [])).toBeNull();
   });
 });
