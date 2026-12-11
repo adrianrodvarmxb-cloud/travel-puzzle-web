@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageOpenGraph } from '@/seo/lib/meta';
 import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { BlogShell } from '@/components/blog/BlogShell';
@@ -22,10 +23,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const posts = postsIn(visible, l.lang);
   // REQ-3450: canonical por idioma y hreflang es/en cuando hay entradas en inglés.
   const a = localeAlternates({ siteUrl, path: '/blog', lang: l.lang, langs: blogLangs(visible) });
+  const canonical = l.lang === 'es' ? '/blog' : a.canonical;
+  const description = blogLabels(l.lang).indexDescription;
   return {
     title: 'Blog',
-    description: blogLabels(l.lang).indexDescription,
-    alternates: { canonical: l.lang === 'es' ? '/blog' : a.canonical, ...(l.hreflang && a.languages ? { languages: a.languages } : {}) },
+    description,
+    alternates: { canonical, ...(l.hreflang && a.languages ? { languages: a.languages } : {}) },
+    openGraph: pageOpenGraph({ title: 'Blog', description, url: canonical, lang: l.lang }), // REQ-11280
     ...(posts.every((p) => p.draft) ? { robots: { index: false, follow: true } } : {}),
   };
 }

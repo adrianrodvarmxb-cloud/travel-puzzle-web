@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageOpenGraph } from '@/seo/lib/meta';
 import { LegalPage } from '@/components/legal/LegalPage';
 import { TERMINOS } from '@/legal/lib/terminos';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
@@ -8,10 +9,13 @@ import { GeoAttribution } from '@/components/legal/GeoAttribution';
 // El footer y el WhatsApp leen variables del servidor en cada visita (igual que el home).
 export const dynamic = 'force-dynamic';
 
+const TITLE = 'Términos y condiciones';
+const DESCRIPTION = 'Términos y condiciones de uso de travelpuzzle.com.mx y de los tours que ofrece Travel Puzzle.';
 export const metadata: Metadata = {
-  title: 'Términos y condiciones',
-  description: 'Términos y condiciones de uso de travelpuzzle.com.mx y de los tours que ofrece Travel Puzzle.',
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: LEGAL_PATHS.terms },
+  openGraph: pageOpenGraph({ title: TITLE, description: DESCRIPTION, url: LEGAL_PATHS.terms }), // REQ-11280
 };
 
 export default function TerminosPage() {

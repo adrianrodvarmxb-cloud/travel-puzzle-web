@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageOpenGraph } from '@/seo/lib/meta';
 import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { Navbar } from '@/components/layout';
@@ -21,7 +22,7 @@ import { getRouteLanguage } from '@/i18n/server';
 export const dynamic = 'force-dynamic';
 
 const META = contactCopy('es').meta;
-export const metadata: Metadata = { title: META.title, description: META.description, alternates: { canonical: '/contacto' } };
+export const metadata: Metadata = { title: META.title, description: META.description, alternates: { canonical: '/contacto' }, openGraph: pageOpenGraph({ title: META.title, description: META.description, url: '/contacto' }) }; // REQ-11280
 
 const ICON: Record<string, string> = { Instagram: 'instagram', Facebook: 'facebook', TikTok: 'tiktok', YouTube: 'youtube' };
 
