@@ -53,7 +53,7 @@ on:
         required: false
         default: "no"
       recogida:
-        description: "PickUpLocation con el primer lugar de salida de la opción: no, id (PlaceId) o nombre (PlaceName). REQ-11161"
+        description: "PickUpLocation: no, id (PlaceId), nombre (PlaceName) o hotel («TravelerHotel», como el ejemplo de Tangol). REQ-11161"
         required: false
         default: "no"
       desde:
@@ -122,7 +122,7 @@ jobs:
           [[ "$COTIZACION" =~ ^(hoy|ahora|fecha|no)$ ]] || { echo "::error::cotizacion debe ser hoy, ahora, fecha o no"; exit 1; }
           [[ "$FORMATO" =~ ^(propio|tangol)$ ]] || { echo "::error::formato debe ser propio o tangol"; exit 1; }
           [[ "$DESDE" =~ ^[0-9]{1,3}$ ]] || { echo "::error::desde debe ser un número de días"; exit 1; }
-          [[ "$RECOGIDA" =~ ^(no|id|nombre)$ ]] || { echo "::error::recogida debe ser no, id o nombre"; exit 1; }
+          [[ "$RECOGIDA" =~ ^(no|id|nombre|hotel)$ ]] || { echo "::error::recogida debe ser no, id, nombre o hotel"; exit 1; }
           [[ "$VIAJEROS" =~ ^(si|no)$ ]] || { echo "::error::viajeros debe ser si o no"; exit 1; }
           [[ "$MONEDA_TOUR" =~ ^[01]$ ]] || { echo "::error::monedaTour debe ser 0 o 1"; exit 1; }
           [[ "$ID_RESERVA" =~ ^(tour|tarifa|opcion)$ ]] || { echo "::error::idReserva debe ser tour, tarifa u opcion"; exit 1; }

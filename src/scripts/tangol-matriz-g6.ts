@@ -21,7 +21,8 @@ const idReserva = process.argv[11] === "opcion" ? "opcion" : process.argv[11] ==
 const idDeTarifa = new Map<string, number>();
 // REQ-11161: lugares de salida (ListLocations de cada opción) y modo de PickUpLocation: no, id (PlaceId) o nombre (PlaceName).
 const lugares = new Map<string, { PlaceId?: string; PlaceName?: string; RelationType?: number }[]>();
-const recogidaArg = ["id", "nombre"].includes(process.argv[14] ?? "") ? (process.argv[14] as "id" | "nombre") : "no";
+// REQ-11161: «hotel» = PickUpLocation literal «TravelerHotel», como el ejemplo de Hernán (11-12-2026).
+const recogidaArg = ["id", "nombre", "hotel"].includes(process.argv[14] ?? "") ? (process.argv[14] as "id" | "nombre" | "hotel") : "no";
 // REQ-11161: LanguageCode y Currency de la reserva (texto corto); vacíos = «ESP» y «USD».
 const idioma = process.argv[5] || undefined;
 const moneda = process.argv[6] || undefined;
@@ -80,8 +81,8 @@ async function main(): Promise<never> {
   // REQ-11161: diagnóstico. ¿Qué devuelve GetTourRates con el ID interno de la tarifa?
   if (idServicio) await api.getTourRates(tangolRatesRequest({ TANGOL_LANGUAGE_CODE: process.env.TANGOL_LANGUAGE_CODE, TANGOL_CURRENCY_CODE: process.env.TANGOL_CURRENCY_CODE }, idServicio)).then((x) => console.log(`GetTourRates(${idServicio}): ${x.options.length} opciones, ${x.rates.length} tarifas`)).catch((e) => console.log(`GetTourRates(${idServicio}): ${e instanceof Error ? e.message.slice(0, 200) : "error"}`));
   const lugar = (lugares.get(option.code) ?? [])[0];
-  const recogida = recogidaArg !== "no" && lugar ? { lugar: String(recogidaArg === "id" ? lugar.PlaceId ?? "" : lugar.PlaceName ?? "").slice(0, 200), hora: option.startTime ? option.startTime.slice(0, 5) : undefined } : undefined;
-  if (recogidaArg !== "no" && !lugar) console.log(`(la opción ${option.code} no trae lugares de salida)`);
+  const recogida = recogidaArg === "hotel" ? { lugar: "TravelerHotel", hora: undefined } : recogidaArg !== "no" && lugar ? { lugar: String(recogidaArg === "id" ? lugar.PlaceId ?? "" : lugar.PlaceName ?? "").slice(0, 200), hora: option.startTime ? option.startTime.slice(0, 5) : undefined } : undefined;
+  if ((recogidaArg === "id" || recogidaArg === "nombre") && !lugar) console.log(`(la opción ${option.code} no trae lugares de salida)`);
   const ref = `MATRIZ-${now.toISOString().slice(0, 16).replace(/\D/g, "")}`;
   const fechaNoOfrecida = new Date(now.getTime() + 600 * 864e5).toISOString().slice(0, 10);
   console.log(`Tour ${tourId} · tipo ${tipo ?? 4} · idioma ${idioma ?? "ESP"} · moneda ${moneda ?? "USD"} · cotización ${cotizacionArg || "no"} · idioma del tour ${idiomaTour ?? 2} · adultos en ${paxIn ?? "dbl"} · moneda del tour ${monedaTour} · viajeros ${viajerosCompletos ? "completos" : "solo nombre"} · formato ${formatoTangol ? "Tangol" : "propio"} · recogida ${recogida ? `${recogida.lugar} ${recogida.hora ?? ""}` : "no"} · TourId = ${idReserva}${idServicio ? ` (${idServicio})` : ""} · opción en ${opcion} · hora ${conHora ? option.startTime ?? "sin hora" : "no"} · fecha ${date} · opción ${option.code} · ref ${ref}`);
