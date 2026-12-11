@@ -73,8 +73,8 @@
     // la constructora pasa MODO a "auto" en su PR (salen solos a su hora si nadie los cancela). Regreso: ON = "false".
     "PROVEEDORES_BORRADORES_ON": "true",
     "PROVEEDORES_BORRADORES_MODO": "manual",
-    // REQ-1568: resumen semanal (Adri, Claudia y 618 112 9459). MILA_AVISOS_URL se llena con el puente de REQ-1663; el secreto MILA_AVISOS_SECRET lo carga el PO.
-    "RESUMEN_DESTINOS": "5215548538822,5215536490320,5216181129459",
+    // REQ-1568: resumen semanal (Adri, Claudia y 618 112 9459). REQ-11234 (PO, 11-12-2026): antes de «|» van los números del PO (618 448 6729, que reemplaza al 55 4853 8822, y 618 112 9459); cada aviso al PO les llega a los dos y además por correo. MILA_AVISOS_URL se llena con el puente de REQ-1663; el secreto MILA_AVISOS_SECRET lo carga el PO.
+    "RESUMEN_DESTINOS": "5216184486729,5216181129459|5215536490320",
     // REQ-10758 (17-11-2026): puente de Mila encendido (zoefel-mila REQ-045); el secreto MILA_AVISOS_SECRET viaja con la versión (worker-secrets.ts).
     "MILA_AVISOS_URL": "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos",
     // Correo post-tour pidiendo reseña: se enciende cuando exista la página de reseñas.
