@@ -1,7 +1,8 @@
 // I/O · arma las dependencias reales (D1, Resend y cPanel) desde el entorno. Solo lo usan las rutas.
 import { getPrisma } from "@/lib/prisma";
 import { sendEmail } from "@/notifications/resend";
-import { createProveedoresRepo, dbDePrisma } from "./repository";
+import { createProveedoresRepo, dbDePrisma, guardarHiloProveedor } from "./repository";
+import { encabezadosEnvio } from "./lib/hilo"; // REQ-11291
 import { subirDocumento } from "./cpanel";
 import { COPIAS, REMITENTE, type Correo } from "./lib/correo";
 import { createBorradoresRepo } from "./borrador-repo";
@@ -26,8 +27,10 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   const repo = createProveedoresRepo(db);
   const contacto = createContactoRepo(db); // REQ-3430: lista compartida con la revisión cada 6 h
   const enviar = async (c: Correo) => {
-    const id = await sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: c.from, to: c.to[0], subject: c.subject, text: c.text, html: "", cc: c.cc, replyTo: "comercial@travelpuzzle.com.mx", idempotencyKey: c.idempotencyKey, ...(c.inReplyTo && { headers: { "In-Reply-To": c.inReplyTo, References: c.inReplyTo } }) });
-    return `<${id}@resend.dev>`;
+    // REQ-11291: Message-ID propio (antes `<id@resend.dev>`, que no era el real) y References con la cadena del hilo.
+    const { messageId, headers } = encabezadosEnvio(c);
+    await sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: c.from, to: c.to[0], subject: c.subject, text: c.text, html: "", cc: c.cc, replyTo: "comercial@travelpuzzle.com.mx", idempotencyKey: c.idempotencyKey, headers });
+    return messageId;
   };
   const subir = (ruta: string, contenido: Uint8Array, tipo: string) =>
     subirDocumento({ host: env.CPANEL_HOST ?? "", user: env.CPANEL_USER ?? "", token: env.CPANEL_TOKEN ?? "", fetch }, ruta, contenido, tipo);
@@ -58,7 +61,9 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   // PROVEEDORES_MILA_ON. Sin binding queda `undefined` y todo sigue como hoy.
   const almacen = proveedoresEncendido(env) ? expedientesR2() : undefined;
   const expedientes = almacen ? createExpedientes(almacen) : undefined;
-  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes };
+  // REQ-11291: tras enviar un borrador, el hilo del proveedor queda en el Message-ID real (cadena acumulada).
+  const guardarHilo = (proveedorId: string, hilo: string, ahora: string) => guardarHiloProveedor(db, proveedorId, hilo, ahora);
+  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, guardarHilo };
 }
 
 /** REQ-10693: la bandeja de borradores programados; exige la migración 0034 aplicada. */
