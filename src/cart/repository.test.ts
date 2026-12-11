@@ -18,7 +18,7 @@ function setup() {
   sql.exec(SQL);
   const db: Db = {
     all: async <T,>(s: string, ...p: unknown[]) => sql.prepare(s).all(...p) as T[],
-    run: async (s: string, ...p: unknown[]) => { sql.prepare(s).run(...p); },
+    run: async (s: string, ...p: unknown[]) => Number((sql.prepare(s).run(...p) as { changes: number | bigint }).changes),
   };
   return { sql, db };
 }
@@ -37,8 +37,8 @@ describe("REQ-11163 migración 0038 y repositorio del carrito en servidor", () =
     const { db } = setup();
     const repo = createServerCartRepo(db);
     const cart = addLine(emptyServerCart("c1", A), { ref: "lago-escondido", date: "2027-01-10", adults: 2, children: 0, kind: "experiencia" }, piece, "2026-12-10T20:00:00Z");
-    await repo.save(cart, "2026-12-10T20:00:00Z");
-    expect(await repo.load("c1", A)).toEqual(cart);
+    expect(await repo.save(cart, "2026-12-10T20:00:00Z")).toBe(true);
+    expect(await repo.load("c1", A)).toEqual({ ...cart, version: JSON.stringify(cart.lines) });
   });
 
   it("REQ-11163: carrito ajeno o inexistente = null y otro dueño no pisa la fila", async () => {
@@ -48,7 +48,8 @@ describe("REQ-11163 migración 0038 y repositorio del carrito en servidor", () =
     await repo.save(cart, "t");
     expect(await repo.load("c1", B)).toBeNull();
     expect(await repo.load("nada", A)).toBeNull();
-    await repo.save(emptyServerCart("c1", B), "t2");
+    expect(await repo.save(emptyServerCart("c1", B), "t2")).toBe(false);
+    expect(await repo.save({ ...emptyServerCart("c1", B), version: JSON.stringify(cart.lines) }, "t2")).toBe(false);
     expect((await repo.load("c1", A))?.lines).toHaveLength(1);
   });
 
@@ -66,5 +67,20 @@ describe("REQ-11163 migración 0038 y repositorio del carrito en servidor", () =
   it("REQ-11163: no guarda con huella inválida", async () => {
     const { db } = setup();
     await expect(createServerCartRepo(db).save(emptyServerCart("c", "zz"), "t")).rejects.toThrow();
+  });
+
+  it("REQ-11163: escritura condicionada: de dos peticiones a la vez, la segunda no pisa a la primera y al releer quedan ambas", async () => {
+    const { db } = setup();
+    const repo = createServerCartRepo(db);
+    const base = { date: "2027-01-10", adults: 1, children: 0, kind: "experiencia" as const };
+    expect(await repo.save(emptyServerCart("c1", A), "t0")).toBe(true);
+    const leida1 = (await repo.load("c1", A))!;
+    const leida2 = (await repo.load("c1", A))!;
+    expect(await repo.save(addLine(leida1, { ...base, ref: "uno" }, piece, "t1"), "t1")).toBe(true);
+    expect(await repo.save(addLine(leida2, { ...base, ref: "dos" }, piece, "t2"), "t2")).toBe(false);
+    expect((await repo.load("c1", A))?.lines.map((l) => l.ref)).toEqual(["uno"]);
+    const releida = (await repo.load("c1", A))!;
+    expect(await repo.save(addLine(releida, { ...base, ref: "dos" }, piece, "t3"), "t3")).toBe(true);
+    expect((await repo.load("c1", A))?.lines.map((l) => l.ref)).toEqual(["uno", "dos"]);
   });
 });

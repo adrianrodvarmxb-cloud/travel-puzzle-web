@@ -22,7 +22,11 @@ export interface ServerCartLine extends AddInput {
   provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; addedAt: string;
 }
 
-export interface ServerCart { id: string; ownerHash: string; lines: ServerCartLine[] }
+/**
+ * `version`: el JSON de líneas tal como se leyó de la base (escritura condicionada, REQ-11163). Sin `version` el
+ * carrito es nuevo y solo se inserta si no existe; con `version` solo se escribe si nadie lo cambió desde la lectura.
+ */
+export interface ServerCart { id: string; ownerHash: string; lines: ServerCartLine[]; version?: string }
 
 export class ServerCartError extends Error {
   constructor(message: string) {

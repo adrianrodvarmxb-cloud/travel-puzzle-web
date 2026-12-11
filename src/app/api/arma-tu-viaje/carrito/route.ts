@@ -20,7 +20,10 @@ async function deps(): Promise<CarritoDeps> {
     const db = () => getD1() as unknown as { prepare(sql: string): Stmt };
     const repo = createServerCartRepo({
         all: async <T,>(sql: string, ...p: unknown[]) => (await db().prepare(sql).bind(...p).all()).results as T[],
-        run: async (sql: string, ...p: unknown[]) => { await db().prepare(sql).bind(...p).run(); },
+        run: async (sql: string, ...p: unknown[]) => {
+            const r = (await db().prepare(sql).bind(...p).run()) as { meta?: { changes?: number } };
+            return Number(r?.meta?.changes ?? 0);
+        },
     }, (m) => console.warn('[carrito]', m));
     const flags = pageFlags(env);
     const planFlags = { bookings: flags.bookings, paidTours: flags.paidTours, directPurchase: flags.directPurchase };
