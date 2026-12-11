@@ -92,7 +92,7 @@
     "TANGOL_ENABLED": "true",
     // REQ-11172 (plan REQ-3403): entradas a partidos de Tangol (proveedor `tangol-partidos`), un tipo más en /tours, mapa,
     // buscador y filtros. "true" solo con preview con datos, humo 390/1366 y OK visual del PO. Regreso: "false" (no toca datos).
-    "TANGOL_PARTIDOS_ENABLED": "false",
+    "TANGOL_PARTIDOS_ENABLED": "true",
     // REQ-3324, REQ-3329: Big Bus por la API Ventrata OCTO (src/octo). Llama directo (sin IP registrada); la llave va
     // como secreto BIGBUS_OCTO_API_KEY. "true" en preview con la llave de prueba, humo y OK del PO; "live" tras certificar.
     "BIGBUS_OCTO_ENABLED": "false",
