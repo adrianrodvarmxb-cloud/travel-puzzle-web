@@ -1,5 +1,6 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 20:05 UTC (14:05 CDMX): hilo del proyecto (Opus). **Ola 8, REQ-11235:** la pasarela de Tangol acepta en MakeBooking fechas con fracción y zona horaria y pasa ResellerId, SupplierId y Timestamp, como el ejemplo que Hernán probó en ModoTest el 11-12. Sin esos campos nada cambia. Matriz: | REQ-11235 | campos del ejemplo de MakeBooking de Tangol | NUEVO | `gateway/lib/tangol-booking.js` | `gateway/lib/tangol-booking.test.js` | CUMPLIDO |
 Actualizado: 11 dic 2026, 14:45 UTC (08:45 CDMX): constructora (Fable). **REQ-11163 (ola 10), escritura condicionada del carrito en servidor:** dos peticiones a la vez ya no se pisan (`src/cart/repository.ts`, `src/cart/carrito.ts`, adaptador D1 de la ruta con `meta.changes`). La 0038 ya está en D1 (corrida 48761948127). Requisito previo para encender CART_ADD_ENABLED.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
