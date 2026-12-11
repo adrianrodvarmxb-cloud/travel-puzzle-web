@@ -8,7 +8,8 @@ const isInt = (v, min = 0, max = 99) => Number.isInteger(v) && v >= min && v <= 
 const isCode = (v) => typeof v === "string" && /^[A-Za-z0-9]{1,10}$/.test(v);
 const isText = (v, max = 200) => v === undefined || v === null || (typeof v === "string" && v.length <= max);
 const isReq = (v, max = 60) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
-const isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$/.test(v);
+// REQ-11235: también segundos con fracción y zona horaria (como el ejemplo de MakeBooking de Tangol del 11-12-2026).
+const isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,7})?)?(Z|[+-]\d{2}:\d{2})?)?$/.test(v);
 const optDate = (v) => v === undefined || v === null || isDate(v);
 const isEmail = (v) => typeof v === "string" && v.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const txt = (v) => (typeof v === "string" ? v : "");
@@ -36,7 +37,8 @@ function traveller(t) {
   };
 }
 
-const TOUR_KEYS = ["type", "tourId", "tourDate", "quotationDate", "tourOption", "tourOptionCode", "currency", "sgl", "dbl", "tpl", "cpl", "child", "inf", "tourLanguage", "pickUpLocation", "pickUpTime", "externalReference"];
+// REQ-11235: ResellerId, SupplierId y Timestamp del ejemplo de Tangol (11-12-2026).
+const TOUR_KEYS = ["type", "tourId", "tourDate", "quotationDate", "tourOption", "tourOptionCode", "currency", "sgl", "dbl", "tpl", "cpl", "child", "inf", "tourLanguage", "pickUpLocation", "pickUpTime", "externalReference", "resellerId", "supplierId", "timestamp"];
 function tourRequest(t) {
   if (!t || typeof t !== "object") return bad("tour");
   const e = extras(t, TOUR_KEYS);
@@ -45,7 +47,7 @@ function tourRequest(t) {
   // Currency por tour es ENTERO 0–3 (ARS, USD, BRL, EUR); TourLanguage 0–6 (swagger).
   if (!isInt(t.currency, 0, 3) || !isInt(t.tourLanguage ?? 0, 0, 6)) return bad("tour");
   for (const k of ["sgl", "dbl", "tpl", "cpl", "child", "inf"]) if (!isInt(t[k] ?? 0)) return bad("tour");
-  if (!isText(t.tourOption, 200) || !isText(t.tourOptionCode, 30) || !isText(t.pickUpLocation, 200) || !isText(t.pickUpTime, 10) || !isText(t.externalReference, 60)) return bad("tour");
+  if (!isText(t.tourOption, 200) || !isText(t.tourOptionCode, 30) || !isText(t.pickUpLocation, 200) || !isText(t.pickUpTime, 10) || !isText(t.externalReference, 60) || !isText(t.resellerId, 30) || !isText(t.supplierId, 30) || !optDate(t.timestamp)) return bad("tour");
   return {
     ok: true,
     value: {
@@ -53,6 +55,8 @@ function tourRequest(t) {
       Currency: t.currency, Sgl: t.sgl ?? 0, Dbl: t.dbl ?? 0, Tpl: t.tpl ?? 0, Cpl: t.cpl ?? 0, Child: t.child ?? 0, Inf: t.inf ?? 0,
       // Sin descuentos: el sitio nunca decide uno (regla del PO).
       PorcDiscount: 0, TourLanguage: t.tourLanguage ?? 0, PickUpLocation: txt(t.pickUpLocation), PickUpTime: txt(t.pickUpTime), ExternalReference: txt(t.externalReference),
+      // REQ-11235: solo si el sitio los manda; sin ellos la carga queda igual que antes.
+      ...(t.resellerId !== undefined ? { ResellerId: txt(t.resellerId) } : {}), ...(t.supplierId !== undefined ? { SupplierId: txt(t.supplierId) } : {}), ...(t.timestamp ? { Timestamp: t.timestamp } : {}),
     },
   };
 }

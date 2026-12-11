@@ -33,7 +33,8 @@ import { getPrisma } from '@/lib/prisma';
 import { headers } from 'next/headers';
 import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView'; // REQ-10859
 import { Navbar } from '@/components/layout/Navbar';
-import { FichaPanel } from '@/components/ficha/FichaPanel';
+import { FichaMobileAdd, FichaPanel } from '@/components/ficha/FichaPanel';
+import { addLocator } from '@/cart/lib/add-request'; // REQ-11163
 import { fichaControls } from '@/components/ficha/panel/controls'; // REQ-10925
 import { mobileBooking } from '@/ficha/lib/mobile-booking'; // REQ-11159
 import { FichaMeetingMap } from '@/components/ficha/blocks/FichaMeetingMap'; // REQ-10860
@@ -176,6 +177,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                     : unica.page.views;
                 const controls = fichaControls(unica.ficha);
                 const movil = mobileBooking(unica.page.panel.plan, controls); // REQ-11159
+                const cart = addLocator('tour', (await params).slug, unica.ficha.lang) ?? undefined; // REQ-11163: «Agregar a mi viaje» al carrito en servidor
                 // Mismo marco que la ficha de hoy: barra de navegación y fondo oscuro (`tp-dark`), pie una sola vez.
                 return (
                     <div className="min-h-screen bg-background">
@@ -186,7 +188,8 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                                 order={unica.page.order}
                                 views={views}
                                 enrichment={full.enrichment}
-                                panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls /* REQ-10925: calendario en vivo solo en FREETOUR */} />}
+                                panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls /* REQ-10925: calendario en vivo solo en FREETOUR */} cart={cart} />}
+                                mobileAdd={movil.panelOnMobile ? undefined : <FichaMobileAdd panel={unica.page.panel} cart={cart} />}
                                 // REQ-11159: con el calendario de FREETOUR, el panel se pinta también en celular y la barra salta a
                                 // `#disponibilidad`, como la plantilla vieja; sin calendario, el asesor (Tangol, REQ-10573; REQ-10860).
                                 panelOnMobile={movil.panelOnMobile}
