@@ -137,6 +137,59 @@ const HEADINGS: Record<PracticalHeading, Record<FichaLang, string>> = {
   zonaNota: { es: "el punto exacto se confirma al reservar.", en: "the exact point is confirmed when you book.", pt: "o ponto exato é confirmado na reserva.", fr: "le point exact est confirmé à la réservation.", de: "der genaue Ort wird bei der Buchung bestätigt.", it: "il punto esatto viene confermato alla prenotazione." },
 };
 
+/** REQ-10908: la línea de recogida (la de la plantilla vieja, `hotel` de `tripCopy`, en español e inglés). */
+const PICKUP: Record<FichaLang, string> = {
+  es: "También te recogemos en tu hotel.",
+  en: "Hotel pickup also available.",
+  pt: "Também buscamos você no seu hotel.",
+  fr: "Prise en charge possible à votre hôtel.",
+  de: "Abholung vom Hotel ebenfalls möglich.",
+  it: "Disponibile anche il ritiro in hotel.",
+};
+
+/**
+ * Bloque 11: «También te recogemos en tu hotel» solo si el proveedor dice que recoge (`true`); `false`, null o sin dato,
+ * null y no sale nada (nunca se adivina). Regla de dominio para todos los proveedores (REQ-10709).
+ */
+// REQ-10908
+export function pickupLine(hotelPickup: boolean | null | undefined, lang: FichaLang): string | null {
+  return hotelPickup === true ? PICKUP[lang] ?? PICKUP.es : null;
+}
+
+/** REQ-10901: punto final del bloque 11. */
+export type EndPointView =
+  | { kind: "text"; label: string; text: string }
+  | { kind: "map"; label: string; text: string; mapUrl: string }
+  | { kind: "same"; text: string };
+
+const END_COPY: Record<FichaLang, { label: string; same: string }> = {
+  es: { label: "Termina en", same: "Regresa al mismo punto de encuentro." },
+  en: { label: "Ends at", same: "Returns to the meeting point." },
+  pt: { label: "Termina em", same: "Volta ao mesmo ponto de encontro." },
+  fr: { label: "Se termine à", same: "Retour au point de rendez-vous." },
+  de: { label: "Endet in", same: "Rückkehr zum Treffpunkt." },
+  it: { label: "Termina a", same: "Ritorno al punto d'incontro." },
+};
+const norm = (s: string | null | undefined) => (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+/** Textos del proveedor que ya dicen que regresa al inicio (es/en/pt). */
+const SAME_TEXT = /^(el )?mismo punto|^regres[ao] al (mismo )?punto|^same (as )?(the )?(meeting|starting|start) ?(point|location)?|^returns? to (the )?(meeting|starting|start)|^mesmo ponto/;
+
+/**
+ * Bloque 11: dónde termina. Igual al punto de encuentro (mismo texto o el proveedor lo dice) → «Regresa al mismo punto de
+ * encuentro»; con coordenadas válidas → «Termina en» con enlace al mapa; si no, el texto. Sin dato, null (no sale nada).
+ */
+// REQ-10901
+export function endPointView(end: { text: string; lat: number | null; lng: number | null } | null | undefined, meetingTitle: string | null | undefined, lang: FichaLang): EndPointView | null {
+  const text = end?.text?.trim();
+  if (!end || !text) return null;
+  const c = END_COPY[lang] ?? END_COPY.es;
+  if ((meetingTitle && norm(text) === norm(meetingTitle)) || SAME_TEXT.test(norm(text))) return { kind: "same", text: c.same };
+  if (end.lat !== null && end.lng !== null && validCoord(end.lat, end.lng)) {
+    return { kind: "map", label: c.label, text, mapUrl: `https://www.google.com/maps/search/?api=1&query=${end.lat},${end.lng}` };
+  }
+  return { kind: "text", label: c.label, text };
+}
+
 /** Textos de los bloques 10–12 en el idioma del sitio. */
 // REQ-10828 REQ-10829 REQ-10830
 export const practicalText = (key: PracticalHeading, lang: FichaLang): string => HEADINGS[key][lang] ?? HEADINGS[key].es;

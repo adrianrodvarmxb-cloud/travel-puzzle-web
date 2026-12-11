@@ -160,6 +160,8 @@ export interface FichaModel {
   meeting: FichaMeeting;
   /** REQ-11071 (pedido de ficha C3): el texto del punto de encuentro con sus renglones (por temporada); opcional. */
   meetingText?: string | null;
+  /** REQ-10908: el proveedor recoge en el hotel (true), no (false) o no lo dice (null/ausente); el bloque 11 lo dice. */
+  hotelPickup?: boolean | null;
   // 12 Opciones y precios
   price: FichaPrice | null;
   options: FichaOption[];
@@ -177,6 +179,8 @@ export interface FichaModel {
   cancellation: FichaCancellation | null;
   // 15 Información importante
   notes: string[];
+  /** REQ-10901 (bloque 11): dónde termina el servicio, ya en el idioma; coordenadas solo si el proveedor las da. null = no lo dice. */
+  endPoint?: { text: string; lat: number | null; lng: number | null } | null;
   /** Línea «Opera en destino: …» (decisión 38); null si no se muestra. */
   operator: string | null;
   // Panel

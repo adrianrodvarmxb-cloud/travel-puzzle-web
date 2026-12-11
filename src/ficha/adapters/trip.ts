@@ -38,7 +38,7 @@ export interface TripRow {
 export interface TripInput {
   row: TripRow;
   /** Textos ya en el idioma pedido. */
-  texts: { title: string; summary: string | null; description: string | null; /** REQ-11169: nombre y condición de cada extra, ya en el idioma. */ extras?: TripAddonTexts[] };
+  texts: { title: string; summary: string | null; description: string | null; /** REQ-11169: nombre y condición de cada extra, ya en el idioma. */ extras?: TripAddonTexts[]; /** REQ-10901: punto final ya en el idioma. */ endPoint?: string | null };
   gallery: { url: string; alt: string | null }[];
   /** Ciudad y país principales de la ficha (la primera ciudad del viaje). */
   city: { slug: string; name: string };
@@ -92,6 +92,7 @@ export function tripToFicha(i: TripInput): FichaModel {
     .map((m) => [m.name, m.instructions].filter((x): x is string => typeof x === "string" && x.trim() !== "").join("\n"))
     .filter(Boolean).join("\n\n"));
   // REQ-11166: la edad de niño solo sale de una opción con tarifa de niño del proveedor (sin ella no se inventa el 3–11).
+  const endText = htmlToText(i.texts.endPoint ?? r.endPoint ?? "").trim(); // REQ-10901
   const ages = options.length ? (r.options as RawOption[]).map((o) => childRange({ child: typeof o.child === "number" ? o.child : null, infant: null, childAgeMin: o.childAgeMin as number, childAgeMax: o.childAgeMax as number })).find((x) => x !== null) ?? null : null;
 
   return {
@@ -122,13 +123,16 @@ export function tripToFicha(i: TripInput): FichaModel {
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }
       : { kind: "none", title: meetingTitle },
     meetingText, // REQ-11086
+    hotelPickup: r.hotelPickup === true || r.hotelPickup === 1 ? true : r.hotelPickup === false || r.hotelPickup === 0 ? false : null, // REQ-10908
     price: typeof r.priceFrom === "number" && r.priceFrom > 0 ? { amount: r.priceFrom, currency: r.currency, per: "person" } : null,
     options: options.length > 1 ? options : [],
     addons: tripAddons(r.extras, { currency: r.currency, texts: i.texts.extras }), // REQ-11169 (se ven solo con FICHA_ADDONS_ENABLED)
     whatToBring: htmlToLines(r.whatToBring),
     requirements: htmlToLines(r.accessibility),
     cancellation: cancellation(r.cancellation, i.lang), // REQ-10890
-    notes: [...htmlToLines(r.importantInfo), ...(r.priceNote ? [htmlToText(r.priceNote)] : []), ...(r.endPoint ? [htmlToText(r.endPoint)] : [])],
+    // REQ-10901: el punto final ya no va como nota suelta: va al bloque 11 («Termina en» o «Regresa al mismo punto»).
+    notes: [...htmlToLines(r.importantInfo), ...(r.priceNote ? [htmlToText(r.priceNote)] : [])],
+    endPoint: endText ? { text: endText, lat: null, lng: null } : null, // REQ-10901 (los viajes no traen coordenadas del final)
     operator: operatorLine(r.agencyId ?? TRIP_PROVIDER, i.agencyName),
     booking: { mode: r.purchaseMode === "buy" ? "purchase" : "request", chargedBy: "travelpuzzle", leadHours: r.minNoticeHours > 0 ? r.minNoticeHours : null },
   };
