@@ -2046,3 +2046,4 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-11190 | Voucher y correo: «Reserva con Travel Puzzle · Operado por X» (validación del abogado) | NUEVO (PO 11-12) | — | — | REEMPLAZADO (PO: dejar el del abogado; rige REQ-11133) |
 | REQ-11191 | Voucher: contacto Travel Puzzle y teléfono de emergencia del operador | NUEVO (PO 11-12) | — | — | CUMPLIDO |
 | REQ-11244 | Pie: «Hablar con Mila» primero en Ayuda (reemplaza REQ-3431) | NUEVO (PO 11-12) | src/layout/lib/nav-model.ts | src/layout/lib/nav-model.test.ts | EN CURSO |
+| REQ-11293 | Gestor: la sesión ADMIN solo vale con Origin del mismo host (CSRF) | NUEVO (revisión de seguridad 11-12) | `src/trips/lib/admin.ts`, `src/trips/deps.ts` | `src/trips/lib/admin.test.ts`, `src/trips/require-admin.test.ts` | CUMPLIDO en código |
