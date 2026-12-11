@@ -10,6 +10,7 @@
  *   la primera vuelta ningún proveedor pasa de `OTHERS_PROVIDER_CAP`; si no alcanza para llenar, se completa con lo que
  *   quede (la regla de la página del home, REQ-10516). Nunca la propia ficha.
  */
+import { conCostoPrimero } from "@/tours/lib/orden-origen"; // REQ-11218
 import { mixRecommendations } from "@/booking/lib/recommendations";
 import { NEAR_EXCLUDED_PROVIDERS, NEAR_MAX, transportAllowedFor } from "@/geo/lib/near";
 import type { TransferCardView } from "@/trips/lib/transfer-card";
@@ -77,12 +78,16 @@ export function otherExperiencesBlockView(
   const n = opts.max ?? OTHERS_MAX;
   const seen = new Set<string>([f.id]);
   const uniq = (list: OtherCard[]) => list.filter((c) => (seen.has(c.id) ? false : (seen.add(c.id), true)));
-  const p = uniq(paid);
+  // REQ-11218: entre las de pago, primero las de otros proveedores y después las de FREETOUR con costo.
+  const costo = (c: OtherCard) => ({ providerId: c.provider, price: paidIds.has(c.id) ? 1 : 0 });
+  const paidIds = new Set(paid.map((c) => c.id));
+  const p = conCostoPrimero(uniq(paid), costo);
   const fr = uniq(free);
   const mixed = mixRecommendations(p, fr, p.length + fr.length, opts.includePaid);
   // 60/40 primero (orden de mixRecommendations sobre n) y luego el tope por proveedor sobre esa mezcla.
   const head = mixRecommendations(p, fr, n, opts.includePaid);
-  const items = capByProvider([...head, ...mixed.filter((c) => !head.includes(c))], OTHERS_PROVIDER_CAP, n);
+  // REQ-11218: tras el tope por proveedor, lo con costo sigue antes que los free tours en lo que se pinta.
+  const items = conCostoPrimero(capByProvider([...head, ...mixed.filter((c) => !head.includes(c))], OTHERS_PROVIDER_CAP, n), costo);
   if (!items.length || !f.city.name) return null;
   return { heading: copy(f.lang).otras(f.city.name), items };
 }
