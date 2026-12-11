@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/destinations/JsonLd";
 import { siteOrganizationLd } from "@/seo/lib/listing-ld";
+import { siteEntityGraph } from "@/seo/lib/entidad";
 import { contactFromEnv } from "@/booking/tour-summary";
 import localFont from "next/font/local";
 import { SessionProvider } from "next-auth/react";
@@ -9,6 +10,7 @@ import { AppProviders } from "@/components/providers/AppProviders";
 // REQ-10869: el servidor elige el diccionario; el navegador solo recibe el del idioma de la URL.
 import { translations } from "@/lib/translations";
 import { SITE_META, OG_IMAGES } from "@/seo/lib/meta";
+import { TITLE_TEMPLATE } from "@/seo/lib/titles";
 import { AffiliateDrive } from "@/components/affiliates/AffiliateDrive";
 import { driveConfig } from "@/affiliates/lib/drive";
 import { FeatureFlagsProvider } from "@/components/providers/FeatureFlags";
@@ -90,7 +92,7 @@ const jetbrainsMono = localFont({
 // Vista previa al compartir (WhatsApp, Facebook, LinkedIn, X) e íconos: ver src/seo/lib/meta.ts
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "https://travelpuzzle.com.mx"),
-  title: { default: SITE_META.title, template: `%s · ${SITE_META.name}` },
+  title: { default: SITE_META.title, template: TITLE_TEMPLATE /* REQ-11273: «Sección | Travel Puzzle» (LEGACY_TITLE_TEMPLATE = «·») */ },
   description: SITE_META.description,
   applicationName: SITE_META.name,
   openGraph: {
@@ -128,7 +130,8 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         {/* REQ-11031: Organization con @id compartido en todas las páginas */}
-        <JsonLd data={[siteOrganizationLd(process.env.SITE_URL || "https://travelpuzzle.com.mx", contactFromEnv(env).socials)]} />
+        {/* REQ-11270: una sola vez por página, con founder, contactPoint y los nodos Person a los que apuntan los autores */}
+        <JsonLd data={siteEntityGraph(siteOrganizationLd(process.env.SITE_URL || "https://travelpuzzle.com.mx", contactFromEnv(env).socials, { whatsapp: contactFromEnv(env).whatsapp, email: env.EMAIL_REPLY_TO }), process.env.SITE_URL || "https://travelpuzzle.com.mx")} />
         {/* REQ-221: errores del navegador a los logs del Worker (client-error) */}
         <ClientErrorListener />
         <SessionProvider>
