@@ -1,6 +1,6 @@
 import type { TangolConfig } from "./lib/config";
 import { countrySchema, destinationSchema, infoTourSchema, parseEach, parseTourRates } from "./lib/schemas";
-import { parseEntradas, parsePartidos } from "./lib/partidos";
+import { parseEntradas, parseEstadios, parsePartidos } from "./lib/partidos";
 import { signRequest } from "../booking/lib/signature";
 import { makeBookingPayload, parseMakeBooking, parseCancelBooking, parseBookingDetails, type MakeBookingInput } from "./lib/booking";
 
@@ -54,7 +54,7 @@ interface Deps {
   onRaw?: (op: TangolReadOp, params: Record<string, unknown>, body: unknown) => unknown;
 }
 
-export type TangolReadOp = "getCountries" | "getDestinations" | "getTourList" | "getTourDetailsList" | "getTourRates" | "getAvailableGamesAndTickets" | "getWebPartidosDispo";
+export type TangolReadOp = "getCountries" | "getDestinations" | "getTourList" | "getTourDetailsList" | "getTourRates" | "getAvailableGamesAndTickets" | "getWebPartidosDispo" | "getEstadios";
 
 /**
  * Cliente de solo lectura de Tangol (ola 1). Todo va por la pasarela firmada (`POST /tangol`), que se
@@ -126,6 +126,10 @@ export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, time
     // REQ-11172: partidos con sus entradas. REQ-3404: `parsePartidos` deja fuera Neto, Comision y Link.
     async getAvailableGamesAndTickets(p: { languageCode: string; currency: string }) {
       return parsePartidos(await read("getAvailableGamesAndTickets", { ...p }));
+    },
+    // REQ-11172: estadios, para ubicar el partido cuando su ciudad llega como código.
+    async getEstadios() {
+      return parseEstadios(await read("getEstadios"));
     },
     // REQ-11172: entradas de un partido (la lista general solo trae las de algunos). REQ-3404: sin neto ni comisión.
     async getWebPartidosDispo(p: { partidoId: number; languageCode: string; currency: string }) {
