@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { isMarketingConsentEnabled } from '@/legal/lib/marketing-consent';
 import { EventDetailClient } from '@/components/events/EventDetailClient';
 import { getRouteLanguage } from '@/i18n/server';
 import { isBookingsEnabled } from '@/booking/lib/flags';
@@ -48,6 +49,7 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
             site={siteFooterFromEnv(process.env as Record<string, string | undefined>)}
             paidEnabled={isBookingsEnabled(process.env.PAID_TOURS_ENABLED)}
             adultContactCheck={isAdultContactCheckEnabled(process.env.ADULT_CONTACT_CHECK_ENABLED)}
+            marketingConsentEnabled={isMarketingConsentEnabled(process.env.MARKETING_CONSENT_ENABLED)}
         />
     );
 }
