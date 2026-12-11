@@ -7,7 +7,7 @@
 import { parseCoords } from "@/map/lib/coords";
 import { distanceKm, FILLER_KM, FILLER_POINTS, type Point } from "@/geo/lib/centroid";
 import { normPlace } from "@/trips/lib/match";
-import { optionPrice, type FxRates } from "@/trips/lib/money";
+import { optionPrice, priceDisplay, type FxRates } from "@/trips/lib/money";
 
 /** REQ-320: radios por coordenadas, en orden (propuesta para firma del PO). */
 export const NEARBY_RADII_KM = [300, 800] as const;
@@ -80,7 +80,9 @@ const isDay = (c: NearbyCandidate) => c.kind !== "circuito" && c.kind !== "perso
 
 function priceText(c: NearbyCandidate, fx: FxRates | null): string {
   if (c.priceFrom === null || !(c.priceFrom > 0)) return "A cotizar";
-  return `Desde ${optionPrice(c.priceFrom, c.currency, fx, "es")}`;
+  // REQ-11211: viajes cobrados por Stripe → pesos finales (opción A). optionPrice queda para volver atrás.
+  const USE_ORIGINAL = false;
+  return `Desde ${USE_ORIGINAL ? optionPrice(c.priceFrom, c.currency, fx, "es") : priceDisplay(c.priceFrom, c.currency, fx, "es")?.main ?? ""}`;
 }
 
 // REQ-320, REQ-321

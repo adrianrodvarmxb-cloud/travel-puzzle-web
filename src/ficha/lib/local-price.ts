@@ -11,6 +11,7 @@
  * - Sin `Intl` (INC-001): formato propio. Puro.
  */
 import type { FichaLang, FichaPrice } from "./model";
+import { FX_CUSHION_PCT_DEFAULT } from "@/trips/lib/money";
 
 export interface FxTable { base: string; date: string; rates: Record<string, number> }
 
@@ -66,22 +67,33 @@ export function formatAmount(amount: number, currency: string, lang: FichaLang |
   return `${currency} ${sym}${grouped}${dec ? `.${dec}` : ""}`;
 }
 
-interface Copy { approx: string; charged: string; free: string; per: Record<FichaPrice["per"], string>; fxNote: (charge: string, shown: string) => string }
+interface Copy { approx: string; charged: string; free: string; per: Record<FichaPrice["per"], string>; fxNote: (charge: string, shown: string) => string; final?: string }
 const COPY: Record<FichaLang, Copy> = {
-  es: { approx: "aprox.", charged: "se cobra en", free: "Gratis", per: { person: "por persona", group: "por grupo", total: "en total" }, fxNote: (ch, sh) => `Se cobra en ${ch}. El monto en ${sh} puede variar según el tipo de cambio.` },
-  en: { approx: "approx.", charged: "charged in", free: "Free", per: { person: "per person", group: "per group", total: "in total" }, fxNote: (ch, sh) => `Charged in ${ch}. The ${sh} amount may vary with the exchange rate.` },
-  pt: { approx: "aprox.", charged: "cobrado em", free: "Grátis", per: { person: "por pessoa", group: "por grupo", total: "no total" }, fxNote: (ch, sh) => `Cobrado em ${ch}. O valor em ${sh} pode variar conforme o câmbio.` },
-  fr: { approx: "env.", charged: "facturé en", free: "Gratuit", per: { person: "par personne", group: "par groupe", total: "au total" }, fxNote: (ch, sh) => `Facturé en ${ch}. Le montant en ${sh} peut varier selon le taux de change.` },
-  de: { approx: "ca.", charged: "abgerechnet in", free: "Kostenlos", per: { person: "pro Person", group: "pro Gruppe", total: "insgesamt" }, fxNote: (ch, sh) => `Abgerechnet in ${ch}. Der Betrag in ${sh} kann je nach Wechselkurs abweichen.` },
-  it: { approx: "circa", charged: "addebitato in", free: "Gratis", per: { person: "a persona", group: "a gruppo", total: "in totale" }, fxNote: (ch, sh) => `Addebitato in ${ch}. L'importo in ${sh} può variare in base al cambio.` },
+  es: { approx: "aprox.", charged: "se cobra en", free: "Gratis", per: { person: "por persona", group: "por grupo", total: "en total" }, fxNote: (ch, sh) => `Se cobra en ${ch}. El monto en ${sh} puede variar según el tipo de cambio.`, final: "Precio final en pesos" },
+  en: { approx: "approx.", charged: "charged in", free: "Free", per: { person: "per person", group: "per group", total: "in total" }, fxNote: (ch, sh) => `Charged in ${ch}. The ${sh} amount may vary with the exchange rate.`, final: "Final price in Mexican pesos" },
+  pt: { approx: "aprox.", charged: "cobrado em", free: "Grátis", per: { person: "por pessoa", group: "por grupo", total: "no total" }, fxNote: (ch, sh) => `Cobrado em ${ch}. O valor em ${sh} pode variar conforme o câmbio.`, final: "Preço final em pesos mexicanos" },
+  fr: { approx: "env.", charged: "facturé en", free: "Gratuit", per: { person: "par personne", group: "par groupe", total: "au total" }, fxNote: (ch, sh) => `Facturé en ${ch}. Le montant en ${sh} peut varier selon le taux de change.`, final: "Prix final en pesos mexicains" },
+  de: { approx: "ca.", charged: "abgerechnet in", free: "Kostenlos", per: { person: "pro Person", group: "pro Gruppe", total: "insgesamt" }, fxNote: (ch, sh) => `Abgerechnet in ${ch}. Der Betrag in ${sh} kann je nach Wechselkurs abweichen.`, final: "Endpreis in mexikanischen Pesos" },
+  it: { approx: "circa", charged: "addebitato in", free: "Gratis", per: { person: "a persona", group: "a gruppo", total: "in totale" }, fxNote: (ch, sh) => `Addebitato in ${ch}. L'importo in ${sh} può variare in base al cambio.`, final: "Prezzo finale in pesos messicani" },
 };
 
 /** Precio que ve el visitante: en su moneda si se puede convertir, si no en la del proveedor; siempre con la del cargo. */
 // REQ-10823
-export function localPrice(price: FichaPrice, ctx: { visitorCountry: string | null | undefined; fx: FxTable | null; lang: FichaLang }): LocalPrice {
+export function localPrice(price: FichaPrice, ctx: { visitorCountry: string | null | undefined; fx: FxTable | null; lang: FichaLang; /** REQ-11211: lo cobra Travel Puzzle con Stripe en pesos. */ cobroStripe?: boolean }): LocalPrice {
   const c = COPY[ctx.lang] ?? COPY.en;
   if (price.amount <= 0) return { shown: { amount: 0, currency: price.currency, approx: false }, charge: null, text: c.free };
   const target = visitorCurrency(ctx.visitorCountry);
+  // REQ-11211 (PO, 11 dic 2026, opción A): si cobra Stripe, el cargo real es en pesos con el colchón: ese es el precio.
+  const fin = ctx.cobroStripe && price.currency !== "MXN" ? stripeChargeMXN(price, ctx.fx) : null;
+  if (fin !== null) {
+    const charge = { amount: fin, currency: "MXN" };
+    const mxnText = `${formatAmount(fin, "MXN", ctx.lang)} ${c.per[price.per]}`;
+    const other = target && target !== "MXN" ? convert(fin, "MXN", target, ctx.fx) : null;
+    if (target && other !== null) {
+      return { shown: { amount: other, currency: target, approx: true }, charge, text: `${formatAmount(other, target, ctx.lang)} ${c.per[price.per]}`, note: c.fxNote(formatAmount(fin, "MXN", ctx.lang), target) };
+    }
+    return { shown: { amount: fin, currency: "MXN", approx: false }, charge, text: mxnText, note: c.final ?? COPY.es.final };
+  }
   const charge = { amount: price.amount, currency: price.currency };
   // REQ-10874 / REQ-10767: la moneda del visitante; si no hay tasa para ella, USD; si tampoco, la del proveedor.
   const candidates = target ? [target, "USD"] : [];
@@ -106,10 +118,25 @@ export function localPrice(price: FichaPrice, ctx: { visitorCountry: string | nu
   };
 }
 
+/**
+ * REQ-11211: pesos que cobra Stripe = ceil(monto × FIX × (1 + colchón)), la misma fórmula que `finalMXN`/`chargeAmount`,
+ * leída de la tabla de la ficha (base MXN con Banxico). null si falta una tasa.
+ */
+// REQ-11211
+export function stripeChargeMXN(price: Pick<FichaPrice, "amount" | "currency">, fx: FxTable | null, cushionPct = FX_CUSHION_PCT_DEFAULT): number | null {
+  if (price.currency === "MXN") return Math.ceil(price.amount);
+  if (!fx) return null;
+  const rate = (c: string): number | null => (c === fx.base ? 1 : Number.isFinite(fx.rates[c]) && fx.rates[c] > 0 ? fx.rates[c] : null);
+  const rf = rate(price.currency), rt = rate("MXN");
+  if (rf === null || rt === null) return null;
+  return Math.ceil(Number(((price.amount / rf) * rt * (1 + cushionPct / 100)).toFixed(6)));
+}
+
 /** REQ-10874: ruta que la ficha le da al navegador para pedir su precio local (sin país: lo lee el borde en la ruta). */
-// REQ-10874
-export function localPriceUrl(price: FichaPrice, lang: FichaLang): string {
+// REQ-10874, REQ-11211 (`cobro=stripe`: el precio final en pesos)
+export function localPriceUrl(price: FichaPrice, lang: FichaLang, o: { cobroStripe?: boolean } = {}): string {
   const p = new URLSearchParams({ amount: String(price.amount), currency: price.currency, per: price.per, lang });
+  if (o.cobroStripe) p.set("cobro", "stripe");
   return `/api/precio-local?${p.toString()}`;
 }
 
