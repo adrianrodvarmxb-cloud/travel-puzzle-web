@@ -11,7 +11,7 @@ const scrub = (m) =>
     ? m.replace(/[^\s@]+@[^\s@]+/g, "[correo]").replace(/\+?\d[\d\s-]{6,}\d/g, "[número]").slice(0, 200)
     : null;
 
-export async function handleRequest({ method, path, headers, body }, { secret, now, freetour, tangol, log, dedupe, tangolBookingLive = false, version }) {
+export async function handleRequest({ method, path, headers, body }, { secret, now, freetour, tangol, log, dedupe, tangolBookingLive = false, tangolResellerId, version }) {
   if (method === "GET" && path === "/health") return { status: 200, json: version ? { ok: true, version } : { ok: true } }; // REQ-11131: versión publicada
   if (method !== "POST" || (path !== "/freetour" && path !== "/tangol")) return { status: 404, json: { error: "not found" } };
 
@@ -29,7 +29,7 @@ export async function handleRequest({ method, path, headers, body }, { secret, n
   let msg;
   try { msg = JSON.parse(body); } catch { return { status: 400, json: { error: "json inválido" } }; }
 
-  if (path === "/tangol") return handleTangol(msg, { tangol, log, dedupe, live: tangolBookingLive === true });
+  if (path === "/tangol") return handleTangol(msg, { tangol, log, dedupe, live: tangolBookingLive === true, resellerId: tangolResellerId });
 
   const req = toFreetourRequest(msg?.op, msg?.payload);
   if (!req.ok) return { status: 400, json: { error: req.reason } };
@@ -49,8 +49,8 @@ export async function handleRequest({ method, path, headers, body }, { secret, n
 
 // REQ-1551: lectura del catálogo de Tangol por la IP registrada. Sin datos de clientes en el registro.
 // REQ-10558/10559: reservas con ModoTest salvo TANGOL_BOOKING_LIVE, deduplicadas 24 h y sin neto ni comisión.
-async function handleTangol(msg, { tangol, log, dedupe, live }) {
-  const req = toTangolRequest(msg?.op, msg?.payload, { live });
+async function handleTangol(msg, { tangol, log, dedupe, live, resellerId }) {
+  const req = toTangolRequest(msg?.op, msg?.payload, { live, resellerId }); // REQ-11292
   if (!req.ok) return { status: 400, json: { error: req.reason } };
   if (!tangol) return { status: 503, json: { error: "Tangol no configurado" } };
   const booking = msg.op === "makeBooking" || msg.op === "cancelBooking" || msg.op === "getBookingDetails";
