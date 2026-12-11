@@ -12,6 +12,15 @@ describe("REQ-11165: lista de espera", () => {
     expect(canJoin({ seatsLeft: 2, date: "2027-01-20", now })).toBe(false);
     expect(canJoin({ seatsLeft: null, date: "2027-01-20", now })).toBe(false);
     expect(canJoin({ seatsLeft: 0, date: "2027-01-09", now })).toBe(false);
+    // El mismo día sigue abierto aunque en UTC ya sea casi medianoche (la fecha es local del destino).
+    expect(canJoin({ seatsLeft: 0, date: "2027-01-10", now: new Date("2027-01-10T23:59:59.500Z") })).toBe(true);
+    expect(canJoin({ seatsLeft: 0, date: "2027-01-10", now: new Date("2027-01-11T12:00:01Z") })).toBe(false);
+    expect(canJoin({ seatsLeft: 0, date: "10/01/2027", now })).toBe(false);
+  });
+  it("REQ-11165: una oferta sin vencimiento no aparta lugares: se vence y el lugar pasa al siguiente", () => {
+    const r = decideRound([e("a", 300, 1, { status: "offered", expiresAt: null }), e("b", 200)], 1, now);
+    expect(r.updates).toContainEqual({ id: "a", status: "expired", expiresAt: null });
+    expect(r.offers.map((o) => o.id)).toEqual(["b"]);
   });
   it("REQ-11165: al liberarse un lugar se avisa al primero por WhatsApp y correo con 2 horas para pagar", () => {
     const r = decideRound([e("b", 10), e("a", 30)], 1, now);

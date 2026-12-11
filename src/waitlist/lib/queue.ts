@@ -33,11 +33,15 @@ export interface WaitlistDecision { updates: WaitlistUpdate[]; offers: WaitlistO
 
 const t = (iso: string) => Date.parse(iso);
 
-/** ¿Se puede anotar? Solo cuando la fecha está agotada y la fecha no ha pasado. */
+/**
+ * ¿Se puede anotar? Solo cuando la fecha está agotada y todavía no termina. La fecha es local del destino (sin zona):
+ * se cierra cuando termina ese día en la última zona horaria del mundo (UTC−12), así nunca se cierra antes de tiempo.
+ */
 // REQ-11165
 export function canJoin(i: { seatsLeft: number | null; date: string; now: Date }): boolean {
   if (i.seatsLeft === null || i.seatsLeft > 0) return false;
-  return t(`${i.date}T23:59:59Z`) > i.now.getTime();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(i.date)) return false;
+  return t(`${i.date}T00:00:00-12:00`) + 24 * 3600_000 > i.now.getTime();
 }
 
 /** Canales del aviso: los dos que haya (WhatsApp y correo); sin ninguno no se puede avisar. */
@@ -59,7 +63,8 @@ export function decideRound(entries: readonly WaitlistEntry[], seatsFree: number
   let held = 0;
   for (const e of entries) {
     if (e.status !== "offered") continue;
-    if (e.expiresAt && t(e.expiresAt) <= nowMs) updates.push({ id: e.id, status: "expired", expiresAt: e.expiresAt });
+    // Una oferta sin vencimiento no es válida (`offerValid`): se vence y no aparta lugares.
+    if (!e.expiresAt || t(e.expiresAt) <= nowMs) updates.push({ id: e.id, status: "expired", expiresAt: e.expiresAt });
     else held += e.people;
   }
   let free = Math.max(0, seatsFree - held);
