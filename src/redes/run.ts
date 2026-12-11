@@ -9,7 +9,7 @@ import { plainText } from "@/blog/lib/inline";
 import { socialPack, socialProblems, utmUrl, type SocialPack } from "./lib/textos";
 import { laminaUrl } from "./lib/laminas";
 import { laminasYArticuloListos } from "./lib/espera";
-import { instagramMediaUrl, mediaPreviaEnInstagram, facebookPostRequest, paginaTokenUrl, tokenDePagina, instagramChildRequest, instagramCarouselRequest, instagramSingleRequest, instagramPublishRequest, linkedinPostRequest, type FormRequest, type RedesConfig, type RedName } from "./lib/api";
+import { instagramMediaUrl, mediaPreviaEnInstagram, facebookPostRequest, paginaTokenUrl, tokenDePagina, instagramChildRequest, instagramCarouselRequest, instagramSingleRequest, instagramPublishRequest, linkedinPostRequest, LINKEDIN_USERINFO_URL, autorDeUserinfo, type FormRequest, type RedesConfig, type RedName } from "./lib/api";
 
 type Fetch = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<{ ok: boolean; status: number; text: () => Promise<string>; headers?: { get: (k: string) => string | null } }>;
 export type Resultado = { red: RedName; estado: "publicado" | "manual" | "fallo"; detalle: string };
@@ -70,7 +70,15 @@ export async function runRedes(o: { post: Post; siteUrl: string; config: RedesCo
 
   await tryRed("linkedin", o.config.linkedin, async () => {
     const c = o.config.linkedin; if (c.mode !== "auto") return "";
-    const r = linkedinPostRequest(c, pack.linkedin, { url: utmUrl(url, "linkedin"), title: o.post.title, description: o.post.summary });
+    // REQ-11217: sin página ni ID de perfil, publica en el perfil de quien autorizó el token (lo lee de userinfo).
+    let author = c.author;
+    if (!author) {
+      const ui = await o.fetch(LINKEDIN_USERINFO_URL, { headers: { Authorization: `Bearer ${c.token}` } });
+      const txt = await ui.text();
+      if (!ui.ok) throw new Error(`userinfo HTTP ${ui.status}: ${txt.slice(0, 300)}`);
+      author = autorDeUserinfo(JSON.parse(txt || "{}") as Record<string, unknown>);
+    }
+    const r = linkedinPostRequest({ ...c, author }, pack.linkedin, { url: utmUrl(url, "linkedin"), title: o.post.title, description: o.post.summary });
     const res = await o.fetch(r.url, { method: "POST", headers: r.headers, body: JSON.stringify(r.json) });
     if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
     return `post ${res.headers?.get("x-restli-id") ?? "creado"}`;

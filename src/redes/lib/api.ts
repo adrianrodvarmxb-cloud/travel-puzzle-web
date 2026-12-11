@@ -4,6 +4,7 @@
  * - Facebook (página): Graph API POST /{page-id}/feed.
  * - Instagram (cuenta business): POST /{ig-user-id}/media (una por lámina, is_carousel_item) → carrusel → /media_publish.
  * - LinkedIn (página de empresa): Community Management API, POST /rest/posts con author urn:li:organization.
+ *   REQ-11217: o perfil personal con «Share on LinkedIn» (w_member_social), author urn:li:person (LINKEDIN_PERSON_ID).
  */
 export type RedName = "linkedin" | "facebook" | "instagram";
 /** Versiones por omisión; se cambian con las variables del repo META_GRAPH_VERSION y LINKEDIN_API_VERSION. */
@@ -20,7 +21,7 @@ export function socialFlags(vars: Env): Record<RedName, boolean> {
 const NEEDS: Record<RedName, string[]> = {
   facebook: ["META_PAGE_ID", "META_PAGE_TOKEN"],
   instagram: ["META_IG_USER_ID", "META_PAGE_TOKEN"],
-  linkedin: ["LINKEDIN_ORG_ID", "LINKEDIN_TOKEN"],
+  linkedin: ["LINKEDIN_TOKEN"],
 };
 const FLAG: Record<RedName, string> = { facebook: "SOCIAL_FACEBOOK_ENABLED", instagram: "SOCIAL_INSTAGRAM_ENABLED", linkedin: "SOCIAL_LINKEDIN_ENABLED" };
 
@@ -28,7 +29,8 @@ export type Manual = { mode: "manual"; motivo: string };
 export interface RedesConfig {
   facebook: { mode: "auto"; pageId: string; token: string; graph: string } | Manual;
   instagram: { mode: "auto"; igUserId: string; token: string; graph: string } | Manual;
-  linkedin: { mode: "auto"; orgId: string; token: string; version: string } | Manual;
+  /** REQ-11217: author null = perfil de quien autorizó el token; se lee de /v2/userinfo al publicar. */
+  linkedin: { mode: "auto"; author: string | null; token: string; version: string } | Manual;
 }
 
 // REQ-1076 + REQ-1081: sin bandera o sin secretos, la red queda en «manual» (textos listos para copiar y pegar).
@@ -43,7 +45,7 @@ export function redesConfig(vars: Env, secrets: Env): RedesConfig {
   return {
     facebook: why("facebook") ?? { mode: "auto", pageId: secrets.META_PAGE_ID!, token: secrets.META_PAGE_TOKEN!, graph },
     instagram: why("instagram") ?? { mode: "auto", igUserId: secrets.META_IG_USER_ID!, token: secrets.META_PAGE_TOKEN!, graph },
-    linkedin: why("linkedin") ?? { mode: "auto", orgId: secrets.LINKEDIN_ORG_ID!, token: secrets.LINKEDIN_TOKEN!, version: secrets.LINKEDIN_API_VERSION || LINKEDIN_VERSION_DEFAULT },
+    linkedin: why("linkedin") ?? { mode: "auto", author: linkedinAutor(secrets), token: secrets.LINKEDIN_TOKEN!, version: secrets.LINKEDIN_API_VERSION || LINKEDIN_VERSION_DEFAULT },
   };
 }
 
@@ -103,14 +105,30 @@ export function littleText(s: string): string {
   return escaped.replace(/\u0000(\d+)\u0000/g, (_, i: string) => `{hashtag|\\#|${tags[Number(i)]}}`);
 }
 
-// REQ-1079
-export function linkedinPostRequest(c: { orgId: string; token: string; version: string }, text: string, article: { url: string; title: string; description: string }) {
+/** REQ-11217: autor del post. La página manda si está; si no, el perfil (LINKEDIN_PERSON_ID o, sin él, null = userinfo). */
+export function linkedinAutor(secrets: Env): string | null {
+  if (secrets.LINKEDIN_ORG_ID) return `urn:li:organization:${secrets.LINKEDIN_ORG_ID}`;
+  return secrets.LINKEDIN_PERSON_ID ? `urn:li:person:${secrets.LINKEDIN_PERSON_ID}` : null;
+}
+
+/** REQ-11217: lectura del perfil de quien autorizó el token (scopes openid + profile). */
+export const LINKEDIN_USERINFO_URL = "https://api.linkedin.com/v2/userinfo";
+
+/** REQ-11217: urn:li:person del `sub` de /v2/userinfo; si no viene, falla con un mensaje claro. */
+export function autorDeUserinfo(json: Record<string, unknown>): string {
+  const sub = json.sub;
+  if (typeof sub !== "string" || !sub) throw new Error(`LinkedIn no devolvió el perfil (sub) en userinfo; ¿el token lleva openid y profile? ${JSON.stringify(json).slice(0, 200)}`);
+  return `urn:li:person:${sub}`;
+}
+
+// REQ-1079, REQ-11217
+export function linkedinPostRequest(c: { author?: string | null; orgId?: string; token: string; version: string }, text: string, article: { url: string; title: string; description: string }) {
   return {
     url: "https://api.linkedin.com/rest/posts",
     method: "POST" as const,
     headers: { Authorization: `Bearer ${c.token}`, "LinkedIn-Version": c.version, "X-Restli-Protocol-Version": "2.0.0", "Content-Type": "application/json" },
     json: {
-      author: `urn:li:organization:${c.orgId}`,
+      author: c.author ?? `urn:li:organization:${c.orgId}`,
       commentary: littleText(text),
       visibility: "PUBLIC",
       distribution: { feedDistribution: "MAIN_FEED", targetEntities: [], thirdPartyDistributionChannels: [] },

@@ -83,6 +83,25 @@ Opcional, en «Variables»: `LINKEDIN_API_VERSION` con la versión mensual vigen
 **B8. Enciende LinkedIn (PR con tu OK).**
 Te preparo el PR con `SOCIAL_LINKEDIN_ENABLED: "true"`.
 
+## B-bis. LinkedIn en tu perfil personal (REQ-11217)
+
+Si en tu app ya quedó aprobado **«Share on LinkedIn»** (es autoservicio y se aprueba al momento), el sistema puede publicar en **tu perfil personal** mientras llega la aprobación de la página de empresa. Si después cargas `LINKEDIN_ORG_ID`, manda la página.
+
+**BB1. Revisa los productos de la app.** linkedin.com/developers/apps → tu app → pestaña **Products**: deben decir «Added» **Share on LinkedIn** y **Sign In with LinkedIn using OpenID Connect** (si falta la segunda, «Request access»; también es al momento).
+
+**BB2. Genera el token.** linkedin.com/developers/tools/oauth/token-generator → elige la app → marca `openid`, `profile` y `w_member_social` → «Request access token» → inicia sesión con tu LinkedIn y acepta. Copia el token solo un momento.
+
+**BB3. Tu ID de perfil: no hace falta.** Con `openid` y `profile` en el token, el sistema lee tu perfil (`/v2/userinfo`, campo `sub`) al publicar. El secreto `LINKEDIN_PERSON_ID` es opcional: solo si quieres fijarlo.
+
+**BB4. Guarda en GitHub** (Settings → Secrets and variables → Actions):
+- secreto `LINKEDIN_TOKEN` → el token de BB2;
+- pestaña «Variables»: `LINKEDIN_TOKEN_FECHA` → la fecha de hoy en formato `AAAA-MM-DD`.
+- No cargues `LINKEDIN_ORG_ID` si quieres que salga en tu perfil: con él, manda la página.
+
+**BB5. Renovación.** El token dura 60 días y LinkedIn no deja renovarlo solo a apps que no son socias. Desde el día 50, el issue «Redes del día» te avisa en la primera línea. Repites BB2 y actualizas `LINKEDIN_TOKEN` y `LINKEDIN_TOKEN_FECHA`. Si vence, LinkedIn queda en «no se publicó» y lo demás sigue.
+
+**BB6. Encendido (con tu OK).** Te preparo el PR con `SOCIAL_LINKEDIN_ENABLED: "true"`. Publicará una vez al día, en tu perfil, el texto de LinkedIn de la entrada del blog.
+
 ## Qué se publica (y qué no)
 - El mismo tema de la entrada del día, adaptado a cada red:
   - LinkedIn: 1,200–1,800 caracteres, 3 a 5 viñetas, enlace con UTM y 3 a 5 hashtags;
