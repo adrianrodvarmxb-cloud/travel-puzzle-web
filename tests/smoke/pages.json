@@ -120,6 +120,9 @@
       "/destinos/cl",
       "/tours?search=bariloche",
       "/destinos/py"
+    ],
+    "TANGOL_ENABLED+TANGOL_PARTIDOS_ENABLED": [
+      "/destinos/ar/buenos-aires"
     ]
   },
   "flaggedDiscover": {
