@@ -26,6 +26,8 @@ export interface DepsDiario {
   /** REQ-10693: deja el correo en la bandeja de borradores programados (/admin/borradores) y devuelve su id y enlace; la bandeja avisa al PO. */
   borrador?: (c: Correo, p: { proveedorId: string; proveedor: string; tipo: string; enviarEn: string; zonaHoraria?: string; aprobacion?: { contexto: string; idioma: string } }) => Promise<BorradorProgramado>;
   hoy: string; log?: (m: string) => void; contacto?: ContactoCompartido;
+  /** REQ-11251: firma del método de Adri por proveedor (modo «whatsapp»); sin esto, la de Mila. */
+  firma?: (proveedorId: string, idioma: string) => string;
 }
 // REQ-1297: «porPresentar» = los proveedores de la tanda del día cuyo primer correo manda Adri (Mila no lo envía).
 // REQ-1669: «detenidos» = proveedores a los que tocaba escribir y no se escribió, con el motivo.
@@ -54,7 +56,7 @@ async function mandar(p: ProveedorFila, tipo: TipoCorreo, deps: DepsDiario, r: R
   }
   const t = plantilla(tipo, p.idioma, datos);
   const correo = armarCorreo({ para: p.correos.filter((x) => !p.correosInvalidos.map((y) => y.toLowerCase()).includes(x.toLowerCase())), // REQ-1565
-    asunto: rellenar(t.asunto, datos), cuerpo: rellenar(t.cuerpo, datos), idioma: p.idioma, inReplyTo: tipo === "recordatorio" ? p.hiloId ?? undefined : undefined });
+    asunto: rellenar(t.asunto, datos), cuerpo: rellenar(t.cuerpo, datos), idioma: p.idioma, inReplyTo: tipo === "recordatorio" ? p.hiloId ?? undefined : undefined, firma: deps.firma?.(p.id, p.idioma) });
   if (!correo) return false;
   // REQ-10693: nunca directo. Borrador programado al siguiente día hábil a las 5:00 CDMX; el PO recibe el enlace.
   if (!deps.borrador) throw new Error(SIN_BUZON);
