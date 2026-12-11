@@ -122,6 +122,7 @@ export function tripToFicha(i: TripInput): FichaModel {
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }
       : { kind: "none", title: meetingTitle },
     meetingText, // REQ-11086
+    hotelPickup: r.hotelPickup === true || r.hotelPickup === 1 ? true : r.hotelPickup === false || r.hotelPickup === 0 ? false : null, // REQ-10908
     price: typeof r.priceFrom === "number" && r.priceFrom > 0 ? { amount: r.priceFrom, currency: r.currency, per: "person" } : null,
     options: options.length > 1 ? options : [],
     addons: tripAddons(r.extras, { currency: r.currency, texts: i.texts.extras }), // REQ-11169 (se ven solo con FICHA_ADDONS_ENABLED)
