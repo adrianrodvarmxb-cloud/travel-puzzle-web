@@ -81,3 +81,64 @@ describe("entradas pedidas partido por partido", () => {
     expect(formatDiagnosticoPartidos(rep)).toContain("entradas pedidas aparte: 2 (fallidas 1) · ciudades sin resolver: Atlantis");
   });
 });
+
+describe("ciudad del partido en código", () => {
+  it("REQ-11172: «BUE» se resuelve con el destino del estadio (por EstId) y la ficha lleva la URL de la ciudad", async () => {
+    const lista = parsePartidos([partido(7, { Ciudad: "BUE", EstId: 4 })]);
+    const r = repo();
+    const rep = await runPartidosStep({
+      api: { getAvailableGamesAndTickets: async () => lista, getEstadios: async () => ({ invalidos: 1, items: [
+        { EstId: 2, EstCodCiudad: "XYZ", EstDestino: "Atlantis", EstLocalidad: "Atlantis", EstPais: "Nada" },
+        { EstId: 4, EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "La Boca", EstPais: "Argentina" },
+      ] }) },
+      repo: r, ciudadesConTangol: new Set([3435910]), now, ensayo: false,
+    });
+    expect(rep.conteo).toMatchObject({ escritos: 1, "sin-ciudad": 0 });
+    expect(r.upsertTours.mock.calls[0][0][0].translations[0].url).toBe("/destinos/ar/buenos-aires");
+    expect(rep.estadios).toEqual({ recibidos: 2, invalidos: 1, fallo: false });
+  });
+
+  it("REQ-11172: sin estadios (o si fallan) se sigue con «Ciudad» y el resumen nombra lo que no se resolvió", async () => {
+    const lista = parsePartidos([partido(8, { Ciudad: "BUE", EstId: 4 })]);
+    const rep = await runPartidosStep({
+      api: { getAvailableGamesAndTickets: async () => lista, getEstadios: async () => { throw new Error("502"); } },
+      repo: repo(), ciudadesConTangol: new Set(), now,
+    });
+    expect(rep.conteo).toMatchObject({ "sin-ciudad": 1 });
+    expect(rep.ciudadesSinResolver).toEqual(["BUE"]);
+    expect(rep.estadios).toEqual({ recibidos: 0, invalidos: 0, fallo: true });
+    expect(formatDiagnosticoPartidos(rep)).toContain("estadios: falló");
+  });
+
+  it("REQ-11172: si los estadios fallan, al escribir no se oculta nada (un partido en código no desaparece por un 502)", async () => {
+    const lista = parsePartidos([partido(8, { Ciudad: "BUE", EstId: 4 }), partido(9)]);
+    const r = repo();
+    const rep = await runPartidosStep({
+      api: { getAvailableGamesAndTickets: async () => lista, getEstadios: async () => { throw new Error("502"); } },
+      repo: r, ciudadesConTangol: new Set([3435910]), now, ensayo: false,
+    });
+    expect(rep.conteo).toMatchObject({ escritos: 1, "sin-ciudad": 1 });
+    expect(r.upsertTours).toHaveBeenCalledTimes(1);
+    expect(rep.ocultarSql).toBeNull();
+  });
+
+  it("REQ-11172: con estadios incompletos, el partido «sin-ciudad» no se oculta (queda como estaba)", async () => {
+    const lista = parsePartidos([partido(8, { Ciudad: "XYZ", EstId: 77 }), partido(9)]);
+    const rep = await runPartidosStep({
+      api: { getAvailableGamesAndTickets: async () => lista, getEstadios: async () => ({ items: [{ EstId: 4, EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "La Boca", EstPais: "AR" }], invalidos: 0 }) },
+      repo: repo(), ciudadesConTangol: new Set([3435910]), now, ensayo: false,
+    });
+    expect(rep.conteo).toMatchObject({ escritos: 1, "sin-ciudad": 1 });
+    expect(rep.ocultarSql).toContain("NOT IN (8, 9)");
+  });
+
+  it("REQ-11172: una lista de estadios vacía o toda inválida cuenta como falla y tampoco oculta nada", async () => {
+    const lista = parsePartidos([partido(8, { Ciudad: "BUE", EstId: 4 }), partido(9)]);
+    const rep = await runPartidosStep({
+      api: { getAvailableGamesAndTickets: async () => lista, getEstadios: async () => ({ items: [], invalidos: 3 }) },
+      repo: repo(), ciudadesConTangol: new Set([3435910]), now, ensayo: false,
+    });
+    expect(rep.estadios).toEqual({ recibidos: 0, invalidos: 3, fallo: true });
+    expect(rep.ocultarSql).toBeNull();
+  });
+});

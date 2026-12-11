@@ -36,6 +36,10 @@ const OPERATIONS = {
     if (!isCode(p.languageCode) || !isCode(p.currency)) return bad("idioma o moneda");
     return { ok: true, method: "POST", path: "/Tour/GetAvailableGamesAndTickets", body: { LanguageCode: p.languageCode, Currency: p.currency } };
   },
+  // REQ-11172: estadios (la ciudad del partido llega como código, p. ej. «BUE»; el estadio trae su destino y localidad).
+  getEstadios() {
+    return { ok: true, method: "GET", path: "/Tour/GetEstadios" };
+  },
   // REQ-11172: entradas de UN partido (GetAvailableGamesAndTickets solo trae las de algunos; 10-12-2026: 1 de 44).
   getWebPartidosDispo(p) {
     if (!isInt(p.partidoId, 1) || !isCode(p.languageCode) || !isCode(p.currency)) return bad("datos del partido");

@@ -20,7 +20,7 @@ const make = {
 
 describe("REQ-10558: operaciones de reserva en la pasarela de Tangol", () => {
   it("REQ-10558: la lista cerrada suma makeBooking, cancelBooking y getBookingDetails; autenticar sigue prohibido (REQ-11172 suma la lectura de partidos)", () => {
-    expect(TANGOL_OPERATION_NAMES).toEqual(["getCountries", "getDestinations", "getTourList", "getTourDetailsList", "getTourRates", "getAvailableGamesAndTickets", "getWebPartidosDispo", "makeBooking", "cancelBooking", "getBookingDetails"]);
+    expect(TANGOL_OPERATION_NAMES).toEqual(["getCountries", "getDestinations", "getTourList", "getTourDetailsList", "getTourRates", "getAvailableGamesAndTickets", "getEstadios", "getWebPartidosDispo", "makeBooking", "cancelBooking", "getBookingDetails"]);
     expect(TANGOL_BOOKING_OPS).toEqual(["makeBooking", "cancelBooking", "getBookingDetails"]);
     expect(toTangolRequest("authenticate", {}).ok).toBe(false);
   });
