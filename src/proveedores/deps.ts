@@ -2,7 +2,8 @@
 import { MILA_CORREO, MILA_REMITENTE } from "../notifications/lib/remitente-mila"; // REQ-11284
 import { getPrisma } from "@/lib/prisma";
 import { sendEmail } from "@/notifications/resend";
-import { createProveedoresRepo, dbDePrisma } from "./repository";
+import { createProveedoresRepo, dbDePrisma, guardarHiloProveedor } from "./repository";
+import { encabezadosEnvio } from "./lib/hilo"; // REQ-11291
 import { subirDocumento } from "./cpanel";
 import { COPIAS, REMITENTE, type Correo } from "./lib/correo";
 import { createBorradoresRepo } from "./borrador-repo";
@@ -25,8 +26,10 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   const repo = createProveedoresRepo(db);
   const contacto = createContactoRepo(db); // REQ-3430: lista compartida con la revisión cada 6 h
   const enviar = async (c: Correo) => {
-    const id = await sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: MILA_REMITENTE /* REQ-11284: siempre comercial@, aunque el llamador pase otro */, to: c.to[0], subject: c.subject, text: c.text, html: "", cc: c.cc, replyTo: MILA_CORREO, idempotencyKey: c.idempotencyKey, ...(c.inReplyTo && { headers: { "In-Reply-To": c.inReplyTo, References: c.inReplyTo } }) });
-    return `<${id}@resend.dev>`;
+    // REQ-11291: Message-ID propio (antes `<id@resend.dev>`, que no era el real) y References con la cadena del hilo.
+    const { messageId, headers } = encabezadosEnvio(c);
+    await sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: MILA_REMITENTE /* REQ-11284: siempre comercial@, aunque el llamador pase otro */, to: c.to[0], subject: c.subject, text: c.text, html: "", cc: c.cc, replyTo: MILA_CORREO, idempotencyKey: c.idempotencyKey, headers });
+    return messageId;
   };
   const subir = (ruta: string, contenido: Uint8Array, tipo: string) =>
     subirDocumento({ host: env.CPANEL_HOST ?? "", user: env.CPANEL_USER ?? "", token: env.CPANEL_TOKEN ?? "", fetch }, ruta, contenido, tipo);
@@ -53,7 +56,9 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
     : undefined;
   // REQ-11251: en modo «whatsapp», cada correo lleva la firma del método de Adri (él o Claudia, según el proveedor).
   const firma = modoBorradores(env) === "whatsapp" ? firmaSeguimiento : undefined;
-  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma };
+  // REQ-11291: tras enviar un borrador, el hilo del proveedor queda en el Message-ID real (cadena acumulada).
+  const guardarHilo = (proveedorId: string, hilo: string, ahora: string) => guardarHiloProveedor(db, proveedorId, hilo, ahora);
+  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, guardarHilo };
 }
 
 /** REQ-10693: la bandeja de borradores programados; exige la migración 0034 aplicada. */
