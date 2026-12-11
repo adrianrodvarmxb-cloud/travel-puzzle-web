@@ -6,6 +6,8 @@ import {
   fechaLarga,
   fechaPartido,
   lugarDePartido,
+  nombresDeCiudad,
+  parseEstadios,
   ocultarPartidosNoVistosSql,
   parsePartidos,
   partidoToRow,
@@ -125,5 +127,15 @@ describe("partidos de Tangol", () => {
     expect(lugarDePartido("Buenos Aires", cities, new Set())).toBeNull();
     expect(lugarDePartido("cordoba", cities, new Set())).toMatchObject({ cityId: 1 });
     expect(lugarDePartido("", cities, new Set())).toBeNull();
+  });
+});
+
+describe("estadios", () => {
+  it("REQ-11172: nombres de ciudad por EstId o por el código de ciudad del estadio", () => {
+    const est = parseEstadios([{ EstId: 4, EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "La Boca", EstPais: "AR", EstDescripcionEsp: "x" }, { EstId: "mal" }]);
+    expect(est).toHaveLength(1);
+    expect(nombresDeCiudad({ Ciudad: "BUE", EstId: 4 }, est)).toEqual(["BUE", "Buenos Aires", "La Boca"]);
+    expect(nombresDeCiudad({ Ciudad: "bue", EstId: null }, est)).toEqual(["bue", "Buenos Aires", "La Boca"]);
+    expect(nombresDeCiudad({ Ciudad: "Lima", EstId: 99 }, est)).toEqual(["Lima"]);
   });
 });

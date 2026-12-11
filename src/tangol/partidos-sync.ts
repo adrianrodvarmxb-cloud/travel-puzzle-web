@@ -11,7 +11,7 @@
  */
 import type { TranslationRow } from "@/catalog/lib/tour-rows";
 import type { ExistingCity } from "./lib/cities";
-import { diagnosticoEntradas, lugarDePartido, type PartidoDispo, ocultarPartidosNoVistosSql, planPartidos, type Partido, type PartidosPlan, type RevisionCrudo } from "./lib/partidos";
+import { diagnosticoEntradas, lugarDePartido, nombresDeCiudad, type Estadio, type PartidoDispo, ocultarPartidosNoVistosSql, planPartidos, type Partido, type PartidosPlan, type RevisionCrudo } from "./lib/partidos";
 import { ownCityPath } from "./lib/sync-plan";
 import type { TangolTourRow } from "./lib/tour-rows";
 
@@ -19,6 +19,8 @@ export interface PartidosApi {
   getAvailableGamesAndTickets(p: { languageCode: string; currency: string }): Promise<{ items: Partido[]; discarded: number; revision?: RevisionCrudo }>;
   /** REQ-11172: entradas de un partido; la lista general solo trae las de algunos (10-12-2026: 1 de 44). */
   getWebPartidosDispo?(p: { partidoId: number; languageCode: string; currency: string }): Promise<PartidoDispo[]>;
+  /** REQ-11172: estadios, para ubicar el partido cuando su ciudad llega como código («BUE»). */
+  getEstadios?(): Promise<Estadio[]>;
 }
 
 export interface PartidosRepo {
@@ -88,11 +90,23 @@ export async function runPartidosStep(deps: PartidosSyncDeps): Promise<PartidosS
     }
   }
 
+  // REQ-11172: con los estadios, la ciudad en código se resuelve por el destino o la localidad del estadio. Si fallan, se sigue con `Ciudad`.
+  let estadios: Estadio[] = [];
+  if (api.getEstadios) {
+    try { estadios = await api.getEstadios(); } catch { estadios = []; }
+  }
   const cities = await repo.existingCities();
+  const lugar = (p: Partido) => {
+    for (const nombre of nombresDeCiudad(p, estadios)) {
+      const c = lugarDePartido(nombre, cities, ciudadesConTangol);
+      if (c) return c;
+    }
+    return null;
+  };
   const plan = planPartidos(lista.items, {
-    place: (p) => lugarDePartido(p.Ciudad, cities, ciudadesConTangol),
+    place: lugar,
     url: (p) => {
-      const c = lugarDePartido(p.Ciudad, cities, ciudadesConTangol);
+      const c = lugar(p);
       return c ? ownCityPath(c) : "/tours";
     },
     seenAt: now,
@@ -104,7 +118,7 @@ export async function runPartidosStep(deps: PartidosSyncDeps): Promise<PartidosS
   const report: PartidosSyncReport = {
     ...base, invalidos: lista.discarded, conteo: plan.conteo, descartados: plan.descartados.slice(0, 20), monedas,
     revision: lista.revision ?? null, diagnostico: diagnosticoEntradas(lista.items), entradasAparte,
-    ciudadesSinResolver: [...new Set(lista.items.filter((p) => plan.descartados.some((d) => d.id === p.Id && d.reason === "sin-ciudad")).map((p) => p.Ciudad ?? "(vacía)"))],
+    ciudadesSinResolver: [...new Set(lista.items.filter((p) => plan.descartados.some((d) => d.id === p.Id && d.reason === "sin-ciudad")).map((p) => nombresDeCiudad(p, estadios).join(" / ") || "(vacía)"))],
   };
   if (ensayo || lista.items.length === 0) return report;
 

@@ -81,3 +81,26 @@ describe("entradas pedidas partido por partido", () => {
     expect(formatDiagnosticoPartidos(rep)).toContain("entradas pedidas aparte: 2 (fallidas 1) · ciudades sin resolver: Atlantis");
   });
 });
+
+describe("ciudad del partido en código", () => {
+  it("REQ-11172: «BUE» se resuelve con el destino del estadio (por EstId) y la ficha lleva la URL de la ciudad", async () => {
+    const lista = parsePartidos([partido(7, { Ciudad: "BUE", EstId: 4 })]);
+    const r = repo();
+    const rep = await runPartidosStep({
+      api: { getAvailableGamesAndTickets: async () => lista, getEstadios: async () => [{ EstId: 4, EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "La Boca", EstPais: "Argentina" }] },
+      repo: r, ciudadesConTangol: new Set([3435910]), now, ensayo: false,
+    });
+    expect(rep.conteo).toMatchObject({ escritos: 1, "sin-ciudad": 0 });
+    expect(r.upsertTours.mock.calls[0][0][0].translations[0].url).toBe("/destinos/ar/buenos-aires");
+  });
+
+  it("REQ-11172: sin estadios (o si fallan) se sigue con «Ciudad» y el resumen nombra lo que no se resolvió", async () => {
+    const lista = parsePartidos([partido(8, { Ciudad: "BUE", EstId: 4 })]);
+    const rep = await runPartidosStep({
+      api: { getAvailableGamesAndTickets: async () => lista, getEstadios: async () => { throw new Error("502"); } },
+      repo: repo(), ciudadesConTangol: new Set(), now,
+    });
+    expect(rep.conteo).toMatchObject({ "sin-ciudad": 1 });
+    expect(rep.ciudadesSinResolver).toEqual(["BUE"]);
+  });
+});

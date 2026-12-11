@@ -71,6 +71,7 @@ export const webPartidoSchema = z.object({
   Estadio: str,
   KickOffTime: str,
   Competencia: str,
+  EstId: int,
   EquiLocal: str,
   EquiVisitante: str,
   HorasCancelacion: int,
@@ -90,6 +91,37 @@ export function listaDePartidos(body: unknown): unknown[] {
     for (const v of Object.values(body as Record<string, unknown>)) if (Array.isArray(v)) return v;
   }
   return [];
+}
+
+/** REQ-11172: estadio de Tangol; solo lo que sirve para ubicar el partido (la ciudad del partido llega como código, «BUE»). */
+export const estadioSchema = z.object({
+  EstId: z.number().int().positive(),
+  EstCodCiudad: str,
+  EstDestino: str,
+  EstLocalidad: str,
+  EstPais: str,
+});
+export type Estadio = z.output<typeof estadioSchema>;
+
+// REQ-11172
+export function parseEstadios(body: unknown): Estadio[] {
+  const out: Estadio[] = [];
+  for (const e of listaDePartidos(body)) {
+    const r = estadioSchema.safeParse(e);
+    if (r.success) out.push(r.data);
+  }
+  return out;
+}
+
+/**
+ * Nombres con que se busca la ciudad del partido: su `Ciudad` y, del estadio (por `EstId`, o por el mismo código de
+ * ciudad), el destino y la localidad. Así «BUE» se resuelve con «Buenos Aires» del estadio sin adivinar códigos.
+ */
+// REQ-11172
+export function nombresDeCiudad(p: Pick<Partido, "Ciudad" | "EstId">, estadios: readonly Estadio[]): string[] {
+  const codigo = (p.Ciudad ?? "").trim().toUpperCase();
+  const est = estadios.find((e) => p.EstId !== null && e.EstId === p.EstId) ?? estadios.find((e) => codigo && (e.EstCodCiudad ?? "").trim().toUpperCase() === codigo);
+  return [...new Set([p.Ciudad, est?.EstDestino, est?.EstLocalidad].map((x) => (x ?? "").trim()).filter(Boolean))];
 }
 
 /** REQ-11172: respuesta de `GetWebPartidosDispo` (entradas de un partido). REQ-3404: sin Neto ni Comision. */
