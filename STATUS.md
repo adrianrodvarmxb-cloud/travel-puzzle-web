@@ -6,6 +6,12 @@ Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación
 |---|---|---|---|---|---|
 | REQ-11232 | Publicación diaria garantizada: reintentos + guardia sin Claude + reserva | NUEVO (PO 11-12) | `src/ops/lib/guardia-publicacion.ts`, `src/scripts/guardia-publicacion.ts`, `.github/workflows/guardia-publicacion.yml`, `.github/workflows/reserva-contenido.yml`, `guias-ciudad.yml`, `blog-diario.yml` | `src/ops/lib/guardia-publicacion.test.ts`, `src/ops/guardia-workflows.test.ts` | CUMPLIDO en código |
 
+Actualizado: 11 dic 2026, 07:10 UTC (11 dic 01:10 CDMX): hilo «Poner primero las experiencias con costo». **REQ-11218:** en todas las listas (/tours, búsqueda, autocompletado, carruseles del inicio, «Otras experiencias» y búsqueda de Mila) primero lo con costo, luego FREETOUR con costo y al final los free tours, en toda la lista y no solo por ciudad. **REQ-11219:** prompts del blog y de guías destacan primero experiencias con costo.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11218 | Con costo primero y free tours al final en todas las listas | NUEVO | `src/tours/lib/orden-origen.ts`, `src/catalog/lib/query.ts`, `src/search/lib/suggest.ts`, `src/home/lib/carousel-pages.ts`, `src/ficha/lib/cross-sell-view.ts`, `src/agente/lib/catalogo.ts` | `orden-costo.test.ts`, `query-orden-origen.test.ts`, `suggest-orden-origen.test.ts`, `carousel-costo.test.ts`, `load.test.ts`, `otras-costo.test.ts`, `buscar-costo.test.ts` | CUMPLIDO en código |
+| REQ-11219 | Blog y guías destacan primero experiencias con costo | NUEVO | `docs/blog/agente-diario.md`, `docs/guias/agente-guias.md` | `agente-guias-costo-doc.test.ts` | CUMPLIDO en doc |
 Actualizado: 11 dic 2026, 14:45 UTC (08:45 CDMX): constructora (Fable). **REQ-11163 (ola 10), escritura condicionada del carrito en servidor:** dos peticiones a la vez ya no se pisan (`src/cart/repository.ts`, `src/cart/carrito.ts`, adaptador D1 de la ruta con `meta.changes`). La 0038 ya está en D1 (corrida 48761948127). Requisito previo para encender CART_ADD_ENABLED.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

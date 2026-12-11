@@ -43,7 +43,7 @@ Te devuelve `hoy`, `toca` (`pago`, `free` o `ninguno`), `motivo`, `clusterSugeri
    - su término objetivo no choca con `terminosUsados` ni con los pendientes del calendario. Si coincide con un ID pendiente, usa ese ID: pon `tema.clusterId` con el ID y deja `tema.tipo: "trending"`.
 2. **Si no hay trending**, usa `clusterSugerido`. El `targetTerm` es exactamente su `term`, y `pillar` y `mix` son los suyos.
 3. Fuentes, en este orden: gobiernos, embajadas y consulados (sre.gob.mx, europa.eu, gob.pe…), oficinas oficiales de turismo, UNESCO, operadores oficiales de transporte o monumentos, y medios reconocidos. Lee cada página y anota: URL, título, fecha de publicación y el dato exacto. Si una fuente contradice a otra, cita la oficial y menciona la diferencia; si no hay fuente oficial, no afirmes el dato.
-4. **Catálogo:** abre la página de ciudad del clúster (`https://travelpuzzle.com.mx/destinos/{pais}/{ciudad}`) y 1 a 3 fichas reales. Toma solo:
+4. **Catálogo:** abre la página de ciudad del clúster (`https://travelpuzzle.com.mx/destinos/{pais}/{ciudad}`) y 1 a 3 fichas reales. **Experiencias con costo primero (REQ-11219, PO 11-12-2026: «que las guías y el blog siempre den prioridad también a las experiencias con costo»):** las fichas que destacas y enlazas son primero experiencias con costo (las que la página de ciudad muestra arriba, que no son free tours); un free tour solo entra después de ellas, o si la ciudad no tiene ninguna con costo. En el texto y en la tabla, las experiencias con costo van antes que los free tours. Toma solo:
    - los tipos de experiencia (Caminata, Visita guiada, Excursión de un día, Autoguiado…);
    - los títulos de las fichas, escritos entre «»;
    - las duraciones;
