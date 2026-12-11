@@ -23,6 +23,11 @@ import { pieceDay } from '@/cart/lib/piece';
 import { loadFx, siteVisibility } from '@/trips/public-load';
 import { coveredRequestEntries, nearbyExperiences } from '@/companions/lib/nearby';
 import { loadNearbyCandidates, loadOriginPoint, type NearbyDb } from '@/companions/nearby-load';
+import { loadCarouselPageCards } from '@/home/carousel-load'; // REQ-11142
+import { emptyStateCarousel } from '@/cart/lib/empty-carousel';
+import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen';
+import { CardRail } from '@/components/tours/CardRail';
+import { ExperienceCard } from '@/components/tours/ExperienceCard';
 
 export const dynamic = 'force-dynamic';
 /** Con la bandera apagada no se publica ni el título: la 404 queda igual que cualquier otra. */
@@ -100,6 +105,8 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
         firstByFormat: taxonomyCartEnabled(env),
     });
     const footer = { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials };
+    // REQ-11142: sin reserva, carrusel con la mezcla 60 % pago / 40 % free (inventario y caché de «Los más elegidos»).
+    const suggestions = model.piece ? [] : emptyStateCarousel(await loadCarouselPageCards({ c: 'elegidos', p: 1, lang: 'es' }).then((r) => r.cards).catch(() => []), 10, { orden: isOrdenNoFreetourPrimero(env) }); // REQ-11145
 
     return (
         <div className="min-h-screen bg-background">
@@ -129,6 +136,15 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 Ver experiencias {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
                             </Link>
                         </>
+                    )}
+                    {suggestions.length > 0 && (
+                        <SectionBoundary name="carrusel-arma-tu-viaje-vacio">
+                            <div className="mt-10">
+                                <CardRail label="Experiencias para empezar tu viaje">
+                                    {suggestions.map((c) => <ExperienceCard key={c.key} card={c} />)}
+                                </CardRail>
+                            </div>
+                        </SectionBoundary>
                     )}
                 </section>
             </main>
