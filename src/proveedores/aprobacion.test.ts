@@ -93,3 +93,28 @@ describe("REQ-11156: la revisión diaria le pasa a la bandeja lo que revisó", (
     expect(recibidos[0].aprobacion?.contexto).toMatch(/• Falta para el alta \(\d+\): /);
   });
 });
+
+describe("REQ-11251: el «sí» no manda lo que rompe el método", () => {
+  it("REQ-11251: un borrador con decisión pendiente o con netos no sale con «sí»; el aviso lo dice y no ofrece «sí»", async () => {
+    const m = memoria(); const avisos: string[] = []; const enviados: Correo[] = [];
+    const deps = { repo: m.repo, enviar: async (c: Correo) => { enviados.push(c); return "<m>"; }, hoy: HOY, siteUrl: "https://s", modo: "whatsapp" as const,
+      nuevoId: () => "aaaaaa00-0000", avisarPO: async (_a: string, t: string) => { avisos.push(t); } };
+    await dejarBorrador({ ...CORREO, text: "Hola, confirmen sus net rates. [DECISIÓN PENDIENTE DEL PO: fecha]" }, P, deps);
+    expect(avisos[0]).toContain("No se puede aprobar todavía: tiene una decisión tuya pendiente; menciona netos, comisión o markup.");
+    expect(avisos[0]).not.toContain("Responde «sí");
+    expect(await aprobarPorWhatsApp("sí B-AAAAAA", deps, CORREO.from)).toEqual({ ok: false, respuesta: "No lo mando: tiene una decisión tuya pendiente; menciona netos, comisión o markup. Edítalo en el panel y vuelve a decirme." });
+    expect(enviados).toEqual([]);
+    expect(m.filas[0].estado).toBe("programado");
+  });
+  it("REQ-11251: la revisión diaria usa la firma del método cuando se la pasan (si no, la de Mila)", async () => {
+    const p = { id: "fantastica-china", nombre: "Fantástica China", tipo: "dmc", idioma: "es", publicado: true, bloqueado: false, contacto: "Zhou Fan", correos: ["z@fc.cn"], dominios: [], destinos: "", integracion: "desconocida",
+      cobro: "desconocido", tiempoRespuesta: "", correosInvalidos: [], zonaHoraria: "Asia/Shanghai", checklist: [], bloqueos: {}, ultimoAsunto: "Travel Puzzle · FC", hiloId: "<h@x>", notas: "",
+      etapa: "contactado", recordatorios: 0, ultimoNuestro: "2026-11-02T10:00:00Z" } as unknown as ProveedorFila;
+    const repo = { todos: async () => [{ ...p }], guardarEstado: async () => {}, registrarMensaje: async () => {} } as unknown as ProveedoresRepo;
+    const textos: string[] = [];
+    const { firmaSeguimiento } = await import("./lib/metodo-seguimiento");
+    await revisionDiaria({ repo, hoy: "2026-11-09T15:00:00Z", firma: firmaSeguimiento, borrador: async (c, x) => { textos.push(c.text); return { id: "b1", enlace: "e", enviarEn: x.enviarEn }; } });
+    expect(textos[0]).toContain("Claudia Rodríguez");
+    expect(textos[0]).not.toContain("Mila\nDel equipo");
+  });
+});
