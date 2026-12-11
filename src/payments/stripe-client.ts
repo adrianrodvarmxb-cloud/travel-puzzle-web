@@ -44,5 +44,11 @@ export function createStripeClient({ secretKey, fetch }: { secretKey: string; fe
       if (typeof r.id !== "string") throw new Error("Stripe: reembolso sin id");
       return { id: r.id };
     },
+    // REQ-11193: reembolso parcial o total (el % de la política del proveedor, con el OK del PO).
+    async refundAmount(paymentIntent: string, amountCentavos: number, idempotencyKey: string): Promise<{ id: string }> {
+      const r = await post("/refunds", { payment_intent: paymentIntent, amount: String(amountCentavos) }, idempotencyKey);
+      if (typeof r.id !== "string") throw new Error("Stripe: reembolso sin id");
+      return { id: r.id };
+    },
   };
 }

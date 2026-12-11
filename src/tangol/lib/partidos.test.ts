@@ -6,6 +6,8 @@ import {
   fechaLarga,
   fechaPartido,
   lugarDePartido,
+  nombresDeCiudad,
+  parseEstadios,
   ocultarPartidosNoVistosSql,
   parsePartidos,
   partidoToRow,
@@ -125,5 +127,53 @@ describe("partidos de Tangol", () => {
     expect(lugarDePartido("Buenos Aires", cities, new Set())).toBeNull();
     expect(lugarDePartido("cordoba", cities, new Set())).toMatchObject({ cityId: 1 });
     expect(lugarDePartido("", cities, new Set())).toBeNull();
+  });
+});
+
+describe("estadios", () => {
+  it("REQ-11172: nombres de ciudad por EstId o por el código de ciudad del estadio", () => {
+    const { items: est, invalidos } = parseEstadios([{ EstId: 4, EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "La Boca", EstPais: "AR", EstDescripcionEsp: "x" }, { EstId: "mal" }]);
+    expect(est).toHaveLength(1);
+    expect(invalidos).toBe(1);
+    expect(nombresDeCiudad({ Ciudad: "BUE", EstId: 4 }, est)).toEqual(["BUE", "Buenos Aires", "La Boca"]);
+    expect(nombresDeCiudad({ Ciudad: "Lima", EstId: 99 }, est)).toEqual(["Lima"]);
+  });
+
+  it("REQ-11172: EstId que llega como texto también se reconoce", () => {
+    const { items } = parseEstadios({ Estadios: [{ EstId: "4", EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "La Boca", EstPais: "AR" }] });
+    expect(items[0].EstId).toBe(4);
+  });
+
+  it("REQ-11172: por EstId elige su estadio aunque otro comparta el código de ciudad", () => {
+    const { items } = parseEstadios([
+      { EstId: 1, EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "Núñez", EstPais: "AR" },
+      { EstId: 4, EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "La Boca", EstPais: "AR" },
+    ]);
+    expect(nombresDeCiudad({ Ciudad: "BUE", EstId: 4 }, items)).toEqual(["BUE", "Buenos Aires", "La Boca"]);
+  });
+
+  it("REQ-11172: sin EstId, por código de ciudad solo se usa el destino (la localidad es de un estadio cualquiera)", () => {
+    const { items } = parseEstadios([
+      { EstId: 1, EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "Núñez", EstPais: "AR" },
+      { EstId: 4, EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "La Boca", EstPais: "AR" },
+    ]);
+    expect(nombresDeCiudad({ Ciudad: "bue", EstId: null }, items)).toEqual(["bue", "Buenos Aires"]);
+  });
+
+  it("REQ-11172: si el EstId no está o su estadio no trae destino ni localidad, se usan los del código", () => {
+    const { items } = parseEstadios([
+      { EstId: 1, EstCodCiudad: "BUE", EstDestino: null, EstLocalidad: null, EstPais: "AR" },
+      { EstId: 4, EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "La Boca", EstPais: "AR" },
+    ]);
+    expect(nombresDeCiudad({ Ciudad: "BUE", EstId: 1 }, items)).toEqual(["BUE", "Buenos Aires"]);
+    expect(nombresDeCiudad({ Ciudad: "BUE", EstId: 99 }, items)).toEqual(["BUE", "Buenos Aires"]);
+  });
+
+  it("REQ-11172: sin EstId, se prueban los destinos de todos los estadios con ese código", () => {
+    const { items } = parseEstadios([
+      { EstId: 1, EstCodCiudad: "BUE", EstDestino: "CABA", EstLocalidad: "Núñez", EstPais: "AR" },
+      { EstId: 4, EstCodCiudad: "BUE", EstDestino: "Buenos Aires", EstLocalidad: "La Boca", EstPais: "AR" },
+    ]);
+    expect(nombresDeCiudad({ Ciudad: "BUE", EstId: null }, items)).toEqual(["BUE", "CABA", "Buenos Aires"]);
   });
 });

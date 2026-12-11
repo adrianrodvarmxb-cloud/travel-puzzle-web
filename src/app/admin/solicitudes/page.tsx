@@ -7,6 +7,8 @@ import { PaymentLinkControl, PaymentList, HoldControl } from '@/components/admin
 import { isHoldEnabled } from '@/payments/lib/hold';
 import { stripeEnabled, listPayments } from '@/payments/deps';
 import { formatMXN } from '@/payments/lib/email';
+import { RefundControl } from '@/components/admin/RefundControl';
+import { gestionEncendida } from '@/agente/lib/cliente';
 
 /** Panel de solicitudes de cotización (gate M). */
 export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ estado?: string }> }) {
@@ -50,6 +52,8 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                                         {isHoldEnabled(process.env.STRIPE_HOLD_ENABLED) && mine.some((p) => p.status === 'held') && (
                                             <HoldControl id={r.id} amountText={formatMXN(mine.find((p) => p.status === 'held')!.amountCentavos)} />
                                         )}
+                                        {/* REQ-11207: el PO aprueba aquí el reembolso que Mila dejó pendiente. */}
+                                        {gestionEncendida(process.env as Record<string, string | undefined>) && r.status !== 'closed' && mine.some((p) => p.status === 'paid') && <RefundControl id={r.id} />}
                                         {r.status !== 'paid' && r.status !== 'closed' && (
                                             <PaymentLinkControl id={r.id} hasPending={mine.some((p) => p.status === 'pending')} defaultAmount={r.estimate} defaultCurrency={r.currency} />
                                         )}

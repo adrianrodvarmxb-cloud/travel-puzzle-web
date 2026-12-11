@@ -71,6 +71,9 @@ const MENTIONS_FREETOUR = { test: (s: string) => mentionsPlatform(s) };
  * REQ-524: nombre del proveedor u operador real del dato. «FREETOUR» / «freetour.com» nunca llega al cliente
  * (regla dura del PO): si el nombre lo menciona o viene vacío, el espacio queda vacío (null), sin inventar.
  */
+/** REQ-11188: ¿la tarjeta nombra al operador de un proveedor no FREETOUR? false por decisión del PO (11-12-2026). */
+export const CARD_NAMES_OPERATOR = false;
+
 export function cardProvider(name: string | null | undefined): string | null {
   const n = (name ?? "").trim();
   return n && !MENTIONS_FREETOUR.test(n) ? n : null;
@@ -169,8 +172,9 @@ export function experienceCard(i: CardInput, lang: string): ExperienceCardModel 
     meta: [i.city?.trim(), i.duration?.trim()].filter(Boolean).join(" · "),
     description: i.description?.trim() ? i.description.trim() : null,
     rating: value && reviews > 0 ? { value, count: c.reviews(formatCount(reviews, cardLang(lang))) } : null,
-    // REQ-11118: proveedor no FREETOUR → «Operado por {operador}»; FREETOUR como siempre (nunca se nombra).
-    provider: (i.operated ?? isNonFreetour({ providerId: i.providerId })) ? operatedByLabel(i.provider, lang) : cardProvider(i.provider),
+    // REQ-11188 (reemplaza a REQ-11118 en la tarjeta): proveedor no FREETOUR → la tarjeta no nombra al operador (va en la
+    // ficha, REQ-11189); FREETOUR como siempre. Reversible con CARD_NAMES_OPERATOR.
+    provider: (i.operated ?? isNonFreetour({ providerId: i.providerId })) ? (CARD_NAMES_OPERATOR ? operatedByLabel(i.provider, lang) : null) : cardProvider(i.provider),
     price: i.price,
     freeCancel: i.freeCancel ? c.freeCancel : null, // REQ-11140
   };

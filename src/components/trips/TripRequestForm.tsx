@@ -84,11 +84,12 @@ export function TripRequestForm(p: Props) {
     }
 
     const counter = (key: 'adults' | 'children' | 'infants', min: number) => (
-        <div>
+        // REQ-10641: el contador va dentro de su <label> para que el lector de pantalla lo anuncie (mismo aspecto).
+        <label className="block">
             <span className={label}>{c[key]}</span>
             <input type="number" min={min} max={99} value={pax[key]} className={field}
                 onChange={(e) => { const n = Math.max(min, Number(e.target.value) || 0); if (key === 'children') setChildren(n); else setPax({ ...pax, [key]: n }); }} />
-        </div>
+        </label>
     );
 
     return (
