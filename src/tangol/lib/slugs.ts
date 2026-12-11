@@ -7,13 +7,15 @@ import { slugStatements } from "@/catalog/lib/sql";
 
 export const TANGOL_PROVIDER = "tangol";
 
-export interface TourSinSlug { id: string; externalId: number; titleEs: string | null; titleEn: string | null }
-export interface SlugFaltante { externalId: number; slug: string; sql: string; params: unknown[] }
+/** `providerId` viene del export (tangol o tangol-partidos, REQ-11172); sin él, tangol. */
+export interface TourSinSlug { id: string; providerId?: string | null; externalId: number; titleEs: string | null; titleEn: string | null }
+export interface SlugFaltante { providerId: string; externalId: number; slug: string; sql: string; params: unknown[] }
 
-// REQ-10509
+// REQ-10509, REQ-11172: cada slug se escribe con el proveedor de su tour.
 export function slugsFaltantes(existentes: readonly ExistingTour[], sinSlug: readonly TourSinSlug[]): SlugFaltante[] {
-  const incoming = sinSlug.map((t) => ({ providerId: TANGOL_PROVIDER, externalId: t.externalId, id: t.id, title: (t.titleEs?.trim() || t.titleEn?.trim() || "") }));
-  const porClave = new Map(sinSlug.map((t) => [`${TANGOL_PROVIDER}:${t.externalId}`, t.externalId]));
-  const nuevos = assignTourSlugs(existentes, incoming).flatMap((a) => (a.slug && a.source !== "kept" ? [{ externalId: porClave.get(a.key)!, slug: a.slug }] : []));
-  return nuevos.map((n) => ({ ...n, ...slugStatements([n], TANGOL_PROVIDER)[0] }));
+  const prov = (t: TourSinSlug) => t.providerId?.trim() || TANGOL_PROVIDER;
+  const incoming = sinSlug.map((t) => ({ providerId: prov(t), externalId: t.externalId, id: t.id, title: (t.titleEs?.trim() || t.titleEn?.trim() || "") }));
+  const porClave = new Map(sinSlug.map((t) => [`${prov(t)}:${t.externalId}`, { providerId: prov(t), externalId: t.externalId }]));
+  const nuevos = assignTourSlugs(existentes, incoming).flatMap((a) => (a.slug && a.source !== "kept" ? [{ ...porClave.get(a.key)!, slug: a.slug }] : []));
+  return nuevos.map((n) => ({ ...n, ...slugStatements([{ externalId: n.externalId, slug: n.slug }], n.providerId)[0] }));
 }
