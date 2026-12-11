@@ -12,10 +12,11 @@ describe("REQ-11118: «Operado por {operador}» en tarjetas y fichas de proveedo
     expect(operatedByLabel("  ", "es")).toBeNull();
     expect(operatedByLabel("FREETOUR.com", "es")).toBeNull();
   });
-  it("REQ-11118: tarjeta de un tour no FREETOUR dice «Operado por …» (es) / «Operated by …» (en)", () => {
-    expect(card({ providerId: "tangol", provider: "Tangol Tours" }).provider).toBe("Operado por Tangol Tours");
-    expect(card({ providerId: "tangol", provider: "Tangol Tours" }, "en").provider).toBe("Operated by Tangol Tours");
-    expect(card({ operated: true, provider: "Big Bus" }).provider).toBe("Operado por Big Bus");
+  // REQ-11188 reemplaza a REQ-11118 en la tarjeta (PO, 11-12-2026): la tarjeta de un tour no FREETOUR ya no nombra al operador.
+  it("REQ-11188: la tarjeta de un tour no FREETOUR no nombra al operador (es/en)", () => {
+    expect(card({ providerId: "tangol", provider: "Tangol Tours" }).provider).toBeNull();
+    expect(card({ providerId: "tangol", provider: "Tangol Tours" }, "en").provider).toBeNull();
+    expect(card({ operated: true, provider: "Big Bus" }).provider).toBeNull();
   });
   it("REQ-11118: la tarjeta de FREETOUR no cambia: sin «Operado por» y FREETOUR nunca se nombra", () => {
     expect(card({ providerId: "freetour", provider: "Ana" }).provider).toBe("Ana");

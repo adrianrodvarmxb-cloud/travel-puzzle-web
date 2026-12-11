@@ -20,6 +20,7 @@ describe("REQ-11103: plantilla única de FREETOUR en producción", () => {
   });
   it("REQ-11103: la promoción de FREETOUR sigue apagada (pedido de arranque, condición 2)", () => {
     expect(valor("FREETOUR_POSTTOUR_PROMO_ENABLED")).toBe("false");
-    expect(valor("FREETOUR_CHATBOT_ENABLED")).toBe("false");
+    // REQ-11205: el chatbot (Mila) se enciende por decisión del PO del 10-12-2026; la promoción post-tour sigue apagada.
+    expect(valor("FREETOUR_CHATBOT_ENABLED")).toBe("true");
   });
 });
