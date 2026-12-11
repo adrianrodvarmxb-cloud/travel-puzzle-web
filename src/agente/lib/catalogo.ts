@@ -4,6 +4,7 @@
 // G3 C (liga a la ficha con fecha y personas ya puestas; se reserva y paga en el sitio).
 
 import { tourPath } from "@/destinations/lib/routes";
+import { prioridadCosto } from "@/tours/lib/orden-origen"; // REQ-11218
 
 /** REQ-148: proveedor bloqueado. Un bot no vende tours de FREETOUR sin su autorización escrita (B3). */
 export const FREETOUR = "freetour";
@@ -84,6 +85,9 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 const VACIAS = new Set("a al algo alguna alguno con de del el en es hay hola la las lo los me mi para por que quiero quisiera tienen tour tours un una unos viaje viajes y ir buenas buenos dias tardes noches gracias info informacion".split(" "));
 const palabras = (s: string) => norm(s).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 3 && !VACIAS.has(w));
 
+// REQ-11218: un free tour de FREETOUR trae en `price` el texto «Free tour: …» (REQ-11179); el resto, su precio.
+const costoDe = (v: ViajeAgente) => ({ providerId: proveedorDe(v), kind: v.proveedor ? "tour" : "own", free: (v.price ?? "").startsWith("Free tour"), price: v.price ? 1 : 0 });
+
 // REQ-149: los 5 viajes que mejor coinciden, solo de proveedores encendidos y nunca de FREETOUR.
 export function buscarViajes(viajes: ViajeAgente[], { q, proveedores, limite = 5, freetour = false }: { q: string; proveedores: string[]; limite?: number; freetour?: boolean }): ViajeAgente[] {
   const permitidos = new Set(proveedores.filter((p) => freetour || p !== FREETOUR)); // REQ-11179
@@ -98,7 +102,9 @@ export function buscarViajes(viajes: ViajeAgente[], { q, proveedores, limite = 5
     .filter((v) => permitidos.has(proveedorDe(v)))
     .map((v) => ({ v, s: puntua(v) }))
     .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s)
+    // REQ-11218 (PO, 11-12-2026): primero lo con costo de otros proveedores y los viajes, luego FREETOUR con costo y al
+    // final los free tours; dentro de cada nivel, la mejor coincidencia primero.
+    .sort((a, b) => prioridadCosto(costoDe(a.v)) - prioridadCosto(costoDe(b.v)) || b.s - a.s)
     .slice(0, Math.max(1, Math.min(limite, 5)))
     .map((x) => x.v);
 }

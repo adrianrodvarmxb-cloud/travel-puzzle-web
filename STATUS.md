@@ -1,5 +1,12 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 07:10 UTC (11 dic 01:10 CDMX): hilo «Poner primero las experiencias con costo». **REQ-11218:** en todas las listas (/tours, búsqueda, autocompletado, carruseles del inicio, «Otras experiencias» y búsqueda de Mila) primero lo con costo, luego FREETOUR con costo y al final los free tours, en toda la lista y no solo por ciudad. **REQ-11219:** prompts del blog y de guías destacan primero experiencias con costo.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11218 | Con costo primero y free tours al final en todas las listas | NUEVO | `src/tours/lib/orden-origen.ts`, `src/catalog/lib/query.ts`, `src/search/lib/suggest.ts`, `src/home/lib/carousel-pages.ts`, `src/ficha/lib/cross-sell-view.ts`, `src/agente/lib/catalogo.ts` | `orden-costo.test.ts`, `query-orden-origen.test.ts`, `suggest-orden-origen.test.ts`, `carousel-costo.test.ts`, `load.test.ts`, `otras-costo.test.ts`, `buscar-costo.test.ts` | CUMPLIDO en código |
+| REQ-11219 | Blog y guías destacan primero experiencias con costo | NUEVO | `docs/blog/agente-diario.md`, `docs/guias/agente-guias.md` | `agente-guias-costo-doc.test.ts` | CUMPLIDO en doc |
+
 Actualizado: 11 dic 2026, 01:10 UTC (10 dic 19:10 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11192/11193:** Mila ejecuta cambios de fecha y cancelaciones según la política del proveedor (`POST /api/agente/gestion`, apagada con `AGENTE_GESTION_ON`); libera retenciones con `AGENTE_DINERO_ON`; los reembolsos siempre piden el OK del PO.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
