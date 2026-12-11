@@ -50,7 +50,7 @@ export interface MakeBookingInput {
     /** REQ-11161: en qué campo van los adultos (Sgl o Dbl); por omisión Dbl, como hasta hoy. */
     paxIn?: "sgl" | "dbl" | "none";
     /** REQ-11161: «option» manda el código en TourOption y deja TourOptionCode vacío (como los partidos). */
-    optionIn?: "code" | "option";
+    optionIn?: "code" | "option" | "none";
     /** REQ-11161: hora de salida HH:MM; si viene, TourDate lleva la hora. */
     time?: string;
     /** REQ-11161: «option» manda en TourId el código de la opción (TourType OPTION); por omisión el ID del tour. */
@@ -120,8 +120,8 @@ export function makeBookingPayload(raw: MakeBookingInput): MakeBookingPayload {
     tourId: t.idFrom === "option" && /^\d{1,10}$/.test(t.optionCode) ? t.optionCode : String(t.tourId), // REQ-11161
     tourDate: t.time && /^\d{2}:\d{2}$/.test(t.time) ? `${t.date}T${t.time}:00` : t.date, // REQ-11161
     ...(t.quotationDate ? { quotationDate: t.quotationDate } : {}),
-    tourOption: t.optionIn === "option" ? t.optionCode : t.optionName ?? "", // REQ-11161
-    tourOptionCode: t.optionIn === "option" ? "" : t.optionCode,
+    tourOption: t.optionIn === "option" ? t.optionCode : t.optionIn === "none" ? "" : t.optionName ?? "", // REQ-11161
+    tourOptionCode: t.optionIn === "option" || t.optionIn === "none" ? "" : t.optionCode,
     currency: t.currency,
     sgl: t.paxIn === "sgl" ? adu : 0, dbl: t.paxIn === "sgl" || t.paxIn === "none" ? 0 : adu, tpl: 0, cpl: 0, child, inf, // REQ-11161
     tourLanguage: t.tourLanguage ?? 0,

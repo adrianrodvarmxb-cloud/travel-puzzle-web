@@ -111,7 +111,7 @@ jobs:
         run: |
           [[ "$TOUR" =~ ^[0-9]+$ ]] || { echo "::error::tour no es un número"; exit 1; }
           [[ "$TIPO" =~ ^[0-4]$ ]] || { echo "::error::tipo debe ser 0-4"; exit 1; }
-          [[ "$OPCION" =~ ^(codigo|ambos|opcion|descripcion|tour)$ ]] || { echo "::error::opcion debe ser codigo, ambos, opcion, descripcion o tour"; exit 1; }
+          [[ "$OPCION" =~ ^(codigo|ambos|opcion|descripcion|tour|vacio)$ ]] || { echo "::error::opcion debe ser codigo, ambos, opcion, descripcion, tour o vacio"; exit 1; }
           [[ "$IDIOMA" =~ ^[A-Za-z0-9]{1,10}$ ]] || { echo "::error::idioma inválido"; exit 1; }
           [[ "$MONEDA" =~ ^[A-Za-z0-9]{1,10}$ ]] || { echo "::error::moneda inválida"; exit 1; }
           [[ "$COTIZACION" =~ ^(hoy|fecha|no)$ ]] || { echo "::error::cotizacion debe ser hoy, fecha o no"; exit 1; }

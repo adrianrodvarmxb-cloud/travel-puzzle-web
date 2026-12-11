@@ -14,7 +14,7 @@ const tipoArg = process.argv[3];
 const tipo = tipoArg === undefined || tipoArg === "" ? undefined : Number(tipoArg);
 const opcionArg = process.argv[4];
 // REQ-11161: «tour» = ID del catálogo en TourOption y el código de la opción en TourOptionCode.
-const opcion = opcionArg === "ambos" || opcionArg === "opcion" || opcionArg === "descripcion" || opcionArg === "tour" ? opcionArg : "codigo";
+const opcion = opcionArg === "ambos" || opcionArg === "opcion" || opcionArg === "descripcion" || opcionArg === "tour" || opcionArg === "vacio" ? opcionArg : "codigo";
 const conHora = process.argv[10] === "si"; // REQ-11161
 // REQ-11161: qué va en TourId. «tarifa» = el TourId que trae cada fila de ListTourRate (ID interno del servicio, ≠ ID del catálogo).
 const idReserva = process.argv[11] === "opcion" ? "opcion" : process.argv[11] === "tarifa" ? "tarifa" : "tour";

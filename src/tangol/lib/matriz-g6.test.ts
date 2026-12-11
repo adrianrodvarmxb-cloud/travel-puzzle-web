@@ -91,7 +91,7 @@ describe("REQ-11160: la matriz puede mandar la opción también en TourOption", 
     expect(t).toMatchObject({ type: 0, tourOption: "OPT1", tourOptionCode: "OPT1" });
     const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
     expect(wf).toMatch(/opcion:/);
-    expect(wf).toMatch(/\^\(codigo\|ambos\|opcion\|descripcion\|tour\)\$/);
+    expect(wf).toMatch(/\^\(codigo\|ambos\|opcion\|descripcion\|tour\|vacio\)\$/);
   });
 });
 
@@ -193,5 +193,12 @@ describe("REQ-11161: lugar y hora de salida", () => {
     const t = makeBookingPayload(planMatriz({ ...base, recogida: { lugar: "1234", hora: "09:00" } })[0].input).tours[0];
     expect(t).toMatchObject({ pickUpLocation: "1234", pickUpTime: "09:00" });
     expect(makeBookingPayload(planMatriz(base)[0].input).tours[0].pickUpLocation).toBeUndefined();
+  });
+});
+
+describe("REQ-11161: opción vacía (formato de Hernán, 11-12-2026)", () => {
+  it("REQ-11161: con opcion «vacio» TourOption y TourOptionCode van vacíos", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    expect(makeBookingPayload(planMatriz({ ...base, opcion: "vacio" })[0].input).tours[0]).toMatchObject({ tourOption: "", tourOptionCode: "" });
   });
 });
