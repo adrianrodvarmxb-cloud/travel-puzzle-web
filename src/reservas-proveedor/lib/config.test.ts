@@ -37,4 +37,10 @@ describe("config de reserva por proveedor (REQ-11253)", () => {
     expect(destinatariosReserva(c, 20)).toEqual({ para: ["reservas5@destinocolombia.com"], cc: ["grupos2@destinocolombia.com", "comercial@destinocolombia.com"] });
     expect(destinatariosReserva(c, 21)).toEqual({ para: ["grupos2@destinocolombia.com"], cc: ["comercial@destinocolombia.com"] });
   });
+
+  it("REQ-11290: lee saludo, contacto y trato; sin saludo queda null (genérico formal) y el trato por omisión es usted", () => {
+    expect(leerConfigReserva(fila())).toMatchObject({ saludo: null, contactoReservas: null, trato: "usted" });
+    expect(leerConfigReserva(fila({ saludo: "Hola Hernán:", contactoReservas: "Hernán Garriga", trato: "tu" }))).toMatchObject({ saludo: "Hola Hernán:", contactoReservas: "Hernán Garriga", trato: "tu" });
+    expect(leerConfigReserva(fila({ trato: "vos" }))).toBeNull();
+  });
 });

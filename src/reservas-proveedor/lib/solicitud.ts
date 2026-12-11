@@ -2,9 +2,13 @@
 // Folio en el asunto para leer la respuesta en el mismo hilo, datos que pide su convenio, plazo en la hora del
 // proveedor y dos enlaces firmados (confirmar / no hay lugar) que llegan ya armados (token.ts).
 // Nunca lleva montos de venta, netos, comisiones ni cuentas: si el texto final trae algo así, no sale (null).
+// REQ-11290: sale como Adri le escribe a ese proveedor: su saludo exacto, tú o usted, su idioma y la firma del método
+// (firmaSeguimiento: Adri para Exotic, Tangol, FREETOUR y BeMyGuest; Claudia para los demás). Si revisarSeguimiento
+// marca algo en nuestro texto (netos, abogado, fecha límite, «versión final», montos), no sale.
 import { armarCorreo, type Correo } from "@/proveedores/lib/correo";
 import { fechaLocal } from "@/proveedores/lib/horario";
-import { destinatariosReserva, type ConfigReserva, type DatoReserva } from "./config";
+import { firmaSeguimiento, revisarSeguimiento } from "@/proveedores/lib/metodo-seguimiento";
+import { destinatariosReserva, type ConfigReserva, type DatoReserva, type Trato } from "./config";
 
 export interface DatosSolicitud {
   ref: string; // folio del TripRequest
@@ -32,30 +36,62 @@ const ETIQUETAS: Record<DatoReserva, { es: string; en: string }> = {
   contacto: { es: "Contacto del viajero", en: "Traveler contact" },
 };
 
-const T = {
-  es: {
-    asunto: "Solicitud de reserva",
-    hola: "Hola, equipo de reservas:",
-    intro: "Les pedimos confirmar disponibilidad para esta reserva:",
-    folio: "Folio", viaje: "Servicio", fecha: "Fecha", hora: "Hora", personas: "Personas", punto: "Punto de encuentro",
-    pendiente: "pendiente: se lo enviamos en cuanto lo tengamos",
-    plazo: "Les pedimos responder antes del",
-    confirmar: "Confirmo la reserva (pide su número de confirmación y el nombre de quien confirma):",
-    rechazar: "No hay lugar:",
-    nota: "Los enlaces son de un solo uso y vencen en el plazo. Si algo cambia (hora, punto o personas), respondan este correo sin cambiar el asunto y lo revisamos con el viajero antes de confirmar.",
-  },
-  en: {
-    asunto: "Booking request",
-    hola: "Hello reservations team,",
-    intro: "Please confirm availability for this booking:",
-    folio: "Reference", viaje: "Service", fecha: "Date", hora: "Time", personas: "Travelers", punto: "Meeting point",
-    pendiente: "pending: we will send it as soon as we have it",
-    plazo: "Please reply before",
-    confirmar: "I confirm the booking (asks for your confirmation number and the name of the person confirming):",
-    rechazar: "No availability:",
-    nota: "Both links can be used only once and expire at the deadline. If anything changes (time, meeting point or travelers), reply to this email keeping the subject and we will check it with the traveler before confirming.",
-  },
+/** REQ-11290: saludo formal cuando no hay análisis del proveedor (o no hay persona a quien saludar). */
+export const SALUDO_GENERICO = {
+  es: { usted: "Estimado equipo de reservas:", tu: "Hola, equipo de reservas:" },
+  en: { usted: "Dear Reservations Team,", tu: "Hi Reservations Team," },
 } as const;
+
+const ES_USTED = {
+  asunto: "Solicitud de reserva",
+  intro: "Les pedimos confirmar disponibilidad para esta reserva:",
+  folio: "Folio", viaje: "Servicio", fecha: "Fecha", hora: "Hora", personas: "Personas", punto: "Punto de encuentro",
+  pendiente: "pendiente: se lo enviamos en cuanto lo tengamos",
+  plazo: "Les pedimos responder antes del",
+  confirmar: "Confirmo la reserva (pide su número de confirmación y el nombre de quien confirma):",
+  rechazar: "No hay lugar:",
+  nota: "Los enlaces son de un solo uso y vencen en el plazo. Si algo cambia (hora, punto o personas), respondan este correo sin cambiar el asunto y lo revisamos con el viajero antes de confirmar.",
+  cierre: "Quedamos atentos. Muchas gracias por su apoyo.",
+};
+// REQ-11290: de tú, como Adri le escribe a quien tutea (Tangol: «Hola Hernán:»).
+const ES_TU: typeof ES_USTED = {
+  ...ES_USTED,
+  intro: "Te pedimos confirmar disponibilidad para esta reserva:",
+  pendiente: "pendiente: te lo enviamos en cuanto lo tengamos",
+  plazo: "Te pedimos responder antes del",
+  confirmar: "Confirmo la reserva (te pide tu número de confirmación y el nombre de quien confirma):",
+  nota: "Los enlaces son de un solo uso y vencen en el plazo. Si algo cambia (hora, punto o personas), responde este correo sin cambiar el asunto y lo revisamos con el viajero antes de confirmar.",
+  cierre: "Quedamos atentos. ¡Muchas gracias!",
+};
+const EN: typeof ES_USTED = {
+  asunto: "Booking request",
+  intro: "Please confirm availability for this booking:",
+  folio: "Reference", viaje: "Service", fecha: "Date", hora: "Time", personas: "Travelers", punto: "Meeting point",
+  pendiente: "pending: we will send it as soon as we have it",
+  plazo: "Please reply before",
+  confirmar: "I confirm the booking (asks for your confirmation number and the name of the person confirming):",
+  rechazar: "No availability:",
+  // REQ-11290: sin «deadline» (el método no pone fecha límite como tal; el plazo ya va arriba como «reply before»).
+  nota: "Both links can be used only once and expire at that time. If anything changes (time, meeting point or travelers), reply to this email keeping the subject and we will check it with the traveler before confirming.",
+  cierre: "Thank you very much for your help.",
+};
+
+// REQ-11290: los textos según idioma y trato (en inglés no hay tú/usted).
+const textos = (idioma: "es" | "en", trato: Trato) => (idioma === "en" ? EN : trato === "tu" ? ES_TU : ES_USTED);
+
+// REQ-11290: el saludo exacto del proveedor, o el genérico formal de su idioma.
+export const saludoDe = (c: Pick<ConfigReserva, "saludo" | "idioma" | "trato">): string => c.saludo?.trim() || SALUDO_GENERICO[c.idioma][c.trato];
+
+/**
+ * REQ-11290: revisarSeguimiento sobre NUESTRO texto. Lo que dio el viajero (pasaportes, documentos, teléfonos) y los
+ * enlaces firmados se tapan antes: son números legítimos que sinMontos confundiría con una cuenta. Los montos en esos
+ * datos los sigue frenando traeDatosDeDinero sobre el texto completo.
+ */
+export function bloqueosSolicitud(texto: string, propios: string[]): string[] {
+  const tapado = propios.map((v) => v.trim()).filter((v) => v.length > 0).sort((a, b) => b.length - a.length)
+    .reduce((t, v) => t.split(v).join("…"), texto);
+  return revisarSeguimiento(tapado);
+}
 
 // REQ-11255: el folio con el prefijo TP- (el de TripRequest ya lo trae).
 export const folioReserva = (ref: string) => (/^TP-/i.test(ref.trim()) ? ref.trim().toUpperCase() : `TP-${ref.trim().toUpperCase()}`);
@@ -79,7 +115,7 @@ export interface Solicitud { correo: Correo; faltantes: DatoReserva[] }
  */
 export function armarSolicitud(p: { config: ConfigReserva; datos: DatosSolicitud; corteAt: string; enlaces: Enlaces; inReplyTo?: string }): Solicitud | null {
   const { config: c, datos: d } = p;
-  const t = T[c.idioma];
+  const t = textos(c.idioma, c.trato);
   const { para, cc } = destinatariosReserva(c, d.personas);
   if (!para.length || !p.enlaces.confirmar.trim() || !p.enlaces.rechazar.trim() || !d.viaje.trim()) return null;
   const folio = folioReserva(d.ref);
@@ -94,13 +130,16 @@ export function armarSolicitud(p: { config: ConfigReserva; datos: DatosSolicitud
     ...c.datosObligatorios.map((k) => `${ETIQUETAS[k][c.idioma]}: ${(d.datos[k] ?? "").trim() || t.pendiente}`),
   ].filter(Boolean);
   const cuerpo = [
-    t.hola, "", t.intro, "", ...lineas, "",
+    saludoDe(c), "", t.intro, "", ...lineas, "",
     `${t.plazo} ${horaProveedor(p.corteAt, c.zonaHoraria)}.`, "",
-    t.confirmar, p.enlaces.confirmar, "", t.rechazar, p.enlaces.rechazar, "", t.nota,
+    t.confirmar, p.enlaces.confirmar, "", t.rechazar, p.enlaces.rechazar, "", t.nota, "", t.cierre,
   ].join("\n");
   const asunto = `[${folio}] ${t.asunto} · ${d.viaje.trim()}`;
   if (traeDatosDeDinero(`${asunto}\n${cuerpo}`)) return null;
-  const base = armarCorreo({ para, asunto, cuerpo, idioma: c.idioma, inReplyTo: p.inReplyTo });
+  const firma = firmaSeguimiento(c.proveedorId, c.idioma); // REQ-11290
+  const delViajero = [...Object.values(d.datos).filter((v): v is string => typeof v === "string"), d.puntoEncuentro ?? "", p.enlaces.confirmar, p.enlaces.rechazar];
+  if (bloqueosSolicitud(`${asunto}\n${cuerpo}\n${firma}`, delViajero).length) return null;
+  const base = armarCorreo({ para, asunto, cuerpo, idioma: c.idioma, inReplyTo: p.inReplyTo, firma });
   if (!base) return null;
   const copias = [...base.cc, ...cc.filter((x) => !base.cc.includes(x))];
   return { correo: { ...base, cc: copias, idempotencyKey: `reserva-${folio}-${c.proveedorId}` }, faltantes };

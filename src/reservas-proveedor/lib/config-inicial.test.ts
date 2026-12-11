@@ -10,6 +10,7 @@ describe("config inicial de reserva por proveedor (REQ-11260)", () => {
       const p = DIRECTORIO_APROBADO.find((d) => d.id === c.proveedorId);
       expect(p, c.proveedorId).toBeDefined();
       expect(c.zonaHoraria, c.proveedorId).toBe(p!.zonaHoraria);
+      expect(c.idioma, `${c.proveedorId} (REQ-11290: el idioma es el de su ficha)`).toBe(p!.idioma);
     }
   });
 
@@ -38,5 +39,21 @@ describe("config inicial de reserva por proveedor (REQ-11260)", () => {
     expect(sql).not.toMatch(/INSERT|DELETE|reservaModo|cobroAuto|aprobadasPrevias/);
     expect(sql).toContain(`"correoGrupos"='{"desde":21,"correo":"grupos2@destinocolombia.com"}'`);
     expect(sql).not.toMatch(/neto|comisi|clabe|iban|cuenta/i);
+  });
+
+  it("REQ-11290: saludo, contacto, trato y copias del método de Adri; sin análisis, genérico formal de usted", () => {
+    expect(porId("fantastica-china")).toMatchObject({ saludo: "Estimado Zhou Fan, estimada Beibei:", contactoReservas: "Zhou Fan", trato: "usted", idioma: "es",
+      copiasReservas: ["zhoufan@fantasticachina.com", "beibei@fantasticachina.com"] });
+    expect(porId("exotic-escapes")).toMatchObject({ saludo: "Estimada Priya:", contactoReservas: "Priya Chauhan", trato: "usted", idioma: "es",
+      copiasReservas: ["priya.chauhan@exoticescapes.co.in", "angela.ballen@exoticescapes.co.in"] });
+    expect(porId("extime-travel")).toMatchObject({ saludo: "Estimada Amandine:", contactoReservas: "Amandine Da Cal Alves", trato: "usted", idioma: "es" });
+    for (const id of ["destino-colombia", "inca-world-peru", "jordan-experience", "turismo-asiatico"]) {
+      expect(porId(id), id).toMatchObject({ saludo: "Estimado equipo de reservas:", contactoReservas: null, trato: "usted", idioma: "es" });
+    }
+    expect(porId("big-bus-tours")).toMatchObject({ saludo: "Dear Reservations Team,", trato: "usted", idioma: "en" });
+    const sql = sqlConfigInicial(CONFIG_RESERVA_INICIAL, "2026-12-11T00:00:00.000Z");
+    expect(sql).toContain(`"saludo"='Estimada Priya:'`);
+    expect(sql).toContain(`"trato"='usted'`);
+    expect(sql).not.toMatch(/"idioma"/); // el idioma vive en la ficha del proveedor; este SQL no lo cambia
   });
 });

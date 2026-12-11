@@ -39,6 +39,15 @@ describe("REQ-11253 migración 0041: config de reserva en Proveedor y tabla Rese
     expect((d.prepare(`SELECT COUNT(*) AS n FROM "ReservaSolicitud"`).all()[0] as { n: number }).n).toBe(1);
   });
 
+  it("REQ-11290: saludo, contacto y trato por proveedor; el trato nace en usted y solo acepta tu/usted", () => {
+    const d = dbAntes();
+    d.exec(SQL);
+    const p = d.prepare(`SELECT "contactoReservas","saludo","trato","idioma" FROM "Proveedor"`).all()[0];
+    expect(p).toEqual({ contactoReservas: null, saludo: null, trato: "usted", idioma: "es" });
+    d.prepare(`UPDATE "Proveedor" SET "saludo"='Dear Priya,', "contactoReservas"='Priya Chauhan', "trato"='tu'`).run();
+    expect(() => d.prepare(`UPDATE "Proveedor" SET "trato"='vos'`).run()).toThrow();
+  });
+
   it("REQ-11253: la migración no guarda montos, netos ni cuentas", () => {
     expect(SQL).not.toMatch(/"(neto|comision|monto|precio|cuenta|clabe|iban)/i);
   });

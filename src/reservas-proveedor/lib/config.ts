@@ -13,6 +13,10 @@ export type DatoReserva = (typeof DATOS_RESERVA)[number];
 export const MODOS_RESERVA = ["apagado", "aprobacion", "directo"] as const;
 export type ModoReserva = (typeof MODOS_RESERVA)[number];
 
+/** REQ-11290: tú o usted, como Adri le habla a ese proveedor. */
+export const TRATOS = ["tu", "usted"] as const;
+export type Trato = (typeof TRATOS)[number];
+
 const correo = z.string().trim().toLowerCase().email().max(254);
 
 // REQ-11253
@@ -32,6 +36,11 @@ export const ConfigReservaSchema = z
     reservaModo: z.enum(MODOS_RESERVA).default("apagado"),
     aprobadasPrevias: z.number().int().min(0).default(0),
     cobroAuto: z.boolean().default(false),
+    /** REQ-11290: a quién se saluda y cómo, según el método de Adri con ese proveedor (sección 3 «Formatos»). */
+    contactoReservas: z.string().trim().min(1).max(120).nullable().default(null),
+    /** Saludo exacto («Estimada Amandine:», «Dear Priya,»); null = el genérico formal de su idioma. */
+    saludo: z.string().trim().min(2).max(160).nullable().default(null),
+    trato: z.enum(TRATOS).default("usted"),
   })
   .superRefine((c, ctx) => {
     if (c.canalReserva === "correo" && !c.correoReservas) ctx.addIssue({ code: "custom", path: ["correoReservas"], message: "canal correo sin correo de reservas" });
@@ -62,6 +71,9 @@ export function leerConfigReserva(fila: Record<string, unknown> | null | undefin
     reservaModo: fila.reservaModo ?? undefined,
     aprobadasPrevias: fila.aprobadasPrevias ?? undefined,
     cobroAuto: fila.cobroAuto === undefined ? undefined : fila.cobroAuto === true || fila.cobroAuto === 1,
+    contactoReservas: fila.contactoReservas ?? null, // REQ-11290
+    saludo: fila.saludo ?? null,
+    trato: fila.trato ?? undefined,
   });
   return r.success ? r.data : null;
 }

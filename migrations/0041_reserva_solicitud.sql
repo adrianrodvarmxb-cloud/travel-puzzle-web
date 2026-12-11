@@ -13,6 +13,11 @@ ALTER TABLE "Proveedor" ADD COLUMN "canalReserva" TEXT CHECK ("canalReserva" IS 
 ALTER TABLE "Proveedor" ADD COLUMN "reservaModo" TEXT NOT NULL DEFAULT 'apagado' CHECK ("reservaModo" IN ('apagado','aprobacion','directo'));
 ALTER TABLE "Proveedor" ADD COLUMN "aprobadasPrevias" INTEGER NOT NULL DEFAULT 0;           -- gate B: las 3 primeras salen con «sí» del PO
 ALTER TABLE "Proveedor" ADD COLUMN "cobroAuto" INTEGER NOT NULL DEFAULT 0 CHECK ("cobroAuto" IN (0,1)); -- gate C sin firmar: apagado
+-- REQ-11290: la solicitud sale como Adri escribe a cada proveedor (método de seguimiento, sección 3 «Formatos»).
+-- El idioma es el de "Proveedor"."idioma" (0027); aquí solo a quién se saluda, con qué saludo exacto y si se le habla de tú o de usted.
+ALTER TABLE "Proveedor" ADD COLUMN "contactoReservas" TEXT;                                 -- nombre de la persona a quien va (Priya, Amandine…)
+ALTER TABLE "Proveedor" ADD COLUMN "saludo" TEXT;                                           -- saludo exacto («Estimada Amandine:», «Dear Priya,»); NULL = genérico formal
+ALTER TABLE "Proveedor" ADD COLUMN "trato" TEXT NOT NULL DEFAULT 'usted' CHECK ("trato" IN ('tu','usted'));
 
 CREATE TABLE IF NOT EXISTS "ReservaSolicitud" (
   "id"                    TEXT PRIMARY KEY,
