@@ -18,4 +18,11 @@ describe("REQ-11060: logo animado más ligero y descargado después", () => {
   it("REQ-11060: con movimiento reducido se queda el logo fijo", () => {
     expect(readFileSync("src/components/layout/Logo.tsx", "utf8")).toMatch(/prefers-reduced-motion/);
   });
+  it("REQ-11060: la pantalla de error global también usa el video ligero (no el WebP de 183 KB), con el cuadro fijo como póster", () => {
+    const src = readFileSync("src/app/global-error.tsx", "utf8");
+    expect(src).not.toMatch(/logo-animado-128\.webp/);
+    expect(src).toMatch(/LOGO_VIDEO/);
+    expect(src).toMatch(/LOGO_POSTER/);
+    expect(src).toMatch(/<video[\s\S]*?autoPlay[\s\S]*?muted[\s\S]*?loop[\s\S]*?playsInline/);
+  });
 });
