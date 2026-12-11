@@ -72,12 +72,15 @@ describe("REQ-10845: Mila ve e informa sobre los tours de Tangol (decisión 40)"
 });
 
 describe("REQ-11211: la ficha para Mila trae el precio final en pesos", () => {
-  it("REQ-11211: un tour de Tangol (USD, cobra Stripe) llega con precioTexto en pesos finales con el 3 %", async () => {
+  it("REQ-11211, REQ-11237: un tour de Tangol (USD, cobra Stripe) llega todo en pesos finales con el 3 %", async () => {
     const pl = await import("@/trips/public-load");
     const spy = vi.spyOn(pl, "loadFx").mockResolvedValue({ USD: 18, EUR: 20.5, date: "10/12/2026" });
     const r = await (await detalle(req(`/api/agente/detalle?slug=${tangol.slug}&proveedores=tangol`))).json();
     expect(r.precioTexto).toBe("MXN $1,817 por persona");
-    expect(r.texto).toContain("Precio (dalo así al cliente): MXN $1,817 por persona");
+    // REQ-11237: todo el texto, las opciones y el precio vienen ya en pesos finales; ningún USD que Mila pueda repetir.
+    expect(r.texto).toContain("Precio: MXN $1,817 por persona");
+    expect(r.precio).toMatchObject({ monto: 1817, moneda: "MXN" });
+    expect(JSON.stringify({ t: r.texto, p: r.precio, o: r.opciones })).not.toMatch(/USD/);
     spy.mockRestore();
   });
 });
