@@ -1,7 +1,7 @@
 // Catálogo para el agente de WhatsApp (REQ-148..152). Orquesta: lee las tarjetas publicadas (con su caché) y las
 // agencias; la lógica pura vive en ./lib/catalogo. Las dependencias llegan por parámetro.
 import type { TripCard } from "@/trips/public-load";
-import { aTourAgente, FREETOUR, type TourIndiceRow, type ViajeAgente } from "./lib/catalogo";
+import { aTourAgente, FREETOUR, indiceTours, type IndiceTours, type TourIndiceRow, type ViajeAgente } from "./lib/catalogo";
 import type { FxRates } from "@/trips/lib/money";
 
 export interface CatalogoDeps {
@@ -17,13 +17,25 @@ export const TOURS_PROVEEDORES_AGENTE = ["tangol"] as const;
 export const toursProveedoresAgente = (o: { freetour?: boolean } = {}): string[] => [...TOURS_PROVEEDORES_AGENTE, ...(o.freetour === true ? [FREETOUR] : [])];
 
 /**
+ * REQ-11236: índice de búsqueda precalculado por isolate, como hacen los buscadores de los referentes (índice listo,
+ * consulta barata). Se rehace solo cuando cambia el arreglo de filas (la caché del catálogo lo renueva cada 5 min).
+ */
+let indiceMemo: { filas: TourIndiceRow[]; indice: IndiceTours<TourIndiceRow> } | null = null;
+function indiceDe(filas: TourIndiceRow[]): IndiceTours<TourIndiceRow> {
+  if (indiceMemo?.filas !== filas) indiceMemo = { filas, indice: indiceTours(filas) };
+  return indiceMemo.indice;
+}
+
+/**
  * REQ-10849: los tours del índice como `ViajeAgente`, para que `buscarViajes` los puntúe junto a los viajes.
  * Si el índice falla, la búsqueda sigue solo con viajes (regla 7) y se registra.
  */
-export async function toursParaAgente(deps: CatalogoDeps, lang = "es", log: (m: string) => void = (m) => console.warn("[agente] tours:", m), o: { freetour?: boolean; rates?: FxRates | null } = {}): Promise<ViajeAgente[]> {
+export async function toursParaAgente(deps: CatalogoDeps, lang = "es", log: (m: string) => void = (m) => console.warn("[agente] tours:", m), o: { freetour?: boolean; rates?: FxRates | null; /** REQ-11233: con la búsqueda, solo se convierten las filas que la contienen. */ q?: string } = {}): Promise<ViajeAgente[]> {
   if (!deps.tours) return [];
   try {
-    return (await deps.tours(lang, { freetour: o.freetour })).map((r) => aTourAgente(r, lang, o)).filter((v): v is ViajeAgente => v !== null); // REQ-11206: rates → precio en MXN
+    const filas = await deps.tours(lang, { freetour: o.freetour });
+    const candidatas = o.q === undefined ? filas : indiceDe(filas).filtra(o.q); // REQ-11236: índice precalculado
+    return candidatas.map((r) => aTourAgente(r, lang, o)).filter((v): v is ViajeAgente => v !== null); // REQ-11206: rates → precio en MXN
   } catch (e) {
     log((e as Error).message);
     return [];

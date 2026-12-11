@@ -22,8 +22,7 @@ describe("REQ-11127: índice (rate, addedAt) y consulta por igualdad", () => {
     const calls: unknown[] = [];
     const prisma = { review: { findMany: async (a: unknown) => { calls.push(a); return []; } } } as unknown as PrismaClient;
     const repo = createHighlightRepo(prisma);
-    await repo.listRecentFiveStar(200);
-    await repo.listFiveStarForTours([1, 2]);
+    await repo.listRecentFiveStar(200); // REQ-11241: listFiveStarForTours va por SQL propio (ver reviews-highlights-d1.test.ts)
     for (const a of calls as { where: { rate: unknown }; orderBy: unknown; take: number }[]) {
       expect(a.where.rate).toBe(5);
       expect(a.orderBy).toEqual({ addedAt: "desc" });

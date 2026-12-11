@@ -46,25 +46,39 @@ export async function loadOtherExperiences(deps: OthersDeps, q: OthersQuery): Pr
   return { paid, free, includePaid: q.includePaid };
 }
 
+/**
+ * REQ-11240: la ciudad es la misma para todas sus fichas, así que la lista se guarda en caché por ciudad y lado
+ * (6 h frescas, 24 h de respaldo; el catálogo se sincroniza una vez al día) y la ficha propia se quita después.
+ * Antes cada vista de ficha consultaba D1 (~6,800 filas leídas por consulta, ~33 mil consultas al día: 220 M filas).
+ */
+export const OTHERS_CACHE = { ttlSec: 6 * 3600, staleSec: 24 * 3600 };
+
+/** REQ-11240: de la lista de la ciudad (sin excluir), quita la ficha propia y recorta. Puro. */
+export function sinLaPropia<T extends { id: string }>(rows: T[], excludeId: string, take: number): T[] {
+  return rows.filter((r) => r.id !== excludeId).slice(0, take);
+}
+
 /** Dependencia real: D1 por el Prisma público (el filtro de proveedores tras bandera ya viene puesto, REQ-3311). */
-// REQ-10862
+// REQ-10862, REQ-11240
 export async function otherExperiencesDeps(): Promise<OthersDeps> {
   const { getPrisma } = await import("@/lib/prisma");
+  const { cached, cacheKey } = await import("@/cache/edge");
+  const delaCiudad = (cityId: number, paid: boolean, take: number) => cached(cacheKey("fichaOtras", { city: String(cityId), paid: paid ? "1" : "0", take: String(take), v: "1" }), OTHERS_CACHE, async () => {
+    const rows = await getPrisma().tour.findMany({
+      where: { cityId, isActive: true, titleImageURL: { startsWith: "https://" }, priceValue: paid ? { gt: 0 } : 0 },
+      orderBy: [{ reviewsNumber: "desc" }],
+      take: take + 1, // una de más: la ficha propia se quita después
+      select: {
+        id: true, slug: true, providerId: true, priceValue: true, priceCurrency: true, titleImageURL: true, reviewsNumber: true,
+        translations: { select: { language: true, title: true } },
+        city: { select: { slug: true } },
+        country: { select: { iso2: true } },
+      },
+    });
+    // Decimal → número, como el resto de la ficha.
+    return rows.map((r) => ({ ...r, priceValue: Number(r.priceValue) })) as OtherTourRow[];
+  });
   return {
-    toursInCity: async ({ cityId, excludeId, paid, take }) => {
-      const rows = await getPrisma().tour.findMany({
-        where: { cityId, isActive: true, id: { not: excludeId }, titleImageURL: { startsWith: "https://" }, priceValue: paid ? { gt: 0 } : 0 },
-        orderBy: [{ reviewsNumber: "desc" }],
-        take,
-        select: {
-          id: true, slug: true, providerId: true, priceValue: true, priceCurrency: true, titleImageURL: true, reviewsNumber: true,
-          translations: { select: { language: true, title: true } },
-          city: { select: { slug: true } },
-          country: { select: { iso2: true } },
-        },
-      });
-      // Decimal → número, como el resto de la ficha.
-      return rows.map((r) => ({ ...r, priceValue: Number(r.priceValue) })) as OtherTourRow[];
-    },
+    toursInCity: async ({ cityId, excludeId, paid, take }) => sinLaPropia(await delaCiudad(cityId, paid, take), excludeId, take),
   };
 }
