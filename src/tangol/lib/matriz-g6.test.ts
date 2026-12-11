@@ -125,7 +125,7 @@ describe("REQ-11161: la matriz prueba QuotationDate y TourLanguage", () => {
     const con = makeBookingPayload(planMatriz({ ...base, tipo: 0, cotizacion: "2026-12-10", idiomaTour: 0 })[0].input).tours[0];
     expect(con).toMatchObject({ type: 0, quotationDate: "2026-12-10", tourLanguage: 0 });
     const wf = (await import("node:fs")).readFileSync(".github/workflows/tangol-matriz-g6.yml", "utf8");
-    expect(wf).toMatch(/\^\(hoy\|fecha\|no\)\$/);
+    expect(wf).toMatch(/\^\(hoy\|ahora\|fecha\|no\)\$/);
     expect(wf).toMatch(/"\$COTIZACION" "\$IDIOMA_TOUR" "\$PAX" "\$HORA" "\$ID_RESERVA" "\$MONEDA_TOUR" "\$VIAJEROS" "\$RECOGIDA" "\$DESDE"/);
   });
   it("REQ-11161: por omisión los adultos van en Dbl; con pax «sgl» van en Sgl", async () => {
@@ -200,5 +200,13 @@ describe("REQ-11161: opción vacía (formato de Hernán, 11-12-2026)", () => {
   it("REQ-11161: con opcion «vacio» TourOption y TourOptionCode van vacíos", async () => {
     const { makeBookingPayload } = await import("./booking");
     expect(makeBookingPayload(planMatriz({ ...base, opcion: "vacio" })[0].input).tours[0]).toMatchObject({ tourOption: "", tourOptionCode: "" });
+  });
+});
+
+describe("REQ-11161: QuotationDate con hora", () => {
+  it("REQ-11161: la carga acepta fecha y hora en QuotationDate y rechaza otros formatos", async () => {
+    const { makeBookingPayload } = await import("./booking");
+    expect(makeBookingPayload(planMatriz({ ...base, cotizacion: "2026-12-11T16:40:00" })[0].input).tours[0].quotationDate).toBe("2026-12-11T16:40:00");
+    expect(() => makeBookingPayload(planMatriz({ ...base, cotizacion: "11/12/2026" })[0].input)).toThrow();
   });
 });

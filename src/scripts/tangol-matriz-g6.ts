@@ -33,7 +33,8 @@ const idiomaTour = idiomaTourArg === "" ? undefined : Number(idiomaTourArg);
 const paxIn = process.argv[9] === "sgl" ? "sgl" : process.argv[9] === "dbl" ? "dbl" : process.argv[9] === "none" ? "none" : undefined;
 const monedaTour = process.argv[12] === "0" ? 0 : 1;
 const viajerosCompletos = process.argv[13] === "si"; // REQ-11161 // REQ-11161: Currency del tour (0 ARS, 1 USD)
-if (!["", "hoy", "no", "fecha"].includes(cotizacionArg)) { console.error("cotizacion: hoy, fecha o no"); process.exit(1); }
+// REQ-11161: «ahora» = fecha y hora actuales de Buenos Aires (UTC−3), como en el ejemplo de Tangol del 11-12-2026.
+if (!["", "hoy", "no", "fecha", "ahora"].includes(cotizacionArg)) { console.error("cotizacion: hoy, ahora, fecha o no"); process.exit(1); }
 if (idiomaTour !== undefined && !(Number.isInteger(idiomaTour) && idiomaTour >= 0 && idiomaTour <= 6)) { console.error("idiomaTour debe ser 0-6"); process.exit(1); }
 if ([idioma, moneda].some((v) => v !== undefined && !/^[A-Za-z0-9]{1,10}$/.test(v))) { console.error("idioma y moneda: texto corto sin espacios"); process.exit(1); }
 if (!Number.isInteger(tourId) || tourId <= 0) { console.error("Uso: tangol-matriz-g6.ts <tourId> [tipo 0-4] [codigo|ambos] [idioma] [moneda] [hoy|no] [idiomaTour 0-6]"); process.exit(1); }
@@ -83,7 +84,7 @@ async function main(): Promise<never> {
   const fechaNoOfrecida = new Date(now.getTime() + 600 * 864e5).toISOString().slice(0, 10);
   console.log(`Tour ${tourId} · tipo ${tipo ?? 4} · idioma ${idioma ?? "ESP"} · moneda ${moneda ?? "USD"} · cotización ${cotizacionArg || "no"} · idioma del tour ${idiomaTour ?? 2} · adultos en ${paxIn ?? "dbl"} · moneda del tour ${monedaTour} · viajeros ${viajerosCompletos ? "completos" : "solo nombre"} · recogida ${recogida ? `${recogida.lugar} ${recogida.hora ?? ""}` : "no"} · TourId = ${idReserva}${idServicio ? ` (${idServicio})` : ""} · opción en ${opcion} · hora ${conHora ? option.startTime ?? "sin hora" : "no"} · fecha ${date} · opción ${option.code} · ref ${ref}`);
   let fallas = 0;
-  for (const c of planMatriz({ tourId: idServicio ?? tourId, date, optionCode: option.code, fechaNoOfrecida, ref, tipo, opcion: opcion === "tour" ? "descripcion" : opcion, descripcion: opcion === "tour" ? String(tourId) : option.name, idReserva: idReserva === "opcion" ? "opcion" : "tour", hora: conHora && option.startTime ? option.startTime.slice(0, 5) : undefined, idioma, moneda, idiomaTour, paxIn, monedaTour, viajerosCompletos, recogida, cotizacion: cotizacionArg === "hoy" ? now.toISOString().slice(0, 10) : cotizacionArg === "fecha" ? date : undefined })) {
+  for (const c of planMatriz({ tourId: idServicio ?? tourId, date, optionCode: option.code, fechaNoOfrecida, ref, tipo, opcion: opcion === "tour" ? "descripcion" : opcion, descripcion: opcion === "tour" ? String(tourId) : option.name, idReserva: idReserva === "opcion" ? "opcion" : "tour", hora: conHora && option.startTime ? option.startTime.slice(0, 5) : undefined, idioma, moneda, idiomaTour, paxIn, monedaTour, viajerosCompletos, recogida, cotizacion: cotizacionArg === "ahora" ? new Date(now.getTime() - 3 * 3600e3).toISOString().slice(0, 19) : cotizacionArg === "hoy" ? now.toISOString().slice(0, 10) : cotizacionArg === "fecha" ? date : undefined })) {
     let r;
     try { r = await api.makeBooking(c.input); } catch (e) { console.log(`[ROJO] ${c.nombre}: error de la pasarela (${e instanceof Error ? e.message : "?"})`); fallas++; continue; }
     const v = evaluarCaso(c.espera, r);

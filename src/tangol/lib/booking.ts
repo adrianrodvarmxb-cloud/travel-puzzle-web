@@ -74,7 +74,8 @@ const inputSchema = z.object({
     tourId: z.number().int().positive(),
     optionCode: z.string().min(1).max(30),
     date: z.string().regex(ISO_DAY),
-    quotationDate: z.string().regex(ISO_DAY).optional(),
+    // REQ-11161: también fecha y hora (AAAA-MM-DDTHH:MM:SS, hora de Buenos Aires): Tangol cotiza con tarifas vigentes desde «ahora».
+    quotationDate: z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2})?$/).optional(),
     currency: z.number().int().min(0).max(3),
     tourLanguage: z.number().int().min(0).max(6).optional(),
     type: z.number().int().min(0).max(4).optional(),
