@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 21:10 UTC (15:10 CDMX): hilo «Poner primero las experiencias con costo». **REQ-11248:** es un orden, no un filtro: si el cliente pide un free tour (sitio o Mila), van primero; un destino solo con free tours los muestra todos.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11248 | Si el cliente pide free tour, se le da primero; destino solo con free tours los muestra | NUEVO | `src/tours/lib/orden-origen.ts`, `src/catalog/lib/query.ts`, `src/search/lib/suggest.ts`, `src/agente/lib/catalogo.ts` | `pide-gratis.test.ts`, `query-orden-origen.test.ts`, `buscar-costo.test.ts` | CUMPLIDO en código |
+
 Actualizado: 11 dic 2026, 07:10 UTC (11 dic 01:10 CDMX): hilo «Poner primero las experiencias con costo». **REQ-11218:** en todas las listas (/tours, búsqueda, autocompletado, carruseles del inicio, «Otras experiencias» y búsqueda de Mila) primero lo con costo, luego FREETOUR con costo y al final los free tours, en toda la lista y no solo por ciudad. **REQ-11219:** prompts del blog y de guías destacan primero experiencias con costo.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
