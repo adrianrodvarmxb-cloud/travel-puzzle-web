@@ -1,0 +1,27 @@
+# REQ-11144: tablero en vivo para el PO en un issue de GitHub. Solo lee el repo y edita ese issue.
+name: Tablero en vivo
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+  issues: write
+concurrency:
+  group: tablero-en-vivo
+  cancel-in-progress: true
+jobs:
+  tablero:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npx --yes tsx@4 src/scripts/tablero-en-vivo.ts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
