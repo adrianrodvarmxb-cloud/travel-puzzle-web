@@ -257,8 +257,12 @@ function hora(v: string | null): string | null {
 export function tituloPartido(p: Pick<Partido, "EquiLocal" | "EquiVisitante" | "Partido">): string {
   const local = scrubProviderName(p.EquiLocal);
   const visita = scrubProviderName(p.EquiVisitante);
-  if (local && visita) return `${local} vs ${visita}`;
-  return scrubProviderName(p.Partido);
+  const igual = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  if (local && visita && !igual(local, visita)) return `${local} vs ${visita}`;
+  // REQ-11172: mismo nombre en los dos equipos (partido homenaje): su nombre propio, si no es otro «X vs X»; si no, el equipo.
+  const partido = scrubProviderName(p.Partido);
+  if (partido && !(local && igual(partido, `${local} vs ${visita}`))) return partido;
+  return local || visita || partido;
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

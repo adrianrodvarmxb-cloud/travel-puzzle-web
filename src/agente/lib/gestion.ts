@@ -2,11 +2,11 @@
  * Puro · REQ-11192 (PO, 11-12-2026: «que lo ejecute apegándose a los términos y condiciones de cada proveedor y siempre
  * haciendo retención cuando aplique»). Decide qué hace Mila cuando el titular pide cambiar de fecha o cancelar, solo con la
  * política del proveedor (REQ-11181) y el estado real de la reserva y sus pagos. Sin reloj ni I/O propios.
- * REQ-11193: liberar una retención (sin cargo al cliente) sale solo con `dinero` encendido (AGENTE_DINERO_ON). Un reembolso
- * nunca sale solo (PO, 10-12-2026 18:45 CDMX: «excepto reembolso, eso me pide OK primero»): sin `poAprobado` regresa
- * `reembolso_po` con el monto, y Mila le pide el OK al PO.
+ * REQ-11193: liberar una retención (sin cargo al cliente) sale solo con `dinero` encendido (AGENTE_DINERO_ON).
+ * REQ-11213 (PO, 11-12-2026 00:05 CDMX; reemplaza el `reembolso_po` de REQ-11193): con cobro, Mila cancela y se le pide al
+ * proveedor la devolución según sus términos; el reembolso sale después, desde el gestor, solo por lo que el proveedor devuelva.
  * Como Viator, GetYourGuide y Civitatis: una reserva aún sin confirmar (tarjeta retenida) se cancela sin cargo; una pagada
- * devuelve el % de la política; un cambio de fecha procede sin costo solo dentro del plazo gratis, sujeto a lugar.
+ * se reembolsa según lo que devuelva el proveedor; un cambio de fecha procede sin costo solo dentro del plazo gratis, sujeto a lugar.
  */
 import type { CancellationPolicy } from "@/trips/lib/cancel-policy";
 import { evaluarPolitica } from "./politica";
@@ -38,7 +38,9 @@ export interface EntradaGestion {
 
 export type PlanGestion =
   | { ok: true; tipo: "cambiar_fecha"; fecha: string; hora: string; endDate: string | null; confirmada: boolean; mensaje: string }
-  | { ok: true; tipo: "cancelar"; reembolsoPct: number; liberar: PagoGestion[]; reembolsar: { pago: PagoGestion; centavos: number }[]; expirar: PagoGestion[]; confirmada: boolean; mensaje: string }
+  | { ok: true; tipo: "cancelar"; reembolsoPct: number; liberar: PagoGestion[]; reembolsar: { pago: PagoGestion; centavos: number }[]; expirar: PagoGestion[]; confirmada: boolean; mensaje: string;
+      /** REQ-11213: hubo cobro; se le pide al proveedor la devolución (pct de sus términos; 0 = sin devolución). Nada se reembolsa aquí. */
+      devolucion?: { pct: number } }
   | { ok: false; code: "cerrada" | "sin_politica" | "proveedor_api" | "no_procede" | "invalido" | "retencion" | "needs_po"; motivo: string }
   | { ok: false; code: "reembolso_po"; motivo: string; reembolsoPct: number; centavos: number };
 
@@ -88,19 +90,21 @@ export function decidirGestion(e: EntradaGestion): PlanGestion {
   if (pagados.length && !ev.cancelar.procede && !e.aceptaSinReembolso) {
     return { ok: false, code: "no_procede", motivo: `${ev.cancelar.motivo} Si aun así quiere cancelar, confirma que acepta que no hay reembolso.` };
   }
-  const reembolsar = pagados.map((pago) => ({ pago, centavos: Math.floor((pago.amountCentavos * pct) / 100) })).filter((r) => r.centavos > 0);
-  const total = reembolsar.reduce((a, r) => a + r.centavos, 0);
-  if (total && !e.poAprobado) {
-    return { ok: false, code: "reembolso_po", reembolsoPct: pct, centavos: total, motivo: `Procede un reembolso del ${pct} % ($${(total / 100).toFixed(2)} MXN); antes de hacerlo lo aprueba el equipo.` };
-  }
+  // REQ-11213 (reemplaza en parte a REQ-11193): «no se devuelve dinero de reembolso hasta que el proveedor lo devuelva, y solo
+  // lo que devuelva». Mila cancela según los términos y se le pide al proveedor la devolución; el reembolso al cliente sale
+  // después, desde el gestor, por el monto que el proveedor regrese (decidirReembolso). `poAprobado` ya no adelanta nada.
+  const reembolsar: { pago: PagoGestion; centavos: number }[] = [];
+  const devolucion = pagados.length ? { pct: ev.cancelar.procede ? pct : 0 } : undefined;
   if (liberar.length && !e.dinero) {
     return { ok: false, code: "needs_po", motivo: "Procede, pero liberar la retención todavía lo autoriza el equipo." };
   }
   const partes = [
     "Tu reserva queda cancelada.",
     liberar.length ? "La retención de tu tarjeta se libera sin cargo (tu banco puede tardar unos días en reflejarlo)." : "",
-    total ? `Te devolvemos el ${pct} % ($${(total / 100).toFixed(2)} MXN) al mismo medio de pago; tu banco puede tardar de 5 a 10 días hábiles en reflejarlo.` : "",
-    pagados.length && !total ? "Según la política del proveedor, esta cancelación no tiene reembolso." : "",
+    devolucion && devolucion.pct > 0
+      ? `Según los términos del operador, corresponde una devolución de hasta el ${devolucion.pct} %. Ya se la pedimos: el reembolso a tu mismo medio de pago sale en cuanto el operador la regrese, y por el monto que regrese. Te avisamos por aquí.`
+      : "",
+    devolucion && devolucion.pct === 0 ? "Según los términos del operador, esta cancelación no tiene devolución." : "",
   ].filter(Boolean);
-  return { ok: true, tipo: "cancelar", reembolsoPct: total ? pct : 0, liberar, reembolsar, expirar, confirmada, mensaje: partes.join(" ") };
+  return { ok: true, tipo: "cancelar", reembolsoPct: devolucion?.pct ?? 0, liberar, reembolsar, expirar, confirmada, mensaje: partes.join(" "), ...(devolucion && { devolucion }) };
 }
