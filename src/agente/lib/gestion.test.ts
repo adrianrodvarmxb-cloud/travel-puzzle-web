@@ -76,3 +76,14 @@ describe("decidirGestion", () => {
     expect(p).toMatchObject({ ok: true, tipo: "cancelar", liberar: [], reembolsar: [], expirar: [] });
   });
 });
+
+describe("decidirGestion (revisión)", () => {
+  it("REQ-11193: un reembolso aprobado por el PO no depende de AGENTE_DINERO_ON (esa es para liberar)", () => {
+    const p = decidirGestion(base({ pagos: [pago("paid", 10_000)], retencionOfrecida: true, poAprobado: true, dinero: false }));
+    expect(p).toMatchObject({ ok: true, tipo: "cancelar" });
+  });
+  it("REQ-11192: sin reembolso, el % reportado es 0", () => {
+    const p = decidirGestion(base({ solicitud: { ...base().solicitud, status: "quoted" }, retencionOfrecida: true }));
+    expect(p).toMatchObject({ ok: true, tipo: "cancelar", reembolsoPct: 0 });
+  });
+});

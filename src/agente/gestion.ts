@@ -42,28 +42,41 @@ export async function ejecutarGestion(plan: Extract<PlanGestion, { ok: true }>, 
     return { ok: true, hecho: "cambiar_fecha", mensaje: plan.mensaje };
   }
 
-  // Cancelar: primero el dinero (si Stripe falla, no se cierra nada y el equipo revisa).
+  // Cancelar: primero el dinero. Cada paso hecho queda anotado; si Stripe falla, no se cierra nada y el aviso al equipo dice
+  // qué sí se hizo. Una falla al guardar el estado del pago (Stripe ya respondió) no se reporta como falla del banco.
+  const hechos: string[] = [];
+  const pendientes: string[] = [];
+  const marcar = async (id: string, from: string, to: string) => {
+    try { await d.markPayment(id, from, to); } catch (e) { pendientes.push(`marcar ${id} como ${to} (${(e as Error).message})`); }
+  };
   try {
     for (const p of plan.liberar) {
       await d.cancelHold(p.paymentIntent!, `release_${p.id}`);
-      await d.markPayment(p.id, "held", "released");
+      hechos.push(`retención ${p.id} liberada`);
+      await marcar(p.id, "held", "released");
     }
     for (const r of plan.reembolsar) {
       await d.refund(r.pago.paymentIntent!, r.centavos, `refund_${r.pago.id}`);
-      await d.markPayment(r.pago.id, "paid", "refunded");
+      hechos.push(`reembolso de $${(r.centavos / 100).toFixed(2)} MXN del pago ${r.pago.id}`);
+      await marcar(r.pago.id, "paid", "refunded");
     }
   } catch (e) {
     console.error(`[gestion] dinero ${s.ref}:`, (e as Error).message);
-    await quiet("aviso falla", () => d.sendTeam(mail(`Mila no pudo cancelar ${s.ref}`, `Stripe respondió con error al liberar o reembolsar (${(e as Error).message}). Revisa en el gestor; la solicitud sigue abierta.`)));
+    const ya = hechos.length ? ` Ya se hizo: ${hechos.join("; ")}.` : " No se movió dinero.";
+    await quiet("aviso falla", () => d.sendTeam(mail(`Mila no pudo cancelar ${s.ref}`, `Stripe respondió con error (${(e as Error).message}).${ya} Termina en el gestor; la solicitud sigue abierta.`)));
     return { ok: false, code: "stripe_error", motivo: "No se pudo completar con el banco; el equipo lo revisa y te confirmamos por aquí." };
   }
-  for (const p of plan.expirar) await quiet(`expirar ${p.id}`, async () => { await d.expireSession(p.stripeSessionId); await d.markPayment(p.id, "pending", "replaced"); });
+  for (const p of plan.expirar) {
+    try { await d.expireSession(p.stripeSessionId); await marcar(p.id, "pending", "replaced"); }
+    catch (e) { pendientes.push(`la liga de pago ${p.id} sigue abierta: expírala (${(e as Error).message})`); }
+  }
   const total = plan.reembolsar.reduce((a, r) => a + r.centavos, 0);
   const detalle = [plan.liberar.length ? "retención liberada sin cargo" : "", total ? `reembolso del ${plan.reembolsoPct} % ($${(total / 100).toFixed(2)} MXN)` : "", !plan.liberar.length && !total ? "sin movimiento de dinero" : ""].filter(Boolean).join("; ");
   const nota = sello(ahora, `Cancelada por el titular por WhatsApp según la política del proveedor: ${detalle}.`);
-  await d.updateRequest(s.id, { status: "closed", notes: t.notes ? `${t.notes}\n${nota}` : nota });
+  try { await d.updateRequest(s.id, { status: "closed", notes: t.notes ? `${t.notes}\n${nota}` : nota }); }
+  catch (e) { pendientes.push(`cerrar la solicitud en el gestor (${(e as Error).message})`); }
   await quiet("correo cliente", () => d.sendCustomer({ to: t.email, ...mail(`Tu reserva ${s.ref} quedó cancelada`, `Hola ${t.firstName}:\n${plan.mensaje}\nViaje: ${s.tripTitle}. Folio: ${s.ref}.`) }));
-  await quiet("aviso equipo", () => d.sendTeam(mail(`Mila canceló ${s.ref}`, `${s.tripTitle} (${s.date}): ${detalle}.${plan.confirmada ? " Ya estaba confirmada: se le avisó al proveedor por correo." : ""}`)));
+  await quiet("aviso equipo", () => d.sendTeam(mail(`Mila canceló ${s.ref}`, `${s.tripTitle} (${s.date}): ${detalle}.${plan.confirmada ? " Ya estaba confirmada: se le avisó al proveedor por correo." : ""}${pendientes.length ? ` PENDIENTE: ${pendientes.join("; ")}.` : ""}`)));
   if (plan.confirmada) {
     await quiet("correo proveedor", () => d.sendProvider(mail(`Cancelación · reserva ${s.ref}`, `Hola:\nEl cliente de la reserva ${s.ref} (${s.tripTitle}, ${s.date}) la cancela, conforme a su política de cancelación.\nPor favor confírmennos la cancelación. Gracias.\nTravel Puzzle`)));
   }

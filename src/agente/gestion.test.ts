@@ -65,3 +65,38 @@ describe("ejecutarGestion", () => {
     expect(log).toContain("equipo Mila no pudo cancelar SOL-1");
   });
 });
+
+describe("ejecutarGestion (revisión)", () => {
+  it("REQ-11193: si el reembolso falla después de liberar, el aviso dice qué sí se hizo", async () => {
+    const { d, log } = fakes();
+    d.refund = async () => { throw new Error("boom"); };
+    const avisos: string[] = [];
+    d.sendTeam = async (m) => { avisos.push(m.text); };
+    const pagos = [{ id: "p1", status: "held", amountCentavos: 1400, paymentIntent: "pi_1", stripeSessionId: "cs_1" }, { id: "p2", status: "paid", amountCentavos: 5000, paymentIntent: "pi_2", stripeSessionId: "cs_2" }];
+    const r = await ejecutarGestion(plan({ pagos, poAprobado: true }), s, t, ahora, d);
+    expect(r).toMatchObject({ ok: false, code: "stripe_error" });
+    expect(avisos[0]).toMatch(/Ya se hizo: retención p1 liberada/);
+    expect(log.some((l) => l.startsWith("update"))).toBe(false);
+  });
+  it("REQ-11193: si guardar el estado del pago o expirar la liga falla, igual cierra y avisa lo pendiente", async () => {
+    const { d } = fakes();
+    d.markPayment = async () => { throw new Error("db"); };
+    d.expireSession = async () => { throw new Error("stripe"); };
+    const avisos: string[] = [];
+    d.sendTeam = async (m) => { avisos.push(m.text); };
+    const pagos = [{ id: "p1", status: "held", amountCentavos: 1400, paymentIntent: "pi_1", stripeSessionId: "cs_1" }, { id: "p2", status: "pending", amountCentavos: 1400, paymentIntent: null, stripeSessionId: "cs_2" }];
+    const r = await ejecutarGestion(plan({ solicitud: { ...s, status: "held" }, pagos }), { ...s, status: "held" }, t, ahora, d);
+    expect(r).toMatchObject({ ok: true, hecho: "cancelar" });
+    expect(avisos[0]).toMatch(/PENDIENTE: marcar p1 como released.*la liga de pago p2 sigue abierta/);
+  });
+  it("REQ-11192: si cerrar la solicitud falla tras mover dinero, no truena: avisa lo pendiente", async () => {
+    const { d } = fakes();
+    d.updateRequest = async () => { throw new Error("db"); };
+    const avisos: string[] = [];
+    d.sendTeam = async (m) => { avisos.push(m.text); };
+    const pagos = [{ id: "p1", status: "held", amountCentavos: 1400, paymentIntent: "pi_1", stripeSessionId: "cs_1" }];
+    const r = await ejecutarGestion(plan({ pagos }), s, t, ahora, d);
+    expect(r).toMatchObject({ ok: true });
+    expect(avisos[0]).toMatch(/PENDIENTE: cerrar la solicitud/);
+  });
+});

@@ -8,6 +8,7 @@ import { decidirGestion, type PagoGestion, type ReservaApi } from '@/agente/lib/
 import { ejecutarGestion, type GestionDeps } from '@/agente/gestion';
 import { cancellationSchema } from '@/trips/schemas/trip';
 import { puerta, sinCache } from '../respuesta';
+import { autorizado } from '@/agente/lib/catalogo';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,11 @@ export async function POST(req: NextRequest) {
     const parsed = body.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: 'invalid' }, { status: 400, ...sinCache });
     const b = parsed.data;
+    // REQ-11193 (PO: «excepto reembolso, eso me pide OK primero»): el OK de un reembolso no lo puede dar quien llama con la
+    // llave del agente. Exige además la llave del PO (secreto AGENTE_PO_TOKEN, en «x-po-autorizacion: Bearer …»); sin ella, 403.
+    if (b.poAprobado && !autorizado(req.headers.get('x-po-autorizacion'), env.AGENTE_PO_TOKEN)) {
+        return NextResponse.json({ error: 'po_requerido' }, { status: 403, ...sinCache });
+    }
     try {
         const [{ getPrisma, getD1 }, { createStripeClient }, { sendEmail }] = await Promise.all([
             import('@/lib/prisma'), import('@/payments/stripe-client'), import('@/notifications/resend'),
@@ -41,12 +47,13 @@ export async function POST(req: NextRequest) {
         const v = verificarTitular({ telefono: b.telefono, folio: b.folio, correo: b.correo }, [r as unknown as SolicitudCliente]);
         if (!v.ok) return NextResponse.json(v, sinCache);
 
-        const trip = await prisma.trip.findUnique({ where: { id: r.tripId }, select: { cancellation: true, agency: { select: { email: true } } } }).catch(() => null);
+        // Si la base falla aquí, no se decide sin la política ni sin saber si hay reserva por API: 503 (lo atrapa el catch).
+        const trip = await prisma.trip.findUnique({ where: { id: r.tripId }, select: { cancellation: true, agency: { select: { email: true } } } });
         const pol = cancellationSchema.safeParse(trip?.cancellation);
         const pagos = (await prisma.payment.findMany({ where: { requestId: r.id }, select: { id: true, status: true, amountCentavos: true, paymentIntent: true, stripeSessionId: true } })) as PagoGestion[];
         const d1 = (() => { try { return getD1(); } catch { return null; } })() as unknown as { prepare(q: string): { bind(...v: unknown[]): { first<T>(): Promise<T | null> } } } | null;
-        const reservaApi = d1 ? await d1.prepare('SELECT provider, status FROM "OctoBooking" WHERE "requestId" = ? ORDER BY "createdAt" DESC LIMIT 1').bind(r.id).first<ReservaApi>().catch(() => null) : null;
-        if (b.poAprobado) console.info(`[gestion] reembolso con OK del PO ${r.ref}: ${b.poNota}`);
+        if (!d1) throw new Error('sin D1 para revisar reservas por API');
+        const reservaApi = await d1.prepare('SELECT provider, status FROM "OctoBooking" WHERE "requestId" = ? ORDER BY "createdAt" DESC LIMIT 1').bind(r.id).first<ReservaApi>();
 
         const solicitud = { id: r.id, ref: r.ref, status: r.status, date: r.date, endDate: r.endDate, time: r.time, tripTitle: r.tripTitle };
         const ahora = new Date();
@@ -56,6 +63,7 @@ export async function POST(req: NextRequest) {
             dinero: dineroEncendido(env), poAprobado: b.poAprobado,
         });
         if (!plan.ok) return NextResponse.json(plan, sinCache);
+        if (b.poAprobado && plan.tipo === 'cancelar' && plan.reembolsar.length) console.info(`[gestion] reembolso con OK del PO ${r.ref}: ${JSON.stringify(b.poNota)}`);
 
         const stripe = createStripeClient({ secretKey: env.STRIPE_SECRET_KEY ?? '', fetch });
         const send = (m: { to: string; subject: string; html: string; text: string }) =>

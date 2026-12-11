@@ -93,7 +93,7 @@ export function decidirGestion(e: EntradaGestion): PlanGestion {
   if (total && !e.poAprobado) {
     return { ok: false, code: "reembolso_po", reembolsoPct: pct, centavos: total, motivo: `Procede un reembolso del ${pct} % ($${(total / 100).toFixed(2)} MXN); antes de hacerlo lo aprueba el equipo.` };
   }
-  if ((liberar.length || reembolsar.length) && !e.dinero) {
+  if (liberar.length && !e.dinero) {
     return { ok: false, code: "needs_po", motivo: "Procede, pero liberar la retención todavía lo autoriza el equipo." };
   }
   const partes = [
@@ -102,5 +102,5 @@ export function decidirGestion(e: EntradaGestion): PlanGestion {
     total ? `Te devolvemos el ${pct} % ($${(total / 100).toFixed(2)} MXN) al mismo medio de pago; tu banco puede tardar de 5 a 10 días hábiles en reflejarlo.` : "",
     pagados.length && !total ? "Según la política del proveedor, esta cancelación no tiene reembolso." : "",
   ].filter(Boolean);
-  return { ok: true, tipo: "cancelar", reembolsoPct: pagados.length ? pct : 100, liberar, reembolsar, expirar, confirmada, mensaje: partes.join(" ") };
+  return { ok: true, tipo: "cancelar", reembolsoPct: total ? pct : 0, liberar, reembolsar, expirar, confirmada, mensaje: partes.join(" ") };
 }

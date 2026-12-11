@@ -25,6 +25,17 @@ describe("REQ-11192: POST /api/agente/gestion", () => {
     expect((await POST(req({ folio: "SOL-1", accion: "reembolsar" }))).status).toBe(400);
     expect((await POST(req({ folio: "SOL-1", accion: "cancelar", poAprobado: true }))).status).toBe(400);
   });
+  it("REQ-11193: poAprobado con la llave del agente pero sin la llave del PO: 403 (Mila no puede aprobar un reembolso)", async () => {
+    env.AGENTE_PO_TOKEN = "p".repeat(32);
+    try {
+      expect((await POST(req({ folio: "SOL-1", accion: "cancelar", poAprobado: true, poNota: "ok del PO" }))).status).toBe(403);
+      const otra = new NextRequest("https://travelpuzzle.com.mx/api/agente/gestion", { method: "POST", body: JSON.stringify({ folio: "SOL-1", accion: "cancelar", poAprobado: true, poNota: "ok del PO" }),
+        headers: { "content-type": "application/json", authorization: `Bearer ${LLAVE}`, "x-po-autorizacion": `Bearer ${"x".repeat(32)}` } });
+      expect((await POST(otra)).status).toBe(403);
+    } finally { delete env.AGENTE_PO_TOKEN; }
+    // Sin el secreto cargado, nadie puede aprobar.
+    expect((await POST(req({ folio: "SOL-1", accion: "cancelar", poAprobado: true, poNota: "ok del PO" }))).status).toBe(403);
+  });
   it("REQ-11192/11193: las banderas se leen como \"true\" exacto", () => {
     expect(gestionEncendida({ AGENTE_GESTION_ON: "true" })).toBe(true);
     expect(gestionEncendida({ AGENTE_GESTION_ON: "1" })).toBe(false);
