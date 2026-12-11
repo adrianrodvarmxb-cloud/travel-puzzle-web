@@ -1,0 +1,68 @@
+# REQ-11232: guardia de la publicación diaria (guías, blog y redes). Pedido del PO (11 dic 2026): «asegures que pase lo
+# que pase se publica diario». Corre en GitHub Actions, así que funciona aunque la cuenta de Claude llegue a su límite
+# semanal o la tarea programada no corra. Tres turnos (18:30, 20:30 y 22:30 CDMX). En cada uno, por tipo de contenido:
+#   - ya publicado hoy → nada; corrida en curso → espera;
+#   - la corrida de hoy falló por algo pasajero (humo, pruebas, merge, deploy) → la relanza sola, sin pedir OK (máx. 3 intentos);
+#   - no hubo corrida, o el validador rechazó el contenido → publica de la reserva (rama `reserva/contenido`);
+#   - el blog salió pero las redes no se lanzaron → las lanza.
+# Cada pieza pasa por su mismo workflow (validador, suite, tsc, build, humo, merge y deploy): el blindaje no cambia.
+# Cada acción queda en el issue «Guardia de publicación diaria».
+name: Guardia de publicación diaria
+
+on:
+  schedule:
+    - cron: "30 0 * * *"   # 18:30 CDMX
+    - cron: "30 2 * * *"   # 20:30 CDMX
+    - cron: "30 4 * * *"   # 22:30 CDMX (último turno: también avisa si la reserva está baja)
+  workflow_dispatch:
+    inputs:
+      seco:
+        description: "Solo decir qué haría (no relanza ni publica)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: guardia-publicacion
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  guardia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Traer la reserva de contenido
+        run: |
+          if git ls-remote --exit-code --heads origin reserva/contenido > /dev/null; then
+            git fetch -q --depth 1 origin reserva/contenido
+            git worktree add -q --detach reserva FETCH_HEAD
+          else
+            mkdir -p reserva
+          fi
+          echo "Reserva: blog $(ls reserva/blog 2>/dev/null | grep -c '\.json$' || true), guías $(ls reserva/guias 2>/dev/null | grep -c '\.json$' || true)"
+
+      - name: Revisar y actuar
+        env:
+          SECO: ${{ inputs.seco && '--seco' || '' }}
+          ULTIMO: ${{ github.event.schedule == '30 4 * * *' && '--ultimo-turno' || '' }}
+        run: npx tsx src/scripts/guardia-publicacion.ts revisar --reserva reserva $SECO $ULTIMO
