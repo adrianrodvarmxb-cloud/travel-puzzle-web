@@ -15,8 +15,11 @@ export const VENCIDO_MAX_MS = 6 * 60 * 60_000;
 export const enlaceBorrador = (siteUrl: string, id: string) => `${siteUrl.replace(/\/+$/, "")}/admin/borradores#${encodeURIComponent(id)}`;
 
 /** REQ-10762 (PO, 17-11-2026): «manual» = nada sale solo, el PO manda cada borrador con «Enviar ya»; «auto» = REQ-10693. */
-export type ModoBorradores = "manual" | "auto";
-export const modoBorradores = (env: Record<string, string | undefined>): ModoBorradores => (env.PROVEEDORES_BORRADORES_MODO === "auto" ? "auto" : "manual");
+// REQ-11156 (PO, 11-12-2026): «whatsapp» = como «manual» (nada sale solo), pero Mila le manda a Adri el borrador completo por
+// WhatsApp y sale solo con su «sí B-…». Es un valor nuevo de la misma variable: el Worker está en el tope de 128 variables.
+export type ModoBorradores = "manual" | "auto" | "whatsapp";
+export const modoBorradores = (env: Record<string, string | undefined>): ModoBorradores =>
+  env.PROVEEDORES_BORRADORES_MODO === "auto" ? "auto" : env.PROVEEDORES_BORRADORES_MODO === "whatsapp" ? "whatsapp" : "manual";
 
 /** REQ-10762: envíos hechos por el PO desde el panel; después de 3 se pasa a «auto» (en su propio PR, con aviso). */
 export const ENVIOS_MANUALES_PARA_AUTO = 3;
@@ -30,7 +33,7 @@ export function clasificar(lista: readonly Borrador[], ahoraMs: number, o: { mod
   const enviar: Borrador[] = [], vencidos: Borrador[] = [], esperan: Borrador[] = [];
   for (const b of lista) {
     if (b.estado !== "programado") continue;
-    if (o.modo === "manual") { if (o.soloId && b.id === o.soloId) enviar.push(b); else esperan.push(b); continue; }
+    if (o.modo === "manual" || o.modo === "whatsapp") { /* REQ-11156 */ if (o.soloId && b.id === o.soloId) enviar.push(b); else esperan.push(b); continue; }
     const t = Date.parse(b.enviarEn);
     if (!Number.isFinite(t) || t > ahoraMs) esperan.push(b);
     else if (ahoraMs - t <= VENCIDO_MAX_MS) enviar.push(b);
@@ -62,7 +65,7 @@ export function avisoInterno(b: Pick<Borrador, "tipo" | "asunto" | "enviarEn">, 
   const fmt = (tz: string) => { try { return new Intl.DateTimeFormat("es-MX", { timeZone: tz, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(b.enviarEn)); } catch { return b.enviarEn; } };
   const mx = fmt("America/Mexico_City");
   const suya = zonaProveedor && zonaProveedor !== "America/Mexico_City" ? ` (${fmt(zonaProveedor)} hora del proveedor)` : "";
-  if (modo === "manual") {
+  if (modo !== "auto") { // REQ-11156: «whatsapp» tampoco sale solo
     // REQ-10762: en modo manual nada sale solo; el PO lo manda con «Enviar ya».
     return {
       asunto: `Borrador listo para ${proveedor}: ${b.asunto}`,
