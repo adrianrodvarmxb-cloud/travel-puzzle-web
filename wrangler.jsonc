@@ -201,7 +201,10 @@
     // Colchón de tipo de cambio para cobros en USD/EUR (gate B1).
     "STRIPE_FX_CUSHION_PCT": "3",
     // REQ-081: post-tour (correo o WhatsApp) que promueva tours de FREETOUR. "true" solo con autorización escrita en docs/freetour/autorizaciones.md.
-    "FREETOUR_POSTTOUR_PROMO_ENABLED": "false",
+    // REQ-11201: "true" por decisión del PO (10-12-2026 18:56 CDMX, «Sí, con consentimiento y baja») e instrucción del 11-12-2026
+    // («PRENDELO D EUNA VEZ», REQ-11222); autorización de soporte de FREETOUR 2-12-2026. Solo el correo de después del tour, con
+    // consentimiento guardado y sin baja (REQ-11204). Regreso: "false".
+    "FREETOUR_POSTTOUR_PROMO_ENABLED": "true",
     // REQ-081: chatbot (Mila u otro) que ofrezca o reserve tours de FREETOUR. "true" solo con autorización escrita.
     // REQ-11205: "true" por decisión del PO (10-12-2026 14:58 CDMX, «Sí, con el sí de soporte»; soporte de FREETOUR 2-12-2026:
     // «Sí» al asistente, docs/freetour/autorizaciones.md). Regreso: "false".
@@ -245,7 +248,9 @@
     // REQ-3310: encendida (PO, 12 nov 2026), después de REQ-3309.
     "ADULT_CONTACT_CHECK_ENABLED": "true",
     // REQ-084: casilla de marketing (LFPDPPP) en el registro. "true" con texto aprobado por PO y abogado y con el consentimiento guardado (migración).
-    "MARKETING_CONSENT_ENABLED": "false",
+    // REQ-11221: "true" por instrucción del PO (11-12-2026 06:07 UTC, «SI FUSIONALO Y PRENDELO DE UNA VEZ», REQ-11222): casilla opcional
+    // de recomendaciones en el paso de reserva, guardada con fecha, versión y método (REQ-11202, migración 0039). Regreso: "false".
+    "MARKETING_CONSENT_ENABLED": "true",
     // REQ-084, REQ-10788: página /cookies y banner informativo con el texto del dictamen del abogado (19-11-2026, punto 4).
     // Encendida el 19-11-2026 con humo en preview con la bandera encendida. Regreso: "false" (la página da 404 y el banner no sale).
     "COOKIES_POLICY_ENABLED": "true",

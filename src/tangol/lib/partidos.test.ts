@@ -101,6 +101,10 @@ describe("partidos de Tangol", () => {
     expect(fechaPartido({ Dia: null, Mes: null, Ano: null, Fecha: "2027-03-01T00:00:00" })).toBe("2027-03-01");
     expect(fechaLarga("2027-03-01")).toBe("1 de marzo de 2027");
     expect(tituloPartido({ EquiLocal: null, EquiVisitante: "River", Partido: "Superclásico" })).toBe("Superclásico");
+    // REQ-11172: partido homenaje (dato real del 11 dic: «CARLOS TEVEZ» en los dos equipos) no se titula «X vs X».
+    expect(tituloPartido({ EquiLocal: "CARLOS TEVEZ", EquiVisitante: "Carlos Tevez ", Partido: "Despedida de Carlos Tevez" })).toBe("Despedida de Carlos Tevez");
+    expect(tituloPartido({ EquiLocal: "CARLOS TEVEZ", EquiVisitante: "CARLOS TEVEZ", Partido: "CARLOS TEVEZ vs CARLOS TEVEZ" })).toBe("CARLOS TEVEZ");
+    expect(tituloPartido({ EquiLocal: "CARLOS TEVEZ", EquiVisitante: "CARLOS TEVEZ", Partido: null })).toBe("CARLOS TEVEZ");
   });
 
   it("REQ-11172: el plan cuenta escritos y descartes por motivo y no repite un partido", () => {

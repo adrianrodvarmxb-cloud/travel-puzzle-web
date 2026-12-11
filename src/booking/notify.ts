@@ -10,6 +10,13 @@ import type { Weather } from "@/notifications/weather";
 import { filterPostTourOffers, type OfferSource } from "@/freetour/lib/promo-policy";
 import { paidPolicy } from "@/tours/lib/paid-policy";
 import { loadEmailCrossSell, type CrossSellLoaderDeps } from "@/notifications/cross-sell";
+import { freetourPostTourAllowed, unsubscribeLinks, type EmailKind } from "@/marketing/lib/consent";
+
+/** REQ-11202–11204: preferencia de recomendaciones guardada (src/marketing/repository.ts) y lista «No publicidad». */
+export interface MarketingDeps {
+  get(email: string): Promise<{ consentAt: string | null; optOutAt: string | null; token: string } | null>;
+  noPublicidad?: (email: string) => Promise<boolean>;
+}
 
 export interface TourSummary {
   title: string;
@@ -67,14 +74,35 @@ interface Deps {
   armaTuViaje?: boolean;
   /** REQ-264: venta cruzada sin FREETOUR (EMAIL_CROSS_SELL_ENABLED); sin esto, el correo sale igual que hoy. */
   crossSell?: CrossSellLoaderDeps;
-  send(email: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] }): Promise<string>;
+  /** REQ-11204: sin esto ningún correo ofrece FREETOUR (falla cerrada). */
+  marketing?: MarketingDeps;
+  send(email: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[]; headers?: Record<string, string> }): Promise<string>;
 }
 
-/** «Más planes» sin tours de FREETOUR mientras la bandera esté apagada. Nunca lanza. */
-// REQ-081
-async function offersFor(record: BookingRecord, deps: Pick<Deps, "lang" | "getMoreTours" | "freetourPostTourPromo">, site: string): Promise<MoreTour[]> {
+type Pref = Awaited<ReturnType<MarketingDeps["get"]>>;
+
+/** Preferencia vigente de ese correo; si no hay repositorio o falla, null. Nunca lanza. */
+// REQ-11204
+async function prefFor(record: BookingRecord, deps: Pick<Deps, "marketing">): Promise<Pref> {
+  return deps.marketing ? await deps.marketing.get(record.email).catch(() => null) : null;
+}
+
+/**
+ * «Más planes»: tours de FREETOUR solo en el correo de después del tour, con la bandera, consentimiento vigente y sin
+ * baja (REQ-11204, que reemplaza el «solo la bandera» de REQ-081). En los demás correos, nunca. Nunca lanza.
+ */
+// REQ-081 · REQ-11204
+async function offersFor(
+  record: BookingRecord,
+  deps: Pick<Deps, "lang" | "getMoreTours" | "freetourPostTourPromo" | "marketing">,
+  site: string,
+  kind: EmailKind,
+  pref: Pref = null,
+): Promise<MoreTour[]> {
   const offers = record.tourExternalId && deps.getMoreTours ? await deps.getMoreTours(record.tourExternalId, deps.lang, site).catch(() => []) : [];
-  return filterPostTourOffers(offers, { postTourPromo: deps.freetourPostTourPromo === true });
+  const noPublicidad = pref && deps.marketing?.noPublicidad ? await deps.marketing.noPublicidad(record.email).catch(() => true) : undefined;
+  const allowed = freetourPostTourAllowed({ flag: deps.freetourPostTourPromo === true, kind, pref, noPublicidad });
+  return filterPostTourOffers(offers, { postTourPromo: allowed });
 }
 
 /** Adjunto .ics de la reserva (REQUEST crea o mueve el evento; CANCEL lo borra). */
@@ -114,7 +142,7 @@ export async function sendBookingConfirmation(
     const site = deps.siteUrl.replace(/\/+$/, "");
     const tour = record.tourExternalId ? await deps.getTour(record.tourExternalId, deps.lang).catch(() => null) : null;
     const reviews = record.tourExternalId && deps.getReviews ? await deps.getReviews(record.tourExternalId, deps.lang).catch(() => []) : [];
-    const moreTours = await offersFor(record, deps, site); // REQ-081
+    const moreTours = await offersFor(record, deps, site, opts.variant ?? "confirmation"); // REQ-081 · REQ-11204
     const weather = tour && record.eventDate && deps.getWeather ? await deps.getWeather(tour.meetingPoint, record.eventDate).catch(() => null) : null;
     const crossSell = await loadEmailCrossSell(opts.variant ?? "confirmation", record, deps.lang, site, deps.crossSell); // REQ-264
     const email = buildBookingConfirmationEmail({
@@ -164,7 +192,7 @@ export async function sendBookingConfirmation(
   }
 }
 
-type StatusDeps = Pick<Deps, "enabled" | "lang" | "siteUrl" | "getTour" | "getMoreTours" | "contact" | "send" | "calendar" | "freetourPostTourPromo" | "crossSell" | "now">;
+type StatusDeps = Pick<Deps, "enabled" | "lang" | "siteUrl" | "getTour" | "getMoreTours" | "contact" | "send" | "calendar" | "freetourPostTourPromo" | "crossSell" | "now" | "marketing">;
 
 /** REQ-938: precio total del grupo (fullPrice del cobro) o, en reservas sin cobro guardado, el precio registrado. */
 function groupPrice(record: BookingRecord): number {
@@ -196,7 +224,7 @@ export async function sendStatusEmail(
   try {
     const site = deps.siteUrl.replace(/\/+$/, "");
     const tour = record.tourExternalId ? await deps.getTour(record.tourExternalId, deps.lang).catch(() => null) : null;
-    const moreTours = await offersFor(record, deps, site); // REQ-081
+    const moreTours = await offersFor(record, deps, site, kind); // REQ-081 · REQ-11204
     // REQ-262: nunca en rechazo ni cancelación; solo el cambio de una reserva que sigue activa.
     const crossSell = kind === "modified" ? await loadEmailCrossSell("modified", record, deps.lang, site, deps.crossSell) : null;
     const email = buildStatusEmail({
@@ -248,7 +276,10 @@ export async function sendReviewRequest(
   try {
     const site = deps.siteUrl.replace(/\/+$/, "");
     const tour = record.tourExternalId ? await deps.getTour(record.tourExternalId, deps.lang).catch(() => null) : null;
-    const moreTours = await offersFor(record, deps, site); // REQ-081
+    const pref = await prefFor(record, deps); // REQ-11204
+    const moreTours = await offersFor(record, deps, site, "review", pref); // REQ-081 · REQ-11204
+    // REQ-11203: con consentimiento vigente, enlace de baja visible y baja desde el buzón (RFC 8058).
+    const unsub = pref?.consentAt && !pref.optOutAt ? unsubscribeLinks(site, pref.token) : null;
     const crossSell = await loadEmailCrossSell("review", record, deps.lang, site, deps.crossSell); // REQ-264
     const email = buildReviewRequestEmail({
       lang: deps.lang,
@@ -263,8 +294,9 @@ export async function sendReviewRequest(
       iconsBaseUrl: `${site}/brand/social`,
       contact: deps.contact,
       crossSell,
+      unsubscribeUrl: unsub?.url,
     });
-    await deps.send({ to: record.email, ...email });
+    await deps.send({ to: record.email, ...email, ...(unsub && { headers: unsub.headers }) });
     return "sent";
   } catch (error) {
     console.error(`[correo] no se envió la petición de reseña de ${record.refNumber}:`, (error as Error).message);
