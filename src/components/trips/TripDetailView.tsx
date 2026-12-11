@@ -5,6 +5,7 @@
  */
 import { circuitFacts, taxonomyCircuitsEnabled } from '@/taxonomy/lib/circuit-facts';
 import { displayTitle } from '@/ficha/lib/title-normalize';
+import { hubTitle } from '@/seo/lib/titles'; // REQ-11273
 import { DEFAULT_DICTIONARY } from '@/taxonomy/data';
 import type { Metadata } from 'next';
 import type React from 'react';
@@ -56,7 +57,7 @@ export async function tripMetadata(data: TripData, path: string): Promise<Metada
     const description = localized(data.translations, lang, 'summary', data.trip.summaryEs);
     const image = data.trip.images[0] ? imageUrl(data.trip.images[0].key) : undefined;
     return {
-        title: { absolute: `${title} · Travel Puzzle` },
+        title: { absolute: hubTitle(title) }, // REQ-11273: «Viaje | Travel Puzzle»
         description,
         alternates: { canonical: path },
         openGraph: { type: 'website', title, description, url: path, ...(image && { images: [{ url: image }] }) },
