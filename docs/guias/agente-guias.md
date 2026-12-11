@@ -30,6 +30,7 @@ SEO de cada guía (REQ-11276, PO 11-12-2026: «revisión de SEO aplicar todo lo 
 Reglas fijas (gate G5 y G5.1, docs/gates-blog-diario-2026-11-06.md en main, y gate B2 de docs/gates-guias-bilingues-2026-11-12.md; léelos COMPLETOS antes de escribir):
 - Solo guías de 300 palabras o más, fuentes públicas enlazadas y datos del catálogo. Cero casos, citas, cifras, testimonios ni texto de FREETOUR inventados.
 - Cada guía va en español Y en inglés. La versión en inglés va en el campo `en` (nombre, targetTerm, titulo, enBreve, sections, comoLoSabemos) con las mismas secciones, los mismos enlaces internos y las mismas fuentes; 300 palabras o más; «In short» de 40 a 80 palabras; «How we know» dice que se usó AI. La colección Pieza libre se llama «Free Puzzle» en inglés.
+- «Free tour», nunca «gratis» (REQ-11250, PO 11-12-2026: «no hay experiencias gratis el concepto es freetour y debe conservar la explicacion que definimos»): no escribas «experiencia gratis», «tour gratis» ni «gratis» como precio. Di «free tour» y, la primera vez, su explicación: «reservar es gratis y al final le das al guía lo que consideres justo». «Gratis» solo vale para cosas que no vendemos (la entrada a un museo, un parque) o para «cancelación gratis».
 - Cada guía necesita al menos 2 fuentes externas de dominios distintos, y cada párrafo con cifra o requisito lleva su enlace en el mismo párrafo.
 - Ejemplo de entrada válida: docs/guias/ejemplos/2026-11-07-paris-pekin.json en main.
 - Las ciudades ya publicadas en src/destinations/content/guias.json no se repiten.
