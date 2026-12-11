@@ -36,6 +36,11 @@ const OPERATIONS = {
     if (!isCode(p.languageCode) || !isCode(p.currency)) return bad("idioma o moneda");
     return { ok: true, method: "POST", path: "/Tour/GetAvailableGamesAndTickets", body: { LanguageCode: p.languageCode, Currency: p.currency } };
   },
+  // REQ-11172: entradas de UN partido (GetAvailableGamesAndTickets solo trae las de algunos; 10-12-2026: 1 de 44).
+  getWebPartidosDispo(p) {
+    if (!isInt(p.partidoId, 1) || !isCode(p.languageCode) || !isCode(p.currency)) return bad("datos del partido");
+    return { ok: true, method: "POST", path: "/Tour/GetWebPartidosDispo", body: { PartidoId: p.partidoId, LanguageCode: p.languageCode, Currency: p.currency } };
+  },
   // REQ-10558
   makeBooking: (p, opts) => makeBookingRequest(p, opts),
   cancelBooking: (p, opts) => cancelBookingRequest(p, opts),
