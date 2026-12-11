@@ -11,7 +11,8 @@
  * - Nada con la marca del proveedor en el título (REQ-219): las filas de tours ya llegan filtradas y aquí se filtran
  *   los viajes.
  */
-import { pickDayTrips, pickMostChosen, pickPage, type RankCandidate } from "./carousels";
+import { pickDayTrips, pickMostChosen, pickPage, providerOf, type RankCandidate } from "./carousels";
+import { conCostoPrimero } from "@/tours/lib/orden-origen"; // REQ-11218
 import type { Cap } from "./review-score";
 import { mentionsProviderBrand } from "./brand";
 import type { Prior } from "./review-score";
@@ -57,7 +58,10 @@ export function carouselOrder<T extends RankCandidate, V extends RankCandidate &
   // sistema de reseñas (hoy ninguno). Los viajes sin reseñas siguen entrando a «Excursiones de un día».
   const elegidos = orderMostChosen<T | V>([...o.tours, ...trips.filter((t) => t.hasReviewSystem)], o.prior);
   const excursiones = orderDayTrips<T | V>([...o.dayTours, ...trips], o.prior, new Set(elegidos.map((x) => x.key)));
-  return { elegidos, excursiones };
+  // REQ-11218 (PO, 11-12-2026): en los dos carruseles, primero lo con costo de otros proveedores y los viajes, luego
+  // FREETOUR con costo y al final los free tours («Pieza libre»); cada nivel conserva el orden por puntaje y diversidad.
+  const costo = (x: RankCandidate) => ({ providerId: providerOf(x), free: x.format === "pieza-libre", price: x.format === "pieza-libre" ? 0 : 1 });
+  return { elegidos: conCostoPrimero(elegidos, costo), excursiones: conCostoPrimero(excursiones, costo) };
 }
 
 // REQ-851
