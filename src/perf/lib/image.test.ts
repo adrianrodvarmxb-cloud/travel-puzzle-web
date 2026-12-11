@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { imgLoading, transformedSrc, transformedSrcSet, heroSlidesToMount, IMAGE_TRANSFORMS_ENABLED, TRANSFORM_ZONE } from './image';
+import { imgLoading, transformedSrc, transformedSrcSet, heroSlidesToMount, IMAGE_TRANSFORMS_ENABLED, TRANSFORM_ZONE, TANGOL_IMAGE_ORIGIN, remoteOrigins } from './image';
 import { PROVIDER_IMAGE_ORIGIN } from '@/freetour/lib/image-origin';
 
 describe('REQ-1564: carga de imágenes (lógica pura)', () => {
@@ -66,5 +66,28 @@ describe('REQ-11012: rotador de fotos del inicio monta solo anterior, visible y 
     const src = readFileSync('src/components/home/v2/ImageRotator.tsx', 'utf8');
     expect(src).toContain('rotatorSlidesToMount(');
     expect(src).toContain('transformedSrc(');
+  });
+});
+
+describe('REQ-11167: fotos de Tangol por Cloudflare Image Transformations (tras bandera)', () => {
+  const foto = `${TANGOL_IMAGE_ORIGIN}parque-de-la-costa_432_202011120741210.JPG`;
+
+  it('REQ-11167: el origen de Tangol es www.tangol.com/Fotos/', () => {
+    expect(TANGOL_IMAGE_ORIGIN).toBe('https://www.tangol.com/Fotos/');
+  });
+
+  it('REQ-11167: con la bandera de Tangol apagada, la foto de Tangol no se toca (Cloudflare la rechazaría con 9401)', () => {
+    expect(remoteOrigins(false)).not.toContain(TANGOL_IMAGE_ORIGIN);
+    expect(transformedSrc(foto, 640, true, false)).toBe(foto);
+  });
+
+  it('REQ-11167: con la bandera encendida, la foto de Tangol pasa por /cdn-cgi/image/', () => {
+    expect(remoteOrigins(true)).toContain(TANGOL_IMAGE_ORIGIN);
+    expect(transformedSrc(foto, 480, true, true)).toBe(`${TRANSFORM_ZONE}/cdn-cgi/image/width=480,quality=75,format=auto,fit=scale-down/${foto}`);
+    expect(transformedSrcSet(foto, [320, 640], true, true)).toContain('/cdn-cgi/image/width=320');
+  });
+
+  it('REQ-11167: otras rutas de tangol.com no se transforman', () => {
+    for (const s of ['https://www.tangol.com/otra/x.jpg', 'https://tangol.com/Fotos/x.jpg']) expect(transformedSrc(s, 640, true, true)).toBe(s);
   });
 });
