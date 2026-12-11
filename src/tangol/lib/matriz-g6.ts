@@ -9,6 +9,8 @@ import type { ProviderCalendar } from "@/tours/lib/provider-availability";
 export type Esperado = Extract<BookingOutcome, "confirmed" | "rejected">;
 export interface CasoMatriz { nombre: string; espera: Esperado; input: MakeBookingInput }
 
+/** REQ-11301: id de servicio que no existe en Tangol (para el caso «opción sin tarifa» con formato Tangol). */
+export const SERVICIO_INEXISTENTE = 999999999;
 const personaBase = (ageBand: TravellerInput["ageBand"], n: number): TravellerInput => ({ ageBand, firstName: `Viajero${n}`, lastName: "Prueba" });
 // REQ-11161: viajero de prueba con todos los campos (fecha de nacimiento según la banda, documento, género, nacionalidad, hotel).
 const NACIMIENTO = { ADU: "1985-05-10", CHD: "2018-05-10", INF: "2025-05-10" } as const;
@@ -29,7 +31,8 @@ const personaTangol = (ageBand: TravellerInput["ageBand"], n: number): Traveller
 // REQ-11161: `idioma` y `moneda` son el LanguageCode y el Currency de la reserva (texto); sin ellos, «ESP» y «USD» como hasta hoy.
 export function planMatriz(p: { tourId: number; date: string; optionCode: string; fechaNoOfrecida: string; ref: string; tipo?: number; opcion?: "codigo" | "ambos" | "opcion" | "descripcion" | "vacio"; descripcion?: string; hora?: string; idReserva?: "tour" | "opcion"; idioma?: string; moneda?: string; cotizacion?: string; idiomaTour?: number; paxIn?: "sgl" | "dbl" | "none"; monedaTour?: 0 | 1; viajerosCompletos?: boolean; recogida?: { lugar: string; hora?: string }; formatoTangol?: { offset: string; resellerId: string; supplierId: string; timestamp: string; externalReference?: string } }): CasoMatriz[] {
   const persona = p.formatoTangol ? personaTangol : p.viajerosCompletos ? personaCompleta : personaBase; // REQ-11161
-  const caso = (nombre: string, espera: Esperado, slug: string, travellers: TravellerInput[], date = p.date, optionCode = p.optionCode): CasoMatriz => ({
+  // REQ-11301: con formato Tangol el TourId es el id del servicio y la opción va vacía; «opción sin tarifa» = servicio inexistente.
+  const caso = (nombre: string, espera: Esperado, slug: string, travellers: TravellerInput[], date = p.date, optionCode = p.optionCode, tourId = p.tourId): CasoMatriz => ({
     nombre,
     espera,
     input: {
@@ -40,7 +43,7 @@ export function planMatriz(p: { tourId: number; date: string; optionCode: string
       contactEmail: "reservas@travelpuzzle.com.mx",
       comments: "PRUEBA AUTOMATICA EN MODOTEST - NO OPERAR",
       travellers,
-      tour: { tourId: p.tourId, optionCode, date, currency: p.monedaTour ?? 1, tourLanguage: p.idiomaTour ?? 2, ...(p.cotizacion ? { quotationDate: p.cotizacion } : {}), ...(p.paxIn ? { paxIn: p.paxIn } : {}), ...(p.tipo === undefined ? {} : { type: p.tipo }), ...(p.opcion === "ambos" ? { optionName: optionCode } : {}), ...(p.opcion === "opcion" ? { optionIn: "option" as const } : {}), ...(p.opcion === "vacio" ? { optionIn: "none" as const } : {}), ...(p.opcion === "descripcion" && p.descripcion ? { optionName: p.descripcion } : {}), ...(p.hora ? { time: p.hora } : {}), ...(p.idReserva === "opcion" ? { idFrom: "option" as const } : {}), ...(p.formatoTangol ? { tangolFormat: p.formatoTangol } : {}), ...(p.recogida ? { pickUpLocation: p.recogida.lugar, ...(p.recogida.hora ? { pickUpTime: p.recogida.hora } : {}) } : {}) },
+      tour: { tourId, optionCode, date, currency: p.monedaTour ?? 1, tourLanguage: p.idiomaTour ?? 2, ...(p.cotizacion ? { quotationDate: p.cotizacion } : {}), ...(p.paxIn ? { paxIn: p.paxIn } : {}), ...(p.tipo === undefined ? {} : { type: p.tipo }), ...(p.opcion === "ambos" ? { optionName: optionCode } : {}), ...(p.opcion === "opcion" ? { optionIn: "option" as const } : {}), ...(p.opcion === "vacio" ? { optionIn: "none" as const } : {}), ...(p.opcion === "descripcion" && p.descripcion ? { optionName: p.descripcion } : {}), ...(p.hora ? { time: p.hora } : {}), ...(p.idReserva === "opcion" ? { idFrom: "option" as const } : {}), ...(p.formatoTangol ? { tangolFormat: p.formatoTangol } : {}), ...(p.recogida ? { pickUpLocation: p.recogida.lugar, ...(p.recogida.hora ? { pickUpTime: p.recogida.hora } : {}) } : {}) },
     },
   });
   return [
@@ -48,7 +51,7 @@ export function planMatriz(p: { tourId: number; date: string; optionCode: string
     caso("niño", "confirmed", "chd", [persona("ADU", 1), persona("CHD", 2)]),
     caso("infante", "confirmed", "inf", [persona("ADU", 1), persona("INF", 2)]),
     caso("fecha no ofrecida", "rejected", "fecha", [persona("ADU", 1)], p.fechaNoOfrecida),
-    caso("opción sin tarifa", "rejected", "opcion", [persona("ADU", 1)], p.date, `${p.optionCode}-NO-EXISTE`),
+    caso("opción sin tarifa", "rejected", "opcion", [persona("ADU", 1)], p.date, p.formatoTangol ? p.optionCode : `${p.optionCode}-NO-EXISTE`, p.formatoTangol ? SERVICIO_INEXISTENTE : p.tourId), // REQ-11301
   ];
 }
 

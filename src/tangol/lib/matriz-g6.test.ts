@@ -2,7 +2,7 @@
 // sin tarifa y cancelación), para probar el flujo antes de encender la reserva automática en producción.
 import { makeBookingPayload } from "./booking";
 import { describe, expect, it } from "vitest";
-import { planMatriz, evaluarCaso, primerDiaOfrecido } from "./matriz-g6";
+import { planMatriz, evaluarCaso, primerDiaOfrecido, SERVICIO_INEXISTENTE } from "./matriz-g6";
 
 const base = { tourId: 123, date: "2027-01-15", optionCode: "OPT1", fechaNoOfrecida: "2028-06-01", ref: "MATRIZ-1" };
 
@@ -238,5 +238,18 @@ describe("REQ-11301: ModoTest=false solo es fatal si Tangol confirmó", () => {
   });
   it("REQ-11301: confirmada con ModoTest=false sigue siendo fatal", () => {
     expect(evaluarCaso("confirmed", { outcome: "confirmed", modoTest: false })).toEqual({ ok: false, fatal: true });
+  });
+});
+
+describe("REQ-11301: «opción sin tarifa» con formato Tangol", () => {
+  it("REQ-11301: con formato Tangol el caso usa un id de servicio inexistente (la opción va vacía y no se puede falsear)", () => {
+    const cs = planMatriz({ tourId: 275083, date: "2026-12-14", optionCode: "82", fechaNoOfrecida: "2028-08-01", ref: "M", opcion: "vacio", formatoTangol: { offset: "-03:00", resellerId: "CUENTA", supplierId: "0", timestamp: "2026-12-11T19:29:00-03:00" } });
+    const c = cs.find((x) => x.nombre === "opción sin tarifa")!;
+    expect(c.input.tour.tourId).toBe(SERVICIO_INEXISTENTE);
+    expect(cs.find((x) => x.nombre === "adulto")!.input.tour.tourId).toBe(275083);
+  });
+  it("REQ-11301: sin formato Tangol sigue falseando el código de opción", () => {
+    const c = planMatriz({ tourId: 58, date: "2026-12-14", optionCode: "82", fechaNoOfrecida: "2028-08-01", ref: "M" }).find((x) => x.nombre === "opción sin tarifa")!;
+    expect(c.input.tour).toMatchObject({ tourId: 58, optionCode: "82-NO-EXISTE" });
   });
 });
