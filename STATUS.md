@@ -1,5 +1,14 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 06:40 UTC (11 dic 00:40 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11212/11213/11214:** regla del PO para todos los proveedores: no se devuelve dinero de reembolso hasta que el proveedor lo devuelva, y solo lo que devuelva. Mila cancela según los términos y pide la devolución; el PO anota en el gestor qué pasa con el dinero del proveedor y reembolsa solo lo devuelto; Mila ve la etapa del dinero de cada reserva.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11212 | Registro del dinero del lado del proveedor (pagado, devolución pedida, devuelto) y etapa | NUEVO | `migrations/0040_provider_settlement.sql`, `src/agente/lib/devolucion.ts`, `src/agente/devolucion-store.ts`, `src/agente/devolucion-deps.ts`, `src/app/api/admin/solicitudes/[id]/proveedor/route.ts`, `src/components/admin/RefundControl.tsx`, `src/app/admin/solicitudes/page.tsx` | `src/agente/lib/devolucion.test.ts`, `src/agente/reembolso-admin.test.ts` | EN CURSO |
+| REQ-11213 | Reembolso solo por lo que devuelva el proveedor; Mila cancela y pide la devolución | NUEVO | `src/agente/lib/gestion.ts`, `src/agente/gestion.ts`, `src/agente/gestion-deps.ts`, `src/agente/reembolso.ts`, `src/app/api/admin/solicitudes/[id]/reembolso/route.ts` | `src/agente/lib/gestion.test.ts`, `src/agente/gestion.test.ts`, `src/agente/reembolso.test.ts`, `src/agente/reembolso-admin.test.ts` | EN CURSO |
+| REQ-11214 | Mila ve la etapa del dinero de cada reserva | NUEVO | `src/agente/lib/cliente.ts`, `src/app/api/agente/cliente/route.ts` | `src/agente/lib/cliente.test.ts` | EN CURSO |
+| REQ-11207 | Botón de reembolso por % de la política | NUEVO | — | — | REEMPLAZADO por REQ-11212/11213 |
+
 Actualizado: 11 dic 2026, 01:10 UTC (10 dic 19:10 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11192/11193:** Mila ejecuta cambios de fecha y cancelaciones según la política del proveedor (`POST /api/agente/gestion`, apagada con `AGENTE_GESTION_ON`); libera retenciones con `AGENTE_DINERO_ON`; los reembolsos siempre piden el OK del PO.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

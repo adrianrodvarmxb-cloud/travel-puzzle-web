@@ -18,6 +18,8 @@ export interface GestionDeps {
   sendTeam(m: Omit<Mail, "to">): Promise<unknown>;
   /** Correo del proveedor de la ficha, o "" si no lo tiene. */
   sendProvider(m: Omit<Mail, "to">): Promise<unknown>;
+  /** REQ-11213: deja la devolución del proveedor como pedida (o sin devolución) en "ProviderSettlement". */
+  registrarDevolucion?(requestId: string, estado: "devolucion_pedida" | "sin_devolucion", nota: string): Promise<unknown>;
 }
 
 export interface Titular { email: string; firstName: string; notes: string }
@@ -71,14 +73,23 @@ export async function ejecutarGestion(plan: Extract<PlanGestion, { ok: true }>, 
     catch (e) { pendientes.push(`la liga de pago ${p.id} sigue abierta: expírala (${(e as Error).message})`); }
   }
   const total = plan.reembolsar.reduce((a, r) => a + r.centavos, 0);
-  const detalle = [plan.liberar.length ? "retención liberada sin cargo" : "", total ? `reembolso del ${plan.reembolsoPct} % ($${(total / 100).toFixed(2)} MXN)` : "", !plan.liberar.length && !total ? "sin movimiento de dinero" : ""].filter(Boolean).join("; ");
+  const detalle = [plan.liberar.length ? "retención liberada sin cargo" : "", total ? `reembolso del ${plan.reembolsoPct} % ($${(total / 100).toFixed(2)} MXN)` : "", plan.devolucion && plan.devolucion.pct > 0 ? `devolución pedida al proveedor (hasta ${plan.devolucion.pct} %)` : "", !plan.liberar.length && !total && !plan.devolucion?.pct ? "sin movimiento de dinero" : ""].filter(Boolean).join("; ");
   const nota = sello(ahora, `Cancelada por el titular por WhatsApp según la política del proveedor: ${detalle}.`);
   try { await d.updateRequest(s.id, { status: "closed", notes: t.notes ? `${t.notes}\n${nota}` : nota }); }
   catch (e) { pendientes.push(`cerrar la solicitud en el gestor (${(e as Error).message})`); }
+  // REQ-11213: con cobro, la devolución queda pedida al proveedor; el reembolso sale solo por lo que el proveedor devuelva.
+  const dev = plan.devolucion;
+  if (dev && d.registrarDevolucion) {
+    try { await d.registrarDevolucion(s.id, dev.pct > 0 ? "devolucion_pedida" : "sin_devolucion", `Cancelada por Mila; términos del proveedor: hasta ${dev.pct} %.`); }
+    catch (e) { pendientes.push(`marcar la devolución del proveedor en el gestor (${(e as Error).message})`); }
+  }
+  const avisoDev = dev && dev.pct > 0
+    ? ` Se le pidió al proveedor la devolución según sus términos (hasta ${dev.pct} %). Cuando la regrese, anota el monto en /admin/solicitudes: el reembolso al cliente sale solo por ese monto.`
+    : dev ? " Según los términos del proveedor, sin devolución." : "";
   await quiet("correo cliente", () => d.sendCustomer({ to: t.email, ...mail(`Tu reserva ${s.ref} quedó cancelada`, `Hola ${t.firstName}:\n${plan.mensaje}\nViaje: ${s.tripTitle}. Folio: ${s.ref}.`) }));
-  await quiet("aviso equipo", () => d.sendTeam(mail(`Mila canceló ${s.ref}`, `${s.tripTitle} (${s.date}): ${detalle}.${plan.confirmada ? " Ya estaba confirmada: se le avisó al proveedor por correo." : ""}${pendientes.length ? ` PENDIENTE: ${pendientes.join("; ")}.` : ""}`)));
-  if (plan.confirmada) {
-    await quiet("correo proveedor", () => d.sendProvider(mail(`Cancelación · reserva ${s.ref}`, `Hola:\nEl cliente de la reserva ${s.ref} (${s.tripTitle}, ${s.date}) la cancela, conforme a su política de cancelación.\nPor favor confírmennos la cancelación. Gracias.\nTravel Puzzle`)));
+  await quiet("aviso equipo", () => d.sendTeam(mail(`Mila canceló ${s.ref}`, `${s.tripTitle} (${s.date}): ${detalle}.${plan.confirmada ? " Ya estaba confirmada: se le avisó al proveedor por correo." : ""}${avisoDev}${pendientes.length ? ` PENDIENTE: ${pendientes.join("; ")}.` : ""}`)));
+  if (plan.confirmada || dev) {
+    await quiet("correo proveedor", () => d.sendProvider(mail(`Cancelación · reserva ${s.ref}`, `Hola:\nEl cliente de la reserva ${s.ref} (${s.tripTitle}, ${s.date}) la cancela, conforme a su política de cancelación.\n${dev && dev.pct > 0 ? `Según sus términos corresponde una devolución de hasta el ${dev.pct} %: por favor confírmennos la cancelación, el monto que devuelven y cuándo.` : "Por favor confírmennos la cancelación."} Gracias.\nTravel Puzzle`)));
   }
   return { ok: true, hecho: "cancelar", mensaje: plan.mensaje };
 }
