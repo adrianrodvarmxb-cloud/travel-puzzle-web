@@ -1,7 +1,7 @@
 /**
  * REQ-10778 · Ola 6: adaptador de FREETOUR → modelo común (plan §2). Mismas entradas que Tangol (DIP: taxonomía y
  * mapa por parámetro). Reglas firmadas y de cumplimiento (skill cumplimiento-freetour):
- * - decisión 10: taxonomía con tipo y dos atributos (lo decide el bloque que llega); «En breve» oculto (REQ-570);
+ * - decisión 10: taxonomía con tipo y dos atributos (lo decide el bloque que llega); «En breve» del resumen del proveedor (REQ-11197; antes oculto, REQ-570);
  * - el operador sigue visible como hoy hasta la revisión de cumplimiento (C4: título real y nombre del proveedor);
  * - free tour: sin precio (propina al guía), cancelación gratis hasta el inicio (D3); de pago: gratis hasta 24 h antes;
  * - cobra FREETOUR (D5), nunca Travel Puzzle; reserva por calendario (eventos en vivo, E2);
@@ -140,7 +140,7 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
     rating: rating === null && reviews === 0 ? null : { value: rating, count: reviews, favorite: isTravelerFavorite({ rating, reviews }) },
     taxonomy: i.taxonomy,
     facts: { durationMinutes: r.durationMinutes && r.durationMinutes > 0 ? r.durationMinutes : null, schedule: freetourSchedule(r.availabilityRules) /* REQ-10925 */, languages: strs(r.guideLanguages).map((l) => l.toLowerCase()), season: null, difficulty: dif?.nivel ?? null, ages: null },
-    brief: null, // REQ-570: «En breve» oculto en FREETOUR
+    brief: htmlToText(i.translation.brief) || null, // REQ-11197: con el permiso de FREETOUR, «En breve» como Tangol (antes oculto, REQ-570)
     highlights: [],
     descriptionHtml,
     itinerary: [],

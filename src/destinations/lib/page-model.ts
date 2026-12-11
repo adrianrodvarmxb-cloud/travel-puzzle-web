@@ -26,7 +26,7 @@ import type { SitemapInput } from "@/seo/lib/sitemaps";
 import { enBreve, fichaJsonLd, guideLanguagesLabel, nextAvailability, type FichaInput } from "@/seo/lib/ficha-ld";
 import { indexableEnrichment, indexableProvider } from "@/seo/lib/enrichment";
 import { fichaFacets } from "@/seo/lib/taxonomy-facets";
-import { blockFacets, blockLabels, classifyBlock, taxonomyBlock } from "@/taxonomy/lib/block";
+import { blockFacets, blockLabels, classifyBlock, publishedBlockOnly, taxonomyBlock } from "@/taxonomy/lib/block";
 import { cardDuration } from "@/tours/lib/experience-card";
 import { freshSummary } from "@/departures/lib/summary";
 import type { SupportedLanguage } from "@/types";
@@ -236,7 +236,7 @@ export interface TourDetailFacts {
 }
 
 // REQ-094 REQ-095 REQ-096 REQ-097 REQ-098 REQ-099 REQ-100: ficha bajo /destinos.
-// REQ-831: noindex por proveedor (FREETOUR hasta su permiso).
+// REQ-831: noindex por proveedor (FREETOUR hasta su permiso; REQ-11197: ya lo tiene).
 // REQ-570…578, REQ-581: marcado ["Product","TouristTrip"], datos de servidor, «En breve» y facetas según el interruptor del proveedor.
 // REQ-10686: con `block` (TAXONOMY_BLOCK_ENABLED) los chips y el marcado leen el mismo bloque único de taxonomía.
 export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, labels = false, detail = null, today = null, block = false, rates = null }: { /** REQ-11211: tipo de cambio para el Offer en pesos finales. */ rates?: FxRates | null; country: CountryNode; city: CityNode; tour: TourCardModel; siteUrl: string; lang: string; image?: string | null; labels?: boolean; detail?: TourDetailFacts | null; today?: string | null; block?: boolean }): TourPageModel {
@@ -271,12 +271,14 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
   // REQ-10686 (bloque único, tras TAXONOMY_BLOCK_ENABLED): un solo bloque para chips y marcado. Con enriquecimiento se
   // clasifica en vivo (como fichaFacets); sin él (FREETOUR), el bloque sale del formato y los atributos publicados y la
   // decisión 10 lo deja en tipo + dos facetas. Apagado: fichaFacets y tourLabels, como hoy.
+  // REQ-11197: FREETOUR (ya con enriquecimiento) sigue con su formato publicado (decisión 10); los chips no cambian.
   const bloque = block
-    ? enrichment
+    ? enrichment && !publishedBlockOnly(provider)
       ? classifyBlock(clasificable, { lang, decision11: true })
       : taxonomyBlock({ formato: (tour.formato ?? "por-revisar") as "por-revisar", temas: [], atributos: tour.atributos ?? [] }, { proveedor: provider, lang, decision11: true })
     : null;
-  // REQ-581: sin enriquecimiento (FREETOUR) las facetas siguen vacías también con el bloque; los chips sí salen (decisión 10).
+  // REQ-581: sin enriquecimiento las facetas siguen vacías también con el bloque; los chips sí salen (decisión 10).
+  // REQ-11197: FREETOUR ya se enriquece: sus facetas son las de sus chips (tipo + dos, decisión 10).
   const facets = !enrichment ? { tipo: null, etiquetas: [] } : bloque ? blockFacets(bloque) : fichaFacets(clasificable, lang);
   const mp = detail?.meetingPoint?.title?.trim() ? detail.meetingPoint : null;
   // REQ-11211: si lo cobra Stripe (todo, salvo FREETOUR), el Offer y la descripción dicen los pesos finales que se ven y se cobran.

@@ -35,6 +35,15 @@ describe("cliente de Stripe: cobrar y liberar una retención", () => {
     expect((init.headers as Record<string, string>)["Idempotency-Key"]).toBe("refund_pay_1");
     expect(r).toEqual({ id: "re_1" });
   });
+  it("REQ-11193: reembolso por monto (el % de la política) con llave de idempotencia", async () => {
+    const { fetch, stripe } = client({ json: { id: "re_2" } });
+    const r = await stripe.refundAmount("pi_1", 5000, "refund_pay_1");
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toBe("https://api.stripe.com/v1/refunds");
+    expect(String(init.body)).toBe("payment_intent=pi_1&amount=5000");
+    expect((init.headers as Record<string, string>)["Idempotency-Key"]).toBe("refund_pay_1");
+    expect(r).toEqual({ id: "re_2" });
+  });
   it("REQ-159: crear una sesión sigue sin llave de idempotencia", async () => {
     const { fetch, stripe } = client({ json: { id: "cs_1", url: "https://checkout.stripe.com/c/pay/cs_1" } });
     await stripe.createCheckoutSession({ mode: "payment" });

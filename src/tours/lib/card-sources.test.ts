@@ -39,14 +39,14 @@ describe("REQ-520: todas las fuentes dan la misma tarjeta", () => {
       rating: null, reviews: 0, duration: "1:30", kind: "free", updatedAt: "", formato: "pieza-libre", city: "París" };
     expect(fromDestinationTour(d, { price: null })).toMatchObject({ category: "Pieza libre", meta: "París · 1 h 30 min", rating: null, provider: "Ana" });
     const own: TourCardModel = { ...d, kind: "own", isFreeTour: false, formato: "circuito", priceLabel: "Desde MXN $25,000", durationDays: 8, provider: "Exotic Escapes", duration: null };
-    expect(fromDestinationTour(own, { price: null })).toMatchObject({ category: "Circuito", meta: "París · 8 días", price: { text: "Desde MXN $25,000", free: false }, provider: "Operado por Exotic Escapes" /* REQ-11118 */ });
+    expect(fromDestinationTour(own, { price: null })).toMatchObject({ category: "Circuito", meta: "París · 8 días", price: { text: "Desde MXN $25,000", free: false }, provider: null /* REQ-11188 */ });
   });
 
   it("REQ-520 REQ-524: viajes de agencias — Big Bus con su nombre y categoría de transporte", () => {
     const t = { id: "b1", path: "/viajes/big-bus-paris", code: "BB-1", kind: "transporte", title: "Big Bus París", summary: "Sube y baja.", image: "https://img/3.jpg", countries: ["FR"], places: "Francia",
       cities: ["París"], durationDays: 1, price: { main: "MXN $1,050", original: "EUR €49", rateNote: null }, priceFrom: 49, languages: [], dates: [], group: "", freeCancel: false, private: false,
       hotelPickup: false, createdAt: 0, durationMinutes: 1440, provider: "Big Bus Tours", formato: "transporte" } as unknown as TripCard;
-    expect(fromTripCard(t, "es", "Desde")).toMatchObject({ category: "Transporte turístico", meta: "París · 1 día", provider: "Operado por Big Bus Tours" /* REQ-11118 */, price: { text: "Desde MXN $1,050 · EUR €49", free: false }, rating: null });
+    expect(fromTripCard(t, "es", "Desde")).toMatchObject({ category: "Transporte turístico", meta: "París · 1 día", provider: null /* REQ-11188 */, price: { text: "Desde MXN $1,050 · EUR €49", free: false }, rating: null });
   });
 });
 

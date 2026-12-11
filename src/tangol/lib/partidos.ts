@@ -71,6 +71,7 @@ export const webPartidoSchema = z.object({
   Estadio: str,
   KickOffTime: str,
   Competencia: str,
+  EstId: int,
   EquiLocal: str,
   EquiVisitante: str,
   HorasCancelacion: int,
@@ -90,6 +91,43 @@ export function listaDePartidos(body: unknown): unknown[] {
     for (const v of Object.values(body as Record<string, unknown>)) if (Array.isArray(v)) return v;
   }
   return [];
+}
+
+/** REQ-11172: estadio de Tangol; solo lo que sirve para ubicar el partido (la ciudad del partido llega como código, «BUE»). */
+export const estadioSchema = z.object({
+  EstId: z.coerce.number().int().positive(),
+  EstCodCiudad: str,
+  EstDestino: str,
+  EstLocalidad: str,
+  EstPais: str,
+});
+export type Estadio = z.output<typeof estadioSchema>;
+
+// REQ-11172: un estadio malo se descarta y se cuenta (regla 8).
+export function parseEstadios(body: unknown): { items: Estadio[]; invalidos: number } {
+  const items: Estadio[] = [];
+  let invalidos = 0;
+  for (const e of listaDePartidos(body)) {
+    const r = estadioSchema.safeParse(e);
+    if (r.success) items.push(r.data);
+    else invalidos++;
+  }
+  return { items, invalidos };
+}
+
+/**
+ * Nombres con que se busca la ciudad del partido: su `Ciudad` y, de su estadio (por `EstId`), el destino y la localidad.
+ * Sin estadio útil por id (no está o no trae destino ni localidad), del código de ciudad se toman los destinos de todos sus estadios (no la localidad, que es de cada estadio).
+ * Así «BUE» se resuelve con «Buenos Aires» sin adivinar códigos.
+ */
+// REQ-11172
+export function nombresDeCiudad(p: Pick<Partido, "Ciudad" | "EstId">, estadios: readonly Estadio[]): string[] {
+  const codigo = (p.Ciudad ?? "").trim().toUpperCase();
+  const propio = p.EstId !== null ? estadios.find((e) => e.EstId === p.EstId) : undefined;
+  const propioSirve = Boolean(propio?.EstDestino?.trim() || propio?.EstLocalidad?.trim());
+  const mismoCodigo = propioSirve || !codigo ? [] : estadios.filter((e) => (e.EstCodCiudad ?? "").trim().toUpperCase() === codigo);
+  const nombres = [p.Ciudad, propio?.EstDestino, propio?.EstLocalidad, ...mismoCodigo.map((e) => e.EstDestino)];
+  return [...new Set(nombres.map((x) => (x ?? "").trim()).filter(Boolean))];
 }
 
 /** REQ-11172: respuesta de `GetWebPartidosDispo` (entradas de un partido). REQ-3404: sin Neto ni Comision. */
@@ -219,8 +257,12 @@ function hora(v: string | null): string | null {
 export function tituloPartido(p: Pick<Partido, "EquiLocal" | "EquiVisitante" | "Partido">): string {
   const local = scrubProviderName(p.EquiLocal);
   const visita = scrubProviderName(p.EquiVisitante);
-  if (local && visita) return `${local} vs ${visita}`;
-  return scrubProviderName(p.Partido);
+  const igual = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  if (local && visita && !igual(local, visita)) return `${local} vs ${visita}`;
+  // REQ-11172: mismo nombre en los dos equipos (partido homenaje): su nombre propio, si no es otro «X vs X»; si no, el equipo.
+  const partido = scrubProviderName(p.Partido);
+  if (partido && !(local && igual(partido, `${local} vs ${visita}`))) return partido;
+  return local || visita || partido;
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
