@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/destinations/JsonLd";
 import { siteOrganizationLd } from "@/seo/lib/listing-ld";
+import { siteEntityGraph } from "@/seo/lib/entidad";
 import { contactFromEnv } from "@/booking/tour-summary";
 import localFont from "next/font/local";
 import { SessionProvider } from "next-auth/react";
@@ -129,7 +130,8 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         {/* REQ-11031: Organization con @id compartido en todas las páginas */}
-        <JsonLd data={[siteOrganizationLd(process.env.SITE_URL || "https://travelpuzzle.com.mx", contactFromEnv(env).socials)]} />
+        {/* REQ-11270: una sola vez por página, con founder, contactPoint y los nodos Person a los que apuntan los autores */}
+        <JsonLd data={siteEntityGraph(siteOrganizationLd(process.env.SITE_URL || "https://travelpuzzle.com.mx", contactFromEnv(env).socials, { whatsapp: contactFromEnv(env).whatsapp, email: env.EMAIL_REPLY_TO }), process.env.SITE_URL || "https://travelpuzzle.com.mx")} />
         {/* REQ-221: errores del navegador a los logs del Worker (client-error) */}
         <ClientErrorListener />
         <SessionProvider>
