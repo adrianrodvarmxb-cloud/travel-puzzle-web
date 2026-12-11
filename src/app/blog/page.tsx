@@ -12,6 +12,9 @@ import { cardModel } from '@/blog/lib/view';
 import { pillarsWithPosts, pillarPath } from '@/blog/lib/registry';
 import { pillarIn } from '@/blog/lib/i18n';
 import { breadcrumbJsonLd } from '@/seo/lib/jsonld';
+import { blogIndexJsonLd } from '@/blog/lib/seo';
+import { postPath } from '@/blog/lib/registry';
+import { localizedUrl } from '@/i18n/lib/alternates';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +45,7 @@ export default async function BlogIndex() {
   const pillars = pillarsWithPosts(visible).map((p) => pillarIn(p, l.lang));
   return (
     <BlogShell>
-      <JsonLd data={[breadcrumbJsonLd([{ name: L.home, url: `${siteUrl}/` }, { name: 'Blog', url: `${siteUrl}/blog` }])]} />
+      <JsonLd data={[breadcrumbJsonLd([{ name: L.home, url: `${siteUrl}/` }, { name: 'Blog', url: `${siteUrl}/blog` }]), blogIndexJsonLd({ siteUrl, url: localizedUrl(siteUrl, '/blog', l.lang), lang: l.lang, posts: visible.map((p) => ({ title: p.title, path: postPath(p), publishedAt: p.publishedAt, draft: p.draft })) }) /* REQ-11283 */]} />
       <PageHeader crumbs={[{ name: L.home, href: '/' }, { name: 'Blog', href: '/blog' }]} eyebrow="Blog" title="Blog" lead={L.indexLead}>
         {pillars.length > 1 && (
           <nav aria-label={L.filter} className="mt-6 flex flex-wrap gap-2">

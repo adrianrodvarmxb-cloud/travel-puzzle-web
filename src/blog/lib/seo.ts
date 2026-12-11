@@ -10,6 +10,7 @@ import { imageUrl, imageVariants } from "./images";
 import { postPath, pillarPath, pillarsWithPosts } from "./registry";
 import { ORG_ID } from "@/seo/lib/pages-jsonld";
 import type { UrlEntry } from "@/seo/lib/sitemaps";
+import { localizedUrl } from "@/i18n/lib/alternates";
 
 const base = (u: string) => u.replace(/\/+$/, "");
 
@@ -92,4 +93,22 @@ export function blogSmokePaths(posts: Post[]): string[] {
   const pub = live(posts);
   if (!pub.length) return [];
   return ["/blog", ...pillarsWithPosts(pub).map((pl) => pillarPath(pl.slug)), ...pub.slice(0, SMOKE_BLOG_POSTS).map(postPath)];
+}
+
+/**
+ * REQ-11283: «Blog» en /blog (Valor Proyectos REQ-094: el índice dice qué es y quién lo edita), con las entradas
+ * publicadas que la página muestra. Editor = la organización de siempre (ORG_ID); los borradores no entran.
+ */
+// REQ-11283
+export function blogIndexJsonLd({ siteUrl, url, lang, posts }: { siteUrl: string; url: string; lang: "es" | "en"; posts: { title: string; path: string; publishedAt: string; draft?: boolean }[] }) {
+  const site = base(siteUrl);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "Blog · Travel Puzzle",
+    url,
+    inLanguage: lang === "es" ? "es-MX" : "en",
+    publisher: { "@id": ORG_ID(site) },
+    blogPost: posts.filter((p) => !p.draft).map((p) => ({ "@type": "BlogPosting", headline: p.title, url: localizedUrl(site, p.path, lang), datePublished: p.publishedAt })),
+  };
 }
