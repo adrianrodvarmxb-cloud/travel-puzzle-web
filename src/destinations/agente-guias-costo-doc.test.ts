@@ -15,3 +15,12 @@ describe("REQ-11219: los agentes de guías y del blog destacan primero las exper
     expect(blog).toMatch(/un free tour solo entra después de ellas/);
   });
 });
+
+describe("REQ-11250: blog y guías dicen «free tour» con su explicación, nunca «gratis» como precio", () => {
+  it("REQ-11250: ambos prompts lo piden", () => {
+    for (const d of [guias, blog]) {
+      expect(d).toMatch(/«Free tour», nunca «gratis» \(REQ-11250/);
+      expect(d).toMatch(/reservar es gratis y al final le das al guía lo que consideres justo/);
+    }
+  });
+});

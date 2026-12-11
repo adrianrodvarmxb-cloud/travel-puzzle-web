@@ -57,8 +57,9 @@ export const TANGOL_BOOKING_OPS = ["makeBooking", "cancelBooking", "getBookingDe
 export const TANGOL_OPERATION_NAMES = Object.keys(OPERATIONS);
 
 // REQ-1551, REQ-10558: `live` = TANGOL_BOOKING_LIVE de la pasarela; sin ella toda reserva va con ModoTest.
-export function toTangolRequest(op, payload, { live = false } = {}) {
+// REQ-11292: `resellerId` = código de cliente de Tangol (variable de la pasarela).
+export function toTangolRequest(op, payload, { live = false, resellerId } = {}) {
   const fn = Object.hasOwn(OPERATIONS, op) ? OPERATIONS[op] : null;
   if (!fn) return bad("operación no permitida");
-  return fn(payload && typeof payload === "object" && !Array.isArray(payload) ? payload : {}, { live });
+  return fn(payload && typeof payload === "object" && !Array.isArray(payload) ? payload : {}, { live, resellerId });
 }
