@@ -74,7 +74,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { lang, hreflang } = await destinosLanguage();
     const r = await resolve(params, lang);
     if (!r) return {};
-    const meta = tourPage({ country: r.country, city: r.city, tour: r.tour, siteUrl: siteUrl(), lang, labels: taxonomyLabelsEnabled(process.env as Record<string, string | undefined>) }).meta;
+    const meta = tourPage({ country: r.country, city: r.city, tour: r.tour, siteUrl: siteUrl(), lang, labels: taxonomyLabelsEnabled(process.env as Record<string, string | undefined>), rates: r.tour.kind === 'own' ? null : await loadFx().catch(() => null) /* REQ-11211 */ }).meta;
     if (r.tour.kind === 'own') {
         const data = await loadTripBySlug((await params).slug);
         if (!data) return {};
@@ -135,7 +135,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         const mp = props.initialTour?.meetingPoint as { title?: string; coordinates?: string } | undefined;
         const [lat, lng] = (mp?.coordinates ?? '').split(',').map((x) => Number(x.trim()));
         const full = tourPage({
-            country, city, tour, siteUrl: siteUrl(), lang, labels, block, today: new Date().toISOString().slice(0, 10),
+            country, city, tour, siteUrl: siteUrl(), lang, labels, block, rates, /* REQ-11211 */ today: new Date().toISOString().slice(0, 10),
             detail: { providerId: row?.providerId, cancellationHours: props.practical?.conditions?.freeCancellation?.hours ?? null, /* REQ-10655 */ guideLanguages: row?.guideLanguages, departureDates: row?.departureDates, departuresSyncedAt: row?.departuresSyncedAt ?? null, categoryId: row?.categoryId, durationMinutes: row?.durationMinutes ?? null, images: props.initialTour?.images ?? null, /* REQ-820 */
                 meetingPoint: mp ? { title: mp.title, lat: Number.isFinite(lat) && Number.isFinite(lng) ? lat : null, lng: Number.isFinite(lat) && Number.isFinite(lng) ? lng : null } : null },
         });
@@ -190,7 +190,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                                 // REQ-11159: con el calendario de FREETOUR, el panel se pinta también en celular y la barra salta a
                                 // `#disponibilidad`, como la plantilla vieja; sin calendario, el asesor (Tangol, REQ-10573; REQ-10860).
                                 panelOnMobile={movil.panelOnMobile}
-                                mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language) : null} mode={movil.barMode} whatsapp={props.whatsapp} /> : undefined}
+                                mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language, { providerId: row?.providerId }) : null} mode={movil.barMode} whatsapp={props.whatsapp} /> : undefined}
                             />
                         </div>
                         {footer}
@@ -223,7 +223,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                     {...props}
                     fichaMap={fichaMap}
                     initialTour={shownTour}
-                    priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language) : null}
+                    priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language, { providerId: row?.providerId }) : null}
                     providerCalendar={calendario ? calendarView(calendario, language) : null}
                     primeraPieza={{
                         crumbs: model.crumbs,

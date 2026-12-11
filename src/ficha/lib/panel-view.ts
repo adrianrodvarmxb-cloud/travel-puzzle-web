@@ -26,6 +26,11 @@ import { advisorConfirmation } from "./payment-copy";
 import type { FichaPrefill } from "./prefill";
 import { referenciaFicha, whatsappLink } from "./whatsapp-context";
 import type { TipGuide } from "@/tours/lib/tip-guide";
+import { cobraElProveedor } from "@/tours/lib/price-label";
+
+/** REQ-11211: lo cobra Travel Puzzle con Stripe en pesos (todo, salvo FREETOUR, que cobra en EUR en su checkout). */
+// REQ-11211
+export const cobroStripeDe = (f: Pick<FichaModel, "price" | "provider">): boolean => !!f.price && !cobraElProveedor(f.price.currency, f.provider || "agencia");
 
 export interface PanelContext {
   /** País del visitante (lo lee el borde, fuera del HTML en caché). */
@@ -130,17 +135,23 @@ export function paidPolicyView(f: Pick<FichaModel, "price" | "lang" | "provider"
 /** Vista completa del panel; cada pieza va a su componente (ISP). */
 // REQ-10851
 export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): PanelView {
+  const cobroStripe = cobroStripeDe(f); // REQ-11211
+  const lp = f.price ? localPrice(f.price, { visitorCountry: c.visitorCountry, fx: c.fx, lang: f.lang, cobroStripe }) : null;
+  // REQ-11211: si Stripe cobra en pesos, el texto de pago dice los mismos pesos finales que el precio.
+  const enPesos = lp?.charge && lp.charge.currency === "MXN" && f.price && f.price.currency !== "MXN";
+  const payPlan = enPesos ? { ...plan, chargeCurrency: plan.chargeCurrency === null ? null : "MXN" } : plan;
+  const payF = enPesos && f.price ? { ...f, price: { ...f.price, amount: lp!.charge!.amount, currency: "MXN" } } : f;
   return {
     plan,
-    price: f.price
+    price: f.price && lp
       ? {
-          ...((lp) => ({ text: lp.text, note: lp.note ?? null }))(localPrice(f.price, { visitorCountry: c.visitorCountry, fx: c.fx, lang: f.lang })), // REQ-11148
-          localUrl: c.localCurrency && f.price.amount > 0 ? localPriceUrl(f.price, f.lang) : null, // REQ-10874
+          text: lp.text, note: lp.note ?? null, // REQ-11148
+          localUrl: c.localCurrency && f.price.amount > 0 ? localPriceUrl(f.price, f.lang, { cobroStripe }) : null, // REQ-10874, REQ-11211
         }
       : null,
     // REQ-10897: resumen corto de la política real junto al precio: horas resumidas o, si no, el texto real del producto; sin dato, null.
     cancellation: cancellationTag(f.cancellation?.hours, f.lang) ?? (f.cancellation?.text?.trim() || null), // REQ-10998 (D3): etiqueta corta; la completa va en Condiciones
-    payment: ((t) => (t ? { key: plan.paymentNote, text: t } : null))(paymentNoteText(plan, f)),
+    payment: ((t) => (t ? { key: plan.paymentNote, text: t } : null))(paymentNoteText(payPlan, payF)), // REQ-11211
     addToTrip: addToTripView(f, plan, c.cartEnabled),
     advisor: advisorLinkView(f, c),
     tipGuide: tipGuideView(f), // REQ-10921

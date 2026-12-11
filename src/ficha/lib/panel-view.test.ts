@@ -19,9 +19,8 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
     expect(v.price!.text).toBe("USD $98 por persona · se cobra en USD");
     expect(v.cancellation).toBe("Cancelación gratis hasta 48 h"); // REQ-10998 (pedido de ficha D3): etiqueta corta junto al precio
     const mx = view(ficha(), off, ctx({ visitorCountry: "MX", fx: { base: "USD", date: "2026-11-21", rates: { MXN: 18.2 } } }));
-    expect(mx.price!.text).toBe("MXN $1,784 por persona"); // REQ-11148
-    expect(mx.price!.note).toContain("Se cobra en USD");
-    expect(mx.price!.note).toContain("Se cobra en USD $98"); // REQ-11148: el cargo pasa a la nota
+    expect(mx.price!.text).toBe("MXN $1,838 por persona"); // REQ-11211: lo cobra Stripe → pesos finales con el 3 % (98 × 18.2 × 1.03)
+    expect(mx.price!.note).toBe("Precio final en pesos"); // REQ-11211
     expect(view(ficha({ price: null }), off).price).toBeNull();
     expect(view(ficha({ cancellation: null }), off).cancellation).toBeNull();
   });
@@ -89,7 +88,7 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
   it("REQ-10874: con LOCAL_CURRENCY_ENABLED el precio lleva la ruta de /api/precio-local (sin país en el HTML); apagada o gratis, no", () => {
     const v = view(ficha(), off, ctx({ localCurrency: true }));
     expect(v.price!.text).toBe("USD $98 por persona · se cobra en USD");
-    expect(v.price!.localUrl).toBe("/api/precio-local?amount=98&currency=USD&per=person&lang=es");
+    expect(v.price!.localUrl).toBe("/api/precio-local?amount=98&currency=USD&per=person&lang=es&cobro=stripe"); // REQ-11211
     expect(view(ficha(), off, ctx({ localCurrency: false })).price!.localUrl).toBeNull();
     expect(view(ficha(), off).price!.localUrl).toBeNull();
     expect(view(ficha({ price: { amount: 0, currency: "EUR", per: "person" } }), off, ctx({ localCurrency: true })).price!.localUrl).toBeNull();

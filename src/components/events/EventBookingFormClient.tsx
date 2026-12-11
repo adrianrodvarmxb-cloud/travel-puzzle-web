@@ -33,12 +33,14 @@ interface EventBookingFormClientProps {
     paidEnabled?: boolean;
     /** REQ-083: ADULT_CONTACT_CHECK_ENABLED. */
     adultContactCheck?: boolean;
+    /** REQ-11202: MARKETING_CONSENT_ENABLED. */
+    marketingConsentEnabled?: boolean;
 }
 
 /** Dos pasos: 01 Personas + 02 Tus datos → 03 Confirmar. La lógica vive en BookingFormProvider. */
 export function EventBookingFormClient(props: EventBookingFormClientProps) {
     return (
-        <BookingFormProvider eventId={props.eventId} bookingsEnabled={props.bookingsEnabled} adultContactCheck={props.adultContactCheck}>
+        <BookingFormProvider eventId={props.eventId} bookingsEnabled={props.bookingsEnabled} adultContactCheck={props.adultContactCheck} marketingConsentEnabled={props.marketingConsentEnabled}>
             <Steps {...props} />
         </BookingFormProvider>
     );

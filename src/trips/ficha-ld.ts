@@ -5,6 +5,7 @@
  * REQ-10728); sin cambios de contenido. Corre en el servidor (usa `Intl.DisplayNames` para los idiomas, como antes).
  */
 import { tripCopy } from "@/trips/lib/copy";
+import { finalMXN } from "@/trips/lib/money"; // REQ-11211
 import { durationLabel, isAudioGuided } from "@/trips/lib/trip-facts";
 import { countryName } from "@/trips/lib/geo";
 import { imageUrl } from "@/trips/lib/image";
@@ -55,6 +56,8 @@ export function tripFichaLd(o: { data: TripLdData; path: string; lang: string; e
     }),
     images: trip.images.map((im) => imageUrl(im.key)),
     cancellation: o.cancellation ?? null,
+    // REQ-11211: el Offer dice lo que se cobra (Stripe, pesos finales con el colchón), el mismo monto que se ve en la ficha.
+    ...((fin) => (fin !== null && trip.currency !== "MXN" ? { price: fin, currency: "MXN" } : {}))(trip.priceFrom !== null && trip.priceFrom > 0 ? finalMXN(trip.priceFrom, trip.currency, fx ?? null) : null),
   };
   return { ficha, breve: enBreve(ficha), card, duration, isAudio, languageNames, agencyId, operator };
 }

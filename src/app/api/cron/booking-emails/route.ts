@@ -5,6 +5,7 @@ import { createGatewayClient } from '@/booking/gateway-client';
 import { runAutoEmails } from '@/booking/auto-emails';
 import { sendBookingConfirmation, sendReviewRequest } from '@/booking/notify';
 import { crossSellDepsFromEnv } from '@/notifications/cross-sell-deps';
+import { marketingDepsFromEnv } from '@/marketing/deps';
 import { getTourSummary, getMoreTours, contactFromEnv } from '@/booking/tour-summary';
 import { getWeather, coordsOf } from '@/notifications/weather';
 import { sendEmail } from '@/notifications/resend';
@@ -41,7 +42,9 @@ export async function GET(request: Request) {
         contact: contactFromEnv(process.env as Record<string, string | undefined>),
         // REQ-264: venta cruzada sin FREETOUR en recordatorios y post-tour, tras EMAIL_CROSS_SELL_ENABLED (apagada).
         crossSell: crossSellDepsFromEnv(process.env as Record<string, string | undefined>),
-        send: (email: { to: string; subject: string; html: string; text: string }) =>
+        // REQ-11204: FREETOUR en «Más planes» solo después del tour y con consentimiento guardado; REQ-11203: baja en un clic.
+        marketing: marketingDepsFromEnv(process.env as Record<string, string | undefined>),
+        send: (email: { to: string; subject: string; html: string; text: string; headers?: Record<string, string> }) =>
             sendEmail({ apiKey: process.env.RESEND_API_KEY ?? '', fetch }, { ...email, from: process.env.EMAIL_FROM ?? '', replyTo: process.env.EMAIL_REPLY_TO }),
     };
     const summary = await runAutoEmails({

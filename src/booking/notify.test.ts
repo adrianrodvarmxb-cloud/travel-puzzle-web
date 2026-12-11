@@ -89,10 +89,11 @@ describe("REQ-081 correo post-tour sin FREETOUR", () => {
     expect(text).not.toContain("Free tour Coyoacán");
     expect(text).toContain("Traslado al aeropuerto");
   });
-  it("REQ-081: solo con la bandera encendida (autorización escrita) se ofrecen", async () => {
+  // REQ-11204 reemplaza el «solo con la bandera»: hace falta además el consentimiento guardado (notify-consent.test.ts).
+  it("REQ-11204: con la bandera encendida pero sin consentimiento guardado no se ofrecen", async () => {
     const send = vi.fn(async (_e: { html: string; text: string }) => "id");
     await sendReviewRequest(record, { enabled: true, lang: "es", siteUrl: "https://x", getTour: async () => tour, getMoreTours: async () => more, send, freetourPostTourPromo: true });
-    expect(send.mock.calls[0][0].text).toContain("Free tour Coyoacán");
+    expect(send.mock.calls[0][0].text).not.toContain("Free tour Coyoacán");
   });
   // Gate del PO (5 nov 2026): «Más planes» de la confirmación y de los cambios de estado tampoco ofrecen FREETOUR.
   it("REQ-081: la confirmación y los recordatorios no ofrecen tours de FREETOUR en «Más planes»", async () => {
@@ -114,10 +115,10 @@ describe("REQ-081 correo post-tour sin FREETOUR", () => {
       expect(text, kind).not.toContain("Free tour Coyoacán");
     }
   });
-  it("REQ-081: con la bandera encendida la confirmación vuelve a mostrarlos", async () => {
+  it("REQ-11204: con la bandera encendida la confirmación sigue sin mostrarlos (solo después del tour)", async () => {
     const send = vi.fn(async (_e: { html: string; text: string }) => "id");
     await sendBookingConfirmation(record, { enabled: true, lang: "es", siteUrl: "https://x", getTour: async () => tour, getMoreTours: async () => more, send, freetourPostTourPromo: true });
-    expect(send.mock.calls[0][0].text).toContain("Free tour Coyoacán");
+    expect(send.mock.calls[0][0].text).not.toContain("Free tour Coyoacán");
   });
 });
 
