@@ -4,11 +4,13 @@ import { firmaSeguimiento, revisarSeguimiento } from "./metodo-seguimiento";
 
 describe("REQ-11251: firma según el proveedor, como en los correos ya enviados", () => {
   it("REQ-11251: Exotic y Tangol los firma Adri; Fantástica China y Extime, Claudia; en inglés cierra con «Kind regards»", () => {
-    expect(firmaSeguimiento("tangol", "es")).toBe("Saludos cordiales,\n\nAdrián Rodvar\nDirector Growth Marketing · Travel Puzzle México\n+52 55 4853 8822 · travelpuzzle.com.mx\n\nTravel Puzzle es parte de GRUPO VARROD · SABERHOY ESPODER");
+    expect(firmaSeguimiento("tangol", "es")).toBe("Saludos cordiales,\n\nAdrián Rodvar\nDirector Growth Marketing · Travel Puzzle México\ntravelpuzzle.com.mx\n\nTravel Puzzle es parte de GRUPO VARROD · SABERHOY ESPODER");
     expect(firmaSeguimiento("exotic-escapes", "en")).toMatch(/^Kind regards,\n\nAdrián Rodvar/);
     expect(firmaSeguimiento("fantastica-china", "es")).toContain("Claudia Rodríguez\nFounder & CEO · Travel Puzzle México");
     expect(firmaSeguimiento("extime-travel", "es")).toContain("Claudia Rodríguez");
     expect(firmaSeguimiento("extime-travel", "es")).not.toContain("Mila");
+    expect(firmaSeguimiento("tangol", "es")).not.toMatch(/\+52/); // PO: su firma sin teléfono
+    expect(firmaSeguimiento("fantastica-china", "es")).toContain("+52 55 3649 0320 · travelpuzzle.com.mx");
   });
 });
 

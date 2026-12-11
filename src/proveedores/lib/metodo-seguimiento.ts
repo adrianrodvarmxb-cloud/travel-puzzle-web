@@ -7,13 +7,14 @@ import { sinMontos } from "./preguntas-carga";
 export const FIRMA_DEL_PO = ["exotic-escapes", "tangol", "freetour", "bemyguest"] as const;
 
 const PIE = "Travel Puzzle es parte de GRUPO VARROD · SABERHOY ESPODER";
-const ADRI = { nombre: "Adrián Rodvar", cargo: "Director Growth Marketing · Travel Puzzle México", tel: "+52 55 4853 8822" };
+// PO (11-12-2026, tarjeta): su firma va «Sin teléfono»; la de Claudia conserva el suyo.
+const ADRI = { nombre: "Adrián Rodvar", cargo: "Director Growth Marketing · Travel Puzzle México", tel: "" };
 const CLAUDIA = { nombre: "Claudia Rodríguez", cargo: "Founder & CEO · Travel Puzzle México", tel: "+52 55 3649 0320" };
 
 /** REQ-11251: la firma que corresponde al proveedor (como en los correos que ya se mandaron), en su idioma. */
 export function firmaSeguimiento(proveedorId: string, idioma: string): string {
   const q = (FIRMA_DEL_PO as readonly string[]).includes(proveedorId) ? ADRI : CLAUDIA;
-  return [idioma === "en" ? "Kind regards," : "Saludos cordiales,", "", q.nombre, q.cargo, `${q.tel} · travelpuzzle.com.mx`, "", PIE].join("\n");
+  return [idioma === "en" ? "Kind regards," : "Saludos cordiales,", "", q.nombre, q.cargo, q.tel ? `${q.tel} · travelpuzzle.com.mx` : "travelpuzzle.com.mx", "", PIE].join("\n");
 }
 
 // B3–B7 y la regla 1×1: lo que nunca lleva un seguimiento. Cada patrón con el motivo que ve Adri.
