@@ -7,6 +7,7 @@ import { decidirGestion, type AccionGestion, type PagoGestion, type PlanGestion,
 import { ejecutarGestion, type GestionDeps, type ResultadoGestion } from './gestion';
 import { dineroEncendido, verificarTitular, type SolicitudCliente, type Verificacion } from './lib/cliente';
 import { cancellationSchema } from '@/trips/schemas/trip';
+import { registrarDevolucion, type D1Devolucion } from './devolucion-store';
 
 export interface PedidoGestion {
   accion: AccionGestion;
@@ -69,6 +70,8 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
     sendCustomer: send,
     sendTeam: (m) => send({ ...m, to: env.EMAIL_REPLY_TO ?? 'info@travelpuzzle.com.mx' }),
     sendProvider: async (m) => { if (proveedor) await send({ ...m, to: proveedor }); },
+    // REQ-11213: con cobro, la devolución queda pedida al proveedor en "ProviderSettlement".
+    registrarDevolucion: (id, estado, nota) => registrarDevolucion(d1 as unknown as D1Devolucion, id, estado, nota, new Date()),
   };
   return { tipo: 'hecho', res: await ejecutarGestion(plan, solicitud, { email: r.email, firstName: r.firstName, notes: r.notes }, ahora, deps) };
 }

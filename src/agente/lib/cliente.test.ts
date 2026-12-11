@@ -77,3 +77,20 @@ describe("REQ-11181: la reserva trae si procede cancelar o cambiar", () => {
     expect(resumenReserva(sol({ status: "paid" }), [], new Date(), null, null).boletos).toBeUndefined();
   });
 });
+
+describe("REQ-11214: Mila ve la etapa del dinero de cada reserva", () => {
+  const base = { estado: "sin_pagar" as const, pagadoEn: null, devolucionPedidaEn: null, devueltoCentavos: null, devueltoEn: null, reembolsadoCentavos: 0, nota: "interna" };
+  it("REQ-11214: cobrado, pagado al proveedor, devolución pedida y devuelta, con la regla", () => {
+    expect(resumenReserva(s1, pagos, new Date(), null, null, null).dinero).toMatchObject({ etapa: "cobrado" });
+    expect(resumenReserva(s1, pagos, new Date(), null, null, { ...base, estado: "pagado" }).dinero).toMatchObject({ etapa: "pagado_al_proveedor" });
+    const pedida = resumenReserva(s1, pagos, new Date(), null, null, { ...base, estado: "devolucion_pedida" }).dinero;
+    expect(pedida?.explicacion).toMatch(/en cuanto el operador la regrese/);
+    expect(pedida?.regla).toMatch(/solo por el monto que devuelve/);
+    const dev = resumenReserva(s1, pagos, new Date(), null, null, { ...base, estado: "devuelto", devueltoCentavos: 1_000_000 }).dinero;
+    expect(dev).toMatchObject({ etapa: "devuelto", devueltoPorElOperador: "$10,000.00 MXN" });
+  });
+  it("REQ-11214: si no se pudo leer, no inventa la etapa; nunca expone la nota interna", () => {
+    expect(resumenReserva(s1, pagos, new Date()).dinero).toBeUndefined();
+    expect(JSON.stringify(resumenReserva(s1, pagos, new Date(), null, null, { ...base, estado: "pagado" }))).not.toMatch(/interna/);
+  });
+});
