@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { formatPartidosReport, runPartidosStep, type PartidosApi, type PartidosRepo } from "./partidos-sync";
+import { formatDiagnosticoPartidos, formatPartidosReport, runPartidosStep, type PartidosApi, type PartidosRepo } from "./partidos-sync";
 import { parsePartidos } from "./lib/partidos";
 
 const partido = (Id: number, over: Record<string, unknown> = {}) => ({
@@ -46,5 +46,38 @@ describe("paso de partidos del sync de Tangol", () => {
   it("REQ-3404: el reporte del workflow no lleva precios, neto ni comisión", async () => {
     const rep = await runPartidosStep({ api: api([partido(1)]), repo: repo(), ciudadesConTangol: new Set([3435910]), now });
     expect(JSON.stringify(rep)).not.toMatch(/Neto|Comision|"100"|: ?100\b/);
+  });
+});
+
+describe("diagnóstico de entradas con datos reales", () => {
+  it("REQ-11172: cuenta por qué no se ofrecen las entradas y qué campos trajo Tangol, sin precios, neto ni comisión", async () => {
+    const body = [
+      partido(1, { ListDispo: [] }),
+      partido(2, { ListDispo: [{ DispoId: 21, Precio: 0, Moneda: "USD", Neto: 9, Comision: 1, Capacidad: null, Activo: "N" }, { DispoId: "x", Precio: 5 }] }),
+    ];
+    const rep = await runPartidosStep({ api: api(body), repo: repo(), ciudadesConTangol: new Set([3435910]), now });
+    expect(rep.diagnostico).toMatchObject({ partidosSinEntradas: 1, entradas: 1, ofrecibles: 0, inactivas: 1, sinPrecio: 1, capacidadNula: 1, activo: { N: 1 } });
+    expect(rep.revision).toMatchObject({ entradasCrudas: 2, entradasInvalidas: 1, camposInvalidos: { DispoId: 1 } });
+    expect(rep.revision?.llavesEntrada).toEqual(["Activo", "Capacidad", "DispoId", "Moneda", "Precio"]);
+    const linea = formatDiagnosticoPartidos(rep) ?? "";
+    expect(linea).toContain("campos de entrada: Activo, Capacidad, DispoId, Moneda, Precio");
+    expect(linea).not.toMatch(/Neto|Comision/);
+  });
+});
+
+describe("entradas pedidas partido por partido", () => {
+  it("REQ-11172: lo que la lista trae sin entradas se completa con GetWebPartidosDispo; un fallo no tumba el paso", async () => {
+    const lista = parsePartidos([partido(1, { ListDispo: [] }), partido(2, { ListDispo: [] }), partido(3, { Ciudad: "Atlantis" })]);
+    const dispo = vi.fn(async ({ partidoId }: { partidoId: number }) => {
+      if (partidoId === 2) throw new Error("502");
+      return parsePartidos([partido(partidoId)]).items[0].entradas;
+    });
+    const r = repo();
+    const rep = await runPartidosStep({ api: { getAvailableGamesAndTickets: async () => lista, getWebPartidosDispo: dispo }, repo: r, ciudadesConTangol: new Set([3435910]), now, ensayo: false });
+    expect(dispo).toHaveBeenCalledTimes(2);
+    expect(rep.entradasAparte).toEqual({ pedidas: 2, fallidas: 1 });
+    expect(rep.conteo).toMatchObject({ escritos: 1, "sin-entradas": 1, "sin-ciudad": 1 });
+    expect(rep.ciudadesSinResolver).toEqual(["Atlantis"]);
+    expect(formatDiagnosticoPartidos(rep)).toContain("entradas pedidas aparte: 2 (fallidas 1) · ciudades sin resolver: Atlantis");
   });
 });
