@@ -5,6 +5,7 @@ import type { Correo } from "./lib/correo";
 import { aplicarAccion, avisoInterno, clasificar, enlaceBorrador, type Accion, type Borrador, type ModoBorradores } from "./lib/borradores";
 import type { BorradoresRepo } from "./borrador-repo";
 import { avisoParaAprobar, buscarPorCodigo, codigoBorrador, leerComandoBorrador } from "./lib/aprobacion-whatsapp"; // REQ-11156
+import { revisarSeguimiento } from "./lib/metodo-seguimiento"; // REQ-11251
 
 export interface DepsBorradores {
   repo: BorradoresRepo;
@@ -29,7 +30,7 @@ export async function dejarBorrador(c: Correo, p: { proveedorId: string; proveed
   const enlace = enlaceBorrador(deps.siteUrl, b.id);
   // REQ-11156: en modo «whatsapp» Adri recibe el correo completo con lo que Mila revisó y lo aprueba con «sí B-…».
   const aviso = deps.modo === "whatsapp" && p.aprobacion
-    ? { asunto: `Aprobar seguimiento a ${p.proveedor} (${codigoBorrador(b.id)})`, texto: avisoParaAprobar({ borrador: b, proveedor: p.proveedor, idioma: p.aprobacion.idioma, contexto: p.aprobacion.contexto, enlace }) }
+    ? { asunto: `Aprobar seguimiento a ${p.proveedor} (${codigoBorrador(b.id)})`, texto: avisoParaAprobar({ borrador: b, proveedor: p.proveedor, idioma: p.aprobacion.idioma, contexto: p.aprobacion.contexto, enlace, bloqueos: revisarSeguimiento(b.texto) }) }
     : avisoInterno(b, p.proveedor, enlace, p.zonaHoraria, deps.modo ?? "auto");
   await deps.avisarPO?.(aviso.asunto, aviso.texto).catch((e) => deps.log?.(`[borradores] aviso al PO: ${(e as Error).message}`));
   return { id: b.id, enlace, enviarEn: b.enviarEn };
@@ -83,6 +84,9 @@ export async function aprobarPorWhatsApp(texto: string, deps: DepsBorradores, re
     const r = await accionDelPO(b.id, { accion: "cancelar", motivo: "no aprobado por el PO (WhatsApp)" }, deps, "PO (WhatsApp)");
     return r.ok ? { ok: true, respuesta: `Listo, ${cmd.codigo} no se manda.` } : { ok: false, respuesta: `No pude cancelarlo: ${r.motivo}.` };
   }
+  // REQ-11251: lo que rompe el método no sale ni con el «sí» (Adri lo edita en el panel primero).
+  const bloqueos = revisarSeguimiento(b.texto);
+  if (bloqueos.length) return { ok: false, respuesta: `No lo mando: ${bloqueos.join("; ")}. Edítalo en el panel y vuelve a decirme.` };
   const r = await accionDelPO(b.id, { accion: "enviar_ahora" }, deps, "PO (WhatsApp)");
   if (!r.ok) return { ok: false, respuesta: `No pude mandarlo: ${r.motivo}.` };
   const salida = await enviarVencidos({ ...deps, soloId: b.id }, remitente);
