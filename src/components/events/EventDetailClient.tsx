@@ -24,6 +24,8 @@ interface EventDetailClientProps {
     paidEnabled?: boolean;
     /** REQ-083: ADULT_CONTACT_CHECK_ENABLED, casilla «soy mayor de edad». */
     adultContactCheck?: boolean;
+    /** REQ-11202: MARKETING_CONSENT_ENABLED, casilla de recomendaciones. */
+    marketingConsentEnabled?: boolean;
 }
 
 /** Paso de reserva con el mismo lenguaje visual que los correos y "Mi reserva". */
@@ -37,6 +39,7 @@ export function EventDetailClient({
     site,
     paidEnabled = false,
     adultContactCheck = false,
+    marketingConsentEnabled = false,
 }: EventDetailClientProps) {
     const { t } = useLanguage();
     const languageDisplayName = CalendarAvailabilityService.LANGUAGE_NAMES[eventLanguage] || eventLanguage;
@@ -66,6 +69,7 @@ export function EventDetailClient({
                     wa={contact.wa}
                     paidEnabled={paidEnabled}
                     adultContactCheck={adultContactCheck}
+                    marketingConsentEnabled={marketingConsentEnabled}
                 />
             ) : (
                 <p className="px-6 py-8 text-sm text-gray-600">Elige primero la fecha y el horario en la ficha del tour.</p>
