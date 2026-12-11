@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  addLine, canRead, emptyServerCart, itineraryByDay, MAX_LINES, parseAddInput, removeLine, totalsByCurrency,
+  addLine, canRead, emptyServerCart, isOwnerHash, itineraryByDay, MAX_LINES, parseAddInput, parseStoredLines, removeLine, totalsByCurrency,
   type PricedPiece, type ServerCart,
 } from "./server-store";
 
@@ -107,5 +107,28 @@ describe("REQ-11163 carrito en servidor (decisión 24): reglas puras", () => {
     const days = itineraryByDay(cart.lines);
     expect(days.map((d) => d.date)).toEqual(["2027-01-15", "2027-01-16"]);
     expect(days[1].lines.map((l) => l.ref)).toEqual(["bigbus-1", "tangol-59"]);
+  });
+});
+
+
+describe("REQ-11163 parseStoredLines e isOwnerHash", () => {
+  const ok = { ref: "x", date: "2027-01-10", adults: 1, children: 0, kind: "experiencia", provider: "tangol", title: "X", quote: false, amount: 10, currency: "USD", addedAt: "t" };
+  it("REQ-11163: JSON roto o no arreglo = vacío con 1 descartado", () => {
+    expect(parseStoredLines("{")).toEqual({ lines: [], dropped: 1 });
+    expect(parseStoredLines('{"a":1}')).toEqual({ lines: [], dropped: 1 });
+    expect(parseStoredLines(null)).toEqual({ lines: [], dropped: 0 });
+  });
+  it("REQ-11163: sin monto o sin moneda se lee como «por cotizar»", () => {
+    expect(parseStoredLines(JSON.stringify([{ ...ok, currency: null }])).lines[0]).toMatchObject({ quote: true, amount: null, currency: null });
+  });
+  it("REQ-11163: tope de 30 y sin duplicados al leer", () => {
+    const many = Array.from({ length: 32 }, (_, i) => ({ ...ok, ref: `r${i}` }));
+    expect(parseStoredLines(JSON.stringify(many))).toMatchObject({ dropped: 2 });
+    expect(parseStoredLines(JSON.stringify([ok, ok])).lines).toHaveLength(1);
+  });
+  it("REQ-11163: huella SHA-256 hex de 64", () => {
+    expect(isOwnerHash("a".repeat(64))).toBe(true);
+    expect(isOwnerHash("A".repeat(64))).toBe(false);
+    expect(isOwnerHash("a".repeat(63))).toBe(false);
   });
 });
