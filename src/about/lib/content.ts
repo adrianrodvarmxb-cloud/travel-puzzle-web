@@ -84,8 +84,8 @@ const ES = (): AboutContent => ({
       id: "historia", kind: "story", status: "pendiente", eyebrow: "Nuestra historia", title: "Una viajera que armaba sus propios viajes",
       paragraphs: [
         // REQ-11261 (PO, 11-12-2026): datos de Adri para la historia; sigue «pendiente» hasta que Claudia apruebe el texto y mande su retrato.
-        "Claudia Leticia Rodríguez Laveaga, fundadora y directora de Travel Puzzle, viaja desde los 22 años. Egresada del Tecnológico de Monterrey como licenciada en Ciencias de la Comunicación, con su primer sueldo cumplió la meta que de niña les había compartido a sus papás: conocer Europa. Ahí empezó su pasión por los viajes; hoy ha visitado más de 40 países.",
-        "Por años armó sus propios itinerarios: vuelos, hoteles, tours y rutas en tren. El 16 de mayo de 2023, en la Ciudad de México, decidió que esa experiencia sería su empresa: así nació Travel Puzzle, con Japón, Corea y Tailandia como primera oferta.",
+        "Claudia Leticia Rodríguez Laveaga, socia fundadora y directora de Travel Puzzle, viaja desde los 22 años. Egresada del Tecnológico de Monterrey como licenciada en Ciencias de la Comunicación, con su primer sueldo cumplió la meta que de niña les había compartido a sus papás: conocer Europa. Ahí empezó su pasión por los viajes; hoy ha visitado más de 40 países.",
+        "Por años armó sus propios itinerarios: vuelos, hoteles, tours y rutas en tren. El 16 de mayo de 2023, en la Ciudad de México, decidió que esa experiencia sería su empresa: así nació Travel Puzzle, con Japón, Corea y Tailandia como primera oferta. Veinte días después se sumó Adrián Rodvar como socio fundador, a cargo del crecimiento y el marketing digital.",
         "A los tres meses ya operaba sus primeros paquetes, la saga «Descubre Japón by Travel Puzzle». [PO: aprobación de Claudia del texto completo]",
       ],
       photo: null,
@@ -116,8 +116,12 @@ const ES = (): AboutContent => ({
     },
     {
       id: "equipo", kind: "team", status: "pendiente", eyebrow: "Equipo", title: "Quiénes te atienden",
-      members: [],
-      note: "[PO: quién sale, con cargo, foto y permiso escrito. Base 2023: Claudia Rodríguez Laveaga, Adrián Rodvar, David y Giovanny Pinto; confirmar si siguen]",
+      // REQ-11262 (PO, 11-12-2026): «A los dos nos pones como socios fundadores»; fotos de sus perfiles de LinkedIn.
+      members: [
+        { name: "Claudia Leticia Rodríguez Laveaga", role: "Socia fundadora y directora", photo: "/nosotros/claudia-rodriguez.jpg" },
+        { name: "Adrián Rodvar", role: "Socio fundador y director de Growth Marketing", photo: "/nosotros/adrian-rodvar.jpg" },
+      ],
+      note: "[PO: aprobación de Claudia del texto y de su foto]",
     },
     {
       id: "frase", kind: "quote", status: "pendiente", eyebrow: "", title: "",
@@ -157,7 +161,14 @@ const EN = (): AboutContent => ({
       rows: factRows("en"),
       link: { label: "Read the Terms and conditions", href: "/terminos" },
     },
-    { id: "equipo", kind: "team", status: "pendiente", eyebrow: "Team", title: "Who helps you", members: [], note: "[PO: equipo confirmado]" },
+    {
+      id: "equipo", kind: "team", status: "pendiente", eyebrow: "Team", title: "Who helps you",
+      members: [
+        { name: "Claudia Leticia Rodríguez Laveaga", role: "Co-founder and director", photo: "/nosotros/claudia-rodriguez.jpg" },
+        { name: "Adrián Rodvar", role: "Co-founder and Growth Marketing director", photo: "/nosotros/adrian-rodvar.jpg" },
+      ],
+      note: "[PO: aprobación de Claudia]",
+    },
     { id: "frase", kind: "quote", status: "pendiente", eyebrow: "", title: "", text: "[PO: frase de marca]" },
   ],
 });

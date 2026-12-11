@@ -72,7 +72,15 @@ export function AboutSections({ sections, stats, counts }: { sections: AboutSect
               <section key={s.id} id={s.id} className="mx-auto max-w-5xl scroll-mt-24 px-4 py-12">
                 <SectionHeading eyebrow={eyebrow} title={s.title} />
                 <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  {s.members.map((m) => <li key={m.name}><DarkCard title={m.name}><p>{m.role}</p></DarkCard></li>)}
+                  {s.members.map((m) => (
+                    <li key={m.name}>
+                      <DarkCard title={m.name}>
+                        {/* REQ-11262: foto cuadrada del socio, si la hay */}
+                        {m.photo ? <img src={m.photo} alt={m.name} width={720} height={720} loading="lazy" className="mb-3 aspect-square w-full rounded-xl object-cover" /> : null}
+                        <p>{m.role}</p>
+                      </DarkCard>
+                    </li>
+                  ))}
                 </ul>
               </section>
             );

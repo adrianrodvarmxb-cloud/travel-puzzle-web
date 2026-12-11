@@ -86,7 +86,22 @@ describe("REQ-11261: historia de Nosotros con los datos del PO, oculta hasta la 
     const c = aboutContent("es");
     const h = c.sections.find((s) => s.id === "historia");
     const txt = h && h.kind === "story" ? h.paragraphs.join(" ") : "";
-    for (const s of ["fundadora y directora", "desde los 22 años", "Tecnológico de Monterrey", "más de 40 países", "16 de mayo de 2023", "Ciudad de México"]) expect(txt).toContain(s);
+    for (const s of ["socia fundadora y directora", "Adrián Rodvar como socio fundador", "desde los 22 años", "Tecnológico de Monterrey", "más de 40 países", "16 de mayo de 2023", "Ciudad de México"]) expect(txt).toContain(s);
     expect(visibleAboutSections(c).some((s) => s.id === "historia")).toBe(false);
+  });
+});
+
+describe("REQ-11262: Claudia y Adrián salen como socios fundadores, con foto, y la sección sigue oculta", async () => {
+  const { aboutContent, visibleAboutSections } = await import("./content");
+  const { existsSync } = await import("node:fs");
+  it("REQ-11262: equipo con los dos socios fundadores y sus fotos en public/, oculto hasta el OK de Claudia", () => {
+    for (const lang of ["es", "en"]) {
+      const c = aboutContent(lang);
+      const eq = c.sections.find((s) => s.id === "equipo");
+      const members = eq && eq.kind === "team" ? eq.members : [];
+      expect(members.map((m) => m.name)).toEqual(["Claudia Leticia Rodríguez Laveaga", "Adrián Rodvar"]);
+      for (const m of members) expect(m.photo && existsSync(`public${m.photo}`)).toBe(true);
+      expect(visibleAboutSections(c).some((s) => s.id === "equipo")).toBe(false);
+    }
   });
 });
