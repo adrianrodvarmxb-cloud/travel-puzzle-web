@@ -1,5 +1,10 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación diaria de guías, blog y redes». **REQ-11232:** reintentos pasajeros dentro de guías y blog (humo completo, suite, merge 405, deploy) y «Guardia de publicación diaria» en GitHub Actions con reserva de contenido en la rama `reserva/contenido`.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11232 | Publicación diaria garantizada: reintentos + guardia sin Claude + reserva | NUEVO (PO 11-12) | `src/ops/lib/guardia-publicacion.ts`, `src/scripts/guardia-publicacion.ts`, `.github/workflows/guardia-publicacion.yml`, `.github/workflows/reserva-contenido.yml`, `guias-ciudad.yml`, `blog-diario.yml` | `src/ops/lib/guardia-publicacion.test.ts`, `src/ops/guardia-workflows.test.ts` | CUMPLIDO en código |
 Actualizado: 11 dic 2026, 19:15 UTC (13:15 CDMX): hilo «Enriquecer calendario y Arma tu viaje con adicionales». **REQ-11223…11228 (REQ-10936, opción B del PO):** los adicionales del proveedor se eligen en el panel de reserva con el total recalculado, llegan a la solicitud, a los correos y a Mila; el calendario marca con un puntito los días con recargo o adicional especial; Arma tu viaje se abre tras solicitar un viaje de agencia con sus adicionales. Todo tras `FICHA_ADDONS_ENABLED "panel"` ("preview"). `npx vitest run` 862 archivos, 5,897 pruebas verdes; `npx tsc --noEmit` 0 errores.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
