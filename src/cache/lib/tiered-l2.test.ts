@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { createTieredL2, KV_FAMILIES, type KvLike } from "./tiered-l2";
+import { createTieredL2, KV_FAMILIES, encodeKv, decodeKv, type KvLike } from "./tiered-l2";
 import type { L2Store } from "./shared-cache";
 
 function mem(): L2Store & { data: Map<string, { at: number; body: string }>; puts: number[] } {
@@ -30,7 +30,7 @@ describe("REQ-11002: caché L2 en dos niveles (Cache API local + KV global)", ()
     const l2 = createTieredL2({ local, global });
     await l2.put("destinos?x=1", { at: 1, body: "b" }, 30);
     expect(local.data.has("destinos?x=1")).toBe(true);
-    expect(JSON.parse(global.data.get("destinos?x=1")!)).toEqual({ at: 1, body: "b" });
+    expect(global.data.get("destinos?x=1")).toBe("tp1:1\nb"); // REQ-11298
     expect(global.ttls).toEqual([60]);
   });
   it("REQ-11002: una familia que no es pesada no toca KV", async () => {
@@ -59,5 +59,30 @@ describe("REQ-11002: caché L2 en dos niveles (Cache API local + KV global)", ()
     const local = mem(), global = kv();
     await createTieredL2({ local, global }).put("catalog?" + "x".repeat(500), { at: 1, body: "b" }, 600);
     expect(global.data.size).toBe(0);
+  });
+});
+
+describe("REQ-11298: KV sin doble JSON (memoria de /tours?search)", () => {
+  it("REQ-11298: ida y vuelta conserva at y body", () => {
+    const body = JSON.stringify({ a: "x\"y\n", b: [1, 2] });
+    expect(decodeKv(encodeKv({ at: 123, body }))).toEqual({ at: 123, body });
+  });
+  it("REQ-11298: el valor no escapa el cuerpo (solo un prefijo corto)", () => {
+    const body = JSON.stringify({ t: "\"".repeat(1000) });
+    const raw = encodeKv({ at: 1, body });
+    expect(raw.length).toBe(body.length + "tp1:1\n".length);
+  });
+  it("REQ-11298: lee el formato anterior (JSON) sin romper", () => {
+    expect(decodeKv(JSON.stringify({ at: 5, body: "{}" }))).toEqual({ at: 5, body: "{}" });
+  });
+  it("REQ-11298: un valor raro devuelve null (se recalcula)", () => {
+    expect(decodeKv("tp1:abc\nx")).toBeNull();
+    expect(decodeKv("tp1:5")).toBeNull();
+    expect(decodeKv(JSON.stringify({ at: "x" }))).toBeNull();
+  });
+  it("REQ-11298: un valor de KV ilegible no tumba la petición", async () => {
+    const local = mem(), global = kv();
+    global.data.set("catalog?language=es", "basura{");
+    expect(await createTieredL2({ local, global, onError: () => {} } as never).get("catalog?language=es")).toBeNull();
   });
 });
