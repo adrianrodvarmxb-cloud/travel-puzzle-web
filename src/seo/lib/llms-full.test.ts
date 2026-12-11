@@ -16,11 +16,13 @@ describe("REQ-11162: catálogo para asistentes de IA", () => {
     expect(out).toContain("### Bariloche");
     expect(out).toContain("- [Circuito Chico](https://travelpuzzle.com.mx/destinos/ar/bariloche/circuito-chico): Tour guiado · 4 horas");
   });
-  it("REQ-11162: nunca lista fichas de FREETOUR ni lo nombra; sin fichas, la ciudad no sale", () => {
-    const t = tree([city({ freeTours: [card({ title: "Free tour centro", isFreeTour: true, kind: "free", providerId: "freetour", provider: "FREETOUR.com" })] })]);
+  // REQ-11197 reemplaza la exclusión de FREETOUR (Elías, 7-12-2026: los buscadores de IA pueden consultar sus fichas).
+  it("REQ-11197: lista las fichas de FREETOUR como las demás y nunca nombra a FREETOUR; sin fichas, la ciudad no sale", () => {
+    const t = tree([city({ freeTours: [card({ title: "Free tour centro (FREETOUR.com)", href: "/destinos/ar/bariloche/free-tour-centro", isFreeTour: true, kind: "free", providerId: "freetour", provider: "FREETOUR.com", formato: "Freetour" })] })]);
     const out = llmsFullTxt({ siteUrl: "https://travelpuzzle.com.mx", tree: t });
-    expect(out).not.toMatch(/free tour centro|freetour/i);
-    expect(out).not.toContain("### Bariloche");
+    expect(out).toContain("- [Free tour centro](https://travelpuzzle.com.mx/destinos/ar/bariloche/free-tour-centro)");
+    expect(out).not.toMatch(/freetour/i);
+    expect(llmsFullTxt({ siteUrl: "https://travelpuzzle.com.mx", tree: tree([city({})]) })).not.toContain("### Bariloche");
   });
   it("REQ-11162: no lista países ni ciudades no indexables, ni precios (el precio vive en la ficha y su JSON-LD)", () => {
     const paid = [card({ title: "Kayak", price: 99, priceLabel: "Desde USD 99", providerId: "tangol" })];

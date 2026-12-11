@@ -220,20 +220,24 @@ describe("REQ-571…574 / REQ-578 / REQ-570: marcado y datos de servidor de la f
     ]);
     expect(ld(p).tripOrigin).toMatchObject({ "@type": "Place", name: "Zócalo, frente a la Catedral" });
   });
-  it("REQ-588: FREETOUR (sin enriquecimiento) no lleva idiomas ni punto de encuentro en el marcado ni «Idioma del guía» en el HTML del servidor", () => {
+  // REQ-11197 reemplaza a REQ-588 y REQ-570 para FREETOUR: con su permiso escrito, su ficha lleva el mismo marcado que los demás.
+  it("REQ-11197: FREETOUR (con enriquecimiento) lleva idiomas y punto de encuentro en el marcado e «Idioma del guía» en el HTML del servidor", () => {
     const p = tourPage({ country: cdmx.country, city: cdmx.city, tour: { ...cdmx.city.freeTours[0], duration: "2:30" }, siteUrl: site, lang: "es", detail });
-    expect(p.enrichment).toBe(false);
-    expect(p.facts).toEqual({ duration: "2 h 30 min", guideLanguages: null });
-    expect(ld(p).additionalProperty).toEqual([{ "@type": "PropertyValue", name: "Duración", value: "2 h 30 min" }]);
-    expect(ld(p).tripOrigin).toBeUndefined();
-    expect(ld(p)).not.toHaveProperty("inLanguage");
+    expect(p.enrichment).toBe(true);
+    expect(p.facts).toEqual({ duration: "2 h 30 min", guideLanguages: "Inglés, Español" });
+    expect(ld(p).additionalProperty).toEqual([
+      { "@type": "PropertyValue", name: "Duración", value: "2 h 30 min" },
+      { "@type": "PropertyValue", name: "Idiomas del guía", value: "Inglés, Español" },
+    ]);
+    expect(ld(p).tripOrigin).toMatchObject({ "@type": "Place", name: "Zócalo, frente a la Catedral" });
+    expect(JSON.stringify(p.jsonLd)).not.toMatch(/freetour/i); // la marca nunca va al marcado
   });
-  it("REQ-570: FREETOUR no lleva «En breve», descripción, tipo ni keywords; un proveedor nuevo sí", () => {
+  it("REQ-11197: FREETOUR lleva «En breve» como un proveedor nuevo; sin proveedor conocido también", () => {
     const ft = tourPage({ country: cdmx.country, city: cdmx.city, tour: cdmx.city.freeTours[0], siteUrl: site, lang: "es", detail });
-    expect(ft.enBreve).toBeNull();
-    expect(ld(ft).keywords).toBeUndefined();
+    expect(ft.enBreve).toMatch(/ en Ciudad de México, México\./);
+    expect(ft.enBreve).not.toMatch(/freetour/i);
     const sinDetalle = tourPage({ country: cdmx.country, city: cdmx.city, tour: { ...cdmx.city.freeTours[0], providerId: undefined }, siteUrl: site, lang: "es" });
-    expect(sinDetalle.enBreve).toBeNull(); // sin proveedor conocido se asume el más restrictivo
+    expect(sinDetalle.enrichment).toBe(true);
     const otro = tourPage({ country: cdmx.country, city: cdmx.city, tour: cdmx.city.paidTours[0], siteUrl: site, lang: "es", detail: { ...detail, providerId: "bemyguest" } });
     expect(otro.enBreve).toMatch(/^.+ en Ciudad de México, México\./);
     expect(otro.enrichment).toBe(true);
@@ -253,26 +257,26 @@ describe("REQ-820: image del Product en la ficha de tour", () => {
   });
 });
 
-describe("REQ-831…833: fichas de FREETOUR en noindex y fuera del sitemap; la ciudad no cambia", () => {
+// REQ-11197 reemplaza a REQ-831 y REQ-832: las fichas de FREETOUR se indexan y entran al sitemap; REQ-833 sigue igual.
+describe("REQ-11197 / REQ-833: fichas de FREETOUR indexables y en el sitemap; la ciudad no cambia", () => {
   const ftTours = [1, 2, 3, 4].map((i) => tour(30, 1, { title: `FT ${i}`, slug: `ft-${i}`, providerId: "freetour" }));
   const other = tour(30, 1, { title: "Otro proveedor", slug: "otro", providerId: "bemyguest" });
   const own = { id: "trip1", slug: "louvre-ext-mx-t01-001", kind: "tour", title: "Viaje propio", image: null, countries: ["MX"], cities: ["Puebla"], priceLabel: null, updatedAt: "2026-11-01T00:00:00Z", agency: "Extime Travel", agencyId: "ag1" };
   const t2 = destinationTree({ ...fx, cities: [...fx.cities, { id: 30, countryId: 1, translations: { es: "Puebla" }, slug: "puebla", guide: null, guideUpdatedAt: null, indexableSince: "2026-10-01T00:00:00Z", failingSince: null }], tours: [...ftTours, other], trips: [own], now });
   const pue = findCity(t2, "mx", "puebla")!;
-  it("REQ-831: la ficha de FREETOUR lleva noindex aunque su ciudad esté indexada; la de otro proveedor no", () => {
+  it("REQ-11197: la ficha de FREETOUR sigue la regla de su ciudad, como la de otro proveedor (sin noindex propio)", () => {
     expect(pue.city.indexed).toBe(true);
     const ft = pue.city.freeTours.find((t) => t.title === "FT 1")!;
-    expect(tourPage({ country: pue.country, city: pue.city, tour: ft, siteUrl: site, lang: "es" }).meta.index).toBe(false);
-    expect(tourPage({ country: pue.country, city: pue.city, tour: ft, siteUrl: site, lang: "es", detail: { providerId: "freetour" } }).meta.index).toBe(false);
+    expect(tourPage({ country: pue.country, city: pue.city, tour: ft, siteUrl: site, lang: "es" }).meta.index).toBe(true);
+    expect(tourPage({ country: pue.country, city: pue.city, tour: ft, siteUrl: site, lang: "es", detail: { providerId: "freetour" } }).meta.index).toBe(true);
     const ot = pue.city.freeTours.find((t) => t.title === "Otro proveedor")!;
     expect(tourPage({ country: pue.country, city: pue.city, tour: ot, siteUrl: site, lang: "es" }).meta.index).toBe(true);
-    // Sin proveedor conocido se asume el más restrictivo (FREETOUR), como el interruptor de REQ-570.
-    expect(tourPage({ country: pue.country, city: pue.city, tour: { ...ot, providerId: undefined }, siteUrl: site, lang: "es" }).meta.index).toBe(false);
+    expect(tourPage({ country: pue.country, city: pue.city, tour: { ...ot, providerId: undefined }, siteUrl: site, lang: "es" }).meta.index).toBe(true);
   });
-  it("REQ-832: el sitemap no lista fichas de FREETOUR; sí las de otros proveedores, los viajes y la ciudad", () => {
+  it("REQ-11197: el sitemap lista las fichas de FREETOUR, las de otros proveedores, los viajes y la ciudad", () => {
     const { files } = buildSitemaps(sitemapInput(t2, site));
     const all = Object.values(files).join("\n");
-    for (const t of ftTours) expect(all).not.toContain(`/destinos/mx/puebla/${t.slug}<`);
+    for (const t of ftTours) expect(all).toContain(`/destinos/mx/puebla/${t.slug}<`);
     expect(all).toContain("/destinos/mx/puebla/otro<");
     expect(all).toContain("/destinos/mx/puebla/louvre-ext-mx-t01-001<");
     expect(all).toContain("/destinos/mx/puebla<");
@@ -332,11 +336,11 @@ describe("REQ-102: sitemaps desde el árbol", () => {
     expect(files["sitemap-destinos.xml"]).not.toContain("/destinos/mx/oaxaca<");
     expect(files["sitemap-tours-mx.xml"]).not.toContain("/oaxaca/");
     expect(files["sitemap-tours-mx.xml"]).toContain("<lastmod>2026-11-02</lastmod>");
-    // REQ-832 + REQ-1200: con los mismos tours de FREETOUR (sin guía), ni la ciudad ni sus fichas van al sitemap.
+    // REQ-11197 (reemplaza a REQ-832 + REQ-1200 para FREETOUR): con los mismos tours de FREETOUR, la ciudad y sus fichas sí van.
     const ftTree = destinationTree({ ...fx, tours: tours.map((t) => ({ ...t, providerId: "freetour" })), trips: [], now });
     const ft = buildSitemaps(sitemapInput(ftTree, site));
-    expect(ft.files["sitemap-destinos.xml"] ?? "").not.toContain("/destinos/mx/ciudad-de-mexico<");
-    expect(Object.values(ft.files).join("\n")).not.toContain("/destinos/mx/ciudad-de-mexico/");
+    expect(ft.files["sitemap-destinos.xml"] ?? "").toContain("/destinos/mx/ciudad-de-mexico<");
+    expect(Object.values(ft.files).join("\n")).toContain("/destinos/mx/ciudad-de-mexico/");
   });
 });
 

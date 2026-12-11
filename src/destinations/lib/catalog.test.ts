@@ -152,13 +152,14 @@ describe("REQ-1200 / REQ-1201 / REQ-1204: indexación de ciudad y país en el á
     now: new Date("2026-11-07T12:00:00Z"),
   });
   const get = (slug: string) => findCity(t, "mx", slug)!.city;
-  it("REQ-1200: 10 tours de FREETOUR sin guía ya no indexan la ciudad (la página y sus tarjetas siguen)", () => {
-    expect(get("solo-freetour").indexed).toBe(false);
+  // REQ-11197 reemplaza a REQ-1200 para FREETOUR: con su permiso escrito, sus tours cuentan para indexar la ciudad.
+  it("REQ-11197: 10 tours de FREETOUR sin guía ya indexan la ciudad (antes REQ-1200 los excluía)", () => {
+    expect(get("solo-freetour").indexed).toBe(true);
     expect(get("solo-freetour").freeTours.length + get("solo-freetour").paidTours.length).toBe(10);
-    expect(get("solo-freetour").indexableTours).toBe(0);
+    expect(get("solo-freetour").indexableTours).toBe(10);
   });
-  it("REQ-1200: 3 viajes de agencia indexan la ciudad; 1 viaje + guía también", () => {
-    expect(get("tres-viajes").indexableTours).toBe(3);
+  it("REQ-1200: 3 viajes de agencia indexan la ciudad (con los 2 de FREETOUR, 5 indexables); 1 viaje + guía también", () => {
+    expect(get("tres-viajes").indexableTours).toBe(5);
     expect(get("tres-viajes").indexed).toBe(true);
     expect(get("un-viaje-y-guia").indexed).toBe(true);
   });
@@ -167,7 +168,8 @@ describe("REQ-1200 / REQ-1201 / REQ-1204: indexación de ciudad y país en el á
   });
   it("REQ-1204: el país se indexa con ≥1 ciudad indexada; sin ninguna, noindex", () => {
     expect(t[0].indexable).toBe(true);
-    const solo = destinationTree({ countries: [{ id: 1, code: "mx", iso2: "MX", translations: { es: "México" } }], cities: [city(41, "solo-freetour", "Solo Freetour")], tours: ft(41, 10), trips: [], now: new Date("2026-11-07T12:00:00Z") });
+    // REQ-11197: con 2 tours (de cualquier proveedor, FREETOUR incluido) y sin guía, la ciudad no se indexa.
+    const solo = destinationTree({ countries: [{ id: 1, code: "mx", iso2: "MX", translations: { es: "México" } }], cities: [city(41, "solo-freetour", "Solo Freetour")], tours: ft(41, 2), trips: [], now: new Date("2026-11-07T12:00:00Z") });
     expect(solo[0].indexable).toBe(false);
   });
 });
