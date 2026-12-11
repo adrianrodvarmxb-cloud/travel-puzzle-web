@@ -63,7 +63,7 @@ Archivo JSON con estos campos (el esquema está en `src/blog/lib/schema.ts`):
 | `summary` | ≤155 caracteres, coherente con el texto |
 | `draft` | `false` |
 | `publishedAt` | `hoy` del paso 1. **Sin** `updatedAt` |
-| `author` / `origen` | `"editorial"` / `"agente-diario"` |
+| `author` / `categoria` / `origen` | `"claudia"` / `"viajes"` / `"agente-diario"` (misma autora de todas las entradas anteriores; el validador lo exige, PO 11 dic 2026) |
 | `mix` | `toca` del paso 1 |
 | `tema` | `{ "tipo": "trending", "fuentes": [{ "label", "url", "fecha" }] }` o `{ "tipo": "calendario", "clusterId": "EU-01", "fuentes": [] }` |
 | `enBreve` (bloque 3) | **40 a 80 palabras**: respuesta, condición clave y matiz |
