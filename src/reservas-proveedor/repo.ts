@@ -11,6 +11,8 @@ export interface DbReservas {
 /** Lo que se guarda en "detalle" (JSON, sin montos). */
 export interface Detalle extends Pedido {
   viaje: string; proveedor: string; idioma: "es" | "en"; zonaHoraria: string; para: string[]; cc: string[]; contacto: string;
+  /** REQ-11290: el saludo y el trato con que salió la solicitud; los recordatorios usan los mismos. */
+  saludo?: string | null; trato?: "tu" | "usted";
   borradorId?: string | null; motivos?: string[]; nota?: string; respondidoAt?: string;
 }
 

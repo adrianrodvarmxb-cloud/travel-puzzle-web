@@ -1,7 +1,9 @@
 // Puro · REQ-11264, REQ-11265, REQ-11266 (plan REQ-11153, PR 3): textos de los avisos al PO y el recordatorio al proveedor.
 // Sin montos, netos ni cuentas (el recordatorio pasa por el mismo filtro que la solicitud). Sin Date.now(): las horas llegan.
 import { armarCorreo, type Correo } from "@/proveedores/lib/correo";
-import { horaProveedor, traeDatosDeDinero } from "./solicitud";
+import { firmaSeguimiento } from "@/proveedores/lib/metodo-seguimiento";
+import { bloqueosSolicitud, horaProveedor, saludoDe, traeDatosDeDinero } from "./solicitud";
+import type { Trato } from "./config";
 import type { MotivoRevision } from "./estado";
 
 /** PR 4 (gates C y D) decide cobrar o liberar; mientras, cada aviso lo dice para que el PO lo haga a mano. */
@@ -63,18 +65,27 @@ export const avisoVencida = (r: Ref) => ({
   texto: `${r.folio} · ${r.viaje}\n${r.proveedor} no confirmó a tiempo; la solicitud quedó «vencida» y sus enlaces ya no sirven.\n${SIN_DINERO}`,
 });
 
+// REQ-11290: el saludo va aparte (saludoDe); aquí solo el cuerpo, de usted, de tú o en inglés.
 const T = {
-  es: { asunto: "Recordatorio", cuerpo: (h: string, ult: boolean) => `Hola, equipo de reservas:\n\n${ult ? "Último recordatorio: " : ""}seguimos esperando su respuesta a esta solicitud de reserva. Les pedimos responder antes del ${h} con los enlaces del correo anterior («Confirmo» con su número de confirmación, o «No hay lugar»).` },
-  en: { asunto: "Reminder", cuerpo: (h: string, ult: boolean) => `Hello reservations team,\n\n${ult ? "Final reminder: " : ""}we are still waiting for your answer to this booking request. Please reply before ${h} using the links in the previous email ("I confirm" with your confirmation number, or "No availability").` },
+  es: { asunto: "Recordatorio", cuerpo: (h: string, ult: boolean) => `${ult ? "Último recordatorio: s" : "S"}eguimos esperando su respuesta a esta solicitud de reserva. Les pedimos responder antes del ${h} con los enlaces del correo anterior («Confirmo» con su número de confirmación, o «No hay lugar»).\n\nQuedamos atentos. Muchas gracias por su apoyo.` },
+  esTu: { asunto: "Recordatorio", cuerpo: (h: string, ult: boolean) => `${ult ? "Último recordatorio: s" : "S"}eguimos esperando tu respuesta a esta solicitud de reserva. Te pedimos responder antes del ${h} con los enlaces del correo anterior («Confirmo» con tu número de confirmación, o «No hay lugar»).\n\nQuedamos atentos. ¡Muchas gracias!` },
+  en: { asunto: "Reminder", cuerpo: (h: string, ult: boolean) => `${ult ? "Final reminder: w" : "W"}e are still waiting for your answer to this booking request. Please reply before ${h} using the links in the previous email ("I confirm" with your confirmation number, or "No availability").\n\nThank you very much for your help.` },
 } as const;
 
-/** REQ-11265: recordatorio en el mismo hilo (sin enlaces nuevos: el token guardado es solo un hash). null si no se puede armar. */
-export function armarRecordatorio(p: { para: string[]; cc: string[]; folio: string; viaje: string; idioma: "es" | "en"; zonaHoraria: string; corteAt: string; numero: number; escalar: boolean; messageId: string | null }): Correo | null {
-  const t = T[p.idioma];
+/**
+ * REQ-11265: recordatorio en el mismo hilo (sin enlaces nuevos: el token guardado es solo un hash). null si no se puede armar.
+ * REQ-11290: con el saludo, el trato y la firma del método de ese proveedor (los mismos de la solicitud), y no sale si
+ * revisarSeguimiento marca algo.
+ */
+export function armarRecordatorio(p: { proveedorId: string; saludo?: string | null; trato?: Trato; para: string[]; cc: string[]; folio: string; viaje: string; idioma: "es" | "en"; zonaHoraria: string; corteAt: string; numero: number; escalar: boolean; messageId: string | null }): Correo | null {
+  const trato: Trato = p.trato ?? "usted";
+  const t = p.idioma === "en" ? T.en : trato === "tu" ? T.esTu : T.es;
   const asunto = `Re: [${p.folio}] ${t.asunto} · ${p.viaje}`;
-  const cuerpo = t.cuerpo(horaProveedor(p.corteAt, p.zonaHoraria), p.escalar);
+  const cuerpo = `${saludoDe({ saludo: p.saludo ?? null, idioma: p.idioma, trato })}\n\n${t.cuerpo(horaProveedor(p.corteAt, p.zonaHoraria), p.escalar)}`;
   if (traeDatosDeDinero(`${asunto}\n${cuerpo}`)) return null;
-  const c = armarCorreo({ para: p.para, asunto, cuerpo, idioma: p.idioma, inReplyTo: p.messageId ?? undefined });
+  const firma = firmaSeguimiento(p.proveedorId, p.idioma);
+  if (bloqueosSolicitud(`${asunto}\n${cuerpo}\n${firma}`, [p.folio]).length) return null;
+  const c = armarCorreo({ para: p.para, asunto, cuerpo, idioma: p.idioma, inReplyTo: p.messageId ?? undefined, firma });
   if (!c) return null;
   return { ...c, cc: [...c.cc, ...p.cc.filter((x) => !c.cc.includes(x))], idempotencyKey: `reserva-${p.folio}-recordatorio-${p.numero}` };
 }

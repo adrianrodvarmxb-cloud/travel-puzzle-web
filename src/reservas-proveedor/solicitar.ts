@@ -75,7 +75,7 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar): Promise<R
   }
   const { cc } = destinatariosReserva(config, info.personas);
   const detalle: Detalle = { ...pedidoDeViaje(v), viaje: info.viaje, proveedor: nombre, idioma: config.idioma, zonaHoraria: config.zonaHoraria,
-    para, cc, contacto: String(datos.proveedor.contacto ?? "") };
+    para, cc, contacto: String(datos.proveedor.contacto ?? ""), saludo: config.saludo, trato: config.trato }; // REQ-11290
   const id = d.nuevoId();
   await d.repo.crear({ id, ref: v.ref, proveedorId: config.proveedorId, estado, messageId: null, tokenHash: enlaces.tokenHash,
     enviadaAt: null, corteAt: corte.corteAt, recordatorios: 0, confirmacionProveedor: null, confirmadoPor: null, detalle, createdAt: ahora });

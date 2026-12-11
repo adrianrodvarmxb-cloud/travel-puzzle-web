@@ -60,7 +60,8 @@ export async function barrerSolicitudes(d: DepsBarrido): Promise<ResultadoBarrid
       const paso = siguientePaso({ enviadaAt: s.enviadaAt, corteAt: s.corteAt, recordatoriosEnviados: s.recordatorios, ahora: d.ahora });
       if (paso.tipo === "vencida") { await vencer(s); continue; }
       if (paso.tipo !== "recordar") continue;
-      const c = armarRecordatorio({ para: s.detalle.para ?? [], cc: s.detalle.cc ?? [], folio: ref(s).folio, viaje: s.detalle.viaje ?? "", idioma: s.detalle.idioma === "en" ? "en" : "es",
+      // REQ-11290: el recordatorio con el saludo, el trato y la firma del método de ese proveedor.
+      const c = armarRecordatorio({ proveedorId: s.proveedorId, saludo: s.detalle.saludo ?? null, trato: s.detalle.trato === "tu" ? "tu" : "usted", para: s.detalle.para ?? [], cc: s.detalle.cc ?? [], folio: ref(s).folio, viaje: s.detalle.viaje ?? "", idioma: s.detalle.idioma === "en" ? "en" : "es",
         zonaHoraria: s.detalle.zonaHoraria || "America/Mexico_City", corteAt: s.corteAt, numero: paso.numero, escalar: paso.escalar, messageId: s.messageId });
       // Se marca antes de enviar: un cron repetido no manda dos veces el mismo recordatorio (idempotencyKey lo cubre en Resend).
       if (!(await d.repo.cambiar(s.id, s.estado, { estado: "recordada", recordatorios: paso.numero }, ahora))) continue;
