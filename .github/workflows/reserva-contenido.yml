@@ -1,0 +1,71 @@
+# REQ-11232: guarda piezas de reserva para la guardia de publicación diaria (guardia-publicacion.yml).
+# Los agentes diarios mandan aquí una pieza extra (blog de calendario o guías) mientras la reserva tenga menos de 5.
+# La pieza se valida con la fecha de hoy y se guarda en la rama de datos `reserva/contenido` (no es main: no publica nada).
+# Si un día la tarea programada no corre, la guardia toma de aquí la más antigua que siga pasando el validador.
+name: Reserva de contenido
+
+on:
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: "blog o guias"
+        required: true
+        type: choice
+        options: [blog, guias]
+      contenido:
+        description: "La entrada del blog (objeto) o las guías (arreglo), en JSON o base64"
+        required: true
+        type: string
+
+concurrency:
+  group: reserva-contenido
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  guardar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Leer la pieza
+        env:
+          CONTENIDO: ${{ inputs.contenido }}
+        run: |
+          node -e 'const s=(process.env.CONTENIDO||"").trim();const t=/^[\[{]/.test(s)?s:Buffer.from(s,"base64").toString("utf8");JSON.parse(t);require("fs").writeFileSync(process.argv[1],t)' "$RUNNER_TEMP/pieza.json"
+
+      - name: Traer la rama de la reserva
+        run: |
+          mkdir -p reserva
+          if git ls-remote --exit-code --heads origin reserva/contenido > /dev/null; then
+            git fetch -q origin reserva/contenido
+            git worktree add -q reserva-wt FETCH_HEAD
+          else
+            git worktree add -q --detach reserva-wt
+            (cd reserva-wt && git checkout -q --orphan reserva-tmp && git rm -rq . && printf '%s\n' "# Reserva de contenido (REQ-11232)" "" "Piezas ya validadas para la guardia de publicación diaria. No es main: nada de aquí se publica solo." > LEEME.md)
+          fi
+
+      - name: Validar con la fecha de hoy y guardar
+        env:
+          TIPO: ${{ inputs.tipo }}
+        run: |
+          npx tsx src/scripts/guardia-publicacion.ts guardar "$TIPO" "$RUNNER_TEMP/pieza.json" --reserva reserva-wt
+          cd reserva-wt
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "reserva($TIPO): pieza nueva — REQ-11232"
+          for i in 1 2 3; do git push -q origin HEAD:refs/heads/reserva/contenido && exit 0; sleep $((i * 10)); git pull -q --rebase origin reserva/contenido || true; done
+          exit 1
