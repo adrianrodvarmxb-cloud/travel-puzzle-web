@@ -64,11 +64,11 @@ describe("REQ-10859: tour de Tangol → plantilla única", () => {
 
   it("REQ-10874: el HTML en caché no depende del visitante: aun con país MX el panel va en la moneda del proveedor; con LOCAL_CURRENCY_ENABLED lleva la ruta del precio local", async () => {
     const neutro = await loadTourFichaPage(deps(), fixture.slug, "es", extras); // extras trae visitorCountry: "MX" y tasas
-    expect(neutro!.page.panel.price?.text).toBe("USD $98 por persona · se cobra en USD");
+    expect(neutro!.page.panel.price?.text).toBe("MXN $2,019 por persona"); // REQ-11211: Tangol lo cobra Stripe: pesos finales, igual para todos
     expect(neutro!.page.panel.price?.localUrl).toBeNull();
     const local = await loadTourFichaPage(deps({ env: { ...env, LOCAL_CURRENCY_ENABLED: "true" } }), fixture.slug, "es", extras);
-    expect(local!.page.panel.price?.text).toBe("USD $98 por persona · se cobra en USD");
-    expect(local!.page.panel.price?.localUrl).toBe("/api/precio-local?amount=98&currency=USD&per=person&lang=es");
+    expect(local!.page.panel.price?.text).toBe("MXN $2,019 por persona"); // REQ-11211
+    expect(local!.page.panel.price?.localUrl).toBe("/api/precio-local?amount=98&currency=USD&per=person&lang=es&cobro=stripe");
     expect(pageFlags({ LOCAL_CURRENCY_ENABLED: "true" }).localCurrency).toBe(true);
     expect(pageFlags({}).localCurrency).toBe(false);
   });
@@ -141,7 +141,7 @@ describe("REQ-10870: viaje de agencia o Big Bus → plantilla única", () => {
     expect(p.page.order).toContain("opciones");
     expect(p.page.order).toContain("mila");
     expect(p.page.plan.control).toBe("request-form"); // viaje a cotizar: formulario, nunca el calendario de FREETOUR (INC-020)
-    expect(p.page.panel.price?.text).toMatch(/USD/);
+    expect(p.page.panel.price?.text).toMatch(/MXN/); // REQ-11211: viaje de agencia, pesos finales
     const html = renderToStaticMarkup(createElement(FichaView, {
       order: p.page.order, views: p.page.views,
       panel: createElement(FichaPanel, { panel: p.page.panel, lang: p.ficha.lang, controls: {} }), enrichment: true,

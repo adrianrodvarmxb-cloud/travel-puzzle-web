@@ -64,7 +64,7 @@ describe("REQ-10893: «Desde» en la moneda del visitante en las tarjetas de otr
     const filas = [row(), row({ id: "t-2", slug: "free-walk", providerId: "freetour", priceValue: 0, priceCurrency: "EUR" }), row({ id: "t-3", slug: "eur-tour", providerId: "freetour", priceValue: 38, priceCurrency: "EUR" })];
     const on = otherCardsFrom(filas, { lang: "es", excludeId: "x", rates, localCurrency: true });
     expect(on.paid.map((c) => [c.priceText, c.localUrl])).toEqual([
-      ["Desde MXN $927", "/api/precio-local?amount=45&currency=USD&per=person&lang=es"],
+      ["Desde MXN $927", "/api/precio-local?amount=45&currency=USD&per=person&lang=es&cobro=stripe"], // REQ-11211
       ["Desde EUR €38", "/api/precio-local?amount=38&currency=EUR&per=person&lang=es"],
     ]);
     expect(on.free[0].localUrl).toBeNull();

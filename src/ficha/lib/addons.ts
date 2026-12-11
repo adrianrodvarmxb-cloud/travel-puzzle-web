@@ -147,7 +147,7 @@ const COPY: Record<FichaLang, AddonCopy> = {
 
 /** Tarjetas del bloque 12 para los adicionales: solo los visibles; precio del proveedor y, con la moneda local, su ruta. */
 // REQ-10881, REQ-10913, REQ-11169
-export function addonCards(addons: readonly FichaAddon[], lang: FichaLang, opts: { localCurrency: boolean; today?: string }): AddonCard[] {
+export function addonCards(addons: readonly FichaAddon[], lang: FichaLang, opts: { localCurrency: boolean; today?: string; /** REQ-11211 */ cobroStripe?: boolean }): AddonCard[] {
   const c = COPY[lang] ?? COPY.es;
   const visible = visibleAddons(addons, { today: opts.today });
   // REQ-10913: los obligatorios primero (orden estable dentro de cada grupo).
@@ -161,7 +161,7 @@ export function addonCards(addons: readonly FichaAddon[], lang: FichaLang, opts:
       kind: a.kind,
       name: a.name,
       priceLabel: price && a.from ? `${c.from} ${amount}` : amount, // REQ-11169
-      localUrl: price && opts.localCurrency ? localPriceUrl(price, lang) : null,
+      localUrl: price && opts.localCurrency ? localPriceUrl(price, lang, { cobroStripe: opts.cobroStripe }) : null, // REQ-11211
       seasonLabel: a.season ? c.season(a.season.from, a.season.to) : null,
       note: a.note,
       required: a.required === true,

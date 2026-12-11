@@ -8,7 +8,7 @@
  * sin tipo de cambio o en una moneda sin conversión, sale tal cual en su moneda, nunca inventado.
  */
 import { tourPath } from "@/destinations/lib/routes";
-import { tourPriceLabel } from "@/tours/lib/price-label";
+import { cobraElProveedor, tourPriceLabel } from "@/tours/lib/price-label";
 import { scrubName } from "@/tours/lib/provider-text";
 import type { FxRates } from "@/trips/lib/money";
 import type { OtherCard } from "./cross-sell-view";
@@ -62,10 +62,10 @@ export function otherPriceText(price: number, currency: string | null, rates: Fx
  * moneda válida, null.
  */
 // REQ-10893
-export function otherLocalUrl(price: number, currency: string | null, o: Pick<OtherCardsOptions, "lang" | "localCurrency">): string | null {
+export function otherLocalUrl(price: number, currency: string | null, o: Pick<OtherCardsOptions, "lang" | "localCurrency">, providerId?: string | null): string | null {
   const cur = (currency ?? "").trim().toUpperCase();
   if (!o.localCurrency || !(price > 0) || !/^[A-Z]{3}$/.test(cur)) return null;
-  return localPriceUrl({ amount: price, currency: cur, per: "person" }, o.lang);
+  return localPriceUrl({ amount: price, currency: cur, per: "person" }, o.lang, { cobroStripe: !cobraElProveedor(cur, providerId) }); // REQ-11211 (tours: sin proveedor, por moneda)
 }
 
 /** Filas de la ciudad → tarjetas de pago y gratis, en el orden en que llegan. */
@@ -88,7 +88,7 @@ export function otherCardsFrom(rows: ReadonlyArray<OtherTourRow>, o: OtherCardsO
       provider: (r.providerId ?? "").trim().toLowerCase() || null,
       imageUrl: image,
       priceText: otherPriceText(price, r.priceCurrency, o.rates, o.lang, r.providerId),
-      localUrl: otherLocalUrl(price, r.priceCurrency, o), // REQ-10893
+      localUrl: otherLocalUrl(price, r.priceCurrency, o, r.providerId), // REQ-10893, REQ-11211
     };
     (price > 0 ? out.paid : out.free).push(card);
   }

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { convert, formatAmount, localPrice, visitorCurrency, type FxTable } from "./local-price";
+import { convert, formatAmount, localPrice, localPriceUrl, stripeChargeMXN, fxTableFromMxn, visitorCurrency, type FxTable } from "./local-price";
+import { chargeAmount } from "@/payments/lib/checkout";
+import { parseLocalPriceQuery } from "../schemas/local-price-query";
 
 const fx: FxTable = { base: "EUR", date: "2026-11-20", rates: { USD: 1.1, MXN: 20, ARS: 1100, EUR: 1 } };
 const usd = { amount: 98, currency: "USD", per: "person" as const };
@@ -74,5 +76,37 @@ describe("REQ-10823: precio en la moneda del visitante y moneda del cargo (decis
     expect(formatAmount(1234567.891, "ARS", "es")).toBe("ARS $1,234,567.89");
     expect(formatAmount(50, "GBP", "en")).toBe("GBP £50");
     expect(formatAmount(50, "BRL", "en")).toBe("BRL 50");
+  });
+});
+
+describe("REQ-11211: lo que cobra Stripe se muestra en pesos finales (opción A del PO)", () => {
+  const banxico = { USD: 18, EUR: 20.5, date: "10/12/2026" };
+  const t = fxTableFromMxn(banxico);
+  it("REQ-11211: el monto en pesos es exactamente el que cobra Stripe", () => {
+    for (const [amount, currency] of [[98, "USD"], [475, "EUR"], [22.5, "USD"], [133.33, "EUR"]] as const) {
+      expect(stripeChargeMXN({ amount, currency }, t)! * 100).toBe(chargeAmount(amount, currency, banxico, 3)!.centavos);
+    }
+  });
+  it("REQ-11211: visitante de México o sin país → «MXN $X por persona» con «Precio final en pesos», sin «se cobra en USD»", () => {
+    for (const visitorCountry of ["MX", null]) {
+      const p = localPrice(usd, { visitorCountry, fx: t, lang: "es", cobroStripe: true });
+      expect(p).toMatchObject({ text: "MXN $1,817 por persona", note: "Precio final en pesos", charge: { amount: 1817, currency: "MXN" } });
+    }
+  });
+  it("REQ-11211: visitante de otro país → su moneda aproximada y la nota dice los pesos que se cobran", () => {
+    const p = localPrice(usd, { visitorCountry: "ES", fx: t, lang: "es", cobroStripe: true });
+    expect(p.shown.currency).toBe("EUR");
+    expect(p.note).toBe("Se cobra en MXN $1,817. El monto en EUR puede variar según el tipo de cambio.");
+  });
+  it("REQ-11211: sin cobro por Stripe (FREETOUR) queda como antes", () => {
+    const eur = { amount: 30, currency: "EUR", per: "person" as const };
+    expect(localPrice(eur, { visitorCountry: "MX", fx: t, lang: "es" }).note).toContain("Se cobra en EUR €30");
+  });
+  it("REQ-11211: la ruta lleva cobro=stripe y la consulta lo lee", () => {
+    const url = localPriceUrl(usd, "es", { cobroStripe: true });
+    expect(url).toBe("/api/precio-local?amount=98&currency=USD&per=person&lang=es&cobro=stripe");
+    expect(parseLocalPriceQuery(new URLSearchParams(url.split("?")[1]))?.cobroStripe).toBe(true);
+    expect(parseLocalPriceQuery(new URLSearchParams("amount=98&currency=USD"))?.cobroStripe).toBeUndefined();
+    expect(parseLocalPriceQuery(new URLSearchParams("amount=98&currency=USD&cobro=otro"))).toBeNull();
   });
 });
