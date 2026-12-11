@@ -12,6 +12,7 @@ import { avisarAlPO } from "./aviso-po"; // REQ-11234
 import { firmaSeguimiento } from "./lib/metodo-seguimiento"; // REQ-11251
 import { createTarifasRepo } from "./tarifa-repo";
 import { createContactoRepo } from "./contacto-repo";
+import { createRecordatoriosRepo } from "./recordatorio-repo"; // REQ-11286
 import type { DepsTarifa } from "./tarifa";
 import type { MarkupRates } from "../trips/lib/markup";
 import { priceFrom } from "../trips/lib/pricing";
@@ -52,7 +53,9 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
     : undefined;
   // REQ-11251: en modo «whatsapp», cada correo lleva la firma del método de Adri (él o Claudia, según el proveedor).
   const firma = modoBorradores(env) === "whatsapp" ? firmaSeguimiento : undefined;
-  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma };
+  // REQ-11286, REQ-11287: hilo del proveedor (ProveedorMensaje) y recordatorio con fecha (migración 0042; sin ella no se escribe).
+  const recordatorios = createRecordatoriosRepo(db);
+  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, recordatorios };
 }
 
 /** REQ-10693: la bandeja de borradores programados; exige la migración 0034 aplicada. */

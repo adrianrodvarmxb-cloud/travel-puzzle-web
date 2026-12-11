@@ -20,6 +20,9 @@ export interface ProveedorFila extends EstadoProveedor {
   bloqueos: Bloqueos; // REQ-1669
   /** REQ-10732: preguntas abiertas por proveedor (columna `preguntas`, migración REQ-10649); opcional para no romper usos actuales. */
   preguntas?: Pregunta[];
+  /** REQ-11286: recordatorio con fecha (migración 0042); opcional: sin la migración aplicada, no existe y todo sigue igual. */
+  recordarEl?: string | null;
+  recordarMotivo?: string;
 }
 
 type Cruda = Omit<ProveedorFila, "publicado" | "bloqueado" | "correos" | "dominios" | "etapa" | "correosInvalidos" | "checklist" | "bloqueos" | "preguntas"> & {
