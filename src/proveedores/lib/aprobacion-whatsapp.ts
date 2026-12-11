@@ -62,11 +62,14 @@ export function contextoSeguimiento(d: DatosContexto): string {
 }
 
 /** REQ-11156: el WhatsApp que recibe Adri. Nunca dice que ya salió: sale solo con su «sí». */
-export function avisoParaAprobar(a: { borrador: Pick<Borrador, "id" | "tipo" | "para" | "asunto" | "texto">; proveedor: string; idioma: string; contexto: string; enlace: string }): string {
+export function avisoParaAprobar(a: { borrador: Pick<Borrador, "id" | "tipo" | "para" | "asunto" | "texto">; proveedor: string; idioma: string; contexto: string; enlace: string; bloqueos?: string[] /* REQ-11251 */ }): string {
   const codigo = codigoBorrador(a.borrador.id);
   const cabeza = [`Seguimiento a ${a.proveedor} (${a.borrador.tipo}) · ${codigo}`, `Para: ${a.borrador.para.join(", ")}`, `Asunto: ${a.borrador.asunto}`, "", a.contexto, "",
     `El correo (${a.idioma === "en" ? "en inglés" : "en español"}):`].join("\n");
-  const pie = ["", "No sale hasta que me digas.", `Responde «sí ${codigo}» para enviarlo o «no ${codigo}» para no mandarlo.`, `Para editarlo: ${a.enlace}`].join("\n");
+  // REQ-11251: si rompe el método (decisión pendiente, abogado, netos, montos…), no se puede aprobar hasta editarlo.
+  const pie = a.bloqueos?.length
+    ? ["", `No se puede aprobar todavía: ${a.bloqueos.join("; ")}.`, `Edítalo en el panel o responde «no ${codigo}»: ${a.enlace}`].join("\n")
+    : ["", "No sale hasta que me digas.", `Responde «sí ${codigo}» para enviarlo o «no ${codigo}» para no mandarlo.`, `Para editarlo: ${a.enlace}`].join("\n");
   const cabe = MAX_AVISO - cabeza.length - pie.length - 2;
   const COLA = "\n… (sigue en el panel)";
   const cuerpo = a.borrador.texto.length <= cabe ? a.borrador.texto : `${a.borrador.texto.slice(0, Math.max(0, cabe - COLA.length)).trimEnd()}${COLA}`;
