@@ -197,6 +197,18 @@ export function filasPerdidas(rama: string, main: string): string[] {
   return [...leerFolios(main).keys()].filter((id) => !enRama.has(id));
 }
 
+/**
+ * REQ-11297: contra qué se buscan filas perdidas. Solo contra la base común (merge-base). Si no hay merge-base (clon
+ * superficial, `--depth=1`), comparar contra la punta de main marca como «perdida» toda fila que main sumó después de
+ * que salió la rama: un falso positivo que tumbó el CI de varios PR el 11-12-2026 cada vez que main avanzaba.
+ */
+// REQ-11297
+export function baseDePerdidas(mergeBase: string | null | undefined): { ref: string | null; aviso: string | null } {
+  const ref = (mergeBase ?? "").trim();
+  if (ref) return { ref, aviso: null };
+  return { ref: null, aviso: "Sin merge-base con origin/main (clon superficial): no se revisan filas perdidas. En CI, trae historia: git fetch --deepen." };
+}
+
 /** REQ-11077: búfer para `git show` de docs/requisitos.md. Con el de Node (1 MiB) el archivo llegaba vacío al pasar de 1 MiB y todas las filas salían como «perdidas». */
 // REQ-11077
 export const GIT_MAX_BUFFER = 64 * 1024 * 1024;
