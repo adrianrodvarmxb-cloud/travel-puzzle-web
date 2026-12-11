@@ -2046,3 +2046,6 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-11190 | Voucher y correo: «Reserva con Travel Puzzle · Operado por X» (validación del abogado) | NUEVO (PO 11-12) | — | — | REEMPLAZADO (PO: dejar el del abogado; rige REQ-11133) |
 | REQ-11191 | Voucher: contacto Travel Puzzle y teléfono de emergencia del operador | NUEVO (PO 11-12) | — | — | CUMPLIDO |
 | REQ-11244 | Pie: «Hablar con Mila» primero en Ayuda (reemplaza REQ-3431) | NUEVO (PO 11-12) | src/layout/lib/nav-model.ts | src/layout/lib/nav-model.test.ts | EN CURSO |
+| REQ-11269 | Revisión SEO: aplicar lo de Valor Proyectos (comparativo y PRs) | NUEVO (PO 11-12) | docs/seo/valor-proyectos-aplicado.md | — (documento) | CUMPLIDO |
+| REQ-11275 | Indexación a mano y monitoreo de 2 meses en Search Console | NUEVO (PO 11-12) | docs/seo/indexacion.md, docs/seo/reportes-monitoreo.md | — (tarea del PO) | PENDIENTE |
+| REQ-11276 | Reglas SEO de Valor Proyectos en el prompt de las guías | NUEVO (PO 11-12) | docs/guias/agente-guias.md | src/destinations/agente-guias-doc.test.ts | CUMPLIDO |
