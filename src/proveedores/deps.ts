@@ -7,6 +7,8 @@ import { COPIAS, REMITENTE, type Correo } from "./lib/correo";
 import { createBorradoresRepo } from "./borrador-repo";
 import { modoBorradores } from "./lib/borradores"; // REQ-10762
 import { dejarBorrador } from "./borradores";
+import { leerDestinos } from "./lib/destinos-po"; // REQ-11234
+import { avisarAlPO } from "./aviso-po"; // REQ-11234
 import { createTarifasRepo } from "./tarifa-repo";
 import { createContactoRepo } from "./contacto-repo";
 import type { DepsTarifa } from "./tarifa";
@@ -32,15 +34,15 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
       body: JSON.stringify({ negocio: "travel-puzzle", numero, texto, plantilla: "resumen_proveedores" }) });
     if (!res.ok) throw new Error(`avisos ${res.status}`);
   };
-  const destinos = (env.RESUMEN_DESTINOS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const { todos: destinos, po: numerosPO } = leerDestinos(env.RESUMEN_DESTINOS); // REQ-11234
   // REQ-10693: nunca directo. El borrador queda en la bandeja del sitio (D1, migración 0034; /admin/borradores) y sale por
   // Resend a su hora desde el cron. Solo con PROVEEDORES_BORRADORES_ON; apagada, la revisión se detiene (nunca envía).
-  const po = env.TARIFAS_AVISO_A || destinos[0];
   const avisoCorreo = (env.PROVEEDORES_AVISO_EMAIL ?? "adrianrodvar@travelpuzzle.com.mx").split(",").map((x) => x.trim()).filter((x) => x.includes("@"));
-  // Aviso interno al PO: WhatsApp por el puente de Mila si está configurado; si no (o si falla), correo interno a adrianrodvar@ con copia a Claudia.
+  // REQ-11234 (PO, 11-12-2026): cada aviso al PO va por WhatsApp a todos sus números (antes de «|» en RESUMEN_DESTINOS; o
+  // TARIFAS_AVISO_A) y además por correo a adrianrodvar@ con copia a Claudia. Antes el correo era solo respaldo.
   const avisarPO = async (asunto: string, texto: string) => {
-    if (env.MILA_AVISOS_URL && po) { try { await avisar(po, texto); return; } catch { /* cae al correo */ } }
-    await enviar({ from: REMITENTE, to: [avisoCorreo[0] ?? COPIAS[1]], cc: COPIAS.filter((c) => c !== (avisoCorreo[0] ?? COPIAS[1])), subject: asunto, text: texto });
+    await avisarAlPO(asunto, texto, { numeros: env.TARIFAS_AVISO_A ? [env.TARIFAS_AVISO_A] : numerosPO, whatsapp: env.MILA_AVISOS_URL ? avisar : undefined, log: console.log,
+      correo: async (a, t) => { await enviar({ from: REMITENTE, to: [avisoCorreo[0] ?? COPIAS[1]], cc: COPIAS.filter((c) => c !== (avisoCorreo[0] ?? COPIAS[1])), subject: a, text: t }); } });
   };
   const borradores = createBorradoresRepo(db);
   const borrador = borradoresEncendido(env)
@@ -68,11 +70,11 @@ type OpcionGuardada = { id: string; adult: number | null };
 export function tarifaDeps(env: Record<string, string | undefined>, hoy = new Date().toISOString()): DepsTarifa & { proveedor: (id: string) => Promise<import("./repository").ProveedorFila | null> } {
   const base = proveedoresDeps(env);
   const prisma = getPrisma();
-  // El aviso va al PO (primer número de RESUMEN_DESTINOS o TARIFAS_AVISO_A), solo con el puente de Mila configurado (REQ-1663).
-  const po = env.TARIFAS_AVISO_A || base.destinos[0];
+  // El aviso va al PO (sus números en RESUMEN_DESTINOS o TARIFAS_AVISO_A), solo con el puente de Mila configurado (REQ-1663).
+  // REQ-11234: a todos los números del PO (y por correo, vía avisarPO).
   return {
     repo: createTarifasRepo(dbDePrisma(prisma as never)), enviar: base.enviar, hoy, rates: leerRates(env.MARKUP_RATES), nuevoId: () => crypto.randomUUID(), log: console.log,
-    avisarPO: env.MILA_AVISOS_URL && po ? (texto: string) => base.avisar(po, texto) : undefined,
+    avisarPO: env.MILA_AVISOS_URL ? (texto: string) => base.avisarPO("Aviso de tarifa de proveedor", texto) : undefined, // REQ-11234
     async precioOpcion(tripId, optionId) {
       const t = await prisma.trip.findUnique({ where: { id: tripId }, select: { currency: true, options: true } });
       const o = ((t?.options ?? []) as OpcionGuardada[]).find((x) => x.id === optionId);
