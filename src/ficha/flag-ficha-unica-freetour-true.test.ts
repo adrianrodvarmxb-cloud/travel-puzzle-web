@@ -18,8 +18,9 @@ describe("REQ-11103: plantilla única de FREETOUR en producción", () => {
     expect(fichaUnicaOn(vars, "freetour", "www.travelpuzzle.com.mx")).toBe(true);
     expect(fichaUnicaOn({ FICHA_UNICA_FREETOUR_ENABLED: "preview" }, "freetour", "travelpuzzle.com.mx")).toBe(false);
   });
-  it("REQ-11103: la promoción de FREETOUR sigue apagada (pedido de arranque, condición 2)", () => {
-    expect(valor("FREETOUR_POSTTOUR_PROMO_ENABLED")).toBe("false");
+  it("REQ-11103 · REQ-11201: el post-tour de FREETOUR se enciende con consentimiento (PO, 11-12-2026)", () => {
+    // REQ-11201: el post-tour se enciende por decisión del PO (11-12-2026), solo con consentimiento (REQ-11204).
+    expect(valor("FREETOUR_POSTTOUR_PROMO_ENABLED")).toBe("true");
     // REQ-11205: el chatbot (Mila) se enciende por decisión del PO del 10-12-2026; la promoción post-tour sigue apagada.
     expect(valor("FREETOUR_CHATBOT_ENABLED")).toBe("true");
   });

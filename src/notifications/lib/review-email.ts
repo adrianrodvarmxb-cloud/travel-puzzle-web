@@ -22,6 +22,8 @@ export interface ReviewEmailData {
   contact?: ContactInfo;
   /** REQ-264: bloque de venta cruzada (sin FREETOUR); null o ausente = no se pinta. */
   crossSell?: CrossSellBlock | null;
+  /** REQ-11203: enlace de baja en un clic de las recomendaciones; ausente = no se pinta. */
+  unsubscribeUrl?: string;
 }
 
 const T = {
@@ -42,6 +44,7 @@ const T = {
     waText: (ref: string) => `Hola Travel Puzzle, tengo un comentario sobre mi tour (reserva ${ref}).`,
     myBooking: "Mi reserva", helpShort: "Ayuda", follow: "Síguenos", slogan: "Te armamos tu viaje",
     footer: "Travel Puzzle México · travelpuzzle.com.mx",
+    unsubscribe: "¿Ya no quieres recibir recomendaciones por correo?", unsubscribeCta: "Darme de baja",
   },
   en: {
     subject: (t: string) => `How was your tour? – ${t}`,
@@ -60,6 +63,7 @@ const T = {
     waText: (ref: string) => `Hi Travel Puzzle, I have feedback about my tour (booking ${ref}).`,
     myBooking: "My booking", helpShort: "Help", follow: "Follow us", slogan: "Te armamos tu viaje",
     footer: "Travel Puzzle México · travelpuzzle.com.mx",
+    unsubscribe: "Don't want recommendations by email anymore?", unsubscribeCta: "Unsubscribe",
   },
 };
 
@@ -80,6 +84,11 @@ export function buildReviewRequestEmail(d: ReviewEmailData) {
 <div style="font-family:${MONO};font-size:10px;letter-spacing:1px;text-transform:uppercase;color:${B.muted};margin-top:6px">${esc(t.stars[n - 1])}</div></a></td>`)
     .join("");
 
+  // REQ-11203: baja en un clic de las recomendaciones, solo si hay consentimiento vigente.
+  const unsub = d.unsubscribeUrl && /^https?:\/\//.test(d.unsubscribeUrl)
+    ? `
+<tr><td style="padding:14px 26px 4px;text-align:center;font-size:12px;line-height:1.5;color:${B.muted}">${esc(t.unsubscribe)} <a href="${esc(d.unsubscribeUrl)}" style="color:${B.muted};text-decoration:underline">${esc(t.unsubscribeCta)}</a></td></tr>`
+    : "";
   const body = `<tr><td style="background:${N9};background-image:linear-gradient(160deg,${N9} 0%,${N8} 55%,${B.darkBlue} 100%);padding:26px 26px 30px">
 ${status(t.status, "#3DDC84", "#7CE3A1")}
 <h1 style="margin:14px 0 8px;font-size:30px;line-height:1.15;color:#ffffff;font-weight:700;letter-spacing:-0.6px">${esc(t.hero)}</h1>
@@ -107,7 +116,7 @@ ${eyebrow(t.next)}${h2(t.nextTitle(d.cityName ?? null))}
 <div style="font-size:12px;font-weight:700;color:${B.lightBlue};margin-top:8px">${esc(t.see)} →</div></a></td>`).join("")}</tr></table>
 </td></tr>` : ""}
 
-${supportCard({ eyebrow: eyebrow(t.support, DIM), title: t.help, subtitle: t.waSub, waUrl, waLabel: t.whatsapp, iconsBaseUrl: d.iconsBaseUrl })}`;
+${supportCard({ eyebrow: eyebrow(t.support, DIM), title: t.help, subtitle: t.waSub, waUrl, waLabel: t.whatsapp, iconsBaseUrl: d.iconsBaseUrl })}${unsub}`;
 
   const html = renderShell({
     lang: d.lang,
@@ -135,6 +144,7 @@ ${supportCard({ eyebrow: eyebrow(t.support, DIM), title: t.help, subtitle: t.waS
     ...crossSellText(d.crossSell),
     ...(more.length ? ["", t.nextTitle(d.cityName ?? null), ...more.map((x) => `- ${x.title}: ${x.url}`)] : []),
     ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : []),
+    ...(unsub ? ["", `${t.unsubscribe} ${t.unsubscribeCta}: ${d.unsubscribeUrl}`] : []),
     "",
     `${t.slogan} · ${t.footer}`,
   ].join("\n");
