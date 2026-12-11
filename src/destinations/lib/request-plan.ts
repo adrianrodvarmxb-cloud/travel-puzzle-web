@@ -14,7 +14,8 @@ export type DestinationsRequest =
 const SEG = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const TOUR = new RegExp(`^/destinos/(${SEG})/(${SEG})/(${SEG})/?$`);
 const TRIP = /^\/viajes\/[^/]+\/([^/]+)\/?$/;
-const SITEMAP = /^\/sitemap-tours-([a-z0-9]+)\.xml$/;
+// REQ-11198: también las partes de un país dividido (sitemap-tours-es-2.xml).
+const SITEMAP = /^\/sitemap-tours-([a-z0-9]+(?:-[0-9]+)?)\.xml$/;
 
 // REQ-092 REQ-102
 export function planDestinationsRequest(pathname: string, search: URLSearchParams): DestinationsRequest | null {

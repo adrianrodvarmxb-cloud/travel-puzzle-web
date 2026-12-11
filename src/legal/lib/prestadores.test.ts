@@ -1,0 +1,49 @@
+import { describe, it, expect } from "vitest";
+import { CONDICIONES_PRESTADORES, bloqueCondicionesPrestadores, prestadorCubierto } from "./prestadores";
+import { TERMINOS } from "./terminos";
+import { hiddenProviders } from "@/catalog/lib/provider-visibility";
+
+describe("/terminos · condiciones de cada prestador (REQ-11216)", () => {
+  it("REQ-11216: FREETOUR y Tangol tienen su entrada, con la fuente de sus condiciones", () => {
+    expect(prestadorCubierto("freetour")).toBe(true);
+    expect(prestadorCubierto("tangol")).toBe(true);
+    expect(prestadorCubierto("tangol-partidos")).toBe(true);
+    for (const c of CONDICIONES_PRESTADORES) expect(c.fuente.length).toBeGreaterThan(10);
+  });
+
+  it("REQ-11216: todo proveedor que entra al catálogo tras su bandera tiene entrada antes de publicarse", () => {
+    for (const id of hiddenProviders({})) expect(prestadorCubierto(id), id).toBe(true);
+  });
+
+  it("REQ-11216: como los referentes y los acuerdos, los T&C no nombran al operador (va en la ficha y la confirmación)", () => {
+    const bloque = bloqueCondicionesPrestadores();
+    for (const marca of [/free ?tour/i, /tangol/i]) expect(bloque).not.toMatch(marca);
+    expect(bloque).toContain("la ficha y la confirmación");
+  });
+
+  it("REQ-11216: tours a propina: sin costo, propina voluntaria; si hay pago, es en euros con el prestador y el peso es aproximado", () => {
+    const b = bloqueCondicionesPrestadores();
+    expect(b).toMatch(/propina es voluntaria/);
+    expect(b).toMatch(/en euros/);
+    expect(b).toMatch(/aproximado/);
+    expect(b).toMatch(/no lo cobra Travel Puzzle/);
+    expect(b).toMatch(/reembolso es automático/);
+  });
+
+  it("REQ-11216: operador receptivo: asistencia en destino, 24 horas, 100 % si cancela el operador y mismo medio de pago", () => {
+    const b = bloqueCondicionesPrestadores();
+    expect(b).toMatch(/emergencias 24 h/);
+    expect(b).toMatch(/hasta 24 horas antes del servicio/);
+    expect(b).toMatch(/100 %/);
+    expect(b).toMatch(/mismo medio de pago/);
+  });
+
+  it("REQ-11216: el bloque va dentro de «Prestadores de servicios», antes de la puntualidad", () => {
+    const i = TERMINOS.indexOf("## Prestadores de servicios\n");
+    const fin = TERMINOS.indexOf("\n## ", i + 3);
+    const j = TERMINOS.indexOf(bloqueCondicionesPrestadores());
+    expect(j).toBeGreaterThan(i);
+    expect(j).toBeLessThan(fin);
+    expect(j).toBeLessThan(TERMINOS.indexOf("EL CLIENTE debe presentarse puntualmente"));
+  });
+});

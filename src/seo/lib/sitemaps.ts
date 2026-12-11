@@ -25,7 +25,16 @@ export interface SitemapInput {
   primeraPieza?: boolean;
   /** REQ-584: fichas /viajes canónicas (ver sitemaps-viajes.ts), con el updatedAt del viaje. */
   trips?: { path: string; updatedAt: string }[];
+  /** REQ-11198: tope de <url> por archivo de fichas (por omisión SITEMAP_MAX_URLS). */
+  maxUrlsPerFile?: number;
 }
+
+/**
+ * REQ-11198: tope de <url> por archivo de fichas. Google admite 50 000 URLs o 50 MB; con hreflang cada <url> lleva
+ * hasta 7 xhtml:link (≈1 KB), así que 10 000 deja margen en los dos límites. Al pasarlo, el país se divide en
+ * sitemap-tours-{pais}.xml (primera parte, mismo nombre que hoy), sitemap-tours-{pais}-2.xml, -3…
+ */
+export const SITEMAP_MAX_URLS = 10_000;
 export interface UrlEntry { loc: string; lastmod: string | null; /** REQ-663: hreflang → URL */ alternates?: Record<string, string> }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
@@ -51,7 +60,7 @@ export function sitemapIndexXml(entries: UrlEntry[]): string {
 
 // REQ-102
 // REQ-276: `extraIndex` suma otros sitemaps al índice (p. ej. sitemap-paginas.xml); vacío = igual que antes.
-export function buildSitemaps({ siteUrl, countries, cities, tours, trips = [], hubLangs, primeraPieza = true }: SitemapInput, extraIndex: UrlEntry[] = []): { index: string; files: Record<string, string> } {
+export function buildSitemaps({ siteUrl, countries, cities, tours, trips = [], hubLangs, primeraPieza = true, maxUrlsPerFile = SITEMAP_MAX_URLS }: SitemapInput, extraIndex: UrlEntry[] = []): { index: string; files: Record<string, string> } {
   const site = siteUrl.replace(/\/+$/, "");
   const abs = (p: string) => `${site}${p}`;
   // REQ-663: una entrada por idioma indexable con sus alternates; sin `langs`, la de siempre.
@@ -92,9 +101,20 @@ export function buildSitemaps({ siteUrl, countries, cities, tours, trips = [], h
   for (const pais of countryOk) {
     const mine = live.filter((t) => t.countrySlug === pais);
     if (!mine.length) continue;
-    const name = `sitemap-tours-${pais}.xml`;
-    files[name] = urlsetXml(mine.flatMap((t) => expand(tourPath(t.countrySlug, t.citySlug, t.slug), day(t.contentUpdatedAt), t.langs)));
-    index.push({ loc: abs(`/${name}`), lastmod: day(latest(mine.map((t) => t.contentUpdatedAt))) });
+    // REQ-11198: partes de `maxUrlsPerFile` <url>; una ficha con sus idiomas nunca se parte entre dos archivos.
+    const max = Math.max(1, Math.floor(maxUrlsPerFile));
+    const parts: { urls: UrlEntry[]; lastmods: string[] }[] = [];
+    for (const t of mine) {
+      const urls = expand(tourPath(t.countrySlug, t.citySlug, t.slug), day(t.contentUpdatedAt), t.langs);
+      const cur = parts.at(-1);
+      if (!cur || (cur.urls.length && cur.urls.length + urls.length > max)) parts.push({ urls: [...urls], lastmods: [t.contentUpdatedAt] });
+      else { cur.urls.push(...urls); cur.lastmods.push(t.contentUpdatedAt); }
+    }
+    parts.forEach((p, i) => {
+      const name = i === 0 ? `sitemap-tours-${pais}.xml` : `sitemap-tours-${pais}-${i + 1}.xml`;
+      files[name] = urlsetXml(p.urls);
+      index.push({ loc: abs(`/${name}`), lastmod: day(latest(p.lastmods)) });
+    });
   }
   index.push(...extraIndex);
   // REQ-584: viajes con ficha canónica en /viajes, lastmod = updatedAt del viaje.

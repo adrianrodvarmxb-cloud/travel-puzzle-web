@@ -1,7 +1,7 @@
 /**
  * REQ-11113: revisión de un sitio publicado: toda URL de sus sitemaps responde 200 sin redirección, no lleva noindex
- * (meta robots/googlebot o X-Robots-Tag) y su canónica es ella misma. Las fichas de FREETOUR llevan noindex (REQ-831),
- * así que una que se cuele en un sitemap sale como problema. Puro: el I/O está en src/scripts/sitemaps-revisar.ts.
+ * (meta robots/googlebot o X-Robots-Tag) y su canónica es ella misma. Una ficha con noindex (antes las de FREETOUR, REQ-831; hoy indexables, REQ-11197)
+ * que se cuele en un sitemap sale como problema. Puro: el I/O está en src/scripts/sitemaps-revisar.ts.
  */
 const unescapeXml = (s: string) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 

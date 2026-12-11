@@ -178,11 +178,13 @@ describe("REQ-10686: cableado en la ficha (tourPage) tras la bandera", () => {
     expect(JSON.stringify(on.jsonLd[0])).toContain("Día completo");
   });
 
-  it("REQ-10686: encendido, en FREETOUR el bloque se queda en tipo y facetas (decisión 10) y el marcado sigue sin facetas (sin enriquecimiento)", () => {
+  // REQ-11197 reemplaza aquí a REQ-581/REQ-570 para FREETOUR: los chips no cambian (decisión 10) y ahora van también al marcado.
+  it("REQ-11197: encendido, en FREETOUR el bloque se queda en tipo y facetas (decisión 10) y el marcado lleva esas mismas facetas", () => {
     const ft = { ...cdmx.city.paidTours[0], providerId: "freetour", formato: "visita-guiada", atributos: ["entrada-incluida", "idioma-es", "medio:a-pie"] };
     const on = tourPage({ country: cdmx.country, city: cdmx.city, tour: ft, siteUrl: site, lang: "es", labels: true, detail: { providerId: "freetour" }, block: true });
     expect(on.labels).toEqual(["Visita guiada", "Entrada incluida"]);
-    expect(on.facets).toEqual({ tipo: null, etiquetas: [] }); // REQ-581: vacío en FREETOUR, también con el bloque
-    expect(JSON.stringify(on.jsonLd[0])).not.toContain("Entrada incluida"); // REQ-570/581: sin enriquecimiento no entra al marcado
+    expect(on.facets).toEqual({ tipo: "Visita guiada", etiquetas: ["Entrada incluida"] }); // mismas que los chips visibles
+    expect(JSON.stringify(on.jsonLd[0])).toContain("Entrada incluida");
+    expect(JSON.stringify(on.jsonLd[0])).not.toMatch(/freetour/i);
   });
 });

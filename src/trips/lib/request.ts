@@ -1,6 +1,7 @@
 /** Solicitudes de cotización (gate M): calendario, estimado y folio. Puro. */
 import { seasonFor, type Season } from "./pricing";
 import { dayPrice, isOffered, type DayAvailability } from "./day-price";
+import { minorUnits } from "./minors";
 
 // REQ-117: "paid" lo pone el webhook de Stripe (también se puede elegir a mano).
 export const REQUEST_STATUSES = ["new", "contacted", "quoted", "held", "paid", "closed"] as const;
@@ -23,7 +24,7 @@ export function availableTimes(date: string, av: Availability, minNoticeHours: n
   return isDateOpen(date, av, minNoticeHours, now) ? av.slots.map((s) => s.time).sort() : [];
 }
 
-/** Estimado: adultos (+ suplemento de temporada) + niños + infantes. null si falta algún precio. */
+/** Estimado: adultos (+ suplemento de temporada) + niños + infantes. Sin precio de adulto, null; sin precio de niño o infante, pagan como adulto (REQ-11166). */
 export function estimate(
   option: { adult: number | null; child: number | null; infant: number | null } | null,
   pax: { adults: number; children: number; infants: number },
@@ -31,10 +32,9 @@ export function estimate(
   seasons: Season[]
 ): number | null {
   if (!option || option.adult === null) return null;
-  if (pax.children > 0 && option.child === null) return null;
-  if (pax.infants > 0 && option.infant === null) return null;
   const sup = seasonFor(date, seasons)?.supplement ?? 0;
-  return pax.adults * (option.adult + sup) + pax.children * (option.child ?? 0) + pax.infants * (option.infant ?? 0);
+  const m = minorUnits(option, option.adult + sup); // REQ-11166: sin tarifa del proveedor, el menor paga como adulto
+  return pax.adults * (option.adult + sup) + pax.children * m.child + pax.infants * m.infant;
 }
 
 /**
@@ -48,11 +48,10 @@ export function estimateFor(
   av: DayAvailability
 ): number | null {
   if (!option || option.adult === null) return null;
-  if (pax.children > 0 && option.child === null) return null;
-  if (pax.infants > 0 && option.infant === null) return null;
   const day = dayPrice(date, { ...av, validFrom: null, validTo: null, closedDates: [], weekdays: [], weekdayRules: [] }, option);
   if (day.status !== "open") return null;
-  return pax.adults * day.adult + pax.children * (option.child ?? 0) + pax.infants * (option.infant ?? 0);
+  const m = minorUnits(option, day.adult); // REQ-11166
+  return pax.adults * day.adult + pax.children * m.child + pax.infants * m.infant;
 }
 
 /** Folio legible: SOL-AAAAMMDD-XXXX. */
