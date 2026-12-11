@@ -9599,3 +9599,7 @@ REQ-11184	claude/project-thread-c72ldj	2026-12-10 22:23	sync Freetour: lecturas 
 REQ-11185	claude/proveedor-id-c72ldj	2026-12-10 22:39	providerId explícito por proveedor (sin freetour por omisión) y cruce de ids
 REQ-11186	claude/extime-carrito-c72ldj	2026-12-10 22:52	Extime no se combina en el carrito con otros proveedores (regla por proveedor, cláusula 1.7)
 REQ-11187	claude/project-thread-bdyxu8	2026-12-10 23:59	
+REQ-11188	claude/tarjeta-sin-operador-1796949035	2026-12-11 00:30	
+REQ-11189	claude/tarjeta-sin-operador-1796949035	2026-12-11 00:30	
+REQ-11190	claude/tarjeta-sin-operador-1796949035	2026-12-11 00:30	
+REQ-11191	claude/tarjeta-sin-operador-1796949035	2026-12-11 00:30	
