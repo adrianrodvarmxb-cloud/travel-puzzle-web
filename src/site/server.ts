@@ -1,9 +1,13 @@
 /** I/O de las páginas institucionales para sitemap y llms.txt (lee process.env y el registro del blog). */
 import { sitePagesFromEnv, PAGE_PATHS, pageLabel, type SitePageKey } from "./lib/pages";
 import { sitePagesUrls } from "./lib/sitemap";
-import { blogEnv, loadPosts } from "@/blog/load";
+import { blogEnv, loadPosts, loadVisiblePosts } from "@/blog/load";
+import { blogLangs } from "@/blog/lib/i18n";
+import { englishLlmsEntries } from "@/seo/lib/robots";
+import { localeUrlsEnabled } from "@/i18n/lib/flags";
+import { trasladosView } from "@/transfers/lib/page-mode";
 import { blogSitemapUrls, blogLlmsEntries } from "@/blog/lib/seo";
-import { guidesSitemapUrls } from "@/destinations/lib/guias-index";
+import { guidesSitemapUrls, guidesLangs } from "@/destinations/lib/guias-index";
 import { loadGuides } from "@/destinations/guias";
 import { isPrimeraPiezaEnabled } from "@/tours/lib/menu";
 
@@ -30,4 +34,18 @@ export function sitePagesForLlms(): { name: string; url: string }[] {
 /** REQ-973: entradas del blog para llms.txt (vacío si el blog está apagado o sin publicados). */
 export function blogForLlms(): { name: string; url: string }[] {
   return blogEnv(env()).enabled ? blogLlmsEntries(loadPosts(), site()) : [];
+}
+
+/**
+ * REQ-11282: páginas en inglés para llms.txt, solo con LOCALE_URLS_ENABLED (sin ella no existen URLs /en).
+ * Traslados si la página existe sin depender de la base; blog y guías si tienen alguna entrada en inglés publicada.
+ */
+export function englishForLlms(): { name: string; url: string }[] {
+  const e = env();
+  if (!localeUrlsEnabled(e)) return [];
+  const t = trasladosView(e);
+  const be = blogEnv(e);
+  const posts = be.enabled ? loadVisiblePosts({ ...be, showDrafts: false }) : [];
+  const guides = isPrimeraPiezaEnabled(e.PRIMERA_PIEZA_ENABLED) ? guidesLangs(loadGuides()).includes("en") : false;
+  return englishLlmsEntries({ siteUrl: site(), transfers: t.found && t.mode !== "hidden", blog: blogLangs(posts).includes("en"), guides });
 }
