@@ -19,6 +19,11 @@ export interface DepsEntrante {
   tarifa?: (p: ProveedorFila, m: { messageId: string; asunto: string; texto: string }) => Promise<unknown>;
   /** REQ-10811 (G3-A): avisa al PO qué preguntas parecen contestadas; opcional (DIP). Nunca cierra preguntas. */
   avisarPO?: (asunto: string, texto: string) => Promise<void>;
+  /**
+   * REQ-11266: respuesta a una solicitud de reserva ([TP-…] en el asunto o en el hilo). Opcional (DIP); nunca confirma.
+   * Solo se llama con correos del proveedor (no los nuestros, ni automáticos, ni con autenticación fallida).
+   */
+  reserva?: (m: { asunto: string; texto: string; inReplyTo: string | null; references: string[] }) => Promise<unknown>;
 }
 
 export type ResultadoEntrante = { estado: "duplicado" | "sin_proveedor" | "nuestro" } | { estado: "sospechoso"; proveedorId: string }
@@ -42,6 +47,13 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
       return { estado: "rebote", proveedorId: p.id, correos: malas };
     }
     return { estado: "sin_proveedor" };
+  }
+  // REQ-11266: antes de buscar al proveedor por dirección (el buzón de reservas puede no estar en sus correos de alta).
+  // Un fallo aquí no tumba el registro del correo.
+  if (deps.reserva && tipo !== "automatica" && !INTERNO.test(c.de) && !autenticacionFallida(c.encabezados)) {
+    const enc = Object.fromEntries(Object.entries(c.encabezados ?? {}).map(([k, v]) => [k.toLowerCase(), String(v)]));
+    await deps.reserva({ asunto: c.asunto, texto: c.texto, inReplyTo: respondeA(c.encabezados), references: (enc.references ?? "").split(/\s+/).filter(Boolean) })
+      .catch((e) => deps.log?.(`[reserva-proveedor] respuesta por correo: ${(e as Error).message}`));
   }
   const id = proveedorDeCorreo([c.de, ...c.para, ...c.cc], proveedores);
   if (!id) return { estado: "sin_proveedor" };

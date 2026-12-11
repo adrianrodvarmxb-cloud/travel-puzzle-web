@@ -1,0 +1,100 @@
+// I/O · REQ-11263 (plan REQ-11153, PR 3; gates A y B firmados): tras la retención de la tarjeta («held»), pide la reserva
+// al proveedor del viaje. Solo si tiene config válida, canal correo y reservaModo != 'apagado' (hoy los 8 están apagados).
+// Gate B: las 3 primeras de cada proveedor quedan en la bandeja de borradores para el «sí B-…» del PO (REQ-11156);
+// después salen directo por Resend desde comercial@ con copia al PO. Canal 'portal': nada aquí (el aviso al PO con los
+// datos es REQ-11252, PR #1115; no se duplica). Aquí no se cobra ni se libera nada.
+import type { Correo } from "@/proveedores/lib/correo";
+import { leerConfigReserva, destinatariosReserva } from "./lib/config";
+import { decidirSalida, estadoInicial } from "./lib/aprobacion";
+import { calcularCorte } from "./lib/plazo";
+import { armarSolicitud, folioReserva } from "./lib/solicitud";
+import { crearEnlaces } from "./lib/token";
+import { captureBefore, datosDeViaje, inicioTour, pedidoDeViaje } from "./lib/viaje";
+import { avisoNoSalio, avisoPendiente } from "./lib/avisos";
+import type { ReservasRepo, Detalle } from "./repo";
+
+export interface DepsSolicitar {
+  repo: Pick<ReservasRepo, "viajeYProveedor" | "abiertaDe" | "crear" | "cambiar">;
+  ahora: Date;
+  /** Secreto existente del Worker para firmar los enlaces (MILA_AVISOS_SECRET; sin variable nueva: tope de 128). */
+  secreto: string;
+  /** URL pública del sitio (los enlaces van a /api/reservas-proveedor/<token>). */
+  siteUrl: string;
+  nuevoId: () => string;
+  nonce: () => string;
+  /** Cuándo quedó retenida la tarjeta (para el corte antes de que Stripe la suelte). */
+  heldAt?: Date;
+  /** Envío real por Resend (modo directo). */
+  enviar: (c: Correo) => Promise<string>;
+  /**
+   * REQ-11156: deja el correo en la bandeja para el «sí B-…» del PO. undefined si la bandeja está apagada o en modo «auto»
+   * (en «auto» saldría sola y el gate B exige el «sí»): entonces no sale y se avisa al PO.
+   */
+  dejarBorrador?: (c: Correo, p: { proveedorId: string; proveedor: string; tipo: string; enviarEn: string; zonaHoraria?: string; aprobacion?: { contexto: string; idioma: string } }) => Promise<{ id: string }>;
+  avisarPO: (asunto: string, texto: string) => Promise<unknown>;
+  log?: (m: string) => void;
+}
+
+export type ResultadoSolicitar =
+  | "sin_solicitud" | "sin_proveedor" | "apagado" | "portal" | "api" | "sin_config" | "duplicada" | "sin_tiempo" | "sin_secreto"
+  | "correo_invalido" | "sin_bandeja" | "borrador" | "enviada" | "error_envio";
+
+// REQ-11263
+export async function solicitarReserva(ref: string, d: DepsSolicitar): Promise<ResultadoSolicitar> {
+  const datos = await d.repo.viajeYProveedor(ref);
+  if (!datos) return "sin_solicitud";
+  if (!datos.proveedor) return "sin_proveedor";
+  const config = leerConfigReserva(datos.proveedor);
+  const salida = decidirSalida(config);
+  if (!config || salida === "no_solicitar") return "apagado";
+  if (config.canalReserva === "portal") return "portal"; // REQ-11252 ya le avisa al PO con los datos
+  if (config.canalReserva === "api") return "api";
+  const nombre = String(datos.proveedor.nombre ?? config.proveedorId);
+  const v = datos.viaje;
+  const folio = folioReserva(v.ref);
+  const info = datosDeViaje(v);
+  const r = { folio, proveedor: nombre, viaje: info.viaje };
+  const avisar = (a: { asunto: string; texto: string }) => d.avisarPO(a.asunto, a.texto).catch((e) => d.log?.(`[reserva-proveedor] aviso al PO ${folio}: ${(e as Error).message}`));
+  const { para } = destinatariosReserva(config, info.personas);
+  if (!para.length) return "sin_config";
+  if (await d.repo.abiertaDe(v.ref, config.proveedorId)) return "duplicada";
+
+  const ahora = d.ahora.toISOString();
+  const corte = calcularCorte({ ahora: d.ahora, plazoHoras: config.plazoHoras, captureBefore: d.heldAt ? captureBefore(d.heldAt) : null, inicioTour: inicioTour(v) });
+  if (corte.sinTiempo) { await avisar(avisoNoSalio(r, "ya no hay tiempo para que responda antes del corte (24 h antes del tour o de que venza la retención)")); return "sin_tiempo"; }
+  if (!d.secreto) { await avisar(avisoNoSalio(r, "falta el secreto para firmar los enlaces")); return "sin_secreto"; }
+
+  const enlaces = await crearEnlaces(d.secreto, { base: `${d.siteUrl.replace(/\/+$/, "")}/api/reservas-proveedor`, folio, vence: Date.parse(corte.corteAt), nonce: d.nonce() });
+  const sol = armarSolicitud({ config, datos: info, corteAt: corte.corteAt, enlaces });
+  if (!sol) { await avisar(avisoNoSalio(r, "el correo no se pudo armar (destinatario bloqueado o texto con montos)")); return "correo_invalido"; }
+
+  const estado = estadoInicial(salida)!;
+  if (estado === "pendiente_aprobacion" && !d.dejarBorrador) {
+    await avisar(avisoNoSalio(r, "toca tu «sí» (gate B) y la bandeja de borradores no está en modo whatsapp o manual"));
+    return "sin_bandeja";
+  }
+  const { cc } = destinatariosReserva(config, info.personas);
+  const detalle: Detalle = { ...pedidoDeViaje(v), viaje: info.viaje, proveedor: nombre, idioma: config.idioma, zonaHoraria: config.zonaHoraria,
+    para, cc, contacto: String(datos.proveedor.contacto ?? "") };
+  const id = d.nuevoId();
+  await d.repo.crear({ id, ref: v.ref, proveedorId: config.proveedorId, estado, messageId: null, tokenHash: enlaces.tokenHash,
+    enviadaAt: null, corteAt: corte.corteAt, recordatorios: 0, confirmacionProveedor: null, confirmadoPor: null, detalle, createdAt: ahora });
+
+  if (estado === "pendiente_aprobacion") {
+    const b = await d.dejarBorrador!(sol.correo, { proveedorId: config.proveedorId, proveedor: nombre, tipo: "reserva", enviarEn: ahora, zonaHoraria: config.zonaHoraria,
+      aprobacion: { contexto: `Solicitud de reserva ${folio} (retención de tarjeta). Gate B: una de las 3 primeras de ${nombre}.`, idioma: config.idioma } });
+    await d.repo.cambiar(id, "pendiente_aprobacion", { detalle: { ...detalle, borradorId: b.id } }, ahora);
+    await avisar(avisoPendiente(r, sol.faltantes));
+    return "borrador";
+  }
+  try {
+    const messageId = await d.enviar(sol.correo);
+    await d.repo.cambiar(id, "enviada", { messageId, enviadaAt: ahora }, ahora);
+    return "enviada";
+  } catch (e) {
+    d.log?.(`[reserva-proveedor] envío ${folio}: ${(e as Error).message}`);
+    await d.repo.cambiar(id, "enviada", { estado: "revision", invalidarEnlace: true }, ahora);
+    await avisar(avisoNoSalio(r, `falló el envío por Resend (${(e as Error).message.slice(0, 120)})`));
+    return "error_envio";
+  }
+}

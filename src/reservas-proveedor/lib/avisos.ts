@@ -1,0 +1,80 @@
+// Puro · REQ-11264, REQ-11265, REQ-11266 (plan REQ-11153, PR 3): textos de los avisos al PO y el recordatorio al proveedor.
+// Sin montos, netos ni cuentas (el recordatorio pasa por el mismo filtro que la solicitud). Sin Date.now(): las horas llegan.
+import { armarCorreo, type Correo } from "@/proveedores/lib/correo";
+import { horaProveedor, traeDatosDeDinero } from "./solicitud";
+import type { MotivoRevision } from "./estado";
+
+/** PR 4 (gates C y D) decide cobrar o liberar; mientras, cada aviso lo dice para que el PO lo haga a mano. */
+export const SIN_DINERO = "No se cobró ni se liberó nada: eso lo conecta el PR 4 (gates C y D). Hazlo a mano desde /admin/solicitudes si hace falta.";
+
+const MOTIVOS: Record<MotivoRevision, string> = {
+  sin_numero: "sin número de confirmación", sin_nombre: "sin nombre de quien confirma", fecha: "la fecha no coincide",
+  hora: "la hora no coincide", personas: "las personas no coinciden", punto: "el punto de encuentro no coincide",
+};
+
+export interface Ref { folio: string; proveedor: string; viaje: string }
+
+// REQ-11263: la solicitud quedó como borrador esperando el «sí B-…» del PO (gate B).
+export const avisoPendiente = (r: Ref, faltantes: string[]) => ({
+  asunto: `Solicitud de reserva ${r.folio} a ${r.proveedor}: espera tu «sí»`,
+  texto: [`${r.folio} · ${r.viaje}`, `Quedó el correo de solicitud a ${r.proveedor} en la bandeja de borradores; sale con tu «sí B-…».`,
+    faltantes.length ? `Datos que el convenio pide y el cliente no dio (van como «pendiente»): ${faltantes.join(", ")}.` : ""].filter(Boolean).join("\n"),
+});
+
+// REQ-11263: algo impidió pedirla; el PO decide.
+export const avisoNoSalio = (r: Ref, motivo: string) => ({
+  asunto: `No salió la solicitud de reserva ${r.folio} a ${r.proveedor}`,
+  texto: `${r.folio} · ${r.viaje}\nNo se le pidió la reserva a ${r.proveedor}: ${motivo}.\nPídela a mano. ${SIN_DINERO}`,
+});
+
+// REQ-11264: el proveedor respondió con el enlace.
+export function avisoRespuestaEnlace(r: Ref, p: { estado: "confirmada" | "revision" | "rechazada"; numero?: string; quien?: string; motivos?: MotivoRevision[]; nota?: string }) {
+  const titulo = p.estado === "confirmada" ? "confirmó" : p.estado === "rechazada" ? "no tiene lugar para" : "confirmó con diferencias";
+  const lineas = [
+    `${r.folio} · ${r.viaje}`,
+    `${r.proveedor} ${titulo} la reserva (enlace del correo).`,
+    p.numero ? `Número de confirmación: ${p.numero}` : "",
+    p.quien ? `Quién: ${p.quien}` : "",
+    p.motivos?.length ? `Revisar: ${p.motivos.map((m) => MOTIVOS[m]).join(", ")}. Habla con el cliente antes de cobrar.` : "",
+    p.nota ? `Nota del proveedor: ${p.nota}` : "",
+    SIN_DINERO,
+  ];
+  const corto = { confirmada: "confirmó", rechazada: "no hay lugar", revision: "revisar" }[p.estado];
+  return { asunto: `Reserva ${r.folio}: ${r.proveedor} ${corto}`, texto: lineas.filter(Boolean).join("\n") };
+}
+
+// REQ-11266: el proveedor respondió por correo (nunca confirma).
+export function avisoRespuestaCorreo(r: Ref, p: { estado: "rechazada" | "revision"; extracto: string }) {
+  const que = p.estado === "rechazada" ? "respondió que no hay lugar" : "respondió por correo; requiere revisión (un correo nunca confirma)";
+  return {
+    asunto: `Reserva ${r.folio}: ${r.proveedor} ${p.estado === "rechazada" ? "no hay lugar" : "revisar respuesta"}`,
+    texto: [`${r.folio} · ${r.viaje}`, `${r.proveedor} ${que}.`, `Dijo: «${p.extracto.slice(0, 400)}»`,
+      p.estado === "revision" ? "Pídele usar el botón «Confirmo» del correo (con su número de confirmación)." : "", SIN_DINERO].filter(Boolean).join("\n"),
+  };
+}
+
+// REQ-11265: último recordatorio (escalar) y vencimiento.
+export const avisoEscalar = (r: Ref, p: { corteAt: string; contacto: string }) => ({
+  asunto: `Reserva ${r.folio}: ${r.proveedor} no ha respondido`,
+  texto: `${r.folio} · ${r.viaje}\n${r.proveedor} no ha respondido y el plazo vence el ${p.corteAt.slice(0, 16).replace("T", " ")} UTC.\nSe le mandó el último recordatorio. Escala por WhatsApp o teléfono: ${p.contacto.trim() || "sin contacto en el expediente"}.`,
+});
+export const avisoVencida = (r: Ref) => ({
+  asunto: `Reserva ${r.folio}: venció sin respuesta de ${r.proveedor}`,
+  texto: `${r.folio} · ${r.viaje}\n${r.proveedor} no confirmó a tiempo; la solicitud quedó «vencida» y sus enlaces ya no sirven.\n${SIN_DINERO}`,
+});
+
+const T = {
+  es: { asunto: "Recordatorio", cuerpo: (h: string, ult: boolean) => `Hola, equipo de reservas:\n\n${ult ? "Último recordatorio: " : ""}seguimos esperando su respuesta a esta solicitud de reserva. Les pedimos responder antes del ${h} con los enlaces del correo anterior («Confirmo» con su número de confirmación, o «No hay lugar»).` },
+  en: { asunto: "Reminder", cuerpo: (h: string, ult: boolean) => `Hello reservations team,\n\n${ult ? "Final reminder: " : ""}we are still waiting for your answer to this booking request. Please reply before ${h} using the links in the previous email ("I confirm" with your confirmation number, or "No availability").` },
+} as const;
+
+/** REQ-11265: recordatorio en el mismo hilo (sin enlaces nuevos: el token guardado es solo un hash). null si no se puede armar. */
+export function armarRecordatorio(p: { para: string[]; cc: string[]; folio: string; viaje: string; idioma: "es" | "en"; zonaHoraria: string; corteAt: string; numero: number; escalar: boolean; messageId: string | null }): Correo | null {
+  const t = T[p.idioma];
+  const asunto = `Re: [${p.folio}] ${t.asunto} · ${p.viaje}`;
+  const cuerpo = t.cuerpo(horaProveedor(p.corteAt, p.zonaHoraria), p.escalar);
+  if (traeDatosDeDinero(`${asunto}\n${cuerpo}`)) return null;
+  const c = armarCorreo({ para: p.para, asunto, cuerpo, idioma: p.idioma, inReplyTo: p.messageId ?? undefined });
+  if (!c) return null;
+  return { ...c, cc: [...c.cc, ...p.cc.filter((x) => !c.cc.includes(x))], idempotencyKey: `reserva-${p.folio}-recordatorio-${p.numero}` };
+}

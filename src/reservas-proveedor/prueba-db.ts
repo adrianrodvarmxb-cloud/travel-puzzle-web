@@ -1,0 +1,35 @@
+// Solo pruebas · REQ-11263…11267: D1 de mentira con SQLite real (node:sqlite) y la migración 0041 aplicada, para que el
+// SQL del repo se pruebe de verdad (sin mocks que oculten la lógica).
+import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+import type { DbReservas } from "./repo";
+
+type Stmt = { all: (...v: unknown[]) => unknown[]; run: (...v: unknown[]) => { changes: number | bigint } };
+type Sqlite = { exec: (s: string) => void; prepare: (s: string) => Stmt };
+
+export function dbDePrueba(): { db: DbReservas; sql: Sqlite } {
+  const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { DatabaseSync: new (p: string) => Sqlite };
+  const sql = new DatabaseSync(":memory:");
+  sql.exec(`CREATE TABLE "Proveedor"("id" TEXT PRIMARY KEY, "nombre" TEXT NOT NULL, "agencyId" TEXT, "idioma" TEXT NOT NULL DEFAULT 'es',
+    "contacto" TEXT NOT NULL DEFAULT '', "zonaHoraria" TEXT NOT NULL DEFAULT 'America/Mexico_City', "updatedAt" TEXT NOT NULL DEFAULT '')`);
+  sql.exec(`CREATE TABLE "Trip"("id" TEXT PRIMARY KEY, "agencyId" TEXT)`);
+  sql.exec(`CREATE TABLE "TripRequest"("id" TEXT PRIMARY KEY, "ref" TEXT UNIQUE, "tripId" TEXT, "tripTitle" TEXT, "optionName" TEXT, "date" TEXT,
+    "endDate" TEXT, "time" TEXT DEFAULT '', "adults" INTEGER, "children" INTEGER DEFAULT 0, "infants" INTEGER DEFAULT 0, "firstName" TEXT,
+    "lastName" TEXT, "email" TEXT DEFAULT '', "phone" TEXT DEFAULT '', "hotel" TEXT DEFAULT '')`);
+  sql.exec(readFileSync("migrations/0041_reserva_solicitud.sql", "utf8"));
+  const db: DbReservas = {
+    all: async <T,>(q: string, ...v: unknown[]) => sql.prepare(q).all(...v) as T[],
+    run: async (q: string, ...v: unknown[]) => Number(sql.prepare(q).run(...v).changes),
+  };
+  return { db, sql };
+}
+
+/** Un viaje de Exotic Escapes (agencia ag-exotic) con su solicitud SOL-20261211-ABCD; el proveedor en el modo pedido. */
+export function sembrar(sql: Sqlite, p: { reservaModo?: string; aprobadasPrevias?: number; canal?: string | null; date?: string; idioma?: string } = {}) {
+  sql.prepare(`INSERT INTO "Proveedor" ("id","nombre","agencyId","idioma","contacto","zonaHoraria") VALUES ('exotic-escapes','Exotic Escapes','ag-exotic',?,'+91 98 0000 0000 (Raj)','Asia/Kolkata')`).run(p.idioma ?? "es");
+  sql.prepare(`UPDATE "Proveedor" SET "canalReserva"=?, "correoReservas"='spain@exoticescapes.co.in', "plazoHoras"=48, "datosObligatorios"='["nombres","pasaporte"]', "reservaModo"=?, "aprobadasPrevias"=?`)
+    .run(p.canal === undefined ? "correo" : p.canal, p.reservaModo ?? "apagado", p.aprobadasPrevias ?? 0);
+  sql.prepare(`INSERT INTO "Trip" ("id","agencyId") VALUES ('trip-1','ag-exotic')`).run();
+  sql.prepare(`INSERT INTO "TripRequest" ("id","ref","tripId","tripTitle","optionName","date","time","adults","children","firstName","lastName","email","phone","hotel")
+    VALUES ('req-1','SOL-20261211-ABCD','trip-1','Rajastán 8 días','Privado',?,'09:00',2,1,'Ana','Pérez','ana@example.com','5550000000','Hotel Taj')`).run(p.date ?? "2027-03-10");
+}

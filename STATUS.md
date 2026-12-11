@@ -1,5 +1,15 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 22:45 UTC (16:45 CDMX): frente #1113 «Reserva bajo solicitud con proveedores sin API» (REQ-11153). **PR 3 del plan (+ estados del 4, sin dinero), depende de #1117:** solicitud tras la retención (borrador para el «sí B-…» en las 3 primeras, directo después), página del proveedor con enlace firmado de un solo uso, recordatorios y vencimiento en el cron de retenciones, y lectura de la respuesta por correo (nunca confirma). Todo apagado: `reservaModo`='apagado' en los 8 proveedores; no cobra ni libera (gates C y D sin firmar; TODO PR 4 conecta settleHold). Sin variables nuevas.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11263 | Solicitar la reserva tras «held» (gate B) junto al gancho de Tangol | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/solicitar.ts`, `deps.ts`, `repo.ts`, `lib/viaje.ts`, `src/payments/lib/after-held.ts` | `solicitar.test.ts`, `lib/viaje.test.ts`, `src/payments/lib/after-held.test.ts` | EN CURSO (apagado por proveedor) |
+| REQ-11264 | Página del proveedor: «Confirmo» / «No hay lugar», un solo uso, aviso al PO | NUEVO (parte de REQ-11153) | `src/app/api/reservas-proveedor/[token]/route.ts`, `src/reservas-proveedor/responder.ts`, `lib/pagina.ts` | `responder.test.ts`, `lib/pagina.test.ts` | EN CURSO (sin cobro: PR 4) |
+| REQ-11265 | Recordatorios (mitad y 2 h antes; el último escala) y vencimiento en el cron | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/barrido.ts`, `lib/avisos.ts`, `src/app/api/cron/retenciones/route.ts` | `barrido.test.ts`, `lib/avisos.test.ts` | EN CURSO (sin liberar: PR 4) |
+| REQ-11266 | Respuesta por correo: rechazo → 'rechazada'; lo demás → 'revision' | NUEVO (parte de REQ-11153) | `src/proveedores/entrante.ts`, `src/reservas-proveedor/responder.ts` | `src/proveedores/entrante-reserva.test.ts`, `responder.test.ts` | EN CURSO |
+| REQ-11267 | Borrador aprobado → 'enviada' y suma aprobación previa (gate B) | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/barrido.ts`, `repo.ts` | `barrido.test.ts` | EN CURSO |
+
 Actualizado: 11 dic 2026, 22:20 UTC (16:20 CDMX): frente #1113 «Reserva bajo solicitud con proveedores sin API» (REQ-11153, gates A y B firmados). **PR 1+2 del plan:** migración 0041 (sin aplicar) con la config de reserva en `Proveedor` y la tabla `ReservaSolicitud`, y el dominio puro `src/reservas-proveedor/lib/` (config, plazo, solicitud, token, estado, respuesta, aprobación y config inicial). Sin efecto en producción: nada se engancha al webhook ni al cron; todos los proveedores nacen con `reservaModo`='apagado' y sin cobro automático (gate C sin firmar).
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

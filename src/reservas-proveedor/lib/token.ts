@@ -71,3 +71,13 @@ export async function verificarToken(secret: string, token: string, p: { ahora: 
   if (!p.hashGuardado || !igualesTiempoConstante(await hashNonce(nonce), p.hashGuardado)) return { ok: false, motivo: "usado" };
   return { ok: true, folio, accion: accion as Accion };
 }
+
+/**
+ * REQ-11264: folio que trae el token, SIN verificar la firma: solo sirve para buscar la solicitud (y su tokenHash) antes
+ * de llamar a verificarToken. Nunca se actúa con lo que devuelve esto solo.
+ */
+export function folioDelToken(token: string): string | null {
+  const cuerpo = (token ?? "").split(".")[0];
+  const partes = cuerpo ? desdeB64url(cuerpo)?.split("|") : undefined;
+  return partes && partes.length === 4 && partes[0] ? partes[0] : null;
+}
