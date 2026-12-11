@@ -1,5 +1,18 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 22:20 UTC (16:20 CDMX): frente #1113 «Reserva bajo solicitud con proveedores sin API» (REQ-11153, gates A y B firmados). **PR 1+2 del plan:** migración 0041 (sin aplicar) con la config de reserva en `Proveedor` y la tabla `ReservaSolicitud`, y el dominio puro `src/reservas-proveedor/lib/` (config, plazo, solicitud, token, estado, respuesta, aprobación y config inicial). Sin efecto en producción: nada se engancha al webhook ni al cron; todos los proveedores nacen con `reservaModo`='apagado' y sin cobro automático (gate C sin firmar).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11253 | Config de reserva por proveedor (Zod) + migración 0041 | NUEVO (parte de REQ-11153) | `migrations/0041_reserva_solicitud.sql`, `src/reservas-proveedor/lib/config.ts` | `src/reservas-proveedor/migration-0041.test.ts`, `lib/config.test.ts` | EN CURSO (migración sin aplicar) |
+| REQ-11254 | Corte del plazo y recordatorios | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/plazo.ts` | `lib/plazo.test.ts` | EN CURSO (sin enganchar) |
+| REQ-11255 | Correo de solicitud al proveedor (es/en, sin montos) | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/solicitud.ts` | `lib/solicitud.test.ts` | EN CURSO (no se manda) |
+| REQ-11256 | Enlace firmado de un solo uso | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/token.ts` | `lib/token.test.ts` | EN CURSO (sin ruta) |
+| REQ-11257 | Estados y validación de «Confirmo» | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/estado.ts` | `lib/estado.test.ts` | EN CURSO |
+| REQ-11258 | Clasificar la respuesta por correo (nunca confirma) | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/respuesta.ts` | `lib/respuesta.test.ts` | EN CURSO |
+| REQ-11259 | Las 3 primeras con «sí» del PO | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/aprobacion.ts` | `lib/aprobacion.test.ts` | EN CURSO |
+| REQ-11260 | Config inicial de 8 proveedores, apagada | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/config-inicial.ts` | `lib/config-inicial.test.ts` | EN CURSO (sin cargar en D1) |
+
 Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación diaria de guías, blog y redes». **REQ-11232:** reintentos pasajeros dentro de guías y blog (humo completo, suite, merge 405, deploy) y «Guardia de publicación diaria» en GitHub Actions con reserva de contenido en la rama `reserva/contenido`.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
