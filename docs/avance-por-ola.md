@@ -67,20 +67,17 @@ Sin folios abiertos.
 |---|---|---|---|---|
 | REQ-10787 | PENDIENTE | — | PENDIENTE (el estado no dice qué falta) | Decisión, firma u OK del PO · agente |
 | REQ-10951 | PENDIENTE (camino autorizado el 26-11-2026; falta la preview con la bandera encendida y las capturas) | `CART_ADD_ENABLED`=false, `CART_PAYMENTS_ENABLED`=true | ver «Estado» | Falta publicar (PR, humo o merge) · agente / PO (OK visual) |
-| REQ-11163 | EN CURSO | — | EN CURSO (el estado no dice qué falta) | A medias (el estado no dice qué falta) · agente (Fable) |
+| REQ-11163 | EN CURSO (PR 1 de 4, 10-12: reglas puras `src/cart/lib/server-store.ts`; PR 2 de 4, 10-12: migración `0038_server_cart.sql` (tabla nueva `S… | — | ver «Estado» | Falta publicar (PR, humo o merge) · agente (Fable) |
 
-### Ola 11 · Mila en la ficha y recorrido de Mila · 1 abiertas de 6
+### Ola 11 · Mila en la ficha y recorrido de Mila · 0 abiertas de 5
 
-| Folio | Estado | Bandera | Qué falta | Quién la bloquea |
-|---|---|---|---|---|
-| REQ-10806 | PENDIENTE | — | sin código en este repo: es un PR en zoefel-mila con el mensaje §N y conversaciones de prueba (ranura Fable, ola 11) y, para el número real, la firma del PO en el momento. | Decisión, firma u OK del PO · agente |
+Sin folios abiertos.
 
-### Ola 12 · Opciones, adicionales y filtros · 2 abiertas de 12
+### Ola 12 · Opciones, adicionales y filtros · 1 abiertas de 13
 
 | Folio | Estado | Bandera | Qué falta | Quién la bloquea |
 |---|---|---|---|---|
-| REQ-10944 | EN CURSO (2-12-2026, constructora Fable): migración `migrations/0036_tour_option.sql` en main (#785) con `src/tangol/migration-0036.test.ts… | `FICHA_ADDONS_ENABLED`=false, `TANGOL_OPTIONS_TABLE_ON`=no está en wrangler.jsonc | ver «Estado» | Decisión, firma u OK del PO · agente / PO |
-| REQ-11171 | EN CURSO (imports listos y validados con el esquema: 296 viajes, 0 errores; falta la escritura en producción tras el merge) | `FICHA_ADDONS_ENABLED`=false | ver «Estado» | Falta publicar (PR, humo o merge) · agente |
+| REQ-10944 | EN CURSO (2-12-2026, constructora Fable): migración `migrations/0036_tour_option.sql` en main (#785) con `src/tangol/migration-0036.test.ts… | `FICHA_ADDONS_ENABLED`=true, `TANGOL_OPTIONS_TABLE_ON`=no está en wrangler.jsonc | ver «Estado» | Tercero (proveedor u otra empresa) · agente / PO |
 
 ### Ola 13 · Cobro · 1 abiertas de 2
 
@@ -95,11 +92,10 @@ Sin folios abiertos.
 | REQ-10790 | PENDIENTE | — | sin código: el inciso (d) va dentro de §C; se cumple con el mismo PR de REQ-10789 (misma pregunta del PO). | Pieza sin construir o en borrador · agente |
 | REQ-10802 | PENDIENTE | — | sin código: no existen todavía las versiones traducidas de T&C, Privacidad ni Cookies (hoy /en/terminos, /en/privacidad y /en/cookies responden 302); depende de REQ-10638 (ola 14). Al generarlas, §J al inicio y al pie con test. | Pieza sin construir o en borrador · agente |
 
-### Ola 15 · Rendimiento · 2 abiertas de 12
+### Ola 15 · Rendimiento · 1 abiertas de 13
 
 | Folio | Estado | Bandera | Qué falta | Quién la bloquea |
 |---|---|---|---|---|
-| REQ-11139 | PENDIENTE (PO) | — | ver «Estado» | Tarea a mano del PO · — |
 | REQ-11164 | CUMPLIDO en código (10-12-2026: `cookies-banner-layout.ts`, `CookiesBanner.tsx`; `cookies-banner-layout.test.ts` 5/5); falta OK visual del … | — | ver «Estado» | Sin clasificar (revisar a mano) · agente (Fable) |
 
 ### Ola P · Alta de proveedores · 0 abiertas de 1
