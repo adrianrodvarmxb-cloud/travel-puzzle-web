@@ -114,6 +114,16 @@ export function linkedinAutor(secrets: Env): string | null {
 /** REQ-11217: lectura del perfil de quien autorizó el token (scopes openid + profile). */
 export const LINKEDIN_USERINFO_URL = "https://api.linkedin.com/v2/userinfo";
 
+/** REQ-11217: perfil con r_basicprofile, para apps sin el producto OpenID Connect. */
+export const LINKEDIN_ME_URL = "https://api.linkedin.com/v2/me";
+
+/** REQ-11217: urn:li:person del `id` de /v2/me; si no viene, falla con un mensaje claro. */
+export function autorDeMe(json: Record<string, unknown>): string {
+  const id = json.id;
+  if (typeof id !== "string" || !id) throw new Error(`LinkedIn no devolvió el perfil (id) en /v2/me; ¿el token lleva r_basicprofile? ${JSON.stringify(json).slice(0, 200)}`);
+  return `urn:li:person:${id}`;
+}
+
 /** REQ-11217: urn:li:person del `sub` de /v2/userinfo; si no viene, falla con un mensaje claro. */
 export function autorDeUserinfo(json: Record<string, unknown>): string {
   const sub = json.sub;

@@ -87,11 +87,11 @@ Te preparo el PR con `SOCIAL_LINKEDIN_ENABLED: "true"`.
 
 Si en tu app ya quedó aprobado **«Share on LinkedIn»** (es autoservicio y se aprueba al momento), el sistema puede publicar en **tu perfil personal** mientras llega la aprobación de la página de empresa. Si después cargas `LINKEDIN_ORG_ID`, manda la página.
 
-**BB1. Revisa los productos de la app.** linkedin.com/developers/apps → tu app → pestaña **Products**: deben decir «Added» **Share on LinkedIn** y **Sign In with LinkedIn using OpenID Connect** (si falta la segunda, «Request access»; también es al momento).
+**BB1. Revisa los productos de la app.** linkedin.com/developers/apps → tu app → pestaña **Products**: debe decir «Added» **Share on LinkedIn**.
 
-**BB2. Genera el token.** linkedin.com/developers/tools/oauth/token-generator → elige la app → marca `openid`, `profile` y `w_member_social` → «Request access token» → inicia sesión con tu LinkedIn y acepta. Copia el token solo un momento.
+**BB2. Genera el token.** linkedin.com/developers/tools/oauth/token-generator → elige la app → marca `w_member_social` y, para leer tu perfil, `openid` + `profile` si aparecen o, si no, `r_basicprofile` (la app de Travel Puzzle muestra esta última, 11-12-2026). Si también aparece `w_organization_social`, márcalo: así el mismo token sirve para la página. «Request access token» → inicia sesión y acepta. Copia el token solo un momento.
 
-**BB3. Tu ID de perfil: no hace falta.** Con `openid` y `profile` en el token, el sistema lee tu perfil (`/v2/userinfo`, campo `sub`) al publicar. El secreto `LINKEDIN_PERSON_ID` es opcional: solo si quieres fijarlo.
+**BB3. Tu ID de perfil: no hace falta.** El sistema lee tu perfil al publicar: `/v2/userinfo` (campo `sub`) o, sin OpenID, `/v2/me` (campo `id`, con `r_basicprofile`). El secreto `LINKEDIN_PERSON_ID` es opcional: solo si quieres fijarlo.
 
 **BB4. Guarda en GitHub** (Settings → Secrets and variables → Actions):
 - secreto `LINKEDIN_TOKEN` → el token de BB2;

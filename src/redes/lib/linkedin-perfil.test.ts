@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkedinPostRequest, redesConfig, autorDeUserinfo, LINKEDIN_VERSION_DEFAULT } from "./api";
+import { linkedinPostRequest, redesConfig, autorDeUserinfo, autorDeMe, LINKEDIN_VERSION_DEFAULT } from "./api";
 import { avisoTokenLinkedin } from "./linkedin-token";
 
 const on = { SOCIAL_LINKEDIN_ENABLED: "true" };
@@ -73,17 +73,36 @@ describe("REQ-11217: publicación en el perfil (runRedes con fetch simulado de l
     expect(r.resultados.find((x) => x.red === "linkedin")).toMatchObject({ estado: "publicado" });
   });
 
-  it("REQ-11217: si userinfo falla (token sin openid o vencido), LinkedIn queda en fallo con el motivo y no publica", async () => {
+  it("REQ-11217: sin OpenID (solo r_basicprofile), userinfo falla y el autor sale de /v2/me", async () => {
+    expect(autorDeMe({ id: "Zz9" })).toBe("urn:li:person:Zz9");
+    expect(() => autorDeMe({})).toThrow(/r_basicprofile/);
+    const cuerpos: { url: string; body?: string }[] = [];
+    const r = await runRedes({
+      post, siteUrl: "https://travelpuzzle.com.mx", config: redesConfig(on, { LINKEDIN_TOKEN: "tok" }), wait: async () => {}, historial,
+      fetch: async (u, init) => {
+        if (init?.method === "HEAD") return res(200, {});
+        cuerpos.push({ url: u, body: init?.body });
+        if (u.endsWith("/v2/userinfo")) return res(403, { message: "Not enough permissions" });
+        if (u.endsWith("/v2/me")) return res(200, { id: "Zz9", localizedFirstName: "A" });
+        return res(201, {});
+      },
+    });
+    expect(cuerpos.map((c) => c.url)).toEqual(["https://api.linkedin.com/v2/userinfo", "https://api.linkedin.com/v2/me", "https://api.linkedin.com/rest/posts"]);
+    expect(JSON.parse(cuerpos[2].body!).author).toBe("urn:li:person:Zz9");
+    expect(r.resultados.find((x) => x.red === "linkedin")).toMatchObject({ estado: "publicado" });
+  });
+
+  it("REQ-11217: si userinfo y /v2/me fallan (token vencido o sin permisos), LinkedIn queda en fallo con el motivo y no publica", async () => {
     const posts: string[] = [];
     const r = await runRedes({
       post, siteUrl: "https://travelpuzzle.com.mx", config: redesConfig(on, { LINKEDIN_TOKEN: "tok" }), wait: async () => {}, historial,
       fetch: async (u, init) => {
         if (init?.method === "HEAD") return res(200, {});
-        if (u.endsWith("/v2/userinfo")) return res(401, { message: "Invalid access token" });
+        if (u.endsWith("/v2/userinfo") || u.endsWith("/v2/me")) return res(401, { message: "Invalid access token" });
         posts.push(u); return res(201, {});
       },
     });
     expect(posts).toEqual([]);
-    expect(r.resultados.find((x) => x.red === "linkedin")).toMatchObject({ estado: "fallo", detalle: expect.stringMatching(/userinfo HTTP 401/) });
+    expect(r.resultados.find((x) => x.red === "linkedin")).toMatchObject({ estado: "fallo", detalle: expect.stringMatching(/userinfo HTTP 401.*me HTTP 401/) });
   });
 });
