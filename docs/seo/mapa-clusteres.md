@@ -19,7 +19,7 @@ Regla de orden (REQ-11218/11219): cada artículo destaca y enlaza primero experi
 | 2 | china | viajar a china desde mexico | /destinos/cn | activo | «visa», «cuánto cuesta», «documentos», «itinerario 10/15 días» |
 | 3 | peru | viajar a peru desde mexico | /destinos/pe | activo | «requisitos siendo mexicano», «machu picchu desde cusco/lima» |
 | 4 | colombia | viajar a colombia desde mexico | /destinos/co | activo | «requisitos», «presupuesto», «paquetes» |
-| 5 | mexico | que hacer en la ciudad de mexico | /destinos/mx/ciudad-de-mexico | activo | «fin de semana», «con niños», «gratis», «en diciembre» |
+| 5 | mexico | que hacer en la ciudad de mexico | /destinos/mx/ciudad-de-mexico | activo | «fin de semana», «con niños», «en diciembre» |
 | 6 | argentina | viajar a argentina desde mexico | /destinos/ar | **N** | «requisitos 2026», «presupuesto», «excursiones desde buenos aires» |
 | 7 | brasil | viajar a brasil desde mexico | /destinos/br | **N** | «requisitos», «vacunas», «presupuesto», «que hacer en rio» |
 | 8 | chile | viajar a chile desde mexico | /destinos/cl | **N** | «requisitos», «excursiones desde santiago», «atacama» |
@@ -101,7 +101,7 @@ Uruguay y Bolivia no llevan pilar propio (poca búsqueda, 41 y 6 fichas): sus ar
 | MX-09 | tour a teotihuacan desde la cdmx | N (*catálogo*) |
 | MX-10 | trajineras en xochimilco | N |
 | MX-11 | que ver en coyoacan | N |
-| MX-12 | que hacer en la ciudad de mexico gratis | N — free; va con el pilar free-tours bloqueado (B1) |
+| MX-12 | free tour nocturno en la cdmx | N — free (FT-MX-03); bloqueado por B1 como todos los free |
 | MX-13 | lucha libre en la cdmx con tour | N (*catálogo*) |
 | MX-14 | que hacer en la ciudad de mexico con adolescentes | N (reserva; se fusiona con MX-07 si comparten consultas) |
 | MX-15 | 3 dias en la ciudad de mexico | N — **riesgo con MX-03** «fin de semana»: se escribe como itinerario día por día y enlaza a MX-03 |
@@ -148,3 +148,9 @@ Nunca se nombran parques ni marcas de terceros como si fueran de Travel Puzzle (
 - Choques reales detectados y resueltos arriba: EU-23/EU-01, EU-26/EU-18, EU-27/EU-10, CN-14/CN-01, CN-15/CN-11, PE-09/PE-02, CO-10/CO-01, CO-13/CO-06, MX-15/MX-03, BR-08/AR-05, CL-05/CL-04, EC-14/PE-04.
 - El validador del blog (REQ-970, Jaccard ≥ 0.75) se corre contra los 25 publicados y los 60 del v1 antes de cargar estos IDs a `calendario.ts`; lo que rechace se reescribe o queda en reserva.
 - Pilar contra artículo: ningún término de spoke repite el término del pilar; los «cuánto cuesta» y «requisitos» son spokes, no el pilar.
+
+## Carga al calendario v2 (11 dic 2026)
+- Entraron 100 temas nuevos (76 de pago y 24 free) a `src/blog/content/calendario.ts`: filas 41 a 160, alternando pilares; las filas 1 a 40 del v1 no cambiaron y los 60 IDs del v1 siguen (lo prueba REQ-11268 en `calendario.test.ts`).
+- Ajustes de término para no chocar con el pilar (Jaccard ≥ 0.75): CL-01 «requisitos de entrada a chile 2026», BR-01 «requisitos de entrada a brasil 2026», BR-02 «vacunas para brasil», CN-14 «documentos para viajar a china», CO-08 «presupuesto para un viaje a colombia», EU-25 «como viajar barato a europa», MX-07 «planes con niños en la cdmx», MX-08 «la cdmx en diciembre», CM-07 «cancun con niños», AR-02/CL-02/BR-03/EC-02 «cuanto cuesta un viaje a …».
+- Nunca «gratis» (regla del PO): el free de la CDMX quedó como FT-MX-03 «free tour nocturno en la cdmx».
+- En reserva (no entran todavía): EU-24, EU-25, EU-26, EU-27, CN-15, CN-17, PE-10, PE-16, CO-12, CO-15, MX-14, MX-15, AR-10, AR-13, AR-14, AR-15, AR-16, BR-06, BR-09, BR-10, BR-12, BR-14, CL-07, CL-09, CL-12, CL-13, CL-15, EC-04, EC-08, EC-09, EC-10, EC-14, CM-10, CM-12, CM-13, CM-14, CM-15.
