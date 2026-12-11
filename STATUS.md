@@ -1,5 +1,12 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 01:10 UTC (10 dic 19:10 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11192/11193:** Mila ejecuta cambios de fecha y cancelaciones según la política del proveedor (`POST /api/agente/gestion`, apagada con `AGENTE_GESTION_ON`); libera retenciones con `AGENTE_DINERO_ON`; los reembolsos siempre piden el OK del PO.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11192 | Mila ejecuta cambio de fecha y cancelación según la política del proveedor, con retención primero | NUEVO | `src/agente/lib/gestion.ts`, `src/agente/gestion.ts`, `src/app/api/agente/gestion/route.ts`, `src/agente/lib/cliente.ts`, `wrangler.jsonc` | `gestion.test.ts` (lib y orquestador), `gestion-ruta.test.ts` | EN CURSO |
+| REQ-11193 | Liberar retención sola; reembolso solo con OK del PO | NUEVO | `src/agente/lib/gestion.ts`, `src/agente/gestion.ts`, `src/payments/stripe-client.ts` | `gestion.test.ts`, `stripe-client.test.ts` | EN CURSO |
+
 Actualizado: 10 dic 2026, 18:15 UTC (12:15 CDMX): hilo «Acelerar fotos de Tangol en Cloudflare» (Opus). **Ola 15, REQ-11167:** las fotos de Tangol (`www.tangol.com/Fotos/`) pueden pasar por Cloudflare Image Transformations, tras la bandera `TANGOL_IMAGE_TRANSFORMS_ENABLED` (apagada hasta que Cloudflare acepte el origen; hoy da 9401). Matriz: | REQ-11167 | fotos de Tangol por Transformations | NUEVO | `src/perf/lib/image.ts` | `src/perf/lib/image.test.ts` | EN CURSO |
 Actualizado: 10 dic 2026, 23:20 UTC (17:20 CDMX): hilo «Deshacer cambios del agente de Consulta Legal». **REQ-11186:** regla de carrito por proveedor (`src/cart/lib/combinable.ts`): Extime (cláusula 1.7) no comparte carrito con otros proveedores, en el carrito en servidor (`addLine`) y en las sugerencias de «Arma tu viaje»; los demás siguen igual.
 

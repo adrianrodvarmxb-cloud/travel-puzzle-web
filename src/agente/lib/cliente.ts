@@ -62,6 +62,7 @@ export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora:
       if (p.status === "paid") return { ...base, estado: "pagado", fecha: p.paidAt ? p.paidAt.toISOString().slice(0, 10) : "" };
       if (p.status === "held") return { ...base, estado: "tarjeta retenida, sin cargo todavía" };
       if (p.status === "released") return { ...base, estado: "retención liberada, sin cargo" };
+      if (p.status === "refunded") return { ...base, estado: "reembolsado al mismo medio de pago" }; // REQ-11193
       if (p.status === "pending" && p.expiresAt > ahora) return { ...base, estado: "pendiente", liga: p.checkoutUrl };
       if (p.status === "pending") return { ...base, estado: "liga vencida" };
       return { ...base, estado: p.status };
@@ -71,3 +72,6 @@ export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora:
 
 // REQ-11175: bandera propia (AGENTE_CLIENTES_ON); con "false" la ruta responde 404.
 export const clientesEncendido = (env: Record<string, string | undefined>) => env.AGENTE_CLIENTES_ON === "true";
+/** REQ-11192: Mila ejecuta cambios de fecha y cancelaciones. REQ-11193: y libera retenciones (sin cargo). */
+export const gestionEncendida = (env: Record<string, string | undefined>) => env.AGENTE_GESTION_ON === "true";
+export const dineroEncendido = (env: Record<string, string | undefined>) => env.AGENTE_DINERO_ON === "true";
