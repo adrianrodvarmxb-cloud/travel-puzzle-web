@@ -1,6 +1,7 @@
 // Puro · REQ-11175 (retoma REQ-3356 y REQ-3357, PR #468 en borrador desde el 15-11-2026): servicio a clientes por Mila.
 // Solo las solicitudes y pagos del titular verificado: por su número de WhatsApp o, si no coincide, por folio y correo
 // juntos. Nunca notas internas, netos ni datos de otra persona. Con la retención en tarjeta (held/released, REQ-3483).
+import { addonsFromNotes } from "@/trips/lib/addon-pick";
 import { REQUEST_STATUS_LABEL, type RequestStatus } from "@/trips/lib/request";
 import type { CancellationPolicy } from "@/trips/lib/cancel-policy";
 import { evaluarPolitica } from "./politica";
@@ -12,6 +13,8 @@ export interface SolicitudCliente {
   adults: number; children: number; infants: number; email: string; phone: string;
   /** REQ-11181: para leer la política de su ficha y la hora de salida. */
   tripId?: string; time?: string;
+  /** REQ-11225: notas internas; de ellas solo sale la línea de adicionales elegidos (`addonsFromNotes`). */
+  notes?: string;
 }
 export interface PagoCliente { requestId: string; kind: string; amountCentavos: number; currency: string; status: string; paidAt: Date | null; checkoutUrl: string; expiresAt: Date }
 export type Verificacion = { ok: true; via: "telefono" | "folio_y_correo"; ids: string[] } | { ok: false; pide: "folio_y_correo" };
@@ -72,6 +75,7 @@ export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora:
     folio: s.ref, viaje: s.tripTitle, tipo: s.kind, estado: REQUEST_STATUS_LABEL[s.status as RequestStatus] ?? s.status,
     queSigue: SIGUE[s.status] ?? "",
     fecha: s.date, ...(s.endDate && { fechaFin: s.endDate }), opcion: s.optionName ?? "", personas: personas(s),
+    ...(addonsFromNotes(s.notes) && { adicionales: addonsFromNotes(s.notes) }), // REQ-11225: solo esa línea, nunca las notas
     pagos: pagos.filter((p) => p.requestId === s.id).map((p) => {
       const base = { concepto: KIND[p.kind] ?? p.kind, monto: dinero(p.amountCentavos, p.currency) };
       if (p.status === "paid") return { ...base, estado: "pagado", fecha: p.paidAt ? p.paidAt.toISOString().slice(0, 10) : "" };
