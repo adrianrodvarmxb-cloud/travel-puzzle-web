@@ -22,6 +22,7 @@
  * - Siempre: enlace a /terminos. El ancla del apartado de cada proveedor se pasa cuando exista (REQ-3345); sin ella,
  *   el enlace va a la página completa.
  */
+import { OPERATOR_AT_END, bookedWithAndOperatedLabel, soldAndOperatedLabel } from "./operator"; // REQ-11189 REQ-11209
 import { LEGAL_PATHS } from "@/legal/lib/labels";
 import { NO_SHOW_G } from "@/legal/lib/no-show";
 import { TRIP_PROVIDER } from "../adapters/trip";
@@ -96,7 +97,7 @@ const COPY = {
 };
 
 export interface GuaranteesNoShowView { heading: string; text: string }
-export interface GuaranteesBlockView { heading: string; items: FichaGuarantee[]; noShow?: GuaranteesNoShowView | null; termsHref: string; termsLabel: string }
+export interface GuaranteesBlockView { heading: string; items: FichaGuarantee[]; noShow?: GuaranteesNoShowView | null; termsHref: string; termsLabel: string; /** REQ-11189 */ sellerLine?: string | null }
 
 /** Bloque 21: garantías específicas (si hay) y, siempre, el enlace a T&C (con el ancla del proveedor si existe). */
 // REQ-10848 REQ-10804 REQ-10796
@@ -109,5 +110,7 @@ export function guaranteesBlockView(
   const noShow = noShowFor(f);
   const operator = (f.operator ?? "").trim();
   const termsLabel = anchor && operator ? c.termsOf(operator) : c.terms; // REQ-10991
-  return { heading: c.heading, items: guaranteesFor(f, opts), noShow: noShow ? { heading: c.noShow, text: noShow } : null, termsHref: anchor ? `${LEGAL_PATHS.terms}#${anchor}` : LEGAL_PATHS.terms, termsLabel };
+  // REQ-11189: «Vendido por Travel Puzzle · Operado por X»; REQ-11209: en FREETOUR, «Reserva con Travel Puzzle · Operado por X».
+  const sellerLine = !OPERATOR_AT_END ? null : f.provider === "freetour" ? bookedWithAndOperatedLabel(operator, f.lang) : soldAndOperatedLabel(operator, f.lang);
+  return { heading: c.heading, items: guaranteesFor(f, opts), noShow: noShow ? { heading: c.noShow, text: noShow } : null, termsHref: anchor ? `${LEGAL_PATHS.terms}#${anchor}` : LEGAL_PATHS.terms, termsLabel, ...(sellerLine ? { sellerLine } : {}) };
 }
