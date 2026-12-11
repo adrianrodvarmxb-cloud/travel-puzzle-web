@@ -1,5 +1,10 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 06:50 UTC (00:50 CDMX): hilo «Habilitar publicación automática en LinkedIn». **REQ-11217:** LinkedIn puede publicar en el perfil personal del PO (producto «Share on LinkedIn», `w_member_social`) cuando no hay `LINKEDIN_ORG_ID`; el autor sale de `/v2/userinfo` o, sin OpenID, de `/v2/me` (`r_basicprofile`). Aviso en el issue «Redes del día» desde el día 50 del token (`LINKEDIN_TOKEN_FECHA`). `SOCIAL_LINKEDIN_ENABLED` sigue en "false": falta el token del PO y su OK.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11217 | LinkedIn en perfil personal o página, con aviso de vencimiento del token | NUEVO | `src/redes/lib/api.ts`, `src/redes/lib/linkedin-token.ts`, `src/redes/run.ts`, `src/scripts/redes-diario.ts`, `.github/workflows/redes-diario.yml`, `docs/redes/conexion.md` | `src/redes/lib/linkedin-perfil.test.ts` (9) | CUMPLIDO en código (bandera apagada; sin probar contra LinkedIn: falta token) |
 Actualizado: 11 dic 2026, 20:45 UTC (14:45 CDMX): constructora (Fable). **REQ-11163 (ola 10):** «Agregar a mi viaje» conectado en la ficha (tour y viaje): pide fecha y personas y guarda en el carrito en servidor sin mandar precio. Tras CART_ADD_ENABLED (apagada). Falta PR 4: lista por día en /arma-tu-viaje.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
