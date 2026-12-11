@@ -2045,3 +2045,4 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-11190 | Voucher y correo: «Reserva con Travel Puzzle · Operado por X» (validación del abogado) | NUEVO (PO 11-12) | — | — | REEMPLAZADO (PO: dejar el del abogado; rige REQ-11133) |
 | REQ-11191 | Voucher: contacto Travel Puzzle y teléfono de emergencia del operador | NUEVO (PO 11-12) | — | — | CUMPLIDO |
 | REQ-11244 | Pie: «Hablar con Mila» primero en Ayuda (reemplaza REQ-3431) | NUEVO (PO 11-12) | src/layout/lib/nav-model.ts | src/layout/lib/nav-model.test.ts | EN CURSO |
+| REQ-11279 | Workflows sin inyección de expresiones en `run:` (redes-diario, blog-diario, guias-ciudad, respaldo-crudo, tipos-tangol, tangol-sync) | NUEVO (revisión de seguridad 11-12) | `.github/workflows/*.yml` | `src/ops/workflows-sin-inyeccion.test.ts`, `src/redes/workflow-redes.test.ts`, `src/ingest/backfill.test.ts` | CUMPLIDO |
