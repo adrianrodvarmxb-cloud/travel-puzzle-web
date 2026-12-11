@@ -17,12 +17,15 @@ describe("REQ-11163: la ficha manda qué agrega, nunca el precio", () => {
     expect(parseCartRequest({ ...body, slug: "../x" }).ok).toBe(false);
     expect(parseCartRequest({ ...body, date: "2027-02-30" }).ok).toBe(false);
     const r = parseCartRequest({ ...body, amount: 1 });
+    expect(r.ok).toBe(true);
     expect(r.ok && "amount" in r.value.input).toBe(false);
   });
-  it("REQ-11163: un día pasado no entra; hoy sí", () => {
-    const now = new Date("2026-12-11T03:00:00Z");
-    expect(isPastDay("2026-12-10", now)).toBe(true);
+  it("REQ-11163: un día pasado no entra; hoy sí, también en la noche de México (UTC-6) cuando en UTC ya es mañana", () => {
+    const now = new Date("2026-12-11T15:00:00Z");
+    expect(isPastDay("2026-12-09", now)).toBe(true);
     expect(isPastDay("2026-12-11", now)).toBe(false);
+    expect(isPastDay("2026-12-10", new Date("2026-12-11T03:00:00Z"))).toBe(false); // 10 dic 21:00 en CDMX
+    expect(isPastDay("2026-12-10", new Date("2026-12-11T15:00:00Z"))).toBe(true);
   });
 });
 

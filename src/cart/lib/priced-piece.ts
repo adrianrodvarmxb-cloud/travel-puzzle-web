@@ -42,10 +42,13 @@ export function parseCartRequest(raw: unknown): { ok: true; value: CartRequest }
   return { ok: true, value: { ...loc.data, input: add.value } };
 }
 
-/** Día ya pasado (en UTC, el mismo día de hoy todavía se puede agregar). */
+/**
+ * Día ya pasado en TODAS las zonas horarias: el viajero al oeste de UTC (México, UTC-6) en la noche sigue en «hoy»
+ * aunque en UTC ya sea mañana, así que se compara contra el día de UTC-12 (la zona más atrasada).
+ */
 // REQ-11163
 export function isPastDay(day: string, now: Date): boolean {
-  return day < now.toISOString().slice(0, 10);
+  return day < new Date(now.getTime() - 12 * 3600_000).toISOString().slice(0, 10);
 }
 
 /**
