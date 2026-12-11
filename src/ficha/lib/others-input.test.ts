@@ -23,14 +23,14 @@ describe("REQ-10862: tarjetas de «Otras experiencias en la ciudad» desde las f
     expect(r.paid).toHaveLength(1);
     expect(r.free).toHaveLength(1);
     expect(r.paid[0]).toMatchObject({ id: "t-1", title: "City tour por Buenos Aires", href: "/destinos/ar/buenos-aires/city-tour", provider: "tangol", imageUrl: "https://img.example/1.jpg" });
-    expect(r.paid[0].priceText).toBe("Desde USD $45");
+    expect(r.paid[0].priceText).toBe("Desde MXN $927"); // REQ-11211: Tangol, pesos finales
     expect(r.free[0]).toMatchObject({ id: "t-2", href: "/destinos/ar/buenos-aires/free-walk", provider: "freetour", priceText: "Gratis" });
   });
 
   it("REQ-10862: en inglés usa el título en inglés y «From» / «Free»", () => {
     const r = otherCardsFrom([row(), row({ id: "t-2", priceValue: 0 })], { lang: "en", excludeId: "x", rates });
     expect(r.paid[0].title).toBe("Buenos Aires city tour");
-    expect(r.paid[0].priceText).toBe("From USD $45");
+    expect(r.paid[0].priceText).toBe("From MXN $927"); // REQ-11211
     expect(r.free[0].priceText).toBe("Free");
   });
 
@@ -64,7 +64,7 @@ describe("REQ-10893: «Desde» en la moneda del visitante en las tarjetas de otr
     const filas = [row(), row({ id: "t-2", slug: "free-walk", providerId: "freetour", priceValue: 0, priceCurrency: "EUR" }), row({ id: "t-3", slug: "eur-tour", providerId: "freetour", priceValue: 38, priceCurrency: "EUR" })];
     const on = otherCardsFrom(filas, { lang: "es", excludeId: "x", rates, localCurrency: true });
     expect(on.paid.map((c) => [c.priceText, c.localUrl])).toEqual([
-      ["Desde USD $45", "/api/precio-local?amount=45&currency=USD&per=person&lang=es"],
+      ["Desde MXN $927", "/api/precio-local?amount=45&currency=USD&per=person&lang=es"],
       ["Desde EUR €38", "/api/precio-local?amount=38&currency=EUR&per=person&lang=es"],
     ]);
     expect(on.free[0].localUrl).toBeNull();

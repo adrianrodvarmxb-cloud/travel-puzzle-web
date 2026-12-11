@@ -62,7 +62,7 @@ export function aTourAgente(r: TourIndiceRow, lang: string, o: { freetour?: bool
     // REQ-11179: un free tour (precio 0) se dice como en su ficha: sin costo, con propina al guía al final.
     price: providerId === FREETOUR && !(Number(r.priceValue) > 0)
       ? (lang === "en" ? "Free tour: at the end, tip the guide what you think is fair" : "Free tour: al final, deja al guía la propina que consideres justa")
-      : o.rates !== undefined ? precioAgente(Number(r.priceValue), r.priceCurrency, o.rates, lang) : precioPublico(Number(r.priceValue), r.priceCurrency, lang), // REQ-11206
+      : o.rates !== undefined ? precioAgente(Number(r.priceValue), r.priceCurrency, o.rates, lang, { providerId }) : precioPublico(Number(r.priceValue), r.priceCurrency, lang), // REQ-11206
     durationDays: r.durationMinutes ? Math.max(1, Math.ceil(r.durationMinutes / 1440)) : null,
     dates: fechas(r.departureDates),
   };

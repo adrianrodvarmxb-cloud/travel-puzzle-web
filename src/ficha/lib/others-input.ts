@@ -45,11 +45,11 @@ const pickTitle = (rows: OtherTourRow["translations"], lang: string): string =>
 
 /** Precio público de la tarjeta: «Desde USD $45» con el formato de la ficha; sin conversión, «Desde ARS 1500». */
 // REQ-10862
-export function otherPriceText(price: number, currency: string | null, rates: FxRates | null, lang: FichaLang): string {
+export function otherPriceText(price: number, currency: string | null, rates: FxRates | null, lang: FichaLang, providerId?: string | null): string {
   const c = copy(lang);
   if (price <= 0) return c.free;
   const cur = (currency ?? "").trim().toUpperCase();
-  const label = tourPriceLabel(price, cur, rates, lang);
+  const label = tourPriceLabel(price, cur, rates, lang, { providerId }); // REQ-11211
   if (label) return `${c.from} ${label.main}`;
   const n = Number.isInteger(price) ? String(price) : price.toFixed(2);
   return `${c.from} ${cur ? `${cur} ${n}` : n}`;
@@ -87,7 +87,7 @@ export function otherCardsFrom(rows: ReadonlyArray<OtherTourRow>, o: OtherCardsO
       href: tourPath(iso2, r.city.slug, r.slug),
       provider: (r.providerId ?? "").trim().toLowerCase() || null,
       imageUrl: image,
-      priceText: otherPriceText(price, r.priceCurrency, o.rates, o.lang),
+      priceText: otherPriceText(price, r.priceCurrency, o.rates, o.lang, r.providerId),
       localUrl: otherLocalUrl(price, r.priceCurrency, o), // REQ-10893
     };
     (price > 0 ? out.paid : out.free).push(card);

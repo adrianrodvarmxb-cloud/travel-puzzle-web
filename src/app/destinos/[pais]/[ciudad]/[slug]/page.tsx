@@ -190,7 +190,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                                 // REQ-11159: con el calendario de FREETOUR, el panel se pinta también en celular y la barra salta a
                                 // `#disponibilidad`, como la plantilla vieja; sin calendario, el asesor (Tangol, REQ-10573; REQ-10860).
                                 panelOnMobile={movil.panelOnMobile}
-                                mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language) : null} mode={movil.barMode} whatsapp={props.whatsapp} /> : undefined}
+                                mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language, { providerId: row?.providerId }) : null} mode={movil.barMode} whatsapp={props.whatsapp} /> : undefined}
                             />
                         </div>
                         {footer}
@@ -223,7 +223,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                     {...props}
                     fichaMap={fichaMap}
                     initialTour={shownTour}
-                    priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language) : null}
+                    priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language, { providerId: row?.providerId }) : null}
                     providerCalendar={calendario ? calendarView(calendario, language) : null}
                     primeraPieza={{
                         crumbs: model.crumbs,
