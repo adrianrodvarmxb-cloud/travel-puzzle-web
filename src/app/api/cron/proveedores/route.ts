@@ -21,14 +21,14 @@ export async function GET(request: Request) {
     }
     const env = process.env as Record<string, string | undefined>;
     if (!proveedoresEncendido(env)) return NextResponse.json({ success: true, skipped: 'proveedores_off' });
-    const { repo, enviar, avisar, destinos, contacto, borrador, borradores, avisarPO, firma } = proveedoresDeps(env);
+    const { repo, enviar, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes } = proveedoresDeps(env); // REQ-11296
     const hoy = new Date().toISOString();
     // REQ-10693: sin `borrador` (bandeja apagada) la revisión no manda nada directo: lo reporta como detenido.
     // REQ-11054: cada etapa va aislada; si una lanza, las demás corren igual y el error sale en la respuesta.
     const errores: { etapa: string; error: string }[] = [];
-    const reporte = await correrEtapa("revision", () => revisionDiaria({ repo, borrador, hoy, log: console.log, contacto, firma }) /* REQ-3430, REQ-11251 */, errores);
+    const reporte = await correrEtapa("revision", () => revisionDiaria({ repo, borrador, hoy, log: console.log, contacto, firma, expedientes }) /* REQ-3430, REQ-11251, REQ-11296 */, errores);
     // REQ-10693: lo que llegó a su hora sale ahora; lo cancelado por el PO no. REQ-10762: en modo manual el cron no manda nada.
-    const salidas = borradoresEncendido(env) ? await correrEtapa("borradores", () => enviarVencidos({ repo: borradores, enviar, hoy, siteUrl: env.SITE_URL ?? "", avisarPO, log: console.log, modo: modoBorradores(env) }, REMITENTE), errores) : null;
+    const salidas = borradoresEncendido(env) ? await correrEtapa("borradores", () => enviarVencidos({ repo: borradores, enviar, hoy, siteUrl: env.SITE_URL ?? "", avisarPO, log: console.log, modo: modoBorradores(env), anotar: expedientes?.anotar /* REQ-11296 */ }, REMITENTE), errores) : null;
     // REQ-1568: lunes 9:00 de México, el resumen semanal (solo con el puente de avisos configurado).
     const resumen = esHoraResumen(hoy) && env.MILA_AVISOS_URL ? await correrEtapa("resumen", () => mandarResumen({ repo, avisar, destinos, hoy }), errores) : null;
     // REQ-1672: los cambios de tarifa confirmados cuya fecha ya llegó pasan al precio de la página.

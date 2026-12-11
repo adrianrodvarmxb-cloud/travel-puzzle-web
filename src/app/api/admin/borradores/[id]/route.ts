@@ -21,12 +21,12 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     if (!proveedoresEncendido(env) || !borradoresEncendido(env)) return NextResponse.json({ error: 'Bandeja apagada' }, { status: 409 });
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 });
-    const { borradores, enviar, avisarPO } = proveedoresDeps(env);
+    const { borradores, enviar, avisarPO, expedientes } = proveedoresDeps(env); // REQ-11296
     const hoy = new Date().toISOString();
     const { id } = await params;
-    const r = await accionDelPO(id, parsed.data, { repo: borradores, hoy });
+    const r = await accionDelPO(id, parsed.data, { repo: borradores, hoy, anotar: expedientes?.anotar });
     if (!r.ok) return NextResponse.json(r, { status: 409 });
     // REQ-10762: «Enviar ya» manda solo este borrador (en modo manual, nada más sale).
-    const salida = parsed.data.accion === 'enviar_ahora' ? await enviarVencidos({ repo: borradores, enviar, hoy, siteUrl: env.SITE_URL ?? '', avisarPO, log: console.log, modo: modoBorradores(env), soloId: id }, REMITENTE) : null;
+    const salida = parsed.data.accion === 'enviar_ahora' ? await enviarVencidos({ repo: borradores, enviar, hoy, siteUrl: env.SITE_URL ?? '', avisarPO, log: console.log, modo: modoBorradores(env), soloId: id, anotar: expedientes?.anotar }, REMITENTE) : null;
     return NextResponse.json({ ok: true, estado: r.borrador.estado, salida });
 }

@@ -6,6 +6,7 @@ import { rutaDocumento } from "./lib/documentos";
 import { tipoEntrante, direccionesRebotadas, autenticacionFallida, respondeA } from "./lib/clasificar";
 import { abiertas, proponerCierres, textoPropuestaCierre } from "./lib/preguntas"; // REQ-10811
 import type { ProveedorFila, ProveedoresRepo } from "./repository";
+import type { Anotar } from "./expediente"; // REQ-11296
 
 export interface CorreoEntrante {
   messageId: string; fecha: string; de: string; para: string[]; cc: string[]; asunto: string; texto: string;
@@ -19,6 +20,8 @@ export interface DepsEntrante {
   tarifa?: (p: ProveedorFila, m: { messageId: string; asunto: string; texto: string }) => Promise<unknown>;
   /** REQ-10811 (G3-A): avisa al PO qué preguntas parecen contestadas; opcional (DIP). Nunca cierra preguntas. */
   avisarPO?: (asunto: string, texto: string) => Promise<void>;
+  /** REQ-11296: agrega «correo recibido» a la bitácora del expediente en R2; opcional (DIP). Un fallo no tumba el registro. */
+  anotar?: Anotar;
 }
 
 export type ResultadoEntrante = { estado: "duplicado" | "sin_proveedor" | "nuestro" } | { estado: "sospechoso"; proveedorId: string }
@@ -78,6 +81,8 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
     } catch (e) { fallidos++; deps.log?.(`[proveedores] no se subió ${a.nombre}: ${(e as Error).message}`); }
   }
   if (recibidos.length !== (p.checklist ?? []).length) await deps.repo.marcarChecklist(id, recibidos, c.fecha);
+  // REQ-11296: el correo recibido queda en la bitácora del expediente (solo asunto y documentos; nunca el cuerpo).
+  await deps.anotar?.(id, { fecha: c.fecha, fuente: c.messageId, resumen: `Correo recibido: «${c.asunto}»${documentos ? `, ${documentos} documento(s)` : ""}` }).catch(() => false);
   // REQ-1672: un fallo aquí no tumba el registro del correo.
   if (deps.tarifa) await deps.tarifa(p, { messageId: c.messageId, asunto: c.asunto, texto: c.texto }).catch((e) => deps.log?.(`[tarifas] ${(e as Error).message}`));
   // REQ-10811 (plan REQ-3457, G3-A): con preguntas abiertas, Mila le propone al PO cuáles parecen contestadas. No cierra ninguna;

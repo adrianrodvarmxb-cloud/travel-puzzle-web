@@ -6,6 +6,7 @@ import { aplicarAccion, avisoInterno, clasificar, enlaceBorrador, type Accion, t
 import type { BorradoresRepo } from "./borrador-repo";
 import { avisoParaAprobar, buscarPorCodigo, codigoBorrador, leerComandoBorrador } from "./lib/aprobacion-whatsapp"; // REQ-11156
 import { revisarSeguimiento } from "./lib/metodo-seguimiento"; // REQ-11251
+import type { Anotar } from "./expediente"; // REQ-11296
 
 export interface DepsBorradores {
   repo: BorradoresRepo;
@@ -21,6 +22,8 @@ export interface DepsBorradores {
   modo?: ModoBorradores;
   /** REQ-10762: en modo manual, el único borrador que sale: el que el PO mandó con «Enviar ya». */
   soloId?: string;
+  /** REQ-11296: agrega a la bitácora del expediente en R2 lo enviado y lo cancelado; un fallo no detiene nada. */
+  anotar?: Anotar;
 }
 
 /** REQ-10693: deja el correo como borrador programado y le avisa al PO con el enlace. Nunca envía. */
@@ -49,6 +52,8 @@ export async function enviarVencidos(deps: DepsBorradores, remitente: string): P
       const mensajeId = await deps.enviar({ from: remitente, to: b.para, cc: b.cc, subject: b.asunto, text: b.texto, inReplyTo: b.inReplyTo ?? undefined, idempotencyKey: `borrador-${b.id}` }); // REQ-11053
       await deps.repo.guardar(b.id, { estado: "enviado", mensajeId, enviadoEn: deps.hoy, updatedAt: deps.hoy });
       r.enviados++;
+      // REQ-11296
+      await deps.anotar?.(b.proveedorId, { fecha: deps.hoy, fuente: `${codigoBorrador(b.id)} ${mensajeId}`, resumen: `${deps.soloId ? "Borrador aprobado por el PO y enviado" : "Borrador enviado a su hora"} (${b.tipo}): «${b.asunto}»` }).catch(() => false);
     } catch (e) {
       const nota = (e as Error).message.slice(0, 300);
       await deps.repo.guardar(b.id, { estado: "error", nota, updatedAt: deps.hoy });
@@ -60,12 +65,14 @@ export async function enviarVencidos(deps: DepsBorradores, remitente: string): P
 }
 
 /** REQ-10693: el PO cancela, edita o manda ya un borrador desde /admin/borradores. */
-export async function accionDelPO(id: string, a: Accion, deps: Pick<DepsBorradores, "repo" | "hoy">, quien?: string): Promise<{ ok: true; borrador: Borrador } | { ok: false; motivo: string }> {
+export async function accionDelPO(id: string, a: Accion, deps: Pick<DepsBorradores, "repo" | "hoy" | "anotar">, quien?: string): Promise<{ ok: true; borrador: Borrador } | { ok: false; motivo: string }> {
   const b = await deps.repo.porId(id);
   if (!b) return { ok: false, motivo: "no existe" };
   const r = aplicarAccion(b, a, deps.hoy, quien);
   if (!r.ok) return r;
   await deps.repo.guardar(id, r.cambios);
+  // REQ-11296: un borrador cancelado (recordatorio u otro) queda en la bitácora del expediente.
+  if (a.accion === "cancelar") await deps.anotar?.(b.proveedorId, { fecha: deps.hoy, fuente: codigoBorrador(b.id), resumen: `Borrador de ${b.tipo} cancelado por ${quien ?? "el PO"}: «${b.asunto}»` }).catch(() => false);
   return { ok: true, borrador: { ...b, ...r.cambios } };
 }
 

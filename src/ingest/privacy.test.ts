@@ -14,7 +14,10 @@ describe("REQ-747 ninguna ruta pública sirve el archivo crudo (raw/ ni source/)
     const users = files.filter((f) => !f.startsWith("src/ingest/") && /RAW_ARCHIVE\b|ingest\/deps/.test(readFileSync(f, "utf8")));
     // REQ-10763 (REQ-10761, firma del PO 17-11-2026): el sync de Big Bus por OCTO también archiva (solo escritura, desde
     // su cron con CRON_SECRET); `src/octo/sync-deps.ts` arma sus dependencias con `ingest/deps` y solo ese cron lo importa.
-    expect(users.sort()).toEqual(["src/app/api/cron/sync-tours/route.ts", "src/octo/sync-deps.ts"]);
+    // REQ-11296 (PO, 11-12-2026): los expedientes de proveedor viven en el mismo bucket privado, solo bajo
+    // `proveedores/expedientes/`; `src/proveedores/expediente-r2.ts` es el único que lo toma y rechaza cualquier otra clave
+    // (lo prueba `src/proveedores/expediente.test.ts`). Ninguna página ni API pública lo usa.
+    expect(users.sort()).toEqual(["src/app/api/cron/sync-tours/route.ts", "src/octo/sync-deps.ts", "src/proveedores/expediente-r2.ts"]);
     expect(readFileSync("src/app/api/cron/bigbus-sync/route.ts", "utf8")).toMatch(/cronAutorizado\(.*process\.env\.CRON_SECRET\)/); // REQ-11024: sigue protegido por CRON_SECRET, ahora en tiempo constante
     // Dentro de src/ingest, solo deps.ts toma el binding del entorno.
     const binders = walk("src/ingest").filter((f) => !f.endsWith(".test.ts") && /getCloudflareContext/.test(readFileSync(f, "utf8")));
