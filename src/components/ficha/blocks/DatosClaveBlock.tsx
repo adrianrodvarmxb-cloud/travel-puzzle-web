@@ -28,7 +28,7 @@ export function DatosClaveBlock({ rows }: { rows: KeyFactRow[] }) {
                 // del <dt> en posición absoluta, así se ve igual que antes (20 px + 8 px de separación = pl-7).
                 <div key={r.id} data-dato={r.id} className="relative min-w-0 pl-7">
                     <dt className="font-data text-[11px] uppercase tracking-[0.15em] text-[#A9B6D6]">
-                        <svg data-icono={r.id} aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="absolute left-0 top-0.5 shrink-0 text-[#7CC4FF]">
+                        <svg data-icono={r.id} aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="absolute left-0 top-0.5 text-[#7CC4FF]">
                             {ICON[r.id]}
                         </svg>
                         {r.label}
