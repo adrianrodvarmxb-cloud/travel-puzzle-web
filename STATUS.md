@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 23:20 CDMX: frente #1155 «Mila lee Gmail de proveedores». **REQ-11295:** Mila lee en Gmail (travelpuzzlemexico@gmail.com) los hilos con proveedores de adrianrodvar@, claulet@ y comercial@ y los guarda en `ProveedorMensaje` como si hubieran llegado a comercial@ (marca «[gmail]»), con sus documentos en cPanel. Apagada hasta que el PO cargue el secreto `GMAIL_TP_OAUTH` (guía `docs/runbook/gmail-mila.md`).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11295 | Mila lee los hilos de proveedores en Gmail (solo lectura) antes de la revisión diaria | NUEVO (PO 11-12) | `src/proveedores/lib/gmail.ts`, `src/proveedores/gmail.ts`, `src/proveedores/entrante.ts`, `src/proveedores/repository.ts`, `src/proveedores/deps.ts`, `src/app/api/cron/proveedores/route.ts`, `docs/runbook/gmail-mila.md` | `src/proveedores/lib/gmail.test.ts`, `src/proveedores/gmail.test.ts` | CUMPLIDO en código (apagado; falta el secreto del PO) |
+
 Actualizado: 11 dic 2026, 06:50 UTC (00:50 CDMX): hilo «Habilitar publicación automática en LinkedIn». **REQ-11217:** LinkedIn puede publicar en el perfil personal del PO (producto «Share on LinkedIn», `w_member_social`) cuando no hay `LINKEDIN_ORG_ID`; el autor sale de `/v2/userinfo` o, sin OpenID, de `/v2/me` (`r_basicprofile`). Aviso en el issue «Redes del día» desde el día 50 del token (`LINKEDIN_TOKEN_FECHA`). `SOCIAL_LINKEDIN_ENABLED` sigue en "false": falta el token del PO y su OK.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

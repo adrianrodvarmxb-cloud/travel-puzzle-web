@@ -1,7 +1,10 @@
 // I/O · arma las dependencias reales (D1, Resend y cPanel) desde el entorno. Solo lo usan las rutas.
 import { getPrisma } from "@/lib/prisma";
 import { sendEmail } from "@/notifications/resend";
-import { createProveedoresRepo, dbDePrisma } from "./repository";
+import { createGmailLecturaRepo, createProveedoresRepo, dbDePrisma } from "./repository";
+import { leerCredencial } from "./lib/gmail"; // REQ-11295
+import type { DepsGmail } from "./gmail";
+import { revisarTarifa } from "./tarifa";
 import { subirDocumento } from "./cpanel";
 import { COPIAS, REMITENTE, type Correo } from "./lib/correo";
 import { createBorradoresRepo } from "./borrador-repo";
@@ -53,6 +56,18 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   // REQ-11251: en modo «whatsapp», cada correo lleva la firma del método de Adri (él o Claudia, según el proveedor).
   const firma = modoBorradores(env) === "whatsapp" ? firmaSeguimiento : undefined;
   return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma };
+}
+
+/** REQ-11295: dependencias de la lectura de Gmail. Un solo secreto, `GMAIL_TP_OAUTH` (JSON {client_id, client_secret,
+ * refresh_token}), que carga el PO en Cloudflare; sin él, `credencial` es null y la lectura no hace nada. Sin variables nuevas
+ * en wrangler.jsonc (tope de 128). */
+export function gmailDeps(env: Record<string, string | undefined>, hoy = new Date().toISOString()): DepsGmail {
+  const base = proveedoresDeps(env);
+  return {
+    credencial: leerCredencial(env.GMAIL_TP_OAUTH), fetch: (i, init) => fetch(i, init), repo: base.repo,
+    lectura: createGmailLecturaRepo(dbDePrisma(getPrisma() as never)), subir: base.subir, hoy, log: console.log,
+    tarifa: (p, msg) => revisarTarifa(p, msg, tarifaDeps(env, hoy)), avisarPO: base.avisarPO, // igual que /api/proveedores/correo
+  };
 }
 
 /** REQ-10693: la bandeja de borradores programados; exige la migración 0034 aplicada. */
