@@ -17,7 +17,7 @@ export function ReviewCard({ review, language }: { review: ReviewView; language:
   return (
     <Card className="h-full">
       <CardContent className="p-5 flex flex-col gap-2 h-full">
-        <div className="flex items-center gap-1" aria-label={`${review.rate} / 5`}>
+        <div className="flex items-center gap-1" role="img" aria-label={`${review.rate} / 5`} /* REQ-10641: aria-label solo vale con rol */>
           {Array.from({ length: 5 }, (_, i) => (
             <StarIcon
               key={i}
