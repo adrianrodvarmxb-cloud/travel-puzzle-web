@@ -7,6 +7,7 @@
  * (INC-001). Qué bloque sale lo decide `blocksFor` (REQ-10780); aquí solo se arma lo que cada bloque pinta.
  * Un bloque cuya vista queda en null igual recibe sus props: el componente ya devuelve vacío sin «N/D».
  */
+import { OPERATOR_AT_END } from "./operator"; // REQ-11189
 import { bookingSteps } from "@/trips/lib/booking-steps";
 import type { TransferCardView } from "@/trips/lib/transfer-card";
 import { blocksFor, FREETOUR_PROVIDER, type BlockContext, type BlockId } from "./blocks";
@@ -165,7 +166,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
       text: { heading: conditionsText("condiciones", lang), cancellation: conditionsText("cancelacion", lang) },
     },
     // REQ-11073 (pedido de ficha F1): con la cancelación ya en Condiciones, su nota no se repite aquí.
-    "informacion-importante": { view: importantInfoView(f.notes, f.operator, lang, { cancellationShown: conditions.cancellation !== null }), heading: conditionsText("informacion", lang) },
+    "informacion-importante": { view: importantInfoView(f.notes, OPERATOR_AT_END ? null : f.operator /* REQ-11189: va al pie */, lang, { cancellationShown: conditions.cancellation !== null }), heading: conditionsText("informacion", lang) },
     preguntas: { view: faqBlockView(f) },
     mila: { view: milaBlockView(f, i.whatsapp, i.prefill) },
     resenas: { view: reviewsBlockView(f, i.reviews.items, i.reviews.total), language: lang },
