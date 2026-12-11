@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 22:55 UTC (16:55 CDMX): agente «rendimiento» (Opus). **REQ-11013:** evidencia en producción (srcset 320/480/640 con `sizes` y medidas; 0 `<img>` sin medidas en /tours) y prueba nueva de que las 8 tarjetas usan `CardImage` (`perf/lib/card-image-uso.test.ts`, 9 verdes). Falta solo el OK visual del PO.
+
 Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación diaria de guías, blog y redes». **REQ-11232:** reintentos pasajeros dentro de guías y blog (humo completo, suite, merge 405, deploy) y «Guardia de publicación diaria» en GitHub Actions con reserva de contenido en la rama `reserva/contenido`.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -156,7 +158,7 @@ Actualizado: 5 dic 2026, 20:40 UTC (14:40 CDMX): sesión viva (Opus). **Cierre d
 | REQ-11075 | Cuenta obligatoria para reservar en línea | NUEVO | `src/accounts/*`, 4 rutas, 4 formularios | `booking-identity.test.ts`, `LoginToBook.test.ts`, `booking-login-wiring.test.ts` | CUMPLIDO |
 | REQ-11017 | Banner de cookies compacto: franja abajo en celular, 360 px abajo a la derecha en escritorio, pintado cuando el navegador queda libre | NUEVO | `src/legal/lib/cookies-banner-layout.ts`, `src/components/legal/CookiesBanner.tsx` | `legal/lib/cookies-banner-layout.test.ts` | EN CURSO |
 | REQ-11060 | Logo animado en video de 32 KB (antes WebP de 183 KB), cuadro fijo primero y video cuando el navegador queda libre | NUEVO | `src/components/layout/Logo.tsx`, `src/perf/lib/logo.ts`, `public/brand/logo-animado-128.mp4`, `public/brand/logo-tp-128.webp` | `perf/lib/logo.test.ts` | EN CURSO |
-| REQ-11013 | `CardImage` común con srcset 320/480/640, sizes y medidas en las 8 tarjetas | NUEVO | `src/components/ui/CardImage.tsx`, `src/perf/lib/card-image.ts` y 8 tarjetas | `perf/lib/card-image.test.ts` | EN CURSO |
+| REQ-11013 | `CardImage` común con srcset 320/480/640, sizes y medidas en las 8 tarjetas | NUEVO | `src/components/ui/CardImage.tsx`, `src/perf/lib/card-image.ts` y 8 tarjetas | `perf/lib/card-image.test.ts`, `perf/lib/card-image-uso.test.ts` | EN CURSO (en producción y medido 11-12; falta OK visual del PO) |
 | REQ-11121 | Alerta al 50 % de lo incluido de KV (lecturas o escrituras del mes) en el chequeo horario de la cuenta | NUEVO | `src/ops/lib/salud-cuenta.ts`, `src/scripts/salud-cuenta.ts` | `ops/lib/salud-cuenta.test.ts` | CUMPLIDO |
 | REQ-11123 | Revisar y cargar las preguntas abiertas de los proveedores publicados (cita REQ-10813 y REQ-10850): quitar lo contestado con fuente, reformular lo abierto, cargar solo lo que pasa el candado | NUEVO | `src/proveedores/lib/preguntas-carga.ts` | `proveedores/lib/preguntas-carga.test.ts` | CUMPLIDO (11 preguntas cargadas en 5 proveedores; Destino Colombia fuera) |
 | REQ-11128 | Destino Colombia: abrir los 21 enlaces del boletín del 23 nov, completar su revisión y cargar sus preguntas (cita REQ-11123) | NUEVO | `src/proveedores/lib/preguntas-carga.ts` | `proveedores/lib/preguntas-carga.test.ts` | CUMPLIDO (PR #954; 2 preguntas cargadas en D1 y verificadas) |
