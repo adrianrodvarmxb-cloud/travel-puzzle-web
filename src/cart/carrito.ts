@@ -10,7 +10,8 @@ import type { PanelPlan } from "@/ficha/lib/panel-plan";
 
 export interface CarritoDeps {
   enabled: boolean;
-  repo: { load(id: string, ownerHash: string): Promise<ServerCart | null>; save(cart: ServerCart, now: string): Promise<void> };
+  /** `save` es escritura condicionada: false = otra petición cambió el carrito desde la lectura (se relee y reintenta). */
+  repo: { load(id: string, ownerHash: string): Promise<ServerCart | null>; save(cart: ServerCart, now: string): Promise<boolean> };
   /** Ficha publicada y su plan de panel (mismas banderas que la página); null si no existe o no se arma. */
   ficha(source: FichaSource, slug: string, lang: "es" | "en"): Promise<{ ficha: FichaModel; plan: PanelPlan } | null>;
   /** `Proveedor.id` del directorio para una agencia de carga manual; null si no hay. */
@@ -21,6 +22,10 @@ export interface CarritoDeps {
   now(): Date;
   secureCookie?: boolean;
 }
+
+/** Intentos de escritura ante dos peticiones a la vez antes de pedir que se reintente (REQ-11163). */
+export const SAVE_ATTEMPTS = 3;
+const BUSY = { status: 409, body: { ok: false, error: "Tu carrito se está actualizando; intenta de nuevo." } } as const;
 
 export interface CarritoResponse { status: number; body: unknown; setCookie?: string }
 
@@ -74,9 +79,14 @@ export async function postCarrito(deps: CarritoDeps, cookie: string | null, raw:
     setCookie = cartCookieHeader(id, secret, deps.secureCookie !== false);
   }
   try {
-    const next = addLine(o.cart!, input, piece, now.toISOString());
-    await deps.repo.save(next, now.toISOString());
-    return { status: 200, body: view(next), setCookie };
+    let cart: ServerCart | null = o.cart;
+    for (let i = 0; i < SAVE_ATTEMPTS && cart; i++) {
+      const next = addLine(cart, input, piece, now.toISOString());
+      if (await deps.repo.save(next, now.toISOString())) return { status: 200, body: view(next), setCookie };
+      // Otra petición escribió primero: se relee el carrito y se vuelve a aplicar la pieza sobre lo nuevo.
+      cart = await deps.repo.load(o.id, o.hash);
+    }
+    return BUSY;
   } catch (e) {
     if (e instanceof ServerCartError) return { status: 409, body: { ok: false, error: e.message } };
     throw e;
@@ -90,8 +100,13 @@ export async function deleteCarritoLine(deps: CarritoDeps, cookie: string | null
   const ref = typeof b.ref === "string" ? b.ref.trim().toLowerCase() : "";
   const date = typeof b.date === "string" ? b.date : "";
   const o = await owned(deps, cookie);
-  if (!o?.cart) return { status: 200, body: view(null) };
-  const next = removeLine(o.cart, ref, date);
-  if (next.lines.length !== o.cart.lines.length) await deps.repo.save(next, deps.now().toISOString());
-  return { status: 200, body: view(next) };
+  let cart = o?.cart ?? null;
+  for (let i = 0; i < SAVE_ATTEMPTS; i++) {
+    if (!o || !cart) return { status: 200, body: view(null) };
+    const next = removeLine(cart, ref, date);
+    if (next.lines.length === cart.lines.length) return { status: 200, body: view(next) };
+    if (await deps.repo.save(next, deps.now().toISOString())) return { status: 200, body: view(next) };
+    cart = await deps.repo.load(o.id, o.hash);
+  }
+  return BUSY;
 }

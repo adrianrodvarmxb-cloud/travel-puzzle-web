@@ -16,7 +16,13 @@ function deps(over: Partial<CarritoDeps> = {}, fichas: Record<string, FichaModel
     enabled: true,
     repo: {
       load: async (id, h) => { const c = store.get(id); return c && c.ownerHash === h ? c : null; },
-      save: async (c) => { const prev = store.get(c.id); if (!prev || prev.ownerHash === c.ownerHash) store.set(c.id, c); },
+      // Igual que el repositorio de D1: nuevo = solo si no existe; leído = solo si sus líneas no cambiaron.
+      save: async (c) => {
+        const prev = store.get(c.id);
+        const ok = c.version === undefined ? !prev : !!prev && prev.ownerHash === c.ownerHash && JSON.stringify(prev.lines) === c.version;
+        if (ok) store.set(c.id, { ...c, version: JSON.stringify(c.lines) });
+        return ok;
+      },
     },
     ficha: async (_s, slug) => (fichas[slug] ? { ficha: fichas[slug], plan } : null),
     proveedorDeAgencia: async (a) => (a === "ag-ext" ? "extime-travel" : null),
@@ -80,5 +86,33 @@ describe("REQ-11163: ruta del carrito en servidor", () => {
     expect(store.get(ID)!.lines).toHaveLength(1);
     await deleteCarritoLine(d, c, { ref: "ejemplo-1", date: "2027-01-15" });
     expect(store.get(ID)!.lines).toHaveLength(0);
+  });
+
+  it("REQ-11163: dos agregados a la vez: el que pierde relee y reintenta, y el carrito conserva las dos piezas", async () => {
+    const { d, store } = deps({}, { "tour-ejemplo": tour });
+    const cookie = cookieOf((await postCarrito(d, null, add)).setCookie);
+    const save = d.repo.save;
+    let carrera = true;
+    d.repo.save = async (c) => {
+      if (carrera) { // otra pestaña escribe justo entre la lectura y la escritura de esta petición
+        carrera = false;
+        const prev = store.get(ID)!;
+        const lines = [...prev.lines, { ...prev.lines[0], date: "2027-01-20" }];
+        store.set(ID, { ...prev, lines, version: JSON.stringify(lines) });
+      }
+      return save(c, "t");
+    };
+    const r = await postCarrito(d, cookie, { ...add, date: "2027-01-25" });
+    expect(r.status).toBe(200);
+    expect(store.get(ID)!.lines).toHaveLength(3);
+  });
+  it("REQ-11163: si la carrera no se resuelve en 3 intentos responde 409 sin perder lo guardado", async () => {
+    const { d, store } = deps({}, { "tour-ejemplo": tour });
+    const cookie = cookieOf((await postCarrito(d, null, add)).setCookie);
+    d.repo.save = async () => false;
+    const r = await postCarrito(d, cookie, { ...add, date: "2027-01-20" });
+    expect(r.status).toBe(409);
+    expect(store.get(ID)!.lines).toHaveLength(1);
+    expect((await deleteCarritoLine(d, cookie, { ref: add.ref, date: add.date })).status).toBe(409);
   });
 });

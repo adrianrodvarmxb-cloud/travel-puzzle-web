@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 14:45 UTC (08:45 CDMX): constructora (Fable). **REQ-11163 (ola 10), escritura condicionada del carrito en servidor:** dos peticiones a la vez ya no se pisan (`src/cart/repository.ts`, `src/cart/carrito.ts`, adaptador D1 de la ruta con `meta.changes`). La 0038 ya está en D1 (corrida 48761948127). Requisito previo para encender CART_ADD_ENABLED.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11163 | Carrito en servidor: escritura condicionada contra carreras | NUEVO | `src/cart/repository.ts`, `src/cart/carrito.ts`, `src/app/api/arma-tu-viaje/carrito/route.ts` | `src/cart/repository.test.ts`, `src/cart/carrito.test.ts` | EN CURSO (falta `onAdd` en ficha y lista por día) |
+
 Actualizado: 11 dic 2026, 02:50 UTC (10 dic 20:50 CDMX): constructora (Fable). **Ola 10, REQ-11163 PR 3 de 4:** ruta `/api/arma-tu-viaje/carrito` (GET/POST/DELETE) con cookie del dueño `tp_carrito` (HttpOnly; en base solo la huella SHA-256), precio puesto por el servidor desde la ficha publicada (`src/cart/lib/priced-piece.ts`), proveedor del directorio (agencia → `Proveedor.id`, Extime no combinable), tras CART_ADD_ENABLED (apagada = 404, no toca la base). Falta el `onAdd` de la ficha y la lista por día (PR 4). Matriz: | REQ-11163 | carrito en servidor: ruta y cookie | NUEVO | `src/cart/carrito.ts`, `src/cart/lib/priced-piece.ts`, `src/app/api/arma-tu-viaje/carrito/route.ts` | `cart/carrito.test.ts`, `cart/lib/priced-piece.test.ts` | EN CURSO |
 Actualizado: 11 dic 2026, 06:40 UTC (11 dic 00:40 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11212/11213/11214:** regla del PO para todos los proveedores: no se devuelve dinero de reembolso hasta que el proveedor lo devuelva, y solo lo que devuelva. Mila cancela según los términos y pide la devolución; el PO anota en el gestor qué pasa con el dinero del proveedor y reembolsa solo lo devuelto; Mila ve la etapa del dinero de cada reserva.
 
