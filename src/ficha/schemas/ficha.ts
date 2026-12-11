@@ -69,6 +69,7 @@ export const fichaSchema = z.object({
   requirements: z.array(z.string().min(1)),
   cancellation: z.object({ hours: z.number().positive().nullable(), text: z.string().nullable() }).nullable(),
   notes: z.array(z.string().min(1)),
+  endPoint: z.object({ text: z.string().min(1), lat: z.number().nullable(), lng: z.number().nullable() }).nullable().optional(), // REQ-10901
   operator: z.string().nullable(),
   booking: z.object({ mode: z.enum(["calendar", "purchase", "request", "advisor"]), chargedBy: z.enum(["travelpuzzle", "provider", "none"]), leadHours: z.number().nonnegative().nullable() }),
 }) satisfies z.ZodType<FichaModel>;

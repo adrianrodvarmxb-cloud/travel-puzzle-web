@@ -179,6 +179,8 @@ export interface FichaModel {
   cancellation: FichaCancellation | null;
   // 15 Información importante
   notes: string[];
+  /** REQ-10901 (bloque 11): dónde termina el servicio, ya en el idioma; coordenadas solo si el proveedor las da. null = no lo dice. */
+  endPoint?: { text: string; lat: number | null; lng: number | null } | null;
   /** Línea «Opera en destino: …» (decisión 38); null si no se muestra. */
   operator: string | null;
   // Panel
