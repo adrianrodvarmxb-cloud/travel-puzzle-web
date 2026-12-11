@@ -36,8 +36,9 @@ describe("REQ-1329: Free Puzzle en inglés", () => {
     const paid = fichaJsonLd({ ...base, free: false, price: 20, provider: "propios" }) as Record<string, unknown>;
     expect(paid.category).toBeUndefined();
   });
-  it("REQ-1329: las fichas de FREETOUR siguen en noindex (D30)", () => {
-    expect(indexableProvider("freetour")).toBe(false);
+  // REQ-11197 reemplaza a D30: con el permiso escrito de FREETOUR (7-12-2026) y la decisión del PO (10-12-2026), se indexan.
+  it("REQ-11197: las fichas de FREETOUR ya son indexables (antes noindex por D30)", () => {
+    expect(indexableProvider("freetour")).toBe(true);
   });
 });
 

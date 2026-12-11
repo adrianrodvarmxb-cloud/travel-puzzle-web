@@ -91,12 +91,21 @@ describe("REQ-570 / REQ-581: el interruptor decide el contenido nuevo", () => {
     expect(n.keywords).toBe("Visita guiada, Privado, En español");
     expect(n.touristType).toBeUndefined();
   });
-  it("REQ-570: FREETOUR solo lleva lo que ya se ve (sin descripción, tipo ni keywords)", () => {
+  // REQ-11197 reemplaza a REQ-570 para FREETOUR (permiso escrito del 7-12-2026 y decisión del PO del 10-12-2026).
+  it("REQ-11197: FREETOUR lleva descripción, tipo y keywords como los demás proveedores", () => {
     const n = fichaJsonLd({ ...base, provider: "freetour" });
-    expect(n.description).toBeUndefined();
-    expect(n.keywords).toBeUndefined();
-    expect((n.additionalProperty as { name: string }[]).map((p) => p.name)).not.toContain("Tipo de experiencia");
+    expect(n.description).toBe(base.description);
+    expect(n.keywords).toBe("Visita guiada, Privado, En español");
+    expect((n.additionalProperty as { name: string }[]).map((p) => p.name)).toContain("Tipo de experiencia");
     expect(n.offers).toBeDefined();
+  });
+  it("REQ-11197: el marcado nunca nombra a FREETOUR aunque el texto del proveedor lo traiga (D31, C3)", () => {
+    const n = fichaJsonLd({ ...base, provider: "freetour", name: "Free tour Louvre (FREETOUR.com)", operator: "FREETOUR.com", description: "Recorre el museo con un guía. Reserva en www.freetour.com y deja tu propina.", tipo: "Freetour", etiquetas: ["Freetours", "Privado"] });
+    const json = JSON.stringify(n);
+    expect(json).not.toMatch(/freetour/i);
+    expect(n.name).toBe("Free tour Louvre");
+    expect(n.description).toBe("Recorre el museo con un guía.");
+    expect(n.category).toBeUndefined();
   });
 });
 
@@ -121,8 +130,10 @@ describe("REQ-577: «En breve» (respuesta primero)", () => {
     expect(t).not.toContain("Duración");
     expect(t).not.toContain("Idiomas");
   });
-  it("REQ-570: FREETOUR no lleva «En breve»", () => {
-    expect(enBreve({ ...base, provider: "freetour" })).toBeNull();
+  it("REQ-11197: FREETOUR lleva «En breve» (antes REQ-570 lo quitaba) y nunca la nombra", () => {
+    expect(enBreve({ ...base, provider: "freetour" })).toMatch(/^Visita guiada en París, Francia\./);
+    const t = enBreve({ ...base, provider: "freetour", operator: "FREETOUR.com", tipo: "", includes: ["Guía local", "Mapa de freetour.com"], description: "Reserva en FREETOUR.com. Recorre el museo." })!;
+    expect(t).not.toMatch(/freetour/i);
   });
 });
 

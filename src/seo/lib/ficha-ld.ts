@@ -19,6 +19,7 @@ import { cardProvider } from "@/tours/lib/experience-card";
 import { guideLanguageName } from "@/tours/lib/filters-copy";
 import { indexableEnrichment } from "./enrichment";
 import { languageCode } from "@/departures/lib/language";
+import { scrubDescription, scrubList, scrubName } from "@/tours/lib/provider-text";
 
 const CTX = "https://schema.org";
 const ISO_4217 = /^[A-Z]{3}$/;
@@ -68,6 +69,28 @@ const COPY = {
   en: { duration: "Duration", languages: "Guide languages", cancellation: "Cancellation", tipo: "Experience type", experience: "Experience", in: "in", price: "Price", free: "free", operatedBy: "Operated by", bookWith: "and booked with Travel Puzzle", includes: "Includes", and: "and", andI: "and" },
 };
 const copy = (lang: string) => (lang === "es" ? COPY.es : COPY.en);
+
+/**
+ * REQ-11197: última defensa de D31/C3 ahora que FREETOUR se enriquece e indexa. Ningún texto del marcado ni de «En
+ * breve» nombra a FREETOUR, aunque el dato del proveedor lo traiga (el operador ya lo quita `cardProvider`). Mismo
+ * detector que la ficha (REQ-1240…1242); «free tour» genérico se queda. Aplica a todos los proveedores (REQ-10709).
+ */
+// REQ-11197
+function sinMarca(i: FichaInput): FichaInput {
+  const mp = i.meetingPoint ? { ...i.meetingPoint, name: scrubName(i.meetingPoint.name), address: scrubName(i.meetingPoint.address) || null } : i.meetingPoint;
+  return {
+    ...i,
+    name: scrubName(i.name),
+    description: scrubDescription(i.description),
+    tipo: scrubName(i.tipo) || null,
+    etiquetas: scrubList(i.etiquetas),
+    includes: scrubList(i.includes),
+    itinerary: i.itinerary ? scrubList(i.itinerary) : i.itinerary,
+    cancellation: scrubDescription(i.cancellation),
+    place: scrubName(i.place) || null,
+    meetingPoint: mp,
+  };
+}
 const clean = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
 const prop = (name: string, value: string) => ({ "@type": "PropertyValue", name, value });
 
@@ -117,7 +140,8 @@ export function nextAvailability(dates: unknown, today: string): "InStock" | nul
 }
 
 // REQ-571 REQ-572 REQ-573 REQ-574 REQ-570 REQ-581 REQ-820 REQ-823
-export function fichaJsonLd(i: FichaInput): Record<string, unknown> {
+export function fichaJsonLd(input: FichaInput): Record<string, unknown> {
+  const i = sinMarca(input); // REQ-11197
   const c = copy(i.lang);
   const rich = indexableEnrichment(i.provider);
   const operator = cardProvider(i.operator);
@@ -164,8 +188,9 @@ const words = (s: string) => (s.trim() ? s.trim().split(/\s+/).length : 0);
 const MAX_WORDS = 80;
 
 // REQ-577: «En breve» bajo el H1. Solo con enriquecimiento (REQ-570). Nada inventado: cada frase sale de un dato.
-export function enBreve(i: FichaInput): string | null {
-  if (!indexableEnrichment(i.provider)) return null;
+export function enBreve(input: FichaInput): string | null {
+  if (!indexableEnrichment(input.provider)) return null;
+  const i = sinMarca(input); // REQ-11197
   const c = copy(i.lang);
   const operator = cardProvider(i.operator);
   const tipo = clean(i.tipo);

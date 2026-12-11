@@ -31,6 +31,11 @@ describe("REQ-092: qué URL revisa el middleware (solo con la bandera encendida)
     expect(plan("/sitemap-tours-pe.xml")).toEqual({ kind: "sitemap-tours", pais: "pe" });
     expect(plan("/sitemap-tours-.xml")).toBeNull();
   });
+  it("REQ-11198: las partes de un sitemap dividido (sitemap-tours-{pais}-{n}.xml)", () => {
+    expect(plan("/sitemap-tours-es-2.xml")).toEqual({ kind: "sitemap-tours", pais: "es-2" });
+    expect(plan("/sitemap-tours-es-x.xml")).toBeNull();
+    expect(plan("/sitemap-tours-es-.xml")).toBeNull();
+  });
 
   it("REQ-092: lo demás no se toca", () => {
     for (const p of ["/", "/tours/", "/destinos", "/la-primera-pieza", "/api/tours", "/tours/a/b"]) expect(plan(p)).toBeNull();

@@ -8,5 +8,5 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(_req: Request, { params }: { params: Promise<{ pais: string }> }) {
     const { pais } = await params;
-    return /^[a-z0-9]+$/.test(pais) ? sitemapResponse(`sitemap-tours-${pais}.xml`) : new Response('Not found', { status: 404 });
+    return /^[a-z0-9]+(?:-[0-9]+)?$/.test(pais) /* REQ-11198: partes -2, -3… */ ? sitemapResponse(`sitemap-tours-${pais}.xml`) : new Response('Not found', { status: 404 });
 }

@@ -55,10 +55,10 @@ describe("árbol por idioma", () => {
 });
 
 describe("REQ-1205: hreflang y sitemaps por idioma con la misma regla", () => {
-  it("REQ-1205: una ciudad indexada solo por su guía (español) no se indexa en inglés; con 3 tours indexables sí", () => {
+  it("REQ-1205: una ciudad indexada solo por su guía (español) no se indexa en inglés; con 3 tours indexables sí (REQ-11197: los de FREETOUR cuentan)", () => {
     const W = Array.from({ length: 300 }, (_, i) => `w${i}`).join(" ");
     const base = { countries: [{ id: 1, code: "mx", iso2: "MX", translations: { es: "México", en: "Mexico" } }], trips: [], now: new Date("2026-11-07T12:00:00Z") };
-    const g = destinationTree({ ...base, cities: [{ id: 41, countryId: 1, translations: { es: "Guía" }, slug: "guia", guide: W, guideUpdatedAt: null, indexableSince: null, failingSince: null }], tours: [1, 2, 3, 4].map((i) => tour(41, 1, { slug: `g-${i}`, providerId: "freetour" })) });
+    const g = destinationTree({ ...base, cities: [{ id: 41, countryId: 1, translations: { es: "Guía" }, slug: "guia", guide: W, guideUpdatedAt: null, indexableSince: null, failingSince: null }], tours: [1, 2].map((i) => tour(41, 1, { slug: `g-${i}`, providerId: "freetour" })) });
     const c = findCity(g, "mx", "guia")!;
     expect(cityLangs(c.city, c.country)).toEqual(["es"]);
     const o = destinationTree({ ...base, cities: [{ id: 42, countryId: 1, translations: { es: "Otro" }, slug: "otro", guide: null, guideUpdatedAt: null, indexableSince: null, failingSince: null }], tours: [1, 2, 3].map((i) => tour(42, 1, { slug: `o-${i}`, providerId: "bemyguest" })) });

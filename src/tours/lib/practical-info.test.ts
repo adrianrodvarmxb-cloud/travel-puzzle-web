@@ -150,9 +150,10 @@ describe("REQ-10539: idiomas del guía en la franja", () => {
     expect(fact(practicalInfo(fila(), { lang: "en", tr }), "idioma-guia")?.value).toBe("Spanish, English");
   });
 
-  it("REQ-10539: sin idiomas no hay casilla; en FREETOUR (sin enriquecimiento) va solo en el cliente, como REQ-588", () => {
+  // REQ-11197 reemplaza aquí a REQ-588 para FREETOUR: con enriquecimiento, el idioma del guía sale del servidor.
+  it("REQ-10539 / REQ-11197: sin idiomas no hay casilla; en FREETOUR (ya con enriquecimiento) va en el HTML del servidor", () => {
     expect(fact(practicalInfo(vacia, opts), "idioma-guia")).toBeUndefined();
-    expect(fact(practicalInfo(fila({ providerId: "freetour", guideLanguages: '["en","sp"]' }), opts), "idioma-guia")).toMatchObject({ value: "Inglés, Español", clientOnly: true });
+    expect(fact(practicalInfo(fila({ providerId: "freetour", guideLanguages: '["en","sp"]' }), opts), "idioma-guia")).toMatchObject({ value: "Inglés, Español", clientOnly: false });
   });
 });
 

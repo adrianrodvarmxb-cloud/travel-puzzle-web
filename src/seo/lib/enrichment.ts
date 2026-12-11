@@ -7,7 +7,9 @@
  * - Cualquier otro proveedor (viajes propios, agencias, proveedores nuevos): true.
  * Para apagar a un proveedor nuevo basta con agregarlo aquí en false.
  */
-export const PROVIDER_ENRICHMENT: Readonly<Record<string, boolean>> = Object.freeze({ freetour: false });
+// REQ-11197: FREETOUR autorizó por escrito (Elías, soporte, 7-12-2026, msg 1a2504d2a6d4f927) y el PO decidió indexar
+// «Sí, como los referentes» (10-12-2026 18:55 CDMX). Para regresar: volver a `freetour: false` (un PR).
+export const PROVIDER_ENRICHMENT: Readonly<Record<string, boolean>> = Object.freeze({ freetour: true });
 
 // REQ-570
 export function indexableEnrichment(provider: string | null | undefined): boolean {
@@ -24,7 +26,8 @@ export function indexableEnrichment(provider: string | null | undefined): boolea
  * REQ-1200…1205: la misma tabla decide qué tours cuentan para indexar una ciudad (y en cascada su país, sitemaps,
  * hreflang e IndexNow). Quitar `freetour: false` revierte todo en un solo cambio.
  */
-export const PROVIDER_INDEXABLE: Readonly<Record<string, boolean>> = Object.freeze({ freetour: false });
+// REQ-11197: mismo permiso y misma decisión; FREETOUR se indexa, entra a los sitemaps y cuenta para indexar su ciudad.
+export const PROVIDER_INDEXABLE: Readonly<Record<string, boolean>> = Object.freeze({ freetour: true });
 
 // REQ-830
 export function indexableProvider(provider: string | null | undefined): boolean {
