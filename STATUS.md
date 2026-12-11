@@ -4,7 +4,7 @@ Actualizado: 11 dic 2026, 01:40 UTC (10 dic 19:40 CDMX): hilo «Poner a Mila a a
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11205 | FREETOUR para Mila encendido | NUEVO | `wrangler.jsonc`, `docs/freetour/autorizaciones.md` | `src/agente/freetour-chatbot-on.test.ts`, `flag-ficha-unica-freetour-*.test.ts` | EN CURSO |
+| REQ-11205 | FREETOUR para Mila encendido | NUEVO | `wrangler.jsonc`, `docs/freetour/autorizaciones.md` | `src/agente/freetour-chatbot-on.test.ts`, `flag-ficha-unica-freetour-*.test.ts` | CUMPLIDO |
 
 Actualizado: 10 dic 2026, 21:20 UTC (15:20 CDMX): hilo «Poner a Mila a atender al cien». **REQ-11179:** FREETOUR conectado a la ventana del agente (proveedores, buscar, detalle y vista de Mila) tras `FREETOUR_CHATBOT_ENABLED` (sigue "false"; enciende el PO). Frente #1027.
 
