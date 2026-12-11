@@ -124,6 +124,7 @@ describe("la solicitud sale como Adri escribe a cada proveedor (REQ-11290)", () 
   it("REQ-11290: los números del viajero (pasaporte, cédula, teléfono) y los enlaces no bloquean; un monto sí", () => {
     const d = datos({ datos: { nombres: "Ana", pasaporte: "123456789", documento: "1020304050", vuelos: "AM98", fechas: "10-13 mar", contacto: "5512345678" } });
     expect(armarSolicitud({ config: cfg("destino-colombia"), datos: d, corteAt: CORTE, enlaces: { confirmar: `${enlaces.confirmar}12345678`, rechazar: enlaces.rechazar } })).not.toBeNull();
+    expect(armarSolicitud({ config: cfg("destino-colombia"), datos: datos({ ref: "TP-SOL-20261211-ABCD" }), corteAt: CORTE, enlaces })).not.toBeNull(); // folio con fecha
     expect(bloqueosSolicitud("Cuenta 123456789", [])).not.toEqual([]);
     expect(bloqueosSolicitud("Pasaporte 123456789", ["123456789"])).toEqual([]);
     expect(armarSolicitud({ config: cfg("destino-colombia"), datos: datos({ datos: { nombres: "Ana", documento: "pagó 300 USD" } }), corteAt: CORTE, enlaces })).toBeNull();

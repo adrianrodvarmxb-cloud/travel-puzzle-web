@@ -83,8 +83,8 @@ const textos = (idioma: "es" | "en", trato: Trato) => (idioma === "en" ? EN : tr
 export const saludoDe = (c: Pick<ConfigReserva, "saludo" | "idioma" | "trato">): string => c.saludo?.trim() || SALUDO_GENERICO[c.idioma][c.trato];
 
 /**
- * REQ-11290: revisarSeguimiento sobre NUESTRO texto. Lo que dio el viajero (pasaportes, documentos, teléfonos) y los
- * enlaces firmados se tapan antes: son números legítimos que sinMontos confundiría con una cuenta. Los montos en esos
+ * REQ-11290: revisarSeguimiento sobre NUESTRO texto. Lo que dio el viajero (pasaportes, documentos, teléfonos), el folio
+ * (TP-SOL-AAAAMMDD-…) y los enlaces firmados se tapan antes: son números legítimos que sinMontos confundiría con una cuenta. Los montos en esos
  * datos los sigue frenando traeDatosDeDinero sobre el texto completo.
  */
 export function bloqueosSolicitud(texto: string, propios: string[]): string[] {
@@ -137,7 +137,7 @@ export function armarSolicitud(p: { config: ConfigReserva; datos: DatosSolicitud
   const asunto = `[${folio}] ${t.asunto} · ${d.viaje.trim()}`;
   if (traeDatosDeDinero(`${asunto}\n${cuerpo}`)) return null;
   const firma = firmaSeguimiento(c.proveedorId, c.idioma); // REQ-11290
-  const delViajero = [...Object.values(d.datos).filter((v): v is string => typeof v === "string"), d.puntoEncuentro ?? "", p.enlaces.confirmar, p.enlaces.rechazar];
+  const delViajero = [...Object.values(d.datos).filter((v): v is string => typeof v === "string"), d.puntoEncuentro ?? "", p.enlaces.confirmar, p.enlaces.rechazar, folio];
   if (bloqueosSolicitud(`${asunto}\n${cuerpo}\n${firma}`, delViajero).length) return null;
   const base = armarCorreo({ para, asunto, cuerpo, idioma: c.idioma, inReplyTo: p.inReplyTo, firma });
   if (!base) return null;
