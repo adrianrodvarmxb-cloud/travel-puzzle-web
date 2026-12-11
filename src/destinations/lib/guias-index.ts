@@ -7,6 +7,7 @@ import type { CountryNode } from "./catalog"; // REQ-11116
 import { guideCityPath, guideIn, guideLangs, type CityGuide, type GuideLang } from "./guia";
 import { localeAlternates } from "@/i18n/lib/alternates";
 import type { SupportedLanguage } from "@/types";
+import { hubTitle } from "@/seo/lib/titles"; // REQ-11273
 
 export interface GuideCityLink { ciudad: string; nombre: string; titulo: string; href: string }
 export interface GuideCountry { pais: string; name: string; count: number; cities: GuideCityLink[] }
@@ -48,7 +49,7 @@ export function guidesLangs(guides: CityGuide[]): GuideLang[] {
 
 const PAGE: Record<GuideLang, { title: string; description: string; h1: string; lead: string; count: (n: number) => string; home: string }> = {
   es: {
-    title: "Guías de ciudad · Travel Puzzle",
+    title: hubTitle("Guías de ciudad"), // REQ-11273
     description: "Guías de ciudad de Travel Puzzle para preparar tu viaje desde México: qué ver, cómo moverte y qué reservar, con fuentes públicas enlazadas.",
     h1: "Guías de ciudad",
     lead: "Qué ver, cómo moverte y qué reservar en cada ciudad, con fuentes públicas enlazadas.",
@@ -56,7 +57,7 @@ const PAGE: Record<GuideLang, { title: string; description: string; h1: string; 
     home: "Inicio",
   },
   en: {
-    title: "City guides · Travel Puzzle",
+    title: hubTitle("City guides"), // REQ-11273
     description: "Travel Puzzle city guides to plan your trip: what to see, how to get around and what to book, with public sources linked.",
     h1: "City guides",
     lead: "What to see, how to get around and what to book in each city, with public sources linked.",
