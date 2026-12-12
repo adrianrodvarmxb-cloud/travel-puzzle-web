@@ -155,7 +155,7 @@ describe("REQ-1608: si main ya trae un folio duplicado, el PR que lo corrige no 
 });
 
 // REQ-3492 / REQ-3493: guardas contra los choques que hoy solo se ven después de fusionar (INC-014).
-import { migracionesEnChoque, siguienteMigracion, filasPerdidas } from "./folios";
+import { migracionesEnChoque, siguienteMigracion, filasPerdidas, baseDePerdidas } from "./folios";
 
 describe("REQ-3492: números de migración únicos entre sesiones", () => {
   const main = ["0025_tour_search_stem.sql", "0026_tour_externalid_por_proveedor.sql", "0027_proveedores_mila.sql"];
@@ -201,5 +201,16 @@ describe("REQ-11077: folio.ts lee requisitos.md aunque pase de 1 MiB", () => {
     const { GIT_MAX_BUFFER } = await import("./folios");
     const { statSync } = await import("node:fs");
     expect(GIT_MAX_BUFFER).toBeGreaterThanOrEqual(8 * statSync("docs/requisitos.md").size);
+  });
+});
+
+describe("REQ-11297: filas perdidas solo contra la base común", () => {
+  it("REQ-11297: con merge-base se compara contra esa base", () => {
+    expect(baseDePerdidas("abc123\n")).toEqual({ ref: "abc123", aviso: null });
+  });
+  it("REQ-11297: sin merge-base no se compara contra la punta de main y se avisa", () => {
+    const r = baseDePerdidas(null);
+    expect(r.ref).toBeNull();
+    expect(r.aviso).toMatch(/merge-base/);
   });
 });

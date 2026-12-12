@@ -18,6 +18,7 @@ import {
   apartarFolios,
   choques,
   filasPerdidas,
+  baseDePerdidas,
   leerFolios,
   migracionesEnChoque,
   siguienteMigracion,
@@ -148,9 +149,11 @@ function revisar(): void {
   for (const m of mig) console.error(`MIGRACIÓN ${m.numero} REPETIDA: «${m.rama}» choca con «${m.main}». Renumera con \`npx tsx src/scripts/folio.ts migracion\`.`);
   // INC-014 (REQ-3493): filas de requisitos que la rama perdió. Se compara con la BASE común (merge-base), no con la
   // punta de main: lo que main agregó después no es «perdido», lo que la base tenía y la rama ya no, sí.
-  let base = "origin/main";
-  try { base = git(["merge-base", "origin/main", "HEAD"]).trim() || base; } catch { /* sin base: contra main */ }
-  const perdidas = filasPerdidas(mostrar("HEAD"), mostrar(base));
+  let mergeBase: string | null = null;
+  try { mergeBase = git(["merge-base", "origin/main", "HEAD"]); } catch { mergeBase = null; }
+  const base = baseDePerdidas(mergeBase); // REQ-11297
+  if (base.aviso) console.error(`AVISO: ${base.aviso}`);
+  const perdidas = base.ref ? filasPerdidas(mostrar("HEAD"), mostrar(base.ref)) : [];
   for (const id of perdidas) console.error(`FILA PERDIDA ${id}: estaba en la base de esta rama y ya no está. Un PR no borra filas de requisitos; restáurala.`);
   if (c.length || faltan.length || mig.length || perdidas.length) {
     console.error(`REQ-1587/INC-014: ${c.length} choque(s), ${faltan.length} sin apartar, ${mig.length} migración(es) repetida(s), ${perdidas.length} fila(s) perdida(s).`);
