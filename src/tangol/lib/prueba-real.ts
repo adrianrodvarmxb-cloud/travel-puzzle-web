@@ -1,0 +1,40 @@
+/**
+ * REQ-11316 · Prueba REAL única de reserva en Tangol (no ModoTest): una reserva de un adulto del equipo en el tour más barato,
+ * con fecha lejana, que se cancela en la misma corrida dentro de la ventana sin cargo. Sin red: el script la ejecuta.
+ * Reglas: solo con TANGOL_BOOKING_LIVE en la pasarela (REQ-11315) y con confirmación explícita en el workflow.
+ */
+import type { MakeBookingInput, MakeBookingResult, CancelBookingResult } from "./booking";
+
+export interface ParametrosPruebaReal { tourId: number; optionCode: string; optionName?: string; date: string; ref: string; now: Date }
+
+// REQ-11316: la entrada mínima que el sitio también mandaría (REQ-11300 le aplica el formato Tangol después), pero REAL.
+export function entradaPruebaReal(p: ParametrosPruebaReal): MakeBookingInput {
+  return {
+    idempotencyKey: `tangol-prueba-real-${p.ref}`,
+    bookingReference: p.ref,
+    languageCode: "ESP",
+    currency: "USD",
+    contactEmail: "reservas@travelpuzzle.com.mx",
+    contactPhone: "+525500000000",
+    comments: "Prueba de integración de Travel Puzzle: se cancela en la misma corrida.",
+    travellers: [{ ageBand: "ADU", firstName: "Prueba", lastName: "TravelPuzzle", hotel: "TravelerHotel" }],
+    tour: { tourId: p.tourId, optionCode: p.optionCode, ...(p.optionName ? { optionName: p.optionName } : {}), date: p.date, currency: 1, tourLanguage: 2 },
+    modoTest: false,
+  };
+}
+
+export type VeredictoPruebaReal =
+  | { codigo: 0; texto: string }
+  | { codigo: 1; texto: string }
+  | { codigo: 2; texto: string };
+
+/**
+ * REQ-11316: 0 = reservó en real y canceló; 1 = no reservó (nada que cancelar) o reservó en ModoTest (la pasarela no está en vivo);
+ * 2 = RESERVÓ EN REAL Y NO SE PUDO CANCELAR: hay que cancelar a mano con Tangol antes de la fecha.
+ */
+export function veredictoPruebaReal(make: MakeBookingResult, cancel: CancelBookingResult | null): VeredictoPruebaReal {
+  if (make.outcome !== "confirmed") return { codigo: 1, texto: `No reservó (${make.outcome}${make.error ? `: ${make.error.code ?? ""} ${make.error.message ?? ""}` : ""}). Nada que cancelar.` };
+  if (make.modoTest !== false) return { codigo: 1, texto: `Tangol respondió en ModoTest (${make.bookingConfirmation}): la pasarela NO está en vivo; no fue una reserva real.` };
+  if (cancel && cancel.outcome === "canceled") return { codigo: 0, texto: `Reserva REAL ${make.bookingConfirmation} confirmada y cancelada (monto de cancelación ${cancel.totalCancelAmount ?? "?"} ${cancel.currency ?? ""}).` };
+  return { codigo: 2, texto: `Reserva REAL ${make.bookingConfirmation} confirmada y NO cancelada${cancel?.error ? ` (${cancel.error.code ?? ""} ${cancel.error.message ?? ""})` : ""}: cancelar a mano con Tangol antes de la fecha.` };
+}
