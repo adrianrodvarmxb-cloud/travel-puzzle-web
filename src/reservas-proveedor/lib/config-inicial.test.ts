@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DIRECTORIO_APROBADO } from "@/proveedores/lib/directorio";
+import { leerConfigReserva, motivoConfigInvalida } from "./config";
 import { CONFIG_RESERVA_INICIAL, sqlConfigInicial } from "./config-inicial";
 
 const porId = (id: string) => CONFIG_RESERVA_INICIAL.find((c) => c.proveedorId === id)!;
@@ -55,5 +56,42 @@ describe("config inicial de reserva por proveedor (REQ-11260)", () => {
     expect(sql).toContain(`"saludo"='Estimada Priya:'`);
     expect(sql).toContain(`"trato"='usted'`);
     expect(sql).not.toMatch(/"idioma"/); // el idioma vive en la ficha del proveedor; este SQL no lo cambia
+  });
+
+  it("REQ-11303: ninguno tiene convenio firmado; cada uno lleva su fuente (correo acordado o términos) con referencia y fecha", () => {
+    const tipos = Object.fromEntries(CONFIG_RESERVA_INICIAL.map((c) => [c.proveedorId, c.fuente?.tipo]));
+    expect(tipos).toEqual({ "fantastica-china": "correo_acordado", "exotic-escapes": "correo_acordado", "destino-colombia": "correo_acordado",
+      "inca-world-peru": "correo_acordado", "jordan-experience": "correo_acordado", "turismo-asiatico": "terminos",
+      "extime-travel": "terminos", "big-bus-tours": "terminos" });
+    for (const c of CONFIG_RESERVA_INICIAL) {
+      expect(c.fuente!.referencia.length, c.proveedorId).toBeGreaterThan(40);
+      expect(c.terminos, c.proveedorId).not.toBeNull();
+      expect(c.fuente!.canal, c.proveedorId).toBe(c.canalReserva);
+    }
+    expect(porId("fantastica-china").fuente).toMatchObject({ fecha: "2026-12-08", correos: ["operacion03@fantasticachina.com"], sinFuente: ["copiasReservas"] });
+    expect(porId("destino-colombia").fuente!.correos).toEqual(["reservas5@destinocolombia.com", "grupos2@destinocolombia.com"]);
+  });
+
+  it("REQ-11303: Exotic queda inválida hasta que confirme su buzón de reservas (spain@ es de reclamaciones); los otros 7 valen", () => {
+    expect(motivoConfigInvalida(porId("exotic-escapes"))).toMatch(/correoReservas sin fuente/);
+    for (const c of CONFIG_RESERVA_INICIAL.filter((x) => x.proveedorId !== "exotic-escapes")) expect(motivoConfigInvalida(c), c.proveedorId).toBeNull();
+  });
+
+  it("REQ-11303: datos que pide cada fuente (Destino Colombia vuelos y Turismo Asiático teléfono por sus T&C; Extime sin pasaporte ni vuelos)", () => {
+    expect(porId("destino-colombia").datosObligatorios).toEqual(["nombres", "documento", "fechas", "vuelos"]);
+    expect(porId("turismo-asiatico").datosObligatorios).toEqual(["nombres", "pasaporte", "vuelos", "contacto"]);
+    expect(porId("extime-travel").datosObligatorios).toEqual(["nombres", "recogida", "contacto"]);
+    expect(porId("exotic-escapes")).toMatchObject({ plazoHoras: 48, datosObligatorios: ["nombres", "pasaporte", "habitaciones", "regimen", "vuelos"] });
+  });
+
+  it("REQ-11303: el SQL carga fuente y términos en JSON, se relee igual y no lleva netos, comisiones ni cuentas", () => {
+    const sql = sqlConfigInicial(CONFIG_RESERVA_INICIAL, "2026-12-11T00:00:00.000Z");
+    expect(sql.match(/"fuenteReserva"='\{/g)).toHaveLength(8);
+    expect(sql.match(/"terminosReserva"='\{/g)).toHaveLength(8);
+    expect(sql).not.toMatch(/neto|comisi|clabe|iban|cuenta|swift/i);
+    const dc = porId("destino-colombia");
+    const fila = { id: dc.proveedorId, canalReserva: dc.canalReserva, correoReservas: dc.correoReservas, correoGrupos: JSON.stringify(dc.correoGrupos),
+      copiasReservas: "[]", datosObligatorios: JSON.stringify(dc.datosObligatorios), fuenteReserva: JSON.stringify(dc.fuente), terminosReserva: JSON.stringify(dc.terminos) };
+    expect(leerConfigReserva(fila)).toMatchObject({ fuente: dc.fuente, terminos: dc.terminos });
   });
 });

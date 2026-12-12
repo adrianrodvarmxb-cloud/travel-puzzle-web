@@ -18,6 +18,10 @@ ALTER TABLE "Proveedor" ADD COLUMN "cobroAuto" INTEGER NOT NULL DEFAULT 0 CHECK 
 ALTER TABLE "Proveedor" ADD COLUMN "contactoReservas" TEXT;                                 -- nombre de la persona a quien va (Priya, Amandine…)
 ALTER TABLE "Proveedor" ADD COLUMN "saludo" TEXT;                                           -- saludo exacto («Estimada Amandine:», «Dear Priya,»); NULL = genérico formal
 ALTER TABLE "Proveedor" ADD COLUMN "trato" TEXT NOT NULL DEFAULT 'usted' CHECK ("trato" IN ('tu','usted'));
+-- REQ-11303 (regla del PO, 11-12-2026): de dónde sale la config (convenio firmado > correo acordado > términos) y los términos
+-- de cancelación, cambios y pago según esa fuente. Sin fuente válida la config no vale y no se pide nada (lib/config.ts).
+ALTER TABLE "Proveedor" ADD COLUMN "fuenteReserva" TEXT CHECK ("fuenteReserva" IS NULL OR json_valid("fuenteReserva"));     -- JSON {tipo, referencia, fecha, canal, correos, sinFuente}
+ALTER TABLE "Proveedor" ADD COLUMN "terminosReserva" TEXT CHECK ("terminosReserva" IS NULL OR json_valid("terminosReserva")); -- JSON {cancelacion, cambios, pago}
 
 CREATE TABLE IF NOT EXISTS "ReservaSolicitud" (
   "id"                    TEXT PRIMARY KEY,

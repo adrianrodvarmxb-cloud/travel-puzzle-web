@@ -19,6 +19,34 @@ export type Trato = (typeof TRATOS)[number];
 
 const correo = z.string().trim().toLowerCase().email().max(254);
 
+/**
+ * REQ-11303 (regla del PO, 11-12-2026): de dónde sale la config de reserva de cada proveedor, por jerarquía:
+ * 1) convenio firmado; 2) mientras se firma, lo acordado por escrito en el hilo de correo; 3) sus términos y condiciones.
+ * Un borrador de convenio sin firmar no es fuente (salvo que el proveedor lo aceptara por escrito: entonces es correo_acordado).
+ */
+export const TIPOS_FUENTE = ["convenio_firmado", "correo_acordado", "terminos", "borrador"] as const;
+export type TipoFuente = (typeof TIPOS_FUENTE)[number];
+const texto = (max: number) => z.string().trim().min(3).max(max);
+
+// REQ-11303
+export const FuenteReservaSchema = z.object({
+  tipo: z.enum(TIPOS_FUENTE),
+  /** Archivo + cláusula, «correo de <remitente> del <fecha>» o URL de los T&C. */
+  referencia: texto(600),
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  /** Canal que la fuente autoriza para pedir reservas. */
+  canal: z.enum(["correo", "portal", "api"]),
+  /** Buzones que la fuente autoriza para pedir reservas (para y grupos). */
+  correos: z.array(correo).default([]),
+  /** Campos de la config que la fuente no respalda (se le preguntan al proveedor). */
+  sinFuente: z.array(z.string().trim().min(1).max(60)).default([]),
+});
+export type FuenteReserva = z.output<typeof FuenteReservaSchema>;
+
+/** REQ-11303: términos de la fuente, en texto corto. Sin netos, comisiones ni cuentas (el repo es público). */
+export const TerminosReservaSchema = z.object({ cancelacion: texto(400), cambios: texto(400), pago: texto(400) });
+export type TerminosReserva = z.output<typeof TerminosReservaSchema>;
+
 // REQ-11253
 export const ConfigReservaSchema = z
   .object({
@@ -41,11 +69,36 @@ export const ConfigReservaSchema = z
     /** Saludo exacto («Estimada Amandine:», «Dear Priya,»); null = el genérico formal de su idioma. */
     saludo: z.string().trim().min(2).max(160).nullable().default(null),
     trato: z.enum(TRATOS).default("usted"),
+    /** REQ-11303: fuente que respalda esta config y términos de cancelación, cambios y pago según esa fuente. */
+    fuente: FuenteReservaSchema.nullable().default(null),
+    terminos: TerminosReservaSchema.nullable().default(null),
   })
   .superRefine((c, ctx) => {
     if (c.canalReserva === "correo" && !c.correoReservas) ctx.addIssue({ code: "custom", path: ["correoReservas"], message: "canal correo sin correo de reservas" });
   });
 export type ConfigReserva = z.output<typeof ConfigReservaSchema>;
+
+/** Campos que definen el canal: si la fuente no los respalda, no se pide nada. */
+const CAMPOS_DE_CANAL = ["canalReserva", "correoReservas", "correoGrupos"];
+
+/**
+ * REQ-11303 (aplica a todos los proveedores, REQ-10709): la config solo vale si una fuente la respalda y el canal es el
+ * que esa fuente autoriza. Devuelve el motivo si no vale; null si vale. Sin fuente, con borrador, con canal distinto
+ * o con un buzón que la fuente no autoriza → no se solicita la reserva (queda solo el aviso al PO).
+ */
+export function motivoConfigInvalida(c: Pick<ConfigReserva, "canalReserva" | "correoReservas" | "correoGrupos" | "fuente">): string | null {
+  const f = c.fuente;
+  if (!f) return "sin fuente (convenio firmado, correo acordado o términos del proveedor)";
+  if (f.tipo === "borrador") return "la fuente es un borrador de convenio sin firmar ni aceptado por escrito";
+  if (f.canal !== c.canalReserva) return `canal ${c.canalReserva} distinto al autorizado por la fuente (${f.canal})`;
+  const sin = f.sinFuente.find((x) => CAMPOS_DE_CANAL.includes(x));
+  if (sin) return `${sin} sin fuente`;
+  if (c.canalReserva === "correo") {
+    if (!c.correoReservas || !f.correos.includes(c.correoReservas)) return "correo de reservas no autorizado por la fuente";
+    if (c.correoGrupos && !f.correos.includes(c.correoGrupos.correo)) return "buzón de grupos no autorizado por la fuente";
+  }
+  return null;
+}
 
 const json = (v: unknown, def: unknown) => {
   if (typeof v !== "string") return v ?? def;
@@ -54,7 +107,7 @@ const json = (v: unknown, def: unknown) => {
 
 /**
  * REQ-11253: lee la fila de "Proveedor" (columnas de la migración 0041, JSON en texto, 0/1 en enteros)
- * y la valida. Una fila mala devuelve null: no se solicita nada a ese proveedor.
+ * y la valida. Una fila mala, o sin fuente válida (REQ-11303), devuelve null: no se solicita nada a ese proveedor.
  */
 export function leerConfigReserva(fila: Record<string, unknown> | null | undefined): ConfigReserva | null {
   if (!fila || !fila.canalReserva) return null;
@@ -74,13 +127,16 @@ export function leerConfigReserva(fila: Record<string, unknown> | null | undefin
     contactoReservas: fila.contactoReservas ?? null, // REQ-11290
     saludo: fila.saludo ?? null,
     trato: fila.trato ?? undefined,
+    fuente: json(fila.fuenteReserva ?? fila.fuente, null), // REQ-11303
+    terminos: json(fila.terminosReserva ?? fila.terminos, null),
   });
-  return r.success ? r.data : null;
+  if (!r.success) return null;
+  return motivoConfigInvalida(r.data) ? null : r.data; // REQ-11303: sin fuente válida, la config es inválida
 }
 
 // REQ-11253: solo se pide por correo a un proveedor con config válida, canal correo y modo encendido.
 export function puedeSolicitarPorCorreo(c: ConfigReserva | null): c is ConfigReserva {
-  return !!c && c.canalReserva === "correo" && c.reservaModo !== "apagado" && !!c.correoReservas;
+  return !!c && c.canalReserva === "correo" && c.reservaModo !== "apagado" && !!c.correoReservas && !motivoConfigInvalida(c); // REQ-11303
 }
 
 // REQ-11253: a quién va la solicitud según el tamaño del grupo.
