@@ -2084,3 +2084,9 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-11276 | Reglas SEO de Valor Proyectos en el prompt de las guías | NUEVO (PO 11-12) | docs/guias/agente-guias.md | src/destinations/agente-guias-doc.test.ts | CUMPLIDO |
 | REQ-11272 | Sitemaps: home y /tours en sitemap-paginas.xml con lastmod real, hreflang es/en en páginas con versión en inglés y ningún <loc> repetido entre sitemaps | NUEVO (PO 11-12) | src/seo/lib/sitemaps.ts, src/site/lib/sitemap.ts, src/blog/lib/seo.ts, src/site/server.ts, src/destinations/sitemaps.ts, src/app/sitemap-paginas.xml/route.ts | src/seo/lib/sitemaps-req-11272.test.ts | CUMPLIDO |
 | REQ-11245 | Ficha única: traslados de la ciudad como complemento en el panel («como los referentes») | NUEVO (PO 11-12) | — | — | PENDIENTE |
+
+Actualizado: 11 dic 2026, 22:05 UTC (16:05 CDMX): hilo «Poner a Mila a reservar con proveedores sin API». **REQ-11252:** aviso al PO por WhatsApp y correo con los datos para pedir la reserva al proveedor cada vez que se retiene una tarjeta (decisión del PO).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11252 | Aviso al PO por cada tarjeta retenida con los datos para pedir la reserva al proveedor | NUEVO (PO 11-12) | `src/payments/lib/held-po.ts`, `src/payments/held-po.ts`, `src/payments/service.ts`, `src/payments/deps.ts` | `src/payments/lib/held-po.test.ts`, `src/payments/held-po.test.ts`, `src/payments/service.test.ts` | CUMPLIDO en código |
