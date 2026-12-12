@@ -2,6 +2,7 @@
 // Recibe la base por parámetro. `run` devuelve las filas tocadas: el «un solo uso» del enlace es un UPDATE condicional.
 import type { EstadoSolicitud, Pedido } from "./lib/estado";
 import type { ViajeSolicitado } from "./lib/viaje";
+import { leerConfigReserva } from "./lib/config";
 
 export interface DbReservas {
   all<T>(sql: string, ...params: unknown[]): Promise<T[]>;
@@ -14,6 +15,8 @@ export interface Detalle extends Pedido {
   /** REQ-11290: el saludo y el trato con que salió la solicitud; los recordatorios usan los mismos. */
   saludo?: string | null; trato?: "tu" | "usted";
   borradorId?: string | null; motivos?: string[]; nota?: string; respondidoAt?: string;
+  /** REQ-11318: el proveedor dijo por correo que no hay lugar; queda en revisión (no libera solo). */
+  rechazoPorCorreo?: boolean;
 }
 
 export interface Solicitud {
@@ -28,6 +31,9 @@ const fila = (r: Cruda): Solicitud => {
   try { detalle = JSON.parse(r.detalle || "{}"); } catch { /* fila mala: detalle vacío */ }
   return { ...r, recordatorios: Number(r.recordatorios) || 0, detalle };
 };
+
+/** REQ-11319: datos del viajero para avisarle (nunca van al proveedor). */
+export interface Cliente { email: string; telefono: string; nombre: string; idioma: "es" | "en"; slug: string | null; destino: string | null }
 
 export const ABIERTAS: EstadoSolicitud[] = ["pendiente_aprobacion", "enviada", "recordada", "revision"];
 
@@ -75,6 +81,20 @@ export function createReservasRepo(db: DbReservas) {
       if (c.invalidarEnlace) sets.push(`"tokenHash"=NULL`);
       sets.push(`"updatedAt"=?`); vals.push(ahora);
       return (await db.run(`UPDATE "ReservaSolicitud" SET ${sets.join(", ")} WHERE "id"=? AND "estado"=?`, ...vals, id, desde)) > 0;
+    },
+    /** REQ-11317, REQ-11318: ¿el proveedor tiene cobro automático? Solo con config válida (sin fuente o mala → no). */
+    async cobroAuto(proveedorId: string): Promise<boolean> {
+      const p = (await db.all<Record<string, unknown>>(`SELECT * FROM "Proveedor" WHERE "id"=? LIMIT 1`, proveedorId))[0];
+      return leerConfigReserva(p ? { ...p, proveedorId: p.id } : null)?.cobroAuto === true;
+    },
+    /** REQ-11319: a quién y cómo se le avisa al viajero (Mila por WhatsApp o correo de respaldo). */
+    async cliente(ref: string): Promise<Cliente | null> {
+      const r = (await db.all<{ email: string; phone: string; firstName: string; language: string | null; slug: string | null; cities: string | null }>(
+        `SELECT r."email", r."phone", r."firstName", r."language", t."slug", t."cities" FROM "TripRequest" r LEFT JOIN "Trip" t ON t."id" = r."tripId" WHERE r."ref"=? LIMIT 1`, ref))[0];
+      if (!r) return null;
+      let destino: string | null = null;
+      try { const c = JSON.parse(r.cities ?? "[]"); destino = Array.isArray(c) && typeof c[0] === "string" ? c[0] : null; } catch { /* sin ciudades */ }
+      return { email: r.email ?? "", telefono: r.phone ?? "", nombre: r.firstName ?? "", idioma: r.language === "en" ? "en" : "es", slug: r.slug ?? null, destino };
     },
     // REQ-11267: gate B: cuenta las solicitudes que salieron con el «sí» del PO.
     async sumarAprobada(proveedorId: string, ahora: string): Promise<void> {

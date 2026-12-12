@@ -111,3 +111,30 @@ describe("settleHold: puertas", () => {
     expect(await settleHold({ ref: held.request.ref, action: "capture", poApproved: true }, d)).toEqual({ ok: false, code: "invalid" });
   });
 });
+
+describe("settleHold: «Confirmo» válido del proveedor por el enlace (gate C)", () => {
+  const grande: HeldPayment = { ...held, payment: { ...held.payment, amountCentavos: 4_500_000, originalAmount: 45_000 } };
+
+  it("REQ-11317: sin la opción explícita, $20,000 o más sigue pidiendo el OK del PO (/api/agente/cobro no cambia)", async () => {
+    const d = deps({ findHeld: vi.fn(async () => grande) });
+    const r = await settleHold({ ref: held.request.ref, action: "capture", confirmation: { ...same, amount: 45_000 } }, d);
+    expect(r).toEqual({ ok: false, code: "needs_po", reasons: ["amount_over_limit"] });
+    expect(d.capture).not.toHaveBeenCalled();
+  });
+
+  it("REQ-11317: con confirmadoPorEnlace (número del proveedor) captura todo lo retenido SIN tope de monto", async () => {
+    const log = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const d = deps({ findHeld: vi.fn(async () => grande) });
+    const r = await settleHold({ ref: held.request.ref, action: "capture", confirmadoPorEnlace: { numero: "EX-4471" } }, d);
+    expect(r).toEqual({ ok: true, result: "captured", centavos: 4_500_000 });
+    expect(d.capture).toHaveBeenCalledWith("pi_h1", 4_500_000, "capture_pay_h1");
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("EX-4471"));
+    log.mockRestore();
+  });
+
+  it("REQ-11317: confirmadoPorEnlace sin número no cobra", async () => {
+    const d = deps();
+    expect(await settleHold({ ref: held.request.ref, action: "capture", confirmadoPorEnlace: { numero: "  " } }, d)).toEqual({ ok: false, code: "invalid" });
+    expect(d.capture).not.toHaveBeenCalled();
+  });
+});
