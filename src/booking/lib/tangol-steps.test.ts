@@ -22,7 +22,7 @@ const rates: TangolRates = {
 
 const now = new Date("2026-11-28T15:00:00Z");
 const today = "2026-11-28";
-const base = { rates, today, now, months: 3, lang: "es" as const, slug: "tour-ejemplo", ages: { childFrom: 3, childTo: 11 } };
+const base = { rates, today, now, months: 3, lang: "es" as const, slug: "tour-ejemplo", ages: { childFrom: 3, childTo: 11 }, fx: null };
 
 describe("REQ-10959: calendario de Tangol para elegir fecha", () => {
   it("REQ-10959: solo se ofrecen los días con tarifa vigente, de operación de alguna opción, fuera de bloqueos y con la anticipación", () => {
@@ -139,5 +139,61 @@ describe("REQ-10959: modelo de los dos pasos desde la URL", () => {
   it("REQ-10959: la cadena de consulta va en orden fijo y sin lo que no aplica", () => {
     expect(tangolQuery({ paso: "date-time", date: null, option: null, people: null })).toBe("paso=date-time");
     expect(tangolQuery({ paso: "date-time", date: "2026-12-02", option: null, people: { adults: 2, children: 0, infants: 0 } })).toBe("paso=date-time&fecha=2026-12-02&adultos=2&ninos=0&bebes=0");
+  });
+});
+
+describe("REQ-11323: la moneda de la tarifa se normaliza en la ruta en vivo (Tangol manda «1» por USD en 23 tours)", () => {
+  const conUno: TangolRates = { ...rates, currency: "1", rates: rates.rates.map((r) => ({ ...r, currency: "1" })) };
+
+  it("REQ-11323: opciones del día, cotización y calendario dicen USD aunque la tarifa traiga «1»", () => {
+    expect(tangolDateOptions(conUno, "2026-12-02", { now })[0].currency).toBe("USD");
+    const q = tangolPeopleQuote(conUno, { date: "2026-12-02", option: "A", adults: 2, children: 0, infants: 0 });
+    expect(q.currency).toBe("USD");
+    expect(tangolPeopleQuote(conUno, { date: "2026-12-02", option: "A", adults: 0, children: 0, infants: 0 }).currency).toBe("USD");
+    expect(tangolCalendar(conUno, { today, now, months: 3 })?.currency).toBe("USD");
+  });
+
+  it("REQ-11323: sin moneda en la tarifa manda la del tour, también normalizada; un código desconocido no se adivina (null)", () => {
+    const sinEnTarifa: TangolRates = { ...rates, currency: "1", rates: rates.rates.map((r) => ({ ...r, currency: null })) };
+    expect(tangolDateOptions(sinEnTarifa, "2026-12-02", { now })[0].currency).toBe("USD");
+    const raro: TangolRates = { ...rates, currency: "7", rates: rates.rates.map((r) => ({ ...r, currency: "7" })) };
+    expect(tangolDateOptions(raro, "2026-12-02", { now })[0].currency).toBeNull();
+    expect(tangolPeopleQuote(raro, { date: "2026-12-02", option: "A", adults: 2, children: 0, infants: 0 }).currency).toBeNull();
+  });
+
+  it("REQ-11323: una tarifa en ARS o BRL sigue tal cual (ISO de 3 letras): es el cobro el que la rechaza con razón", () => {
+    const ars: TangolRates = { ...rates, currency: "ARS", rates: rates.rates.map((r) => ({ ...r, currency: "ars" })) };
+    expect(tangolDateOptions(ars, "2026-12-02", { now })[0].currency).toBe("ARS");
+  });
+});
+
+describe("REQ-11324: los pasos de /reservar muestran pesos finales (REQ-11211, opción A)", () => {
+  const fx = { USD: 18.5, EUR: 21, date: "2026-12-11" };
+
+  it("REQ-11324: cada opción del día trae su precio por adulto en pesos finales y la cotización su vista en pesos; el total que viaja al cobro sigue en USD", () => {
+    const m = tangolSteps({ ...base, fx, query: { fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "1", bebes: "0" } });
+    expect(m.options.map((o) => [o.code, o.adult, o.priceText])).toEqual([["A", 90, "MXN $1,715"], ["B", 120, "MXN $2,287"]]);
+    expect(m.quote?.total).toBe(250);
+    expect(m.quote?.currency).toBe("USD");
+    expect(m.quoteView?.final).toBe(true);
+    expect(m.quoteView?.total).toBe("MXN $4,764");
+    expect(m.quoteView?.lines.map((l) => l.text)).toEqual(["MXN $3,811", "MXN $953"]);
+    const dias = new Map(m.calendar!.months.flatMap((mes) => mes.cells).filter((c): c is NonNullable<typeof c> => c !== null).map((c) => [c.date, c.price]));
+    expect(dias.get("2026-12-02")).toBe("MXN $1,715");
+    expect(dias.get("2026-12-01")).toBe("MXN $2,287");
+  });
+
+  it("REQ-11324: sin tipo de cambio (Banxico caído) todo cae a USD como hoy y la vista lo dice", () => {
+    const m = tangolSteps({ ...base, fx: null, query: { fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "0", bebes: "0" } });
+    expect(m.options[0].priceText).toBe("USD 90");
+    expect(m.quoteView?.final).toBe(false);
+    expect(m.quoteView?.total).toBe("USD 200");
+    expect(m.calendar!.currency).toBe("USD");
+  });
+
+  it("REQ-11324: la tarifa con «1» (REQ-11323) también sale en pesos finales", () => {
+    const conUno: TangolRates = { ...rates, currency: "1", rates: rates.rates.map((r) => ({ ...r, currency: "1" })) };
+    const m = tangolSteps({ ...base, rates: conUno, fx, query: { fecha: "2026-12-02", opcion: "B", adultos: "1", ninos: "0", bebes: "0" } });
+    expect(m.quoteView?.total).toBe("MXN $2,287");
   });
 });
