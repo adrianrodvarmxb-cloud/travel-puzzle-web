@@ -47,6 +47,10 @@ describe("handleRequest", () => {
     expect(await handleRequest({ method: "GET", path: "/health", headers: {}, body: "" }, deps())).toEqual({ status: 200, json: { ok: true } });
   });
 
+  it("REQ-11315: GET /health dice tangolBookingLive solo cuando la pasarela reserva en real", async () => {
+    expect((await handleRequest({ method: "GET", path: "/health", headers: {}, body: "" }, { ...deps(), tangolBookingLive: true })).json).toEqual({ ok: true, tangolBookingLive: true });
+    expect((await handleRequest({ method: "GET", path: "/health", headers: {}, body: "" }, deps())).json).toEqual({ ok: true });
+  });
   it("REQ-11131: GET /health dice la versión publicada cuando la hay (para verificar el deploy por FTP)", async () => {
     const out = await handleRequest({ method: "GET", path: "/health", headers: {}, body: "" }, { ...deps(), version: "abc1234" });
     expect(out).toEqual({ status: 200, json: { ok: true, version: "abc1234" } });
