@@ -2,8 +2,8 @@
 /** Versión 1 (sin uso desde la ola 1b; se conserva de forma reversible). */
 import { useState } from 'react';
 import { MAX_TIMES_PER_DAY } from '@/trips/lib/trip';
-import { Section, Input, smallBtn } from './fields';
-import type { TripFormState, Patch } from './types';
+import { Section, Input, smallBtn } from '@/components/admin/trips/fields';
+import type { TripFormState, Patch } from '@/components/admin/trips/types';
 
 /** Fechas de salida, con hasta 4 horarios por día. */
 export function DatesSection({ v, patch }: { v: TripFormState; patch: Patch }) {

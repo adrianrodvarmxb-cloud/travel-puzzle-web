@@ -12,6 +12,7 @@ import { aboutContent, visibleAboutSections, aboutSectionsToShow } from '@/about
 import { publicStats } from '@/about/lib/public-stats';
 import { sitePagesFromEnv } from '@/site/lib/pages';
 import { aboutPageJsonLd, organizationWithContactJsonLd } from '@/seo/lib/pages-jsonld';
+import { LEGACY_ORG_POR_PAGINA } from '@/seo/lib/entidad';
 import { breadcrumbJsonLd } from '@/seo/lib/jsonld';
 import { isHelpVisible } from '@/help/lib/faq';
 import { getRouteLanguage } from '@/i18n/server';
@@ -61,7 +62,8 @@ export default async function NosotrosPage() {
     <div className="min-h-screen bg-background">
       <JsonLd data={[
         aboutPageJsonLd(site, META.title),
-        organizationWithContactJsonLd(site, contact.socials.map((s) => s.url), { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO }),
+        // REQ-11270: la Organization (con contactPoint y founder) ya la pinta el layout; aquí solo con la bandera legacy.
+        ...(LEGACY_ORG_POR_PAGINA ? [organizationWithContactJsonLd(site, contact.socials.map((s) => s.url), { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO })] : []),
         breadcrumbJsonLd([{ name: 'Inicio', url: `${site.replace(/\/+$/, '')}/` }, { name: META.title, url: `${site.replace(/\/+$/, '')}/nosotros` }]),
       ]} />
       <Navbar />
