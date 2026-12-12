@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 23:20 CDMX: frente #1155 «Mila lee Gmail de proveedores». **REQ-11295:** Mila lee en Gmail (travelpuzzlemexico@gmail.com) los hilos con proveedores de adrianrodvar@, claulet@ y comercial@ y los guarda en `ProveedorMensaje` como si hubieran llegado a comercial@ (marca «[gmail]»), con sus documentos en cPanel. **REQ-11299:** la lectura corre en GitHub Actions (`gmail-proveedores.yml`), no en el Worker, porque el Worker ya tiene las 128 variables que permite Cloudflare; apagada hasta que el PO cargue `GMAIL_TP_OAUTH` en GitHub → Settings → Secrets and variables → Actions (guía `docs/runbook/gmail-mila.md`).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11295 | Mila lee los hilos de proveedores en Gmail (solo lectura) antes de la revisión diaria | NUEVO (PO 11-12) | `src/proveedores/lib/gmail.ts`, `src/proveedores/gmail.ts`, `src/proveedores/entrante.ts`, `src/proveedores/repository.ts`, `src/proveedores/deps.ts`, `src/app/api/cron/proveedores/route.ts`, `docs/runbook/gmail-mila.md` | `src/proveedores/lib/gmail.test.ts`, `src/proveedores/gmail.test.ts` | REEMPLAZADO por REQ-11299 |
+| REQ-11299 | La lectura de Gmail de proveedores corre en GitHub Actions (el Worker está en el tope de 128 variables) y entra al sitio por `/api/proveedores/gmail` | NUEVO (cambio de alcance de REQ-11295) | `.github/workflows/gmail-proveedores.yml`, `src/scripts/gmail-proveedores.ts`, `src/proveedores/gmail.ts`, `src/app/api/proveedores/gmail/route.ts`, `src/app/api/cron/proveedores/route.ts`, `src/proveedores/deps.ts`, `docs/runbook/gmail-mila.md` | `src/proveedores/gmail.test.ts`, `src/proveedores/lib/gmail.test.ts` | CUMPLIDO en código (apagado; falta el secreto del PO en GitHub Actions) |
 Actualizado: 11 dic 2026, 21:55 UTC (15:55 CDMX): constructora (Fable). **REQ-11163 (ola 10, PR 4 de 4):** «Tu viaje por día» en /arma-tu-viaje con lo agregado desde las fichas (carrito en servidor), total por moneda y «Quitar». Tras CART_ADD_ENABLED (apagada); se enciende con preview y OK visual del PO.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

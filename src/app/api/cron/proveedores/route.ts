@@ -26,6 +26,8 @@ export async function GET(request: Request) {
     // REQ-10693: sin `borrador` (bandeja apagada) la revisión no manda nada directo: lo reporta como detenido.
     // REQ-11054: cada etapa va aislada; si una lanza, las demás corren igual y el error sale en la respuesta.
     const errores: { etapa: string; error: string }[] = [];
+    // REQ-11299: la lectura de Gmail de proveedores (REQ-11295) ya no corre aquí: corre en GitHub Actions
+    // (.github/workflows/gmail-proveedores.yml) y entra por /api/proveedores/gmail, porque el Worker está en el tope de 128 variables.
     const reporte = await correrEtapa("revision", () => revisionDiaria({ repo, borrador, hoy, log: console.log, contacto, firma, recordatorios, avisarPO }) /* REQ-3430, REQ-11251, REQ-11286, REQ-11287 */, errores);
     // REQ-10693: lo que llegó a su hora sale ahora; lo cancelado por el PO no. REQ-10762: en modo manual el cron no manda nada.
     const salidas = borradoresEncendido(env) ? await correrEtapa("borradores", () => enviarVencidos({ repo: borradores, enviar, hoy, siteUrl: env.SITE_URL ?? "", avisarPO, log: console.log, modo: modoBorradores(env), guardarHilo }, REMITENTE), errores) : null;
