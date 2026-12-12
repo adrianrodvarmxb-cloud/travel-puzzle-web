@@ -31,6 +31,13 @@ describe("settleHold: cobrar", () => {
     expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].subject).toContain("Recibimos tu pago");
     expect(d.sendTeam).toHaveBeenCalledTimes(1);
   });
+  it("REQ-11336: con silenciarCliente captura igual pero no manda «Recibimos tu pago» al cliente (el voucher ya lo cubre); el equipo sí", async () => {
+    const d = deps();
+    const r = await settleHold({ ref: held.request.ref, action: "capture", confirmation: same, silenciarCliente: true }, d);
+    expect(r).toEqual({ ok: true, result: "captured", centavos: 150000 });
+    expect(d.sendCustomer).not.toHaveBeenCalled();
+    expect(d.sendTeam).toHaveBeenCalledTimes(1);
+  });
   it("REQ-3483: si la confirmación no coincide NO captura y devuelve los motivos para pedir el OK al PO", async () => {
     const d = deps();
     const r = await settleHold({ ref: held.request.ref, action: "capture", confirmation: { ...same, date: "2026-12-11", amount: 1700 } }, d);

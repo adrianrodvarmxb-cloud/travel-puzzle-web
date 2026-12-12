@@ -112,10 +112,10 @@ describe("REQ-10959: modelo de los dos pasos desde la URL", () => {
     const con = tangolSteps({ ...base, query: { fecha: "2026-12-02" } });
     expect(con.date).toBe("2026-12-02");
     expect(con.options.map((o) => o.code)).toEqual(["A", "B"]);
-    expect(con.options[0].href).toBe("/reservar/tour-ejemplo?paso=people&fecha=2026-12-02&opcion=A&adultos=2&ninos=0&bebes=0");
+    expect(con.options[0].href).toBe("/reservar/tour-ejemplo?paso=people&fecha=2026-12-02&opcion=A&adultos=1&ninos=0&bebes=0");
   });
 
-  it("REQ-10959: con fecha y opción válidas se cotiza con las personas de la URL (adultos 1–20, niños y bebés 0–20; por omisión 2/0/0) y sale el enlace al siguiente paso", () => {
+  it("REQ-10959: con fecha y opción válidas se cotiza con las personas de la URL (adultos 1–20, niños y bebés 0–20; por omisión 1/0/0 desde REQ-11333) y sale el enlace al siguiente paso", () => {
     const m = tangolSteps({ ...base, query: { fecha: "2026-12-02", opcion: "A", adultos: "3", ninos: "1", bebes: "0" } });
     expect(m.option?.code).toBe("A");
     expect(m.people).toEqual({ adults: 3, children: 1, infants: 0 });
@@ -125,7 +125,27 @@ describe("REQ-10959: modelo de los dos pasos desde la URL", () => {
     expect(m.childrenOffered).toBe(true);
     expect(m.infantsOffered).toBe(true);
     const raro = tangolSteps({ ...base, query: { fecha: "2026-12-02", opcion: "A", adultos: "99", ninos: "-1", bebes: "x" } });
-    expect(raro.people).toEqual({ adults: 2, children: 0, infants: 0 });
+    expect(raro.people).toEqual({ adults: 1, children: 0, infants: 0 });
+  });
+
+  it("REQ-11333: por omisión 1 adulto; un prellenado sin valor (undefined) no pisa la omisión ni mete «undefined» en la URL; el válido sí", () => {
+    const sin = tangolSteps({ ...base, query: { fecha: "2026-12-02", opcion: "A" }, prefill: { adults: undefined, children: undefined } });
+    expect(sin.people).toEqual({ adults: 1, children: 0, infants: 0 });
+    expect(sin.quote?.ok).toBe(true);
+    expect(sin.quote?.total).toBe(100);
+    expect(sin.nextHref).toBe("/reservar/tour-ejemplo?paso=details&fecha=2026-12-02&opcion=A&adultos=1&ninos=0&bebes=0");
+    expect(sin.dateHrefBase).not.toContain("undefined");
+    const con = tangolSteps({ ...base, query: { fecha: "2026-12-02", opcion: "A" }, prefill: { adults: 3, children: 1 } });
+    expect(con.people).toEqual({ adults: 3, children: 1, infants: 0 });
+  });
+
+  it("REQ-11334: la fecha con un solo horario avanza sola a personas con ese horario; con dos horarios o con opción ya elegida, no", () => {
+    const martes = tangolSteps({ ...base, query: { fecha: "2026-12-01" } }); // martes: solo opera B
+    expect(martes.options.map((o) => o.code)).toEqual(["B"]);
+    expect(martes.autoAdvanceHref).toBe("/reservar/tour-ejemplo?paso=people&fecha=2026-12-01&opcion=B&adultos=1&ninos=0&bebes=0");
+    expect(tangolSteps({ ...base, query: { fecha: "2026-12-02" } }).autoAdvanceHref).toBeNull(); // A y B
+    expect(tangolSteps({ ...base, query: { fecha: "2026-12-01", opcion: "B" } }).autoAdvanceHref).toBeNull();
+    expect(tangolSteps({ ...base, query: {} }).autoAdvanceHref).toBeNull();
   });
 
   it("REQ-10959: sin cotización válida no hay enlace al siguiente paso; la opción B no ofrece niños ni bebés", () => {

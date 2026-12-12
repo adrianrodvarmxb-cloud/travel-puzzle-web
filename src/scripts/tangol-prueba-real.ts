@@ -6,7 +6,7 @@ import { createTangolApi } from "@/tangol/api";
 import { tangolRatesRequest } from "@/tangol/lib/rates-request";
 import { tangolCalendar, tangolDateOptions } from "@/booking/lib/tangol-steps";
 import { primerDiaOfrecido } from "@/tangol/lib/matriz-g6";
-import { entradaPruebaReal, veredictoPruebaReal } from "@/tangol/lib/prueba-real";
+import { entradaPruebaReal, reservaDesdeConsulta, veredictoPruebaReal } from "@/tangol/lib/prueba-real";
 import { conDatosDeTarifas } from "@/tangol/booking-deps";
 
 const tourId = Number(process.argv[2]);
@@ -26,8 +26,7 @@ async function main(): Promise<never> {
   const consultar = async (referencia: string): Promise<Awaited<ReturnType<typeof api.makeBooking>>> => {
     const d = await api.getBookingDetails({ bookingReference: referencia, ...(confirmacion ? { bookingConfirmation: confirmacion } : {}) }).catch((e: unknown) => { console.log(`GetBookingDetails: error (${e instanceof Error ? e.message : "?"})`); return null; });
     console.log(`GetBookingDetails ${referencia}: ${d ? `${d.status} · confirmación ${d.bookingConfirmation ?? "-"} · fecha ${d.travelDate ?? "-"} · total ${d.total ?? "?"} ${d.currency ?? ""}` : "sin respuesta"}`);
-    const confirmada = (d?.status === "confirmed" && !!d.bookingConfirmation) || (!!confirmacion && d?.status !== "canceled");
-    return { outcome: confirmada ? "confirmed" : d?.status === "canceled" ? "rejected" : "doubtful", bookingReference: referencia, bookingConfirmation: d?.bookingConfirmation ?? confirmacion, currency: d?.currency ?? null, totalRackAmount: d?.total ?? null, modoTest: confirmada ? false : null, tours: [], error: confirmada ? null : { code: null, message: d ? `estado ${d.status}` : "sin respuesta de GetBookingDetails" } };
+    return reservaDesdeConsulta(referencia, d, confirmacion);
   };
   // REQ-11316: solo consultar y cancelar una referencia previa (argv 4), sin reservar.
   const soloRef = process.argv[4];

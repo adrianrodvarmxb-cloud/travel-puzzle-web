@@ -264,7 +264,7 @@ describe("retención al solicitar (REQ-3482)", () => {
     expect(d.sendCustomer).not.toHaveBeenCalled();
     expect(d.setRequestStatus).not.toHaveBeenCalled();
   });
-  it("REQ-10566: con afterHeld, tras los correos de la retención se pide la reserva con la ref de la solicitud", async () => {
+  it("REQ-10566 / REQ-11336: con afterHeld, la reserva en línea va primero y después los correos de la retención (si no confirmó)", async () => {
     const order: string[] = [];
     const d = whDeps({
       sendCustomer: vi.fn(async () => { order.push("cliente"); return "m"; }),
@@ -273,7 +273,26 @@ describe("retención al solicitar (REQ-3482)", () => {
     });
     expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
     expect(d.afterHeld).toHaveBeenCalledWith(request.ref);
-    expect(order).toEqual(["cliente", "equipo", "reserva"]);
+    expect(order).toEqual(["reserva", "cliente", "equipo"]);
+  });
+  it("REQ-11336: si la reserva en línea confirmó y cobró, al cliente NO le llega «retuvimos tu tarjeta» (el voucher es el único correo); el equipo sí recibe su aviso", async () => {
+    const d = whDeps({ afterHeld: vi.fn(async () => [{ ok: true, result: "captured", bookingConfirmation: "OX1" }, "enviada"]), avisoPOHeld: vi.fn(async () => undefined) });
+    expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
+    expect(d.sendCustomer).not.toHaveBeenCalled();
+    expect(d.sendTeam).toHaveBeenCalledTimes(1);
+    expect(d.avisoPOHeld).not.toHaveBeenCalled();
+  });
+  it("REQ-11340: reservada en línea pero con el cobro pendiente del OK del PO → el cliente sí recibe «retuvimos» y al PO NO se le pide la reserva al proveedor", async () => {
+    const d = whDeps({ afterHeld: vi.fn(async () => [{ ok: true, result: "needs_po", bookingConfirmation: "OX1", reasons: ["price_changed"] }]), avisoPOHeld: vi.fn(async () => undefined) });
+    expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
+    expect(d.sendCustomer).toHaveBeenCalledTimes(1);
+    expect(d.avisoPOHeld).not.toHaveBeenCalled();
+  });
+  it("REQ-11340: solicitud que no es de Tangol → todo como hoy: correo al cliente y aviso al PO", async () => {
+    const d = whDeps({ afterHeld: vi.fn(async () => [{ ok: false, code: "not_tangol" }, "enviada"]), avisoPOHeld: vi.fn(async () => undefined) });
+    expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
+    expect(d.sendCustomer).toHaveBeenCalledTimes(1);
+    expect(d.avisoPOHeld).toHaveBeenCalledTimes(1);
   });
   it("REQ-10566: si la reserva tras la retención truena, el aviso sigue «held» (Stripe no reintenta en bucle)", async () => {
     const d = whDeps({ afterHeld: vi.fn(async () => { throw new Error("pasarela caída"); }) });
@@ -289,7 +308,7 @@ describe("retención al solicitar (REQ-3482)", () => {
     });
     expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
     expect(d.avisoPOHeld).toHaveBeenCalledWith(expect.objectContaining({ requestId: expect.any(String), amountCentavos: expect.any(Number), heldAt: d.now }));
-    expect(order).toEqual(["equipo", "po", "reserva"]);
+    expect(order).toEqual(["reserva", "equipo", "po"]);
   });
   it("REQ-11252: si el aviso al PO truena, la retención sigue «held» y la reserva se pide igual", async () => {
     const d = whDeps({ avisoPOHeld: vi.fn(async () => { throw new Error("puente caído"); }), afterHeld: vi.fn(async () => undefined) });
