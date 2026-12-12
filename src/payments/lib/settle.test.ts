@@ -44,14 +44,21 @@ describe("REQ-11321: tolerancia de precio al cobrar (el cliente paga lo cotizado
     expect(decideCapture({ ...held, amount: 15 }, { ...conf, amount: 14.99 }, false)).toEqual({ action: "capture" });
     expect(precioCambio({ amount: 15, currency: "USD" }, { amount: 14.99, currency: "USD" })).toBe(false);
   });
-  it("REQ-11321: igual, o más barato hasta 2 % o 1 unidad (lo mayor) → cobra; más barato que eso → OK del PO", () => {
-    expect(precioCambio({ amount: 1500, currency: "USD" }, { amount: 1470, currency: "USD" })).toBe(false);
-    expect(precioCambio({ amount: 1500, currency: "USD" }, { amount: 1469.99, currency: "USD" })).toBe(true);
-    expect(precioCambio({ amount: 20, currency: "USD" }, { amount: 19, currency: "USD" })).toBe(false);
+  it("REQ-11321: diferencia de hasta 1 % o 1 unidad (lo mayor) en cualquier sentido → cobra; mayor → OK del PO (auditoría REQ-11322)", () => {
+    // Casos reales de la auditoría del 12-12-2026: Tangol más caro por centavos y más barato por centavos.
+    expect(precioCambio({ amount: 105, currency: "USD" }, { amount: 105.04, currency: "USD" })).toBe(false);
+    expect(precioCambio({ amount: 465, currency: "USD" }, { amount: 465.75, currency: "USD" })).toBe(false);
+    expect(precioCambio({ amount: 153, currency: "USD" }, { amount: 151.64, currency: "USD" })).toBe(false);
+    expect(precioCambio({ amount: 1598, currency: "USD" }, { amount: 1598.13, currency: "USD" })).toBe(false);
+    // Límites: 1 % de 1500 = 15; 1 unidad manda cuando el 1 % es menor.
+    expect(precioCambio({ amount: 1500, currency: "USD" }, { amount: 1485, currency: "USD" })).toBe(false);
+    expect(precioCambio({ amount: 1500, currency: "USD" }, { amount: 1484.99, currency: "USD" })).toBe(true);
+    expect(precioCambio({ amount: 1500, currency: "USD" }, { amount: 1515.01, currency: "USD" })).toBe(true);
+    expect(precioCambio({ amount: 20, currency: "USD" }, { amount: 21, currency: "USD" })).toBe(false);
+    expect(precioCambio({ amount: 20, currency: "USD" }, { amount: 21.01, currency: "USD" })).toBe(true);
     expect(precioCambio({ amount: 20, currency: "USD" }, { amount: 18.99, currency: "USD" })).toBe(true);
   });
-  it("REQ-11321: más caro (≥ 1 centavo) u otra moneda → OK del PO, como antes", () => {
-    expect(precioCambio({ amount: 15, currency: "USD" }, { amount: 15.01, currency: "USD" })).toBe(true);
+  it("REQ-11321: otra moneda o diferencia grande → OK del PO, como antes", () => {
     expect(precioCambio({ amount: 15, currency: "USD" }, { amount: 15, currency: "EUR" })).toBe(true);
     expect(decideCapture(held, { ...conf, amount: 1600 }, false)).toEqual({ action: "needs_po", reasons: ["price_changed"] });
   });
