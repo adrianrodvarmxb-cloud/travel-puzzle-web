@@ -58,6 +58,11 @@ export function createProveedoresRepo(db: Db) {
       return db.all<{ proveedor: string; nombre: string; fecha: string }>(
         `SELECT p."nombre" AS proveedor, d."nombre", d."fecha" FROM "ProveedorDocumento" d JOIN "Proveedor" p ON p."id" = d."proveedorId" WHERE d."fecha" >= ? ORDER BY d."fecha"`, fecha);
     },
+    // REQ-11289: el último mensaje registrado con ese proveedor (para «estado <proveedor>» por WhatsApp).
+    async ultimoMensaje(proveedorId: string): Promise<{ direccion: "entrada" | "salida"; tipo: string; resumen: string; fecha: string } | null> {
+      return (await db.all<{ direccion: "entrada" | "salida"; tipo: string; resumen: string; fecha: string }>(
+        `SELECT "direccion", "tipo", "resumen", "fecha" FROM "ProveedorMensaje" WHERE "proveedorId"=? ORDER BY "fecha" DESC LIMIT 1`, proveedorId))[0] ?? null;
+    },
     async yaRegistrado(id: string): Promise<boolean> {
       return (await db.all(`SELECT 1 FROM "ProveedorMensaje" WHERE "id"=? LIMIT 1`, id)).length > 0;
     },

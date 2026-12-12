@@ -104,6 +104,11 @@ export interface WebhookDeps {
    * `reserveAfterHold`). Recibe la ref de la solicitud. Sin este gancho, todo sigue igual; si falla, el aviso no se cae.
    */
   afterHeld?(ref: string): Promise<unknown>;
+  /**
+   * REQ-11252: aviso al PO por WhatsApp (y correo) con los datos para pedir la reserva al proveedor, mientras no exista la
+   * solicitud automática (REQ-11153). Sin él, todo sigue igual; si falla, la retención y los demás avisos no se caen.
+   */
+  avisoPOHeld?(held: { requestId: string; amountCentavos: number; heldAt: Date }): Promise<unknown>;
 }
 
 export type WebhookResult = "disabled" | "invalid" | "ignored" | "paid" | "held" | "duplicate" | "expired";
@@ -132,6 +137,11 @@ export async function handleStripeWebhook(payload: string, signature: string | n
       const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, logoUrl: d.logoUrl };
       await d.sendCustomer({ to: hreq.email, ...buildHeldCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo retenida ${hreq.ref}:`, (e as Error).message));
       await d.sendTeam(buildHeldTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo retenida ${hreq.ref}:`, (e as Error).message));
+      // REQ-11252
+      if (d.avisoPOHeld) {
+        try { await d.avisoPOHeld({ requestId: heldNow.requestId, amountCentavos: heldNow.amountCentavos, heldAt: d.now }); }
+        catch (e) { console.error(`[pagos] aviso al PO retenida ${hreq.ref}:`, (e as Error).message); }
+      }
       // REQ-10566
       if (d.afterHeld) {
         try { await d.afterHeld(hreq.ref); } catch (e) { console.error(`[pagos] reserva tras retención ${hreq.ref}:`, (e as Error).message); }

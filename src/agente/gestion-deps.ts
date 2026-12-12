@@ -3,6 +3,7 @@
  * ejecuta. Lo usan la ruta del agente (/api/agente/gestion, titular verificado) y el gestor (/api/admin/solicitudes/[id]/reembolso,
  * donde el PO aprueba un reembolso con su sesión de ADMIN). Si la base falla, lanza: el que llama responde 503.
  */
+import { MILA_CORREO, MILA_REMITENTE } from '@/notifications/lib/remitente-mila'; // REQ-11284
 import { decidirGestion, type AccionGestion, type PagoGestion, type PlanGestion, type ReservaApi } from './lib/gestion';
 import { ejecutarGestion, type GestionDeps, type ResultadoGestion } from './gestion';
 import { dineroEncendido, verificarTitular, type SolicitudCliente, type Verificacion } from './lib/cliente';
@@ -58,8 +59,9 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
   if (pedido.poAprobado && plan.tipo === 'cancelar' && plan.reembolsar.length) console.info(`[gestion] reembolso con OK del PO ${r.ref}: ${JSON.stringify(pedido.poNota ?? '')}`);
 
   const stripe = createStripeClient({ secretKey: env.STRIPE_SECRET_KEY ?? '', fetch });
+  // REQ-11284: lo que Mila ejecuta (cambio de fecha, cancelación) le escribe al cliente y al proveedor desde su buzón.
   const send = (m: { to: string; subject: string; html: string; text: string }) =>
-    sendEmail({ apiKey: env.RESEND_API_KEY ?? '', fetch }, { ...m, from: env.EMAIL_FROM ?? '', replyTo: env.EMAIL_REPLY_TO });
+    sendEmail({ apiKey: env.RESEND_API_KEY ?? '', fetch }, { ...m, from: MILA_REMITENTE, replyTo: MILA_CORREO });
   const proveedor = trip?.agency?.email?.trim() ?? '';
   const deps: GestionDeps = {
     updateRequest: (id, data) => prisma.tripRequest.update({ where: { id }, data }),

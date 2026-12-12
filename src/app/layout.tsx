@@ -27,6 +27,7 @@ import { localeUrlsEnabled } from "@/i18n/lib/flags";
 import { htmlLang } from "@/i18n/lib/locales";
 import { routeLanguageState } from "@/i18n/server";
 import { CookiesBanner } from "@/components/legal/CookiesBanner";
+import { Analitica } from "@/components/analitica/Analitica";
 import { isCookiesPolicyEnabled } from "@/legal/lib/cookies";
 import { SectionBoundary } from "@/components/common/SectionBoundary";
 
@@ -144,6 +145,8 @@ export default async function RootLayout({
             {drive.enabled && <AffiliateDrive config={drive} />}
             {/* REQ-10788: banner informativo de cookies (§B del dictamen) tras COOKIES_POLICY_ENABLED; si falla, se oculta solo. */}
             <SectionBoundary name="cookies-banner"><CookiesBanner enabled={isCookiesPolicyEnabled(env.COOKIES_POLICY_ENABLED)} /></SectionBoundary>
+            {/* REQ-11313: Google Analytics 4 solo si el visitante pulsa «Aceptar» y solo en producción; si falla, se oculta solo. */}
+            <SectionBoundary name="analitica"><Analitica enabled={isCookiesPolicyEnabled(env.COOKIES_POLICY_ENABLED)} /></SectionBoundary>
           </AppProviders>
         </SessionProvider>
       </body>
