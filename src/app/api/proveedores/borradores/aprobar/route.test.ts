@@ -21,3 +21,17 @@ describe("REQ-11156: POST /api/proveedores/borradores/aprobar", () => {
     expect(await r.json()).toEqual({ ok: false, respuesta: "La aprobación por WhatsApp está apagada; usa el panel de borradores." });
   });
 });
+
+describe("REQ-11289: «estado <proveedor>» por la misma ruta", () => {
+  it("REQ-11289: sin la firma del puente responde 401", async () => {
+    vi.stubEnv("MILA_AVISOS_SECRET", "secreto-de-prueba");
+    expect((await POST(pedir("Bearer otro", { texto: "estado Exotic" }))).status).toBe(401);
+  });
+  it("REQ-11289: con PROVEEDORES_MILA_ON apagada lo dice y no toca la base (no depende del modo de borradores)", async () => {
+    vi.stubEnv("MILA_AVISOS_SECRET", "secreto-de-prueba");
+    vi.stubEnv("PROVEEDORES_MILA_ON", "false"); vi.stubEnv("PROVEEDORES_BORRADORES_MODO", "manual");
+    const r = await POST(pedir("Bearer secreto-de-prueba", { texto: "estado Exotic" }));
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ ok: false, respuesta: "El seguimiento de proveedores está apagado en el sitio." });
+  });
+});

@@ -126,3 +126,20 @@ describe("REQ-11304: la reserva automática pide reserva real, no ModoTest", () 
     expect(sent.modoTest).toBeUndefined();
   });
 });
+
+describe("REQ-11312: una reserva real respondida en ModoTest no se cobra", () => {
+  it("REQ-11312: con real=true y respuesta ModoTest=true queda en revisión y la tarjeta sigue retenida", async () => {
+    const m = make({ real: true });
+    const r = await reserveAfterHold(req.ref, m.deps);
+    expect(r).toEqual({ ok: false, code: "review" });
+    expect(m.settle).not.toHaveBeenCalled();
+    expect(m.rows.get("tangol:TP-1001")).toMatchObject({ status: "PENDING_REVIEW" });
+    expect(m.sendTeam).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining("TANGOL_BOOKING_LIVE") }));
+  });
+  it("REQ-11312: con real=true y respuesta ModoTest=false sí cobra", async () => {
+    const m = make({ real: true });
+    m.api.makeBooking.mockResolvedValueOnce({ ...confirmed, modoTest: false });
+    const r = await reserveAfterHold(req.ref, m.deps);
+    expect(r).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-9" });
+  });
+});
