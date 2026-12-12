@@ -4,6 +4,7 @@
  * donde el PO aprueba un reembolso con su sesión de ADMIN). Si la base falla, lanza: el que llama responde 503.
  */
 import { MILA_CORREO, MILA_REMITENTE } from '@/notifications/lib/remitente-mila'; // REQ-11284
+import { conWhatsAppPO } from '@/notifications/whatsapp-po';
 import { decidirGestion, type AccionGestion, type PagoGestion, type PlanGestion, type ReservaApi } from './lib/gestion';
 import { ejecutarGestion, type GestionDeps, type ResultadoGestion } from './gestion';
 import { dineroEncendido, verificarTitular, type SolicitudCliente, type Verificacion } from './lib/cliente';
@@ -70,7 +71,7 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
     expireSession: (id) => stripe.expireCheckoutSession(id),
     markPayment: async (id, from, to) => (await prisma.payment.updateMany({ where: { id, status: from }, data: { status: to } })).count > 0,
     sendCustomer: send,
-    sendTeam: (m) => send({ ...m, to: env.EMAIL_REPLY_TO ?? 'info@travelpuzzle.com.mx' }),
+    sendTeam: conWhatsAppPO((m: { subject: string; html: string; text: string }) => send({ ...m, to: env.EMAIL_REPLY_TO ?? 'info@travelpuzzle.com.mx' }), env), // REQ-11342
     sendProvider: async (m) => { if (proveedor) await send({ ...m, to: proveedor }); },
     // REQ-11213: con cobro, la devolución queda pedida al proveedor en "ProviderSettlement".
     registrarDevolucion: (id, estado, nota) => registrarDevolucion(d1 as unknown as D1Devolucion, id, estado, nota, new Date()),
