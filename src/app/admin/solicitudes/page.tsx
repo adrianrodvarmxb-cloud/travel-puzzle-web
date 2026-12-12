@@ -11,6 +11,7 @@ import { gestionEncendida } from '@/agente/lib/cliente';
 import { getD1, getPrisma } from '@/lib/prisma';
 import { reservasApiPorSolicitud } from '@/octo/estado-admin';
 import type { TonoReserva } from '@/octo/lib/estado-admin';
+import { TangolCancelControl } from '@/components/admin/TangolCancelControl';
 
 // REQ-11329: color por tono de la reserva con el proveedor.
 const TONO: Record<TonoReserva, string> = { ok: 'text-[#7EE2A8]', espera: 'text-[#EAF54F]', alerta: 'text-[#FF9C8A]', neutro: 'text-[#A9B6D6]' };
@@ -54,11 +55,15 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                             {(() => {
                                 const rv = reservas.get(r.id);
                                 return rv ? (
+                                    <>
                                     <p className="mt-2" data-testid="reserva-proveedor">
                                         Reserva con {rv.proveedor}: <span className={`font-semibold ${TONO[rv.tono]}`}>{rv.texto}</span>
                                         {rv.numero && <> · Nº <span className="font-data text-white">{rv.numero}</span></>}
                                         {rv.prueba && <span className="ml-2 rounded-full border border-white/20 px-2 py-0.5 text-[11px]">Prueba (ModoTest)</span>}
                                     </p>
+                                    {/* REQ-11343: cancelar en Tangol desde el gestor (misma bandera que la reserva automática). */}
+                                    {rv.cancelable && rv.numero && process.env.TANGOL_RESERVA_AUTO_ENABLED === 'true' && <TangolCancelControl id={r.id} numero={rv.numero} />}
+                                    </>
                                 ) : null;
                             })()}
                             {payOn && (() => {
