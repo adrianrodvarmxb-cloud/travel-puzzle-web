@@ -7,6 +7,7 @@
 // Todo llega por parámetro (DIP).
 import type { SettleInput } from "@/payments/settle";
 import { decidirDinero, interpretarSettle, LIBERAR_AL_INSTANTE, type Evento, type Liquidacion, type ResultadoDinero } from "./lib/dinero";
+import type { AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 import { correoRespaldo, cuerpoAvisoMila, necesitaCorreo, type CuerpoAvisoMila, type DatosAviso, type EstadoAviso } from "./lib/aviso-cliente";
 import type { Cliente, Solicitud } from "./repo";
 
@@ -19,6 +20,8 @@ export interface DepsAvisoCliente {
   correo(m: Mail): Promise<unknown>;
   logoUrl: string;
   log?: (m: string) => void;
+  /** REQ-11360: alternativas para el correo de «no hubo lugar»; opcional. */
+  alternativas?(ref: string): Promise<AlternativasCorreo | null>;
 }
 
 export interface DepsResolucion {
@@ -70,6 +73,8 @@ export async function avisarCliente(s: Solicitud, estado: EstadoAviso, extra: Pi
         log(`Mila no lo mandó (${String((r as { motivo?: unknown } | null)?.motivo ?? "sin motivo")}); va el correo`);
       } catch (x) { log(`Mila falló (${(x as Error).message}); va el correo`); }
     }
+    // REQ-11360
+    if ((estado === "rechazada" || estado === "vencida") && !extra.liberada && d.alternativas) a.alternativas = await d.alternativas(s.ref).catch(() => null);
     const m = correoRespaldo(a, d.logoUrl);
     if (!m) return "sin_canal";
     await d.correo(m);

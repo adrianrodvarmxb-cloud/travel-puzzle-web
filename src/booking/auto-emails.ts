@@ -22,7 +22,13 @@ export interface AutoEmailDeps {
   markSent(refNumber: string, kind: AutoEmail): Promise<void>;
   /** Estado en Freetour; null si no se pudo consultar (se reintenta en la siguiente vuelta). */
   freetourStatus(refNumber: string): Promise<string | null>;
-  setStatus(refNumber: string, status: string): Promise<void>;
+  /** true/void si cambió; false si ya tenía ese estado (REQ-11057: escritura condicional). */
+  setStatus(refNumber: string, status: string): Promise<boolean | void>;
+  /**
+   * REQ-11361: aviso al cliente cuando FREETOUR cambió la reserva a cancelada/rechazada (antes, solo se cambiaba el
+   * estado en silencio). Solo si el estado cambió aquí (un webhook de rechazo ya avisó y no se duplica).
+   */
+  notifyClosed?(record: BookingRecord, status: string): Promise<unknown>;
   getDuration(tourExternalId: number | null): Promise<string | null>;
   send(kind: AutoEmail, record: BookingRecord): Promise<"disabled" | "sent" | "failed">;
 }
@@ -44,7 +50,9 @@ export async function runAutoEmails(d: AutoEmailDeps) {
         const status = await d.freetourStatus(record.refNumber).catch(() => null);
         if (status === null) { summary.skipped++; continue; }
         if (status !== "active") {
-          await d.setStatus(record.refNumber, status);
+          const changed = await d.setStatus(record.refNumber, status);
+          // REQ-11361
+          if (changed !== false && d.notifyClosed) await d.notifyClosed({ ...record, status }, status).catch((e) => console.error(`[correos automáticos] aviso de cierre ${record.refNumber}:`, (e as Error).message));
           summary.closed++;
           break;
         }

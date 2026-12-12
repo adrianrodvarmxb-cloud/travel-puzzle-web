@@ -10,9 +10,11 @@ import type { BookingDetailsResult, MakeBookingInput, MakeBookingResult } from "
 import { conFormatoTangol, tangolBookingInput, tangolBookingUuid, type TangolRequestForBooking } from "./lib/booking-input";
 import { voucherDesdeReserva, voucherTangol, type VoucherRequest } from "./lib/voucher"; // REQ-11325
 import type { SettleInput, SettleResult } from "../payments/settle";
+import type { DetalleTour } from "@/acompanamiento/lib/detalle";
+import { calendarioDeViaje } from "@/acompanamiento/lib/calendario";
 
 /** REQ-11325: lo que el voucher toma de `TripRequest` además de lo de la reserva; opcional para no romper el cableado viejo. */
-type RequestVoucherExtras = Partial<Pick<VoucherRequest, "tripTitle" | "firstName" | "time">>;
+type RequestVoucherExtras = Partial<Pick<VoucherRequest, "tripTitle" | "firstName" | "time">> & { tripId?: string; lastName?: string };
 
 export interface ClaimRow {
   id: string;
@@ -50,9 +52,16 @@ export interface TangolReserveOptions {
   settle(input: SettleInput): Promise<SettleResult>;
   sendTeam(m: { subject: string; html: string; text: string }): Promise<unknown>;
   /** REQ-11325: correo al cliente (mismo remitente que los correos de pagos). Sin él, no hay voucher. */
-  sendCustomer?(m: { to: string; subject: string; html: string; text: string }): Promise<unknown>;
+  sendCustomer?(m: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] }): Promise<unknown>;
   /** REQ-11325: marca del voucher (logo y sitio de los correos de pagos; WhatsApp del sitio). */
   voucher?: { logoUrl: string; siteUrl: string; whatsapp?: string };
+  /**
+   * REQ-11357 · REQ-11358: ficha del tour (punto de encuentro, duración, idioma, qué llevar) y zona del destino para el
+   * voucher y su calendario (.ics). Opcional: sin ella el voucher sale como antes. Nunca debe lanzar.
+   */
+  contextoVoucher?(p: { tripId: string; optionId: string | null; lang: "es" | "en" }): Promise<{ detalle: DetalleTour | null; zona: string | null }>;
+  /** REQ-11358: organizador del .ics (EMAIL_FROM). */
+  organizerEmail?: string;
 }
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -79,7 +88,7 @@ export async function conDatosDeTarifas(input: MakeBookingInput, api: Pick<Tango
 
 // REQ-10566
 export function createTangolReserveDeps(o: TangolReserveOptions): ReserveDeps {
-  const loaded = new Map<string, { input: MakeBookingInput; requestId: string; paymentId: string; request: VoucherRequest & { email: string }; tarifa: TarifaReservada | null }>();
+  const loaded = new Map<string, { input: MakeBookingInput; requestId: string; paymentId: string; request: VoucherRequest & { email: string }; tarifa: TarifaReservada | null; tripId: string | null; optionId: string | null; lastName: string }>();
   const now = o.now ?? (() => new Date());
   return {
     enabled: o.enabled,
@@ -93,7 +102,7 @@ export function createTangolReserveDeps(o: TangolReserveOptions): ReserveDeps {
       if (!paymentId) return null;
       // REQ-11325: lo que el voucher toma de la solicitud (sin otra lectura de base).
       const request = { ref: r.ref, tripTitle: r.tripTitle ?? "", optionName: r.optionName, date: r.date, time: r.time ?? "", hotel: r.hotel, language: r.language, firstName: r.firstName ?? "", adults: r.adults, children: r.children, infants: r.infants, email: r.email };
-      loaded.set(ref, { input, requestId: r.id, paymentId, request, tarifa: null });
+      loaded.set(ref, { input, requestId: r.id, paymentId, request, tarifa: null, tripId: r.tripId ?? null, optionId: r.optionId ?? null, lastName: r.lastName ?? "" });
       return input;
     },
     async claim(ref) {
@@ -129,8 +138,17 @@ export function createTangolReserveDeps(o: TangolReserveOptions): ReserveDeps {
             const l = loaded.get(c.ref);
             if (!l || !l.request.email) return;
             const { email, ...request } = l.request;
-            const v = voucherTangol(voucherDesdeReserva({ request, input: c.input, made: c.made, bookingConfirmation: c.bookingConfirmation, centavos: c.centavos, tarifa: l.tarifa, marca: o.voucher! }));
-            await o.sendCustomer!({ to: email, ...v });
+            // REQ-11357 · REQ-11358: datos de la ficha y calendario; si algo falla, el voucher sale como antes.
+            const lang = request.language === "en" ? "en" : "es";
+            const ctx = o.contextoVoucher && l.tripId ? await o.contextoVoucher({ tripId: l.tripId, optionId: l.optionId, lang }).catch(() => null) : null;
+            const base = voucherDesdeReserva({ request, input: c.input, made: c.made, bookingConfirmation: c.bookingConfirmation, centavos: c.centavos, tarifa: l.tarifa, marca: o.voucher!, detalle: ctx?.detalle ?? null });
+            const cal = calendarioDeViaje({
+              ref: base.ref, titulo: base.tourTitle, fecha: base.date, hora: base.time, duracionMin: ctx?.detalle?.duracionMin ?? null, zona: ctx?.zona ?? null,
+              lugar: base.pickUpLocation ?? ctx?.detalle?.puntoEncuentro ?? null, descripcion: `Travel Puzzle · ${base.ref} · ${base.bookingConfirmation}`,
+              organizador: o.organizerEmail ?? "reservas@travelpuzzle.com.mx", email, nombre: `${request.firstName} ${l.lastName}`.trim(), now: now().getTime(),
+            });
+            const v = voucherTangol({ ...base, ...(cal.enlaces ? { calendario: cal.enlaces } : {}) });
+            await o.sendCustomer!({ to: email, ...v, ...(cal.adjunto ? { attachments: [cal.adjunto] } : {}) });
           },
         }
       : {}),
@@ -149,11 +167,12 @@ export async function tangolReserveDepsFromEnv(env: Record<string, string | unde
   ]);
   const config = tangolConfig(env);
   const sd = settleDeps();
+  const organizador = (await import("@/booking/tour-summary")).calendarFromEnv(env)?.organizerEmail; // REQ-11358
   const prisma = getPrisma();
   const d1 = () => getD1() as unknown as D1Exec;
   const api = config ? createTangolApi({ config, fetch }) : null;
   // REQ-11325: tripTitle, firstName y time solo los usa el voucher.
-  const sel = { id: true, ref: true, kind: true, date: true, optionId: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, hotel: true, comments: true, language: true, notes: true, tripTitle: true, firstName: true, time: true } as const;
+  const sel = { id: true, ref: true, kind: true, date: true, optionId: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, hotel: true, comments: true, language: true, notes: true, tripTitle: true, firstName: true, time: true, tripId: true, lastName: true } as const;
   return createTangolReserveDeps({
     enabled: isTangolReserveOn(env.TANGOL_RESERVA_AUTO_ENABLED) && api !== null && sd.enabled,
     // REQ-11304: con la reserva automática encendida, la reserva es real (no ModoTest); el segundo candado es TANGOL_BOOKING_LIVE en la pasarela.
@@ -186,6 +205,9 @@ export async function tangolReserveDepsFromEnv(env: Record<string, string | unde
     // REQ-11325: el voucher sale por el mismo remitente, logo y sitio que los correos de pagos; WhatsApp del sitio.
     sendCustomer: sd.sendCustomer,
     voucher: { logoUrl: sd.logoUrl, siteUrl: sd.siteUrl, ...(env.WHATSAPP_NUMBER ? { whatsapp: env.WHATSAPP_NUMBER } : {}) },
+    // REQ-11357 · REQ-11358
+    contextoVoucher: async (p) => (await import("@/acompanamiento/deps")).contextoDeSolicitud(p.tripId, p.optionId, p.lang),
+    ...(organizador ? { organizerEmail: organizador } : {}),
   });
 }
 

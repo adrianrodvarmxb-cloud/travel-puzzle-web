@@ -40,6 +40,11 @@ function clienteDeps(env: Env, b: ReturnType<typeof base>): DepsAvisoCliente {
     correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); },
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
     log: b.log,
+    // REQ-11360
+    alternativas: async (ref) => {
+      const [{ alternativasPara }, { alternativasDepsFromEnv }] = await Promise.all([import("@/acompanamiento/alternativas"), import("@/acompanamiento/deps")]);
+      return alternativasPara(ref, alternativasDepsFromEnv(env));
+    },
   };
 }
 

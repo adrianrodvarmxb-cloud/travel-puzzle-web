@@ -88,7 +88,7 @@ const REQ_SELECT = { id: true, ref: true, tripTitle: true, date: true, firstName
 
 function mailer() {
   const e = env();
-  const send = (m: { to: string; subject: string; html: string; text: string }) =>
+  const send = (m: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] }) =>
     sendEmail({ apiKey: e.RESEND_API_KEY ?? "", fetch }, { ...m, from: e.EMAIL_FROM ?? "", replyTo: e.EMAIL_REPLY_TO });
   return { send, team: (m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }) };
 }
@@ -140,7 +140,14 @@ export function purchaseDeps(): PurchaseDeps {
     findBookingByPayment: findBy("paymentId"),
     sendCustomer: m.send,
     sendTeam: m.team,
+    ...(organizer(e) ? { organizerEmail: organizer(e)! } : {}), // REQ-11358
   };
+}
+
+/** REQ-11358: correo de EMAIL_FROM («Travel Puzzle <reservas@…>»), organizador del .ics. */
+function organizer(e: Record<string, string | undefined>): string | null {
+  const m = /<([^>]+@[^>]+)>/.exec(e.EMAIL_FROM ?? "") ?? /^\s*([^\s<>]+@[^\s<>]+)\s*$/.exec(e.EMAIL_FROM ?? "");
+  return m ? m[1] : null;
 }
 
 /** Para el webhook de Stripe: ganchos solo si la bandera de Big Bus está encendida. */

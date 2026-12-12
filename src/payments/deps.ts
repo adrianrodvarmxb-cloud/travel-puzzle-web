@@ -204,6 +204,11 @@ export function settleDeps(): SettleDeps {
     setRequestStatus,
     sendCustomer: m.send,
     sendTeam: m.team,
+    // REQ-11360: alternativas de la misma ciudad y calendario de la misma ficha en «liberamos tu tarjeta».
+    alternativas: async (ref) => {
+      const [{ alternativasPara }, { alternativasDepsFromEnv }] = await Promise.all([import("@/acompanamiento/alternativas"), import("@/acompanamiento/deps")]);
+      return alternativasPara(ref, alternativasDepsFromEnv(e));
+    },
   };
 }
 
@@ -238,6 +243,7 @@ export function sweepDeps(): SweepDeps {
     },
     cancel: base.cancel, markReleased: base.markReleased, setRequestStatus: base.setRequestStatus,
     sendCustomer: base.sendCustomer, sendTeam: base.sendTeam,
+    ...(base.alternativas ? { alternativas: base.alternativas } : {}), // REQ-11360
   };
 }
 
