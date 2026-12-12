@@ -1,0 +1,81 @@
+{
+  "pais": "cl",
+  "ciudad": "coquimbo",
+  "nombre": "Coquimbo",
+  "targetTerm": "que ver en coquimbo chile",
+  "titulo": "Qué ver en Coquimbo, Chile: la cruz, el fuerte y el puerto",
+  "publishedAt": "2026-12-12",
+  "author": "editorial",
+  "origen": "agente-diario",
+  "enBreve": "En Coquimbo lo que más se visita está en sus cerros y junto al puerto: la Cruz del Tercer Milenio, de 83 metros, en la cima del cerro El Vigía, según [Wikipedia](https://en.wikipedia.org/wiki/Cruz_del_Tercer_Milenio), el Fuerte de Coquimbo, el Barrio Inglés y la playa La Herradura, que marca el plano turístico de [Sernatur Región de Coquimbo](https://turismoregiondecoquimbo.cl/wp-content/uploads/2020/02/Mapa-Block-ciudades-2020.pdf). Se combina bien con La Serena.",
+  "sections": [
+    {
+      "h2": "¿Qué es la Cruz del Tercer Milenio?",
+      "answer": "Una cruz de concreto de 83 metros de alto y 40 de ancho en la cima del cerro El Vigía, a 197 metros sobre el nivel del mar, según [Wikipedia](https://en.wikipedia.org/wiki/Cruz_del_Tercer_Milenio).",
+      "body": [
+        "Se empezó a construir en 1999 y se terminó en 2001, según la misma [página](https://en.wikipedia.org/wiki/Cruz_del_Tercer_Milenio). Desde el cerro se ve la ciudad y el puerto, así que conviene subir con cielo despejado."
+      ]
+    },
+    {
+      "h2": "¿Qué ver en el Fuerte de Coquimbo?",
+      "answer": "Un fuerte de 1879 en el cerro Castillo del Carmen, en el extremo norte de la bahía, conocido también como Fuerte Lambert, según [Wikipedia](https://en.wikipedia.org/wiki/Fort_Lambert).",
+      "body": [
+        "Lo mandó construir el empresario Carlos J. Lambert para proteger el puerto durante la Guerra del Pacífico; el municipio lo restauró y lo inauguró de nuevo en 2005 con tres miradores de piedra, explica la misma [página](https://en.wikipedia.org/wiki/Fort_Lambert).",
+        "La zona se llama Punta Pelícanos porque frente a la costa hay un islote donde viven pelícanos, cuenta la misma [fuente](https://en.wikipedia.org/wiki/Fort_Lambert). Hoy se visita por la vista sobre la bahía."
+      ]
+    },
+    {
+      "h2": "¿Qué más marca el plano turístico de Coquimbo?",
+      "answer": "El Barrio Inglés, la caleta y el puerto de Guayacán, los paseos náuticos y la playa La Herradura, según el plano de [Sernatur Región de Coquimbo](https://turismoregiondecoquimbo.cl/wp-content/uploads/2020/02/Mapa-Block-ciudades-2020.pdf).",
+      "body": [
+        "El mismo plano de [Sernatur](https://turismoregiondecoquimbo.cl/wp-content/uploads/2020/02/Mapa-Block-ciudades-2020.pdf) señala un módulo de información turística y vistas panorámicas del puerto. Deja el Barrio Inglés para el final del día, cuando baja el sol."
+      ]
+    },
+    {
+      "h2": "¿Qué experiencias puedes reservar en Coquimbo?",
+      "answer": "En la página de Coquimbo están los traslados entre el aeropuerto de La Serena y tu hotel, y desde La Serena hay un [city tour por La Serena y Coquimbo](/destinos/cl/la-serena/city-tour-la-serena-y-coquimbo).",
+      "body": [
+        "Para más días en la región, mira la [guía de La Serena](/destinos/cl/la-serena), donde también está el [traslado entre el aeropuerto de La Serena y tu hotel](/destinos/cl/la-serena/traslado-desde-y-hacia-el-aeropuerto-en-la-serena-a-hotel-en), y todo lo que hay en [Chile](/destinos/cl). Si prefieres que te ayudemos a ordenar los días, escríbenos y te armamos tu viaje."
+      ]
+    }
+  ],
+  "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 12 de diciembre de 2026) y del catálogo del sitio.",
+  "en": {
+    "nombre": "Coquimbo",
+    "targetTerm": "what to see in coquimbo chile",
+    "titulo": "What to see in Coquimbo, Chile: cross, fort and port",
+    "enBreve": "In Coquimbo the main sights are on its hills and by the port: the 83-metre Cruz del Tercer Milenio on top of El Vigía hill, according to [Wikipedia](https://en.wikipedia.org/wiki/Cruz_del_Tercer_Milenio), the Coquimbo Fort, the Barrio Inglés and La Herradura beach, marked on the tourist map of [Sernatur Región de Coquimbo](https://turismoregiondecoquimbo.cl/wp-content/uploads/2020/02/Mapa-Block-ciudades-2020.pdf). It pairs well with La Serena.",
+    "sections": [
+      {
+        "h2": "What is the Cruz del Tercer Milenio?",
+        "answer": "An 83-metre-tall, 40-metre-wide concrete cross on top of El Vigía hill, 197 metres above sea level, according to [Wikipedia](https://en.wikipedia.org/wiki/Cruz_del_Tercer_Milenio).",
+        "body": [
+          "Construction began in 1999 and was completed in 2001, according to the same [page](https://en.wikipedia.org/wiki/Cruz_del_Tercer_Milenio). From the hill you can see the city and the port, so it's worth going up on a clear day."
+        ]
+      },
+      {
+        "h2": "What can you see at the Coquimbo Fort?",
+        "answer": "A fort from 1879 on Castillo del Carmen hill, at the northern end of the bay, also known as Fort Lambert, according to [Wikipedia](https://en.wikipedia.org/wiki/Fort_Lambert).",
+        "body": [
+          "Entrepreneur Carlos J. Lambert had it built to protect the port during the War of the Pacific; the municipality restored it and reopened it in 2005 with three stone lookout towers, explains the same [page](https://en.wikipedia.org/wiki/Fort_Lambert).",
+          "The area is called Punta Pelícanos because a small island off the coast is home to pelicans, says the same [source](https://en.wikipedia.org/wiki/Fort_Lambert). Today people visit it for the view over the bay."
+        ]
+      },
+      {
+        "h2": "What else is on Coquimbo's tourist map?",
+        "answer": "The Barrio Inglés, the Guayacán cove and port, boat trips and La Herradura beach, according to the map by [Sernatur Región de Coquimbo](https://turismoregiondecoquimbo.cl/wp-content/uploads/2020/02/Mapa-Block-ciudades-2020.pdf).",
+        "body": [
+          "The same [Sernatur](https://turismoregiondecoquimbo.cl/wp-content/uploads/2020/02/Mapa-Block-ciudades-2020.pdf) map marks a tourist information point and panoramic views of the port. Save the Barrio Inglés for the end of the day, as the sun goes down."
+        ]
+      },
+      {
+        "h2": "What experiences can you book in Coquimbo?",
+        "answer": "The Coquimbo page has transfers between La Serena airport and your hotel, and from La Serena there is a [city tour of La Serena and Coquimbo](/destinos/cl/la-serena/city-tour-la-serena-y-coquimbo).",
+        "body": [
+          "For more days in the region, see the [La Serena guide](/destinos/cl/la-serena), which also has the [transfer between La Serena airport and your hotel](/destinos/cl/la-serena/traslado-desde-y-hacia-el-aeropuerto-en-la-serena-a-hotel-en), and everything in [Chile](/destinos/cl). If you'd rather we help you plan the days, write to us and we'll put your trip together."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Written by the Travel Puzzle editorial team with the help of AI, based on the linked public sources (checked on 12 December 2026) and the site's catalog."
+  }
+}
