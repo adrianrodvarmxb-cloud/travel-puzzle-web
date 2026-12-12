@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
 import type { AddToTripView } from '@/ficha/lib/panel-view';
-import { addFormCopy, addRequestBody, addResultMessage, type AddLocator } from '@/cart/lib/add-request';
+// REQ-11396: textos y aviso sin zod; la validación de la ruta (add-request → zod) se pide al enviar, no al abrir la ficha.
+import { addFormCopy, addResultMessage, type AddLocator } from '@/cart/lib/add-form';
 
 /**
  * REQ-11163 (ola 10) · «Agregar a mi viaje» conectado al carrito en servidor. Como en los referentes (GetYourGuide,
@@ -18,6 +19,13 @@ export function AddToTripForm({ view, locator }: { view: AddToTripView | null; l
     const c = addFormCopy(locator.lang);
 
     async function submit() {
+        let addRequestBody: typeof import('@/cart/lib/add-request').addRequestBody;
+        try {
+            ({ addRequestBody } = await import('@/cart/lib/add-request')); // REQ-11396
+        } catch {
+            setMsg(addResultMessage(0, null, locator.lang));
+            return;
+        }
         const req = addRequestBody(locator, view!.ref, form);
         if (!req.ok) { setMsg({ ok: false, text: req.error }); return; }
         setBusy(true);
