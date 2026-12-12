@@ -198,6 +198,7 @@ Actualizado: 10 dic 2026, 20:45 UTC (14:45 CDMX): hilo «Poner a Mila a atender 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11175 | Mila consulta reservas y pagos del titular (folio, WhatsApp o folio+correo) | NUEVO (retoma REQ-3356/3357) | `src/agente/lib/cliente.ts`, `src/app/api/agente/cliente/route.ts`, `wrangler.jsonc` | `src/agente/lib/cliente.test.ts` | EN CURSO (código y tests verdes; falta encender) |
+| REQ-11338 | Mila da el número de confirmación del operador, fecha, hora y punto de encuentro de una reserva pagada | NUEVO | `src/agente/lib/cliente.ts`, `src/app/api/agente/cliente/route.ts` | `src/agente/lib/cliente.test.ts` | CUMPLIDO |
 | REQ-11176 | Mila consulta el folio antes de pasar con una persona (zoefel-mila) | NUEVO | zoefel-mila | zoefel-mila | PENDIENTE |
 | REQ-11177 | Encender `AGENTE_CLIENTES_ON` y `CONSULTA_CLIENTES_ON` | NUEVO | `wrangler.jsonc`, zoefel-mila `wrangler.toml` | humo | PENDIENTE |
 
