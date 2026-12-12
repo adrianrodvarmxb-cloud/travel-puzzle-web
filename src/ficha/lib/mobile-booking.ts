@@ -14,8 +14,11 @@ export interface MobileBooking {
   panelOnMobile: boolean;
 }
 
-// REQ-11159
+// REQ-11159 REQ-11327
 export function mobileBooking(plan: Pick<PanelPlan, "control">, registered: Partial<Record<PanelPlan["control"], unknown>>): MobileBooking {
   const calendar = plan.control === "calendar" && Boolean(registered.calendar);
-  return { barMode: calendar ? "calendar" : "advisor", panelOnMobile: calendar };
+  // REQ-11327: con el botón «Reservar» de Tangol registrado, el panel se pinta en celular y la barra salta a él («Reservar»).
+  const reserve = plan.control === "request-form" && Boolean(registered["request-form"]);
+  const on = calendar || reserve;
+  return { barMode: on ? "calendar" : "advisor", panelOnMobile: on };
 }

@@ -33,10 +33,13 @@ const flags = { bookings: false, paidTours: false, directPurchase: false };
 const flow: FlowPlan = { unified: true, steps: ["date-time", "people", "details", "payment", "confirmation", "my-booking"], channel: "tangol-api", payment: "stripe-travelpuzzle", leadHours: 24 };
 const now = new Date("2026-11-28T15:00:00Z");
 
-function pagina(query: Record<string, string>, lang: "es" | "en" = "es"): FlowPageModel {
+const FX = { USD: 18.5, EUR: 21, date: "2026-12-11" };
+
+/** Sin `fx` (Banxico caído) el resumen se queda en la moneda del proveedor, como antes de REQ-11324. */
+function pagina(query: Record<string, string>, lang: "es" | "en" = "es", fx: typeof FX | null = null): FlowPageModel {
   const read = readBooking(fichaEjemplo(), { path: "/destinos/argentina/el-calafate/tour-ejemplo", flags, query });
   const page = flowPage({ read, flow, lang, slug: "tour-ejemplo", query });
-  const tangol = tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang, slug: "tour-ejemplo", query, ages: { childFrom: 3, childTo: 11 } });
+  const tangol = tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang, slug: "tour-ejemplo", query, ages: { childFrom: 3, childTo: 11 }, fx });
   return { ...page, tangol, tangolDetails: tangolDetailsModel({ tangol, lang, slug: "tour-ejemplo", query }) };
 }
 
@@ -102,5 +105,20 @@ describe("REQ-10962: cuerpo «tus datos» de Tangol", () => {
     const out = r(createElement(TangolDetailsBody, { page: pagina({ ...q, opcion: "ZZ" }), lang: "es" }));
     expect(out).not.toContain('method="post"');
     expect(out).toContain("paso=date-time");
+  });
+});
+
+describe("REQ-11324: el resumen de «tus datos» en pesos finales (REQ-11211, opción A)", () => {
+  it("REQ-11324: con tipo de cambio el resumen dice MXN $4,764 (250 USD × 18.5 × 1.03, hacia arriba) y la leyenda; el campo oculto `total` sigue en USD para re-cotizar", () => {
+    const out = r(createElement(TangolDetailsBody, { page: pagina(q, "es", FX), lang: "es" }));
+    expect(out).toContain('type="hidden" name="total" value="250"');
+    expect(out).toContain('data-total="250"');
+    expect(out).toContain("MXN $4,764");
+    expect(out).toContain("MXN $3,811");
+    expect(out).toContain("Precio final en pesos");
+    expect(out).not.toContain("USD 250");
+    const en = r(createElement(TangolDetailsBody, { page: pagina(q, "en", FX), lang: "en" }));
+    expect(en).toContain("MXN $4,764");
+    expect(en).toContain("Final price in Mexican pesos");
   });
 });

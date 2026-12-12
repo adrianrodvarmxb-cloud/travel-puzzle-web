@@ -19,7 +19,7 @@ const rates: TangolRates = {
 const now = new Date("2026-11-28T15:00:00Z");
 const ages = { childFrom: 3, childTo: 11 };
 
-const pasos = (query: Record<string, string>) => tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang: "es", slug: "tour-ejemplo", query, ages });
+const pasos = (query: Record<string, string>) => tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang: "es", slug: "tour-ejemplo", query, ages, fx: { USD: 18.5, EUR: 21, date: "2026-12-11" } });
 
 const formaBase = {
   slug: "tour-ejemplo", fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "1", bebes: "0", idioma: "es",
@@ -121,6 +121,8 @@ describe("REQ-10962: modelo del paso «tus datos» (G9 = B: leyenda de datos a U
     expect(m.summary.total).toBe(250);
     expect(m.summary.currency).toBe("USD");
     expect(m.summary.lines.map((l) => [l.kind, l.count, l.subtotal])).toEqual([["adult", 2, 200], ["child", 1, 50]]);
+    // REQ-11324: el resumen trae la vista en pesos finales que ya armó `tangolSteps`; el total del campo oculto sigue en USD.
+    expect(m.summary.view).toEqual(pasos(query).quoteView);
     expect(m.action).toBe("/api/tangol/compra");
     expect(m.backHref).toBe("/reservar/tour-ejemplo?paso=people&fecha=2026-12-02&opcion=A&adultos=2&ninos=1&bebes=0");
     expect(m.error).toBeNull();

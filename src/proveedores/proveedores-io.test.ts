@@ -21,6 +21,7 @@ function memoria(lista: ProveedorFila[]) {
     guardarEstado: async (id, s) => { const p = lista.find((x) => x.id === id)!; Object.assign(p, s); },
     registrarMensaje: async (m) => { mensajes.push(m); },
     yaRegistrado: async (id) => mensajes.some((m) => m.id === id),
+    ultimoMensaje: async () => null, // REQ-11289
     registrarDocumento: async (d) => { documentos.push(d); },
     mensajesDesde: async () => mensajes.map((m) => ({ proveedor: lista.find((p) => p.id === m.proveedorId)!.nombre, direccion: m.direccion as "entrada", tipo: m.tipo, resumen: "", fecha: "" })),
     documentosDesde: async () => [],

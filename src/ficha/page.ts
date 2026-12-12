@@ -9,6 +9,7 @@
  * bloque fuera: nunca «N/D». Las otras experiencias de la ciudad las lee la ruta con `loadOtherExperiences` (REQ-10862)
  * y llegan en `others`. Si el modelo no se arma, devuelve null y la página pinta la plantilla de hoy.
  */
+import { cartAddOn } from "@/cart/lib/flags"; // REQ-11163
 import type { FxRates } from "@/trips/lib/money";
 import { addonsOn, fichaUnicaOn, fichaUnicaProviderFor, localCurrencyOn, providerGuaranteesOn } from "./lib/flags";
 import { fxTableFromMxn } from "./lib/local-price";
@@ -24,7 +25,8 @@ export type Env = Record<string, string | undefined>;
 
 /** Banderas del panel y de los bloques, resueltas una vez por petición. */
 // REQ-10859
-export function pageFlags(env: Env): PageViewFlags {
+// REQ-11163: `host` decide CART_ADD_ENABLED "preview" (solo versiones sin tráfico).
+export function pageFlags(env: Env, host: string | null = null): PageViewFlags {
   const on = (k: string) => env[k] === "true";
   return {
     bookings: on("BOOKINGS_ENABLED"),
@@ -32,7 +34,7 @@ export function pageFlags(env: Env): PageViewFlags {
     directPurchase: env.BIGBUS_OCTO_ENABLED === "true" || env.BIGBUS_OCTO_ENABLED === "live",
     milaEnabled: on("FICHA_MILA_ENABLED"),
     freetourFaqEnabled: on("FICHA_UNICA_FREETOUR_ENABLED"),
-    cartEnabled: on("CART_ADD_ENABLED"),
+    cartEnabled: cartAddOn(env, host), // REQ-11163
     cardHold: on("STRIPE_HOLD_ENABLED"),
     freetourGuarantees: false,
     localCurrency: localCurrencyOn(env), // REQ-10874
@@ -83,7 +85,7 @@ export async function loadTourFichaPage(deps: TourFichaDeps, slug: string, lang:
     whatsapp: deps.env.WHATSAPP_NUMBER?.trim() || null,
     visitorCountry: null, // REQ-10874: el HTML en caché es igual para todos; el precio local se pide aparte
     fx: fxTableFromMxn(x.fx),
-    flags: pageFlags(deps.env),
+    flags: pageFlags(deps.env, x.host ?? null),
     reviews: x.reviews,
     transport: transportCardsFrom(x.transport ?? []), // REQ-10860
     kiwitaxi: x.kiwitaxi ?? null,
@@ -121,7 +123,7 @@ export async function loadTripFichaPage(deps: TripFichaDeps, slug: string, lang:
     whatsapp: deps.env.WHATSAPP_NUMBER?.trim() || null,
     visitorCountry: null, // REQ-10874: el HTML en caché es igual para todos; el precio local se pide aparte
     fx: fxTableFromMxn(x.fx),
-    flags: pageFlags(deps.env),
+    flags: pageFlags(deps.env, x.host ?? null),
     reviews: x.reviews,
     transport: transportCardsFrom(x.transport ?? []),
     kiwitaxi: x.kiwitaxi ?? null,

@@ -23,8 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
           cache: npm
@@ -40,7 +40,8 @@ jobs:
         env:
           GATEWAY_URL: https://pasarela.travelpuzzle.com.mx
           GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
+          MAX_DESTINOS: ${{ inputs.max_destinos }} # REQ-11279
         run: |
           if [ -z "$GATEWAY_SECRET" ]; then echo "NO HAY GATEWAY_SECRET en los secretos del repo."; exit 1; fi
-          npx tsx src/scripts/tipos-tangol.ts "${{ inputs.max_destinos }}" | tee "$RUNNER_TEMP/tipos.txt"
+          npx tsx src/scripts/tipos-tangol.ts "$MAX_DESTINOS" | tee "$RUNNER_TEMP/tipos.txt"
           { echo "## Tipos de Tangol"; echo '```'; cat "$RUNNER_TEMP/tipos.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

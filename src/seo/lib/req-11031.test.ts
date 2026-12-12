@@ -23,7 +23,8 @@ describe('REQ-11031: JSON-LD en /tours, /guias y Organization en todo el sitio',
     expect(o['@id']).toBe(`${site}/#organization`);
     expect(o.sameAs).toEqual(['https://instagram.com/x']);
     expect(readFileSync('src/app/layout.tsx', 'utf8')).toContain('siteOrganizationLd(');
-    expect(readFileSync('src/app/tours/page.tsx', 'utf8')).toContain('catalogBreadcrumb(');
+    // REQ-11274: el BreadcrumbList de /tours sale de las migas visibles (catalogCrumbs → crumbsBreadcrumb = catalogBreadcrumb).
+    expect(readFileSync('src/app/tours/page.tsx', 'utf8')).toMatch(/crumbsBreadcrumb\(siteUrl\(\), crumbs|catalogBreadcrumb\(/);
     expect(readFileSync('src/app/guias/page.tsx', 'utf8')).toContain('guidesItemList(');
   });
 });

@@ -5,6 +5,8 @@ import { procesarEntrante } from '@/proveedores/entrante';
 import { revisarTarifa } from '@/proveedores/tarifa';
 import { tarifaDeps } from '@/proveedores/deps';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
+import { procesarRespuestaCorreo } from '@/reservas-proveedor/responder';
+import { responderDeps } from '@/reservas-proveedor/deps';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,6 +36,7 @@ export async function POST(request: Request) {
             tipo: a.mimeType ?? 'application/octet-stream',
             contenido: typeof a.content === 'string' ? new TextEncoder().encode(a.content) : new Uint8Array(a.content),
         })),
-    }, { repo, subir, log: console.log, tarifa: (p, msg) => revisarTarifa(p, msg, tarifaDeps(env)), avisarPO }); // REQ-1672, REQ-10811
+    }, { repo, subir, log: console.log, tarifa: (p, msg) => revisarTarifa(p, msg, tarifaDeps(env)), avisarPO,
+        reserva: (msg) => procesarRespuestaCorreo(msg, responderDeps(env)) }); // REQ-1672, REQ-10811, REQ-11266
     return NextResponse.json({ success: true, ...r });
 }
