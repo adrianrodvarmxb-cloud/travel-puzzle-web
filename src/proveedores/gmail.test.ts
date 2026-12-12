@@ -34,6 +34,7 @@ function memoria(lista: ProveedorFila[], previos: string[] = []) {
     registrarDocumento: async (d) => { documentos.push(d); },
     mensajesDesde: async () => [], documentosDesde: async () => [],
     marcarInvalidos: async () => undefined, marcarChecklist: async () => undefined,
+    ultimoMensaje: async () => null, // REQ-11289
   };
   const consultas: { proveedorId: string; hasta: string }[] = [];
   const lectura: GmailLecturaRepo = {
