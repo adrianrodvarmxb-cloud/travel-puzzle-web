@@ -16,6 +16,14 @@ on:
         description: Solo consultar y cancelar una referencia anterior (TP-PR-…), sin reservar. Vacío = reservar.
         required: false
         default: ""
+      viajero:
+        description: "sitio (nombre y hotel, como el sitio) o tangol (nacimiento, documento, correo y teléfono, como el ejemplo de Hernán)."
+        required: false
+        default: "sitio"
+      idioma:
+        description: "LanguageCode de la reserva: ESP o ENG (el ejemplo de Hernán usó ENG)."
+        required: false
+        default: "ESP"
       confirmar:
         description: Escribe SI para reservar EN REAL (se cancela en la misma corrida).
         required: true
@@ -50,6 +58,8 @@ jobs:
           DESDE: ${{ inputs.desde }}
           CONFIRMAR: ${{ inputs.confirmar }}
           REFERENCIA: ${{ inputs.referencia }}
+          VIAJERO: ${{ inputs.viajero }}
+          IDIOMA: ${{ inputs.idioma }}
         run: |
           [[ -z "$REFERENCIA" || "$REFERENCIA" =~ ^TP-PR-[0-9]{14}$ ]] || { echo "::error::referencia inválida"; exit 1; }
           [[ "$TOUR" =~ ^[0-9]+$ ]] || { echo "::error::tour no es un número"; exit 1; }

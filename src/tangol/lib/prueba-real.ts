@@ -5,19 +5,29 @@
  */
 import type { MakeBookingInput, MakeBookingResult, CancelBookingResult } from "./booking";
 
-export interface ParametrosPruebaReal { tourId: number; optionCode: string; optionName?: string; date: string; ref: string; now: Date }
+export interface ParametrosPruebaReal {
+  tourId: number; optionCode: string; optionName?: string; date: string; ref: string; now: Date;
+  /** REQ-11316: «sitio» = viajero como lo manda el sitio (nombre y hotel); «tangol» = como el ejemplo de Hernán (11-12-2026): nacimiento, documento con emisión y vencimiento, correo y teléfono. */
+  viajero?: "sitio" | "tangol";
+  /** REQ-11316: LanguageCode de la reserva; el ejemplo de Hernán usó «ENG». */
+  idioma?: "ESP" | "ENG";
+}
 
 // REQ-11316: la entrada mínima que el sitio también mandaría (REQ-11300 le aplica el formato Tangol después), pero REAL.
 export function entradaPruebaReal(p: ParametrosPruebaReal): MakeBookingInput {
   return {
     idempotencyKey: `tangol-prueba-real-${p.ref}`,
     bookingReference: p.ref,
-    languageCode: "ESP",
+    languageCode: p.idioma ?? "ESP",
     currency: "USD",
     contactEmail: "reservas@travelpuzzle.com.mx",
     contactPhone: "+525500000000",
     comments: "Prueba de integración de Travel Puzzle: se cancela en la misma corrida.",
-    travellers: [{ ageBand: "ADU", firstName: "Prueba", lastName: "TravelPuzzle", hotel: "TravelerHotel" }],
+    travellers: [
+      p.viajero === "tangol"
+        ? { ageBand: "ADU", firstName: "Prueba", lastName: "TravelPuzzle", hotel: "TravelerHotel", birthDate: "1985-05-10T00:00:00", docType: "0", docNumber: "TP000001", nationality: "MX", docIssuedDate: "2020-01-01T00:00:00", docExpirationDate: "2030-01-01T00:00:00", gender: "M", email: "reservas@travelpuzzle.com.mx", phone: "+525500000000" }
+        : { ageBand: "ADU", firstName: "Prueba", lastName: "TravelPuzzle", hotel: "TravelerHotel" },
+    ],
     tour: { tourId: p.tourId, optionCode: p.optionCode, ...(p.optionName ? { optionName: p.optionName } : {}), date: p.date, currency: 1, tourLanguage: 2 },
     modoTest: false,
   };

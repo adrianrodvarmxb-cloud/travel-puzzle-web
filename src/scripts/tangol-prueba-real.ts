@@ -12,6 +12,9 @@ import { conDatosDeTarifas } from "@/tangol/booking-deps";
 const tourId = Number(process.argv[2]);
 const desde = Math.max(1, Math.min(150, Number(process.argv[3] ?? "20") || 20));
 const { GATEWAY_URL, GATEWAY_SECRET, CONFIRMAR } = process.env;
+// REQ-11316: VIAJERO sitio|tangol e IDIOMA ESP|ENG para comparar con el ejemplo de Hernán que confirmó.
+const viajero = process.env.VIAJERO === "tangol" ? "tangol" : "sitio";
+const idioma = process.env.IDIOMA === "ENG" ? "ENG" : "ESP";
 if (!Number.isInteger(tourId) || tourId <= 0) { console.error("Uso: tangol-prueba-real.ts <tourId> [diasDeAnticipacion]"); process.exit(1); }
 if (!GATEWAY_URL || !GATEWAY_SECRET) { console.error("Faltan GATEWAY_URL o GATEWAY_SECRET"); process.exit(1); }
 if (CONFIRMAR !== "SI") { console.error("Sin CONFIRMAR=SI no se reserva en real."); process.exit(1); }
@@ -52,8 +55,8 @@ async function main(): Promise<never> {
   if (op?.hoursCancelation != null && desde * 24 <= op.hoursCancelation) { console.log(`[ROJO] la fecha (${desde} días) no deja margen para cancelar sin cargo (${op.hoursCancelation} h). Sube la anticipación.`); process.exit(1); }
 
   const ref = `TP-PR-${now.toISOString().replace(/\D/g, "").slice(0, 14)}`;
-  const input = await conDatosDeTarifas(entradaPruebaReal({ tourId, optionCode: option.code, optionName: op?.description ?? undefined, date, ref, now }), api, now);
-  console.log(`Reservando EN REAL ${ref} (modoTest=${String(input.modoTest)}, TourId del servicio ${input.tour.tourId}, Type ${input.tour.type})…`);
+  const input = await conDatosDeTarifas(entradaPruebaReal({ tourId, optionCode: option.code, optionName: op?.description ?? undefined, date, ref, now, viajero, idioma }), api, now);
+  console.log(`Reservando EN REAL ${ref} (viajero ${viajero}, LanguageCode ${idioma}, modoTest=${String(input.modoTest)}, TourId del servicio ${input.tour.tourId}, Type ${input.tour.type})…`);
   // REQ-11316: argv[4] = referencia de una corrida anterior solo para consultar/cancelar (sin reservar de nuevo).
   let make: Awaited<ReturnType<typeof api.makeBooking>>;
   try {
