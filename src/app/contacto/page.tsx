@@ -13,6 +13,7 @@ import { contactCopy } from '@/contact/lib/copy';
 import { contactChannels } from '@/contact/lib/channels';
 import { sitePagesFromEnv } from '@/site/lib/pages';
 import { contactPageJsonLd, organizationWithContactJsonLd } from '@/seo/lib/pages-jsonld';
+import { LEGACY_ORG_POR_PAGINA } from '@/seo/lib/entidad';
 import { breadcrumbJsonLd } from '@/seo/lib/jsonld';
 import { HELP_PATH, isHelpVisible } from '@/help/lib/faq';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
@@ -41,7 +42,8 @@ export default async function ContactoPage() {
     <div className="min-h-screen bg-background">
       <JsonLd data={[
         contactPageJsonLd(site, META.title),
-        organizationWithContactJsonLd(site, contact.socials.map((s) => s.url), { whatsapp: ch.whatsapp?.digits, email: ch.email?.address }),
+        // REQ-11270: la Organization (con contactPoint) ya la pinta el layout; aquí solo con la bandera legacy.
+        ...(LEGACY_ORG_POR_PAGINA ? [organizationWithContactJsonLd(site, contact.socials.map((s) => s.url), { whatsapp: ch.whatsapp?.digits, email: ch.email?.address })] : []),
         breadcrumbJsonLd([{ name: 'Inicio', url: `${site}/` }, { name: META.title, url: `${site}/contacto` }]),
       ]} />
       <Navbar />
