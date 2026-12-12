@@ -86,6 +86,26 @@ export function createProveedoresRepo(db: Db) {
 }
 export type ProveedoresRepo = ReturnType<typeof createProveedoresRepo>;
 
+// I/O · REQ-11295: lo que la lectura de Gmail consulta en ProveedorMensaje (sin migración).
+export function createGmailLecturaRepo(db: Db) {
+  return {
+    async idsRegistrados(ids: string[]): Promise<string[]> {
+      const out: string[] = [];
+      for (let i = 0; i < ids.length; i += 50) {
+        const lote = ids.slice(i, i + 50);
+        if (!lote.length) continue;
+        const filas = await db.all<{ id: string }>(`SELECT "id" FROM "ProveedorMensaje" WHERE "id" IN (${lote.map(() => "?").join(",")})`, ...lote);
+        out.push(...filas.map((f) => f.id));
+      }
+      return out;
+    },
+    async ultimaLectura(proveedorId: string, hasta: string): Promise<string | null> {
+      const f = await db.all<{ f: string | null }>(`SELECT MAX("fecha") AS f FROM "ProveedorMensaje" WHERE "proveedorId"=? AND "fecha" <= ?`, proveedorId, hasta);
+      return f[0]?.f ?? null;
+    },
+  };
+}
+
 // I/O · adaptador de Prisma (D1) a la interfaz Db.
 export const dbDePrisma = (prisma: { $queryRawUnsafe<T>(q: string, ...v: unknown[]): Promise<T>; $executeRawUnsafe(q: string, ...v: unknown[]): Promise<number> }): Db => ({
   all: <T,>(sql: string, ...p: unknown[]) => prisma.$queryRawUnsafe<T[]>(sql, ...p),
