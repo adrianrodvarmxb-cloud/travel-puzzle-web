@@ -14,11 +14,11 @@ describe("workflow redes-diario.yml", () => {
     expect(wf).toContain('npx tsx src/scripts/redes-diario.ts "$RUTA" --salida redes-salida');
   });
 
-  it("REQ-1076/REQ-1086: Facebook e Instagram encendidas, LinkedIn en \"false\"; tokens solo como secretos (nunca en el repo)", () => {
+  it("REQ-1076/REQ-1086/REQ-11231: las tres redes encendidas, LinkedIn solo en la página; tokens solo como secretos (nunca en el repo)", () => {
     const v = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
-    const encendidas = [v.SOCIAL_LINKEDIN_ENABLED, v.SOCIAL_FACEBOOK_ENABLED, v.SOCIAL_INSTAGRAM_ENABLED].filter((x) => x === "true").length;
-    expect(encendidas).toBeLessThanOrEqual(2);
-    expect(v.SOCIAL_LINKEDIN_ENABLED).toBe("false");
+    // REQ-11231: LinkedIn encendida con OK del PO (tarjeta, 11-12-2026), destino la página de Travel Puzzle.
+    expect(v.SOCIAL_LINKEDIN_ENABLED).toBe("pagina");
+    expect(v.SOCIAL_LINKEDIN_DESTINO).toBeUndefined(); // tope de 128 variables del Worker
     // REQ-1086: Instagram encendida con OK del PO (Facebook ya verificada en REQ-1085).
     expect(v.SOCIAL_INSTAGRAM_ENABLED).toBe("true");
     for (const k of ["META_PAGE_ID", "META_PAGE_TOKEN", "META_IG_USER_ID", "LINKEDIN_ORG_ID", "LINKEDIN_TOKEN"]) expect(wf).toContain(`${k}: \${{ secrets.${k} }}`);

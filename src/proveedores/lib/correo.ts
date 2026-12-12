@@ -7,7 +7,9 @@ export const FIRMA = "Mila\nDel equipo de Travel Puzzle\ncomercial@travelpuzzle.
 export const FIRMA_EN = "Mila\nTravel Puzzle team\ncomercial@travelpuzzle.com.mx · +52 55 3649 0320 · travelpuzzle.com.mx";
 
 /** REQ-11053: `idempotencyKey` evita que un reintento reenvíe el mismo correo (Resend lo respeta 24 h). */
-export interface Correo { from: string; to: string[]; cc: string[]; subject: string; text: string; inReplyTo?: string; idempotencyKey?: string }
+// REQ-11291: `inReplyTo` es la cadena del hilo (Message-IDs separados por espacio; el último es al que se responde) y
+// `messageId` fija el Message-ID propio del correo (sin él, deps.ts lo deriva de `idempotencyKey`; lib/hilo.ts).
+export interface Correo { from: string; to: string[]; cc: string[]; subject: string; text: string; inReplyTo?: string; idempotencyKey?: string; messageId?: string }
 
 // REQ-1294: rellena {campos}; una línea con un campo vacío no sale (nunca se inventa un dato).
 export function rellenar(plantilla: string, datos: Record<string, string | undefined>): string {
@@ -19,10 +21,10 @@ export function rellenar(plantilla: string, datos: Record<string, string | undef
 }
 
 // REQ-1294
-export function armarCorreo(p: { para: string[]; asunto: string; cuerpo: string; idioma?: "es" | "en"; inReplyTo?: string }): Correo | null {
+export function armarCorreo(p: { para: string[]; asunto: string; cuerpo: string; idioma?: "es" | "en"; inReplyTo?: string; firma?: string /* REQ-11251 */ }): Correo | null {
   const para = p.para.map((x) => x.trim().toLowerCase()).filter((x) => x.includes("@"));
   if (!para.length || para.some((x) => BLOQUEADOS.test(x.split("@")[1]))) return null;
   if (!p.asunto.trim() || /\{[a-z_]+\}/.test(p.asunto)) return null;
-  const firma = p.idioma === "en" ? FIRMA_EN : FIRMA;
+  const firma = p.firma ?? (p.idioma === "en" ? FIRMA_EN : FIRMA);
   return { from: REMITENTE, to: para, cc: [...COPIAS], subject: p.asunto, text: `${p.cuerpo.trim()}\n\n${firma}`, inReplyTo: p.inReplyTo };
 }

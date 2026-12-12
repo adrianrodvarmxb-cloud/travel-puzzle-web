@@ -50,6 +50,9 @@ jobs:
           META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
           LINKEDIN_ORG_ID: ${{ secrets.LINKEDIN_ORG_ID }}
           LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
+          # REQ-11217: perfil personal (si no hay LINKEDIN_ORG_ID) y fecha en que el PO generó el token (aviso a los 50 días).
+          LINKEDIN_PERSON_ID: ${{ secrets.LINKEDIN_PERSON_ID }}
+          LINKEDIN_TOKEN_FECHA: ${{ vars.LINKEDIN_TOKEN_FECHA }}
           META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION }}
           LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -5,6 +5,8 @@ import type { Correo } from "./lib/correo";
 import { aplicarAccion, avisoInterno, clasificar, enlaceBorrador, type Accion, type Borrador, type ModoBorradores } from "./lib/borradores";
 import type { BorradoresRepo } from "./borrador-repo";
 import { avisoParaAprobar, buscarPorCodigo, codigoBorrador, leerComandoBorrador } from "./lib/aprobacion-whatsapp"; // REQ-11156
+import { revisarSeguimiento } from "./lib/metodo-seguimiento"; // REQ-11251
+import { encadenar } from "./lib/hilo"; // REQ-11291
 
 export interface DepsBorradores {
   repo: BorradoresRepo;
@@ -20,6 +22,8 @@ export interface DepsBorradores {
   modo?: ModoBorradores;
   /** REQ-10762: en modo manual, el único borrador que sale: el que el PO mandó con «Enviar ya». */
   soloId?: string;
+  /** REQ-11291: guarda la cadena del hilo del proveedor tras enviar (su último Message-ID es el real). Opcional (DIP). */
+  guardarHilo?: (proveedorId: string, hilo: string, ahora: string) => Promise<void>;
 }
 
 /** REQ-10693: deja el correo como borrador programado y le avisa al PO con el enlace. Nunca envía. */
@@ -29,7 +33,7 @@ export async function dejarBorrador(c: Correo, p: { proveedorId: string; proveed
   const enlace = enlaceBorrador(deps.siteUrl, b.id);
   // REQ-11156: en modo «whatsapp» Adri recibe el correo completo con lo que Mila revisó y lo aprueba con «sí B-…».
   const aviso = deps.modo === "whatsapp" && p.aprobacion
-    ? { asunto: `Aprobar seguimiento a ${p.proveedor} (${codigoBorrador(b.id)})`, texto: avisoParaAprobar({ borrador: b, proveedor: p.proveedor, idioma: p.aprobacion.idioma, contexto: p.aprobacion.contexto, enlace }) }
+    ? { asunto: `Aprobar seguimiento a ${p.proveedor} (${codigoBorrador(b.id)})`, texto: avisoParaAprobar({ borrador: b, proveedor: p.proveedor, idioma: p.aprobacion.idioma, contexto: p.aprobacion.contexto, enlace, bloqueos: revisarSeguimiento(b.texto) }) }
     : avisoInterno(b, p.proveedor, enlace, p.zonaHoraria, deps.modo ?? "auto");
   await deps.avisarPO?.(aviso.asunto, aviso.texto).catch((e) => deps.log?.(`[borradores] aviso al PO: ${(e as Error).message}`));
   return { id: b.id, enlace, enviarEn: b.enviarEn };
@@ -48,6 +52,9 @@ export async function enviarVencidos(deps: DepsBorradores, remitente: string): P
       const mensajeId = await deps.enviar({ from: remitente, to: b.para, cc: b.cc, subject: b.asunto, text: b.texto, inReplyTo: b.inReplyTo ?? undefined, idempotencyKey: `borrador-${b.id}` }); // REQ-11053
       await deps.repo.guardar(b.id, { estado: "enviado", mensajeId, enviadoEn: deps.hoy, updatedAt: deps.hoy });
       r.enviados++;
+      // REQ-11291: el siguiente correo responde a este (Message-ID real), con la cadena de References acumulada. Ya salió:
+      // si no se puede guardar, se registra y no se marca error.
+      await deps.guardarHilo?.(b.proveedorId, encadenar(b.inReplyTo, mensajeId), deps.hoy).catch((e) => deps.log?.(`[borradores] hilo de ${b.proveedorId}: ${(e as Error).message}`));
     } catch (e) {
       const nota = (e as Error).message.slice(0, 300);
       await deps.repo.guardar(b.id, { estado: "error", nota, updatedAt: deps.hoy });
@@ -83,6 +90,9 @@ export async function aprobarPorWhatsApp(texto: string, deps: DepsBorradores, re
     const r = await accionDelPO(b.id, { accion: "cancelar", motivo: "no aprobado por el PO (WhatsApp)" }, deps, "PO (WhatsApp)");
     return r.ok ? { ok: true, respuesta: `Listo, ${cmd.codigo} no se manda.` } : { ok: false, respuesta: `No pude cancelarlo: ${r.motivo}.` };
   }
+  // REQ-11251: lo que rompe el método no sale ni con el «sí» (Adri lo edita en el panel primero).
+  const bloqueos = revisarSeguimiento(b.texto);
+  if (bloqueos.length) return { ok: false, respuesta: `No lo mando: ${bloqueos.join("; ")}. Edítalo en el panel y vuelve a decirme.` };
   const r = await accionDelPO(b.id, { accion: "enviar_ahora" }, deps, "PO (WhatsApp)");
   if (!r.ok) return { ok: false, respuesta: `No pude mandarlo: ${r.motivo}.` };
   const salida = await enviarVencidos({ ...deps, soloId: b.id }, remitente);
