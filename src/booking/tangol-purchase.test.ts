@@ -100,6 +100,19 @@ describe("REQ-10964: retener en Stripe tras re-cotizar (G1 = B, G10 = A)", () =>
     expect(await startTangolPurchase(input, 150, deps({ loadRates: async () => ars }).d)).toEqual({ ok: false, code: "unavailable" });
   });
 
+  it("REQ-11323: la tarifa con moneda «1» (USD en el código de Tangol) se cobra como USD; una en ARS cae al asesor y queda registrado por qué", async () => {
+    const uno = { ...rates, currency: "1", rates: rates.rates.map((r) => ({ ...r, currency: "1" })) };
+    const { d, saved } = deps({ loadRates: async () => uno });
+    const r = await startTangolPurchase(input, 150, d);
+    expect(r.ok).toBe(true);
+    expect(saved[0]).toMatchObject({ estimate: 150, currency: "USD" });
+    expect(d.createHold).toHaveBeenCalledWith(expect.objectContaining({ amount: 150, currency: "USD" }));
+    const log = vi.fn();
+    const ars = { ...rates, currency: "ARS", rates: rates.rates.map((r) => ({ ...r, currency: "ARS" })) };
+    expect(await startTangolPurchase(input, 150, deps({ loadRates: async () => ars, log }).d)).toEqual({ ok: false, code: "unavailable" });
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("moneda"), expect.stringContaining("ARS"));
+  });
+
   it("REQ-10964: si Stripe no abre la retención o la URL no es de checkout.stripe.com, la solicitud queda «failed» y se avisa «stripe-error»", async () => {
     const a = deps({ createHold: vi.fn(async () => ({ ok: false as const, code: "stripe_error" as const })) });
     expect(await startTangolPurchase(input, 150, a.d)).toEqual({ ok: false, code: "stripe-error" });
