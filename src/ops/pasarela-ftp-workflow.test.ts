@@ -22,7 +22,8 @@ describe("REQ-11131: deploy de la pasarela a cPanel por FTPS", () => {
     expect(i).toBeLessThan(steps.indexOf(ftp));
   });
   it("REQ-11131: va cifrado (ftps), con versión fija y secretos, sin contraseñas en el archivo", () => {
-    expect(ftp.uses).toMatch(/@v\d+\.\d+\.\d+$/);
+    expect(ftp.uses).toMatch(/@[0-9a-f]{40}$/); // REQ-11278: fijada a SHA (inmutable), con la versión en el comentario
+    expect(wf).toMatch(/SamKirkland\/FTP-Deploy-Action@[0-9a-f]{40} # v\d+\.\d+\.\d+/);
     expect(ftp.with!.protocol).toBe("ftps");
     expect(ftp.with!.server).toBe("${{ secrets.PASARELA_FTP_HOST }}");
     expect(ftp.with!.username).toBe("${{ secrets.PASARELA_FTP_USER }}");
