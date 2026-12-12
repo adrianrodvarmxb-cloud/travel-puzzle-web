@@ -3,6 +3,7 @@
  * pesos es aproximada y puede haber comisiones del banco. Puro; se calcula en el servidor con idioma fijo
  * (INC-001) y el cliente solo pinta los textos.
  */
+import { FREE_TOUR_LABEL } from "./notice"; // REQ-11250
 import { finalMXN, formatMoney, toMXN, type FxRates } from "@/trips/lib/money";
 
 export interface TourPriceLabel {
@@ -51,7 +52,7 @@ export interface CardPriceInput { kind: "free" | "paid" | "own"; isFreeTour: boo
 /** REQ-170: precio de la tarjeta en la lista de ciudad (servidor, idioma fijo «es»). Igual que hoy salvo el MXN aproximado. */
 export function cardPrice(t: CardPriceInput, rates: FxRates | null): { main: string; approx: string | null } {
   if (t.kind === "own") return { main: t.priceLabel ?? "A cotizar", approx: null };
-  if (t.isFreeTour) return { main: "Gratis", approx: null };
+  if (t.isFreeTour) return { main: FREE_TOUR_LABEL, approx: null }; // REQ-11250
   const label = tourPriceLabel(t.price, t.currency, rates, "es", { providerId: t.providerId });
   if (!label) return { main: `Desde ${t.currency} ${Number.isInteger(t.price) ? t.price : t.price.toFixed(2)}`, approx: null };
   return { main: `Desde ${label.main}`, approx: label.approx };

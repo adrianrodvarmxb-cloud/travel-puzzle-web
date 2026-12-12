@@ -9,7 +9,9 @@ import { pillarBySlug } from "./pillars";
 import { imageUrl, imageVariants } from "./images";
 import { postPath, pillarPath, pillarsWithPosts } from "./registry";
 import { ORG_ID } from "@/seo/lib/pages-jsonld";
+import { personId } from "@/seo/lib/entidad";
 import type { UrlEntry } from "@/seo/lib/sitemaps";
+import { blogLangs, postLangs, type BlogLang } from "./i18n";
 
 const base = (u: string) => u.replace(/\/+$/, "");
 
@@ -39,6 +41,7 @@ export function blogPostingJsonLd(p: Post, author: Author, siteUrl: string) {
       ? { "@type": "Organization", name: author.name, url: `${site}/`, parentOrganization: { "@id": ORG_ID(site) } }
       : {
           "@type": "Person",
+          "@id": personId(site, author), // REQ-11270: la misma Person del grafo del sitio
           name: author.name,
           ...(author.jobTitle ? { jobTitle: author.jobTitle } : {}),
           ...(author.sameAs.length ? { sameAs: author.sameAs } : {}),
@@ -68,6 +71,21 @@ export function blogSitemapUrls(posts: Post[], siteUrl: string): UrlEntry[] {
     ...pillarsWithPosts(pub).map((pl) => ({ loc: `${site}${pillarPath(pl.slug)}`, lastmod: last(pub.filter((p) => p.pillar === pl.slug)) })),
     ...pub.map((p) => ({ loc: `${site}${postPath(p)}`, lastmod: p.updatedAt ?? p.publishedAt })),
   ];
+}
+
+/**
+ * REQ-11272: idiomas de cada ruta de blogSitemapUrls (mismos publicados), con la misma regla de su metadata:
+ * /blog y el pilar en inglés si alguna de sus entradas lo tiene (blogLangs), la entrada si tiene versión en inglés.
+ */
+// REQ-11272
+export function blogSitemapLangs(posts: Post[]): Record<string, BlogLang[]> {
+  const pub = posts.filter((p) => !p.draft && pillarBySlug(p.pillar)?.status === "activo");
+  if (!pub.length) return {};
+  return Object.fromEntries([
+    ["/blog", blogLangs(pub)],
+    ...pillarsWithPosts(pub).map((pl) => [pillarPath(pl.slug), blogLangs(pub.filter((p) => p.pillar === pl.slug))]),
+    ...pub.map((p) => [postPath(p), postLangs(p)]),
+  ]);
 }
 
 const byNewest = (a: Post, b: Post) => (a.publishedAt < b.publishedAt ? 1 : a.publishedAt > b.publishedAt ? -1 : a.slug.localeCompare(b.slug));
