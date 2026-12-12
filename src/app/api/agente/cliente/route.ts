@@ -1,7 +1,7 @@
 // REQ-11175 (REQ-3356, REQ-3357): reservas y pagos del titular para el servicio de Mila. Detrás de AGENTE_CLIENTES_ON.
 import { leerLiquidaciones, type D1Devolucion } from '@/agente/devolucion-store';
 import { NextRequest, NextResponse } from 'next/server';
-import { clientesEncendido, verificarTitular, resumenReserva, datosServicio, type PagoCliente, type SolicitudCliente, type ReservaOperador, type PuntoEncuentro } from '@/agente/lib/cliente';
+import { clientesEncendido, verificarTitular, resumenReserva, datosServicio, type PagoCliente, type SolicitudCliente, type ReservaOperador, type PuntoEncuentro, puntoDeTour } from '@/agente/lib/cliente';
 import { puerta, sinCache } from '../respuesta';
 import { cancellationSchema } from '@/trips/schemas/trip';
 
@@ -45,7 +45,13 @@ export async function GET(req: NextRequest) {
             } catch (e) { console.error('[agente] reserva del operador:', (e as Error).message); return new Map<string, ReservaOperador>(); }
         })();
         const fichaDe = (id?: string) => trips.find((t: { id: string }) => t.id === id) as { meetingPoints?: unknown; hotelPickup?: boolean } | undefined;
-        const puntosDe = (id?: string) => { const m = fichaDe(id)?.meetingPoints; return Array.isArray(m) ? (m as PuntoEncuentro[]) : []; };
+        const sinFicha = [...new Set(mias.map((s) => s.tripId).filter((x): x is string => Boolean(x) && !fichaDe(x)))];
+        const tours = sinFicha.length ? await prisma.tour.findMany({ where: { id: { in: sinFicha } }, select: { id: true, meetingPoint: true } }).catch(() => []) : [];
+        const puntosDe = (id?: string) => {
+            const m = fichaDe(id)?.meetingPoints;
+            if (Array.isArray(m) && m.length) return m as PuntoEncuentro[];
+            return puntoDeTour(tours.find((t: { id: string }) => t.id === id)?.meetingPoint);
+        };
         return NextResponse.json({ ok: true, via: v.via, reservas: mias.map((s) => resumenReserva(s, pagos, ahora, politicaDe(s.tripId), null, liqs ? (liqs.get(s.id) ?? null) : undefined,
             datosServicio(s, operador.get(s.id), puntosDe(s.tripId), Boolean(fichaDe(s.tripId)?.hotelPickup)))) }, sinCache);
     } catch (e) {

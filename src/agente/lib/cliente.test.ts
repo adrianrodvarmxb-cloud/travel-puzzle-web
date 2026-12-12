@@ -1,7 +1,7 @@
 // REQ-11175 (retoma REQ-3356 y REQ-3357): Mila solo ve las reservas y pagos del titular verificado.
 // npx vitest run src/agente/lib/cliente.test.ts
 import { describe, it, expect } from "vitest";
-import { verificarTitular, resumenReserva, mismoTelefono, clientesEncendido, datosServicio } from "./cliente";
+import { verificarTitular, resumenReserva, mismoTelefono, clientesEncendido, datosServicio, puntoDeTour } from "./cliente";
 import { normalizarEntrega } from "@/booking/lib/pases";
 
 const sol = (o: object) => ({ id: "r1", ref: "SOL-20261210-E180", tripTitle: "Triángulo de Oro", kind: "reserva", status: "quoted", date: "2027-04-01", endDate: null,
@@ -126,5 +126,22 @@ describe("REQ-11338: Mila da los datos del servicio de una reserva pagada (como 
     expect(datosServicio(sol({ time: "" }), null, [])).toEqual({});
     expect(resumenReserva(sol({}), [], new Date(), null, null, undefined, {}).servicio).toBeUndefined();
     expect(datosServicio(sol({ time: "" }), null, [], true).recogida).toMatch(/hotel/);
+  });
+});
+
+describe("REQ-11338: punto de encuentro de los tours de catálogo (Tangol, FREETOUR)", () => {
+  it("REQ-11338: toma lo que sigue a «Punto de encuentro:» del título del tour (caso real Recoleta, Tangol 48042)", () => {
+    const mp = { title: "Horario de salida: 15:30 hs.\r\nPunto de encuentro: Entrada principal del Cementerio de la Recoleta, Junín 1760, Buenos Aires.", coordinates: "" };
+    expect(puntoDeTour(mp)).toEqual([{ name: "Entrada principal del Cementerio de la Recoleta, Junín 1760, Buenos Aires." }]);
+    const sv = datosServicio(sol({ status: "paid", time: "15:30", date: "2026-12-15" }) as never, { provider: "tangol", status: "CONFIRMED", supplierReference: "OX2528" }, puntoDeTour(mp));
+    expect(sv.hora).toBe("15:30");
+    expect(sv.confirmacionOperador).toBe("OX2528");
+    expect(String(sv.puntoDeEncuentro)).toContain("Junín 1760");
+  });
+  it("REQ-11338: sin «Punto de encuentro:» usa el título completo; vacío o raro no inventa nada", () => {
+    expect(puntoDeTour({ title: "Plaza Mayor, junto a la estatua" })).toEqual([{ name: "Plaza Mayor, junto a la estatua" }]);
+    expect(puntoDeTour({ title: "" })).toEqual([]);
+    expect(puntoDeTour(null)).toEqual([]);
+    expect(puntoDeTour(42)).toEqual([]);
   });
 });

@@ -59,6 +59,14 @@ const SIGUE: Record<string, string> = {
 // Big Bus/OCTO…) y los puntos de encuentro de la ficha. Solo lo que le toca al pasajero; nunca neto ni cuentas.
 export interface ReservaOperador { provider: string; status: string; supplierReference: string | null }
 export interface PuntoEncuentro { name: string; address?: string; instructions?: string }
+// REQ-11338: los tours de catálogo (Tangol, FREETOUR) guardan el punto en Tour.meetingPoint {title, coordinates}; el título
+// a veces trae «Horario de salida: … Punto de encuentro: …». Se toma lo que sigue a «Punto de encuentro:» (o todo el título).
+export function puntoDeTour(mp: unknown): PuntoEncuentro[] {
+  const t = mp && typeof mp === "object" ? String((mp as { title?: unknown }).title ?? "") : typeof mp === "string" ? mp : "";
+  const m = /punto de encuentro\s*:\s*([\s\S]+)/i.exec(t);
+  const limpio = (m ? m[1] : t).replace(/\s+/g, " ").trim();
+  return limpio ? [{ name: limpio.slice(0, 300) }] : [];
+}
 export function datosServicio(s: SolicitudCliente, reserva: ReservaOperador | null | undefined, puntos: PuntoEncuentro[] | null | undefined, recogidaEnHotel = false) {
   const confirmada = reserva && ["CONFIRMED", "CONFIRMADA"].includes(String(reserva.status).toUpperCase()) && reserva.supplierReference;
   const donde = (puntos ?? []).filter((p) => p?.name).slice(0, 3)
