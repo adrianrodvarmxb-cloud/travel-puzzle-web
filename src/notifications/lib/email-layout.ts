@@ -4,6 +4,7 @@
  */
 import { BRAND as B } from "./brand";
 import { credencialesTexto } from "@/legal/lib/credenciales"; // REQ-11243
+import { CONTRATO_PROFECO_PATH, CREDENCIALES_VIGENTES } from "@/legal/lib/credenciales-vista"; // REQ-11386
 
 export const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -101,6 +102,27 @@ export interface ShellOptions {
   credit?: string | null;
   /** Filas <tr> del cuerpo. */
   body: string;
+  /** REQ-11386: origen del sitio para los enlaces legales del pie (por omisión, el de producción). */
+  siteUrl?: string;
+}
+
+const SITIO = "https://travelpuzzle.com.mx";
+const LEGAL = {
+  es: { contrato: "Contrato de adhesión", terminos: "Términos", privacidad: "Privacidad" },
+  en: { contrato: "Consumer contract", terminos: "Terms", privacidad: "Privacy" },
+};
+
+/**
+ * REQ-11386 (referentes mínimos 29 y 30; LFPC art. 86, NOM-010-TUR): pie legal de TODOS los correos al cliente con el RNT
+ * y los enlaces al contrato de adhesión (/contrato-de-adhesion), a los términos y al aviso de privacidad.
+ */
+export function pieLegal(lang: string, siteUrl: string = SITIO): string {
+  const t = lang === "es" ? LEGAL.es : LEGAL.en;
+  const site = siteUrl.replace(/\/+$/, "") || SITIO;
+  const a = (href: string, label: string) => `<a href="${esc(`${site}${href}`)}" style="color:#C9D6F5;text-decoration:underline">${esc(label)}</a>`;
+  // El RNT ya va arriba (credencialesTexto); si no hubiera esa línea, va aquí.
+  const rnt = !credencialesTexto(lang) && CREDENCIALES_VIGENTES.rnt ? `RNT ${esc(CREDENCIALES_VIGENTES.rnt)} · ` : "";
+  return `<div data-pie-legal style="font-size:11px;color:#9AAEE0;margin-top:4px">${rnt}${a(CONTRATO_PROFECO_PATH, t.contrato)} · ${a("/terminos", t.terminos)} · ${a("/privacidad", t.privacidad)}</div>`;
 }
 
 export function renderShell(o: ShellOptions): string {
@@ -145,6 +167,7 @@ ${footerLinks.length ? `<div style="font-family:${MONO};font-size:10px;letter-sp
 <div style="margin-bottom:12px">${footerLinks.join("")}</div>` : ""}
 <div style="font-size:12px;color:#C9D6F5">${esc(o.labels.footer)}</div>
 ${credencialesTexto(o.lang) ? `<div data-credenciales style="font-size:11px;color:#9AAEE0;margin-top:4px">${esc(credencialesTexto(o.lang))}</div>` : ""}
+${pieLegal(o.lang, o.siteUrl)}
 ${o.credit ? `<div style="font-family:${MONO};font-size:10px;color:#5F73AD;margin-top:4px">${esc(o.credit)}</div>` : ""}
 </td></tr></table>
 </td></tr>
