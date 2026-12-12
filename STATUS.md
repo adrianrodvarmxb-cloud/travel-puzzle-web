@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 12 dic 2026, 04:20 UTC (11 dic 22:20 CDMX): constructora (Fable). **REQ-11163 (ola 10):** OK visual del PO («Sí, fusionar y encender»): `CART_ADD_ENABLED` pasa de "preview" a "true"; «Agregar a mi viaje» y «Tu viaje por día» en producción. Regreso: "preview".
+
 Actualizado: 11 dic 2026, 21:55 UTC (15:55 CDMX): constructora (Fable). **REQ-11163 (ola 10, PR 4 de 4):** «Tu viaje por día» en /arma-tu-viaje con lo agregado desde las fichas (carrito en servidor), total por moneda y «Quitar». Tras CART_ADD_ENABLED (apagada); se enciende con preview y OK visual del PO.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
