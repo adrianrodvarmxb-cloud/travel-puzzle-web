@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageOpenGraph } from '@/seo/lib/meta';
 import { notFound } from 'next/navigation';
 import { Navbar } from '@/components/layout';
 import { SiteFooter } from '@/components/home/v2/SiteFooter';
@@ -17,7 +18,7 @@ import { getRouteLanguage } from '@/i18n/server';
 export const dynamic = 'force-dynamic';
 
 const META = advisorCopy('es').meta;
-export const metadata: Metadata = { title: META.title, description: META.description, alternates: { canonical: '/asesores' } };
+export const metadata: Metadata = { title: META.title, description: META.description, alternates: { canonical: '/asesores' }, openGraph: pageOpenGraph({ title: META.title, description: META.description, url: '/asesores' }) }; // REQ-11280
 
 /** REQ-250…252: «Habla con un asesor de viaje», visible solo con EXPERTOS_ENABLED="true". */
 export default async function AsesoresPage() {

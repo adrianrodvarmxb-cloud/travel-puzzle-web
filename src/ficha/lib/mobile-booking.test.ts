@@ -16,4 +16,9 @@ describe("REQ-11159: reserva de FREETOUR en celular con la ficha única", () => 
       expect(mobileBooking(plan(c), { calendar: true })).toEqual({ barMode: "advisor", panelOnMobile: false });
     }
   });
+
+  it("REQ-11327: con el botón «Reservar» de Tangol registrado, el panel se pinta en celular y la barra salta a él", () => {
+    expect(mobileBooking(plan("request-form"), { "request-form": true })).toEqual({ barMode: "calendar", panelOnMobile: true });
+    expect(mobileBooking(plan("request-form"), {})).toEqual({ barMode: "advisor", panelOnMobile: false });
+  });
 });

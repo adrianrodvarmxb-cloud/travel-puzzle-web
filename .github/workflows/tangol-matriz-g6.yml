@@ -75,8 +75,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Pruebas de la pieza
@@ -95,7 +95,7 @@ jobs:
           echo "== Definiciones con Quot, Option o Rate:"; jq -r '.definitions | keys[] | select(test("Quot|Option|Rate|Pax|Booking";"i"))' swagger.json
           echo "== Parámetros y ejemplos de MakeBooking:"; jq -c '.paths["/Tour/MakeBooking"]' swagger.json
           echo "== Textos con description o example en todo el swagger:"; jq -c '[paths(..) as $p | select($p[-1]=="description" or $p[-1]=="example" or $p[-1]=="x-example") | {p: ($p|map(tostring)|join(".")), v: getpath($p)}]' swagger.json | head -c 20000
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with: { name: swagger-tangol, path: swagger.json, if-no-files-found: ignore }
       - name: Matriz en ModoTest

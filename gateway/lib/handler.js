@@ -12,7 +12,7 @@ const scrub = (m) =>
     : null;
 
 export async function handleRequest({ method, path, headers, body }, { secret, now, freetour, tangol, log, dedupe, tangolBookingLive = false, tangolResellerId, version }) {
-  if (method === "GET" && path === "/health") return { status: 200, json: version ? { ok: true, version } : { ok: true } }; // REQ-11131: versión publicada
+  if (method === "GET" && path === "/health") return { status: 200, json: { ok: true, ...(version ? { version } : {}), ...(tangolBookingLive ? { tangolBookingLive: true } : {}) } }; // REQ-11131: versión publicada · REQ-11315: si Tangol reserva en real
   if (method !== "POST" || (path !== "/freetour" && path !== "/tangol")) return { status: 404, json: { error: "not found" } };
 
   const check = verify(secret, {

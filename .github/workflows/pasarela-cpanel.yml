@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Pruebas de la pasarela
@@ -39,7 +39,7 @@ jobs:
           echo "${GITHUB_SHA::7}" > gateway/version.txt
           mkdir -p gateway/tmp && date -u +%FT%TZ > gateway/tmp/restart.txt
       - name: Subir por FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5
         with:
           server: ${{ secrets.PASARELA_FTP_HOST }}
           username: ${{ secrets.PASARELA_FTP_USER }}
