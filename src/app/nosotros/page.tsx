@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageOpenGraph } from '@/seo/lib/meta';
 import { notFound } from 'next/navigation';
 import { Navbar } from '@/components/layout';
 import { ExpertCta } from '@/components/home/v2/ExpertCta';
@@ -26,7 +27,7 @@ import { formatCount } from '@/home/lib/format';
 export const dynamic = 'force-dynamic';
 
 const META = aboutContent('es').meta;
-export const metadata: Metadata = { title: META.title, description: META.description, alternates: { canonical: '/nosotros' } };
+export const metadata: Metadata = { title: META.title, description: META.description, alternates: { canonical: '/nosotros' }, openGraph: pageOpenGraph({ title: META.title, description: META.description, url: '/nosotros' }) }; // REQ-11280
 
 /** D8: cifras en vivo con la misma caché del inicio. Si la base falla, la sección no sale y la página sigue. */
 async function loadStats(lang: string, includePaid: boolean): Promise<HomeStats | null> {
