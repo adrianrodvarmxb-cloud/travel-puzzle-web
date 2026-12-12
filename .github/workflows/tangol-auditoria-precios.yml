@@ -1,0 +1,64 @@
+# REQ-11322: auditoría de precios de Tangol en ModoTest. Compara la cotización del sitio (tangolPeopleQuote) con el
+# TotalRackAmount de MakeBooking ModoTest para una muestra del catálogo, con el mismo formato de la reserva real.
+# NUNCA manda modoTest:false (no hay input de confirmar): no reserva nada real, no cobra, no toca la base.
+# Secuencial con 4 s entre peticiones (límites acordados con Tangol). Salida 2 = Tangol dijo que NO fue ModoTest: revisar.
+name: Auditoría de precios de Tangol (ModoTest)
+on:
+  workflow_dispatch:
+    inputs:
+      tours:
+        description: IDs de Tangol separados por coma (p. ej. 48042,2490). Vacío = usar «cantidad».
+        required: false
+        default: ""
+      cantidad:
+        description: Si «tours» va vacío, cuántos tours de Buenos Aires auditar (por id ascendente, máx. 40).
+        required: false
+        default: "10"
+      desde:
+        description: Días mínimos de anticipación de la fecha de prueba (mínimo 3).
+        required: false
+        default: "3"
+permissions:
+  contents: read
+jobs:
+  auditoria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Pruebas de la pieza
+        run: npx vitest run src/tangol/lib/auditoria-precios.test.ts
+      - id: pasarela
+        run: |
+          echo "url=$(grep -oE '"GATEWAY_URL": *"[^"]+"' wrangler.jsonc | sed -E 's/.*"(https[^"]+)"/\1/')" >> "$GITHUB_OUTPUT"
+      - name: Salud de la pasarela
+        run: |
+          h=$(curl -sS -m 30 "${{ steps.pasarela.outputs.url }}/health"); echo "$h"
+          echo "$h" | grep -q '"ok":true' || { echo "::error::La pasarela no responde /health."; exit 1; }
+      - name: Auditoría en ModoTest
+        env:
+          GATEWAY_URL: ${{ steps.pasarela.outputs.url }}
+          GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
+          TOURS: ${{ inputs.tours }}
+          CANTIDAD: ${{ inputs.cantidad }}
+          DESDE: ${{ inputs.desde }}
+          SALIDA: auditoria-precios-tangol.md
+        run: |
+          [[ -z "$TOURS" || "$TOURS" =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "::error::tours debe ser ids separados por coma"; exit 1; }
+          [[ "$CANTIDAD" =~ ^[0-9]{1,2}$ ]] || { echo "::error::cantidad debe ser un número (máx. 40)"; exit 1; }
+          [[ "$DESDE" =~ ^[0-9]{1,3}$ ]] || { echo "::error::desde debe ser un número de días"; exit 1; }
+          npx tsx src/scripts/tangol-auditoria-precios.ts | tee salida.log
+          rc="${PIPESTATUS[0]}"
+          [[ -f auditoria-precios-tangol.md ]] && cat auditoria-precios-tangol.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auditoria-precios-tangol
+          path: |
+            auditoria-precios-tangol.md
+            salida.log
+          if-no-files-found: ignore
