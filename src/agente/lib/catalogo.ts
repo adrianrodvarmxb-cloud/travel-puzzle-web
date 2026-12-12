@@ -6,7 +6,7 @@
 import { precioAgente } from "./precio";
 import type { FxRates } from "@/trips/lib/money";
 import { tourPath } from "@/destinations/lib/routes";
-import { prioridadCosto } from "@/tours/lib/orden-origen"; // REQ-11218
+import { prioridadCosto, pideGratis } from "@/tours/lib/orden-origen"; // REQ-11218 REQ-11248
 
 /** REQ-148: proveedor bloqueado. Un bot no vende tours de FREETOUR sin su autorización escrita (B3). */
 export const FREETOUR = "freetour";
@@ -94,6 +94,9 @@ const costoDe = (v: ViajeAgente) => ({ providerId: proveedorDe(v), kind: v.prove
 export function buscarViajes(viajes: ViajeAgente[], { q, proveedores, limite = 5, freetour = false }: { q: string; proveedores: string[]; limite?: number; freetour?: boolean }): ViajeAgente[] {
   const permitidos = new Set(proveedores.filter((p) => freetour || p !== FREETOUR)); // REQ-11179
   const terms = palabras(q);
+  // REQ-11248: si el cliente pide un free tour, los free tours van primero (es un orden, no un filtro).
+  const gratis = pideGratis(q);
+  const nivel = (v: ViajeAgente) => { const n = prioridadCosto(costoDe(v)); return gratis ? (n === 2 ? -1 : n) : n; };
   if (!terms.length || !permitidos.size) return [];
   const puntua = (v: ViajeAgente) => {
     const fuerte = norm([v.title, v.places, ...v.cities].join(" "));
@@ -106,7 +109,7 @@ export function buscarViajes(viajes: ViajeAgente[], { q, proveedores, limite = 5
     .filter((x) => x.s > 0)
     // REQ-11218 (PO, 11-12-2026): primero lo con costo de otros proveedores y los viajes, luego FREETOUR con costo y al
     // final los free tours; dentro de cada nivel, la mejor coincidencia primero.
-    .sort((a, b) => prioridadCosto(costoDe(a.v)) - prioridadCosto(costoDe(b.v)) || b.s - a.s)
+    .sort((a, b) => nivel(a.v) - nivel(b.v) || b.s - a.s)
     .slice(0, Math.max(1, Math.min(limite, 5)))
     .map((x) => x.v);
 }

@@ -15,7 +15,8 @@ export function BookingControl({ plan, lang, controls, fallback }: { plan: Panel
     const Control = plan.control === 'advisor' ? undefined : controls[plan.control];
     return (
         // REQ-11159: el calendario lleva el ancla `#disponibilidad` a la que salta la barra fija de celular (como la plantilla vieja).
-        <div data-control={Control ? plan.control : 'advisor'} {...(Control && plan.control === 'calendar' ? { id: 'disponibilidad', className: 'scroll-mt-24' } : {})}>
+        // REQ-11327: el botón «Reservar» de Tangol (`request-form`) también, para que la barra de celular lo encuentre.
+        <div data-control={Control ? plan.control : 'advisor'} {...(Control && (plan.control === 'calendar' || plan.control === 'request-form') ? { id: 'disponibilidad', className: 'scroll-mt-24' } : {})}>
             {Control ? <Control plan={plan} lang={lang} /> : fallback}
         </div>
     );

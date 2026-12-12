@@ -52,6 +52,25 @@ export const POLITICA_COOKIES = [
   "Cualquier modificación a esta política se publicará en esta misma dirección. Para dudas sobre privacidad y uso de cookies, escriba a info@travelpuzzle.com.mx.",
 ].join("\n");
 
+// REQ-11313 (decisión del PO, 12-12-2026: «Con consentimiento, como referentes»): §A con Google Analytics 4 solo si el
+// visitante acepta. Todo lo demás del §A queda igual; solo cambia el párrafo de cookies analíticas y publicitarias.
+export const SECCION_ANALITICA_DICTAMEN = [
+  "## Cookies analíticas y publicitarias",
+  "Actualmente Travel Puzzle no utiliza cookies analíticas, de rastreo comportamental ni publicitarias propias. Si en el futuro incorporamos herramientas de medición o publicidad, actualizaremos esta política antes de su activación e implementaremos los mecanismos de consentimiento que exija la legislación aplicable.",
+].join("\n");
+
+export const SECCION_ANALITICA_CON_CONSENTIMIENTO = [
+  "## Cookies analíticas (solo con su consentimiento)",
+  "Usamos Google Analytics 4, servicio de Google LLC, para medir de forma agregada cuántas personas visitan el sitio, qué páginas consultan y desde qué canal llegan, y así mejorar nuestro contenido. Estas cookies solo se instalan si usted pulsa «Aceptar» en el aviso de cookies; si elige «Solo necesarias», no se cargan.",
+  "- _ga: distingue de forma seudónima a un navegador de otro para contar visitas. Vigencia: hasta 2 años.",
+  "- _ga_S37E5NNXWQ: conserva el estado de la visita para la medición. Vigencia: hasta 2 años.",
+  "Google puede tratar esta información en servidores fuera de México conforme a su propia política de privacidad (policies.google.com/privacy). No usamos Google Analytics para publicidad: tenemos desactivadas las señales de Google y la personalización de anuncios. Puede retirar su consentimiento en cualquier momento con el botón «Cambiar mis preferencias de cookies» de esta página o borrando las cookies de su navegador.",
+  "## Cookies publicitarias",
+  "Travel Puzzle no utiliza cookies de rastreo comportamental ni publicitarias propias.",
+].join("\n");
+
+export const POLITICA_COOKIES_ANALITICA = POLITICA_COOKIES.replace(SECCION_ANALITICA_DICTAMEN, SECCION_ANALITICA_CON_CONSENTIMIENTO);
+
 export interface VersionPolitica {
   /** Día desde el que rige (AAAA-MM-DD). */
   vigenteDesde: string;
@@ -64,6 +83,7 @@ export interface VersionPolitica {
 export const VERSIONES_POLITICA_COOKIES: readonly VersionPolitica[] = [
   { vigenteDesde: "2026-11-08", fuente: "REQ-084, borrador del agente (nunca publicado: bandera apagada)", texto: POLITICA_COOKIES_BORRADOR },
   { vigenteDesde: "2026-11-19", fuente: "Dictamen del abogado, 19-11-2026, punto 4 (§A), REQ-10788", texto: POLITICA_COOKIES },
+  { vigenteDesde: "2026-12-12", fuente: "Decisión del PO, 12-12-2026: §A + Google Analytics 4 con consentimiento, REQ-11313", texto: POLITICA_COOKIES_ANALITICA },
 ];
 
 // REQ-10786: la versión que rige en un día dado (la última cuya vigencia ya empezó); null antes de la primera.
@@ -92,6 +112,29 @@ export const BANNER_COOKIES: Record<"es" | "en", TextoBanner> = {
 // REQ-10788: el banner solo existe en es/en (gate 3 de los textos legales); cualquier otro idioma cae al español.
 export function textoBanner(idioma: string | undefined): TextoBanner {
   return idioma === "en" ? BANNER_COOKIES.en : BANNER_COOKIES.es;
+}
+
+// REQ-11313: aviso con consentimiento. Mismo §B, con la analítica opcional; «Entendido» se vuelve «Aceptar» y «Solo necesarias».
+export interface TextoBannerConsentimiento { texto: string; aceptar: string; soloNecesarias: string; verPolitica: string }
+
+export const BANNER_COOKIES_CONSENTIMIENTO: Record<"es" | "en", TextoBannerConsentimiento> = {
+  es: {
+    texto: "Usamos cookies estrictamente necesarias para que el sitio funcione (idioma, carrito y sesión). Si usted acepta, también usamos cookies analíticas de Google Analytics para medir visitas y mejorar el sitio; no las usamos para publicidad. Los enlaces a socios externos aplican sus propias políticas al abrirse.",
+    aceptar: "Aceptar",
+    soloNecesarias: "Solo necesarias",
+    verPolitica: "Ver política",
+  },
+  en: {
+    texto: "We use strictly necessary cookies so the site works properly (language, cart, and session). If you accept, we also use Google Analytics cookies to measure visits and improve the site; we do not use them for advertising. External partner links apply their own policies when opened.",
+    aceptar: "Accept",
+    soloNecesarias: "Necessary only",
+    verPolitica: "Cookie policy",
+  },
+};
+
+// REQ-11313: mismo criterio de idioma que el §B (es/en; otro idioma cae al español).
+export function textoBannerConsentimiento(idioma: string | undefined): TextoBannerConsentimiento {
+  return idioma === "en" ? BANNER_COOKIES_CONSENTIMIENTO.en : BANNER_COOKIES_CONSENTIMIENTO.es;
 }
 
 /** Clave donde el navegador recuerda «Entendido» (almacenamiento local, no una cookie: no hay bitácora por visitante, REQ-10786). */

@@ -1,6 +1,5 @@
 import type { FichaLang } from '@/ficha/lib/model';
 import type { QuoteLineKind, QuoteReason, TangolStepsModel } from '@/booking/lib/tangol-steps';
-import { dayPrice } from '@/tours/lib/calendar-view';
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
 import type { FlowStepBodyProps } from './FlowStepper';
 
@@ -10,6 +9,8 @@ import type { FlowStepBodyProps } from './FlowStepper';
  * día, total por personas con la tarifa pública. Sin JS propio: los días y las opciones son enlaces y las personas
  * van en un formulario GET a la misma página. Nada de aquí reserva ni cobra; el paso «tus datos» aún no tiene cuerpo
  * y cae al asesor. Sin `page.tangol` (tarifas que no cargaron) no pintan nada: la ruta no los registra.
+ * REQ-11324: los precios (por adulto, líneas y total) llegan ya en texto desde `tangolSteps` en pesos finales con el
+ * 3 % de Stripe (REQ-11211, opción A); sin tipo de cambio, en la moneda del proveedor. Aquí no se formatea nada.
  */
 
 interface Copy {
@@ -42,7 +43,6 @@ const COPY: Record<FichaLang, Copy> = {
 };
 
 const copy = (lang: FichaLang): Copy => COPY[lang] ?? COPY.es;
-const precio = (n: number | null, currency: string | null): string | null => dayPrice(n, currency);
 
 const boton = 'inline-block rounded-full bg-[#C12909] px-5 py-2 text-sm font-semibold text-white hover:bg-[#a52208]';
 const enlace = 'text-sm text-white underline-offset-2 hover:underline';
@@ -71,8 +71,8 @@ export function TangolDateTimeBody({ page, lang }: FlowStepBodyProps) {
                   <p className="font-semibold">{o.name}</p>
                   <p className="text-sm text-white/80">
                     {o.startTime && <span>{o.startTime}</span>}
-                    {o.startTime && o.adult !== null && <span> · </span>}
-                    {o.adult !== null && <span>{precio(o.adult, o.currency)} {c.perAdult}</span>}
+                    {o.startTime && o.priceText !== null && <span> · </span>}
+                    {o.priceText !== null && <span>{o.priceText} {c.perAdult}</span>}
                   </p>
                   {o.hoursCancelation !== null && o.hoursCancelation > 0 && <p className="text-xs text-white/70">{c.cancel(o.hoursCancelation)}</p>}
                 </div>
@@ -115,6 +115,7 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
     );
   }
   const q = t.quote;
+  const v = t.quoteView; // REQ-11324
   return (
     <div data-tangol="people" className="space-y-6 text-white">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -130,14 +131,15 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
         {t.infantsOffered && <Contador name="bebes" label={c.infants} value={t.people.infants} min={0} max={20} />}
         <button type="submit" className="rounded-full bg-white/20 px-5 py-2 text-sm font-semibold text-white hover:bg-white/30">{c.update}</button>
       </form>
-      {q && q.ok && q.total !== null && (
-        <div data-total={q.total} className="rounded-2xl bg-white/10 p-4">
+      {q && q.ok && q.total !== null && v && (
+        <div data-total={q.total} data-total-mxn={v.final ? v.total : undefined} className="rounded-2xl bg-white/10 p-4">
           <ul className="space-y-1 text-sm text-white/90">
-            {q.lines.map((l) => (
-              <li key={l.kind} className="flex justify-between"><span>{c.line[l.kind]} × {l.count}</span><span>{precio(l.subtotal, q.currency) ?? '0'}</span></li>
+            {v.lines.map((l) => (
+              <li key={l.kind} className="flex justify-between"><span>{c.line[l.kind]} × {l.count}</span><span>{l.text}</span></li>
             ))}
           </ul>
-          <p className="mt-3 flex justify-between text-lg font-bold"><span>{c.total}</span><span>{precio(q.total, q.currency) ?? `${q.currency ?? ''} 0`}</span></p>
+          <p className="mt-3 flex justify-between text-lg font-bold"><span>{c.total}</span><span>{v.total}</span></p>
+          {v.note && <p className="mt-1 text-xs text-white/70">{v.note}</p>}
         </div>
       )}
       {q && !q.ok && q.reason && <p data-motivo={q.reason} className="text-sm text-white/80">{c.reason[q.reason]}</p>}

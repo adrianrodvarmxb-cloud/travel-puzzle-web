@@ -19,7 +19,7 @@ import { validateGuidesAgainstSite } from "../destinations/guias-run";
 import type { CityGuideInput } from "../destinations/lib/guia";
 import { wranglerVars } from "../site/lib/pages";
 import {
-  avisoReserva, conFechaDeHoy, decidirRedes, decidirTipo, diaCdmx, ordenReserva,
+  avisoReserva, conFechaDeHoy, decidirRedes, decidirTipo, diaCdmx, fechaParaReserva, ordenReserva,
   type CorridaHoy, type EstadoTipo, type TipoContenido,
 } from "../ops/lib/guardia-publicacion";
 
@@ -183,7 +183,10 @@ async function guardar() {
   const file = args[2];
   const dir = opt("--reserva") ?? "reserva";
   if ((tipo !== "blog" && tipo !== "guias") || !file) { console.error("Uso: guardar <blog|guias> <archivo.json> --reserva <carpeta>"); process.exit(2); }
-  const { hoy } = diaCdmx(new Date());
+  const { hoy: diaDeGuardado } = diaCdmx(new Date());
+  // REQ-11232 (12 dic): se valida con la fecha de MAÑANA. Con la de hoy chocaba con lo ya publicado hoy
+  // («ya hay 5 guías publicadas», «ya hay una entrada publicada»), justo cuando el agente guarda su pieza extra.
+  const hoy = fechaParaReserva(diaDeGuardado);
   const crudo = JSON.parse(readFileSync(file, "utf8")) as unknown;
   mkdirSync(join(dir, tipo), { recursive: true });
   const guardados: string[] = [];
@@ -192,7 +195,7 @@ async function guardar() {
     if ((entrada as { tema?: { tipo?: string } }).tema?.tipo !== "calendario") { console.error("La reserva del blog solo acepta temas de calendario (un trending caduca en días)."); process.exit(1); }
     const r = await validarBlog(entrada, hoy);
     if (!r.ok) { console.error(`No pasa el validador:\n- ${r.problems.join("\n- ")}`); process.exit(1); }
-    const f = join(dir, "blog", `${hoy}-${r.post.slug}.json`);
+    const f = join(dir, "blog", `${diaDeGuardado}-${r.post.slug}.json`);
     writeFileSync(f, `${JSON.stringify(crudo, null, 2)}\n`);
     guardados.push(f);
   } else {
@@ -201,7 +204,7 @@ async function guardar() {
     const r = await validateGuidesAgainstSite(conHoy, { siteUrl: site, fetch: (u) => fetch(u), now: new Date(), today: hoy });
     if (!r.ok) { console.error(`No pasa el validador:\n- ${r.problems.join("\n- ")}`); process.exit(1); }
     for (const g of lista) {
-      const f = join(dir, "guias", `${hoy}-${(g as { pais: string }).pais}-${(g as { ciudad: string }).ciudad}.json`);
+      const f = join(dir, "guias", `${diaDeGuardado}-${(g as { pais: string }).pais}-${(g as { ciudad: string }).ciudad}.json`);
       writeFileSync(f, `${JSON.stringify(g, null, 2)}\n`);
       guardados.push(f);
     }

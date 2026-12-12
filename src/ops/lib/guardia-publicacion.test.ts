@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avisoReserva, conFechaDeHoy, decidirRedes, decidirTipo, diaCdmx, esFallaDeContenido, MAX_CORRIDAS_DIA, MAX_INTENTOS, ordenReserva } from "./guardia-publicacion";
+import { avisoReserva, conFechaDeHoy, fechaParaReserva, decidirRedes, decidirTipo, diaCdmx, esFallaDeContenido, MAX_CORRIDAS_DIA, MAX_INTENTOS, ordenReserva } from "./guardia-publicacion";
 
 const base = { publicadoHoy: false, enCurso: false, fallida: null, corridasHoy: 0 };
 
@@ -54,5 +54,10 @@ describe("guardia de publicación diaria", () => {
   it("REQ-11232: avisa cuando la reserva baja de 3", () => {
     expect(avisoReserva({ blog: 3, guias: 5 })).toBeNull();
     expect(avisoReserva({ blog: 1, guias: 4 })).toContain("blog 1");
+  });
+
+  it("REQ-11232: al guardar en la reserva se valida con el día siguiente (hoy ya tiene sus 5 guías y su entrada)", () => {
+    expect(fechaParaReserva("2026-12-12")).toBe("2026-12-13");
+    expect(fechaParaReserva("2026-12-31")).toBe("2027-01-01");
   });
 });

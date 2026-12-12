@@ -60,7 +60,10 @@ describe("REQ-775 respaldo retroactivo blindado: nunca a la par de un deploy o u
   it("REQ-775 después de subir: verifica en D1 las filas de la corrida contra el ensayo y corre el humo en producción", () => {
     const v = paso("Verificar en D1 contra el ensayo");
     expect(v).toContain(escribe);
-    expect(v).toMatch(/FROM ProviderRecord WHERE runId LIKE 'respaldo:\$\{\{ inputs\.archivo \}\}:%'/);
+    // REQ-11279: el nombre entra por variable (NOMBRE = inputs.archivo) y se valida antes del SQL.
+    expect(v).toMatch(/FROM ProviderRecord WHERE runId LIKE 'respaldo:\$\{NOMBRE\}:%'/);
+    expect(v).toMatch(/NOMBRE: \$\{\{ inputs\.archivo \}\}/);
+    expect(v).toMatch(/\[\[ "\$NOMBRE" =~ /);
     expect(v).toMatch(/tmp\/crudo-reporte\.json/);
     const h = paso("Prueba de humo en producción");
     expect(h).toContain(escribe);

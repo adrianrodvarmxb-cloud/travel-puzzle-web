@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { DEFER_PAINT_CLASS } from '@/tours/lib/defer-paint';
 import Link from '@/components/i18n/LocalizedLink';
 import type { ExperienceCardModel } from '@/tours/lib/experience-card';
 import { imgLoading, transformedSrc, transformedSrcSet } from '@/perf/lib/image';
@@ -35,14 +36,15 @@ const LOOK: Record<CardLook, { photo: string; meta: string; title: string; shell
 
 // REQ-860
 // REQ-1564: `priority` = tarjeta arriba del pliegue (eager + prioridad alta); el resto es lazy.
-export function ExperienceCard({ card, look = 'standard', featured = false, priority = false }: { card: ExperienceCardModel; look?: CardLook; featured?: boolean; priority?: boolean }) {
+// REQ-11307: `deferPaint` = tarjeta de rejilla bajo el pliegue: no se maqueta ni se pinta hasta acercarse a la pantalla.
+export function ExperienceCard({ card, look = 'standard', featured = false, priority = false, deferPaint = false }: { card: ExperienceCardModel; look?: CardLook; featured?: boolean; priority?: boolean; deferPaint?: boolean }) {
     const l = LOOK[look];
     return (
         <Link
             href={card.href}
             data-testid="experience-card"
             data-look={look}
-            className={`group flex h-full flex-col overflow-hidden rounded-[20px] bg-[#121D45] text-white ${l.shell} ring-1 ring-white/[0.06] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-14px_rgba(0,141,255,0.35)] hover:ring-[#008DFF]/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#7CC4FF]`}
+            className={`group flex h-full flex-col overflow-hidden rounded-[20px] bg-[#121D45] text-white ${l.shell} ring-1 ring-white/[0.06] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-14px_rgba(0,141,255,0.35)] hover:ring-[#008DFF]/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#7CC4FF]${deferPaint ? ` ${DEFER_PAINT_CLASS}` : ''}`}
         >
             <div className={`relative overflow-hidden bg-[#1B2A5E] ${featured ? 'aspect-[4/5] md:aspect-[8/5]' : l.photo}`}>
                 {card.image ? (

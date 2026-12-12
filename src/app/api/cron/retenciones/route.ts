@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { runHoldSweep } from '@/payments/hold-sweep';
 import { sweepDeps } from '@/payments/deps';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
+import { barrerSolicitudes } from '@/reservas-proveedor/barrido';
+import { barridoDeps } from '@/reservas-proveedor/deps';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,5 +15,10 @@ export async function GET(request: Request) {
     }
     const summary = await runHoldSweep(sweepDeps());
     console.log('[retenciones]', JSON.stringify(summary));
-    return NextResponse.json({ success: true, ...summary });
+    // REQ-11265, REQ-11267: recordatorios y vencimiento de las solicitudes de reserva al proveedor. Un fallo aquí (p. ej.
+    // la migración 0041 sin aplicar) no tumba el barrido de retenciones. No cobra ni libera (PR 4).
+    const reservas = await barrerSolicitudes(barridoDeps(process.env as Record<string, string | undefined>))
+        .catch((e) => { console.error('[reserva-proveedor] barrido:', (e as Error).message); return { error: 'barrido' as const }; });
+    console.log('[reserva-proveedor]', JSON.stringify(reservas));
+    return NextResponse.json({ success: true, ...summary, reservas });
 }

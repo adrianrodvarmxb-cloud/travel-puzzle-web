@@ -13,6 +13,11 @@ import type { SettleDeps } from "./settle";
 import type { SweepDeps } from "./hold-sweep";
 import { purchaseHooksFromEnv } from "@/octo/deps";
 import { tangolHeldHookFromEnv } from "@/tangol/booking-deps";
+import { reservaHeldHook } from "@/reservas-proveedor/deps";
+import { componerAfterHeld } from "./lib/after-held";
+import { avisarAlPO } from "@/proveedores/aviso-po";
+import { leerDestinos } from "@/proveedores/lib/destinos-po";
+import { avisarPORetencion } from "./held-po";
 
 const env = () => process.env as Record<string, string | undefined>;
 
@@ -30,7 +35,7 @@ function mailer() {
 }
 
 async function findRequest(id: string): Promise<PayRequest | null> {
-  const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true } });
+  const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true, date: true, adults: true, children: true, infants: true } }); // REQ-3523
   return r ?? null;
 }
 
@@ -101,7 +106,43 @@ export function webhookDeps(): WebhookDeps {
     // REQ-3419: compra directa de Big Bus (solo con BIGBUS_OCTO_ENABLED encendida; si no, no agrega nada).
     ...purchaseHooksFromEnv(),
     // REQ-10566: reserva automática de Tangol tras la retención (solo con TANGOL_RESERVA_AUTO_ENABLED = "true").
-    ...tangolHeldHookFromEnv(e),
+    // REQ-11263: y la solicitud de reserva al proveedor sin API (cada proveedor nace con reservaModo 'apagado').
+    // Los dos corren; si uno falla, el otro sigue.
+    ...componerAfterHeld([tangolHeldHookFromEnv(e).afterHeld, reservaHeldHook(e)]),
+    // REQ-11252 (PO, 11-12-2026): cada retención le llega al PO por WhatsApp y correo con los datos para pedirla al proveedor.
+    avisoPOHeld: (held) => avisarPORetencion(held, heldPODeps(e)),
+  };
+}
+
+/** REQ-11252: mismos canales que el aviso al PO de proveedores (REQ-11234), sin variable nueva (tope de 128). */
+function heldPODeps(e: Record<string, string | undefined>) {
+  const m = mailer();
+  const site = e.SITE_URL ?? "https://travelpuzzle.com.mx";
+  const { po } = leerDestinos(e.RESUMEN_DESTINOS);
+  const numeros = e.TARIFAS_AVISO_A ? [e.TARIFAS_AVISO_A] : po;
+  const correoPO = (e.PROVEEDORES_AVISO_EMAIL ?? "adrianrodvar@travelpuzzle.com.mx").split(",").map((x) => x.trim()).filter((x) => x.includes("@"))[0] ?? "adrianrodvar@travelpuzzle.com.mx";
+  const whatsapp = e.MILA_AVISOS_URL
+    ? async (numero: string, texto: string) => {
+        const res = await fetch(e.MILA_AVISOS_URL ?? "", { method: "POST", headers: { authorization: `Bearer ${e.MILA_AVISOS_SECRET ?? ""}`, "content-type": "application/json" },
+          body: JSON.stringify({ negocio: "travel-puzzle", numero, texto, plantilla: "resumen_proveedores" }) });
+        if (!res.ok) throw new Error(`avisos ${res.status}`);
+      }
+    : undefined;
+  return {
+    adminUrl: `${site}/admin/solicitudes`,
+    async loadRequest(id: string) {
+      const r = await getPrisma().tripRequest.findUnique({ where: { id } });
+      if (!r) return null;
+      const trip = await getPrisma().trip.findUnique({ where: { id: r.tripId }, select: { agency: { select: { name: true, email: true } } } }).catch(() => null);
+      return {
+        ref: r.ref, tripTitle: r.tripTitle, tripCode: r.tripCode, date: r.date, time: r.time, optionName: r.optionName,
+        adults: r.adults, children: r.children, infants: r.infants, childAges: Array.isArray(r.childAges) ? (r.childAges as number[]) : [],
+        cliente: `${r.firstName} ${r.lastName}`.trim(), hotel: r.hotel, comments: r.comments,
+        proveedor: trip?.agency ? { nombre: trip.agency.name, email: trip.agency.email || null } : null,
+      };
+    },
+    avisar: (asunto: string, texto: string) => avisarAlPO(asunto, texto, { numeros, whatsapp, log: console.log,
+      correo: async (a, t) => { await m.send({ to: correoPO, subject: a, text: t, html: `<pre style="font-family:inherit;white-space:pre-wrap">${t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!))}</pre>` }); } }),
   };
 }
 
