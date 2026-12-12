@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLanguage } from '@/lib/language-context';
 import { bubbleVisible } from '@/home/lib/bubble';
 import { homeCopy, waLink } from '@/home/lib/copy';
+import { imgLoading } from '@/perf/lib/image';
 
 /** Burbuja flotante de WhatsApp (abajo a la derecha). revealAfter (REQ-045): en celular aparece al bajar esos px. */
 export function WhatsAppBubble({ whatsapp, revealAfter }: { whatsapp?: string; revealAfter?: number }) {
@@ -29,8 +30,9 @@ export function WhatsAppBubble({ whatsapp, revealAfter }: { whatsapp?: string; r
       title={c.waBubble}
       className="fixed bottom-5 right-5 z-50 rounded-full shadow-[0_8px_24px_rgba(10,19,48,0.35)] transition-transform hover:scale-105"
     >
+      {/* REQ-11308: lazy para que React no lo precargue en el <head> junto a la foto LCP del carrusel. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/social/whatsapp.png" alt="" width={60} height={60} className="h-[60px] w-[60px] rounded-full" />
+      <img src="/brand/social/whatsapp.png" alt="" width={60} height={60} className="h-[60px] w-[60px] rounded-full" {...imgLoading(false)} />
     </a>
   );
 }

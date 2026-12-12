@@ -1,4 +1,4 @@
-import { credencialesView } from '@/legal/lib/credenciales';
+import { credencialesView } from '@/legal/lib/credenciales-vista'; // REQ-11308: sin el texto de /terminos
 
 /**
  * REQ-11243 / REQ-11242 · RNT y contrato de adhesión Profeco de la agencia. Solo presenta (la vista sale de

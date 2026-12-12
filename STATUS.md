@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 12 dic 2026, 01:25 UTC (11-12, 19:25 CDMX): agente «LCP móvil» (Opus). **REQ-11308 EN CURSO:** tres recortes sin cambio visible a lo que compite con la foto LCP del inicio en celular: ícono de la burbuja de WhatsApp en lazy (ya no se precarga), Poppins 300 fuera (nadie lo usa) y el texto de /terminos fuera del JS del navegador (First Load JS de `/` 171 → 159 KB). Estimación en Lantern sobre trazas de producción: 2.74 / 2.70 / 3.16 s → 2.54 / 2.53 / 2.94 s; falta medir en producción tras publicar.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11308 | LCP móvil ≤ 2.5 s en / y /en: menos peticiones junto a la foto LCP | NUEVO (PO 11-12) | `src/components/home/v2/WhatsAppBubble.tsx`, `src/app/layout.tsx`, `src/legal/lib/credenciales-vista.ts`, `src/legal/lib/credenciales.ts`, `src/components/legal/CredencialesAgencia.tsx`, `src/components/trips/TripRequestForm.tsx`, `src/ficha/lib/guarantees.ts` | `src/perf/lcp-movil.test.ts` | EN CURSO (código verde; falta medición en producción) |
+
 Actualizado: 11 dic 2026, 22:40 UTC (16:40 CDMX): agente «rendimiento» (Opus). **REQ-11028 CUMPLIDO:** los 20 archivos sin importador de hoy (la auditoría contó 54 el 4-12; los demás ya se habían quitado o vuelto a usar) quedan ocultos en `src/_legacy/` con su misma ruta (admin/trips v1, RewardsBanner, `mock-data.ts`, `tours-service.ts`, barrels `components/{events,tours,ui}/index.ts`, etc.). Nada del sitio importa de ahí (`src/ops/legacy-oculto.test.ts`, 4 verdes; rojo en main). **Para volver uno:** `git mv src/_legacy/<ruta> src/<ruta>` y reimportarlo. Los scripts de `src/scripts/` son entradas de CLI y no se mueven.
 
 Actualizado: 11 dic 2026, 21:50 UTC (15:50 CDMX): hilo «Poner primero las experiencias con costo». **REQ-11250:** no hay «experiencias gratis»: en todos los canales un free tour se nombra «Free tour» con su explicación; «Gratis» como precio se quitó de la lista de ciudad, «Otras experiencias», la ficha, la vista de Mila y el precio local.

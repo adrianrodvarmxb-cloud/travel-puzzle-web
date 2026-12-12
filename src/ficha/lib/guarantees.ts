@@ -29,7 +29,7 @@ import { TRIP_PROVIDER } from "../adapters/trip";
 import { FREETOUR_PROVIDER } from "./blocks";
 import type { FichaLang, FichaModel } from "./model";
 import { providerGuaranteesFor, type ProviderGuarantee } from "./provider-guarantees";
-import { credencialesView } from "@/legal/lib/credenciales";
+import { credencialesView } from "@/legal/lib/credenciales-vista"; // REQ-11308: sin el texto de /terminos
 
 /** §L del dictamen (19-11-2026, punto 20), literal. No se edita sin la firma del abogado. */
 // REQ-10804
