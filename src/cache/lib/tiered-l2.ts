@@ -24,6 +24,28 @@ const MAX_KEY = 480;
 
 const familyOf = (key: string) => { const i = key.indexOf("?"); return i < 0 ? key : key.slice(0, i); };
 
+/**
+ * REQ-11298 (INC-034, 11-12-2026): formato de KV sin doble JSON. Antes se guardaba `JSON.stringify({ at, body })` con el
+ * índice del catálogo (~12 MB de JSON) dentro de `body`: al leer, el isolate tenía a la vez el texto de KV con todas las
+ * comillas escapadas, el `body` desescapado (otra copia) y luego el índice parseado, y moría con «exceeded resource
+ * limits» (1102) en `/tours?search=…` de un isolate frío. Ahora: `<at>\n<body>`; leer es cortar la primera línea
+ * (V8 no copia la cadena) y no hay escapes. Lo guardado con el formato viejo se sigue leyendo hasta que venza.
+ */
+export const KV_FORMAT_PREFIX = "tp1:";
+export function encodeKv(value: { at: number; body: string }): string {
+  return `${KV_FORMAT_PREFIX}${value.at}\n${value.body}`;
+}
+export function decodeKv(raw: string): { at: number; body: string } | null {
+  if (raw.startsWith(KV_FORMAT_PREFIX)) {
+    const nl = raw.indexOf("\n");
+    if (nl < 0) return null;
+    const at = Number(raw.slice(KV_FORMAT_PREFIX.length, nl));
+    return Number.isFinite(at) ? { at, body: raw.slice(nl + 1) } : null;
+  }
+  const old = JSON.parse(raw) as { at?: unknown; body?: unknown }; // formato anterior (REQ-11002)
+  return typeof old?.at === "number" && typeof old?.body === "string" ? { at: old.at, body: old.body } : null;
+}
+
 // REQ-11002
 export function createTieredL2(d: { local: L2Store; global: KvLike | null; families?: readonly string[]; onError?: (where: string, err: unknown) => void }): L2Store {
   const families = new Set<string>(d.families ?? KV_FAMILIES);
@@ -36,7 +58,8 @@ export function createTieredL2(d: { local: L2Store; global: KvLike | null; famil
       try {
         const raw = await d.global!.get(key);
         if (!raw) return null;
-        const value = JSON.parse(raw) as { at: number; body: string };
+        const value = decodeKv(raw); // REQ-11298
+        if (!value) return null;
         await d.local.put(key, value, LOCAL_FILL_SEC);
         return value;
       } catch (err) {
@@ -48,7 +71,7 @@ export function createTieredL2(d: { local: L2Store; global: KvLike | null; famil
       await d.local.put(key, value, maxAgeSec);
       if (!usesKv(key)) return;
       try {
-        await d.global!.put(key, JSON.stringify(value), { expirationTtl: Math.max(KV_MIN_TTL, Math.round(maxAgeSec)) });
+        await d.global!.put(key, encodeKv(value), { expirationTtl: Math.max(KV_MIN_TTL, Math.round(maxAgeSec)) });
       } catch (err) {
         onError("kv-put", err);
       }
