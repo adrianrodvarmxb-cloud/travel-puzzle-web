@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     const env = process.env as Record<string, string | undefined>;
     if (!proveedoresEncendido(env)) return NextResponse.json({ success: true, skipped: 'proveedores_off' });
     const m = await PostalMime.parse(await request.arrayBuffer());
-    const { repo, subir, avisarPO } = proveedoresDeps(env);
+    const { repo, subir, avisarPO, expedientes } = proveedoresDeps(env); // REQ-11296
     const r = await procesarEntrante({
         messageId: m.messageId ?? `sin-id-${Date.now()}`,
         fecha: m.date ? new Date(m.date).toISOString() : new Date().toISOString(),
@@ -37,6 +37,6 @@ export async function POST(request: Request) {
             contenido: typeof a.content === 'string' ? new TextEncoder().encode(a.content) : new Uint8Array(a.content),
         })),
     }, { repo, subir, log: console.log, tarifa: (p, msg) => revisarTarifa(p, msg, tarifaDeps(env)), avisarPO,
-        reserva: (msg) => procesarRespuestaCorreo(msg, responderDeps(env)) }); // REQ-1672, REQ-10811, REQ-11266
+        reserva: (msg) => procesarRespuestaCorreo(msg, responderDeps(env)), anotar: expedientes?.anotar }); // REQ-1672, REQ-10811, REQ-11266, REQ-11296
     return NextResponse.json({ success: true, ...r });
 }

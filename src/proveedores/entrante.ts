@@ -8,6 +8,7 @@ import { abiertas, proponerCierres, textoPropuestaCierre } from "./lib/preguntas
 import { MARCA_GMAIL } from "./lib/gmail"; // REQ-11295
 import { cadenaEntrante, ultimoDelHilo } from "./lib/hilo"; // REQ-11291
 import type { ProveedorFila, ProveedoresRepo } from "./repository";
+import type { Anotar } from "./expediente"; // REQ-11296
 
 export interface CorreoEntrante {
   messageId: string; fecha: string; de: string; para: string[]; cc: string[]; asunto: string; texto: string;
@@ -28,6 +29,8 @@ export interface DepsEntrante {
   tarifa?: (p: ProveedorFila, m: { messageId: string; asunto: string; texto: string }) => Promise<unknown>;
   /** REQ-10811 (G3-A): avisa al PO qué preguntas parecen contestadas; opcional (DIP). Nunca cierra preguntas. */
   avisarPO?: (asunto: string, texto: string) => Promise<void>;
+  /** REQ-11296: agrega «correo recibido» a la bitácora del expediente en R2; opcional (DIP). Un fallo no tumba el registro. */
+  anotar?: Anotar;
   /**
    * REQ-11266: respuesta a una solicitud de reserva ([TP-…] en el asunto o en el hilo). Opcional (DIP); nunca confirma.
    * Solo se llama con correos del proveedor (no los nuestros, ni automáticos, ni con autenticación fallida).
@@ -107,6 +110,8 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
     } catch (e) { fallidos++; deps.log?.(`[proveedores] no se subió ${a.nombre}: ${(e as Error).message}`); }
   }
   if (recibidos.length !== (p.checklist ?? []).length) await deps.repo.marcarChecklist(id, recibidos, c.fecha);
+  // REQ-11296: el correo recibido queda en la bitácora del expediente (solo asunto y documentos; nunca el cuerpo).
+  await deps.anotar?.(id, { fecha: c.fecha, fuente: c.messageId, resumen: `Correo recibido: «${c.asunto}»${documentos ? `, ${documentos} documento(s)` : ""}` }).catch(() => false);
   if (historico) return { estado: "registrado", proveedorId: id, documentos, fallidos, historico: true }; // REQ-11295
   // REQ-1672: un fallo aquí no tumba el registro del correo.
   if (deps.tarifa) await deps.tarifa(p, { messageId: c.messageId, asunto: c.asunto, texto: c.texto }).catch((e) => deps.log?.(`[tarifas] ${(e as Error).message}`));
