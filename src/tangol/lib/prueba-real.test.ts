@@ -30,6 +30,9 @@ describe("REQ-11316: prueba real única de reserva en Tangol", () => {
   it("REQ-11316: viajero «tangol» lleva nacimiento, documento, correo y teléfono como el ejemplo de Hernán; idioma ENG", () => {
     const e = entradaPruebaReal({ tourId: 48042, optionCode: "82", date: "2027-01-20", ref: "TP-PR-1", now: new Date(), viajero: "tangol", idioma: "ENG" });
     expect(e.languageCode).toBe("ENG");
-    expect(e.travellers[0]).toMatchObject({ birthDate: "1985-05-10T00:00:00", docIssuedDate: "2020-01-01T00:00:00", docExpirationDate: "2030-01-01T00:00:00", hotel: "TravelerHotel" });
+    expect(e.travellers[0]).toMatchObject({ birthDate: "1990-01-01T00:00:00", docIssuedDate: "2020-01-01T00:00:00", docExpirationDate: "2030-01-01T00:00:00", hotel: "TravelerHotel" });
+    expect(e.travellers[0]).not.toHaveProperty("docType");
+    expect(e.travellers[0]).not.toHaveProperty("nationality");
+    expect(e.travellers[0]).not.toHaveProperty("gender");
   });
 });
