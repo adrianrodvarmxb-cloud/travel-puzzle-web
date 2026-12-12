@@ -92,6 +92,19 @@ export function faqJsonLd(qas: { q: string; a: string }[]) {
   };
 }
 
+/**
+ * REQ-11283: FAQPage del centro de ayuda con todas sus preguntas visibles, tal cual (Valor Proyectos REQ-093/094).
+ * Sin el tope de 3 a 5 de las ciudades (REQ-100): aquí la página es justamente la lista de preguntas.
+ */
+// REQ-11283
+export function helpFaqJsonLd(topics: { items: { q: string; a: string }[] }[]) {
+  return {
+    "@context": CTX,
+    "@type": "FAQPage",
+    mainEntity: topics.flatMap((t) => t.items).map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  };
+}
+
 /** Serializa para un <script>: escapa "<" para que ningún texto cierre la etiqueta. */
 export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");

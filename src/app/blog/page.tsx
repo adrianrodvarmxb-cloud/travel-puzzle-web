@@ -13,6 +13,9 @@ import { cardModel } from '@/blog/lib/view';
 import { pillarsWithPosts, pillarPath } from '@/blog/lib/registry';
 import { pillarIn } from '@/blog/lib/i18n';
 import { crumbsBreadcrumb } from '@/seo/lib/listing-ld';
+import { blogIndexJsonLd } from '@/blog/lib/seo';
+import { postPath } from '@/blog/lib/registry';
+import { localizedUrl } from '@/i18n/lib/alternates';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,7 +51,7 @@ export default async function BlogIndex() {
   return (
     <BlogShell>
       {/* REQ-11274: un solo arreglo para las migas visibles y el BreadcrumbList */}
-      <JsonLd data={[crumbsBreadcrumb(siteUrl, crumbs)]} />
+      <JsonLd data={[crumbsBreadcrumb(siteUrl, crumbs), blogIndexJsonLd({ siteUrl, url: localizedUrl(siteUrl, '/blog', l.lang), lang: l.lang, posts: visible.map((p) => ({ title: p.title, path: postPath(p), publishedAt: p.publishedAt, draft: p.draft })) }) /* REQ-11283 */]} />
       <PageHeader crumbs={crumbs} eyebrow="Blog" title="Blog" lead={L.indexLead}>
         {pillars.length > 1 && (
           <nav aria-label={L.filter} className="mt-6 flex flex-wrap gap-2">
