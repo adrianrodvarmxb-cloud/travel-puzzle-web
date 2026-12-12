@@ -21,10 +21,24 @@ export function bookingIdentity(i: { required: boolean; sessionEmail: string | n
   return { ok: true, email: session ?? normEmail(i.bodyEmail ?? "") };
 }
 
-/** REQ-11075: ruta de regreso tras entrar; solo rutas del mismo sitio (evita redirecciones abiertas). */
-// REQ-11075
+/** Base solo para comprobar que la ruta no sale del sitio (no se usa para armar URLs). */
+const SAME_SITE_CHECK = "https://sitio.invalid";
+
+/**
+ * REQ-11075: ruta de regreso tras entrar; solo rutas del mismo sitio (evita redirecciones abiertas).
+ * REQ-11277 (revisión de seguridad 11-12-2026, OWASP A01): el navegador descarta tabuladores y saltos de línea al leer
+ * una URL, así que «/<TAB>/otro.com» terminaba en «//otro.com» (otro sitio). Se rechaza cualquier espacio o carácter de
+ * control y, además, la ruta resuelta como la resuelve el navegador tiene que quedarse en el mismo origen.
+ */
+// REQ-11075 REQ-11277
 export function safeReturnTo(raw: string | null | undefined): string {
   if (!raw || raw.length > 512 || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\") || /^\/[^/]*:/.test(raw)) return DEFAULT_RETURN_TO;
+  if (/[\s\u0000-\u001f\u007f]/.test(raw)) return DEFAULT_RETURN_TO; // REQ-11277
+  try {
+    if (new URL(raw, SAME_SITE_CHECK).origin !== SAME_SITE_CHECK) return DEFAULT_RETURN_TO; // REQ-11277
+  } catch {
+    return DEFAULT_RETURN_TO;
+  }
   return raw;
 }
 

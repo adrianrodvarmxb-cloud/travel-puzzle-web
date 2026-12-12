@@ -93,11 +93,12 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
   if (recibidos.length !== (p.checklist ?? []).length) await deps.repo.marcarChecklist(id, recibidos, c.fecha);
   // REQ-1672: un fallo aquí no tumba el registro del correo.
   if (deps.tarifa) await deps.tarifa(p, { messageId: c.messageId, asunto: c.asunto, texto: c.texto }).catch((e) => deps.log?.(`[tarifas] ${(e as Error).message}`));
+  // REQ-11287: la propuesta usa la matriz «ya respondido» (conservadora) y lleva lo que dijo el proveedor (regla A6).
   // REQ-10811 (plan REQ-3457, G3-A): con preguntas abiertas, Mila le propone al PO cuáles parecen contestadas. No cierra ninguna;
   // un fallo del aviso no tumba el registro del correo. Sin avisarPO o sin preguntas, el resultado es el de hoy (LSP).
   if (deps.avisarPO && abiertas(p.preguntas ?? []).length > 0) {
     const propuesta = proponerCierres(p.preguntas ?? [], c.texto);
-    await deps.avisarPO(`Respondió ${p.nombre}: preguntas de alta`, textoPropuestaCierre({ proveedor: p.nombre, asunto: c.asunto, propuesta }))
+    await deps.avisarPO(`Respondió ${p.nombre}: preguntas de alta`, textoPropuestaCierre({ proveedor: p.nombre, asunto: c.asunto, propuesta, loQueDijo: c.texto /* REQ-11287 (A6) */ }))
       .catch((e) => deps.log?.(`[preguntas] no se avisó al PO: ${(e as Error).message}`));
     return { estado: "registrado", proveedorId: id, documentos, fallidos, propuestas: propuesta.contestadas.length };
   }
