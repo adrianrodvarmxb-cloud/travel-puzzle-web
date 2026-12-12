@@ -18,6 +18,7 @@ import { componerAfterHeld } from "./lib/after-held";
 import { avisarAlPO } from "@/proveedores/aviso-po";
 import { leerDestinos } from "@/proveedores/lib/destinos-po";
 import { avisarPORetencion } from "./held-po";
+import { conWhatsAppPO } from "@/notifications/whatsapp-po";
 
 const env = () => process.env as Record<string, string | undefined>;
 
@@ -31,7 +32,8 @@ function mailer() {
   const e = env();
   const send = (m: { to: string; subject: string; html: string; text: string }) =>
     sendEmail({ apiKey: e.RESEND_API_KEY ?? "", fetch }, { ...m, from: e.EMAIL_FROM ?? "", replyTo: e.EMAIL_REPLY_TO });
-  return { send, team: (m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }) };
+  // REQ-11342: todo aviso al equipo (venta, cobro, liberación, cancelación) le llega también al PO por WhatsApp.
+  return { send, team: conWhatsAppPO((m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }), e) };
 }
 
 async function findRequest(id: string): Promise<PayRequest | null> {
