@@ -1,7 +1,7 @@
 // REQ-11175 (REQ-3356, REQ-3357): reservas y pagos del titular para el servicio de Mila. Detrás de AGENTE_CLIENTES_ON.
 import { leerLiquidaciones, type D1Devolucion } from '@/agente/devolucion-store';
 import { NextRequest, NextResponse } from 'next/server';
-import { clientesEncendido, verificarTitular, resumenReserva, type PagoCliente, type SolicitudCliente } from '@/agente/lib/cliente';
+import { clientesEncendido, verificarTitular, resumenReserva, datosServicio, type PagoCliente, type SolicitudCliente, type ReservaOperador, type PuntoEncuentro, puntoDeTour } from '@/agente/lib/cliente';
 import { puerta, sinCache } from '../respuesta';
 import { cancellationSchema } from '@/trips/schemas/trip';
 
@@ -25,14 +25,35 @@ export async function GET(req: NextRequest) {
         const ahora = new Date();
         const mias = candidatas.filter((s) => v.ids.includes(s.id));
         // REQ-11181: la política de cancelación de la ficha de cada reserva (la que aceptó al reservar).
-        const trips = await prisma.trip.findMany({ where: { id: { in: [...new Set(mias.map((s) => s.tripId).filter((x): x is string => Boolean(x)))] } }, select: { id: true, cancellation: true } }).catch(() => []);
+        const trips = await prisma.trip.findMany({ where: { id: { in: [...new Set(mias.map((s) => s.tripId).filter((x): x is string => Boolean(x)))] } }, select: { id: true, cancellation: true, meetingPoints: true, hotelPickup: true } }).catch(() => []);
         const politicaDe = (id?: string) => { const c = trips.find((t: { id: string; cancellation: unknown }) => t.id === id)?.cancellation; const p = cancellationSchema.safeParse(c); return p.success ? p.data : null; };
         // REQ-11214: la etapa del dinero del lado del proveedor; si no se puede leer, no se inventa (sin `dinero`).
         const liqs = await (async () => {
             try { const { getD1 } = await import('@/lib/prisma'); return await leerLiquidaciones(getD1() as unknown as D1Devolucion, mias.map((s) => s.id)); }
             catch (e) { console.error('[agente] liquidaciones:', (e as Error).message); return null; }
         })();
-        return NextResponse.json({ ok: true, via: v.via, reservas: mias.map((s) => resumenReserva(s, pagos, ahora, politicaDe(s.tripId), null, liqs ? (liqs.get(s.id) ?? null) : undefined)) }, sinCache);
+        // REQ-11338: número de confirmación del operador (OctoBooking) y punto de encuentro de la ficha; si falla, sin inventar.
+        const operador = await (async () => {
+            try {
+                const { getD1 } = await import('@/lib/prisma');
+                const ids = mias.map((s) => s.id);
+                if (!ids.length) return new Map<string, ReservaOperador>();
+                const r = await (getD1() as unknown as { prepare(q: string): { bind(...v: unknown[]): { all<T>(): Promise<{ results: T[] }> } } })
+                    .prepare(`SELECT "requestId", "provider", "status", "supplierReference" FROM "OctoBooking" WHERE "requestId" IN (${ids.map(() => '?').join(', ')}) ORDER BY "createdAt" ASC`)
+                    .bind(...ids).all<ReservaOperador & { requestId: string }>();
+                return new Map((r.results ?? []).map((x) => [x.requestId, x]));
+            } catch (e) { console.error('[agente] reserva del operador:', (e as Error).message); return new Map<string, ReservaOperador>(); }
+        })();
+        const fichaDe = (id?: string) => trips.find((t: { id: string }) => t.id === id) as { meetingPoints?: unknown; hotelPickup?: boolean } | undefined;
+        const sinFicha = [...new Set(mias.map((s) => s.tripId).filter((x): x is string => Boolean(x) && !fichaDe(x)))];
+        const tours = sinFicha.length ? await prisma.tour.findMany({ where: { id: { in: sinFicha } }, select: { id: true, meetingPoint: true } }).catch(() => []) : [];
+        const puntosDe = (id?: string) => {
+            const m = fichaDe(id)?.meetingPoints;
+            if (Array.isArray(m) && m.length) return m as PuntoEncuentro[];
+            return puntoDeTour(tours.find((t: { id: string }) => t.id === id)?.meetingPoint);
+        };
+        return NextResponse.json({ ok: true, via: v.via, reservas: mias.map((s) => resumenReserva(s, pagos, ahora, politicaDe(s.tripId), null, liqs ? (liqs.get(s.id) ?? null) : undefined,
+            datosServicio(s, operador.get(s.id), puntosDe(s.tripId), Boolean(fichaDe(s.tripId)?.hotelPickup)))) }, sinCache);
     } catch (e) {
         console.error('[agente] cliente:', (e as Error).message);
         return NextResponse.json({ error: 'unavailable' }, { status: 503 });
