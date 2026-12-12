@@ -30,6 +30,7 @@ function memoria(lista: ProveedorFila[], hilo: MensajeHilo[]) {
     documentosDesde: async () => [],
     marcarInvalidos: async () => {},
     marcarChecklist: async () => {},
+    ultimoMensaje: async () => null, // REQ-11289
   };
   const recordatorios: RecordatoriosRepo = {
     mensajesDe: async () => hilo.map((m) => ({ ...m })),
