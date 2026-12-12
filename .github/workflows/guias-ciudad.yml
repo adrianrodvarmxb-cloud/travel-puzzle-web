@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: main
           fetch-depth: 0
@@ -64,7 +64,7 @@ jobs:
               || { echo "Las guías no son JSON válido (ni base64 de JSON)" > "$B/motivo"; exit 1; }
           fi
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
           cache: npm
@@ -184,7 +184,7 @@ jobs:
 
       - name: Evidencia de la prueba de humo
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: evidencia-humo-guias-${{ github.run_id }}
           path: smoke-evidencia/
@@ -216,8 +216,10 @@ jobs:
           npx tsx src/scripts/esperar-deploy.ts "${{ steps.merge.outputs.sha }}" --desde "$desde" --minutos 60 --motivo "$RUNNER_TEMP/guias/motivo"
 
       - name: Registrar la publicación
+        env:
+          URLS_GUIAS: ${{ steps.validar.outputs.urls }} # REQ-11279
         run: |
-          gh api "repos/$REPO/issues/${{ steps.pr.outputs.number }}/comments" -f body="Publicado: ${{ steps.validar.outputs.urls }} (merge squash por el gate G5; deploy y humo de producción en verde)." > /dev/null
+          gh api "repos/$REPO/issues/${{ steps.pr.outputs.number }}/comments" -f body="Publicado: $URLS_GUIAS (merge squash por el gate G5; deploy y humo de producción en verde)." > /dev/null
 
       - name: Dejar el motivo en un issue (NO PUBLICADO)
         if: failure()
