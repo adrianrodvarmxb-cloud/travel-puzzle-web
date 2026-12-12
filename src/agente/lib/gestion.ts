@@ -49,6 +49,8 @@ const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const HORA = /^\d{2}:\d{2}$/;
 /** Estados de OctoBooking que ya no atan la reserva con el proveedor. */
 const API_SUELTA = new Set(["REJECTED", "CANCELLED", "EXPIRED", "CONFIRM_FAILED"]);
+/** REQ-11347: en Tangol, CONFIRM_FAILED = Tangol confirmó y falló solo nuestro cobro: la reserva sigue viva con él. */
+const apiSuelta = (r: ReservaApi) => API_SUELTA.has(r.status) && !(r.provider === "tangol" && r.status === "CONFIRM_FAILED");
 
 const salida = (date: string, time: string) => Date.parse(`${date}T${HORA.test(time) ? time : "00:00"}:00-06:00`);
 const sumarDias = (date: string, dias: number) => new Date(Date.parse(`${date}T12:00:00Z`) + dias * DIA).toISOString().slice(0, 10);
@@ -58,7 +60,7 @@ export function decidirGestion(e: EntradaGestion): PlanGestion {
   const s = e.solicitud;
   if (s.status === "closed") return { ok: false, code: "cerrada", motivo: "Esta solicitud ya está cerrada." };
   if (!e.politica) return { ok: false, code: "sin_politica", motivo: "La ficha no trae la política del proveedor; el equipo lo revisa." };
-  if (e.reservaApi && !API_SUELTA.has(e.reservaApi.status)) {
+  if (e.reservaApi && !apiSuelta(e.reservaApi)) { // REQ-11347
     return { ok: false, code: "proveedor_api", motivo: "Esta reserva está hecha en el sistema del operador; el cambio o la cancelación se hace con él y el equipo lo ejecuta." };
   }
   const ev = evaluarPolitica(e.politica, { date: s.date, time: s.time }, e.ahora);

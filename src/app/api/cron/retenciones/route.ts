@@ -5,6 +5,8 @@ import { cronAutorizado } from '@/ops/lib/cron-auth';
 import { barrerSolicitudes } from '@/reservas-proveedor/barrido';
 import { barridoDeps, recordatoriosViajeDeps } from '@/reservas-proveedor/deps';
 import { recordarViajes } from '@/reservas-proveedor/recordatorios-viaje';
+import { revisarColgadas } from '@/tangol/colgadas';
+import { colgadasDepsFromEnv } from '@/tangol/colgadas-deps';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +16,11 @@ export async function GET(request: Request) {
     {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    // REQ-11345: antes del barrido, las reservas de Tangol colgadas en RESERVING se consultan (solo lectura) y quedan con su
+    // estado real; así el barrido no libera una que Tangol sí confirmó (REQ-11344). No cobra ni libera. Un fallo no tumba el barrido.
+    const colgadas = await colgadasDepsFromEnv(process.env as Record<string, string | undefined>).then(revisarColgadas)
+        .catch((e) => { console.error('[tangol-colgadas]', (e as Error).message); return { error: 'colgadas' as const }; });
+    console.log('[tangol-colgadas]', JSON.stringify(colgadas));
     const summary = await runHoldSweep(sweepDeps());
     console.log('[retenciones]', JSON.stringify(summary));
     // REQ-11265, REQ-11267: recordatorios y vencimiento de las solicitudes de reserva al proveedor. Un fallo aquí (p. ej.
@@ -25,5 +32,5 @@ export async function GET(request: Request) {
     const viajes = await recordarViajes(recordatoriosViajeDeps(process.env as Record<string, string | undefined>))
         .catch((e) => { console.error('[reserva-proveedor] recordatorios de viaje:', (e as Error).message); return { error: 'recordatorios' as const }; });
     console.log('[reserva-proveedor] viajes', JSON.stringify(viajes));
-    return NextResponse.json({ success: true, ...summary, reservas, viajes });
+    return NextResponse.json({ success: true, ...summary, reservas, viajes, colgadas });
 }
