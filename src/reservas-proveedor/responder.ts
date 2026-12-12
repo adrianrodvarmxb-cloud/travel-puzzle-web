@@ -28,6 +28,14 @@ export interface DepsResponder {
   alResolver?: (ref: string, estado: "confirmada" | "rechazada") => Promise<unknown>;
   /** REQ-11317, REQ-11318, REQ-11319: cobrar o liberar (detrás de cobroAuto) y avisar al viajero. Sin ella, nada se mueve. */
   resolucion?: DepsResolucion;
+  /**
+   * REQ-11348, REQ-11349: el viaje del viajero. `estado` 'closed' = canceló (el enlace ya no confirma, no cobra ni le avisa);
+   * `aplicarCambio` graba la fecha nueva cuando el proveedor confirma un cambio de fecha. Sin ella, solo la marca de la solicitud.
+   */
+  viaje?: {
+    estado(ref: string): Promise<string | null>;
+    aplicarCambio(ref: string, c: { fecha: string; hora: string | null; endDate: string | null; nota: string }, ahora: string): Promise<boolean>;
+  };
 }
 
 export interface Pagina { status: number; html: string }
@@ -47,6 +55,10 @@ async function abrir(token: string, d: DepsResponder) {
   const s = folio ? await d.repo.porFolio(folio) : null;
   const idioma: Idioma = s?.detalle.idioma === "en" ? "en" : "es";
   if (!s) return { ok: false as const, pagina: { status: 404, html: paginaInvalida(idioma, "formato") } };
+  // REQ-11348: el viajero canceló (por Mila o el viaje quedó cerrado): «ya no está vigente», 410, sin tocar nada.
+  if (s.detalle.canceladaPorCliente || s.detalle.reemplazadaPorCambio) return { ok: false as const, pagina: { status: 410, html: paginaInvalida(idioma, "cancelada") } };
+  const cerrado = d.viaje ? await d.viaje.estado(s.ref).then((e) => e === "closed").catch(() => false) : false;
+  if (cerrado) return { ok: false as const, cerrado: s, pagina: { status: 410, html: paginaInvalida(idioma, "cancelada") } };
   const v = await verificarToken(d.secreto, token, { ahora: d.ahora.getTime(), hashGuardado: s.tokenHash });
   if (!v.ok) return { ok: false as const, pagina: { status: v.motivo === "vencido" || v.motivo === "usado" ? 410 : 404, html: paginaInvalida(idioma, v.motivo) } };
   return { ok: true as const, s, accion: v.accion, idioma };
@@ -68,9 +80,18 @@ export async function verEnlace(token: string, d: DepsResponder): Promise<Pagina
 /** REQ-11264: POST del enlace: «Confirmo» o «No hay lugar». */
 export async function responderEnlace(token: string, form: Record<string, string>, d: DepsResponder): Promise<Pagina> {
   const a = await abrir(token, d);
-  if (!a.ok) return a.pagina;
+  if (!a.ok) {
+    // REQ-11348: el proveedor intentó responder una solicitud de un viaje ya cancelado: se invalida y se avisa al PO.
+    if ("cerrado" in a && a.cerrado) {
+      const c = a.cerrado;
+      if (["pendiente_aprobacion", "enviada", "recordada", "revision"].includes(c.estado)) await d.repo.cambiar(c.id, c.estado, { estado: "vencida", invalidarEnlace: true, detalle: { ...c.detalle, canceladaPorCliente: d.ahora.toISOString() } }, d.ahora.toISOString());
+      await avisar(d, { asunto: `${ref(c).folio}: el proveedor respondió una reserva ya cancelada`, texto: `${ref(c).proveedor} intentó responder la solicitud de ${ref(c).viaje}, pero el viajero ya la había cancelado. No se confirmó, no se cobró y no se le avisó al viajero. Si el proveedor ya la había reservado, confirma con él la cancelación.` });
+    }
+    return a.pagina;
+  }
   const { s, idioma } = a;
   const ahora = d.ahora.toISOString();
+  const cambio = s.detalle.cambioDeFecha; // REQ-11349
   if (a.accion === "confirmar") {
     const f = leerConfirmo(form, idioma);
     if (!f.ok) return { status: 400, html: paginaFormulario({ idioma, accion: "confirmar", resumen: resumen(s), errores: f.errores, valores: form }) };
@@ -83,8 +104,14 @@ export async function responderEnlace(token: string, form: Record<string, string
     const resuelta: Solicitud = { ...s, estado, confirmacionProveedor: f.confirmacion.numeroConfirmacion, confirmadoPor: f.confirmacion.confirmadoPor,
       detalle: { ...s.detalle, puntoEncuentro: f.confirmacion.puntoEncuentro ?? s.detalle.puntoEncuentro ?? null } };
     // REQ-11317: primero el dinero (si toca), luego un solo aviso al PO con lo que pasó.
-    const dinero = estado === "confirmada" ? await cobrarOLiberar(d, resuelta, "confirmada") : undefined;
-    await avisar(d, avisoRespuestaEnlace(ref(s), { estado, numero: f.confirmacion.numeroConfirmacion, quien: f.confirmacion.confirmadoPor, motivos: r.motivos, nota: f.nota }, dinero));
+    // REQ-11349: un cambio de fecha no mueve dinero (eso ya se resolvió con la reserva original); se graba la fecha nueva.
+    const dinero = estado === "confirmada" && !cambio ? await cobrarOLiberar(d, resuelta, "confirmada") : undefined;
+    const aplicado = estado === "confirmada" && cambio && d.viaje
+      ? await d.viaje.aplicarCambio(s.ref, { fecha: s.detalle.fecha, hora: s.detalle.hora ?? null, endDate: cambio.endDate ?? null,
+        nota: `Cambio de fecha confirmado por el proveedor (${f.confirmacion.numeroConfirmacion}): ${cambio.desde} → ${s.detalle.fecha}.` }, ahora).catch(() => false)
+      : null;
+    const aviso = avisoRespuestaEnlace(ref(s), { estado, numero: f.confirmacion.numeroConfirmacion, quien: f.confirmacion.confirmadoPor, motivos: r.motivos, nota: f.nota }, dinero);
+    await avisar(d, cambio ? { ...aviso, texto: `${aviso.texto}\nCambio de fecha (${cambio.desde} → ${s.detalle.fecha}): ${aplicado ? "la nueva fecha ya quedó en la solicitud." : estado === "confirmada" ? "aplica la nueva fecha en /admin/solicitudes (no se pudo grabar sola)." : "revisa antes de aplicarla; la fecha original sigue."}` } : aviso);
     if (estado === "confirmada") {
       await alCliente(d, resuelta, "confirmada", { cobrado: dinero?.tipo === "cobrado" }); // REQ-11319
       await resolver(d, s.ref, "confirmada");
@@ -97,6 +124,12 @@ export async function responderEnlace(token: string, form: Record<string, string
   const ok = await d.repo.usarEnlace(s.id, s.tokenHash!, { estado: "rechazada", confirmacionProveedor: null, confirmadoPor: x.nombre || null, detalle: { ...s.detalle, nota: x.nota, respondidoAt: ahora } }, ahora);
   if (!ok) return { status: 410, html: paginaInvalida(idioma, "usado") };
   const resuelta: Solicitud = { ...s, estado: "rechazada" };
+  if (cambio) {
+    // REQ-11349: sin lugar en la fecha nueva: la reserva se queda en la original; nada se libera ni se cancela.
+    await avisar(d, { asunto: `${ref(s).folio}: sin lugar en la nueva fecha`, texto: `${ref(s).proveedor} no tiene lugar el ${s.detalle.fecha} (${ref(s).viaje})${x.nota ? `: «${x.nota}»` : ""}. La reserva se queda en la fecha original (${cambio.desde}); no se liberó ni se canceló nada. Avísale al viajero y ofrécele otra fecha.` });
+    await resolver(d, s.ref, "rechazada");
+    return { status: 200, html: paginaHecho(idioma, "rechazada") };
+  }
   const dinero = await cobrarOLiberar(d, resuelta, "rechazada"); // REQ-11318
   await avisar(d, avisoRespuestaEnlace(ref(s), { estado: "rechazada", quien: x.nombre, nota: x.nota }, dinero));
   await alCliente(d, resuelta, "rechazada", { cobrado: false, liberada: dinero?.tipo === "liberado" }); // REQ-11319

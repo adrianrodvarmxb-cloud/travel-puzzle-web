@@ -51,6 +51,7 @@ describe("gate C: con TANGOL_ENABLED apagada no sale nada de Tangol", () => {
       "src/departures/repository.ts",                        // trabajo interno de salidas (no es una vista pública)
       "src/proveedores/lib/cruce-ids.ts",                    // REQ-11185: auditoría interna de ids de proveedor (ve todo a propósito; no es vista pública)
       "src/notifications/lib/", "src/booking/",              // correos y fichas de una reserva ya hecha
+      "src/agente/gestion-deps.ts", "src/agente/cliente-extra.ts", // REQ-11350, REQ-11354: política y título del tour de una reserva ya hecha, solo para su titular verificado
       "src/trips/lib/", "src/taxonomy/", "src/seo/lib/titles.ts", "src/destinations/lib/hub-copy.ts", // textos, no lecturas de tours
     ];
     const salida = execFileSync("grep", ["-rl", "-e", 'FROM "Tour"', "-e", "FROM Tour ", "src"], { encoding: "utf8" });
