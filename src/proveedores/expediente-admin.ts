@@ -8,7 +8,7 @@ export type Respuesta = { status: number; json: Record<string, unknown> };
 /** Tope del .md que se sube (los expedientes más largos rondan 60 KB). */
 export const MAX_EXPEDIENTE = 512 * 1024;
 
-// REQ-11296: PUT /api/admin/proveedores/[slug]/expediente: sube el .md vigente a R2.
+// REQ-11296: PUT /api/admin/proveedores/[id]/expediente: sube el .md vigente a R2.
 export async function subirExpediente(slug: string, md: string, expedientes: Pick<Expedientes, "subir"> | undefined): Promise<Respuesta> {
   if (!expedientes) return { status: 503, json: { error: "Sin almacén de expedientes (R2) en este entorno" } };
   if (!slugValido(slug)) return { status: 400, json: { error: "slug inválido" } };
@@ -22,7 +22,7 @@ export async function subirExpediente(slug: string, md: string, expedientes: Pic
   }
 }
 
-// REQ-11296: GET /api/admin/proveedores/[slug]/bitacora?desde=…: entradas nuevas para pasarlas al expediente del Proyecto.
+// REQ-11296: GET /api/admin/proveedores/[id]/bitacora?desde=…: entradas nuevas para pasarlas al expediente del Proyecto.
 export async function bitacoraDesde(slug: string, desde: string | null, expedientes: Pick<Expedientes, "bitacora"> | undefined): Promise<Respuesta> {
   if (!expedientes) return { status: 503, json: { error: "Sin almacén de expedientes (R2) en este entorno" } };
   if (!slugValido(slug)) return { status: 400, json: { error: "slug inválido" } };

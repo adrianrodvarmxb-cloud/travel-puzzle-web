@@ -80,7 +80,7 @@ describe("REQ-11296: rutas admin de sincronía con el Proyecto", () => {
   });
   it("REQ-11296: las dos rutas usan el patrón de autenticación de las rutas cron (CRON_SECRET en tiempo constante) o ADMIN, y la bandera PROVEEDORES_MILA_ON", () => {
     for (const r of ["expediente", "bitacora"]) {
-      const src = readFileSync(`src/app/api/admin/proveedores/[slug]/${r}/route.ts`, "utf8");
+      const src = readFileSync(`src/app/api/admin/proveedores/[id]/${r}/route.ts`, "utf8");
       expect(src).toMatch(/cronAutorizado\(request\.headers\.get\('authorization'\), process\.env\.CRON_SECRET\) && !\(await requireAdmin\(\)\)/);
       expect(src).toMatch(/proveedoresEncendido\(env\)/);
     }
