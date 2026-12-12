@@ -50,7 +50,9 @@ jobs:
       # en el registro de la rama folios/registro (src/scripts/folio.ts apartar).
       - name: Folios REQ sin choques
         run: |
-          git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
+          # REQ-11297: con historia suficiente para que exista el merge-base; sin él, toda fila nueva de main salía como «perdida».
+          git fetch --no-tags --depth=200 origin main:refs/remotes/origin/main
+          git fetch --no-tags --deepen=200 origin "$GITHUB_SHA" || true
           npx tsx src/scripts/folio.ts revisar
       - name: Pruebas
         run: npx vitest run
