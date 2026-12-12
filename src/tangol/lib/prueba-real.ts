@@ -22,10 +22,11 @@ export function entradaPruebaReal(p: ParametrosPruebaReal): MakeBookingInput {
     currency: "USD",
     contactEmail: "reservas@travelpuzzle.com.mx",
     contactPhone: "+525500000000",
-    comments: "Prueba de integración de Travel Puzzle: se cancela en la misma corrida.",
+    comments: p.viajero === "tangol" ? "." : "Prueba de integración de Travel Puzzle: se cancela en la misma corrida.",
     travellers: [
       p.viajero === "tangol"
-        ? { ageBand: "ADU", firstName: "Prueba", lastName: "TravelPuzzle", hotel: "TravelerHotel", birthDate: "1985-05-10T00:00:00", docType: "0", docNumber: "TP000001", nationality: "MX", docIssuedDate: "2020-01-01T00:00:00", docExpirationDate: "2030-01-01T00:00:00", gender: "M", email: "reservas@travelpuzzle.com.mx", phone: "+525500000000" }
+        // Exacto al ejemplo de Hernán (11-12-2026): fechas puestas; DocType, DocNumber, Gender y Nationality VACÍOS (con «0», «TP000001», «M», «MX» Tangol respondió «No se puede encontrar el valor solicitado», corrida 48935213250).
+        ? { ageBand: "ADU", firstName: "Prueba", lastName: "TravelPuzzle", hotel: "TravelerHotel", birthDate: "1990-01-01T00:00:00", docIssuedDate: "2020-01-01T00:00:00", docExpirationDate: "2030-01-01T00:00:00", email: "reservas@travelpuzzle.com.mx", phone: "+525500000000" }
         : { ageBand: "ADU", firstName: "Prueba", lastName: "TravelPuzzle", hotel: "TravelerHotel" },
     ],
     tour: { tourId: p.tourId, optionCode: p.optionCode, ...(p.optionName ? { optionName: p.optionName } : {}), date: p.date, currency: 1, tourLanguage: 2 },
