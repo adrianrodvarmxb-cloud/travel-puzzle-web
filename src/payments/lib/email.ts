@@ -8,6 +8,8 @@ export interface PayMailInput {
   ref: string; tripTitle: string; firstName: string; kind: PaymentKind; centavos: number; logoUrl: string;
   // REQ-3523 (REQ-3388): constancia de contratación (NOM-010-TUR); opcionales para no cambiar los usos de antes.
   fecha?: string | null; personas?: string; empresa?: string; siteUrl?: string;
+  /** REQ-11383: antes de cuándo le confirmamos (ya formateado en el servidor); sin él, el texto de siempre. */
+  confirmarAntesDe?: string | null;
 }
 
 // REQ-3523: constancia con membrete (el correo ya va con la marca) y los datos de la agencia.
@@ -106,7 +108,10 @@ export function buildPaidTeamEmail(i: PayMailInput, adminUrl: string) {
 export function buildHeldCustomerEmail(i: PayMailInput) {
   const subject = `Travel Puzzle / Recibimos tu solicitud · ${i.ref}`;
   const lead = `Hola ${i.firstName}, recibimos tu solicitud y retuvimos ${formatMXN(i.centavos)} en tu tarjeta. Todavía no se cobra: lo confirmamos con el proveedor y, solo si hay lugar, se hace el cobro.`;
-  const note = "Si no hay lugar o el proveedor no confirma, el dinero se libera en tu tarjeta sin costo para ti. La retención dura hasta 7 días; te escribiremos antes.";
+  // REQ-11383: un solo correo del evento de la retención, con el plazo (la solicitud al operador ya salió en este momento).
+  const note = i.confirmarAntesDe
+    ? `Ya le pedimos tu lugar al operador y te confirmamos antes del ${i.confirmarAntesDe}. Si no hay lugar o el operador no confirma, liberamos la retención sin costo para ti.`
+    : "Si no hay lugar o el proveedor no confirma, el dinero se libera en tu tarjeta sin costo para ti. La retención dura hasta 7 días; te escribiremos antes.";
   const s = summary({ ...i, kind: "total" });
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Tu tarjeta está retenida</h1>
