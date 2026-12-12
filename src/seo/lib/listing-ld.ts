@@ -6,7 +6,7 @@ import type { HomeDayTrip, HomeTour } from "@/home/load";
 import type { TripCard } from "@/trips/public-load";
 import { itemListJsonLd } from "./itemlist";
 import { breadcrumbJsonLd, organizationJsonLd } from "./jsonld";
-import { ORG_ID } from "./pages-jsonld";
+import { ORG_ID, organizationWithContactJsonLd, type ContactInput } from "./pages-jsonld";
 
 const NAMES = { es: { featured: "Los más elegidos", dayTrips: "Excursiones de un día" }, en: { featured: "Travelers' top picks", dayTrips: "Day trips" } };
 const titleIn = (t: HomeTour, lang: string) => t.titles[lang] ?? t.titles.es ?? t.titles.en ?? "";
@@ -36,6 +36,8 @@ export function guidesItemList(siteUrl: string, name: string, index: { cities: {
 }
 
 // REQ-11031: Organization con el mismo @id que el inicio, /nosotros y /contacto (REQ-245), en todo el sitio.
-export function siteOrganizationLd(siteUrl: string, socials: { name: string; url: string }[]) {
+// REQ-11270: con `contact`, la misma Organization lleva el contactPoint que antes repetían /nosotros y /contacto.
+export function siteOrganizationLd(siteUrl: string, socials: { name: string; url: string }[], contact?: ContactInput) {
+  if (contact) return organizationWithContactJsonLd(siteUrl, socials.map((s) => s.url), contact);
   return { ...organizationJsonLd(siteUrl, socials.map((s) => s.url)), "@id": ORG_ID(siteUrl) };
 }

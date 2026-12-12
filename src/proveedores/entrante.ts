@@ -5,6 +5,7 @@ import { proveedorDeCorreo } from "./lib/identificar";
 import { rutaDocumento } from "./lib/documentos";
 import { tipoEntrante, direccionesRebotadas, autenticacionFallida, respondeA } from "./lib/clasificar";
 import { abiertas, proponerCierres, textoPropuestaCierre } from "./lib/preguntas"; // REQ-10811
+import { cadenaEntrante, ultimoDelHilo } from "./lib/hilo"; // REQ-11291
 import type { ProveedorFila, ProveedoresRepo } from "./repository";
 
 export interface CorreoEntrante {
@@ -19,6 +20,11 @@ export interface DepsEntrante {
   tarifa?: (p: ProveedorFila, m: { messageId: string; asunto: string; texto: string }) => Promise<unknown>;
   /** REQ-10811 (G3-A): avisa al PO qué preguntas parecen contestadas; opcional (DIP). Nunca cierra preguntas. */
   avisarPO?: (asunto: string, texto: string) => Promise<void>;
+  /**
+   * REQ-11266: respuesta a una solicitud de reserva ([TP-…] en el asunto o en el hilo). Opcional (DIP); nunca confirma.
+   * Solo se llama con correos del proveedor (no los nuestros, ni automáticos, ni con autenticación fallida).
+   */
+  reserva?: (m: { asunto: string; texto: string; inReplyTo: string | null; references: string[] }) => Promise<unknown>;
 }
 
 export type ResultadoEntrante = { estado: "duplicado" | "sin_proveedor" | "nuestro" } | { estado: "sospechoso"; proveedorId: string }
@@ -43,6 +49,13 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
     }
     return { estado: "sin_proveedor" };
   }
+  // REQ-11266: antes de buscar al proveedor por dirección (el buzón de reservas puede no estar en sus correos de alta).
+  // Un fallo aquí no tumba el registro del correo.
+  if (deps.reserva && tipo !== "automatica" && !INTERNO.test(c.de) && !autenticacionFallida(c.encabezados)) {
+    const enc = Object.fromEntries(Object.entries(c.encabezados ?? {}).map(([k, v]) => [k.toLowerCase(), String(v)]));
+    await deps.reserva({ asunto: c.asunto, texto: c.texto, inReplyTo: respondeA(c.encabezados), references: (enc.references ?? "").split(/\s+/).filter(Boolean) })
+      .catch((e) => deps.log?.(`[reserva-proveedor] respuesta por correo: ${(e as Error).message}`));
+  }
   const id = proveedorDeCorreo([c.de, ...c.para, ...c.cc], proveedores);
   if (!id) return { estado: "sin_proveedor" };
   const p = proveedores.find((x) => x.id === id)!;
@@ -56,14 +69,14 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
   // historial como «sospechoso», sin cambiar etapa, sin subir adjuntos y sin revisar tarifas. Solo vale `p.hiloId`
   // (lo fijan nuestros envíos y correos que pasaron); un mensaje sospechoso nunca lo fija, así no sirve de ancla.
   const hilo = respondeA(c.encabezados);
-  if (!deNosotros && autenticacionFallida(c.encabezados) && !(hilo && p.hiloId && hilo === p.hiloId)) {
+  if (!deNosotros && autenticacionFallida(c.encabezados) && !(hilo && p.hiloId && hilo === ultimoDelHilo(p.hiloId) /* REQ-11291: hiloId es la cadena; vale su último */)) {
     await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: "entrada", asunto: c.asunto, resumen: c.texto, fecha: c.fecha, tipo: "sospechoso" });
     deps.log?.(`[proveedores] correo sospechoso de ${c.de} (${id}): autenticación fallida`);
     return { estado: "sospechoso", proveedorId: id };
   }
   await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: deNosotros ? "salida" : "entrada", asunto: c.asunto, resumen: c.texto, fecha: c.fecha, tipo: deNosotros ? "manual" : "respuesta" });
   const s = aplicarEvento(p, deNosotros ? "enviamos" : "contestaron", c.fecha);
-  await deps.repo.guardarEstado(id, { ...s, ultimoAsunto: c.asunto, hiloId: c.messageId }, c.fecha);
+  await deps.repo.guardarEstado(id, { ...s, ultimoAsunto: c.asunto, hiloId: cadenaEntrante(p.hiloId, c.encabezados, c.messageId) /* REQ-11291 */ }, c.fecha);
   if (deNosotros) return { estado: "nuestro" };
   let documentos = 0, fallidos = 0;
   let recibidos = p.checklist ?? [];
