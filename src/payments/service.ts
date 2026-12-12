@@ -10,7 +10,9 @@ import { reservaEnLinea } from "./lib/after-held";
 const datosEmpresa = (t: string) => t.split("\n")[0].trim();
 
 export interface PayRequest { id: string; ref: string; tripTitle: string; email: string; firstName: string; language: string;
-  date?: string | null; adults?: number; children?: number; infants?: number } // REQ-3523: para la constancia
+  date?: string | null; adults?: number; children?: number; infants?: number; // REQ-3523: para la constancia
+  /** REQ-11331: notas de impuestos de la ficha (taxNotes), para la confirmación al cliente; opcionales. */
+  avisos?: string[] }
 type Mail = { to: string; subject: string; html: string; text: string };
 
 export interface PaymentRow {
@@ -76,7 +78,7 @@ export async function createPaymentLink(
   // REQ-3482: la retención redirige al cliente al checkout al enviar la solicitud: ni correo de enlace ni estado «Cotizada».
   if (input.hold) return { ok: true, url: session.url, centavos: charge.centavos };
   await d.setRequestStatus(req.id, "quoted");
-  const mail = buildPaymentLinkEmail({ ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: input.kind, centavos: charge.centavos, logoUrl: d.logoUrl }, session.url);
+  const mail = buildPaymentLinkEmail({ ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: input.kind, centavos: charge.centavos, logoUrl: d.logoUrl, avisos: req.avisos /* REQ-11331 */ }, session.url);
   await d.sendCustomer({ to: req.email, ...mail }).catch((e) => console.error(`[pagos] correo de enlace ${req.ref}:`, (e as Error).message));
   return { ok: true, url: session.url, centavos: charge.centavos };
 }
@@ -135,7 +137,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     await d.setRequestStatus(heldNow.requestId, "held");
     const hreq = await d.findRequest(heldNow.requestId);
     if (hreq) {
-      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, logoUrl: d.logoUrl };
+      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, logoUrl: d.logoUrl, avisos: hreq.avisos /* REQ-11331 */ };
       // REQ-10566; REQ-11336: la reserva en línea va PRIMERO. Si Tangol confirmó y se cobró, el voucher (REQ-11325) es el único
       // correo al cliente (como los referentes): no sale el «retuvimos tu tarjeta». REQ-11340: si la reserva en línea tomó la
       // solicitud, tampoco el aviso «pídela al proveedor» (REQ-11252); el equipo recibe su aviso de siempre.
@@ -165,7 +167,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     // REQ-3523 (REQ-3388): constancia de contratación con los datos vigentes de la agencia (términos publicados).
     const personas = [req.adults && `${req.adults} adulto${req.adults === 1 ? "" : "s"}`, req.children && `${req.children} niño${req.children === 1 ? "" : "s"}`, req.infants && `${req.infants} infante${req.infants === 1 ? "" : "s"}`].filter(Boolean).join(", ");
     const info = { ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: changed.kind, centavos: changed.amountCentavos, logoUrl: d.logoUrl,
-      fecha: req.date ?? null, personas: personas || undefined, empresa: datosEmpresa(TERMINOS), siteUrl: d.siteUrl };
+      fecha: req.date ?? null, personas: personas || undefined, empresa: datosEmpresa(TERMINOS), siteUrl: d.siteUrl, avisos: req.avisos /* REQ-11331 */ };
     if (!handled) await d.sendCustomer({ to: req.email, ...buildPaidCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo pagado ${req.ref}:`, (e as Error).message));
     await d.sendTeam(buildPaidTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo ${req.ref}:`, (e as Error).message));
   }

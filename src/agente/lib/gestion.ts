@@ -9,7 +9,7 @@
  * se reembolsa según lo que devuelva el proveedor; un cambio de fecha procede sin costo solo dentro del plazo gratis, sujeto a lugar.
  */
 import type { CancellationPolicy } from "@/trips/lib/cancel-policy";
-import { evaluarPolitica } from "./politica";
+import { evaluarPolitica, SEGUN_PROVEEDOR } from "./politica";
 
 export type AccionGestion = "cambiar_fecha" | "cancelar";
 export interface SolicitudGestion { id: string; ref: string; status: string; date: string; endDate: string | null; time: string; tripTitle: string }
@@ -40,7 +40,7 @@ export type PlanGestion =
   | { ok: true; tipo: "cambiar_fecha"; fecha: string; hora: string; endDate: string | null; confirmada: boolean; mensaje: string }
   | { ok: true; tipo: "cancelar"; reembolsoPct: number; liberar: PagoGestion[]; reembolsar: { pago: PagoGestion; centavos: number }[]; expirar: PagoGestion[]; confirmada: boolean; mensaje: string;
       /** REQ-11213: hubo cobro; se le pide al proveedor la devolución (pct de sus términos; 0 = sin devolución). Nada se reembolsa aquí. */
-      devolucion?: { pct: number } }
+      devolucion?: { pct: number; /** REQ-11331: la política es una nota del proveedor: se pide el cálculo por escrito, sin porcentaje. */ segunProveedor?: true } }
   | { ok: false; code: "cerrada" | "sin_politica" | "proveedor_api" | "no_procede" | "invalido" | "retencion" | "needs_po"; motivo: string }
   | { ok: false; code: "reembolso_po"; motivo: string; reembolsoPct: number; centavos: number };
 
@@ -87,6 +87,10 @@ export function decidirGestion(e: EntradaGestion): PlanGestion {
   const pagados = e.pagos.filter((p) => p.status === "paid" && p.paymentIntent);
   const expirar = e.pagos.filter((p) => p.status === "pending");
   const pct = ev.cancelar.reembolsoPct;
+  // REQ-11331: con nota del proveedor (depende de servicios y hotel), con cobro se confirma antes que solo se devuelve lo que el operador devuelva.
+  if (pagados.length && ev.segunProveedor && !e.aceptaSinReembolso) {
+    return { ok: false, code: "no_procede", motivo: `${SEGUN_PROVEEDOR.cancelar} Si aun así quiere cancelar, confirma que acepta que solo se le devuelve lo que el operador devuelva.` };
+  }
   if (pagados.length && !ev.cancelar.procede && !e.aceptaSinReembolso) {
     return { ok: false, code: "no_procede", motivo: `${ev.cancelar.motivo} Si aun así quiere cancelar, confirma que acepta que no hay reembolso.` };
   }
@@ -94,7 +98,9 @@ export function decidirGestion(e: EntradaGestion): PlanGestion {
   // lo que devuelva». Mila cancela según los términos y se le pide al proveedor la devolución; el reembolso al cliente sale
   // después, desde el gestor, por el monto que el proveedor regrese (decidirReembolso). `poAprobado` ya no adelanta nada.
   const reembolsar: { pago: PagoGestion; centavos: number }[] = [];
-  const devolucion = pagados.length ? { pct: ev.cancelar.procede ? pct : 0 } : undefined;
+  const devolucion: { pct: number; segunProveedor?: true } | undefined = pagados.length
+    ? (ev.segunProveedor ? { pct: 0, segunProveedor: true } : { pct: ev.cancelar.procede ? pct : 0 }) // REQ-11331
+    : undefined;
   if (liberar.length && !e.dinero) {
     return { ok: false, code: "needs_po", motivo: "Procede, pero liberar la retención todavía lo autoriza el equipo." };
   }
@@ -104,7 +110,8 @@ export function decidirGestion(e: EntradaGestion): PlanGestion {
     devolucion && devolucion.pct > 0
       ? `Según los términos del operador, corresponde una devolución de hasta el ${devolucion.pct} %. Ya se la pedimos: el reembolso a tu mismo medio de pago sale en cuanto el operador la regrese, y por el monto que regrese. Te avisamos por aquí.`
       : "",
-    devolucion && devolucion.pct === 0 ? "Según los términos del operador, esta cancelación no tiene devolución." : "",
+    devolucion?.segunProveedor ? "La devolución depende de los servicios y del hotel de tu reserva: ya le pedimos al operador el cálculo por escrito. El reembolso a tu mismo medio de pago sale en cuanto el operador la regrese, y por el monto que regrese. Te avisamos por aquí." : "", // REQ-11331
+    devolucion && devolucion.pct === 0 && !devolucion.segunProveedor ? "Según los términos del operador, esta cancelación no tiene devolución." : "",
   ].filter(Boolean);
   return { ok: true, tipo: "cancelar", reembolsoPct: devolucion?.pct ?? 0, liberar, reembolsar, expirar, confirmada, mensaje: partes.join(" "), ...(devolucion && { devolucion }) };
 }

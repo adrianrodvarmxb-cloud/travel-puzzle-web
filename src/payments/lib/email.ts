@@ -8,6 +8,17 @@ export interface PayMailInput {
   ref: string; tripTitle: string; firstName: string; kind: PaymentKind; centavos: number; logoUrl: string;
   // REQ-3523 (REQ-3388): constancia de contratación (NOM-010-TUR); opcionales para no cambiar los usos de antes.
   fecha?: string | null; personas?: string; empresa?: string; siteUrl?: string;
+  /** REQ-11331: notas de impuestos de la ficha (p. ej. el IVA de hotel en Colombia); opcionales. */
+  avisos?: string[];
+}
+
+// REQ-11331: las notas de impuestos de la ficha van también en la confirmación al cliente.
+function avisosBlock(i: PayMailInput): { html: string; text: string[] } {
+  const a = (i.avisos ?? []).map((x) => x.trim()).filter(Boolean);
+  if (!a.length) return { html: "", text: [] };
+  const html = `<div data-avisos style="margin-top:16px;padding:12px 16px;border:1px solid ${UI.LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${UI.N9}">Importante</p>${a
+    .map((l) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${UI.N9}">${esc(l)}</p>`).join("")}</div>`;
+  return { html, text: ["", "Importante:", ...a] };
 }
 
 // REQ-3523: constancia con membrete (el correo ya va con la marca) y los datos de la agencia.
@@ -68,11 +79,11 @@ export function buildPaymentLinkEmail(i: PayMailInput, url: string) {
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Tu enlace de pago</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
-${s.html}
+${s.html}${avisosBlock(i).html}
 <p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(note)}</p>
 </td></tr>
 <tr><td style="padding:22px 26px 0">${kit().primary(url, "Pagar con tarjeta")}</td></tr>`;
-  const text = [subject, "", lead, "", ...s.text, "", `Pagar: ${url}`, "", note].join("\n");
+  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, "", `Pagar: ${url}`, "", note].join("\n");
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 
@@ -85,9 +96,9 @@ export function buildPaidCustomerEmail(i: PayMailInput) {
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Pago recibido</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
-${s.html}${c ? c.html : ""}
+${s.html}${avisosBlock(i).html}${c ? c.html : ""}
 </td></tr>`;
-  const text = [subject, "", lead, "", ...s.text, ...(c ? ["", ...c.text] : [])].join("\n");
+  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, ...(c ? ["", ...c.text] : [])].join("\n");
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 
@@ -111,10 +122,10 @@ export function buildHeldCustomerEmail(i: PayMailInput) {
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Tu tarjeta está retenida</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
-${s.html}
+${s.html}${avisosBlock(i).html}
 <p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(note)}</p>
 </td></tr>`;
-  const text = [subject, "", lead, "", ...s.text, "", note].join("\n");
+  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, "", note].join("\n");
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 

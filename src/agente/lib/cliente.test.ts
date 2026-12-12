@@ -1,7 +1,7 @@
 // REQ-11175 (retoma REQ-3356 y REQ-3357): Mila solo ve las reservas y pagos del titular verificado.
 // npx vitest run src/agente/lib/cliente.test.ts
 import { describe, it, expect } from "vitest";
-import { verificarTitular, resumenReserva, mismoTelefono, clientesEncendido } from "./cliente";
+import { verificarTitular, resumenReserva, mismoTelefono, clientesEncendido, datosServicio, puntoDeTour } from "./cliente";
 import { normalizarEntrega } from "@/booking/lib/pases";
 
 const sol = (o: object) => ({ id: "r1", ref: "SOL-20261210-E180", tripTitle: "Triángulo de Oro", kind: "reserva", status: "quoted", date: "2027-04-01", endDate: null,
@@ -102,5 +102,46 @@ describe("REQ-11225: adicionales elegidos para Mila", () => {
     expect(r.adicionales).toBe("Habitación individual (USD 372 por persona)");
     expect(JSON.stringify(r)).not.toContain("Nota interna");
     expect(resumenReserva({ ...s1, notes: "solo internas" }, [], new Date("2026-11-12T12:00:00Z"))).not.toHaveProperty("adicionales");
+  });
+});
+
+describe("REQ-11338: Mila da los datos del servicio de una reserva pagada (como Viator o GetYourGuide)", () => {
+  const pagada = sol({ status: "paid", time: "10:00" });
+  it("REQ-11338: con la reserva confirmada por el operador: su número de confirmación, la hora y el punto de encuentro", () => {
+    const d = datosServicio(pagada, { provider: "tangol", status: "confirmed", supplierReference: "OX2528" },
+      [{ name: "Entrada del Cementerio de la Recoleta", address: "Junín 1760, Buenos Aires", instructions: "Busca la bandera naranja" }]);
+    expect(d).toEqual({ confirmacionOperador: "OX2528", hora: "10:00", puntoDeEncuentro: ["Entrada del Cementerio de la Recoleta · Junín 1760, Buenos Aires · Busca la bandera naranja"] });
+    const r = resumenReserva(pagada, [], new Date(), null, null, undefined, d);
+    expect(r.servicio?.confirmacionOperador).toBe("OX2528");
+    expect(r.queSigue).toBe("Tu reserva está pagada y confirmada con el operador. Número de confirmación: OX2528. Cuándo: 1 de abril de 2027, a las 10:00. Punto de encuentro: Entrada del Cementerio de la Recoleta · Junín 1760, Buenos Aires · Busca la bandera naranja. Todo esto también te llega por correo.");
+    // Sin datos del servicio, el texto de siempre.
+    expect(resumenReserva(pagada, [], new Date()).queSigue).toBe("Tu reserva está pagada; la confirmación con los datos del servicio llega por correo.");
+  });
+  it("REQ-11338: OCTO (Big Bus) también; sin confirmar todavía no inventa número; cancelada no lo da", () => {
+    expect(datosServicio(pagada, { provider: "bigbus-octo", status: "CONFIRMED", supplierReference: "BB-1" }, []).confirmacionOperador).toBe("BB-1");
+    expect(datosServicio(pagada, { provider: "tangol", status: "pending", supplierReference: null }, []).confirmacionOperador).toMatch(/en trámite/);
+    expect(datosServicio(pagada, { provider: "tangol", status: "canceled", supplierReference: "OX1" }, []).confirmacionOperador).toBeUndefined();
+  });
+  it("REQ-11338: sin reserva por API ni datos, no agrega nada (no inventa); con recogida en hotel lo dice", () => {
+    expect(datosServicio(sol({ time: "" }), null, [])).toEqual({});
+    expect(resumenReserva(sol({}), [], new Date(), null, null, undefined, {}).servicio).toBeUndefined();
+    expect(datosServicio(sol({ time: "" }), null, [], true).recogida).toMatch(/hotel/);
+  });
+});
+
+describe("REQ-11338: punto de encuentro de los tours de catálogo (Tangol, FREETOUR)", () => {
+  it("REQ-11338: toma lo que sigue a «Punto de encuentro:» del título del tour (caso real Recoleta, Tangol 48042)", () => {
+    const mp = { title: "Horario de salida: 15:30 hs.\r\nPunto de encuentro: Entrada principal del Cementerio de la Recoleta, Junín 1760, Buenos Aires.", coordinates: "" };
+    expect(puntoDeTour(mp)).toEqual([{ name: "Entrada principal del Cementerio de la Recoleta, Junín 1760, Buenos Aires." }]);
+    const sv = datosServicio(sol({ status: "paid", time: "15:30", date: "2026-12-15" }) as never, { provider: "tangol", status: "CONFIRMED", supplierReference: "OX2528" }, puntoDeTour(mp));
+    expect(sv.hora).toBe("15:30");
+    expect(sv.confirmacionOperador).toBe("OX2528");
+    expect(String(sv.puntoDeEncuentro)).toContain("Junín 1760");
+  });
+  it("REQ-11338: sin «Punto de encuentro:» usa el título completo; vacío o raro no inventa nada", () => {
+    expect(puntoDeTour({ title: "Plaza Mayor, junto a la estatua" })).toEqual([{ name: "Plaza Mayor, junto a la estatua" }]);
+    expect(puntoDeTour({ title: "" })).toEqual([]);
+    expect(puntoDeTour(null)).toEqual([]);
+    expect(puntoDeTour(42)).toEqual([]);
   });
 });
