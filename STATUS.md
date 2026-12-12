@@ -1,10 +1,12 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 12 dic 2026: constructora. **REQ-11394 (presupuesto D1, run 48901935439):** migración 0043 con índices `Tour(cityId, isActive, reviewsNumber)` y `Review(tourExternalId, rate, addedAt)`; «Otras experiencias en la ciudad» lee solo los tours de su ciudad y las frases de 5 ★ solo las reseñas de esos tours (mismo resultado). Falta aplicar la 0043 en producción y la corrida del presupuesto.
 Actualizado: 12 dic 2026, 01:25 UTC (11-12, 19:25 CDMX): agente «LCP móvil» (Opus). **REQ-11308 EN CURSO:** tres recortes sin cambio visible a lo que compite con la foto LCP del inicio en celular: ícono de la burbuja de WhatsApp en lazy (ya no se precarga), Poppins 300 fuera (nadie lo usa) y el texto de /terminos fuera del JS del navegador (First Load JS de `/` 171 → 159 KB). Estimación en Lantern sobre trazas de producción: 2.74 / 2.70 / 3.16 s → 2.54 / 2.53 / 2.94 s; falta medir en producción tras publicar.
 Actualizado: 12 dic 2026, 01:40 UTC (11 dic 19:40 CDMX): constructora. **REQ-11310 (presupuesto D1 en rojo, run 48901935439):** las ciudades de un viaje propio que pide el middleware salen de la caché compartida y, cuando van a D1, ya no recorren toda la tabla City (2,364 → ~países + ciudades del país por ejecución; de 18,242 ejecuciones al día a unas por hora por centro de datos).
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11394 | «Otras experiencias en la ciudad» y frases de 5 ★ de una lista: índices de la migración 0043 (por ciudad y por tour) | NUEVO (coordinador 12-12) | `migrations/0043_indices_ciudad_y_resenas.sql`, `prisma/schema.prisma`, `src/reviews/repository.ts`, `src/ficha/others.ts`, `src/lib/d1/prisma-en-memoria.ts` | `src/ficha/others-indice.test.ts`, `src/reviews/migration-0043.test.ts`, `src/reviews/migration-0037.test.ts` | EN CURSO |
 | REQ-11310 | Ciudades de un viaje propio en el middleware: caché compartida y consulta por índice | NUEVO (coordinador 11-12) | `src/destinations/repository.ts`, `src/destinations/lib/ciudades-de-cache.ts`, `src/destinations/middleware.ts`, `src/destinations/lib/catalog.ts` | `src/destinations/repository-ciudades-de.test.ts`, `src/destinations/lib/ciudades-de-cache.test.ts` | EN CURSO |
 Actualizado: 12 dic 2026, 04:20 UTC (11 dic 22:20 CDMX): constructora (Fable). **REQ-11163 (ola 10):** OK visual del PO («Sí, fusionar y encender»): `CART_ADD_ENABLED` pasa de "preview" a "true"; «Agregar a mi viaje» y «Tu viaje por día» en producción. Regreso: "preview".
 
