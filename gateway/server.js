@@ -11,6 +11,7 @@
 //   FREETOUR_LOCAL_ADDRESS   IP de salida registrada en Freetour (obligatorio; 66.29.153.81)
 //   TANGOL_EMAIL, TANGOL_CLAVE  acceso a la API de Tangol (opcionales, van juntos; REQ-1551). Sale por la misma IP.
 //   TANGOL_BASE_URL          por defecto https://tangolapi.tangol.com
+//   TANGOL_RESELLER_ID       ResellerId de MakeBooking (REQ-11292); sin ella, el código de cliente (TANGOL_CLAVE)
 //   TANGOL_BOOKING_LIVE      "true" = reservas reales en Tangol (REQ-10558); sin ella todo va con ModoTest
 //   PORT                     lo pone cPanel
 // REQ-11131: version.txt (lo escribe el workflow «Pasarela a cPanel» con el commit) sale en GET /health.
@@ -80,7 +81,7 @@ const server = http.createServer((req, res) => {
     const path = new URL(req.url, "http://x").pathname.replace(/\/+$/, "").replace(/^.*(\/health|\/freetour|\/tangol)$/, "$1");
     const out = await handleRequest(
       { method: req.method, path, headers: req.headers, body },
-      { secret: process.env.GATEWAY_SECRET, now: Date.now, freetour, tangol, log, dedupe, tangolBookingLive: process.env.TANGOL_BOOKING_LIVE === "true", version } // REQ-10558, REQ-11131
+      { secret: process.env.GATEWAY_SECRET, now: Date.now, freetour, tangol, log, dedupe, tangolBookingLive: process.env.TANGOL_BOOKING_LIVE === "true", tangolResellerId: process.env.TANGOL_RESELLER_ID || process.env.TANGOL_CLAVE, version } // REQ-10558, REQ-11131, REQ-11292
     );
     res.writeHead(out.status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     res.end(JSON.stringify(out.json));

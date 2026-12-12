@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { tangolBookingInput, tangolBookingUuid, type TangolRequestForBooking } from "./booking-input";
+import { ahoraBuenosAires, conFormatoTangol, tangolBookingInput, tangolBookingUuid, type TangolRequestForBooking } from "./booking-input";
+import { makeBookingPayload } from "./booking";
 import { travellersMachineLine } from "@/booking/lib/tangol-travellers";
 
 const travellers = [
@@ -58,5 +59,29 @@ describe("REQ-10566: datos de MakeBooking desde la solicitud de Tangol (PR 4c-ii
 
   it("REQ-10566: la marca única de la reserva en OctoBooking sale de la ref", () => {
     expect(tangolBookingUuid("TP-1001")).toBe("tangol:TP-1001");
+  });
+});
+
+describe("REQ-11300: formato de MakeBooking que Tangol confirma", () => {
+  const base = tangolBookingInput(row({ hotel: "Hotel Albatros" }))!;
+  const now = new Date("2026-12-11T22:29:00Z");
+  it("REQ-11300: la hora de Buenos Aires lleva -03:00", () => {
+    expect(ahoraBuenosAires(now)).toBe("2026-12-11T19:29:00-03:00");
+  });
+  it("REQ-11300: TourId = id del servicio, opción vacía, Sgl, cotización, hora con huso, hotel y CUENTA", () => {
+    const t = conFormatoTangol(base, { serviceId: 275083, startTime: "09:00", now }).tour;
+    expect(t).toMatchObject({ tourId: 275083, type: 4, optionIn: "none", paxIn: "sgl", quotationDate: "2026-12-11T19:29:00-03:00", time: "09:00", pickUpLocation: "Hotel Albatros" });
+    expect(t.tangolFormat).toEqual({ offset: "-03:00", resellerId: "CUENTA", supplierId: "0", timestamp: "2026-12-11T19:29:00-03:00", externalReference: base.bookingReference });
+    expect("optionName" in t).toBe(false);
+    const p = makeBookingPayload(conFormatoTangol(base, { serviceId: 275083, startTime: "09:00", now }));
+    expect(p.tours[0]).toMatchObject({ type: 4, tourId: "275083", tourDate: `${base.tour.date}T09:00:00-03:00`, tourOption: "", tourOptionCode: "", sgl: 1, dbl: 0, resellerId: "CUENTA", supplierId: "0", externalReference: base.bookingReference });
+  });
+  it("REQ-11300: sin hora de salida ni hotel, la fecha va sin hora y sin recogida (Tangol confirma igual)", () => {
+    const t = conFormatoTangol(tangolBookingInput(row({ hotel: "" }))!, { serviceId: 275083, now }).tour;
+    expect(t.time).toBeUndefined();
+    expect(t.pickUpLocation).toBeUndefined();
+  });
+  it("REQ-11300: sin id de servicio no se arma la reserva", () => {
+    expect(() => conFormatoTangol(base, { serviceId: 0, now })).toThrow(/id de servicio/);
   });
 });

@@ -23,3 +23,15 @@ describe("REQ-11115: prompt del agente de guías alineado con el validador", () 
     expect(priorityProblem("es/sevilla", pages, new Set())).toContain("guias-tema.ts");
   });
 });
+
+// REQ-11276: reglas SEO de Valor Proyectos en el prompt de las guías.
+describe("REQ-11276: el prompt de guías trae las reglas SEO de Valor Proyectos", () => {
+  it("REQ-11276: término único, título de 60, respuesta primero, enlaces internos y schema por código", () => {
+    expect(prompt).toContain("REQ-11276");
+    expect(prompt).toMatch(/sin canibalización/);
+    expect(prompt).toMatch(/60 caracteres o menos/);
+    expect(prompt).toMatch(/Respuesta primero/);
+    expect(prompt).toMatch(/nunca «aquí» ni «clic»/);
+    expect(prompt).toMatch(/datos estructurados .* los pone el código/);
+  });
+});
