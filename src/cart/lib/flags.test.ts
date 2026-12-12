@@ -9,3 +9,15 @@ describe("Banderas de Arma tu viaje", () => {
       .toEqual({ enabled: true, payments: true, visa: true, etias: true });
   });
 });
+
+import { cartAddOn } from "./flags";
+describe("CART_ADD_ENABLED con preview (REQ-11163)", () => {
+  it("REQ-11163: «true» en todos lados, «preview» solo en versiones sin tráfico, lo demás apagado", () => {
+    expect(cartAddOn({ CART_ADD_ENABLED: "true" }, "www.travelpuzzle.com.mx")).toBe(true);
+    expect(cartAddOn({ CART_ADD_ENABLED: "preview" }, "pr-1114-travel-puzzle-web.adrianrodvarmxb.workers.dev")).toBe(true);
+    expect(cartAddOn({ CART_ADD_ENABLED: "preview" }, "www.travelpuzzle.com.mx")).toBe(false);
+    expect(cartAddOn({ CART_ADD_ENABLED: "preview" }, null)).toBe(false);
+    expect(cartAddOn({ CART_ADD_ENABLED: "false" }, "localhost")).toBe(false);
+    expect(cartAddOn({}, "localhost")).toBe(false);
+  });
+});

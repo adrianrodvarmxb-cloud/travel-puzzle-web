@@ -12,7 +12,7 @@ import { localeAlternates } from '@/i18n/lib/alternates';
 import { cardModel } from '@/blog/lib/view';
 import { pillarsWithPosts, pillarPath } from '@/blog/lib/registry';
 import { pillarIn } from '@/blog/lib/i18n';
-import { breadcrumbJsonLd } from '@/seo/lib/jsonld';
+import { crumbsBreadcrumb } from '@/seo/lib/listing-ld';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,10 +44,12 @@ export default async function BlogIndex() {
   const L = blogLabels(l.lang);
   const [first, ...rest] = visible.map((p) => cardModel(p, l.lang));
   const pillars = pillarsWithPosts(visible).map((p) => pillarIn(p, l.lang));
+  const crumbs = [{ name: L.home, href: '/' }, { name: 'Blog', href: '/blog' }]; // REQ-11274
   return (
     <BlogShell>
-      <JsonLd data={[breadcrumbJsonLd([{ name: L.home, url: `${siteUrl}/` }, { name: 'Blog', url: `${siteUrl}/blog` }])]} />
-      <PageHeader crumbs={[{ name: L.home, href: '/' }, { name: 'Blog', href: '/blog' }]} eyebrow="Blog" title="Blog" lead={L.indexLead}>
+      {/* REQ-11274: un solo arreglo para las migas visibles y el BreadcrumbList */}
+      <JsonLd data={[crumbsBreadcrumb(siteUrl, crumbs)]} />
+      <PageHeader crumbs={crumbs} eyebrow="Blog" title="Blog" lead={L.indexLead}>
         {pillars.length > 1 && (
           <nav aria-label={L.filter} className="mt-6 flex flex-wrap gap-2">
             {pillars.map((p) => <Link key={p.slug} href={pillarPath(p.slug)} className="inline-flex min-h-9 items-center rounded-full border border-white/20 px-4 text-sm text-white hover:bg-white/10">{p.name}</Link>)}

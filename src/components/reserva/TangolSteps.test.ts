@@ -27,10 +27,13 @@ const flags = { bookings: false, paidTours: false, directPurchase: false };
 const flow: FlowPlan = { unified: true, steps: ["date-time", "people", "details", "payment", "confirmation", "my-booking"], channel: "tangol-api", payment: "stripe-travelpuzzle", leadHours: 24 };
 const now = new Date("2026-11-28T15:00:00Z");
 
-function pagina(query: Record<string, string>): FlowPageModel {
+const FX = { USD: 18.5, EUR: 21, date: "2026-12-11" };
+
+/** Sin `fx` (Banxico caído) los precios se quedan en la moneda del proveedor, como antes de REQ-11324. */
+function pagina(query: Record<string, string>, fx: typeof FX | null = null): FlowPageModel {
   const read = readBooking(fichaEjemplo(), { path: "/destinos/argentina/el-calafate/tour-ejemplo", flags, query });
   const page = flowPage({ read, flow, lang: "es", slug: "tour-ejemplo", query });
-  const tangol = tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang: "es", slug: "tour-ejemplo", query, ages: { childFrom: 3, childTo: 11 } });
+  const tangol = tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang: "es", slug: "tour-ejemplo", query, ages: { childFrom: 3, childTo: 11 }, fx });
   return { ...page, tangol };
 }
 
@@ -78,5 +81,26 @@ describe("REQ-10959: cuerpos de Tangol en la página de reserva", () => {
     const page = { ...pagina({}), tangol: null };
     expect(r(createElement(TangolDateTimeBody, { page, lang: "es" }))).toBe("");
     expect(r(createElement(TangolPeopleBody, { page, lang: "es" }))).toBe("");
+  });
+});
+
+describe("REQ-11324: con tipo de cambio, los pasos de Tangol muestran pesos finales con el 3 % (REQ-11211, opción A)", () => {
+  it("REQ-11324: fecha y horario: el día y la opción van en pesos finales («MXN $1,906» por 100 USD a 18.5), sin «USD» a la vista", () => {
+    const con = r(createElement(TangolDateTimeBody, { page: pagina({ fecha: "2026-12-02" }, FX), lang: "es" }));
+    expect(con).toContain("MXN $1,906 por adulto");
+    expect(con).toContain("MXN $2,287 por adulto");
+    expect(con).not.toContain("USD 100");
+    expect(con).not.toContain("USD 120");
+  });
+
+  it("REQ-11324: personas: las líneas, el total y la leyenda en pesos finales; el total oculto que viaja al cobro sigue en USD (250)", () => {
+    const out = r(createElement(TangolPeopleBody, { page: pagina({ fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "1", bebes: "0" }, FX), lang: "es" }));
+    expect(out).toContain('data-total="250"');
+    expect(out).toContain('data-total-mxn="MXN $4,764"');
+    expect(out).toContain("MXN $3,811");
+    expect(out).toContain("MXN $953");
+    expect(out).toContain("MXN $4,764");
+    expect(out).toContain("Precio final en pesos");
+    expect(out).not.toContain("USD 250");
   });
 });
