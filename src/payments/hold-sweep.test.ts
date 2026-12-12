@@ -69,4 +69,61 @@ describe("runHoldSweep", () => {
     const r = await runHoldSweep(d);
     expect(r).toMatchObject({ expired: 1, failed: 1 });
   });
+
+  // REQ-11344: caso real (Tangol OX2528 / solicitud confirmada por enlace): el proveedor ya confirmó y la tarjeta sigue retenida.
+  const viva = { proveedor: "Tangol", numero: "OX2528", estado: "confirmada" };
+  it("REQ-11344: al día 7 NO libera, NO cobra y NO manda «Liberamos tu tarjeta» si el proveedor ya confirmó", async () => {
+    const avisarPO = vi.fn(async () => undefined);
+    const d = mk([row("a", 7.1)], { confirmadaConProveedor: vi.fn(async () => viva), avisarPO });
+    const r = await runHoldSweep(d);
+    expect(r).toMatchObject({ expired: 0, protegidas: 1, failed: 0 });
+    expect(d.cancel).not.toHaveBeenCalled();
+    expect(d.markReleased).not.toHaveBeenCalled();
+    expect(d.setRequestStatus).not.toHaveBeenCalled();
+    expect(d.sendCustomer).not.toHaveBeenCalled();
+    expect(avisarPO).toHaveBeenCalledTimes(1);
+    expect((avisarPO.mock.calls[0] as unknown as string[])[0]).toContain("VENCIDA");
+  });
+  it("REQ-11344: avisa urgente al PO el día 5 y el día 6 (una vez cada uno) con folio, proveedor, número y fecha límite", async () => {
+    const avisarPO = vi.fn(async (_a: string, _t: string) => undefined);
+    const rows = [row("a", 5.2)];
+    const d = mk(rows, { confirmadaConProveedor: vi.fn(async () => viva), avisarPO });
+    await runHoldSweep(d);
+    await runHoldSweep(d); // la hora siguiente no repite
+    expect(avisarPO).toHaveBeenCalledTimes(1);
+    const [asunto, texto] = avisarPO.mock.calls[0];
+    expect(asunto).toContain("URGENTE");
+    expect(asunto).toContain("TP-a");
+    expect(texto).toContain("Tangol");
+    expect(texto).toContain("OX2528");
+    expect(texto).toContain("Fecha límite de la retención");
+    rows[0] = row("a", 6.1);
+    await runHoldSweep(d);
+    expect(avisarPO).toHaveBeenCalledTimes(2);
+    expect(avisarPO.mock.calls[1][0]).toContain("día 6");
+    expect(d.cancel).not.toHaveBeenCalled();
+    expect(d.sendCustomer).not.toHaveBeenCalled();
+  });
+  it("REQ-11344: antes del día 5 no avisa nada aunque esté confirmada", async () => {
+    const avisarPO = vi.fn(async () => undefined);
+    const d = mk([row("a", 3)], { confirmadaConProveedor: vi.fn(async () => viva), avisarPO });
+    expect(await runHoldSweep(d)).toMatchObject({ noticed: 0, expired: 0, protegidas: 0 });
+    expect(avisarPO).not.toHaveBeenCalled();
+    expect(d.sendTeam).not.toHaveBeenCalled();
+  });
+  it("REQ-11344: sin el canal del PO, el aviso urgente va al equipo", async () => {
+    const d = mk([row("a", 5.5)], { confirmadaConProveedor: vi.fn(async () => viva) });
+    await runHoldSweep(d);
+    expect((d.sendTeam as any).mock.calls[0][0].subject).toContain("URGENTE");
+  });
+  it("REQ-11344: si no se puede saber si el proveedor confirmó, no libera (cuenta como fallo y reintenta)", async () => {
+    const d = mk([row("a", 8)], { confirmadaConProveedor: vi.fn(async () => { throw new Error("db"); }) });
+    expect(await runHoldSweep(d)).toMatchObject({ expired: 0, failed: 1 });
+    expect(d.cancel).not.toHaveBeenCalled();
+  });
+  it("REQ-11344: sin reserva viva con el proveedor, al vencer libera como antes", async () => {
+    const d = mk([row("a", 7.1)], { confirmadaConProveedor: vi.fn(async () => null), avisarPO: vi.fn() });
+    expect(await runHoldSweep(d)).toMatchObject({ expired: 1, protegidas: 0 });
+    expect(d.cancel).toHaveBeenCalled();
+  });
 });
