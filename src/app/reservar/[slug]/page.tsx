@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { getRouteLanguage } from '@/i18n/server';
 import { Navbar } from '@/components/layout/Navbar';
@@ -59,7 +59,7 @@ export default async function ReservarPage({ params, searchParams }: Props) {
     if (!load.ok || !path) notFound();
     const f = load.ficha;
 
-    const flags = pageFlags(env);
+    const flags = pageFlags(env, h.get('host'));
     const read = readBooking(f, { path, flags: { bookings: flags.bookings, paidTours: flags.paidTours, directPurchase: flags.directPurchase }, query });
     const flow = bookingFlow({ provider: f.provider, booking: f.booking, price: f.price }, read.panel, { unified: true });
     const base = flowPage({ read, flow, lang, slug, query });
@@ -74,7 +74,9 @@ export default async function ReservarPage({ params, searchParams }: Props) {
         const [rates, fx] = await Promise.all([loadTangolRates(externalId, await tangolRatesDeps(env)), loadFx().catch(() => null)]); // REQ-11324
         if (rates) {
             const now = deps.now();
-            tangol = tangolSteps({ rates, today: now.toISOString().slice(0, 10), now, months: 6, lang, slug, query, ages: f.facts.ages, prefill: { adults: read.prefill.adultos, children: read.prefill.ninos }, fx });
+            tangol = tangolSteps({ rates, today: now.toISOString().slice(0, 10), now, months: 6, lang, slug, query, ages: f.facts.ages, prefill: { adults: read.prefill.adultos, children: read.prefill.ninos } /* REQ-11333: lo vacío no pisa la omisión */, fx });
+            // REQ-11334: la fecha con un solo horario avanza sola al paso «personas» (como los referentes).
+            if (tangol.autoAdvanceHref && (query.paso ?? 'date-time') === 'date-time') redirect(tangol.autoAdvanceHref);
             tangolDetails = tangolDetailsModel({ tangol, lang, slug, query });
             bodies = { 'date-time': TangolDateTimeBody, people: TangolPeopleBody, details: TangolDetailsBody };
         }
