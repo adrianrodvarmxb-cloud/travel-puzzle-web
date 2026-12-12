@@ -18,7 +18,7 @@ export function BookingList({ items }: { items: AccountBooking[] }) {
                         {b.href && <p className="mt-2 text-sm text-[#008DFF]">Ver o gestionar →</p>}
                         {(b.voucherHref || b.helpHref) && (
                             <div className="mt-3 flex flex-wrap gap-2 text-sm">
-                                {b.voucherHref && <a href={b.voucherHref} target="_blank" rel="noopener" className="rounded-full border border-[#008DFF] px-3 py-1.5 font-semibold text-[#008DFF]">Ver o descargar voucher</a>}
+                                {b.voucherHref && <a href={b.voucherHref} target="_blank" rel="noopener" className="rounded-full border border-[#008DFF] px-3 py-1.5 font-semibold text-[#008DFF]">Ver voucher</a>}
                                 {b.tickets?.map((t) => <a key={t.url} href={t.url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-3 py-1.5 text-[#D5DCEE]">{t.label}</a>)}
                                 {b.helpHref && <a href={b.helpHref} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-3 py-1.5 text-[#D5DCEE]">Pedir cambio o cancelación</a>}
                             </div>
