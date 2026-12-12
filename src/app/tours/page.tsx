@@ -20,7 +20,7 @@ import { formatDefs } from '@/taxonomy/lib/format-defs';
 import { DEFAULT_DICTIONARY } from '@/taxonomy/data';
 import { catalogName, catalogTitle } from '@/tours/lib/catalog-name';
 import { slimToursPage, slimCountries } from '@/tours/lib/page-payload';
-import { packTripsForBrowser } from '@/tours/lib/own-trips-compact';
+import { ownTripsFirstPaint, ownTripsQueryFromParams } from '@/tours/lib/own-trips-view';
 import { JsonLd } from '@/components/destinations/JsonLd';
 import { catalogBreadcrumb, toursItemList } from '@/seo/lib/listing-ld';
 import { hubCopy } from '@/destinations/lib/hub-copy';
@@ -146,7 +146,9 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
       }}
       initialLanguage={language}
       // REQ-10979: compactos, con tabla de textos repetidos (el JSON-LD de arriba usa las tarjetas completas).
-      ownTripsCompact={packTripsForBrowser(ownTrips)}
+      // REQ-11307: ya no viajan los 246 en el HTML: solo las 24 tarjetas visibles y los conteos; la lista completa
+      // la pide el navegador después (/api/tours/viajes); antes viajaba completa en `ownTripsCompact`.
+      ownTripsFirstPaint={ownTripsFirstPaint(ownTrips, ownTripsQueryFromParams(toQuery(params), { countryCodeById, today, taxonomy }))}
       countryCodeById={countryCodeById}
       today={today}
       showDepartures={process.env.DEPARTURE_FILTERS_ENABLED === 'true'}

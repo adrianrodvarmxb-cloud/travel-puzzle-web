@@ -1,7 +1,7 @@
 'use client';
 import { SectionBoundary } from '@/components/common/SectionBoundary';
 
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo, startTransition } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useLocalizedHref } from '@/components/i18n/useLocalizedHref';
 import { useLanguage } from '@/lib/language-context';
@@ -15,7 +15,10 @@ import type { FormatDef } from '@/taxonomy/lib/format-defs';
 import type { TripCard } from '@/trips/public-load';
 import { unpackOwnTrips, type PackedTrip } from '@/tours/lib/own-trips-payload';
 import { unpackTripsInBrowser, type CompactTrips } from '@/tours/lib/own-trips-compact';
-import { isOwnKindFilter, isToursKindFilter, type ToursKindFilter } from '@/trips/lib/public';
+import { isCompactTrips, ownTripsUrl, ownTripsView, parseToursKind, viewFromFirstPaint, type OwnTripsFirstPaint, type OwnTripsView } from '@/tours/lib/own-trips-view';
+import { whenIdle } from '@/perf/lib/idle';
+import { DEFER_PAINT_FROM } from '@/tours/lib/defer-paint';
+import { isOwnKindFilter, type ToursKindFilter } from '@/trips/lib/public';
 import { TourFiltersPanel } from '@/components/tours/TourFiltersPanel';
 import { TourGridSkeleton } from '@/components/tours/TourGridSkeleton';
 import { ToursHeader } from '@/components/tours/ToursHeader';
@@ -25,7 +28,6 @@ import { MobileFiltersToggle } from '@/components/tours/MobileFiltersToggle';
 import { DurationFilter } from '@/components/tours/DurationFilter';
 import { MoreFilters } from '@/components/tours/filters/MoreFilters';
 import { FiltersSheet } from '@/components/tours/filters/FiltersSheet';
-import { matchesToursFilter } from '@/trips/lib/public';
 import { experienciasDisponibles } from '@/tours/lib/available';
 import { parseExtraFilters, extraFiltersToParams, countActive, EMPTY_EXTRA, type ExtraFilters } from '@/tours/lib/extra-filters';
 import dynamic from 'next/dynamic';
@@ -65,6 +67,11 @@ interface ToursPageClientProps {
     ownTripsPacked?: PackedTrip[];
     /** REQ-10979 parte 2: los mismos viajes con tabla de textos repetidos y números cortos; si viene, manda sobre los anteriores. */
     ownTripsCompact?: CompactTrips;
+    /**
+     * REQ-11307: primera pintura calculada en el servidor (24 tarjetas visibles y los conteos); la lista completa se pide
+     * después a `/api/tours/viajes`. Si viene, manda sobre los anteriores hasta que llega la lista completa.
+     */
+    ownTripsFirstPaint?: OwnTripsFirstPaint;
     /** id de país del catálogo → código ISO, para filtrar los viajes por país. */
     countryCodeById?: Record<number, string>;
     /** Fecha de hoy (YYYY-MM-DD) calculada en el servidor. */
@@ -91,6 +98,7 @@ export function ToursPageClient({
     ownTrips: ownTripsFull = [],
     ownTripsPacked,
     ownTripsCompact,
+    ownTripsFirstPaint,
     countryCodeById = {},
     today,
     showDepartures = false,
@@ -101,10 +109,34 @@ export function ToursPageClient({
     logSearches = false,
 }: ToursPageClientProps) {
     // REQ-10979: el servidor manda los viajes compactos; aquí se desempacan una vez (mismos filtros, tarjetas y mapa).
-    const ownTrips = useMemo(
-        () => (ownTripsCompact ? unpackTripsInBrowser(ownTripsCompact) : ownTripsPacked ? unpackOwnTrips(ownTripsPacked) : ownTripsFull),
-        [ownTripsCompact, ownTripsPacked, ownTripsFull],
+    // REQ-11307: con `ownTripsFirstPaint` la lista completa aún no está (null) hasta que llega de /api/tours/viajes.
+    const [loadedTrips, setLoadedTrips] = useState<TripCard[] | null>(null);
+    const ownTrips: TripCard[] | null = useMemo(
+        () => (loadedTrips ?? (ownTripsCompact ? unpackTripsInBrowser(ownTripsCompact) : ownTripsPacked ? unpackOwnTrips(ownTripsPacked) : ownTripsFirstPaint ? null : ownTripsFull)),
+        [loadedTrips, ownTripsCompact, ownTripsPacked, ownTripsFirstPaint, ownTripsFull],
     );
+    const firstView = useMemo(() => (ownTripsFirstPaint ? viewFromFirstPaint(ownTripsFirstPaint) : null), [ownTripsFirstPaint]);
+    // REQ-11307: pide la lista completa una sola vez (si falla, se queda la primera pintura y se reintenta al siguiente aviso).
+    const loadingAll = useRef(false);
+    const needAllTrips = useCallback(() => {
+        if (ownTrips || !firstView || firstView.total === 0 || loadingAll.current) return;
+        loadingAll.current = true;
+        fetch(ownTripsUrl(initialLanguage))
+            .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+            .then((body: unknown) => {
+                if (!isCompactTrips(body)) throw new Error('forma inválida');
+                const trips = unpackTripsInBrowser(body);
+                startTransition(() => setLoadedTrips(trips));
+            })
+            .catch((e) => { loadingAll.current = false; console.warn('[tours] lista completa de viajes:', (e as Error).message); });
+    }, [ownTrips, firstView, initialLanguage]);
+    // REQ-11307 (REQ-1562): en tiempo ocioso, para no competir con la hidratación ni con la primera interacción.
+    useEffect(() => {
+        let alive = true;
+        whenIdle().then(() => { if (alive) needAllTrips(); });
+        return () => { alive = false; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     const { t, language } = useLanguage();
     const router = useRouter();
     const pathname = usePathname();
@@ -140,9 +172,9 @@ export function ToursPageClient({
     // Initialize state from URL params (only on mount)
     // Tipo (gate L): todo, free tours o viajes propios/de agencias por tipo. Va en la URL como ?tipo=.
     const [kind, setKind] = useState<ToursKindFilter>(() => {
-        const k = searchParams.get('tipo');
         // REQ-172: ?tipo=transporte ya no es un filtro de /tours (el middleware lo manda a /traslados).
-        return k === 'free' || (k && isToursKindFilter(k)) ? (k as ToursKindFilter) : 'all';
+        // REQ-11307: la misma lectura que usa el servidor para la primera pintura.
+        return parseToursKind(searchParams.get('tipo'));
     });
     const changeKind = (k: ToursKindFilter) => {
         setKind(k);
@@ -379,12 +411,24 @@ export function ToursPageClient({
     const facets = (currentToursData as { facets?: { tema?: Record<string, number>; atrib?: Record<string, number> } } | undefined)?.facets;
     const temaCounts = taxonomy ? facets?.tema ?? {} : null;
     const atribCounts = taxonomy ? facets?.atrib ?? {} : null;
-    if (formatCounts) for (const trip of ownTrips.filter((x) => matchesToursFilter(x, { countryCode: uiFilters.countryId ? countryCodeById[uiFilters.countryId] ?? null : null, kind: 'all', search: uiFilters.search, cityName: uiFilters.cityId ? cities.find((c) => c.id === uiFilters.cityId)?.name ?? null : null, minPrice: uiFilters.minPrice, maxPrice: uiFilters.maxPrice, ...extra, formatos: [] }))) {
-        if (trip.formato) formatCounts[trip.formato] = (formatCounts[trip.formato] ?? 0) + 1;
-    }
+    // REQ-11307: los filtros de los viajes propios en un solo objeto; la vista se calcula una vez (antes, 3 filtrados por render).
+    const ownCountryCode = uiFilters.countryId ? countryCodeById[uiFilters.countryId] ?? null : null;
+    const ownCityName = uiFilters.cityId ? cities.find((x) => x.id === uiFilters.cityId)?.name ?? null : null;
+    const ownQueryKey = JSON.stringify([ownCountryCode, kind, uiFilters.search, ownCityName, uiFilters.minPrice, uiFilters.maxPrice, extra, taxonomy]);
+    const ownView: OwnTripsView = useMemo(
+        // Sin la lista completa todavía, se queda la primera pintura del servidor (idéntica al hidratar).
+        () => (ownTrips ? ownTripsView(ownTrips, { countryCode: ownCountryCode, kind, search: uiFilters.search, cityName: ownCityName, minPrice: uiFilters.minPrice, maxPrice: uiFilters.maxPrice, extra, taxonomy }) : firstView!),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [ownTrips, firstView, ownQueryKey],
+    );
+    // REQ-11307: al primer cambio de filtro se pide la lista completa sin esperar el tiempo ocioso.
+    const firstQueryKey = useRef(ownQueryKey);
+    useEffect(() => { if (ownQueryKey !== firstQueryKey.current) needAllTrips(); }, [ownQueryKey, needAllTrips]);
+    // T4 (REQ-412): los viajes propios suman a los conteos por formato con los mismos filtros salvo el formato.
+    if (formatCounts) for (const [f, n] of Object.entries(ownView.formatCounts)) formatCounts[f] = (formatCounts[f] ?? 0) + n;
     // REQ-1346 (INC-008): viajes que coinciden con los filtros en cualquier página; el encabezado suma catálogo + viajes
     // (el mismo total que el inicio y que la suma del filtro).
-    const ownMatches = ownTrips.filter((t) => matchesToursFilter(t, { countryCode: uiFilters.countryId ? countryCodeById[uiFilters.countryId] ?? null : null, kind: taxonomy ? "all" : kind, search: uiFilters.search, cityName: uiFilters.cityId ? cities.find((x) => x.id === uiFilters.cityId)?.name ?? null : null, minPrice: uiFilters.minPrice, maxPrice: uiFilters.maxPrice, ...extra }));
+    const ownMatches = ownView.matches;
     // REQ-3527 / REQ-3528 (REQ-1605): los viajes de cualquier proveedor que coinciden con los filtros también van al mapa,
     // en la misma página donde la lista los muestra (la 1). Sin lista de proveedores: uno nuevo entra solo.
     const ownPinKey = (pagination.page ?? 1) === 1 ? ownMatches.map((t) => t.id).join(',') : '';
@@ -394,7 +438,7 @@ export function ToursPageClient({
         [ownPinKey],
     );
     const mapPins = useMemo(() => [...pins, ...tripPins], [pins, tripPins]);
-    const ownCount = (pagination.page ?? 1) === 1 ? ownTrips.filter((t) => matchesToursFilter(t, { countryCode: uiFilters.countryId ? countryCodeById[uiFilters.countryId] ?? null : null, kind: taxonomy ? "all" : kind, search: uiFilters.search, cityName: uiFilters.cityId ? cities.find((x) => x.id === uiFilters.cityId)?.name ?? null : null, minPrice: uiFilters.minPrice, maxPrice: uiFilters.maxPrice, ...extra })).length : 0;
+    const ownCount = (pagination.page ?? 1) === 1 ? ownView.matchCount : 0;
     const clearAllFilters = () => {
         setUiFilters((prev) => ({ search: prev.search }));
         setDuration(null);
@@ -420,7 +464,7 @@ export function ToursPageClient({
 
             <main className="tp-dark min-h-screen pb-24">
                 <ToursHeader
-                    total={experienciasDisponibles(pageInfo?.total || 0, ownMatches)}
+                    total={experienciasDisponibles(pageInfo?.total || 0, []) + ownView.available /* REQ-11307: los viajes suman con la misma función, en ownTripsView (servidor en la primera pintura) */}
                     lastUpdated={initialMetadata?.lastUpdatedFormatted ?? undefined}
                     search={uiFilters.search || ''}
                     onSearch={(value) => handleFilterChange({ search: value || undefined })}
@@ -455,9 +499,9 @@ export function ToursPageClient({
                             tarjeta, desde los datos) y filtran con ?formato=; sin ella quedan los chips viejos por Trip.kind (ocultos, no borrados). */}
                         {taxonomy
                             ? <FormatChips chips={formatChips(formatCounts, language, formatDefs)} value={extra.formatos.length === 1 ? extra.formatos[0] : null} onChange={(slug) => changeExtra({ ...extra, formatos: slug ? [slug] : [] })} />
-                            : ownTrips.length > 0 && <ToursKindChips value={kind} onChange={changeKind} lang={language} kinds={ownTrips.map((t) => t.kind)} />}
-                        {ownTrips.length > 0 && (pagination.page ?? 1) === 1 && (
-                            <SectionBoundary name="viajes-en-tours"><OwnTripsInTours trips={ownTrips} kind={taxonomy ? 'all' : kind} lang={language} countryCode={uiFilters.countryId ? countryCodeById[uiFilters.countryId] ?? null : null} search={uiFilters.search} extra={extra} cityName={uiFilters.cityId ? cities.find((x) => x.id === uiFilters.cityId)?.name ?? null : null} minPrice={uiFilters.minPrice} maxPrice={uiFilters.maxPrice} /></SectionBoundary>
+                            : ownView.total > 0 && <ToursKindChips value={kind} onChange={changeKind} lang={language} kinds={ownView.kinds} />}
+                        {ownView.total > 0 && (pagination.page ?? 1) === 1 && (
+                            <SectionBoundary name="viajes-en-tours"><OwnTripsInTours trips={ownMatches} matched={{ list: ownMatches, total: ownView.matchCount }} onMore={needAllTrips} kind={taxonomy ? 'all' : kind} lang={language} countryCode={uiFilters.countryId ? countryCodeById[uiFilters.countryId] ?? null : null} search={uiFilters.search} extra={extra} cityName={uiFilters.cityId ? cities.find((x) => x.id === uiFilters.cityId)?.name ?? null : null} minPrice={uiFilters.minPrice} maxPrice={uiFilters.maxPrice} /></SectionBoundary>
                         )}
                         {!taxonomy && isOwnKindFilter(kind) ? null : isLoadingTours ? (
                             <TourGridSkeleton count={6} />
@@ -480,7 +524,7 @@ export function ToursPageClient({
                                         <div key={tour.id} onMouseEnter={() => setActiveId(tour.id)} onMouseLeave={() => setActiveId(null)}
                                             onClickCapture={logSearches ? () => logClick(((pagination.page ?? 1) - 1) * (pageInfo?.perPage ?? 20) + i + 1) : undefined}>
                                             {/* REQ-520: tarjeta única (TourCard queda sin uso, no se borra). */}
-                                            <ExperienceCard card={fromCatalogTour(tour, { lang: language, highlight: highlights?.[tour.externalId]?.text, formato: cardExtras?.cardFormats?.[tour.id], priceLabel: cardExtras?.priceLabels?.[tour.id] ?? null, href: cardExtras?.cardHrefs?.[tour.id], freeCancel: cancelIds.has(tour.id) })} priority={i < 1 && (pagination.page ?? 1) === 1 && !ownTrips.length} />
+                                            <ExperienceCard card={fromCatalogTour(tour, { lang: language, highlight: highlights?.[tour.externalId]?.text, formato: cardExtras?.cardFormats?.[tour.id], priceLabel: cardExtras?.priceLabels?.[tour.id] ?? null, href: cardExtras?.cardHrefs?.[tour.id], freeCancel: cancelIds.has(tour.id) })} priority={i < 1 && (pagination.page ?? 1) === 1 && !ownView.total} deferPaint={i >= DEFER_PAINT_FROM} />
                                         </div>
                                     ))}
                                 </div>
@@ -521,6 +565,7 @@ export function ToursPageClient({
                     view={view}
                     onChange={(v) => {
                         setView(v);
+                        if (v === 'map') needAllTrips(); // REQ-11307: los pines de los viajes salen de la lista completa
                         requestAnimationFrame(() => document.getElementById('tours-results')?.scrollIntoView({ behavior: 'smooth' }));
                     }}
                 />
