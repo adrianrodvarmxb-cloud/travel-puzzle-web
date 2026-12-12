@@ -1,6 +1,7 @@
 /** I/O de las páginas institucionales para sitemap y llms.txt (lee process.env y el registro del blog). */
 import { sitePagesFromEnv, PAGE_PATHS, pageLabel, type SitePageKey } from "./lib/pages";
-import { hubPagesUrls, pagesWithLocales, sitePagesUrls } from "./lib/sitemap";
+import { corePagesUrls, hubPagesUrls, pagesWithLocales, sitePagesUrls, TRANSFERS_PAGE_PATH } from "./lib/sitemap";
+import { isHelpVisible } from "@/help/lib/faq";
 import { blogEnv, loadPosts, loadVisiblePosts } from "@/blog/load";
 import { blogLangs } from "@/blog/lib/i18n";
 import { englishLlmsEntries } from "@/seo/lib/robots";
@@ -36,7 +37,12 @@ export function sitePagesSitemapEntries(o: { catalogLastmod: string | null }): U
   const e = env();
   const posts = blogEnv(e).enabled ? loadPosts() : [];
   const guides = isPrimeraPiezaEnabled(e.PRIMERA_PIEZA_ENABLED) ? loadGuides() : [];
-  const base = [...hubPagesUrls(site(), o.catalogLastmod), ...sitePagesUrls(sitePagesFromEnv(e), blogSitemapUrls(posts, site()), site()), ...guidesSitemapUrls(guides, site())];
+  // REQ-11281: /traslados (solo si la página existe sin depender de la base; en modo oculto depende de la base y se deja
+  // fuera para no anunciar un posible 404), /ayuda (solo visible) y los legales, después de la home y /tours.
+  const t = trasladosView(e);
+  const transfers = t.found && t.mode !== "hidden";
+  const core = corePagesUrls({ siteUrl: site(), help: isHelpVisible(e.BOOKINGS_ENABLED), transfers });
+  const base = [...hubPagesUrls(site(), o.catalogLastmod), ...core, ...sitePagesUrls(sitePagesFromEnv(e), blogSitemapUrls(posts, site()), site()), ...guidesSitemapUrls(guides, site())];
   if (!localeUrlsEnabled(e)) return base;
   const langs: Record<string, readonly SupportedLanguage[]> = {
     "/": LOCALES,
@@ -44,6 +50,9 @@ export function sitePagesSitemapEntries(o: { catalogLastmod: string | null }): U
     ...(sitePagesFromEnv(e).blog ? blogSitemapLangs(posts) : {}),
     ...(guides.length ? { [GUIDES_PATH]: guidesLangs(guides) } : {}),
   };
+  // REQ-11281: /traslados existe en todos los idiomas, como /tours (asignado aparte: la llave calculada dentro del
+  // literal desborda la pila de tsc).
+  if (transfers) langs[TRANSFERS_PAGE_PATH] = LOCALES;
   return pagesWithLocales(base, site(), (p) => langs[p]);
 }
 
