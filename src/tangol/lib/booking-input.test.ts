@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ahoraBuenosAires, conFormatoTangol, tangolBookingInput, tangolBookingUuid, type TangolRequestForBooking } from "./booking-input";
-import { makeBookingPayload } from "./booking";
+import { makeBookingPayload, type MakeBookingInput } from "./booking";
 import { travellersMachineLine } from "@/booking/lib/tangol-travellers";
 
 const travellers = [
@@ -83,5 +83,30 @@ describe("REQ-11300: formato de MakeBooking que Tangol confirma", () => {
   });
   it("REQ-11300: sin id de servicio no se arma la reserva", () => {
     expect(() => conFormatoTangol(base, { serviceId: 0, now })).toThrow(/id de servicio/);
+  });
+});
+
+describe("REQ-11320: viajero como el ejemplo de Hernán, lo único que Tangol acepta en real", () => {
+  const entrada: MakeBookingInput = {
+    idempotencyKey: "k", bookingReference: "TP-2001", languageCode: "ESP", currency: "USD", contactEmail: "cliente@correo.mx", contactPhone: "+525512345678",
+    travellers: [
+      { ageBand: "ADU", firstName: "Ana", lastName: "Pérez", hotel: "Hotel Centro" },
+      { ageBand: "CHD", firstName: "Luis", lastName: "Pérez" },
+    ],
+    tour: { tourId: 48042, optionCode: "59269", date: "2026-12-17", currency: 1, tourLanguage: 2 },
+  };
+  const salida = conFormatoTangol(entrada, { serviceId: 456420, startTime: "15:30", now: new Date("2026-12-12T05:00:00Z") });
+  it("REQ-11320: cada viajero lleva nacimiento por banda, fechas del documento, correo y teléfono del contacto y hotel", () => {
+    expect(salida.travellers[0]).toEqual({ ageBand: "ADU", firstName: "Ana", lastName: "Pérez", hotel: "Hotel Centro", birthDate: "1990-01-01T00:00:00", docIssuedDate: "2020-01-01T00:00:00", docExpirationDate: "2030-01-01T00:00:00", email: "cliente@correo.mx", phone: "+525512345678" });
+    expect(salida.travellers[1]).toMatchObject({ ageBand: "CHD", birthDate: "2018-01-01T00:00:00", hotel: "Hotel Centro" });
+  });
+  it("REQ-11320: documento, género y nacionalidad NO se mandan (Tangol real los rechaza con cualquier valor)", () => {
+    const con = conFormatoTangol({ ...entrada, travellers: [{ ageBand: "ADU", firstName: "A", lastName: "B", docType: "0", docNumber: "X1", gender: "M", nationality: "MX" }] }, { serviceId: 456420, startTime: null, now: new Date() });
+    for (const k of ["docType", "docNumber", "gender", "nationality"]) expect(con.travellers[0]).not.toHaveProperty(k);
+    expect(con.travellers[0].hotel).toBe("TravelerHotel");
+  });
+  it("REQ-11320: si el viajero ya trae nacimiento o documento con fechas, se respetan", () => {
+    const con = conFormatoTangol({ ...entrada, travellers: [{ ageBand: "ADU", firstName: "A", lastName: "B", birthDate: "1980-02-02T00:00:00", email: "a@b.mx" }] }, { serviceId: 456420, startTime: null, now: new Date() });
+    expect(con.travellers[0]).toMatchObject({ birthDate: "1980-02-02T00:00:00", email: "a@b.mx" });
   });
 });

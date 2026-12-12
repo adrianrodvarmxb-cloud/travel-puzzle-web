@@ -1,0 +1,68 @@
+# REQ-11316: UNA reserva REAL de prueba en Tangol y su cancelación en la misma corrida. A mano, con confirmación explícita.
+# Requiere la pasarela en vivo (TANGOL_BOOKING_LIVE, REQ-11315). Salida 2 = reservó y no canceló: cancelar a mano con Tangol.
+name: Prueba real de reserva en Tangol
+on:
+  workflow_dispatch:
+    inputs:
+      tour:
+        description: ID de Tangol del tour (externalId). Por omisión, el walking tour del Cementerio de la Recoleta (USD 15).
+        required: true
+        default: "48042"
+      desde:
+        description: Días mínimos de anticipación de la fecha (debe superar la ventana de cancelación sin cargo).
+        required: false
+        default: "20"
+      referencia:
+        description: Solo consultar y cancelar una referencia (TP-PR-… de este workflow o la ref de una solicitud del sitio), sin reservar. Vacío = reservar.
+        required: false
+        default: ""
+      viajero:
+        description: "sitio (nombre y hotel, como el sitio) o tangol (nacimiento, documento, correo y teléfono, como el ejemplo de Hernán)."
+        required: false
+        default: "sitio"
+      idioma:
+        description: "LanguageCode de la reserva: ESP o ENG (el ejemplo de Hernán usó ENG)."
+        required: false
+        default: "ESP"
+      confirmar:
+        description: Escribe SI para reservar EN REAL (se cancela en la misma corrida).
+        required: true
+        default: "no"
+permissions:
+  contents: read
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Pruebas de la prueba real
+        run: npx vitest run src/tangol/lib/prueba-real.test.ts
+      - id: pasarela
+        run: |
+          echo "url=$(grep -oE '"GATEWAY_URL": *"[^"]+"' wrangler.jsonc | sed -E 's/.*"(https[^"]+)"/\1/')" >> "$GITHUB_OUTPUT"
+      - name: Salud de la pasarela (debe decir tangolBookingLive)
+        run: |
+          h=$(curl -sS -m 30 "${{ steps.pasarela.outputs.url }}/health"); echo "$h"
+          echo "$h" | grep -q '"ok":true' || { echo "::error::La pasarela no responde /health."; exit 1; }
+          # REQ-11315: una pasarela anterior a banderas.env no dice tangolBookingLive aunque la variable esté en cPanel; el script lo detecta (ModoTest=true → salida 1).
+          echo "$h" | grep -q '"tangolBookingLive":true' || echo "::warning::/health no dice tangolBookingLive: si la pasarela no está en vivo, la reserva saldrá en ModoTest y el script lo dirá."
+      - name: Reserva real y cancelación
+        env:
+          GATEWAY_URL: ${{ steps.pasarela.outputs.url }}
+          GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
+          TOUR: ${{ inputs.tour }}
+          DESDE: ${{ inputs.desde }}
+          CONFIRMAR: ${{ inputs.confirmar }}
+          REFERENCIA: ${{ inputs.referencia }}
+          VIAJERO: ${{ inputs.viajero }}
+          IDIOMA: ${{ inputs.idioma }}
+        run: |
+          [[ -z "$REFERENCIA" || "$REFERENCIA" =~ ^[A-Z0-9-]{4,40}$ ]] || { echo "::error::referencia inválida (letras mayúsculas, números y guiones)"; exit 1; }
+          [[ "$TOUR" =~ ^[0-9]+$ ]] || { echo "::error::tour no es un número"; exit 1; }
+          [[ "$DESDE" =~ ^[0-9]{1,3}$ ]] || { echo "::error::desde debe ser un número de días"; exit 1; }
+          [[ "$CONFIRMAR" == "SI" ]] || { echo "::error::Escribe SI en confirmar para reservar en real."; exit 1; }
+          npx tsx src/scripts/tangol-prueba-real.ts "$TOUR" "$DESDE" "$REFERENCIA"
