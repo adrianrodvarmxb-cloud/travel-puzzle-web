@@ -1,9 +1,10 @@
 import { linkSecret } from "@/ops/lib/purpose-key";
 /** Arma las dependencias reales del gestor (D1 y R2) para rutas y páginas. */
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { headers } from "next/headers";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { isAdminFresh } from "./lib/admin";
+import { isAdminFresh, origenDelGestor } from "./lib/admin";
 import { createTripRepo } from "./repository";
 
 export const tripRepo = () => createTripRepo(getPrisma());
@@ -19,9 +20,14 @@ export function tripImagesBucket(): R2Like | null {
   return ((env as unknown as { TRIP_IMAGES?: R2Like }).TRIP_IMAGES) ?? null;
 }
 
-/** true si quien llama tiene rol ADMIN; REQ-1533: el rol se confirma en la base. */
+/**
+ * true si quien llama tiene rol ADMIN; REQ-1533: el rol se confirma en la base.
+ * REQ-11293: y la petición viene del propio sitio (Origin ausente o del mismo host); cubre todas las rutas del gestor.
+ */
 export async function requireAdmin(): Promise<boolean> {
   try {
+    const h = await headers();
+    if (!origenDelGestor(h.get("origin"), h.get("host"))) return false; // REQ-11293
     return await isAdminFresh(await auth(), async (id) =>
       (await getPrisma().user.findUnique({ where: { id }, select: { role: true } }))?.role ?? null);
   } catch {
