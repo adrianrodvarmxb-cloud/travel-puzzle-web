@@ -23,7 +23,16 @@ function avisosBlock(i: PayMailInput): { html: string; text: string[] } {
 }
 
 // REQ-3523: constancia con membrete (el correo ya va con la marca) y los datos de la agencia.
-function constancia(i: PayMailInput): { html: string; text: string[] } | null {
+/**
+ * REQ-11339: la constancia también va en el voucher de la reserva en línea (REQ-11325); con `confirmada` no promete
+ * «la confirmación del prestador te la enviamos» porque ese correo YA es la confirmación.
+ */
+// REQ-3523
+export function constanciaContratacion(i: PayMailInput, opts: { confirmada?: boolean } = {}): { html: string; text: string[] } | null {
+  return constancia(i, opts);
+}
+
+function constancia(i: PayMailInput, opts: { confirmada?: boolean } = {}): { html: string; text: string[] } | null {
   if (!i.empresa) return null;
   const site = (i.siteUrl ?? "https://travelpuzzle.com.mx").replace(/\/$/, "");
   const lineas = [
@@ -34,7 +43,7 @@ function constancia(i: PayMailInput): { html: string; text: string[] } | null {
     `Términos y condiciones: ${site}/terminos · Aviso de privacidad: ${site}/privacidad`,
     // REQ-11242 (PO, 11-12-2026, «Rescátalo con el contrato nuevo»): contrato de adhesión Profeco con su PDF.
     ...(credenciales().profeco ? [`Contrato de adhesión registrado ante Profeco No. ${credenciales().profeco}: ${site}${CONTRATO_PROFECO_PATH}`] : []),
-    "La confirmación del prestador final te la enviamos en cuanto la emita.",
+    ...(opts.confirmada ? [] : ["La confirmación del prestador final te la enviamos en cuanto la emita."]),
   ];
   const html = `<div style="margin-top:18px;padding:14px 16px;border:1px solid ${UI.LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${UI.N9}">${esc(lineas[0])}</p>${lineas
     .slice(1).map((l) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${UI.N9}">${esc(l)}</p>`).join("")}</div>`;

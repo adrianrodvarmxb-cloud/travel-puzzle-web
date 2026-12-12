@@ -12,6 +12,7 @@ import { voucherDesdeReserva, voucherTangol, type VoucherRequest } from "./lib/v
 import type { SettleInput, SettleResult } from "../payments/settle";
 import type { DetalleTour } from "@/acompanamiento/lib/detalle";
 import { calendarioDeViaje } from "@/acompanamiento/lib/calendario";
+import { TERMINOS } from "@/legal/lib/terminos";
 
 /** REQ-11325: lo que el voucher toma de `TripRequest` además de lo de la reserva; opcional para no romper el cableado viejo. */
 type RequestVoucherExtras = Partial<Pick<VoucherRequest, "tripTitle" | "firstName" | "time">> & { tripId?: string; lastName?: string };
@@ -54,7 +55,7 @@ export interface TangolReserveOptions {
   /** REQ-11325: correo al cliente (mismo remitente que los correos de pagos). Sin él, no hay voucher. */
   sendCustomer?(m: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] }): Promise<unknown>;
   /** REQ-11325: marca del voucher (logo y sitio de los correos de pagos; WhatsApp del sitio). */
-  voucher?: { logoUrl: string; siteUrl: string; whatsapp?: string };
+  voucher?: { logoUrl: string; siteUrl: string; whatsapp?: string; empresa?: string };
   /**
    * REQ-11357 · REQ-11358: ficha del tour (punto de encuentro, duración, idioma, qué llevar) y zona del destino para el
    * voucher y su calendario (.ics). Opcional: sin ella el voucher sale como antes. Nunca debe lanzar.
@@ -204,7 +205,8 @@ export async function tangolReserveDepsFromEnv(env: Record<string, string | unde
     sendTeam: sd.sendTeam,
     // REQ-11325: el voucher sale por el mismo remitente, logo y sitio que los correos de pagos; WhatsApp del sitio.
     sendCustomer: sd.sendCustomer,
-    voucher: { logoUrl: sd.logoUrl, siteUrl: sd.siteUrl, ...(env.WHATSAPP_NUMBER ? { whatsapp: env.WHATSAPP_NUMBER } : {}) },
+    // REQ-11339: la constancia de contratación del voucher usa los mismos datos de la agencia que el correo de pago (REQ-3523).
+    voucher: { logoUrl: sd.logoUrl, siteUrl: sd.siteUrl, ...(env.WHATSAPP_NUMBER ? { whatsapp: env.WHATSAPP_NUMBER } : {}), empresa: TERMINOS.split("\n")[0].trim() },
     // REQ-11357 · REQ-11358
     contextoVoucher: async (p) => (await import("@/acompanamiento/deps")).contextoDeSolicitud(p.tripId, p.optionId, p.lang),
     ...(organizador ? { organizerEmail: organizador } : {}),

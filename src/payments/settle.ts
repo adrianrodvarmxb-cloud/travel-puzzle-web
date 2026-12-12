@@ -42,6 +42,8 @@ export interface SettleInput {
    * $20,000 de decideCapture. Solo lo pasa src/reservas-proveedor (con cobroAuto=1); /api/agente/cobro no lo acepta.
    */
   confirmadoPorEnlace?: { numero: string };
+  /** REQ-11336: la reserva en línea manda su propio voucher al cliente; no sale el «Recibimos tu pago… tu asesor» genérico. */
+  silenciarCliente?: boolean;
 }
 
 export type SettleResult =
@@ -87,7 +89,7 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   try { await d.capture(p.paymentIntent, centavos, `capture_${p.id}`); } catch (e) { console.error(`[pagos] cobrar ${r.ref}:`, (e as Error).message); return { ok: false, code: "stripe_error" }; }
   if (!(await d.markCaptured(p.id, { paidAt: d.now, amountCentavos: centavos }))) return { ok: true, result: "captured", centavos, duplicate: true };
   await d.setRequestStatus(r.id, "paid");
-  await d.sendCustomer({ to: r.email, ...buildPaidCustomerEmail(info(centavos)) }).catch((e) => console.error(`[pagos] correo cobrada ${r.ref}:`, (e as Error).message));
+  if (!input.silenciarCliente) await d.sendCustomer({ to: r.email, ...buildPaidCustomerEmail(info(centavos)) }).catch((e) => console.error(`[pagos] correo cobrada ${r.ref}:`, (e as Error).message)); // REQ-11336
   await d.sendTeam(buildPaidTeamEmail(info(centavos), adminUrl)).catch((e) => console.error(`[pagos] aviso cobrada ${r.ref}:`, (e as Error).message));
   return { ok: true, result: "captured", centavos };
 }

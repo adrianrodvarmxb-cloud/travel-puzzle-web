@@ -60,6 +60,18 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
     expect(view({ ...ficha(), lang: "en" }, off).addToTrip!.label).toBe("Add to my trip");
   });
 
+  it("REQ-11332: Tangol con el flujo único encendido: «pagas en línea y confirmación de inmediato», sin «48 h por WhatsApp» ni «Por cotizar»", () => {
+    const v = view(ficha({ provider: "tangol", booking: { mode: "request", chargedBy: "travelpuzzle", leadHours: 24 } }), { ...on, onlineRequest: true });
+    expect(v.payment!.key).toBe("pay-online-instant");
+    expect(v.payment!.text).toBe("Pagas en línea con tarjeta y recibes la confirmación de inmediato por correo.");
+    expect(v.payment!.text).not.toMatch(/48|WhatsApp|asesor/i);
+    expect(v.addToTrip!.quote).toBe(false);
+    expect(v.addToTrip!.note).toBeNull();
+    const apagado = view(ficha({ provider: "tangol", booking: { mode: "request", chargedBy: "travelpuzzle", leadHours: 24 } }), { ...on, onlineRequest: false });
+    expect(apagado.payment!.text).toBe(advisorConfirmation("es"));
+    expect(apagado.addToTrip!.note).toBe("Por cotizar");
+  });
+
   it("REQ-10856: acceso a Mila en el panel (decisión 43); en FREETOUR el asesor por WhatsApp, nunca Mila (decisión 42)", () => {
     const v = view(ficha(), off);
     expect(v.advisor!.kind).toBe("mila");
