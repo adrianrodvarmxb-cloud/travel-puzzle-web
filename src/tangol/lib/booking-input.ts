@@ -76,3 +76,50 @@ export function tangolBookingInput(r: TangolRequestForBooking): MakeBookingInput
     },
   };
 }
+
+/**
+ * REQ-11300: formato de MakeBooking que Tangol confirma (matriz G6 del 11-12-2026, corridas 48900540928, 48900846341,
+ * 48900950356 y 48901050176): Type 4 con TourId = id del servicio de la opción (lo trae ListTourRate, no el id del
+ * tour), TourOption/TourOptionCode vacíos, QuotationDate del momento con «-03:00», TourDate con la hora de salida y
+ * «-03:00», adultos en Sgl, SupplierId «0», Timestamp y ResellerId «CUENTA» (la pasarela pone el código de cliente,
+ * REQ-11292). Recogida y hora son opcionales (confirmó sin ellas); el hotel del viajero va como PickUpLocation.
+ */
+export interface FormatoTangol {
+  /** `serviceId` de la tarifa de la opción (`parseTourRates`). */
+  serviceId: number;
+  /** Hora de salida de la opción, «HH:MM» (opcional). */
+  startTime?: string | null;
+  now: Date;
+}
+
+const BUENOS_AIRES = "-03:00";
+const pad = (n: number) => String(n).padStart(2, "0");
+/** Fecha y hora de Buenos Aires (UTC−3) en el formato del ejemplo de Tangol. */
+// REQ-11300
+export function ahoraBuenosAires(now: Date): string {
+  const d = new Date(now.getTime() - 3 * 3600e3);
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}${BUENOS_AIRES}`;
+}
+
+// REQ-11300
+export function conFormatoTangol(input: MakeBookingInput, f: FormatoTangol): MakeBookingInput {
+  if (!Number.isInteger(f.serviceId) || f.serviceId <= 0) throw new Error("Tangol: la opción no tiene id de servicio en las tarifas");
+  const ahora = ahoraBuenosAires(f.now);
+  const hora = f.startTime && /^\d{2}:\d{2}$/.test(f.startTime) ? f.startTime : undefined;
+  const hotel = input.travellers.find((t) => t.hotel?.trim())?.hotel?.trim();
+  const { optionName: _n, ...tour } = input.tour;
+  return {
+    ...input,
+    tour: {
+      ...tour,
+      tourId: f.serviceId,
+      type: 4,
+      optionIn: "none",
+      paxIn: "sgl",
+      quotationDate: ahora,
+      ...(hora ? { time: hora } : {}),
+      ...(hotel ? { pickUpLocation: hotel.slice(0, 200) } : {}),
+      tangolFormat: { offset: BUENOS_AIRES, resellerId: "CUENTA", supplierId: "0", timestamp: ahora, externalReference: input.bookingReference },
+    },
+  };
+}
