@@ -21,11 +21,13 @@ if (CONFIRMAR !== "SI") { console.error("Sin CONFIRMAR=SI no se reserva en real.
 
 async function main(): Promise<never> {
   const api = createTangolApi({ config: { gatewayUrl: GATEWAY_URL!, secret: GATEWAY_SECRET! }, fetch });
+  // REQ-11337: con CONFIRMACION (OX…) se consulta y cancela por el número de Tangol; por folio solo, Tangol responde «unknown».
+  const confirmacion = /^[A-Z0-9]{3,20}$/.test(process.env.CONFIRMACION ?? "") ? process.env.CONFIRMACION! : null;
   const consultar = async (referencia: string): Promise<Awaited<ReturnType<typeof api.makeBooking>>> => {
-    const d = await api.getBookingDetails({ bookingReference: referencia }).catch((e: unknown) => { console.log(`GetBookingDetails: error (${e instanceof Error ? e.message : "?"})`); return null; });
+    const d = await api.getBookingDetails({ bookingReference: referencia, ...(confirmacion ? { bookingConfirmation: confirmacion } : {}) }).catch((e: unknown) => { console.log(`GetBookingDetails: error (${e instanceof Error ? e.message : "?"})`); return null; });
     console.log(`GetBookingDetails ${referencia}: ${d ? `${d.status} · confirmación ${d.bookingConfirmation ?? "-"} · fecha ${d.travelDate ?? "-"} · total ${d.total ?? "?"} ${d.currency ?? ""}` : "sin respuesta"}`);
-    const confirmada = d?.status === "confirmed" && !!d.bookingConfirmation;
-    return { outcome: confirmada ? "confirmed" : d?.status === "canceled" ? "rejected" : "doubtful", bookingReference: referencia, bookingConfirmation: d?.bookingConfirmation ?? null, currency: d?.currency ?? null, totalRackAmount: d?.total ?? null, modoTest: confirmada ? false : null, tours: [], error: confirmada ? null : { code: null, message: d ? `estado ${d.status}` : "sin respuesta de GetBookingDetails" } };
+    const confirmada = (d?.status === "confirmed" && !!d.bookingConfirmation) || (!!confirmacion && d?.status !== "canceled");
+    return { outcome: confirmada ? "confirmed" : d?.status === "canceled" ? "rejected" : "doubtful", bookingReference: referencia, bookingConfirmation: d?.bookingConfirmation ?? confirmacion, currency: d?.currency ?? null, totalRackAmount: d?.total ?? null, modoTest: confirmada ? false : null, tours: [], error: confirmada ? null : { code: null, message: d ? `estado ${d.status}` : "sin respuesta de GetBookingDetails" } };
   };
   // REQ-11316: solo consultar y cancelar una referencia previa (argv 4), sin reservar.
   const soloRef = process.argv[4];
