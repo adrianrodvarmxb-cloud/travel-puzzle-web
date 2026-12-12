@@ -20,6 +20,9 @@ export interface ProveedorFila extends EstadoProveedor {
   bloqueos: Bloqueos; // REQ-1669
   /** REQ-10732: preguntas abiertas por proveedor (columna `preguntas`, migración REQ-10649); opcional para no romper usos actuales. */
   preguntas?: Pregunta[];
+  /** REQ-11286: recordatorio con fecha (migración 0042); opcional: sin la migración aplicada, no existe y todo sigue igual. */
+  recordarEl?: string | null;
+  recordarMotivo?: string;
 }
 
 type Cruda = Omit<ProveedorFila, "publicado" | "bloqueado" | "correos" | "dominios" | "etapa" | "correosInvalidos" | "checklist" | "bloqueos" | "preguntas"> & {
@@ -58,6 +61,11 @@ export function createProveedoresRepo(db: Db) {
       return db.all<{ proveedor: string; nombre: string; fecha: string }>(
         `SELECT p."nombre" AS proveedor, d."nombre", d."fecha" FROM "ProveedorDocumento" d JOIN "Proveedor" p ON p."id" = d."proveedorId" WHERE d."fecha" >= ? ORDER BY d."fecha"`, fecha);
     },
+    // REQ-11289: el último mensaje registrado con ese proveedor (para «estado <proveedor>» por WhatsApp).
+    async ultimoMensaje(proveedorId: string): Promise<{ direccion: "entrada" | "salida"; tipo: string; resumen: string; fecha: string } | null> {
+      return (await db.all<{ direccion: "entrada" | "salida"; tipo: string; resumen: string; fecha: string }>(
+        `SELECT "direccion", "tipo", "resumen", "fecha" FROM "ProveedorMensaje" WHERE "proveedorId"=? ORDER BY "fecha" DESC LIMIT 1`, proveedorId))[0] ?? null;
+    },
     async yaRegistrado(id: string): Promise<boolean> {
       return (await db.all(`SELECT 1 FROM "ProveedorMensaje" WHERE "id"=? LIMIT 1`, id)).length > 0;
     },
@@ -77,6 +85,26 @@ export function createProveedoresRepo(db: Db) {
   };
 }
 export type ProveedoresRepo = ReturnType<typeof createProveedoresRepo>;
+
+// I/O · REQ-11295: lo que la lectura de Gmail consulta en ProveedorMensaje (sin migración).
+export function createGmailLecturaRepo(db: Db) {
+  return {
+    async idsRegistrados(ids: string[]): Promise<string[]> {
+      const out: string[] = [];
+      for (let i = 0; i < ids.length; i += 50) {
+        const lote = ids.slice(i, i + 50);
+        if (!lote.length) continue;
+        const filas = await db.all<{ id: string }>(`SELECT "id" FROM "ProveedorMensaje" WHERE "id" IN (${lote.map(() => "?").join(",")})`, ...lote);
+        out.push(...filas.map((f) => f.id));
+      }
+      return out;
+    },
+    async ultimaLectura(proveedorId: string, hasta: string): Promise<string | null> {
+      const f = await db.all<{ f: string | null }>(`SELECT MAX("fecha") AS f FROM "ProveedorMensaje" WHERE "proveedorId"=? AND "fecha" <= ?`, proveedorId, hasta);
+      return f[0]?.f ?? null;
+    },
+  };
+}
 
 // I/O · adaptador de Prisma (D1) a la interfaz Db.
 export const dbDePrisma = (prisma: { $queryRawUnsafe<T>(q: string, ...v: unknown[]): Promise<T>; $executeRawUnsafe(q: string, ...v: unknown[]): Promise<number> }): Db => ({
