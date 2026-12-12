@@ -2,7 +2,7 @@ import { ToursPageClient } from '@/components/tours/ToursPageClient';
 import { SiteFooter } from '@/components/home/v2/SiteFooter';
 import { siteFooterFromEnv } from '@/layout/lib/site-footer';
 import { fetchTours, fetchCountries, fetchToursMetadata } from '@/actions/tours';
-import { getRouteLanguage } from '@/i18n/server';
+import { getRouteLanguage, routeLanguageState } from '@/i18n/server';
 import { hubLocaleMetadata } from '@/i18n/metadata';
 import { OG_IMAGES } from '@/seo/lib/meta';
 import type { TourFilters } from '@/lib/db/repositories/tour-repository';
@@ -22,7 +22,7 @@ import { catalogName, catalogTitle } from '@/tours/lib/catalog-name';
 import { slimToursPage, slimCountries } from '@/tours/lib/page-payload';
 import { packTripsForBrowser } from '@/tours/lib/own-trips-compact';
 import { JsonLd } from '@/components/destinations/JsonLd';
-import { catalogBreadcrumb, toursItemList } from '@/seo/lib/listing-ld';
+import { catalogCrumbs, crumbsBreadcrumb, toursItemList } from '@/seo/lib/listing-ld';
 import { hubCopy } from '@/destinations/lib/hub-copy';
 import { canonicalHrefs } from '@/seo/lib/itemlist';
 import { getDestinations, primeraPiezaOn, siteUrl } from '@/destinations/server';
@@ -132,10 +132,14 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
   const pageTours = transformDBToursToUITours(((toursData as { data?: unknown[] } | null)?.data ?? []) as TourWithRelations[], language);
   const list = toursItemList({ siteUrl: siteUrl(), name: catalogName(language), tours: pageTours, trips: ownTrips, resolve });
 
+  // REQ-11274: un solo arreglo de migas para lo visible y para el BreadcrumbList; con el idioma en la URL, ambos con su prefijo.
+  const crumbs = catalogCrumbs(hubCopy(language).home, catalogName(language), '/tours');
+  const { locked } = await routeLanguageState();
+
   return (
     <>
     {/* REQ-11031: migas además del ItemList */}
-    <JsonLd data={[catalogBreadcrumb(siteUrl(), hubCopy(language).home, catalogName(language), '/tours'), ...(list ? [list] : [])]} />
+    <JsonLd data={[crumbsBreadcrumb(siteUrl(), crumbs, locked ? language : undefined), ...(list ? [list] : [])]} />
     <ToursPageClient
       // REQ-10873: al navegador solo lo que pintan la tarjeta y el pin (el JSON-LD de arriba usa las filas completas).
       initialToursData={slimToursPage(toursData, language)}
@@ -145,6 +149,7 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
         lastUpdatedFormatted: formattedLastUpdated,
       }}
       initialLanguage={language}
+      crumbs={crumbs}
       // REQ-10979: compactos, con tabla de textos repetidos (el JSON-LD de arriba usa las tarjetas completas).
       ownTripsCompact={packTripsForBrowser(ownTrips)}
       countryCodeById={countryCodeById}
