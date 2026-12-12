@@ -1,8 +1,8 @@
 'use client';
 /** Versión 1 (sin uso desde la ola 1b; se conserva de forma reversible). */
 import { MAX_MEETING_POINTS } from '@/trips/lib/trip';
-import { Section, Input, smallBtn } from './fields';
-import type { TripFormState, Patch } from './types';
+import { Section, Input, smallBtn } from '@/components/admin/trips/fields';
+import type { TripFormState, Patch } from '@/components/admin/trips/types';
 
 /** Hasta 4 puntos de encuentro y la opción de recoger en hotel. */
 export function MeetingSection({ v, patch }: { v: TripFormState; patch: Patch }) {

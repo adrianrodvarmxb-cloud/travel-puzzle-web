@@ -1,9 +1,7 @@
 /** REQ-276: URLs de sitemap-paginas.xml: páginas institucionales encendidas + blog publicado. Puro. */
-import type { UrlEntry } from "@/seo/lib/sitemaps";
+import { localeEntries, type UrlEntry } from "@/seo/lib/sitemaps";
+import type { SupportedLanguage } from "@/types";
 import { PAGE_PATHS, type SitePages } from "./pages";
-import { canonicalUrl } from "@/seo/lib/hub";
-import { localeAlternates } from "@/i18n/lib/alternates";
-import { LOCALES } from "@/i18n/lib/locales";
 import { HELP_PATH } from "@/help/lib/faq";
 import { LEGAL_PATHS } from "@/legal/lib/labels";
 
@@ -13,28 +11,45 @@ export function sitePagesUrls(pages: Partial<SitePages>, blogUrls: UrlEntry[], s
   return [...fixed, ...(pages.blog ? blogUrls : [])];
 }
 
+/** REQ-11272: rutas de la home y del hub de experiencias, que siempre existen. */
+export const HUB_PAGE_PATHS = ["/", "/tours"] as const;
+
 /**
- * REQ-11281: núcleo del sitio en sitemap-paginas.xml (Valor Proyectos REQ-012 y REQ-108: toda página indexable en un
- * sitemap). Inicio, /tours y /traslados existen en todos los idiomas: con URLs por idioma entran es y en con hreflang
- * recíproco (los demás van con noindex, REQ-662). /ayuda y los legales solo en español. Sin fecha real, sin lastmod.
+ * REQ-11272: la home y /tours en sitemap-paginas.xml. `lastmod` = último cambio real del catálogo que muestran
+ * (catalogLastmod); sin esa fuente, null: nunca la fecha de hoy.
+ */
+// REQ-11272
+export function hubPagesUrls(siteUrl: string, lastmod: string | null): UrlEntry[] {
+  const site = siteUrl.replace(/\/+$/, "");
+  return HUB_PAGE_PATHS.map((p) => ({ loc: `${site}${p}`, lastmod }));
+}
+
+/**
+ * REQ-11272: con LOCALE_URLS_ENABLED, cada URL de sitemap-paginas.xml con versión en otro idioma sale una vez por
+ * idioma indexable con xhtml:link es/en/x-default (la misma expansión de destinos y tours). `langsOf(ruta)` = idiomas
+ * en que esa página existe (los mismos que usa su metadata); undefined = solo español, sin hreflang.
+ */
+// REQ-11272
+export function pagesWithLocales(entries: UrlEntry[], siteUrl: string, langsOf: (path: string) => readonly SupportedLanguage[] | undefined): UrlEntry[] {
+  const site = siteUrl.replace(/\/+$/, "");
+  return entries.flatMap((e) => {
+    if (!e.loc.startsWith(site)) return [e];
+    const path = e.loc.slice(site.length) || "/";
+    return localeEntries(site, path, e.lastmod, langsOf(path));
+  });
+}
+
+/** REQ-11281: /traslados, la otra página del sitio que existe en todos los idiomas (como la home y /tours). */
+export const TRANSFERS_PAGE_PATH = "/traslados";
+
+/**
+ * REQ-11281: el resto del núcleo indexable en sitemap-paginas.xml (Valor Proyectos REQ-012 y REQ-108: toda página
+ * indexable en un sitemap). La home y /tours ya entran por hubPagesUrls (REQ-11272). /traslados solo si la página
+ * existe, /ayuda solo con la ayuda visible; /terminos y /privacidad siempre. Sin fecha real, sin lastmod.
  */
 // REQ-11281
-export function corePagesUrls({ siteUrl, locales, help, transfers }: { siteUrl: string; locales: boolean; help: boolean; transfers: boolean }): UrlEntry[] {
+export function corePagesUrls({ siteUrl, help, transfers }: { siteUrl: string; help: boolean; transfers: boolean }): UrlEntry[] {
   const site = siteUrl.replace(/\/+$/, "");
-  const one = (path: string): UrlEntry[] => [{ loc: canonicalUrl(site, path), lastmod: null }];
-  const hub = (path: string): UrlEntry[] => {
-    if (!locales) return one(path);
-    const a = localeAlternates({ siteUrl: site, path, lang: "es", langs: LOCALES });
-    if (!a.index || !a.languages) return one(path);
-    const alternates = a.languages;
-    return LOCALES.filter((l) => alternates[l]).map((l) => ({ loc: alternates[l], lastmod: null, alternates }));
-  };
-  return [
-    ...hub("/"),
-    ...hub("/tours"),
-    ...(transfers ? hub("/traslados") : []),
-    ...(help ? one(HELP_PATH) : []),
-    ...one(LEGAL_PATHS.terms),
-    ...one(LEGAL_PATHS.privacy),
-  ];
+  const paths = [...(transfers ? [TRANSFERS_PAGE_PATH] : []), ...(help ? [HELP_PATH] : []), LEGAL_PATHS.terms, LEGAL_PATHS.privacy];
+  return paths.map((p) => ({ loc: `${site}${p}`, lastmod: null }));
 }

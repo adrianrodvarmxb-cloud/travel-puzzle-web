@@ -1,12 +1,15 @@
 /** I/O de las páginas institucionales para sitemap y llms.txt (lee process.env y el registro del blog). */
 import { sitePagesFromEnv, PAGE_PATHS, pageLabel, type SitePageKey } from "./lib/pages";
-import { sitePagesUrls, corePagesUrls } from "./lib/sitemap";
-import { localeUrlsEnabled } from "@/i18n/lib/flags";
+import { corePagesUrls, hubPagesUrls, pagesWithLocales, sitePagesUrls, TRANSFERS_PAGE_PATH } from "./lib/sitemap";
 import { isHelpVisible } from "@/help/lib/faq";
 import { trasladosView } from "@/transfers/lib/page-mode";
 import { blogEnv, loadPosts } from "@/blog/load";
-import { blogSitemapUrls, blogLlmsEntries } from "@/blog/lib/seo";
-import { guidesSitemapUrls } from "@/destinations/lib/guias-index";
+import { blogSitemapUrls, blogLlmsEntries, blogSitemapLangs } from "@/blog/lib/seo";
+import { guidesSitemapUrls, guidesLangs, GUIDES_PATH } from "@/destinations/lib/guias-index";
+import { LOCALES } from "@/i18n/lib/locales";
+import { localeUrlsEnabled } from "@/i18n/lib/flags";
+import type { UrlEntry } from "@/seo/lib/sitemaps";
+import type { SupportedLanguage } from "@/types";
 import { loadGuides } from "@/destinations/guias";
 import { isPrimeraPiezaEnabled } from "@/tours/lib/menu";
 
@@ -19,13 +22,34 @@ export function sitePagesSitemap() {
   const blog = blogEnv(e).enabled ? blogSitemapUrls(loadPosts(), site()) : [];
   // REQ-3334: el índice de guías de ciudad, cuando /destinos está encendido.
   const guias = isPrimeraPiezaEnabled(e.PRIMERA_PIEZA_ENABLED) ? guidesSitemapUrls(loadGuides(), site()) : [];
-  // REQ-11281: inicio, /tours, /traslados, /ayuda y legales (con /traslados solo si la página existe; en modo oculto
-  // depende de la base y se deja fuera para no anunciar un posible 404).
+  return [...sitePagesUrls(sitePagesFromEnv(e), blog, site()), ...guias];
+}
+
+/**
+ * REQ-11272: sitemap-paginas.xml completo: home y /tours (lastmod = último cambio real del catálogo, o sin fecha),
+ * institucionales, blog y /guias. Con LOCALE_URLS_ENABLED, lo que existe en inglés sale con hreflang es/en/x-default
+ * con los mismos idiomas que su metadata (home y /tours: hubAlternates; blog: blogLangs/postLangs; /guias: guidesLangs).
+ */
+// REQ-11272
+export function sitePagesSitemapEntries(o: { catalogLastmod: string | null }): UrlEntry[] {
+  const e = env();
+  const posts = blogEnv(e).enabled ? loadPosts() : [];
+  const guides = isPrimeraPiezaEnabled(e.PRIMERA_PIEZA_ENABLED) ? loadGuides() : [];
+  // REQ-11281: /traslados (solo si la página existe sin depender de la base; en modo oculto depende de la base y se deja
+  // fuera para no anunciar un posible 404), /ayuda (solo visible) y los legales, después de la home y /tours.
   const t = trasladosView(e);
-  const core = isPrimeraPiezaEnabled(e.PRIMERA_PIEZA_ENABLED)
-    ? corePagesUrls({ siteUrl: site(), locales: localeUrlsEnabled(e), help: isHelpVisible(e.BOOKINGS_ENABLED), transfers: t.found && t.mode !== "hidden" })
-    : [];
-  return [...core, ...sitePagesUrls(sitePagesFromEnv(e), blog, site()), ...guias];
+  const transfers = t.found && t.mode !== "hidden";
+  const core = corePagesUrls({ siteUrl: site(), help: isHelpVisible(e.BOOKINGS_ENABLED), transfers });
+  const base = [...hubPagesUrls(site(), o.catalogLastmod), ...core, ...sitePagesUrls(sitePagesFromEnv(e), blogSitemapUrls(posts, site()), site()), ...guidesSitemapUrls(guides, site())];
+  if (!localeUrlsEnabled(e)) return base;
+  const langs: Record<string, readonly SupportedLanguage[]> = {
+    "/": LOCALES,
+    "/tours": LOCALES,
+    ...(transfers ? { [TRANSFERS_PAGE_PATH]: LOCALES } : {}), // REQ-11281: /traslados existe en todos los idiomas, como /tours.
+    ...(sitePagesFromEnv(e).blog ? blogSitemapLangs(posts) : {}),
+    ...(guides.length ? { [GUIDES_PATH]: guidesLangs(guides) } : {}),
+  };
+  return pagesWithLocales(base, site(), (p) => langs[p]);
 }
 
 /** REQ-276: páginas para llms.txt (el blog solo si tiene publicados). */
