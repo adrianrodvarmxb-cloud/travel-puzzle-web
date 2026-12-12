@@ -7,13 +7,12 @@ import { HELP_PATH, isHelpVisible } from '@/help/lib/faq';
 // El interruptor y el WhatsApp se leen del servidor en cada visita.
 export const dynamic = 'force-dynamic';
 
-const TITLE = 'Centro de ayuda';
-const DESCRIPTION = 'Respuestas sobre reservas, cancelaciones y el día de tu tour con Travel Puzzle.';
+// REQ-11280: el mismo title y description para la página y su Open Graph (title literal: lo revisa REQ-11273).
+const PAGE = { title: 'Centro de ayuda', description: 'Respuestas sobre reservas, cancelaciones y el día de tu tour con Travel Puzzle.' };
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
+  ...PAGE,
   alternates: { canonical: HELP_PATH },
-  openGraph: pageOpenGraph({ title: TITLE, description: DESCRIPTION, url: HELP_PATH }), // REQ-11280
+  openGraph: pageOpenGraph({ ...PAGE, url: HELP_PATH }), // REQ-11280
 };
 
 /** Visible solo con BOOKINGS_ENABLED="true": las respuestas describen reservas y cancelación en línea. */
