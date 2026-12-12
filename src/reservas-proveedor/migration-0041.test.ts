@@ -48,6 +48,15 @@ describe("REQ-11253 migración 0041: config de reserva en Proveedor y tabla Rese
     expect(() => d.prepare(`UPDATE "Proveedor" SET "trato"='vos'`).run()).toThrow();
   });
 
+  it("REQ-11303: fuenteReserva y terminosReserva nacen en NULL (sin fuente = config inválida) y solo aceptan JSON", () => {
+    const d = dbAntes();
+    d.exec(SQL);
+    expect(d.prepare(`SELECT "fuenteReserva","terminosReserva" FROM "Proveedor"`).all()[0]).toEqual({ fuenteReserva: null, terminosReserva: null });
+    d.prepare(`UPDATE "Proveedor" SET "fuenteReserva"='{"tipo":"terminos"}', "terminosReserva"='{"pago":"prepago"}'`).run();
+    expect(() => d.prepare(`UPDATE "Proveedor" SET "fuenteReserva"='{roto'`).run()).toThrow();
+    expect(() => d.prepare(`UPDATE "Proveedor" SET "terminosReserva"='no es json'`).run()).toThrow();
+  });
+
   it("REQ-11253: la migración no guarda montos, netos ni cuentas", () => {
     expect(SQL).not.toMatch(/"(neto|comision|monto|precio|cuenta|clabe|iban)/i);
   });

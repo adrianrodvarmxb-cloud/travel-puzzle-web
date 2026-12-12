@@ -5,6 +5,7 @@ import { proveedorDeCorreo } from "./lib/identificar";
 import { rutaDocumento } from "./lib/documentos";
 import { tipoEntrante, direccionesRebotadas, autenticacionFallida, respondeA } from "./lib/clasificar";
 import { abiertas, proponerCierres, textoPropuestaCierre } from "./lib/preguntas"; // REQ-10811
+import { cadenaEntrante, ultimoDelHilo } from "./lib/hilo"; // REQ-11291
 import type { ProveedorFila, ProveedoresRepo } from "./repository";
 
 export interface CorreoEntrante {
@@ -68,14 +69,14 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
   // historial como «sospechoso», sin cambiar etapa, sin subir adjuntos y sin revisar tarifas. Solo vale `p.hiloId`
   // (lo fijan nuestros envíos y correos que pasaron); un mensaje sospechoso nunca lo fija, así no sirve de ancla.
   const hilo = respondeA(c.encabezados);
-  if (!deNosotros && autenticacionFallida(c.encabezados) && !(hilo && p.hiloId && hilo === p.hiloId)) {
+  if (!deNosotros && autenticacionFallida(c.encabezados) && !(hilo && p.hiloId && hilo === ultimoDelHilo(p.hiloId) /* REQ-11291: hiloId es la cadena; vale su último */)) {
     await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: "entrada", asunto: c.asunto, resumen: c.texto, fecha: c.fecha, tipo: "sospechoso" });
     deps.log?.(`[proveedores] correo sospechoso de ${c.de} (${id}): autenticación fallida`);
     return { estado: "sospechoso", proveedorId: id };
   }
   await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: deNosotros ? "salida" : "entrada", asunto: c.asunto, resumen: c.texto, fecha: c.fecha, tipo: deNosotros ? "manual" : "respuesta" });
   const s = aplicarEvento(p, deNosotros ? "enviamos" : "contestaron", c.fecha);
-  await deps.repo.guardarEstado(id, { ...s, ultimoAsunto: c.asunto, hiloId: c.messageId }, c.fecha);
+  await deps.repo.guardarEstado(id, { ...s, ultimoAsunto: c.asunto, hiloId: cadenaEntrante(p.hiloId, c.encabezados, c.messageId) /* REQ-11291 */ }, c.fecha);
   if (deNosotros) return { estado: "nuestro" };
   let documentos = 0, fallidos = 0;
   let recibidos = p.checklist ?? [];
