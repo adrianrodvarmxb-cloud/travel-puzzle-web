@@ -106,9 +106,9 @@ describe("gate C: «Confirmo» válido por el enlace (REQ-11317)", () => {
   });
 });
 
-describe("gate D (opción recomendada D1, pendiente de firma): rechazo y vencimiento (REQ-11318)", () => {
+describe("gate D firmado «B y luego A» (hoy B; A con liberarAlInstante): rechazo y vencimiento (REQ-11318)", () => {
   it("REQ-11318: «No hay lugar» por el enlace con cobroAuto=1 → libera al instante y avisa al PO", async () => {
-    const t = await montar({ cobroAuto: true });
+    const t = await montar({ cobroAuto: true, liberarAlInstante: true });
     await responderEnlace(t.rechazar(), { nombre: "Raj" }, t.deps());
     expect(t.fila().estado).toBe("rechazada");
     expect(t.stripe).toEqual(["cancel pi_1 release_pay_1"]);
@@ -122,7 +122,15 @@ describe("gate D (opción recomendada D1, pendiente de firma): rechazo y vencimi
     expect(t.avisos[0]).toContain("libera la retención desde el panel");
   });
 
-  it("REQ-11318: con LIBERAR_AL_INSTANTE=false (si el PO elige D2) no libera aunque cobroAuto=1", async () => {
+  it("REQ-11318: fase B (hoy, por omisión): «No hay lugar» con cobroAuto=1 no libera solo y avisa al PO para liberar desde el panel", async () => {
+    const t = await montar({ cobroAuto: true });
+    await responderEnlace(t.rechazar(), {}, t.deps());
+    expect(t.stripe).toEqual([]);
+    expect(t.pago()).toBe("held");
+    expect(t.avisos[0]).toContain("libera la retención desde el panel");
+  });
+
+  it("REQ-11318: con LIBERAR_AL_INSTANTE=false (fase B) no libera aunque cobroAuto=1", async () => {
     const t = await montar({ cobroAuto: true, liberarAlInstante: false });
     await responderEnlace(t.rechazar(), {}, t.deps());
     expect(t.stripe).toEqual([]);
@@ -130,7 +138,7 @@ describe("gate D (opción recomendada D1, pendiente de firma): rechazo y vencimi
   });
 
   it("REQ-11318: 'vencida' por el barrido con cobroAuto=1 → libera al instante; con 0 solo avisa", async () => {
-    const a = await montar({ cobroAuto: true });
+    const a = await montar({ cobroAuto: true, liberarAlInstante: true });
     expect(await a.barrer(48)).toMatchObject({ vencidas: 1 });
     expect(a.stripe).toEqual(["cancel pi_1 release_pay_1"]);
     expect(a.avisos.at(-1)).toContain("no confirmó a tiempo");
@@ -142,7 +150,7 @@ describe("gate D (opción recomendada D1, pendiente de firma): rechazo y vencimi
   });
 
   it("REQ-11318: un rechazo por correo NO libera: queda 'revision' con aviso al PO, el enlace sigue sirviendo y no se avisa al viajero", async () => {
-    const t = await montar({ cobroAuto: true });
+    const t = await montar({ cobroAuto: true, liberarAlInstante: true });
     const r = await procesarRespuestaCorreo({ asunto: "Re: booking", texto: "Sorry, we are fully booked on that date.", inReplyTo: "<m1@resend.dev>" }, t.deps());
     expect(r).toEqual({ folio: "TP-SOL-20261211-ABCD", estado: "revision" });
     expect(t.fila().estado).toBe("revision");
@@ -157,7 +165,7 @@ describe("gate D (opción recomendada D1, pendiente de firma): rechazo y vencimi
   });
 
   it("REQ-11318: una solicitud que nunca salió (esperaba el «sí B-…») y vence no libera ni avisa al viajero", async () => {
-    const t = await montar({ cobroAuto: true, modo: "aprobacion" });
+    const t = await montar({ cobroAuto: true, liberarAlInstante: true, modo: "aprobacion" });
     expect(t.res).toBe("borrador");
     await t.barrer(48);
     expect(t.fila().estado).toBe("vencida");
@@ -176,17 +184,17 @@ describe("avisos al viajero por Mila y correo de respaldo (REQ-11319)", () => {
   });
 
   it("REQ-11319: confirmada y cobrada → Mila con número, punto y cobrado:true", async () => {
-    const t = await montar({ cobroAuto: true });
+    const t = await montar({ cobroAuto: true, liberarAlInstante: true });
     await responderEnlace(t.confirmar(), { ...FORM, punto: "Lobby Hotel Taj" }, t.deps());
     expect(t.mila[1]).toMatchObject({ estado: "confirmada", confirmacion: "EX-4471", cobrado: true });
     expect(t.mila[1]).not.toHaveProperty("liberada");
   });
 
   it("REQ-11319: rechazada → liberada:true solo si se canceló en Stripe", async () => {
-    const a = await montar({ cobroAuto: true });
+    const a = await montar({ cobroAuto: true, liberarAlInstante: true });
     await responderEnlace(a.rechazar(), {}, a.deps());
     expect(a.mila[1]).toMatchObject({ estado: "rechazada", liberada: true, cobrado: false });
-    const b = await montar({ cobroAuto: true, stripeFalla: true });
+    const b = await montar({ cobroAuto: true, liberarAlInstante: true, stripeFalla: true });
     await responderEnlace(b.rechazar(), {}, b.deps());
     expect(b.mila[1]).toMatchObject({ estado: "rechazada", liberada: false });
   });
@@ -200,7 +208,7 @@ describe("avisos al viajero por Mila y correo de respaldo (REQ-11319)", () => {
   });
 
   it("REQ-11319: Mila falla → correo; vencida liberada → solo el «Liberamos tu tarjeta» de settleHold (sin duplicar)", async () => {
-    const t = await montar({ mila: "falla", cobroAuto: true });
+    const t = await montar({ mila: "falla", cobroAuto: true, liberarAlInstante: true });
     await t.barrer(48);
     expect(t.correosCliente.map((c) => c.subject)).toEqual([
       "Travel Puzzle / Pedimos tu lugar al operador · SOL-20261211-ABCD",

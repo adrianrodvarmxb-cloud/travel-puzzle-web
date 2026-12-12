@@ -1,17 +1,19 @@
-// Puro · REQ-11317 (gate C firmado, PO 11-12-2026 22:18 CDMX: «C y me notifica») y REQ-11318 (gate D pendiente; se
-// construye la opción recomendada D1): qué hacer con lo retenido cuando la solicitud al proveedor se resuelve.
+// Puro · REQ-11317 (gate C firmado, PO 11-12-2026 22:18 CDMX: «C y me notifica») y REQ-11318 (gate D firmado «B y luego
+// A»: hoy B): qué hacer con lo retenido cuando la solicitud al proveedor se resuelve.
 // - 'confirmada' por el enlace (número + datos iguales, lib/estado.confirmar()) y cobroAuto=1 → se captura SIN tope.
-// - 'rechazada' por el enlace o 'vencida' por el barrido y cobroAuto=1 → se libera al instante (D1).
+// - 'rechazada' por el enlace o 'vencida' por el barrido y cobroAuto=1 → se libera al instante solo en la fase A (LIBERAR_AL_INSTANTE).
 // - cobroAuto=0 (los 8 proveedores hoy) → nada se mueve: solo aviso al PO para hacerlo desde el panel.
 // - Un rechazo leído en un correo nunca libera solo: un correo es menos certero que el enlace.
 import { formatMXN } from "@/payments/lib/email";
 import type { Ref } from "./avisos";
 
 /**
- * REQ-11318: gate D sin firmar. true = D1 (recomendado): libera al instante con cobroAuto=1.
- * Si el PO elige D2 («te pregunto antes de liberar»), se cambia a false y solo se le avisa.
+ * REQ-11318: gate D firmado por el PO (12-12-2026 04:19 UTC, «B y luego A»).
+ * Fase B (hoy): false = ante rechazo o vencimiento NO se libera solo; el PO recibe el aviso y libera desde el panel
+ * (si nadie lo hace, el barrido de retenciones la suelta antes del día 7, REQ-3484).
+ * Fase A (después, con OK del PO): true = libera al instante con cobroAuto=1 y Mila ofrece alternativas.
  */
-export const LIBERAR_AL_INSTANTE = true;
+export const LIBERAR_AL_INSTANTE = false;
 
 export type Evento =
   | { estado: "confirmada"; origen: "enlace" }

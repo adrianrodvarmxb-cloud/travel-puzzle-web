@@ -9,18 +9,19 @@ describe("cobrar o liberar según el evento y cobroAuto (gates C y D)", () => {
     expect(decidirDinero({ estado: "confirmada", origen: "enlace" }, false)).toBe("manual_cobrar");
   });
 
-  it("REQ-11318: gate D pendiente: la opción recomendada (D1, liberar al instante) queda en una constante pura", () => {
-    expect(LIBERAR_AL_INSTANTE).toBe(true);
+  it("REQ-11318: gate D firmado «B y luego A»: hoy B (no libera solo), la fase A queda en una constante pura", () => {
+    expect(LIBERAR_AL_INSTANTE).toBe(false);
   });
 
-  it("REQ-11318: «No hay lugar» por el enlace o 'vencida' por el barrido con cobroAuto=1 → liberar; con cobroAuto=0 → aviso al PO", () => {
-    expect(decidirDinero({ estado: "rechazada", origen: "enlace" }, true)).toBe("liberar");
-    expect(decidirDinero({ estado: "vencida", origen: "barrido" }, true)).toBe("liberar");
+  it("REQ-11318: fase A: «No hay lugar» por el enlace o 'vencida' por el barrido con cobroAuto=1 → liberar; con cobroAuto=0 → aviso al PO", () => {
+    expect(decidirDinero({ estado: "rechazada", origen: "enlace" }, true, true)).toBe("liberar");
+    expect(decidirDinero({ estado: "vencida", origen: "barrido" }, true, true)).toBe("liberar");
     expect(decidirDinero({ estado: "rechazada", origen: "enlace" }, false)).toBe("manual_liberar");
     expect(decidirDinero({ estado: "vencida", origen: "barrido" }, false)).toBe("manual_liberar");
   });
 
-  it("REQ-11318: si el PO elige D2 (preguntar antes de liberar), nunca libera solo aunque cobroAuto=1", () => {
+  it("REQ-11318: fase B (hoy, por omisión): nunca libera solo aunque cobroAuto=1", () => {
+    expect(decidirDinero({ estado: "rechazada", origen: "enlace" }, true)).toBe("manual_liberar");
     expect(decidirDinero({ estado: "rechazada", origen: "enlace" }, true, false)).toBe("manual_liberar");
     expect(decidirDinero({ estado: "vencida", origen: "barrido" }, true, false)).toBe("manual_liberar");
     expect(decidirDinero({ estado: "confirmada", origen: "enlace" }, true, false)).toBe("capturar");
