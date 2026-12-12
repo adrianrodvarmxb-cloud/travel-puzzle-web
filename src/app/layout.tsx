@@ -59,7 +59,9 @@ const geistMono = localFont({
 const poppins = localFont({
   variable: "--font-poppins-nf",
   src: [
-    { path: "./fonts/poppins/poppins-latin-300-normal.woff2", weight: "300", style: "normal" },
+    // REQ-11308: el peso 300 no lo usa ningún estilo del sitio y se precargaba (8 KB) junto a la foto LCP.
+    // Oculto de forma reversible (next/font exige literales): para volver, descomentar la línea de abajo.
+    // { path: "./fonts/poppins/poppins-latin-300-normal.woff2", weight: "300", style: "normal" },
     { path: "./fonts/poppins/poppins-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "./fonts/poppins/poppins-latin-500-normal.woff2", weight: "500", style: "normal" },
     { path: "./fonts/poppins/poppins-latin-600-normal.woff2", weight: "600", style: "normal" },

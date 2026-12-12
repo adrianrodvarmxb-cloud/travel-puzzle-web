@@ -10,7 +10,7 @@ import { availableTimes, estimateFor } from '@/trips/lib/request';
 import type { DayAvailability } from '@/trips/lib/day-price';
 import { formatMoney } from '@/trips/lib/money';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
-import { credencialesView } from '@/legal/lib/credenciales';
+import { credencialesView } from '@/legal/lib/credenciales-vista'; // REQ-11308: sin el texto de /terminos
 import type { TripOption } from '@/trips/lib/pricing';
 import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
 
