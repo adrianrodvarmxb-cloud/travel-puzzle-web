@@ -33,6 +33,12 @@ export interface SettleInput {
   /** Cobrar menos de lo retenido (nunca más). */
   captureCentavos?: number;
   reason?: string;
+  /**
+   * REQ-11317 (gate C firmado, PO 11-12-2026 22:18 CDMX): el proveedor confirmó por su enlace firmado con número de
+   * confirmación y datos iguales (src/reservas-proveedor/lib/estado.confirmar()). Cobra lo retenido SIN el tope de
+   * $20,000 de decideCapture. Solo lo pasa src/reservas-proveedor (con cobroAuto=1); /api/agente/cobro no lo acepta.
+   */
+  confirmadoPorEnlace?: { numero: string };
 }
 
 export type SettleResult =
@@ -61,7 +67,12 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
 
   // Cobrar: sin OK del PO hace falta la confirmación del proveedor y que coincida.
   const poApproved = input.poApproved === true;
-  if (!poApproved) {
+  if (input.confirmadoPorEnlace && !poApproved) {
+    // REQ-11317: sin tope de monto; el cuadre de fecha, hora y personas ya lo hizo lib/estado.confirmar().
+    const numero = input.confirmadoPorEnlace.numero?.trim();
+    if (!numero) return { ok: false, code: "invalid" };
+    console.info(`[pagos] cobro por «Confirmo» del proveedor ${r.ref}: ${numero}`);
+  } else if (!poApproved) {
     if (!input.confirmation) return { ok: false, code: "invalid" };
     const decision = decideCapture({ date: r.date, adults: r.adults, children: r.children, infants: r.infants, amount: p.originalAmount, currency: p.originalCurrency, heldCentavos: p.amountCentavos }, input.confirmation, false);
     if (decision.action === "needs_po") return { ok: false, code: "needs_po", reasons: decision.reasons };

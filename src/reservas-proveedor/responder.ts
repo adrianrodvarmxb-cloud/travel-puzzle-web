@@ -2,8 +2,12 @@
 // - Enlace firmado (página mínima): «Confirmo» exige número, nombre, fecha, hora y personas → lib/estado.confirmar();
 //   «No hay lugar» → 'rechazada'. Un solo uso: el UPDATE borra tokenHash solo si sigue igual.
 // - Correo con [TP-…] en el asunto o en el hilo: rechazo claro → 'rechazada'; lo demás → 'revision'. Nunca 'confirmada'.
-// Tras cada respuesta se avisa al PO. Aquí NO se cobra ni se libera.
-// TODO PR 4 (gate C/D) conecta settleHold: `alResolver` queda como dependencia opcional y hoy nadie la pasa.
+// Tras cada respuesta se avisa al PO.
+// REQ-11317 (gate C firmado) y REQ-11318 (gate D, opción recomendada): con `resolucion`, una 'confirmada' por el enlace
+// se cobra sola (sin tope) y una 'rechazada' por el enlace se libera al instante, SOLO si el proveedor tiene cobroAuto=1;
+// con 0 (los 8 hoy) el aviso al PO le pide hacerlo desde el panel. Un rechazo leído en un correo queda 'revision'.
+// REQ-11319: cada 'confirmada' o 'rechazada' se le avisa al viajero (Mila o correo de respaldo).
+// `alResolver` (PR 3) se conserva por compatibilidad; deps.ts ya no la pasa.
 import { confirmar, transitar, type EstadoSolicitud } from "./lib/estado";
 import { folioDelToken, verificarToken } from "./lib/token";
 import { folioReserva, horaProveedor } from "./lib/solicitud";
@@ -11,6 +15,8 @@ import { leerConfirmo, leerRechazo, paginaFormulario, paginaHecho, paginaInvalid
 import { clasificarRespuesta, textoPropio } from "./lib/respuesta";
 import { avisoRespuestaCorreo, avisoRespuestaEnlace } from "./lib/avisos";
 import type { ReservasRepo, Solicitud } from "./repo";
+import { avisarCliente, resolverDinero, type DepsResolucion } from "./resolucion";
+import type { ResultadoDinero } from "./lib/dinero";
 
 export interface DepsResponder {
   repo: Pick<ReservasRepo, "porFolio" | "usarEnlace" | "porEstado" | "cambiar">;
@@ -18,13 +24,21 @@ export interface DepsResponder {
   secreto: string;
   avisarPO: (asunto: string, texto: string) => Promise<unknown>;
   log?: (m: string) => void;
-  /** TODO PR 4 (gate C/D): cobrar o liberar (settleHold). No conectada en este PR: nadie la pasa. */
+  /** PR 3, sin uso desde REQ-11317 (se conserva, reversible): gancho opcional tras resolver. */
   alResolver?: (ref: string, estado: "confirmada" | "rechazada") => Promise<unknown>;
+  /** REQ-11317, REQ-11318, REQ-11319: cobrar o liberar (detrás de cobroAuto) y avisar al viajero. Sin ella, nada se mueve. */
+  resolucion?: DepsResolucion;
 }
 
 export interface Pagina { status: number; html: string }
 
 const resolver = (d: DepsResponder, r: string, e: "confirmada" | "rechazada") => d.alResolver?.(r, e).catch((x) => d.log?.(`[reserva-proveedor] alResolver ${r}: ${(x as Error).message}`));
+// REQ-11317, REQ-11318: sin `resolucion` no se mueve nada (undefined → el aviso dice SIN_DINERO).
+const cobrarOLiberar = (d: DepsResponder, s: Solicitud, e: "confirmada" | "rechazada"): Promise<ResultadoDinero | undefined> =>
+  d.resolucion ? resolverDinero(s, e === "confirmada" ? { estado: "confirmada", origen: "enlace" } : { estado: "rechazada", origen: "enlace" }, d.resolucion) : Promise.resolve(undefined);
+// REQ-11319
+const alCliente = (d: DepsResponder, s: Solicitud, e: "confirmada" | "rechazada", extra: { cobrado?: boolean; liberada?: boolean }) =>
+  d.resolucion ? avisarCliente(s, e, extra, d.resolucion.cliente) : Promise.resolve(null);
 const avisar = (d: DepsResponder, a: { asunto: string; texto: string }) => d.avisarPO(a.asunto, a.texto).catch((e) => d.log?.(`[reserva-proveedor] aviso al PO: ${(e as Error).message}`));
 const ref = (s: Solicitud) => ({ folio: folioReserva(s.ref), proveedor: s.detalle.proveedor ?? s.proveedorId, viaje: s.detalle.viaje ?? "" });
 
@@ -66,8 +80,15 @@ export async function responderEnlace(token: string, form: Record<string, string
     const ok = await d.repo.usarEnlace(s.id, s.tokenHash!, { estado, confirmacionProveedor: f.confirmacion.numeroConfirmacion, confirmadoPor: f.confirmacion.confirmadoPor,
       detalle: { ...s.detalle, motivos: r.motivos, nota: f.nota, respondidoAt: ahora, puntoEncuentro: f.confirmacion.puntoEncuentro ?? s.detalle.puntoEncuentro ?? null } }, ahora);
     if (!ok) return { status: 410, html: paginaInvalida(idioma, "usado") };
-    await avisar(d, avisoRespuestaEnlace(ref(s), { estado, numero: f.confirmacion.numeroConfirmacion, quien: f.confirmacion.confirmadoPor, motivos: r.motivos, nota: f.nota }));
-    if (estado === "confirmada") await resolver(d, s.ref, "confirmada"); // TODO PR 4 (gate C/D) conecta settleHold
+    const resuelta: Solicitud = { ...s, estado, confirmacionProveedor: f.confirmacion.numeroConfirmacion, confirmadoPor: f.confirmacion.confirmadoPor,
+      detalle: { ...s.detalle, puntoEncuentro: f.confirmacion.puntoEncuentro ?? s.detalle.puntoEncuentro ?? null } };
+    // REQ-11317: primero el dinero (si toca), luego un solo aviso al PO con lo que pasó.
+    const dinero = estado === "confirmada" ? await cobrarOLiberar(d, resuelta, "confirmada") : undefined;
+    await avisar(d, avisoRespuestaEnlace(ref(s), { estado, numero: f.confirmacion.numeroConfirmacion, quien: f.confirmacion.confirmadoPor, motivos: r.motivos, nota: f.nota }, dinero));
+    if (estado === "confirmada") {
+      await alCliente(d, resuelta, "confirmada", { cobrado: dinero?.tipo === "cobrado" }); // REQ-11319
+      await resolver(d, s.ref, "confirmada");
+    }
     return { status: 200, html: paginaHecho(idioma, estado) };
   }
   const r = transitar(s.estado, "rechazada");
@@ -75,8 +96,11 @@ export async function responderEnlace(token: string, form: Record<string, string
   const x = leerRechazo(form);
   const ok = await d.repo.usarEnlace(s.id, s.tokenHash!, { estado: "rechazada", confirmacionProveedor: null, confirmadoPor: x.nombre || null, detalle: { ...s.detalle, nota: x.nota, respondidoAt: ahora } }, ahora);
   if (!ok) return { status: 410, html: paginaInvalida(idioma, "usado") };
-  await avisar(d, avisoRespuestaEnlace(ref(s), { estado: "rechazada", quien: x.nombre, nota: x.nota }));
-  await resolver(d, s.ref, "rechazada"); // TODO PR 4 (gate C/D) conecta settleHold (liberar)
+  const resuelta: Solicitud = { ...s, estado: "rechazada" };
+  const dinero = await cobrarOLiberar(d, resuelta, "rechazada"); // REQ-11318
+  await avisar(d, avisoRespuestaEnlace(ref(s), { estado: "rechazada", quien: x.nombre, nota: x.nota }, dinero));
+  await alCliente(d, resuelta, "rechazada", { cobrado: false, liberada: dinero?.tipo === "liberado" }); // REQ-11319
+  await resolver(d, s.ref, "rechazada");
   return { status: 200, html: paginaHecho(idioma, "rechazada") };
 }
 
@@ -84,8 +108,9 @@ const EN_CURSO: EstadoSolicitud[] = ["enviada", "recordada", "revision"];
 
 /**
  * REQ-11266: un correo que llega a comercial@. Si es de una solicitud abierta (por hilo o por [TP-…] en el asunto):
- * rechazo claro → 'rechazada' (y el enlace deja de servir); lo demás → 'revision' (el enlace sigue sirviendo para
- * «Confirmo»). Nunca 'confirmada'. Devuelve el folio tocado o null.
+ * queda 'revision' (el enlace sigue sirviendo para «Confirmo» o «No hay lugar»). Nunca 'confirmada'.
+ * REQ-11318 (gate D): un rechazo claro por correo ya no la deja 'rechazada' ni libera: queda 'revision' con un aviso al PO
+ * de que parece no haber lugar (un correo es menos certero que el enlace). Devuelve el folio tocado o null.
  */
 export async function procesarRespuestaCorreo(c: { asunto: string; texto: string; inReplyTo?: string | null; references?: string[] | null }, d: DepsResponder): Promise<{ folio: string; estado: "rechazada" | "revision" } | null> {
   const abiertas = await d.repo.porEstado(EN_CURSO);
@@ -93,12 +118,12 @@ export async function procesarRespuestaCorreo(c: { asunto: string; texto: string
   const cl = clasificarRespuesta(c, abiertas.map((s) => ({ folio: ref(s).folio, messageId: s.messageId })));
   const s = cl ? porFolio.get(cl.folio) : undefined;
   if (!cl || !s) return null;
-  const t = transitar(s.estado, cl.estado);
+  const rechazo = cl.estado === "rechazada"; // REQ-11318: se anota, pero no cierra
+  const t = transitar(s.estado, "revision");
   if (!t.ok) return null;
   const ahora = d.ahora.toISOString();
-  const ok = await d.repo.cambiar(s.id, s.estado, { estado: cl.estado, invalidarEnlace: cl.estado === "rechazada", detalle: { ...s.detalle, respondidoAt: ahora } }, ahora);
+  const ok = await d.repo.cambiar(s.id, s.estado, { estado: "revision", detalle: { ...s.detalle, respondidoAt: ahora, ...(rechazo && { rechazoPorCorreo: true }) } }, ahora);
   if (!ok) return null;
-  await avisar(d, avisoRespuestaCorreo(ref(s), { estado: cl.estado, extracto: textoPropio(c.texto) }));
-  if (cl.estado === "rechazada") await resolver(d, s.ref, "rechazada"); // TODO PR 4 (gate C/D) conecta settleHold (liberar)
-  return { folio: cl.folio, estado: cl.estado };
+  await avisar(d, avisoRespuestaCorreo(ref(s), { estado: "revision", rechazo, extracto: textoPropio(c.texto) }));
+  return { folio: cl.folio, estado: "revision" };
 }

@@ -105,11 +105,15 @@ describe("respuesta por correo (REQ-11266)", () => {
     expect(t.fila().estado).toBe("confirmada");
   });
 
-  it("REQ-11266: un rechazo claro por el hilo (In-Reply-To) → 'rechazada' y el enlace deja de servir", async () => {
+  // REQ-11318 (gate D) cambió el alcance de REQ-11266: un rechazo por correo ya no cierra la solicitud (antes: 'rechazada').
+  it("REQ-11318: un rechazo claro por el hilo (In-Reply-To) se reconoce, pero queda 'revision', el enlace sigue sirviendo y avisa al PO", async () => {
     const t = await enviada();
     const r = await procesarRespuestaCorreo({ asunto: "Re: booking", texto: "Sorry, we are fully booked on that date.", inReplyTo: "<m1@resend.dev>" }, t.deps());
-    expect(r?.estado).toBe("rechazada");
-    expect(t.fila()).toMatchObject({ estado: "rechazada", tokenHash: null });
+    expect(r?.estado).toBe("revision");
+    expect(t.fila()).toMatchObject({ estado: "revision" });
+    expect(t.fila().tokenHash).toBeTruthy();
+    expect(JSON.parse(t.fila().detalle as string).rechazoPorCorreo).toBe(true);
+    expect(t.avisos[0]).toContain("parece decir que no hay lugar");
   });
 
   it("REQ-11266: un correo sin folio ni hilo de una solicitud abierta no toca nada", async () => {
