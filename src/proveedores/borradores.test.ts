@@ -167,3 +167,26 @@ describe("REQ-11053: un borrador nunca sale dos veces", () => {
     expect(m.filas[0].estado).toBe("enviado");
   });
 });
+
+// REQ-11291: el envío deja el Message-ID real y el hilo del proveedor responde a él la próxima vez.
+describe("REQ-11291: hilo tras enviar un borrador", () => {
+  it("REQ-11291: guarda el Message-ID que devolvió el envío y encadena el hilo del proveedor (cadena guardada + este envío)", async () => {
+    const m = memoria(); const hilos: [string, string, string][] = [];
+    const deps = { repo: m.repo, enviar: async () => "<borrador-b1.abcd1234@travelpuzzle.com.mx>", hoy: HOY, siteUrl: "https://s", nuevoId: () => "b1",
+      guardarHilo: async (id: string, hilo: string, ahora: string) => { hilos.push([id, hilo, ahora]); } };
+    await dejarBorrador({ ...CORREO, inReplyTo: "<a@x> <h@x>" }, { proveedorId: "tangol", proveedor: "Tangol", tipo: "recordatorio", enviarEn: HOY }, deps);
+    const r = await enviarVencidos(deps, CORREO.from);
+    expect(r.enviados).toBe(1);
+    expect(m.filas[0].mensajeId).toBe("<borrador-b1.abcd1234@travelpuzzle.com.mx>");
+    expect(hilos).toEqual([["tangol", "<a@x> <h@x> <borrador-b1.abcd1234@travelpuzzle.com.mx>", HOY]]);
+  });
+  it("REQ-11291: si guardar el hilo falla, el correo ya salió: queda «enviado», sin error", async () => {
+    const m = memoria(); const logs: string[] = [];
+    const deps = { repo: m.repo, enviar: async () => "<m@travelpuzzle.com.mx>", hoy: HOY, siteUrl: "https://s", nuevoId: () => "b1", log: (x: string) => { logs.push(x); },
+      guardarHilo: async () => { throw new Error("D1 caída"); } };
+    await dejarBorrador({ ...CORREO, inReplyTo: undefined }, { proveedorId: "tangol", proveedor: "Tangol", tipo: "reintento", enviarEn: HOY }, deps);
+    expect(await enviarVencidos(deps, CORREO.from)).toMatchObject({ enviados: 1, errores: [] });
+    expect(m.filas[0].estado).toBe("enviado");
+    expect(logs.some((l) => l.includes("D1 caída"))).toBe(true);
+  });
+});
