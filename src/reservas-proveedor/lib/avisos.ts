@@ -5,9 +5,10 @@ import { firmaSeguimiento } from "@/proveedores/lib/metodo-seguimiento";
 import { bloqueosSolicitud, horaProveedor, saludoDe, traeDatosDeDinero } from "./solicitud";
 import type { Trato } from "./config";
 import type { MotivoRevision } from "./estado";
+import { asuntoDinero, lineaDinero, type ResultadoDinero } from "./dinero";
 
-/** PR 4 (gates C y D) decide cobrar o liberar; mientras, cada aviso lo dice para que el PO lo haga a mano. */
-export const SIN_DINERO = "No se cobró ni se liberó nada: eso lo conecta el PR 4 (gates C y D). Hazlo a mano desde /admin/solicitudes si hace falta.";
+/** Cuando no se movió dinero (o no aplica), cada aviso lo dice para que el PO lo haga a mano. REQ-11317/11318 ponen la línea real. */
+export const SIN_DINERO = "No se cobró ni se liberó nada. Hazlo a mano desde /admin/solicitudes si hace falta.";
 
 const MOTIVOS: Record<MotivoRevision, string> = {
   sin_numero: "sin número de confirmación", sin_nombre: "sin nombre de quien confirma", fecha: "la fecha no coincide",
@@ -30,7 +31,8 @@ export const avisoNoSalio = (r: Ref, motivo: string) => ({
 });
 
 // REQ-11264: el proveedor respondió con el enlace.
-export function avisoRespuestaEnlace(r: Ref, p: { estado: "confirmada" | "revision" | "rechazada"; numero?: string; quien?: string; motivos?: MotivoRevision[]; nota?: string }) {
+// REQ-11317, REQ-11318: con `dinero`, la línea de lo que se cobró o liberó (o por qué no) reemplaza SIN_DINERO.
+export function avisoRespuestaEnlace(r: Ref, p: { estado: "confirmada" | "revision" | "rechazada"; numero?: string; quien?: string; motivos?: MotivoRevision[]; nota?: string }, dinero?: ResultadoDinero) {
   const titulo = p.estado === "confirmada" ? "confirmó" : p.estado === "rechazada" ? "no tiene lugar para" : "confirmó con diferencias";
   const lineas = [
     `${r.folio} · ${r.viaje}`,
@@ -39,14 +41,21 @@ export function avisoRespuestaEnlace(r: Ref, p: { estado: "confirmada" | "revisi
     p.quien ? `Quién: ${p.quien}` : "",
     p.motivos?.length ? `Revisar: ${p.motivos.map((m) => MOTIVOS[m]).join(", ")}. Habla con el cliente antes de cobrar.` : "",
     p.nota ? `Nota del proveedor: ${p.nota}` : "",
-    SIN_DINERO,
+    dinero ? lineaDinero(dinero, p.numero) : SIN_DINERO,
   ];
   const corto = { confirmada: "confirmó", rechazada: "no hay lugar", revision: "revisar" }[p.estado];
-  return { asunto: `Reserva ${r.folio}: ${r.proveedor} ${corto}`, texto: lineas.filter(Boolean).join("\n") };
+  return { asunto: (dinero && asuntoDinero(r, dinero)) || `Reserva ${r.folio}: ${r.proveedor} ${corto}`, texto: lineas.filter(Boolean).join("\n") };
 }
 
 // REQ-11266: el proveedor respondió por correo (nunca confirma).
-export function avisoRespuestaCorreo(r: Ref, p: { estado: "rechazada" | "revision"; extracto: string }) {
+// REQ-11318: un rechazo leído en un correo ya no cierra la solicitud: queda 'revision' (rechazo: true) y no libera solo.
+export function avisoRespuestaCorreo(r: Ref, p: { estado: "rechazada" | "revision"; extracto: string; rechazo?: boolean }) {
+  if (p.estado === "revision" && p.rechazo) return {
+    asunto: `Reserva ${r.folio}: ${r.proveedor} parece decir que no hay lugar`,
+    texto: [`${r.folio} · ${r.viaje}`, `${r.proveedor} respondió por correo que no hay lugar; queda en revisión (un correo es menos certero que el enlace).`,
+      `Dijo: «${p.extracto.slice(0, 400)}»`, "Confírmalo con el proveedor o pídele usar el botón «No hay lugar»; si nadie confirma, al corte vence y se libera.",
+      "No se liberó nada. Si ya es seguro, libera la retención desde /admin/solicitudes."].join("\n"),
+  };
   const que = p.estado === "rechazada" ? "respondió que no hay lugar" : "respondió por correo; requiere revisión (un correo nunca confirma)";
   return {
     asunto: `Reserva ${r.folio}: ${r.proveedor} ${p.estado === "rechazada" ? "no hay lugar" : "revisar respuesta"}`,
@@ -60,9 +69,10 @@ export const avisoEscalar = (r: Ref, p: { corteAt: string; contacto: string }) =
   asunto: `Reserva ${r.folio}: ${r.proveedor} no ha respondido`,
   texto: `${r.folio} · ${r.viaje}\n${r.proveedor} no ha respondido y el plazo vence el ${p.corteAt.slice(0, 16).replace("T", " ")} UTC.\nSe le mandó el último recordatorio. Escala por WhatsApp o teléfono: ${p.contacto.trim() || "sin contacto en el expediente"}.`,
 });
-export const avisoVencida = (r: Ref) => ({
-  asunto: `Reserva ${r.folio}: venció sin respuesta de ${r.proveedor}`,
-  texto: `${r.folio} · ${r.viaje}\n${r.proveedor} no confirmó a tiempo; la solicitud quedó «vencida» y sus enlaces ya no sirven.\n${SIN_DINERO}`,
+// REQ-11318: con `dinero`, lo que se liberó (o por qué no) reemplaza SIN_DINERO.
+export const avisoVencida = (r: Ref, dinero?: ResultadoDinero) => ({
+  asunto: (dinero && asuntoDinero(r, dinero)) || `Reserva ${r.folio}: venció sin respuesta de ${r.proveedor}`,
+  texto: `${r.folio} · ${r.viaje}\n${r.proveedor} no confirmó a tiempo; la solicitud quedó «vencida» y sus enlaces ya no sirven.\n${dinero ? lineaDinero(dinero) : SIN_DINERO}`,
 });
 
 // REQ-11290: el saludo va aparte (saludoDe); aquí solo el cuerpo, de usted, de tú o en inglés.

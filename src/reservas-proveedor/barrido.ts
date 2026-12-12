@@ -2,13 +2,19 @@
 // - REQ-11267: una solicitud que esperaba el «sí B-…» del PO pasa a 'enviada' cuando su borrador salió (y suma una
 //   aprobación previa al proveedor, gate B); si el PO lo canceló, queda 'vencida' y se le avisa.
 // - REQ-11265: recordatorio a la mitad del plazo y 2 h antes del corte (el último además avisa al PO para escalar por
-//   WhatsApp o teléfono); al corte, 'vencida', el enlace deja de servir y se avisa al PO. Sin liberar dinero (PR 4).
+//   WhatsApp o teléfono); al corte, 'vencida', el enlace deja de servir y se avisa al PO.
+// - REQ-11318 (gate D, opción recomendada): con `resolucion`, al vencer una solicitud que sí salió al proveedor se libera lo
+//   retenido al instante si el proveedor tiene cobroAuto=1 (con 0, solo el aviso al PO). Una que nunca salió (esperaba el
+//   «sí B-…») no libera ni avisa al viajero: el PO la canceló o no la aprobó y decide él.
+// - REQ-11319: el viajero se entera por Mila (o correo de respaldo) cuando su solicitud sale ('recibida') o vence.
 import type { Correo } from "@/proveedores/lib/correo";
 import type { Borrador } from "@/proveedores/lib/borradores";
 import { siguientePaso } from "./lib/plazo";
 import { folioReserva } from "./lib/solicitud";
 import { armarRecordatorio, avisoEscalar, avisoNoSalio, avisoVencida } from "./lib/avisos";
 import type { ReservasRepo, Solicitud } from "./repo";
+import { avisarCliente, resolverDinero, type DepsResolucion } from "./resolucion";
+import { horasHasta } from "./lib/aviso-cliente";
 
 export interface DepsBarrido {
   repo: Pick<ReservasRepo, "porEstado" | "cambiar" | "sumarAprobada">;
@@ -18,6 +24,8 @@ export interface DepsBarrido {
   borrador?: (id: string) => Promise<Pick<Borrador, "estado" | "mensajeId" | "enviadoEn"> | null>;
   avisarPO: (asunto: string, texto: string) => Promise<unknown>;
   log?: (m: string) => void;
+  /** REQ-11318, REQ-11319: liberar al vencer (detrás de cobroAuto) y avisar al viajero. Sin ella, nada se mueve. */
+  resolucion?: DepsResolucion;
 }
 
 export interface ResultadoBarrido { aprobadas: number; recordatorios: number; escaladas: number; vencidas: number; errores: number }
@@ -30,8 +38,14 @@ export async function barrerSolicitudes(d: DepsBarrido): Promise<ResultadoBarrid
   const ahora = d.ahora.toISOString();
   const t = d.ahora.getTime();
   const avisar = (a: { asunto: string; texto: string }) => d.avisarPO(a.asunto, a.texto).catch((e) => d.log?.(`[reserva-proveedor] aviso al PO: ${(e as Error).message}`));
-  const vencer = async (s: Solicitud, a = avisoVencida(ref(s))) => {
-    if (await d.repo.cambiar(s.id, s.estado, { estado: "vencida", invalidarEnlace: true }, ahora)) { r.vencidas++; await avisar(a); }
+  const vencer = async (s: Solicitud, a?: { asunto: string; texto: string }) => {
+    if (!(await d.repo.cambiar(s.id, s.estado, { estado: "vencida", invalidarEnlace: true }, ahora))) return;
+    r.vencidas++;
+    if (a || !d.resolucion) { await avisar(a ?? avisoVencida(ref(s))); return; }
+    // REQ-11318: salió al proveedor y venció sin confirmación válida → liberar (cobroAuto=1) y un solo aviso al PO.
+    const dinero = await resolverDinero(s, { estado: "vencida", origen: "barrido" }, d.resolucion);
+    await avisar(avisoVencida(ref(s), dinero));
+    await avisarCliente({ ...s, estado: "vencida" }, "vencida", { cobrado: false, liberada: dinero.tipo === "liberado" }, d.resolucion.cliente); // REQ-11319
   };
 
   for (const s of await d.repo.porEstado(["pendiente_aprobacion", "enviada", "recordada", "revision"])) {
@@ -44,6 +58,8 @@ export async function barrerSolicitudes(d: DepsBarrido): Promise<ResultadoBarrid
           if (await d.repo.cambiar(s.id, "pendiente_aprobacion", { estado: "enviada", messageId: b.mensajeId, enviadaAt: b.enviadoEn ?? ahora }, ahora)) {
             await d.repo.sumarAprobada(s.proveedorId, ahora);
             r.aprobadas++;
+            // REQ-11319: la solicitud salió al proveedor: el viajero sabe que se pidió y cuánto puede tardar.
+            if (d.resolucion) await avisarCliente({ ...s, estado: "enviada" }, "recibida", { plazoHoras: horasHasta(s.corteAt, d.ahora) }, d.resolucion.cliente);
           }
         } else if (b && (b.estado === "cancelado" || b.estado === "vencido" || b.estado === "error")) {
           await vencer(s, avisoNoSalio(ref(s), `el borrador quedó «${b.estado}» y no se le pidió la reserva`));

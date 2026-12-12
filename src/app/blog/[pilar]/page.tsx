@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageOpenGraph } from '@/seo/lib/meta';
 import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { BlogShell } from '@/components/blog/BlogShell';
@@ -32,10 +33,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const d = await load((await params).pilar);
   if (!d) return {};
   const a = localeAlternates({ siteUrl: d.siteUrl, path: pillarPath(d.pillar.slug), lang: d.lang, langs: d.langs });
+  const canonical = d.lang === 'es' ? pillarPath(d.pillar.slug) : a.canonical;
+  const title = blogLabels(d.lang).pillarTitle(d.pillar.h1);
+  const description = d.pillar.intro.slice(0, 155);
   return {
-    title: blogLabels(d.lang).pillarTitle(d.pillar.h1),
-    description: d.pillar.intro.slice(0, 155),
-    alternates: { canonical: d.lang === 'es' ? pillarPath(d.pillar.slug) : a.canonical, ...(d.hreflang && a.languages ? { languages: a.languages } : {}) },
+    title,
+    description,
+    alternates: { canonical, ...(d.hreflang && a.languages ? { languages: a.languages } : {}) },
+    openGraph: pageOpenGraph({ title, description, url: canonical, lang: d.lang }), // REQ-11280
     ...(d.posts.every((p) => p.draft) ? { robots: { index: false, follow: true } } : {}),
   };
 }

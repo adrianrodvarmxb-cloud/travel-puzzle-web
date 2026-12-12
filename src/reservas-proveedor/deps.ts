@@ -1,6 +1,8 @@
 // I/O · REQ-11263…11267: arma las dependencias reales (D1, Resend, bandeja de borradores y avisos al PO) desde el entorno.
 // Sin variables nuevas (el Worker está en el tope de 128): firma con MILA_AVISOS_SECRET y reutiliza proveedoresDeps.
 // Lo que enciende cada proveedor es su fila (reservaModo); hoy los 8 están en 'apagado'.
+// REQ-11317, REQ-11318, REQ-11319: el dinero (settleHold) solo se mueve con cobroAuto=1 en la fila del proveedor (los 8
+// en 0); el aviso a Mila va al origen de MILA_AVISOS_URL + /api/avisos/reserva con MILA_AVISOS_SECRET (sin variable nueva).
 import { getPrisma } from "@/lib/prisma";
 import { proveedoresDeps, borradoresEncendido } from "@/proveedores/deps";
 import { modoBorradores } from "@/proveedores/lib/borradores";
@@ -8,6 +10,8 @@ import { createReservasRepo, type DbReservas } from "./repo";
 import { solicitarReserva } from "./solicitar";
 import type { DepsResponder } from "./responder";
 import type { DepsBarrido } from "./barrido";
+import type { DepsAvisoCliente, DepsResolucion } from "./resolucion";
+import { urlAvisosReserva } from "./lib/aviso-cliente";
 
 type Env = Record<string, string | undefined>;
 
@@ -21,6 +25,37 @@ const base = (env: Env) => {
   return { pv, repo: createReservasRepo(db()), ahora: new Date(), secreto: env.MILA_AVISOS_SECRET ?? "", siteUrl: env.SITE_URL ?? "https://travelpuzzle.com.mx", log: console.log };
 };
 
+/** REQ-11319: aviso al viajero: Mila por WhatsApp y, si no lo manda, el correo de respaldo (mismo remitente que los de pago). */
+function clienteDeps(env: Env, b: ReturnType<typeof base>): DepsAvisoCliente {
+  const url = urlAvisosReserva(env.MILA_AVISOS_URL);
+  const site = (env.SITE_URL ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "");
+  return {
+    cliente: (ref) => b.repo.cliente(ref),
+    mila: url ? async (cuerpo) => {
+      const res = await fetch(url, { method: "POST", headers: { authorization: `Bearer ${env.MILA_AVISOS_SECRET ?? ""}`, "content-type": "application/json" },
+        body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(15_000) });
+      if (!res.ok) throw new Error(`avisos/reserva ${res.status}`);
+      return res.json().catch(() => null);
+    } : undefined,
+    correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); },
+    logoUrl: `${site}/brand/logo-tp-oscuro.png`,
+    log: b.log,
+  };
+}
+
+/** REQ-11317, REQ-11318: cobrar o liberar con settleHold real, detrás de cobroAuto (import diferido: payments/deps importa este módulo). */
+function resolucionDeps(env: Env, b: ReturnType<typeof base>): DepsResolucion {
+  return {
+    cobroAuto: (id) => b.repo.cobroAuto(id),
+    settle: async (i) => {
+      const [{ settleHold }, { settleDeps }] = await Promise.all([import("@/payments/settle"), import("@/payments/deps")]);
+      return settleHold(i, settleDeps());
+    },
+    cliente: clienteDeps(env, b),
+    log: b.log,
+  };
+}
+
 /** REQ-11263: gancho tras la retención. Se compone con el de Tangol (src/payments/lib/after-held.ts). */
 export function reservaHeldHook(env: Env): (ref: string) => Promise<unknown> {
   return async (ref) => {
@@ -32,6 +67,7 @@ export function reservaHeldHook(env: Env): (ref: string) => Promise<unknown> {
       nuevoId: () => `rs_${crypto.randomUUID().replace(/-/g, "")}`, nonce: () => crypto.randomUUID(),
       enviar: b.pv.enviar, avisarPO: b.pv.avisarPO,
       dejarBorrador: conBandeja ? (c, p) => b.pv.borrador!(c, p) : undefined,
+      cliente: clienteDeps(env, b), // REQ-11319
     });
     console.log(`[reserva-proveedor] ${ref} → ${r}`);
     return r;
@@ -41,7 +77,7 @@ export function reservaHeldHook(env: Env): (ref: string) => Promise<unknown> {
 /** REQ-11264, REQ-11266: página del proveedor y respuesta por correo. */
 export function responderDeps(env: Env): DepsResponder {
   const b = base(env);
-  return { repo: b.repo, ahora: b.ahora, secreto: b.secreto, avisarPO: b.pv.avisarPO, log: b.log }; // alResolver: TODO PR 4 (gate C/D)
+  return { repo: b.repo, ahora: b.ahora, secreto: b.secreto, avisarPO: b.pv.avisarPO, log: b.log, resolucion: resolucionDeps(env, b) }; // REQ-11317, REQ-11318, REQ-11319
 }
 
 /** REQ-11265, REQ-11267: barrido del cron de retenciones. */
@@ -50,5 +86,6 @@ export function barridoDeps(env: Env): DepsBarrido {
   return {
     repo: b.repo, ahora: b.ahora, enviar: b.pv.enviar, avisarPO: b.pv.avisarPO, log: b.log,
     borrador: borradoresEncendido(env) ? (id) => b.pv.borradores.porId(id) : undefined,
+    resolucion: resolucionDeps(env, b), // REQ-11318, REQ-11319
   };
 }

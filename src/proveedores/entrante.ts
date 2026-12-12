@@ -5,6 +5,7 @@ import { proveedorDeCorreo } from "./lib/identificar";
 import { rutaDocumento } from "./lib/documentos";
 import { tipoEntrante, direccionesRebotadas, autenticacionFallida, respondeA } from "./lib/clasificar";
 import { abiertas, proponerCierres, textoPropuestaCierre } from "./lib/preguntas"; // REQ-10811
+import { MARCA_GMAIL } from "./lib/gmail"; // REQ-11295
 import { cadenaEntrante, ultimoDelHilo } from "./lib/hilo"; // REQ-11291
 import type { ProveedorFila, ProveedoresRepo } from "./repository";
 
@@ -12,6 +13,13 @@ export interface CorreoEntrante {
   messageId: string; fecha: string; de: string; para: string[]; cc: string[]; asunto: string; texto: string;
   adjuntos: { nombre: string; tipo: string; contenido: Uint8Array }[];
   encabezados?: Record<string, string>; // REQ-1565
+  /** REQ-11295: el correo viene de la lectura de Gmail; su resumen lleva «[gmail]» (sin migración). */
+  origen?: "gmail";
+  /** REQ-11295: lo mandamos nosotros aunque el From no sea @travelpuzzle (p. ej. etiqueta SENT del buzón de Gmail). */
+  deNosotros?: boolean;
+  /** REQ-11295: un correo más viejo que el último de su lado solo entra al historial (con sus documentos): no mueve la
+   * etapa, ni el hilo, ni revisa tarifas, ni propone cierres. Sin esto, todo es como hoy. */
+  noRetroceder?: boolean;
 }
 
 export interface DepsEntrante {
@@ -28,9 +36,12 @@ export interface DepsEntrante {
 }
 
 export type ResultadoEntrante = { estado: "duplicado" | "sin_proveedor" | "nuestro" } | { estado: "sospechoso"; proveedorId: string }
-  | { estado: "automatica"; proveedorId: string } | { estado: "rebote"; proveedorId: string; correos: string[] } | { estado: "registrado"; proveedorId: string; documentos: number; fallidos: number; propuestas?: number /* REQ-10811 */ };
+  | { estado: "automatica"; proveedorId: string } | { estado: "rebote"; proveedorId: string; correos: string[] } | { estado: "registrado"; proveedorId: string; documentos: number; fallidos: number; propuestas?: number /* REQ-10811 */; historico?: boolean /* REQ-11295 */ };
 
 const INTERNO = /@(.+\.)?travelpuzzle\.com(\.mx)?$/i;
+
+// REQ-11295: el texto que se guarda como resumen (los de Gmail, con su marca de origen).
+const resumenDe = (c: CorreoEntrante) => (c.origen === "gmail" ? `${MARCA_GMAIL} ${c.texto}` : c.texto);
 
 export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): Promise<ResultadoEntrante> {
   if (await deps.repo.yaRegistrado(c.messageId)) return { estado: "duplicado" };
@@ -43,7 +54,7 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
       if (!malas.length) continue;
       const invalidos = [...new Set([...p.correosInvalidos, ...malas])];
       await deps.repo.marcarInvalidos(p.id, invalidos, c.fecha);
-      await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: p.id, direccion: "entrada", asunto: c.asunto, resumen: c.texto, fecha: c.fecha, tipo: "rebote" });
+      await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: p.id, direccion: "entrada", asunto: c.asunto, resumen: resumenDe(c), fecha: c.fecha, tipo: "rebote" });
       deps.log?.(`[proveedores] rebotó ${malas.join(", ")} (${p.id})`);
       return { estado: "rebote", proveedorId: p.id, correos: malas };
     }
@@ -59,10 +70,10 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
   const id = proveedorDeCorreo([c.de, ...c.para, ...c.cc], proveedores);
   if (!id) return { estado: "sin_proveedor" };
   const p = proveedores.find((x) => x.id === id)!;
-  const deNosotros = INTERNO.test(c.de);
+  const deNosotros = c.deNosotros ?? INTERNO.test(c.de); // REQ-11295
   // REQ-1565: una respuesta automática queda en el historial, pero no cuenta como respuesta.
   if (!deNosotros && tipo === "automatica") {
-    await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: "entrada", asunto: c.asunto, resumen: c.texto, fecha: c.fecha, tipo: "automatica" });
+    await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: "entrada", asunto: c.asunto, resumen: resumenDe(c), fecha: c.fecha, tipo: "automatica" });
     return { estado: "automatica", proveedorId: id };
   }
   // REQ-11022: From posiblemente falsificado (SPF/DKIM/DMARC fallido) y fuera del hilo vigente del proveedor: queda en el
@@ -70,13 +81,18 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
   // (lo fijan nuestros envíos y correos que pasaron); un mensaje sospechoso nunca lo fija, así no sirve de ancla.
   const hilo = respondeA(c.encabezados);
   if (!deNosotros && autenticacionFallida(c.encabezados) && !(hilo && p.hiloId && hilo === ultimoDelHilo(p.hiloId) /* REQ-11291: hiloId es la cadena; vale su último */)) {
-    await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: "entrada", asunto: c.asunto, resumen: c.texto, fecha: c.fecha, tipo: "sospechoso" });
+    await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: "entrada", asunto: c.asunto, resumen: resumenDe(c), fecha: c.fecha, tipo: "sospechoso" });
     deps.log?.(`[proveedores] correo sospechoso de ${c.de} (${id}): autenticación fallida`);
     return { estado: "sospechoso", proveedorId: id };
   }
-  await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: deNosotros ? "salida" : "entrada", asunto: c.asunto, resumen: c.texto, fecha: c.fecha, tipo: deNosotros ? "manual" : "respuesta" });
-  const s = aplicarEvento(p, deNosotros ? "enviamos" : "contestaron", c.fecha);
-  await deps.repo.guardarEstado(id, { ...s, ultimoAsunto: c.asunto, hiloId: cadenaEntrante(p.hiloId, c.encabezados, c.messageId) /* REQ-11291 */ }, c.fecha);
+  await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: deNosotros ? "salida" : "entrada", asunto: c.asunto, resumen: resumenDe(c), fecha: c.fecha, tipo: deNosotros ? "manual" : "respuesta" });
+  // REQ-11295: con `noRetroceder`, un correo más viejo que el último de su lado no regresa el estado.
+  const ultimo = deNosotros ? p.ultimoNuestro : p.ultimoSuyo;
+  const historico = !!c.noRetroceder && !!ultimo && c.fecha <= ultimo;
+  if (!historico) {
+    const s = aplicarEvento(p, deNosotros ? "enviamos" : "contestaron", c.fecha);
+    await deps.repo.guardarEstado(id, { ...s, ultimoAsunto: c.asunto, hiloId: cadenaEntrante(p.hiloId, c.encabezados, c.messageId) /* REQ-11291 */ }, c.fecha);
+  }
   if (deNosotros) return { estado: "nuestro" };
   let documentos = 0, fallidos = 0;
   let recibidos = p.checklist ?? [];
@@ -91,13 +107,15 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
     } catch (e) { fallidos++; deps.log?.(`[proveedores] no se subió ${a.nombre}: ${(e as Error).message}`); }
   }
   if (recibidos.length !== (p.checklist ?? []).length) await deps.repo.marcarChecklist(id, recibidos, c.fecha);
+  if (historico) return { estado: "registrado", proveedorId: id, documentos, fallidos, historico: true }; // REQ-11295
   // REQ-1672: un fallo aquí no tumba el registro del correo.
   if (deps.tarifa) await deps.tarifa(p, { messageId: c.messageId, asunto: c.asunto, texto: c.texto }).catch((e) => deps.log?.(`[tarifas] ${(e as Error).message}`));
+  // REQ-11287: la propuesta usa la matriz «ya respondido» (conservadora) y lleva lo que dijo el proveedor (regla A6).
   // REQ-10811 (plan REQ-3457, G3-A): con preguntas abiertas, Mila le propone al PO cuáles parecen contestadas. No cierra ninguna;
   // un fallo del aviso no tumba el registro del correo. Sin avisarPO o sin preguntas, el resultado es el de hoy (LSP).
   if (deps.avisarPO && abiertas(p.preguntas ?? []).length > 0) {
     const propuesta = proponerCierres(p.preguntas ?? [], c.texto);
-    await deps.avisarPO(`Respondió ${p.nombre}: preguntas de alta`, textoPropuestaCierre({ proveedor: p.nombre, asunto: c.asunto, propuesta }))
+    await deps.avisarPO(`Respondió ${p.nombre}: preguntas de alta`, textoPropuestaCierre({ proveedor: p.nombre, asunto: c.asunto, propuesta, loQueDijo: c.texto /* REQ-11287 (A6) */ }))
       .catch((e) => deps.log?.(`[preguntas] no se avisó al PO: ${(e as Error).message}`));
     return { estado: "registrado", proveedorId: id, documentos, fallidos, propuestas: propuesta.contestadas.length };
   }

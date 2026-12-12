@@ -101,6 +101,31 @@ export function ahoraBuenosAires(now: Date): string {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}${BUENOS_AIRES}`;
 }
 
+/**
+ * REQ-11320: viajero como el ejemplo de Hernán (11-12-2026), que es lo único que Tangol acepta EN REAL (prueba real
+ * OX2517, corrida 48935455590): BirthDate y fechas del documento puestas, Email, Phone y Hotel; DocType, DocNumber,
+ * Gender y Nationality VACÍOS. Sin fechas, Tangol real falla con «SqlTransaction se completó; ya no se puede utilizar»;
+ * con documento/género/nacionalidad llenos, «No se puede encontrar el valor solicitado». En ModoTest no valida nada.
+ * Como el sitio no pide fecha de nacimiento ni documento, van las fechas de referencia del ejemplo (por banda de edad).
+ */
+const NACIMIENTO_REFERENCIA = { ADU: "1990-01-01T00:00:00", CHD: "2018-01-01T00:00:00", INF: "2025-01-01T00:00:00" } as const;
+const DOC_EMISION = "2020-01-01T00:00:00";
+const DOC_VENCIMIENTO = "2030-01-01T00:00:00";
+const HOTEL_REFERENCIA = "TravelerHotel";
+// REQ-11320
+export function viajeroTangolReal(t: TravellerInput, contacto: { email: string; phone?: string }, hotel: string | undefined): TravellerInput {
+  const { docType: _dt, docNumber: _dn, gender: _g, nationality: _na, ...base } = t;
+  return {
+    ...base,
+    birthDate: t.birthDate ?? NACIMIENTO_REFERENCIA[t.ageBand],
+    docIssuedDate: t.docIssuedDate ?? DOC_EMISION,
+    docExpirationDate: t.docExpirationDate ?? DOC_VENCIMIENTO,
+    email: t.email ?? contacto.email,
+    ...(t.phone ?? contacto.phone ? { phone: (t.phone ?? contacto.phone) as string } : {}),
+    hotel: (t.hotel?.trim() || hotel || HOTEL_REFERENCIA).slice(0, 200),
+  };
+}
+
 // REQ-11300
 export function conFormatoTangol(input: MakeBookingInput, f: FormatoTangol): MakeBookingInput {
   if (!Number.isInteger(f.serviceId) || f.serviceId <= 0) throw new Error("Tangol: la opción no tiene id de servicio en las tarifas");
@@ -110,6 +135,7 @@ export function conFormatoTangol(input: MakeBookingInput, f: FormatoTangol): Mak
   const { optionName: _n, ...tour } = input.tour;
   return {
     ...input,
+    travellers: input.travellers.map((t) => viajeroTangolReal(t, { email: input.contactEmail, phone: input.contactPhone }, hotel)), // REQ-11320
     tour: {
       ...tour,
       tourId: f.serviceId,

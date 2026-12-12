@@ -3,6 +3,7 @@
 // Gate B: las 3 primeras de cada proveedor quedan en la bandeja de borradores para el «sí B-…» del PO (REQ-11156);
 // después salen directo por Resend desde comercial@ con copia al PO. Canal 'portal': nada aquí (el aviso al PO con los
 // datos es REQ-11252, PR #1115; no se duplica). Aquí no se cobra ni se libera nada.
+// REQ-11319: cuando la solicitud sale directo al proveedor, se le avisa al viajero ('recibida', por Mila o correo).
 import type { Correo } from "@/proveedores/lib/correo";
 import { leerConfigReserva, destinatariosReserva } from "./lib/config";
 import { decidirSalida, estadoInicial } from "./lib/aprobacion";
@@ -12,6 +13,8 @@ import { crearEnlaces } from "./lib/token";
 import { captureBefore, datosDeViaje, inicioTour, pedidoDeViaje } from "./lib/viaje";
 import { avisoNoSalio, avisoPendiente } from "./lib/avisos";
 import type { ReservasRepo, Detalle } from "./repo";
+import { avisarCliente, type DepsAvisoCliente } from "./resolucion";
+import { horasHasta } from "./lib/aviso-cliente";
 
 export interface DepsSolicitar {
   repo: Pick<ReservasRepo, "viajeYProveedor" | "abiertaDe" | "crear" | "cambiar">;
@@ -33,6 +36,8 @@ export interface DepsSolicitar {
   dejarBorrador?: (c: Correo, p: { proveedorId: string; proveedor: string; tipo: string; enviarEn: string; zonaHoraria?: string; aprobacion?: { contexto: string; idioma: string } }) => Promise<{ id: string }>;
   avisarPO: (asunto: string, texto: string) => Promise<unknown>;
   log?: (m: string) => void;
+  /** REQ-11319: aviso al viajero (Mila o correo de respaldo). Sin ella no se le avisa. */
+  cliente?: DepsAvisoCliente;
 }
 
 export type ResultadoSolicitar =
@@ -90,6 +95,8 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar): Promise<R
   try {
     const messageId = await d.enviar(sol.correo);
     await d.repo.cambiar(id, "enviada", { messageId, enviadaAt: ahora }, ahora);
+    if (d.cliente) await avisarCliente({ id, ref: v.ref, proveedorId: config.proveedorId, estado: "enviada", messageId, tokenHash: null, enviadaAt: ahora, corteAt: corte.corteAt,
+      recordatorios: 0, confirmacionProveedor: null, confirmadoPor: null, detalle, createdAt: ahora, updatedAt: ahora }, "recibida", { plazoHoras: horasHasta(corte.corteAt, d.ahora) }, d.cliente); // REQ-11319
     return "enviada";
   } catch (e) {
     d.log?.(`[reserva-proveedor] envío ${folio}: ${(e as Error).message}`);
