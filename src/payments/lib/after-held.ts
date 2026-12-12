@@ -14,3 +14,26 @@ export function componerAfterHeld(hooks: (HeldHook | undefined)[], log: (m: stri
     },
   };
 }
+
+/**
+ * REQ-11336 / REQ-11340: qué hizo la reserva en línea tras la retención, leído del resultado de `afterHeld` (uno o
+ * varios ganchos compuestos). `confirmada`: Tangol confirmó y ya se cobró (el voucher es el único correo al cliente;
+ * el «retuvimos tu tarjeta» sobra). `atendida`: la reserva en línea tomó la solicitud (confirmada, en revisión, con OK
+ * del PO pendiente o rechazada): el aviso «pídela al proveedor» (REQ-11252) no aplica. Lo que no sea de Tangol
+ * (`not_tangol`, `disabled`, undefined, null) deja todo como hoy.
+ */
+export interface ReservaEnLinea { confirmada: boolean; atendida: boolean }
+
+// REQ-11336
+export function reservaEnLinea(resultado: unknown): ReservaEnLinea {
+  const lista = Array.isArray(resultado) ? resultado : [resultado];
+  let confirmada = false;
+  let atendida = false;
+  for (const r of lista) {
+    if (!r || typeof r !== "object") continue;
+    const o = r as { ok?: unknown; result?: unknown; code?: unknown };
+    if (o.ok === true && typeof o.result === "string") { atendida = true; if (o.result === "captured") confirmada = true; }
+    else if (o.ok === false && typeof o.code === "string" && o.code !== "not_tangol" && o.code !== "disabled") atendida = true;
+  }
+  return { confirmada, atendida };
+}
