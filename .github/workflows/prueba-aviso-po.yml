@@ -1,0 +1,22 @@
+# REQ-093 (zoefel-mila) · prueba única del puente de avisos al PO: manda un aviso de prueba a los 2 números del PO y
+# muestra el estado y la ruta (texto o plantilla). Solo corre en este PR; no se fusiona.
+name: Prueba aviso al PO
+on:
+  pull_request:
+    paths: [".github/workflows/prueba-aviso-po.yml"]
+permissions:
+  contents: read
+jobs:
+  aviso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Estado del puente
+        run: curl -s https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos; echo
+      - name: Aviso de prueba a los números del PO
+        env:
+          SECRETO: ${{ secrets.MILA_AVISOS_SECRET }}
+        run: |
+          for n in 5216184486729 5216181129459; do
+            body=$(jq -nc --arg n "$n" '{negocio:"travel-puzzle", numero:$n, texto:"Prueba de avisos de Mila: si te llega este mensaje, los avisos al administrador ya funcionan. No hay que contestar."}')
+            echo "…${n: -4}: $(curl -s -w ' HTTP %{http_code}' -X POST -H "authorization: Bearer $SECRETO" -H 'content-type: application/json' --data "$body" https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos)"
+          done
