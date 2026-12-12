@@ -3,7 +3,7 @@
  * con fecha lejana, que se cancela en la misma corrida dentro de la ventana sin cargo. Sin red: el script la ejecuta.
  * Reglas: solo con TANGOL_BOOKING_LIVE en la pasarela (REQ-11315) y con confirmación explícita en el workflow.
  */
-import type { MakeBookingInput, MakeBookingResult, CancelBookingResult } from "./booking";
+import type { MakeBookingInput, MakeBookingResult, CancelBookingResult, BookingDetailsResult } from "./booking";
 
 export interface ParametrosPruebaReal {
   tourId: number; optionCode: string; optionName?: string; date: string; ref: string; now: Date;
@@ -48,4 +48,25 @@ export function veredictoPruebaReal(make: MakeBookingResult, cancel: CancelBooki
   if (make.modoTest !== false) return { codigo: 1, texto: `Tangol respondió en ModoTest (${make.bookingConfirmation}): la pasarela NO está en vivo; no fue una reserva real.` };
   if (cancel && cancel.outcome === "canceled") return { codigo: 0, texto: `Reserva REAL ${make.bookingConfirmation} confirmada y cancelada (monto de cancelación ${cancel.totalCancelAmount ?? "?"} ${cancel.currency ?? ""}).` };
   return { codigo: 2, texto: `Reserva REAL ${make.bookingConfirmation} confirmada y NO cancelada${cancel?.error ? ` (${cancel.error.code ?? ""} ${cancel.error.message ?? ""})` : ""}: cancelar a mano con Tangol antes de la fecha.` };
+}
+
+/**
+ * REQ-11337: una consulta previa (GetBookingDetails) como resultado de MakeBooking, para cancelar una reserva que ya
+ * existe. Con `confirmacion` (OX…) dada a mano, la reserva se toma por confirmada aunque Tangol no encuentre nuestra
+ * referencia (responde «unknown» a las reservas reales consultadas por ExternalReference); si Tangol dice que ya está
+ * cancelada, no se vuelve a cancelar.
+ */
+// REQ-11337
+export function reservaDesdeConsulta(referencia: string, d: BookingDetailsResult | null, confirmacion: string | null): MakeBookingResult {
+  const confirmada = (d?.status === "confirmed" && !!d.bookingConfirmation) || (!!confirmacion && d?.status !== "canceled");
+  return {
+    outcome: confirmada ? "confirmed" : d?.status === "canceled" ? "rejected" : "doubtful",
+    bookingReference: referencia,
+    bookingConfirmation: d?.bookingConfirmation ?? confirmacion,
+    currency: d?.currency ?? null,
+    totalRackAmount: d?.total ?? null,
+    modoTest: confirmada ? false : null,
+    tours: [],
+    error: confirmada ? null : { code: null, message: d ? `estado ${d.status}` : "sin respuesta de GetBookingDetails" },
+  };
 }

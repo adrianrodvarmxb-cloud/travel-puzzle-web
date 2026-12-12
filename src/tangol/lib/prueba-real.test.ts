@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { entradaPruebaReal, veredictoPruebaReal } from "./prueba-real";
+import { entradaPruebaReal, reservaDesdeConsulta, veredictoPruebaReal } from "./prueba-real";
 import type { MakeBookingResult, CancelBookingResult } from "./booking";
 
 const make = (o: Partial<MakeBookingResult>): MakeBookingResult => ({ outcome: "confirmed", bookingReference: "TP-PR-1", bookingConfirmation: "OX1", currency: "USD", totalRackAmount: 15, modoTest: false, tours: [], error: null, ...o });
@@ -34,5 +34,19 @@ describe("REQ-11316: prueba real única de reserva en Tangol", () => {
     expect(e.travellers[0]).not.toHaveProperty("docType");
     expect(e.travellers[0]).not.toHaveProperty("nationality");
     expect(e.travellers[0]).not.toHaveProperty("gender");
+  });
+});
+
+describe("REQ-11337: cancelar por número de confirmación de Tangol", () => {
+  const unknown = { status: "unknown" as const, bookingReference: "SOL-1", bookingConfirmation: null, travelDate: null, total: null, currency: null, adu: null, child: null, inf: null, tours: [] };
+  it("REQ-11337: con OX… dado a mano, la reserva se toma por confirmada aunque Tangol responda «unknown» a nuestra referencia (reserva real OX2528)", () => {
+    const r = reservaDesdeConsulta("SOL-1", unknown, "OX2528");
+    expect(r).toMatchObject({ outcome: "confirmed", bookingConfirmation: "OX2528", modoTest: false, error: null });
+    expect(reservaDesdeConsulta("SOL-1", null, "OX2528").outcome).toBe("confirmed");
+  });
+  it("REQ-11337: sin confirmación a mano, «unknown» sigue siendo dudosa (nada que cancelar); «canceled» no se vuelve a cancelar aunque venga el OX", () => {
+    expect(reservaDesdeConsulta("SOL-1", unknown, null)).toMatchObject({ outcome: "doubtful", bookingConfirmation: null });
+    expect(reservaDesdeConsulta("SOL-1", { ...unknown, status: "canceled", bookingConfirmation: "OX2528" }, "OX2528").outcome).toBe("rejected");
+    expect(reservaDesdeConsulta("SOL-1", { ...unknown, status: "confirmed", bookingConfirmation: "OX9" }, null)).toMatchObject({ outcome: "confirmed", bookingConfirmation: "OX9" });
   });
 });
