@@ -53,7 +53,7 @@ describe("REQ-10823: precio en la moneda del visitante y moneda del cargo (decis
     expect(localPrice({ amount: 0, currency: "EUR", per: "person" }, { visitorCountry: "MX", fx, lang: "es" })).toEqual({
       shown: { amount: 0, currency: "EUR", approx: false },
       charge: null,
-      text: "Gratis",
+      text: "Free tour", // REQ-11250
     });
   });
 
