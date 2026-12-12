@@ -1,7 +1,7 @@
 'use client';
 /** Versión 1 (sin uso desde la ola 1b; se conserva de forma reversible). */
-import { Section, Field, Input, TextArea, smallBtn } from './fields';
-import { splitLines, type TripFormState, type Patch } from './types';
+import { Section, Field, Input, TextArea, smallBtn } from '@/components/admin/trips/fields';
+import { splitLines, type TripFormState, type Patch } from '@/components/admin/trips/types';
 
 /** Itinerario por día, incluye / no incluye y visa. */
 export function ContentSection({ v, patch }: { v: TripFormState; patch: Patch }) {
