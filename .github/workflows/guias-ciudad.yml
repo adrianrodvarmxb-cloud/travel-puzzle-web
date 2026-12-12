@@ -216,8 +216,10 @@ jobs:
           npx tsx src/scripts/esperar-deploy.ts "${{ steps.merge.outputs.sha }}" --desde "$desde" --minutos 60 --motivo "$RUNNER_TEMP/guias/motivo"
 
       - name: Registrar la publicación
+        env:
+          URLS_GUIAS: ${{ steps.validar.outputs.urls }} # REQ-11279
         run: |
-          gh api "repos/$REPO/issues/${{ steps.pr.outputs.number }}/comments" -f body="Publicado: ${{ steps.validar.outputs.urls }} (merge squash por el gate G5; deploy y humo de producción en verde)." > /dev/null
+          gh api "repos/$REPO/issues/${{ steps.pr.outputs.number }}/comments" -f body="Publicado: $URLS_GUIAS (merge squash por el gate G5; deploy y humo de producción en verde)." > /dev/null
 
       - name: Dejar el motivo en un issue (NO PUBLICADO)
         if: failure()

@@ -35,8 +35,10 @@ jobs:
         run: |
           echo "url=$(grep -oE '"GATEWAY_URL": *"[^"]+"' wrangler.jsonc | sed -E 's/.*"(https[^"]+)"/\1/')" >> "$GITHUB_OUTPUT"
       - name: Salud de la pasarela
+        env:
+          GATEWAY_URL: ${{ steps.pasarela.outputs.url }} # REQ-11279: por variable, nunca pegado dentro del script
         run: |
-          h=$(curl -sS -m 30 "${{ steps.pasarela.outputs.url }}/health"); echo "$h"
+          h=$(curl -sS -m 30 "$GATEWAY_URL/health"); echo "$h"
           echo "$h" | grep -q '"ok":true' || { echo "::error::La pasarela no responde /health."; exit 1; }
       - name: Auditoría en ModoTest
         env:

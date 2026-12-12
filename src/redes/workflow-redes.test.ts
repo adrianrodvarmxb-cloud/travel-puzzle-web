@@ -9,7 +9,9 @@ describe("workflow redes-diario.yml", () => {
   it("REQ-1075: se lanza tras publicar la entrada (blog-diario lo despacha con la ruta) y corre el script de redes", () => {
     expect(wf).toMatch(/workflow_dispatch:\s+inputs:\s+ruta:/);
     expect(blog.indexOf("- name: Lanzar las redes del día")).toBeGreaterThan(blog.indexOf("- name: Registrar la publicación"));
-    expect(blog).toContain('actions/workflows/redes-diario.yml/dispatches" -f ref=main -f "inputs[ruta]=${{ steps.validar.outputs.path }}"');
+    // REQ-11279: la ruta entra por variable (RUTA_BLOG = steps.validar.outputs.path), no pegada dentro del script.
+    expect(blog).toContain('actions/workflows/redes-diario.yml/dispatches" -f ref=main -f "inputs[ruta]=$RUTA_BLOG"');
+    expect(blog).toMatch(/RUTA_BLOG: \$\{\{ steps\.validar\.outputs\.path \}\}/);
     expect(blog.indexOf("- name: Láminas de Instagram")).toBeLessThan(blog.indexOf("- name: Validar y agregar a diario.json"));
     expect(wf).toContain('npx tsx src/scripts/redes-diario.ts "$RUTA" --salida redes-salida');
   });
