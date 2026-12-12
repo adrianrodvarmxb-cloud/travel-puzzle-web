@@ -13,7 +13,7 @@ import { addonsPickOn } from '@/trips/lib/addon-pick';
 import { cartFlags } from '@/cart/lib/flags';
 import { parseTripPieceQuery, tripPieceHref } from '@/cart/lib/trip-piece';
 
-export const metadata: Metadata = { title: 'Gracias · Travel Puzzle', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Gracias' /* REQ-11273: el template pone la marca */, robots: { index: false, follow: false } };
 
 /** Thank you page de la solicitud (documento 2024). */
 export default async function ThanksPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
