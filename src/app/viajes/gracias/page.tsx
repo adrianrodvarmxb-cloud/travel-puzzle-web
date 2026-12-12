@@ -6,6 +6,8 @@ import { SiteFooter } from '@/components/home/v2/SiteFooter';
 import { contactFromEnv } from '@/booking/tour-summary';
 import { isHelpVisible } from '@/help/lib/faq';
 import { tripCopy } from '@/trips/lib/copy';
+import { intentoDe, vistaGracias } from '@/reservas-proveedor/lib/gracias'; // REQ-11373
+import { cargarEstadoFolio, graciasIo } from '@/reservas-proveedor/gracias-load';
 import { anyTripsVisible } from '@/trips/public-load';
 import { getRouteLanguage } from '@/i18n/server';
 import { headers } from 'next/headers';
@@ -21,6 +23,10 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
     const q = await searchParams;
     const folio = /^SOL-\d{8}-[A-Z0-9]{4}$/.test(q.folio ?? '') ? q.folio! : null;
     const back = q.volver?.startsWith('/viajes/') ? q.volver : '/tours';
+    // REQ-11373: el estado real del folio (retenida, confirmando o sin tarjeta), leído en el servidor; si falla, la página de siempre.
+    const lang0 = await getRouteLanguage();
+    const ret = folio ? await cargarEstadoFolio(folio, lang0, await graciasIo()).then((e) => vistaGracias(e, { lang: lang0, ahoraMs: Date.now(), tarjetaFalta: q.tarjeta === 'falta', intento: intentoDe(q.n), volver: back, folio }))
+        .catch((e) => { console.error(`[gracias] estado del folio ${folio}:`, (e as Error).message); return null; }) : null;
     const c = tripCopy(await getRouteLanguage());
     // REQ-11227 (opción B del PO): tras solicitar un viaje de agencia, «Arma tu viaje» con sus adicionales y complementos.
     const env = process.env as Record<string, string | undefined>;
@@ -33,8 +39,14 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
             <main className="tp-dark min-h-[70vh]">
                 <section className="mx-auto max-w-xl px-4 py-20 text-center">
                     <p className="text-5xl" aria-hidden>🧩</p>
-                    <h1 className="font-display mt-4 text-3xl font-bold text-white md:text-4xl">{c.thanksTitle}</h1>
-                    <p className="mt-3 text-lg text-[#D5DCEE]">{c.thanksLead}</p>
+                    {ret?.kind === 'confirmando' && <meta httpEquiv="refresh" content={`${ret.recargaSeg};url=${ret.siguiente}`} />}
+                    <h1 className="font-display mt-4 text-3xl font-bold text-white md:text-4xl">{ret?.titulo ?? c.thanksTitle}</h1>
+                    {ret ? (
+                        <div data-retencion={ret.kind} className="mt-3 space-y-2 text-lg text-[#D5DCEE]">
+                            {ret.lineas.map((l) => <p key={l}>{l}</p>)}
+                            {ret.kind === 'sin_tarjeta' && <a href={ret.boton.href} className="mt-4 inline-block rounded-full bg-[#008DFF] px-6 py-3 text-sm font-bold text-white">{ret.boton.label}</a>}
+                        </div>
+                    ) : <p className="mt-3 text-lg text-[#D5DCEE]">{c.thanksLead}</p>}
                     {folio && <p className="font-data mt-6 text-sm uppercase tracking-[0.2em] text-[#A9B6D6]">{c.thanksFolio}: <span className="text-white">{folio}</span></p>}
                     <p className="mt-2 text-sm text-[#A9B6D6]">{c.thanksMail}</p>
                     <div className="mt-8 flex flex-col items-center gap-3">
