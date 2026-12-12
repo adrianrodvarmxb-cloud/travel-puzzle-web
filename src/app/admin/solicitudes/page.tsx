@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { getPrisma } from '@/lib/prisma';
 import { REQUEST_STATUSES, REQUEST_STATUS_LABEL, type RequestStatus } from '@/trips/lib/request';
 import { formatMoney } from '@/trips/lib/money';
 import { RequestStatusControl } from '@/components/admin/RequestStatusControl';
@@ -9,6 +8,12 @@ import { stripeEnabled, listPayments } from '@/payments/deps';
 import { formatMXN } from '@/payments/lib/email';
 import { RefundControl } from '@/components/admin/RefundControl';
 import { gestionEncendida } from '@/agente/lib/cliente';
+import { getD1, getPrisma } from '@/lib/prisma';
+import { reservasApiPorSolicitud } from '@/octo/estado-admin';
+import type { TonoReserva } from '@/octo/lib/estado-admin';
+
+// REQ-11329: color por tono de la reserva con el proveedor.
+const TONO: Record<TonoReserva, string> = { ok: 'text-[#7EE2A8]', espera: 'text-[#EAF54F]', alerta: 'text-[#FF9C8A]', neutro: 'text-[#A9B6D6]' };
 
 /** Panel de solicitudes de cotización (gate M). */
 export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ estado?: string }> }) {
@@ -18,6 +23,8 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
     // REQ-118: sin STRIPE_ENABLED no se consulta ni se pinta nada de pagos.
     const payOn = stripeEnabled();
     const payments = payOn ? await listPayments(rows.map((r) => r.id)) : [];
+    // REQ-11329: estado y número de la reserva con Tangol o Big Bus (OctoBooking); si D1 falla, no se pinta la línea.
+    const reservas = await reservasApiPorSolicitud(getD1() as unknown as Parameters<typeof reservasApiPorSolicitud>[0], rows.map((r) => r.id));
     return (
         <>
             <h1 className="font-display text-4xl font-bold text-white">Solicitudes</h1>
@@ -44,6 +51,16 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                             <p className="mt-1">{r.firstName} {r.lastName} · <a href={`mailto:${r.email}`} className="underline">{r.email}</a> · <a href={wa} target="_blank" rel="noopener" className="underline">{r.phone} (WhatsApp)</a></p>
                             {r.hotel && <p>Hotel: {r.hotel}</p>}
                             {r.comments && <p className="mt-1 whitespace-pre-line text-[#A9B6D6]">“{r.comments}”</p>}
+                            {(() => {
+                                const rv = reservas.get(r.id);
+                                return rv ? (
+                                    <p className="mt-2" data-testid="reserva-proveedor">
+                                        Reserva con {rv.proveedor}: <span className={`font-semibold ${TONO[rv.tono]}`}>{rv.texto}</span>
+                                        {rv.numero && <> · Nº <span className="font-data text-white">{rv.numero}</span></>}
+                                        {rv.prueba && <span className="ml-2 rounded-full border border-white/20 px-2 py-0.5 text-[11px]">Prueba (ModoTest)</span>}
+                                    </p>
+                                ) : null;
+                            })()}
                             {payOn && (() => {
                                 const mine = payments.filter((p) => p.requestId === r.id);
                                 return (
