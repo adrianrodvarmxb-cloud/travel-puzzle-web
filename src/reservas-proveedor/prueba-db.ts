@@ -25,10 +25,16 @@ export function dbDePrueba(): { db: DbReservas; sql: Sqlite } {
 }
 
 /** Un viaje de Exotic Escapes (agencia ag-exotic) con su solicitud SOL-20261211-ABCD; el proveedor en el modo pedido. */
-export function sembrar(sql: Sqlite, p: { reservaModo?: string; aprobadasPrevias?: number; canal?: string | null; date?: string; idioma?: string } = {}) {
+// REQ-11303: el fixture lleva una fuente de prueba que autoriza su canal y su buzón (sin fuente válida no se pide nada).
+// Es solo dato de prueba: en la config real Exotic aún no confirmó su buzón de reservas (config-inicial.ts).
+export function sembrar(sql: Sqlite, p: { reservaModo?: string; aprobadasPrevias?: number; canal?: string | null; date?: string; idioma?: string; fuente?: Record<string, unknown> | null } = {}) {
+  const canal = p.canal === undefined ? "correo" : p.canal;
+  const fuente = p.fuente === undefined
+    ? { tipo: "correo_acordado", referencia: "fuente de prueba: correo acordado ficticio del fixture", fecha: "2026-11-19", canal: canal ?? "correo", correos: ["spain@exoticescapes.co.in"] }
+    : p.fuente;
   sql.prepare(`INSERT INTO "Proveedor" ("id","nombre","agencyId","idioma","contacto","zonaHoraria") VALUES ('exotic-escapes','Exotic Escapes','ag-exotic',?,'+91 98 0000 0000 (Raj)','Asia/Kolkata')`).run(p.idioma ?? "es");
-  sql.prepare(`UPDATE "Proveedor" SET "canalReserva"=?, "correoReservas"='spain@exoticescapes.co.in', "plazoHoras"=48, "datosObligatorios"='["nombres","pasaporte"]', "reservaModo"=?, "aprobadasPrevias"=?`)
-    .run(p.canal === undefined ? "correo" : p.canal, p.reservaModo ?? "apagado", p.aprobadasPrevias ?? 0);
+  sql.prepare(`UPDATE "Proveedor" SET "canalReserva"=?, "correoReservas"='spain@exoticescapes.co.in', "plazoHoras"=48, "datosObligatorios"='["nombres","pasaporte"]', "reservaModo"=?, "aprobadasPrevias"=?, "fuenteReserva"=?`)
+    .run(canal, p.reservaModo ?? "apagado", p.aprobadasPrevias ?? 0, fuente ? JSON.stringify(fuente) : null);
   sql.prepare(`INSERT INTO "Trip" ("id","agencyId") VALUES ('trip-1','ag-exotic')`).run();
   sql.prepare(`INSERT INTO "TripRequest" ("id","ref","tripId","tripTitle","optionName","date","time","adults","children","firstName","lastName","email","phone","hotel")
     VALUES ('req-1','SOL-20261211-ABCD','trip-1','Rajastán 8 días','Privado',?,'09:00',2,1,'Ana','Pérez','ana@example.com','5550000000','Hotel Taj')`).run(p.date ?? "2027-03-10");

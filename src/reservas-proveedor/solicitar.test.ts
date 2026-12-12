@@ -41,6 +41,16 @@ describe("solicitar la reserva tras la retención (REQ-11263)", () => {
     expect(t.avisos).toEqual([]);
   });
 
+  it("REQ-11303: encendido pero sin fuente, con borrador o con canal no autorizado, no se pide nada al proveedor", async () => {
+    for (const fuente of [null, { tipo: "borrador", referencia: "borrador v5 sin firmar del acuerdo", fecha: "2026-12-10", canal: "correo", correos: ["spain@exoticescapes.co.in"] },
+      { tipo: "terminos", referencia: "términos de prueba que autorizan solo portal", fecha: "2026-12-10", canal: "portal", correos: [] }]) {
+      const t = armar({ reservaModo: "directo", aprobadasPrevias: 5, fuente });
+      expect(await solicitarReserva(REF, t.deps), JSON.stringify(fuente)).toBe("apagado");
+      expect(t.filas()).toEqual([]);
+      expect(t.enviados.length + t.borradores.length).toBe(0);
+    }
+  });
+
   it("REQ-11263: sin solicitud o sin proveedor del viaje, nada", async () => {
     const t = armar({ reservaModo: "directo" });
     expect(await solicitarReserva("SOL-NO-EXISTE", t.deps)).toBe("sin_solicitud");
