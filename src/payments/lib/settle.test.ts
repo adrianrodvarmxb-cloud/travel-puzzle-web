@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { decideCapture, PO_APPROVAL_CENTAVOS, type HeldRequest, type ProviderConfirmation } from "./settle";
+import { decideCapture, precioCambio, PO_APPROVAL_CENTAVOS, type HeldRequest, type ProviderConfirmation } from "./settle";
 
 const held: HeldRequest = { date: "2026-12-10", adults: 2, children: 1, infants: 0, amount: 1500, currency: "USD", heldCentavos: 780000 };
 const conf: ProviderConfirmation = { date: "2026-12-10", adults: 2, children: 1, infants: 0, amount: 1500, currency: "USD" };
@@ -36,5 +36,23 @@ describe("decideCapture", () => {
   });
   it("REQ-3483: con el OK del PO cobra aunque haya motivos", () => {
     expect(decideCapture({ ...held, heldCentavos: 2_500_000 }, { ...conf, date: "2026-12-12" }, true)).toEqual({ action: "capture" });
+  });
+});
+
+describe("REQ-11321: tolerancia de precio al cobrar (el cliente paga lo cotizado)", () => {
+  it("REQ-11321: USD 15 cotizados contra 14.99 confirmados por Tangol → cobra sola", () => {
+    expect(decideCapture({ ...held, amount: 15 }, { ...conf, amount: 14.99 }, false)).toEqual({ action: "capture" });
+    expect(precioCambio({ amount: 15, currency: "USD" }, { amount: 14.99, currency: "USD" })).toBe(false);
+  });
+  it("REQ-11321: igual, o más barato hasta 2 % o 1 unidad (lo mayor) → cobra; más barato que eso → OK del PO", () => {
+    expect(precioCambio({ amount: 1500, currency: "USD" }, { amount: 1470, currency: "USD" })).toBe(false);
+    expect(precioCambio({ amount: 1500, currency: "USD" }, { amount: 1469.99, currency: "USD" })).toBe(true);
+    expect(precioCambio({ amount: 20, currency: "USD" }, { amount: 19, currency: "USD" })).toBe(false);
+    expect(precioCambio({ amount: 20, currency: "USD" }, { amount: 18.99, currency: "USD" })).toBe(true);
+  });
+  it("REQ-11321: más caro (≥ 1 centavo) u otra moneda → OK del PO, como antes", () => {
+    expect(precioCambio({ amount: 15, currency: "USD" }, { amount: 15.01, currency: "USD" })).toBe(true);
+    expect(precioCambio({ amount: 15, currency: "USD" }, { amount: 15, currency: "EUR" })).toBe(true);
+    expect(decideCapture(held, { ...conf, amount: 1600 }, false)).toEqual({ action: "needs_po", reasons: ["price_changed"] });
   });
 });
