@@ -3,12 +3,13 @@ import Link from '@/components/i18n/LocalizedLink';
 export interface PostCardModel { href: string; pillar: string; title: string; summary: string; date: string; draft: boolean; cover?: { src: string; alt: string } }
 
 /** Tarjeta del índice y de relacionados (imagen 16:9 opcional, pilar, título, resumen, fecha). Sin hooks. */
-export function PostCard({ p, featured = false }: { p: PostCardModel; featured?: boolean }) {
+// REQ-11268 / REQ-1564: `lazy` para tarjetas que van abajo de la página (inicio, país, ciudad); no descargan fuera de pantalla.
+export function PostCard({ p, featured = false, lazy = false }: { p: PostCardModel; featured?: boolean; lazy?: boolean }) {
   return (
     <Link href={p.href} className={`group block overflow-hidden rounded-2xl border border-[#008DFF]/45 bg-[#0E1A40] transition-colors hover:border-[#EAF54F]/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#EAF54F] ${featured ? 'md:grid md:grid-cols-2' : ''}`}>
       {p.cover ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={p.cover.src} alt={p.cover.alt} className="aspect-video w-full object-cover" />
+        <img src={p.cover.src} alt={p.cover.alt} className="aspect-video w-full object-cover" {...(lazy ? { loading: 'lazy' as const, decoding: 'async' as const } : {})} />
       ) : (
         <div aria-hidden className="aspect-video w-full bg-[linear-gradient(135deg,#0A1330_0%,#16306B_55%,#008DFF_100%)]" />
       )}
