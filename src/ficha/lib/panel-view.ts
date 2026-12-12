@@ -22,7 +22,7 @@ import { milaCta } from "./closing-view";
 import { localPrice, localPriceUrl, type FxTable } from "./local-price";
 import type { FichaLang, FichaModel } from "./model";
 import type { PanelPlan } from "./panel-plan";
-import { advisorConfirmation } from "./payment-copy";
+import { advisorConfirmation , instantConfirmation } from "./payment-copy";
 import type { FichaPrefill } from "./prefill";
 import { referenciaFicha, whatsappLink } from "./whatsapp-context";
 import type { TipGuide } from "@/tours/lib/tip-guide";
@@ -89,6 +89,8 @@ export function paymentNoteText(plan: PanelPlan, f: Pick<FichaModel, "price" | "
       return amount > 0 && currency ? paidPolicy({ fullPrice: amount, payNow: 0, isPartiallyPaid: false, currency }, f.lang).payment : null;
     case "advisor-confirms":
       return advisorConfirmation(f.lang);
+    case "pay-online-instant": // REQ-11332
+      return instantConfirmation(f.lang);
     case "none":
       return null;
   }

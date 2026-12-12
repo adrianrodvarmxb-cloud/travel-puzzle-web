@@ -51,7 +51,7 @@ describe("REQ-10565: orquestador retener → MakeBooking → cobrar o liberar", 
   it("REQ-10565: confirmada → captura (REQ-3483) con la confirmación de Tangol y guarda la reserva CONFIRMED", async () => {
     const d = deps();
     expect(await reserveAfterHold("TP-1001", d)).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-1" });
-    expect(d.settle).toHaveBeenCalledWith({ ref: "TP-1001", action: "capture", confirmation: { date: "2027-01-15", adults: 2, children: 0, infants: 0, amount: 100, currency: "USD" } });
+    expect(d.settle).toHaveBeenCalledWith({ ref: "TP-1001", action: "capture", confirmation: { date: "2027-01-15", adults: 2, children: 0, infants: 0, amount: 100, currency: "USD" }, silenciarCliente: false });
     expect(d.saveBooking).toHaveBeenCalledWith({ ref: "TP-1001", status: "CONFIRMED", bookingConfirmation: "TG-1", modoTest: true });
     expect(d.getBookingDetails).not.toHaveBeenCalled();
   });
@@ -121,6 +121,12 @@ describe("REQ-10565: orquestador retener → MakeBooking → cobrar o liberar", 
 });
 
 describe("REQ-11325: el cliente recibe el voucher de Tangol cuando se cobró", () => {
+  it("REQ-11336: con voucher cableado, el cobro va con silenciarCliente (el voucher es el único correo al cliente)", async () => {
+    const d = deps({ notifyCustomer: vi.fn(async () => undefined) });
+    await reserveAfterHold("TP-1001", d);
+    expect(d.settle).toHaveBeenCalledWith(expect.objectContaining({ action: "capture", silenciarCliente: true }));
+  });
+
   it("REQ-11325: con captured llama a notifyCustomer con ref, confirmación, centavos cobrados, lo enviado y la respuesta de Tangol", async () => {
     const made = make({ outcome: "confirmed", bookingConfirmation: "TG-1" });
     const notifyCustomer = vi.fn(async () => undefined);

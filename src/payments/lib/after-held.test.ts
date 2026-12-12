@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { componerAfterHeld } from "./after-held";
+import { componerAfterHeld, reservaEnLinea } from "./after-held";
 
 describe("ganchos tras la retención (REQ-11263)", () => {
   it("REQ-11263: Tangol y la reserva al proveedor corren los dos; si uno falla, el otro sigue", async () => {
@@ -16,5 +16,23 @@ describe("ganchos tras la retención (REQ-11263)", () => {
 
   it("REQ-11263: sin ganchos (Tangol apagado y nada más) no agrega afterHeld", () => {
     expect(componerAfterHeld([undefined])).toEqual({});
+  });
+});
+
+describe("REQ-11336 / REQ-11340: qué hizo la reserva en línea tras la retención", () => {
+  it("REQ-11336: confirmada y cobrada (captured) → el voucher es el único correo al cliente", () => {
+    expect(reservaEnLinea([{ ok: true, result: "captured", bookingConfirmation: "OX1" }, "enviada"])).toEqual({ confirmada: true, atendida: true });
+    expect(reservaEnLinea({ ok: true, result: "captured", bookingConfirmation: "OX1" })).toEqual({ confirmada: true, atendida: true });
+  });
+  it("REQ-11340: reservada con OK del PO pendiente, en revisión o rechazada → atendida (sin «pídela al proveedor»), pero no confirmada", () => {
+    expect(reservaEnLinea([{ ok: true, result: "needs_po", bookingConfirmation: "OX1", reasons: ["price_changed"] }])).toEqual({ confirmada: false, atendida: true });
+    expect(reservaEnLinea([{ ok: false, code: "review" }])).toEqual({ confirmada: false, atendida: true });
+    expect(reservaEnLinea([{ ok: true, result: "released" }])).toEqual({ confirmada: false, atendida: true });
+  });
+  it("REQ-11336: lo que no es de Tangol o está apagado deja todo como hoy", () => {
+    expect(reservaEnLinea([{ ok: false, code: "not_tangol" }, null])).toEqual({ confirmada: false, atendida: false });
+    expect(reservaEnLinea([{ ok: false, code: "disabled" }])).toEqual({ confirmada: false, atendida: false });
+    expect(reservaEnLinea(undefined)).toEqual({ confirmada: false, atendida: false });
+    expect(reservaEnLinea("texto")).toEqual({ confirmada: false, atendida: false });
   });
 });
