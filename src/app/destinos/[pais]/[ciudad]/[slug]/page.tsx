@@ -36,6 +36,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { FichaMobileAdd, FichaPanel } from '@/components/ficha/FichaPanel';
 import { addLocator } from '@/cart/lib/add-request'; // REQ-11163
 import { fichaControls } from '@/components/ficha/panel/controls'; // REQ-10925
+import { bookingFlowUnicoOn } from '@/booking/lib/flow'; // REQ-11326
 import { mobileBooking } from '@/ficha/lib/mobile-booking'; // REQ-11159
 import { FichaMeetingMap } from '@/components/ficha/blocks/FichaMeetingMap'; // REQ-10860
 import { TourMobileBar } from '@/components/tours/one/TourMobileBar';
@@ -175,7 +176,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 const views: FichaBlockViews = punto
                     ? { ...unica.page.views, 'punto-de-encuentro': { ...punto, children: <FichaMeetingMap view={punto.view} label={punto.text.heading} /> } }
                     : unica.page.views;
-                const controls = fichaControls(unica.ficha);
+                const controls = fichaControls(unica.ficha, { reserveFlowOn: bookingFlowUnicoOn(process.env as Record<string, string | undefined>, h.get('host')) }); // REQ-11326: botón «Reservar» de Tangol hacia /reservar
                 const movil = mobileBooking(unica.page.panel.plan, controls); // REQ-11159
                 const cart = addLocator('tour', (await params).slug, unica.ficha.lang) ?? undefined; // REQ-11163: «Agregar a mi viaje» al carrito en servidor
                 // Mismo marco que la ficha de hoy: barra de navegación y fondo oscuro (`tp-dark`), pie una sola vez.
