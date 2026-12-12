@@ -163,7 +163,7 @@
     // Bloque 17 «Mila» y ayuda del panel con Mila (decisiones 40/42, REQ-10840/REQ-10856): solo lo lee la plantilla única; nunca en FREETOUR.
     "FICHA_MILA_ENABLED": "true",
     // Botón «Agregar a mi viaje» (decisión 23): lo lee la plantilla única; "true" solo con el carrito en servidor (ola 10, REQ-10602).
-    "CART_ADD_ENABLED": "false",
+    "CART_ADD_ENABLED": "preview", // 11-12-2026 (REQ-11163, decisión A): carrito en servidor solo en versiones sin tráfico para el OK visual del PO. Regreso: "false"
     // Transporte (tipo M, p. ej. Big Bus bajo solicitud). Regreso: "false" (los viajes siguen en D1, solo se ocultan).
     "TRANSPORT_ENABLED": "true",
     // Lectura escalonada de salidas de Freetour (idiomas y fechas, REQ-049). "true" después de la migración 0012 y con OK.

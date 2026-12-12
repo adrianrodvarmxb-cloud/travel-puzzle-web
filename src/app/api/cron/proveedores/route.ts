@@ -21,12 +21,12 @@ export async function GET(request: Request) {
     }
     const env = process.env as Record<string, string | undefined>;
     if (!proveedoresEncendido(env)) return NextResponse.json({ success: true, skipped: 'proveedores_off' });
-    const { repo, enviar, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, guardarHilo } = proveedoresDeps(env); // REQ-11296, REQ-11291
+    const { repo, enviar, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, recordatorios, guardarHilo } = proveedoresDeps(env); // REQ-11296, REQ-11291, REQ-11286
     const hoy = new Date().toISOString();
     // REQ-10693: sin `borrador` (bandeja apagada) la revisión no manda nada directo: lo reporta como detenido.
     // REQ-11054: cada etapa va aislada; si una lanza, las demás corren igual y el error sale en la respuesta.
     const errores: { etapa: string; error: string }[] = [];
-    const reporte = await correrEtapa("revision", () => revisionDiaria({ repo, borrador, hoy, log: console.log, contacto, firma, expedientes }) /* REQ-3430, REQ-11251, REQ-11296 */, errores);
+    const reporte = await correrEtapa("revision", () => revisionDiaria({ repo, borrador, hoy, log: console.log, contacto, firma, expedientes, recordatorios, avisarPO }) /* REQ-3430, REQ-11251, REQ-11296, REQ-11286, REQ-11287 */, errores);
     // REQ-10693: lo que llegó a su hora sale ahora; lo cancelado por el PO no. REQ-10762: en modo manual el cron no manda nada.
     const salidas = borradoresEncendido(env) ? await correrEtapa("borradores", () => enviarVencidos({ repo: borradores, enviar, hoy, siteUrl: env.SITE_URL ?? "", avisarPO, log: console.log, modo: modoBorradores(env), anotar: expedientes?.anotar /* REQ-11296 */, guardarHilo /* REQ-11291 */ }, REMITENTE), errores) : null;
     // REQ-1568: lunes 9:00 de México, el resumen semanal (solo con el puente de avisos configurado).

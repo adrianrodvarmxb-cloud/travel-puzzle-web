@@ -16,6 +16,7 @@ import { createTarifasRepo } from "./tarifa-repo";
 import { createContactoRepo } from "./contacto-repo";
 import { createExpedientes } from "./expediente"; // REQ-11296
 import { expedientesR2 } from "./expediente-r2"; // REQ-11296
+import { createRecordatoriosRepo } from "./recordatorio-repo"; // REQ-11286
 import type { DepsTarifa } from "./tarifa";
 import type { MarkupRates } from "../trips/lib/markup";
 import { priceFrom } from "../trips/lib/pricing";
@@ -62,9 +63,11 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   // PROVEEDORES_MILA_ON. Sin binding queda `undefined` y todo sigue como hoy.
   const almacen = proveedoresEncendido(env) ? expedientesR2() : undefined;
   const expedientes = almacen ? createExpedientes(almacen) : undefined;
+  // REQ-11286, REQ-11287: hilo del proveedor (ProveedorMensaje) y recordatorio con fecha (migración 0042; sin ella no se escribe).
+  const recordatorios = createRecordatoriosRepo(db);
   // REQ-11291: tras enviar un borrador, el hilo del proveedor queda en el Message-ID real (cadena acumulada).
   const guardarHilo = (proveedorId: string, hilo: string, ahora: string) => guardarHiloProveedor(db, proveedorId, hilo, ahora);
-  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, guardarHilo };
+  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, recordatorios, guardarHilo };
 }
 
 /** REQ-10693: la bandeja de borradores programados; exige la migración 0034 aplicada. */

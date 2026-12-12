@@ -4,6 +4,8 @@
  * CART_PAYMENTS_ENABLED: cobros por adaptador (candado Stripe/pagos, solo con OK del PO).
  * VISA_ENABLED / ETIAS_ENABLED: tarjetas de asesoría de visa y ETIAS (REQ-109).
  */
+import { isPreviewHost } from "@/ficha/lib/flags";
+
 export interface CartFlags { enabled: boolean; payments: boolean; visa: boolean; etias: boolean }
 
 export function cartFlags(env: Record<string, string | undefined>): CartFlags {
@@ -13,4 +15,14 @@ export function cartFlags(env: Record<string, string | undefined>): CartFlags {
     visa: env.VISA_ENABLED === "true",
     etias: env.ETIAS_ENABLED === "true",
   };
+}
+
+/**
+ * REQ-11163: «Agregar a mi viaje» y «Tu viaje por día» (carrito en servidor). "true" = en producción; "preview" = solo
+ * en versiones sin tráfico (preview de Workers o local) para el OK visual del PO; cualquier otro valor = apagada.
+ */
+// REQ-11163
+export function cartAddOn(env: Record<string, string | undefined>, host: string | null | undefined): boolean {
+  const v = (env.CART_ADD_ENABLED ?? "").trim().toLowerCase();
+  return v === "true" || (v === "preview" && isPreviewHost(host));
 }
