@@ -40,7 +40,8 @@ jobs:
         env:
           GATEWAY_URL: https://pasarela.travelpuzzle.com.mx
           GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
+          MAX_DESTINOS: ${{ inputs.max_destinos }} # REQ-11279
         run: |
           if [ -z "$GATEWAY_SECRET" ]; then echo "NO HAY GATEWAY_SECRET en los secretos del repo."; exit 1; fi
-          npx tsx src/scripts/tipos-tangol.ts "${{ inputs.max_destinos }}" | tee "$RUNNER_TEMP/tipos.txt"
+          npx tsx src/scripts/tipos-tangol.ts "$MAX_DESTINOS" | tee "$RUNNER_TEMP/tipos.txt"
           { echo "## Tipos de Tangol"; echo '```'; cat "$RUNNER_TEMP/tipos.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

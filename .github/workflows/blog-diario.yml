@@ -248,16 +248,22 @@ jobs:
 
       - name: Aviso a IndexNow (si está encendido)
         continue-on-error: true
-        run: npx tsx src/scripts/blog-indexnow.ts "${{ steps.validar.outputs.path }}"
+        env:
+          RUTA_BLOG: ${{ steps.validar.outputs.path }} # REQ-11279: la ruta sale del texto generado; entra por variable
+        run: npx tsx src/scripts/blog-indexnow.ts "$RUTA_BLOG"
 
       - name: Registrar la publicación
+        env:
+          URL_BLOG: ${{ steps.validar.outputs.url }} # REQ-11279
         run: |
-          gh api "repos/$REPO/issues/${{ steps.pr.outputs.number }}/comments" -f body="Publicado: ${{ steps.validar.outputs.url }} (merge squash por el gate «Publica solo cada día»; deploy y humo de producción en verde)." > /dev/null
+          gh api "repos/$REPO/issues/${{ steps.pr.outputs.number }}/comments" -f body="Publicado: $URL_BLOG (merge squash por el gate «Publica solo cada día»; deploy y humo de producción en verde)." > /dev/null
 
       # REQ-1075: redes del día (LinkedIn, Facebook, Instagram) con el mismo tema, ya publicada la entrada.
       - name: Lanzar las redes del día
         continue-on-error: true
-        run: gh api -X POST "repos/$REPO/actions/workflows/redes-diario.yml/dispatches" -f ref=main -f "inputs[ruta]=${{ steps.validar.outputs.path }}"
+        env:
+          RUTA_BLOG: ${{ steps.validar.outputs.path }} # REQ-11279
+        run: gh api -X POST "repos/$REPO/actions/workflows/redes-diario.yml/dispatches" -f ref=main -f "inputs[ruta]=$RUTA_BLOG"
 
       - name: Dejar el motivo en un issue (NO PUBLICADO)
         if: failure()

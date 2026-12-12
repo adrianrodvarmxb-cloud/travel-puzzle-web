@@ -73,10 +73,13 @@ jobs:
         run: bash tmp/crudo/subir.sh
       - name: Verificar en D1 contra el ensayo
         if: ${{ inputs.escribir && steps.crudo.outputs.on == 'true' }}
+        env:
+          NOMBRE: ${{ inputs.archivo }} # REQ-11279: por variable y validado antes de entrar al SQL
         run: |
           set -euo pipefail
+          [[ "$NOMBRE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "::error::Nombre de archivo no válido."; exit 1; }
           esperado=$(jq '[.tamanos[].items] | add' tmp/crudo-reporte.json)
-          npx wrangler d1 execute travel-puzzle --remote --json --command "SELECT COUNT(*) AS n FROM ProviderRecord WHERE runId LIKE 'respaldo:${{ inputs.archivo }}:%'" > tmp/verifica.json
+          npx wrangler d1 execute travel-puzzle --remote --json --command "SELECT COUNT(*) AS n FROM ProviderRecord WHERE runId LIKE 'respaldo:${NOMBRE}:%'" > tmp/verifica.json
           real=$(jq '.[0].results[0].n' tmp/verifica.json)
           echo "ProviderRecord de la corrida: $real (ensayo: $esperado)" | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$real" = "$esperado" ] || { echo "::error::Las filas en D1 ($real) no coinciden con el ensayo ($esperado)."; exit 1; }
