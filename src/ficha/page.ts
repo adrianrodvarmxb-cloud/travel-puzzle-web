@@ -9,6 +9,7 @@
  * bloque fuera: nunca «N/D». Las otras experiencias de la ciudad las lee la ruta con `loadOtherExperiences` (REQ-10862)
  * y llegan en `others`. Si el modelo no se arma, devuelve null y la página pinta la plantilla de hoy.
  */
+import { bookingFlowUnicoOn } from "@/booking/lib/flow";
 import { cartAddOn } from "@/cart/lib/flags"; // REQ-11163
 import type { FxRates } from "@/trips/lib/money";
 import { addonsOn, fichaUnicaOn, fichaUnicaProviderFor, localCurrencyOn, providerGuaranteesOn } from "./lib/flags";
@@ -40,6 +41,7 @@ export function pageFlags(env: Env, host: string | null = null): PageViewFlags {
     localCurrency: localCurrencyOn(env), // REQ-10874
     addons: addonsOn(env), // REQ-10882
     providerGuarantees: providerGuaranteesOn(env), // REQ-10889
+    onlineRequest: bookingFlowUnicoOn(env, host), // REQ-11332
   };
 }
 

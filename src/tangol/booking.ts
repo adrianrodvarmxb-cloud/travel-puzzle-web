@@ -100,7 +100,8 @@ export async function reserveAfterHold(ref: string, d: ReserveDeps): Promise<Res
   }
 
   const conf = decision.bookingConfirmation;
-  const s = await d.settle({ ref, action: "capture", confirmation: decision.confirmation });
+  // REQ-11336: con voucher cableado, el voucher es el único correo al cliente (sin «Recibimos tu pago… tu asesor»).
+  const s = await d.settle({ ref, action: "capture", confirmation: decision.confirmation, silenciarCliente: !!d.notifyCustomer });
   if (s.ok) {
     await save("CONFIRMED", conf);
     // REQ-11325: voucher al cliente solo cuando se cobró; si el correo falla, la reserva y el cobro no cambian.
