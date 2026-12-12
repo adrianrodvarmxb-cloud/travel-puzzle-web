@@ -1,0 +1,67 @@
+// Puro · REQ-11257 (plan REQ-11153, gate A firmado): estados de una solicitud de reserva al proveedor.
+// Confirmar exige número de confirmación del proveedor, nombre de quien confirma y fecha, hora y personas iguales a la
+// solicitud; si algo no cuadra, la solicitud queda en 'revision' (nunca 'confirmada'). Aquí no se cobra nada.
+
+export const ESTADOS = ["pendiente_aprobacion", "enviada", "recordada", "confirmada", "rechazada", "vencida", "revision"] as const;
+export type EstadoSolicitud = (typeof ESTADOS)[number];
+export const FINALES: readonly EstadoSolicitud[] = ["confirmada", "rechazada", "vencida"];
+
+// REQ-11257: transiciones válidas (lo que no está aquí, no pasa).
+export const TRANSICIONES: Record<EstadoSolicitud, readonly EstadoSolicitud[]> = {
+  pendiente_aprobacion: ["enviada", "vencida"],
+  enviada: ["recordada", "confirmada", "rechazada", "vencida", "revision"],
+  recordada: ["recordada", "confirmada", "rechazada", "vencida", "revision"],
+  // en revisión decide una persona (validación humana registrada) o vence
+  revision: ["confirmada", "rechazada", "vencida", "revision"],
+  confirmada: [],
+  rechazada: [],
+  vencida: [],
+};
+
+// REQ-11257
+export const puedeTransitar = (de: EstadoSolicitud, a: EstadoSolicitud) => TRANSICIONES[de]?.includes(a) ?? false;
+
+export interface Pedido { fecha: string; hora?: string | null; personas: number; puntoEncuentro?: string | null }
+export interface Confirmacion {
+  numeroConfirmacion: string;
+  confirmadoPor: string;
+  fecha: string;
+  hora?: string | null;
+  personas: number;
+  puntoEncuentro?: string | null;
+}
+export type MotivoRevision = "sin_numero" | "sin_nombre" | "fecha" | "hora" | "personas" | "punto";
+
+const hhmm = (h?: string | null) => {
+  const m = (h ?? "").trim().match(/^(\d{1,2}):(\d{2})/);
+  return m ? `${m[1].padStart(2, "0")}:${m[2]}` : "";
+};
+const texto = (s?: string | null) => (s ?? "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ");
+
+/** REQ-11257: ¿la confirmación del proveedor cuadra con lo pedido? Devuelve los motivos que la mandan a revisión. */
+export function motivosRevision(pedido: Pedido, c: Confirmacion): MotivoRevision[] {
+  const m: MotivoRevision[] = [];
+  if (!c.numeroConfirmacion?.trim()) m.push("sin_numero");
+  if (!c.confirmadoPor?.trim()) m.push("sin_nombre");
+  if ((c.fecha ?? "").trim() !== pedido.fecha.trim()) m.push("fecha");
+  if (hhmm(pedido.hora) && hhmm(c.hora) !== hhmm(pedido.hora)) m.push("hora");
+  if (!Number.isInteger(c.personas) || c.personas !== pedido.personas) m.push("personas");
+  if (texto(pedido.puntoEncuentro) && texto(c.puntoEncuentro) && texto(c.puntoEncuentro) !== texto(pedido.puntoEncuentro)) m.push("punto");
+  return m;
+}
+
+export type Resultado =
+  | { ok: true; estado: EstadoSolicitud; motivos: MotivoRevision[] }
+  | { ok: false; motivo: "transicion_invalida" };
+
+/** REQ-11257: el proveedor pulsa «Confirmo»: 'confirmada' solo si todo cuadra; si no, 'revision' con sus motivos. */
+export function confirmar(actual: EstadoSolicitud, pedido: Pedido, c: Confirmacion): Resultado {
+  const motivos = motivosRevision(pedido, c);
+  const estado: EstadoSolicitud = motivos.length ? "revision" : "confirmada";
+  return puedeTransitar(actual, estado) ? { ok: true, estado, motivos } : { ok: false, motivo: "transicion_invalida" };
+}
+
+/** REQ-11257: cualquier otro evento (aprobar y enviar, recordar, rechazar, vencer, revisar). */
+export function transitar(actual: EstadoSolicitud, a: Exclude<EstadoSolicitud, "confirmada">): Resultado {
+  return puedeTransitar(actual, a) ? { ok: true, estado: a, motivos: [] } : { ok: false, motivo: "transicion_invalida" };
+}

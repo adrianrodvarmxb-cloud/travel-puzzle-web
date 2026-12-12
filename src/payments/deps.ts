@@ -13,6 +13,8 @@ import type { SettleDeps } from "./settle";
 import type { SweepDeps } from "./hold-sweep";
 import { purchaseHooksFromEnv } from "@/octo/deps";
 import { tangolHeldHookFromEnv } from "@/tangol/booking-deps";
+import { reservaHeldHook } from "@/reservas-proveedor/deps";
+import { componerAfterHeld } from "./lib/after-held";
 import { avisarAlPO } from "@/proveedores/aviso-po";
 import { leerDestinos } from "@/proveedores/lib/destinos-po";
 import { avisarPORetencion } from "./held-po";
@@ -104,7 +106,9 @@ export function webhookDeps(): WebhookDeps {
     // REQ-3419: compra directa de Big Bus (solo con BIGBUS_OCTO_ENABLED encendida; si no, no agrega nada).
     ...purchaseHooksFromEnv(),
     // REQ-10566: reserva automática de Tangol tras la retención (solo con TANGOL_RESERVA_AUTO_ENABLED = "true").
-    ...tangolHeldHookFromEnv(e),
+    // REQ-11263: y la solicitud de reserva al proveedor sin API (cada proveedor nace con reservaModo 'apagado').
+    // Los dos corren; si uno falla, el otro sigue.
+    ...componerAfterHeld([tangolHeldHookFromEnv(e).afterHeld, reservaHeldHook(e)]),
     // REQ-11252 (PO, 11-12-2026): cada retención le llega al PO por WhatsApp y correo con los datos para pedirla al proveedor.
     avisoPOHeld: (held) => avisarPORetencion(held, heldPODeps(e)),
   };
