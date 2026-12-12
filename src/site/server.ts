@@ -45,10 +45,12 @@ export function sitePagesSitemapEntries(o: { catalogLastmod: string | null }): U
   const langs: Record<string, readonly SupportedLanguage[]> = {
     "/": LOCALES,
     "/tours": LOCALES,
-    ...(transfers ? { [TRANSFERS_PAGE_PATH]: LOCALES } : {}), // REQ-11281: /traslados existe en todos los idiomas, como /tours.
     ...(sitePagesFromEnv(e).blog ? blogSitemapLangs(posts) : {}),
     ...(guides.length ? { [GUIDES_PATH]: guidesLangs(guides) } : {}),
   };
+  // REQ-11281: /traslados existe en todos los idiomas, como /tours (asignado aparte: la llave calculada dentro del
+  // literal desborda la pila de tsc).
+  if (transfers) langs[TRANSFERS_PAGE_PATH] = LOCALES;
   return pagesWithLocales(base, site(), (p) => langs[p]);
 }
 

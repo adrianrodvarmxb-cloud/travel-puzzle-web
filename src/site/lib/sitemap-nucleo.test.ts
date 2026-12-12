@@ -41,6 +41,6 @@ describe("REQ-11281: sitemap-paginas.xml con /traslados, /ayuda y los legales", 
     const src = readFileSync("src/site/server.ts", "utf8");
     expect(src).toContain("corePagesUrls({");
     expect(src).toMatch(/const base = \[\.\.\.hubPagesUrls\(site\(\), o\.catalogLastmod\), \.\.\.core, \.\.\.sitePagesUrls\(/);
-    expect(src).toContain("[TRANSFERS_PAGE_PATH]: LOCALES");
+    expect(src).toContain("if (transfers) langs[TRANSFERS_PAGE_PATH] = LOCALES;");
   });
 });
