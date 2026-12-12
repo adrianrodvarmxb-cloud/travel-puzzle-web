@@ -95,7 +95,7 @@ jobs:
           echo "== Definiciones con Quot, Option o Rate:"; jq -r '.definitions | keys[] | select(test("Quot|Option|Rate|Pax|Booking";"i"))' swagger.json
           echo "== Parámetros y ejemplos de MakeBooking:"; jq -c '.paths["/Tour/MakeBooking"]' swagger.json
           echo "== Textos con description o example en todo el swagger:"; jq -c '[paths(..) as $p | select($p[-1]=="description" or $p[-1]=="example" or $p[-1]=="x-example") | {p: ($p|map(tostring)|join(".")), v: getpath($p)}]' swagger.json | head -c 20000
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with: { name: swagger-tangol, path: swagger.json, if-no-files-found: ignore }
       - name: Matriz en ModoTest
