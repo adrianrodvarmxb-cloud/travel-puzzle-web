@@ -1,6 +1,7 @@
 /**
  * REQ-11345 · Cableado real de `revisarColgadas`: D1 (Prisma raw), la pasarela de Tangol (solo `getBookingDetails`) y el
- * aviso al PO (mismo canal que REQ-11252) + correo al equipo. Sin variable nueva: corre con TANGOL_RESERVA_AUTO_ENABLED.
+ * aviso al equipo por correo, que también llega al PO por WhatsApp (REQ-11342). Sin variable nueva: corre con
+ * TANGOL_RESERVA_AUTO_ENABLED.
  */
 import type { ColgadasDeps } from "./colgadas";
 import { tangolBookingInput } from "./lib/booking-input";
@@ -9,7 +10,7 @@ type Raw = { $queryRawUnsafe<T>(q: string, ...v: unknown[]): Promise<T>; $execut
 
 // REQ-11345
 export async function colgadasDepsFromEnv(env: Record<string, string | undefined>): Promise<ColgadasDeps> {
-  const [{ getPrisma }, { createTangolApi }, { tangolConfig }, { settleDeps, avisarPODesdeEnv }] = await Promise.all([
+  const [{ getPrisma }, { createTangolApi }, { tangolConfig }, { settleDeps }] = await Promise.all([
     import("@/lib/prisma"), import("./api"), import("./lib/config"), import("../payments/deps"),
   ]);
   const config = tangolConfig(env);
@@ -30,9 +31,7 @@ export async function colgadasDepsFromEnv(env: Record<string, string | undefined
     marcar: async (uuid, status, supplierReference) => (await raw.$executeRawUnsafe(
       `UPDATE "OctoBooking" SET "status" = ?, "supplierReference" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "uuid" = ? AND "provider" = 'tangol' AND "status" = 'RESERVING'`,
       status, supplierReference, uuid)) > 0,
-    async avisar(asunto, texto) {
-      await sd.sendTeam({ subject: asunto, text: texto, html: `<p>${texto.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!))}</p>` }).catch((e) => console.error("[tangol-colgadas] equipo:", (e as Error).message));
-      await avisarPODesdeEnv(asunto, texto);
-    },
+    // REQ-11342: el correo al equipo también le llega al PO por WhatsApp (un solo aviso, sin duplicar).
+    avisar: (asunto, texto) => sd.sendTeam({ subject: asunto, text: texto, html: `<p>${texto.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!))}</p>` }),
   };
 }

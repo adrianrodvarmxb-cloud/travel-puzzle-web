@@ -3,6 +3,7 @@
  * Prisma (TripRequest, Payment), Stripe, Banxico y Resend. Todo lo de aquí es I/O; la lógica vive en el dominio.
  */
 import { getD1, getPrisma } from "@/lib/prisma";
+import { conWhatsAppPO } from "@/notifications/whatsapp-po";
 import { sendEmail } from "@/notifications/resend";
 import { loadFx } from "@/trips/public-load";
 import { fxCushionPct } from "@/trips/lib/money";
@@ -90,7 +91,8 @@ function mailer() {
   const e = env();
   const send = (m: { to: string; subject: string; html: string; text: string }) =>
     sendEmail({ apiKey: e.RESEND_API_KEY ?? "", fetch }, { ...m, from: e.EMAIL_FROM ?? "", replyTo: e.EMAIL_REPLY_TO });
-  return { send, team: (m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }) };
+  // REQ-11342: todo aviso al equipo (venta, cobro, liberación, cancelación) le llega también al PO por WhatsApp.
+  return { send, team: conWhatsAppPO((m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }), e) };
 }
 
 export function purchaseDeps(): PurchaseDeps {

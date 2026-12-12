@@ -150,7 +150,7 @@ export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): Pane
         }
       : null,
     // REQ-10897: resumen corto de la política real junto al precio: horas resumidas o, si no, el texto real del producto; sin dato, null.
-    cancellation: cancellationTag(f.cancellation?.hours, f.lang) ?? (f.cancellation?.text?.trim() || null), // REQ-10998 (D3): etiqueta corta; la completa va en Condiciones
+    cancellation: cancellationTag(f.cancellation?.hours, f.lang) ?? (f.cancellation?.tag?.trim() || null) /* REQ-11331 */ ?? (f.cancellation?.text?.trim() || null), // REQ-10998 (D3): etiqueta corta; la completa va en Condiciones
     payment: ((t) => (t ? { key: plan.paymentNote, text: t } : null))(paymentNoteText(payPlan, payF)), // REQ-11211
     addToTrip: addToTripView(f, plan, c.cartEnabled),
     advisor: advisorLinkView(f, c),
