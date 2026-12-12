@@ -191,7 +191,8 @@ export function cityPage(country: CountryNode, city: CityNode, siteUrl: string, 
     featured: featuredIn(allTours(city), lang),
     faq,
     jsonLd: [
-      touristDestinationJsonLd({ name: `${city.name}, ${country.name}`, url: urlIn(siteUrl, city.href, lang), countryCode: country.iso2 }),
+      // REQ-11271: @id #destino para el about del Article de la guía.
+      touristDestinationJsonLd({ name: `${city.name}, ${country.name}`, url: urlIn(siteUrl, city.href, lang), countryCode: country.iso2, id: `${urlIn(siteUrl, city.href, lang)}#destino` }),
       crumbsLd(siteUrl, crumbs, lang),
       ...[faqJsonLd(faq)].filter((x): x is NonNullable<typeof x> => !!x),
       ...present([listLd(siteUrl, k.cityList(city.name), [...city.freeTours, ...city.paidTours, ...city.ownTrips], lang)]),
