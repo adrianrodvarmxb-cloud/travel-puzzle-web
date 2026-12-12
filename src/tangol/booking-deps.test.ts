@@ -23,12 +23,12 @@ function io(o: Partial<ReserveIo> = {}) {
 }
 const confirmed: MakeBookingResult = { outcome: "confirmed", bookingReference: "TP-1001", bookingConfirmation: "TG-9", currency: "USD", totalRackAmount: 100, modoTest: true, tours: [], error: null };
 
-function make(o: { enabled?: boolean; io?: ReserveIo } = {}) {
+function make(o: { enabled?: boolean; io?: ReserveIo; real?: boolean } = {}) {
   const t = io();
   const api = { makeBooking: vi.fn(async () => confirmed), getBookingDetails: vi.fn(), getTourRates: vi.fn(async () => ({ options: [{ code: "68", startTime: "09:00" }], rates: [{ option: "68", serviceId: 275083 }] })) }; // REQ-11300
   const settle = vi.fn(async () => ({ ok: true as const, result: "captured" as const, centavos: 1 }));
   const sendTeam = vi.fn(async () => undefined);
-  const deps = createTangolReserveDeps({ enabled: o.enabled ?? true, io: o.io ?? t.io, api, settle, sendTeam });
+  const deps = createTangolReserveDeps({ enabled: o.enabled ?? true, io: o.io ?? t.io, api, settle, sendTeam, ...(o.real === undefined ? {} : { real: o.real }) });
   return { deps, api, settle, sendTeam, rows: t.rows, io: o.io ?? t.io };
 }
 
@@ -109,5 +109,20 @@ describe("REQ-11300: la reserva real va con el formato que Tangol confirma", () 
     const r = await reserveAfterHold(req.ref, m.deps);
     expect(m.api.makeBooking).not.toHaveBeenCalled();
     expect(r).toEqual({ ok: false, code: "review" });
+  });
+});
+
+describe("REQ-11304: la reserva automática pide reserva real, no ModoTest", () => {
+  it("REQ-11304: con real=true la carga lleva modoTest:false (la pasarela decide con TANGOL_BOOKING_LIVE)", async () => {
+    const m = make({ real: true });
+    await reserveAfterHold(req.ref, m.deps);
+    const sent = (m.api.makeBooking.mock.calls as unknown as [MakeBookingInput][])[0][0];
+    expect(sent.modoTest).toBe(false);
+  });
+  it("REQ-11304: sin real, no se pide reserva real (ModoTest)", async () => {
+    const m = make();
+    await reserveAfterHold(req.ref, m.deps);
+    const sent = (m.api.makeBooking.mock.calls as unknown as [MakeBookingInput][])[0][0];
+    expect(sent.modoTest).toBeUndefined();
   });
 });

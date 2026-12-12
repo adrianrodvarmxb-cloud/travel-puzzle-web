@@ -41,6 +41,8 @@ export interface TangolReserveOptions {
     getTourRates(p: { tourId: number; languageCode: string; currency: string }): Promise<RatesForBooking>;
   };
   now?: () => Date;
+  /** REQ-11304: true = reserva REAL (`modoTest: false`); la pasarela además exige TANGOL_BOOKING_LIVE. Sin ella, ModoTest. */
+  real?: boolean;
   settle(input: SettleInput): Promise<SettleResult>;
   sendTeam(m: { subject: string; html: string; text: string }): Promise<unknown>;
 }
@@ -71,8 +73,9 @@ export function createTangolReserveDeps(o: TangolReserveOptions): ReserveDeps {
     async loadInput(ref) {
       const r = await o.io.findRequest(ref);
       if (!r) return null;
-      const input = tangolBookingInput(r);
-      if (!input) return null;
+      const base = tangolBookingInput(r);
+      if (!base) return null;
+      const input: MakeBookingInput = o.real === true ? { ...base, modoTest: false } : base; // REQ-11304
       const paymentId = await o.io.findHeldPaymentId(r.id);
       if (!paymentId) return null;
       loaded.set(ref, { input, requestId: r.id, paymentId });
@@ -124,6 +127,8 @@ export async function tangolReserveDepsFromEnv(env: Record<string, string | unde
   const sel = { id: true, ref: true, kind: true, date: true, optionId: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, hotel: true, comments: true, language: true, notes: true } as const;
   return createTangolReserveDeps({
     enabled: isTangolReserveOn(env.TANGOL_RESERVA_AUTO_ENABLED) && api !== null && sd.enabled,
+    // REQ-11304: con la reserva automática encendida, la reserva es real (no ModoTest); el segundo candado es TANGOL_BOOKING_LIVE en la pasarela.
+    real: isTangolReserveOn(env.TANGOL_RESERVA_AUTO_ENABLED),
     io: {
       findRequest: (ref) => prisma.tripRequest.findUnique({ where: { ref }, select: sel }),
       findHeldPaymentId: async (requestId) =>
