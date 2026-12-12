@@ -2,8 +2,8 @@
 /** Versión 1 (sin uso desde la ola 1b; se conserva de forma reversible). */
 import { useState } from 'react';
 import { TRIP_KINDS, KIND_LABEL, CURRENCIES } from '@/trips/lib/trip';
-import { Section, Field, Input, TextArea, Select, smallBtn } from './fields';
-import { splitList, toNumber, type TripFormState, type Patch, type AgencyOption } from './types';
+import { Section, Field, Input, TextArea, Select, smallBtn } from '@/components/admin/trips/fields';
+import { splitList, toNumber, type TripFormState, type Patch, type AgencyOption } from '@/components/admin/trips/types';
 
 /** Agencia, código, tipo, textos, países, duración y precio. */
 export function BasicsSection({ v, patch, agencies, onAgencyCreated }: { v: TripFormState; patch: Patch; agencies: AgencyOption[]; onAgencyCreated: (a: AgencyOption) => void }) {
