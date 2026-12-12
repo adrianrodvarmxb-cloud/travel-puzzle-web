@@ -110,9 +110,12 @@ const rateSchema = z
     RackRateInf: num,
     ValidFrom: str,
     ValidTo: str,
+    /** REQ-11300: id interno del servicio (la opción) que pide MakeBooking como TourId (Hernán, 11-12-2026). */
+    TourId: num,
   })
   .transform((r) => ({
     option: r.TourOption,
+    ...(r.TourId != null ? { serviceId: r.TourId } : {}), // REQ-11300
     currency: r.Currency,
     paxFrom: r.PaxFrom,
     paxTo: r.PaxTo,
