@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 11 dic 2026, 21:55 UTC (15:55 CDMX): constructora (Fable). **REQ-11163 (ola 10, PR 4 de 4):** «Tu viaje por día» en /arma-tu-viaje con lo agregado desde las fichas (carrito en servidor), total por moneda y «Quitar». Tras CART_ADD_ENABLED (apagada); se enciende con preview y OK visual del PO.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11163 | «Tu viaje por día» en Arma tu viaje | NUEVO | `src/cart/lib/itinerary-view.ts`, `src/cart/por-dia.ts`, `src/cart/carrito-deps.ts`, `src/components/cart/TripByDay.tsx`, `src/app/arma-tu-viaje/page.tsx` | `itinerary-view.test.ts`, `por-dia.test.ts`, `TripByDay.test.ts` | EN CURSO (falta OK visual y encender) |
+
 Actualizado: 11 dic 2026, 21:10 UTC (15:10 CDMX): hilo «Poner primero las experiencias con costo». **REQ-11248:** es un orden, no un filtro: si el cliente pide un free tour (sitio o Mila), van primero; un destino solo con free tours los muestra todos.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
