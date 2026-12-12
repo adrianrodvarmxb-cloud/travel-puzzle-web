@@ -193,7 +193,7 @@
     // Retención en tarjeta con Stripe al solicitar (REQ-059). "true" solo cuando el cobro diferido exista en producción.
     "STRIPE_HOLD_ENABLED": "true", // 5-12-2026 (constructora Fable, REQ-11129; PO en vivo: «hazlo ya todo en real y prende», llaves y webhook reales cargados en Cloudflare): retención en tarjeta en producción. Regreso: "false"
     // Ola 8, PR 4c (REQ-10566): tras el aviso «held» de una reserva de Tangol, MakeBooking por la pasarela y captura o liberación (REQ-10565). "false" = el equipo reserva a mano (hoy).
-    "TANGOL_RESERVA_AUTO_ENABLED": "true",
+    "TANGOL_RESERVA_AUTO_ENABLED": "true", // REQ-11314 (PO, 12-12-2026, opción B): reserva automática real en Tangol; exige TANGOL_BOOKING_LIVE en la pasarela (REQ-11312). Regreso: "false"
     // REQ-11174: API de Extime Travel por TourCMS (Palisis). Pide además TOURCMS_AGENT_ID, el secreto TOURCMS_API_KEY y
     // EXTIME_TOURCMS_CHANNEL_ID (los da TourCMS al registrarnos como agente y Extime al conectar su canal). "true" solo tras
     // la validación de Palisis, preview con la bandera encendida, humo y OK visual del PO.
