@@ -1,6 +1,13 @@
 # STATUS — travel-puzzle-web
 
 Actualizado: 12 dic 2026, 01:25 UTC (11-12, 19:25 CDMX): agente «LCP móvil» (Opus). **REQ-11308 EN CURSO:** tres recortes sin cambio visible a lo que compite con la foto LCP del inicio en celular: ícono de la burbuja de WhatsApp en lazy (ya no se precarga), Poppins 300 fuera (nadie lo usa) y el texto de /terminos fuera del JS del navegador (First Load JS de `/` 171 → 159 KB). Estimación en Lantern sobre trazas de producción: 2.74 / 2.70 / 3.16 s → 2.54 / 2.53 / 2.94 s; falta medir en producción tras publicar.
+Actualizado: 12 dic 2026, 01:40 UTC (11 dic 19:40 CDMX): constructora. **REQ-11310 (presupuesto D1 en rojo, run 48901935439):** las ciudades de un viaje propio que pide el middleware salen de la caché compartida y, cuando van a D1, ya no recorren toda la tabla City (2,364 → ~países + ciudades del país por ejecución; de 18,242 ejecuciones al día a unas por hora por centro de datos).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11310 | Ciudades de un viaje propio en el middleware: caché compartida y consulta por índice | NUEVO (coordinador 11-12) | `src/destinations/repository.ts`, `src/destinations/lib/ciudades-de-cache.ts`, `src/destinations/middleware.ts`, `src/destinations/lib/catalog.ts` | `src/destinations/repository-ciudades-de.test.ts`, `src/destinations/lib/ciudades-de-cache.test.ts` | EN CURSO |
+
+Actualizado: 11 dic 2026, 21:10 UTC (15:10 CDMX): hilo «Poner primero las experiencias con costo». **REQ-11248:** es un orden, no un filtro: si el cliente pide un free tour (sitio o Mila), van primero; un destino solo con free tours los muestra todos.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|

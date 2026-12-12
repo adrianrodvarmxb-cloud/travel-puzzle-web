@@ -12,9 +12,17 @@ import { destinationsRepo } from './load';
 import type { D1Read } from './repository';
 import { isKindVisible, visibilityFromEnv } from '@/trips/lib/visibility';
 import { decidirConReintento } from './lib/fallo-de-base';
+import { withCachedCitiesOf } from './lib/ciudades-de-cache';
+import { cached, POLICY } from '@/cache/edge';
 
 /** REQ-658: con URL por idioma, el middleware pasa la ruta sin prefijo, cómo prefijar las 301 y los encabezados con x-tp-lang. */
 export interface DestinationsMiddlewareOptions { pathname?: string; localize?: (path: string) => string; headers?: Headers | null }
+
+/**
+ * REQ-11310: las ciudades de un viaje propio salen de la caché compartida (1 h, y hasta 24 h si D1 falla, con
+ * stale-while-revalidate); antes eran una consulta a D1 por cada visita a /viajes/… o /destinos/…/{viaje}.
+ */
+const citiesRepo = (db: D1Read) => withCachedCitiesOf(destinationsRepo(db), (key, load) => cached(key, POLICY.countries, load, { swr: true }));
 
 // REQ-092 REQ-102 REQ-658
 export async function destinationsMiddleware(request: NextRequest, opts: DestinationsMiddlewareOptions = {}): Promise<NextResponse | null> {
@@ -33,7 +41,7 @@ export async function destinationsMiddleware(request: NextRequest, opts: Destina
         const vis = visibilityFromEnv(process.env as Record<string, string | undefined>);
         // REQ-3540: reintenta una vez; si D1 sigue fallando, decide según la ruta en vez de pasar de largo.
         const intento = await decidirConReintento(plan, () =>
-            decideDestinationsRequest(pathname, searchParams, { repo: destinationsRepo(db), tripVisible: (k) => isKindVisible(k, vis) }),
+            decideDestinationsRequest(pathname, searchParams, { repo: citiesRepo(db), tripVisible: (k) => isKindVisible(k, vis) }),
         );
         if (!intento.ok) {
             console.error('[destinos] REQ-3540: D1 falló en', pathname, '→', (intento.causa as Error)?.message);
