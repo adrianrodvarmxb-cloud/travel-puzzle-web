@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { CLAVE_CONSENTIMIENTO, EVENTO_CONSENTIMIENTO, leerConsentimiento } from '@/legal/lib/consentimiento';
-import { debeCargarGa } from '@/analitica/lib/ga';
-import { actualizarGrupo, cargarGa } from '@/analitica/ga-cliente';
+// REQ-11395: al arrancar solo se evalúa la regla; el cargador de gtag (y los pilares del content_group) se piden tras «Aceptar».
+import { debeCargarGa } from '@/analitica/lib/decision';
 
 /**
  * REQ-11313: Google Analytics 4 solo con consentimiento («Aceptar» en el aviso de cookies) y solo en producción.
@@ -28,8 +28,14 @@ export function Analitica({ enabled }: { enabled: boolean }) {
 
   useEffect(() => {
     if (!activa) return;
-    if ((window as { gtag?: unknown }).gtag) actualizarGrupo(window, path);
-    else cargarGa(window, document, path);
+    let vivo = true;
+    // REQ-11395: módulo aparte, solo con el consentimiento ya dado (REQ-11313 sigue igual: sin «Aceptar» no se pide nada).
+    void import('@/analitica/ga-cliente').then(({ actualizarGrupo, cargarGa }) => {
+      if (!vivo) return;
+      if ((window as { gtag?: unknown }).gtag) actualizarGrupo(window, path);
+      else cargarGa(window, document, path);
+    });
+    return () => { vivo = false; };
   }, [activa, path]);
 
   return null;
