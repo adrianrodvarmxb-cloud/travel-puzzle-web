@@ -5,6 +5,8 @@ import { DestinationsLayout } from '@/components/destinations/DestinationsLayout
 import { findCountry } from '@/destinations/lib/catalog';
 import { countryPage } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
+import { FromBlog } from '@/components/blog/FromBlog';
+import { fromBlog } from '@/blog/related-server';
 import { destinosLanguage, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import { hubCopy } from '@/destinations/lib/hub-copy';
 
@@ -26,6 +28,7 @@ export default async function CountryPage({ params }: Props) {
     const country = findCountry(await getDestinationsIn(lang), (await params).pais);
     if (!country) notFound();
     const p = countryPage(country, siteUrl(), lang);
+    const blog = fromBlog({ pais: (await params).pais }, lang); // REQ-11268
     return (
         <DestinationsLayout eyebrow={k.countryEyebrow} h1={p.h1} intro={k.countryIntro(country.name)} crumbs={p.crumbs} featured={p.featured} jsonLd={p.jsonLd}>
             <ul className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -38,6 +41,7 @@ export default async function CountryPage({ params }: Props) {
                     </li>
                 ))}
             </ul>
+            <FromBlog cards={blog.cards} guide={blog.guide} lang={lang} />
         </DestinationsLayout>
     );
 }

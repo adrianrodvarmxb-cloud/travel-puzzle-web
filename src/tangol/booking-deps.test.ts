@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { createTangolReserveDeps, type ReserveIo } from "./booking-deps";
 import { reserveAfterHold } from "./booking";
 import { travellersMachineLine } from "@/booking/lib/tangol-travellers";
-import type { MakeBookingResult } from "./lib/booking";
+import type { MakeBookingInput, MakeBookingResult } from "./lib/booking";
 
 const req = {
   id: "req_1", ref: "TP-1001", kind: "reserva", date: "2027-01-15", optionId: "68", optionName: "Regular",
@@ -23,12 +23,12 @@ function io(o: Partial<ReserveIo> = {}) {
 }
 const confirmed: MakeBookingResult = { outcome: "confirmed", bookingReference: "TP-1001", bookingConfirmation: "TG-9", currency: "USD", totalRackAmount: 100, modoTest: true, tours: [], error: null };
 
-function make(o: { enabled?: boolean; io?: ReserveIo } = {}) {
+function make(o: { enabled?: boolean; io?: ReserveIo; real?: boolean } = {}) {
   const t = io();
-  const api = { makeBooking: vi.fn(async () => confirmed), getBookingDetails: vi.fn() };
+  const api = { makeBooking: vi.fn(async () => confirmed), getBookingDetails: vi.fn(), getTourRates: vi.fn(async () => ({ options: [{ code: "68", startTime: "09:00" }], rates: [{ option: "68", serviceId: 275083 }] })) }; // REQ-11300
   const settle = vi.fn(async () => ({ ok: true as const, result: "captured" as const, centavos: 1 }));
   const sendTeam = vi.fn(async () => undefined);
-  const deps = createTangolReserveDeps({ enabled: o.enabled ?? true, io: o.io ?? t.io, api, settle, sendTeam });
+  const deps = createTangolReserveDeps({ enabled: o.enabled ?? true, io: o.io ?? t.io, api, settle, sendTeam, ...(o.real === undefined ? {} : { real: o.real }) });
   return { deps, api, settle, sendTeam, rows: t.rows, io: o.io ?? t.io };
 }
 
@@ -90,5 +90,56 @@ describe("REQ-10566: gancho del webhook con TANGOL_RESERVA_AUTO_ENABLED", () => 
     const m = make();
     const hook = tangolHeldHookFromEnv({ TANGOL_RESERVA_AUTO_ENABLED: "true" }, async () => m.deps);
     expect(await hook.afterHeld!("TP-1001")).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-9" });
+  });
+});
+
+describe("REQ-11300: la reserva real va con el formato que Tangol confirma", () => {
+  it("REQ-11300: antes de reservar consulta las tarifas y manda el id del servicio, Sgl, cotización y CUENTA", async () => {
+    const m = make();
+    await reserveAfterHold(req.ref, m.deps);
+    expect(m.api.getTourRates).toHaveBeenCalledWith({ tourId: 1234, languageCode: "ESP", currency: "USD" });
+    const sent = (m.api.makeBooking.mock.calls as unknown as [MakeBookingInput][])[0][0];
+    expect(sent.tour).toMatchObject({ tourId: 275083, type: 4, optionIn: "none", paxIn: "sgl", time: "09:00" });
+    expect(sent.tour.tangolFormat).toMatchObject({ resellerId: "CUENTA", supplierId: "0", externalReference: "TP-1001" });
+    expect(sent.tour.quotationDate).toMatch(/-03:00$/);
+  });
+  it("REQ-11300: sin id de servicio en las tarifas no reserva: queda en revisión, sin cobrar", async () => {
+    const m = make();
+    m.api.getTourRates.mockResolvedValueOnce({ options: [], rates: [] });
+    const r = await reserveAfterHold(req.ref, m.deps);
+    expect(m.api.makeBooking).not.toHaveBeenCalled();
+    expect(r).toEqual({ ok: false, code: "review" });
+  });
+});
+
+describe("REQ-11304: la reserva automática pide reserva real, no ModoTest", () => {
+  it("REQ-11304: con real=true la carga lleva modoTest:false (la pasarela decide con TANGOL_BOOKING_LIVE)", async () => {
+    const m = make({ real: true });
+    await reserveAfterHold(req.ref, m.deps);
+    const sent = (m.api.makeBooking.mock.calls as unknown as [MakeBookingInput][])[0][0];
+    expect(sent.modoTest).toBe(false);
+  });
+  it("REQ-11304: sin real, no se pide reserva real (ModoTest)", async () => {
+    const m = make();
+    await reserveAfterHold(req.ref, m.deps);
+    const sent = (m.api.makeBooking.mock.calls as unknown as [MakeBookingInput][])[0][0];
+    expect(sent.modoTest).toBeUndefined();
+  });
+});
+
+describe("REQ-11312: una reserva real respondida en ModoTest no se cobra", () => {
+  it("REQ-11312: con real=true y respuesta ModoTest=true queda en revisión y la tarjeta sigue retenida", async () => {
+    const m = make({ real: true });
+    const r = await reserveAfterHold(req.ref, m.deps);
+    expect(r).toEqual({ ok: false, code: "review" });
+    expect(m.settle).not.toHaveBeenCalled();
+    expect(m.rows.get("tangol:TP-1001")).toMatchObject({ status: "PENDING_REVIEW" });
+    expect(m.sendTeam).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining("TANGOL_BOOKING_LIVE") }));
+  });
+  it("REQ-11312: con real=true y respuesta ModoTest=false sí cobra", async () => {
+    const m = make({ real: true });
+    m.api.makeBooking.mockResolvedValueOnce({ ...confirmed, modoTest: false });
+    const r = await reserveAfterHold(req.ref, m.deps);
+    expect(r).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-9" });
   });
 });

@@ -53,7 +53,10 @@ export async function reserveAfterHold(ref: string, d: ReserveDeps): Promise<Res
   const sent = sentOf(input);
   let made: MakeBookingResult | null = null;
   try { made = await d.makeBooking(input); } catch (e) { console.error(`[tangol-reserva] MakeBooking ${ref}:`, (e as Error).message); }
-  let decision: BookingDecision = decideAfterMake(made, sent);
+  // REQ-11312: una reserva pedida real (modoTest:false) que Tangol responde con ModoTest=true no se cobra: la pasarela aún no tiene TANGOL_BOOKING_LIVE.
+  let decision: BookingDecision = made?.modoTest === true && input.modoTest === false
+    ? { action: "review", reason: "Tangol respondió en ModoTest a una reserva real: la pasarela no tiene TANGOL_BOOKING_LIVE=true, la reserva no es válida" }
+    : decideAfterMake(made, sent);
   if (decision.action === "lookup") {
     let details: BookingDetailsResult | null = null;
     try { details = await d.getBookingDetails({ bookingReference: input.bookingReference }); } catch (e) { console.error(`[tangol-reserva] GetBookingDetails ${ref}:`, (e as Error).message); }
