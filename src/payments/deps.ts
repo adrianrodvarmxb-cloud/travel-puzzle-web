@@ -3,6 +3,7 @@ import { getPrisma } from "@/lib/prisma";
 import { sendEmail } from "@/notifications/resend";
 import { loadFx } from "@/trips/public-load";
 import { fxCushionPct } from "@/trips/lib/money";
+import { taxNotes } from "@/trips/lib/tax-notice"; // REQ-11331
 import { createStripeClient } from "./stripe-client";
 import { isStripeEnabled, type PaymentKind, type PayCurrency } from "./lib/checkout";
 import { isHoldEnabled } from "./lib/hold";
@@ -35,8 +36,13 @@ function mailer() {
 }
 
 async function findRequest(id: string): Promise<PayRequest | null> {
-  const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true, date: true, adults: true, children: true, infants: true } }); // REQ-3523
-  return r ?? null;
+  const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true, date: true, adults: true, children: true, infants: true, tripId: true } }); // REQ-3523
+  if (!r) return null;
+  // REQ-11331: las notas de impuestos de la ficha (p. ej. IVA de hotel) van en la confirmación; si la lectura falla, sin ellas.
+  const trip = r.tripId ? await getPrisma().trip.findUnique({ where: { id: r.tripId }, select: { importantInfo: true } }).catch(() => null) : null;
+  const avisos = taxNotes(trip?.importantInfo);
+  const base: PayRequest = { id: r.id, ref: r.ref, tripTitle: r.tripTitle, email: r.email, firstName: r.firstName, language: r.language, date: r.date, adults: r.adults, children: r.children, infants: r.infants };
+  return avisos.length ? { ...base, avisos } : base;
 }
 
 const setRequestStatus = (id: string, status: string) => getPrisma().tripRequest.update({ where: { id }, data: { status } });
