@@ -1,0 +1,30 @@
+import { describe, it, expect } from "vitest";
+import { entradaPruebaReal, veredictoPruebaReal } from "./prueba-real";
+import type { MakeBookingResult, CancelBookingResult } from "./booking";
+
+const make = (o: Partial<MakeBookingResult>): MakeBookingResult => ({ outcome: "confirmed", bookingReference: "TP-PR-1", bookingConfirmation: "OX1", currency: "USD", totalRackAmount: 15, modoTest: false, tours: [], error: null, ...o });
+const cancel = (o: Partial<CancelBookingResult>): CancelBookingResult => ({ outcome: "canceled", bookingConfirmation: "OX1", totalCancelAmount: 0, currency: "USD", modoTest: false, error: null, ...o });
+
+describe("REQ-11316: prueba real única de reserva en Tangol", () => {
+  it("REQ-11316: la entrada es de un adulto del equipo, en USD, y pide reserva REAL (modoTest:false)", () => {
+    const e = entradaPruebaReal({ tourId: 48042, optionCode: "82", date: "2027-01-20", ref: "TP-PR-1", now: new Date("2026-12-12T04:00:00Z") });
+    expect(e.modoTest).toBe(false);
+    expect(e.travellers).toHaveLength(1);
+    expect(e.travellers[0]).toMatchObject({ ageBand: "ADU", hotel: "TravelerHotel" });
+    expect(e.tour).toMatchObject({ tourId: 48042, optionCode: "82", date: "2027-01-20", currency: 1 });
+    expect(e.contactEmail).toMatch(/@travelpuzzle\.com\.mx$/);
+  });
+  it("REQ-11316: 0 = reservó en real y canceló", () => {
+    expect(veredictoPruebaReal(make({}), cancel({})).codigo).toBe(0);
+  });
+  it("REQ-11316: 1 = no reservó, o Tangol respondió en ModoTest (pasarela sin TANGOL_BOOKING_LIVE)", () => {
+    expect(veredictoPruebaReal(make({ outcome: "rejected", error: { code: "07", message: "x" } }), null).codigo).toBe(1);
+    const v = veredictoPruebaReal(make({ modoTest: true }), null);
+    expect(v.codigo).toBe(1);
+    expect(v.texto).toContain("ModoTest");
+  });
+  it("REQ-11316: 2 = reservó en real y NO canceló: avisar para cancelar a mano", () => {
+    expect(veredictoPruebaReal(make({}), cancel({ outcome: "rejected", error: { code: "08", message: "Error when canceling booking." } })).codigo).toBe(2);
+    expect(veredictoPruebaReal(make({}), null).codigo).toBe(2);
+  });
+});

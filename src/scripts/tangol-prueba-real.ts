@@ -1,0 +1,51 @@
+// REQ-11316: UNA reserva REAL de prueba en Tangol (un adulto del equipo, tour barato, fecha lejana) y su cancelación en la
+// misma corrida. Solo corre desde el workflow «Prueba real de reserva en Tangol» con CONFIRMAR=SI y la pasarela en vivo
+// (REQ-11315). Usa el mismo camino que el sitio: GetTourRates → formato Tangol (REQ-11300) → MakeBooking → CancelBooking.
+// Salida: 0 reservó y canceló · 1 no reservó o fue ModoTest · 2 RESERVÓ Y NO CANCELÓ (cancelar a mano). Sin credenciales ni netos.
+import { createTangolApi } from "@/tangol/api";
+import { tangolRatesRequest } from "@/tangol/lib/rates-request";
+import { tangolCalendar, tangolDateOptions } from "@/booking/lib/tangol-steps";
+import { primerDiaOfrecido } from "@/tangol/lib/matriz-g6";
+import { entradaPruebaReal, veredictoPruebaReal } from "@/tangol/lib/prueba-real";
+import { conDatosDeTarifas } from "@/tangol/booking-deps";
+
+const tourId = Number(process.argv[2]);
+const desde = Math.max(1, Math.min(150, Number(process.argv[3] ?? "20") || 20));
+const { GATEWAY_URL, GATEWAY_SECRET, CONFIRMAR } = process.env;
+if (!Number.isInteger(tourId) || tourId <= 0) { console.error("Uso: tangol-prueba-real.ts <tourId> [diasDeAnticipacion]"); process.exit(1); }
+if (!GATEWAY_URL || !GATEWAY_SECRET) { console.error("Faltan GATEWAY_URL o GATEWAY_SECRET"); process.exit(1); }
+if (CONFIRMAR !== "SI") { console.error("Sin CONFIRMAR=SI no se reserva en real."); process.exit(1); }
+
+async function main(): Promise<never> {
+  const api = createTangolApi({ config: { gatewayUrl: GATEWAY_URL!, secret: GATEWAY_SECRET! }, fetch });
+  const now = new Date();
+  const rates = await api.getTourRates(tangolRatesRequest({ TANGOL_LANGUAGE_CODE: process.env.TANGOL_LANGUAGE_CODE, TANGOL_CURRENCY_CODE: process.env.TANGOL_CURRENCY_CODE }, tourId));
+  const cal = tangolCalendar(rates, { today: now.toISOString().slice(0, 10), now, months: 6 });
+  const limite = new Date(now.getTime() + desde * 864e5).toISOString().slice(0, 10);
+  const date = primerDiaOfrecido(cal ? { ...cal, months: cal.months.map((m) => ({ ...m, days: m.days.filter((d) => d.date >= limite) })) } : cal);
+  if (!date) { console.log(`[ROJO] tour ${tourId}: sin días ofrecidos desde ${limite}; elige otro tour.`); process.exit(1); }
+  const option = tangolDateOptions(rates, date, { now })[0];
+  if (!option) { console.log(`[ROJO] tour ${tourId}: el ${date} no tiene opción.`); process.exit(1); }
+  const op = rates.options.find((o) => o.code === option.code);
+  const tarifa = rates.rates.find((r) => r.option === option.code);
+  console.log(`Tour ${tourId} · opción ${option.code} (${op?.description ?? "?"}) · fecha ${date} · salida ${op?.startTime ?? "?"}`);
+  console.log(`Política: cancelación sin cargo hasta ${op?.hoursCancelation ?? "?"} h antes · reserva hasta ${op?.hoursBooking ?? "?"} h antes · id de servicio ${tarifa?.serviceId ?? "?"}`);
+  if (op?.hoursCancelation != null && desde * 24 <= op.hoursCancelation) { console.log(`[ROJO] la fecha (${desde} días) no deja margen para cancelar sin cargo (${op.hoursCancelation} h). Sube la anticipación.`); process.exit(1); }
+
+  const ref = `TP-PR-${now.toISOString().replace(/\D/g, "").slice(0, 14)}`;
+  const input = await conDatosDeTarifas(entradaPruebaReal({ tourId, optionCode: option.code, optionName: op?.description ?? undefined, date, ref, now }), api, now);
+  console.log(`Reservando EN REAL ${ref} (modoTest=${String(input.modoTest)}, TourId del servicio ${input.tour.tourId}, Type ${input.tour.type})…`);
+  const make = await api.makeBooking(input);
+  console.log(`MakeBooking: ${make.outcome} · confirmación ${make.bookingConfirmation ?? "-"} · ModoTest=${String(make.modoTest)} · total ${make.totalRackAmount ?? "?"} ${make.currency ?? ""}${make.error ? ` · error ${make.error.code ?? ""} ${make.error.message ?? ""}` : ""}`);
+
+  let cancel = null;
+  if (make.outcome === "confirmed" && make.bookingConfirmation && make.modoTest === false) {
+    cancel = await api.cancelBooking({ bookingReference: ref, bookingConfirmation: make.bookingConfirmation, currency: "USD", modoTest: false, comments: "Prueba de integración de Travel Puzzle" }).catch((e: unknown) => { console.log(`CancelBooking: error de la pasarela (${e instanceof Error ? e.message : "?"})`); return null; });
+    if (cancel) console.log(`CancelBooking: ${cancel.outcome} · monto de cancelación ${cancel.totalCancelAmount ?? "?"} ${cancel.currency ?? ""} · ModoTest=${String(cancel.modoTest)}${cancel.error ? ` · error ${cancel.error.code ?? ""} ${cancel.error.message ?? ""}` : ""}`);
+  }
+  const v = veredictoPruebaReal(make, cancel);
+  console.log(`${v.codigo === 0 ? "[VERDE]" : "[ROJO]"} ${v.texto}`);
+  if (v.codigo === 2) console.log(`::error::${v.texto}`);
+  process.exit(v.codigo);
+}
+main().catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
