@@ -35,5 +35,8 @@ describe("REQ-11232: publicación diaria a prueba de fallas pasajeras", () => {
     expect(reserva).toContain("git push -q origin HEAD:refs/heads/reserva/contenido");
     expect(reserva).not.toMatch(/git push[^\n]*(\bmain\b|--force|-f\b)/);
     expect(reserva).toContain("guardia-publicacion.ts guardar");
+    // REQ-11232 (12 dic, run 48991426454): la rama nace vacía con worktree --orphan, sin `git rm -r .` sobre los archivos de main.
+    expect(reserva).toContain("git worktree add -q --orphan -b reserva-tmp reserva-wt");
+    expect(reserva).not.toContain("git rm -rq .");
   });
 });

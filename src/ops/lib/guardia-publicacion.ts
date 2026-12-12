@@ -87,6 +87,14 @@ export function diaCdmx(now: Date): { hoy: string; desdeUtc: string } {
   return { hoy, desdeUtc: desde.toISOString() };
 }
 
+/** Fecha con la que se valida una pieza al GUARDARLA en la reserva: el día siguiente, que aún no tiene nada publicado. */
+// REQ-11232
+export function fechaParaReserva(hoy: string): string {
+  const d = new Date(`${hoy}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 type ConFecha = { publishedAt?: string; updatedAt?: string; [k: string]: unknown };
 
 /** Pieza de la reserva lista para hoy: misma entrada, con la fecha de publicación de hoy y sin updatedAt. */
