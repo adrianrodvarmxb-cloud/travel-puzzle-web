@@ -46,3 +46,18 @@ describe("calendario del blog diario", () => {
     }
   });
 });
+
+// REQ-11268: el calendario v2 solo suma (regla del PO: «que mantienen la definición que ya tenemos, o sea solo le sumas esto»).
+describe("calendario v2 (REQ-11268)", () => {
+  const V1 = ["EU-01","CN-02","CO-01","EU-02","FT-MX-01","MX-01","PE-01","EU-03","CN-03","FT-EU-01","EU-04","CO-02","EU-05","CN-04","FT-PE-01","EU-06","PE-02","MX-02","EU-07","FT-EU-02","CO-03","EU-08","CN-05","PE-03","FT-CO-01","EU-09","MX-03","EU-10","CN-06","FT-EU-03","CO-04","EU-11","PE-04","CN-07","FT-EU-04","EU-12","CO-05","MX-04","EU-13","FT-EU-05","PE-05","CN-08","EU-14","CO-06","FT-CN-01","EU-15","PE-06","MX-05","EU-16","FT-EU-06","CN-09","EU-17","CO-07","PE-07","FT-MX-02","EU-18","CN-10","EU-19","MX-06","FT-EU-07"];
+  const PRIMERAS_40 = ["EU-01","CN-02","CO-01","EU-02","FT-MX-01","MX-01","PE-01","EU-03","CN-03","FT-EU-01","EU-04","CO-02","EU-05","CN-04","FT-PE-01","EU-06","PE-02","MX-02","EU-07","FT-EU-02","CO-03","EU-08","CN-05","PE-03","FT-CO-01","EU-09","MX-03","EU-10","CN-06","FT-EU-03","CO-04","EU-11","PE-04","CN-07","FT-EU-04","EU-12","CO-05","MX-04","EU-13","FT-EU-05"];
+  it("REQ-11268: conserva sin cambios las 40 primeras filas del v1 y todos sus 60 IDs", () => {
+    expect(CALENDARIO.slice(0, 40).map((c) => c.id)).toEqual(PRIMERAS_40);
+    const ids = new Set(CALENDARIO.map((c) => c.id));
+    for (const id of V1) expect(ids.has(id), id).toBe(true);
+  });
+  it("REQ-11268: los 5 pilares nuevos tienen temas y ningún término dice «gratis»", () => {
+    for (const p of ["argentina", "brasil", "chile", "ecuador", "caribe-mexicano"]) expect(CALENDARIO.filter((c) => c.pillar === p).length, p).toBeGreaterThanOrEqual(10);
+    for (const c of CALENDARIO) expect(c.term, c.id).not.toMatch(/gratis/i);
+  });
+});
