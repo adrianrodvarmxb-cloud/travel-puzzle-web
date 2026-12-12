@@ -35,7 +35,9 @@ jobs:
       - name: Salud de la pasarela (debe decir tangolBookingLive)
         run: |
           h=$(curl -sS -m 30 "${{ steps.pasarela.outputs.url }}/health"); echo "$h"
-          echo "$h" | grep -q '"tangolBookingLive":true' || { echo "::error::La pasarela no está en vivo para Tangol (REQ-11315)."; exit 1; }
+          echo "$h" | grep -q '"ok":true' || { echo "::error::La pasarela no responde /health."; exit 1; }
+          # REQ-11315: una pasarela anterior a banderas.env no dice tangolBookingLive aunque la variable esté en cPanel; el script lo detecta (ModoTest=true → salida 1).
+          echo "$h" | grep -q '"tangolBookingLive":true' || echo "::warning::/health no dice tangolBookingLive: si la pasarela no está en vivo, la reserva saldrá en ModoTest y el script lo dirá."
       - name: Reserva real y cancelación
         env:
           GATEWAY_URL: ${{ steps.pasarela.outputs.url }}
