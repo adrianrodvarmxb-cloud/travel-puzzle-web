@@ -19,11 +19,35 @@ export const CLIENT_ERROR_MAX_BYTES = 16_000;
 
 const cut = (n: number) => z.string().transform((s) => s.slice(0, n));
 
+/** Parámetros de enlaces firmados que no deben quedar en el log (entrada a la cuenta, contraseña, moderación). */
+const PARAMS_SECRETOS = new Set(["sig", "token", "email", "exp", "key"]);
+
+/**
+ * REQ-11294: la ruta va al log del Worker sin tokens: un segmento con forma de token (el de /reserva/…, /baja/…) queda
+ * como «:id» y los parámetros de enlaces firmados como «:x». Los slugs (minúsculas con guiones) se conservan.
+ */
+/** Segmento largo con mayúsculas o «_» (base64url) o sin guiones (hex): forma de token, no de slug. */
+const pareceToken = (x: string) => x.length >= 20 && (/[A-Z_]/.test(x) || !x.includes("-"));
+
+// REQ-11294
+export function sinTokens(path: string): string {
+  const q = path.indexOf("?");
+  const ruta = (q < 0 ? path : path.slice(0, q)).split("/").map((x) => (pareceToken(x) ? ":id" : x)).join("/");
+  if (q < 0) return ruta;
+  const params = path.slice(q + 1).split("&").map((par) => {
+    const k = par.split("=")[0];
+    return PARAMS_SECRETOS.has(decodeURIComponentSeguro(k).toLowerCase()) ? `${k}=:x` : par;
+  });
+  return `${ruta}?${params.join("&")}`;
+}
+
+const decodeURIComponentSeguro = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
+
 const schema = z.object({
   message: z.string().min(1).transform((s) => s.slice(0, 500)),
   stack: cut(4000).optional().default(""),
   // Solo rutas del sitio: empieza con "/" pero no con "//" (eso sería otro dominio).
-  path: z.string().max(500).regex(/^\/(?!\/)/).optional().default("/"),
+  path: z.string().max(500).regex(/^\/(?!\/)/).transform(sinTokens).optional().default("/"), // REQ-11294
   source: cut(60).optional().default("unknown"),
   digest: cut(100).optional().default(""),
 });

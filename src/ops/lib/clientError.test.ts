@@ -68,3 +68,17 @@ describe("clientErrorPayload", () => {
     expect(parseClientError(JSON.parse(clientErrorPayload(new Error(""), "window", "/")))!.message).toBe("sin mensaje");
   });
 });
+
+describe("REQ-11294: el log de errores del navegador no guarda tokens de la URL", () => {
+  it("REQ-11294: enmascara segmentos largos (token de /reserva) y los parámetros de enlaces firmados", () => {
+    const tok = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcdef";
+    expect(parseClientError({ message: "a", path: `/reserva/${tok}/modificar` })!.path).toBe("/reserva/:id/modificar");
+    const v = parseClientError({ message: "a", path: "/mi-cuenta/entrar/verificar?email=ana%40x.com&exp=1797000000000&sig=abcdefghijklmnop&volver=%2Ftours" })!.path;
+    expect(v).not.toContain("ana");
+    expect(v).not.toContain("abcdefghijklmnop");
+    expect(v).toContain("volver=%2Ftours");
+  });
+  it("REQ-11294: rutas normales se quedan igual", () => {
+    expect(parseClientError({ message: "a", path: "/destinos/mx/ciudad-de-mexico?q=1" })!.path).toBe("/destinos/mx/ciudad-de-mexico?q=1");
+  });
+});
