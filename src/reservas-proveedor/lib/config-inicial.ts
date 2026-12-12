@@ -73,26 +73,28 @@ const ENTRADAS: Entrada[] = [
     terminos: { cancelacion: "Por escrito: hasta 30 días antes del inicio se pierde 30 % del paquete; de 29 a 15 días, 70 %; menos de 15 días, 100 %; más gastos de terceros no recuperables con factura.",
       cambios: "Si ellos cancelan o cambian algo esencial, el cliente elige reembolso o aceptar el cambio; precio revisable hasta 20 días antes por transporte, tasas o tipo de cambio.",
       pago: "Depósito no reembolsable de 30 a 50 % para confirmar y el resto al menos 30 días antes, por transferencia con gastos «OUR»." } },
-  // Portal (hasta su API): en lugar de correo, tarea al panel y WhatsApp al PO con los datos listos (PR 3).
+  // REQ-11330 (corrección del PO, 12-12-2026: «Extime ya estamos esperando ok para correr con API … y con Big Bus lo mismo»):
+  // Extime (TourCMS, probada en el canal 3930, espera el «Go» de Palisis) y Big Bus (Ventrata OCTO) reservan por API,
+  // no por portal ni por correo: canal "api", fuera del flujo de solicitud bajo pedido (puedeSolicitarPorCorreo = false).
   // Extime §3: Amandine escribe en español; «Estimada Amandine:», de usted (desde el 25 nov).
   // REQ-11303: «pasaporte» y «vuelos» venían de nuestro borrador v5 (cl. 7.2, sin firmar); sus T&C piden hotel y teléfono para la recogida.
-  { proveedorId: "extime-travel", canalReserva: "portal", idioma: "es", datosObligatorios: ["nombres", "recogida", "contacto"], zonaHoraria: "Europe/Paris",
+  { proveedorId: "extime-travel", canalReserva: "api", idioma: "es", datosObligatorios: ["nombres", "recogida", "contacto"], zonaHoraria: "Europe/Paris",
     contactoReservas: "Amandine Da Cal Alves", saludo: "Estimada Amandine:", trato: "usted",
-    fuente: { tipo: "terminos", fecha: "2026-11-23", canal: "portal", correos: [],
+    fuente: { tipo: "terminos", fecha: "2026-11-23", canal: "api", correos: [],
       referencia: "Sales Terms and Conditions B2B 2026 de Extime (PDF del 27 may 2026) y correos de Amandine Da Cal Alves del 23 nov 2026: reserva en el portal pro.extimetravel.com, efectiva solo con su confirmación; cancelación solo por portal o API; pago con tarjeta al reservar; hoja «Cancellation and change policy_ExtimeTravel_16.10.26»" },
     terminos: { cancelacion: "Cancelación gratis hasta el plazo de cada producto (hora de París: 24, 48, 72 o 96 h; 7 días la cena de fin de año; 21 días paquetes de varios días y Londres); después, sin reembolso. Solo por el portal o por API.",
       cambios: "Solo según disponibilidad, con cargos según producto y tiempo; datos de recogida (hotel y teléfono) al reservar o a booking@ hasta 48 h antes.",
       pago: "Prepago con tarjeta de crédito en el portal al reservar, en euros; no aceptan transferencia." } },
-  { proveedorId: "big-bus-tours", canalReserva: "portal", idioma: "en", datosObligatorios: ["nombres", "contacto"], zonaHoraria: "Europe/London",
+  { proveedorId: "big-bus-tours", canalReserva: "api", idioma: "en", datosObligatorios: ["nombres", "contacto"], zonaHoraria: "Europe/London",
     saludo: GENERICO_EN, trato: "usted",
-    fuente: { tipo: "terminos", fecha: "2026-12-04", canal: "portal", correos: [], sinFuente: ["datosObligatorios:contacto"],
+    fuente: { tipo: "terminos", fecha: "2026-12-04", canal: "api", correos: [], sinFuente: ["datosObligatorios:contacto"],
       referencia: "Big Bus Tours Partner Booking Platform Terms & Conditions (PDF público en bigbustours.com, leído el 5 dic 2026; https://www.bigbustours.com/partner-booking-platform-terms) y correo de Tony Wong (Head of Sales, Americas) del 4 dic 2026: reserva y pago con tarjeta en la plataforma de socios; cancelación con reembolso total hasta 24 h" },
     terminos: { cancelacion: "Reembolso total hasta 24 h antes en todos los productos (Tony Wong, 4 dic 2026); sus T&C (5.13) dicen que el socio no reembolsa directo: por aclarar.",
       cambios: "Sin dato del proveedor sobre cambios de fecha (pregunta abierta).",
       pago: "Con tarjeta en la plataforma de socios al reservar; reembolsos a la misma tarjeta; boleto con QR al instante." } },
 ];
 
-// REQ-11260: la lista validada; todas apagadas y sin cobro automático, pase lo que pase en ENTRADAS.
+// REQ-11260, REQ-11330: la lista validada; todas apagadas y sin cobro automático, pase lo que pase en ENTRADAS.
 export const CONFIG_RESERVA_INICIAL: ConfigReserva[] = ENTRADAS.map((e) =>
   ConfigReservaSchema.parse({ ...e, reservaModo: "apagado", cobroAuto: false, aprobadasPrevias: 0 }),
 );
