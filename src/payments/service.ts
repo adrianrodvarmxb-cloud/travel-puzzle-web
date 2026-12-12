@@ -4,6 +4,7 @@ import { chargeAmount, buildCheckoutParams, sessionExpiry, type PayCurrency, typ
 import { parsePaymentEvent } from "./lib/webhook";
 import { buildPaymentLinkEmail, buildPaidCustomerEmail, buildPaidTeamEmail, buildHeldCustomerEmail, buildHeldTeamEmail } from "./lib/email";
 import { TERMINOS } from "@/legal/lib/terminos";
+import { reservaEnLinea } from "./lib/after-held";
 
 // REQ-3523: razón social, nombre comercial, domicilio y RNT (primer párrafo de los términos publicados).
 const datosEmpresa = (t: string) => t.split("\n")[0].trim();
@@ -137,16 +138,19 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     const hreq = await d.findRequest(heldNow.requestId);
     if (hreq) {
       const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, logoUrl: d.logoUrl, avisos: hreq.avisos /* REQ-11331 */ };
-      await d.sendCustomer({ to: hreq.email, ...buildHeldCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo retenida ${hreq.ref}:`, (e as Error).message));
+      // REQ-10566; REQ-11336: la reserva en línea va PRIMERO. Si Tangol confirmó y se cobró, el voucher (REQ-11325) es el único
+      // correo al cliente (como los referentes): no sale el «retuvimos tu tarjeta». REQ-11340: si la reserva en línea tomó la
+      // solicitud, tampoco el aviso «pídela al proveedor» (REQ-11252); el equipo recibe su aviso de siempre.
+      let enLinea = { confirmada: false, atendida: false };
+      if (d.afterHeld) {
+        try { enLinea = reservaEnLinea(await d.afterHeld(hreq.ref)); } catch (e) { console.error(`[pagos] reserva tras retención ${hreq.ref}:`, (e as Error).message); }
+      }
+      if (!enLinea.confirmada) await d.sendCustomer({ to: hreq.email, ...buildHeldCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo retenida ${hreq.ref}:`, (e as Error).message));
       await d.sendTeam(buildHeldTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo retenida ${hreq.ref}:`, (e as Error).message));
       // REQ-11252
-      if (d.avisoPOHeld) {
+      if (d.avisoPOHeld && !enLinea.atendida) {
         try { await d.avisoPOHeld({ requestId: heldNow.requestId, amountCentavos: heldNow.amountCentavos, heldAt: d.now }); }
         catch (e) { console.error(`[pagos] aviso al PO retenida ${hreq.ref}:`, (e as Error).message); }
-      }
-      // REQ-10566
-      if (d.afterHeld) {
-        try { await d.afterHeld(hreq.ref); } catch (e) { console.error(`[pagos] reserva tras retención ${hreq.ref}:`, (e as Error).message); }
       }
     }
     return "held";

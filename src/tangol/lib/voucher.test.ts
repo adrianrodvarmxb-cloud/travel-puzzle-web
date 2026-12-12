@@ -45,6 +45,20 @@ describe("REQ-11325: voucher de Tangol al cliente (lógica pura)", () => {
     expect(v.text).not.toMatch(/Recogida|Hora de salida|Opción/);
   });
 
+  it("REQ-11339: con los datos de la agencia, el voucher lleva la constancia de contratación: contrato de adhesión Profeco (enlace), términos y aviso de privacidad; y no promete otra confirmación", () => {
+    const v = voucherTangol({ ...base, empresa: "Travel Puzzle México S.A. de C.V." });
+    expect(v.text).toContain("Constancia de contratación");
+    expect(v.text).toContain("Agencia: Travel Puzzle México S.A. de C.V.");
+    expect(v.text).toMatch(/Contrato de adhesión registrado ante Profeco No\. .+https:\/\/travelpuzzle\.com\.mx\/contrato-de-adhesion/);
+    expect(v.text).toContain("https://travelpuzzle.com.mx/terminos");
+    expect(v.text).toContain("https://travelpuzzle.com.mx/privacidad");
+    expect(v.text).not.toContain("te la enviamos en cuanto la emita");
+    expect(v.html).toContain("/contrato-de-adhesion");
+    const sin = voucherTangol(base);
+    expect(sin.text).not.toContain("Constancia de contratación");
+    expect(voucherDesdeReserva({ request: { ref: "SOL-1", tripTitle: "T", optionName: null, date: "2027-01-15", time: "", hotel: "", language: "es", firstName: "Ana", adults: 1, children: 0, infants: 0 }, input: { idempotencyKey: "k", bookingReference: "SOL-1", languageCode: "ESP", currency: "USD", contactEmail: "a@b.c", travellers: [], tour: { tourId: 1, optionCode: "1", date: "2027-01-15", currency: 1 } }, made: null, bookingConfirmation: "OX1", centavos: 100, tarifa: null, marca: { logoUrl: "l", siteUrl: "s", empresa: "Agencia X" } }).empresa).toBe("Agencia X");
+  });
+
   it("REQ-11325 / REQ-1543: nunca neto, comisión ni ResellerId", () => {
     const v = voucherTangol(base);
     expect(`${v.subject} ${v.text} ${v.html}`).not.toMatch(/neto|comisi|reseller|utilidad/i);

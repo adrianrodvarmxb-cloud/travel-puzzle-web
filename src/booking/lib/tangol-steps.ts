@@ -74,9 +74,15 @@ export interface TangolStepsModel {
   nextHref: string | null;
   /** Enlace para volver a elegir fecha. */
   dateStepHref: string;
+  /**
+   * REQ-11334: la fecha elegida tiene UN solo horario y la URL aún no trae opción: enlace directo al paso «personas» con
+   * ese horario ya elegido (la página redirige; como los referentes, sin botón «Elegir»). null cuando no aplica.
+   */
+  autoAdvanceHref: string | null;
 }
 
-const PEOPLE_DEFAULT: TangolPeople = { adults: 2, children: 0, infants: 0 };
+/** REQ-11333: por omisión 1 adulto (como los referentes); antes 2/0/0 y, con prellenado vacío, «undefined» en la URL. */
+const PEOPLE_DEFAULT: TangolPeople = { adults: 1, children: 0, infants: 0 };
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 const uno = (q: Query, k: string): string | undefined => (Array.isArray(q[k]) ? q[k]![0] : q[k]);
@@ -198,7 +204,8 @@ const NOTA_ELIGE: Record<FichaLang, string> = {
 /** Personas de la URL (adultos 1–20, niños y bebés 0–20); lo inválido vuelve al valor por omisión. */
 // REQ-10959
 export function tangolPeopleFromQuery(q: Query, fallback: Partial<TangolPeople> = {}): TangolPeople {
-  const d = { ...PEOPLE_DEFAULT, ...fallback };
+  // REQ-11333: un prellenado sin valor (undefined) no pisa el valor por omisión; antes salía `adultos=undefined` en la URL.
+  const d = { ...PEOPLE_DEFAULT, ...Object.fromEntries(Object.entries(fallback).filter(([, v]) => typeof v === "number" && Number.isInteger(v) && v >= 0)) } as TangolPeople;
   return {
     adults: entero(uno(q, "adultos"), 1, 20) ?? d.adults,
     children: entero(uno(q, "ninos"), 0, 20) ?? d.children,
@@ -258,5 +265,6 @@ export function tangolSteps(i: {
     quoteView,
     nextHref: quote?.ok && option && date ? `${base}?${tangolQuery({ paso: "details", date, option: option.code, people })}` : null,
     dateStepHref: `${base}?${tangolQuery({ paso: "date-time", date, option: null, people })}`,
+    autoAdvanceHref: date && !codigo && options.length === 1 ? options[0].href : null, // REQ-11334
   };
 }

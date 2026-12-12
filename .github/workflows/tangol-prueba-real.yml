@@ -16,6 +16,10 @@ on:
         description: Solo consultar y cancelar una referencia (TP-PR-… de este workflow o la ref de una solicitud del sitio), sin reservar. Vacío = reservar.
         required: false
         default: ""
+      confirmacion:
+        description: "REQ-11337: número de confirmación de Tangol (OX…) de esa referencia; con él se consulta y cancela aunque Tangol no encuentre el folio."
+        required: false
+        default: ""
       viajero:
         description: "sitio (nombre y hotel, como el sitio) o tangol (nacimiento, documento, correo y teléfono, como el ejemplo de Hernán)."
         required: false
@@ -60,10 +64,12 @@ jobs:
           DESDE: ${{ inputs.desde }}
           CONFIRMAR: ${{ inputs.confirmar }}
           REFERENCIA: ${{ inputs.referencia }}
+          CONFIRMACION: ${{ inputs.confirmacion }}
           VIAJERO: ${{ inputs.viajero }}
           IDIOMA: ${{ inputs.idioma }}
         run: |
           [[ -z "$REFERENCIA" || "$REFERENCIA" =~ ^[A-Z0-9-]{4,40}$ ]] || { echo "::error::referencia inválida (letras mayúsculas, números y guiones)"; exit 1; }
+          [[ -z "$CONFIRMACION" || "$CONFIRMACION" =~ ^[A-Z0-9]{3,20}$ ]] || { echo "::error::confirmacion inválida"; exit 1; }
           [[ "$TOUR" =~ ^[0-9]+$ ]] || { echo "::error::tour no es un número"; exit 1; }
           [[ "$DESDE" =~ ^[0-9]{1,3}$ ]] || { echo "::error::desde debe ser un número de días"; exit 1; }
           [[ "$CONFIRMAR" == "SI" ]] || { echo "::error::Escribe SI en confirmar para reservar en real."; exit 1; }
