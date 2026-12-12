@@ -13,9 +13,61 @@ on:
         required: false
         default: "4"
       opcion:
-        description: "Dónde va la opción: codigo (solo TourOptionCode) o ambos (también TourOption). REQ-11160"
+        description: "Dónde va la opción: codigo (TourOptionCode), ambos, opcion (solo TourOption) o descripcion (nombre en TourOption). REQ-11160/11161"
         required: false
         default: "codigo"
+      idioma:
+        description: "LanguageCode de la reserva (ESP o el número 0-4). REQ-11161"
+        required: false
+        default: "ESP"
+      moneda:
+        description: "Currency de la reserva (USD o el número 0-3). REQ-11161"
+        required: false
+        default: "USD"
+      cotizacion:
+        description: "QuotationDate: hoy (fecha de hoy), fecha (la del tour) o no (vacía). REQ-11161"
+        required: false
+        default: "no"
+      idiomaTour:
+        description: "TourLanguage (0 A_CONFIRMAR, 2 ESP, 3 ENG…). REQ-11161"
+        required: false
+        default: "2"
+      pax:
+        description: "Dónde van los adultos: dbl, sgl o none (ninguno). REQ-11161"
+        required: false
+        default: "dbl"
+      hora:
+        description: "si = TourDate con la hora de salida de la opción. REQ-11161"
+        required: false
+        default: "no"
+      idReserva:
+        description: "Qué va en TourId: tour (ID del catálogo), tarifa (TourId de ListTourRate) u opcion (código de la opción). REQ-11161"
+        required: false
+        default: "tour"
+      monedaTour:
+        description: "Currency de cada tour: 1 USD o 0 ARS. REQ-11161"
+        required: false
+        default: "1"
+      viajeros:
+        description: "si = viajeros de prueba con fecha de nacimiento, documento, género, nacionalidad y hotel. REQ-11161"
+        required: false
+        default: "no"
+      recogida:
+        description: "PickUpLocation: no, id (PlaceId), nombre (PlaceName) o hotel («TravelerHotel», como el ejemplo de Tangol). REQ-11161"
+        required: false
+        default: "no"
+      desde:
+        description: "Días mínimos de anticipación para la fecha de prueba (0 = el primer día ofrecido). REQ-11161"
+        required: false
+        default: "0"
+      formato:
+        description: "propio o tangol (fechas con −03:00, ResellerId, SupplierId y Timestamp como el ejemplo de Tangol; requiere REQ-11235 en la pasarela). REQ-11161"
+        required: false
+        default: "propio"
+      reseller:
+        description: "ResellerId del formato tangol (letras y números; por omisión TP). REQ-11161"
+        required: false
+        default: "TP"
 permissions:
   contents: read
 jobs:
@@ -33,6 +85,19 @@ jobs:
         id: pasarela
         run: |
           echo "url=$(grep -oE '"GATEWAY_URL": *"[^"]+"' wrangler.jsonc | sed -E 's/.*"(https[^"]+)"/\1/')" >> "$GITHUB_OUTPUT"
+      # REQ-11161: diagnóstico. Lee el swagger público de Tangol desde el runner y guarda los esquemas completos.
+      - name: Swagger de Tangol (solo lectura)
+        continue-on-error: true
+        run: |
+          curl -sS -m 60 https://tangolapi.tangol.com/swagger/docs/v1 -o swagger.json || exit 0
+          echo "Operaciones:"; jq -r '.paths | to_entries[] | .key as $p | .value | to_entries[] | "\(.key|ascii_upcase) \($p) \(.value.summary // "") \(.value.description // "")"' swagger.json
+          echo "== Todas las definiciones:"; jq -c '.definitions | to_entries[] | {(.key): (.value.properties | with_entries(.value |= ((.type // .["$ref"] // "") + (if .enum then " enum " + (.enum|tostring) else "" end) + (if .format then " " + .format else "" end) + (if .items then " de " + (.items.type // .items["$ref"]) else "" end))))}' swagger.json
+          echo "== Definiciones con Quot, Option o Rate:"; jq -r '.definitions | keys[] | select(test("Quot|Option|Rate|Pax|Booking";"i"))' swagger.json
+          echo "== Parámetros y ejemplos de MakeBooking:"; jq -c '.paths["/Tour/MakeBooking"]' swagger.json
+          echo "== Textos con description o example en todo el swagger:"; jq -c '[paths(..) as $p | select($p[-1]=="description" or $p[-1]=="example" or $p[-1]=="x-example") | {p: ($p|map(tostring)|join(".")), v: getpath($p)}]' swagger.json | head -c 20000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: swagger-tangol, path: swagger.json, if-no-files-found: ignore }
       - name: Matriz en ModoTest
         env:
           GATEWAY_URL: ${{ steps.pasarela.outputs.url }}
@@ -40,9 +105,35 @@ jobs:
           TOUR: ${{ inputs.tour }}
           TIPO: ${{ inputs.tipo }}
           OPCION: ${{ inputs.opcion }}
+          IDIOMA: ${{ inputs.idioma }}
+          MONEDA: ${{ inputs.moneda }}
+          COTIZACION: ${{ inputs.cotizacion }}
+          IDIOMA_TOUR: ${{ inputs.idiomaTour }}
+          PAX: ${{ inputs.pax }}
+          HORA: ${{ inputs.hora }}
+          ID_RESERVA: ${{ inputs.idReserva }}
+          MONEDA_TOUR: ${{ inputs.monedaTour }}
+          VIAJEROS: ${{ inputs.viajeros }}
+          RECOGIDA: ${{ inputs.recogida }}
+          DESDE: ${{ inputs.desde }}
+          FORMATO: ${{ inputs.formato }}
+          RESELLER: ${{ inputs.reseller }}
         run: |
           [[ "$TOUR" =~ ^[0-9]+$ ]] || { echo "::error::tour no es un número"; exit 1; }
           [[ "$TIPO" =~ ^[0-4]$ ]] || { echo "::error::tipo debe ser 0-4"; exit 1; }
-          [[ "$OPCION" =~ ^(codigo|ambos)$ ]] || { echo "::error::opcion debe ser codigo o ambos"; exit 1; }
-          npx tsx src/scripts/tangol-matriz-g6.ts "$TOUR" "$TIPO" "$OPCION" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$OPCION" =~ ^(codigo|ambos|opcion|descripcion|tour|vacio)$ ]] || { echo "::error::opcion debe ser codigo, ambos, opcion, descripcion, tour o vacio"; exit 1; }
+          [[ "$IDIOMA" =~ ^[A-Za-z0-9]{1,10}$ ]] || { echo "::error::idioma inválido"; exit 1; }
+          [[ "$MONEDA" =~ ^[A-Za-z0-9]{1,10}$ ]] || { echo "::error::moneda inválida"; exit 1; }
+          [[ "$COTIZACION" =~ ^(hoy|ahora|fecha|no)$ ]] || { echo "::error::cotizacion debe ser hoy, ahora, fecha o no"; exit 1; }
+          [[ "$FORMATO" =~ ^(propio|tangol)$ ]] || { echo "::error::formato debe ser propio o tangol"; exit 1; }
+          [[ "$RESELLER" =~ ^[A-Za-z0-9]{1,30}$ ]] || { echo "::error::reseller debe ser letras y números"; exit 1; }
+          [[ "$DESDE" =~ ^[0-9]{1,3}$ ]] || { echo "::error::desde debe ser un número de días"; exit 1; }
+          [[ "$RECOGIDA" =~ ^(no|id|nombre|hotel)$ ]] || { echo "::error::recogida debe ser no, id, nombre o hotel"; exit 1; }
+          [[ "$VIAJEROS" =~ ^(si|no)$ ]] || { echo "::error::viajeros debe ser si o no"; exit 1; }
+          [[ "$MONEDA_TOUR" =~ ^[01]$ ]] || { echo "::error::monedaTour debe ser 0 o 1"; exit 1; }
+          [[ "$ID_RESERVA" =~ ^(tour|tarifa|opcion)$ ]] || { echo "::error::idReserva debe ser tour, tarifa u opcion"; exit 1; }
+          [[ "$HORA" =~ ^(si|no)$ ]] || { echo "::error::hora debe ser si o no"; exit 1; }
+          [[ "$PAX" =~ ^(dbl|sgl|none)$ ]] || { echo "::error::pax debe ser dbl, sgl o none"; exit 1; }
+          [[ "$IDIOMA_TOUR" =~ ^[0-6]$ ]] || { echo "::error::idiomaTour debe ser 0-6"; exit 1; }
+          npx tsx src/scripts/tangol-matriz-g6.ts "$TOUR" "$TIPO" "$OPCION" "$IDIOMA" "$MONEDA" "$COTIZACION" "$IDIOMA_TOUR" "$PAX" "$HORA" "$ID_RESERVA" "$MONEDA_TOUR" "$VIAJEROS" "$RECOGIDA" "$DESDE" "$FORMATO" "$RESELLER" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"
