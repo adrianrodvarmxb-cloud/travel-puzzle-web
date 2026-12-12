@@ -1,3 +1,5 @@
+import { FromBlog } from '@/components/blog/FromBlog';
+import { fromBlog } from '@/blog/related-server';
 import { cityToursSection } from '@/destinations/lib/catalog'; // REQ-11116
 import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
 import { ToursByFormat } from '@/components/destinations/ToursByFormat';
@@ -69,6 +71,7 @@ export default async function CityPage({ params }: Props) {
     const guiaRepo = guideFor(pais, ciudad); // REQ-1230
     // REQ-3336: la guía en el idioma de la página; en otro idioma nunca se muestra el texto en español.
     const guia = guiaRepo ? guideIn(guiaRepo, lang) : null;
+    const blog = fromBlog({ pais, ciudad }, lang); // REQ-11268
     // REQ-11271: con guía publicada, un Article (author/publisher → #organization, about → el TouristDestination); sin guía, nada.
     const cityUrl = localizedUrl(siteUrl(), city.href, lang);
     const guiaLd = cityGuideArticleLd({ siteUrl: siteUrl(), cityUrl, destinationId: `${cityUrl}#destino`, guide: guia });
@@ -114,6 +117,7 @@ export default async function CityPage({ params }: Props) {
                     <div className="mt-4 max-w-3xl whitespace-pre-line leading-relaxed text-[#D5DCEE]">{city.guide}</div>
                 </Section>
             )}
+            <FromBlog cards={blog.cards} guide={blog.guide} lang={lang} />
             <Section id="preguntas" title={k.faqTitle}>
                 <dl className="mt-4 max-w-3xl space-y-5">
                     {p.faq.map((f) => (

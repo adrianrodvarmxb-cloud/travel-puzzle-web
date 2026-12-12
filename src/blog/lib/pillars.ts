@@ -42,6 +42,33 @@ export const PILLARS: Pillar[] = [
     intro: "Guías para recorrer la Ciudad de México: recorridos a pie, visitas guiadas y cómo moverte.",
     status: "activo", commercial: { label: "Ver experiencias en la Ciudad de México", destinos: "/destinos/mx/ciudad-de-mexico", search: "Ciudad de México" },
   },
+  // REQ-11268: pilares nuevos del mapa (docs/seo/mapa-clusteres.md), con búsqueda real e inventario publicado.
+  // Sin artículos publicados su página da 404 y no se enlazan (pillarsWithPosts), así que solo suman.
+  {
+    slug: "argentina", name: "Argentina desde México", h1: "Viajar a Argentina desde México", term: "viajar a argentina desde mexico",
+    intro: "Guías para preparar tu viaje a Argentina desde México: requisitos, presupuesto, Buenos Aires, Patagonia e Iguazú.",
+    status: "activo", commercial: { label: "Ver experiencias en Argentina", destinos: "/destinos/ar", search: "Argentina" },
+  },
+  {
+    slug: "brasil", name: "Brasil desde México", h1: "Viajar a Brasil desde México", term: "viajar a brasil desde mexico",
+    intro: "Guías para preparar tu viaje a Brasil desde México: requisitos, vacunas, Río de Janeiro, São Paulo e Iguazú.",
+    status: "activo", commercial: { label: "Ver experiencias en Brasil", destinos: "/destinos/br", search: "Brasil" },
+  },
+  {
+    slug: "chile", name: "Chile desde México", h1: "Viajar a Chile desde México", term: "viajar a chile desde mexico",
+    intro: "Guías para preparar tu viaje a Chile desde México: requisitos, Santiago, Atacama y Patagonia.",
+    status: "activo", commercial: { label: "Ver experiencias en Chile", destinos: "/destinos/cl", search: "Chile" },
+  },
+  {
+    slug: "ecuador", name: "Ecuador y Galápagos", h1: "Viajar a Ecuador desde México", term: "viajar a ecuador desde mexico",
+    intro: "Guías para preparar tu viaje a Ecuador desde México: requisitos, Quito, Galápagos y la altura.",
+    status: "activo", commercial: { label: "Ver experiencias en Ecuador", destinos: "/destinos/ec", search: "Ecuador" },
+  },
+  {
+    slug: "caribe-mexicano", name: "Caribe mexicano", h1: "Qué hacer en Cancún y el Caribe mexicano", term: "que hacer en cancun",
+    intro: "Guías para Cancún, Tulum y Cozumel: tours, cenotes, zonas arqueológicas y cómo elegir.",
+    status: "activo", commercial: { label: "Ver experiencias en Cancún", destinos: "/destinos/mx/cancun", search: "Cancún" },
+  },
   {
     slug: "free-tours", name: "Free tours", h1: "Qué es un free tour y cómo funciona", term: "que es un free tour",
     intro: "Cómo funcionan los free tours: reserva, propina al guía y qué esperar.",
