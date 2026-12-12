@@ -2212,6 +2212,14 @@ Actualizado: 12 dic 2026, 04:40 UTC (11 dic, 22:40 CDMX): frente #1113 «Reserva
 | REQ-11353 | /api/agente/cliente: estado con el proveedor en `servicio.solicitudConOperador` | NUEVO | `src/agente/cliente-extra.ts`, `lib/estado-proveedor.ts`, `src/app/api/agente/cliente/route.ts`, `src/reservas-proveedor/repo.ts` | `src/agente/cliente-extra.test.ts`, `lib/estado-proveedor.test.ts` | CUMPLIDO |
 | REQ-11354 | /api/agente/cliente: reservas de FREETOUR del titular con liga de autogestión | NUEVO | `src/agente/cliente-extra.ts`, `lib/estado-proveedor.ts` | `src/agente/cliente-extra.test.ts`, `lib/estado-proveedor.test.ts` | CUMPLIDO |
 | REQ-11355 | /api/agente/cliente: boletos de OctoBooking.delivery | NUEVO | `src/agente/cliente-extra.ts`, `lib/estado-proveedor.ts` | `src/agente/cliente-extra.test.ts`, `lib/estado-proveedor.test.ts` | CUMPLIDO |
+### Frente #1206 · acompañamiento del cliente por proveedor · lote A (12-12-2026)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11344 | El barrido del día 7 no libera ni cobra una retención cuya reserva ya está viva con el proveedor; aviso urgente al PO días 5, 6 y al vencer | NUEVO (Adri 12-12-2026) | `src/payments/lib/hold-confirmada.ts`, `src/payments/hold-sweep.ts`, `src/payments/deps.ts` | `src/payments/lib/hold-confirmada.test.ts`, `src/payments/hold-sweep.test.ts` | CUMPLIDO |
+| REQ-11345 | Reservas de Tangol colgadas en RESERVING > 15 min: GetBookingDetails (lectura) + estado real + aviso; sin cobrar ni liberar | NUEVO (Adri 12-12-2026) | `src/tangol/lib/colgadas.ts`, `src/tangol/colgadas.ts`, `src/tangol/colgadas-deps.ts`, `src/app/api/cron/retenciones/route.ts`, `src/payments/deps.ts` | `src/tangol/lib/colgadas.test.ts`, `src/tangol/colgadas.test.ts` | CUMPLIDO |
+| REQ-11346 | needs_po de Tangol cobrado por el PO → voucher de Tangol en lugar del correo genérico | NUEVO (Adri 12-12-2026) | `src/tangol/lib/voucher-po.ts`, `src/payments/settle.ts`, `src/payments/deps.ts` | `src/tangol/lib/voucher-po.test.ts`, `src/payments/settle.test.ts` | CUMPLIDO |
+| REQ-11347 | CONFIRM_FAILED de Tangol = reserva viva para Mila (no API suelta) | NUEVO (Adri 12-12-2026) | `src/agente/lib/gestion.ts` | `src/agente/lib/gestion.test.ts` | CUMPLIDO |
 Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir fichas». PO, tarjeta 12-12-2026 11:29: «Sí, corregir y publicar». Las 10 fichas de Destino Colombia pasan a 72 h de anticipación, cancelación con la nota del proveedor (sin «No reembolsable»), «Impuestos de muelle» donde hay lancha a las islas (PC-024, PC-030) y aviso del IVA de hotel; la nota de impuestos de cualquier ficha va en los correos de enlace de pago, tarjeta retenida y pago recibido.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

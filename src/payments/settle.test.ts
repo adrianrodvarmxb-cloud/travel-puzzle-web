@@ -145,3 +145,31 @@ describe("settleHold: «Confirmo» válido del proveedor por el enlace (gate C)"
     expect(d.capture).not.toHaveBeenCalled();
   });
 });
+
+describe("settleHold: voucher del proveedor al cobrar con el OK del PO (REQ-11346)", () => {
+  const voucher = { subject: "Tu reserva está confirmada · OX2528", html: "<p>voucher</p>", text: "voucher OX2528" };
+  it("REQ-11346: needs_po de Tangol cobrado desde el panel → el cliente recibe el voucher, no el correo genérico", async () => {
+    const voucherCliente = vi.fn(async () => voucher);
+    const d = deps({ voucherCliente });
+    const r = await settleHold({ ref: held.request.ref, action: "capture", poApproved: true, poNote: "gestor (ADMIN)" }, d);
+    expect(r).toEqual({ ok: true, result: "captured", centavos: 150000 });
+    expect(voucherCliente).toHaveBeenCalledWith(held.request.ref, 150000);
+    expect(d.sendCustomer).toHaveBeenCalledTimes(1);
+    expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0]).toEqual({ to: "ana@example.com", ...voucher });
+    expect(d.sendTeam).toHaveBeenCalledTimes(1);
+  });
+  it("REQ-11346: sin reserva confirmada del proveedor (null) o si el voucher falla, sale el correo de siempre", async () => {
+    for (const voucherCliente of [vi.fn(async () => null), vi.fn(async () => { throw new Error("db"); })]) {
+      const d = deps({ voucherCliente });
+      await settleHold({ ref: held.request.ref, action: "capture", poApproved: true }, d);
+      expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].subject).toContain("Recibimos tu pago");
+    }
+  });
+  it("REQ-11346: el cobro automático (sin OK del PO) no cambia: el voucher lo manda el orquestador de Tangol", async () => {
+    const voucherCliente = vi.fn(async () => voucher);
+    const d = deps({ voucherCliente });
+    await settleHold({ ref: held.request.ref, action: "capture", confirmation: same }, d);
+    expect(voucherCliente).not.toHaveBeenCalled();
+    expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].subject).toContain("Recibimos tu pago");
+  });
+});

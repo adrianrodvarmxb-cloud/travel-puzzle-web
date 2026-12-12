@@ -20,6 +20,14 @@ describe("decidirGestion", () => {
     expect(decidirGestion(base({ reservaApi: { provider: "tangol", status: "REJECTED" }, retencionOfrecida: true }))).toMatchObject({ ok: true });
   });
 
+  it("REQ-11347: CONFIRM_FAILED de Tangol es reserva viva (Tangol sí confirmó): la ejecuta el equipo, para cancelar y para cambiar fecha", () => {
+    const viva = { provider: "tangol", status: "CONFIRM_FAILED" };
+    expect(decidirGestion(base({ reservaApi: viva, retencionOfrecida: true }))).toMatchObject({ ok: false, code: "proveedor_api" });
+    expect(decidirGestion(base({ reservaApi: viva, accion: "cambiar_fecha", nuevaFecha: "2027-01-15" }))).toMatchObject({ ok: false, code: "proveedor_api" });
+    // Otros proveedores conservan la regla anterior.
+    expect(decidirGestion(base({ reservaApi: { provider: "bigbus-octo", status: "CONFIRM_FAILED" }, retencionOfrecida: true }))).toMatchObject({ ok: true });
+  });
+
   it("REQ-11192: cambio de fecha dentro del plazo gratis, y recorre la fecha de fin", () => {
     const p = decidirGestion(base({ accion: "cambiar_fecha", nuevaFecha: "2027-01-15", solicitud: { ...base().solicitud, endDate: "2027-01-12" } }));
     expect(p).toMatchObject({ ok: true, tipo: "cambiar_fecha", fecha: "2027-01-15", hora: "09:00", endDate: "2027-01-17", confirmada: true });
