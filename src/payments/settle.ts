@@ -26,6 +26,11 @@ export interface SettleDeps {
   sendTeam(m: Omit<Mail, "to">): Promise<unknown>;
   /** REQ-11360: alternativas de la misma ciudad y calendario de la misma ficha para el correo de «liberamos tu tarjeta»; opcional. */
   alternativas?(ref: string): Promise<AlternativasCorreo | null>;
+  /**
+   * REQ-11346: voucher del proveedor (Tangol con OctoBooking CONFIRMED) para el cobro con OK del PO; null si no hay.
+   * Si existe, sustituye al correo genérico de cobro. Opcional: sin él, nada cambia.
+   */
+  voucherCliente?(ref: string, centavos: number): Promise<Omit<Mail, "to"> | null>;
 }
 
 export interface SettleInput {
@@ -51,7 +56,7 @@ export type SettleResult =
   | { ok: false; code: "disabled" | "not_held" | "invalid" | "stripe_error" }
   | { ok: false; code: "needs_po"; reasons: NeedsPoReason[] };
 
-// REQ-3483
+// REQ-3483, REQ-11346
 export async function settleHold(input: SettleInput, d: SettleDeps): Promise<SettleResult> {
   if (!d.enabled) return { ok: false, code: "disabled" };
   const h = await d.findHeld(input.ref);
@@ -89,7 +94,9 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   try { await d.capture(p.paymentIntent, centavos, `capture_${p.id}`); } catch (e) { console.error(`[pagos] cobrar ${r.ref}:`, (e as Error).message); return { ok: false, code: "stripe_error" }; }
   if (!(await d.markCaptured(p.id, { paidAt: d.now, amountCentavos: centavos }))) return { ok: true, result: "captured", centavos, duplicate: true };
   await d.setRequestStatus(r.id, "paid");
-  if (!input.silenciarCliente) await d.sendCustomer({ to: r.email, ...buildPaidCustomerEmail(info(centavos)) }).catch((e) => console.error(`[pagos] correo cobrada ${r.ref}:`, (e as Error).message)); // REQ-11336
+  // REQ-11346: needs_po cobrado por el PO con la reserva confirmada por el proveedor → el voucher, no el correo genérico.
+  const voucher = poApproved && d.voucherCliente ? await d.voucherCliente(r.ref, centavos).catch((e) => { console.error(`[pagos] voucher ${r.ref}:`, (e as Error).message); return null; }) : null;
+  if (!input.silenciarCliente) await d.sendCustomer({ to: r.email, ...(voucher ?? buildPaidCustomerEmail(info(centavos))) }).catch((e) => console.error(`[pagos] correo cobrada ${r.ref}:`, (e as Error).message)); // REQ-11336
   await d.sendTeam(buildPaidTeamEmail(info(centavos), adminUrl)).catch((e) => console.error(`[pagos] aviso cobrada ${r.ref}:`, (e as Error).message));
   return { ok: true, result: "captured", centavos };
 }
