@@ -116,10 +116,10 @@ const ES = (): AboutContent => ({
     },
     {
       id: "equipo", kind: "team", status: "aprobado", eyebrow: "Equipo", title: "Socios fundadores",
-      // REQ-11262 (PO, 11-12-2026): «A los dos nos pones como socios fundadores»; fotos de sus perfiles de LinkedIn.
+      // REQ-11262 (PO, 11-12-2026): «A los dos nos pones como socios fundadores»; fotos de LinkedIn; cargos en inglés («CEO & Founder», PO 12-12 01:14 UTC).
       members: [
-        { name: "Claudia Leticia Rodríguez Laveaga", role: "Socia fundadora y directora", photo: "/nosotros/claudia-rodriguez.jpg" },
-        { name: "Adrián Rodvar", role: "Socio fundador y director de Growth Marketing", photo: "/nosotros/adrian-rodvar.jpg" },
+        { name: "Claudia Leticia Rodríguez Laveaga", role: "CEO & Founder", photo: "/nosotros/claudia-rodriguez.jpg" },
+        { name: "Adrián Rodvar", role: "Co-Founder & Growth Marketing Director", photo: "/nosotros/adrian-rodvar.jpg" },
       ],
       note: "",
     },
@@ -170,8 +170,8 @@ const EN = (): AboutContent => ({
     {
       id: "equipo", kind: "team", status: "aprobado", eyebrow: "Team", title: "Co-founders",
       members: [
-        { name: "Claudia Leticia Rodríguez Laveaga", role: "Co-founder and director", photo: "/nosotros/claudia-rodriguez.jpg" },
-        { name: "Adrián Rodvar", role: "Co-founder and Growth Marketing director", photo: "/nosotros/adrian-rodvar.jpg" },
+        { name: "Claudia Leticia Rodríguez Laveaga", role: "CEO & Founder", photo: "/nosotros/claudia-rodriguez.jpg" },
+        { name: "Adrián Rodvar", role: "Co-Founder & Growth Marketing Director", photo: "/nosotros/adrian-rodvar.jpg" },
       ],
       note: "",
     },

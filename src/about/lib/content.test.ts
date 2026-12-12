@@ -98,6 +98,7 @@ describe("REQ-11262: Claudia y Adrián salen como socios fundadores, con foto, y
       const eq = c.sections.find((s) => s.id === "equipo");
       const members = eq && eq.kind === "team" ? eq.members : [];
       expect(members.map((m) => m.name)).toEqual(["Claudia Leticia Rodríguez Laveaga", "Adrián Rodvar"]);
+      expect(members.map((m) => m.role)).toEqual(["CEO & Founder", "Co-Founder & Growth Marketing Director"]);
       for (const m of members) expect(m.photo && existsSync(`public${m.photo}`)).toBe(true);
       expect(visibleAboutSections(c).some((s) => s.id === "equipo")).toBe(true);
       expect(visibleAboutSections(c).some((s) => s.id === "historia")).toBe(true);
