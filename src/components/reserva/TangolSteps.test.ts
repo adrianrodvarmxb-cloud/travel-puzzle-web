@@ -40,7 +40,7 @@ function pagina(query: Record<string, string>, fx: typeof FX | null = null): Flo
 describe("REQ-10959: cuerpos de Tangol en la página de reserva", () => {
   it("REQ-10959: fecha y horario: los días ofrecidos enlazan con su fecha; con fecha elegida salen las opciones con horario, precio público y enlace a personas", () => {
     const sin = r(createElement(TangolDateTimeBody, { page: pagina({}), lang: "es" }));
-    expect(sin).toContain('href="/reservar/tour-ejemplo?paso=date-time&amp;adultos=2&amp;ninos=0&amp;bebes=0&amp;fecha=2026-12-02"');
+    expect(sin).toContain('href="/reservar/tour-ejemplo?paso=date-time&amp;adultos=1&amp;ninos=0&amp;bebes=0&amp;fecha=2026-12-02"');
     expect(sin).not.toContain("data-opcion");
 
     const con = r(createElement(TangolDateTimeBody, { page: pagina({ fecha: "2026-12-02" }), lang: "es" }));
@@ -49,7 +49,7 @@ describe("REQ-10959: cuerpos de Tangol en la página de reserva", () => {
     expect(con).toContain("Salida de mañana");
     expect(con).toContain("08:00");
     expect(con).toContain("USD 100");
-    expect(con).toContain('href="/reservar/tour-ejemplo?paso=people&amp;fecha=2026-12-02&amp;opcion=A&amp;adultos=2&amp;ninos=0&amp;bebes=0"');
+    expect(con).toContain('href="/reservar/tour-ejemplo?paso=people&amp;fecha=2026-12-02&amp;opcion=A&amp;adultos=1&amp;ninos=0&amp;bebes=0"');
     expect(con).not.toMatch(/neto|comisi|utilidad/i);
   });
 
@@ -74,7 +74,7 @@ describe("REQ-10959: cuerpos de Tangol en la página de reserva", () => {
 
     const sinFecha = r(createElement(TangolPeopleBody, { page: pagina({}), lang: "es" }));
     expect(sinFecha).not.toContain('method="get"');
-    expect(sinFecha).toContain('href="/reservar/tour-ejemplo?paso=date-time&amp;adultos=2&amp;ninos=0&amp;bebes=0"');
+    expect(sinFecha).toContain('href="/reservar/tour-ejemplo?paso=date-time&amp;adultos=1&amp;ninos=0&amp;bebes=0"');
   });
 
   it("REQ-10959: sin datos de Tangol en la página los cuerpos no pintan nada (la ruta cae al asesor)", () => {
