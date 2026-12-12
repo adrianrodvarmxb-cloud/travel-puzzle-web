@@ -5,6 +5,8 @@ export const PLAZO_OMISION_HORAS = 24; // sin plazo en el convenio (Airbnb, Book
 export const MARGEN_HORAS = 24; // corte antes de que venza la retención de Stripe y antes del inicio del tour
 export const ULTIMO_RECORDATORIO_HORAS = 2; // el último recordatorio, 2 h antes del corte (Withlocals)
 
+import { captureBefore, inicioTour } from "./viaje";
+
 const H = 3_600_000;
 const ms = (v: string | Date) => (typeof v === "string" ? Date.parse(v) : v.getTime());
 
@@ -25,6 +27,14 @@ export function calcularCorte(p: { ahora: string | Date; plazoHoras: number | nu
   if (Number.isFinite(tour)) candidatos.push([tour - MARGEN_HORAS * H, "tour"]);
   const [t, motivo] = candidatos.reduce((a, b) => (b[0] < a[0] ? b : a));
   return { corteAt: new Date(t).toISOString(), motivo, sinTiempo: t <= ahora };
+}
+
+/**
+ * REQ-11376: el límite exterior de una solicitud que espera el «sí B-…» del PO: el corte sin el plazo del convenio
+ * (retención − 24 h o tour − 24 h). Sus enlaces valen hasta ahí; el corte real se recalcula al salir el borrador.
+ */
+export function limiteExterior(ahora: Date, heldAt: Date | undefined, v: { date: string; time: string }): string {
+  return calcularCorte({ ahora, plazoHoras: 24 * 7, captureBefore: captureBefore(heldAt ?? ahora), inicioTour: inicioTour(v) }).corteAt;
 }
 
 export interface Recordatorio { en: string; /** el último: escalar por WhatsApp o teléfono al contacto del expediente */ escalar: boolean }

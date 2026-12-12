@@ -74,7 +74,7 @@ export async function responderEnlace(token: string, form: Record<string, string
   if (a.accion === "confirmar") {
     const f = leerConfirmo(form, idioma);
     if (!f.ok) return { status: 400, html: paginaFormulario({ idioma, accion: "confirmar", resumen: resumen(s), errores: f.errores, valores: form }) };
-    const r = confirmar(s.estado, resumen(s).pedido, f.confirmacion);
+    const r = confirmar(s.estado, resumen(s).pedido, f.confirmacion, { nota: f.nota, precioSeMantiene: f.precioSeMantiene }); // REQ-11375
     if (!r.ok) return { status: 410, html: paginaInvalida(idioma, "usado") };
     const estado = r.estado as "confirmada" | "revision";
     const ok = await d.repo.usarEnlace(s.id, s.tokenHash!, { estado, confirmacionProveedor: f.confirmacion.numeroConfirmacion, confirmadoPor: f.confirmacion.confirmadoPor,

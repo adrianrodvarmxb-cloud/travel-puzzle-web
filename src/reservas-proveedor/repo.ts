@@ -17,6 +17,10 @@ export interface Detalle extends Pedido {
   borradorId?: string | null; motivos?: string[]; nota?: string; respondidoAt?: string;
   /** REQ-11318: el proveedor dijo por correo que no hay lugar; queda en revisión (no libera solo). */
   rechazoPorCorreo?: boolean;
+  /** REQ-11376: plazo del convenio con que se pidió (null = 24 h), para recalcular el corte al salir el borrador. */
+  plazoHoras?: number | null;
+  /** REQ-11385: recordatorios antes del viaje ya enviados (días antes: 30, 7, 2). */
+  recordatoriosViaje?: number[];
 }
 
 export interface Solicitud {
@@ -33,20 +37,28 @@ const fila = (r: Cruda): Solicitud => {
 };
 
 /** REQ-11319: datos del viajero para avisarle (nunca van al proveedor). */
-export interface Cliente { email: string; telefono: string; nombre: string; idioma: "es" | "en"; slug: string | null; destino: string | null }
+export interface Cliente {
+  email: string; telefono: string; nombre: string; idioma: "es" | "en"; slug: string | null; destino: string | null;
+  /** REQ-11371, REQ-11372, REQ-11385: apellido, personas, lo retenido o cobrado y lo que la ficha prometió (JSON de D1). */
+  apellido?: string; adultos?: number; menores?: number; infantes?: number; centavos?: number | null;
+  incluye?: unknown; excluye?: unknown; cancelacion?: unknown; visa?: string | null; estadoSolicitud?: string | null;
+}
 
 export const ABIERTAS: EstadoSolicitud[] = ["pendiente_aprobacion", "enviada", "recordada", "revision"];
 
 export function createReservasRepo(db: DbReservas) {
   return {
     /** REQ-11263: la solicitud del cliente, cuándo se retuvo y la fila del proveedor de su viaje (Trip.agencyId → Proveedor.agencyId). */
-    async viajeYProveedor(ref: string): Promise<{ viaje: ViajeSolicitado; proveedor: Record<string, unknown> | null } | null> {
+    // REQ-11379: `agencia` = la agencia del viaje (Trip.agencyId) aunque no esté ligada a ningún Proveedor; null si el viaje es propio.
+    async viajeYProveedor(ref: string): Promise<{ viaje: ViajeSolicitado; proveedor: Record<string, unknown> | null; agencia?: { id: string; nombre: string } | null } | null> {
       const r = (await db.all<ViajeSolicitado & { tripId: string }>(
-        `SELECT "ref","tripId","tripTitle","optionName","date","endDate","time","adults","children","infants","firstName","lastName","hotel" FROM "TripRequest" WHERE "ref"=? LIMIT 1`, ref))[0];
+        `SELECT "ref","tripId","tripTitle","optionName","date","endDate","time","adults","children","infants","childAges","firstName","lastName","hotel","comments" FROM "TripRequest" WHERE "ref"=? LIMIT 1`, ref))[0];
       if (!r) return null;
       const p = (await db.all<Record<string, unknown>>(
         `SELECT p.* FROM "Proveedor" p JOIN "Trip" t ON t."agencyId" = p."agencyId" WHERE t."id"=? AND p."agencyId" IS NOT NULL LIMIT 1`, r.tripId))[0] ?? null;
-      return { viaje: r, proveedor: p };
+      const a = p ? null : (await db.all<{ id: string; nombre: string | null }>(
+        `SELECT t."agencyId" AS "id", a."name" AS "nombre" FROM "Trip" t LEFT JOIN "Agency" a ON a."id" = t."agencyId" WHERE t."id"=? AND t."agencyId" IS NOT NULL LIMIT 1`, r.tripId))[0];
+      return { viaje: r, proveedor: p, agencia: a ? { id: a.id, nombre: a.nombre ?? a.id } : null }; // REQ-11379
     },
     // REQ-11263: idempotencia (Stripe puede repetir el aviso).
     async abiertaDe(ref: string, proveedorId: string): Promise<Solicitud | null> {
@@ -74,9 +86,9 @@ export function createReservasRepo(db: DbReservas) {
         c.estado, c.confirmacionProveedor, c.confirmadoPor, JSON.stringify(c.detalle), ahora, id, tokenHash)) > 0;
     },
     /** Cambio de estado condicional (desde el estado leído): un cron o correo repetido no pisa una respuesta nueva. */
-    async cambiar(id: string, desde: EstadoSolicitud, c: Partial<Pick<Solicitud, "estado" | "messageId" | "enviadaAt" | "recordatorios" | "detalle">> & { invalidarEnlace?: boolean }, ahora: string): Promise<boolean> {
+    async cambiar(id: string, desde: EstadoSolicitud, c: Partial<Pick<Solicitud, "estado" | "messageId" | "enviadaAt" | "recordatorios" | "detalle" | "corteAt">> & { invalidarEnlace?: boolean }, ahora: string): Promise<boolean> {
       const sets: string[] = []; const vals: unknown[] = [];
-      for (const k of ["estado", "messageId", "enviadaAt", "recordatorios"] as const) if (c[k] !== undefined) { sets.push(`"${k}"=?`); vals.push(c[k]); }
+      for (const k of ["estado", "messageId", "enviadaAt", "recordatorios", "corteAt"] as const) if (c[k] !== undefined) { sets.push(`"${k}"=?`); vals.push(c[k]); } // REQ-11376: corteAt
       if (c.detalle) { sets.push(`"detalle"=?`); vals.push(JSON.stringify(c.detalle)); }
       if (c.invalidarEnlace) sets.push(`"tokenHash"=NULL`);
       sets.push(`"updatedAt"=?`); vals.push(ahora);
@@ -89,12 +101,35 @@ export function createReservasRepo(db: DbReservas) {
     },
     /** REQ-11319: a quién y cómo se le avisa al viajero (Mila por WhatsApp o correo de respaldo). */
     async cliente(ref: string): Promise<Cliente | null> {
-      const r = (await db.all<{ email: string; phone: string; firstName: string; language: string | null; slug: string | null; cities: string | null }>(
-        `SELECT r."email", r."phone", r."firstName", r."language", t."slug", t."cities" FROM "TripRequest" r LEFT JOIN "Trip" t ON t."id" = r."tripId" WHERE r."ref"=? LIMIT 1`, ref))[0];
+      const r = (await db.all<{ email: string; phone: string; firstName: string; language: string | null; slug: string | null; cities: string | null;
+        lastName: string | null; adults: number | null; children: number | null; infants: number | null; status: string | null; centavos: number | null;
+        includes: unknown; excludes: unknown; cancellation: unknown; visaInfo: string | null }>(
+        `SELECT r."email", r."phone", r."firstName", r."language", t."slug", t."cities", r."lastName", r."adults", r."children", r."infants", r."status",
+          t."includes", t."excludes", t."cancellation", t."visaInfo",
+          (SELECT p."amountCentavos" FROM "Payment" p WHERE p."requestId" = r."id" AND p."status" IN ('held','paid') ORDER BY p."createdAt" DESC LIMIT 1) AS "centavos"
+         FROM "TripRequest" r LEFT JOIN "Trip" t ON t."id" = r."tripId" WHERE r."ref"=? LIMIT 1`, ref))[0];
       if (!r) return null;
       let destino: string | null = null;
       try { const c = JSON.parse(r.cities ?? "[]"); destino = Array.isArray(c) && typeof c[0] === "string" ? c[0] : null; } catch { /* sin ciudades */ }
-      return { email: r.email ?? "", telefono: r.phone ?? "", nombre: r.firstName ?? "", idioma: r.language === "en" ? "en" : "es", slug: r.slug ?? null, destino };
+      return { email: r.email ?? "", telefono: r.phone ?? "", nombre: r.firstName ?? "", idioma: r.language === "en" ? "en" : "es", slug: r.slug ?? null, destino,
+        apellido: r.lastName ?? "", adultos: Number(r.adults) || 0, menores: Number(r.children) || 0, infantes: Number(r.infants) || 0, estadoSolicitud: r.status ?? null,
+        centavos: Number(r.centavos) || null, incluye: r.includes, excluye: r.excludes, cancelacion: r.cancellation, visa: r.visaInfo ?? null }; // REQ-11371, REQ-11372, REQ-11385
+    },
+    /**
+     * REQ-11378: para el aviso al PO de la retención: la última solicitud al proveedor de ese folio (si la hubo) y el buzón
+     * de reservas de la config (solo si la config es válida; si no, null = «sin buzón de reservas confirmado»).
+     */
+    async paraAvisoPO(ref: string): Promise<{ solicitud: { estado: EstadoSolicitud; folio: string } | null; proveedor: string | null; buzon: string | null }> {
+      const s = (await db.all<{ estado: EstadoSolicitud }>(`SELECT "estado" FROM "ReservaSolicitud" WHERE "ref"=? ORDER BY "createdAt" DESC LIMIT 1`, ref))[0];
+      const v = await this.viajeYProveedor(ref);
+      const p = v?.proveedor ?? null;
+      const c = p ? leerConfigReserva({ ...p, proveedorId: p.id }) : null;
+      return { solicitud: s ? { estado: s.estado, folio: ref.toUpperCase().startsWith("TP-") ? ref.toUpperCase() : `TP-${ref.toUpperCase()}` } : null,
+        proveedor: p ? String(p.nombre ?? p.id) : null, buzon: c?.canalReserva === "correo" ? c.correoReservas : null };
+    },
+    /** REQ-11373, REQ-11383: el corte de la solicitud de ese folio que ya salió al proveedor (null si no salió o ya se cerró). */
+    async corteEnviada(ref: string): Promise<string | null> {
+      return (await db.all<{ corteAt: string | null }>(`SELECT "corteAt" FROM "ReservaSolicitud" WHERE "ref"=? AND "estado" IN ('enviada','recordada','revision') ORDER BY "createdAt" DESC LIMIT 1`, ref))[0]?.corteAt ?? null;
     },
     // REQ-11267: gate B: cuenta las solicitudes que salieron con el «sí» del PO.
     async sumarAprobada(proveedorId: string, ahora: string): Promise<void> {

@@ -12,10 +12,14 @@ export function dbDePrueba(): { db: DbReservas; sql: Sqlite } {
   const sql = new DatabaseSync(":memory:");
   sql.exec(`CREATE TABLE "Proveedor"("id" TEXT PRIMARY KEY, "nombre" TEXT NOT NULL, "agencyId" TEXT, "idioma" TEXT NOT NULL DEFAULT 'es',
     "contacto" TEXT NOT NULL DEFAULT '', "zonaHoraria" TEXT NOT NULL DEFAULT 'America/Mexico_City', "updatedAt" TEXT NOT NULL DEFAULT '')`);
-  sql.exec(`CREATE TABLE "Trip"("id" TEXT PRIMARY KEY, "agencyId" TEXT, "slug" TEXT, "cities" TEXT DEFAULT '[]')`);
+  sql.exec(`CREATE TABLE "Trip"("id" TEXT PRIMARY KEY, "agencyId" TEXT, "slug" TEXT, "cities" TEXT DEFAULT '[]',
+    "includes" TEXT DEFAULT '[]', "excludes" TEXT DEFAULT '[]', "cancellation" TEXT DEFAULT '{"type":"standard"}', "visaInfo" TEXT DEFAULT '')`); // REQ-11372, REQ-11385
+  sql.exec(`CREATE TABLE "Agency"("id" TEXT PRIMARY KEY, "name" TEXT, "email" TEXT DEFAULT '')`); // REQ-11379
+  sql.exec(`CREATE TABLE "Payment"("id" TEXT PRIMARY KEY, "requestId" TEXT, "status" TEXT, "amountCentavos" INTEGER, "checkoutUrl" TEXT DEFAULT '', "expiresAt" TEXT, "createdAt" TEXT, "paidAt" TEXT)`); // REQ-11371
   sql.exec(`CREATE TABLE "TripRequest"("id" TEXT PRIMARY KEY, "ref" TEXT UNIQUE, "tripId" TEXT, "tripTitle" TEXT, "optionName" TEXT, "date" TEXT,
     "endDate" TEXT, "time" TEXT DEFAULT '', "adults" INTEGER, "children" INTEGER DEFAULT 0, "infants" INTEGER DEFAULT 0, "firstName" TEXT,
-    "lastName" TEXT, "email" TEXT DEFAULT '', "phone" TEXT DEFAULT '', "hotel" TEXT DEFAULT '', "language" TEXT DEFAULT 'es')`);
+    "lastName" TEXT, "email" TEXT DEFAULT '', "phone" TEXT DEFAULT '', "hotel" TEXT DEFAULT '', "language" TEXT DEFAULT 'es',
+    "childAges" TEXT DEFAULT '[]', "comments" TEXT DEFAULT '', "status" TEXT DEFAULT 'held')`); // REQ-11370, REQ-11385
   sql.exec(readFileSync("migrations/0041_reserva_solicitud.sql", "utf8"));
   const db: DbReservas = {
     all: async <T,>(q: string, ...v: unknown[]) => sql.prepare(q).all(...v) as T[],

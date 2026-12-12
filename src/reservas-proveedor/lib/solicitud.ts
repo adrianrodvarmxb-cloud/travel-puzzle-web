@@ -19,6 +19,10 @@ export interface DatosSolicitud {
   puntoEncuentro?: string | null;
   /** Lo que dio el cliente para cada dato del convenio (sin montos). */
   datos: Partial<Record<DatoReserva, string>>;
+  /** REQ-11370: adultos, menores con sus edades e infantes; la opción elegida y los comentarios ya limpios (sin correo ni teléfono). */
+  desglose?: { adultos: number; menores: number; edades: number[]; infantes: number };
+  opcion?: string | null;
+  comentarios?: string | null;
 }
 export interface Enlaces { confirmar: string; rechazar: string }
 
@@ -46,6 +50,7 @@ const ES_USTED = {
   asunto: "Solicitud de reserva",
   intro: "Les pedimos confirmar disponibilidad para esta reserva:",
   folio: "Folio", viaje: "Servicio", fecha: "Fecha", hora: "Hora", personas: "Personas", punto: "Punto de encuentro",
+  adultos: "Adultos", menores: "Menores", edades: "edades", infantes: "Infantes", opcion: "Opción", comentarios: "Comentarios del viajero", // REQ-11370
   pendiente: "pendiente: se lo enviamos en cuanto lo tengamos",
   plazo: "Les pedimos responder antes del",
   confirmar: "Confirmo la reserva (pide su número de confirmación y el nombre de quien confirma):",
@@ -67,6 +72,7 @@ const EN: typeof ES_USTED = {
   asunto: "Booking request",
   intro: "Please confirm availability for this booking:",
   folio: "Reference", viaje: "Service", fecha: "Date", hora: "Time", personas: "Travelers", punto: "Meeting point",
+  adultos: "Adults", menores: "Children", edades: "ages", infantes: "Infants", opcion: "Option", comentarios: "Traveler's comments", // REQ-11370
   pendiente: "pending: we will send it as soon as we have it",
   plazo: "Please reply before",
   confirmar: "I confirm the booking (asks for your confirmation number and the name of the person confirming):",
@@ -107,7 +113,7 @@ export function horaProveedor(iso: string, tz: string): string {
 const DINERO = /(\$\s?\d|\d\s?(mxn|usd|eur|€)|\b(mxn|usd|eur)\s?\d|\bneto|\bnet rate|comisi[oó]n|commission|clabe|iban|swift|cuenta bancaria|bank account|n[uú]mero de cuenta|account number|precio de venta|sale price)/i;
 export const traeDatosDeDinero = (texto: string) => DINERO.test(texto);
 
-export interface Solicitud { correo: Correo; faltantes: DatoReserva[] }
+export interface Solicitud { correo: Correo; faltantes: DatoReserva[]; /** REQ-11370: el cliente dejó comentarios que no pasaron el filtro. */ comentariosOmitidos?: boolean }
 
 /**
  * REQ-11255: arma la solicitud. null si el proveedor no tiene a quién escribir, si faltan los enlaces,
@@ -119,6 +125,10 @@ export function armarSolicitud(p: { config: ConfigReserva; datos: DatosSolicitud
   const { para, cc } = destinatariosReserva(c, d.personas);
   if (!para.length || !p.enlaces.confirmar.trim() || !p.enlaces.rechazar.trim() || !d.viaje.trim()) return null;
   const folio = folioReserva(d.ref);
+  // REQ-11370: los comentarios del cliente solo salen si pasan el filtro de dinero y el de seguimiento; si no, se omiten
+  // (no frenan la solicitud) y el aviso al PO lo dice.
+  const com = (d.comentarios ?? "").trim();
+  const comentarios = com && !traeDatosDeDinero(com) && !bloqueosSolicitud(com, []).length ? com : null;
   const faltantes = c.datosObligatorios.filter((k) => !(d.datos[k] ?? "").trim());
   const lineas = [
     `${t.folio}: ${folio}`,
@@ -126,8 +136,11 @@ export function armarSolicitud(p: { config: ConfigReserva; datos: DatosSolicitud
     `${t.fecha}: ${d.fecha}`,
     d.hora ? `${t.hora}: ${d.hora}` : "",
     `${t.personas}: ${d.personas}`,
+    ...lineasDesglose(t, d), // REQ-11370
+    d.opcion?.trim() ? `${t.opcion}: ${d.opcion.trim()}` : "",
     d.puntoEncuentro ? `${t.punto}: ${d.puntoEncuentro}` : "",
     ...c.datosObligatorios.map((k) => `${ETIQUETAS[k][c.idioma]}: ${(d.datos[k] ?? "").trim() || t.pendiente}`),
+    comentarios ? `${t.comentarios}: ${comentarios}` : "", // REQ-11370
   ].filter(Boolean);
   const cuerpo = [
     saludoDe(c), "", t.intro, "", ...lineas, "",
@@ -137,10 +150,21 @@ export function armarSolicitud(p: { config: ConfigReserva; datos: DatosSolicitud
   const asunto = `[${folio}] ${t.asunto} · ${d.viaje.trim()}`;
   if (traeDatosDeDinero(`${asunto}\n${cuerpo}`)) return null;
   const firma = firmaSeguimiento(c.proveedorId, c.idioma); // REQ-11290
-  const delViajero = [...Object.values(d.datos).filter((v): v is string => typeof v === "string"), d.puntoEncuentro ?? "", p.enlaces.confirmar, p.enlaces.rechazar, folio];
+  const delViajero = [...Object.values(d.datos).filter((v): v is string => typeof v === "string"), d.puntoEncuentro ?? "", d.opcion ?? "", comentarios ?? "", p.enlaces.confirmar, p.enlaces.rechazar, folio];
   if (bloqueosSolicitud(`${asunto}\n${cuerpo}\n${firma}`, delViajero).length) return null;
   const base = armarCorreo({ para, asunto, cuerpo, idioma: c.idioma, inReplyTo: p.inReplyTo, firma });
   if (!base) return null;
   const copias = [...base.cc, ...cc.filter((x) => !base.cc.includes(x))];
-  return { correo: { ...base, cc: copias, idempotencyKey: `reserva-${folio}-${c.proveedorId}` }, faltantes };
+  return { correo: { ...base, cc: copias, idempotencyKey: `reserva-${folio}-${c.proveedorId}` }, faltantes, comentariosOmitidos: !!com && !comentarios };
+}
+
+// REQ-11370: «Adultos: 2», «Menores: 1 (edades: 7)», «Infantes: 1»; sin desglose, nada (el total ya va en «Personas»).
+function lineasDesglose(t: typeof ES_USTED, d: DatosSolicitud): string[] {
+  const x = d.desglose;
+  if (!x) return [];
+  return [
+    `${t.adultos}: ${x.adultos}`,
+    x.menores ? `${t.menores}: ${x.menores}${x.edades.length ? ` (${t.edades}: ${x.edades.join(", ")})` : ""}` : "",
+    x.infantes ? `${t.infantes}: ${x.infantes}` : "",
+  ].filter(Boolean);
 }

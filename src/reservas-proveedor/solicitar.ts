@@ -7,11 +7,11 @@
 import type { Correo } from "@/proveedores/lib/correo";
 import { leerConfigReserva, destinatariosReserva } from "./lib/config";
 import { decidirSalida, estadoInicial } from "./lib/aprobacion";
-import { calcularCorte } from "./lib/plazo";
+import { calcularCorte, limiteExterior } from "./lib/plazo";
 import { armarSolicitud, folioReserva } from "./lib/solicitud";
 import { crearEnlaces } from "./lib/token";
 import { captureBefore, datosDeViaje, inicioTour, pedidoDeViaje } from "./lib/viaje";
-import { avisoNoSalio, avisoPendiente } from "./lib/avisos";
+import { avisoComentarios, avisoNoSalio, avisoPendiente } from "./lib/avisos";
 import type { ReservasRepo, Detalle } from "./repo";
 import { avisarCliente, type DepsAvisoCliente } from "./resolucion";
 import { horasHasta } from "./lib/aviso-cliente";
@@ -48,7 +48,16 @@ export type ResultadoSolicitar =
 export async function solicitarReserva(ref: string, d: DepsSolicitar): Promise<ResultadoSolicitar> {
   const datos = await d.repo.viajeYProveedor(ref);
   if (!datos) return "sin_solicitud";
-  if (!datos.proveedor) return "sin_proveedor";
+  if (!datos.proveedor) {
+    // REQ-11379: el viaje es de una agencia que no está ligada a ningún proveedor (Proveedor.agencyId): no sale y el PO lo sabe.
+    // Un viaje propio de Travel Puzzle (sin agencia) no se le pide a nadie: el aviso de la retención (REQ-11252) basta.
+    if (datos.agencia) {
+      const a = avisoNoSalio({ folio: folioReserva(datos.viaje.ref), proveedor: datos.agencia.nombre, viaje: datos.viaje.tripTitle },
+        `la agencia «${datos.agencia.nombre}» (${datos.agencia.id}) no está ligada a ningún proveedor (Proveedor.agencyId); liga el proveedor antes de encenderlo`);
+      await d.avisarPO(a.asunto, a.texto).catch((e) => d.log?.(`[reserva-proveedor] aviso al PO ${datos.viaje.ref}: ${(e as Error).message}`));
+    }
+    return "sin_proveedor";
+  }
   const config = leerConfigReserva(datos.proveedor);
   const salida = decidirSalida(config);
   if (!config || salida === "no_solicitar") return "apagado";
@@ -69,18 +78,22 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar): Promise<R
   if (corte.sinTiempo) { await avisar(avisoNoSalio(r, "ya no hay tiempo para que responda antes del corte (24 h antes del tour o de que venza la retención)")); return "sin_tiempo"; }
   if (!d.secreto) { await avisar(avisoNoSalio(r, "falta el secreto para firmar los enlaces")); return "sin_secreto"; }
 
-  const enlaces = await crearEnlaces(d.secreto, { base: `${d.siteUrl.replace(/\/+$/, "")}/api/reservas-proveedor`, folio, vence: Date.parse(corte.corteAt), nonce: d.nonce() });
+  const estado = estadoInicial(salida)!;
+  // REQ-11376: con el gate B el corte se recalcula cuando el borrador sale (barrido.ts); los enlaces valen hasta el límite
+  // exterior (retención o tour − 24 h) y el barrido los invalida al vencer el corte real.
+  const vence = estado === "pendiente_aprobacion" ? limiteExterior(d.ahora, d.heldAt, v) : corte.corteAt;
+  const enlaces = await crearEnlaces(d.secreto, { base: `${d.siteUrl.replace(/\/+$/, "")}/api/reservas-proveedor`, folio, vence: Date.parse(vence), nonce: d.nonce() });
   const sol = armarSolicitud({ config, datos: info, corteAt: corte.corteAt, enlaces });
   if (!sol) { await avisar(avisoNoSalio(r, "el correo no se pudo armar (destinatario bloqueado o texto con montos)")); return "correo_invalido"; }
 
-  const estado = estadoInicial(salida)!;
   if (estado === "pendiente_aprobacion" && !d.dejarBorrador) {
     await avisar(avisoNoSalio(r, "toca tu «sí» (gate B) y la bandeja de borradores no está en modo whatsapp o manual"));
     return "sin_bandeja";
   }
   const { cc } = destinatariosReserva(config, info.personas);
   const detalle: Detalle = { ...pedidoDeViaje(v), viaje: info.viaje, proveedor: nombre, idioma: config.idioma, zonaHoraria: config.zonaHoraria,
-    para, cc, contacto: String(datos.proveedor.contacto ?? ""), saludo: config.saludo, trato: config.trato }; // REQ-11290
+    para, cc, contacto: String(datos.proveedor.contacto ?? ""), saludo: config.saludo, trato: config.trato, // REQ-11290
+    plazoHoras: config.plazoHoras }; // REQ-11376
   const id = d.nuevoId();
   await d.repo.crear({ id, ref: v.ref, proveedorId: config.proveedorId, estado, messageId: null, tokenHash: enlaces.tokenHash,
     enviadaAt: null, corteAt: corte.corteAt, recordatorios: 0, confirmacionProveedor: null, confirmadoPor: null, detalle, createdAt: ahora });
@@ -90,13 +103,16 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar): Promise<R
       aprobacion: { contexto: `Solicitud de reserva ${folio} (retención de tarjeta). Gate B: una de las 3 primeras de ${nombre}.`, idioma: config.idioma } });
     await d.repo.cambiar(id, "pendiente_aprobacion", { detalle: { ...detalle, borradorId: b.id } }, ahora);
     await avisar(avisoPendiente(r, sol.faltantes));
+    if (sol.comentariosOmitidos) await avisar(avisoComentarios(r)); // REQ-11370
     return "borrador";
   }
   try {
     const messageId = await d.enviar(sol.correo);
     await d.repo.cambiar(id, "enviada", { messageId, enviadaAt: ahora }, ahora);
     if (d.cliente) await avisarCliente({ id, ref: v.ref, proveedorId: config.proveedorId, estado: "enviada", messageId, tokenHash: null, enviadaAt: ahora, corteAt: corte.corteAt,
-      recordatorios: 0, confirmacionProveedor: null, confirmadoPor: null, detalle, createdAt: ahora, updatedAt: ahora }, "recibida", { plazoHoras: horasHasta(corte.corteAt, d.ahora) }, d.cliente); // REQ-11319
+      recordatorios: 0, confirmacionProveedor: null, confirmadoPor: null, detalle, createdAt: ahora, updatedAt: ahora }, "recibida", { plazoHoras: horasHasta(corte.corteAt, d.ahora) },
+      { ...d.cliente, soloMila: true }); // REQ-11319; REQ-11383: el correo «Tu tarjeta está retenida» ya lleva el plazo (un solo correo del mismo evento)
+    if (sol.comentariosOmitidos) await avisar(avisoComentarios(r)); // REQ-11370
     return "enviada";
   } catch (e) {
     d.log?.(`[reserva-proveedor] envío ${folio}: ${(e as Error).message}`);
