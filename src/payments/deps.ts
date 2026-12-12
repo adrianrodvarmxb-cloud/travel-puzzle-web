@@ -3,6 +3,7 @@ import { getPrisma } from "@/lib/prisma";
 import { sendEmail } from "@/notifications/resend";
 import { loadFx } from "@/trips/public-load";
 import { fxCushionPct } from "@/trips/lib/money";
+import { taxNotes } from "@/trips/lib/tax-notice"; // REQ-11331
 import { createStripeClient } from "./stripe-client";
 import { isStripeEnabled, type PaymentKind, type PayCurrency } from "./lib/checkout";
 import { isHoldEnabled } from "./lib/hold";
@@ -18,6 +19,7 @@ import { componerAfterHeld } from "./lib/after-held";
 import { avisarAlPO } from "@/proveedores/aviso-po";
 import { leerDestinos } from "@/proveedores/lib/destinos-po";
 import { avisarPORetencion } from "./held-po";
+import { conWhatsAppPO } from "@/notifications/whatsapp-po";
 
 const env = () => process.env as Record<string, string | undefined>;
 
@@ -31,12 +33,18 @@ function mailer() {
   const e = env();
   const send = (m: { to: string; subject: string; html: string; text: string }) =>
     sendEmail({ apiKey: e.RESEND_API_KEY ?? "", fetch }, { ...m, from: e.EMAIL_FROM ?? "", replyTo: e.EMAIL_REPLY_TO });
-  return { send, team: (m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }) };
+  // REQ-11342: todo aviso al equipo (venta, cobro, liberación, cancelación) le llega también al PO por WhatsApp.
+  return { send, team: conWhatsAppPO((m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }), e) };
 }
 
 async function findRequest(id: string): Promise<PayRequest | null> {
-  const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true, date: true, adults: true, children: true, infants: true } }); // REQ-3523
-  return r ?? null;
+  const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true, date: true, adults: true, children: true, infants: true, tripId: true } }); // REQ-3523
+  if (!r) return null;
+  // REQ-11331: las notas de impuestos de la ficha (p. ej. IVA de hotel) van en la confirmación; si la lectura falla, sin ellas.
+  const trip = r.tripId ? await getPrisma().trip.findUnique({ where: { id: r.tripId }, select: { importantInfo: true } }).catch(() => null) : null;
+  const avisos = taxNotes(trip?.importantInfo);
+  const base: PayRequest = { id: r.id, ref: r.ref, tripTitle: r.tripTitle, email: r.email, firstName: r.firstName, language: r.language, date: r.date, adults: r.adults, children: r.children, infants: r.infants };
+  return avisos.length ? { ...base, avisos } : base;
 }
 
 const setRequestStatus = (id: string, status: string) => getPrisma().tripRequest.update({ where: { id }, data: { status } });
