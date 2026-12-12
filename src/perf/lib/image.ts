@@ -27,7 +27,9 @@ export const TANGOL_IMAGE_TRANSFORMS_ENABLED = true;
 export function remoteOrigins(tangol: boolean = TANGOL_IMAGE_TRANSFORMS_ENABLED): string[] {
   return [PROVIDER_IMAGE_ORIGIN, 'https://images.pexels.com/', ...(tangol ? [TANGOL_IMAGE_ORIGIN] : [])];
 }
-const RASTER = /\.(jpe?g|png|webp)(\?|$)/i;
+/** REQ-11306: orígenes de la propia zona (con y sin www); sus rutas pasan por Transformations como locales. */
+const ZONE_ORIGINS = [TRANSFORM_ZONE, TRANSFORM_ZONE.replace('https://', 'https://www.')];
+const RASTER =/\.(jpe?g|png|webp)(\?|$)/i;
 
 export type ImgLoading = { loading: 'eager' | 'lazy'; decoding: 'async'; fetchPriority?: 'high' };
 
@@ -40,6 +42,9 @@ export function imgLoading(aboveTheFold: boolean): ImgLoading {
 // REQ-11167: `tangol` decide si las fotos de Tangol también pasan por Transformations.
 export function transformedSrc(src: string, width: number, enabled: boolean = IMAGE_TRANSFORMS_ENABLED, tangol: boolean = TANGOL_IMAGE_TRANSFORMS_ENABLED): string {
   if (!enabled || !src || !RASTER.test(src)) return src;
+  // REQ-11306: las fotos propias de la ficha llegan con la URL absoluta de la zona; se tratan como locales.
+  const own = ZONE_ORIGINS.find((o) => src.startsWith(`${o}/`));
+  if (own) src = src.slice(own.length);
   const local = src.startsWith('/') && !src.startsWith('//');
   if (!local && !remoteOrigins(tangol).some((o) => src.startsWith(o))) return src;
   const opts = `width=${width},quality=75,format=auto,fit=scale-down`;

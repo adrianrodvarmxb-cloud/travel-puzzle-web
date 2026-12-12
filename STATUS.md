@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 12 dic 2026, 01:25 UTC (11-12, 19:25 CDMX): agente «LCP móvil» (Opus). **REQ-11308 EN CURSO:** tres recortes sin cambio visible a lo que compite con la foto LCP del inicio en celular: ícono de la burbuja de WhatsApp en lazy (ya no se precarga), Poppins 300 fuera (nadie lo usa) y el texto de /terminos fuera del JS del navegador (First Load JS de `/` 171 → 159 KB). Estimación en Lantern sobre trazas de producción: 2.74 / 2.70 / 3.16 s → 2.54 / 2.53 / 2.94 s; falta medir en producción tras publicar.
+Actualizado: 12 dic 2026, 01:40 UTC (11 dic 19:40 CDMX): constructora. **REQ-11310 (presupuesto D1 en rojo, run 48901935439):** las ciudades de un viaje propio que pide el middleware salen de la caché compartida y, cuando van a D1, ya no recorren toda la tabla City (2,364 → ~países + ciudades del país por ejecución; de 18,242 ejecuciones al día a unas por hora por centro de datos).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11310 | Ciudades de un viaje propio en el middleware: caché compartida y consulta por índice | NUEVO (coordinador 11-12) | `src/destinations/repository.ts`, `src/destinations/lib/ciudades-de-cache.ts`, `src/destinations/middleware.ts`, `src/destinations/lib/catalog.ts` | `src/destinations/repository-ciudades-de.test.ts`, `src/destinations/lib/ciudades-de-cache.test.ts` | EN CURSO |
 Actualizado: 11 dic 2026, 21:55 UTC (15:55 CDMX): constructora (Fable). **REQ-11163 (ola 10, PR 4 de 4):** «Tu viaje por día» en /arma-tu-viaje con lo agregado desde las fichas (carrito en servidor), total por moneda y «Quitar». Tras CART_ADD_ENABLED (apagada); se enciende con preview y OK visual del PO.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -10,6 +16,8 @@ Actualizado: 11 dic 2026, 21:10 UTC (15:10 CDMX): hilo «Poner primero las exper
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11308 | LCP móvil ≤ 2.5 s en / y /en: menos peticiones junto a la foto LCP | NUEVO (PO 11-12) | `src/components/home/v2/WhatsAppBubble.tsx`, `src/app/layout.tsx`, `src/legal/lib/credenciales-vista.ts`, `src/legal/lib/credenciales.ts`, `src/components/legal/CredencialesAgencia.tsx`, `src/components/trips/TripRequestForm.tsx`, `src/ficha/lib/guarantees.ts` | `src/perf/lcp-movil.test.ts` | EN CURSO (código verde; falta medición en producción) |
+
 | REQ-11311 | Archivo de verificación de Google Search Console | NUEVO (PO 12-12) | `src/seo/lib/search-console.ts`, `src/app/google2b824819ee73fa00.html/route.ts` | `src/seo/lib/search-console.test.ts` | EN CURSO (falta pulsar «Verificar» tras publicar) |
 | REQ-11248 | Si el cliente pide free tour, se le da primero; destino solo con free tours los muestra | NUEVO | `src/tours/lib/orden-origen.ts`, `src/catalog/lib/query.ts`, `src/search/lib/suggest.ts`, `src/agente/lib/catalogo.ts` | `pide-gratis.test.ts`, `query-orden-origen.test.ts`, `buscar-costo.test.ts` | CUMPLIDO en código |
 Actualizado: 10 dic 2026, 17:45 UTC (11:45 CDMX): hilo del proyecto (Opus). **Ola 8, REQ-11161:** la matriz G6 de Tangol prueba idioma, moneda, QuotationDate, TourLanguage, Sgl/Dbl, hora, TourId = opción y la opción en TourOption o por nombre, e imprime los campos de opción y tarifa. 18 corridas en ModoTest (tours 58, 47, 66): ninguna reserva confirmada; tipo 0 → «Option NOT Found», tipo 1 con QuotationDate → «Rate NOT Found», tipo 2 → «Tour Id NOT Found», tipo 4 → «Tour ID not active». Hallazgo: las tarifas traen TourId interno 275083 (≠ 58); con él y tipo 4 + QuotationDate Tangol llega a cotizar y responde «Error quoting tour option: 275083». Matriz: | REQ-11161 | variantes de MakeBooking en la matriz G6 | NUEVO | `src/tangol/lib/matriz-g6.ts`, `src/tangol/lib/booking.ts`, `src/scripts/tangol-matriz-g6.ts`, `.github/workflows/tangol-matriz-g6.yml` | `src/tangol/lib/matriz-g6.test.ts` | CUMPLIDO |
@@ -55,6 +63,7 @@ Actualizado: 11 dic 2026, 07:10 UTC (11 dic 01:10 CDMX): hilo «Poner primero la
 |---|---|---|---|---|---|
 | REQ-11246 | Acuse de texto fijo al viajero de /contacto y /asesores con botón de WhatsApp con Mila | NUEVO | `src/contact/lib/acuse.ts`, `src/contact/send.ts`, `src/contact/deps.ts` | `src/contact/acuse.test.ts` | CUMPLIDO |
 | REQ-11249 | El inicio pide solo el total del catálogo (INC-034: 503 por memoria en `/` y `/en`) | NUEVO | `src/catalog/snapshot.ts`, `src/app/page.tsx`, `src/cache/lib/tiered-l2.ts` | `src/perf/inicio-sin-indice.test.ts` | CUMPLIDO |
+| REQ-11306 | Fotos propias con URL absoluta de la zona por Cloudflare Images (ficha: JPEG de 549 KB) | NUEVO | `src/perf/lib/image.ts` | `src/perf/lib/image.test.ts` | EN CURSO |
 | REQ-11218 | Con costo primero y free tours al final en todas las listas | NUEVO | `src/tours/lib/orden-origen.ts`, `src/catalog/lib/query.ts`, `src/search/lib/suggest.ts`, `src/home/lib/carousel-pages.ts`, `src/ficha/lib/cross-sell-view.ts`, `src/agente/lib/catalogo.ts` | `orden-costo.test.ts`, `query-orden-origen.test.ts`, `suggest-orden-origen.test.ts`, `carousel-costo.test.ts`, `load.test.ts`, `otras-costo.test.ts`, `buscar-costo.test.ts` | CUMPLIDO en código |
 | REQ-11219 | Blog y guías destacan primero experiencias con costo | NUEVO | `docs/blog/agente-diario.md`, `docs/guias/agente-guias.md` | `agente-guias-costo-doc.test.ts` | CUMPLIDO en doc |
 Actualizado: 11 dic 2026, 14:45 UTC (08:45 CDMX): constructora (Fable). **REQ-11163 (ola 10), escritura condicionada del carrito en servidor:** dos peticiones a la vez ya no se pisan (`src/cart/repository.ts`, `src/cart/carrito.ts`, adaptador D1 de la ruta con `meta.changes`). La 0038 ya está en D1 (corrida 48761948127). Requisito previo para encender CART_ADD_ENABLED.
@@ -2097,6 +2106,7 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-11276 | Reglas SEO de Valor Proyectos en el prompt de las guías | NUEVO (PO 11-12) | docs/guias/agente-guias.md | src/destinations/agente-guias-doc.test.ts | CUMPLIDO |
 | REQ-11272 | Sitemaps: home y /tours en sitemap-paginas.xml con lastmod real, hreflang es/en en páginas con versión en inglés y ningún <loc> repetido entre sitemaps | NUEVO (PO 11-12) | src/seo/lib/sitemaps.ts, src/site/lib/sitemap.ts, src/blog/lib/seo.ts, src/site/server.ts, src/destinations/sitemaps.ts, src/app/sitemap-paginas.xml/route.ts | src/seo/lib/sitemaps-req-11272.test.ts | CUMPLIDO |
 | REQ-11245 | Ficha única: traslados de la ciudad como complemento en el panel («como los referentes») | NUEVO (PO 11-12) | — | — | PENDIENTE |
+| REQ-11307 | /tours en móvil: el HTML ya no lleva los 246 viajes (primera pintura del servidor + lista completa en GET cacheable) y `content-visibility` bajo el pliegue | NUEVO (PO 11-12) | src/tours/lib/own-trips-view.ts, src/tours/lib/defer-paint.ts, src/app/api/tours/viajes/route.ts, src/app/tours/page.tsx, src/components/tours/ToursPageClient.tsx, src/components/trips/OwnTripsInTours.tsx, src/components/tours/ExperienceCard.tsx | src/tours/lib/own-trips-view.test.ts, src/trips/lib/paging.test.ts | EN CURSO |
 
 Actualizado: 11 dic 2026, 22:05 UTC (16:05 CDMX): hilo «Poner a Mila a reservar con proveedores sin API». **REQ-11252:** aviso al PO por WhatsApp y correo con los datos para pedir la reserva al proveedor cada vez que se retiene una tarjeta (decisión del PO).
 

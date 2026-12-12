@@ -312,7 +312,7 @@ export const NEAREST_CITY: Readonly<Record<string, Readonly<Record<string, strin
 // REQ-092 (gate 4): a qué ciudad de /destinos entra un viaje propio.
 // REQ-1349: su URL canónica = la ciudad de INICIO (la primera del viaje que tenga página), no el orden de la base;
 // la usan el árbol (tarjetas de todas sus ciudades), el sitemap y el 301 de las URLs alternativas.
-export function ownTripPlace(trip: Pick<TripRow, "slug" | "countries" | "cities">, cities: readonly (CityRow & { iso2: string })[]): { countrySlug: string; citySlug: string; slug: string } | null {
+export function ownTripPlace(trip: Pick<TripRow, "slug" | "countries" | "cities">, cities: readonly (Pick<CityRow, "slug" | "translations"> & { iso2: string })[]): { countrySlug: string; citySlug: string; slug: string } | null {
   if (!SLUG.test(trip.slug)) return null;
   for (const name of trip.cities) {
     const city = cities.find((c) => c.slug && SLUG.test(c.slug) && tripInCity({ countries: trip.countries, cities: [name] }, c.iso2, c.translations));
