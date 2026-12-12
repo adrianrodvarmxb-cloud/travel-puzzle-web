@@ -113,9 +113,19 @@ export interface Solicitud { correo: Correo; faltantes: DatoReserva[] }
  * REQ-11255: arma la solicitud. null si el proveedor no tiene a quién escribir, si faltan los enlaces,
  * o si el texto trae montos, netos, comisiones o cuentas.
  */
-export function armarSolicitud(p: { config: ConfigReserva; datos: DatosSolicitud; corteAt: string; enlaces: Enlaces; inReplyTo?: string }): Solicitud | null {
+// REQ-11349: un cambio de fecha pedido por el viajero sale como solicitud nueva (enlaces nuevos), en el mismo hilo y diciendo
+// cuál era la fecha anterior: la reserva original sigue en pie hasta que confirmen la nueva.
+const CAMBIO = {
+  es: { asunto: "Cambio de fecha", usted: (f: string) => `El viajero pide cambiar la fecha de esta reserva (fecha anterior: ${f}). La reserva original sigue en pie mientras nos confirman la nueva fecha.`,
+    tu: (f: string) => `El viajero pide cambiar la fecha de esta reserva (fecha anterior: ${f}). La reserva original sigue en pie mientras nos confirmas la nueva fecha.` },
+  en: { asunto: "Date change", usted: (f: string) => `The traveler asks to change the date of this booking (previous date: ${f}). The original booking stands until you confirm the new date.` },
+} as const;
+
+export function armarSolicitud(p: { config: ConfigReserva; datos: DatosSolicitud; corteAt: string; enlaces: Enlaces; inReplyTo?: string; cambioDesde?: string /* REQ-11349 */ }): Solicitud | null {
   const { config: c, datos: d } = p;
-  const t = textos(c.idioma, c.trato);
+  const base0 = textos(c.idioma, c.trato);
+  const t = p.cambioDesde ? { ...base0, asunto: CAMBIO[c.idioma].asunto,
+    intro: `${c.idioma === "en" ? CAMBIO.en.usted(p.cambioDesde) : c.trato === "tu" ? CAMBIO.es.tu(p.cambioDesde) : CAMBIO.es.usted(p.cambioDesde)}\n\n${base0.intro}` } : base0;
   const { para, cc } = destinatariosReserva(c, d.personas);
   if (!para.length || !p.enlaces.confirmar.trim() || !p.enlaces.rechazar.trim() || !d.viaje.trim()) return null;
   const folio = folioReserva(d.ref);
@@ -142,5 +152,5 @@ export function armarSolicitud(p: { config: ConfigReserva; datos: DatosSolicitud
   const base = armarCorreo({ para, asunto, cuerpo, idioma: c.idioma, inReplyTo: p.inReplyTo, firma });
   if (!base) return null;
   const copias = [...base.cc, ...cc.filter((x) => !base.cc.includes(x))];
-  return { correo: { ...base, cc: copias, idempotencyKey: `reserva-${folio}-${c.proveedorId}` }, faltantes };
+  return { correo: { ...base, cc: copias, idempotencyKey: `reserva-${folio}-${c.proveedorId}${p.cambioDesde ? `-cambio-${d.fecha}` : ""}` }, faltantes }; // REQ-11349: otra llave (Resend no la confunde con la original)
 }

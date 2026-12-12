@@ -9,6 +9,9 @@ import { ejecutarGestion, type GestionDeps, type ResultadoGestion } from './gest
 import { dineroEncendido, verificarTitular, type SolicitudCliente, type Verificacion } from './lib/cliente';
 import { cancellationSchema } from '@/trips/schemas/trip';
 import { registrarDevolucion, type D1Devolucion } from './devolucion-store';
+import { politicaDeTour, politicaVigente } from './lib/estado-proveedor';
+import { diagnosticoConfigReserva } from '@/reservas-proveedor/lib/config';
+import { cancelarConProveedor, cambiarFechaConProveedor, type ResultadoProveedor } from '@/reservas-proveedor/gestion-cliente';
 
 export interface PedidoGestion {
   accion: AccionGestion;
@@ -24,6 +27,20 @@ export type SalidaGestion =
   | { tipo: 'hecho'; res: ResultadoGestion };
 
 type D1 = { prepare(q: string): { bind(...v: unknown[]): { first<T>(): Promise<T | null> } } };
+
+/** REQ-11352: con false, Mila ya no le escribe al correo comercial de la agencia (cambiar a true lo regresa). */
+const LEGACY_CORREO_COMERCIAL = false;
+
+/** REQ-11348, REQ-11349: una línea para el aviso al equipo con lo que pasó del lado del proveedor. */
+// REQ-11348
+export function lineaProveedor(r: ResultadoProveedor): string {
+  const sol = [r.solicitudes.invalidadas ? `${r.solicitudes.invalidadas} solicitud(es) al proveedor invalidada(s) (el enlace ya no confirma)` : "",
+    r.solicitudes.confirmadas ? "la reserva confirmada queda marcada como cancelada por el viajero" : ""].filter(Boolean).join("; ");
+  const prov = { avisado: "Se le avisó al proveedor por su canal autorizado, en el hilo [TP-…].", pedido: "Se le pidió al proveedor la fecha nueva con enlaces de confirmación.",
+    sin_canal: `NO se le escribió al proveedor (${r.motivo ?? "sin canal autorizado"}): te llegó el aviso para hacerlo tú.`, no_hace_falta: "El proveedor no tenía la solicitud: no hizo falta avisarle.",
+    error: `PENDIENTE: no salió el aviso al proveedor (${r.motivo ?? "error"}).` }[r.proveedor];
+  return [sol && `${sol[0].toUpperCase()}${sol.slice(1)}.`, prov].filter(Boolean).join(" ");
+}
 
 // REQ-11207
 export async function gestionarSolicitud(donde: { ref: string } | { id: string }, pedido: PedidoGestion, quien: Titularidad, opciones: { soloPlan?: boolean } = {}): Promise<SalidaGestion> {
@@ -41,17 +58,22 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
     if (!v.ok) return { tipo: 'no_verificado', v };
   }
   // Sin la política ni sin saber si hay reserva por API no se decide: si la base falla, se lanza.
-  const trip = await prisma.trip.findUnique({ where: { id: r.tripId }, select: { cancellation: true, agency: { select: { email: true } } } });
+  const trip = await prisma.trip.findUnique({ where: { id: r.tripId }, select: { cancellation: true, agencyId: true, agency: { select: { email: true } } } });
   const pol = cancellationSchema.safeParse(trip?.cancellation);
   const pagos = (await prisma.payment.findMany({ where: { requestId: r.id }, select: { id: true, status: true, amountCentavos: true, paymentIntent: true, stripeSessionId: true } })) as PagoGestion[];
   const d1 = (() => { try { return getD1(); } catch { return null; } })() as unknown as D1 | null;
   if (!d1) throw new Error('sin D1 para revisar reservas por API');
   const reservaApi = await d1.prepare('SELECT provider, status FROM "OctoBooking" WHERE "requestId" = ? ORDER BY "createdAt" DESC LIMIT 1').bind(r.id).first<ReservaApi>();
+  // REQ-11350: sin Trip (Tangol: tripId apunta a Tour), la política del tour con la misma regla que su ficha.
+  const tour = !trip && r.tripId ? politicaDeTour(await d1.prepare('SELECT "availabilityRules", "cancellationPolicy" FROM "Tour" WHERE "id" = ? LIMIT 1').bind(r.tripId).first<Record<string, unknown>>().catch(() => null)) : null;
+  // REQ-11351: los términos del convenio del proveedor (ProveedorConfig.terminos) mandan sobre la ficha cuando existen.
+  const filaProveedor = trip?.agencyId ? await d1.prepare('SELECT * FROM "Proveedor" WHERE "agencyId" = ? LIMIT 1').bind(trip.agencyId).first<Record<string, unknown>>().catch(() => null) : null;
+  const vigente = politicaVigente({ convenio: diagnosticoConfigReserva(filaProveedor).terminos, ficha: pol.success ? pol.data : null, tour: tour?.politica ?? null });
 
   const solicitud = { id: r.id, ref: r.ref, status: r.status, date: r.date, endDate: r.endDate, time: r.time, tripTitle: r.tripTitle };
   const ahora = new Date();
   const plan = decidirGestion({
-    accion: pedido.accion, solicitud, pagos, politica: pol.success ? pol.data : null, reservaApi, ahora,
+    accion: pedido.accion, solicitud, pagos, politica: vigente.politica, politicaFuente: vigente.fuente ?? undefined, terminosConvenio: vigente.terminosConvenio, reservaApi, ahora, // REQ-11350, REQ-11351
     nuevaFecha: pedido.nuevaFecha, nuevaHora: pedido.nuevaHora, retencionOfrecida: pedido.retencionOfrecida, aceptaSinReembolso: pedido.aceptaSinReembolso,
     dinero: dineroEncendido(env), poAprobado: pedido.poAprobado,
   });
@@ -71,7 +93,13 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
     markPayment: async (id, from, to) => (await prisma.payment.updateMany({ where: { id, status: from }, data: { status: to } })).count > 0,
     sendCustomer: send,
     sendTeam: (m) => send({ ...m, to: env.EMAIL_REPLY_TO ?? 'info@travelpuzzle.com.mx' }),
-    sendProvider: async (m) => { if (proveedor) await send({ ...m, to: proveedor }); },
+    // LEGACY (REQ-11352): el correo comercial (Agency.email) no es canal autorizado para reservas. Oculto, reversible.
+    sendProvider: async (m) => { if (LEGACY_CORREO_COMERCIAL && proveedor) await send({ ...m, to: proveedor }); },
+    // REQ-11348, REQ-11349, REQ-11352: la solicitud al proveedor y su canal autorizado (config de reservas / hilo [TP-…]).
+    proveedor: {
+      cancelar: async (s, p) => lineaProveedor(await cancelarConProveedor(s.ref, { viaje: s.tripTitle, fecha: s.date, hora: s.time || null, status: r.status, pedirDevolucion: p.pedirDevolucion }, (await import('@/reservas-proveedor/deps')).gestionProveedorDeps(env))),
+      cambiarFecha: async (s, nueva) => lineaProveedor(await cambiarFechaConProveedor(s.ref, { viaje: s.tripTitle, fecha: s.date, hora: s.time || null, status: r.status, nueva }, (await import('@/reservas-proveedor/deps')).gestionProveedorDeps(env))),
+    },
     // REQ-11213: con cobro, la devolución queda pedida al proveedor en "ProviderSettlement".
     registrarDevolucion: (id, estado, nota) => registrarDevolucion(d1 as unknown as D1Devolucion, id, estado, nota, new Date()),
   };

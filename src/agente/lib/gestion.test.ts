@@ -88,3 +88,31 @@ describe("decidirGestion (revisión)", () => {
     expect(p).toMatchObject({ ok: true, tipo: "cancelar", reembolsoPct: 0 });
   });
 });
+
+describe("frente #1206: gestión de Mila con el proveedor", () => {
+  it("REQ-11350: una reserva por API (Tangol) sin Trip ya no cae en sin_politica: es proveedor_api y lleva la política para explicarla", () => {
+    expect(decidirGestion(base({ politica: null, reservaApi: { provider: "tangol", status: "CONFIRMED" } }))).toMatchObject({ ok: false, code: "proveedor_api" });
+    const p = decidirGestion(base({ reservaApi: { provider: "tangol", status: "CONFIRMED" } }));
+    expect(p).toMatchObject({ ok: false, code: "proveedor_api", cancelacionYCambios: { cancelar: { procede: true, reembolsoPct: 100 } } });
+  });
+  it("REQ-11349: el cambio de fecha se pide al operador y se conserva la original: «lo pedimos al operador y te confirmamos»", () => {
+    for (const status of ["paid", "held"]) {
+      const p = decidirGestion(base({ accion: "cambiar_fecha", nuevaFecha: "2027-01-15", solicitud: { ...base().solicitud, status } }));
+      expect(p.ok && p.mensaje).toMatch(/lo pedimos al operador y te confirmamos/);
+      expect(p.ok && p.mensaje).toMatch(/sigue en la fecha original \(2027-01-10 a las 09:00\)/);
+      expect(p.ok && p.mensaje).not.toMatch(/Listo: tu solicitud queda/);
+    }
+  });
+  it("REQ-11351: con términos del convenio, Mila repite su texto; si los tramos salen de la ficha, no promete un porcentaje", () => {
+    const conv = { cancelacion: "Sin cargo hasta 15 días antes; 7 días antes 50 %.", cambios: "Sin gastos si no es de último momento." };
+    const r = decidirGestion(base({ terminosConvenio: conv, politicaFuente: "ficha" }));
+    expect(r).toMatchObject({ ok: false, code: "retencion", cancelacionYCambios: { politica: `${conv.cancelacion} Cambios: ${conv.cambios}` } });
+    const pagos = [pago("paid")];
+    const c = decidirGestion(base({ pagos, retencionOfrecida: true, terminosConvenio: conv, politicaFuente: "ficha" }));
+    expect(c.ok && c.mensaje).toMatch(/la devolución que marquen sus términos/);
+    expect(c.ok && c.mensaje).not.toMatch(/hasta el 100 %/);
+    const d = decidirGestion(base({ pagos, retencionOfrecida: true, terminosConvenio: conv, politicaFuente: "convenio" }));
+    expect(d.ok && d.mensaje).toMatch(/hasta el 100 %/);
+    expect(decidirGestion(base({ politica: null, terminosConvenio: conv }))).toMatchObject({ code: "sin_politica", terminosConvenio: conv });
+  });
+});

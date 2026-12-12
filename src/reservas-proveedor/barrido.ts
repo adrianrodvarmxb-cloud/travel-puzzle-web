@@ -41,6 +41,8 @@ export async function barrerSolicitudes(d: DepsBarrido): Promise<ResultadoBarrid
   const vencer = async (s: Solicitud, a?: { asunto: string; texto: string }) => {
     if (!(await d.repo.cambiar(s.id, s.estado, { estado: "vencida", invalidarEnlace: true }, ahora))) return;
     r.vencidas++;
+    // REQ-11349: venció un CAMBIO de fecha: la reserva sigue en la fecha original; no se libera ni se le dice «vencida» al viajero.
+    if (!a && s.detalle.cambioDeFecha) a = { asunto: `${ref(s).folio}: venció el cambio de fecha`, texto: `${ref(s).proveedor} no confirmó el cambio de ${ref(s).viaje} al ${s.detalle.fecha}. La reserva se queda en la fecha original (${s.detalle.cambioDeFecha.desde}); no se liberó nada. Avísale al viajero.` };
     if (a || !d.resolucion) { await avisar(a ?? avisoVencida(ref(s))); return; }
     // REQ-11318: salió al proveedor y venció sin confirmación válida → liberar (cobroAuto=1) y un solo aviso al PO.
     const dinero = await resolverDinero(s, { estado: "vencida", origen: "barrido" }, d.resolucion);
