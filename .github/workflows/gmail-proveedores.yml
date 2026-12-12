@@ -1,0 +1,38 @@
+# REQ-11299 (REQ-11295): Mila lee en Gmail (travelpuzzlemexico@gmail.com, donde viven adrianrodvar@, claulet@ y comercial@)
+# los hilos con proveedores. Corre aquí y no en el Worker porque el Worker ya tiene las 128 variables (texto + secretos) que
+# permite Cloudflare (error 10055): la credencial no cabe allá. Solo lee Gmail (gmail.readonly) y manda cada mensaje nuevo al
+# sitio (POST /api/proveedores/gmail), que lo guarda con el mismo `procesarEntrante` de comercial@ y sube sus documentos a cPanel.
+# Secretos de GitHub Actions (Settings → Secrets and variables → Actions):
+#  - GMAIL_TP_OAUTH: JSON {client_id, client_secret, refresh_token}; lo carga el PO (docs/runbook/gmail-mila.md).
+#    Sin él, el job termina en verde con el aviso «gmail sin credencial».
+#  - MILA_AVISOS_SECRET: el que ya usan los workflows del puente de avisos de Mila; el sitio lo acepta como Bearer.
+# Regreso: borrar el secreto GMAIL_TP_OAUTH (se apaga solo) o desactivar este workflow.
+name: Gmail de proveedores
+on:
+  # Cada hora, de lunes a viernes, de 8:00 a 19:00 CDMX (UTC-6, sin horario de verano): 14–23 UTC y 0–1 UTC del día
+  # siguiente. Minuto 23, no en punto: los crons en punto se retrasan o se descartan (REQ-10954).
+  schedule:
+    - cron: "23 14-23 * * 1-5"
+    - cron: "23 0-1 * * 2-6"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gmail-proveedores
+  cancel-in-progress: false
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Leer Gmail y mandar lo nuevo al sitio
+        env:
+          GMAIL_TP_OAUTH: ${{ secrets.GMAIL_TP_OAUTH }}
+          MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
+          SITE_URL: https://travelpuzzle.com.mx
+        shell: bash
+        run: npx tsx src/scripts/gmail-proveedores.ts | tee -a "$GITHUB_STEP_SUMMARY"

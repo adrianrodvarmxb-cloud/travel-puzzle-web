@@ -1,7 +1,6 @@
 import type { FichaLang } from '@/ficha/lib/model';
 import type { QuoteLineKind } from '@/booking/lib/tangol-steps';
 import { tangolDetailsErrorText, type TravellerKind } from '@/booking/lib/tangol-details';
-import { dayPrice } from '@/tours/lib/calendar-view';
 import type { FlowStepBodyProps } from './FlowStepper';
 import { LoginToBook } from '@/components/account/LoginToBook';
 import { SessionEmailInput } from '@/components/account/SessionEmailInput';
@@ -14,6 +13,8 @@ import { SessionEmailInput } from '@/components/account/SessionEmailInput';
  * Sin JS propio: formulario POST a `/api/tangol/compra`, que hoy contesta «disabled» (el cobro con retención es el
  * PR 4; `MakeBooking`, el PR 4a). Nada de aquí reserva ni cobra. Sin modelo (fecha u opción que ya no se ofrece) manda
  * de vuelta a elegir fecha.
+ * REQ-11324: el resumen pinta `summary.view` (pesos finales con el 3 % de Stripe, REQ-11211 opción A; sin tipo de
+ * cambio, la moneda del proveedor). El campo oculto `total` sigue en la moneda del proveedor: es lo que re-cotiza el cobro.
  */
 
 interface Copy {
@@ -78,7 +79,7 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
       </div>
     );
   }
-  const precio = (n: number | null) => dayPrice(n, m.summary.currency);
+  const v = m.summary.view; // REQ-11324
   return (
     <div data-tangol="details" className="space-y-6 text-white">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -90,11 +91,12 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
         <p className="font-semibold">{c.summary}</p>
         <p className="text-sm text-white/80">{m.date}{m.option.startTime ? ` · ${m.option.startTime}` : ''} · {m.option.name}</p>
         <ul className="mt-2 space-y-1 text-sm text-white/90">
-          {m.summary.lines.map((l) => (
-            <li key={l.kind} className="flex justify-between"><span>{c.line[l.kind]} × {l.count}</span><span>{precio(l.subtotal) ?? '0'}</span></li>
+          {(v?.lines ?? m.summary.lines.map((l) => ({ kind: l.kind, count: l.count, text: `${m.summary.currency ?? ''} ${l.subtotal}`.trim() }))).map((l) => (
+            <li key={l.kind} className="flex justify-between"><span>{c.line[l.kind]} × {l.count}</span><span>{l.text}</span></li>
           ))}
         </ul>
-        <p className="mt-3 flex justify-between text-lg font-bold"><span>{c.total}</span><span>{precio(m.summary.total) ?? `${m.summary.currency ?? ''} ${m.summary.total}`}</span></p>
+        <p className="mt-3 flex justify-between text-lg font-bold"><span>{c.total}</span><span>{v?.total ?? `${m.summary.currency ?? ''} ${m.summary.total}`.trim()}</span></p>
+        {v?.note && <p className="mt-1 text-xs text-white/70">{v.note}</p>}
         <p className="mt-2 text-xs text-white/70">{c.operator}</p>
         {m.summary.cancelHours !== null && m.summary.cancelHours > 0 && <p className="text-xs text-white/70">{c.cancel(m.summary.cancelHours)}</p>}
       </div>

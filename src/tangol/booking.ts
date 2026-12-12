@@ -25,6 +25,21 @@ export interface ReserveDeps {
   /** Guarda la reserva (G11 = A: `OctoBooking` con provider='tangol', `supplierReference` = BookingConfirmation). */
   saveBooking(b: { ref: string; status: TangolBookingStatus; bookingConfirmation: string | null; modoTest: boolean | null }): Promise<unknown>;
   notifyTeam(m: { subject: string; text: string }): Promise<unknown>;
+  /**
+   * REQ-11325: voucher al cliente, solo cuando Tangol confirmó Y se cobró (`captured`). Con `needs_po` no se manda:
+   * el cobro espera al PO (pendiente: dispararlo al cobrar desde /admin/solicitudes). Opcional: sin él, nada cambia.
+   */
+  notifyCustomer?(c: CapturedBooking): Promise<unknown>;
+}
+
+/** REQ-11325: lo que el voucher necesita del orquestador; el resto (solicitud, tarifa, marca) lo pone quien cablea. */
+export interface CapturedBooking {
+  ref: string;
+  bookingConfirmation: string;
+  /** Lo cobrado en centavos de MXN (el mismo monto del pago). */
+  centavos: number;
+  input: MakeBookingInput;
+  made: MakeBookingResult | null;
 }
 
 export type ReserveResult =
@@ -53,7 +68,10 @@ export async function reserveAfterHold(ref: string, d: ReserveDeps): Promise<Res
   const sent = sentOf(input);
   let made: MakeBookingResult | null = null;
   try { made = await d.makeBooking(input); } catch (e) { console.error(`[tangol-reserva] MakeBooking ${ref}:`, (e as Error).message); }
-  let decision: BookingDecision = decideAfterMake(made, sent);
+  // REQ-11312: una reserva pedida real (modoTest:false) que Tangol responde con ModoTest=true no se cobra: la pasarela aún no tiene TANGOL_BOOKING_LIVE.
+  let decision: BookingDecision = made?.modoTest === true && input.modoTest === false
+    ? { action: "review", reason: "Tangol respondió en ModoTest a una reserva real: la pasarela no tiene TANGOL_BOOKING_LIVE=true, la reserva no es válida" }
+    : decideAfterMake(made, sent);
   if (decision.action === "lookup") {
     let details: BookingDetailsResult | null = null;
     try { details = await d.getBookingDetails({ bookingReference: input.bookingReference }); } catch (e) { console.error(`[tangol-reserva] GetBookingDetails ${ref}:`, (e as Error).message); }
@@ -85,6 +103,8 @@ export async function reserveAfterHold(ref: string, d: ReserveDeps): Promise<Res
   const s = await d.settle({ ref, action: "capture", confirmation: decision.confirmation });
   if (s.ok) {
     await save("CONFIRMED", conf);
+    // REQ-11325: voucher al cliente solo cuando se cobró; si el correo falla, la reserva y el cobro no cambian.
+    if (d.notifyCustomer && !s.duplicate) await quiet(`voucher ${ref}`, () => d.notifyCustomer!({ ref, bookingConfirmation: conf, centavos: s.centavos, input, made }));
     return { ok: true, result: "captured", bookingConfirmation: conf };
   }
   if (s.code === "needs_po") {

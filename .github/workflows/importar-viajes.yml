@@ -34,8 +34,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22, cache: npm }
       - run: npm ci
       # REQ-763: compuerta del contrato de ingesta. Si el archivo no cumple (esquema, normalize, mapeo, volátiles, archivo
@@ -70,7 +70,7 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           CRUDO_DIR: crudo
         run: npx tsx src/scripts/import-trips.ts "$ARCHIVO" salida "$OPERADOR_DIR"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with: { name: carga-viajes, path: salida, retention-days: 7 }
       # REQ-745: primero la copia exacta (R2 privado y luego su índice en D1); solo con la bandera encendida en wrangler.jsonc.

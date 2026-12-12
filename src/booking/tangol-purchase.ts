@@ -64,7 +64,11 @@ export async function startTangolPurchase(input: TangolDetailsInput, seen: numbe
   if (!check.ok) return falla(check.code);
   if (priceChanged(seen, quote.total)) return falla("price-changed");
   const currency = payCurrency(quote.currency);
-  if (!currency) return falla("unavailable");
+  if (!currency) {
+    // REQ-11323: la moneda ya viene normalizada («1» → USD); si aun así no es MXN/USD/EUR (ARS, BRL, desconocida), se dice por qué.
+    d.log(`[reserva tangol] moneda no cobrable ${input.slug}`, `moneda «${quote.currency ?? "sin moneda"}» de la tarifa de la opción ${input.option}`);
+    return falla("unavailable");
+  }
 
   if (!holdApplies({ holdFlag: d.holdFlag, stripeFlag: d.stripeFlag, kind: "reserva", estimate: quote.total })) return falla("disabled");
 
