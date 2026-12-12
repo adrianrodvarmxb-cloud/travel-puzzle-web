@@ -26,6 +26,12 @@ describe("LinkedIn: perfil personal o página de empresa, y vigencia del token",
     expect(redesConfig({}, { LINKEDIN_PERSON_ID: "abc", LINKEDIN_TOKEN: "tok" }).linkedin).toEqual({ mode: "manual", motivo: "SOCIAL_LINKEDIN_ENABLED apagada" });
   });
 
+  it("REQ-11231: con destino «pagina» y sin LINKEDIN_ORG_ID no publica en el perfil: queda manual", () => {
+    const pag = { SOCIAL_LINKEDIN_ENABLED: "pagina" };
+    expect(redesConfig(pag, { LINKEDIN_TOKEN: "tok" }).linkedin).toEqual({ mode: "manual", motivo: "faltan secretos: LINKEDIN_ORG_ID (destino: página)" });
+    expect(redesConfig(pag, { LINKEDIN_TOKEN: "tok", LINKEDIN_ORG_ID: "555" }).linkedin).toMatchObject({ mode: "auto", author: "urn:li:organization:555" });
+  });
+
   it("REQ-11217: avisa desde el día 50 que el token de 60 días vence, y cuando ya venció", () => {
     const hoy = new Date("2027-01-30T12:00:00Z");
     expect(avisoTokenLinkedin(undefined, hoy)).toBeNull();
