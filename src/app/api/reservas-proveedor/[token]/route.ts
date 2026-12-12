@@ -14,7 +14,7 @@ const env = () => process.env as Record<string, string | undefined>;
 /**
  * REQ-11264 (plan REQ-11153, gate A firmado): página mínima del proveedor, sin login. El token firmado del correo es el
  * único dato. GET solo muestra (los antivirus de correo abren los enlaces); POST «Confirmo» / «No hay lugar», un solo uso.
- * No cobra ni libera: TODO PR 4 (gate C/D) conecta settleHold.
+ * REQ-11317/11318: cobra o libera solo si el proveedor tiene cobroAuto=1 (responder.ts); con 0, solo avisa al PO.
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ token: string }> }) {
     const { token } = await params;

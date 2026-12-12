@@ -27,6 +27,7 @@ import { canonicalHrefs } from '@/seo/lib/itemlist';
 import { withFinalHref } from '@/tours/lib/card-sources';
 import { loadFreeCancelIds } from '@/tours/card-cancel-load'; // REQ-11140
 import { getD1 } from '@/lib/prisma';
+import { loadCitiesFromApi } from '@/tours/cities-api'; // REQ-11285
 
 /**
  * Serialize Prisma Decimals and Dates to plain values for client components
@@ -160,18 +161,17 @@ export async function fetchCities(countryId?: number, language: string = 'en') {
 
 /**
  * Fetch cities directly from FreeTour API
+ * REQ-11285 (revisión de seguridad 11-12-2026): acción pública. Solo países del catálogo, id entero y respuesta en caché
+ * 1 h por país; antes cualquiera podía pedir a FREETOUR con nuestras credenciales cualquier id (o ruta) sin límite.
  */
 export async function fetchCitiesFromAPI(countryId: number, language: string = 'en') {
   try {
-    const response = await freeTourClient.fetchCities(countryId);
-    
-    // Transform to simple format with current language
-    const cities = response.data.map(city => ({
-      id: city.id,
-      name: city.title[language as keyof typeof city.title] || city.title.en,
-    }));
-    
-    return cities;
+    // REQ-11285
+    return await loadCitiesFromApi(countryId, language, {
+      knownCountryIds: async () => ((await fetchCountries('es')) as { id: number }[]).map((c) => c.id),
+      fetchCities: (id) => freeTourClient.fetchCities(id),
+      cache: (key, load) => cached(key, POLICY.countries, load),
+    });
   } catch (error) {
     console.error('Error fetching cities from API:', error);
     throw new Error('Failed to fetch cities');
