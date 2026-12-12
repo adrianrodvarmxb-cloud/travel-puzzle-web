@@ -11,7 +11,9 @@ import { priceFrom } from "./pricing";
 // al escribirlo se recalcula «priceFrom» igual que en la carga completa, para que tarjeta y ficha digan lo mismo.
 // REQ-11170 (ola 12, 10-12-2026): «extras» (adicionales con precio público) entra para cargar el cruce de adicionales de los
 // 7 proveedores de carga manual sin recargar los viajes; se escribe como JSON y no toca «priceFrom».
-export const PATCHABLE_FIELDS = ["minPax", "importantInfo", "options", "extras"] as const;
+// REQ-11331 (PO, 12-12-2026: «Sí, corregir y publicar», fichas de Destino Colombia): «minNoticeHours» (anticipación mínima),
+// «cancellation» (política, con su nota opcional) y «excludes» (no incluye) entran a la lista; se escriben tal cual (JSON los dos últimos).
+export const PATCHABLE_FIELDS = ["minPax", "importantInfo", "options", "extras", "minNoticeHours", "cancellation", "excludes"] as const;
 export type PatchableField = (typeof PATCHABLE_FIELDS)[number];
 
 export interface PatchRow { ref: string; trip: Record<string, unknown> }
@@ -33,6 +35,7 @@ export function buildFieldPatchSql(rows: PatchRow[], initials: string, fields: r
   const ids: string[] = [];
   for (const row of rows) {
     for (const f of fields) if (!(f in row.trip)) throw new Error(`${row.ref}: el archivo no trae «${f}»`);
+    checkShape(row.ref, row.trip, fields); // REQ-11331
     const id = idFor(initials, row.ref);
     ids.push(id);
     const parts = fields.map((f) => `"${f}"=${q(row.trip[f])}`);
@@ -47,6 +50,25 @@ export function buildFieldPatchSql(rows: PatchRow[], initials: string, fields: r
     sql.push(`UPDATE "Trip" SET ${set} WHERE "id"=${q(id)} AND "agencyId"=${q(agencyId)};`);
   }
   return { sql, ids };
+}
+
+/** REQ-11331: forma mínima de los campos nuevos antes de escribir (el contrato de ingesta ya valida el viaje completo). */
+// REQ-11331
+function checkShape(ref: string, trip: Record<string, unknown>, fields: readonly string[]): void {
+  if (fields.includes("minNoticeHours")) {
+    const h = trip.minNoticeHours;
+    if (typeof h !== "number" || !Number.isInteger(h) || h < 0 || h > 24 * 60) throw new Error(`${ref}: «minNoticeHours» inválido`);
+  }
+  if (fields.includes("excludes")) {
+    const x = trip.excludes;
+    if (!Array.isArray(x) || !x.every((e) => typeof e === "string" && e.trim() !== "")) throw new Error(`${ref}: «excludes» debe ser una lista de textos`);
+  }
+  if (fields.includes("cancellation")) {
+    const c = trip.cancellation as { type?: unknown; tiers?: unknown; note?: unknown; noteEn?: unknown } | null;
+    const ok = !!c && typeof c === "object" && ["standard", "custom", "none"].includes(String(c.type)) && Array.isArray(c.tiers)
+      && (c.note === undefined || typeof c.note === "string") && (c.noteEn === undefined || typeof c.noteEn === "string");
+    if (!ok) throw new Error(`${ref}: «cancellation» inválida (type, tiers y nota opcional)`);
+  }
 }
 
 /** REQ-11106: deja solo las referencias pedidas (separadas por coma); vacío = todas. Falla si una no está en el archivo. */

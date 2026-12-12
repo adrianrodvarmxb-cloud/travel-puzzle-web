@@ -109,6 +109,8 @@ export interface FichaCancellation {
   /** Horas de anticipación para cancelar sin cargo; null si no se conocen. Una sola por ficha (decisión 34). */
   hours: number | null;
   text: string | null;
+  /** REQ-11331: etiqueta corta junto al precio cuando `text` es una nota larga del proveedor; opcional. */
+  tag?: string | null;
 }
 
 export interface FichaItineraryDay { day: number; title: string | null; text: string }
