@@ -12,11 +12,9 @@ describe("contenido de /nosotros", () => {
   it("REQ-243: un bloque pendiente o con hueco [PO: …] no se pinta", () => {
     const c = aboutContent("es");
     const visible = visibleAboutSections(c).map((s) => s.id);
-    // Lo que falta del cliente (historia, misión y visión, frase, equipo) sigue en borrador.
-    expect(visible).not.toContain("historia");
+    // Lo que falta del cliente (misión y visión, frase) sigue en borrador; historia y equipo los aprobó el PO (REQ-11262).
     expect(visible).not.toContain("proposito");
     expect(visible).not.toContain("frase");
-    expect(visible).not.toContain("equipo");
     expect(visible).toContain("como-trabajamos");
     for (const s of visibleAboutSections(c)) expect(hasPendingGap(s), s.id).toBe(false);
   });
@@ -25,13 +23,13 @@ describe("contenido de /nosotros", () => {
     const c = aboutContent("es");
     const forced = { ...c, sections: c.sections.map((s) => ({ ...s, status: "aprobado" as const })) };
     const ids = visibleAboutSections(forced).map((s) => s.id);
-    expect(ids).not.toContain("historia");
-    expect(ids).not.toContain("equipo");
+    expect(ids).not.toContain("proposito");
+    expect(ids).not.toContain("frase");
   });
 
   it("REQ-243: los huecos del borrador están marcados [PO: …] (nada se rellena)", () => {
-    const historia = aboutContent("es").sections.find((s) => s.id === "historia")!;
-    expect(hasPendingGap(historia)).toBe(true);
+    const proposito = aboutContent("es").sections.find((s) => s.id === "proposito")!;
+    expect(hasPendingGap(proposito)).toBe(true);
   });
 
   it("REQ-3497: /nosotros no muestra la sección de cifras (oculta, reversible) en es ni en en", () => {
@@ -80,28 +78,29 @@ describe("contenido de /nosotros", () => {
   });
 });
 
-describe("REQ-11261: historia de Nosotros con los datos del PO, oculta hasta la aprobación de Claudia", async () => {
+describe("REQ-11261: historia de Nosotros con los datos del PO", async () => {
   const { aboutContent, visibleAboutSections } = await import("./content");
-  it("REQ-11261: el borrador trae cargo, 22 años, Tec de Monterrey, más de 40 países y la fundación del 16-5-2023 en la CDMX, y no sale", () => {
+  it("REQ-11261: el borrador trae cargo, 22 años, Tec de Monterrey, más de 40 países y la fundación del 16-5-2023 en la CDMX, y ya sale con el OK del PO", () => {
     const c = aboutContent("es");
     const h = c.sections.find((s) => s.id === "historia");
     const txt = h && h.kind === "story" ? h.paragraphs.join(" ") : "";
     for (const s of ["socia fundadora y directora", "Adrián Rodvar como socio fundador", "desde los 22 años", "Tecnológico de Monterrey", "más de 40 países", "16 de mayo de 2023", "Ciudad de México"]) expect(txt).toContain(s);
-    expect(visibleAboutSections(c).some((s) => s.id === "historia")).toBe(false);
+    expect(visibleAboutSections(c).some((s) => s.id === "historia")).toBe(true);
   });
 });
 
-describe("REQ-11262: Claudia y Adrián salen como socios fundadores, con foto, y la sección sigue oculta", async () => {
+describe("REQ-11262: Claudia y Adrián salen como socios fundadores, con foto, y se muestran con el texto aprobado", async () => {
   const { aboutContent, visibleAboutSections } = await import("./content");
   const { existsSync } = await import("node:fs");
-  it("REQ-11262: equipo con los dos socios fundadores y sus fotos en public/, oculto hasta el OK de Claudia", () => {
+  it("REQ-11262: equipo con los dos socios fundadores y sus fotos en public/, visibles con el texto aprobado por el PO", () => {
     for (const lang of ["es", "en"]) {
       const c = aboutContent(lang);
       const eq = c.sections.find((s) => s.id === "equipo");
       const members = eq && eq.kind === "team" ? eq.members : [];
       expect(members.map((m) => m.name)).toEqual(["Claudia Leticia Rodríguez Laveaga", "Adrián Rodvar"]);
       for (const m of members) expect(m.photo && existsSync(`public${m.photo}`)).toBe(true);
-      expect(visibleAboutSections(c).some((s) => s.id === "equipo")).toBe(false);
+      expect(visibleAboutSections(c).some((s) => s.id === "equipo")).toBe(true);
+      expect(visibleAboutSections(c).some((s) => s.id === "historia")).toBe(true);
     }
   });
 });
