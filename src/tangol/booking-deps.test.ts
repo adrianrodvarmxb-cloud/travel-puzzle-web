@@ -126,3 +126,46 @@ describe("REQ-11304: la reserva automática pide reserva real, no ModoTest", () 
     expect(sent.modoTest).toBeUndefined();
   });
 });
+
+describe("REQ-11312: una reserva real respondida en ModoTest no se cobra", () => {
+  it("REQ-11312: con real=true y respuesta ModoTest=true queda en revisión y la tarjeta sigue retenida", async () => {
+    const m = make({ real: true });
+    const r = await reserveAfterHold(req.ref, m.deps);
+    expect(r).toEqual({ ok: false, code: "review" });
+    expect(m.settle).not.toHaveBeenCalled();
+    expect(m.rows.get("tangol:TP-1001")).toMatchObject({ status: "PENDING_REVIEW" });
+    expect(m.sendTeam).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining("TANGOL_BOOKING_LIVE") }));
+  });
+  it("REQ-11312: con real=true y respuesta ModoTest=false sí cobra", async () => {
+    const m = make({ real: true });
+    m.api.makeBooking.mockResolvedValueOnce({ ...confirmed, modoTest: false });
+    const r = await reserveAfterHold(req.ref, m.deps);
+    expect(r).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-9" });
+  });
+});
+
+describe("REQ-11325: cableado del voucher al cliente", () => {
+  it("REQ-11325: al cobrar, el cliente recibe el correo con la confirmación de Tangol, la hora y el plazo de las tarifas, en su idioma", async () => {
+    const t = io({ findRequest: vi.fn(async () => ({ ...req, tripTitle: "City tour", firstName: "Ana", time: "", hotel: "Hotel Madero", language: "en" })) });
+    const sendCustomer = vi.fn(async (_m: { to: string; subject: string; html: string; text: string }) => undefined);
+    const api = {
+      makeBooking: vi.fn(async () => ({ ...confirmed, modoTest: false })), getBookingDetails: vi.fn(),
+      getTourRates: vi.fn(async () => ({ options: [{ code: "68", startTime: "09:00", hoursCancelation: 48 }], rates: [{ option: "68", serviceId: 275083 }] })),
+    };
+    const settle = vi.fn(async () => ({ ok: true as const, result: "captured" as const, centavos: 123400 }));
+    const deps = createTangolReserveDeps({ enabled: true, io: t.io, api, settle, sendTeam: vi.fn(async () => undefined), sendCustomer, voucher: { logoUrl: "https://tp.test/l.png", siteUrl: "https://tp.test", whatsapp: "+52 55 1111 2222" } });
+    expect(await reserveAfterHold("TP-1001", deps)).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-9" });
+    expect(sendCustomer).toHaveBeenCalledTimes(1);
+    const m = sendCustomer.mock.calls[0][0];
+    expect(m.to).toBe("ana@example.com");
+    expect(m.subject).toContain("Your booking is confirmed");
+    for (const s of ["TG-9", "City tour", "09:00", "48 hours before", "MXN $1,234", "Hotel Madero", "TP-1001"]) expect(m.text, s).toContain(s);
+    expect(`${m.text} ${m.html}`).not.toMatch(/neto|comisi|reseller/i);
+  });
+
+  it("REQ-11325: sin sendCustomer (cableado viejo) no hay notifyCustomer y todo sigue igual", async () => {
+    const m = make();
+    expect(m.deps.notifyCustomer).toBeUndefined();
+    expect(await reserveAfterHold("TP-1001", m.deps)).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-9" });
+  });
+});

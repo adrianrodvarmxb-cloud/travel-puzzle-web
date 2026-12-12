@@ -2,8 +2,10 @@
 import { sitePagesFromEnv, PAGE_PATHS, pageLabel, type SitePageKey } from "./lib/pages";
 import { corePagesUrls, hubPagesUrls, pagesWithLocales, sitePagesUrls, TRANSFERS_PAGE_PATH } from "./lib/sitemap";
 import { isHelpVisible } from "@/help/lib/faq";
+import { blogEnv, loadPosts, loadVisiblePosts } from "@/blog/load";
+import { blogLangs } from "@/blog/lib/i18n";
+import { englishLlmsEntries } from "@/seo/lib/robots";
 import { trasladosView } from "@/transfers/lib/page-mode";
-import { blogEnv, loadPosts } from "@/blog/load";
 import { blogSitemapUrls, blogLlmsEntries, blogSitemapLangs } from "@/blog/lib/seo";
 import { guidesSitemapUrls, guidesLangs, GUIDES_PATH } from "@/destinations/lib/guias-index";
 import { LOCALES } from "@/i18n/lib/locales";
@@ -65,4 +67,18 @@ export function sitePagesForLlms(): { name: string; url: string }[] {
 /** REQ-973: entradas del blog para llms.txt (vacío si el blog está apagado o sin publicados). */
 export function blogForLlms(): { name: string; url: string }[] {
   return blogEnv(env()).enabled ? blogLlmsEntries(loadPosts(), site()) : [];
+}
+
+/**
+ * REQ-11282: páginas en inglés para llms.txt, solo con LOCALE_URLS_ENABLED (sin ella no existen URLs /en).
+ * Traslados si la página existe sin depender de la base; blog y guías si tienen alguna entrada en inglés publicada.
+ */
+export function englishForLlms(): { name: string; url: string }[] {
+  const e = env();
+  if (!localeUrlsEnabled(e)) return [];
+  const t = trasladosView(e);
+  const be = blogEnv(e);
+  const posts = be.enabled ? loadVisiblePosts({ ...be, showDrafts: false }) : [];
+  const guides = isPrimeraPiezaEnabled(e.PRIMERA_PIEZA_ENABLED) ? guidesLangs(loadGuides()).includes("en") : false;
+  return englishLlmsEntries({ siteUrl: site(), transfers: t.found && t.mode !== "hidden", blog: blogLangs(posts).includes("en"), guides });
 }

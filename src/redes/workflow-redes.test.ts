@@ -9,7 +9,9 @@ describe("workflow redes-diario.yml", () => {
   it("REQ-1075: se lanza tras publicar la entrada (blog-diario lo despacha con la ruta) y corre el script de redes", () => {
     expect(wf).toMatch(/workflow_dispatch:\s+inputs:\s+ruta:/);
     expect(blog.indexOf("- name: Lanzar las redes del día")).toBeGreaterThan(blog.indexOf("- name: Registrar la publicación"));
-    expect(blog).toContain('actions/workflows/redes-diario.yml/dispatches" -f ref=main -f "inputs[ruta]=${{ steps.validar.outputs.path }}"');
+    // REQ-11279: la ruta entra por variable (RUTA_BLOG = steps.validar.outputs.path), no pegada dentro del script.
+    expect(blog).toContain('actions/workflows/redes-diario.yml/dispatches" -f ref=main -f "inputs[ruta]=$RUTA_BLOG"');
+    expect(blog).toMatch(/RUTA_BLOG: \$\{\{ steps\.validar\.outputs\.path \}\}/);
     expect(blog.indexOf("- name: Láminas de Instagram")).toBeLessThan(blog.indexOf("- name: Validar y agregar a diario.json"));
     expect(wf).toContain('npx tsx src/scripts/redes-diario.ts "$RUTA" --salida redes-salida');
   });
@@ -27,7 +29,7 @@ describe("workflow redes-diario.yml", () => {
 
   it("REQ-1080 + REQ-1081: una red que falla no detiene el resto; artefacto e issue «Redes del día» siempre que algo quede manual", () => {
     expect(wf).toMatch(/- name: Textos, validación y publicación por red\s+id: redes\s+continue-on-error: true/);
-    expect(wf).toMatch(/uses: actions\/upload-artifact@v4\s+if: always\(\)/);
+    expect(wf).toMatch(/uses: actions\/upload-artifact@[0-9a-f]{40} # v4[.\d]*\s+if: always\(\)/); // REQ-11278: fijada a SHA
     expect(wf).toContain("Redes del día: ${r.fecha} — ${r.titulo}");
     expect(wf).toContain('title="Redes: no se publicó"');
     expect(wf).toMatch(/Issue «Redes: no se publicó» \(motivo por red\)"\s+if: steps\.redes\.outcome == 'failure'/);

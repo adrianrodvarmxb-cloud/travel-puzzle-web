@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageOpenGraph } from '@/seo/lib/meta';
 import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { BlogShell } from '@/components/blog/BlogShell';
@@ -11,7 +12,7 @@ import { localeAlternates } from '@/i18n/lib/alternates';
 import { cardModel } from '@/blog/lib/view';
 import { pillarBySlug, commercialHref } from '@/blog/lib/pillars';
 import { pillarPath } from '@/blog/lib/registry';
-import { breadcrumbJsonLd } from '@/seo/lib/jsonld';
+import { crumbsBreadcrumb } from '@/seo/lib/listing-ld';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,10 +33,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const d = await load((await params).pilar);
   if (!d) return {};
   const a = localeAlternates({ siteUrl: d.siteUrl, path: pillarPath(d.pillar.slug), lang: d.lang, langs: d.langs });
+  const canonical = d.lang === 'es' ? pillarPath(d.pillar.slug) : a.canonical;
+  const title = blogLabels(d.lang).pillarTitle(d.pillar.h1);
+  const description = d.pillar.intro.slice(0, 155);
   return {
-    title: blogLabels(d.lang).pillarTitle(d.pillar.h1),
-    description: d.pillar.intro.slice(0, 155),
-    alternates: { canonical: d.lang === 'es' ? pillarPath(d.pillar.slug) : a.canonical, ...(d.hreflang && a.languages ? { languages: a.languages } : {}) },
+    title,
+    description,
+    alternates: { canonical, ...(d.hreflang && a.languages ? { languages: a.languages } : {}) },
+    openGraph: pageOpenGraph({ title, description, url: canonical, lang: d.lang }), // REQ-11280
     ...(d.posts.every((p) => p.draft) ? { robots: { index: false, follow: true } } : {}),
   };
 }
@@ -46,10 +51,12 @@ export default async function PillarPage({ params }: { params: Params }) {
   if (!d) notFound();
   const L = blogLabels(d.lang);
   const href = pillarPath(d.pillar.slug);
+  const crumbs = [{ name: L.home, href: '/' }, { name: 'Blog', href: '/blog' }, { name: d.pillar.name, href }]; // REQ-11274
   return (
     <BlogShell>
-      <JsonLd data={[breadcrumbJsonLd([{ name: L.home, url: `${d.siteUrl}/` }, { name: 'Blog', url: `${d.siteUrl}/blog` }, { name: d.pillar.name, url: `${d.siteUrl}${href}` }])]} />
-      <PageHeader crumbs={[{ name: L.home, href: '/' }, { name: 'Blog', href: '/blog' }, { name: d.pillar.name, href }]} eyebrow={d.pillar.name} title={d.pillar.h1} lead={d.pillar.intro}>
+      {/* REQ-11274: un solo arreglo para las migas visibles y el BreadcrumbList */}
+      <JsonLd data={[crumbsBreadcrumb(d.siteUrl, crumbs)]} />
+      <PageHeader crumbs={crumbs} eyebrow={d.pillar.name} title={d.pillar.h1} lead={d.pillar.intro}>
         <Link href={commercialHref(d.pillar, d.flags.primeraPieza)} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#008DFF] px-5 text-sm font-semibold text-white hover:bg-[#2EA0FF]">{d.pillar.commercial.label} →</Link>
       </PageHeader>
       <section className="mx-auto max-w-5xl px-4 pb-16">
