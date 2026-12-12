@@ -12,6 +12,7 @@ import type { ProveedorFila, ProveedoresRepo } from "./repository";
 import type { Borrador } from "./lib/borradores";
 import type { BorradoresRepo } from "./borrador-repo";
 import type { Correo } from "./lib/correo";
+import { parsearExpediente } from "./lib/expediente"; // REQ-11302
 
 const EJEMPLO = readFileSync("tests/fixtures/proveedores/expediente-ejemplo.md", "utf8");
 
@@ -163,7 +164,8 @@ describe("REQ-11296: correo recibido, enviado y cancelado quedan en la bitácora
   it("REQ-11296: «sí B-…» deja «aprobado por el PO y enviado» con el código y el Message-ID", async () => {
     const { a, datos } = almacen();
     const ex = createExpedientes(a, callado);
-    const deps = { repo: bandeja(), enviar: async () => "<m1@resend>", hoy: "2026-12-11T15:00:00.000Z", siteUrl: "https://s", modo: "whatsapp" as const, nuevoId: () => "3f2a9c1e-0000", anotar: ex.anotar };
+    const deps = { repo: bandeja(), enviar: async () => "<m1@resend>", hoy: "2026-12-11T15:00:00.000Z", siteUrl: "https://s", modo: "whatsapp" as const, nuevoId: () => "3f2a9c1e-0000", anotar: ex.anotar,
+      expediente: async () => parsearExpediente(EJEMPLO) /* REQ-11302: laura@ es su canal comercial */ };
     await dejarBorrador(CORREO, P, deps);
     expect((await aprobarPorWhatsApp("sí B-3F2A9C", deps, CORREO.from)).ok).toBe(true);
     expect(datos.get("proveedores/expedientes/ficticios.bitacora.md")).toContain("· B-3F2A9C m1@resend · Borrador aprobado por el PO y enviado (recordatorio): «Re: Travel Puzzle - Ficticios»");

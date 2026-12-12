@@ -33,7 +33,25 @@ export interface Expediente {
   pendientes: string[];
   /** Primera línea del historial de cambios (sección 12; lo más nuevo va arriba). */
   ultimaEntrada?: string;
+  /** REQ-11302: estado del convenio (sección 8 o línea «Estado del convenio: …»). */
+  convenio: Convenio;
+  /** REQ-11302: correos autorizados por proceso (bloque «Canales autorizados» o, si no hay, la sección 2 por función). */
+  canales: Record<Proceso, string[]>;
+  /** REQ-11302: de dónde salieron los canales: bloque explícito, contactos por función (sección 2) o ninguno. */
+  origenCanales: "explicito" | "contactos" | "ninguno";
+  /** REQ-11302: otros correos del proveedor que el expediente nombra (válidos solo en copia). */
+  conocidos: string[];
+  /** REQ-11302: procesos que sus T&C reservan al portal o a la API (p. ej. «Cancelaciones: solo por el portal o por API»). */
+  soloPortalOApi: Proceso[];
+  /** REQ-11302: resumen de sus T&C de cancelación y cambios, si el expediente lo trae. */
+  tyc?: string;
 }
+
+/** REQ-11302: los procesos con canal propio (regla del PO, 12-12-2026). */
+export const PROCESOS = ["seguimiento", "reservas", "cambios", "pagos"] as const;
+export type Proceso = (typeof PROCESOS)[number];
+/** REQ-11302: «firmado» con versión y fecha si el expediente las dice; si no, «negociacion» (vale lo acordado en el hilo). */
+export interface Convenio { estado: "firmado" | "negociacion"; version?: string; fecha?: string }
 
 const limpiar = (s: string) => s.replace(/\*\*|__|`/g, "").replace(/\\([[\]_*])/g, "$1").replace(/\s+/g, " ").trim();
 const corto = (s: string, n = 140) => (s.length <= n ? s : `${s.slice(0, n - 1).trimEnd()}…`);
@@ -75,7 +93,7 @@ export function parsearExpediente(md: string): Expediente {
     if (actual) actual.texto += `${l}\n`; else if (!/^#\s+/.test(l)) encabezado.push(l);
   }
   const cabeza = encabezado.join("\n");
-  const e: Expediente = { proveedor, secciones, copias: [], entregado: [], pendientes: [] };
+  const e: Expediente = { proveedor, secciones, copias: [], entregado: [], pendientes: [], convenio: { estado: "negociacion" }, canales: vacio(), origenCanales: "ninguno", conocidos: [], soloPortalOApi: [] };
   const ult = /[ÚU]ltima actualizaci[óo]n:\s*\**\s*([^.(\n]+)/i.exec(cabeza);
   if (ult) e.ultimaActualizacion = limpiar(ult[1]);
 
@@ -121,7 +139,105 @@ export function parsearExpediente(md: string): Expediente {
   const hist = seccion(e, 12, /historial/);
   const primera = hist ? elementos(hist.texto)[0] : undefined;
   if (primera) e.ultimaEntrada = corto(limpiar(primera), 200);
+
+  // REQ-11302: convenio, canales autorizados por proceso y T&C de cancelación y cambios.
+  e.convenio = leerConvenio(md ?? "", seccion(e, 8, /^legal/));
+  Object.assign(e, leerCanales(md ?? "", contactos));
+  e.soloPortalOApi = soloPortal(md ?? "");
+  const tyc = resumenTyc(e);
+  if (tyc) e.tyc = tyc;
   return e;
+}
+
+// ── REQ-11302: convenio, canales autorizados y T&C ─────────────────────────────────────────────────────────────────
+const MES = "(?:ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic|jan|apr|aug|dec)[a-z]*\\.?";
+const FECHA = new RegExp(`\\b(\\d{1,2}\\s+(?:de\\s+)?${MES}\\s+(?:de\\s+)?\\d{4})`, "i");
+const VIGOR = new RegExp(`entr[óo]\\s+en\\s+vigor\\s+el\\s+(\\d{1,2}\\s+(?:de\\s+)?${MES}\\s+(?:de\\s+)?\\d{4})`, "i");
+const AMBAS = /(?:firmad[oa]s?\s+por\s+ambas\s+partes|signed\s+by\s+both\s+parties|entr[óo]\s+en\s+vigor\s+el\s+\d)/i;
+const NEGADO = /\b(?:no|sin|a[úu]n no|todav[íi]a no|not)\s+(?:est[áa]\s+|fue\s+|ha sido\s+)?$/i;
+const VERSION = /\bv(\d+(?:\.\d+)?)\b/gi;
+
+/** REQ-11302: «Estado del convenio: firmado v4.1 (9 dic 2026)» manda; si no, la sección 8 con «firmado por ambas partes». */
+export function leerConvenio(md: string, legal?: Seccion): Convenio {
+  const explicito = /^\s*[-*]?\s*\**\s*estado del (?:convenio|acuerdo)\**\s*:\s*\**\s*(firmado|en negociaci[óo]n)([^\n]*)$/im.exec(md);
+  if (explicito) {
+    const resto = limpiar(explicito[2]);
+    if (/^firmado/i.test(explicito[1])) return { estado: "firmado", ...datosFirma(resto) };
+    const v = [...resto.matchAll(VERSION)].pop();
+    return { estado: "negociacion", ...(v && { version: `v${v[1]}` }) };
+  }
+  const items = legal ? elementos(legal.texto).map(limpiar) : [];
+  for (const x of items) {
+    const m = AMBAS.exec(x);
+    if (m && !NEGADO.test(x.slice(0, m.index))) return { estado: "firmado", ...datosFirma(x) };
+  }
+  // En negociación: la versión más alta que cita la sección 8 (la última que se mandó o se recibió).
+  const vs = items.flatMap((x) => [...x.matchAll(VERSION)].map((v) => v[1])).sort((a, b) => Number(b) - Number(a) || b.localeCompare(a));
+  return { estado: "negociacion", ...(vs[0] && { version: `v${vs[0]}` }) };
+}
+
+function datosFirma(x: string): { version?: string; fecha?: string } {
+  const v = [...x.matchAll(VERSION)][0];
+  const f = VIGOR.exec(x) ?? FECHA.exec(x);
+  return { ...(v && { version: `v${v[1]}` }), ...(f && { fecha: f[1] }) };
+}
+
+/** REQ-11302: palabras de la función (lo que va antes de «:») → proceso. */
+const FUNCION: [Proceso, RegExp][] = [
+  ["reservas", /reserva|booking|operaci[oó]n|operations/],
+  ["cambios", /reclam|cancel|cambio|posventa|modific|complaint/],
+  ["pagos", /administraci|liquidaci|factur|finanz|pago|cobro|billing|contab|accounts?\b/],
+  ["seguimiento", /comercial|direcci|director|firma|acuerdo|convenio|ventas|sales|gerente|manager|seguimiento/],
+];
+const vacio = (): Record<Proceso, string[]> => ({ seguimiento: [], reservas: [], cambios: [], pagos: [] });
+
+/**
+ * REQ-11302: canales autorizados. Si el expediente trae un bloque «Canales autorizados» (encabezado ##/###/####), solo vale
+ * ese («- Reservas: a@x (convenio v4.1, cláusula 3)»). Si no, la sección 2 «Contactos por función»: cada renglón
+ * «Función: nombre, correo» autoriza sus correos para los procesos de su función; «Sustituye a <Nombre> como contacto de
+ * <proceso>» quita al anterior de ese proceso. Un correo incompleto («booking@») no cuenta.
+ */
+export function leerCanales(md: string, contactos?: Seccion): Pick<Expediente, "canales" | "origenCanales" | "conocidos"> {
+  const bloque = /^#{2,4}\s+[^\n]*canales autorizados[^\n]*\n([\s\S]*?)(?=^#{1,4}\s|(?![\s\S]))/im.exec(md);
+  const renglones = bloque ? elementos(bloque[1]).map(limpiar) : contactos ? elementos(contactos.texto).map(limpiar) : [];
+  const canales = vacio();
+  const conocidos = new Set<string>();
+  const quitar: [string, Proceso][] = [];
+  for (const r of renglones) {
+    const correos = (r.match(CORREO) ?? []).map((c) => c.toLowerCase().replace(/\.$/, ""));
+    if (!correos.length || !r.includes(":")) { for (const c of correos) conocidos.add(c); continue; }
+    const etiqueta = quitarAcentos(r.slice(0, r.indexOf(":")));
+    const procesos = FUNCION.filter(([, re]) => re.test(etiqueta)).map(([p]) => p);
+    for (const c of correos) { conocidos.add(c); for (const p of procesos) if (!canales[p].includes(c)) canales[p].push(c); }
+    for (const s of quitarAcentos(r).matchAll(/sustituye a ([a-z0-9.\- ]+?) como contacto de (\w+)/g)) {
+      const p = FUNCION.find(([, re]) => re.test(s[2]))?.[0];
+      if (p) quitar.push([s[1].trim(), p]);
+    }
+  }
+  for (const [nombre, p] of quitar) {
+    const suyos = renglones.filter((r) => quitarAcentos(r).includes(nombre)).flatMap((r) => (r.match(CORREO) ?? []).map((c) => c.toLowerCase()));
+    const nuevo = renglones.find((r) => /sustituye a/i.test(r) && quitarAcentos(r).includes(nombre))?.match(CORREO)?.map((c) => c.toLowerCase()) ?? [];
+    canales[p] = canales[p].filter((c) => !suyos.includes(c) || nuevo.includes(c));
+  }
+  const hay = PROCESOS.some((p) => canales[p].length);
+  return { canales, origenCanales: hay ? (bloque ? "explicito" : "contactos") : "ninguno", conocidos: [...conocidos] };
+}
+
+/** REQ-11302: procesos que sus términos dejan solo al portal o a la API (renglón «Cancelaciones: solo por el portal o por API»). */
+export function soloPortal(md: string): Proceso[] {
+  const items = elementos(String(md ?? "").replace(/^#.*$/gm, "")).map((x) => quitarAcentos(limpiar(x)));
+  const dice = (tema: RegExp) => items.some((x) => tema.test(x) && /^[^.]{0,60}\bsolo (?:por|en|a traves de) (?:el |la )?(?:portal|api)\b/.test(x));
+  const out: Proceso[] = [];
+  if (dice(/^(?:cancelacion(?:es)?|cambios)\b/)) out.push("cambios");
+  if (dice(/^reservas?\b/)) out.push("reservas");
+  return out;
+}
+
+/** REQ-11302: los dos primeros renglones de su política de cancelación y cambios (sección 4 o renglones «Cancelaciones: …»). */
+function resumenTyc(e: Expediente): string | undefined {
+  const s = e.secciones.find((x) => /cancelaci/.test(quitarAcentos(x.titulo)));
+  const items = s ? elementos(s.texto).map(limpiar) : e.secciones.flatMap((x) => elementos(x.texto)).map(limpiar).filter((x) => /^(?:cancelaci|cambios\s*:)/i.test(x));
+  return items.length ? corto(items.slice(0, 2).map((x) => corto(x, 160)).join(" "), 320) : undefined;
 }
 
 /** REQ-11296: ¿parece un expediente? (título y al menos una sección). La ruta admin rechaza lo que no lo sea. */

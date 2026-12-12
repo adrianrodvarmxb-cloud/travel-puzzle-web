@@ -8,6 +8,8 @@ import { avisoParaAprobar, buscarPorCodigo, codigoBorrador, leerComandoBorrador 
 import { revisarSeguimiento } from "./lib/metodo-seguimiento"; // REQ-11251
 import type { Anotar } from "./expediente"; // REQ-11296
 import { encadenar } from "./lib/hilo"; // REQ-11291
+import { canalAutorizado, procesoDeTipo } from "./lib/canales"; // REQ-11302
+import type { Expediente } from "./lib/expediente"; // REQ-11302
 
 export interface DepsBorradores {
   repo: BorradoresRepo;
@@ -27,16 +29,18 @@ export interface DepsBorradores {
   anotar?: Anotar;
   /** REQ-11291: guarda la cadena del hilo del proveedor tras enviar (su último Message-ID es el real). Opcional (DIP). */
   guardarHilo?: (proveedorId: string, hilo: string, ahora: string) => Promise<void>;
+  /** REQ-11302: el expediente del proveedor (R2) para revisar los canales autorizados antes del «sí». Sin esto, bloquea. */
+  expediente?: (proveedorId: string) => Promise<Expediente | null | "error">;
 }
 
 /** REQ-10693: deja el correo como borrador programado y le avisa al PO con el enlace. Nunca envía. */
-export async function dejarBorrador(c: Correo, p: { proveedorId: string; proveedor: string; tipo: string; enviarEn: string; zonaHoraria?: string; aprobacion?: { contexto: string; idioma: string } }, deps: DepsBorradores): Promise<{ id: string; enlace: string; enviarEn: string }> {
+export async function dejarBorrador(c: Correo, p: { proveedorId: string; proveedor: string; tipo: string; enviarEn: string; zonaHoraria?: string; aprobacion?: { contexto: string; idioma: string; bloqueos?: string[] /* REQ-11302 */ } }, deps: DepsBorradores): Promise<{ id: string; enlace: string; enviarEn: string }> {
   const id = (deps.nuevoId ?? (() => crypto.randomUUID()))();
   const b = await deps.repo.crear({ id, proveedorId: p.proveedorId, tipo: p.tipo, para: c.to, cc: c.cc, asunto: c.subject, texto: c.text, inReplyTo: c.inReplyTo ?? null, enviarEn: p.enviarEn }, deps.hoy);
   const enlace = enlaceBorrador(deps.siteUrl, b.id);
   // REQ-11156: en modo «whatsapp» Adri recibe el correo completo con lo que Mila revisó y lo aprueba con «sí B-…».
   const aviso = deps.modo === "whatsapp" && p.aprobacion
-    ? { asunto: `Aprobar seguimiento a ${p.proveedor} (${codigoBorrador(b.id)})`, texto: avisoParaAprobar({ borrador: b, proveedor: p.proveedor, idioma: p.aprobacion.idioma, contexto: p.aprobacion.contexto, enlace, bloqueos: revisarSeguimiento(b.texto) }) }
+    ? { asunto: `Aprobar seguimiento a ${p.proveedor} (${codigoBorrador(b.id)})`, texto: avisoParaAprobar({ borrador: b, proveedor: p.proveedor, idioma: p.aprobacion.idioma, contexto: p.aprobacion.contexto, enlace, bloqueos: [...revisarSeguimiento(b.texto), ...(p.aprobacion.bloqueos ?? [])] /* REQ-11251, REQ-11302 */ }) }
     : avisoInterno(b, p.proveedor, enlace, p.zonaHoraria, deps.modo ?? "auto");
   await deps.avisarPO?.(aviso.asunto, aviso.texto).catch((e) => deps.log?.(`[borradores] aviso al PO: ${(e as Error).message}`));
   return { id: b.id, enlace, enviarEn: b.enviarEn };
@@ -98,7 +102,10 @@ export async function aprobarPorWhatsApp(texto: string, deps: DepsBorradores, re
     return r.ok ? { ok: true, respuesta: `Listo, ${cmd.codigo} no se manda.` } : { ok: false, respuesta: `No pude cancelarlo: ${r.motivo}.` };
   }
   // REQ-11251: lo que rompe el método no sale ni con el «sí» (Adri lo edita en el panel primero).
-  const bloqueos = revisarSeguimiento(b.texto);
+  // REQ-11302: tampoco sale si algún destinatario no es canal autorizado para su proceso según el expediente.
+  const exp = deps.expediente ? await deps.expediente(b.proveedorId).catch(() => "error" as const) : null;
+  const canal = canalAutorizado({ expediente: exp, proceso: procesoDeTipo(b.tipo), para: b.para, cc: b.cc });
+  const bloqueos = [...revisarSeguimiento(b.texto), ...(canal.ok ? [] : canal.bloqueos)];
   if (bloqueos.length) return { ok: false, respuesta: `No lo mando: ${bloqueos.join("; ")}. Edítalo en el panel y vuelve a decirme.` };
   const r = await accionDelPO(b.id, { accion: "enviar_ahora" }, deps, "PO (WhatsApp)");
   if (!r.ok) return { ok: false, respuesta: `No pude mandarlo: ${r.motivo}.` };

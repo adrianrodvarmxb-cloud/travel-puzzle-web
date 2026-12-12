@@ -21,6 +21,6 @@ export async function POST(request: Request) {
     const parsed = z.object({ texto: z.string().max(200) }).safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ ok: false, respuesta: 'Datos inválidos' }, { status: 400 });
     const { borradores, enviar, avisarPO, expedientes, guardarHilo } = proveedoresDeps(env); // REQ-11296, REQ-11291
-    const r = await aprobarPorWhatsApp(parsed.data.texto, { repo: borradores, enviar, hoy: new Date().toISOString(), siteUrl: env.SITE_URL ?? '', avisarPO, log: console.log, modo: 'whatsapp', anotar: expedientes?.anotar, guardarHilo }, REMITENTE);
+    const r = await aprobarPorWhatsApp(parsed.data.texto, { repo: borradores, enviar, hoy: new Date().toISOString(), siteUrl: env.SITE_URL ?? '', avisarPO, log: console.log, modo: 'whatsapp', anotar: expedientes?.anotar, guardarHilo, expediente: expedientes?.expediente /* REQ-11302: sin R2, bloquea */ }, REMITENTE);
     return NextResponse.json(r);
 }
