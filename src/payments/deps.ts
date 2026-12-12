@@ -18,6 +18,8 @@ import { componerAfterHeld } from "./lib/after-held";
 import { avisarAlPO } from "@/proveedores/aviso-po";
 import { leerDestinos } from "@/proveedores/lib/destinos-po";
 import { avisarPORetencion } from "./held-po";
+import { voucherCobroPO } from "@/tangol/lib/voucher-po";
+import { reservaVivaConProveedor, type ReservaOcto, type SolicitudProveedor } from "./lib/hold-confirmada";
 
 const env = () => process.env as Record<string, string | undefined>;
 
@@ -114,6 +116,9 @@ export function webhookDeps(): WebhookDeps {
   };
 }
 
+/** REQ-11345: el mismo aviso al PO (WhatsApp y correo) para otros dominios, sin variable nueva. */
+export const avisarPODesdeEnv = (asunto: string, texto: string) => heldPODeps(env()).avisar(asunto, texto);
+
 /** REQ-11252: mismos canales que el aviso al PO de proveedores (REQ-11234), sin variable nueva (tope de 128). */
 function heldPODeps(e: Record<string, string | undefined>) {
   const m = mailer();
@@ -204,11 +209,18 @@ export function settleDeps(): SettleDeps {
     setRequestStatus,
     sendCustomer: m.send,
     sendTeam: m.team,
+    // REQ-11346: al cobrar con OK del PO un caso de Tangol ya confirmado, el cliente recibe el voucher (no el correo genérico).
+    async voucherCliente(ref, centavos) {
+      const r = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, kind: true, date: true, optionId: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, hotel: true, comments: true, language: true, notes: true, tripTitle: true, firstName: true, time: true } });
+      if (!r) return null;
+      return voucherCobroPO({ solicitud: { ...r, time: r.time ?? "" }, reservas: await reservasOcto(r.id), centavos,
+        marca: { logoUrl: `${site}/brand/logo-tp-oscuro.png`, siteUrl: site, ...(e.WHATSAPP_NUMBER ? { whatsapp: e.WHATSAPP_NUMBER } : {}) } });
+    },
   };
 }
 
 /**
- * REQ-3484: barrido de retenciones (aviso del día 5 y liberación al vencer).
+ * REQ-3484: barrido de retenciones (aviso del día 5 y liberación al vencer). REQ-11344: no libera si el proveedor ya confirmó.
  * La marca de «aviso enviado» reutiliza la tabla de marcas de correos (refNumber = id del pago, kind = hold_day5):
  * evita una migración; no choca con las reservas de FREETOUR porque los ids de pago son distintos.
  */
@@ -238,7 +250,30 @@ export function sweepDeps(): SweepDeps {
     },
     cancel: base.cancel, markReleased: base.markReleased, setRequestStatus: base.setRequestStatus,
     sendCustomer: base.sendCustomer, sendTeam: base.sendTeam,
+    // REQ-11344: ¿la reserva ya está viva con el proveedor? Si la consulta falla, el barrido no libera (reintenta).
+    confirmadaConProveedor: async (h) => reservaVivaConProveedor(await reservasOcto(h.request.id), await solicitudesProveedor(h.request.ref)),
+    // REQ-11344: aviso urgente por el mismo canal que REQ-11252 (WhatsApp y correo del PO), sin variable nueva.
+    avisarPO: heldPODeps(env()).avisar,
   };
+}
+
+type RawPrisma = { $queryRawUnsafe<T>(q: string, ...v: unknown[]): Promise<T> };
+
+/** REQ-11344: reservas por API (Tangol, Big Bus) de la solicitud. */
+async function reservasOcto(requestId: string): Promise<ReservaOcto[]> {
+  return (getPrisma() as unknown as RawPrisma).$queryRawUnsafe<ReservaOcto[]>(
+    'SELECT "provider", "status", "supplierReference" FROM "OctoBooking" WHERE "requestId" = ?', requestId);
+}
+
+/** REQ-11344: solicitudes de reserva al proveedor sin API (migración 0041). Sin la tabla, no hay ninguna. */
+async function solicitudesProveedor(ref: string): Promise<SolicitudProveedor[]> {
+  try {
+    return await (getPrisma() as unknown as RawPrisma).$queryRawUnsafe<SolicitudProveedor[]>(
+      'SELECT s."estado" AS "estado", s."confirmacionProveedor" AS "confirmacionProveedor", p."nombre" AS "proveedor" FROM "ReservaSolicitud" s LEFT JOIN "Proveedor" p ON p."id" = s."proveedorId" WHERE s."ref" = ?', ref);
+  } catch (e) {
+    if (/no such table/i.test((e as Error).message)) return [];
+    throw e;
+  }
 }
 
 /**
