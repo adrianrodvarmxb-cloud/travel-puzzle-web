@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 12 dic 2026, 04:20 UTC (11 dic 22:20 CDMX): constructora (Fable). **REQ-11163 (ola 10):** OK visual del PO («Sí, fusionar y encender»): `CART_ADD_ENABLED` pasa de "preview" a "true"; «Agregar a mi viaje» y «Tu viaje por día» en producción. Regreso: "preview".
+
 Actualizado: 11 dic 2026, 23:20 CDMX: frente #1155 «Mila lee Gmail de proveedores». **REQ-11295:** Mila lee en Gmail (travelpuzzlemexico@gmail.com) los hilos con proveedores de adrianrodvar@, claulet@ y comercial@ y los guarda en `ProveedorMensaje` como si hubieran llegado a comercial@ (marca «[gmail]»), con sus documentos en cPanel. **REQ-11299:** la lectura corre en GitHub Actions (`gmail-proveedores.yml`), no en el Worker, porque el Worker ya tiene las 128 variables que permite Cloudflare; apagada hasta que el PO cargue `GMAIL_TP_OAUTH` en GitHub → Settings → Secrets and variables → Actions (guía `docs/runbook/gmail-mila.md`).
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
