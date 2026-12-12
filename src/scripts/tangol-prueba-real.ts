@@ -18,6 +18,25 @@ if (CONFIRMAR !== "SI") { console.error("Sin CONFIRMAR=SI no se reserva en real.
 
 async function main(): Promise<never> {
   const api = createTangolApi({ config: { gatewayUrl: GATEWAY_URL!, secret: GATEWAY_SECRET! }, fetch });
+  const consultar = async (referencia: string): Promise<Awaited<ReturnType<typeof api.makeBooking>>> => {
+    const d = await api.getBookingDetails({ bookingReference: referencia }).catch((e: unknown) => { console.log(`GetBookingDetails: error (${e instanceof Error ? e.message : "?"})`); return null; });
+    console.log(`GetBookingDetails ${referencia}: ${d ? `${d.status} · confirmación ${d.bookingConfirmation ?? "-"} · fecha ${d.travelDate ?? "-"} · total ${d.total ?? "?"} ${d.currency ?? ""}` : "sin respuesta"}`);
+    const confirmada = d?.status === "confirmed" && !!d.bookingConfirmation;
+    return { outcome: confirmada ? "confirmed" : d?.status === "canceled" ? "rejected" : "doubtful", bookingReference: referencia, bookingConfirmation: d?.bookingConfirmation ?? null, currency: d?.currency ?? null, totalRackAmount: d?.total ?? null, modoTest: confirmada ? false : null, tours: [], error: confirmada ? null : { code: null, message: d ? `estado ${d.status}` : "sin respuesta de GetBookingDetails" } };
+  };
+  // REQ-11316: solo consultar y cancelar una referencia previa (argv 4), sin reservar.
+  const soloRef = process.argv[4];
+  if (soloRef) {
+    const make = await consultar(soloRef);
+    let cancel = null;
+    if (make.outcome === "confirmed" && make.bookingConfirmation) {
+      cancel = await api.cancelBooking({ bookingReference: soloRef, bookingConfirmation: make.bookingConfirmation, currency: "USD", modoTest: false, comments: "Prueba de integración de Travel Puzzle" }).catch(() => null);
+      if (cancel) console.log(`CancelBooking: ${cancel.outcome} · monto de cancelación ${cancel.totalCancelAmount ?? "?"} ${cancel.currency ?? ""}${cancel.error ? ` · error ${cancel.error.code ?? ""} ${cancel.error.message ?? ""}` : ""}`);
+    }
+    const v = veredictoPruebaReal(make, cancel);
+    console.log(`${v.codigo === 0 ? "[VERDE]" : "[ROJO]"} ${v.texto}`);
+    process.exit(v.codigo === 1 && make.outcome !== "confirmed" ? 0 : v.codigo);
+  }
   const now = new Date();
   const rates = await api.getTourRates(tangolRatesRequest({ TANGOL_LANGUAGE_CODE: process.env.TANGOL_LANGUAGE_CODE, TANGOL_CURRENCY_CODE: process.env.TANGOL_CURRENCY_CODE }, tourId));
   const cal = tangolCalendar(rates, { today: now.toISOString().slice(0, 10), now, months: 6 });
@@ -35,7 +54,15 @@ async function main(): Promise<never> {
   const ref = `TP-PR-${now.toISOString().replace(/\D/g, "").slice(0, 14)}`;
   const input = await conDatosDeTarifas(entradaPruebaReal({ tourId, optionCode: option.code, optionName: op?.description ?? undefined, date, ref, now }), api, now);
   console.log(`Reservando EN REAL ${ref} (modoTest=${String(input.modoTest)}, TourId del servicio ${input.tour.tourId}, Type ${input.tour.type})…`);
-  const make = await api.makeBooking(input);
+  // REQ-11316: argv[4] = referencia de una corrida anterior solo para consultar/cancelar (sin reservar de nuevo).
+  let make: Awaited<ReturnType<typeof api.makeBooking>>;
+  try {
+    make = await api.makeBooking(input);
+  } catch (e) {
+    // REQ-11316: si la pasarela o Tangol fallan a medias (p. ej. error SQL del lado de Tangol), se consulta antes de dar por no reservada.
+    console.log(`MakeBooking: error (${e instanceof Error ? e.message : "?"}). Consultando GetBookingDetails de ${ref}…`);
+    make = await consultar(ref);
+  }
   console.log(`MakeBooking: ${make.outcome} · confirmación ${make.bookingConfirmation ?? "-"} · ModoTest=${String(make.modoTest)} · total ${make.totalRackAmount ?? "?"} ${make.currency ?? ""}${make.error ? ` · error ${make.error.code ?? ""} ${make.error.message ?? ""}` : ""}`);
 
   let cancel = null;

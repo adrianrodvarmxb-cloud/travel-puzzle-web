@@ -12,6 +12,10 @@ on:
         description: Días mínimos de anticipación de la fecha (debe superar la ventana de cancelación sin cargo).
         required: false
         default: "20"
+      referencia:
+        description: Solo consultar y cancelar una referencia anterior (TP-PR-…), sin reservar. Vacío = reservar.
+        required: false
+        default: ""
       confirmar:
         description: Escribe SI para reservar EN REAL (se cancela en la misma corrida).
         required: true
@@ -45,8 +49,10 @@ jobs:
           TOUR: ${{ inputs.tour }}
           DESDE: ${{ inputs.desde }}
           CONFIRMAR: ${{ inputs.confirmar }}
+          REFERENCIA: ${{ inputs.referencia }}
         run: |
+          [[ -z "$REFERENCIA" || "$REFERENCIA" =~ ^TP-PR-[0-9]{14}$ ]] || { echo "::error::referencia inválida"; exit 1; }
           [[ "$TOUR" =~ ^[0-9]+$ ]] || { echo "::error::tour no es un número"; exit 1; }
           [[ "$DESDE" =~ ^[0-9]{1,3}$ ]] || { echo "::error::desde debe ser un número de días"; exit 1; }
           [[ "$CONFIRMAR" == "SI" ]] || { echo "::error::Escribe SI en confirmar para reservar en real."; exit 1; }
-          npx tsx src/scripts/tangol-prueba-real.ts "$TOUR" "$DESDE"
+          npx tsx src/scripts/tangol-prueba-real.ts "$TOUR" "$DESDE" "$REFERENCIA"
