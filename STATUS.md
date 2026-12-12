@@ -2151,6 +2151,7 @@ Actualizado: 11 dic 2026, 22:05 UTC (16:05 CDMX): hilo «Poner a Mila a reservar
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11252 | Aviso al PO por cada tarjeta retenida con los datos para pedir la reserva al proveedor | NUEVO (PO 11-12) | `src/payments/lib/held-po.ts`, `src/payments/held-po.ts`, `src/payments/service.ts`, `src/payments/deps.ts` | `src/payments/lib/held-po.test.ts`, `src/payments/held-po.test.ts`, `src/payments/service.test.ts` | CUMPLIDO en código |
+| REQ-11342 | Aviso al PO por WhatsApp de cada venta, cobro, liberación, cancelación y reembolso (además del correo) | NUEVO (PO 12-12) | `src/notifications/lib/whatsapp-po.ts`, `src/notifications/whatsapp-po.ts`, `src/payments/deps.ts`, `src/octo/deps.ts`, `src/agente/gestion-deps.ts`, `src/agente/devolucion-deps.ts` | `src/notifications/whatsapp-po.test.ts` | CUMPLIDO en código |
 
 Actualizado: 11 dic 2026, 22:45 UTC (16:45 CDMX): frente #1113 «Reserva bajo solicitud con proveedores sin API» (REQ-11153). **PR 3 del plan (+ estados del 4, sin dinero), depende de #1117:** solicitud tras la retención (borrador para el «sí B-…» en las 3 primeras, directo después), página del proveedor con enlace firmado de un solo uso, recordatorios y vencimiento en el cron de retenciones, y lectura de la respuesta por correo (nunca confirma). Todo apagado: `reservaModo`='apagado' en los 8 proveedores; no cobra ni libera (gates C y D sin firmar; TODO PR 4 conecta settleHold). Sin variables nuevas.
 
