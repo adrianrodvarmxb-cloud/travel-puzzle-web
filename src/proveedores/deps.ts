@@ -1,4 +1,5 @@
 // I/O · arma las dependencias reales (D1, Resend y cPanel) desde el entorno. Solo lo usan las rutas.
+import { MILA_CORREO, MILA_REMITENTE } from "../notifications/lib/remitente-mila"; // REQ-11284
 import { getPrisma } from "@/lib/prisma";
 import { sendEmail } from "@/notifications/resend";
 import { createProveedoresRepo, dbDePrisma, guardarHiloProveedor } from "./repository";
@@ -27,7 +28,7 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   const enviar = async (c: Correo) => {
     // REQ-11291: Message-ID propio (antes `<id@resend.dev>`, que no era el real) y References con la cadena del hilo.
     const { messageId, headers } = encabezadosEnvio(c);
-    await sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: c.from, to: c.to[0], subject: c.subject, text: c.text, html: "", cc: c.cc, replyTo: "comercial@travelpuzzle.com.mx", idempotencyKey: c.idempotencyKey, headers });
+    await sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: MILA_REMITENTE /* REQ-11284: siempre comercial@, aunque el llamador pase otro */, to: c.to[0], subject: c.subject, text: c.text, html: "", cc: c.cc, replyTo: MILA_CORREO, idempotencyKey: c.idempotencyKey, headers });
     return messageId;
   };
   const subir = (ruta: string, contenido: Uint8Array, tipo: string) =>
