@@ -2092,3 +2092,28 @@ Actualizado: 11 dic 2026, 22:05 UTC (16:05 CDMX): hilo «Poner a Mila a reservar
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11252 | Aviso al PO por cada tarjeta retenida con los datos para pedir la reserva al proveedor | NUEVO (PO 11-12) | `src/payments/lib/held-po.ts`, `src/payments/held-po.ts`, `src/payments/service.ts`, `src/payments/deps.ts` | `src/payments/lib/held-po.test.ts`, `src/payments/held-po.test.ts`, `src/payments/service.test.ts` | CUMPLIDO en código |
+
+Actualizado: 11 dic 2026, 22:45 UTC (16:45 CDMX): frente #1113 «Reserva bajo solicitud con proveedores sin API» (REQ-11153). **PR 3 del plan (+ estados del 4, sin dinero), depende de #1117:** solicitud tras la retención (borrador para el «sí B-…» en las 3 primeras, directo después), página del proveedor con enlace firmado de un solo uso, recordatorios y vencimiento en el cron de retenciones, y lectura de la respuesta por correo (nunca confirma). Todo apagado: `reservaModo`='apagado' en los 8 proveedores; no cobra ni libera (gates C y D sin firmar; TODO PR 4 conecta settleHold). Sin variables nuevas.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11263 | Solicitar la reserva tras «held» (gate B) junto al gancho de Tangol | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/solicitar.ts`, `deps.ts`, `repo.ts`, `lib/viaje.ts`, `src/payments/lib/after-held.ts` | `solicitar.test.ts`, `lib/viaje.test.ts`, `src/payments/lib/after-held.test.ts` | EN CURSO (apagado por proveedor) |
+| REQ-11264 | Página del proveedor: «Confirmo» / «No hay lugar», un solo uso, aviso al PO | NUEVO (parte de REQ-11153) | `src/app/api/reservas-proveedor/[token]/route.ts`, `src/reservas-proveedor/responder.ts`, `lib/pagina.ts` | `responder.test.ts`, `lib/pagina.test.ts` | EN CURSO (sin cobro: PR 4) |
+| REQ-11265 | Recordatorios (mitad y 2 h antes; el último escala) y vencimiento en el cron | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/barrido.ts`, `lib/avisos.ts`, `src/app/api/cron/retenciones/route.ts` | `barrido.test.ts`, `lib/avisos.test.ts` | EN CURSO (sin liberar: PR 4) |
+| REQ-11266 | Respuesta por correo: rechazo → 'rechazada'; lo demás → 'revision' | NUEVO (parte de REQ-11153) | `src/proveedores/entrante.ts`, `src/reservas-proveedor/responder.ts` | `src/proveedores/entrante-reserva.test.ts`, `responder.test.ts` | EN CURSO |
+| REQ-11267 | Borrador aprobado → 'enviada' y suma aprobación previa (gate B) | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/barrido.ts`, `repo.ts` | `barrido.test.ts` | EN CURSO |
+
+Actualizado: 11 dic 2026, 22:20 UTC (16:20 CDMX): frente #1113 «Reserva bajo solicitud con proveedores sin API» (REQ-11153, gates A y B firmados). **PR 1+2 del plan:** migración 0041 (sin aplicar) con la config de reserva en `Proveedor` y la tabla `ReservaSolicitud`, y el dominio puro `src/reservas-proveedor/lib/` (config, plazo, solicitud, token, estado, respuesta, aprobación y config inicial). Sin efecto en producción: nada se engancha al webhook ni al cron; todos los proveedores nacen con `reservaModo`='apagado' y sin cobro automático (gate C sin firmar).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11253 | Config de reserva por proveedor (Zod) + migración 0041 | NUEVO (parte de REQ-11153) | `migrations/0041_reserva_solicitud.sql`, `src/reservas-proveedor/lib/config.ts` | `src/reservas-proveedor/migration-0041.test.ts`, `lib/config.test.ts` | EN CURSO (migración sin aplicar) |
+| REQ-11254 | Corte del plazo y recordatorios | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/plazo.ts` | `lib/plazo.test.ts` | EN CURSO (sin enganchar) |
+| REQ-11255 | Correo de solicitud al proveedor (es/en, sin montos) | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/solicitud.ts` | `lib/solicitud.test.ts` | EN CURSO (no se manda) |
+| REQ-11256 | Enlace firmado de un solo uso | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/token.ts` | `lib/token.test.ts` | EN CURSO (sin ruta) |
+| REQ-11257 | Estados y validación de «Confirmo» | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/estado.ts` | `lib/estado.test.ts` | EN CURSO |
+| REQ-11258 | Clasificar la respuesta por correo (nunca confirma) | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/respuesta.ts` | `lib/respuesta.test.ts` | EN CURSO |
+| REQ-11259 | Las 3 primeras con «sí» del PO | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/aprobacion.ts` | `lib/aprobacion.test.ts` | EN CURSO |
+| REQ-11260 | Config inicial de 8 proveedores, apagada | NUEVO (parte de REQ-11153) | `src/reservas-proveedor/lib/config-inicial.ts` | `lib/config-inicial.test.ts` | EN CURSO (sin cargar en D1) |
+| REQ-11290 | La solicitud sale como Adri escribe a cada proveedor (saludo, tú/usted, idioma, copias, firma del método y bloqueo de revisarSeguimiento) | NUEVO (parte de REQ-11153; aplica REQ-11251) | `migrations/0041_reserva_solicitud.sql`, `src/reservas-proveedor/lib/config.ts`, `lib/config-inicial.ts`, `lib/solicitud.ts` | `src/reservas-proveedor/migration-0041.test.ts`, `lib/config.test.ts`, `lib/config-inicial.test.ts`, `lib/solicitud.test.ts` | EN CURSO (migración sin aplicar; nada se manda) |
+| REQ-11303 | Config de reserva solo con fuente (convenio firmado > correo acordado > términos), canal autorizado y términos de cancelación, cambios y pago | NUEVO (regla del PO 11-12-2026 18:15; parte de REQ-11153; REQ-10709) | `migrations/0041_reserva_solicitud.sql`, `src/reservas-proveedor/lib/config.ts`, `lib/config-inicial.ts` | `src/reservas-proveedor/migration-0041.test.ts`, `lib/config.test.ts`, `lib/config-inicial.test.ts` | EN CURSO (migración sin aplicar; nada se manda) |
