@@ -6,7 +6,8 @@ import { createTangolApi } from "@/tangol/api";
 import { tangolRatesRequest } from "@/tangol/lib/rates-request";
 import { tangolCalendar, tangolDateOptions } from "@/booking/lib/tangol-steps";
 import { primerDiaOfrecido } from "@/tangol/lib/matriz-g6";
-import { entradaPruebaReal, reservaDesdeConsulta, veredictoPruebaReal } from "@/tangol/lib/prueba-real";
+import { debeMarcarCancelada, entradaPruebaReal, reservaDesdeConsulta, sqlMarcarCanceladaPruebaReal, veredictoPruebaReal } from "@/tangol/lib/prueba-real";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { conDatosDeTarifas } from "@/tangol/booking-deps";
 
 const tourId = Number(process.argv[2]);
@@ -23,8 +24,10 @@ async function main(): Promise<never> {
   const api = createTangolApi({ config: { gatewayUrl: GATEWAY_URL!, secret: GATEWAY_SECRET! }, fetch });
   // REQ-11337: con CONFIRMACION (OX…) se consulta y cancela por el número de Tangol; por folio solo, Tangol responde «unknown».
   const confirmacion = /^[A-Z0-9]{3,20}$/.test(process.env.CONFIRMACION ?? "") ? process.env.CONFIRMACION! : null;
+  let estadoConsultado: "confirmed" | "canceled" | "unknown" | null = null;
   const consultar = async (referencia: string): Promise<Awaited<ReturnType<typeof api.makeBooking>>> => {
     const d = await api.getBookingDetails({ bookingReference: referencia, ...(confirmacion ? { bookingConfirmation: confirmacion } : {}) }).catch((e: unknown) => { console.log(`GetBookingDetails: error (${e instanceof Error ? e.message : "?"})`); return null; });
+    estadoConsultado = d?.status ?? null;
     console.log(`GetBookingDetails ${referencia}: ${d ? `${d.status} · confirmación ${d.bookingConfirmation ?? "-"} · fecha ${d.travelDate ?? "-"} · total ${d.total ?? "?"} ${d.currency ?? ""}` : "sin respuesta"}`);
     return reservaDesdeConsulta(referencia, d, confirmacion);
   };
@@ -39,6 +42,19 @@ async function main(): Promise<never> {
     }
     const v = veredictoPruebaReal(make, cancel);
     console.log(`${v.codigo === 0 ? "[VERDE]" : "[ROJO]"} ${v.texto}`);
+    // REQ-11417 (INC-036): cancelada en Tangol → la fila de la base del sitio también debe quedar CANCELLED (como REQ-11343).
+    // El workflow ejecuta este SQL en D1 con wrangler; aquí solo se escribe el archivo.
+    if (debeMarcarCancelada(cancel, estadoConsultado)) {
+      const sql = sqlMarcarCanceladaPruebaReal({ referencia: soloRef, confirmacion });
+      if (sql) {
+        mkdirSync("tmp/prueba-real", { recursive: true });
+        writeFileSync("tmp/prueba-real/marcar-cancelada.sql", `${sql.update}\n`);
+        writeFileSync("tmp/prueba-real/verificar.sql", `${sql.verificar}\n`);
+        console.log(`Base del sitio: se dejará CANCELLED la reserva de ${soloRef}${confirmacion ? ` / ${confirmacion}` : ""} si existe en OctoBooking (paso siguiente del workflow).`);
+      } else {
+        console.log(`::warning::Base del sitio: ${soloRef} no tiene formato de folio; NO se marcó CANCELLED. Revísalo a mano.`);
+      }
+    }
     process.exit(v.codigo === 1 && make.outcome !== "confirmed" ? 0 : v.codigo);
   }
   const now = new Date();
