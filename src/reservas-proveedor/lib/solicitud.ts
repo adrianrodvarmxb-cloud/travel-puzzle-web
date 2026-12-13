@@ -165,7 +165,7 @@ export function armarSolicitud(p: { config: ConfigReserva; datos: DatosSolicitud
   const base = armarCorreo({ para, asunto, cuerpo, idioma: c.idioma, inReplyTo: p.inReplyTo, firma });
   if (!base) return null;
   const copias = [...base.cc, ...cc.filter((x) => !base.cc.includes(x))];
-  return { correo: { ...base, cc: copias, idempotencyKey: `reserva-${folio}-${c.proveedorId}${p.cambioDesde ? ` }, faltantes, comentariosOmitidos: !!com && !comentarios }; // REQ-11349: otra llave en un cambio de fecha
+  return { correo: { ...base, cc: copias, idempotencyKey: `reserva-${folio}-${c.proveedorId}${p.cambioDesde ? `-cambio-${d.fecha}` : ""}` }, faltantes, comentariosOmitidos: !!com && !comentarios }; // REQ-11349: otra llave en un cambio de fecha
 }
 
 // REQ-11370: «Adultos: 2», «Menores: 1 (edades: 7)», «Infantes: 1»; sin desglose, nada (el total ya va en «Personas»).
