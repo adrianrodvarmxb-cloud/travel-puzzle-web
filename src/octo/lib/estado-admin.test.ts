@@ -7,7 +7,7 @@ describe('estadoReservaApi (panel de solicitudes)', () => {
   });
   it('REQ-11329: Tangol confirmada muestra el número de Tangol y que es real', () => {
     const v = estadoReservaApi({ provider: 'tangol', status: 'CONFIRMED', supplierReference: 'OX2517', delivery: '{"modoTest":false}' });
-    expect(v).toEqual({ proveedor: 'Tangol', texto: 'Confirmada', tono: 'ok', numero: 'OX2517', prueba: false });
+    expect(v).toEqual({ proveedor: 'Tangol', texto: 'Confirmada', tono: 'ok', numero: 'OX2517', prueba: false, cancelable: true });
   });
   it('REQ-11329: reserva en ModoTest se marca como prueba', () => {
     expect(estadoReservaApi({ provider: 'tangol', status: 'CONFIRMED', supplierReference: 'OX1', delivery: '{"modoTest":true}' })?.prueba).toBe(true);
@@ -23,7 +23,7 @@ describe('estadoReservaApi (panel de solicitudes)', () => {
     expect(estadoReservaApi({ provider: 'bigbus-octo', status: 'CANCELLED', supplierReference: 'BB1', delivery: null })).toMatchObject({ tono: 'neutro', numero: 'BB1' });
   });
   it('REQ-11329: estado desconocido o delivery roto no tumban el panel', () => {
-    expect(estadoReservaApi({ provider: 'otro', status: 'RARO', supplierReference: null, delivery: '{roto' })).toEqual({ proveedor: 'otro', texto: 'RARO', tono: 'neutro', numero: null, prueba: false });
+    expect(estadoReservaApi({ provider: 'otro', status: 'RARO', supplierReference: null, delivery: '{roto' })).toEqual({ proveedor: 'otro', texto: 'RARO', tono: 'neutro', numero: null, prueba: false, cancelable: false });
   });
   it('REQ-11329: se queda la reserva más reciente de cada solicitud', () => {
     const m = ultimaPorSolicitud([
