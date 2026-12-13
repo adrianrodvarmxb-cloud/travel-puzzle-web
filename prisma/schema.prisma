@@ -136,6 +136,7 @@ model Tour {
   @@index([isActive, cityId])
   @@index([isActive, rating])
   @@index([isActive, departuresCheckedAt])
+  @@index([cityId, isActive, reviewsNumber]) // REQ-11394 (migración 0043)
   @@unique([providerId, externalId])
 }
 
@@ -271,6 +272,7 @@ model Review {
   @@index([tourExternalId, addedAt])
   @@index([rate])
   @@index([rate, addedAt]) // REQ-11127
+  @@index([tourExternalId, rate, addedAt]) // REQ-11394 (migración 0043)
 }
 
 // Control de la caché de reseñas por tour.

@@ -64,7 +64,8 @@ describe("REQ-11313: política y aviso solo suman (el §A y el §B siguen en el 
   });
 
   it("REQ-11313: el aviso tiene «Aceptar» y «Solo necesarias», avisa a la analítica y /cookies deja cambiar la elección", () => {
-    const banner = src("src/components/legal/CookiesBanner.tsx");
+    // REQ-11395: la vista del aviso vive en CookiesAviso.tsx (se baja aparte); el aviso completo son los dos archivos.
+    const banner = src("src/components/legal/CookiesBanner.tsx") + src("src/components/legal/CookiesAviso.tsx");
     expect(banner).toContain("elegir('necesarias')");
     expect(banner).toContain("elegir('aceptadas')");
     expect(banner).toContain("EVENTO_CONSENTIMIENTO");
