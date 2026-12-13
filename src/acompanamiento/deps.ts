@@ -15,6 +15,7 @@ import { detalleDeFicha, type DetalleTour } from "./lib/detalle";
 import { zonaDeDestino } from "./lib/zona";
 import { RECORDATORIOS_VIAJE_ON, type ContextoViaje, type TripEmailDeps, type ViajeCandidato } from "./viajes-correos";
 import type { VigilanciaDeps } from "./vigilancia";
+import { avisoMilaPostcompra } from "./aviso-mila";
 import type { AlternativasDeps } from "./alternativas";
 
 type Env = Record<string, string | undefined>;
@@ -91,7 +92,7 @@ export async function contextoDeSolicitud(tripId: string, optionId: string | nul
 
 const REQ_SELECT = {
   id: true, ref: true, tripId: true, tripTitle: true, optionId: true, optionName: true, date: true, endDate: true, time: true, hotel: true,
-  firstName: true, lastName: true, email: true, language: true, consent: true,
+  firstName: true, lastName: true, email: true, language: true, consent: true, phone: true, // REQ-11416
 } as const;
 
 // REQ-11356 REQ-11359
@@ -117,7 +118,7 @@ export function tripEmailDepsFromEnv(e: Env = process.env as Env): TripEmailDeps
         const b = res.get(r.id);
         return {
           id: r.id, ref: r.ref, tripId: r.tripId, tripTitle: r.tripTitle, optionName: r.optionName, date: r.date, endDate: r.endDate, time: r.time, hotel: r.hotel,
-          firstName: r.firstName, lastName: r.lastName, email: r.email, language: r.language, consent: r.consent,
+          firstName: r.firstName, lastName: r.lastName, email: r.email, language: r.language, consent: r.consent, phone: r.phone,
           reserva: b ? { provider: b.provider, status: b.status, supplierReference: b.supplierReference } : null,
         };
       });
@@ -126,6 +127,7 @@ export function tripEmailDepsFromEnv(e: Env = process.env as Env): TripEmailDeps
     sentKinds: m.sentKinds,
     markSent: m.markSent,
     send: mailer(e),
+    ...(avisoMilaPostcompra(e) ? { avisarMila: avisoMilaPostcompra(e)! } : {}), // REQ-11416 (apagado en código)
   };
 }
 

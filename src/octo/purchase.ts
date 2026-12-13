@@ -11,6 +11,8 @@ export { modoPruebaConCobroReal } from "./lib/config";
 import { calendarioDeViaje } from "@/acompanamiento/lib/calendario";
 import { buildCheckoutParams, chargeAmount } from "@/payments/lib/checkout";
 import type { FxRates } from "@/trips/lib/money";
+import { avisoMilaCompra } from "@/acompanamiento/lib/aviso-mila";
+import type { CuerpoAvisoMila } from "@/reservas-proveedor/lib/aviso-cliente";
 
 type Mail = { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] };
 
@@ -90,6 +92,8 @@ export interface PurchaseDeps {
   registrarDevolucion?(requestId: string, nota: string): Promise<unknown>;
   /** REQ-11358: organizador del .ics del boleto (EMAIL_FROM); opcional. */
   organizerEmail?: string;
+  /** REQ-11415: aviso «confirmada» a Mila (WhatsApp) junto al boleto; opcional (AVISOS_MILA_POSTCOMPRA_ON). Nunca debe lanzar. */
+  avisarMila?(c: CuerpoAvisoMila): Promise<unknown>;
 }
 
 export type StartResult =
@@ -221,6 +225,10 @@ export async function onPurchasePaid(requestId: string, d: PurchaseDeps): Promis
     await d
       .sendCustomer({ to: req.email, ...buildTicketEmail(ticket, delivery), ...(cal.adjunto ? { attachments: [cal.adjunto] } : {}) })
       .catch((e) => log(`correo del boleto ${req.ref}`, e));
+    // REQ-11415: folio del sitio (SOL-…), número de Big Bus y teléfono; el boleto (correo) sale siempre.
+    const cuerpo = d.avisarMila ? avisoMilaCompra({ ref: req.ref, telefono: req.phone, idioma: lang, nombre: req.firstName, viaje: req.tripTitle, fecha: req.date,
+      personas: req.adults + req.children + req.infants, confirmacion: confirmed.supplierReference ?? null }) : null;
+    if (cuerpo) await d.avisarMila!(cuerpo).catch((e) => log(`aviso a Mila ${req.ref}`, e));
     return "confirmed";
   } catch (e) {
     log(`confirmar ${req.ref}`, e);

@@ -17,6 +17,7 @@ import { registrarDevolucion, type D1Devolucion } from "@/agente/devolucion-stor
 import type { CatalogPlan, CityKeywords } from "./lib/catalog";
 import type { PlanStore } from "./catalog-sync";
 import type { OctoBookingRow, PurchaseDeps, RequestInfo } from "./purchase";
+import { avisoMilaPostcompra } from "@/acompanamiento/aviso-mila";
 import cityKeywords from "./data/bigbus-ciudades.json";
 import bigbusImport from "../../imports/bigbus-2026.json";
 
@@ -149,6 +150,7 @@ export function purchaseDeps(): PurchaseDeps {
     // REQ-11369: devolución pedida al proveedor en ProviderSettlement (REQ-11213); no reembolsa.
     registrarDevolucion: (requestId, nota) => registrarDevolucion(getD1() as unknown as D1Devolucion, requestId, "devolucion_pedida", nota, new Date(), "Cliente"),
     ...(organizer(e) ? { organizerEmail: organizer(e)! } : {}), // REQ-11358
+    ...(avisoMilaPostcompra(e) ? { avisarMila: avisoMilaPostcompra(e)! } : {}), // REQ-11415 (apagado en código)
   };
 }
 

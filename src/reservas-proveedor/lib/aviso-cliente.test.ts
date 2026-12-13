@@ -88,3 +88,20 @@ describe("correo de respaldo al cliente (mismo estilo que los correos de pago)",
     expect(m.html).not.toContain("<b>X</b>");
   });
 });
+
+describe("REQ-11415: estados de después de la compra en el contrato con Mila (zoefel-mila REQ-100)", () => {
+  it("REQ-11415: recordatorio y dia_tour llevan la hora (HH:MM) o el punto de encuentro; sin ninguno no se llama a Mila", () => {
+    const r = cuerpoAvisoMila({ ...BASE, estado: "recordatorio", hora: "9:30:00", puntoEncuentro: "Florida 165" })!;
+    expect(r).toMatchObject({ estado: "recordatorio", hora: "09:30", puntoEncuentro: "Florida 165" });
+    expect(Object.keys(r).every((k) => CLAVES.includes(k))).toBe(true);
+    expect(cuerpoAvisoMila({ ...BASE, estado: "dia_tour", hora: null, puntoEncuentro: "Lobby" })).toMatchObject({ estado: "dia_tour", puntoEncuentro: "Lobby" });
+    expect(cuerpoAvisoMila({ ...BASE, estado: "dia_tour", hora: "", puntoEncuentro: null })).toBeNull();
+    expect(cuerpoAvisoMila({ ...BASE, estado: "recordatorio", hora: "mañana", puntoEncuentro: "  " })).toBeNull();
+  });
+  it("REQ-11415: la reseña solo necesita folio, teléfono y viaje", () => {
+    expect(cuerpoAvisoMila({ ...BASE, estado: "resena", hora: null })).toMatchObject({ estado: "resena", folio: "SOL-20261211-ABCD", viaje: "Rajastán 8 días · Privado" });
+  });
+  it("REQ-11415: los estados nuevos no tienen correo de respaldo aquí (el correo es el del acompañamiento)", () => {
+    for (const estado of ["recordatorio", "dia_tour", "resena"] as const) expect(correoRespaldo({ ...BASE, estado, puntoEncuentro: "Lobby" }, "https://tp.test/l.png")).toBeNull();
+  });
+});

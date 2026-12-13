@@ -13,6 +13,8 @@ import { correoRecordatorio } from "./lib/correo-recordatorio";
 import { correoResenaViaje } from "./lib/correo-resena";
 import type { DetalleTour } from "./lib/detalle";
 import { recogidaDelVoucher } from "@/tangol/lib/voucher";
+import { avisoMilaViaje, kindMila } from "./lib/aviso-mila";
+import type { CuerpoAvisoMila } from "@/reservas-proveedor/lib/aviso-cliente";
 
 /** Interruptores en código (el Worker está en el tope de 128 variables; REQ-11356). */
 // REQ-11356
@@ -37,6 +39,8 @@ export interface ViajeCandidato {
   email: string;
   language: string;
   consent: boolean;
+  /** REQ-11416: teléfono del viajero (para el aviso a Mila); opcional. */
+  phone?: string;
   /** Reserva con el operador (OctoBooking), si la hay. */
   reserva: { provider: string; status: string; supplierReference: string | null } | null;
 }
@@ -63,6 +67,11 @@ export interface TripEmailDeps {
   sentKinds(refs: string[]): Promise<Set<string>>;
   markSent(ref: string, kind: string): Promise<void>;
   send(m: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] }): Promise<unknown>;
+  /**
+   * REQ-11416: aviso a Mila (POST /api/avisos/reserva) junto al correo. Opcional: sin él (AVISOS_MILA_POSTCOMPRA_ON en
+   * false) nada cambia. Nunca debe lanzar; lo que responda Mila no cambia el correo.
+   */
+  avisarMila?(c: CuerpoAvisoMila): Promise<unknown>;
 }
 
 const dia = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -77,7 +86,7 @@ export function confirmadaConOperador(v: Pick<ViajeCandidato, "reserva">): boole
 
 // REQ-11356 REQ-11359
 export async function runTripEmails(d: TripEmailDeps) {
-  const summary = { checked: 0, sent: 0, failed: 0, skipped: 0 };
+  const summary = { checked: 0, sent: 0, failed: 0, skipped: 0, mila: 0 };
   if (!d.remindersEnabled && !d.reviewsEnabled) return summary;
   const t = d.now.getTime();
   const cands = await d.listCandidates(dia(t - 4 * 86_400_000), dia(t + 3 * 86_400_000));
@@ -86,10 +95,11 @@ export async function runTripEmails(d: TripEmailDeps) {
     if (summary.sent + summary.failed >= MAX_ENVIOS) break;
     summary.checked++;
     const ctx = await d.contexto(v).catch(() => null);
-    const due = correosDeViaje({
+    const toca = correosDeViaje({
       fecha: v.date, fechaFin: v.endDate, hora: v.time || null, zona: ctx?.zona ?? null,
       duracionMin: ctx?.detalle?.duracionMin ?? null, recordatorios: confirmadaConOperador(v),
-    }, d.now).filter((k) => !sent.has(`${v.ref}|${KIND(k)}`));
+    }, d.now);
+    const due = toca.filter((k) => !sent.has(`${v.ref}|${KIND(k)}`));
     for (const kind of due) {
       if (kind === "review" ? !d.reviewsEnabled || v.consent === false : !d.remindersEnabled) { summary.skipped++; continue; }
       try {
@@ -101,8 +111,38 @@ export async function runTripEmails(d: TripEmailDeps) {
         console.error(`[correos de viaje] ${v.ref} ${kind}:`, (e as Error).message);
       }
     }
+    if (d.avisarMila) summary.mila += await avisarMilaViaje(v, toca, sent, ctx, d);
   }
   return summary;
+}
+
+/**
+ * REQ-11416: el mismo recordatorio, mañana del tour o reseña, ahora también por WhatsApp con Mila. Mismas banderas y
+ * consentimiento que el correo; marca propia `mila_<estado>` puesta ANTES de llamar (un cron repetido no repite folio +
+ * estado). Si Mila no lo manda (enviado:false, fuera de ventana, plantilla sin aprobar), no se reintenta: el correo es el respaldo.
+ */
+// REQ-11416
+async function avisarMilaViaje(v: ViajeCandidato, toca: AutoEmail[], sent: Set<string>, ctx: ContextoViaje | null, d: TripEmailDeps): Promise<number> {
+  let n = 0;
+  for (const kind of toca) {
+    if (kind === "review" ? !d.reviewsEnabled || v.consent === false : !d.remindersEnabled) continue;
+    if (sent.has(`${v.ref}|${kindMila(kind)}`)) continue;
+    const det = ctx?.detalle ?? null;
+    const cuerpo = avisoMilaViaje(kind, {
+      ref: v.ref, telefono: v.phone ?? "", idioma: lang(v.language), nombre: v.firstName, viaje: v.tripTitle, fecha: v.date, hora: v.time || null,
+      puntoEncuentro: recogidaDelVoucher(null, v.hotel, v.optionName, det?.recogida ?? null) ?? det?.puntoEncuentro ?? null,
+    });
+    if (!cuerpo) continue;
+    try {
+      await d.markSent(v.ref, kindMila(kind));
+      sent.add(`${v.ref}|${kindMila(kind)}`);
+      n++;
+      await d.avisarMila!(cuerpo);
+    } catch (e) {
+      console.error(`[aviso a Mila] ${v.ref} ${kind}:`, (e as Error).message);
+    }
+  }
+  return n;
 }
 
 function armar(kind: AutoEmail, v: ViajeCandidato, ctx: ContextoViaje | null, d: TripEmailDeps) {

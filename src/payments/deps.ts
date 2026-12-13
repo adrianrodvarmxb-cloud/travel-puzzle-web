@@ -21,6 +21,7 @@ import { leerDestinos } from "@/proveedores/lib/destinos-po";
 import { avisarPORetencion } from "./held-po";
 import { conWhatsAppPO } from "@/notifications/whatsapp-po";
 import { voucherCobroPO } from "@/tangol/lib/voucher-po";
+import { avisoMilaPostcompra } from "@/acompanamiento/aviso-mila"; // REQ-11415
 import { reservaVivaConProveedor, type ReservaOcto, type SolicitudProveedor } from "./lib/hold-confirmada";
 
 const env = () => process.env as Record<string, string | undefined>;
@@ -226,8 +227,17 @@ export function settleDeps(): SettleDeps {
     async voucherCliente(ref, centavos) {
       const r = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, kind: true, date: true, optionId: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, hotel: true, comments: true, language: true, notes: true, tripTitle: true, firstName: true, time: true } });
       if (!r) return null;
-      return voucherCobroPO({ solicitud: { ...r, time: r.time ?? "" }, reservas: await reservasOcto(r.id), centavos,
+      const reservas = await reservasOcto(r.id);
+      const v = voucherCobroPO({ solicitud: { ...r, time: r.time ?? "" }, reservas, centavos,
         marca: { logoUrl: `${site}/brand/logo-tp-oscuro.png`, siteUrl: site, ...(e.WHATSAPP_NUMBER ? { whatsapp: e.WHATSAPP_NUMBER } : {}) } });
+      // REQ-11415: con el voucher, el «¡Confirmado!» también por WhatsApp con Mila (apagado en código; nunca lanza).
+      const mila = v ? avisoMilaPostcompra(e) : undefined;
+      if (mila) {
+        const { avisoMilaCobroPO } = await import("@/acompanamiento/lib/aviso-mila");
+        const cuerpo = avisoMilaCobroPO({ ...r, tripTitle: r.tripTitle ?? "", firstName: r.firstName ?? "" }, reservas);
+        if (cuerpo) await mila(cuerpo);
+      }
+      return v;
     },
   };
 }
