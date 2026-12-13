@@ -87,7 +87,7 @@ export const Navbar = () => {
                 href={link.href}
                 className={`text-sm font-medium transition-colors ${isActive(link.href)
                   ? 'text-white border-b-2 border-white'
-                  : 'text-white/80 hover:text-white'
+                  : 'text-white border-b-2 border-transparent hover:border-white/60'
                   }`}
               >
                 {link.label}
@@ -200,7 +200,7 @@ export const Navbar = () => {
                   onClick={() => setMobileMenuOpen(false)}
                   className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${isActive(link.href)
                     ? 'bg-white/20 text-white'
-                    : 'text-white/80 hover:bg-white/10 hover:text-white'
+                    : 'text-white hover:bg-white/10'
                     }`}
                 >
                   {link.label}
@@ -215,7 +215,7 @@ export const Navbar = () => {
                   key={s.id}
                   href={s.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-baseline gap-3 rounded-md px-4 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                  className="flex items-baseline gap-3 rounded-md px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/10"
                 >
                   <span className="font-mono text-xs text-[#EAF54F]">{s.number}</span>
                   {s.label}
@@ -247,7 +247,7 @@ export const Navbar = () => {
                 {/* Mobile Dashboard Links (Admin Only) */}
                 {user.role === 'ADMIN' && (
                   <div className="px-4 mb-2">
-                    <p className="text-xs font-semibold text-white/60 uppercase mb-2">
+                    <p className="text-xs font-semibold text-white uppercase mb-2">
                       {t('nav.dashboard.label')}
                     </p>
                     {dashboardLinks.map((link) => (
@@ -255,7 +255,7 @@ export const Navbar = () => {
                         key={link.href}
                         href={link.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white rounded-md transition-colors"
+                        className="flex items-center gap-3 px-4 py-2 text-sm text-white hover:bg-white/10 rounded-md transition-colors"
                       >
                         <span>{link.icon}</span>
                         {link.label}
@@ -266,13 +266,13 @@ export const Navbar = () => {
 
                 {/* Mobile User Links */}
                 <div className="px-4">
-                  <p className="text-xs font-semibold text-white/60 uppercase mb-2">
+                  <p className="text-xs font-semibold text-white uppercase mb-2">
                     {user.name}
                   </p>
                   {ACCOUNT_PAGES_READY && <Link
                     href={ACCOUNT_ROUTES.account}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 px-4 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white rounded-md transition-colors"
+                    className="flex items-center gap-3 px-4 py-2 text-sm text-white hover:bg-white/10 rounded-md transition-colors"
                   >
                     <span>⚙️</span>
                     {t('nav.account')}

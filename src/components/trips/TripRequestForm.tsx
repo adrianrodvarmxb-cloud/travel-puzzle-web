@@ -201,7 +201,7 @@ export function TripRequestForm(p: Props) {
                 return <p data-estimado className="text-sm text-[#D5DCEE]">{picked.some((a) => a.price !== null) ? ac.total : c.estimate}: <strong className="text-white">{v.main}</strong>{v.note && <span className="block text-xs text-[#7F8DB0]">{v.note}</span>}</p>;
             })()}
             {error && <p className="text-sm text-[#FF8A73]">{error}</p>}
-            <button type="submit" disabled={busy || (!p.custom && (!date || (p.availability.slots.length > 0 && !time)))} className="w-full rounded-full bg-[#008DFF] px-5 py-3 text-sm font-bold text-white disabled:opacity-40">{busy ? c.sending : c.send}</button>
+            <button type="submit" disabled={busy || (!p.custom && (!date || (p.availability.slots.length > 0 && !time)))} className="w-full rounded-full bg-tp-cta px-5 py-3 text-sm font-bold text-white disabled:opacity-40">{busy ? c.sending : c.send}</button>
             </LoginToBook>
         </form>
     );

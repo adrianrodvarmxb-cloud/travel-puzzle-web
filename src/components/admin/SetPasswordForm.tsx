@@ -23,7 +23,7 @@ export function SetPasswordForm({ email, exp, sig }: { email: string; exp: numbe
         return (
             <div className="mt-6 space-y-4">
                 <p className="text-sm text-[#7CE3A1]">Listo, tu contraseña quedó guardada.</p>
-                <a href="/admin/entrar" className="block w-full rounded-full bg-[#008DFF] px-5 py-3 text-center text-sm font-bold text-white">Entrar al gestor</a>
+                <a href="/admin/entrar" className="block w-full rounded-full bg-tp-cta px-5 py-3 text-center text-sm font-bold text-white">Entrar al gestor</a>
             </div>
         );
     }
@@ -33,7 +33,7 @@ export function SetPasswordForm({ email, exp, sig }: { email: string; exp: numbe
             <p className="text-sm text-[#A9B6D6]">{email}</p>
             <PasswordInput name="password" required minLength={10} autoComplete="new-password" placeholder="Contraseña nueva (mínimo 10 caracteres)" />
             <PasswordInput name="confirm" required minLength={10} autoComplete="new-password" placeholder="Repítela" />
-            <button type="submit" disabled={state.busy} className="w-full rounded-full bg-[#008DFF] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{state.busy ? 'Guardando…' : 'Guardar contraseña'}</button>
+            <button type="submit" disabled={state.busy} className="w-full rounded-full bg-tp-cta px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{state.busy ? 'Guardando…' : 'Guardar contraseña'}</button>
             {state.error && <p className="text-sm text-[#FF8A73]">{state.error}</p>}
         </form>
     );
