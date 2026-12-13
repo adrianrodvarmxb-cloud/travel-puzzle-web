@@ -77,6 +77,11 @@ export function createWaitlistRepo(db: DbWaitlist) {
       await db.run(`UPDATE "WaitlistEntry" SET "avisos"=json_insert("avisos",'$[#]',json(?)) WHERE "id"=?`, JSON.stringify(aviso), id);
     },
 
+    /** «Ya no me interesa» desde el enlace de la oferta: libera el lugar para el siguiente en la próxima ronda. */
+    async cancel(id: string, now: string): Promise<boolean> {
+      return (await db.run(`UPDATE "WaitlistEntry" SET "estado"='cancelled', "tokenHash"=NULL, "updatedAt"=? WHERE "id"=? AND "estado" IN ('waiting','offered')`, now, id)) > 0;
+    },
+
     async byToken(tokenHash: string): Promise<EntryRow | null> {
       const r = await db.all<Cruda>(`SELECT ${COLS} FROM "WaitlistEntry" WHERE "tokenHash"=? LIMIT 1`, tokenHash);
       return r[0] ? fila(r[0]) : null;

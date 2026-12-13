@@ -16,6 +16,7 @@ import { sendEmail } from '@/notifications/resend';
 import { isBookingsEnabled, paidInRecommendations } from '@/booking/lib/flags';
 import { freetourPromoFlags } from '@/freetour/lib/promo-policy';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
+import { waitlistOn } from '@/waitlist/lib/flag';
 
 export const dynamic = 'force-dynamic';
 
@@ -88,5 +89,13 @@ export async function GET(request: Request) {
         ? await import('@/acompanamiento/deps').then(async ({ vigilanciaDepsFromEnv }) => runVigilanciaTangol(await vigilanciaDepsFromEnv())).catch((e) => ({ error: (e as Error).message }))
         : null;
     if (vigilancia) console.log('[vigilancia tangol]', JSON.stringify(vigilancia));
-    return NextResponse.json({ success: true, ...summary, viajes, ...(vigilancia ? { vigilancia } : {}) });
+    // REQ-11409: ronda de la lista de espera (mismo cron de 5 min, sin variable nueva). Solo con «lista-espera» en
+    // ADULT_CONTACT_CHECK_ENABLED (OK del PO); con «lista-espera-preview» el cron no corre la ronda (no hay host de preview).
+    const listaEspera = waitlistOn(process.env.ADULT_CONTACT_CHECK_ENABLED, null)
+        ? await Promise.all([import('@/waitlist/round'), import('@/waitlist/deps')])
+            .then(([{ runWaitlistRound }, { roundDepsFromEnv }]) => runWaitlistRound(roundDepsFromEnv(process.env as Record<string, string | undefined>)))
+            .catch((e) => ({ error: (e as Error).message }))
+        : null;
+    if (listaEspera) console.log('[lista de espera]', JSON.stringify(listaEspera));
+    return NextResponse.json({ success: true, ...summary, viajes, ...(vigilancia ? { vigilancia } : {}), ...(listaEspera ? { listaEspera } : {}) });
 }
