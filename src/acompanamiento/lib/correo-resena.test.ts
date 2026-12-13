@@ -17,4 +17,12 @@ describe("REQ-11359: correo post-tour de Tangol, Big Bus y bajo solicitud", () =
     expect(m.html).not.toContain("wa.me");
     expect(m.text).toContain("reply to this email");
   });
+  it("REQ-11405: con enlaces de reseña, cada estrella abre /resenas/viaje con sus estrellas; «Reportar un problema» sigue en WhatsApp", () => {
+    const urls = [1, 2, 3, 4, 5].map((n) => `https://tp.test/resenas/viaje?ref=SOL-1&exp=1&sig=x&rate=${n}`);
+    const m = correoResenaViaje({ lang: "es", ref: "SOL-1", firstName: "Ana", tourTitle: "City tour", logoUrl: "https://tp.test/l.png", whatsapp: "+52 55 1111 2222", resenaUrls: urls });
+    for (const u of urls) expect(m.html).toContain(u.replace(/&/g, "&amp;"));
+    expect(m.text).toContain(`★★★★★ Excelente: ${urls[4]}`);
+    expect(m.text).toContain("Reportar un problema: https://wa.me/525511112222");
+    expect(m.text).not.toContain("con 5 de 5 estrellas");
+  });
 });
