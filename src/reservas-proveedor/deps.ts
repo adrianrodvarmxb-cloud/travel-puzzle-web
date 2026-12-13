@@ -45,6 +45,11 @@ function clienteDeps(env: Env, b: ReturnType<typeof base>): DepsAvisoCliente {
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
     log: b.log,
     empresa: TERMINOS.split("\n")[0].trim(), siteUrl: site, // REQ-11371: constancia (mismos datos que el «Recibimos tu pago»)
+    // REQ-11360
+    alternativas: async (ref) => {
+      const [{ alternativasPara }, { alternativasDepsFromEnv }] = await Promise.all([import("@/acompanamiento/alternativas"), import("@/acompanamiento/deps")]);
+      return alternativasPara(ref, alternativasDepsFromEnv(env));
+    },
   };
 }
 

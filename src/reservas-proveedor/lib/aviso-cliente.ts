@@ -6,6 +6,7 @@ import { esc, renderShell, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { constanciaContratacion, formatMXN } from "@/payments/lib/email";
 import { armarVoucher, type DatosVoucher } from "./voucher";
+import { bloqueAlternativas, type AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 
 export type EstadoAviso = "recibida" | "confirmada" | "rechazada" | "vencida";
 
@@ -19,6 +20,8 @@ export interface DatosAviso {
   empresa?: string | null; siteUrl?: string | null;
   /** REQ-11372: el comprobante que va con «¡Confirmado!». */
   voucher?: DatosVoucher | null;
+  /** REQ-11360: alternativas de la misma ciudad y calendario de la misma ficha (solo el correo de «no hubo lugar»; no va a Mila). */
+  alternativas?: AlternativasCorreo | null;
 }
 
 /** El cuerpo exacto que acepta Mila (AvisoReservaEntrante, .strict()). */
@@ -186,6 +189,8 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
       : a.cobrado === false ? (monto && a.limiteRetencion ? t.confirmada.cobraAntes(monto, a.limiteRetencion) : t.confirmada.cobraPronto) : null;
     notas = [...(cargo ? [cargo] : []), t.confirmada.nota];
   } else { e = t[a.estado]; lead = t[a.estado].lead(n); notas = [!a.liberada && a.limiteRetencion ? t.sigueRetenida(a.limiteRetencion) : t.sinCargo, t.otra]; } // REQ-11380
+  // REQ-11360: en «no hubo lugar», el calendario de la misma ficha y 2-3 alternativas de la misma ciudad.
+  const alt = a.estado === "rechazada" || a.estado === "vencida" ? bloqueAlternativas(a.alternativas, a.idioma === "en" ? "en" : "es") : { html: "", text: [] as string[] };
 
   // REQ-11372: el comprobante; REQ-11371: la constancia de contratación cuando ya se cobró (NOM-010-TUR, REQ-3523).
   const extra: { html: string; text: string[] }[] = [];
@@ -206,8 +211,9 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
 ${tabla}
 ${notas.map((x) => `<p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(x)}</p>`).join("\n")}
 ${extra.map((x) => x.html).join("\n")}
+${alt.html}
 </td></tr>`;
   const html = renderShell({ lang: a.idioma === "en" ? "en" : "es", subject, preheader: lead, logoUrl, labels: t.labels, body });
-  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...notas, ...extra.flatMap((x) => ["", ...x.text])].join("\n");
+  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...notas, ...extra.flatMap((x) => ["", ...x.text]), ...(alt.text.length ? ["", ...alt.text] : [])].join("\n");
   return { to, subject, html, text };
 }

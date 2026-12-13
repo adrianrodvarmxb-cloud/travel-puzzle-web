@@ -10,6 +10,8 @@ export interface TicketMailInput {
   pax: string;
   firstName: string;
   logoUrl: string;
+  /** REQ-11358: enlaces «Agregar a mi calendario»; opcional. */
+  calendario?: { google: string; outlook: string } | null;
 }
 
 const LABELS = { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Te armamos tu viaje" };
@@ -49,6 +51,7 @@ export function buildTicketEmail(i: TicketMailInput, d: Delivery) {
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
 ${rows(info)}
 ${codes}
+${i.calendario && /^https:\/\//.test(i.calendario.google) ? `<div style="margin-top:16px">${kit().ghost(i.calendario.google, "Google Calendar +")} ${kit().ghost(i.calendario.outlook, "Outlook +")}<div style="font-size:12px;color:${B.muted};margin-top:6px">Agregar a mi calendario · también va adjunto el archivo (.ics).</div></div>` : ""}
 </td></tr>`;
   const text = [
     subject,
@@ -58,6 +61,7 @@ ${codes}
     ...info.map(([k, v]) => `${k}: ${v}`),
     "",
     ...d.items.map((it, n) => `${it.kind === "voucher" ? "Código" : `Boleto ${n + 1}`}: ${it.qr ?? "—"} (Ref. ${ref})${it.pdfUrl ? ` · PDF: ${it.pdfUrl}` : ""}`),
+    ...(i.calendario ? ["", `Agregar a mi calendario: ${i.calendario.google}`] : []),
   ].join("\n");
   return { subject, html: renderShell({ lang: "es", subject, preheader: lead, logoUrl: i.logoUrl, labels: LABELS, body }), text };
 }

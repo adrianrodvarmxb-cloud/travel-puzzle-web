@@ -169,3 +169,29 @@ describe("REQ-11325: cableado del voucher al cliente", () => {
     expect(await reserveAfterHold("TP-1001", m.deps)).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-9" });
   });
 });
+
+describe("REQ-11357 / REQ-11358: el voucher cableado lleva la ficha y el .ics", () => {
+  it("REQ-11358: con contexto de la ficha, el correo lleva el punto de encuentro y el .ics adjunto en UTC", async () => {
+    const t = io({ findRequest: vi.fn(async () => ({ ...req, tripTitle: "City tour", firstName: "Ana", lastName: "Prueba", time: "09:00", tripId: "tour_1", optionName: "Regular sin traslado" })) });
+    const sendCustomer = vi.fn(async (_m: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string }[] }) => undefined);
+    const api = { makeBooking: vi.fn(async () => confirmed), getBookingDetails: vi.fn(), getTourRates: vi.fn(async () => ({ options: [{ code: "68", startTime: "09:00", hoursCancelation: 48 }], rates: [{ option: "68", serviceId: 1 }] })) };
+    const contextoVoucher = vi.fn(async () => ({ zona: "America/Argentina/Buenos_Aires", detalle: { puntoEncuentro: "Florida 165", mapsUrl: "https://www.google.com/maps/search/?api=1&query=Florida+165", duracionMin: 120, duracion: "2 h", idiomas: "Español", queLlevar: [], horasCancelacion: 48, ciudad: "Buenos Aires", pais: "AR", proveedor: "tangol", recogida: false } }));
+    const deps = createTangolReserveDeps({ enabled: true, io: t.io, api, settle: vi.fn(async () => ({ ok: true as const, result: "captured" as const, centavos: 100 })), sendTeam: vi.fn(async () => undefined), sendCustomer, voucher: { logoUrl: "https://tp.test/l.png", siteUrl: "https://tp.test" }, contextoVoucher, organizerEmail: "reservas@tp.test" });
+    await reserveAfterHold("TP-1001", deps);
+    expect(contextoVoucher).toHaveBeenCalledWith({ tripId: "tour_1", optionId: "68", lang: "es" });
+    const m = sendCustomer.mock.calls[0][0];
+    expect(m.text).toContain("Punto de encuentro: Florida 165");
+    const ics = new TextDecoder().decode(Uint8Array.from(atob(m.attachments![0].content), (c) => c.charCodeAt(0)));
+    expect(ics).toContain("DTSTART:20270115T120000Z");
+    expect(ics).toContain("ORGANIZER;CN=Travel Puzzle:mailto:reservas@tp.test");
+  });
+  it("REQ-11357: si la ficha falla, el voucher sale igual (sin punto de encuentro)", async () => {
+    const t = io({ findRequest: vi.fn(async () => ({ ...req, tripTitle: "City tour", firstName: "Ana", time: "09:00", tripId: "tour_1" })) });
+    const sendCustomer = vi.fn(async (_m: { to: string; subject: string; html: string; text: string }) => undefined);
+    const api = { makeBooking: vi.fn(async () => confirmed), getBookingDetails: vi.fn(), getTourRates: vi.fn(async () => ({ options: [{ code: "68", startTime: "09:00" }], rates: [{ option: "68", serviceId: 1 }] })) };
+    const deps = createTangolReserveDeps({ enabled: true, io: t.io, api, settle: vi.fn(async () => ({ ok: true as const, result: "captured" as const, centavos: 100 })), sendTeam: vi.fn(async () => undefined), sendCustomer, voucher: { logoUrl: "https://tp.test/l.png", siteUrl: "https://tp.test" }, contextoVoucher: vi.fn(async () => { throw new Error("D1"); }) });
+    await reserveAfterHold("TP-1001", deps);
+    expect(sendCustomer).toHaveBeenCalledTimes(1);
+    expect(sendCustomer.mock.calls[0][0].text).toContain("TG-9");
+  });
+});
