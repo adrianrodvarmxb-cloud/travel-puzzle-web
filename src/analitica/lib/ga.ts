@@ -1,4 +1,3 @@
-import type { Consentimiento } from "@/legal/lib/consentimiento";
 import { pillarForPath } from "@/blog/lib/related";
 
 /**
@@ -8,13 +7,8 @@ import { pillarForPath } from "@/blog/lib/related";
  */
 export const GA_MEASUREMENT_ID = "G-S37E5NNXWQ";
 
-/** Solo producción: los previews (pr-N…workers.dev) y localhost nunca mandan datos. */
-export const HOSTS_PRODUCCION: readonly string[] = ["travelpuzzle.com.mx", "www.travelpuzzle.com.mx"];
-
-// REQ-11313: GA se carga solo en producción y solo si el visitante pulsó «Aceptar».
-export function debeCargarGa(d: { host: string; consentimiento: Consentimiento | null }): boolean {
-  return HOSTS_PRODUCCION.includes(d.host.toLowerCase()) && d.consentimiento === "aceptadas";
-}
+// REQ-11395: la regla de carga vive en ./decision (sin los pilares del blog); se reexporta aquí sin cambios.
+export { HOSTS_PRODUCCION, debeCargarGa } from "./decision";
 
 // REQ-11313 (skill topic cluster §8): content_group = pilar del destino (/destinos/{pais}[/{ciudad}]); si no hay, "otros".
 export function grupoContenido(path: string): string {

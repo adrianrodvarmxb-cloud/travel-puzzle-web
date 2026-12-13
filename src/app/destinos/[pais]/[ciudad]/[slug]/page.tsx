@@ -4,7 +4,8 @@ import { taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
 import { taxonomyBlockEnabled } from '@/taxonomy/lib/block';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect, unstable_rethrow } from 'next/navigation';
-import { TourDetailClient } from '@/components/tours/one';
+// REQ-11396: la ficha vieja se pide solo cuando se pinta (antes bajaba en toda ficha de /destinos).
+import { TourDetailClientLazy as TourDetailClient } from '@/components/tours/one/TourDetailClientLazy';
 import { SiteFooter } from '@/components/home/v2/SiteFooter';
 import { siteFooterFromEnv } from '@/layout/lib/site-footer';
 import { Breadcrumbs } from '@/components/destinations/Breadcrumbs';

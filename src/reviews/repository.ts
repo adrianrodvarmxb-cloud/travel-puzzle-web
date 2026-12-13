@@ -72,14 +72,32 @@ export interface HighlightRepo {
   listRecentFiveStar(limit: number): Promise<TourReview[]>;
 }
 
+/** Reseñas de 5 ★ que devuelve `listFiveStarForTours` (las más recientes de esos tours). */
+export const FIVE_STAR_FOR_TOURS_LIMIT = 500;
+/** REQ-11394: tope de filas que se piden a D1 para esos tours (≈100 por tour en caché × 50 tours, con holgura). */
+export const FIVE_STAR_FOR_TOURS_SAFETY_CAP = 10_000;
+
 export function createHighlightRepo(prisma: PrismaClient): HighlightRepo {
   const select = { id: true, tourExternalId: true, reviewerName: true, language: true, title: true, content: true, rate: true, addedAt: true } as const;
   // REQ-11127: igualdad (la nota máxima es 5) para que el índice (rate, addedAt) dé el orden sin leer toda la tabla.
   const where = { rate: 5, content: { not: null } };
   return {
+    // REQ-11394: con `orderBy: { addedAt: "desc" }` y `take` SQLite prefería (rate, addedAt), que ya da el orden, y
+    // recorría TODAS las reseñas de 5 ★ hasta juntar 500 de estos tours (78–120 mil filas por ejecución). Ordenadas por
+    // (tourExternalId, addedAt) las entrega el índice (tourExternalId, rate, addedAt) de la migración 0043 sin B-tree
+    // temporal, leyendo solo las de 5 ★ de estos tours; el orden por fecha y el tope de 500 se aplican aquí, igual que antes
+    // (empates por id descendente, como los daba el índice). Sin la 0043 aplicada lee lo mismo que antes.
     async listFiveStarForTours(ids) {
       if (!ids.length) return [];
-      return prisma.review.findMany({ where: { ...where, tourExternalId: { in: ids.slice(0, 50) } }, orderBy: { addedAt: "desc" }, take: 500, select });
+      const rows = await prisma.review.findMany({
+        where: { ...where, tourExternalId: { in: ids.slice(0, 50) } },
+        orderBy: [{ tourExternalId: "desc" }, { addedAt: "desc" }],
+        take: FIVE_STAR_FOR_TOURS_SAFETY_CAP,
+        select,
+      });
+      return rows
+        .sort((a, b) => b.addedAt.getTime() - a.addedAt.getTime() || b.id - a.id)
+        .slice(0, FIVE_STAR_FOR_TOURS_LIMIT);
     },
     async listRecentFiveStar(limit) {
       return prisma.review.findMany({ where, orderBy: { addedAt: "desc" }, take: limit, select });

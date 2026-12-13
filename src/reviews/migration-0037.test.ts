@@ -24,10 +24,14 @@ describe("REQ-11127: índice (rate, addedAt) y consulta por igualdad", () => {
     const repo = createHighlightRepo(prisma);
     await repo.listRecentFiveStar(200);
     await repo.listFiveStarForTours([1, 2]);
-    for (const a of calls as { where: { rate: unknown }; orderBy: unknown; take: number }[]) {
+    const [recientes, deTours] = calls as { where: { rate: unknown }; orderBy: unknown; take: number }[];
+    for (const a of [recientes, deTours]) {
       expect(a.where.rate).toBe(5);
-      expect(a.orderBy).toEqual({ addedAt: "desc" });
       expect(a.take).toBeGreaterThan(0);
     }
+    expect(recientes.orderBy).toEqual({ addedAt: "desc" });
+    // REQ-11394: las de una lista de tours se piden en el orden del índice (tourExternalId, rate, addedAt) y se ordenan por
+    // fecha en el repositorio (mismo resultado; lo prueba src/reviews/migration-0043.test.ts con el plan real).
+    expect(deTours.orderBy).toEqual([{ tourExternalId: "desc" }, { addedAt: "desc" }]);
   });
 });
