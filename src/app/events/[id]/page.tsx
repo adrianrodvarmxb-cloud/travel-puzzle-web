@@ -7,6 +7,8 @@ import { isAdultContactCheckEnabled } from '@/booking/lib/adult-contact';
 import { contactFromEnv } from '@/booking/tour-summary';
 import { siteFooterFromEnv } from '@/layout/lib/site-footer';
 import { whatsappUrl } from '@/notifications/lib/email-layout';
+import { headers } from 'next/headers';
+import { waitlistOn, waitlistWhatsappOn } from '@/waitlist/lib/flag';
 
 interface EventDetailPageProps {
     params: Promise<{ id: string }>;
@@ -14,6 +16,8 @@ interface EventDetailPageProps {
         language?: string;
         date?: string;
         time?: string;
+        /** REQ-11408: Tour.id del catálogo (lo pone el calendario de la ficha). */
+        tour?: string;
     }>;
 }
 
@@ -36,6 +40,10 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
     const eventLanguage = resolvedSearchParams.language || 'English';
     const eventDate = resolvedSearchParams.date || '';
     const eventTime = resolvedSearchParams.time || '';
+    // REQ-11408: lista de espera tras el segundo valor de ADULT_CONTACT_CHECK_ENABLED (sin variable nueva).
+    const flag = process.env.ADULT_CONTACT_CHECK_ENABLED;
+    const waitlist = waitlistOn(flag, (await headers()).get('host')) ? { whatsapp: waitlistWhatsappOn(flag) } : null;
+    const tourId = /^[A-Za-z0-9_-]{1,40}$/.test(resolvedSearchParams.tour ?? '') ? resolvedSearchParams.tour! : null;
 
     return (
         <EventDetailClient
@@ -50,6 +58,8 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
             paidEnabled={isBookingsEnabled(process.env.PAID_TOURS_ENABLED)}
             adultContactCheck={isAdultContactCheckEnabled(process.env.ADULT_CONTACT_CHECK_ENABLED)}
             marketingConsentEnabled={isMarketingConsentEnabled(process.env.MARKETING_CONSENT_ENABLED)}
+            waitlist={waitlist}
+            tourId={tourId}
         />
     );
 }
