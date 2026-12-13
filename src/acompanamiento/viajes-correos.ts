@@ -62,6 +62,8 @@ export interface TripEmailDeps {
   /** REVIEW_EMAILS_ENABLED (la misma bandera que la reseña de FREETOUR). */
   reviewsEnabled: boolean;
   logoUrl: string;
+  /** REQ-11405: enlaces firmados (1..5 estrellas) a la página de reseña del viaje; sin ellos o si falla, WhatsApp como hoy. */
+  reviewUrls?(ref: string): Promise<string[] | null>;
   whatsapp?: string;
   organizerEmail?: string;
   /** Solicitudes pagadas con fecha (o fecha fin) entre dos días AAAA-MM-DD. */
@@ -111,7 +113,8 @@ export async function runTripEmails(d: TripEmailDeps) {
     for (const kind of due) {
       if (kind === "review" ? !d.reviewsEnabled || v.consent === false : !d.remindersEnabled) { summary.skipped++; continue; }
       try {
-        await d.send({ to: v.email, ...armar(kind, v, ctx, d) });
+        const resenaUrls = kind === "review" && d.reviewUrls ? await d.reviewUrls(v.ref).catch(() => null) : null; // REQ-11405
+        await d.send({ to: v.email, ...armar(kind, v, ctx, d, resenaUrls) });
         await d.markSent(v.ref, KIND(kind));
         summary.sent++;
       } catch (e) {
@@ -159,9 +162,9 @@ async function candado(v: ViajeCandidato, d: TripEmailDeps, sent: Set<string>, s
   return "frenar";
 }
 
-function armar(kind: AutoEmail, v: ViajeCandidato, ctx: ContextoViaje | null, d: TripEmailDeps) {
+function armar(kind: AutoEmail, v: ViajeCandidato, ctx: ContextoViaje | null, d: TripEmailDeps, resenaUrls: string[] | null = null) {
   const l = lang(v.language);
-  if (kind === "review") return correoResenaViaje({ lang: l, ref: v.ref, firstName: v.firstName, tourTitle: v.tripTitle, logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) });
+  if (kind === "review") return correoResenaViaje({ lang: l, ref: v.ref, firstName: v.firstName, tourTitle: v.tripTitle, logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}), ...(resenaUrls ? { resenaUrls } : {}) });
   const det = ctx?.detalle ?? null;
   const recogida = recogidaDelVoucher(null, v.hotel, v.optionName, det?.recogida ?? null); // REQ-11357: misma regla que el voucher
   const cal = calendarioDeViaje({

@@ -53,6 +53,15 @@ describe("REQ-11359: reseña post-tour con la bandera y el consentimiento de FRE
     expect(await runTripEmails(t.d)).toMatchObject({ failed: 1, sent: 0 });
     expect(t.marks.size).toBe(0);
   });
+  it("REQ-11405: con enlaces de reseña, las estrellas del correo abren la página de reseña del viaje; si fallan, WhatsApp", async () => {
+    const urls = [1, 2, 3, 4, 5].map((n) => `https://tp.test/resenas/viaje?ref=SOL-1&rate=${n}`);
+    const t = deps("2026-12-20T17:10:00Z", [v({ reserva: null })], { reviewUrls: vi.fn(async () => urls) });
+    expect(await runTripEmails(t.d)).toMatchObject({ sent: 1 });
+    expect(t.send.mock.calls[0][0].text).toContain(urls[4]);
+    const f = deps("2026-12-20T17:10:00Z", [v({ reserva: null })], { reviewUrls: vi.fn(async () => { throw new Error("sin secreto"); }) });
+    expect(await runTripEmails(f.d)).toMatchObject({ sent: 1 });
+    expect(f.send.mock.calls[0][0].text).toContain("wa.me/525511112222");
+  });
 });
 
 describe("REQ-11418: INC-036 · reserva cancelada con el operador fuera del sitio → no sale el recordatorio", () => {
