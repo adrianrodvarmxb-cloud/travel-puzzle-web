@@ -41,7 +41,7 @@ export type LinkResult =
 
 // REQ-159, REQ-115, REQ-116, REQ-118
 export async function createPaymentLink(
-  input: { requestId: string; amount: number; currency: PayCurrency; kind: PaymentKind; /** REQ-3482: retiene sin cobrar. */ hold?: boolean },
+  input: { requestId: string; amount: number; currency: PayCurrency; kind: PaymentKind; /** REQ-3482: retiene sin cobrar. */ hold?: boolean; /** REQ-11382 */ cancelPath?: string | null },
   d: LinkDeps
 ): Promise<LinkResult> {
   if (!d.enabled) return { ok: false, code: "disabled" };
@@ -63,7 +63,7 @@ export async function createPaymentLink(
   let session: { id: string; url: string };
   try {
     session = await d.createSession(
-      buildCheckoutParams({ paymentId, requestId: req.id, ref: req.ref, tripTitle: req.tripTitle, kind: input.kind, centavos: charge.centavos, email: req.email, siteUrl: d.siteUrl, expiresAt, manualCapture: input.hold })
+      buildCheckoutParams({ paymentId, requestId: req.id, ref: req.ref, tripTitle: req.tripTitle, kind: input.kind, centavos: charge.centavos, email: req.email, siteUrl: d.siteUrl, expiresAt, manualCapture: input.hold, cancelPath: input.cancelPath })
     );
   } catch (e) {
     console.error(`[pagos] Stripe no creó la sesión de ${req.ref}:`, (e as Error).message);
@@ -112,6 +112,8 @@ export interface WebhookDeps {
    * solicitud automática (REQ-11153). Sin él, todo sigue igual; si falla, la retención y los demás avisos no se caen.
    */
   avisoPOHeld?(held: { requestId: string; amountCentavos: number; heldAt: Date }): Promise<unknown>;
+  /** REQ-11383: «te confirmamos antes del …» para el correo de la retención (tras afterHeld). Sin él o si falla, el texto de siempre. */
+  plazoRetencion?(ref: string, heldAt: Date): Promise<string | null>;
 }
 
 export type WebhookResult = "disabled" | "invalid" | "ignored" | "paid" | "held" | "duplicate" | "expired";
@@ -145,7 +147,8 @@ export async function handleStripeWebhook(payload: string, signature: string | n
       if (d.afterHeld) {
         try { enLinea = reservaEnLinea(await d.afterHeld(hreq.ref)); } catch (e) { console.error(`[pagos] reserva tras retención ${hreq.ref}:`, (e as Error).message); }
       }
-      if (!enLinea.confirmada) await d.sendCustomer({ to: hreq.email, ...buildHeldCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo retenida ${hreq.ref}:`, (e as Error).message));
+      const confirmarAntesDe = d.plazoRetencion ? await d.plazoRetencion(hreq.ref, d.now).catch(() => null) : null; // REQ-11383
+      if (!enLinea.confirmada) await d.sendCustomer({ to: hreq.email, ...buildHeldCustomerEmail({ ...info, confirmarAntesDe }) }).catch((e) => console.error(`[pagos] correo retenida ${hreq.ref}:`, (e as Error).message));
       await d.sendTeam(buildHeldTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo retenida ${hreq.ref}:`, (e as Error).message));
       // REQ-11252
       if (d.avisoPOHeld && !enLinea.atendida) {

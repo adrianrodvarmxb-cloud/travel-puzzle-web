@@ -15,7 +15,7 @@ describe("página del proveedor (REQ-11264)", () => {
   });
   it("REQ-11264: «Confirmo» exige número, nombre, fecha y personas", () => {
     expect(leerConfirmo({ numero: "", nombre: "", fecha: "10/03", personas: "0" }, "es")).toEqual({ ok: false, errores: ["número de confirmación", "nombre", "fecha", "personas"] });
-    expect(leerConfirmo({ numero: " EX-1 ", nombre: "Raj", fecha: "2027-03-10", personas: "3" }, "en")).toEqual({ ok: true, nota: "",
+    expect(leerConfirmo({ numero: " EX-1 ", nombre: "Raj", fecha: "2027-03-10", personas: "3" }, "en")).toEqual({ ok: true, nota: "", precioSeMantiene: false /* REQ-11375 */,
       confirmacion: { numeroConfirmacion: "EX-1", confirmadoPor: "Raj", fecha: "2027-03-10", hora: null, personas: 3, puntoEncuentro: null } });
   });
   it("REQ-11264: folio del token para buscar la solicitud (sin verificar firma)", async () => {

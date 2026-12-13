@@ -13,7 +13,8 @@ import type { DepsResolucion } from "./resolucion";
 
 const AHORA = new Date("2026-12-11T12:00:00.000Z");
 const REF = "SOL-20261211-ABCD";
-const FORM = { numero: "EX-4471", nombre: "Raj Patel", fecha: "2027-03-10", hora: "09:00", personas: "3" };
+// REQ-11375: el formulario del proveedor trae la casilla «el precio se mantiene»; sin ella la confirmación va a revisión.
+const FORM = { numero: "EX-4471", nombre: "Raj Patel", fecha: "2027-03-10", hora: "09:00", personas: "3", precio: "si" };
 const tok = (texto: string, i: number) => [...texto.matchAll(/\/api\/reservas-proveedor\/(\S+)/g)][i][1];
 
 async function montar(p: { enviar?: boolean; fuente?: Record<string, unknown> | null; status?: string } = {}) {

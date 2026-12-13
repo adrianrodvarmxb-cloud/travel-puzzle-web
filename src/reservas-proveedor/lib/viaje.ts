@@ -8,6 +8,8 @@ import type { Pedido } from "./estado";
 export interface ViajeSolicitado {
   ref: string; tripTitle: string; optionName: string | null; date: string; endDate: string | null; time: string;
   adults: number; children: number; infants: number; firstName: string; lastName: string; hotel: string;
+  /** REQ-11370: edades de los menores y comentarios del cliente (los comentarios se limpian antes de salir). */
+  childAges?: unknown; comments?: string | null;
 }
 
 const DIA = 86_400_000;
@@ -33,7 +35,36 @@ export function datosDeViaje(v: ViajeSolicitado): DatosSolicitud {
     personas: personasDe(v),
     puntoEncuentro: null,
     datos: { ...(nombre && { nombres: nombre }), fechas, ...(v.hotel?.trim() && { recogida: v.hotel.trim() }) },
+    desglose: desgloseDe(v), // REQ-11370
+    opcion: (v.optionName ?? "").trim() || null,
+    comentarios: limpiarComentarios(v.comments),
   };
+}
+
+/** REQ-11370: las edades de los menores, como vengan (JSON de D1 o arreglo); solo enteros 0-17. */
+export function edadesDe(x: unknown): number[] {
+  let a: unknown = x;
+  if (typeof x === "string") { try { a = JSON.parse(x); } catch { a = []; } }
+  return Array.isArray(a) ? a.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 17) : [];
+}
+
+// REQ-11370
+export const desgloseDe = (v: Pick<ViajeSolicitado, "adults" | "children" | "infants" | "childAges">) => ({
+  adultos: Math.max(0, v.adults | 0), menores: Math.max(0, v.children | 0), edades: edadesDe(v.childAges).slice(0, Math.max(0, v.children | 0)), infantes: Math.max(0, v.infants | 0),
+});
+
+const CORREO = /[\w.+-]+@[\w-]+(\.[\w-]+)+/g;
+// Un teléfono: 8 o más dígitos con espacios, guiones, puntos o paréntesis (con + opcional).
+const TELEFONO = /\+?\d[\d\s().-]{6,}\d/g;
+
+/**
+ * REQ-11370: los comentarios del cliente para el proveedor, sin su correo ni su teléfono (nunca van al proveedor).
+ * null si no queda nada. El filtro de dinero y de seguimiento lo pasa armarSolicitud (si lo frena, no salen).
+ */
+export function limpiarComentarios(c: string | null | undefined): string | null {
+  const t = (c ?? "").replace(CORREO, "[correo omitido]")
+    .replace(TELEFONO, (m) => (m.replace(/\D/g, "").length >= 8 && !/^\d{4}-\d{2}-\d{2}$/.test(m.trim()) ? "[teléfono omitido]" : m)).replace(/\s+/g, " ").trim();
+  return t ? t.slice(0, 500) : null;
 }
 
 /** REQ-11263: lo que se guarda en ReservaSolicitud.detalle para validar el «Confirmo» (sin montos). */

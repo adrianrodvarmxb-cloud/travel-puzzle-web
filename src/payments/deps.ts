@@ -14,7 +14,7 @@ import type { SettleDeps } from "./settle";
 import type { SweepDeps } from "./hold-sweep";
 import { purchaseHooksFromEnv } from "@/octo/deps";
 import { tangolHeldHookFromEnv } from "@/tangol/booking-deps";
-import { reservaHeldHook } from "@/reservas-proveedor/deps";
+import { avisoPOReservaDeps, plazoRetencionDeps, reservaHeldHook } from "@/reservas-proveedor/deps";
 import { componerAfterHeld } from "./lib/after-held";
 import { avisarAlPO } from "@/proveedores/aviso-po";
 import { leerDestinos } from "@/proveedores/lib/destinos-po";
@@ -121,6 +121,7 @@ export function webhookDeps(): WebhookDeps {
     ...componerAfterHeld([tangolHeldHookFromEnv(e).afterHeld, reservaHeldHook(e)]),
     // REQ-11252 (PO, 11-12-2026): cada retención le llega al PO por WhatsApp y correo con los datos para pedirla al proveedor.
     avisoPOHeld: (held) => avisarPORetencion(held, heldPODeps(e)),
+    plazoRetencion: plazoRetencionDeps(), // REQ-11383
   };
 }
 
@@ -149,6 +150,8 @@ function heldPODeps(e: Record<string, string | undefined>) {
         adults: r.adults, children: r.children, infants: r.infants, childAges: Array.isArray(r.childAges) ? (r.childAges as number[]) : [],
         cliente: `${r.firstName} ${r.lastName}`.trim(), hotel: r.hotel, comments: r.comments,
         proveedor: trip?.agency ? { nombre: trip.agency.name, email: trip.agency.email || null } : null,
+        // REQ-11378: lo que ya hizo la solicitud automática (corre antes, en afterHeld) y el buzón de la config. Si falla, el aviso de siempre.
+        reserva: await avisoPOReservaDeps()(r.ref).catch((e) => { console.error(`[pagos] aviso al PO, estado de la solicitud ${r.ref}:`, (e as Error).message); return null; }),
       };
     },
     avisar: (asunto: string, texto: string) => avisarAlPO(asunto, texto, { numeros, whatsapp, log: console.log,

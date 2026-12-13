@@ -4,6 +4,8 @@
 // Aquí solo se arma el cuerpo (contrato estricto: un campo extra da 400) y el correo; el envío lo hace ../aviso-cliente.ts.
 import { esc, renderShell, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
+import { constanciaContratacion, formatMXN } from "@/payments/lib/email";
+import { armarVoucher, type DatosVoucher } from "./voucher";
 import { bloqueAlternativas, type AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 
 export type EstadoAviso = "recibida" | "confirmada" | "rechazada" | "vencida";
@@ -12,6 +14,12 @@ export interface DatosAviso {
   estado: EstadoAviso; folio: string; telefono: string; idioma: "es" | "en"; nombre: string; email: string;
   viaje: string; slug?: string | null; fecha?: string | null; hora?: string | null; personas?: number | null; destino?: string | null;
   plazoHoras?: number; confirmacion?: string | null; puntoEncuentro?: string | null; cobrado?: boolean; liberada?: boolean;
+  /** REQ-11371, REQ-11380: lo retenido o cobrado y el día en que vence la retención (ya formateado en el servidor). */
+  centavos?: number | null; limiteRetencion?: string | null;
+  /** REQ-11371: datos de la agencia (primer párrafo de /terminos) y sitio, para la constancia de contratación al cobrar. */
+  empresa?: string | null; siteUrl?: string | null;
+  /** REQ-11372: el comprobante que va con «¡Confirmado!». */
+  voucher?: DatosVoucher | null;
   /** REQ-11360: alternativas de la misma ciudad y calendario de la misma ficha (solo el correo de «no hubo lugar»; no va a Mila). */
   alternativas?: AlternativasCorreo | null;
 }
@@ -104,6 +112,11 @@ const T = {
       lead: (n: string) => `¡Listo${n ? `, ${n}` : ""}! El operador confirmó tu reserva.`,
       cobrado: "Ya se hizo el cargo de lo que estaba retenido en tu tarjeta.",
       nota: "Si te surge cualquier duda del viaje, responde a este correo.",
+      // REQ-11371: un solo correo al confirmar y cobrar; con cobroAuto 0, cuándo se cobra.
+      asuntoPagado: "Tu reserva está confirmada y pagada", tituloPagado: "¡Confirmado y pagado!",
+      cobradoMonto: (m: string) => `Ya se hizo el cargo de ${m} que estaba retenido en tu tarjeta.`,
+      cobraAntes: (m: string, f: string) => `El cargo de ${m} que está retenido en tu tarjeta se hace a más tardar el ${f}; te avisamos al hacerlo.`,
+      cobraPronto: "El cargo de lo que está retenido en tu tarjeta se hace en los próximos días; te avisamos al hacerlo.",
     },
     rechazada: {
       asunto: "No hubo lugar para tu viaje", titulo: "No hubo lugar",
@@ -114,6 +127,7 @@ const T = {
       lead: (n: string) => `Lo sentimos${n ? `, ${n}` : ""}: el operador no confirmó a tiempo tu solicitud, así que la cancelamos para no dejarte esperando.`,
     },
     sinCargo: "No se te cobra nada: la retención de tu tarjeta se libera sin cargo.",
+    sigueRetenida: (f: string) => `No se te cobra nada. Tu tarjeta sigue retenida sin cargo; la liberamos a más tardar el ${f}.`, // REQ-11380
     otra: "Si quieres, te proponemos otra fecha u otra opción: responde a este correo.",
   },
   en: {
@@ -129,6 +143,10 @@ const T = {
       lead: (n: string) => `All set${n ? `, ${n}` : ""}! The operator confirmed your booking.`,
       cobrado: "The amount on hold has now been charged to your card.",
       nota: "If you have any questions about your trip, just reply to this email.",
+      asuntoPagado: "Your booking is confirmed and paid", tituloPagado: "Confirmed and paid!",
+      cobradoMonto: (m: string) => `The ${m} on hold has now been charged to your card.`,
+      cobraAntes: (m: string, f: string) => `The ${m} on hold will be charged to your card by ${f} at the latest; we'll let you know when it is.`,
+      cobraPronto: "The amount on hold will be charged to your card in the next few days; we'll let you know when it is.",
     },
     rechazada: {
       asunto: "No availability for your trip", titulo: "No availability",
@@ -139,6 +157,7 @@ const T = {
       lead: (n: string) => `We're sorry${n ? `, ${n}` : ""}: the operator didn't confirm your request in time, so we cancelled it so you're not left waiting.`,
     },
     sinCargo: "You won't be charged anything: the hold on your card is released at no charge.",
+    sigueRetenida: (f: string) => `You won't be charged anything. Your card is still on hold at no charge; we'll release it by ${f} at the latest.`, // REQ-11380
     otra: "If you like, we can suggest another date or another option: just reply to this email.",
   },
 } as const;
@@ -160,14 +179,27 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
   let lead: string; let notas: string[]; let e: { asunto: string; titulo: string };
   if (a.estado === "recibida") { e = t.recibida; lead = t.recibida.lead(n, a.plazoHoras); notas = [t.recibida.nota]; }
   else if (a.estado === "confirmada") {
-    e = t.confirmada; lead = t.confirmada.lead(n);
+    // REQ-11371: cobrado → «¡Confirmado y pagado!» con la constancia; sin cobro (cobroAuto 0) → «¡Confirmado!» y cuándo se cobra.
+    e = a.cobrado ? { asunto: t.confirmada.asuntoPagado, titulo: t.confirmada.tituloPagado } : t.confirmada; lead = t.confirmada.lead(n);
     if (a.confirmacion) filas.push([t.filas.numero, a.confirmacion]);
-    if (a.puntoEncuentro) filas.push([t.filas.punto, a.puntoEncuentro]);
-    notas = [...(a.cobrado ? [t.confirmada.cobrado] : []), t.confirmada.nota];
-  } else { e = t[a.estado]; lead = t[a.estado].lead(n); notas = [t.sinCargo, t.otra]; }
+    if (a.puntoEncuentro && !a.voucher) filas.push([t.filas.punto, a.puntoEncuentro]);
+    const monto = a.centavos ? formatMXN(a.centavos) : null;
+    const cargo = a.cobrado
+      ? (monto ? t.confirmada.cobradoMonto(monto) : t.confirmada.cobrado)
+      : a.cobrado === false ? (monto && a.limiteRetencion ? t.confirmada.cobraAntes(monto, a.limiteRetencion) : t.confirmada.cobraPronto) : null;
+    notas = [...(cargo ? [cargo] : []), t.confirmada.nota];
+  } else { e = t[a.estado]; lead = t[a.estado].lead(n); notas = [!a.liberada && a.limiteRetencion ? t.sigueRetenida(a.limiteRetencion) : t.sinCargo, t.otra]; } // REQ-11380
   // REQ-11360: en «no hubo lugar», el calendario de la misma ficha y 2-3 alternativas de la misma ciudad.
   const alt = a.estado === "rechazada" || a.estado === "vencida" ? bloqueAlternativas(a.alternativas, a.idioma === "en" ? "en" : "es") : { html: "", text: [] as string[] };
 
+  // REQ-11372: el comprobante; REQ-11371: la constancia de contratación cuando ya se cobró (NOM-010-TUR, REQ-3523).
+  const extra: { html: string; text: string[] }[] = [];
+  if (a.estado === "confirmada" && a.voucher) extra.push(armarVoucher(a.voucher, a.idioma === "en" ? "en" : "es"));
+  if (a.estado === "confirmada" && a.cobrado && a.empresa && a.centavos) {
+    const c = constanciaContratacion({ ref: a.folio, tripTitle: a.viaje, firstName: n, kind: "total", centavos: a.centavos, logoUrl, fecha: a.fecha ?? null,
+      personas: a.personas ? String(a.personas) : undefined, empresa: a.empresa, siteUrl: a.siteUrl ?? undefined }, { confirmada: true });
+    if (c) extra.push(c);
+  }
   const subject = `Travel Puzzle / ${e.asunto} · ${a.folio}`;
   const { N9, LINE, SOFT } = UI;
   const tabla = `<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${filas
@@ -178,9 +210,10 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
 <p style="font-size:15px;line-height:1.55;color:${N9};margin:0">${esc(lead)}</p>
 ${tabla}
 ${notas.map((x) => `<p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(x)}</p>`).join("\n")}
+${extra.map((x) => x.html).join("\n")}
 ${alt.html}
 </td></tr>`;
   const html = renderShell({ lang: a.idioma === "en" ? "en" : "es", subject, preheader: lead, logoUrl, labels: t.labels, body });
-  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...notas, ...(alt.text.length ? ["", ...alt.text] : [])].join("\n");
+  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...notas, ...extra.flatMap((x) => ["", ...x.text]), ...(alt.text.length ? ["", ...alt.text] : [])].join("\n");
   return { to, subject, html, text };
 }

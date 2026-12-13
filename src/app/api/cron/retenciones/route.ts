@@ -3,7 +3,8 @@ import { runHoldSweep } from '@/payments/hold-sweep';
 import { sweepDeps } from '@/payments/deps';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
 import { barrerSolicitudes } from '@/reservas-proveedor/barrido';
-import { barridoDeps } from '@/reservas-proveedor/deps';
+import { barridoDeps, recordatoriosViajeDeps } from '@/reservas-proveedor/deps';
+import { recordarViajes } from '@/reservas-proveedor/recordatorios-viaje';
 import { revisarColgadas } from '@/tangol/colgadas';
 import { colgadasDepsFromEnv } from '@/tangol/colgadas-deps';
 
@@ -27,5 +28,9 @@ export async function GET(request: Request) {
     const reservas = await barrerSolicitudes(barridoDeps(process.env as Record<string, string | undefined>))
         .catch((e) => { console.error('[reserva-proveedor] barrido:', (e as Error).message); return { error: 'barrido' as const }; });
     console.log('[reserva-proveedor]', JSON.stringify(reservas));
-    return NextResponse.json({ success: true, ...summary, reservas, colgadas });
+    // REQ-11385: recordatorios antes del viaje (30, 7 y 2 días) de las reservas bajo solicitud confirmadas y pagadas.
+    const viajes = await recordarViajes(recordatoriosViajeDeps(process.env as Record<string, string | undefined>))
+        .catch((e) => { console.error('[reserva-proveedor] recordatorios de viaje:', (e as Error).message); return { error: 'recordatorios' as const }; });
+    console.log('[reserva-proveedor] viajes', JSON.stringify(viajes));
+    return NextResponse.json({ success: true, ...summary, reservas, viajes, colgadas });
 }

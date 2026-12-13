@@ -7,7 +7,8 @@ const v: ViajeSolicitado = { ref: "SOL-20261211-ABCD", tripTitle: "Rajastán 8 d
 describe("de la solicitud del cliente a lo que se pide al proveedor (REQ-11263)", () => {
   it("REQ-11263: viaje, fecha, hora, personas y solo los datos que dio el cliente (sin correo ni teléfono)", () => {
     expect(datosDeViaje(v)).toEqual({ ref: "SOL-20261211-ABCD", viaje: "Rajastán 8 días · Privado", fecha: "2027-03-10", hora: "09:05", personas: 4, puntoEncuentro: null,
-      datos: { nombres: "Ana Pérez", fechas: "2027-03-10 – 2027-03-17", recogida: "Hotel Taj" } });
+      datos: { nombres: "Ana Pérez", fechas: "2027-03-10 – 2027-03-17", recogida: "Hotel Taj" },
+      desglose: { adultos: 2, menores: 1, edades: [], infantes: 1 }, opcion: "Privado", comentarios: null }); // REQ-11370
     expect(pedidoDeViaje({ ...v, time: "" })).toEqual({ fecha: "2027-03-10", hora: null, personas: 4, puntoEncuentro: null });
   });
   it("REQ-11263: inicio del tour y capture_before (retención + 7 días)", () => {
