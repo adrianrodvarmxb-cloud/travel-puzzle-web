@@ -2,6 +2,7 @@ import type { FichaLang } from '@/ficha/lib/model';
 import type { QuoteLineKind, QuoteReason, TangolStepsModel } from '@/booking/lib/tangol-steps';
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
 import type { FlowStepBodyProps } from './FlowStepper';
+import { AutoSubmitForm } from './AutoSubmitForm';
 
 /**
  * REQ-10959 · Ola 8, PR 3: cuerpos «fecha y horario» y «personas» de un tour de Tangol en la página del paso de
@@ -66,17 +67,20 @@ export function TangolDateTimeBody({ page, lang }: FlowStepBodyProps) {
           {t.options.length === 0 && <p className="text-sm text-white/80">{c.noOptions}</p>}
           <ul className="space-y-2">
             {t.options.map((o) => (
-              <li key={o.code} data-opcion={o.code} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/10 p-4 text-white">
-                <div>
-                  <p className="font-semibold">{o.name}</p>
-                  <p className="text-sm text-white/80">
-                    {o.startTime && <span>{o.startTime}</span>}
-                    {o.startTime && o.priceText !== null && <span> · </span>}
-                    {o.priceText !== null && <span>{o.priceText} {c.perAdult}</span>}
-                  </p>
-                  {o.hoursCancelation !== null && o.hoursCancelation > 0 && <p className="text-xs text-white/70">{c.cancel(o.hoursCancelation)}</p>}
-                </div>
-                <a href={o.href} className={boton}>{c.choose}</a>
+              <li key={o.code} data-opcion={o.code}>
+                {/* REQ-11334: toda la fila es el enlace (como los referentes); al tocarla se avanza a personas. */}
+                <a href={o.href} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/10 p-4 text-white hover:bg-white/20">
+                  <span>
+                    <span className="block font-semibold">{o.name}</span>
+                    <span className="block text-sm text-white/80">
+                      {o.startTime && <span>{o.startTime}</span>}
+                      {o.startTime && o.priceText !== null && <span> · </span>}
+                      {o.priceText !== null && <span>{o.priceText} {c.perAdult}</span>}
+                    </span>
+                    {o.hoursCancelation !== null && o.hoursCancelation > 0 && <span className="block text-xs text-white/70">{c.cancel(o.hoursCancelation)}</span>}
+                  </span>
+                  <span className={boton}>{c.choose}</span>
+                </a>
               </li>
             ))}
           </ul>
@@ -122,15 +126,15 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
         <h2 className="font-display text-xl font-bold">{c.people}</h2>
         <p className="text-sm text-white/80">{t.date}{t.option.startTime ? ` · ${t.option.startTime}` : ''} · {t.option.name} · <a href={t.dateStepHref} className={enlace}>{c.changeDate}</a></p>
       </div>
-      <form method="get" action={page.steps.find((s) => s.id === 'people')?.href.split('?')[0]} className="space-y-3">
+      {/* REQ-11333: el total se recalcula al cambiar las personas (el formulario se manda solo); sin botón «Actualizar». */}
+      <AutoSubmitForm action={page.steps.find((s) => s.id === 'people')?.href.split('?')[0]} className="space-y-3" fallbackLabel={c.update}>
         <input type="hidden" name="paso" value="people" />
         <input type="hidden" name="fecha" value={t.date} />
         <input type="hidden" name="opcion" value={t.option.code} />
         <Contador name="adultos" label={c.adults} value={t.people.adults} min={1} max={20} />
         {t.childrenOffered && <Contador name="ninos" label={c.children} hint={t.ages ? c.childrenAges(t.ages.childFrom, t.ages.childTo) : undefined} value={t.people.children} min={0} max={20} />}
         {t.infantsOffered && <Contador name="bebes" label={c.infants} value={t.people.infants} min={0} max={20} />}
-        <button type="submit" className="rounded-full bg-white/20 px-5 py-2 text-sm font-semibold text-white hover:bg-white/30">{c.update}</button>
-      </form>
+      </AutoSubmitForm>
       {q && q.ok && q.total !== null && v && (
         <div data-total={q.total} data-total-mxn={v.final ? v.total : undefined} className="rounded-2xl bg-white/10 p-4">
           <ul className="space-y-1 text-sm text-white/90">

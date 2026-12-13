@@ -10,6 +10,7 @@ import type { BookingDetailsResult, MakeBookingInput, MakeBookingResult } from "
 import { conFormatoTangol, tangolBookingInput, tangolBookingUuid, type TangolRequestForBooking } from "./lib/booking-input";
 import { voucherDesdeReserva, voucherTangol, type VoucherRequest } from "./lib/voucher"; // REQ-11325
 import type { SettleInput, SettleResult } from "../payments/settle";
+import { TERMINOS } from "@/legal/lib/terminos";
 
 /** REQ-11325: lo que el voucher toma de `TripRequest` además de lo de la reserva; opcional para no romper el cableado viejo. */
 type RequestVoucherExtras = Partial<Pick<VoucherRequest, "tripTitle" | "firstName" | "time">>;
@@ -52,7 +53,7 @@ export interface TangolReserveOptions {
   /** REQ-11325: correo al cliente (mismo remitente que los correos de pagos). Sin él, no hay voucher. */
   sendCustomer?(m: { to: string; subject: string; html: string; text: string }): Promise<unknown>;
   /** REQ-11325: marca del voucher (logo y sitio de los correos de pagos; WhatsApp del sitio). */
-  voucher?: { logoUrl: string; siteUrl: string; whatsapp?: string };
+  voucher?: { logoUrl: string; siteUrl: string; whatsapp?: string; empresa?: string };
 }
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -185,7 +186,8 @@ export async function tangolReserveDepsFromEnv(env: Record<string, string | unde
     sendTeam: sd.sendTeam,
     // REQ-11325: el voucher sale por el mismo remitente, logo y sitio que los correos de pagos; WhatsApp del sitio.
     sendCustomer: sd.sendCustomer,
-    voucher: { logoUrl: sd.logoUrl, siteUrl: sd.siteUrl, ...(env.WHATSAPP_NUMBER ? { whatsapp: env.WHATSAPP_NUMBER } : {}) },
+    // REQ-11339: la constancia de contratación del voucher usa los mismos datos de la agencia que el correo de pago (REQ-3523).
+    voucher: { logoUrl: sd.logoUrl, siteUrl: sd.siteUrl, ...(env.WHATSAPP_NUMBER ? { whatsapp: env.WHATSAPP_NUMBER } : {}), empresa: TERMINOS.split("\n")[0].trim() },
   });
 }
 

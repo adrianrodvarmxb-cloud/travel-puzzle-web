@@ -1,9 +1,10 @@
 /** Dependencias reales de las cuentas de cliente (D1 y Resend). REQ-1591…1594 y REQ-1599. */
-import { getPrisma } from "@/lib/prisma";
+import { getD1, getPrisma } from "@/lib/prisma";
 import { ACCOUNTS_ENABLED } from "@/lib/features";
 import { getTourSummary } from "@/booking/tour-summary";
 import type { LoginDeps } from "./login";
-import type { TourBookingRow, TripRequestRow } from "./lib/bookings";
+import type { ProviderBookingRow, TourBookingRow, TripRequestRow } from "./lib/bookings";
+import type { AccountVoucherDeps } from "./voucher";
 
 const userSelect = { id: true, email: true, name: true, role: true, updatedAt: true } as const;
 
@@ -44,10 +45,59 @@ export async function loadAccountRows(email: string): Promise<{ tours: TourBooki
     eventDate: r.eventDate, status: r.status, paymentStatus: r.paymentStatus, price: Number(r.price), currency: r.currency,
   }));
   const reqIds = await prisma.$queryRaw<Array<{ id: string }>>`SELECT id FROM TripRequest WHERE lower(email) = ${e} ORDER BY createdAt DESC LIMIT 200`;
-  const requests: TripRequestRow[] = reqIds.length
-    ? await prisma.tripRequest.findMany({ where: { id: { in: reqIds.map((r) => r.id) } }, select: { ref: true, tripTitle: true, date: true, status: true, createdAt: true } })
+  const reqRows = reqIds.length
+    ? await prisma.tripRequest.findMany({ where: { id: { in: reqIds.map((r) => r.id) } }, select: { id: true, ref: true, tripTitle: true, date: true, status: true, createdAt: true, time: true, hotel: true } })
     : [];
+  // REQ-11365: la reserva con el proveedor (Tangol, Big Bus) de cada solicitud.
+  const bookings = await providerBookings(reqRows.map((r) => r.id));
+  const requests: TripRequestRow[] = reqRows.map(({ id, ...r }) => ({ ...r, booking: bookings.get(id) ?? null }));
   return { tours, requests };
+}
+
+interface D1All {
+  prepare(sql: string): { bind(...v: unknown[]): { all<T>(): Promise<{ results?: T[] }>; first<T>(): Promise<T | null> } };
+}
+
+/** REQ-11365: filas de `OctoBooking` por solicitud (la más reciente). Si la tabla no está o falla, Mi cuenta sigue sin ellas. */
+// REQ-11365
+async function providerBookings(requestIds: string[]): Promise<Map<string, ProviderBookingRow>> {
+  const out = new Map<string, ProviderBookingRow>();
+  if (!requestIds.length) return out;
+  try {
+    const d1 = getD1() as unknown as D1All;
+    for (let i = 0; i < requestIds.length; i += 90) {
+      const lote = requestIds.slice(i, i + 90);
+      const { results } = await d1
+        .prepare(`SELECT "requestId", "provider", "status", "supplierReference", "delivery" FROM "OctoBooking" WHERE "requestId" IN (${lote.map(() => "?").join(",")}) ORDER BY "createdAt" ASC`)
+        .bind(...lote)
+        .all<ProviderBookingRow & { requestId: string }>();
+      for (const { requestId, ...b } of results ?? []) out.set(requestId, b);
+    }
+  } catch (e) {
+    console.error("[mi-cuenta] reservas con proveedor:", (e as Error)?.message ?? e);
+  }
+  return out;
+}
+
+/** REQ-11365: dependencias reales del voucher de Mi cuenta (Prisma, D1 y la marca de los correos). */
+// REQ-11365
+export function accountVoucherDeps(): AccountVoucherDeps {
+  const prisma = getPrisma();
+  const site = (process.env.SITE_URL ?? "").replace(/\/+$/, "");
+  const wa = process.env.WHATSAPP_NUMBER?.trim();
+  return {
+    findRequest: (ref) =>
+      prisma.tripRequest.findUnique({
+        where: { ref },
+        select: { id: true, ref: true, email: true, tripTitle: true, optionName: true, date: true, time: true, hotel: true, language: true, firstName: true, adults: true, children: true, infants: true },
+      }),
+    findBooking: async (requestId) => (await providerBookings([requestId])).get(requestId) ?? null,
+    paidCentavos: async (requestId) => {
+      const r = await prisma.payment.aggregate({ where: { requestId, status: "paid" }, _sum: { amountCentavos: true } });
+      return r._sum.amountCentavos ?? null;
+    },
+    marca: { logoUrl: `${site}/brand/logo-tp-oscuro.png`, siteUrl: site, ...(wa ? { whatsapp: wa } : {}) },
+  };
 }
 
 /** REQ-1594 */

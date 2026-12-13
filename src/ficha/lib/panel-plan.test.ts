@@ -19,6 +19,13 @@ describe("REQ-10782: panel en dos ejes", () => {
     expect(p).toEqual({ control: "request-form", chargedBy: "none", chargeCurrency: null, paymentNote: "advisor-confirms", fellBackToAdvisor: false, leadHours: 24 });
     expect(p.control).not.toBe("calendar");
   });
+  it("REQ-11332: Tangol con el flujo único encendido (onlineRequest): se paga en línea, cobra Travel Puzzle en la moneda del precio y la confirmación es inmediata; sin precio o con otro proveedor en solicitud, sigue «el asesor confirma»", () => {
+    const tangol = f({ mode: "request", chargedBy: "travelpuzzle", leadHours: 24 }, { provider: "tangol", price: { amount: 15, currency: "USD", per: "person" } });
+    expect(panelPlan(tangol, { ...on, onlineRequest: true })).toEqual({ control: "request-form", chargedBy: "travelpuzzle", chargeCurrency: "USD", paymentNote: "pay-online-instant", fellBackToAdvisor: false, leadHours: 24 });
+    expect(panelPlan(tangol, { ...on, onlineRequest: false })).toMatchObject({ chargedBy: "none", chargeCurrency: null, paymentNote: "advisor-confirms" });
+    expect(panelPlan(f({ mode: "request", chargedBy: "none", leadHours: null }, { provider: "agencia-x", price: { amount: 15, currency: "USD", per: "person" } }), { ...on, onlineRequest: true })).toMatchObject({ chargeCurrency: null, paymentNote: "advisor-confirms" });
+    expect(panelPlan(f({ mode: "request", chargedBy: "travelpuzzle", leadHours: null }, { provider: "tangol", price: null }), { ...on, onlineRequest: true })).toMatchObject({ chargeCurrency: null, paymentNote: "advisor-confirms" });
+  });
   it("REQ-10782: Big Bus con compra directa: caja de compra, cobra Travel Puzzle, paga ahora; apagada, cae al asesor", () => {
     expect(panelPlan(f({ mode: "purchase", chargedBy: "travelpuzzle", leadHours: null }, { price: { amount: 49, currency: "USD", per: "person" } }), on)).toMatchObject({ control: "purchase-box", chargedBy: "travelpuzzle", chargeCurrency: "USD", paymentNote: "pay-now" });
     expect(panelPlan(f({ mode: "purchase", chargedBy: "travelpuzzle", leadHours: null }), { ...on, directPurchase: false })).toMatchObject({ control: "advisor", fellBackToAdvisor: true, paymentNote: "advisor-confirms" });

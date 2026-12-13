@@ -8,7 +8,7 @@
 import { esc, kit, renderShell, supportCard, whatsappUrl, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceRows } from "@/booking/lib/destination-assistance";
-import { formatMXN } from "@/payments/lib/email";
+import { constanciaContratacion, formatMXN } from "@/payments/lib/email";
 import type { MakeBookingInput, MakeBookingResult } from "./booking";
 
 export type VoucherLang = "es" | "en";
@@ -39,6 +39,11 @@ export interface VoucherTangolInput {
   logoUrl: string;
   siteUrl: string;
   whatsapp?: string;
+  /**
+   * REQ-11339: datos de la agencia (primer párrafo de /terminos) para la constancia de contratación (NOM-010-TUR,
+   * REQ-3523) con el contrato de adhesión Profeco (REQ-11242), términos y aviso de privacidad. Sin ella, no sale el bloque.
+   */
+  empresa?: string;
 }
 
 const MESES = {
@@ -135,6 +140,10 @@ export function voucherTangol(i: VoucherTangolInput): { subject: string; html: s
   const table = `<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${rows
     .map(([a, b]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:150px;vertical-align:top">${esc(a)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(b)}</td></tr>`)
     .join("")}</table>`;
+  // REQ-11339: constancia de contratación con el contrato Profeco, términos y privacidad; la fecha y las personas, en el idioma del voucher.
+  const constancia = i.empresa
+    ? constanciaContratacion({ ref: i.ref, tripTitle: i.tourTitle, firstName: i.firstName, kind: "total", centavos: i.centavos, logoUrl: i.logoUrl, fecha: fechaLarga(i.date, i.lang), personas: personas(i), empresa: i.empresa, siteUrl: i.siteUrl }, { confirmada: true })
+    : null;
   const body = `<tr><td style="padding:26px 26px 0">
 ${k.status(t.status, UI.GREEN, B.muted)}
 <h1 style="margin:8px 0;font-size:24px;line-height:1.2;color:${N9}">${esc(t.hero)}</h1>
@@ -143,13 +152,14 @@ ${table}
 <p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(t.show)}</p>
 <div style="margin-top:18px;padding:14px 16px;border:1px solid ${LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${N9}">${esc(t.policyTitle)}</p>${policy
     .map((p) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${N9}">${esc(p)}</p>`).join("")}</div>
+${constancia ? constancia.html : ""}
 </td></tr>
 ${supportCard({ eyebrow: k.eyebrow(t.support), title: t.help, subtitle: t.waSub, waUrl, waLabel: t.whatsapp })}`;
   const html = renderShell({
     lang: i.lang, subject, preheader: `${i.bookingConfirmation} · ${i.tourTitle}`, logoUrl: i.logoUrl, waUrl,
     labels: { myBooking: t.myBooking, help: t.helpShort, follow: t.follow, footer: t.footer, slogan: t.slogan }, body,
   });
-  const text = [subject, "", t.intro(i.firstName), "", ...rows.map(([a, b]) => `${a}: ${b}`), "", t.show, "", t.policyTitle, ...policy, ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : [])].join("\n");
+  const text = [subject, "", t.intro(i.firstName), "", ...rows.map(([a, b]) => `${a}: ${b}`), "", t.show, "", t.policyTitle, ...policy, ...(constancia ? ["", ...constancia.text] : []), ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : [])].join("\n");
   return { subject, html, text };
 }
 
@@ -170,7 +180,7 @@ export function voucherDesdeReserva(p: {
   bookingConfirmation: string;
   centavos: number;
   tarifa: { startTime: string | null; hoursCancelation: number | null } | null;
-  marca: { logoUrl: string; siteUrl: string; whatsapp?: string };
+  marca: { logoUrl: string; siteUrl: string; whatsapp?: string; empresa?: string };
 }): VoucherTangolInput {
   const { request: r, input, made } = p;
   const tour = made?.tours.find((x) => !input.tour.optionCode || !x.optionCode || x.optionCode === input.tour.optionCode) ?? made?.tours[0] ?? null;
@@ -193,5 +203,6 @@ export function voucherDesdeReserva(p: {
     logoUrl: p.marca.logoUrl,
     siteUrl: p.marca.siteUrl,
     ...(p.marca.whatsapp ? { whatsapp: p.marca.whatsapp } : {}),
+    ...(p.marca.empresa ? { empresa: p.marca.empresa } : {}), // REQ-11339
   };
 }

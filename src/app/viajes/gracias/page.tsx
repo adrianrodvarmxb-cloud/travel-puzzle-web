@@ -12,10 +12,12 @@ import { headers } from 'next/headers';
 import { addonsPickOn } from '@/trips/lib/addon-pick';
 import { cartFlags } from '@/cart/lib/flags';
 import { parseTripPieceQuery, tripPieceHref } from '@/cart/lib/trip-piece';
+import { intentoDeQuery, reservaConfirmadaView } from '@/booking/lib/reserva-confirmada';
+import { loadReservaEnLinea, reservaConfirmadaIo } from '@/booking/reserva-confirmada-load';
 
 export const metadata: Metadata = { title: 'Gracias' /* REQ-11273: el template pone la marca */, robots: { index: false, follow: false } };
 
-/** Thank you page de la solicitud (documento 2024). */
+/** Thank you page de la solicitud (documento 2024); REQ-11335: confirmación de la reserva en línea de Tangol. */
 export default async function ThanksPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
     if (!anyTripsVisible()) notFound();
     const q = await searchParams;
@@ -27,6 +29,46 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
     const pieza = cartFlags(env).enabled && addonsPickOn(env.FICHA_ADDONS_ENABLED, (await headers()).get('host')) ? parseTripPieceQuery({ ...q, folio: folio ?? undefined }) : null;
     const arma = pieza ? tripPieceHref(pieza) : null;
     const wa = process.env.WHATSAPP_NUMBER ? `https://wa.me/${process.env.WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola Travel Puzzle, mi folio es ${folio ?? ''}.`)}` : null;
+    const footer = <SiteFooter contact={{ whatsapp: contactFromEnv(process.env as Record<string, string | undefined>).whatsapp, email: process.env.EMAIL_REPLY_TO, socials: contactFromEnv(process.env as Record<string, string | undefined>).socials }} helpEnabled={isHelpVisible(process.env.BOOKINGS_ENABLED)} />;
+
+    // REQ-11335: reserva en línea (Tangol): «Tu reserva está confirmada» con el número del proveedor, como los referentes.
+    const enLinea = folio ? await loadReservaEnLinea(folio, await reservaConfirmadaIo()).catch((e) => { console.error(`[gracias] reserva en línea ${folio}:`, (e as Error).message); return null; }) : null;
+    if (enLinea) {
+        const v = reservaConfirmadaView(enLinea, { lang: await getRouteLanguage(), intento: intentoDeQuery(q.n), thanksPath: '/viajes/gracias', backHref: '/' });
+        return (
+            <div className="min-h-screen bg-background">
+                {v.kind === 'confirmando' && <meta httpEquiv="refresh" content={`${v.refreshSeconds};url=${v.nextHref}`} />}
+                <Navbar />
+                <main className="tp-dark min-h-[70vh]">
+                    <section data-reserva-en-linea={v.kind} className="mx-auto max-w-xl px-4 py-20 text-center">
+                        <p className="text-5xl" aria-hidden>{v.kind === 'confirmada' ? '✅' : '🧩'}</p>
+                        <h1 className="font-display mt-4 text-3xl font-bold text-white md:text-4xl">{v.title}</h1>
+                        <p className="mt-3 text-lg text-[#D5DCEE]">{v.lead}</p>
+                        {v.kind === 'confirmada' ? (
+                            <>
+                                <dl className="mx-auto mt-8 max-w-md rounded-2xl bg-white/10 p-5 text-left text-white">
+                                    {v.rows.map(([k, val]) => (
+                                        <div key={k} className="flex justify-between gap-4 border-b border-white/10 py-2 last:border-0">
+                                            <dt className="text-sm text-[#A9B6D6]">{k}</dt>
+                                            <dd className="text-right text-sm font-semibold">{val}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                                <p className="mt-4 text-sm text-[#A9B6D6]">{v.mail}</p>
+                            </>
+                        ) : (
+                            <p className="font-data mt-6 text-sm uppercase tracking-[0.2em] text-[#A9B6D6]">{v.folio}</p>
+                        )}
+                        <div className="mt-8 flex flex-col items-center gap-3">
+                            {v.kind === 'confirmando' && <a href={v.nextHref} className="text-sm text-[#7CC4FF] underline">↻</a>}
+                            <Link href="/" className="text-sm text-[#7CC4FF] underline">{v.back}</Link>
+                        </div>
+                    </section>
+                </main>
+                {footer}
+            </div>
+        );
+    }
     return (
         <div className="min-h-screen bg-background">
             <Navbar />
@@ -44,7 +86,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
                     </div>
                 </section>
             </main>
-            <SiteFooter contact={{ whatsapp: contactFromEnv(process.env as Record<string, string | undefined>).whatsapp, email: process.env.EMAIL_REPLY_TO, socials: contactFromEnv(process.env as Record<string, string | undefined>).socials }} helpEnabled={isHelpVisible(process.env.BOOKINGS_ENABLED)} />
+            {footer}
         </div>
     );
 }

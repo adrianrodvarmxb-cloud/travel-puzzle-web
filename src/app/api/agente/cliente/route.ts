@@ -7,7 +7,24 @@ import { cancellationSchema } from '@/trips/schemas/trip';
 
 export const dynamic = 'force-dynamic';
 
+// REQ-11350, REQ-11351, REQ-11353, REQ-11354, REQ-11355 (frente #1206): a la respuesta base se le agrega lo del proveedor
+// (solicitud, boletos, política del convenio o del tour) y las reservas de FREETOUR, en src/agente/cliente-extra.ts.
 export async function GET(req: NextRequest) {
+    const res = await respuestaBase(req);
+    if (res.status !== 200) return res;
+    try {
+        const body = await res.clone().json();
+        const sp = req.nextUrl.searchParams;
+        const q = { telefono: (sp.get('telefono') ?? '').slice(0, 20) || undefined, folio: (sp.get('folio') ?? '').slice(0, 40) || undefined, correo: (sp.get('correo') ?? '').slice(0, 200) || undefined };
+        const { enriquecerCliente, clienteExtraDeps } = await import('@/agente/cliente-extra');
+        return NextResponse.json(await enriquecerCliente(body, q, await clienteExtraDeps(process.env as Record<string, string | undefined>)), sinCache);
+    } catch (e) {
+        console.error('[agente] cliente (extra):', (e as Error).message);
+        return res;
+    }
+}
+
+async function respuestaBase(req: NextRequest) {
     const no = puerta(req); if (no) return no;
     if (!clientesEncendido(process.env as Record<string, string | undefined>)) return NextResponse.json({ error: 'not_found' }, { status: 404 });
     const sp = req.nextUrl.searchParams;
