@@ -9,6 +9,7 @@ import { esc, kit, renderShell, supportCard, whatsappUrl, UI } from "@/notificat
 import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceFor } from "@/booking/lib/destination-assistance";
 import { fechaLarga } from "@/tangol/lib/voucher";
+import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
 
 export type RecordatorioLang = "es" | "en";
 
@@ -49,7 +50,7 @@ const T = {
     tour: "Tour", option: "Opción", when: "Fecha", time: "Hora de salida", allDay: "Válido todo el día", conf: "Confirmación del operador", ref: "Folio Travel Puzzle",
     meeting: "Punto de encuentro", pickup: "Recogida", duration: "Duración", operator: "Opera en destino", phone: "Teléfono del operador (24 h)", maps: "Ver en Google Maps",
     bring: "Qué llevar", policyTitle: "Cancelaciones",
-    policyHours: (h: number) => `Puedes pedir la cancelación hasta ${h} horas antes de la salida; después ya no se puede cancelar.`,
+    policyHours: (h: number) => `Puedes pedir la cancelación hasta ${h} horas antes de la salida; después ya no se puede cancelar. ${reembolsoTotal("enPlazo", "es")}`, // REQ-11403
     policyNone: "El plazo para cancelar depende del tour; escríbenos y te lo confirmamos.",
     lost: "¿No encuentras a tu guía?", lostSteps: (tel: string | null) => ["Revisa el punto de encuentro y la hora en este correo.", ...(tel ? [`Llama al operador: ${tel}.`] : []), "Escríbenos por WhatsApp con tu folio y te ayudamos."],
     calendar: "Agregar a mi calendario",
@@ -65,7 +66,7 @@ const T = {
     tour: "Tour", option: "Option", when: "Date", time: "Departure time", allDay: "Valid all day", conf: "Operator confirmation", ref: "Travel Puzzle reference",
     meeting: "Meeting point", pickup: "Pick-up", duration: "Duration", operator: "Operated on site by", phone: "Operator phone (24 h)", maps: "Open in Google Maps",
     bring: "What to bring", policyTitle: "Cancellations",
-    policyHours: (h: number) => `You can request a cancellation up to ${h} hours before departure; after that it can no longer be cancelled.`,
+    policyHours: (h: number) => `You can request a cancellation up to ${h} hours before departure; after that it can no longer be cancelled. ${reembolsoTotal("enPlazo", "en")}`, // REQ-11403
     policyNone: "The cancellation deadline depends on the tour; message us and we will confirm it.",
     lost: "Can't find your guide?", lostSteps: (tel: string | null) => ["Check the meeting point and time in this email.", ...(tel ? [`Call the operator: ${tel}.`] : []), "Message us on WhatsApp with your reference and we will help."],
     calendar: "Add to my calendar",

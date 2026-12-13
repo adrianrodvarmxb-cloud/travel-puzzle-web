@@ -28,6 +28,8 @@ const SCOPE: readonly RegExp[] = [
   /^\/guias$/,
   // REQ-3450: blog (índice, pilar y artículo), en español y en inglés (gate B2).
   /^\/blog(\/[^/]+){0,2}$/,
+  // REQ-10802: Términos, Privacidad y Cookies, con traducción de cortesía y §J (el español manda).
+  /^\/(terminos|privacidad|cookies)$/,
 ];
 export function inScope(path: string): boolean {
   const p = path.length > 1 ? path.replace(/\/+$/, "") : path;

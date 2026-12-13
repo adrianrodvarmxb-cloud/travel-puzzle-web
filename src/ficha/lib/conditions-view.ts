@@ -7,6 +7,7 @@
  */
 import type { FichaCancellation, FichaLang } from "./model";
 import { cancellationSummary } from "./cancellation";
+import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
 import { operatedByLabel, withoutOperatorNotes } from "./operator"; // REQ-11118
 
 const clean = (items: string[]) => [...new Set(items.map((s) => s.trim()).filter(Boolean))];
@@ -27,9 +28,10 @@ export interface ConditionsView { cancellation: string | null; howTitle: string;
  * Bloque 14: la única política (en horas, resumida; si no hay plazo, el texto del proveedor) y «Cómo funciona tu
  * reserva» con los pasos que arma `bookingSteps` (el plazo único sale de `payment-copy.ts`). Siempre sale.
  */
-// REQ-10832
-export function conditionsView(c: FichaCancellation | null, lang: FichaLang, how: { title: string; steps: string[] }): ConditionsView {
-  const cancellation = cancellationSummary(c?.hours, lang) ?? (c?.text?.trim() || null);
+// REQ-10832; REQ-11403: si cobra Travel Puzzle (`reembolsoTotal`) y hay plazo en horas, se dice que el reembolso es total, en pesos.
+export function conditionsView(c: FichaCancellation | null, lang: FichaLang, how: { title: string; steps: string[] }, o: { reembolsoTotal?: boolean } = {}): ConditionsView {
+  const resumen = cancellationSummary(c?.hours, lang);
+  const cancellation = resumen ? (o.reembolsoTotal ? `${resumen} ${reembolsoTotal("enPlazo", lang)}` : resumen) : (c?.text?.trim() || null);
   return { cancellation, howTitle: how.title, howSteps: clean(how.steps) };
 }
 

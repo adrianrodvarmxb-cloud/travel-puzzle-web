@@ -190,7 +190,7 @@ export function TourAvailabilityCalendar({ events, tourId }: TourAvailabilityCal
                                     {langEvents.map((event) => (
                                         <button
                                             key={event.id}
-                                            onClick={() => router.push(`/events/${event.id}?language=${encodeURIComponent(lang)}&date=${encodeURIComponent(selectedDate)}&time=${encodeURIComponent(formatTime(event.date))}`)}
+                                            onClick={() => router.push(`/events/${event.id}?language=${encodeURIComponent(lang)}&date=${encodeURIComponent(selectedDate)}&time=${encodeURIComponent(formatTime(event.date))}&tour=${encodeURIComponent(tourId)}`)}
                                             className="px-3 py-1.5 bg-muted rounded-full text-sm font-medium hover:bg-tp-blue-primary/10 transition-colors cursor-pointer"
                                         >
                                             {formatTime(event.date)}
