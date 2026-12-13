@@ -25,7 +25,7 @@ describe("correo del boleto", () => {
 
   it("REQ-3421: la cancelación no promete monto ni plazo de reembolso", () => {
     const m = buildCancelCustomerEmail(info);
-    expect(m.text).toContain("Te escribiremos con el detalle del reembolso");
+    expect(m.text).toContain("te reembolsamos el total de lo que pagaste, en pesos"); // REQ-11403
     expect(m.text).not.toMatch(/\d+ ?(días|%)/);
   });
 });

@@ -8,11 +8,21 @@
  */
 import { finalMXN, formatMoney, toMXN, type FxRates } from "@/trips/lib/money";
 import { cobraElProveedor } from "@/tours/lib/price-label";
+import type { FichaModel, FichaPrice } from "@/ficha/lib/model";
 
 type Cur = "MXN" | "USD" | "EUR";
 const T = {
   es: { per: "por persona", approx: "aprox.", provider: (c: string) => `se paga en ${c}; tu banco puede aplicar comisiones` },
   en: { per: "per person", approx: "approx.", provider: (c: string) => `paid in ${c}; your bank may add fees` },
+} as const;
+// REQ-11239 (PO, 11 dic 2026: «como lo hacen los referentes»): lo que cobra el proveedor en su moneda, dicho como GetYourGuide:
+// «€25 por persona (unos $513 pesos; se cobra en euros y tu banco puede cobrar comisión)». Mismo dato y mismo aviso (D4),
+// sin el «EUR €» repetido. El texto anterior queda en T.provider (oculto, reversible).
+const MONEDA = { es: { EUR: "euros", USD: "dólares" }, en: { EUR: "euros", USD: "US dollars" } } as const;
+const sinCodigo = (s: string) => s.replace(/^[A-Z]{3} /, "");
+const PROVEEDOR_REFERENTE = {
+  es: (orig: string, mxn: string | null, c: "EUR" | "USD") => `${orig} por persona (${mxn ? `unos ${mxn} pesos; ` : ""}se cobra en ${MONEDA.es[c]} y tu banco puede cobrar comisión)`,
+  en: (orig: string, mxn: string | null, c: "EUR" | "USD") => `${orig} per person (${mxn ? `about ${mxn} MXN; ` : ""}charged in ${MONEDA.en[c]} and your bank may add a fee)`,
 } as const;
 
 // REQ-11206, REQ-11211
@@ -29,8 +39,25 @@ export function precioAgente(amount: number, currency: string, rates: FxRates | 
   const original = formatMoney(amount, cur as Cur, fmt);
   if (cobraElProveedor(cur, o.providerId)) {
     const mxn = toMXN(amount, cur as Cur, rates);
-    return mxn === null ? `${original} ${t.per} (${t.provider(cur)})` : `${original} ${t.per} (${t.approx} ${formatMoney(mxn, "MXN", fmt)}; ${t.provider(cur)})`;
+    return PROVEEDOR_REFERENTE[fmt](sinCodigo(original), mxn === null ? null : sinCodigo(formatMoney(mxn, "MXN", fmt)), cur as "EUR" | "USD"); // REQ-11239
   }
   const fin = finalMXN(amount, cur as Cur, rates);
   return fin === null ? `${original} ${t.per}` : `${formatMoney(fin, "MXN", fmt)} ${t.per}`;
+}
+
+// REQ-11237 (PO, 11 dic 2026: «garantiza que sea como lo definimos y como lo hacen los referentes»): la ficha que ve Mila
+// con TODOS sus precios (principal, opciones y adicionales) en los pesos finales que muestra el sitio y cobra Stripe.
+// Antes solo se agregaba una línea en pesos y el resto seguía en USD, así que Mila citó «USD 435» y sumó «USD 870».
+// Lo que cobra el proveedor en su moneda (FREETOUR) y sin tipo de cambio, igual que antes. Puro.
+export function fichaEnPesosFinales(f: FichaModel, rates: FxRates | null, providerId?: string | null): FichaModel {
+  if (!rates) return f;
+  const conv = (p: FichaPrice | null): FichaPrice | null => {
+    if (!p || !(p.amount > 0)) return p;
+    const cur = String(p.currency).toUpperCase();
+    if ((cur !== "USD" && cur !== "EUR") || cobraElProveedor(cur, providerId)) return p;
+    const fin = finalMXN(p.amount, cur as Cur, rates);
+    return fin === null ? p : { amount: fin, currency: "MXN", per: p.per };
+  };
+  return { ...f, price: conv(f.price), options: f.options.map((op) => ({ ...op, price: conv(op.price) })),
+    ...(f.addons ? { addons: f.addons.map((a) => ({ ...a, price: conv(a.price) })) } : {}) };
 }
