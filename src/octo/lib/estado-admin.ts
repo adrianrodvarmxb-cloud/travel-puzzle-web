@@ -18,6 +18,8 @@ export interface EstadoReservaApi {
   tono: TonoReserva;
   numero: string | null;
   prueba: boolean;
+  /** REQ-11343: reserva de Tangol confirmada con número: el gestor puede pedir la cancelación a Tangol. */
+  cancelable: boolean;
 }
 
 const PROVEEDOR: Record<string, string> = { tangol: 'Tangol', 'bigbus-octo': 'Big Bus' };
@@ -32,6 +34,7 @@ const ESTADO: Record<string, { texto: string; tono: TonoReserva }> = {
   REJECTED: { texto: 'Rechazada por el proveedor; retención liberada', tono: 'neutro' },
   RELEASED: { texto: 'Apartado liberado', tono: 'neutro' },
   CANCELLED: { texto: 'Cancelada', tono: 'neutro' },
+  CANCELLING: { texto: 'Cancelando con el proveedor: si no se aclara, revisar a mano antes de reembolsar', tono: 'alerta' }, // REQ-11343
 };
 
 function esPrueba(delivery: string | null): boolean {
@@ -53,6 +56,7 @@ export function estadoReservaApi(fila: FilaReservaApi | null): EstadoReservaApi 
     tono: e.tono,
     numero: fila.supplierReference || null,
     prueba: esPrueba(fila.delivery),
+    cancelable: fila.provider === 'tangol' && fila.status === 'CONFIRMED' && !!fila.supplierReference, // REQ-11343
   };
 }
 

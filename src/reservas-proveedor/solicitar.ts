@@ -44,9 +44,17 @@ export type ResultadoSolicitar =
   | "sin_solicitud" | "sin_proveedor" | "apagado" | "portal" | "api" | "sin_config" | "duplicada" | "sin_tiempo" | "sin_secreto"
   | "correo_invalido" | "sin_bandeja" | "borrador" | "enviada" | "error_envio";
 
+/**
+ * REQ-11349: cambio de fecha pedido por el viajero (Mila). La solicitud nueva pide la fecha nueva en el mismo hilo de la
+ * anterior; el TripRequest conserva su fecha hasta que el proveedor confirme (responder.ts la aplica entonces).
+ */
+export interface CambioFecha { fecha: string; hora: string | null; endDate: string | null; inReplyTo?: string | null }
+
 // REQ-11263
-export async function solicitarReserva(ref: string, d: DepsSolicitar): Promise<ResultadoSolicitar> {
-  const datos = await d.repo.viajeYProveedor(ref);
+export async function solicitarReserva(ref: string, d: DepsSolicitar, cambio?: CambioFecha): Promise<ResultadoSolicitar> {
+  const leido = await d.repo.viajeYProveedor(ref);
+  // REQ-11349: con cambio, se pide la fecha nueva; la original queda anotada en el detalle.
+  const datos = leido && cambio ? { ...leido, viaje: { ...leido.viaje, date: cambio.fecha, time: cambio.hora ?? leido.viaje.time, endDate: cambio.endDate ?? leido.viaje.endDate } } : leido;
   if (!datos) return "sin_solicitud";
   if (!datos.proveedor) {
     // REQ-11379: el viaje es de una agencia que no está ligada a ningún proveedor (Proveedor.agencyId): no sale y el PO lo sabe.
@@ -83,7 +91,8 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar): Promise<R
   // exterior (retención o tour − 24 h) y el barrido los invalida al vencer el corte real.
   const vence = estado === "pendiente_aprobacion" ? limiteExterior(d.ahora, d.heldAt, v) : corte.corteAt;
   const enlaces = await crearEnlaces(d.secreto, { base: `${d.siteUrl.replace(/\/+$/, "")}/api/reservas-proveedor`, folio, vence: Date.parse(vence), nonce: d.nonce() });
-  const sol = armarSolicitud({ config, datos: info, corteAt: corte.corteAt, enlaces });
+  const desde = leido && cambio ? `${leido.viaje.date}${leido.viaje.time ? ` ${leido.viaje.time}` : ""}` : undefined;
+  const sol = armarSolicitud({ config, datos: info, corteAt: corte.corteAt, enlaces, ...(cambio && { cambioDesde: desde, inReplyTo: cambio.inReplyTo ?? undefined }) });
   if (!sol) { await avisar(avisoNoSalio(r, "el correo no se pudo armar (destinatario bloqueado o texto con montos)")); return "correo_invalido"; }
 
   if (estado === "pendiente_aprobacion" && !d.dejarBorrador) {
@@ -93,7 +102,8 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar): Promise<R
   const { cc } = destinatariosReserva(config, info.personas);
   const detalle: Detalle = { ...pedidoDeViaje(v), viaje: info.viaje, proveedor: nombre, idioma: config.idioma, zonaHoraria: config.zonaHoraria,
     para, cc, contacto: String(datos.proveedor.contacto ?? ""), saludo: config.saludo, trato: config.trato, // REQ-11290
-    plazoHoras: config.plazoHoras }; // REQ-11376
+      plazoHoras: config.plazoHoras, // REQ-11376
+    ...(cambio && leido && { cambioDeFecha: { desde: leido.viaje.date, desdeHora: leido.viaje.time || null, endDate: cambio.endDate, pedidoAt: ahora } }) }; // REQ-11349
   const id = d.nuevoId();
   await d.repo.crear({ id, ref: v.ref, proveedorId: config.proveedorId, estado, messageId: null, tokenHash: enlaces.tokenHash,
     enviadaAt: null, corteAt: corte.corteAt, recordatorios: 0, confirmacionProveedor: null, confirmadoPor: null, detalle, createdAt: ahora });
@@ -109,7 +119,7 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar): Promise<R
   try {
     const messageId = await d.enviar(sol.correo);
     await d.repo.cambiar(id, "enviada", { messageId, enviadaAt: ahora }, ahora);
-    if (d.cliente) await avisarCliente({ id, ref: v.ref, proveedorId: config.proveedorId, estado: "enviada", messageId, tokenHash: null, enviadaAt: ahora, corteAt: corte.corteAt,
+    if (d.cliente && !cambio) await avisarCliente({ id, ref: v.ref, proveedorId: config.proveedorId, estado: "enviada", messageId, tokenHash: null, enviadaAt: ahora, corteAt: corte.corteAt,
       recordatorios: 0, confirmacionProveedor: null, confirmadoPor: null, detalle, createdAt: ahora, updatedAt: ahora }, "recibida", { plazoHoras: horasHasta(corte.corteAt, d.ahora) },
       { ...d.cliente, soloMila: true }); // REQ-11319; REQ-11383: el correo «Tu tarjeta está retenida» ya lleva el plazo (un solo correo del mismo evento)
     if (sol.comentariosOmitidos) await avisar(avisoComentarios(r)); // REQ-11370

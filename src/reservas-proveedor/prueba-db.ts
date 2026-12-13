@@ -19,7 +19,7 @@ export function dbDePrueba(): { db: DbReservas; sql: Sqlite } {
   sql.exec(`CREATE TABLE "TripRequest"("id" TEXT PRIMARY KEY, "ref" TEXT UNIQUE, "tripId" TEXT, "tripTitle" TEXT, "optionName" TEXT, "date" TEXT,
     "endDate" TEXT, "time" TEXT DEFAULT '', "adults" INTEGER, "children" INTEGER DEFAULT 0, "infants" INTEGER DEFAULT 0, "firstName" TEXT,
     "lastName" TEXT, "email" TEXT DEFAULT '', "phone" TEXT DEFAULT '', "hotel" TEXT DEFAULT '', "language" TEXT DEFAULT 'es',
-    "childAges" TEXT DEFAULT '[]', "comments" TEXT DEFAULT '', "status" TEXT DEFAULT 'held')`); // REQ-11370, REQ-11385
+    "childAges" TEXT DEFAULT '[]', "comments" TEXT DEFAULT '', "status" TEXT DEFAULT 'held', "notes" TEXT DEFAULT '')`); // REQ-11370, REQ-11385, REQ-11348, REQ-11349
   sql.exec(readFileSync("migrations/0041_reserva_solicitud.sql", "utf8"));
   const db: DbReservas = {
     all: async <T,>(q: string, ...v: unknown[]) => sql.prepare(q).all(...v) as T[],

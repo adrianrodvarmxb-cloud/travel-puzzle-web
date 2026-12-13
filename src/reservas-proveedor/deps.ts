@@ -12,6 +12,7 @@ import type { DepsResponder } from "./responder";
 import type { DepsBarrido } from "./barrido";
 import type { DepsAvisoCliente, DepsResolucion } from "./resolucion";
 import type { DepsRecordatoriosViaje } from "./recordatorios-viaje";
+import type { DepsGestionProveedor } from "./gestion-cliente";
 import { urlAvisosReserva } from "./lib/aviso-cliente";
 import { TERMINOS } from "@/legal/lib/terminos";
 import { confirmarAntesDeIso, fechaHoraCliente } from "./lib/plazo-cliente";
@@ -78,10 +79,32 @@ export function reservaHeldHook(env: Env): (ref: string) => Promise<unknown> {
   };
 }
 
+/**
+ * REQ-11348, REQ-11349, REQ-11352: lo que usa Mila (src/agente/gestion-deps.ts) al cancelar o cambiar de fecha: sincroniza
+ * la solicitud al proveedor y le escribe por su canal autorizado. La solicitud nueva de un cambio sigue el mismo gate B.
+ */
+export function gestionProveedorDeps(env: Env): DepsGestionProveedor {
+  const b = base(env);
+  const conBandeja = borradoresEncendido(env) && modoBorradores(env) !== "auto" && b.pv.borrador;
+  return {
+    repo: b.repo, ahora: b.ahora, enviar: b.pv.enviar, avisarPO: b.pv.avisarPO, log: b.log,
+    solicitar: (ref, cambio) => solicitarReserva(ref, {
+      repo: b.repo, ahora: b.ahora, secreto: b.secreto, siteUrl: b.siteUrl, log: b.log,
+      nuevoId: () => `rs_${crypto.randomUUID().replace(/-/g, "")}`, nonce: () => crypto.randomUUID(),
+      enviar: b.pv.enviar, avisarPO: b.pv.avisarPO,
+      dejarBorrador: conBandeja ? (c, p) => b.pv.borrador!(c, p) : undefined,
+    }, cambio),
+  };
+}
+
+/** REQ-11353: lectura de las solicitudes de un folio para /api/agente/cliente. */
+export const solicitudesDeFolio = (ref: string) => createReservasRepo(db()).todasDe(ref);
+
 /** REQ-11264, REQ-11266: página del proveedor y respuesta por correo. */
 export function responderDeps(env: Env): DepsResponder {
   const b = base(env);
-  return { repo: b.repo, ahora: b.ahora, secreto: b.secreto, avisarPO: b.pv.avisarPO, log: b.log, resolucion: resolucionDeps(env, b) }; // REQ-11317, REQ-11318, REQ-11319
+  return { repo: b.repo, ahora: b.ahora, secreto: b.secreto, avisarPO: b.pv.avisarPO, log: b.log, resolucion: resolucionDeps(env, b), // REQ-11317, REQ-11318, REQ-11319
+    viaje: { estado: (ref) => b.repo.estadoViaje(ref), aplicarCambio: (ref, c, ahora) => b.repo.aplicarCambioFecha(ref, c, ahora) } }; // REQ-11348, REQ-11349
 }
 
 /** REQ-11265, REQ-11267: barrido del cron de retenciones. */
