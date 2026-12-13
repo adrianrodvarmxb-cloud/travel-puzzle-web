@@ -5,6 +5,7 @@ import { getTourSummary } from "@/booking/tour-summary";
 import type { LoginDeps } from "./login";
 import type { ProviderBookingRow, TourBookingRow, TripRequestRow } from "./lib/bookings";
 import type { AccountVoucherDeps } from "./voucher";
+import type { SelfCancelDeps } from "./self-cancel";
 
 const userSelect = { id: true, email: true, name: true, role: true, updatedAt: true } as const;
 
@@ -111,4 +112,17 @@ export async function deleteAccount(id: string) {
   if (!u || u.role !== "CLIENT") return false;
   await prisma.user.delete({ where: { id } });
   return true;
+}
+
+/** REQ-11398: dependencias reales de «Cancelar mi reserva» (Tangol): titular por Prisma y cancelación con su cableado. */
+// REQ-11398
+export function accountSelfCancelDeps(): SelfCancelDeps {
+  const prisma = getPrisma();
+  return {
+    findOwner: (ref) => prisma.tripRequest.findUnique({ where: { ref }, select: { email: true } }),
+    cancelDeps: async () => {
+      const { tangolCancelDepsFromEnv } = await import("../tangol/cancel-deps");
+      return tangolCancelDepsFromEnv(process.env as Record<string, string | undefined>);
+    },
+  };
 }
