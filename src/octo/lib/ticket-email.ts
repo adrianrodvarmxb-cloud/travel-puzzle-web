@@ -1,4 +1,5 @@
 /** Correos de la compra directa de Big Bus (ola 3). Puro. */
+import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
 import { esc, kit, renderShell, supportCard, whatsappUrl, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceRows } from "@/booking/lib/destination-assistance";
@@ -29,7 +30,7 @@ export interface TicketMailInput {
   telefonoOperador?: string | null;
 }
 
-/** REQ-11368: textos del boleto en es/en (como el voucher de Tangol). La política no promete monto ni plazo de reembolso (REQ-11391 pendiente). */
+/** REQ-11368: textos del boleto en es/en (como el voucher de Tangol). REQ-11403 (decide REQ-11391): en plazo, reembolso total en pesos; sin plazo de devolución. */
 const TT = {
   es: {
     subject: (ref: string) => `Travel Puzzle / Tu boleto · ${ref}`,
@@ -40,7 +41,7 @@ const TT = {
     policyTitle: "Cancelaciones y cambios",
     policy: [
       "Si necesitas cancelar o cambiar algo, escríbenos por WhatsApp con tu folio o entra a Mis reservas en tu cuenta de Travel Puzzle.",
-      "Revisamos con el operador si tu boleto todavía se puede cancelar según su opción (un boleto usado o con la fecha pasada ya no se puede) y te confirmamos el detalle del reembolso.",
+      "Revisamos con el operador si tu boleto todavía se puede cancelar según su opción (un boleto usado o con la fecha pasada ya no se puede). Si el operador acepta la cancelación dentro de su plazo, te reembolsamos el total de lo que pagaste, en pesos.", // REQ-11403
     ],
     help: "¿Dudas antes de subir?", waSub: "Toca el botón y escríbenos por WhatsApp; ya lleva tu folio.",
     waText: (ref: string) => `Hola Travel Puzzle, tengo el boleto de Big Bus ${ref} y tengo una duda.`,
@@ -55,7 +56,7 @@ const TT = {
     policyTitle: "Cancellations and changes",
     policy: [
       "If you need to cancel or change anything, message us on WhatsApp with your reference or go to My bookings in your Travel Puzzle account.",
-      "We check with the operator whether your ticket can still be cancelled under its option (a used ticket or a past date can no longer be cancelled) and confirm the refund details with you.",
+      "We check with the operator whether your ticket can still be cancelled under its option (a used ticket or a past date can no longer be cancelled). If the operator accepts the cancellation within its window, we refund everything you paid, in Mexican pesos.", // REQ-11403
     ],
     help: "Questions before boarding?", waSub: "Tap the button to message us on WhatsApp; your reference is already included.",
     waText: (ref: string) => `Hi Travel Puzzle, I have Big Bus ticket ${ref} and I have a question.`,
@@ -161,11 +162,11 @@ export function buildOctoTeamEmail(subject: string, lines: string[], logoUrl: st
   return { subject, html, text };
 }
 
-/** Al cliente: recibimos la cancelación; el reembolso lo confirma el equipo según la política (la define el PO). */
-// REQ-3421
+/** Al cliente: recibimos la cancelación. REQ-11403: Big Bus solo cancela dentro de su plazo (`cancellable`): reembolso total en pesos. */
+// REQ-3421, REQ-11403
 export function buildCancelCustomerEmail(i: { ref: string; title: string; firstName: string; logoUrl: string }) {
   const subject = `Travel Puzzle / Cancelación recibida · ${i.ref}`;
-  const lead = `Hola ${i.firstName}, tu cancelación de «${i.title}» quedó registrada con el operador. Te escribiremos con el detalle del reembolso.`;
+  const lead = `Hola ${i.firstName}, tu cancelación de «${i.title}» quedó registrada con el operador. ${reembolsoTotal("cancelada", "es")}`;
   const body = `<tr><td style="padding:26px"><h1 style="margin:0 0 8px;font-size:24px;color:${UI.N9}">Cancelación recibida</h1><p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p></td></tr>`;
   return { subject, html: renderShell({ lang: "es", subject, preheader: lead, logoUrl: i.logoUrl, labels: LABELS, body }), text: [subject, "", lead].join("\n") };
 }

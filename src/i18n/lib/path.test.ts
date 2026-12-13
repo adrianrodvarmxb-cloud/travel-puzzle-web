@@ -47,8 +47,16 @@ describe("inScope", () => {
     expect(inScope("/blog/china/a/b")).toBe(false);
   });
 
-  it("REQ-659: lo demás queda fuera (institucionales, legales, reserva, api)", () => {
-    for (const p of ["/nosotros", "/contacto", "/asesores", "/ayuda", "/terminos", "/privacidad", "/reserva/tok", "/arma-tu-viaje", "/la-primera-pieza", "/admin/viajes", "/viajes/gracias", "/events/1", "/tour-retirado"]) expect(inScope(p)).toBe(false);
+  // REQ-10802 reemplaza la parte legal de REQ-659: Términos, Privacidad y Cookies ya tienen traducción de cortesía con §J.
+  it("REQ-10802: /terminos, /privacidad y /cookies tienen versión por idioma", () => {
+    for (const p of ["/terminos", "/privacidad", "/cookies"]) expect(inScope(p)).toBe(true);
+    expect(localizePath("/terminos", "en")).toBe("/en/terminos");
+    expect(localizePath("/cookies#analitica", "de")).toBe("/de/cookies#analitica");
+    expect(localeRouting("/fr/privacidad", new URLSearchParams(), true)).toEqual({ type: "rewrite", lang: "fr", path: "/privacidad" });
+  });
+
+  it("REQ-659: lo demás queda fuera (institucionales, reserva, api)", () => {
+    for (const p of ["/nosotros", "/contacto", "/asesores", "/ayuda", "/reserva/tok", "/arma-tu-viaje", "/la-primera-pieza", "/admin/viajes", "/viajes/gracias", "/events/1", "/tour-retirado"]) expect(inScope(p)).toBe(false);
   });
 });
 
@@ -69,7 +77,7 @@ describe("localizePath", () => {
 
   it("REQ-655: fuera de alcance, externos, mailto y relativos no cambian", () => {
     expect(localizePath("/nosotros", "en")).toBe("/nosotros");
-    expect(localizePath("/terminos", "en")).toBe("/terminos");
+    expect(localizePath("/contacto", "en")).toBe("/contacto");
     expect(localizePath("https://wa.me/52", "en")).toBe("https://wa.me/52");
     expect(localizePath("//cdn.example.com/x", "en")).toBe("//cdn.example.com/x");
     expect(localizePath("mailto:a@b.c", "en")).toBe("mailto:a@b.c");

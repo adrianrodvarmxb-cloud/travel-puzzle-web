@@ -9,6 +9,7 @@ import { esc, kit, renderShell, supportCard, whatsappUrl, UI } from "@/notificat
 import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceRows } from "@/booking/lib/destination-assistance";
 import { constanciaContratacion, formatMXN } from "@/payments/lib/email";
+import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
 import type { MakeBookingInput, MakeBookingResult } from "./booking";
 import { transferFromDescription } from "./option-transfer";
 import type { DetalleTour } from "@/acompanamiento/lib/detalle";
@@ -118,7 +119,7 @@ const T = {
     tour: "Tour", option: "Opción", when: "Fecha", time: "Hora de salida", who: "Personas", names: "Viajeros",
     conf: "Confirmación de Tangol", pickup: "Recogida", pickupTime: "Hora de recogida", paid: "Cobrado", ref: "Folio Travel Puzzle",
     policyTitle: "Cancelaciones y cambios",
-    policyHours: (h: number) => `Puedes pedir la cancelación hasta ${h} horas antes de la salida; pasado ese plazo ya no se puede cancelar.`,
+    policyHours: (h: number) => `Puedes pedir la cancelación hasta ${h} horas antes de la salida; pasado ese plazo ya no se puede cancelar. ${reembolsoTotal("enPlazo", "es")}`, // REQ-11403
     policyNone: "El plazo para cancelar depende del tour; te lo confirmamos al momento.",
     policyHow: "Para cancelar o cambiar algo, escríbenos por WhatsApp con tu folio y lo gestionamos con el operador.",
     help: "¿Dudas antes del tour?",
@@ -138,7 +139,7 @@ const T = {
     tour: "Tour", option: "Option", when: "Date", time: "Departure time", who: "People", names: "Travelers",
     conf: "Tangol confirmation", pickup: "Pick-up", pickupTime: "Pick-up time", paid: "Charged", ref: "Travel Puzzle reference",
     policyTitle: "Cancellations and changes",
-    policyHours: (h: number) => `You can request a cancellation up to ${h} hours before departure; after that it can no longer be cancelled.`,
+    policyHours: (h: number) => `You can request a cancellation up to ${h} hours before departure; after that it can no longer be cancelled. ${reembolsoTotal("enPlazo", "en")}`, // REQ-11403
     policyNone: "The cancellation deadline depends on the tour; we will confirm it when you write to us.",
     policyHow: "To cancel or change anything, message us on WhatsApp with your reference and we will handle it with the operator.",
     help: "Questions before the tour?",
