@@ -31,6 +31,11 @@ describe("REQ-11232: publicación diaria a prueba de fallas pasajeras", () => {
     expect(guardia).not.toMatch(/git push/);
   });
 
+  it("REQ-11400: solo la corrida lanzada a mano pasa --manual; los turnos programados respetan su horario", () => {
+    expect(guardia).toContain("github.event_name == 'workflow_dispatch' && '--manual'");
+    expect(guardia).toContain("$SECO $ULTIMO $MANUAL");
+  });
+
   it("REQ-11232: la reserva vive en la rama de datos reserva/contenido, nunca en main", () => {
     expect(reserva).toContain("git push -q origin HEAD:refs/heads/reserva/contenido");
     expect(reserva).not.toMatch(/git push[^\n]*(\bmain\b|--force|-f\b)/);
