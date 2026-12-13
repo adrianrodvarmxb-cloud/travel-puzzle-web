@@ -20,6 +20,8 @@ export interface AccountBooking {
   /** REQ-11365: solo en reservas con proveedor (Tangol, Big Bus). */
   time?: string | null; meetingPoint?: string | null; voucherHref?: string | null; helpHref?: string | null;
   tickets?: { label: string; url: string }[];
+  /** REQ-11398: «Cancelar mi reserva» (solo Tangol confirmada y próxima, con la cancelación encendida). */
+  cancelHref?: string | null;
 }
 
 const REQUEST_STATUS: Record<string, string> = {
@@ -48,7 +50,7 @@ function ticketsFrom(delivery: string | null): { label: string; url: string }[] 
  * ayuda (WhatsApp con el folio; nunca cancela solo ni mueve dinero). Sin confirmar, sigue con el estado de la solicitud.
  */
 // REQ-11365
-function requestView(r: TripRequestRow, date: string | null, whatsapp: string | null | undefined): AccountBooking {
+function requestView(r: TripRequestRow, date: string | null, whatsapp: string | null | undefined, selfCancel = false): AccountBooking {
   const base: AccountBooking = { kind: "request", ref: r.ref, title: r.tripTitle, date, upcoming: false, statusLabel: REQUEST_STATUS[r.status] ?? "En revisión", href: null };
   const b = r.booking;
   const name = b ? PROVIDER_NAME[b.provider] : undefined;
@@ -66,6 +68,8 @@ function requestView(r: TripRequestRow, date: string | null, whatsapp: string | 
     voucherHref: `/mi-cuenta/reservas/${encodeURIComponent(r.ref)}/voucher`,
     helpHref: wa ? `https://wa.me/${wa}?text=${encodeURIComponent(text)}` : "/contacto",
     tickets: ticketsFrom(b.delivery),
+    // REQ-11398
+    ...(selfCancel && b.provider === "tangol" && conf ? { cancelHref: `/mi-cuenta/reservas/${encodeURIComponent(r.ref)}/cancelar` } : {}),
   };
 }
 
@@ -88,14 +92,16 @@ function when(date: string | null): number {
   return Date.parse(`${date.slice(0, 10)}T${date.length >= 16 ? date.slice(11, 16) : "00:00"}:00Z`);
 }
 
-export function accountBookings(o: { tours: TourBookingRow[]; requests: TripRequestRow[]; now: Date; whatsapp?: string | null }): AccountBooking[] {
+export function accountBookings(o: { tours: TourBookingRow[]; requests: TripRequestRow[]; now: Date; whatsapp?: string | null; selfCancel?: boolean }): AccountBooking[] {
   const items = [
     ...o.tours.map((r) => ({ d: dateText(r.eventDate, true), r })).map(({ d, r }) => ({ t: when(d), b: { kind: "tour" as const, ref: r.refNumber, title: r.title, date: d, statusLabel: tourStatus(r), href: `/reserva/${r.manageToken}` } })),
-    ...o.requests.map((r) => ({ d: dateText(r.date, false), r })).map(({ d, r }) => ({ t: when(d), b: requestView(r, d, o.whatsapp) })),
+    ...o.requests.map((r) => ({ d: dateText(r.date, false), r })).map(({ d, r }) => ({ t: when(d), b: requestView(r, d, o.whatsapp, o.selfCancel === true) })),
   ];
   const today = o.now.getTime() - 24 * 3600 * 1000;
   const up = items.filter((i) => i.t >= today).sort((a, b) => a.t - b.t);
   const past = items.filter((i) => i.t < today).sort((a, b) => b.t - a.t);
   const none = items.filter((i) => Number.isNaN(i.t));
-  return [...up.map((i) => ({ ...i.b, upcoming: true })), ...past.map((i) => ({ ...i.b, upcoming: false })), ...none.map((i) => ({ ...i.b, upcoming: false }))];
+  // REQ-11398: una reserva pasada o sin fecha nunca ofrece «Cancelar mi reserva».
+  const sinCancelar = <T extends object>(b: T): Omit<T, "cancelHref"> => { if (!("cancelHref" in b)) return b; const { cancelHref: _c, ...rest } = b as T & { cancelHref?: unknown }; return rest; };
+  return [...up.map((i) => ({ ...i.b, upcoming: true })), ...past.map((i) => ({ ...sinCancelar(i.b), upcoming: false })), ...none.map((i) => ({ ...sinCancelar(i.b), upcoming: false }))];
 }

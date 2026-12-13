@@ -21,3 +21,11 @@ describe("REQ-11365: la fila de Mis reservas pinta la reserva confirmada con el 
     expect(html).toContain("https://wa.me/5215536490320?text=");
   });
 });
+
+describe("REQ-11398: la fila ofrece «Cancelar mi reserva» solo con la cancelación encendida", () => {
+  it("REQ-11398: con selfCancel aparece el enlace a la página de cancelación; sin él, no", () => {
+    const base = { tours: [], requests: [{ ref: "SOL-1", tripTitle: "Minitrekking", date: "2026-12-20", status: "paid", createdAt: new Date(), booking: { provider: "tangol", status: "CONFIRMED", supplierReference: "OX2600", delivery: null } }], now: new Date("2026-12-12T12:00:00Z") };
+    expect(renderToStaticMarkup(h(BookingList, { items: accountBookings({ ...base, selfCancel: true }) }))).toContain('href="/mi-cuenta/reservas/SOL-1/cancelar"');
+    expect(renderToStaticMarkup(h(BookingList, { items: accountBookings(base) }))).not.toContain("Cancelar mi reserva");
+  });
+});

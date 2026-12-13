@@ -14,7 +14,7 @@ export default async function MyBookingsPage() {
     const session = await auth().catch(() => null);
     const email = session?.user?.email;
     if (!email) redirect('/mi-cuenta/entrar');
-    const items = accountBookings({ ...(await loadAccountRows(email)), now: new Date(), whatsapp: process.env.WHATSAPP_NUMBER?.trim() || null });
+    const items = accountBookings({ ...(await loadAccountRows(email)), now: new Date(), whatsapp: process.env.WHATSAPP_NUMBER?.trim() || null, selfCancel: process.env.TANGOL_RESERVA_AUTO_ENABLED === 'true' /* REQ-11398 */ });
     return (
         <>
             <Navbar />
