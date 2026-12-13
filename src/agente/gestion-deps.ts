@@ -5,13 +5,14 @@
  */
 import { MILA_CORREO, MILA_REMITENTE } from '@/notifications/lib/remitente-mila'; // REQ-11284
 import { conWhatsAppPO } from '@/notifications/whatsapp-po';
-import { decidirGestion, type AccionGestion, type PagoGestion, type PlanGestion, type ReservaApi } from './lib/gestion';
+import { apiSuelta, decidirGestion, type AccionGestion, type PagoGestion, type PlanGestion, type ReservaApi } from './lib/gestion';
 import { ejecutarGestion, type GestionDeps, type ResultadoGestion } from './gestion';
 import { dineroEncendido, verificarTitular, type SolicitudCliente, type Verificacion } from './lib/cliente';
 import { cancellationSchema } from '@/trips/schemas/trip';
 import { registrarDevolucion, type D1Devolucion } from './devolucion-store';
 import { politicaDeTour, politicaVigente } from './lib/estado-proveedor';
 import { diagnosticoConfigReserva } from '@/reservas-proveedor/lib/config';
+import { cancelarTangolPorMila, type SalidaCancelTangol } from './cancelar-tangol';
 import { cancelarConProveedor, cambiarFechaConProveedor, type ResultadoProveedor } from '@/reservas-proveedor/gestion-cliente';
 
 export interface PedidoGestion {
@@ -25,7 +26,8 @@ export type SalidaGestion =
   | { tipo: 'sin_solicitud' }
   | { tipo: 'no_verificado'; v: Extract<Verificacion, { ok: false }> }
   | { tipo: 'plan'; plan: Extract<PlanGestion, { ok: false }> | Extract<PlanGestion, { ok: true }> }
-  | { tipo: 'hecho'; res: ResultadoGestion };
+  | { tipo: 'hecho'; res: ResultadoGestion }
+  | SalidaCancelTangol; // REQ-11398
 
 type D1 = { prepare(q: string): { bind(...v: unknown[]): { first<T>(): Promise<T | null> } } };
 
@@ -65,6 +67,13 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
   const d1 = (() => { try { return getD1(); } catch { return null; } })() as unknown as D1 | null;
   if (!d1) throw new Error('sin D1 para revisar reservas por API');
   const reservaApi = await d1.prepare('SELECT provider, status FROM "OctoBooking" WHERE "requestId" = ? ORDER BY "createdAt" DESC LIMIT 1').bind(r.id).first<ReservaApi>();
+  // REQ-11398 (parte 2): la reserva de Tangol la cancela Mila por el titular, tras la retención y dentro del plazo sin cargo,
+  // con `cancelTangolBooking` (misma regla que Mi cuenta). Apagada (TANGOL_RESERVA_AUTO_ENABLED) o sin reserva guardada: sigue igual.
+  if (pedido.accion === 'cancelar' && quien !== 'admin' && r.status !== 'closed' && reservaApi?.provider === 'tangol' && !apiSuelta(reservaApi)) {
+    const { tangolCancelDepsFromEnv } = await import('@/tangol/cancel-deps');
+    const t = await cancelarTangolPorMila(r.ref, { retencionOfrecida: !!pedido.retencionOfrecida, soloPlan: !!opciones.soloPlan }, await tangolCancelDepsFromEnv(env));
+    if (t) return t;
+  }
   // REQ-11350: sin Trip (Tangol: tripId apunta a Tour), la política del tour con la misma regla que su ficha.
   const tour = !trip && r.tripId ? politicaDeTour(await d1.prepare('SELECT "availabilityRules", "cancellationPolicy" FROM "Tour" WHERE "id" = ? LIMIT 1').bind(r.tripId).first<Record<string, unknown>>().catch(() => null)) : null;
   // REQ-11351: los términos del convenio del proveedor (ProveedorConfig.terminos) mandan sobre la ficha cuando existen.

@@ -61,7 +61,7 @@ const HORA = /^\d{2}:\d{2}$/;
 /** Estados de OctoBooking que ya no atan la reserva con el proveedor. */
 const API_SUELTA = new Set(["REJECTED", "CANCELLED", "EXPIRED", "CONFIRM_FAILED"]);
 /** REQ-11347: en Tangol, CONFIRM_FAILED = Tangol confirmó y falló solo nuestro cobro: la reserva sigue viva con él. */
-const apiSuelta = (r: ReservaApi) => API_SUELTA.has(r.status) && !(r.provider === "tangol" && r.status === "CONFIRM_FAILED");
+export const apiSuelta = (r: ReservaApi) => API_SUELTA.has(r.status) && !(r.provider === "tangol" && r.status === "CONFIRM_FAILED");
 
 const salida = (date: string, time: string) => Date.parse(`${date}T${HORA.test(time) ? time : "00:00"}:00-06:00`);
 const sumarDias = (date: string, dias: number) => new Date(Date.parse(`${date}T12:00:00Z`) + dias * DIA).toISOString().slice(0, 10);
