@@ -19,7 +19,7 @@ import { validateGuidesAgainstSite } from "../destinations/guias-run";
 import type { CityGuideInput } from "../destinations/lib/guia";
 import { wranglerVars } from "../site/lib/pages";
 import {
-  avisoReserva, conFechaDeHoy, decidirRedes, decidirTipo, diaCdmx, fechaParaReserva, ordenReserva,
+  avisoReserva, conFechaDeHoy, decidirRedes, decidirTipo, diaCdmx, enVentanaGuardia, fechaParaReserva, ordenReserva,
   type CorridaHoy, type EstadoTipo, type TipoContenido,
 } from "../ops/lib/guardia-publicacion";
 
@@ -128,6 +128,9 @@ async function despachar(wf: string, inputs: Record<string, string>) {
 
 async function revisar() {
   const dir = opt("--reserva") ?? "reserva";
+  // REQ-11400: un turno programado que GitHub entrega tarde (en la mañana) no se adelanta a la tarea del día.
+  const ventana = enVentanaGuardia(new Date(), args.includes("--manual"));
+  if (!ventana.actua) { console.log(ventana.motivo); return; }
   const { hoy, desdeUtc } = diaCdmx(new Date());
   const posts = JSON.parse(readFileSync("src/blog/content/diario.json", "utf8")) as (PostInput & { publishedAt: string; draft?: boolean })[];
   const guias = JSON.parse(readFileSync("src/destinations/content/guias.json", "utf8")) as { publishedAt: string }[];

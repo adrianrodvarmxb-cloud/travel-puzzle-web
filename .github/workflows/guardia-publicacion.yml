@@ -1,6 +1,7 @@
 # REQ-11232: guardia de la publicación diaria (guías, blog y redes). Pedido del PO (11 dic 2026): «asegures que pase lo
 # que pase se publica diario». Corre en GitHub Actions, así que funciona aunque la cuenta de Claude llegue a su límite
-# semanal o la tarea programada no corra. Tres turnos (18:30, 20:30 y 22:30 CDMX). En cada uno, por tipo de contenido:
+# semanal o la tarea programada no corra. Tres turnos (18:30, 20:30 y 22:30 CDMX). Un turno que GitHub entrega fuera de
+# 18:00–23:59 CDMX no hace nada (REQ-11400). En cada uno, por tipo de contenido:
 #   - ya publicado hoy → nada; corrida en curso → espera;
 #   - la corrida de hoy falló por algo pasajero (humo, pruebas, merge, deploy) → la relanza sola, sin pedir OK (máx. 3 intentos);
 #   - no hubo corrida, o el validador rechazó el contenido → publica de la reserva (rama `reserva/contenido`);
@@ -65,4 +66,6 @@ jobs:
         env:
           SECO: ${{ inputs.seco && '--seco' || '' }}
           ULTIMO: ${{ github.event.schedule == '30 4 * * *' && '--ultimo-turno' || '' }}
-        run: npx tsx src/scripts/guardia-publicacion.ts revisar --reserva reserva $SECO $ULTIMO
+          # REQ-11400: lanzada a mano actúa a cualquier hora; un turno programado solo de 18:00 a 23:59 CDMX.
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' && '--manual' || '' }}
+        run: npx tsx src/scripts/guardia-publicacion.ts revisar --reserva reserva $SECO $ULTIMO $MANUAL
