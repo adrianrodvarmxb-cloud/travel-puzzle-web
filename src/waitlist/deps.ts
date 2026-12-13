@@ -7,6 +7,7 @@ import { eventDetailPath } from "@/freetour/lib/event-path";
 import { zFTEventDetail } from "@/lib/api/schemas/FTEvent.Schema";
 import { createWaitlistRepo, type DbWaitlist } from "./repo";
 import type { JoinDeps } from "./join";
+import { hashToken, newToken, tokenShapeOk } from "./lib/token";
 
 type Env = Record<string, string | undefined>;
 
@@ -42,4 +43,37 @@ export function joinDepsFromEnv(env: Env): JoinDeps {
     now: new Date(),
     id: () => crypto.randomUUID(),
   };
+}
+
+/** REQ-11409: la ronda (cron). WhatsApp todavía no se conecta: necesita su aviso en Mila y la plantilla aprobada por Meta. */
+export function roundDepsFromEnv(env: Env): import("./round").RoundDeps {
+  const site = (env.SITE_URL ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "");
+  const ev = freetourEvent(env);
+  return {
+    repo: createWaitlistRepo(waitlistDb()),
+    seats: async (id) => {
+      const e = await ev(id);
+      return e ? (e.isAvailable ? e.availableAdultPlaces : 0) : null;
+    },
+    correo: async (m) => {
+      const { sendEmail } = await import("@/notifications/resend");
+      return sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { ...m, from: env.EMAIL_FROM ?? "", replyTo: env.EMAIL_REPLY_TO });
+    },
+    token: () => newToken((a) => crypto.getRandomValues(a)),
+    now: new Date(),
+    siteUrl: site,
+    log: console.log,
+  };
+}
+
+/** REQ-11409: la fila de un enlace de la lista de espera (solo con un token de forma válida). */
+export async function entryByToken(token: string) {
+  if (!tokenShapeOk(token)) return null;
+  return createWaitlistRepo(waitlistDb()).byToken(await hashToken(token));
+}
+
+/** REQ-11409: «ya no me interesa» confirmado con el botón. */
+export async function cancelByToken(token: string): Promise<boolean> {
+  const e = await entryByToken(token);
+  return e ? createWaitlistRepo(waitlistDb()).cancel(e.id, new Date().toISOString()) : false;
 }
