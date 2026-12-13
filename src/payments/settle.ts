@@ -1,6 +1,7 @@
 /** Cobrar o liberar una retención al confirmar con el proveedor (REQ-3483). Dependencias por parámetro (I/O fuera). */
 import { decideCapture, type NeedsPoReason, type ProviderConfirmation } from "./lib/settle";
 import { MIN_CENTAVOS, type PaymentKind } from "./lib/checkout";
+import type { AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 import { buildPaidCustomerEmail, buildPaidTeamEmail, buildReleasedCustomerEmail, buildReleasedTeamEmail } from "./lib/email";
 
 type Mail = { to: string; subject: string; html: string; text: string };
@@ -23,6 +24,8 @@ export interface SettleDeps {
   setRequestStatus(id: string, status: string): Promise<unknown>;
   sendCustomer(m: Mail): Promise<unknown>;
   sendTeam(m: Omit<Mail, "to">): Promise<unknown>;
+  /** REQ-11360: alternativas de la misma ciudad y calendario de la misma ficha para el correo de «liberamos tu tarjeta»; opcional. */
+  alternativas?(ref: string): Promise<AlternativasCorreo | null>;
   /**
    * REQ-11346: voucher del proveedor (Tangol con OctoBooking CONFIRMED) para el cobro con OK del PO; null si no hay.
    * Si existe, sustituye al correo genérico de cobro. Opcional: sin él, nada cambia.
@@ -67,7 +70,7 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
     try { await d.cancel(p.paymentIntent, `release_${p.id}`); } catch (e) { console.error(`[pagos] liberar ${r.ref}:`, (e as Error).message); return { ok: false, code: "stripe_error" }; }
     if (!(await d.markReleased(p.id))) return { ok: true, result: "released", centavos: p.amountCentavos, duplicate: true };
     await d.setRequestStatus(r.id, "closed");
-    await d.sendCustomer({ to: r.email, ...buildReleasedCustomerEmail(info(p.amountCentavos)) }).catch((e) => console.error(`[pagos] correo liberada ${r.ref}:`, (e as Error).message));
+    await d.sendCustomer({ to: r.email, ...buildReleasedCustomerEmail(info(p.amountCentavos), await d.alternativas?.(r.ref).catch(() => null)) }) /* REQ-11360 */.catch((e) => console.error(`[pagos] correo liberada ${r.ref}:`, (e as Error).message));
     await d.sendTeam(buildReleasedTeamEmail(info(p.amountCentavos), adminUrl, input.reason)).catch((e) => console.error(`[pagos] aviso liberada ${r.ref}:`, (e as Error).message));
     return { ok: true, result: "released", centavos: p.amountCentavos };
   }

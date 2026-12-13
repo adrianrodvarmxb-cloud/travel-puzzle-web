@@ -4,6 +4,7 @@ import { tangolDetailsErrorText, type TravellerKind } from '@/booking/lib/tangol
 import type { FlowStepBodyProps } from './FlowStepper';
 import { LoginToBook } from '@/components/account/LoginToBook';
 import { SessionEmailInput } from '@/components/account/SessionEmailInput';
+import { AceptaTerminos } from './AceptaTerminos';
 
 /**
  * REQ-10962 · Ola 8, PR «tus datos»: cuerpo del paso «tus datos» de un tour de Tangol en la página del paso de reserva
@@ -163,6 +164,7 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
           {m.legend.text} <a href={m.legend.privacyHref} className={enlace}>{m.legend.privacyLabel}</a>
         </p>
 
+        <AceptaTerminos lang={lang} />{/* REQ-11363 */}
         <button type="submit" className={boton}>{c.next}</button>
       </form>
       </LoginToBook>

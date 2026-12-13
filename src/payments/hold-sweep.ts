@@ -1,4 +1,5 @@
 /** Barrido de retenciones: avisa al día 5 y libera las vencidas (REQ-3484). Dependencias por parámetro (I/O fuera). */
+import type { AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 import { classifyHold } from "./lib/hold-notices";
 import type { PaymentKind } from "./lib/checkout";
 import { buildHoldNoticeTeamEmail, buildReleasedCustomerEmail, buildReleasedTeamEmail } from "./lib/email";
@@ -24,6 +25,8 @@ export interface SweepDeps {
   setRequestStatus(id: string, status: string): Promise<unknown>;
   sendCustomer(m: Mail): Promise<unknown>;
   sendTeam(m: Omit<Mail, "to">): Promise<unknown>;
+  /** REQ-11360: alternativas para el correo de «liberamos tu tarjeta»; opcional. */
+  alternativas?(ref: string): Promise<AlternativasCorreo | null>;
   /**
    * REQ-11344: la reserva ya está viva con el proveedor (OctoBooking de Tangol/Big Bus o ReservaSolicitud 'confirmada').
    * Si devuelve algo, el barrido no libera ni cobra: avisa al PO. Si lanza, no se libera (se reintenta la hora siguiente).
@@ -69,7 +72,7 @@ export async function runHoldSweep(d: SweepDeps): Promise<SweepResult> {
         if (p.paymentIntent) await d.cancel(p.paymentIntent, `release_${p.id}`).catch((e) => console.warn(`[retenciones] ${r.ref}: Stripe ya no la tenía (${(e as Error).message})`));
         if (!(await d.markReleased(p.id))) continue;
         await d.setRequestStatus(r.id, "closed");
-        await d.sendCustomer({ to: r.email, ...buildReleasedCustomerEmail(info) }).catch((e) => console.error(`[retenciones] correo ${r.ref}:`, (e as Error).message));
+        await d.sendCustomer({ to: r.email, ...buildReleasedCustomerEmail(info, await d.alternativas?.(r.ref).catch(() => null)) }) /* REQ-11360 */.catch((e) => console.error(`[retenciones] correo ${r.ref}:`, (e as Error).message));
         await d.sendTeam(buildReleasedTeamEmail(info, adminUrl, "venció la retención de 7 días sin confirmar con el proveedor")).catch((e) => console.error(`[retenciones] aviso ${r.ref}:`, (e as Error).message));
         expired++;
       }

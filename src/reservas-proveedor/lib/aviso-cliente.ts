@@ -4,6 +4,7 @@
 // Aquí solo se arma el cuerpo (contrato estricto: un campo extra da 400) y el correo; el envío lo hace ../aviso-cliente.ts.
 import { esc, renderShell, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
+import { bloqueAlternativas, type AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 
 export type EstadoAviso = "recibida" | "confirmada" | "rechazada" | "vencida";
 
@@ -11,6 +12,8 @@ export interface DatosAviso {
   estado: EstadoAviso; folio: string; telefono: string; idioma: "es" | "en"; nombre: string; email: string;
   viaje: string; slug?: string | null; fecha?: string | null; hora?: string | null; personas?: number | null; destino?: string | null;
   plazoHoras?: number; confirmacion?: string | null; puntoEncuentro?: string | null; cobrado?: boolean; liberada?: boolean;
+  /** REQ-11360: alternativas de la misma ciudad y calendario de la misma ficha (solo el correo de «no hubo lugar»; no va a Mila). */
+  alternativas?: AlternativasCorreo | null;
 }
 
 /** El cuerpo exacto que acepta Mila (AvisoReservaEntrante, .strict()). */
@@ -162,6 +165,8 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
     if (a.puntoEncuentro) filas.push([t.filas.punto, a.puntoEncuentro]);
     notas = [...(a.cobrado ? [t.confirmada.cobrado] : []), t.confirmada.nota];
   } else { e = t[a.estado]; lead = t[a.estado].lead(n); notas = [t.sinCargo, t.otra]; }
+  // REQ-11360: en «no hubo lugar», el calendario de la misma ficha y 2-3 alternativas de la misma ciudad.
+  const alt = a.estado === "rechazada" || a.estado === "vencida" ? bloqueAlternativas(a.alternativas, a.idioma === "en" ? "en" : "es") : { html: "", text: [] as string[] };
 
   const subject = `Travel Puzzle / ${e.asunto} · ${a.folio}`;
   const { N9, LINE, SOFT } = UI;
@@ -173,8 +178,9 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
 <p style="font-size:15px;line-height:1.55;color:${N9};margin:0">${esc(lead)}</p>
 ${tabla}
 ${notas.map((x) => `<p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(x)}</p>`).join("\n")}
+${alt.html}
 </td></tr>`;
   const html = renderShell({ lang: a.idioma === "en" ? "en" : "es", subject, preheader: lead, logoUrl, labels: t.labels, body });
-  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...notas].join("\n");
+  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...notas, ...(alt.text.length ? ["", ...alt.text] : [])].join("\n");
   return { to, subject, html, text };
 }
