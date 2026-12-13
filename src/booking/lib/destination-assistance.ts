@@ -59,3 +59,13 @@ export function assistanceRows(providerId: string | null | undefined, lang: Assi
   const help = a.whatsapp ? `${a.emergencyPhone} · ${t.wa} ${a.whatsapp}` : a.emergencyPhone;
   return [[t.operator, a.operator], [t.help, help]];
 }
+
+/**
+ * REQ-11413: solo la fila «Opera en destino» (sin teléfonos). En los vouchers el teléfono va aparte, en el bloque
+ * «solo el día del tour» (`telefono-dia-tour.ts`); el WhatsApp del operador ya no se da al cliente: todo lo demás va por Mila.
+ */
+// REQ-11413
+export function operatorRows(providerId: string | null | undefined, lang: AssistanceLang): [string, string][] {
+  const a = assistanceFor(providerId);
+  return a ? [[T[lang].operator, a.operator]] : [];
+}

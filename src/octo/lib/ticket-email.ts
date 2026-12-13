@@ -4,6 +4,8 @@ import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceRows } from "@/booking/lib/destination-assistance";
 import { fechaLarga } from "@/tangol/lib/voucher";
 import type { Delivery } from "./booking-flow";
+import { operatorRows } from "@/booking/lib/destination-assistance"; // REQ-11413
+import { bloqueTelefonoHtml, bloqueTelefonoOperador, bloqueTelefonoTexto, telefonoOperadorDe, USAR_BLOQUE_TELEFONO } from "@/booking/lib/telefono-dia-tour"; // REQ-11413
 
 export type TicketLang = "es" | "en";
 
@@ -20,6 +22,11 @@ export interface TicketMailInput {
   whatsapp?: string;
   /** REQ-11358: enlaces «Agregar a mi calendario»; opcional. */
   calendario?: { google: string; outlook: string } | null;
+  /**
+   * REQ-11413/REQ-11414: teléfono de emergencia del operador para el día del tour. Sin él, el de su convenio
+   * (`telefonoOperadorDe("bigbus")`, hoy null: Big Bus no tiene número verificable) → no se pinta nada.
+   */
+  telefonoOperador?: string | null;
 }
 
 /** REQ-11368: textos del boleto en es/en (como el voucher de Tangol). La política no promete monto ni plazo de reembolso (REQ-11391 pendiente). */
@@ -81,7 +88,8 @@ export function buildTicketEmail(i: TicketMailInput, d: Delivery) {
     [t.date, fechaLarga(i.date, lang)], // REQ-11368
     [t.pax, i.pax],
     [t.op, ref],
-    ...assistanceRows("bigbus", lang), // REQ-11368: vacío hasta que Big Bus autorice datos de asistencia (REQ-10798)
+    // REQ-11368: vacío hasta que Big Bus autorice datos de asistencia (REQ-10798); REQ-11413: el teléfono va en su bloque.
+    ...(USAR_BLOQUE_TELEFONO ? operatorRows("bigbus", lang) : assistanceRows("bigbus", lang)),
   ];
   const k = kit();
   const codes = d.items
@@ -93,6 +101,8 @@ export function buildTicketEmail(i: TicketMailInput, d: Delivery) {
     })
     .join("");
   const waUrl = whatsappUrl(i.whatsapp, t.waText(i.ref));
+  // REQ-11413: «Teléfono del operador (solo el día del tour)», solo con un número verificado.
+  const telOperador = USAR_BLOQUE_TELEFONO ? bloqueTelefonoOperador(i.telefonoOperador ?? telefonoOperadorDe("bigbus"), lang) : null;
   const policy = `<div style="margin-top:18px;padding:14px 16px;border:1px solid ${UI.LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${UI.N9}">${esc(t.policyTitle)}</p>${t.policy
     .map((p) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${UI.N9}">${esc(p)}</p>`).join("")}</div>`;
   const body = `<tr><td style="padding:26px">
@@ -100,6 +110,7 @@ export function buildTicketEmail(i: TicketMailInput, d: Delivery) {
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
 ${rows(info)}
 ${codes}
+${bloqueTelefonoHtml(telOperador)}
 ${policy}
 ${i.calendario && /^https:\/\//.test(i.calendario.google) ? `<div style="margin-top:16px">${kit().ghost(i.calendario.google, "Google Calendar +")} ${kit().ghost(i.calendario.outlook, "Outlook +")}<div style="font-size:12px;color:${B.muted};margin-top:6px">Agregar a mi calendario · también va adjunto el archivo (.ics).</div></div>` : ""}
 </td></tr>
@@ -112,6 +123,7 @@ ${supportCard({ eyebrow: k.eyebrow(t.support), title: t.help, subtitle: t.waSub,
     ...info.map(([a, v]) => `${a}: ${v}`),
     "",
     ...d.items.map((it, n) => `${it.kind === "voucher" ? t.codeShort : t.ticket(n + 1)}: ${it.qr ?? "—"} (Ref. ${ref})${it.pdfUrl ? ` · PDF: ${it.pdfUrl}` : ""}`),
+    ...(telOperador ? ["", ...bloqueTelefonoTexto(telOperador)] : []), // REQ-11413
     "",
     t.policyTitle,
     ...t.policy,

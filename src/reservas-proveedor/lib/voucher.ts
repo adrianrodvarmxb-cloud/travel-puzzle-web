@@ -8,6 +8,7 @@ import { esc, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { CONTRATO_PROFECO_PATH, CREDENCIALES_VIGENTES } from "@/legal/lib/credenciales-vista";
 import { tripCopy } from "@/trips/lib/copy";
+import { bloqueTelefonoHtml, bloqueTelefonoOperador, bloqueTelefonoTexto, USAR_BLOQUE_TELEFONO } from "@/booking/lib/telefono-dia-tour"; // REQ-11413
 
 export interface Emergencia { telefono: string; fuente: string }
 
@@ -89,6 +90,9 @@ export function pieLegalTexto(siteUrl: string, idioma: "es" | "en"): string[] {
 export function armarVoucher(d: DatosVoucher, idioma: "es" | "en"): { html: string; text: string[] } {
   const t = T[idioma];
   const { N9, LINE, SOFT } = UI;
+  // REQ-11413: el teléfono de emergencia va en el bloque «solo el día del tour» (con el aviso de que lo demás va por Mila).
+  const telOperador = USAR_BLOQUE_TELEFONO ? bloqueTelefonoOperador(d.emergencia?.telefono, idioma) : null;
+  const conTelefono = USAR_BLOQUE_TELEFONO ? telOperador !== null : d.emergencia !== null; // REQ-11413: sin número válido no se dice «llama al operador»
   const filas: [string, string, string?][] = [
     [t.folio, d.folio],
     [t.numero, d.numeroOperador],
@@ -98,7 +102,7 @@ export function armarVoucher(d: DatosVoucher, idioma: "es" | "en"): { html: stri
     ...(d.hora ? [[t.hora, d.hora] as [string, string]] : []),
     ...(d.punto ? [[t.punto, d.punto, mapa(d.punto)] as [string, string, string]] : []),
     [t.viajeros, `${d.titular}${d.titular ? " · " : ""}${t.personas(d.adultos, d.menores, d.infantes)}`],
-    ...(d.emergencia ? [[t.emergencia, d.emergencia.telefono] as [string, string]] : []),
+    ...(d.emergencia && !USAR_BLOQUE_TELEFONO ? [[t.emergencia, d.emergencia.telefono] as [string, string]] : []),
   ];
   const lista = (titulo: string, xs: string[]) => xs.length
     ? `<p style="margin:12px 0 4px;font-weight:700;color:${N9};font-size:13px">${esc(titulo)}</p><ul style="margin:0;padding-left:18px">${xs.map((x) => `<li style="font-size:13px;line-height:1.5;color:${N9}">${esc(x)}</li>`).join("")}</ul>`
@@ -109,16 +113,18 @@ export function armarVoucher(d: DatosVoucher, idioma: "es" | "en"): { html: stri
   const html = `<div data-voucher style="margin-top:18px;padding:14px 16px;border:2px dashed ${LINE};border-radius:12px">
 <p style="margin:0 0 10px;font-weight:700;color:${N9};font-size:16px">${esc(t.titulo)}</p>
 ${tabla}
+${bloqueTelefonoHtml(telOperador)}
 ${lista(t.incluye, d.incluye)}${lista(t.noIncluye, d.noIncluye)}${lista(t.politica, d.politica)}
-<p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(d.emergencia ? t.guia : t.sinEmergencia)}</p>
+<p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(conTelefono ? t.guia : t.sinEmergencia)}</p>
 </div>`;
   const text = [
     t.titulo,
     ...filas.map(([k, v, href]) => `${k}: ${v}${href ? ` (${href})` : ""}`),
+    ...bloqueTelefonoTexto(telOperador), // REQ-11413
     ...(d.incluye.length ? [`${t.incluye}: ${d.incluye.join("; ")}`] : []),
     ...(d.noIncluye.length ? [`${t.noIncluye}: ${d.noIncluye.join("; ")}`] : []),
     ...(d.politica.length ? [`${t.politica}: ${d.politica.join(" ")}`] : []),
-    d.emergencia ? t.guia : t.sinEmergencia,
+    conTelefono ? t.guia : t.sinEmergencia,
     ...pieLegalTexto(d.siteUrl, idioma),
   ];
   return { html, text };

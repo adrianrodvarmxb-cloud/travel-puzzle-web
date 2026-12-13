@@ -12,6 +12,8 @@ import { constanciaContratacion, formatMXN } from "@/payments/lib/email";
 import type { MakeBookingInput, MakeBookingResult } from "./booking";
 import { transferFromDescription } from "./option-transfer";
 import type { DetalleTour } from "@/acompanamiento/lib/detalle";
+import { operatorRows } from "@/booking/lib/destination-assistance"; // REQ-11413
+import { bloqueTelefonoHtml, bloqueTelefonoOperador, bloqueTelefonoTexto, telefonoOperadorDe, USAR_BLOQUE_TELEFONO } from "@/booking/lib/telefono-dia-tour"; // REQ-11413
 
 export type VoucherLang = "es" | "en";
 
@@ -172,13 +174,15 @@ export function voucherTangol(i: VoucherTangolInput): { subject: string; html: s
     ...(i.detalle?.idiomas ? [[t.tourLang, i.detalle.idiomas] as [string, string]] : []),
     [t.paid, formatMXN(i.centavos)],
     [t.ref, i.ref],
-    ...assistanceRows("tangol", i.lang), // REQ-10798
+    // REQ-10798 · REQ-11413: «Opera en destino» aquí; el teléfono va en su bloque «solo el día del tour» (sin el WhatsApp del operador).
+    ...(USAR_BLOQUE_TELEFONO ? operatorRows("tangol", i.lang) : assistanceRows("tangol", i.lang)),
   ];
   // REQ-11357 · REQ-11358 · REQ-11364: Maps, qué llevar, calendario y aviso de idioma.
   const maps = !i.pickUpLocation && i.detalle?.puntoEncuentro && i.detalle.mapsUrl && /^https:\/\//.test(i.detalle.mapsUrl) ? i.detalle.mapsUrl : null;
   const llevar = (i.detalle?.queLlevar ?? []).filter(Boolean);
   const cal = i.calendario && /^https:\/\//.test(i.calendario.google) && /^https:\/\//.test(i.calendario.outlook) ? i.calendario : null;
   const idiomaAviso = avisoIdiomaVoucher(i.idiomaPedido);
+  const telOperador = USAR_BLOQUE_TELEFONO ? bloqueTelefonoOperador(telefonoOperadorDe("tangol"), i.lang) : null; // REQ-11413
   const policy = [i.hoursCancelation != null && i.hoursCancelation > 0 ? t.policyHours(i.hoursCancelation) : t.policyNone, t.policyHow];
   const waUrl = whatsappUrl(i.whatsapp, t.waText(i.ref));
   const k = kit();
@@ -200,6 +204,7 @@ ${maps ? `<p style="margin:12px 0 0"><a href="${esc(maps)}" style="font-size:14p
 ${llevar.length ? `<div style="margin-top:14px;padding:14px 16px;border:1px solid ${LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${N9}">${esc(t.bring)}</p>${llevar.map((x) => `<p style="margin:2px 0;font-size:13px;line-height:1.5;color:${N9}">· ${esc(x)}</p>`).join("")}</div>` : ""}
 ${cal ? `<div style="margin-top:14px">${k.ghost(cal.google, "Google Calendar +")} ${k.ghost(cal.outlook, "Outlook +")}<div style="font-size:12px;color:${B.muted};margin-top:6px">${esc(t.calendar)} · ${esc(t.calendarNote)}</div></div>` : ""}
 <p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(t.show)}</p>
+${bloqueTelefonoHtml(telOperador)}
 <div style="margin-top:18px;padding:14px 16px;border:1px solid ${LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${N9}">${esc(t.policyTitle)}</p>${policy
     .map((p) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${N9}">${esc(p)}</p>`).join("")}</div>
 ${constancia ? constancia.html : ""}
@@ -211,7 +216,7 @@ ${supportCard({ eyebrow: k.eyebrow(t.support), title: t.help, subtitle: t.waSub,
   });
   const text = [subject, "", ...(idiomaAviso ? [idiomaAviso, ""] : []), t.intro(i.firstName), "", ...rows.map(([a, b]) => `${a}: ${b}`),
     ...(maps ? [`${t.maps}: ${maps}`] : []), ...(llevar.length ? ["", `${t.bring}:`, ...llevar.map((x) => `- ${x}`)] : []),
-    ...(cal ? ["", `${t.calendar}: ${cal.google}`] : []), "", t.show, "", t.policyTitle, ...policy, ...(constancia ? ["", ...constancia.text] : []), ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : [])].join("\n");
+    ...(cal ? ["", `${t.calendar}: ${cal.google}`] : []), "", t.show, ...(telOperador ? ["", ...bloqueTelefonoTexto(telOperador)] : []), "", t.policyTitle, ...policy, ...(constancia ? ["", ...constancia.text] : []), ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : [])].join("\n");
   return { subject, html, text };
 }
 
