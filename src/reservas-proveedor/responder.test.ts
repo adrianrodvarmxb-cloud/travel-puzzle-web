@@ -25,7 +25,7 @@ async function enviada(idioma = "es") {
   return { confirmar: tok(correo.text, 0), rechazar: tok(correo.text, 1), deps, avisos, fila, correo };
 }
 
-const FORM = { numero: "EX-4471", nombre: "Raj Patel", fecha: "2027-03-10", hora: "09:00", personas: "3" };
+const FORM = { numero: "EX-4471", nombre: "Raj Patel", fecha: "2027-03-10", hora: "09:00", personas: "3", precio: "si" }; // REQ-11375: marca «el precio se mantiene»
 
 describe("página del proveedor con enlace firmado (REQ-11264)", () => {
   it("REQ-11264: GET muestra el resumen y el formulario precargado sin cambiar nada (los antivirus abren enlaces)", async () => {

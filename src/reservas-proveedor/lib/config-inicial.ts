@@ -59,6 +59,8 @@ const ENTRADAS: Entrada[] = [
       pago: "Prepago (agencia nueva) por transferencia o enlace de pago con tarjeta; el plazo llega con cada confirmación." } },
   { proveedorId: "jordan-experience", canalReserva: "correo", correoReservas: "sales2@jordanexperience.com",
     copiasReservas: ["sales4@jordanexperience.com"], datosObligatorios: ["nombres", "pasaporte", "vuelos"], zonaHoraria: "Asia/Amman",
+    // REQ-11377: expediente jordan-experience-expediente-2026-11-15.md l.17 (tarifario 2027, pp. 35-36): emergencias 24 h en español.
+    emergencia: { telefono: "+962 798 985 070", fuente: "Expediente Jordan Experience, sección 2, l.17: «Emergencias 24 h, todos los días, en español» (tarifario 2027, pp. 35-36, leído el 12 dic 2026)" },
     saludo: GENERICO_ES, trato: "usted",
     fuente: { tipo: "correo_acordado", fecha: "2026-11-18", canal: "correo", correos: ["sales2@jordanexperience.com"],
       referencia: "Correo de Yadira Portilla (sales2@jordanexperience.com) del 18 nov 2026 (reservas por correo a sales2@ con copia a sales4@, sin API ni portal; sin anticipación mínima; pago y cancelación de 8 a 14 días); Tarifario 2027 de Jordan Experience, p. 35-36" },
@@ -67,7 +69,8 @@ const ENTRADAS: Entrada[] = [
       pago: "Al menos una semana antes de la llegada, en USD, contra la factura que llega con la confirmación; con tarjeta, por enlace con suplemento." } },
   { proveedorId: "turismo-asiatico", canalReserva: "correo", correoReservas: "reservas@turismoasiatico.com",
     // REQ-11303: sus T&C piden también un teléfono de contacto.
-    datosObligatorios: ["nombres", "pasaporte", "vuelos", "contacto"], saludo: GENERICO_ES, trato: "usted",
+    // REQ-11384: oficina en Petaling Jaya, Selangor, Malasia (expediente turismo-asiatico-expediente-2026-11-18.md l.8).
+    datosObligatorios: ["nombres", "pasaporte", "vuelos", "contacto"], zonaHoraria: "Asia/Kuala_Lumpur", saludo: GENERICO_ES, trato: "usted",
     fuente: { tipo: "terminos", fecha: "2026-11-05", canal: "correo", correos: ["reservas@turismoasiatico.com"],
       referencia: "Términos y Condiciones Generales 2026 de Turismo Asiático («2026 T&C Turismo Asiatico.pdf», adjunto al correo de Sergi Matas enviado desde reservas@turismoasiatico.com el 5 nov 2026): «Datos personales y vuelos», «Reserva del viaje y plazos de pagos» (contratación vía email) y «Políticas de cancelación»" },
     terminos: { cancelacion: "Por escrito: hasta 30 días antes del inicio se pierde 30 % del paquete; de 29 a 15 días, 70 %; menos de 15 días, 100 %; más gastos de terceros no recuperables con factura.",
@@ -98,6 +101,12 @@ const ENTRADAS: Entrada[] = [
 export const CONFIG_RESERVA_INICIAL: ConfigReserva[] = ENTRADAS.map((e) =>
   ConfigReservaSchema.parse({ ...e, reservaModo: "apagado", cobroAuto: false, aprobadasPrevias: 0 }),
 );
+
+// REQ-11377: el contacto de emergencias 24 h del operador (solo el que consta en su expediente); null si no hay.
+// Exotic (l.18: «número en las Condiciones generales»), Inca World (l.19: «en la firma de César»), Destino Colombia (l.26:
+// el móvil del ejecutivo viene en cada confirmación; los de operación son de uso interno), Fantástica China (pendiente) y
+// Turismo Asiático (l.36: «sin número publicado»): el expediente no trae el número → vacío, nunca inventado.
+export const emergenciaDe = (proveedorId: string) => CONFIG_RESERVA_INICIAL.find((c) => c.proveedorId === proveedorId)?.emergencia ?? null;
 
 const q = (v: string | number | null): string => (v === null ? "NULL" : typeof v === "number" ? String(v) : `'${v.replace(/'/g, "''")}'`);
 

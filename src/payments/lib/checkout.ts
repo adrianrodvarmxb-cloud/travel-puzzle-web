@@ -44,6 +44,20 @@ export interface CheckoutInput {
   centavos: number; email: string; siteUrl: string; expiresAt: number;
   /** REQ-3482: retiene en la tarjeta sin cobrar (captura manual); el cobro o la liberación llegan al confirmar. */
   manualCapture?: boolean;
+  /** REQ-11382: la ficha de donde salió la solicitud (/viajes/…), para regresar ahí si el cliente cancela en Stripe. */
+  cancelPath?: string | null;
+}
+
+/**
+ * REQ-11382: si el cliente cancela en Stripe, la retención no se hizo: vuelve a la ficha con el aviso «falta tu tarjeta»
+ * (sin ficha válida, a /viajes/gracias del folio, que dice lo mismo con el botón para reintentar). Nunca a «/».
+ */
+export function cancelUrlRetencion(siteUrl: string, ref: string, cancelPath?: string | null): string {
+  const site = siteUrl.replace(/\/+$/, "");
+  const folio = encodeURIComponent(ref);
+  return cancelPath && /^(\/[a-z]{2})?\/viajes\/[a-z0-9-]+(\/[a-z0-9-]+)*$/i.test(cancelPath)
+    ? `${site}${cancelPath}?tarjeta=falta&folio=${folio}#solicitar`
+    : `${site}/viajes/gracias?folio=${folio}&tarjeta=falta`;
 }
 
 // REQ-159: parámetros de POST /v1/checkout/sessions (form-urlencoded).
@@ -70,7 +84,7 @@ export function buildCheckoutParams(i: CheckoutInput): Record<string, string> {
     expires_at: String(i.expiresAt),
     // REQ-3482: la retención vuelve a la página de gracias de la solicitud; el cobro de siempre, como hoy.
     success_url: i.manualCapture ? `${i.siteUrl}/viajes/gracias?folio=${encodeURIComponent(i.ref)}` : `${i.siteUrl}/?pago=recibido&ref=${encodeURIComponent(i.ref)}`,
-    cancel_url: `${i.siteUrl}/`,
+    cancel_url: i.manualCapture ? cancelUrlRetencion(i.siteUrl, i.ref, i.cancelPath) : `${i.siteUrl}/`, // REQ-11382
   };
 }
 

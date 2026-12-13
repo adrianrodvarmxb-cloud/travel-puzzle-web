@@ -11,8 +11,11 @@ import { solicitarReserva } from "./solicitar";
 import type { DepsResponder } from "./responder";
 import type { DepsBarrido } from "./barrido";
 import type { DepsAvisoCliente, DepsResolucion } from "./resolucion";
+import type { DepsRecordatoriosViaje } from "./recordatorios-viaje";
 import type { DepsGestionProveedor } from "./gestion-cliente";
 import { urlAvisosReserva } from "./lib/aviso-cliente";
+import { TERMINOS } from "@/legal/lib/terminos";
+import { confirmarAntesDeIso, fechaHoraCliente } from "./lib/plazo-cliente";
 
 type Env = Record<string, string | undefined>;
 
@@ -41,6 +44,7 @@ function clienteDeps(env: Env, b: ReturnType<typeof base>): DepsAvisoCliente {
     correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); },
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
     log: b.log,
+    empresa: TERMINOS.split("\n")[0].trim(), siteUrl: site, // REQ-11371: constancia (mismos datos que el «Recibimos tu pago»)
     // REQ-11360
     alternativas: async (ref) => {
       const [{ alternativasPara }, { alternativasDepsFromEnv }] = await Promise.all([import("@/acompanamiento/alternativas"), import("@/acompanamiento/deps")]);
@@ -116,4 +120,25 @@ export function barridoDeps(env: Env): DepsBarrido {
     borrador: borradoresEncendido(env) ? (id) => b.pv.borradores.porId(id) : undefined,
     resolucion: resolucionDeps(env, b), // REQ-11318, REQ-11319
   };
+}
+
+/** REQ-11378: estado de la solicitud al proveedor y buzón de la config para el aviso al PO de la retención (solo lectura). */
+export function avisoPOReservaDeps(): (ref: string) => ReturnType<ReturnType<typeof createReservasRepo>["paraAvisoPO"]> {
+  return (ref) => createReservasRepo(db()).paraAvisoPO(ref);
+}
+
+/** REQ-11383: «te confirmamos antes del …» para el correo de la retención, solo si la solicitud ya salió al operador. */
+export function plazoRetencionDeps(): (ref: string, heldAt: Date) => Promise<string | null> {
+  return async (ref, heldAt) => {
+    const corteAt = await createReservasRepo(db()).corteEnviada(ref);
+    return corteAt ? fechaHoraCliente(confirmarAntesDeIso({ corteAt, heldAt }), "es") : null;
+  };
+}
+
+/** REQ-11385: recordatorios antes del viaje con el mismo remitente que los correos de pago. */
+export function recordatoriosViajeDeps(env: Env): DepsRecordatoriosViaje {
+  const b = base(env);
+  const site = (env.SITE_URL ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "");
+  return { repo: b.repo, ahora: b.ahora, log: b.log, logoUrl: `${site}/brand/logo-tp-oscuro.png`,
+    correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); } };
 }

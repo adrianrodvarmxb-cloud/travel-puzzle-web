@@ -14,7 +14,7 @@ import type { CuerpoAvisoMila } from "./lib/aviso-cliente";
 const AHORA = new Date("2026-12-11T12:00:00.000Z"); // corte de Exotic (48 h): 2026-12-13T12:00Z
 const REF = "SOL-20261211-ABCD";
 const H = 3_600_000;
-const FORM = { numero: "EX-4471", nombre: "Raj Patel", fecha: "2027-03-10", hora: "09:00", personas: "3" };
+const FORM = { numero: "EX-4471", nombre: "Raj Patel", fecha: "2027-03-10", hora: "09:00", personas: "3", precio: "si" }; // REQ-11375: marca «el precio se mantiene»
 const tok = (texto: string, i: number) => [...texto.matchAll(/\/api\/reservas-proveedor\/(\S+)/g)][i][1];
 
 type Mila = { enviado: boolean; motivo?: string } | "falla";
@@ -164,13 +164,14 @@ describe("gate D firmado «B y luego A» (hoy B; A con liberarAlInstante): recha
     expect(t.stripe).toEqual(["cancel pi_1 release_pay_1"]);
   });
 
-  it("REQ-11318: una solicitud que nunca salió (esperaba el «sí B-…») y vence no libera ni avisa al viajero", async () => {
+  // REQ-11381 reemplaza la parte «ni avisa al viajero» de este caso: ahora sí se le avisa 'vencida' (sin liberar).
+  it("REQ-11318: una solicitud que nunca salió (esperaba el «sí B-…») y vence no libera; REQ-11381: el viajero recibe 'vencida'", async () => {
     const t = await montar({ cobroAuto: true, liberarAlInstante: true, modo: "aprobacion" });
     expect(t.res).toBe("borrador");
     await t.barrer(48);
     expect(t.fila().estado).toBe("vencida");
     expect(t.stripe).toEqual([]);
-    expect(t.mila).toEqual([]);
+    expect(t.mila.map((m) => [m.estado, m.liberada])).toEqual([["vencida", false]]);
   });
 });
 
@@ -199,19 +200,19 @@ describe("avisos al viajero por Mila y correo de respaldo (REQ-11319)", () => {
     expect(b.mila[1]).toMatchObject({ estado: "rechazada", liberada: false });
   });
 
-  it("REQ-11319: Mila fuera de la ventana de 24 h → el correo equivalente al cliente", async () => {
+  // REQ-11383: al salir directo, el «recibida» va solo por Mila (el correo de la retención ya lleva el plazo).
+  it("REQ-11319: Mila fuera de la ventana de 24 h → el correo equivalente al cliente (REQ-11383: salvo el 'recibida' del mismo evento)", async () => {
     const t = await montar({ mila: { enviado: false, motivo: "fuera_de_ventana" } });
-    expect(t.correosCliente.map((c) => c.subject)).toEqual(["Travel Puzzle / Pedimos tu lugar al operador · SOL-20261211-ABCD"]);
-    await responderEnlace(t.confirmar(), FORM, t.deps());
-    expect(t.correosCliente[1]).toMatchObject({ to: "ana@example.com", subject: "Travel Puzzle / Tu reserva está confirmada · SOL-20261211-ABCD" });
-    expect(t.correosCliente[1].text).toContain("EX-4471");
+    expect(t.correosCliente).toEqual([]);
+    await responderEnlace(t.confirmar(), { ...FORM, precio: "si" }, t.deps());
+    expect(t.correosCliente[0]).toMatchObject({ to: "ana@example.com", subject: "Travel Puzzle / Tu reserva está confirmada · SOL-20261211-ABCD" });
+    expect(t.correosCliente[0].text).toContain("EX-4471");
   });
 
   it("REQ-11319: Mila falla → correo; vencida liberada → solo el «Liberamos tu tarjeta» de settleHold (sin duplicar)", async () => {
     const t = await montar({ mila: "falla", cobroAuto: true, liberarAlInstante: true });
     await t.barrer(48);
-    expect(t.correosCliente.map((c) => c.subject)).toEqual([
-      "Travel Puzzle / Pedimos tu lugar al operador · SOL-20261211-ABCD",
+    expect(t.correosCliente.map((c) => c.subject)).toEqual([ // REQ-11383: sin el «Pedimos tu lugar» del mismo evento de la retención
       "Travel Puzzle / Liberamos tu tarjeta · SOL-20261211-ABCD",
     ]);
   });
@@ -219,16 +220,16 @@ describe("avisos al viajero por Mila y correo de respaldo (REQ-11319)", () => {
   it("REQ-11319: sin teléfono válido no se llama a Mila y va el correo; un error de aviso nunca tumba la respuesta", async () => {
     const t = await montar({ telefono: "" });
     expect(t.mila).toEqual([]);
-    expect(t.correosCliente).toHaveLength(1);
+    expect(t.correosCliente).toHaveLength(0); // REQ-11383
     const p = await responderEnlace(t.rechazar(), {}, t.deps());
     expect(p.status).toBe(200);
-    expect(t.correosCliente[1].subject).toBe("Travel Puzzle / No hubo lugar para tu viaje · SOL-20261211-ABCD");
+    expect(t.correosCliente[0].subject).toBe("Travel Puzzle / No hubo lugar para tu viaje · SOL-20261211-ABCD");
   });
 
   it("REQ-11319: cuando sale el borrador aprobado (gate B), el barrido avisa 'recibida'", async () => {
     const t = await montar({ modo: "aprobacion" });
     expect(t.mila).toEqual([]);
     await t.barrer(2, { estado: "enviado", mensajeId: "<b1@resend.dev>", enviadoEn: "2026-12-11T14:00:00.000Z" });
-    expect(t.mila.map((m) => [m.estado, m.plazoHoras])).toEqual([["recibida", 46]]);
+    expect(t.mila.map((m) => [m.estado, m.plazoHoras])).toEqual([["recibida", 48]]); // REQ-11376: 48 h desde que salió (antes 46)
   });
 });

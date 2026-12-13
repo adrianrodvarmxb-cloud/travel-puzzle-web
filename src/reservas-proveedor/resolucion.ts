@@ -10,6 +10,20 @@ import { decidirDinero, interpretarSettle, LIBERAR_AL_INSTANTE, type Evento, typ
 import type { AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 import { correoRespaldo, cuerpoAvisoMila, necesitaCorreo, type CuerpoAvisoMila, type DatosAviso, type EstadoAviso } from "./lib/aviso-cliente";
 import type { Cliente, Solicitud } from "./repo";
+import { listaDe, politicaEnTexto, type DatosVoucher } from "./lib/voucher";
+import { emergenciaDe } from "./lib/config-inicial";
+import { fechaLimiteRetencion } from "./lib/plazo-cliente";
+
+// REQ-11372, REQ-11377: el comprobante con lo que el operador confirmó y lo que el cliente aceptó en la ficha.
+function voucherDe(s: Solicitud, c: Cliente, siteUrl: string): DatosVoucher {
+  return {
+    folio: s.ref, numeroOperador: s.confirmacionProveedor ?? "", operador: s.detalle.proveedor ?? null, viaje: s.detalle.viaje ?? "",
+    fecha: s.detalle.fecha ?? "", hora: s.detalle.hora ?? null, punto: s.detalle.puntoEncuentro ?? null,
+    titular: `${c.nombre} ${c.apellido ?? ""}`.trim(), adultos: c.adultos ?? 0, menores: c.menores ?? 0, infantes: c.infantes ?? 0,
+    incluye: listaDe(c.incluye), noIncluye: listaDe(c.excluye), politica: politicaEnTexto(c.cancelacion, c.idioma),
+    emergencia: emergenciaDe(s.proveedorId), siteUrl,
+  };
+}
 
 type Mail = { to: string; subject: string; html: string; text: string };
 
@@ -20,6 +34,11 @@ export interface DepsAvisoCliente {
   correo(m: Mail): Promise<unknown>;
   logoUrl: string;
   log?: (m: string) => void;
+  /** REQ-11383: solo Mila (sin correo de respaldo): el evento ya tuvo su correo («Tu tarjeta está retenida» con el plazo). */
+  soloMila?: boolean;
+  /** REQ-11371: datos de la agencia (primer párrafo de /terminos) y URL del sitio para la constancia y el pie legal. */
+  empresa?: string;
+  siteUrl?: string;
   /** REQ-11360: alternativas para el correo de «no hubo lugar»; opcional. */
   alternativas?(ref: string): Promise<AlternativasCorreo | null>;
 }
@@ -43,7 +62,8 @@ export async function resolverDinero(s: Solicitud, e: Evento, d: DepsResolucion)
   if (accion === "manual_cobrar") return { tipo: "manual", accion: "cobrar" };
   if (accion === "manual_liberar") return { tipo: "manual", accion: "liberar" };
   const input: SettleInput = accion === "capturar"
-    ? { ref: s.ref, action: "capture", confirmadoPorEnlace: { numero: s.confirmacionProveedor ?? "" } }
+    // REQ-11371: el «Recibimos tu pago… tu asesor» genérico no sale: el único correo es «¡Confirmado y pagado!» (avisarCliente).
+    ? { ref: s.ref, action: "capture", confirmadoPorEnlace: { numero: s.confirmacionProveedor ?? "" }, silenciarCliente: true }
     : { ref: s.ref, action: "release", reason: MOTIVO_LIBERAR[e.estado === "vencida" ? "vencida" : "rechazada"] };
   try {
     return interpretarSettle(accion, await d.settle(input));
@@ -60,19 +80,27 @@ export async function avisarCliente(s: Solicitud, estado: EstadoAviso, extra: Pi
   try {
     const c = await d.cliente(s.ref);
     if (!c) return "sin_cliente";
+    const site = (d.siteUrl ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "");
     const a: DatosAviso = {
       estado, folio: s.ref, telefono: c.telefono, idioma: c.idioma, nombre: c.nombre, email: c.email,
       viaje: s.detalle.viaje ?? "", slug: c.slug, fecha: s.detalle.fecha, hora: s.detalle.hora, personas: s.detalle.personas, destino: c.destino,
-      confirmacion: estado === "confirmada" ? s.confirmacionProveedor : null, puntoEncuentro: estado === "confirmada" ? s.detalle.puntoEncuentro : null, ...extra,
+      confirmacion: estado === "confirmada" ? s.confirmacionProveedor : null, puntoEncuentro: estado === "confirmada" ? s.detalle.puntoEncuentro : null,
+      // REQ-11371, REQ-11380: lo retenido y el día en que vence la retención (la solicitud nace al retener).
+      centavos: c.centavos ?? null, limiteRetencion: fechaLimiteRetencion(s.createdAt, c.idioma), empresa: d.empresa ?? null, siteUrl: site,
+      voucher: estado === "confirmada" && s.confirmacionProveedor ? voucherDe(s, c, site) : null, // REQ-11372
+      ...extra,
     };
     const cuerpo = d.mila ? cuerpoAvisoMila(a) : null;
     if (cuerpo) {
       try {
         const r = await d.mila!(cuerpo);
-        if (!necesitaCorreo(r)) return "mila";
-        log(`Mila no lo mandó (${String((r as { motivo?: unknown } | null)?.motivo ?? "sin motivo")}); va el correo`);
+        // REQ-11372: la confirmación siempre lleva además su correo con el comprobante (el voucher no va por WhatsApp).
+        if (!necesitaCorreo(r) && estado !== "confirmada") return "mila";
+        if (!necesitaCorreo(r) && estado === "confirmada") log("Mila lo mandó; va además el correo con el comprobante");
+        else log(`Mila no lo mandó (${String((r as { motivo?: unknown } | null)?.motivo ?? "sin motivo")}); va el correo`);
       } catch (x) { log(`Mila falló (${(x as Error).message}); va el correo`); }
     }
+    if (d.soloMila) return "sin_canal"; // REQ-11383
     // REQ-11360
     if ((estado === "rechazada" || estado === "vencida") && !extra.liberada && d.alternativas) a.alternativas = await d.alternativas(s.ref).catch(() => null);
     const m = correoRespaldo(a, d.logoUrl);
