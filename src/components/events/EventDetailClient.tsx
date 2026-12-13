@@ -26,6 +26,10 @@ interface EventDetailClientProps {
     adultContactCheck?: boolean;
     /** REQ-11202: MARKETING_CONSENT_ENABLED, casilla de recomendaciones. */
     marketingConsentEnabled?: boolean;
+    /** REQ-11408: lista de espera (null = apagada). */
+    waitlist?: { whatsapp: boolean } | null;
+    /** REQ-11408: Tour.id del catálogo. */
+    tourId?: string | null;
 }
 
 /** Paso de reserva con el mismo lenguaje visual que los correos y "Mi reserva". */
@@ -40,6 +44,8 @@ export function EventDetailClient({
     paidEnabled = false,
     adultContactCheck = false,
     marketingConsentEnabled = false,
+    waitlist = null,
+    tourId = null,
 }: EventDetailClientProps) {
     const { t } = useLanguage();
     const languageDisplayName = CalendarAvailabilityService.LANGUAGE_NAMES[eventLanguage] || eventLanguage;
@@ -70,6 +76,8 @@ export function EventDetailClient({
                     paidEnabled={paidEnabled}
                     adultContactCheck={adultContactCheck}
                     marketingConsentEnabled={marketingConsentEnabled}
+                    waitlist={waitlist}
+                    tourId={tourId}
                 />
             ) : (
                 <p className="px-6 py-8 text-sm text-gray-600">Elige primero la fecha y el horario en la ficha del tour.</p>

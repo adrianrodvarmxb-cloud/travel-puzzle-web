@@ -1,6 +1,6 @@
 // REQ-11212 / REQ-11213: etapas del dinero y regla «solo lo que devuelva el proveedor». npx vitest run src/agente/lib/devolucion.test.ts
 import { describe, it, expect } from "vitest";
-import { etapaDinero, decidirReembolso, aplicarAccionProveedor, SIN_LIQUIDACION, type Liquidacion, type PagoDinero } from "./devolucion";
+import { etapaDinero, decidirReembolso, aplicarAccionProveedor, enPlazoSugerido, TEXTO_ETAPA, SIN_LIQUIDACION, type Liquidacion, type PagoDinero } from "./devolucion";
 
 const pago = (status: string, amountCentavos = 10_000, id = "p1"): PagoDinero => ({ id, status, amountCentavos, paymentIntent: `pi_${id}` });
 const liq = (o: Partial<Liquidacion>): Liquidacion => ({ ...SIN_LIQUIDACION, ...o });
@@ -59,5 +59,40 @@ describe("REQ-11212: lo que marca el PO en el gestor", () => {
   });
   it("REQ-11212: con un reembolso hecho solo se corrige el monto devuelto", () => {
     expect(aplicarAccionProveedor(liq({ estado: "devuelto", devueltoCentavos: 5_000, reembolsadoCentavos: 5_000 }), { accion: "sin_pagar" }, 10_000, ahora)).toMatchObject({ ok: false });
+  });
+});
+
+// REQ-11404 (PO, 13-12-2026 20:21 UTC, opción A «Todo lo que pagó, en pesos»): cancelación dentro del plazo sin cargo →
+// el PO puede reembolsar el total cobrado en MXN aunque el proveedor devuelva un poco menos; fuera de plazo, la regla general.
+describe("REQ-11404: reembolso total en plazo sin cargo", () => {
+  it("REQ-11404: en plazo, reembolsa el total cobrado aunque el proveedor devolviera menos", () => {
+    const pagos = [pago("paid", 5_000, "a"), pago("paid", 5_000, "b")];
+    const r = decidirReembolso(pagos, liq({ estado: "devuelto", devueltoCentavos: 9_400 }), { totalEnPlazo: true });
+    expect(r).toMatchObject({ ok: true, centavos: 10_000 });
+    if (r.ok) expect(r.partes.map((p) => [p.pago.id, p.centavos, p.completo])).toEqual([["a", 5_000, true], ["b", 5_000, true]]);
+  });
+  it("REQ-11404: fuera de plazo (sin la casilla), el tope sigue siendo lo que devolvió el proveedor", () => {
+    expect(decidirReembolso([pago("paid")], liq({ estado: "devuelto", devueltoCentavos: 9_400 }))).toMatchObject({ ok: true, centavos: 9_400 });
+    expect(decidirReembolso([pago("paid")], liq({ estado: "devuelto", devueltoCentavos: 9_400 }), { totalEnPlazo: false })).toMatchObject({ ok: true, centavos: 9_400 });
+  });
+  it("REQ-11404: el momento no cambia: sin devolución del proveedor no hay reembolso, ni en plazo", () => {
+    for (const estado of ["sin_pagar", "pagado", "devolucion_pedida", "sin_devolucion"] as const) {
+      expect(decidirReembolso([pago("paid")], liq({ estado }), { totalEnPlazo: true })).toMatchObject({ ok: false, code: "sin_devolucion" });
+    }
+  });
+  it("REQ-11404: completa lo que falte si ya se reembolsó lo devuelto, y no repite", () => {
+    const r = decidirReembolso([pago("paid")], liq({ estado: "devuelto", devueltoCentavos: 9_400, reembolsadoCentavos: 9_400 }), { totalEnPlazo: true });
+    expect(r).toMatchObject({ ok: true, centavos: 600 });
+    expect(decidirReembolso([pago("paid")], liq({ estado: "devuelto", devueltoCentavos: 9_400, reembolsadoCentavos: 10_000 }), { totalEnPlazo: true })).toMatchObject({ ok: false, code: "ya_reembolsado" });
+    expect(etapaDinero([pago("paid")], liq({ estado: "devuelto", devueltoCentavos: 9_400, reembolsadoCentavos: 10_000 }))).toBe("reembolsado");
+  });
+  it("REQ-11404: se sugiere en plazo solo si la reserva por API quedó cancelada con el operador (solo se cancela dentro de su plazo)", () => {
+    expect(enPlazoSugerido({ provider: "tangol", status: "CANCELLED" })).toBe(true);
+    expect(enPlazoSugerido({ provider: "bigbus-octo", status: "CANCELLED" })).toBe(true);
+    for (const status of ["CONFIRMED", "CANCELLING", "REJECTED", "EXPIRED", "CONFIRM_FAILED", "RELEASED"]) expect(enPlazoSugerido({ provider: "tangol", status })).toBe(false);
+    expect(enPlazoSugerido(null)).toBe(false);
+  });
+  it("REQ-11404: lo que Mila dice con la devolución pedida ya no promete «solo el monto que regrese» en plazo", () => {
+    expect(TEXTO_ETAPA.devolucion_pedida).toMatch(/dentro del plazo sin cargo, es el total de lo que pagaste, en pesos/);
   });
 });
