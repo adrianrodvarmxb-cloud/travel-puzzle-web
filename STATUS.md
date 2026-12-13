@@ -1900,6 +1900,7 @@ Petición literal del PO: «se le debe dar el mismo tratamiento que se le da la 
 |---|---|---|---|---|---|
 | REQ-3529 | Corregir los estados desfasados que encontró la revisión de 12 h | PO 13-11 | `docs/requisitos.md`, `STATUS.md` | `src/ops/requisitos-evidencia.test.ts` | CUMPLIDO (13 folios corregidos; pruebas verdes en la sesión) |
 | REQ-3530 | Guarda: ningún REQ de código queda CUMPLIDO sin prueba que lo cite ni evidencia declarada | agente 13-11 | `src/ops/lib/requisitos-evidencia.ts` | `src/ops/requisitos-evidencia.test.ts` | CUMPLIDO (5 pruebas verdes; roja antes del arreglo con 9 folios) |
+| REQ-11008 | Revisión de los 163 folios CUMPLIDO sin prueba que los cite: 79 con prueba nueva, 64 con evidencia declarada, 20 en revisión con el PO; guarda para todos los tipos | auditoría 4-12 H08 | `src/ops/lib/requisitos-evidencia.ts`, 27 archivos `*.req11008.test.ts` | `src/ops/requisitos-evidencia.test.ts` + `*.req11008.test.ts` (verdes 13-12) | EN CURSO (falta la decisión del PO sobre los 20 y la lista de pruebas que solo leen la fuente) |
 | REQ-3531 | ¿La revisión de estatus se baja a 6 h (REQ-1343) o se queda en 12 h (REQ-1622)? | PO 7-11 | — | — | PENDIENTE (decisión del PO) |
 | REQ-3532 | ¿El OK visual de REQ-3341 aplica a los 19 PR o solo a los que cambian algo visible? | PO 12-11 | — | — | PENDIENTE (decisión del PO) |
 | REQ-3539 | El humo del sync de Tangol instala Chromium (el tiempo lo cubre REQ-3536) | PO 13-11 | `.github/workflows/tangol-sync.yml` | `src/tangol/sync-workflow.test.ts` | CUMPLIDO |
