@@ -30,7 +30,7 @@ export function MoreFilters({ value, onChange, today, lang, price, onPrice, pric
             {/* REQ-1420: con la taxonomía el tipo se elige en los chips de arriba; aquí solo si tipoEnPanel (oculto, no borrado). */}
             {taxonomy ? (
                 tipoEnPanel && formatoOptions(formatCounts, value.formatos, lang, formatDefs).length > 0 && (
-                    <FilterSection title={lang === 'es' ? 'Tipo de experiencia' : 'Experience type'}>
+                    <FilterSection title={c.experienceType}>
                         {formatoOptions(formatCounts, value.formatos, lang, formatDefs).map((o) => (
                             <FilterCheck key={o.slug} label={`${o.label} (${o.count})`} checked={value.formatos.includes(o.slug)} onChange={(on) => set({ formatos: on ? [...value.formatos, o.slug] : value.formatos.filter((f) => f !== o.slug) })} />
                         ))}
@@ -42,12 +42,12 @@ export function MoreFilters({ value, onChange, today, lang, price, onPrice, pric
             </FilterSection>
             )}
             {temas.length > 0 && (
-                <FilterSection title={lang === 'es' ? 'Tema' : 'Theme'}>
+                <FilterSection title={c.theme}>
                     {temas.map((o) => <FilterCheck key={o.slug} label={`${o.label} (${o.count})`} checked={value.temas.includes(o.slug)} onChange={(on) => toggleTema(o.slug, on)} />)}
                 </FilterSection>
             )}
             {medios.length > 0 && (
-                <FilterSection title={lang === 'es' ? 'Cómo te mueves' : 'Getting around'}>
+                <FilterSection title={c.gettingAround}>
                     {medios.map((o) => <FilterCheck key={o.slug} label={`${o.label} (${o.count})`} checked={value.atributos.includes(o.slug)} onChange={(on) => toggleAtrib(o.slug, on)} />)}
                 </FilterSection>
             )}

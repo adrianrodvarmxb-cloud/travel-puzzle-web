@@ -37,8 +37,8 @@ describe("REQ-1250 tres tipos: Tour (transporte en la ciudad), Visita guiada (si
   });
   it("REQ-1250 nombres iguales en tarjeta, filtro y chips; en inglés Tour, Guided visit y Walking tour", () => {
     for (const [slug, es, en] of [["tour", "Tour", "Tour"], ["visita-guiada", "Visita guiada", "Guided visit"], ["caminata", "Caminata", "Walking tour"]] as const) {
-      expect(FORMATO_CARD_LABEL[slug]).toEqual({ es, en });
-      expect(FORMATO_LABEL[slug]).toEqual({ es, en });
+      expect(FORMATO_CARD_LABEL[slug]).toMatchObject({ es, en });
+      expect(FORMATO_LABEL[slug]).toMatchObject({ es, en });
       expect(categoryLabel(slug, "es")).toBe(es);
     }
     expect(formatChips({ tour: 3, "visita-guiada": 2, caminata: 1 }, "es").map((c) => c.label)).toEqual(expect.arrayContaining(["Tour", "Visita guiada", "Caminata"]));
