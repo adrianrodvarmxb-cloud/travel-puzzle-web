@@ -4,7 +4,7 @@ import { cityToursSection } from '@/destinations/lib/catalog'; // REQ-11116
 import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
 import { ToursByFormat } from '@/components/destinations/ToursByFormat';
 import { cityFormatChips, cityIntro, taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
-import { cityFreeIntro, freeSectionTitle } from '@/destinations/lib/pieza-libre-copy';
+import { cityFreeExplainer, cityFreeIntro, freeSectionTitle } from '@/destinations/lib/pieza-libre-copy';
 import type { Metadata } from 'next';
 import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
@@ -80,7 +80,16 @@ export default async function CityPage({ params }: Props) {
             intro={labels ? cityIntro(city.name, city.freeTours.length, tours) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length)}>
             {city.freeTours.length > 0 && (
                 <Section id="free-tours" title={es ? freeSectionTitle() : k.freeHeading(city.name)} subtitle={es ? k.freeSubtitle : k.freeLead}>{/* REQ-1329 */}
+                    {/* REQ-11063: texto propio «Pieza libre en {ciudad}» (lo que se indexa); las tarjetas, con data-nosnippet. */}
+                    {es && (() => { const x = cityFreeExplainer(city.name); return (
+                        <div className="mt-4 max-w-3xl">
+                            <h3 className="font-display text-lg font-bold text-white">{x.title}</h3>
+                            {x.body.map((t) => <p key={t} className="mt-2 text-sm leading-relaxed text-[#C9D6F5]">{t}</p>)}
+                        </div>
+                    ); })()}
+                    <div data-nosnippet="">
                     <TourGrid tours={city.freeTours} lang={lang} />
+                    </div>
                 </Section>
             )}
             {tours.length > 0 && (
