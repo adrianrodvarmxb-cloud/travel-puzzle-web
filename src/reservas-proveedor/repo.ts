@@ -17,6 +17,15 @@ export interface Detalle extends Pedido {
   borradorId?: string | null; motivos?: string[]; nota?: string; respondidoAt?: string;
   /** REQ-11318: el proveedor dijo por correo que no hay lugar; queda en revisión (no libera solo). */
   rechazoPorCorreo?: boolean;
+  /** REQ-11348: el viajero canceló por Mila (ISO): el enlace ya no confirma nada. */
+  canceladaPorCliente?: string;
+  /** REQ-11349: esta solicitud quedó sin efecto porque el viajero pidió otra fecha (ISO del pedido). */
+  reemplazadaPorCambio?: string;
+  /**
+   * REQ-11349: esta solicitud pide un CAMBIO de fecha de una reserva existente: la fecha del TripRequest no se toca hasta
+   * que el proveedor confirme; si no hay lugar o vence, se conserva la original y no se mueve dinero.
+   */
+  cambioDeFecha?: { desde: string; desdeHora?: string | null; endDate?: string | null; pedidoAt: string };
 }
 
 export interface Solicitud {
@@ -95,6 +104,20 @@ export function createReservasRepo(db: DbReservas) {
       let destino: string | null = null;
       try { const c = JSON.parse(r.cities ?? "[]"); destino = Array.isArray(c) && typeof c[0] === "string" ? c[0] : null; } catch { /* sin ciudades */ }
       return { email: r.email ?? "", telefono: r.phone ?? "", nombre: r.firstName ?? "", idioma: r.language === "en" ? "en" : "es", slug: r.slug ?? null, destino };
+    },
+    /** REQ-11348, REQ-11353: todas las solicitudes de un folio, la más reciente primero. */
+    async todasDe(ref: string): Promise<Solicitud[]> {
+      const f = ref.trim().toUpperCase().replace(/^TP-/, "");
+      return (await db.all<Cruda>(`SELECT * FROM "ReservaSolicitud" WHERE UPPER("ref")=? ORDER BY "createdAt" DESC LIMIT 20`, f)).map(fila);
+    },
+    /** REQ-11348: estado del TripRequest ('closed' = el viajero canceló); null si no existe. */
+    async estadoViaje(ref: string): Promise<string | null> {
+      return (await db.all<{ status: string }>(`SELECT "status" FROM "TripRequest" WHERE "ref"=? LIMIT 1`, ref))[0]?.status ?? null;
+    },
+    /** REQ-11349: el proveedor confirmó el cambio de fecha: ahora sí se graba en el TripRequest (solo si sigue abierto). */
+    async aplicarCambioFecha(ref: string, c: { fecha: string; hora: string | null; endDate: string | null; nota: string }, ahora: string): Promise<boolean> {
+      return (await db.run(`UPDATE "TripRequest" SET "date"=?, "time"=COALESCE(?, "time"), "endDate"=COALESCE(?, "endDate"), "notes"=TRIM(COALESCE("notes", '') || char(10) || ?) WHERE "ref"=? AND "status"<>'closed'`,
+        c.fecha, c.hora, c.endDate, `[${ahora.slice(0, 16)}Z] ${c.nota}`, ref)) > 0;
     },
     // REQ-11267: gate B: cuenta las solicitudes que salieron con el «sí» del PO.
     async sumarAprobada(proveedorId: string, ahora: string): Promise<void> {

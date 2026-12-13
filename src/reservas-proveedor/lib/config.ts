@@ -44,7 +44,17 @@ export const FuenteReservaSchema = z.object({
 export type FuenteReserva = z.output<typeof FuenteReservaSchema>;
 
 /** REQ-11303: términos de la fuente, en texto corto. Sin netos, comisiones ni cuentas (el repo es público). */
-export const TerminosReservaSchema = z.object({ cancelacion: texto(400), cambios: texto(400), pago: texto(400) });
+export const TerminosReservaSchema = z.object({
+  cancelacion: texto(400), cambios: texto(400), pago: texto(400),
+  /**
+   * REQ-11351: los tramos de cancelación del convenio en forma que se puede evaluar (mismo modelo que la ficha, REQ-040):
+   * si existen, Mila decide con estos antes que con Trip.cancellation. Opcional: mientras no se carguen, solo el texto.
+   */
+  politica: z.object({
+    type: z.enum(["standard", "custom", "none"]),
+    tiers: z.array(z.object({ daysBefore: z.number().min(0).max(400), refundPct: z.number().min(0).max(100) })).max(12).default([]),
+  }).optional(),
+});
 export type TerminosReserva = z.output<typeof TerminosReservaSchema>;
 
 // REQ-11253
@@ -144,4 +154,24 @@ export function destinatariosReserva(c: ConfigReserva, personas: number): { para
   const grupo = c.correoGrupos && personas >= c.correoGrupos.desde ? c.correoGrupos.correo : null;
   const para = [grupo ?? c.correoReservas].filter((x): x is string => !!x);
   return { para, cc: c.copiasReservas.filter((x) => !para.includes(x)) };
+}
+
+/**
+ * REQ-11351, REQ-11352: lee la fila de "Proveedor" sin perder el motivo. `config` es la config válida (o null) y `motivo`
+ * dice por qué no vale (sin fila, sin canal, sin fuente, fuente que no autoriza el buzón…): con él se avisa al PO en vez de
+ * escribirle al proveedor por un canal no autorizado. `terminos`: los del convenio (o lo acordado por escrito, o sus T&C),
+ * aunque el canal todavía no esté autorizado (Exotic): la política es del proveedor, el buzón es otra cosa. Un borrador sin
+ * firmar no es fuente: sin términos.
+ */
+export function diagnosticoConfigReserva(fila: Record<string, unknown> | null | undefined): { config: ConfigReserva | null; motivo: string | null; terminos: TerminosReserva | null } {
+  if (!fila) return { config: null, motivo: "el proveedor no está ligado a la ficha (Proveedor.agencyId)", terminos: null };
+  const fuente = FuenteReservaSchema.safeParse(json(fila.fuenteReserva ?? fila.fuente, null));
+  const t = TerminosReservaSchema.safeParse(json(fila.terminosReserva ?? fila.terminos, null));
+  const terminos = fuente.success && fuente.data.tipo !== "borrador" && t.success ? t.data : null;
+  if (!fila.canalReserva) return { config: null, motivo: "el proveedor no tiene canal de reservas configurado", terminos };
+  const config = leerConfigReserva(fila);
+  if (config) return { config, motivo: null, terminos };
+  const r = ConfigReservaSchema.safeParse({ proveedorId: fila.proveedorId ?? fila.id, canalReserva: fila.canalReserva, correoReservas: fila.correoReservas ?? null,
+    correoGrupos: json(fila.correoGrupos, null), fuente: fuente.success ? fuente.data : null });
+  return { config: null, motivo: r.success ? motivoConfigInvalida(r.data) ?? "config de reservas inválida" : "config de reservas inválida", terminos };
 }

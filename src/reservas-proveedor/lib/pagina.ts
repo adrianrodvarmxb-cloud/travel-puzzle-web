@@ -13,7 +13,9 @@ const T = {
     numero: "Número de confirmación (obligatorio)", nombre: "Nombre de quien confirma", punto: "Punto de encuentro (opcional)", nota: "Nota (opcional)",
     confirmo: "Confirmo la reserva", rechazo: "No hay lugar", motivo: "Motivo (opcional)",
     hecho: { confirmada: "Gracias: la reserva quedó confirmada.", revision: "Gracias: recibimos su confirmación y la revisamos con el viajero porque algo cambió.", rechazada: "Gracias por avisarnos: registramos que no hay lugar." },
-    invalido: { formato: "Este enlace no es válido.", firma: "Este enlace no es válido.", vencido: "Este enlace venció. Respondan el correo, por favor.", usado: "Este enlace ya se usó o la solicitud ya se cerró. Si algo cambió, respondan el correo." },
+    invalido: { formato: "Este enlace no es válido.", firma: "Este enlace no es válido.", vencido: "Este enlace venció. Respondan el correo, por favor.", usado: "Este enlace ya se usó o la solicitud ya se cerró. Si algo cambió, respondan el correo.",
+      // REQ-11348: el viajero canceló o cambió la fecha: el enlace ya no está vigente y no confirma nada.
+      cancelada: "Esta solicitud ya no está vigente: el viajero la canceló o pidió otra fecha. No hace falta confirmarla. Si ya la habían reservado, respondan el correo, por favor." },
     faltan: "Falta:",
   },
   en: {
@@ -21,7 +23,8 @@ const T = {
     numero: "Confirmation number (required)", nombre: "Name of the person confirming", punto: "Meeting point (optional)", nota: "Note (optional)",
     confirmo: "I confirm the booking", rechazo: "No availability", motivo: "Reason (optional)",
     hecho: { confirmada: "Thank you: the booking is confirmed.", revision: "Thank you: we received your confirmation and will check the changes with the traveler.", rechazada: "Thank you for letting us know: no availability recorded." },
-    invalido: { formato: "This link is not valid.", firma: "This link is not valid.", vencido: "This link has expired. Please reply to the email.", usado: "This link was already used or the request is closed. If anything changed, please reply to the email." },
+    invalido: { formato: "This link is not valid.", firma: "This link is not valid.", vencido: "This link has expired. Please reply to the email.", usado: "This link was already used or the request is closed. If anything changed, please reply to the email.",
+      cancelada: "This request is no longer valid: the traveler cancelled it or asked for another date. There is no need to confirm it. If you had already booked it, please reply to the email." },
     faltan: "Missing:",
   },
 } as const;
@@ -50,7 +53,7 @@ export function paginaFormulario(p: { idioma: Idioma; accion: Accion; resumen: R
 // REQ-11264
 export const paginaHecho = (idioma: Idioma, estado: "confirmada" | "revision" | "rechazada") => marco(idioma, `<h1>${T[idioma].titulo}</h1><p>${esc(T[idioma].hecho[estado])}</p>`);
 // REQ-11264
-export const paginaInvalida = (idioma: Idioma, motivo: "formato" | "firma" | "vencido" | "usado") => marco(idioma, `<h1>${T[idioma].titulo}</h1><p>${esc(T[idioma].invalido[motivo])}</p>`);
+export const paginaInvalida = (idioma: Idioma, motivo: "formato" | "firma" | "vencido" | "usado" | "cancelada") => marco(idioma, `<h1>${T[idioma].titulo}</h1><p>${esc(T[idioma].invalido[motivo])}</p>`);
 
 const txt = (max: number) => z.string().trim().max(max);
 const FormConfirmo = z.object({
