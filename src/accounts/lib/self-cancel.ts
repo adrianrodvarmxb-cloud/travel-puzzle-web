@@ -13,7 +13,7 @@ export type SelfCancelCode = "ok" | "advisor" | "duplicate" | "rejected" | "revi
 
 /** Lo que el cliente ve tras pedir la cancelación. */
 const MENSAJE: Record<SelfCancelCode, string> = {
-  ok: "Listo: tu reserva quedó cancelada sin cargo. Te enviamos la confirmación por correo y te avisamos cuando se procese tu reembolso.",
+  ok: "Listo: tu reserva quedó cancelada sin cargo. Te enviamos la confirmación por correo. Te reembolsamos el total de lo que pagaste, en pesos, en cuanto el operador nos regrese el pago; te avisamos cuando salga.", // REQ-11403
   advisor: "Esta reserva ya no se puede cancelar sin cargo desde aquí. Escríbele a Mila y te ayudamos con tus opciones.",
   duplicate: "Ya recibimos tu cancelación. En unos minutos te llega la confirmación por correo.",
   rejected: "El operador no aceptó la cancelación y tu reserva sigue confirmada. Escríbele a Mila y lo resolvemos contigo.",

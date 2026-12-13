@@ -40,3 +40,21 @@ describe("REQ-11213: ejecutarReembolso", () => {
     expect(log).toEqual(["equipo Reembolso incompleto SOL-1"]);
   });
 });
+
+describe("REQ-11404: reembolso total en plazo sin cargo", () => {
+  it("REQ-11404: en plazo reembolsa el total cobrado y el correo dice «el total de lo que pagaste»", async () => {
+    const { d, log } = fakes();
+    const textos: string[] = [];
+    d.sendCustomer = async (m) => { textos.push(m.text); };
+    d.sendTeam = async (m) => { textos.push(m.text); };
+    expect(await ejecutarReembolso(s, pagos, liq({ estado: "devuelto", devueltoCentavos: 9_400 }), d, { totalEnPlazo: true })).toEqual({ ok: true, centavos: 10_000 });
+    expect(log).toEqual(["refund pi_1 10000 refund_p1_0", "mark p1 paid>refunded", "sumar 0+10000"]);
+    expect(textos[0]).toMatch(/el total de lo que pagaste, \$100\.00 MXN/);
+    expect(textos[1]).toMatch(/total cobrado.*plazo sin cargo.*devolvió \$94\.00 MXN/);
+  });
+  it("REQ-11404: sin la casilla, igual que antes (solo lo devuelto)", async () => {
+    const { d, log } = fakes();
+    expect(await ejecutarReembolso(s, pagos, liq({ estado: "devuelto", devueltoCentavos: 9_400 }), d)).toEqual({ ok: true, centavos: 9_400 });
+    expect(log[0]).toBe("refund pi_1 9400 refund_p1_0");
+  });
+});

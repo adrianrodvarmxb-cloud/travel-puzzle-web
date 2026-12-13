@@ -128,7 +128,10 @@ export function decidirGestion(e: EntradaGestion): PlanGestion {
   const partes = [
     "Tu reserva queda cancelada.",
     liberar.length ? "La retención de tu tarjeta se libera sin cargo (tu banco puede tardar unos días en reflejarlo)." : "",
-    devolucion && devolucion.pct > 0 && pctDelConvenio
+    devolucion && devolucion.pct === 100 && pctDelConvenio
+      ? "Como cancelas dentro del plazo sin cargo, te reembolsamos el total de lo que pagaste, en pesos, a tu mismo medio de pago, en cuanto el operador nos regrese el pago. Te avisamos por aquí." // REQ-11403 (PO, 13-12-2026, opción A)
+      : "",
+    devolucion && devolucion.pct > 0 && devolucion.pct < 100 && pctDelConvenio
       ? `Según los términos del operador, corresponde una devolución de hasta el ${devolucion.pct} %. Ya se la pedimos: el reembolso a tu mismo medio de pago sale en cuanto el operador la regrese, y por el monto que regrese. Te avisamos por aquí.`
       : "",
     devolucion && devolucion.pct > 0 && !pctDelConvenio

@@ -5,6 +5,10 @@ import { accountSelfCancelDeps } from '@/accounts/deps';
 import { previewSelfCancel } from '@/accounts/self-cancel';
 import { milaHref, selfCancelMessage } from '@/accounts/lib/self-cancel';
 import { Navbar } from '@/components/layout/Navbar';
+import { reembolsoTotal } from '@/payments/lib/reembolso-total';
+
+/** REQ-11403: dentro del plazo sin cargo, reembolso total de lo que pagó, en pesos. */
+const REEMBOLSO_TOTAL = reembolsoTotal('ahora', 'es');
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Cancelar mi reserva', robots: { index: false, follow: false } };
@@ -48,7 +52,7 @@ export default async function CancelMyBookingPage({ params, searchParams }: { pa
     } else {
         body = (
             <>
-                <p className="mt-4 text-[#D5DCEE]">Puedes cancelar sin cargo hasta el {preview!.deadlineLabel}. Al confirmar, cancelamos tu reserva con el operador y te enviamos la confirmación por correo.</p>
+                <p className="mt-4 text-[#D5DCEE]">Puedes cancelar sin cargo hasta el {preview!.deadlineLabel}. Al confirmar, cancelamos tu reserva con el operador y te enviamos la confirmación por correo. {REEMBOLSO_TOTAL}</p>
                 <form method="post" action={`/api/mi-cuenta/reservas/${encodeURIComponent(ref)}/cancelar`} className="mt-5">
                     <button type="submit" className={`${BTN} bg-[#C12909] text-white`}>Sí, cancelar mi reserva</button>
                 </form>

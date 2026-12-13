@@ -61,7 +61,9 @@ describe("decidirGestion", () => {
     for (const poAprobado of [false, true]) {
       const p = decidirGestion(base({ pagos: [pago("paid", 10_000)], retencionOfrecida: true, poAprobado }));
       expect(p).toMatchObject({ ok: true, tipo: "cancelar", reembolsar: [], devolucion: { pct: 100 } });
-      if (p.ok) expect(p.mensaje).toMatch(/en cuanto el operador la regrese, y por el monto que regrese/);
+      // REQ-11403 (PO, 13-12-2026, opción A; reemplaza aquí el texto de REQ-11213): en plazo sin cargo (100 %), el total en pesos.
+      if (p.ok) expect(p.mensaje).toMatch(/dentro del plazo sin cargo, te reembolsamos el total de lo que pagaste, en pesos, .*en cuanto el operador nos regrese el pago/);
+      if (p.ok) expect(p.mensaje).not.toMatch(/por el monto que regrese/);
     }
   });
 
@@ -70,6 +72,7 @@ describe("decidirGestion", () => {
     const p = decidirGestion(base({ politica, pagos: [pago("paid", 9_999)] }));
     // REQ-11213: el % de los términos solo se le pide al proveedor; no se calcula un reembolso.
     expect(p).toMatchObject({ ok: true, tipo: "cancelar", reembolsar: [], devolucion: { pct: 50 } });
+    if (p.ok) expect(p.mensaje).toMatch(/por el monto que regrese/); // REQ-11403: fuera del plazo sin cargo, la regla general
   });
 
   it("REQ-11192: no reembolsable: explica; si acepta sin reembolso, se cancela sin mover dinero", () => {
@@ -120,7 +123,8 @@ describe("frente #1206: gestión de Mila con el proveedor", () => {
     expect(c.ok && c.mensaje).toMatch(/la devolución que marquen sus términos/);
     expect(c.ok && c.mensaje).not.toMatch(/hasta el 100 %/);
     const d = decidirGestion(base({ pagos, retencionOfrecida: true, terminosConvenio: conv, politicaFuente: "convenio" }));
-    expect(d.ok && d.mensaje).toMatch(/hasta el 100 %/);
+    // REQ-11403 (PO, 13-12-2026, opción A): el 100 % del convenio = en plazo sin cargo → el total de lo que pagó, en pesos.
+    expect(d.ok && d.mensaje).toMatch(/dentro del plazo sin cargo, te reembolsamos el total de lo que pagaste, en pesos/);
     expect(decidirGestion(base({ politica: null, terminosConvenio: conv }))).toMatchObject({ code: "sin_politica", terminosConvenio: conv });
   });
 });
