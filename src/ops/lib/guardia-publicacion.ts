@@ -78,6 +78,23 @@ export function decidirRedes(e: EstadoRedes): { accion: "nada" | "lanzar"; motiv
   return { accion: "lanzar", motivo: `el blog de hoy (${e.rutaBlogHoy}) salió pero las redes no se lanzaron` };
 }
 
+/** Hora CDMX desde la que la guardia puede actuar sola: antes, la tarea del día todavía puede publicar. */
+export const HORA_INICIO_GUARDIA = 18;
+
+/**
+ * REQ-11400 (13 dic 2026): GitHub entrega a veces los turnos programados con horas de retraso. El turno de 22:30 del
+ * 12 dic llegó a las 7:45 del 13, vio «no hubo corrida hoy» y publicó de la reserva antes de que corriera la tarea del
+ * día (que ya no pudo publicar sus 5 guías ni su entrada). Un turno programado solo actúa de 18:00 a 23:59 CDMX; fuera
+ * de ese horario no hace nada. Lanzada a mano (workflow_dispatch), actúa a cualquier hora.
+ */
+// REQ-11400
+export function enVentanaGuardia(now: Date, manual: boolean): { actua: boolean; motivo: string } {
+  if (manual) return { actua: true, motivo: "lanzada a mano" };
+  const hora = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "America/Mexico_City", hour: "2-digit", hourCycle: "h23" }).format(now));
+  if (hora >= HORA_INICIO_GUARDIA) return { actua: true, motivo: `turno de las ${hora} h (CDMX)` };
+  return { actua: false, motivo: `turno programado que llegó fuera de su horario (${hora} h CDMX; actúa de ${HORA_INICIO_GUARDIA}:00 a 23:59): la tarea del día todavía puede publicar, no se hace nada` };
+}
+
 /** Fecha de la Ciudad de México (AAAA-MM-DD) y el inicio de ese día en UTC (ISO), para filtrar corridas «de hoy». */
 // REQ-11232
 export function diaCdmx(now: Date): { hoy: string; desdeUtc: string } {
