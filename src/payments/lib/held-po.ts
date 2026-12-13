@@ -25,6 +25,11 @@ export interface HeldPOInput {
   hotel?: string;
   comments?: string;
   adminUrl: string;
+  /**
+   * REQ-11378: lo que ya pasó con la solicitud automática al proveedor (afterHeld corre antes de este aviso) y el buzón de
+   * reservas de su config (null = sin buzón confirmado). Sin `reserva`, el aviso de siempre con el correo de la agencia.
+   */
+  reserva?: { solicitud: { estado: string; folio: string } | null; proveedor: string | null; buzon: string | null } | null;
 }
 
 const personas = (i: HeldPOInput) => {
@@ -42,8 +47,14 @@ export function limiteRetencion(heldAt: Date): string {
 
 // REQ-11252
 export function buildHeldPOAviso(i: HeldPOInput): { asunto: string; texto: string } {
-  const asunto = `Tarjeta retenida ${i.ref}: pídela al proveedor`;
-  const prov = i.proveedor?.nombre ? `${i.proveedor.nombre}${i.proveedor.email ? ` (${i.proveedor.email})` : ""}` : "sin proveedor ligado (revisar en el panel)";
+  // REQ-11378: si la solicitud ya salió sola (o espera tu «sí»), no se pide a mano; el buzón es el de la config, no Agency.email.
+  const sol = i.reserva?.solicitud ?? null;
+  const yaSalio = sol && (sol.estado === "enviada" || sol.estado === "recordada" || sol.estado === "confirmada" || sol.estado === "revision");
+  const espera = sol?.estado === "pendiente_aprobacion";
+  const asunto = yaSalio ? `Tarjeta retenida ${i.ref}: ya se le pidió (${sol!.folio})` : espera ? `Tarjeta retenida ${i.ref}: espera tu «sí» (${sol!.folio})` : `Tarjeta retenida ${i.ref}: pídela al proveedor`;
+  const nombre = i.reserva?.proveedor ?? i.proveedor?.nombre ?? null;
+  const buzon = i.reserva ? (i.reserva.buzon ? `buzón de reservas: ${i.reserva.buzon}` : "sin buzón de reservas confirmado") : i.proveedor?.email ?? null;
+  const prov = nombre ? `${nombre}${buzon ? ` (${buzon})` : ""}` : "sin proveedor ligado (revisar en el panel)";
   const fecha = [i.date, i.time].filter(Boolean).join(" · ");
   const lineas = [
     `Tarjeta retenida · ${i.ref}`,
@@ -58,7 +69,9 @@ export function buildHeldPOAviso(i: HeldPOInput): { asunto: string; texto: strin
     ...(i.comments ? [`Comentarios: ${i.comments}`] : []),
     `Retenido: ${formatMXN(i.centavos)}`,
     "",
-    `Pídesela al proveedor. Si confirma, cobra desde el panel; si no hay lugar, libérala. Si nadie hace nada, se libera sola el ${limiteRetencion(i.heldAt)}.`,
+    yaSalio ? `Ya se le pidió (${sol!.folio}); no la pidas a mano. Te aviso cuando responda. Si nadie hace nada, se libera sola el ${limiteRetencion(i.heldAt)}.`
+      : espera ? `La solicitud (${sol!.folio}) está en tu bandeja de borradores: sale con tu «sí B-…»; no la pidas a mano. Si nadie hace nada, se libera sola el ${limiteRetencion(i.heldAt)}.`
+      : `Pídesela al proveedor. Si confirma, cobra desde el panel; si no hay lugar, libérala. Si nadie hace nada, se libera sola el ${limiteRetencion(i.heldAt)}.`,
     `Panel: ${i.adminUrl}`,
   ];
   return { asunto, texto: lineas.join("\n") };

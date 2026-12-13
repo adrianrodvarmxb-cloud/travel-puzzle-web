@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { AccountBooking } from '@/accounts/lib/bookings';
 
-/** REQ-1593, REQ-11365: lista de «Mis reservas» (tours, solicitudes y reservas con proveedor). Solo pinta. */
+/** REQ-1593, REQ-11365, REQ-11398: lista de «Mis reservas» (tours, solicitudes y reservas con proveedor). Solo pinta. */
 export function BookingList({ items }: { items: AccountBooking[] }) {
     return (
         <ul className="mt-8 space-y-3">
@@ -16,11 +16,13 @@ export function BookingList({ items }: { items: AccountBooking[] }) {
                         {b.date && <p className="mt-1 text-sm text-[#A9B6D6]">{b.date.slice(0, 10)}{b.date.length >= 16 ? ` · ${b.date.slice(11, 16)} h` : b.time ? ` · ${b.time} h` : ''}</p>}
                         {b.meetingPoint && <p className="mt-1 text-sm text-[#A9B6D6]">Punto de encuentro o recogida: {b.meetingPoint}</p>}
                         {b.href && <p className="mt-2 text-sm text-[#008DFF]">Ver o gestionar →</p>}
-                        {(b.voucherHref || b.helpHref) && (
+                        {(b.voucherHref || b.helpHref || b.cancelHref) && (
                             <div className="mt-3 flex flex-wrap gap-2 text-sm">
                                 {b.voucherHref && <a href={b.voucherHref} target="_blank" rel="noopener" className="rounded-full border border-[#008DFF] px-3 py-1.5 font-semibold text-[#008DFF]">Ver voucher</a>}
                                 {b.tickets?.map((t) => <a key={t.url} href={t.url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-3 py-1.5 text-[#D5DCEE]">{t.label}</a>)}
                                 {b.helpHref && <a href={b.helpHref} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-3 py-1.5 text-[#D5DCEE]">Pedir cambio o cancelación</a>}
+                                {/* REQ-11398 */}
+                                {b.cancelHref && <a href={b.cancelHref} className="rounded-full border border-white/20 px-3 py-1.5 text-[#D5DCEE]">Cancelar mi reserva</a>}
                             </div>
                         )}
                     </div>

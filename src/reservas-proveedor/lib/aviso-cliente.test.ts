@@ -65,7 +65,7 @@ describe("correo de respaldo al cliente (mismo estilo que los correos de pago)",
 
   it("REQ-11319: confirmada → número de confirmación, punto de encuentro y, si se cobró, que se hizo el cargo; en inglés si el cliente es en", () => {
     const es = correoRespaldo({ ...BASE, estado: "confirmada", confirmacion: "EX-4471", puntoEncuentro: "Lobby del hotel", cobrado: true }, logo)!;
-    expect(es.subject).toBe("Travel Puzzle / Tu reserva está confirmada · SOL-20261211-ABCD");
+    expect(es.subject).toBe("Travel Puzzle / Tu reserva está confirmada y pagada · SOL-20261211-ABCD"); // REQ-11371
     expect(es.text).toContain("EX-4471");
     expect(es.text).toContain("Lobby del hotel");
     expect(es.text).toContain("Ya se hizo el cargo");

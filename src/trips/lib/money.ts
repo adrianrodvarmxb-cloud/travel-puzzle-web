@@ -72,3 +72,12 @@ export function optionPrice(amount: number, currency: Cur, rates: FxRates | null
   const mxn = toMXN(amount, currency, rates);
   return mxn === null ? original : `${original} (${APPROX[lang] ?? APPROX.en} ${formatMoney(mxn, "MXN", lang)})`;
 }
+
+/**
+ * REQ-11374: el estimado del formulario de la ficha en pesos finales (misma regla que la ficha y Stripe) y su nota; la del
+ * asesor («Tu asesor confirma precio…») solo cuando no hay retención en tarjeta. Puro, sin Intl de idioma libre.
+ */
+export function estimadoFormulario(amount: number, currency: Cur, rates: FxRates | null, lang: string, o: { cardHold: boolean; asesorNote: string }) {
+  const pd = priceDisplay(amount, currency, rates, lang);
+  return { main: pd?.main ?? "", note: [pd?.rateNote, o.cardHold ? null : o.asesorNote].filter(Boolean).join(" · ") };
+}

@@ -13,6 +13,7 @@ export const SIN_DINERO = "No se cobró ni se liberó nada. Hazlo a mano desde /
 const MOTIVOS: Record<MotivoRevision, string> = {
   sin_numero: "sin número de confirmación", sin_nombre: "sin nombre de quien confirma", fecha: "la fecha no coincide",
   hora: "la hora no coincide", personas: "las personas no coinciden", punto: "el punto de encuentro no coincide",
+  nota: "dejó una nota (léela antes de cobrar)", precio: "no marcó que el precio se mantiene", // REQ-11375
 };
 
 export interface Ref { folio: string; proveedor: string; viaje: string }
@@ -28,6 +29,12 @@ export const avisoPendiente = (r: Ref, faltantes: string[]) => ({
 export const avisoNoSalio = (r: Ref, motivo: string) => ({
   asunto: `No salió la solicitud de reserva ${r.folio} a ${r.proveedor}`,
   texto: `${r.folio} · ${r.viaje}\nNo se le pidió la reserva a ${r.proveedor}: ${motivo}.\nPídela a mano. ${SIN_DINERO}`,
+});
+
+// REQ-11370: el cliente dejó comentarios que no pasaron el filtro (montos o datos de cuenta): no salieron al proveedor.
+export const avisoComentarios = (r: Ref) => ({
+  asunto: `Solicitud ${r.folio}: comentarios del cliente sin enviar`,
+  texto: `${r.folio} · ${r.viaje}\nLos comentarios del cliente traían montos o datos que no van al proveedor y no se le mandaron a ${r.proveedor}. Revísalos en /admin/solicitudes y, si hace falta, pásale lo necesario en el mismo hilo.`,
 });
 
 // REQ-11264: el proveedor respondió con el enlace.

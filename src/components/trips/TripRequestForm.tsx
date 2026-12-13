@@ -8,7 +8,7 @@ import { datedExtrasOn } from '@/trips/lib/special-days';
 import { daySupplement } from '@/trips/lib/day-price';
 import { availableTimes, estimateFor } from '@/trips/lib/request';
 import type { DayAvailability } from '@/trips/lib/day-price';
-import { formatMoney } from '@/trips/lib/money';
+import { estimadoFormulario, priceDisplay, type FxRates } from '@/trips/lib/money';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
 import { credencialesView } from '@/legal/lib/credenciales-vista'; // REQ-11308: sin el texto de /terminos
 import type { TripOption } from '@/trips/lib/pricing';
@@ -41,6 +41,10 @@ interface Props {
     onFechaCambia?: (fecha: string) => void;
     /** REQ-11223: adicionales del proveedor (precio público) y sus textos traducidos; solo llegan con FICHA_ADDONS_ENABLED ("panel"/"panel-preview"). */
     addons?: { extras: unknown; texts: AddonTexts[]; durationDays?: number | null };
+    /** REQ-11374: tipo de cambio de la ficha: el estimado y los adicionales en pesos finales con el colchón (como la ficha y Stripe). */
+    rates?: FxRates | null;
+    /** REQ-11374: con la retención encendida no se promete «tu asesor confirma precio» (la nota de la retención va arriba). */
+    cardHold?: boolean;
 }
 
 const field = 'w-full rounded-xl border border-white/15 bg-[#0A1330] px-3.5 py-2.5 text-sm text-white placeholder:text-[#5F73AD] focus:border-[#008DFF] focus:outline-none';
@@ -60,6 +64,11 @@ export function TripRequestForm(p: Props) {
     const [ages, setAges] = useState<number[]>(() => Array.from({ length: p.prellenado?.ninos ?? 0 }, () => 7));
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    // REQ-11382: de regreso de Stripe sin tarjeta (cancel_url ?tarjeta=falta), el aviso arriba del formulario (tras montar: render determinista).
+    const [faltaTarjeta, setFaltaTarjeta] = useState(false);
+    useEffect(() => { setFaltaTarjeta(new URLSearchParams(window.location.search).get('tarjeta') === 'falta'); }, []);
+    // REQ-11374: en pesos finales (misma regla que la ficha: src/trips/lib/money.ts); sin tipo de cambio, la moneda original con su nota.
+    const money = (n: number) => priceDisplay(n, p.currency, p.rates ?? null, p.lang)?.main ?? '';
 
     const now = useMemo(() => new Date(), []);
     const times = date ? availableTimes(date, p.availability, p.minNoticeHours, now) : [];
@@ -84,7 +93,7 @@ export function TripRequestForm(p: Props) {
         const common = {
             tripId: p.tripId, firstName: f.get('firstName'), lastName: f.get('lastName'), email: f.get('email'), phone: f.get('phone'),
             adults: pax.adults, children: pax.children, infants: pax.infants, childAges: ages, hotel: f.get('hotel') ?? '', comments: f.get('comments') ?? '',
-            consent: f.get('consent') === 'on', language: p.lang, website: f.get('website') ?? '',
+            consent: f.get('consent') === 'on', language: p.lang, website: f.get('website') ?? '', volver: p.returnPath, // REQ-11382
         };
         const body = p.custom
             ? { kind: 'personalizado', startDate: f.get('startDate'), endDate: f.get('endDate'), serviceType: f.get('serviceType'), ...common }
@@ -114,6 +123,7 @@ export function TripRequestForm(p: Props) {
         <form onSubmit={onSubmit} className="space-y-3 rounded-2xl border border-white/10 bg-[#121D45] p-5" id="solicitar">
             <h2 className="font-display text-xl font-semibold text-white">{p.custom ? c.formTitleCustom : p.bookTitle ?? c.formTitle}</h2>
             {!p.custom && p.bookNote && <p className="mt-1 text-sm font-semibold text-[#7EE2A8]">{p.bookNote}</p>}
+            {faltaTarjeta && <p role="alert" data-falta-tarjeta className="rounded-xl border border-[#FF8A73]/50 bg-[#FF8A73]/10 p-3 text-sm text-[#FFD2C8]">{c.cardMissing}</p>}
             {p.custom ? (
                 <div className="grid grid-cols-2 gap-2">
                     <label><span className={label}>{c.start}</span><input name="startDate" type="date" required className={field} defaultValue={p.prellenado?.fecha} /></label>
@@ -149,13 +159,13 @@ export function TripRequestForm(p: Props) {
                             <span>
                                 {a.name}
                                 <span className="block text-xs text-[#C9D6F5]">
-                                    {a.price === null ? ac.quote : `${a.from ? `${ac.from} ` : ''}${formatMoney(a.price, p.currency, p.lang)} ${a.perPerson ? ac.perPerson : ac.perGroup}`}
+                                    {a.price === null ? ac.quote : `${a.from ? `${ac.from} ` : ''}${money(a.price)} ${a.perPerson ? ac.perPerson : ac.perGroup}`}
                                     {a.condition ? ` · ${a.condition}` : ''}
                                 </span>
                             </span>
                         </label>
                     ))}
-                    {recargo > 0 && <p data-recargo-fecha className="text-xs text-[#EAF54F]">{ac.surchargeIncluded}: {formatMoney(recargo, p.currency, p.lang)} {ac.perPerson}</p>}
+                    {recargo > 0 && <p data-recargo-fecha className="text-xs text-[#EAF54F]">{ac.surchargeIncluded}: {money(recargo)} {ac.perPerson}</p>}
                     {enTuFecha.length > 0 && <p data-aplica-fecha className="text-xs text-[#EAF54F]">{ac.onYourDate}: {enTuFecha.join('; ')}</p>}
                     {offer.notices.some((n) => !enTuFecha.includes(n.name)) && (
                         <p className="text-xs text-[#C9D6F5]">{ac.mayApply}: {offer.notices.filter((n) => !enTuFecha.includes(n.name)).map((n) => (n.condition ? `${n.name} (${n.condition})` : n.name)).join('; ')}</p>
@@ -185,7 +195,11 @@ export function TripRequestForm(p: Props) {
             </label>
             {/* REQ-11242 / REQ-11243 (dictamen punto 13): el contrato de adhesión y el RNT, a la vista en el flujo de compra de circuitos. */}
             <CredencialesSolicitud lang={p.lang} />
-            {est !== null && <p className="text-sm text-[#D5DCEE]">{picked.some((a) => a.price !== null) ? ac.total : c.estimate}: <strong className="text-white">{formatMoney(est, p.currency, p.lang)}</strong> <span className="block text-xs text-[#7F8DB0]">{c.estimateNote}</span></p>}
+            {est !== null && (() => {
+                // REQ-11374: pesos finales (con el 3 % incluido) y su nota; «Tu asesor confirma precio» solo sin retención.
+                const v = estimadoFormulario(est, p.currency, p.rates ?? null, p.lang, { cardHold: !!p.cardHold, asesorNote: c.estimateNote });
+                return <p data-estimado className="text-sm text-[#D5DCEE]">{picked.some((a) => a.price !== null) ? ac.total : c.estimate}: <strong className="text-white">{v.main}</strong>{v.note && <span className="block text-xs text-[#7F8DB0]">{v.note}</span>}</p>;
+            })()}
             {error && <p className="text-sm text-[#FF8A73]">{error}</p>}
             <button type="submit" disabled={busy || (!p.custom && (!date || (p.availability.slots.length > 0 && !time)))} className="w-full rounded-full bg-[#008DFF] px-5 py-3 text-sm font-bold text-white disabled:opacity-40">{busy ? c.sending : c.send}</button>
             </LoginToBook>

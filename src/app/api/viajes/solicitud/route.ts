@@ -12,7 +12,8 @@ export const dynamic = 'force-dynamic';
 /** Solicitud de cotización desde la ficha del viaje (gate M). */
 export async function POST(request: Request) {
     if (!anyTripsVisible()) return NextResponse.json({ error: 'No disponible' }, { status: 404 });
-    const parsed = requestInputSchema.safeParse(await request.json().catch(() => null));
+    const body = await request.json().catch(() => null);
+    const parsed = requestInputSchema.safeParse(body);
     if (!parsed.success) {
         const first = parsed.error.issues[0];
         return NextResponse.json({ error: first?.path.includes('website') ? 'No se pudo enviar' : first?.message && !first.message.startsWith('Invalid') ? first.message : 'Revisa los datos del formulario' }, { status: 400 });
@@ -27,6 +28,8 @@ export async function POST(request: Request) {
     const r = await submitRequest(parsed.data, deps);
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: 409 });
     // REQ-3482: con STRIPE_HOLD_ENABLED la solicitud sigue al checkout con la tarjeta en retención; apagada, todo igual que hoy.
-    const hold = await startRequestHold(r.ref, holdDeps());
+    // REQ-11382: si cancela en Stripe, vuelve a la ficha de donde salió (solo rutas /viajes/…; lo valida cancelUrlRetencion).
+    const volver = typeof body?.volver === 'string' && /^(\/[a-z]{2})?\/viajes\//.test(body.volver) ? body.volver.slice(0, 200) : null;
+    const hold = await startRequestHold(r.ref, holdDeps(), { volver });
     return NextResponse.json(hold ? { ref: r.ref, checkoutUrl: hold.url } : { ref: r.ref });
 }
