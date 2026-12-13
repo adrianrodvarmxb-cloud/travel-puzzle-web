@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS "WaitlistEntry" (
   "bajaHash"   TEXT,                                   -- hash del enlace «ya no me avises»
   "ofertas"    INTEGER NOT NULL DEFAULT 0,             -- cuántas veces se le ofreció lugar
   "avisos"     TEXT NOT NULL DEFAULT '[]' CHECK (json_valid("avisos")), -- JSON: [{canal, resultado, at}]
+  "extra"      TEXT NOT NULL DEFAULT '{}' CHECK (json_valid("extra")),   -- JSON del proveedor para volver a la reserva (idioma del tour, id del tour)
   "createdAt"  TEXT NOT NULL,
   "updatedAt"  TEXT NOT NULL,
   CHECK ("email" IS NOT NULL OR "whatsapp" IS NOT NULL)

@@ -22,8 +22,8 @@ describe("REQ-11407 migración 0044: tabla WaitlistEntry de la lista de espera (
   it("REQ-11407: la fila nace esperando, sin oferta, sin avisos y con 0 ofertas", () => {
     const d = db();
     ins(d, "w1");
-    expect(d.prepare(`SELECT "estado","expiresAt","tokenHash","ofertas","avisos","menores","idioma" FROM "WaitlistEntry"`).all()[0])
-      .toEqual({ estado: "waiting", expiresAt: null, tokenHash: null, ofertas: 0, avisos: "[]", menores: 0, idioma: "es" });
+    expect(d.prepare(`SELECT "estado","expiresAt","tokenHash","ofertas","avisos","extra","menores","idioma" FROM "WaitlistEntry"`).all()[0])
+      .toEqual({ estado: "waiting", expiresAt: null, tokenHash: null, ofertas: 0, avisos: "[]", extra: "{}", menores: 0, idioma: "es" });
   });
 
   it("REQ-11407: rechaza estados, proveedores, fechas, horas y personas fuera de regla, y exige correo o WhatsApp", () => {
@@ -39,6 +39,7 @@ describe("REQ-11407 migración 0044: tabla WaitlistEntry de la lista de espera (
     expect(() => ins(d, "w7", { email: null, whatsapp: null })).toThrow();
     expect(() => ins(d, "w8", { whatsapp: "+52 555" })).toThrow();
     expect(() => d.prepare(`UPDATE "WaitlistEntry" SET "avisos"='no-json'`).run()).toThrow();
+    expect(() => d.prepare(`UPDATE "WaitlistEntry" SET "extra"='{malo'`).run()).toThrow();
     ins(d, "w9", { email: null, hora: null }); // solo WhatsApp y sin hora: vale
   });
 
