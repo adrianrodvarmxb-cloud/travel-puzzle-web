@@ -66,7 +66,9 @@ describe("REQ-10962: cuerpo «tus datos» de Tangol", () => {
     expect(out).toContain('data-aviso-datos=""');
     expect(out).toContain("Tangol Tours, en Uruguay y Argentina");
     expect(out).toContain('href="/privacidad"');
-    expect(out).not.toContain('type="checkbox"');
+    // G9 = B sigue: sin casilla de consentimiento. REQ-11410: la única casilla es la del tutor, porque viaja una niña.
+    expect(out.match(/type="checkbox"/g)).toHaveLength(1);
+    expect(out).toMatch(/<input type="checkbox" required=""[^>]*name="tutor"/);
     expect(out).toContain('type="submit"');
     expect(out).toContain("Continuar al pago");
     expect(out).not.toMatch(/neto|comisi|utilidad|euro/i);
@@ -120,5 +122,15 @@ describe("REQ-11324: el resumen de «tus datos» en pesos finales (REQ-11211, op
     const en = r(createElement(TangolDetailsBody, { page: pagina(q, "en", FX), lang: "en" }));
     expect(en).toContain("MXN $4,764");
     expect(en).toContain("Final price in Mexican pesos");
+  });
+});
+
+describe("REQ-11410: casilla del padre, madre o tutor en «tus datos»", () => {
+  it("REQ-11410: con un niño sale obligatoria con el texto del PO; solo adultos, no sale ninguna casilla", () => {
+    const con = r(createElement(TangolDetailsBody, { page: pagina(q), lang: "es" }));
+    expect(con).toContain('data-confirma-tutor=""');
+    expect(con).toContain("Confirmo que soy padre, madre o tutor del menor, o que tengo su autorización, y que lo acompañará un adulto.");
+    const sin = r(createElement(TangolDetailsBody, { page: pagina({ ...q, ninos: "0" }), lang: "es" }));
+    expect(sin).not.toContain('type="checkbox"');
   });
 });
