@@ -336,4 +336,55 @@ describe("retención al solicitar (REQ-3482)", () => {
     expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("ignored");
     expect(d.setRequestStatus).not.toHaveBeenCalled();
   });
+  // REQ-11425 (REQ-10613): Stripe avisa reembolsos y liberaciones; el sitio solo los registra en el pago.
+  const pagoRegistrado = { id: "pay_1", requestId: "req_1" };
+  const refundEvent = (over: Record<string, unknown> = {}) => JSON.stringify({ type: "charge.refunded",
+    data: { object: { id: "ch_1", object: "charge", amount: 190600, amount_refunded: 190600, refunded: true, payment_intent: "pi_1", metadata: { payment_id: "pay_1" }, ...over } } });
+  const cancelEvent = JSON.stringify({ type: "payment_intent.canceled",
+    data: { object: { id: "pi_h1", object: "payment_intent", status: "canceled", cancellation_reason: "automatic", metadata: { payment_id: "pay_h1", hold: "1" } } } });
+  const sinEfectos = (d: WebhookDeps) => {
+    expect(d.setRequestStatus).not.toHaveBeenCalled();
+    expect(d.sendCustomer).not.toHaveBeenCalled();
+    expect(d.sendTeam).not.toHaveBeenCalled();
+    expect(d.markPaid).not.toHaveBeenCalled();
+  };
+  it("REQ-11425: reembolso total → el pago queda «refunded»; no cambia la solicitud ni manda correos", async () => {
+    const d = whDeps({ markRefundedByStripe: vi.fn(async () => pagoRegistrado) });
+    expect(await handleStripeWebhook(refundEvent(), "sig", d)).toBe("refunded");
+    expect(d.markRefundedByStripe).toHaveBeenCalledWith({ paymentId: "pay_1", paymentIntent: "pi_1" });
+    sinEfectos(d);
+  });
+  it("REQ-11425: reembolso ya registrado por el sitio (Mila o el gestor) → duplicate", async () => {
+    const d = whDeps({ markRefundedByStripe: vi.fn(async () => null) });
+    expect(await handleStripeWebhook(refundEvent(), "sig", d)).toBe("duplicate");
+    sinEfectos(d);
+  });
+  it("REQ-11425: reembolso parcial → no cambia el estado del pago (sigue cobrado) y se responde refund_partial", async () => {
+    const d = whDeps({ markRefundedByStripe: vi.fn(async () => pagoRegistrado) });
+    expect(await handleStripeWebhook(refundEvent({ amount_refunded: 50000, refunded: false }), "sig", d)).toBe("refund_partial");
+    expect(d.markRefundedByStripe).not.toHaveBeenCalled();
+    sinEfectos(d);
+  });
+  it("REQ-11425: retención cancelada en Stripe → el pago queda «released»; no cambia la solicitud ni manda correos", async () => {
+    const d = whDeps({ markReleasedByStripe: vi.fn(async () => ({ ...pagoRegistrado, id: "pay_h1" })) });
+    expect(await handleStripeWebhook(cancelEvent, "sig", d)).toBe("released");
+    expect(d.markReleasedByStripe).toHaveBeenCalledWith({ paymentId: "pay_h1", paymentIntent: "pi_h1" });
+    sinEfectos(d);
+  });
+  it("REQ-11425: liberación ya registrada (o el pago no estaba retenido) → duplicate", async () => {
+    const d = whDeps({ markReleasedByStripe: vi.fn(async () => null) });
+    expect(await handleStripeWebhook(cancelEvent, "sig", d)).toBe("duplicate");
+    sinEfectos(d);
+  });
+  it("REQ-11425: sin los ganchos de registro conectados, los avisos se ignoran y no tocan nada", async () => {
+    const d = whDeps();
+    expect(await handleStripeWebhook(refundEvent(), "sig", d)).toBe("ignored");
+    expect(await handleStripeWebhook(cancelEvent, "sig", d)).toBe("ignored");
+    sinEfectos(d);
+  });
+  it("REQ-11425: si guardar el registro truena, el error sube (Stripe reintenta) y no se manda nada", async () => {
+    const d = whDeps({ markRefundedByStripe: vi.fn(async () => { throw new Error("d1"); }) });
+    await expect(handleStripeWebhook(refundEvent(), "sig", d)).rejects.toThrow("d1");
+    sinEfectos(d);
+  });
 });
