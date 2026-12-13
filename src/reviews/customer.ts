@@ -55,16 +55,17 @@ export async function reviewPageState(token: string, d: CustomerReviewDeps): Pro
   return { kind: "ready", record, existing: await d.findReviewByRef(record.refNumber) };
 }
 
-const site = (d: CustomerReviewDeps) => d.siteUrl.replace(/\/+$/, "");
+const site = (d: Pick<CustomerReviewDeps, "siteUrl">) => d.siteUrl.replace(/\/+$/, "");
 
-async function moderationUrl(d: CustomerReviewDeps, id: string, action: "publish" | "hide", exp: number) {
+/** Enlace firmado para publicar u ocultar una reseña (correo y panel). REQ-11405: lo reusan las reseñas de viajes. */
+export async function moderationUrl(d: Pick<CustomerReviewDeps, "secret" | "siteUrl">, id: string, action: "publish" | "hide", exp: number) {
   const sig = await signLink(d.secret, `${action}:${id}`, exp);
   return `${site(d)}/resenas/moderar?id=${encodeURIComponent(id)}&a=${action}&exp=${exp}&sig=${sig}`;
 }
 
 /** Enlace al panel /admin/resenas. REQ-11021: sin firma; el panel pide entrar con una cuenta ADMIN. */
 // REQ-11021
-export async function adminUrl(d: CustomerReviewDeps): Promise<string> {
+export async function adminUrl(d: Pick<CustomerReviewDeps, "siteUrl">): Promise<string> {
   return `${site(d)}/admin/resenas`;
 }
 

@@ -105,6 +105,14 @@ export function tripEmailDepsFromEnv(e: Env = process.env as Env): TripEmailDeps
     remindersEnabled: RECORDATORIOS_VIAJE_ON && isBookingsEnabled(e.EMAILS_ENABLED),
     reviewsEnabled: isBookingsEnabled(e.EMAILS_ENABLED) && isBookingsEnabled(e.REVIEW_EMAILS_ENABLED),
     logoUrl: `${site(e)}/brand/logo-tp-oscuro.png`,
+    // REQ-11405: las estrellas del correo post-viaje abren la página de reseña del viaje (enlace firmado de 60 días).
+    reviewUrls: async (ref) => {
+      const { tripReviewDeps } = await import("@/reviews/trip-deps");
+      const { signTripReviewLink } = await import("@/reviews/trip");
+      const rd = tripReviewDeps();
+      if (!rd.secret || !rd.siteUrl) return null;
+      return Promise.all([1, 2, 3, 4, 5].map((n) => signTripReviewLink(ref, rd, n)));
+    },
     ...(e.WHATSAPP_NUMBER ? { whatsapp: e.WHATSAPP_NUMBER } : {}),
     ...(calendarFromEnv(e) ? { organizerEmail: calendarFromEnv(e)!.organizerEmail } : {}),
     async listCandidates(desde, hasta) {
