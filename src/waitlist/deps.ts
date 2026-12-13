@@ -8,6 +8,8 @@ import { zFTEventDetail } from "@/lib/api/schemas/FTEvent.Schema";
 import { createWaitlistRepo, type DbWaitlist } from "./repo";
 import type { JoinDeps } from "./join";
 import { hashToken, newToken, tokenShapeOk } from "./lib/token";
+import { waitlistWhatsappOn } from "./lib/flag";
+import { cuerpoListaEspera, milaLoMando, urlAvisosListaEspera } from "./lib/mila";
 
 type Env = Record<string, string | undefined>;
 
@@ -45,11 +47,25 @@ export function joinDepsFromEnv(env: Env): JoinDeps {
   };
 }
 
-/** REQ-11409: la ronda (cron). WhatsApp todavía no se conecta: necesita su aviso en Mila y la plantilla aprobada por Meta. */
+/**
+ * REQ-11409: la ronda (cron). REQ-11420: el aviso por WhatsApp (Mila) solo con «lista-espera-whatsapp» en la bandera y el
+ * puente de avisos configurado; Mila decide texto (24 h) o plantilla aprobada, y si no sale, el correo ya salió.
+ */
 export function roundDepsFromEnv(env: Env): import("./round").RoundDeps {
   const site = (env.SITE_URL ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "");
   const ev = freetourEvent(env);
+  const milaUrl = waitlistWhatsappOn(env.ADULT_CONTACT_CHECK_ENABLED) ? urlAvisosListaEspera(env.MILA_AVISOS_URL) : null;
   return {
+    ...(milaUrl && {
+      whatsapp: async (e) => {
+        const cuerpo = cuerpoListaEspera(e, { oferta: e.oferta, enlace: e.reservarUrl, vence: e.expiresAt });
+        if (!cuerpo) return false;
+        const res = await fetch(milaUrl, { method: "POST", headers: { authorization: `Bearer ${env.MILA_AVISOS_SECRET ?? ""}`, "content-type": "application/json" },
+          body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(15_000) });
+        if (!res.ok) throw new Error(`avisos/lista-espera ${res.status}`);
+        return milaLoMando(await res.json().catch(() => null));
+      },
+    }),
     repo: createWaitlistRepo(waitlistDb()),
     seats: async (id) => {
       const e = await ev(id);
