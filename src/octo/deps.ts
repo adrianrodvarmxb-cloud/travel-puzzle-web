@@ -12,7 +12,8 @@ import { isStripeEnabled } from "@/payments/lib/checkout";
 import { requestRef } from "@/trips/lib/request";
 import { idFor } from "@/trips/lib/bulk-import";
 import { createOctoApi } from "./api";
-import { bigBusOctoConfig } from "./lib/config";
+import { bigBusOctoConfig, modoPruebaConCobroReal } from "./lib/config";
+import { registrarDevolucion, type D1Devolucion } from "@/agente/devolucion-store";
 import type { CatalogPlan, CityKeywords } from "./lib/catalog";
 import type { PlanStore } from "./catalog-sync";
 import type { OctoBookingRow, PurchaseDeps, RequestInfo } from "./purchase";
@@ -85,7 +86,7 @@ function rowFrom(r: Record<string, unknown> | null): OctoBookingRow | null {
 const findBy = (col: "requestId" | "paymentId") => async (v: string) =>
   rowFrom(await d1().prepare(`SELECT * FROM "OctoBooking" WHERE "${col}" = ? ORDER BY "createdAt" DESC LIMIT 1`).bind(v).first());
 
-const REQ_SELECT = { id: true, ref: true, tripTitle: true, date: true, firstName: true, lastName: true, email: true, phone: true, optionName: true, adults: true, children: true, infants: true } as const;
+const REQ_SELECT = { id: true, ref: true, tripTitle: true, date: true, firstName: true, lastName: true, email: true, phone: true, optionName: true, adults: true, children: true, infants: true, language: true } as const;
 
 function mailer() {
   const e = env();
@@ -142,6 +143,11 @@ export function purchaseDeps(): PurchaseDeps {
     findBookingByPayment: findBy("paymentId"),
     sendCustomer: m.send,
     sendTeam: m.team,
+    // REQ-11366: con BIGBUS_OCTO_ENV en prueba y Stripe real no se vende.
+    modoPruebaConCobroReal: modoPruebaConCobroReal(bigBusOctoConfig(e)?.env ?? null, e.STRIPE_SECRET_KEY),
+    ...(e.WHATSAPP_NUMBER?.trim() ? { whatsapp: e.WHATSAPP_NUMBER.trim() } : {}), // REQ-11367, REQ-11368
+    // REQ-11369: devolución pedida al proveedor en ProviderSettlement (REQ-11213); no reembolsa.
+    registrarDevolucion: (requestId, nota) => registrarDevolucion(getD1() as unknown as D1Devolucion, requestId, "devolucion_pedida", nota, new Date(), "Cliente"),
     ...(organizer(e) ? { organizerEmail: organizer(e)! } : {}), // REQ-11358
   };
 }
