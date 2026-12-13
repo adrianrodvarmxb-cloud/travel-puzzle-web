@@ -1,6 +1,7 @@
 /**
  * REQ-11191 · REQ-11133: recorre TODOS los generadores de voucher, confirmación y recordatorio al cliente (de cualquier
  * proveedor) y comprueba que traen los dos bloques de contacto con su uso, en orden, y el literal del operador.
+ * REQ-10622: la fila de emergencias 24 h por Mila y «si el operador no responde, escríbele a Mila». REQ-10794: el operador en el comprobante.
  */
 import { describe, expect, it } from "vitest";
 import { voucherTangol, type VoucherTangolInput } from "@/tangol/lib/voucher";
@@ -12,6 +13,7 @@ import { correoRecordatorioViaje } from "@/reservas-proveedor/lib/recordatorio-v
 import { htmlPases, normalizarEntrega, textoPases } from "@/booking/lib/pases";
 import { accountVoucher } from "@/accounts/lib/voucher-view";
 import { TITULOS_CONTACTOS, CORREO_TRAVEL_PUZZLE } from "./contactos-voucher";
+import { esc } from "@/notifications/lib/email-layout";
 
 type L = "es" | "en";
 const R = (l: L) => TITULOS_CONTACTOS[l].reserva;
@@ -118,5 +120,56 @@ describe("REQ-11133: el operador se nombra con el literal del dictamen en vouche
     const t = gen();
     expect(t).toContain(`${OP[l]}${op}`);
     expect(t).not.toMatch(/Opera en destino:|Operated on site by:|Organiza:|Organized by:|Quién opera:/);
+  });
+});
+
+/** REQ-10622: emergencias durante el viaje por Mila (WhatsApp Business), compatible con los referentes (REQ-11191). */
+const EMERG = {
+  es: "Emergencias durante el viaje (24 h): escríbele a Mila por este WhatsApp; ella contacta al operador",
+  en: "Emergencies during your trip (24 h): message Mila on this WhatsApp; she contacts the operator",
+};
+const SIN_RESPUESTA = { es: "Si el operador no responde, escríbele a Mila.", en: "If the operator doesn't answer, message Mila." };
+
+describe("REQ-10622: emergencias durante el viaje por medio de Mila en todos los vouchers y correos al cliente", () => {
+  it.each([...CON_TELEFONO, ...SIN_TELEFONO])("REQ-10622: %s trae la fila de emergencias 24 h en «Para tu reserva»", (_n, l, gen) => {
+    const r = gen();
+    const t = txt(r);
+    expect(t).toContain(EMERG[l]);
+    expect(t.indexOf(EMERG[l])).toBeGreaterThan(t.indexOf(R(l)));
+    const reserva = r.html.slice(r.html.indexOf('data-contactos="reserva"'));
+    expect(reserva).toContain(EMERG[l].split(":")[0]);
+  });
+
+  it.each(CON_TELEFONO)("REQ-10622: %s pone «si el operador no responde, escríbele a Mila» debajo del teléfono del operador", (_n, l, gen) => {
+    const r = gen();
+    const t = txt(r);
+    const dia = t.slice(t.indexOf(D(l)));
+    expect(dia).toContain(SIN_RESPUESTA[l]);
+    expect(dia.indexOf(SIN_RESPUESTA[l])).toBeGreaterThan(dia.search(/\+54 9 11 4991-4035|\+962 798 985 070/));
+    expect(r.html.slice(r.html.indexOf('data-contactos="dia-del-tour"'))).toContain(esc(SIN_RESPUESTA[l]));
+  });
+
+  it.each(SIN_TELEFONO)("REQ-10622: %s sin teléfono del operador no dice «si el operador no responde»", (_n, l, gen) => {
+    expect(txt(gen())).not.toContain(SIN_RESPUESTA[l]);
+  });
+
+  it("REQ-10622: los pases de cualquier proveedor también lo dicen en el bloque del día del tour", () => {
+    const e = normalizarEntrega("tangol", [{ servicio: "Minitrekking", referenciaProveedor: "TG-9", codigos: [{ valor: "ABC" }] }]);
+    expect(textoPases(e).join("\n")).toContain(SIN_RESPUESTA.es);
+  });
+});
+
+/** REQ-10794 (dictamen, punto 10): el operador SIEMPRE en el comprobante: voucher y correo de confirmación. */
+describe("REQ-10794: «Servicio operado en destino por: X» en el comprobante de todos los proveedores", () => {
+  it("REQ-10794: el boleto de Big Bus (OCTO) nombra al operador cuando se le pasa", () => {
+    const r = buildTicketEmail({ ref: "TP-2", title: "Big Bus Londres", date: "2027-01-10", pax: "2 adultos", firstName: "Ana", logoUrl: "https://x/l.png", lang: "es", operador: "Big Bus Tours" }, delivery);
+    expect(txt(r)).toContain(`${OP.es}Big Bus Tours`);
+    const en = buildTicketEmail({ ref: "TP-2", title: "Big Bus London", date: "2027-01-10", pax: "2 adults", firstName: "Ana", logoUrl: "https://x/l.png", lang: "en", operador: "Big Bus Tours" }, delivery);
+    expect(txt(en)).toContain(`${OP.en}Big Bus Tours`);
+  });
+
+  it("REQ-10794: el voucher de reservas-proveedor y la confirmación (FREETOUR y otros) nombran al operador", () => {
+    expect(txt(armarVoucher(solicitud(null, "Exotic Escapes"), "es"))).toContain(`${OP.es}Exotic Escapes`);
+    expect(txt(buildBookingConfirmationEmail({ ...freetour("en"), provider: "Tangol Tours", providerId: "tangol" }))).toContain(`${OP.en}Tangol Tours`);
   });
 });

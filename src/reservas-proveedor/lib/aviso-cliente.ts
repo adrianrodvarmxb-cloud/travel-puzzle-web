@@ -7,6 +7,7 @@ import { BRAND as B } from "@/notifications/lib/brand";
 import { constanciaContratacion, formatMXN } from "@/payments/lib/email";
 import { armarVoucher, type DatosVoucher } from "./voucher";
 import { bloqueAlternativas, type AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
+import { filaOperador } from "@/booking/lib/operado-en-destino"; // REQ-10794
 
 export type EstadoAviso = "recibida" | "confirmada" | "rechazada" | "vencida";
 
@@ -22,6 +23,8 @@ export interface DatosAviso {
   voucher?: DatosVoucher | null;
   /** REQ-11360: alternativas de la misma ciudad y calendario de la misma ficha (solo el correo de «no hubo lugar»; no va a Mila). */
   alternativas?: AlternativasCorreo | null;
+  /** REQ-10794: operador en destino; en «¡Confirmado!» sin comprobante aparte sale «Servicio operado en destino por: X». No va a Mila. */
+  operador?: string | null;
 }
 
 /** El cuerpo exacto que acepta Mila (AvisoReservaEntrante, .strict()). */
@@ -183,6 +186,7 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
     e = a.cobrado ? { asunto: t.confirmada.asuntoPagado, titulo: t.confirmada.tituloPagado } : t.confirmada; lead = t.confirmada.lead(n);
     if (a.confirmacion) filas.push([t.filas.numero, a.confirmacion]);
     if (a.puntoEncuentro && !a.voucher) filas.push([t.filas.punto, a.puntoEncuentro]);
+    if (!a.voucher) filas.push(...filaOperador(a.operador, a.idioma)); // REQ-10794: el comprobante (voucher) ya lo nombra
     const monto = a.centavos ? formatMXN(a.centavos) : null;
     const cargo = a.cobrado
       ? (monto ? t.confirmada.cobradoMonto(monto) : t.confirmada.cobrado)

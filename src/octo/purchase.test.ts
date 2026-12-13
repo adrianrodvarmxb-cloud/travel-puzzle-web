@@ -105,6 +105,13 @@ describe("iniciar la compra directa", () => {
 });
 
 describe("después del pago", () => {
+  it("REQ-10794: el boleto nombra al operador («Servicio operado en destino por: Big Bus Tours») cuando se le da", async () => {
+    const { d, customer, requests } = setup({ operador: "Big Bus Tours" });
+    await startPurchase(input, d);
+    expect(await onPurchasePaid([...requests.keys()][0], d)).toBe("confirmed");
+    expect(customer[0].text).toContain("Servicio operado en destino por: Big Bus Tours");
+  });
+
   it("REQ-3419: confirma en Big Bus y manda el boleto con la referencia", async () => {
     const { d, api, bookings, customer, requests } = setup();
     await startPurchase(input, d);

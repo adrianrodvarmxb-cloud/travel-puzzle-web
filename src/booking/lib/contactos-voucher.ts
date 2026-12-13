@@ -9,6 +9,9 @@
  *     punto de encuentro, SOLO si consta el teléfono; sin teléfono el bloque no sale (no se inventa).
  * Excepción escrita del PO (11-12-2026) a «nunca contactos internos al cliente» solo para ese teléfono.
  * REQ-11133: el operador se nombra con el literal del dictamen (`operado-en-destino.ts`).
+ * REQ-10622 (decisión 45 del PO: emergencias durante el viaje por medio de Mila, WhatsApp Business), compatible con los
+ * referentes (contacto del operador el día del tour + soporte 24/7 de la plataforma): «Para tu reserva» suma la fila de
+ * emergencias 24 h por Mila y el bloque del día del tour cierra con «si el operador no responde, escríbele a Mila».
  * Puro: sin I/O, sin Intl ni Date.now (INC-001). Proveedor nuevo = mismo trato: su teléfono entra por sus fuentes.
  */
 import { esc, UI } from "@/notifications/lib/email-layout";
@@ -33,6 +36,7 @@ export interface TelefonoOperador {
 
 export type UsoContactos = "reserva" | "dia-del-tour";
 
+/** `etiqueta` vacía = renglón sin etiqueta (una indicación, p. ej. «Si el operador no responde, escríbele a Mila.»). */
 export interface FilaContacto { etiqueta: string; valor: string; href: string | null }
 export interface BloqueContactos { uso: UsoContactos; titulo: string; filas: FilaContacto[] }
 
@@ -61,10 +65,16 @@ const T = {
   es: {
     wa: "WhatsApp (Mila, Travel Puzzle)", correo: "Correo de Travel Puzzle", punto: "Punto de encuentro", recogida: "Recogida",
     tel: (op: string | null) => (op ? `Teléfono del operador (${op})` : "Teléfono del operador local"), waOp: "WhatsApp del operador",
+    // REQ-10622
+    emergencia: "Emergencias durante el viaje (24 h)", emergenciaValor: "escríbele a Mila por este WhatsApp; ella contacta al operador",
+    sinRespuesta: "Si el operador no responde, escríbele a Mila.",
   },
   en: {
     wa: "WhatsApp (Mila, Travel Puzzle)", correo: "Travel Puzzle email", punto: "Meeting point", recogida: "Pick-up",
     tel: (op: string | null) => (op ? `Operator phone (${op})` : "Local operator phone"), waOp: "Operator WhatsApp",
+    // REQ-10622
+    emergencia: "Emergencies during your trip (24 h)", emergenciaValor: "message Mila on this WhatsApp; she contacts the operator",
+    sinRespuesta: "If the operator doesn't answer, message Mila.",
   },
 } as const;
 
@@ -89,7 +99,7 @@ export function telefonoOperador(proveedorId: string | null | undefined): Telefo
 const verWhatsApp = (wa: string) => displayPhone(/^521\d{10}$/.test(wa) ? `52${wa.slice(3)}` : wa);
 
 /** Los bloques de contacto, en orden: primero Travel Puzzle, después (si hay teléfono) el operador el día del tour. */
-// REQ-11191
+// REQ-11191 REQ-10622
 export function contactosVoucher(i: ContactosInput): BloqueContactos[] {
   const t = T[i.lang];
   const raw = digitos(i.whatsapp ?? "");
@@ -101,6 +111,7 @@ export function contactosVoucher(i: ContactosInput): BloqueContactos[] {
     filas: [
       { etiqueta: t.wa, valor: verWhatsApp(wa), href: `https://wa.me/${wa}` },
       { etiqueta: t.correo, valor: correo, href: `mailto:${correo}` },
+      { etiqueta: t.emergencia, valor: t.emergenciaValor, href: `https://wa.me/${wa}` }, // REQ-10622
     ],
   }];
   const tel = i.telefonoOperador?.telefono?.trim();
@@ -115,6 +126,7 @@ export function contactosVoucher(i: ContactosInput): BloqueContactos[] {
         ...(punto ? [{ etiqueta: i.recogida ? t.recogida : t.punto, valor: punto, href: null }] : []),
         { etiqueta: t.tel(op), valor: tel, href: `tel:+${digitos(tel)}` },
         ...(waOp && digitos(waOp).length >= 7 ? [{ etiqueta: t.waOp, valor: waOp, href: `https://wa.me/${digitos(waOp)}` }] : []),
+        { etiqueta: "", valor: t.sinRespuesta, href: `https://wa.me/${wa}` }, // REQ-10622
       ],
     });
   }
@@ -124,7 +136,7 @@ export function contactosVoucher(i: ContactosInput): BloqueContactos[] {
 /** Texto plano: el título de cada bloque y una línea por contacto. */
 // REQ-11191
 export function contactosTexto(bloques: BloqueContactos[]): string[] {
-  return bloques.flatMap((b, n) => [...(n ? [""] : []), b.titulo, ...b.filas.map((f) => `- ${f.etiqueta}: ${f.valor}`)]);
+  return bloques.flatMap((b, n) => [...(n ? [""] : []), b.titulo, ...b.filas.map((f) => `- ${f.etiqueta ? `${f.etiqueta}: ` : ""}${f.valor}`)]);
 }
 
 /** HTML para el correo (mismo estilo de cajas que el voucher), con enlaces para tocar. */
@@ -132,6 +144,6 @@ export function contactosTexto(bloques: BloqueContactos[]): string[] {
 export function contactosHtml(bloques: BloqueContactos[]): string {
   const { N9, LINE } = UI;
   return bloques.map((b) => `<div data-contactos="${b.uso}" style="margin-top:14px;padding:14px 16px;border:1px solid ${LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${N9}">${esc(b.titulo)}</p>${b.filas
-    .map((f) => `<p style="margin:3px 0;font-size:13px;line-height:1.5;color:${N9}"><span style="color:${B.muted}">${esc(f.etiqueta)}:</span> ${f.href ? `<a href="${esc(f.href)}" style="color:${B.darkBlue};font-weight:600">${esc(f.valor)}</a>` : `<strong>${esc(f.valor)}</strong>`}</p>`)
+    .map((f) => `<p style="margin:3px 0;font-size:13px;line-height:1.5;color:${N9}">${f.etiqueta ? `<span style="color:${B.muted}">${esc(f.etiqueta)}:</span> ` : ""}${f.href ? `<a href="${esc(f.href)}" style="color:${B.darkBlue};font-weight:600">${esc(f.valor)}</a>` : `<strong>${esc(f.valor)}</strong>`}</p>`)
     .join("")}</div>`).join("\n");
 }

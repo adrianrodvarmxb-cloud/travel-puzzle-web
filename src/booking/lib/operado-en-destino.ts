@@ -30,3 +30,13 @@ export function filaOperador(operador: string | null | undefined, lang: string):
   const n = operador?.trim();
   return n ? [[etiqueta(lang), n]] : [];
 }
+
+/**
+ * REQ-10794: el operador en destino de una reserva, de sus fuentes en orden: el operador del tour del proveedor
+ * (`Tour.providerTitle`) y, si no, la agencia del viaje (`Trip.agency.name`). null si ninguna lo trae (un viaje propio
+ * sin agencia no tiene operador que nombrar: no se inventa).
+ */
+// REQ-10794
+export function operadorDeFuentes(f: { tour?: string | null; agencia?: string | null }): string | null {
+  return f.tour?.trim() || f.agencia?.trim() || null;
+}
