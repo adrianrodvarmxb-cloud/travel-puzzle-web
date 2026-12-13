@@ -52,6 +52,8 @@ export async function otherExperiencesDeps(): Promise<OthersDeps> {
   const { getPrisma } = await import("@/lib/prisma");
   return {
     toursInCity: async ({ cityId, excludeId, paid, take }) => {
+      // REQ-11394: (cityId, isActive) + orden por reseñas lo resuelve el índice Tour_cityId_isActive_reviewsNumber_idx
+      // (migración 0043) leyendo solo los tours de la ciudad; antes recorría todos los activos.
       const rows = await getPrisma().tour.findMany({
         where: { cityId, isActive: true, id: { not: excludeId }, titleImageURL: { startsWith: "https://" }, priceValue: paid ? { gt: 0 } : 0 },
         orderBy: [{ reviewsNumber: "desc" }],

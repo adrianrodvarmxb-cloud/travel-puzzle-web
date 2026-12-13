@@ -13,6 +13,7 @@ import { wranglerVars } from "../site/lib/pages";
 import { redesConfig } from "../redes/lib/api";
 import { runRedes, issueRedesDelDia, type Historial } from "../redes/run";
 import { execFileSync } from "node:child_process";
+import { avisoTokenLinkedin } from "../redes/lib/linkedin-token";
 
 /** REQ-1090: historial en D1 (tabla RedPublicacion). Sin base legible, el publicador no publica (falla cerrada). */
 function historialD1(slug: string): Historial {
@@ -49,7 +50,10 @@ function historialD1(slug: string): Historial {
   writeFileSync(join(dir, "facebook.txt"), `${r.pack.facebook}\n`);
   writeFileSync(join(dir, "instagram.txt"), `${r.pack.instagram.caption}\n`);
   writeFileSync(join(dir, "laminas.txt"), `${r.laminas.join("\n")}\n`);
-  const issue = (r.problemas.length ? `**NO PUBLICAR: los textos no pasan las reglas del blog.**\n${r.problemas.map((p) => `- ${p}`).join("\n")}\n\n` : "") + issueRedesDelDia({ ...r, post, url: `${site}${ruta}` });
+  // REQ-11217: aviso de vigencia del token de LinkedIn (no detiene la publicación).
+  const aviso = avisoTokenLinkedin(process.env.LINKEDIN_TOKEN_FECHA, new Date());
+  if (aviso) console.log(aviso);
+  const issue = (aviso ? `**${aviso}**\n\n` : "") + (r.problemas.length ? `**NO PUBLICAR: los textos no pasan las reglas del blog.**\n${r.problemas.map((p) => `- ${p}`).join("\n")}\n\n` : "") + issueRedesDelDia({ ...r, post, url: `${site}${ruta}` });
   writeFileSync(join(dir, "issue.md"), issue);
   writeFileSync(join(dir, "resultado.json"), JSON.stringify({ titulo: post.title, fecha: post.publishedAt, slug: post.slug, problemas: r.problemas, resultados: r.resultados }, null, 2));
   for (const x of r.resultados) console.log(`${x.red}: ${x.estado} — ${x.detalle}`);

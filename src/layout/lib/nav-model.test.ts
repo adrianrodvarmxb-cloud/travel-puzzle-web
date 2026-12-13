@@ -66,8 +66,17 @@ describe("REQ-1400: pie por columnas", () => {
     expect(footer({}, {}, true)[1].links.map((l) => l.href)).toEqual(["/blog"]);
   });
   it("REQ-1400: Ayuda lleva Centro de ayuda, WhatsApp y correo; sin ayuda ni WhatsApp no aparecen", () => {
-    expect(footer()[2].links.map((l) => l.href)).toEqual(["/ayuda", "https://wa.me/5215555555555", "mailto:info@travelpuzzle.com.mx"]);
+    // REQ-11244: Mila va primero en Ayuda (antes REQ-1400 la ponía después del centro de ayuda).
+    expect(footer()[2].links.map((l) => l.href)).toEqual(["https://wa.me/5215555555555", "/ayuda", "mailto:info@travelpuzzle.com.mx"]);
     expect(footer({}, { help: false, wa: "" , email: ""})[2].links).toEqual([]);
+  });
+});
+
+describe("REQ-11244: «Hablar con Mila» en el pie (reemplaza REQ-3431)", () => {
+  it("REQ-11244: el enlace de WhatsApp del pie dice «Hablar con Mila» y va primero en Ayuda; en inglés, «Talk to Mila»", () => {
+    const es = footer()[2].links[0];
+    expect(es).toEqual({ href: "https://wa.me/5215555555555", label: "Hablar con Mila" });
+    expect(footer()[2].links.some((l) => /asesor/i.test(l.label))).toBe(false);
   });
 });
 

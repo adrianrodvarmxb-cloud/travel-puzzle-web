@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildCancelCustomerEmail, buildTicketEmail } from "./ticket-email";
+import { buildCancelCustomerEmail, buildConfirmingCustomerEmail, buildTicketEmail } from "./ticket-email";
 
 const info = { ref: "SOL-20261112-AB12", title: "Bus turístico en Nueva York", date: "2026-12-01", pax: "2 Adult", firstName: "Ana", logoUrl: "https://x.test/logo.png" };
 
@@ -27,5 +27,40 @@ describe("correo del boleto", () => {
     const m = buildCancelCustomerEmail(info);
     expect(m.text).toContain("Te escribiremos con el detalle del reembolso");
     expect(m.text).not.toMatch(/\d+ ?(días|%)/);
+  });
+});
+
+describe("REQ-11368: boleto de Big Bus completo, como el voucher de Tangol", () => {
+  const d = { supplierReference: "BB-1", items: [{ kind: "voucher" as const, qr: "BB-1", pdfUrl: null }] };
+  it("REQ-11368: fecha larga, política de cancelación y tarjeta de ayuda con WhatsApp y el folio (es)", () => {
+    const m = buildTicketEmail({ ...info, whatsapp: "5215536490320" }, d);
+    expect(m.text).toContain("martes 1 de diciembre de 2026");
+    expect(m.text).not.toContain("Fecha: 2026-12-01");
+    expect(m.text).toContain("Cancelaciones y cambios");
+    expect(m.text).toContain("Mis reservas");
+    expect(m.html).toContain("https://wa.me/5215536490320?text=");
+    expect(decodeURIComponent(m.html.split("wa.me/5215536490320?text=")[1].split('"')[0])).toContain("SOL-20261112-AB12");
+    expect(m.text).not.toMatch(/reembolso (total|completo)/i);
+  });
+  it("REQ-11368: en inglés si la compra fue en inglés", () => {
+    const m = buildTicketEmail({ ...info, lang: "en" }, d);
+    expect(m.subject).toBe("Travel Puzzle / Your ticket · SOL-20261112-AB12");
+    expect(m.text).toContain("Tuesday, December 1, 2026");
+    expect(m.text).toContain("Cancellations and changes");
+    expect(m.html).toContain('lang="en"');
+  });
+});
+
+describe("REQ-11367: pago recibido mientras Big Bus confirma", () => {
+  it("REQ-11367: «Estamos confirmando tu boleto», sin prometer reembolso ni plazo", () => {
+    const m = buildConfirmingCustomerEmail({ ref: "SOL-1", title: "Big Bus NY", firstName: "Ana", logoUrl: "https://x/logo.png", whatsapp: "5215536490320" });
+    expect(m.subject).toBe("Travel Puzzle / Estamos confirmando tu boleto · SOL-1");
+    expect(m.text).toContain("Recibimos tu pago");
+    expect(m.text).not.toMatch(/reembols|\d+ ?(horas|días|%)/i);
+    expect(m.html).toContain("wa.me/5215536490320");
+  });
+  it("REQ-11367: en inglés", () => {
+    const m = buildConfirmingCustomerEmail({ ref: "SOL-1", title: "Big Bus NY", firstName: "Ana", logoUrl: "https://x/logo.png", lang: "en" });
+    expect(m.subject).toBe("Travel Puzzle / We are confirming your ticket · SOL-1");
   });
 });

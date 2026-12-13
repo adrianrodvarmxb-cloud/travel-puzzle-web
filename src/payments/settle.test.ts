@@ -31,6 +31,13 @@ describe("settleHold: cobrar", () => {
     expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].subject).toContain("Recibimos tu pago");
     expect(d.sendTeam).toHaveBeenCalledTimes(1);
   });
+  it("REQ-11336: con silenciarCliente captura igual pero no manda «Recibimos tu pago» al cliente (el voucher ya lo cubre); el equipo sí", async () => {
+    const d = deps();
+    const r = await settleHold({ ref: held.request.ref, action: "capture", confirmation: same, silenciarCliente: true }, d);
+    expect(r).toEqual({ ok: true, result: "captured", centavos: 150000 });
+    expect(d.sendCustomer).not.toHaveBeenCalled();
+    expect(d.sendTeam).toHaveBeenCalledTimes(1);
+  });
   it("REQ-3483: si la confirmación no coincide NO captura y devuelve los motivos para pedir el OK al PO", async () => {
     const d = deps();
     const r = await settleHold({ ref: held.request.ref, action: "capture", confirmation: { ...same, date: "2026-12-11", amount: 1700 } }, d);
@@ -109,5 +116,60 @@ describe("settleHold: puertas", () => {
   it("REQ-3483: una retención sin PaymentIntent no se puede cobrar", async () => {
     const d = deps({ findHeld: vi.fn(async () => ({ ...held, payment: { ...held.payment, paymentIntent: null } })) });
     expect(await settleHold({ ref: held.request.ref, action: "capture", poApproved: true }, d)).toEqual({ ok: false, code: "invalid" });
+  });
+});
+
+describe("settleHold: «Confirmo» válido del proveedor por el enlace (gate C)", () => {
+  const grande: HeldPayment = { ...held, payment: { ...held.payment, amountCentavos: 4_500_000, originalAmount: 45_000 } };
+
+  it("REQ-11317: sin la opción explícita, $20,000 o más sigue pidiendo el OK del PO (/api/agente/cobro no cambia)", async () => {
+    const d = deps({ findHeld: vi.fn(async () => grande) });
+    const r = await settleHold({ ref: held.request.ref, action: "capture", confirmation: { ...same, amount: 45_000 } }, d);
+    expect(r).toEqual({ ok: false, code: "needs_po", reasons: ["amount_over_limit"] });
+    expect(d.capture).not.toHaveBeenCalled();
+  });
+
+  it("REQ-11317: con confirmadoPorEnlace (número del proveedor) captura todo lo retenido SIN tope de monto", async () => {
+    const log = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const d = deps({ findHeld: vi.fn(async () => grande) });
+    const r = await settleHold({ ref: held.request.ref, action: "capture", confirmadoPorEnlace: { numero: "EX-4471" } }, d);
+    expect(r).toEqual({ ok: true, result: "captured", centavos: 4_500_000 });
+    expect(d.capture).toHaveBeenCalledWith("pi_h1", 4_500_000, "capture_pay_h1");
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("EX-4471"));
+    log.mockRestore();
+  });
+
+  it("REQ-11317: confirmadoPorEnlace sin número no cobra", async () => {
+    const d = deps();
+    expect(await settleHold({ ref: held.request.ref, action: "capture", confirmadoPorEnlace: { numero: "  " } }, d)).toEqual({ ok: false, code: "invalid" });
+    expect(d.capture).not.toHaveBeenCalled();
+  });
+});
+
+describe("settleHold: voucher del proveedor al cobrar con el OK del PO (REQ-11346)", () => {
+  const voucher = { subject: "Tu reserva está confirmada · OX2528", html: "<p>voucher</p>", text: "voucher OX2528" };
+  it("REQ-11346: needs_po de Tangol cobrado desde el panel → el cliente recibe el voucher, no el correo genérico", async () => {
+    const voucherCliente = vi.fn(async () => voucher);
+    const d = deps({ voucherCliente });
+    const r = await settleHold({ ref: held.request.ref, action: "capture", poApproved: true, poNote: "gestor (ADMIN)" }, d);
+    expect(r).toEqual({ ok: true, result: "captured", centavos: 150000 });
+    expect(voucherCliente).toHaveBeenCalledWith(held.request.ref, 150000);
+    expect(d.sendCustomer).toHaveBeenCalledTimes(1);
+    expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0]).toEqual({ to: "ana@example.com", ...voucher });
+    expect(d.sendTeam).toHaveBeenCalledTimes(1);
+  });
+  it("REQ-11346: sin reserva confirmada del proveedor (null) o si el voucher falla, sale el correo de siempre", async () => {
+    for (const voucherCliente of [vi.fn(async () => null), vi.fn(async () => { throw new Error("db"); })]) {
+      const d = deps({ voucherCliente });
+      await settleHold({ ref: held.request.ref, action: "capture", poApproved: true }, d);
+      expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].subject).toContain("Recibimos tu pago");
+    }
+  });
+  it("REQ-11346: el cobro automático (sin OK del PO) no cambia: el voucher lo manda el orquestador de Tangol", async () => {
+    const voucherCliente = vi.fn(async () => voucher);
+    const d = deps({ voucherCliente });
+    await settleHold({ ref: held.request.ref, action: "capture", confirmation: same }, d);
+    expect(voucherCliente).not.toHaveBeenCalled();
+    expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].subject).toContain("Recibimos tu pago");
   });
 });

@@ -5,7 +5,7 @@ import { paymentDeps } from '@/booking/payment-deps';
 import { getPreferredLanguage } from '@/lib/utils/cookies';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Pago · Travel Puzzle', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Pago' /* REQ-11273: el template pone la marca */, robots: { index: false, follow: false } };
 
 /**
  * REQ-011: el cliente salió del checkout sin pagar. REQ-931: «Intentar otra vez» pasa por /pago/continuar, que reutiliza

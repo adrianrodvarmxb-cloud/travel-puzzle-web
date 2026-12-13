@@ -42,7 +42,7 @@ const TECHNICAL = /^(freetour|\.{0,2}\/?(api\/)?freetour[\w/[\].{}-]*|@\/[\w/.-]
  * scripts, sync, cliente de la API, ops, geo e ingesta; los dos correos internos al equipo, y el validador del contrato de fichas
  * (sus mensajes de error son para CI y la prueba de humo, no para el cliente).
  */
-const INTERNAL = /^src\/(app\/api|app\/admin|app\/\(auth\)|agente|scripts|freetour|lib\/api|lib\/db|lib\/mock-data|catalog|ops|geo|ingest|departures|search|taxonomy\/data|destinations\/fixtures|catalog\/fixtures)\/|\/admin\/|Admin[A-Z]\w*\.tsx$|^src\/notifications\/lib\/(manual-cancel-email|review-alert-email)\.ts$|^src\/booking\/gateway-client\.ts$|^src\/seo\/lib\/ficha-contract\.ts$|^src\/lib\/mock-data\.ts$/;
+const INTERNAL = /^src\/(app\/api|app\/admin|app\/\(auth\)|agente|scripts|freetour|lib\/api|lib\/db|lib\/mock-data|catalog|ops|geo|ingest|departures|search|taxonomy\/data|destinations\/fixtures|catalog\/fixtures)\/|\/admin\/|Admin[A-Z]\w*\.tsx$|^src\/notifications\/lib\/(manual-cancel-email|review-alert-email)\.ts$|^src\/booking\/gateway-client\.ts$|^src\/seo\/lib\/ficha-contract\.ts$|^src\/lib\/mock-data\.ts$|^src\/_legacy\/lib\/mock-data\.ts$/; // REQ-11028: mock-data oculto en src/_legacy (misma excepción, nueva ruta)
 
 /**
  * Mención permitida (decisión del PO, 6 nov 2026; C3): solo en la ficha y solo en texto, sin logo.
@@ -136,7 +136,7 @@ describe("REQ-808 recompensas y venta cruzada no promueven tours de FREETOUR (B3
   const files = walk("src").map((f) => f.replace(/\\/g, "/")).filter(isCode);
 
   it("REQ-808: la UI de Puzzle Rewards no se monta en ninguna página sin la guarda de REQ-082", () => {
-    const mounts = files.filter((f) => !f.startsWith("src/components/home/RewardsBanner/") && f !== "src/components/home/index.ts" && /RewardsBanner|RewardsChallenges/.test(stripComments(read(f))));
+    const mounts = files.filter((f) => !f.startsWith("src/components/home/RewardsBanner/") && !f.startsWith("src/_legacy/components/home/RewardsBanner/") /* REQ-11028: misma carpeta, oculta en _legacy */ && f !== "src/components/home/index.ts" && /RewardsBanner|RewardsChallenges/.test(stripComments(read(f))));
     expect(mounts.filter((f) => !/rewards-guard/.test(read(f)))).toEqual([]);
   });
 

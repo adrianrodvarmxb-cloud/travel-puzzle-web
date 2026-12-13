@@ -6,7 +6,7 @@ import { paymentDeps } from '@/booking/payment-deps';
 import { getPreferredLanguage } from '@/lib/utils/cookies';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Pago · Travel Puzzle', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Pago' /* REQ-11273: el template pone la marca */, robots: { index: false, follow: false } };
 
 const T = {
     es: { paid: ['¡Pago confirmado!', 'Tu reserva quedó lista. Te mandamos la confirmación por correo.'], pending: ['Estamos confirmando tu pago', 'Puede tardar unos minutos. Te avisamos por correo en cuanto quede confirmado.'], other: ['No pudimos confirmar el pago', 'Escríbenos por WhatsApp y lo revisamos contigo.'], cta: 'Ver mi reserva' },

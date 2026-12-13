@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { toTangolRequest, TANGOL_OPERATION_NAMES, TANGOL_BOOKING_OPS } from "./tangol-operations.js";
-import { sanitizeBookingResponse, tangolBookingKey } from "./tangol-booking.js";
+import { sanitizeBookingResponse, tangolBookingKey, makeBookingRequest } from "./tangol-booking.js";
 import { handleRequest } from "./handler.js";
 import { sign } from "./signature.js";
 import { createDedupe } from "./dedupe.js";
@@ -130,5 +130,46 @@ describe("REQ-10558: /tangol con reservas en el manejador", () => {
     const d = { secret, now: () => now, freetour: { call: vi.fn() }, tangol: { call: vi.fn() }, log: vi.fn(), dedupe: createDedupe({ now: () => now }) };
     expect((await handleRequest(req({ op: "makeBooking", payload: { ...make, extra: 1 } }), d)).status).toBe(400);
     expect(d.tangol.call).not.toHaveBeenCalled();
+  });
+});
+
+describe("REQ-11235: campos del ejemplo de MakeBooking de Tangol (11-12-2026)", () => {
+  it("REQ-11235: acepta fechas con fracción y zona horaria, y pasa ResellerId, SupplierId y Timestamp", () => {
+    const t = { ...tour, tourId: "275083", tourOption: "", tourOptionCode: "", sgl: 1, dbl: 0, child: 0, tourDate: "2026-12-13T09:00:00-03:00", quotationDate: "2026-12-11T10:11:26.4401561-03:00", pickUpLocation: "TravelerHotel", pickUpTime: "", resellerId: "XXXXX", supplierId: "0", timestamp: "2026-12-11T10:11:26.4401592-03:00" };
+    const r = toTangolRequest("makeBooking", { ...make, adu: 1, child: 0, travellers: [traveller], tours: [t] });
+    expect(r.ok).toBe(true);
+    expect(r.body.listTourBookingRequest[0]).toMatchObject({ TourId: "275083", TourDate: "2026-12-13T09:00:00-03:00", QuotationDate: "2026-12-11T10:11:26.4401561-03:00", ResellerId: "XXXXX", SupplierId: "0", Timestamp: "2026-12-11T10:11:26.4401592-03:00", TourOption: "", TourOptionCode: "" });
+  });
+  it("REQ-11235: sin esos campos la carga no los lleva (igual que antes) y una fecha mal escrita se rechaza", () => {
+    const r = toTangolRequest("makeBooking", make);
+    expect(r.ok).toBe(true);
+    expect(r.body.listTourBookingRequest[0]).not.toHaveProperty("ResellerId");
+    expect(r.body.listTourBookingRequest[0]).not.toHaveProperty("Timestamp");
+    expect(toTangolRequest("makeBooking", { ...make, tours: [{ ...tour, quotationDate: "11/12/2026" }] }).ok).toBe(false);
+    expect(toTangolRequest("makeBooking", { ...make, tours: [{ ...tour, timestamp: "ayer" }] }).ok).toBe(false);
+  });
+});
+
+// REQ-11292: ResellerId = código de cliente de Tangol (lo pone la pasarela; nunca viaja desde el sitio ni vuelve en la respuesta).
+describe("REQ-11292: ResellerId de la cuenta desde la pasarela", () => {
+  const base = {
+    idempotencyKey: "k1", bookingReference: "TP-1", languageCode: "ENG", currency: "USD", adu: 1, contactEmail: "r@travelpuzzle.com.mx",
+    travellers: [{ ageBand: "ADU", firstName: "A", lastName: "B" }],
+    tours: [{ type: 4, tourId: "275083", tourDate: "2026-12-14T09:00:00-03:00", currency: 1, sgl: 1, resellerId: "CUENTA" }],
+  };
+  it("REQ-11292: «CUENTA» se cambia por el ResellerId de la pasarela", () => {
+    const r = makeBookingRequest(base, { resellerId: "99999" });
+    expect(r.ok).toBe(true);
+    expect(r.body.listTourBookingRequest[0].ResellerId).toBe("99999");
+  });
+  it("REQ-11292: «CUENTA» sin ResellerId configurado se rechaza", () => {
+    expect(makeBookingRequest(base, {}).ok).toBe(false);
+  });
+  it("REQ-11292: otro valor se manda tal cual", () => {
+    const r = makeBookingRequest({ ...base, tours: [{ ...base.tours[0], resellerId: "TP" }] }, { resellerId: "99999" });
+    expect(r.body.listTourBookingRequest[0].ResellerId).toBe("TP");
+  });
+  it("REQ-11292: la respuesta no devuelve ResellerId", () => {
+    expect(sanitizeBookingResponse({ ResellerId: "99999", listTourBookingResponse: [{ ResellerId: "99999", TourId: 1 }] })).toEqual({ listTourBookingResponse: [{ TourId: 1 }] });
   });
 });

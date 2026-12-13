@@ -100,11 +100,11 @@ describe("REQ-450/453: carruseles con el medidor de reseñas (CARRUSELES_HOME_EN
     expect(on.dayTrips.map((d) => (d.type === "tour" ? d.tour.id : d.trip.id))).toEqual(["t5"]);
   });
 
-  it("REQ-453: «Excursiones de un día» mezcla tours con reseñas y viajes de proveedores sin reseñas (al final)", async () => {
+  it("REQ-453 (parte «viajes al final» REEMPLAZADA por REQ-11218): «Excursiones de un día» mezcla tours con reseñas y viajes de proveedores sin reseñas; el viaje con costo va antes que el free tour", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const prisma = prismaWith({ all: [], day: [tourRow("t4", { categoryId: 4, durationMinutes: 600 }), tourRow("t5", { categoryId: 19, durationMinutes: 480 })] });
     const out = await loadHomeData({ prisma, highlights: noHighlights, includePaid: false, lang: "es", carousels: true, ownTrips: [trip] });
-    expect(out.dayTrips.map((d) => (d.type === "tour" ? d.tour.id : d.trip.id))).toEqual(["t4", "v1"]);
+    expect(out.dayTrips.map((d) => (d.type === "tour" ? d.tour.id : d.trip.id))).toEqual(["v1", "t4"]); // REQ-11218
   });
 
   it("REQ-453: con la bandera apagada no hay excursiones y «Los más elegidos» usa la regla anterior", async () => {

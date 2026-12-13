@@ -8,7 +8,8 @@ const isInt = (v, min = 0, max = 99) => Number.isInteger(v) && v >= min && v <= 
 const isCode = (v) => typeof v === "string" && /^[A-Za-z0-9]{1,10}$/.test(v);
 const isText = (v, max = 200) => v === undefined || v === null || (typeof v === "string" && v.length <= max);
 const isReq = (v, max = 60) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
-const isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$/.test(v);
+// REQ-11235: también segundos con fracción y zona horaria (como el ejemplo de MakeBooking de Tangol del 11-12-2026).
+const isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,7})?)?(Z|[+-]\d{2}:\d{2})?)?$/.test(v);
 const optDate = (v) => v === undefined || v === null || isDate(v);
 const isEmail = (v) => typeof v === "string" && v.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const txt = (v) => (typeof v === "string" ? v : "");
@@ -36,8 +37,11 @@ function traveller(t) {
   };
 }
 
-const TOUR_KEYS = ["type", "tourId", "tourDate", "quotationDate", "tourOption", "tourOptionCode", "currency", "sgl", "dbl", "tpl", "cpl", "child", "inf", "tourLanguage", "pickUpLocation", "pickUpTime", "externalReference"];
-function tourRequest(t) {
+// REQ-11235: ResellerId, SupplierId y Timestamp del ejemplo de Tangol (11-12-2026).
+const TOUR_KEYS = ["type", "tourId", "tourDate", "quotationDate", "tourOption", "tourOptionCode", "currency", "sgl", "dbl", "tpl", "cpl", "child", "inf", "tourLanguage", "pickUpLocation", "pickUpTime", "externalReference", "resellerId", "supplierId", "timestamp"];
+// REQ-11292: «CUENTA» = el ResellerId de la cuenta (código de cliente de Tangol), que solo conoce la pasarela.
+export const RESELLER_CUENTA = "CUENTA";
+function tourRequest(t, ctx = {}) {
   if (!t || typeof t !== "object") return bad("tour");
   const e = extras(t, TOUR_KEYS);
   if (e) return e;
@@ -45,7 +49,12 @@ function tourRequest(t) {
   // Currency por tour es ENTERO 0–3 (ARS, USD, BRL, EUR); TourLanguage 0–6 (swagger).
   if (!isInt(t.currency, 0, 3) || !isInt(t.tourLanguage ?? 0, 0, 6)) return bad("tour");
   for (const k of ["sgl", "dbl", "tpl", "cpl", "child", "inf"]) if (!isInt(t[k] ?? 0)) return bad("tour");
-  if (!isText(t.tourOption, 200) || !isText(t.tourOptionCode, 30) || !isText(t.pickUpLocation, 200) || !isText(t.pickUpTime, 10) || !isText(t.externalReference, 60)) return bad("tour");
+  if (!isText(t.tourOption, 200) || !isText(t.tourOptionCode, 30) || !isText(t.pickUpLocation, 200) || !isText(t.pickUpTime, 10) || !isText(t.externalReference, 60) || !isText(t.resellerId, 30) || !isText(t.supplierId, 30) || !optDate(t.timestamp)) return bad("tour");
+  let resellerId = t.resellerId;
+  if (resellerId === RESELLER_CUENTA) {
+    if (typeof ctx.resellerId !== "string" || !ctx.resellerId) return bad("ResellerId de la cuenta sin configurar");
+    resellerId = ctx.resellerId;
+  }
   return {
     ok: true,
     value: {
@@ -53,15 +62,17 @@ function tourRequest(t) {
       Currency: t.currency, Sgl: t.sgl ?? 0, Dbl: t.dbl ?? 0, Tpl: t.tpl ?? 0, Cpl: t.cpl ?? 0, Child: t.child ?? 0, Inf: t.inf ?? 0,
       // Sin descuentos: el sitio nunca decide uno (regla del PO).
       PorcDiscount: 0, TourLanguage: t.tourLanguage ?? 0, PickUpLocation: txt(t.pickUpLocation), PickUpTime: txt(t.pickUpTime), ExternalReference: txt(t.externalReference),
+      // REQ-11235: solo si el sitio los manda; sin ellos la carga queda igual que antes.
+      ...(resellerId !== undefined ? { ResellerId: txt(resellerId) } : {}), ...(t.supplierId !== undefined ? { SupplierId: txt(t.supplierId) } : {}), ...(t.timestamp ? { Timestamp: t.timestamp } : {}),
     },
   };
 }
 
-function tours(list, { min = 1 } = {}) {
+function tours(list, { min = 1, ctx = {} } = {}) {
   if (!Array.isArray(list) || list.length < min || list.length > 5) return bad("tours");
   const out = [];
   for (const t of list) {
-    const r = tourRequest(t);
+    const r = tourRequest(t, ctx);
     if (!r.ok) return r;
     out.push(r.value);
   }
@@ -74,7 +85,7 @@ const modoTest = (p, live) => !(live === true && p.modoTest === false);
 const MAKE_KEYS = ["idempotencyKey", "bookingReference", "languageCode", "currency", "adu", "child", "inf", "contactPhone", "contactEmail", "comments", "travellers", "tours", "modoTest"];
 
 // REQ-10558
-export function makeBookingRequest(p, { live = false } = {}) {
+export function makeBookingRequest(p, { live = false, resellerId } = {}) {
   const e = extras(p, MAKE_KEYS);
   if (e) return e;
   if (!isReq(p.idempotencyKey, 100) || !isReq(p.bookingReference, 40) || !isCode(p.languageCode) || !isCode(p.currency)) return bad("datos de la reserva");
@@ -87,7 +98,7 @@ export function makeBookingRequest(p, { live = false } = {}) {
     if (!r.ok) return r;
     travellers.push(r.value);
   }
-  const ts = tours(p.tours);
+  const ts = tours(p.tours, { ctx: { resellerId } }); // REQ-11292
   if (!ts.ok) return ts;
   return {
     ok: true,
@@ -104,14 +115,14 @@ export function makeBookingRequest(p, { live = false } = {}) {
 const CANCEL_KEYS = ["bookingReference", "bookingConfirmation", "languageCode", "currency", "comments", "tours", "modoTest"];
 
 // REQ-10558: en CancelBooking LanguageCode es ENTERO 0–4 (en MakeBooking es texto).
-export function cancelBookingRequest(p, { live = false } = {}) {
+export function cancelBookingRequest(p, { live = false, resellerId } = {}) {
   const e = extras(p, CANCEL_KEYS);
   if (e) return e;
   if (!isReq(p.bookingReference, 40) || !isReq(p.bookingConfirmation, 60) || !isInt(p.languageCode, 0, 4) || !isCode(p.currency) || !isText(p.comments, 500)) return bad("datos de la cancelación");
   if (p.modoTest !== undefined && typeof p.modoTest !== "boolean") return bad("modoTest");
   const body = { BookingReference: p.bookingReference, BookingConfirmation: p.bookingConfirmation, LanguageCode: p.languageCode, Currency: p.currency, Comments: txt(p.comments) };
   if (p.tours !== undefined) {
-    const ts = tours(p.tours);
+    const ts = tours(p.tours, { ctx: { resellerId } }); // REQ-11292
     if (!ts.ok) return ts;
     body.listTourBookingRequest = ts.value;
   }
@@ -135,7 +146,7 @@ export function bookingDetailsRequest(p) {
 }
 
 // REQ-10559: neto, comisión y credenciales nunca salen de la pasarela (ni al sitio ni al registro).
-const SECRET_KEYS = new Set(["TotalCommission", "TotalNettAmount", "Commission", "NettRate", "NettAmount", "PorcCommission", "UserEmail", "UserPwd", "ApiKey"]);
+const SECRET_KEYS = new Set(["TotalCommission", "TotalNettAmount", "Commission", "NettRate", "NettAmount", "PorcCommission", "UserEmail", "UserPwd", "ApiKey", "ResellerId"]); // REQ-11292: ResellerId = código de cliente
 export function sanitizeBookingResponse(v) {
   if (Array.isArray(v)) return v.map(sanitizeBookingResponse);
   if (!v || typeof v !== "object") return v;

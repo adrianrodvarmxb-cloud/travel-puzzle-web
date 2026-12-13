@@ -6,6 +6,8 @@ import { canonicalHrefs } from "@/seo/lib/itemlist";
 import { getDestinations, siteUrl as siteBase } from "@/destinations/server";
 import { homeTaxonomy } from "@/home/load";
 import { SectionBoundary } from '@/components/common/SectionBoundary';
+import { FromBlog } from '@/components/blog/FromBlog';
+import { fromBlog } from '@/blog/related-server';
 import { Navbar } from "@/components/layout";
 import {
   HeroSearch,
@@ -39,9 +41,8 @@ import { hubLocaleMetadata } from '@/i18n/metadata';
 import { pageCopy } from '@/i18n/lib/copy';
 import type { Metadata } from "next";
 import { formatCount } from "@/home/lib/format";
-import { loadCatalog } from "@/catalog/snapshot";
+import { loadCatalogTotal } from "@/catalog/snapshot";
 import { experienciasDisponibles } from "@/tours/lib/available";
-import { catalogExperiencesTotal } from "@/tours/lib/available-catalog";
 import { taxonomyFiltersEnabled } from "@/taxonomy/lib/filters";
 import { withToursText } from "@/home/lib/hero";
 import { JsonLd } from "@/components/destinations/JsonLd";
@@ -82,7 +83,8 @@ export default async function Home() {
   const numLang = lang === "en" ? "en" : "es";
   // REQ-1346 (INC-008): el mismo total que el encabezado y el filtro de /tours: tours de Experiencias (mismo índice, sin
   // transporte) + viajes sin transporte. Si el índice falla, el conteo de antes (la sección no se cae).
-  const toursEnExperiencias = await loadCatalog(lang).then((e) => catalogExperiencesTotal(e, taxonomyFiltersEnabled(env))).catch(() => null);
+  // REQ-11249: solo el total, de su llave chica; el inicio ya no arma el índice completo del catálogo (memoria del isolate).
+  const toursEnExperiencias = await loadCatalogTotal(lang, taxonomyFiltersEnabled(env)).catch(() => null);
   const stats = toursEnExperiencias === null ? data.stats : { ...data.stats, tours: experienciasDisponibles(toursEnExperiencias, allTrips) };
   const counts = { tours: formatCount(stats.tours, numLang), cities: formatCount(data.stats.cities, numLang), countries: formatCount(data.stats.countries, numLang) };
   const hero = withToursText(data.hero, numLang);
@@ -100,6 +102,7 @@ export default async function Home() {
   const fin = withFinalHref(resolve);
   const featured = data.featured.map(fin);
   const dayTrips = data.dayTrips.map((d) => (d.type === "tour" ? { ...d, tour: fin(d.tour) } : d));
+  const blog = fromBlog(null, lang); // REQ-11268: «Del blog» con los 3 más recientes
   const footer = { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials };
 
   return (
@@ -120,6 +123,7 @@ export default async function Home() {
         <ContinentExplorer continents={data.continents} />
         <MapSection />
         <HomeReviews reviews={data.reviews} average={data.stats.rating} />
+        <SectionBoundary name="del-blog"><FromBlog cards={blog.cards} guide={null} lang={lang} className="mx-auto max-w-[1280px] scroll-mt-24 px-4 pt-24 md:px-8 md:pt-28" /></SectionBoundary>
         <ExpertCta whatsapp={contact.whatsapp} />
       </main>
       <SiteFooter contact={footer} helpEnabled={isHelpVisible(env.BOOKINGS_ENABLED)} />

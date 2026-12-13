@@ -3,6 +3,7 @@ import { getPrisma } from "@/lib/prisma";
 import { sendEmail } from "@/notifications/resend";
 import { loadFx } from "@/trips/public-load";
 import { fxCushionPct } from "@/trips/lib/money";
+import { taxNotes } from "@/trips/lib/tax-notice"; // REQ-11331
 import { createStripeClient } from "./stripe-client";
 import { isStripeEnabled, type PaymentKind, type PayCurrency } from "./lib/checkout";
 import { isHoldEnabled } from "./lib/hold";
@@ -13,6 +14,14 @@ import type { SettleDeps } from "./settle";
 import type { SweepDeps } from "./hold-sweep";
 import { purchaseHooksFromEnv } from "@/octo/deps";
 import { tangolHeldHookFromEnv } from "@/tangol/booking-deps";
+import { avisoPOReservaDeps, plazoRetencionDeps, reservaHeldHook } from "@/reservas-proveedor/deps";
+import { componerAfterHeld } from "./lib/after-held";
+import { avisarAlPO } from "@/proveedores/aviso-po";
+import { leerDestinos } from "@/proveedores/lib/destinos-po";
+import { avisarPORetencion } from "./held-po";
+import { conWhatsAppPO } from "@/notifications/whatsapp-po";
+import { voucherCobroPO } from "@/tangol/lib/voucher-po";
+import { reservaVivaConProveedor, type ReservaOcto, type SolicitudProveedor } from "./lib/hold-confirmada";
 
 const env = () => process.env as Record<string, string | undefined>;
 
@@ -26,12 +35,18 @@ function mailer() {
   const e = env();
   const send = (m: { to: string; subject: string; html: string; text: string }) =>
     sendEmail({ apiKey: e.RESEND_API_KEY ?? "", fetch }, { ...m, from: e.EMAIL_FROM ?? "", replyTo: e.EMAIL_REPLY_TO });
-  return { send, team: (m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }) };
+  // REQ-11342: todo aviso al equipo (venta, cobro, liberación, cancelación) le llega también al PO por WhatsApp.
+  return { send, team: conWhatsAppPO((m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }), e) };
 }
 
 async function findRequest(id: string): Promise<PayRequest | null> {
-  const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true } });
-  return r ?? null;
+  const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true, date: true, adults: true, children: true, infants: true, tripId: true } }); // REQ-3523
+  if (!r) return null;
+  // REQ-11331: las notas de impuestos de la ficha (p. ej. IVA de hotel) van en la confirmación; si la lectura falla, sin ellas.
+  const trip = r.tripId ? await getPrisma().trip.findUnique({ where: { id: r.tripId }, select: { importantInfo: true } }).catch(() => null) : null;
+  const avisos = taxNotes(trip?.importantInfo);
+  const base: PayRequest = { id: r.id, ref: r.ref, tripTitle: r.tripTitle, email: r.email, firstName: r.firstName, language: r.language, date: r.date, adults: r.adults, children: r.children, infants: r.infants };
+  return avisos.length ? { ...base, avisos } : base;
 }
 
 const setRequestStatus = (id: string, status: string) => getPrisma().tripRequest.update({ where: { id }, data: { status } });
@@ -101,7 +116,46 @@ export function webhookDeps(): WebhookDeps {
     // REQ-3419: compra directa de Big Bus (solo con BIGBUS_OCTO_ENABLED encendida; si no, no agrega nada).
     ...purchaseHooksFromEnv(),
     // REQ-10566: reserva automática de Tangol tras la retención (solo con TANGOL_RESERVA_AUTO_ENABLED = "true").
-    ...tangolHeldHookFromEnv(e),
+    // REQ-11263: y la solicitud de reserva al proveedor sin API (cada proveedor nace con reservaModo 'apagado').
+    // Los dos corren; si uno falla, el otro sigue.
+    ...componerAfterHeld([tangolHeldHookFromEnv(e).afterHeld, reservaHeldHook(e)]),
+    // REQ-11252 (PO, 11-12-2026): cada retención le llega al PO por WhatsApp y correo con los datos para pedirla al proveedor.
+    avisoPOHeld: (held) => avisarPORetencion(held, heldPODeps(e)),
+    plazoRetencion: plazoRetencionDeps(), // REQ-11383
+  };
+}
+
+/** REQ-11252: mismos canales que el aviso al PO de proveedores (REQ-11234), sin variable nueva (tope de 128). */
+function heldPODeps(e: Record<string, string | undefined>) {
+  const m = mailer();
+  const site = e.SITE_URL ?? "https://travelpuzzle.com.mx";
+  const { po } = leerDestinos(e.RESUMEN_DESTINOS);
+  const numeros = e.TARIFAS_AVISO_A ? [e.TARIFAS_AVISO_A] : po;
+  const correoPO = (e.PROVEEDORES_AVISO_EMAIL ?? "adrianrodvar@travelpuzzle.com.mx").split(",").map((x) => x.trim()).filter((x) => x.includes("@"))[0] ?? "adrianrodvar@travelpuzzle.com.mx";
+  const whatsapp = e.MILA_AVISOS_URL
+    ? async (numero: string, texto: string) => {
+        const res = await fetch(e.MILA_AVISOS_URL ?? "", { method: "POST", headers: { authorization: `Bearer ${e.MILA_AVISOS_SECRET ?? ""}`, "content-type": "application/json" },
+          body: JSON.stringify({ negocio: "travel-puzzle", numero, texto, plantilla: "resumen_proveedores" }) });
+        if (!res.ok) throw new Error(`avisos ${res.status}`);
+      }
+    : undefined;
+  return {
+    adminUrl: `${site}/admin/solicitudes`,
+    async loadRequest(id: string) {
+      const r = await getPrisma().tripRequest.findUnique({ where: { id } });
+      if (!r) return null;
+      const trip = await getPrisma().trip.findUnique({ where: { id: r.tripId }, select: { agency: { select: { name: true, email: true } } } }).catch(() => null);
+      return {
+        ref: r.ref, tripTitle: r.tripTitle, tripCode: r.tripCode, date: r.date, time: r.time, optionName: r.optionName,
+        adults: r.adults, children: r.children, infants: r.infants, childAges: Array.isArray(r.childAges) ? (r.childAges as number[]) : [],
+        cliente: `${r.firstName} ${r.lastName}`.trim(), hotel: r.hotel, comments: r.comments,
+        proveedor: trip?.agency ? { nombre: trip.agency.name, email: trip.agency.email || null } : null,
+        // REQ-11378: lo que ya hizo la solicitud automática (corre antes, en afterHeld) y el buzón de la config. Si falla, el aviso de siempre.
+        reserva: await avisoPOReservaDeps()(r.ref).catch((e) => { console.error(`[pagos] aviso al PO, estado de la solicitud ${r.ref}:`, (e as Error).message); return null; }),
+      };
+    },
+    avisar: (asunto: string, texto: string) => avisarAlPO(asunto, texto, { numeros, whatsapp, log: console.log,
+      correo: async (a, t) => { await m.send({ to: correoPO, subject: a, text: t, html: `<pre style="font-family:inherit;white-space:pre-wrap">${t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!))}</pre>` }); } }),
   };
 }
 
@@ -163,11 +217,23 @@ export function settleDeps(): SettleDeps {
     setRequestStatus,
     sendCustomer: m.send,
     sendTeam: m.team,
+    // REQ-11360: alternativas de la misma ciudad y calendario de la misma ficha en «liberamos tu tarjeta».
+    alternativas: async (ref) => {
+      const [{ alternativasPara }, { alternativasDepsFromEnv }] = await Promise.all([import("@/acompanamiento/alternativas"), import("@/acompanamiento/deps")]);
+      return alternativasPara(ref, alternativasDepsFromEnv(e));
+    },
+    // REQ-11346: al cobrar con OK del PO un caso de Tangol ya confirmado, el cliente recibe el voucher (no el correo genérico).
+    async voucherCliente(ref, centavos) {
+      const r = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, kind: true, date: true, optionId: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, hotel: true, comments: true, language: true, notes: true, tripTitle: true, firstName: true, time: true } });
+      if (!r) return null;
+      return voucherCobroPO({ solicitud: { ...r, time: r.time ?? "" }, reservas: await reservasOcto(r.id), centavos,
+        marca: { logoUrl: `${site}/brand/logo-tp-oscuro.png`, siteUrl: site, ...(e.WHATSAPP_NUMBER ? { whatsapp: e.WHATSAPP_NUMBER } : {}) } });
+    },
   };
 }
 
 /**
- * REQ-3484: barrido de retenciones (aviso del día 5 y liberación al vencer).
+ * REQ-3484: barrido de retenciones (aviso del día 5 y liberación al vencer). REQ-11344: no libera si el proveedor ya confirmó.
  * La marca de «aviso enviado» reutiliza la tabla de marcas de correos (refNumber = id del pago, kind = hold_day5):
  * evita una migración; no choca con las reservas de FREETOUR porque los ids de pago son distintos.
  */
@@ -197,7 +263,31 @@ export function sweepDeps(): SweepDeps {
     },
     cancel: base.cancel, markReleased: base.markReleased, setRequestStatus: base.setRequestStatus,
     sendCustomer: base.sendCustomer, sendTeam: base.sendTeam,
+    ...(base.alternativas ? { alternativas: base.alternativas } : {}), // REQ-11360
+    // REQ-11344: ¿la reserva ya está viva con el proveedor? Si la consulta falla, el barrido no libera (reintenta).
+    confirmadaConProveedor: async (h) => reservaVivaConProveedor(await reservasOcto(h.request.id), await solicitudesProveedor(h.request.ref)),
+    // REQ-11344: aviso urgente por el mismo canal que REQ-11252 (WhatsApp y correo del PO), sin variable nueva.
+    avisarPO: heldPODeps(env()).avisar,
   };
+}
+
+type RawPrisma = { $queryRawUnsafe<T>(q: string, ...v: unknown[]): Promise<T> };
+
+/** REQ-11344: reservas por API (Tangol, Big Bus) de la solicitud. */
+async function reservasOcto(requestId: string): Promise<ReservaOcto[]> {
+  return (getPrisma() as unknown as RawPrisma).$queryRawUnsafe<ReservaOcto[]>(
+    'SELECT "provider", "status", "supplierReference" FROM "OctoBooking" WHERE "requestId" = ?', requestId);
+}
+
+/** REQ-11344: solicitudes de reserva al proveedor sin API (migración 0041). Sin la tabla, no hay ninguna. */
+async function solicitudesProveedor(ref: string): Promise<SolicitudProveedor[]> {
+  try {
+    return await (getPrisma() as unknown as RawPrisma).$queryRawUnsafe<SolicitudProveedor[]>(
+      'SELECT s."estado" AS "estado", s."confirmacionProveedor" AS "confirmacionProveedor", p."nombre" AS "proveedor" FROM "ReservaSolicitud" s LEFT JOIN "Proveedor" p ON p."id" = s."proveedorId" WHERE s."ref" = ?', ref);
+  } catch (e) {
+    if (/no such table/i.test((e as Error).message)) return [];
+    throw e;
+  }
 }
 
 /**

@@ -3,6 +3,7 @@
  * Prisma (TripRequest, Payment), Stripe, Banxico y Resend. Todo lo de aquí es I/O; la lógica vive en el dominio.
  */
 import { getD1, getPrisma } from "@/lib/prisma";
+import { conWhatsAppPO } from "@/notifications/whatsapp-po";
 import { sendEmail } from "@/notifications/resend";
 import { loadFx } from "@/trips/public-load";
 import { fxCushionPct } from "@/trips/lib/money";
@@ -11,7 +12,8 @@ import { isStripeEnabled } from "@/payments/lib/checkout";
 import { requestRef } from "@/trips/lib/request";
 import { idFor } from "@/trips/lib/bulk-import";
 import { createOctoApi } from "./api";
-import { bigBusOctoConfig } from "./lib/config";
+import { bigBusOctoConfig, modoPruebaConCobroReal } from "./lib/config";
+import { registrarDevolucion, type D1Devolucion } from "@/agente/devolucion-store";
 import type { CatalogPlan, CityKeywords } from "./lib/catalog";
 import type { PlanStore } from "./catalog-sync";
 import type { OctoBookingRow, PurchaseDeps, RequestInfo } from "./purchase";
@@ -84,13 +86,14 @@ function rowFrom(r: Record<string, unknown> | null): OctoBookingRow | null {
 const findBy = (col: "requestId" | "paymentId") => async (v: string) =>
   rowFrom(await d1().prepare(`SELECT * FROM "OctoBooking" WHERE "${col}" = ? ORDER BY "createdAt" DESC LIMIT 1`).bind(v).first());
 
-const REQ_SELECT = { id: true, ref: true, tripTitle: true, date: true, firstName: true, lastName: true, email: true, phone: true, optionName: true, adults: true, children: true, infants: true } as const;
+const REQ_SELECT = { id: true, ref: true, tripTitle: true, date: true, firstName: true, lastName: true, email: true, phone: true, optionName: true, adults: true, children: true, infants: true, language: true } as const;
 
 function mailer() {
   const e = env();
-  const send = (m: { to: string; subject: string; html: string; text: string }) =>
+  const send = (m: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] }) =>
     sendEmail({ apiKey: e.RESEND_API_KEY ?? "", fetch }, { ...m, from: e.EMAIL_FROM ?? "", replyTo: e.EMAIL_REPLY_TO });
-  return { send, team: (m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }) };
+  // REQ-11342: todo aviso al equipo (venta, cobro, liberación, cancelación) le llega también al PO por WhatsApp.
+  return { send, team: conWhatsAppPO((m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }), e) };
 }
 
 export function purchaseDeps(): PurchaseDeps {
@@ -140,7 +143,19 @@ export function purchaseDeps(): PurchaseDeps {
     findBookingByPayment: findBy("paymentId"),
     sendCustomer: m.send,
     sendTeam: m.team,
+    // REQ-11366: con BIGBUS_OCTO_ENV en prueba y Stripe real no se vende.
+    modoPruebaConCobroReal: modoPruebaConCobroReal(bigBusOctoConfig(e)?.env ?? null, e.STRIPE_SECRET_KEY),
+    ...(e.WHATSAPP_NUMBER?.trim() ? { whatsapp: e.WHATSAPP_NUMBER.trim() } : {}), // REQ-11367, REQ-11368
+    // REQ-11369: devolución pedida al proveedor en ProviderSettlement (REQ-11213); no reembolsa.
+    registrarDevolucion: (requestId, nota) => registrarDevolucion(getD1() as unknown as D1Devolucion, requestId, "devolucion_pedida", nota, new Date(), "Cliente"),
+    ...(organizer(e) ? { organizerEmail: organizer(e)! } : {}), // REQ-11358
   };
+}
+
+/** REQ-11358: correo de EMAIL_FROM («Travel Puzzle <reservas@…>»), organizador del .ics. */
+function organizer(e: Record<string, string | undefined>): string | null {
+  const m = /<([^>]+@[^>]+)>/.exec(e.EMAIL_FROM ?? "") ?? /^\s*([^\s<>]+@[^\s<>]+)\s*$/.exec(e.EMAIL_FROM ?? "");
+  return m ? m[1] : null;
 }
 
 /** Para el webhook de Stripe: ganchos solo si la bandera de Big Bus está encendida. */

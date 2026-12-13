@@ -16,6 +16,8 @@ export interface CellView {
   price: string | null;
   /** Se ofrece sin precio publicado: «por confirmar» (REQ-10863, plan REQ-3454 G3). Ausente en los demás días. */
   quote?: true;
+  /** REQ-11228: día con recargo o adicional especial (puntito y leyenda). Ausente en los demás días. */
+  special?: true;
 }
 
 export interface MonthView {
@@ -43,7 +45,7 @@ export interface CalendarViewModel {
   currency: string | null;
   /** Mes que se abre: el primero con alguna fecha que se ofrece. */
   start: number;
-  copy: Pick<CalendarCopy, "title" | "note" | "closed" | "prev" | "next" | "quote">;
+  copy: Pick<CalendarCopy, "title" | "note" | "closed" | "prev" | "next" | "quote"> & { /** REQ-11228: leyenda del puntito. */ special?: string };
 }
 
 const MESES: Record<string, string> = {

@@ -8,7 +8,7 @@ import { AddToTripButton } from "./AddToTripButton";
 import { AdvisorLink } from "./AdvisorLink";
 import { TipGuideNote } from "./TipGuideNote";
 import { PaidPolicyPanelNote } from "./PaidPolicyPanelNote";
-import { FichaPanel } from "../FichaPanel";
+import { FichaMobileAdd, FichaPanel } from "../FichaPanel";
 import { panelView, type PanelContext } from "@/ficha/lib/panel-view";
 import { panelPlan, type PanelFlags } from "@/ficha/lib/panel-plan";
 import { fichaEjemplo } from "@/ficha/lib/fixtures";
@@ -107,13 +107,31 @@ describe("Panel de reserva de la ficha única (componentes)", () => {
 import { fichaControls } from "./controls";
 describe("REQ-10925: controles registrados para la ficha", () => {
   it("REQ-10925: un free tour con reserva por calendario registra `calendar`; Tangol u otro proveedor no registra nada y el panel cae al asesor", () => {
-    const ft = { provider: "freetour", id: "cl1", externalRef: "30042", booking: { mode: "calendar" as const, chargedBy: "none" as const, leadHours: null } };
+    const ft = { provider: "freetour", id: "cl1", externalRef: "30042", slug: "free-tour", lang: "es" as const, booking: { mode: "calendar" as const, chargedBy: "none" as const, leadHours: null } };
     expect(Object.keys(fichaControls(ft))).toEqual(["calendar"]);
     expect(fichaControls({ ...ft, provider: "tangol" })).toEqual({});
     expect(fichaControls({ ...fichaEjemplo() })).toEqual({});
     const plan = panelPlan({ ...fichaEjemplo(), provider: "freetour", price: null, booking: ft.booking }, on);
     const fallback = createElement("a", null, "asesor");
     expect(r(createElement(BookingControl, { plan, lang: "es", controls: fichaControls({ ...fichaEjemplo(), provider: "tangol" }), fallback }))).toContain("asesor");
+  });
+
+  // REQ-11326: Tangol con el flujo único encendido registra `request-form` con el botón «Reservar» hacia /reservar/<slug>.
+  it("REQ-11326: Tangol con el flujo encendido registra el botón «Reservar» hacia /reservar/<slug>; apagado, nada (asesor)", () => {
+    const tg = { ...fichaEjemplo(), provider: "tangol", externalRef: "48042", slug: "recoleta", booking: { mode: "request" as const, chargedBy: "travelpuzzle" as const, leadHours: 48 } };
+    expect(fichaControls(tg)).toEqual({});
+    expect(fichaControls(tg, { reserveFlowOn: false })).toEqual({});
+    const controls = fichaControls(tg, { reserveFlowOn: true });
+    expect(Object.keys(controls)).toEqual(["request-form"]);
+    const plan = panelPlan(tg, off);
+    const out = r(createElement(BookingControl, { plan, lang: "es", controls, fallback: createElement("p", null, "asesor") }));
+    expect(out).toContain('data-control="request-form"');
+    expect(out).toContain('id="disponibilidad"'); // REQ-11327: ancla para la barra de celular
+    expect(out).toContain('href="/reservar/recoleta"');
+    expect(out).toContain(">Reservar<");
+    expect(out).not.toContain("asesor");
+    // Un partido (asesor) o FREETOUR nunca reciben el botón de Tangol (INC-020).
+    expect(fichaControls({ ...tg, booking: { mode: "advisor", chargedBy: "none", leadHours: null } }, { reserveFlowOn: true })).toEqual({});
   });
 
   it("REQ-10922: el aviso de política de pago de FREETOUR se pinta en el panel bajo el texto de pago; null no pinta nada", () => {
@@ -127,5 +145,18 @@ describe("REQ-10925: controles registrados para la ficha", () => {
     expect(r(createElement(PaidPolicyPanelNote, { view: null }))).toBe("");
     const panel = r(createElement(FichaPanel, { panel: pago, lang: "es", controls: { calendar: Calendario } }));
     expect(panel.indexOf("data-politica-pago")).toBeGreaterThan(panel.indexOf("data-pago="));
+  });
+
+  it("REQ-11163: con `cart` el panel y el cuerpo en celular montan «Agregar» del carrito en servidor; sin carrito encendido, nada", () => {
+    const v = build(fichaEjemplo(), off);
+    const cart = { source: "tour" as const, slug: "lago-escondido", lang: "es" as const };
+    const panel = r(createElement(FichaPanel, { panel: v, lang: "es", controls: {}, cart }));
+    expect(panel).toContain('data-carrito="servidor"');
+    expect(panel).toContain(`data-ref="${v.addToTrip!.ref}"`);
+    expect(r(createElement(FichaMobileAdd, { panel: v, cart }))).toContain('data-carrito="servidor"');
+    expect(r(createElement(FichaPanel, { panel: v, lang: "es", controls: {} }))).not.toContain("data-agregar");
+    const apagado = panelView(fichaEjemplo(), panelPlan(fichaEjemplo(), off), { ...ctx, cartEnabled: false });
+    expect(r(createElement(FichaPanel, { panel: apagado, lang: "es", controls: {}, cart }))).not.toContain("data-agregar");
+    expect(r(createElement(FichaMobileAdd, { panel: apagado, cart }))).toBe("");
   });
 });

@@ -15,4 +15,8 @@ describe("REQ-11116: el autocompletado del buscador también pone primero lo no 
     expect(suggestTours(xs, "centro", false, 3, true).ids).toEqual(["a", "b", "f1"]);
     expect(suggestTours(xs, "centro", false, 3, true).total).toBe(5);
   });
+  it("REQ-11218: con tours de varias ciudades, lo con costo de otros proveedores sale antes que los free tours de otra ciudad", () => {
+    const ys: CatalogEntry[] = [{ ...e("f1", 900, "freetour"), cityId: 9 }, { ...e("t", 10, "tangol"), cityId: 2, price: 40 }];
+    expect(suggestTours(ys, "centro", false, 1, true).ids).toEqual(["t"]);
+  });
 });

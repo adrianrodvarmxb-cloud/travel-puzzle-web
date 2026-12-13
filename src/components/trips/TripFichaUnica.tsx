@@ -24,6 +24,7 @@ import { JsonLd } from '@/components/destinations/JsonLd';
 import { SectionBoundary } from '@/components/common/SectionBoundary';
 import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView';
 import { FichaPanel } from '@/components/ficha/FichaPanel';
+import { addLocator } from '@/cart/lib/add-request'; // REQ-11163
 import { FichaMeetingMap } from '@/components/ficha/blocks/FichaMeetingMap';
 import type { BookingControls } from '@/components/ficha/panel/BookingControl';
 import { TripRequestForm } from '@/components/trips/TripRequestForm';
@@ -35,7 +36,7 @@ import { isTripCalendarEnabled, tripCalendar } from '@/trips/lib/trip-calendar';
 import { bigBusRefForTrip } from '@/octo/lib/public-view';
 import { bigBusOctoConfig } from '@/octo/lib/config';
 import bigBusCities from '@/octo/data/bigbus-ciudades.json';
-import { policySummary, policyText } from '@/trips/lib/cancel-policy';
+import { policyLines, policySummary, policyText } from '@/trips/lib/cancel-policy';
 import { bookingSteps, isCardHoldEnabled } from '@/trips/lib/booking-steps';
 import { tripCopy } from '@/trips/lib/copy';
 import { localized } from '@/trips/lib/translation';
@@ -55,6 +56,8 @@ import { transferCard, transferCardEnabled } from '@/trips/lib/transfer-card';
 import { loadOtherExperiences, otherExperiencesDeps } from '@/ficha/others'; // REQ-10862
 import { loadTripCityId, tripCityDeps } from '@/ficha/trip-city'; // REQ-10872
 import { paidInRecommendations } from '@/booking/lib/flags'; // REQ-014
+import { addonsPickOn } from '@/trips/lib/addon-pick'; // REQ-11226
+import { isSpecialDay, markSpecialDays } from '@/trips/lib/special-days'; // REQ-11228
 
 export type TripQuery = Record<string, string | string[] | undefined>;
 
@@ -95,20 +98,27 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
     const unica = await loadTripFichaPage(
         { tripBySlug: async () => ({ trip, translations: tr, agencyName: data.agencyName }), env, now: () => new Date(), log: (e) => console.warn(`[ficha] viaje descartado (${e.kind}):`, e.reason) },
         trip.slug, fichaLang,
-        { query, reviews: { items: [], total: 0 }, fx, visitorCountry: h.get('cf-ipcountry'), transport, kiwitaxi, others },
+        { query, reviews: { items: [], total: 0 }, fx, visitorCountry: h.get('cf-ipcountry'), transport, kiwitaxi, others, host: h.get('host') /* REQ-11163 */ },
     ).catch((e) => { console.error('[viajes] ficha única:', (e as Error).message); return null; });
     if (!unica) return null;
 
     // Mismo marcado que la ficha de hoy (REQ-576/577/581).
     const ld = tripFichaLd({ data, path, lang, env });
     // REQ-10863: calendario con precio por día, tras TRIP_CALENDAR_ENABLED; sin un solo día, null (nunca un calendario vacío).
+    // REQ-11226 / REQ-11228: con FICHA_ADDONS_ENABLED ("panel"/"panel-preview"), puntito en los días con recargo o adicional especial y adicionales en el panel.
+    const conAdicionales = addonsPickOn(env.FICHA_ADDONS_ENABLED, h.get('host'));
     const calendario = isTripCalendarEnabled(env.TRIP_CALENDAR_ENABLED)
-        ? (() => { const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 }); return cal ? calendarView(cal, lang) : null; })()
+        ? (() => {
+            const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 });
+            if (!cal) return null;
+            const vista = calendarView(cal, lang);
+            return conAdicionales ? markSpecialDays(vista, (d) => isSpecialDay(d, trip), lang) : vista;
+        })()
         : null;
     // REQ-040 / REQ-059: la política se acepta al enviar y «Cómo funciona tu reserva» solo promete lo que existe (como hoy).
     const policy = policyText(policySummary(trip.cancellation), c);
     const steps = bookingSteps(lang, { cardHold: isCardHoldEnabled(env.STRIPE_HOLD_ENABLED) });
-    const cancel = trip.cancellation.type === 'standard' ? [c.cancelStandard] : trip.cancellation.type === 'none' ? [c.cancelNone] : trip.cancellation.tiers.map((t) => c.cancelTier(t.daysBefore, t.refundPct));
+    const cancel = policyLines(trip.cancellation, c, lang); // REQ-11331: con nota del proveedor, la nota en el idioma del visitante
     // REQ-10820: lo que la URL trae y es válido para esta ficha (fecha, personas, opción).
     const prellenado = leerPrefill(query, unica.ficha);
     // REQ-3423: compra directa de Big Bus solo con BIGBUS_OCTO_ENABLED y ciudad OCTO; sin ella, el panel cae al asesor (INC-020).
@@ -118,6 +128,11 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
         options: trip.options.map((o) => ({ ...o, name: L(`options.${o.id}.name`, o.name) })), availability: trip.availability,
         minNoticeHours: trip.minNoticeHours, hotelPickup: trip.hotelPickup, policy,
         policyItems: cancel, policyTitle: c.cancellation, closeLabel: 'OK', bookTitle: steps.formTitle, bookNote: steps.formNote, prellenado,
+        rates: fx, cardHold: isCardHoldEnabled(env.STRIPE_HOLD_ENABLED), // REQ-11374
+        // REQ-11223 / REQ-11226: los adicionales del proveedor se eligen en el panel solo con FICHA_ADDONS_ENABLED ("panel"/"panel-preview").
+        ...(conAdicionales && trip.extras.length > 0
+            ? { addons: { extras: trip.extras, durationDays: trip.durationDays, texts: trip.extras.map((x, i) => ({ name: L(`extras.${i}.name`, x.name), condition: x.condition ? L(`extras.${i}.condition`, x.condition) : null })) } }
+            : {}),
     };
     const controls: BookingControls = {
         'request-form': () => (
@@ -156,7 +171,7 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
                     order={unica.page.order}
                     views={views}
                     enrichment={true}
-                    panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls} />}
+                    panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls} cart={addLocator('viaje', trip.slug, unica.ficha.lang) ?? undefined /* REQ-11163 */} />}
                     panelOnMobile // el panel va debajo del contenido en celular; la barra fija (REQ-10910) lleva a él
                     mobileBar={<MobileBar view={mobileBarView(unica.page.panel, unica.ficha.lang)} />}
                 />

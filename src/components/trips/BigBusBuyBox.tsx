@@ -4,6 +4,7 @@ import { LEGAL_PATHS } from '@/legal/lib/labels';
 import { buildPurchaseBody, plainPrice, type PublicDay } from '@/octo/lib/public-view';
 import type { CityPlan } from '@/octo/lib/catalog';
 import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
+import { AceptaTerminos } from '@/components/reserva/AceptaTerminos';
 
 const COPY = {
     es: {
@@ -154,6 +155,7 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
                     </a>
                 </span>
             </label>
+            <AceptaTerminos lang={lang} className="mb-3 text-xs text-[#C9D6F5]" />{/* REQ-11363 */}
             {error && <p className="mb-3 rounded-lg bg-red-500/15 p-2 text-red-200" role="alert">{error}</p>}
             <button type="button" disabled={!canPay} onClick={pay} className="w-full rounded-xl bg-[#FFB400] px-4 py-3 font-semibold text-[#0B1430] disabled:opacity-50">
                 {busy ? c.paying : c.pay}

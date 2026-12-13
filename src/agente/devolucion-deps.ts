@@ -4,6 +4,7 @@
  * Si la base falla, lanza: el que llama responde 503.
  */
 import { aplicarAccionProveedor, decidirReembolso, etapaDinero, type AccionProveedor, type Liquidacion, type PagoDinero } from './lib/devolucion';
+import { conWhatsAppPO } from '@/notifications/whatsapp-po';
 import { leerLiquidacion, guardarLiquidacion, sumarReembolsado, type D1Devolucion } from './devolucion-store';
 import { ejecutarReembolso, type ResultadoReembolso } from './reembolso';
 
@@ -52,6 +53,6 @@ export async function reembolsarDevuelto(id: string): Promise<ResultadoReembolso
     markPayment: async (pid, from, to) => (await c.prisma.payment.updateMany({ where: { id: pid, status: from }, data: { status: to } })).count > 0,
     sumarReembolsado: (antes, cents) => sumarReembolsado(c.d1, id, antes, cents, new Date()),
     sendCustomer: send,
-    sendTeam: (m) => send({ ...m, to: env.EMAIL_REPLY_TO ?? 'info@travelpuzzle.com.mx' }),
+    sendTeam: conWhatsAppPO((m: { subject: string; html: string; text: string }) => send({ ...m, to: env.EMAIL_REPLY_TO ?? 'info@travelpuzzle.com.mx' }), env), // REQ-11342
   });
 }

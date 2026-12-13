@@ -27,6 +27,10 @@ export interface TripPiece {
   travelerCountry?: string | null;
   /** REQ-183: precio del grupo en EUR guardado en la reserva (0 = sin tarifa fija). */
   price?: number | null;
+  /** REQ-11227: un viaje de agencia solicitado sale «Solicitada» (sin esto, «Confirmada» como el free tour). */
+  status?: "Confirmada" | "Solicitada";
+  /** REQ-11227: texto del costo cuando no hay tarifa fija (p. ej. «Precio por confirmar»). */
+  costLabel?: string;
 }
 export interface TripQuery { country: string | null; cityCode: string | null; travelerCountry: string | null }
 
@@ -78,7 +82,7 @@ const CANDIDATE_TYPES: { type: CartItemType; category: CompanionCategory }[] = (
 const slug = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export interface ArmaTuViajeModel {
-  piece: { title: string; when: string; cityName: string; status: "Confirmada"; cost: string } | null;
+  piece: { title: string; when: string; cityName: string; status: "Confirmada" | "Solicitada"; cost: string } | null;
   /** REQ-184: tarjetas de escritorio y de celular; cada una dice dónde se pinta (`mobile`, `desktop`). */
   cards: CarouselCard[];
   cityCode: string | null;
@@ -151,9 +155,9 @@ export function buildArmaTuViajeModel(input: {
       title: piece.title,
       when: pieceWhen(piece.localDate, piece.date) ?? shortDate(piece.date),
       cityName: piece.cityName,
-      status: "Confirmada",
-      // REQ-183
-      cost: pieceCost(piece.price, piece.price && piece.price > 0 ? tourPriceLabel(piece.price, "EUR", input.fx ?? null, "es") : null),
+      status: piece.status ?? "Confirmada", // REQ-11227
+      // REQ-183 (REQ-11227: el viaje solicitado trae su propio texto)
+      cost: piece.costLabel ?? pieceCost(piece.price, piece.price && piece.price > 0 ? tourPriceLabel(piece.price, "EUR", input.fx ?? null, "es") : null),
     },
     cards,
     cityCode,

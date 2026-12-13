@@ -34,11 +34,13 @@ export function organizationJsonLd(siteUrl: string, sameAs: string[]) {
 }
 
 // REQ-100: TouristDestination con addressCountry ISO 3166-1 alfa-2.
-export function touristDestinationJsonLd({ name, url, countryCode }: { name: string; url: string; countryCode: string | null }) {
+// REQ-11271: `id` opcional para que otro nodo (el Article de la guía) lo cite en about.
+export function touristDestinationJsonLd({ name, url, countryCode, id }: { name: string; url: string; countryCode: string | null; id?: string }) {
   const iso2 = (countryCode ?? "").trim().toUpperCase();
   return {
     "@context": CTX,
     "@type": "TouristDestination",
+    ...(id ? { "@id": id } : {}),
     name,
     url,
     ...(/^[A-Z]{2}$/.test(iso2) ? { address: { "@type": "PostalAddress", addressCountry: iso2 } } : {}),
@@ -87,6 +89,19 @@ export function faqJsonLd(qas: { q: string; a: string }[]) {
     "@context": CTX,
     "@type": "FAQPage",
     mainEntity: qas.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  };
+}
+
+/**
+ * REQ-11283: FAQPage del centro de ayuda con todas sus preguntas visibles, tal cual (Valor Proyectos REQ-093/094).
+ * Sin el tope de 3 a 5 de las ciudades (REQ-100): aquí la página es justamente la lista de preguntas.
+ */
+// REQ-11283
+export function helpFaqJsonLd(topics: { items: { q: string; a: string }[] }[]) {
+  return {
+    "@context": CTX,
+    "@type": "FAQPage",
+    mainEntity: topics.flatMap((t) => t.items).map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
   };
 }
 

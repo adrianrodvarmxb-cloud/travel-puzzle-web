@@ -22,7 +22,7 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, highlight, priceLabel 
   const { t } = useLanguage();
   const imageUrl = tour.images.find((img) => img && img.trim() !== '');
   const rating = formatRating(tour.rating);
-  const free = t('tours.free', 'Free');
+  const free = t('tours.free', 'Free tour') /* REQ-11250 */;
   // REQ-480: la insignia sobre la foto dice «Pieza libre»; el precio sigue diciendo «Free tour».
   const freeBadge = t('tours.freeBadge', 'Free tour');
 

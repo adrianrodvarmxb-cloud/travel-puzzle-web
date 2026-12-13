@@ -4,7 +4,8 @@ import { taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
 import { taxonomyBlockEnabled } from '@/taxonomy/lib/block';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect, unstable_rethrow } from 'next/navigation';
-import { TourDetailClient } from '@/components/tours/one';
+// REQ-11396: la ficha vieja se pide solo cuando se pinta (antes bajaba en toda ficha de /destinos).
+import { TourDetailClientLazy as TourDetailClient } from '@/components/tours/one/TourDetailClientLazy';
 import { SiteFooter } from '@/components/home/v2/SiteFooter';
 import { siteFooterFromEnv } from '@/layout/lib/site-footer';
 import { Breadcrumbs } from '@/components/destinations/Breadcrumbs';
@@ -33,8 +34,10 @@ import { getPrisma } from '@/lib/prisma';
 import { headers } from 'next/headers';
 import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView'; // REQ-10859
 import { Navbar } from '@/components/layout/Navbar';
-import { FichaPanel } from '@/components/ficha/FichaPanel';
+import { FichaMobileAdd, FichaPanel } from '@/components/ficha/FichaPanel';
+import { addLocator } from '@/cart/lib/add-request'; // REQ-11163
 import { fichaControls } from '@/components/ficha/panel/controls'; // REQ-10925
+import { bookingFlowUnicoOn } from '@/booking/lib/flow'; // REQ-11326
 import { mobileBooking } from '@/ficha/lib/mobile-booking'; // REQ-11159
 import { FichaMeetingMap } from '@/components/ficha/blocks/FichaMeetingMap'; // REQ-10860
 import { TourMobileBar } from '@/components/tours/one/TourMobileBar';
@@ -174,8 +177,9 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 const views: FichaBlockViews = punto
                     ? { ...unica.page.views, 'punto-de-encuentro': { ...punto, children: <FichaMeetingMap view={punto.view} label={punto.text.heading} /> } }
                     : unica.page.views;
-                const controls = fichaControls(unica.ficha);
+                const controls = fichaControls(unica.ficha, { reserveFlowOn: bookingFlowUnicoOn(process.env as Record<string, string | undefined>, h.get('host')) }); // REQ-11326: botón «Reservar» de Tangol hacia /reservar
                 const movil = mobileBooking(unica.page.panel.plan, controls); // REQ-11159
+                const cart = addLocator('tour', (await params).slug, unica.ficha.lang) ?? undefined; // REQ-11163: «Agregar a mi viaje» al carrito en servidor
                 // Mismo marco que la ficha de hoy: barra de navegación y fondo oscuro (`tp-dark`), pie una sola vez.
                 return (
                     <div className="min-h-screen bg-background">
@@ -186,7 +190,8 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                                 order={unica.page.order}
                                 views={views}
                                 enrichment={full.enrichment}
-                                panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls /* REQ-10925: calendario en vivo solo en FREETOUR */} />}
+                                panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls /* REQ-10925: calendario en vivo solo en FREETOUR */} cart={cart} />}
+                                mobileAdd={movil.panelOnMobile ? undefined : <FichaMobileAdd panel={unica.page.panel} cart={cart} />}
                                 // REQ-11159: con el calendario de FREETOUR, el panel se pinta también en celular y la barra salta a
                                 // `#disponibilidad`, como la plantilla vieja; sin calendario, el asesor (Tangol, REQ-10573; REQ-10860).
                                 panelOnMobile={movil.panelOnMobile}

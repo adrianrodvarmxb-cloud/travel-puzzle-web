@@ -8,6 +8,7 @@ import { LEGAL_PATHS, legalLabels } from '@/legal/lib/labels';
 import { useFeatureFlags } from '@/components/providers/FeatureFlags';
 import { footerColumns, type NavLink } from '@/layout/lib/nav-model';
 import { PILLARS } from '@/blog/lib/pillars';
+import { CredencialesAgencia } from '@/components/legal/CredencialesAgencia';
 
 export interface FooterContact {
   whatsapp?: string;
@@ -104,6 +105,8 @@ export function SiteFooter({ contact, helpEnabled = false }: { contact: FooterCo
         {c.footerRights(year ?? new Date().getFullYear())} · travelpuzzle.com.mx
         {' · '}<Link href={LEGAL_PATHS.terms} className="hover:text-white">{legal.terms}</Link>
         {' · '}<Link href={LEGAL_PATHS.privacy} className="hover:text-white">{legal.privacy}</Link>
+        {/* REQ-11243: RNT y contrato Profeco en el pie de todas las páginas (fichas, reserva y pago incluidas), como los referentes. */}
+        <CredencialesAgencia lang={language} className="mt-2 block" />
       </p>
     </footer>
   );

@@ -19,7 +19,7 @@ describe("REQ-11069: avisos uno a la vez y por encima de la barra de reserva", (
   });
 
   it("REQ-11069: los dos avisos llevan `data-aviso` y, con la barra fija en la página (ambas barras con `data-barra-celular`), suben por encima de ella en celular", () => {
-    expect(src("src/components/legal/CookiesBanner.tsx")).toContain('data-aviso="cookies"');
+    expect(src("src/components/legal/CookiesAviso.tsx") /* REQ-11395: la vista del aviso vive aquí */).toContain('data-aviso="cookies"');
     // En celular el aviso de cookies es compacto (letra chica y menos relleno) para tapar lo menos posible la primera pantalla.
     // REQ-11017 reemplaza las clases exactas: franja compacta abajo en celular (ver src/legal/lib/cookies-banner-layout.test.ts).
     expect(src("src/legal/lib/cookies-banner-layout.ts")).toMatch(/px-3 py-2 text-\[11px\]/);

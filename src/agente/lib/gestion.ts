@@ -9,7 +9,7 @@
  * se reembolsa según lo que devuelva el proveedor; un cambio de fecha procede sin costo solo dentro del plazo gratis, sujeto a lugar.
  */
 import type { CancellationPolicy } from "@/trips/lib/cancel-policy";
-import { evaluarPolitica } from "./politica";
+import { evaluarPolitica, SEGUN_PROVEEDOR } from "./politica";
 
 export type AccionGestion = "cambiar_fecha" | "cancelar";
 export interface SolicitudGestion { id: string; ref: string; status: string; date: string; endDate: string | null; time: string; tripTitle: string }
@@ -34,14 +34,25 @@ export interface EntradaGestion {
   dinero: boolean;
   /** REQ-11193: el PO aprobó este reembolso. */
   poAprobado?: boolean;
+  /**
+   * REQ-11351: de dónde salió `politica` (convenio > ficha > tour de catálogo) y, si el proveedor tiene convenio (o lo
+   * acordado por escrito, o sus T&C) en su config, sus términos en texto: es lo que Mila le repite al cliente.
+   */
+  politicaFuente?: FuentePolitica;
+  terminosConvenio?: { cancelacion: string; cambios: string } | null;
 }
+
+/** REQ-11350, REQ-11351: de dónde sale la política con que decide Mila. */
+export type FuentePolitica = "convenio" | "ficha" | "tour";
 
 export type PlanGestion =
   | { ok: true; tipo: "cambiar_fecha"; fecha: string; hora: string; endDate: string | null; confirmada: boolean; mensaje: string }
   | { ok: true; tipo: "cancelar"; reembolsoPct: number; liberar: PagoGestion[]; reembolsar: { pago: PagoGestion; centavos: number }[]; expirar: PagoGestion[]; confirmada: boolean; mensaje: string;
       /** REQ-11213: hubo cobro; se le pide al proveedor la devolución (pct de sus términos; 0 = sin devolución). Nada se reembolsa aquí. */
-      devolucion?: { pct: number } }
-  | { ok: false; code: "cerrada" | "sin_politica" | "proveedor_api" | "no_procede" | "invalido" | "retencion" | "needs_po"; motivo: string }
+      devolucion?: { pct: number; /** REQ-11331: la política es una nota del proveedor: se pide el cálculo por escrito, sin porcentaje. */ segunProveedor?: true } }
+  | { ok: false; code: "cerrada" | "sin_politica" | "proveedor_api" | "no_procede" | "invalido" | "retencion" | "needs_po"; motivo: string;
+      /** REQ-11350, REQ-11351: la política (y los términos del convenio) para que Mila se los explique, aunque no ejecute. */
+      cancelacionYCambios?: ReturnType<typeof evaluarPolitica>; terminosConvenio?: { cancelacion: string; cambios: string } }
   | { ok: false; code: "reembolso_po"; motivo: string; reembolsoPct: number; centavos: number };
 
 const DIA = 86_400_000;
@@ -49,6 +60,8 @@ const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const HORA = /^\d{2}:\d{2}$/;
 /** Estados de OctoBooking que ya no atan la reserva con el proveedor. */
 const API_SUELTA = new Set(["REJECTED", "CANCELLED", "EXPIRED", "CONFIRM_FAILED"]);
+/** REQ-11347: en Tangol, CONFIRM_FAILED = Tangol confirmó y falló solo nuestro cobro: la reserva sigue viva con él. */
+export const apiSuelta = (r: ReservaApi) => API_SUELTA.has(r.status) && !(r.provider === "tangol" && r.status === "CONFIRM_FAILED");
 
 const salida = (date: string, time: string) => Date.parse(`${date}T${HORA.test(time) ? time : "00:00"}:00-06:00`);
 const sumarDias = (date: string, dias: number) => new Date(Date.parse(`${date}T12:00:00Z`) + dias * DIA).toISOString().slice(0, 10);
@@ -57,11 +70,20 @@ const sumarDias = (date: string, dias: number) => new Date(Date.parse(`${date}T1
 export function decidirGestion(e: EntradaGestion): PlanGestion {
   const s = e.solicitud;
   if (s.status === "closed") return { ok: false, code: "cerrada", motivo: "Esta solicitud ya está cerrada." };
-  if (!e.politica) return { ok: false, code: "sin_politica", motivo: "La ficha no trae la política del proveedor; el equipo lo revisa." };
-  if (e.reservaApi && !API_SUELTA.has(e.reservaApi.status)) {
-    return { ok: false, code: "proveedor_api", motivo: "Esta reserva está hecha en el sistema del operador; el cambio o la cancelación se hace con él y el equipo lo ejecuta." };
+  // REQ-11351: el texto del convenio es lo que se le repite al cliente (antes que el de la ficha).
+  const conv = e.terminosConvenio ?? null;
+  const evaluada = e.politica ? evaluarPolitica(e.politica, { date: s.date, time: s.time }, e.ahora) : null;
+  const ev0 = evaluada && conv ? { ...evaluada, politica: `${conv.cancelacion} Cambios: ${conv.cambios}` } : evaluada;
+  const extra = { ...(ev0 && { cancelacionYCambios: ev0 }), ...(conv && { terminosConvenio: conv }) };
+  // REQ-11350: la reserva hecha por API (Tangol, Big Bus) se revisa antes que la política: ya no cae en sin_politica. REQ-11347: CONFIRM_FAILED de Tangol cuenta como viva.
+  if (e.reservaApi && !apiSuelta(e.reservaApi)) {
+    return { ok: false, code: "proveedor_api", motivo: "Esta reserva está hecha en el sistema del operador; el cambio o la cancelación se hace con él y el equipo lo ejecuta.", ...extra };
   }
-  const ev = evaluarPolitica(e.politica, { date: s.date, time: s.time }, e.ahora);
+  if (!e.politica || !ev0) return { ok: false, code: "sin_politica", motivo: "La ficha no trae la política del proveedor; el equipo lo revisa.", ...extra };
+  const ev = ev0;
+  // REQ-11351: si el convenio trae términos pero los tramos con que se decide no son los suyos (salen de la ficha), al
+  // cliente no se le promete un porcentaje: se le pide al proveedor lo que marquen sus términos.
+  const pctDelConvenio = !conv || e.politicaFuente === "convenio";
   const confirmada = s.status === "paid";
 
   if (e.accion === "cambiar_fecha") {
@@ -75,36 +97,45 @@ export function decidirGestion(e: EntradaGestion): PlanGestion {
     if (fecha === s.date && hora === s.time) return { ok: false, code: "invalido", motivo: "Es la misma fecha que ya tiene." };
     const delta = Math.round((Date.parse(`${fecha}T12:00:00Z`) - Date.parse(`${s.date}T12:00:00Z`)) / DIA);
     const endDate = s.endDate && FECHA.test(s.endDate) ? sumarDias(s.endDate, delta) : null;
-    const mensaje = confirmada
-      ? `Tu reserva cambia al ${fecha}${hora ? ` a las ${hora}` : ""}, sin costo. Se lo pedimos al operador y te confirmamos el lugar por aquí; si no hubiera lugar, te ofrecemos otra fecha o la cancelación sin cargo.`
-      : `Listo: tu solicitud queda para el ${fecha}${hora ? ` a las ${hora}` : ""}, sin costo. Confirmamos el lugar con el operador en esa fecha.`;
+    // REQ-11349 (reemplaza el texto de REQ-11192): la fecha nueva no queda hasta que el operador confirme lugar.
+    const mensaje = `Tu cambio al ${fecha}${hora ? ` a las ${hora}` : ""} es sin costo: lo pedimos al operador y te confirmamos. Mientras tanto tu reserva sigue en la fecha original (${s.date}${s.time ? ` a las ${s.time}` : ""}); si no hubiera lugar en la nueva fecha, se queda en la original.`;
     return { ok: true, tipo: "cambiar_fecha", fecha, hora, endDate, confirmada, mensaje };
   }
 
   // Cancelar. REQ-11192: «siempre haciendo retención cuando aplique»: si los términos dan un cambio sin costo, primero se ofrece.
-  if (ev.cambiar.procede && !e.retencionOfrecida) return { ok: false, code: "retencion", motivo: ev.retencion };
+  if (ev.cambiar.procede && !e.retencionOfrecida) return { ok: false, code: "retencion", motivo: ev.retencion, ...extra }; // REQ-11351
   const liberar = e.pagos.filter((p) => p.status === "held" && p.paymentIntent);
   const pagados = e.pagos.filter((p) => p.status === "paid" && p.paymentIntent);
   const expirar = e.pagos.filter((p) => p.status === "pending");
   const pct = ev.cancelar.reembolsoPct;
+  // REQ-11331: con nota del proveedor (depende de servicios y hotel), con cobro se confirma antes que solo se devuelve lo que el operador devuelva.
+  if (pagados.length && ev.segunProveedor && !e.aceptaSinReembolso) {
+    return { ok: false, code: "no_procede", motivo: `${SEGUN_PROVEEDOR.cancelar} Si aun así quiere cancelar, confirma que acepta que solo se le devuelve lo que el operador devuelva.` };
+  }
   if (pagados.length && !ev.cancelar.procede && !e.aceptaSinReembolso) {
-    return { ok: false, code: "no_procede", motivo: `${ev.cancelar.motivo} Si aun así quiere cancelar, confirma que acepta que no hay reembolso.` };
+    return { ok: false, code: "no_procede", motivo: `${ev.cancelar.motivo} Si aun así quiere cancelar, confirma que acepta que no hay reembolso.`, ...extra }; // REQ-11351
   }
   // REQ-11213 (reemplaza en parte a REQ-11193): «no se devuelve dinero de reembolso hasta que el proveedor lo devuelva, y solo
   // lo que devuelva». Mila cancela según los términos y se le pide al proveedor la devolución; el reembolso al cliente sale
   // después, desde el gestor, por el monto que el proveedor regrese (decidirReembolso). `poAprobado` ya no adelanta nada.
   const reembolsar: { pago: PagoGestion; centavos: number }[] = [];
-  const devolucion = pagados.length ? { pct: ev.cancelar.procede ? pct : 0 } : undefined;
+  const devolucion: { pct: number; segunProveedor?: true } | undefined = pagados.length
+    ? (ev.segunProveedor ? { pct: 0, segunProveedor: true } : { pct: ev.cancelar.procede ? pct : 0 }) // REQ-11331
+    : undefined;
   if (liberar.length && !e.dinero) {
     return { ok: false, code: "needs_po", motivo: "Procede, pero liberar la retención todavía lo autoriza el equipo." };
   }
   const partes = [
     "Tu reserva queda cancelada.",
     liberar.length ? "La retención de tu tarjeta se libera sin cargo (tu banco puede tardar unos días en reflejarlo)." : "",
-    devolucion && devolucion.pct > 0
+    devolucion && devolucion.pct > 0 && pctDelConvenio
       ? `Según los términos del operador, corresponde una devolución de hasta el ${devolucion.pct} %. Ya se la pedimos: el reembolso a tu mismo medio de pago sale en cuanto el operador la regrese, y por el monto que regrese. Te avisamos por aquí.`
       : "",
-    devolucion && devolucion.pct === 0 ? "Según los términos del operador, esta cancelación no tiene devolución." : "",
+    devolucion && devolucion.pct > 0 && !pctDelConvenio
+      ? "Ya le pedimos al operador la devolución que marquen sus términos de cancelación: el reembolso a tu mismo medio de pago sale en cuanto el operador la regrese, y por el monto que regrese. Te avisamos por aquí."
+      : "", // REQ-11351
+    devolucion?.segunProveedor ? "La devolución depende de los servicios y del hotel de tu reserva: ya le pedimos al operador el cálculo por escrito. El reembolso a tu mismo medio de pago sale en cuanto el operador la regrese, y por el monto que regrese. Te avisamos por aquí." : "", // REQ-11331
+    devolucion && devolucion.pct === 0 && !devolucion.segunProveedor ? "Según los términos del operador, esta cancelación no tiene devolución." : "",
   ].filter(Boolean);
   return { ok: true, tipo: "cancelar", reembolsoPct: devolucion?.pct ?? 0, liberar, reembolsar, expirar, confirmada, mensaje: partes.join(" "), ...(devolucion && { devolucion }) };
 }

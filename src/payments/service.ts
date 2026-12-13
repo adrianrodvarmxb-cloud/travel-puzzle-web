@@ -3,8 +3,16 @@ import type { FxRates } from "@/trips/lib/money";
 import { chargeAmount, buildCheckoutParams, sessionExpiry, type PayCurrency, type PaymentKind } from "./lib/checkout";
 import { parsePaymentEvent } from "./lib/webhook";
 import { buildPaymentLinkEmail, buildPaidCustomerEmail, buildPaidTeamEmail, buildHeldCustomerEmail, buildHeldTeamEmail } from "./lib/email";
+import { TERMINOS } from "@/legal/lib/terminos";
+import { reservaEnLinea } from "./lib/after-held";
 
-export interface PayRequest { id: string; ref: string; tripTitle: string; email: string; firstName: string; language: string }
+// REQ-3523: razón social, nombre comercial, domicilio y RNT (primer párrafo de los términos publicados).
+const datosEmpresa = (t: string) => t.split("\n")[0].trim();
+
+export interface PayRequest { id: string; ref: string; tripTitle: string; email: string; firstName: string; language: string;
+  date?: string | null; adults?: number; children?: number; infants?: number; // REQ-3523: para la constancia
+  /** REQ-11331: notas de impuestos de la ficha (taxNotes), para la confirmación al cliente; opcionales. */
+  avisos?: string[] }
 type Mail = { to: string; subject: string; html: string; text: string };
 
 export interface PaymentRow {
@@ -33,7 +41,7 @@ export type LinkResult =
 
 // REQ-159, REQ-115, REQ-116, REQ-118
 export async function createPaymentLink(
-  input: { requestId: string; amount: number; currency: PayCurrency; kind: PaymentKind; /** REQ-3482: retiene sin cobrar. */ hold?: boolean },
+  input: { requestId: string; amount: number; currency: PayCurrency; kind: PaymentKind; /** REQ-3482: retiene sin cobrar. */ hold?: boolean; /** REQ-11382 */ cancelPath?: string | null },
   d: LinkDeps
 ): Promise<LinkResult> {
   if (!d.enabled) return { ok: false, code: "disabled" };
@@ -55,7 +63,7 @@ export async function createPaymentLink(
   let session: { id: string; url: string };
   try {
     session = await d.createSession(
-      buildCheckoutParams({ paymentId, requestId: req.id, ref: req.ref, tripTitle: req.tripTitle, kind: input.kind, centavos: charge.centavos, email: req.email, siteUrl: d.siteUrl, expiresAt, manualCapture: input.hold })
+      buildCheckoutParams({ paymentId, requestId: req.id, ref: req.ref, tripTitle: req.tripTitle, kind: input.kind, centavos: charge.centavos, email: req.email, siteUrl: d.siteUrl, expiresAt, manualCapture: input.hold, cancelPath: input.cancelPath })
     );
   } catch (e) {
     console.error(`[pagos] Stripe no creó la sesión de ${req.ref}:`, (e as Error).message);
@@ -70,7 +78,7 @@ export async function createPaymentLink(
   // REQ-3482: la retención redirige al cliente al checkout al enviar la solicitud: ni correo de enlace ni estado «Cotizada».
   if (input.hold) return { ok: true, url: session.url, centavos: charge.centavos };
   await d.setRequestStatus(req.id, "quoted");
-  const mail = buildPaymentLinkEmail({ ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: input.kind, centavos: charge.centavos, logoUrl: d.logoUrl }, session.url);
+  const mail = buildPaymentLinkEmail({ ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: input.kind, centavos: charge.centavos, logoUrl: d.logoUrl, avisos: req.avisos /* REQ-11331 */ }, session.url);
   await d.sendCustomer({ to: req.email, ...mail }).catch((e) => console.error(`[pagos] correo de enlace ${req.ref}:`, (e as Error).message));
   return { ok: true, url: session.url, centavos: charge.centavos };
 }
@@ -99,6 +107,13 @@ export interface WebhookDeps {
    * `reserveAfterHold`). Recibe la ref de la solicitud. Sin este gancho, todo sigue igual; si falla, el aviso no se cae.
    */
   afterHeld?(ref: string): Promise<unknown>;
+  /**
+   * REQ-11252: aviso al PO por WhatsApp (y correo) con los datos para pedir la reserva al proveedor, mientras no exista la
+   * solicitud automática (REQ-11153). Sin él, todo sigue igual; si falla, la retención y los demás avisos no se caen.
+   */
+  avisoPOHeld?(held: { requestId: string; amountCentavos: number; heldAt: Date }): Promise<unknown>;
+  /** REQ-11383: «te confirmamos antes del …» para el correo de la retención (tras afterHeld). Sin él o si falla, el texto de siempre. */
+  plazoRetencion?(ref: string, heldAt: Date): Promise<string | null>;
 }
 
 export type WebhookResult = "disabled" | "invalid" | "ignored" | "paid" | "held" | "duplicate" | "expired";
@@ -124,12 +139,21 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     await d.setRequestStatus(heldNow.requestId, "held");
     const hreq = await d.findRequest(heldNow.requestId);
     if (hreq) {
-      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, logoUrl: d.logoUrl };
-      await d.sendCustomer({ to: hreq.email, ...buildHeldCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo retenida ${hreq.ref}:`, (e as Error).message));
-      await d.sendTeam(buildHeldTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo retenida ${hreq.ref}:`, (e as Error).message));
-      // REQ-10566
+      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, logoUrl: d.logoUrl, avisos: hreq.avisos /* REQ-11331 */ };
+      // REQ-10566; REQ-11336: la reserva en línea va PRIMERO. Si Tangol confirmó y se cobró, el voucher (REQ-11325) es el único
+      // correo al cliente (como los referentes): no sale el «retuvimos tu tarjeta». REQ-11340: si la reserva en línea tomó la
+      // solicitud, tampoco el aviso «pídela al proveedor» (REQ-11252); el equipo recibe su aviso de siempre.
+      let enLinea = { confirmada: false, atendida: false };
       if (d.afterHeld) {
-        try { await d.afterHeld(hreq.ref); } catch (e) { console.error(`[pagos] reserva tras retención ${hreq.ref}:`, (e as Error).message); }
+        try { enLinea = reservaEnLinea(await d.afterHeld(hreq.ref)); } catch (e) { console.error(`[pagos] reserva tras retención ${hreq.ref}:`, (e as Error).message); }
+      }
+      const confirmarAntesDe = d.plazoRetencion ? await d.plazoRetencion(hreq.ref, d.now).catch(() => null) : null; // REQ-11383
+      if (!enLinea.confirmada) await d.sendCustomer({ to: hreq.email, ...buildHeldCustomerEmail({ ...info, confirmarAntesDe }) }).catch((e) => console.error(`[pagos] correo retenida ${hreq.ref}:`, (e as Error).message));
+      await d.sendTeam(buildHeldTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo retenida ${hreq.ref}:`, (e as Error).message));
+      // REQ-11252
+      if (d.avisoPOHeld && !enLinea.atendida) {
+        try { await d.avisoPOHeld({ requestId: heldNow.requestId, amountCentavos: heldNow.amountCentavos, heldAt: d.now }); }
+        catch (e) { console.error(`[pagos] aviso al PO retenida ${hreq.ref}:`, (e as Error).message); }
       }
     }
     return "held";
@@ -143,7 +167,10 @@ export async function handleStripeWebhook(payload: string, signature: string | n
   const handled = d.afterPaid ? await d.afterPaid(changed.requestId).catch((e) => { console.error(`[pagos] compra directa ${changed.requestId}:`, (e as Error).message); return false; }) : false;
   const req = await d.findRequest(changed.requestId);
   if (req) {
-    const info = { ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: changed.kind, centavos: changed.amountCentavos, logoUrl: d.logoUrl };
+    // REQ-3523 (REQ-3388): constancia de contratación con los datos vigentes de la agencia (términos publicados).
+    const personas = [req.adults && `${req.adults} adulto${req.adults === 1 ? "" : "s"}`, req.children && `${req.children} niño${req.children === 1 ? "" : "s"}`, req.infants && `${req.infants} infante${req.infants === 1 ? "" : "s"}`].filter(Boolean).join(", ");
+    const info = { ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: changed.kind, centavos: changed.amountCentavos, logoUrl: d.logoUrl,
+      fecha: req.date ?? null, personas: personas || undefined, empresa: datosEmpresa(TERMINOS), siteUrl: d.siteUrl, avisos: req.avisos /* REQ-11331 */ };
     if (!handled) await d.sendCustomer({ to: req.email, ...buildPaidCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo pagado ${req.ref}:`, (e as Error).message));
     await d.sendTeam(buildPaidTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo ${req.ref}:`, (e as Error).message));
   }

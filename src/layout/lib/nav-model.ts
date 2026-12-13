@@ -52,9 +52,13 @@ const TITLES: Record<string, { explore: string; company: string; guides: string;
   es: { explore: "Explora", company: "Empresa", guides: "Guías", help: "Ayuda" },
   en: { explore: "Explore", company: "Company", guides: "Guides", help: "Help" },
 };
+// REQ-11244 (PO, 11-12-2026: «que diga habla con Mila o como hagan los referentes»; reemplaza REQ-3431): el enlace de WhatsApp
+// del pie se llama como el botón del home («Hablar con Mila»), primero en Ayuda, como el chat de soporte de los referentes.
+// Regreso: MILA_EN_PIE = false vuelve a «WhatsApp» al final.
+export const MILA_EN_PIE = true;
 const LABELS: Record<string, { howItWorks: string; help: string; whatsapp: string }> = {
-  es: { howItWorks: "Cómo funciona", help: "Centro de ayuda", whatsapp: "WhatsApp" },
-  en: { howItWorks: "How it works", help: "Help center", whatsapp: "WhatsApp" },
+  es: { howItWorks: "Cómo funciona", help: "Centro de ayuda", whatsapp: MILA_EN_PIE ? "Hablar con Mila" : "WhatsApp" },
+  en: { howItWorks: "How it works", help: "Help center", whatsapp: MILA_EN_PIE ? "Talk to Mila" : "WhatsApp" },
 };
 
 /** REQ-3458: el enlace a «La Primera Pieza» en el pie queda oculto, no borrado. */
@@ -80,9 +84,11 @@ export function footerColumns(o: FooterOptions): FooterColumn[] {
   if (o.blog) company.push({ href: PAGE_PATHS.blog, label: o.labels.blog });
   if (o.pages?.contacto) company.push(pageLabel("contacto"));
 
+  const mila: NavLink[] = o.whatsappUrl ? [{ href: o.whatsappUrl, label: l.whatsapp }] : [];
   const help: NavLink[] = [
+    ...(MILA_EN_PIE ? mila : []), // REQ-11244
     ...(o.helpEnabled ? [{ href: "/ayuda", label: l.help }] : []),
-    ...(o.whatsappUrl ? [{ href: o.whatsappUrl, label: l.whatsapp }] : []),
+    ...(MILA_EN_PIE ? [] : mila),
     ...(o.email ? [{ href: `mailto:${o.email}`, label: o.email }] : []),
   ];
 

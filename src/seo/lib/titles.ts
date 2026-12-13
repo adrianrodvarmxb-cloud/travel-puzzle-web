@@ -15,8 +15,27 @@ export function homeDescription(destinations: string[]): string {
   return clip(`Free tours, experiencias y traslados${where}, con guías locales y un asesor en español por WhatsApp.`);
 }
 
-// REQ-099
-export const hubTitle = (section: string) => `${section.trim()} | ${BRAND}`;
+// REQ-11273 (sitelinks, como en Valor Proyectos): toda página indexable lleva «Sección | Travel Puzzle». El separador
+// viejo del template del layout («Sección · Travel Puzzle») queda como LEGACY, reversible.
+export const TITLE_SEPARATOR = " | ";
+export const LEGACY_TITLE_SEPARATOR = " · ";
+// REQ-11273: template de Next (layout raíz); `%s` es la sección.
+export const TITLE_TEMPLATE = `%s${TITLE_SEPARATOR}${BRAND}`;
+export const LEGACY_TITLE_TEMPLATE = `%s${LEGACY_TITLE_SEPARATOR}${BRAND}`;
+
+// REQ-11273: lo que Next arma con el template para un title de sección (sin `absolute`).
+export const applyTitleTemplate = (section: string) => TITLE_TEMPLATE.replace("%s", section);
+
+// REQ-11273: «Sección | Travel Puzzle»: marca una sola vez y al final, separador «|».
+export function isSectionBrandTitle(title: string): boolean {
+  const suffix = `${TITLE_SEPARATOR}${BRAND}`;
+  if (!title.endsWith(suffix)) return false;
+  const section = title.slice(0, -suffix.length);
+  return section.trim().length > 0 && section === section.trim() && !section.includes(BRAND);
+}
+
+// REQ-099 REQ-11273
+export const hubTitle = (section: string) => `${section.trim()}${TITLE_SEPARATOR}${BRAND}`;
 // REQ-099
 export const freeToursCityTitle = (city: string) => `Free tours en ${city.trim()}: tú decides cuánto vale | ${BRAND}`;
 // REQ-099

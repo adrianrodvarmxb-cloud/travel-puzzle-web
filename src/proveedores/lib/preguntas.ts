@@ -1,3 +1,4 @@
+import { pedidoDePregunta, yaRespondido } from "./ya-respondido"; // REQ-11287
 // Puro · REQ-10648: preguntas abiertas por proveedor (plan REQ-3457, G1-A, G2-A, G3-A, G4-A, PO 14 nov 2026).
 // Mila pide solo lo que falta, en el idioma del proveedor, en un solo correo con dos secciones:
 // arriba, hasta 5 puntos agrupados por tema (lo que desbloquea vender); abajo, «Para cerrar el alta» en 2 o 3 líneas.
@@ -134,8 +135,26 @@ export function leerPreguntas(json: string | null | undefined): Pregunta[] {
 export interface PropuestaCierre {
   /** Preguntas abiertas que la respuesta parece contestar (propuesta; el PO o el agente las cierran). */
   contestadas: Pregunta[];
-  /** Preguntas abiertas que la respuesta no toca. */
+  /** Preguntas abiertas que la respuesta no contesta del todo (incluye las «a medias»). */
   abiertas: Pregunta[];
+  /** REQ-11287: de las abiertas, las que la respuesta toca solo en parte o deja para después. */
+  aMedias?: Pregunta[];
+}
+
+/**
+ * REQ-10811 (G3-A): Mila propone qué preguntas abiertas parecen contestadas. No modifica las preguntas: proponer no es cerrar.
+ * REQ-11287: usa la matriz «ya respondido» (ya-respondido.ts), conservadora: una pregunta solo «parece contestada» si la
+ * respuesta habla de su tema de fondo (póliza, Anexo 4, Navidad, fotos…) y trae sus términos; ante la duda queda abierta.
+ * Corrige el falso positivo del 11 dic (Exotic): «Sri Lanka» en común no contesta Navidad, Kandy ni fotos.
+ */
+export function proponerCierres(preguntas: readonly Pregunta[], respuesta: string): PropuestaCierre {
+  const vivas = abiertas(preguntas);
+  const ev = yaRespondido(vivas.map((p) => ({ ...pedidoDePregunta(p), desde: undefined })), [{ direccion: "entrada", fecha: "", texto: respuesta }]);
+  const estado = new Map(ev.map((e) => [e.pedido.id, e.estado]));
+  const contestadas = vivas.filter((p) => estado.get(p.id) === "contestado");
+  const quedan = vivas.filter((p) => estado.get(p.id) !== "contestado");
+  const aMedias = vivas.filter((p) => estado.get(p.id) === "a_medias");
+  return { contestadas, abiertas: quedan, aMedias };
 }
 
 /** Palabras que no distinguen una pregunta de otra (es/en). */
@@ -171,11 +190,13 @@ function coincidencias(p: Pregunta, raicesRespuesta: Set<string>): number {
 }
 
 /**
+ * LEGACY (REQ-11287): heurística original, reemplazada por `proponerCierres` (dio el falso positivo del 11 dic con Exotic).
+ * Se conserva sin uso para poder volver a ella (regla «no borrar código»).
  * REQ-10811 (G3-A): una pregunta abierta «parece contestada» si la respuesta trae al menos 2 de sus términos clave
  * (o todos, cuando tiene menos de 2). Compara contra el texto en español y en inglés de la pregunta, así que vale para
  * una respuesta en cualquiera de los dos idiomas. No modifica las preguntas: proponer no es cerrar.
  */
-export function proponerCierres(preguntas: readonly Pregunta[], respuesta: string): PropuestaCierre {
+export function proponerCierresV1(preguntas: readonly Pregunta[], respuesta: string): PropuestaCierre {
   const vivas = abiertas(preguntas);
   const raices = new Set(terminos(respuesta));
   const contestadas: Pregunta[] = [];
@@ -195,11 +216,17 @@ const lista = (ps: Pregunta[]) => ps.map((p) => `- ${p.es.trim().replace(/\.$/, 
  * REQ-10811: el aviso al PO (siempre en español: es para Adri), corto para WhatsApp. Lista lo que parece contestado y lo
  * que sigue abierto y recuerda que nadie las cierra solo (G3-A): se cierran en la ficha del proveedor.
  */
-export function textoPropuestaCierre(d: { proveedor: string; asunto: string; propuesta: PropuestaCierre }): string {
+export function textoPropuestaCierre(d: { proveedor: string; asunto: string; propuesta: PropuestaCierre; loQueDijo?: string /* REQ-11287 (A6) */ }): string {
   const { contestadas, abiertas: quedan } = d.propuesta;
+  const medias = new Set((d.propuesta.aMedias ?? []).map((p) => p.id));
+  // REQ-11287: lo que se contestó solo en parte se marca, para que el PO no lo dé por cerrado.
+  const listaAbiertas = quedan.map((p) => `- ${p.es.trim().replace(/\.$/, "")}${medias.has(p.id) ? " (a medias)" : ""}`).join("\n");
   const partes = [`Respondió ${d.proveedor} («${d.asunto.trim()}»).`];
   partes.push(contestadas.length ? `Parecen contestadas:\n${lista(contestadas)}` : "Ninguna parece contestada todavía.");
-  partes.push(quedan.length ? `Siguen abiertas:\n${lista(quedan)}` : "No queda ninguna pregunta abierta.");
+  partes.push(quedan.length ? `Siguen abiertas:\n${listaAbiertas}` : "No queda ninguna pregunta abierta.");
+  // REQ-11287, regla A6: el último mensaje es del proveedor, así que no hay recordatorio; el PO ve lo que dijo.
+  const dijo = d.loQueDijo?.trim();
+  if (dijo) partes.push(`Lo que dijo:\n${dijo.length > 400 ? `${dijo.slice(0, 400).trimEnd()}…` : dijo}`);
   partes.push("Es una propuesta: nadie las cierra solo. Revísalas en la ficha del proveedor.");
   return partes.join("\n\n");
 }

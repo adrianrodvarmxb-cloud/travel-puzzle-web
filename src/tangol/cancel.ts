@@ -1,7 +1,7 @@
 /**
  * Ola 8, PR 5a · Orquestador de la cancelación de una reserva de Tangol (REQ-10562; G5 = B).
  * Dependencias por parámetro (DIP): reserva guardada, apartado único, pasarela de Tangol, base y aviso al equipo.
- * Todavía no lo llama nadie: la ruta `/api/tangol/cancelar` lo conecta en el PR 5b, tras su bandera (REQ-10566).
+ * REQ-11343: lo llama el gestor (`/api/admin/solicitudes/[id]/tangol-cancelar`, solo ADMIN) con `TANGOL_RESERVA_AUTO_ENABLED`.
  * Reglas: fuera de plazo o sin plazo no se llama a Tangol (asesor); un solo `CancelBooking` por reserva (`claimCancel`);
  * ante duda, `GetBookingDetails`. El reembolso no se hace aquí: el equipo lo dispara en un clic (total menos penalidad).
  * Nunca neto ni comisión en el aviso (REQ-1543).
@@ -26,9 +26,14 @@ export interface CancelDeps {
   /** Marca «cancelando» una sola vez; false si ya se pidió (doble clic o reintento). */
   claimCancel(ref: string): Promise<boolean>;
   cancelBooking(p: { bookingReference: string; bookingConfirmation: string; currency: string; modoTest: boolean }): Promise<CancelBookingResult>;
-  getBookingDetails(p: { bookingReference: string }): Promise<BookingDetailsResult>;
+  /** REQ-11343: con el número de Tangol (OX…), porque por nuestra referencia Tangol responde «unknown» en reservas reales. */
+  getBookingDetails(p: { bookingReference: string; bookingConfirmation?: string }): Promise<BookingDetailsResult>;
   markCanceled(p: { ref: string; totalCancelAmount: number | null; currency: string | null }): Promise<unknown>;
   notifyTeam(m: { subject: string; text: string }): Promise<unknown>;
+  /** REQ-11343: si Tangol rechaza, la reserva vuelve a «Confirmada» para poder reintentar. */
+  releaseClaim?(ref: string): Promise<unknown>;
+  /** REQ-11343: correo al cliente cuando Tangol confirma la cancelación. */
+  notifyCustomer?(p: { ref: string; bookingConfirmation: string }): Promise<unknown>;
 }
 
 export type CancelResult =
@@ -57,7 +62,7 @@ export async function cancelTangolBooking(ref: string, d: CancelDeps): Promise<C
   let decision: CancelDecision = decideAfterCancel(res);
   if (decision.action === "lookup") {
     let det: BookingDetailsResult | null = null;
-    try { det = await d.getBookingDetails({ bookingReference: b.bookingReference }); } catch (e) { console.error(`[tangol-cancelar] GetBookingDetails ${ref}:`, (e as Error).message); }
+    try { det = await d.getBookingDetails({ bookingReference: b.bookingReference, bookingConfirmation: conf }); } /* REQ-11343 */ catch (e) { console.error(`[tangol-cancelar] GetBookingDetails ${ref}:`, (e as Error).message); }
     decision = decideAfterCancelDetails(det);
   }
   const tell = (subject: string, text: string) => quiet(`aviso ${ref}`, () => d.notifyTeam({ subject: `Tangol ${ref}: ${subject}`, text }));
@@ -66,10 +71,12 @@ export async function cancelTangolBooking(ref: string, d: CancelDeps): Promise<C
     const { totalCancelAmount, currency } = decision;
     await quiet(`guardar ${ref}`, () => d.markCanceled({ ref, totalCancelAmount, currency }));
     const amount = totalCancelAmount != null && currency ? `${totalCancelAmount} ${currency}` : "sin monto en la respuesta; confírmalo con Tangol";
+    if (d.notifyCustomer) await quiet(`cliente ${ref}`, () => d.notifyCustomer!({ ref, bookingConfirmation: conf })); // REQ-11343
     await tell("cancelada, falta el reembolso", `Tangol canceló la reserva ${conf}. Monto de cancelación que informó Tangol: ${amount}. Dispara el reembolso desde el gestor (total menos la penalidad).`);
     return { ok: true, result: "canceled" };
   }
   if (decision.action === "rejected") {
+    if (d.releaseClaim) await quiet(`regresar ${ref}`, () => d.releaseClaim!(ref)); // REQ-11343
     await tell("Tangol no canceló", `${decision.reason}. La reserva ${conf} sigue vigente y no se reembolsó nada; atiéndelo con el cliente.`);
     return { ok: false, code: "rejected" };
   }

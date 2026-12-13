@@ -7,7 +7,7 @@ alineados.
 
 Folios: REQ-1229, REQ-1232, REQ-1236 (guías diarias), REQ-10963 (ciudad con página = catálogo, no sitemap), REQ-10965
 (`providerIds` y prioridad, PO 30-11-2026), REQ-11111 (Regla A firmada, PO 5-12-2026) y REQ-11115 (prompt, doc y validador
-alineados, PO 5-12-2026).
+alineados, PO 5-12-2026); REQ-11219 (experiencias con costo primero en lo que destaca y enlaza cada guía, PO 11-12-2026); REQ-11276 (reglas SEO de Valor Proyectos, PO 11-12-2026).
 
 ## Prompt
 
@@ -17,9 +17,20 @@ Meta de la corrida (decisión del PO, 30 nov 2026): publicar 5 guías cada día,
 
 Prioridad de ciudades (Regla A, firmada por el PO el 5 dic 2026; REQ-10965 y REQ-11115): primero las ciudades con algún proveedor que NO es FREETOUR. No lo deduzcas abriendo páginas: el dato es el campo `providerIds` de https://travelpuzzle.com.mx/api/guias/ciudades, que `guias-tema.ts` ya te da como `proveedores` en cada ciudad del día. Una ciudad con `proveedores` vacío solo tiene FREETOUR. El validador rechaza la guía de una ciudad solo FREETOUR mientras falten guías de ciudades con otros proveedores (salvo que vengan en la misma entrada), así que respeta el orden de `guias-tema.ts`. Nunca copies descripciones de FREETOUR ni menciones «FREETOUR» en el texto de la guía.
 
+Experiencias con costo primero (REQ-11219, PO 11-12-2026: «que las guías y el blog siempre den prioridad también a las experiencias con costo»): dentro de cada guía, las experiencias del catálogo que destacas y enlazas son primero las que tienen costo (las que la página de la ciudad muestra arriba, que no son free tours); los free tours van después de ellas, o solos si la ciudad no tiene ninguna con costo. Nunca nombres a un proveedor.
+
+SEO de cada guía (REQ-11276, PO 11-12-2026: «revisión de SEO aplicar todo lo que se hizo con Valor proyectos […] igual en las guías»):
+- `targetTerm`: un término de búsqueda por guía, como lo escribe el viajero («qué hacer en {ciudad}», «guía de viaje de {ciudad}»), sin repetir ni casi repetir el de otra guía o el de una entrada del blog (`terminosUsados` de `guias-tema.ts`): una página por término, sin canibalización.
+- `titulo`: lleva el `targetTerm` al principio, en 60 caracteres o menos, sin la marca (el sitio la agrega).
+- Respuesta primero: «En breve» responde la pregunta del `targetTerm`; cada H2 es una pregunta y su `answer` la contesta en 1 o 2 frases antes del detalle.
+- Enlaces internos con texto descriptivo (nunca «aquí» ni «clic»): a las experiencias con costo de la ciudad primero, a la página del país (`/destinos/{pais}`), al pilar del blog del país o región si existe y, si la hay, a otra ciudad del mismo país con guía. Solo rutas que existen.
+- Los datos estructurados (Article con autor, editor y fecha; migas; FAQ de la ciudad) los pone el código: no escribas HTML ni JSON-LD en la guía.
+- La versión `en` cumple lo mismo con su propio término en inglés.
+
 Reglas fijas (gate G5 y G5.1, docs/gates-blog-diario-2026-11-06.md en main, y gate B2 de docs/gates-guias-bilingues-2026-11-12.md; léelos COMPLETOS antes de escribir):
 - Solo guías de 300 palabras o más, fuentes públicas enlazadas y datos del catálogo. Cero casos, citas, cifras, testimonios ni texto de FREETOUR inventados.
 - Cada guía va en español Y en inglés. La versión en inglés va en el campo `en` (nombre, targetTerm, titulo, enBreve, sections, comoLoSabemos) con las mismas secciones, los mismos enlaces internos y las mismas fuentes; 300 palabras o más; «In short» de 40 a 80 palabras; «How we know» dice que se usó AI. La colección Pieza libre se llama «Free Puzzle» en inglés.
+- «Free tour», nunca «gratis» (REQ-11250, PO 11-12-2026: «no hay experiencias gratis el concepto es freetour y debe conservar la explicacion que definimos»): no escribas «experiencia gratis», «tour gratis» ni «gratis» como precio. Di «free tour» y, la primera vez, su explicación: «reservar es gratis y al final le das al guía lo que consideres justo». «Gratis» solo vale para cosas que no vendemos (la entrada a un museo, un parque) o para «cancelación gratis».
 - Cada guía necesita al menos 2 fuentes externas de dominios distintos, y cada párrafo con cifra o requisito lleva su enlace en el mismo párrafo.
 - Ejemplo de entrada válida: docs/guias/ejemplos/2026-11-07-paris-pekin.json en main.
 - Las ciudades ya publicadas en src/destinations/content/guias.json no se repiten.
@@ -34,7 +45,8 @@ Pasos:
 3. Escribe las guías como un arreglo JSON (de 1 a 5 elementos) con los mismos campos del ejemplo, incluido `en`, con publishedAt = fecha de hoy (CDMX).
 4. Valida localmente: `NODE_USE_ENV_PROXY=1 npx tsx src/scripts/guias-ciudad.ts validar <archivo.json> --salida <resultado.json>`. Si falla, corrige y vuelve a validar; si no se puede corregir, no publiques esa guía. Si ninguna guía pasa, no publiques nada.
 5. Dispara el workflow con `gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/workflows/guias-ciudad.yml/dispatches -f ref=main -F "inputs[guias]=@<archivo.json>"`, con el arreglo JSON validado (solo las guías que pasaron). Antes de mandarlo, confirma que el archivo tiene las guías validadas y ninguna ejemplo.
-6. Espera el resultado del run. Si el workflow falla, deja el motivo en el issue «Guías de ciudad: no se publicó»; no publiques por otro camino.
-7. Termina con una sola línea: las ciudades publicadas con su URL y sus proveedores, y, si faltaron, cuántas y por qué; o el motivo exacto de no publicar y el enlace al run o al issue.
+6. Espera el resultado del run. Si falla por algo pasajero (prueba de humo, pruebas, merge o deploy), relánzalo TÚ sin pedir OK: `gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/runs/<run_id>/rerun-failed-jobs`, hasta 3 intentos en total (REQ-11232, PO 11 dic 2026: «pase lo que pase se publica diario»). Si falla el validador del workflow, corrige y vuelve a disparar. Nunca pidas permiso para reintentar ni publiques por otro camino. Si aun así no sale, la «Guardia de publicación diaria» (GitHub Actions, 18:30/20:30/22:30 CDMX) lo vuelve a intentar y, si hace falta, publica de la reserva.
+7. Reserva (REQ-11232): después de publicar, revisa cuántas guías hay en la rama `reserva/contenido` (`gh api "repos/adrianrodvarmxb-cloud/travel-puzzle-web/contents/guias?ref=reserva/contenido" --jq length`; 404 = 0). Si hay menos de 10, escribe 1 o 2 guías más de las SIGUIENTES ciudades de `guias-tema.ts` (con las mismas reglas y fuentes; nada de fechas ni temporadas que caduquen), valídalas y mándalas con `gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/workflows/reserva-contenido.yml/dispatches -f ref=main -f "inputs[tipo]=guias" -f "inputs[contenido]=$(base64 -w0 <reserva.json>)"`. Es la red de seguridad para los días en que esta tarea no corre.
+8. Termina con una sola línea: las ciudades publicadas con su URL y sus proveedores, y, si faltaron, cuántas y por qué; o el motivo exacto de no publicar y el enlace al run o al issue.
 
 Lo que este prompt no permite, no se hace. NO hagas push a main, ni force-push, ni merge a mano, ni cambies banderas o secretos. Si algo no se puede cumplir, la respuesta es «NO PUBLICAR» con el motivo.

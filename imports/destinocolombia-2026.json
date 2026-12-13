@@ -55,7 +55,7 @@
      "Salidas diarias y cuatro categorías de hotel"
     ],
     "descriptionEs": "Circuito por Colombia con salidas diarias y servicios compartidos. 8 días por las tres ciudades clave de Colombia: Bogotá y Monserrate, Medellín y la Plaza Botero, y Cartagena con su ciudad amurallada. Incluye traslados, alojamiento con el plan de comidas de la categoría que elijas y las excursiones del itinerario con guía profesional en español. Eliges entre 4 categorías de hotel (de Turista a Lujo); el precio cambia según la categoría y la fecha de viaje. Los vuelos internos entre ciudades no están incluidos; te ayudamos a cotizarlos.",
-    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 20 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1216 USD · Primera 1551 USD · Superior 1920 USD · Lujo 3605 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1372 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, First Class (Medellín), Cartagena Plaza | Primera: Bogotá Plaza, Diez Hotel Categoría Colombia, Capilla del Mar | Superior: DoubleTree by Hilton Parque 93, Novotel Medellín El Tesoro, Estelar Cartagena de Indias | Lujo: Sofitel Bogotá Victoria Regia, Marriott Medellín, Sofitel Legend Santa Clara.\nTambién disponible con hoteles Turista Superior (Best Western Plus 93 Park, Dix Hotel, Holiday Inn Express Bocagrande): desde 965 USD por persona en doble.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
+    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 20 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1216 USD · Primera 1551 USD · Superior 1920 USD · Lujo 3605 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1372 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, First Class (Medellín), Cartagena Plaza | Primera: Bogotá Plaza, Diez Hotel Categoría Colombia, Capilla del Mar | Superior: DoubleTree by Hilton Parque 93, Novotel Medellín El Tesoro, Estelar Cartagena de Indias | Lujo: Sofitel Bogotá Victoria Regia, Marriott Medellín, Sofitel Legend Santa Clara.\nTambién disponible con hoteles Turista Superior (Best Western Plus 93 Park, Dix Hotel, Holiday Inn Express Bocagrande): desde 965 USD por persona en doble.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nImpuestos en Colombia (IVA de hotel): hoy los turistas extranjeros no residentes están exentos del IVA del 19 % en hoteles, siempre que su sello migratorio de entrada sea el correcto. Si Colombia elimina esa exención, el IVA lo pagas directamente en el hotel, aun con la reserva ya confirmada.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
     "visaInfo": "Los mexicanos no necesitan visa para viajar a Colombia como turistas. Se requiere pasaporte vigente y registrar el formulario Check-MIG de Migración Colombia en línea antes del vuelo. Verifica los requisitos vigentes antes de viajar.",
     "whatToBring": "",
     "difficulty": "facil",
@@ -118,10 +118,12 @@
       "childAgeMax": 11
      }
     ],
-    "minNoticeHours": 240,
+    "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [],
+     "note": "Tours y traslados: sin cargo cancelando con 72 h o más de anticipación; con menos, sin reembolso. Hoteles: según la política de cada hotel, que te enviamos por escrito con la cotización, antes de pagar. Si no te presentas, no hay reembolso.",
+     "noteEn": "Tours and transfers: free cancellation with 72 h or more notice; with less notice, no refund. Hotels: according to each hotel's policy, which we send you in writing with your quote, before you pay. No-shows are not refunded."
     },
     "meetingPoints": [
      {
@@ -223,7 +225,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "vuelos-nacionales",
@@ -290,7 +298,7 @@
      "Tour por la isla de San Andrés con bebidas y snack"
     ],
     "descriptionEs": "Circuito por Colombia con salidas diarias y servicios compartidos. 9 días que unen la historia de Bogotá y Cartagena con el mar de siete colores de San Andrés, Johnny Cay y el Acuario. Incluye traslados, alojamiento con el plan de comidas de la categoría que elijas y las excursiones del itinerario con guía profesional en español. Eliges entre 3 categorías de hotel (de Turista Superior a Superior); el precio cambia según la categoría y la fecha de viaje. Los vuelos internos entre ciudades no están incluidos; te ayudamos a cotizarlos.",
-    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 14 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista Superior 2067 USD · Turista 1764 USD · Superior 3567 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 2153 USD en Turista Superior.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista Superior: Bogotá Plaza, Capilla del Mar, Sunrise (San Andrés) | Turista: Andes Plaza, Cartagena Plaza, Sol Caribe San Andrés | Superior: DoubleTree by Hilton Parque 93, Casa Don Luis by Faranda Boutique, Grand Sirenis San Andrés.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
+    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 14 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista Superior 2067 USD · Turista 1764 USD · Superior 3567 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 2153 USD en Turista Superior.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista Superior: Bogotá Plaza, Capilla del Mar, Sunrise (San Andrés) | Turista: Andes Plaza, Cartagena Plaza, Sol Caribe San Andrés | Superior: DoubleTree by Hilton Parque 93, Casa Don Luis by Faranda Boutique, Grand Sirenis San Andrés.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nImpuestos en Colombia (IVA de hotel): hoy los turistas extranjeros no residentes están exentos del IVA del 19 % en hoteles, siempre que su sello migratorio de entrada sea el correcto. Si Colombia elimina esa exención, el IVA lo pagas directamente en el hotel, aun con la reserva ya confirmada.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
     "visaInfo": "Los mexicanos no necesitan visa para viajar a Colombia como turistas. Se requiere pasaporte vigente y registrar el formulario Check-MIG de Migración Colombia en línea antes del vuelo. Verifica los requisitos vigentes antes de viajar.",
     "whatToBring": "",
     "difficulty": "facil",
@@ -343,10 +351,12 @@
       "childAgeMax": 11
      }
     ],
-    "minNoticeHours": 240,
+    "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [],
+     "note": "Tours y traslados: sin cargo cancelando con 72 h o más de anticipación; con menos, sin reembolso. Hoteles: según la política de cada hotel, que te enviamos por escrito con la cotización, antes de pagar. Si no te presentas, no hay reembolso.",
+     "noteEn": "Tours and transfers: free cancellation with 72 h or more notice; with less notice, no refund. Hotels: according to each hotel's policy, which we send you in writing with your quote, before you pay. No-shows are not refunded."
     },
     "meetingPoints": [
      {
@@ -453,7 +463,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "vuelos-nacionales",
@@ -520,7 +536,7 @@
      "Castillo de San Felipe y ciudad amurallada de Cartagena"
     ],
     "descriptionEs": "Circuito por Colombia con salidas diarias y servicios compartidos. 8 días entre la capital, el Paisaje Cultural Cafetero con el Valle de Cocora y Salento, y la Cartagena colonial. Incluye traslados, alojamiento con el plan de comidas de la categoría que elijas y las excursiones del itinerario con guía profesional en español. Eliges entre 4 categorías de hotel (de Turista a Superior); el precio cambia según la categoría y la fecha de viaje. Los vuelos internos entre ciudades no están incluidos; te ayudamos a cotizarlos.",
-    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 19 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1215 USD · Primera 1557 USD · Turista Superior 1737 USD · Superior 2493 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1479 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, Finca Hotel Los Girasoles (Eje Cafetero), Cartagena Plaza | Primera: Bogotá Plaza, Hotel Campestre Café-Café, Capilla del Mar | Turista Superior: Best Western Plus 93 Park, Hacienda Combia, Dann Cartagena | Superior: DoubleTree by Hilton Parque 93, Hotel Campestre Las Camelias, Estelar Cartagena de Indias.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nEje Cafetero: si llegas o sales por un aeropuerto distinto al de la ciudad donde te hospedas, el traslado lleva un cargo extra.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
+    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 19 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1215 USD · Primera 1557 USD · Turista Superior 1737 USD · Superior 2493 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1479 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, Finca Hotel Los Girasoles (Eje Cafetero), Cartagena Plaza | Primera: Bogotá Plaza, Hotel Campestre Café-Café, Capilla del Mar | Turista Superior: Best Western Plus 93 Park, Hacienda Combia, Dann Cartagena | Superior: DoubleTree by Hilton Parque 93, Hotel Campestre Las Camelias, Estelar Cartagena de Indias.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nEje Cafetero: si llegas o sales por un aeropuerto distinto al de la ciudad donde te hospedas, el traslado lleva un cargo extra.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nImpuestos en Colombia (IVA de hotel): hoy los turistas extranjeros no residentes están exentos del IVA del 19 % en hoteles, siempre que su sello migratorio de entrada sea el correcto. Si Colombia elimina esa exención, el IVA lo pagas directamente en el hotel, aun con la reserva ya confirmada.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
     "visaInfo": "Los mexicanos no necesitan visa para viajar a Colombia como turistas. Se requiere pasaporte vigente y registrar el formulario Check-MIG de Migración Colombia en línea antes del vuelo. Verifica los requisitos vigentes antes de viajar.",
     "whatToBring": "",
     "difficulty": "facil",
@@ -584,10 +600,12 @@
       "childAgeMax": 11
      }
     ],
-    "minNoticeHours": 240,
+    "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [],
+     "note": "Tours y traslados: sin cargo cancelando con 72 h o más de anticipación; con menos, sin reembolso. Hoteles: según la política de cada hotel, que te enviamos por escrito con la cotización, antes de pagar. Si no te presentas, no hay reembolso.",
+     "noteEn": "Tours and transfers: free cancellation with 72 h or more notice; with less notice, no refund. Hotels: according to each hotel's policy, which we send you in writing with your quote, before you pay. No-shows are not refunded."
     },
     "meetingPoints": [
      {
@@ -689,7 +707,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "eje-aeropuerto",
@@ -771,7 +795,7 @@
      "Traslados por carretera entre las tres ciudades"
     ],
     "descriptionEs": "Circuito por Colombia con salidas diarias y servicios compartidos. 8 días por el Caribe colombiano: Cartagena, Barranquilla y su Carnaval, y Santa Marta con un día en el Parque Tayrona. Incluye traslados, alojamiento con el plan de comidas de la categoría que elijas y las excursiones del itinerario con guía profesional en español. Eliges entre 4 categorías de hotel (de Turista a Superior); el precio cambia según la categoría y la fecha de viaje.",
-    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 20 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1391 USD · Primera 1541 USD · Turista Superior 1872 USD · Superior 2814 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1640 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Cartagena Plaza, Atrium Plaza (Barranquilla), Blu Hotel by Tamaca (Santa Marta) | Primera: Capilla del Mar, Dorado Plaza Alto Prado (Barranquilla), Hilton Garden Inn Santa Marta | Turista Superior: Dann Cartagena, BH Barranquilla, Estelar Santamar | Superior: Casa Don Luis by Faranda Boutique, Dann Carlton Barranquilla, Marriott Playa Dormida.\nParque Tayrona: sujeto al clima y a los cierres que fija Parques Nacionales; en fechas de cierre se sustituye por un paseo en velero al atardecer en Santa Marta.\nLos traslados por carretera compartidos entre ciudades no operan el 24, 25 y 31 de diciembre ni el 1 de enero.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
+    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 20 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1391 USD · Primera 1541 USD · Turista Superior 1872 USD · Superior 2814 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1640 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Cartagena Plaza, Atrium Plaza (Barranquilla), Blu Hotel by Tamaca (Santa Marta) | Primera: Capilla del Mar, Dorado Plaza Alto Prado (Barranquilla), Hilton Garden Inn Santa Marta | Turista Superior: Dann Cartagena, BH Barranquilla, Estelar Santamar | Superior: Casa Don Luis by Faranda Boutique, Dann Carlton Barranquilla, Marriott Playa Dormida.\nParque Tayrona: sujeto al clima y a los cierres que fija Parques Nacionales; en fechas de cierre se sustituye por un paseo en velero al atardecer en Santa Marta.\nLos traslados por carretera compartidos entre ciudades no operan el 24, 25 y 31 de diciembre ni el 1 de enero.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nImpuestos en Colombia (IVA de hotel): hoy los turistas extranjeros no residentes están exentos del IVA del 19 % en hoteles, siempre que su sello migratorio de entrada sea el correcto. Si Colombia elimina esa exención, el IVA lo pagas directamente en el hotel, aun con la reserva ya confirmada.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
     "visaInfo": "Los mexicanos no necesitan visa para viajar a Colombia como turistas. Se requiere pasaporte vigente y registrar el formulario Check-MIG de Migración Colombia en línea antes del vuelo. Verifica los requisitos vigentes antes de viajar.",
     "whatToBring": "",
     "difficulty": "moderada",
@@ -835,10 +859,12 @@
       "childAgeMax": 11
      }
     ],
-    "minNoticeHours": 240,
+    "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [],
+     "note": "Tours y traslados: sin cargo cancelando con 72 h o más de anticipación; con menos, sin reembolso. Hoteles: según la política de cada hotel, que te enviamos por escrito con la cotización, antes de pagar. Si no te presentas, no hay reembolso.",
+     "noteEn": "Tours and transfers: free cancellation with 72 h or more notice; with less notice, no refund. Hotels: according to each hotel's policy, which we send you in writing with your quote, before you pay. No-shows are not refunded."
     },
     "meetingPoints": [
      {
@@ -933,7 +959,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "vuelos-nacionales",
@@ -1000,7 +1032,7 @@
      "Parque Tayrona: Cabo San Juan o Playa Cristal"
     ],
     "descriptionEs": "Circuito por Colombia con salidas diarias y servicios compartidos. 10 días de los Andes al Caribe: Bogotá, Medellín, Cartagena y Santa Marta con un día en el Parque Tayrona. Incluye traslados, alojamiento con el plan de comidas de la categoría que elijas y las excursiones del itinerario con guía profesional en español. Eliges entre 4 categorías de hotel (de Turista a Superior); el precio cambia según la categoría y la fecha de viaje. Los vuelos internos entre ciudades no están incluidos; te ayudamos a cotizarlos.",
-    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 20 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1725 USD · Primera 2076 USD · Turista Superior 2184 USD · Superior 2980 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1917 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, First Class, Cartagena Plaza, Blu Hotel by Tamaca | Primera: Bogotá Plaza, Diez Hotel Categoría Colombia, Capilla del Mar, Hilton Garden Inn Santa Marta | Turista Superior: Best Western Plus 93 Park, Dix Hotel, Holiday Inn Express Bocagrande, Estelar Santamar | Superior: DoubleTree by Hilton Parque 93, Novotel Medellín El Tesoro, Estelar Cartagena de Indias, Marriott Playa Dormida.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nParque Tayrona: sujeto al clima y a los cierres que fija Parques Nacionales; en fechas de cierre se sustituye por un paseo en velero al atardecer en Santa Marta.\nLos traslados por carretera compartidos entre ciudades no operan el 24, 25 y 31 de diciembre ni el 1 de enero.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
+    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 20 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1725 USD · Primera 2076 USD · Turista Superior 2184 USD · Superior 2980 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1917 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, First Class, Cartagena Plaza, Blu Hotel by Tamaca | Primera: Bogotá Plaza, Diez Hotel Categoría Colombia, Capilla del Mar, Hilton Garden Inn Santa Marta | Turista Superior: Best Western Plus 93 Park, Dix Hotel, Holiday Inn Express Bocagrande, Estelar Santamar | Superior: DoubleTree by Hilton Parque 93, Novotel Medellín El Tesoro, Estelar Cartagena de Indias, Marriott Playa Dormida.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nParque Tayrona: sujeto al clima y a los cierres que fija Parques Nacionales; en fechas de cierre se sustituye por un paseo en velero al atardecer en Santa Marta.\nLos traslados por carretera compartidos entre ciudades no operan el 24, 25 y 31 de diciembre ni el 1 de enero.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nImpuestos en Colombia (IVA de hotel): hoy los turistas extranjeros no residentes están exentos del IVA del 19 % en hoteles, siempre que su sello migratorio de entrada sea el correcto. Si Colombia elimina esa exención, el IVA lo pagas directamente en el hotel, aun con la reserva ya confirmada.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
     "visaInfo": "Los mexicanos no necesitan visa para viajar a Colombia como turistas. Se requiere pasaporte vigente y registrar el formulario Check-MIG de Migración Colombia en línea antes del vuelo. Verifica los requisitos vigentes antes de viajar.",
     "whatToBring": "",
     "difficulty": "moderada",
@@ -1065,10 +1097,12 @@
       "childAgeMax": 11
      }
     ],
-    "minNoticeHours": 240,
+    "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [],
+     "note": "Tours y traslados: sin cargo cancelando con 72 h o más de anticipación; con menos, sin reembolso. Hoteles: según la política de cada hotel, que te enviamos por escrito con la cotización, antes de pagar. Si no te presentas, no hay reembolso.",
+     "noteEn": "Tours and transfers: free cancellation with 72 h or more notice; with less notice, no refund. Hotels: according to each hotel's policy, which we send you in writing with your quote, before you pay. No-shows are not refunded."
     },
     "meetingPoints": [
      {
@@ -1180,7 +1214,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "vuelos-nacionales",
@@ -1247,7 +1287,7 @@
      "Traslado por carretera de Cartagena al Tayrona"
     ],
     "descriptionEs": "Circuito por Colombia con salidas diarias y servicios compartidos. 8 días: Bogotá, la Cartagena colonial y dos noches de naturaleza y playa junto al Parque Nacional Tayrona. Incluye traslados, alojamiento con el plan de comidas de la categoría que elijas y las excursiones del itinerario con guía profesional en español. Eliges entre 4 categorías de hotel (de Turista a Superior); el precio cambia según la categoría y la fecha de viaje. Los vuelos internos entre ciudades no están incluidos; te ayudamos a cotizarlos.",
-    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 15 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1587 USD · Turista Superior 2169 USD · Primera 2234 USD · Superior 2540 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 2066 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, Cartagena Plaza, Masaya Tayrona | Turista Superior: Best Western Plus 93 Park, Holiday Inn Express Bocagrande, Cayena Beach by Masaya | Primera: Bogotá Plaza, Capilla del Mar, Casa Tayrona Los Naranjos | Superior: DoubleTree by Hilton Parque 93, Estelar Cartagena de Indias, Watapuy Experience.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nParque Tayrona: sujeto al clima y a los cierres que fija Parques Nacionales; en fechas de cierre se sustituye por un paseo en velero al atardecer en Santa Marta.\nLos traslados por carretera compartidos entre ciudades no operan el 24, 25 y 31 de diciembre ni el 1 de enero.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
+    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 15 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1587 USD · Turista Superior 2169 USD · Primera 2234 USD · Superior 2540 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 2066 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, Cartagena Plaza, Masaya Tayrona | Turista Superior: Best Western Plus 93 Park, Holiday Inn Express Bocagrande, Cayena Beach by Masaya | Primera: Bogotá Plaza, Capilla del Mar, Casa Tayrona Los Naranjos | Superior: DoubleTree by Hilton Parque 93, Estelar Cartagena de Indias, Watapuy Experience.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nParque Tayrona: sujeto al clima y a los cierres que fija Parques Nacionales; en fechas de cierre se sustituye por un paseo en velero al atardecer en Santa Marta.\nLos traslados por carretera compartidos entre ciudades no operan el 24, 25 y 31 de diciembre ni el 1 de enero.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nImpuestos en Colombia (IVA de hotel): hoy los turistas extranjeros no residentes están exentos del IVA del 19 % en hoteles, siempre que su sello migratorio de entrada sea el correcto. Si Colombia elimina esa exención, el IVA lo pagas directamente en el hotel, aun con la reserva ya confirmada.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
     "visaInfo": "Los mexicanos no necesitan visa para viajar a Colombia como turistas. Se requiere pasaporte vigente y registrar el formulario Check-MIG de Migración Colombia en línea antes del vuelo. Verifica los requisitos vigentes antes de viajar.",
     "whatToBring": "",
     "difficulty": "facil",
@@ -1310,10 +1350,12 @@
       "childAgeMax": 11
      }
     ],
-    "minNoticeHours": 240,
+    "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [],
+     "note": "Tours y traslados: sin cargo cancelando con 72 h o más de anticipación; con menos, sin reembolso. Hoteles: según la política de cada hotel, que te enviamos por escrito con la cotización, antes de pagar. Si no te presentas, no hay reembolso.",
+     "noteEn": "Tours and transfers: free cancellation with 72 h or more notice; with less notice, no refund. Hotels: according to each hotel's policy, which we send you in writing with your quote, before you pay. No-shows are not refunded."
     },
     "meetingPoints": [
      {
@@ -1416,7 +1458,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "vuelos-nacionales",
@@ -1483,7 +1531,7 @@
      "Hoteles de isla según categoría: Tierra Bomba, Barú o Islas del Rosario"
     ],
     "descriptionEs": "Circuito por Colombia con salidas diarias y servicios compartidos. 9 días: Bogotá, Cartagena y dos noches en una isla del Caribe frente a Cartagena, en Tierra Bomba, Barú o Islas del Rosario. Incluye traslados, alojamiento con el plan de comidas de la categoría que elijas y las excursiones del itinerario con guía profesional en español. Eliges entre 4 categorías de hotel (de Turista a Lujo); el precio cambia según la categoría y la fecha de viaje. Los vuelos internos entre ciudades no están incluidos; te ayudamos a cotizarlos.",
-    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 30 de noviembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1556 USD · Primera 2436 USD · Superior 2531 USD · Lujo 4713 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1655 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, Cartagena Plaza, Palmarito Beach (Tierra Bomba) | Primera: Bogotá Plaza, Capilla del Mar, Isla del Encanto (Barú) | Superior: DoubleTree by Hilton Parque 93, Estelar Cartagena de Indias, San Pedro de Majagua (Islas del Rosario) | Lujo: Sofitel Bogotá Victoria Regia, Sofitel Legend Santa Clara, Sofitel Barú Calablanca.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
+    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 30 de noviembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1556 USD · Primera 2436 USD · Superior 2531 USD · Lujo 4713 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1655 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, Cartagena Plaza, Palmarito Beach (Tierra Bomba) | Primera: Bogotá Plaza, Capilla del Mar, Isla del Encanto (Barú) | Superior: DoubleTree by Hilton Parque 93, Estelar Cartagena de Indias, San Pedro de Majagua (Islas del Rosario) | Lujo: Sofitel Bogotá Victoria Regia, Sofitel Legend Santa Clara, Sofitel Barú Calablanca.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nImpuestos en Colombia (IVA de hotel): hoy los turistas extranjeros no residentes están exentos del IVA del 19 % en hoteles, siempre que su sello migratorio de entrada sea el correcto. Si Colombia elimina esa exención, el IVA lo pagas directamente en el hotel, aun con la reserva ya confirmada.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
     "visaInfo": "Los mexicanos no necesitan visa para viajar a Colombia como turistas. Se requiere pasaporte vigente y registrar el formulario Check-MIG de Migración Colombia en línea antes del vuelo. Verifica los requisitos vigentes antes de viajar.",
     "whatToBring": "",
     "difficulty": "facil",
@@ -1546,10 +1594,12 @@
       "childAgeMax": 11
      }
     ],
-    "minNoticeHours": 240,
+    "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [],
+     "note": "Tours y traslados: sin cargo cancelando con 72 h o más de anticipación; con menos, sin reembolso. Hoteles: según la política de cada hotel, que te enviamos por escrito con la cotización, antes de pagar. Si no te presentas, no hay reembolso.",
+     "noteEn": "Tours and transfers: free cancellation with 72 h or more notice; with less notice, no refund. Hotels: according to each hotel's policy, which we send you in writing with your quote, before you pay. No-shows are not refunded."
     },
     "meetingPoints": [
      {
@@ -1656,7 +1706,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "vuelos-nacionales",
@@ -1728,7 +1784,7 @@
      "Castillo de San Felipe y ciudad amurallada de Cartagena"
     ],
     "descriptionEs": "Circuito por Colombia con salidas diarias y servicios compartidos. 10 días por cuatro regiones: Bogotá, el Eje Cafetero con Cocora y Salento, Medellín y la Cartagena amurallada. Incluye traslados, alojamiento con el plan de comidas de la categoría que elijas y las excursiones del itinerario con guía profesional en español. Eliges entre 4 categorías de hotel (de Turista a Superior); el precio cambia según la categoría y la fecha de viaje. Los vuelos internos entre ciudades no están incluidos; te ayudamos a cotizarlos.",
-    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 19 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1590 USD · Primera 2060 USD · Turista Superior 2132 USD · Superior 3129 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1934 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, Finca Hotel Los Girasoles, Dix Hotel, Cartagena Plaza | Primera: Bogotá Plaza, Hotel Campestre Café-Café, Diez Hotel Categoría Colombia, Capilla del Mar | Turista Superior: Best Western Plus 93 Park, Hacienda Combia, First Class, Dann Cartagena | Superior: DoubleTree by Hilton Parque 93, Las Camelias, Novotel Medellín El Tesoro, Estelar Cartagena de Indias.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nEje Cafetero: si llegas o sales por un aeropuerto distinto al de la ciudad donde te hospedas, el traslado lleva un cargo extra.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
+    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 19 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1590 USD · Primera 2060 USD · Turista Superior 2132 USD · Superior 3129 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1934 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, Finca Hotel Los Girasoles, Dix Hotel, Cartagena Plaza | Primera: Bogotá Plaza, Hotel Campestre Café-Café, Diez Hotel Categoría Colombia, Capilla del Mar | Turista Superior: Best Western Plus 93 Park, Hacienda Combia, First Class, Dann Cartagena | Superior: DoubleTree by Hilton Parque 93, Las Camelias, Novotel Medellín El Tesoro, Estelar Cartagena de Indias.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nEje Cafetero: si llegas o sales por un aeropuerto distinto al de la ciudad donde te hospedas, el traslado lleva un cargo extra.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nImpuestos en Colombia (IVA de hotel): hoy los turistas extranjeros no residentes están exentos del IVA del 19 % en hoteles, siempre que su sello migratorio de entrada sea el correcto. Si Colombia elimina esa exención, el IVA lo pagas directamente en el hotel, aun con la reserva ya confirmada.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
     "visaInfo": "Los mexicanos no necesitan visa para viajar a Colombia como turistas. Se requiere pasaporte vigente y registrar el formulario Check-MIG de Migración Colombia en línea antes del vuelo. Verifica los requisitos vigentes antes de viajar.",
     "whatToBring": "",
     "difficulty": "facil",
@@ -1793,10 +1849,12 @@
       "childAgeMax": 11
      }
     ],
-    "minNoticeHours": 240,
+    "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [],
+     "note": "Tours y traslados: sin cargo cancelando con 72 h o más de anticipación; con menos, sin reembolso. Hoteles: según la política de cada hotel, que te enviamos por escrito con la cotización, antes de pagar. Si no te presentas, no hay reembolso.",
+     "noteEn": "Tours and transfers: free cancellation with 72 h or more notice; with less notice, no refund. Hotels: according to each hotel's policy, which we send you in writing with your quote, before you pay. No-shows are not refunded."
     },
     "meetingPoints": [
      {
@@ -1906,7 +1964,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "eje-aeropuerto",
@@ -1993,7 +2057,7 @@
      "Castillo de San Felipe y ciudad amurallada de Cartagena"
     ],
     "descriptionEs": "Circuito por Colombia con salidas diarias y servicios compartidos. 9 días: Medellín, tres noches en el Paisaje Cultural Cafetero con Cocora y Salento, y la Cartagena colonial. Incluye traslados, alojamiento con el plan de comidas de la categoría que elijas y las excursiones del itinerario con guía profesional en español. Eliges entre 4 categorías de hotel (de Turista a Superior); el precio cambia según la categoría y la fecha de viaje. Los vuelos internos entre ciudades no están incluidos; te ayudamos a cotizarlos.",
-    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 20 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1384 USD · Turista Superior 1814 USD · Primera 1779 USD · Superior 3020 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1682 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Dix Hotel, Finca Hotel Los Girasoles, Cartagena Plaza | Turista Superior: First Class, Hacienda Combia, Dann Cartagena | Primera: Diez Hotel Categoría Colombia, Hotel Campestre Café-Café, Capilla del Mar | Superior: Novotel Medellín El Tesoro, Las Camelias, Estelar Cartagena de Indias.\nEje Cafetero: si llegas o sales por un aeropuerto distinto al de la ciudad donde te hospedas, el traslado lleva un cargo extra.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
+    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 20 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 1384 USD · Turista Superior 1814 USD · Primera 1779 USD · Superior 3020 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 1682 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Dix Hotel, Finca Hotel Los Girasoles, Cartagena Plaza | Turista Superior: First Class, Hacienda Combia, Dann Cartagena | Primera: Diez Hotel Categoría Colombia, Hotel Campestre Café-Café, Capilla del Mar | Superior: Novotel Medellín El Tesoro, Las Camelias, Estelar Cartagena de Indias.\nEje Cafetero: si llegas o sales por un aeropuerto distinto al de la ciudad donde te hospedas, el traslado lleva un cargo extra.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nImpuestos en Colombia (IVA de hotel): hoy los turistas extranjeros no residentes están exentos del IVA del 19 % en hoteles, siempre que su sello migratorio de entrada sea el correcto. Si Colombia elimina esa exención, el IVA lo pagas directamente en el hotel, aun con la reserva ya confirmada.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
     "visaInfo": "Los mexicanos no necesitan visa para viajar a Colombia como turistas. Se requiere pasaporte vigente y registrar el formulario Check-MIG de Migración Colombia en línea antes del vuelo. Verifica los requisitos vigentes antes de viajar.",
     "whatToBring": "",
     "difficulty": "facil",
@@ -2057,10 +2121,12 @@
       "childAgeMax": 11
      }
     ],
-    "minNoticeHours": 240,
+    "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [],
+     "note": "Tours y traslados: sin cargo cancelando con 72 h o más de anticipación; con menos, sin reembolso. Hoteles: según la política de cada hotel, que te enviamos por escrito con la cotización, antes de pagar. Si no te presentas, no hay reembolso.",
+     "noteEn": "Tours and transfers: free cancellation with 72 h or more notice; with less notice, no refund. Hotels: according to each hotel's policy, which we send you in writing with your quote, before you pay. No-shows are not refunded."
     },
     "meetingPoints": [
      {
@@ -2156,7 +2222,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "eje-aeropuerto",
@@ -2249,7 +2321,7 @@
      "Dos noches junto al Parque Tayrona"
     ],
     "descriptionEs": "Circuito por Colombia con salidas diarias y servicios compartidos. 14 días para recorrer Colombia completa: Bogotá, Eje Cafetero, Medellín, Cartagena, una isla del Caribe, Santa Marta y el Tayrona. Incluye traslados, alojamiento con el plan de comidas de la categoría que elijas y las excursiones del itinerario con guía profesional en español. Eliges entre 4 categorías de hotel (de Turista a Superior); el precio cambia según la categoría y la fecha de viaje. Los vuelos internos entre ciudades no están incluidos; te ayudamos a cotizarlos.",
-    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 20 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 3399 USD · Turista Superior 4361 USD · Primera 4816 USD · Superior 5433 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 4503 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, Los Girasoles, Dix Hotel, Cartagena Plaza, Palmarito Beach, Masaya Tayrona | Turista Superior: Best Western Plus 93 Park, Hacienda Combia, First Class, Dann Cartagena, Cocoliso, Cayena Beach | Primera: Bogotá Plaza, Café-Café, Diez Hotel, Capilla del Mar, Isla del Encanto, Casa Tayrona Los Naranjos | Superior: DoubleTree Parque 93, Las Camelias, Novotel El Tesoro, Estelar Cartagena, San Pedro de Majagua, Watapuy.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nEje Cafetero: si llegas o sales por un aeropuerto distinto al de la ciudad donde te hospedas, el traslado lleva un cargo extra.\nParque Tayrona: sujeto al clima y a los cierres que fija Parques Nacionales; en fechas de cierre se sustituye por un paseo en velero al atardecer en Santa Marta.\nLos traslados por carretera compartidos entre ciudades no operan el 24, 25 y 31 de diciembre ni el 1 de enero.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
+    "importantInfo": "Salidas diarias. Antes de cobrar confirmamos disponibilidad en destino: puede haber cierres de venta por alta ocupación.\nPrecios para viajar en 2027 y comprar hasta el 15 de diciembre de 2026 (vigentes hasta el 20 de diciembre de 2027, según hotel). No aplican para grupos, ferias ni eventos de ciudad; en temporada alta, Semana Santa y fechas especiales la tarifa cambia y se cotiza.\nHabitación sencilla, por persona, desde: Turista 3399 USD · Turista Superior 4361 USD · Primera 4816 USD · Superior 5433 USD.\nSi viajas solo (1 pasajero) la tarifa es otra: desde 4503 USD en Turista.\nNiños compartiendo habitación con sus padres: tarifa especial; la edad máxima depende del hotel. A consultar.\nHoteles previstos o similares — Turista: Andes Plaza, Los Girasoles, Dix Hotel, Cartagena Plaza, Palmarito Beach, Masaya Tayrona | Turista Superior: Best Western Plus 93 Park, Hacienda Combia, First Class, Dann Cartagena, Cocoliso, Cayena Beach | Primera: Bogotá Plaza, Café-Café, Diez Hotel, Capilla del Mar, Isla del Encanto, Casa Tayrona Los Naranjos | Superior: DoubleTree Parque 93, Las Camelias, Novotel El Tesoro, Estelar Cartagena, San Pedro de Majagua, Watapuy.\nBogotá: el Museo del Oro cierra los lunes y el Museo Botero los martes (ese día se visita un solo museo). Domingos y festivos el ascenso a Monserrate lleva un suplemento de fila rápida.\nEje Cafetero: si llegas o sales por un aeropuerto distinto al de la ciudad donde te hospedas, el traslado lleva un cargo extra.\nParque Tayrona: sujeto al clima y a los cierres que fija Parques Nacionales; en fechas de cierre se sustituye por un paseo en velero al atardecer en Santa Marta.\nLos traslados por carretera compartidos entre ciudades no operan el 24, 25 y 31 de diciembre ni el 1 de enero.\nTraslados de aeropuerto con recargo de 20% si el vuelo llega entre 19:00 y 06:00 o sale entre 21:00 y 09:00, y los días 24, 25 y 31 de diciembre y 1 de enero. En llegadas se espera máximo 1 hora.\nImpuestos en Colombia (IVA de hotel): hoy los turistas extranjeros no residentes están exentos del IVA del 19 % en hoteles, siempre que su sello migratorio de entrada sea el correcto. Si Colombia elimina esa exención, el IVA lo pagas directamente en el hotel, aun con la reserva ya confirmada.\nAplican los términos y condiciones de operación del prestador en destino (cambios, cancelaciones y no presentación); te los enviamos junto con la cotización, antes de cualquier pago.",
     "visaInfo": "Los mexicanos no necesitan visa para viajar a Colombia como turistas. Se requiere pasaporte vigente y registrar el formulario Check-MIG de Migración Colombia en línea antes del vuelo. Verifica los requisitos vigentes antes de viajar.",
     "whatToBring": "",
     "difficulty": "facil",
@@ -2318,10 +2390,12 @@
       "childAgeMax": 11
      }
     ],
-    "minNoticeHours": 240,
+    "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [],
+     "note": "Tours y traslados: sin cargo cancelando con 72 h o más de anticipación; con menos, sin reembolso. Hoteles: según la política de cada hotel, que te enviamos por escrito con la cotización, antes de pagar. Si no te presentas, no hay reembolso.",
+     "noteEn": "Tours and transfers: free cancellation with 72 h or more notice; with less notice, no refund. Hotels: according to each hotel's policy, which we send you in writing with your quote, before you pay. No-shows are not refunded."
     },
     "meetingPoints": [
      {
@@ -2404,6 +2478,7 @@
     ],
     "excludes": [
      "Vuelos internacionales y vuelos nacionales entre ciudades",
+     "Impuestos de muelle",
      "Tours opcionales",
      "Seguro hotelero (voluntario)",
      "IVA del hospedaje (los extranjeros no residentes en Colombia están exentos)",
@@ -2449,7 +2524,13 @@
       "perPerson": true,
       "required": true,
       "quote": true,
-      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero"
+      "condition": "Vuelos que llegan entre 19:00 y 06:00 o salen entre 21:00 y 09:00, y el 24, 25 y 31 de diciembre y el 1 de enero",
+      "appliesOn": [
+       "12-24",
+       "12-25",
+       "12-31",
+       "01-01"
+      ]
      },
      {
       "id": "eje-aeropuerto",

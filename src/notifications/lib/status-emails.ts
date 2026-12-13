@@ -45,7 +45,25 @@ export interface StatusEmailData {
   paid?: boolean;
   /** REQ-811: en una cancelación pagada, si toca reembolso (≥ 24 h antes) o no; null = no se sabe, no se afirma. */
   refund?: "full" | "none" | null;
+  /** REQ-11361: la cancelación la hizo el organizador (FREETOUR la marcó cancelada), no el cliente. */
+  byOrganizer?: boolean;
 }
+
+// REQ-11361: cancelación hecha por el organizador (aviso obligatorio en Modo 2, cumplimiento-freetour A3; D3: reembolso automático).
+const ORGANIZER_CANCEL = {
+  es: {
+    subject: (t: string) => `El organizador canceló tu tour – ${t}`,
+    hero: "El organizador canceló tu tour",
+    intro: (n: string) => `Hola ${n}: el organizador canceló este tour y tu reserva quedó cancelada. No tienes que hacer nada más.`,
+    paid: "Como el tour era de pago, el reembolso de lo que pagaste es automático; puede tardar unos días en verse según tu banco.",
+  },
+  en: {
+    subject: (t: string) => `The organizer canceled your tour – ${t}`,
+    hero: "The organizer canceled your tour",
+    intro: (n: string) => `Hi ${n}, the organizer canceled this tour and your booking is canceled. There's nothing else you need to do.`,
+    paid: "Since it was a paid tour, the refund of what you paid is automatic; it may take a few days to show up, depending on your bank.",
+  },
+};
 
 // REQ-811 (D3): qué pasa con lo pagado. Rechazo = reembolso automático (términos §12; soporte, 4 nov 2026).
 const PAID_COPY = {
@@ -172,7 +190,8 @@ const STATUS_COLOR: Record<StatusKind, { dot: string; text: string }> = {
 // REQ-079: correos de cancelación y rechazo de Modo 2.
 export function buildStatusEmail(d: StatusEmailData) {
   const t = T[d.lang];
-  const k = t[d.kind];
+  const org = d.kind === "canceled" && d.byOrganizer ? ORGANIZER_CANCEL[d.lang] : null; // REQ-11361
+  const k = org ? { ...t[d.kind], subject: org.subject, hero: org.hero, intro: org.intro } : t[d.kind];
   const { N9, N8, LINE, DIM } = UI;
   const { eyebrow, h2, ghost, primary, passCell, status } = kit();
   const { when, people, tourLang } = describeBooking(d.lang, d);
@@ -188,7 +207,7 @@ export function buildStatusEmail(d: StatusEmailData) {
   // REQ-811
   const pc = PAID_COPY[d.lang];
   const intro = d.paid && d.kind === "rejected" ? pc.rejected(d.firstName) : k.intro(d.firstName);
-  const refundLine = d.paid && d.kind === "canceled" && d.refund ? pc[d.refund] : null;
+  const refundLine = org ? (d.paid ? org.paid : null) : d.paid && d.kind === "canceled" && d.refund ? pc[d.refund] : null; // REQ-11361
   const color = STATUS_COLOR[d.kind];
   const dim = !isActive ? "opacity:0.75;" : "";
   const cross = d.kind === "modified" ? d.crossSell ?? null : null; // REQ-262
