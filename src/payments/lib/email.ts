@@ -3,6 +3,7 @@ import { esc, kit, renderShell, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { kindLabel, type PaymentKind } from "./checkout";
 import { CONTRATO_PROFECO_PATH, credenciales } from "@/legal/lib/credenciales";
+import { bloqueAlternativas, sinCobro, type AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 
 export interface PayMailInput {
   ref: string; tripTitle: string; firstName: string; kind: PaymentKind; centavos: number; logoUrl: string;
@@ -139,19 +140,21 @@ export function buildHeldTeamEmail(i: PayMailInput, adminUrl: string) {
   return { subject, html, text };
 }
 
-// REQ-3483
-export function buildReleasedCustomerEmail(i: PayMailInput) {
+// REQ-3483 · REQ-11360: «no se te cobró», calendario de la misma ficha y 2-3 alternativas de la misma ciudad (si hay).
+export function buildReleasedCustomerEmail(i: PayMailInput, alt?: AlternativasCorreo | null) {
   const subject = `Travel Puzzle / Liberamos tu tarjeta · ${i.ref}`;
   const lead = `Hola ${i.firstName}, no pudimos confirmar tu viaje y liberamos la retención de ${formatMXN(i.centavos)} en tu tarjeta, sin cargo. Tu banco puede tardar unos días en mostrarlo.`;
-  const note = "Si quieres, tu asesor te propone otra fecha u otra opción. Escríbenos cuando quieras.";
+  const b = bloqueAlternativas(alt, "es");
+  const note = `${sinCobro("es")} ${b.text.length ? "Puedes elegir otra fecha del mismo tour u otra opción en la misma ciudad aquí abajo; si prefieres, escríbenos y te ayudamos." : "Si quieres, escríbenos y te ayudamos a elegir otra fecha u otra opción."}`;
   const s = summary({ ...i, kind: "total" });
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Tu tarjeta quedó libre</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
 ${s.html}
-<p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(note)}</p>
+<p style="font-size:13px;color:${UI.N9};margin:12px 0 0">${esc(note)}</p>
+${b.html}
 </td></tr>`;
-  const text = [subject, "", lead, "", ...s.text, "", note].join("\n");
+  const text = [subject, "", lead, "", ...s.text, "", note, ...(b.text.length ? ["", ...b.text] : [])].join("\n");
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 

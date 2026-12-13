@@ -18,6 +18,8 @@ export interface TicketMailInput {
   lang?: TicketLang;
   /** REQ-11368: WhatsApp del sitio (WHATSAPP_NUMBER) para la tarjeta de ayuda. */
   whatsapp?: string;
+  /** REQ-11358: enlaces «Agregar a mi calendario»; opcional. */
+  calendario?: { google: string; outlook: string } | null;
 }
 
 /** REQ-11368: textos del boleto en es/en (como el voucher de Tangol). La política no promete monto ni plazo de reembolso (REQ-11391 pendiente). */
@@ -99,6 +101,7 @@ export function buildTicketEmail(i: TicketMailInput, d: Delivery) {
 ${rows(info)}
 ${codes}
 ${policy}
+${i.calendario && /^https:\/\//.test(i.calendario.google) ? `<div style="margin-top:16px">${kit().ghost(i.calendario.google, "Google Calendar +")} ${kit().ghost(i.calendario.outlook, "Outlook +")}<div style="font-size:12px;color:${B.muted};margin-top:6px">Agregar a mi calendario · también va adjunto el archivo (.ics).</div></div>` : ""}
 </td></tr>
 ${supportCard({ eyebrow: k.eyebrow(t.support), title: t.help, subtitle: t.waSub, waUrl, waLabel: t.whatsapp })}`;
   const text = [
@@ -113,6 +116,7 @@ ${supportCard({ eyebrow: k.eyebrow(t.support), title: t.help, subtitle: t.waSub,
     t.policyTitle,
     ...t.policy,
     ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : []),
+    ...(i.calendario ? ["", `Agregar a mi calendario: ${i.calendario.google}`] : []),
   ].join("\n");
   return { subject, html: renderShell({ lang, subject, preheader: lead, logoUrl: i.logoUrl, waUrl, labels: { ...LABELS, help: lang === "en" ? "Help" : "Ayuda" }, body }), text };
 }

@@ -90,7 +90,7 @@ const REQ_SELECT = { id: true, ref: true, tripTitle: true, date: true, firstName
 
 function mailer() {
   const e = env();
-  const send = (m: { to: string; subject: string; html: string; text: string }) =>
+  const send = (m: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] }) =>
     sendEmail({ apiKey: e.RESEND_API_KEY ?? "", fetch }, { ...m, from: e.EMAIL_FROM ?? "", replyTo: e.EMAIL_REPLY_TO });
   // REQ-11342: todo aviso al equipo (venta, cobro, liberación, cancelación) le llega también al PO por WhatsApp.
   return { send, team: conWhatsAppPO((m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }), e) };
@@ -148,7 +148,14 @@ export function purchaseDeps(): PurchaseDeps {
     ...(e.WHATSAPP_NUMBER?.trim() ? { whatsapp: e.WHATSAPP_NUMBER.trim() } : {}), // REQ-11367, REQ-11368
     // REQ-11369: devolución pedida al proveedor en ProviderSettlement (REQ-11213); no reembolsa.
     registrarDevolucion: (requestId, nota) => registrarDevolucion(getD1() as unknown as D1Devolucion, requestId, "devolucion_pedida", nota, new Date(), "Cliente"),
+    ...(organizer(e) ? { organizerEmail: organizer(e)! } : {}), // REQ-11358
   };
+}
+
+/** REQ-11358: correo de EMAIL_FROM («Travel Puzzle <reservas@…>»), organizador del .ics. */
+function organizer(e: Record<string, string | undefined>): string | null {
+  const m = /<([^>]+@[^>]+)>/.exec(e.EMAIL_FROM ?? "") ?? /^\s*([^\s<>]+@[^\s<>]+)\s*$/.exec(e.EMAIL_FROM ?? "");
+  return m ? m[1] : null;
 }
 
 /** Para el webhook de Stripe: ganchos solo si la bandera de Big Bus está encendida. */

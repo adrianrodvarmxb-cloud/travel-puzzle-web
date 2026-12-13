@@ -10,6 +10,8 @@ import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceRows } from "@/booking/lib/destination-assistance";
 import { constanciaContratacion, formatMXN } from "@/payments/lib/email";
 import type { MakeBookingInput, MakeBookingResult } from "./booking";
+import { transferFromDescription } from "./option-transfer";
+import type { DetalleTour } from "@/acompanamiento/lib/detalle";
 
 export type VoucherLang = "es" | "en";
 
@@ -39,11 +41,42 @@ export interface VoucherTangolInput {
   logoUrl: string;
   siteUrl: string;
   whatsapp?: string;
+  /** REQ-11357: punto de encuentro (si no hay recogida), Maps, duración, idioma y qué llevar, de la ficha. Opcional. */
+  detalle?: VoucherDetalle | null;
+  /** REQ-11358: enlaces «Agregar a mi calendario» (Google y Outlook); el .ics va como adjunto. Opcional. */
+  calendario?: { google: string; outlook: string } | null;
+  /** REQ-11364: idioma que pidió el cliente cuando no hay voucher en ese idioma (pt, fr, de, it). */
+  idiomaPedido?: string | null;
   /**
    * REQ-11339: datos de la agencia (primer párrafo de /terminos) para la constancia de contratación (NOM-010-TUR,
    * REQ-3523) con el contrato de adhesión Profeco (REQ-11242), términos y aviso de privacidad. Sin ella, no sale el bloque.
    */
   empresa?: string;
+}
+
+/** REQ-11357: lo que el voucher toma de la ficha. */
+export interface VoucherDetalle {
+  puntoEncuentro: string | null;
+  mapsUrl: string | null;
+  duracion: string | null;
+  idiomas: string | null;
+  queLlevar: string[];
+}
+
+/** REQ-11364: la línea «Este comprobante está disponible en español e inglés», en el idioma que pidió el cliente. */
+const SOLO_ES_EN: Record<string, string> = {
+  pt: "Este comprovante está disponível em espanhol e inglês.",
+  fr: "Ce justificatif est disponible en espagnol et en anglais.",
+  de: "Dieser Beleg ist auf Spanisch und Englisch verfügbar.",
+  it: "Questa ricevuta è disponibile in spagnolo e in inglese.",
+};
+
+/** REQ-11364: la línea en el idioma pedido (y en español); null si el idioma tiene voucher propio (es, en). */
+// REQ-11364
+export function avisoIdiomaVoucher(idioma: string | null | undefined): string | null {
+  const l = (idioma ?? "").trim().toLowerCase().slice(0, 2);
+  const linea = SOLO_ES_EN[l];
+  return linea ? `${linea} · Este comprobante está disponible en español e inglés.` : null;
 }
 
 const MESES = {
@@ -92,6 +125,8 @@ const T = {
     whatsapp: "Escríbenos por WhatsApp", support: "Soporte",
     myBooking: "Mi reserva", helpShort: "Ayuda", follow: "Síguenos", slogan: "Te armamos tu viaje", footer: "Travel Puzzle México · travelpuzzle.com.mx",
     show: "Presenta este correo (o el número de confirmación) al operador el día del tour.",
+    meeting: "Punto de encuentro", maps: "Ver en Google Maps", duration: "Duración", tourLang: "Idioma del tour", bring: "Qué llevar",
+    calendar: "Agregar a mi calendario", calendarNote: "También va adjunto el archivo de calendario (.ics).",
   },
   en: {
     subject: (ref: string) => `Travel Puzzle / Your booking is confirmed · ${ref}`,
@@ -110,6 +145,8 @@ const T = {
     whatsapp: "Message us on WhatsApp", support: "Support",
     myBooking: "My booking", helpShort: "Help", follow: "Follow us", slogan: "We build your trip", footer: "Travel Puzzle México · travelpuzzle.com.mx",
     show: "Show this email (or the confirmation number) to the operator on the day of the tour.",
+    meeting: "Meeting point", maps: "Open in Google Maps", duration: "Duration", tourLang: "Tour language", bring: "What to bring",
+    calendar: "Add to my calendar", calendarNote: "The calendar file (.ics) is also attached.",
   },
 } as const;
 
@@ -129,10 +166,19 @@ export function voucherTangol(i: VoucherTangolInput): { subject: string; html: s
     [t.conf, i.bookingConfirmation],
     ...(i.pickUpLocation ? [[t.pickup, i.pickUpLocation] as [string, string]] : []),
     ...(i.pickUpTime ? [[t.pickupTime, i.pickUpTime] as [string, string]] : []),
+    // REQ-11357: sin recogida, el punto de encuentro de la ficha; además duración e idioma.
+    ...(!i.pickUpLocation && i.detalle?.puntoEncuentro ? [[t.meeting, i.detalle.puntoEncuentro] as [string, string]] : []),
+    ...(i.detalle?.duracion ? [[t.duration, i.detalle.duracion] as [string, string]] : []),
+    ...(i.detalle?.idiomas ? [[t.tourLang, i.detalle.idiomas] as [string, string]] : []),
     [t.paid, formatMXN(i.centavos)],
     [t.ref, i.ref],
     ...assistanceRows("tangol", i.lang), // REQ-10798
   ];
+  // REQ-11357 · REQ-11358 · REQ-11364: Maps, qué llevar, calendario y aviso de idioma.
+  const maps = !i.pickUpLocation && i.detalle?.puntoEncuentro && i.detalle.mapsUrl && /^https:\/\//.test(i.detalle.mapsUrl) ? i.detalle.mapsUrl : null;
+  const llevar = (i.detalle?.queLlevar ?? []).filter(Boolean);
+  const cal = i.calendario && /^https:\/\//.test(i.calendario.google) && /^https:\/\//.test(i.calendario.outlook) ? i.calendario : null;
+  const idiomaAviso = avisoIdiomaVoucher(i.idiomaPedido);
   const policy = [i.hoursCancelation != null && i.hoursCancelation > 0 ? t.policyHours(i.hoursCancelation) : t.policyNone, t.policyHow];
   const waUrl = whatsappUrl(i.whatsapp, t.waText(i.ref));
   const k = kit();
@@ -148,7 +194,11 @@ export function voucherTangol(i: VoucherTangolInput): { subject: string; html: s
 ${k.status(t.status, UI.GREEN, B.muted)}
 <h1 style="margin:8px 0;font-size:24px;line-height:1.2;color:${N9}">${esc(t.hero)}</h1>
 <p style="font-size:15px;line-height:1.55;color:${N9};margin:0">${esc(t.intro(i.firstName))}</p>
+${idiomaAviso ? `<p data-aviso-idioma style="font-size:13px;color:${N9};margin:12px 0 0;padding:8px 12px;border:1px solid ${LINE};border-radius:10px">${esc(idiomaAviso)}</p>` : ""}
 ${table}
+${maps ? `<p style="margin:12px 0 0"><a href="${esc(maps)}" style="font-size:14px;font-weight:700;color:${B.lightBlue};text-decoration:none">${esc(t.maps)} →</a></p>` : ""}
+${llevar.length ? `<div style="margin-top:14px;padding:14px 16px;border:1px solid ${LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${N9}">${esc(t.bring)}</p>${llevar.map((x) => `<p style="margin:2px 0;font-size:13px;line-height:1.5;color:${N9}">· ${esc(x)}</p>`).join("")}</div>` : ""}
+${cal ? `<div style="margin-top:14px">${k.ghost(cal.google, "Google Calendar +")} ${k.ghost(cal.outlook, "Outlook +")}<div style="font-size:12px;color:${B.muted};margin-top:6px">${esc(t.calendar)} · ${esc(t.calendarNote)}</div></div>` : ""}
 <p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(t.show)}</p>
 <div style="margin-top:18px;padding:14px 16px;border:1px solid ${LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${N9}">${esc(t.policyTitle)}</p>${policy
     .map((p) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${N9}">${esc(p)}</p>`).join("")}</div>
@@ -159,7 +209,9 @@ ${supportCard({ eyebrow: k.eyebrow(t.support), title: t.help, subtitle: t.waSub,
     lang: i.lang, subject, preheader: `${i.bookingConfirmation} · ${i.tourTitle}`, logoUrl: i.logoUrl, waUrl,
     labels: { myBooking: t.myBooking, help: t.helpShort, follow: t.follow, footer: t.footer, slogan: t.slogan }, body,
   });
-  const text = [subject, "", t.intro(i.firstName), "", ...rows.map(([a, b]) => `${a}: ${b}`), "", t.show, "", t.policyTitle, ...policy, ...(constancia ? ["", ...constancia.text] : []), ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : [])].join("\n");
+  const text = [subject, "", ...(idiomaAviso ? [idiomaAviso, ""] : []), t.intro(i.firstName), "", ...rows.map(([a, b]) => `${a}: ${b}`),
+    ...(maps ? [`${t.maps}: ${maps}`] : []), ...(llevar.length ? ["", `${t.bring}:`, ...llevar.map((x) => `- ${x}`)] : []),
+    ...(cal ? ["", `${t.calendar}: ${cal.google}`] : []), "", t.show, "", t.policyTitle, ...policy, ...(constancia ? ["", ...constancia.text] : []), ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : [])].join("\n");
   return { subject, html, text };
 }
 
@@ -181,6 +233,10 @@ export function voucherDesdeReserva(p: {
   centavos: number;
   tarifa: { startTime: string | null; hoursCancelation: number | null } | null;
   marca: { logoUrl: string; siteUrl: string; whatsapp?: string; empresa?: string };
+  /** REQ-11357: datos de la ficha del tour (punto de encuentro, duración, idioma, qué llevar). Opcional. */
+  detalle?: DetalleTour | null;
+  /** REQ-11358: enlaces «Agregar a mi calendario». Opcional. */
+  calendario?: { google: string; outlook: string } | null;
 }): VoucherTangolInput {
   const { request: r, input, made } = p;
   const tour = made?.tours.find((x) => !input.tour.optionCode || !x.optionCode || x.optionCode === input.tour.optionCode) ?? made?.tours[0] ?? null;
@@ -196,13 +252,30 @@ export function voucherDesdeReserva(p: {
     adults: r.adults, children: r.children, infants: r.infants,
     travellers: input.travellers.map((x) => ({ firstName: x.firstName, lastName: x.lastName })),
     bookingConfirmation: p.bookingConfirmation,
-    pickUpLocation: tour?.pickUpLocation?.trim() || r.hotel.trim() || null,
+    pickUpLocation: recogidaDelVoucher(tour?.pickUpLocation, r.hotel, r.optionName || tour?.optionName || input.tour.optionName || null, p.detalle?.recogida ?? null),
     pickUpTime: hhmm(tour?.pickUpTime),
     centavos: p.centavos,
     hoursCancelation: p.tarifa?.hoursCancelation ?? null,
     logoUrl: p.marca.logoUrl,
     siteUrl: p.marca.siteUrl,
     ...(p.marca.whatsapp ? { whatsapp: p.marca.whatsapp } : {}),
+    // REQ-11357 · REQ-11358 · REQ-11364
+    ...(p.detalle ? { detalle: { puntoEncuentro: p.detalle.puntoEncuentro, mapsUrl: p.detalle.mapsUrl, duracion: p.detalle.duracion, idiomas: p.detalle.idiomas, queLlevar: p.detalle.queLlevar } } : {}),
+    ...(p.calendario ? { calendario: p.calendario } : {}),
+    ...(r.language && r.language !== "es" && r.language !== "en" ? { idiomaPedido: r.language } : {}),
     ...(p.marca.empresa ? { empresa: p.marca.empresa } : {}), // REQ-11339
   };
+}
+
+/**
+ * REQ-11357: recogida del voucher. Lo que diga Tangol manda; el hotel del cliente solo cuenta como recogida si la
+ * opción incluye traslado (o no se sabe). Una opción «sin traslado» ya no pinta el hotel como recogida: el voucher
+ * muestra entonces el punto de encuentro de la ficha.
+ */
+// REQ-11357
+export function recogidaDelVoucher(deTangol: string | null | undefined, hotel: string, opcion: string | null, recogidaFicha: boolean | null): string | null {
+  const t = deTangol?.trim();
+  if (t) return t;
+  const traslado = recogidaFicha ?? transferFromDescription(opcion);
+  return traslado === false ? null : hotel.trim() || null;
 }

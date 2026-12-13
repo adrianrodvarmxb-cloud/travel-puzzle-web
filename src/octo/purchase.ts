@@ -8,10 +8,11 @@ import { deliverables, type Delivery } from "./lib/booking-flow";
 import { checkAgainstPlan, paxCounts, pickAvailability, purchaseTotal, stripeSessionExpiry, unitsText, type PurchaseInput } from "./lib/purchase";
 import { buildCancelCustomerEmail, buildConfirmingCustomerEmail, buildOctoTeamEmail, buildTicketEmail } from "./lib/ticket-email";
 export { modoPruebaConCobroReal } from "./lib/config";
+import { calendarioDeViaje } from "@/acompanamiento/lib/calendario";
 import { buildCheckoutParams, chargeAmount } from "@/payments/lib/checkout";
 import type { FxRates } from "@/trips/lib/money";
 
-type Mail = { to: string; subject: string; html: string; text: string };
+type Mail = { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] };
 
 /** Fila de la tabla OctoBooking (migración 0029). */
 export interface OctoBookingRow {
@@ -87,6 +88,8 @@ export interface PurchaseDeps {
   whatsapp?: string;
   /** REQ-11369: deja «devolucion_pedida» en ProviderSettlement (REQ-11213). No reembolsa. */
   registrarDevolucion?(requestId: string, nota: string): Promise<unknown>;
+  /** REQ-11358: organizador del .ics del boleto (EMAIL_FROM); opcional. */
+  organizerEmail?: string;
 }
 
 export type StartResult =
@@ -210,9 +213,13 @@ export async function onPurchasePaid(requestId: string, d: PurchaseDeps): Promis
     await d.updateBooking(b.id, { status: "CONFIRMED", supplierReference: confirmed.supplierReference, delivery });
     await d.setRequestStatus(requestId, "confirmed");
     const pax = [req.optionName, paxLabel(req, lang)].filter(Boolean).join(" · ");
-    const ticket = { ref: req.ref, title: req.tripTitle, date: req.date, pax, firstName: req.firstName, logoUrl: d.logoUrl, lang, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) };
+    // REQ-11358: «Agregar a mi calendario» (día completo: el boleto vale todo el día) y el .ics adjunto.
+    const cal = calendarioDeViaje({ ref: req.ref, titulo: req.tripTitle, fecha: req.date, hora: null, duracionMin: null, zona: null, lugar: null,
+      descripcion: `Travel Puzzle · ${req.ref}${confirmed.supplierReference ? ` · Ref. ${confirmed.supplierReference}` : ""}`, organizador: d.organizerEmail ?? "reservas@travelpuzzle.com.mx",
+      email: req.email, nombre: `${req.firstName} ${req.lastName}`.trim(), now: d.now.getTime() });
+    const ticket = { ref: req.ref, title: req.tripTitle, date: req.date, pax, firstName: req.firstName, logoUrl: d.logoUrl, lang, calendario: cal.enlaces, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) };
     await d
-      .sendCustomer({ to: req.email, ...buildTicketEmail(ticket, delivery) })
+      .sendCustomer({ to: req.email, ...buildTicketEmail(ticket, delivery), ...(cal.adjunto ? { attachments: [cal.adjunto] } : {}) })
       .catch((e) => log(`correo del boleto ${req.ref}`, e));
     return "confirmed";
   } catch (e) {

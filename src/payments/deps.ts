@@ -214,6 +214,11 @@ export function settleDeps(): SettleDeps {
     setRequestStatus,
     sendCustomer: m.send,
     sendTeam: m.team,
+    // REQ-11360: alternativas de la misma ciudad y calendario de la misma ficha en «liberamos tu tarjeta».
+    alternativas: async (ref) => {
+      const [{ alternativasPara }, { alternativasDepsFromEnv }] = await Promise.all([import("@/acompanamiento/alternativas"), import("@/acompanamiento/deps")]);
+      return alternativasPara(ref, alternativasDepsFromEnv(e));
+    },
     // REQ-11346: al cobrar con OK del PO un caso de Tangol ya confirmado, el cliente recibe el voucher (no el correo genérico).
     async voucherCliente(ref, centavos) {
       const r = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, kind: true, date: true, optionId: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, hotel: true, comments: true, language: true, notes: true, tripTitle: true, firstName: true, time: true } });
@@ -255,6 +260,7 @@ export function sweepDeps(): SweepDeps {
     },
     cancel: base.cancel, markReleased: base.markReleased, setRequestStatus: base.setRequestStatus,
     sendCustomer: base.sendCustomer, sendTeam: base.sendTeam,
+    ...(base.alternativas ? { alternativas: base.alternativas } : {}), // REQ-11360
     // REQ-11344: ¿la reserva ya está viva con el proveedor? Si la consulta falla, el barrido no libera (reintenta).
     confirmadaConProveedor: async (h) => reservaVivaConProveedor(await reservasOcto(h.request.id), await solicitudesProveedor(h.request.ref)),
     // REQ-11344: aviso urgente por el mismo canal que REQ-11252 (WhatsApp y correo del PO), sin variable nueva.
