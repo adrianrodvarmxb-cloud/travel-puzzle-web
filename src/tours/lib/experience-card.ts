@@ -18,6 +18,7 @@ import { isTravelerFavorite } from "./favorite";
 import { showsProviderRating, withHiddenRating } from "@/ficha/lib/rating-visibility";
 import { durationMinutes as parseDuration } from "./duration";
 import { mentionsPlatform } from "@/reviews/lib/platform-mention";
+import { plainText } from "./provider-html"; // REQ-11397
 import { operatedByLabel } from "@/ficha/lib/operator"; // REQ-11118
 import { isNonFreetour } from "./orden-origen"; // REQ-11118
 
@@ -170,7 +171,8 @@ export function experienceCard(i: CardInput, lang: string): ExperienceCardModel 
     favorite: favorite ? c.favorite : null,
     category: categoryLabel(i.formato, lang),
     meta: [i.city?.trim(), i.duration?.trim()].filter(Boolean).join(" · "),
-    description: i.description?.trim() ? i.description.trim() : null,
+    // REQ-11397: regla para todas las fuentes (inicio, destinos, viajes): la tarjeta nunca muestra etiquetas HTML del proveedor.
+    description: plainText(i.description),
     rating: value && reviews > 0 ? { value, count: c.reviews(formatCount(reviews, cardLang(lang))) } : null,
     // REQ-11188 (reemplaza a REQ-11118 en la tarjeta): proveedor no FREETOUR → la tarjeta no nombra al operador (va en la
     // ficha, REQ-11189); FREETOUR como siempre. Reversible con CARD_NAMES_OPERATOR.
