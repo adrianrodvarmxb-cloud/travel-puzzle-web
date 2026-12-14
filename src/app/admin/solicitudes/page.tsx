@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { tutorMenor } from '@/agente/lib/cliente';
 import { REQUEST_STATUSES, REQUEST_STATUS_LABEL, type RequestStatus } from '@/trips/lib/request';
 import { formatMoney } from '@/trips/lib/money';
 import { RequestStatusControl } from '@/components/admin/RequestStatusControl';
@@ -49,6 +50,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                             <p className="mt-2 font-semibold text-white">{r.tripTitle} <span className="font-data text-[11px] text-[#7F8DB0]">{r.tripCode}</span></p>
                             <p>{r.kind === 'personalizado' ? `Personalizado · ${r.date} → ${r.endDate} · ${r.serviceType === 'private' ? 'Privado' : 'En grupo'}` : `${r.date}${r.time ? ` · ${r.time}` : ''}${r.optionName ? ` · ${r.optionName}` : ''}`}</p>
                             <p>{r.adults} adultos{r.children ? ` · ${r.children} niños (${(r.childAges as number[]).join(', ')})` : ''}{r.infants ? ` · ${r.infants} infantes` : ''}{r.estimate !== null ? ` · Estimado ${formatMoney(r.estimate, r.currency as 'MXN', 'es')}` : ''}</p>
+                            {(() => { const t = tutorMenor(r); return t ? <p data-tutor-menor={t.estado}>{t.estado === 'confirmado' ? `Tutor del menor: confirmado (${t.canal}, ${t.fecha.slice(0, 16).replace('T', ' ')} UTC)` : 'Tutor del menor: sin confirmar'}</p> : null; })()}{/* REQ-11411 */}
                             <p className="mt-1">{r.firstName} {r.lastName} · <a href={`mailto:${r.email}`} className="underline">{r.email}</a> · <a href={wa} target="_blank" rel="noopener" className="underline">{r.phone} (WhatsApp)</a></p>
                             {r.hotel && <p>Hotel: {r.hotel}</p>}
                             {r.comments && <p className="mt-1 whitespace-pre-line text-[#A9B6D6]">“{r.comments}”</p>}

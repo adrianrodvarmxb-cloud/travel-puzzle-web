@@ -43,7 +43,7 @@ export function AdminSignIn({ callbackUrl }: { callbackUrl: string }) {
                     <form onSubmit={onRequestLink} className="space-y-3">
                         <p className="text-sm text-[#A9B6D6]">Te mandamos un enlace a tu correo para crear o cambiar tu contraseña.</p>
                         <input name="email" type="email" required placeholder="Correo" className={inputCls} />
-                        <button type="submit" disabled={busy} className="w-full rounded-full bg-[#008DFF] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? 'Enviando…' : 'Mandarme el enlace'}</button>
+                        <button type="submit" disabled={busy} className="w-full rounded-full bg-tp-cta px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? 'Enviando…' : 'Mandarme el enlace'}</button>
                         {error && <p className="text-sm text-[#FF8A73]">{error}</p>}
                     </form>
                 )}
@@ -57,7 +57,7 @@ export function AdminSignIn({ callbackUrl }: { callbackUrl: string }) {
             <form onSubmit={onSignIn} className="space-y-3">
                 <input name="email" type="email" required autoComplete="username" placeholder="Correo" className={inputCls} />
                 <PasswordInput name="password" required autoComplete="current-password" placeholder="Contraseña" />
-                <button type="submit" disabled={busy} className="w-full rounded-full bg-[#008DFF] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? 'Entrando…' : 'Entrar'}</button>
+                <button type="submit" disabled={busy} className="w-full rounded-full bg-tp-cta px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? 'Entrando…' : 'Entrar'}</button>
                 {error && <p className="text-sm text-[#FF8A73]">{error}</p>}
             </form>
             <button type="button" onClick={() => setLinkMode(true)} className="text-sm text-[#9AAEE0] underline">Crear o cambiar mi contraseña</button>
