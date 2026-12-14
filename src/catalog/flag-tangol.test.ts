@@ -20,13 +20,13 @@ describe("REQ-3506: TANGOL_ENABLED encendida en producción (gate C)", () => {
     // REQ-11172: los partidos de Tangol tienen su propia bandera (apagada); Tangol ya no se esconde.
     const env = { TANGOL_ENABLED: wranglerVars(wrangler).TANGOL_ENABLED, TANGOL_PARTIDOS_ENABLED: wranglerVars(wrangler).TANGOL_PARTIDOS_ENABLED };
     expect(hiddenProviders(env)).not.toContain("tangol");
-    expect(providerWhere(env)).toEqual(env.TANGOL_PARTIDOS_ENABLED === "true" ? {} : { providerId: { notIn: ["tangol-partidos"] } });
-    expect(providerSql(env, "t")).not.toMatch(/'tangol'/);
+    expect(providerWhere(env).providerId.in).toContain("tangol"); // REQ-11437: lista de permitidos
+    expect(providerSql(env, "t")).toMatch(/IN \(.*'tangol'/); // REQ-11437: lista de permitidos
   });
 
   it("REQ-3506: plan de regreso: con la bandera en \"false\" el gate C vuelve a esconder a Tangol sin tocar datos", () => {
     expect(hiddenProviders({ TANGOL_ENABLED: "false" })).toEqual(["tangol", "tangol-partidos"]);
-    expect(providerSql({ TANGOL_ENABLED: "false" }, "t")).toBe(` AND "t"."providerId" NOT IN ('tangol', 'tangol-partidos')`);
+    expect(providerSql({ TANGOL_ENABLED: "false" }, "t")).toBe(` AND "t"."providerId" IN ('freetour')`); // REQ-11437
   });
 
   it("REQ-11172: apagada, TANGOL_PARTIDOS_ENABLED esconde solo a los partidos", () => {
