@@ -16,6 +16,7 @@ const input: TangolDetailsInput = {
   hotel: "Hotel Centro",
   comments: "Llegamos tarde",
   language: "es",
+  guardian: true, // REQ-11410
 };
 
 describe("REQ-10964: el total que vio el cliente frente al re-cotizado (G10 = A)", () => {
@@ -53,6 +54,7 @@ describe("REQ-10964: la fila de `TripRequest` (G11 = A: sin tabla nueva)", () =>
     quote: { total: 150, currency: "USD" },
     id: "req_1",
     ref: "SOL-20261130-AB12",
+    at: new Date("2026-11-30T18:00:00Z"),
   });
 
   it("REQ-10964: es una reserva (la retención solo aplica a `kind` «reserva») con el total público en USD como estimado", () => {
@@ -75,5 +77,17 @@ describe("REQ-10964: la fila de `TripRequest` (G11 = A: sin tabla nueva)", () =>
     expect(texto).not.toContain("neto");
     expect(texto).not.toContain("comisi");
     expect(texto).not.toContain("utilidad");
+  });
+});
+
+describe("REQ-11410: la confirmación del tutor se guarda con la reserva", () => {
+  const base = { tour: { id: "tour_1", slug: "tour-ejemplo", title: "Minitrekking", externalId: 2490, ages: { childFrom: 3, childTo: 11 } }, option: { code: "A", name: "Salida", startTime: "08:00" }, quote: { total: 150, currency: "USD" as const }, id: "req_1", ref: "SOL-1", at: new Date("2026-11-30T18:00:00Z") };
+  it("REQ-11410: con un menor, la fila lleva el texto exacto, el idioma, el canal «reservar» y la hora", () => {
+    const row = tangolRequestRow({ input, ...base });
+    expect(row.minorGuardian).toEqual({ v: 1, confirmed: true, at: "2026-11-30T18:00:00.000Z", lang: "es", channel: "reservar", text: "Confirmo que soy padre, madre o tutor del menor, o que tengo su autorización, y que lo acompañará un adulto." });
+  });
+  it("REQ-11410: sin menores, la fila no lleva la columna (queda NULL)", () => {
+    const soloAdulto = { ...input, people: { adults: 1, children: 0, infants: 0 }, travellers: [input.travellers[0]], guardian: false };
+    expect("minorGuardian" in tangolRequestRow({ input: soloAdulto, ...base })).toBe(false);
   });
 });

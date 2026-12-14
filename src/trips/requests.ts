@@ -1,6 +1,7 @@
 /** Solicitudes de cotización (gate M): validar contra el viaje, guardar y avisar. Dependencias por parámetro. */
 import { isDateOpen, availableTimes, estimateFor, requestRef } from "./lib/request";
 import { hasChildRule } from "./lib/minors";
+import { guardianRecord } from "./lib/guardian";
 import type { DayAvailability } from "./lib/day-price";
 import { buildRequestCustomerEmail, buildRequestTeamEmail } from "./lib/request-email";
 import { formatMoney } from "./lib/money";
@@ -59,6 +60,8 @@ export async function submitRequest(r: RequestInput, d: RequestDeps): Promise<{ 
   }
 
   const ref = requestRef(d.now, d.random());
+  // REQ-11410: con un menor, la confirmación del padre, madre o tutor va con la solicitud (texto, idioma, canal y hora).
+  const guardian = guardianRecord(r, { confirmed: r.guardian, lang: r.language, channel: "solicitud", at: d.now });
   // REQ-11225: la línea de adicionales va a las notas internas (el equipo la ve en el panel; Mila lee solo esa línea).
   const addons = picked.length ? addonsLine(picked, (n) => formatMoney(n, trip.currency, "es")) : null;
   await d.save({
@@ -69,6 +72,7 @@ export async function submitRequest(r: RequestInput, d: RequestDeps): Promise<{ 
     firstName: r.firstName, lastName: r.lastName, email: r.email, phone: r.phone, hotel: r.hotel, comments: r.comments, language: r.language,
     estimate: est, currency: trip.currency, consent: true,
     ...(addons ? { notes: `${ADDONS_NOTE_PREFIX}${addons}` } : {}),
+    ...(guardian ? { minorGuardian: guardian } : {}),
   });
 
   const site = d.siteUrl.replace(/\/+$/, "");
