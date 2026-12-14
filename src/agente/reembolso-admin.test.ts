@@ -73,3 +73,19 @@ describe("REQ-11212: el PO anota el dinero del lado del proveedor", () => {
     expect(pagina).not.toMatch(/r\.status !== 'closed' && mine\.some\(\(p\) => p\.status === 'paid'\) && <RefundControl/);
   });
 });
+
+describe("REQ-11404: casilla del PO «cancelación en plazo sin cargo → reembolso total»", () => {
+  it("REQ-11404: el POST pasa la casilla solo si viene en true; sin cuerpo, como antes", async () => {
+    deps.reembolsar.mockResolvedValue({ ok: true, centavos: 10_000 });
+    await POST(req({ totalEnPlazo: true }), ctx());
+    await POST(req(), ctx());
+    await POST(req({ totalEnPlazo: "si" }), ctx());
+    expect(deps.reembolsar.mock.calls).toEqual([["s1", { totalEnPlazo: true }], ["s1", { totalEnPlazo: false }], ["s1", { totalEnPlazo: false }]]);
+  });
+  it("REQ-11404: el control muestra la casilla explícita y manda la decisión del PO; no reembolsa solo", () => {
+    const c = readFileSync("src/components/admin/RefundControl.tsx", "utf8");
+    expect(c).toMatch(/Cancelación en plazo sin cargo → reembolso total/);
+    expect(c).toMatch(/totalEnPlazo/);
+    expect(c).not.toMatch(/useEffect\([^)]*reembolsar\(/);
+  });
+});

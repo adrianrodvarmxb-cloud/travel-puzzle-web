@@ -10,6 +10,8 @@ import { availableTimes, estimateFor } from '@/trips/lib/request';
 import type { DayAvailability } from '@/trips/lib/day-price';
 import { estimadoFormulario, priceDisplay, type FxRates } from '@/trips/lib/money';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
+import { carriesMinor, guardianText } from '@/trips/lib/guardian';
+import { ConfirmaTutor } from '@/components/reserva/ConfirmaTutor';
 import { credencialesView } from '@/legal/lib/credenciales-vista'; // REQ-11308: sin el texto de /terminos
 import type { TripOption } from '@/trips/lib/pricing';
 import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
@@ -93,7 +95,7 @@ export function TripRequestForm(p: Props) {
         const common = {
             tripId: p.tripId, firstName: f.get('firstName'), lastName: f.get('lastName'), email: f.get('email'), phone: f.get('phone'),
             adults: pax.adults, children: pax.children, infants: pax.infants, childAges: ages, hotel: f.get('hotel') ?? '', comments: f.get('comments') ?? '',
-            consent: f.get('consent') === 'on', language: p.lang, website: f.get('website') ?? '', volver: p.returnPath, // REQ-11382
+            consent: f.get('consent') === 'on', guardian: f.get('tutor') === 'on' /* REQ-11410 */, language: p.lang, website: f.get('website') ?? '', volver: p.returnPath, // REQ-11382
         };
         const body = p.custom
             ? { kind: 'personalizado', startDate: f.get('startDate'), endDate: f.get('endDate'), serviceType: f.get('serviceType'), ...common }
@@ -189,6 +191,7 @@ export function TripRequestForm(p: Props) {
             {p.hotelPickup && <input name="hotel" placeholder={c.hotelName} className={field} />}
             <textarea name="comments" rows={2} placeholder={c.comments} className={field} />
             <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+            {carriesMinor(pax) && <ConfirmaTutor text={guardianText(p.lang)} className="text-xs text-[#C9D6F5]" />}{/* REQ-11410 */}
             <label className="flex items-start gap-2 text-xs text-[#C9D6F5]">
                 <input name="consent" type="checkbox" required className="mt-0.5" />
                 <span>{c.consentA} <a href={LEGAL_PATHS.terms} target="_blank" className="underline">{c.terms}</a>{p.policyItems?.length ? <>, <PolicyLink label={c.policyAccept} title={p.policyTitle ?? c.policyAccept} items={p.policyItems} closeLabel={p.closeLabel ?? "OK"} /></> : p.policy ? <>, <a href="#cancelacion" className="underline">{c.policyAccept}</a> ({p.policy})</> : null} {c.consentB} <a href={LEGAL_PATHS.privacy} target="_blank" className="underline">{c.privacy}</a>.</span>

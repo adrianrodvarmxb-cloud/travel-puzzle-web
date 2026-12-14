@@ -1,9 +1,11 @@
 /**
  * REQ-11343 · Correo al cliente cuando Tangol confirma la cancelación pedida desde el sitio. Puro.
- * No promete montos ni plazos de reembolso: el dinero sale solo cuando el proveedor lo devuelve (regla del PO, 11-12-2026).
+ * No promete plazos de reembolso: el dinero sale solo cuando el proveedor lo devuelve (regla del PO, 11-12-2026).
+ * REQ-11403: Tangol solo se cancela desde el sitio dentro del plazo sin cargo (`tangolCancelWindow`): reembolso total en pesos.
  * Nunca neto, comisión ni contactos del operador (REQ-1543).
  */
 import { esc, renderShell, UI } from "@/notifications/lib/email-layout";
+import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
 
 export interface CancelEmailInput {
   ref: string;
@@ -20,7 +22,7 @@ const T = {
     subject: (r: string) => `Tu reserva ${r} quedó cancelada`,
     hola: (n: string) => (n ? `Hola ${n}:` : "Hola:"),
     linea: (t: string, d: string, c: string) => `Cancelamos tu reserva de «${t}» del ${d} (número de confirmación ${c}). El operador ya la dio de baja.`,
-    reembolso: "Si te corresponde un reembolso según la política de cancelación de tu reserva, te avisamos por correo en cuanto salga.",
+    reembolso: reembolsoTotal("cancelada", "es"), // REQ-11403
     dudas: "Si no pediste esta cancelación o tienes dudas, responde a este correo o escríbenos por WhatsApp.",
     footer: "Travel Puzzle · Te armamos tu viaje",
   },
@@ -28,7 +30,7 @@ const T = {
     subject: (r: string) => `Your booking ${r} has been canceled`,
     hola: (n: string) => (n ? `Hi ${n},` : "Hi,"),
     linea: (t: string, d: string, c: string) => `We canceled your booking for "${t}" on ${d} (confirmation number ${c}). The operator has already removed it.`,
-    reembolso: "If a refund applies under your booking's cancellation policy, we will email you as soon as it is on its way.",
+    reembolso: reembolsoTotal("cancelada", "en"), // REQ-11403
     dudas: "If you did not request this cancellation or have any questions, reply to this email or message us on WhatsApp.",
     footer: "Travel Puzzle · We put your trip together",
   },

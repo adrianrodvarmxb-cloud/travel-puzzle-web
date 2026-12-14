@@ -252,7 +252,11 @@
     "EMAIL_CROSS_SELL_ENABLED": "true",
     // REQ-083: casilla «soy mayor de edad» obligatoria en la reserva. "true" con preview, prueba de humo y OK del PO.
     // REQ-3310: encendida (PO, 12 nov 2026), después de REQ-3309.
-    "ADULT_CONTACT_CHECK_ENABLED": "true",
+    // REQ-11408: tras la coma, la lista de espera (REQ-11165) sin variable nueva (tope de 128): "lista-espera-preview" la
+    // enciende solo en hosts de preview para el humo; "lista-espera" en producción solo con OK del PO; "lista-espera-whatsapp"
+    // ofrece además el aviso por WhatsApp (plantilla de Meta aprobada y OK del PO). Regreso: "true" (no toca datos).
+    // REQ-11424: "lista-espera" encendida en producción, solo correo (OK del PO en tarjeta, 13-12-2026 17:06 CDMX).
+    "ADULT_CONTACT_CHECK_ENABLED": "true,lista-espera",
     // REQ-084: casilla de marketing (LFPDPPP) en el registro. "true" con texto aprobado por PO y abogado y con el consentimiento guardado (migración).
     // REQ-11221: "true" por instrucción del PO (11-12-2026 06:07 UTC, «SI FUSIONALO Y PRENDELO DE UNA VEZ», REQ-11222): casilla opcional
     // de recomendaciones en el paso de reserva, guardada con fecha, versión y método (REQ-11202, migración 0039). Regreso: "false".

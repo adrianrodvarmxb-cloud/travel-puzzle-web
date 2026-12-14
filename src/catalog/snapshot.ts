@@ -6,6 +6,7 @@ import { toEntry, CATALOG_SHAPE, CATALOG_VERSION, type CatalogEntry } from './li
 import { catalogClassifier, catalogFacets } from '@/taxonomy/lib/publish';
 import { DEFAULT_DICTIONARY, DEFAULT_MAPPINGS } from '@/taxonomy/data';
 import { catalogExperiencesTotal } from '@/tours/lib/available-catalog';
+import { readPaged } from './lib/paged-read';
 
 /**
  * REQ-035: índice compacto del catálogo por idioma. Una sola consulta (JOIN, sin parámetros por id)
@@ -18,7 +19,9 @@ FROM Tour t
 LEFT JOIN TourTranslation tr ON tr.tourId = t.id AND tr.language = ?1
 LEFT JOIN City c ON c.id = t.cityId
 LEFT JOIN Country co ON co.id = t.countryId
-WHERE t.isActive = 1`;
+WHERE +t.isActive = 1 AND t.id > ?2 -- REQ-11399: «+» = recorre la llave primaria en orden (sin ordenar en temporal); ~4k filas leídas por página
+ORDER BY t.id
+LIMIT ?3`; // REQ-11399: por páginas con llave (ver lib/paged-read.ts)
 
 export function loadCatalog(language: string): Promise<CatalogEntry[]> {
   // REQ-058: la firma de forma invalida la caché cuando cambian los campos del índice
@@ -26,13 +29,14 @@ export function loadCatalog(language: string): Promise<CatalogEntry[]> {
   return cached(cacheKey('catalog', { language, v: CATALOG_VERSION, shape: CATALOG_SHAPE }) /* REQ-10993: v7 = fechas en una cadena (historial en CATALOG_VERSION) */, { ttlSec: 1800, staleSec: 86400 }, () =>
     withRetry(async () => {
       const db = getD1() as unknown as { prepare(s: string): { bind(...v: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }> } } };
-      const { results } = await db.prepare(SQL).bind(language).all();
       const classify = catalogClassifier(DEFAULT_DICTIONARY, DEFAULT_MAPPINGS);
-      return results.map((r) => {
+      // REQ-11399 (INC-035): páginas de 1,000 filas; cada una se vuelve entradas y se suelta antes de pedir la siguiente.
+      const fetchPage = async (afterId: string, limit: number) => (await db.prepare(SQL).bind(language, afterId, limit).all()).results;
+      return readPaged(fetchPage, (rows) => rows.map((r) => {
         const entry = toEntry(r, language);
         const c = classify({ providerId: r.providerId == null ? null : String(r.providerId) /* REQ-3502 */, categoryId: r.categoryId === null ? null : Number(r.categoryId), price: r.priceValue === null ? null : Number(r.priceValue), durationMinutes: r.durationMinutes === null ? null : Number(r.durationMinutes), title: String(r.title ?? ''), cities: cityNamesOf(r.cityTr), languages: entry.languages }); // REQ-1253
         return { ...entry, formato: c.formato, ...catalogFacets(c) }; // REQ-1421 / REQ-1422
-      });
+      }));
     }),
     // REQ-11076 (INC-032): vencido (> 30 min) pero dentro del día, el índice se sirve de la copia de L2 (parse de ~12 MB,
     // 2–7 s) y se recarga de D1 (11–18 s, ~57 MB de pico) en segundo plano, una reconstrucción a la vez por isolate:

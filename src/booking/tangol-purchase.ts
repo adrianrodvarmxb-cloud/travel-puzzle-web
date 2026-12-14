@@ -75,7 +75,7 @@ export async function startTangolPurchase(input: TangolDetailsInput, seen: numbe
   const id = d.newId();
   const ref = d.newRef();
   try {
-    await d.saveRequest(tangolRequestRow({ input, tour, option: { code: option.code, name: option.name, startTime: option.startTime }, quote: { total: quote.total, currency }, id, ref }));
+    await d.saveRequest(tangolRequestRow({ input, tour, option: { code: option.code, name: option.name, startTime: option.startTime }, quote: { total: quote.total, currency }, id, ref, at: d.now }));
   } catch (e) {
     d.log(`[reserva tangol] alta ${ref}`, e);
     return falla("unavailable");

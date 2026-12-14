@@ -42,7 +42,16 @@ export const POLICY = {
   tourDetail: { ttlSec: 600, staleSec: 6 * 3600 },
   countries: { ttlSec: 3600, staleSec: 24 * 3600 },
   metadata: { ttlSec: 600, staleSec: 24 * 3600 },
-  home: { ttlSec: 300, staleSec: 6 * 3600 },
+  /**
+   * REQ-11412: el inicio (y sus carruseles) se rearma de D1 cada 30 min, no cada 5: cada rearmado lee ~61 mil filas
+   * (candidatas por proveedor) y corría ~960 veces al día (~58 M filas). El catálogo se sincroniza una vez al día.
+   */
+  home: { ttlSec: 1800, staleSec: 6 * 3600 },
+  /**
+   * REQ-11412: árbol de destinos (`getDestinations`): cada armado lee ~37 mil filas (todos los tours listados con sus
+   * títulos) y con 5 min corría ~1,470 veces al día (~55 M filas). 30 min; la copia vencida sirve 1 h como antes.
+   */
+  destinos: { ttlSec: 1800, staleSec: 3600 },
   /** REQ-306: ficha de viaje propio; corta para que una edición del gestor se vea pronto. */
   ownTrip: { ttlSec: 120, staleSec: 6 * 3600 },
 } satisfies Record<string, CachePolicy>;
