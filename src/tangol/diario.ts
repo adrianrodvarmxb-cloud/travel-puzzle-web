@@ -37,7 +37,7 @@ export const EXPORT_QUERIES: ReadonlyArray<{ archivo: string; sql: string }> = [
   { archivo: "sync.json", sql: `SELECT "status", "nextPage", "totalPages", "runStartedAt" FROM "SyncMetadata" WHERE "provider" = 'tangol'` },
   { archivo: "provider-record.json", sql: `SELECT "externalId", "rawHash", "lastSeenAt" FROM "ProviderRecord" WHERE "provider" = 'tangol'` },
   { archivo: "tangol-tours.json", sql: `SELECT "externalId", "syncStatus", "missingRuns", "isActive", "lastSeenAt", "cityId" FROM "Tour" WHERE "providerId" = 'tangol'` }, // REQ-11172: cityId desempata la ciudad de los partidos
-  { archivo: "tour-columns.json", sql: TOUR_META_COLUMNS_SQL }, // REQ-11433: ¿ya están las columnas de la 0046?
+  { archivo: "tour-columns.json", sql: TOUR_META_COLUMNS_SQL }, // REQ-11433: ¿ya están las columnas de la 0047?
 ];
 
 export interface PasoDiario { paso: number; accion: AccionPaso; sqlAplicado: boolean; copia: "ok" | "incompleta" | "sin-objetos"; decision: DecisionDiaria }

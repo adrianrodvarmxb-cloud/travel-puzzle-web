@@ -24,7 +24,7 @@ const fila = (externalId: number, providerId: string) => ({
     childAgeFrom: 3, childAgeTo: 11, infantAgeFrom: null, infantAgeTo: null,
     // REQ-10944: opciones con tarifa pública y traslado (TourOption, 0036).
     options: [{ code: "CT", description: "Con traslado", startTime: "08:00", currency: "USD", rackAdult: 52, transferIncluded: true, hoursBooking: 24, hoursCancelation: 48 }],
-    // REQ-11432 / REQ-11435: columnas de la 0046.
+    // REQ-11432 / REQ-11435: columnas de la 0047.
     seasonMonths: [7, 8, 9], providerPopularity: 7, providerTypeDesc: "Excursiones", providerSubTypeDesc: "Clásicas",
   },
   translations: [{ language: "es" as const, title: `Tour ${externalId}`, brief: null, description: null, url: "/destinos/ar/buenos-aires" }],
@@ -178,8 +178,8 @@ describe("REQ-11049: tours de Tangol vistos sin tarifa", () => {
   });
 });
 
-describe("REQ-11433: temporada, popularidad y categoría original (0046) solo si las columnas existen", () => {
-  it("REQ-11433: por omisión el SQL del sync no nombra las columnas de la 0046", async () => {
+describe("REQ-11433: temporada, popularidad y categoría original (0047) solo si las columnas existen", () => {
+  it("REQ-11433: por omisión el SQL del sync no nombra las columnas de la 0047", async () => {
     const repo = createTangolSqlRepo(vacio, newId);
     await repo.upsertTours([fila(1234, "tangol")]);
     expect(repo.sql()).not.toContain("seasonMonths");

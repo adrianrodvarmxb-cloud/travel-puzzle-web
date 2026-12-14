@@ -14,12 +14,12 @@ function db(conMigracion: boolean) {
   d.exec(`CREATE TABLE "Tour"("id" TEXT PRIMARY KEY, "externalId" INTEGER NOT NULL, "providerId" TEXT NOT NULL, "includes" TEXT NOT NULL)`);
   d.prepare(`INSERT INTO "Tour" VALUES ('a', 58, 'tangol', '[]')`).run();
   d.prepare(`INSERT INTO "Tour" VALUES ('b', 58, 'freetour', '[]')`).run();
-  if (conMigracion) d.exec(readFileSync("migrations/0046_tour_temporada_popularidad.sql", "utf8"));
+  if (conMigracion) d.exec(readFileSync("migrations/0047_tour_temporada_popularidad.sql", "utf8"));
   return d;
 }
 
-describe("REQ-11432 / REQ-11435: UPDATE de temporada, popularidad y categoría original (0046)", () => {
-  it("REQ-11432: escribe las 4 columnas del tour por (proveedor, número) contra la 0046 real, sin tocar otro proveedor", () => {
+describe("REQ-11432 / REQ-11435: UPDATE de temporada, popularidad y categoría original (0047)", () => {
+  it("REQ-11432: escribe las 4 columnas del tour por (proveedor, número) contra la 0047 real, sin tocar otro proveedor", () => {
     const d = db(true);
     for (const s of tangolMetaStatements([fila])) d.prepare(s.sql).run(...(s.params as never[]));
     expect(d.prepare(`SELECT "id", "seasonMonths", "providerPopularity", "providerTypeDesc", "providerSubTypeDesc" FROM "Tour" ORDER BY "id"`).all()).toEqual([
@@ -33,7 +33,7 @@ describe("REQ-11432 / REQ-11435: UPDATE de temporada, popularidad y categoría o
     expect(s.params.slice(0, 4)).toEqual([null, null, null, null]);
   });
 
-  it("REQ-11433: la consulta del export dice si están las columnas; sin la 0046, false (y el UPDATE fallaría)", () => {
+  it("REQ-11433: la consulta del export dice si están las columnas; sin la 0047, false (y el UPDATE fallaría)", () => {
     const sin = db(false);
     expect(metaColumnsPresent(sin.prepare(TOUR_META_COLUMNS_SQL).all() as Record<string, unknown>[])).toBe(false);
     expect(() => sin.prepare(tangolMetaStatements([fila])[0].sql)).toThrow(/no such column/);

@@ -83,7 +83,7 @@ describe("REQ-11173: entradas a partidos de Tangol en la plantilla de Tangol, co
   });
 });
 
-describe("REQ-11434: la temporada de Tangol sale en Datos clave desde seasonMonths (0046)", () => {
+describe("REQ-11434: la temporada de Tangol sale en Datos clave desde seasonMonths (0047)", () => {
   it("REQ-11434: meses de invierno → «De julio a septiembre»; 12 meses → «Todo el año»; sin meses, null", () => {
     const con = (seasonMonths: number[] | null, lang: TangolInput["lang"] = "es") => tangolToFicha({ ...base(), lang, row: { ...base().row, seasonMonths } }).facts.season;
     expect(con([7, 8, 9])).toBe("De julio a septiembre");

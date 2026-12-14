@@ -1,6 +1,6 @@
 /**
  * REQ-11434 (cita REQ-10598): la temporada del bloque 5 «Datos clave» desde los meses en que opera el proveedor
- * (Tangol `ListMonths`, columna `seasonMonths` de la 0046). Como la ficha de Tangol («Temporada: Julio - Mayo») y la de
+ * (Tangol `ListMonths`, columna `seasonMonths` de la 0047). Como la ficha de Tangol («Temporada: Julio - Mayo») y la de
  * Civitatis («Disponible de noviembre a marzo»): 12 meses → «Todo el año»; meses seguidos (aunque crucen de año) →
  * «De noviembre a marzo»; un mes → «Diciembre»; meses sueltos → «Enero, marzo y mayo». Sin meses → null (la fila no
  * sale; nada inventado). Nombres fijos por idioma, sin `Intl` (INC-001). Pura.

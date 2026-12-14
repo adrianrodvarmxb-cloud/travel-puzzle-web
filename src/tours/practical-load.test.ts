@@ -95,9 +95,9 @@ describe("REQ-10844: fila práctica cruda para el modelo común", () => {
     const r = await loadPracticalRow(sin as never, "t1", ON);
     expect(r).toMatchObject({ cancellationPolicy: "Sin cargo hasta 24 h." });
     expect(r).not.toHaveProperty("whatToBring");
-    expect(sin.calls).toHaveLength(3); // REQ-11434: primero intenta con la 0046, luego sin ella, luego solo la 0031
+    expect(sin.calls).toHaveLength(3); // REQ-11434: primero intenta con la 0047, luego sin ella, luego solo la 0031
   });
-  it("REQ-11434: con la 0046 trae también seasonMonths; sin ella, la fila 0031/0032 completa sin temporada (en 2 lecturas)", async () => {
+  it("REQ-11434: con la 0047 trae también seasonMonths; sin ella, la fila 0031/0032 completa sin temporada (en 2 lecturas)", async () => {
     const con = fakeDb(SEASON_COLUMNS, { ...fila, seasonMonths: "[7,8,9]" });
     expect(await loadPracticalRow(con as never, "t1", ON)).toMatchObject({ seasonMonths: "[7,8,9]", whatToBring: "Agua" });
     expect(con.calls).toHaveLength(1);

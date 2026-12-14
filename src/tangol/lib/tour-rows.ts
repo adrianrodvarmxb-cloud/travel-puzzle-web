@@ -28,7 +28,7 @@ import { normalizeCurrency } from "./currency";
  *   (proveedor)       → Tour.providerTitle = «Tangol Tours» (REQ-10542: dice quién opera)
  *   Reviews/ReviewsQty→ Tour.rating / Tour.reviewsNumber (solo reseñas reales, REQ-450)
  *   OperationDays, HoursBooking, vigencias y bloqueos (tarifas) → Tour.availabilityRules (0031, REQ-10513)
- *   ListMonths, Popularity, TypeDesc, SubTypeDesc → columnas de la 0046 (REQ-11432/11435)
+ *   ListMonths, Popularity, TypeDesc, SubTypeDesc → columnas de la 0047 (REQ-11432/11435)
  *   UrlHomePic        → Tour.titleImageURL y primera imagen
  *   UrlTour           → NO se guarda: nunca se enlaza ni se nombra al proveedor
  *   cityId / countryId→ los entrega el mapeo de ciudades por parámetro (REQ-1624, otro frente)
@@ -73,7 +73,7 @@ export interface TangolTourRow extends TourRow {
   childAgeTo: number | null;
   infantAgeFrom: number | null;
   infantAgeTo: number | null;
-  /** REQ-11432 / REQ-11435: columnas de la migración 0046; las escribe `tangolMetaStatements` solo si existen. */
+  /** REQ-11432 / REQ-11435: columnas de la migración 0047; las escribe `tangolMetaStatements` solo si existen. */
   seasonMonths: number[] | null;
   providerPopularity: number | null;
   providerTypeDesc: string | null;

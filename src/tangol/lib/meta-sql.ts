@@ -3,7 +3,7 @@ import type { TangolTourRow } from "./tour-rows";
 
 /**
  * REQ-11432 / REQ-11435 (cita REQ-10598, decisión 20): temporada, popularidad y denominación original de la categoría
- * en las columnas de la migración 0046. Van en un UPDATE aparte por (proveedor, número), igual que `extra-sql.ts`, y
+ * en las columnas de la migración 0047. Van en un UPDATE aparte por (proveedor, número), igual que `extra-sql.ts`, y
  * SOLO cuando el export de D1 confirma que las columnas existen (`metaColumnsPresent`): así el archivo .sql del sync
  * no falla entero si el código llega antes que la migración. Pura: devuelve sentencias.
  */
@@ -24,10 +24,10 @@ export function tangolMetaStatements(rows: readonly MetaRow[]): Stmt[] {
   }));
 }
 
-/** Consulta del export (solo lectura) que dice qué columnas de la 0046 ya existen en "Tour". */
+/** Consulta del export (solo lectura) que dice qué columnas de la 0047 ya existen en "Tour". */
 export const TOUR_META_COLUMNS_SQL = `SELECT "name" FROM pragma_table_info('Tour') WHERE "name" IN (${TANGOL_META_COLUMNS.map((c) => `'${c}'`).join(", ")})`;
 
-/** true solo si el export trae las 4 columnas de la 0046; sin archivo o con alguna faltante, false. */
+/** true solo si el export trae las 4 columnas de la 0047; sin archivo o con alguna faltante, false. */
 // REQ-11433
 export function metaColumnsPresent(rows: readonly Record<string, unknown>[]): boolean {
   const names = new Set(rows.map((r) => String(r.name ?? "")));

@@ -329,7 +329,7 @@ describe("REQ-3504: basura del servidor de Tangol dentro de los datos", () => {
   });
 });
 
-describe("REQ-11432 / REQ-11435: la fila lleva temporada, popularidad y categoría original (0046)", () => {
+describe("REQ-11432 / REQ-11435: la fila lleva temporada, popularidad y categoría original (0047)", () => {
   it("REQ-11432: la temporada sale de ListMonths de la lista; sin ella, del detalle; sin ninguna, null", () => {
     const conLista = infoTourSchema.parse({ ...rawTour, ListMonths: ["07-2026", "08-2026", "09-2026"], TourDetails: { ListMonths: ["01-2026"], Popularity: 5, TypeDesc: "Excursiones", SubTypeDesc: "Clásicas" } });
     const r1 = toTangolTourRow(conLista, deps());

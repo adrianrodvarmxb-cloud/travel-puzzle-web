@@ -94,9 +94,9 @@ function agencyTrips(): AgencyTripPlace[] {
   const estadoPrevio = toSyncState(readExportRows(json("sync.json")));
   // REQ-10944: `TourOption` (0036) se escribe solo con TANGOL_OPTIONS_TABLE_ON=true, después de que el PO aplique la migración.
   const optionsTable = (process.env.TANGOL_OPTIONS_TABLE_ON ?? "").trim() === "true";
-  // REQ-11433: temporada, popularidad y categoría original (0046) solo si el export confirma que las columnas existen.
+  // REQ-11433: temporada, popularidad y categoría original (0047) solo si el export confirma que las columnas existen.
   const metaColumns = existsSync(join(entrada, "tour-columns.json")) && metaColumnsPresent(readExportRows(json("tour-columns.json")));
-  console.log(`Temporada y popularidad (0046): ${metaColumns ? "se escriben" : "columnas ausentes, no se escriben"}`);
+  console.log(`Temporada y popularidad (0047): ${metaColumns ? "se escriben" : "columnas ausentes, no se escriben"}`);
   const repo = createTangolSqlRepo({
     countries: toExistingCountries(readExportRows(json("countries.json"))),
     cities: toExistingCities(readExportRows(json("cities.json"))),

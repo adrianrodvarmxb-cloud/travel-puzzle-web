@@ -19,7 +19,7 @@ export const PRACTICAL_COLUMNS = [
   ...BASE_COLUMNS,
   "endPoint", "whatToBring", "physicalRequirements", "difficulty", "providerNotes", "childAgeFrom", "childAgeTo", "infantAgeFrom", "infantAgeTo",
 ] as const;
-/** REQ-11434: 0031 + 0032 + la temporada de la 0046 (popularidad y categoría original no se leen: no se muestran). */
+/** REQ-11434: 0031 + 0032 + la temporada de la 0047 (popularidad y categoría original no se leen: no se muestran). */
 export const SEASON_COLUMNS = [...PRACTICAL_COLUMNS, "seasonMonths"] as const;
 
 /** Gate C (REQ-3311): un proveedor tras su bandera apagada no sale ni en estos datos. */
@@ -57,7 +57,7 @@ export async function loadPracticalInfo(db: D1, tourId: string, lang: string, en
  * modelo común de la ficha (`ficha/lib/tour-input.ts`) sin pasar por la vista. null si la base falla o no hay fila.
  */
 // REQ-10844
-// REQ-11434: primero con la temporada (0046); si la 0046 aún no está, sin ella; si tampoco la 0032, solo la 0031.
+// REQ-11434: primero con la temporada (0047); si la 0047 aún no está, sin ella; si tampoco la 0032, solo la 0031.
 export async function loadPracticalRow(db: D1, tourId: string, env: ProviderVisibilityEnv): Promise<Record<string, unknown> | null> {
   for (const cols of [SEASON_COLUMNS, PRACTICAL_COLUMNS, BASE_COLUMNS]) {
     try {

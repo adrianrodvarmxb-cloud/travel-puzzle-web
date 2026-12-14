@@ -37,7 +37,7 @@ export interface TangolRow {
   cancellationPolicy: string | null; availabilityRules: unknown;
   whatToBring: string | null; physicalRequirements: string | null; difficulty: string | null; providerNotes: string | null;
   childAgeFrom: number | null; childAgeTo: number | null;
-  /** REQ-11434: meses del año en que opera (1–12, columna `seasonMonths` de la 0046); opcional, sin ellos no hay temporada. */
+  /** REQ-11434: meses del año en que opera (1–12, columna `seasonMonths` de la 0047); opcional, sin ellos no hay temporada. */
   seasonMonths?: readonly number[] | null;
 }
 

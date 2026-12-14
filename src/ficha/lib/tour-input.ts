@@ -126,7 +126,7 @@ export function tourFichaInput(s: TourFichaSource, o: TourFichaOptions): TangolI
     providerNotes: (p.providerNotes as string | null | undefined) ?? null,
     childAgeFrom: num(p.childAgeFrom),
     childAgeTo: num(p.childAgeTo),
-    seasonMonths: parseSeasonMonths(p.seasonMonths), // REQ-11434 (0046; sin la columna, [] y la fila no sale)
+    seasonMonths: parseSeasonMonths(p.seasonMonths), // REQ-11434 (0047; sin la columna, [] y la fila no sale)
   };
   const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;
   return { row, ...commonInput(s, o, providerId, languages), optionRecords: s.options ?? [] }; // REQ-10944

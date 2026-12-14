@@ -22,7 +22,7 @@ import { providerCategoryText, providerPopularity, seasonMonths } from "./season
  *   ChdFrom/ChdTo, InfFrom/InfTo → Tour.childAgeFrom/To, infantAgeFrom/To (0032, REQ-10538)
  *   Reviews / ReviewsQty       → Tour.rating / Tour.reviewsNumber (solo reseñas reales, REQ-450)
  *   ListMonths / Popularity / TypeDesc / SubTypeDesc → Tour.seasonMonths / providerPopularity / providerTypeDesc /
- *                                providerSubTypeDesc (0046, REQ-11432/11435; un dato con otra forma queda en null)
+ *                                providerSubTypeDesc (0047, REQ-11432/11435; un dato con otra forma queda en null)
  *
  * Los nombres `Summary`, `PicList`, `StartPoint`, `DetIncluye`, `DetNoIncluye`, `CancelationPolicy`,
  * `TourLanguages`, `Reviews` y `ReviewsQty` son los del swagger real de Tangol (GetTourDetailsResponse).
