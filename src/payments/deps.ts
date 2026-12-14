@@ -22,6 +22,7 @@ import { avisarPORetencion } from "./held-po";
 import { conWhatsAppPO } from "@/notifications/whatsapp-po";
 import { voucherCobroPO } from "@/tangol/lib/voucher-po";
 import { reservaVivaConProveedor, type ReservaOcto, type SolicitudProveedor } from "./lib/hold-confirmada";
+import { operadorDeFuentes } from "@/booking/lib/operado-en-destino"; // REQ-10794
 
 const env = () => process.env as Record<string, string | undefined>;
 
@@ -39,13 +40,32 @@ function mailer() {
   return { send, team: conWhatsAppPO((m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }), e) };
 }
 
+/**
+ * REQ-10794: operador en destino de la solicitud (el tour del proveedor por id; si no, la agencia del viaje). null si no
+ * consta o si la lectura falla: el correo sale igual, sin la leyenda.
+ */
+async function operadorDeSolicitud(tripId: string | null | undefined): Promise<string | null> {
+  if (!tripId) return null;
+  try {
+    const prisma = getPrisma();
+    const tour = await prisma.tour.findUnique({ where: { id: tripId }, select: { providerTitle: true } });
+    if (tour) return operadorDeFuentes({ tour: tour.providerTitle });
+    const trip = await prisma.trip.findUnique({ where: { id: tripId }, select: { agency: { select: { name: true } } } });
+    return operadorDeFuentes({ agencia: trip?.agency?.name ?? null });
+  } catch (e) {
+    console.warn(`[pagos] operador de ${tripId}:`, (e as Error).message);
+    return null;
+  }
+}
+
 async function findRequest(id: string): Promise<PayRequest | null> {
   const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true, date: true, adults: true, children: true, infants: true, tripId: true } }); // REQ-3523
   if (!r) return null;
   // REQ-11331: las notas de impuestos de la ficha (p. ej. IVA de hotel) van en la confirmación; si la lectura falla, sin ellas.
   const trip = r.tripId ? await getPrisma().trip.findUnique({ where: { id: r.tripId }, select: { importantInfo: true } }).catch(() => null) : null;
   const avisos = taxNotes(trip?.importantInfo);
-  const base: PayRequest = { id: r.id, ref: r.ref, tripTitle: r.tripTitle, email: r.email, firstName: r.firstName, language: r.language, date: r.date, adults: r.adults, children: r.children, infants: r.infants };
+  const operador = await operadorDeSolicitud(r.tripId); // REQ-10794
+  const base: PayRequest = { id: r.id, ref: r.ref, tripTitle: r.tripTitle, email: r.email, firstName: r.firstName, language: r.language, date: r.date, adults: r.adults, children: r.children, infants: r.infants, ...(operador ? { operador } : {}) };
   return avisos.length ? { ...base, avisos } : base;
 }
 
@@ -211,8 +231,10 @@ export function settleDeps(): SettleDeps {
     siteUrl: site,
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
     async findHeld(ref) {
-      const r = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, date: true, adults: true, children: true, infants: true } });
-      if (!r) return null;
+      const row = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, date: true, adults: true, children: true, infants: true, tripId: true } });
+      if (!row) return null;
+      const { tripId, ...base } = row;
+      const r = { ...base, operador: await operadorDeSolicitud(tripId) }; // REQ-10794
       const p = await prisma.payment.findFirst({
         where: { requestId: r.id, status: "held" }, orderBy: { createdAt: "desc" },
         select: { id: true, paymentIntent: true, amountCentavos: true, originalAmount: true, originalCurrency: true, kind: true },

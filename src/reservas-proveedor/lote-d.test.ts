@@ -103,7 +103,7 @@ describe("REQ-11371, REQ-11372: al confirmar, un solo correo con el número del 
     const t = await montar();
     await responderEnlace(tok(t.correo().text, 0), { ...FORM, punto: "Lobby Hotel Taj" }, t.deps());
     const x = t.correosCliente[0].text;
-    for (const s of ["Tu comprobante", "Confirmación del operador: EX-4471", "Quién opera: Exotic Escapes", "Fecha: 2027-03-10", "Hora (local): 09:00",
+    for (const s of ["Tu comprobante", "Confirmación del operador: EX-4471", "Servicio operado en destino por: Exotic Escapes" /* REQ-11133 */, "Fecha: 2027-03-10", "Hora (local): 09:00",
       "Punto de encuentro: Lobby Hotel Taj (https://www.google.com/maps/search/?api=1&query=Lobby%20Hotel%20Taj)", "Viajeros: Ana Pérez · 2 adultos, 1 menor",
       "Incluye: Guía en español; Hoteles 4*", "No incluye: Vuelos internacionales", "Hasta 29 días antes: 75% de reembolso.",
       "/contrato-de-adhesion", "/terminos", "/privacidad", "RNT 0410005dffc63"]) expect(x, s).toContain(s);
@@ -183,7 +183,7 @@ describe("REQ-11385: recordatorios antes del viaje (30, 7 y 2 días)", () => {
     expect(await run("2027-02-10T12:00:00.000Z")).toEqual({ enviados: 1, errores: 0 }); // a 28 días: el de 30
     expect(await run("2027-02-10T13:00:00.000Z")).toEqual({ enviados: 0, errores: 0 }); // el cron repetido no duplica
     expect(enviados[0].subject).toBe("Travel Puzzle / Tu viaje es en 30 días · Rajastán 8 días · Privado · SOL-20261211-ABCD");
-    for (const s of ["Pasaporte:", "Visa y requisitos: Visa electrónica (e-Visa) antes de salir.", "Vuelos:", "Confirmación del operador: EX-4471", "Emergencias en destino (24 h): +962 798 985 070"])
+    for (const s of ["Pasaporte:", "Visa y requisitos: Visa electrónica (e-Visa) antes de salir.", "Vuelos:", "Confirmación del operador: EX-4471", "El día del tour (si no encuentras el punto de encuentro o vas tarde)" /* REQ-11191 */, "+962 798 985 070"])
       expect(enviados[0].text, s).toContain(s);
     expect(await run("2027-03-05T12:00:00.000Z")).toEqual({ enviados: 1, errores: 0 }); // a 5 días: el de 7
     expect(await run("2027-03-08T12:00:00.000Z")).toEqual({ enviados: 1, errores: 0 }); // a 2 días

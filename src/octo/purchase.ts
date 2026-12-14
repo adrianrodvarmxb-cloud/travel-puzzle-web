@@ -94,6 +94,8 @@ export interface PurchaseDeps {
   registrarDevolucion?(requestId: string, nota: string): Promise<unknown>;
   /** REQ-11358: organizador del .ics del boleto (EMAIL_FROM); opcional. */
   organizerEmail?: string;
+  /** REQ-10794: nombre del operador (agencia del gestor, «Big Bus Tours»); sale «Servicio operado en destino por: X» en el boleto. */
+  operador?: string;
 }
 
 export type StartResult =
@@ -227,7 +229,7 @@ export async function onPurchasePaid(requestId: string, d: PurchaseDeps): Promis
     const cal = calendarioDeViaje({ ref: req.ref, titulo: req.tripTitle, fecha: req.date, hora: null, duracionMin: null, zona: null, lugar: null,
       descripcion: `Travel Puzzle · ${req.ref}${confirmed.supplierReference ? ` · Ref. ${confirmed.supplierReference}` : ""}`, organizador: d.organizerEmail ?? "reservas@travelpuzzle.com.mx",
       email: req.email, nombre: `${req.firstName} ${req.lastName}`.trim(), now: d.now.getTime() });
-    const ticket = { ref: req.ref, title: req.tripTitle, date: req.date, pax, firstName: req.firstName, logoUrl: d.logoUrl, lang, calendario: cal.enlaces, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) };
+    const ticket = { ref: req.ref, title: req.tripTitle, date: req.date, pax, firstName: req.firstName, logoUrl: d.logoUrl, lang, calendario: cal.enlaces, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}), operador: d.operador ?? null /* REQ-10794 */ };
     await d
       .sendCustomer({ to: req.email, ...buildTicketEmail(ticket, delivery), ...(cal.adjunto ? { attachments: [cal.adjunto] } : {}) })
       .catch((e) => log(`correo del boleto ${req.ref}`, e));

@@ -63,6 +63,16 @@ describe("correo de respaldo al cliente (mismo estilo que los correos de pago)",
     expect(m.html).toContain(logo);
   });
 
+  it("REQ-10794: confirmada sin comprobante aparte nombra al operador («Servicio operado en destino por: X»), es/en; no se manda a Mila", () => {
+    const es = correoRespaldo({ ...BASE, estado: "confirmada", confirmacion: "EX-4471", operador: "Exotic Escapes" }, logo)!;
+    expect(es.text).toContain("Servicio operado en destino por: Exotic Escapes");
+    const en = correoRespaldo({ ...BASE, idioma: "en", estado: "confirmada", confirmacion: "EX-4471", operador: "Exotic Escapes" }, logo)!;
+    expect(en.text).toContain("Service operated locally by: Exotic Escapes");
+    expect(correoRespaldo({ ...BASE, estado: "recibida", operador: "Exotic Escapes" }, logo)!.text).not.toContain("Servicio operado en destino por");
+    expect(correoRespaldo({ ...BASE, estado: "confirmada", confirmacion: "EX-4471" }, logo)!.text).not.toContain("Servicio operado en destino por");
+    expect(cuerpoAvisoMila({ ...BASE, estado: "confirmada", confirmacion: "EX-4471", operador: "Exotic Escapes" })).not.toHaveProperty("operador");
+  });
+
   it("REQ-11319: confirmada → número de confirmación, punto de encuentro y, si se cobró, que se hizo el cargo; en inglés si el cliente es en", () => {
     const es = correoRespaldo({ ...BASE, estado: "confirmada", confirmacion: "EX-4471", puntoEncuentro: "Lobby del hotel", cobrado: true }, logo)!;
     expect(es.subject).toBe("Travel Puzzle / Tu reserva está confirmada y pagada · SOL-20261211-ABCD"); // REQ-11371
