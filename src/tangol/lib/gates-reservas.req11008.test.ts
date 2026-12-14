@@ -92,11 +92,11 @@ describe("REQ-10550: G4 = A, voucher de Travel Puzzle con el operador Tangol Tou
     bookingConfirmation: "TG-123456", pickUpLocation: null, pickUpTime: null,
     centavos: 180050, hoursCancelation: 48, logoUrl: "https://tp.test/logo.png", siteUrl: "https://travelpuzzle.com.mx", whatsapp: "+52 55 1234 5678",
   };
-  it("REQ-10550: el voucher sale con la marca Travel Puzzle y su folio, «Opera en destino: Tangol Tours» y la confirmación de Tangol", () => {
+  it("REQ-10550: el voucher sale con la marca Travel Puzzle y su folio, «Servicio operado en destino por: Tangol Tours» (literal del dictamen, REQ-11133) y la confirmación de Tangol", () => {
     const v = voucherTangol(base);
     expect(v.subject).toMatch(/^Travel Puzzle \//);
     expect(v.text).toContain("Folio Travel Puzzle: SOL-20261212-A1B2");
-    expect(v.text).toContain("Opera en destino: Tangol Tours");
+    expect(v.text).toContain("Servicio operado en destino por: Tangol Tours");
     expect(v.text).toContain("Confirmación de Tangol: TG-123456");
   });
 });
