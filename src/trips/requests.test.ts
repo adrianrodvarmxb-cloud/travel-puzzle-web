@@ -7,7 +7,7 @@ const trip = {
   options: [{ id: "g1", name: "En grupo", mode: "group" as const, adult: 1000, child: 600, infant: 0, childAgeMin: 3, childAgeMax: 11 }],
   availability: { weekdays: [5], slots: [{ time: "09:00", capacity: 10 }], closedDates: [], seasons: [] },
 };
-const input = requestInputSchema.parse({ kind: "reserva", tripId: "t1", date: "2027-03-05", time: "09:00", optionId: "g1", firstName: "Ana", lastName: "Pérez", email: "ana@example.com", phone: "+52 55 1234 5678", adults: 2, children: 1, childAges: [7], consent: true });
+const input = requestInputSchema.parse({ kind: "reserva", tripId: "t1", date: "2027-03-05", time: "09:00", optionId: "g1", firstName: "Ana", lastName: "Pérez", email: "ana@example.com", phone: "+52 55 1234 5678", adults: 2, children: 1, childAges: [7], consent: true, guardian: true /* REQ-11410 */ });
 
 function deps(over: Partial<RequestDeps> = {}): RequestDeps {
   return {
@@ -67,5 +67,19 @@ describe("submitRequest", () => {
     const saved = (d.save as ReturnType<typeof vi.fn>).mock.calls[0][0] as Record<string, unknown>;
     expect(saved.estimate).toBe(2600);
     expect(saved).not.toHaveProperty("notes");
+  });
+});
+
+describe("REQ-11410: la confirmación del tutor se guarda con la solicitud", () => {
+  it("REQ-11410: con un niño, la fila lleva minorGuardian con canal «solicitud» y la hora del servidor", async () => {
+    const d = deps();
+    await submitRequest(input, d);
+    expect(d.save).toHaveBeenCalledWith(expect.objectContaining({ minorGuardian: expect.objectContaining({ channel: "solicitud", at: "2027-03-01T12:00:00.000Z", lang: "es", confirmed: true }) }));
+  });
+  it("REQ-11410: sin menores, la fila no lleva la columna", async () => {
+    const d = deps();
+    await submitRequest({ ...input, children: 0, childAges: [], guardian: false }, d);
+    const row = (d.save as ReturnType<typeof vi.fn>).mock.calls[0][0] as Record<string, unknown>;
+    expect("minorGuardian" in row).toBe(false);
   });
 });
