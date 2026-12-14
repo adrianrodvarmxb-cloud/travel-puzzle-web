@@ -19,6 +19,7 @@ import { isTravelerFavorite } from "@/tours/lib/favorite";
 import { dificultadDesdeTexto } from "@/taxonomy/lib/difficulty";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { multilineText } from "../lib/meeting-groups";
+import { seasonLabel } from "../lib/season-label";
 
 export const TANGOL = "tangol";
 /**
@@ -36,6 +37,8 @@ export interface TangolRow {
   cancellationPolicy: string | null; availabilityRules: unknown;
   whatToBring: string | null; physicalRequirements: string | null; difficulty: string | null; providerNotes: string | null;
   childAgeFrom: number | null; childAgeTo: number | null;
+  /** REQ-11434: meses del año en que opera (1–12, columna `seasonMonths` de la 0046); opcional, sin ellos no hay temporada. */
+  seasonMonths?: readonly number[] | null;
 }
 
 export interface TangolInput {
@@ -89,7 +92,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
       durationMinutes: r.durationMinutes && r.durationMinutes > 0 ? r.durationMinutes : null,
       schedule: starts.length ? starts.join(" · ") : null,
       languages: strs(r.guideLanguages).map((l) => l.toLowerCase()),
-      season: null,
+      season: seasonLabel(r.seasonMonths, i.lang), // REQ-11434: «Todo el año», «De julio a septiembre»…; sin meses, null
       difficulty: dif?.nivel ?? null,
       ages,
     },
