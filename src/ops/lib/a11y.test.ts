@@ -19,14 +19,14 @@ describe("REQ-10641: accesibilidad de la ficha en el humo", () => {
     expect(a11yVerdict("/p", 1366, [v("region", "moderate"), v("x", "minor"), v("y", "")])).toEqual({ failures: [], warnings: [] });
   });
   it("REQ-10641: solo los contrastes conocidos quedan en aviso; un contraste nuevo tumba el humo", () => {
-    expect(Object.keys(CONTRASTES_EN_AVISO)).toContain("#ffffff on #008dff");
     const node = (fg: string, bg: string, id: string) => ({ target: [id], any: [{ data: { fgColor: fg, bgColor: bg } }] });
-    const r = a11yVerdict("/p", 1366, [{ id: "color-contrast", impact: "serious", nodes: [node("#FFFFFF", "#008DFF", "#azul"), node("#777777", "#ffffff", "#nuevo")] }]);
+    const enAviso = { "#ffffff on #008dff": "botón azul con texto blanco (3.35:1)" };
+    const r = a11yVerdict("/p", 1366, [{ id: "color-contrast", impact: "serious", nodes: [node("#FFFFFF", "#008DFF", "#azul"), node("#777777", "#ffffff", "#nuevo")] }], enAviso);
     expect(r.warnings).toHaveLength(1);
     expect(r.warnings[0]).toContain("#azul");
     expect(r.failures).toHaveLength(1);
     expect(r.failures[0]).toContain("color-contrast (serious, 1) #nuevo");
-    const sinDatos = a11yVerdict("/p", 390, [{ id: "color-contrast", impact: "serious", nodes: [{ target: ["#x"] }] }]);
+    const sinDatos = a11yVerdict("/p", 390, [{ id: "color-contrast", impact: "serious", nodes: [{ target: ["#x"] }] }], enAviso);
     expect(sinDatos.failures).toHaveLength(1);
   });
   it("REQ-10641: el humo corre axe en las fichas de cada ancho (390 y 1366) y suma sus fallas al veredicto", () => {
@@ -37,5 +37,11 @@ describe("REQ-10641: accesibilidad de la ficha en el humo", () => {
     expect(loop).toMatch(/\[1366, \{ viewport: \{ width: 1366/);
     expect(loop).toMatch(/a11yVerdict\(path, viewport, violations\)/);
     expect(smoke).toMatch(/smokeVerdict\(results, \[[^\]]*\.\.\.a11yFailures\]\)/);
+  });
+  it("REQ-10641: con el contraste arreglado (OK visual del PO pendiente en el PR) ya no queda ningún par en aviso; el azul de antes tumba el humo", () => {
+    expect(CONTRASTES_EN_AVISO).toEqual({});
+    const r = a11yVerdict("/p", 390, [{ id: "color-contrast", impact: "serious", nodes: [{ target: ["#azul"], any: [{ data: { fgColor: "#ffffff", bgColor: "#008dff" } }] }] }]);
+    expect(r.failures).toHaveLength(1);
+    expect(r.warnings).toEqual([]);
   });
 });

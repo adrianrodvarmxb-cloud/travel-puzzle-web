@@ -71,7 +71,7 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                                     ? 'bg-[#C12909] text-white'
                                     : c.bookable
                                       ? `bg-muted text-foreground border-b-2 border-tp-blue-primary${enlace || boton ? ' cursor-pointer hover:bg-tp-blue-primary/10' : ''}`
-                                      : 'text-muted-foreground/30 line-through'
+                                      : 'text-muted-foreground line-through'
                             }`;
                             const contenido = (
                                 <>
