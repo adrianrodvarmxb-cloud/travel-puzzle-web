@@ -81,7 +81,7 @@ export async function postCarrito(deps: CarritoDeps, cookie: string | null, raw:
   try {
     let cart: ServerCart | null = o.cart;
     for (let i = 0; i < SAVE_ATTEMPTS && cart; i++) {
-      const next = addLine(cart, input, piece, now.toISOString());
+      const next = addLine(cart, input, piece, now.toISOString(), req.value.lang); // REQ-11410: idioma del texto del tutor
       if (await deps.repo.save(next, now.toISOString())) return { status: 200, body: view(next), setCookie };
       // Otra petición escribió primero: se relee el carrito y se vuelve a aplicar la pieza sobre lo nuevo.
       cart = await deps.repo.load(o.id, o.hash);
