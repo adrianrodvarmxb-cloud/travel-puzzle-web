@@ -26,6 +26,9 @@ Actualizado: 11 dic 2026, 21:55 UTC (15:55 CDMX): constructora (Fable). **REQ-11
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11163 | «Tu viaje por día» en Arma tu viaje | NUEVO | `src/cart/lib/itinerary-view.ts`, `src/cart/por-dia.ts`, `src/cart/carrito-deps.ts`, `src/components/cart/TripByDay.tsx`, `src/app/arma-tu-viaje/page.tsx` | `itinerary-view.test.ts`, `por-dia.test.ts`, `TripByDay.test.ts` | EN CURSO (falta OK visual y encender) |
+| REQ-11429 | Código de lectura del carrito para Mila (oculto en el mensaje; bandera en CART_ADD_ENABLED) | NUEVO (cita REQ-10621) | `src/cart/lib/mila.ts`, `src/cart/lib/flags.ts`, `src/ops/lib/tablero-en-vivo.ts`, `wrangler.jsonc` | `src/cart/lib/mila.test.ts`, `src/ops/lib/tablero-en-vivo.test.ts` | CUMPLIDO en código (solo en preview) |
+| REQ-11430 | Mila lee el carrito: `GET /api/agente/carrito` (solo lectura) | NUEVO (cita REQ-11429) | `src/cart/carrito-mila.ts`, `src/cart/repository.ts`, `src/cart/carrito-deps.ts`, `src/app/api/agente/carrito/route.ts` | `src/cart/carrito-mila.test.ts` | CUMPLIDO en código (apagada) |
+| REQ-11431 | Botón «Revisar mi viaje con Mila» en «Tu viaje por día» | NUEVO (cita REQ-11429) | `src/components/cart/TripByDay.tsx`, `src/app/arma-tu-viaje/page.tsx` | `src/components/cart/TripByDay.test.ts` | CUMPLIDO en código (apagada) |
 
 Actualizado: 11 dic 2026, 21:10 UTC (15:10 CDMX): hilo «Poner primero las experiencias con costo». **REQ-11248:** es un orden, no un filtro: si el cliente pide un free tour (sitio o Mila), van primero; un destino solo con free tours los muestra todos.
 
