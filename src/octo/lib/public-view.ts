@@ -45,6 +45,8 @@ export function purchaseErrorMessage(code: Extract<StartResult, { ok: false }>["
     case "no_fx":
     case "invalid_amount":
       return { status: 409, message: "No pudimos calcular el precio en pesos. Escríbenos y te ayudamos a reservar." };
+    case "guardian": // REQ-11410
+      return { status: 400, message: "Como viaja un menor, marca la confirmación del padre, madre o tutor." };
     case "reserve_failed":
     case "stripe_error":
       return { status: 502, message: "No pudimos abrir el pago. Intenta de nuevo en unos minutos." };
@@ -71,6 +73,8 @@ export interface BuyState {
   phone: string;
   consent: boolean;
   language: "es" | "en";
+  /** REQ-11410: casilla del padre, madre o tutor (solo cuenta con boletos de menor). */
+  guardian?: boolean;
 }
 
 /** Cuerpo del POST /api/bigbus/compra desde el estado de la caja de compra (unidades en 0 no se mandan). */
@@ -90,6 +94,7 @@ export function buildPurchaseBody(s: BuyState) {
     phone: s.phone.trim(),
     language: s.language,
     consent: s.consent,
+    guardian: s.guardian === true, // REQ-11410
   };
 }
 
