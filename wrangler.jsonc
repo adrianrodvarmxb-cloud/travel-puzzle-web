@@ -222,6 +222,9 @@
     // "true" solo con la migración 0017 aplicada, preview, prueba de humo y OK del PO. Nada del sitio la lee todavía (T3).
     // REQ-3510 (INC-015): detenida. Cada corrida dejaba ~50 mil filas en ExperienceTaxonomy sin borrarlas y la base D1
     // llegó a ~9,998 MB de 10 GB. Se vuelve a encender solo con la limpieza de REQ-3511, preview, humo y OK del PO.
+    // REQ-10669 / REQ-10676 (olas D4/D5, sin variable nueva por el tope de 128): "guardar" = el cron guarda una fila por
+    // tour en ExperienceClass (migración 0046, sin crecer); "guardar,leer" = además las páginas la leen. "true" sigue
+    // siendo el recálculo viejo de la 0017 (detenido). Se enciende con la 0046 aplicada, preview y humo.
     "TAXONOMY_SYNC_ENABLED": "false",
     // Taxonomía T3 (REQ-406…408, REQ-261): Free tour = formato pieza-libre (sin 8, 17, 20, 24, 26, 28, 29, 30, 31, 35), sin online,
     // servicios ni categorías sin mapear en /destinos, /la-primera-pieza, sitemaps, inicio y venta cruzada; traslados de FREETOUR a Traslados.
