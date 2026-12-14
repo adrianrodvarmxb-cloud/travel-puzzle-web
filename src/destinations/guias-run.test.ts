@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateGuidesAgainstSite, citiesByExperiences, blogTerms, guidesForToday, cityPagesFromSite, CITY_PAGES_PATH } from "./guias-run";
+import { validateGuidesAgainstSite, citiesByExperiences, blogTerms, guidesForToday, cityPagesFromSite, reserveCitiesFromGitHub, CITY_PAGES_PATH } from "./guias-run";
 import { sampleGuide, w } from "./fixtures/guias";
 import { loadGuides } from "./guias";
 
@@ -127,5 +127,26 @@ describe("REQ-11115: el validador de guías exige primero las ciudades con prove
   it("REQ-11115: sin catálogo (o sin proveedores distintos de FREETOUR) no se aplica, como antes", async () => {
     const ok = await validateGuidesAgainstSite([bcn], { siteUrl: SITE, fetch: fc, now, existing: [] });
     expect(ok.ok ? [] : ok.problems).toEqual([]);
+  });
+});
+
+// REQ-11447 (coordinador, 13-12-2026): la elección del día salta las ciudades guardadas en la reserva (rama reserva/contenido).
+describe("REQ-11447: la elección del día salta las ciudades de la reserva", () => {
+  it("REQ-11447: una ciudad que está en la reserva no sale entre las del día", async () => {
+    const sin = await guidesForToday({ siteUrl: SITE, fetch: fc, existing: yaPublicadas });
+    expect(sin.ciudades[0]).toBe("es/sevilla");
+    const con = await guidesForToday({ siteUrl: SITE, fetch: fc, existing: yaPublicadas, reservadas: ["es/sevilla"] });
+    expect(con.ciudades).not.toContain("es/sevilla");
+    expect(con.ciudades[0]).toBe("es/barcelona");
+  });
+
+  it("REQ-11447: lee la carpeta guias/ de la rama reserva/contenido; si GitHub no responde, devuelve null y avisa", async () => {
+    const url = "https://api.github.com/repos/o/r/contents/guias?ref=reserva/contenido";
+    const ok = async (u: string) => ({ ok: u === url, status: u === url ? 200 : 404, text: async () => JSON.stringify([{ name: "2026-12-13-ar-esquel.json" }, { name: "LEEME.md" }]) });
+    expect(await reserveCitiesFromGitHub("o/r", ok)).toEqual(["ar/esquel"]);
+    const log: string[] = [];
+    const mal = async () => ({ ok: false, status: 503, text: async () => "" });
+    expect(await reserveCitiesFromGitHub("o/r", mal, (l) => log.push(l))).toBeNull();
+    expect(log.join(" ")).toMatch(/reserva/);
   });
 });
