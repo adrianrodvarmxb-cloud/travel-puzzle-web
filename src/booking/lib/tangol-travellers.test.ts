@@ -38,12 +38,12 @@ describe("REQ-11143: viajeros estructurados para MakeBooking", () => {
       input: {
         slug: "t", date: "2026-12-10", option: "A", people: { adults: 1, children: 1, infants: 1 },
         holder: { firstName: "Ana María", lastName: "Pérez López", email: "a@example.com", phone: "+52 55 1234 5678" },
-        travellers: viajeros, hotel: "", comments: "", language: "es",
+        travellers: viajeros, hotel: "", comments: "", language: "es", guardian: true,
       },
       tour: { id: "x", slug: "t", title: "T", externalId: 1, ages: null },
       option: { code: "A", name: "A", startTime: null },
       quote: { total: 10, currency: "USD" },
-      id: "id", ref: "ref",
+      id: "id", ref: "ref", at: new Date("2026-12-10T00:00:00Z"),
     });
     const notes = String(row.notes);
     expect(notes).toContain("Ana María Pérez López (adulto)");
