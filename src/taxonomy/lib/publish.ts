@@ -34,12 +34,22 @@ export function catalogClassifier(dict: Dictionary, mappings: Record<string, Map
   return (t) => {
     const hit = memo.get(t);
     if (hit) return hit;
-    const r = classify({ proveedor: t.providerId || DEFAULT_PROVIDER, categoriaId: t.categoryId ?? null, precio: t.price, durationMinutes: t.durationMinutes ?? null, titulo: t.title, ciudades: t.cities, idiomas: t.languages ? [...t.languages] : undefined }, dict, mappings, gates);
-    const term = dict.terminos.find((x) => x.eje === "formato" && x.slug === r.formato) as { guiaEnPersona?: boolean } | undefined;
-    const out: CatalogClass = { formato: r.formato, seccion: r.seccion, guiaEnPersona: !!term?.guiaEnPersona && !r.atributos.includes("autoguiado"), atributos: r.atributos, temas: r.temas };
+    const out = toCatalogClass(t, dict, mappings, gates);
     memo.set(t, out);
     return out;
   };
+}
+
+/**
+ * REQ-10669: la clasificación de UNA fila del catálogo, sin memo. La usan el clasificador en memoria de las páginas y el
+ * recálculo que la guarda en la base (src/taxonomy/store-pass.ts): las dos salen del mismo código, así que lo guardado
+ * es idéntico a lo calculado en memoria para el mismo dato.
+ */
+// REQ-10669 / REQ-11444
+export function toCatalogClass(t: CatalogTour, dict: Dictionary, mappings: Record<string, Mapping>, gates: Gates = DEFAULT_GATES): CatalogClass {
+  const r = classify({ proveedor: t.providerId || DEFAULT_PROVIDER, categoriaId: t.categoryId ?? null, precio: t.price, durationMinutes: t.durationMinutes ?? null, titulo: t.title, ciudades: t.cities, idiomas: t.languages ? [...t.languages] : undefined }, dict, mappings, gates);
+  const term = dict.terminos.find((x) => x.eje === "formato" && x.slug === r.formato) as { guiaEnPersona?: boolean } | undefined;
+  return { formato: r.formato, seccion: r.seccion, guiaEnPersona: !!term?.guiaEnPersona && !r.atributos.includes("autoguiado"), atributos: r.atributos, temas: r.temas };
 }
 
 /** REQ-1421 / REQ-1422: temas y atributos de un producto, ya en los valores del filtro de /tours. */
