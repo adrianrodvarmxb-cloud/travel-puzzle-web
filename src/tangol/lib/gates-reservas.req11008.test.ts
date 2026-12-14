@@ -44,6 +44,7 @@ const forma = {
   viajero_1_tipo: "adult", viajero_1_nombre: "Luis", viajero_1_apellido: "Pérez",
   viajero_2_tipo: "child", viajero_2_nombre: "Sofía", viajero_2_apellido: "Pérez", viajero_2_edad: "7",
   hotel: "", comentarios: "",
+  tutor: "on", // REQ-11410: con un menor, la confirmación del tutor es obligatoria
 };
 
 // REQ-10547
@@ -170,7 +171,7 @@ describe("REQ-10557: G11 = A, la reserva vive en TripRequest + Payment + OctoBoo
   it("REQ-10557: la fila de TripRequest de Tangol es una «reserva» con la opción y el total, y ninguna migración crea TangolBooking", () => {
     const r = tangolDetailsFromForm(forma);
     if (!r.ok) throw new Error("forma");
-    const row = tangolRequestRow({ input: r.value, tour: { id: "t1", slug: "tour-ejemplo", title: "Tour", externalId: 2490, ages }, option: { code: "A", name: "Mañana", startTime: "08:00" }, quote: { total: 250, currency: "USD" }, id: "req1", ref: "SOL-1" });
+    const row = tangolRequestRow({ input: r.value, tour: { id: "t1", slug: "tour-ejemplo", title: "Tour", externalId: 2490, ages }, option: { code: "A", name: "Mañana", startTime: "08:00" }, quote: { total: 250, currency: "USD" }, id: "req1", ref: "SOL-1", at: new Date("2026-12-01T12:00:00Z") });
     expect(row).toMatchObject({ kind: "reserva", optionId: "A", estimate: 250, currency: "USD", adults: 2, children: 1 });
     for (const f of readdirSync("migrations").filter((x) => x.endsWith(".sql"))) {
       expect(readFileSync(`migrations/${f}`, "utf8"), f).not.toMatch(/CREATE TABLE[^;]*"?TangolBooking"?/i);
