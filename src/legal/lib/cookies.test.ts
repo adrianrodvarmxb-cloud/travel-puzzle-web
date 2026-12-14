@@ -58,17 +58,18 @@ describe("REQ-10788 política de cookies del dictamen (§A)", () => {
 
 // REQ-10786: Dictamen, punto 2: sin bitácora por visitante; se conserva el historial interno de versiones con fecha de vigencia.
 describe("REQ-10786 historial interno de versiones de la política", () => {
-  it("REQ-10786: hay al menos dos versiones con fecha, la última es el §A y el borrador anterior sigue en el historial", () => {
+  // REQ-11313 cambia el alcance: la última versión ya no es el §A sino el §A con Google Analytics; el §A sigue en el historial.
+  it("REQ-10786: hay al menos dos versiones con fecha, el §A y el borrador anterior siguen en el historial", () => {
     expect(VERSIONES_POLITICA_COOKIES.length).toBeGreaterThanOrEqual(2);
     for (const v of VERSIONES_POLITICA_COOKIES) expect(v.vigenteDesde).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    const ultima = VERSIONES_POLITICA_COOKIES[VERSIONES_POLITICA_COOKIES.length - 1];
-    expect(ultima.texto).toBe(POLITICA_COOKIES);
-    expect(ultima.fuente).toMatch(/Dictamen del abogado, 19-11-2026, punto 4/);
+    const dictamen = VERSIONES_POLITICA_COOKIES.find((v) => v.texto === POLITICA_COOKIES);
+    expect(dictamen?.fuente).toMatch(/Dictamen del abogado, 19-11-2026, punto 4/);
     expect(VERSIONES_POLITICA_COOKIES.some((v) => v.texto === POLITICA_COOKIES_BORRADOR)).toBe(true);
   });
 
   it("REQ-10786: la versión vigente se elige por fecha; antes de la primera no hay ninguna", () => {
     expect(politicaCookiesVigente("2026-11-19")?.texto).toBe(POLITICA_COOKIES);
+    expect(politicaCookiesVigente("2026-12-11")?.texto).toBe(POLITICA_COOKIES);
     expect(politicaCookiesVigente("2026-11-10")?.texto).toBe(POLITICA_COOKIES_BORRADOR);
     expect(politicaCookiesVigente("2026-01-01")).toBeNull();
   });

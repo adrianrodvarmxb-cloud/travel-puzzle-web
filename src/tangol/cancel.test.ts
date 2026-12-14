@@ -78,7 +78,7 @@ describe("cancelTangolBooking", () => {
     const throws = vi.fn(async () => { throw new Error("timeout"); });
     const cleared = deps({ cancelBooking: throws, getBookingDetails: vi.fn(async () => ({ status: "canceled" }) as BookingDetailsResult) });
     expect(await cancelTangolBooking("TP-ABC", cleared)).toEqual({ ok: true, result: "canceled" });
-    expect(cleared.getBookingDetails).toHaveBeenCalledWith({ bookingReference: "TP-ABC" });
+    expect(cleared.getBookingDetails).toHaveBeenCalledWith({ bookingReference: "TP-ABC", bookingConfirmation: "TG-1" }); // REQ-11343: también con el número de Tangol
     expect(cleared.markCanceled).toHaveBeenCalledWith({ ref: "TP-ABC", totalCancelAmount: null, currency: null });
     const unclear = deps({ cancelBooking: throws });
     expect(await cancelTangolBooking("TP-ABC", unclear)).toEqual({ ok: false, code: "review" });

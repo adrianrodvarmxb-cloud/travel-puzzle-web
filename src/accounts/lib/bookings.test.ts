@@ -47,3 +47,51 @@ describe("REQ-1593: fechas que llegan como objeto Date (D1 crudo) no tumban la p
     expect(out.map((b) => [b.ref, b.date])).toEqual([["D", "2026-12-20 10:00:00"], ["S", "2027-03-10"]]);
   });
 });
+
+describe("REQ-11365: Mi cuenta muestra la reserva de Tangol y Big Bus confirmada con el proveedor", () => {
+  const tangol = req({ ref: "SOL-20261212-106D", tripTitle: "Minitrekking", date: "2026-12-20", status: "paid", time: "07:30", hotel: "Hotel Mirador", booking: { provider: "tangol", status: "CONFIRMED", supplierReference: "OX2528", delivery: null } });
+  const bigbus = req({ ref: "SOL-20261212-BB01", tripTitle: "Big Bus Nueva York · 24 h", date: "2026-12-22", status: "confirmed", booking: { provider: "bigbus-octo", status: "CONFIRMED", supplierReference: "BB-777", delivery: JSON.stringify({ supplierReference: "BB-777", items: [{ kind: "ticket", qr: "Q1", pdfUrl: "https://x/t1.pdf" }] }) } });
+
+  it("REQ-11365: «Confirmada · <proveedor> <número>» con fecha, hora y punto de encuentro", () => {
+    const [b] = accountBookings({ tours: [], requests: [tangol], now, whatsapp: "5215536490320" });
+    expect(b.kind).toBe("booking");
+    expect(b.statusLabel).toBe("Confirmada · Tangol OX2528");
+    expect(b.date).toBe("2026-12-20");
+    expect(b.time).toBe("07:30");
+    expect(b.meetingPoint).toBe("Hotel Mirador");
+  });
+  it("REQ-11365: enlace para volver a ver el voucher y boletos de Big Bus", () => {
+    const out = accountBookings({ tours: [], requests: [tangol, bigbus], now });
+    expect(out[0].voucherHref).toBe("/mi-cuenta/reservas/SOL-20261212-106D/voucher");
+    expect(out[1].statusLabel).toBe("Confirmada · Big Bus BB-777");
+    expect(out[1].voucherHref).toBe("/mi-cuenta/reservas/SOL-20261212-BB01/voucher");
+    expect(out[1].tickets).toEqual([{ label: "Boleto 1 (PDF)", url: "https://x/t1.pdf" }]);
+  });
+  it("REQ-11365: «Pedir cambio o cancelación» abre WhatsApp con el folio y el número del proveedor; nunca cancela solo", () => {
+    const [b] = accountBookings({ tours: [], requests: [tangol], now, whatsapp: "+52 1 55 3649 0320" });
+    expect(b.helpHref).toMatch(/^https:\/\/wa\.me\/5215536490320\?text=/);
+    const text = decodeURIComponent(b.helpHref!.split("text=")[1]);
+    expect(text).toContain("SOL-20261212-106D");
+    expect(text).toContain("Tangol OX2528");
+    expect(text.toLowerCase()).toContain("cambio o cancelación");
+  });
+  it("REQ-11365: sin WhatsApp configurado, el botón lleva al canal de ayuda existente (/contacto)", () => {
+    const [b] = accountBookings({ tours: [], requests: [tangol], now, whatsapp: null });
+    expect(b.helpHref).toBe("/contacto");
+  });
+  it("REQ-11365: reserva no confirmada por el proveedor sigue como solicitud, sin voucher; cancelada dice «Cancelada»", () => {
+    const pend = req({ ref: "A", status: "held", booking: { provider: "tangol", status: "PENDING_REVIEW", supplierReference: null, delivery: null } });
+    const att = req({ ref: "B", status: "needs_attention", booking: { provider: "bigbus-octo", status: "CONFIRM_FAILED", supplierReference: null, delivery: null } });
+    const can = req({ ref: "C", status: "cancel_refund_pending", booking: { provider: "bigbus-octo", status: "CANCELLED", supplierReference: "BB-1", delivery: null } });
+    const out = Object.fromEntries(accountBookings({ tours: [], requests: [pend, att, can], now }).map((b) => [b.ref, b]));
+    expect(out.A.statusLabel).toBe("Tarjeta retenida");
+    expect(out.A.voucherHref ?? null).toBeNull();
+    expect(out.B.statusLabel).toBe("Estamos confirmando tu reserva");
+    expect(out.C.statusLabel).toBe("Cancelada · Big Bus BB-1");
+    expect(out.C.voucherHref ?? null).toBeNull();
+  });
+  it("REQ-11365: un delivery roto no tumba la lista", () => {
+    const roto = req({ ref: "R", booking: { provider: "bigbus-octo", status: "CONFIRMED", supplierReference: "X", delivery: "{no json" } });
+    expect(accountBookings({ tours: [], requests: [roto], now })[0].tickets).toEqual([]);
+  });
+});

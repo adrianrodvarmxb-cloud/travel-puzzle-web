@@ -32,7 +32,8 @@ export function robotsTxt({ sitemapUrl }: { sitemapUrl?: string }): string {
 
 // REQ-103: llms.txt con La Primera Pieza y los destinos (formato llmstxt.org).
 // REQ-973: «## Blog» con las entradas publicadas más recientes (solo si hay).
-export function llmsTxt({ siteUrl, destinations, pages = [], blog = [] }: { siteUrl: string; destinations: { name: string; url: string }[]; pages?: { name: string; url: string }[]; blog?: { name: string; url: string }[] }): string {
+// REQ-11282: «## English» con las páginas en inglés que el sitio ya indexa (solo si hay).
+export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english = [] }: { siteUrl: string; destinations: { name: string; url: string }[]; pages?: { name: string; url: string }[]; blog?: { name: string; url: string }[]; english?: { name: string; url: string }[] }): string {
   const site = siteUrl.replace(/\/+$/, "");
   return [
     "# Travel Puzzle",
@@ -52,5 +53,23 @@ export function llmsTxt({ siteUrl, destinations, pages = [], blog = [] }: { site
     // REQ-276: páginas institucionales y blog encendidos.
     ...(pages.length ? ["## Páginas", "", ...pages.map((p) => `- [${p.name}](${p.url})`), ""] : []),
     ...(blog.length ? ["## Blog", "", ...blog.map((p) => `- [${p.name}](${p.url})`), ""] : []),
+    ...(english.length ? ["## English", "", ...english.map((p) => `- [${p.name}](${p.url})`), ""] : []),
   ].join("\n");
+}
+
+/**
+ * REQ-11282: páginas en inglés para llms.txt, como la sección «## English» de Valor Proyectos. Solo las que existen e
+ * indexan en inglés (hreflang es/en): inicio, destinos y experiencias siempre; traslados, blog y guías si existen.
+ */
+// REQ-11282
+export function englishLlmsEntries({ siteUrl, transfers, blog, guides }: { siteUrl: string; transfers: boolean; blog: boolean; guides: boolean }): { name: string; url: string }[] {
+  const site = siteUrl.replace(/\/+$/, "");
+  return [
+    { name: "Home (English)", url: `${site}/en` },
+    { name: "Destinations", url: `${site}/en${ROUTES.destinos}` },
+    { name: catalogName("en"), url: `${site}/en/tours` },
+    ...(transfers ? [{ name: "Transfers", url: `${site}/en/traslados` }] : []),
+    ...(blog ? [{ name: "Blog", url: `${site}/en/blog` }] : []),
+    ...(guides ? [{ name: "City guides", url: `${site}/en/guias` }] : []),
+  ];
 }

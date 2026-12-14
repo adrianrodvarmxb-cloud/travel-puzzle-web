@@ -94,3 +94,14 @@ describe("flow: paso de reserva único (ola 8, REQ-10952 / REQ-10766 / REQ-10775
     expect(f).toEqual({ unified: true, steps: ["advisor"], channel: "advisor", payment: "none", leadHours: 48 });
   });
 });
+
+// REQ-11328: la bandera queda en "true" en wrangler.jsonc: el paso de reserva único de Tangol existe en producción.
+describe("REQ-11328: BOOKING_FLOW_UNICO_ENABLED encendida en producción", () => {
+  it("REQ-11328: wrangler.jsonc trae la bandera en «true» (regreso: «preview»)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const w = readFileSync("wrangler.jsonc", "utf8");
+    const m = /"BOOKING_FLOW_UNICO_ENABLED":\s*"([a-z]+)"/.exec(w);
+    expect(m?.[1]).toBe("true");
+    expect(bookingFlowUnicoOn({ BOOKING_FLOW_UNICO_ENABLED: m![1] }, prod)).toBe(true);
+  });
+});

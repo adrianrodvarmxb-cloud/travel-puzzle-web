@@ -126,3 +126,72 @@ describe("REQ-11304: la reserva automática pide reserva real, no ModoTest", () 
     expect(sent.modoTest).toBeUndefined();
   });
 });
+
+describe("REQ-11312: una reserva real respondida en ModoTest no se cobra", () => {
+  it("REQ-11312: con real=true y respuesta ModoTest=true queda en revisión y la tarjeta sigue retenida", async () => {
+    const m = make({ real: true });
+    const r = await reserveAfterHold(req.ref, m.deps);
+    expect(r).toEqual({ ok: false, code: "review" });
+    expect(m.settle).not.toHaveBeenCalled();
+    expect(m.rows.get("tangol:TP-1001")).toMatchObject({ status: "PENDING_REVIEW" });
+    expect(m.sendTeam).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining("TANGOL_BOOKING_LIVE") }));
+  });
+  it("REQ-11312: con real=true y respuesta ModoTest=false sí cobra", async () => {
+    const m = make({ real: true });
+    m.api.makeBooking.mockResolvedValueOnce({ ...confirmed, modoTest: false });
+    const r = await reserveAfterHold(req.ref, m.deps);
+    expect(r).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-9" });
+  });
+});
+
+describe("REQ-11325: cableado del voucher al cliente", () => {
+  it("REQ-11325: al cobrar, el cliente recibe el correo con la confirmación de Tangol, la hora y el plazo de las tarifas, en su idioma", async () => {
+    const t = io({ findRequest: vi.fn(async () => ({ ...req, tripTitle: "City tour", firstName: "Ana", time: "", hotel: "Hotel Madero", language: "en" })) });
+    const sendCustomer = vi.fn(async (_m: { to: string; subject: string; html: string; text: string }) => undefined);
+    const api = {
+      makeBooking: vi.fn(async () => ({ ...confirmed, modoTest: false })), getBookingDetails: vi.fn(),
+      getTourRates: vi.fn(async () => ({ options: [{ code: "68", startTime: "09:00", hoursCancelation: 48 }], rates: [{ option: "68", serviceId: 275083 }] })),
+    };
+    const settle = vi.fn(async () => ({ ok: true as const, result: "captured" as const, centavos: 123400 }));
+    const deps = createTangolReserveDeps({ enabled: true, io: t.io, api, settle, sendTeam: vi.fn(async () => undefined), sendCustomer, voucher: { logoUrl: "https://tp.test/l.png", siteUrl: "https://tp.test", whatsapp: "+52 55 1111 2222" } });
+    expect(await reserveAfterHold("TP-1001", deps)).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-9" });
+    expect(sendCustomer).toHaveBeenCalledTimes(1);
+    const m = sendCustomer.mock.calls[0][0];
+    expect(m.to).toBe("ana@example.com");
+    expect(m.subject).toContain("Your booking is confirmed");
+    for (const s of ["TG-9", "City tour", "09:00", "48 hours before", "MXN $1,234", "Hotel Madero", "TP-1001"]) expect(m.text, s).toContain(s);
+    expect(`${m.text} ${m.html}`).not.toMatch(/neto|comisi|reseller/i);
+  });
+
+  it("REQ-11325: sin sendCustomer (cableado viejo) no hay notifyCustomer y todo sigue igual", async () => {
+    const m = make();
+    expect(m.deps.notifyCustomer).toBeUndefined();
+    expect(await reserveAfterHold("TP-1001", m.deps)).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-9" });
+  });
+});
+
+describe("REQ-11357 / REQ-11358: el voucher cableado lleva la ficha y el .ics", () => {
+  it("REQ-11358: con contexto de la ficha, el correo lleva el punto de encuentro y el .ics adjunto en UTC", async () => {
+    const t = io({ findRequest: vi.fn(async () => ({ ...req, tripTitle: "City tour", firstName: "Ana", lastName: "Prueba", time: "09:00", tripId: "tour_1", optionName: "Regular sin traslado" })) });
+    const sendCustomer = vi.fn(async (_m: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string }[] }) => undefined);
+    const api = { makeBooking: vi.fn(async () => confirmed), getBookingDetails: vi.fn(), getTourRates: vi.fn(async () => ({ options: [{ code: "68", startTime: "09:00", hoursCancelation: 48 }], rates: [{ option: "68", serviceId: 1 }] })) };
+    const contextoVoucher = vi.fn(async () => ({ zona: "America/Argentina/Buenos_Aires", detalle: { puntoEncuentro: "Florida 165", mapsUrl: "https://www.google.com/maps/search/?api=1&query=Florida+165", duracionMin: 120, duracion: "2 h", idiomas: "Español", queLlevar: [], horasCancelacion: 48, ciudad: "Buenos Aires", pais: "AR", proveedor: "tangol", recogida: false } }));
+    const deps = createTangolReserveDeps({ enabled: true, io: t.io, api, settle: vi.fn(async () => ({ ok: true as const, result: "captured" as const, centavos: 100 })), sendTeam: vi.fn(async () => undefined), sendCustomer, voucher: { logoUrl: "https://tp.test/l.png", siteUrl: "https://tp.test" }, contextoVoucher, organizerEmail: "reservas@tp.test" });
+    await reserveAfterHold("TP-1001", deps);
+    expect(contextoVoucher).toHaveBeenCalledWith({ tripId: "tour_1", optionId: "68", lang: "es" });
+    const m = sendCustomer.mock.calls[0][0];
+    expect(m.text).toContain("Punto de encuentro: Florida 165");
+    const ics = new TextDecoder().decode(Uint8Array.from(atob(m.attachments![0].content), (c) => c.charCodeAt(0)));
+    expect(ics).toContain("DTSTART:20270115T120000Z");
+    expect(ics).toContain("ORGANIZER;CN=Travel Puzzle:mailto:reservas@tp.test");
+  });
+  it("REQ-11357: si la ficha falla, el voucher sale igual (sin punto de encuentro)", async () => {
+    const t = io({ findRequest: vi.fn(async () => ({ ...req, tripTitle: "City tour", firstName: "Ana", time: "09:00", tripId: "tour_1" })) });
+    const sendCustomer = vi.fn(async (_m: { to: string; subject: string; html: string; text: string }) => undefined);
+    const api = { makeBooking: vi.fn(async () => confirmed), getBookingDetails: vi.fn(), getTourRates: vi.fn(async () => ({ options: [{ code: "68", startTime: "09:00" }], rates: [{ option: "68", serviceId: 1 }] })) };
+    const deps = createTangolReserveDeps({ enabled: true, io: t.io, api, settle: vi.fn(async () => ({ ok: true as const, result: "captured" as const, centavos: 100 })), sendTeam: vi.fn(async () => undefined), sendCustomer, voucher: { logoUrl: "https://tp.test/l.png", siteUrl: "https://tp.test" }, contextoVoucher: vi.fn(async () => { throw new Error("D1"); }) });
+    await reserveAfterHold("TP-1001", deps);
+    expect(sendCustomer).toHaveBeenCalledTimes(1);
+    expect(sendCustomer.mock.calls[0][0].text).toContain("TG-9");
+  });
+});

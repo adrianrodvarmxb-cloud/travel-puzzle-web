@@ -3,6 +3,7 @@
  * Código automático (gate H) que se congela al publicar; "Desde" calculado (gate G);
  * checklist GYG para publicar (gate J). Recibe el almacenamiento por parámetro.
  */
+import { agenciaPermite, motivoBloqueo, proveedorDeAgencia } from "@/proveedores/lib/publicacion";
 import { slugify, type TripStatus } from "./lib/trip";
 import { tripCode } from "./lib/code";
 import { priceFrom } from "./lib/pricing";
@@ -49,17 +50,27 @@ export async function saveTrip(id: string | null, input: TripInput, d: TripsDeps
   if (!current) return { ok: true, trip: await d.create({ ...data, status: "draft" }) };
 
   if (current.status === "published") {
-    const missing = publishChecklist(data);
+    const missing = [...publishChecklist(data), ...faltaAlta(data.agencyId)]; // REQ-11437
     if (missing.length) return { ok: false, error: publishError(missing) };
   }
   return { ok: true, trip: await d.update(current.id, data) };
+}
+
+/**
+ * REQ-11437 (decisiones 46, 48 y 51 del PO; REQ-10623, REQ-10625, REQ-10628): un viaje de agencia solo se publica si su
+ * proveedor tiene alta que le permite mostrarse (src/proveedores/lib/publicacion.ts). Los propios de Travel Puzzle, sí.
+ */
+// REQ-11437
+function faltaAlta(agencyId: string | null | undefined): string[] {
+  if (agenciaPermite(agencyId, "mostrar")) return [];
+  return [`alta del proveedor (${motivoBloqueo(proveedorDeAgencia(agencyId)?.id ?? agencyId ?? null, "mostrar")})`];
 }
 
 export async function setTripStatus(id: string, status: TripStatus, d: TripsDeps): Promise<{ ok: true } | { ok: false; error: string }> {
   const trip = await d.findById(id);
   if (!trip) return { ok: false, error: "No encontramos ese viaje" };
   if (status === "published") {
-    const missing = publishChecklist(trip);
+    const missing = [...publishChecklist(trip), ...faltaAlta(trip.agencyId)]; // REQ-11437
     if (missing.length) return { ok: false, error: publishError(missing) };
   }
   await d.setStatus(id, status, status === "published");

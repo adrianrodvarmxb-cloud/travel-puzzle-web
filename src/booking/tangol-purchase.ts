@@ -20,6 +20,7 @@ import type { PayCurrency, PaymentKind } from "@/payments/lib/checkout";
 import { checkTravellers, type TangolDetailsInput } from "./lib/tangol-details";
 import { tangolDateOptions, tangolPeopleQuote } from "./lib/tangol-steps";
 import { payCurrency, priceChanged, tangolRequestRow, type PurchaseCode, type TangolTourInfo } from "./lib/tangol-purchase";
+import { permite } from "@/proveedores/lib/publicacion";
 
 export interface TangolPurchaseDeps {
   now: Date;
@@ -35,6 +36,8 @@ export interface TangolPurchaseDeps {
   setRequestStatus(id: string, status: string): Promise<unknown>;
   createHold(input: { requestId: string; amount: number; currency: PayCurrency; kind: PaymentKind; hold: true }): Promise<LinkResult>;
   log(where: string, err: unknown): void;
+  /** REQ-11438: candado de publicación (por omisión, el registro real de altas: Tangol con la excepción del PO del 13-12-2026). */
+  permiteCobrar?: () => boolean;
 }
 
 export type TangolPurchaseResult = { ok: true; url: string; ref: string } | { ok: false; code: PurchaseCode };
@@ -64,14 +67,20 @@ export async function startTangolPurchase(input: TangolDetailsInput, seen: numbe
   if (!check.ok) return falla(check.code);
   if (priceChanged(seen, quote.total)) return falla("price-changed");
   const currency = payCurrency(quote.currency);
-  if (!currency) return falla("unavailable");
+  if (!currency) {
+    // REQ-11323: la moneda ya viene normalizada («1» → USD); si aun así no es MXN/USD/EUR (ARS, BRL, desconocida), se dice por qué.
+    d.log(`[reserva tangol] moneda no cobrable ${input.slug}`, `moneda «${quote.currency ?? "sin moneda"}» de la tarifa de la opción ${input.option}`);
+    return falla("unavailable");
+  }
 
   if (!holdApplies({ holdFlag: d.holdFlag, stripeFlag: d.stripeFlag, kind: "reserva", estimate: quote.total })) return falla("disabled");
+  // REQ-11438 (decisión 48, REQ-10625): sin permiso de «cobrar» no se abre el cobro aunque las banderas estén encendidas.
+  if (!(d.permiteCobrar ?? (() => permite("tangol", "cobrar")))()) return falla("disabled");
 
   const id = d.newId();
   const ref = d.newRef();
   try {
-    await d.saveRequest(tangolRequestRow({ input, tour, option: { code: option.code, name: option.name, startTime: option.startTime }, quote: { total: quote.total, currency }, id, ref }));
+    await d.saveRequest(tangolRequestRow({ input, tour, option: { code: option.code, name: option.name, startTime: option.startTime }, quote: { total: quote.total, currency }, id, ref, at: d.now }));
   } catch (e) {
     d.log(`[reserva tangol] alta ${ref}`, e);
     return falla("unavailable");

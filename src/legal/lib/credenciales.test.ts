@@ -48,7 +48,8 @@ describe("REQ-11243: el RNT y el contrato salen en los correos, el pie, la ficha
     const { readFileSync } = await import("node:fs");
     const leer = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
     expect(leer("src/components/home/v2/SiteFooter.tsx")).toContain("<CredencialesAgencia lang={language}");
-    expect(leer("src/app/terminos/page.tsx")).toContain('<CredencialesAgencia lang="es" variant="caja"');
+    // REQ-10802: en la traducción de cortesía, el recuadro sale en el idioma de la página (en español, como siempre).
+    expect(leer("src/app/terminos/page.tsx")).toContain("<CredencialesAgencia lang={v ? lang : 'es'} variant=\"caja\"");
     expect(leer("src/components/trips/TripRequestForm.tsx")).toContain("<CredencialesSolicitud lang={p.lang} />");
     expect(leer("src/app/contrato-de-adhesion/page.tsx")).toContain("contratoProfecoMarkup()");
   });

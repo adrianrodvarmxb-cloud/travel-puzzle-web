@@ -1,0 +1,127 @@
+/**
+ * REQ-11356 · REQ-11359 (frente #1206): correos automáticos de las reservas que viven en `TripRequest` (Tangol y Big
+ * Bus por API, y los viajes bajo solicitud): recordatorio 48 h y de la mañana del tour (solo reservas confirmadas con
+ * el operador: `OctoBooking` CONFIRMED) y correo post-tour (todo viaje pagado con fecha pasada). Lo llama el mismo
+ * cron de 5 minutos que los de FREETOUR (`/api/cron/booking-emails`), sin variable nueva. Cada correo sale una sola
+ * vez (marca en la tabla de marcas de correos, kind `viaje_…`) y solo dentro de su ventana.
+ * Raíz del dominio: orquesta; todo el I/O entra por parámetro (`deps.ts` arma el real).
+ */
+import type { AutoEmail } from "@/booking/lib/schedule";
+import { correosDeViaje } from "./lib/agenda";
+import { calendarioDeViaje } from "./lib/calendario";
+import { correoRecordatorio } from "./lib/correo-recordatorio";
+import { correoResenaViaje } from "./lib/correo-resena";
+import type { DetalleTour } from "./lib/detalle";
+import { recogidaDelVoucher } from "@/tangol/lib/voucher";
+
+/** Interruptores en código (el Worker está en el tope de 128 variables; REQ-11356). */
+// REQ-11356
+export const RECORDATORIOS_VIAJE_ON = true;
+
+const MAX_ENVIOS = 20;
+
+export interface ViajeCandidato {
+  id: string;
+  ref: string;
+  /** Tour (Tangol) o Trip (Big Bus, bajo solicitud) de la solicitud. */
+  tripId: string;
+  tripTitle: string;
+  optionName: string | null;
+  /** AAAA-MM-DD */
+  date: string;
+  endDate: string | null;
+  time: string;
+  hotel: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  language: string;
+  consent: boolean;
+  /** Reserva con el operador (OctoBooking), si la hay. */
+  reserva: { provider: string; status: string; supplierReference: string | null } | null;
+}
+
+export interface ContextoViaje {
+  detalle: DetalleTour | null;
+  zona: string | null;
+  /** Nombre del operador si el proveedor no tiene ficha de asistencia (Big Bus). */
+  operador?: string | null;
+}
+
+export interface TripEmailDeps {
+  now: Date;
+  /** EMAILS_ENABLED y RECORDATORIOS_VIAJE_ON. */
+  remindersEnabled: boolean;
+  /** REVIEW_EMAILS_ENABLED (la misma bandera que la reseña de FREETOUR). */
+  reviewsEnabled: boolean;
+  logoUrl: string;
+  /** REQ-11405: enlaces firmados (1..5 estrellas) a la página de reseña del viaje; sin ellos o si falla, WhatsApp como hoy. */
+  reviewUrls?(ref: string): Promise<string[] | null>;
+  whatsapp?: string;
+  organizerEmail?: string;
+  /** Solicitudes pagadas con fecha (o fecha fin) entre dos días AAAA-MM-DD. */
+  listCandidates(desde: string, hasta: string): Promise<ViajeCandidato[]>;
+  contexto(v: ViajeCandidato): Promise<ContextoViaje | null>;
+  sentKinds(refs: string[]): Promise<Set<string>>;
+  markSent(ref: string, kind: string): Promise<void>;
+  send(m: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] }): Promise<unknown>;
+}
+
+const dia = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+const KIND = (k: AutoEmail) => `viaje_${k}`;
+const lang = (l: string): "es" | "en" => (l === "en" ? "en" : "es");
+
+/** Reserva confirmada con el operador por API (recordatorios). */
+// REQ-11356
+export function confirmadaConOperador(v: Pick<ViajeCandidato, "reserva">): boolean {
+  return v.reserva?.status === "CONFIRMED";
+}
+
+// REQ-11356 REQ-11359
+export async function runTripEmails(d: TripEmailDeps) {
+  const summary = { checked: 0, sent: 0, failed: 0, skipped: 0 };
+  if (!d.remindersEnabled && !d.reviewsEnabled) return summary;
+  const t = d.now.getTime();
+  const cands = await d.listCandidates(dia(t - 4 * 86_400_000), dia(t + 3 * 86_400_000));
+  const sent = await d.sentKinds(cands.map((c) => c.ref));
+  for (const v of cands) {
+    if (summary.sent + summary.failed >= MAX_ENVIOS) break;
+    summary.checked++;
+    const ctx = await d.contexto(v).catch(() => null);
+    const due = correosDeViaje({
+      fecha: v.date, fechaFin: v.endDate, hora: v.time || null, zona: ctx?.zona ?? null,
+      duracionMin: ctx?.detalle?.duracionMin ?? null, recordatorios: confirmadaConOperador(v),
+    }, d.now).filter((k) => !sent.has(`${v.ref}|${KIND(k)}`));
+    for (const kind of due) {
+      if (kind === "review" ? !d.reviewsEnabled || v.consent === false : !d.remindersEnabled) { summary.skipped++; continue; }
+      try {
+        const resenaUrls = kind === "review" && d.reviewUrls ? await d.reviewUrls(v.ref).catch(() => null) : null; // REQ-11405
+        await d.send({ to: v.email, ...armar(kind, v, ctx, d, resenaUrls) });
+        await d.markSent(v.ref, KIND(kind));
+        summary.sent++;
+      } catch (e) {
+        summary.failed++;
+        console.error(`[correos de viaje] ${v.ref} ${kind}:`, (e as Error).message);
+      }
+    }
+  }
+  return summary;
+}
+
+function armar(kind: AutoEmail, v: ViajeCandidato, ctx: ContextoViaje | null, d: TripEmailDeps, resenaUrls: string[] | null = null) {
+  const l = lang(v.language);
+  if (kind === "review") return correoResenaViaje({ lang: l, ref: v.ref, firstName: v.firstName, tourTitle: v.tripTitle, logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}), ...(resenaUrls ? { resenaUrls } : {}) });
+  const det = ctx?.detalle ?? null;
+  const recogida = recogidaDelVoucher(null, v.hotel, v.optionName, det?.recogida ?? null); // REQ-11357: misma regla que el voucher
+  const cal = calendarioDeViaje({
+    ref: v.ref, titulo: v.tripTitle, fecha: v.date, hora: v.time || null, duracionMin: det?.duracionMin ?? null, zona: ctx?.zona ?? null,
+    lugar: recogida ?? det?.puntoEncuentro ?? null, descripcion: `Travel Puzzle · ${v.ref}`, organizador: d.organizerEmail ?? "reservas@travelpuzzle.com.mx",
+    email: v.email, nombre: `${v.firstName} ${v.lastName}`.trim(), now: d.now.getTime(),
+  });
+  return correoRecordatorio({
+    lang: l, variante: kind, ref: v.ref, firstName: v.firstName, tourTitle: v.tripTitle, optionName: v.optionName, fecha: v.date, hora: v.time || null,
+    proveedor: v.reserva?.provider ?? det?.proveedor ?? "", operador: ctx?.operador ?? null, confirmacion: v.reserva?.supplierReference ?? null,
+    puntoEncuentro: det?.puntoEncuentro ?? null, mapsUrl: det?.mapsUrl ?? null, recogida, duracion: det?.duracion ?? null, queLlevar: det?.queLlevar ?? [],
+    horasCancelacion: det?.horasCancelacion ?? null, calendario: cal.enlaces, logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}),
+  });
+}

@@ -14,7 +14,7 @@ describe("REQ-1247: workflow «Respaldo de la taxonomía (solo lectura)»", () =
   });
   it("REQ-1247: exporta las 3 tablas de la 0017 con SELECT y sube el artefacto", () => {
     for (const t of TABLAS) expect(wf).toContain(`SELECT * FROM \\"${t}\\"`);
-    expect(wf).toMatch(/upload-artifact@v4/);
+    expect(wf).toMatch(/upload-artifact@[0-9a-f]{40} # v4/); // REQ-11278: fijada a SHA
     expect(wf).toMatch(/retention-days: 90/);
   });
   it("REQ-1247: no escribe: ningún INSERT, UPDATE, DELETE, DROP, ALTER, migración ni deploy", () => {

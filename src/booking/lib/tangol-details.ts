@@ -17,6 +17,8 @@ import type { Query } from "@/ficha/lib/prefill";
 import { transferFromDescription } from "@/tangol/lib/option-transfer";
 import { bookingPagePath } from "./flow-page";
 import { tangolQuery, type QuoteLine, type TangolOptionChoice, type TangolPeople, type TangolStepsModel } from "./tangol-steps";
+import type { TangolQuoteView } from "./tangol-money";
+import { carriesMinor, guardianChecked, guardianMissingText, guardianText } from "@/trips/lib/guardian";
 
 export type TravellerKind = "adult" | "child" | "infant";
 export const TRAVELLER_KINDS: readonly TravellerKind[] = ["adult", "child", "infant"];
@@ -40,6 +42,8 @@ export interface TangolDetailsInput {
   hotel: string;
   comments: string;
   language: FichaLang;
+  /** REQ-11410: casilla del padre, madre o tutor (solo cuenta si la reserva lleva un menor). */
+  guardian: boolean;
 }
 
 const nombre = z.string().trim().min(1).max(80);
@@ -57,14 +61,15 @@ export const tangolDetailsSchema = z.object({
   hotel: z.string().trim().max(160).default(""),
   comments: z.string().trim().max(500).default(""),
   language: z.enum(LANGS).default("es"),
+  guardian: z.boolean().default(false), // REQ-11410
 });
 
-export type DetailsFormError = "datos" | "travellers-count";
+export type DetailsFormError = "datos" | "travellers-count" | "guardian";
 export type DetailsCheckError = "child-age" | "hotel";
 /** REQ-10964 (PR 4): motivos del cobro: el total cambió al re-cotizar (G10 = A), la opción ya no se ofrece, o no hay tarifas ni Stripe. */
 export type DetailsPurchaseError = "price-changed" | "not-offered" | "unavailable";
 export type DetailsError = DetailsFormError | DetailsCheckError | DetailsPurchaseError | "disabled";
-const ERRORES: readonly DetailsError[] = ["datos", "travellers-count", "child-age", "hotel", "price-changed", "not-offered", "unavailable", "disabled"];
+const ERRORES: readonly DetailsError[] = ["datos", "travellers-count", "guardian", "child-age", "hotel", "price-changed", "not-offered", "unavailable", "disabled"];
 
 export type FormValues = Record<string, string | string[] | undefined>;
 const uno = (f: FormValues, k: string): string | undefined => {
@@ -97,11 +102,14 @@ export function tangolDetailsFromForm(f: FormValues): { ok: true; value: TangolD
     hotel: uno(f, "hotel") ?? "",
     comments: uno(f, "comentarios") ?? "",
     language: uno(f, "idioma") ?? "es",
+    guardian: guardianChecked(uno(f, "tutor")), // REQ-11410
   });
   if (!parsed.success) return { ok: false, code: "datos" };
   const v = parsed.data;
   const cuenta = (k: TravellerKind) => v.travellers.filter((t) => t.kind === k).length;
   if (cuenta("adult") !== v.people.adults || cuenta("child") !== v.people.children || cuenta("infant") !== v.people.infants) return { ok: false, code: "travellers-count" };
+  // REQ-11410: con un menor en la reserva, la confirmación del padre, madre o tutor es obligatoria.
+  if (carriesMinor(v.people) && !v.guardian) return { ok: false, code: "guardian" };
   return { ok: true, value: v };
 }
 
@@ -146,9 +154,12 @@ export interface TangolDetailsModel {
   /** La opción recoge en hotel (por su descripción, REQ-10883): el hotel se exige. */
   hotelRequired: boolean;
   operator: string;
+  /** REQ-11410: con un menor, la casilla del padre, madre o tutor (obligatoria) y su texto. */
+  guardian: { required: boolean; text: string };
   /** G9 = B: leyenda visible con liga al aviso de privacidad; sin casilla. */
   legend: { text: string; privacyHref: string; privacyLabel: string };
-  summary: { lines: QuoteLine[]; total: number; currency: string | null; cancelHours: number | null };
+  /** `total` y `currency` son los del cobro (USD, campo oculto); `view` es lo que se pinta: pesos finales (REQ-11324). */
+  summary: { lines: QuoteLine[]; total: number; currency: string | null; cancelHours: number | null; view: TangolQuoteView | null };
   /** A dónde se manda el formulario (POST). */
   action: string;
   backHref: string;
@@ -169,7 +180,7 @@ const LEGEND: Record<FichaLang, string> = {
 };
 const PRIVACY_LABEL: Record<FichaLang, string> = { es: "Aviso de privacidad", en: "Privacy notice", pt: "Aviso de privacidade", fr: "Politique de confidentialité", de: "Datenschutzhinweis", it: "Informativa sulla privacy" };
 
-const ERROR_TEXT: Record<FichaLang, Record<DetailsError, string>> = {
+const ERROR_TEXT: Record<FichaLang, Record<Exclude<DetailsError, "guardian">, string>> = {
   es: { datos: "Revisa tus datos: nombre, apellido, correo y teléfono de cada viajero.", "travellers-count": "Los viajeros no coinciden con las personas que elegiste; vuelve al paso de personas.", "child-age": "Revisa la edad de cada niño: debe estar dentro de las edades que acepta el tour.", hotel: "Esta opción te recoge en tu hotel: dinos cuál.", "price-changed": "El precio cambió al volver a consultarlo con el operador. Revisa el total actualizado y vuelve a enviar.", "not-offered": "Esa fecha u opción ya no se ofrece. Elige otra fecha.", unavailable: "No pudimos consultar el tour en este momento. Un asesor te ayuda a terminar la reserva.", disabled: "El pago en línea de este tour todavía no está disponible. Un asesor te ayuda a terminar la reserva." },
   en: { datos: "Check your details: first name, last name, email and phone for each traveller.", "travellers-count": "The travellers do not match the people you chose; go back to the people step.", "child-age": "Check each child's age: it must be within the ages the tour accepts.", hotel: "This option picks you up at your hotel: tell us which one.", "price-changed": "The price changed when we checked it again with the operator. Review the updated total and submit again.", "not-offered": "That date or option is no longer offered. Choose another date.", unavailable: "We could not check the tour right now. An advisor will help you finish the booking.", disabled: "Online payment for this tour is not available yet. An advisor will help you finish the booking." },
   pt: { datos: "Revise seus dados: nome, sobrenome, e-mail e telefone de cada viajante.", "travellers-count": "Os viajantes não coincidem com as pessoas que você escolheu; volte ao passo de pessoas.", "child-age": "Revise a idade de cada criança: deve estar dentro das idades que o passeio aceita.", hotel: "Esta opção busca você no hotel: diga qual.", "price-changed": "O preço mudou ao consultá-lo de novo com o operador. Revise o total atualizado e envie novamente.", "not-offered": "Essa data ou opção já não é oferecida. Escolha outra data.", unavailable: "Não conseguimos consultar o passeio agora. Um assessor ajuda você a concluir a reserva.", disabled: "O pagamento on-line deste passeio ainda não está disponível. Um assessor ajuda você a concluir a reserva." },
@@ -181,6 +192,7 @@ const ERROR_TEXT: Record<FichaLang, Record<DetailsError, string>> = {
 /** Mensaje del motivo de regreso en el idioma de la página. */
 // REQ-10962
 export function tangolDetailsErrorText(code: DetailsError, lang: FichaLang): string {
+  if (code === "guardian") return guardianMissingText(lang); // REQ-11410
   return (ERROR_TEXT[lang] ?? ERROR_TEXT.es)[code];
 }
 
@@ -213,9 +225,10 @@ export function tangolDetailsModel(i: { tangol: TangolStepsModel; lang: FichaLan
     people: t.people,
     travellers: filas(t.people, t.ages),
     hotelRequired: transferFromDescription(t.option.name) === true,
+    guardian: { required: carriesMinor(t.people), text: guardianText(i.lang) }, // REQ-11410
     operator: OPERATOR,
     legend: { text: LEGEND[i.lang] ?? LEGEND.es, privacyHref: PRIVACY, privacyLabel: PRIVACY_LABEL[i.lang] ?? PRIVACY_LABEL.es },
-    summary: { lines: t.quote.lines, total: t.quote.total, currency: t.quote.currency, cancelHours: t.option.hoursCancelation },
+    summary: { lines: t.quote.lines, total: t.quote.total, currency: t.quote.currency, cancelHours: t.option.hoursCancelation, view: t.quoteView }, // REQ-11324
     action: "/api/tangol/compra",
     backHref: `${bookingPagePath(i.slug)}?${tangolQuery({ paso: "people", date: t.date, option: t.option.code, people: t.people })}`,
     error: errorDeQuery(i.query),

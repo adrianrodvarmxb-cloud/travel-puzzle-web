@@ -53,7 +53,8 @@ export const TEXTO_ETAPA: Record<Etapa, string> = {
   retencion: "Tarjeta retenida, sin cargo: el dinero no se ha cobrado.",
   cobrado: "Cobrado.",
   pagado_al_proveedor: "Cobrado; el operador ya recibió su pago.",
-  devolucion_pedida: "Cancelada; le pedimos al operador la devolución según sus términos. El reembolso sale en cuanto el operador la regrese, y por el monto que regrese.",
+  // REQ-11404: dentro del plazo sin cargo se reembolsa el total pagado en pesos (PO, 13-12-2026, opción A).
+  devolucion_pedida: "Cancelada; le pedimos al operador la devolución según sus términos. El reembolso sale en cuanto el operador la regrese: si cancelaste dentro del plazo sin cargo, es el total de lo que pagaste, en pesos; si no, el monto que regrese el operador.",
   devuelto: "El operador ya regresó la devolución; el reembolso está en proceso.",
   sin_devolucion: "Según los términos del operador, esta cancelación no tiene devolución.",
   reembolsado: "Reembolsado al mismo medio de pago.",
@@ -63,16 +64,26 @@ export type PlanReembolso =
   | { ok: true; centavos: number; partes: { pago: PagoDinero; centavos: number; completo: boolean }[] }
   | { ok: false; code: "sin_devolucion" | "ya_reembolsado" | "sin_cobro"; motivo: string };
 
+/**
+ * REQ-11404 (PO, 13-12-2026 20:21 UTC, opción A «Todo lo que pagó, en pesos»): excepción acotada a REQ-11213. Si la
+ * cancelación fue dentro del plazo sin cargo del proveedor, el tope es el total cobrado en MXN aunque el proveedor
+ * devuelva un poco menos (tipo de cambio o el 3 %). El momento no cambia: solo después de que el proveedor devolvió.
+ */
+export interface OpcionesReembolso { totalEnPlazo?: boolean }
+
 // REQ-11213: el reembolso al cliente nunca pasa de lo que devolvió el proveedor (ni de lo cobrado, menos lo ya reembolsado).
-export function decidirReembolso(pagos: PagoDinero[], liq: Liquidacion | null): PlanReembolso {
+// REQ-11404: con `totalEnPlazo` (casilla del PO), el tope es lo cobrado.
+export function decidirReembolso(pagos: PagoDinero[], liq: Liquidacion | null, o: OpcionesReembolso = {}): PlanReembolso {
   const l = liq ?? SIN_LIQUIDACION;
   if (l.estado !== "devuelto" || l.devueltoCentavos === null || l.devueltoCentavos <= 0) {
     return { ok: false, code: "sin_devolucion", motivo: "El proveedor todavía no devuelve nada: el reembolso sale solo cuando lo devuelva, y solo por ese monto." };
   }
   const cobrados = pagos.filter((p) => p.status === "paid" && p.paymentIntent);
   if (!cobrados.length) return { ok: false, code: "sin_cobro", motivo: "No hay un pago cobrado que reembolsar." };
-  let resta = Math.min(l.devueltoCentavos, cobradoDe(pagos)) - l.reembolsadoCentavos;
-  if (resta <= 0) return { ok: false, code: "ya_reembolsado", motivo: "Ya se reembolsó todo lo que devolvió el proveedor." };
+  const tope = o.totalEnPlazo === true ? cobradoDe(pagos) : Math.min(l.devueltoCentavos, cobradoDe(pagos)); // REQ-11404
+  const yaTodo = o.totalEnPlazo === true ? "Ya se reembolsó el total cobrado." : "Ya se reembolsó todo lo que devolvió el proveedor.";
+  let resta = tope - l.reembolsadoCentavos;
+  if (resta <= 0) return { ok: false, code: "ya_reembolsado", motivo: yaTodo };
   // Lo ya reembolsado se descuenta de los pagos en el mismo orden en que se reembolsan.
   let previo = l.reembolsadoCentavos;
   const partes: { pago: PagoDinero; centavos: number; completo: boolean }[] = [];
@@ -86,7 +97,17 @@ export function decidirReembolso(pagos: PagoDinero[], liq: Liquidacion | null): 
     resta -= c;
   }
   const centavos = partes.reduce((a, p) => a + p.centavos, 0);
-  return centavos > 0 ? { ok: true, centavos, partes } : { ok: false, code: "ya_reembolsado", motivo: "Ya se reembolsó todo lo que devolvió el proveedor." };
+  return centavos > 0 ? { ok: true, centavos, partes } : { ok: false, code: "ya_reembolsado", motivo: yaTodo };
+}
+
+/**
+ * REQ-11404: sugerencia para la casilla del PO. Una reserva por API (OctoBooking: Tangol, Big Bus) solo llega a
+ * «CANCELLED» por la cancelación con el operador, que solo se hace dentro de su plazo (`tangolCancelWindow`; Big Bus,
+ * `cancellable`). Sin ese dato (bajo solicitud o cancelación a mano) no se supone nada: decide el PO.
+ */
+// REQ-11404
+export function enPlazoSugerido(reservaApi: { provider: string; status: string } | null | undefined): boolean {
+  return String(reservaApi?.status ?? "").toUpperCase() === "CANCELLED";
 }
 
 export type AccionProveedor = { accion: "pagado" | "sin_pagar" | "devolucion_pedida" | "sin_devolucion"; nota?: string } | { accion: "devuelto"; centavos: number; nota?: string };

@@ -1,0 +1,46 @@
+// Puro · REQ-11373, REQ-11380, REQ-11383 (frente #1206): las fechas que se le dicen al viajero de una reserva bajo
+// solicitud, siempre en hora del centro de México y con idioma fijo (render determinista, INC-001). Sin Date.now():
+// `heldAt` y `corteAt` llegan por parámetro. Se llama en el servidor (correos y /viajes/gracias), nunca al pintar en cliente.
+import { HOLD_EXPIRY_DAYS } from "@/payments/lib/hold-notices";
+import { MARGEN_HORAS } from "./plazo";
+
+const DIA = 86_400_000;
+const H = 3_600_000;
+const ZONA = "America/Mexico_City";
+const ms = (v: string | Date | null | undefined) => (v instanceof Date ? v.getTime() : v ? Date.parse(v) : NaN);
+
+/** REQ-11380: el día en que vence la retención (Stripe la suelta a los 7 días; el barrido la libera ahí). */
+export function limiteRetencionIso(heldAt: string | Date | null | undefined): string | null {
+  const t = ms(heldAt);
+  return Number.isFinite(t) ? new Date(t + HOLD_EXPIRY_DAYS * DIA).toISOString() : null;
+}
+
+/**
+ * REQ-11373, REQ-11383: antes de cuándo le confirmamos. Con la solicitud ya pedida al operador, su corte; si no (proveedor
+ * aún sin solicitud automática, o esperando el «sí» del PO), el corte de la retención: 7 días − 24 h desde que se retuvo.
+ */
+export function confirmarAntesDeIso(p: { corteAt?: string | null; heldAt: string | Date | null | undefined }): string | null {
+  const corte = ms(p.corteAt ?? null);
+  if (Number.isFinite(corte)) return new Date(corte).toISOString();
+  const lim = limiteRetencionIso(p.heldAt);
+  return lim ? new Date(Date.parse(lim) - MARGEN_HORAS * H).toISOString() : null;
+}
+
+const fmt = (iso: string, idioma: "es" | "en", hora: boolean) =>
+  new Intl.DateTimeFormat(idioma === "en" ? "en-US" : "es-MX", {
+    timeZone: ZONA, weekday: "long", day: "numeric", month: "long", ...(hora ? { hour: "2-digit", minute: "2-digit", hourCycle: "h23" as const } : {}),
+  }).format(new Date(iso));
+
+/** REQ-11380: «domingo, 20 de diciembre» (sin hora). */
+export function fechaCliente(iso: string | null, idioma: "es" | "en"): string | null {
+  return iso && Number.isFinite(Date.parse(iso)) ? fmt(iso, idioma, false) : null;
+}
+
+/** REQ-11373, REQ-11383: «sábado, 19 de diciembre, 10:00 (hora del centro de México)». */
+export function fechaHoraCliente(iso: string | null, idioma: "es" | "en"): string | null {
+  if (!iso || !Number.isFinite(Date.parse(iso))) return null;
+  return `${fmt(iso, idioma, true)} (${idioma === "en" ? "Mexico City time" : "hora del centro de México"})`;
+}
+
+// REQ-11380
+export const fechaLimiteRetencion = (heldAt: string | Date | null | undefined, idioma: "es" | "en") => fechaCliente(limiteRetencionIso(heldAt), idioma);
