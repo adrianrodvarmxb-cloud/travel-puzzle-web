@@ -5,6 +5,8 @@ import { buildPurchaseBody, plainPrice, type PublicDay } from '@/octo/lib/public
 import type { CityPlan } from '@/octo/lib/catalog';
 import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
 import { AceptaTerminos } from '@/components/reserva/AceptaTerminos';
+import { carriesMinor, guardianText } from '@/trips/lib/guardian';
+import { paxCounts } from '@/octo/lib/purchase';
 
 const COPY = {
     es: {
@@ -33,7 +35,7 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
     const [days, setDays] = useState<PublicDay[]>([]);
     const [date, setDate] = useState('');
     const [qty, setQty] = useState<Record<string, number>>({});
-    const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', consent: false });
+    const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', consent: false, guardian: false });
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
 
@@ -72,7 +74,9 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
     if (!city || !option) return null;
 
     const total = Object.values(qty).reduce((n, v) => n + v, 0);
-    const canPay = !busy && !!date && total > 0 && total <= 20 && form.consent && form.firstName && form.lastName && (sessionEmail ?? form.email) && form.phone.length >= 6;
+    // REQ-11410: con un boleto de niño o de bebé, la confirmación del padre, madre o tutor es obligatoria.
+    const minor = carriesMinor(paxCounts(option, Object.entries(qty).map(([id, quantity]) => ({ id, quantity }))));
+    const canPay = !busy && !!date && total > 0 && total <= 20 && form.consent && (!minor || form.guardian) && form.firstName && form.lastName && (sessionEmail ?? form.email) && form.phone.length >= 6;
 
     async function pay() {
         setBusy(true);
@@ -155,6 +159,12 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
                     </a>
                 </span>
             </label>
+            {minor && (
+                <label data-confirma-tutor="" className="mb-3 flex items-start gap-2">
+                    <input type="checkbox" checked={form.guardian} onChange={(e) => setForm({ ...form, guardian: e.target.checked })} className="mt-1" />
+                    <span>{guardianText(lang)}</span>
+                </label>
+            )}{/* REQ-11410 */}
             <AceptaTerminos lang={lang} className="mb-3 text-xs text-[#C9D6F5]" />{/* REQ-11363 */}
             {error && <p className="mb-3 rounded-lg bg-red-500/15 p-2 text-red-200" role="alert">{error}</p>}
             <button type="button" disabled={!canPay} onClick={pay} className="w-full rounded-xl bg-[#FFB400] px-4 py-3 font-semibold text-[#0B1430] disabled:opacity-50">

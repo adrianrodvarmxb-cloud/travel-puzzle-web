@@ -8,6 +8,7 @@ import { deliverables, type Delivery } from "./lib/booking-flow";
 import { checkAgainstPlan, paxCounts, pickAvailability, purchaseTotal, stripeSessionExpiry, unitsText, type PurchaseInput } from "./lib/purchase";
 import { buildCancelCustomerEmail, buildConfirmingCustomerEmail, buildOctoTeamEmail, buildTicketEmail } from "./lib/ticket-email";
 export { modoPruebaConCobroReal } from "./lib/config";
+import { carriesMinor, guardianRecord } from "@/trips/lib/guardian";
 import { calendarioDeViaje } from "@/acompanamiento/lib/calendario";
 import { buildCheckoutParams, chargeAmount } from "@/payments/lib/checkout";
 import type { FxRates } from "@/trips/lib/money";
@@ -96,7 +97,7 @@ export type StartResult =
   | { ok: true; url: string; ref: string }
   | {
       ok: false;
-      code: "disabled" | "not_found" | "bad_units" | "past_date" | "sold_out" | "unsupported_currency" | "no_price" | "no_fx" | "invalid_amount" | "reserve_failed" | "stripe_error";
+      code: "disabled" | "not_found" | "bad_units" | "past_date" | "sold_out" | "unsupported_currency" | "no_price" | "no_fx" | "invalid_amount" | "reserve_failed" | "stripe_error" | "guardian";
     };
 
 const log = (msg: string, e: unknown) => console.error(`[bigbus-octo] ${msg}:`, (e as Error)?.message ?? e);
@@ -118,6 +119,9 @@ export async function startPurchase(i: PurchaseInput, d: PurchaseDeps): Promise<
   }
   const check = checkAgainstPlan(i, await d.loadPlan(), d.now.toISOString().slice(0, 10));
   if (!check.ok) return check;
+  // REQ-11410: con un boleto de niño o de bebé, la confirmación del padre, madre o tutor es obligatoria (antes de apartar).
+  const guardian = guardianRecord(paxCounts(check.option, i.units), { confirmed: i.guardian, lang: i.language, channel: "bigbus", at: d.now });
+  if (carriesMinor(paxCounts(check.option, i.units)) && !guardian) return { ok: false, code: "guardian" };
 
   // REQ-3436: precios y reserva en la moneda elegida para el producto (USD si Big Bus la ofrece).
   const currency = check.product.currency ?? undefined;
@@ -147,6 +151,7 @@ export async function startPurchase(i: PurchaseInput, d: PurchaseDeps): Promise<
     adults: pax.adults, children: pax.children, infants: pax.infants, childAges: [],
     firstName: i.firstName, lastName: i.lastName, email: i.email, phone: i.phone, language: i.language,
     estimate: total.amount, currency: total.currency, consent: true, notes: `Compra directa Big Bus (OCTO): ${unitsText(check.option, i.units)}`,
+    ...(guardian ? { minorGuardian: guardian } : {}),
   });
 
   const uuid = d.newUuid();
