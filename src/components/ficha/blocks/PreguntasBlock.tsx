@@ -1,4 +1,5 @@
 import type { FaqBlockView } from '@/ficha/lib/closing-view';
+import { AvisoTraduccion } from '@/components/legal/AvisoTraduccion';
 
 /**
  * REQ-10839 · Bloque 16 «Preguntas frecuentes» de la ficha única. Recibe solo la vista ya armada (ISP): preguntas con
@@ -18,7 +19,9 @@ export function PreguntasBlock({ view }: { view: FaqBlockView | null }) {
                     </details>
                 ))}
             </div>
-            <p data-leyenda="k" className="mt-3 text-xs text-white/60">{view.legend}</p>
+            <p data-leyenda="k" lang={view.legendLang} className="mt-3 text-xs text-white/60">{view.legend}</p>
+            {/* REQ-11427: la §K salió traducida: leyenda §J (el español obliga). */}
+            {view.aviso && <AvisoTraduccion lang={view.aviso.lang} aviso={view.aviso.text} enlaceEspanol={view.aviso.enlace} hrefEspanol={view.aviso.href} lugar="inicio" />}
         </section>
     );
 }

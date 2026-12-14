@@ -5,6 +5,9 @@ import Link from '@/components/i18n/LocalizedLink';
 import { useLanguage } from '@/lib/language-context';
 import { faqTopics, helpCopy, searchFaq } from '@/help/lib/faq';
 import { waLink } from '@/home/lib/copy';
+import { AvisoTraduccion } from '@/components/legal/AvisoTraduccion';
+import { avisoJ } from '@/ficha/lib/textos-idiomas';
+import { LEGAL_PATHS } from '@/legal/lib/labels';
 
 type IconProps = { className?: string };
 const Search = ({ className }: IconProps) => (
@@ -30,6 +33,8 @@ export function HelpSearch({ whatsapp }: { whatsapp?: string }) {
   }, [language, query]);
 
   const wa = waLink(whatsapp, c.waText);
+  // REQ-11427: fuera del español, las respuestas son traducción de cortesía: leyenda §J (el español obliga).
+  const aviso = avisoJ(language, LEGAL_PATHS.terms);
   const searching = query.trim().length > 0;
 
   return (
@@ -37,6 +42,7 @@ export function HelpSearch({ whatsapp }: { whatsapp?: string }) {
       <p className="font-data mb-2.5 text-xs uppercase tracking-[0.3em] text-[#008DFF]">{c.eyebrow}</p>
       <h1 className="font-display text-4xl font-bold leading-[1.05] text-white md:text-5xl">{c.title}</h1>
       <p className="mt-4 text-lg text-[#A9B6D6]">{c.sub}</p>
+      {aviso && <AvisoTraduccion lang={aviso.lang} aviso={aviso.text} enlaceEspanol={aviso.enlace} hrefEspanol={aviso.href} lugar="inicio" />}
 
       <label className="relative mt-8 block">
         <span className="sr-only">{c.search}</span>
