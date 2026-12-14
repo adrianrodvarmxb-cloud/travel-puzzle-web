@@ -19,6 +19,7 @@ async function main() {
   const api = createTangolApi({ config: { gatewayUrl: GATEWAY_URL!, secret: GATEWAY_SECRET! }, fetch });
   const meses = new Map<string, number>();
   const listas = new Map<string, number>();
+  const ejemplos = new Map<string, number[]>();
   const largos = new Map<string, number>();
   const categorias = new Map<string, number>();
   const pops: number[] = [];
@@ -36,6 +37,8 @@ async function main() {
           const lm = Array.isArray(raw.ListMonths) ? raw.ListMonths.map(String) : null;
           cuenta(largos, lm ? String(lm.length) : `(${raw.ListMonths === null ? "null" : typeof raw.ListMonths})`);
           if (lm) { for (const m of lm) cuenta(meses, m); cuenta(listas, lm.join(",")); }
+          // Ids de ejemplo por temporada (para revisar una ficha real con esa temporada).
+          if (lm && lm.length < 12) { const k = lm.join(","); const e = ejemplos.get(k) ?? []; if (e.length < 3) ejemplos.set(k, [...e, Number(raw.TourId)]); }
           cuenta(categorias, `${raw.TypeCode}|${raw.SubTypeCode} → ${raw.TypeDesc} | ${raw.SubTypeDesc}`);
           cuenta(popTipo, typeof raw.Popularity);
           if (typeof raw.Popularity === "number") pops.push(raw.Popularity);
@@ -51,6 +54,7 @@ async function main() {
   console.log(`ListMonths, largo → tours: ${JSON.stringify(top(largos))}`);
   console.log(`ListMonths, mes → tours: ${JSON.stringify(top(meses, 60))}`);
   console.log(`ListMonths, lista completa → tours (top 25): ${JSON.stringify(top(listas, 25))}`);
+  console.log(`Tours de ejemplo por temporada (TourId): ${JSON.stringify([...ejemplos.entries()].slice(0, 15))}`);
   console.log(`Popularity, tipo → tours: ${JSON.stringify(top(popTipo))}`);
   if (pops.length) console.log(`Popularity: min ${pops[0]}, p25 ${q(0.25)}, p50 ${q(0.5)}, p75 ${q(0.75)}, p90 ${q(0.9)}, max ${pops[pops.length - 1]}, distintos ${distintos.size}; top valores ${JSON.stringify(top(distintos, 25))}`);
   console.log(`Categoría (código → descripción) → tours: ${JSON.stringify(top(categorias, 60))}`);
