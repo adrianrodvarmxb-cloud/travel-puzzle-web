@@ -66,9 +66,9 @@ describe("REQ-11409: ronda de la lista de espera", () => {
     const { add, deps, db } = setup();
     add("a", 30, { whatsapp: "526184486729" });
     const wa: string[] = [];
-    const s = await runWaitlistRound(deps({ whatsapp: async (e) => { wa.push(`${e.whatsapp} ${e.reservarUrl.slice(0, 44)}`); return true; } }));
+    const s = await runWaitlistRound(deps({ whatsapp: async (e) => { wa.push(`${e.whatsapp} ${e.reservarUrl.slice(0, 44)} oferta ${e.oferta}`); return true; } }));
     expect(s).toMatchObject({ correos: 1, whatsapps: 1 });
-    expect(wa).toEqual(["526184486729 https://travelpuzzle.com.mx/lista-de-espera/"]);
+    expect(wa).toEqual(["526184486729 https://travelpuzzle.com.mx/lista-de-espera/ oferta 1"]);
     expect(JSON.parse(String((db.raw.prepare(`SELECT "avisos" FROM "WaitlistEntry"`).all()[0] as { avisos: string }).avisos)).map((x: { canal: string }) => x.canal)).toEqual(["email", "whatsapp"]);
   });
   it("REQ-11409: si el correo falla queda anotado como error y la ronda sigue; un evento caído no tumba las demás fechas", async () => {

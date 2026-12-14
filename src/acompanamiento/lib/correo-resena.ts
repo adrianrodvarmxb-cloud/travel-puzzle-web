@@ -18,6 +18,8 @@ export interface ResenaViajeInput {
   tourTitle: string;
   logoUrl: string;
   whatsapp?: string;
+  /** REQ-11405: enlaces firmados a /resenas/viaje con 1..5 estrellas (índice = estrellas − 1); sin ellos, WhatsApp como hoy. */
+  resenaUrls?: readonly string[];
 }
 
 const T = {
@@ -46,13 +48,14 @@ const T = {
 } as const;
 
 /** Asunto, HTML y texto del correo post-tour; sin WhatsApp configurado, solo «responde a este correo». */
-// REQ-11359
+// REQ-11359 REQ-11405
 export function correoResenaViaje(i: ResenaViajeInput): { subject: string; html: string; text: string } {
   const t = T[i.lang];
   const subject = t.subject(i.tourTitle);
   const { N9, LINE, SOFT } = UI;
   const k = kit();
-  const rateUrl = (n: number) => whatsappUrl(i.whatsapp, t.rateText(n, i.ref));
+  // REQ-11405: con enlaces de reseña, cada estrella abre la página de reseña del viaje (como Viator/GYG); sin ellos, WhatsApp.
+  const rateUrl = (n: number) => (i.resenaUrls?.length === 5 ? i.resenaUrls[n - 1] : whatsappUrl(i.whatsapp, t.rateText(n, i.ref)));
   const problemUrl = whatsappUrl(i.whatsapp, t.problemText(i.ref));
   const stars = rateUrl(5)
     ? [1, 2, 3, 4, 5].map((n) => `<td align="center" width="20%" style="padding:0 3px"><a href="${esc(rateUrl(n)!)}" style="display:block;text-decoration:none;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:12px 0 10px">

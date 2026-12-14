@@ -14,7 +14,7 @@ export interface RoundDeps {
   seats(producto: string): Promise<number | null>;
   correo(m: { to: string; subject: string; html: string; text: string }): Promise<unknown>;
   /** Aviso por WhatsApp (Mila). Sin él, solo correo. Devuelve si salió. */
-  whatsapp?: (e: EntryRow & { reservarUrl: string; expiresAt: string }) => Promise<boolean>;
+  whatsapp?: (e: EntryRow & { reservarUrl: string; expiresAt: string; oferta: number }) => Promise<boolean>;
   token(): string;
   now: Date;
   siteUrl: string;
@@ -62,7 +62,7 @@ export async function runWaitlistRound(d: RoundDeps): Promise<RoundSummary> {
           }
         }
         if (o.channels.includes("whatsapp") && d.whatsapp) {
-          const ok = await d.whatsapp({ ...e, reservarUrl, expiresAt: o.expiresAt }).catch(() => false);
+          const ok = await d.whatsapp({ ...e, reservarUrl, expiresAt: o.expiresAt, oferta: e.ofertas + 1 }).catch(() => false);
           if (ok) s.whatsapps++;
           await d.repo.logAviso(e.id, { canal: "whatsapp", resultado: ok ? "enviado" : "no salió", at: nowIso });
         }
