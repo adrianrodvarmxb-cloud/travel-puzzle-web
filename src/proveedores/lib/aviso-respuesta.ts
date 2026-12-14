@@ -1,0 +1,37 @@
+// Puro · REQ-11421: el aviso a Adri cuando un proveedor responde. Petición del PO (13-12-2026): «llegan muchas veces y no
+// entiendo que avisan o que se hace revisalo». Corto y en español: «<Proveedor> respondió: <lo que dijo en una línea>» y
+// «Qué hacer: …». Si no hay nada que Adri deba hacer, no se avisa (null). Reemplaza a `textoPropuestaCierre` en la entrada
+// de correos; aquel se conserva sin uso (regla «no borrar código»).
+import type { Pregunta, PropuestaCierre } from "./preguntas";
+
+const SALUDO = /^(hola|buen(o|a)s?\s+(d[ií]as?|tardes?|noches?)|estimad[oa]s?|querid[oa]s?|apreciad[oa]s?|saludos|cordial saludo|reciban un cordial saludo|hi|hello|dear|good (morning|afternoon|evening)|greetings)\b[^,:!.\n]{0,40}[,:!.]?\s*/i;
+const MAX = 140;
+
+const corta = (t: string) => (t.length > MAX ? `${t.slice(0, MAX - 1).trimEnd()}…` : t);
+const nombre = (p: Pregunta) => p.es.trim().replace(/[.:;]$/, "");
+
+// REQ-11421: la primera frase útil del correo (sin saludo ni enlaces), en una línea.
+export function resumenUnaLinea(texto: string): string {
+  const lineas = texto.replace(/\r\n?/g, "\n").split("\n").map((l) => l.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim()).filter(Boolean);
+  const util = lineas.map((l) => l.replace(SALUDO, "").trim()).find(Boolean) ?? "";
+  if (!util) return "(sin texto; revisa el correo)";
+  const frase = /^(.+?[.!?])(\s|$)/.exec(util)?.[1] ?? util;
+  return corta(frase);
+}
+
+// REQ-11421: el aviso al PO, o null si no hay nada que hacer.
+export function avisoRespuesta(d: { proveedor: string; texto: string; propuesta: PropuestaCierre }): { asunto: string; texto: string } | null {
+  const { contestadas, abiertas } = d.propuesta;
+  const medias = d.propuesta.aMedias ?? [];
+  const sinMedias = abiertas.filter((p) => !medias.some((m) => m.id === p.id));
+  const pregunta = /\?/.test(d.texto.replace(/https?:\/\/\S+/g, ""));
+  const hacer: string[] = [];
+  if (contestadas.length) hacer.push(`revisa y cierra en la ficha del proveedor: ${contestadas.map(nombre).join("; ")}.`);
+  else if (medias.length) hacer.push(`revisa en la ficha del proveedor; contestó a medias: ${medias.map(nombre).join("; ")}.`);
+  if (pregunta) hacer.push(contestadas.length || medias.length ? "y contéstale lo que pregunta." : "contéstale lo que pregunta.");
+  if (!hacer.length) return null;
+  const lineas = [`${d.proveedor} respondió: ${resumenUnaLinea(d.texto)}`, `Qué hacer: ${hacer.join(" ")}`];
+  if (contestadas.length && medias.length) lineas.push(`Contestó a medias: ${medias.map(nombre).join("; ")}.`);
+  if (sinMedias.length) lineas.push(`${sinMedias.length === 1 ? "Sigue abierta" : "Siguen abiertas"}: ${sinMedias.map(nombre).join("; ")}.`);
+  return { asunto: `${d.proveedor} respondió`, texto: lineas.join("\n") };
+}

@@ -5,6 +5,8 @@ import { proveedorDeCorreo } from "./lib/identificar";
 import { rutaDocumento } from "./lib/documentos";
 import { tipoEntrante, direccionesRebotadas, autenticacionFallida, respondeA } from "./lib/clasificar";
 import { abiertas, proponerCierres, textoPropuestaCierre } from "./lib/preguntas"; // REQ-10811
+import { esBoletin, referenciasDe, senalesMasivo } from "./lib/boletin"; // REQ-11421
+import { avisoRespuesta } from "./lib/aviso-respuesta"; // REQ-11421
 import { MARCA_GMAIL } from "./lib/gmail"; // REQ-11295
 import { cadenaEntrante, ultimoDelHilo } from "./lib/hilo"; // REQ-11291
 import type { ProveedorFila, ProveedoresRepo } from "./repository";
@@ -39,9 +41,16 @@ export interface DepsEntrante {
 }
 
 export type ResultadoEntrante = { estado: "duplicado" | "sin_proveedor" | "nuestro" } | { estado: "sospechoso"; proveedorId: string }
-  | { estado: "automatica"; proveedorId: string } | { estado: "rebote"; proveedorId: string; correos: string[] } | { estado: "registrado"; proveedorId: string; documentos: number; fallidos: number; propuestas?: number /* REQ-10811 */; historico?: boolean /* REQ-11295 */ };
+  | { estado: "automatica"; proveedorId: string } | { estado: "boletin"; proveedorId: string } /* REQ-11421 */ | { estado: "rebote"; proveedorId: string; correos: string[] } | { estado: "registrado"; proveedorId: string; documentos: number; fallidos: number; propuestas?: number /* REQ-10811 */; historico?: boolean /* REQ-11295 */ };
 
 const INTERNO = /@(.+\.)?travelpuzzle\.com(\.mx)?$/i;
+
+/**
+ * REQ-11421: el aviso al PO de una respuesta sale con el texto nuevo (`avisoRespuesta`: «<Proveedor> respondió: …» y «Qué hacer: …»,
+ * y nada si no hay qué hacer). Con `true` vuelve el texto anterior (`textoPropuestaCierre`, REQ-10811/REQ-11287), que avisaba
+ * siempre. Se oculta de forma reversible (regla «no borrar código»).
+ */
+export const LEGACY_AVISO_PROPUESTA_CIERRE = false;
 
 // REQ-11295: el texto que se guarda como resumen (los de Gmail, con su marca de origen).
 const resumenDe = (c: CorreoEntrante) => (c.origen === "gmail" ? `${MARCA_GMAIL} ${c.texto}` : c.texto);
@@ -65,7 +74,9 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
   }
   // REQ-11266: antes de buscar al proveedor por dirección (el buzón de reservas puede no estar en sus correos de alta).
   // Un fallo aquí no tumba el registro del correo.
-  if (deps.reserva && tipo !== "automatica" && !INTERNO.test(c.de) && !autenticacionFallida(c.encabezados)) {
+  // REQ-11421: un envío masivo que no responde a nada (boletín) tampoco se revisa como respuesta de reserva.
+  const masivoSuelto = senalesMasivo(c).length > 0 && referenciasDe(c.encabezados).length === 0;
+  if (deps.reserva && tipo !== "automatica" && !masivoSuelto && !INTERNO.test(c.de) && !autenticacionFallida(c.encabezados)) {
     const enc = Object.fromEntries(Object.entries(c.encabezados ?? {}).map(([k, v]) => [k.toLowerCase(), String(v)]));
     await deps.reserva({ asunto: c.asunto, texto: c.texto, inReplyTo: respondeA(c.encabezados), references: (enc.references ?? "").split(/\s+/).filter(Boolean) })
       .catch((e) => deps.log?.(`[reserva-proveedor] respuesta por correo: ${(e as Error).message}`));
@@ -74,6 +85,20 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
   if (!id) return { estado: "sin_proveedor" };
   const p = proveedores.find((x) => x.id === id)!;
   const deNosotros = c.deNosotros ?? INTERNO.test(c.de); // REQ-11295
+  // REQ-11421: un boletín del proveedor (señales de envío masivo y no contesta un hilo nuestro) queda en el historial como
+  // «boletin»: sin cambiar etapa ni hilo, sin documentos, sin bitácora, sin tarifas y sin aviso al PO. Va antes de
+  // «automatica» porque un boletín con «Precedence: bulk» caía ahí sin nombre propio. Los Message-ID a los que dice responder
+  // se buscan entre los registrados (un correo nuestro leído de Gmail tiene Message-ID de gmail.com, no de travelpuzzle).
+  if (!deNosotros && senalesMasivo(c).length) {
+    const refs = referenciasDe(c.encabezados).slice(-10);
+    const conocidos: string[] = [];
+    for (const r of refs) if (await deps.repo.yaRegistrado(r)) conocidos.push(r);
+    if (esBoletin(c, { hiloId: p.hiloId, conocidos })) {
+      await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: "entrada", asunto: c.asunto, resumen: resumenDe(c), fecha: c.fecha, tipo: "boletin" });
+      deps.log?.(`[proveedores] boletín de ${id}: no cuenta como respuesta`);
+      return { estado: "boletin", proveedorId: id };
+    }
+  }
   // REQ-1565: una respuesta automática queda en el historial, pero no cuenta como respuesta.
   if (!deNosotros && tipo === "automatica") {
     await deps.repo.registrarMensaje({ id: c.messageId, proveedorId: id, direccion: "entrada", asunto: c.asunto, resumen: resumenDe(c), fecha: c.fecha, tipo: "automatica" });
@@ -120,8 +145,11 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
   // un fallo del aviso no tumba el registro del correo. Sin avisarPO o sin preguntas, el resultado es el de hoy (LSP).
   if (deps.avisarPO && abiertas(p.preguntas ?? []).length > 0) {
     const propuesta = proponerCierres(p.preguntas ?? [], c.texto);
-    await deps.avisarPO(`Respondió ${p.nombre}: preguntas de alta`, textoPropuestaCierre({ proveedor: p.nombre, asunto: c.asunto, propuesta, loQueDijo: c.texto /* REQ-11287 (A6) */ }))
-      .catch((e) => deps.log?.(`[preguntas] no se avisó al PO: ${(e as Error).message}`));
+    // REQ-11421: aviso corto («<Proveedor> respondió: …» + «Qué hacer: …»); si no hay nada que hacer, no se avisa.
+    const aviso = LEGACY_AVISO_PROPUESTA_CIERRE
+      ? { asunto: `Respondió ${p.nombre}: preguntas de alta`, texto: textoPropuestaCierre({ proveedor: p.nombre, asunto: c.asunto, propuesta, loQueDijo: c.texto /* REQ-11287 (A6) */ }) }
+      : avisoRespuesta({ proveedor: p.nombre, texto: c.texto, propuesta });
+    if (aviso) await deps.avisarPO(aviso.asunto, aviso.texto).catch((e) => deps.log?.(`[preguntas] no se avisó al PO: ${(e as Error).message}`));
     return { estado: "registrado", proveedorId: id, documentos, fallidos, propuestas: propuesta.contestadas.length };
   }
   return { estado: "registrado", proveedorId: id, documentos, fallidos };
