@@ -70,7 +70,7 @@ export function AddToTripForm({ view, locator }: { view: AddToTripView | null; l
                         </label>
                     )}
                     <div className="flex gap-2">
-                        <button type="submit" disabled={busy} className="flex-1 rounded-xl bg-[#008DFF] px-4 py-2 font-semibold text-white disabled:opacity-60">{busy ? c.sending : c.confirm}</button>
+                        <button type="submit" disabled={busy} className="flex-1 rounded-xl bg-tp-cta px-4 py-2 font-semibold text-white disabled:opacity-60">{busy ? c.sending : c.confirm}</button>
                         <button type="button" onClick={() => { setOpen(false); setMsg(null); }} className="rounded-xl border border-white/20 px-4 py-2 text-white/80">{c.cancel}</button>
                     </div>
                 </form>
