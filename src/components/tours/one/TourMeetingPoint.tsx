@@ -48,7 +48,7 @@ export function TourMeetingPoint({ meetingPoint, fichaMap }: TourMeetingPointPro
                     </>
                 )}
                 {directions && (
-                    <a href={directions} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#008DFF] px-5 py-3 font-semibold text-[#7CC4FF] hover:bg-[#008DFF] hover:text-white">
+                    <a href={directions} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#008DFF] px-5 py-3 font-semibold text-[#7CC4FF] hover:bg-tp-cta hover:text-white">
                         {t('tours.directions', 'Get directions')} →
                     </a>
                 )}

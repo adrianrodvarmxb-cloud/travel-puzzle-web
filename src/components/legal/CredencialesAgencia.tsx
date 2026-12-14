@@ -13,7 +13,7 @@ export function CredencialesAgencia({ lang, variant = 'linea', className = '' }:
         {v.contrato && <p className="font-semibold text-white">{v.contrato.label}</p>}
         {v.rnt && <p className="mt-1">{lang === 'es' ? 'Registro Nacional de Turismo' : 'National Tourism Registry'}: {v.rnt.replace(/^RNT /, '')}</p>}
         {v.pdf && (
-          <a href={v.pdf.href} target="_blank" rel="noopener" download className="mt-3 inline-block rounded-full bg-[#008DFF] px-4 py-2 text-sm font-bold text-white hover:bg-[#0077D9]">
+          <a href={v.pdf.href} target="_blank" rel="noopener" download className="mt-3 inline-block rounded-full bg-tp-cta px-4 py-2 text-sm font-bold text-white hover:bg-tp-cta-hover">
             {v.pdf.label}
           </a>
         )}

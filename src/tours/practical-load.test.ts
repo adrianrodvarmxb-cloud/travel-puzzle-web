@@ -73,10 +73,10 @@ describe("REQ-10536 / REQ-10537: la ficha carga los datos prácticos con SQL apa
   it("REQ-3311: con la bandera del proveedor apagada, la consulta lleva el filtro del gate C", async () => {
     const db = fakeDb([...PRACTICAL_COLUMNS], fila);
     await loadPracticalInfo(db, "tour-1", "es", {});
-    expect(db.calls[0].sql).toContain(`AND "Tour"."providerId" NOT IN ('tangol', 'tangol-partidos')`); // REQ-11172
+    expect(db.calls[0].sql).toContain(`AND "Tour"."providerId" IN ('freetour')`); // REQ-11172, REQ-11437
     const on = fakeDb([...PRACTICAL_COLUMNS], fila);
     await loadPracticalInfo(on, "tour-1", "es", ON);
-    expect(on.calls[0].sql).not.toContain("NOT IN");
+    expect(on.calls[0].sql).toContain(`IN ('freetour', 'tangol', 'tangol-partidos')`);
   });
 
   it("REQ-10538: las etiquetas salen del sistema de traducciones (es, en; otros idiomas caen al inglés)", () => {

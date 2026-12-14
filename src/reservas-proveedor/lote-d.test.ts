@@ -5,6 +5,10 @@ import type { Correo } from "@/proveedores/lib/correo";
 import { settleHold, type HeldPayment, type SettleDeps } from "@/payments/settle";
 import { dbDePrueba, sembrar } from "./prueba-db";
 import { createReservasRepo } from "./repo";
+
+// REQ-11438: estas pruebas revisan la mecánica del cobro automático; el proveedor de prueba se trata como si tuviera
+// convenio firmado, revisión del abogado y cuenta verificada. El candado real se prueba en src/proveedores/lib/publicacion.test.ts.
+const conConvenioDePrueba = () => true;
 import { solicitarReserva } from "./solicitar";
 import { responderEnlace, verEnlace, type DepsResponder } from "./responder";
 import { barrerSolicitudes, corteAlSalir } from "./barrido";
@@ -23,7 +27,7 @@ async function montar(p: { cobroAuto?: boolean; modo?: "directo" | "aprobacion";
   if (p.cobroAuto) sql.prepare(`UPDATE "Proveedor" SET "cobroAuto"=1`).run();
   sql.prepare(`UPDATE "Trip" SET "includes"='["Guía en español","Hoteles 4*"]', "excludes"='["Vuelos internacionales"]', "cancellation"='{"type":"tiers","tiers":[{"daysBefore":29,"refundPct":75}]}', "visaInfo"='Visa electrónica (e-Visa) antes de salir.'`).run();
   sql.prepare(`INSERT INTO "Payment" ("id","requestId","status","amountCentavos","createdAt") VALUES ('pay_1','req-1','held',4500000,'2026-12-11T12:00:00.000Z')`).run();
-  const repo = createReservasRepo(db);
+  const repo = createReservasRepo(db, { candado: conConvenioDePrueba });
   const correosCliente: { to: string; subject: string; text: string; html: string }[] = [];
   const mila: unknown[] = [];
   let estadoPago: "held" | "paid" = "held";
@@ -139,7 +143,7 @@ describe("REQ-11379, REQ-11381, REQ-11380", () => {
     sql.prepare(`UPDATE "Trip" SET "agencyId"='ag-nueva'`).run();
     sql.prepare(`INSERT INTO "Agency" ("id","name") VALUES ('ag-nueva','Operador Nuevo')`).run();
     const avisos: string[] = [];
-    const r = await solicitarReserva(REF, { repo: createReservasRepo(db), ahora: AHORA, secreto: "s", siteUrl: "https://x", nuevoId: () => "1", nonce: () => "n",
+    const r = await solicitarReserva(REF, { repo: createReservasRepo(db, { candado: conConvenioDePrueba }), ahora: AHORA, secreto: "s", siteUrl: "https://x", nuevoId: () => "1", nonce: () => "n",
       enviar: async () => "m", avisarPO: async (a, t) => { avisos.push(`${a}\n${t}`); } });
     expect(r).toBe("sin_proveedor");
     expect(avisos).toHaveLength(1);
@@ -147,7 +151,7 @@ describe("REQ-11379, REQ-11381, REQ-11380", () => {
     expect(avisos[0]).toContain("no está ligada a ningún proveedor");
     // viaje propio (sin agencia): sin aviso extra (basta REQ-11252)
     sql.prepare(`UPDATE "Trip" SET "agencyId"=NULL`).run();
-    expect(await solicitarReserva(REF, { repo: createReservasRepo(db), ahora: AHORA, secreto: "s", siteUrl: "https://x", nuevoId: () => "1", nonce: () => "n",
+    expect(await solicitarReserva(REF, { repo: createReservasRepo(db, { candado: conConvenioDePrueba }), ahora: AHORA, secreto: "s", siteUrl: "https://x", nuevoId: () => "1", nonce: () => "n",
       enviar: async () => "m", avisarPO: async (a, t) => { avisos.push(`${a}\n${t}`); } })).toBe("sin_proveedor");
     expect(avisos).toHaveLength(1);
   });
