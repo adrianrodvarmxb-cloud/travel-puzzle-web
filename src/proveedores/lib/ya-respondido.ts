@@ -123,8 +123,8 @@ function contra(p: Pedido, respuesta: string): { estado: EstadoPedido; motivo: s
 }
 
 const RANGO: Record<EstadoPedido, number> = { sin_contestar: 0, a_medias: 1, contestado: 2 };
-/** Tipos de mensaje que no son una respuesta del proveedor (REQ-1565, REQ-11022). */
-const NO_CUENTAN = new Set(["automatica", "rebote", "sospechoso"]);
+/** Tipos de mensaje que no son una respuesta del proveedor (REQ-1565, REQ-11022, REQ-11421: boletín). */
+const NO_CUENTAN = new Set(["automatica", "rebote", "sospechoso", "boletin"]); // REQ-11421
 const respuestas = (mensajes: readonly MensajeHilo[]) => mensajes.filter((m) => m.direccion === "entrada" && !NO_CUENTAN.has(m.tipo ?? ""));
 
 /**
