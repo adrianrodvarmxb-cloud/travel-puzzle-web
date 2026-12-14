@@ -4,6 +4,7 @@ import { tangolDetailsErrorText, type TravellerKind } from '@/booking/lib/tangol
 import type { FlowStepBodyProps } from './FlowStepper';
 import { LoginToBook } from '@/components/account/LoginToBook';
 import { SessionEmailInput } from '@/components/account/SessionEmailInput';
+import { ConfirmaTutor } from './ConfirmaTutor';
 import { AceptaTerminos } from './AceptaTerminos';
 
 /**
@@ -164,6 +165,7 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
           {m.legend.text} <a href={m.legend.privacyHref} className={enlace}>{m.legend.privacyLabel}</a>
         </p>
 
+        {m.guardian.required && <ConfirmaTutor text={m.guardian.text} />}{/* REQ-11410 */}
         <AceptaTerminos lang={lang} />{/* REQ-11363 */}
         <button type="submit" className={boton}>{c.next}</button>
       </form>

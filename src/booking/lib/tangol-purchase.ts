@@ -10,6 +10,7 @@
 import type { PayCurrency } from "@/payments/lib/checkout";
 import type { TangolDetailsInput, TangolTraveller } from "./tangol-details";
 import { travellersMachineLine } from "./tangol-travellers";
+import { guardianRecord } from "@/trips/lib/guardian";
 
 /** Lo que el orquestador necesita saber del tour (de la ficha; nunca neto ni comisión, REQ-1543). */
 export interface TangolTourInfo {
@@ -65,12 +66,15 @@ export interface TangolRequestRowInput {
   quote: { total: number; currency: PayCurrency };
   id: string;
   ref: string;
+  /** REQ-11410: hora de la confirmación del tutor (la del servidor al dar de alta). */
+  at: Date;
 }
 
 /** La fila de `TripRequest` de una reserva de Tangol (G11 = A): `kind` «reserva» para que aplique la retención (REQ-3482). */
 // REQ-10964
 export function tangolRequestRow(i: TangolRequestRowInput): Record<string, unknown> {
   const { input, tour, option, quote } = i;
+  const guardian = guardianRecord(input.people, { confirmed: input.guardian, lang: input.language, channel: "reservar", at: i.at });
   return {
     id: i.id,
     ref: i.ref,
@@ -98,6 +102,8 @@ export function tangolRequestRow(i: TangolRequestRowInput): Record<string, unkno
     estimate: quote.total,
     currency: quote.currency,
     consent: true,
+    // REQ-11410: con un menor, la confirmación del padre, madre o tutor se guarda con la reserva (texto, idioma, canal, hora).
+    ...(guardian ? { minorGuardian: guardian } : {}),
     // REQ-11143: además, la línea de máquina con nombre y apellido por separado para MakeBooking (PR 4c-ii).
     notes: `Reserva de Tangol por API (tour ${tour.externalId}, opción ${option.code}). ${travellersNote(input.travellers)}\n${travellersMachineLine(input.travellers)}`,
   };
