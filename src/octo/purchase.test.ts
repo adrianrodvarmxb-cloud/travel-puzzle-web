@@ -250,3 +250,25 @@ describe("REQ-11369: la cancelación registra la devolución pedida al proveedor
     expect(s.team.at(-1)?.subject).toContain("procesar el reembolso");
   });
 });
+
+describe("REQ-11410: Big Bus con un menor pide la confirmación del padre, madre o tutor", () => {
+  const conNino = purchaseInputSchema.parse({ ...input, units: [{ id: "unit-adult", quantity: 1 }, { id: "unit-child", quantity: 1 }] });
+  it("REQ-11410: sin la casilla, no aparta ni guarda nada", async () => {
+    const { d, api, requests } = setup();
+    expect(await startPurchase(conNino, d)).toEqual({ ok: false, code: "guardian" });
+    expect(api.reserve).not.toHaveBeenCalled();
+    expect(requests.size).toBe(0);
+  });
+  it("REQ-11410: con la casilla, la solicitud guarda la confirmación con canal «bigbus»", async () => {
+    const { d, requests } = setup();
+    const r = await startPurchase({ ...conNino, guardian: true }, d);
+    expect(r.ok).toBe(true);
+    const row = [...requests.values()][0];
+    expect(row.minorGuardian).toMatchObject({ channel: "bigbus", confirmed: true, at: "2026-11-12T10:00:00.000Z" });
+  });
+  it("REQ-11410: solo adultos no lo pide ni guarda la columna", async () => {
+    const { d, requests } = setup();
+    expect((await startPurchase(input, d)).ok).toBe(true);
+    expect("minorGuardian" in [...requests.values()][0]).toBe(false);
+  });
+});
