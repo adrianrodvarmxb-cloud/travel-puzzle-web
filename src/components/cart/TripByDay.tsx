@@ -1,15 +1,17 @@
 import type { ItineraryView } from '@/cart/lib/itinerary-view';
 import { RemoveCartLine } from './RemoveCartLine';
+import { cartCopy } from '@/cart/lib/copy';
 
 /**
  * REQ-11163 (ola 10, PR 4 de 4) · «Tu viaje por día»: lo que el viajero agregó desde las fichas, por fecha, con el
  * precio que puso el servidor (o «Por cotizar») y el total por moneda. Solo pinta la vista de `itineraryView`.
  */
-export function TripByDay({ view }: { view: ItineraryView }) {
+export function TripByDay({ view, lang = 'es' }: { view: ItineraryView; /** REQ-11428 */ lang?: string }) {
     if (view.empty) return null;
+    const c = cartCopy(lang);
     return (
         <div data-viaje-por-dia className="mt-8">
-            <h2 className="text-xl font-bold text-white">Tu viaje por día</h2>
+            <h2 className="text-xl font-bold text-white">{c.byDay}</h2>
             <ol className="mt-4 space-y-4">
                 {view.days.map((d) => (
                     <li key={d.date} data-dia={d.date} className="rounded-2xl border border-white/15 p-4">
@@ -21,7 +23,7 @@ export function TripByDay({ view }: { view: ItineraryView }) {
                                         <p className="font-semibold text-white">{i.title}</p>
                                         <p className="text-sm text-slate-300">{i.people} · <span className={i.quote ? 'text-slate-300' : 'text-[#EAF54F]'}>{i.price}</span></p>
                                     </div>
-                                    <RemoveCartLine refId={i.ref} date={i.date} label="Quitar" />
+                                    <RemoveCartLine refId={i.ref} date={i.date} label={c.remove} />
                                 </li>
                             ))}
                         </ul>
@@ -29,8 +31,8 @@ export function TripByDay({ view }: { view: ItineraryView }) {
                 ))}
             </ol>
             <div data-viaje-total className="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-white">
-                {view.totals.length > 0 && <p className="font-semibold">Total: {view.totals.join(' + ')}</p>}
-                {view.quotes > 0 && <p className="text-sm text-slate-300">{view.quotes === 1 ? '1 pieza por cotizar' : `${view.quotes} piezas por cotizar`}: Mila te confirma precio y disponibilidad.</p>}
+                {view.totals.length > 0 && <p className="font-semibold">{c.total}: {view.totals.join(' + ')}</p>}
+                {view.quotes > 0 && <p className="text-sm text-slate-300">{c.quotes(view.quotes)}</p>}
             </div>
         </div>
     );
