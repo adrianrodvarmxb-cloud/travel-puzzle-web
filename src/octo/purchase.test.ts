@@ -37,6 +37,8 @@ function setup(over: Partial<PurchaseDeps> = {}) {
       : null;
   };
   const d: PurchaseDeps = {
+    // REQ-11438: la mecánica de la compra se prueba como si Big Bus tuviera convenio firmado; el candado real va en publicacion.test.ts.
+    permiteCobrar: () => true,
     now: new Date("2026-11-12T10:00:00Z"), siteUrl: "https://travelpuzzle.test", logoUrl: "https://travelpuzzle.test/logo.png", cushionPct: 3,
     api, stripeEnabled: true,
     newUuid: () => "uuid-1", newId: (p) => `${p}_${++n}`, newRef: () => "SOL-20261112-AB12",

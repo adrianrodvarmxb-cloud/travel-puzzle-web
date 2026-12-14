@@ -187,8 +187,12 @@ export function holdDeps(): HoldDeps {
     holdFlag: e.STRIPE_HOLD_ENABLED,
     stripeFlag: e.STRIPE_ENABLED,
     async findByRef(ref) {
-      const r = await getPrisma().tripRequest.findUnique({ where: { ref }, select: { id: true, kind: true, estimate: true, currency: true } });
-      return r ? { id: r.id, kind: r.kind, estimate: r.estimate, currency: r.currency as PayCurrency } : null;
+      const prisma = getPrisma();
+      const r = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, kind: true, estimate: true, currency: true, tripId: true } });
+      if (!r) return null;
+      // REQ-11438: la agencia del viaje, para el candado de publicación (sin viaje: null, propio de Travel Puzzle).
+      const t = r.tripId ? await prisma.trip.findUnique({ where: { id: r.tripId }, select: { agencyId: true } }) : null;
+      return { id: r.id, kind: r.kind, estimate: r.estimate, currency: r.currency as PayCurrency, agencyId: t?.agencyId ?? null };
     },
     createHold: (input) => createPaymentLink(input, linkDeps()),
   };

@@ -12,6 +12,7 @@ import { carriesMinor, guardianRecord } from "@/trips/lib/guardian";
 import { calendarioDeViaje } from "@/acompanamiento/lib/calendario";
 import { buildCheckoutParams, chargeAmount } from "@/payments/lib/checkout";
 import type { FxRates } from "@/trips/lib/money";
+import { permite } from "@/proveedores/lib/publicacion";
 
 type Mail = { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] };
 
@@ -58,6 +59,8 @@ export function paxLabel(r: Pick<RequestInfo, "adults" | "children" | "infants">
 const langOf = (r: Pick<RequestInfo, "language">): "es" | "en" => (r.language === "en" ? "en" : "es");
 
 export interface PurchaseDeps {
+  /** REQ-11438: candado de publicación (por omisión, el registro real de altas: Big Bus sin convenio firmado → no cobra). */
+  permiteCobrar?: () => boolean;
   now: Date;
   siteUrl: string;
   logoUrl: string;
@@ -117,6 +120,8 @@ export async function startPurchase(i: PurchaseInput, d: PurchaseDeps): Promise<
       .catch((e) => log("aviso modo prueba", e));
     return { ok: false, code: "disabled" };
   }
+  // REQ-11438 (decisión 48, REQ-10625): sin permiso de «cobrar» no se aparta ni se cobra aunque BIGBUS_OCTO_ENABLED esté encendida.
+  if (!(d.permiteCobrar ?? (() => permite("big-bus-tours", "cobrar")))()) return { ok: false, code: "disabled" };
   const check = checkAgainstPlan(i, await d.loadPlan(), d.now.toISOString().slice(0, 10));
   if (!check.ok) return check;
   // REQ-11410: con un boleto de niño o de bebé, la confirmación del padre, madre o tutor es obligatoria (antes de apartar).

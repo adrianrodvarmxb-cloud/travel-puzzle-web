@@ -18,16 +18,16 @@ describe("gate C: con TANGOL_ENABLED apagada no sale nada de Tangol", () => {
     ext.query.tour.$allOperations({ operation: "findMany", args: { where: { isActive: true } }, query });
     ext.query.tour.$allOperations({ operation: "count", args: {}, query });
     ext.query.tour.$allOperations({ operation: "upsert", args: { where: { id: "x" }, create: {}, update: {} }, query });
-    expect(vistos[0]).toEqual({ where: { isActive: true, providerId: { notIn: ["tangol", "tangol-partidos"] } } });
-    expect(vistos[1]).toEqual({ where: { providerId: { notIn: ["tangol", "tangol-partidos"] } } });
+    expect(vistos[0]).toEqual({ where: { isActive: true, providerId: { in: ["freetour"] } } }); // REQ-11437
+    expect(vistos[1]).toEqual({ where: { providerId: { in: ["freetour"] } } });
     expect(vistos[2]).toEqual({ where: { id: "x" }, create: {}, update: {} });
   });
 
-  it("REQ-3312: con las banderas encendidas (Tangol y sus partidos, REQ-11172) la extensión no toca nada", () => {
+  it("REQ-3312, REQ-11437: con las banderas encendidas (Tangol y sus partidos, REQ-11172) la extensión deja a todos los que tienen alta", () => {
     const ext = providerExtension({ TANGOL_ENABLED: "true", TANGOL_PARTIDOS_ENABLED: "true" });
     const vistos: unknown[] = [];
     ext.query.tour.$allOperations({ operation: "findMany", args: { where: { isActive: true } }, query: (a) => vistos.push(a) });
-    expect(vistos[0]).toEqual({ where: { isActive: true } });
+    expect(vistos[0]).toEqual({ where: { isActive: true, providerId: { in: ["freetour", "tangol", "tangol-partidos"] } } });
   });
 
   it("REQ-3312: el cliente público de Prisma nace con el filtro y el sync pide el crudo a propósito", () => {

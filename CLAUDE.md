@@ -26,6 +26,9 @@ Sigue el estándar do-plan y las reglas fijas de Adri:
 - Toda definición que dé el PO (taxonomía, etiquetas, nombres, reglas de ficha, cobro, textos) aplica siempre a todos los proveedores, actuales y futuros, aunque la haya dado al revisar uno solo. Se implementa como regla del diccionario o del dominio, no como caso de un proveedor.
 - Si al aplicarla se detecta que un proveedor necesita una excepción, no se decide por cuenta propia: se le comenta al PO con el caso concreto y se espera su respuesta.
 
+## Candado de publicación por proveedor (REQ-10623, REQ-10625, REQ-10628; construido en REQ-11436…11439)
+- Un proveedor solo se ve, reserva o cobra si tiene alta en `src/proveedores/lib/publicacion.ts` con sus fuentes: para mostrarse, respuesta escrita, permiso de contenido y los datos de Mila (T&C, canales, cancelación, contacto); para reservar y cobrar, además convenio firmado, revisión del abogado y cuenta verificada. Lo que falte solo se salta con una excepción escrita del PO, citada en el registro. Sin alta, el candado lo deja fuera aunque se encienda su bandera o se publiquen sus viajes.
+
 ## Expediente de proveedor (REQ-10717 y REQ-10718, regla del PO, 15-11-2026)
 - Cada proveedor tiene un expediente en el Proyecto de Claude: `proveedores/<slug>-expediente-<fecha>.md`, con las 11 secciones de `proveedores/plantilla-expediente-proveedor.md` (REQ-10690).
 - Siempre que una sesión, agente o Mila encuentre información legal, operativa, comercial o de cualquier tipo de un proveedor (cuerpo de un correo, adjunto, enlace compartido, documento o conversación), actualiza el expediente en ese momento, con la fuente y la fecha. Antes de escribirle a un proveedor se lee su expediente, su hilo completo y su documentación, para no preguntar lo que ya respondió.

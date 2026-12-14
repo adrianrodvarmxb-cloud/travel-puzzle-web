@@ -3,6 +3,7 @@
 import type { EstadoSolicitud, Pedido } from "./lib/estado";
 import type { ViajeSolicitado } from "./lib/viaje";
 import { leerConfigReserva } from "./lib/config";
+import { permite, type Capacidad } from "@/proveedores/lib/publicacion";
 
 export interface DbReservas {
   all<T>(sql: string, ...params: unknown[]): Promise<T[]>;
@@ -55,7 +56,10 @@ export interface Cliente {
 
 export const ABIERTAS: EstadoSolicitud[] = ["pendiente_aprobacion", "enviada", "recordada", "revision"];
 
-export function createReservasRepo(db: DbReservas) {
+/** REQ-11438: el candado de publicación entra por parámetro (por omisión, el registro real de altas). */
+export interface OpcionesRepo { candado?: (proveedorId: string, capacidad: Capacidad) => boolean }
+
+export function createReservasRepo(db: DbReservas, { candado = permite }: OpcionesRepo = {}) {
   return {
     /** REQ-11263: la solicitud del cliente, cuándo se retuvo y la fila del proveedor de su viaje (Trip.agencyId → Proveedor.agencyId). */
     // REQ-11379: `agencia` = la agencia del viaje (Trip.agencyId) aunque no esté ligada a ningún Proveedor; null si el viaje es propio.
@@ -106,7 +110,7 @@ export function createReservasRepo(db: DbReservas) {
     /** REQ-11317, REQ-11318: ¿el proveedor tiene cobro automático? Solo con config válida (sin fuente o mala → no). */
     async cobroAuto(proveedorId: string): Promise<boolean> {
       const p = (await db.all<Record<string, unknown>>(`SELECT * FROM "Proveedor" WHERE "id"=? LIMIT 1`, proveedorId))[0];
-      return leerConfigReserva(p ? { ...p, proveedorId: p.id } : null)?.cobroAuto === true;
+      return leerConfigReserva(p ? { ...p, proveedorId: p.id } : null, candado)?.cobroAuto === true; // REQ-11438
     },
     /** REQ-11319: a quién y cómo se le avisa al viajero (Mila por WhatsApp o correo de respaldo). */
     async cliente(ref: string): Promise<Cliente | null> {
@@ -132,7 +136,7 @@ export function createReservasRepo(db: DbReservas) {
       const s = (await db.all<{ estado: EstadoSolicitud }>(`SELECT "estado" FROM "ReservaSolicitud" WHERE "ref"=? ORDER BY "createdAt" DESC LIMIT 1`, ref))[0];
       const v = await this.viajeYProveedor(ref);
       const p = v?.proveedor ?? null;
-      const c = p ? leerConfigReserva({ ...p, proveedorId: p.id }) : null;
+      const c = p ? leerConfigReserva({ ...p, proveedorId: p.id }, candado) : null; // REQ-11438
       return { solicitud: s ? { estado: s.estado, folio: ref.toUpperCase().startsWith("TP-") ? ref.toUpperCase() : `TP-${ref.toUpperCase()}` } : null,
         proveedor: p ? String(p.nombre ?? p.id) : null, buzon: c?.canalReserva === "correo" ? c.correoReservas : null };
     },
