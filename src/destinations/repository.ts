@@ -25,6 +25,9 @@ export interface TourPlaceRow {
   cityLive: boolean;
 }
 
+/** REQ-11310: ciudad para ubicar un viaje propio (sin la guía ni fechas: el middleware no las usa). */
+export type TripCityRow = Pick<CityRow, "id" | "countryId" | "translations" | "slug"> & { iso2: string };
+
 export interface TripPlaceRow { slug: string; kind: string; countries: string[]; cities: string[] }
 
 export interface DestinationsRepo {
@@ -36,8 +39,8 @@ export interface DestinationsRepo {
   tourPlaceBySlug(slug: string): Promise<TourPlaceRow | null>;
   countrySlugWithTours(countryId: number): Promise<string | null>;
   tripBySlug(slug: string): Promise<TripPlaceRow | null>;
-  /** Ciudades con slug de estos países (ISO-2), para ubicar un viaje propio. */
-  citiesOf(iso2: string[]): Promise<(CityRow & { iso2: string })[]>;
+  /** Ciudades con slug de estos países (ISO-2), para ubicar un viaje propio. REQ-11310: solo lo que usa `ownTripPlace`. */
+  citiesOf(iso2: string[]): Promise<TripCityRow[]>;
 }
 
 const json = (v: unknown): unknown => {
@@ -143,11 +146,14 @@ export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknow
     },
     async citiesOf(iso2) {
       if (!iso2.length) return [];
+      // REQ-11310 (presupuesto D1 en rojo, run 48901935439): antes recorría toda la tabla City (2,364 filas por ejecución,
+      // 18,242 veces al día) porque el país se filtraba por una expresión (ISO2_SQL) después del JOIN. Ahora el CROSS JOIN
+      // fija el orden: recorre Country (tabla chica) y busca en City por el índice único (countryId, slug). Sin la guía.
       const rows = await all(
-        `SELECT c."id", c."countryId", c."translations", c."slug", c."guide", c."guideUpdatedAt", c."indexableSince", c."failingSince", ${ISO2_SQL("co")} AS "iso2" FROM "City" c JOIN "Country" co ON co."id" = c."countryId" WHERE c."slug" IS NOT NULL AND ${ISO2_SQL("co")} IN (${iso2.map(() => "?").join(", ")})`,
+        `SELECT c."id", c."countryId", c."translations", c."slug", ${ISO2_SQL("co")} AS "iso2" FROM "Country" co CROSS JOIN "City" c ON c."countryId" = co."id" WHERE c."slug" IS NOT NULL AND ${ISO2_SQL("co")} IN (${iso2.map(() => "?").join(", ")})`,
         ...iso2.map((x) => x.toUpperCase())
       );
-      return rows.map((r) => ({ ...cityRow(r), iso2: String(r.iso2) }));
+      return rows.map((r) => ({ id: Number(r.id), countryId: Number(r.countryId), translations: json(r.translations), slug: (r.slug as string | null) ?? null, iso2: String(r.iso2) }));
     },
   };
 }

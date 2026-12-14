@@ -7,7 +7,7 @@
  * REQ-10965 (PO, 30-11-2026): con el catálogo, las ciudades con al menos un proveedor distinto de FREETOUR van antes;
  * dentro de cada grupo, el orden de siempre. Solo cambia la elección del agente; nada visible para el cliente.
  */
-import { guideProblems, guideCityPath, nextGuideCities, GUIDES_PER_DAY, type CityGuide, type CityGuideInput } from "./lib/guia";
+import { guideProblems, guideCityPath, nextGuideCities, reserveCityKeys, GUIDES_PER_DAY, type CityGuide, type CityGuideInput } from "./lib/guia";
 import { calendarCities, citiesByTours, parseCityPages, prioritizeOtherProviders, priorityProblem, type CityPage } from "./lib/guias-catalog";
 import { loadGuides } from "./guias";
 import { ORDEN_GUIAS } from "./content/guias-orden";
@@ -88,7 +88,8 @@ export function citiesByExperiences(paths: Set<string>): string[] {
 // REQ-10965: sobre esa secuencia, las ciudades con proveedores distintos de FREETOUR pasan al frente (orden estable).
 // REQ-10969: las guías ya publicadas se pueden inyectar (`existing`); por omisión, las de guias.json.
 // REQ-11115: devuelve además los providerIds de cada ciudad del día (vacío = solo FREETOUR) para que el agente los vea.
-export async function guidesForToday(o: { siteUrl: string; fetch: Fetch; log?: (l: string) => void; existing?: ReturnType<typeof loadGuides> }): Promise<{ ciudades: string[]; publicadas: number; proveedores: Record<string, string[]> }> {
+// REQ-11447: `reservadas` = ciudades guardadas en la reserva; no se eligen para el día (su copia quedaría inservible).
+export async function guidesForToday(o: { siteUrl: string; fetch: Fetch; log?: (l: string) => void; existing?: ReturnType<typeof loadGuides>; reservadas?: string[] }): Promise<{ ciudades: string[]; publicadas: number; proveedores: Record<string, string[]> }> {
   const [paths, catalogo] = await Promise.all([knownPathsFromSitemaps(o.siteUrl, o.fetch, o.log), cityPagesFromSite(o.siteUrl, o.fetch, o.log)]);
   const existing = o.existing ?? loadGuides();
   const keys = catalogo ? new Set(catalogo.map((p) => p.key)) : null;
@@ -96,9 +97,24 @@ export async function guidesForToday(o: { siteUrl: string; fetch: Fetch; log?: (
   const order = [...calendarCities(CALENDARIO), ...ORDEN_GUIAS].filter(withPage);
   const byExperiences = catalogo ? citiesByTours(catalogo) : citiesByExperiences(paths);
   const sequence = catalogo ? prioritizeOtherProviders([...new Set([...order, ...byExperiences])], catalogo) : null; // REQ-10965
-  const ciudades = nextGuideCities(sequence ? { order: sequence, byExperiences: [], existing } : { order, byExperiences, existing });
+  const ciudades = nextGuideCities(sequence ? { order: sequence, byExperiences: [], existing, skip: o.reservadas } : { order, byExperiences, existing, skip: o.reservadas });
   const ids = new Map((catalogo ?? []).map((p) => [p.key, p.providerIds]));
   return { ciudades, publicadas: existing.length, proveedores: Object.fromEntries(ciudades.map((k) => [k, ids.get(k) ?? []])) };
+}
+
+// REQ-11447: ciudades de la reserva de guías (carpeta guias/ de la rama reserva/contenido, repo público: API REST sin token).
+// Si GitHub no responde, null y aviso: la elección del día sigue como antes.
+export async function reserveCitiesFromGitHub(repo: string, fetch: Fetch, log: (l: string) => void = console.error): Promise<string[] | null> {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${repo}/contents/guias?ref=reserva/contenido`);
+    if (r.status === 404) return [];
+    if (!r.ok) { log(`No pude leer la reserva de guías (HTTP ${r.status}); se eligen las ciudades sin saltar las de la reserva.`); return null; }
+    const lista = JSON.parse(await r.text()) as { name?: string }[];
+    return reserveCityKeys(lista.map((x) => x.name ?? ""));
+  } catch (e) {
+    log(`No pude leer la reserva de guías (${(e as Error).message}); se eligen las ciudades sin saltar las de la reserva.`);
+    return null;
+  }
 }
 
 export { guideCityPath };

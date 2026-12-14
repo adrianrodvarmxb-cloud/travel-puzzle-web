@@ -2,6 +2,8 @@
 import { localeEntries, type UrlEntry } from "@/seo/lib/sitemaps";
 import type { SupportedLanguage } from "@/types";
 import { PAGE_PATHS, type SitePages } from "./pages";
+import { HELP_PATH } from "@/help/lib/faq";
+import { LEGAL_PATHS } from "@/legal/lib/labels";
 
 export function sitePagesUrls(pages: Partial<SitePages>, blogUrls: UrlEntry[], siteUrl: string): UrlEntry[] {
   const site = siteUrl.replace(/\/+$/, "");
@@ -35,4 +37,19 @@ export function pagesWithLocales(entries: UrlEntry[], siteUrl: string, langsOf: 
     const path = e.loc.slice(site.length) || "/";
     return localeEntries(site, path, e.lastmod, langsOf(path));
   });
+}
+
+/** REQ-11281: /traslados, la otra página del sitio que existe en todos los idiomas (como la home y /tours). */
+export const TRANSFERS_PAGE_PATH = "/traslados";
+
+/**
+ * REQ-11281: el resto del núcleo indexable en sitemap-paginas.xml (Valor Proyectos REQ-012 y REQ-108: toda página
+ * indexable en un sitemap). La home y /tours ya entran por hubPagesUrls (REQ-11272). /traslados solo si la página
+ * existe, /ayuda solo con la ayuda visible; /terminos y /privacidad siempre. Sin fecha real, sin lastmod.
+ */
+// REQ-11281
+export function corePagesUrls({ siteUrl, help, transfers }: { siteUrl: string; help: boolean; transfers: boolean }): UrlEntry[] {
+  const site = siteUrl.replace(/\/+$/, "");
+  const paths = [...(transfers ? [TRANSFERS_PAGE_PATH] : []), ...(help ? [HELP_PATH] : []), LEGAL_PATHS.terms, LEGAL_PATHS.privacy];
+  return paths.map((p) => ({ loc: `${site}${p}`, lastmod: null }));
 }

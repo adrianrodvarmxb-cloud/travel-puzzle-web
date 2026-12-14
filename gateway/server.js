@@ -26,19 +26,17 @@ import { createDedupe } from "./lib/dedupe.js";
 import { checkConfig } from "./lib/config.js";
 import { resolveBaseUrl } from "./lib/api-version.js";
 import { createTangolClient } from "./lib/tangol.js";
+import { aplicarEnv } from "./lib/env-file.js";
 
 const MAX_BODY = 32 * 1024;
 const here = dirname(fileURLToPath(import.meta.url));
 const versionFile = join(here, "version.txt");
 const version = existsSync(versionFile) ? readFileSync(versionFile, "utf8").trim() : undefined; // REQ-11131
 
-// .env opcional junto a este archivo (no sobreescribe variables ya definidas)
-const envFile = join(here, ".env");
-if (existsSync(envFile)) {
-  for (const line of readFileSync(envFile, "utf8").split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
-    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
-  }
+// .env opcional junto a este archivo (no sobreescribe variables ya definidas) y banderas.env del repo (REQ-11315).
+for (const f of [".env", "banderas.env"]) {
+  const file = join(here, f);
+  if (existsSync(file)) aplicarEnv(process.env, readFileSync(file, "utf8"));
 }
 
 const problems = checkConfig(process.env);

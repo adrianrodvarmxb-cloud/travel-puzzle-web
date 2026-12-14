@@ -38,3 +38,11 @@ describe("REQ-11116: /tours y búsqueda ordenan primero lo no FREETOUR (ORDEN_NO
     expect(queryCatalog(xs, { nonFreetourFirst: true }, { sortBy: "price", sortOrder: "asc" }).ids).toEqual(["f1", "f2", "b", "a"]);
   });
 });
+
+describe("REQ-11248: en /tours es un orden, no un filtro", () => {
+  it("REQ-11248: si la búsqueda pide un free tour, los free tours van primero; si no, al final; nunca se quitan", () => {
+    const xs = [e("free tour roma a", { reviews: 900, providerId: "freetour", price: 0 }), e("roma tour b", { reviews: 100, providerId: "tangol", price: 40 })];
+    expect(queryCatalog(xs, { nonFreetourFirst: true, search: "roma" }, { sortBy: "reviewsNumber", sortOrder: "desc" }).ids).toEqual(["roma tour b", "free tour roma a"]);
+    expect(queryCatalog(xs, { nonFreetourFirst: true, search: "free tour roma" }, { sortBy: "reviewsNumber", sortOrder: "desc" }).ids[0]).toBe("free tour roma a");
+  });
+});

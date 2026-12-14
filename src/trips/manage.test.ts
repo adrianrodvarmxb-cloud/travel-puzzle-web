@@ -56,6 +56,15 @@ describe("setTripStatus v2", () => {
     expect(await setTripStatus("t1", "published", d)).toEqual({ ok: true });
     expect(d.setStatus).toHaveBeenCalledWith("t1", "published", true);
   });
+  it("REQ-11437: un viaje de una agencia sin alta en el candado de publicación no se publica y dice por qué", async () => {
+    const d = deps({ findById: vi.fn(async () => stored({ agencyId: "ag-sin-alta" })) });
+    const r = await setTripStatus("t1", "published", d);
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).toMatch(/alta del proveedor/);
+    expect(d.setStatus).not.toHaveBeenCalled();
+    const con = deps({ findById: vi.fn(async () => stored({ agencyId: "ag-iwp" })) });
+    expect(await setTripStatus("t1", "published", con)).toEqual({ ok: true });
+  });
   it("si falta algo, dice qué y no publica", async () => {
     const d = deps({ findById: vi.fn(async () => stored({ highlights: [] })) });
     expect(await setTripStatus("t1", "published", d)).toEqual({ ok: false, error: "Para publicar falta: 3 a 5 puntos destacados" });

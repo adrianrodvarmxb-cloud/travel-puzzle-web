@@ -1,0 +1,56 @@
+// REQ-11236: catálogo de Mila confiable y a tiempo (índice precalculado, mismo resultado, tiempo medido, salud).
+import { describe, it, expect, vi } from "vitest";
+import { buscarAgente } from "./buscar";
+import { indiceTours, prefiltroTours, type TourIndiceRow } from "./lib/catalogo";
+import { evaluarSaludAgente, UMBRAL_AVISO_MS } from "./lib/salud";
+import type { CatalogoDeps } from "./catalogo";
+
+const rates = { USD: 18, EUR: 20.5, date: "10/12/2026" };
+const fila = (i: number, title: string, ciudad: string, providerId = "tangol", priceValue = 98, priceCurrency = "USD") => ({
+  id: `t${i}`, slug: `tour-${i}`, providerId, priceValue, priceCurrency, durationMinutes: 120, departureDates: "[]", title, brief: "Con guía",
+  citySlug: `c-${i}`, cityTranslations: JSON.stringify({ es: ciudad }), countryIso2: "AR", countryTranslations: JSON.stringify({ es: "Argentina" }),
+}) as unknown as TourIndiceRow;
+const filas = [
+  ...Array.from({ length: 5000 }, (_, i) => fila(i, `Free tour por el centro ${i}`, `Ciudad ${i % 300}`, "freetour", 0, "EUR")),
+  fila(9001, "Glaciar Perito Moreno en privado", "El Calafate"),
+];
+const deps = (tours = vi.fn(async () => filas)): CatalogoDeps => ({ tarjetas: async () => [], agencias: async () => [], tours });
+const env = { FREETOUR_CHATBOT_ENABLED: "true", SITE_URL: "https://travelpuzzle.com.mx" };
+
+describe("REQ-11236: búsqueda de Mila confiable y a tiempo", () => {
+  it("REQ-11236: el índice precalculado filtra igual que el prefiltro", () => {
+    const idx = indiceTours(filas);
+    for (const q of ["El Calafate", "glaciar privado", "centro 12", "hola"]) expect(idx.filtra(q)).toEqual(prefiltroTours(filas, q));
+    expect(idx.size).toBe(5001);
+  });
+  it("REQ-11236: buscarAgente da el tour con su precio final en pesos y mide el tiempo", async () => {
+    const r = await buscarAgente("El Calafate", ["propios", "tangol", "freetour"], env, { deps: async () => deps(), fx: async () => rates });
+    expect(r.resultados.map((x) => [x.slug, x.precio])).toEqual([["tour-9001", "MXN $1,817 por persona"]]);
+    expect(r.resultados[0].enlace).toBe("https://travelpuzzle.com.mx/destinos/ar/c-9001/tour-9001#solicitar");
+    expect(typeof r.ms).toBe("number");
+  });
+  it("REQ-11236: sin tipo de cambio sigue respondiendo (moneda original)", async () => {
+    const r = await buscarAgente("glaciar", ["tangol"], env, { deps: async () => deps(), fx: async () => { throw new Error("banxico"); } });
+    expect(r.resultados[0].precio).toBe("USD $98 por persona");
+  });
+  it("REQ-11236: si el índice de tours falla, la búsqueda responde con los viajes (no se cae)", async () => {
+    const r = await buscarAgente("glaciar", ["tangol"], env, { deps: async () => deps(vi.fn(async () => { throw new Error("D1"); })), fx: async () => rates });
+    expect(r.resultados).toEqual([]);
+  });
+  it("REQ-11236: 5 mil tours responden muy por debajo de la meta de 1 s", async () => {
+    const d = deps();
+    await buscarAgente("Barcelona", ["tangol", "freetour"], env, { deps: async () => d, fx: async () => rates }); // arma el índice
+    const r = await buscarAgente("El Calafate", ["tangol", "freetour"], env, { deps: async () => d, fx: async () => rates });
+    expect(r.ms).toBeLessThan(250);
+  });
+  it("REQ-11236: salud avisa si falla, si tarda o si no encuentra nada; calla si va bien o está apagada", () => {
+    const ok = [{ q: "El Calafate", ms: 120, resultados: 3 }];
+    expect(evaluarSaludAgente(200, ok)).toBeNull();
+    expect(evaluarSaludAgente(404, null)).toBeNull();
+    expect(evaluarSaludAgente(503, null)).toContain("no responde (HTTP 503)");
+    expect(evaluarSaludAgente(0, null)).toContain("sin respuesta");
+    expect(evaluarSaludAgente(200, [{ q: "Barcelona", ms: UMBRAL_AVISO_MS + 1, resultados: 2 }])).toContain("tarda 1501 ms en «Barcelona»");
+    expect(evaluarSaludAgente(200, [{ q: "Barcelona", ms: 10, resultados: 0, error: "D1" }])).toContain("falla en «Barcelona» (D1)");
+    expect(evaluarSaludAgente(200, [{ q: "a", ms: 10, resultados: 0 }, { q: "b", ms: 10, resultados: 0 }])).toContain("no encuentra nada");
+  });
+});

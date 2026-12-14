@@ -1,0 +1,50 @@
+/**
+ * REQ-11163 · Dependencias reales del carrito en servidor (D1, ficha publicada, huella, azar y reloj), para la ruta
+ * `/api/arma-tu-viaje/carrito` y para la página «Arma tu viaje» (lectura de «Tu viaje por día»). Solo arma; la lógica
+ * vive en `src/cart/carrito.ts`.
+ */
+import type { CarritoDeps } from './carrito';
+
+// REQ-11163
+export async function carritoDeps(host: string | null = null): Promise<CarritoDeps> {
+    const env = process.env as Record<string, string | undefined>;
+    const { cartAddOn } = await import('@/cart/lib/flags');
+    const enabled = cartAddOn(env, host); // REQ-11163: "preview" solo en versiones sin tráfico
+    const { getD1 } = await import('@/lib/prisma');
+    const { createServerCartRepo } = await import('@/cart/repository');
+    const { pageFlags } = await import('@/ficha/page');
+    const { panelPlan } = await import('@/ficha/lib/panel-plan');
+    type Stmt = { bind(...v: unknown[]): { all(): Promise<{ results: unknown[] }>; run(): Promise<unknown> } };
+    const db = () => getD1() as unknown as { prepare(sql: string): Stmt };
+    const repo = createServerCartRepo({
+        all: async <T,>(sql: string, ...p: unknown[]) => (await db().prepare(sql).bind(...p).all()).results as T[],
+        run: async (sql: string, ...p: unknown[]) => {
+            const r = (await db().prepare(sql).bind(...p).run()) as { meta?: { changes?: number } };
+            return Number(r?.meta?.changes ?? 0);
+        },
+    }, (m) => console.warn('[carrito]', m));
+    const flags = pageFlags(env, host);
+    const planFlags = { bookings: flags.bookings, paidTours: flags.paidTours, directPurchase: flags.directPurchase };
+    return {
+        enabled,
+        repo,
+        ficha: async (source, slug, lang) => {
+            if (source === 'tour') {
+                const { loadTourFicha, tourFichaDeps } = await import('@/ficha/source-tour');
+                const { load } = await loadTourFicha(await tourFichaDeps(), slug, lang, { freetour: false }); // decisión 42
+                return load.ok ? { ficha: load.ficha, plan: panelPlan(load.ficha, planFlags) } : null;
+            }
+            const { loadTripFicha, tripFichaDeps } = await import('@/ficha/source');
+            const { load } = await loadTripFicha(await tripFichaDeps(), slug, lang);
+            return load.ok ? { ficha: load.ficha, plan: panelPlan(load.ficha, planFlags) } : null;
+        },
+        proveedorDeAgencia: async (agencyId) => {
+            const { results } = await db().prepare('SELECT "id" FROM "Proveedor" WHERE "agencyId" = ?1').bind(agencyId).all();
+            return results.length === 1 ? String((results[0] as { id: unknown }).id) : null;
+        },
+        sha256: async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, '0')).join(''),
+        randomId: () => crypto.randomUUID(),
+        randomSecret: () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+        now: () => new Date(),
+    };
+}

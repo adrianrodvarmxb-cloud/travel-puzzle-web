@@ -51,7 +51,8 @@ export const DIRECTORIO_APROBADO: ProveedorSemilla[] = [
   dmc({ id: "inca-world-peru", nombre: "Inca World Peru", publicado: true, correos: ["centralincaworldtravel@gmail.com"],
     zonaHoraria: "America/Lima", notas: "También WhatsApp. Correo gratuito: se identifica solo por dirección exacta." }),
   dmc({ id: "turismo-asiatico", nombre: "Turismo Asiático", publicado: true,
-    correos: ["reservas@turismoasiatico.com", "sergi@turismoasiatico.com"], dominios: ["turismoasiatico.com"] }),
+    correos: ["reservas@turismoasiatico.com", "sergi@turismoasiatico.com"], dominios: ["turismoasiatico.com"],
+    zonaHoraria: "Asia/Kuala_Lumpur" /* REQ-11384: oficina en Petaling Jaya, Selangor (expediente l.8) */ }),
 
   // Publicado desde el 12 nov 2026 (PO: «hoy se carga también a Tangol»): catálogo por API (frente Tangol, TANGOL_ENABLED).
   dmc({ id: "tangol", nombre: "Tangol", publicado: true, canal: "api", integracion: "api", dominios: ["tangol.com"], zonaHoraria: "America/Argentina/Buenos_Aires",

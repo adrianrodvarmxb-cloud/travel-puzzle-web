@@ -16,12 +16,9 @@ export const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] as const;
  * Se quitan de aquí cuando el PO dé el OK visual de su arreglo.
  */
 // REQ-10641
-export const CONTRASTES_EN_AVISO: Readonly<Record<string, string>> = {
-  "#ffffff on #008dff": "botón azul con texto blanco (3.35:1)",
-  "#d3e0fb on #2563eb": "enlaces del menú superior (3.89:1)",
-  "#424c69 on #161f3a": "servicios «no incluidos» tachados (1.91:1)",
-  "#ffffff on #ff6b3d": "etiqueta naranja con texto blanco",
-};
+// Arreglados en el PR del frente #1232 (13-12-2026): botón azul (#ffffff on #008dff, 3.35:1), menú superior
+// (#d3e0fb on #2563eb, 3.89:1), días cerrados del calendario (#424c69 on #161f3a, 1.91:1) y naranja (#ffffff on #ff6b3d).
+export const CONTRASTES_EN_AVISO: Readonly<Record<string, string>> = {};
 
 export interface AxeNode { target: unknown[]; any?: { data?: { fgColor?: string; bgColor?: string } | null }[] }
 
@@ -47,17 +44,22 @@ const line = (path: string, viewport: number, v: AxeViolation, nodes: AxeNode[])
 
 /** Separa las violaciones de una carga en fallas (tumban el humo) y avisos (solo los contrastes conocidos). */
 // REQ-10641
-export function a11yVerdict(path: string, viewport: number, violations: readonly AxeViolation[]): A11yVerdict {
+export function a11yVerdict(
+  path: string,
+  viewport: number,
+  violations: readonly AxeViolation[],
+  enAviso: Readonly<Record<string, string>> = CONTRASTES_EN_AVISO,
+): A11yVerdict {
   const failures: string[] = [];
   const warnings: string[] = [];
   for (const v of violations) {
     if (!BLOQUEAN.has(String(v.impact ?? ""))) continue;
     if (v.id !== "color-contrast") { failures.push(line(path, viewport, v, v.nodes)); continue; }
-    const known = v.nodes.filter((n) => { const p = pairOf(n); return p !== null && p in CONTRASTES_EN_AVISO; });
+    const known = v.nodes.filter((n) => { const p = pairOf(n); return p !== null && p in enAviso; });
     const unknown = v.nodes.filter((n) => !known.includes(n));
     if (unknown.length) failures.push(line(path, viewport, v, unknown));
     if (known.length) {
-      const why = [...new Set(known.map((n) => CONTRASTES_EN_AVISO[pairOf(n)!]))].join("; ");
+      const why = [...new Set(known.map((n) => enAviso[pairOf(n)!]))].join("; ");
       warnings.push(`${line(path, viewport, v, known)} · aviso (espera OK visual del PO): ${why}`);
     }
   }

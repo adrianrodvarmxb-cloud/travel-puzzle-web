@@ -3,26 +3,56 @@ import { esc, kit, renderShell, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { kindLabel, type PaymentKind } from "./checkout";
 import { CONTRATO_PROFECO_PATH, credenciales } from "@/legal/lib/credenciales";
+import { bloqueAlternativas, sinCobro, type AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
+import { filaOperador, lineaOperador } from "@/booking/lib/operado-en-destino"; // REQ-10794
 
 export interface PayMailInput {
   ref: string; tripTitle: string; firstName: string; kind: PaymentKind; centavos: number; logoUrl: string;
   // REQ-3523 (REQ-3388): constancia de contratación (NOM-010-TUR); opcionales para no cambiar los usos de antes.
   fecha?: string | null; personas?: string; empresa?: string; siteUrl?: string;
+  /** REQ-11383: antes de cuándo le confirmamos (ya formateado en el servidor); sin él, el texto de siempre. */
+  confirmarAntesDe?: string | null;
+  /** REQ-11331: notas de impuestos de la ficha (p. ej. el IVA de hotel en Colombia); opcionales. */
+  avisos?: string[];
+  /**
+   * REQ-10794 (dictamen, punto 10): operador en destino de la reserva, si consta (Tour.providerTitle o la agencia del
+   * viaje). Sale «Servicio operado en destino por: X» en el comprobante; sin él, no se nombra (nunca se inventa).
+   */
+  operador?: string | null;
+}
+
+// REQ-11331: las notas de impuestos de la ficha van también en la confirmación al cliente.
+function avisosBlock(i: PayMailInput): { html: string; text: string[] } {
+  const a = (i.avisos ?? []).map((x) => x.trim()).filter(Boolean);
+  if (!a.length) return { html: "", text: [] };
+  const html = `<div data-avisos style="margin-top:16px;padding:12px 16px;border:1px solid ${UI.LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${UI.N9}">Importante</p>${a
+    .map((l) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${UI.N9}">${esc(l)}</p>`).join("")}</div>`;
+  return { html, text: ["", "Importante:", ...a] };
 }
 
 // REQ-3523: constancia con membrete (el correo ya va con la marca) y los datos de la agencia.
-function constancia(i: PayMailInput): { html: string; text: string[] } | null {
+/**
+ * REQ-11339: la constancia también va en el voucher de la reserva en línea (REQ-11325); con `confirmada` no promete
+ * «la confirmación del prestador te la enviamos» porque ese correo YA es la confirmación.
+ */
+// REQ-3523
+export function constanciaContratacion(i: PayMailInput, opts: { confirmada?: boolean } = {}): { html: string; text: string[] } | null {
+  return constancia(i, opts);
+}
+
+function constancia(i: PayMailInput, opts: { confirmada?: boolean } = {}): { html: string; text: string[] } | null {
   if (!i.empresa) return null;
   const site = (i.siteUrl ?? "https://travelpuzzle.com.mx").replace(/\/$/, "");
   const lineas = [
     "Constancia de contratación",
     `Agencia: ${i.empresa}`,
     `Folio: ${i.ref} · Servicio: ${i.tripTitle}${i.fecha ? ` · Fecha: ${i.fecha}` : ""}${i.personas ? ` · Personas: ${i.personas}` : ""}`,
+    ...[lineaOperador(i.operador, "es")].filter((l): l is string => !!l), // REQ-10794
     `Pago recibido: ${kindLabel(i.kind)} por ${formatMXN(i.centavos)}`,
     `Términos y condiciones: ${site}/terminos · Aviso de privacidad: ${site}/privacidad`,
     // REQ-11242 (PO, 11-12-2026, «Rescátalo con el contrato nuevo»): contrato de adhesión Profeco con su PDF.
     ...(credenciales().profeco ? [`Contrato de adhesión registrado ante Profeco No. ${credenciales().profeco}: ${site}${CONTRATO_PROFECO_PATH}`] : []),
-    "La confirmación del prestador final te la enviamos en cuanto la emita.",
+    ...(opts.confirmada ? [] : ["La confirmación del prestador final te la enviamos en cuanto la emita."]),
   ];
   const html = `<div style="margin-top:18px;padding:14px 16px;border:1px solid ${UI.LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${UI.N9}">${esc(lineas[0])}</p>${lineas
     .slice(1).map((l) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${UI.N9}">${esc(l)}</p>`).join("")}</div>`;
@@ -41,9 +71,10 @@ function shell(subject: string, preheader: string, logoUrl: string, body: string
   return renderShell({ lang: "es", subject, preheader, logoUrl, labels: LABELS, body });
 }
 
-function summary(i: PayMailInput) {
+/** `conOperador` (REQ-10794): la fila del operador en el resumen, para los comprobantes que no llevan constancia. */
+function summary(i: PayMailInput, conOperador = false) {
   const { N9, LINE, SOFT } = UI;
-  const rows: [string, string][] = [["Folio", i.ref], ["Viaje", i.tripTitle], ["Concepto", kindLabel(i.kind)], ["Monto", formatMXN(i.centavos)]];
+  const rows: [string, string][] = [["Folio", i.ref], ["Viaje", i.tripTitle], ...(conOperador ? filaOperador(i.operador, "es") : []), ["Concepto", kindLabel(i.kind)], ["Monto", formatMXN(i.centavos)]];
   const html = `<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${rows
     .map(([k, v]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:110px">${esc(k)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(v)}</td></tr>`)
     .join("")}</table>`;
@@ -59,26 +90,26 @@ export function buildPaymentLinkEmail(i: PayMailInput, url: string) {
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Tu enlace de pago</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
-${s.html}
+${s.html}${avisosBlock(i).html}
 <p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(note)}</p>
 </td></tr>
 <tr><td style="padding:22px 26px 0">${kit().primary(url, "Pagar con tarjeta")}</td></tr>`;
-  const text = [subject, "", lead, "", ...s.text, "", `Pagar: ${url}`, "", note].join("\n");
+  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, "", `Pagar: ${url}`, "", note].join("\n");
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 
-// REQ-117
+// REQ-117 REQ-10794
 export function buildPaidCustomerEmail(i: PayMailInput) {
   const subject = `Travel Puzzle / Recibimos tu pago · ${i.ref}`;
   const lead = `Gracias, ${i.firstName}. Recibimos tu pago y tu asesor te enviará la confirmación de tu viaje.`;
-  const s = summary(i);
   const c = constancia(i); // REQ-3523
+  const s = summary(i, !c); // REQ-10794: el operador va en la constancia; sin constancia, en el resumen
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Pago recibido</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
-${s.html}${c ? c.html : ""}
+${s.html}${avisosBlock(i).html}${c ? c.html : ""}
 </td></tr>`;
-  const text = [subject, "", lead, "", ...s.text, ...(c ? ["", ...c.text] : [])].join("\n");
+  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, ...(c ? ["", ...c.text] : [])].join("\n");
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 
@@ -93,19 +124,22 @@ export function buildPaidTeamEmail(i: PayMailInput, adminUrl: string) {
   return { subject, html, text };
 }
 
-// REQ-3482
+// REQ-3482 REQ-10794
 export function buildHeldCustomerEmail(i: PayMailInput) {
   const subject = `Travel Puzzle / Recibimos tu solicitud · ${i.ref}`;
   const lead = `Hola ${i.firstName}, recibimos tu solicitud y retuvimos ${formatMXN(i.centavos)} en tu tarjeta. Todavía no se cobra: lo confirmamos con el proveedor y, solo si hay lugar, se hace el cobro.`;
-  const note = "Si no hay lugar o el proveedor no confirma, el dinero se libera en tu tarjeta sin costo para ti. La retención dura hasta 7 días; te escribiremos antes.";
-  const s = summary({ ...i, kind: "total" });
+  // REQ-11383: un solo correo del evento de la retención, con el plazo (la solicitud al operador ya salió en este momento).
+  const note = i.confirmarAntesDe
+    ? `Ya le pedimos tu lugar al operador y te confirmamos antes del ${i.confirmarAntesDe}. Si no hay lugar o el operador no confirma, liberamos la retención sin costo para ti.`
+    : "Si no hay lugar o el proveedor no confirma, el dinero se libera en tu tarjeta sin costo para ti. La retención dura hasta 7 días; te escribiremos antes.";
+  const s = summary({ ...i, kind: "total" }, true); // REQ-10794
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Tu tarjeta está retenida</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
-${s.html}
+${s.html}${avisosBlock(i).html}
 <p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(note)}</p>
 </td></tr>`;
-  const text = [subject, "", lead, "", ...s.text, "", note].join("\n");
+  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, "", note].join("\n");
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 
@@ -119,19 +153,21 @@ export function buildHeldTeamEmail(i: PayMailInput, adminUrl: string) {
   return { subject, html, text };
 }
 
-// REQ-3483
-export function buildReleasedCustomerEmail(i: PayMailInput) {
+// REQ-3483 · REQ-11360: «no se te cobró», calendario de la misma ficha y 2-3 alternativas de la misma ciudad (si hay).
+export function buildReleasedCustomerEmail(i: PayMailInput, alt?: AlternativasCorreo | null) {
   const subject = `Travel Puzzle / Liberamos tu tarjeta · ${i.ref}`;
   const lead = `Hola ${i.firstName}, no pudimos confirmar tu viaje y liberamos la retención de ${formatMXN(i.centavos)} en tu tarjeta, sin cargo. Tu banco puede tardar unos días en mostrarlo.`;
-  const note = "Si quieres, tu asesor te propone otra fecha u otra opción. Escríbenos cuando quieras.";
+  const b = bloqueAlternativas(alt, "es");
+  const note = `${sinCobro("es")} ${b.text.length ? "Puedes elegir otra fecha del mismo tour u otra opción en la misma ciudad aquí abajo; si prefieres, escríbenos y te ayudamos." : "Si quieres, escríbenos y te ayudamos a elegir otra fecha u otra opción."}`;
   const s = summary({ ...i, kind: "total" });
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Tu tarjeta quedó libre</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
 ${s.html}
-<p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(note)}</p>
+<p style="font-size:13px;color:${UI.N9};margin:12px 0 0">${esc(note)}</p>
+${b.html}
 </td></tr>`;
-  const text = [subject, "", lead, "", ...s.text, "", note].join("\n");
+  const text = [subject, "", lead, "", ...s.text, "", note, ...(b.text.length ? ["", ...b.text] : [])].join("\n");
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 

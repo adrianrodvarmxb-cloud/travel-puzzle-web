@@ -29,12 +29,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: main
           fetch-depth: 0
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
           cache: npm
@@ -54,8 +54,9 @@ jobs:
             git fetch -q origin reserva/contenido
             git worktree add -q reserva-wt FETCH_HEAD
           else
-            git worktree add -q --detach reserva-wt
-            (cd reserva-wt && git checkout -q --orphan reserva-tmp && git rm -rq . && printf '%s\n' "# Reserva de contenido (REQ-11232)" "" "Piezas ya validadas para la guardia de publicación diaria. No es main: nada de aquí se publica solo." > LEEME.md)
+            # REQ-11232: la primera vez nace vacía (sin los archivos de main). `git rm -r .` fallaba con los binarios del repo (12 dic, run 48991426454).
+            git worktree add -q --orphan -b reserva-tmp reserva-wt
+            printf '%s\n' "# Reserva de contenido (REQ-11232)" "" "Piezas ya validadas para la guardia de publicación diaria. No es main: nada de aquí se publica solo." > reserva-wt/LEEME.md
           fi
 
       - name: Validar con la fecha de hoy y guardar

@@ -105,7 +105,7 @@ export function ContactForm({ c, lang, waHref, endpoint = '/api/contacto' }: { c
           {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="underline">{c.fallback}</a>}
         </p>
       )}
-      <button type="submit" disabled={state === 'sending'} className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#008DFF] px-6 py-3 text-sm font-bold text-white hover:bg-[#2EA0FF] disabled:opacity-50 sm:w-auto">
+      <button type="submit" disabled={state === 'sending'} className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-tp-cta px-6 py-3 text-sm font-bold text-white hover:bg-tp-cta-hover disabled:opacity-50 sm:w-auto">
         {state === 'sending' ? c.sending : c.send}
       </button>
     </form>
