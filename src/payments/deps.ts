@@ -122,7 +122,19 @@ export function webhookDeps(): WebhookDeps {
     // REQ-11252 (PO, 11-12-2026): cada retención le llega al PO por WhatsApp y correo con los datos para pedirla al proveedor.
     avisoPOHeld: (held) => avisarPORetencion(held, heldPODeps(e)),
     plazoRetencion: plazoRetencionDeps(), // REQ-11383
+    // REQ-11425 (REQ-10613): solo registran; la actualización condicional los hace idempotentes ante avisos repetidos.
+    markRefundedByStripe: (ref) => marcarPorStripe(prisma, ref, "paid", "refunded"),
+    markReleasedByStripe: (ref) => marcarPorStripe(prisma, ref, "held", "released"),
   };
+}
+
+// REQ-11425
+async function marcarPorStripe(prisma: ReturnType<typeof getPrisma>, ref: { paymentId: string | null; paymentIntent: string }, from: string, to: string) {
+  const where = ref.paymentId ? { id: ref.paymentId } : { paymentIntent: ref.paymentIntent };
+  const p = await prisma.payment.findFirst({ where: { ...where, status: from }, select: { id: true, requestId: true } });
+  if (!p) return null;
+  const { count } = await prisma.payment.updateMany({ where: { id: p.id, status: from }, data: { status: to } });
+  return count > 0 ? p : null;
 }
 
 /** REQ-11252: mismos canales que el aviso al PO de proveedores (REQ-11234), sin variable nueva (tope de 128). */

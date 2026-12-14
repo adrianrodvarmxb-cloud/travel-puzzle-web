@@ -114,9 +114,17 @@ export interface WebhookDeps {
   avisoPOHeld?(held: { requestId: string; amountCentavos: number; heldAt: Date }): Promise<unknown>;
   /** REQ-11383: «te confirmamos antes del …» para el correo de la retención (tras afterHeld). Sin él o si falla, el texto de siempre. */
   plazoRetencion?(ref: string, heldAt: Date): Promise<string | null>;
+  /**
+   * REQ-11425 (REQ-10613): registra un reembolso total avisado por Stripe: el pago pasa de «paid» a «refunded» solo si no lo
+   * estaba. Busca por `paymentId` o, sin él, por la intención de pago. Devuelve el pago si cambió; null si ya estaba o no es
+   * del sitio. Solo registra: no mueve dinero, no cambia la solicitud ni manda correos. Sin él, el aviso se ignora.
+   */
+  markRefundedByStripe?(ref: { paymentId: string | null; paymentIntent: string }): Promise<{ id: string; requestId: string } | null>;
+  /** REQ-11425 (REQ-10613): igual, para la retención cancelada en Stripe: de «held» a «released». */
+  markReleasedByStripe?(ref: { paymentId: string | null; paymentIntent: string }): Promise<{ id: string; requestId: string } | null>;
 }
 
-export type WebhookResult = "disabled" | "invalid" | "ignored" | "paid" | "held" | "duplicate" | "expired";
+export type WebhookResult = "disabled" | "invalid" | "ignored" | "paid" | "held" | "duplicate" | "expired" | "refunded" | "refund_partial" | "released";
 
 // REQ-117, REQ-118
 export async function handleStripeWebhook(payload: string, signature: string | null, d: WebhookDeps): Promise<WebhookResult> {
@@ -125,6 +133,26 @@ export async function handleStripeWebhook(payload: string, signature: string | n
   let event: unknown;
   try { event = JSON.parse(payload); } catch { return "ignored"; }
   const ev = parsePaymentEvent(event);
+  // REQ-11425 (REQ-10613): reembolsos y liberaciones avisados por Stripe. Solo se registran en el pago; si guardar falla,
+  // el error sube y Stripe reintenta. El reembolso parcial deja el pago «cobrado» (lo lleva la liquidación del reembolso).
+  if (ev.type === "refunded") {
+    if (!d.markRefundedByStripe) return "ignored";
+    if (!ev.full) {
+      console.log(`[pagos] reembolso parcial en Stripe ${ev.paymentIntent}: ${ev.refundedCentavos}/${ev.amountCentavos} centavos`);
+      return "refund_partial";
+    }
+    const r = await d.markRefundedByStripe({ paymentId: ev.paymentId, paymentIntent: ev.paymentIntent });
+    if (!r) return "duplicate";
+    console.log(`[pagos] reembolso registrado por aviso de Stripe: pago ${r.id} (solicitud ${r.requestId})`);
+    return "refunded";
+  }
+  if (ev.type === "released") {
+    if (!d.markReleasedByStripe) return "ignored";
+    const r = await d.markReleasedByStripe({ paymentId: ev.paymentId, paymentIntent: ev.paymentIntent });
+    if (!r) return "duplicate";
+    console.log(`[pagos] liberación registrada por aviso de Stripe (${ev.reason ?? "sin motivo"}): pago ${r.id} (solicitud ${r.requestId})`);
+    return "released";
+  }
   if (ev.type === "expired") {
     await d.markExpired(ev.paymentId);
     // REQ-3419
