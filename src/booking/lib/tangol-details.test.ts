@@ -19,7 +19,7 @@ const rates: TangolRates = {
 const now = new Date("2026-11-28T15:00:00Z");
 const ages = { childFrom: 3, childTo: 11 };
 
-const pasos = (query: Record<string, string>) => tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang: "es", slug: "tour-ejemplo", query, ages });
+const pasos = (query: Record<string, string>) => tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang: "es", slug: "tour-ejemplo", query, ages, fx: { USD: 18.5, EUR: 21, date: "2026-12-11" } });
 
 const formaBase = {
   slug: "tour-ejemplo", fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "1", bebes: "0", idioma: "es",
@@ -27,7 +27,7 @@ const formaBase = {
   viajero_0_tipo: "adult", viajero_0_nombre: "Ana", viajero_0_apellido: "Pérez",
   viajero_1_tipo: "adult", viajero_1_nombre: "Luis", viajero_1_apellido: "Pérez",
   viajero_2_tipo: "child", viajero_2_nombre: "Sofía", viajero_2_apellido: "Pérez", viajero_2_edad: "7",
-  hotel: "", comentarios: "",
+  hotel: "", comentarios: "", tutor: "on", // REQ-11410: hay una niña, la casilla del tutor va marcada
 };
 
 describe("REQ-10962: «tus datos» de Tangol: lectura del formulario (G8 = B: titular con contacto, nombre y apellido de cada viajero)", () => {
@@ -121,6 +121,8 @@ describe("REQ-10962: modelo del paso «tus datos» (G9 = B: leyenda de datos a U
     expect(m.summary.total).toBe(250);
     expect(m.summary.currency).toBe("USD");
     expect(m.summary.lines.map((l) => [l.kind, l.count, l.subtotal])).toEqual([["adult", 2, 200], ["child", 1, 50]]);
+    // REQ-11324: el resumen trae la vista en pesos finales que ya armó `tangolSteps`; el total del campo oculto sigue en USD.
+    expect(m.summary.view).toEqual(pasos(query).quoteView);
     expect(m.action).toBe("/api/tangol/compra");
     expect(m.backHref).toBe("/reservar/tour-ejemplo?paso=people&fecha=2026-12-02&opcion=A&adultos=2&ninos=1&bebes=0");
     expect(m.error).toBeNull();
@@ -173,5 +175,29 @@ describe("REQ-10962: ruta de regreso al paso «tus datos» con el motivo", () =>
   });
   it("REQ-10962: con el formulario inválido vuelve con lo que se pueda leer de la URL (slug limpio) y `error=datos`", () => {
     expect(detailsReturnPath({ slug: "Tour Ejemplo", date: null, option: null, people: null }, "datos")).toBe("/reservar/tour-ejemplo?paso=details&error=datos");
+  });
+});
+
+describe("REQ-11410: confirmación del padre, madre o tutor en /reservar (REQ-10646)", () => {
+  it("REQ-11410: con un menor y sin la casilla, regresa al paso con el motivo «guardian» y el texto lo explica", () => {
+    const { tutor: _t, ...sinTutor } = formaBase;
+    expect(tangolDetailsFromForm(sinTutor)).toEqual({ ok: false, code: "guardian" });
+    expect(tangolDetailsErrorText("guardian", "es")).toContain("padre, madre o tutor");
+  });
+
+  it("REQ-11410: con la casilla marcada se lee como confirmada; sin menores no se exige", () => {
+    const r = tangolDetailsFromForm(formaBase);
+    expect(r.ok && r.value.guardian).toBe(true);
+    const soloAdultos = { ...formaBase, ninos: "0", tutor: "" } as Record<string, string>;
+    delete soloAdultos.viajero_2_tipo;
+    const r2 = tangolDetailsFromForm(soloAdultos);
+    expect(r2.ok).toBe(true);
+  });
+
+  it("REQ-11410: el modelo del paso pide la casilla solo si hay niños o bebés, con el texto en el idioma de la página", () => {
+    const con = tangolDetailsModel({ tangol: pasos({ paso: "details", fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "1", bebes: "0" }), lang: "es", slug: "tour-ejemplo", query: {} });
+    expect(con?.guardian).toEqual({ required: true, text: "Confirmo que soy padre, madre o tutor del menor, o que tengo su autorización, y que lo acompañará un adulto." });
+    const sin = tangolDetailsModel({ tangol: pasos({ paso: "details", fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "0", bebes: "0" }), lang: "en", slug: "tour-ejemplo", query: {} });
+    expect(sin?.guardian.required).toBe(false);
   });
 });

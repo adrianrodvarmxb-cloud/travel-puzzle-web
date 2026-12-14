@@ -218,7 +218,7 @@ export async function sendStatusEmail(
   kind: StatusKind,
   record: BookingRecord,
   deps: StatusDeps,
-  extra: { reason?: string | null } = {}
+  extra: { reason?: string | null; byOrganizer?: boolean } = {}
 ): Promise<"disabled" | "sent" | "failed"> {
   if (!deps.enabled) return "disabled";
   try {
@@ -253,6 +253,7 @@ export async function sendStatusEmail(
       // REQ-811; REQ-936: una reserva de pago aún sin pagar (o vencida) no tiene nada que reembolsar.
       paid: chargedSoFar(record),
       refund: chargedSoFar(record) && kind === "canceled" ? refundFor(record.eventUtcDate, deps.now?.() ?? new Date()) : null,
+      ...(extra.byOrganizer ? { byOrganizer: true } : {}), // REQ-11361
     });
     const attachments = calendarAttachment(kind === "modified" ? "REQUEST" : "CANCEL", record, tour, site, deps.calendar);
     await deps.send({ to: record.email, ...email, ...(attachments.length && { attachments }) });

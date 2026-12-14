@@ -3,7 +3,7 @@
  * compacto del catálogo (una lectura por idioma cada 30 min), en vez de COUNT + LIKE en D1 en cada
  * visita. D1 solo entrega los 20 tours de la página por id. Puro.
  */
-import { conCostoPrimero } from "@/tours/lib/orden-origen"; // REQ-11116 REQ-11218
+import { conCostoPrimero, pideGratis } from "@/tours/lib/orden-origen"; // REQ-11116 REQ-11218 REQ-11248
 import { FORMATOS_FILTRO } from "@/taxonomy/lib/filters";
 import { durationRangeWhere, type DurationRange } from "@/tours/lib/duration";
 import { freshSummary } from "@/departures/lib/summary";
@@ -223,7 +223,7 @@ export function queryCatalog(entries: CatalogEntry[], f: CatalogFilters, p: Cata
   if (f.nonFreetourFirst && !explicitSort) {
     // REQ-11218 (PO, 11-12-2026): en todo el listado, no solo dentro de cada ciudad: primero lo con costo de otros
     // proveedores y los viajes, luego FREETOUR con costo y al final los free tours.
-    const ordered = conCostoPrimero(hit, (x) => ({ providerId: x.providerId, price: x.price, free: x.formato === "pieza-libre" }));
+    const ordered = conCostoPrimero(hit, (x) => ({ providerId: x.providerId, price: x.price, free: x.formato === "pieza-libre" }), { gratisPrimero: pideGratis(f.search) }); // REQ-11248
     hit.splice(0, hit.length, ...ordered);
   }
   const limit = Math.min(100, Math.max(1, p.limit || 20));

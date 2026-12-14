@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageOpenGraph } from '@/seo/lib/meta';
 import { notFound } from 'next/navigation';
 import { Navbar } from '@/components/layout';
 import { ExpertCta } from '@/components/home/v2/ExpertCta';
@@ -12,6 +13,7 @@ import { aboutContent, visibleAboutSections, aboutSectionsToShow } from '@/about
 import { publicStats } from '@/about/lib/public-stats';
 import { sitePagesFromEnv } from '@/site/lib/pages';
 import { aboutPageJsonLd, organizationWithContactJsonLd } from '@/seo/lib/pages-jsonld';
+import { LEGACY_ORG_POR_PAGINA } from '@/seo/lib/entidad';
 import { breadcrumbJsonLd } from '@/seo/lib/jsonld';
 import { isHelpVisible } from '@/help/lib/faq';
 import { getRouteLanguage } from '@/i18n/server';
@@ -25,7 +27,7 @@ import { formatCount } from '@/home/lib/format';
 export const dynamic = 'force-dynamic';
 
 const META = aboutContent('es').meta;
-export const metadata: Metadata = { title: META.title, description: META.description, alternates: { canonical: '/nosotros' } };
+export const metadata: Metadata = { title: META.title, description: META.description, alternates: { canonical: '/nosotros' }, openGraph: pageOpenGraph({ title: META.title, description: META.description, url: '/nosotros' }) }; // REQ-11280
 
 /** D8: cifras en vivo con la misma caché del inicio. Si la base falla, la sección no sale y la página sigue. */
 async function loadStats(lang: string, includePaid: boolean): Promise<HomeStats | null> {
@@ -61,7 +63,8 @@ export default async function NosotrosPage() {
     <div className="min-h-screen bg-background">
       <JsonLd data={[
         aboutPageJsonLd(site, META.title),
-        organizationWithContactJsonLd(site, contact.socials.map((s) => s.url), { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO }),
+        // REQ-11270: la Organization (con contactPoint y founder) ya la pinta el layout; aquí solo con la bandera legacy.
+        ...(LEGACY_ORG_POR_PAGINA ? [organizationWithContactJsonLd(site, contact.socials.map((s) => s.url), { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO })] : []),
         breadcrumbJsonLd([{ name: 'Inicio', url: `${site.replace(/\/+$/, '')}/` }, { name: META.title, url: `${site.replace(/\/+$/, '')}/nosotros` }]),
       ]} />
       <Navbar />

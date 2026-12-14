@@ -1,13 +1,16 @@
 // Puro · REQ-1294 (P1 C, P2 B, P3): el correo que manda Mila. Plantillas en docs/proveedores/plantillas-correo.md.
 import { BLOQUEADOS } from "./identificar";
+import { MILA_REMITENTE } from "../../notifications/lib/remitente-mila";
 
-export const REMITENTE = "Mila · Travel Puzzle <comercial@travelpuzzle.com.mx>";
+export const REMITENTE = MILA_REMITENTE; // REQ-11284: fuente única del buzón de Mila
 export const COPIAS = ["claulet@travelpuzzle.com.mx", "adrianrodvar@travelpuzzle.com.mx"];
 export const FIRMA = "Mila\nDel equipo de Travel Puzzle\ncomercial@travelpuzzle.com.mx · +52 55 3649 0320 · travelpuzzle.com.mx";
 export const FIRMA_EN = "Mila\nTravel Puzzle team\ncomercial@travelpuzzle.com.mx · +52 55 3649 0320 · travelpuzzle.com.mx";
 
 /** REQ-11053: `idempotencyKey` evita que un reintento reenvíe el mismo correo (Resend lo respeta 24 h). */
-export interface Correo { from: string; to: string[]; cc: string[]; subject: string; text: string; inReplyTo?: string; idempotencyKey?: string }
+// REQ-11291: `inReplyTo` es la cadena del hilo (Message-IDs separados por espacio; el último es al que se responde) y
+// `messageId` fija el Message-ID propio del correo (sin él, deps.ts lo deriva de `idempotencyKey`; lib/hilo.ts).
+export interface Correo { from: string; to: string[]; cc: string[]; subject: string; text: string; inReplyTo?: string; idempotencyKey?: string; messageId?: string }
 
 // REQ-1294: rellena {campos}; una línea con un campo vacío no sale (nunca se inventa un dato).
 export function rellenar(plantilla: string, datos: Record<string, string | undefined>): string {

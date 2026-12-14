@@ -26,7 +26,7 @@ export function TourReviews({ reviews, total }: { reviews: ReviewView[]; total: 
         </div>
         {shown < reviews.length && (
           <div className="mt-6 text-center">
-            <button type="button" onClick={() => setShown((n) => n + 6)} className="rounded-xl border border-[#008DFF] px-6 py-3 font-semibold text-[#008DFF] hover:bg-[#008DFF] hover:text-white">
+            <button type="button" onClick={() => setShown((n) => n + 6)} className="rounded-xl border border-[#008DFF] px-6 py-3 font-semibold text-[#008DFF] hover:bg-tp-cta hover:text-white">
               {t('reviews.showMore', 'Show more reviews')}
             </button>
           </div>

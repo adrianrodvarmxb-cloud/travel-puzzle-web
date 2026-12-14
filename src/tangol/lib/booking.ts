@@ -18,6 +18,10 @@ export interface TravellerInput {
   docNumber?: string;
   birthDate?: string;
   hotel?: string;
+  /** REQ-11161: como el ejemplo de Tangol (11-12-2026); Tangol guarda null como fecha mínima. */
+  docIssuedDate?: string;
+  docExpirationDate?: string;
+  gender?: string;
 }
 export interface MakeBookingInput {
   /** Llave del intento (la pasarela deduplica 24 h). */
@@ -47,6 +51,16 @@ export interface MakeBookingInput {
     type?: number;
     pickUpLocation?: string;
     pickUpTime?: string;
+    /** REQ-11161: en qué campo van los adultos (Sgl o Dbl); por omisión Dbl, como hasta hoy. */
+    paxIn?: "sgl" | "dbl" | "none";
+    /** REQ-11161: «option» manda el código en TourOption y deja TourOptionCode vacío (como los partidos). */
+    optionIn?: "code" | "option" | "none";
+    /** REQ-11161: hora de salida HH:MM; si viene, TourDate lleva la hora. */
+    time?: string;
+    /** REQ-11161: «option» manda en TourId el código de la opción (TourType OPTION); por omisión el ID del tour. */
+    idFrom?: "tour" | "option";
+    /** REQ-11161: formato del ejemplo de Tangol (11-12-2026): TourDate con −03:00 y ResellerId, SupplierId, Timestamp. */
+    tangolFormat?: { offset: string; resellerId: string; supplierId: string; timestamp: string; externalReference?: string };
   };
   /** Solo `false` explícito pide reserva real (y la pasarela además exige TANGOL_BOOKING_LIVE). */
   modoTest?: boolean;
@@ -66,7 +80,8 @@ const inputSchema = z.object({
     tourId: z.number().int().positive(),
     optionCode: z.string().min(1).max(30),
     date: z.string().regex(ISO_DAY),
-    quotationDate: z.string().regex(ISO_DAY).optional(),
+    // REQ-11161: también fecha y hora (AAAA-MM-DDTHH:MM:SS, hora de Buenos Aires): Tangol cotiza con tarifas vigentes desde «ahora».
+    quotationDate: z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{2})?)?$/).optional(),
     currency: z.number().int().min(0).max(3),
     tourLanguage: z.number().int().min(0).max(6).optional(),
     type: z.number().int().min(0).max(4).optional(),
@@ -89,6 +104,7 @@ export interface MakeBookingPayload {
   travellers: TravellerInput[];
   tours: Array<{
     type: number; tourId: string; tourDate: string; quotationDate?: string; tourOption: string; tourOptionCode: string; currency: number;
+    resellerId?: string; supplierId?: string; timestamp?: string; externalReference?: string;
     sgl: number; dbl: number; tpl: number; cpl: number; child: number; inf: number; tourLanguage: number; pickUpLocation?: string; pickUpTime?: string;
   }>;
   modoTest: boolean;
@@ -109,20 +125,21 @@ export function makeBookingPayload(raw: MakeBookingInput): MakeBookingPayload {
   const t = raw.tour;
   const tourRow: MakeBookingPayload["tours"][number] = {
     type: t.type ?? 4,
-    tourId: String(t.tourId),
-    tourDate: t.date,
+    tourId: t.idFrom === "option" && /^\d{1,10}$/.test(t.optionCode) ? t.optionCode : String(t.tourId), // REQ-11161
+    tourDate: (t.time && /^\d{2}:\d{2}$/.test(t.time) ? `${t.date}T${t.time}:00` : t.date) + (t.tangolFormat && t.time ? t.tangolFormat.offset : ""), // REQ-11161
     ...(t.quotationDate ? { quotationDate: t.quotationDate } : {}),
-    tourOption: t.optionName ?? "",
-    tourOptionCode: t.optionCode,
+    tourOption: t.optionIn === "option" ? t.optionCode : t.optionIn === "none" ? "" : t.optionName ?? "", // REQ-11161
+    tourOptionCode: t.optionIn === "option" || t.optionIn === "none" ? "" : t.optionCode,
     currency: t.currency,
-    sgl: 0, dbl: adu, tpl: 0, cpl: 0, child, inf,
+    sgl: t.paxIn === "sgl" ? adu : 0, dbl: t.paxIn === "sgl" || t.paxIn === "none" ? 0 : adu, tpl: 0, cpl: 0, child, inf, // REQ-11161
     tourLanguage: t.tourLanguage ?? 0,
     ...(t.pickUpLocation ? { pickUpLocation: t.pickUpLocation } : {}),
     ...(t.pickUpTime ? { pickUpTime: t.pickUpTime } : {}),
+    ...(t.tangolFormat ? { resellerId: t.tangolFormat.resellerId, supplierId: t.tangolFormat.supplierId, timestamp: t.tangolFormat.timestamp, ...(t.tangolFormat.externalReference ? { externalReference: t.tangolFormat.externalReference } : {}) } : {}), // REQ-11161
   };
   const travellers = raw.travellers.map((x) => {
     const out: TravellerInput = { ageBand: x.ageBand, firstName: x.firstName.trim(), lastName: x.lastName.trim() };
-    for (const k of ["email", "phone", "nationality", "docType", "docNumber", "birthDate", "hotel"] as const) if (x[k]) out[k] = x[k];
+    for (const k of ["email", "phone", "nationality", "docType", "docNumber", "birthDate", "hotel", "docIssuedDate", "docExpirationDate", "gender"] as const) if (x[k]) out[k] = x[k]; // REQ-11161
     return out;
   });
   return {

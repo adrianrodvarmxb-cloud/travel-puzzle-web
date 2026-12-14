@@ -9,7 +9,10 @@ import { pillarBySlug } from "./pillars";
 import { imageUrl, imageVariants } from "./images";
 import { postPath, pillarPath, pillarsWithPosts } from "./registry";
 import { ORG_ID } from "@/seo/lib/pages-jsonld";
+import { personId } from "@/seo/lib/entidad";
 import type { UrlEntry } from "@/seo/lib/sitemaps";
+import { localizedUrl } from "@/i18n/lib/alternates";
+import { blogLangs, postLangs, type BlogLang } from "./i18n";
 
 const base = (u: string) => u.replace(/\/+$/, "");
 
@@ -39,6 +42,7 @@ export function blogPostingJsonLd(p: Post, author: Author, siteUrl: string) {
       ? { "@type": "Organization", name: author.name, url: `${site}/`, parentOrganization: { "@id": ORG_ID(site) } }
       : {
           "@type": "Person",
+          "@id": personId(site, author), // REQ-11270: la misma Person del grafo del sitio
           name: author.name,
           ...(author.jobTitle ? { jobTitle: author.jobTitle } : {}),
           ...(author.sameAs.length ? { sameAs: author.sameAs } : {}),
@@ -70,6 +74,21 @@ export function blogSitemapUrls(posts: Post[], siteUrl: string): UrlEntry[] {
   ];
 }
 
+/**
+ * REQ-11272: idiomas de cada ruta de blogSitemapUrls (mismos publicados), con la misma regla de su metadata:
+ * /blog y el pilar en inglés si alguna de sus entradas lo tiene (blogLangs), la entrada si tiene versión en inglés.
+ */
+// REQ-11272
+export function blogSitemapLangs(posts: Post[]): Record<string, BlogLang[]> {
+  const pub = posts.filter((p) => !p.draft && pillarBySlug(p.pillar)?.status === "activo");
+  if (!pub.length) return {};
+  return Object.fromEntries([
+    ["/blog", blogLangs(pub)],
+    ...pillarsWithPosts(pub).map((pl) => [pillarPath(pl.slug), blogLangs(pub.filter((p) => p.pillar === pl.slug))]),
+    ...pub.map((p) => [postPath(p), postLangs(p)]),
+  ]);
+}
+
 const byNewest = (a: Post, b: Post) => (a.publishedAt < b.publishedAt ? 1 : a.publishedAt > b.publishedAt ? -1 : a.slug.localeCompare(b.slug));
 const live = (posts: Post[]) => posts.filter((p) => !p.draft && pillarBySlug(p.pillar)?.status === "activo").sort(byNewest);
 
@@ -92,4 +111,22 @@ export function blogSmokePaths(posts: Post[]): string[] {
   const pub = live(posts);
   if (!pub.length) return [];
   return ["/blog", ...pillarsWithPosts(pub).map((pl) => pillarPath(pl.slug)), ...pub.slice(0, SMOKE_BLOG_POSTS).map(postPath)];
+}
+
+/**
+ * REQ-11283: «Blog» en /blog (Valor Proyectos REQ-094: el índice dice qué es y quién lo edita), con las entradas
+ * publicadas que la página muestra. Editor = la organización de siempre (ORG_ID); los borradores no entran.
+ */
+// REQ-11283
+export function blogIndexJsonLd({ siteUrl, url, lang, posts }: { siteUrl: string; url: string; lang: "es" | "en"; posts: { title: string; path: string; publishedAt: string; draft?: boolean }[] }) {
+  const site = base(siteUrl);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "Blog · Travel Puzzle",
+    url,
+    inLanguage: lang === "es" ? "es-MX" : "en",
+    publisher: { "@id": ORG_ID(site) },
+    blogPost: posts.filter((p) => !p.draft).map((p) => ({ "@type": "BlogPosting", headline: p.title, url: localizedUrl(site, p.path, lang), datePublished: p.publishedAt })),
+  };
 }

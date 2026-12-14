@@ -11,7 +11,7 @@ import type { FichaLang, FichaModel, FichaOption, FichaSection } from "../lib/mo
 import type { TaxonomyBlock } from "@/taxonomy/lib/block";
 import type { FichaMapView } from "@/map/lib/city-pin";
 import { operatorLine } from "../lib/operator";
-import { policySummary, policyText, type CancellationPolicy } from "@/trips/lib/cancel-policy";
+import { policyNote, policySummary, policyText, type CancellationPolicy } from "@/trips/lib/cancel-policy";
 import { tripCopy } from "@/trips/lib/copy";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { infoDepartureTime } from "@/trips/lib/trip-facts";
@@ -65,7 +65,11 @@ interface RawMeeting { name?: unknown; instructions?: unknown }
 function cancellation(v: unknown, lang: FichaLang): FichaModel["cancellation"] {
   const p = v as Partial<CancellationPolicy> | null;
   if (!p || typeof p !== "object" || !p.type) return null;
-  const s = policySummary({ type: p.type, tiers: Array.isArray(p.tiers) ? p.tiers : [] });
+  const pol = { type: p.type, tiers: Array.isArray(p.tiers) ? p.tiers : [], note: typeof p.note === "string" ? p.note : undefined, noteEn: typeof p.noteEn === "string" ? p.noteEn : undefined };
+  const s = policySummary(pol);
+  // REQ-11331: con nota del proveedor, la nota completa va en Condiciones y junto al precio la etiqueta corta («Reembolso parcial…»).
+  const note = policyNote(pol, lang);
+  if (note) return { hours: null, text: note, tag: policyText(s, tripCopy(lang)) };
   if (s.kind === "free") return { hours: "hours" in s ? s.hours : s.days * 24, text: null };
   return { hours: null, text: policyText(s, tripCopy(lang)) };
 }

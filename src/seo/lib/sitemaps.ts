@@ -27,6 +27,11 @@ export interface SitemapInput {
   trips?: { path: string; updatedAt: string }[];
   /** REQ-11198: tope de <url> por archivo de fichas (por omisión SITEMAP_MAX_URLS). */
   maxUrlsPerFile?: number;
+  /**
+   * REQ-11272: URLs de sitemap-paginas.xml (home, /tours, institucionales, blog, /guias), ya con sus alternates.
+   * Con alguna, el archivo se arma aquí con los demás, sin repetir URLs, y entra al índice con su lastmod real.
+   */
+  pages?: UrlEntry[];
 }
 
 /**
@@ -46,6 +51,52 @@ const XHTML = 'xmlns:xhtml="http://www.w3.org/1999/xhtml"';
 const alt = (a?: Record<string, string>) => (a ? Object.entries(a).map(([l, h]) => `<xhtml:link rel="alternate" hreflang="${esc(l)}" href="${esc(h)}"/>`).join("") : "");
 const lm = (d: string | null) => (d ? `<lastmod>${d}</lastmod>` : "");
 
+/**
+ * REQ-11272 (antes dentro de buildSitemaps, REQ-663): una entrada por idioma indexable con sus alternates (es/en +
+ * x-default, recíprocos). Sin `langs`, la URL en español de siempre. La usan destinos, tours y sitemap-paginas.xml.
+ */
+// REQ-11272 REQ-663
+export function localeEntries(siteUrl: string, path: string, lastmod: string | null, langs?: readonly SupportedLanguage[]): UrlEntry[] {
+  const site = siteUrl.replace(/\/+$/, "");
+  if (!langs) return [{ loc: `${site}${path}`, lastmod }];
+  const es = localeAlternates({ siteUrl: site, path, lang: "es", langs });
+  if (!es.index || !es.languages) return [{ loc: `${site}${path}`, lastmod }];
+  return LOCALES.filter((l) => es.languages![l]).map((l) => ({ loc: es.languages![l], lastmod, alternates: es.languages! }));
+}
+
+type CatalogInput = Pick<SitemapInput, "countries" | "cities" | "tours">;
+const cityKey = (pais: string, ciudad: string) => `${pais}/${ciudad}`;
+
+// REQ-102: lo indexable del catálogo y el último cambio real de cada ciudad (su guía o sus tours publicados).
+function catalogState({ countries, cities, tours }: CatalogInput) {
+  const countryOk = new Set(countries.filter((c) => c.indexable).map((c) => c.slug));
+  const cityOk = new Set(cities.filter((c) => c.indexable && countryOk.has(c.countrySlug)).map((c) => cityKey(c.countrySlug, c.slug)));
+  // Tours publicados: con slug, no removidos (missing sigue respondiendo 200) y en una ciudad indexable.
+  const live = tours.filter((t): t is typeof t & { slug: string } => !!t.slug && t.status !== "removed" && cityOk.has(cityKey(t.countrySlug, t.citySlug)));
+  const cityLastmod = new Map<string, string | null>();
+  for (const c of cities) {
+    const k = cityKey(c.countrySlug, c.slug);
+    if (!cityOk.has(k)) continue;
+    cityLastmod.set(k, latest([c.guideUpdatedAt, ...live.filter((t) => cityKey(t.countrySlug, t.citySlug) === k).map((t) => t.contentUpdatedAt)]));
+  }
+  return { countryOk, live, cityLastmod, all: latest([...cityLastmod.values()]) };
+}
+
+/**
+ * REQ-11272: último cambio real del catálogo indexable (YYYY-MM-DD), el mismo lastmod del hub /destinos y de
+ * sitemap-destinos.xml. Es la fecha de la home y de /tours, que muestran ese catálogo. Sin datos, null (nunca hoy).
+ */
+// REQ-11272
+export function catalogLastmod(input: CatalogInput): string | null {
+  return day(catalogState(input).all);
+}
+
+/** REQ-11272: quita de cada lista las URL que ya salieron en una lista anterior (gana el primer sitemap). */
+// REQ-11272
+export function withoutRepeatedLocs(seen: Set<string>, urls: UrlEntry[]): UrlEntry[] {
+  return urls.filter((u) => (seen.has(u.loc) ? false : (seen.add(u.loc), true)));
+}
+
 // REQ-102
 export function urlsetXml(urls: UrlEntry[]): string {
   // REQ-663: el espacio xhtml solo si alguna URL lleva alternates (sin la bandera, el XML es el de siempre).
@@ -60,34 +111,18 @@ export function sitemapIndexXml(entries: UrlEntry[]): string {
 
 // REQ-102
 // REQ-276: `extraIndex` suma otros sitemaps al índice (p. ej. sitemap-paginas.xml); vacío = igual que antes.
-export function buildSitemaps({ siteUrl, countries, cities, tours, trips = [], hubLangs, primeraPieza = true, maxUrlsPerFile = SITEMAP_MAX_URLS }: SitemapInput, extraIndex: UrlEntry[] = []): { index: string; files: Record<string, string> } {
+export function buildSitemaps({ siteUrl, countries, cities, tours, trips = [], pages = [], hubLangs, primeraPieza = true, maxUrlsPerFile = SITEMAP_MAX_URLS }: SitemapInput, extraIndex: UrlEntry[] = []): { index: string; files: Record<string, string> } {
   const site = siteUrl.replace(/\/+$/, "");
   const abs = (p: string) => `${site}${p}`;
   // REQ-663: una entrada por idioma indexable con sus alternates; sin `langs`, la de siempre.
-  const expand = (path: string, lastmod: string | null, langs?: readonly SupportedLanguage[]): UrlEntry[] => {
-    if (!langs) return [{ loc: abs(path), lastmod }];
-    const es = localeAlternates({ siteUrl: site, path, lang: "es", langs });
-    if (!es.index || !es.languages) return [{ loc: abs(path), lastmod }];
-    return LOCALES.filter((l) => es.languages![l]).map((l) => ({ loc: es.languages![l], lastmod, alternates: es.languages! }));
-  };
+  const expand = (path: string, lastmod: string | null, langs?: readonly SupportedLanguage[]): UrlEntry[] => localeEntries(site, path, lastmod, langs);
   const langsOf = new Map<string, readonly SupportedLanguage[] | undefined>();
   for (const c of countries) langsOf.set(`p:${c.slug}`, c.langs);
   for (const c of cities) langsOf.set(`c:${c.countrySlug}/${c.slug}`, c.langs);
-  const countryOk = new Set(countries.filter((c) => c.indexable).map((c) => c.slug));
-  const cityKey = (pais: string, ciudad: string) => `${pais}/${ciudad}`;
-  const cityOk = new Set(cities.filter((c) => c.indexable && countryOk.has(c.countrySlug)).map((c) => cityKey(c.countrySlug, c.slug)));
-
-  // Tours publicados: con slug, no removidos (missing sigue respondiendo 200) y en una ciudad indexable.
-  const live = tours.filter((t): t is typeof t & { slug: string } => !!t.slug && t.status !== "removed" && cityOk.has(cityKey(t.countrySlug, t.citySlug)));
-
-  const cityLastmod = new Map<string, string | null>();
-  for (const c of cities) {
-    const k = cityKey(c.countrySlug, c.slug);
-    if (!cityOk.has(k)) continue;
-    cityLastmod.set(k, latest([c.guideUpdatedAt, ...live.filter((t) => cityKey(t.countrySlug, t.citySlug) === k).map((t) => t.contentUpdatedAt)]));
-  }
+  const { countryOk, live, cityLastmod, all } = catalogState({ countries, cities, tours });
   const countryLastmod = (pais: string) => latest([...cityLastmod].filter(([k]) => k.startsWith(`${pais}/`)).map(([, v]) => v));
-  const all = latest([...cityLastmod.values()]);
+  // REQ-11272: ningún <loc> se repite entre los sitemaps hijos.
+  const seen = new Set<string>();
 
   const destinos: UrlEntry[] = [
     ...(primeraPieza ? [{ loc: abs(ROUTES.primeraPieza), lastmod: day(all) }] : []), // REQ-11112
@@ -95,7 +130,7 @@ export function buildSitemaps({ siteUrl, countries, cities, tours, trips = [], h
     ...[...countryOk].flatMap((p) => expand(countryPath(p), day(countryLastmod(p)), langsOf.get(`p:${p}`))),
     ...[...cityLastmod].flatMap(([k, v]) => { const [p, c] = k.split("/"); return expand(cityPath(p, c), day(v), langsOf.get(`c:${k}`)); }),
   ];
-  const files: Record<string, string> = { "sitemap-destinos.xml": urlsetXml(destinos) };
+  const files: Record<string, string> = { "sitemap-destinos.xml": urlsetXml(withoutRepeatedLocs(seen, destinos)) };
   const index: UrlEntry[] = [{ loc: abs("/sitemap-destinos.xml"), lastmod: day(all) }];
 
   for (const pais of countryOk) {
@@ -105,7 +140,8 @@ export function buildSitemaps({ siteUrl, countries, cities, tours, trips = [], h
     const max = Math.max(1, Math.floor(maxUrlsPerFile));
     const parts: { urls: UrlEntry[]; lastmods: string[] }[] = [];
     for (const t of mine) {
-      const urls = expand(tourPath(t.countrySlug, t.citySlug, t.slug), day(t.contentUpdatedAt), t.langs);
+      const urls = withoutRepeatedLocs(seen, expand(tourPath(t.countrySlug, t.citySlug, t.slug), day(t.contentUpdatedAt), t.langs));
+      if (!urls.length) continue;
       const cur = parts.at(-1);
       if (!cur || (cur.urls.length && cur.urls.length + urls.length > max)) parts.push({ urls: [...urls], lastmods: [t.contentUpdatedAt] });
       else { cur.urls.push(...urls); cur.lastmods.push(t.contentUpdatedAt); }
@@ -117,10 +153,18 @@ export function buildSitemaps({ siteUrl, countries, cities, tours, trips = [], h
     });
   }
   index.push(...extraIndex);
+  // REQ-11272: sitemap-paginas.xml en el mismo armado (sin repetir URLs); lastmod del índice = REQ-1341.
+  const paginas = withoutRepeatedLocs(seen, pages);
+  if (paginas.length) {
+    files["sitemap-paginas.xml"] = urlsetXml(paginas);
+    index.push({ loc: abs("/sitemap-paginas.xml"), lastmod: pagesIndexLastmod(paginas) });
+  }
   // REQ-584: viajes con ficha canónica en /viajes, lastmod = updatedAt del viaje.
-  if (trips.length) {
-    files["sitemap-viajes.xml"] = urlsetXml(trips.map((t) => ({ loc: abs(t.path), lastmod: day(t.updatedAt) })));
-    index.push({ loc: abs("/sitemap-viajes.xml"), lastmod: day(latest(trips.map((t) => t.updatedAt))) });
+  const viajes = trips.filter((t) => !seen.has(abs(t.path)));
+  const viajesUrls = withoutRepeatedLocs(seen, viajes.map((t) => ({ loc: abs(t.path), lastmod: day(t.updatedAt) })));
+  if (viajesUrls.length) {
+    files["sitemap-viajes.xml"] = urlsetXml(viajesUrls);
+    index.push({ loc: abs("/sitemap-viajes.xml"), lastmod: day(latest(viajes.map((t) => t.updatedAt))) });
   }
   return { index: sitemapIndexXml(index), files };
 }

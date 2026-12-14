@@ -87,8 +87,9 @@ export const PROVIDER_GUARANTEES: Readonly<Record<string, readonly ProviderGuara
     {
       id: "reembolso",
       text: {
-        es: "Si cancelas a tiempo, el reembolso es total, igual que el operador nos lo devuelve.",
-        en: "If you cancel in time, the refund is in full, just as the operator refunds us.",
+        // REQ-11403 (PO, 13-12-2026, opción A): total de lo que pagó, en pesos; sale cuando el operador nos regresa el pago.
+        es: "Si cancelas a tiempo, te reembolsamos el total de lo que pagaste, en pesos, en cuanto el operador nos regrese el pago.",
+        en: "If you cancel in time, we refund everything you paid, in Mexican pesos, as soon as the operator returns the payment to us.",
       },
       source: "proveedores/big-bus-tours-expediente-2026-11-15.md §4 (REQ-3425, PO 14-11-2026)",
     },

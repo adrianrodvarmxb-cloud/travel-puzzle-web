@@ -81,7 +81,7 @@ Abre la página de empresa como administrador: el número de la URL `linkedin.co
 Opcional, en «Variables»: `LINKEDIN_API_VERSION` con la versión mensual vigente en formato `AAAAMM`. Por omisión es `202609`. LinkedIn retira cada versión al año: si el issue dice «version» o «426», se actualiza.
 
 **B8. Enciende LinkedIn (PR con tu OK).**
-Te preparo el PR con `SOCIAL_LINKEDIN_ENABLED: "true"`.
+Te preparo el PR con `SOCIAL_LINKEDIN_ENABLED: "true"`. Encendida el 11-12-2026 (REQ-11231) con el valor `"pagina"`: sin `LINKEDIN_ORG_ID` no publica (no cae a tu perfil). Para publicar en tu perfil, se cambia a `"true"` en un PR.
 
 ## B-bis. LinkedIn en tu perfil personal (REQ-11217)
 

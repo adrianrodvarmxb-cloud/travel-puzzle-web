@@ -154,6 +154,32 @@ describe("handleStripeWebhook", () => {
     expect(team.subject).toContain("TP-ABC");
   });
 
+  it("REQ-3523: el correo de pago al cliente lleva la constancia con el RNT de los términos publicados y las ligas al contrato y al aviso", async () => {
+    const d = whDeps({ findRequest: vi.fn(async () => ({ ...request, date: "2027-04-01", adults: 2, children: 1, infants: 0 })) });
+    await handleStripeWebhook(paidEvent, "sig", d);
+    const mail = (d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(mail.text).toContain("Constancia de contratación");
+    expect(mail.text).toContain("Registro Nacional de Turismo No. 0410005dffc63"); // REQ-10980: RNT vigente
+    expect(mail.text).toContain("Contrato de adhesión registrado ante Profeco No. 6635-2023: https://travelpuzzle.com.mx/contrato-de-adhesion"); // REQ-11242
+    expect(mail.text).toContain("2 adultos, 1 niño");
+    expect(mail.text).toContain("https://travelpuzzle.com.mx/terminos");
+  });
+
+  it("REQ-10794: el correo de pago al cliente nombra al operador de la reserva («Servicio operado en destino por: X») una sola vez", async () => {
+    const d = whDeps({ findRequest: vi.fn(async () => ({ ...request, date: "2027-04-01", adults: 2, operador: "Inca World Peru" })) });
+    await handleStripeWebhook(paidEvent, "sig", d);
+    const mail = (d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(mail.text).toContain("Servicio operado en destino por: Inca World Peru");
+    expect(mail.text.split("Servicio operado en destino por").length - 1).toBe(1);
+    expect(mail.html).toContain("Inca World Peru");
+  });
+
+  it("REQ-10794: sin operador en la reserva, el correo no inventa la leyenda", async () => {
+    const d = whDeps();
+    await handleStripeWebhook(paidEvent, "sig", d);
+    expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].text).not.toContain("Servicio operado en destino por");
+  });
+
   it("REQ-117: aviso repetido (ya pagado) no duplica correos", async () => {
     const d = whDeps({ markPaid: vi.fn(async () => null) });
     expect(await handleStripeWebhook(paidEvent, "sig", d)).toBe("duplicate");
@@ -235,6 +261,12 @@ describe("retención al solicitar (REQ-3482)", () => {
     };
   }
 
+  it("REQ-10794: el correo de la retención nombra al operador de la reserva", async () => {
+    const d = whDeps({ findRequest: vi.fn(async () => ({ ...request, operador: "Exotic Escapes" })) });
+    await handleStripeWebhook(heldEvent, "sig", d);
+    expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].text).toContain("Servicio operado en destino por: Exotic Escapes");
+  });
+
   it("REQ-3482: tarjeta retenida → pago retenido, solicitud 'held' y correos que dicen que NO se ha cobrado", async () => {
     const d = whDeps();
     expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
@@ -253,7 +285,7 @@ describe("retención al solicitar (REQ-3482)", () => {
     expect(d.sendCustomer).not.toHaveBeenCalled();
     expect(d.setRequestStatus).not.toHaveBeenCalled();
   });
-  it("REQ-10566: con afterHeld, tras los correos de la retención se pide la reserva con la ref de la solicitud", async () => {
+  it("REQ-10566 / REQ-11336: con afterHeld, la reserva en línea va primero y después los correos de la retención (si no confirmó)", async () => {
     const order: string[] = [];
     const d = whDeps({
       sendCustomer: vi.fn(async () => { order.push("cliente"); return "m"; }),
@@ -262,12 +294,52 @@ describe("retención al solicitar (REQ-3482)", () => {
     });
     expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
     expect(d.afterHeld).toHaveBeenCalledWith(request.ref);
-    expect(order).toEqual(["cliente", "equipo", "reserva"]);
+    expect(order).toEqual(["reserva", "cliente", "equipo"]);
+  });
+  it("REQ-11336: si la reserva en línea confirmó y cobró, al cliente NO le llega «retuvimos tu tarjeta» (el voucher es el único correo); el equipo sí recibe su aviso", async () => {
+    const d = whDeps({ afterHeld: vi.fn(async () => [{ ok: true, result: "captured", bookingConfirmation: "OX1" }, "enviada"]), avisoPOHeld: vi.fn(async () => undefined) });
+    expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
+    expect(d.sendCustomer).not.toHaveBeenCalled();
+    expect(d.sendTeam).toHaveBeenCalledTimes(1);
+    expect(d.avisoPOHeld).not.toHaveBeenCalled();
+  });
+  it("REQ-11340: reservada en línea pero con el cobro pendiente del OK del PO → el cliente sí recibe «retuvimos» y al PO NO se le pide la reserva al proveedor", async () => {
+    const d = whDeps({ afterHeld: vi.fn(async () => [{ ok: true, result: "needs_po", bookingConfirmation: "OX1", reasons: ["price_changed"] }]), avisoPOHeld: vi.fn(async () => undefined) });
+    expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
+    expect(d.sendCustomer).toHaveBeenCalledTimes(1);
+    expect(d.avisoPOHeld).not.toHaveBeenCalled();
+  });
+  it("REQ-11340: solicitud que no es de Tangol → todo como hoy: correo al cliente y aviso al PO", async () => {
+    const d = whDeps({ afterHeld: vi.fn(async () => [{ ok: false, code: "not_tangol" }, "enviada"]), avisoPOHeld: vi.fn(async () => undefined) });
+    expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
+    expect(d.sendCustomer).toHaveBeenCalledTimes(1);
+    expect(d.avisoPOHeld).toHaveBeenCalledTimes(1);
   });
   it("REQ-10566: si la reserva tras la retención truena, el aviso sigue «held» (Stripe no reintenta en bucle)", async () => {
     const d = whDeps({ afterHeld: vi.fn(async () => { throw new Error("pasarela caída"); }) });
     expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
     expect(d.sendCustomer).toHaveBeenCalledTimes(1);
+  });
+  it("REQ-11252: con avisoPOHeld, tras el correo al equipo se avisa al PO con el pago retenido", async () => {
+    const order: string[] = [];
+    const d = whDeps({
+      sendTeam: vi.fn(async () => { order.push("equipo"); return "m"; }),
+      avisoPOHeld: vi.fn(async () => { order.push("po"); }),
+      afterHeld: vi.fn(async () => { order.push("reserva"); }),
+    });
+    expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
+    expect(d.avisoPOHeld).toHaveBeenCalledWith(expect.objectContaining({ requestId: expect.any(String), amountCentavos: expect.any(Number), heldAt: d.now }));
+    expect(order).toEqual(["reserva", "equipo", "po"]);
+  });
+  it("REQ-11252: si el aviso al PO truena, la retención sigue «held» y la reserva se pide igual", async () => {
+    const d = whDeps({ avisoPOHeld: vi.fn(async () => { throw new Error("puente caído"); }), afterHeld: vi.fn(async () => undefined) });
+    expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("held");
+    expect(d.afterHeld).toHaveBeenCalledTimes(1);
+  });
+  it("REQ-11252: aviso repetido de Stripe no vuelve a avisar al PO", async () => {
+    const d = whDeps({ markHeld: vi.fn(async () => null), avisoPOHeld: vi.fn(async () => undefined) });
+    expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("duplicate");
+    expect(d.avisoPOHeld).not.toHaveBeenCalled();
   });
   it("REQ-10566: aviso repetido no pide la reserva otra vez", async () => {
     const d = whDeps({ markHeld: vi.fn(async () => null), afterHeld: vi.fn(async () => undefined) });
@@ -284,5 +356,56 @@ describe("retención al solicitar (REQ-3482)", () => {
     const d = whDeps({ markHeld: undefined });
     expect(await handleStripeWebhook(heldEvent, "sig", d)).toBe("ignored");
     expect(d.setRequestStatus).not.toHaveBeenCalled();
+  });
+  // REQ-11425 (REQ-10613): Stripe avisa reembolsos y liberaciones; el sitio solo los registra en el pago.
+  const pagoRegistrado = { id: "pay_1", requestId: "req_1" };
+  const refundEvent = (over: Record<string, unknown> = {}) => JSON.stringify({ type: "charge.refunded",
+    data: { object: { id: "ch_1", object: "charge", amount: 190600, amount_refunded: 190600, refunded: true, payment_intent: "pi_1", metadata: { payment_id: "pay_1" }, ...over } } });
+  const cancelEvent = JSON.stringify({ type: "payment_intent.canceled",
+    data: { object: { id: "pi_h1", object: "payment_intent", status: "canceled", cancellation_reason: "automatic", metadata: { payment_id: "pay_h1", hold: "1" } } } });
+  const sinEfectos = (d: WebhookDeps) => {
+    expect(d.setRequestStatus).not.toHaveBeenCalled();
+    expect(d.sendCustomer).not.toHaveBeenCalled();
+    expect(d.sendTeam).not.toHaveBeenCalled();
+    expect(d.markPaid).not.toHaveBeenCalled();
+  };
+  it("REQ-11425: reembolso total → el pago queda «refunded»; no cambia la solicitud ni manda correos", async () => {
+    const d = whDeps({ markRefundedByStripe: vi.fn(async () => pagoRegistrado) });
+    expect(await handleStripeWebhook(refundEvent(), "sig", d)).toBe("refunded");
+    expect(d.markRefundedByStripe).toHaveBeenCalledWith({ paymentId: "pay_1", paymentIntent: "pi_1" });
+    sinEfectos(d);
+  });
+  it("REQ-11425: reembolso ya registrado por el sitio (Mila o el gestor) → duplicate", async () => {
+    const d = whDeps({ markRefundedByStripe: vi.fn(async () => null) });
+    expect(await handleStripeWebhook(refundEvent(), "sig", d)).toBe("duplicate");
+    sinEfectos(d);
+  });
+  it("REQ-11425: reembolso parcial → no cambia el estado del pago (sigue cobrado) y se responde refund_partial", async () => {
+    const d = whDeps({ markRefundedByStripe: vi.fn(async () => pagoRegistrado) });
+    expect(await handleStripeWebhook(refundEvent({ amount_refunded: 50000, refunded: false }), "sig", d)).toBe("refund_partial");
+    expect(d.markRefundedByStripe).not.toHaveBeenCalled();
+    sinEfectos(d);
+  });
+  it("REQ-11425: retención cancelada en Stripe → el pago queda «released»; no cambia la solicitud ni manda correos", async () => {
+    const d = whDeps({ markReleasedByStripe: vi.fn(async () => ({ ...pagoRegistrado, id: "pay_h1" })) });
+    expect(await handleStripeWebhook(cancelEvent, "sig", d)).toBe("released");
+    expect(d.markReleasedByStripe).toHaveBeenCalledWith({ paymentId: "pay_h1", paymentIntent: "pi_h1" });
+    sinEfectos(d);
+  });
+  it("REQ-11425: liberación ya registrada (o el pago no estaba retenido) → duplicate", async () => {
+    const d = whDeps({ markReleasedByStripe: vi.fn(async () => null) });
+    expect(await handleStripeWebhook(cancelEvent, "sig", d)).toBe("duplicate");
+    sinEfectos(d);
+  });
+  it("REQ-11425: sin los ganchos de registro conectados, los avisos se ignoran y no tocan nada", async () => {
+    const d = whDeps();
+    expect(await handleStripeWebhook(refundEvent(), "sig", d)).toBe("ignored");
+    expect(await handleStripeWebhook(cancelEvent, "sig", d)).toBe("ignored");
+    sinEfectos(d);
+  });
+  it("REQ-11425: si guardar el registro truena, el error sube (Stripe reintenta) y no se manda nada", async () => {
+    const d = whDeps({ markRefundedByStripe: vi.fn(async () => { throw new Error("d1"); }) });
+    await expect(handleStripeWebhook(refundEvent(), "sig", d)).rejects.toThrow("d1");
+    sinEfectos(d);
   });
 });

@@ -96,3 +96,20 @@ describe('REQ-11167: fotos de Tangol por Cloudflare Image Transformations (tras 
     for (const s of ['https://www.tangol.com/otra/x.jpg', 'https://tangol.com/Fotos/x.jpg']) expect(transformedSrc(s, 640, true, true)).toBe(s);
   });
 });
+
+describe('REQ-11306: fotos propias con URL absoluta de la zona también pasan por Transformations', () => {
+  const foto = 'https://travelpuzzle.com.mx/api/viajes/foto/trips/1762500000-tasbor011.jpg';
+  it('REQ-11306: la foto de la ficha con el dominio de la zona se pide redimensionada (antes bajaba el JPEG original de 549 KB)', () => {
+    expect(transformedSrc(foto, 640, true)).toBe('https://travelpuzzle.com.mx/cdn-cgi/image/width=640,quality=75,format=auto,fit=scale-down/api/viajes/foto/trips/1762500000-tasbor011.jpg');
+    expect(transformedSrc('https://www.travelpuzzle.com.mx/home/hero/tokio.webp', 480, true)).toBe('https://travelpuzzle.com.mx/cdn-cgi/image/width=480,quality=75,format=auto,fit=scale-down/home/hero/tokio.webp');
+  });
+  it('REQ-11306: también arma su srcset', () => {
+    expect(transformedSrcSet(foto, [640, 960], true)).toContain('/cdn-cgi/image/width=960,');
+  });
+  it('REQ-11306: otro dominio que solo empieza igual no se toma como de la zona', () => {
+    expect(transformedSrc('https://travelpuzzle.com.mx.evil.com/a.jpg', 640, true)).toBe('https://travelpuzzle.com.mx.evil.com/a.jpg');
+  });
+  it('REQ-11306: con la bandera apagada la URL no cambia', () => {
+    expect(transformedSrc(foto, 640, false)).toBe(foto);
+  });
+});
