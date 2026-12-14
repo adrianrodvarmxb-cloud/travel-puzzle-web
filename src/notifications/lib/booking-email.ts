@@ -61,6 +61,8 @@ export interface BookingEmailData {
   crossSell?: CrossSellBlock | null;
   /** REQ-10798: operador y asistencia en destino del proveedor (`assistanceRows`); vacío o ausente = no se pinta. */
   destinationAssistance?: [string, string][];
+  /** REQ-11191: id del proveedor, para el teléfono del operador el día del tour (sin dato, ese bloque no sale). */
+  providerId?: string | null;
   /** Canales de Travel Puzzle; cada uno aparece solo si está configurado. */
   contact?: {
     /** Número de WhatsApp en formato internacional, solo dígitos (52155...). */
@@ -74,6 +76,7 @@ export interface BookingEmailData {
 import { BRAND } from "./brand";
 import { esc, renderShell, kit, supportCard, UI, MONO } from "./email-layout";
 import { crossSellText, renderCrossSellHtml, type CrossSellBlock } from "./cross-sell";
+import { contactosHtml, contactosTexto, contactosVoucher, telefonoOperador, OPERADO_EN_DESTINO } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 export { BRAND };
 
 
@@ -87,7 +90,7 @@ const T = {
     subject: (t: string) => `Tu reserva está confirmada – ${t}`,
     hello: (n: string) => `Hola ${n}:`,
     intro: "Tu lugar está reservado. Estos son los detalles:",
-    ref: "Número de reserva", tour: "Tour", provider: "Organiza", date: "Fecha y hora", duration: "Duración",
+    ref: "Número de reserva", tour: "Tour", provider: OPERADO_EN_DESTINO.es /* REQ-11133; antes «Organiza» */, date: "Fecha y hora", duration: "Duración",
     language: "Idioma del tour", people: "Personas", meeting: "Punto de encuentro",
     tbc: "Por confirmar", localGuide: "Un guía local",
     manage: "Ver, cambiar o cancelar mi reserva",
@@ -137,7 +140,7 @@ const T = {
     subject: (t: string) => `Your booking is confirmed – ${t}`,
     hello: (n: string) => `Hi ${n},`,
     intro: "Your spot is booked. Here are the details:",
-    ref: "Booking number", tour: "Tour", provider: "Organized by", date: "Date and time", duration: "Duration",
+    ref: "Booking number", tour: "Tour", provider: OPERADO_EN_DESTINO.en /* REQ-11133; antes «Organized by» */, date: "Date and time", duration: "Duration",
     language: "Tour language", people: "People", meeting: "Meeting point",
     tbc: "To be confirmed", localGuide: "A local guide",
     manage: "View, change or cancel my booking",
@@ -318,6 +321,10 @@ export function buildBookingConfirmationEmail(d: BookingEmailData) {
     [t.meeting, orTbc(d.meetingPoint)],
     ...(d.destinationAssistance ?? []).filter(([k, v]) => k.trim() && v.trim()), // REQ-10798: sin filas vacías
   ];
+  // REQ-11191: Travel Puzzle para la reserva; el operador el día del tour, junto al punto, solo si consta su teléfono.
+  const contactos = contactosVoucher({
+    lang: d.lang, whatsapp: d.contact?.whatsapp, operador: cardProvider(d.provider), telefonoOperador: telefonoOperador(d.providerId), puntoEncuentro: d.meetingPoint,
+  });
   const v = d.variant && d.variant !== "confirmation" ? t.variants[d.variant] : null;
   const badge = v?.badge ?? t.badge, hero = v?.hero ?? t.hero;
   const subject = v ? v.subject(d.tourTitle) : t.subject(d.tourTitle);
@@ -397,6 +404,8 @@ ${eyebrow(t.secTips)}${h2(t.tipsTitle)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${tips.map((x, i) => `<tr><td width="38" valign="top" style="padding:0 0 12px"><div style="width:26px;height:26px;line-height:26px;border-radius:8px;background:${SOFT};border:1px solid ${LINE};text-align:center;font-family:${mono};font-size:12px;font-weight:700;color:${B.lightBlue}">${i + 1}</div></td><td valign="top" style="padding:3px 0 12px;font-size:14px;line-height:1.5;color:${N9}">${esc(x)}</td></tr>`).join("")}</table>
 </td></tr>
 
+<tr><td style="padding:8px 26px 0">${contactosHtml(contactos)}</td></tr>
+
 ${waUrl || assistantUrl ? supportCard({ eyebrow: eyebrow(t.secHelp, DIM), title: t.help, subtitle: t.waSub, waUrl, waLabel: t.whatsapp, iconsBaseUrl: d.iconsBaseUrl, assistant: assistantUrl ? { url: assistantUrl, label: t.assistant } : null }) : ""}
 
 ${accountInvite(d)}
@@ -446,6 +455,8 @@ ${eyebrow(t.secMore)}${h2(t.more(d.cityName ?? null))}
     "",
     t.tipsTitle,
     ...tips.map((x) => `- ${x}`),
+    "",
+    ...contactosTexto(contactos),
     ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : []),
     ...(assistantUrl ? [`${t.assistant}: ${assistantUrl}`] : []),
     ...crossSellText(d.crossSell),

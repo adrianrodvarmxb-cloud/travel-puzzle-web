@@ -8,6 +8,7 @@
 import { esc, kit, renderShell, supportCard, whatsappUrl, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceFor } from "@/booking/lib/destination-assistance";
+import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telefonoOperador } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 import { fechaLarga } from "@/tangol/lib/voucher";
 import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
 
@@ -82,7 +83,8 @@ export function correoRecordatorio(i: RecordatorioInput): { subject: string; htm
   const t = T[i.lang];
   const a = assistanceFor(i.proveedor);
   const operador = a?.operator ?? i.operador?.trim() ?? null;
-  const tel = a?.emergencyPhone ?? null;
+  const telOp = telefonoOperador(i.proveedor); // REQ-11191: asistencia autorizada o expediente
+  const tel = telOp?.telefono ?? null;
   const subject = t.subject[i.variante](i.tourTitle, i.ref);
   const rows: [string, string][] = [
     [t.tour, i.tourTitle],
@@ -92,10 +94,11 @@ export function correoRecordatorio(i: RecordatorioInput): { subject: string; htm
     ...(i.recogida ? [[t.pickup, i.recogida] as [string, string]] : i.puntoEncuentro ? [[t.meeting, i.puntoEncuentro] as [string, string]] : []),
     ...(i.duracion ? [[t.duration, i.duracion] as [string, string]] : []),
     ...(i.confirmacion ? [[t.conf, i.confirmacion] as [string, string]] : []),
-    ...(operador ? [[t.operator, operador] as [string, string]] : []),
-    ...(tel ? [[t.phone, a?.whatsapp ? `${tel} · WhatsApp ${a.whatsapp}` : tel] as [string, string]] : []),
+    ...filaOperador(operador, i.lang), // REQ-11133 (antes t.operator, «Opera en destino»)
     [t.ref, i.ref],
   ];
+  // REQ-11191: el teléfono del operador ya no va en la tabla: va en «El día del tour», después del de Travel Puzzle.
+  const contactos = contactosVoucher({ lang: i.lang, whatsapp: i.whatsapp, operador, telefonoOperador: telOp, puntoEncuentro: i.recogida ?? i.puntoEncuentro, recogida: !!i.recogida });
   const maps = !i.recogida && i.puntoEncuentro && i.mapsUrl && /^https:\/\//.test(i.mapsUrl) ? i.mapsUrl : null;
   const llevar = i.queLlevar.filter(Boolean);
   const policy = i.horasCancelacion != null && i.horasCancelacion > 0 ? t.policyHours(i.horasCancelacion) : t.policyNone;
@@ -115,6 +118,7 @@ ${k.status(t.status[i.variante], UI.GREEN, B.muted)}
 ${maps ? `<p style="margin:12px 0 0"><a href="${esc(maps)}" style="font-size:14px;font-weight:700;color:${B.lightBlue};text-decoration:none">${esc(t.maps)} →</a></p>` : ""}
 ${llevar.length ? caja(t.bring, llevar.map((x) => `· ${x}`)) : ""}
 ${caja(t.policyTitle, [policy])}
+${contactosHtml(contactos)}
 ${caja(t.lost, pasos.map((p, n) => `${n + 1}. ${p}`))}
 ${cal ? `<div style="margin-top:14px">${k.ghost(cal.google, "Google Calendar +")} ${k.ghost(cal.outlook, "Outlook +")}<div style="font-size:12px;color:${B.muted};margin-top:6px">${esc(t.calendar)}</div></div>` : ""}
 </td></tr>
@@ -124,7 +128,7 @@ ${supportCard({ eyebrow: k.eyebrow(t.support), title: t.help, subtitle: t.waSub,
     subject, "", t.intro(i.firstName), "", ...rows.map(([x, y]) => `${x}: ${y}`),
     ...(maps ? [`${t.maps}: ${maps}`] : []),
     ...(llevar.length ? ["", `${t.bring}:`, ...llevar.map((x) => `- ${x}`)] : []),
-    "", t.policyTitle, policy, "", t.lost, ...pasos.map((p, n) => `${n + 1}. ${p}`),
+    "", t.policyTitle, policy, "", ...contactosTexto(contactos), "", t.lost, ...pasos.map((p, n) => `${n + 1}. ${p}`),
     ...(cal ? ["", `${t.calendar}: ${cal.google}`] : []),
     ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : []),
   ].join("\n");

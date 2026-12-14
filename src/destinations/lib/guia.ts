@@ -208,9 +208,16 @@ export function overlayGuides<T extends CityLite>(countries: CountryLite[], citi
 }
 
 // REQ-1229: siguientes ciudades — primero el orden de las 37 con viaje propio, luego por número de experiencias.
-export function nextGuideCities(o: { order: string[]; byExperiences: string[]; existing: CityGuide[]; n?: number }): string[] {
-  const done = new Set(o.existing.map(guideKey));
+// REQ-11447: `skip` = ciudades ya guardadas en la reserva (rama reserva/contenido): no se repiten en la tarea del día.
+export function nextGuideCities(o: { order: string[]; byExperiences: string[]; existing: CityGuide[]; skip?: string[]; n?: number }): string[] {
+  const done = new Set([...o.existing.map(guideKey), ...(o.skip ?? [])]);
   return [...new Set([...o.order, ...o.byExperiences])].filter((k) => !done.has(k)).slice(0, o.n ?? GUIDES_PER_DAY);
+}
+
+// REQ-11447: «pais/ciudad» de cada archivo de la reserva de guías (`AAAA-MM-DD-{pais}-{ciudad}.json`, lo escribe
+// guardia-publicacion.ts guardar). Lo que no tenga esa forma se ignora.
+export function reserveCityKeys(names: string[]): string[] {
+  return names.flatMap((n) => { const m = /^\d{4}-\d{2}-\d{2}-([a-z]{2})-([a-z0-9-]+)\.json$/.exec(n); return m ? [`${m[1]}/${m[2]}`] : []; });
 }
 
 // REQ-1231 + REQ-1236: páginas de ciudad de las guías más recientes, hasta las de un día (para la prueba de humo).

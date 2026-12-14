@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  TANGOL_CIUDAD_CORREGIDA,
   DESTINATIONS_PER_STEP,
   TANGOL_UNCLASSIFIED_CATEGORY_ID,
   ownCityPath,
@@ -233,5 +234,42 @@ describe("REQ-3463: un lote de destinos se convierte en filas de Tour", () => {
     expect(plan.rows).toEqual([]);
     expect(plan.cities.nuevas).toEqual([]);
     expect(plan.conteo).toMatchObject({ destinos: 0, tours: 0, escritos: 0 });
+  });
+});
+
+// REQ-11448 (coordinador, 13-12-2026): Tangol lista «Isla Lemuy & Chonchi» (tour 3915) en Valentines (Uruguay, destino 188),
+// pero sale de Chiloé (Chile). El sync la pone en la ciudad corregida; el resto del destino no cambia.
+describe("REQ-11448: ciudad corregida de un tour que el proveedor publica en otro destino", () => {
+  const VALENTINES = { id: 188, name: "Valentines", countryCode: "UY", toursQty: 2 };
+  const PAISES_UY_CL = [{ id: 3, iso2: "UY" }, { id: 4, iso2: "CL" }];
+  const CIUDADES_UY_CL = [
+    city({ id: 30, countryId: 3, iso2: "UY", slug: "valentines", translations: { es: "Valentines", en: "Valentines" } }),
+    city({ id: 40, countryId: 4, iso2: "CL", slug: "chiloe", translations: { es: "Chiloé", en: "Chiloé" } }),
+  ];
+  const plan = (cities = CIUDADES_UY_CL) =>
+    planTangolBatch({
+      destinos: [VALENTINES],
+      toursPorDestino: new Map([[188, [tour(3915), tour(4000)]]]),
+      rates: () => tarifa(),
+      cities,
+      countries: PAISES_UY_CL,
+      agencyTrips: [],
+      seenAt: now,
+    });
+
+  it("REQ-11448: el tour 3915 queda en Chiloé (Chile) con su URL propia; el otro tour sigue en Valentines", () => {
+    const p = plan();
+    const lemuy = p.rows.find((r) => r.tour.externalId === 3915)!;
+    const otro = p.rows.find((r) => r.tour.externalId === 4000)!;
+    expect([lemuy.tour.cityId, lemuy.tour.countryId]).toEqual([40, 4]);
+    expect(lemuy.translations[0].url).toBe("/destinos/cl/chiloe");
+    expect([otro.tour.cityId, otro.tour.countryId]).toEqual([30, 3]);
+    expect(TANGOL_CIUDAD_CORREGIDA.find((c) => c.tourId === 3915)).toMatchObject({ iso2: "CL", slug: "chiloe" });
+  });
+
+  it("REQ-11448: si la ciudad corregida no existe en el catálogo, el tour se descarta (no se deja en la ciudad equivocada)", () => {
+    const p = plan(CIUDADES_UY_CL.filter((c) => c.slug !== "chiloe"));
+    expect(p.rows.map((r) => r.tour.externalId)).toEqual([4000]);
+    expect(p.descartados).toContainEqual({ tourId: 3915, destinationId: 188, reason: "sin-ciudad" });
   });
 });

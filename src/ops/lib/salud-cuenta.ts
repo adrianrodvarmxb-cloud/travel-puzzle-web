@@ -13,8 +13,10 @@ export interface ObservacionCuenta {
   sitio: { status: number };
   /** REQ-11121: operaciones de KV en lo que va del mes (UTC); null o ausente si la analítica no respondió. */
   kvMes?: { lecturas: number; escrituras: number } | null;
+  /** REQ-11236: problema de la búsqueda de Mila (de `evaluarSaludAgente`); null o ausente si va bien. */
+  agente?: string | null;
 }
-export type Causa = "r2" | "d1-tope" | "d1-lecturas" | "sitio" | "kv-uso";
+export type Causa = "r2" | "d1-tope" | "d1-lecturas" | "sitio" | "kv-uso" | "agente";
 export interface Alerta { causa: Causa; evidencia: string }
 
 /** 70 % del tope diario gratuito de D1 (5,000,000 filas leídas): INC-033 cayó al pasarlo. */
@@ -40,6 +42,7 @@ export function evaluarSaludCuenta(o: ObservacionCuenta): Alerta[] {
     if (pasados.length) out.push({ causa: "kv-uso", evidencia: `KV lleva este mes ${pasados.map((k) => `${n(o.kvMes![k])} ${k} de ${n(KV_INCLUIDO_MES[k])} incluidas`).join(" y ")} (aviso al 50 %)` });
   }
   if (o.sitio.status === 0 || o.sitio.status >= 500) out.push({ causa: "sitio", evidencia: `travelpuzzle.com.mx responde ${o.sitio.status || "sin respuesta"}` });
+  if (o.agente) out.push({ causa: "agente", evidencia: o.agente }); // REQ-11236
   return out;
 }
 

@@ -5,6 +5,10 @@ import type { Correo } from "@/proveedores/lib/correo";
 import { settleHold, type HeldPayment, type SettleDeps } from "@/payments/settle";
 import { dbDePrueba, sembrar } from "./prueba-db";
 import { createReservasRepo } from "./repo";
+
+// REQ-11438: estas pruebas revisan la mecánica del cobro automático; el proveedor de prueba se trata como si tuviera
+// convenio firmado, revisión del abogado y cuenta verificada. El candado real se prueba en src/proveedores/lib/publicacion.test.ts.
+const conConvenioDePrueba = () => true;
 import { solicitarReserva } from "./solicitar";
 import { responderEnlace, verEnlace, type DepsResponder } from "./responder";
 import { barrerSolicitudes, corteAlSalir } from "./barrido";
@@ -23,7 +27,7 @@ async function montar(p: { cobroAuto?: boolean; modo?: "directo" | "aprobacion";
   if (p.cobroAuto) sql.prepare(`UPDATE "Proveedor" SET "cobroAuto"=1`).run();
   sql.prepare(`UPDATE "Trip" SET "includes"='["Guía en español","Hoteles 4*"]', "excludes"='["Vuelos internacionales"]', "cancellation"='{"type":"tiers","tiers":[{"daysBefore":29,"refundPct":75}]}', "visaInfo"='Visa electrónica (e-Visa) antes de salir.'`).run();
   sql.prepare(`INSERT INTO "Payment" ("id","requestId","status","amountCentavos","createdAt") VALUES ('pay_1','req-1','held',4500000,'2026-12-11T12:00:00.000Z')`).run();
-  const repo = createReservasRepo(db);
+  const repo = createReservasRepo(db, { candado: conConvenioDePrueba });
   const correosCliente: { to: string; subject: string; text: string; html: string }[] = [];
   const mila: unknown[] = [];
   let estadoPago: "held" | "paid" = "held";
@@ -99,7 +103,7 @@ describe("REQ-11371, REQ-11372: al confirmar, un solo correo con el número del 
     const t = await montar();
     await responderEnlace(tok(t.correo().text, 0), { ...FORM, punto: "Lobby Hotel Taj" }, t.deps());
     const x = t.correosCliente[0].text;
-    for (const s of ["Tu comprobante", "Confirmación del operador: EX-4471", "Quién opera: Exotic Escapes", "Fecha: 2027-03-10", "Hora (local): 09:00",
+    for (const s of ["Tu comprobante", "Confirmación del operador: EX-4471", "Servicio operado en destino por: Exotic Escapes" /* REQ-11133 */, "Fecha: 2027-03-10", "Hora (local): 09:00",
       "Punto de encuentro: Lobby Hotel Taj (https://www.google.com/maps/search/?api=1&query=Lobby%20Hotel%20Taj)", "Viajeros: Ana Pérez · 2 adultos, 1 menor",
       "Incluye: Guía en español; Hoteles 4*", "No incluye: Vuelos internacionales", "Hasta 29 días antes: 75% de reembolso.",
       "/contrato-de-adhesion", "/terminos", "/privacidad", "RNT 0410005dffc63"]) expect(x, s).toContain(s);
@@ -139,7 +143,7 @@ describe("REQ-11379, REQ-11381, REQ-11380", () => {
     sql.prepare(`UPDATE "Trip" SET "agencyId"='ag-nueva'`).run();
     sql.prepare(`INSERT INTO "Agency" ("id","name") VALUES ('ag-nueva','Operador Nuevo')`).run();
     const avisos: string[] = [];
-    const r = await solicitarReserva(REF, { repo: createReservasRepo(db), ahora: AHORA, secreto: "s", siteUrl: "https://x", nuevoId: () => "1", nonce: () => "n",
+    const r = await solicitarReserva(REF, { repo: createReservasRepo(db, { candado: conConvenioDePrueba }), ahora: AHORA, secreto: "s", siteUrl: "https://x", nuevoId: () => "1", nonce: () => "n",
       enviar: async () => "m", avisarPO: async (a, t) => { avisos.push(`${a}\n${t}`); } });
     expect(r).toBe("sin_proveedor");
     expect(avisos).toHaveLength(1);
@@ -147,7 +151,7 @@ describe("REQ-11379, REQ-11381, REQ-11380", () => {
     expect(avisos[0]).toContain("no está ligada a ningún proveedor");
     // viaje propio (sin agencia): sin aviso extra (basta REQ-11252)
     sql.prepare(`UPDATE "Trip" SET "agencyId"=NULL`).run();
-    expect(await solicitarReserva(REF, { repo: createReservasRepo(db), ahora: AHORA, secreto: "s", siteUrl: "https://x", nuevoId: () => "1", nonce: () => "n",
+    expect(await solicitarReserva(REF, { repo: createReservasRepo(db, { candado: conConvenioDePrueba }), ahora: AHORA, secreto: "s", siteUrl: "https://x", nuevoId: () => "1", nonce: () => "n",
       enviar: async () => "m", avisarPO: async (a, t) => { avisos.push(`${a}\n${t}`); } })).toBe("sin_proveedor");
     expect(avisos).toHaveLength(1);
   });
@@ -179,7 +183,7 @@ describe("REQ-11385: recordatorios antes del viaje (30, 7 y 2 días)", () => {
     expect(await run("2027-02-10T12:00:00.000Z")).toEqual({ enviados: 1, errores: 0 }); // a 28 días: el de 30
     expect(await run("2027-02-10T13:00:00.000Z")).toEqual({ enviados: 0, errores: 0 }); // el cron repetido no duplica
     expect(enviados[0].subject).toBe("Travel Puzzle / Tu viaje es en 30 días · Rajastán 8 días · Privado · SOL-20261211-ABCD");
-    for (const s of ["Pasaporte:", "Visa y requisitos: Visa electrónica (e-Visa) antes de salir.", "Vuelos:", "Confirmación del operador: EX-4471", "Emergencias en destino (24 h): +962 798 985 070"])
+    for (const s of ["Pasaporte:", "Visa y requisitos: Visa electrónica (e-Visa) antes de salir.", "Vuelos:", "Confirmación del operador: EX-4471", "El día del tour (si no encuentras el punto de encuentro o vas tarde)" /* REQ-11191 */, "+962 798 985 070"])
       expect(enviados[0].text, s).toContain(s);
     expect(await run("2027-03-05T12:00:00.000Z")).toEqual({ enviados: 1, errores: 0 }); // a 5 días: el de 7
     expect(await run("2027-03-08T12:00:00.000Z")).toEqual({ enviados: 1, errores: 0 }); // a 2 días

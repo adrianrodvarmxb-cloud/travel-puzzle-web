@@ -4,6 +4,7 @@ import { BRAND as B } from "@/notifications/lib/brand";
 import { kindLabel, type PaymentKind } from "./checkout";
 import { CONTRATO_PROFECO_PATH, credenciales } from "@/legal/lib/credenciales";
 import { bloqueAlternativas, sinCobro, type AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
+import { filaOperador, lineaOperador } from "@/booking/lib/operado-en-destino"; // REQ-10794
 
 export interface PayMailInput {
   ref: string; tripTitle: string; firstName: string; kind: PaymentKind; centavos: number; logoUrl: string;
@@ -13,6 +14,11 @@ export interface PayMailInput {
   confirmarAntesDe?: string | null;
   /** REQ-11331: notas de impuestos de la ficha (p. ej. el IVA de hotel en Colombia); opcionales. */
   avisos?: string[];
+  /**
+   * REQ-10794 (dictamen, punto 10): operador en destino de la reserva, si consta (Tour.providerTitle o la agencia del
+   * viaje). Sale «Servicio operado en destino por: X» en el comprobante; sin él, no se nombra (nunca se inventa).
+   */
+  operador?: string | null;
 }
 
 // REQ-11331: las notas de impuestos de la ficha van también en la confirmación al cliente.
@@ -41,6 +47,7 @@ function constancia(i: PayMailInput, opts: { confirmada?: boolean } = {}): { htm
     "Constancia de contratación",
     `Agencia: ${i.empresa}`,
     `Folio: ${i.ref} · Servicio: ${i.tripTitle}${i.fecha ? ` · Fecha: ${i.fecha}` : ""}${i.personas ? ` · Personas: ${i.personas}` : ""}`,
+    ...[lineaOperador(i.operador, "es")].filter((l): l is string => !!l), // REQ-10794
     `Pago recibido: ${kindLabel(i.kind)} por ${formatMXN(i.centavos)}`,
     `Términos y condiciones: ${site}/terminos · Aviso de privacidad: ${site}/privacidad`,
     // REQ-11242 (PO, 11-12-2026, «Rescátalo con el contrato nuevo»): contrato de adhesión Profeco con su PDF.
@@ -64,9 +71,10 @@ function shell(subject: string, preheader: string, logoUrl: string, body: string
   return renderShell({ lang: "es", subject, preheader, logoUrl, labels: LABELS, body });
 }
 
-function summary(i: PayMailInput) {
+/** `conOperador` (REQ-10794): la fila del operador en el resumen, para los comprobantes que no llevan constancia. */
+function summary(i: PayMailInput, conOperador = false) {
   const { N9, LINE, SOFT } = UI;
-  const rows: [string, string][] = [["Folio", i.ref], ["Viaje", i.tripTitle], ["Concepto", kindLabel(i.kind)], ["Monto", formatMXN(i.centavos)]];
+  const rows: [string, string][] = [["Folio", i.ref], ["Viaje", i.tripTitle], ...(conOperador ? filaOperador(i.operador, "es") : []), ["Concepto", kindLabel(i.kind)], ["Monto", formatMXN(i.centavos)]];
   const html = `<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${rows
     .map(([k, v]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:110px">${esc(k)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(v)}</td></tr>`)
     .join("")}</table>`;
@@ -90,12 +98,12 @@ ${s.html}${avisosBlock(i).html}
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 
-// REQ-117
+// REQ-117 REQ-10794
 export function buildPaidCustomerEmail(i: PayMailInput) {
   const subject = `Travel Puzzle / Recibimos tu pago · ${i.ref}`;
   const lead = `Gracias, ${i.firstName}. Recibimos tu pago y tu asesor te enviará la confirmación de tu viaje.`;
-  const s = summary(i);
   const c = constancia(i); // REQ-3523
+  const s = summary(i, !c); // REQ-10794: el operador va en la constancia; sin constancia, en el resumen
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Pago recibido</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
@@ -116,7 +124,7 @@ export function buildPaidTeamEmail(i: PayMailInput, adminUrl: string) {
   return { subject, html, text };
 }
 
-// REQ-3482
+// REQ-3482 REQ-10794
 export function buildHeldCustomerEmail(i: PayMailInput) {
   const subject = `Travel Puzzle / Recibimos tu solicitud · ${i.ref}`;
   const lead = `Hola ${i.firstName}, recibimos tu solicitud y retuvimos ${formatMXN(i.centavos)} en tu tarjeta. Todavía no se cobra: lo confirmamos con el proveedor y, solo si hay lugar, se hace el cobro.`;
@@ -124,7 +132,7 @@ export function buildHeldCustomerEmail(i: PayMailInput) {
   const note = i.confirmarAntesDe
     ? `Ya le pedimos tu lugar al operador y te confirmamos antes del ${i.confirmarAntesDe}. Si no hay lugar o el operador no confirma, liberamos la retención sin costo para ti.`
     : "Si no hay lugar o el proveedor no confirma, el dinero se libera en tu tarjeta sin costo para ti. La retención dura hasta 7 días; te escribiremos antes.";
-  const s = summary({ ...i, kind: "total" });
+  const s = summary({ ...i, kind: "total" }, true); // REQ-10794
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Tu tarjeta está retenida</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>

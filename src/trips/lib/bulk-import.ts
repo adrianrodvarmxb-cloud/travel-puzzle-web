@@ -3,6 +3,7 @@
  * Reutiliza las mismas reglas del gestor: código (gate H), slug, "Desde" y lista de publicación.
  * Idempotente: el id y el código salen del orden y la referencia del operador, así que volver a correrlo actualiza.
  */
+import { agenciaPermite, motivoBloqueo, proveedorDeAgencia } from "@/proveedores/lib/publicacion";
 import { tripCode } from "./code";
 import { slugify } from "./trip";
 import { priceFrom } from "./pricing";
@@ -70,6 +71,8 @@ export function buildImportSql(rows: ImportRow[], agency: ImportAgency, now: str
     const f = tripFormatDecision({ kind: t.kind, priceFrom: priceFrom(t.options), durationDays: t.durationDays, titles: [t.titleEs, t.titleEn], resumen: t.summaryEs });
     const sinFormato = !FORMATOS_PUBLICABLES.has(f.valor);
     if (sinFormato && row.status === "published") missing.push(`formato del diccionario (${f.valor}: ${f.regla})`);
+    // REQ-11437 (decisiones 46, 48 y 51): sin alta que le permita mostrarse, la agencia no publica; queda en borrador.
+    if (row.status === "published" && !agenciaPermite(agency.id, "mostrar")) missing.push(`alta del proveedor (${motivoBloqueo(proveedorDeAgencia(agency.id)?.id ?? agency.id, "mostrar")})`);
     const status = missing.length ? "draft" : row.status;
     report.push({ ref: row.ref, code, slug, status, missing, formato: f.valor, duda: sinFormato || f.regla.startsWith(DUDA) });
 
