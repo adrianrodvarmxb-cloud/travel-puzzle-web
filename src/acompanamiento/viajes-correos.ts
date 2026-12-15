@@ -13,6 +13,8 @@ import { correoRecordatorio } from "./lib/correo-recordatorio";
 import { correoResenaViaje } from "./lib/correo-resena";
 import type { DetalleTour } from "./lib/detalle";
 import { recogidaDelVoucher } from "@/tangol/lib/voucher";
+import { avisoMilaViaje, kindMila } from "./lib/aviso-mila";
+import type { CuerpoAvisoMila } from "@/reservas-proveedor/lib/aviso-cliente";
 import { avisoCanceladaPorOperador, KIND_CANCELADA_OPERADOR, requiereCandado, reservaCancelada, solicitudVigente, type EstadoOperador } from "./lib/candado-operador";
 
 /** Interruptores en código (el Worker está en el tope de 128 variables; REQ-11356). */
@@ -42,6 +44,8 @@ export interface ViajeCandidato {
   email: string;
   language: string;
   consent: boolean;
+  /** REQ-11416: teléfono del viajero (para el aviso a Mila); opcional. */
+  phone?: string;
   /** REQ-11419: estado de la TripRequest (paid, confirmed…); cancelada o reembolsada no lleva correos. */
   status?: string;
   /** Reserva con el operador (OctoBooking), si la hay. `uuid` = la fila (en Big Bus, el uuid OCTO). */
@@ -72,6 +76,11 @@ export interface TripEmailDeps {
   sentKinds(refs: string[]): Promise<Set<string>>;
   markSent(ref: string, kind: string): Promise<void>;
   send(m: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] }): Promise<unknown>;
+  /**
+   * REQ-11416: aviso a Mila (POST /api/avisos/reserva) junto al correo. Opcional: sin él (AVISOS_MILA_POSTCOMPRA_ON en
+   * false) nada cambia. Nunca debe lanzar; lo que responda Mila no cambia el correo.
+   */
+  avisarMila?(c: CuerpoAvisoMila): Promise<unknown>;
   /** REQ-11418: estado en vivo con el operador (Tangol por su número OX; Big Bus por el uuid OCTO). Sin esto no hay candado. */
   estadoOperador?(v: ViajeCandidato): Promise<EstadoOperador>;
   /** REQ-11418: OctoBooking CONFIRMED → CANCELLED (sin mover dinero ni tocar la solicitud). true si cambió. */
@@ -93,7 +102,7 @@ export function confirmadaConOperador(v: Pick<ViajeCandidato, "reserva">): boole
 
 // REQ-11356 REQ-11359
 export async function runTripEmails(d: TripEmailDeps) {
-  const summary = { checked: 0, sent: 0, failed: 0, skipped: 0, frenados: 0, sinVerificar: 0 };
+  const summary = { checked: 0, sent: 0, failed: 0, skipped: 0, mila: 0, frenados: 0, sinVerificar: 0 };
   if (!d.remindersEnabled && !d.reviewsEnabled) return summary;
   const t = d.now.getTime();
   const cands = await d.listCandidates(dia(t - 4 * 86_400_000), dia(t + 3 * 86_400_000));
@@ -104,12 +113,15 @@ export async function runTripEmails(d: TripEmailDeps) {
     // REQ-11419: solicitud cancelada/reembolsada o reserva cancelada con el operador: ni recordatorio ni reseña.
     if (!solicitudVigente(v.status) || reservaCancelada(v.reserva)) { summary.skipped++; continue; }
     const ctx = await d.contexto(v).catch(() => null);
-    const due = correosDeViaje({
+    const toca = correosDeViaje({
       fecha: v.date, fechaFin: v.endDate, hora: v.time || null, zona: ctx?.zona ?? null,
       duracionMin: ctx?.detalle?.duracionMin ?? null, recordatorios: confirmadaConOperador(v),
-    }, d.now).filter((k) => !sent.has(`${v.ref}|${KIND(k)}`));
+    }, d.now);
+    const due = toca.filter((k) => !sent.has(`${v.ref}|${KIND(k)}`));
     // REQ-11418 (INC-036): antes de un recordatorio, ¿el operador todavía tiene la reserva?
-    if (due.some((k) => k !== "review") && d.remindersEnabled && (await candado(v, d, sent, summary)) === "frenar") continue;
+    // REQ-11416: el aviso a Mila del recordatorio pasa por el mismo candado aunque el correo ya haya salido.
+    const pendMila = d.avisarMila ? toca.filter((k) => !sent.has(`${v.ref}|${kindMila(k)}`)) : [];
+    if ([...due, ...pendMila].some((k) => k !== "review") && d.remindersEnabled && (await candado(v, d, sent, summary)) === "frenar") continue;
     for (const kind of due) {
       if (kind === "review" ? !d.reviewsEnabled || v.consent === false : !d.remindersEnabled) { summary.skipped++; continue; }
       try {
@@ -122,8 +134,38 @@ export async function runTripEmails(d: TripEmailDeps) {
         console.error(`[correos de viaje] ${v.ref} ${kind}:`, (e as Error).message);
       }
     }
+    if (d.avisarMila) summary.mila += await avisarMilaViaje(v, toca, sent, ctx, d);
   }
   return summary;
+}
+
+/**
+ * REQ-11416: el mismo recordatorio, mañana del tour o reseña, ahora también por WhatsApp con Mila. Mismas banderas y
+ * consentimiento que el correo; marca propia `mila_<estado>` puesta ANTES de llamar (un cron repetido no repite folio +
+ * estado). Si Mila no lo manda (enviado:false, fuera de ventana, plantilla sin aprobar), no se reintenta: el correo es el respaldo.
+ */
+// REQ-11416
+async function avisarMilaViaje(v: ViajeCandidato, toca: AutoEmail[], sent: Set<string>, ctx: ContextoViaje | null, d: TripEmailDeps): Promise<number> {
+  let n = 0;
+  for (const kind of toca) {
+    if (kind === "review" ? !d.reviewsEnabled || v.consent === false : !d.remindersEnabled) continue;
+    if (sent.has(`${v.ref}|${kindMila(kind)}`)) continue;
+    const det = ctx?.detalle ?? null;
+    const cuerpo = avisoMilaViaje(kind, {
+      ref: v.ref, telefono: v.phone ?? "", idioma: lang(v.language), nombre: v.firstName, viaje: v.tripTitle, fecha: v.date, hora: v.time || null,
+      puntoEncuentro: recogidaDelVoucher(null, v.hotel, v.optionName, det?.recogida ?? null) ?? det?.puntoEncuentro ?? null,
+    });
+    if (!cuerpo) continue;
+    try {
+      await d.markSent(v.ref, kindMila(kind));
+      sent.add(`${v.ref}|${kindMila(kind)}`);
+      n++;
+      await d.avisarMila!(cuerpo);
+    } catch (e) {
+      console.error(`[aviso a Mila] ${v.ref} ${kind}:`, (e as Error).message);
+    }
+  }
+  return n;
 }
 
 /**

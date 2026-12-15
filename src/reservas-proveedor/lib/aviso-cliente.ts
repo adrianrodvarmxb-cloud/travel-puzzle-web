@@ -9,7 +9,10 @@ import { armarVoucher, type DatosVoucher } from "./voucher";
 import { bloqueAlternativas, type AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 import { filaOperador } from "@/booking/lib/operado-en-destino"; // REQ-10794
 
-export type EstadoAviso = "recibida" | "confirmada" | "rechazada" | "vencida";
+// REQ-11415 (PO 13-12-2026 «Sí, las 4 plantillas»; zoefel-mila REQ-100): después de la compra también recordatorio del día
+// anterior, mañana del tour y reseña. Esos tres no tienen correo aquí: su correo es el del acompañamiento (REQ-11356, REQ-11359).
+export type EstadoPostcompra = "recordatorio" | "dia_tour" | "resena";
+export type EstadoAviso = "recibida" | "confirmada" | "rechazada" | "vencida" | EstadoPostcompra;
 
 export interface DatosAviso {
   estado: EstadoAviso; folio: string; telefono: string; idioma: "es" | "en"; nombre: string; email: string;
@@ -40,6 +43,14 @@ const SLUG = /^[a-z0-9-]{1,80}$/;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const HORA = /^\d{2}:\d{2}$/;
 
+/** REQ-11415: «9:30», «09:30:00» → «09:30» (el formato de Mila); lo demás, undefined. */
+export function horaMila(h: string | null | undefined): string | undefined {
+  const m = /^\s*(\d{1,2}):(\d{2})/.exec(h ?? "");
+  if (!m || +m[1] > 23 || +m[2] > 59) return undefined;
+  const x = `${m[1].padStart(2, "0")}:${m[2]}`;
+  return HORA.test(x) ? x : undefined;
+}
+
 // REQ-11319: sin variable nueva (tope de 128): el origen de MILA_AVISOS_URL (el puente de avisos) + /api/avisos/reserva.
 export function urlAvisosReserva(milaAvisosUrl: string | undefined): string | null {
   try {
@@ -69,12 +80,15 @@ export function cuerpoAvisoMila(a: DatosAviso): CuerpoAvisoMila | null {
   const confirmacion = corta(a.confirmacion, 80);
   if (!telefono || !FOLIO.test(folio) || !viaje) return null;
   if (a.estado === "confirmada" && !confirmacion) return null;
+  // REQ-11415: Mila pide la hora o el punto de encuentro en el recordatorio y en el día del tour (400 sin ellos).
+  if ((a.estado === "recordatorio" || a.estado === "dia_tour") && !horaMila(a.hora) && !corta(a.puntoEncuentro, 200)) return null;
   const c: CuerpoAvisoMila = { negocio: "travel-puzzle", folio, estado: a.estado, telefono, idioma: a.idioma === "en" ? "en" : "es", viaje };
   const nombre = corta(a.nombre, 60);
   if (nombre) c.nombre = nombre;
   if (a.slug && SLUG.test(a.slug)) c.slug = a.slug;
   if (a.fecha && FECHA.test(a.fecha)) c.fecha = a.fecha;
-  if (a.hora && HORA.test(a.hora)) c.hora = a.hora;
+  const hora = horaMila(a.hora); // REQ-11415
+  if (hora) c.hora = hora;
   if (Number.isInteger(a.personas) && a.personas! >= 1 && a.personas! <= 99) c.personas = a.personas!;
   const destino = corta(a.destino, 120);
   if (destino) c.destino = destino;
@@ -172,6 +186,7 @@ const T = {
 export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; subject: string; html: string; text: string } | null {
   const to = (a.email ?? "").trim();
   if (!to.includes("@")) return null;
+  if (a.estado === "recordatorio" || a.estado === "dia_tour" || a.estado === "resena") return null; // REQ-11415
   if ((a.estado === "rechazada" || a.estado === "vencida") && a.liberada) return null;
   const t = T[a.idioma === "en" ? "en" : "es"];
   const n = (a.nombre ?? "").trim().split(/\s+/)[0] ?? "";
