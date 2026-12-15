@@ -17,7 +17,9 @@ import { RECORDATORIOS_VIAJE_ON, type ContextoViaje, type TripEmailDeps, type Vi
 import type { VigilanciaDeps } from "./vigilancia";
 import { avisoMilaPostcompra } from "./aviso-mila";
 import type { AlternativasDeps } from "./alternativas";
-import { estadoOcto, PROVEEDOR_BIGBUS, PROVEEDOR_TANGOL, type EstadoOperador } from "./lib/candado-operador";
+import { PROVEEDOR_TANGOL, type EstadoOperador } from "./lib/candado-operador";
+import { estadoOperadorCon } from "./estado-operador";
+import { consultarEstadoTangol } from "@/tangol/consulta-estado";
 import { conWhatsAppPO } from "@/notifications/whatsapp-po";
 
 type Env = Record<string, string | undefined>;
@@ -122,18 +124,11 @@ async function estadoOperadorFromEnv(e: Env): Promise<(v: ViajeCandidato) => Pro
   const [{ tangolConfig }, { createTangolApi }] = await Promise.all([import("@/tangol/lib/config"), import("@/tangol/api")]);
   const tc = tangolConfig(e);
   const tangol = tc ? createTangolApi({ config: tc, fetch }) : null;
-  return async (v) => {
-    const r = v.reserva;
-    if (r?.provider === PROVEEDOR_TANGOL && tangol && r.supplierReference) {
-      return (await tangol.getBookingDetails({ bookingReference: v.ref, bookingConfirmation: r.supplierReference })).status;
-    }
-    if (r?.provider === PROVEEDOR_BIGBUS && r.uuid) {
-      const { octoApiFromEnv } = await import("@/octo/deps");
-      const octo = octoApiFromEnv();
-      return octo ? estadoOcto((await octo.getBooking(r.uuid)).status) : "unknown";
-    }
-    return "unknown";
-  };
+  // REQ-11453 (INC-036, reincidencia): OX solo primero; la lógica vive en `estadoOperadorCon` (con pruebas).
+  return estadoOperadorCon({
+    tangol,
+    octo: async () => (await import("@/octo/deps")).octoApiFromEnv(),
+  });
 }
 
 const REQ_SELECT = {
@@ -217,7 +212,8 @@ export async function vigilanciaDepsFromEnv(e: Env = process.env as Env): Promis
     },
     // REQ-11419: con el número OX (por folio Tangol responde «unknown» a las reservas reales).
     details: async (ref, confirmacion) => {
-      const d = await api!.getBookingDetails({ bookingReference: ref, ...(confirmacion ? { bookingConfirmation: confirmacion } : {}) });
+      // REQ-11453: OX solo primero, luego OX + folio, luego folio (INC-036, reincidencia).
+      const d = await consultarEstadoTangol((q) => api!.getBookingDetails(q), { ref, ox: confirmacion ?? null });
       return { status: d.status, travelDate: d.travelDate };
     },
     marcarCancelada: (r) => marcarOctoCancelada(r.uuid, PROVEEDOR_TANGOL),

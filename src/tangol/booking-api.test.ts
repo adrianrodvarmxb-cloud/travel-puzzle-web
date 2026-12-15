@@ -86,3 +86,16 @@ describe("REQ-11158: detalle de los 4xx de Tangol en otros formatos (matriz G6 s
     await expect(api.makeBooking(input)).rejects.toThrow(/400.*claves: ErrorCode, Detalle/);
   });
 });
+
+describe("REQ-11452: GetBookingDetails crudo para el diagnóstico (solo lectura)", () => {
+  it("REQ-11452: manda solo lo pedido (OX solo, sin folio), entrega el cuerpo crudo y su interpretación, y no lo guarda", async () => {
+    const f = fetchOk({ Status: "CANCELED", BookingConfirmation: "OX2528" });
+    const onRaw = vi.fn();
+    const api = createTangolApi({ config, fetch: f as unknown as typeof fetch, onRaw });
+    const r = await api.getBookingDetailsCrudo({ bookingConfirmation: "OX2528" });
+    expect(JSON.parse(String(f.mock.calls[0][1]!.body))).toEqual({ op: "getBookingDetails", payload: { bookingConfirmation: "OX2528", languageCode: 0 } });
+    expect(r.crudo).toEqual({ Status: "CANCELED", BookingConfirmation: "OX2528" });
+    expect(r.interpretado).toMatchObject({ status: "canceled", statusCrudo: "CANCELED" });
+    expect(onRaw).not.toHaveBeenCalled();
+  });
+});
