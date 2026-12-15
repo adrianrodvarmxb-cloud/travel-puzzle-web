@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 15 dic 2026, 23:10 UTC (17:10 CDMX): hilo «Cerrar folios abiertos con evidencia» (frente #1293). **CONGELAMIENTO DE FOLIOS hasta el domingo 20-12-2026** (decisión del PO, 15-12 16:33 CDMX, «si hazlo»): no se apartan folios nuevos salvo incidentes en producción; todo el esfuerzo va a cerrar los 411 abiertos (de 1,922 filas) con evidencia verificada. Regla completa en CLAUDE.md, «Congelamiento de folios nuevos». Suite de partida: 7,354/7,354 verdes.
+
 Actualizado: 13 dic 2026, 21:50 UTC (15:50 CDMX): agente (frente #1155). **REQ-11421:** los boletines de proveedores (HubSpot de Destino Colombia, Mailchimp de Eurorutas) ya no cuentan como respuesta: quedan como «boletin» sin cambiar etapa, sin bitácora y sin aviso; el aviso de una respuesta real es «<Proveedor> respondió: …» + «Qué hacer: …» y no sale si no hay nada que hacer. Falta aplicar la limpieza de 13 registros en D1 (`docs/runbook/boletines-proveedores-2026-12-13.md`, con OK del PO).
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

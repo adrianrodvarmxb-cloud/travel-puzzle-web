@@ -62,6 +62,12 @@ Nada llega a producción sin evidencia de que el sitio sigue funcionando. Si un 
 - En este repo: prueba de humo `npx tsx src/scripts/smoke.ts <url>` (páginas en `tests/smoke/pages.json`); requisitos en `docs/requisitos.md`; incidentes en `docs/incidentes/`.
 - Render determinista: un componente de cliente no formatea con `Intl`/`toLocale*` sin idioma fijo ni usa `Date.now()`/`Math.random()` al pintar; lo que dependa del idioma se calcula en el servidor (INC-001).
 
+## Congelamiento de folios nuevos (decisión del PO, 15-12-2026 16:33 CDMX: «si hazlo»; vigente hasta el domingo 20-12-2026)
+- Hasta el 20-12-2026 inclusive, ninguna sesión, agente, constructora ni tarea diaria aparta folios REQ nuevos (`folio.ts apartar`) ni agrega filas nuevas a `docs/requisitos.md`, salvo un incidente en producción (con su `docs/incidentes/INC-###.md`).
+- El esfuerzo va a cerrar los folios abiertos con evidencia verificada (prueba verde corrida en la sesión, humo o corrida citada), con las reglas de CUMPLIDO y la guarda REQ-3530. Frente #1293.
+- Lo que una auditoría o una corrida encuentre en esos días se anota como hallazgo en el folio abierto que lo cubre (o en el issue del frente) y se folia a partir del lunes 21-12-2026.
+- Las tareas que publican contenido (blog, guías, redes) siguen con los folios que ya usan; no abren folios nuevos.
+
 ## Sesiones en paralelo (REQ-1587; obligatorio para toda sesión, agente y trigger)
 Hay varias sesiones trabajando a la vez. Antes de empezar cualquier frente (código, documento, acuerdo o correo), el paso 0:
 1. **Migraciones:** nunca «el último + 1»: `npx tsx src/scripts/folio.ts migracion` da el siguiente número libre (INC-014); el PR falla si se repite.
