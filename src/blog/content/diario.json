@@ -9333,5 +9333,341 @@
         }
       ]
     }
+  },
+  {
+    "slug": "mal-de-altura-en-cusco",
+    "pillar": "peru",
+    "targetTerm": "mal de altura en cusco",
+    "title": "¿Cómo evitar el mal de altura en Cusco si viajas desde México?",
+    "summary": "Cusco está a unos 3,350 metros. Descansa el primer día, toma agua, evita el alcohol y deja las caminatas más altas para después de aclimatarte.",
+    "draft": false,
+    "publishedAt": "2026-12-15",
+    "author": "claudia",
+    "categoria": "viajes",
+    "origen": "agente-diario",
+    "mix": "pago",
+    "tema": {
+      "tipo": "calendario",
+      "clusterId": "PE-04",
+      "fuentes": []
+    },
+    "enBreve": "Cusco está a unos 3,350 metros de altura y casi todos llegan en avión, sin tiempo de aclimatarse, según el [CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html). Lo que más ayuda es descansar el primer día, tomar agua y no beber alcohol, como recomienda el [NHS](https://www.nhs.uk/conditions/altitude-sickness/). Deja las excursiones que suben más para el tercer o cuarto día y, si los síntomas empeoran, baja de altura y busca un médico.",
+    "entrada": "Llegas a Cusco, bajas del avión y a las pocas horas te duele la cabeza: es el mal de altura, también llamado soroche. Aquí te decimos qué lo provoca, cómo bajar el riesgo y qué excursiones hacer primero. Es parte de la guía [Perú y Machu Picchu](/blog/peru); cuando tengas fechas, mira los [viajes a Perú](/destinos/pe).",
+    "sections": [
+      {
+        "h2": "¿A qué altura está Cusco y desde cuántos metros aparece el mal de altura?",
+        "answer": "Cusco está a unos 3,350 metros, y cualquier viajero sin aclimatar que duerma a 2,450 metros o más ya está en riesgo, según el [CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html).",
+        "body": [
+          "El [Servicio Nacional de Salud del Reino Unido (NHS)](https://www.nhs.uk/conditions/altitude-sickness/) ubica el problema por encima de los 2,500 metros. La Ciudad de México está muy por debajo de Cusco, así que llegar en avión es subir de golpe."
+        ]
+      },
+      {
+        "h2": "¿Qué síntomas da el soroche y cuándo aparecen?",
+        "answer": "El síntoma principal es el dolor de cabeza, casi siempre con falta de apetito, mareo, cansancio o náuseas, y suele empezar entre 2 y 12 horas después de llegar, según el [CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html).",
+        "body": [
+          "El [NHS](https://www.nhs.uk/conditions/altitude-sickness/) da un rango de 6 a 10 horas y suma la dificultad para dormir. Si no subes más, los síntomas suelen pasar en 12 a 48 horas ([CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html))."
+        ]
+      },
+      {
+        "h2": "¿Qué hacer el primer día en Cusco para aclimatarte?",
+        "answer": "Si llegas en avión directo a la altura, descansa un día completo antes de subir más, toma suficiente agua y evita el alcohol, como indica el [Servicio Nacional de Salud del Reino Unido (NHS)](https://www.nhs.uk/conditions/altitude-sickness/).",
+        "list": [
+          "No pases de menos de 1,200 a más de 3,500 metros en un solo día si puedes evitarlo ([NHS](https://www.nhs.uk/conditions/altitude-sickness/)).",
+          "Por arriba de 3,000 metros, no duermas más de 500 metros por encima de la noche anterior ([CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html)).",
+          "Otra opción es dormir 1 o 2 noches en un lugar más bajo que el aeropuerto de Cusco antes de quedarte en la ciudad ([CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html))."
+        ]
+      },
+      {
+        "h2": "¿Qué excursiones conviene hacer primero y cuáles dejar para después?",
+        "answer": "Los primeros días van mejor visitas tranquilas como [«City Tour Cusco: Qoricancha y Sacsayhuamán»](/destinos/pe/cusco/city-tour-cusco-qoricancha-y-sacsayhuaman-iwp-pe-t01-009), una visita guiada de 1 día desde USD $16 por persona en servicio compartido, según su ficha.",
+        "body": [
+          "[«Tour Maras y Moray»](/destinos/pe/cusco/tour-maras-y-moray-iwp-pe-t01-013) es una visita guiada de medio día, desde USD $20 por persona en servicio compartido, según la ficha.",
+          "Deja para cuando ya te sientas bien la [«Montaña de 7 Colores Vinicunca»](/destinos/pe/cusco/montana-de-7-colores-vinicunca-iwp-pe-t01-016): la ficha indica que la caminata llega a más de 5,000 metros, con salida de madrugada, desde USD $52 por persona. Con la misma lógica, organiza la [laguna Humantay desde Cusco](/blog/peru/laguna-humantay-desde-cusco)."
+        ]
+      },
+      {
+        "h2": "¿Cuándo hay que bajar de altura o buscar un médico?",
+        "answer": "Si los síntomas no ceden o empeoran después de 1 día, baja entre 300 y 1,000 metros, recomienda el [Servicio Nacional de Salud del Reino Unido (NHS)](https://www.nhs.uk/conditions/altitude-sickness/).",
+        "body": [
+          "Busca ayuda médica de inmediato ante falta de aire en reposo, confusión, problemas de equilibrio, labios o uñas azulados, o mucha somnolencia ([NHS](https://www.nhs.uk/conditions/altitude-sickness/)). Bajar al menos 300 metros alivia el mal de altura, según el [CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html)."
+        ]
+      },
+      {
+        "h2": "¿Conviene llevar medicina para el mal de altura?",
+        "answer": "Habla con tu médico antes del viaje si ya tuviste mal de altura o vas a subir rápido: puede recetarte un medicamento preventivo, explica el [Servicio Nacional de Salud del Reino Unido (NHS)](https://www.nhs.uk/conditions/altitude-sickness/).",
+        "body": [
+          "El [CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html) menciona la acetazolamida, que acelera la aclimatación cuando no se puede subir poco a poco. Tómala solo con receta y con la dosis que te indique tu médico."
+        ]
+      }
+    ],
+    "datos": [
+      {
+        "text": "Cusco está a unos 3,350 metros sobre el nivel del mar.",
+        "source": {
+          "label": "CDC Yellow Book",
+          "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html"
+        },
+        "checkedAt": "2026-12-15"
+      },
+      {
+        "text": "Si llegas en avión directo a la altura, descansa un día antes de subir más.",
+        "source": {
+          "label": "NHS",
+          "url": "https://www.nhs.uk/conditions/altitude-sickness/"
+        },
+        "checkedAt": "2026-12-15"
+      },
+      {
+        "text": "Si los síntomas no ceden o empeoran después de un día, baja entre 300 y 1,000 metros.",
+        "source": {
+          "label": "NHS",
+          "url": "https://www.nhs.uk/conditions/altitude-sickness/"
+        },
+        "checkedAt": "2026-12-15"
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 15 de diciembre de 2026) y del catálogo del sitio. Tipos, duraciones y precios salen de las fichas de cada excursión. Esta entrada no sustituye la consulta con un médico.",
+    "visual": {
+      "kind": "tabla",
+      "caption": "Excursiones desde Cusco según el momento del viaje. Fuente: fichas del catálogo de Travel Puzzle.",
+      "head": [
+        "Excursión",
+        "Tipo",
+        "Duración",
+        "Desde, por persona",
+        "Cuándo hacerla"
+      ],
+      "rows": [
+        [
+          "City Tour Cusco: Qoricancha y Sacsayhuamán",
+          "Visita guiada",
+          "1 día",
+          "USD $16",
+          "Primeros días"
+        ],
+        [
+          "Tour Maras y Moray",
+          "Visita guiada",
+          "Medio día",
+          "USD $20",
+          "Primeros días"
+        ],
+        [
+          "Montaña de 7 Colores Vinicunca",
+          "Excursión de un día",
+          "1 día",
+          "USD $52",
+          "Ya aclimatado"
+        ]
+      ],
+      "source": {
+        "label": "Catálogo de Travel Puzzle en Cusco",
+        "url": "https://travelpuzzle.com.mx/destinos/pe/cusco"
+      }
+    },
+    "faq": [
+      {
+        "q": "¿Puedo tomar alcohol en Cusco?",
+        "a": "Mejor no mientras te aclimatas: el [NHS](https://www.nhs.uk/conditions/altitude-sickness/) recomienda evitar el alcohol al viajar a la altura."
+      },
+      {
+        "q": "¿Cuánto tarda en pasar el mal de altura?",
+        "a": "Si no subes más, suele pasar en 12 a 48 horas según el [CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html), y en 1 a 3 días según el [NHS](https://www.nhs.uk/conditions/altitude-sickness/)."
+      }
+    ],
+    "cta": {
+      "kind": "comercial",
+      "label": "Ver viajes a Perú"
+    },
+    "cover": {
+      "src": "/blog/img/mal-de-altura-en-cusco/portada-cusco",
+      "alt": "Casas de Cusco con techos de teja al pie de un cerro verde",
+      "credit": "Foto: Dulce Panebra / Pexels",
+      "license": {
+        "name": "Pexels License",
+        "url": "https://www.pexels.com/license/"
+      },
+      "origen": {
+        "banco": "pexels",
+        "id": "32162792",
+        "pagina": "https://www.pexels.com/photo/scenic-view-of-historic-cusco-city-peru-32162792/",
+        "autor": "Dulce Panebra"
+      }
+    },
+    "imagenes": [
+      {
+        "formato": "columna",
+        "despues": 0,
+        "pie": "Calles del centro histórico de Cusco.",
+        "fotos": [
+          {
+            "src": "/blog/img/mal-de-altura-en-cusco/calle-empedrada-cusco",
+            "alt": "Calle empedrada del centro de Cusco con edificios coloniales y montañas al fondo",
+            "credit": "Foto: Jimmy Beizaga / Pexels",
+            "license": {
+              "name": "Pexels License",
+              "url": "https://www.pexels.com/license/"
+            },
+            "origen": {
+              "banco": "pexels",
+              "id": "18265363",
+              "pagina": "https://www.pexels.com/photo/old-town-in-cuzco-18265363/",
+              "autor": "Jimmy Beizaga"
+            }
+          }
+        ]
+      },
+      {
+        "formato": "columna",
+        "despues": 3,
+        "pie": "La Montaña de 7 Colores, una excursión para cuando ya estés aclimatado.",
+        "fotos": [
+          {
+            "src": "/blog/img/mal-de-altura-en-cusco/montana-de-colores",
+            "alt": "Franjas de colores de la Montaña de 7 Colores bajo un cielo nublado",
+            "credit": "Foto: Susan Flores / Pexels",
+            "license": {
+              "name": "Pexels License",
+              "url": "https://www.pexels.com/license/"
+            },
+            "origen": {
+              "banco": "pexels",
+              "id": "33633021",
+              "pagina": "https://www.pexels.com/photo/stunning-view-of-rainbow-mountain-peru-33633021/",
+              "autor": "Susan Flores"
+            }
+          }
+        ]
+      }
+    ],
+    "en": {
+      "targetTerm": "altitude sickness in cusco",
+      "title": "How to avoid altitude sickness in Cusco when traveling from Mexico?",
+      "summary": "Cusco sits at about 3,350 meters. Rest on day one, drink water, skip alcohol and save the highest hikes for after you acclimatize.",
+      "enBreve": "Cusco sits at about 3,350 meters, and most visitors fly in with no time to acclimatize, according to the [CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html). What helps most is resting on the first day, drinking water and avoiding alcohol, as the [NHS](https://www.nhs.uk/conditions/altitude-sickness/) recommends. Save the excursions that climb higher for day three or four, and if symptoms get worse, go down and see a doctor.",
+      "entrada": "You land in Cusco and a few hours later your head hurts: that is altitude sickness, locally called soroche. Here is what causes it, how to lower the risk and which excursions to do first. It is part of the [Peru and Machu Picchu](/blog/peru) guide; when you have dates, check the [trips to Peru](/destinos/pe).",
+      "sections": [
+        {
+          "h2": "How high is Cusco and at what altitude does altitude sickness start?",
+          "answer": "Cusco is at about 3,350 meters, and any unacclimatized traveler sleeping at 2,450 meters or higher is already at risk, according to the [CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html).",
+          "body": [
+            "The [UK National Health Service (NHS)](https://www.nhs.uk/conditions/altitude-sickness/) places the problem above 2,500 meters. Mexico City is well below Cusco, so flying in means climbing all at once."
+          ]
+        },
+        {
+          "h2": "What are the symptoms of soroche and when do they appear?",
+          "answer": "The main symptom is a headache, usually with loss of appetite, dizziness, tiredness or nausea, and it tends to start 2 to 12 hours after arrival, according to the [CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html).",
+          "body": [
+            "The [NHS](https://www.nhs.uk/conditions/altitude-sickness/) gives a range of 6 to 10 hours and adds trouble sleeping. If you do not go higher, symptoms usually fade within 12 to 48 hours ([CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html))."
+          ]
+        },
+        {
+          "h2": "What should you do on your first day in Cusco to acclimatize?",
+          "answer": "If you fly straight to high altitude, rest for a full day before going higher, drink enough water and avoid alcohol, as the [UK National Health Service (NHS)](https://www.nhs.uk/conditions/altitude-sickness/) advises.",
+          "list": [
+            "Avoid going from below 1,200 to above 3,500 meters in a single day if you can ([NHS](https://www.nhs.uk/conditions/altitude-sickness/)).",
+            "Above 3,000 meters, do not sleep more than 500 meters higher than the night before ([CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html)).",
+            "Another option is to sleep 1 or 2 nights somewhere lower than Cusco airport before staying in the city ([CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html))."
+          ]
+        },
+        {
+          "h2": "Which excursions should you do first and which should wait?",
+          "answer": "Easy visits work well in the first days, such as [«City Tour Cusco: Qoricancha y Sacsayhuamán»](/destinos/pe/cusco/city-tour-cusco-qoricancha-y-sacsayhuaman-iwp-pe-t01-009), a 1-day guided visit from USD $16 per person on a shared basis, according to its listing.",
+          "body": [
+            "[«Tour Maras y Moray»](/destinos/pe/cusco/tour-maras-y-moray-iwp-pe-t01-013) is a half-day guided visit, from USD $20 per person on a shared basis, according to the listing.",
+            "Save the [«Montaña de 7 Colores Vinicunca»](/destinos/pe/cusco/montana-de-7-colores-vinicunca-iwp-pe-t01-016) for when you feel well: the listing says the hike reaches more than 5,000 meters, with a pre-dawn start, from USD $52 per person. Plan the [Humantay lagoon from Cusco](/blog/peru/laguna-humantay-desde-cusco) the same way."
+          ]
+        },
+        {
+          "h2": "When should you go down or see a doctor?",
+          "answer": "If symptoms do not ease or get worse after 1 day, go down 300 to 1,000 meters, the [UK National Health Service (NHS)](https://www.nhs.uk/conditions/altitude-sickness/) recommends.",
+          "body": [
+            "Get medical help right away if there is shortness of breath at rest, confusion, balance problems, bluish lips or nails, or extreme drowsiness ([NHS](https://www.nhs.uk/conditions/altitude-sickness/)). Going down at least 300 meters relieves altitude sickness, according to the [CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html)."
+          ]
+        },
+        {
+          "h2": "Should you bring medicine for altitude sickness?",
+          "answer": "Talk to your doctor before the trip if you have had altitude sickness before or will climb quickly: they may prescribe a preventive medicine, the [UK National Health Service (NHS)](https://www.nhs.uk/conditions/altitude-sickness/) explains.",
+          "body": [
+            "The [CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html) mentions acetazolamide, which speeds up acclimatization when a gradual ascent is not possible. Take it only with a prescription and at the dose your doctor gives you."
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "Cusco sits at about 3,350 meters above sea level."
+        },
+        {
+          "text": "If you fly straight to high altitude, rest for a day before going higher."
+        },
+        {
+          "text": "If symptoms do not ease or get worse after a day, go down 300 to 1,000 meters."
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with AI assistance, based on the linked public sources (checked on December 15, 2026) and the site catalog. Types, durations and prices come from each excursion's listing. This post does not replace advice from a doctor.",
+      "visual": {
+        "caption": "Excursions from Cusco by stage of the trip. Source: Travel Puzzle catalog listings.",
+        "head": [
+          "Excursion",
+          "Type",
+          "Duration",
+          "From, per person",
+          "When to do it"
+        ],
+        "rows": [
+          [
+            "City Tour Cusco: Qoricancha y Sacsayhuamán",
+            "Guided visit",
+            "1 day",
+            "USD $16",
+            "First days"
+          ],
+          [
+            "Tour Maras y Moray",
+            "Guided visit",
+            "Half day",
+            "USD $20",
+            "First days"
+          ],
+          [
+            "Montaña de 7 Colores Vinicunca",
+            "Day trip",
+            "1 day",
+            "USD $52",
+            "Once acclimatized"
+          ]
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can I drink alcohol in Cusco?",
+          "a": "Better not while you acclimatize: the [NHS](https://www.nhs.uk/conditions/altitude-sickness/) advises avoiding alcohol when traveling to high altitude."
+        },
+        {
+          "q": "How long does altitude sickness last?",
+          "a": "If you do not go higher, it usually passes in 12 to 48 hours according to the [CDC Yellow Book](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html), and in 1 to 3 days according to the [NHS](https://www.nhs.uk/conditions/altitude-sickness/)."
+        }
+      ],
+      "cta": {
+        "label": "See trips to Peru"
+      },
+      "cover": {
+        "alt": "Houses of Cusco with tiled roofs at the foot of a green hill"
+      },
+      "imagenes": [
+        {
+          "pie": "Streets of Cusco's historic center.",
+          "alts": [
+            "Cobbled street in central Cusco with colonial buildings and mountains behind"
+          ]
+        },
+        {
+          "pie": "Rainbow Mountain, an excursion for once you are acclimatized.",
+          "alts": [
+            "Colorful stripes of Rainbow Mountain under a cloudy sky"
+          ]
+        }
+      ]
+    }
   }
 ]
