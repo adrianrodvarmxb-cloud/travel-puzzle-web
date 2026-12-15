@@ -137,6 +137,25 @@ const HEADINGS: Record<PracticalHeading, Record<FichaLang, string>> = {
   zonaNota: { es: "el punto exacto se confirma al reservar.", en: "the exact point is confirmed when you book.", pt: "o ponto exato é confirmado na reserva.", fr: "le point exact est confirmé à la réservation.", de: "der genaue Ort wird bei der Buchung bestätigt.", it: "il punto esatto viene confermato alla prenotazione." },
 };
 
+/** REQ-10908: la línea de recogida (la de la plantilla vieja, `hotel` de `tripCopy`, en español e inglés). */
+const PICKUP: Record<FichaLang, string> = {
+  es: "También te recogemos en tu hotel.",
+  en: "Hotel pickup also available.",
+  pt: "Também buscamos você no seu hotel.",
+  fr: "Prise en charge possible à votre hôtel.",
+  de: "Abholung vom Hotel ebenfalls möglich.",
+  it: "Disponibile anche il ritiro in hotel.",
+};
+
+/**
+ * Bloque 11: «También te recogemos en tu hotel» solo si el proveedor dice que recoge (`true`); `false`, null o sin dato,
+ * null y no sale nada (nunca se adivina). Regla de dominio para todos los proveedores (REQ-10709).
+ */
+// REQ-10908
+export function pickupLine(hotelPickup: boolean | null | undefined, lang: FichaLang): string | null {
+  return hotelPickup === true ? PICKUP[lang] ?? PICKUP.es : null;
+}
+
 /** Textos de los bloques 10–12 en el idioma del sitio. */
 // REQ-10828 REQ-10829 REQ-10830
 export const practicalText = (key: PracticalHeading, lang: FichaLang): string => HEADINGS[key][lang] ?? HEADINGS[key].es;
