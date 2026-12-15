@@ -79,3 +79,40 @@ describe("REQ-3450: idiomas de las páginas del blog", () => {
     expect(blogLabels("en").pillarTitle("Traveling to Peru from Mexico")).toBe("Traveling to Peru from Mexico: guide");
   });
 });
+
+import { localeAlternates } from "@/i18n/lib/alternates";
+import { inScope, localeRouting, localizePath } from "@/i18n/lib/path";
+import { postPath } from "./registry";
+import { validateDailyEntry, type DiarioCtx } from "./diario";
+import { sampleDaily } from "./fixtures";
+describe("REQ-3338: blog en inglés (gate B2, folio padre de REQ-3449, 3450, 3451 y 3452)", () => {
+  it("REQ-3338: una entrada con `en` existe en /en/blog con hreflang es/en y el validador del blog diario rechaza una entrada nueva sin `en`", () => {
+    const site = "https://travelpuzzle.com.mx";
+    const p = post({ en });
+    const ruta = postPath(p);
+    expect(ruta).toBe("/blog/europa/prueba");
+    // La ruta en inglés existe: /en/blog/… se reescribe a la misma página en inglés.
+    expect(inScope(ruta)).toBe(true);
+    expect(localizePath(ruta, "en")).toBe("/en/blog/europa/prueba");
+    expect(localeRouting("/en/blog/europa/prueba", new URLSearchParams(), true)).toEqual({ type: "rewrite", lang: "en", path: ruta });
+    expect(localizePost(p, "en")?.title).toBe("Title");
+    // Metadatos de la página con los idiomas de la entrada (lo que usa src/app/blog/[pilar]/[slug]/page.tsx).
+    const a = localeAlternates({ siteUrl: site, path: ruta, lang: "en", langs: postLangs(p) });
+    expect(a).toEqual({
+      canonical: `${site}/en/blog/europa/prueba`, index: true,
+      languages: { es: `${site}/blog/europa/prueba`, en: `${site}/en/blog/europa/prueba`, "x-default": `${site}/blog/europa/prueba` },
+    });
+    // Sin versión en inglés no hay hreflang en inglés ni página indexable en inglés.
+    const soloEs = post();
+    expect(localizePost(soloEs, "en")).toBeNull();
+    expect(localeAlternates({ siteUrl: site, path: ruta, lang: "es", langs: postLangs(soloEs) }).languages).toEqual({ es: `${site}/blog/europa/prueba`, "x-default": `${site}/blog/europa/prueba` });
+    expect(localeAlternates({ siteUrl: site, path: ruta, lang: "en", langs: postLangs(soloEs) }).index).toBe(false);
+    // El validador del blog diario acepta la entrada de ejemplo con `en` y rechaza la misma sin `en`.
+    const ctx: DiarioCtx = { today: "2026-11-07", existing: [], knownPaths: new Set(["/tours", "/destinos/fr/paris", "/destinos/fr/paris/paseo-de-prueba"]), primeraPieza: true, b1FreeTours: false,
+      calendar: [{ id: "T-01", pillar: "europa", mix: "pago", term: "termino diario de prueba", catalog: "/tours" }] };
+    const conEn = validateDailyEntry(sampleDaily(), ctx);
+    expect(conEn.ok ? [] : conEn.problems).toEqual([]);
+    const sinEn = validateDailyEntry(sampleDaily({ en: undefined }), ctx);
+    expect(sinEn.ok ? [] : sinEn.problems).toContain("falta la versión en inglés (en)");
+  });
+});
