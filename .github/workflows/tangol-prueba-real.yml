@@ -7,9 +7,9 @@ on:
       # REQ-11452 (INC-036): «consultar» = SOLO GetBookingDetails (lectura) con solo OX, OX + referencia y solo referencia;
       # imprime la respuesta cruda sin datos personales. No reserva, no cancela, no toca D1 y no pide confirmar=SI.
       accion:
-        description: "reservar (reserva real y cancelación, o cancelar una referencia) · consultar (SOLO GetBookingDetails, lectura: pon referencia y/o confirmacion)"
+        description: "reservar (reserva real y cancelación, o cancelar una referencia) · consultar (SOLO GetBookingDetails, lectura: pon referencia y/o confirmacion) · marcar-cancelada (REQ-11455: SOLO la base del sitio, sin llamar a Tangol; pon referencia y confirmacion y confirmar=SI)"
         type: choice
-        options: [reservar, consultar]
+        options: [reservar, consultar, marcar-cancelada]
         default: reservar
       tour:
         description: ID de Tangol del tour (externalId). Por omisión, el walking tour del Cementerio de la Recoleta (USD 15).
@@ -79,8 +79,20 @@ jobs:
           [[ -n "$REFERENCIA$CONFIRMACION" ]] || { echo "::error::pon referencia y/o confirmacion"; exit 1; }
           npx tsx src/scripts/tangol-prueba-real.ts 0 0 | tee tmp-consulta.txt
           { echo "### GetBookingDetails (solo lectura, REQ-11452)"; echo '```'; cat tmp-consulta.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      # REQ-11455 (INC-036): la cancelación ya consta con Tangol y su consulta falla (500): solo se arma el SQL de la base.
+      - name: Marcar cancelada sin llamar a Tangol
+        if: inputs.accion == 'marcar-cancelada'
+        env:
+          REFERENCIA: ${{ inputs.referencia }}
+          CONFIRMACION: ${{ inputs.confirmacion }}
+          CONFIRMAR: ${{ inputs.confirmar }}
+        run: |
+          [[ "$REFERENCIA" =~ ^[A-Z0-9-]{4,40}$ ]] || { echo "::error::pon una referencia válida"; exit 1; }
+          [[ "$CONFIRMACION" =~ ^[A-Z0-9]{3,20}$ ]] || { echo "::error::pon la confirmación OX de Tangol"; exit 1; }
+          [[ "$CONFIRMAR" == "SI" ]] || { echo "::error::Escribe SI en confirmar para escribir en la base."; exit 1; }
+          npx tsx src/scripts/tangol-marcar-cancelada.ts
       - name: Reserva real y cancelación
-        if: inputs.accion != 'consultar'
+        if: inputs.accion == 'reservar'
         env:
           GATEWAY_URL: ${{ steps.pasarela.outputs.url }}
           GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
@@ -101,7 +113,7 @@ jobs:
       # REQ-11417 (INC-036): si se canceló en Tangol una reserva que también vive en el sitio (OctoBooking), queda CANCELLED
       # en la base, como la cancelación del sitio (REQ-11343). Solo el estado de la reserva: no toca la solicitud ni el dinero.
       - name: Dejar la reserva CANCELLED en la base del sitio
-        if: success() && inputs.accion != 'consultar' && inputs.referencia != ''
+        if: success() && inputs.accion != 'consultar' && inputs.referencia != '' # REQ-11455: también marcar-cancelada
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }} # solo este paso; el script de Tangol no lo ve
           CLOUDFLARE_ACCOUNT_ID: 8f59d128de3553d7b9b929aaa9be920f
