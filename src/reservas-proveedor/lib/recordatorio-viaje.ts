@@ -6,6 +6,7 @@ import { esc, renderShell, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import type { DatoReserva } from "./config";
 import type { Emergencia } from "./voucher";
+import { contactosHtml, contactosTexto, contactosVoucher, filaOperador } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 
 export const DIAS_RECORDATORIO = [30, 7, 2] as const;
 const DIA = 86_400_000;
@@ -26,6 +27,8 @@ export function recordatorioDebido(fecha: string, ahora: Date, enviados: readonl
 export interface DatosRecordatorio {
   idioma: "es" | "en"; email: string; nombre: string; folio: string; viaje: string; fecha: string; hora?: string | null; punto?: string | null;
   confirmacion?: string | null; dias: number; datos: readonly DatoReserva[]; visa?: string | null; emergencia: Emergencia | null;
+  /** REQ-11191 · REQ-11133: nombre del operador (opcional) y WhatsApp del sitio para los contactos. */
+  operador?: string | null; whatsapp?: string | null;
 }
 
 const T = {
@@ -59,7 +62,12 @@ export function correoRecordatorioViaje(d: DatosRecordatorio, logoUrl: string): 
   if (d.hora) filas.push([t.hora, d.hora]);
   if (d.punto) filas.push([t.punto, d.punto]);
   if (d.confirmacion) filas.push([t.numero, d.confirmacion]);
-  if (d.emergencia) filas.push([t.emergencia, d.emergencia.telefono]);
+  filas.push(...filaOperador(d.operador, d.idioma)); // REQ-11133
+  // REQ-11191: el teléfono de emergencias del operador va en «El día del tour», después de los contactos de Travel Puzzle.
+  const contactos = contactosVoucher({
+    lang: d.idioma, whatsapp: d.whatsapp, operador: d.operador, puntoEncuentro: d.punto ?? null,
+    telefonoOperador: d.emergencia ? { telefono: d.emergencia.telefono, whatsapp: null } : null,
+  });
   const lista = [
     ...(d.datos.includes("pasaporte") ? [t.pasaporte] : []),
     ...(d.visa?.trim() ? [t.visa(d.visa.trim().replace(/\s+/g, " ").slice(0, 600))] : []),
@@ -75,8 +83,9 @@ export function correoRecordatorioViaje(d: DatosRecordatorio, logoUrl: string): 
     .map(([k, v]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:170px">${esc(k)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(v)}</td></tr>`).join("")}</table>
 ${lista.length ? `<ul style="margin:14px 0 0;padding-left:18px">${lista.map((x) => `<li style="font-size:14px;line-height:1.5;color:${N9};margin-bottom:6px">${esc(x)}</li>`).join("")}</ul>` : ""}
 <p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(t.dudas)}</p>
+${contactosHtml(contactos)}
 </td></tr>`;
   const html = renderShell({ lang: d.idioma, subject, preheader: lead, logoUrl, labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: d.idioma === "en" ? "We build your trip" : "Te armamos tu viaje" }, body });
-  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...lista.map((x) => `- ${x}`), "", t.dudas].join("\n");
+  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...lista.map((x) => `- ${x}`), "", t.dudas, "", ...contactosTexto(contactos)].join("\n");
   return { to, subject, html, text };
 }

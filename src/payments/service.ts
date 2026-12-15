@@ -12,7 +12,9 @@ const datosEmpresa = (t: string) => t.split("\n")[0].trim();
 export interface PayRequest { id: string; ref: string; tripTitle: string; email: string; firstName: string; language: string;
   date?: string | null; adults?: number; children?: number; infants?: number; // REQ-3523: para la constancia
   /** REQ-11331: notas de impuestos de la ficha (taxNotes), para la confirmación al cliente; opcionales. */
-  avisos?: string[] }
+  avisos?: string[];
+  /** REQ-10794: operador en destino de la reserva, si consta; sale «Servicio operado en destino por: X» en el comprobante. */
+  operador?: string | null }
 type Mail = { to: string; subject: string; html: string; text: string };
 
 export interface PaymentRow {
@@ -114,9 +116,17 @@ export interface WebhookDeps {
   avisoPOHeld?(held: { requestId: string; amountCentavos: number; heldAt: Date }): Promise<unknown>;
   /** REQ-11383: «te confirmamos antes del …» para el correo de la retención (tras afterHeld). Sin él o si falla, el texto de siempre. */
   plazoRetencion?(ref: string, heldAt: Date): Promise<string | null>;
+  /**
+   * REQ-11425 (REQ-10613): registra un reembolso total avisado por Stripe: el pago pasa de «paid» a «refunded» solo si no lo
+   * estaba. Busca por `paymentId` o, sin él, por la intención de pago. Devuelve el pago si cambió; null si ya estaba o no es
+   * del sitio. Solo registra: no mueve dinero, no cambia la solicitud ni manda correos. Sin él, el aviso se ignora.
+   */
+  markRefundedByStripe?(ref: { paymentId: string | null; paymentIntent: string }): Promise<{ id: string; requestId: string } | null>;
+  /** REQ-11425 (REQ-10613): igual, para la retención cancelada en Stripe: de «held» a «released». */
+  markReleasedByStripe?(ref: { paymentId: string | null; paymentIntent: string }): Promise<{ id: string; requestId: string } | null>;
 }
 
-export type WebhookResult = "disabled" | "invalid" | "ignored" | "paid" | "held" | "duplicate" | "expired";
+export type WebhookResult = "disabled" | "invalid" | "ignored" | "paid" | "held" | "duplicate" | "expired" | "refunded" | "refund_partial" | "released";
 
 // REQ-117, REQ-118
 export async function handleStripeWebhook(payload: string, signature: string | null, d: WebhookDeps): Promise<WebhookResult> {
@@ -125,6 +135,26 @@ export async function handleStripeWebhook(payload: string, signature: string | n
   let event: unknown;
   try { event = JSON.parse(payload); } catch { return "ignored"; }
   const ev = parsePaymentEvent(event);
+  // REQ-11425 (REQ-10613): reembolsos y liberaciones avisados por Stripe. Solo se registran en el pago; si guardar falla,
+  // el error sube y Stripe reintenta. El reembolso parcial deja el pago «cobrado» (lo lleva la liquidación del reembolso).
+  if (ev.type === "refunded") {
+    if (!d.markRefundedByStripe) return "ignored";
+    if (!ev.full) {
+      console.log(`[pagos] reembolso parcial en Stripe ${ev.paymentIntent}: ${ev.refundedCentavos}/${ev.amountCentavos} centavos`);
+      return "refund_partial";
+    }
+    const r = await d.markRefundedByStripe({ paymentId: ev.paymentId, paymentIntent: ev.paymentIntent });
+    if (!r) return "duplicate";
+    console.log(`[pagos] reembolso registrado por aviso de Stripe: pago ${r.id} (solicitud ${r.requestId})`);
+    return "refunded";
+  }
+  if (ev.type === "released") {
+    if (!d.markReleasedByStripe) return "ignored";
+    const r = await d.markReleasedByStripe({ paymentId: ev.paymentId, paymentIntent: ev.paymentIntent });
+    if (!r) return "duplicate";
+    console.log(`[pagos] liberación registrada por aviso de Stripe (${ev.reason ?? "sin motivo"}): pago ${r.id} (solicitud ${r.requestId})`);
+    return "released";
+  }
   if (ev.type === "expired") {
     await d.markExpired(ev.paymentId);
     // REQ-3419
@@ -139,7 +169,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     await d.setRequestStatus(heldNow.requestId, "held");
     const hreq = await d.findRequest(heldNow.requestId);
     if (hreq) {
-      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, logoUrl: d.logoUrl, avisos: hreq.avisos /* REQ-11331 */ };
+      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, logoUrl: d.logoUrl, avisos: hreq.avisos /* REQ-11331 */, operador: hreq.operador ?? null /* REQ-10794 */ };
       // REQ-10566; REQ-11336: la reserva en línea va PRIMERO. Si Tangol confirmó y se cobró, el voucher (REQ-11325) es el único
       // correo al cliente (como los referentes): no sale el «retuvimos tu tarjeta». REQ-11340: si la reserva en línea tomó la
       // solicitud, tampoco el aviso «pídela al proveedor» (REQ-11252); el equipo recibe su aviso de siempre.
@@ -170,7 +200,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     // REQ-3523 (REQ-3388): constancia de contratación con los datos vigentes de la agencia (términos publicados).
     const personas = [req.adults && `${req.adults} adulto${req.adults === 1 ? "" : "s"}`, req.children && `${req.children} niño${req.children === 1 ? "" : "s"}`, req.infants && `${req.infants} infante${req.infants === 1 ? "" : "s"}`].filter(Boolean).join(", ");
     const info = { ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: changed.kind, centavos: changed.amountCentavos, logoUrl: d.logoUrl,
-      fecha: req.date ?? null, personas: personas || undefined, empresa: datosEmpresa(TERMINOS), siteUrl: d.siteUrl, avisos: req.avisos /* REQ-11331 */ };
+      fecha: req.date ?? null, personas: personas || undefined, empresa: datosEmpresa(TERMINOS), siteUrl: d.siteUrl, avisos: req.avisos /* REQ-11331 */, operador: req.operador ?? null /* REQ-10794 */ };
     if (!handled) await d.sendCustomer({ to: req.email, ...buildPaidCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo pagado ${req.ref}:`, (e as Error).message));
     await d.sendTeam(buildPaidTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo ${req.ref}:`, (e as Error).message));
   }

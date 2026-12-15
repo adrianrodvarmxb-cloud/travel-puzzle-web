@@ -37,6 +37,8 @@ function setup(over: Partial<PurchaseDeps> = {}) {
       : null;
   };
   const d: PurchaseDeps = {
+    // REQ-11438: la mecánica de la compra se prueba como si Big Bus tuviera convenio firmado; el candado real va en publicacion.test.ts.
+    permiteCobrar: () => true,
     now: new Date("2026-11-12T10:00:00Z"), siteUrl: "https://travelpuzzle.test", logoUrl: "https://travelpuzzle.test/logo.png", cushionPct: 3,
     api, stripeEnabled: true,
     newUuid: () => "uuid-1", newId: (p) => `${p}_${++n}`, newRef: () => "SOL-20261112-AB12",
@@ -105,6 +107,13 @@ describe("iniciar la compra directa", () => {
 });
 
 describe("después del pago", () => {
+  it("REQ-10794: el boleto nombra al operador («Servicio operado en destino por: Big Bus Tours») cuando se le da", async () => {
+    const { d, customer, requests } = setup({ operador: "Big Bus Tours" });
+    await startPurchase(input, d);
+    expect(await onPurchasePaid([...requests.keys()][0], d)).toBe("confirmed");
+    expect(customer[0].text).toContain("Servicio operado en destino por: Big Bus Tours");
+  });
+
   it("REQ-3419: confirma en Big Bus y manda el boleto con la referencia", async () => {
     const { d, api, bookings, customer, requests } = setup();
     await startPurchase(input, d);
@@ -269,5 +278,27 @@ describe("REQ-11415: aviso «confirmada» a Mila en la compra de Big Bus", () =>
     const u = setup({ avisarMila: vi.fn(async () => { throw new Error("Mila"); }) });
     await startPurchase(input, u.d);
     expect(await onPurchasePaid([...u.requests.keys()][0], u.d)).toBe("confirmed");
+  });
+});
+
+describe("REQ-11410: Big Bus con un menor pide la confirmación del padre, madre o tutor", () => {
+  const conNino = purchaseInputSchema.parse({ ...input, units: [{ id: "unit-adult", quantity: 1 }, { id: "unit-child", quantity: 1 }] });
+  it("REQ-11410: sin la casilla, no aparta ni guarda nada", async () => {
+    const { d, api, requests } = setup();
+    expect(await startPurchase(conNino, d)).toEqual({ ok: false, code: "guardian" });
+    expect(api.reserve).not.toHaveBeenCalled();
+    expect(requests.size).toBe(0);
+  });
+  it("REQ-11410: con la casilla, la solicitud guarda la confirmación con canal «bigbus»", async () => {
+    const { d, requests } = setup();
+    const r = await startPurchase({ ...conNino, guardian: true }, d);
+    expect(r.ok).toBe(true);
+    const row = [...requests.values()][0];
+    expect(row.minorGuardian).toMatchObject({ channel: "bigbus", confirmed: true, at: "2026-11-12T10:00:00.000Z" });
+  });
+  it("REQ-11410: solo adultos no lo pide ni guarda la columna", async () => {
+    const { d, requests } = setup();
+    expect((await startPurchase(input, d)).ok).toBe(true);
+    expect("minorGuardian" in [...requests.values()][0]).toBe(false);
   });
 });

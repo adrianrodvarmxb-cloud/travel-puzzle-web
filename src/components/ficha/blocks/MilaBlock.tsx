@@ -11,7 +11,7 @@ export function MilaBlock({ view }: { view: MilaBlockView | null }) {
         <section data-bloque="mila" className="mb-8 rounded-xl border border-[#008DFF]/40 bg-[#008DFF]/10 p-5">
             <h2 className="mb-2 font-display text-xl font-bold text-white">{view.heading}</h2>
             <p className="mb-4 text-[#E3E9F7]">{view.body}</p>
-            <a href={view.href} target="_blank" rel="noopener noreferrer" data-mila className="inline-flex rounded-xl bg-[#008DFF] px-5 py-3 font-semibold text-white hover:bg-[#0077d9]">
+            <a href={view.href} target="_blank" rel="noopener noreferrer" data-mila className="inline-flex rounded-xl bg-tp-cta px-5 py-3 font-semibold text-white hover:bg-tp-cta-hover">
                 {view.cta}
             </a>
         </section>
