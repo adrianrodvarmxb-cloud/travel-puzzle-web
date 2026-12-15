@@ -258,6 +258,29 @@ describe("REQ-11369: la cancelación registra la devolución pedida al proveedor
   });
 });
 
+describe("REQ-11415: aviso «confirmada» a Mila en la compra de Big Bus", () => {
+  it("REQ-11415: al confirmar, Mila recibe folio del sitio, número de Big Bus, teléfono y cobrado; el boleto sale igual", async () => {
+    const avisarMila = vi.fn(async (_c: object) => ({ enviado: true }));
+    const { d, requests, customer } = setup({ avisarMila });
+    await startPurchase(input, d);
+    expect(await onPurchasePaid([...requests.keys()][0], d)).toBe("confirmed");
+    expect(customer).toHaveLength(1);
+    expect(avisarMila).toHaveBeenCalledTimes(1);
+    expect(avisarMila.mock.calls[0][0]).toMatchObject({ negocio: "travel-puzzle", estado: "confirmada", folio: "SOL-20261112-AB12", confirmacion: "BB-K3RM568F", telefono: "5512345678", fecha: "2026-12-01", cobrado: true });
+  });
+  it("REQ-11415: si Big Bus no confirma no se avisa «confirmada»; si Mila falla, la compra queda confirmada", async () => {
+    const a = vi.fn(async () => ({}));
+    const s = setup({ avisarMila: a });
+    s.api.confirm.mockRejectedValueOnce(new Error("500"));
+    await startPurchase(input, s.d);
+    expect(await onPurchasePaid([...s.requests.keys()][0], s.d)).toBe("needs_attention");
+    expect(a).not.toHaveBeenCalled();
+    const u = setup({ avisarMila: vi.fn(async () => { throw new Error("Mila"); }) });
+    await startPurchase(input, u.d);
+    expect(await onPurchasePaid([...u.requests.keys()][0], u.d)).toBe("confirmed");
+  });
+});
+
 describe("REQ-11410: Big Bus con un menor pide la confirmación del padre, madre o tutor", () => {
   const conNino = purchaseInputSchema.parse({ ...input, units: [{ id: "unit-adult", quantity: 1 }, { id: "unit-child", quantity: 1 }] });
   it("REQ-11410: sin la casilla, no aparta ni guarda nada", async () => {

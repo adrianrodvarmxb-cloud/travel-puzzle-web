@@ -13,6 +13,8 @@ import type { SettleInput, SettleResult } from "../payments/settle";
 import type { DetalleTour } from "@/acompanamiento/lib/detalle";
 import { calendarioDeViaje } from "@/acompanamiento/lib/calendario";
 import { TERMINOS } from "@/legal/lib/terminos";
+import { avisoMilaCompra } from "@/acompanamiento/lib/aviso-mila";
+import type { CuerpoAvisoMila } from "@/reservas-proveedor/lib/aviso-cliente";
 
 /** REQ-11325: lo que el voucher toma de `TripRequest` además de lo de la reserva; opcional para no romper el cableado viejo. */
 type RequestVoucherExtras = Partial<Pick<VoucherRequest, "tripTitle" | "firstName" | "time">> & { tripId?: string; lastName?: string };
@@ -63,6 +65,8 @@ export interface TangolReserveOptions {
   contextoVoucher?(p: { tripId: string; optionId: string | null; lang: "es" | "en" }): Promise<{ detalle: DetalleTour | null; zona: string | null }>;
   /** REQ-11358: organizador del .ics (EMAIL_FROM). */
   organizerEmail?: string;
+  /** REQ-11415: aviso «confirmada» a Mila (WhatsApp) junto al voucher; opcional (AVISOS_MILA_POSTCOMPRA_ON). Nunca debe lanzar. */
+  avisarMila?(c: CuerpoAvisoMila): Promise<unknown>;
 }
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -89,7 +93,7 @@ export async function conDatosDeTarifas(input: MakeBookingInput, api: Pick<Tango
 
 // REQ-10566
 export function createTangolReserveDeps(o: TangolReserveOptions): ReserveDeps {
-  const loaded = new Map<string, { input: MakeBookingInput; requestId: string; paymentId: string; request: VoucherRequest & { email: string }; tarifa: TarifaReservada | null; tripId: string | null; optionId: string | null; lastName: string }>();
+  const loaded = new Map<string, { input: MakeBookingInput; requestId: string; paymentId: string; request: VoucherRequest & { email: string }; tarifa: TarifaReservada | null; tripId: string | null; optionId: string | null; lastName: string; phone: string }>();
   const now = o.now ?? (() => new Date());
   return {
     enabled: o.enabled,
@@ -103,7 +107,7 @@ export function createTangolReserveDeps(o: TangolReserveOptions): ReserveDeps {
       if (!paymentId) return null;
       // REQ-11325: lo que el voucher toma de la solicitud (sin otra lectura de base).
       const request = { ref: r.ref, tripTitle: r.tripTitle ?? "", optionName: r.optionName, date: r.date, time: r.time ?? "", hotel: r.hotel, language: r.language, firstName: r.firstName ?? "", adults: r.adults, children: r.children, infants: r.infants, email: r.email };
-      loaded.set(ref, { input, requestId: r.id, paymentId, request, tarifa: null, tripId: r.tripId ?? null, optionId: r.optionId ?? null, lastName: r.lastName ?? "" });
+      loaded.set(ref, { input, requestId: r.id, paymentId, request, tarifa: null, tripId: r.tripId ?? null, optionId: r.optionId ?? null, lastName: r.lastName ?? "", phone: r.phone ?? "" });
       return input;
     },
     async claim(ref) {
@@ -150,6 +154,11 @@ export function createTangolReserveDeps(o: TangolReserveOptions): ReserveDeps {
             });
             const v = voucherTangol({ ...base, ...(cal.enlaces ? { calendario: cal.enlaces } : {}) });
             await o.sendCustomer!({ to: email, ...v, ...(cal.adjunto ? { attachments: [cal.adjunto] } : {}) });
+            // REQ-11415: el mismo «¡Confirmado!» por WhatsApp con Mila (folio del sitio, número de Tangol, hora y punto).
+            const cuerpo = o.avisarMila ? avisoMilaCompra({ ref: base.ref, telefono: l.phone, idioma: lang, nombre: request.firstName, viaje: base.tourTitle, fecha: base.date,
+              hora: base.time, personas: request.adults + request.children + request.infants, confirmacion: c.bookingConfirmation,
+              puntoEncuentro: base.pickUpLocation ?? ctx?.detalle?.puntoEncuentro ?? null }) : null;
+            if (cuerpo) await o.avisarMila!(cuerpo).catch((e) => console.error(`[tangol-reserva] aviso a Mila ${c.ref}:`, (e as Error).message));
           },
         }
       : {}),
@@ -163,8 +172,9 @@ interface D1Exec {
 /** Cableado real (solo lo llama el webhook con `TANGOL_RESERVA_AUTO_ENABLED` = "true"). */
 // REQ-10566
 export async function tangolReserveDepsFromEnv(env: Record<string, string | undefined>): Promise<ReserveDeps> {
-  const [{ getD1, getPrisma }, { createTangolApi }, { tangolConfig }, { settleHold }, { settleDeps }, { isTangolReserveOn }] = await Promise.all([
+  const [{ getD1, getPrisma }, { createTangolApi }, { tangolConfig }, { settleHold }, { settleDeps }, { isTangolReserveOn }, { avisoMilaPostcompra }] = await Promise.all([
     import("@/lib/prisma"), import("./api"), import("./lib/config"), import("../payments/settle"), import("../payments/deps"), import("./lib/reserve-flag"),
+    import("@/acompanamiento/aviso-mila"), // REQ-11415
   ]);
   const config = tangolConfig(env);
   const sd = settleDeps();
@@ -210,6 +220,7 @@ export async function tangolReserveDepsFromEnv(env: Record<string, string | unde
     // REQ-11357 · REQ-11358
     contextoVoucher: async (p) => (await import("@/acompanamiento/deps")).contextoDeSolicitud(p.tripId, p.optionId, p.lang),
     ...(organizador ? { organizerEmail: organizador } : {}),
+    ...(avisoMilaPostcompra(env) ? { avisarMila: avisoMilaPostcompra(env)! } : {}), // REQ-11415 (apagado en código)
   });
 }
 
