@@ -4,6 +4,9 @@ Actualizado: 16 dic 2026, 00:20 UTC (15-12, 18:20 CDMX): hilo «Cerrar folios ab
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-062 | Header con logo animado en todas las páginas públicas | NUEVO | `src/layout/` | `src/layout/site-header.test.ts` | CUMPLIDO |
+| REQ-11060 | Logo animado ligero (≤ 40 KB) | NUEVO | `src/perf/lib/logo.ts` | `src/perf/lib/logo.test.ts` | CUMPLIDO |
+| REQ-068 | Menú en celular con las secciones del inicio | NUEVO | `src/home/lib/sections.ts`, `src/tours/lib/menu.ts` | `src/home/lib/sections.test.ts` | CUMPLIDO |
 | REQ-10669 | Taxonomía guardada en la base y la página la lee | NUEVO | `src/taxonomy/lib/stored.ts`, `store-pass.ts`, `stored-read.ts` | `src/taxonomy/lib/stored.test.ts` | CUMPLIDO |
 | REQ-10676 | La página lee solo lo guardado; recálculo al publicar reglas | NUEVO | `src/taxonomy/stored-read.ts` | `src/taxonomy/lib/stored.test.ts` | CUMPLIDO |
 | REQ-1393 | Guardar el skill acuerdo-intermediacion-proveedor | NUEVO | — (skill instalado) | — | CUMPLIDO |
