@@ -30,7 +30,16 @@ export async function repararFacebook(o: { pageId: string; token: string; graph:
       const imagen = imagenDeScrape(s) ?? null;
       await wait(3_000);
       const despues = leerPost(await json(await o.fetch(postUrl(c, p.id))));
-      out.push({ ...p, imagenLeida: imagen, conImagen: !!despues?.conImagen, detalle: imagen ? (despues?.conImagen ? "tarjeta con imagen" : "Facebook ya ve la imagen; la tarjeta del post aún no se actualiza") : "Facebook sigue sin ver la imagen" });
+      // REQ-11466: si Facebook no ve la imagen, se deja lo que sí leyó (título, URL, tipo) para diagnosticar.
+      let leido = imagen ? "" : ` (leyó: ${JSON.stringify({ title: s.title, url: s.url, type: s.type, error: s.error }).slice(0, 300)})`;
+      // REQ-11466: y si sin utm sí la ve, el bloqueo es por la URL con utm (robots.txt en caché de Facebook).
+      if (!imagen) {
+        const sinUtm = p.link.split("?")[0];
+        const r2 = facebookScrapeRequest(c, sinUtm);
+        const s2 = await json(await o.fetch(r2.url, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(r2.form).toString() })).catch((e: Error) => ({ error: e.message.slice(0, 150) }) as Record<string, unknown>);
+        leido += ` (sin utm: ${imagenDeScrape(s2) ? "sí ve la imagen" : JSON.stringify({ title: s2.title, type: s2.type, error: s2.error }).slice(0, 200)})`;
+      }
+      out.push({ ...p, imagenLeida: imagen, conImagen: !!despues?.conImagen, detalle: imagen ? (despues?.conImagen ? "tarjeta con imagen" : "Facebook ya ve la imagen; la tarjeta del post aún no se actualiza") : `Facebook sigue sin ver la imagen${leido}` });
     } catch (e) {
       out.push({ ...p, imagenLeida: null, conImagen: false, detalle: `falló: ${(e as Error).message.slice(0, 200)}` });
     }
