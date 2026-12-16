@@ -37,6 +37,17 @@ describe("REQ-11445: las páginas leen la clasificación guardada solo con «gua
   });
 });
 
+describe("REQ-11446: una sola clasificación por tour en todo el sitio (decisión del PO, 16-12-2026)", () => {
+  it("REQ-11446: con «guardar,leer», /tours en cualquier idioma y destinos dan la misma clasificación guardada del tour", () => {
+    const c = catalogClassifier(D, M, DEFAULT_GATES, { storedVersion: storedReadVersion({ TAXONOMY_SYNC_ENABLED: "guardar,leer" }) });
+    const st = guardada("excursion-dia");
+    const enEspanol = c({ ...base, title: "Excursión de un día - Rafting", stored: st });
+    const enIngles = c({ ...base, title: "White Water Rafting", stored: st });
+    const enDestinos = c({ ...base, title: "Excursión de un día - Rafting", cities: undefined, languages: undefined, stored: st });
+    expect(new Set([enEspanol.formato, enIngles.formato, enDestinos.formato])).toEqual(new Set(["excursion-dia"]));
+  });
+});
+
 describe("REQ-11445: el árbol de destinos trae la fila guardada solo con la lectura encendida", () => {
   const fakeDb = (sqls: string[], row: Record<string, unknown>): D1Read => ({
     prepare: (sql: string) => { sqls.push(sql); const r = { all: async () => ({ results: [row] }), first: async () => row }; return { ...r, bind: () => r }; },
