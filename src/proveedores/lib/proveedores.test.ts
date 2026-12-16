@@ -268,3 +268,46 @@ describe("REQ-1669: sin choques con la revisión cada 6 h", () => {
     expect(puedeEscribir({ ...ok, hiloId: null })).toMatchObject({ ok: false, motivo: expect.stringMatching(/copia a comercial@/) });
   });
 });
+
+import { textoRecordatorio } from "./preguntas";
+import { correoPideFecha, puedeConfirmar, textoAvisoPO } from "./tarifas";
+describe("REQ-1299: Mila nunca acepta condiciones de pago (las firma el PO)", () => {
+  // Frases con las que un correo aceptaría condiciones del proveedor.
+  const ACEPTA = /aceptamos|acepto\b|de acuerdo con (sus|las|tus) condiciones|quedamos de acuerdo|estamos de acuerdo|confirmamos (sus|las) condiciones|we accept|we agree|agreed|accept your|we confirm your (terms|conditions)/i;
+
+  it("REQ-1299: ningún borrador de alta ni recordatorio de Mila acepta condiciones de pago (dmc, plataforma y api, en es y en)", () => {
+    const textos: string[] = [];
+    for (const idioma of ["es", "en"] as const) {
+      for (const tipo of ["dmc", "plataforma", "api"] as const) {
+        for (const cobro of ["proveedor", "travelpuzzle", "desconocido"] as const) {
+          const alta = pedidosDeAlta({ tipo, integracion: "desconocida", cobro, idioma, recibidos: [] });
+          // Presentación (primer correo) con la lista completa de alta.
+          const b = borradorPresentacion({ nombre: "Proveedor X", correos: ["a@x.com"], idioma, integracion: "desconocida", cobro, tipo });
+          textos.push(b!.cuerpo);
+          // Correo de alta y recordatorio, con las preguntas abiertas de pago.
+          const pedidos = alta.map((x, i) => `${i + 1}. ${x}`).join("\n");
+          textos.push(plantilla("alta", idioma, { proveedor: "Proveedor X", asunto: "Hilo", pedidos }).cuerpo);
+          const rec = textoRecordatorio({ idioma, alta, preguntas: [{ id: "p1", tema: "pago", es: "¿Cuál es su plazo de pago?", en: "What are your payment terms?", req: null, desde: "2026-12-01", cerrada: null }] });
+          textos.push(plantilla("recordatorio", idioma, { asunto: "Hilo", fecha: "1 dic", pendientes: [...rec.arriba, ...rec.cierre].join("\n") }).cuerpo);
+          // Los pedidos de cobro de cada tipo son preguntas o peticiones de datos, nunca una aceptación.
+          for (const p of pedidosDeCobro(cobro, idioma, tipo)) {
+            expect(p).not.toMatch(ACEPTA);
+            expect(p).toMatch(/\?|^(Sus condiciones|Los datos bancarios|Your payment terms|Your bank details)/);
+          }
+        }
+      }
+      textos.push(correoPideFecha(idioma, "Ana"));
+    }
+    expect(textos.length).toBe(2 * (3 * 3 * 3 + 1));
+    for (const t of textos) expect(t).not.toMatch(ACEPTA);
+  });
+
+  it("REQ-1299: un cambio de tarifa del proveedor solo lo acepta el PO (aviso con «confirmo», y sin aviso completo no se confirma)", () => {
+    const aviso = textoAvisoPO({ codigo: "T-7", proveedor: "Proveedor X", producto: "Circuito", netoNuevo: 100, moneda: "USD", desde: "2027-01-01" });
+    expect(aviso).toContain("Para aceptarlo: botón Confirmar en /admin/tarifas o responde «confirmo T-7»");
+    expect(puedeConfirmar({ estado: "falta_fecha", netoNuevo: 100, desde: null, renglonId: "r1" }).ok).toBe(false);
+    expect(puedeConfirmar({ estado: "por_confirmar", netoNuevo: 100, desde: "2027-01-01", renglonId: null }).ok).toBe(false);
+    expect(puedeConfirmar({ estado: "confirmado", netoNuevo: 100, desde: "2027-01-01", renglonId: "r1" }).ok).toBe(false);
+    expect(puedeConfirmar({ estado: "por_confirmar", netoNuevo: 100, desde: "2027-01-01", renglonId: "r1" }).ok).toBe(true);
+  });
+});

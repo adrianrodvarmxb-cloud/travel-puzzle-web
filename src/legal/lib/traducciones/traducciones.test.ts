@@ -84,3 +84,25 @@ describe("REQ-10802 · traducciones de cortesía con §J", () => {
     }
   });
 });
+
+// REQ-10632: firma del PO (14-11-2026): T&C traducidos a cada idioma disponible en la página, con la cláusula de que
+// la única versión con validez legal es la española. Ejerce la misma ruta que usa la página (legalEnIdioma → cargar → versionTraducida).
+describe("REQ-10632 · T&C en cada idioma de la página con la cláusula del español", () => {
+  it("REQ-10632: en cada idioma del sitio distinto del español, /terminos sale traducido y al día, con el aviso de que prevalece el español", async () => {
+    const { LOCALES } = await import("@/i18n/lib/locales");
+    const { legalEnIdioma } = await import("@/legal/traduccion");
+    const otros = LOCALES.filter((l) => l !== "es");
+    expect([...otros].sort()).toEqual([...IDIOMAS_TRADUCIDOS].sort()); // ningún idioma de la página se queda sin T&C
+    const espanol = { en: /Spanish/, pt: /espanhola/, fr: /espagnole/, de: /spanischer/, it: /spagnola/ } as const;
+    for (const l of otros) {
+      const { version } = await legalEnIdioma("terminos", TERMINOS, { lang: async () => l });
+      expect(version, `${l}: T&C traducidos y al día con el español vigente`).not.toBeNull();
+      expect(version!.lang).toBe(l);
+      expect(version!.markup).not.toBe(TERMINOS);
+      expect(version!.aviso).toBe(AVISO_J[l as keyof typeof espanol]);
+      expect(version!.aviso).toMatch(espanol[l as keyof typeof espanol]);
+    }
+    // En español no hay aviso: es la versión que vale.
+    expect((await legalEnIdioma("terminos", TERMINOS, { lang: async () => "es" })).version).toBeNull();
+  });
+});

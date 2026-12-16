@@ -173,3 +173,35 @@ describe("REQ-10794: «Servicio operado en destino por: X» en el comprobante de
     expect(txt(buildBookingConfirmationEmail({ ...freetour("en"), provider: "Tangol Tours", providerId: "tangol" }))).toContain(`${OP.en}Tangol Tours`);
   });
 });
+
+/**
+ * REQ-10789 (dictamen, punto 5): dada una reserva confirmada, la confirmación nombra SIEMPRE al operador en destino, y
+ * /terminos trae §C sin «cuando el prestador lo permite». Recorre los comprobantes de confirmación reales de cada canal.
+ */
+describe("REQ-10789: la confirmación nombra al operador en destino y /terminos ya no dice «cuando el prestador lo permite»", () => {
+  it("REQ-10789: la confirmación de Tangol, reservas-proveedor, FREETOUR y Big Bus (OCTO) dice «Servicio operado en destino por: X» en es y en", async () => {
+    const { AGENCY_NAME } = await import("@/octo/deps");
+    for (const l of ["es", "en"] as L[]) {
+      const casos: [string, string, string][] = [
+        ["Tangol", txt(voucherTangol(tangol(l))), "Tangol Tours"],
+        ["reservas-proveedor", txt(armarVoucher(solicitud(jordan, "Jordan Experience"), l)), "Jordan Experience"],
+        ["confirmación FREETOUR", txt(buildBookingConfirmationEmail(freetour(l))), "Guías de Lima"],
+        // El boleto de Big Bus recibe el operador que arma src/octo/deps.ts (AGENCY_NAME), igual que en producción.
+        ["boleto Big Bus", txt(buildTicketEmail({ ref: "TP-2", title: "Big Bus", date: "2027-01-10", pax: "2", firstName: "Ana", logoUrl: "https://x/l.png", lang: l, operador: AGENCY_NAME }, delivery)), AGENCY_NAME],
+      ];
+      for (const [n, t, op] of casos) {
+        expect(op.trim().length, n).toBeGreaterThan(0);
+        expect(t, `${n} (${l})`).toContain(`${OP[l]}${op}`);
+      }
+    }
+    // Sin nombre del operador, la confirmación no queda sin la línea: dice quién opera de forma genérica, nunca la omite.
+    expect(txt(armarVoucher(solicitud(null, null), "es"))).toContain(`${OP.es}un operador local`);
+    expect(txt(buildBookingConfirmationEmail({ ...freetour("es"), provider: "" }))).toContain(OP.es);
+  });
+
+  it("REQ-10789: /terminos lleva «Prestadores de servicios» (§C) sin «cuando el prestador lo permite»", async () => {
+    const { TERMINOS } = await import("@/legal/lib/terminos");
+    expect(TERMINOS).toContain("Prestadores de servicios");
+    expect(TERMINOS).not.toContain("cuando el prestador lo permite");
+  });
+});

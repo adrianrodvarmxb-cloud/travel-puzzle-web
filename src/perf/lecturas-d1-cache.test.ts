@@ -14,6 +14,13 @@ describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
     const src = readFileSync("src/destinations/server.ts", "utf8");
     expect(src).toMatch(/cacheKey\("destinos", parts\), POLICY\.destinos/);
   });
+  it("REQ-11412: el índice del catálogo de /tours se rearma cada 3 h (no cada 30 min) y la copia vencida sirve 1 día", () => {
+    expect(POLICY.catalogo.ttlSec).toBe(3 * 3600);
+    expect(POLICY.catalogo.staleSec).toBe(86400);
+    const src = readFileSync("src/catalog/snapshot.ts", "utf8");
+    expect(src).toMatch(/cacheKey\('catalog', [^\n]*POLICY\.catalogo/);
+    expect(src).not.toMatch(/ttlSec: 1800/);
+  });
   it("REQ-11412: los listados de /tours siguen en 5 min (filtros y búsqueda frescos)", () => {
     expect(POLICY.toursList.ttlSec).toBe(300);
   });
