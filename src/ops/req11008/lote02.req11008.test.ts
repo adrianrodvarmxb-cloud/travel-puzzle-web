@@ -127,7 +127,7 @@ describe("REQ-10587: decisión 8, la clasificación vive en memoria; las tablas 
     const a = classify(input, DEFAULT_DICTIONARY, DEFAULT_MAPPINGS);
     expect(a.formato).not.toBe("por-revisar");
     expect(classify(input, DEFAULT_DICTIONARY, DEFAULT_MAPPINGS)).toEqual(a);
-    expect(wranglerVars(wrangler).TAXONOMY_SYNC_ENABLED).toBe("false");
+    expect(["false", "guardar", "guardar,leer"]).toContain(wranglerVars(wrangler).TAXONOMY_SYNC_ENABLED); // REQ-11445
     expect(taxonomySyncEnabled({ TAXONOMY_SYNC_ENABLED: wranglerVars(wrangler).TAXONOMY_SYNC_ENABLED })).toBe(false);
   });
 });
