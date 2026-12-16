@@ -15,8 +15,6 @@ jobs:
           S: ${{ secrets.MILA_AVISOS_SECRET }}
         run: |
           URL=https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos/reserva
-          F=SOL-20261216-PRBL
+          F=SOL-20261216-PRBN
           envia () { echo "== $1"; curl -sS -X POST "$URL" -H "authorization: Bearer $S" -H "content-type: application/json" -d "$2"; echo; }
           envia rechazada '{"negocio":"travel-puzzle","folio":"'$F'","telefono":"5216181129459","estado":"rechazada","viaje":"Recorrido por el Centro Histórico de la Ciudad de México","foto":"https://www.freetour.com/images/tours/58/historic-downtown-16.jpg","fecha":"2026-12-20","hora":"10:00","personas":2,"destino":"Ciudad de México","liberada":true}'
-          F=SOL-20261216-PRBM
-          envia vencida   '{"negocio":"travel-puzzle","folio":"'$F'","telefono":"5216181129459","viaje":"Recorrido por el Centro Histórico de la Ciudad de México","foto":"https://www.freetour.com/images/tours/58/historic-downtown-16.jpg","estado":"vencida","fecha":"2026-12-20","hora":"10:00","personas":2,"destino":"Ciudad de México","liberada":false}'
