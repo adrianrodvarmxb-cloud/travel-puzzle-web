@@ -126,3 +126,33 @@ const PRICE_DISCLAIMER = /(tarifas?\s+(?:variables?|din[aá]micas?)|lo\s+confirm
 export function withoutPriceDisclaimerNotes(notes: readonly string[]): string[] {
   return MENCIONES_COMO_REFERENTES ? notes.filter((n) => !PRICE_DISCLAIMER.test(n)) : [...notes];
 }
+
+/**
+ * REQ-11464 (PO, 16 dic 2026: «asegura que solo se menciona una sola vez al proveedor como lo hacen referentes»): en
+ * los textos del proveedor (en breve, descripción, itinerario, incluye, punto de encuentro, notas…) su nombre pasa a
+ * «el operador». El nombre queda solo en «Vendido por Travel Puzzle · Operado por X» y en el voucher. Se cubren el
+ * nombre completo y el corto sin «Tours/Travel/Peru» («Big Bus Tours» → «Big Bus»). Puro.
+ */
+const GENERIC_TAIL = /\s+(tours?|travel|per[uú]|experience)$/i;
+const OP_WORDS = {
+  es: { de: "del operador", por: "por el operador", con: "con el operador", agencia: "agencia del operador", bare: "el operador", Bare: "El operador" },
+  en: { de: "of the operator", por: "by the operator", con: "with the operator", agencia: "the operator's office", bare: "the operator", Bare: "The operator" },
+} as const;
+
+// REQ-11464
+export function withoutOperatorName(text: string, operator: string | null | undefined, lang: string): string {
+  const op = name(operator);
+  if (!MENCIONES_COMO_REFERENTES || !text || !op) return text;
+  const short = op.replace(GENERIC_TAIL, "").trim();
+  const names = [...new Set([op, short.length >= 4 ? short : op])].sort((a, b) => b.length - a.length).map(escRe);
+  const n = `(?:${names.join("|")})`;
+  const w = lang === "es" ? OP_WORDS.es : OP_WORDS.en;
+  return text
+    .replace(new RegExp(`\\b(operad[oa]s?|operated)\\s+(?:por|by)\\s+${n}\\b`, "gi"), (_m, v: string) => `${v} ${lang === "es" ? "localmente" : "locally"}`)
+    .replace(new RegExp(`\\b(la\\s+)?(agencia)\\s+(?:de\\s+)?${n}\\b`, "gi"), (_m, la: string | undefined, ag: string) => (lang === "es" ? `${la ?? ""}${ag} del operador` : w.agencia))
+    .replace(new RegExp(`\\b(?:de|of)\\s+${n}\\b`, "gi"), w.de)
+    .replace(new RegExp(`\\b(?:por|by)\\s+${n}\\b`, "gi"), w.por)
+    .replace(new RegExp(`\\b(?:con|with)\\s+${n}\\b`, "gi"), w.con)
+    .replace(new RegExp(`(^|[.!?]\\s+|\\n)${n}\\b`, "g"), (_m, lead: string) => `${lead}${w.Bare}`)
+    .replace(new RegExp(`\\b${n}\\b`, "g"), w.bare);
+}
