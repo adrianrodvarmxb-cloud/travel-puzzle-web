@@ -4,6 +4,7 @@ Actualizado: 16 dic 2026, 00:20 UTC (15-12, 18:20 CDMX): hilo «Cerrar folios ab
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-10641 | Accesibilidad AA (axe en el humo y contraste) | NUEVO | `src/ops/lib/a11y.ts` | `src/ops/lib/a11y.test.ts` | CUMPLIDO |
 | REQ-11397 | Tarjetas del inicio sin etiquetas HTML del proveedor | NUEVO | `src/tours/lib/experience-card.ts` | `src/tours/lib/card-sin-html.test.ts` | CUMPLIDO |
 | REQ-11126 | Regla de operación del plan del 4-12 | NUEVO | — | — | CUMPLIDO |
 | REQ-11152 | Lista consolidada de pendientes del 7-12 | NUEVO | — | — | CUMPLIDO |
