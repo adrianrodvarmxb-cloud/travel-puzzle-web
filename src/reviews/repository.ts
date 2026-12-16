@@ -23,13 +23,23 @@ export function createReviewRepo(prisma: PrismaClient, db: D1Like): ReviewRepo {
       return rows.map(toReview);
     },
 
+    // REQ-11451: con `rate >= 4` (rango) el índice (rate, addedAt) no daba el orden y D1 leía todas las reseñas de 4 y
+    // 5 ★ (~120 mil filas por ejecución). Se piden por igualdad (5 ★ y 4 ★, cada una cortada por el tope en el índice)
+    // más el tramo raro entre 4 y 5, y se juntan aquí por fecha: el mismo resultado que antes.
     async listRecent(limit) {
-      const rows = await prisma.review.findMany({
-        where: { rate: { gte: 4 }, content: { not: null } },
-        orderBy: { addedAt: "desc" },
-        take: limit,
-      });
-      return rows.map(toReview);
+      const content = { not: null };
+      const orderBy = [{ addedAt: "desc" as const }, { id: "desc" as const }];
+      const partes = await Promise.all([
+        prisma.review.findMany({ where: { rate: 5, content }, orderBy, take: limit }),
+        prisma.review.findMany({ where: { rate: 4, content }, orderBy, take: limit }),
+        prisma.review.findMany({ where: { rate: { gt: 4, lt: 5 }, content }, orderBy, take: limit }),
+        prisma.review.findMany({ where: { rate: { gt: 5 }, content }, orderBy, take: limit }),
+      ]);
+      return partes
+        .flat()
+        .sort((a, b) => b.addedAt.getTime() - a.addedAt.getTime() || b.id - a.id)
+        .slice(0, limit)
+        .map(toReview);
     },
 
     async listStaleTours(limit, staleBefore) {

@@ -88,6 +88,7 @@ export async function avisarCliente(s: Solicitud, estado: EstadoAviso, extra: Pi
       // REQ-11371, REQ-11380: lo retenido y el día en que vence la retención (la solicitud nace al retener).
       centavos: c.centavos ?? null, limiteRetencion: fechaLimiteRetencion(s.createdAt, c.idioma), empresa: d.empresa ?? null, siteUrl: site,
       voucher: estado === "confirmada" && s.confirmacionProveedor ? voucherDe(s, c, site) : null, // REQ-11372
+      operador: s.detalle.proveedor ?? null, // REQ-10794
       ...extra,
     };
     const cuerpo = d.mila ? cuerpoAvisoMila(a) : null;

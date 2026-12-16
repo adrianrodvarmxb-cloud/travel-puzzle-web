@@ -52,7 +52,9 @@ describe("REQ-11343: cancelar una reserva de Tangol desde el sitio", () => {
   it("REQ-11343: ante error de red consulta con el número OX y, si Tangol la ve cancelada, la da por cancelada", async () => {
     const t = arma({ cancel: null, details: { status: "canceled" } as BookingDetailsResult });
     expect(await cancelTangolBooking("SOL-1", t.deps)).toEqual({ ok: true, result: "canceled" });
-    expect(t.api.getBookingDetails).toHaveBeenCalledWith({ bookingReference: "SOL-1", bookingConfirmation: "OX2528" });
+    // REQ-11343 → REQ-11453 (INC-036, reincidencia): con el número OX SOLO primero (antes iba junto con el folio).
+    expect(t.api.getBookingDetails).toHaveBeenCalledTimes(1);
+    expect(t.api.getBookingDetails).toHaveBeenCalledWith({ bookingConfirmation: "OX2528" });
     expect(t.fila.status).toBe("CANCELLED");
   });
 

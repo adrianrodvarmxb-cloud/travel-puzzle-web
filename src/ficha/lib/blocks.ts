@@ -47,7 +47,7 @@ export function blockVisible(id: BlockId, f: FichaModel, c: BlockContext): boole
     case "descripcion": return has(f.descriptionHtml);
     case "itinerario": return f.itinerary.length > 0;
     case "incluye": return f.includes.length > 0 || f.excludes.length > 0;
-    case "punto-de-encuentro": return f.meeting.kind !== "none" || has(f.meeting.title);
+    case "punto-de-encuentro": return f.meeting.kind !== "none" || has(f.meeting.title) || f.hotelPickup === true || has(f.endPoint?.text); // REQ-10908 REQ-10901
     case "opciones": return f.options.length > 1;
     case "antes-de-ir": return f.whatToBring.length > 0 || f.requirements.length > 0;
     case "condiciones": return true; // una sola cancelación y «Cómo funciona tu reserva» (decisiones 33 y 34) siempre

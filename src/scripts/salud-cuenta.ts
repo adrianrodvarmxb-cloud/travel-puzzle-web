@@ -5,6 +5,7 @@
  *   npx tsx src/scripts/salud-cuenta.ts
  * Entorno: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, D1_DATABASE_ID, GH_TOKEN, REPO y los canales de `avisarPO`.
  */
+import { evaluarSaludAgente, type PruebaSalud } from "../agente/lib/salud";
 import { evaluarSaludCuenta, causasNuevas, tituloAlerta, type RespuestaApi } from "../ops/lib/salud-cuenta";
 import { avisarPO, canalesAvisoPODesdeEntorno } from "../notifications/aviso-po";
 import { sendEmail } from "../notifications/resend";
@@ -47,6 +48,15 @@ async function kvMes(): Promise<{ lecturas: number; escrituras: number } | null>
   } catch { return null; }
 }
 
+// REQ-11236: búsquedas de control de Mila (solo tiempos y conteos).
+async function agente(): Promise<string | null> {
+  try {
+    const r = await fetch("https://travelpuzzle.com.mx/api/agente/salud", { signal: AbortSignal.timeout(30_000) });
+    const j = r.ok ? ((await r.json()) as { pruebas?: PruebaSalud[] }) : null;
+    return evaluarSaludAgente(r.status, j?.pruebas ?? null);
+  } catch { return evaluarSaludAgente(0, null); }
+}
+
 async function sitio(): Promise<{ status: number }> {
   try { return { status: (await fetch("https://travelpuzzle.com.mx/robots.txt", { signal: AbortSignal.timeout(30_000) })).status }; }
   catch { return { status: 0 }; }
@@ -65,6 +75,7 @@ async function main(): Promise<void> {
     lecturasD1Hoy: await lecturasD1(),
     sitio: await sitio(),
     kvMes: await kvMes(), // REQ-11121
+    agente: await agente(), // REQ-11236
   };
   console.log(`[salud-cuenta] ${hoy} ${JSON.stringify(obs)}`);
   const alertas = evaluarSaludCuenta(obs);
@@ -76,7 +87,7 @@ async function main(): Promise<void> {
     if (!r.ok) console.error(`[salud-cuenta] no se pudo abrir el issue de ${a.causa}: ${r.status}`);
   }
   if (nuevas.length) {
-    const texto = `Travel Puzzle: alerta de la cuenta de Cloudflare (${hoy}).\n${nuevas.map((a) => `• ${a.evidencia}`).join("\n")}\nRevisa Billing y R2 en Cloudflare.`;
+    const texto = `Travel Puzzle: alerta de la cuenta de Cloudflare (${hoy}).\n${nuevas.map((a) => `• ${a.evidencia}`).join("\n")}\nRevisa Billing y R2 en Cloudflare (o la búsqueda de Mila si la causa es «agente»).`;
     const r = await avisarPO({ asunto: `Alerta de cuenta Cloudflare (${hoy})`, texto }, canalesAvisoPODesdeEntorno(env, { fetch, sendEmail, log: console.log }));
     if (!r.canales.length) process.exitCode = 1; // nadie recibió el aviso: que el run quede en rojo
   }

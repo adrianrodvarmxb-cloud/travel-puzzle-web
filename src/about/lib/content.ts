@@ -81,13 +81,15 @@ const ES = (): AboutContent => ({
   },
   sections: [
     {
-      id: "historia", kind: "story", status: "pendiente", eyebrow: "Nuestra historia", title: "Una viajera que armaba sus propios viajes",
+      id: "historia", kind: "story", status: "aprobado", eyebrow: "Nuestra historia", title: "Una viajera que armaba sus propios viajes",
       paragraphs: [
-        "Claudia Leticia Rodríguez Laveaga, [PO: cargo que se publica; «fundadora y CEO» no aparece en ningún documento vigente], viaja desde [PO: «desde muy joven» o «desde los 22 años»: el Drive dice las dos]. Hoy ha visitado [PO: número actual de países; en 2023 eran «más de 30»] países.",
-        "Por años armó sus propios itinerarios: vuelos, hoteles, tours y rutas en tren. Con esa idea creó Travel Puzzle en [PO: Durango o Ciudad de México] en [PO: año de fundación].",
+        // REQ-11261 (PO, 11-12-2026): datos de Adri para la historia. REQ-11262: texto aprobado por el PO («2 aprobado», 11-12-2026 22:23 UTC).
+        "Claudia Leticia Rodríguez Laveaga, socia fundadora y directora de Travel Puzzle, viaja desde los 22 años. Egresada del Tecnológico de Monterrey como licenciada en Ciencias de la Comunicación, con su primer sueldo cumplió la meta que de niña les había compartido a sus papás: conocer Europa. Ahí empezó su pasión por los viajes; hoy ha visitado más de 40 países.",
+        "Por años armó sus propios itinerarios: vuelos, hoteles, tours y rutas en tren. El 16 de mayo de 2023, en la Ciudad de México, decidió que esa experiencia sería su empresa: así nació Travel Puzzle, con Japón, Corea y Tailandia como primera oferta. Veinte días después se sumó Adrián Rodvar como socio fundador, a cargo del crecimiento y el marketing digital.",
+        "A los tres meses ya operaba sus primeros paquetes, la saga «Descubre Japón by Travel Puzzle».",
       ],
       photo: null,
-      caption: "[PO: retrato horizontal de al menos 1200 px con permiso de uso; biografia.jpg es una captura de texto y no sirve]",
+      caption: "", // las fotos de los socios van en «Equipo» (REQ-11262)
     },
     {
       id: "proposito", kind: "cards", status: "pendiente", eyebrow: "Propósito", title: "Misión y visión",
@@ -113,9 +115,13 @@ const ES = (): AboutContent => ({
       link: { label: "Leer los Términos y condiciones", href: "/terminos" },
     },
     {
-      id: "equipo", kind: "team", status: "pendiente", eyebrow: "Equipo", title: "Quiénes te atienden",
-      members: [],
-      note: "[PO: quién sale, con cargo, foto y permiso escrito. Base 2023: Claudia Rodríguez Laveaga, Adrián Rodvar, David y Giovanny Pinto; confirmar si siguen]",
+      id: "equipo", kind: "team", status: "aprobado", eyebrow: "Equipo", title: "Socios fundadores",
+      // REQ-11262 (PO, 11-12-2026): «A los dos nos pones como socios fundadores»; fotos de LinkedIn; cargos en inglés («CEO & Founder», PO 12-12 01:14 UTC).
+      members: [
+        { name: "Claudia Leticia Rodríguez Laveaga", role: "CEO & Founder", photo: "/nosotros/claudia-rodriguez.jpg" },
+        { name: "Adrián Rodvar", role: "Co-Founder & Growth Marketing Director", photo: "/nosotros/adrian-rodvar.jpg" },
+      ],
+      note: "",
     },
     {
       id: "frase", kind: "quote", status: "pendiente", eyebrow: "", title: "",
@@ -132,8 +138,14 @@ const EN = (): AboutContent => ({
   meta: ES().meta, // REQ-243: metadatos solo en español (D7).
   sections: [
     {
-      id: "historia", kind: "story", status: "pendiente", eyebrow: "Our story", title: "A traveler who planned her own trips",
-      paragraphs: ["[PO: traducción cuando se apruebe la historia en español]"], photo: null, caption: "[PO: retrato con permiso]",
+      id: "historia", kind: "story", status: "aprobado", eyebrow: "Our story", title: "A traveler who planned her own trips",
+      // REQ-11262: traducción del texto aprobado en español.
+      paragraphs: [
+        "Claudia Leticia Rodríguez Laveaga, co-founder and director of Travel Puzzle, has been traveling since she was 22. A Communication Sciences graduate of Tecnológico de Monterrey, she used her first paycheck to reach the goal she had shared with her parents as a girl: to see Europe. That is where her passion for travel began; today she has visited more than 40 countries.",
+        "For years she planned her own itineraries: flights, hotels, tours and train routes. On May 16, 2023, in Mexico City, she decided that this experience would become her company: that is how Travel Puzzle was born, with Japan, Korea and Thailand as its first offer. Twenty days later Adrián Rodvar joined as co-founder, in charge of growth and digital marketing.",
+        "Within three months it was already running its first packages, the «Descubre Japón by Travel Puzzle» series.",
+      ],
+      photo: null, caption: "",
     },
     {
       id: "proposito", kind: "cards", status: "pendiente", eyebrow: "Purpose", title: "Mission and vision",
@@ -155,7 +167,14 @@ const EN = (): AboutContent => ({
       rows: factRows("en"),
       link: { label: "Read the Terms and conditions", href: "/terminos" },
     },
-    { id: "equipo", kind: "team", status: "pendiente", eyebrow: "Team", title: "Who helps you", members: [], note: "[PO: equipo confirmado]" },
+    {
+      id: "equipo", kind: "team", status: "aprobado", eyebrow: "Team", title: "Co-founders",
+      members: [
+        { name: "Claudia Leticia Rodríguez Laveaga", role: "CEO & Founder", photo: "/nosotros/claudia-rodriguez.jpg" },
+        { name: "Adrián Rodvar", role: "Co-Founder & Growth Marketing Director", photo: "/nosotros/adrian-rodvar.jpg" },
+      ],
+      note: "",
+    },
     { id: "frase", kind: "quote", status: "pendiente", eyebrow: "", title: "", text: "[PO: frase de marca]" },
   ],
 });

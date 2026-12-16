@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import { PrismaD1 } from '@prisma/adapter-d1'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
-import { hiddenProviders, providerExtension, type ProviderVisibilityEnv } from '@/catalog/lib/provider-visibility'
+import { providerExtension, type ProviderVisibilityEnv } from '@/catalog/lib/provider-visibility'
 
 /**
  * Prisma sobre Cloudflare D1.
@@ -20,7 +20,7 @@ const clients = new WeakMap<object, { crudo: PrismaClient; publico: PrismaClient
  */
 // REQ-3311
 function conFiltroDeProveedor(client: PrismaClient, env: ProviderVisibilityEnv): PrismaClient {
-  if (!hiddenProviders(env).length) return client
+  // REQ-11437: la lista de permitidos del candado de publicación aplica siempre, no solo cuando hay bandera apagada.
   return client.$extends(providerExtension(env) as never) as unknown as PrismaClient
 }
 

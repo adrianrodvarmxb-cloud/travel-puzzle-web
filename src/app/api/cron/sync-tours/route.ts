@@ -19,6 +19,9 @@ import { taxonomySyncEnabled } from '@/taxonomy/lib/run-plan';
 import { AGENCY_MAPPINGS, DEFAULT_DICTIONARY, DEFAULT_MAPPINGS } from '@/taxonomy/data';
 import { taxonomyLineageEnabled } from '@/taxonomy/lib/lineage';
 import { createLineageRepo } from '@/taxonomy/lineage-repository';
+import { runStorePassStep } from '@/taxonomy/store-pass';
+import { createStoreRepo } from '@/taxonomy/store-repository';
+import { taxonomyStoreMode } from '@/taxonomy/lib/stored';
 import { rawArchiveFromEnv } from '@/ingest/deps';
 import countries from '../../../../../data/countries.json';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
@@ -91,7 +94,18 @@ export async function GET(request: Request) {
                 : undefined,
             }).catch((e) => ({ error: (e as Error).message }))
           : 'off';
-        return NextResponse.json({ success: true, ...guarded, reviews, departures, taxonomy });
+        // REQ-10669 / REQ-10676 (ola D4): clasificación guardada, una fila por tour (migración 0046), tras el valor
+        // «guardar» de TAXONOMY_SYNC_ENABLED (apagado). Si falla, el sync y el sitio siguen igual.
+        const taxonomyStored = taxonomyStoreMode(process.env as Record<string, string | undefined>).guardar
+          ? await runStorePassStep({
+              repo: createStoreRepo(getD1() as never),
+              dict: DEFAULT_DICTIONARY,
+              mappings: DEFAULT_MAPPINGS,
+              lastSyncAt: (await guardedRepo.lastSuccess())?.finishedAt.toISOString() ?? null,
+              now,
+            }).catch((e) => ({ error: (e as Error).message }))
+          : 'off';
+        return NextResponse.json({ success: true, ...guarded, reviews, departures, taxonomy, taxonomyStored });
       }
       return NextResponse.json({ success: guarded.action !== 'abort', ...guarded });
     }
