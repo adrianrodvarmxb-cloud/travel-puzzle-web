@@ -1,0 +1,20 @@
+# INC-038 (REQ-11468) · diagnóstico único: por qué el puente de avisos respondió error a los números del PO.
+# Manda UN aviso de prueba solo al 618 448 6729 (número de pruebas del PO) y muestra el cuerpo de la respuesta. No se fusiona.
+name: Diagnóstico aviso al PO
+on:
+  pull_request:
+    paths: [".github/workflows/diag-aviso-po.yml"]
+permissions:
+  contents: read
+jobs:
+  aviso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Estado del puente
+        run: curl -s https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos; echo
+      - name: Aviso de prueba (igual que aviso-fallo.ts)
+        env:
+          SECRETO: ${{ secrets.MILA_AVISOS_SECRET }}
+        run: |
+          body=$(jq -nc '{negocio:"travel-puzzle", numero:"5216184486729", texto:"Prueba de avisos (diagnóstico INC-038): si te llega, los avisos de fallos por WhatsApp funcionan. No hay que contestar.", plantilla:"resumen_proveedores"}')
+          echo "…6729: $(curl -s -w ' HTTP %{http_code}' -X POST -H "authorization: Bearer $SECRETO" -H 'content-type: application/json' --data "$body" https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos)"
