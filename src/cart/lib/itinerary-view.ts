@@ -4,25 +4,20 @@
  * (id interno), netos ni márgenes: solo el título, las personas y el precio que ya calculó el servidor.
  */
 import { z } from "zod";
+import { cartCopy, longDayIn, peopleIn, type CartLang } from "./copy";
 
-type Lang = "es" | "en";
+// REQ-11428: los 6 idiomas del sitio (antes es/en).
+type Lang = CartLang;
 export interface ItineraryItem { key: string; ref: string; date: string; title: string; people: string; price: string; quote: boolean }
 export interface ItineraryDay { date: string; label: string; items: ItineraryItem[] }
 export interface ItineraryView { empty: boolean; days: ItineraryDay[]; totals: string[]; quotes: number }
 
-const DAYS = { es: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"], en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] };
-const MONTHS = {
-  es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
-  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-};
 const SYMBOL: Record<string, string> = { MXN: "$", USD: "$", EUR: "€" };
 
-/** «sábado 16 de enero de 2027» / «Saturday, January 16, 2027». */
-// REQ-11163
+/** «sábado 16 de enero de 2027» / «Saturday, January 16, 2027» (y pt/fr/it/de, REQ-11428). */
+// REQ-11163 REQ-11428
 export function dayLabel(iso: string, lang: Lang): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return lang === "en" ? `${DAYS.en[wd]}, ${MONTHS.en[m - 1]} ${d}, ${y}` : `${DAYS.es[wd]} ${d} de ${MONTHS.es[m - 1]} de ${y}`;
+  return longDayIn(iso, lang);
 }
 
 function money(amount: number, currency: string): string {
@@ -32,10 +27,7 @@ function money(amount: number, currency: string): string {
 }
 
 function people(adults: number, children: number, lang: Lang): string {
-  const a = lang === "en" ? `${adults} adult${adults === 1 ? "" : "s"}` : `${adults} adulto${adults === 1 ? "" : "s"}`;
-  if (!children) return a;
-  const c = lang === "en" ? `${children} ${children === 1 ? "child" : "children"}` : `${children} menor${children === 1 ? "" : "es"}`;
-  return `${a} · ${c}`;
+  return peopleIn(adults, children, lang); // REQ-11428
 }
 
 const lineSchema = z.object({
@@ -54,7 +46,7 @@ const EMPTY: ItineraryView = { empty: true, days: [], totals: [], quotes: 0 };
 export function itineraryView(raw: unknown, lang: Lang): ItineraryView {
   const p = bodySchema.safeParse(raw);
   if (!p.success) return EMPTY; // respuesta rara: la sección no sale y la página sigue (regla 8)
-  const quoteText = lang === "en" ? "To be quoted" : "Por cotizar";
+  const quoteText = cartCopy(lang).toQuote; // REQ-11428
   const days = p.data.days.filter((d) => d.lines.length > 0).map((d) => ({
     date: d.date,
     label: dayLabel(d.date, lang),
