@@ -4,6 +4,8 @@ Actualizado: 16 dic 2026, 00:20 UTC (15-12, 18:20 CDMX): hilo «Cerrar folios ab
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11426 | Taxonomía y filtros en 6 idiomas | NUEVO | `src/taxonomy/lib/filters.ts`, `terminos-idiomas.ts` | `src/taxonomy/lib/etiquetas-6-idiomas.test.ts` | CUMPLIDO |
+| REQ-10631 | Clasificación en los 6 idiomas del sitio | NUEVO | `src/taxonomy/lib/filters.ts` | `src/taxonomy/lib/etiquetas-6-idiomas.test.ts` | CUMPLIDO |
 | REQ-10901 | Punto final del servicio en el punto de encuentro | NUEVO | `src/ficha/` | `src/ficha/lib/punto-final.test.ts` | CUMPLIDO |
 | REQ-10908 | Recogida en hotel en el punto de encuentro | NUEVO | `src/ficha/` | `src/ficha/lib/recogida-hotel.test.ts` | CUMPLIDO |
 | REQ-11410 | Casilla del tutor cuando viaja un menor | NUEVO | `src/booking/` | pruebas REQ-11410 | CUMPLIDO |
