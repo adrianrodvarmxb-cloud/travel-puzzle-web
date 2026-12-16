@@ -12,6 +12,8 @@ export interface DepsRecordatoriosViaje {
   ahora: Date;
   correo(m: Mail): Promise<unknown>;
   logoUrl: string;
+  /** REQ-11178 REQ-11389: WhatsApp del sitio (WHATSAPP_NUMBER) para los contactos y el botón de Mila. */
+  whatsapp?: string;
   log?: (m: string) => void;
 }
 
@@ -32,6 +34,7 @@ export async function recordarViajes(d: DepsRecordatoriosViaje): Promise<{ envia
         punto: s.detalle.puntoEncuentro, confirmacion: s.confirmacionProveedor, dias: toca.enviar,
         datos: CONFIG_RESERVA_INICIAL.find((x) => x.proveedorId === s.proveedorId)?.datosObligatorios ?? [], visa: c.visa, emergencia: emergenciaDe(s.proveedorId),
         operador: s.detalle.proveedor ?? null, // REQ-11133
+        whatsapp: d.whatsapp ?? null, // REQ-11178 REQ-11389
       }, d.logoUrl);
       if (m) { await d.correo(m); r.enviados++; }
     } catch (e) {

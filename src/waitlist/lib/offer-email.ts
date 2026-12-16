@@ -3,13 +3,15 @@
  * reservar válido 2 horas y el de «ya no me interesa». Puro: la fecha de vencimiento se formatea con zona y idioma fijos
  * (hora del centro de México, INC-001: nada depende del reloj o del idioma del servidor).
  */
-import { esc, renderShell, UI } from "@/notifications/lib/email-layout";
+import { botonMila, esc, renderShell, UI } from "@/notifications/lib/email-layout"; // REQ-11178
 
 export interface OfferEmailData {
   to: string; nombre: string; titulo: string; fecha: string; hora: string | null; personas: number; idioma: "es" | "en";
   expiresAt: string; reservarUrl: string; bajaUrl: string; logoUrl: string;
   /** Origen del sitio para el pie legal del marco (renderShell lo pone, REQ-11386). */
   siteUrl: string;
+  /** REQ-11178 REQ-11389: WhatsApp del sitio (WHATSAPP_NUMBER) para el botón de Mila; sin él, no sale. */
+  whatsapp?: string | null;
 }
 
 /** «13 de diciembre, 4:30 p. m. (hora del centro de México)» / «December 13, 4:30 PM (Mexico City time)». */
@@ -38,6 +40,8 @@ export function buildOfferEmail(d: OfferEmailData) {
     : `Este enlace es tuyo por 2 horas, hasta el ${limite}. Después, el lugar pasa a la siguiente persona de la lista. El lugar se confirma al reservar.`;
   const cta = en ? "Book now" : "Reservar ahora";
   const baja = en ? "No longer interested? Take me off the list" : "¿Ya no te interesa? Sácame de la lista";
+  // REQ-11178 REQ-11389: la lista de espera no tiene folio: el mensaje lleva el viaje y la fecha.
+  const mila = botonMila({ whatsapp: d.whatsapp, lang: d.idioma, quiero: en ? `a spot opened up on ${d.titulo} (${d.fecha}) and I'd like to book it` : `se liberó un lugar en ${d.titulo} (${d.fecha}) y quiero apartarlo` });
   const body = `<tr><td style="padding:26px">
 <h1 style="margin:0 0 12px;font-size:22px;color:${UI.N9}">${esc(subject)}</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0 0 12px">${esc(saludo)}</p>
@@ -45,12 +49,13 @@ export function buildOfferEmail(d: OfferEmailData) {
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0 0 20px">${esc(p2)}</p>
 <p style="margin:0 0 20px"><a href="${esc(d.reservarUrl)}" style="display:inline-block;background:#C12909;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 22px;border-radius:12px">${esc(cta)}</a></p>
 <p style="font-size:13px;line-height:1.5;margin:0"><a href="${esc(d.bajaUrl)}" style="color:#008DFF">${esc(baja)}</a></p>
-</td></tr>`;
+</td></tr>
+${mila.html}`;
   const html = renderShell({
     lang: d.idioma, subject, preheader: p2, logoUrl: d.logoUrl, siteUrl: d.siteUrl,
     labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle", slogan: en ? "We build your trip" : "Te armamos tu viaje" },
     body,
   });
-  const text = [saludo, "", p1, "", p2, "", `${cta}: ${d.reservarUrl}`, "", `${baja}: ${d.bajaUrl}`].join("\n");
+  const text = [saludo, "", p1, "", p2, "", `${cta}: ${d.reservarUrl}`, "", `${baja}: ${d.bajaUrl}`, ...(mila.text ? ["", mila.text] : [])].join("\n");
   return { to: d.to, subject, html, text };
 }
