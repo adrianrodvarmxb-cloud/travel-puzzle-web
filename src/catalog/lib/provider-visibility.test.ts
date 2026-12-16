@@ -75,3 +75,10 @@ describe("filtro pegado a la consulta", () => {
     expect(READ_OPERATIONS).not.toContain("upsert");
   });
 });
+
+describe("providerSql porId", () => {
+  it("REQ-11412: con porId le quita el índice a providerId (+) sin cambiar el filtro", () => {
+    expect(providerSql({}, "Tour", { porId: true })).toBe(` AND +"Tour"."providerId" IN ('freetour')`);
+    expect(providerSql({}, "Tour")).toBe(` AND "Tour"."providerId" IN ('freetour')`);
+  });
+});
