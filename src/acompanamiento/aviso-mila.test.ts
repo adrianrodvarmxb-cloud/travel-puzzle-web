@@ -6,9 +6,9 @@ const ENV = { MILA_AVISOS_URL: "https://mila.test/api/avisos", MILA_AVISOS_SECRE
 const C: CuerpoAvisoMila = { negocio: "travel-puzzle", folio: "SOL-20261213-AB12", estado: "confirmada", telefono: "5216184486729", idioma: "es", viaje: "City tour", confirmacion: "OX1" };
 
 describe("REQ-11415: envío del aviso a Mila tras la compra (interruptor en código)", () => {
-  it("REQ-11415: el interruptor nace apagado y apagado no hay envío", () => {
-    expect(AVISOS_MILA_POSTCOMPRA_ON).toBe(false);
-    expect(avisoMilaPostcompra(ENV)).toBeUndefined();
+  it("REQ-11415: el interruptor está encendido (PO 16-12-2026) y apagado no hay envío", () => {
+    expect(AVISOS_MILA_POSTCOMPRA_ON).toBe(true);
+    expect(avisoMilaPostcompra(ENV, false)).toBeUndefined();
     expect(avisoMilaPostcompra({}, true)).toBeUndefined();
   });
   it("REQ-11415: encendido, POST firmado a /api/avisos/reserva con el cuerpo exacto", async () => {

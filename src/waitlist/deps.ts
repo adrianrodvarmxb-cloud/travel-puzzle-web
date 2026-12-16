@@ -78,6 +78,7 @@ export function roundDepsFromEnv(env: Env): import("./round").RoundDeps {
     token: () => newToken((a) => crypto.getRandomValues(a)),
     now: new Date(),
     siteUrl: site,
+    ...(env.WHATSAPP_NUMBER?.trim() ? { numeroWhatsapp: env.WHATSAPP_NUMBER.trim() } : {}), // REQ-11178 REQ-11389
     log: console.log,
   };
 }

@@ -1,5 +1,5 @@
 /** Correos de la solicitud de cotización (documento 2024): al cliente y aviso al equipo. Puro. */
-import { esc, kit, renderShell, whatsappUrl, UI } from "@/notifications/lib/email-layout";
+import { botonMila, esc, renderShell, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 
 export interface RequestSummary {
@@ -21,10 +21,10 @@ const COPY = {
 export function buildRequestCustomerEmail(s: RequestSummary, lang: string) {
   const c = lang === "es" ? COPY.es : COPY.en;
   const { N9, LINE, SOFT } = UI;
-  const { primary } = kit();
   const rows: [string, string | null][] = [[c.folio, s.ref], [c.trip, `${s.tripTitle} (${s.tripCode})`], [c.when, s.when], [c.option, s.option], [c.pax, s.pax], [c.addons, s.addons ?? null], [c.est, s.estimate]];
   const table = rows.filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:110px">${esc(k)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(v!)}</td></tr>`).join("");
-  const wa = whatsappUrl(s.whatsapp, `Hola Travel Puzzle, mi folio es ${s.ref}.`);
+  // REQ-11178 REQ-11389: botón «Escríbele a Mila por WhatsApp» con el folio (LEGACY: «Hola Travel Puzzle, mi folio es …» y c.wa).
+  const mila = botonMila({ whatsapp: s.whatsapp, lang, folio: s.ref, viaje: s.tripTitle, tipo: "solicitud", quiero: lang === "es" ? "quiero darle seguimiento" : "I'd like to follow up" });
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${N9}">${esc(c.title)}</h1>
 <p style="font-size:15px;line-height:1.55;color:${N9};margin:0">${esc(c.lead)}</p>
@@ -32,9 +32,9 @@ export function buildRequestCustomerEmail(s: RequestSummary, lang: string) {
 ${s.comments ? `<p style="font-size:13px;color:${B.muted};margin:12px 0 0;white-space:pre-line">${esc(s.comments)}</p>` : ""}
 <p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(c.note)}</p>
 </td></tr>
-${wa ? `<tr><td style="padding:22px 26px 0">${primary(wa, c.wa)}</td></tr>` : ""}`;
+${mila.html}`;
   const html = renderShell({ lang: lang === "es" ? "es" : "en", subject: c.subject, preheader: c.lead, logoUrl: s.logoUrl, labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Te armamos tu viaje" }, body });
-  const text = [c.subject, "", c.lead, "", ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), ...(s.comments ? ["", s.comments] : []), "", c.note, ...(wa ? ["", `WhatsApp: ${wa}`] : [])].join("\n");
+  const text = [c.subject, "", c.lead, "", ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), ...(s.comments ? ["", s.comments] : []), "", c.note, ...(mila.text ? ["", mila.text] : [])].join("\n");
   return { subject: c.subject, html, text };
 }
 
