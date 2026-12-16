@@ -56,7 +56,8 @@ describe("REQ-11367: pago recibido mientras Big Bus confirma", () => {
     const m = buildConfirmingCustomerEmail({ ref: "SOL-1", title: "Big Bus NY", firstName: "Ana", logoUrl: "https://x/logo.png", whatsapp: "5215536490320" });
     expect(m.subject).toBe("Travel Puzzle / Estamos confirmando tu boleto · SOL-1");
     expect(m.text).toContain("Recibimos tu pago");
-    expect(m.text).not.toMatch(/reembols|\d+ ?(horas|días|%)/i);
+    // REQ-11178: el prellenado de Mila lleva el folio («SOL-1%20…» en la URL); la regla de copy se revisa sin las URL.
+    expect(m.text.replace(/https:\/\/\S+/g, "")).not.toMatch(/reembols|\d+ ?(horas|días|%)/i);
     expect(m.html).toContain("wa.me/5215536490320");
   });
   it("REQ-11367: en inglés", () => {

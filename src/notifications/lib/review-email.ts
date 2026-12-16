@@ -3,7 +3,7 @@
  * Función pura, mismo marco visual que los demás correos.
  */
 import { BRAND as B } from "./brand";
-import { esc, kit, renderShell, supportCard, whatsappUrl, UI, MONO, type ContactInfo } from "./email-layout";
+import { esc, kit, renderShell, supportCard, whatsappUrl, UI, MONO, type ContactInfo, BOTON_MILA, mensajeMila } from "./email-layout"; // REQ-11178
 import type { EmailLang } from "./booking-email";
 import { crossSellText, renderCrossSellHtml, type CrossSellBlock } from "./cross-sell";
 
@@ -40,8 +40,8 @@ const T = {
     tip: "Si te gustó, recuerda que en un free tour la propina es la forma de agradecer al guía.",
     next: "Tu siguiente plan", nextTitle: (c: string | null) => (c ? `Sigue explorando ${c}` : "Tu siguiente aventura"),
     free: "Free tour", see: "Ver tour",
-    help: "¿Algo salió mal? Cuéntanos", whatsapp: "Escríbenos por WhatsApp", waSub: "Toca el botón y cuéntanos por WhatsApp; lo resolvemos contigo.", support: "Soporte",
-    waText: (ref: string) => `Hola Travel Puzzle, tengo un comentario sobre mi tour (reserva ${ref}).`,
+    help: "¿Algo salió mal? Cuéntanos", whatsapp: BOTON_MILA.es /* REQ-11178; LEGACY: «Escríbenos por WhatsApp» */, waSub: "Toca el botón y cuéntale a Mila por WhatsApp; lo resolvemos contigo.", support: "Soporte",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "es", folio: ref, viaje, quiero: "tengo un comentario sobre mi tour" }), // REQ-11178
     myBooking: "Mi reserva", helpShort: "Ayuda", follow: "Síguenos", slogan: "Te armamos tu viaje",
     footer: "Travel Puzzle México · travelpuzzle.com.mx",
     unsubscribe: "¿Ya no quieres recibir recomendaciones por correo?", unsubscribeCta: "Darme de baja",
@@ -59,8 +59,8 @@ const T = {
     tip: "If you liked it, remember that on a free tour the tip is how you thank your guide.",
     next: "Your next plan", nextTitle: (c: string | null) => (c ? `Keep exploring ${c}` : "Your next adventure"),
     free: "Free tour", see: "See tour",
-    help: "Something went wrong? Tell us", whatsapp: "Message us on WhatsApp", waSub: "Tap the button and tell us on WhatsApp; we'll sort it out with you.", support: "Support",
-    waText: (ref: string) => `Hi Travel Puzzle, I have feedback about my tour (booking ${ref}).`,
+    help: "Something went wrong? Tell us", whatsapp: BOTON_MILA.en /* REQ-11178 */, waSub: "Tap the button and tell Mila on WhatsApp; we'll sort it out with you.", support: "Support",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "en", folio: ref, viaje, quiero: "I have feedback about my tour" }), // REQ-11178
     myBooking: "My booking", helpShort: "Help", follow: "Follow us", slogan: "Te armamos tu viaje",
     footer: "Travel Puzzle México · travelpuzzle.com.mx",
     unsubscribe: "Don't want recommendations by email anymore?", unsubscribeCta: "Unsubscribe",
@@ -72,7 +72,7 @@ export function buildReviewRequestEmail(d: ReviewEmailData) {
   const { N9, N8, LINE, SOFT, DIM } = UI;
   const { eyebrow, h2, status, primary } = kit();
   const writeUrl = `${d.reviewUrl}${d.reviewUrl.includes("?") ? "&" : "?"}write=1`;
-  const waUrl = whatsappUrl(d.contact?.whatsapp, t.waText(d.refNumber));
+  const waUrl = whatsappUrl(d.contact?.whatsapp, t.waText(d.refNumber, d.tourTitle));
   const sep = d.reviewUrl.includes("?") ? "&" : "?";
   const rateUrl = (n: number) => `${d.reviewUrl}${sep}rate=${n}`;
   const more = (d.moreTours ?? []).filter((x) => /^https:\/\//.test(x.imageUrl) && /^https?:\/\//.test(x.url)).slice(0, 3);

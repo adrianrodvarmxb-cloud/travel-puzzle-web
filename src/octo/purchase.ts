@@ -310,7 +310,7 @@ export async function cancelPurchase(p: { ref: string; email: string }, d: Purch
   if (d.registrarDevolucion) {
     await d.registrarDevolucion(req.id, `Cancelada por el cliente en Big Bus (OCTO ${b.uuid}); reembolso según lo que devuelva el operador.`).catch((e) => log(`devolución pedida ${req.ref}`, e));
   }
-  await d.sendCustomer({ to: req.email, ...buildCancelCustomerEmail({ ref: req.ref, title: req.tripTitle, firstName: req.firstName, logoUrl: d.logoUrl }) }).catch((e) => log(`correo de cancelación ${req.ref}`, e));
+  await d.sendCustomer({ to: req.email, ...buildCancelCustomerEmail({ ref: req.ref, title: req.tripTitle, firstName: req.firstName, logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) /* REQ-11178 */ }) }).catch((e) => log(`correo de cancelación ${req.ref}`, e));
   await alertTeam(d, req.ref, "Cancelación de compra directa: procesar el reembolso", b);
   return "cancelled";
 }
