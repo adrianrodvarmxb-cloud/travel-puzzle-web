@@ -62,3 +62,24 @@ export function cumplidosSinEvidencia(filas: FilaRequisito[], conPrueba: Set<str
     .filter((f) => !f.estado.includes(EVIDENCIA_DECLARADA))
     .map((f) => f.id);
 }
+
+/** REQ-11008: marca de un CUMPLIDO que la revisión encontró sin hacer y espera la decisión del PO (regla: reclasificar uno por uno). */
+export const REVISION_PO_PENDIENTE = "revisión con el PO pendiente";
+
+/** REQ-11008: todos los folios que nombra un texto (código, pruebas o guiones de `src/`, `gateway/`, `tests/`). */
+export function foliosMencionados(texto: string): Set<string> {
+  return new Set(texto.match(/\bREQ-\d+\b/g) ?? []);
+}
+
+/**
+ * REQ-11008: folios CUMPLIDO de cualquier tipo sin rastro en el código ni en las pruebas, sin evidencia declarada
+ * y sin la marca de revisión pendiente con el PO. Complementa a `cumplidosSinEvidencia` (solo tipo CÓDIGO).
+ */
+export function cumplidosSinRastro(filas: FilaRequisito[], mencionados: Set<string>): string[] {
+  return filas
+    .filter((f) => f.estado.startsWith("CUMPLIDO"))
+    .filter((f) => !mencionados.has(f.id))
+    .filter((f) => !f.estado.includes(EVIDENCIA_DECLARADA))
+    .filter((f) => !f.estado.includes(REVISION_PO_PENDIENTE))
+    .map((f) => f.id);
+}

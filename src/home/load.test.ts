@@ -236,3 +236,63 @@ describe("REQ-10517: un Tour de providerId «tangol» sin reseñas sale en los c
     expect(out.dayTrips.map((d) => (d.type === "tour" ? d.tour.id : d.trip.id))).toEqual(["tg2"]);
   });
 });
+
+describe("REQ-11412: las candidatas del inicio se leen de D1 una vez para todos los idiomas y ambos carruseles", () => {
+  type Row = Record<string, unknown>;
+  const row = (i: number, o: Row = {}): Row => ({ id: `t${i}`, externalId: i, providerId: "tangol", cityId: i, cityName: `Ciudad ${i}`, countryCode: "ar", categoryId: 9000001, durationMinutes: 180, price: 90, rating: 4.8, reviews: 50 + i, titleEs: `Recorrido ${i}`, titleEn: `Walk ${i}`, ...o });
+  function countingPrisma(all: Row[], day: Row[]) {
+    const calls = { n: 0 };
+    const $queryRaw = async (strings: TemplateStringsArray, ...values: unknown[]) => {
+      calls.n++;
+      if (strings.join("?").includes("SUM(")) return [{ s: 4800, v: 1000 }];
+      return values.includes(1500) ? day : all;
+    };
+    return { prisma: { ...(fakePrisma() as unknown as Record<string, unknown>), $queryRaw } as unknown as PrismaClient, calls };
+  }
+  /** Memo en memoria con la misma forma que la caché compartida: guarda JSON por llave. */
+  function mapMemo() {
+    const store = new Map<string, unknown>();
+    const keys: string[] = [];
+    const memo = async <T,>(parts: Record<string, unknown>, load: () => Promise<T>): Promise<T> => {
+      const k = JSON.stringify(parts); keys.push(k);
+      if (!store.has(k)) store.set(k, JSON.stringify(await load())); // como la caché: viaja como JSON
+      return JSON.parse(store.get(k) as string) as T;
+    };
+    return { memo, keys };
+  }
+
+  it("REQ-11412: con el memo, dos idiomas (viajes propios distintos) leen D1 una sola vez (3 consultas, no 6) y la llave no lleva idioma", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const all = Array.from({ length: 30 }, (_, i) => row(i));
+    const day = Array.from({ length: 10 }, (_, i) => row(100 + i, { categoryId: 9000002, durationMinutes: 600, titleEs: `Excursión ${i}`, titleEn: `Day trip ${i}` }));
+    const { prisma, calls } = countingPrisma(all, day);
+    const { memo, keys } = mapMemo();
+    const es = await loadCarouselOrder(prisma, true, [], homeTaxonomy(true), memo);
+    const en = await loadCarouselOrder(prisma, true, [], homeTaxonomy(true), memo);
+    expect(calls.n).toBe(3);
+    expect(en).toEqual(es);
+    expect(keys.every((k) => !/lang/.test(k))).toBe(true);
+    expect(JSON.parse(keys[0])).toMatchObject({ includePaid: true, tax: true });
+  });
+
+  it("REQ-11412: el orden con memo es idéntico al de siempre (sin memo) y cambiar la bandera de pago o de taxonomía usa otra llave", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const all = Array.from({ length: 30 }, (_, i) => row(i));
+    const day = Array.from({ length: 10 }, (_, i) => row(100 + i, { categoryId: 9000002, durationMinutes: 600 }));
+    const sin = await loadCarouselOrder(countingPrisma(all, day).prisma, true, [], homeTaxonomy(true));
+    const { memo, keys } = mapMemo();
+    const con = await loadCarouselOrder(countingPrisma(all, day).prisma, true, [], homeTaxonomy(true), memo);
+    expect(con).toEqual(sin);
+    await loadCarouselOrder(countingPrisma(all, day).prisma, false, [], undefined, memo);
+    expect(new Set(keys).size).toBe(2);
+  });
+
+  it("REQ-11412: el inicio y /api/home/carrusel pasan el memo compartido, y su familia va a KV (un centro de datos no rearma lo que otro ya leyó)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { KV_FAMILIES } = await import("@/cache/lib/tiered-l2");
+    expect(KV_FAMILIES as readonly string[]).toContain("homeTourCandidates");
+    expect(readFileSync("src/home/candidates-cache.ts", "utf8")).toMatch(/cacheKey\("homeTourCandidates", [^)]*\), POLICY\.home/);
+    expect(readFileSync("src/home/carousel-load.ts", "utf8")).toMatch(/loadCarouselOrder\(prisma, includePaid, ownTrips, homeTaxonomy\(tax\), homeCandidatesMemo\)/);
+    expect(readFileSync("src/app/page.tsx", "utf8")).toMatch(/memoCandidates: homeCandidatesMemo/);
+  });
+});

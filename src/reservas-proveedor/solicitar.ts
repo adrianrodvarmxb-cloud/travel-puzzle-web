@@ -6,6 +6,7 @@
 // REQ-11319: cuando la solicitud sale directo al proveedor, se le avisa al viajero ('recibida', por Mila o correo).
 import type { Correo } from "@/proveedores/lib/correo";
 import { leerConfigReserva, destinatariosReserva } from "./lib/config";
+import type { Capacidad } from "@/proveedores/lib/publicacion";
 import { decidirSalida, estadoInicial } from "./lib/aprobacion";
 import { calcularCorte, limiteExterior } from "./lib/plazo";
 import { armarSolicitud, folioReserva } from "./lib/solicitud";
@@ -38,6 +39,8 @@ export interface DepsSolicitar {
   log?: (m: string) => void;
   /** REQ-11319: aviso al viajero (Mila o correo de respaldo). Sin ella no se le avisa. */
   cliente?: DepsAvisoCliente;
+  /** REQ-11438: candado de publicación (por omisión, el registro real de altas). */
+  candado?: (proveedorId: string, capacidad: Capacidad) => boolean;
 }
 
 export type ResultadoSolicitar =
@@ -66,7 +69,7 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar, cambio?: C
     }
     return "sin_proveedor";
   }
-  const config = leerConfigReserva(datos.proveedor);
+  const config = leerConfigReserva(datos.proveedor, d.candado); // REQ-11438
   const salida = decidirSalida(config);
   if (!config || salida === "no_solicitar") return "apagado";
   if (config.canalReserva === "portal") return "portal"; // REQ-11252 ya le avisa al PO con los datos

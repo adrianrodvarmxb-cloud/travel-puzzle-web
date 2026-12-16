@@ -32,6 +32,7 @@ const input: TangolDetailsInput = {
   hotel: "Hotel Centro",
   comments: "",
   language: "es",
+  guardian: true, // REQ-11410
 };
 
 function deps(over: Partial<TangolPurchaseDeps> = {}) {
@@ -127,5 +128,15 @@ describe("REQ-10964: retener en Stripe tras re-cotizar (G1 = B, G10 = A)", () =>
     const { d } = deps({ loadRates: async () => { throw new Error("pasarela caída"); }, log });
     expect(await startTangolPurchase(input, 150, d)).toEqual({ ok: false, code: "unavailable" });
     expect(log).toHaveBeenCalled();
+  });
+});
+
+describe("REQ-11410: el alta de la reserva guarda la confirmación del tutor con la hora del servidor", () => {
+  it("REQ-11410: la fila guardada lleva minorGuardian con la hora de `now`", async () => {
+    const { d, saved } = deps();
+    const r = await startTangolPurchase(input, 150, d);
+    expect(r.ok).toBe(true);
+    expect((saved[0].minorGuardian as { channel: string; at: string }).channel).toBe("reservar");
+    expect((saved[0].minorGuardian as { at: string }).at).toBe(d.now.toISOString());
   });
 });

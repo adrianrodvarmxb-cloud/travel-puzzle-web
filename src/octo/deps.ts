@@ -17,6 +17,7 @@ import { registrarDevolucion, type D1Devolucion } from "@/agente/devolucion-stor
 import type { CatalogPlan, CityKeywords } from "./lib/catalog";
 import type { PlanStore } from "./catalog-sync";
 import type { OctoBookingRow, PurchaseDeps, RequestInfo } from "./purchase";
+import { avisoMilaPostcompra } from "@/acompanamiento/aviso-mila";
 import cityKeywords from "./data/bigbus-ciudades.json";
 import bigbusImport from "../../imports/bigbus-2026.json";
 
@@ -24,6 +25,8 @@ const env = () => process.env as Record<string, string | undefined>;
 
 /** Iniciales de la agencia Big Bus en el gestor (imports/bigbus-2026.json → "BBT"). */
 export const AGENCY_INITIALS = (bigbusImport as { agency: { initials: string } }).agency.initials;
+/** REQ-10794: nombre de la agencia Big Bus en el gestor (imports/bigbus-2026.json → «Big Bus Tours»), el operador del boleto. */
+export const AGENCY_NAME = (bigbusImport as { agency: { name: string } }).agency.name;
 export const BIGBUS_CITY_REFS = (bigbusImport as { trips: { ref: string }[] }).trips.map((t) => t.ref);
 export const BIGBUS_CITY_KEYWORDS = cityKeywords as unknown as CityKeywords;
 
@@ -149,6 +152,8 @@ export function purchaseDeps(): PurchaseDeps {
     // REQ-11369: devolución pedida al proveedor en ProviderSettlement (REQ-11213); no reembolsa.
     registrarDevolucion: (requestId, nota) => registrarDevolucion(getD1() as unknown as D1Devolucion, requestId, "devolucion_pedida", nota, new Date(), "Cliente"),
     ...(organizer(e) ? { organizerEmail: organizer(e)! } : {}), // REQ-11358
+    ...(avisoMilaPostcompra(e) ? { avisarMila: avisoMilaPostcompra(e)! } : {}), // REQ-11415 (apagado en código)
+    operador: AGENCY_NAME, // REQ-10794
   };
 }
 

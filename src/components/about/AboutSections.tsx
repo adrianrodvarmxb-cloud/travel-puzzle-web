@@ -3,6 +3,7 @@ import { SectionHeading } from '@/components/home/v2/SectionHeading';
 import { ProofStrip, type ProofCounts } from '@/components/home/v2/ProofStrip';
 import { SectionBoundary } from '@/components/common/SectionBoundary';
 import { DarkCard } from '@/components/site/PageHeader';
+import { TeamMemberCard } from './TeamMemberCard';
 import { aboutSectionsToShow, type AboutSection } from '@/about/lib/content';
 import type { PublicStats } from '@/about/lib/public-stats';
 
@@ -71,8 +72,8 @@ export function AboutSections({ sections, stats, counts }: { sections: AboutSect
             return (
               <section key={s.id} id={s.id} className="mx-auto max-w-5xl scroll-mt-24 px-4 py-12">
                 <SectionHeading eyebrow={eyebrow} title={s.title} />
-                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  {s.members.map((m) => <li key={m.name}><DarkCard title={m.name}><p>{m.role}</p></DarkCard></li>)}
+                <ul className="mx-auto grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
+                  {s.members.map((m) => <li key={m.name}><TeamMemberCard name={m.name} role={m.role} photo={m.photo} /></li>)}
                 </ul>
               </section>
             );

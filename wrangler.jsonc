@@ -222,6 +222,9 @@
     // "true" solo con la migración 0017 aplicada, preview, prueba de humo y OK del PO. Nada del sitio la lee todavía (T3).
     // REQ-3510 (INC-015): detenida. Cada corrida dejaba ~50 mil filas en ExperienceTaxonomy sin borrarlas y la base D1
     // llegó a ~9,998 MB de 10 GB. Se vuelve a encender solo con la limpieza de REQ-3511, preview, humo y OK del PO.
+    // REQ-10669 / REQ-10676 (olas D4/D5, sin variable nueva por el tope de 128): "guardar" = el cron guarda una fila por
+    // tour en ExperienceClass (migración 0046, sin crecer); "guardar,leer" = además las páginas la leen. "true" sigue
+    // siendo el recálculo viejo de la 0017 (detenido). Se enciende con la 0046 aplicada, preview y humo.
     "TAXONOMY_SYNC_ENABLED": "false",
     // Taxonomía T3 (REQ-406…408, REQ-261): Free tour = formato pieza-libre (sin 8, 17, 20, 24, 26, 28, 29, 30, 31, 35), sin online,
     // servicios ni categorías sin mapear en /destinos, /la-primera-pieza, sitemaps, inicio y venta cruzada; traslados de FREETOUR a Traslados.
@@ -255,7 +258,8 @@
     // REQ-11408: tras la coma, la lista de espera (REQ-11165) sin variable nueva (tope de 128): "lista-espera-preview" la
     // enciende solo en hosts de preview para el humo; "lista-espera" en producción solo con OK del PO; "lista-espera-whatsapp"
     // ofrece además el aviso por WhatsApp (plantilla de Meta aprobada y OK del PO). Regreso: "true" (no toca datos).
-    "ADULT_CONTACT_CHECK_ENABLED": "true,lista-espera-preview",
+    // REQ-11424: "lista-espera" encendida en producción, solo correo (OK del PO en tarjeta, 13-12-2026 17:06 CDMX).
+    "ADULT_CONTACT_CHECK_ENABLED": "true,lista-espera",
     // REQ-084: casilla de marketing (LFPDPPP) en el registro. "true" con texto aprobado por PO y abogado y con el consentimiento guardado (migración).
     // REQ-11221: "true" por instrucción del PO (11-12-2026 06:07 UTC, «SI FUSIONALO Y PRENDELO DE UNA VEZ», REQ-11222): casilla opcional
     // de recomendaciones en el paso de reserva, guardada con fecha, versión y método (REQ-11202, migración 0039). Regreso: "false".

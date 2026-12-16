@@ -82,3 +82,43 @@ describe("parsePaymentEvent: retención", () => {
     expect(parsePaymentEvent({ type: "checkout.session.completed", data: { object: hold({ metadata: { payment_id: "pay_h1" } }) } })).toEqual({ type: "ignore" });
   });
 });
+
+describe("parsePaymentEvent: reembolsos y liberaciones (REQ-11425)", () => {
+  const charge = (over: Record<string, unknown> = {}) => ({
+    id: "ch_1", object: "charge", amount: 190600, amount_refunded: 190600, refunded: true, payment_intent: "pi_1",
+    metadata: { payment_id: "pay_1" }, ...over,
+  });
+  const pi = (over: Record<string, unknown> = {}) => ({
+    id: "pi_h1", object: "payment_intent", amount: 150000, status: "canceled", cancellation_reason: "requested_by_customer",
+    metadata: { payment_id: "pay_h1", hold: "1" }, ...over,
+  });
+  it("REQ-11425: charge.refunded total → refunded con el pago, la intención y lo reembolsado", () => {
+    expect(parsePaymentEvent({ type: "charge.refunded", data: { object: charge() } })).toEqual({
+      type: "refunded", paymentId: "pay_1", paymentIntent: "pi_1", refundedCentavos: 190600, amountCentavos: 190600, full: true,
+    });
+  });
+  it("REQ-11425: charge.refunded parcial → refunded con full=false", () => {
+    expect(parsePaymentEvent({ type: "charge.refunded", data: { object: charge({ amount_refunded: 50000, refunded: false }) } })).toMatchObject({
+      type: "refunded", refundedCentavos: 50000, full: false,
+    });
+  });
+  it("REQ-11425: el cargo sin metadata se reconoce por su payment_intent (paymentId null)", () => {
+    expect(parsePaymentEvent({ type: "charge.refunded", data: { object: charge({ metadata: {} }) } })).toMatchObject({ type: "refunded", paymentId: null, paymentIntent: "pi_1" });
+  });
+  it("REQ-11425: charge.refunded sin payment_intent → ignore (no es de un pago del sitio)", () => {
+    expect(parsePaymentEvent({ type: "charge.refunded", data: { object: charge({ payment_intent: null }) } })).toEqual({ type: "ignore" });
+  });
+  it("REQ-11425: payment_intent.canceled → released con el pago, la intención y el motivo", () => {
+    expect(parsePaymentEvent({ type: "payment_intent.canceled", data: { object: pi() } })).toEqual({
+      type: "released", paymentId: "pay_h1", paymentIntent: "pi_h1", reason: "requested_by_customer",
+    });
+  });
+  it("REQ-11425: payment_intent.canceled sin metadata ni motivo → released con paymentId y reason null", () => {
+    expect(parsePaymentEvent({ type: "payment_intent.canceled", data: { object: pi({ metadata: {}, cancellation_reason: null }) } })).toEqual({
+      type: "released", paymentId: null, paymentIntent: "pi_h1", reason: null,
+    });
+  });
+  it("REQ-11425: un objeto que no es payment_intent no se toma por liberación", () => {
+    expect(parsePaymentEvent({ type: "payment_intent.canceled", data: { object: { id: "cs_x", object: "checkout.session" } } })).toEqual({ type: "ignore" });
+  });
+});

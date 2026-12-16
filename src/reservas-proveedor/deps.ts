@@ -13,7 +13,7 @@ import type { DepsBarrido } from "./barrido";
 import type { DepsAvisoCliente, DepsResolucion } from "./resolucion";
 import type { DepsRecordatoriosViaje } from "./recordatorios-viaje";
 import type { DepsGestionProveedor } from "./gestion-cliente";
-import { urlAvisosReserva } from "./lib/aviso-cliente";
+import { enviarAvisoMila } from "@/acompanamiento/aviso-mila";
 import { TERMINOS } from "@/legal/lib/terminos";
 import { confirmarAntesDeIso, fechaHoraCliente } from "./lib/plazo-cliente";
 
@@ -31,16 +31,10 @@ const base = (env: Env) => {
 
 /** REQ-11319: aviso al viajero: Mila por WhatsApp y, si no lo manda, el correo de respaldo (mismo remitente que los de pago). */
 function clienteDeps(env: Env, b: ReturnType<typeof base>): DepsAvisoCliente {
-  const url = urlAvisosReserva(env.MILA_AVISOS_URL);
   const site = (env.SITE_URL ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "");
   return {
     cliente: (ref) => b.repo.cliente(ref),
-    mila: url ? async (cuerpo) => {
-      const res = await fetch(url, { method: "POST", headers: { authorization: `Bearer ${env.MILA_AVISOS_SECRET ?? ""}`, "content-type": "application/json" },
-        body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(15_000) });
-      if (!res.ok) throw new Error(`avisos/reserva ${res.status}`);
-      return res.json().catch(() => null);
-    } : undefined,
+    mila: enviarAvisoMila(env), // REQ-11319 (REQ-11415: el mismo envío que las compras con API)
     correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); },
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
     log: b.log,

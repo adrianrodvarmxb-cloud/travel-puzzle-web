@@ -68,6 +68,7 @@ export function tripFichaInput(s: TripFichaSource, o: TripFichaOptions): TripInp
       title,
       summary: localized(tr, o.lang, "summary", t.summaryEs ?? "") || null,
       description: localized(tr, o.lang, "description", t.descriptionEs ?? "") || null,
+      endPoint: localized(tr, o.lang, "endPoint", t.endPoint ?? "") || null, // REQ-10901
       // REQ-11169: nombre y condición de cada adicional en el idioma pedido, con respaldo en español.
       extras: (t.extras ?? []).map((x, i) => ({
         name: localized(tr, o.lang, `extras.${i}.name`, x.name),

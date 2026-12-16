@@ -8,6 +8,7 @@
  */
 import { decideAfterCancel, decideAfterCancelDetails, tangolCancelWindow, type AdvisorReason, type CancelDecision } from "./lib/cancel-decision";
 import type { BookingDetailsResult, CancelBookingResult } from "./lib/booking";
+import { consultarEstadoTangol } from "./consulta-estado";
 
 export interface TangolBookingToCancel {
   bookingReference: string;
@@ -27,7 +28,7 @@ export interface CancelDeps {
   claimCancel(ref: string): Promise<boolean>;
   cancelBooking(p: { bookingReference: string; bookingConfirmation: string; currency: string; modoTest: boolean }): Promise<CancelBookingResult>;
   /** REQ-11343: con el número de Tangol (OX…), porque por nuestra referencia Tangol responde «unknown» en reservas reales. */
-  getBookingDetails(p: { bookingReference: string; bookingConfirmation?: string }): Promise<BookingDetailsResult>;
+  getBookingDetails(p: { bookingReference?: string; bookingConfirmation?: string }): Promise<BookingDetailsResult>;
   markCanceled(p: { ref: string; totalCancelAmount: number | null; currency: string | null }): Promise<unknown>;
   notifyTeam(m: { subject: string; text: string }): Promise<unknown>;
   /** REQ-11343: si Tangol rechaza, la reserva vuelve a «Confirmada» para poder reintentar. */
@@ -62,7 +63,8 @@ export async function cancelTangolBooking(ref: string, d: CancelDeps): Promise<C
   let decision: CancelDecision = decideAfterCancel(res);
   if (decision.action === "lookup") {
     let det: BookingDetailsResult | null = null;
-    try { det = await d.getBookingDetails({ bookingReference: b.bookingReference, bookingConfirmation: conf }); } /* REQ-11343 */ catch (e) { console.error(`[tangol-cancelar] GetBookingDetails ${ref}:`, (e as Error).message); }
+    // REQ-11343, REQ-11453: con el número de Tangol SOLO primero; luego con ambos y al final con el folio.
+    try { det = await consultarEstadoTangol((q) => d.getBookingDetails(q), { ref: b.bookingReference, ox: conf }); } catch (e) { console.error(`[tangol-cancelar] GetBookingDetails ${ref}:`, (e as Error).message); }
     decision = decideAfterCancelDetails(det);
   }
   const tell = (subject: string, text: string) => quiet(`aviso ${ref}`, () => d.notifyTeam({ subject: `Tangol ${ref}: ${subject}`, text }));

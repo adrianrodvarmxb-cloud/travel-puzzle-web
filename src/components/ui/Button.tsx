@@ -17,7 +17,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // Primary Blue Button (Main CTAs)
       primary: "bg-tp-blue-primary text-white hover:bg-[var(--tp-blue-primary-hover)] active:bg-[var(--tp-blue-primary-active)] shadow-[var(--tp-shadow-blue)] hover:shadow-lg hover:-translate-y-0.5",
       // Orange Accent Button (Search, Book Now)
-      accent: "bg-tp-orange-primary text-white hover:bg-[var(--tp-orange-hover)] shadow-[var(--tp-shadow-orange)] hover:shadow-lg hover:-translate-y-0.5",
+      accent: "bg-tp-orange-cta text-white hover:bg-tp-orange-cta-hover shadow-[var(--tp-shadow-orange)] hover:shadow-lg hover:-translate-y-0.5",
       // Secondary Gray Button
       secondary: "bg-[var(--tp-gray-200)] text-[var(--tp-gray-700)] hover:bg-[var(--tp-gray-300)]",
       // Outline Button (inherits text color from parent, or defaults to primary)
