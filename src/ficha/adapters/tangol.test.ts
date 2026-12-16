@@ -84,10 +84,10 @@ describe("REQ-11173: entradas a partidos de Tangol en la plantilla de Tangol, co
 });
 
 describe("REQ-11434: la temporada de Tangol sale en Datos clave desde seasonMonths (0047)", () => {
-  it("REQ-11434: meses de invierno → «De julio a septiembre»; 12 meses → «Todo el año»; sin meses, null", () => {
+  it("REQ-11434: meses de invierno → «De julio a septiembre»; 12 meses → null (REQ-10598, sin «Todo el año»); sin meses, null", () => {
     const con = (seasonMonths: number[] | null, lang: TangolInput["lang"] = "es") => tangolToFicha({ ...base(), lang, row: { ...base().row, seasonMonths } }).facts.season;
     expect(con([7, 8, 9])).toBe("De julio a septiembre");
-    expect(con([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])).toBe("Todo el año");
+    expect(con([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])).toBeNull(); // REQ-10598: decisión del PO 16-12, sin «Todo el año»
     expect(con([1, 2, 3, 11, 12], "en")).toBe("November to March");
     expect(con(null)).toBeNull();
     expect(checkFicha(tangolToFicha({ ...base(), row: { ...base().row, seasonMonths: [7, 8, 9] } })).ok).toBe(true);

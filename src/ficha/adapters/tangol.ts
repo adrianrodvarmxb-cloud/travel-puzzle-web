@@ -19,7 +19,13 @@ import { isTravelerFavorite } from "@/tours/lib/favorite";
 import { dificultadDesdeTexto } from "@/taxonomy/lib/difficulty";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { multilineText } from "../lib/meeting-groups";
-import { seasonLabel } from "../lib/season-label";
+import { parseSeasonMonths, seasonLabel } from "../lib/season-label";
+
+/** REQ-10598 (decisión del PO, 16-12-2026, opción B): la temporada solo sale si el tour opera unos meses; 12 meses → null (sin «Todo el año»). */
+const soloTemporada = (raw: unknown, lang: Parameters<typeof seasonLabel>[1]): string | null => {
+  const m = parseSeasonMonths(raw);
+  return m.length === 12 ? null : seasonLabel(m, lang);
+};
 
 export const TANGOL = "tangol";
 /**
@@ -92,7 +98,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
       durationMinutes: r.durationMinutes && r.durationMinutes > 0 ? r.durationMinutes : null,
       schedule: starts.length ? starts.join(" · ") : null,
       languages: strs(r.guideLanguages).map((l) => l.toLowerCase()),
-      season: seasonLabel(r.seasonMonths, i.lang), // REQ-11434: «Todo el año», «De julio a septiembre»…; sin meses, null
+      season: soloTemporada(r.seasonMonths, i.lang), // REQ-11434 + REQ-10598: «De julio a septiembre»…; todo el año o sin meses, null
       difficulty: dif?.nivel ?? null,
       ages,
     },
