@@ -4,6 +4,9 @@ Actualizado: 16 dic 2026, 00:20 UTC (15-12, 18:20 CDMX): hilo «Cerrar folios ab
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-10669 | Taxonomía guardada en la base y la página la lee | NUEVO | `src/taxonomy/lib/stored.ts`, `store-pass.ts`, `stored-read.ts` | `src/taxonomy/lib/stored.test.ts` | CUMPLIDO |
+| REQ-10676 | La página lee solo lo guardado; recálculo al publicar reglas | NUEVO | `src/taxonomy/stored-read.ts` | `src/taxonomy/lib/stored.test.ts` | CUMPLIDO |
+| REQ-1393 | Guardar el skill acuerdo-intermediacion-proveedor | NUEVO | — (skill instalado) | — | CUMPLIDO |
 | REQ-424 | Sin faceta «presupuesto» ni «Luna de miel» | RETRO | `src/taxonomy/data/dictionary.json` | `src/taxonomy/lib/circuit-facts.test.ts` (2) | CUMPLIDO |
 | REQ-426 | 6 continentes; rutas sin continente | RETRO | `src/home/lib/continents.ts` | `src/home/lib/continents.req426.test.ts` (3) | CUMPLIDO |
 | REQ-1299 | Mila no acepta condiciones de pago en borradores | RETRO | `src/proveedores/lib/borrador.ts`, `plantillas.ts` | `src/proveedores/lib/proveedores.test.ts` (2) | CUMPLIDO |
@@ -1577,7 +1580,7 @@ Fase «Antes de código»: solo documentos. Ningún REQ tiene código ni test to
 | REQ-406 | Corrige la regla de La Primera Pieza: precio 0 → pieza-libre, salvo 8, 17, 20, 24, 26, 28, 29, 30, 31 y 35 (hoy faltan la 26 y la 31). | `src/taxonomy/lib/primera-pieza.ts`, `destinations/lib/catalog.ts` (propuesto) | — | PENDIENTE |
 | REQ-407 | Las categorías 8 (online) y 31 (servicios de viaje) → formato «fuera»: no salen en Destinos ni en el sitemap y no cuentan para la regla de… | `destinations/lib/catalog.ts`, `indexing.ts` (propuesto) | — | PENDIENTE |
 | REQ-408 | Los ids 1, 2, 6 y 9, o cualquier id nuevo, → «por-revisar»: no se publican y se registran en el log del sync. | `src/taxonomy/lib/format.ts`, `recompute.ts` (propuesto) | — | PENDIENTE |
-| REQ-409 | La clasificación se guarda en campos o en una tabla propia de Travel Puzzle, nunca sobre los campos del proveedor. Se recalcula en cada… | `src/taxonomy/recompute.ts`, `migrations/0017_taxonomia.sql` (propuesto) | — | EN CURSO (conciliación 11-12-2026: 21 tests verdes; falta: listo, falta encender `TAXONOMY_SYNC_ENABLED` (hoy "false", detenida por INC-015).) |
+| REQ-409 | La clasificación se guarda en campos o en una tabla propia de Travel Puzzle, nunca sobre los campos del proveedor. Se recalcula en cada… | `src/taxonomy/recompute.ts`, `migrations/0017_taxonomia.sql` (propuesto) | — | REEMPLAZADO por REQ-11444/REQ-11445 (16-12-2026, TAXONOMY_SYNC_ENABLED="guardar,leer") |
 | REQ-410 | Formato: activo desde el primer día. Tema: se publica solo si una muestra revisada a mano de 200 tours da ≥ 90 % de precisión… el estado de… | `src/taxonomy/lib/publish.ts` (propuesto) | — | PENDIENTE (muestra entregada para revisión) |
 | REQ-411 | «Ciudad y barrios» queda como base, no como filtro (marca el 70 % del catálogo). Revisar falsos positivos conocidos: «game» en… | `src/taxonomy/lib/themes.ts` (propuesto) | — | PENDIENTE |
 | REQ-412 | Regla dura: un formato, tema o atributo sin productos activos para esa ciudad o filtro no se muestra. Nunca un chip, conteo o sección en… | `src/taxonomy/lib/publish.ts` (propuesto) | — | PENDIENTE |
