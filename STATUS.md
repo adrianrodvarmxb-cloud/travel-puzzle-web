@@ -2401,3 +2401,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11472 | INC-039: Mila copia siempre a Adri y a Claudia | NUEVO | src/notifications/lib/correo-mila.ts, src/notifications/lib/remitente-mila.ts | src/notifications/lib/correo-mila.test.ts | EN CURSO |
 | REQ-11466 | Facebook no publica tarjetas sin imagen (vuelve a leer el enlace o sale como foto) y reparación de los posts del 6-16 dic | NUEVO (INC-038) | src/redes/run.ts, src/redes/lib/api.ts, src/redes/lib/reparar-facebook.ts, src/redes/reparar-facebook.ts, src/scripts/redes-facebook-reparar.ts, .github/workflows/redes-facebook-reparar.yml | src/redes/run.test.ts, src/redes/lib/reparar-facebook.test.ts, src/redes/reparar-facebook.test.ts | EN CURSO |
 | REQ-11467 | robots.txt: lectores de vista previa leen URL con utm/gclid/fbclid | NUEVO (INC-038) | src/seo/lib/robots.ts | src/seo/lib/robots.test.ts | CUMPLIDO |
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11474 | Con o sin convenio firmado, proveedor sin API retiene hasta que el proveedor confirme; firmar no abre cobro directo | NUEVO (PO, 16-12-2026) | `src/reservas-proveedor/lib/dinero.ts`, `src/proveedores/lib/publicacion.ts` | `src/reservas-proveedor/lib/retener-hasta-confirmar.test.ts` | CUMPLIDO |
