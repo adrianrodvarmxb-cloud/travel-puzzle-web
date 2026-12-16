@@ -36,7 +36,7 @@ describe("REQ-10779: viaje de agencia → modelo de la ficha", () => {
   it("REQ-10779: una sola cancelación (decisión 34): sin tramo con reembolso íntegro queda «parcial»; estándar = 24 h; con 100 % a N días, N×24 h", () => {
     expect(tripToFicha(base()).cancellation).toEqual({ hours: null, text: "Reembolso parcial según anticipación" }); // REQ-10890
     expect(tripToFicha({ ...base(), row: { ...base().row, cancellation: { type: "standard", tiers: [] } } }).cancellation).toEqual({ hours: 24, text: null });
-    expect(tripToFicha({ ...base(), row: { ...base().row, cancellation: { type: "custom", tiers: [{ daysBefore: 10, refundPct: 100 }, { daysBefore: 0, refundPct: 0 }] } } }).cancellation).toEqual({ hours: 240, text: null });
+    expect(tripToFicha({ ...base(), row: { ...base().row, cancellation: { type: "custom", tiers: [{ daysBefore: 10, refundPct: 100 }, { daysBefore: 0, refundPct: 0 }] } } }).cancellation).toEqual({ hours: 264, text: null }); // REQ-11465: Turismo Asiático (fixture) suma el colchón de 24 h de su acuerdo
     expect(tripToFicha({ ...base(), row: { ...base().row, cancellation: null } }).cancellation).toBeNull();
   });
   it("REQ-10779: Big Bus y todo traslado caen en la sección Traslados (decisión 1); compra directa = purchase", () => {

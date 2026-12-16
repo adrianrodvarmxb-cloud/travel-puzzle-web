@@ -19,7 +19,7 @@ describe("page-views: las props de los 21 bloques y el panel desde el modelo (ol
     for (const id of BLOCK_ORDER) expect(v[id], id).toBeDefined();
     expect(v.migas?.items.map((c) => c.name)).toEqual(["Inicio", "Destinos", "Argentina", "El Calafate", "Tour de ejemplo"]);
     expect(v.condiciones?.view.howTitle).toBe("Cómo funciona tu reserva");
-    expect(v.condiciones?.view.howSteps.join(" ")).toContain("48 horas hábiles");
+    expect(v.condiciones?.view.howSteps).toEqual([]); // REQ-11461 (PO 16 dic 2026)
     expect(v.incluye?.headings).toEqual({ incluye: "Incluye", noIncluye: "No incluye" });
     expect(v.mila?.view?.href).toContain("wa.me/5215512345678");
     expect(v.garantias?.view.termsHref).toMatch(/^\/terminos/);
@@ -71,7 +71,8 @@ describe("page-views: las props de los 21 bloques y el panel desde el modelo (ol
     const html = renderToStaticMarkup(createElement(FichaView, { order: p.order, views: p.views }));
     expect(html).toContain('data-ficha="unica"');
     expect(html).toContain("Tour de ejemplo");
-    expect(html).toContain("Cómo funciona tu reserva");
+    expect(html).not.toContain("Cómo funciona tu reserva"); // REQ-11461 (PO 16 dic 2026)
+    expect(html).not.toContain("Solo retenemos el importe"); // REQ-11460
     expect(html).not.toContain("N/D");
   });
 

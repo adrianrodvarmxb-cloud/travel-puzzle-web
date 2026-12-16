@@ -23,7 +23,7 @@ describe("REQ-11079: «Cómo funciona tu reserva» no promete el flujo de solici
     }
   });
   it("REQ-11079: los demás proveedores conservan sus pasos", () => {
-    expect(fichaViews(input()).condiciones?.view.howSteps.join(" ")).toContain("48 horas hábiles");
+    expect(fichaViews(input()).condiciones?.view.howSteps).toEqual([]); // REQ-11461 (PO 16 dic 2026): ningún proveedor lleva «Cómo funciona tu reserva»
   });
 });
 

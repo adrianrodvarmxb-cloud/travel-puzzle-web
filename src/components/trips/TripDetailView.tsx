@@ -26,7 +26,7 @@ import { BigBusBuyBox } from '@/components/trips/BigBusBuyBox';
 import { bigBusRefForTrip } from '@/octo/lib/public-view';
 import { bigBusOctoConfig } from '@/octo/lib/config';
 import bigBusCities from '@/octo/data/bigbus-ciudades.json';
-import { policyLines, policySummary, policyText } from '@/trips/lib/cancel-policy';
+import { policyLines, policySummary, policyText, politicaConRespaldo } from '@/trips/lib/cancel-policy';
 import { bookingSteps, isCardHoldEnabled } from '@/trips/lib/booking-steps';
 import { loadTripBySlug } from '@/trips/public-load';
 import { tripCopy } from '@/trips/lib/copy';
@@ -83,13 +83,13 @@ export async function TripDetailView({ data, path, breadcrumbs, prellenado }: { 
         ? await toursForPlace({ city: tourCity, country: trip.countries[0] ?? null }, lang, crossSellDeps()).catch((e) => { console.error('[venta cruzada]', (e as Error).message); return []; })
         : [];
     // REQ-040: la política de la ficha se ve junto al precio y se acepta al enviar (como Civitatis/GetYourGuide).
-    const policySum = policySummary(trip.cancellation);
+    const policySum = policySummary(politicaConRespaldo(trip.cancellation, { tripId: trip.id, agencyId: (trip as { agencyId?: string | null }).agencyId ?? null })) /* REQ-11465 */;
     const policy = { text: policyText(policySum, c), free: policySum.kind === 'free' };
     // REQ-060 (PO, 5 nov 2026): la política no se ve a primera vista; solo desde la casilla de aceptación (y en el contrato).
     const SHOW_POLICY_ON_PAGE = false;
     // REQ-059: "Cómo funciona tu reserva" solo promete lo que existe (retención en tarjeta tras STRIPE_HOLD_ENABLED).
     const steps = bookingSteps(lang, { cardHold: isCardHoldEnabled(env.STRIPE_HOLD_ENABLED) });
-    const cancel = policyLines(trip.cancellation, c, lang); // REQ-11331: con nota del proveedor, la nota en el idioma del visitante
+    const cancel = policyLines(politicaConRespaldo(trip.cancellation, { tripId: trip.id, agencyId: (trip as { agencyId?: string | null }).agencyId ?? null }), c, lang) /* REQ-11465 */; // REQ-11331: con nota del proveedor, la nota en el idioma del visitante
     // REQ-10870: marcado Product+TouristTrip, «En breve», tarjeta, duración, idiomas y operador salen de `tripFichaLd`,
     // el mismo cálculo que usa la plantilla única (REQ-576/577/581 sin cambios; la cancelación no entra mientras REQ-060 la oculte).
     const ld = tripFichaLd({ data, path, lang, env, cancellation: SHOW_POLICY_ON_PAGE ? policy.text : null });
@@ -159,7 +159,7 @@ export async function TripDetailView({ data, path, breadcrumbs, prellenado }: { 
                                         points={trip.meetingPoints.map((p, i) => ({ ...p, instructions: p.instructions ? L(`meetingPoints.${i}.instructions`, p.instructions) : '', photo: p.photoKey ? imageUrl(p.photoKey) : null }))} />
                                 </TripSection>
                             )}
-                            {trip.kind !== 'personalizado' && (
+                            {trip.kind !== 'personalizado' && steps.steps.length > 0 && ( /* PO 16 dic 2026: sin pasos, sin bloque */
                                 <TripSection title={steps.title}>
                                     <ol className="list-decimal space-y-2 pl-5">{steps.steps.map((x) => <li key={x}>{x}</li>)}</ol>
                                 </TripSection>
