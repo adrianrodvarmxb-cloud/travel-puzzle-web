@@ -106,12 +106,15 @@ function paragraphBlocks(html: string): string[] {
  * oración; el resto del texto del proveedor queda igual. Puro.
  */
 const REQUEST_SENTENCE = /(^|[.!?]\s+|>\s*)[^.!?<>]*?(?:disponibilidad|availability)[^.!?<>]*?(?:antes de cualquier cobro|antes de cobrar|before any charge|before charging)[^.!?<>]*[.!?]?/gi;
+// REQ-11459 (auditoría 16 dic): la variante de Big Bus «Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti».
+const ADVISOR_SENTENCE = /(^|[.!?]\s+|>\s*)[^.!?<>]*?(?:asesor de Travel Puzzle|Travel Puzzle advisor)[^.!?<>]*?(?:disponibilidad|availability)[^.!?<>]*[.!?]?/gi;
 export const QUITAR_AVISO_DISPONIBILIDAD = true;
 
 // REQ-11459
 export function withoutRequestSentence(html: string): string {
   if (!QUITAR_AVISO_DISPONIBILIDAD) return html;
-  return html.replace(REQUEST_SENTENCE, (_m, lead: string) => lead.replace(/\s+$/, ""));
+  const drop = (_m: string, lead: string) => lead.replace(/\s+$/, "");
+  return html.replace(REQUEST_SENTENCE, drop).replace(ADVISOR_SENTENCE, drop);
 }
 
 // REQ-11066

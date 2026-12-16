@@ -85,3 +85,23 @@ describe("Mila lee el carrito (REQ-11430)", () => {
     expect(await codigoDelDueno(vacio.deps, `${ID}.${SECRET}`)).toBeNull();
   });
 });
+
+describe("REQ-11458: Mila lee los mismos pesos finales que el viajero", () => {
+  it("REQ-11458: una pieza en USD sale en pesos finales con «Equivale a … USD»; total en pesos", async () => {
+    const sql = new DatabaseSync(":memory:");
+    sql.exec(`CREATE TABLE "Tour"("id" TEXT PRIMARY KEY)`);
+    sql.exec(SQL);
+    const db: Db = {
+      all: async <T,>(s: string, ...p: unknown[]) => sql.prepare(s).all(...p) as T[],
+      run: async (s: string, ...p: unknown[]) => Number((sql.prepare(s).run(...p) as { changes: number | bigint }).changes),
+    };
+    const repo = createServerCartRepo(db);
+    const hash = await sha256(SECRET);
+    const usd: PricedPiece = { provider: "tangol", title: "Minitrekking", quote: false, amount: 435, currency: "USD" };
+    await repo.save(addLine(emptyServerCart(ID, hash), { ref: "minitrekking", date: "2027-01-16", adults: 1, children: 0, kind: "experiencia" }, usd, "2026-12-13T10:00:00Z"), "2026-12-13T10:00:00Z");
+    const r = await carritoParaMila({ enabled: true, repo, sha256, fx: async () => ({ USD: 18, EUR: 21, date: "2026-12-16" }) }, codigoLectura(ID, hash));
+    const body = r.body as { piezas: { precio: string }[]; total: string[] };
+    expect(body.piezas[0].precio).toMatch(/^MXN \$[\d,]+ · Equivale a \$435 USD$/);
+    expect(body.total[0]).toMatch(/^MXN \$/);
+  });
+});

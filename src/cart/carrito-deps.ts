@@ -61,5 +61,5 @@ async function serverCartRepo() {
 /** REQ-11430: dependencias de la lectura del carrito para Mila y del código del botón «Revisar mi viaje con Mila». */
 export async function carritoMilaDeps(enabled: boolean): Promise<CarritoMilaDeps> {
     const { repo } = await serverCartRepo();
-    return { enabled, repo, sha256 };
+    return { enabled, repo, sha256, fx: async () => (await import('@/trips/public-load')).loadFx() }; // REQ-11458
 }
