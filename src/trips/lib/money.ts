@@ -63,10 +63,17 @@ const NOTE: Record<string, { fix: string; pay: string; final: string }> = {
  * la propiedad» de Booking. false regresa a solo pesos (reversible).
  */
 export const MOSTRAR_MONEDA_PROVEEDOR = true;
-const EN_MONEDA_PROVEEDOR: Record<string, string> = { es: "en moneda del proveedor", en: "in the provider's currency", pt: "na moeda do fornecedor", fr: "dans la devise du prestataire", de: "in der Währung des Anbieters", it: "nella valuta del fornitore" };
-/** «EUR €90 en moneda del proveedor»: el monto ya formateado + la etiqueta en el idioma (sin `Intl` aquí). */
+// PO, 16 dic 2026 (20:43 CDMX): «Equivale a €84 EUR», sin decir «del proveedor» (al operador se le nombra una sola vez).
+const EQUIVALE: Record<string, string> = { es: "Equivale a", en: "Equivalent to", pt: "Equivale a", fr: "Équivaut à", de: "Entspricht", it: "Equivale a" };
+/** «Equivale a €84 EUR» a partir del monto ya formateado («EUR €84»), sin `Intl` aquí. */
 export function providerCurrencyText(formatted: string, lang = "es"): string {
-  return `${formatted} ${EN_MONEDA_PROVEEDOR[lang] ?? EN_MONEDA_PROVEEDOR.en}`;
+  const m = /^([A-Z]{3})\s+(.+)$/.exec(formatted.trim());
+  const amount = m ? `${m[2]} ${m[1]}` : formatted.trim();
+  return `${EQUIVALE[lang] ?? EQUIVALE.en} ${amount}`;
+}
+/** ¿Es la línea de la moneda del proveedor (y no «aprox. …»)? Para que las tarjetas la pongan abajo en chico. */
+export function isProviderCurrencyText(s: string | null | undefined): boolean {
+  return !!s && Object.values(EQUIVALE).some((p) => s.startsWith(`${p} `));
 }
 
 /** REQ-11211: true = pesos finales con el colchón (opción A). false regresa a pesos al FIX con la moneda original al lado. */
