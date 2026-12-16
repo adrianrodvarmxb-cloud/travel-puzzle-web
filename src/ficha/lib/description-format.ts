@@ -98,10 +98,26 @@ function paragraphBlocks(html: string): string[] {
   return out;
 }
 
+/**
+ * PO, 16 dic 2026 (ficha de Extime; «esto es para todos los proveedores que no tengan API»; folio pendiente por el
+ * congelamiento, se asigna el 21 dic): la oración que repite que se confirma la disponibilidad antes de cobrar
+ * («Tu asesor de Travel Puzzle confirma la disponibilidad con Extime Travel antes de cualquier cobro.») se quita de la
+ * descripción. El proceso completo ya vive en «Cómo funciona tu reserva» (mismo criterio que REQ-10902). Solo esa
+ * oración; el resto del texto del proveedor queda igual. Puro.
+ */
+const REQUEST_SENTENCE = /(^|[.!?]\s+|>\s*)[^.!?<>]*?(?:disponibilidad|availability)[^.!?<>]*?(?:antes de cualquier cobro|antes de cobrar|before any charge|before charging)[^.!?<>]*[.!?]?/gi;
+export const QUITAR_AVISO_DISPONIBILIDAD = true;
+
+// PO 16 dic 2026
+export function withoutRequestSentence(html: string): string {
+  if (!QUITAR_AVISO_DISPONIBILIDAD) return html;
+  return html.replace(REQUEST_SENTENCE, (_m, lead: string) => lead.replace(/\s+$/, ""));
+}
+
 // REQ-11066
 export function formatDescription(html: string | null): string | null {
   if (!html) return null;
-  const clean = normalizeBold(html.replace(/&nbsp;/gi, " ")).replace(/[ \t ]{2,}/g, " ");
+  const clean = normalizeBold(withoutRequestSentence(html.replace(/&nbsp;/gi, " "))).replace(/[ \t ]{2,}/g, " ");
   const out: string[] = [];
   let list: string[] = [];
   const flush = () => { if (list.length) out.push(`<ul>${list.map((li) => `<li>${li}</li>`).join("")}</ul>`); list = []; };
