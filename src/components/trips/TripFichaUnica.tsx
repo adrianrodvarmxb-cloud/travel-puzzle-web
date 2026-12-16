@@ -33,7 +33,7 @@ import { TripRequestForm } from '@/components/trips/TripRequestForm';
 import { TripCalendarioSolicitud } from '@/components/trips/TripCalendarioSolicitud'; // REQ-11147
 import { BigBusBuyBox } from '@/components/trips/BigBusBuyBox';
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
-import { calendarView } from '@/tours/lib/calendar-view';
+import { calendarViewFinal } from '@/ficha/lib/calendar-pesos'; // REQ-11458
 import { isTripCalendarEnabled, tripCalendar } from '@/trips/lib/trip-calendar'; // REQ-10863
 import { bigBusRefForTrip } from '@/octo/lib/public-view';
 import { bigBusOctoConfig } from '@/octo/lib/config';
@@ -118,7 +118,7 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
         ? (() => {
             const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 });
             if (!cal) return null;
-            const vista = calendarView(cal, lang);
+            const vista = calendarViewFinal(cal, fx, lang); // REQ-11458: pesos finales y moneda del proveedor
             return conAdicionales ? markSpecialDays(vista, (d) => isSpecialDay(d, trip), lang) : vista;
         })()
         : null;

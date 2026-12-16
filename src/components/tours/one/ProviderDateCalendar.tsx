@@ -77,6 +77,8 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                                 <>
                                     <span className="text-sm font-medium leading-none">{c.day}</span>
                                     {c.price && <span className={`mt-1 block text-[10px] leading-none ${elegido ? 'text-white/90' : 'text-muted-foreground'}`}>{c.price}</span>}
+                                    {/* REQ-11458: la moneda del proveedor, chica bajo los pesos finales. */}
+                                    {c.price && c.sub && <span data-precio-proveedor className={`mt-0.5 block text-[8px] leading-none ${elegido ? 'text-white/80' : 'text-muted-foreground/80'}`}>{c.sub}</span>}
                                     {/* REQ-10863 (G3): se ofrece sin precio publicado; se dice, no se inventa. */}
                                     {!c.price && c.quote && <span className="mt-1 block text-[9px] leading-none text-muted-foreground">{view.copy.quote}</span>}
                                     {/* REQ-11228: puntito ligero en los días con recargo o adicional especial. */}

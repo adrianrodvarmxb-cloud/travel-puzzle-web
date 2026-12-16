@@ -14,6 +14,8 @@ export interface CellView {
   bookable: boolean;
   /** Precio público ya formateado (sin Intl), o null si ese día no se ofrece o es gratis. */
   price: string | null;
+  /** REQ-11458: precio del día en la moneda del proveedor, chico bajo los pesos finales («€84», «US$53»). */
+  sub?: string;
   /** Se ofrece sin precio publicado: «por confirmar» (REQ-10863, plan REQ-3454 G3). Ausente en los demás días. */
   quote?: true;
   /** REQ-11228: día con recargo o adicional especial (puntito y leyenda). Ausente en los demás días. */

@@ -20,7 +20,7 @@ import { guaranteeItems, onlinePaymentsFromEnv } from '@/trips/lib/guarantees';
 import { TripMeetingPoints } from '@/components/trips/TripMeetingPoints';
 import { TripRequestForm } from '@/components/trips/TripRequestForm';
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
-import { calendarView } from '@/tours/lib/calendar-view';
+import { calendarViewFinal } from '@/ficha/lib/calendar-pesos'; // REQ-11458
 import { isTripCalendarEnabled, tripCalendar } from '@/trips/lib/trip-calendar'; // REQ-10863
 import { BigBusBuyBox } from '@/components/trips/BigBusBuyBox';
 import { bigBusRefForTrip } from '@/octo/lib/public-view';
@@ -97,7 +97,7 @@ export async function TripDetailView({ data, path, breadcrumbs, prellenado }: { 
     // REQ-10863 (plan REQ-3454, G1–G5 = A): calendario con precio por día del viaje, tras TRIP_CALENDAR_ENABLED. Apagada, o sin
     // un solo día que salga en la ventana, queda en null y la ficha se ve como hoy (nunca un calendario vacío ni un neto).
     const calendario = isTripCalendarEnabled(env.TRIP_CALENDAR_ENABLED)
-        ? (() => { const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 }); return cal ? calendarView(cal, lang) : null; })()
+        ? (() => { const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 }); return cal ? calendarViewFinal(cal, fx, lang) : null; /* REQ-11458 */ })()
         : null;
     // REQ-3423
     const bigBusRef = bigBusOctoConfig(process.env as Record<string, string | undefined>) ? bigBusRefForTrip(trip.id, Object.keys(bigBusCities).filter((k) => !k.startsWith('_'))) : null;
