@@ -23,6 +23,7 @@ export type Evento =
 export type AccionDinero = "capturar" | "liberar" | "manual_cobrar" | "manual_liberar";
 
 // REQ-11317, REQ-11318
+// REQ-11474: con o sin convenio firmado, solo se captura lo retenido tras la confirmación del proveedor.
 export function decidirDinero(e: Evento, cobroAuto: boolean, liberarAlInstante: boolean = LIBERAR_AL_INSTANTE): AccionDinero {
   if (e.estado === "confirmada") return e.origen === "enlace" && cobroAuto ? "capturar" : "manual_cobrar";
   if (e.origen === "correo") return "manual_liberar";
