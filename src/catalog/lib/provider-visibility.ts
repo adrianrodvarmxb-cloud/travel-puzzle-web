@@ -66,6 +66,17 @@ export function providerSql(env: ProviderVisibilityEnv, tabla = "Tour", opciones
   return ` AND ${opciones.porId ? "+" : ""}"${tabla}"."providerId" IN (${visibles.map((p) => `'${p}'`).join(", ")})`; // REQ-11412
 }
 
+/**
+ * REQ-11412: para lecturas que ya traen la lista exacta de ids (página de /tours). Con `providerId IN (…)` en el `where`
+ * de Prisma, D1 (sin ANALYZE) prefiere el índice (providerId, externalId) y lee toda la tabla Tour (~10,348 filas por
+ * página, reporte de D1 del 16-12-2026). Se lee por llave primaria sin ese filtro y se aplica el mismo candado aquí.
+ */
+// REQ-11412
+export function soloProveedoresVisibles(env: ProviderVisibilityEnv): (row: { providerId?: string | null }) => boolean {
+  const visibles = new Set(visibleProviders(env));
+  return (row) => typeof row.providerId === "string" && visibles.has(row.providerId);
+}
+
 /** REQ-11437: la lista de permitidos en JSON, para `providerId IN (SELECT value FROM json_each(?))` en SQL con parámetros. */
 // REQ-11437
 export function visibleProvidersJson(env: ProviderVisibilityEnv): string {
