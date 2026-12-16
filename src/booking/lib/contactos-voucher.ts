@@ -32,6 +32,8 @@ export interface TelefonoOperador {
   /** Internacional (+…), tal como consta en su fuente. */
   telefono: string;
   whatsapp: string | null;
+  /** REQ-11191: teléfono de oficina, si la fuente lo da aparte del de emergencias (Fantástica China). */
+  oficina?: string | null;
 }
 
 export type UsoContactos = "reserva" | "dia-del-tour";
@@ -68,6 +70,8 @@ const T = {
     // REQ-10622
     emergencia: "Emergencias durante el viaje (24 h)", emergenciaValor: "escríbele a Mila por este WhatsApp; ella contacta al operador",
     sinRespuesta: "Si el operador no responde, escríbele a Mila.",
+    // REQ-11191: operador con dos teléfonos (emergencias 24 h y oficina)
+    tel24: "Emergencias 24 h del operador", oficina: "Oficina del operador (horario de oficina)",
   },
   en: {
     wa: "WhatsApp (Mila, Travel Puzzle)", correo: "Travel Puzzle email", punto: "Meeting point", recogida: "Pick-up",
@@ -75,6 +79,8 @@ const T = {
     // REQ-10622
     emergencia: "Emergencies during your trip (24 h)", emergenciaValor: "message Mila on this WhatsApp; she contacts the operator",
     sinRespuesta: "If the operator doesn't answer, message Mila.",
+    // REQ-11191
+    tel24: "Operator 24 h emergencies", oficina: "Operator office (office hours)",
   },
 } as const;
 
@@ -91,8 +97,14 @@ export function telefonoOperador(proveedorId: string | null | undefined): Telefo
   if (!id) return null;
   const a = assistanceFor(id);
   if (a) return { telefono: a.emergencyPhone, whatsapp: a.whatsapp };
-  const e = emergenciaDe(id);
-  return e ? { telefono: e.telefono, whatsapp: null } : null;
+  return telOperadorDe(emergenciaDe(id));
+}
+
+/** El contacto de emergencias del expediente (REQ-11377) como teléfono del operador; con `oficina` si consta. */
+// REQ-11191
+export function telOperadorDe(e: { telefono: string; oficina?: string | null } | null | undefined): TelefonoOperador | null {
+  if (!e) return null;
+  return { telefono: e.telefono, whatsapp: null, ...(e.oficina?.trim() ? { oficina: e.oficina.trim() } : {}) };
 }
 
 /** Número visible: México con el «1» de móvil como lo publica el PO (+52 1 55 3649 0320), con o sin el 1 guardado. */
@@ -119,12 +131,15 @@ export function contactosVoucher(i: ContactosInput): BloqueContactos[] {
     const punto = i.puntoEncuentro?.trim();
     const op = i.operador?.trim() || null;
     const waOp = i.telefonoOperador?.whatsapp?.trim();
+    const ofi = i.telefonoOperador?.oficina?.trim();
+    const oficina = ofi && digitos(ofi).length >= 7 && digitos(ofi) !== digitos(tel) ? ofi : null;
     bloques.push({
       uso: "dia-del-tour",
       titulo: TITULOS_CONTACTOS[i.lang]["dia-del-tour"],
       filas: [
         ...(punto ? [{ etiqueta: i.recogida ? t.recogida : t.punto, valor: punto, href: null }] : []),
-        { etiqueta: t.tel(op), valor: tel, href: `tel:+${digitos(tel)}` },
+        { etiqueta: oficina ? t.tel24 : t.tel(op), valor: tel, href: `tel:+${digitos(tel)}` },
+        ...(oficina ? [{ etiqueta: t.oficina, valor: oficina, href: `tel:+${digitos(oficina)}` }] : []), // REQ-11191
         ...(waOp && digitos(waOp).length >= 7 ? [{ etiqueta: t.waOp, valor: waOp, href: `https://wa.me/${digitos(waOp)}` }] : []),
         { etiqueta: "", valor: t.sinRespuesta, href: `https://wa.me/${wa}` }, // REQ-10622
       ],

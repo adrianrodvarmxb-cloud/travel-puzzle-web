@@ -14,7 +14,7 @@ describe("REQ-531: nombres cortos solo en la etiqueta de la foto de la tarjeta (
   });
 
   it("REQ-531: la tabla firmada por el PO", () => {
-    expect(FORMATO_CARD_LABEL).toEqual({
+    expect(FORMATO_CARD_LABEL).toMatchObject({ // REQ-11426: es/en firmados; pt/fr/it/de se suman
       "pieza-libre": { es: "Pieza libre", en: "Free Puzzle" }, // REQ-1103
       caminata: { es: "Caminata", en: "Walking tour" },
       "visita-guiada": { es: "Visita guiada", en: "Guided visit" }, // REQ-1250
@@ -35,7 +35,7 @@ describe("REQ-531: nombres cortos solo en la etiqueta de la foto de la tarjeta (
     expect(categoryLabel("tour", "es")).toBe("Tour"); // REQ-1250
     expect(categoryLabel("visita-guiada", "es")).toBe("Visita guiada");
     expect(categoryLabel("entradas", "en")).toBe("Tickets");
-    expect(categoryLabel("autoguiado", "pt")).toBe("Self-guided"); // pt/de/fr/it en inglés, como el filtro
+    expect(categoryLabel("autoguiado", "pt")).toBe("Autoguiado"); // REQ-11426: pt/de/fr/it en su idioma (antes, en inglés)
     expect(FORMATO_LABEL.caminata.es).toBe("Caminata"); // REQ-1250: mismo nombre en tarjeta, filtro y chips
     expect(FORMATO_LABEL.circuito.es).toBe("Circuito (varios días)");
     expect(formatoCardLabel("tour", "es")).toBe("Tour"); // REQ-1250

@@ -87,8 +87,12 @@ export const ConfigReservaSchema = z
      * REQ-11377: teléfono de emergencias 24 h del operador para el viajero (voucher y recordatorios), tomado SOLO del
      * expediente del proveedor, con la fuente. null si no consta o si el expediente lo marca de uso interno. Sin columna
      * en D1: vive en la config inicial (emergenciaDe en config-inicial.ts).
+     * REQ-11191: `oficina` = teléfono de oficina del operador, si su fuente lo da aparte del de emergencias (Fantástica China).
      */
-    emergencia: z.object({ telefono: z.string().trim().regex(/^\+\d[\d ]{6,20}$/), fuente: texto(300) }).nullable().default(null),
+    emergencia: z.object({
+      telefono: z.string().trim().regex(/^\+\d[\d ]{6,20}$/), fuente: texto(300),
+      oficina: z.string().trim().regex(/^\+\d[\d ]{6,20}$/).optional(),
+    }).nullable().default(null),
   })
   .superRefine((c, ctx) => {
     if (c.canalReserva === "correo" && !c.correoReservas) ctx.addIssue({ code: "custom", path: ["correoReservas"], message: "canal correo sin correo de reservas" });

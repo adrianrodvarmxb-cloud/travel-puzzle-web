@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { CarouselCard } from '@/companions/lib/carousel';
 import type { CarouselEventName } from '@/companions/lib/events';
 import { TransferPanel } from './TransferPanel';
+import { cartCopy } from '@/cart/lib/copy';
 
 /** REQ-184: dónde se pinta la tarjeta. Sin marca (datos viejos), las 3 primeras en celular. */
 function visibility(card: CarouselCard, i: number): string {
@@ -29,7 +30,8 @@ function track(name: CarouselEventName, card: CarouselCard, cityCode: string) {
  * escritorio (máx. 4) (REQ-184).
  * Nada viene preseleccionado: cada acción es un toque del cliente. Cada tarjeta dice quién cobra.
  */
-export function CompanionCarousel({ cards, cityCode, transferWidgetSrc }: { cards: CarouselCard[]; cityCode: string; transferWidgetSrc?: string }) {
+export function CompanionCarousel({ cards, cityCode, transferWidgetSrc, lang = 'es' }: { cards: CarouselCard[]; cityCode: string; transferWidgetSrc?: string; /** REQ-11428 */ lang?: string }) {
+    const t = cartCopy(lang);
     const [panel, setPanel] = useState<CarouselCard | null>(null);
     useEffect(() => {
         const desktop = window.matchMedia('(min-width: 768px)').matches;
@@ -39,7 +41,7 @@ export function CompanionCarousel({ cards, cityCode, transferWidgetSrc }: { card
     if (cards.length === 0) return null;
     return (
         <section aria-labelledby="carrusel-titulo" className="mt-10">
-            <h2 id="carrusel-titulo" className="text-xl font-bold text-white md:text-2xl">Ya tienes tu primera pieza. ¿Armamos las demás?</h2>
+            <h2 id="carrusel-titulo" className="text-xl font-bold text-white md:text-2xl">{t.carouselTitle}</h2>
             <ul className="mt-5 grid gap-4 md:grid-cols-4">
                 {cards.map((card, i) => {
                     const a = card.action;
@@ -91,14 +93,14 @@ export function CompanionCarousel({ cards, cityCode, transferWidgetSrc }: { card
                                     onClick={() => { track('card_added', card, cityCode); setPanel(card); }}
                                     className="mt-2 inline-flex min-h-11 items-center justify-center rounded-full border border-white/20 px-4 text-sm font-semibold text-white hover:bg-white/10"
                                 >
-                                    Agregar traslado
+                                    {t.addTransfer}
                                 </button>
                             ) : null}
                         </li>
                     );
                 })}
             </ul>
-            {panel && transferWidgetSrc ? <TransferPanel src={transferWidgetSrc} chargedBy={panel.chargedByLabel} onClose={() => setPanel(null)} /> : null}
+            {panel && transferWidgetSrc ? <TransferPanel src={transferWidgetSrc} chargedBy={panel.chargedByLabel} onClose={() => setPanel(null)} lang={lang} /> : null}
         </section>
     );
 }
