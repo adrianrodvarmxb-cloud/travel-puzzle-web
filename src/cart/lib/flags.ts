@@ -24,5 +24,6 @@ export function cartFlags(env: Record<string, string | undefined>): CartFlags {
 // REQ-11163
 export function cartAddOn(env: Record<string, string | undefined>, host: string | null | undefined): boolean {
   const v = (env.CART_ADD_ENABLED ?? "").trim().toLowerCase();
-  return v === "true" || (v === "preview" && isPreviewHost(host));
+  // REQ-11429: "mila" y "mila-preview" también dejan el carrito en producción (ver `carritoMilaOn` en ./mila).
+  return v === "true" || v === "mila" || v === "mila-preview" || (v === "preview" && isPreviewHost(host));
 }

@@ -5,7 +5,8 @@ import { RemoveCartLine } from './RemoveCartLine';
  * REQ-11163 (ola 10, PR 4 de 4) · «Tu viaje por día»: lo que el viajero agregó desde las fichas, por fecha, con el
  * precio que puso el servidor (o «Por cotizar») y el total por moneda. Solo pinta la vista de `itineraryView`.
  */
-export function TripByDay({ view }: { view: ItineraryView }) {
+// REQ-11431: `milaHref` = enlace a Mila con el código de lectura oculto (solo con CART_ADD_ENABLED = "mila").
+export function TripByDay({ view, milaHref = null }: { view: ItineraryView; milaHref?: string | null }) {
     if (view.empty) return null;
     return (
         <div data-viaje-por-dia className="mt-8">
@@ -32,6 +33,13 @@ export function TripByDay({ view }: { view: ItineraryView }) {
                 {view.totals.length > 0 && <p className="font-semibold">Total: {view.totals.join(' + ')}</p>}
                 {view.quotes > 0 && <p className="text-sm text-slate-300">{view.quotes === 1 ? '1 pieza por cotizar' : `${view.quotes} piezas por cotizar`}: Mila te confirma precio y disponibilidad.</p>}
             </div>
+            {milaHref && (
+                // REQ-11431 (decisión 44): Mila lee este viaje (solo lectura) con el código que va oculto en el mensaje.
+                <div data-viaje-mila className="mt-4 flex flex-wrap items-center gap-3">
+                    <a href={milaHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-[#25D366] px-5 text-sm font-semibold text-[#0A1330]">Revisar mi viaje con Mila</a>
+                    <p className="text-sm text-slate-300">Mila ve las piezas de tu viaje y te ayuda por WhatsApp.</p>
+                </div>
+            )}
         </div>
     );
 }
