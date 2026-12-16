@@ -45,6 +45,16 @@ export const CANCELACION_TRAMOS_CORREGIDOS: Readonly<Record<string, { tiers: { d
     fuente: "Acuerdo Exotic v5.1, cl. 4.1: Sri Lanka igual que India (Priya, 19 nov)" },
 };
 
+/**
+ * Política del acuerdo que reemplaza a la del import cuando el import quedó viejo. Big Bus: el import dice «none»
+ * (No reembolsable) y el proveedor dio reembolso total hasta 24 h; el PO eligió «Gratis hasta 24 h» (tarjeta del
+ * 16-12-2026 20:58 UTC).
+ */
+// REQ-11465
+export const POLITICA_POR_AGENCIA: Readonly<Record<string, { type: "standard"; fuente: string }>> = {
+  "ag-bbt": { type: "standard", fuente: "Expediente Big Bus §4 (Tony, 4 dic 2026): «reembolso total hasta 24 horas»; acuerdo v3, cl. 4.1; PO 16-12-2026" },
+};
+
 // REQ-11465
 export const colchonHoras = (agencyId: string | null | undefined): number => (agencyId ? COLCHON_CANCELACION_HORAS[agencyId]?.horas ?? 0 : 0);
 // REQ-11465

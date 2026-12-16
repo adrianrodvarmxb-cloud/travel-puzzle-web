@@ -110,7 +110,7 @@ export const MENCIONES_COMO_REFERENTES = true;
 
 const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// PO 16 dic 2026
+// REQ-11462
 export function withoutOperatorInMeeting(text: string | null, operator: string | null | undefined): string | null {
   const op = name(operator);
   if (!MENCIONES_COMO_REFERENTES || !text || !op) return text;
@@ -122,7 +122,7 @@ export function withoutOperatorInMeeting(text: string | null, operator: string |
 
 const PRICE_DISCLAIMER = /(tarifas?\s+(?:variables?|din[aá]micas?)|lo\s+confirmamos\s+al\s+cotizar|dynamic\s+(?:rates?|pricing)|variable\s+rates?)/i;
 
-// PO 16 dic 2026
+// REQ-11463
 export function withoutPriceDisclaimerNotes(notes: readonly string[]): string[] {
   return MENCIONES_COMO_REFERENTES ? notes.filter((n) => !PRICE_DISCLAIMER.test(n)) : [...notes];
 }

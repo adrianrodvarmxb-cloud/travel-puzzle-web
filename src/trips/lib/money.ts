@@ -65,6 +65,7 @@ const NOTE: Record<string, { fix: string; pay: string; final: string }> = {
 export const MOSTRAR_MONEDA_PROVEEDOR = true;
 // PO, 16 dic 2026 (20:43 CDMX): «Equivale a €84 EUR», sin decir «del proveedor» (al operador se le nombra una sola vez).
 const EQUIVALE: Record<string, string> = { es: "Equivale a", en: "Equivalent to", pt: "Equivale a", fr: "Équivaut à", de: "Entspricht", it: "Equivale a" };
+// REQ-11458
 /** «Equivale a €84 EUR» a partir del monto ya formateado («EUR €84»), sin `Intl` aquí. */
 export function providerCurrencyText(formatted: string, lang = "es"): string {
   const m = /^([A-Z]{3})\s+(.+)$/.exec(formatted.trim());

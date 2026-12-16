@@ -32,3 +32,9 @@ describe("REQ-11465: la cancelación junto al precio solo dice «gratis» con el
     expect(hoursFromPolicyText("Cambios sin costo hasta 24 h; cancelación no reembolsable")).toBeNull();
   });
 });
+
+describe("REQ-11465: Big Bus (PO, 16-12-2026: «Gratis hasta 24 h»)", () => {
+  it("REQ-11465: el «none» del import pasa a gratis hasta 24 h", () => {
+    expect(tag(politicaConRespaldo({ type: "none", tiers: [] }, { tripId: "bbt-nyc", agencyId: "ag-bbt" }))).toBe("Cancelación gratuita hasta 24 h antes");
+  });
+});

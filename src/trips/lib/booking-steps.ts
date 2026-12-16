@@ -95,7 +95,7 @@ export function bookingStepsTexto(lang: string, o: { cardHold: boolean }): Steps
 }
 
 /** Lo que pinta la ficha: con las banderas del PO (16 dic 2026) apagadas, sin pasos ni nota bajo el formulario. */
-// REQ-059, PO 16 dic 2026
+// REQ-059, REQ-11460, REQ-11461
 export function bookingSteps(lang: string, o: { cardHold: boolean }): Steps {
   const base = bookingStepsTexto(lang, o);
   return { ...base, steps: MOSTRAR_PASOS_RESERVA ? base.steps : [], formNote: MOSTRAR_NOTA_FORMULARIO ? base.formNote : "" };

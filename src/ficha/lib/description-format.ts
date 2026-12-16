@@ -108,7 +108,7 @@ function paragraphBlocks(html: string): string[] {
 const REQUEST_SENTENCE = /(^|[.!?]\s+|>\s*)[^.!?<>]*?(?:disponibilidad|availability)[^.!?<>]*?(?:antes de cualquier cobro|antes de cobrar|before any charge|before charging)[^.!?<>]*[.!?]?/gi;
 export const QUITAR_AVISO_DISPONIBILIDAD = true;
 
-// PO 16 dic 2026
+// REQ-11459
 export function withoutRequestSentence(html: string): string {
   if (!QUITAR_AVISO_DISPONIBILIDAD) return html;
   return html.replace(REQUEST_SENTENCE, (_m, lead: string) => lead.replace(/\s+$/, ""));
