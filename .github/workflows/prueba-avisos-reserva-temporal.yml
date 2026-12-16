@@ -1,0 +1,25 @@
+# TEMPORAL (PR de prueba, se cierra sin fusionar): prueba de los avisos de reserva y postcompra de Mila en modo "prueba"
+# (zoefel-mila #265) al número del PO, con la decisión del PO del 16-12-2026 («Sí, primero prueba y luego real»).
+name: Prueba avisos de reserva (temporal)
+on:
+  pull_request:
+    paths: [".github/workflows/prueba-avisos-reserva-temporal.yml"]
+permissions: {}
+jobs:
+  prueba:
+    if: github.head_ref == 'claude/prueba-avisos-reserva-1797'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Avisos al número del PO y a uno ajeno (que no debe recibir)
+        env:
+          S: ${{ secrets.MILA_AVISOS_SECRET }}
+        run: |
+          URL=https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos/reserva
+          F=SOL-20261216-PRB1
+          envia () { echo "== $1"; curl -sS -X POST "$URL" -H "authorization: Bearer $S" -H "content-type: application/json" -d "$2"; echo; }
+          envia recibida   '{"negocio":"travel-puzzle","folio":"'$F'","estado":"recibida","telefono":"5216184486729","viaje":"Tour de prueba (no es una reserva real)","fecha":"2026-12-20","personas":2,"plazoHoras":24}'
+          envia confirmada '{"negocio":"travel-puzzle","folio":"'$F'","estado":"confirmada","telefono":"5216184486729","viaje":"Tour de prueba (no es una reserva real)","fecha":"2026-12-20","personas":2,"confirmacion":"PRUEBA-1","puntoEncuentro":"Zócalo, frente a la Catedral","cobrado":true}'
+          envia recordatorio '{"negocio":"travel-puzzle","folio":"'$F'","estado":"recordatorio","telefono":"5216184486729","viaje":"Tour de prueba (no es una reserva real)","fecha":"2026-12-20","hora":"10:00","puntoEncuentro":"Zócalo, frente a la Catedral"}'
+          envia dia_tour   '{"negocio":"travel-puzzle","folio":"'$F'","estado":"dia_tour","telefono":"5216184486729","viaje":"Tour de prueba (no es una reserva real)","fecha":"2026-12-20","hora":"10:00","puntoEncuentro":"Zócalo, frente a la Catedral"}'
+          envia resena     '{"negocio":"travel-puzzle","folio":"'$F'","estado":"resena","telefono":"5216184486729","viaje":"Tour de prueba (no es una reserva real)","fecha":"2026-12-20"}'
+          envia ajeno-no-debe-llegar '{"negocio":"travel-puzzle","folio":"SOL-20261216-PRB2","estado":"recibida","telefono":"5215500000000","viaje":"Tour de prueba","plazoHoras":24}'
