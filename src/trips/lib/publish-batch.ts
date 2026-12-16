@@ -5,6 +5,7 @@
  */
 import { publishChecklist, type PublishInput } from "./publish";
 import { IMAGE_KEY_RE } from "./image";
+import { agenciaPermite, motivoBloqueo, proveedorDeAgencia } from "@/proveedores/lib/publicacion";
 
 const JSON_FIELDS = ["highlights", "includes", "excludes", "countries", "cities", "languages", "options", "meetingPoints", "images", "dates", "itinerary", "extras", "availability", "cancellation", "translations"] as const;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -54,6 +55,8 @@ function guard(id: string, ts: string) {
 // REQ-1347
 export function publishSql(ids: readonly string[], agencyId: string, nowIso: string): string[] {
   if (!SAFE_ID.test(agencyId)) throw new Error(`agencia inválida: ${agencyId}`);
+  // REQ-11437: candado de publicación; sin alta que permita mostrarse, no se arma ni un UPDATE.
+  if (!agenciaPermite(agencyId, "mostrar")) throw new Error(`candado de publicación: ${motivoBloqueo(proveedorDeAgencia(agencyId)?.id ?? agencyId, "mostrar")}`);
   return ids.map((id) => {
     guard(id, nowIso);
     return `UPDATE "Trip" SET "status" = 'published', "codeLocked" = 1, "updatedAt" = '${nowIso}' WHERE "id" = '${id}' AND "agencyId" = '${agencyId}' AND "status" = 'draft';`;

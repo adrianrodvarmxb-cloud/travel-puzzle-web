@@ -113,4 +113,11 @@ describe("REQ-11287: regla A6 (el último mensaje del hilo es del proveedor)", (
     expect(reglaA6([{ direccion: "salida", fecha: "2026-12-10", texto: "y" }, { direccion: "entrada", fecha: "2026-12-11", texto: "Out of office", tipo: "automatica" }])).toEqual({ recordar: true });
     expect(reglaA6([])).toEqual({ recordar: true });
   });
+
+  it("REQ-11421: un boletín del proveedor no cuenta como respuesta: ni contesta pedidos ni frena el recordatorio", () => {
+    const boletin = { direccion: "entrada" as const, fecha: "2026-12-11", texto: "Términos y condiciones 2027: ¡25% OFF en Santa Marta!", tipo: "boletin" };
+    expect(reglaA6([{ direccion: "salida", fecha: "2026-12-10", texto: "y" }, boletin])).toEqual({ recordar: true });
+    const [e] = yaRespondido([{ id: "t", textos: ["Sus términos y condiciones vigentes 2027"] }], [boletin]);
+    expect(e.estado).toBe("sin_contestar");
+  });
 });

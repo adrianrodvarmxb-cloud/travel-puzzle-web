@@ -169,7 +169,7 @@ export function ArticleView({ m }: { m: ArticleModel }) {
       {/* Cierre: pilar, hermanos, anterior/siguiente y «Explora por destino» */}
       <nav aria-label={L.more} className="mx-auto mt-16 max-w-5xl space-y-10 px-4">
         <div className="flex flex-wrap gap-3">
-          <Link href={m.pillar.href} className="inline-flex min-h-11 items-center rounded-full bg-[#008DFF] px-5 text-sm font-semibold text-white hover:bg-[#2EA0FF]">{L.guide}: {m.pillar.name}</Link>
+          <Link href={m.pillar.href} className="inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">{L.guide}: {m.pillar.name}</Link>
           <Link href={m.pillar.commercialHref} className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white hover:bg-white/10">{m.pillar.commercialLabel}</Link>
         </div>
         {m.siblings.length > 0 && (

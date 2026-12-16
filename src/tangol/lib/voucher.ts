@@ -3,11 +3,13 @@
  * ya se cobró. Puro: arma asunto, texto y HTML con la marca de los correos de pagos. Solo lo que le corresponde al
  * pasajero: tour, fecha y hora, opción, personas, número de confirmación de Tangol, recogida, lo cobrado en MXN, el
  * plazo de cancelación (`HoursCancelation` de las tarifas, si se tiene) y a quién escribir. Nunca neto, comisión ni
- * ResellerId (REQ-1543). Operador y asistencia en destino: REQ-10798. Idioma: el de la solicitud (es/en; el resto, es).
+ * ResellerId (REQ-1543). Operador y asistencia en destino: REQ-10798; desde REQ-11191, dos bloques de contacto (Travel
+ * Puzzle para la reserva; el operador el día del tour) y el operador con el literal del dictamen (REQ-11133). Idioma: el de la solicitud (es/en; el resto, es).
  */
 import { esc, kit, renderShell, supportCard, whatsappUrl, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
-import { assistanceRows } from "@/booking/lib/destination-assistance";
+import { assistanceFor } from "@/booking/lib/destination-assistance";
+import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telefonoOperador } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 import { constanciaContratacion, formatMXN } from "@/payments/lib/email";
 import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
 import type { MakeBookingInput, MakeBookingResult } from "./booking";
@@ -173,8 +175,13 @@ export function voucherTangol(i: VoucherTangolInput): { subject: string; html: s
     ...(i.detalle?.idiomas ? [[t.tourLang, i.detalle.idiomas] as [string, string]] : []),
     [t.paid, formatMXN(i.centavos)],
     [t.ref, i.ref],
-    ...assistanceRows("tangol", i.lang), // REQ-10798
+    ...filaOperador(assistanceFor("tangol")?.operator ?? "Tangol Tours", i.lang), // REQ-11133 (antes assistanceRows, REQ-10798)
   ];
+  // REQ-11191: primero Travel Puzzle (reserva), después el teléfono del operador junto al punto (el día del tour).
+  const contactos = contactosVoucher({
+    lang: i.lang, whatsapp: i.whatsapp, operador: assistanceFor("tangol")?.operator ?? "Tangol Tours", telefonoOperador: telefonoOperador("tangol"),
+    puntoEncuentro: i.pickUpLocation ?? i.detalle?.puntoEncuentro ?? null, recogida: !!i.pickUpLocation,
+  });
   // REQ-11357 · REQ-11358 · REQ-11364: Maps, qué llevar, calendario y aviso de idioma.
   const maps = !i.pickUpLocation && i.detalle?.puntoEncuentro && i.detalle.mapsUrl && /^https:\/\//.test(i.detalle.mapsUrl) ? i.detalle.mapsUrl : null;
   const llevar = (i.detalle?.queLlevar ?? []).filter(Boolean);
@@ -203,6 +210,7 @@ ${cal ? `<div style="margin-top:14px">${k.ghost(cal.google, "Google Calendar +")
 <p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(t.show)}</p>
 <div style="margin-top:18px;padding:14px 16px;border:1px solid ${LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${N9}">${esc(t.policyTitle)}</p>${policy
     .map((p) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${N9}">${esc(p)}</p>`).join("")}</div>
+${contactosHtml(contactos)}
 ${constancia ? constancia.html : ""}
 </td></tr>
 ${supportCard({ eyebrow: k.eyebrow(t.support), title: t.help, subtitle: t.waSub, waUrl, waLabel: t.whatsapp })}`;
@@ -212,7 +220,7 @@ ${supportCard({ eyebrow: k.eyebrow(t.support), title: t.help, subtitle: t.waSub,
   });
   const text = [subject, "", ...(idiomaAviso ? [idiomaAviso, ""] : []), t.intro(i.firstName), "", ...rows.map(([a, b]) => `${a}: ${b}`),
     ...(maps ? [`${t.maps}: ${maps}`] : []), ...(llevar.length ? ["", `${t.bring}:`, ...llevar.map((x) => `- ${x}`)] : []),
-    ...(cal ? ["", `${t.calendar}: ${cal.google}`] : []), "", t.show, "", t.policyTitle, ...policy, ...(constancia ? ["", ...constancia.text] : []), ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : [])].join("\n");
+    ...(cal ? ["", `${t.calendar}: ${cal.google}`] : []), "", t.show, "", t.policyTitle, ...policy, "", ...contactosTexto(contactos), ...(constancia ? ["", ...constancia.text] : []), ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : [])].join("\n");
   return { subject, html, text };
 }
 

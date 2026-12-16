@@ -108,6 +108,16 @@ export function planTangolStep(
   return { action: "continue", ...lote(Math.max(1, state.nextPage)) };
 }
 
+/**
+ * REQ-11448 (coordinador, 13-12-2026, hilo «Rellenar la reserva de blog y guías»): tours que el proveedor publica en un
+ * destino equivocado. Se corrigen por dato (no por caso en el código): el tour se escribe en la ciudad del catálogo
+ * `iso2/slug`. Si esa ciudad no existe, el tour se descarta («sin-ciudad»): nunca se deja en la ciudad equivocada.
+ */
+export const TANGOL_CIUDAD_CORREGIDA: readonly { tourId: number; iso2: string; slug: string; ciudad: string; motivo: string }[] = [
+  // Tangol la lista en Valentines (Uruguay, destino 188); es una salida por Chiloé, Chile (tangol.com, destino 120).
+  { tourId: 3915, iso2: "CL", slug: "chiloe", ciudad: "Chiloé", motivo: "«Isla Lemuy & Chonchi: Ruta de la Devoción» es de Chiloé, no de Valentines (Uruguay)" },
+];
+
 // ───────────── Un lote: destinos → ciudades → filas de Tour ─────────────
 
 /** Ciudad ya resuelta de un destino, con lo que hace falta para armar la URL propia. */
@@ -136,6 +146,8 @@ export interface TangolBatchInput {
   categoryId?: (tour: TangolTour) => number;
   fallbackCurrency?: string | null;
   rules?: TangolRulesDeps;
+  /** REQ-11448: tours con ciudad corregida; por omisión, `TANGOL_CIUDAD_CORREGIDA`. */
+  corregidas?: readonly { tourId: number; iso2: string; slug: string; ciudad: string }[];
 }
 
 export interface TangolBatchPlan {
@@ -198,6 +210,7 @@ export function planTangolBatch(input: TangolBatchInput): TangolBatchPlan {
   const descartados: TangolBatchPlan["descartados"] = [];
   let tours = 0;
   let destinosPendientes = 0;
+  const corregida = new Map((input.corregidas ?? TANGOL_CIUDAD_CORREGIDA).map((c) => [c.tourId, c])); // REQ-11448
 
   for (const destino of destinos) {
     const lista = input.toursPorDestino.get(destino.id) ?? [];
@@ -219,8 +232,30 @@ export function planTangolBatch(input: TangolBatchInput): TangolBatchPlan {
       continue;
     }
 
+    // REQ-11448: los tours con ciudad corregida salen de la lista del destino y se escriben en su ciudad.
+    const corregidos = lista.filter((t) => corregida.has(Number(t.tourId)));
+    for (const t of corregidos) {
+      const c = corregida.get(Number(t.tourId))!;
+      const destinoReal = [...resueltas.values()].find((r) => r.iso2 === c.iso2 && r.slug === c.slug);
+      if (!destinoReal) { descartados.push({ tourId: t.tourId, destinationId: destino.id, reason: "sin-ciudad" }); continue; }
+      const regla = tangolTourDecision({ country: c.iso2, city: c.ciudad }, input.agencyTrips, input.rules);
+      if (!regla.publicar) { excluidos.push({ tourId: t.tourId, destinationId: destino.id, motivo: regla.motivo }); continue; }
+      const hrefReal = ownCityPath(destinoReal);
+      const b = toTangolTourRows([t], {
+        place: () => ({ cityId: destinoReal.cityId, countryId: destinoReal.countryId }),
+        rates: input.rates,
+        url: () => hrefReal,
+        categoryId: input.categoryId ?? (() => TANGOL_UNCLASSIFIED_CATEGORY_ID),
+        language: input.language ?? TANGOL_LANGUAGE,
+        seenAt: input.seenAt,
+        fallbackCurrency: input.fallbackCurrency ?? null,
+      });
+      rows.push(...b.rows);
+      for (const d of b.discarded) descartados.push({ ...d, destinationId: destino.id });
+    }
+
     const href = ownCityPath(ciudad);
-    const batch = toTangolTourRows(lista, {
+    const batch = toTangolTourRows(lista.filter((t) => !corregida.has(Number(t.tourId))), {
       place: () => ({ cityId: ciudad.cityId, countryId: ciudad.countryId }),
       rates: input.rates,
       url: () => href,

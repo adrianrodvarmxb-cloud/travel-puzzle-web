@@ -31,6 +31,11 @@ describe("settleHold: cobrar", () => {
     expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].subject).toContain("Recibimos tu pago");
     expect(d.sendTeam).toHaveBeenCalledTimes(1);
   });
+  it("REQ-10794: al cobrar, «Recibimos tu pago» nombra al operador de la reserva si consta", async () => {
+    const d = deps({ findHeld: vi.fn(async () => ({ ...held, request: { ...held.request, operador: "Destino Colombia" } })) });
+    await settleHold({ ref: held.request.ref, action: "capture", confirmation: same }, d);
+    expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].text).toContain("Servicio operado en destino por: Destino Colombia");
+  });
   it("REQ-11336: con silenciarCliente captura igual pero no manda «Recibimos tu pago» al cliente (el voucher ya lo cubre); el equipo sí", async () => {
     const d = deps();
     const r = await settleHold({ ref: held.request.ref, action: "capture", confirmation: same, silenciarCliente: true }, d);

@@ -8,9 +8,13 @@ import { deliverables, type Delivery } from "./lib/booking-flow";
 import { checkAgainstPlan, paxCounts, pickAvailability, purchaseTotal, stripeSessionExpiry, unitsText, type PurchaseInput } from "./lib/purchase";
 import { buildCancelCustomerEmail, buildConfirmingCustomerEmail, buildOctoTeamEmail, buildTicketEmail } from "./lib/ticket-email";
 export { modoPruebaConCobroReal } from "./lib/config";
+import { carriesMinor, guardianRecord } from "@/trips/lib/guardian";
 import { calendarioDeViaje } from "@/acompanamiento/lib/calendario";
 import { buildCheckoutParams, chargeAmount } from "@/payments/lib/checkout";
 import type { FxRates } from "@/trips/lib/money";
+import { avisoMilaCompra } from "@/acompanamiento/lib/aviso-mila";
+import type { CuerpoAvisoMila } from "@/reservas-proveedor/lib/aviso-cliente";
+import { permite } from "@/proveedores/lib/publicacion";
 
 type Mail = { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] };
 
@@ -57,6 +61,8 @@ export function paxLabel(r: Pick<RequestInfo, "adults" | "children" | "infants">
 const langOf = (r: Pick<RequestInfo, "language">): "es" | "en" => (r.language === "en" ? "en" : "es");
 
 export interface PurchaseDeps {
+  /** REQ-11438: candado de publicación (por omisión, el registro real de altas: Big Bus sin convenio firmado → no cobra). */
+  permiteCobrar?: () => boolean;
   now: Date;
   siteUrl: string;
   logoUrl: string;
@@ -90,13 +96,17 @@ export interface PurchaseDeps {
   registrarDevolucion?(requestId: string, nota: string): Promise<unknown>;
   /** REQ-11358: organizador del .ics del boleto (EMAIL_FROM); opcional. */
   organizerEmail?: string;
+  /** REQ-11415: aviso «confirmada» a Mila (WhatsApp) junto al boleto; opcional (AVISOS_MILA_POSTCOMPRA_ON). Nunca debe lanzar. */
+  avisarMila?(c: CuerpoAvisoMila): Promise<unknown>;
+  /** REQ-10794: nombre del operador (agencia del gestor, «Big Bus Tours»); sale «Servicio operado en destino por: X» en el boleto. */
+  operador?: string;
 }
 
 export type StartResult =
   | { ok: true; url: string; ref: string }
   | {
       ok: false;
-      code: "disabled" | "not_found" | "bad_units" | "past_date" | "sold_out" | "unsupported_currency" | "no_price" | "no_fx" | "invalid_amount" | "reserve_failed" | "stripe_error";
+      code: "disabled" | "not_found" | "bad_units" | "past_date" | "sold_out" | "unsupported_currency" | "no_price" | "no_fx" | "invalid_amount" | "reserve_failed" | "stripe_error" | "guardian";
     };
 
 const log = (msg: string, e: unknown) => console.error(`[bigbus-octo] ${msg}:`, (e as Error)?.message ?? e);
@@ -116,8 +126,13 @@ export async function startPurchase(i: PurchaseInput, d: PurchaseDeps): Promise<
       .catch((e) => log("aviso modo prueba", e));
     return { ok: false, code: "disabled" };
   }
+  // REQ-11438 (decisión 48, REQ-10625): sin permiso de «cobrar» no se aparta ni se cobra aunque BIGBUS_OCTO_ENABLED esté encendida.
+  if (!(d.permiteCobrar ?? (() => permite("big-bus-tours", "cobrar")))()) return { ok: false, code: "disabled" };
   const check = checkAgainstPlan(i, await d.loadPlan(), d.now.toISOString().slice(0, 10));
   if (!check.ok) return check;
+  // REQ-11410: con un boleto de niño o de bebé, la confirmación del padre, madre o tutor es obligatoria (antes de apartar).
+  const guardian = guardianRecord(paxCounts(check.option, i.units), { confirmed: i.guardian, lang: i.language, channel: "bigbus", at: d.now });
+  if (carriesMinor(paxCounts(check.option, i.units)) && !guardian) return { ok: false, code: "guardian" };
 
   // REQ-3436: precios y reserva en la moneda elegida para el producto (USD si Big Bus la ofrece).
   const currency = check.product.currency ?? undefined;
@@ -147,6 +162,7 @@ export async function startPurchase(i: PurchaseInput, d: PurchaseDeps): Promise<
     adults: pax.adults, children: pax.children, infants: pax.infants, childAges: [],
     firstName: i.firstName, lastName: i.lastName, email: i.email, phone: i.phone, language: i.language,
     estimate: total.amount, currency: total.currency, consent: true, notes: `Compra directa Big Bus (OCTO): ${unitsText(check.option, i.units)}`,
+    ...(guardian ? { minorGuardian: guardian } : {}),
   });
 
   const uuid = d.newUuid();
@@ -217,10 +233,14 @@ export async function onPurchasePaid(requestId: string, d: PurchaseDeps): Promis
     const cal = calendarioDeViaje({ ref: req.ref, titulo: req.tripTitle, fecha: req.date, hora: null, duracionMin: null, zona: null, lugar: null,
       descripcion: `Travel Puzzle · ${req.ref}${confirmed.supplierReference ? ` · Ref. ${confirmed.supplierReference}` : ""}`, organizador: d.organizerEmail ?? "reservas@travelpuzzle.com.mx",
       email: req.email, nombre: `${req.firstName} ${req.lastName}`.trim(), now: d.now.getTime() });
-    const ticket = { ref: req.ref, title: req.tripTitle, date: req.date, pax, firstName: req.firstName, logoUrl: d.logoUrl, lang, calendario: cal.enlaces, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) };
+    const ticket = { ref: req.ref, title: req.tripTitle, date: req.date, pax, firstName: req.firstName, logoUrl: d.logoUrl, lang, calendario: cal.enlaces, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}), operador: d.operador ?? null /* REQ-10794 */ };
     await d
       .sendCustomer({ to: req.email, ...buildTicketEmail(ticket, delivery), ...(cal.adjunto ? { attachments: [cal.adjunto] } : {}) })
       .catch((e) => log(`correo del boleto ${req.ref}`, e));
+    // REQ-11415: folio del sitio (SOL-…), número de Big Bus y teléfono; el boleto (correo) sale siempre.
+    const cuerpo = d.avisarMila ? avisoMilaCompra({ ref: req.ref, telefono: req.phone, idioma: lang, nombre: req.firstName, viaje: req.tripTitle, fecha: req.date,
+      personas: req.adults + req.children + req.infants, confirmacion: confirmed.supplierReference ?? null }) : null;
+    if (cuerpo) await d.avisarMila!(cuerpo).catch((e) => log(`aviso a Mila ${req.ref}`, e));
     return "confirmed";
   } catch (e) {
     log(`confirmar ${req.ref}`, e);

@@ -31,6 +31,7 @@ export async function recordarViajes(d: DepsRecordatoriosViaje): Promise<{ envia
         idioma: c.idioma, email: c.email, nombre: c.nombre, folio: s.ref, viaje: s.detalle.viaje ?? "", fecha: s.detalle.fecha ?? "", hora: s.detalle.hora,
         punto: s.detalle.puntoEncuentro, confirmacion: s.confirmacionProveedor, dias: toca.enviar,
         datos: CONFIG_RESERVA_INICIAL.find((x) => x.proveedorId === s.proveedorId)?.datosObligatorios ?? [], visa: c.visa, emergencia: emergenciaDe(s.proveedorId),
+        operador: s.detalle.proveedor ?? null, // REQ-11133
       }, d.logoUrl);
       if (m) { await d.correo(m); r.enviados++; }
     } catch (e) {

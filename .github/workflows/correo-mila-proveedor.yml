@@ -1,0 +1,68 @@
+# REQ-11457 (frente #1206; INC-036): UN correo puntual de Mila a un proveedor, aprobado por el PO en el momento (tarjeta).
+# Sale desde comercial@ en el hilo del proveedor (hiloId de D1), con la firma de su método, y queda registrado en la bandeja
+# (ProveedorBorrador «enviado»), en ProveedorMensaje y en hiloId. El texto vive en docs/proveedores/correos/ (público: nunca
+# netos, comisiones, cuentas ni datos personales; el script lo bloquea). Sin confirmar=SI solo muestra la vista previa.
+name: Correo puntual de Mila a proveedor
+on:
+  workflow_dispatch:
+    inputs:
+      archivo:
+        description: "Ruta del correo (docs/proveedores/correos/<nombre>.md)"
+        required: true
+      proveedor:
+        description: "id del proveedor en la tabla Proveedor (p. ej. tangol)"
+        required: true
+      para:
+        description: "Destinatario (el contacto autorizado del convenio o del hilo)"
+        required: true
+      confirmar:
+        description: "Escribe SI para enviarlo (el PO ya lo aprobó). Otro valor = solo vista previa."
+        required: true
+        default: "no"
+permissions:
+  contents: read
+concurrency: { group: datos-produccion, cancel-in-progress: false }
+jobs:
+  correo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 8f59d128de3553d7b9b929aaa9be920f
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Pruebas del correo puntual
+        run: npx vitest run src/proveedores/lib/correo-puntual.test.ts
+      - name: Hilo del proveedor y si ya salió
+        id: hilo
+        env:
+          ARCHIVO: ${{ inputs.archivo }}
+          PROVEEDOR: ${{ inputs.proveedor }}
+        run: |
+          [[ "$PROVEEDOR" =~ ^[a-z0-9-]{2,60}$ ]] || { echo "::error::proveedor inválido"; exit 1; }
+          [[ "$ARCHIVO" =~ ^docs/proveedores/correos/[a-z0-9-]+\.md$ ]] || { echo "::error::archivo inválido"; exit 1; }
+          id="puntual-$(basename "$ARCHIVO" .md)"
+          npx wrangler d1 execute travel-puzzle --remote --json --command "SELECT \"hiloId\" FROM \"Proveedor\" WHERE \"id\"='$PROVEEDOR'" > tmp-hilo.json
+          npx wrangler d1 execute travel-puzzle --remote --json --command "SELECT \"estado\" FROM \"ProveedorBorrador\" WHERE \"id\"='$id'" > tmp-ya.json
+          if grep -q '"estado"' tmp-ya.json; then echo "::error::Ese correo ya está en la bandeja ($id): no se repite."; cat tmp-ya.json; exit 1; fi
+          hilo=$(node -e 'const r=require("./tmp-hilo.json");const f=r[0]?.results?.[0];if(!f){console.error("proveedor no encontrado");process.exit(1)}process.stdout.write(f.hiloId??"")')
+          { echo "hilo<<FIN"; echo "$hilo"; echo "FIN"; } >> "$GITHUB_OUTPUT"
+      - name: Vista previa y envío
+        env:
+          ARCHIVO: ${{ inputs.archivo }}
+          PROVEEDOR: ${{ inputs.proveedor }}
+          PARA: ${{ inputs.para }}
+          HILO: ${{ steps.hilo.outputs.hilo }}
+          ENVIAR: ${{ inputs.confirmar }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: npx tsx src/scripts/correo-mila-proveedor.ts | tee tmp-correo.txt
+      - name: Registrar en la bandeja, el hilo y la bitácora
+        if: inputs.confirmar == 'SI'
+        run: |
+          f=tmp/correo-puntual/registrar.sql
+          [ -f "$f" ] || { echo "::error::No se envió: no hay nada que registrar."; exit 1; }
+          npx wrangler d1 execute travel-puzzle --remote --file "$f"
+          { echo "### Correo puntual enviado y registrado (REQ-11457)"; echo '```'; cat tmp-correo.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

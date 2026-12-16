@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { entradaPruebaReal, reservaDesdeConsulta, veredictoPruebaReal } from "./prueba-real";
+import { entradaPruebaReal, reservaDesdeConsulta, veredictoPruebaReal, sqlMarcarCanceladaPruebaReal, debeMarcarCancelada } from "./prueba-real";
 import type { MakeBookingResult, CancelBookingResult } from "./booking";
 
 const make = (o: Partial<MakeBookingResult>): MakeBookingResult => ({ outcome: "confirmed", bookingReference: "TP-PR-1", bookingConfirmation: "OX1", currency: "USD", totalRackAmount: 15, modoTest: false, tours: [], error: null, ...o });
@@ -48,5 +48,30 @@ describe("REQ-11337: cancelar por número de confirmación de Tangol", () => {
     expect(reservaDesdeConsulta("SOL-1", unknown, null)).toMatchObject({ outcome: "doubtful", bookingConfirmation: null });
     expect(reservaDesdeConsulta("SOL-1", { ...unknown, status: "canceled", bookingConfirmation: "OX2528" }, "OX2528").outcome).toBe("rejected");
     expect(reservaDesdeConsulta("SOL-1", { ...unknown, status: "confirmed", bookingConfirmation: "OX9" }, null)).toMatchObject({ outcome: "confirmed", bookingConfirmation: "OX9" });
+  });
+});
+
+describe("REQ-11417: cancelar por la prueba real deja la reserva del sitio CANCELLED en la base (como REQ-11343)", () => {
+  it("REQ-11417: con folio y OX arma un UPDATE de OctoBooking (Tangol, CONFIRMED o CANCELLING → CANCELLED) y su verificación", () => {
+    const s = sqlMarcarCanceladaPruebaReal({ referencia: "SOL-20261212-106D", confirmacion: "OX2528" })!;
+    expect(s.update).toMatch(/^UPDATE "OctoBooking" SET "status" = 'CANCELLED'/);
+    expect(s.update).toContain(`"provider" = 'tangol'`);
+    expect(s.update).toContain(`"status" IN ('CONFIRMED', 'CANCELLING')`);
+    expect(s.update).toContain(`"ref" = 'SOL-20261212-106D'`);
+    expect(s.update).toContain(`"supplierReference" = 'OX2528'`);
+    expect(s.update).not.toMatch(/TripRequest" SET|Payment|DELETE/); // no toca la solicitud ni el dinero
+    expect(s.verificar).toMatch(/^SELECT .*"OctoBooking"/);
+  });
+  it("REQ-11417: sin OX solo por folio; con valores fuera de formato no arma nada (nunca SQL con comillas del input)", () => {
+    expect(sqlMarcarCanceladaPruebaReal({ referencia: "SOL-1", confirmacion: null })!.update).not.toContain("supplierReference");
+    expect(sqlMarcarCanceladaPruebaReal({ referencia: "SOL-1'; DROP TABLE x;--", confirmacion: null })).toBeNull();
+    expect(sqlMarcarCanceladaPruebaReal({ referencia: "SOL-1", confirmacion: "OX'1" })).toBeNull();
+    expect(sqlMarcarCanceladaPruebaReal({ referencia: "", confirmacion: null })).toBeNull();
+  });
+  it("REQ-11417: se marca si Tangol confirmó la cancelación o ya la tenía cancelada; si no, no", () => {
+    expect(debeMarcarCancelada({ outcome: "canceled" } as never, null)).toBe(true);
+    expect(debeMarcarCancelada(null, "canceled")).toBe(true);
+    expect(debeMarcarCancelada({ outcome: "rejected" } as never, "confirmed")).toBe(false);
+    expect(debeMarcarCancelada(null, "unknown")).toBe(false);
   });
 });
