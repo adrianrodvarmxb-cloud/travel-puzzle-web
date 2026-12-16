@@ -23,7 +23,7 @@ import { cached, cacheKey, POLICY } from "@/cache/edge";
 import { pairById } from "./lib/cards";
 import { ownTripDepartures } from "@/departures/sources/own-trips";
 import { summarize, HORIZON_DAYS } from "@/departures/lib/summary";
-import { policySummary } from "./lib/cancel-policy";
+import { policySummary, politicaConRespaldo } from "./lib/cancel-policy";
 import { ownTripGroup } from "@/tours/lib/extra-filters";
 import { isDayTripTrip } from "@/home/lib/experience-format";
 import { tripFormat } from "@/tours/lib/card-format";
@@ -102,7 +102,7 @@ export function toCard(t: StoredTrip & { translations?: unknown; createdAt?: Dat
     image: t.images[0] ? imageUrl(t.images[0].key) : null, countries: t.countries, places: cardPlaces(t.countries, lang), cities: t.cities, durationDays: t.durationDays,
     price: priceDisplay(t.priceFrom, t.currency, fx, lang), priceFrom: t.priceFrom, priceFromEur: priceInEur(t.priceFrom, t.currency, fx),
     languages: dep.languages, dates: dep.dates, group: ownTripGroup(t.kind, t.category),
-    freeCancel: policySummary(t.cancellation).kind === "free", private: t.options.some((o) => o.mode === "private"),
+    freeCancel: policySummary(politicaConRespaldo(t.cancellation, { tripId: t.id, agencyId: (t as { agencyId?: string | null }).agencyId ?? null })).kind === "free", /* REQ-11465 */ private: t.options.some((o) => o.mode === "private"),
     hotelPickup: !!t.hotelPickup, createdAt: t.createdAt ? new Date(t.createdAt).getTime() : 0,
     durationMinutes: t.durationDays ? t.durationDays * 1440 : null,
     agencyId: (t as { agencyId?: string | null }).agencyId ?? null, // REQ-148

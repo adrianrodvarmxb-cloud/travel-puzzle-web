@@ -53,6 +53,8 @@ export const CANCELACION_TRAMOS_CORREGIDOS: Readonly<Record<string, { tiers: { d
 // REQ-11465
 export const POLITICA_POR_AGENCIA: Readonly<Record<string, { type: "standard"; fuente: string }>> = {
   "ag-bbt": { type: "standard", fuente: "Expediente Big Bus §4 (Tony, 4 dic 2026): «reembolso total hasta 24 horas»; acuerdo v3, cl. 4.1; PO 16-12-2026" },
+  // Id real de la agencia Big Bus en producción (registro de publicacion.ts); «ag-bbt» solo existe en el archivo de carga.
+  cmw1i6ny60000psp7qpewtc21: { type: "standard", fuente: "Expediente Big Bus §4 (Tony, 4 dic 2026): «reembolso total hasta 24 horas»; acuerdo v3, cl. 4.1; PO 16-12-2026" },
 };
 
 // REQ-11465

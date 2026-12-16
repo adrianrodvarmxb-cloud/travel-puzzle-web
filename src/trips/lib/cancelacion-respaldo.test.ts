@@ -1,3 +1,4 @@
+import { ALTA_PROVEEDORES } from "@/proveedores/lib/publicacion";
 import { describe, expect, it } from "vitest";
 import { politicaConRespaldo, policySummary, policyText } from "./cancel-policy";
 import { tripCopy } from "./copy";
@@ -7,6 +8,8 @@ const EXOTIC = { type: "custom" as const, tiers: [{ daysBefore: 29, refundPct: 1
 const INCA = { type: "custom" as const, tiers: [{ daysBefore: 62, refundPct: 100 }, { daysBefore: 16, refundPct: 70 }, { daysBefore: 0, refundPct: 0 }] };
 const FCH = { type: "custom" as const, tiers: [{ daysBefore: 46, refundPct: 100 }, { daysBefore: 0, refundPct: 0 }] };
 const tag = (p: Parameters<typeof policySummary>[0]) => policyText(policySummary(p), tripCopy("es"));
+
+function proveedorBigBus(): string { return ALTA_PROVEEDORES.find((a) => a.id === "big-bus-tours")!.agencyIds[0]; }
 
 describe("REQ-11465: la cancelación junto al precio solo dice «gratis» con el respaldo del acuerdo de cada proveedor", () => {
   it("REQ-11465: Exotic e Inca suman el colchón de 24 h de su acuerdo (30 y 63 días)", () => {
@@ -36,5 +39,7 @@ describe("REQ-11465: la cancelación junto al precio solo dice «gratis» con el
 describe("REQ-11465: Big Bus (PO, 16-12-2026: «Gratis hasta 24 h»)", () => {
   it("REQ-11465: el «none» del import pasa a gratis hasta 24 h", () => {
     expect(tag(politicaConRespaldo({ type: "none", tiers: [] }, { tripId: "bbt-nyc", agencyId: "ag-bbt" }))).toBe("Cancelación gratuita hasta 24 h antes");
+    // Id real de Big Bus en producción (registro de publicación), no el del archivo de carga
+    expect(tag(politicaConRespaldo({ type: "none", tiers: [] }, { tripId: "bbt-au-m01-029", agencyId: proveedorBigBus() }))).toBe("Cancelación gratuita hasta 24 h antes");
   });
 });
