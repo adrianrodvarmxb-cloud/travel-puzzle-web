@@ -40,3 +40,15 @@ describe("tablero en vivo", () => {
     expect(md).not.toContain("| `STRIPE_ENABLED` | true |");
   });
 });
+
+describe("tablero en vivo con los valores de Mila del carrito (REQ-11429)", () => {
+  it("REQ-11429: «mila» y «mila-preview» cuentan como carrito encendido, no como apagada", () => {
+    const md = armarTablero({
+      ahora: "2026-12-14T00:00:00Z",
+      banderas: [{ nombre: "CART_ADD_ENABLED", valor: "mila-preview" }],
+      estados: { TOTAL: 1, CUMPLIDO: 1 }, abiertos: [], fusionados24h: [], pushes: [], fallando: [],
+    });
+    expect(md).toContain("🟢 mila-preview");
+    expect(md).not.toContain("🔴 mila-preview");
+  });
+});

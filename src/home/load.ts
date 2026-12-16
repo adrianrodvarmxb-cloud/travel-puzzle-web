@@ -97,6 +97,8 @@ export interface HomeDeps {
   carousels?: boolean;
   /** REQ-11412: caché compartida de las candidatas (sin idioma); sin ella se leen de D1 como antes. */
   memoCandidates?: CandidatesMemo;
+  /** REQ-11412: caché compartida de cifras y continentes (sin idioma); sin ella se leen de D1 como antes. */
+  memoStats?: StatsMemo;
   /** Viajes publicados y visibles (cualquier proveedor); ya cargados por la página. */
   ownTrips?: TripCard[];
 }
@@ -339,7 +341,15 @@ async function loadRankedCarousels(prisma: PrismaClient, includePaid: boolean, o
   return { featured, dayTrips: dt, more: { elegidos: e.hasMore, excursiones: d.hasMore } };
 }
 
-async function loadStatsAndContinents(prisma: PrismaClient) {
+/**
+ * REQ-11412 (reporte de D1 del 15-12-2026): cifras y continentes (conteo, 2 groupBy y la calificación ponderada, que lee
+ * los ~10,313 tours con reseñas) no dependen del idioma, pero se leían dentro de la llave de cada idioma del inicio
+ * (~284 veces al día, ~2.9 M filas). El memo las comparte entre idiomas; la frescura no cambia (misma política del inicio).
+ */
+export type HomeStatsBundle = { stats: HomeStats; continents: HomeContinent[] };
+export type StatsMemo = (load: () => Promise<HomeStatsBundle>) => Promise<HomeStatsBundle>;
+
+async function loadStatsAndContinents(prisma: PrismaClient): Promise<HomeStatsBundle> {
   const [tours, byCity, byCountry, rated] = await Promise.all([
     prisma.tour.count({ where: { isActive: true } }),
     prisma.tour.groupBy({ by: ["cityId"], where: { isActive: true } }),
@@ -414,7 +424,7 @@ const settle = <T>(r: PromiseSettledResult<T>, fallback: T): T => {
 };
 
 /** Todo lo que el home muestra, leído de nuestro catálogo. Si algo falla, esa sección no aparece. */
-export async function loadHomeData({ prisma, highlights, includePaid, lang, carousels = false, ownTrips = [], taxonomy, memoCandidates }: HomeDeps): Promise<HomeData> {
+export async function loadHomeData({ prisma, highlights, includePaid, lang, carousels = false, ownTrips = [], taxonomy, memoCandidates, memoStats }: HomeDeps): Promise<HomeData> {
   // Frase destacada de cada tour (si falla, salen sin frase)
   const withQuotes = async (tours: HomeTour[]) => {
     const quotes = await highlights.listFiveStarForTours(tours.map((t) => t.externalId)).then((r) => pickHighlights(r, lang)).catch(() => new Map());
@@ -429,7 +439,7 @@ export async function loadHomeData({ prisma, highlights, includePaid, lang, caro
       ? ranked.then((r) => r.featured).catch((e) => { console.error("[home] medidor de reseñas sin datos:", e); return loadFeatured(prisma, includePaid, taxonomy); })
       : loadFeatured(prisma, includePaid, taxonomy)
     ).then(withQuotes),
-    loadStatsAndContinents(prisma),
+    memoStats ? memoStats(() => loadStatsAndContinents(prisma)) : loadStatsAndContinents(prisma), // REQ-11412
     loadReviews(prisma, highlights, lang),
     ranked
       ? ranked.then(async (r) => {
