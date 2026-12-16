@@ -13,13 +13,15 @@ import { DEFAULT_GATES, porRevisarVisibleEn, type Gates } from "./gates";
 import type { FormatoOEstado, Seccion } from "./types";
 import { TEMAS_FILTRO, atributosDeClase } from "./filters";
 import { DEFAULT_PROVIDER } from "@/destinations/lib/ids";
+import { fromStored, type StoredClassLike } from "./stored";
 
 /** Solo "true" exacto la enciende. */
 export function taxonomyPublishEnabled(env: { TAXONOMY_PUBLISH_ENABLED?: string }): boolean {
   return env.TAXONOMY_PUBLISH_ENABLED === "true";
 }
 
-export interface CatalogTour { /** REQ-3502: proveedor de la fila (Tour.providerId); sin él, FREETOUR (el valor por defecto de la base). */ providerId?: string | null; categoryId?: number | null; price: number | null; durationMinutes?: number | null; title: string; /** REQ-1253 */ cities?: readonly string[]; /** REQ-1422: idiomas del guía (para «En español»). */ languages?: readonly string[] | null }
+export interface CatalogTour { /** REQ-3502: proveedor de la fila (Tour.providerId); sin él, FREETOUR (el valor por defecto de la base). */ providerId?: string | null; categoryId?: number | null; price: number | null; durationMinutes?: number | null; title: string; /** REQ-1253 */ cities?: readonly string[]; /** REQ-1422: idiomas del guía (para «En español»). */ languages?: readonly string[] | null;
+  /** REQ-11445: fila guardada (0046) si la consulta la trajo, y Tour.updatedAt para saber si sigue vigente. */ stored?: StoredClassLike | null; updatedAt?: string | null }
 /** `guiaEnPersona`: el formato tiene guía en persona y el título no dice autoguiado o self-guided (decisión del PO, 6-11). */
 export interface CatalogClass { formato: FormatoOEstado; seccion: Seccion; guiaEnPersona: boolean; /** REQ-544: atributos (chips de la ficha). */ atributos?: string[]; /** REQ-1421 */ temas?: string[] }
 export type CatalogClassifier = (t: CatalogTour) => CatalogClass;
@@ -29,12 +31,13 @@ export type CatalogClassifier = (t: CatalogTour) => CatalogClass;
  * REQ-3502: antes clasificaba TODA fila como FREETOUR, así que el mapeo de Tangol nunca se usaba.
  */
 // REQ-3502
-export function catalogClassifier(dict: Dictionary, mappings: Record<string, Mapping>, gates: Gates = DEFAULT_GATES): CatalogClassifier {
+// REQ-11445: con `storedVersion` (bandera «guardar,leer»), usa la fila guardada vigente; si no hay, calcula en memoria.
+export function catalogClassifier(dict: Dictionary, mappings: Record<string, Mapping>, gates: Gates = DEFAULT_GATES, opts: { storedVersion?: string } = {}): CatalogClassifier {
   const memo = new WeakMap<CatalogTour, CatalogClass>();
   return (t) => {
     const hit = memo.get(t);
     if (hit) return hit;
-    const out = toCatalogClass(t, dict, mappings, gates);
+    const out = (opts.storedVersion ? fromStored(t.stored, opts.storedVersion, t.updatedAt) : null) ?? toCatalogClass(t, dict, mappings, gates);
     memo.set(t, out);
     return out;
   };

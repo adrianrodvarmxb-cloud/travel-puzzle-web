@@ -1,6 +1,7 @@
 // I/O · carrito en servidor en D1 (migrations/0038_server_cart.sql). REQ-11163, PR 2 de 4.
 // Recibe la base por parámetro; las reglas viven en ./lib/server-store (puras). Solo el dueño lee su carrito.
 import { canRead, isOwnerHash, parseStoredLines, type ServerCart } from "./lib/server-store";
+import { prefijoCoincide } from "./lib/mila";
 
 export interface Db {
   all<T>(sql: string, ...params: unknown[]): Promise<T[]>;
@@ -22,6 +23,16 @@ export function createServerCartRepo(db: Db, log: (msg: string) => void = () => 
       const { lines, dropped } = parseStoredLines(row.lines);
       if (dropped > 0) log(`ServerCart ${id}: ${dropped} línea(s) descartada(s) al leer`);
       return { ...cart, lines };
+    },
+    /**
+     * REQ-11429: lectura para Mila con el código de lectura (id + inicio de la huella). Solo lee; ajeno o inexistente = null.
+     */
+    async loadForReader(id: string, prefijo: string): Promise<ServerCart | null> {
+      const [row] = await db.all<Row>(`SELECT "id", "ownerHash", "lines" FROM "ServerCart" WHERE "id" = ?`, id);
+      if (!row || !prefijoCoincide(row.ownerHash, prefijo)) return null;
+      const { lines, dropped } = parseStoredLines(row.lines);
+      if (dropped > 0) log(`ServerCart ${id}: ${dropped} línea(s) descartada(s) al leer (Mila)`);
+      return { id: row.id, ownerHash: row.ownerHash, lines };
     },
     /**
      * Guarda el carrito completo con escritura condicionada (contra dos peticiones a la vez). Carrito nuevo (sin

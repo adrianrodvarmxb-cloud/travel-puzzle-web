@@ -39,6 +39,8 @@ import { CardRail } from '@/components/tours/CardRail';
 import { ExperienceCard } from '@/components/tours/ExperienceCard';
 import { getRouteLanguage } from '@/i18n/server';
 import { cartCopy, cartLang, localizeCards } from '@/cart/lib/copy'; // REQ-11428
+import { carritoMilaOn, enlaceMila } from '@/cart/lib/mila'; // REQ-11431
+import { isPreviewHost } from '@/ficha/lib/flags';
 
 export const dynamic = 'force-dynamic';
 /** Con la bandera apagada no se publica ni el título: la 404 queda igual que cualquier otra. */
@@ -149,6 +151,13 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
         const [{ getCarrito }, { carritoDeps }] = await Promise.all([import('@/cart/carrito'), import('@/cart/carrito-deps')]);
         return getCarrito(await carritoDeps(host), (await cookies()).get(CART_COOKIE)?.value ?? null);
     }, (m) => console.error('[arma-tu-viaje] carrito:', m), lang);
+    // REQ-11431 (decisión 44): botón «Revisar mi viaje con Mila» con el código de lectura oculto. Si algo falla, no sale.
+    const milaHref = porDia.empty || !carritoMilaOn(env, isPreviewHost(host)) ? null : await (async () => {
+        try {
+            const [{ codigoDelDueno }, { carritoMilaDeps }] = await Promise.all([import('@/cart/carrito-mila'), import('@/cart/carrito-deps')]);
+            return enlaceMila(contact.whatsapp, await codigoDelDueno(await carritoMilaDeps(true), (await cookies()).get(CART_COOKIE)?.value ?? null));
+        } catch (e) { console.error('[arma-tu-viaje] código para Mila:', (e as Error).message); return null; }
+    })();
 
     return (
         <div className="min-h-screen bg-background">
@@ -165,7 +174,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 <p className="text-sm text-slate-300">{model.piece.when} · {model.piece.cost}</p>
                             </div>
                             <SectionBoundary name="viaje-por-dia">{/* REQ-11163 */}
-                                <TripByDay view={porDia} lang={lang} />
+                                <TripByDay view={porDia} lang={lang} milaHref={milaHref} />
                             </SectionBoundary>
                             {viaje && viaje.addons.length > 0 && (
                                 // REQ-11227: adicionales del viaje solicitado; se piden con Mila por WhatsApp (sin cobro aquí).
@@ -206,7 +215,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 // REQ-11163: lo agregado desde las fichas, por día.
                                 <>
                                     <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{t.tripTitle}</h1>
-                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} /></SectionBoundary>
+                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} /></SectionBoundary>
                                 </>
                             )}
                             <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white hover:bg-sky-400">
