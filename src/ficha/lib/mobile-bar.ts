@@ -13,6 +13,8 @@ export interface MobileBarView {
   priceText: string | null;
   /** REQ-10874: ruta para pedir el precio en la moneda del visitante; null = no se pide. */
   localUrl: string | null;
+  /** PO 16 dic 2026: nota chica del precio (moneda del proveedor). */
+  note?: string | null;
   /** Texto del botón según el control del panel. */
   cta: string;
   /** Ancla del panel en la misma página (el panel va debajo del contenido en celular). */
@@ -39,6 +41,7 @@ export function mobileBarView(panel: PanelView, lang: FichaLang): MobileBarView 
   return {
     priceText: panel.price?.text?.trim() || null,
     localUrl: panel.price?.localUrl ?? null,
+    note: panel.price?.note ?? null, // PO 16 dic 2026
     cta,
     href: `#${MOBILE_BAR_ANCHOR}`,
   };

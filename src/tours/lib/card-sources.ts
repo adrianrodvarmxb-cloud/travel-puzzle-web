@@ -54,7 +54,10 @@ export function fromDestinationTour(t: TourCardModel, o: { price: PriceParts | n
 
 /** Viajes propios y de agencias (Big Bus, Extime, Exotic Escapes…): proveedor = agencia; sin agencia, Travel Puzzle (REQ-148). */
 export function fromTripCard(t: TripCard, lang: string, from: string): ExperienceCardModel {
-  const price = t.price ? { text: t.price.original ? `${from} ${t.price.main} · ${t.price.original}` : `${from} ${t.price.main}`, free: false } : null;
+  // PO 16 dic 2026: la moneda del proveedor («EUR €90 en moneda del proveedor») va abajo en chico; antes iba en la misma línea.
+  const price = t.price ? (t.price.original && /moneda del proveedor|provider's currency|moeda do fornecedor|devise du prestataire|Währung des Anbieters|valuta del fornitore/.test(t.price.original)
+    ? { text: `${from} ${t.price.main}`, free: false, sub: t.price.original }
+    : { text: t.price.original ? `${from} ${t.price.main} · ${t.price.original}` : `${from} ${t.price.main}`, free: false }) : null;
   return experienceCard({
     key: t.id, href: t.path, title: t.title, image: t.image, city: t.cities[0] ?? t.places ?? null,
     duration: cardDuration({ days: t.durationDays }, lang), description: t.summary || null,
