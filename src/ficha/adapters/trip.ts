@@ -18,6 +18,7 @@ import { infoDepartureTime } from "@/trips/lib/trip-facts";
 import { childRange } from "@/trips/lib/minors"; // REQ-11166
 import { multilineText } from "../lib/meeting-groups";
 import { tripAddons, type TripAddonTexts } from "../lib/trip-addons";
+import { tripSeason } from "../lib/trip-season";
 
 export const TRIP_PROVIDER = "propios";
 /** Formatos de taxonomía que viven en la sección Traslados (decisión 1). */
@@ -33,6 +34,8 @@ export interface TripRow {
   minPax?: number | null;
   /** REQ-11169: adicionales del viaje (precio público); opcional. */
   extras?: unknown;
+  /** REQ-10598: disponibilidad guardada (vigencia, días, fechas cerradas); opcional. */
+  availability?: unknown;
 }
 
 export interface TripInput {
@@ -51,6 +54,8 @@ export interface TripInput {
   agencyName: string | null;
   /** REQ-10870: duración en las palabras del proveedor, ya en el idioma (la misma del marcado); opcional. */
   durationText?: string | null;
+  /** REQ-10598: hoy (AAAA-MM-DD) para la ventana de la temporada; sin él, la fila «Temporada» no sale. */
+  today?: string | null;
 }
 
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => htmlToText(String(x ?? ""))).filter(Boolean) : []);
@@ -112,7 +117,7 @@ export function tripToFicha(i: TripInput): FichaModel {
       durationText: i.durationText ?? null, // REQ-10870
       schedule: infoDepartureTime(r.importantInfo), // REQ-10898
       languages: strs(r.languages).map((l) => l.toLowerCase()),
-      season: null,
+      season: tripSeason(r.availability, i.today, i.lang), // REQ-10598: solo si opera unos meses (opción B, 16-12-2026)
       difficulty: level(r.difficultyLevel),
       ages,
       minPax: typeof r.minPax === "number" && r.minPax > 0 ? r.minPax : null, // REQ-10898
