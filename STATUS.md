@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 16 dic 2026, 08:45 UTC (02:45 CDMX): constructora (Fable). **REQ-11412 (folio abierto; congelamiento):** cifras y continentes del inicio (calificación ponderada sobre ~10,313 tours con reseñas, `Tour` por Prisma ~284 veces al día, ~2.9 M filas) se leen una vez para los 6 idiomas: memo `homeStats` (30 min, KV) en `src/home/candidates-cache.ts`. Sin cambio visible. Prueba `npx vitest run src/home/load.test.ts -t REQ-11412`. Medir en el reporte de D1 del 17-12.
+
 Actualizado: 16 dic 2026, 01:20 UTC (15-12, 19:20 CDMX): constructora (Fable). **INC-037 (REQ-11134):** el tope de 15 min del humo cortó dos deploys sanos (0d0fe452 se regresó solo, 0e81ff4d no publicó); el humo tarda 11–13 min. Tope a 20 min en los dos pasos y prueba de margen (≥ 18). `docs/incidentes/INC-037.md`.
 
 Actualizado: 15 dic 2026, 23:10 UTC (17:10 CDMX): hilo «Cerrar folios abiertos con evidencia» (frente #1293). **CONGELAMIENTO DE FOLIOS hasta el domingo 20-12-2026** (decisión del PO, 15-12 16:33 CDMX, «si hazlo»): no se apartan folios nuevos salvo incidentes en producción; todo el esfuerzo va a cerrar los 411 abiertos (de 1,922 filas) con evidencia verificada. Regla completa en CLAUDE.md, «Congelamiento de folios nuevos». Suite de partida: 7,354/7,354 verdes.
