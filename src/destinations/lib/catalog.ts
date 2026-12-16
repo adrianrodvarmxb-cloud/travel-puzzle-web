@@ -16,6 +16,7 @@ import { cityHasPage, cityMeetsRule, countryIndexable, nextCityIndexState } from
 import { indexableProvider } from "@/seo/lib/enrichment";
 import { cityPath, countryPath, tourPath, type TourStatus } from "./routes";
 import { isPublishable, ownKindFormato, type CatalogClassifier } from "@/taxonomy/lib/publish";
+import type { StoredClassLike } from "@/taxonomy/lib/stored";
 import { catalogTourFormat, tripFormat } from "@/tours/lib/card-format";
 
 export interface CountryRow { id: number; code: string; iso2: string | null; translations: unknown }
@@ -55,6 +56,8 @@ export interface TourRow {
   titleEn?: string | null;
   /** REQ-831: proveedor de la fila (Tour.providerId; en la base el valor por defecto es "freetour"). */
   providerId?: string | null;
+  /** REQ-11445: clasificación guardada (0046), solo con «guardar,leer». */
+  stored?: StoredClassLike | null;
 }
 /** Viaje propio publicado: países ISO-2 y ciudades por nombre, tal como se capturan en el gestor. */
 export interface TripRow {
