@@ -16,7 +16,7 @@ describe("REQ-11457: correo puntual de Mila a un proveedor", () => {
     expect(leerCorreoPuntual("sin encabezado")).toBeNull();
   });
 
-  it("REQ-11457: sale desde comercial@, responde al último mensaje del hilo, con la firma de Tangol y SQL que lo registra", () => {
+  it("REQ-11457: sale desde comercial@, responde al último mensaje del hilo, con la firma de Mila (REQ-11470) y SQL que lo registra", () => {
     const r = prepararCorreoPuntual({ ...base, correo: leerCorreoPuntual(md)! });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
@@ -24,7 +24,8 @@ describe("REQ-11457: correo puntual de Mila a un proveedor", () => {
     expect(r.correo.to).toEqual(["hernan@tangol.com"]);
     expect(r.headers["In-Reply-To"]).toBe("<CAO3f=TUAoAuhMMHw0yoOAOvFcEyAMeckd8P9=zNKSQZYei-BwQ@mail.gmail.com>");
     expect(r.headers["Message-ID"]).toBe(r.messageId);
-    expect(r.correo.text).toContain("Adrián Rodvar");
+    expect(r.correo.text).toContain("Mila Sinclair-Moorhead\nComercial, equipo de Travel Puzzle"); // REQ-11470 (INC-039)
+    expect(r.correo.text).not.toMatch(/^Adrián Rodvar$/m);
     expect(r.sql).toContain(`'enviado'`);
     expect(r.sql).toContain(`UPDATE "Proveedor" SET "hiloId"=`);
     expect(r.sql).toContain(r.messageId);
