@@ -96,14 +96,13 @@ describe("la solicitud sale como Adri escribe a cada proveedor (REQ-11290)", () 
     expect(saludoDe({ saludo: null, idioma: "en", trato: "usted" })).toBe(SALUDO_GENERICO.en.usted);
   });
 
-  it("REQ-11290: firma del método (Adri para Exotic, Claudia para los demás), nunca la de Mila", () => {
+  it("REQ-11470: la firma es la de Mila Sinclair-Moorhead para todo proveedor (REEMPLAZA la firma de Adri o Claudia de REQ-11290)", () => {
     const texto = (id: string) => armarSolicitud({ config: cfg(id), datos: datos(), corteAt: CORTE, enlaces })!.correo.text;
-    expect(texto("exotic-escapes")).toContain("Adrián Rodvar\nDirector Growth Marketing");
-    expect(texto("destino-colombia")).toContain("Claudia Rodríguez\nFounder & CEO");
     for (const id of ["exotic-escapes", "destino-colombia"]) {
+      expect(texto(id)).toContain("Mila Sinclair-Moorhead\nComercial, equipo de Travel Puzzle");
       expect(texto(id)).toContain("Travel Puzzle es parte de GRUPO VARROD · SABERHOY ESPODER");
-      expect(texto(id).endsWith(FIRMA)).toBe(false);
-      expect(texto(id).endsWith(FIRMA_EN)).toBe(false);
+      expect(texto(id)).not.toMatch(/^(Adrián Rodvar|Claudia Rodríguez)$/m);
+      expect(texto(id).endsWith(FIRMA) || texto(id).endsWith(FIRMA_EN)).toBe(true);
     }
   });
 

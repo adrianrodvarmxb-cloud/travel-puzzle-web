@@ -5,6 +5,7 @@
  */
 import { MILA_CORREO, MILA_REMITENTE } from '@/notifications/lib/remitente-mila'; // REQ-11284
 import { conWhatsAppPO } from '@/notifications/whatsapp-po';
+import { enviarComoMila, baseDeD1 } from '@/notifications/mila-envio'; // INC-039
 import { apiSuelta, decidirGestion, type AccionGestion, type PagoGestion, type PlanGestion, type ReservaApi } from './lib/gestion';
 import { ejecutarGestion, type GestionDeps, type ResultadoGestion } from './gestion';
 import { dineroEncendido, verificarTitular, type SolicitudCliente, type Verificacion } from './lib/cliente';
@@ -92,8 +93,10 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
 
   const stripe = createStripeClient({ secretKey: env.STRIPE_SECRET_KEY ?? '', fetch });
   // REQ-11284: lo que Mila ejecuta (cambio de fecha, cancelación) le escribe al cliente y al proveedor desde su buzón.
+  // INC-039 (REQ-11470…11472): firma de Mila, presentación la primera vez y copia a Adri y Claudia (enviarComoMila).
   const send = (m: { to: string; subject: string; html: string; text: string }) =>
-    sendEmail({ apiKey: env.RESEND_API_KEY ?? '', fetch }, { ...m, from: MILA_REMITENTE, replyTo: MILA_CORREO });
+    enviarComoMila({ ...m, to: [m.to] }, { db: baseDeD1(d1 as never), ahora: new Date().toISOString(),
+      enviar: (c) => sendEmail({ apiKey: env.RESEND_API_KEY ?? '', fetch }, { ...c, to: c.to[0], html: c.html ?? '', from: MILA_REMITENTE, replyTo: MILA_CORREO }) });
   const proveedor = trip?.agency?.email?.trim() ?? '';
   const deps: GestionDeps = {
     updateRequest: (id, data) => prisma.tripRequest.update({ where: { id }, data }),
