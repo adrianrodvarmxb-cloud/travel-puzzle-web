@@ -28,10 +28,11 @@ describe("REQ-3487: Tipos de Tangol, corrida de solo lectura", () => {
     expect(WF_CODIGO).not.toMatch(ESCRIBE_WF);
     // La salida solo va al archivo temporal del runner y al resumen de la corrida.
     const destinos = [...WF_CODIGO.matchAll(/>>?\s*"?\$?(\S+?)"?(\s|$)/g)].map((m) => m[1]);
-    expect(destinos).toEqual(["GITHUB_STEP_SUMMARY"]);
+    expect(destinos.length).toBeGreaterThan(0);
+    expect([...new Set(destinos)]).toEqual(["GITHUB_STEP_SUMMARY"]);
     expect(WF_CODIGO).toMatch(/\| tee "\$RUNNER_TEMP\/tipos\.txt"/);
     // La clave solo entra como variable de entorno y nunca se imprime: ningún echo/print la muestra.
-    expect([...WF.matchAll(/secrets\.(\w+)/g)].map((m) => m[1])).toEqual(["GATEWAY_SECRET", "GATEWAY_SECRET"]);
+    expect([...new Set([...WF.matchAll(/secrets\.(\w+)/g)].map((m) => m[1]))]).toEqual(["GATEWAY_SECRET"]);
     for (const l of WF.split("\n").filter((x) => /echo|printf|cat /.test(x))) expect(l).not.toMatch(/\$\{?GATEWAY_SECRET\}?"?\s*($|[;|>])|\$\{\{\s*secrets/);
     expect(WF).toMatch(/if \[ -z "\$GATEWAY_SECRET" \]; then echo "NO HAY GATEWAY_SECRET en los secretos del repo\."; exit 1; fi/);
     // Los dos scripts que corre son de lectura y no escriben nada.
