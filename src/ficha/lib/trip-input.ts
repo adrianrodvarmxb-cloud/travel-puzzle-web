@@ -42,6 +42,8 @@ export interface TripFichaOptions {
   env: GeoFlagsEnv;
   /** Dominio público del sitio (`SITE_URL`), para que las fotos salgan absolutas. */
   siteUrl: string;
+  /** REQ-10598: hoy (AAAA-MM-DD) para la temporada; opcional (sin él, no sale). */
+  today?: string | null;
 }
 
 /** `/api/viajes/foto/...` → `https://travelpuzzle.com.mx/api/viajes/foto/...`; una URL ya absoluta se respeta. */
@@ -85,6 +87,7 @@ export function tripFichaInput(s: TripFichaSource, o: TripFichaOptions): TripInp
     agencyName: s.agencyName,
     // REQ-10870: la misma duración que lleva el marcado de la ficha (`durationLabel`, REQ-576): paridad entre lo que se ve y lo que leen los bots.
     durationText: durationLabel(t, tripCopy(o.lang)),
+    today: o.today ?? null, // REQ-10598
   };
 }
 
