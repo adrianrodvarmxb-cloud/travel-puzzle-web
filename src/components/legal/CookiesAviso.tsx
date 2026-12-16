@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { textoBanner, textoBannerConsentimiento } from '@/legal/lib/cookies-banner';
 import { CLAVE_ENTENDIDO } from '@/legal/lib/cookies-estado';
 import { CLAVE_CONSENTIMIENTO, EVENTO_CONSENTIMIENTO, valorConsentimiento, type Consentimiento } from '@/legal/lib/consentimiento';
-import { BANNER_CLASSES, TEXT_CLASSES, TEXT_OPEN_CLASSES } from '@/legal/lib/cookies-banner-layout';
+import { clasesAvisoCookies, TEXT_CLASSES, TEXT_OPEN_CLASSES } from '@/legal/lib/cookies-banner-layout';
 
 /**
  * REQ-10788 / REQ-11164 / REQ-11313: vista del aviso de cookies (la misma de antes, sin cambios). REQ-11395: vive en su
@@ -14,6 +15,7 @@ import { BANNER_CLASSES, TEXT_CLASSES, TEXT_OPEN_CLASSES } from '@/legal/lib/coo
 // REQ-11395
 export function CookiesAviso({ lang, conConsentimiento, onCerrado }: { lang: string | undefined; conConsentimiento: boolean; onCerrado: () => void }) {
   const [abierto, setAbierto] = useState(false); // REQ-11164
+  const ruta = usePathname(); // REQ-11469: en el inicio, en escritorio, el aviso sube sobre la tarjeta «En pantalla»
   if (conConsentimiento) return <AvisoConsentimiento lang={lang} onElegido={onCerrado} />;
   const t = textoBanner(lang);
   const cerrar = () => {
@@ -21,7 +23,7 @@ export function CookiesAviso({ lang, conConsentimiento, onCerrado }: { lang: str
     onCerrado();
   };
   return (
-    <div role="region" aria-label={t.verPolitica} lang={lang === 'en' ? 'en' : 'es'} data-aviso="cookies" className={BANNER_CLASSES}>
+    <div role="region" aria-label={t.verPolitica} lang={lang === 'en' ? 'en' : 'es'} data-aviso="cookies" className={clasesAvisoCookies(ruta)}>
       {/* REQ-11164: barra compacta en celular (2 líneas); «Leer más» abre el texto completo del dictamen. */}
       <span className="flex min-w-0 flex-1 flex-col items-start">
         <span id="aviso-cookies-texto" className={abierto ? TEXT_OPEN_CLASSES : TEXT_CLASSES}>{t.texto}</span>
@@ -46,6 +48,7 @@ export function CookiesAviso({ lang, conConsentimiento, onCerrado }: { lang: str
  */
 function AvisoConsentimiento({ lang, onElegido }: { lang: string | undefined; onElegido: () => void }) {
   const [abierto, setAbierto] = useState(false);
+  const ruta = usePathname(); // REQ-11469
   const t = textoBannerConsentimiento(lang);
   const elegir = (c: Consentimiento) => {
     try { localStorage.setItem(CLAVE_CONSENTIMIENTO, valorConsentimiento(c, new Date().toISOString())); } catch { /* nada */ }
@@ -54,7 +57,7 @@ function AvisoConsentimiento({ lang, onElegido }: { lang: string | undefined; on
   };
   const boton = "rounded-lg border border-primary px-3 py-1.5 font-semibold";
   return (
-    <div role="region" aria-label={t.verPolitica} lang={lang === 'en' ? 'en' : 'es'} data-aviso="cookies" className={BANNER_CLASSES}>
+    <div role="region" aria-label={t.verPolitica} lang={lang === 'en' ? 'en' : 'es'} data-aviso="cookies" className={clasesAvisoCookies(ruta)}>
       <span className="flex min-w-0 flex-1 flex-col items-start">
         <span id="aviso-cookies-texto" className={abierto ? TEXT_OPEN_CLASSES : TEXT_CLASSES}>{t.texto}</span>
         <span className="flex gap-3">
