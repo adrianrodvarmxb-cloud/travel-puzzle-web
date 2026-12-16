@@ -259,3 +259,16 @@ body {
 .tp-range::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 22px; height: 22px; border-radius: 9999px; background: #EAF54F; border: 2px solid #0A1330; cursor: pointer; }
 .tp-range::-moz-range-thumb { pointer-events: auto; width: 22px; height: 22px; border-radius: 9999px; background: #EAF54F; border: 2px solid #0A1330; cursor: pointer; }
 .tp-range::-webkit-slider-runnable-track, .tp-range::-moz-range-track { background: transparent; }
+
+/* Selector de lada del celular (PhoneField): banderas iguales en todos los sistemas (Windows no pinta banderas emoji).
+   Fuente «Twemoji Country Flags» (MIT, arte de Twemoji CC-BY 4.0, ver public/fonts/TwemojiCountryFlags-LICENSE.md);
+   por unicode-range solo se descarga donde hay una bandera. */
+@font-face {
+  font-family: "Twemoji Country Flags";
+  unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F;
+  src: url("/fonts/TwemojiCountryFlags.woff2") format("woff2");
+  font-display: swap;
+}
+.tp-banderas {
+  font-family: "Twemoji Country Flags", var(--tp-font-primary);
+}
