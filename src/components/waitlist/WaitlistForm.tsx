@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
+import { PhoneField } from '@/components/forms/PhoneField';
 import { Eyebrow } from '@/components/booking/email-ui';
 import { PrivacyFormNotice } from '@/components/legal/PrivacyFormNotice';
 import { waitlistMessage, type WaitlistUiState } from '@/waitlist/lib/messages';
@@ -92,7 +93,8 @@ export function WaitlistForm({ eventId, tourId, date, time, eventLanguage, adult
                                     <input type="checkbox" checked={conWhatsapp} onChange={(e) => setConWhatsapp(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0" />
                                     <span>Avísame también por WhatsApp.</span>
                                 </label>
-                                {conWhatsapp && <Input type="tel" label="WhatsApp (con lada)" value={telefono} onChange={(e) => setTelefono(e.target.value)} required autoComplete="tel" />}
+                                {/* Selector de lada (PO, 16-12-2026): el número llega en E.164 (vacío si no es válido). */}
+                                {conWhatsapp && <PhoneField lang="es" label="WhatsApp" labelClassName="mb-(--tp-space-2) block text-sm font-medium text-(--tp-text-primary)" fieldClassName="field-wrapper-style w-full" required defaultValue={telefono || undefined} onValueChange={setTelefono} />}
                             </div>
                         )}
                         {/* Honeypot: invisible para personas. */}

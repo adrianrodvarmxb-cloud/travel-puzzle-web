@@ -382,6 +382,8 @@ export function partidoToRow(p: Partido, deps: PartidoRowDeps): PartidoConvertid
     infantAgeFrom: null,
     infantAgeTo: null,
     options,
+    // REQ-11432: un partido es un boleto con fecha fija: sin temporada, popularidad ni categoría original del detalle.
+    seasonMonths: null, providerPopularity: null, providerTypeDesc: null, providerSubTypeDesc: null,
   };
   const translations: TranslationRow[] = [
     { language: "es", title, brief, description: parrafos.map((t) => `<p>${esc(t)}</p>`).join(""), url: deps.url(p, place) },

@@ -32,7 +32,8 @@ describe("REQ-10686: bloque único de taxonomía (tipo + hasta 3 temas + atribut
     const en = taxonomyBlock(minitrekking, { ...tangol, lang: "en" });
     expect(blockLabels(en)).toEqual(["Day trip", "Adventure", "Mountains & hiking", "Full day", "On foot"]);
     // Los demás idiomas del sitio leen el inglés, como el filtro (REQ-531).
-    expect(blockLabels(taxonomyBlock(minitrekking, { ...tangol, lang: "pt" }))).toEqual(blockLabels(en));
+    // REQ-11426 (reemplaza el respaldo en inglés): pt sale en portugués.
+    expect(blockLabels(taxonomyBlock(minitrekking, { ...tangol, lang: "pt" }))).toEqual(["Excursão de um dia", "Aventura", "Montanha e trilhas", "Dia inteiro", "A pé"]);
   });
 
   it("REQ-10686: tarjeta, ficha y marcado leen el mismo bloque y dan lo mismo", () => {

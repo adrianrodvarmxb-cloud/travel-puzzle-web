@@ -164,3 +164,15 @@ describe("parseTourDetails", () => {
     expect(tangolLanguages("ESP,XYZ")).toEqual(["es"]);
   });
 });
+
+describe("REQ-11432 / REQ-11435: temporada, popularidad y categoría original del detalle (forma real del 13-12-2026)", () => {
+  it("REQ-11432: ListMonths «MM-AAAA» → meses 1–12; Popularity, TypeDesc y SubTypeDesc tal cual", () => {
+    const d = parseTourDetails({ ListMonths: ["11-2026", "12-2026", "01-2027", "02-2027", "03-2027"], Popularity: 16, TypeDesc: "Excursiones", SubTypeDesc: "Aventura" });
+    expect(d).toMatchObject({ seasonMonths: [1, 2, 3, 11, 12], popularity: 16, typeDesc: "Excursiones", subTypeDesc: "Aventura" });
+  });
+  it("REQ-11435: un dato con otra forma queda en null solo él; sin detalle, todo null", () => {
+    expect(parseTourDetails({ ListMonths: "todo el año", Popularity: "alta", TypeDesc: "Shows", Reviews: 4.6, ReviewsQty: 37 }))
+      .toMatchObject({ seasonMonths: null, popularity: null, typeDesc: "Shows", subTypeDesc: null, reviewsNumber: 37 });
+    expect(parseTourDetails(null)).toMatchObject({ seasonMonths: null, popularity: null, typeDesc: null, subTypeDesc: null });
+  });
+});

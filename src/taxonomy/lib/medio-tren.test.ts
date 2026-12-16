@@ -52,7 +52,7 @@ describe("REQ-10703 medio «En tren»", () => {
 
   it("REQ-10703: el filtro «Cómo te mueves» ofrece tren con su etiqueta y lo lee de la URL y de la clase", () => {
     expect(MEDIOS_FILTRO).toContain("tren");
-    expect(ATRIBUTO_LABEL.tren).toEqual({ es: "En tren", en: "By train" });
+    expect(ATRIBUTO_LABEL.tren).toMatchObject({ es: "En tren", en: "By train" });
     expect(parseAtributos(new URLSearchParams("atrib=tren,a-pie"))).toEqual(expect.arrayContaining(["tren", "a-pie"]));
     expect(atributosDeClase(["medio:tren", "nocturno"])).toEqual(["tren", "nocturno"]);
   });

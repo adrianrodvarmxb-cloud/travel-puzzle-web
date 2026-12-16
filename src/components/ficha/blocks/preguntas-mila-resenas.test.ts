@@ -29,12 +29,14 @@ describe("Bloques 16, 17 y 18 de la ficha única", () => {
   it("REQ-10803: el bloque cierra con §K literal y la duración es la de «Datos clave» (voucher)", () => {
     const out = r(createElement(PreguntasBlock, { view: faqBlockView(f) }));
     expect(FAQ_LEGEND_K).toBe("La información aquí resumida tiene carácter orientativo; las condiciones exactas, horarios definitivos y reglas de cancelación aplicables a su reserva son los establecidos en la ficha específica del servicio, en su confirmación y en nuestros Términos y Condiciones.");
-    expect(out.trimEnd().endsWith(`<p data-leyenda="k" class="mt-3 text-xs text-white/60">${FAQ_LEGEND_K}</p></section>`)).toBe(true);
+    expect(out.trimEnd().endsWith(`<p data-leyenda="k" lang="es" class="mt-3 text-xs text-white/60">${FAQ_LEGEND_K}</p></section>`)).toBe(true);
     // REQ-11068 (pedido de ficha M5): la duración ya no se repite como pregunta; la única duración de la ficha es la de
     // «Datos clave» (la del voucher), así que no puede haber dos cifras distintas.
     expect(keyFactsRows(f.facts, f.lang).find((x) => x.id === "duracion")!.value).toBeTruthy();
     expect(faqBlockView(f)!.items.find((i) => i.id === "duracion")).toBeUndefined();
-    expect(faqBlockView({ ...f, lang: "en" })!.legend).toBe(FAQ_LEGEND_K);
+    // REQ-11427: en inglés, la §K traducida (cortesía) con la leyenda §J; en español, literal.
+    expect(faqBlockView({ ...f, lang: "en" })!.legend).toMatch(/^The information summarised here/);
+    expect(faqBlockView({ ...f, lang: "en" })!.aviso?.lang).toBe("en");
   });
 
   it("REQ-10840: Mila con el código de la ficha y aviso de IA; nunca en FREETOUR ni sin número", () => {

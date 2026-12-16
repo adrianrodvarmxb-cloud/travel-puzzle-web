@@ -68,7 +68,8 @@ describe("REQ-11217: publicación en el perfil (runRedes con fetch simulado de l
       post, siteUrl: "https://travelpuzzle.com.mx", config: redesConfig(on, { LINKEDIN_TOKEN: "tok" }), wait: async () => {}, historial,
       fetch: async (u, init) => {
         if (init?.method === "HEAD") return res(200, {});
-        cuerpos.push({ url: u, body: init?.body, auth: init?.headers?.Authorization });
+        if (u.includes("/rest/images")) return res(500, {}); // REQ-11442: imágenes aparte (ver redes-imagenes.test.ts)
+        cuerpos.push({ url: u, body: init?.body as string | undefined, auth: init?.headers?.Authorization });
         if (u.endsWith("/v2/userinfo")) return res(200, { sub: "aBc12" });
         return res(201, {});
       },
@@ -87,7 +88,8 @@ describe("REQ-11217: publicación en el perfil (runRedes con fetch simulado de l
       post, siteUrl: "https://travelpuzzle.com.mx", config: redesConfig(on, { LINKEDIN_TOKEN: "tok" }), wait: async () => {}, historial,
       fetch: async (u, init) => {
         if (init?.method === "HEAD") return res(200, {});
-        cuerpos.push({ url: u, body: init?.body });
+        if (u.includes("/rest/images")) return res(500, {}); // REQ-11442: imágenes aparte (ver redes-imagenes.test.ts)
+        cuerpos.push({ url: u, body: init?.body as string | undefined });
         if (u.endsWith("/v2/userinfo")) return res(403, { message: "Not enough permissions" });
         if (u.endsWith("/v2/me")) return res(200, { id: "Zz9", localizedFirstName: "A" });
         return res(201, {});

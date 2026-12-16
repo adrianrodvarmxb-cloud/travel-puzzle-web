@@ -15,7 +15,7 @@ describe("centro de ayuda", () => {
       expect(topics).toHaveLength(4);
       expect(topics.flatMap((t) => t.items)).toHaveLength(9);
     }
-    expect(faqTopics("fr")[0].title).toBe(faqTopics("en")[0].title);
+    expect(faqTopics("fr")[0].title).toBe("Réserver"); // REQ-11427: antes caía al inglés
   });
 
   it("cada pregunta tiene id único y texto", () => {

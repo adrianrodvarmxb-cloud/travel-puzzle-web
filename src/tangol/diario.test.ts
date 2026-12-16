@@ -36,8 +36,8 @@ function entorno(acciones: (string | { codigo: number })[], o: { reloj?: Date[];
 }
 
 describe("REQ-10878: ciclo diario de Tangol (D2)", () => {
-  it("REQ-10878: el export de solo lectura es el mismo del workflow a mano (5 consultas SELECT, con la presencia)", () => {
-    expect(EXPORT_QUERIES.map((q) => q.archivo)).toEqual(["countries.json", "cities.json", "sync.json", "provider-record.json", "tangol-tours.json"]);
+  it("REQ-10878: el export de solo lectura es el mismo del workflow a mano (6 consultas SELECT, con la presencia y, REQ-11433, las columnas de la 0047)", () => {
+    expect(EXPORT_QUERIES.map((q) => q.archivo)).toEqual(["countries.json", "cities.json", "sync.json", "provider-record.json", "tangol-tours.json", "tour-columns.json"]);
     for (const q of EXPORT_QUERIES) expect(q.sql).toMatch(/^SELECT /);
   });
 

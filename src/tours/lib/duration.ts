@@ -26,11 +26,17 @@ export function durationRangeWhere(range: DurationRange): { gt?: number; lte?: n
   return { gt: 240 };
 }
 
-const LABELS: Record<"es" | "en", Record<DurationRange, string>> = {
+const LABELS: Record<"es" | "en" | "pt" | "fr" | "it" | "de", Record<DurationRange, string>> = {
   es: { short: "Hasta 2 h", mid: "2 a 4 h", long: "Más de 4 h" },
   en: { short: "Up to 2 h", mid: "2 to 4 h", long: "4 h +" },
+  // REQ-11426: el filtro de duración en cada idioma del sitio.
+  pt: { short: "Até 2 h", mid: "2 a 4 h", long: "Mais de 4 h" },
+  fr: { short: "Jusqu'à 2 h", mid: "2 à 4 h", long: "Plus de 4 h" },
+  it: { short: "Fino a 2 h", mid: "Da 2 a 4 h", long: "Più di 4 h" },
+  de: { short: "Bis 2 Std.", mid: "2 bis 4 Std.", long: "Über 4 Std." },
 };
 
+// REQ-11426
 export function durationLabel(range: DurationRange, lang: string): string {
-  return LABELS[lang === "es" ? "es" : "en"][range];
+  return (LABELS[lang as keyof typeof LABELS] ?? LABELS.en)[range];
 }

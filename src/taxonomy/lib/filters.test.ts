@@ -83,6 +83,6 @@ describe("REQ-269 chip de pieza-libre = «Pieza libre» (PO 6-11 10:43)", () => 
     const t = DEFAULT_DICTIONARY.terminos.find((x) => x.slug === "pieza-libre")!;
     expect(formatoLabel("pieza-libre", "es")).toBe("Pieza libre");
     expect(formatoLabel("pieza-libre", "en")).toBe("Free Puzzle");
-    expect(FORMATO_LABEL["pieza-libre"]).toEqual({ es: t.termino_es, en: t.termino_en });
+    expect(FORMATO_LABEL["pieza-libre"]).toMatchObject({ es: t.termino_es, en: t.termino_en });
   });
 });

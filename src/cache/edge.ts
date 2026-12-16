@@ -55,6 +55,13 @@ export const POLICY = {
    * catálogo se sincroniza una vez al día y la ficha, /tours y el inicio no dependen de este árbol.
    */
   destinos: { ttlSec: 3 * 3600, staleSec: 3600 },
+  /**
+   * REQ-11412 (reporte de D1 del 16-12-2026, run 49861235053): el índice del catálogo de /tours (`loadCatalog`, por idioma)
+   * se rearmaba cada 30 min: páginas de ~4.9 mil filas leídas (Tour + traducción + ciudad + país + clasificación guardada)
+   * × ~2,160 al día = ~9.8 M filas. 3 h, como el árbol de destinos (REQ-11454): el catálogo se sincroniza una vez al día y
+   * las filas de cada página (precio, título, imagen) se siguen leyendo de D1 en cada listado. La copia vencida sirve 1 día.
+   */
+  catalogo: { ttlSec: 3 * 3600, staleSec: 86400 },
   /** REQ-306: ficha de viaje propio; corta para que una edición del gestor se vea pronto. */
   ownTrip: { ttlSec: 120, staleSec: 6 * 3600 },
 } satisfies Record<string, CachePolicy>;

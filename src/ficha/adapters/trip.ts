@@ -18,6 +18,7 @@ import { infoDepartureTime } from "@/trips/lib/trip-facts";
 import { childRange } from "@/trips/lib/minors"; // REQ-11166
 import { multilineText } from "../lib/meeting-groups";
 import { tripAddons, type TripAddonTexts } from "../lib/trip-addons";
+import { tripSeason } from "../lib/trip-season";
 
 export const TRIP_PROVIDER = "propios";
 /** Formatos de taxonomía que viven en la sección Traslados (decisión 1). */
@@ -31,8 +32,12 @@ export interface TripRow {
   languages: unknown; options: unknown; minNoticeHours: number; cancellation: unknown; endPoint: string;
   /** REQ-10898: mínimo de personas (dato del proveedor); opcional. */
   minPax?: number | null;
+  /** REQ-10907: texto de visa del gestor (en español); opcional. */
+  visaInfo?: string | null;
   /** REQ-11169: adicionales del viaje (precio público); opcional. */
   extras?: unknown;
+  /** REQ-10598: disponibilidad guardada (vigencia, días, fechas cerradas); opcional. */
+  availability?: unknown;
 }
 
 export interface TripInput {
@@ -51,6 +56,10 @@ export interface TripInput {
   agencyName: string | null;
   /** REQ-10870: duración en las palabras del proveedor, ya en el idioma (la misma del marcado); opcional. */
   durationText?: string | null;
+  /** REQ-10907: «Visa y requisitos» ya en el idioma; sin él, el texto en español de la fila. */
+  visaInfo?: string | null;
+  /** REQ-10598: hoy (AAAA-MM-DD) para la ventana de la temporada; sin él, la fila «Temporada» no sale. */
+  today?: string | null;
 }
 
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => htmlToText(String(x ?? ""))).filter(Boolean) : []);
@@ -112,7 +121,7 @@ export function tripToFicha(i: TripInput): FichaModel {
       durationText: i.durationText ?? null, // REQ-10870
       schedule: infoDepartureTime(r.importantInfo), // REQ-10898
       languages: strs(r.languages).map((l) => l.toLowerCase()),
-      season: null,
+      season: tripSeason(r.availability, i.today, i.lang), // REQ-10598: solo si opera unos meses (opción B, 16-12-2026)
       difficulty: level(r.difficultyLevel),
       ages,
       minPax: typeof r.minPax === "number" && r.minPax > 0 ? r.minPax : null, // REQ-10898
@@ -132,6 +141,7 @@ export function tripToFicha(i: TripInput): FichaModel {
     options: options.length > 1 ? options : [],
     addons: tripAddons(r.extras, { currency: r.currency, texts: i.texts.extras }), // REQ-11169 (se ven solo con FICHA_ADDONS_ENABLED)
     whatToBring: htmlToLines(r.whatToBring),
+    visa: htmlToLines(i.visaInfo?.trim() ? i.visaInfo : (r.visaInfo ?? "")), // REQ-10907 (el texto del gestor tal cual; VISA_ENABLED no cambia)
     requirements: htmlToLines(r.accessibility),
     cancellation: cancellation(r.cancellation, i.lang), // REQ-10890
     // REQ-10901: el punto final ya no va como nota suelta: va al bloque 11 («Termina en» o «Regresa al mismo punto»).

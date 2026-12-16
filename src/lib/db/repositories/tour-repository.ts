@@ -1,5 +1,6 @@
 import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
-import { prisma, getD1 } from '@/lib/prisma';
+import { prisma, getD1, getPrisma } from '@/lib/prisma';
+import { soloProveedoresVisibles } from '@/catalog/lib/provider-visibility'; // REQ-11412
 import { paginatedQuery, buildPaginationLinks, PaginationParams, PaginatedResponse } from '../pagination';
 import { loadCatalog } from '@/catalog/snapshot';
 import { queryCatalog, splitDestination, type CatalogEntry } from '@/catalog/lib/query';
@@ -155,11 +156,12 @@ export async function getToursFromCatalog(
     formatosTours: TOURS_FORMATOS, // REQ-1256: del diccionario
     nonFreetourFirst: isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>), // REQ-11116
   }, pagination);
+  // REQ-11412: por llave primaria (sin `providerId IN` en el where, que hacía a D1 leer toda la tabla); mismo candado en memoria.
   const rows = ids.length
-    ? await prisma.tour.findMany({
+    ? (await getPrisma({ todosLosProveedores: true }).tour.findMany({
         where: { id: { in: ids } },
         include: { translations: { where: { language } }, city: true, country: true },
-      })
+      })).filter(soloProveedoresVisibles(process.env as Record<string, string | undefined>))
     : [];
   const byId = new Map(rows.map((r) => [r.id, r]));
   // REQ-548: cada fila lleva el formato del índice (el mismo que filtra ?formato= y cuenta los chips), para la tarjeta.

@@ -85,6 +85,30 @@ export function facebookPostRequest(c: { pageId: string; token: string; graph: s
   return { url: graphUrl(c.graph, `${c.pageId}/feed`), method: "POST", form: { message, link, access_token: c.token } };
 }
 
+/**
+ * REQ-11466 (INC-038): antes de publicar el enlace, se le pide a Facebook que lea la página otra vez (como «Volver a
+ * extraer» del Depurador de contenido compartido). Así la tarjeta no sale con lo que Facebook guardó antes.
+ */
+// REQ-11466
+export function facebookScrapeRequest(c: { token: string; graph: string }, link: string): FormRequest {
+  return { url: graphUrl(c.graph, ""), method: "POST", form: { id: link, scrape: "true", access_token: c.token } };
+}
+
+/** REQ-11466: URL de la imagen que Facebook leyó de la página (og:image), o undefined si la tarjeta saldría sin foto. */
+// REQ-11466
+export function imagenDeScrape(data: unknown): string | undefined {
+  const img = (data as { image?: unknown } | null)?.image;
+  const first = Array.isArray(img) ? img[0] : img;
+  const url = typeof first === "string" ? first : (first as { url?: unknown } | null | undefined)?.url;
+  return typeof url === "string" && /^https:\/\//.test(url) ? url : undefined;
+}
+
+/** REQ-11466: si Facebook no ve la imagen del enlace, el post sale como foto (con el enlace en el texto), nunca gris. */
+// REQ-11466
+export function facebookPhotoRequest(c: { pageId: string; token: string; graph: string }, message: string, imageUrl: string): FormRequest {
+  return { url: graphUrl(c.graph, `${c.pageId}/photos`), method: "POST", form: { url: imageUrl, message, published: "true", access_token: c.token } };
+}
+
 type IgCfg = { igUserId: string; token: string; graph: string };
 // REQ-1078
 export function instagramChildRequest(c: IgCfg, imageUrl: string): FormRequest {
@@ -134,8 +158,29 @@ export function autorDeUserinfo(json: Record<string, unknown>): string {
   return `urn:li:person:${sub}`;
 }
 
-// REQ-1079, REQ-11217
-export function linkedinPostRequest(c: { author?: string | null; orgId?: string; token: string; version: string }, text: string, article: { url: string; title: string; description: string }) {
+/** REQ-11442: pide a LinkedIn dónde subir una imagen (Images API, initializeUpload) a nombre del autor del post. */
+export function linkedinImagenInitRequest(c: { token: string; version: string }, owner: string) {
+  return {
+    url: "https://api.linkedin.com/rest/images?action=initializeUpload",
+    method: "POST" as const,
+    headers: { Authorization: `Bearer ${c.token}`, "LinkedIn-Version": c.version, "X-Restli-Protocol-Version": "2.0.0", "Content-Type": "application/json" },
+    json: { initializeUploadRequest: { owner } },
+  };
+}
+
+/** REQ-11442: URL de subida y URN de la imagen; si no vienen, falla con un mensaje claro. */
+export function imagenDeInit(json: Record<string, unknown>): { uploadUrl: string; image: string } {
+  const v = (json.value ?? {}) as Record<string, unknown>;
+  if (typeof v.uploadUrl !== "string" || typeof v.image !== "string") throw new Error(`LinkedIn no devolvió uploadUrl/image: ${JSON.stringify(json).slice(0, 200)}`);
+  return { uploadUrl: v.uploadUrl, image: v.image };
+}
+
+/** REQ-11442: LinkedIn exige de 2 a 20 imágenes en un post multiImage; con menos, el post va con la tarjeta del enlace. */
+export const LI_MULTI = { min: 2, max: 20 } as const;
+
+// REQ-1079, REQ-11217, REQ-11442 (imágenes: las láminas del día en lugar de la tarjeta del enlace)
+export function linkedinPostRequest(c: { author?: string | null; orgId?: string; token: string; version: string }, text: string, article: { url: string; title: string; description: string }, imagenes: { id: string; altText: string }[] = []) {
+  const multi = imagenes.length >= LI_MULTI.min ? imagenes.slice(0, LI_MULTI.max) : null;
   return {
     url: "https://api.linkedin.com/rest/posts",
     method: "POST" as const,
@@ -145,7 +190,7 @@ export function linkedinPostRequest(c: { author?: string | null; orgId?: string;
       commentary: littleText(text),
       visibility: "PUBLIC",
       distribution: { feedDistribution: "MAIN_FEED", targetEntities: [], thirdPartyDistributionChannels: [] },
-      content: { article: { source: article.url, title: article.title, description: article.description } },
+      content: multi ? { multiImage: { images: multi } } : { article: { source: article.url, title: article.title, description: article.description } },
       lifecycleState: "PUBLISHED",
       isReshareDisabledByAuthor: false,
     },

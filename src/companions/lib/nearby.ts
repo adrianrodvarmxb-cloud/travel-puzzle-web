@@ -5,6 +5,7 @@
  * se arma en el servidor con idioma fijo (INC-001).
  */
 import { parseCoords } from "@/map/lib/coords";
+import { cartCopy } from "@/cart/lib/copy";
 import { distanceKm, FILLER_KM, FILLER_POINTS, type Point } from "@/geo/lib/centroid";
 import { normPlace } from "@/trips/lib/match";
 import { optionPrice, priceDisplay, type FxRates } from "@/trips/lib/money";
@@ -78,15 +79,16 @@ export function tripPoint(points: { lat: number | null; lng: number | null }[]):
 /** Una experiencia de un día (tour, entrada, bus) va antes que un circuito de varios días. */
 const isDay = (c: NearbyCandidate) => c.kind !== "circuito" && c.kind !== "personalizado" && (c.durationDays ?? 1) <= 1;
 
-function priceText(c: NearbyCandidate, fx: FxRates | null): string {
-  if (c.priceFrom === null || !(c.priceFrom > 0)) return "A cotizar";
+function priceText(c: NearbyCandidate, fx: FxRates | null, lang: string = "es"): string {
+  const t = cartCopy(lang); // REQ-11428
+  if (c.priceFrom === null || !(c.priceFrom > 0)) return t.quotePrice;
   // REQ-11211: viajes cobrados por Stripe → pesos finales (opción A). optionPrice queda para volver atrás.
   const USE_ORIGINAL = false;
-  return `Desde ${USE_ORIGINAL ? optionPrice(c.priceFrom, c.currency, fx, "es") : priceDisplay(c.priceFrom, c.currency, fx, "es")?.main ?? ""}`;
+  return `${t.from}${USE_ORIGINAL ? optionPrice(c.priceFrom, c.currency, fx, "es") : priceDisplay(c.priceFrom, c.currency, fx, "es")?.main ?? ""}`;
 }
 
 // REQ-320, REQ-321
-export function nearbyExperiences(input: { origin: NearbyOrigin; candidates: NearbyCandidate[]; fx: FxRates | null; max?: number }): NearbyResult {
+export function nearbyExperiences(input: { origin: NearbyOrigin; candidates: NearbyCandidate[]; fx: FxRates | null; max?: number; /** REQ-11428 */ lang?: string }): NearbyResult {
   const max = input.max ?? MAX_EXPERIENCES;
   const { origin } = input;
   const usable = input.candidates.filter((c) =>
@@ -99,7 +101,7 @@ export function nearbyExperiences(input: { origin: NearbyOrigin; candidates: Nea
       .map((c, i) => ({ c, i, d: dist(c) }))
       .sort((a, b) => Number(isDay(b.c)) - Number(isDay(a.c)) || a.d - b.d || a.i - b.i)
       .slice(0, max)
-      .map(({ c }) => ({ id: c.id, title: c.title.trim(), path: c.path, image: c.image, price: priceText(c, input.fx), operator: c.agencyName, multiDay: !isDay(c) })),
+      .map(({ c }) => ({ id: c.id, title: c.title.trim(), path: c.path, image: c.image, price: priceText(c, input.fx, input.lang), operator: c.agencyName, multiDay: !isDay(c) })),
   });
 
   const city = normPlace(origin.cityName);

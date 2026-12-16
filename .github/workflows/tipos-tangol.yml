@@ -14,6 +14,10 @@ on:
         description: "REQ-10527: solo mostrar la forma de TourDetails (llaves y tipos, sin contenido) de 3 destinos de AR"
         type: boolean
         default: false
+      temporada:
+        description: "REQ-11432: solo mostrar ListMonths, Popularity y TypeDesc/SubTypeDesc del detalle (valores y conteos, sin tarifas)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,8 +39,17 @@ jobs:
           GATEWAY_URL: https://pasarela.travelpuzzle.com.mx
           GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
         run: npx tsx src/scripts/forma-detalles-tangol.ts 3
+      - name: Temporada, popularidad y categoría (REQ-11432, solo lectura)
+        if: ${{ inputs.temporada }}
+        env:
+          GATEWAY_URL: https://pasarela.travelpuzzle.com.mx
+          GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
+          MAX_DESTINOS: ${{ inputs.max_destinos }}
+        run: |
+          npx tsx src/scripts/temporada-popularidad-tangol.ts "$MAX_DESTINOS" | tee "$RUNNER_TEMP/temporada.txt"
+          { echo "## Temporada, popularidad y categoría de Tangol"; echo '```'; cat "$RUNNER_TEMP/temporada.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Leer tipos de Tangol
-        if: ${{ !inputs.forma_detalles }}
+        if: ${{ !inputs.forma_detalles && !inputs.temporada }}
         env:
           GATEWAY_URL: https://pasarela.travelpuzzle.com.mx
           GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
