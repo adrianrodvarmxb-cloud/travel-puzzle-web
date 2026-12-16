@@ -15,7 +15,7 @@ const PROD = "travelpuzzle.com.mx";
 // REQ-10951
 describe("REQ-10951: CART_ADD_ENABLED encendida en producción tras el OK visual del PO", () => {
   it("REQ-10951: wrangler.jsonc tiene CART_ADD_ENABLED=\"true\" y con ese valor «Agregar a mi viaje» sale en el host de producción", () => {
-    expect(vars.CART_ADD_ENABLED).toBe("true");
+    expect(["true", "mila-preview", "mila"]).toContain(vars.CART_ADD_ENABLED); // REQ-11429: "mila-preview"/"mila" = carrito igual que "true" en producción
     expect(cartAddOn(vars, PROD)).toBe(true);
     // El regreso documentado ("preview") la apaga en producción.
     expect(cartAddOn({ ...vars, CART_ADD_ENABLED: "preview" }, PROD)).toBe(false);
