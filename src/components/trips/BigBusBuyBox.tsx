@@ -1,4 +1,5 @@
 'use client';
+import { PhoneField } from '@/components/forms/PhoneField';
 import { useEffect, useMemo, useState } from 'react';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
 import { buildPurchaseBody, plainPrice, type PublicDay } from '@/octo/lib/public-view';
@@ -148,7 +149,8 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
                 <input className={input} placeholder={c.first} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} autoComplete="given-name" />
                 <input className={input} placeholder={c.last} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} autoComplete="family-name" />
                 <input className={`${input} col-span-2`} type="email" placeholder={c.email} value={sessionEmail ?? form.email} readOnly={!!sessionEmail} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" />
-                <input className={`${input} col-span-2`} type="tel" placeholder={c.phone} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} autoComplete="tel" />
+                {/* Selector de lada (PO, 16-12-2026): el número llega en E.164 (vacío si no es válido). */}
+                <PhoneField lang={lang} required placeholder={c.phone} fieldClassName={input} className="col-span-2" onValueChange={(phone) => setForm((f) => ({ ...f, phone }))} />
             </div>
             <label className="mb-3 flex items-start gap-2">
                 <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} className="mt-1" />

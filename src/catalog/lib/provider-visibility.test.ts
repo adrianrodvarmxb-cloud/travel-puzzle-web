@@ -75,3 +75,21 @@ describe("filtro pegado a la consulta", () => {
     expect(READ_OPERATIONS).not.toContain("upsert");
   });
 });
+
+describe("providerSql porId", () => {
+  it("REQ-11412: con porId le quita el índice a providerId (+) sin cambiar el filtro", () => {
+    expect(providerSql({}, "Tour", { porId: true })).toBe(` AND +"Tour"."providerId" IN ('freetour')`);
+    expect(providerSql({}, "Tour")).toBe(` AND "Tour"."providerId" IN ('freetour')`);
+  });
+});
+
+describe("REQ-11412 soloProveedoresVisibles", () => {
+  it("REQ-11412 deja pasar solo proveedores con alta y bandera encendida", async () => {
+    const { soloProveedoresVisibles } = await import("./provider-visibility");
+    const visible = soloProveedoresVisibles({ TANGOL_ENABLED: "false" });
+    expect(visible({ providerId: "freetour" })).toBe(true);
+    expect(visible({ providerId: "tangol" })).toBe(false);
+    expect(visible({ providerId: "proveedor-sin-alta" })).toBe(false);
+    expect(visible({ providerId: null })).toBe(false);
+  });
+});

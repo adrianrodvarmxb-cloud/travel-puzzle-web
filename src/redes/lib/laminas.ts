@@ -38,8 +38,14 @@ const footer = () =>
   `<text x="1020" y="1306" font-size="26" text-anchor="end" fill="${MUTED}" font-family="${FONT}">travelpuzzle.com.mx · Te armamos tu viaje</text>`;
 
 // REQ-1516: velo de marca sobre la foto a sangre completa (la foto la compone sharp debajo de este SVG).
-const velo = () =>
-  `<defs><linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NAVY}" stop-opacity="0.85"/><stop offset="0.5" stop-color="${NAVY}" stop-opacity="0.68"/><stop offset="1" stop-color="${NAVY}" stop-opacity="0.92"/></linearGradient></defs>` +
+// REQ-11443: velo más ligero donde no hay texto, para que la foto se vea (antes 0.68–0.92 en toda la lámina).
+const VELO = {
+  portada: [[0, 0.1], [0.45, 0.2], [0.62, 0.7], [1, 0.95]],
+  dato: [[0, 0.9], [0.55, 0.75], [0.78, 0.3], [1, 0.9]],
+} as const;
+export const veloStops = (tipo: keyof typeof VELO) => VELO[tipo];
+const velo = (tipo: keyof typeof VELO) =>
+  `<defs><linearGradient id="v" x1="0" y1="0" x2="0" y2="1">${VELO[tipo].map(([o, a]) => `<stop offset="${o}" stop-color="${NAVY}" stop-opacity="${a}"/>`).join("")}</linearGradient></defs>` +
   `<rect x="0" y="0" width="${LAMINA_W}" height="${LAMINA_H}" fill="url(#v)"/>`;
 
 // REQ-1073 · REQ-1516
@@ -47,7 +53,7 @@ export function laminaSvg(l: Lamina): string {
   const head = `<svg xmlns="http://www.w3.org/2000/svg" width="${LAMINA_W}" height="${LAMINA_H}" viewBox="0 0 ${LAMINA_W} ${LAMINA_H}">`;
   if (l.tipo === "portada") {
     const title = wrapText(l.titulo, 26).slice(0, 4);
-    return head + velo() +
+    return head + velo("portada") +
       lines([l.pilar.toUpperCase()], 60, 880, 26, 0, `letter-spacing="6" fill="${LIME}" font-family="${FONT}"`) +
       lines(title, 60, 950, 54, 66, `font-weight="700" fill="#FFFFFF" font-family="${FONT}"`) +
       lines([l.credito], 60, 950 + (title.length - 1) * 66 + 48, 22, 0, `fill="${MUTED}" font-family="${FONT}"`) +
@@ -57,7 +63,7 @@ export function laminaSvg(l: Lamina): string {
   const body = wrapText(l.texto, 28).slice(0, 8);
   const qY = 300;
   const bY = qY + (q.length ? q.length * 48 + 50 : 0);
-  return head + velo() +
+  return head + velo("dato") +
     `<rect x="0" y="0" width="${LAMINA_W}" height="12" fill="${BLUE}"/>` +
     lines([`DATO ${l.n} DE ${l.de}`], 60, 190, 30, 0, `letter-spacing="8" font-weight="700" fill="${LIME}" font-family="${FONT}"`) +
     lines(q, 60, qY, 38, 48, `fill="${SOFT}" font-family="${FONT}"`) +

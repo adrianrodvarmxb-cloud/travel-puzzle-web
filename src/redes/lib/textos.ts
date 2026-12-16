@@ -12,7 +12,8 @@ import { PROHIBIDAS_DIARIO } from "@/blog/lib/diario";
 import { PROHIBIDAS_SITIO } from "@/site/lib/vocab";
 
 export type Red = "linkedin" | "facebook" | "instagram";
-export const LIMITS = { linkedin: { min: 1200, max: 1800 }, facebook: { min: 400, max: 800 }, instagram: { min: 1, max: 2200 } } as const;
+// REQ-11441 (reemplaza los 1,200–1,800 de REQ-1070): LinkedIn corto, como los referentes; el detalle va en las láminas.
+export const LIMITS = { linkedin: { min: 500, max: 1300 }, facebook: { min: 400, max: 800 }, instagram: { min: 1, max: 2200 } } as const;
 export const IG_TAGS = { min: 10, max: 15 } as const;
 export const LI_TAGS = { min: 3, max: 5 } as const;
 export const LAMINAS = { min: 3, max: 5 } as const;
@@ -27,8 +28,16 @@ export const HASHTAGS = {
   colombia: ["#Colombia", "#ViajarAColombia", "#Bogota", "#Cartagena", "#Medellin"],
   mexico: ["#CDMX", "#CiudadDeMexico", "#QueHacerEnCDMX", "#Mexico", "#ToursAPie"],
   "free-tours": ["#ToursAPie", "#ViajarBarato", "#Europa", "#CDMX", "#Viajes"],
+  // REQ-11440: cada pilar con sus propios hashtags (antes Argentina, Brasil, Chile, Ecuador y Caribe caían en #Europa).
+  argentina: ["#Argentina", "#ViajarAArgentina", "#Patagonia", "#BuenosAires", "#Iguazu"],
+  brasil: ["#Brasil", "#ViajarABrasil", "#RioDeJaneiro", "#SaoPaulo", "#Sudamerica"],
+  chile: ["#Chile", "#ViajarAChile", "#Patagonia", "#Santiago", "#Sudamerica"],
+  ecuador: ["#Ecuador", "#ViajarAEcuador", "#Galapagos", "#Quito", "#Sudamerica"],
+  "caribe-mexicano": ["#Cancun", "#CaribeMexicano", "#RivieraMaya", "#QuintanaRoo", "#Mexico"],
 } as const;
-const tagsFor = (p: Post) => HASHTAGS[(p.pillar in HASHTAGS ? p.pillar : "europa") as keyof typeof HASHTAGS];
+/** REQ-11440: un pilar sin hashtags propios usa los genéricos de viaje, nunca los de otro destino. */
+const GENERICOS = ["#ViajesInternacionales", "#TipsDeViaje", "#ViajerosMexicanos", "#Turismo", "#Vacaciones"] as const;
+export const tagsFor = (p: { pillar: string }): readonly string[] => (p.pillar in HASHTAGS ? HASHTAGS[p.pillar as keyof typeof HASHTAGS] : GENERICOS);
 
 // REQ-1070/1071
 export function utmUrl(url: string, red: Red): string {
@@ -85,21 +94,45 @@ export function laminasFor(p: Post): Lamina[] {
 
 export interface SocialPack { linkedin: string; facebook: string; instagram: { caption: string; laminas: Lamina[] } }
 
-function linkedin(p: Post, url: string): string {
-  const breve = plainText(p.enBreve);
-  const bullets = sourcedAnswers(p, 300, true).map((b) => `• ${b.texto}`);
-  const tags = ["#TravelPuzzle", "#Viajes", ...tagsFor(p).slice(0, 2)].join(" ");
-  const build = (n: number, extra: boolean) => [
-    p.title, "", breve, ...(extra ? ["", plainText(p.entrada).replace(/\s*Es parte de la guía[^.]*\.?$/, "")] : []), "", "Lo que conviene saber:", ...bullets.slice(0, n), "",
-    `La guía completa, con todas las fuentes: ${utmUrl(url, "linkedin")}`, "", tags,
-  ].join("\n");
-  for (const extra of [false, true]) {
-    for (let n = Math.min(5, bullets.length); n >= 3; n--) {
-      const t = build(n, extra);
-      if (t.length <= LIMITS.linkedin.max && t.length >= LIMITS.linkedin.min) return t;
-    }
+/** REQ-11441: quita las citas entre paréntesis «([Fuente](url))»; la fuente va una sola vez al final. */
+const sinCitas = (md: string) => plainText(md.replace(/\s*\(\[[^\]]+\]\([^)]+\)\)/g, "")).replace(/\s+([.,;:])/g, "$1").trim();
+
+/** REQ-11441: 3 a 5 datos cortos para LinkedIn: primero `datos`, luego respuestas con fuente; sin repetir. */
+function datosCortos(p: Post): { texto: string; fuente: string }[] {
+  const datos = (p.datos ?? []).map((d) => ({ texto: plainText(d.text), fuente: d.source.label }));
+  // Con 3 o más datos verificados, solo esos (las respuestas los repiten con otras palabras).
+  const pool = datos.length >= 3 ? datos : [
+    ...datos,
+    ...p.sections.flatMap((s) => { const e = external(s.answer); return e.length ? [{ texto: firstSentence(sinCitas(s.answer)), fuente: e[0].text }] : []; }),
+  ];
+  const out: typeof pool = [];
+  for (const c of pool) {
+    if (c.texto.length < LAMINA_MIN || c.texto.length > 200 || out.some((x) => overlap(x.texto, c.texto) >= 0.5)) continue;
+    out.push(c);
+    if (out.length === 5) break;
   }
-  return build(Math.min(5, bullets.length), false);
+  return out;
+}
+
+/** REQ-11441: cierre con pregunta (invita a comentar, como los referentes). */
+export const LI_PREGUNTA = "¿Ya tienes fechas para tu viaje? Cuéntanos en los comentarios.";
+
+// REQ-11441 (reemplaza a REQ-1070): gancho, resumen breve, 3 a 5 datos sin citas repetidas, fuentes una vez, pregunta,
+// enlace y 3 hashtags del destino.
+function linkedin(p: Post, url: string): string {
+  const breve = (sinCitas(p.enBreve).match(/[^.!?]+[.!?]+/g) ?? [sinCitas(p.enBreve)]).map((x) => x.trim());
+  const datos = datosCortos(p);
+  // «Parques Nacionales de Argentina, Iguazú» y «…, Los Glaciares» → una sola «Parques Nacionales de Argentina».
+  const base = [...new Set(datos.map((d) => d.fuente.split(", ")[0].trim()))];
+  const fuentes = base.filter((f) => !base.some((g) => g !== f && g.startsWith(f))).join(" · ");
+  const tags = ["#TravelPuzzle", ...tagsFor(p).slice(0, 2)].join(" ");
+  const build = (n: number, k: number) => [
+    p.title, "", breve.slice(0, k).join(" "), "", "Lo esencial:", ...datos.slice(0, n).map((d) => `• ${d.texto}`), "",
+    `Fuente: ${fuentes}`, "", LI_PREGUNTA, "", `Guía completa: ${utmUrl(url, "linkedin")}`, "", tags,
+  ].join("\n");
+  for (let k = Math.min(2, breve.length); k >= 1; k--)
+    for (let n = Math.min(4, datos.length); n >= 3; n--) { const t = build(n, k); if (t.length <= LIMITS.linkedin.max) return t; }
+  return build(Math.min(3, datos.length), 1);
 }
 
 function facebook(p: Post, url: string): string {

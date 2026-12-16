@@ -9,6 +9,7 @@
  *
  * El repositorio sobre D1 para el cron diario es otro frente: este PR no toca el cron.
  */
+import { tangolMetaStatements } from "./lib/meta-sql";
 import { cityStatements, countryStatements, tourStatements } from "@/catalog/lib/sql";
 import { upsertRows, sqlValue, type Stmt } from "@/lib/d1/batch";
 import { renderSqlFile } from "@/lib/d1/sql-file";
@@ -46,6 +47,11 @@ export interface TangolRepoOptions {
    * `TANGOL_OPTIONS_TABLE_ON=true` (var del workflow), después de la migración.
    */
   optionsTable?: boolean;
+  /**
+   * REQ-11433: escribir también temporada, popularidad y categoría original (columnas de la 0047). Lo decide el export
+   * de D1 (`metaColumnsPresent`): sin las columnas la sentencia tumbaría el .sql del sync, así que no se escribe.
+   */
+  metaColumns?: boolean;
 }
 
 export function createTangolSqlRepo(data: TangolExport, newId: () => string = () => crypto.randomUUID(), opts: TangolRepoOptions = {}): SqlRepo {
@@ -103,6 +109,8 @@ export function createTangolSqlRepo(data: TangolExport, newId: () => string = ()
       if (extra.recortados.length) console.warn(`[tangol] availabilityRules recortadas a NULL por tamaño en ${extra.recortados.length} tour(s): ${extra.recortados.join(", ")}`);
       stmts.push(...extra.stmts);
       // REQ-10944: opciones con tarifa pública y traslado en `TourOption`, solo con la tabla encendida (ver TangolRepoOptions).
+      // REQ-11432 / REQ-11435: temporada, popularidad y categoría original, solo si la 0047 ya está aplicada.
+      if (opts.metaColumns) stmts.push(...tangolMetaStatements(rows.map((r) => r.tour)));
       if (opts.optionsTable) stmts.push(...tourOptionStatements(rows.map((r) => ({ providerId: r.tour.providerId, externalId: r.tour.externalId, options: r.tour.options ?? [] })), new Date()));
     },
 

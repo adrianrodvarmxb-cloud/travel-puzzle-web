@@ -30,6 +30,9 @@ import { FREETOUR_PROVIDER } from "./blocks";
 import type { FichaLang, FichaModel } from "./model";
 import { providerGuaranteesFor, type ProviderGuarantee } from "./provider-guarantees";
 import { credencialesView } from "@/legal/lib/credenciales-vista"; // REQ-11308: sin el texto de /terminos
+import { avisoJ, textoLegalEn, type AvisoJView } from "./textos-idiomas"; // REQ-11427
+
+const textoEn = (text: string, lang: string) => { const t = textoLegalEn(text, lang); return { text: t.text, lang: t.lang }; };
 
 /** §L del dictamen (19-11-2026, punto 20), literal. No se edita sin la firma del abogado. */
 // REQ-10804
@@ -50,7 +53,7 @@ export const GUARANTEE_1711 = {
 } as const;
 
 export type GuaranteeId = "tour-con-costo" | "boletos" | "circuito" | "free-tour" | "excursion" | ProviderGuarantee["id"];
-export interface FichaGuarantee { id: GuaranteeId; text: string }
+export interface FichaGuarantee { id: GuaranteeId; text: string; /** REQ-11427: idioma del texto (es = el que obliga). */ lang?: string }
 
 const EXCURSION_TIPOS = new Set(["excursion-dia", "excursion-de-un-dia", "visita-guiada"]);
 
@@ -95,10 +98,15 @@ export function noShowFor(f: Pick<FichaModel, "provider" | "section" | "taxonomy
 const COPY = {
   es: { heading: "Garantías", terms: "Consulta los términos y condiciones", termsOf: (p: string) => `Consulta los términos y condiciones de ${p}`, noShow: "Inasistencia (no-show) y puntualidad" },
   en: { heading: "Guarantees", terms: "See the terms and conditions", termsOf: (p: string) => `See the terms and conditions of ${p}`, noShow: "No-show and punctuality" },
+  // REQ-11427
+  pt: { heading: "Garantias", terms: "Consulte os termos e condições", termsOf: (p: string) => `Consulte os termos e condições de ${p}`, noShow: "Não comparecimento (no-show) e pontualidade" },
+  fr: { heading: "Garanties", terms: "Consultez les conditions générales", termsOf: (p: string) => `Consultez les conditions générales de ${p}`, noShow: "Non-présentation (no-show) et ponctualité" },
+  it: { heading: "Garanzie", terms: "Consulta i termini e le condizioni", termsOf: (p: string) => `Consulta i termini e le condizioni di ${p}`, noShow: "Mancata presentazione (no-show) e puntualità" },
+  de: { heading: "Garantien", terms: "Allgemeine Geschäftsbedingungen ansehen", termsOf: (p: string) => `Allgemeine Geschäftsbedingungen von ${p} ansehen`, noShow: "Nichterscheinen (No-Show) und Pünktlichkeit" },
 };
 
-export interface GuaranteesNoShowView { heading: string; text: string }
-export interface GuaranteesBlockView { heading: string; items: FichaGuarantee[]; noShow?: GuaranteesNoShowView | null; termsHref: string; termsLabel: string; /** REQ-11189 */ sellerLine?: string | null; /** REQ-11243: RNT de la agencia, junto a «Vendido por». Sin el contrato de adhesión: REQ-10991 lo saca del bloque. */ registry?: { rnt: string | null } }
+export interface GuaranteesNoShowView { heading: string; text: string; /** REQ-11427 */ lang?: string }
+export interface GuaranteesBlockView { heading: string; items: FichaGuarantee[]; noShow?: GuaranteesNoShowView | null; termsHref: string; termsLabel: string; /** REQ-11189 */ sellerLine?: string | null; /** REQ-11243: RNT de la agencia, junto a «Vendido por». Sin el contrato de adhesión: REQ-10991 lo saca del bloque. */ registry?: { rnt: string | null }; /** REQ-11427: leyenda §J cuando algún texto legal sale traducido. */ aviso?: AvisoJView | null }
 
 /** Bloque 21: garantías específicas (si hay) y, siempre, el enlace a T&C (con el ancla del proveedor si existe). */
 // REQ-10848 REQ-10804 REQ-10796
@@ -106,12 +114,17 @@ export function guaranteesBlockView(
   f: Pick<FichaModel, "provider" | "section" | "taxonomy" | "price" | "booking" | "lang"> & Partial<Pick<FichaModel, "providerId" | "operator">>,
   opts: { freetourGuarantees?: boolean; providerGuarantees?: boolean; providerAnchor?: string | null } = {},
 ): GuaranteesBlockView {
-  const c = (f.lang as FichaLang) === "es" ? COPY.es : COPY.en;
+  const c = COPY[f.lang as FichaLang] ?? COPY.en; // REQ-11427
   const anchor = (opts.providerAnchor ?? "").replace(/[^a-z0-9-]/gi, "");
   const noShow = noShowFor(f);
   const operator = (f.operator ?? "").trim();
   const termsLabel = anchor && operator ? c.termsOf(operator) : c.terms; // REQ-10991
   // REQ-11189: «Vendido por Travel Puzzle · Operado por X»; REQ-11209: en FREETOUR, «Reserva con Travel Puzzle · Operado por X».
   const sellerLine = !OPERATOR_AT_END ? null : f.provider === "freetour" ? bookedWithAndOperatedLabel(operator, f.lang) : soldAndOperatedLabel(operator, f.lang);
-  return { heading: c.heading, items: guaranteesFor(f, opts), noShow: noShow ? { heading: c.noShow, text: noShow } : null, termsHref: anchor ? `${LEGAL_PATHS.terms}#${anchor}` : LEGAL_PATHS.terms, termsLabel, ...(sellerLine ? { sellerLine } : {}), registry: { rnt: credencialesView(f.lang).rnt } }; // REQ-11243 (solo RNT; REQ-10991)
+  // REQ-11427: traducción de cortesía de cada texto legal (el español obliga) y, si alguno salió traducido, la leyenda §J.
+  const items = guaranteesFor(f, opts).map((g) => (g.lang ? g : { ...g, ...textoEn(g.text, f.lang) }));
+  const ns = noShow ? textoLegalEn(noShow, f.lang) : null;
+  const traducido = items.some((g) => g.lang && g.lang !== "es") || (ns?.traducido ?? false);
+  const aviso = traducido ? avisoJ(f.lang, LEGAL_PATHS.terms) : null;
+  return { heading: c.heading, items, noShow: ns ? { heading: c.noShow, text: ns.text, lang: ns.lang } : null, aviso, termsHref: anchor ? `${LEGAL_PATHS.terms}#${anchor}` : LEGAL_PATHS.terms, termsLabel, ...(sellerLine ? { sellerLine } : {}), registry: { rnt: credencialesView(f.lang).rnt } }; // REQ-11243 (solo RNT; REQ-10991)
 }

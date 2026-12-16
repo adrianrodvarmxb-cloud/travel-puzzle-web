@@ -15,6 +15,7 @@ import type { Dictionary, Mapping } from "../schemas/dictionary";
 import { DEFAULT_DICTIONARY, DEFAULT_MAPPINGS } from "../data";
 import { classify } from "./classify";
 import { ATRIBUTOS_FACETA, FORMATOS_FILTRO, formatoCardLabel, type FormatoFiltro } from "./filters";
+import { nombreTermino } from "./terminos-idiomas";
 import { DEFAULT_GATES, type Gates } from "./gates";
 import { MAX_TEMAS, type ClassifyInput, type ClassifyResult } from "./types";
 
@@ -38,6 +39,9 @@ const FREETOUR = "freetour";
 
 type Term = { slug: string; eje: string; estado: string; termino_es?: string; termino_en?: string; valores?: { slug: string; termino_es?: string; termino_en?: string }[] };
 const termName = (t: { termino_es?: string; termino_en?: string }, lang: string): string => (lang === "es" ? t.termino_es : t.termino_en) ?? t.termino_es ?? "";
+// REQ-11426: pt/fr/it/de del término (eje:slug); es/en siguen saliendo del diccionario.
+const termIn = (eje: string, slug: string, t: { termino_es?: string; termino_en?: string }, lang: string): string =>
+  lang === "es" || lang === "en" ? termName(t, lang) : nombreTermino(eje, slug, t, lang);
 
 /** REQ-10687: solo "true" exacto la enciende, y solo con la publicación de la taxonomía (T3) encendida. */
 export function taxonomyBlockEnabled(env: { TAXONOMY_BLOCK_ENABLED?: string; TAXONOMY_PUBLISH_ENABLED?: string }): boolean {
@@ -68,7 +72,7 @@ export function taxonomyBlock(clase: Pick<ClassifyResult, "formato" | "temas" | 
   // Tipo: la etiqueta corta de la tarjeta (REQ-531, REQ-822), la misma del filtro y de los chips (REQ-1250).
   let tipo: BlockTerm | null = null;
   if ((FORMATOS_FILTRO as readonly string[]).includes(clase.formato)) tipo = { slug: clase.formato, label: formatoCardLabel(clase.formato as FormatoFiltro, o.lang) };
-  else { const f = find("formato", clase.formato); if (visible(f, false)) tipo = { slug: clase.formato, label: termName(f, o.lang) }; }
+  else { const f = find("formato", clase.formato); if (visible(f, false)) tipo = { slug: clase.formato, label: termIn("formato", clase.formato, f, o.lang) }; }
 
   // Temas: hasta 3, en el orden del clasificador; ninguno en FREETOUR (decisión 10).
   const temas: BlockTerm[] = [];
@@ -76,7 +80,7 @@ export function taxonomyBlock(clase: Pick<ClassifyResult, "formato" | "temas" | 
     for (const slug of clase.temas) {
       if (temas.length >= MAX_TEMAS) break;
       const t = find("tema", slug);
-      if (visible(t, false)) temas.push({ slug, label: termName(t, o.lang) });
+      if (visible(t, false)) temas.push({ slug, label: termIn("tema", slug, t, o.lang) });
     }
   }
 
@@ -90,7 +94,7 @@ export function taxonomyBlock(clase: Pick<ClassifyResult, "formato" | "temas" | 
     const t = find("atributo", slug);
     if (!visible(t, decision11)) continue;
     const v = valor ? t.valores?.find((x) => x.slug === valor) : undefined;
-    const label = v ? termName(v, o.lang) : termName(t, o.lang);
+    const label = v ? termIn("atributo", v.slug, v, o.lang) : termIn("atributo", slug, t, o.lang);
     if (!label || vistos.has(label)) continue;
     vistos.add(label);
     atributos.push({ slug: a, label });

@@ -48,7 +48,8 @@ describe("REQ-10889: garantías por proveedor (bloque 21)", () => {
 
   it("REQ-10889: en inglés sale la traducción; otros idiomas caen al español (versión vinculante, §J); la clave no distingue mayúsculas", () => {
     expect(providerGuaranteesFor({ providerId: "AG-TAS", lang: "en" })[0].text).toContain("non-refundable deposit of 30 % to 50 %");
-    expect(providerGuaranteesFor({ providerId: "ag-tas", lang: "pt" })[0].text).toContain("depósito no reembolsable");
+    // REQ-11427 (reemplaza «otros idiomas caen al español»): pt sale con su traducción de cortesía y la leyenda §J la pone el bloque.
+    expect(providerGuaranteesFor({ providerId: "ag-tas", lang: "pt" })[0].text).toContain("depósito não reembolsável");
   });
 
   it("REQ-10889: cada hecho lleva su fuente (expediente) y ningún texto trae neto, margen, comisión ni cuentas", () => {

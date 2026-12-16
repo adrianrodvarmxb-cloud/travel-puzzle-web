@@ -37,12 +37,17 @@ import { emptyStateCarousel } from '@/cart/lib/empty-carousel';
 import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen';
 import { CardRail } from '@/components/tours/CardRail';
 import { ExperienceCard } from '@/components/tours/ExperienceCard';
+import { getRouteLanguage } from '@/i18n/server';
+import { cartCopy, cartLang, localizeCards } from '@/cart/lib/copy'; // REQ-11428
+import { carritoMilaOn, enlaceMila } from '@/cart/lib/mila'; // REQ-11431
+import { isPreviewHost } from '@/ficha/lib/flags';
 
 export const dynamic = 'force-dynamic';
 /** Con la bandera apagada no se publica ni el título: la 404 queda igual que cualquier otra. */
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
     if (!cartFlags(process.env as Record<string, string | undefined>).enabled) return {};
-    return { title: 'Arma tu viaje', robots: { index: false, follow: false } };
+    // REQ-11428: el título en el idioma de la visita (cookie del último idioma de URL, D7).
+    return { title: cartCopy(await getRouteLanguage()).eyebrow, robots: { index: false, follow: false } };
 }
 
 type SP = Record<string, string | string[] | undefined>;
@@ -59,13 +64,16 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     if (!flags.enabled) notFound();
 
     const sp = await searchParams;
+    // REQ-11428: la página no tiene versión por URL (D7): sigue el idioma de la cookie, el último idioma de URL visitado.
+    const lang = cartLang(await getRouteLanguage());
+    const t = cartCopy(lang);
     const token = typeof sp.reserva === 'string' ? sp.reserva : undefined;
     let tourExternalId: number | null = null;
     const piece = await loadFirstPiece(token, {
         view: (t) => loadManageView(t, manageDeps()),
         summary: async (id) => {
             tourExternalId = id;
-            const s = await getTourSummary(getPrisma(), id, 'es');
+            const s = await getTourSummary(getPrisma(), id, lang === 'en' ? 'en' : 'es');
             if (!s) return null;
             // REQ-181: país y ciudad del catálogo (no de la URL). Si falla, la pieza sigue sin reglas por país.
             const place = await getPrisma().tour.findUnique({
@@ -111,6 +119,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
             origin: { cityName: pieza.cityName, country: pieza.country ?? null, point: await loadOriginPoint(nearDb, tourExternalId) },
             candidates: await loadNearbyCandidates(nearDb, siteVisibility()),
             fx,
+            lang, // REQ-11428
         })
         : { tier: null, items: [] };
     const built = buildArmaTuViajeModel({
@@ -127,12 +136,13 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
         coveredAdapterIds: coveredRequestEntries(DEFAULT_REGISTRY, nearby.items),
         // T7 (REQ-429): primera tarjeta por formato, tras TAXONOMY_CART_ENABLED.
         firstByFormat: taxonomyCartEnabled(env),
+        lang, // REQ-11428
     });
-    const model = carrusel ? built : { ...built, cards: [] };
+    const model = carrusel ? { ...built, cards: localizeCards(built.cards, lang, pieza?.cityName ?? '') } : { ...built, cards: [] }; // REQ-11428
     const waAdd = (text: string) => (contact.whatsapp ? `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}` : null);
     const footer = { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials };
     // REQ-11142: sin reserva, carrusel con la mezcla 60 % pago / 40 % free (inventario y caché de «Los más elegidos»).
-    const suggestions = model.piece ? [] : emptyStateCarousel(await loadCarouselPageCards({ c: 'elegidos', p: 1, lang: 'es' }).then((r) => r.cards).catch(() => []), 10, { orden: isOrdenNoFreetourPrimero(env) }); // REQ-11145
+    const suggestions = model.piece ? [] : emptyStateCarousel(await loadCarouselPageCards({ c: 'elegidos', p: 1, lang }).then((r) => r.cards).catch(() => []), 10, { orden: isOrdenNoFreetourPrimero(env) }); // REQ-11145
 
     // REQ-11163 (PR 4): «Tu viaje por día» desde el carrito en servidor (cookie del dueño), tras CART_ADD_ENABLED.
     // Si la base falla, la sección no sale y la página sigue (regla 7).
@@ -140,40 +150,47 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     const porDia = await loadTripByDay(cartAddOn(env, host), async () => {
         const [{ getCarrito }, { carritoDeps }] = await Promise.all([import('@/cart/carrito'), import('@/cart/carrito-deps')]);
         return getCarrito(await carritoDeps(host), (await cookies()).get(CART_COOKIE)?.value ?? null);
-    }, (m) => console.error('[arma-tu-viaje] carrito:', m));
+    }, (m) => console.error('[arma-tu-viaje] carrito:', m), lang);
+    // REQ-11431 (decisión 44): botón «Revisar mi viaje con Mila» con el código de lectura oculto. Si algo falla, no sale.
+    const milaHref = porDia.empty || !carritoMilaOn(env, isPreviewHost(host)) ? null : await (async () => {
+        try {
+            const [{ codigoDelDueno }, { carritoMilaDeps }] = await Promise.all([import('@/cart/carrito-mila'), import('@/cart/carrito-deps')]);
+            return enlaceMila(contact.whatsapp, await codigoDelDueno(await carritoMilaDeps(true), (await cookies()).get(CART_COOKIE)?.value ?? null));
+        } catch (e) { console.error('[arma-tu-viaje] código para Mila:', (e as Error).message); return null; }
+    })();
 
     return (
         <div className="min-h-screen bg-background">
             <Navbar />
             <main className="tp-dark">
                 <section className="mx-auto max-w-5xl px-4 py-12 md:py-16">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-sky-400">Arma tu viaje</p>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-sky-400">{t.eyebrow}</p>
                     {model.piece ? (
                         <>
-                            <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">Tu viaje a {model.piece.cityName}</h1>
+                            <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{t.tripTo(model.piece.cityName)}</h1>
                             <div className="mt-6 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-4">
-                                <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">Tu primera pieza · {model.piece.status}</p>
+                                <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">{t.firstPiece} · {t.status[model.piece.status]}</p>
                                 <p className="mt-1 text-lg font-semibold text-white">{model.piece.title}</p>
                                 <p className="text-sm text-slate-300">{model.piece.when} · {model.piece.cost}</p>
                             </div>
                             <SectionBoundary name="viaje-por-dia">{/* REQ-11163 */}
-                                <TripByDay view={porDia} />
+                                <TripByDay view={porDia} lang={lang} milaHref={milaHref} />
                             </SectionBoundary>
                             {viaje && viaje.addons.length > 0 && (
                                 // REQ-11227: adicionales del viaje solicitado; se piden con Mila por WhatsApp (sin cobro aquí).
                                 <SectionBoundary name="adicionales-arma-tu-viaje">
                                     <div data-adicionales-arma className="mt-8">
-                                        <h2 className="text-xl font-bold text-white">Adicionales de tu viaje</h2>
-                                        <p className="mt-1 text-sm text-slate-300">Los ofrece el operador de tu viaje. Pídelos y Mila te confirma precio y disponibilidad.</p>
+                                        <h2 className="text-xl font-bold text-white">{t.addonsTitle}</h2>
+                                        <p className="mt-1 text-sm text-slate-300">{t.addonsLead}</p>
                                         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                                             {viaje.addons.map((a) => {
                                                 const href = waAdd(addonRequestText(a, viaje.piece.title, viaje.folio));
                                                 return (
                                                     <li key={a.id} data-adicional-arma={a.id} className="rounded-xl border border-white/15 p-4">
                                                         <p className="font-semibold text-white">{a.name}</p>
-                                                        <p className="mt-1 text-sm text-[#EAF54F]">{a.price === null ? 'A consultar' : `${a.from ? 'Desde ' : ''}${formatMoney(a.price, viaje.currency, 'es')} ${a.perPerson ? 'por persona' : 'por grupo'}`}</p>
+                                                        <p className="mt-1 text-sm text-[#EAF54F]">{a.price === null ? t.onRequest : `${a.from ? t.from : ''}${formatMoney(a.price, viaje.currency, lang)} ${a.perPerson ? t.perPerson : t.perGroup}`}</p>
                                                         {a.condition && <p className="mt-1 text-xs text-slate-400">{a.condition}</p>}
-                                                        {href && <a href={href} className="mt-3 inline-flex min-h-11 items-center rounded-full bg-[#25D366] px-4 text-sm font-semibold text-[#0A1330]">Pedirlo con Mila</a>}
+                                                        {href && <a href={href} className="mt-3 inline-flex min-h-11 items-center rounded-full bg-[#25D366] px-4 text-sm font-semibold text-[#0A1330]">{t.askMila}</a>}
                                                     </li>
                                                 );
                                             })}
@@ -182,34 +199,34 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 </SectionBoundary>
                             )}
                             <SectionBoundary name="carrusel-arma-tu-viaje">
-                                <CompanionCarousel cards={model.cards} cityCode={model.cityCode ?? ''} transferWidgetSrc={transfersWidgetUrl('es')} />
+                                <CompanionCarousel cards={model.cards} cityCode={model.cityCode ?? ''} transferWidgetSrc={transfersWidgetUrl(lang)} lang={lang} />
                             </SectionBoundary>
                         </>
                     ) : (
                         <>
                             {porDia.empty ? (
                                 <>
-                                    <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">Tu viaje empieza con tu primera pieza</h1>
+                                    <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{t.emptyTitle}</h1>
                                     <p className="mt-3 max-w-2xl text-slate-300">
-                                        Reserva un tour y desde el enlace de tu reserva te ayudamos a armar lo demás.
+                                        {t.emptyLead}
                                     </p>
                                 </>
                             ) : (
                                 // REQ-11163: lo agregado desde las fichas, por día.
                                 <>
-                                    <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">Tu viaje</h1>
-                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} /></SectionBoundary>
+                                    <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{t.tripTitle}</h1>
+                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} /></SectionBoundary>
                                 </>
                             )}
                             <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white hover:bg-sky-400">
-                                {porDia.empty ? 'Ver experiencias' : 'Agregar más experiencias'} {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
+                                {porDia.empty ? t.seeExperiences : t.addMore} {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
                             </Link>
                         </>
                     )}
                     {suggestions.length > 0 && (
                         <SectionBoundary name="carrusel-arma-tu-viaje-vacio">
                             <div className="mt-10">
-                                <CardRail label="Experiencias para empezar tu viaje">
+                                <CardRail label={t.startRail}>
                                     {suggestions.map((c) => <ExperienceCard key={c.key} card={c} />)}
                                 </CardRail>
                             </div>

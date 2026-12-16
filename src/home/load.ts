@@ -95,6 +95,10 @@ export interface HomeDeps {
   taxonomy?: CatalogClassifier;
   /** REQ-450/453: CARRUSELES_HOME_ENABLED — medidor de reseñas en «Los más elegidos» y carrusel de excursiones. */
   carousels?: boolean;
+  /** REQ-11412: caché compartida de las candidatas (sin idioma); sin ella se leen de D1 como antes. */
+  memoCandidates?: CandidatesMemo;
+  /** REQ-11412: caché compartida de cifras y continentes (sin idioma); sin ella se leen de D1 como antes. */
+  memoStats?: StatsMemo;
   /** Viajes publicados y visibles (cualquier proveedor); ya cargados por la página. */
   ownTrips?: TripCard[];
 }
@@ -290,12 +294,27 @@ export type CarouselItem = TourCandidate | TripCandidate;
  * REQ-850 / REQ-852: el orden COMPLETO de «Los más elegidos» (todos los Favoritos) y de «Excursiones de un día» (todas),
  * con la lib pura (carousel-pages.ts). Lo usan el inicio (primera página) y /api/home/carrusel (las siguientes).
  */
-export async function loadCarouselOrder(prisma: PrismaClient, includePaid: boolean, ownTrips: TripCard[], taxonomy?: CatalogClassifier): Promise<{ elegidos: CarouselItem[]; excursiones: CarouselItem[] }> {
+/**
+ * REQ-11412 (reporte de D1 del 15-12-2026): las candidatas (medidor + dos consultas por proveedor, 46,597 y 32,742 filas)
+ * no dependen del idioma, pero se leían dentro de la llave de cada idioma del inicio y de /api/home/carrusel (~82 veces al
+ * día cada una, ~6.6 M filas). El memo las comparte entre idiomas y entre ambos llamadores; la frescura no cambia.
+ */
+export type HomeCandidatesBundle = { prior: Prior; all: TourCandidate[]; days: TourCandidate[] };
+export type CandidatesMemo = (parts: { includePaid: boolean; tax: boolean }, load: () => Promise<HomeCandidatesBundle>) => Promise<HomeCandidatesBundle>;
+
+// REQ-11412
+async function loadCandidatesBundle(prisma: PrismaClient, includePaid: boolean, taxonomy?: CatalogClassifier): Promise<HomeCandidatesBundle> {
   const prior = await loadPrior(prisma);
   const [all, days] = await Promise.all([
     loadTourCandidates(prisma, prior, includePaid, false, taxonomy),
     loadTourCandidates(prisma, prior, includePaid, true, taxonomy),
   ]);
+  return { prior, all, days };
+}
+
+export async function loadCarouselOrder(prisma: PrismaClient, includePaid: boolean, ownTrips: TripCard[], taxonomy?: CatalogClassifier, memo?: CandidatesMemo): Promise<{ elegidos: CarouselItem[]; excursiones: CarouselItem[] }> {
+  const load = () => loadCandidatesBundle(prisma, includePaid, taxonomy);
+  const { prior, all, days } = memo ? await memo({ includePaid, tax: !!taxonomy }, load) : await load(); // REQ-11412
   // REQ-858: un viaje entra a «Excursiones de un día» si su tarjeta dice «Excursión de un día» (TripCard.formato).
   const trips = ownTrips.filter((t) => t.image).map((t) => ({ ...tripCandidate({ ...t, dayTrip: t.formato === "excursion-dia" }), title: t.title })); // REQ-219 lo filtra carouselOrder
   return carouselOrder<TourCandidate, TripCandidate & { title: string }>({ tours: all, dayTours: days, trips, prior });
@@ -312,8 +331,8 @@ export async function hydrateCarouselItems(prisma: PrismaClient, items: readonly
 }
 
 /** REQ-450 + REQ-453 + REQ-850…612: primera página de «Los más elegidos» y de «Excursiones de un día», y si hay más. */
-async function loadRankedCarousels(prisma: PrismaClient, includePaid: boolean, ownTrips: TripCard[], taxonomy?: CatalogClassifier): Promise<{ featured: HomeTour[]; dayTrips: HomeDayTrip[]; more: { elegidos: boolean; excursiones: boolean } }> {
-  const order = await loadCarouselOrder(prisma, includePaid, ownTrips, taxonomy);
+async function loadRankedCarousels(prisma: PrismaClient, includePaid: boolean, ownTrips: TripCard[], taxonomy?: CatalogClassifier, memo?: CandidatesMemo): Promise<{ featured: HomeTour[]; dayTrips: HomeDayTrip[]; more: { elegidos: boolean; excursiones: boolean } }> {
+  const order = await loadCarouselOrder(prisma, includePaid, ownTrips, taxonomy, memo); // REQ-11412
   const e = carouselPage(order.elegidos, 1);
   const d = carouselPage(order.excursiones, 1);
   const [fe, dt] = await Promise.all([hydrateCarouselItems(prisma, e.items, ownTrips), hydrateCarouselItems(prisma, d.items, ownTrips)]);
@@ -322,7 +341,15 @@ async function loadRankedCarousels(prisma: PrismaClient, includePaid: boolean, o
   return { featured, dayTrips: dt, more: { elegidos: e.hasMore, excursiones: d.hasMore } };
 }
 
-async function loadStatsAndContinents(prisma: PrismaClient) {
+/**
+ * REQ-11412 (reporte de D1 del 15-12-2026): cifras y continentes (conteo, 2 groupBy y la calificación ponderada, que lee
+ * los ~10,313 tours con reseñas) no dependen del idioma, pero se leían dentro de la llave de cada idioma del inicio
+ * (~284 veces al día, ~2.9 M filas). El memo las comparte entre idiomas; la frescura no cambia (misma política del inicio).
+ */
+export type HomeStatsBundle = { stats: HomeStats; continents: HomeContinent[] };
+export type StatsMemo = (load: () => Promise<HomeStatsBundle>) => Promise<HomeStatsBundle>;
+
+async function loadStatsAndContinents(prisma: PrismaClient): Promise<HomeStatsBundle> {
   const [tours, byCity, byCountry, rated] = await Promise.all([
     prisma.tour.count({ where: { isActive: true } }),
     prisma.tour.groupBy({ by: ["cityId"], where: { isActive: true } }),
@@ -397,13 +424,13 @@ const settle = <T>(r: PromiseSettledResult<T>, fallback: T): T => {
 };
 
 /** Todo lo que el home muestra, leído de nuestro catálogo. Si algo falla, esa sección no aparece. */
-export async function loadHomeData({ prisma, highlights, includePaid, lang, carousels = false, ownTrips = [], taxonomy }: HomeDeps): Promise<HomeData> {
+export async function loadHomeData({ prisma, highlights, includePaid, lang, carousels = false, ownTrips = [], taxonomy, memoCandidates, memoStats }: HomeDeps): Promise<HomeData> {
   // Frase destacada de cada tour (si falla, salen sin frase)
   const withQuotes = async (tours: HomeTour[]) => {
     const quotes = await highlights.listFiveStarForTours(tours.map((t) => t.externalId)).then((r) => pickHighlights(r, lang)).catch(() => new Map());
     return tours.map((t) => ({ ...t, quote: quotes.get(t.externalId)?.text ?? null }));
   };
-  const ranked = carousels ? loadRankedCarousels(prisma, includePaid, ownTrips, taxonomy) : null; // REQ-270
+  const ranked = carousels ? loadRankedCarousels(prisma, includePaid, ownTrips, taxonomy, memoCandidates) : null; // REQ-270; REQ-11412
   const [hero, dest, feat, sc, reviews, days] = await Promise.allSettled([
     loadHero(prisma),
     loadDestinations(prisma),
@@ -412,7 +439,7 @@ export async function loadHomeData({ prisma, highlights, includePaid, lang, caro
       ? ranked.then((r) => r.featured).catch((e) => { console.error("[home] medidor de reseñas sin datos:", e); return loadFeatured(prisma, includePaid, taxonomy); })
       : loadFeatured(prisma, includePaid, taxonomy)
     ).then(withQuotes),
-    loadStatsAndContinents(prisma),
+    memoStats ? memoStats(() => loadStatsAndContinents(prisma)) : loadStatsAndContinents(prisma), // REQ-11412
     loadReviews(prisma, highlights, lang),
     ranked
       ? ranked.then(async (r) => {

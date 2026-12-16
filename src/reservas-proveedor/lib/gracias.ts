@@ -37,6 +37,47 @@ const T = {
     faltaNota: "The hold isn't a charge: you're only charged if the operator confirms.",
     agregar: "Add my card", reintentar: "Send my request again",
   },
+  // REQ-11428: pt, fr, it y de.
+  pt: {
+    titulo: "Obrigado! Recebemos sua solicitação",
+    retuvimos: (m: string) => `Fizemos uma retenção de ${m} no seu cartão; não é uma cobrança.`,
+    antes: (f: string) => `Confirmamos antes de ${f}.`, pronto: "Confirmamos com o operador o quanto antes.",
+    sinLugar: "Se não houver vaga, liberamos a retenção sem custo.",
+    confirmando: "Confirmando seu cartão…", confirmandoLead: "A Stripe está nos avisando sobre seu cartão; esta página se atualiza sozinha.",
+    falta: "Falta seu cartão", faltaLead: "Sua solicitação foi salva, mas ainda não fizemos a retenção no seu cartão: sem ela não podemos pedir sua vaga ao operador.",
+    faltaNota: "A retenção não é uma cobrança: só cobramos se o operador confirmar.",
+    agregar: "Adicionar meu cartão", reintentar: "Enviar minha solicitação de novo",
+  },
+  fr: {
+    titulo: "Merci ! Nous avons reçu votre demande",
+    retuvimos: (m: string) => `Nous avons bloqué ${m} sur votre carte ; ce n'est pas un débit.`,
+    antes: (f: string) => `Nous vous confirmons avant le ${f}.`, pronto: "Nous confirmons auprès de l'opérateur dès que possible.",
+    sinLugar: "S'il n'y a pas de place, nous libérons le blocage sans frais.",
+    confirmando: "Vérification de votre carte…", confirmandoLead: "Stripe nous informe au sujet de votre carte ; cette page se met à jour toute seule.",
+    falta: "Il manque votre carte", faltaLead: "Votre demande est enregistrée, mais le montant n'est pas encore bloqué sur votre carte : sans cela, nous ne pouvons pas demander votre place à l'opérateur.",
+    faltaNota: "Le blocage n'est pas un débit : vous n'êtes débité que si l'opérateur confirme.",
+    agregar: "Ajouter ma carte", reintentar: "Renvoyer ma demande",
+  },
+  it: {
+    titulo: "Grazie! Abbiamo ricevuto la tua richiesta",
+    retuvimos: (m: string) => `Abbiamo bloccato ${m} sulla tua carta; non è un addebito.`,
+    antes: (f: string) => `Ti confermiamo entro ${f}.`, pronto: "Confermiamo con l'operatore il prima possibile.",
+    sinLugar: "Se non c'è posto, sblocchiamo l'importo senza costi.",
+    confirmando: "Stiamo verificando la tua carta…", confirmandoLead: "Stripe ci sta comunicando i dati della tua carta; questa pagina si aggiorna da sola.",
+    falta: "Manca la tua carta", faltaLead: "La tua richiesta è stata salvata, ma non abbiamo ancora bloccato l'importo sulla carta: senza questo non possiamo chiedere il tuo posto all'operatore.",
+    faltaNota: "Il blocco non è un addebito: paghi solo se l'operatore conferma.",
+    agregar: "Aggiungi la mia carta", reintentar: "Invia di nuovo la richiesta",
+  },
+  de: {
+    titulo: "Danke! Wir haben Ihre Anfrage erhalten",
+    retuvimos: (m: string) => `Wir haben ${m} auf Ihrer Karte vorgemerkt; das ist keine Belastung.`,
+    antes: (f: string) => `Wir bestätigen bis ${f}.`, pronto: "Wir bestätigen so bald wie möglich mit dem Veranstalter.",
+    sinLugar: "Gibt es keinen Platz, geben wir die Vormerkung kostenfrei frei.",
+    confirmando: "Ihre Karte wird bestätigt…", confirmandoLead: "Stripe meldet uns Ihre Karte; diese Seite aktualisiert sich von selbst.",
+    falta: "Ihre Karte fehlt", faltaLead: "Ihre Anfrage ist gespeichert, aber der Betrag ist noch nicht auf Ihrer Karte vorgemerkt: Ohne das können wir Ihren Platz nicht beim Veranstalter anfragen.",
+    faltaNota: "Die Vormerkung ist keine Belastung: Belastet wird nur, wenn der Veranstalter bestätigt.",
+    agregar: "Meine Karte hinzufügen", reintentar: "Anfrage erneut senden",
+  },
 } as const;
 
 export const RECARGA_SEG = 4;
@@ -44,7 +85,7 @@ export const INTENTOS = 8;
 
 // REQ-11373: null = la página de siempre (sin pago de retención, o ya pagada).
 export function vistaGracias(e: EstadoFolio, o: { lang: string; ahoraMs: number; tarjetaFalta: boolean; intento: number; volver: string; folio: string }): VistaGracias | null {
-  const t = o.lang === "es" ? T.es : T.en;
+  const t = T[o.lang as keyof typeof T] ?? T.en; // REQ-11428
   const p = e.pago;
   if (!p) return null;
   if (p.estado === "held") return { kind: "retenida", titulo: t.titulo, lineas: [t.retuvimos(formatMXN(p.centavos)), e.confirmarAntesDe ? t.antes(e.confirmarAntesDe) : t.pronto, t.sinLugar] };
