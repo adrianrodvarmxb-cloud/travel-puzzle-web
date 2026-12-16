@@ -6,12 +6,11 @@
  */
 import { TERMINOS } from "./terminos";
 
-/** Página propia del contrato (como las agencias MX que lo publican en su sitio con el PDF). */
-export const CONTRATO_PROFECO_PATH = "/contrato-de-adhesion";
-/** PDF original que notificó Profeco (oficio de aprobación + modelo de contrato + anexo; expediente PFC.B.E.7/006754-2023). */
-export const CONTRATO_PROFECO_PDF = "/legal/contrato-adhesion-profeco-6635-2023.pdf";
-
-export interface Credenciales { rnt: string | null; profeco: string | null; profecoFecha: string | null }
+// REQ-11308: rutas, tipos, vista y texto corto viven en credenciales-vista.ts (sin TERMINOS, para el navegador);
+// aquí se reexportan para que el servidor y las pruebas sigan importando de este archivo como antes.
+import { type Credenciales } from "./credenciales-vista";
+export { CONTRATO_PROFECO_PATH, CONTRATO_PROFECO_PDF, CREDENCIALES_VIGENTES, credencialesView, credencialesTexto } from "./credenciales-vista";
+export type { Credenciales, CredencialesView } from "./credenciales-vista";
 
 // REQ-11243
 export function credenciales(terms: string = TERMINOS): Credenciales {
@@ -20,35 +19,6 @@ export function credenciales(terms: string = TERMINOS): Credenciales {
     profeco: /Procuraduría Federal del Consumidor con el No\. ([\d-]+)/.exec(terms)?.[1] ?? null,
     profecoFecha: /Procuraduría Federal del Consumidor con el No\. [\d-]+, de fecha ([^.]+)\./.exec(terms)?.[1] ?? null,
   };
-}
-
-const COPY = {
-  es: { rnt: "RNT", contrato: "Contrato de adhesión Profeco No.", pdf: "Descargar el contrato (PDF)", verContrato: "Ver contrato" },
-  en: { rnt: "RNT", contrato: "Consumer contract registered with Profeco No.", pdf: "Download the contract (PDF, Spanish)", verContrato: "See contract" },
-};
-
-export interface CredencialesView {
-  rnt: string | null;
-  contrato: { label: string; href: string } | null;
-  pdf: { label: string; href: string } | null;
-}
-
-/** Vista corta para el pie, la ficha, la reserva y los correos: «RNT … · Contrato de adhesión Profeco No. …». */
-// REQ-11243 REQ-11242
-export function credencialesView(lang: string, c: Credenciales = credenciales()): CredencialesView {
-  const t = lang === "es" ? COPY.es : COPY.en;
-  return {
-    rnt: c.rnt ? `${t.rnt} ${c.rnt}` : null,
-    contrato: c.profeco ? { label: `${t.contrato} ${c.profeco}`, href: CONTRATO_PROFECO_PATH } : null,
-    pdf: c.profeco ? { label: t.pdf, href: CONTRATO_PROFECO_PDF } : null,
-  };
-}
-
-/** Texto plano de una línea (correos). Vacío si no hay ningún dato. */
-// REQ-11243
-export function credencialesTexto(lang: string, c: Credenciales = credenciales()): string {
-  const v = credencialesView(lang, c);
-  return [v.rnt, v.contrato?.label].filter(Boolean).join(" · ");
 }
 
 /**

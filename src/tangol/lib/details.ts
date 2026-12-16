@@ -3,6 +3,7 @@ import { parseEach } from "./schemas";
 import { scrubProviderDescription, scrubProviderName } from "./text";
 import { languageCode } from "@/departures/lib/language";
 import { hasRealReviews } from "@/home/lib/review-score";
+import { providerCategoryText, providerPopularity, seasonMonths } from "./season";
 
 /**
  * `TourDetails` del listado (`includeDetails=true`) y de `GetTourDetailsList`. La ola 1 lo guarda tal
@@ -20,6 +21,8 @@ import { hasRealReviews } from "@/home/lib/review-score";
  *                                providerNotes (0032, REQ-10537)
  *   ChdFrom/ChdTo, InfFrom/InfTo → Tour.childAgeFrom/To, infantAgeFrom/To (0032, REQ-10538)
  *   Reviews / ReviewsQty       → Tour.rating / Tour.reviewsNumber (solo reseñas reales, REQ-450)
+ *   ListMonths / Popularity / TypeDesc / SubTypeDesc → Tour.seasonMonths / providerPopularity / providerTypeDesc /
+ *                                providerSubTypeDesc (0047, REQ-11432/11435; un dato con otra forma queda en null)
  *
  * Los nombres `Summary`, `PicList`, `StartPoint`, `DetIncluye`, `DetNoIncluye`, `CancelationPolicy`,
  * `TourLanguages`, `Reviews` y `ReviewsQty` son los del swagger real de Tangol (GetTourDetailsResponse).
@@ -68,6 +71,11 @@ const detailsSchema = z
     ChdTo: z.unknown().optional(),
     InfFrom: z.unknown().optional(),
     InfTo: z.unknown().optional(),
+    // REQ-11432 / REQ-11435: se validan campo por campo en `season.ts`; un dato con otra forma queda en null solo él.
+    ListMonths: z.unknown().optional(),
+    Popularity: z.unknown().optional(),
+    TypeDesc: z.unknown().optional(),
+    SubTypeDesc: z.unknown().optional(),
   })
   .transform((d) => ({
     description: d.Description ?? null,
@@ -87,6 +95,10 @@ const detailsSchema = z
     providerNotes: d.Others,
     childAges: [d.ChdFrom, d.ChdTo] as const,
     infantAges: [d.InfFrom, d.InfTo] as const,
+    months: d.ListMonths,
+    popularity: d.Popularity,
+    typeDesc: d.TypeDesc,
+    subTypeDesc: d.SubTypeDesc,
   }));
 
 export interface AgeRange { from: number; to: number }
@@ -114,6 +126,12 @@ export interface TangolDetails {
   /** Solo reseñas reales (≥ 1 reseña y calificación entre 1 y 5); si no, null / 0. */
   rating: number | null;
   reviewsNumber: number;
+  /** REQ-11432: meses del año en que opera (1–12) de `ListMonths`; null si no los manda. */
+  seasonMonths: number[] | null;
+  /** REQ-11435: Popularity del proveedor (solo para ordenar por dentro, REQ-10903) y su denominación original (gate 14). */
+  popularity: number | null;
+  typeDesc: string | null;
+  subTypeDesc: string | null;
   /** Registros malos del detalle (el bloque completo o cada imagen suelta). */
   discarded: number;
 }
@@ -136,6 +154,10 @@ export const EMPTY_DETAILS: Readonly<TangolDetails> = Object.freeze({
   infantAges: null,
   rating: null,
   reviewsNumber: 0,
+  seasonMonths: null,
+  popularity: null,
+  typeDesc: null,
+  subTypeDesc: null,
   discarded: 0,
 });
 
@@ -216,7 +238,7 @@ export function ageRange(from: unknown, to: unknown): AgeRange | null {
   return { from: f.data, to: t.data };
 }
 
-// REQ-3370, REQ-3371, REQ-10511, REQ-10537, REQ-10538
+// REQ-3370, REQ-3371, REQ-10511, REQ-10537, REQ-10538, REQ-11432, REQ-11435
 export function parseTourDetails(raw: unknown): TangolDetails {
   if (raw === null || raw === undefined) return { ...EMPTY_DETAILS };
   const parsed = detailsSchema.safeParse(raw);
@@ -245,6 +267,10 @@ export function parseTourDetails(raw: unknown): TangolDetails {
     childAges: ageRange(...d.childAges),
     infantAges: ageRange(...d.infantAges),
     ...tangolReviews(d.reviews, d.reviewsQty),
+    seasonMonths: seasonMonths(d.months), // REQ-11432
+    popularity: providerPopularity(d.popularity), // REQ-11435
+    typeDesc: providerCategoryText(d.typeDesc),
+    subTypeDesc: providerCategoryText(d.subTypeDesc),
     discarded: pics.discarded,
   };
 }

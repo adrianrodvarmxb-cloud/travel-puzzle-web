@@ -18,3 +18,18 @@ describe("requestInputSchema", () => {
     expect(requestInputSchema.safeParse({ ...base, kind: "reserva", date: "2027-03-05", time: "09:00", children: 2, childAges: [5] }).success).toBe(false);
   });
 });
+
+describe("REQ-11410: casilla del padre, madre o tutor en la solicitud de la ficha", () => {
+  const r = { ...base, kind: "reserva", date: "2027-03-05", time: "09:00" };
+  it("REQ-11410: con un niño o un bebé y sin la casilla, no pasa y el mensaje lo explica en el idioma del formulario", () => {
+    const a = requestInputSchema.safeParse({ ...r, children: 1, childAges: [5] });
+    expect(a.success).toBe(false);
+    expect(a.error?.issues[0].message).toContain("padre, madre o tutor");
+    const b = requestInputSchema.safeParse({ ...r, infants: 1, language: "en" });
+    expect(b.error?.issues[0].message).toContain("guardian");
+  });
+  it("REQ-11410: con la casilla pasa; sin menores no se exige", () => {
+    expect(requestInputSchema.safeParse({ ...r, children: 1, childAges: [5], guardian: true }).success).toBe(true);
+    expect(requestInputSchema.safeParse(r).success).toBe(true);
+  });
+});

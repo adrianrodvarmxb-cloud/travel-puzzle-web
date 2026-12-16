@@ -5,6 +5,7 @@ import type { TangolRate, TangolTour } from "./schemas";
 import { availabilityRules, publicPrice, type AvailabilityRules, type RatesSummary } from "./rates";
 import { tourOptionRows, type TourOptionRow } from "./option-rows";
 import { parseTourDetails } from "./details";
+import { seasonMonths } from "./season";
 import { scrubProviderName } from "./text";
 import { findProviderErrorValue } from "./data-hygiene";
 import { normalizeCurrency } from "./currency";
@@ -27,6 +28,7 @@ import { normalizeCurrency } from "./currency";
  *   (proveedor)       → Tour.providerTitle = «Tangol Tours» (REQ-10542: dice quién opera)
  *   Reviews/ReviewsQty→ Tour.rating / Tour.reviewsNumber (solo reseñas reales, REQ-450)
  *   OperationDays, HoursBooking, vigencias y bloqueos (tarifas) → Tour.availabilityRules (0031, REQ-10513)
+ *   ListMonths, Popularity, TypeDesc, SubTypeDesc → columnas de la 0047 (REQ-11432/11435)
  *   UrlHomePic        → Tour.titleImageURL y primera imagen
  *   UrlTour           → NO se guarda: nunca se enlaza ni se nombra al proveedor
  *   cityId / countryId→ los entrega el mapeo de ciudades por parámetro (REQ-1624, otro frente)
@@ -71,6 +73,11 @@ export interface TangolTourRow extends TourRow {
   childAgeTo: number | null;
   infantAgeFrom: number | null;
   infantAgeTo: number | null;
+  /** REQ-11432 / REQ-11435: columnas de la migración 0047; las escribe `tangolMetaStatements` solo si existen. */
+  seasonMonths: number[] | null;
+  providerPopularity: number | null;
+  providerTypeDesc: string | null;
+  providerSubTypeDesc: string | null;
   /** REQ-10944 (ola 12, PR 2): filas de `TourOption` (0036); no es columna de `Tour`, las escribe `tourOptionStatements` solo con la tabla encendida. */
   options: TourOptionRow[];
 }
@@ -210,6 +217,11 @@ export function toTangolTourRow(tour: TangolTour, deps: TangolRowDeps): Converte
     childAgeTo: details.childAges?.to ?? null,
     infantAgeFrom: details.infantAges?.from ?? null,
     infantAgeTo: details.infantAges?.to ?? null,
+    // REQ-11432: la temporada sale de ListMonths de la lista; si la lista no la trae, del detalle. REQ-11435: lo demás, del detalle.
+    seasonMonths: seasonMonths(tour.months) ?? details.seasonMonths,
+    providerPopularity: details.popularity,
+    providerTypeDesc: details.typeDesc,
+    providerSubTypeDesc: details.subTypeDesc,
     // REQ-10944: una fila por opción con su tarifa pública y su traslado (la moneda del tour cubre a la tarifa sin moneda).
     options: tourOptionRows(summary, currency),
   };

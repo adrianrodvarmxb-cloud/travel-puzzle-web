@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avisoReserva, conFechaDeHoy, decidirRedes, decidirTipo, diaCdmx, esFallaDeContenido, MAX_CORRIDAS_DIA, MAX_INTENTOS, ordenReserva } from "./guardia-publicacion";
+import { avisoReserva, conFechaDeHoy, fechaParaReserva, decidirRedes, decidirTipo, diaCdmx, esFallaDeContenido, MAX_CORRIDAS_DIA, MAX_INTENTOS, ordenReserva } from "./guardia-publicacion";
 
 const base = { publicadoHoy: false, enCurso: false, fallida: null, corridasHoy: 0 };
 
@@ -54,5 +54,34 @@ describe("guardia de publicación diaria", () => {
   it("REQ-11232: avisa cuando la reserva baja de 3", () => {
     expect(avisoReserva({ blog: 3, guias: 5 })).toBeNull();
     expect(avisoReserva({ blog: 1, guias: 4 })).toContain("blog 1");
+  });
+
+  it("REQ-11232: al guardar en la reserva se valida con el día siguiente (hoy ya tiene sus 5 guías y su entrada)", () => {
+    expect(fechaParaReserva("2026-12-12")).toBe("2026-12-13");
+    expect(fechaParaReserva("2026-12-31")).toBe("2027-01-01");
+  });
+});
+
+describe("REQ-11400: la guardia solo publica de la reserva en su horario", () => {
+  it("REQ-11400: un turno programado que GitHub entrega tarde, en la mañana (7:45 CDMX), no actúa", async () => {
+    const { enVentanaGuardia } = await import("./guardia-publicacion");
+    const r = enVentanaGuardia(new Date("2026-12-13T13:45:32Z"), false);
+    expect(r.actua).toBe(false);
+    expect(r.motivo).toMatch(/fuera de su horario/);
+  });
+  it("REQ-11400: un turno que llega pasada la medianoche (00:40 CDMX) tampoco actúa sobre el día nuevo", async () => {
+    const { enVentanaGuardia } = await import("./guardia-publicacion");
+    expect(enVentanaGuardia(new Date("2026-12-14T06:40:00Z"), false).actua).toBe(false);
+  });
+  it("REQ-11400: de 18:00 a 23:59 CDMX actúa (turnos 18:30, 20:30 y 22:30, aun con retraso)", async () => {
+    const { enVentanaGuardia } = await import("./guardia-publicacion");
+    expect(enVentanaGuardia(new Date("2026-12-14T00:00:00Z"), false).actua).toBe(true); // 18:00
+    expect(enVentanaGuardia(new Date("2026-12-14T00:30:00Z"), false).actua).toBe(true); // 18:30
+    expect(enVentanaGuardia(new Date("2026-12-14T05:59:00Z"), false).actua).toBe(true); // 23:59
+    expect(enVentanaGuardia(new Date("2026-12-13T23:59:00Z"), false).actua).toBe(false); // 17:59
+  });
+  it("REQ-11400: lanzada a mano (workflow_dispatch) actúa a cualquier hora", async () => {
+    const { enVentanaGuardia } = await import("./guardia-publicacion");
+    expect(enVentanaGuardia(new Date("2026-12-13T13:45:32Z"), true).actua).toBe(true);
   });
 });

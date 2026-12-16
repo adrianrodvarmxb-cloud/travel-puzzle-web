@@ -54,13 +54,14 @@ export async function sumarReembolsado(d1: D1Devolucion, requestId: string, ante
 }
 
 // REQ-11213: lo que deja Mila al cancelar con cobro. No pisa un estado más avanzado (devuelto o sin devolución).
-export async function registrarDevolucion(d1: D1Devolucion, requestId: string, estado: "devolucion_pedida" | "sin_devolucion", nota: string, ahora: Date): Promise<void> {
+// REQ-11369: `autor` en la nota (Mila por omisión; la cancelación de Big Bus deja «Cliente»).
+export async function registrarDevolucion(d1: D1Devolucion, requestId: string, estado: "devolucion_pedida" | "sin_devolucion", nota: string, ahora: Date, autor = "Mila"): Promise<void> {
   const l = (await leerLiquidacion(d1, requestId)) ?? SIN_LIQUIDACION;
   if (l.estado === "devuelto" || l.estado === "sin_devolucion") return;
   const t = ahora.toISOString();
   await guardarLiquidacion(d1, requestId, {
     ...l, estado, devolucionPedidaEn: l.devolucionPedidaEn ?? t,
     ...(estado === "sin_devolucion" && { devueltoCentavos: 0, devueltoEn: t }),
-    nota: `${l.nota ? `${l.nota}\n` : ""}[${t.slice(0, 16)}Z Mila] ${nota}`,
+    nota: `${l.nota ? `${l.nota}\n` : ""}[${t.slice(0, 16)}Z ${autor}] ${nota}`,
   }, ahora);
 }

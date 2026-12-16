@@ -6,14 +6,16 @@ interface LegalDocumentProps {
   blocks: LegalBlock[];
   /** Aviso opcional arriba del texto (p. ej. "solo en español"). */
   notice?: React.ReactNode;
+  /** REQ-10802: idioma del texto cuando es una traducción de cortesía. */
+  lang?: string;
 }
 
 /** Muestra un documento legal con índice de secciones. Solo presenta: el texto llega por props. */
-export function LegalDocument({ eyebrow, title, blocks, notice }: LegalDocumentProps) {
+export function LegalDocument({ eyebrow, title, blocks, notice, lang }: LegalDocumentProps) {
   const sections = blocks.filter((b): b is Extract<LegalBlock, { type: 'h2' }> => b.type === 'h2');
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-4 py-16 md:py-24">
+    <article lang={lang} className="mx-auto w-full max-w-3xl px-4 py-16 md:py-24">
       <p className="font-data mb-2.5 text-xs uppercase tracking-[0.3em] text-[#008DFF]">{eyebrow}</p>
       <h1 className="font-display text-4xl font-bold leading-[1.05] text-white md:text-5xl">{title}</h1>
       {notice}

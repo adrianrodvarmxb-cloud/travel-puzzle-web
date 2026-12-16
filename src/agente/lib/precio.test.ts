@@ -1,6 +1,7 @@
 // REQ-11206 → REQ-11211: Mila da el mismo precio que el sitio y que Stripe (PO, 11 dic 2026, opción A).
 import { describe, it, expect } from "vitest";
-import { precioAgente } from "./precio";
+import { precioAgente, fichaEnPesosFinales } from "./precio";
+import type { FichaModel } from "@/ficha/lib/model";
 import { aTourAgente, type TourIndiceRow } from "./catalogo";
 import { chargeAmount } from "@/payments/lib/checkout";
 
@@ -18,8 +19,8 @@ describe("REQ-11211: precio para Mila igual al del sitio y al de Stripe", () => 
     const eur = (chargeAmount(25, "EUR", rates, 3)?.centavos ?? 0) / 100;
     expect(precioAgente(25, "EUR", rates, "es", { providerId: "extime" })).toBe(`MXN $${eur} por persona`);
   });
-  it("REQ-11211: FREETOUR cobra en EUR en su checkout → EUR primero, pesos aprox. y comisiones del banco (D4)", () => {
-    expect(precioAgente(25, "EUR", rates, "es", { providerId: "freetour" })).toBe("EUR €25 por persona (aprox. MXN $513; se paga en EUR; tu banco puede aplicar comisiones)");
+  it("REQ-11239: FREETOUR cobra en EUR en su checkout → euros primero, pesos aprox. y comisión del banco, dicho como referente (D4)", () => {
+    expect(precioAgente(25, "EUR", rates, "es", { providerId: "freetour" })).toBe("€25 por persona (unos $513 pesos; se cobra en euros y tu banco puede cobrar comisión)");
   });
   it("REQ-11211: MXN igual; sin tipo de cambio, la moneda original; 0 → null", () => {
     expect(precioAgente(1431, "MXN", rates, "es")).toBe("MXN $1,431 por persona");
@@ -31,6 +32,31 @@ describe("REQ-11211: precio para Mila igual al del sitio y al de Stripe", () => 
   });
   it("REQ-11211: el índice de tours pasa el proveedor (Tangol final, FREETOUR en EUR)", () => {
     expect(aTourAgente(fila("tangol", 98, "USD"), "es", { rates })?.price).toBe("MXN $1,817 por persona");
-    expect(aTourAgente(fila("freetour", 25, "EUR"), "es", { freetour: true, rates })?.price).toBe("EUR €25 por persona (aprox. MXN $513; se paga en EUR; tu banco puede aplicar comisiones)");
+    expect(aTourAgente(fila("freetour", 25, "EUR"), "es", { freetour: true, rates })?.price).toBe("€25 por persona (unos $513 pesos; se cobra en euros y tu banco puede cobrar comisión)");
+  });
+});
+
+// REQ-11237: la ficha que ve Mila trae TODOS sus precios (principal, opciones y adicionales) en los mismos pesos finales
+// que el sitio y Stripe; antes traía el USD original y Mila dijo «USD 435» y «Total: USD 870» (conversación real, 10 dic).
+describe("REQ-11237: ficha de Mila en pesos finales", () => {
+  const ficha = (providerId: string) => ({ providerId,
+    price: { amount: 435, currency: "USD", per: "person" },
+    options: [{ id: "a", name: "Minitrekking", price: { amount: 435, currency: "USD", per: "person" }, transferIncluded: true, startTime: null },
+      { id: "b", name: "Sin precio", price: null, transferIncluded: null, startTime: null }],
+    addons: [{ id: "x", kind: "transfer", name: "Traslado", price: { amount: 10, currency: "USD", per: "group" }, season: null, note: null }],
+  }) as unknown as FichaModel;
+  it("REQ-11237: lo cobra Stripe → principal, opciones y adicionales en MXN finales (mismo monto que cobra Stripe)", () => {
+    const f = fichaEnPesosFinales(ficha("tangol"), rates, "tangol");
+    const mxn = (chargeAmount(435, "USD", rates, 3)?.centavos ?? 0) / 100;
+    expect(f.price).toEqual({ amount: mxn, currency: "MXN", per: "person" });
+    expect(f.options[0].price).toEqual({ amount: mxn, currency: "MXN", per: "person" });
+    expect(f.options[1].price).toBeNull();
+    expect(f.addons?.[0].price).toEqual({ amount: (chargeAmount(10, "USD", rates, 3)?.centavos ?? 0) / 100, currency: "MXN", per: "group" });
+    expect(JSON.stringify(f)).not.toMatch(/USD/);
+  });
+  it("REQ-11237: FREETOUR (cobra en EUR) y sin tipo de cambio se quedan igual", () => {
+    const ft = { ...ficha("freetour"), price: { amount: 25, currency: "EUR", per: "person" } } as unknown as FichaModel;
+    expect(fichaEnPesosFinales(ft, rates, "freetour").price).toEqual({ amount: 25, currency: "EUR", per: "person" });
+    expect(fichaEnPesosFinales(ficha("tangol"), null, "tangol").price?.currency).toBe("USD");
   });
 });

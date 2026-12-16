@@ -8,6 +8,13 @@ export interface IcsEvent {
   refNumber: string;
   /** Inicio real del tour en UTC: "2026-11-02 16:00:00". */
   startUtc: string;
+  /**
+   * REQ-11358: sin zona horaria conocida, la hora local del destino («2026-12-20 08:00») como hora «flotante» (RFC 5545
+   * §3.3.5): el calendario la pinta tal cual. Si viene, manda sobre `startUtc`.
+   */
+  startLocal?: string | null;
+  /** REQ-11358: evento de día completo (AAAA-MM-DD), p. ej. un boleto de Big Bus sin hora; manda sobre las horas. */
+  allDay?: string | null;
   durationMinutes: number;
   title: string;
   location?: string | null;
@@ -47,11 +54,28 @@ function fold(line: string): string {
 
 const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
-export function buildIcs(e: IcsEvent): string | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(e.startUtc);
+const dateOnly = (ms: number) => new Date(ms).toISOString().slice(0, 10).replace(/-/g, "");
+
+/** REQ-11358: DTSTART/DTEND en UTC (como siempre), flotantes (hora local sin zona) o de día completo. */
+// REQ-11358
+function times(e: IcsEvent): [string, string] | null {
+  const day = e.allDay ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.allDay) : null;
+  if (day) {
+    const d = Date.UTC(+day[1], +day[2] - 1, +day[3]);
+    return [`DTSTART;VALUE=DATE:${dateOnly(d)}`, `DTEND;VALUE=DATE:${dateOnly(d + 86_400_000)}`];
+  }
+  const src = e.startLocal || e.startUtc;
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(src ?? "");
   if (!m) return null;
   const start = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
   const end = start + e.durationMinutes * 60_000;
+  const fmt = e.startLocal ? (ms: number) => stamp(ms).replace(/Z$/, "") : stamp;
+  return [`DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`];
+}
+
+export function buildIcs(e: IcsEvent): string | null {
+  const t = times(e);
+  if (!t) return null;
   const cancel = e.method === "CANCEL";
   const lines = [
     "BEGIN:VCALENDAR",
@@ -63,8 +87,7 @@ export function buildIcs(e: IcsEvent): string | null {
     `UID:${e.refNumber}@travelpuzzle.com.mx`,
     `SEQUENCE:${Math.floor(e.now / 1000)}`,
     `DTSTAMP:${stamp(e.now)}`,
-    `DTSTART:${stamp(start)}`,
-    `DTEND:${stamp(end)}`,
+    ...t,
     `SUMMARY:${txt(e.title)}`,
     ...(e.location ? [`LOCATION:${txt(e.location)}`] : []),
     `DESCRIPTION:${txt(e.description)}`,
@@ -73,7 +96,7 @@ export function buildIcs(e: IcsEvent): string | null {
     `ATTENDEE;CN=${txt(e.attendeeName)};ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:${e.attendeeEmail}`,
     `STATUS:${cancel ? "CANCELLED" : "CONFIRMED"}`,
     "TRANSP:OPAQUE",
-    ...(cancel
+    ...(cancel || e.allDay
       ? []
       : ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${txt(e.title)}`, "TRIGGER:-PT2H", "END:VALARM"]),
     "END:VEVENT",

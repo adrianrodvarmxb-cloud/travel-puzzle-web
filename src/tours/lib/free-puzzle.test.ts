@@ -29,7 +29,7 @@ describe("REQ-1103: la categoría de los free tours en inglés (y pt/de/fr/it) e
   });
 
   it("REQ-1103 (1/4 tarjeta): la etiqueta de categoría de la tarjeta dice «Free Puzzle»; la línea de precio sigue «Free tour»", () => {
-    expect(FORMATO_CARD_LABEL["pieza-libre"]).toEqual({ es: "Pieza libre", en: "Free Puzzle" });
+    expect(FORMATO_CARD_LABEL["pieza-libre"]).toMatchObject({ es: "Pieza libre", en: "Free Puzzle", pt: "Free Puzzle", fr: "Free Puzzle", it: "Free Puzzle", de: "Free Puzzle" });
     for (const l of OTHER) {
       expect(categoryLabel("pieza-libre", l)).toBe("Free Puzzle");
       expect(formatoCardLabel("pieza-libre", l)).toBe("Free Puzzle");
@@ -41,7 +41,7 @@ describe("REQ-1103: la categoría de los free tours en inglés (y pt/de/fr/it) e
   });
 
   it("REQ-1103 (2/4 /tours): filtro, chips y grupo viejo «Tipo de actividad» dicen «Free Puzzle»", () => {
-    expect(FORMATO_LABEL["pieza-libre"]).toEqual({ es: "Pieza libre", en: "Free Puzzle" });
+    expect(FORMATO_LABEL["pieza-libre"]).toMatchObject({ es: "Pieza libre", en: "Free Puzzle", pt: "Free Puzzle", fr: "Free Puzzle", it: "Free Puzzle", de: "Free Puzzle" });
     for (const l of OTHER) {
       expect(formatoLabel("pieza-libre", l)).toBe("Free Puzzle");
       expect(tripCopy(l).filterFree).toBe("Free Puzzle");

@@ -13,6 +13,7 @@
  *   compra de Tangol no cambian (FREETOUR nunca llega a Mila, decisión 42, REQ-148). Otro proveedor, null.
  * Puro: sin Prisma, sin `fetch`, sin `process.env` (banderas y clasificador llegan por parámetro).
  */
+import { parseSeasonMonths } from "./season-label";
 import { tangolToFicha, TANGOL, TANGOL_PARTIDOS, type TangolInput, type TangolRow } from "../adapters/tangol";
 import type { TourOptionRecord } from "./option-records";
 import { freetourToFicha, FREETOUR, type FreetourInput, type FreetourRow } from "../adapters/freetour";
@@ -125,6 +126,7 @@ export function tourFichaInput(s: TourFichaSource, o: TourFichaOptions): TangolI
     providerNotes: (p.providerNotes as string | null | undefined) ?? null,
     childAgeFrom: num(p.childAgeFrom),
     childAgeTo: num(p.childAgeTo),
+    seasonMonths: parseSeasonMonths(p.seasonMonths), // REQ-11434 (0047; sin la columna, [] y la fila no sale)
   };
   const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;
   return { row, ...commonInput(s, o, providerId, languages), optionRecords: s.options ?? [] }; // REQ-10944

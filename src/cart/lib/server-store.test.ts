@@ -31,8 +31,8 @@ describe("REQ-11186: Extime no comparte carrito con otros proveedores", () => {
 
 describe("REQ-11163 carrito en servidor (decisión 24): reglas puras", () => {
   it("REQ-11163: acepta lo que manda la ficha (referencia, fecha y personas) y nunca un monto del cliente", () => {
-    const r = parseAddInput({ ref: "tangol-58", date: "2027-01-15", adults: 2, children: 1, kind: "experiencia", amount: 1 });
-    expect(r).toEqual({ ok: true, value: { ref: "tangol-58", date: "2027-01-15", adults: 2, children: 1, kind: "experiencia" } });
+    const r = parseAddInput({ ref: "tangol-58", date: "2027-01-15", adults: 2, children: 1, kind: "experiencia", amount: 1, guardian: true /* REQ-11410 */ });
+    expect(r).toEqual({ ok: true, value: { ref: "tangol-58", date: "2027-01-15", adults: 2, children: 1, kind: "experiencia", guardian: true } });
   });
 
   it("REQ-11163: rechaza fecha inválida, sin adultos, demasiadas personas o referencia rara", () => {
@@ -130,5 +130,30 @@ describe("REQ-11163 parseStoredLines e isOwnerHash", () => {
     expect(isOwnerHash("a".repeat(64))).toBe(true);
     expect(isOwnerHash("A".repeat(64))).toBe(false);
     expect(isOwnerHash("a".repeat(63))).toBe(false);
+  });
+});
+
+describe("REQ-11410: Arma tu viaje pide y guarda la confirmación del tutor cuando la pieza lleva menores", () => {
+  const base = { ref: "tangol-58", date: "2027-01-15", adults: 2, kind: "experiencia" };
+  it("REQ-11410: con menores y sin la casilla no entra; con ella sí; sin menores no se pide", () => {
+    const sin = parseAddInput({ ...base, children: 1 });
+    expect(sin.ok).toBe(false);
+    expect(!sin.ok && sin.error).toContain("padre, madre o tutor");
+    expect(parseAddInput({ ...base, children: 1, guardian: true }).ok).toBe(true);
+    expect(parseAddInput({ ...base, children: 0 }).ok).toBe(true);
+  });
+  it("REQ-11410: la línea guarda el registro (texto, idioma, canal y hora del alta) y se vuelve a leer de la base", () => {
+    const input = parseAddInput({ ...base, children: 2, guardian: true });
+    if (!input.ok) throw new Error("debió pasar");
+    const cart = addLine(emptyServerCart("c1", OWNER), input.value, tangol, AT, "en");
+    const line = cart.lines[0];
+    expect(line.minorGuardian).toMatchObject({ channel: "arma-tu-viaje", at: AT, lang: "en", confirmed: true });
+    expect("guardian" in line).toBe(false);
+    const { lines } = parseStoredLines(JSON.stringify(cart.lines));
+    expect(lines[0].minorGuardian).toEqual(line.minorGuardian);
+  });
+  it("REQ-11410: sin menores la línea no lleva registro", () => {
+    const cart = addLine(emptyServerCart("c1", OWNER), { ...base, children: 0, kind: "experiencia" }, tangol, AT);
+    expect(cart.lines[0].minorGuardian).toBeUndefined();
   });
 });

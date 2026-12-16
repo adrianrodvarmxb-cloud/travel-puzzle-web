@@ -155,5 +155,15 @@ export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, time
       payload.languageCode = p.languageCode ?? 0;
       return parseBookingDetails(await call("getBookingDetails", payload));
     },
+    // REQ-11452: diagnóstico de solo lectura. La respuesta cruda va SOLO al llamador (el script la enmascara antes de
+    // imprimirla con `enmascararDetalles`); nunca se guarda como copia cruda (`read`/`onRaw`).
+    async getBookingDetailsCrudo(p: { bookingReference?: string; bookingConfirmation?: string; languageCode?: number }) {
+      const payload: Record<string, unknown> = {};
+      if (p.bookingReference) payload.bookingReference = p.bookingReference;
+      if (p.bookingConfirmation) payload.bookingConfirmation = p.bookingConfirmation;
+      payload.languageCode = p.languageCode ?? 0;
+      const crudo = await call("getBookingDetails", payload);
+      return { crudo, interpretado: parseBookingDetails(crudo) };
+    },
   };
 }

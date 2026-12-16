@@ -10,6 +10,8 @@ import { EventBookingConfirm } from './EventBookingConfirm';
 import { BookingFormProvider, useBookingForm } from './Contexts';
 import { paidPolicyConfirmed } from '@/tours/lib/paid-policy';
 import { groupIsPaid } from '@/booking/lib/paid-price';
+import { WaitlistForm } from '@/components/waitlist/WaitlistForm';
+import { eventIsFull } from '@/waitlist/lib/messages';
 
 interface EventDetailData {
     id: number;
@@ -35,6 +37,10 @@ interface EventBookingFormClientProps {
     adultContactCheck?: boolean;
     /** REQ-11202: MARKETING_CONSENT_ENABLED. */
     marketingConsentEnabled?: boolean;
+    /** REQ-11408: lista de espera encendida (null = apagada) y si ofrece WhatsApp. */
+    waitlist?: { whatsapp: boolean } | null;
+    /** REQ-11408: Tour.id del catálogo, para el título del aviso. */
+    tourId?: string | null;
 }
 
 /** Dos pasos: 01 Personas + 02 Tus datos → 03 Confirmar. La lógica vive en BookingFormProvider. */
@@ -46,7 +52,7 @@ export function EventBookingFormClient(props: EventBookingFormClientProps) {
     );
 }
 
-function Steps({ language, languageDisplayName, languageFlag, date, time, eventId, wa, paidEnabled = false }: EventBookingFormClientProps) {
+function Steps({ language, languageDisplayName, languageFlag, date, time, eventId, wa, paidEnabled = false, waitlist = null, tourId = null }: EventBookingFormClientProps) {
     const { data: eventDetailFTData, isLoading, error } = useEventDetailFTData(eventId);
     const { language: uiLanguage } = useLanguage();
     const { form } = useBookingForm();
@@ -70,7 +76,10 @@ function Steps({ language, languageDisplayName, languageFlag, date, time, eventI
                     cells={[['Hora', time], ['Idioma', `${languageFlag} ${languageDisplayName}`], ['Quiénes', `${people} ${people === 1 ? 'persona' : 'personas'}`]]}
                 />
             </div>
-            {step === 1 ? (
+            {waitlist && eventIsFull(eventDetailData) ? (
+                // REQ-11408: evento lleno con la lista de espera encendida: «Avísame si se libera» en lugar de reservar.
+                <WaitlistForm eventId={eventId} tourId={tourId} date={date} time={time} eventLanguage={language} adults={form.adults} whatsapp={waitlist.whatsapp} />
+            ) : step === 1 ? (
                 <EventBookingForm
                     language={language}
                     eventDetailData={eventDetailData}

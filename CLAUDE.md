@@ -26,6 +26,9 @@ Sigue el estándar do-plan y las reglas fijas de Adri:
 - Toda definición que dé el PO (taxonomía, etiquetas, nombres, reglas de ficha, cobro, textos) aplica siempre a todos los proveedores, actuales y futuros, aunque la haya dado al revisar uno solo. Se implementa como regla del diccionario o del dominio, no como caso de un proveedor.
 - Si al aplicarla se detecta que un proveedor necesita una excepción, no se decide por cuenta propia: se le comenta al PO con el caso concreto y se espera su respuesta.
 
+## Candado de publicación por proveedor (REQ-10623, REQ-10625, REQ-10628; construido en REQ-11436…11439)
+- Un proveedor solo se ve, reserva o cobra si tiene alta en `src/proveedores/lib/publicacion.ts` con sus fuentes: para mostrarse, respuesta escrita, permiso de contenido y los datos de Mila (T&C, canales, cancelación, contacto); para reservar y cobrar, además convenio firmado, revisión del abogado y cuenta verificada. Lo que falte solo se salta con una excepción escrita del PO, citada en el registro. Sin alta, el candado lo deja fuera aunque se encienda su bandera o se publiquen sus viajes.
+
 ## Expediente de proveedor (REQ-10717 y REQ-10718, regla del PO, 15-11-2026)
 - Cada proveedor tiene un expediente en el Proyecto de Claude: `proveedores/<slug>-expediente-<fecha>.md`, con las 11 secciones de `proveedores/plantilla-expediente-proveedor.md` (REQ-10690).
 - Siempre que una sesión, agente o Mila encuentre información legal, operativa, comercial o de cualquier tipo de un proveedor (cuerpo de un correo, adjunto, enlace compartido, documento o conversación), actualiza el expediente en ese momento, con la fuente y la fecha. Antes de escribirle a un proveedor se lee su expediente, su hilo completo y su documentación, para no preguntar lo que ya respondió.
@@ -58,6 +61,12 @@ Nada llega a producción sin evidencia de que el sitio sigue funcionando. Si un 
 11. Primero contener (revertir), luego diagnosticar (reproducir con el error exacto y el stack, bisect, 5 porqués), luego corregir con test rojo → verde que reproduzca la falla, y verificar en producción. Registro en `docs/incidentes/INC-###.md` con causa raíz y por qué ningún test lo detectó.
 - En este repo: prueba de humo `npx tsx src/scripts/smoke.ts <url>` (páginas en `tests/smoke/pages.json`); requisitos en `docs/requisitos.md`; incidentes en `docs/incidentes/`.
 - Render determinista: un componente de cliente no formatea con `Intl`/`toLocale*` sin idioma fijo ni usa `Date.now()`/`Math.random()` al pintar; lo que dependa del idioma se calcula en el servidor (INC-001).
+
+## Congelamiento de folios nuevos (decisión del PO, 15-12-2026 16:33 CDMX: «si hazlo»; vigente hasta el domingo 20-12-2026)
+- Hasta el 20-12-2026 inclusive, ninguna sesión, agente, constructora ni tarea diaria aparta folios REQ nuevos (`folio.ts apartar`) ni agrega filas nuevas a `docs/requisitos.md`, salvo un incidente en producción (con su `docs/incidentes/INC-###.md`).
+- El esfuerzo va a cerrar los folios abiertos con evidencia verificada (prueba verde corrida en la sesión, humo o corrida citada), con las reglas de CUMPLIDO y la guarda REQ-3530. Frente #1293.
+- Lo que una auditoría o una corrida encuentre en esos días se anota como hallazgo en el folio abierto que lo cubre (o en el issue del frente) y se folia a partir del lunes 21-12-2026.
+- Las tareas que publican contenido (blog, guías, redes) siguen con los folios que ya usan; no abren folios nuevos.
 
 ## Sesiones en paralelo (REQ-1587; obligatorio para toda sesión, agente y trigger)
 Hay varias sesiones trabajando a la vez. Antes de empezar cualquier frente (código, documento, acuerdo o correo), el paso 0:

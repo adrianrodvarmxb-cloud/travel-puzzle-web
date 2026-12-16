@@ -1,0 +1,91 @@
+// Puro · REQ-11385 (frente #1206, referente mínimo 17 y hallazgo 13): recordatorios antes del viaje para una reserva bajo
+// solicitud confirmada por el operador y ya pagada, a 30, 7 y 2 días: pasaporte (si el convenio lo pide), visa (visaInfo de
+// la ficha, si existe), vuelos (si el convenio los pide), confirmación del operador y su contacto de emergencias (REQ-11377).
+// Sin Date.now(): `ahora` llega por parámetro. Solo lo que existe: nada de WhatsApp fuera de ventana (eso pide plantilla).
+import { esc, renderShell, UI } from "@/notifications/lib/email-layout";
+import { BRAND as B } from "@/notifications/lib/brand";
+import type { DatoReserva } from "./config";
+import type { Emergencia } from "./voucher";
+import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telOperadorDe } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
+
+export const DIAS_RECORDATORIO = [30, 7, 2] as const;
+const DIA = 86_400_000;
+
+/**
+ * REQ-11385: qué recordatorio toca. Si ya pasaron varios umbrales sin enviar (reservó a 5 días), sale solo el más cercano
+ * y los demás se marcan para no mandarlos tarde. null si no toca ninguno o el viaje ya empezó.
+ */
+export function recordatorioDebido(fecha: string, ahora: Date, enviados: readonly number[]): { enviar: number; marcar: number[] } | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha ?? "")) return null;
+  const dias = (Date.parse(`${fecha}T00:00:00.000Z`) - ahora.getTime()) / DIA;
+  if (!(dias > 0)) return null;
+  const vencidos = DIAS_RECORDATORIO.filter((d) => dias <= d && !enviados.includes(d));
+  if (!vencidos.length) return null;
+  return { enviar: Math.min(...vencidos), marcar: vencidos };
+}
+
+export interface DatosRecordatorio {
+  idioma: "es" | "en"; email: string; nombre: string; folio: string; viaje: string; fecha: string; hora?: string | null; punto?: string | null;
+  confirmacion?: string | null; dias: number; datos: readonly DatoReserva[]; visa?: string | null; emergencia: Emergencia | null;
+  /** REQ-11191 · REQ-11133: nombre del operador (opcional) y WhatsApp del sitio para los contactos. */
+  operador?: string | null; whatsapp?: string | null;
+}
+
+const T = {
+  es: {
+    asunto: (d: number, v: string) => `Tu viaje es en ${d} días · ${v}`, titulo: (d: number) => `Faltan ${d} días para tu viaje`,
+    lead: (n: string) => `Hola${n ? ` ${n}` : ""}, te dejamos lo que conviene tener listo antes de salir.`,
+    folio: "Folio", viaje: "Viaje", fecha: "Fecha", hora: "Hora (local)", punto: "Punto de encuentro", numero: "Confirmación del operador", emergencia: "Emergencias en destino (24 h)",
+    pasaporte: "Pasaporte: revisa que esté vigente para tus fechas; si el operador nos pidió la copia, respóndenos con ella.",
+    visa: (v: string) => `Visa y requisitos: ${v}`,
+    vuelos: "Vuelos: si aún no nos mandas tus vuelos de llegada y salida, respóndenos con ellos; el operador los necesita.",
+    dudas: "Si algo cambió o tienes dudas, responde a este correo con tu folio.",
+  },
+  en: {
+    asunto: (d: number, v: string) => `Your trip is in ${d} days · ${v}`, titulo: (d: number) => `${d} days to go`,
+    lead: (n: string) => `Hi${n ? ` ${n}` : ""}, here's what to have ready before you go.`,
+    folio: "Reference", viaje: "Trip", fecha: "Date", hora: "Time (local)", punto: "Meeting point", numero: "Operator confirmation", emergencia: "Emergencies at destination (24 h)",
+    pasaporte: "Passport: make sure it's valid for your dates; if the operator asked us for a copy, reply with it.",
+    visa: (v: string) => `Visa & requirements: ${v}`,
+    vuelos: "Flights: if you haven't sent us your arrival and departure flights yet, reply with them; the operator needs them.",
+    dudas: "If anything changed or you have questions, reply to this email with your reference.",
+  },
+} as const;
+
+// REQ-11385
+export function correoRecordatorioViaje(d: DatosRecordatorio, logoUrl: string): { to: string; subject: string; html: string; text: string } | null {
+  const to = (d.email ?? "").trim();
+  if (!to.includes("@")) return null;
+  const t = T[d.idioma];
+  const n = (d.nombre ?? "").trim().split(/\s+/)[0] ?? "";
+  const filas: [string, string][] = [[t.folio, d.folio], [t.viaje, d.viaje], [t.fecha, d.fecha]];
+  if (d.hora) filas.push([t.hora, d.hora]);
+  if (d.punto) filas.push([t.punto, d.punto]);
+  if (d.confirmacion) filas.push([t.numero, d.confirmacion]);
+  filas.push(...filaOperador(d.operador, d.idioma)); // REQ-11133
+  // REQ-11191: el teléfono de emergencias del operador va en «El día del tour», después de los contactos de Travel Puzzle.
+  const contactos = contactosVoucher({
+    lang: d.idioma, whatsapp: d.whatsapp, operador: d.operador, puntoEncuentro: d.punto ?? null,
+    telefonoOperador: telOperadorDe(d.emergencia),
+  });
+  const lista = [
+    ...(d.datos.includes("pasaporte") ? [t.pasaporte] : []),
+    ...(d.visa?.trim() ? [t.visa(d.visa.trim().replace(/\s+/g, " ").slice(0, 600))] : []),
+    ...(d.datos.includes("vuelos") ? [t.vuelos] : []),
+  ];
+  const subject = `Travel Puzzle / ${t.asunto(d.dias, d.viaje)} · ${d.folio}`;
+  const lead = t.lead(n);
+  const { N9, LINE, SOFT } = UI;
+  const body = `<tr><td style="padding:26px 26px 0">
+<h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${N9}">${esc(t.titulo(d.dias))}</h1>
+<p style="font-size:15px;line-height:1.55;color:${N9};margin:0">${esc(lead)}</p>
+<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${filas
+    .map(([k, v]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:170px">${esc(k)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(v)}</td></tr>`).join("")}</table>
+${lista.length ? `<ul style="margin:14px 0 0;padding-left:18px">${lista.map((x) => `<li style="font-size:14px;line-height:1.5;color:${N9};margin-bottom:6px">${esc(x)}</li>`).join("")}</ul>` : ""}
+<p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(t.dudas)}</p>
+${contactosHtml(contactos)}
+</td></tr>`;
+  const html = renderShell({ lang: d.idioma, subject, preheader: lead, logoUrl, labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: d.idioma === "en" ? "We build your trip" : "Te armamos tu viaje" }, body });
+  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...lista.map((x) => `- ${x}`), "", t.dudas, "", ...contactosTexto(contactos)].join("\n");
+  return { to, subject, html, text };
+}

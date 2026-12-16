@@ -27,6 +27,7 @@ import { localeUrlsEnabled } from "@/i18n/lib/flags";
 import { htmlLang } from "@/i18n/lib/locales";
 import { routeLanguageState } from "@/i18n/server";
 import { CookiesBanner } from "@/components/legal/CookiesBanner";
+import { Analitica } from "@/components/analitica/Analitica";
 import { isCookiesPolicyEnabled } from "@/legal/lib/cookies";
 import { SectionBoundary } from "@/components/common/SectionBoundary";
 
@@ -58,7 +59,9 @@ const geistMono = localFont({
 const poppins = localFont({
   variable: "--font-poppins-nf",
   src: [
-    { path: "./fonts/poppins/poppins-latin-300-normal.woff2", weight: "300", style: "normal" },
+    // REQ-11308: el peso 300 no lo usa ningún estilo del sitio y se precargaba (8 KB) junto a la foto LCP.
+    // Oculto de forma reversible (next/font exige literales): para volver, descomentar la línea de abajo.
+    // { path: "./fonts/poppins/poppins-latin-300-normal.woff2", weight: "300", style: "normal" },
     { path: "./fonts/poppins/poppins-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "./fonts/poppins/poppins-latin-500-normal.woff2", weight: "500", style: "normal" },
     { path: "./fonts/poppins/poppins-latin-600-normal.woff2", weight: "600", style: "normal" },
@@ -142,6 +145,8 @@ export default async function RootLayout({
             {drive.enabled && <AffiliateDrive config={drive} />}
             {/* REQ-10788: banner informativo de cookies (§B del dictamen) tras COOKIES_POLICY_ENABLED; si falla, se oculta solo. */}
             <SectionBoundary name="cookies-banner"><CookiesBanner enabled={isCookiesPolicyEnabled(env.COOKIES_POLICY_ENABLED)} /></SectionBoundary>
+            {/* REQ-11313: Google Analytics 4 solo si el visitante pulsa «Aceptar» y solo en producción; si falla, se oculta solo. */}
+            <SectionBoundary name="analitica"><Analitica enabled={isCookiesPolicyEnabled(env.COOKIES_POLICY_ENABLED)} /></SectionBoundary>
           </AppProviders>
         </SessionProvider>
       </body>

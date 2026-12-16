@@ -1,0 +1,136 @@
+# REQ-11316: UNA reserva REAL de prueba en Tangol y su cancelación en la misma corrida. A mano, con confirmación explícita.
+# Requiere la pasarela en vivo (TANGOL_BOOKING_LIVE, REQ-11315). Salida 2 = reservó y no canceló: cancelar a mano con Tangol.
+name: Prueba real de reserva en Tangol
+on:
+  workflow_dispatch:
+    inputs:
+      # REQ-11452 (INC-036): «consultar» = SOLO GetBookingDetails (lectura) con solo OX, OX + referencia y solo referencia;
+      # imprime la respuesta cruda sin datos personales. No reserva, no cancela, no toca D1 y no pide confirmar=SI.
+      accion:
+        description: "reservar (reserva real y cancelación, o cancelar una referencia) · consultar (SOLO GetBookingDetails, lectura: pon referencia y/o confirmacion) · marcar-cancelada (REQ-11455: SOLO la base del sitio, sin llamar a Tangol; pon referencia y confirmacion y confirmar=SI)"
+        type: choice
+        options: [reservar, consultar, marcar-cancelada]
+        default: reservar
+      tour:
+        description: ID de Tangol del tour (externalId). Por omisión, el walking tour del Cementerio de la Recoleta (USD 15).
+        required: true
+        default: "48042"
+      desde:
+        description: Días mínimos de anticipación de la fecha (debe superar la ventana de cancelación sin cargo).
+        required: false
+        default: "20"
+      referencia:
+        description: Solo consultar y cancelar una referencia (TP-PR-… de este workflow o la ref de una solicitud del sitio), sin reservar. Vacío = reservar.
+        required: false
+        default: ""
+      confirmacion:
+        description: "REQ-11337: número de confirmación de Tangol (OX…) de esa referencia; con él se consulta y cancela aunque Tangol no encuentre el folio."
+        required: false
+        default: ""
+      viajero:
+        description: "sitio (nombre y hotel, como el sitio) o tangol (nacimiento, documento, correo y teléfono, como el ejemplo de Hernán)."
+        required: false
+        default: "sitio"
+      idioma:
+        description: "LanguageCode de la reserva: ESP o ENG (el ejemplo de Hernán usó ENG)."
+        required: false
+        default: "ESP"
+      confirmar:
+        description: Escribe SI para reservar EN REAL (se cancela en la misma corrida).
+        required: true
+        default: "no"
+permissions:
+  contents: read
+# REQ-11417: el último paso escribe en D1 (estado de OctoBooking); misma fila que las demás escrituras de datos de producción.
+concurrency: { group: datos-produccion, cancel-in-progress: false }
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Pruebas de la prueba real
+        run: npx vitest run src/tangol/lib/prueba-real.test.ts
+      - id: pasarela
+        run: |
+          echo "url=$(grep -oE '"GATEWAY_URL": *"[^"]+"' wrangler.jsonc | sed -E 's/.*"(https[^"]+)"/\1/')" >> "$GITHUB_OUTPUT"
+      - name: Salud de la pasarela (debe decir tangolBookingLive)
+        env:
+          GATEWAY_URL: ${{ steps.pasarela.outputs.url }} # REQ-11279: por variable, nunca pegado dentro del script
+        run: |
+          h=$(curl -sS -m 30 "$GATEWAY_URL/health"); echo "$h"
+          echo "$h" | grep -q '"ok":true' || { echo "::error::La pasarela no responde /health."; exit 1; }
+          # REQ-11315: una pasarela anterior a banderas.env no dice tangolBookingLive aunque la variable esté en cPanel; el script lo detecta (ModoTest=true → salida 1).
+          echo "$h" | grep -q '"tangolBookingLive":true' || echo "::warning::/health no dice tangolBookingLive: si la pasarela no está en vivo, la reserva saldrá en ModoTest y el script lo dirá."
+      - name: Solo consultar (GetBookingDetails, lectura)
+        if: inputs.accion == 'consultar'
+        env:
+          GATEWAY_URL: ${{ steps.pasarela.outputs.url }}
+          GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
+          ACCION: consultar
+          REFERENCIA: ${{ inputs.referencia }}
+          CONFIRMACION: ${{ inputs.confirmacion }}
+        run: |
+          [[ -z "$REFERENCIA" || "$REFERENCIA" =~ ^[A-Z0-9-]{4,40}$ ]] || { echo "::error::referencia inválida (letras mayúsculas, números y guiones)"; exit 1; }
+          [[ -z "$CONFIRMACION" || "$CONFIRMACION" =~ ^[A-Z0-9]{3,20}$ ]] || { echo "::error::confirmacion inválida"; exit 1; }
+          [[ -n "$REFERENCIA$CONFIRMACION" ]] || { echo "::error::pon referencia y/o confirmacion"; exit 1; }
+          npx tsx src/scripts/tangol-prueba-real.ts 0 0 | tee tmp-consulta.txt
+          { echo "### GetBookingDetails (solo lectura, REQ-11452)"; echo '```'; cat tmp-consulta.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      # REQ-11455 (INC-036): la cancelación ya consta con Tangol y su consulta falla (500): solo se arma el SQL de la base.
+      - name: Marcar cancelada sin llamar a Tangol
+        if: inputs.accion == 'marcar-cancelada'
+        env:
+          REFERENCIA: ${{ inputs.referencia }}
+          CONFIRMACION: ${{ inputs.confirmacion }}
+          CONFIRMAR: ${{ inputs.confirmar }}
+        run: |
+          [[ "$REFERENCIA" =~ ^[A-Z0-9-]{4,40}$ ]] || { echo "::error::pon una referencia válida"; exit 1; }
+          [[ "$CONFIRMACION" =~ ^[A-Z0-9]{3,20}$ ]] || { echo "::error::pon la confirmación OX de Tangol"; exit 1; }
+          [[ "$CONFIRMAR" == "SI" ]] || { echo "::error::Escribe SI en confirmar para escribir en la base."; exit 1; }
+          npx tsx src/scripts/tangol-marcar-cancelada.ts
+      - name: Reserva real y cancelación
+        if: inputs.accion == 'reservar'
+        env:
+          GATEWAY_URL: ${{ steps.pasarela.outputs.url }}
+          GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
+          TOUR: ${{ inputs.tour }}
+          DESDE: ${{ inputs.desde }}
+          CONFIRMAR: ${{ inputs.confirmar }}
+          REFERENCIA: ${{ inputs.referencia }}
+          CONFIRMACION: ${{ inputs.confirmacion }}
+          VIAJERO: ${{ inputs.viajero }}
+          IDIOMA: ${{ inputs.idioma }}
+        run: |
+          [[ -z "$REFERENCIA" || "$REFERENCIA" =~ ^[A-Z0-9-]{4,40}$ ]] || { echo "::error::referencia inválida (letras mayúsculas, números y guiones)"; exit 1; }
+          [[ -z "$CONFIRMACION" || "$CONFIRMACION" =~ ^[A-Z0-9]{3,20}$ ]] || { echo "::error::confirmacion inválida"; exit 1; }
+          [[ "$TOUR" =~ ^[0-9]+$ ]] || { echo "::error::tour no es un número"; exit 1; }
+          [[ "$DESDE" =~ ^[0-9]{1,3}$ ]] || { echo "::error::desde debe ser un número de días"; exit 1; }
+          [[ "$CONFIRMAR" == "SI" ]] || { echo "::error::Escribe SI en confirmar para reservar en real."; exit 1; }
+          npx tsx src/scripts/tangol-prueba-real.ts "$TOUR" "$DESDE" "$REFERENCIA"
+      # REQ-11417 (INC-036): si se canceló en Tangol una reserva que también vive en el sitio (OctoBooking), queda CANCELLED
+      # en la base, como la cancelación del sitio (REQ-11343). Solo el estado de la reserva: no toca la solicitud ni el dinero.
+      - name: Dejar la reserva CANCELLED en la base del sitio
+        if: success() && inputs.accion != 'consultar' && inputs.referencia != '' # REQ-11455: también marcar-cancelada
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }} # solo este paso; el script de Tangol no lo ve
+          CLOUDFLARE_ACCOUNT_ID: 8f59d128de3553d7b9b929aaa9be920f
+        run: |
+          f=tmp/prueba-real/marcar-cancelada.sql
+          if [ ! -f "$f" ]; then echo "Tangol no confirmó la cancelación: la base del sitio no se toca."; exit 0; fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            msg="Tangol la canceló, pero el workflow no tiene acceso a D1 (falta CLOUDFLARE_API_TOKEN): en el sitio sigue CONFIRMED. Márcala CANCELLED a mano o los recordatorios la tratarán como viva."
+            echo "::error::$msg"; echo "### Base del sitio: NO marcada" >> "$GITHUB_STEP_SUMMARY"; echo "$msg" >> "$GITHUB_STEP_SUMMARY"; exit 1
+          fi
+          cat "$f"
+          npx wrangler d1 execute travel-puzzle --remote --file "$f"
+          npx wrangler d1 execute travel-puzzle --remote --json --file tmp/prueba-real/verificar.sql > tmp/prueba-real/despues.json
+          cat tmp/prueba-real/despues.json
+          {
+            echo "### Base del sitio tras cancelar en Tangol (REQ-11417)"
+            echo '```json'; cat tmp/prueba-real/despues.json; echo '```'
+            echo "Sin filas = la referencia no existe en OctoBooking (p. ej. una TP-PR-… de este workflow)."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if grep -qE '"status": *"(CONFIRMED|CANCELLING)"' tmp/prueba-real/despues.json; then echo "::error::La fila sigue viva en la base del sitio."; exit 1; fi

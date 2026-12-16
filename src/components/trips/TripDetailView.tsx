@@ -26,7 +26,7 @@ import { BigBusBuyBox } from '@/components/trips/BigBusBuyBox';
 import { bigBusRefForTrip } from '@/octo/lib/public-view';
 import { bigBusOctoConfig } from '@/octo/lib/config';
 import bigBusCities from '@/octo/data/bigbus-ciudades.json';
-import { policySummary, policyText } from '@/trips/lib/cancel-policy';
+import { policyLines, policySummary, policyText } from '@/trips/lib/cancel-policy';
 import { bookingSteps, isCardHoldEnabled } from '@/trips/lib/booking-steps';
 import { loadTripBySlug } from '@/trips/public-load';
 import { tripCopy } from '@/trips/lib/copy';
@@ -89,7 +89,7 @@ export async function TripDetailView({ data, path, breadcrumbs, prellenado }: { 
     const SHOW_POLICY_ON_PAGE = false;
     // REQ-059: "Cómo funciona tu reserva" solo promete lo que existe (retención en tarjeta tras STRIPE_HOLD_ENABLED).
     const steps = bookingSteps(lang, { cardHold: isCardHoldEnabled(env.STRIPE_HOLD_ENABLED) });
-    const cancel = trip.cancellation.type === 'standard' ? [c.cancelStandard] : trip.cancellation.type === 'none' ? [c.cancelNone] : trip.cancellation.tiers.map((t) => c.cancelTier(t.daysBefore, t.refundPct));
+    const cancel = policyLines(trip.cancellation, c, lang); // REQ-11331: con nota del proveedor, la nota en el idioma del visitante
     // REQ-10870: marcado Product+TouristTrip, «En breve», tarjeta, duración, idiomas y operador salen de `tripFichaLd`,
     // el mismo cálculo que usa la plantilla única (REQ-576/577/581 sin cambios; la cancelación no entra mientras REQ-060 la oculte).
     const ld = tripFichaLd({ data, path, lang, env, cancellation: SHOW_POLICY_ON_PAGE ? policy.text : null });
@@ -199,7 +199,8 @@ export async function TripDetailView({ data, path, breadcrumbs, prellenado }: { 
                             <TripRequestForm tripId={trip.id} custom={trip.kind === 'personalizado'} currency={trip.currency} lang={lang} returnPath={path}
                                 options={trip.options.map((o) => ({ ...o, name: L(`options.${o.id}.name`, o.name) }))} availability={trip.availability}
                                 minNoticeHours={trip.minNoticeHours} hotelPickup={trip.hotelPickup} policy={policy.text}
-                                policyItems={cancel} policyTitle={c.cancellation} closeLabel="OK" bookTitle={steps.formTitle} bookNote={steps.formNote} prellenado={prellenado} />
+                                policyItems={cancel} policyTitle={c.cancellation} closeLabel="OK" bookTitle={steps.formTitle} bookNote={steps.formNote} prellenado={prellenado}
+                                rates={fx} cardHold={isCardHoldEnabled(env.STRIPE_HOLD_ENABLED)} /* REQ-11374 */ />
                             <div className="rounded-2xl border border-white/10 bg-[#121D45] p-5 text-sm text-[#D5DCEE]">
                                 <ul className="space-y-2">
                                     {trip.languages.length > 0 && <li>{/* REQ-146 */}{isAudio ? '🎧' : '🗣️'} {languagesLabel(trip, c)}{isAudio ? ' ' : ': '}{languageNames.join(', ')}</li>}

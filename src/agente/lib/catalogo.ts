@@ -6,7 +6,7 @@
 import { precioAgente } from "./precio";
 import type { FxRates } from "@/trips/lib/money";
 import { tourPath } from "@/destinations/lib/routes";
-import { prioridadCosto } from "@/tours/lib/orden-origen"; // REQ-11218
+import { prioridadCosto, pideGratis } from "@/tours/lib/orden-origen"; // REQ-11218 REQ-11248
 
 /** REQ-148: proveedor bloqueado. Un bot no vende tours de FREETOUR sin su autorización escrita (B3). */
 export const FREETOUR = "freetour";
@@ -57,16 +57,21 @@ export function aTourAgente(r: TourIndiceRow, lang: string, o: { freetour?: bool
   try { path = tourPath(iso2, r.citySlug, r.slug); } catch { return null; }
   const city = etiqueta(r.cityTranslations, lang);
   const country = etiqueta(r.countryTranslations, lang);
-  return {
+  // REQ-11179: un free tour (precio 0) se dice como en su ficha: sin costo, con propina al guía al final.
+  const calcula = (): string | null => providerId === FREETOUR && !(Number(r.priceValue) > 0)
+    ? (lang === "en" ? "Free tour: at the end, tip the guide what you think is fair" : "Free tour: al final, deja al guía la propina que consideres justa")
+    : o.rates !== undefined ? precioAgente(Number(r.priceValue), r.priceCurrency, o.rates, lang, { providerId }) : precioPublico(Number(r.priceValue), r.priceCurrency, lang); // REQ-11206
+  const v = {
     slug: r.slug, path, title: sinHtml(r.title), summary: sinHtml(r.brief),
     places: country ?? "", cities: city ? [city] : [], kind: "tour", agencyId: null, proveedor: providerId,
-    // REQ-11179: un free tour (precio 0) se dice como en su ficha: sin costo, con propina al guía al final.
-    price: providerId === FREETOUR && !(Number(r.priceValue) > 0)
-      ? (lang === "en" ? "Free tour: at the end, tip the guide what you think is fair" : "Free tour: al final, deja al guía la propina que consideres justa")
-      : o.rates !== undefined ? precioAgente(Number(r.priceValue), r.priceCurrency, o.rates, lang, { providerId }) : precioPublico(Number(r.priceValue), r.priceCurrency, lang), // REQ-11206
+    price: null as string | null,
     durationDays: r.durationMinutes ? Math.max(1, Math.ceil(r.durationMinutes / 1440)) : null,
     dates: fechas(r.departureDates),
   };
+  // REQ-11233: el precio se calcula solo al leerlo (la búsqueda puntúa ~10 mil tours y responde 5); mismo valor.
+  let precio: string | null | undefined;
+  Object.defineProperty(v, "price", { enumerable: true, configurable: true, get: () => (precio === undefined ? (precio = calcula()) : precio) });
+  return v;
 }
 
 /** REQ-10845 (decisión 40): proveedor de tours con adaptador en el modelo común; sale solo si el sitio lo tiene encendido. */
@@ -87,6 +92,40 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 const VACIAS = new Set("a al algo alguna alguno con de del el en es hay hola la las lo los me mi para por que quiero quisiera tienen tour tours un una unos viaje viajes y ir buenas buenos dias tardes noches gracias info informacion".split(" "));
 const palabras = (s: string) => norm(s).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 3 && !VACIAS.has(w));
 
+const nombresDe = (x: unknown): string => {
+  const t = typeof x === "string" ? (() => { try { return JSON.parse(x); } catch { return x; } })() : x;
+  return t && typeof t === "object" ? Object.values(t).filter((v) => typeof v === "string").join(" ") : String(t ?? "");
+};
+type FilaBuscable = Pick<TourIndiceRow, "title" | "brief" | "cityTranslations" | "countryTranslations">;
+
+/**
+ * REQ-11236: índice de búsqueda: el texto de cada fila (título, resumen, ciudad y país, sin acentos) se normaliza UNA
+ * vez; cada búsqueda solo compara palabras. `filtra(q)` = `prefiltroTours(filas, q)`.
+ */
+export interface IndiceTours<R> { filtra(q: string): R[]; size: number }
+export function indiceTours<R extends FilaBuscable>(rows: R[]): IndiceTours<R> {
+  const textos = rows.map((r) => norm(`${r.title ?? ""} ${r.brief ?? ""} ${nombresDe(r.cityTranslations)} ${nombresDe(r.countryTranslations)}`));
+  return {
+    size: rows.length,
+    filtra: (q) => {
+      const terms = palabras(q);
+      if (!terms.length) return [];
+      const out: R[] = [];
+      for (let i = 0; i < rows.length; i++) if (terms.some((t) => textos[i].includes(t))) out.push(rows[i]);
+      return out;
+    },
+  };
+}
+
+/**
+ * REQ-11233: antes de convertir ~10 mil filas de tours, deja solo las que contienen alguna palabra de la búsqueda en
+ * su título, resumen, ciudad o país (texto crudo, sin acentos). Es un superconjunto de lo que `buscarViajes` puntúa > 0,
+ * así que el resultado de la búsqueda no cambia; solo se ahorra CPU. Sin palabras útiles → ninguna fila.
+ */
+export function prefiltroTours<R extends FilaBuscable>(rows: R[], q: string): R[] {
+  return indiceTours(rows).filtra(q);
+}
+
 // REQ-11218: un free tour de FREETOUR trae en `price` el texto «Free tour: …» (REQ-11179); el resto, su precio.
 const costoDe = (v: ViajeAgente) => ({ providerId: proveedorDe(v), kind: v.proveedor ? "tour" : "own", free: (v.price ?? "").startsWith("Free tour"), price: v.price ? 1 : 0 });
 
@@ -94,6 +133,9 @@ const costoDe = (v: ViajeAgente) => ({ providerId: proveedorDe(v), kind: v.prove
 export function buscarViajes(viajes: ViajeAgente[], { q, proveedores, limite = 5, freetour = false }: { q: string; proveedores: string[]; limite?: number; freetour?: boolean }): ViajeAgente[] {
   const permitidos = new Set(proveedores.filter((p) => freetour || p !== FREETOUR)); // REQ-11179
   const terms = palabras(q);
+  // REQ-11248: si el cliente pide un free tour, los free tours van primero (es un orden, no un filtro).
+  const gratis = pideGratis(q);
+  const nivel = (v: ViajeAgente) => { const n = prioridadCosto(costoDe(v)); return gratis ? (n === 2 ? -1 : n) : n; };
   if (!terms.length || !permitidos.size) return [];
   const puntua = (v: ViajeAgente) => {
     const fuerte = norm([v.title, v.places, ...v.cities].join(" "));
@@ -106,7 +148,7 @@ export function buscarViajes(viajes: ViajeAgente[], { q, proveedores, limite = 5
     .filter((x) => x.s > 0)
     // REQ-11218 (PO, 11-12-2026): primero lo con costo de otros proveedores y los viajes, luego FREETOUR con costo y al
     // final los free tours; dentro de cada nivel, la mejor coincidencia primero.
-    .sort((a, b) => prioridadCosto(costoDe(a.v)) - prioridadCosto(costoDe(b.v)) || b.s - a.s)
+    .sort((a, b) => nivel(a.v) - nivel(b.v) || b.s - a.s)
     .slice(0, Math.max(1, Math.min(limite, 5)))
     .map((x) => x.v);
 }

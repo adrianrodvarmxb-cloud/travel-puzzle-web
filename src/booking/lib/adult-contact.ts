@@ -5,9 +5,9 @@
  */
 export type AdultContactCheck = { ok: true } | { ok: false; code: "adult_required" };
 
-// REQ-083
+// REQ-083 · REQ-11408: el primer valor es la casilla; lo que va tras la coma es de la lista de espera (waitlist/lib/flag).
 export function isAdultContactCheckEnabled(value: string | undefined): boolean {
-  return value === "true";
+  return (value ?? "").split(",")[0].trim() === "true";
 }
 
 /** Solo `true` exacto cuenta como declaración (la casilla marcada). */
