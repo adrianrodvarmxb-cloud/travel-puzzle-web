@@ -37,7 +37,7 @@ export async function loadTripFicha(deps: TripFichaDeps, slug: string, lang: Fic
     if (!s) return null;
     agencyId = (s.trip as { agencyId?: string | null }).agencyId ?? null;
     path = tripPath(s.trip);
-    return tripFichaModel(s, { lang, env: deps.env, siteUrl: deps.env.SITE_URL ?? "https://travelpuzzle.com.mx" });
+    return tripFichaModel(s, { lang, env: deps.env, siteUrl: deps.env.SITE_URL ?? "https://travelpuzzle.com.mx", today: deps.now().toISOString().slice(0, 10) }); // REQ-10598
   };
   const load = await loadFicha({ source, flags: loadFlags(deps.env), now: deps.now, log: deps.log });
   return { load, agencyId, path };
