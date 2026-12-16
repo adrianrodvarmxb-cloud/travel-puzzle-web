@@ -18,3 +18,17 @@ describe("REQ-3494: los workflows de los agentes diarios construyen con cuentas 
   });
 });
 
+
+// REQ-3494: misma comprobación con `it(` normal (la guarda REQ-3530 no reconoce `it.each`).
+describe("REQ-3494: previews de los agentes diarios igual que producción", () => {
+  it("REQ-3494: guias-ciudad.yml y blog-diario.yml construyen su preview con NEXT_PUBLIC_ACCOUNTS_ENABLED=\"true\", igual que deploy-cloudflare.yml", () => {
+    const linea = /^\s+NEXT_PUBLIC_ACCOUNTS_ENABLED: "true"$/m;
+    for (const f of [".github/workflows/guias-ciudad.yml", ".github/workflows/blog-diario.yml", ".github/workflows/deploy-cloudflare.yml"]) {
+      const yml = readFileSync(f, "utf8");
+      expect(yml, f).toMatch(linea);
+      expect(yml, f).not.toMatch(/NEXT_PUBLIC_ACCOUNTS_ENABLED: "false"/);
+    }
+    // La prueba de humo que corren esos previews revisa /mi-cuenta/entrar (REQ-1598).
+    expect(JSON.parse(readFileSync("tests/smoke/pages.json", "utf8")).fixed).toContain("/mi-cuenta/entrar");
+  });
+});
