@@ -4,6 +4,8 @@ Actualizado: 16 dic 2026, 00:20 UTC (15-12, 18:20 CDMX): hilo «Cerrar folios ab
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11410 | Casilla del tutor cuando viaja un menor | NUEVO | `src/booking/` | pruebas REQ-11410 | CUMPLIDO |
+| REQ-11411 | Tutor en el panel y en el resumen de Mila | NUEVO | `src/booking/` | pruebas REQ-11411 | CUMPLIDO |
 | REQ-10641 | Accesibilidad AA (axe en el humo y contraste) | NUEVO | `src/ops/lib/a11y.ts` | `src/ops/lib/a11y.test.ts` | CUMPLIDO |
 | REQ-10907 | «Visa y requisitos» en «Antes de ir» | NUEVO | `src/ficha/` | `src/ficha/lib/visa-antes-de-ir.test.ts` | CUMPLIDO |
 | REQ-11397 | Tarjetas del inicio sin etiquetas HTML del proveedor | NUEVO | `src/tours/lib/experience-card.ts` | `src/tours/lib/card-sin-html.test.ts` | CUMPLIDO |
