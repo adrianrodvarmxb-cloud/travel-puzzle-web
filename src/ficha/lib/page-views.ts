@@ -36,6 +36,7 @@ import { addonCards, type AddonCard } from "./addons";
 import type { FichaPrefill } from "./prefill";
 import { taxonomyChips, type TaxonomyChip } from "./taxonomy-view";
 import { titleView, type TitleView } from "./title";
+import { withoutOperatorInMeeting, withoutPriceDisclaimerNotes } from "./operator"; // PO 16 dic 2026
 
 /** Banderas ya resueltas por el servidor (ningún bloque lee `process.env`). */
 export interface PageViewFlags extends PanelFlags, Pick<BlockContext, "milaEnabled" | "freetourFaqEnabled"> {
@@ -125,10 +126,23 @@ function enBreveView(text: string | null, lang: FichaModel["lang"]): NonNullable
   return { text: p?.lead ?? null, heading: briefHeading(lang), rest: p?.rest ?? null, moreLabel: p?.moreLabel };
 }
 
+/** PO, 16 dic 2026: el operador solo en «Operado por» (sin «anfitrión de X») y sin notas de tarifas variables; FREETOUR igual. */
+function comoReferentes(f: FichaModel): FichaModel {
+  if (f.provider === FREETOUR_PROVIDER) return f;
+  const op = f.operator;
+  return {
+    ...f,
+    meeting: { ...f.meeting, title: withoutOperatorInMeeting(f.meeting.title, op) },
+    meetingText: withoutOperatorInMeeting(f.meetingText ?? null, op),
+    notes: withoutPriceDisclaimerNotes(f.notes),
+  };
+}
+
 /** Las props de los 21 bloques, siempre completas; la plantilla pinta solo los de `order`. */
 // REQ-10858
 export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): FichaViews {
-  const { f, flags } = i;
+  const { flags } = i;
+  const f = comoReferentes(i.f); // PO 16 dic 2026
   const lang = f.lang;
   const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency, cobroStripe: cobroStripeDe(f) }); // REQ-10879, REQ-11211
   // REQ-11079: en FREETOUR la reserva va por calendario en vivo y cobra el proveedor (D5, D6): los pasos de solicitud,

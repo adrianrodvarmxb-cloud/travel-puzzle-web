@@ -97,3 +97,32 @@ export function bookedWithAndOperatedLabel(operator: string | null | undefined, 
 
 /** REQ-11189: el operador va al final (pie) y no en «Información importante». false = como REQ-11118. */
 export const OPERATOR_AT_END = true;
+
+/**
+ * PO, 16 dic 2026 («Sí y también en los que tienen API. Todo esto va para todos en los que aplique»; folio pendiente por
+ * el congelamiento, se asigna el 21 dic). Como GetYourGuide y Viator: el operador se nombra una sola vez («Vendido por
+ * Travel Puzzle · Operado por X») y en el voucher. En el punto de encuentro, «Preséntate con el anfitrión de X» pasa a
+ * «Preséntate con tu guía». Las notas de precio que explican tarifas variables o dinámicas del operador («… así que lo
+ * confirmamos al cotizar») se quitan: el precio ya va en la moneda del proveedor y en pesos. FREETOUR no pasa por aquí
+ * (reglas de marca propias). Puras; reversibles con `MENCIONES_COMO_REFERENTES`.
+ */
+export const MENCIONES_COMO_REFERENTES = true;
+
+const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// PO 16 dic 2026
+export function withoutOperatorInMeeting(text: string | null, operator: string | null | undefined): string | null {
+  const op = name(operator);
+  if (!MENCIONES_COMO_REFERENTES || !text || !op) return text;
+  const n = escRe(op);
+  return text
+    .replace(new RegExp(`\\bcon\\s+(?:el|la|los|las)\\s+(?:anfitri[oó]n(?:a|es)?|personal|gu[ií]as?|representantes?|equipo|staff)\\s+de\\s+${n}`, "gi"), "con tu guía")
+    .replace(new RegExp(`\\bwith\\s+(?:the|your)\\s+(?:host|staff|guide|representative|team)\\s+(?:of|from)\\s+${n}`, "gi"), "with your guide");
+}
+
+const PRICE_DISCLAIMER = /(tarifas?\s+(?:variables?|din[aá]micas?)|lo\s+confirmamos\s+al\s+cotizar|dynamic\s+(?:rates?|pricing)|variable\s+rates?)/i;
+
+// PO 16 dic 2026
+export function withoutPriceDisclaimerNotes(notes: readonly string[]): string[] {
+  return MENCIONES_COMO_REFERENTES ? notes.filter((n) => !PRICE_DISCLAIMER.test(n)) : [...notes];
+}

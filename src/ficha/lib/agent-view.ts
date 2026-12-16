@@ -13,7 +13,7 @@ import { cancellationSummary } from "./cancellation";
 import { keyFactsRows } from "./key-facts";
 import { formatAmount } from "./local-price";
 import type { BookingMode, FichaModel, FichaPrice } from "./model";
-import { operatedByLabel } from "./operator"; // REQ-11125
+import { operatedByLabel, withoutOperatorInMeeting } from "./operator"; // REQ-11125, PO 16 dic 2026
 import { htmlToLines } from "./text";
 import { referenciaFicha } from "./whatsapp-context";
 
@@ -60,7 +60,7 @@ export function agentView(f: FichaModel, ctx: { path: string; freetour?: boolean
     languages: [...new Set(f.facts.languages.map((l) => l.trim().toLowerCase()).filter(Boolean))],
     price: f.price,
     cancellation: cancellationSummary(f.cancellation?.hours, f.lang === "es" ? "es" : "en"),
-    meeting: f.meeting.title?.trim() || null,
+    meeting: (f.provider === FREETOUR_PROVIDER ? f.meeting.title : withoutOperatorInMeeting(f.meeting.title, f.operator))?.trim() || null, // PO 16 dic 2026: «con tu guía»
     includes: f.includes,
     excludes: f.excludes,
     whatToBring: f.whatToBring,
