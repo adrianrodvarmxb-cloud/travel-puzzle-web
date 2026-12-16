@@ -1,4 +1,5 @@
 // I/O · arma las dependencias reales (D1, Resend y cPanel) desde el entorno. Solo lo usan las rutas.
+import { MILA_CORREO, MILA_REMITENTE } from "../notifications/lib/remitente-mila"; // REQ-11284
 import { getPrisma } from "@/lib/prisma";
 import { sendEmail } from "@/notifications/resend";
 import { createProveedoresRepo, dbDePrisma, guardarHiloProveedor } from "./repository";
@@ -13,6 +14,9 @@ import { avisarAlPO } from "./aviso-po"; // REQ-11234
 import { firmaSeguimiento } from "./lib/metodo-seguimiento"; // REQ-11251
 import { createTarifasRepo } from "./tarifa-repo";
 import { createContactoRepo } from "./contacto-repo";
+import { createExpedientes } from "./expediente"; // REQ-11296
+import { expedientesR2 } from "./expediente-r2"; // REQ-11296
+import { createRecordatoriosRepo } from "./recordatorio-repo"; // REQ-11286
 import type { DepsTarifa } from "./tarifa";
 import type { MarkupRates } from "../trips/lib/markup";
 import { priceFrom } from "../trips/lib/pricing";
@@ -27,7 +31,7 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   const enviar = async (c: Correo) => {
     // REQ-11291: Message-ID propio (antes `<id@resend.dev>`, que no era el real) y References con la cadena del hilo.
     const { messageId, headers } = encabezadosEnvio(c);
-    await sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: c.from, to: c.to[0], subject: c.subject, text: c.text, html: "", cc: c.cc, replyTo: "comercial@travelpuzzle.com.mx", idempotencyKey: c.idempotencyKey, headers });
+    await sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: MILA_REMITENTE /* REQ-11284: siempre comercial@, aunque el llamador pase otro */, to: c.to[0], subject: c.subject, text: c.text, html: "", cc: c.cc, replyTo: MILA_CORREO, idempotencyKey: c.idempotencyKey, headers });
     return messageId;
   };
   const subir = (ruta: string, contenido: Uint8Array, tipo: string) =>
@@ -55,9 +59,15 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
     : undefined;
   // REQ-11251: en modo «whatsapp», cada correo lleva la firma del método de Adri (él o Claudia, según el proveedor).
   const firma = modoBorradores(env) === "whatsapp" ? firmaSeguimiento : undefined;
+  // REQ-11296: el expediente de cada proveedor en R2 privado (bucket del archivo crudo, prefijo proveedores/expedientes/; ver expediente-r2.ts), solo con
+  // PROVEEDORES_MILA_ON. Sin binding queda `undefined` y todo sigue como hoy.
+  const almacen = proveedoresEncendido(env) ? expedientesR2() : undefined;
+  const expedientes = almacen ? createExpedientes(almacen) : undefined;
+  // REQ-11286, REQ-11287: hilo del proveedor (ProveedorMensaje) y recordatorio con fecha (migración 0042; sin ella no se escribe).
+  const recordatorios = createRecordatoriosRepo(db);
   // REQ-11291: tras enviar un borrador, el hilo del proveedor queda en el Message-ID real (cadena acumulada).
   const guardarHilo = (proveedorId: string, hilo: string, ahora: string) => guardarHiloProveedor(db, proveedorId, hilo, ahora);
-  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, guardarHilo };
+  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, recordatorios, guardarHilo };
 }
 
 /** REQ-10693: la bandeja de borradores programados; exige la migración 0034 aplicada. */

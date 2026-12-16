@@ -5,7 +5,7 @@
  * Como Viator, GetYourGuide y Civitatis: cancelación gratis dentro del plazo; un cambio de fecha se trata como cancelar y
  * volver a reservar (sujeto a lugar), así que procede sin cargo solo dentro del plazo gratis. Sin reloj propio (`ahora`).
  */
-import type { CancellationPolicy } from "@/trips/lib/cancel-policy";
+import { policyNote, type CancellationPolicy } from "@/trips/lib/cancel-policy";
 
 export interface EvaluacionPolitica {
   /** Texto de la política para repetirle al cliente. */
@@ -15,7 +15,19 @@ export interface EvaluacionPolitica {
   cambiar: { procede: boolean; motivo: string };
   /** REQ-11182 (retención, PO 10-12-2026): qué ofrecer antes de cancelar, solo lo que permiten los términos del proveedor. */
   retencion: string;
+  /**
+   * REQ-11331: la política es una nota del proveedor (depende de los servicios y del hotel): no se calcula porcentaje; se le
+   * pide al proveedor el cálculo por escrito y al cliente solo se le devuelve lo que el proveedor devuelva (regla del PO, 11-12-2026).
+   */
+  segunProveedor?: true;
 }
+
+// REQ-11331: textos para Mila cuando la política es una nota del proveedor.
+export const SEGUN_PROVEEDOR = {
+  cancelar: "La devolución depende de los servicios y del hotel de tu reserva: le pedimos al operador el cálculo por escrito y te devolvemos solo lo que el operador devuelva.",
+  cambiar: "Un cambio de fecha depende de los servicios y del hotel de tu reserva: le pedimos al operador por escrito si procede y si tiene costo, y te confirmamos por aquí antes de hacer nada.",
+  retencion: "Antes de cancelar, explícale que la devolución depende de los servicios y del hotel, que le pedimos al operador el cálculo por escrito y que solo se devuelve lo que el operador devuelva; no prometas un porcentaje ni un cambio sin costo.",
+} as const;
 
 const HORA = 3600_000;
 
@@ -31,6 +43,8 @@ export function reembolsoPct(p: CancellationPolicy, horasAntes: number): number 
 }
 
 export function textoPolitica(p: CancellationPolicy): string {
+  const nota = policyNote(p, "es"); // REQ-11331
+  if (nota) return nota;
   if (p.type === "standard") return "Cancelación sin cargo hasta 24 h antes de la salida; después no hay reembolso.";
   if (p.type === "none") return "Esta experiencia no es reembolsable.";
   const tiers = [...p.tiers].sort((a, b) => b.daysBefore - a.daysBefore);
@@ -40,6 +54,7 @@ export function textoPolitica(p: CancellationPolicy): string {
 
 /** `salida`: AAAA-MM-DD (y hora HH:MM si la hay), hora del centro de México (UTC-6). */
 // REQ-11181
+// REQ-11331
 export function evaluarPolitica(p: CancellationPolicy, salida: { date: string; time?: string }, ahora: Date): EvaluacionPolitica {
   const hora = /^\d{2}:\d{2}$/.test(salida.time ?? "") ? salida.time! : "00:00";
   const inicio = Date.parse(`${salida.date}T${hora}:00-06:00`);
@@ -50,6 +65,12 @@ export function evaluarPolitica(p: CancellationPolicy, salida: { date: string; t
   if (horasAntes <= 0) {
     return { politica, diasAntes: 0, retencion: "", cancelar: { procede: false, reembolsoPct: 0, motivo: "La fecha del servicio ya pasó o es hoy; ya no se puede cancelar ni cambiar." },
       cambiar: { procede: false, motivo: "La fecha del servicio ya pasó o es hoy." } };
+  }
+  // REQ-11331: con nota del proveedor no se calcula porcentaje: se le pide al proveedor el cálculo por escrito.
+  if (policyNote(p, "es")) {
+    return { politica, diasAntes, segunProveedor: true, retencion: SEGUN_PROVEEDOR.retencion,
+      cancelar: { procede: true, reembolsoPct: 0, motivo: SEGUN_PROVEEDOR.cancelar },
+      cambiar: { procede: false, motivo: SEGUN_PROVEEDOR.cambiar } };
   }
   // REQ-11182: retención como Viator/GetYourGuide, sin salirse de los términos del proveedor.
   const retencion = pct >= 100

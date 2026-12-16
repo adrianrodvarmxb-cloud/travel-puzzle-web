@@ -3,15 +3,20 @@ import { getPrisma } from '@/lib/prisma';
 import { createBookingRepo } from '@/booking/repository';
 import { createGatewayClient } from '@/booking/gateway-client';
 import { runAutoEmails } from '@/booking/auto-emails';
-import { sendBookingConfirmation, sendReviewRequest } from '@/booking/notify';
+import { sendBookingConfirmation, sendReviewRequest, sendStatusEmail } from '@/booking/notify';
+import { correoDeCierre } from '@/booking/lib/cierre-organizador';
+import { runTripEmails } from '@/acompanamiento/viajes-correos';
+import { runVigilanciaTangol } from '@/acompanamiento/vigilancia';
+import { esHoraDeVigilancia } from '@/acompanamiento/lib/vigilancia';
 import { crossSellDepsFromEnv } from '@/notifications/cross-sell-deps';
 import { marketingDepsFromEnv } from '@/marketing/deps';
-import { getTourSummary, getMoreTours, contactFromEnv } from '@/booking/tour-summary';
+import { getTourSummary, getMoreTours, contactFromEnv, calendarFromEnv } from '@/booking/tour-summary';
 import { getWeather, coordsOf } from '@/notifications/weather';
 import { sendEmail } from '@/notifications/resend';
 import { isBookingsEnabled, paidInRecommendations } from '@/booking/lib/flags';
 import { freetourPromoFlags } from '@/freetour/lib/promo-policy';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
+import { waitlistOn } from '@/waitlist/lib/flag';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,7 +59,13 @@ export async function GET(request: Request) {
         sentKinds: (refs) => repo.sentKinds(refs),
         markSent: (ref, kind) => repo.markSent(ref, kind),
         freetourStatus: async (ref) => (await gateway.getBooking(ref)).status,
-        setStatus: async (ref, status) => { await repo.setStatus(ref, status); },
+        setStatus: (ref, status) => repo.setStatus(ref, status),
+        // REQ-11361: si FREETOUR canceló o rechazó, el cliente recibe su correo (con el .ics de cancelación).
+        notifyClosed: async (record, status) => {
+            const c = correoDeCierre(status);
+            if (!c) return;
+            await sendStatusEmail(c.kind, record, { ...base, calendar: calendarFromEnv(process.env as Record<string, string | undefined>) }, c.kind === 'canceled' ? { byOrganizer: true } : {});
+        },
         getDuration: async (id) => (id ? (await getTourSummary(prisma, id, 'es'))?.duration ?? null : null),
         send: (kind, record) =>
             kind === 'review'
@@ -68,5 +79,23 @@ export async function GET(request: Request) {
                   }, { variant: kind }),
     });
     console.log('[correos automáticos]', JSON.stringify(summary));
-    return NextResponse.json({ success: true, ...summary });
+    // REQ-11356 · REQ-11359: recordatorios y post-tour de Tangol, Big Bus y viajes bajo solicitud (mismo cron, sin variable nueva).
+    const viajes = await import('@/acompanamiento/deps')
+        .then(({ tripEmailDepsFromEnv }) => runTripEmails(tripEmailDepsFromEnv()))
+        .catch((e) => ({ error: (e as Error).message }));
+    console.log('[correos de viaje]', JSON.stringify(viajes));
+    // REQ-11362: una vez al día, vigilancia de reservas de Tangol confirmadas (GetBookingDetails, solo lectura).
+    const vigilancia = esHoraDeVigilancia(new Date())
+        ? await import('@/acompanamiento/deps').then(async ({ vigilanciaDepsFromEnv }) => runVigilanciaTangol(await vigilanciaDepsFromEnv())).catch((e) => ({ error: (e as Error).message }))
+        : null;
+    if (vigilancia) console.log('[vigilancia tangol]', JSON.stringify(vigilancia));
+    // REQ-11409: ronda de la lista de espera (mismo cron de 5 min, sin variable nueva). Solo con «lista-espera» en
+    // ADULT_CONTACT_CHECK_ENABLED (OK del PO); con «lista-espera-preview» el cron no corre la ronda (no hay host de preview).
+    const listaEspera = waitlistOn(process.env.ADULT_CONTACT_CHECK_ENABLED, null)
+        ? await Promise.all([import('@/waitlist/round'), import('@/waitlist/deps')])
+            .then(([{ runWaitlistRound }, { roundDepsFromEnv }]) => runWaitlistRound(roundDepsFromEnv(process.env as Record<string, string | undefined>)))
+            .catch((e) => ({ error: (e as Error).message }))
+        : null;
+    if (listaEspera) console.log('[lista de espera]', JSON.stringify(listaEspera));
+    return NextResponse.json({ success: true, ...summary, viajes, ...(vigilancia ? { vigilancia } : {}), ...(listaEspera ? { listaEspera } : {}) });
 }

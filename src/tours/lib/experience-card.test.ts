@@ -42,12 +42,12 @@ describe("tarjeta única de experiencia", () => {
     for (const f of FORMATOS_FILTRO) {
       expect(categoryLabel(f, "es")).toBe(FORMATO_CARD_LABEL[f].es);
       expect(categoryLabel(f, "en")).toBe(FORMATO_CARD_LABEL[f].en);
-      expect(categoryLabel(f, "pt")).toBe(FORMATO_CARD_LABEL[f].en); // como T4: inglés hasta que T5 firme pt/de/fr/it
+      expect(categoryLabel(f, "pt")).toBe(FORMATO_CARD_LABEL[f].pt); // REQ-11426: pt/de/fr/it en su idioma (reemplaza el respaldo en inglés)
     }
     const terms = (dictionary.terminos as { eje: string; slug: string; termino_es: string; termino_en: string }[]).filter((t) => t.eje === "formato");
     for (const [f, l] of Object.entries(OTHER_FORMAT_LABELS)) {
       const t = terms.find((x) => x.slug === f)!;
-      expect(l).toEqual({ es: t.termino_es, en: t.termino_en });
+      expect(l).toMatchObject({ es: t.termino_es, en: t.termino_en });
     }
   });
 

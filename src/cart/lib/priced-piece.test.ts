@@ -5,12 +5,12 @@ import { cartCookieHeader, isPastDay, parseCartCookie, parseCartRequest, pricedP
 const f = fichaEjemplo(); // referencia «ejemplo-1», USD 98 por persona
 const cobra = { chargeCurrency: "USD" };
 const sinCobro = { chargeCurrency: null };
-const body = { source: "tour", slug: "tour-ejemplo", ref: "ejemplo-1", date: "2027-01-15", adults: 2, children: 1 };
+const body = { source: "tour", slug: "tour-ejemplo", ref: "ejemplo-1", date: "2027-01-15", adults: 2, children: 1, guardian: true /* REQ-11410: hay un menor */ };
 
 describe("REQ-11163: la ficha manda qué agrega, nunca el precio", () => {
   it("REQ-11163: acepta tour o viaje con su slug; la referencia del viaje en mayúsculas se normaliza", () => {
     const r = parseCartRequest({ ...body, source: "viaje", slug: "rajastan-clasico", ref: "TP-MX-E01-007" });
-    expect(r).toEqual({ ok: true, value: { source: "viaje", slug: "rajastan-clasico", lang: "es", input: { ref: "tp-mx-e01-007", date: "2027-01-15", adults: 2, children: 1, kind: "experiencia" } } });
+    expect(r).toEqual({ ok: true, value: { source: "viaje", slug: "rajastan-clasico", lang: "es", input: { ref: "tp-mx-e01-007", date: "2027-01-15", adults: 2, children: 1, kind: "experiencia", guardian: true } } });
   });
   it("REQ-11163: rechaza fuente o slug inválidos y fechas imposibles; ignora un precio mandado por el cliente", () => {
     expect(parseCartRequest({ ...body, source: "hotel" }).ok).toBe(false);

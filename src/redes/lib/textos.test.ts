@@ -10,7 +10,7 @@ const parsed = (o: Partial<PostInput> = {}) => { const r = parsePost(sampleDaily
 const URL_EU01 = `${SITE}/blog/europa/requisitos-para-entrar-a-europa-2026`;
 
 describe("textos de redes desde la entrada del día", () => {
-  it("REQ-1070: LinkedIn — 1,200 a 1,800 caracteres, gancho en la 1a línea, 3 a 5 viñetas, enlace con UTM de LinkedIn y 3 a 5 hashtags", () => {
+  it("REQ-11441 (reemplaza REQ-1070): LinkedIn — 500 a 1,300 caracteres, gancho en la 1a línea, 3 a 5 viñetas, enlace con UTM de LinkedIn y 3 a 5 hashtags", () => {
     const li = socialPack(eu01, SITE).linkedin;
     expect(li.length).toBeGreaterThanOrEqual(LIMITS.linkedin.min);
     expect(li.length).toBeLessThanOrEqual(LIMITS.linkedin.max);

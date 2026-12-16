@@ -13,7 +13,7 @@ describe("REQ-11017: banner de cookies compacto que no tapa el buscador ni el H1
     expect(BANNER_CLASSES).toMatch(/\bbottom-0\b/);
   });
   it("REQ-11017: se pinta cuando el navegador queda libre (no compite por el LCP) y conserva el texto completo del dictamen", () => {
-    const src = readFileSync("src/components/legal/CookiesBanner.tsx", "utf8");
+    const src = readFileSync("src/components/legal/CookiesBanner.tsx", "utf8") + readFileSync("src/components/legal/CookiesAviso.tsx", "utf8"); // REQ-11395: vista aparte
     expect(src).toMatch(/whenIdle\(\)/);
     expect(src).toMatch(/\{t\.texto\}/);
     expect(src).toMatch(/BANNER_CLASSES/);
@@ -28,7 +28,7 @@ describe("REQ-11164: en celular el aviso es una barra compacta abajo (decisión 
     expect(TEXT_OPEN_CLASSES).not.toMatch(/line-clamp-2/);
   });
   it("REQ-11164: el texto completo del dictamen sigue en la página y se abre con «Leer más» en celular", () => {
-    const src = readFileSync("src/components/legal/CookiesBanner.tsx", "utf8");
+    const src = readFileSync("src/components/legal/CookiesBanner.tsx", "utf8") + readFileSync("src/components/legal/CookiesAviso.tsx", "utf8"); // REQ-11395: vista aparte
     expect(src).toMatch(/\{t\.texto\}/);
     expect(src).toMatch(/aria-expanded/);
     expect(src).toMatch(/Leer más/);

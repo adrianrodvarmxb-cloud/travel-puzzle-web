@@ -1,9 +1,13 @@
 'use client';
+import { PhoneField } from '@/components/forms/PhoneField';
 import { useEffect, useMemo, useState } from 'react';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
 import { buildPurchaseBody, plainPrice, type PublicDay } from '@/octo/lib/public-view';
 import type { CityPlan } from '@/octo/lib/catalog';
 import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
+import { AceptaTerminos } from '@/components/reserva/AceptaTerminos';
+import { carriesMinor, guardianText } from '@/trips/lib/guardian';
+import { paxCounts } from '@/octo/lib/purchase';
 
 const COPY = {
     es: {
@@ -32,7 +36,7 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
     const [days, setDays] = useState<PublicDay[]>([]);
     const [date, setDate] = useState('');
     const [qty, setQty] = useState<Record<string, number>>({});
-    const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', consent: false });
+    const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', consent: false, guardian: false });
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
 
@@ -71,7 +75,9 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
     if (!city || !option) return null;
 
     const total = Object.values(qty).reduce((n, v) => n + v, 0);
-    const canPay = !busy && !!date && total > 0 && total <= 20 && form.consent && form.firstName && form.lastName && (sessionEmail ?? form.email) && form.phone.length >= 6;
+    // REQ-11410: con un boleto de niño o de bebé, la confirmación del padre, madre o tutor es obligatoria.
+    const minor = carriesMinor(paxCounts(option, Object.entries(qty).map(([id, quantity]) => ({ id, quantity }))));
+    const canPay = !busy && !!date && total > 0 && total <= 20 && form.consent && (!minor || form.guardian) && form.firstName && form.lastName && (sessionEmail ?? form.email) && form.phone.length >= 6;
 
     async function pay() {
         setBusy(true);
@@ -143,7 +149,8 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
                 <input className={input} placeholder={c.first} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} autoComplete="given-name" />
                 <input className={input} placeholder={c.last} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} autoComplete="family-name" />
                 <input className={`${input} col-span-2`} type="email" placeholder={c.email} value={sessionEmail ?? form.email} readOnly={!!sessionEmail} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" />
-                <input className={`${input} col-span-2`} type="tel" placeholder={c.phone} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} autoComplete="tel" />
+                {/* Selector de lada (PO, 16-12-2026): el número llega en E.164 (vacío si no es válido). */}
+                <PhoneField lang={lang} required placeholder={c.phone} fieldClassName={input} className="col-span-2" onValueChange={(phone) => setForm((f) => ({ ...f, phone }))} />
             </div>
             <label className="mb-3 flex items-start gap-2">
                 <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} className="mt-1" />
@@ -154,6 +161,13 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
                     </a>
                 </span>
             </label>
+            {minor && (
+                <label data-confirma-tutor="" className="mb-3 flex items-start gap-2">
+                    <input type="checkbox" checked={form.guardian} onChange={(e) => setForm({ ...form, guardian: e.target.checked })} className="mt-1" />
+                    <span>{guardianText(lang)}</span>
+                </label>
+            )}{/* REQ-11410 */}
+            <AceptaTerminos lang={lang} className="mb-3 text-xs text-[#C9D6F5]" />{/* REQ-11363 */}
             {error && <p className="mb-3 rounded-lg bg-red-500/15 p-2 text-red-200" role="alert">{error}</p>}
             <button type="button" disabled={!canPay} onClick={pay} className="w-full rounded-xl bg-[#FFB400] px-4 py-3 font-semibold text-[#0B1430] disabled:opacity-50">
                 {busy ? c.paying : c.pay}

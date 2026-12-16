@@ -5,6 +5,8 @@
  */
 import type { BookingMode, ChargedBy, FichaModel } from "./model";
 
+const TANGOL = "tangol";
+
 export interface PanelFlags {
   /** BOOKINGS_ENABLED: calendario con eventos en vivo (solo tiene sentido con mode = calendar). */
   bookings: boolean;
@@ -12,6 +14,11 @@ export interface PanelFlags {
   paidTours: boolean;
   /** Compra directa (p. ej. Big Bus por OCTO) encendida. */
   directPurchase: boolean;
+  /**
+   * REQ-11332: el paso de reserva único con pago en línea (`BOOKING_FLOW_UNICO_ENABLED` para el host, REQ-10952) está
+   * encendido: la solicitud de Tangol se paga en línea y se confirma al instante (ya no «el asesor confirma en 48 h»).
+   */
+  onlineRequest?: boolean;
 }
 
 /** Control de reserva que se monta (LSP: los cuatro cumplen la misma interfaz). */
@@ -23,7 +30,7 @@ export interface PanelPlan {
   /** Qué moneda se cobra, si se cobra: la del precio de la ficha. null = no hay cobro en línea. */
   chargeCurrency: string | null;
   /** Texto de pago que corresponde (clave; el idioma lo pone payment-copy): */
-  paymentNote: "tip-at-end" | "provider-checkout" | "pay-on-site" | "advisor-confirms" | "pay-now" | "none";
+  paymentNote: "tip-at-end" | "provider-checkout" | "pay-on-site" | "advisor-confirms" | "pay-now" | "pay-online-instant" | "none";
   /** true cuando el control pedido no está encendido y se cae al asesor (nunca a un control de otro proveedor). */
   fellBackToAdvisor: boolean;
   /** Horas mínimas de anticipación para reservar, si el proveedor las fija. */
@@ -47,6 +54,10 @@ export function panelPlan(f: Pick<FichaModel, "booking" | "price" | "provider">,
       if (!flags.directPurchase) return advisor(true);
       return { control: "purchase-box", chargedBy: chargedBy === "none" ? "travelpuzzle" : chargedBy, chargeCurrency: currency, paymentNote: "pay-now", fellBackToAdvisor: false, leadHours };
     case "request":
+      // REQ-11332: con el flujo único encendido, Tangol se paga en línea (cobra Travel Puzzle en la moneda del precio) y la
+      // confirmación es inmediata; nada de «Por cotizar» ni «48 h por WhatsApp». Otro proveedor en modo solicitud sigue igual.
+      if (flags.onlineRequest && f.provider.trim().toLowerCase() === TANGOL && currency)
+        return { control: "request-form", chargedBy: "travelpuzzle", chargeCurrency: currency, paymentNote: "pay-online-instant", fellBackToAdvisor: false, leadHours };
       return { control: "request-form", chargedBy: "none", chargeCurrency: null, paymentNote: "advisor-confirms", fellBackToAdvisor: false, leadHours };
     case "advisor":
       return advisor(false);

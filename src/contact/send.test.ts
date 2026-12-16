@@ -13,7 +13,7 @@ function deps(over: Partial<ContactDeps> = {}): ContactDeps {
 }
 
 describe("envío del formulario", () => {
-  it("REQ-248: manda un solo correo al buzón del equipo con reply-to del viajero (nunca al viajero)", async () => {
+  it("REQ-248: manda un correo al buzón del equipo con reply-to del viajero (sin acuse configurado, solo ese; REQ-11246)", async () => {
     const d = deps();
     expect(await submitContact(msg, d)).toEqual({ ok: true });
     expect(d.send).toHaveBeenCalledTimes(1);

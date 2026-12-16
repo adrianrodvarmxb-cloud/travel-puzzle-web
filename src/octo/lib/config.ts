@@ -51,3 +51,12 @@ export function octoHeaders(config: OctoConfig, opts: { json?: boolean; language
   if (opts.language) h["Accept-Language"] = opts.language;
   return h;
 }
+
+/**
+ * REQ-11366: candado como el de Tangol (REQ-11312): con Ventrata en modo prueba el boleto no sirve, así que con una
+ * llave de Stripe real (`sk_live`/`rk_live`) no se vende. Puro: recibe el entorno OCTO y la llave.
+ */
+// REQ-11366
+export function modoPruebaConCobroReal(octoEnv: OctoEnv | null | undefined, stripeKey: string | null | undefined): boolean {
+  return octoEnv === "test" && /^(sk|rk)_live_/.test((stripeKey ?? "").trim());
+}

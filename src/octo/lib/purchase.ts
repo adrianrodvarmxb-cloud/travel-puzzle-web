@@ -29,6 +29,8 @@ export const purchaseInputSchema = z.object({
   phone: z.string().trim().min(6).max(30),
   language: z.enum(["es", "en"]).default("es"),
   consent: z.literal(true),
+  /** REQ-11410: casilla del padre, madre o tutor; obligatoria si se compra un boleto de niño o de bebé. */
+  guardian: z.boolean().default(false),
 });
 export type PurchaseInput = z.output<typeof purchaseInputSchema>;
 

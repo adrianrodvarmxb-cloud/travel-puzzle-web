@@ -53,10 +53,11 @@ describe("REQ-10798: voucher de pases", () => {
     const { normalizarEntrega, textoPases, htmlPases } = await import("./pases");
     const serv = [{ servicio: "Minitrekking", referenciaProveedor: "T-9", codigos: [{ valor: "ABC" }] }];
     const tangol = normalizarEntrega("tangol", serv);
-    expect(textoPases(tangol)).toContain("Opera en destino: Tangol Tours");
-    expect(htmlPases(tangol)).toContain("Asistencia en destino (emergencias 24 h)");
+    expect(textoPases(tangol)).toContain("Servicio operado en destino por: Tangol Tours"); // REQ-11133
+    expect(htmlPases(tangol)).toContain("El día del tour (si no encuentras el punto de encuentro o vas tarde)"); // REQ-11191
+    expect(htmlPases(tangol)).toContain("+54 9 11 4991-4035");
     const otro = normalizarEntrega("bigbus", serv);
-    expect(textoPases(otro).join("\n")).not.toContain("Opera en destino");
-    expect(htmlPases(otro)).not.toContain("Asistencia en destino");
+    expect(textoPases(otro).join("\n")).not.toContain("Servicio operado en destino por"); // REQ-11133
+    expect(htmlPases(otro)).not.toContain("El día del tour"); // REQ-11191
   });
 });

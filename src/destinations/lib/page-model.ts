@@ -33,6 +33,7 @@ import type { SupportedLanguage } from "@/types";
 import { localeAlternates, localizedUrl } from "@/i18n/lib/alternates";
 import { localizePath } from "@/i18n/lib/path";
 import { hubCopy } from "./hub-copy";
+import { PRIMERA_PIEZA_EDITORIAL } from "./primera-pieza-copy"; // REQ-11062
 import { cityLangs, countryLangs, HUB_LANGS, tourLangs } from "./locale";
 
 /** REQ-571: el resumen de salidas solo cuenta si es reciente (misma regla que los filtros, freshSummary). */
@@ -121,7 +122,9 @@ export function primeraPiezaPage(tree: CountryNode[], siteUrl: string, perCountr
     crumbs,
     featured: featuredActivities(hubTours(groups.flatMap((g) => g.tours))),
     groups,
-    jsonLd: present([crumbsLd(siteUrl, crumbs), listLd(siteUrl, PRIMERA_PIEZA_LABEL, groups.flatMap((g) => g.tours))]),
+    // REQ-11062: texto propio (qué es, cuánto dar al guía, cómo funciona) y sus preguntas frecuentes con FAQPage.
+    editorial: PRIMERA_PIEZA_EDITORIAL,
+    jsonLd: present([crumbsLd(siteUrl, crumbs), listLd(siteUrl, PRIMERA_PIEZA_LABEL, groups.flatMap((g) => g.tours)), faqJsonLd(PRIMERA_PIEZA_EDITORIAL.faq)]),
   };
 }
 

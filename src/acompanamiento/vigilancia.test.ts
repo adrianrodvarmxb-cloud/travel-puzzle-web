@@ -1,0 +1,56 @@
+import { describe, it, expect, vi } from "vitest";
+import { runVigilanciaTangol, type VigilanciaDeps } from "./vigilancia";
+
+const reserva = { ref: "SOL-1", fecha: "2026-12-20", confirmacion: "OX2528", tourTitle: "City tour", firstName: "Ana", email: "ana@example.com", language: "es" };
+function deps(remoto: { status: "confirmed" | "canceled" | "unknown"; travelDate: string | null }, o: Partial<VigilanciaDeps> = {}) {
+  const marks = new Set<string>();
+  const d: VigilanciaDeps = {
+    enabled: true, now: new Date("2026-12-12T14:00:00Z"), logoUrl: "https://tp.test/l.png", adminUrl: "https://tp.test/admin/solicitudes",
+    listConfirmadas: vi.fn(async () => [reserva, { ...reserva, ref: "SOL-2", fecha: "2027-02-01" }]),
+    details: vi.fn(async () => remoto), sentKinds: vi.fn(async () => new Set(marks)), markSent: vi.fn(async (r: string, k: string) => void marks.add(`${r}|${k}`)),
+    avisarPO: vi.fn(async () => undefined), sendCustomer: vi.fn(async () => undefined), ...o,
+  };
+  return { d, marks };
+}
+
+describe("REQ-11362: vigilancia diaria de reservas de Tangol (GetBookingDetails, solo lectura)", () => {
+  it("REQ-11362: si Tangol la canceló, avisa al PO y al cliente una sola vez; solo consulta los próximos 14 días", async () => {
+    const t = deps({ status: "canceled", travelDate: null });
+    expect(await runVigilanciaTangol(t.d)).toEqual({ checked: 1, changed: 1, failed: 0 });
+    expect(t.d.details).toHaveBeenCalledTimes(1);
+    expect(t.d.avisarPO).toHaveBeenCalledWith(expect.objectContaining({ subject: expect.stringContaining("CANCELADA") }));
+    expect(t.d.sendCustomer).toHaveBeenCalledWith(expect.objectContaining({ to: "ana@example.com", subject: expect.stringContaining("Cambio en tu reserva") }));
+    expect(await runVigilanciaTangol(t.d)).toEqual({ checked: 1, changed: 0, failed: 0 });
+    expect(t.d.avisarPO).toHaveBeenCalledTimes(1);
+  });
+  it("REQ-11362: sin cambio no avisa; apagada (sin Tangol) no consulta", async () => {
+    const t = deps({ status: "confirmed", travelDate: "2026-12-20" });
+    expect(await runVigilanciaTangol(t.d)).toEqual({ checked: 1, changed: 0, failed: 0 });
+    expect(t.d.avisarPO).not.toHaveBeenCalled();
+    const off = deps({ status: "canceled", travelDate: null }, { enabled: false });
+    expect(await runVigilanciaTangol(off.d)).toEqual({ checked: 0, changed: 0, failed: 0 });
+    expect(off.d.details).not.toHaveBeenCalled();
+  });
+  it("REQ-11362: si la consulta falla, cuenta el fallo y no marca", async () => {
+    const t = deps({ status: "canceled", travelDate: null }, { details: vi.fn(async () => { throw new Error("502"); }) });
+    expect(await runVigilanciaTangol(t.d)).toEqual({ checked: 1, changed: 0, failed: 1 });
+    expect(t.marks.size).toBe(0);
+  });
+});
+
+describe("REQ-11419: la vigilancia consulta por el número OX y deja la base CANCELLED", () => {
+  it("REQ-11419: consulta con la confirmación OX (por folio Tangol responde «unknown») y marca OctoBooking CANCELLED", async () => {
+    const marcarCancelada = vi.fn(async () => true);
+    const t = deps({ status: "canceled", travelDate: null }, { marcarCancelada });
+    await runVigilanciaTangol(t.d);
+    expect(t.d.details).toHaveBeenCalledWith("SOL-1", "OX2528");
+    expect(marcarCancelada).toHaveBeenCalledWith(expect.objectContaining({ ref: "SOL-1" }));
+  });
+  it("REQ-11419: un cambio de fecha no marca la base; si marcar falla, el aviso ya salió y no cuenta como falla", async () => {
+    const marcarCancelada = vi.fn(async () => true);
+    await runVigilanciaTangol(deps({ status: "confirmed", travelDate: "2026-12-21" }, { marcarCancelada }).d);
+    expect(marcarCancelada).not.toHaveBeenCalled();
+    const roto = deps({ status: "canceled", travelDate: null }, { marcarCancelada: vi.fn(async () => { throw new Error("D1"); }) });
+    expect(await runVigilanciaTangol(roto.d)).toEqual({ checked: 1, changed: 1, failed: 0 });
+  });
+});

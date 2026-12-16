@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { getRouteLanguage } from '@/i18n/server';
 import { Navbar } from '@/components/layout/Navbar';
@@ -13,6 +13,7 @@ import { flowPage } from '@/booking/lib/flow-page';
 import { tangolSteps, type TangolStepsModel } from '@/booking/lib/tangol-steps';
 import { tangolDetailsModel, type TangolDetailsModel } from '@/booking/lib/tangol-details';
 import { loadTangolRates, tangolRatesDeps } from '@/booking/tangol-rates';
+import { loadFx } from '@/trips/public-load';
 import type { FichaLang } from '@/ficha/lib/model';
 import { advisorLinkView } from '@/ficha/lib/panel-view';
 import { readBooking } from '@/ficha/lib/readers/booking';
@@ -32,6 +33,8 @@ import { loadTourFicha, tourFichaDeps } from '@/ficha/source-tour';
  * 5. REQ-10962 («tus datos»): con fecha, opción y total válidos, `tangolDetailsModel` arma el formulario del titular y
  *    los viajeros (G8 = B) con la leyenda de datos (G9 = B); se manda a `/api/tangol/compra`, que hoy contesta
  *    «disabled» (el cobro con Stripe es el PR 4). Nada cobra.
+ * 6. REQ-11324: el FIX de Banxico (`loadFx`, la misma caché que la ficha) entra a `tangolSteps` para mostrar los precios
+ *    en pesos finales con el 3 % (REQ-11211, opción A); si Banxico falla, `null` y se queda la moneda del proveedor.
  * Solo tours (`Tour`); los viajes de agencia y Big Bus (`Trip`) entran cuando su cuerpo exista.
  */
 export const dynamic = 'force-dynamic';
@@ -56,7 +59,7 @@ export default async function ReservarPage({ params, searchParams }: Props) {
     if (!load.ok || !path) notFound();
     const f = load.ficha;
 
-    const flags = pageFlags(env);
+    const flags = pageFlags(env, h.get('host'));
     const read = readBooking(f, { path, flags: { bookings: flags.bookings, paidTours: flags.paidTours, directPurchase: flags.directPurchase }, query });
     const flow = bookingFlow({ provider: f.provider, booking: f.booking, price: f.price }, read.panel, { unified: true });
     const base = flowPage({ read, flow, lang, slug, query });
@@ -68,10 +71,12 @@ export default async function ReservarPage({ params, searchParams }: Props) {
     let tangolDetails: TangolDetailsModel | null = null;
     const externalId = Number(f.externalRef);
     if (flow.channel === 'tangol-api' && Number.isInteger(externalId) && externalId > 0) {
-        const rates = await loadTangolRates(externalId, await tangolRatesDeps(env));
+        const [rates, fx] = await Promise.all([loadTangolRates(externalId, await tangolRatesDeps(env)), loadFx().catch(() => null)]); // REQ-11324
         if (rates) {
             const now = deps.now();
-            tangol = tangolSteps({ rates, today: now.toISOString().slice(0, 10), now, months: 6, lang, slug, query, ages: f.facts.ages, prefill: { adults: read.prefill.adultos, children: read.prefill.ninos } });
+            tangol = tangolSteps({ rates, today: now.toISOString().slice(0, 10), now, months: 6, lang, slug, query, ages: f.facts.ages, prefill: { adults: read.prefill.adultos, children: read.prefill.ninos } /* REQ-11333: lo vacío no pisa la omisión */, fx });
+            // REQ-11334: la fecha con un solo horario avanza sola al paso «personas» (como los referentes).
+            if (tangol.autoAdvanceHref && (query.paso ?? 'date-time') === 'date-time') redirect(tangol.autoAdvanceHref);
             tangolDetails = tangolDetailsModel({ tangol, lang, slug, query });
             bodies = { 'date-time': TangolDateTimeBody, people: TangolPeopleBody, details: TangolDetailsBody };
         }

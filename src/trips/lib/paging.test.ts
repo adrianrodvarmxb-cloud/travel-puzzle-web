@@ -23,7 +23,9 @@ describe('REQ-3501: OwnTripsInTours usa la paginación', () => {
     const { readFileSync } = await import('node:fs');
     const s = readFileSync('src/components/trips/OwnTripsInTours.tsx', 'utf8');
     expect(s).toMatch(/visibleSlice\(list, shown\)\.map/);
-    expect(s).toMatch(/hasMore\(shown, list\.length\)/);
+    // REQ-11307: con la primera pintura del servidor la lista llega recortada; el total de coincidencias manda.
+    expect(s).toMatch(/const total = matched \? matched\.total : list\.length/);
+    expect(s).toMatch(/hasMore\(shown, total\)/);
     expect(s).toMatch(/c\.showMore/);
     expect(s).toMatch(/useEffect\(\(\) => setShown\(PAGE_STEP\), \[filterKey\]\)/);
   });
