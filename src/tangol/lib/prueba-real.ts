@@ -70,3 +70,30 @@ export function reservaDesdeConsulta(referencia: string, d: BookingDetailsResult
     error: confirmada ? null : { code: null, message: d ? `estado ${d.status}` : "sin respuesta de GetBookingDetails" },
   };
 }
+
+/** Folio del sitio (SOL-…, TP-…) y número de Tangol (OX…): solo mayúsculas, números y guiones (lo mismo que valida el workflow). */
+const FOLIO = /^[A-Z0-9-]{4,40}$/;
+const CONF = /^[A-Z0-9]{3,20}$/;
+
+/**
+ * REQ-11417 (INC-036): cuando la prueba real cancela en Tangol una reserva que también vive en la base del sitio
+ * (OctoBooking provider='tangol'), la fila tiene que quedar CANCELLED, igual que la cancelación del sitio (REQ-11343);
+ * si no, los recordatorios y la vigilancia la siguen tratando como viva. Solo cambia el estado de la reserva: no toca la
+ * solicitud (TripRequest) ni el dinero. Devuelve null si los valores no tienen el formato esperado (nunca arma SQL con
+ * comillas del input). Lo ejecuta el workflow con `wrangler d1 execute --remote`, el mismo patrón que tangol-sync.
+ */
+// REQ-11417
+export function sqlMarcarCanceladaPruebaReal(p: { referencia: string; confirmacion: string | null }): { update: string; verificar: string } | null {
+  if (!FOLIO.test(p.referencia) || (p.confirmacion !== null && !CONF.test(p.confirmacion))) return null;
+  const cual = `("requestId" IN (SELECT "id" FROM "TripRequest" WHERE "ref" = '${p.referencia}')${p.confirmacion ? ` OR "supplierReference" = '${p.confirmacion}'` : ""})`;
+  return {
+    update: `UPDATE "OctoBooking" SET "status" = 'CANCELLED', "updatedAt" = CURRENT_TIMESTAMP WHERE "provider" = 'tangol' AND "status" IN ('CONFIRMED', 'CANCELLING') AND ${cual};`,
+    verificar: `SELECT "uuid", "status", "supplierReference" FROM "OctoBooking" WHERE "provider" = 'tangol' AND ${cual};`,
+  };
+}
+
+/** REQ-11417: se marca la base solo si Tangol aceptó la cancelación o ya la tenía cancelada. */
+// REQ-11417
+export function debeMarcarCancelada(cancel: Pick<CancelBookingResult, "outcome"> | null, estadoConsultado: BookingDetailsResult["status"] | null): boolean {
+  return cancel?.outcome === "canceled" || estadoConsultado === "canceled";
+}

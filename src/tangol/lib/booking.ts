@@ -280,6 +280,43 @@ export interface BookingDetailsResult {
   child: number | null;
   inf: number | null;
   tours: BookedTour[];
+  /** REQ-11453: el `Status` tal como llegó (para el log cuando no se reconoce). */
+  statusCrudo?: string | null;
+  /** REQ-11453: error que informó Tangol en `reqStatus`/`RequestStatus` (código y mensaje), si vino. */
+  errorTangol?: string | null;
+}
+
+/**
+ * REQ-11453 (INC-036, reincidencia): tabla de estados de `GetBookingDetails.Status`. Documentado: el swagger dice
+ * `Status (string)` y los enumerables de Hernán (16-11-2026, `docs/plan-reservas-tangol-2026-11.md` §11) dicen
+ * `BookingStatus` CANCELED=0, CONFIRMED=1. «CANCELLED» es la misma palabra con doble L (se tolera la ortografía).
+ * Nada más está documentado: si el diagnóstico (REQ-11452, workflow «Prueba real de reserva en Tangol» con
+ * `accion: consultar`) muestra otro valor real para una reserva cancelada, se agrega AQUÍ con la evidencia.
+ */
+export const TANGOL_ESTADOS_RESERVA: { canceled: readonly string[]; confirmed: readonly string[] } = {
+  canceled: ["CANCELED", "CANCELLED", "0"],
+  confirmed: ["CONFIRMED", "1"],
+};
+
+/** REQ-11453: traduce el `Status` de Tangol con la tabla; sin acentos, mayúsculas ni espacios de más. */
+// REQ-11453
+export function estadoReservaTangol(valor: unknown): BookingDetailsResult["status"] {
+  if (typeof valor !== "string" && typeof valor !== "number") return "unknown";
+  const s = String(valor).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
+  if (!s) return "unknown";
+  if (TANGOL_ESTADOS_RESERVA.canceled.includes(s)) return "canceled";
+  if (TANGOL_ESTADOS_RESERVA.confirmed.includes(s)) return "confirmed";
+  return "unknown";
+}
+
+/** REQ-11453: código y mensaje de error de `reqStatus` (GetBookingDetails) o `RequestStatus`. */
+function errorDeTangol(o: Record<string, unknown>): string | null {
+  const st = (o.reqStatus ?? o.RequestStatus) as Record<string, unknown> | null | undefined;
+  if (!st || typeof st !== "object") return null;
+  const e = (st.InfoError ?? st.Error) as Record<string, unknown> | null | undefined;
+  if (!e || typeof e !== "object") return null;
+  const t = [e.ErrorCode, e.ErrorMessage].filter((x) => typeof x === "string" && x.trim()).join(" ").replace(/[^\s@]+@[^\s@]+/g, "[correo]").slice(0, 160);
+  return t || null;
 }
 const detailsSchema = z.object({
   Status: z.union([z.string(), z.number()]).nullish(), BookingReference: str, BookingConfirmation: str, TravelDate: str, Total: num, Currency: str,
@@ -288,13 +325,23 @@ const detailsSchema = z.object({
 
 // REQ-10559
 export function parseBookingDetails(raw: unknown): BookingDetailsResult {
-  const r = detailsSchema.safeParse(raw);
-  const empty: BookingDetailsResult = { status: "unknown", bookingReference: null, bookingConfirmation: null, travelDate: null, total: null, currency: null, adu: null, child: null, inf: null, tours: [] };
-  if (!r.success) return empty;
+  // REQ-11453: una lista de UNA reserva se lee como esa reserva; varias son ambiguas (unknown).
+  const obj = Array.isArray(raw) ? (raw.length === 1 ? raw[0] : null) : raw;
+  const o = obj && typeof obj === "object" ? (obj as Record<string, unknown>) : null;
+  const crudo = o && (typeof o.Status === "string" || typeof o.Status === "number") ? String(o.Status) : null;
+  const errorTangol = o ? errorDeTangol(o) : null;
+  const empty: BookingDetailsResult = { status: "unknown", bookingReference: null, bookingConfirmation: null, travelDate: null, total: null, currency: null, adu: null, child: null, inf: null, tours: [], statusCrudo: crudo, errorTangol };
+  const r = detailsSchema.safeParse(obj);
+  if (!r.success) {
+    // REQ-11453: un campo que no valida (p. ej. Total como texto) ya no tapa el estado: se lee Status y la confirmación.
+    if (!o) return empty;
+    return { ...empty, status: estadoReservaTangol(o.Status), bookingReference: typeof o.BookingReference === "string" ? o.BookingReference : null, bookingConfirmation: typeof o.BookingConfirmation === "string" ? o.BookingConfirmation : null, travelDate: day(typeof o.TravelDate === "string" ? o.TravelDate : null) };
+  }
   const b = r.data;
-  const s = String(b.Status ?? "").trim().toUpperCase();
-  const status = s === "CONFIRMED" || s === "1" ? "confirmed" : s === "CANCELED" || s === "CANCELLED" || s === "0" ? "canceled" : "unknown";
+  const status = estadoReservaTangol(b.Status); // REQ-11453: tabla documentada
   return {
+    statusCrudo: crudo,
+    errorTangol,
     status,
     bookingReference: b.BookingReference ?? null,
     bookingConfirmation: b.BookingConfirmation ?? null,

@@ -12,6 +12,7 @@ import { isHomeCarouselsEnabled } from "./lib/flags";
 import { carouselPage, type HomeCarouselId } from "./lib/carousel-pages";
 import { mentionsProviderBrand } from "./lib/brand";
 import { homeTaxonomy, hydrateCarouselItems, loadCarouselOrder } from "./load";
+import { homeCandidatesMemo } from "./candidates-cache"; // REQ-11412
 import { loadFx, loadTripCards } from "@/trips/public-load";
 import { priceLabelsFor } from "@/tours/lib/price-label";
 import { isPrimeraPiezaEnabled } from "@/tours/lib/menu";
@@ -33,7 +34,7 @@ export async function loadCarouselPageCards({ c, p, lang }: { c: HomeCarouselId;
     const prisma = getPrisma();
     const ownTrips = (await loadTripCards(lang)).filter((t) => !mentionsProviderBrand(t.title)); // REQ-219
     const order = await cached(cacheKey("homeCarouselOrder", { lang, includePaid, tax, v: 4 /* REQ-1250: «Excursiones de un día» cambia con REQ-1253; REQ-1260; REQ-10515/10516 todos los proveedores */ }), POLICY.home, () =>
-      withRetry(() => loadCarouselOrder(prisma, includePaid, ownTrips, homeTaxonomy(tax))));
+      withRetry(() => loadCarouselOrder(prisma, includePaid, ownTrips, homeTaxonomy(tax), homeCandidatesMemo)));
     const page = carouselPage(order[c], p);
     const items = await withRetry(() => hydrateCarouselItems(prisma, page.items, ownTrips));
     const tours = items.flatMap((x) => (x.type === "tour" ? [x.tour] : []));

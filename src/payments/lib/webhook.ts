@@ -35,13 +35,39 @@ export type PaymentEvent =
   | { type: "paid"; paymentId: string; sessionId: string; amountCentavos: number; paymentIntent: string | null }
   | { type: "held"; paymentId: string; sessionId: string; amountCentavos: number; paymentIntent: string | null }
   | { type: "expired"; paymentId: string; sessionId: string }
+  /** REQ-11425: Stripe reembolsó un cargo (desde el sitio, Mila o el panel de Stripe). `full`: ya no queda nada por reembolsar. */
+  | { type: "refunded"; paymentId: string | null; paymentIntent: string; refundedCentavos: number; amountCentavos: number; full: boolean }
+  /** REQ-11425: Stripe canceló la intención de pago (retención liberada a mano o vencida a los 7 días). */
+  | { type: "released"; paymentId: string | null; paymentIntent: string; reason: string | null }
   | { type: "ignore" };
+
+const str = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
+const metaPaymentId = (o: Record<string, unknown>) => str((o.metadata as Record<string, unknown> | undefined)?.payment_id);
+
+// REQ-11425 (REQ-10613): reembolsos y liberaciones. Se reconocen por el payment_id de la metadata o, si el cargo no la
+// trae, por la intención de pago que el sitio guardó al cobrar o retener.
+function parseMoneyBack(type: string, o: Record<string, unknown>): PaymentEvent | null {
+  if (type === "charge.refunded") {
+    const paymentIntent = str(o.payment_intent);
+    if (!paymentIntent) return { type: "ignore" };
+    const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+    return { type: "refunded", paymentId: metaPaymentId(o), paymentIntent, refundedCentavos: num(o.amount_refunded), amountCentavos: num(o.amount), full: o.refunded === true };
+  }
+  if (type === "payment_intent.canceled") {
+    const paymentIntent = str(o.id);
+    if (o.object !== "payment_intent" || !paymentIntent) return { type: "ignore" };
+    return { type: "released", paymentId: metaPaymentId(o), paymentIntent, reason: str(o.cancellation_reason) };
+  }
+  return null;
+}
 
 // REQ-117
 export function parsePaymentEvent(event: unknown): PaymentEvent {
   const e = event as { type?: string; data?: { object?: Record<string, unknown> } } | null;
   const o = e?.data?.object;
   if (!e || !o) return { type: "ignore" };
+  const back = parseMoneyBack(String(e.type ?? ""), o); // REQ-11425
+  if (back) return back;
   const paymentId = (o.metadata as Record<string, unknown> | undefined)?.payment_id;
   const sessionId = o.id;
   if (typeof paymentId !== "string" || !paymentId || typeof sessionId !== "string") return { type: "ignore" };

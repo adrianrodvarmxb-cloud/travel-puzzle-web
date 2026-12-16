@@ -175,7 +175,9 @@ describe("contacto: WhatsApp, redes y asistente", () => {
     expect(full).toContain("https://instagram.com/travelpuzzle");
     expect(full).toContain("https://travelpuzzle.com.mx/asistente");
     const none = buildBookingConfirmationEmail({ ...data, contact: { socials: [] } }).html;
-    expect(none).not.toContain("wa.me");
+    // REQ-11191: el bloque «Para tu reserva» siempre trae el WhatsApp de Travel Puzzle (constante del sitio); fuera de él, sin botón.
+    expect(none).toContain('data-contactos="reserva"');
+    expect(none.replace(/<div data-contactos[\s\S]*?<\/div>/g, "")).not.toContain("wa.me");
     expect(none).not.toMatch(/asistente/i);
   });
 });
@@ -295,20 +297,20 @@ describe("REQ-800 los 9 campos de A2 aunque falte el dato", () => {
   it("REQ-800: con proveedor, duración, idioma, fecha y punto de encuentro vacíos, las 9 filas siguen en HTML y texto", () => {
     for (const variant of ["confirmation", "reminder48", "dayOf"] as const) {
       const { html, text } = buildBookingConfirmationEmail({ ...sinDatos, variant });
-      for (const label of ["Número de reserva", "Tour", "Organiza", "Fecha y hora", "Duración", "Idioma del tour", "Personas", "Punto de encuentro"]) {
+      for (const label of ["Número de reserva", "Tour", "Servicio operado en destino por" /* REQ-11133 */, "Fecha y hora", "Duración", "Idioma del tour", "Personas", "Punto de encuentro"]) {
         expect(text, `${variant}: texto sin «${label}»`).toContain(`${label}:`);
         expect(html, `${variant}: HTML sin «${label}»`).toContain(label);
       }
       expect(text).toContain("Ver, cambiar o cancelar mi reserva: https://travelpuzzle.com.mx/reserva/abc");
       expect(text).toMatch(/Duración: Por confirmar/);
-      expect(text).toMatch(/Organiza: Un guía local/);
+      expect(text).toMatch(/Servicio operado en destino por: Un guía local/); // REQ-11133
     }
   });
   it("REQ-800: en inglés también", () => {
     const { text } = buildBookingConfirmationEmail({ ...sinDatos, lang: "en" });
-    for (const label of ["Booking number", "Tour", "Organized by", "Date and time", "Duration", "Tour language", "People", "Meeting point"]) expect(text).toContain(`${label}:`);
+    for (const label of ["Booking number", "Tour", "Service operated locally by" /* REQ-11133 */, "Date and time", "Duration", "Tour language", "People", "Meeting point"]) expect(text).toContain(`${label}:`);
     expect(text).toContain("Duration: To be confirmed");
-    expect(text).toContain("Organized by: A local guide");
+    expect(text).toContain("Service operated locally by: A local guide"); // REQ-11133
   });
 });
 
@@ -316,7 +318,7 @@ describe("REQ-800 los 9 campos de A2 aunque falte el dato", () => {
 describe("REQ-801 el correo no nombra a FREETOUR como proveedor", () => {
   it.each(["FREETOUR.com", "Freetour Lima", "free tour .com"])("REQ-801: proveedor «%s» → «Un guía local»", (provider) => {
     const { html, text, subject } = buildBookingConfirmationEmail({ ...data, provider });
-    expect(text).toContain("Organiza: Un guía local");
+    expect(text).toContain("Servicio operado en destino por: Un guía local"); // REQ-11133
     expect(`${subject}\n${text}`).not.toMatch(/freetour|free tour \.com/i);
     expect(html).not.toMatch(/>[^<]*(freetour|free tour \.com)[^<]*</i);
   });

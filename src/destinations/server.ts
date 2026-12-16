@@ -23,16 +23,16 @@ import { isDestinationTree } from "./lib/tree-shape";
 export const primeraPiezaOn = () => isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED);
 export const siteUrl = () => process.env.SITE_URL || SITE_URL_DEFAULT;
 
-/** Árbol de destinos de la petición. Caché de 30 min (REQ-11412; el sync escribe una vez al día). */
+/** Árbol de destinos de la petición. Caché de 3 h (REQ-11454, antes 30 min por REQ-11412; el sync escribe una vez al día). */
 export function getDestinations(): Promise<CountryNode[]> {
   const vis = visibilityFromEnv(process.env as Record<string, string | undefined>);
   const taxonomy = taxonomyPublishEnabled(process.env as Record<string, string | undefined>);
-  // REQ-11445: sin entrar a la llave de la caché (encender la lectura no obliga a rearmar en frío; la copia vence en 30 min).
+  // REQ-11445: sin entrar a la llave de la caché (encender la lectura no obliga a rearmar en frío; la copia vence en 3 h).
   const storedVersion = taxonomy ? storedReadVersion(process.env as Record<string, string | undefined>) : undefined;
   const parts = { v: "10" /* REQ-1359 copia anterior al cambiar de versión; REQ-1349 URL canónica de viajes; REQ-1265 «Reino Unido»; REQ-1260 cat. 8, REQ-1264 GB; REQ-1250 Tour / Visita guiada / Caminata; REQ-520; REQ-532…545 formato y atributos recalculados; REQ-662 titleEn y nombres por idioma */, own: String(vis.own), transport: String(vis.transport), tax: String(taxonomy) };
   // REQ-1359 (INC-009): tras subir la versión, la primera petición sirve el árbol de la versión anterior (si tiene la
   // forma de hoy) y el nuevo se arma en segundo plano, en vez de esperar 11–18 s en frío.
-  const tree = cached(cacheKey("destinos", parts), POLICY.destinos /* REQ-11412 */, () =>
+  const tree = cached(cacheKey("destinos", parts), POLICY.destinos /* REQ-11412, REQ-11454 */, () =>
     withRetry(() => loadTree(destinationsRepo(getD1() as unknown as D1Read, { storedRead: !!storedVersion }), new Date(), vis, { taxonomy, storedVersion })),
     { previousKeys: previousVersionKeys("destinos", parts, 2), accept: isDestinationTree },
   );

@@ -213,6 +213,8 @@ export function proponerCierresV1(preguntas: readonly Pregunta[], respuesta: str
 const lista = (ps: Pregunta[]) => ps.map((p) => `- ${p.es.trim().replace(/\.$/, "")}`).join("\n");
 
 /**
+ * LEGACY (REQ-11421): sin uso mientras `LEGACY_AVISO_PROPUESTA_CIERRE = false` (entrante.ts); el aviso nuevo es `avisoRespuesta`
+ * (lib/aviso-respuesta.ts). Se conserva para poder volver a él (regla «no borrar código»).
  * REQ-10811: el aviso al PO (siempre en español: es para Adri), corto para WhatsApp. Lista lo que parece contestado y lo
  * que sigue abierto y recuerda que nadie las cierra solo (G3-A): se cierran en la ficha del proveedor.
  */

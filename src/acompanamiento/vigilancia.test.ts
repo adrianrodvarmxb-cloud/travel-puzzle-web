@@ -37,3 +37,20 @@ describe("REQ-11362: vigilancia diaria de reservas de Tangol (GetBookingDetails,
     expect(t.marks.size).toBe(0);
   });
 });
+
+describe("REQ-11419: la vigilancia consulta por el número OX y deja la base CANCELLED", () => {
+  it("REQ-11419: consulta con la confirmación OX (por folio Tangol responde «unknown») y marca OctoBooking CANCELLED", async () => {
+    const marcarCancelada = vi.fn(async () => true);
+    const t = deps({ status: "canceled", travelDate: null }, { marcarCancelada });
+    await runVigilanciaTangol(t.d);
+    expect(t.d.details).toHaveBeenCalledWith("SOL-1", "OX2528");
+    expect(marcarCancelada).toHaveBeenCalledWith(expect.objectContaining({ ref: "SOL-1" }));
+  });
+  it("REQ-11419: un cambio de fecha no marca la base; si marcar falla, el aviso ya salió y no cuenta como falla", async () => {
+    const marcarCancelada = vi.fn(async () => true);
+    await runVigilanciaTangol(deps({ status: "confirmed", travelDate: "2026-12-21" }, { marcarCancelada }).d);
+    expect(marcarCancelada).not.toHaveBeenCalled();
+    const roto = deps({ status: "canceled", travelDate: null }, { marcarCancelada: vi.fn(async () => { throw new Error("D1"); }) });
+    expect(await runVigilanciaTangol(roto.d)).toEqual({ checked: 1, changed: 1, failed: 0 });
+  });
+});

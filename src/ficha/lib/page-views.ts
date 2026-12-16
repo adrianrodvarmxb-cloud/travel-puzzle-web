@@ -31,7 +31,7 @@ import type { FxTable } from "./local-price";
 import type { FichaModel } from "./model";
 import { panelPlan, type PanelFlags, type PanelPlan } from "./panel-plan";
 import { cobroStripeDe, panelView, type PanelView } from "./panel-view";
-import { includesView, meetingView, optionCards, optionsHeading, practicalText, type IncludesView, type MeetingView, type OptionCard } from "./practical-view";
+import { endPointView, includesView, meetingView, optionCards, optionsHeading, pickupLine, practicalText, type EndPointView, type IncludesView, type MeetingView, type OptionCard } from "./practical-view";
 import { addonCards, type AddonCard } from "./addons";
 import type { FichaPrefill } from "./prefill";
 import { taxonomyChips, type TaxonomyChip } from "./taxonomy-view";
@@ -89,7 +89,7 @@ export interface FichaViews {
   descripcion?: { html: string | null; heading: string };
   itinerario?: { days: ItineraryDayView[]; heading: string };
   incluye?: { view: IncludesView; headings: { incluye: string; noIncluye: string } };
-  "punto-de-encuentro"?: { view: MeetingView | null; text: { heading: string; directions: string; zone: string; zoneNote: string } };
+  "punto-de-encuentro"?: { view: MeetingView | null; /** REQ-10908 */ pickup?: string | null; /** REQ-10901 */ end?: EndPointView | null; text: { heading: string; directions: string; zone: string; zoneNote: string } };
   opciones?: { cards: OptionCard[]; heading: string; addons?: AddonCard[] };
   "antes-de-ir"?: { view: BeforeYouGoView | null; text: { heading: string; bring: string; requirements: string } };
   condiciones?: { view: ConditionsView; text: { heading: string; cancellation: string } };
@@ -150,6 +150,8 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
     incluye: { view: includesView(f.includes, f.excludes), headings: { incluye: practicalText("incluye", lang), noIncluye: practicalText("noIncluye", lang) } },
     "punto-de-encuentro": {
       view: meetingView(f.meeting, f.meetingText ?? null), // REQ-11071 (pedido de ficha C3)
+      pickup: pickupLine(f.hotelPickup, lang), // REQ-10908
+      end: endPointView(f.endPoint, f.meeting.title, lang), // REQ-10901
       text: { heading: practicalText("puntoDeEncuentro", lang), directions: practicalText("comoLlegar", lang), zone: practicalText("zona", lang), zoneNote: practicalText("zonaNota", lang) },
     },
     opciones: {

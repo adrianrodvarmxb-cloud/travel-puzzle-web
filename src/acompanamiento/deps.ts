@@ -15,12 +15,17 @@ import { detalleDeFicha, type DetalleTour } from "./lib/detalle";
 import { zonaDeDestino } from "./lib/zona";
 import { RECORDATORIOS_VIAJE_ON, type ContextoViaje, type TripEmailDeps, type ViajeCandidato } from "./viajes-correos";
 import type { VigilanciaDeps } from "./vigilancia";
+import { avisoMilaPostcompra } from "./aviso-mila";
 import type { AlternativasDeps } from "./alternativas";
+import { PROVEEDOR_TANGOL, type EstadoOperador } from "./lib/candado-operador";
+import { estadoOperadorCon } from "./estado-operador";
+import { consultarEstadoTangol } from "@/tangol/consulta-estado";
+import { conWhatsAppPO } from "@/notifications/whatsapp-po";
 
 type Env = Record<string, string | undefined>;
 
 interface D1Exec {
-  prepare(sql: string): { bind(...v: unknown[]): { all<T = Record<string, unknown>>(): Promise<{ results?: T[] }> } };
+  prepare(sql: string): { bind(...v: unknown[]): { all<T = Record<string, unknown>>(): Promise<{ results?: T[] }>; run(): Promise<unknown> } };
 }
 const d1 = () => getD1() as unknown as D1Exec;
 
@@ -46,14 +51,14 @@ function marcas() {
   };
 }
 
-type Reserva = { requestId: string; provider: string; status: string; supplierReference: string | null };
+type Reserva = { requestId: string; provider: string; status: string; supplierReference: string | null; uuid: string };
 
 async function reservasDe(requestIds: string[]): Promise<Map<string, Reserva>> {
   const out = new Map<string, Reserva>();
   if (!requestIds.length) return out;
   const marks = requestIds.map(() => "?").join(", ");
   const r = await d1()
-    .prepare(`SELECT "requestId", "provider", "status", "supplierReference" FROM "OctoBooking" WHERE "requestId" IN (${marks}) ORDER BY "createdAt" ASC`)
+    .prepare(`SELECT "requestId", "provider", "status", "supplierReference", "uuid" FROM "OctoBooking" WHERE "requestId" IN (${marks}) ORDER BY "createdAt" ASC`)
     .bind(...requestIds)
     .all<Reserva>();
   for (const x of r.results ?? []) out.set(x.requestId, x); // la última gana
@@ -89,17 +94,59 @@ export async function contextoDeSolicitud(tripId: string, optionId: string | nul
   }
 }
 
+/**
+ * REQ-11418 · REQ-11419: OctoBooking CONFIRMED → CANCELLED cuando el operador ya la canceló (mismo cambio de estado que la
+ * cancelación del sitio, REQ-11343). No toca la solicitud ni el dinero. true si cambió.
+ */
+// REQ-11418
+async function marcarOctoCancelada(uuid: string | undefined, provider: string): Promise<boolean> {
+  if (!uuid) return false;
+  const res = await d1()
+    .prepare(`UPDATE "OctoBooking" SET "status" = 'CANCELLED', "updatedAt" = CURRENT_TIMESTAMP WHERE "uuid" = ? AND "provider" = ? AND "status" = 'CONFIRMED'`)
+    .bind(uuid, provider)
+    .run();
+  return Number((res as { meta?: { changes?: number } })?.meta?.changes ?? 0) > 0;
+}
+
+/** Aviso interno al PO: correo al equipo y WhatsApp al PO (REQ-11342). */
+function avisoPO(e: Env) {
+  const send = mailer(e);
+  return conWhatsAppPO((x: { subject: string; text: string }) =>
+    send({ to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx", subject: x.subject, text: x.text, html: `<pre style="font-family:inherit;white-space:pre-wrap">${x.text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>` }), e);
+}
+
+/**
+ * REQ-11418: estado en vivo con el operador. Tangol: GetBookingDetails con el número OX (solo lectura; por folio Tangol
+ * responde «unknown»). Big Bus: GET /bookings/{uuid} de OCTO. Sin cliente configurado → «unknown» (el recordatorio sale).
+ */
+// REQ-11418
+async function estadoOperadorFromEnv(e: Env): Promise<(v: ViajeCandidato) => Promise<EstadoOperador>> {
+  const [{ tangolConfig }, { createTangolApi }] = await Promise.all([import("@/tangol/lib/config"), import("@/tangol/api")]);
+  const tc = tangolConfig(e);
+  const tangol = tc ? createTangolApi({ config: tc, fetch }) : null;
+  // REQ-11453 (INC-036, reincidencia): OX solo primero; la lógica vive en `estadoOperadorCon` (con pruebas).
+  return estadoOperadorCon({
+    tangol,
+    octo: async () => (await import("@/octo/deps")).octoApiFromEnv(),
+  });
+}
+
 const REQ_SELECT = {
-  id: true, ref: true, tripId: true, tripTitle: true, optionId: true, optionName: true, date: true, endDate: true, time: true, hotel: true,
-  firstName: true, lastName: true, email: true, language: true, consent: true,
+  id: true, status: true, ref: true, tripId: true, tripTitle: true, optionId: true, optionName: true, date: true, endDate: true, time: true, hotel: true,
+  firstName: true, lastName: true, email: true, language: true, consent: true, phone: true, // REQ-11416
 } as const;
 
-// REQ-11356 REQ-11359
+// REQ-11356 REQ-11359 REQ-11418
 export function tripEmailDepsFromEnv(e: Env = process.env as Env): TripEmailDeps {
   const prisma = getPrisma();
   const m = marcas();
   const optionOf = new Map<string, string | null>();
+  let estado: Promise<(v: ViajeCandidato) => Promise<EstadoOperador>> | null = null;
   return {
+    estadoOperador: async (v) => (await (estado ??= estadoOperadorFromEnv(e)))(v),
+    marcarCancelada: (v) => marcarOctoCancelada(v.reserva?.uuid, v.reserva?.provider ?? ""),
+    avisarPO: avisoPO(e),
+    adminUrl: `${site(e)}/admin/solicitudes`,
     now: new Date(),
     remindersEnabled: RECORDATORIOS_VIAJE_ON && isBookingsEnabled(e.EMAILS_ENABLED),
     reviewsEnabled: isBookingsEnabled(e.EMAILS_ENABLED) && isBookingsEnabled(e.REVIEW_EMAILS_ENABLED),
@@ -125,8 +172,8 @@ export function tripEmailDepsFromEnv(e: Env = process.env as Env): TripEmailDeps
         const b = res.get(r.id);
         return {
           id: r.id, ref: r.ref, tripId: r.tripId, tripTitle: r.tripTitle, optionName: r.optionName, date: r.date, endDate: r.endDate, time: r.time, hotel: r.hotel,
-          firstName: r.firstName, lastName: r.lastName, email: r.email, language: r.language, consent: r.consent,
-          reserva: b ? { provider: b.provider, status: b.status, supplierReference: b.supplierReference } : null,
+          firstName: r.firstName, lastName: r.lastName, email: r.email, language: r.language, consent: r.consent, status: r.status, phone: r.phone,
+          reserva: b ? { provider: b.provider, status: b.status, supplierReference: b.supplierReference, uuid: b.uuid } : null,
         };
       });
     },
@@ -134,6 +181,7 @@ export function tripEmailDepsFromEnv(e: Env = process.env as Env): TripEmailDeps
     sentKinds: m.sentKinds,
     markSent: m.markSent,
     send: mailer(e),
+    ...(avisoMilaPostcompra(e) ? { avisarMila: avisoMilaPostcompra(e)! } : {}), // REQ-11416 (apagado en código)
   };
 }
 
@@ -153,19 +201,22 @@ export async function vigilanciaDepsFromEnv(e: Env = process.env as Env): Promis
     ...(e.WHATSAPP_NUMBER ? { whatsapp: e.WHATSAPP_NUMBER } : {}),
     async listConfirmadas() {
       const r = await d1()
-        .prepare(`SELECT "requestId", "supplierReference" FROM "OctoBooking" WHERE "provider" = 'tangol' AND "status" = 'CONFIRMED' ORDER BY "createdAt" DESC LIMIT 200`)
+        .prepare(`SELECT "requestId", "supplierReference", "uuid" FROM "OctoBooking" WHERE "provider" = 'tangol' AND "status" = 'CONFIRMED' ORDER BY "createdAt" DESC LIMIT 200`)
         .bind()
-        .all<{ requestId: string; supplierReference: string | null }>();
+        .all<{ requestId: string; supplierReference: string | null; uuid: string }>();
       const filas = r.results ?? [];
       if (!filas.length) return [];
       const reqs = await prisma.tripRequest.findMany({ where: { id: { in: filas.map((x) => x.requestId) }, status: "paid" }, select: { id: true, ref: true, date: true, tripTitle: true, firstName: true, email: true, language: true } });
-      const conf = new Map(filas.map((x) => [x.requestId, x.supplierReference]));
-      return reqs.map((q) => ({ ref: q.ref, fecha: q.date, confirmacion: conf.get(q.id) ?? null, tourTitle: q.tripTitle, firstName: q.firstName, email: q.email, language: q.language }));
+      const fila = new Map(filas.map((x) => [x.requestId, x]));
+      return reqs.map((q) => ({ ref: q.ref, fecha: q.date, confirmacion: fila.get(q.id)?.supplierReference ?? null, uuid: fila.get(q.id)?.uuid, tourTitle: q.tripTitle, firstName: q.firstName, email: q.email, language: q.language }));
     },
-    details: async (ref) => {
-      const d = await api!.getBookingDetails({ bookingReference: ref });
+    // REQ-11419: con el número OX (por folio Tangol responde «unknown» a las reservas reales).
+    details: async (ref, confirmacion) => {
+      // REQ-11453: OX solo primero, luego OX + folio, luego folio (INC-036, reincidencia).
+      const d = await consultarEstadoTangol((q) => api!.getBookingDetails(q), { ref, ox: confirmacion ?? null });
       return { status: d.status, travelDate: d.travelDate };
     },
+    marcarCancelada: (r) => marcarOctoCancelada(r.uuid, PROVEEDOR_TANGOL),
     sentKinds: m.sentKinds,
     markSent: m.markSent,
     avisarPO: (x) => send({ to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx", subject: x.subject, text: x.text, html: `<pre style="font-family:inherit;white-space:pre-wrap">${x.text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>` }),
