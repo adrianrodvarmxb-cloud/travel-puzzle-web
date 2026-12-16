@@ -4,7 +4,7 @@
  * (INC-001) y el cliente solo pinta los textos.
  */
 import { FREE_TOUR_LABEL } from "./notice"; // REQ-11250
-import { finalMXN, formatMoney, toMXN, type FxRates } from "@/trips/lib/money";
+import { finalMXN, formatMoney, MOSTRAR_MONEDA_PROVEEDOR, providerCurrencyText, toMXN, type FxRates } from "@/trips/lib/money";
 
 export interface TourPriceLabel {
   /** El precio con el que se calculó (el cliente solo lo usa si coincide con el del tour). */
@@ -39,7 +39,7 @@ export function tourPriceLabel(price: number, currency: string, rates: FxRates |
   if (!cobraElProveedor(currency, o.providerId)) {
     // REQ-11211 (PO, opción A): se cobra con Stripe en pesos → el precio final en pesos, sin «aprox.» ni línea aparte.
     const fin = finalMXN(price, currency, rates);
-    return fin === null ? { amount: price, main: formatMoney(price, currency, fmt), approx: null, note: PAY_DAY[fmt] } : { amount: price, main: formatMoney(fin, "MXN", fmt), approx: null, note: "" };
+    return fin === null ? { amount: price, main: formatMoney(price, currency, fmt), approx: null, note: PAY_DAY[fmt] } : { amount: price, main: formatMoney(fin, "MXN", fmt), approx: MOSTRAR_MONEDA_PROVEEDOR ? providerCurrencyText(formatMoney(price, currency, fmt), fmt) : null, note: "" }; // PO 16 dic: + moneda del proveedor
   }
   const mxn = toMXN(price, currency, rates);
   const approx = mxn === null ? null : `${t.approx} ${formatMoney(mxn, "MXN", fmt)}`;

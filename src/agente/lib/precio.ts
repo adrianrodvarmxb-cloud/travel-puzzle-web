@@ -6,7 +6,7 @@
  *   pesos como aproximados, con el aviso de comisiones del banco.
  * Sin tipo de cambio, la moneda original. Puro; idioma fijo (INC-001).
  */
-import { finalMXN, formatMoney, toMXN, type FxRates } from "@/trips/lib/money";
+import { finalMXN, formatMoney, MOSTRAR_MONEDA_PROVEEDOR, providerCurrencyText, toMXN, type FxRates } from "@/trips/lib/money";
 import { cobraElProveedor } from "@/tours/lib/price-label";
 import type { FichaModel, FichaPrice } from "@/ficha/lib/model";
 
@@ -42,7 +42,10 @@ export function precioAgente(amount: number, currency: string, rates: FxRates | 
     return PROVEEDOR_REFERENTE[fmt](sinCodigo(original), mxn === null ? null : sinCodigo(formatMoney(mxn, "MXN", fmt)), cur as "EUR" | "USD"); // REQ-11239
   }
   const fin = finalMXN(amount, cur as Cur, rates);
-  return fin === null ? `${original} ${t.per}` : `${formatMoney(fin, "MXN", fmt)} ${t.per}`;
+  if (fin === null) return `${original} ${t.per}`;
+  // PO, 16 dic 2026: los pesos finales y, al lado, la moneda del proveedor (con « · » para que la tarjeta de WhatsApp, que
+  // corta en « (», muestre las dos).
+  return `${formatMoney(fin, "MXN", fmt)} ${t.per}${MOSTRAR_MONEDA_PROVEEDOR ? ` · ${providerCurrencyText(original, fmt)}` : ""}`;
 }
 
 // REQ-11237 (PO, 11 dic 2026: «garantiza que sea como lo definimos y como lo hacen los referentes»): la ficha que ve Mila

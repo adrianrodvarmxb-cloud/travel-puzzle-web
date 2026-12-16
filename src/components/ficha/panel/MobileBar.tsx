@@ -13,7 +13,7 @@ export function MobileBar({ view }: { view: MobileBarView | null }) {
             <div className="mx-auto flex max-w-xl items-center justify-between gap-4">
                 {view.priceText ? (
                     <p data-barra-precio className="font-display min-w-0 truncate text-lg font-bold leading-tight text-white">
-                        {view.localUrl ? <LocalPrice text={view.priceText} localUrl={view.localUrl} /> : view.priceText}
+                        {view.localUrl ? <LocalPrice text={view.priceText} localUrl={view.localUrl} withNote /* PO 16 dic: + moneda del proveedor */ /> : view.priceText}
                     </p>
                 ) : <span />}
                 <a href={view.href} className="shrink-0 rounded-xl bg-[#C12909] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#A32207]">{view.cta}</a>

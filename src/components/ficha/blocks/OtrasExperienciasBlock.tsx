@@ -25,7 +25,7 @@ export function OtrasExperienciasBlock({ view }: { view: OtherExperiencesBlockVi
                                 <span className="block font-semibold">{c.title}</span>
                                 {c.priceText && (
                                     <span className="block text-sm text-white/70">
-                                        {c.localUrl ? <LocalPrice text={c.priceText} localUrl={c.localUrl} /> : c.priceText}
+                                        {c.localUrl ? <LocalPrice text={c.priceText} localUrl={c.localUrl} withNote /* PO 16 dic: + moneda del proveedor */ /> : c.priceText}
                                     </span>
                                 )}
                             </span>

@@ -32,7 +32,7 @@ export function OpcionesBlock({ cards, heading, addons = [] }: { cards: OptionCa
                         )}
                         {c.priceLabel && (
                             <p className="mt-2 font-data text-[#EAF54F]">
-                                {c.localUrl ? <LocalPrice text={c.priceLabel} localUrl={c.localUrl} /> : c.priceLabel}
+                                {c.localUrl ? <LocalPrice text={c.priceLabel} localUrl={c.localUrl} withNote /* PO 16 dic: + moneda del proveedor */ /> : c.priceLabel}
                             </p>
                         )}
                     </li>
@@ -51,7 +51,7 @@ export function OpcionesBlock({ cards, heading, addons = [] }: { cards: OptionCa
                                 <p className="mt-1 text-sm text-white/70">{[a.condition, a.seasonLabel, a.note].filter(Boolean).join(' · ')}</p>
                             )}
                             <p className={`mt-2 font-data ${a.quote ? 'text-white/80' : 'text-[#EAF54F]'}`}>
-                                {a.localUrl ? <LocalPrice text={a.priceLabel} localUrl={a.localUrl} /> : a.priceLabel}
+                                {a.localUrl ? <LocalPrice text={a.priceLabel} localUrl={a.localUrl} withNote /* PO 16 dic */ /> : a.priceLabel}
                             </p>
                         </li>
                     ))}

@@ -11,7 +11,7 @@
  * - Sin `Intl` (INC-001): formato propio. Puro.
  */
 import type { FichaLang, FichaPrice } from "./model";
-import { FX_CUSHION_PCT_DEFAULT } from "@/trips/lib/money";
+import { FX_CUSHION_PCT_DEFAULT, MOSTRAR_MONEDA_PROVEEDOR, providerCurrencyText } from "@/trips/lib/money";
 
 export interface FxTable { base: string; date: string; rates: Record<string, number> }
 
@@ -89,10 +89,14 @@ export function localPrice(price: FichaPrice, ctx: { visitorCountry: string | nu
     const charge = { amount: fin, currency: "MXN" };
     const mxnText = `${formatAmount(fin, "MXN", ctx.lang)} ${c.per[price.per]}`;
     const other = target && target !== "MXN" ? convert(fin, "MXN", target, ctx.fx) : null;
+    // PO, 16 dic 2026: además de los pesos, el precio en la moneda que cobra el proveedor (va primero en la nota).
+    const prov = MOSTRAR_MONEDA_PROVEEDOR ? providerCurrencyText(formatAmount(price.amount, price.currency, ctx.lang), ctx.lang) : null;
     if (target && other !== null) {
-      return { shown: { amount: other, currency: target, approx: true }, charge, text: `${formatAmount(other, target, ctx.lang)} ${c.per[price.per]}`, note: c.fxNote(formatAmount(fin, "MXN", ctx.lang), target) };
+      const fx = c.fxNote(formatAmount(fin, "MXN", ctx.lang), target);
+      return { shown: { amount: other, currency: target, approx: true }, charge, text: `${formatAmount(other, target, ctx.lang)} ${c.per[price.per]}`, note: prov ? `${prov}. ${fx}` : fx };
     }
-    return { shown: { amount: fin, currency: "MXN", approx: false }, charge, text: mxnText, note: c.final ?? COPY.es.final };
+    const fin_ = c.final ?? COPY.es.final ?? "";
+    return { shown: { amount: fin, currency: "MXN", approx: false }, charge, text: mxnText, note: prov ? `${prov} · ${fin_}` : fin_ };
   }
   const charge = { amount: price.amount, currency: price.currency };
   // REQ-10874 / REQ-10767: la moneda del visitante; si no hay tasa para ella, USD; si tampoco, la del proveedor.
