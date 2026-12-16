@@ -35,6 +35,8 @@ export interface CuerpoAvisoMila {
   negocio: "travel-puzzle"; folio: string; estado: EstadoAviso; telefono: string; idioma: "es" | "en"; nombre?: string; viaje: string;
   slug?: string; fecha?: string; hora?: string; personas?: number; destino?: string; plazoHoras?: number; confirmacion?: string;
   puntoEncuentro?: string; cobrado?: boolean; liberada?: boolean;
+  /** REQ-11415 (zoefel-mila REQ-100 v2): foto del viaje (https) y ruta del botón en el sitio; los agrega enviarAvisoMila. */
+  foto?: string; enlace?: string;
 }
 
 // Mismos formatos que el esquema de Mila (src/catalogo/schemas/avisoReserva.schema.js).
