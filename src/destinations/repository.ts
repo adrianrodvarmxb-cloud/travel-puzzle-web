@@ -4,6 +4,7 @@
  * aplicadas en producción; hoy los slugs están vacíos, así que todo devuelve listas vacías sin fallar.
  */
 import type { CityRow, CountryRow, TourRow, TripRow } from "./lib/catalog";
+import { STORED_JOIN, STORED_SELECT, storedFromRow } from "@/taxonomy/lib/stored";
 import { ISO2_SQL } from "./lib/ids";
 import { placeStatus, type TourStatus } from "./lib/routes";
 import { scrubName } from "@/tours/lib/provider-text";
@@ -81,7 +82,7 @@ function placeRow(r: Record<string, unknown> | undefined, cityName: (tr: unknown
 }
 
 // REQ-088 REQ-092
-export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknown) => string; tripImage: (key: string) => string; tripPrice: (n: number | null, currency: string) => string | null }): DestinationsRepo {
+export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknown) => string; tripImage: (key: string) => string; tripPrice: (n: number | null, currency: string) => string | null; /** REQ-11445 */ storedRead?: boolean }): DestinationsRepo {
   const all = async (sql: string, ...params: unknown[]) => (await db.prepare(sql).bind(...params).all()).results;
   return {
     async countries() {
@@ -95,8 +96,8 @@ export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknow
       const rows = await all(
         `SELECT t."id", t."externalId", t."slug", t."cityId", t."countryId", ${TITLE} AS "title", t."providerTitle", t."priceValue", t."priceCurrency",
          t."rating", t."reviewsNumber", t."titleImageURL", t."duration", t."syncStatus", t."isActive", t."updatedAt",
-         t."categoryId", t."durationMinutes", t."providerId", en."title" AS "titleEn"
-         FROM "Tour" t JOIN "City" c ON c."id" = t."cityId" ${JOIN_TITLES} WHERE ${LISTED()} AND c."slug" IS NOT NULL`
+         t."categoryId", t."durationMinutes", t."providerId", en."title" AS "titleEn"${opts.storedRead ? `, ${STORED_SELECT}` : ""}
+         FROM "Tour" t JOIN "City" c ON c."id" = t."cityId" ${JOIN_TITLES}${opts.storedRead ? ` ${STORED_JOIN("t")}` : ""} WHERE ${LISTED()} AND c."slug" IS NOT NULL` // REQ-11445
       );
       return rows.map((r) => ({
         id: String(r.id), externalId: Number(r.externalId), slug: (r.slug as string | null) ?? null, cityId: Number(r.cityId), countryId: Number(r.countryId),
@@ -108,6 +109,7 @@ export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknow
         durationMinutes: r.durationMinutes === null || r.durationMinutes === undefined ? null : Number(r.durationMinutes),
         titleEn: r.titleEn ? scrubName(String(r.titleEn)) || null : null, // REQ-662 REQ-1245
         providerId: (r.providerId as string | null) ?? null, // REQ-831
+        ...(opts.storedRead ? { stored: storedFromRow(r) } : {}), // REQ-11445
       }));
     },
     async trips() {
