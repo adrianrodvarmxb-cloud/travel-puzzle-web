@@ -15,11 +15,11 @@ jobs:
           S: ${{ secrets.MILA_AVISOS_SECRET }}
         run: |
           URL=https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos/reserva
-          F=SOL-20261216-PRB1
+          F=SOL-20261216-PRB3
           envia () { echo "== $1"; curl -sS -X POST "$URL" -H "authorization: Bearer $S" -H "content-type: application/json" -d "$2"; echo; }
           envia recibida   '{"negocio":"travel-puzzle","folio":"'$F'","estado":"recibida","telefono":"5216184486729","viaje":"Tour de prueba (no es una reserva real)","fecha":"2026-12-20","personas":2,"plazoHoras":24}'
           envia confirmada '{"negocio":"travel-puzzle","folio":"'$F'","estado":"confirmada","telefono":"5216184486729","viaje":"Tour de prueba (no es una reserva real)","fecha":"2026-12-20","personas":2,"confirmacion":"PRUEBA-1","puntoEncuentro":"Zócalo, frente a la Catedral","cobrado":true}'
           envia recordatorio '{"negocio":"travel-puzzle","folio":"'$F'","estado":"recordatorio","telefono":"5216184486729","viaje":"Tour de prueba (no es una reserva real)","fecha":"2026-12-20","hora":"10:00","puntoEncuentro":"Zócalo, frente a la Catedral"}'
           envia dia_tour   '{"negocio":"travel-puzzle","folio":"'$F'","estado":"dia_tour","telefono":"5216184486729","viaje":"Tour de prueba (no es una reserva real)","fecha":"2026-12-20","hora":"10:00","puntoEncuentro":"Zócalo, frente a la Catedral"}'
           envia resena     '{"negocio":"travel-puzzle","folio":"'$F'","estado":"resena","telefono":"5216184486729","viaje":"Tour de prueba (no es una reserva real)","fecha":"2026-12-20"}'
-          envia ajeno-no-debe-llegar '{"negocio":"travel-puzzle","folio":"SOL-20261216-PRB2","estado":"recibida","telefono":"5215500000000","viaje":"Tour de prueba","plazoHoras":24}'
+          envia ajeno-no-debe-llegar '{"negocio":"travel-puzzle","folio":"SOL-20261216-PRB4","estado":"recibida","telefono":"5215500000000","viaje":"Tour de prueba","plazoHoras":24}'
