@@ -46,8 +46,57 @@ const DE: Copy = { ...EN, halfDay: "Halber Tag", showMore: "Weitere Erlebnisse a
 const FR: Copy = { ...EN, halfDay: "Demi-journée", showMore: "Voir plus d'expériences", audioGuide: "Audioguide en", from: DESDE.fr, perPerson: "par personne", days: (n) => `${n} ${n === 1 ? "jour" : "jours"}`, recommended: "Recommandé par Travel Puzzle", highlights: "Points forts", description: "Description", itinerary: "Itinéraire", day: "Jour", includes: "Inclus", excludes: "Non inclus", important: "Informations importantes", bring: "À apporter", accessibility: "Accessibilité", visa: "Visa et exigences", meeting: "Point de rendez-vous", options: "Options et prix", adult: "Adulte", child: (a, b) => `Enfant (${a}–${b} ans)`, infant: "Bébé", group: "En groupe", private: "Privé", cancellation: "Annulation", policyFreeHours: (h) => `Annulation gratuite jusqu'à ${h} h avant`, policyFreeDays: (d) => `Annulation gratuite jusqu'à ${d} jours avant`, policyPartial: "Remboursement partiel selon le préavis", policyNone: "Non remboursable", policySee: "Voir la politique d'annulation", policyAccept: "la politique d'annulation de ce voyage", cta: "Devis sur WhatsApp", guarantees: "Garanties Travel Puzzle", g1: "Guide hispanophone", g2: "Conseillers expérimentés", g3: "Itinéraires sur mesure", g4: "Options de paiement", filterAll: "Tout", filterExp: "Activités", filterCircuit: "Circuits", kinds: { ...EN.kinds, transporte: "Transport" }, filterTransport: "Transport" };
 const IT: Copy = { ...EN, halfDay: "Mezza giornata", showMore: "Mostra altre esperienze", audioGuide: "Audioguida in", from: DESDE.it, perPerson: "a persona", days: (n) => `${n} ${n === 1 ? "giorno" : "giorni"}`, recommended: "Consigliato da Travel Puzzle", highlights: "Punti salienti", description: "Descrizione", itinerary: "Itinerario", day: "Giorno", includes: "Incluso", excludes: "Non incluso", important: "Informazioni importanti", bring: "Cosa portare", accessibility: "Accessibilità", visa: "Visto e requisiti", meeting: "Punto d'incontro", options: "Opzioni e prezzi", adult: "Adulto", child: (a, b) => `Bambino (${a}–${b} anni)`, infant: "Neonato", group: "In gruppo", private: "Privato", cancellation: "Cancellazione", policyFreeHours: (h) => `Cancellazione gratuita fino a ${h} h prima`, policyFreeDays: (d) => `Cancellazione gratuita fino a ${d} giorni prima`, policyPartial: "Rimborso parziale in base al preavviso", policyNone: "Non rimborsabile", policySee: "Vedi politica di cancellazione", policyAccept: "la politica di cancellazione di questo viaggio", cta: "Preventivo su WhatsApp", guarantees: "Garanzie Travel Puzzle", g1: "Guida in spagnolo", g2: "Consulenti esperti", g3: "Itinerari su misura", g4: "Opzioni di pagamento", filterAll: "Tutto", filterExp: "Attività", filterCircuit: "Tour", kinds: { ...EN.kinds, transporte: "Trasporto" }, filterTransport: "Trasporti" };
 
+/** REQ-11428: formulario de solicitud y página de gracias en pt/fr/it/de (antes salían en inglés). */
+const FORM_PT: Partial<Copy> = {
+  hotel: "Também com busca no hotel.", endPoint: "Termina em", extras: "Extras opcionais", cancelStandard: "Cancelamento grátis até 24 h antes.", cancelNone: "Não reembolsável.",
+  cancelTier: (d, p) => `Até ${d} dias antes: reembolso de ${p}%.`, languages: "Idiomas do guia", group_size: (a, b) => `Grupo de ${a ?? 1} a ${b ?? "∞"} pessoas`, flights: "Voos incluídos", noFlights: "Voos não incluídos",
+  ctaHelp: "Um consultor responde e monta sua reserva.", video: "Vídeo", seeMap: "Ver no mapa", filterTour: "Tours",
+  formTitle: "Solicitar orçamento", formTitleCustom: "Planeje sua viagem sob medida", date: "Data", time: "Horário", chooseDate: "Escolha uma data disponível", noTimes: "Sem disponibilidade nesse dia; escolha outra data.",
+  option: "Opção", adults: "Adultos", children: "Crianças", infants: "Bebês", childAge: (n) => `Idade da criança ${n}`, start: "Início", end: "Fim", serviceType: "Tipo de serviço",
+  firstName: "Nome", lastName: "Sobrenome", email: "E-mail", phone: "Celular (com código do país)", hotelName: "Nome do seu hotel (para a busca)", comments: "Comentários",
+  consentA: "Aceito os", terms: "Termos e Condições", consentB: "e o", privacy: "Aviso de Privacidade", send: "Enviar solicitação", sending: "Enviando…", estimate: "Estimativa", estimateNote: "Seu consultor confirma preço e disponibilidade.",
+  thanksBuild: "Monte sua viagem: adicione extras e complementos", thanksTitle: "Obrigado! Recebemos sua solicitação", thanksLead: "Continue no WhatsApp com seu número de referência: a Mila, nossa assistente virtual, dará seguimento por lá. Também enviamos um e-mail.", thanksFolio: "Sua referência", thanksWa: "Continuar no WhatsApp com a Mila", thanksBack: "Voltar à viagem", thanksMail: "Enviamos uma cópia para o seu e-mail.",
+  cardMissing: "Sua solicitação não foi enviada: falta o cartão. Revise seus dados e envie novamente; só fazemos uma retenção no cartão, não é uma cobrança.",
+};
+const FORM_FR: Partial<Copy> = {
+  hotel: "Prise en charge à l'hôtel également disponible.", endPoint: "Se termine à", extras: "Options supplémentaires", cancelStandard: "Annulation gratuite jusqu'à 24 h avant.", cancelNone: "Non remboursable.",
+  cancelTier: (d, p) => `Jusqu'à ${d} jours avant : remboursement de ${p} %.`, languages: "Langues du guide", group_size: (a, b) => `Groupe de ${a ?? 1} à ${b ?? "∞"} personnes`, flights: "Vols inclus", noFlights: "Vols non inclus",
+  ctaHelp: "Un conseiller vous répond et prépare votre réservation.", video: "Vidéo", seeMap: "Voir sur la carte", filterTour: "Visites",
+  formTitle: "Demander un devis", formTitleCustom: "Planifiez votre voyage sur mesure", date: "Date", time: "Heure", chooseDate: "Choisissez une date disponible", noTimes: "Pas de disponibilité ce jour-là ; choisissez une autre date.",
+  option: "Option", adults: "Adultes", children: "Enfants", infants: "Bébés", childAge: (n) => `Âge de l'enfant ${n}`, start: "Début", end: "Fin", serviceType: "Type de service",
+  firstName: "Prénom", lastName: "Nom", email: "E-mail", phone: "Portable (avec indicatif du pays)", hotelName: "Nom de votre hôtel (pour la prise en charge)", comments: "Commentaires",
+  consentA: "J'accepte les", terms: "Conditions générales", consentB: "et l'", privacy: "Avis de confidentialité", send: "Envoyer la demande", sending: "Envoi…", estimate: "Estimation", estimateNote: "Votre conseiller confirme le prix et la disponibilité.",
+  thanksBuild: "Composez votre voyage : ajoutez des options et des compléments", thanksTitle: "Merci ! Nous avons reçu votre demande", thanksLead: "Continuez sur WhatsApp avec votre référence : Mila, notre assistante virtuelle, assurera le suivi. Nous vous écrivons aussi par e-mail.", thanksFolio: "Votre référence", thanksWa: "Continuer sur WhatsApp avec Mila", thanksBack: "Retour au voyage", thanksMail: "Nous avons envoyé une copie à votre e-mail.",
+  cardMissing: "Votre demande n'a pas été envoyée : il manque votre carte. Vérifiez vos données et renvoyez-la ; nous faisons seulement une pré-autorisation sur votre carte, ce n'est pas un débit.",
+};
+const FORM_IT: Partial<Copy> = {
+  hotel: "Disponibile anche il ritiro in hotel.", endPoint: "Termina a", extras: "Extra facoltativi", cancelStandard: "Cancellazione gratuita fino a 24 h prima.", cancelNone: "Non rimborsabile.",
+  cancelTier: (d, p) => `Fino a ${d} giorni prima: rimborso del ${p}%.`, languages: "Lingue della guida", group_size: (a, b) => `Gruppo da ${a ?? 1} a ${b ?? "∞"} persone`, flights: "Voli inclusi", noFlights: "Voli non inclusi",
+  ctaHelp: "Un consulente ti risponde e prepara la tua prenotazione.", video: "Video", seeMap: "Vedi sulla mappa", filterTour: "Tour",
+  formTitle: "Richiedi un preventivo", formTitleCustom: "Pianifica il tuo viaggio su misura", date: "Data", time: "Orario", chooseDate: "Scegli una data disponibile", noTimes: "Nessuna disponibilità quel giorno; scegli un'altra data.",
+  option: "Opzione", adults: "Adulti", children: "Bambini", infants: "Neonati", childAge: (n) => `Età del bambino ${n}`, start: "Inizio", end: "Fine", serviceType: "Tipo di servizio",
+  firstName: "Nome", lastName: "Cognome", email: "E-mail", phone: "Cellulare (con prefisso internazionale)", hotelName: "Nome del tuo hotel (per il ritiro)", comments: "Commenti",
+  consentA: "Accetto i", terms: "Termini e Condizioni", consentB: "e l'", privacy: "Informativa sulla privacy", send: "Invia richiesta", sending: "Invio…", estimate: "Stima", estimateNote: "Il tuo consulente conferma prezzo e disponibilità.",
+  thanksBuild: "Componi il tuo viaggio: aggiungi extra e complementi", thanksTitle: "Grazie! Abbiamo ricevuto la tua richiesta", thanksLead: "Continua su WhatsApp con il tuo codice: Mila, la nostra assistente virtuale, ti seguirà lì. Ti scriviamo anche via e-mail.", thanksFolio: "Il tuo codice", thanksWa: "Continua su WhatsApp con Mila", thanksBack: "Torna al viaggio", thanksMail: "Ti abbiamo inviato una copia via e-mail.",
+  cardMissing: "La tua richiesta non è stata inviata: manca la carta. Controlla i tuoi dati e inviala di nuovo; facciamo solo una pre-autorizzazione sulla carta, non è un addebito.",
+};
+const FORM_DE: Partial<Copy> = {
+  hotel: "Abholung vom Hotel ebenfalls möglich.", endPoint: "Endet in", extras: "Optionale Extras", cancelStandard: "Kostenlose Stornierung bis 24 Std. vorher.", cancelNone: "Nicht erstattungsfähig.",
+  cancelTier: (d, p) => `Bis ${d} Tage vorher: ${p} % Erstattung.`, languages: "Sprachen des Guides", group_size: (a, b) => `Gruppe von ${a ?? 1} bis ${b ?? "∞"} Personen`, flights: "Flüge inklusive", noFlights: "Flüge nicht inklusive",
+  ctaHelp: "Ein Berater antwortet dir und stellt deine Buchung zusammen.", video: "Video", seeMap: "Auf der Karte ansehen", filterTour: "Touren",
+  formTitle: "Angebot anfragen", formTitleCustom: "Plane deine maßgeschneiderte Reise", date: "Datum", time: "Uhrzeit", chooseDate: "Wähle ein verfügbares Datum", noTimes: "An diesem Tag nicht verfügbar; wähle ein anderes Datum.",
+  option: "Option", adults: "Erwachsene", children: "Kinder", infants: "Kleinkinder", childAge: (n) => `Alter von Kind ${n}`, start: "Beginn", end: "Ende", serviceType: "Art der Leistung",
+  firstName: "Vorname", lastName: "Nachname", email: "E-Mail", phone: "Handy (mit Ländervorwahl)", hotelName: "Name deines Hotels (für die Abholung)", comments: "Kommentare",
+  consentA: "Ich akzeptiere die", terms: "AGB", consentB: "und den", privacy: "Datenschutzhinweis", send: "Anfrage senden", sending: "Wird gesendet…", estimate: "Schätzung", estimateNote: "Dein Berater bestätigt Preis und Verfügbarkeit.",
+  thanksBuild: "Stell deine Reise zusammen: füge Extras und Ergänzungen hinzu", thanksTitle: "Danke! Wir haben deine Anfrage erhalten", thanksLead: "Mach mit deiner Referenz auf WhatsApp weiter: Mila, unsere virtuelle Assistentin, kümmert sich dort darum. Wir schreiben dir auch per E-Mail.", thanksFolio: "Deine Referenz", thanksWa: "Auf WhatsApp mit Mila weitermachen", thanksBack: "Zurück zur Reise", thanksMail: "Wir haben dir eine Kopie per E-Mail geschickt.",
+  cardMissing: "Deine Anfrage wurde nicht gesendet: Die Karte fehlt. Prüfe deine Angaben und sende sie erneut; wir reservieren nur einen Betrag auf deiner Karte, das ist keine Abbuchung.",
+};
+const FORM_POR_IDIOMA: Record<string, Partial<Copy>> = { pt: FORM_PT, fr: FORM_FR, it: FORM_IT, de: FORM_DE };
+
 export function tripCopy(lang: string): Copy {
-  return ({ es: ES, en: EN, pt: PT, de: DE, fr: FR, it: IT } as Record<string, Copy>)[lang] ?? EN;
+  const base = ({ es: ES, en: EN, pt: PT, de: DE, fr: FR, it: IT } as Record<string, Copy>)[lang] ?? EN;
+  const form = FORM_POR_IDIOMA[lang]; // REQ-11428
+  return form ? { ...base, ...form } : base;
 }
 export type TripCopy = Copy;
 
