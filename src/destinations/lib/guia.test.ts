@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseGuide, guidePlain, guideProblems, overlayGuides, nextGuideCities, guideKey, guideSmokePaths, GUIDE_MIN_WORDS_REPO, GUIDES_PER_DAY, type GuideCtx } from "./guia";
+import { parseGuide, guidePlain, guideProblems, overlayGuides, nextGuideCities, reserveCityKeys, guideKey, guideSmokePaths, GUIDE_MIN_WORDS_REPO, GUIDES_PER_DAY, type GuideCtx } from "./guia";
 import { wordCount, cityMeetsRule } from "./indexing";
 import { sampleGuide, w } from "../fixtures/guias";
 
@@ -97,6 +97,16 @@ describe("guías propias de ciudad", () => {
     if (!r.ok) throw new Error(r.error);
     expect(nextGuideCities({ order, byExperiences: ["es/sevilla", "fr/paris", "gb/londres"], existing: [r.guide], n: 2 })).toEqual(["cn/pekin", "cn/shanghai"]);
     expect(nextGuideCities({ order: [], byExperiences: ["es/sevilla", "fr/paris", "gb/londres"], existing: [r.guide], n: 2 })).toEqual(["es/sevilla", "gb/londres"]);
+  });
+
+  it("REQ-11447: las ciudades que ya están en la reserva no se eligen para el día", () => {
+    const order = ["mx/playa-del-carmen", "uy/valentines", "ar/agrelo", "ar/esquel"];
+    expect(nextGuideCities({ order, byExperiences: [], existing: [], skip: ["uy/valentines", "ar/agrelo"], n: 2 })).toEqual(["mx/playa-del-carmen", "ar/esquel"]);
+    expect(nextGuideCities({ order, byExperiences: [], existing: [], n: 2 })).toEqual(["mx/playa-del-carmen", "uy/valentines"]);
+  });
+
+  it("REQ-11447: lee la ciudad del nombre de archivo de la reserva (fecha-pais-ciudad.json) e ignora lo demás", () => {
+    expect(reserveCityKeys(["2026-12-13-mx-playa-del-carmen.json", "2026-12-12-cl-coquimbo.json", "LEEME.md", "basura.json"])).toEqual(["mx/playa-del-carmen", "cl/coquimbo"]);
   });
 
   it("REQ-1231 + REQ-1236: el humo prueba las páginas de ciudad de las guías más recientes (hasta 5)", () => {

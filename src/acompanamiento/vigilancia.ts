@@ -18,6 +18,8 @@ export interface ReservaTangolVigilada extends ReservaVigilada {
   firstName: string;
   email: string;
   language: string;
+  /** uuid de la fila OctoBooking (para dejarla CANCELLED). */
+  uuid?: string;
 }
 
 export interface VigilanciaDeps {
@@ -28,7 +30,10 @@ export interface VigilanciaDeps {
   whatsapp?: string;
   /** Reservas de Tangol CONFIRMED (OctoBooking provider='tangol') con su solicitud. */
   listConfirmadas(): Promise<ReservaTangolVigilada[]>;
-  details(ref: string): Promise<DetalleRemoto>;
+  /** REQ-11419: con la confirmación OX; por folio SOL-… Tangol responde «unknown» a las reservas reales (REQ-11337). */
+  details(ref: string, confirmacion?: string | null): Promise<DetalleRemoto>;
+  /** REQ-11419: OctoBooking CONFIRMED → CANCELLED cuando Tangol la canceló (sin mover dinero). */
+  marcarCancelada?(r: ReservaTangolVigilada): Promise<boolean>;
   sentKinds(refs: string[]): Promise<Set<string>>;
   markSent(ref: string, kind: string): Promise<void>;
   avisarPO(m: { subject: string; text: string }): Promise<unknown>;
@@ -44,7 +49,7 @@ export async function runVigilanciaTangol(d: VigilanciaDeps) {
   for (const x of reservas) {
     r.checked++;
     try {
-      const c = cambioDeReserva(x, await d.details(x.ref));
+      const c = cambioDeReserva(x, await d.details(x.ref, x.confirmacion));
       if (!c || sent.has(`${x.ref}|${claveCambio(c)}`)) continue;
       await d.avisarPO(avisoCambioPO(x, c, d.adminUrl));
       if (VIGILANCIA_CORREO_CLIENTE_ON && x.email.includes("@")) {
@@ -52,6 +57,10 @@ export async function runVigilanciaTangol(d: VigilanciaDeps) {
       }
       await d.markSent(x.ref, claveCambio(c));
       r.changed++;
+      // REQ-11419: la base deja de decir CONFIRMED (así no salen recordatorios ni se vuelve a vigilar). Sin dinero.
+      if (c.tipo === "cancelada" && d.marcarCancelada) {
+        await d.marcarCancelada(x).catch((e: unknown) => console.error(`[vigilancia tangol] ${x.ref}: no se pudo marcar CANCELLED:`, (e as Error).message));
+      }
     } catch (e) {
       r.failed++;
       console.error(`[vigilancia tangol] ${x.ref}:`, (e as Error).message);

@@ -5,6 +5,10 @@ import type { Correo } from "@/proveedores/lib/correo";
 import { settleHold, type HeldPayment, type SettleDeps } from "@/payments/settle";
 import { dbDePrueba, sembrar } from "./prueba-db";
 import { createReservasRepo } from "./repo";
+
+// REQ-11438: estas pruebas revisan la mecánica del cobro automático; el proveedor de prueba se trata como si tuviera
+// convenio firmado, revisión del abogado y cuenta verificada. El candado real se prueba en src/proveedores/lib/publicacion.test.ts.
+const conConvenioDePrueba = () => true;
 import { solicitarReserva } from "./solicitar";
 import { procesarRespuestaCorreo, responderEnlace, type DepsResponder } from "./responder";
 import { barrerSolicitudes } from "./barrido";
@@ -26,7 +30,7 @@ async function montar(p: { cobroAuto?: boolean; mila?: Mila; telefono?: string; 
   if (p.cobroAuto) sql.prepare(`UPDATE "Proveedor" SET "cobroAuto"=1`).run();
   if (p.telefono !== undefined) sql.prepare(`UPDATE "TripRequest" SET "phone"=?`).run(p.telefono);
   else sql.prepare(`UPDATE "TripRequest" SET "phone"='+52 55 1234 5678'`).run();
-  const repo = createReservasRepo(db);
+  const repo = createReservasRepo(db, { candado: conConvenioDePrueba });
 
   const stripe: string[] = [];
   const correosCliente: { to: string; subject: string; text: string }[] = [];

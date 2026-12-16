@@ -78,12 +78,16 @@ describe("cancelTangolBooking", () => {
     const throws = vi.fn(async () => { throw new Error("timeout"); });
     const cleared = deps({ cancelBooking: throws, getBookingDetails: vi.fn(async () => ({ status: "canceled" }) as BookingDetailsResult) });
     expect(await cancelTangolBooking("TP-ABC", cleared)).toEqual({ ok: true, result: "canceled" });
-    expect(cleared.getBookingDetails).toHaveBeenCalledWith({ bookingReference: "TP-ABC", bookingConfirmation: "TG-1" }); // REQ-11343: también con el número de Tangol
+    // REQ-11343 → REQ-11453 (INC-036, reincidencia): con el número de Tangol SOLO primero (antes iba junto con el folio).
+    expect(cleared.getBookingDetails).toHaveBeenCalledTimes(1);
+    expect(cleared.getBookingDetails).toHaveBeenNthCalledWith(1, { bookingConfirmation: "TG-1" });
     expect(cleared.markCanceled).toHaveBeenCalledWith({ ref: "TP-ABC", totalCancelAmount: null, currency: null });
     const unclear = deps({ cancelBooking: throws });
     expect(await cancelTangolBooking("TP-ABC", unclear)).toEqual({ ok: false, code: "review" });
     expect(unclear.markCanceled).not.toHaveBeenCalled();
     expect(unclear.notifyTeam).toHaveBeenCalled();
+    // REQ-11453: sin estado claro reintenta con ambos y luego con el folio.
+    expect(vi.mocked(unclear.getBookingDetails).mock.calls.map((c) => c[0])).toEqual([{ bookingConfirmation: "TG-1" }, { bookingReference: "TP-ABC", bookingConfirmation: "TG-1" }, { bookingReference: "TP-ABC" }]);
   });
 
   it("REQ-10562: si falla guardar o avisar, el resultado de Tangol se respeta", async () => {
