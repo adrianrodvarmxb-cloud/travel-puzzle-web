@@ -6,7 +6,7 @@ import { esc, renderShell, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import type { DatoReserva } from "./config";
 import type { Emergencia } from "./voucher";
-import { contactosHtml, contactosTexto, contactosVoucher, filaOperador } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
+import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telOperadorDe } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 
 export const DIAS_RECORDATORIO = [30, 7, 2] as const;
 const DIA = 86_400_000;
@@ -66,7 +66,7 @@ export function correoRecordatorioViaje(d: DatosRecordatorio, logoUrl: string): 
   // REQ-11191: el teléfono de emergencias del operador va en «El día del tour», después de los contactos de Travel Puzzle.
   const contactos = contactosVoucher({
     lang: d.idioma, whatsapp: d.whatsapp, operador: d.operador, puntoEncuentro: d.punto ?? null,
-    telefonoOperador: d.emergencia ? { telefono: d.emergencia.telefono, whatsapp: null } : null,
+    telefonoOperador: telOperadorDe(d.emergencia),
   });
   const lista = [
     ...(d.datos.includes("pasaporte") ? [t.pasaporte] : []),

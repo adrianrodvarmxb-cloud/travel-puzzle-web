@@ -24,6 +24,9 @@ const ENTRADAS: Entrada[] = [
     // REQ-11303: la cl. 1.5 solo pide copia a Travel Puzzle; las copias a Zhou Fan y Beibei salen del método (sin fuente del proveedor).
     contactoReservas: "Zhou Fan", saludo: "Estimado Zhou Fan, estimada Beibei:", trato: "usted",
     copiasReservas: ["zhoufan@fantasticachina.com", "beibei@fantasticachina.com"],
+    // REQ-11191 REQ-11377: asistencia en destino para el voucher (cl. 2.4), correo de Zhou Fan del 16-12-2026; PO «Los dos».
+    emergencia: { telefono: "+86 131 6185 4154", oficina: "+86 10 5869 7082",
+      fuente: "Correo de Zhou Fan (zhoufan@fantasticachina.com) del 16 dic 2026 a Claudia (cl. 2.4): oficina 861058697082; solo emergencias 8613161854154" },
     fuente: { tipo: "correo_acordado", fecha: "2026-12-08", canal: "correo", correos: ["operacion03@fantasticachina.com"], sinFuente: ["copiasReservas"],
       referencia: "Word del acuerdo modificado por Fantástica China («…v5-RNT-111control-de-cambios MODIFICADO 4DEC.docx») que Zhou Fan (zhoufan@fantasticachina.com) mandó el 8 dic 2026 pidiendo firmar esa versión: contacto de reservas operacion03@, cl. 1.5 (solo correo), 3.4, 3.5, 4.1 y 7.2; tarifario Tour Regular 2027-2028 p. 119-122" },
     terminos: { cancelacion: "Tour Regular: 10 % de 45 a 30 días antes de la llegada; 20 % de 29 a 17; 30 % de 16 a 11; 50 % de 10 a 3; 100 % en las 48 h previas o no show. Gran Lujo: caso por caso, por escrito en la confirmación.",
@@ -104,7 +107,7 @@ export const CONFIG_RESERVA_INICIAL: ConfigReserva[] = ENTRADAS.map((e) =>
 
 // REQ-11377: el contacto de emergencias 24 h del operador (solo el que consta en su expediente); null si no hay.
 // Exotic (l.18: «número en las Condiciones generales»), Inca World (l.19: «en la firma de César»), Destino Colombia (l.26:
-// el móvil del ejecutivo viene en cada confirmación; los de operación son de uso interno), Fantástica China (pendiente) y
+// el móvil del ejecutivo viene en cada confirmación; los de operación son de uso interno) y
 // Turismo Asiático (l.36: «sin número publicado»): el expediente no trae el número → vacío, nunca inventado.
 export const emergenciaDe = (proveedorId: string) => CONFIG_RESERVA_INICIAL.find((c) => c.proveedorId === proveedorId)?.emergencia ?? null;
 
