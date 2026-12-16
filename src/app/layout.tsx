@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/destinations/JsonLd";
 import { siteOrganizationLd } from "@/seo/lib/listing-ld";
+import { siteEntityGraph } from "@/seo/lib/entidad";
 import { contactFromEnv } from "@/booking/tour-summary";
 import localFont from "next/font/local";
 import { SessionProvider } from "next-auth/react";
@@ -9,6 +10,7 @@ import { AppProviders } from "@/components/providers/AppProviders";
 // REQ-10869: el servidor elige el diccionario; el navegador solo recibe el del idioma de la URL.
 import { translations } from "@/lib/translations";
 import { SITE_META, OG_IMAGES } from "@/seo/lib/meta";
+import { TITLE_TEMPLATE } from "@/seo/lib/titles";
 import { AffiliateDrive } from "@/components/affiliates/AffiliateDrive";
 import { driveConfig } from "@/affiliates/lib/drive";
 import { FeatureFlagsProvider } from "@/components/providers/FeatureFlags";
@@ -25,6 +27,7 @@ import { localeUrlsEnabled } from "@/i18n/lib/flags";
 import { htmlLang } from "@/i18n/lib/locales";
 import { routeLanguageState } from "@/i18n/server";
 import { CookiesBanner } from "@/components/legal/CookiesBanner";
+import { Analitica } from "@/components/analitica/Analitica";
 import { isCookiesPolicyEnabled } from "@/legal/lib/cookies";
 import { SectionBoundary } from "@/components/common/SectionBoundary";
 
@@ -56,7 +59,9 @@ const geistMono = localFont({
 const poppins = localFont({
   variable: "--font-poppins-nf",
   src: [
-    { path: "./fonts/poppins/poppins-latin-300-normal.woff2", weight: "300", style: "normal" },
+    // REQ-11308: el peso 300 no lo usa ningún estilo del sitio y se precargaba (8 KB) junto a la foto LCP.
+    // Oculto de forma reversible (next/font exige literales): para volver, descomentar la línea de abajo.
+    // { path: "./fonts/poppins/poppins-latin-300-normal.woff2", weight: "300", style: "normal" },
     { path: "./fonts/poppins/poppins-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "./fonts/poppins/poppins-latin-500-normal.woff2", weight: "500", style: "normal" },
     { path: "./fonts/poppins/poppins-latin-600-normal.woff2", weight: "600", style: "normal" },
@@ -90,7 +95,7 @@ const jetbrainsMono = localFont({
 // Vista previa al compartir (WhatsApp, Facebook, LinkedIn, X) e íconos: ver src/seo/lib/meta.ts
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "https://travelpuzzle.com.mx"),
-  title: { default: SITE_META.title, template: `%s · ${SITE_META.name}` },
+  title: { default: SITE_META.title, template: TITLE_TEMPLATE /* REQ-11273: «Sección | Travel Puzzle» (LEGACY_TITLE_TEMPLATE = «·») */ },
   description: SITE_META.description,
   applicationName: SITE_META.name,
   openGraph: {
@@ -128,7 +133,8 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         {/* REQ-11031: Organization con @id compartido en todas las páginas */}
-        <JsonLd data={[siteOrganizationLd(process.env.SITE_URL || "https://travelpuzzle.com.mx", contactFromEnv(env).socials)]} />
+        {/* REQ-11270: una sola vez por página, con founder, contactPoint y los nodos Person a los que apuntan los autores */}
+        <JsonLd data={siteEntityGraph(siteOrganizationLd(process.env.SITE_URL || "https://travelpuzzle.com.mx", contactFromEnv(env).socials, { whatsapp: contactFromEnv(env).whatsapp, email: env.EMAIL_REPLY_TO }), process.env.SITE_URL || "https://travelpuzzle.com.mx")} />
         {/* REQ-221: errores del navegador a los logs del Worker (client-error) */}
         <ClientErrorListener />
         <SessionProvider>
@@ -139,6 +145,8 @@ export default async function RootLayout({
             {drive.enabled && <AffiliateDrive config={drive} />}
             {/* REQ-10788: banner informativo de cookies (§B del dictamen) tras COOKIES_POLICY_ENABLED; si falla, se oculta solo. */}
             <SectionBoundary name="cookies-banner"><CookiesBanner enabled={isCookiesPolicyEnabled(env.COOKIES_POLICY_ENABLED)} /></SectionBoundary>
+            {/* REQ-11313: Google Analytics 4 solo si el visitante pulsa «Aceptar» y solo en producción; si falla, se oculta solo. */}
+            <SectionBoundary name="analitica"><Analitica enabled={isCookiesPolicyEnabled(env.COOKIES_POLICY_ENABLED)} /></SectionBoundary>
           </AppProviders>
         </SessionProvider>
       </body>

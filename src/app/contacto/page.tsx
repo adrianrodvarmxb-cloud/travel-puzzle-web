@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageOpenGraph } from '@/seo/lib/meta';
 import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { Navbar } from '@/components/layout';
@@ -13,6 +14,7 @@ import { contactCopy } from '@/contact/lib/copy';
 import { contactChannels } from '@/contact/lib/channels';
 import { sitePagesFromEnv } from '@/site/lib/pages';
 import { contactPageJsonLd, organizationWithContactJsonLd } from '@/seo/lib/pages-jsonld';
+import { LEGACY_ORG_POR_PAGINA } from '@/seo/lib/entidad';
 import { breadcrumbJsonLd } from '@/seo/lib/jsonld';
 import { HELP_PATH, isHelpVisible } from '@/help/lib/faq';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
@@ -21,7 +23,7 @@ import { getRouteLanguage } from '@/i18n/server';
 export const dynamic = 'force-dynamic';
 
 const META = contactCopy('es').meta;
-export const metadata: Metadata = { title: META.title, description: META.description, alternates: { canonical: '/contacto' } };
+export const metadata: Metadata = { title: META.title, description: META.description, alternates: { canonical: '/contacto' }, openGraph: pageOpenGraph({ title: META.title, description: META.description, url: '/contacto' }) }; // REQ-11280
 
 const ICON: Record<string, string> = { Instagram: 'instagram', Facebook: 'facebook', TikTok: 'tiktok', YouTube: 'youtube' };
 
@@ -41,7 +43,8 @@ export default async function ContactoPage() {
     <div className="min-h-screen bg-background">
       <JsonLd data={[
         contactPageJsonLd(site, META.title),
-        organizationWithContactJsonLd(site, contact.socials.map((s) => s.url), { whatsapp: ch.whatsapp?.digits, email: ch.email?.address }),
+        // REQ-11270: la Organization (con contactPoint) ya la pinta el layout; aquí solo con la bandera legacy.
+        ...(LEGACY_ORG_POR_PAGINA ? [organizationWithContactJsonLd(site, contact.socials.map((s) => s.url), { whatsapp: ch.whatsapp?.digits, email: ch.email?.address })] : []),
         breadcrumbJsonLd([{ name: 'Inicio', url: `${site}/` }, { name: META.title, url: `${site}/contacto` }]),
       ]} />
       <Navbar />

@@ -4,6 +4,7 @@
  * aplicadas en producción; hoy los slugs están vacíos, así que todo devuelve listas vacías sin fallar.
  */
 import type { CityRow, CountryRow, TourRow, TripRow } from "./lib/catalog";
+import { STORED_JOIN, STORED_SELECT, storedFromRow } from "@/taxonomy/lib/stored";
 import { ISO2_SQL } from "./lib/ids";
 import { placeStatus, type TourStatus } from "./lib/routes";
 import { scrubName } from "@/tours/lib/provider-text";
@@ -25,6 +26,9 @@ export interface TourPlaceRow {
   cityLive: boolean;
 }
 
+/** REQ-11310: ciudad para ubicar un viaje propio (sin la guía ni fechas: el middleware no las usa). */
+export type TripCityRow = Pick<CityRow, "id" | "countryId" | "translations" | "slug"> & { iso2: string };
+
 export interface TripPlaceRow { slug: string; kind: string; countries: string[]; cities: string[] }
 
 export interface DestinationsRepo {
@@ -36,8 +40,8 @@ export interface DestinationsRepo {
   tourPlaceBySlug(slug: string): Promise<TourPlaceRow | null>;
   countrySlugWithTours(countryId: number): Promise<string | null>;
   tripBySlug(slug: string): Promise<TripPlaceRow | null>;
-  /** Ciudades con slug de estos países (ISO-2), para ubicar un viaje propio. */
-  citiesOf(iso2: string[]): Promise<(CityRow & { iso2: string })[]>;
+  /** Ciudades con slug de estos países (ISO-2), para ubicar un viaje propio. REQ-11310: solo lo que usa `ownTripPlace`. */
+  citiesOf(iso2: string[]): Promise<TripCityRow[]>;
 }
 
 const json = (v: unknown): unknown => {
@@ -78,7 +82,7 @@ function placeRow(r: Record<string, unknown> | undefined, cityName: (tr: unknown
 }
 
 // REQ-088 REQ-092
-export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknown) => string; tripImage: (key: string) => string; tripPrice: (n: number | null, currency: string) => string | null }): DestinationsRepo {
+export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknown) => string; tripImage: (key: string) => string; tripPrice: (n: number | null, currency: string) => string | null; /** REQ-11445 */ storedRead?: boolean }): DestinationsRepo {
   const all = async (sql: string, ...params: unknown[]) => (await db.prepare(sql).bind(...params).all()).results;
   return {
     async countries() {
@@ -92,8 +96,8 @@ export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknow
       const rows = await all(
         `SELECT t."id", t."externalId", t."slug", t."cityId", t."countryId", ${TITLE} AS "title", t."providerTitle", t."priceValue", t."priceCurrency",
          t."rating", t."reviewsNumber", t."titleImageURL", t."duration", t."syncStatus", t."isActive", t."updatedAt",
-         t."categoryId", t."durationMinutes", t."providerId", en."title" AS "titleEn"
-         FROM "Tour" t JOIN "City" c ON c."id" = t."cityId" ${JOIN_TITLES} WHERE ${LISTED()} AND c."slug" IS NOT NULL`
+         t."categoryId", t."durationMinutes", t."providerId", en."title" AS "titleEn"${opts.storedRead ? `, ${STORED_SELECT}` : ""}
+         FROM "Tour" t JOIN "City" c ON c."id" = t."cityId" ${JOIN_TITLES}${opts.storedRead ? ` ${STORED_JOIN("t")}` : ""} WHERE ${LISTED()} AND c."slug" IS NOT NULL` // REQ-11445
       );
       return rows.map((r) => ({
         id: String(r.id), externalId: Number(r.externalId), slug: (r.slug as string | null) ?? null, cityId: Number(r.cityId), countryId: Number(r.countryId),
@@ -105,6 +109,7 @@ export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknow
         durationMinutes: r.durationMinutes === null || r.durationMinutes === undefined ? null : Number(r.durationMinutes),
         titleEn: r.titleEn ? scrubName(String(r.titleEn)) || null : null, // REQ-662 REQ-1245
         providerId: (r.providerId as string | null) ?? null, // REQ-831
+        ...(opts.storedRead ? { stored: storedFromRow(r) } : {}), // REQ-11445
       }));
     },
     async trips() {
@@ -143,11 +148,14 @@ export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknow
     },
     async citiesOf(iso2) {
       if (!iso2.length) return [];
+      // REQ-11310 (presupuesto D1 en rojo, run 48901935439): antes recorría toda la tabla City (2,364 filas por ejecución,
+      // 18,242 veces al día) porque el país se filtraba por una expresión (ISO2_SQL) después del JOIN. Ahora el CROSS JOIN
+      // fija el orden: recorre Country (tabla chica) y busca en City por el índice único (countryId, slug). Sin la guía.
       const rows = await all(
-        `SELECT c."id", c."countryId", c."translations", c."slug", c."guide", c."guideUpdatedAt", c."indexableSince", c."failingSince", ${ISO2_SQL("co")} AS "iso2" FROM "City" c JOIN "Country" co ON co."id" = c."countryId" WHERE c."slug" IS NOT NULL AND ${ISO2_SQL("co")} IN (${iso2.map(() => "?").join(", ")})`,
+        `SELECT c."id", c."countryId", c."translations", c."slug", ${ISO2_SQL("co")} AS "iso2" FROM "Country" co CROSS JOIN "City" c ON c."countryId" = co."id" WHERE c."slug" IS NOT NULL AND ${ISO2_SQL("co")} IN (${iso2.map(() => "?").join(", ")})`,
         ...iso2.map((x) => x.toUpperCase())
       );
-      return rows.map((r) => ({ ...cityRow(r), iso2: String(r.iso2) }));
+      return rows.map((r) => ({ id: Number(r.id), countryId: Number(r.countryId), translations: json(r.translations), slug: (r.slug as string | null) ?? null, iso2: String(r.iso2) }));
     },
   };
 }

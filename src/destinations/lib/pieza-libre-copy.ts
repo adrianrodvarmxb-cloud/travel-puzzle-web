@@ -23,3 +23,21 @@ export function fallbackTourTitle(externalId: number | null | undefined, lang: s
   // REQ-1103
   return `${lang === "es" ? PIEZA_LIBRE : FREE_PUZZLE_LABEL} ${externalId ?? ""}`.trim();
 }
+
+/**
+ * REQ-11063 (Fase 2, ola 4; PO 4-12-2026: «Hubs por ciudad»): texto propio «Pieza libre en {ciudad}» para la página de la
+ * ciudad con free tours, pensado para las búsquedas «free tour {ciudad}». No copia títulos ni descripciones del proveedor
+ * (FREETOUR C2), no da montos de propina (no hay cifras por destino que no sean inventadas) y no usa la frase de la
+ * insignia («Tú decides…», REQ-804). Solo dice lo que el sitio hace hoy.
+ */
+// REQ-11063
+export function cityFreeExplainer(city: string): { title: string; body: string[] } {
+  return {
+    title: `${PIEZA_LIBRE} en ${city}`,
+    body: [
+      `Un free tour en ${city} es un recorrido con un guía local que no cobra una tarifa por adelantado: reservas tu lugar gratis y al final le das al guía lo que consideres justo.`,
+      `Es una buena forma de empezar a conocer ${city}: en pocas horas te ubicas y decides qué quieres ver con más calma. Si cambian tus planes, cancelas sin costo.`,
+      `La costumbre de la propina cambia según el país. Si tienes dudas sobre cuánto dar en ${city}, pregúntanos antes de tu viaje.`,
+    ],
+  };
+}

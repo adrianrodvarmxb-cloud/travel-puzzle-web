@@ -12,6 +12,7 @@ const fila = (externalId: number, over: Partial<TangolTourRow> = {}): TangolTour
   endPoint: "Plaza de Mayo", whatToBring: "Agua", physicalRequirements: "Caminar 2 km", difficulty: "Baja", providerNotes: "Sale con lluvia.",
   childAgeFrom: 3, childAgeTo: 11, infantAgeFrom: 0, infantAgeTo: 2,
   options: [], // REQ-10944
+  seasonMonths: null, providerPopularity: null, providerTypeDesc: null, providerSubTypeDesc: null, // REQ-11432
   ...over,
 });
 

@@ -42,6 +42,8 @@ export interface TripFichaOptions {
   env: GeoFlagsEnv;
   /** Dominio público del sitio (`SITE_URL`), para que las fotos salgan absolutas. */
   siteUrl: string;
+  /** REQ-10598: hoy (AAAA-MM-DD) para la temporada; opcional (sin él, no sale). */
+  today?: string | null;
 }
 
 /** `/api/viajes/foto/...` → `https://travelpuzzle.com.mx/api/viajes/foto/...`; una URL ya absoluta se respeta. */
@@ -68,6 +70,7 @@ export function tripFichaInput(s: TripFichaSource, o: TripFichaOptions): TripInp
       title,
       summary: localized(tr, o.lang, "summary", t.summaryEs ?? "") || null,
       description: localized(tr, o.lang, "description", t.descriptionEs ?? "") || null,
+      endPoint: localized(tr, o.lang, "endPoint", t.endPoint ?? "") || null, // REQ-10901
       // REQ-11169: nombre y condición de cada adicional en el idioma pedido, con respaldo en español.
       extras: (t.extras ?? []).map((x, i) => ({
         name: localized(tr, o.lang, `extras.${i}.name`, x.name),
@@ -85,6 +88,7 @@ export function tripFichaInput(s: TripFichaSource, o: TripFichaOptions): TripInp
     // REQ-10870: la misma duración que lleva el marcado de la ficha (`durationLabel`, REQ-576): paridad entre lo que se ve y lo que leen los bots.
     durationText: durationLabel(t, tripCopy(o.lang)),
     visaInfo: localized(tr, o.lang, "visaInfo", (t as { visaInfo?: string }).visaInfo ?? "") || null, // REQ-10907
+    today: o.today ?? null, // REQ-10598
   };
 }
 

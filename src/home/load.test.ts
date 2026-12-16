@@ -236,3 +236,126 @@ describe("REQ-10517: un Tour de providerId «tangol» sin reseñas sale en los c
     expect(out.dayTrips.map((d) => (d.type === "tour" ? d.tour.id : d.trip.id))).toEqual(["tg2"]);
   });
 });
+
+describe("REQ-11412: las candidatas del inicio se leen de D1 una vez para todos los idiomas y ambos carruseles", () => {
+  type Row = Record<string, unknown>;
+  const row = (i: number, o: Row = {}): Row => ({ id: `t${i}`, externalId: i, providerId: "tangol", cityId: i, cityName: `Ciudad ${i}`, countryCode: "ar", categoryId: 9000001, durationMinutes: 180, price: 90, rating: 4.8, reviews: 50 + i, titleEs: `Recorrido ${i}`, titleEn: `Walk ${i}`, ...o });
+  function countingPrisma(all: Row[], day: Row[]) {
+    const calls = { n: 0 };
+    const $queryRaw = async (strings: TemplateStringsArray, ...values: unknown[]) => {
+      calls.n++;
+      if (strings.join("?").includes("SUM(")) return [{ s: 4800, v: 1000 }];
+      return values.includes(1500) ? day : all;
+    };
+    return { prisma: { ...(fakePrisma() as unknown as Record<string, unknown>), $queryRaw } as unknown as PrismaClient, calls };
+  }
+  /** Memo en memoria con la misma forma que la caché compartida: guarda JSON por llave. */
+  function mapMemo() {
+    const store = new Map<string, unknown>();
+    const keys: string[] = [];
+    const memo = async <T,>(parts: Record<string, unknown>, load: () => Promise<T>): Promise<T> => {
+      const k = JSON.stringify(parts); keys.push(k);
+      if (!store.has(k)) store.set(k, JSON.stringify(await load())); // como la caché: viaja como JSON
+      return JSON.parse(store.get(k) as string) as T;
+    };
+    return { memo, keys };
+  }
+
+  it("REQ-11412: con el memo, dos idiomas (viajes propios distintos) leen D1 una sola vez (3 consultas, no 6) y la llave no lleva idioma", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const all = Array.from({ length: 30 }, (_, i) => row(i));
+    const day = Array.from({ length: 10 }, (_, i) => row(100 + i, { categoryId: 9000002, durationMinutes: 600, titleEs: `Excursión ${i}`, titleEn: `Day trip ${i}` }));
+    const { prisma, calls } = countingPrisma(all, day);
+    const { memo, keys } = mapMemo();
+    const es = await loadCarouselOrder(prisma, true, [], homeTaxonomy(true), memo);
+    const en = await loadCarouselOrder(prisma, true, [], homeTaxonomy(true), memo);
+    expect(calls.n).toBe(3);
+    expect(en).toEqual(es);
+    expect(keys.every((k) => !/lang/.test(k))).toBe(true);
+    expect(JSON.parse(keys[0])).toMatchObject({ includePaid: true, tax: true });
+  });
+
+  it("REQ-11412: el orden con memo es idéntico al de siempre (sin memo) y cambiar la bandera de pago o de taxonomía usa otra llave", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const all = Array.from({ length: 30 }, (_, i) => row(i));
+    const day = Array.from({ length: 10 }, (_, i) => row(100 + i, { categoryId: 9000002, durationMinutes: 600 }));
+    const sin = await loadCarouselOrder(countingPrisma(all, day).prisma, true, [], homeTaxonomy(true));
+    const { memo, keys } = mapMemo();
+    const con = await loadCarouselOrder(countingPrisma(all, day).prisma, true, [], homeTaxonomy(true), memo);
+    expect(con).toEqual(sin);
+    await loadCarouselOrder(countingPrisma(all, day).prisma, false, [], undefined, memo);
+    expect(new Set(keys).size).toBe(2);
+  });
+
+  it("REQ-11412: el inicio y /api/home/carrusel pasan el memo compartido, y su familia va a KV (un centro de datos no rearma lo que otro ya leyó)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { KV_FAMILIES } = await import("@/cache/lib/tiered-l2");
+    expect(KV_FAMILIES as readonly string[]).toContain("homeTourCandidates");
+    expect(readFileSync("src/home/candidates-cache.ts", "utf8")).toMatch(/cacheKey\("homeTourCandidates", [^)]*\), POLICY\.home/);
+    expect(readFileSync("src/home/carousel-load.ts", "utf8")).toMatch(/loadCarouselOrder\(prisma, includePaid, ownTrips, homeTaxonomy\(tax\), homeCandidatesMemo\)/);
+    expect(readFileSync("src/app/page.tsx", "utf8")).toMatch(/memoCandidates: homeCandidatesMemo/);
+  });
+});
+
+describe("REQ-11412: cifras y continentes del inicio se leen de D1 una vez para todos los idiomas", () => {
+  /** Prisma falso que cuenta la lectura pesada de las cifras (los tours con reseñas); lo demás del inicio sale vacío. */
+  function statsPrisma() {
+    const calls = { n: 0 };
+    const tour = {
+      count: async () => 12,
+      groupBy: async (a: { by: string[] }) => (a.by[0] === "cityId" ? [{ cityId: 1 }, { cityId: 2 }] : [{ countryId: 7, _count: { _all: 12 } }]),
+      findMany: async (a: { select?: Record<string, unknown>; where?: Record<string, unknown> }) => {
+        const sel = a.select ?? {};
+        // La pesada: los ~10 mil tours con reseñas para la calificación ponderada (solo rating + reviewsNumber).
+        if (Object.keys(sel).sort().join() === "rating,reviewsNumber" && (a.where as { rating?: unknown } | undefined)?.rating) { calls.n++; return [{ rating: 4.5, reviewsNumber: 10 }, { rating: 5, reviewsNumber: 10 }]; }
+        if ("titleImageURL" in sel && "countryId" in sel) return [{ countryId: 7, titleImageURL: "https://x/a.jpg" }];
+        return [];
+      },
+    };
+    const country = { findMany: async () => [{ id: 7, code: "MX", translations: { es: "México", en: "Mexico" } }] };
+    const prisma = { tour, country, city: { findMany: fail, groupBy: fail, count: fail }, $queryRaw: fail } as unknown as PrismaClient;
+    return { prisma, calls };
+  }
+  function mapMemo() {
+    const store = new Map<string, string>();
+    const keys: string[] = [];
+    const memo = async <T,>(load: () => Promise<T>): Promise<T> => {
+      keys.push("homeStats");
+      if (!store.has("homeStats")) store.set("homeStats", JSON.stringify(await load()));
+      return JSON.parse(store.get("homeStats") as string) as T;
+    };
+    return { memo, keys };
+  }
+
+  it("REQ-11412: con el memo, dos idiomas leen las cifras de D1 una sola vez y salen idénticas a las de siempre", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const sin = await loadHomeData({ prisma: statsPrisma().prisma, highlights: noHighlights, includePaid: false, lang: "es" });
+    const { prisma, calls } = statsPrisma();
+    const { memo } = mapMemo();
+    const es = await loadHomeData({ prisma, highlights: noHighlights, includePaid: false, lang: "es", memoStats: memo });
+    const n1 = calls.n;
+    const en = await loadHomeData({ prisma, highlights: noHighlights, includePaid: true, lang: "en", memoStats: memo });
+    expect(n1).toBe(1);
+    expect(calls.n).toBe(1); // el segundo idioma no vuelve a leer las cifras
+    expect(es.stats).toEqual(sin.stats);
+    expect(es.continents).toEqual(sin.continents);
+    expect(en.stats).toEqual(es.stats);
+    expect(es.stats).toMatchObject({ tours: 12, cities: 2, countries: 1, reviews: 20 });
+    expect(es.stats.rating).toBeCloseTo(4.75);
+  });
+
+  it("REQ-11412: si el memo falla, el inicio no se cae: las cifras salen en cero como antes", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const out = await loadHomeData({ prisma: fakePrisma(), highlights: noHighlights, includePaid: false, lang: "es", memoStats: async () => { throw new Error("kv"); } });
+    expect(out.stats.tours).toBe(0);
+    expect(out.continents).toEqual([]);
+  });
+
+  it("REQ-11412: el inicio pasa el memo de cifras, su llave no lleva idioma y su familia va a KV", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { KV_FAMILIES } = await import("@/cache/lib/tiered-l2");
+    expect(KV_FAMILIES as readonly string[]).toContain("homeStats");
+    expect(readFileSync("src/home/candidates-cache.ts", "utf8")).toMatch(/cacheKey\("homeStats", \{ v: 1 \}\), POLICY\.home/);
+    expect(readFileSync("src/app/page.tsx", "utf8")).toMatch(/memoStats: homeStatsMemo/);
+  });
+});

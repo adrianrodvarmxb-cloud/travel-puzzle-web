@@ -24,14 +24,14 @@ describe("REQ-10862: tarjetas de «Otras experiencias en la ciudad» desde las f
     expect(r.free).toHaveLength(1);
     expect(r.paid[0]).toMatchObject({ id: "t-1", title: "City tour por Buenos Aires", href: "/destinos/ar/buenos-aires/city-tour", provider: "tangol", imageUrl: "https://img.example/1.jpg" });
     expect(r.paid[0].priceText).toBe("Desde MXN $927"); // REQ-11211: Tangol, pesos finales
-    expect(r.free[0]).toMatchObject({ id: "t-2", href: "/destinos/ar/buenos-aires/free-walk", provider: "freetour", priceText: "Gratis" });
+    expect(r.free[0]).toMatchObject({ id: "t-2", href: "/destinos/ar/buenos-aires/free-walk", provider: "freetour", priceText: "Free tour" /* REQ-11250 */ });
   });
 
   it("REQ-10862: en inglés usa el título en inglés y «From» / «Free»", () => {
     const r = otherCardsFrom([row(), row({ id: "t-2", priceValue: 0 })], { lang: "en", excludeId: "x", rates });
     expect(r.paid[0].title).toBe("Buenos Aires city tour");
     expect(r.paid[0].priceText).toBe("From MXN $927"); // REQ-11211
-    expect(r.free[0].priceText).toBe("Free");
+    expect(r.free[0].priceText).toBe("Free tour") // REQ-11250;
   });
 
   it("REQ-10862: fuera la propia ficha, lo sin foto https, sin título o sin ruta; precio en moneda sin cambio sale tal cual, nunca inventado", () => {

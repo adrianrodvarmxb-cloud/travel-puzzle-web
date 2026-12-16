@@ -14,13 +14,16 @@
  * Lo que no hace: no llama a Tangol ni a Stripe, no reserva (`MakeBooking` es del siguiente PR) y no cobra.
  */
 import type { TangolRates } from "@/tangol/lib/schemas";
+import { normalizeCurrency } from "@/tangol/lib/currency";
+import type { FxRates } from "@/trips/lib/money";
 import { isDateBookable, rangeRatesFromTangol, summarizeRates, type OptionSummary, type RatesSummary } from "@/tangol/lib/rates";
 import { availabilityFromRanges, buildCalendar, minAdvanceDays, type ProviderCalendar } from "@/tours/lib/provider-availability";
-import { calendarView, type CalendarViewModel } from "@/tours/lib/calendar-view";
+import type { CalendarViewModel } from "@/tours/lib/calendar-view";
 import type { FichaLang } from "@/ficha/lib/model";
 import type { Query } from "@/ficha/lib/prefill";
 import { bookingPagePath } from "./flow-page";
 import type { FlowStep } from "./flow";
+import { calendarViewInPesos, tangolPriceText, tangolQuoteView, type TangolQuoteView } from "./tangol-money";
 
 export interface TangolPeople { adults: number; children: number; infants: number }
 
@@ -31,7 +34,10 @@ export interface TangolOptionChoice {
   startTime: string | null;
   /** Tarifa pública de adulto más baja vigente ese día; null si Tangol no la manda. */
   adult: number | null;
+  /** Moneda ya normalizada (REQ-11323: «1» → USD); null si Tangol manda un código desconocido. */
   currency: string | null;
+  /** REQ-11324: el precio de adulto como se pinta: pesos finales («MXN $1,715») o, sin tipo de cambio, la moneda del proveedor. */
+  priceText: string | null;
   hoursCancelation: number | null;
   /** Enlace al paso de personas con esta opción. */
   href: string;
@@ -62,13 +68,21 @@ export interface TangolStepsModel {
   childrenOffered: boolean;
   infantsOffered: boolean;
   quote: TangolQuote | null;
+  /** REQ-11324: la cotización en pesos finales (misma fórmula que Stripe); null sin cotización válida. */
+  quoteView: TangolQuoteView | null;
   /** Enlace al paso «tus datos» cuando la cotización es válida; si no, null (no se avanza sin total). */
   nextHref: string | null;
   /** Enlace para volver a elegir fecha. */
   dateStepHref: string;
+  /**
+   * REQ-11334: la fecha elegida tiene UN solo horario y la URL aún no trae opción: enlace directo al paso «personas» con
+   * ese horario ya elegido (la página redirige; como los referentes, sin botón «Elegir»). null cuando no aplica.
+   */
+  autoAdvanceHref: string | null;
 }
 
-const PEOPLE_DEFAULT: TangolPeople = { adults: 2, children: 0, infants: 0 };
+/** REQ-11333: por omisión 1 adulto (como los referentes); antes 2/0/0 y, con prellenado vacío, «undefined» en la URL. */
+const PEOPLE_DEFAULT: TangolPeople = { adults: 1, children: 0, infants: 0 };
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 const uno = (q: Query, k: string): string | undefined => (Array.isArray(q[k]) ? q[k]![0] : q[k]);
@@ -80,6 +94,16 @@ const entero = (v: string | undefined, min: number, max: number): number | undef
 const cubre = (r: { validFrom: string | null; validTo: string | null }, date: string) => (!r.validFrom || date >= r.validFrom) && (!r.validTo || date <= r.validTo);
 /** Rango de grupo: `PaxFrom`/`PaxTo` en null o 0 no limitan (Tangol manda 0 cuando la tarifa no distingue tamaño de grupo). */
 const enRango = (r: { paxFrom: number | null; paxTo: number | null }, pax: number) => (!r.paxFrom || r.paxFrom <= 0 || pax >= r.paxFrom) && (!r.paxTo || r.paxTo <= 0 || pax <= r.paxTo);
+
+/**
+ * Moneda de una tarifa en la ruta en vivo: la de la tarifa o, si no trae, la del tour, ambas normalizadas con el mismo
+ * mapa del sync (`normalizeCurrency`, REQ-10543: Tangol manda «1» por USD en 23 tours). Un código desconocido queda en
+ * null y el cobro lo rechaza (`payCurrency`); ARS/BRL pasan tal cual y también los rechaza el cobro, con razón.
+ */
+// REQ-11323
+export function rateCurrency(rate: { currency: string | null } | null | undefined, tour: Pick<TangolRates, "currency">): string | null {
+  return normalizeCurrency(rate?.currency) ?? normalizeCurrency(tour.currency);
+}
 
 /** Cadena de consulta de la página de reserva en orden fijo (paso, fecha, opcion, adultos, ninos, bebes). */
 // REQ-10959
@@ -116,7 +140,8 @@ export function tangolDateOptions(rates: TangolRates, date: string, opts: { now:
     name: o.description?.trim() || o.code,
     startTime: o.startTime,
     adult: adultoDesde(s, o.code, date),
-    currency: s.rates.find((r) => r.option === o.code && cubre(r, date))?.currency ?? rates.currency,
+    currency: rateCurrency(s.rates.find((r) => r.option === o.code && cubre(r, date)), rates), // REQ-11323
+    priceText: null, // REQ-11324: lo llena `tangolSteps`, que conoce el tipo de cambio y el idioma
     hoursCancelation: o.hoursCancelation,
     href: opts.hrefFor ? opts.hrefFor(o.code) : "",
   }));
@@ -144,14 +169,14 @@ export function tangolCalendar(rates: TangolRates, opts: { today: string; now: D
   }));
   const start = months.findIndex((m) => m.days.some((d) => d.bookable));
   if (start < 0) return null;
-  return { months, currency: base.currency, start };
+  return { months, currency: normalizeCurrency(base.currency), start }; // REQ-11323
 }
 
 /** Total por personas con la tarifa pública del rango de grupo que cubre a adultos + niños. */
 // REQ-10959
 export function tangolPeopleQuote(rates: TangolRates, i: { date: string; option: string; adults: number; children: number; infants: number }): TangolQuote {
   const s = summarizeRates(rates);
-  const sin = (reason: QuoteReason): TangolQuote => ({ ok: false, lines: [], total: null, currency: rates.currency, reason });
+  const sin = (reason: QuoteReason): TangolQuote => ({ ok: false, lines: [], total: null, currency: rateCurrency(null, rates), reason }); // REQ-11323
   if (!opcionesDelDia(s, i.date, new Date(0)).some((o) => o.code === i.option)) return sin("not-offered");
   if (i.adults < 1) return sin("no-adults");
   const pax = i.adults + i.children;
@@ -164,7 +189,7 @@ export function tangolPeopleQuote(rates: TangolRates, i: { date: string; option:
   if (i.children > 0) lines.push({ kind: "child", count: i.children, unit: r.rackChild!, subtotal: i.children * r.rackChild! });
   if (i.infants > 0) lines.push({ kind: "infant", count: i.infants, unit: r.rackInfant!, subtotal: i.infants * r.rackInfant! });
   const total = Math.round(lines.reduce((t, l) => t + l.subtotal, 0) * 100) / 100;
-  return { ok: true, lines, total, currency: r.currency ?? rates.currency, reason: null };
+  return { ok: true, lines, total, currency: rateCurrency(r, rates), reason: null }; // REQ-11323
 }
 
 const NOTA_ELIGE: Record<FichaLang, string> = {
@@ -179,7 +204,8 @@ const NOTA_ELIGE: Record<FichaLang, string> = {
 /** Personas de la URL (adultos 1–20, niños y bebés 0–20); lo inválido vuelve al valor por omisión. */
 // REQ-10959
 export function tangolPeopleFromQuery(q: Query, fallback: Partial<TangolPeople> = {}): TangolPeople {
-  const d = { ...PEOPLE_DEFAULT, ...fallback };
+  // REQ-11333: un prellenado sin valor (undefined) no pisa el valor por omisión; antes salía `adultos=undefined` en la URL.
+  const d = { ...PEOPLE_DEFAULT, ...Object.fromEntries(Object.entries(fallback).filter(([, v]) => typeof v === "number" && Number.isInteger(v) && v >= 0)) } as TangolPeople;
   return {
     adults: entero(uno(q, "adultos"), 1, 20) ?? d.adults,
     children: entero(uno(q, "ninos"), 0, 20) ?? d.children,
@@ -200,16 +226,20 @@ export function tangolSteps(i: {
   ages: { childFrom: number; childTo: number } | null;
   /** Personas que ya traía la ficha (prellenado de Mila, REQ-10820); si no, 2/0/0. */
   prefill?: Partial<TangolPeople>;
+  /** REQ-11324: FIX de Banxico para mostrar pesos finales; null = sin tipo de cambio, se queda la moneda del proveedor. */
+  fx: FxRates | null;
 }): TangolStepsModel {
   const base = bookingPagePath(i.slug);
   const people = tangolPeopleFromQuery(i.query, i.prefill);
   const cal = tangolCalendar(i.rates, { today: i.today, now: i.now, months: i.months });
-  const calendar = cal ? calendarView(cal, i.lang) : null;
+  const calendar = cal ? calendarViewInPesos(cal, i.fx, i.lang) : null; // REQ-11324
   if (calendar) calendar.copy = { ...calendar.copy, note: NOTA_ELIGE[i.lang] ?? NOTA_ELIGE.es };
 
   const pedida = uno(i.query, "fecha");
   const fecha = pedida && FECHA.test(pedida) ? pedida : null;
-  const options = fecha ? tangolDateOptions(i.rates, fecha, { now: i.now, hrefFor: (code) => `${base}?${tangolQuery({ paso: "people", date: fecha, option: code, people })}` }) : [];
+  const options = fecha
+    ? tangolDateOptions(i.rates, fecha, { now: i.now, hrefFor: (code) => `${base}?${tangolQuery({ paso: "people", date: fecha, option: code, people })}` }).map((o) => ({ ...o, priceText: tangolPriceText(o.adult, o.currency, i.fx, i.lang) })) // REQ-11324
+    : [];
   const date = options.length ? fecha : null;
   const codigo = uno(i.query, "opcion");
   const option = date && codigo ? options.find((o) => o.code === codigo) ?? null : null;
@@ -219,6 +249,7 @@ export function tangolSteps(i: {
   const childrenOffered = tarifas.some((r) => r.rackChild !== null);
   const infantsOffered = tarifas.some((r) => r.rackInfant !== null);
   const quote = option && date ? tangolPeopleQuote(i.rates, { date, option: option.code, ...people }) : null;
+  const quoteView = quote?.ok && quote.total !== null ? tangolQuoteView({ lines: quote.lines, total: quote.total, currency: quote.currency }, i.fx, i.lang) : null; // REQ-11324
 
   return {
     calendar,
@@ -231,7 +262,9 @@ export function tangolSteps(i: {
     childrenOffered,
     infantsOffered,
     quote,
+    quoteView,
     nextHref: quote?.ok && option && date ? `${base}?${tangolQuery({ paso: "details", date, option: option.code, people })}` : null,
     dateStepHref: `${base}?${tangolQuery({ paso: "date-time", date, option: null, people })}`,
+    autoAdvanceHref: date && !codigo && options.length === 1 ? options[0].href : null, // REQ-11334
   };
 }

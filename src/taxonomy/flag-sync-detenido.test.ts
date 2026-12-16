@@ -10,8 +10,8 @@ describe("REQ-3510: recálculo de taxonomía detenido en producción (INC-015)",
   const wrangler = readFileSync("wrangler.jsonc", "utf8");
   const valor = (k: string) => wrangler.match(new RegExp(`"${k}":\\s*"([^"]*)"`))?.[1];
 
-  it("REQ-3510: wrangler.jsonc deja TAXONOMY_SYNC_ENABLED en \"false\" y el cron no recalcula", () => {
-    expect(valor("TAXONOMY_SYNC_ENABLED")).toBe("false");
+  it("REQ-3510: wrangler.jsonc no deja TAXONOMY_SYNC_ENABLED en \"true\" y el cron no recalcula", () => {
+    expect(["false", "guardar", "guardar,leer"]).toContain(valor("TAXONOMY_SYNC_ENABLED")); // REQ-11445: guardar/leer no es el recálculo viejo
     expect(taxonomySyncEnabled({ TAXONOMY_SYNC_ENABLED: valor("TAXONOMY_SYNC_ENABLED") })).toBe(false);
   });
 

@@ -12,6 +12,8 @@
  * - bloque 20 «Otras experiencias en la ciudad» con datos reales (REQ-10862) en la ciudad del catálogo del viaje
  *   (REQ-10872): la ruta de /destinos la pasa en `cityId`; la de /viajes no la tiene y se resuelve por nombre con la misma
  *   regla que /destinos y el mapa (`loadTripCityId`). Sin ciudad del catálogo o si la base falla, el bloque no sale.
+ * - bloque 18 «Reseñas» solo con reseñas propias de Travel Puzzle (REQ-11406): de reservas pagadas del viaje, publicadas
+ *   por el equipo y con permiso del viajero; sin ninguna, el bloque no sale (nada inventado).
  * Nunca pinta neto ni margen: todo viene del modelo público.
  */
 import type React from 'react';
@@ -36,7 +38,7 @@ import { isTripCalendarEnabled, tripCalendar } from '@/trips/lib/trip-calendar';
 import { bigBusRefForTrip } from '@/octo/lib/public-view';
 import { bigBusOctoConfig } from '@/octo/lib/config';
 import bigBusCities from '@/octo/data/bigbus-ciudades.json';
-import { policySummary, policyText } from '@/trips/lib/cancel-policy';
+import { policyLines, policySummary, policyText } from '@/trips/lib/cancel-policy';
 import { bookingSteps, isCardHoldEnabled } from '@/trips/lib/booking-steps';
 import { tripCopy } from '@/trips/lib/copy';
 import { localized } from '@/trips/lib/translation';
@@ -58,6 +60,8 @@ import { loadTripCityId, tripCityDeps } from '@/ficha/trip-city'; // REQ-10872
 import { paidInRecommendations } from '@/booking/lib/flags'; // REQ-014
 import { addonsPickOn } from '@/trips/lib/addon-pick'; // REQ-11226
 import { isSpecialDay, markSpecialDays } from '@/trips/lib/special-days'; // REQ-11228
+import { loadTripReviews } from '@/reviews/trip'; // REQ-11406
+import { tripReviewDeps } from '@/reviews/trip-deps'; // REQ-11406
 
 export type TripQuery = Record<string, string | string[] | undefined>;
 
@@ -95,10 +99,13 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
         ? null
         : await loadOtherExperiences(await otherExperiencesDeps(), { cityId: catalogCityId, excludeId: trip.id, lang: fichaLang, includePaid: paidInRecommendations(env), rates: fx })
             .catch((e) => { console.error('[viajes] otras experiencias:', (e as Error).message); return null; });
+    // REQ-11406: reseñas propias del viaje (bloque 18); si la base falla, sin reseñas y la ficha sigue (regla 7).
+    const reviews = await loadTripReviews(trip.id, tripReviewDeps())
+        .catch((e) => { console.error('[viajes] reseñas propias:', (e as Error).message); return { items: [], total: 0 }; });
     const unica = await loadTripFichaPage(
         { tripBySlug: async () => ({ trip, translations: tr, agencyName: data.agencyName }), env, now: () => new Date(), log: (e) => console.warn(`[ficha] viaje descartado (${e.kind}):`, e.reason) },
         trip.slug, fichaLang,
-        { query, reviews: { items: [], total: 0 }, fx, visitorCountry: h.get('cf-ipcountry'), transport, kiwitaxi, others },
+        { query, reviews, fx, visitorCountry: h.get('cf-ipcountry'), transport, kiwitaxi, others, host: h.get('host') /* REQ-11163 */ },
     ).catch((e) => { console.error('[viajes] ficha única:', (e as Error).message); return null; });
     if (!unica) return null;
 
@@ -118,7 +125,7 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
     // REQ-040 / REQ-059: la política se acepta al enviar y «Cómo funciona tu reserva» solo promete lo que existe (como hoy).
     const policy = policyText(policySummary(trip.cancellation), c);
     const steps = bookingSteps(lang, { cardHold: isCardHoldEnabled(env.STRIPE_HOLD_ENABLED) });
-    const cancel = trip.cancellation.type === 'standard' ? [c.cancelStandard] : trip.cancellation.type === 'none' ? [c.cancelNone] : trip.cancellation.tiers.map((t) => c.cancelTier(t.daysBefore, t.refundPct));
+    const cancel = policyLines(trip.cancellation, c, lang); // REQ-11331: con nota del proveedor, la nota en el idioma del visitante
     // REQ-10820: lo que la URL trae y es válido para esta ficha (fecha, personas, opción).
     const prellenado = leerPrefill(query, unica.ficha);
     // REQ-3423: compra directa de Big Bus solo con BIGBUS_OCTO_ENABLED y ciudad OCTO; sin ella, el panel cae al asesor (INC-020).
@@ -128,6 +135,7 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
         options: trip.options.map((o) => ({ ...o, name: L(`options.${o.id}.name`, o.name) })), availability: trip.availability,
         minNoticeHours: trip.minNoticeHours, hotelPickup: trip.hotelPickup, policy,
         policyItems: cancel, policyTitle: c.cancellation, closeLabel: 'OK', bookTitle: steps.formTitle, bookNote: steps.formNote, prellenado,
+        rates: fx, cardHold: isCardHoldEnabled(env.STRIPE_HOLD_ENABLED), // REQ-11374
         // REQ-11223 / REQ-11226: los adicionales del proveedor se eligen en el panel solo con FICHA_ADDONS_ENABLED ("panel"/"panel-preview").
         ...(conAdicionales && trip.extras.length > 0
             ? { addons: { extras: trip.extras, durationDays: trip.durationDays, texts: trip.extras.map((x, i) => ({ name: L(`extras.${i}.name`, x.name), condition: x.condition ? L(`extras.${i}.condition`, x.condition) : null })) } }

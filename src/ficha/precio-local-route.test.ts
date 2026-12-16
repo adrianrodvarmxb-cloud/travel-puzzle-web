@@ -36,7 +36,7 @@ describe("REQ-10874: precio en la moneda del visitante por ruta (ola 9, decisió
     const xx = await (await GET(req("amount=98&currency=USD", { "cf-ipcountry": "XX" }))).json();
     expect(xx.shown.currency).toBe("USD");
     const free = await (await GET(req("amount=0&currency=EUR", { "cf-ipcountry": "MX" }))).json();
-    expect(free).toMatchObject({ text: "Gratis", charge: null });
+    expect(free).toMatchObject({ text: "Free tour" /* REQ-11250 */, charge: null });
   });
 
   it("REQ-10874: consulta inválida → 400; bandera apagada → 404 (el panel se queda con la moneda del proveedor)", async () => {

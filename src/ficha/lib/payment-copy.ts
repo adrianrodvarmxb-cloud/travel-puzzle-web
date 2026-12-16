@@ -38,6 +38,16 @@ const ADVISOR: Record<CopyLang, string> = {
   it: `Confermiamo data, orario e lingua su WhatsApp entro ${DEADLINE.it}.`,
 };
 
+// REQ-11332: pago en línea con confirmación inmediata (referentes: «Confirmación inmediata»).
+const INSTANT: Record<CopyLang, string> = {
+  es: "Pagas en línea con tarjeta y recibes la confirmación de inmediato por correo.",
+  en: "Pay online by card and get your confirmation by email right away.",
+  pt: "Paga on-line com cartão e recebe a confirmação por e-mail na hora.",
+  de: "Online mit Karte bezahlen und die Bestätigung sofort per E-Mail erhalten.",
+  fr: "Payez en ligne par carte et recevez votre confirmation par e-mail immédiatement.",
+  it: "Paghi online con carta e ricevi la conferma via e-mail all'istante.",
+};
+
 const pick = (lang: string): CopyLang => (lang in DEADLINE ? (lang as CopyLang) : "en");
 
 // REQ-10653
@@ -56,6 +66,11 @@ export function advisorConfirmation(lang: string): string {
 }
 
 /** Guarda: ¿el texto promete otro plazo que no sea el único? (horas sueltas distintas de 48, o «días»). */
+// REQ-11332
+export function instantConfirmation(lang: string): string {
+  return INSTANT[pick(lang)];
+}
+
 // REQ-10653
 export function promisesAnotherDeadline(text: string): boolean {
   const hours = [...text.matchAll(/\b(\d{1,3})\s*(?:h\b|horas?|hours?|heures?|ore|Stunden|Werktagsstunden)/gi)].map((m) => Number(m[1]));

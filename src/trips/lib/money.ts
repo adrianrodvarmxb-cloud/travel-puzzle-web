@@ -30,9 +30,19 @@ export function finalMXN(amount: number, currency: Cur, rates: FxRates | null, c
   return Math.ceil(Number((amount * rates[currency] * (1 + cushionPct / 100)).toFixed(6)));
 }
 
+// REQ-11233: un formateador por idioma y tipo de monto, reutilizado (crear uno por llamada costaba segundos de CPU al
+// buscar entre ~10 mil tours para Mila). Mismo texto que `toLocaleString` con esas opciones.
+const FORMATEADORES = new Map<string, Intl.NumberFormat>();
+const formateador = (locale: string, whole: boolean): Intl.NumberFormat => {
+  const k = `${locale}|${whole ? 1 : 0}`;
+  let f = FORMATEADORES.get(k);
+  if (!f) { f = new Intl.NumberFormat(locale, { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 }); FORMATEADORES.set(k, f); }
+  return f;
+};
+
 export function formatMoney(amount: number, currency: Cur, lang = "es"): string {
   const whole = Number.isInteger(amount);
-  const n = amount.toLocaleString(lang === "es" ? "es-MX" : "en-US", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
+  const n = formateador(lang === "es" ? "es-MX" : "en-US", whole).format(amount); // REQ-11233
   return `${currency} ${SYMBOL[currency]}${n}`;
 }
 
@@ -71,4 +81,13 @@ export function optionPrice(amount: number, currency: Cur, rates: FxRates | null
   if (currency === "MXN") return original;
   const mxn = toMXN(amount, currency, rates);
   return mxn === null ? original : `${original} (${APPROX[lang] ?? APPROX.en} ${formatMoney(mxn, "MXN", lang)})`;
+}
+
+/**
+ * REQ-11374: el estimado del formulario de la ficha en pesos finales (misma regla que la ficha y Stripe) y su nota; la del
+ * asesor («Tu asesor confirma precio…») solo cuando no hay retención en tarjeta. Puro, sin Intl de idioma libre.
+ */
+export function estimadoFormulario(amount: number, currency: Cur, rates: FxRates | null, lang: string, o: { cardHold: boolean; asesorNote: string }) {
+  const pd = priceDisplay(amount, currency, rates, lang);
+  return { main: pd?.main ?? "", note: [pd?.rateNote, o.cardHold ? null : o.asesorNote].filter(Boolean).join(" · ") };
 }

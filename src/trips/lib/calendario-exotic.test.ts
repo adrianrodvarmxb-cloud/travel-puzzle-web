@@ -45,6 +45,27 @@ describe("calendario de Exotic Escapes 2027/28 (REQ-10867)", () => {
     expect(precio("TO7", "2027-04-02", "a-ad")).toEqual({ status: "closed", adult: null }); // viernes
   });
 
+  // REQ-11305: tarifario corregido de Exotic (11 dic 2026): jueves + 19 sábados exactos; el 30 sep 2027 ya es temporada alta.
+  it("REQ-11305: Triángulo de Oro: 30 sep 2027 en temporada alta, sábados solo los del tarifario y 1 ene 2028 con precio de Navidad", () => {
+    expect(precio("TO7", "2027-09-30", "a-ad")).toEqual({ status: "open", adult: 672 });
+    expect(precio("TO7", "2027-09-23", "a-ad")).toEqual({ status: "open", adult: 594 });
+    expect(precio("TO7", "2027-12-18", "a-ad")).toEqual({ status: "closed", adult: null });
+    expect(precio("TO7", "2028-01-01", "a-ad")).toEqual({ status: "open", adult: 702 });
+    expect(precio("TO7", "2028-01-08", "a-ad")).toEqual({ status: "closed", adult: null });
+    expect(precio("TO7", "2027-04-17", "a-ad")).toEqual({ status: "open", adult: 594 });
+    expect(precio("TO7", "2027-04-10", "a-ad")).toEqual({ status: "closed", adult: null });
+    expect(precio("TO7", "2027-10-09", "b-pc")).toEqual({ status: "open", adult: 888 });
+    expect(precio("TO7", "2028-03-30", "a-ad")).toEqual({ status: "open", adult: 672 });
+  });
+
+  it("REQ-11305: Información importante de TO7 lista los 19 sábados y el suplemento individual de Navidad", () => {
+    const info = (bundle.trips.find((t) => t.ref === "TO7")!.trip as unknown as { importantInfo: string }).importantInfo;
+    expect(info).not.toMatch(/algunos sábados/);
+    expect(info).toMatch(/30 sep 2027 a marzo 2028/);
+    expect(info).toMatch(/Navidad y Año Nuevo \(16 dic 2027 a 1 ene 2028\):[^\n]*Suplemento individual: A 432 · B 462\./);
+    for (const s of ["17 y 24 de abril", "1 y 15 de mayo", "5 y 19 de junio", "3 y 24 de julio", "7 y 14 de agosto", "4 y 18 de septiembre", "9 y 30 de octubre", "6 y 20 de noviembre", "4 y 11 de diciembre de 2027", "1 de enero de 2028"]) expect(info).toContain(s);
+  });
+
   it("REQ-10867: Rajasthan (lunes): baja hasta el 20 de septiembre, alta desde el 27, Navidad del 20 dic al 3 ene", () => {
     expect(precio("RAJ10", "2027-09-20", "a-ad")).toEqual({ status: "open", adult: 1044 });
     expect(precio("RAJ10", "2027-09-27", "a-ad")).toEqual({ status: "open", adult: 1146 });

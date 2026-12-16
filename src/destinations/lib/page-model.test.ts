@@ -117,10 +117,16 @@ describe("REQ-100: JSON-LD y migas", () => {
     expect(p.crumbs.map((c) => c.name)).toEqual(["Inicio", "Destinos", "México", "Ciudad de México"]);
   });
 
+  it("REQ-11271: el TouristDestination de la ciudad lleva @id <url>#destino para que la guía lo cite en about", () => {
+    const p = cityPage(cdmx.country, cdmx.city, site);
+    const d = p.jsonLd[0] as { "@id": string; url: string };
+    expect(d["@id"]).toBe(`${d.url}#destino`);
+  });
+
   it("REQ-100: país = TouristDestination + BreadcrumbList; hubs = BreadcrumbList", () => {
     expect(types(countryPage(tree[0], site).jsonLd)).toEqual(["TouristDestination", "BreadcrumbList", "ItemList"]); // REQ-582
     expect(types(destinosPage(tree, site).jsonLd)).toEqual(["BreadcrumbList", "ItemList"]);
-    expect(types(primeraPiezaPage(tree, site).jsonLd)).toEqual(["BreadcrumbList", "ItemList"]);
+    expect(types(primeraPiezaPage(tree, site).jsonLd)).toEqual(["BreadcrumbList", "ItemList", "FAQPage"]); // REQ-11062: + preguntas frecuentes propias
   });
 
   it("REQ-100 / REQ-571: ficha = Product+TouristTrip + Offer en la moneda del tour (0 en free tour) + BreadcrumbList con URLs absolutas", () => {

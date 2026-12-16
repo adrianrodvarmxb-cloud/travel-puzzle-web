@@ -134,7 +134,7 @@
     // tráfico; "true" = en producción. Todo lo que no es de FREETOUR sigue los pasos de FREETOUR y cobra con nuestro Stripe;
     // FREETOUR no cambia. El encendido toca cobros: se le pide al PO aparte, uno por uno, con una compra de prueba en Stripe
     // (REQ-10766). Regreso: "false" (no toca datos).
-    "BOOKING_FLOW_UNICO_ENABLED": "preview", // 28-11-2026 (constructora Fable, REQ-10959): PR 3, pasos de Tangol montados; humo del PR en preview; producción sigue en 404 (antes "false", 27-11, REQ-10952)
+    "BOOKING_FLOW_UNICO_ENABLED": "true", // 12-12-2026 (REQ-11328, orden del PO del 12-12 00:43 CDMX «pagos reales todas las experiencias de Tangol»): paso de reserva único y pago en línea de Tangol en producción (botón «Reservar» REQ-11326, reserva real REQ-11320, voucher REQ-11325). Antes "preview" (28-11, REQ-10959). Regreso: "preview" (no toca datos; las reservas hechas siguen vivas)
     // Ficha única, ola 9 «Moneda del visitante» (plan §7; decisión 32 REQ-10610; fuente REQ-10767; REQ-10874). El HTML de la
     // ficha lo guarda el borde 5 min para todos (REQ-3318), así que el panel se pinta en la moneda del proveedor y, con
     // esta bandera en "true", el navegador pide su precio a `/api/precio-local` (país por `cf-ipcountry`, Banxico +
@@ -163,7 +163,7 @@
     // Bloque 17 «Mila» y ayuda del panel con Mila (decisiones 40/42, REQ-10840/REQ-10856): solo lo lee la plantilla única; nunca en FREETOUR.
     "FICHA_MILA_ENABLED": "true",
     // Botón «Agregar a mi viaje» (decisión 23): lo lee la plantilla única; "true" solo con el carrito en servidor (ola 10, REQ-10602).
-    "CART_ADD_ENABLED": "false",
+    "CART_ADD_ENABLED": "mila-preview", // 13-12-2026 (REQ-11429): "mila-preview" = carrito en producción igual que "true" y el botón «Revisar mi viaje con Mila» y /api/agente/carrito solo en versiones sin tráfico (OK visual del PO); "mila" = encendido para Mila. Antes: 12-12-2026 (REQ-11163; PO en la tarjeta del hilo, 22:15 CDMX 11-12: «Sí, fusionar y encender»): «Agregar a mi viaje» y «Tu viaje por día» en producción. Antes "preview". Regreso: "preview"
     // Transporte (tipo M, p. ej. Big Bus bajo solicitud). Regreso: "false" (los viajes siguen en D1, solo se ocultan).
     "TRANSPORT_ENABLED": "true",
     // Lectura escalonada de salidas de Freetour (idiomas y fechas, REQ-049). "true" después de la migración 0012 y con OK.
@@ -193,7 +193,7 @@
     // Retención en tarjeta con Stripe al solicitar (REQ-059). "true" solo cuando el cobro diferido exista en producción.
     "STRIPE_HOLD_ENABLED": "true", // 5-12-2026 (constructora Fable, REQ-11129; PO en vivo: «hazlo ya todo en real y prende», llaves y webhook reales cargados en Cloudflare): retención en tarjeta en producción. Regreso: "false"
     // Ola 8, PR 4c (REQ-10566): tras el aviso «held» de una reserva de Tangol, MakeBooking por la pasarela y captura o liberación (REQ-10565). "false" = el equipo reserva a mano (hoy).
-    "TANGOL_RESERVA_AUTO_ENABLED": "false",
+    "TANGOL_RESERVA_AUTO_ENABLED": "true", // REQ-11314 (PO, 12-12-2026, opción B): reserva automática real en Tangol; exige TANGOL_BOOKING_LIVE en la pasarela (REQ-11312). Regreso: "false"
     // REQ-11174: API de Extime Travel por TourCMS (Palisis). Pide además TOURCMS_AGENT_ID, el secreto TOURCMS_API_KEY y
     // EXTIME_TOURCMS_CHANNEL_ID (los da TourCMS al registrarnos como agente y Extime al conectar su canal). "true" solo tras
     // la validación de Palisis, preview con la bandera encendida, humo y OK visual del PO.
@@ -222,7 +222,10 @@
     // "true" solo con la migración 0017 aplicada, preview, prueba de humo y OK del PO. Nada del sitio la lee todavía (T3).
     // REQ-3510 (INC-015): detenida. Cada corrida dejaba ~50 mil filas en ExperienceTaxonomy sin borrarlas y la base D1
     // llegó a ~9,998 MB de 10 GB. Se vuelve a encender solo con la limpieza de REQ-3511, preview, humo y OK del PO.
-    "TAXONOMY_SYNC_ENABLED": "false",
+    // REQ-10669 / REQ-10676 (olas D4/D5, sin variable nueva por el tope de 128): "guardar" = el cron guarda una fila por
+    // tour en ExperienceClass (migración 0046, sin crecer); "guardar,leer" = además las páginas la leen. "true" sigue
+    // siendo el recálculo viejo de la 0017 (detenido). Se enciende con la 0046 aplicada, preview y humo.
+    "TAXONOMY_SYNC_ENABLED": "guardar,leer", // 16-12-2026 (REQ-11445; PO en la tarjeta del hilo, 00:38 CDMX: «Sí, guardar y leer»): el cron guarda la clasificación por tour (0046 aplicada) y /tours y destinos la leen. Regreso: "false"
     // Taxonomía T3 (REQ-406…408, REQ-261): Free tour = formato pieza-libre (sin 8, 17, 20, 24, 26, 28, 29, 30, 31, 35), sin online,
     // servicios ni categorías sin mapear en /destinos, /la-primera-pieza, sitemaps, inicio y venta cruzada; traslados de FREETOUR a Traslados.
     // "true" con preview, prueba de humo y OK del PO (después de PRIMERA_PIEZA_ENABLED, ya encendida).
@@ -252,7 +255,11 @@
     "EMAIL_CROSS_SELL_ENABLED": "true",
     // REQ-083: casilla «soy mayor de edad» obligatoria en la reserva. "true" con preview, prueba de humo y OK del PO.
     // REQ-3310: encendida (PO, 12 nov 2026), después de REQ-3309.
-    "ADULT_CONTACT_CHECK_ENABLED": "true",
+    // REQ-11408: tras la coma, la lista de espera (REQ-11165) sin variable nueva (tope de 128): "lista-espera-preview" la
+    // enciende solo en hosts de preview para el humo; "lista-espera" en producción solo con OK del PO; "lista-espera-whatsapp"
+    // ofrece además el aviso por WhatsApp (plantilla de Meta aprobada y OK del PO). Regreso: "true" (no toca datos).
+    // REQ-11424: "lista-espera" encendida en producción, solo correo (OK del PO en tarjeta, 13-12-2026 17:06 CDMX).
+    "ADULT_CONTACT_CHECK_ENABLED": "true,lista-espera",
     // REQ-084: casilla de marketing (LFPDPPP) en el registro. "true" con texto aprobado por PO y abogado y con el consentimiento guardado (migración).
     // REQ-11221: "true" por instrucción del PO (11-12-2026 06:07 UTC, «SI FUSIONALO Y PRENDELO DE UNA VEZ», REQ-11222): casilla opcional
     // de recomendaciones en el paso de reserva, guardada con fecha, versión y método (REQ-11202, migración 0039). Regreso: "false".
@@ -314,7 +321,10 @@
     // Redes del día (REQ-1076): publicación automática por red desde .github/workflows/redes-diario.yml. Apagadas = el
     // workflow deja los textos y láminas en el issue «Redes del día» para publicarlos a mano. "true" solo con los
     // tokens del PO como secretos de GitHub (docs/redes/conexion.md), una red por PR y con su OK.
-    "SOCIAL_LINKEDIN_ENABLED": "false",
+    // REQ-11231: LinkedIn encendida con OK del PO (tarjeta, 11-12-2026) como la página de Travel Puzzle: "pagina" =
+    // encendida solo para la página; sin el secreto LINKEDIN_ORG_ID no publica (no cae al perfil). "true" = página o
+    // perfil. Para apagar: "false" en un PR. (Sin variable nueva: el Worker está en el tope de 128.)
+    "SOCIAL_LINKEDIN_ENABLED": "pagina",
     "SOCIAL_FACEBOOK_ENABLED": "true",
     "SOCIAL_INSTAGRAM_ENABLED": "true",
     // «Arma tu viaje» y carrusel de acompañamiento (REQ-104…110). Apagada = /arma-tu-viaje responde 404. "true" con preview y OK del PO.

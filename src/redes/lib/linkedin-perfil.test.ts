@@ -26,6 +26,12 @@ describe("LinkedIn: perfil personal o página de empresa, y vigencia del token",
     expect(redesConfig({}, { LINKEDIN_PERSON_ID: "abc", LINKEDIN_TOKEN: "tok" }).linkedin).toEqual({ mode: "manual", motivo: "SOCIAL_LINKEDIN_ENABLED apagada" });
   });
 
+  it("REQ-11231: con destino «pagina» y sin LINKEDIN_ORG_ID no publica en el perfil: queda manual", () => {
+    const pag = { SOCIAL_LINKEDIN_ENABLED: "pagina" };
+    expect(redesConfig(pag, { LINKEDIN_TOKEN: "tok" }).linkedin).toEqual({ mode: "manual", motivo: "faltan secretos: LINKEDIN_ORG_ID (destino: página)" });
+    expect(redesConfig(pag, { LINKEDIN_TOKEN: "tok", LINKEDIN_ORG_ID: "555" }).linkedin).toMatchObject({ mode: "auto", author: "urn:li:organization:555" });
+  });
+
   it("REQ-11217: avisa desde el día 50 que el token de 60 días vence, y cuando ya venció", () => {
     const hoy = new Date("2027-01-30T12:00:00Z");
     expect(avisoTokenLinkedin(undefined, hoy)).toBeNull();
@@ -62,7 +68,8 @@ describe("REQ-11217: publicación en el perfil (runRedes con fetch simulado de l
       post, siteUrl: "https://travelpuzzle.com.mx", config: redesConfig(on, { LINKEDIN_TOKEN: "tok" }), wait: async () => {}, historial,
       fetch: async (u, init) => {
         if (init?.method === "HEAD") return res(200, {});
-        cuerpos.push({ url: u, body: init?.body, auth: init?.headers?.Authorization });
+        if (u.includes("/rest/images")) return res(500, {}); // REQ-11442: imágenes aparte (ver redes-imagenes.test.ts)
+        cuerpos.push({ url: u, body: init?.body as string | undefined, auth: init?.headers?.Authorization });
         if (u.endsWith("/v2/userinfo")) return res(200, { sub: "aBc12" });
         return res(201, {});
       },
@@ -81,7 +88,8 @@ describe("REQ-11217: publicación en el perfil (runRedes con fetch simulado de l
       post, siteUrl: "https://travelpuzzle.com.mx", config: redesConfig(on, { LINKEDIN_TOKEN: "tok" }), wait: async () => {}, historial,
       fetch: async (u, init) => {
         if (init?.method === "HEAD") return res(200, {});
-        cuerpos.push({ url: u, body: init?.body });
+        if (u.includes("/rest/images")) return res(500, {}); // REQ-11442: imágenes aparte (ver redes-imagenes.test.ts)
+        cuerpos.push({ url: u, body: init?.body as string | undefined });
         if (u.endsWith("/v2/userinfo")) return res(403, { message: "Not enough permissions" });
         if (u.endsWith("/v2/me")) return res(200, { id: "Zz9", localizedFirstName: "A" });
         return res(201, {});

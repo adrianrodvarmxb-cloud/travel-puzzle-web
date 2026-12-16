@@ -52,7 +52,8 @@ const es = {
   expertTitle: "Tu viaje, armado contigo.",
   expertSub: "Mila es nuestra asesora de viaje con inteligencia artificial: te orienta al momento con el conocimiento de nuestros aliados, y nuestro equipo revisa contigo cada detalle antes de confirmar.",
   expertCta: "Hablar con Mila",
-  expertWa: "Hola Travel Puzzle, quiero ayuda para armar mi viaje. Voy a: ",
+  // REQ-11238 (PO, 11 dic 2026, «Mensaje completo»): antes «… Voy a: » y el mensaje llegaba a medias a Mila (7 nov, dos veces).
+  expertWa: "Hola Travel Puzzle, quiero ayuda para armar mi viaje.",
   footerSlogan: "Te armamos tu viaje",
   footerTours: "Experiencias",
   footerContact: "Contacto",
@@ -144,7 +145,7 @@ const en: Copy = {
   expertTitle: "Your trip, built with you.",
   expertSub: "Mila is our travel advisor powered by artificial intelligence: she guides you instantly with our partners' knowledge, and our team reviews every detail with you before confirming.",
   expertCta: "Talk to Mila",
-  expertWa: "Hi Travel Puzzle, I'd like help planning my trip. I'm going to: ",
+  expertWa: "Hi Travel Puzzle, I'd like help planning my trip.", // REQ-11238
   footerSlogan: "Te armamos tu viaje",
   footerTours: "Experiences",
   footerContact: "Contact",

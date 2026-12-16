@@ -19,3 +19,15 @@ describe("REQ-11134: tope de tiempo en las pruebas de humo del deploy", () => {
     });
   }
 });
+
+// INC-037 (15-12-2026): el humo tarda 11–13 min por corrida (13 deploys, con la accesibilidad de REQ-10641) y el tope de
+// 15 min cortó dos deploys sin ninguna página en falla (0d0fe452 se regresó solo; 0e81ff4d no publicó). El tope debe
+// dejar al menos 5 min sobre la duración típica más alta (13 min) y seguir frenando un humo colgado (≤ 20, REQ-11134).
+describe("REQ-11134 (INC-037): el tope deja margen sobre la duración real del humo", () => {
+  for (const nombre of ["Prueba de humo (antes de publicar)", "Prueba de humo (producción)"]) {
+    it(`REQ-11134: «${nombre}» tiene al menos 18 min de tope (13 min típicos + 5 de margen)`, () => {
+      const s = steps.find((x) => x.name === nombre);
+      expect(s!["timeout-minutes"]).toBeGreaterThanOrEqual(18);
+    });
+  }
+});

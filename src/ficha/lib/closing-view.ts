@@ -19,6 +19,8 @@ import type { FichaLang, FichaModel } from "./model";
 import type { FichaPrefill } from "./prefill";
 import { showsProviderRating } from "./rating-visibility";
 import { whatsappLink } from "./whatsapp-context";
+import { avisoJ, textoLegalEn, type AvisoJView } from "./textos-idiomas"; // REQ-11427
+import { LEGAL_PATHS } from "@/legal/lib/labels";
 
 /** §K del dictamen del abogado (19-11-2026), literal. No se edita sin su firma. */
 // REQ-10803
@@ -43,20 +45,29 @@ const COPY = {
     total: (n: number) => `${n} ${n === 1 ? "review" : "reviews"}`,
   },
 };
-const copy = (lang: FichaLang) => (lang === "es" ? COPY.es : COPY.en);
+// REQ-11427: el cierre de la ficha (preguntas, Mila y reseñas) en pt, fr, it y de.
+const COPY_OTROS: Record<"pt" | "fr" | "it" | "de", (typeof COPY)["es"]> = {
+  pt: { preguntas: "Perguntas frequentes", mila: "Ficou alguma dúvida?", milaBody: "Escreva para a Mila, nossa assistente com inteligência artificial, pelo WhatsApp. A mensagem já leva o código desta experiência.", milaCta: "Escrever para a Mila", resenas: "Avaliações", total: (n: number) => `${n} ${n === 1 ? "avaliação" : "avaliações"}` },
+  fr: { preguntas: "Questions fréquentes", mila: "Une question ?", milaBody: "Écrivez à Mila, notre assistante dotée d'intelligence artificielle, sur WhatsApp. Le message contient déjà le code de cette expérience.", milaCta: "Écrire à Mila", resenas: "Avis", total: (n: number) => `${n} avis` },
+  it: { preguntas: "Domande frequenti", mila: "Hai ancora qualche dubbio?", milaBody: "Scrivi a Mila, la nostra assistente con intelligenza artificiale, su WhatsApp. Il messaggio contiene già il codice di questa esperienza.", milaCta: "Scrivi a Mila", resenas: "Recensioni", total: (n: number) => `${n} ${n === 1 ? "recensione" : "recensioni"}` },
+  de: { preguntas: "Häufige Fragen", mila: "Noch Fragen?", milaBody: "Schreiben Sie Mila, unserer KI-Assistentin, über WhatsApp. Die Nachricht enthält bereits den Code dieses Erlebnisses.", milaCta: "Mila schreiben", resenas: "Bewertungen", total: (n: number) => `${n} ${n === 1 ? "Bewertung" : "Bewertungen"}` },
+};
+const copy = (lang: FichaLang) => (lang === "es" ? COPY.es : lang === "en" ? COPY.en : COPY_OTROS[lang as keyof typeof COPY_OTROS] ?? COPY.en);
 
 /** Rótulo del acceso a Mila; lo reusa el panel de reserva (REQ-10856, decisión 43) sin copiar el texto. */
 // REQ-10840 REQ-10856
 export const milaCta = (lang: FichaLang): string => copy(lang).milaCta;
 
-export interface FaqBlockView { heading: string; items: FichaFaq[]; legend: string }
+export interface FaqBlockView { heading: string; items: FichaFaq[]; legend: string; /** REQ-11427 */ legendLang?: string; /** REQ-11427: leyenda §J si la §K salió traducida. */ aviso?: AvisoJView | null }
 
 /** Bloque 16: preguntas y leyenda §K al cierre; null si no hay suficientes preguntas. */
 // REQ-10839 REQ-10803
 export function faqBlockView(f: FichaModel): FaqBlockView | null {
   const items = faqFor(f);
   if (!faqVisible(items)) return null;
-  return { heading: copy(f.lang).preguntas, items, legend: FAQ_LEGEND_K };
+  // REQ-11427: la §K en el idioma de la ficha (traducción de cortesía) y, si salió traducida, la leyenda §J.
+  const k = textoLegalEn(FAQ_LEGEND_K, f.lang);
+  return { heading: copy(f.lang).preguntas, items, legend: k.text, legendLang: k.lang, aviso: k.traducido ? avisoJ(f.lang, LEGAL_PATHS.terms) : null };
 }
 
 export interface MilaBlockView { heading: string; body: string; cta: string; href: string }

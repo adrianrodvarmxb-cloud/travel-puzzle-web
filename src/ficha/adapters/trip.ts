@@ -11,13 +11,14 @@ import type { FichaLang, FichaModel, FichaOption, FichaSection } from "../lib/mo
 import type { TaxonomyBlock } from "@/taxonomy/lib/block";
 import type { FichaMapView } from "@/map/lib/city-pin";
 import { operatorLine } from "../lib/operator";
-import { policySummary, policyText, type CancellationPolicy } from "@/trips/lib/cancel-policy";
+import { policyNote, policySummary, policyText, type CancellationPolicy } from "@/trips/lib/cancel-policy";
 import { tripCopy } from "@/trips/lib/copy";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { infoDepartureTime } from "@/trips/lib/trip-facts";
 import { childRange } from "@/trips/lib/minors"; // REQ-11166
 import { multilineText } from "../lib/meeting-groups";
 import { tripAddons, type TripAddonTexts } from "../lib/trip-addons";
+import { tripSeason } from "../lib/trip-season";
 
 export const TRIP_PROVIDER = "propios";
 /** Formatos de taxonomía que viven en la sección Traslados (decisión 1). */
@@ -35,12 +36,14 @@ export interface TripRow {
   visaInfo?: string | null;
   /** REQ-11169: adicionales del viaje (precio público); opcional. */
   extras?: unknown;
+  /** REQ-10598: disponibilidad guardada (vigencia, días, fechas cerradas); opcional. */
+  availability?: unknown;
 }
 
 export interface TripInput {
   row: TripRow;
   /** Textos ya en el idioma pedido. */
-  texts: { title: string; summary: string | null; description: string | null; /** REQ-11169: nombre y condición de cada extra, ya en el idioma. */ extras?: TripAddonTexts[] };
+  texts: { title: string; summary: string | null; description: string | null; /** REQ-11169: nombre y condición de cada extra, ya en el idioma. */ extras?: TripAddonTexts[]; /** REQ-10901: punto final ya en el idioma. */ endPoint?: string | null };
   gallery: { url: string; alt: string | null }[];
   /** Ciudad y país principales de la ficha (la primera ciudad del viaje). */
   city: { slug: string; name: string };
@@ -55,6 +58,8 @@ export interface TripInput {
   durationText?: string | null;
   /** REQ-10907: «Visa y requisitos» ya en el idioma; sin él, el texto en español de la fila. */
   visaInfo?: string | null;
+  /** REQ-10598: hoy (AAAA-MM-DD) para la ventana de la temporada; sin él, la fila «Temporada» no sale. */
+  today?: string | null;
 }
 
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => htmlToText(String(x ?? ""))).filter(Boolean) : []);
@@ -69,7 +74,11 @@ interface RawMeeting { name?: unknown; instructions?: unknown }
 function cancellation(v: unknown, lang: FichaLang): FichaModel["cancellation"] {
   const p = v as Partial<CancellationPolicy> | null;
   if (!p || typeof p !== "object" || !p.type) return null;
-  const s = policySummary({ type: p.type, tiers: Array.isArray(p.tiers) ? p.tiers : [] });
+  const pol = { type: p.type, tiers: Array.isArray(p.tiers) ? p.tiers : [], note: typeof p.note === "string" ? p.note : undefined, noteEn: typeof p.noteEn === "string" ? p.noteEn : undefined };
+  const s = policySummary(pol);
+  // REQ-11331: con nota del proveedor, la nota completa va en Condiciones y junto al precio la etiqueta corta («Reembolso parcial…»).
+  const note = policyNote(pol, lang);
+  if (note) return { hours: null, text: note, tag: policyText(s, tripCopy(lang)) };
   if (s.kind === "free") return { hours: "hours" in s ? s.hours : s.days * 24, text: null };
   return { hours: null, text: policyText(s, tripCopy(lang)) };
 }
@@ -96,6 +105,7 @@ export function tripToFicha(i: TripInput): FichaModel {
     .map((m) => [m.name, m.instructions].filter((x): x is string => typeof x === "string" && x.trim() !== "").join("\n"))
     .filter(Boolean).join("\n\n"));
   // REQ-11166: la edad de niño solo sale de una opción con tarifa de niño del proveedor (sin ella no se inventa el 3–11).
+  const endText = htmlToText(i.texts.endPoint ?? r.endPoint ?? "").trim(); // REQ-10901
   const ages = options.length ? (r.options as RawOption[]).map((o) => childRange({ child: typeof o.child === "number" ? o.child : null, infant: null, childAgeMin: o.childAgeMin as number, childAgeMax: o.childAgeMax as number })).find((x) => x !== null) ?? null : null;
 
   return {
@@ -111,7 +121,7 @@ export function tripToFicha(i: TripInput): FichaModel {
       durationText: i.durationText ?? null, // REQ-10870
       schedule: infoDepartureTime(r.importantInfo), // REQ-10898
       languages: strs(r.languages).map((l) => l.toLowerCase()),
-      season: null,
+      season: tripSeason(r.availability, i.today, i.lang), // REQ-10598: solo si opera unos meses (opción B, 16-12-2026)
       difficulty: level(r.difficultyLevel),
       ages,
       minPax: typeof r.minPax === "number" && r.minPax > 0 ? r.minPax : null, // REQ-10898
@@ -126,6 +136,7 @@ export function tripToFicha(i: TripInput): FichaModel {
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }
       : { kind: "none", title: meetingTitle },
     meetingText, // REQ-11086
+    hotelPickup: r.hotelPickup === true || r.hotelPickup === 1 ? true : r.hotelPickup === false || r.hotelPickup === 0 ? false : null, // REQ-10908
     price: typeof r.priceFrom === "number" && r.priceFrom > 0 ? { amount: r.priceFrom, currency: r.currency, per: "person" } : null,
     options: options.length > 1 ? options : [],
     addons: tripAddons(r.extras, { currency: r.currency, texts: i.texts.extras }), // REQ-11169 (se ven solo con FICHA_ADDONS_ENABLED)
@@ -133,7 +144,9 @@ export function tripToFicha(i: TripInput): FichaModel {
     visa: htmlToLines(i.visaInfo?.trim() ? i.visaInfo : (r.visaInfo ?? "")), // REQ-10907 (el texto del gestor tal cual; VISA_ENABLED no cambia)
     requirements: htmlToLines(r.accessibility),
     cancellation: cancellation(r.cancellation, i.lang), // REQ-10890
-    notes: [...htmlToLines(r.importantInfo), ...(r.priceNote ? [htmlToText(r.priceNote)] : []), ...(r.endPoint ? [htmlToText(r.endPoint)] : [])],
+    // REQ-10901: el punto final ya no va como nota suelta: va al bloque 11 («Termina en» o «Regresa al mismo punto»).
+    notes: [...htmlToLines(r.importantInfo), ...(r.priceNote ? [htmlToText(r.priceNote)] : [])],
+    endPoint: endText ? { text: endText, lat: null, lng: null } : null, // REQ-10901 (los viajes no traen coordenadas del final)
     operator: operatorLine(r.agencyId ?? TRIP_PROVIDER, i.agencyName),
     booking: { mode: r.purchaseMode === "buy" ? "purchase" : "request", chargedBy: "travelpuzzle", leadHours: r.minNoticeHours > 0 ? r.minNoticeHours : null },
   };

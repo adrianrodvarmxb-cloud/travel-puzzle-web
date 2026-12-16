@@ -110,3 +110,17 @@ describe("REQ-11086: punto de encuentro por temporada en viajes de agencia", () 
   });
 });
 
+
+// REQ-10598: la temporada sale del calendario del viaje y solo si es de temporada (opción B del PO, 16-12-2026).
+describe("REQ-10598: temporada del viaje en Datos clave", () => {
+  it("REQ-10598: vigencia de marzo a septiembre → «De marzo a septiembre»; todo el año o sin ventana → sin fila", () => {
+    const av = { weekdays: [1], closedDates: [], seasons: [], validFrom: "2027-03-22", validTo: "2027-09-13" };
+    const temporada = tripToFicha({ ...base(), row: { ...base().row, availability: av }, today: "2026-12-16" });
+    expect(temporada.facts.season).toBe("De marzo a septiembre");
+    expect(checkFicha(temporada).ok).toBe(true);
+    expect(tripToFicha({ ...base(), row: { ...base().row, availability: { weekdays: [0, 1, 2, 3, 4, 5, 6], closedDates: [], seasons: [] } }, today: "2026-12-16" }).facts.season).toBeNull();
+    // Con vigencia, la ventana sale de la vigencia; sin vigencia y sin hoy, no hay ventana: sin fila.
+    expect(tripToFicha({ ...base(), row: { ...base().row, availability: av } }).facts.season).toBe("De marzo a septiembre");
+    expect(tripToFicha({ ...base(), row: { ...base().row, availability: { weekdays: [0], closedDates: ["2027-01-03"], seasons: [] } } }).facts.season).toBeNull();
+  });
+});
