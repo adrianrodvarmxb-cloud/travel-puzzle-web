@@ -8,7 +8,7 @@
  * - Los textos generales (pago, propina, qué llevar, llegar tarde) son los de `src/help/lib/faq.ts`, sin copiarlos.
  * - Menos de tres preguntas: el bloque no sale (`FAQ_MIN` de `blocks.ts`; en FREETOUR además tras la revisión de
  *   cumplimiento, `freetourFaqEnabled`).
- * - Nunca nombra al operador ni trae neto o teléfonos (REQ-10540). Español e inglés (los demás idiomas usan inglés).
+ * - Nunca nombra al operador ni trae neto o teléfonos (REQ-10540). En los 6 idiomas del sitio (REQ-11427).
  * Puro.
  */
 import { faqTopics } from "@/help/lib/faq";
@@ -53,15 +53,81 @@ const COPY = {
     tarde: "What if I'm late or don't show up?",
     tardeA: "Be on time at the meeting point: otherwise the provider may deny access without a refund. On paid experiences, not showing up may incur the charge the experience states before booking.",
   },
+  // REQ-11427: pt, fr, it y de.
+  pt: {
+    cancelacion: "Posso cancelar sem custo?",
+    duracion: "Quanto tempo dura?",
+    duracionA: (d: string) => `Dura ${d}.`,
+    punto: "Onde é o ponto de encontro?",
+    puntoA: (t: string) => `Em ${t}. Os detalhes exatos vêm na sua confirmação.`,
+    idioma: "Em que idioma é?",
+    idiomaA: (l: string) => `O guia fala ${l}.`,
+    ninos: "Crianças podem ir?",
+    ninosA: (a: number, b: number) => `Sim. A tarifa infantil vale de ${a} a ${b} anos.`,
+    lista: (xs: string[]) => xs.join(", ") + ".",
+    pago: "Como se pagam as experiências pagas?",
+    pagoA: "O preço, a forma de pagamento e a política de cancelamento aparecem em cada experiência antes de reservar e também vêm na sua confirmação.",
+    tarde: "O que acontece se eu chegar atrasado ou não comparecer?",
+    tardeA: "Chegue pontualmente ao ponto de encontro: caso contrário, o prestador pode negar o acesso sem reembolso. Nas experiências pagas, não comparecer pode gerar a cobrança que a experiência indica antes de reservar.",
+  },
+  fr: {
+    cancelacion: "Puis-je annuler sans frais ?",
+    duracion: "Combien de temps dure-t-il ?",
+    duracionA: (d: string) => `Durée : ${d}.`,
+    punto: "Où est le point de rendez-vous ?",
+    puntoA: (t: string) => `${t}. Les détails exacts figurent dans votre confirmation.`,
+    idioma: "Dans quelle langue ?",
+    idiomaA: (l: string) => `Le guide parle ${l}.`,
+    ninos: "Les enfants peuvent-ils participer ?",
+    ninosA: (a: number, b: number) => `Oui. Le tarif enfant s'applique de ${a} à ${b} ans.`,
+    lista: (xs: string[]) => xs.join(", ") + ".",
+    pago: "Comment payer les expériences payantes ?",
+    pagoA: "Le prix, le mode de paiement et la politique d'annulation sont indiqués sur chaque expérience avant la réservation et figurent aussi dans votre confirmation.",
+    tarde: "Que se passe-t-il si j'arrive en retard ou si je ne me présente pas ?",
+    tardeA: "Soyez ponctuel au point de rendez-vous : sinon, le prestataire peut vous refuser l'accès sans remboursement. Pour les expériences payantes, ne pas vous présenter peut entraîner les frais que l'expérience indique avant la réservation.",
+  },
+  it: {
+    cancelacion: "Posso cancellare senza costi?",
+    duracion: "Quanto dura?",
+    duracionA: (d: string) => `Dura ${d}.`,
+    punto: "Dov'è il punto d'incontro?",
+    puntoA: (t: string) => `${t}. I dettagli esatti arrivano con la conferma.`,
+    idioma: "In che lingua si svolge?",
+    idiomaA: (l: string) => `La guida parla ${l}.`,
+    ninos: "Possono partecipare i bambini?",
+    ninosA: (a: number, b: number) => `Sì. La tariffa bambini si applica dai ${a} ai ${b} anni.`,
+    lista: (xs: string[]) => xs.join(", ") + ".",
+    pago: "Come si pagano le esperienze a pagamento?",
+    pagoA: "Il prezzo, il metodo di pagamento e la politica di cancellazione sono indicati in ogni esperienza prima della prenotazione e si trovano anche nella conferma.",
+    tarde: "Cosa succede se arrivo in ritardo o non mi presento?",
+    tardeA: "Presentati puntuale al punto d'incontro: altrimenti il fornitore può negarti l'accesso senza rimborso. Nelle esperienze a pagamento, la mancata presentazione può comportare l'addebito che l'esperienza indica prima della prenotazione.",
+  },
+  de: {
+    cancelacion: "Kann ich kostenlos stornieren?",
+    duracion: "Wie lange dauert es?",
+    duracionA: (d: string) => `Dauer: ${d}.`,
+    punto: "Wo ist der Treffpunkt?",
+    puntoA: (t: string) => `${t}. Die genauen Details stehen in Ihrer Bestätigung.`,
+    idioma: "In welcher Sprache?",
+    idiomaA: (l: string) => `Der Guide spricht ${l}.`,
+    ninos: "Können Kinder teilnehmen?",
+    ninosA: (a: number, b: number) => `Ja. Der Kindertarif gilt von ${a} bis ${b} Jahren.`,
+    lista: (xs: string[]) => xs.join(", ") + ".",
+    pago: "Wie bezahle ich kostenpflichtige Erlebnisse?",
+    pagoA: "Preis, Zahlungsart und Stornobedingungen stehen vor der Buchung bei jedem Erlebnis und auch in Ihrer Bestätigung.",
+    tarde: "Was passiert, wenn ich zu spät komme oder nicht erscheine?",
+    tardeA: "Seien Sie pünktlich am Treffpunkt: Andernfalls kann der Anbieter Ihnen den Zutritt ohne Erstattung verweigern. Bei kostenpflichtigen Erlebnissen kann ein Nichterscheinen die Gebühr auslösen, die das Erlebnis vor der Buchung angibt.",
+  },
 };
 
-const helpItem = (lang: "es" | "en", id: string) => faqTopics(lang).flatMap((t) => t.items).find((i) => i.id === id) ?? null;
+type FaqLang = keyof typeof COPY;
+const helpItem = (lang: FaqLang, id: string) => faqTopics(lang).flatMap((t) => t.items).find((i) => i.id === id) ?? null;
 const isFree = (f: FichaModel) => f.price !== null && f.price.amount <= 0 && f.booking.chargedBy === "none";
 
 /** Preguntas de la ficha, en el orden fijo, solo con datos reales. */
 // REQ-10822
 export function faqFor(f: FichaModel): FichaFaq[] {
-  const lang: "es" | "en" = f.lang === "es" ? "es" : "en";
+  const lang: FaqLang = f.lang in COPY ? (f.lang as FaqLang) : "en"; // REQ-11427
   const c = COPY[lang];
   const facts = keyFactsRows(f.facts, f.lang);
   const fact = (id: string) => facts.find((r) => r.id === id)?.value ?? null;
