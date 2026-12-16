@@ -134,8 +134,29 @@ export function autorDeUserinfo(json: Record<string, unknown>): string {
   return `urn:li:person:${sub}`;
 }
 
-// REQ-1079, REQ-11217
-export function linkedinPostRequest(c: { author?: string | null; orgId?: string; token: string; version: string }, text: string, article: { url: string; title: string; description: string }) {
+/** REQ-11442: pide a LinkedIn dónde subir una imagen (Images API, initializeUpload) a nombre del autor del post. */
+export function linkedinImagenInitRequest(c: { token: string; version: string }, owner: string) {
+  return {
+    url: "https://api.linkedin.com/rest/images?action=initializeUpload",
+    method: "POST" as const,
+    headers: { Authorization: `Bearer ${c.token}`, "LinkedIn-Version": c.version, "X-Restli-Protocol-Version": "2.0.0", "Content-Type": "application/json" },
+    json: { initializeUploadRequest: { owner } },
+  };
+}
+
+/** REQ-11442: URL de subida y URN de la imagen; si no vienen, falla con un mensaje claro. */
+export function imagenDeInit(json: Record<string, unknown>): { uploadUrl: string; image: string } {
+  const v = (json.value ?? {}) as Record<string, unknown>;
+  if (typeof v.uploadUrl !== "string" || typeof v.image !== "string") throw new Error(`LinkedIn no devolvió uploadUrl/image: ${JSON.stringify(json).slice(0, 200)}`);
+  return { uploadUrl: v.uploadUrl, image: v.image };
+}
+
+/** REQ-11442: LinkedIn exige de 2 a 20 imágenes en un post multiImage; con menos, el post va con la tarjeta del enlace. */
+export const LI_MULTI = { min: 2, max: 20 } as const;
+
+// REQ-1079, REQ-11217, REQ-11442 (imágenes: las láminas del día en lugar de la tarjeta del enlace)
+export function linkedinPostRequest(c: { author?: string | null; orgId?: string; token: string; version: string }, text: string, article: { url: string; title: string; description: string }, imagenes: { id: string; altText: string }[] = []) {
+  const multi = imagenes.length >= LI_MULTI.min ? imagenes.slice(0, LI_MULTI.max) : null;
   return {
     url: "https://api.linkedin.com/rest/posts",
     method: "POST" as const,
@@ -145,7 +166,7 @@ export function linkedinPostRequest(c: { author?: string | null; orgId?: string;
       commentary: littleText(text),
       visibility: "PUBLIC",
       distribution: { feedDistribution: "MAIN_FEED", targetEntities: [], thirdPartyDistributionChannels: [] },
-      content: { article: { source: article.url, title: article.title, description: article.description } },
+      content: multi ? { multiImage: { images: multi } } : { article: { source: article.url, title: article.title, description: article.description } },
       lifecycleState: "PUBLISHED",
       isReshareDisabledByAuthor: false,
     },
