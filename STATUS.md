@@ -4,6 +4,10 @@ Actualizado: 16 dic 2026, 00:20 UTC (15-12, 18:20 CDMX): hilo «Cerrar folios ab
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11126 | Regla de operación del plan del 4-12 | NUEVO | — | — | CUMPLIDO |
+| REQ-11152 | Lista consolidada de pendientes del 7-12 | NUEVO | — | — | CUMPLIDO |
+| REQ-10683 | Folios de otros proyectos en revisiones de 12 h | NUEVO | — | — | CANCELADO |
+| REQ-1404 | Borrador viejo a Fantástica China | NUEVO | — | — | CANCELADO |
 | REQ-11142 | Carrusel 60/40 y header 64 px en celular | NUEVO | `src/cart/lib/empty-carousel.ts`, `src/components/layout/Navbar.tsx` | `src/cart/lib/empty-carousel.test.ts` | CUMPLIDO |
 | REQ-062 | Header con logo animado en todas las páginas públicas | NUEVO | `src/layout/` | `src/layout/site-header.test.ts` | CUMPLIDO |
 | REQ-11060 | Logo animado ligero (≤ 40 KB) | NUEVO | `src/perf/lib/logo.ts` | `src/perf/lib/logo.test.ts` | CUMPLIDO |
