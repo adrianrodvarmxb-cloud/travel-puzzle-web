@@ -35,19 +35,29 @@ export function singleCancellation(i: { structuredHours: (number | null | undefi
 const SUMMARY = {
   es: { h: (n: number) => `Cancelación sin cargo hasta ${n} h antes de la salida.`, d: (n: number) => `Cancelación sin cargo hasta ${n} días antes de la salida.` },
   en: { h: (n: number) => `Free cancellation up to ${n} h before departure.`, d: (n: number) => `Free cancellation up to ${n} days before departure.` },
+  pt: { h: (n: number) => `Cancelamento sem custo até ${n} h antes da saída.`, d: (n: number) => `Cancelamento sem custo até ${n} dias antes da saída.` },
+  fr: { h: (n: number) => `Annulation sans frais jusqu'à ${n} h avant le départ.`, d: (n: number) => `Annulation sans frais jusqu'à ${n} jours avant le départ.` },
+  de: { h: (n: number) => `Kostenlose Stornierung bis ${n} Std. vor Abfahrt.`, d: (n: number) => `Kostenlose Stornierung bis ${n} Tage vor Abfahrt.` },
+  it: { h: (n: number) => `Cancellazione gratuita fino a ${n} h prima della partenza.`, d: (n: number) => `Cancellazione gratuita fino a ${n} giorni prima della partenza.` },
 };
 
 // REQ-10998 (pedido de ficha D3): junto al precio va solo una etiqueta corta; la frase completa queda en «Condiciones».
 const TAG = {
   es: { h: (n: number) => `Cancelación gratis hasta ${n} h`, d: (n: number) => `Cancelación gratis hasta ${n} días` },
   en: { h: (n: number) => `Free cancellation up to ${n} h`, d: (n: number) => `Free cancellation up to ${n} days` },
+  pt: { h: (n: number) => `Cancelamento grátis até ${n} h`, d: (n: number) => `Cancelamento grátis até ${n} dias` },
+  fr: { h: (n: number) => `Annulation gratuite jusqu'à ${n} h`, d: (n: number) => `Annulation gratuite jusqu'à ${n} jours` },
+  de: { h: (n: number) => `Kostenlose Stornierung bis ${n} Std.`, d: (n: number) => `Kostenlose Stornierung bis ${n} Tage` },
+  it: { h: (n: number) => `Cancellazione gratuita fino a ${n} h`, d: (n: number) => `Cancellazione gratuita fino a ${n} giorni` },
 };
+// REQ-11427: cada idioma del sitio con su texto (antes pt/fr/de/it caían a inglés).
+const byLang = <T,>(m: Record<string, T>, lang: string): T => m[lang] ?? m.en;
 
 /** Etiqueta corta del mismo plazo, para el panel y la barra; en días desde 72 h cuando es exacto. */
 // REQ-10998
 export function cancellationTag(hours: number | null | undefined, lang: string): string | null {
   if (typeof hours !== "number" || !Number.isFinite(hours) || hours <= 0) return null;
-  const t = lang === "es" ? TAG.es : TAG.en;
+  const t = byLang(TAG, lang);
   return hours >= 72 && hours % 24 === 0 ? t.d(hours / 24) : t.h(hours);
 }
 
@@ -55,6 +65,6 @@ export function cancellationTag(hours: number | null | undefined, lang: string):
 // REQ-10655
 export function cancellationSummary(hours: number | null | undefined, lang: string): string | null {
   if (typeof hours !== "number" || !Number.isFinite(hours) || hours <= 0) return null;
-  const t = lang === "es" ? SUMMARY.es : SUMMARY.en;
+  const t = byLang(SUMMARY, lang);
   return hours >= 72 && hours % 24 === 0 ? t.d(hours / 24) : t.h(hours);
 }

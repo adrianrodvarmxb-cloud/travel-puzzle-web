@@ -66,11 +66,16 @@ export interface PanelView {
   paidPolicy: ShownPolicy | null;
 }
 
-const ADD: Record<"es" | "en", { label: string; quote: string }> = {
+const ADD: Record<FichaLang, { label: string; quote: string }> = {
   es: { label: "Agregar a mi viaje", quote: "Por cotizar" },
   en: { label: "Add to my trip", quote: "To be quoted" },
+  pt: { label: "Adicionar à minha viagem", quote: "A cotar" },
+  fr: { label: "Ajouter à mon voyage", quote: "Sur devis" },
+  de: { label: "Zu meiner Reise hinzufügen", quote: "Auf Anfrage" },
+  it: { label: "Aggiungi al mio viaggio", quote: "Da quotare" },
 };
-const add = (lang: FichaLang) => (lang === "es" ? ADD.es : ADD.en);
+// REQ-11427: cada idioma del sitio con su texto (antes pt/fr/de/it caían a inglés).
+const add = (lang: FichaLang) => ADD[lang] ?? ADD.en;
 
 /** Texto de pago por clave; null si la clave no lleva texto o falta el precio que el texto necesita. */
 // REQ-10854

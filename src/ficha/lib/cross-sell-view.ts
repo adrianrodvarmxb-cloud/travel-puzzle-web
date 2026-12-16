@@ -22,8 +22,13 @@ const norm = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
 const COPY = {
   es: { completa: "Completa tu viaje", otras: (city: string) => `Otras experiencias en ${city}` },
   en: { completa: "Complete your trip", otras: (city: string) => `More experiences in ${city}` },
+  pt: { completa: "Complete sua viagem", otras: (city: string) => `Outras experiências em ${city}` },
+  fr: { completa: "Complétez votre voyage", otras: (city: string) => `Autres expériences à ${city}` },
+  de: { completa: "Vervollständige deine Reise", otras: (city: string) => `Weitere Erlebnisse in ${city}` },
+  it: { completa: "Completa il tuo viaggio", otras: (city: string) => `Altre esperienze a ${city}` },
 };
-const copy = (lang: FichaLang) => (lang === "es" ? COPY.es : COPY.en);
+// REQ-11427: cada idioma del sitio con su texto (antes pt/fr/de/it caían a inglés).
+const copy = (lang: FichaLang) => COPY[lang] ?? COPY.en;
 
 /** Tarjeta de transporte propio o de agencia (ya elegida por `nearUnified`). */
 export interface TransportCard { id: string; title: string; href: string; provider: string | null; imageUrl?: string | null }
