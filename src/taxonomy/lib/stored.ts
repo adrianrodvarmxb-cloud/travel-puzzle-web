@@ -91,12 +91,33 @@ export function toStoredRow(id: string, c: CatalogClass, version: string, hash: 
  * («mientras termina, solo los tours con etiqueta vieja se calculan al momento»).
  */
 // REQ-10676 / REQ-11444
-export function fromStored(row: Pick<StoredRow, "version" | "inputHash" | "sourceUpdatedAt" | "formato" | "seccion" | "guiaEnPersona" | "temas" | "atributos"> | null | undefined, version: string, sourceUpdatedAt?: string | null): CatalogClass | null {
+export function fromStored(row: StoredClassLike | null | undefined, version: string, sourceUpdatedAt?: string | null): CatalogClass | null {
   if (!row || row.version !== version || !row.inputHash) return null;
-  if (sourceUpdatedAt != null && row.sourceUpdatedAt != null && String(row.sourceUpdatedAt) !== String(sourceUpdatedAt)) return null;
+  if (sourceUpdatedAt != null && row.sourceUpdatedAt != null && !sameInstant(row.sourceUpdatedAt, sourceUpdatedAt)) return null;
   return {
     formato: row.formato as FormatoOEstado, seccion: row.seccion as Seccion, guiaEnPersona: Number(row.guiaEnPersona) === 1,
     temas: jsonList(row.temas), atributos: jsonList(row.atributos),
+  };
+}
+
+/** Mismo instante aunque el formato difiera («…+00:00» de Prisma o «…Z» de toISOString). */
+function sameInstant(a: unknown, b: unknown): boolean {
+  const x = Date.parse(String(a)), y = Date.parse(String(b));
+  return Number.isFinite(x) && Number.isFinite(y) ? x === y : String(a) === String(b);
+}
+
+export type StoredClassLike = Pick<StoredRow, "version" | "inputHash" | "sourceUpdatedAt" | "formato" | "seccion" | "guiaEnPersona" | "temas" | "atributos">;
+
+/** REQ-11445: columnas y JOIN de la fila guardada para las consultas de las páginas (solo con «guardar,leer»: la 0046 aplicada). */
+export const STORED_SELECT = `ec."version" AS "ecVersion", ec."inputHash" AS "ecHash", ec."sourceUpdatedAt" AS "ecUpdatedAt", ec."formato" AS "ecFormato",
+  ec."seccion" AS "ecSeccion", ec."guiaEnPersona" AS "ecGuia", ec."temas" AS "ecTemas", ec."atributos" AS "ecAtributos"`;
+export const STORED_JOIN = (tourAlias = "t") => `LEFT JOIN "ExperienceClass" ec ON ec."experienceKind" = 'tour' AND ec."experienceId" = ${tourAlias}."id"`;
+// REQ-11445
+export function storedFromRow(r: Record<string, unknown>): StoredClassLike | null {
+  if (r.ecVersion == null) return null;
+  return {
+    version: String(r.ecVersion), inputHash: String(r.ecHash ?? ""), sourceUpdatedAt: r.ecUpdatedAt == null ? null : String(r.ecUpdatedAt),
+    formato: String(r.ecFormato), seccion: String(r.ecSeccion), guiaEnPersona: Number(r.ecGuia), temas: String(r.ecTemas ?? "[]"), atributos: String(r.ecAtributos ?? "[]"),
   };
 }
 
