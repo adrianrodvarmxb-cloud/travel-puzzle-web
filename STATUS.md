@@ -1,5 +1,13 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 13 dic 2026, 23:59 UTC (17:59 CDMX): hilo «Mejorar la página de LinkedIn de Travel Puzzle» (Opus), frente #1261. Página de LinkedIn renovada con OK del PO (logo, portada, eslogan, Acerca de ES/EN, botón con UTM, 16 especialidades, presentación fijada; material en `docs/redes/linkedin/`). Publicaciones diarias más atractivas: hashtags del destino (REQ-11440), texto corto con pregunta (REQ-11441, reemplaza REQ-1070), láminas como imágenes del post de LinkedIn (REQ-11442) y velo más ligero en las láminas (REQ-11443).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11440 | Hashtags del destino de cada entrada (sin #Europa en Argentina) | NUEVO (PO 13-12) | `src/redes/lib/textos.ts` | `src/redes/redes-imagenes.test.ts` | CUMPLIDO |
+| REQ-11441 | LinkedIn corto: gancho, datos sin citas repetidas, fuente una vez, pregunta, 3 hashtags (reemplaza REQ-1070) | NUEVO (PO 13-12) | `src/redes/lib/textos.ts` | `src/redes/redes-imagenes.test.ts`, `src/redes/lib/textos.test.ts` | CUMPLIDO |
+| REQ-11442 | LinkedIn publica las láminas como imágenes (multiImage); si fallan, tarjeta del enlace | NUEVO (PO 13-12) | `src/redes/lib/api.ts`, `src/redes/run.ts` | `src/redes/redes-imagenes.test.ts`, `src/redes/lib/linkedin-perfil.test.ts` | CUMPLIDO |
+| REQ-11443 | Láminas con la foto visible (velo ligero sin texto) | NUEVO (PO 13-12) | `src/redes/lib/laminas.ts` | `src/redes/redes-imagenes.test.ts` | CUMPLIDO |
 Actualizado: 16 dic 2026, 08:45 UTC (02:45 CDMX): constructora (Fable). **REQ-11412 (folio abierto; congelamiento):** cifras y continentes del inicio (calificación ponderada sobre ~10,313 tours con reseñas, `Tour` por Prisma ~284 veces al día, ~2.9 M filas) se leen una vez para los 6 idiomas: memo `homeStats` (30 min, KV) en `src/home/candidates-cache.ts`. Sin cambio visible. Prueba `npx vitest run src/home/load.test.ts -t REQ-11412`. Medir en el reporte de D1 del 17-12.
 
 Actualizado: 16 dic 2026, 01:20 UTC (15-12, 19:20 CDMX): constructora (Fable). **INC-037 (REQ-11134):** el tope de 15 min del humo cortó dos deploys sanos (0d0fe452 se regresó solo, 0e81ff4d no publicó); el humo tarda 11–13 min. Tope a 20 min en los dos pasos y prueba de margen (≥ 18). `docs/incidentes/INC-037.md`.
