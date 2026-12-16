@@ -64,6 +64,10 @@
   --color-tp-blue-light: var(--tp-blue-light);
   --color-tp-blue-dark: var(--tp-blue-dark);
   --color-tp-orange-primary: var(--tp-orange-primary);
+  --color-tp-orange-cta: var(--tp-orange-cta);
+  --color-tp-orange-cta-hover: var(--tp-orange-cta-hover);
+  --color-tp-cta: var(--tp-cta-blue);
+  --color-tp-cta-hover: var(--tp-cta-blue-hover);
   --color-tp-orange-light: var(--tp-orange-light);
   --color-tp-purple: var(--tp-purple-primary);
   --color-tp-green: var(--tp-green-primary);

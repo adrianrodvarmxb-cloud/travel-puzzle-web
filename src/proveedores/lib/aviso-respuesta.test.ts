@@ -1,0 +1,41 @@
+// REQ-11421: el aviso al PO cuando un proveedor responde: corto, en español, qué dijo y qué hacer; si no hay nada que hacer, no se avisa.
+import { describe, it, expect } from "vitest";
+import { avisoRespuesta, resumenUnaLinea } from "./aviso-respuesta";
+import type { Pregunta } from "./preguntas";
+
+const p = (id: string, es: string): Pregunta => ({ id, tema: "alta", es, en: es, req: null, desde: "2026-11-11", cerrada: null });
+const terminos = p("dc:04", "Sus términos y condiciones vigentes.");
+const acuerdo = p("dc:05", "Sus comentarios al acuerdo de intermediación.");
+
+describe("REQ-11421: resumen en una línea", () => {
+  it("REQ-11421: salta el saludo y deja la primera frase útil, cortada", () => {
+    expect(resumenUnaLinea("Hola Adrián,\n\nLes mando los términos 2027 adjuntos. Cualquier duda me dicen.\n\nSaludos")).toBe("Les mando los términos 2027 adjuntos.");
+    expect(resumenUnaLinea("Buenos días estimados aliados:\n" + "a".repeat(300)).length).toBeLessThanOrEqual(141);
+    expect(resumenUnaLinea("")).toBe("(sin texto; revisa el correo)");
+  });
+});
+
+describe("REQ-11421: aviso al PO", () => {
+  it("REQ-11421: primera línea «<Proveedor> respondió: …» y «Qué hacer: revisa y cierra en la ficha …» cuando algo parece contestado", () => {
+    const a = avisoRespuesta({ proveedor: "Destino Colombia", texto: "Hola,\nLes mando los términos y condiciones vigentes 2027.", propuesta: { contestadas: [terminos], abiertas: [acuerdo], aMedias: [] } });
+    expect(a).not.toBeNull();
+    expect(a!.asunto).toBe("Destino Colombia respondió");
+    const lineas = a!.texto.split("\n");
+    expect(lineas[0]).toBe("Destino Colombia respondió: Les mando los términos y condiciones vigentes 2027.");
+    expect(a!.texto).toContain("Qué hacer: revisa y cierra en la ficha del proveedor: Sus términos y condiciones vigentes");
+    expect(a!.texto).toContain("Sigue abierta: Sus comentarios al acuerdo de intermediación");
+    expect(a!.texto).not.toMatch(/Parecen contestadas|Es una propuesta/);
+  });
+  it("REQ-11421: si el proveedor pregunta algo y no contesta nada, el «Qué hacer» es contestarle", () => {
+    const a = avisoRespuesta({ proveedor: "Tangol", texto: "Hola, ¿nos pueden mandar su RNT?", propuesta: { contestadas: [], abiertas: [acuerdo], aMedias: [] } });
+    expect(a!.texto.split("\n")[0]).toBe("Tangol respondió: ¿nos pueden mandar su RNT?");
+    expect(a!.texto).toContain("Qué hacer: contéstale lo que pregunta");
+  });
+  it("REQ-11421: lo que contestó a medias se dice para revisarlo", () => {
+    const a = avisoRespuesta({ proveedor: "X", texto: "Los términos los mandamos la otra semana.", propuesta: { contestadas: [], abiertas: [terminos], aMedias: [terminos] } });
+    expect(a!.texto).toContain("Qué hacer: revisa en la ficha del proveedor; contestó a medias: Sus términos y condiciones vigentes");
+  });
+  it("REQ-11421: si no contesta nada ni pregunta nada, no se avisa (nada que hacer)", () => {
+    expect(avisoRespuesta({ proveedor: "X", texto: "Gracias, quedamos atentos.", propuesta: { contestadas: [], abiertas: [acuerdo], aMedias: [] } })).toBeNull();
+  });
+});

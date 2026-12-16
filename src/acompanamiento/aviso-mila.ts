@@ -1,0 +1,39 @@
+/**
+ * I/O · REQ-11415 · REQ-11416 (frente #1206): el envío del aviso a Mila (POST <origen de MILA_AVISOS_URL>/api/avisos/reserva,
+ * firmado con MILA_AVISOS_SECRET) para las compras con API y los correos del acompañamiento. Sin variable nueva (el Worker
+ * está en el tope de 128): el interruptor es la constante de abajo, en false hasta que Mila tenga encendidos
+ * RESERVA_SOLICITUD_AVISOS_ON y PLANTILLAS_POSTCOMPRA_ON (zoefel-mila REQ-075, REQ-100) y Meta apruebe las plantillas.
+ * Nunca lanza: si Mila no lo manda (enviado:false, 404, 503 o falla de red) no pasa nada más; el correo sale igual.
+ */
+import { urlAvisosReserva, type CuerpoAvisoMila } from "@/reservas-proveedor/lib/aviso-cliente";
+
+/** Interruptor en código (REQ-11415, REQ-11416). Apagado: el sitio no llama a Mila después de la compra. */
+// REQ-11415
+export const AVISOS_MILA_POSTCOMPRA_ON = false;
+
+type Env = Record<string, string | undefined>;
+export type EnviarAvisoMila = (cuerpo: CuerpoAvisoMila) => Promise<unknown>;
+
+/** El POST firmado a Mila; undefined sin MILA_AVISOS_URL https. Lanza si Mila responde un error (para quien quiera saberlo). */
+// REQ-11415
+export function enviarAvisoMila(env: Env, f?: typeof fetch): EnviarAvisoMila | undefined {
+  const url = urlAvisosReserva(env.MILA_AVISOS_URL);
+  if (!url) return undefined;
+  return async (cuerpo) => {
+    const res = await (f ?? fetch)(url, { method: "POST", headers: { authorization: `Bearer ${env.MILA_AVISOS_SECRET ?? ""}`, "content-type": "application/json" },
+      body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) throw new Error(`avisos/reserva ${res.status}`);
+    return res.json().catch(() => null);
+  };
+}
+
+/** REQ-11415 · REQ-11416: el aviso de después de la compra, solo con el interruptor encendido; nunca lanza. */
+// REQ-11415 REQ-11416
+export function avisoMilaPostcompra(env: Env, on: boolean = AVISOS_MILA_POSTCOMPRA_ON, f?: typeof fetch): EnviarAvisoMila | undefined {
+  const enviar = on ? enviarAvisoMila(env, f) : undefined;
+  if (!enviar) return undefined;
+  return async (cuerpo) => {
+    try { return await enviar(cuerpo); }
+    catch (e) { console.warn(`[aviso a Mila] ${cuerpo.folio} ${cuerpo.estado}: ${(e as Error).message}; sigue el correo`); return null; }
+  };
+}

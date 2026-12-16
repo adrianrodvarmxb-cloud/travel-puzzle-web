@@ -8,7 +8,9 @@ type Mail = { to: string; subject: string; html: string; text: string };
 
 export interface HeldPayment {
   payment: { id: string; paymentIntent: string | null; amountCentavos: number; originalAmount: number; originalCurrency: string; kind: PaymentKind };
-  request: { id: string; ref: string; tripTitle: string; email: string; firstName: string; date: string; adults: number; children: number; infants: number };
+  request: { id: string; ref: string; tripTitle: string; email: string; firstName: string; date: string; adults: number; children: number; infants: number;
+    /** REQ-10794: operador en destino de la reserva, si consta. */
+    operador?: string | null };
 }
 
 export interface SettleDeps {
@@ -63,7 +65,7 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   if (!h) return { ok: false, code: "not_held" };
   const { payment: p, request: r } = h;
   if (!p.paymentIntent) return { ok: false, code: "invalid" };
-  const info = (centavos: number) => ({ ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos, logoUrl: d.logoUrl });
+  const info = (centavos: number) => ({ ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos, logoUrl: d.logoUrl, operador: r.operador ?? null /* REQ-10794 */ });
   const adminUrl = `${d.siteUrl}/admin/solicitudes`;
 
   if (input.action === "release") {

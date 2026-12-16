@@ -3,7 +3,7 @@ import { checkForPublish, parseD1TripRow, publishSql, restoreSql } from "./publi
 
 // REQ-1347 (DATOS): publicar los 11 viajes en draft de Turismo Asiático, por workflow, solo los que estén completos.
 const raw = (over: Record<string, unknown> = {}) => ({
-  id: "ta-1", slug: "pekin-imperial-4-dias-ta-cn-c04-001", agencyId: "ag-ta", kind: "circuito", status: "draft", codeLocked: 0,
+  id: "ta-1", slug: "pekin-imperial-4-dias-ta-cn-c04-001", agencyId: "ag-tas", kind: "circuito", status: "draft", codeLocked: 0,
   titleEs: "Pekín imperial 4 días", summaryEs: "Resumen", descriptionEs: "Descripción",
   highlights: JSON.stringify(["a", "b", "c"]), includes: JSON.stringify(["Hotel"]), excludes: JSON.stringify(["Vuelos"]),
   countries: JSON.stringify(["CN"]), cities: JSON.stringify(["Pekín"]), durationDays: 4, priceFrom: 899, currency: "USD",
@@ -34,15 +34,17 @@ describe("REQ-1347: revisión previa a publicar (título, precio, destino, image
 
 describe("REQ-1347: SQL de escritura y de regreso", () => {
   it("REQ-1347: solo UPDATE por id, de esa agencia y en draft; bloquea el código como el gestor", () => {
-    const sql = publishSql(["ta-1", "ta-2"], "ag-ta", "2026-11-07T22:00:00.000+00:00");
+    const sql = publishSql(["ta-1", "ta-2"], "ag-tas", "2026-11-07T22:00:00.000+00:00");
     expect(sql).toEqual([
-      `UPDATE "Trip" SET "status" = 'published', "codeLocked" = 1, "updatedAt" = '2026-11-07T22:00:00.000+00:00' WHERE "id" = 'ta-1' AND "agencyId" = 'ag-ta' AND "status" = 'draft';`,
-      `UPDATE "Trip" SET "status" = 'published', "codeLocked" = 1, "updatedAt" = '2026-11-07T22:00:00.000+00:00' WHERE "id" = 'ta-2' AND "agencyId" = 'ag-ta' AND "status" = 'draft';`,
+      `UPDATE "Trip" SET "status" = 'published', "codeLocked" = 1, "updatedAt" = '2026-11-07T22:00:00.000+00:00' WHERE "id" = 'ta-1' AND "agencyId" = 'ag-tas' AND "status" = 'draft';`,
+      `UPDATE "Trip" SET "status" = 'published', "codeLocked" = 1, "updatedAt" = '2026-11-07T22:00:00.000+00:00' WHERE "id" = 'ta-2' AND "agencyId" = 'ag-tas' AND "status" = 'draft';`,
     ]);
   });
   it("REQ-1347: ids o fechas con caracteres raros no generan SQL", () => {
-    expect(() => publishSql(["x'; DROP TABLE Trip;--"], "ag-ta", "2026-11-07T22:00:00.000+00:00")).toThrow();
-    expect(() => publishSql(["ta-1"], "ag-ta", "ayer")).toThrow();
+    expect(() => publishSql(["x'; DROP TABLE Trip;--"], "ag-tas", "2026-11-07T22:00:00.000+00:00")).toThrow();
+    // REQ-11437: una agencia sin alta en el candado de publicación no arma ni un UPDATE.
+    expect(() => publishSql(["ta-1"], "ag-sin-alta", "2026-11-07T22:00:00.000+00:00")).toThrow(/candado de publicación/);
+    expect(() => publishSql(["ta-1"], "ag-tas", "ayer")).toThrow();
   });
   it("REQ-1347: el regreso deja cada fila como estaba (status, codeLocked, updatedAt)", () => {
     expect(restoreSql([{ id: "ta-1", status: "draft", codeLocked: 0, updatedAt: "2026-11-05T10:00:00.000+00:00" }])).toEqual([

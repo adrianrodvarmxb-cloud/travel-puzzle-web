@@ -145,3 +145,15 @@ describe("REQ-11338: punto de encuentro de los tours de catálogo (Tangol, FREET
     expect(puntoDeTour(42)).toEqual([]);
   });
 });
+
+describe("REQ-11411: Mila ve si el tutor del menor ya confirmó (se guardó con la reserva)", () => {
+  it("REQ-11411: con registro, la reserva dice «confirmado» con la hora y el canal; sin menores no sale nada", () => {
+    const g = { v: 1, confirmed: true, at: "2026-12-13T20:00:00.000Z", lang: "es", channel: "reservar", text: "Confirmo que soy padre, madre o tutor del menor, o que tengo su autorización, y que lo acompañará un adulto." };
+    const r = resumenReserva(sol({ children: 1, minorGuardian: g }), [], new Date("2026-12-13T21:00:00Z"));
+    expect(r.tutorMenor).toEqual({ estado: "confirmado", fecha: "2026-12-13T20:00:00.000Z", canal: "reservar" });
+    expect(resumenReserva(sol({ children: 0 }), [], new Date("2026-12-13T21:00:00Z")).tutorMenor).toBeUndefined();
+  });
+  it("REQ-11411: con menores y sin registro (reservas de antes), dice que falta para que Mila lo pida", () => {
+    expect(resumenReserva(sol({ infants: 1 }), [], new Date("2026-12-13T21:00:00Z")).tutorMenor).toEqual({ estado: "pendiente" });
+  });
+});

@@ -2,7 +2,7 @@
 import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
 import { esc, kit, renderShell, supportCard, whatsappUrl, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
-import { assistanceRows } from "@/booking/lib/destination-assistance";
+import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telefonoOperador } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 import { fechaLarga } from "@/tangol/lib/voucher";
 import type { Delivery } from "./booking-flow";
 
@@ -21,6 +21,10 @@ export interface TicketMailInput {
   whatsapp?: string;
   /** REQ-11358: enlaces «Agregar a mi calendario»; opcional. */
   calendario?: { google: string; outlook: string } | null;
+  /** REQ-11133: nombre del operador si se tiene (sale «Servicio operado en destino por: X»); sin él, no se nombra. */
+  operador?: string | null;
+  /** REQ-11191: id del proveedor para el teléfono del operador el día del tour (sin dato, ese bloque no sale). */
+  proveedor?: string | null;
 }
 
 /** REQ-11368: textos del boleto en es/en (como el voucher de Tangol). REQ-11403 (decide REQ-11391): en plazo, reembolso total en pesos; sin plazo de devolución. */
@@ -82,8 +86,10 @@ export function buildTicketEmail(i: TicketMailInput, d: Delivery) {
     [t.date, fechaLarga(i.date, lang)], // REQ-11368
     [t.pax, i.pax],
     [t.op, ref],
-    ...assistanceRows("bigbus", lang), // REQ-11368: vacío hasta que Big Bus autorice datos de asistencia (REQ-10798)
+    ...filaOperador(i.operador, lang), // REQ-11133 (antes assistanceRows("bigbus"), vacío: REQ-10798)
   ];
+  // REQ-11191: Travel Puzzle para la reserva; el operador el día del tour solo si consta su teléfono (Big Bus: no consta).
+  const contactos = contactosVoucher({ lang, whatsapp: i.whatsapp, operador: i.operador, telefonoOperador: telefonoOperador(i.proveedor ?? "bigbus-octo") });
   const k = kit();
   const codes = d.items
     .map((it, n) => {
@@ -102,6 +108,7 @@ export function buildTicketEmail(i: TicketMailInput, d: Delivery) {
 ${rows(info)}
 ${codes}
 ${policy}
+${contactosHtml(contactos)}
 ${i.calendario && /^https:\/\//.test(i.calendario.google) ? `<div style="margin-top:16px">${kit().ghost(i.calendario.google, "Google Calendar +")} ${kit().ghost(i.calendario.outlook, "Outlook +")}<div style="font-size:12px;color:${B.muted};margin-top:6px">Agregar a mi calendario · también va adjunto el archivo (.ics).</div></div>` : ""}
 </td></tr>
 ${supportCard({ eyebrow: k.eyebrow(t.support), title: t.help, subtitle: t.waSub, waUrl, waLabel: t.whatsapp })}`;
@@ -116,6 +123,8 @@ ${supportCard({ eyebrow: k.eyebrow(t.support), title: t.help, subtitle: t.waSub,
     "",
     t.policyTitle,
     ...t.policy,
+    "",
+    ...contactosTexto(contactos),
     ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : []),
     ...(i.calendario ? ["", `Agregar a mi calendario: ${i.calendario.google}`] : []),
   ].join("\n");

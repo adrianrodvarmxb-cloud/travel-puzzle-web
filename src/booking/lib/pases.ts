@@ -8,7 +8,8 @@
  */
 import { z } from "zod";
 import { esc, UI } from "@/notifications/lib/email-layout";
-import { assistanceRows } from "./destination-assistance";
+import { assistanceFor } from "./destination-assistance";
+import { contactosHtml, contactosTexto, contactosVoucher, lineaOperador, telefonoOperador } from "./contactos-voucher"; // REQ-11191 REQ-11133
 
 export const SIMBOLOGIAS = ["QR_CODE", "CODE_128", "TEXTO"] as const;
 export type Simbologia = (typeof SIMBOLOGIAS)[number];
@@ -110,9 +111,22 @@ export function textoPases(e: EntregaPases): string[] {
     s.codigos.forEach((c, n) => lineas.push(`- ${nombreCodigo(c, n, s.codigos.length)}: ${c.valor}`));
     s.enlaces.forEach((l) => lineas.push(`- ${nombreEnlace(l)}: ${l.url}`));
   }
-  // REQ-10798: el voucher dice quién opera en destino y cómo pedir asistencia (si el proveedor tiene esos datos).
-  for (const [k, v] of assistanceRows(e.proveedor, "es")) lineas.push(`${k}: ${v}`);
+  // REQ-10798 → REQ-11133 · REQ-11191: quién opera (literal del dictamen) y el teléfono del operador para el día del tour.
+  const op = operadorPase(e);
+  if (op.linea) lineas.push(op.linea);
+  lineas.push(...contactosTexto(op.dia));
   return lineas;
+}
+
+/**
+ * REQ-11191: los pases son un fragmento que va dentro de un correo o de lo que dice Mila (que ya son el canal de Travel
+ * Puzzle): aquí solo va el bloque del día del tour, con el teléfono del operador si consta; sin teléfono, nada.
+ */
+// REQ-11191 REQ-11133
+function operadorPase(e: EntregaPases) {
+  const nombre = assistanceFor(e.proveedor)?.operator ?? null;
+  const dia = contactosVoucher({ lang: "es", operador: nombre, telefonoOperador: telefonoOperador(e.proveedor) }).filter((b) => b.uso === "dia-del-tour");
+  return { linea: lineaOperador(nombre, "es"), dia };
 }
 
 /** Bloque HTML para el correo de confirmación de cualquier proveedor (mismo estilo que el boleto de Big Bus). */
@@ -130,9 +144,8 @@ export function htmlPases(e: EntregaPases): string {
       return `<div style="margin-top:16px;padding:14px 16px;border:1px solid ${UI.LINE};border-radius:12px"><div style="font-size:15px;font-weight:700;color:${UI.N9}">${esc(s.servicio)}</div>${ref}${codigos}${enlaces}</div>`;
     })
     .join("");
-  // REQ-10798: operador y asistencia en destino al pie del voucher.
-  const asistencia = assistanceRows(e.proveedor, "es")
-    .map(([k, v]) => `<div style="margin-top:6px;font-size:13px;color:#5B6B8C">${esc(k)}: <strong style="color:${UI.N9}">${esc(v)}</strong></div>`)
-    .join("");
-  return servicios + (asistencia ? `<div style="margin-top:16px">${asistencia}</div>` : "");
+  // REQ-10798 → REQ-11133 · REQ-11191: operador (literal del dictamen) y su teléfono en el bloque «El día del tour».
+  const op = operadorPase(e);
+  const linea = op.linea ? `<div style="margin-top:16px;font-size:13px;color:#5B6B8C">${esc(op.linea)}</div>` : "";
+  return servicios + linea + contactosHtml(op.dia);
 }

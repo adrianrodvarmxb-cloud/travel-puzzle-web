@@ -5,8 +5,8 @@ const loc = { source: "tour" as const, slug: "lago-escondido", lang: "es" as con
 
 describe("«Agregar a mi viaje» desde la ficha: petición y respuesta (REQ-11163)", () => {
   it("REQ-11163: arma el cuerpo que acepta la ruta del carrito, sin precio, con la referencia en minúsculas", () => {
-    const r = addRequestBody(loc, "TANGOL-123", { date: "2027-01-15", adults: "2", children: "1" });
-    expect(r).toEqual({ ok: true, body: { source: "tour", slug: "lago-escondido", lang: "es", ref: "tangol-123", date: "2027-01-15", adults: 2, children: 1, kind: "experiencia" } });
+    const r = addRequestBody(loc, "TANGOL-123", { date: "2027-01-15", adults: "2", children: "1", guardian: true /* REQ-11410 */ });
+    expect(r).toEqual({ ok: true, body: { source: "tour", slug: "lago-escondido", lang: "es", ref: "tangol-123", date: "2027-01-15", adults: 2, children: 1, kind: "experiencia", guardian: true } });
     expect(JSON.stringify(r)).not.toMatch(/amount|price|currency/);
   });
 
@@ -36,5 +36,18 @@ describe("«Agregar a mi viaje» desde la ficha: petición y respuesta (REQ-1116
     expect(addLocator("viaje", "egipto-clasico", "en")).toEqual({ source: "viaje", slug: "egipto-clasico", lang: "en" });
     expect(addLocator("tour", "lago-escondido", "pt")).toEqual({ source: "tour", slug: "lago-escondido", lang: "es" });
     expect(addLocator("tour", "Lago Escondido", "es")).toBeNull();
+  });
+});
+
+describe("REQ-11410: «Agregar a mi viaje» con menores pide la casilla del padre, madre o tutor", () => {
+  it("REQ-11410: con menores y sin la casilla, no se manda y se explica en el idioma de la ficha", () => {
+    expect(addRequestBody(loc, "tangol-1", { date: "2027-01-15", adults: "2", children: "1" })).toEqual({ ok: false, error: "Como viaja un menor, marca la confirmación del padre, madre o tutor." });
+    expect(addRequestBody({ ...loc, lang: "en" }, "tangol-1", { date: "2027-01-15", adults: "2", children: "1" }).ok).toBe(false);
+  });
+  it("REQ-11410: con la casilla el cuerpo lleva guardian: true; sin menores no lo lleva", () => {
+    const r = addRequestBody(loc, "tangol-1", { date: "2027-01-15", adults: "2", children: "1", guardian: true });
+    expect(r.ok && r.body.guardian).toBe(true);
+    const s = addRequestBody(loc, "tangol-1", { date: "2027-01-15", adults: "2", children: "0" });
+    expect(s.ok && "guardian" in s.body).toBe(false);
   });
 });
