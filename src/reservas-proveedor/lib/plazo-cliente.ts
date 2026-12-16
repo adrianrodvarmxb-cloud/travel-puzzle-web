@@ -26,20 +26,24 @@ export function confirmarAntesDeIso(p: { corteAt?: string | null; heldAt: string
   return lim ? new Date(Date.parse(lim) - MARGEN_HORAS * H).toISOString() : null;
 }
 
-const fmt = (iso: string, idioma: "es" | "en", hora: boolean) =>
-  new Intl.DateTimeFormat(idioma === "en" ? "en-US" : "es-MX", {
+/** REQ-11428: también pt/fr/it/de (idioma fijo por petición, en el servidor). */
+export type IdiomaCliente = "es" | "en" | "pt" | "fr" | "it" | "de";
+const LOCALE: Record<IdiomaCliente, string> = { es: "es-MX", en: "en-US", pt: "pt-BR", fr: "fr-FR", it: "it-IT", de: "de-DE" };
+const ZONA_TXT: Record<IdiomaCliente, string> = { es: "hora del centro de México", en: "Mexico City time", pt: "horário da Cidade do México", fr: "heure de Mexico", it: "ora di Città del Messico", de: "Ortszeit Mexiko-Stadt" };
+const fmt = (iso: string, idioma: IdiomaCliente, hora: boolean) =>
+  new Intl.DateTimeFormat(LOCALE[idioma] ?? "es-MX", {
     timeZone: ZONA, weekday: "long", day: "numeric", month: "long", ...(hora ? { hour: "2-digit", minute: "2-digit", hourCycle: "h23" as const } : {}),
   }).format(new Date(iso));
 
 /** REQ-11380: «domingo, 20 de diciembre» (sin hora). */
-export function fechaCliente(iso: string | null, idioma: "es" | "en"): string | null {
+export function fechaCliente(iso: string | null, idioma: IdiomaCliente): string | null {
   return iso && Number.isFinite(Date.parse(iso)) ? fmt(iso, idioma, false) : null;
 }
 
 /** REQ-11373, REQ-11383: «sábado, 19 de diciembre, 10:00 (hora del centro de México)». */
-export function fechaHoraCliente(iso: string | null, idioma: "es" | "en"): string | null {
+export function fechaHoraCliente(iso: string | null, idioma: IdiomaCliente): string | null {
   if (!iso || !Number.isFinite(Date.parse(iso))) return null;
-  return `${fmt(iso, idioma, true)} (${idioma === "en" ? "Mexico City time" : "hora del centro de México"})`;
+  return `${fmt(iso, idioma, true)} (${ZONA_TXT[idioma] ?? ZONA_TXT.es})`; // REQ-11428
 }
 
 // REQ-11380

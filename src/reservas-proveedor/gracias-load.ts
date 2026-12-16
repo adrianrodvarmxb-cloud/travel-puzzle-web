@@ -1,6 +1,8 @@
 // I/O · REQ-11373: el estado del folio para /viajes/gracias (solo lectura): la última retención de la solicitud y, si ya
 // salió al operador, su corte. Dependencias por parámetro (DIP); `graciasIo()` arma las reales.
 import { confirmarAntesDeIso, fechaHoraCliente } from "./lib/plazo-cliente";
+import type { IdiomaCliente } from "./lib/plazo-cliente";
+const idiomaCliente = (l: string): IdiomaCliente => (["es", "en", "pt", "fr", "it", "de"].includes(l) ? (l as IdiomaCliente) : "es");
 import type { EstadoFolio } from "./lib/gracias";
 
 export interface GraciasIo {
@@ -16,7 +18,7 @@ export async function cargarEstadoFolio(ref: string, lang: string, io: GraciasIo
   const iso = p.estado === "held" ? confirmarAntesDeIso({ corteAt, heldAt: p.actualizado }) : null;
   return {
     pago: { estado: p.estado, centavos: p.centavos, checkoutUrl: p.checkoutUrl, expiraMs: p.expira ? p.expira.getTime() : null },
-    confirmarAntesDe: fechaHoraCliente(iso, lang === "es" ? "es" : "en"),
+    confirmarAntesDe: fechaHoraCliente(iso, idiomaCliente(lang)) /* REQ-11428 */,
   };
 }
 
