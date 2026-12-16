@@ -38,7 +38,7 @@ describe("raíz del blog diario (I/O inyectado)", () => {
     const r = await validateAgainstSite(eu01, { siteUrl: SITE, fetch: f, now: new Date("2026-11-07T18:00:00Z"), primeraPieza: true, source: [] });
     expect(r.ok ? [] : r.problems).toEqual([]);
     const corto = await validateAgainstSite(sampleDaily({ tema: { tipo: "calendario", clusterId: "EU-01", fuentes: [] }, targetTerm: "requisitos para entrar a europa 2026 mexicanos" }), { siteUrl: SITE, fetch: fakeFetch, now: new Date("2026-11-07T18:00:00Z"), primeraPieza: true, source: [] });
-    expect(corto.ok ? [] : corto.problems.join(" ")).toMatch(/redes: linkedin: debe tener de 1200 a 1800 caracteres/);
+    expect(corto.ok ? [] : corto.problems.join(" ")).toMatch(/redes: linkedin: lleva de 3 a 5 viñetas/); // REQ-11441: la entrada sin datos con fuente no alcanza para LinkedIn
     expect(planForToday(new Date("2026-11-07T18:00:00Z"), [])).toMatchObject({ today: "2026-11-07", kind: "pago", item: { id: "EU-01" } });
   });
 });

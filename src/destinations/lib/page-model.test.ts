@@ -126,7 +126,7 @@ describe("REQ-100: JSON-LD y migas", () => {
   it("REQ-100: país = TouristDestination + BreadcrumbList; hubs = BreadcrumbList", () => {
     expect(types(countryPage(tree[0], site).jsonLd)).toEqual(["TouristDestination", "BreadcrumbList", "ItemList"]); // REQ-582
     expect(types(destinosPage(tree, site).jsonLd)).toEqual(["BreadcrumbList", "ItemList"]);
-    expect(types(primeraPiezaPage(tree, site).jsonLd)).toEqual(["BreadcrumbList", "ItemList"]);
+    expect(types(primeraPiezaPage(tree, site).jsonLd)).toEqual(["BreadcrumbList", "ItemList", "FAQPage"]); // REQ-11062: + preguntas frecuentes propias
   });
 
   it("REQ-100 / REQ-571: ficha = Product+TouristTrip + Offer en la moneda del tour (0 en free tour) + BreadcrumbList con URLs absolutas", () => {

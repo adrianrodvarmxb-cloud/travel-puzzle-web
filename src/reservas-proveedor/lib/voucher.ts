@@ -8,8 +8,10 @@ import { esc, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { CONTRATO_PROFECO_PATH, CREDENCIALES_VIGENTES } from "@/legal/lib/credenciales-vista";
 import { tripCopy } from "@/trips/lib/copy";
+import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telOperadorDe } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 
-export interface Emergencia { telefono: string; fuente: string }
+/** REQ-11191: `oficina`, el teléfono de oficina del operador si su fuente lo da aparte (Fantástica China). */
+export interface Emergencia { telefono: string; fuente: string; oficina?: string }
 
 export interface DatosVoucher {
   folio: string;
@@ -27,11 +29,13 @@ export interface DatosVoucher {
   politica: string[];
   emergencia: Emergencia | null;
   siteUrl: string;
+  /** REQ-11191: WhatsApp del sitio (WHATSAPP_NUMBER); sin él, la constante del sitio. */
+  whatsapp?: string | null;
 }
 
 const T = {
   es: {
-    titulo: "Tu comprobante", folio: "Folio Travel Puzzle", numero: "Confirmación del operador", opera: "Quién opera", operadorLocal: "Operador local en destino",
+    titulo: "Tu comprobante", folio: "Folio Travel Puzzle", numero: "Confirmación del operador", opera: "Quién opera" /* LEGACY: antes de REQ-11133 */, operadorLocal: "un operador local",
     viaje: "Servicio", fecha: "Fecha", hora: "Hora (local)", punto: "Punto de encuentro", mapa: "Ver en el mapa", viajeros: "Viajeros",
     personas: (a: number, m: number, i: number) => [`${a} adulto${a === 1 ? "" : "s"}`, m ? `${m} menor${m === 1 ? "" : "es"}` : "", i ? `${i} infante${i === 1 ? "" : "s"}` : ""].filter(Boolean).join(", "),
     incluye: "Incluye", noIncluye: "No incluye", politica: "Política de cancelación que aceptaste", emergencia: "Emergencias en destino (24 h)",
@@ -40,7 +44,7 @@ const T = {
     legal: "Travel Puzzle intermedia este servicio; lo presta el operador local.", rnt: "RNT", contrato: "Contrato de adhesión", terminos: "Términos y condiciones", privacidad: "Aviso de privacidad",
   },
   en: {
-    titulo: "Your voucher", folio: "Travel Puzzle reference", numero: "Operator confirmation", opera: "Operated by", operadorLocal: "Local operator at destination",
+    titulo: "Your voucher", folio: "Travel Puzzle reference", numero: "Operator confirmation", opera: "Operated by" /* LEGACY: antes de REQ-11133 */, operadorLocal: "a local operator",
     viaje: "Service", fecha: "Date", hora: "Time (local)", punto: "Meeting point", mapa: "See on the map", viajeros: "Travelers",
     personas: (a: number, m: number, i: number) => [`${a} adult${a === 1 ? "" : "s"}`, m ? `${m} child${m === 1 ? "" : "ren"}` : "", i ? `${i} infant${i === 1 ? "" : "s"}` : ""].filter(Boolean).join(", "),
     incluye: "Included", noIncluye: "Not included", politica: "Cancellation policy you accepted", emergencia: "Emergencies at destination (24 h)",
@@ -92,14 +96,18 @@ export function armarVoucher(d: DatosVoucher, idioma: "es" | "en"): { html: stri
   const filas: [string, string, string?][] = [
     [t.folio, d.folio],
     [t.numero, d.numeroOperador],
-    [t.opera, d.operador?.trim() || t.operadorLocal],
+    ...filaOperador(d.operador?.trim() || t.operadorLocal, idioma), // REQ-11133: «Servicio operado en destino por: X»
     [t.viaje, d.viaje],
     [t.fecha, d.fecha],
     ...(d.hora ? [[t.hora, d.hora] as [string, string]] : []),
     ...(d.punto ? [[t.punto, d.punto, mapa(d.punto)] as [string, string, string]] : []),
     [t.viajeros, `${d.titular}${d.titular ? " · " : ""}${t.personas(d.adultos, d.menores, d.infantes)}`],
-    ...(d.emergencia ? [[t.emergencia, d.emergencia.telefono] as [string, string]] : []),
   ];
+  // REQ-11191: el teléfono de emergencias del operador ya no va suelto en la tabla: va en «El día del tour», tras el de Travel Puzzle.
+  const contactos = contactosVoucher({
+    lang: idioma, whatsapp: d.whatsapp, operador: d.operador?.trim() || null,
+    telefonoOperador: telOperadorDe(d.emergencia), puntoEncuentro: d.punto ?? null,
+  });
   const lista = (titulo: string, xs: string[]) => xs.length
     ? `<p style="margin:12px 0 4px;font-weight:700;color:${N9};font-size:13px">${esc(titulo)}</p><ul style="margin:0;padding-left:18px">${xs.map((x) => `<li style="font-size:13px;line-height:1.5;color:${N9}">${esc(x)}</li>`).join("")}</ul>`
     : "";
@@ -110,6 +118,7 @@ export function armarVoucher(d: DatosVoucher, idioma: "es" | "en"): { html: stri
 <p style="margin:0 0 10px;font-weight:700;color:${N9};font-size:16px">${esc(t.titulo)}</p>
 ${tabla}
 ${lista(t.incluye, d.incluye)}${lista(t.noIncluye, d.noIncluye)}${lista(t.politica, d.politica)}
+${contactosHtml(contactos)}
 <p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(d.emergencia ? t.guia : t.sinEmergencia)}</p>
 </div>`;
   const text = [
@@ -118,6 +127,7 @@ ${lista(t.incluye, d.incluye)}${lista(t.noIncluye, d.noIncluye)}${lista(t.politi
     ...(d.incluye.length ? [`${t.incluye}: ${d.incluye.join("; ")}`] : []),
     ...(d.noIncluye.length ? [`${t.noIncluye}: ${d.noIncluye.join("; ")}`] : []),
     ...(d.politica.length ? [`${t.politica}: ${d.politica.join(" ")}`] : []),
+    ...contactosTexto(contactos),
     d.emergencia ? t.guia : t.sinEmergencia,
     ...pieLegalTexto(d.siteUrl, idioma),
   ];

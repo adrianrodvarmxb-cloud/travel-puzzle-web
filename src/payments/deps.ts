@@ -21,7 +21,9 @@ import { leerDestinos } from "@/proveedores/lib/destinos-po";
 import { avisarPORetencion } from "./held-po";
 import { conWhatsAppPO } from "@/notifications/whatsapp-po";
 import { voucherCobroPO } from "@/tangol/lib/voucher-po";
+import { avisoMilaPostcompra } from "@/acompanamiento/aviso-mila"; // REQ-11415
 import { reservaVivaConProveedor, type ReservaOcto, type SolicitudProveedor } from "./lib/hold-confirmada";
+import { operadorDeFuentes } from "@/booking/lib/operado-en-destino"; // REQ-10794
 
 const env = () => process.env as Record<string, string | undefined>;
 
@@ -39,13 +41,32 @@ function mailer() {
   return { send, team: conWhatsAppPO((m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }), e) };
 }
 
+/**
+ * REQ-10794: operador en destino de la solicitud (el tour del proveedor por id; si no, la agencia del viaje). null si no
+ * consta o si la lectura falla: el correo sale igual, sin la leyenda.
+ */
+async function operadorDeSolicitud(tripId: string | null | undefined): Promise<string | null> {
+  if (!tripId) return null;
+  try {
+    const prisma = getPrisma();
+    const tour = await prisma.tour.findUnique({ where: { id: tripId }, select: { providerTitle: true } });
+    if (tour) return operadorDeFuentes({ tour: tour.providerTitle });
+    const trip = await prisma.trip.findUnique({ where: { id: tripId }, select: { agency: { select: { name: true } } } });
+    return operadorDeFuentes({ agencia: trip?.agency?.name ?? null });
+  } catch (e) {
+    console.warn(`[pagos] operador de ${tripId}:`, (e as Error).message);
+    return null;
+  }
+}
+
 async function findRequest(id: string): Promise<PayRequest | null> {
   const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true, date: true, adults: true, children: true, infants: true, tripId: true } }); // REQ-3523
   if (!r) return null;
   // REQ-11331: las notas de impuestos de la ficha (p. ej. IVA de hotel) van en la confirmación; si la lectura falla, sin ellas.
   const trip = r.tripId ? await getPrisma().trip.findUnique({ where: { id: r.tripId }, select: { importantInfo: true } }).catch(() => null) : null;
   const avisos = taxNotes(trip?.importantInfo);
-  const base: PayRequest = { id: r.id, ref: r.ref, tripTitle: r.tripTitle, email: r.email, firstName: r.firstName, language: r.language, date: r.date, adults: r.adults, children: r.children, infants: r.infants };
+  const operador = await operadorDeSolicitud(r.tripId); // REQ-10794
+  const base: PayRequest = { id: r.id, ref: r.ref, tripTitle: r.tripTitle, email: r.email, firstName: r.firstName, language: r.language, date: r.date, adults: r.adults, children: r.children, infants: r.infants, ...(operador ? { operador } : {}) };
   return avisos.length ? { ...base, avisos } : base;
 }
 
@@ -122,7 +143,19 @@ export function webhookDeps(): WebhookDeps {
     // REQ-11252 (PO, 11-12-2026): cada retención le llega al PO por WhatsApp y correo con los datos para pedirla al proveedor.
     avisoPOHeld: (held) => avisarPORetencion(held, heldPODeps(e)),
     plazoRetencion: plazoRetencionDeps(), // REQ-11383
+    // REQ-11425 (REQ-10613): solo registran; la actualización condicional los hace idempotentes ante avisos repetidos.
+    markRefundedByStripe: (ref) => marcarPorStripe(prisma, ref, "paid", "refunded"),
+    markReleasedByStripe: (ref) => marcarPorStripe(prisma, ref, "held", "released"),
   };
+}
+
+// REQ-11425
+async function marcarPorStripe(prisma: ReturnType<typeof getPrisma>, ref: { paymentId: string | null; paymentIntent: string }, from: string, to: string) {
+  const where = ref.paymentId ? { id: ref.paymentId } : { paymentIntent: ref.paymentIntent };
+  const p = await prisma.payment.findFirst({ where: { ...where, status: from }, select: { id: true, requestId: true } });
+  if (!p) return null;
+  const { count } = await prisma.payment.updateMany({ where: { id: p.id, status: from }, data: { status: to } });
+  return count > 0 ? p : null;
 }
 
 /** REQ-11252: mismos canales que el aviso al PO de proveedores (REQ-11234), sin variable nueva (tope de 128). */
@@ -175,8 +208,12 @@ export function holdDeps(): HoldDeps {
     holdFlag: e.STRIPE_HOLD_ENABLED,
     stripeFlag: e.STRIPE_ENABLED,
     async findByRef(ref) {
-      const r = await getPrisma().tripRequest.findUnique({ where: { ref }, select: { id: true, kind: true, estimate: true, currency: true } });
-      return r ? { id: r.id, kind: r.kind, estimate: r.estimate, currency: r.currency as PayCurrency } : null;
+      const prisma = getPrisma();
+      const r = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, kind: true, estimate: true, currency: true, tripId: true } });
+      if (!r) return null;
+      // REQ-11438: la agencia del viaje, para el candado de publicación (sin viaje: null, propio de Travel Puzzle).
+      const t = r.tripId ? await prisma.trip.findUnique({ where: { id: r.tripId }, select: { agencyId: true } }) : null;
+      return { id: r.id, kind: r.kind, estimate: r.estimate, currency: r.currency as PayCurrency, agencyId: t?.agencyId ?? null };
     },
     createHold: (input) => createPaymentLink(input, linkDeps()),
   };
@@ -195,8 +232,10 @@ export function settleDeps(): SettleDeps {
     siteUrl: site,
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
     async findHeld(ref) {
-      const r = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, date: true, adults: true, children: true, infants: true } });
-      if (!r) return null;
+      const row = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, date: true, adults: true, children: true, infants: true, tripId: true } });
+      if (!row) return null;
+      const { tripId, ...base } = row;
+      const r = { ...base, operador: await operadorDeSolicitud(tripId) }; // REQ-10794
       const p = await prisma.payment.findFirst({
         where: { requestId: r.id, status: "held" }, orderBy: { createdAt: "desc" },
         select: { id: true, paymentIntent: true, amountCentavos: true, originalAmount: true, originalCurrency: true, kind: true },
@@ -226,8 +265,17 @@ export function settleDeps(): SettleDeps {
     async voucherCliente(ref, centavos) {
       const r = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, kind: true, date: true, optionId: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, hotel: true, comments: true, language: true, notes: true, tripTitle: true, firstName: true, time: true } });
       if (!r) return null;
-      return voucherCobroPO({ solicitud: { ...r, time: r.time ?? "" }, reservas: await reservasOcto(r.id), centavos,
+      const reservas = await reservasOcto(r.id);
+      const v = voucherCobroPO({ solicitud: { ...r, time: r.time ?? "" }, reservas, centavos,
         marca: { logoUrl: `${site}/brand/logo-tp-oscuro.png`, siteUrl: site, ...(e.WHATSAPP_NUMBER ? { whatsapp: e.WHATSAPP_NUMBER } : {}) } });
+      // REQ-11415: con el voucher, el «¡Confirmado!» también por WhatsApp con Mila (apagado en código; nunca lanza).
+      const mila = v ? avisoMilaPostcompra(e) : undefined;
+      if (mila) {
+        const { avisoMilaCobroPO } = await import("@/acompanamiento/lib/aviso-mila");
+        const cuerpo = avisoMilaCobroPO({ ...r, tripTitle: r.tripTitle ?? "", firstName: r.firstName ?? "" }, reservas);
+        if (cuerpo) await mila(cuerpo);
+      }
+      return v;
     },
   };
 }

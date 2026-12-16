@@ -27,3 +27,13 @@ describe("«Tu viaje por día» (componente, REQ-11163)", () => {
     expect(renderToStaticMarkup(createElement(TripByDay, { view: view([]) }))).toBe("");
   });
 });
+
+describe("Botón «Revisar mi viaje con Mila» (REQ-11431)", () => {
+  it("REQ-11431: con enlace sale el botón a Mila; sin enlace no sale", () => {
+    const con = renderToStaticMarkup(createElement(TripByDay, { view: view([line({})]), milaHref: "https://wa.me/521?text=Hola" }));
+    expect(con).toContain("data-viaje-mila");
+    expect(con).toContain("Revisar mi viaje con Mila");
+    expect(con).toContain('href="https://wa.me/521?text=Hola"');
+    expect(renderToStaticMarkup(createElement(TripByDay, { view: view([line({})]) }))).not.toContain("data-viaje-mila");
+  });
+});

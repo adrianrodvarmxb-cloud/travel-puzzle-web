@@ -3,6 +3,7 @@
 // Nunca guarda netos, comisiones ni cuentas (el repo es público).
 import { z } from "zod";
 import { ZONA_MX } from "@/proveedores/lib/horario";
+import { permite, type Capacidad } from "@/proveedores/lib/publicacion";
 
 /** Datos que un convenio puede pedir para reservar (las etiquetas por idioma viven en solicitud.ts). */
 export const DATOS_RESERVA = [
@@ -86,8 +87,12 @@ export const ConfigReservaSchema = z
      * REQ-11377: teléfono de emergencias 24 h del operador para el viajero (voucher y recordatorios), tomado SOLO del
      * expediente del proveedor, con la fuente. null si no consta o si el expediente lo marca de uso interno. Sin columna
      * en D1: vive en la config inicial (emergenciaDe en config-inicial.ts).
+     * REQ-11191: `oficina` = teléfono de oficina del operador, si su fuente lo da aparte del de emergencias (Fantástica China).
      */
-    emergencia: z.object({ telefono: z.string().trim().regex(/^\+\d[\d ]{6,20}$/), fuente: texto(300) }).nullable().default(null),
+    emergencia: z.object({
+      telefono: z.string().trim().regex(/^\+\d[\d ]{6,20}$/), fuente: texto(300),
+      oficina: z.string().trim().regex(/^\+\d[\d ]{6,20}$/).optional(),
+    }).nullable().default(null),
   })
   .superRefine((c, ctx) => {
     if (c.canalReserva === "correo" && !c.correoReservas) ctx.addIssue({ code: "custom", path: ["correoReservas"], message: "canal correo sin correo de reservas" });
@@ -125,7 +130,11 @@ const json = (v: unknown, def: unknown) => {
  * REQ-11253: lee la fila de "Proveedor" (columnas de la migración 0041, JSON en texto, 0/1 en enteros)
  * y la valida. Una fila mala, o sin fuente válida (REQ-11303), devuelve null: no se solicita nada a ese proveedor.
  */
-export function leerConfigReserva(fila: Record<string, unknown> | null | undefined): ConfigReserva | null {
+export function leerConfigReserva(
+  fila: Record<string, unknown> | null | undefined,
+  // REQ-11438: candado de publicación (REQ-10625). Por parámetro para probar la mecánica con un proveedor de prueba.
+  candado: (proveedorId: string, capacidad: Capacidad) => boolean = permite,
+): ConfigReserva | null {
   if (!fila || !fila.canalReserva) return null;
   const r = ConfigReservaSchema.safeParse({
     proveedorId: fila.proveedorId ?? fila.id,
@@ -147,7 +156,20 @@ export function leerConfigReserva(fila: Record<string, unknown> | null | undefin
     terminos: json(fila.terminosReserva ?? fila.terminos, null),
   });
   if (!r.success) return null;
-  return motivoConfigInvalida(r.data) ? null : r.data; // REQ-11303: sin fuente válida, la config es inválida
+  if (motivoConfigInvalida(r.data)) return null; // REQ-11303: sin fuente válida, la config es inválida
+  return conCandado(r.data, candado);
+}
+
+/**
+ * REQ-11438 (decisión 48, REQ-10625): aunque la fila de D1 diga otra cosa (alguien la encendió por error), sin permiso
+ * de «reservar» el proveedor queda en 'apagado' y sin permiso de «cobrar» no hay cobro automático.
+ */
+// REQ-11438
+export function conCandado(c: ConfigReserva, candado: (proveedorId: string, capacidad: Capacidad) => boolean = permite): ConfigReserva {
+  const reservar = candado(c.proveedorId, "reservar");
+  const cobrar = reservar && candado(c.proveedorId, "cobrar");
+  if (reservar && (cobrar || !c.cobroAuto)) return c;
+  return { ...c, reservaModo: reservar ? c.reservaModo : "apagado", cobroAuto: cobrar ? c.cobroAuto : false };
 }
 
 // REQ-11253: solo se pide por correo a un proveedor con config válida, canal correo y modo encendido.

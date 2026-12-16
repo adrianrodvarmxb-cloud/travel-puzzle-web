@@ -23,12 +23,34 @@ export default async function PrimeraPiezaPage() {
     return (
         <DestinationsLayout eyebrow="Colección de free tours" h1={p.h1} intro={BASE_FREE_NOTICE.es} crumbs={p.crumbs} featured={p.featured} jsonLd={p.jsonLd}>
             {p.groups.length === 0 && <p className="mt-10 text-[#C9D6F5]">Pronto verás aquí los free tours por país. Mientras, <Link href="/tours" className="text-[#7CC4FF] underline">busca tu experiencia</Link>.</p>}
-            {p.groups.map((g) => (
-                <Section key={g.href} title={g.country} subtitle={`${g.total} ${g.total === 1 ? 'free tour' : 'free tours'}`}>
-                    <TourGrid tours={g.tours} />
-                    <Link href={g.href} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[#7CC4FF] hover:underline">Ver {g.country} →</Link>
-                </Section>
-            ))}
+            {/* REQ-11062: texto propio de Travel Puzzle (lo que se indexa); las tarjetas de los tours van con data-nosnippet. */}
+            <section aria-labelledby="pieza-libre" className="mt-10 grid gap-6 md:grid-cols-3">
+                {p.editorial.blocks.map((b, i) => (
+                    <div key={b.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+                        <h2 id={i === 0 ? 'pieza-libre' : undefined} className="font-display text-xl font-bold text-white">{b.title}</h2>
+                        {b.body.map((t) => <p key={t} className="mt-3 text-sm leading-relaxed text-[#C9D6F5]">{t}</p>)}
+                    </div>
+                ))}
+            </section>
+            <div data-nosnippet="">
+                {p.groups.map((g) => (
+                    <Section key={g.href} title={g.country} subtitle={`${g.total} ${g.total === 1 ? 'free tour' : 'free tours'}`}>
+                        <TourGrid tours={g.tours} />
+                        <Link href={g.href} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[#7CC4FF] hover:underline">Ver {g.country} →</Link>
+                    </Section>
+                ))}
+            </div>
+            <section aria-labelledby="faq-pieza" className="mt-14">
+                <h2 id="faq-pieza" className="font-display text-2xl font-bold text-white">{p.editorial.faqTitle}</h2>
+                <dl className="mt-5 divide-y divide-white/10">
+                    {p.editorial.faq.map((x) => (
+                        <div key={x.q} className="py-4">
+                            <dt className="font-semibold text-white">{x.q}</dt>
+                            <dd className="mt-1 text-sm text-[#C9D6F5]">{x.a}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </section>
         </DestinationsLayout>
     );
 }

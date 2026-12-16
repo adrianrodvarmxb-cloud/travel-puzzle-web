@@ -48,7 +48,7 @@ export function accountVoucher(p: {
     }
     if (!d || !Array.isArray(d.items) || d.items.length === 0) return null;
     const pax = [r.optionName, paxEs(r)].filter(Boolean).join(" · ");
-    const v = buildTicketEmail({ ref: r.ref, title: r.tripTitle, date: r.date, pax, firstName: r.firstName, logoUrl: p.marca.logoUrl }, d);
+    const v = buildTicketEmail({ ref: r.ref, title: r.tripTitle, date: r.date, pax, firstName: r.firstName, logoUrl: p.marca.logoUrl, ...(p.marca.whatsapp ? { whatsapp: p.marca.whatsapp } : {}) }, d); // REQ-11191: el mismo WhatsApp del sitio en sus contactos
     return { subject: v.subject, html: v.html };
   }
   return null;

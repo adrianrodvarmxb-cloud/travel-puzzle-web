@@ -123,8 +123,10 @@ describe("Bloques 19, 20 y 21 de la ficha única", () => {
     expect(out).toContain("Inasistencia (no-show) y puntualidad");
     expect(out).toContain(NO_SHOW_G);
     const en = r(createElement(GarantiasBlock, { view: guaranteesBlockView({ ...f, lang: "en" }) }));
-    expect(en).toContain(NO_SHOW_G);
+    // REQ-11427: en inglés, traducción de cortesía de §G con la leyenda §J (el español obliga); antes salía el español.
+    expect(en).toContain("will be considered a no-show");
     expect(en).toContain("No-show and punctuality");
+    expect(en).toContain("data-aviso-traduccion");
     expect(r(createElement(GarantiasBlock, { view: guaranteesBlockView({ ...f, price: null }) }))).not.toContain("data-no-show");
   });
 });

@@ -9,9 +9,9 @@ import { plainText } from "@/blog/lib/inline";
 import { socialPack, socialProblems, utmUrl, type SocialPack } from "./lib/textos";
 import { laminaUrl } from "./lib/laminas";
 import { laminasYArticuloListos } from "./lib/espera";
-import { instagramMediaUrl, mediaPreviaEnInstagram, facebookPostRequest, paginaTokenUrl, tokenDePagina, instagramChildRequest, instagramCarouselRequest, instagramSingleRequest, instagramPublishRequest, linkedinPostRequest, LINKEDIN_USERINFO_URL, autorDeUserinfo, LINKEDIN_ME_URL, autorDeMe, type FormRequest, type RedesConfig, type RedName } from "./lib/api";
+import { instagramMediaUrl, mediaPreviaEnInstagram, facebookPostRequest, paginaTokenUrl, tokenDePagina, instagramChildRequest, instagramCarouselRequest, instagramSingleRequest, instagramPublishRequest, linkedinPostRequest, linkedinImagenInitRequest, imagenDeInit, LI_MULTI, LINKEDIN_USERINFO_URL, autorDeUserinfo, LINKEDIN_ME_URL, autorDeMe, type FormRequest, type RedesConfig, type RedName } from "./lib/api";
 
-type Fetch = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<{ ok: boolean; status: number; text: () => Promise<string>; headers?: { get: (k: string) => string | null } }>;
+type Fetch = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string | ArrayBuffer }) => Promise<{ ok: boolean; status: number; text: () => Promise<string>; arrayBuffer?: () => Promise<ArrayBuffer>; headers?: { get: (k: string) => string | null } }>;
 export type Resultado = { red: RedName; estado: "publicado" | "manual" | "fallo"; detalle: string };
 
 async function sendForm(f: Fetch, r: FormRequest): Promise<Record<string, unknown>> {
@@ -85,10 +85,33 @@ export async function runRedes(o: { post: Post; siteUrl: string; config: RedesCo
         author = autorDeMe(JSON.parse(txtMe || "{}") as Record<string, unknown>);
       }
     }
-    const r = linkedinPostRequest({ ...c, author }, pack.linkedin, { url: utmUrl(url, "linkedin"), title: o.post.title, description: o.post.summary });
+    // REQ-11442: las láminas del día van como imágenes del post (los posts con imagen alcanzan más que la tarjeta del enlace).
+    let imagenes: { id: string; altText: string }[] = [];
+    let sinImagenes = "";
+    if (laminas.length >= LI_MULTI.min && author) {
+      try {
+        for (const [i, l] of laminas.entries()) {
+          const ini = linkedinImagenInitRequest(c, author);
+          const ri = await o.fetch(ini.url, { method: "POST", headers: ini.headers, body: JSON.stringify(ini.json) });
+          if (!ri.ok) throw new Error(`imagen ${i + 1}: initializeUpload HTTP ${ri.status}: ${(await ri.text()).slice(0, 200)}`);
+          const { uploadUrl, image } = imagenDeInit(JSON.parse((await ri.text()) || "{}") as Record<string, unknown>);
+          const g = await o.fetch(l);
+          if (!g.ok || !g.arrayBuffer) throw new Error(`imagen ${i + 1}: no pude leer la lámina (${g.status})`);
+          const up = await o.fetch(uploadUrl, { method: "PUT", headers: { Authorization: `Bearer ${c.token}`, "Content-Type": "image/jpeg" }, body: await g.arrayBuffer() });
+          if (!up.ok) throw new Error(`imagen ${i + 1}: subida HTTP ${up.status}: ${(await up.text()).slice(0, 200)}`);
+          const lam = pack.instagram.laminas[i];
+          imagenes.push({ id: image, altText: (lam?.tipo === "portada" ? lam.titulo : lam?.texto ?? o.post.title).slice(0, 120) });
+        }
+      } catch (e) {
+        // REQ-11442: si una imagen falla, el post sale igual, con la tarjeta del enlace (no se pierde el día).
+        imagenes = [];
+        sinImagenes = ` (sin imágenes: ${(e as Error).message})`;
+      }
+    }
+    const r = linkedinPostRequest({ ...c, author }, pack.linkedin, { url: utmUrl(url, "linkedin"), title: o.post.title, description: o.post.summary }, imagenes);
     const res = await o.fetch(r.url, { method: "POST", headers: r.headers, body: JSON.stringify(r.json) });
     if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
-    return `post ${res.headers?.get("x-restli-id") ?? "creado"}`;
+    return `post ${res.headers?.get("x-restli-id") ?? "creado"}${imagenes.length ? ` con ${imagenes.length} imágenes` : sinImagenes}`;
   });
 
   await tryRed("facebook", o.config.facebook, async () => {
