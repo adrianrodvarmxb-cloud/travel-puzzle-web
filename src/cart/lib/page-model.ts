@@ -4,6 +4,7 @@
  * Fechas sin Intl (render determinista, INC-001).
  */
 import type { CartItemType, People } from "./item";
+import { cartCopy, shortDateIn, type CartLang } from "./copy";
 import { chooseAction, shortDate, type AdapterProbe, type Advisor } from "./switch";
 import { buildCarousel, DEFAULT_RULES, ESIM_ADVISOR_COUNTRIES, INSURANCE_ADVISOR_COUNTRIES, type CarouselCard, type CarouselFlags, type CompanionCategory } from "@/companions/lib/carousel";
 import type { NearbyExperience } from "@/companions/lib/nearby";
@@ -81,6 +82,25 @@ const CANDIDATE_TYPES: { type: CartItemType; category: CompanionCategory }[] = (
 
 const slug = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+/** REQ-180 en cada idioma: «16 ene 2027, 10:00» con la hora de la ciudad del tour. */
+// REQ-11428
+function pieceWhenIn(localDate: string | null | undefined, utcDate: string | null | undefined, lang: CartLang): string | null {
+  const m = localDate ? /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})/.exec(localDate) : null;
+  if (m) return `${shortDateIn(m[1], lang)}, ${m[2]}:${m[3]}`;
+  return pieceWhen(localDate, utcDate) === null ? null : utcDate ? shortDateIn(utcDate, lang) : null;
+}
+
+/** REQ-183 en cada idioma (el costo que trae el viaje solicitado, «Precio por confirmar», también). */
+// REQ-11428
+function costIn(costLabel: string | null, price: number | null | undefined, label: { main: string; approx: string | null } | null, lang: CartLang): string {
+  const t = cartCopy(lang);
+  if (costLabel !== null) return costLabel === cartCopy("es").priceTbc ? t.priceTbc : costLabel;
+  if (lang === "es") return pieceCost(price, label);
+  if (!price || !Number.isFinite(price) || price <= 0) return t.cost0;
+  if (!label) return t.fixedGroup(`EUR ${price}`);
+  return t.fixedGroup(`${label.main}${label.approx ? ` (${label.approx})` : ""}`);
+}
+
 export interface ArmaTuViajeModel {
   piece: { title: string; when: string; cityName: string; status: "Confirmada" | "Solicitada"; cost: string } | null;
   /** REQ-184: tarjetas de escritorio y de celular; cada una dice dónde se pinta (`mobile`, `desktop`). */
@@ -105,8 +125,11 @@ export function buildArmaTuViajeModel(input: {
   esimAdvisorCountries?: readonly string[];
   /** T7 (REQ-429): primera tarjeta por formato (TAXONOMY_CART_ENABLED). */
   firstByFormat?: boolean;
+  /** REQ-11428: idioma de la página (fecha y costo de la pieza; las tarjetas se traducen al pintar). */
+  lang?: CartLang;
 }): ArmaTuViajeModel {
   const { piece, query } = input;
+  const lang: CartLang = input.lang ?? "es";
   if (!piece) return { piece: null, cards: [], cityCode: null };
   const cityCode = piece.cityCode ?? query.cityCode ?? (slug(piece.cityName) || null);
   // REQ-180: el día y la hora son los de la ciudad del tour.
@@ -153,11 +176,11 @@ export function buildArmaTuViajeModel(input: {
   return {
     piece: {
       title: piece.title,
-      when: pieceWhen(piece.localDate, piece.date) ?? shortDate(piece.date),
+      when: pieceWhenIn(piece.localDate, piece.date, lang) ?? shortDateIn(piece.date, lang), // REQ-11428
       cityName: piece.cityName,
       status: piece.status ?? "Confirmada", // REQ-11227
       // REQ-183 (REQ-11227: el viaje solicitado trae su propio texto)
-      cost: piece.costLabel ?? pieceCost(piece.price, piece.price && piece.price > 0 ? tourPriceLabel(piece.price, "EUR", input.fx ?? null, "es") : null),
+      cost: costIn(piece.costLabel ?? null, piece.price, piece.price && piece.price > 0 ? tourPriceLabel(piece.price, "EUR", input.fx ?? null, lang) : null, lang), // REQ-11428
     },
     cards,
     cityCode,

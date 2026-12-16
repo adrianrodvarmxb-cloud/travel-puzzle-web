@@ -10,6 +10,7 @@
  * - Puro: sin I/O, sin banderas y sin reloj.
  */
 import type { FichaLang, FichaModel } from "./model";
+import { textoLegalEn } from "./textos-idiomas";
 
 export type ProviderGuaranteeId = "deposito" | "cancelacion" | "reembolso" | "minimo" | "no-show" | "reclamaciones";
 
@@ -96,7 +97,7 @@ export const PROVIDER_GUARANTEES: Readonly<Record<string, readonly ProviderGuara
   ],
 };
 
-export interface ProviderGuarantee { id: `proveedor-${ProviderGuaranteeId}`; text: string }
+export interface ProviderGuarantee { id: `proveedor-${ProviderGuaranteeId}`; text: string; /** REQ-11427: idioma en que quedó el texto. */ lang?: string }
 
 /** Garantías del proveedor de la ficha, en su idioma (es vinculante; en traducción; el resto cae a es). [] sin dato. */
 // REQ-10889
@@ -105,5 +106,9 @@ export function providerGuaranteesFor(f: Pick<FichaModel, "providerId" | "lang">
   if (!key) return [];
   const facts = table[key] ?? [];
   const lang: FichaLang = f.lang === "en" ? "en" : "es";
-  return facts.filter((x) => x.text[lang]?.trim()).map((x) => ({ id: `proveedor-${x.id}`, text: x.text[lang].trim() }));
+  // REQ-11427: pt/fr/it/de con su traducción de cortesía (atada a la huella del español); si no hay, el español.
+  if (f.lang !== "es" && f.lang !== "en") {
+    return facts.filter((x) => x.text.es?.trim()).map((x) => { const t = textoLegalEn(x.text.es.trim(), f.lang ?? "es"); return { id: `proveedor-${x.id}` as const, text: t.text, lang: t.lang }; });
+  }
+  return facts.filter((x) => x.text[lang]?.trim()).map((x) => ({ id: `proveedor-${x.id}`, text: x.text[lang].trim(), lang }));
 }

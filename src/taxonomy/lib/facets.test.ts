@@ -16,7 +16,7 @@ describe("REQ-1421: temas en el filtro de /tours", () => {
   it("REQ-1421: las etiquetas salen del diccionario (es y en)", () => {
     for (const s of TEMAS_FILTRO) {
       const t = terms.find((x) => x.eje === "tema" && x.slug === s)!;
-      expect(TEMA_LABEL[s]).toEqual({ es: t.termino_es, en: t.termino_en });
+      expect(TEMA_LABEL[s]).toMatchObject({ es: t.termino_es, en: t.termino_en });
     }
   });
   it("REQ-1421: ?tema= acepta solo temas válidos, sin repetir, en el orden del filtro", () => {
@@ -37,10 +37,10 @@ describe("REQ-1422: atributos en el filtro de /tours", () => {
   });
   it("REQ-1422: etiquetas del diccionario", () => {
     const medio = terms.find((x) => x.slug === "medio")!;
-    for (const m of MEDIOS_FILTRO) { const v = medio.valores!.find((x) => x.slug === m)!; expect(ATRIBUTO_LABEL[m]).toEqual({ es: v.termino_es, en: v.termino_en }); }
+    for (const m of MEDIOS_FILTRO) { const v = medio.valores!.find((x) => x.slug === m)!; expect(ATRIBUTO_LABEL[m]).toMatchObject({ es: v.termino_es, en: v.termino_en }); }
     for (const s of ["nocturno", "entrada-incluida", "dia-completo", "idioma-es", "vuelo-incluido"] as const) {
       const t = terms.find((x) => x.eje === "atributo" && x.slug === s)!;
-      expect(ATRIBUTO_LABEL[s]).toEqual({ es: t.termino_es, en: t.termino_en });
+      expect(ATRIBUTO_LABEL[s]).toMatchObject({ es: t.termino_es, en: t.termino_en });
     }
   });
   it("REQ-1422: ?atrib= y los atributos del clasificador se traducen a los del filtro", () => {

@@ -10,6 +10,7 @@
  */
 import { fechaLarga } from "@/tangol/lib/voucher";
 import { formatMXN } from "@/payments/lib/email";
+import { longDayIn } from "@/cart/lib/copy";
 
 export interface ReservaEnLineaDatos {
   ref: string;
@@ -67,7 +68,7 @@ export function reservaConfirmadaView(d: ReservaEnLineaDatos, o: { lang: string;
     const rows: [string, string][] = [
       [t.tour, d.tripTitle],
       ...(d.optionName ? [[t.option, d.optionName] as [string, string]] : []),
-      [t.date, fechaLarga(d.date, lang)],
+      [t.date, lang === "es" || pick(o.lang) === "en" ? fechaLarga(d.date, lang) : longDayIn(d.date, pick(o.lang))], // REQ-11428
       ...(/^\d{2}:\d{2}/.test(d.time) ? [[t.time, d.time.slice(0, 5)] as [string, string]] : []),
       [t.people, people],
       [t.conf, d.booking!.supplierReference!],
