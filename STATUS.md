@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 16 dic 2026, 14:50 UTC (08:50 CDMX): constructora (Fable). **REQ-11412 (folio abierto; congelamiento):** «Cancelación gratis» de cada página de /tours leía ~10,329 filas (todo Tour de los proveedores visibles; ~5.3 M filas/día en el reporte de D1 del 16-12) porque D1 elegía el índice de proveedor en vez de la llave primaria. `providerSql(…, { porId: true })` (`+` en la columna) lo manda por id; mismo filtro, sin cambio visible. Pruebas `npx vitest run src/tours/card-cancel-load.test.ts`. Medir en el reporte de D1 del 17-12.
+
 Actualizado: 13 dic 2026, 23:59 UTC (17:59 CDMX): hilo «Mejorar la página de LinkedIn de Travel Puzzle» (Opus), frente #1261. Página de LinkedIn renovada con OK del PO (logo, portada, eslogan, Acerca de ES/EN, botón con UTM, 16 especialidades, presentación fijada; material en `docs/redes/linkedin/`). Publicaciones diarias más atractivas: hashtags del destino (REQ-11440), texto corto con pregunta (REQ-11441, reemplaza REQ-1070), láminas como imágenes del post de LinkedIn (REQ-11442) y velo más ligero en las láminas (REQ-11443).
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

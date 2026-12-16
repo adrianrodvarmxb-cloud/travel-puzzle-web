@@ -53,11 +53,17 @@ export function providerWhere(env: ProviderVisibilityEnv): { providerId: { in: s
 
 /** Lo mismo para las consultas en SQL crudo (FTS, destinos, inicio). `tabla` es la tabla o su alias. */
 // REQ-3311, REQ-11437
-export function providerSql(env: ProviderVisibilityEnv, tabla = "Tour"): string {
+/**
+ * REQ-11412: `porId` para consultas que ya buscan por una lista de ids. D1 no tiene estadísticas (sin ANALYZE) y, con
+ * `providerId IN (…)`, SQLite prefiere el índice (providerId, externalId) y recorre todos los tours de esos proveedores
+ * (~10,300 filas por página del listado, reporte de D1 del 16-12-2026). El `+` unario solo le quita el índice a esa
+ * columna: el filtro sigue igual y la búsqueda va por la llave primaria.
+ */
+export function providerSql(env: ProviderVisibilityEnv, tabla = "Tour", opciones: { porId?: boolean } = {}): string {
   if (!SEGURO.test(tabla.replace(/^"|"$/g, ""))) throw new Error(`[catalogo] tabla o alias inválido: ${tabla}`);
   const visibles = visibleProviders(env);
   if (!visibles.length) return " AND 1 = 0";
-  return ` AND "${tabla}"."providerId" IN (${visibles.map((p) => `'${p}'`).join(", ")})`;
+  return ` AND ${opciones.porId ? "+" : ""}"${tabla}"."providerId" IN (${visibles.map((p) => `'${p}'`).join(", ")})`; // REQ-11412
 }
 
 /** REQ-11437: la lista de permitidos en JSON, para `providerId IN (SELECT value FROM json_each(?))` en SQL con parámetros. */
