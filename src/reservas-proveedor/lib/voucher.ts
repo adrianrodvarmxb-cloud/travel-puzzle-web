@@ -8,9 +8,10 @@ import { esc, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { CONTRATO_PROFECO_PATH, CREDENCIALES_VIGENTES } from "@/legal/lib/credenciales-vista";
 import { tripCopy } from "@/trips/lib/copy";
-import { contactosHtml, contactosTexto, contactosVoucher, filaOperador } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
+import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telOperadorDe } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 
-export interface Emergencia { telefono: string; fuente: string }
+/** REQ-11191: `oficina`, el teléfono de oficina del operador si su fuente lo da aparte (Fantástica China). */
+export interface Emergencia { telefono: string; fuente: string; oficina?: string }
 
 export interface DatosVoucher {
   folio: string;
@@ -105,7 +106,7 @@ export function armarVoucher(d: DatosVoucher, idioma: "es" | "en"): { html: stri
   // REQ-11191: el teléfono de emergencias del operador ya no va suelto en la tabla: va en «El día del tour», tras el de Travel Puzzle.
   const contactos = contactosVoucher({
     lang: idioma, whatsapp: d.whatsapp, operador: d.operador?.trim() || null,
-    telefonoOperador: d.emergencia ? { telefono: d.emergencia.telefono, whatsapp: null } : null, puntoEncuentro: d.punto ?? null,
+    telefonoOperador: telOperadorDe(d.emergencia), puntoEncuentro: d.punto ?? null,
   });
   const lista = (titulo: string, xs: string[]) => xs.length
     ? `<p style="margin:12px 0 4px;font-weight:700;color:${N9};font-size:13px">${esc(titulo)}</p><ul style="margin:0;padding-left:18px">${xs.map((x) => `<li style="font-size:13px;line-height:1.5;color:${N9}">${esc(x)}</li>`).join("")}</ul>`
