@@ -17,16 +17,26 @@ export const AI_SEARCH_BOTS = ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot",
 const BLOQUEADAS = ["/api/", "/admin/", "/mi-cuenta", "/reserva/", "/reservar", "/events/", "/arma-tu-viaje"];
 const PARAMETROS = ["utm_", "gclid=", "fbclid="];
 
-// REQ-11030
-export function disallowLines(): string[] {
+/**
+ * REQ-11467 (INC-038): los lectores de vista previa de enlaces (Facebook, WhatsApp, LinkedIn, X, Telegram, Slack) sí
+ * leen las URL con utm, gclid o fbclid: los posts de redes llevan utm y, con «Disallow: /*?*utm_», Facebook armaba la
+ * tarjeta sin imagen ni título (6–16 dic 2026). Tienen su propio grupo, con los mismos bloqueos menos los parámetros.
+ */
+export const LINK_PREVIEW_BOTS = ["facebookexternalhit", "Facebot", "meta-externalfetcher", "WhatsApp", "LinkedInBot", "Twitterbot", "TelegramBot", "Slackbot-LinkExpanding"] as const;
+
+// REQ-11030 REQ-11467
+export function disallowLines({ conParametros = true }: { conParametros?: boolean } = {}): string[] {
   const conIdioma = LOCALES.filter((l) => l !== "es").flatMap((l) => BLOQUEADAS.filter((p) => !p.startsWith("/api/") && !p.startsWith("/admin/")).map((p) => `/${l}${p}`));
-  return [...BLOQUEADAS, ...conIdioma, ...PARAMETROS.map((q) => `/*?*${q}`)].map((p) => `Disallow: ${p}`);
+  return [...BLOQUEADAS, ...conIdioma, ...(conParametros ? PARAMETROS.map((q) => `/*?*${q}`) : [])].map((p) => `Disallow: ${p}`);
 }
 
 // REQ-103 REQ-585 REQ-11030: Bingbot y Googlebot caen en «*»; los buscadores con IA tienen las mismas reglas (como GetYourGuide).
 export function robotsTxt({ sitemapUrl }: { sitemapUrl?: string }): string {
   const reglas = disallowLines().join("\n");
   const groups = ["*", ...AI_SEARCH_BOTS].map((ua) => `User-agent: ${ua}\nAllow: /\n${reglas}`);
+  // REQ-11467: un solo grupo con varios User-agent (RFC 9309 §2.2.1) para los lectores de vista previa.
+  const previas = disallowLines({ conParametros: false }).join("\n");
+  groups.push(`${LINK_PREVIEW_BOTS.map((ua) => `User-agent: ${ua}`).join("\n")}\nAllow: /\n${previas}`);
   return `${groups.join("\n\n")}\n${sitemapUrl ? `\nSitemap: ${sitemapUrl}\n` : ""}`;
 }
 
