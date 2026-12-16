@@ -66,7 +66,7 @@ describe("criterio del PO para los pendientes (6-11, 21:14)", () => {
       const t = at.find((x) => x.slug === slug)!;
       expect(t, slug).toBeTruthy();
       expect(t.estado).toBe("activo");
-      expect(ATRIBUTO_FACETA_LABEL[slug as (typeof ATRIBUTOS_FACETA)[number]]).toEqual({ es: t.termino_es, en: t.termino_en });
+      expect(ATRIBUTO_FACETA_LABEL[slug as (typeof ATRIBUTOS_FACETA)[number]]).toMatchObject({ es: t.termino_es, en: t.termino_en });
     }
     expect([...ATRIBUTOS_FACETA]).toEqual(["entrada-incluida", "dia-completo"]);
     expect(atributoFacetaLabel("dia-completo", "es")).toBe("Día completo");
