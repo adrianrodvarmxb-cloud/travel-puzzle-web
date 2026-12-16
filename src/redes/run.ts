@@ -9,7 +9,7 @@ import { plainText } from "@/blog/lib/inline";
 import { socialPack, socialProblems, utmUrl, type SocialPack } from "./lib/textos";
 import { laminaUrl } from "./lib/laminas";
 import { laminasYArticuloListos } from "./lib/espera";
-import { instagramMediaUrl, mediaPreviaEnInstagram, facebookPostRequest, paginaTokenUrl, tokenDePagina, instagramChildRequest, instagramCarouselRequest, instagramSingleRequest, instagramPublishRequest, linkedinPostRequest, linkedinImagenInitRequest, imagenDeInit, LI_MULTI, LINKEDIN_USERINFO_URL, autorDeUserinfo, LINKEDIN_ME_URL, autorDeMe, type FormRequest, type RedesConfig, type RedName } from "./lib/api";
+import { instagramMediaUrl, mediaPreviaEnInstagram, facebookPostRequest, facebookScrapeRequest, imagenDeScrape, facebookPhotoRequest, paginaTokenUrl, tokenDePagina, instagramChildRequest, instagramCarouselRequest, instagramSingleRequest, instagramPublishRequest, linkedinPostRequest, linkedinImagenInitRequest, imagenDeInit, LI_MULTI, LINKEDIN_USERINFO_URL, autorDeUserinfo, LINKEDIN_ME_URL, autorDeMe, type FormRequest, type RedesConfig, type RedName } from "./lib/api";
 
 type Fetch = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string | ArrayBuffer }) => Promise<{ ok: boolean; status: number; text: () => Promise<string>; arrayBuffer?: () => Promise<ArrayBuffer>; headers?: { get: (k: string) => string | null } }>;
 export type Resultado = { red: RedName; estado: "publicado" | "manual" | "fallo"; detalle: string };
@@ -120,8 +120,22 @@ export async function runRedes(o: { post: Post; siteUrl: string; config: RedesCo
     const tp = await o.fetch(paginaTokenUrl(c));
     const pageToken = tokenDePagina(JSON.parse((await tp.text()) || "{}") as Record<string, unknown>);
     // REQ-1513: la revisión de no repetir es el registro (REQ-1090, tryRed); Facebook ya no lee el feed de la página.
-    const j = await sendForm(o.fetch, facebookPostRequest({ ...c, token: pageToken }, pack.facebook.replace(utmUrl(url, "facebook"), "").trim(), utmUrl(url, "facebook")));
-    return `post ${String(j.id ?? "")}`;
+    const fc = { ...c, token: pageToken };
+    const link = utmUrl(url, "facebook");
+    // REQ-11466 (INC-038): Facebook vuelve a leer la página antes de publicar; si no ve la imagen, sale como foto.
+    let imagen: string | undefined;
+    let porQue = "";
+    try {
+      const s = await sendForm(o.fetch, facebookScrapeRequest(fc, link));
+      imagen = imagenDeScrape(s);
+      if (!imagen) porQue = "Facebook no vio la imagen del enlace";
+    } catch (e) { porQue = `no se pudo pedir a Facebook que leyera la página: ${(e as Error).message.slice(0, 200)}`; }
+    if (imagen) {
+      const j = await sendForm(o.fetch, facebookPostRequest(fc, pack.facebook.replace(link, "").trim(), link));
+      return `post ${String(j.id ?? "")} (enlace con imagen)`;
+    }
+    const j = await sendForm(o.fetch, facebookPhotoRequest(fc, pack.facebook, laminas[0]));
+    return `post ${String(j.post_id ?? j.id ?? "")} como foto (${porQue})`;
   });
 
   await tryRed("instagram", o.config.instagram, async () => {

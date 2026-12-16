@@ -25,6 +25,70 @@ export function whatsappUrl(number: string | undefined, text: string): string | 
   return wa ? `https://wa.me/${wa}?text=${encodeURIComponent(text)}` : null;
 }
 
+/**
+ * REQ-11178 REQ-11389 (regla del PO, 16-12-2026: «para el cliente siempre debemos de buscar que le inicie conversacion
+ * poniendo los botones en los correos que enviamos invitandolo a iniciar para que no paguemos en caso que no lo haga pues
+ * si se va con plantilla»): todo correo al CLIENTE lleva el botón para escribirle a Mila; si el cliente abre la
+ * conversación, Mila contesta dentro de la ventana de 24 h sin plantilla de pago. Los avisos internos no lo llevan.
+ */
+export const BOTON_MILA = { es: "Escríbele a Mila por WhatsApp", en: "Message Mila on WhatsApp" } as const;
+
+export interface MensajeMila {
+  lang: string;
+  /** Folio o referencia (SOL-…, TP-…); con él Mila ubica la reserva. */
+  folio?: string | null;
+  /** Nombre del viaje (se recorta a 80 caracteres). */
+  viaje?: string | null;
+  /** Lo que quiere el cliente, sin punto final: «tengo una duda», «quiero otra fecha». */
+  quiero: string;
+  /** Qué tiene el cliente con ese folio (por omisión, «reserva»). */
+  tipo?: "reserva" | "solicitud" | "compra";
+}
+
+const TIPO_MILA = {
+  es: { reserva: "la reserva", solicitud: "la solicitud", compra: "la compra" },
+  en: { reserva: "booking", solicitud: "request", compra: "purchase" },
+} as const;
+
+const recorta = (s: string | null | undefined, max: number) => {
+  const t = (s ?? "").replace(/\s+/g, " ").trim();
+  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
+};
+
+/** REQ-11178: el mensaje prellenado para Mila, corto, sin emojis y con el folio. */
+// REQ-11178 REQ-11389
+export function mensajeMila(o: MensajeMila): string {
+  const en = /^en/i.test(o.lang);
+  const folio = recorta(o.folio, 40);
+  const viaje = recorta(o.viaje, 80);
+  const quiero = o.quiero.trim().replace(/[.\s]+$/, "");
+  if (!folio) return en ? `Hi Mila, ${quiero}.` : `Hola Mila, ${quiero}.`;
+  const v = viaje ? ` (${viaje})` : "";
+  const tipo = o.tipo ?? "reserva";
+  return en ? `Hi Mila, I have ${TIPO_MILA.en[tipo]} ${folio}${v} and ${quiero}.` : `Hola Mila, tengo ${TIPO_MILA.es[tipo]} ${folio}${v} y ${quiero}.`;
+}
+
+/**
+ * REQ-11178 REQ-11389: el botón verde «Escríbele a Mila por WhatsApp» como fila <tr> del cuerpo de renderShell, y su
+ * línea para el texto plano. Sin número de WhatsApp no se pinta nada (html y text vacíos).
+ */
+// REQ-11178 REQ-11389
+export function botonMila(o: MensajeMila & { whatsapp?: string | null }): { url: string | null; html: string; text: string } {
+  const url = whatsappUrl(o.whatsapp ?? undefined, mensajeMila(o));
+  if (!url) return { url: null, html: "", text: "" };
+  const en = /^en/i.test(o.lang);
+  const label = en ? BOTON_MILA.en : BOTON_MILA.es;
+  const folio = recorta(o.folio, 40);
+  const nota = folio
+    ? en ? `The message already includes your reference ${folio}.` : `El mensaje ya lleva tu folio ${folio}.`
+    : en ? "Mila, our travel assistant, will reply on WhatsApp." : "Mila, nuestra asistente de viajes, te contesta por WhatsApp.";
+  const html = `<tr><td data-boton-mila style="padding:22px 26px 0">
+<a href="${esc(url)}" style="display:block;background:#25D366;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:16px 20px;border-radius:12px;text-align:center">${esc(label)} &nbsp;→</a>
+<div style="font-size:12px;line-height:1.5;color:${B.muted};text-align:center;margin-top:8px">${esc(nota)}</div>
+</td></tr>`;
+  return { url, html, text: `${label}: ${url}` };
+}
+
 /** Piezas de diseño reutilizables; el contador numera las secciones (01, 02…). */
 export function kit() {
   const { N9, LINE, DIM } = UI; // botón principal en rojo de marca (el avión del logo)
@@ -49,6 +113,7 @@ export function kit() {
 /**
  * Tarjeta de soporte con el botón redondo de WhatsApp (como el flotante de los sitios):
  * texto a la izquierda, burbuja verde a la derecha. `eyebrow` ya viene armado (numerado).
+ * REQ-11178 REQ-11389: además de la burbuja, el botón verde visible con `waLabel` («Escríbele a Mila por WhatsApp»).
  */
 export function supportCard(o: {
   eyebrow: string;
@@ -74,6 +139,7 @@ export function supportCard(o: {
 <td valign="middle" style="padding:22px 8px 22px 22px">
 ${o.eyebrow}<div style="font-size:19px;line-height:1.25;font-weight:700;color:#ffffff;letter-spacing:-0.3px">${esc(o.title)}</div>
 <div style="font-size:13px;line-height:1.5;color:${DIM};margin-top:6px">${esc(o.subtitle)}</div>
+${o.waUrl ? `<a data-boton-mila href="${esc(o.waUrl)}" style="display:inline-block;margin-top:12px;background:#25D366;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px">${esc(o.waLabel)} →</a><br>` : ""}
 ${o.assistant ? `<a href="${esc(o.assistant.url)}" style="display:inline-block;margin-top:12px;color:#ffffff;text-decoration:none;font-weight:600;font-size:13px;border-bottom:1px solid ${B.lightBlue}">✦ ${esc(o.assistant.label)} →</a>` : ""}
 </td>
 ${bubble ? `<td width="92" align="center" valign="middle" style="padding:22px 22px 22px 8px">${bubble}</td>` : ""}

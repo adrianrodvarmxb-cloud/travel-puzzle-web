@@ -14,7 +14,9 @@ describe("correos de solicitud", () => {
     expect(e.subject).toBe("Travel Puzzle / Solicitud de cotización");
     expect(e.html).toContain("SOL-20261103-AB12");
     expect(e.text).toMatch(/Sigue por WhatsApp con tu folio: Mila/);
-    expect(e.text).toContain("https://wa.me/525536490320?text=Hola%20Travel%20Puzzle%2C%20mi%20folio%20es%20SOL-20261103-AB12.");
+    // REQ-11178 REQ-11389 (PO, 16-12-2026): el botón es «Escríbele a Mila por WhatsApp» y el mensaje lleva el folio.
+    expect(e.text).toContain(`Escríbele a Mila por WhatsApp: https://wa.me/525536490320?text=${encodeURIComponent("Hola Mila, tengo la solicitud SOL-20261103-AB12 (Oaxaca: clase de cocina) y quiero darle seguimiento.")}`);
+    expect(e.html).toContain("data-boton-mila");
     expect(e.text).not.toMatch(/En breve un agente/);
     expect(e.html).not.toMatch(/freetour/i);
     expect(e.html).toContain("Vegetariana &lt;b&gt;");

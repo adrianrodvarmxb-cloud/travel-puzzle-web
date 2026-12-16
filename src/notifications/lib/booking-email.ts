@@ -74,7 +74,7 @@ export interface BookingEmailData {
 }
 
 import { BRAND } from "./brand";
-import { esc, renderShell, kit, supportCard, UI, MONO } from "./email-layout";
+import { esc, renderShell, kit, supportCard, UI, MONO, BOTON_MILA, mensajeMila } from "./email-layout"; // REQ-11178
 import { crossSellText, renderCrossSellHtml, type CrossSellBlock } from "./cross-sell";
 import { contactosHtml, contactosTexto, contactosVoucher, telefonoOperador, OPERADO_EN_DESTINO } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 export { BRAND };
@@ -111,9 +111,9 @@ const T = {
     locale: "es-MX",
     footer: "Travel Puzzle México · travelpuzzle.com.mx",
     help: "¿Dudas? Estamos para ayudarte",
-    whatsapp: "Escríbenos por WhatsApp",
-    waSub: "Toca el botón y escríbenos por WhatsApp; ya lleva tu número de reserva.",
-    waText: (ref: string) => `Hola Travel Puzzle, tengo la reserva ${ref} y tengo una duda.`,
+    whatsapp: BOTON_MILA.es, // REQ-11178 (LEGACY: «Escríbenos por WhatsApp»)
+    waSub: "Toca el botón y escríbele a Mila por WhatsApp; ya lleva tu número de reserva.",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "es", folio: ref, viaje, quiero: "tengo una duda" }), // REQ-11178
     assistant: "Pregúntale a nuestro asistente",
     follow: "Síguenos",
     variants: {
@@ -160,9 +160,9 @@ const T = {
     locale: "en-US",
     footer: "Travel Puzzle México · travelpuzzle.com.mx",
     help: "Questions? We're here to help",
-    whatsapp: "Message us on WhatsApp",
-    waSub: "Tap the button to message us on WhatsApp; your booking number is already in it.",
-    waText: (ref: string) => `Hi Travel Puzzle, I have booking ${ref} and a question.`,
+    whatsapp: BOTON_MILA.en, // REQ-11178
+    waSub: "Tap the button to message Mila on WhatsApp; your booking number is already in it.",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "en", folio: ref, viaje, quiero: "I have a question" }), // REQ-11178
     assistant: "Ask our assistant",
     follow: "Follow us",
     variants: {
@@ -294,7 +294,7 @@ export function buildBookingConfirmationEmail(d: BookingEmailData) {
   const stars = (r: number) => "★".repeat(Math.round(r)) + "☆".repeat(5 - Math.round(r));
   const font = "Poppins,Arial,Helvetica,sans-serif";
   const wa = d.contact?.whatsapp?.replace(/\D/g, "");
-  const waUrl = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(t.waText(d.refNumber))}` : null;
+  const waUrl = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(t.waText(d.refNumber, d.tourTitle))}` : null;
   const socials = (d.contact?.socials ?? []).filter((x) => /^https:\/\//.test(x.url));
   const assistantUrl = d.contact?.assistantUrl && /^https:\/\//.test(d.contact.assistantUrl) ? d.contact.assistantUrl : null;
   const days = daysUntil(d.eventDate, d.now);
