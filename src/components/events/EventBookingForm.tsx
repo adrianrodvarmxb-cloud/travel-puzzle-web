@@ -2,6 +2,7 @@
 
 import { phoneLabel } from '@/booking/lib/phone-field';
 import { Input } from '@/components/ui/Input';
+import { PhoneField } from '@/components/forms/PhoneField';
 import { Eyebrow } from '@/components/booking/email-ui';
 import { PeopleSelector } from './PeopleSelector';
 import { useBookingForm } from './Contexts';
@@ -66,7 +67,11 @@ export function EventBookingForm({ eventDetailData, isLoading = false, error, on
           <Input type="text" label="Nombre" value={form.customer.firstName} onChange={(e) => handlers.customer.firstName(e.target.value)} error={errors.customer?.firstName} required className="w-full" />
           <Input type="text" label="Apellido" value={form.customer.lastName} onChange={(e) => handlers.customer.lastName(e.target.value)} error={errors.customer?.lastName} required className="w-full" />
           <Input type="email" label="Correo" value={sessionEmail ?? form.customer.email} onChange={(e) => handlers.customer.email(e.target.value)} readOnly={!!sessionEmail} error={errors.customer?.email} required className="w-full" />
-          <Input type="tel" label={phoneLabel(eventDetailData?.isPhoneRequired)} value={form.customer.phone || ''} onChange={(e) => handlers.customer.phone(e.target.value)} error={errors.customer?.phone} className="w-full" />
+          {/* Selector de lada (PO, 16-12-2026): el número llega en E.164 (vacío si no es válido). */}
+          <div>
+            <PhoneField lang="es" label={phoneLabel(eventDetailData?.isPhoneRequired)} labelClassName="mb-(--tp-space-2) block text-sm font-medium text-(--tp-text-primary)" fieldClassName="field-wrapper-style w-full" required={!!eventDetailData?.isPhoneRequired} defaultValue={form.customer.phone || undefined} onValueChange={(v) => handlers.customer.phone(v)} />
+            {errors.customer?.phone && <p className="mt-(--tp-space-1) tp-caption text-tp-red font-medium">{errors.customer.phone}</p>}
+          </div>
         </div>
         <p className="mt-2 text-[13px] text-gray-500">Te mandamos la confirmación a este correo.</p>
         {adultContactCheck && (
