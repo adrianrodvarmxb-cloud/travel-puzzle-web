@@ -30,7 +30,9 @@ export async function repararFacebook(o: { pageId: string; token: string; graph:
       const imagen = imagenDeScrape(s) ?? null;
       await wait(3_000);
       const despues = leerPost(await json(await o.fetch(postUrl(c, p.id))));
-      out.push({ ...p, imagenLeida: imagen, conImagen: !!despues?.conImagen, detalle: imagen ? (despues?.conImagen ? "tarjeta con imagen" : "Facebook ya ve la imagen; la tarjeta del post aún no se actualiza") : "Facebook sigue sin ver la imagen" });
+      // REQ-11466: si Facebook no ve la imagen, se deja lo que sí leyó (título, URL, tipo) para diagnosticar.
+      const leido = imagen ? "" : ` (leyó: ${JSON.stringify({ title: s.title, url: s.url, type: s.type, error: s.error }).slice(0, 300)})`;
+      out.push({ ...p, imagenLeida: imagen, conImagen: !!despues?.conImagen, detalle: imagen ? (despues?.conImagen ? "tarjeta con imagen" : "Facebook ya ve la imagen; la tarjeta del post aún no se actualiza") : `Facebook sigue sin ver la imagen${leido}` });
     } catch (e) {
       out.push({ ...p, imagenLeida: null, conImagen: false, detalle: `falló: ${(e as Error).message.slice(0, 200)}` });
     }
