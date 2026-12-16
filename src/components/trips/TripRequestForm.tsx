@@ -1,5 +1,6 @@
 'use client';
 import { PolicyLink } from './PolicyLink';
+import { PhoneField } from '@/components/forms/PhoneField';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { addonCopy, tripCopy } from '@/trips/lib/copy';
@@ -187,7 +188,8 @@ export function TripRequestForm(p: Props) {
                 <input name="lastName" required placeholder={c.lastName} className={field} autoComplete="family-name" />
             </div>
             <input name="email" type="email" required placeholder={c.email} className={field} autoComplete="email" defaultValue={sessionEmail ?? undefined} readOnly={!!sessionEmail} key={sessionEmail ?? "sin-sesion"} />
-            <input name="phone" type="tel" required placeholder={c.phone} className={field} autoComplete="tel" />
+            {/* Selector de lada (PO, 16-12-2026): el campo oculto «phone» lleva el número en E.164. */}
+            <PhoneField name="phone" lang={p.lang} required placeholder={c.phone} fieldClassName={field} />
             {p.hotelPickup && <input name="hotel" placeholder={c.hotelName} className={field} />}
             <textarea name="comments" rows={2} placeholder={c.comments} className={field} />
             <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
