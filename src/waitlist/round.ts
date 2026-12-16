@@ -18,6 +18,8 @@ export interface RoundDeps {
   token(): string;
   now: Date;
   siteUrl: string;
+  /** REQ-11178 REQ-11389: número de WhatsApp del sitio (WHATSAPP_NUMBER) para el botón de Mila del correo. */
+  numeroWhatsapp?: string;
   log?: (m: string) => void;
 }
 
@@ -53,7 +55,7 @@ export async function runWaitlistRound(d: RoundDeps): Promise<RoundSummary> {
         if (o.channels.includes("email") && e.email) {
           try {
             await d.correo(buildOfferEmail({ to: e.email, nombre: e.nombre, titulo: e.titulo, fecha: e.fecha, hora: e.hora, personas: e.adultos + e.menores, idioma: e.idioma,
-              expiresAt: o.expiresAt, reservarUrl, bajaUrl: `${reservarUrl}?baja=1`, logoUrl: `${site}/brand/logo-tp-oscuro.png`, siteUrl: site }));
+              expiresAt: o.expiresAt, reservarUrl, bajaUrl: `${reservarUrl}?baja=1`, logoUrl: `${site}/brand/logo-tp-oscuro.png`, siteUrl: site, whatsapp: d.numeroWhatsapp /* REQ-11178 */ }));
             s.correos++;
             await d.repo.logAviso(e.id, { canal: "email", resultado: "enviado", at: nowIso });
           } catch (x) {

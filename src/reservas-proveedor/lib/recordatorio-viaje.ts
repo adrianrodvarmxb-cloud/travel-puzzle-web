@@ -2,7 +2,7 @@
 // solicitud confirmada por el operador y ya pagada, a 30, 7 y 2 días: pasaporte (si el convenio lo pide), visa (visaInfo de
 // la ficha, si existe), vuelos (si el convenio los pide), confirmación del operador y su contacto de emergencias (REQ-11377).
 // Sin Date.now(): `ahora` llega por parámetro. Solo lo que existe: nada de WhatsApp fuera de ventana (eso pide plantilla).
-import { esc, renderShell, UI } from "@/notifications/lib/email-layout";
+import { botonMila, esc, renderShell, UI } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
 import type { DatoReserva } from "./config";
 import type { Emergencia } from "./voucher";
@@ -74,6 +74,8 @@ export function correoRecordatorioViaje(d: DatosRecordatorio, logoUrl: string): 
     ...(d.datos.includes("vuelos") ? [t.vuelos] : []),
   ];
   const subject = `Travel Puzzle / ${t.asunto(d.dias, d.viaje)} · ${d.folio}`;
+  // REQ-11178 REQ-11389: el botón de Mila con el folio (el cliente abre la conversación: sin plantilla de pago).
+  const mila = botonMila({ whatsapp: d.whatsapp, lang: d.idioma, folio: d.folio, viaje: d.viaje, quiero: d.idioma === "en" ? "I have a question before my trip" : "tengo una duda antes de mi viaje" });
   const lead = t.lead(n);
   const { N9, LINE, SOFT } = UI;
   const body = `<tr><td style="padding:26px 26px 0">
@@ -84,8 +86,9 @@ export function correoRecordatorioViaje(d: DatosRecordatorio, logoUrl: string): 
 ${lista.length ? `<ul style="margin:14px 0 0;padding-left:18px">${lista.map((x) => `<li style="font-size:14px;line-height:1.5;color:${N9};margin-bottom:6px">${esc(x)}</li>`).join("")}</ul>` : ""}
 <p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(t.dudas)}</p>
 ${contactosHtml(contactos)}
-</td></tr>`;
+</td></tr>
+${mila.html}`;
   const html = renderShell({ lang: d.idioma, subject, preheader: lead, logoUrl, labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: d.idioma === "en" ? "We build your trip" : "Te armamos tu viaje" }, body });
-  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...lista.map((x) => `- ${x}`), "", t.dudas, "", ...contactosTexto(contactos)].join("\n");
+  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...lista.map((x) => `- ${x}`), "", t.dudas, "", ...contactosTexto(contactos), ...(mila.text ? ["", mila.text] : [])].join("\n");
   return { to, subject, html, text };
 }
