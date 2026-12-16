@@ -4,6 +4,8 @@ Actualizado: 16 dic 2026, 00:20 UTC (15-12, 18:20 CDMX): hilo «Cerrar folios ab
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11428 | Carrito, reserva y pago en 6 idiomas | NUEVO | `src/cart/lib/copy.ts` | `src/cart/lib/copy.test.ts` | CUMPLIDO |
+| REQ-10604 | Arma tu viaje, eventos y reserva en otros idiomas | NUEVO | `src/cart/lib/copy.ts` | `src/cart/lib/copy.test.ts` | CUMPLIDO |
 | REQ-11426 | Taxonomía y filtros en 6 idiomas | NUEVO | `src/taxonomy/lib/filters.ts`, `terminos-idiomas.ts` | `src/taxonomy/lib/etiquetas-6-idiomas.test.ts` | CUMPLIDO |
 | REQ-10631 | Clasificación en los 6 idiomas del sitio | NUEVO | `src/taxonomy/lib/filters.ts` | `src/taxonomy/lib/etiquetas-6-idiomas.test.ts` | CUMPLIDO |
 | REQ-10901 | Punto final del servicio en el punto de encuentro | NUEVO | `src/ficha/` | `src/ficha/lib/punto-final.test.ts` | CUMPLIDO |
