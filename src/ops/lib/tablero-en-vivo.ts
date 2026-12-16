@@ -61,8 +61,10 @@ export function armarTablero(d: {
   abiertos: PR[]; fusionados24h: PR[]; pushes: Push[]; fallando: Corrida[];
 }): string {
   const mapa = new Map(d.banderas.map((b) => [b.nombre, b.valor]));
-  const ok = (v?: string) => (v === "true" ? "🟢 true" : v === "preview" ? "🟡 preview (en producción no sale)" : `🔴 ${v ?? "no existe"}`);
-  const apagadas = d.banderas.filter((b) => b.valor !== "true");
+  // REQ-11429: en CART_ADD_ENABLED, "mila" y "mila-preview" dejan el carrito en producción igual que "true".
+  const ok = (v?: string) => (v === "true" ? "🟢 true" : v === "mila" ? "🟢 mila (carrito y Mila lo lee)" : v === "mila-preview" ? "🟢 mila-preview (carrito en producción; Mila solo en preview)"
+    : v === "preview" ? "🟡 preview (en producción no sale)" : `🔴 ${v ?? "no existe"}`);
+  const apagadas = d.banderas.filter((b) => b.valor !== "true" && b.valor !== "mila" && b.valor !== "mila-preview");
   const e = d.estados;
   const util = (e.TOTAL ?? 0) - (e.REEMPLAZADO ?? 0);
   const pct = util ? Math.round(((e.CUMPLIDO ?? 0) / util) * 1000) / 10 : 0;

@@ -1,8 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { buildHeldCustomerEmail, buildHeldTeamEmail, buildReleasedCustomerEmail, buildReleasedTeamEmail, buildPaidCustomerEmail, buildPaidTeamEmail, buildPaymentLinkEmail, type PayMailInput } from "./email";
+import { buildHeldCustomerEmail, buildHeldTeamEmail, buildReleasedCustomerEmail, buildReleasedTeamEmail, buildPaidCustomerEmail, buildPaidTeamEmail, buildPaymentLinkEmail, constanciaContratacion, type PayMailInput } from "./email";
 
 const LOGO = "https://travelpuzzle.com.mx/brand/logo-tp-oscuro.png";
 const info: PayMailInput = { ref: "TP-0001", tripTitle: "Lima <virreinal>", firstName: "Ana", kind: "anticipo", centavos: 150000, logoUrl: LOGO };
+
+describe("REQ-10794: el operador en el comprobante de pago", () => {
+  it("REQ-10794: «Pago recibido» y «retenida» nombran al operador; sin él, no se inventa", () => {
+    const op = { ...info, operador: "Fantástica China" };
+    expect(buildPaidCustomerEmail(op).text).toContain("Servicio operado en destino por: Fantástica China");
+    expect(buildPaidCustomerEmail(op).html).toContain("Servicio operado en destino por");
+    expect(buildHeldCustomerEmail(op).text).toContain("Servicio operado en destino por: Fantástica China");
+    expect(buildPaidCustomerEmail(info).text).not.toContain("Servicio operado en destino por");
+    expect(buildHeldCustomerEmail(info).text).not.toContain("Servicio operado en destino por");
+  });
+
+  it("REQ-10794: con constancia, el operador va en la constancia y no se repite en el resumen", () => {
+    const m = buildPaidCustomerEmail({ ...info, operador: "Fantástica China", empresa: "Travel Puzzle S.A. de C.V." });
+    expect(m.text.split("Servicio operado en destino por: Fantástica China").length - 1).toBe(1);
+    const c = constanciaContratacion({ ...info, operador: "Fantástica China", empresa: "Travel Puzzle S.A. de C.V." })!;
+    expect(c.text).toContain("Servicio operado en destino por: Fantástica China");
+    expect(constanciaContratacion({ ...info, empresa: "Travel Puzzle S.A. de C.V." })!.text.join("\n")).not.toContain("Servicio operado en destino por");
+  });
+});
 
 describe("Correos de pago con el encabezado de Travel Puzzle", () => {
   it.each([

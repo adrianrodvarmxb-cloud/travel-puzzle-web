@@ -31,9 +31,17 @@ describe("REQ-11232: publicación diaria a prueba de fallas pasajeras", () => {
     expect(guardia).not.toMatch(/git push/);
   });
 
+  it("REQ-11400: solo la corrida lanzada a mano pasa --manual; los turnos programados respetan su horario", () => {
+    expect(guardia).toContain("github.event_name == 'workflow_dispatch' && '--manual'");
+    expect(guardia).toContain("$SECO $ULTIMO $MANUAL");
+  });
+
   it("REQ-11232: la reserva vive en la rama de datos reserva/contenido, nunca en main", () => {
     expect(reserva).toContain("git push -q origin HEAD:refs/heads/reserva/contenido");
     expect(reserva).not.toMatch(/git push[^\n]*(\bmain\b|--force|-f\b)/);
     expect(reserva).toContain("guardia-publicacion.ts guardar");
+    // REQ-11232 (12 dic, run 48991426454): la rama nace vacía con worktree --orphan, sin `git rm -r .` sobre los archivos de main.
+    expect(reserva).toContain("git worktree add -q --orphan -b reserva-tmp reserva-wt");
+    expect(reserva).not.toContain("git rm -rq .");
   });
 });

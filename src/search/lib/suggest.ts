@@ -3,7 +3,7 @@
  * Puro: recibe el catálogo en memoria y lo que ya resolvió el buscador tolerante (S2) y devuelve ids; la raíz
  * (src/search/suggest.ts) pone nombres y títulos. Sin Intl, sin fechas, sin azar (INC-001).
  */
-import { conCostoPrimero } from "@/tours/lib/orden-origen"; // REQ-11116 REQ-11218
+import { conCostoPrimero, pideGratis } from "@/tours/lib/orden-origen"; // REQ-11116 REQ-11218 REQ-11248
 import { splitDestination, type CatalogEntry } from "@/catalog/lib/query";
 import { CATEGORY_GROUPS, categoryGroupOf } from "@/tours/lib/extra-filters";
 import { fold, foldTokens } from "./normalize";
@@ -123,7 +123,7 @@ export function suggestTours(entries: CatalogEntry[], text: string, searchV2: bo
     if (!hits.length && split) hits = pool; // REQ-122: si el resto no encuentra nada en el destino, todo el destino
   } else if (!split) hits = [];
   const sorted = [...hits].sort((a, b) => b.reviews - a.reviews || (a.id < b.id ? -1 : 1));
-  const ordered = orden ? conCostoPrimero(sorted, (x) => ({ providerId: x.providerId, price: x.price, free: x.formato === "pieza-libre" })) : sorted; // REQ-11218
+  const ordered = orden ? conCostoPrimero(sorted, (x) => ({ providerId: x.providerId, price: x.price, free: x.formato === "pieza-libre" }), { gratisPrimero: pideGratis(text) }) : sorted; // REQ-11218 REQ-11248
   const ids = ordered.slice(0, max).map((x) => x.id);
   return { ids, total: hits.length };
 }

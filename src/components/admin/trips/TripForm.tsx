@@ -28,7 +28,7 @@ export function TripForm({ initial, id, agencies: initialAgencies, savedCode = n
             <PolicySection v={v} patch={patch} />
             <PhotosSection v={v} patch={patch} />
             <div className="sticky bottom-4 flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-[#121D45] p-4 shadow-2xl">
-                <button type="submit" disabled={saving || !v.titleEs} className="rounded-full bg-[#008DFF] px-6 py-2.5 text-sm font-bold text-white disabled:opacity-40">
+                <button type="submit" disabled={saving || !v.titleEs} className="rounded-full bg-tp-cta px-6 py-2.5 text-sm font-bold text-white disabled:opacity-40">
                     {saving ? 'Guardando…' : id ? 'Guardar cambios' : 'Crear borrador'}
                 </button>
                 {message && <span className={`text-sm ${message.ok ? 'text-[#7CE3A1]' : 'text-[#FF8A73]'}`}>{message.text}</span>}

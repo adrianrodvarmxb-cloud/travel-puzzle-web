@@ -118,9 +118,17 @@ describe("REQ-10964: PR 4, re-cotizar y retener en Stripe (G1 = B, G10 = A, G11 
 
   it("REQ-10964: la edad de un niño fuera de la ficha vuelve con `error=child-age` antes de cobrar", async () => {
     const f = fake({ holdFlag: "true" });
-    const r = await compra(forma({ ninos: "1", total: "150", viajero_1_tipo: "child", viajero_1_nombre: "Luis", viajero_1_apellido: "Pérez", viajero_1_edad: "16" }), f.loader);
+    const r = await compra(forma({ ninos: "1", total: "150", viajero_1_tipo: "child", viajero_1_nombre: "Luis", viajero_1_apellido: "Pérez", viajero_1_edad: "16", tutor: "on" /* REQ-11410 */ }), f.loader);
     expect(r.headers.get("location")).toContain("error=child-age");
     expect(f.saved).toHaveLength(0);
+  });
+
+  it("REQ-11410: con un niño y sin la casilla del tutor vuelve con `error=guardian` y no guarda ni retiene", async () => {
+    const f = fake({ holdFlag: "true" });
+    const r = await compra(forma({ ninos: "1", total: "150", viajero_1_tipo: "child", viajero_1_nombre: "Luis", viajero_1_apellido: "Pérez", viajero_1_edad: "8" }), f.loader);
+    expect(r.headers.get("location")).toContain("error=guardian");
+    expect(f.saved).toHaveLength(0);
+    expect(f.d.createHold).not.toHaveBeenCalled();
   });
 
   it("REQ-10964: sin tour o si Stripe falla el cliente cae al asesor (`error=unavailable`); los códigos internos no salen en la URL", async () => {

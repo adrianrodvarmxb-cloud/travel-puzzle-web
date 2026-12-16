@@ -33,10 +33,13 @@ const flags = { bookings: false, paidTours: false, directPurchase: false };
 const flow: FlowPlan = { unified: true, steps: ["date-time", "people", "details", "payment", "confirmation", "my-booking"], channel: "tangol-api", payment: "stripe-travelpuzzle", leadHours: 24 };
 const now = new Date("2026-11-28T15:00:00Z");
 
-function pagina(query: Record<string, string>, lang: "es" | "en" = "es"): FlowPageModel {
+const FX = { USD: 18.5, EUR: 21, date: "2026-12-11" };
+
+/** Sin `fx` (Banxico caído) el resumen se queda en la moneda del proveedor, como antes de REQ-11324. */
+function pagina(query: Record<string, string>, lang: "es" | "en" = "es", fx: typeof FX | null = null): FlowPageModel {
   const read = readBooking(fichaEjemplo(), { path: "/destinos/argentina/el-calafate/tour-ejemplo", flags, query });
   const page = flowPage({ read, flow, lang, slug: "tour-ejemplo", query });
-  const tangol = tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang, slug: "tour-ejemplo", query, ages: { childFrom: 3, childTo: 11 } });
+  const tangol = tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang, slug: "tour-ejemplo", query, ages: { childFrom: 3, childTo: 11 }, fx });
   return { ...page, tangol, tangolDetails: tangolDetailsModel({ tangol, lang, slug: "tour-ejemplo", query }) };
 }
 
@@ -63,7 +66,9 @@ describe("REQ-10962: cuerpo «tus datos» de Tangol", () => {
     expect(out).toContain('data-aviso-datos=""');
     expect(out).toContain("Tangol Tours, en Uruguay y Argentina");
     expect(out).toContain('href="/privacidad"');
-    expect(out).not.toContain('type="checkbox"');
+    // G9 = B sigue: sin casilla de consentimiento. REQ-11410: la única casilla es la del tutor, porque viaja una niña.
+    expect(out.match(/type="checkbox"/g)).toHaveLength(1);
+    expect(out).toMatch(/<input type="checkbox" required=""[^>]*name="tutor"/);
     expect(out).toContain('type="submit"');
     expect(out).toContain("Continuar al pago");
     expect(out).not.toMatch(/neto|comisi|utilidad|euro/i);
@@ -102,5 +107,30 @@ describe("REQ-10962: cuerpo «tus datos» de Tangol", () => {
     const out = r(createElement(TangolDetailsBody, { page: pagina({ ...q, opcion: "ZZ" }), lang: "es" }));
     expect(out).not.toContain('method="post"');
     expect(out).toContain("paso=date-time");
+  });
+});
+
+describe("REQ-11324: el resumen de «tus datos» en pesos finales (REQ-11211, opción A)", () => {
+  it("REQ-11324: con tipo de cambio el resumen dice MXN $4,764 (250 USD × 18.5 × 1.03, hacia arriba) y la leyenda; el campo oculto `total` sigue en USD para re-cotizar", () => {
+    const out = r(createElement(TangolDetailsBody, { page: pagina(q, "es", FX), lang: "es" }));
+    expect(out).toContain('type="hidden" name="total" value="250"');
+    expect(out).toContain('data-total="250"');
+    expect(out).toContain("MXN $4,764");
+    expect(out).toContain("MXN $3,811");
+    expect(out).toContain("Precio final en pesos");
+    expect(out).not.toContain("USD 250");
+    const en = r(createElement(TangolDetailsBody, { page: pagina(q, "en", FX), lang: "en" }));
+    expect(en).toContain("MXN $4,764");
+    expect(en).toContain("Final price in Mexican pesos");
+  });
+});
+
+describe("REQ-11410: casilla del padre, madre o tutor en «tus datos»", () => {
+  it("REQ-11410: con un niño sale obligatoria con el texto del PO; solo adultos, no sale ninguna casilla", () => {
+    const con = r(createElement(TangolDetailsBody, { page: pagina(q), lang: "es" }));
+    expect(con).toContain('data-confirma-tutor=""');
+    expect(con).toContain("Confirmo que soy padre, madre o tutor del menor, o que tengo su autorización, y que lo acompañará un adulto.");
+    const sin = r(createElement(TangolDetailsBody, { page: pagina({ ...q, ninos: "0" }), lang: "es" }));
+    expect(sin).not.toContain('type="checkbox"');
   });
 });

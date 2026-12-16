@@ -61,6 +61,9 @@ export const availabilitySchema = z.object({
 export const cancellationSchema = z.object({
   type: z.enum(["standard", "custom", "none"]).default("standard"),
   tiers: z.array(z.object({ daysBefore: z.number().int().min(0).max(365), refundPct: z.number().int().min(0).max(100) })).max(6).default([]),
+  // REQ-11331: nota opcional del proveedor (español e inglés) cuando la política no cabe en tramos; sin ella, todo igual.
+  note: text(600).optional(),
+  noteEn: text(600).optional(),
 });
 
 /** Lo que manda el formulario del gestor. El código lo genera el servidor (gate H). */

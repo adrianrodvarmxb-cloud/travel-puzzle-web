@@ -20,3 +20,19 @@ export async function isAdminFresh(
   if (!isAdmin(session) || !id) return false;
   return (await roleOf(id)) === "ADMIN";
 }
+
+/**
+ * REQ-11293 (revisión de seguridad 11-12-2026, OWASP A01 / CSRF): la sesión ADMIN solo vale si la petición viene del
+ * propio sitio. Sin encabezado Origin (abrir una página del gestor) se permite; con Origin, su host tiene que ser
+ * exactamente el de la petición (ni otro sitio, ni un subdominio, ni «null»). Complementa la cookie SameSite=Lax.
+ */
+// REQ-11293
+export function origenDelGestor(origin: string | null, host: string | null): boolean {
+  if (origin === null) return true;
+  if (!host) return false;
+  try {
+    return new URL(origin).host === host.toLowerCase();
+  } catch {
+    return false;
+  }
+}

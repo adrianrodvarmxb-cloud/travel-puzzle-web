@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { loadPracticalInfo, loadPracticalRow, PRACTICAL_COLUMNS, BASE_COLUMNS, translator } from "./practical-load";
+import { loadPracticalInfo, loadPracticalRow, PRACTICAL_COLUMNS, BASE_COLUMNS, SEASON_COLUMNS, translator } from "./practical-load";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -73,10 +73,10 @@ describe("REQ-10536 / REQ-10537: la ficha carga los datos prácticos con SQL apa
   it("REQ-3311: con la bandera del proveedor apagada, la consulta lleva el filtro del gate C", async () => {
     const db = fakeDb([...PRACTICAL_COLUMNS], fila);
     await loadPracticalInfo(db, "tour-1", "es", {});
-    expect(db.calls[0].sql).toContain(`AND "Tour"."providerId" NOT IN ('tangol', 'tangol-partidos')`); // REQ-11172
+    expect(db.calls[0].sql).toContain(`AND "Tour"."providerId" IN ('freetour')`); // REQ-11172, REQ-11437
     const on = fakeDb([...PRACTICAL_COLUMNS], fila);
     await loadPracticalInfo(on, "tour-1", "es", ON);
-    expect(on.calls[0].sql).not.toContain("NOT IN");
+    expect(on.calls[0].sql).toContain(`IN ('freetour', 'tangol', 'tangol-partidos')`);
   });
 
   it("REQ-10538: las etiquetas salen del sistema de traducciones (es, en; otros idiomas caen al inglés)", () => {
@@ -95,6 +95,16 @@ describe("REQ-10844: fila práctica cruda para el modelo común", () => {
     const r = await loadPracticalRow(sin as never, "t1", ON);
     expect(r).toMatchObject({ cancellationPolicy: "Sin cargo hasta 24 h." });
     expect(r).not.toHaveProperty("whatToBring");
+    expect(sin.calls).toHaveLength(3); // REQ-11434: primero intenta con la 0047, luego sin ella, luego solo la 0031
+  });
+  it("REQ-11434: con la 0047 trae también seasonMonths; sin ella, la fila 0031/0032 completa sin temporada (en 2 lecturas)", async () => {
+    const con = fakeDb(SEASON_COLUMNS, { ...fila, seasonMonths: "[7,8,9]" });
+    expect(await loadPracticalRow(con as never, "t1", ON)).toMatchObject({ seasonMonths: "[7,8,9]", whatToBring: "Agua" });
+    expect(con.calls).toHaveLength(1);
+    const sin = fakeDb(PRACTICAL_COLUMNS, { ...fila, seasonMonths: "[7,8,9]" });
+    const r = await loadPracticalRow(sin as never, "t1", ON);
+    expect(r).toMatchObject({ whatToBring: "Agua" });
+    expect(r).not.toHaveProperty("seasonMonths");
     expect(sin.calls).toHaveLength(2);
   });
   it("REQ-10844: sin fila o con la base caída, null (la ficha sigue sin esos bloques)", async () => {

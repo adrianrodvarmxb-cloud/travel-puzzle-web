@@ -12,12 +12,14 @@
  * Determinista (INC-001): sin Intl, toLocale*, Date.now ni Math.random; los números se forman con formatCount
  * y los precios llegan ya formateados del servidor.
  */
-import { FORMATOS_FILTRO, formatoCardLabel, type FormatoFiltro } from "@/taxonomy/lib/filters";
+import { OTROS_FORMATOS_LABEL } from "@/taxonomy/lib/terminos-idiomas";
+import { FORMATOS_FILTRO, etiquetaEn, formatoCardLabel, type Etiqueta6, type FormatoFiltro } from "@/taxonomy/lib/filters";
 import { formatCount, formatRating } from "@/home/lib/format";
 import { isTravelerFavorite } from "./favorite";
 import { showsProviderRating, withHiddenRating } from "@/ficha/lib/rating-visibility";
 import { durationMinutes as parseDuration } from "./duration";
 import { mentionsPlatform } from "@/reviews/lib/platform-mention";
+import { plainText } from "./provider-html"; // REQ-11397
 import { operatedByLabel } from "@/ficha/lib/operator"; // REQ-11118
 import { isNonFreetour } from "./orden-origen"; // REQ-11118
 
@@ -27,16 +29,12 @@ export const cardLang = (lang: string): CardLang => ((CARD_LANGS as readonly str
 
 /**
  * REQ-522 / REQ-531: la categoría de la tarjeta sale de la misma lib que el filtro «Tipo de experiencia» (T4) y las
- * etiquetas de T5, con su nombre corto `FORMATO_CARD_LABEL` (opción A del PO) de src/taxonomy/lib/filters.ts (es/en del diccionario; pt/de/fr/it en
- * inglés hasta que el flujo de traducción de T5 las firme). Aquí solo se agregan los formatos que no son de /tours
+ * etiquetas de T5, con su nombre corto `FORMATO_CARD_LABEL` (opción A del PO) de src/taxonomy/lib/filters.ts (es/en del diccionario; pt/de/fr/it
+ * por REQ-11426). Aquí solo se agregan los formatos que no son de /tours
  * (viven en /traslados, REQ-261), con el término del diccionario; un test los compara.
  */
-export const OTHER_FORMAT_LABELS: Record<"traslado" | "transporte" | "alquiler" | "crucero", { es: string; en: string }> = {
-  traslado: { es: "Traslado", en: "Transfer" },
-  transporte: { es: "Transporte turístico", en: "Hop-on hop-off & transport" },
-  alquiler: { es: "Renta", en: "Rentals" },
-  crucero: { es: "Crucero", en: "Cruise" },
-};
+// REQ-11426: con pt/fr/it/de; la tabla vive en la taxonomía (una sola fuente).
+export const OTHER_FORMAT_LABELS: Record<"traslado" | "transporte" | "alquiler" | "crucero", Etiqueta6> = OTROS_FORMATOS_LABEL;
 
 /**
  * REQ-522: respaldo documentado cuando no hay formato (`por-revisar`, `fuera` o un dato viejo sin formato):
@@ -48,8 +46,8 @@ export const CATEGORY_FALLBACK: Record<CardLang, string> = { es: "Experiencia", 
 export function categoryLabel(formato: string | null | undefined, lang: string): string {
   // REQ-531: en la foto, el nombre corto (FORMATO_CARD_LABEL); el filtro conserva el largo.
   if (formato && (FORMATOS_FILTRO as readonly string[]).includes(formato)) return formatoCardLabel(formato as FormatoFiltro, lang);
-  const other = formato ? (OTHER_FORMAT_LABELS as Record<string, { es: string; en: string }>)[formato] : undefined;
-  if (other) return other[lang === "es" ? "es" : "en"];
+  const other = formato ? (OTHER_FORMAT_LABELS as Record<string, Etiqueta6>)[formato] : undefined;
+  if (other) return etiquetaEn(other, lang); // REQ-11426
   return CATEGORY_FALLBACK[cardLang(lang)];
 }
 
@@ -170,7 +168,8 @@ export function experienceCard(i: CardInput, lang: string): ExperienceCardModel 
     favorite: favorite ? c.favorite : null,
     category: categoryLabel(i.formato, lang),
     meta: [i.city?.trim(), i.duration?.trim()].filter(Boolean).join(" · "),
-    description: i.description?.trim() ? i.description.trim() : null,
+    // REQ-11397: regla para todas las fuentes (inicio, destinos, viajes): la tarjeta nunca muestra etiquetas HTML del proveedor.
+    description: plainText(i.description),
     rating: value && reviews > 0 ? { value, count: c.reviews(formatCount(reviews, cardLang(lang))) } : null,
     // REQ-11188 (reemplaza a REQ-11118 en la tarjeta): proveedor no FREETOUR → la tarjeta no nombra al operador (va en la
     // ficha, REQ-11189); FREETOUR como siempre. Reversible con CARD_NAMES_OPERATOR.

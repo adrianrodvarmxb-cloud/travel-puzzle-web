@@ -13,13 +13,15 @@ import { DEFAULT_GATES, porRevisarVisibleEn, type Gates } from "./gates";
 import type { FormatoOEstado, Seccion } from "./types";
 import { TEMAS_FILTRO, atributosDeClase } from "./filters";
 import { DEFAULT_PROVIDER } from "@/destinations/lib/ids";
+import { fromStored, type StoredClassLike } from "./stored";
 
 /** Solo "true" exacto la enciende. */
 export function taxonomyPublishEnabled(env: { TAXONOMY_PUBLISH_ENABLED?: string }): boolean {
   return env.TAXONOMY_PUBLISH_ENABLED === "true";
 }
 
-export interface CatalogTour { /** REQ-3502: proveedor de la fila (Tour.providerId); sin él, FREETOUR (el valor por defecto de la base). */ providerId?: string | null; categoryId?: number | null; price: number | null; durationMinutes?: number | null; title: string; /** REQ-1253 */ cities?: readonly string[]; /** REQ-1422: idiomas del guía (para «En español»). */ languages?: readonly string[] | null }
+export interface CatalogTour { /** REQ-3502: proveedor de la fila (Tour.providerId); sin él, FREETOUR (el valor por defecto de la base). */ providerId?: string | null; categoryId?: number | null; price: number | null; durationMinutes?: number | null; title: string; /** REQ-1253 */ cities?: readonly string[]; /** REQ-1422: idiomas del guía (para «En español»). */ languages?: readonly string[] | null;
+  /** REQ-11445: fila guardada (0046) si la consulta la trajo, y Tour.updatedAt para saber si sigue vigente. */ stored?: StoredClassLike | null; updatedAt?: string | null }
 /** `guiaEnPersona`: el formato tiene guía en persona y el título no dice autoguiado o self-guided (decisión del PO, 6-11). */
 export interface CatalogClass { formato: FormatoOEstado; seccion: Seccion; guiaEnPersona: boolean; /** REQ-544: atributos (chips de la ficha). */ atributos?: string[]; /** REQ-1421 */ temas?: string[] }
 export type CatalogClassifier = (t: CatalogTour) => CatalogClass;
@@ -29,17 +31,28 @@ export type CatalogClassifier = (t: CatalogTour) => CatalogClass;
  * REQ-3502: antes clasificaba TODA fila como FREETOUR, así que el mapeo de Tangol nunca se usaba.
  */
 // REQ-3502
-export function catalogClassifier(dict: Dictionary, mappings: Record<string, Mapping>, gates: Gates = DEFAULT_GATES): CatalogClassifier {
+// REQ-11445: con `storedVersion` (bandera «guardar,leer»), usa la fila guardada vigente; si no hay, calcula en memoria.
+export function catalogClassifier(dict: Dictionary, mappings: Record<string, Mapping>, gates: Gates = DEFAULT_GATES, opts: { storedVersion?: string } = {}): CatalogClassifier {
   const memo = new WeakMap<CatalogTour, CatalogClass>();
   return (t) => {
     const hit = memo.get(t);
     if (hit) return hit;
-    const r = classify({ proveedor: t.providerId || DEFAULT_PROVIDER, categoriaId: t.categoryId ?? null, precio: t.price, durationMinutes: t.durationMinutes ?? null, titulo: t.title, ciudades: t.cities, idiomas: t.languages ? [...t.languages] : undefined }, dict, mappings, gates);
-    const term = dict.terminos.find((x) => x.eje === "formato" && x.slug === r.formato) as { guiaEnPersona?: boolean } | undefined;
-    const out: CatalogClass = { formato: r.formato, seccion: r.seccion, guiaEnPersona: !!term?.guiaEnPersona && !r.atributos.includes("autoguiado"), atributos: r.atributos, temas: r.temas };
+    const out = (opts.storedVersion ? fromStored(t.stored, opts.storedVersion, t.updatedAt) : null) ?? toCatalogClass(t, dict, mappings, gates);
     memo.set(t, out);
     return out;
   };
+}
+
+/**
+ * REQ-10669: la clasificación de UNA fila del catálogo, sin memo. La usan el clasificador en memoria de las páginas y el
+ * recálculo que la guarda en la base (src/taxonomy/store-pass.ts): las dos salen del mismo código, así que lo guardado
+ * es idéntico a lo calculado en memoria para el mismo dato.
+ */
+// REQ-10669 / REQ-11444
+export function toCatalogClass(t: CatalogTour, dict: Dictionary, mappings: Record<string, Mapping>, gates: Gates = DEFAULT_GATES): CatalogClass {
+  const r = classify({ proveedor: t.providerId || DEFAULT_PROVIDER, categoriaId: t.categoryId ?? null, precio: t.price, durationMinutes: t.durationMinutes ?? null, titulo: t.title, ciudades: t.cities, idiomas: t.languages ? [...t.languages] : undefined }, dict, mappings, gates);
+  const term = dict.terminos.find((x) => x.eje === "formato" && x.slug === r.formato) as { guiaEnPersona?: boolean } | undefined;
+  return { formato: r.formato, seccion: r.seccion, guiaEnPersona: !!term?.guiaEnPersona && !r.atributos.includes("autoguiado"), atributos: r.atributos, temas: r.temas };
 }
 
 /** REQ-1421 / REQ-1422: temas y atributos de un producto, ya en los valores del filtro de /tours. */

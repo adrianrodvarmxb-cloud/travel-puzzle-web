@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { cancelPurchase, onPurchaseExpired, onPurchasePaid, paxLabel, startPurchase, type OctoBookingRow, type PurchaseDeps, type RequestInfo } from "./purchase";
+import { cancelPurchase, modoPruebaConCobroReal, onPurchaseExpired, onPurchasePaid, paxLabel, startPurchase, type OctoBookingRow, type PurchaseDeps, type RequestInfo } from "./purchase";
 import { buildCatalogPlan } from "./lib/catalog";
 import { availabilitySchema, bookingSchema, productSchema } from "./lib/schemas";
 import { sampleBooking, sampleProduct } from "./lib/fixtures";
@@ -33,10 +33,12 @@ function setup(over: Partial<PurchaseDeps> = {}) {
   const info = (id: string): RequestInfo | null => {
     const r = requests.get(id);
     return r
-      ? { id, ref: String(r.ref), tripTitle: String(r.tripTitle), date: String(r.date), firstName: String(r.firstName), lastName: String(r.lastName), email: String(r.email), phone: String(r.phone), optionName: (r.optionName as string) ?? null, adults: Number(r.adults), children: Number(r.children), infants: Number(r.infants) }
+      ? { id, ref: String(r.ref), tripTitle: String(r.tripTitle), date: String(r.date), firstName: String(r.firstName), lastName: String(r.lastName), email: String(r.email), phone: String(r.phone), optionName: (r.optionName as string) ?? null, adults: Number(r.adults), children: Number(r.children), infants: Number(r.infants), language: (r.language as string) ?? "es" }
       : null;
   };
   const d: PurchaseDeps = {
+    // REQ-11438: la mecánica de la compra se prueba como si Big Bus tuviera convenio firmado; el candado real va en publicacion.test.ts.
+    permiteCobrar: () => true,
     now: new Date("2026-11-12T10:00:00Z"), siteUrl: "https://travelpuzzle.test", logoUrl: "https://travelpuzzle.test/logo.png", cushionPct: 3,
     api, stripeEnabled: true,
     newUuid: () => "uuid-1", newId: (p) => `${p}_${++n}`, newRef: () => "SOL-20261112-AB12",
@@ -105,6 +107,13 @@ describe("iniciar la compra directa", () => {
 });
 
 describe("después del pago", () => {
+  it("REQ-10794: el boleto nombra al operador («Servicio operado en destino por: Big Bus Tours») cuando se le da", async () => {
+    const { d, customer, requests } = setup({ operador: "Big Bus Tours" });
+    await startPurchase(input, d);
+    expect(await onPurchasePaid([...requests.keys()][0], d)).toBe("confirmed");
+    expect(customer[0].text).toContain("Servicio operado en destino por: Big Bus Tours");
+  });
+
   it("REQ-3419: confirma en Big Bus y manda el boleto con la referencia", async () => {
     const { d, api, bookings, customer, requests } = setup();
     await startPurchase(input, d);
@@ -174,5 +183,122 @@ describe("cancelación del cliente", () => {
 
   it("REQ-3420: personas en texto para el boleto", () => {
     expect(paxLabel({ adults: 2, children: 1, infants: 0 })).toBe("2 adultos, 1 niño");
+  });
+});
+
+describe("REQ-11366: Big Bus en modo de prueba nunca cobra con Stripe real", () => {
+  it("REQ-11366: OCTO en «test» con llave sk_live → disabled, no aparta ni abre Stripe y avisa al equipo", async () => {
+    const { d, api, team } = setup({ modoPruebaConCobroReal: true });
+    expect(await startPurchase(input, d)).toEqual({ ok: false, code: "disabled" });
+    expect(api.reserve).not.toHaveBeenCalled();
+    expect(d.createSession).not.toHaveBeenCalled();
+    expect(team[0].subject).toContain("modo de prueba");
+  });
+  it("REQ-11366: la regla pura: solo test + sk_live bloquea", () => {
+    expect(modoPruebaConCobroReal("test", "sk_live_abc")).toBe(true);
+    expect(modoPruebaConCobroReal("test", "rk_live_abc")).toBe(true);
+    expect(modoPruebaConCobroReal("test", "sk_test_abc")).toBe(false);
+    expect(modoPruebaConCobroReal("live", "sk_live_abc")).toBe(false);
+    expect(modoPruebaConCobroReal(null, "sk_live_abc")).toBe(false);
+  });
+});
+
+describe("REQ-11367: si Big Bus no confirma, el cliente sabe que estamos confirmando", () => {
+  it("REQ-11367: needs_attention manda «Estamos confirmando tu boleto» al cliente y avisa al equipo; no reembolsa", async () => {
+    const { d, api, team, customer, requests } = setup();
+    api.confirm.mockRejectedValueOnce(new Error("INVALID_BOOKING_STATUS"));
+    await startPurchase(input, d);
+    expect(await onPurchasePaid([...requests.keys()][0], d)).toBe("needs_attention");
+    expect(customer[0]).toMatchObject({ to: "ana@example.test", subject: "Travel Puzzle / Estamos confirmando tu boleto · SOL-20261112-AB12" });
+    expect(team[0].subject).toContain("Big Bus no confirmó");
+  });
+  it("REQ-11367: con la conexión apagada al pagar, también le llega el aviso al cliente", async () => {
+    const s = setup();
+    await startPurchase(input, s.d);
+    s.d.api = null;
+    expect(await onPurchasePaid([...s.requests.keys()][0], s.d)).toBe("needs_attention");
+    expect(s.customer[0].subject).toContain("Estamos confirmando tu boleto");
+  });
+});
+
+describe("REQ-11368: idioma de la compra hacia OCTO y en el boleto", () => {
+  it("REQ-11368: compra en inglés → locales ['en'] y boleto en inglés", async () => {
+    const { d, api, customer, requests } = setup();
+    await startPurchase({ ...input, language: "en" }, d);
+    await onPurchasePaid([...requests.keys()][0], d);
+    expect(api.confirm).toHaveBeenCalledWith("uuid-1", expect.objectContaining({ contact: expect.objectContaining({ locales: ["en"] }) }));
+    expect(customer[0].subject).toBe("Travel Puzzle / Your ticket · SOL-20261112-AB12");
+  });
+  it("REQ-11368: otro idioma cae a español", async () => {
+    const { d, api, requests } = setup();
+    await startPurchase(input, d);
+    const id = [...requests.keys()][0];
+    requests.set(id, { ...requests.get(id), language: "fr" });
+    await onPurchasePaid(id, d);
+    expect(api.confirm).toHaveBeenCalledWith("uuid-1", expect.objectContaining({ contact: expect.objectContaining({ locales: ["es"] }) }));
+  });
+});
+
+describe("REQ-11369: la cancelación registra la devolución pedida al proveedor, sin reembolsar", () => {
+  it("REQ-11369: cancelada en Big Bus → registrarDevolucion('devolucion_pedida'); ningún reembolso", async () => {
+    const regs: string[] = [];
+    const s = setup({ registrarDevolucion: async (id, nota) => void regs.push(`${id} ${nota}`) });
+    await startPurchase(input, s.d);
+    await onPurchasePaid([...s.requests.keys()][0], s.d);
+    expect(await cancelPurchase({ ref: "SOL-20261112-AB12", email: "ana@example.test" }, s.d)).toBe("cancelled");
+    expect(regs).toHaveLength(1);
+    expect(regs[0]).toMatch(/^req_\d+ /);
+  });
+  it("REQ-11369: si el registro falla, la cancelación sigue y el equipo recibe su aviso", async () => {
+    const s = setup({ registrarDevolucion: async () => { throw new Error("no such table"); } });
+    await startPurchase(input, s.d);
+    await onPurchasePaid([...s.requests.keys()][0], s.d);
+    expect(await cancelPurchase({ ref: "SOL-20261112-AB12", email: "ana@example.test" }, s.d)).toBe("cancelled");
+    expect(s.team.at(-1)?.subject).toContain("procesar el reembolso");
+  });
+});
+
+describe("REQ-11415: aviso «confirmada» a Mila en la compra de Big Bus", () => {
+  it("REQ-11415: al confirmar, Mila recibe folio del sitio, número de Big Bus, teléfono y cobrado; el boleto sale igual", async () => {
+    const avisarMila = vi.fn(async (_c: object) => ({ enviado: true }));
+    const { d, requests, customer } = setup({ avisarMila });
+    await startPurchase(input, d);
+    expect(await onPurchasePaid([...requests.keys()][0], d)).toBe("confirmed");
+    expect(customer).toHaveLength(1);
+    expect(avisarMila).toHaveBeenCalledTimes(1);
+    expect(avisarMila.mock.calls[0][0]).toMatchObject({ negocio: "travel-puzzle", estado: "confirmada", folio: "SOL-20261112-AB12", confirmacion: "BB-K3RM568F", telefono: "5512345678", fecha: "2026-12-01", cobrado: true });
+  });
+  it("REQ-11415: si Big Bus no confirma no se avisa «confirmada»; si Mila falla, la compra queda confirmada", async () => {
+    const a = vi.fn(async () => ({}));
+    const s = setup({ avisarMila: a });
+    s.api.confirm.mockRejectedValueOnce(new Error("500"));
+    await startPurchase(input, s.d);
+    expect(await onPurchasePaid([...s.requests.keys()][0], s.d)).toBe("needs_attention");
+    expect(a).not.toHaveBeenCalled();
+    const u = setup({ avisarMila: vi.fn(async () => { throw new Error("Mila"); }) });
+    await startPurchase(input, u.d);
+    expect(await onPurchasePaid([...u.requests.keys()][0], u.d)).toBe("confirmed");
+  });
+});
+
+describe("REQ-11410: Big Bus con un menor pide la confirmación del padre, madre o tutor", () => {
+  const conNino = purchaseInputSchema.parse({ ...input, units: [{ id: "unit-adult", quantity: 1 }, { id: "unit-child", quantity: 1 }] });
+  it("REQ-11410: sin la casilla, no aparta ni guarda nada", async () => {
+    const { d, api, requests } = setup();
+    expect(await startPurchase(conNino, d)).toEqual({ ok: false, code: "guardian" });
+    expect(api.reserve).not.toHaveBeenCalled();
+    expect(requests.size).toBe(0);
+  });
+  it("REQ-11410: con la casilla, la solicitud guarda la confirmación con canal «bigbus»", async () => {
+    const { d, requests } = setup();
+    const r = await startPurchase({ ...conNino, guardian: true }, d);
+    expect(r.ok).toBe(true);
+    const row = [...requests.values()][0];
+    expect(row.minorGuardian).toMatchObject({ channel: "bigbus", confirmed: true, at: "2026-11-12T10:00:00.000Z" });
+  });
+  it("REQ-11410: solo adultos no lo pide ni guarda la columna", async () => {
+    const { d, requests } = setup();
+    expect((await startPurchase(input, d)).ok).toBe(true);
+    expect("minorGuardian" in [...requests.values()][0]).toBe(false);
   });
 });

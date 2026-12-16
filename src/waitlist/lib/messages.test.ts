@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { eventIsFull, waitlistMessage } from "./messages";
+
+describe("REQ-11408: textos de «Avísame si se libera»", () => {
+  it("REQ-11408: al anotarse promete solo los canales que hay y las 2 horas", () => {
+    expect(waitlistMessage(201, { status: "created" }, false).text).toContain("por correo, en orden");
+    expect(waitlistMessage(201, { status: "created" }, false).text).not.toContain("WhatsApp");
+    expect(waitlistMessage(201, { status: "created" }, true).text).toContain("por correo y por WhatsApp");
+    expect(waitlistMessage(201, { status: "created" }, true).text).toContain("2 horas");
+  });
+  it("REQ-11408: duplicado, lugar recién liberado, fecha pasada y errores", () => {
+    expect(waitlistMessage(200, { status: "duplicate" }, false).tone).toBe("info");
+    expect(waitlistMessage(409, { error: "has_seats" }, false).text).toContain("Recarga");
+    expect(waitlistMessage(409, { error: "closed" }, false).tone).toBe("error");
+    expect(waitlistMessage(400, { error: "whatsapp" }, true).text).toContain("WhatsApp");
+    expect(waitlistMessage(503, null, false).tone).toBe("error");
+  });
+  it("REQ-11408: el evento está lleno si no está disponible o no quedan lugares de adulto", () => {
+    expect(eventIsFull({ isAvailable: true, availableAdultPlaces: 0 })).toBe(true);
+    expect(eventIsFull({ isAvailable: false, availableAdultPlaces: 9 })).toBe(true);
+    expect(eventIsFull({ isAvailable: true, availableAdultPlaces: 2 })).toBe(false);
+    expect(eventIsFull(undefined)).toBe(false);
+  });
+});

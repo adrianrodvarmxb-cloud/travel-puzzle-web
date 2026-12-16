@@ -43,3 +43,24 @@ describe("REQ-1533: el rol ADMIN se confirma en la base", () => {
     expect(await isAdminFresh({ user: { id: "u1", role: "ADMIN" } }, async () => null)).toBe(false);
   });
 });
+
+describe("REQ-11293: la sesión del gestor solo vale desde el propio sitio (CSRF)", () => {
+  it("REQ-11293: sin encabezado Origin (abrir una página del gestor) se permite", async () => {
+    const { origenDelGestor } = await import("./admin");
+    expect(origenDelGestor(null, "travelpuzzle.com.mx")).toBe(true);
+  });
+  it("REQ-11293: con Origin del mismo host (fetch del gestor) se permite, también con puerto en local", async () => {
+    const { origenDelGestor } = await import("./admin");
+    expect(origenDelGestor("https://travelpuzzle.com.mx", "travelpuzzle.com.mx")).toBe(true);
+    expect(origenDelGestor("http://localhost:3000", "localhost:3000")).toBe(true);
+  });
+  it("REQ-11293: otro sitio, un subdominio, «null» (iframe aislado) u Origin roto se rechazan", async () => {
+    const { origenDelGestor } = await import("./admin");
+    for (const o of ["https://otro-sitio.com", "https://pasarela.travelpuzzle.com.mx", "https://travelpuzzle.com.mx.otro.com", "null", "no es url", ""])
+      expect(origenDelGestor(o, "travelpuzzle.com.mx")).toBe(false);
+  });
+  it("REQ-11293: sin host conocido y con Origin, se rechaza", async () => {
+    const { origenDelGestor } = await import("./admin");
+    expect(origenDelGestor("https://travelpuzzle.com.mx", null)).toBe(false);
+  });
+});

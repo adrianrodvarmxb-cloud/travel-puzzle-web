@@ -59,7 +59,7 @@ describe("REQ-10701 tema «Campo y vida rural»", () => {
 
   it("REQ-10701: el filtro de /tours ofrece el tema con su etiqueta y lo lee de la URL y de la clase", () => {
     expect(TEMAS_FILTRO).toContain("campo-vida-rural");
-    expect(TEMA_LABEL["campo-vida-rural"]).toEqual({ es: "Campo y vida rural", en: "Countryside & rural life" });
+    expect(TEMA_LABEL["campo-vida-rural"]).toMatchObject({ es: "Campo y vida rural", en: "Countryside & rural life" });
     expect(parseTemas(new URLSearchParams("tema=campo-vida-rural,naturaleza"))).toEqual(expect.arrayContaining(["campo-vida-rural", "naturaleza"]));
     const c = catalogClassifier(D, M)({ providerId: "tangol", categoryId: 9_000_007, price: 150, durationMinutes: 480, title: "Dia De Campo En Estancia La Bandada", cities: ["buenos-aires"] });
     expect(catalogFacets(c).temas).toContain("campo-vida-rural");

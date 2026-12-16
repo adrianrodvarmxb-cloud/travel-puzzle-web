@@ -16,6 +16,7 @@ import { cityHasPage, cityMeetsRule, countryIndexable, nextCityIndexState } from
 import { indexableProvider } from "@/seo/lib/enrichment";
 import { cityPath, countryPath, tourPath, type TourStatus } from "./routes";
 import { isPublishable, ownKindFormato, type CatalogClassifier } from "@/taxonomy/lib/publish";
+import type { StoredClassLike } from "@/taxonomy/lib/stored";
 import { catalogTourFormat, tripFormat } from "@/tours/lib/card-format";
 
 export interface CountryRow { id: number; code: string; iso2: string | null; translations: unknown }
@@ -55,6 +56,8 @@ export interface TourRow {
   titleEn?: string | null;
   /** REQ-831: proveedor de la fila (Tour.providerId; en la base el valor por defecto es "freetour"). */
   providerId?: string | null;
+  /** REQ-11445: clasificación guardada (0046), solo con «guardar,leer». */
+  stored?: StoredClassLike | null;
 }
 /** Viaje propio publicado: países ISO-2 y ciudades por nombre, tal como se capturan en el gestor. */
 export interface TripRow {
@@ -312,7 +315,7 @@ export const NEAREST_CITY: Readonly<Record<string, Readonly<Record<string, strin
 // REQ-092 (gate 4): a qué ciudad de /destinos entra un viaje propio.
 // REQ-1349: su URL canónica = la ciudad de INICIO (la primera del viaje que tenga página), no el orden de la base;
 // la usan el árbol (tarjetas de todas sus ciudades), el sitemap y el 301 de las URLs alternativas.
-export function ownTripPlace(trip: Pick<TripRow, "slug" | "countries" | "cities">, cities: readonly (CityRow & { iso2: string })[]): { countrySlug: string; citySlug: string; slug: string } | null {
+export function ownTripPlace(trip: Pick<TripRow, "slug" | "countries" | "cities">, cities: readonly (Pick<CityRow, "slug" | "translations"> & { iso2: string })[]): { countrySlug: string; citySlug: string; slug: string } | null {
   if (!SLUG.test(trip.slug)) return null;
   for (const name of trip.cities) {
     const city = cities.find((c) => c.slug && SLUG.test(c.slug) && tripInCity({ countries: trip.countries, cities: [name] }, c.iso2, c.translations));
