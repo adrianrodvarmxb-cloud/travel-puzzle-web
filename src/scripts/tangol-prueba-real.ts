@@ -6,8 +6,11 @@ import { createTangolApi } from "@/tangol/api";
 import { tangolRatesRequest } from "@/tangol/lib/rates-request";
 import { tangolCalendar, tangolDateOptions } from "@/booking/lib/tangol-steps";
 import { primerDiaOfrecido } from "@/tangol/lib/matriz-g6";
-import { entradaPruebaReal, reservaDesdeConsulta, veredictoPruebaReal } from "@/tangol/lib/prueba-real";
+import { debeMarcarCancelada, entradaPruebaReal, reservaDesdeConsulta, sqlMarcarCanceladaPruebaReal, veredictoPruebaReal } from "@/tangol/lib/prueba-real";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { conDatosDeTarifas } from "@/tangol/booking-deps";
+import { bloqueDiagnostico, etiquetaConsulta, variantesDiagnostico } from "@/tangol/lib/consulta-reserva";
+import { consultarEstadoTangol } from "@/tangol/consulta-estado";
 
 const tourId = Number(process.argv[2]);
 const desde = Math.max(1, Math.min(150, Number(process.argv[3] ?? "20") || 20));
@@ -15,16 +18,43 @@ const { GATEWAY_URL, GATEWAY_SECRET, CONFIRMAR } = process.env;
 // REQ-11316: VIAJERO sitio|tangol e IDIOMA ESP|ENG para comparar con el ejemplo de Hernán que confirmó.
 const viajero = process.env.VIAJERO === "tangol" ? "tangol" : "sitio";
 const idioma = process.env.IDIOMA === "ENG" ? "ENG" : "ESP";
-if (!Number.isInteger(tourId) || tourId <= 0) { console.error("Uso: tangol-prueba-real.ts <tourId> [diasDeAnticipacion]"); process.exit(1); }
 if (!GATEWAY_URL || !GATEWAY_SECRET) { console.error("Faltan GATEWAY_URL o GATEWAY_SECRET"); process.exit(1); }
-if (CONFIRMAR !== "SI") { console.error("Sin CONFIRMAR=SI no se reserva en real."); process.exit(1); }
+
+/**
+ * REQ-11452 (INC-036, reincidencia): ACCION=consultar → SOLO GetBookingDetails (lectura) con tres variantes: solo OX,
+ * OX + referencia y solo referencia. Imprime la respuesta cruda de Tangol sin datos personales y lo que interpreta
+ * `parseBookingDetails`. No llama a MakeBooking ni a CancelBooking y no escribe archivos para D1. No pide CONFIRMAR=SI.
+ */
+// REQ-11452
+async function soloConsultar(): Promise<never> {
+  const ref = /^[A-Z0-9-]{4,40}$/.test(process.env.REFERENCIA ?? "") ? process.env.REFERENCIA! : null;
+  const ox = /^[A-Z0-9]{3,20}$/.test(process.env.CONFIRMACION ?? "") ? process.env.CONFIRMACION! : null;
+  const variantes = variantesDiagnostico(ref, ox);
+  if (!variantes.length) { console.error("Modo consultar: falta referencia o confirmacion."); process.exit(1); }
+  const api = createTangolApi({ config: { gatewayUrl: GATEWAY_URL!, secret: GATEWAY_SECRET! }, fetch });
+  console.log(`Solo consultar (lectura; sin MakeBooking, sin CancelBooking, sin D1): referencia=${ref ?? "-"} · confirmacion=${ox ?? "-"}`);
+  const resumen: string[] = [];
+  for (const q of variantes) {
+    const r = await api.getBookingDetailsCrudo(q).catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
+    console.log(bloqueDiagnostico(q, r));
+    resumen.push(`${etiquetaConsulta(q)}: ${"error" in r ? `error (${r.error})` : `${r.interpretado.status} · Status crudo ${JSON.stringify(r.interpretado.statusCrudo ?? null)}`}`);
+  }
+  console.log(`Resumen: ${resumen.join(" | ")}`);
+  process.exit(0);
+}
+const soloLectura = process.env.ACCION === "consultar";
+if (!soloLectura && (!Number.isInteger(tourId) || tourId <= 0)) { console.error("Uso: tangol-prueba-real.ts <tourId> [diasDeAnticipacion]"); process.exit(1); }
+if (!soloLectura && CONFIRMAR !== "SI") { console.error("Sin CONFIRMAR=SI no se reserva en real."); process.exit(1); }
 
 async function main(): Promise<never> {
   const api = createTangolApi({ config: { gatewayUrl: GATEWAY_URL!, secret: GATEWAY_SECRET! }, fetch });
   // REQ-11337: con CONFIRMACION (OX…) se consulta y cancela por el número de Tangol; por folio solo, Tangol responde «unknown».
   const confirmacion = /^[A-Z0-9]{3,20}$/.test(process.env.CONFIRMACION ?? "") ? process.env.CONFIRMACION! : null;
+  let estadoConsultado: "confirmed" | "canceled" | "unknown" | null = null;
   const consultar = async (referencia: string): Promise<Awaited<ReturnType<typeof api.makeBooking>>> => {
-    const d = await api.getBookingDetails({ bookingReference: referencia, ...(confirmacion ? { bookingConfirmation: confirmacion } : {}) }).catch((e: unknown) => { console.log(`GetBookingDetails: error (${e instanceof Error ? e.message : "?"})`); return null; });
+    // REQ-11453: OX solo primero, luego OX + folio, luego folio; registra el Status crudo si nada aclara.
+    const d = await consultarEstadoTangol((q) => api.getBookingDetails(q), { ref: referencia, ox: confirmacion }, (m) => console.log(m)).catch((e: unknown) => { console.log(`GetBookingDetails: error (${e instanceof Error ? e.message : "?"})`); return null; });
+    estadoConsultado = d?.status ?? null;
     console.log(`GetBookingDetails ${referencia}: ${d ? `${d.status} · confirmación ${d.bookingConfirmation ?? "-"} · fecha ${d.travelDate ?? "-"} · total ${d.total ?? "?"} ${d.currency ?? ""}` : "sin respuesta"}`);
     return reservaDesdeConsulta(referencia, d, confirmacion);
   };
@@ -39,6 +69,19 @@ async function main(): Promise<never> {
     }
     const v = veredictoPruebaReal(make, cancel);
     console.log(`${v.codigo === 0 ? "[VERDE]" : "[ROJO]"} ${v.texto}`);
+    // REQ-11417 (INC-036): cancelada en Tangol → la fila de la base del sitio también debe quedar CANCELLED (como REQ-11343).
+    // El workflow ejecuta este SQL en D1 con wrangler; aquí solo se escribe el archivo.
+    if (debeMarcarCancelada(cancel, estadoConsultado)) {
+      const sql = sqlMarcarCanceladaPruebaReal({ referencia: soloRef, confirmacion });
+      if (sql) {
+        mkdirSync("tmp/prueba-real", { recursive: true });
+        writeFileSync("tmp/prueba-real/marcar-cancelada.sql", `${sql.update}\n`);
+        writeFileSync("tmp/prueba-real/verificar.sql", `${sql.verificar}\n`);
+        console.log(`Base del sitio: se dejará CANCELLED la reserva de ${soloRef}${confirmacion ? ` / ${confirmacion}` : ""} si existe en OctoBooking (paso siguiente del workflow).`);
+      } else {
+        console.log(`::warning::Base del sitio: ${soloRef} no tiene formato de folio; NO se marcó CANCELLED. Revísalo a mano.`);
+      }
+    }
     process.exit(v.codigo === 1 && make.outcome !== "confirmed" ? 0 : v.codigo);
   }
   const now = new Date();
@@ -79,4 +122,4 @@ async function main(): Promise<never> {
   if (v.codigo === 2) console.log(`::error::${v.texto}`);
   process.exit(v.codigo);
 }
-main().catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
+(soloLectura ? soloConsultar() : main()).catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });

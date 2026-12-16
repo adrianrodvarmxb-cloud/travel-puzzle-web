@@ -5,8 +5,10 @@
  */
 import type { FichaModel } from "../model";
 import { commonFacts, type CommonFacts, type ReaderContext } from "./common";
+import { OPERADO_EN_DESTINO } from "@/booking/lib/operado-en-destino";
 
-const OPERATED: Record<string, string> = { es: "Servicio operado en destino por", en: "Service operated locally by", pt: "Serviço operado no destino por", fr: "Service opéré sur place par", de: "Vor Ort durchgeführt von", it: "Servizio operato in loco da" };
+// REQ-11133: el literal del dictamen vive en un solo lugar (contactos-voucher), el mismo que usan voucher y correos.
+const OPERATED: Record<string, string> = OPERADO_EN_DESTINO;
 
 export interface EmailRead {
   common: CommonFacts;

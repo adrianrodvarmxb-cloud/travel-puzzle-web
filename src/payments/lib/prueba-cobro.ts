@@ -49,6 +49,7 @@ export function solicitudDePrueba(i: { tripId: string; email: string; now: Date 
     hotel: "",
     comments: `${PRUEBA_TP.marca} Creada ${i.now.toISOString()}.`,
     consent: true,
+    guardian: false, // REQ-11410: solo adultos
     language: "es",
     website: "",
   };

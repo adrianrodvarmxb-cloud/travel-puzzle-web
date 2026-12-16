@@ -24,7 +24,7 @@ describe("REQ-11356: recordatorio por correo de reservas con API", () => {
     expect(d.text).not.toContain("Google Maps");
     const bb = correoRecordatorio({ ...i, proveedor: "bigbus-octo", operador: "Big Bus Tours", hora: null, horasCancelacion: null, lang: "en" });
     expect(bb.text).toContain("Valid all day");
-    expect(bb.text).toContain("Operated on site by: Big Bus Tours");
+    expect(bb.text).toContain("Service operated locally by: Big Bus Tours"); // REQ-11133
     expect(bb.text).not.toContain("Call the operator");
     expect(bb.text).toContain("depends on the tour");
   });

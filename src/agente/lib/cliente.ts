@@ -7,6 +7,7 @@ import type { CancellationPolicy } from "@/trips/lib/cancel-policy";
 import { evaluarPolitica } from "./politica";
 import { hayPases, textoPases, type EntregaPases } from "@/booking/lib/pases";
 import { etapaDinero, TEXTO_ETAPA, type Liquidacion } from "./devolucion";
+import { carriesMinor, parseGuardianRecord } from "@/trips/lib/guardian";
 
 export interface SolicitudCliente {
   id: string; ref: string; tripTitle: string; kind: string; status: string; date: string; endDate: string | null; optionName: string | null;
@@ -15,6 +16,16 @@ export interface SolicitudCliente {
   tripId?: string; time?: string;
   /** REQ-11225: notas internas; de ellas solo sale la línea de adicionales elegidos (`addonsFromNotes`). */
   notes?: string;
+  /** REQ-11411: confirmación del padre, madre o tutor guardada con la reserva (REQ-11410). */
+  minorGuardian?: unknown;
+}
+
+/** REQ-11411: si la reserva lleva menores, Mila ve si el tutor ya confirmó (y cuándo y por dónde) o si falta pedirlo. */
+// REQ-11411
+export function tutorMenor(s: Pick<SolicitudCliente, "children" | "infants" | "minorGuardian">): { estado: "confirmado"; fecha: string; canal: string } | { estado: "pendiente" } | null {
+  if (!carriesMinor(s)) return null;
+  const g = parseGuardianRecord(s.minorGuardian);
+  return g ? { estado: "confirmado", fecha: g.at, canal: g.channel } : { estado: "pendiente" };
 }
 export interface PagoCliente { requestId: string; kind: string; amountCentavos: number; currency: string; status: string; paidAt: Date | null; checkoutUrl: string; expiresAt: Date }
 export type Verificacion = { ok: true; via: "telefono" | "folio_y_correo"; ids: string[] } | { ok: false; pide: "folio_y_correo" };
@@ -117,6 +128,7 @@ export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora:
     fecha: s.date, ...(s.endDate && { fechaFin: s.endDate }), opcion: s.optionName ?? "", personas: personas(s),
     ...(servicio && Object.keys(servicio).length ? { servicio } : {}), // REQ-11338
     ...(addonsFromNotes(s.notes) && { adicionales: addonsFromNotes(s.notes) }), // REQ-11225: solo esa línea, nunca las notas
+    ...(tutorMenor(s) ? { tutorMenor: tutorMenor(s)! } : {}), // REQ-11411
     pagos: pagos.filter((p) => p.requestId === s.id).map((p) => {
       const base = { concepto: KIND[p.kind] ?? p.kind, monto: dinero(p.amountCentavos, p.currency) };
       if (p.status === "paid") return { ...base, estado: "pagado", fecha: p.paidAt ? p.paidAt.toISOString().slice(0, 10) : "" };

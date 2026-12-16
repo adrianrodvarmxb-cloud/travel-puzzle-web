@@ -6,7 +6,7 @@ import { cityLatLng, cityPinFallbackEnabled, cityPointsWithFallback, type GeoFla
 import { placeTrips, toMapTrip, tripCardTour, type MapTrip, type MapCityRef } from "./lib/trips";
 import { imageUrl } from "@/trips/lib/image";
 import { isKindVisible, type Visibility } from "@/trips/lib/visibility";
-import { hiddenProviders, type ProviderVisibilityEnv } from "@/catalog/lib/provider-visibility"; // REQ-3311
+import { visibleProvidersJson, type ProviderVisibilityEnv } from "@/catalog/lib/provider-visibility"; // REQ-3311, REQ-11437
 
 export interface MapCity {
   cityId: number;
@@ -100,7 +100,7 @@ async function loadTourCities(prisma: PrismaClient, env: GeoFlagsEnv = process.e
   try {
     const rows = await prisma.$queryRaw<{ cityId: number; c: string | null }[]>`
       SELECT cityId, json_extract(meetingPoint, '$.coordinates') AS c FROM Tour WHERE isActive = 1
-        AND providerId NOT IN (SELECT value FROM json_each(${JSON.stringify(hiddenProviders(process.env as ProviderVisibilityEnv))}))`; /* REQ-3311 */
+        AND providerId IN (SELECT value FROM json_each(${visibleProvidersJson(process.env as ProviderVisibilityEnv)}))`; /* REQ-3311, REQ-11437 */
     const tourRows = rows.map((r) => ({ cityId: Number(r.cityId), coords: r.c }));
     // REQ-10735: se piden todas las ciudades con tours (no solo las con punto) para ubicar en sus coordenadas las que no tienen ninguno.
     const ids = [...new Set(tourRows.map((r) => r.cityId))];
