@@ -144,7 +144,8 @@ describe("REQ-10974: FREETOUR, los textos del proveedor pasan por la marca blanc
     expect(f.excludes).toEqual(["Entradas"]);
     expect(f.cancellation).toEqual({ hours: 24, text: "No reembolsable en temporada alta." });
     // Si solo queda contacto, no queda nada: el bloque no sale.
-    const solo = freetourToFicha({ ...base(), row: { ...base().row, whatToBring: "Llama al +44 7700 900000", physicalRequirements: null } });
+    // (REQ-10907: en un país con datos de visa el bloque sale por la visa; aquí se usa un país sin datos para aislar el caso.)
+    const solo = freetourToFicha({ ...base(), country: { code: "ZZ", name: "" }, row: { ...base().row, whatToBring: "Llama al +44 7700 900000", physicalRequirements: null } });
     expect(solo.whatToBring).toEqual([]);
     expect(visibleBlocks(solo, ctx)).not.toContain("antes-de-ir");
   });
@@ -171,5 +172,13 @@ describe("REQ-10925: horario de salida de FREETOUR en los datos clave", () => {
     expect(freetourToFicha(con(null)).facts.schedule).toBeNull();
     expect(freetourToFicha(con({ options: [] })).facts.schedule).toBeNull();
     expect(freetourToFicha(con("no es json")).facts.schedule).toBeNull();
+  });
+});
+
+describe("REQ-11473: FREETOUR y Tangol muestran «Visa y requisitos» por país", () => {
+  it("REQ-11473: la ficha de FREETOUR lleva los requisitos del país del tour con su fuente", () => {
+    const f = freetourToFicha({ ...base(), country: { code: "ES", name: "España" } });
+    expect((f.visa ?? [])[0]).toMatch(/visa/i);
+    expect((f.visa ?? []).at(-1)).toMatch(/^Fuente: .*Consultado el 16 de diciembre de 2026/);
   });
 });

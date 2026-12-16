@@ -20,6 +20,7 @@ import { dificultadDesdeTexto } from "@/taxonomy/lib/difficulty";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { multilineText } from "../lib/meeting-groups";
 import { parseSeasonMonths, seasonLabel } from "../lib/season-label";
+import { visaPorPaises } from "@/ficha/lib/visa-pais";
 
 /** REQ-10598 (decisión del PO, 16-12-2026, opción B): la temporada solo sale si el tour opera unos meses; 12 meses → null (sin «Todo el año»). */
 const soloTemporada = (raw: unknown, lang: Parameters<typeof seasonLabel>[1]): string | null => {
@@ -117,6 +118,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
     // REQ-10881 (ola 12): el traslado como adicional, solo cuando las opciones traen precio y dato de traslado (REQ-10944: desde `TourOption`).
     addons: [transferAddonFromOptions(options, i.lang)].filter((a): a is NonNullable<typeof a> => a !== null),
     whatToBring: htmlToLines(r.whatToBring),
+    visa: visaPorPaises([i.country.code], i.lang), // REQ-11473: requisitos por país (pasaporte mexicano), con fuente
     requirements: effortLine(htmlToLines(r.physicalRequirements), i.lang), // REQ-10996 (pedido de ficha D4)
     cancellation: cancel.hours === null && !cancel.text ? null : cancel,
     notes: htmlToLines(r.providerNotes),

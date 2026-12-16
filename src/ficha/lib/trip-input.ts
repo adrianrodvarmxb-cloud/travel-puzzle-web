@@ -89,6 +89,7 @@ export function tripFichaInput(s: TripFichaSource, o: TripFichaOptions): TripInp
     durationText: durationLabel(t, tripCopy(o.lang)),
     visaInfo: localized(tr, o.lang, "visaInfo", (t as { visaInfo?: string }).visaInfo ?? "") || null, // REQ-10907
     today: o.today ?? null, // REQ-10598
+    countries: t.countries.map((c) => String(c ?? "").trim().toUpperCase()).filter(Boolean), // REQ-11473
   };
 }
 

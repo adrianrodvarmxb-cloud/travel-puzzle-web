@@ -93,3 +93,13 @@ describe("REQ-11434: la temporada de Tangol sale en Datos clave desde seasonMont
     expect(checkFicha(tangolToFicha({ ...base(), row: { ...base().row, seasonMonths: [7, 8, 9] } })).ok).toBe(true);
   });
 });
+
+describe("REQ-11473: Tangol muestra «Visa y requisitos» por país", () => {
+  it("REQ-11473: Argentina con fuente y aviso; en inglés, en inglés", () => {
+    const es = tangolToFicha({ ...base(), country: { code: "AR", name: "Argentina" }, lang: "es" });
+    expect((es.visa ?? [])[0]).toMatch(/mexicanas/);
+    expect((es.visa ?? []).at(-1)).toMatch(/verifícalos con la embajada/);
+    const en = tangolToFicha({ ...base(), country: { code: "AR", name: "Argentina" }, lang: "en" });
+    expect((en.visa ?? []).at(-1)).toMatch(/^Source: /);
+  });
+});
