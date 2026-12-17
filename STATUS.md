@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 17 dic 2026, 06:30 UTC (00:30 CDMX): hilo «Acelerar el sitio en móvil». **Lecturas de D1 (REQ-11454; folio congelado):** carrusel principal y destinos del inicio (~3.3 M filas/día + groupBy por ciudad, reporte de D1 del 17-12) se leen una vez para los 6 idiomas: memo `homeGeo` (30 min, KV). Sin cambio visible. Prueba `npx vitest run src/home/load.test.ts -t memoGeo`. Medir en el reporte de D1 del 18-12.
+
 Actualizado: 17 dic 2026, 02:50 UTC (16-12, 20:50 CDMX): constructora (Fable). **REQ-11412 (folio abierto; congelamiento):** total de tours activos (`getToursMetadata`, 4.5 M filas/día) a 3 h y países del filtro (GROUP BY, 3 M/día) en una sola copia sin idioma; ambas en KV global. Prueba `src/perf/lecturas-d1-cache.test.ts`.
 
 Actualizado: 16 dic 2026, 21:50 UTC (15:50 CDMX): hilo «Arreglar el sync diario de Tangol». **INC-040 (REQ-11468, frente #1318):** el sync diario se rindió tras 20 min esperando un deploy de 33 min (16-12) y lo mismo el 13-12; no escribió nada. Espera a 90 min y tope del job a 240. `docs/incidentes/INC-040.md`.
