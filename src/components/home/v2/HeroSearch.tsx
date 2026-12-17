@@ -7,11 +7,11 @@ import { useLanguage } from '@/lib/language-context';
 import { useLocalizedHref } from '@/components/i18n/useLocalizedHref';
 import { homeCopy } from '@/home/lib/copy';
 import { nameIn, type DestinationCard } from '@/home/lib/destinations';
-import type { HeroSlide } from '@/home/lib/hero';
+import { heroFocusStyle, type HeroSlide } from '@/home/lib/hero';
 import { heroSlidesToMount, imgLoading, transformedSrc, transformedSrcSet } from '@/perf/lib/image';
 
 /** Respaldo si ninguna ciudad del carrusel tiene tours: una foto sin enlace. */
-const FALLBACK: HeroSlide = { image: '/home/hero/venecia.webp', focus: '66% 50%', href: '/tours', tours: 0, names: {} };
+const FALLBACK: HeroSlide = { image: '/home/hero/venecia.webp', focus: '66% 50%', focusMobile: '64% 50%', href: '/tours', tours: 0, names: {} };
 
 /** Hero: titular fijo, buscador, accesos a ciudades y la ciudad de la foto con sus tours reales. */
 /** Línea amarilla sobre el titular: el logo ya trae el lema (decisión del PO, 3 nov 2026). */
@@ -55,8 +55,8 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
             srcSet={transformedSrcSet(s.image, [480, 828, 1200, 1600])} // REQ-1563
             sizes="100vw"
             alt={nameIn(s.names, language) || 'Travel Puzzle'}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${k === n ? 'opacity-100' : 'opacity-0'}`}
-            style={{ objectPosition: s.focus }}
+            className={`absolute inset-0 h-full w-full object-cover [object-position:var(--hero-focus-m)] transition-opacity duration-1000 md:[object-position:var(--hero-focus)] ${k === n ? 'opacity-100' : 'opacity-0'}`}
+            style={heroFocusStyle(s.focus, s.focusMobile ?? s.focus) as React.CSSProperties}
             {...imgLoading(k === 0)}
             onLoad={k !== n && k === want ? () => setI(want) : undefined}
           />

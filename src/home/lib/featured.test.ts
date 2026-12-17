@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { pickVaried } from "./featured";
-import { pickHeroSlides, HERO_CITIES, type HeroCity } from "./hero";
+import { pickHeroSlides, HERO_CITIES, heroFocusStyle, type HeroCity } from "./hero";
 
 const t = (id: string, cityId: number, code: string, reviews: number) => ({ id, cityId, countryCode: code, reviews });
 
@@ -43,6 +43,19 @@ describe("carrusel principal", () => {
     expect(slides[0].focus).toBe("74% 50%");
     expect(slides[1].focus).toBe("50% 50%");
     for (const c of HERO_CITIES) expect(c.focus ?? "50% 50%").toMatch(/^\d{1,3}% \d{1,3}%$/);
+  });
+  // Folio PENDIENTE (congelamiento de folios hasta el 20-12-2026; se folia desde el 21-12).
+  it("en celular cada foto centra su motivo principal (encuadre propio, PO 17-12-2026)", () => {
+    const slides = pickHeroSlides([
+      { cityId: 1, countryId: 2, tours: 3, names: { en: "Santorini" } },
+      { cityId: 3, countryId: 4, tours: 9, names: { en: "Tokyo" } },
+    ]);
+    expect(slides[0]).toMatchObject({ focus: "72% 70%", focusMobile: "80% 50%" });
+    expect(slides[1].focusMobile).toBe("50% 50%");
+    for (const c of HERO_CITIES) {
+      expect(c.focusMobile, c.image).toMatch(/^\d{1,3}% \d{1,3}%$/);
+      expect(heroFocusStyle(c.focus ?? "50% 50%", c.focusMobile!)).toEqual({ "--hero-focus": c.focus ?? "50% 50%", "--hero-focus-m": c.focusMobile });
+    }
   });
   it("tiene las 6 fotos rescatadas", () => {
     expect(HERO_CITIES).toHaveLength(6);

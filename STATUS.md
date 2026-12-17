@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 17 dic 2026, 16:25 UTC (10:25 CDMX): hilo «Centrar imágenes del carrusel del inicio». **Folio PENDIENTE (congelamiento; se folia el 21-12):** el carrusel principal tiene encuadre propio en celular (`focusMobile` en `src/home/lib/hero.ts`, variables CSS `--hero-focus-m`/`--hero-focus` en `HeroSearch.tsx`) para que cada motivo (Merlion, lancha, zona hotelera, cúpulas, Huayna Picchu, calle) quede al centro; escritorio sin cambio. Prueba `npx vitest run src/home/lib/featured.test.ts`. Falta OK visual del PO.
+
 Actualizado: 17 dic 2026, 15:00 UTC (09:00 CDMX): constructora (Fable). **REQ-11454 (folio abierto; congelamiento):** ciudades de Big Bus y demás complementos en modo solicitud (`providerCities`, Trip + Agency) se leían de D1 en cada visita a una ciudad, /traslados y /arma-tu-viaje sin caché (6,042 × 558 = 3.4 M filas/día, reporte del 17-12 run 50067639290); ahora memo sin idioma de 30 min (`POLICY.companionCities`). Medir en el reporte del 18-12.
 
 Actualizado: 17 dic 2026, 08:50 UTC (02:50 CDMX): constructora (Fable). **REQ-11412 (folio abierto; congelamiento):** candidatas, cifras y geo del inicio (memos sin idioma en KV) de 30 min a 3 h con `POLICY.homeCatalogo`: las candidatas leían 60,647 filas × 150 rearmados = 9.1 M filas/día (reporte de D1 del 17-12, run 49991377645). El HTML del inicio sigue en 30 min. Prueba `src/perf/lecturas-d1-cache.test.ts`.
