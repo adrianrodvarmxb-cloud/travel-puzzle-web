@@ -22,10 +22,12 @@ const LANG_NAMES: Record<string, Record<string, string>> = {
 export const guideLanguageName = (code: string, lang: string) => (LANG_NAMES[lang] ?? LANG_NAMES.en)[code] ?? code;
 
 /** Paradas del deslizador de duración (minutos), como Civitatis: de 0 h a varios días. */
+const DIAS: Record<string, [string, string]> = { es: ["día", "días"], en: ["day", "days"], pt: ["dia", "dias"], fr: ["j", "j"], it: ["giorno", "giorni"], de: ["Tag", "Tage"] };
 export const DURATION_STOPS = [0, 60, 120, 240, 480, 1440, 2880, 4320, 10080, 44640] as const;
 export function durationStopLabel(min: number, lang: string): string {
   if (min === 0) return "0 h";
   if (min < 1440) return `${min / 60} h`;
   const d = min / 1440;
-  return `${d} ${lang === "en" ? (d === 1 ? "day" : "days") : lang === "de" ? (d === 1 ? "Tag" : "Tage") : lang === "fr" ? "j" : lang === "it" ? (d === 1 ? "giorno" : "giorni") : d === 1 ? "día" : "días"}`;
+  const [one, many] = DIAS[lang] ?? DIAS.en; // REQ-11426: antes pt (y cualquier otro) caía a «días»
+  return `${d} ${d === 1 ? one : many}`;
 }

@@ -44,7 +44,7 @@ env:
 
 jobs:
   publicar:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -191,7 +191,7 @@ jobs:
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Navegador
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install $([ "$RUNNER_ENVIRONMENT" = "github-hosted" ] && echo --with-deps) chromium
 
       - name: Prueba de humo (preview con el blog encendido)
         env:

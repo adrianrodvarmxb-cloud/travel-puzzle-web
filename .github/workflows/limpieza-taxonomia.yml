@@ -19,7 +19,7 @@ env:
   CONSERVAR: "SELECT \"id\" FROM \"TaxonomyRun\" WHERE \"status\"='running' UNION SELECT \"id\" FROM (SELECT \"id\" FROM \"TaxonomyRun\" WHERE \"status\"='published' ORDER BY \"finishedAt\" DESC LIMIT 3)"
 jobs:
   limpiar:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0

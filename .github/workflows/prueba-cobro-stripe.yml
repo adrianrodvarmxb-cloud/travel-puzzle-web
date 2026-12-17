@@ -19,7 +19,7 @@ permissions:
   contents: read
 jobs:
   prueba:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -29,7 +29,7 @@ jobs:
       - name: Pruebas unitarias de la pieza
         run: npx vitest run src/payments/lib/prueba-cobro.test.ts src/payments/prueba-cobro.test.ts src/payments/prueba-cobro-route.test.ts src/payments/stripe-client.test.ts
       - name: Navegador
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install $([ "$RUNNER_ENVIRONMENT" = "github-hosted" ] && echo --with-deps) chromium
       - name: Prueba de cobro (modo pruebas)
         env:
           PRUEBA_COBRO_TOKEN: ${{ secrets.PRUEBA_COBRO_TOKEN }}

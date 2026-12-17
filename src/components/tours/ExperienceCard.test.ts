@@ -67,4 +67,17 @@ describe("ExperienceCard", () => {
     expect(h).toContain("md:[&amp;&gt;*]:w-[calc((100%-1.25rem)/2)]");
     expect(h).toContain("snap-x");
   });
+
+  it("REQ-1560: en los carruseles del inicio (showcase) el celular baja como máximo 480 px; /tours sigue igual", () => {
+    const img = "/home/destinos/paris.webp";
+    const c = { ...card, image: img };
+    const show = renderToStaticMarkup(createElement(ExperienceCard, { card: c, look: "showcase" }));
+    expect(show).toMatch(/<source media="\(max-width: 640px\)"/);
+    const src = show.slice(show.indexOf("<source"), show.indexOf("/>", show.indexOf("<source")));
+    expect(src).toContain("480w");
+    expect(src).not.toContain("640w");
+    const std = renderToStaticMarkup(createElement(ExperienceCard, { card: c }));
+    expect(std).not.toContain("<source");
+    expect(std).toContain("640w");
+  });
 });
