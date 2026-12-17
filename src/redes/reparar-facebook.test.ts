@@ -32,7 +32,8 @@ describe("REQ-11466: raíz que repara las tarjetas de Facebook (INC-038)", () =>
       if (init?.method === "POST") return res(200, { title: "travelpuzzle.com.mx" });
       return res(200, post());
     } });
-    expect(r[0]).toMatchObject({ conImagen: false, imagenLeida: null, detalle: "Facebook sigue sin ver la imagen" });
+    expect(r[0]).toMatchObject({ conImagen: false, imagenLeida: null });
+    expect(r[0].detalle).toMatch(/^Facebook sigue sin ver la imagen \(leyó: .*travelpuzzle\.com\.mx/);
   });
 
   it("REQ-11466: en seco solo lista, sin pedir nada a Facebook", async () => {

@@ -136,7 +136,9 @@ export async function fetchTourByExternalId(externalId: number, language: string
 export async function fetchCountries(language: string = 'en') {
   try {
     // REQ-029/REQ-032: los países casi no cambian; caché compartida 1 h.
-    const result = await cached(cacheKey('countries', { language, v: 'iso-1265' /* REQ-1265 */ }), POLICY.countries, () => withRetry(() => getCountriesWithTourCount(language)));
+    // REQ-11412: una sola copia para los 6 idiomas (`getCountriesWithTourCount` no usa el idioma: trae todas las traducciones);
+    // antes se rearmaba por idioma: GROUP BY de ~9.8 mil filas × 309 al día = 3 M filas.
+    const result = await cached(cacheKey('countries', { v: 'iso-1265' /* REQ-1265 */ }), POLICY.countries, () => withRetry(() => getCountriesWithTourCount(language)));
     const serialized = serializeDecimals(result);
     return JSON.parse(JSON.stringify(serialized));
   } catch (error) {

@@ -111,7 +111,7 @@ describe("REQ-11251: el «sí» no manda lo que rompe el método", () => {
     expect(enviados).toEqual([]);
     expect(m.filas[0].estado).toBe("programado");
   });
-  it("REQ-11251: la revisión diaria usa la firma del método cuando se la pasan (si no, la de Mila)", async () => {
+  it("REQ-11470: la revisión diaria usa la firma del método, que desde INC-039 es la de Mila Sinclair-Moorhead (REEMPLAZA a REQ-11251)", async () => {
     const p = { id: "fantastica-china", nombre: "Fantástica China", tipo: "dmc", idioma: "es", publicado: true, bloqueado: false, contacto: "Zhou Fan", correos: ["z@fc.cn"], dominios: [], destinos: "", integracion: "desconocida",
       cobro: "desconocido", tiempoRespuesta: "", correosInvalidos: [], zonaHoraria: "Asia/Shanghai", checklist: [], bloqueos: {}, ultimoAsunto: "Travel Puzzle · FC", hiloId: "<h@x>", notas: "",
       etapa: "contactado", recordatorios: 0, ultimoNuestro: "2026-11-02T10:00:00Z" } as unknown as ProveedorFila;
@@ -119,7 +119,8 @@ describe("REQ-11251: el «sí» no manda lo que rompe el método", () => {
     const textos: string[] = [];
     const { firmaSeguimiento } = await import("./lib/metodo-seguimiento");
     await revisionDiaria({ repo, hoy: "2026-11-09T15:00:00Z", firma: firmaSeguimiento, borrador: async (c, x) => { textos.push(c.text); return { id: "b1", enlace: "e", enviarEn: x.enviarEn }; } });
-    expect(textos[0]).toContain("Claudia Rodríguez");
+    expect(textos[0]).toContain("Mila Sinclair-Moorhead\nComercial, equipo de Travel Puzzle");
+    expect(textos[0]).not.toContain("Claudia Rodríguez");
     expect(textos[0]).not.toContain("Mila\nDel equipo");
   });
 });

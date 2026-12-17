@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { POLICY } from "@/cache/edge";
+import { KV_FAMILIES } from "@/cache/lib/tiered-l2";
 
 describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
   it("REQ-11412: el inicio se rearma cada 30 min (no cada 5)", () => {
@@ -20,6 +21,19 @@ describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
     const src = readFileSync("src/catalog/snapshot.ts", "utf8");
     expect(src).toMatch(/cacheKey\('catalog', [^\n]*POLICY\.catalogo/);
     expect(src).not.toMatch(/ttlSec: 1800/);
+  });
+  // Reporte de D1 del 16-12-2026 (run 49861235053): COUNT de tours activos (9,823 × 453 = 4.5 M) y GROUP BY por país
+  // (9,818 × 309 = 3 M). Ninguno depende del idioma ni cambia fuera del sync diario.
+  it("REQ-11412: el total de tours (metadata) se rearma cada 3 h y va a KV global", () => {
+    expect(POLICY.metadata.ttlSec).toBe(3 * 3600);
+    expect(POLICY.metadata.staleSec).toBe(86400);
+    expect(KV_FAMILIES).toContain("tours-metadata");
+  });
+  it("REQ-11412: los países del filtro se cachean una sola vez (sin idioma) y van a KV global", () => {
+    expect(KV_FAMILIES).toContain("countries");
+    const src = readFileSync("src/actions/tours.ts", "utf8");
+    expect(src).toMatch(/cacheKey\('countries', \{ v: 'iso-1265'/);
+    expect(src).not.toMatch(/cacheKey\('countries', \{ language/);
   });
   it("REQ-11412: los listados de /tours siguen en 5 min (filtros y búsqueda frescos)", () => {
     expect(POLICY.toursList.ttlSec).toBe(300);

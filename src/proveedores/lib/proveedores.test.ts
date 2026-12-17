@@ -71,11 +71,12 @@ describe("REQ-1293: seguimiento diario y tandas", () => {
 });
 
 describe("REQ-1294: el correo de Mila", () => {
-  it("REQ-1294: sale de comercial@, con copia a Claudia y Adrián, firmado «Mila, del equipo de Travel Puzzle»", () => {
+  it("REQ-1294: sale de comercial@, con copia a Claudia y Adrián, firmado «Mila Sinclair-Moorhead» (REQ-11470)", () => {
     const c = armarCorreo({ para: ["reservas5@destinocolombia.com"], asunto: "Travel Puzzle · prueba", cuerpo: "Hola" })!;
     expect(c.from).toContain("comercial@travelpuzzle.com.mx");
     expect(c.cc).toEqual(COPIAS);
-    expect(c.text).toContain("Del equipo de Travel Puzzle");
+    expect(c.text).toContain("Mila Sinclair-Moorhead\nComercial, equipo de Travel Puzzle"); // REQ-11470
+    expect(c.text).not.toContain("Del equipo de Travel Puzzle");
   });
   it("REQ-1294: nunca a FREETOUR ni con campos sin llenar en el asunto", () => {
     expect(armarCorreo({ para: ["i.merino@freetour.com"], asunto: "x", cuerpo: "y" })).toBeNull();

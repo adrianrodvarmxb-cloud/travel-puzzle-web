@@ -2,9 +2,12 @@
 # (robots.txt bloqueaba las URL con utm a facebookexternalhit). Este workflow, a mano, le pide a Facebook que vuelva a
 # leer el enlace de cada post sin imagen desde la fecha (como «Volver a extraer» del Depurador) y revisa la tarjeta.
 # No borra ni repite publicaciones. «seco» solo lista los posts.
+# Facebook guarda su copia de robots.txt hasta ~24 h: el turno programado lo reintenta cada 3 h; sin posts grises, no hace nada.
 name: Reparar imágenes de Facebook
 
 on:
+  schedule:
+    - cron: "15 */3 * * *"
   workflow_dispatch:
     inputs:
       desde:
@@ -38,8 +41,8 @@ jobs:
       - run: npm ci
       - name: Volver a leer los enlaces y revisar la tarjeta
         env:
-          DESDE: ${{ inputs.desde }}
-          SECO: ${{ inputs.seco }}
+          DESDE: ${{ inputs.desde || '2026-12-06' }}
+          SECO: ${{ inputs.seco || false }}
           META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION }}

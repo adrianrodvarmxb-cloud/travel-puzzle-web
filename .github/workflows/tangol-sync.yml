@@ -240,7 +240,8 @@ jobs:
   diario:
     if: (github.event_name == 'schedule' && vars.TANGOL_SYNC_DIARIO_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.diario)
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # REQ-11468 (INC-040): 90 min de espera al deploy + ~110 min que tarda la corrida; tope de GitHub: 360.
+    timeout-minutes: 240
     permissions:
       contents: read
       actions: read
@@ -271,18 +272,20 @@ jobs:
           url=$(grep -oE '"GATEWAY_URL":[[:space:]]*"[^"]+"' wrangler.jsonc | head -1 | sed -E 's/.*"([^"]+)"$/\1/')
           [ -n "$url" ] || { echo "::error::wrangler.jsonc no declara GATEWAY_URL."; exit 1; }
           echo "url=$url" >> "$GITHUB_OUTPUT"
-      # Nunca a la par de un deploy: si «Publicar en Cloudflare» está en curso o en cola, se espera hasta 20 minutos.
+      # Nunca a la par de un deploy: si «Publicar en Cloudflare» está en curso o en cola, se espera hasta 90 minutos.
+      # REQ-11468 (INC-040): un deploy ya tarda 30–65 min (humo de 11–13 min antes y después) y hay decenas al día; con
+      # 20 min el sync se rindió el 13-12 y el 16-12 sin escribir nada.
       - name: Esperar a que no haya un deploy en curso
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for i in $(seq 1 40); do
+          for i in $(seq 1 180); do
             n=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy-cloudflare.yml --status in_progress --json databaseId --jq 'length')
             q=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy-cloudflare.yml --status queued --json databaseId --jq 'length')
             [ "${n:-0}" = "0" ] && [ "${q:-0}" = "0" ] && { echo "Sin deploy en curso."; exit 0; }
-            echo "Deploy en curso ($n) o en cola ($q); espera 30 s ($i/40)…"; sleep 30
+            echo "Deploy en curso ($n) o en cola ($q); espera 30 s ($i/180)…"; sleep 30
           done
-          echo "::error::Sigue un deploy en curso después de 20 minutos: hoy no se escribe."; exit 1
+          echo "::error::Sigue un deploy en curso después de 90 minutos: hoy no se escribe."; exit 1
       - name: Respaldo previo (instante de Time Travel)
         run: |
           set -euo pipefail
