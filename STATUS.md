@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 17 dic 2026, 15:10 UTC (09:10 CDMX): hilo «Acelerar el sitio en móvil». **REQ-1560 (LCP móvil), decisión del PO 17-12 «Fotos de carruseles más ligeras»:** en celular las fotos de los carruseles del inicio (`ExperienceCard` look showcase) bajan como máximo 480 px (`<picture>` con `<source media="(max-width: 640px)">`); escritorio y /tours sin cambio. Prueba `npx vitest run src/components/tours/ExperienceCard.test.ts`. Espera OK visual del PO con capturas 390/1366.
+
 Actualizado: 17 dic 2026, 08:50 UTC (02:50 CDMX): constructora (Fable). **REQ-11412 (folio abierto; congelamiento):** candidatas, cifras y geo del inicio (memos sin idioma en KV) de 30 min a 3 h con `POLICY.homeCatalogo`: las candidatas leían 60,647 filas × 150 rearmados = 9.1 M filas/día (reporte de D1 del 17-12, run 49991377645). El HTML del inicio sigue en 30 min. Prueba `src/perf/lecturas-d1-cache.test.ts`.
 
 Actualizado: 17 dic 2026, 06:45 UTC (00:45 CDMX): hilo «Acelerar el sitio en móvil». **REQ-1560 (LCP móvil):** la foto principal de la ficha, la galería y los viajes ofrece 750 y 828 de ancho (`HERO_WIDTHS`): el celular de Lighthouse (412 × 1.75) baja ~62 KB en vez de ~92 KB. Misma nitidez en pantalla (el ancho elegido sigue ≥ el que pide el celular). Prueba `npx vitest run src/perf/srcset-components.test.ts`.
