@@ -1,4 +1,4 @@
-// Puro · REQ-1568: resumen semanal para Adri, Claudia y el 618 112 9459.
+// Puro · REQ-1568: resumen semanal para Adri, Claudia y el [número 3 de avisos].
 import type { Etapa } from "./etapas";
 
 export interface FilaResumen { nombre: string; etapa: Etapa; publicado: boolean; correosInvalidos: string[]; ultimoSuyo?: string }

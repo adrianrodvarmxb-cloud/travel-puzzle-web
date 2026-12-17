@@ -82,7 +82,7 @@ describe("REQ-10536 / REQ-10537: la ficha carga los datos prácticos con SQL apa
   it("REQ-10538: las etiquetas salen del sistema de traducciones (es, en; otros idiomas caen al inglés)", () => {
     expect(translator("es")("tours.endPoint")).toBe("Punto de término");
     expect(translator("en")("tours.endPoint")).toBe("End point");
-    expect(translator("de")("tours.endPoint")).toBe("End point");
+    expect(translator("de")("tours.endPoint")).toBe("Endpunkt"); // REQ-11427: de/fr/pt/it ya tienen la llave
     expect(translator("es")("tours.agesRange")).toBe("{from} a {to} años");
   });
 });

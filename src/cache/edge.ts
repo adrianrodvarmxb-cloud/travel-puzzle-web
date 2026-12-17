@@ -53,6 +53,13 @@ export const POLICY = {
    */
   home: { ttlSec: 1800, staleSec: 6 * 3600 },
   /**
+   * REQ-11412 (reporte de D1 del 17-12-2026, run 49991377645): las candidatas sin idioma del inicio (`homeTourCandidates`,
+   * 60,647 filas por lectura) seguían en 150 rearmados al día (9.1 M filas) con 30 min: KV es global pero sin candado y cada
+   * vencimiento lo rearman varios centros de datos. Candidatas, cifras y geo solo cambian con el sync diario del catálogo:
+   * 3 h y la copia vencida sirve 1 día. El HTML del inicio (`home`) sigue en 30 min.
+   */
+  homeCatalogo: { ttlSec: 3 * 3600, staleSec: 24 * 3600 },
+  /**
    * REQ-11412: árbol de destinos (`getDestinations`): cada armado lee ~37 mil filas (todos los tours listados con sus
    * títulos) y con 5 min corría ~1,470 veces al día (~55 M filas). 30 min; la copia vencida sirve 1 h como antes.
    * REQ-11454 (reporte de D1 del 15-12-2026, run 49449452531): con 30 min seguía en 242 armados al día (37,589 filas cada

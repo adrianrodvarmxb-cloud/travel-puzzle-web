@@ -75,7 +75,7 @@ describe("correo de solicitud de reserva (REQ-11255)", () => {
     expect(armarSolicitud({ config: cfg("fantastica-china"), datos: datos({ viaje: "Tour (neto 300 USD)" }), corteAt: CORTE, enlaces })).toBeNull();
     expect(armarSolicitud({ config: cfg("fantastica-china"), datos: datos(), corteAt: CORTE, enlaces: { ...enlaces, rechazar: " " } })).toBeNull();
     expect(armarSolicitud({ config: cfg("extime-travel"), datos: datos(), corteAt: CORTE, enlaces })).toBeNull(); // portal: sin buzón
-    expect(traeDatosDeDinero("Comisión del 20 %")).toBe(true);
+    expect(traeDatosDeDinero("Comisión del 7 %")).toBe(true);
     expect(traeDatosDeDinero("CLABE 0123")).toBe(true);
     expect(traeDatosDeDinero("Vuelo AM98 llega 08:10, 2 personas")).toBe(false);
   });

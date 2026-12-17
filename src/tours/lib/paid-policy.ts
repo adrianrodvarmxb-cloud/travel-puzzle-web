@@ -45,11 +45,46 @@ const T = {
     cancel: (refund: string | null) => `Free cancellation${refund ? ` with a refund ${refund}` : ""} up to 24 h before the tour, from the link in your confirmation email.`,
     noShow: (arrival: boolean) => `If you cancel less than 24 h before or don't show up, there is no refund${arrival ? " of what you paid" : ""}.`,
   },
+  // REQ-11427: pt/fr/de/it con el mismo sentido (antes caían al inglés).
+  pt: {
+    full: (p: PaidPrice) => `Você paga ${money(p.currency, p.fullPrice)} ao reservar.`,
+    deposit: (p: PaidPrice) => `Hoje você paga um depósito de ${money(p.currency, p.payNow)}; o restante, ${money(p.currency, p.fullPrice - p.payNow)}, é pago no ponto de encontro.`,
+    arrival: (p: PaidPrice) => `Você paga ${money(p.currency, p.fullPrice)} no ponto de encontro; ao reservar não paga nada.`,
+    refundOf: { unknown: "do valor pago", full: "do valor pago", deposit: "do depósito" } as Record<Kind, string>,
+    cancel: (refund: string | null) => `Cancelamento grátis${refund ? ` com reembolso ${refund}` : ""} até 24 h antes do tour, pelo link do seu e-mail de confirmação.`,
+    noShow: (arrival: boolean) => `Se você cancelar com menos de 24 h ou não comparecer, não há reembolso${arrival ? " do valor pago" : ""}.`,
+  },
+  fr: {
+    full: (p: PaidPrice) => `Vous payez ${money(p.currency, p.fullPrice)} à la réservation.`,
+    deposit: (p: PaidPrice) => `Aujourd'hui vous payez un acompte de ${money(p.currency, p.payNow)} ; le reste, ${money(p.currency, p.fullPrice - p.payNow)}, se paie au point de rendez-vous.`,
+    arrival: (p: PaidPrice) => `Vous payez ${money(p.currency, p.fullPrice)} au point de rendez-vous ; rien n'est débité à la réservation.`,
+    refundOf: { unknown: "de ce que vous avez payé", full: "de ce que vous avez payé", deposit: "de l'acompte" } as Record<Kind, string>,
+    cancel: (refund: string | null) => `Annulation gratuite${refund ? ` avec remboursement ${refund}` : ""} jusqu'à 24 h avant la visite, depuis le lien de votre e-mail de confirmation.`,
+    noShow: (arrival: boolean) => `Si vous annulez moins de 24 h avant ou ne vous présentez pas, il n'y a pas de remboursement${arrival ? " de ce que vous avez payé" : ""}.`,
+  },
+  de: {
+    full: (p: PaidPrice) => `Sie zahlen ${money(p.currency, p.fullPrice)} bei der Buchung.`,
+    deposit: (p: PaidPrice) => `Heute zahlen Sie eine Anzahlung von ${money(p.currency, p.payNow)}; den Rest, ${money(p.currency, p.fullPrice - p.payNow)}, zahlen Sie am Treffpunkt.`,
+    arrival: (p: PaidPrice) => `Sie zahlen ${money(p.currency, p.fullPrice)} am Treffpunkt; bei der Buchung wird nichts berechnet.`,
+    refundOf: { unknown: "des gezahlten Betrags", full: "des gezahlten Betrags", deposit: "der Anzahlung" } as Record<Kind, string>,
+    cancel: (refund: string | null) => `Kostenlose Stornierung${refund ? ` mit Erstattung ${refund}` : ""} bis 24 Stunden vor der Tour, über den Link in Ihrer Bestätigungs-E-Mail.`,
+    noShow: (arrival: boolean) => `Wenn Sie weniger als 24 Stunden vorher stornieren oder nicht erscheinen, gibt es keine Erstattung${arrival ? " des gezahlten Betrags" : ""}.`,
+  },
+  it: {
+    full: (p: PaidPrice) => `Paghi ${money(p.currency, p.fullPrice)} al momento della prenotazione.`,
+    deposit: (p: PaidPrice) => `Oggi paghi un acconto di ${money(p.currency, p.payNow)}; il resto, ${money(p.currency, p.fullPrice - p.payNow)}, si paga al punto d'incontro.`,
+    arrival: (p: PaidPrice) => `Paghi ${money(p.currency, p.fullPrice)} al punto d'incontro; al momento della prenotazione non paghi nulla.`,
+    refundOf: { unknown: "di quanto pagato", full: "di quanto pagato", deposit: "dell'acconto" } as Record<Kind, string>,
+    cancel: (refund: string | null) => `Cancellazione gratuita${refund ? ` con rimborso ${refund}` : ""} fino a 24 ore prima del tour, dal link nella tua e-mail di conferma.`,
+    noShow: (arrival: boolean) => `Se cancelli meno di 24 ore prima o non ti presenti, non c'è rimborso${arrival ? " di quanto pagato" : ""}.`,
+  },
 };
+// REQ-11427
+const idioma = (lang: string): keyof typeof T => (lang in T ? lang : "en") as keyof typeof T;
 
 // REQ-097
 export function paidPolicy(price: PaidPrice | null, lang: string): PaidPolicy {
-  const t = lang === "es" ? T.es : T.en;
+  const t = T[idioma(lang)]; // REQ-11427
   const kind = kindOf(price);
   const payment = !price ? null : kind === "arrival" ? t.arrival(price) : kind === "deposit" ? t.deposit(price) : t.full(price);
   // Con pago a la llegada no hay nada que reembolsar antes de las 24 h; después, lo pagado no se devuelve.
@@ -88,11 +123,18 @@ export function paidPolicyConfirmed(price: PaidPrice | null, lang: string, text:
   const base = paidPolicy(price, lang);
   // REQ-014 (gate C, piloto): el cargo es en euros.
   // REQ-937 (D4, términos §6–7): conversión aproximada y posibles comisiones del banco.
-  const chargeNote = lang === "es"
-    ? "El cargo se hace en euros (EUR) en una plataforma de pago segura. Si tu tarjeta es en pesos u otra moneda, la conversión es aproximada y tu banco puede cobrar comisión."
-    : "You are charged in euros (EUR) on a secure payment platform. If your card is in another currency, the conversion is approximate and your bank may charge a fee.";
+  const chargeNote = CHARGE_NOTE[idioma(lang)]; // REQ-11427
   return { ...base, noShow: isRefundPolicyConfirmed(text) ? (text![lang as keyof RefundText] ?? text!.en) : null, chargeNote };
 }
+
+const CHARGE_NOTE: Record<keyof typeof T, string> = {
+  es: "El cargo se hace en euros (EUR) en una plataforma de pago segura. Si tu tarjeta es en pesos u otra moneda, la conversión es aproximada y tu banco puede cobrar comisión.",
+  en: "You are charged in euros (EUR) on a secure payment platform. If your card is in another currency, the conversion is approximate and your bank may charge a fee.",
+  pt: "A cobrança é feita em euros (EUR) em uma plataforma de pagamento segura. Se o seu cartão for em pesos ou outra moeda, a conversão é aproximada e seu banco pode cobrar uma taxa.",
+  fr: "Le débit se fait en euros (EUR) sur une plateforme de paiement sécurisée. Si votre carte est dans une autre devise, la conversion est approximative et votre banque peut facturer des frais.",
+  de: "Die Abbuchung erfolgt in Euro (EUR) über eine sichere Zahlungsplattform. Ist Ihre Karte in einer anderen Währung, ist die Umrechnung ungefähr und Ihre Bank kann eine Gebühr erheben.",
+  it: "L'addebito avviene in euro (EUR) su una piattaforma di pagamento sicura. Se la tua carta è in un'altra valuta, la conversione è approssimativa e la tua banca può applicare una commissione.",
+};
 
 /** Lo que se muestra al cliente (REQ-013/014). */
 export type ShownPolicy = ReturnType<typeof paidPolicyConfirmed>;
