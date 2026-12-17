@@ -104,9 +104,14 @@ export async function guidesForToday(o: { siteUrl: string; fetch: Fetch; log?: (
 
 // REQ-11447: ciudades de la reserva de guías (carpeta guias/ de la rama reserva/contenido, repo público: API REST sin token).
 // Si GitHub no responde, null y aviso: la elección del día sigue como antes.
-export async function reserveCitiesFromGitHub(repo: string, fetch: Fetch, log: (l: string) => void = console.error): Promise<string[] | null> {
+// Con el repo privado, GitHub responde 404 a quien no trae credencial: solo un 404 autenticado es «reserva vacía».
+export async function reserveCitiesFromGitHub(repo: string, fetch: Fetch, log: (l: string) => void = console.error, o: { autenticado?: boolean } = {}): Promise<string[] | null> {
   try {
     const r = await fetch(`https://api.github.com/repos/${repo}/contents/guias?ref=reserva/contenido`);
+    if (r.status === 404 && o.autenticado === false) {
+      log("No pude leer la reserva de guías (HTTP 404 sin credencial: el repo puede ser privado; pasa GITHUB_TOKEN o usa gh); se eligen las ciudades sin saltar las de la reserva.");
+      return null;
+    }
     if (r.status === 404) return [];
     if (!r.ok) { log(`No pude leer la reserva de guías (HTTP ${r.status}); se eligen las ciudades sin saltar las de la reserva.`); return null; }
     const lista = JSON.parse(await r.text()) as { name?: string }[];
