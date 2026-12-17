@@ -122,9 +122,16 @@ export function withoutOperatorInMeeting(text: string | null, operator: string |
 
 const PRICE_DISCLAIMER = /(tarifas?\s+(?:variables?|din[aá]micas?)|lo\s+confirmamos\s+al\s+cotizar|dynamic\s+(?:rates?|pricing)|variable\s+rates?)/i;
 
+/** REQ-11463 (auditoría de costos, 17 dic): oraciones que dicen que el precio puede cambiar o que se confirma antes de cobrar. */
+const PRICE_SENTENCE = /(^|(?<=[.!?])\s+)[^.!?]*?(?:ajustar el precio|adjust the price|precio final[^.!?]*antes de cobrar|final price[^.!?]*before charging|disponibilidad[^.!?]*antes de (?:cualquier )?cobr|availability[^.!?]*before (?:any )?charg)[^.!?]*[.!?]?/gi;
+
 // REQ-11463
 export function withoutPriceDisclaimerNotes(notes: readonly string[]): string[] {
-  return MENCIONES_COMO_REFERENTES ? notes.filter((n) => !PRICE_DISCLAIMER.test(n)) : [...notes];
+  if (!MENCIONES_COMO_REFERENTES) return [...notes];
+  return notes
+    .filter((n) => !PRICE_DISCLAIMER.test(n))
+    .map((n) => n.replace(PRICE_SENTENCE, "").replace(/\s{2,}/g, " ").trim())
+    .filter((n) => n.length > 0);
 }
 
 /**
