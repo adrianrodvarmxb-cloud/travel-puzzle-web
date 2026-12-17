@@ -41,7 +41,7 @@ Recomendación: **A**, y cambiar a la lista real en cuanto Tangol conteste (el R
 
 | Campo | Valor | Por qué |
 |---|---|---|
-| `precioCeroEsPiezaLibre` | `false` | Tangol es mayorista B2B con tarifas rack y comisión del 20 % (`docs/plan-tangol.md`); un precio 0 es dato raro, no un free tour a propina |
+| `precioCeroEsPiezaLibre` | `false` | Tangol es mayorista B2B con tarifas rack comisionables (`docs/plan-tangol.md`); un precio 0 es dato raro, no un free tour a propina |
 | `permiteConfirmacionInmediata` | `false` | Cada opción trae `HoursBooking` (horas de antelación) en `src/tangol/lib/schemas.ts`: la reserva no se confirma al instante, así que el atributo «confirmación inmediata» no se puede prometer |
 | id de categoría entero desde `9000001` | rango reservado | `Tour.categoryId` es `Int` y FREETOUR ya ocupa 1–35; es la misma convención que el PO aceptó para `City.id` en REQ-1624 (rango por proveedor desde 9,000,000) |
 | Temas | vacíos en la categoría | Sin lista de categorías, los temas salen de las palabras del título y del resumen (`classifyTemas`), que es la otra fuente que ya usa FREETOUR |

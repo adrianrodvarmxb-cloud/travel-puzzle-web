@@ -32,7 +32,9 @@ describe("REQ-11403: «reembolso total de lo que pagaste, en pesos» en plazo si
     for (const k of ["enPlazo", "ahora", "cancelada"] as const) {
       expect(reembolsoTotal(k, "es")).toMatch(TOTAL);
       expect(reembolsoTotal(k, "en")).toMatch(TOTAL_EN);
-      expect(reembolsoTotal(k, "pt")).toBe(reembolsoTotal(k, "es"));
+      // REQ-11427: pt/fr/de/it ya tienen su texto (antes caían al español); un idioma desconocido sigue cayendo al español.
+      expect(reembolsoTotal(k, "pt")).toMatch(/tudo o que você pagou, em pesos mexicanos/);
+      expect(reembolsoTotal(k, "xx")).toBe(reembolsoTotal(k, "es"));
       expect(reembolsoTotal(k, "es")).not.toMatch(SIN_PLAZO);
     }
   });

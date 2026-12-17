@@ -122,9 +122,16 @@ export function withoutOperatorInMeeting(text: string | null, operator: string |
 
 const PRICE_DISCLAIMER = /(tarifas?\s+(?:variables?|din[aá]micas?)|lo\s+confirmamos\s+al\s+cotizar|dynamic\s+(?:rates?|pricing)|variable\s+rates?)/i;
 
+/** REQ-11463 (auditoría de costos, 17 dic): oraciones que dicen que el precio puede cambiar o que se confirma antes de cobrar. */
+const PRICE_SENTENCE = /(^|(?<=[.!?])\s+)[^.!?]*?(?:ajustar el precio|adjust the price|precio final[^.!?]*antes de cobrar|final price[^.!?]*before charging|disponibilidad[^.!?]*antes de (?:cualquier )?cobr|availability[^.!?]*before (?:any )?charg)[^.!?]*[.!?]?/gi;
+
 // REQ-11463
 export function withoutPriceDisclaimerNotes(notes: readonly string[]): string[] {
-  return MENCIONES_COMO_REFERENTES ? notes.filter((n) => !PRICE_DISCLAIMER.test(n)) : [...notes];
+  if (!MENCIONES_COMO_REFERENTES) return [...notes];
+  return notes
+    .filter((n) => !PRICE_DISCLAIMER.test(n))
+    .map((n) => n.replace(PRICE_SENTENCE, "").replace(/\s{2,}/g, " ").trim())
+    .filter((n) => n.length > 0);
 }
 
 /**
@@ -137,7 +144,25 @@ const GENERIC_TAIL = /\s+(tours?|travel|per[uú]|experience)$/i;
 const OP_WORDS = {
   es: { de: "del operador", por: "por el operador", con: "con el operador", agencia: "agencia del operador", bare: "el operador", Bare: "El operador" },
   en: { de: "of the operator", por: "by the operator", con: "with the operator", agencia: "the operator's office", bare: "the operator", Bare: "The operator" },
+  // REQ-11427: antes pt/fr/de/it usaban el inglés (p. ej. «El anfitrión of the operator» en /fr/).
+  pt: { de: "do operador", por: "pelo operador", con: "com o operador", agencia: "a agência do operador", bare: "o operador", Bare: "O operador" },
+  fr: { de: "de l'opérateur", por: "par l'opérateur", con: "avec l'opérateur", agencia: "l'agence de l'opérateur", bare: "l'opérateur", Bare: "L'opérateur" },
+  de: { de: "des Veranstalters", por: "vom Veranstalter", con: "mit dem Veranstalter", agencia: "das Büro des Veranstalters", bare: "der Veranstalter", Bare: "Der Veranstalter" },
+  it: { de: "dell'operatore", por: "dall'operatore", con: "con l'operatore", agencia: "l'agenzia dell'operatore", bare: "l'operatore", Bare: "L'operatore" },
 } as const;
+const LOCALMENTE: Record<keyof typeof OP_WORDS, string> = { es: "localmente", en: "locally", pt: "localmente", fr: "localement", de: "vor Ort", it: "localmente" };
+
+/**
+ * REQ-11427: un texto del proveedor que aún no tiene traducción llega en español aunque la página sea /fr/ (cae al
+ * español). Las palabras que reemplazan al nombre van en el idioma del TEXTO, no en el de la página: así no sale
+ * «El anfitrión of the operator». Señales solo del español (no del portugués, francés ni italiano).
+ */
+const SOLO_ESPANOL = /\b(el|los|las|y|tu|te|usted|desde|hasta|afuera|tambi[eé]n|despu[eé]s|seg[uú]n)\b/gi;
+export function idiomaDelTexto(text: string, lang: string): keyof typeof OP_WORDS {
+  if (lang === "es") return "es";
+  if ((text.match(SOLO_ESPANOL) ?? []).length >= 2) return "es";
+  return (lang in OP_WORDS ? lang : "en") as keyof typeof OP_WORDS;
+}
 
 // REQ-11464
 export function withoutOperatorName(text: string, operator: string | null | undefined, lang: string): string {
@@ -146,10 +171,11 @@ export function withoutOperatorName(text: string, operator: string | null | unde
   const short = op.replace(GENERIC_TAIL, "").trim();
   const names = [...new Set([op, short.length >= 4 ? short : op])].sort((a, b) => b.length - a.length).map(escRe);
   const n = `(?:${names.join("|")})`;
-  const w = lang === "es" ? OP_WORDS.es : OP_WORDS.en;
+  const tl = idiomaDelTexto(text, lang); // REQ-11427
+  const w = OP_WORDS[tl];
   return text
-    .replace(new RegExp(`\\b(operad[oa]s?|operated)\\s+(?:por|by)\\s+${n}\\b`, "gi"), (_m, v: string) => `${v} ${lang === "es" ? "localmente" : "locally"}`)
-    .replace(new RegExp(`\\b(la\\s+)?(agencia)\\s+(?:de\\s+)?${n}\\b`, "gi"), (_m, la: string | undefined, ag: string) => (lang === "es" ? `${la ?? ""}${ag} del operador` : w.agencia))
+    .replace(new RegExp(`\\b(operad[oa]s?|operated)\\s+(?:por|by)\\s+${n}\\b`, "gi"), (_m, v: string) => `${v} ${LOCALMENTE[tl]}`)
+    .replace(new RegExp(`\\b(la\\s+)?(agencia)\\s+(?:de\\s+)?${n}\\b`, "gi"), (_m, la: string | undefined, ag: string) => (tl === "es" ? `${la ?? ""}${ag} del operador` : w.agencia))
     .replace(new RegExp(`\\b(?:de|of)\\s+${n}\\b`, "gi"), w.de)
     .replace(new RegExp(`\\b(?:por|by)\\s+${n}\\b`, "gi"), w.por)
     .replace(new RegExp(`\\b(?:con|with)\\s+${n}\\b`, "gi"), w.con)

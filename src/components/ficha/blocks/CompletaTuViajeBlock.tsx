@@ -1,4 +1,5 @@
 import type { CompleteTripBlockView } from '@/ficha/lib/cross-sell-view';
+import { AvisoTraduccion } from '@/components/legal/AvisoTraduccion';
 
 /**
  * REQ-10846 · Bloque 19 «Completa tu viaje» de la ficha única: transporte por ubicación (ya elegido por el «cerca»
@@ -22,7 +23,9 @@ export function CompletaTuViajeBlock({ view }: { view: CompleteTripBlockView | n
                             <span className="block font-semibold">{view.affiliate.title}</span>
                             <span className="block text-sm text-white/70">{view.affiliate.by}</span>
                         </a>
-                        <p data-nota-afiliado className="mt-2 text-xs text-white/60">{view.affiliate.note}</p>
+                        <p data-nota-afiliado lang={view.affiliate.noteLang} className="mt-2 text-xs text-white/60">{view.affiliate.note}</p>
+                        {/* REQ-11427: nota §L traducida → leyenda §J con enlace al español. */}
+                        {view.affiliate.aviso && <AvisoTraduccion lang={view.affiliate.aviso.lang} aviso={view.affiliate.aviso.text} enlaceEspanol={view.affiliate.aviso.enlace} hrefEspanol={view.affiliate.aviso.href} lugar="inicio" />}
                     </li>
                 )}
             </ul>

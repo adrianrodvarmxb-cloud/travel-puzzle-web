@@ -22,9 +22,14 @@ export function isTravelerFavorite({ rating, reviews }: { rating: number | strin
 // REQ-806: un solo detector para operador, tarjeta y correos (el de REQ-171: también «free tour .com», sin acentos).
 const MENTIONS_FREETOUR = { test: (s: string) => mentionsPlatform(s) };
 
+/** REQ-11427: la línea del operador en los 6 idiomas (antes pt/fr/it/de caían al inglés). */
+const OPERADO: Record<string, string> = {
+  es: "Operado por un guía local", en: "Run by a local guide", pt: "Operado por um guia local",
+  fr: "Proposé par un guide local", it: "Gestito da una guida locale", de: "Durchgeführt von einem lokalen Guide",
+};
 // REQ-098: «Operado por un guía local · {proveedor}», sin FREETOUR ni logo.
 export function operatedBy(provider: string | null | undefined, lang: string): string {
-  const base = lang === "es" ? "Operado por un guía local" : "Run by a local guide";
+  const base = OPERADO[lang] ?? OPERADO.en; // REQ-11427
   const name = (provider ?? "").trim();
   return name && !MENTIONS_FREETOUR.test(name) ? `${base} · ${name}` : base;
 }

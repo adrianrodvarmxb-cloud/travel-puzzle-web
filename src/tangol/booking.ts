@@ -38,6 +38,8 @@ export interface CapturedBooking {
   bookingConfirmation: string;
   /** Lo cobrado en centavos de MXN (el mismo monto del pago). */
   centavos: number;
+  /** REQ-11458: monto en la moneda del proveedor, para «Equivale a …» en el voucher. */
+  original?: { amount: number; currency: string } | null;
   input: MakeBookingInput;
   made: MakeBookingResult | null;
 }
@@ -105,7 +107,7 @@ export async function reserveAfterHold(ref: string, d: ReserveDeps): Promise<Res
   if (s.ok) {
     await save("CONFIRMED", conf);
     // REQ-11325: voucher al cliente solo cuando se cobró; si el correo falla, la reserva y el cobro no cambian.
-    if (d.notifyCustomer && !s.duplicate) await quiet(`voucher ${ref}`, () => d.notifyCustomer!({ ref, bookingConfirmation: conf, centavos: s.centavos, input, made }));
+    if (d.notifyCustomer && !s.duplicate) await quiet(`voucher ${ref}`, () => d.notifyCustomer!({ ref, bookingConfirmation: conf, centavos: s.centavos, ...(s.original ? { original: s.original } : {}) /* REQ-11458 */, input, made }));
     return { ok: true, result: "captured", bookingConfirmation: conf };
   }
   if (s.code === "needs_po") {

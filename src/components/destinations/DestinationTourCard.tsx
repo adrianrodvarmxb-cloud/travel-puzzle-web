@@ -65,12 +65,19 @@ export function DestinationTourCard({ tour, rates = null, guideCopy = false }: {
     );
 }
 
+/** REQ-11458: viaje propio o de agencia (cobro con Stripe): pesos finales y «Equivale a €475 EUR»; en MXN o sin tipo de cambio, como hoy. */
+function ownTripLabel(t: TourCardModel, rates: FxRates | null, lang: string) {
+    const p = t.ownPrice;
+    if (!p || p.currency === 'MXN') return null;
+    return tourPriceLabel(p.amount, p.currency, rates, lang, { providerId: 'agencia' });
+}
+
 export function TourGrid({ tours, rates = null, lang = 'es' }: { tours: TourCardModel[]; rates?: FxRates | null; /** REQ-665 (Gate 3): idioma de la página (servidor). */ lang?: string; /** T5 (REQ-416): la tarjeta única no dice «guía local»; se acepta para no romper ToursByFormat. */ guideCopy?: boolean }) {
     return (
         <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {/* REQ-520: tarjeta única (guideCopy de T5 no aplica: la tarjeta nombra al operador sin «guía local»); el precio de pago (REQ-170, D4) se arma aquí en el servidor con idioma fijo. */}
             {tours.map((t) => {
-                const label = t.kind === 'own' || t.isFreeTour ? null : tourPriceLabel(t.price, t.currency, rates, lang, { providerId: t.providerId }); // REQ-11211
+                const label = t.isFreeTour ? null : t.kind === 'own' ? ownTripLabel(t, rates, lang) : tourPriceLabel(t.price, t.currency, rates, lang, { providerId: t.providerId }); // REQ-11211, REQ-11458
                 return <li key={t.id}><ExperienceCard card={fromDestinationTour(t, { price: label ? { main: label.main, approx: label.approx } : null, lang })} /></li>;
             })}
         </ul>

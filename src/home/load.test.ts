@@ -358,4 +358,40 @@ describe("REQ-11412: cifras y continentes del inicio se leen de D1 una vez para 
     expect(readFileSync("src/home/candidates-cache.ts", "utf8")).toMatch(/cacheKey\("homeStats", \{ v: 1 \}\), POLICY\.home/);
     expect(readFileSync("src/app/page.tsx", "utf8")).toMatch(/memoStats: homeStatsMemo/);
   });
+
+  it("REQ-11412: con memoGeo, carrusel principal y destinos se leen de D1 una vez para todos los idiomas", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const calls = { raw: 0, group: 0 };
+    const city = { findMany: async () => [{ id: 1, countryId: 7, translations: { en: "Paris", es: "París" }, country: { translations: { es: "Francia" } } }] };
+    const tour = {
+      groupBy: async (a: { by: string[]; take?: number }) => { if (a.by[0] !== "cityId" || !a.take) return []; calls.group++; return [{ cityId: 1, _count: { _all: 30 } }]; },
+      findMany: async () => [], count: async () => 0,
+    };
+    const prisma = { tour, city, country: { findMany: async () => [] }, $queryRaw: async (q: TemplateStringsArray) => { if (!q.join("").includes("FROM City c JOIN Tour t")) return []; calls.raw++; return [{ id: 1, countryId: 7, translations: JSON.stringify({ en: "Paris", es: "París" }), tours: 30 }]; } } as unknown as PrismaClient;
+    const store = new Map<string, string>();
+    const parts: string[] = [];
+    const memoGeo = async <T,>(part: "hero" | "destinos", load: () => Promise<T>): Promise<T> => {
+      parts.push(part);
+      if (!store.has(part)) store.set(part, JSON.stringify(await load()));
+      return JSON.parse(store.get(part) as string) as T;
+    };
+    const sin = await loadHomeData({ prisma, highlights: noHighlights, includePaid: false, lang: "es" });
+    calls.raw = 0; calls.group = 0;
+    const es = await loadHomeData({ prisma, highlights: noHighlights, includePaid: false, lang: "es", memoGeo });
+    const en = await loadHomeData({ prisma, highlights: noHighlights, includePaid: true, lang: "en", memoGeo });
+    expect(calls.raw).toBe(1);
+    expect(calls.group).toBe(1);
+    expect(parts.sort()).toEqual(["destinos", "destinos", "hero", "hero"]);
+    expect(es.hero).toEqual(sin.hero);
+    expect(es.destinations).toEqual(sin.destinations);
+    expect(en.hero).toEqual(es.hero);
+  });
+
+  it("REQ-11412: el inicio pasa memoGeo, su llave no lleva idioma y su familia va a KV", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { KV_FAMILIES } = await import("@/cache/lib/tiered-l2");
+    expect(KV_FAMILIES as readonly string[]).toContain("homeGeo");
+    expect(readFileSync("src/home/candidates-cache.ts", "utf8")).toMatch(/cacheKey\("homeGeo", \{ part, v: 1 \}\), POLICY\.home/);
+    expect(readFileSync("src/app/page.tsx", "utf8")).toMatch(/memoGeo: homeGeoMemo/);
+  });
 });

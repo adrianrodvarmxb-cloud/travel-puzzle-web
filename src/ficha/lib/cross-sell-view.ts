@@ -15,6 +15,8 @@ import { mixRecommendations } from "@/booking/lib/recommendations";
 import { NEAR_EXCLUDED_PROVIDERS, NEAR_MAX, transportAllowedFor } from "@/geo/lib/near";
 import type { TransferCardView } from "@/trips/lib/transfer-card";
 import { GUARANTEE_L } from "./guarantees";
+import { avisoJ, textoLegalEn, type AvisoJView } from "./textos-idiomas"; // REQ-11427
+import { LEGAL_PATHS } from "@/legal/lib/labels";
 import type { FichaLang, FichaModel } from "./model";
 
 const norm = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
@@ -32,7 +34,8 @@ const copy = (lang: FichaLang) => COPY[lang] ?? COPY.en;
 
 /** Tarjeta de transporte propio o de agencia (ya elegida por `nearUnified`). */
 export interface TransportCard { id: string; title: string; href: string; provider: string | null; imageUrl?: string | null }
-export interface AffiliateCard extends TransferCardView { note: string }
+/** `noteLang`: idioma real de la nota §L; `aviso`: leyenda §J cuando la nota va traducida (REQ-11427). */
+export interface AffiliateCard extends TransferCardView { note: string; noteLang?: string; aviso?: AvisoJView | null }
 
 export interface CompleteTripBlockView { heading: string; transport: TransportCard[]; affiliate: AffiliateCard | null }
 
@@ -42,7 +45,12 @@ export function completeTripBlockView(f: Pick<FichaModel, "id" | "provider" | "l
   const cards = transport
     .filter((t) => t.id !== f.id && !NEAR_EXCLUDED_PROVIDERS.includes(norm(t.provider)))
     .slice(0, NEAR_MAX);
-  const affiliate = kiwitaxi && transportAllowedFor(f.provider, { affiliate: true }) ? { ...kiwitaxi, note: GUARANTEE_L.afiliado } : null;
+  // REQ-11427: la nota §L sale en el idioma de la página si su traducción coincide con el español vigente (huella);
+  // si no, en español. Traducida, lleva la leyenda §J.
+  const nota = textoLegalEn(GUARANTEE_L.afiliado, f.lang);
+  const affiliate = kiwitaxi && transportAllowedFor(f.provider, { affiliate: true })
+    ? { ...kiwitaxi, note: nota.text, noteLang: nota.lang, aviso: nota.traducido ? avisoJ(f.lang, LEGAL_PATHS.terms) : null }
+    : null;
   if (!cards.length && !affiliate) return null;
   return { heading: copy(f.lang).completa, transport: cards, affiliate };
 }

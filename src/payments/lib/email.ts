@@ -5,9 +5,12 @@ import { kindLabel, type PaymentKind } from "./checkout";
 import { CONTRATO_PROFECO_PATH, credenciales } from "@/legal/lib/credenciales";
 import { bloqueAlternativas, sinCobro, type AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 import { filaOperador, lineaOperador } from "@/booking/lib/operado-en-destino"; // REQ-10794
+import { formatMoney, providerCurrencyText } from "@/trips/lib/money"; // REQ-11458
 
 export interface PayMailInput {
   ref: string; tripTitle: string; firstName: string; kind: PaymentKind; centavos: number; logoUrl: string;
+  /** REQ-11458 (PO, 17 dic 2026): monto en la moneda del proveedor, para «Equivale a …» junto a los pesos cobrados. */
+  original?: { amount: number; currency: string } | null;
   // REQ-3523 (REQ-3388): constancia de contratación (NOM-010-TUR); opcionales para no cambiar los usos de antes.
   fecha?: string | null; personas?: string; empresa?: string; siteUrl?: string;
   /** REQ-11383: antes de cuándo le confirmamos (ya formateado en el servidor); sin él, el texto de siempre. */
@@ -52,7 +55,7 @@ function constancia(i: PayMailInput, opts: { confirmada?: boolean } = {}): { htm
     `Agencia: ${i.empresa}`,
     `Folio: ${i.ref} · Servicio: ${i.tripTitle}${i.fecha ? ` · Fecha: ${i.fecha}` : ""}${i.personas ? ` · Personas: ${i.personas}` : ""}`,
     ...[lineaOperador(i.operador, "es")].filter((l): l is string => !!l), // REQ-10794
-    `Pago recibido: ${kindLabel(i.kind)} por ${formatMXN(i.centavos)}`,
+    `Pago recibido: ${kindLabel(i.kind)} por ${montoConMoneda(i) /* REQ-11458 */}`,
     `Términos y condiciones: ${site}/terminos · Aviso de privacidad: ${site}/privacidad`,
     // REQ-11242 (PO, 11-12-2026, «Rescátalo con el contrato nuevo»): contrato de adhesión Profeco con su PDF.
     ...(credenciales().profeco ? [`Contrato de adhesión registrado ante Profeco No. ${credenciales().profeco}: ${site}${CONTRATO_PROFECO_PATH}`] : []),
@@ -91,9 +94,16 @@ function tabla(rows: [string, string][]) {
     .join("")}</table>`;
 }
 
+/** REQ-11458: pesos cobrados y, si el proveedor cobra en otra moneda, su equivalente («Equivale a $45 USD»). */
+export function montoConMoneda(i: Pick<PayMailInput, "centavos" | "original">, lang = "es"): string {
+  const o = i.original;
+  if (!o || o.currency === "MXN" || !(o.amount > 0) || (o.currency !== "USD" && o.currency !== "EUR")) return formatMXN(i.centavos);
+  return `${formatMXN(i.centavos)} (${providerCurrencyText(formatMoney(o.amount, o.currency, lang), lang)})`;
+}
+
 /** `conOperador` (REQ-10794): la fila del operador en el resumen, para los comprobantes que no llevan constancia. */
 function summary(i: PayMailInput, conOperador = false) {
-  const rows: [string, string][] = [["Folio", i.ref], ["Viaje", i.tripTitle], ...(conOperador ? filaOperador(i.operador, "es") : []), ["Concepto", kindLabel(i.kind)], ["Monto", formatMXN(i.centavos)]];
+  const rows: [string, string][] = [["Folio", i.ref], ["Viaje", i.tripTitle], ...(conOperador ? filaOperador(i.operador, "es") : []), ["Concepto", kindLabel(i.kind)], ["Monto", montoConMoneda(i) /* REQ-11458 */]];
   return { html: tabla(rows), text: rows.map(([k, v]) => `${k}: ${v}`) };
 }
 
@@ -214,7 +224,7 @@ export function buildHeldCustomerEmail(i: PayMailInput) {
   const lead = t.lead(i.firstName, formatMXN(i.centavos));
   // REQ-11383: un solo correo del evento de la retención, con el plazo (la solicitud al operador ya salió en este momento).
   const note = i.confirmarAntesDe ? t.antes(i.confirmarAntesDe) : t.sinPlazo;
-  const rows: [string, string][] = [[t.folio, i.ref], [t.viaje, i.tripTitle], ...filaOperador(i.operador, lang), [t.concepto, t.total], [t.monto, formatMXN(i.centavos)]]; // REQ-10794
+  const rows: [string, string][] = [[t.folio, i.ref], [t.viaje, i.tripTitle], ...filaOperador(i.operador, lang), [t.concepto, t.total], [t.monto, montoConMoneda(i, lang) /* REQ-11458 */]]; // REQ-10794
   const s = { html: tabla(rows), text: rows.map(([k, v]) => `${k}: ${v}`) };
   const av = (i.avisos ?? []).map((x) => x.trim()).filter(Boolean);
   const avisos = av.length

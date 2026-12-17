@@ -50,7 +50,7 @@ import { homeJsonLd } from "@/seo/lib/home-jsonld";
 import { siteUrl } from "@/destinations/server";
 import { withFinalHref } from "@/tours/lib/card-sources";
 import { slimDayTrip, slimHomeTour } from "@/home/lib/slim";
-import { homeCandidatesMemo, homeStatsMemo } from "@/home/candidates-cache"; // REQ-11412
+import { homeCandidatesMemo, homeGeoMemo, homeStatsMemo } from "@/home/candidates-cache"; // REQ-11412
 
 // Lee catálogo y reseñas reales en cada visita.
 export const dynamic = "force-dynamic";
@@ -78,7 +78,7 @@ export default async function Home() {
   // T3 (REQ-406, REQ-407): destacados con la taxonomía solo con TAXONOMY_PUBLISH_ENABLED (apagada).
   const taxonomyOn = taxonomyPublishEnabled(env);
   const data = await cached(cacheKey("home", { lang, includePaid, carousels: String(carousels), tax: taxonomyOn, v: "carruseles-610-tipos-1260-proveedores-10515" }) /* REQ-520 forma de HomeTour; REQ-532…537 formato recalculado; REQ-10515/10516 */, POLICY.home, () =>
-    withRetry(() => loadHomeData({ prisma, highlights: createHighlightRepo(prisma), includePaid, lang, carousels, ownTrips, taxonomy: homeTaxonomy(taxonomyOn), memoCandidates: homeCandidatesMemo, memoStats: homeStatsMemo /* REQ-11412 */ })),
+    withRetry(() => loadHomeData({ prisma, highlights: createHighlightRepo(prisma), includePaid, lang, carousels, ownTrips, taxonomy: homeTaxonomy(taxonomyOn), memoCandidates: homeCandidatesMemo, memoStats: homeStatsMemo, memoGeo: homeGeoMemo /* REQ-11412 */ })),
   );
   // REQ-173 (INC-001): «8,054» se formatea aquí, en el servidor, con idioma fijo.
   const numLang = lang === "en" ? "en" : "es";
@@ -94,7 +94,7 @@ export default async function Home() {
   const homeTours = [...data.featured, ...data.dayTrips.flatMap((d) => (d.type === "tour" ? [d.tour] : []))];
   const paid = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? homeTours.filter((t) => !t.isFree && t.price > 0) : [];
   const rates = paid.length ? await loadFx().catch(() => null) : null;
-  const priceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.price, currency: t.currency })), rates, lang === "es" ? "es" : "en");
+  const priceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.price, currency: t.currency })), rates, lang); // REQ-11427: textos del precio en el idioma de la página
   const contact = contactFromEnv(env);
   // REQ-582: ItemList de los carruseles con la URL canónica de cada tarjeta. Si el árbol falla, sin resolver (nunca tumba el inicio).
   const resolve = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined;

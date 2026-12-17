@@ -13,7 +13,7 @@ function kv(): KvLike & { data: Map<string, string>; ttls: number[] } {
 
 describe("REQ-11002: caché L2 en dos niveles (Cache API local + KV global)", () => {
   it("REQ-11002: las familias pesadas van a KV (gate A: solo datos pesados)", () => {
-    expect(KV_FAMILIES).toEqual(["catalog", "destinos", "home", "homeCarouselOrder", "homeCarouselPage", "catalogTotal", "homeTourCandidates", "homeStats", "tours-metadata", "countries"]); // REQ-11249; REQ-11412
+    expect(KV_FAMILIES).toEqual(["catalog", "destinos", "home", "homeCarouselOrder", "homeCarouselPage", "catalogTotal", "homeTourCandidates", "homeStats", "homeGeo", "tours-metadata", "countries"]); // REQ-11249; REQ-11412
   });
   it("REQ-11002: sin copia local, la de KV se devuelve y llena la local", async () => {
     const local = mem(), global = kv();

@@ -5,7 +5,7 @@
  * Los adicionales del proveedor llegan en la ola 12 (REQ-10636). Sin dato, el bloque no sale; nunca «N/D». Puro.
  */
 import type { FichaLang, FichaMeeting, FichaOption } from "./model";
-import { formatAmount, localPriceUrl } from "./local-price";
+import { formatAmount, localPrice, localPriceUrl, type FxTable } from "./local-price";
 import { meetingGroups, type MeetingGroup } from "./meeting-groups";
 
 const clean = (items: string[]) => [...new Set(items.map((s) => s.trim()).filter(Boolean))];
@@ -58,6 +58,8 @@ export interface OptionCard {
   priceLabel: string | null;
   /** REQ-10879: ruta para que el navegador pida el precio en la moneda del visitante; null = no se pide. */
   localUrl: string | null;
+  /** REQ-11458 (PO, 17 dic 2026): nota chica con la moneda del proveedor cuando el precio va en pesos finales. */
+  note?: string | null;
   transfer: string | null;
   startTime: string | null;
 }
@@ -90,20 +92,27 @@ const timeInName = (name: string): string | null => {
 };
 
 // REQ-10830 REQ-10879 REQ-10997
-export function optionCards(options: FichaOption[], lang: FichaLang, opts: { localCurrency?: boolean; /** REQ-11211 */ cobroStripe?: boolean } = {}): OptionCard[] {
+export function optionCards(options: FichaOption[], lang: FichaLang, opts: { localCurrency?: boolean; /** REQ-11211 */ cobroStripe?: boolean; /** REQ-11458 */ fx?: FxTable | null } = {}): OptionCard[] {
   if (options.length <= 1) return [];
   const c = OPTION_COPY[lang] ?? OPTION_COPY.es;
   const cards: OptionCard[] = options
     .filter((o) => o.name.trim() !== "")
-    .map((o) => ({
+    .map((o) => {
+      // REQ-11458 (PO, 17 dic 2026): si cobra Stripe, el servidor ya pinta los pesos finales (+3 %) y la moneda del
+      // proveedor en la nota, igual para todos (sin país: el HTML va en caché); sin tasas, se queda el texto de antes.
+      const fin = opts.cobroStripe && opts.fx && o.price && o.price.amount > 0 && o.price.currency !== "MXN"
+        ? localPrice(o.price, { visitorCountry: null, fx: opts.fx, lang, cobroStripe: true }) : null;
+      const pesos = fin && fin.charge?.currency === "MXN" ? fin : null;
+      return {
       id: o.id,
       name: o.name.trim(),
       startTimes: o.startTime?.trim() ? [o.startTime.trim()] : timeInName(o.name) ? [timeInName(o.name) as string] : [], // REQ-11085
-      priceLabel: o.price && o.price.amount > 0 ? `${formatAmount(o.price.amount, o.price.currency, lang)} ${c.per[o.price.per]}` : null,
+      priceLabel: pesos ? pesos.text : o.price && o.price.amount > 0 ? `${formatAmount(o.price.amount, o.price.currency, lang)} ${c.per[o.price.per]}` : null,
+      ...(pesos?.note ? { note: pesos.note } : {}),
       localUrl: opts.localCurrency && o.price && o.price.amount > 0 ? localPriceUrl(o.price, lang, { cobroStripe: opts.cobroStripe }) : null, // REQ-10879, REQ-11211
       transfer: o.transferIncluded === null ? null : o.transferIncluded ? c.withTransfer : c.withoutTransfer,
       startTime: o.startTime?.trim() || timeInName(o.name),
-    }));
+    }; });
   // REQ-10997 (pedido de ficha D2/F7): opciones que solo cambian de hora (mismo nombre base, precio y traslado) se
   // juntan en una tarjeta con las salidas como etiquetas, sin repetir la hora en el nombre.
   const groups = new Map<string, OptionCard>();
