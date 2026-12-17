@@ -43,7 +43,7 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
   };
 
   return (
-    <section className="relative flex min-h-[640px] items-end overflow-hidden md:min-h-[720px]">
+    <section className="relative flex bg-[#0A1330] min-h-[640px] items-end overflow-hidden md:min-h-[720px]">
       {/* REQ-1564: solo se monta la foto visible y la que se pide; cambia cuando la nueva ya cargó (sin hueco). */}
       {heroSlidesToMount(list.length, n, want).map((k) => {
         const s = list[k];
@@ -55,14 +55,16 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
             srcSet={transformedSrcSet(s.image, [480, 828, 1200, 1600])} // REQ-1563
             sizes="100vw"
             alt={nameIn(s.names, language) || 'Travel Puzzle'}
-            className={`absolute inset-0 h-full w-full object-cover [object-position:var(--hero-focus-m)] transition-opacity duration-1000 md:[object-position:var(--hero-focus)] ${k === n ? 'opacity-100' : 'opacity-0'}`}
+            className={`absolute inset-x-0 top-0 h-[55%] w-full object-cover [object-position:var(--hero-focus-m)] md:inset-0 md:h-full transition-opacity duration-1000 md:[object-position:var(--hero-focus)] ${k === n ? 'opacity-100' : 'opacity-0'}`}
             style={heroFocusStyle(s.focus, s.focusMobile ?? s.focus) as React.CSSProperties}
             {...imgLoading(k === 0)}
             onLoad={k !== n && k === want ? () => setI(want) : undefined}
           />
         );
       })}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.25)_0%,rgba(10,19,48,0.6)_55%,#0A1330_100%)]" />
+      {/* En celular la foto ocupa la franja de arriba (55 %), con menos zoom y su motivo a la vista; el texto y la tarjeta van sobre azul (PO, 17-12-2026). */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.15)_0%,rgba(10,19,48,0.25)_30%,rgba(10,19,48,0.75)_50%,#0A1330_55%,#0A1330_100%)] md:hidden" />
+      <div className="absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(10,19,48,0.25)_0%,rgba(10,19,48,0.6)_55%,#0A1330_100%)] md:block" />
 
       <div className="relative mx-auto grid w-full max-w-[1280px] grid-cols-1 items-end gap-8 px-4 pb-14 pt-32 md:px-8 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-8">
