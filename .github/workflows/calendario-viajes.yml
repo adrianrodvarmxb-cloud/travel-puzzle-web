@@ -37,7 +37,7 @@ env:
   ESPERADOS: ${{ inputs.esperados }}
 jobs:
   calendario:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -118,7 +118,7 @@ jobs:
           npx tsx src/scripts/calendario-viajes.ts verificar cal/despues.json cal/plan.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Prueba de humo en producción
         if: inputs.escribir
-        run: npx playwright install --with-deps chromium && npx tsx src/scripts/smoke.ts "$BASE"
+        run: npx playwright install $([ "$RUNNER_ENVIRONMENT" = "github-hosted" ] && echo --with-deps) chromium && npx tsx src/scripts/smoke.ts "$BASE"
       - name: Regreso (solo esas filas) si algo falló después de escribir
         if: failure() && steps.escribir.outputs.escrito == 'true'
         run: |

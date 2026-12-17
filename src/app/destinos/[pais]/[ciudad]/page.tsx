@@ -21,7 +21,10 @@ import { trasladosMode } from '@/transfers/lib/page-mode';
 import { PRIMERA_PIEZA_LABEL } from '@/tours/lib/menu';
 import { providerCities, type TripCitiesDb } from '@/companions/load';
 import { providerCitiesMemo } from '@/companions/cities-cache';
-import { getPrisma } from '@/lib/prisma';
+import { getD1, getPrisma } from '@/lib/prisma';
+import { cityInLanguage } from '@/destinations/city-texts'; // REQ-11427
+import { transportCardIn } from '@/destinations/lib/transport-copy'; // REQ-11427
+import type { D1Read } from '@/destinations/repository';
 import { loadFx } from '@/trips/public-load';
 import { guideFor } from '@/destinations/guias';
 import { guideIn } from '@/destinations/lib/guia';
@@ -51,7 +54,9 @@ export default async function CityPage({ params }: Props) {
     const k = hubCopy(lang);
     const hit = findCity(await getDestinationsIn(lang), pais, ciudad);
     if (!hit) notFound();
-    const { country, city } = hit;
+    const { country } = hit;
+    // REQ-11427: en pt/fr/it/de, títulos y resúmenes guardados en ese idioma (caída al español); en es y en, igual que hoy.
+    const city = await cityInLanguage(() => getD1() as unknown as D1Read, hit.city, lang);
     const p = cityPage(country, city, siteUrl(), lang);
     const env = process.env as Record<string, string | undefined>;
     // Solo lo que tiene forma real de pedirse en esta ciudad; con Traslados apagado, el traslado general no sale.
@@ -59,7 +64,7 @@ export default async function CityPage({ params }: Props) {
     const db: TripCitiesDb = { trip: { findMany: (args) => (getPrisma() as unknown as TripCitiesDb).trip.findMany(args) } };
     const requestCities = await Promise.all(DEFAULT_REGISTRY.filter((e) => e.adapter === 'request').map(async (e) => [e.id, await providerCities(db, e.provider, providerCitiesMemo) /* REQ-11454 */] as const));
     const groups = hubModel(DEFAULT_REGISTRY, { whatsapp: contactFromEnv(env).whatsapp, citiesByEntry: Object.fromEntries(requestCities) });
-    const transport = cityTransportCards(groups, city.name, trasladosMode(env) !== 'hidden');
+    const transport = cityTransportCards(groups, city.name, trasladosMode(env) !== 'hidden').map((c) => transportCardIn(c, lang)); // REQ-11427
     // REQ-172: el transporte (Big Bus…) no es un tour: city.ownTrips ya no lo trae; va en Traslados.
     // REQ-11116 (Regla A): con ORDEN_NO_FREETOUR_PRIMERO, en esta sección lo no FREETOUR primero (viajes incluidos).
     const tours = cityToursSection(city, isOrdenNoFreetourPrimero(env));

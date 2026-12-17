@@ -19,7 +19,12 @@ export function catalogTitle(lang: string): string {
 }
 
 // REQ-173: «1 experiencia» / «N experiencias»; recibe el número ya formateado en el servidor.
+// REQ-11427: en los 6 idiomas (antes pt/fr/it/de decían «experiences»).
+const COUNT: Record<string, [string, string]> = {
+  es: ["experiencia", "experiencias"], en: ["experience", "experiences"], pt: ["experiência", "experiências"],
+  fr: ["expérience", "expériences"], it: ["esperienza", "esperienze"], de: ["Erlebnis", "Erlebnisse"],
+};
 export function experiencesCount(n: string, lang: string): string {
-  if (lang === "es") return n === "1" ? "1 experiencia" : `${n} experiencias`;
-  return n === "1" ? "1 experience" : `${n} experiences`;
+  const [one, many] = COUNT[lang] ?? COUNT.en;
+  return n === "1" ? `1 ${one}` : `${n} ${many}`;
 }
