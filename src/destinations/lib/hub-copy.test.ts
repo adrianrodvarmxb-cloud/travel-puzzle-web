@@ -25,3 +25,11 @@ describe("Nombre de la categoría en la página de ciudad en inglés (REQ-1103, 
     expect(hubCopy("es").cityFreeIntro("Barcelona", 67, 35)).toBe("67 en Pieza libre y 35 tours con guías locales en Barcelona.");
   });
 });
+
+// REQ-11218 (hallazgo de la revisión SEO del 17-12-2026, frente #1122): la intro de /destinos nombra primero lo con costo.
+describe("REQ-11218: con costo primero en la intro de /destinos", () => {
+  it("REQ-11218: tours y traslados antes que free tours, en español e inglés", () => {
+    expect(hubCopy("es").destinosIntro).toBe("Elige tu país y tu ciudad: tours, traslados y free tours con guías locales.");
+    expect(hubCopy("en").destinosIntro).toBe("Choose your country and city: tours, transfers and free tours with local guides.");
+  });
+});

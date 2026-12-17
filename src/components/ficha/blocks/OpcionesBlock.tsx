@@ -1,6 +1,6 @@
 import type { OptionCard } from '@/ficha/lib/practical-view';
 import type { AddonCard } from '@/ficha/lib/addons';
-import { LocalPrice } from '../panel/LocalPrice';
+import { LocalPrice, PriceNote } from '../panel/LocalPrice';
 
 /**
  * REQ-10830 · Bloque 12 «Opciones y precios» de la ficha única: una tarjeta por opción con su precio final y si lleva
@@ -32,7 +32,7 @@ export function OpcionesBlock({ cards, heading, addons = [] }: { cards: OptionCa
                         )}
                         {c.priceLabel && (
                             <p className="mt-2 font-data text-[#EAF54F]">
-                                {c.localUrl ? <LocalPrice text={c.priceLabel} localUrl={c.localUrl} withNote /* PO 16 dic: + moneda del proveedor */ /> : c.priceLabel}
+                                {c.localUrl ? <LocalPrice text={c.priceLabel} localUrl={c.localUrl} note={c.note ?? null} withNote /* PO 16 dic: + moneda del proveedor */ /> : <>{c.priceLabel}{c.note && <PriceNote text={c.note} /> /* REQ-11458 */}</>}
                             </p>
                         )}
                     </li>

@@ -155,11 +155,11 @@ export function comoReferentes(f: FichaModel): FichaModel {
 
 /** Las props de los 21 bloques, siempre completas; la plantilla pinta solo los de `order`. */
 // REQ-10858
-export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): FichaViews {
+export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx"> & { /** REQ-11458 */ fx?: FxTable | null }): FichaViews {
   const { flags } = i;
   const f = comoReferentes(i.f); // PO 16 dic 2026
   const lang = f.lang;
-  const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency, cobroStripe: cobroStripeDe(f) }); // REQ-10879, REQ-11211
+  const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency, cobroStripe: cobroStripeDe(f), fx: i.fx ?? null }); // REQ-10879, REQ-11211, REQ-11458
   // REQ-11079: en FREETOUR la reserva va por calendario en vivo y cobra el proveedor (D5, D6): los pasos de solicitud,
   // confirmación en 48 h y liga de Stripe no aplican; el panel explica su cobro y la cancelación sale aquí igual.
   const steps = bookingSteps(lang, { cardHold: flags.cardHold });

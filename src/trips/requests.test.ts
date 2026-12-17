@@ -83,3 +83,18 @@ describe("REQ-11410: la confirmación del tutor se guarda con la solicitud", () 
     expect("minorGuardian" in row).toBe(false);
   });
 });
+
+describe("REQ-11458: el estimado del correo de la solicitud lleva pesos finales y la moneda del proveedor", () => {
+  it("REQ-11458: viaje en USD → «MXN $… (Equivale a $… USD)» en el correo; sin tipo de cambio, la moneda del viaje", async () => {
+    const usd = { ...trip, currency: "USD" as const };
+    const d = deps({ findTrip: vi.fn(async () => usd), fx: async () => ({ USD: 18, EUR: 20, date: "2026-12-17" }) });
+    expect((await submitRequest(input, d)).ok).toBe(true);
+    const mail = (d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0] as { text: string };
+    // 2600 USD × 18 × 1.03 = 48,204
+    expect(mail.text).toContain("MXN $48,204");
+    expect(mail.text).toMatch(/Equivale a \$2,600 USD/);
+    const sin = deps({ findTrip: vi.fn(async () => usd) });
+    await submitRequest(input, sin);
+    expect(((sin.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0] as { text: string }).text).toContain("2,600");
+  });
+});

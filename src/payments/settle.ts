@@ -56,7 +56,7 @@ export interface SettleInput {
 }
 
 export type SettleResult =
-  | { ok: true; result: "captured" | "released"; centavos: number; duplicate?: true }
+  | { ok: true; result: "captured" | "released"; centavos: number; duplicate?: true; /** REQ-11458: monto en la moneda del proveedor (cobro completo). */ original?: { amount: number; currency: string } | null }
   | { ok: false; code: "disabled" | "not_held" | "invalid" | "stripe_error" }
   | { ok: false; code: "needs_po"; reasons: NeedsPoReason[] };
 
@@ -67,7 +67,9 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   if (!h) return { ok: false, code: "not_held" };
   const { payment: p, request: r } = h;
   if (!p.paymentIntent) return { ok: false, code: "invalid" };
-  const info = (centavos: number) => ({ ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, operador: r.operador ?? null /* REQ-10794 */ });
+  const info = (centavos: number) => ({ ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, operador: r.operador ?? null /* REQ-10794 */,
+    // REQ-11458: «Equivale a …» solo si se cobra el monto completo (en un cobro parcial no hay equivalente exacto).
+    original: centavos === p.amountCentavos && p.originalCurrency ? { amount: p.originalAmount, currency: p.originalCurrency } : null });
   const adminUrl = `${d.siteUrl}/admin/solicitudes`;
 
   if (input.action === "release") {
@@ -102,5 +104,6 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   const voucher = poApproved && d.voucherCliente ? await d.voucherCliente(r.ref, centavos).catch((e) => { console.error(`[pagos] voucher ${r.ref}:`, (e as Error).message); return null; }) : null;
   if (!input.silenciarCliente) await d.sendCustomer({ to: r.email, ...(voucher ?? buildPaidCustomerEmail(info(centavos))) }).catch((e) => console.error(`[pagos] correo cobrada ${r.ref}:`, (e as Error).message)); // REQ-11336
   await d.sendTeam(buildPaidTeamEmail(info(centavos), adminUrl)).catch((e) => console.error(`[pagos] aviso cobrada ${r.ref}:`, (e as Error).message));
-  return { ok: true, result: "captured", centavos };
+  const original = info(centavos).original; // REQ-11458: solo si el proveedor cobra en otra moneda
+  return { ok: true, result: "captured", centavos, ...(original && original.currency !== "MXN" ? { original } : {}) };
 }

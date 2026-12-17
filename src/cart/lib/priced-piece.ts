@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { FichaModel } from "@/ficha/lib/model";
 import type { PanelPlan } from "@/ficha/lib/panel-plan";
 import { referenciaFicha } from "@/ficha/lib/whatsapp-context";
+import { PRECIO_SIN_COBRO_EN_LINEA } from "@/ficha/lib/panel-view";
 import { parseAddInput, type AddInput, type PricedPiece } from "./server-store";
 
 export const CART_COOKIE = "tp_carrito";
@@ -65,7 +66,9 @@ export function pricedPieceFrom(
 ): PricedPiece | null {
   if (normalRef(referenciaFicha(f)) !== normalRef(input.ref)) return null;
   const p = f.price;
-  const quote = !p || !(p.amount > 0) || plan.chargeCurrency === null;
+  // REQ-11458 (PO, 17 dic 2026, opción 1): con precio fijo, la línea lleva su monto aunque no se cobre en línea; el
+  // itinerario lo muestra en pesos finales + moneda del proveedor. Reversible con la bandera.
+  const quote = !p || !(p.amount > 0) || (!PRECIO_SIN_COBRO_EN_LINEA && plan.chargeCurrency === null);
   if (quote) return { provider: proveedorId, title: f.title, quote: true, amount: null, currency: null };
   // Sin regla de menores del proveedor, el menor paga como adulto (REQ-11166).
   const people = input.adults + input.children;

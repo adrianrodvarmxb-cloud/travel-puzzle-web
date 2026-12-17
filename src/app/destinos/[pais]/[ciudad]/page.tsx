@@ -69,7 +69,7 @@ export default async function CityPage({ params }: Props) {
     // REQ-11116 (Regla A): con ORDEN_NO_FREETOUR_PRIMERO, en esta sección lo no FREETOUR primero (viajes incluidos).
     const tours = cityToursSection(city, isOrdenNoFreetourPrimero(env));
     // REQ-170: tipo de cambio para el «aprox. MXN» de las tarjetas de pago; si falla, solo EUR.
-    const rates = city.paidTours.length ? await loadFx().catch(() => null) : null;
+    const rates = await loadFx().catch(() => null); // REQ-11458: también para viajes de agencia y Tangol (antes solo con tours de pago)
     // T5 (REQ-414, REQ-416): chips de formato e intro sin prometer «guías locales» a lo autoguiado, tras TAXONOMY_LABELS_ENABLED.
     // REQ-665: las etiquetas por formato (T5) solo existen en español; en otro idioma, las plantillas traducidas.
     const labels = taxonomyLabelsEnabled(env) && lang === 'es';
@@ -84,6 +84,12 @@ export default async function CityPage({ params }: Props) {
     return (
         <DestinationsLayout eyebrow={country.name} h1={p.h1} crumbs={p.crumbs} featured={p.featured} jsonLd={guiaLd ? [...p.jsonLd, guiaLd] : p.jsonLd}
             intro={labels ? cityIntro(city.name, city.freeTours.length, tours) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length)}>
+            {/* REQ-11218: lo que tiene costo va antes que Pieza libre (revisión de diseño, 17-12-2026). */}
+            {tours.length > 0 && (
+                <Section id="tours" title={k.toursSection} subtitle={k.toursSubtitle}>
+                    {labels ? <ToursByFormat tours={tours} chips={cityFormatChips(tours)} rates={rates} /> : <TourGrid tours={tours} rates={rates} lang={lang} />}
+                </Section>
+            )}
             {city.freeTours.length > 0 && (
                 <Section id="free-tours" title={es ? freeSectionTitle() : k.freeHeading(city.name)} subtitle={es ? k.freeSubtitle : k.freeLead}>{/* REQ-1329 */}
                     {/* REQ-11063: texto propio «Pieza libre en {ciudad}» (lo que se indexa); las tarjetas, con data-nosnippet. */}
@@ -96,11 +102,6 @@ export default async function CityPage({ params }: Props) {
                     <div data-nosnippet="">
                     <TourGrid tours={city.freeTours} lang={lang} />
                     </div>
-                </Section>
-            )}
-            {tours.length > 0 && (
-                <Section id="tours" title={k.toursSection} subtitle={k.toursSubtitle}>
-                    {labels ? <ToursByFormat tours={tours} chips={cityFormatChips(tours)} rates={rates} /> : <TourGrid tours={tours} rates={rates} lang={lang} />}
                 </Section>
             )}
             {(transport.length > 0 || city.transportTrips.length > 0) && (

@@ -37,13 +37,19 @@ const textoEn = (text: string, lang: string) => { const t = textoLegalEn(text, l
 /** §L del dictamen (19-11-2026, punto 20), literal. No se edita sin la firma del abogado. */
 // REQ-10804
 export const GUARANTEE_L = {
-  tourConCosto: "Precio final a la vista en la moneda del operador, con su equivalente aproximado en pesos. Cancelación gratuita hasta 24/48 h antes según lo indicado en la ficha. Si el operador cancela la actividad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.",
+  // REQ-11458 (PO 17-12-2026, «ponlo como lo hacen referentes»): pesos finales como GetYourGuide y Viator; el abogado lo
+  // revisa después (pendiente en su paquete). Texto literal anterior del §L en `LEGACY_TOUR_CON_COSTO`.
+  tourConCosto: "Precio final en pesos a la vista, sin cargos ocultos: es el mismo monto que se cobra, con su equivalente en la moneda del operador. Cancelación gratuita hasta 24/48 h antes según lo indicado en la ficha. Si el operador cancela la actividad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.",
   boletos: "Tu boleto llega por correo electrónico con código de acceso. Si el operador no puede emitirlo por falta de disponibilidad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.",
   // REQ-10991 (pedido-garantias-sin-adhesion, PO 1-12-2026): el contrato de adhesión 6635-2023 aplica solo a lo que opera
   // Travel Puzzle (hoy nada publicado); cada experiencia se rige por los términos de su proveedor. Texto aprobado por el PO.
   circuito: "Cotización detallada sin cargos ocultos. Cada experiencia la opera su proveedor bajo sus propios términos y condiciones, que puedes ver antes de pagar. Cambios y cancelaciones conforme a las condiciones de cada proveedor.",
   afiliado: "Lo reservas y pagas directamente con Kiwitaxi bajo sus propias políticas y términos de cancelación; Travel Puzzle te brinda apoyo informativo para contactar al proveedor si surge alguna incidencia.",
 } as const;
+
+/** §L literal del dictamen antes del ajuste del 17-12-2026 (oculto, reversible). */
+// REQ-11458
+export const LEGACY_TOUR_CON_COSTO = "Precio final a la vista en la moneda del operador, con su equivalente aproximado en pesos. Cancelación gratuita hasta 24/48 h antes según lo indicado en la ficha. Si el operador cancela la actividad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.";
 
 /** Paquete del 17-11 (bloque B), conservados por el dictamen para free tour y excursión. */
 // REQ-10804
