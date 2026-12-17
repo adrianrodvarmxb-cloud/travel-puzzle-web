@@ -35,7 +35,7 @@ import { tripPath } from '@/trips/lib/public';
 import { countryName } from '@/trips/lib/geo';
 import { imageUrl } from '@/trips/lib/image';
 import { localized } from '@/trips/lib/translation';
-import { priceDisplay, formatMoney, optionPrice } from '@/trips/lib/money';
+import { priceDisplay, optionPrice } from '@/trips/lib/money';
 import { contactFromEnv } from '@/booking/tour-summary';
 import { isHelpVisible } from '@/help/lib/faq';
 import { getRouteLanguage } from '@/i18n/server';
@@ -75,7 +75,7 @@ export async function TripDetailView({ data, path, breadcrumbs, prellenado }: { 
     const wa = contact.whatsapp ? `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(`Hola Travel Puzzle, quiero cotizar "${trip.titleEs}" (${trip.code}).`)}` : null;
     // REQ-112: opciones en la moneda original del operador con pesos aproximados (decisión del PO, 5 nov 2026). Reversible: false vuelve a pesos primero.
     const OPTIONS_IN_ORIGINAL = false; // REQ-11211 (PO, 11 dic 2026, opción A): opciones en pesos finales, el mismo monto que cobra Stripe.
-    const opt = (n: number | null) => (n === null ? '—' : OPTIONS_IN_ORIGINAL ? optionPrice(n, trip.currency, fx, lang) : priceDisplay(n, trip.currency, fx, lang)?.main ?? '—');
+    const opt = (n: number | null) => (n === null ? '—' : OPTIONS_IN_ORIGINAL ? optionPrice(n, trip.currency, fx, lang) : (() => { const d = priceDisplay(n, trip.currency, fx, lang); return d ? (d.original ? `${d.main} (${d.original})` : d.main) : '—'; })()); // REQ-11458: pesos finales + moneda del proveedor
     // REQ-007: en la ficha de un transporte, tours de la misma ciudad (o país). Si falla, la ficha sigue.
     const cs = crossSellCopy(lang);
     const tourCity = trip.cities[0] ?? null;
@@ -147,7 +147,7 @@ export async function TripDetailView({ data, path, breadcrumbs, prellenado }: { 
                                             </div>
                                         ))}
                                         {trip.extras.length > 0 && (
-                                            <p className="text-sm text-[#A9B6D6]">{c.extras}: {trip.extras.map((x, i) => `${L(`extras.${i}.name`, x.name)} (${formatMoney(x.price, trip.currency, lang)})`).join(' · ')}</p>
+                                            <p className="text-sm text-[#A9B6D6]">{c.extras}: {trip.extras.map((x, i) => `${L(`extras.${i}.name`, x.name)} (${opt(x.price) /* REQ-11458 */})`).join(' · ')}</p>
                                         )}
                                         {trip.priceNote && <p className="text-sm text-[#A9B6D6]">{L('priceNote', trip.priceNote)}</p>}
                                     </div>

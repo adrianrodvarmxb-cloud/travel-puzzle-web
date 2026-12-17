@@ -48,14 +48,16 @@ export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english 
   return [
     "# Travel Puzzle",
     "",
-    "> Agencia de viajes en línea: free tours, tours y traslados con guías locales, y un asesor en español por WhatsApp.",
+    // REQ-11218: con costo primero (hallazgo de la revisión SEO del 17-12-2026, frente #1122).
+    "> Agencia de viajes en línea: tours, traslados y free tours con guías locales, y un asesor en español por WhatsApp.",
     "",
     "## Secciones",
     "",
-    `- [${PRIMERA_PIEZA_LABEL}](${site}${ROUTES.primeraPieza}): colección de free tours; reservar es gratis y al final cada quien decide cuánto darle al guía.`,
-    `- [Destinos](${site}${ROUTES.destinos}): países y ciudades con sus free tours, tours y traslados.`,
+    `- [Destinos](${site}${ROUTES.destinos}): países y ciudades con sus tours, traslados y free tours.`,
     // REQ-173 + REQ-174: misma etiqueta que el menú; la URL sigue siendo /tours.
     `- [${catalogName("es")}](${site}/tours): buscador de experiencias.`,
+    // REQ-11218: los free tours van después de lo con costo; REQ-11250: con la explicación definida.
+    `- [${PRIMERA_PIEZA_LABEL}](${site}${ROUTES.primeraPieza}): colección de free tours; reservar es gratis y al final le das al guía lo que consideres justo.`,
     // REQ-11162: catálogo completo para asistentes de IA.
     `- [Catálogo completo](${site}/llms-full.txt): todas las experiencias por país y ciudad, con el enlace a su ficha.`,
     "",

@@ -31,7 +31,29 @@ export function whatsappUrl(number: string | undefined, text: string): string | 
  * si se va con plantilla»): todo correo al CLIENTE lleva el botón para escribirle a Mila; si el cliente abre la
  * conversación, Mila contesta dentro de la ventana de 24 h sin plantilla de pago. Los avisos internos no lo llevan.
  */
-export const BOTON_MILA = { es: "Escríbele a Mila por WhatsApp", en: "Message Mila on WhatsApp" } as const;
+export const BOTON_MILA = {
+  es: "Escríbele a Mila por WhatsApp", en: "Message Mila on WhatsApp",
+  // REQ-11476 (PO, 17-12-2026, «A y B»): los 6 idiomas del sitio.
+  pt: "Fale com a Mila no WhatsApp", fr: "Écrivez à Mila sur WhatsApp", de: "Mila auf WhatsApp schreiben", it: "Scrivi a Mila su WhatsApp",
+} as const;
+
+/** REQ-11476: idioma de los textos de Mila y del pie; lo que no sea uno de los 6 del sitio cae en inglés (como antes). */
+export type IdiomaCorreo = keyof typeof BOTON_MILA;
+// REQ-11476
+export function idiomaCorreo(lang: string): IdiomaCorreo {
+  const k = String(lang ?? "").trim().slice(0, 2).toLowerCase();
+  return k in BOTON_MILA ? (k as IdiomaCorreo) : "en";
+}
+
+/** REQ-11476: mensaje prellenado y nota bajo el botón, por idioma. */
+const MILA_TXT: Record<IdiomaCorreo, { sinFolio: (q: string) => string; conFolio: (t: string, f: string, q: string) => string; notaFolio: (f: string) => string; notaSin: string }> = {
+  es: { sinFolio: (q) => `Hola Mila, ${q}.`, conFolio: (t, f, q) => `Hola Mila, tengo ${t} ${f} y ${q}.`, notaFolio: (f) => `El mensaje ya lleva tu folio ${f}.`, notaSin: "Mila, nuestra asistente de viajes, te contesta por WhatsApp." },
+  en: { sinFolio: (q) => `Hi Mila, ${q}.`, conFolio: (t, f, q) => `Hi Mila, I have ${t} ${f} and ${q}.`, notaFolio: (f) => `The message already includes your reference ${f}.`, notaSin: "Mila, our travel assistant, will reply on WhatsApp." },
+  pt: { sinFolio: (q) => `Olá Mila, ${q}.`, conFolio: (t, f, q) => `Olá Mila, tenho ${t} ${f} e ${q}.`, notaFolio: (f) => `A mensagem já inclui seu código ${f}.`, notaSin: "Mila, nossa assistente de viagens, responde pelo WhatsApp." },
+  fr: { sinFolio: (q) => `Bonjour Mila, ${q}.`, conFolio: (t, f, q) => `Bonjour Mila, j'ai ${t} ${f} et ${q}.`, notaFolio: (f) => `Le message contient déjà votre référence ${f}.`, notaSin: "Mila, notre assistante de voyage, vous répond sur WhatsApp." },
+  de: { sinFolio: (q) => `Hallo Mila, ${q}.`, conFolio: (t, f, q) => `Hallo Mila, ich habe ${t} ${f} und ${q}.`, notaFolio: (f) => `Die Nachricht enthält bereits Ihre Buchungsnummer ${f}.`, notaSin: "Mila, unsere Reiseassistentin, antwortet Ihnen auf WhatsApp." },
+  it: { sinFolio: (q) => `Ciao Mila, ${q}.`, conFolio: (t, f, q) => `Ciao Mila, ho ${t} ${f} e ${q}.`, notaFolio: (f) => `Il messaggio include già il tuo codice ${f}.`, notaSin: "Mila, la nostra assistente di viaggio, ti risponde su WhatsApp." },
+};
 
 export interface MensajeMila {
   lang: string;
@@ -48,6 +70,10 @@ export interface MensajeMila {
 const TIPO_MILA = {
   es: { reserva: "la reserva", solicitud: "la solicitud", compra: "la compra" },
   en: { reserva: "booking", solicitud: "request", compra: "purchase" },
+  pt: { reserva: "a reserva", solicitud: "a solicitação", compra: "a compra" },
+  fr: { reserva: "la réservation", solicitud: "la demande", compra: "l'achat" },
+  de: { reserva: "die Buchung", solicitud: "die Anfrage", compra: "den Kauf" },
+  it: { reserva: "la prenotazione", solicitud: "la richiesta", compra: "l'acquisto" },
 } as const;
 
 const recorta = (s: string | null | undefined, max: number) => {
@@ -55,17 +81,22 @@ const recorta = (s: string | null | undefined, max: number) => {
   return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
 };
 
+/** REQ-11476: idioma del botón de Mila; como antes, lo que no sea uno de los 6 cae en español. */
+const idiomaMila = (lang: string): IdiomaCorreo => {
+  const k = String(lang ?? "").trim().slice(0, 2).toLowerCase();
+  return k in BOTON_MILA ? (k as IdiomaCorreo) : "es";
+};
+
 /** REQ-11178: el mensaje prellenado para Mila, corto, sin emojis y con el folio. */
 // REQ-11178 REQ-11389
 export function mensajeMila(o: MensajeMila): string {
-  const en = /^en/i.test(o.lang);
+  const l = idiomaMila(o.lang); // REQ-11476
   const folio = recorta(o.folio, 40);
   const viaje = recorta(o.viaje, 80);
   const quiero = o.quiero.trim().replace(/[.\s]+$/, "");
-  if (!folio) return en ? `Hi Mila, ${quiero}.` : `Hola Mila, ${quiero}.`;
+  if (!folio) return MILA_TXT[l].sinFolio(quiero);
   const v = viaje ? ` (${viaje})` : "";
-  const tipo = o.tipo ?? "reserva";
-  return en ? `Hi Mila, I have ${TIPO_MILA.en[tipo]} ${folio}${v} and ${quiero}.` : `Hola Mila, tengo ${TIPO_MILA.es[tipo]} ${folio}${v} y ${quiero}.`;
+  return MILA_TXT[l].conFolio(TIPO_MILA[l][o.tipo ?? "reserva"], `${folio}${v}`, quiero);
 }
 
 /**
@@ -76,12 +107,10 @@ export function mensajeMila(o: MensajeMila): string {
 export function botonMila(o: MensajeMila & { whatsapp?: string | null }): { url: string | null; html: string; text: string } {
   const url = whatsappUrl(o.whatsapp ?? undefined, mensajeMila(o));
   if (!url) return { url: null, html: "", text: "" };
-  const en = /^en/i.test(o.lang);
-  const label = en ? BOTON_MILA.en : BOTON_MILA.es;
+  const l = idiomaMila(o.lang); // REQ-11476
+  const label = BOTON_MILA[l];
   const folio = recorta(o.folio, 40);
-  const nota = folio
-    ? en ? `The message already includes your reference ${folio}.` : `El mensaje ya lleva tu folio ${folio}.`
-    : en ? "Mila, our travel assistant, will reply on WhatsApp." : "Mila, nuestra asistente de viajes, te contesta por WhatsApp.";
+  const nota = folio ? MILA_TXT[l].notaFolio(folio) : MILA_TXT[l].notaSin;
   const html = `<tr><td data-boton-mila style="padding:22px 26px 0">
 <a href="${esc(url)}" style="display:block;background:#25D366;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:16px 20px;border-radius:12px;text-align:center">${esc(label)} &nbsp;→</a>
 <div style="font-size:12px;line-height:1.5;color:${B.muted};text-align:center;margin-top:8px">${esc(nota)}</div>
@@ -148,7 +177,7 @@ ${bubble ? `<td width="92" align="center" valign="middle" style="padding:22px 22
 }
 
 export interface ShellOptions {
-  lang: "es" | "en";
+  lang: IdiomaCorreo; // REQ-11476: es, en, pt, fr, de, it
   subject: string;
   preheader: string;
   /** Logo fijo para fondo oscuro. */
@@ -173,21 +202,35 @@ export interface ShellOptions {
 }
 
 const SITIO = "https://travelpuzzle.com.mx";
-const LEGAL = {
-  es: { contrato: "Contrato de adhesión", terminos: "Términos", privacidad: "Privacidad" },
-  en: { contrato: "Consumer contract", terminos: "Terms", privacidad: "Privacy" },
+const LEGAL: Record<IdiomaCorreo, { contrato: string; terminos: string; privacidad: string; registrado: string }> = {
+  es: { contrato: "Contrato de adhesión", terminos: "Términos", privacidad: "Privacidad", registrado: "" },
+  en: { contrato: "Consumer contract", terminos: "Terms", privacidad: "Privacy", registrado: "" },
+  // REQ-11476: el contrato vinculante es el PDF en español; aquí solo se traduce la etiqueta del enlace.
+  pt: { contrato: "Contrato de adesão", terminos: "Termos", privacidad: "Privacidade", registrado: "Contrato de adesão registrado na Profeco nº" },
+  fr: { contrato: "Contrat d'adhésion", terminos: "Conditions", privacidad: "Confidentialité", registrado: "Contrat d'adhésion enregistré auprès de la Profeco n°" },
+  de: { contrato: "Verbrauchervertrag", terminos: "AGB", privacidad: "Datenschutz", registrado: "Verbrauchervertrag, bei der Profeco registriert, Nr." },
+  it: { contrato: "Contratto di adesione", terminos: "Termini", privacidad: "Privacy", registrado: "Contratto di adesione registrato presso la Profeco n." },
 };
+
+/** REQ-11476: «RNT … · Contrato … Profeco No. …» del pie; es y en salen de credencialesTexto como siempre. */
+// REQ-11476
+export function credencialesCorreo(lang: string): string {
+  const l = idiomaCorreo(lang);
+  if (l === "es" || l === "en") return credencialesTexto(l);
+  const c = CREDENCIALES_VIGENTES;
+  return [c.rnt ? `RNT ${c.rnt}` : null, c.profeco ? `${LEGAL[l].registrado} ${c.profeco}` : null].filter(Boolean).join(" · ");
+}
 
 /**
  * REQ-11386 (referentes mínimos 29 y 30; LFPC art. 86, NOM-010-TUR): pie legal de TODOS los correos al cliente con el RNT
  * y los enlaces al contrato de adhesión (/contrato-de-adhesion), a los términos y al aviso de privacidad.
  */
 export function pieLegal(lang: string, siteUrl: string = SITIO): string {
-  const t = lang === "es" ? LEGAL.es : LEGAL.en;
+  const t = LEGAL[lang === "es" ? "es" : idiomaCorreo(lang) === "es" ? "en" : idiomaCorreo(lang)]; // REQ-11476 (fuera de los 6, inglés como antes)
   const site = siteUrl.replace(/\/+$/, "") || SITIO;
   const a = (href: string, label: string) => `<a href="${esc(`${site}${href}`)}" style="color:#C9D6F5;text-decoration:underline">${esc(label)}</a>`;
   // El RNT ya va arriba (credencialesTexto); si no hubiera esa línea, va aquí.
-  const rnt = !credencialesTexto(lang) && CREDENCIALES_VIGENTES.rnt ? `RNT ${esc(CREDENCIALES_VIGENTES.rnt)} · ` : "";
+  const rnt = !credencialesCorreo(lang) && CREDENCIALES_VIGENTES.rnt ? `RNT ${esc(CREDENCIALES_VIGENTES.rnt)} · ` : "";
   return `<div data-pie-legal style="font-size:11px;color:#9AAEE0;margin-top:4px">${rnt}${a(CONTRATO_PROFECO_PATH, t.contrato)} · ${a("/terminos", t.terminos)} · ${a("/privacidad", t.privacidad)}</div>`;
 }
 
@@ -232,7 +275,7 @@ ${o.body}
 ${footerLinks.length ? `<div style="font-family:${MONO};font-size:10px;letter-spacing:2px;text-transform:uppercase;color:${UI.DIM};margin-bottom:10px">${esc(o.labels.follow)}</div>
 <div style="margin-bottom:12px">${footerLinks.join("")}</div>` : ""}
 <div style="font-size:12px;color:#C9D6F5">${esc(o.labels.footer)}</div>
-${credencialesTexto(o.lang) ? `<div data-credenciales style="font-size:11px;color:#9AAEE0;margin-top:4px">${esc(credencialesTexto(o.lang))}</div>` : ""}
+${credencialesCorreo(o.lang) ? `<div data-credenciales style="font-size:11px;color:#9AAEE0;margin-top:4px">${esc(credencialesCorreo(o.lang))}</div>` : ""}
 ${pieLegal(o.lang, o.siteUrl)}
 ${o.credit ? `<div style="font-family:${MONO};font-size:10px;color:#5F73AD;margin-top:4px">${esc(o.credit)}</div>` : ""}
 </td></tr></table>

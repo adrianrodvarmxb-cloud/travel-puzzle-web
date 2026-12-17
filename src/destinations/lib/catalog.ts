@@ -63,7 +63,7 @@ export interface TourRow {
 export interface TripRow {
   id: string; slug: string; /** REQ-172: "transporte" va a Traslados, no a Tours. */ kind?: string; title: string; image: string | null; countries: string[]; cities: string[]; priceLabel: string | null; updatedAt: string;
   /** REQ-524: agencia (null = Travel Puzzle). REQ-523: días y resumen. Opcionales. */
-  agency?: string | null; agencyId?: string | null; durationDays?: number | null; summary?: string | null; priceFrom?: number | null;
+  agency?: string | null; agencyId?: string | null; durationDays?: number | null; summary?: string | null; priceFrom?: number | null; /** REQ-11458 */ currency?: string;
   /** REQ-662/REQ-665: título en inglés del gestor ("" = sin traducir). */
   titleEn?: string | null;
 }
@@ -82,6 +82,8 @@ export interface TourCardModel {
   duration: string | null;
   kind: "free" | "paid" | "own";
   priceLabel?: string | null;
+  /** REQ-11458: precio «desde» y moneda del viaje propio o de agencia, para pesos finales + moneda del proveedor. */
+  ownPrice?: { amount: number; currency: string } | null;
   updatedAt: string;
   /** T3/T5 y REQ-522: formato de la taxonomía (el de T3 si está encendida; si no, el mismo clasificador por defecto). */
   formato?: string;
@@ -234,6 +236,7 @@ export function destinationTree({ countries, cities, tours, trips, now, taxonomy
         .map((tr): TourCardModel => ({
           id: tr.id, href: canonicalHref.get(tr.id) ?? tourPath(slug, citySlug, tr.slug) /* REQ-1349 */, title: tr.title, provider: tripProvider(tr), image: tr.image, isFreeTour: false,
           price: 0, currency: "", rating: null, reviews: 0, duration: null, kind: "own", priceLabel: tr.priceLabel, updatedAt: tr.updatedAt,
+          ownPrice: tr.priceFrom != null && tr.priceFrom > 0 && tr.currency ? { amount: tr.priceFrom, currency: tr.currency } : null, // REQ-11458
           // REQ-522: el formato del viaje sale del clasificador oficial (como T4 en /tours); T5 conserva guiaEnPersona.
           ...(tr.kind ? { formato: tripFormat({ id: tr.id, kind: tr.kind, priceFrom: tr.priceFrom ?? null, durationDays: tr.durationDays ?? null, titles: [tr.title], resumen: tr.summary ?? null }) } : taxonomy ? { formato: ownKindFormato(tr.kind) } : {}),
           ...(taxonomy && { guiaEnPersona: tr.kind !== "transporte" }),

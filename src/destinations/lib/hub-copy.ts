@@ -1,7 +1,7 @@
 /**
  * REQ-665 (Gate 3, Ola 2): textos de servidor de los hubs y fichas de /destinos por idioma. Puro.
  * Son las mismas plantillas que ya existían en español (sitelinks-google), traducidas; no agregan texto nuevo
- * (FREETOUR C2). pt/fr/it/de usan el inglés y esas versiones van con noindex (INDEXABLE_LOCALES, REQ-662).
+ * (FREETOUR C2). pt/fr/it/de: traducción propia (REQ-11427); esas versiones siguen con noindex (INDEXABLE_LOCALES, REQ-662).
  * Español = exactamente el texto de antes (los tests de REQ-099/100 siguen igual).
  */
 import { SITE_META } from "@/seo/lib/meta";
@@ -55,7 +55,7 @@ const ES: HubCopy = {
   destinos: "Destinos",
   destinosEyebrow: "Destinos",
   countryEyebrow: "Destino",
-  destinosIntro: "Elige tu país y tu ciudad: free tours, tours y traslados con guías locales.",
+  destinosIntro: "Elige tu país y tu ciudad: tours, traslados y free tours con guías locales.", // REQ-11218
   destinosEmpty: ["Pronto verás aquí los destinos. Mientras, ", "busca tu experiencia", "."],
   destinosDescription: (where) => `Free tours, experiencias y traslados en ${where ?? "todo el mundo"}, con guías locales y un asesor en español por WhatsApp.`,
   countryIntro: (country) => `Ciudades de ${country} con free tours y tours con guías locales.`,
@@ -98,7 +98,7 @@ const EN: HubCopy = {
   destinos: "Destinations",
   destinosEyebrow: "Destinations",
   countryEyebrow: "Destination",
-  destinosIntro: "Choose your country and city: free tours, tours and transfers with local guides.",
+  destinosIntro: "Choose your country and city: tours, transfers and free tours with local guides.", // REQ-11218
   destinosEmpty: ["Destinations will appear here soon. Meanwhile, ", "find your experience", "."],
   destinosDescription: (where) => `Free tours, experiences and transfers in ${where ?? "the whole world"}, with local guides and a Spanish-speaking advisor on WhatsApp.`,
   countryIntro: (country) => `Cities in ${country} with free tours and tours with local guides.`,
@@ -138,5 +138,184 @@ const EN: HubCopy = {
   featured: "Featured activities",
 };
 
-// REQ-665
-export const hubCopy = (lang: string): HubCopy => (lang === "es" ? ES : EN);
+/**
+ * REQ-11427: pt, fr, it y de con su propia traducción (antes caían al inglés). Son las mismas plantillas del español
+ * y el inglés, sin texto nuevo (FREETOUR C2); la categoría es «Free Puzzle» como en inglés (REQ-1103) y la colección
+ * se queda «La Primera Pieza» (REQ-3488). La última frase de `freeLead` (tarifa fija de grupos grandes, D2) va en todos.
+ */
+const PT: HubCopy = {
+  home: "Início",
+  destinos: "Destinos",
+  destinosEyebrow: "Destinos",
+  countryEyebrow: "Destino",
+  destinosIntro: "Escolha seu país e sua cidade: free tours, tours e traslados com guias locais.",
+  destinosEmpty: ["Em breve você verá os destinos aqui. Enquanto isso, ", "busque sua experiência", "."],
+  destinosDescription: (where) => `Free tours, experiências e traslados em ${where ?? "todo o mundo"}, com guias locais e um assessor em espanhol pelo WhatsApp.`,
+  countryIntro: (country) => `Cidades de ${country} com free tours e tours com guias locais.`,
+  countryDescription: (cities, more, country) => `Free tours e tours em ${cities}${more ? " e mais cidades" : ""} de ${country}, com guias locais.`,
+  countryList: (country) => `Destinos em ${country}`,
+  cityCount: (n) => `${n} ${n === 1 ? "cidade" : "cidades"}`,
+  countryCityTours: (free, tours) => `${free} free tours · ${tours} tours`,
+  cityList: (city) => `Experiências em ${city}`,
+  freeToursCityTitle: (city) => `Free tours em ${city.trim()}: você decide quanto vale | ${BRAND}`,
+  cityToursTitle: (city) => `O que fazer em ${city.trim()}: tours e excursões | ${BRAND}`,
+  cityDescription: (free, tours, city, country) => `${counts([[free, plural(free, "free tour", "free tours")], [tours, plural(tours, "tour", "tours")]], "e")} em ${city}, ${country}, com guias locais. Reserve on-line ou com um assessor pelo WhatsApp.`,
+  cityFreeIntro: (city, free, tours) => `${counts([[free, `${free} em ${FREE_PUZZLE_LABEL}`], [tours, plural(tours, "tour", "tours")]], "e")} com guias locais em ${city}.`,
+  freeSection: `${FREE_PUZZLE_LABEL} (${PRIMERA_PIEZA_LABEL})`,
+  freeSubtitle: "Reservar é grátis; no final você dá ao guia o que achar justo.",
+  freeHeading: (city) => `${FREE_PUZZLE_LABEL}: free walking tours em ${city.trim()}`,
+  freeLead: `${FREE_PUZZLE_LABEL} é a nossa coleção de free tours: reserve grátis e dê ao guia a gorjeta que achar justa. Grupos grandes podem ter uma tarifa fixa.`,
+  toursSection: "Tours",
+  toursSubtitle: "Tours com preço e viagens da Travel Puzzle.",
+  transfersSection: "Traslados",
+  transfersSubtitle: "Cada cartão diz quem faz a cobrança.",
+  guide: (city) => `Guia de ${city}`,
+  faqTitle: "Perguntas frequentes",
+  faq: (city, free, tours) => [
+    ...(free ? [{ q: `O que é um free tour em ${city}?`, a: "É um passeio com um guia local em que reservar é grátis; no final você dá ao guia o que achar justo." }] : []),
+    { q: `Quantas experiências há em ${city}?`, a: `Hoje há ${plural(free, "free tour", "free tours")} e ${plural(tours, "tour", "tours")} em ${city} na Travel Puzzle.` },
+    {
+      q: "Posso cancelar minha reserva?",
+      a: "Os free tours podem ser cancelados grátis a qualquer momento; se o seu grupo paga tarifa fixa, o cancelamento com reembolso é até 24 h antes. Os tours pagos têm cancelamento com reembolso até 24 h antes.",
+    },
+    { q: "Vocês me ajudam com o resto da viagem?", a: "Sim. Um assessor da Travel Puzzle ajuda você em espanhol pelo WhatsApp com traslados e outras experiências." },
+  ],
+  tourTitle: (title, city, isFreeTour) => `${title.trim()} – ${isFreeTour ? "Free tour" : "Tour"} em ${city.trim()} | ${BRAND}`,
+  tourDescription: (isFreeTour, city, notice) => `${isFreeTour ? "Free tour" : "Tour"} em ${city} com um guia local. ${notice ?? ""}`,
+  and: "e",
+  featured: "Atividades em destaque",
+};
+
+const FR: HubCopy = {
+  home: "Accueil",
+  destinos: "Destinations",
+  destinosEyebrow: "Destinations",
+  countryEyebrow: "Destination",
+  destinosIntro: "Choisissez votre pays et votre ville : free tours, visites et transferts avec des guides locaux.",
+  destinosEmpty: ["Les destinations apparaîtront bientôt ici. En attendant, ", "trouvez votre expérience", "."],
+  destinosDescription: (where) => `Free tours, expériences et transferts ${where ? `à ${where}` : "dans le monde entier"}, avec des guides locaux et un conseiller hispanophone sur WhatsApp.`,
+  countryIntro: (country) => `Villes de ${country} avec des free tours et des visites avec des guides locaux.`,
+  countryDescription: (cities, more, country) => `Free tours et visites à ${cities}${more ? " et dans d’autres villes" : ""} (${country}), avec des guides locaux.`,
+  countryList: (country) => `Destinations : ${country}`,
+  cityCount: (n) => `${n} ${n === 1 ? "ville" : "villes"}`,
+  countryCityTours: (free, tours) => `${free} free tours · ${tours} visites`,
+  cityList: (city) => `Expériences à ${city}`,
+  freeToursCityTitle: (city) => `Free tours à ${city.trim()} : c’est vous qui décidez du prix | ${BRAND}`,
+  cityToursTitle: (city) => `Que faire à ${city.trim()} : visites et excursions | ${BRAND}`,
+  cityDescription: (free, tours, city, country) => `${counts([[free, plural(free, "free tour", "free tours")], [tours, plural(tours, "visite", "visites")]], "et")} à ${city} (${country}), avec des guides locaux. Réservez en ligne ou avec un conseiller sur WhatsApp.`,
+  cityFreeIntro: (city, free, tours) => `${counts([[free, `${free} dans ${FREE_PUZZLE_LABEL}`], [tours, plural(tours, "visite", "visites")]], "et")} avec des guides locaux à ${city}.`,
+  freeSection: `${FREE_PUZZLE_LABEL} (${PRIMERA_PIEZA_LABEL})`,
+  freeSubtitle: "La réservation est gratuite ; à la fin, vous donnez au guide ce qui vous semble juste.",
+  freeHeading: (city) => `${FREE_PUZZLE_LABEL} : free walking tours à ${city.trim()}`,
+  freeLead: `${FREE_PUZZLE_LABEL} est notre collection de free tours : réservez gratuitement et donnez au guide le pourboire qui vous semble juste. Les grands groupes peuvent avoir un tarif fixe.`,
+  toursSection: "Visites",
+  toursSubtitle: "Visites payantes et voyages Travel Puzzle.",
+  transfersSection: "Transferts",
+  transfersSubtitle: "Chaque carte indique qui encaisse le paiement.",
+  guide: (city) => `Guide de ${city}`,
+  faqTitle: "Questions fréquentes",
+  faq: (city, free, tours) => [
+    ...(free ? [{ q: `Qu’est-ce qu’un free tour à ${city} ?`, a: "C’est une balade avec un guide local dont la réservation est gratuite ; à la fin, vous donnez au guide ce qui vous semble juste." }] : []),
+    { q: `Combien d’expériences y a-t-il à ${city} ?`, a: `Il y a aujourd’hui ${plural(free, "free tour", "free tours")} et ${plural(tours, "visite", "visites")} à ${city} sur Travel Puzzle.` },
+    {
+      q: "Puis-je annuler ma réservation ?",
+      a: "Les free tours s’annulent gratuitement à tout moment ; si votre groupe paie un tarif fixe, l’annulation avec remboursement est possible jusqu’à 24 h avant. Les visites payantes s’annulent avec remboursement jusqu’à 24 h avant.",
+    },
+    { q: "Pouvez-vous m’aider pour le reste du voyage ?", a: "Oui. Un conseiller Travel Puzzle vous aide en espagnol sur WhatsApp pour les transferts et d’autres expériences." },
+  ],
+  tourTitle: (title, city, isFreeTour) => `${title.trim()} – ${isFreeTour ? "Free tour" : "Visite"} à ${city.trim()} | ${BRAND}`,
+  tourDescription: (isFreeTour, city, notice) => `${isFreeTour ? "Free tour" : "Visite"} à ${city} avec un guide local. ${notice ?? ""}`,
+  and: "et",
+  featured: "Activités à la une",
+};
+
+const IT: HubCopy = {
+  home: "Home",
+  destinos: "Destinazioni",
+  destinosEyebrow: "Destinazioni",
+  countryEyebrow: "Destinazione",
+  destinosIntro: "Scegli il tuo paese e la tua città: free tour, tour e transfer con guide locali.",
+  destinosEmpty: ["Presto vedrai qui le destinazioni. Nel frattempo, ", "cerca la tua esperienza", "."],
+  destinosDescription: (where) => `Free tour, esperienze e transfer ${where ? `a ${where}` : "in tutto il mondo"}, con guide locali e un consulente di lingua spagnola su WhatsApp.`,
+  countryIntro: (country) => `Città di ${country} con free tour e tour con guide locali.`,
+  countryDescription: (cities, more, country) => `Free tour e tour a ${cities}${more ? " e in altre città" : ""} (${country}), con guide locali.`,
+  countryList: (country) => `Destinazioni: ${country}`,
+  cityCount: (n) => `${n} ${n === 1 ? "città" : "città"}`,
+  countryCityTours: (free, tours) => `${free} free tour · ${tours} tour`,
+  cityList: (city) => `Esperienze a ${city}`,
+  freeToursCityTitle: (city) => `Free tour a ${city.trim()}: decidi tu quanto vale | ${BRAND}`,
+  cityToursTitle: (city) => `Cosa fare a ${city.trim()}: tour ed escursioni | ${BRAND}`,
+  cityDescription: (free, tours, city, country) => `${counts([[free, plural(free, "free tour", "free tour")], [tours, plural(tours, "tour", "tour")]], "e")} a ${city} (${country}), con guide locali. Prenota online o con un consulente su WhatsApp.`,
+  cityFreeIntro: (city, free, tours) => `${counts([[free, `${free} in ${FREE_PUZZLE_LABEL}`], [tours, plural(tours, "tour", "tour")]], "e")} con guide locali a ${city}.`,
+  freeSection: `${FREE_PUZZLE_LABEL} (${PRIMERA_PIEZA_LABEL})`,
+  freeSubtitle: "Prenotare è gratis; alla fine dai alla guida quello che ritieni giusto.",
+  freeHeading: (city) => `${FREE_PUZZLE_LABEL}: free walking tour a ${city.trim()}`,
+  freeLead: `${FREE_PUZZLE_LABEL} è la nostra collezione di free tour: prenota gratis e lascia alla guida la mancia che ritieni giusta. I gruppi numerosi possono avere una tariffa fissa.`,
+  toursSection: "Tour",
+  toursSubtitle: "Tour a pagamento e viaggi di Travel Puzzle.",
+  transfersSection: "Transfer",
+  transfersSubtitle: "Ogni scheda indica chi riscuote il pagamento.",
+  guide: (city) => `Guida di ${city}`,
+  faqTitle: "Domande frequenti",
+  faq: (city, free, tours) => [
+    ...(free ? [{ q: `Che cos’è un free tour a ${city}?`, a: "È una passeggiata con una guida locale in cui prenotare è gratis; alla fine dai alla guida quello che ritieni giusto." }] : []),
+    { q: `Quante esperienze ci sono a ${city}?`, a: `Oggi ci sono ${plural(free, "free tour", "free tour")} e ${plural(tours, "tour", "tour")} a ${city} su Travel Puzzle.` },
+    {
+      q: "Posso cancellare la prenotazione?",
+      a: "I free tour si cancellano gratis in qualsiasi momento; se il tuo gruppo paga una tariffa fissa, la cancellazione con rimborso è possibile fino a 24 h prima. I tour a pagamento si cancellano con rimborso fino a 24 h prima.",
+    },
+    { q: "Mi aiutate con il resto del viaggio?", a: "Sì. Un consulente di Travel Puzzle ti aiuta in spagnolo su WhatsApp con transfer e altre esperienze." },
+  ],
+  tourTitle: (title, city, isFreeTour) => `${title.trim()} – ${isFreeTour ? "Free tour" : "Tour"} a ${city.trim()} | ${BRAND}`,
+  tourDescription: (isFreeTour, city, notice) => `${isFreeTour ? "Free tour" : "Tour"} a ${city} con una guida locale. ${notice ?? ""}`,
+  and: "e",
+  featured: "Attività in evidenza",
+};
+
+const DE: HubCopy = {
+  home: "Startseite",
+  destinos: "Reiseziele",
+  destinosEyebrow: "Reiseziele",
+  countryEyebrow: "Reiseziel",
+  destinosIntro: "Wählen Sie Land und Stadt: Free tours, Touren und Transfers mit lokalen Guides.",
+  destinosEmpty: ["Die Reiseziele erscheinen bald hier. Bis dahin: ", "Finden Sie Ihr Erlebnis", "."],
+  destinosDescription: (where) => `Free tours, Erlebnisse und Transfers ${where ? `in ${where}` : "weltweit"}, mit lokalen Guides und einem spanischsprachigen Berater auf WhatsApp.`,
+  countryIntro: (country) => `Städte in ${country} mit Free tours und Touren mit lokalen Guides.`,
+  countryDescription: (cities, more, country) => `Free tours und Touren in ${cities}${more ? " und weiteren Städten" : ""} (${country}), mit lokalen Guides.`,
+  countryList: (country) => `Reiseziele in ${country}`,
+  cityCount: (n) => `${n} ${n === 1 ? "Stadt" : "Städte"}`,
+  countryCityTours: (free, tours) => `${free} Free tours · ${tours} Touren`,
+  cityList: (city) => `Erlebnisse in ${city}`,
+  freeToursCityTitle: (city) => `Free tours in ${city.trim()}: Sie entscheiden, was es wert ist | ${BRAND}`,
+  cityToursTitle: (city) => `Unternehmungen in ${city.trim()}: Touren und Ausflüge | ${BRAND}`,
+  cityDescription: (free, tours, city, country) => `${counts([[free, plural(free, "Free tour", "Free tours")], [tours, plural(tours, "Tour", "Touren")]], "und")} in ${city} (${country}), mit lokalen Guides. Online buchen oder mit einem Berater auf WhatsApp.`,
+  cityFreeIntro: (city, free, tours) => `${counts([[free, `${free} bei ${FREE_PUZZLE_LABEL}`], [tours, plural(tours, "Tour", "Touren")]], "und")} mit lokalen Guides in ${city}.`,
+  freeSection: `${FREE_PUZZLE_LABEL} (${PRIMERA_PIEZA_LABEL})`,
+  freeSubtitle: "Die Buchung ist kostenlos; am Ende geben Sie dem Guide, was Sie für angemessen halten.",
+  freeHeading: (city) => `${FREE_PUZZLE_LABEL}: Free Walking Tours in ${city.trim()}`,
+  freeLead: `${FREE_PUZZLE_LABEL} ist unsere Sammlung von Free tours: kostenlos buchen und dem Guide das Trinkgeld geben, das Sie für angemessen halten. Für große Gruppen kann ein Festpreis gelten.`,
+  toursSection: "Touren",
+  toursSubtitle: "Kostenpflichtige Touren und Reisen von Travel Puzzle.",
+  transfersSection: "Transfers",
+  transfersSubtitle: "Auf jeder Karte steht, wer die Zahlung einzieht.",
+  guide: (city) => `Reiseführer ${city}`,
+  faqTitle: "Häufige Fragen",
+  faq: (city, free, tours) => [
+    ...(free ? [{ q: `Was ist eine Free tour in ${city}?`, a: "Ein Rundgang mit einem lokalen Guide, bei dem die Buchung kostenlos ist; am Ende geben Sie dem Guide, was Sie für angemessen halten." }] : []),
+    { q: `Wie viele Erlebnisse gibt es in ${city}?`, a: `Heute gibt es ${plural(free, "Free tour", "Free tours")} und ${plural(tours, "Tour", "Touren")} in ${city} bei Travel Puzzle.` },
+    {
+      q: "Kann ich meine Buchung stornieren?",
+      a: "Free tours lassen sich jederzeit kostenlos stornieren; zahlt Ihre Gruppe einen Festpreis, ist die Stornierung mit Erstattung bis 24 h vorher möglich. Kostenpflichtige Touren lassen sich bis 24 h vorher mit Erstattung stornieren.",
+    },
+    { q: "Helfen Sie mir beim Rest der Reise?", a: "Ja. Ein Berater von Travel Puzzle hilft Ihnen auf Spanisch über WhatsApp mit Transfers und weiteren Erlebnissen." },
+  ],
+  tourTitle: (title, city, isFreeTour) => `${title.trim()} – ${isFreeTour ? "Free tour" : "Tour"} in ${city.trim()} | ${BRAND}`,
+  tourDescription: (isFreeTour, city, notice) => `${isFreeTour ? "Free tour" : "Tour"} in ${city} mit einem lokalen Guide. ${notice ?? ""}`,
+  and: "und",
+  featured: "Empfohlene Aktivitäten",
+};
+
+const BY_LANG: Record<string, HubCopy> = { es: ES, en: EN, pt: PT, fr: FR, it: IT, de: DE };
+
+// REQ-665 REQ-11427
+export const hubCopy = (lang: string): HubCopy => BY_LANG[lang] ?? EN;

@@ -73,3 +73,24 @@ describe("translateTripLang force", () => {
     expect(d.ai).toHaveBeenCalled();
   });
 });
+
+describe("REQ-11427: translateTripLang con tope de lotes (cron de traducciones)", () => {
+  it("REQ-11427: con maxLotes solo llama a la IA ese número de veces, guarda lo hecho y deja el resto pendiente", async () => {
+    const muchos = { ...trip, includes: Array.from({ length: 40 }, (_, i) => `Incluye ${i}`) }; // 42 textos → 3 lotes de 15
+    let saved: Translations = {};
+    const d = {
+      load: vi.fn(async () => ({ trip: muchos, translations: saved })),
+      save: vi.fn(async (_i: string, t: Translations) => { saved = t; }),
+      ai: vi.fn(async (m: { content: string }[]) => {
+        const items = JSON.parse(m[1].content) as Record<string, string>;
+        return JSON.stringify(Object.fromEntries(Object.entries(items).map(([k, v]) => [k, `EN:${v}`])));
+      }),
+    };
+    const r = await translateTripLang("t1", "en", d, { maxLotes: 1 });
+    expect(d.ai).toHaveBeenCalledTimes(1);
+    expect(r).toEqual({ ok: false, translated: 15, pending: 27 });
+    expect(Object.keys(saved.en ?? {})).toHaveLength(15);
+    const r2 = await translateTripLang("t1", "en", d, { maxLotes: 5 });
+    expect(r2).toEqual({ ok: true, translated: 27, pending: 0 });
+  });
+});

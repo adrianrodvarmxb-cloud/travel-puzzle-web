@@ -40,7 +40,7 @@ export async function loadCarouselPageCards({ c, p, lang }: { c: HomeCarouselId;
     const tours = items.flatMap((x) => (x.type === "tour" ? [x.tour] : []));
     const paid = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? tours.filter((t) => !t.isFree && t.price > 0) : [];
     const rates = paid.length ? await loadFx().catch(() => null) : null;
-    const labels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.price, currency: t.currency })), rates, lang === "es" ? "es" : "en");
+    const labels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.price, currency: t.currency })), rates, lang); // REQ-11427: textos del precio en el idioma de la página
     const from = tripCopy(lang).from;
     // REQ-668: las páginas siguientes también enlazan la ficha final (sin el 301 de /tours/{id}).
     const fin = withFinalHref(isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined);
