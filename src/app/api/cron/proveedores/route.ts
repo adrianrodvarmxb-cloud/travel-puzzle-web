@@ -6,6 +6,8 @@ import { modoBorradores } from '@/proveedores/lib/borradores'; // REQ-10762
 import { revisionDiaria } from '@/proveedores/diario';
 import { mandarResumen } from '@/proveedores/resumen';
 import { esHoraResumen } from '@/proveedores/lib/resumen';
+import { mandarResumenDiario } from '@/proveedores/resumen-diario';
+import { esHoraResumenDiario } from '@/proveedores/lib/resumen-diario';
 import { tarifaDeps } from '@/proveedores/deps';
 import { aplicarVigentes } from '@/proveedores/tarifa';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
@@ -21,7 +23,7 @@ export async function GET(request: Request) {
     }
     const env = process.env as Record<string, string | undefined>;
     if (!proveedoresEncendido(env)) return NextResponse.json({ success: true, skipped: 'proveedores_off' });
-    const { repo, enviar, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, recordatorios, guardarHilo } = proveedoresDeps(env); // REQ-11296, REQ-11291, REQ-11286
+    const { repo, enviar, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, recordatorios, guardarHilo, consultas } = proveedoresDeps(env); // REQ-11296, REQ-11291, REQ-11286
     const hoy = new Date().toISOString();
     // REQ-10693: sin `borrador` (bandeja apagada) la revisión no manda nada directo: lo reporta como detenido.
     // REQ-11054: cada etapa va aislada; si una lanza, las demás corren igual y el error sale en la respuesta.
@@ -33,7 +35,9 @@ export async function GET(request: Request) {
     const salidas = borradoresEncendido(env) ? await correrEtapa("borradores", () => enviarVencidos({ repo: borradores, enviar, hoy, siteUrl: env.SITE_URL ?? "", avisarPO, log: console.log, modo: modoBorradores(env), anotar: expedientes?.anotar /* REQ-11296 */, guardarHilo /* REQ-11291 */ }, REMITENTE), errores) : null;
     // REQ-1568: lunes 9:00 de México, el resumen semanal (solo con el puente de avisos configurado).
     const resumen = esHoraResumen(hoy) && env.MILA_AVISOS_URL ? await correrEtapa("resumen", () => mandarResumen({ repo, avisar, destinos, hoy }), errores) : null;
+    // REQ-10670 (PO 17-12-2026): todos los días a las 8:00 de México, el resumen diario por WhatsApp a Adri y Claudia.
+    const resumenDiario = esHoraResumenDiario(hoy) && env.MILA_AVISOS_URL ? await correrEtapa("resumen-diario", () => mandarResumenDiario({ repo, borradores, consultas, avisar, destinos, hoy }), errores) : null;
     // REQ-1672: los cambios de tarifa confirmados cuya fecha ya llegó pasan al precio de la página.
     const tarifas = await correrEtapa("tarifas", () => aplicarVigentes(tarifaDeps(env, hoy)), errores);
-    return NextResponse.json({ success: errores.length === 0, ...(reporte ?? {}), salidas, resumen, tarifas, errores });
+    return NextResponse.json({ success: errores.length === 0, ...(reporte ?? {}), salidas, resumen, resumenDiario, tarifas, errores });
 }
