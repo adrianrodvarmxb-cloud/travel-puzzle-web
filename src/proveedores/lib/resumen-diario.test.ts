@@ -10,10 +10,10 @@ const base: DatosResumenDiario = {
 };
 
 describe("REQ-10670: hora del resumen diario", () => {
-  it("REQ-10670: sale a las 8:00 de México de lunes a sábado", () => {
+  it("REQ-10670: sale a las 8:00 de México todos los días", () => {
     expect(esHoraResumenDiario("2026-12-17T14:05:00Z")).toBe(true); // jueves 8:05 CDMX
     expect(esHoraResumenDiario("2026-12-19T14:30:00Z")).toBe(true); // sábado
-    expect(esHoraResumenDiario("2026-12-20T14:05:00Z")).toBe(false); // domingo
+    expect(esHoraResumenDiario("2026-12-20T14:05:00Z")).toBe(true); // domingo (PO 17-12: todos los días)
     expect(esHoraResumenDiario("2026-12-17T15:05:00Z")).toBe(false); // 9:05
   });
 });

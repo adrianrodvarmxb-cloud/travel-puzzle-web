@@ -16,11 +16,11 @@ const MAX_DECISIONES = 5;
 const pesos = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
 const linea = (t: string, n = 110) => { const x = t.replace(/\s+/g, " ").trim(); return x.length > n ? `${x.slice(0, n - 1)}…` : x; };
 
-// REQ-10670: lunes a sábado, 8:00 de México (el cron corre cada hora).
+// REQ-10670: todos los días, 8:00 de México (el cron corre cada hora).
 export function esHoraResumenDiario(iso: string): boolean {
-  const f = new Intl.DateTimeFormat("en-US", { timeZone: "America/Mexico_City", weekday: "short", hour: "2-digit", hourCycle: "h23" });
+  const f = new Intl.DateTimeFormat("en-US", { timeZone: "America/Mexico_City", hour: "2-digit", hourCycle: "h23" });
   const p = Object.fromEntries(f.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
-  return p.weekday !== "Sun" && Number(p.hour) === 8;
+  return Number(p.hour) === 8; // PO 17-12: 8:00 CDMX todos los días
 }
 
 // REQ-10677
