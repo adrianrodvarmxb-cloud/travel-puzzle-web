@@ -2480,14 +2480,14 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11481 | Folios ya para los hallazgos del libro | NUEVO (PO, 17-12-2026; libro —) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | CUMPLIDO |
 | REQ-11482 | Todo acuerdo pasa por Consulta Legal desde la v1 | NUEVO (PO, 17-12-2026; libro H-30) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | NO CUMPLIDO |
 | REQ-11483 | Candado proveedor: 8 pasos con evidencia antes de cada correo | NUEVO (PO, 17-12-2026; libro H-34) | `docs/requisitos.md` | sin prueba unitaria (CÓDIGO) | EN CURSO |
-| REQ-11484 | ALTO TOTAL a proveedores hasta firmar el flujo | NUEVO (PO, 17-12-2026; libro —) | `docs/requisitos.md` | sin prueba unitaria (VALIDACIÓN) | PENDIENTE |
+| REQ-11484 | ALTO TOTAL a proveedores hasta firmar el flujo | NUEVO (PO, 17-12-2026; libro —) | `docs/requisitos.md` | sin prueba unitaria (VALIDACIÓN) | CUMPLIDO |
 | REQ-11485 | Mila envía todo correo a proveedor con firma y copia | NUEVO (PO, 17-12-2026; libro H-20) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | EN CURSO |
 | REQ-11486 | Plugin code-review en cada PR | NUEVO (PO, 17-12-2026; libro H-19a) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11487 | Plugin dishonest-code-audit sobre sync y cobro | NUEVO (PO, 17-12-2026; libro H-19b) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11488 | Plugin spec-security-review con Claude Security | NUEVO (PO, 17-12-2026; libro H-19c) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11489 | Enviar convenio v1 a Inca World y borrador a Turismo Asiático | NUEVO (PO, 17-12-2026; libro H-25) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | NO CUMPLIDO |
-| REQ-11490 | Seguimiento a Multitravel | NUEVO (PO, 17-12-2026; libro H-26) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | BLOQUEADO |
-| REQ-11491 | Correo a Eurowelcome: API de producción + acuerdo | NUEVO (PO, 17-12-2026; libro H-27) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | BLOQUEADO |
+| REQ-11490 | Seguimiento a Multitravel | NUEVO (PO, 17-12-2026; libro H-26) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
+| REQ-11491 | Correo a Eurowelcome: API de producción + acuerdo | NUEVO (PO, 17-12-2026; libro H-27) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11492 | Rotar la contraseña del portal de agentes de Eurowelcome | NUEVO (PO, 17-12-2026; libro H-28) | `docs/requisitos.md` | sin prueba unitaria (TAREA-PO) | PENDIENTE |
 | REQ-11493 | Trenes en Europa y Japón (Omio, 12Go, JR Pass, Rail Europe) | NUEVO (PO, 17-12-2026; libro H-29) | `docs/requisitos.md` | sin prueba unitaria (CÓDIGO) | PENDIENTE |
 | REQ-11494 | Revisar 3 meses de correo de proveedores | NUEVO (PO, 17-12-2026; libro H-32) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
@@ -2496,11 +2496,11 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11497 | Invitaciones de calendario desde comercial@ | NUEVO (PO, 17-12-2026; libro E-07) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11498 | Destino Colombia: ¿Adri toma la llamada? (AUCO) | NUEVO (PO, 17-12-2026; libro E-08) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | PENDIENTE |
 | REQ-11499 | Solo «Desde» y precio en moneda del visitante con 3 % | NUEVO (PO, 17-12-2026; libro E-10) | `docs/requisitos.md` | sin prueba unitaria (CÓDIGO) | EN CURSO |
-| REQ-11500 | Fantástica China: faltó la firma de la p. 9 | NUEVO (PO, 17-12-2026; libro H-02) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | BLOQUEADO |
+| REQ-11500 | Fantástica China: faltó la firma de la p. 9 | NUEVO (PO, 17-12-2026; libro H-02) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11501 | Orden ponderado de proveedores | NUEVO (PO, 17-12-2026; libro H-03) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11502 | Agente de Reservas entrenado con lo firmado | NUEVO (PO, 17-12-2026; libro H-04) | `docs/requisitos.md` | sin prueba unitaria (CÓDIGO) | EN CURSO |
 | REQ-11503 | Fila de revisiones UX/UI → seguridad → SEO → impecable | NUEVO (PO, 17-12-2026; libro H-07) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | EN CURSO |
 | REQ-11504 | Un solo agente pesado a la vez, rígido | NUEVO (PO, 17-12-2026; libro H-10) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | CUMPLIDO |
 | REQ-11505 | Regla de merges | NUEVO (PO, 17-12-2026; libro H-11) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | PENDIENTE |
 | REQ-11506 | Hallazgos del congelamiento van al folio abierto o al issue | NUEVO (PO, 17-12-2026; libro H-13) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | CUMPLIDO |
-| REQ-11507 | Proveedores que esperan respuesta nuestra | NUEVO (PO, 17-12-2026; libro H-17) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | BLOQUEADO |
+| REQ-11507 | Proveedores que esperan respuesta nuestra | NUEVO (PO, 17-12-2026; libro H-17) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
