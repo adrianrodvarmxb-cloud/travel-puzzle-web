@@ -125,11 +125,22 @@ const PRICE_DISCLAIMER = /(tarifas?\s+(?:variables?|din[aá]micas?)|lo\s+confirm
 /** REQ-11463 (auditoría de costos, 17 dic): oraciones que dicen que el precio puede cambiar o que se confirma antes de cobrar. */
 const PRICE_SENTENCE = /(^|(?<=[.!?])\s+)[^.!?]*?(?:ajustar el precio|adjust the price|precio final[^.!?]*antes de cobrar|final price[^.!?]*before charging|disponibilidad[^.!?]*antes de (?:cualquier )?cobr|availability[^.!?]*before (?:any )?charg)[^.!?]*[.!?]?/gi;
 
+/**
+ * REQ-11463 (PO, 17-12-2026, opción C del PR #1352): notas de cómo publicó o convirtió el precio el operador que
+ * avisan que puede cambiar o que se confirma al reservar (Big Bus: «Precio … publicado por el operador … puede cambiar
+ * por promociones o temporada», «Precio publicado en GBP y convertido a USD …; se confirma al reservar»). El precio ya
+ * es final en pesos con la moneda del proveedor: la nota entera se quita.
+ */
+const PRICE_PUBLISHED = /\b(?:precio|price)\b[^.]*\b(?:publicad[oa]|published|convertid[oa]|converted)\b[^.]*(?:puede cambiar|may change|se confirma al reservar|confirmed (?:at|when) booking)/i;
+/** REQ-11463: «tu asesor te comparte …» → «te compartimos …» (sin «asesor», como los referentes). */
+const ADVISOR_SHARES: [RegExp, string][] = [[/\btu asesor te comparte\b/gi, "te compartimos"], [/\byour advisor shares\b/gi, "we share"]];
+
 // REQ-11463
 export function withoutPriceDisclaimerNotes(notes: readonly string[]): string[] {
   if (!MENCIONES_COMO_REFERENTES) return [...notes];
   return notes
-    .filter((n) => !PRICE_DISCLAIMER.test(n))
+    .filter((n) => !PRICE_DISCLAIMER.test(n) && !PRICE_PUBLISHED.test(n))
+    .map((n) => ADVISOR_SHARES.reduce((acc, [re, by]) => acc.replace(re, by), n))
     .map((n) => n.replace(PRICE_SENTENCE, "").replace(/\s{2,}/g, " ").trim())
     .filter((n) => n.length > 0);
 }
