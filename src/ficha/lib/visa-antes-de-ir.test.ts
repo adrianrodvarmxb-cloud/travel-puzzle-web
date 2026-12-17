@@ -29,7 +29,8 @@ describe("REQ-10907: «Visa y requisitos» en el bloque 13", () => {
     expect(f.visa).toEqual(["Mexicanos: sin visa hasta 90 días.", "Pasaporte con 6 meses de vigencia."]);
     expect(checkFicha(f).ok).toBe(true);
     expect(tripToFicha(base({ visaInfo: "Sin visa." } as never)).visa).toEqual(["Sin visa."]);
-    expect(tripToFicha(base({ visaInfo: "" } as never)).visa).toEqual([]);
+    // Petición del PO (16-12-2026): sin texto del gestor ya no queda vacío, sale por país; solo un país sin datos da [].
+    expect(tripToFicha({ ...base({ visaInfo: "" } as never), country: { code: "ZZ", name: "" } }).visa).toEqual([]);
     expect(tripToFicha(base({ visaInfo: "Sin visa." } as never, "  ")).visa).toEqual(["Sin visa."]);
   });
 
@@ -64,5 +65,21 @@ describe("REQ-10907: «Visa y requisitos» en el bloque 13", () => {
     const v = fichaViews({ f, flags: {}, today: "2026-12-11", whatsapp: null, prefill: {}, reviews: { items: [], total: 0 }, transport: [], kiwitaxi: null, others: { paid: [], free: [], includePaid: true } } as never);
     expect(v["antes-de-ir"]?.view?.visa).toEqual(["Sin visa."]);
     expect(v["antes-de-ir"]?.text.visa).toBe("Visa y requisitos");
+  });
+});
+
+describe("REQ-11473: sin texto del gestor, la visa sale por país (todos los viajes)", () => {
+  it("REQ-11473: viaje de agencia sin visa capturada: requisitos de sus países con fuente; con texto del gestor, gana el gestor", () => {
+    const sin = tripToFicha({ ...base({ visaInfo: "" } as never), country: { code: "FR", name: "Francia" }, countries: ["FR", "BE"] });
+    expect((sin.visa ?? []).length).toBeGreaterThan(1);
+    expect((sin.visa ?? []).at(-1)).toMatch(/^Fuente: /);
+    expect(blocksFor(sin, ctx).includes("antes-de-ir")).toBe(true);
+    expect(tripToFicha({ ...base({}, VISA), countries: ["MY"] }).visa).toEqual(["Mexicanos: sin visa hasta 90 días.", "Pasaporte con 6 meses de vigencia."]);
+  });
+
+  it("REQ-11473: sin `countries` usa el país principal", () => {
+    const f = tripToFicha(base({ visaInfo: "" } as never));
+    expect((f.visa ?? [])[0]).toMatch(/Malasia|visa/i);
+    expect(checkFicha(f).ok).toBe(true);
   });
 });

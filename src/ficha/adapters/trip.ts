@@ -19,6 +19,7 @@ import { childRange } from "@/trips/lib/minors"; // REQ-11166
 import { multilineText } from "../lib/meeting-groups";
 import { tripAddons, type TripAddonTexts } from "../lib/trip-addons";
 import { tripSeason } from "../lib/trip-season";
+import { visaPorPaises } from "@/ficha/lib/visa-pais";
 
 export const TRIP_PROVIDER = "propios";
 /** Formatos de taxonomía que viven en la sección Traslados (decisión 1). */
@@ -58,8 +59,16 @@ export interface TripInput {
   durationText?: string | null;
   /** REQ-10907: «Visa y requisitos» ya en el idioma; sin él, el texto en español de la fila. */
   visaInfo?: string | null;
+  /** REQ-11473: todos los países del viaje (ISO); sin texto del gestor, la visa sale por país (pasaporte mexicano). */
+  countries?: string[];
   /** REQ-10598: hoy (AAAA-MM-DD) para la ventana de la temporada; sin él, la fila «Temporada» no sale. */
   today?: string | null;
+}
+
+/** REQ-11473: el texto del gestor gana; sin él, los requisitos por país del viaje (pasaporte mexicano, con fuente). */
+function tripVisa(i: TripInput): string[] {
+  const propio = htmlToLines(i.visaInfo?.trim() ? i.visaInfo : (i.row.visaInfo ?? ""));
+  return propio.length > 0 ? propio : visaPorPaises(i.countries?.length ? i.countries : [i.country.code], i.lang);
 }
 
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => htmlToText(String(x ?? ""))).filter(Boolean) : []);
@@ -148,7 +157,7 @@ export function tripToFicha(i: TripInput): FichaModel {
     options: options.length > 1 ? options : [],
     addons: tripAddons(r.extras, { currency: r.currency, texts: i.texts.extras }), // REQ-11169 (se ven solo con FICHA_ADDONS_ENABLED)
     whatToBring: htmlToLines(r.whatToBring),
-    visa: htmlToLines(i.visaInfo?.trim() ? i.visaInfo : (r.visaInfo ?? "")), // REQ-10907 (el texto del gestor tal cual; VISA_ENABLED no cambia)
+    visa: tripVisa(i), // REQ-10907 + REQ-11473 (el texto del gestor tal cual; sin él, por país; VISA_ENABLED no cambia)
     requirements: htmlToLines(r.accessibility),
     cancellation: cancellation(r.cancellation, i.lang, { tripId: r.id, agencyId: r.agencyId ?? null }), // REQ-10890, REQ-11465
     // REQ-10901: el punto final ya no va como nota suelta: va al bloque 11 («Termina en» o «Regresa al mismo punto»).
