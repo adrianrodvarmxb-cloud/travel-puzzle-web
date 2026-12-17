@@ -64,7 +64,7 @@ env:
 jobs:
   sync:
     if: github.event_name == 'workflow_dispatch' && !inputs.diario
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     # REQ-3536 (INC-015 / carga real): con 60 destinos el plan tarda ~19 min y la copia a R2 (2,756 objetos) ~15; 30 min cortaba la
     # corrida 43466215988 antes de escribir. El job no toca D1 hasta el paso «Escribir en D1», así que un corte largo no deja nada a medias.
     timeout-minutes: 120
@@ -232,14 +232,14 @@ jobs:
       - name: Prueba de humo en producción
         if: ${{ inputs.escribir }}
         # REQ-3539: el runner no trae el navegador; sin esto el humo cae aunque el sitio esté bien.
-        run: npx playwright install --with-deps chromium && npx tsx src/scripts/smoke.ts https://travelpuzzle.com.mx
+        run: npx playwright install $([ "$RUNNER_ENVIRONMENT" = "github-hosted" ] && echo --with-deps) chromium && npx tsx src/scripts/smoke.ts https://travelpuzzle.com.mx
 
   # REQ-10878 · Corrida diaria con escritura (etapa D2). Se queda apagada hasta que el PO cargue la variable de GitHub
   # TANGOL_SYNC_DIARIO_ENABLED = 'true' (Settings → Secrets and variables → Actions → Variables). Regreso: borrar la
   # variable o ponerla en 'false'; los datos se regresan con el bookmark de Time Travel del resumen.
   diario:
     if: (github.event_name == 'schedule' && vars.TANGOL_SYNC_DIARIO_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.diario)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     # REQ-11468 (INC-040): 90 min de espera al deploy + ~110 min que tarda la corrida; tope de GitHub: 360.
     timeout-minutes: 240
     permissions:
@@ -326,7 +326,7 @@ jobs:
           if grep -q '^UPDATE' tmp/tangol-salida/slugs.sql; then npx wrangler d1 execute travel-puzzle --remote --file tmp/tangol-salida/slugs.sql; fi
       # REQ-3539: el runner no trae el navegador.
       - name: Prueba de humo en producción (diario)
-        run: npx playwright install --with-deps chromium && npx tsx src/scripts/smoke.ts https://travelpuzzle.com.mx
+        run: npx playwright install $([ "$RUNNER_ENVIRONMENT" = "github-hosted" ] && echo --with-deps) chromium && npx tsx src/scripts/smoke.ts https://travelpuzzle.com.mx
       # REQ-11055: si cualquier paso del ciclo diario falla, aviso al PO (correo y WhatsApp de Mila) con el enlace a la corrida.
       - name: Aviso al PO si falló
         if: failure()

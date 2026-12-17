@@ -39,7 +39,7 @@ env:
   DB: travel-puzzle
 jobs:
   geo:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -195,7 +195,7 @@ jobs:
           [ "$CAMBIOS" = "$ESPERADAS" ] || { echo "::error::Se escribieron $CAMBIOS filas y el ensayo esperaba $ESPERADAS."; exit 1; }
       - name: Navegador
         if: (inputs.escribir || inputs.escribir_pais) && inputs.restaurar_bookmark == ''
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install $([ "$RUNNER_ENVIRONMENT" = "github-hosted" ] && echo --with-deps) chromium
       - name: Prueba de humo (producción) y páginas de destinos
         if: (inputs.escribir || inputs.escribir_pais) && inputs.restaurar_bookmark == ''
         run: |
