@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { PASOS_CANDADO, revisarCandadoProveedor, separarCandado } from "./candado-proveedor";
+
+const lleno = [
+  "## Candado proveedor",
+  "1. sí — hilo completo leído: 3 hilos, 21 mensajes, último 17-12 r123",
+  "2. sí — expediente inca-world-expediente-2026-11-17.md al día (17-12)",
+  "3. sí — legal/consulta-legal/docs/Inca_World_debida_diligencia.md",
+  "4. no aplica — seguimiento sin versión de acuerdo ni anexo",
+  "5. sí — idioma del hilo: español",
+  "6. sí — De comercial@, firma de Mila, cc adrianrodvar@ y claulet@",
+  "7. sí — responde su correo del 15-12 y nuestros pendientes (póliza)",
+  "8. sí — antes-de-preguntar: nada que preguntar a Adri",
+].join("\n");
+
+describe("REQ-11457 (hallazgo H-34, candado proveedor del PO 17-12): ningún correo a un proveedor sale sin los 8 pasos con evidencia", () => {
+  it("REQ-11457: con los 8 pasos en «sí» (o el 4 en «no aplica» con motivo) no hay faltantes", () => {
+    expect(PASOS_CANDADO).toHaveLength(8);
+    expect(revisarCandadoProveedor(lleno, { llevaAcuerdo: false })).toEqual([]);
+  });
+
+  it("REQ-11457: sin la sección, o con un paso faltante, en «no» o sin evidencia, no sale", () => {
+    expect(revisarCandadoProveedor(null, { llevaAcuerdo: false })).toHaveLength(8);
+    const sin3 = lleno.replace(/^3\..*$/m, "");
+    expect(revisarCandadoProveedor(sin3, { llevaAcuerdo: false }).join(" ")).toMatch(/3/);
+    const no6 = lleno.replace(/^6\..*$/m, "6. no — salió de claulet@");
+    expect(revisarCandadoProveedor(no6, { llevaAcuerdo: false }).join(" ")).toMatch(/6/);
+    const vacio1 = lleno.replace(/^1\..*$/m, "1. sí —");
+    expect(revisarCandadoProveedor(vacio1, { llevaAcuerdo: false }).join(" ")).toMatch(/1/);
+  });
+
+  it("REQ-11457: si el correo lleva una versión de acuerdo o anexo, la Consulta Legal (paso 4) es obligatoria desde la v1", () => {
+    expect(revisarCandadoProveedor(lleno, { llevaAcuerdo: true }).join(" ")).toMatch(/4/);
+    const con4 = lleno.replace(/^4\..*$/m, "4. sí — dictamen con 0 puntos abiertos y Word con control de cambios");
+    expect(revisarCandadoProveedor(con4, { llevaAcuerdo: true })).toEqual([]);
+  });
+
+  it("REQ-11457: «no aplica» solo vale en el paso 4", () => {
+    const na2 = lleno.replace(/^2\..*$/m, "2. no aplica — no hay expediente");
+    expect(revisarCandadoProveedor(na2, { llevaAcuerdo: false }).join(" ")).toMatch(/2/);
+  });
+
+  it("REQ-11457: separa la sección del cuerpo para que nunca se envíe al proveedor", () => {
+    const { cuerpo, candado } = separarCandado(`Hola César,\n\nTexto.\n\n${lleno}\n`);
+    expect(cuerpo).toBe("Hola César,\n\nTexto.");
+    expect(candado).toContain("8. sí");
+    expect(separarCandado("Solo texto").candado).toBeNull();
+  });
+});
