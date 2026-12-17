@@ -37,6 +37,7 @@ function clienteDeps(env: Env, b: ReturnType<typeof base>): DepsAvisoCliente {
     mila: enviarAvisoMila(env), // REQ-11319 (REQ-11415: el mismo envío que las compras con API)
     correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); },
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
+    ...(env.WHATSAPP_NUMBER?.trim() ? { whatsapp: env.WHATSAPP_NUMBER.trim() } : {}), // REQ-11178 REQ-11389
     log: b.log,
     empresa: TERMINOS.split("\n")[0].trim(), siteUrl: site, // REQ-11371: constancia (mismos datos que el «Recibimos tu pago»)
     // REQ-11360
@@ -134,5 +135,6 @@ export function recordatoriosViajeDeps(env: Env): DepsRecordatoriosViaje {
   const b = base(env);
   const site = (env.SITE_URL ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "");
   return { repo: b.repo, ahora: b.ahora, log: b.log, logoUrl: `${site}/brand/logo-tp-oscuro.png`,
+    ...(env.WHATSAPP_NUMBER?.trim() ? { whatsapp: env.WHATSAPP_NUMBER.trim() } : {}), // REQ-11178 REQ-11389
     correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); } };
 }

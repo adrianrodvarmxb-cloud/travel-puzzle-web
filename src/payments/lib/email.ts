@@ -1,5 +1,5 @@
 /** Correos de pago: enlace (REQ-159) y confirmación (REQ-117). Puro. */
-import { esc, kit, renderShell, UI } from "@/notifications/lib/email-layout";
+import { botonMila, esc, kit, renderShell, UI } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
 import { kindLabel, type PaymentKind } from "./checkout";
 import { CONTRATO_PROFECO_PATH, credenciales } from "@/legal/lib/credenciales";
@@ -19,6 +19,8 @@ export interface PayMailInput {
    * viaje). Sale «Servicio operado en destino por: X» en el comprobante; sin él, no se nombra (nunca se inventa).
    */
   operador?: string | null;
+  /** REQ-11178 REQ-11389: WhatsApp del sitio (WHATSAPP_NUMBER) para el botón de Mila en los correos AL CLIENTE; sin él, no sale. */
+  whatsapp?: string | null;
 }
 
 // REQ-11331: las notas de impuestos de la ficha van también en la confirmación al cliente.
@@ -67,6 +69,15 @@ export function formatMXN(centavos: number): string {
   return `MXN $${s}`;
 }
 
+/**
+ * REQ-11178 REQ-11389 (PO, 16-12-2026): botón «Escríbele a Mila por WhatsApp» con el folio, solo en los correos al cliente
+ * (los «Aviso interno» no lo llevan).
+ */
+// REQ-11178 REQ-11389
+function mila(i: PayMailInput, quiero: string) {
+  return botonMila({ whatsapp: i.whatsapp, lang: "es", folio: i.ref, viaje: i.tripTitle, quiero });
+}
+
 function shell(subject: string, preheader: string, logoUrl: string, body: string) {
   return renderShell({ lang: "es", subject, preheader, logoUrl, labels: LABELS, body });
 }
@@ -87,14 +98,16 @@ export function buildPaymentLinkEmail(i: PayMailInput, url: string) {
   const lead = `Hola ${i.firstName}, confirmamos lugar para tu viaje. Puedes pagar con tarjeta en el enlace seguro de Stripe.`;
   const note = "El enlace es válido por 24 horas. Si vence, escríbenos y te mandamos uno nuevo.";
   const s = summary(i);
+  const m = mila(i, "tengo una duda sobre mi pago");
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Tu enlace de pago</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
 ${s.html}${avisosBlock(i).html}
 <p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(note)}</p>
 </td></tr>
-<tr><td style="padding:22px 26px 0">${kit().primary(url, "Pagar con tarjeta")}</td></tr>`;
-  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, "", `Pagar: ${url}`, "", note].join("\n");
+<tr><td style="padding:22px 26px 0">${kit().primary(url, "Pagar con tarjeta")}</td></tr>
+${m.html}`;
+  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, "", `Pagar: ${url}`, "", note, ...(m.text ? ["", m.text] : [])].join("\n");
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 
@@ -104,12 +117,14 @@ export function buildPaidCustomerEmail(i: PayMailInput) {
   const lead = `Gracias, ${i.firstName}. Recibimos tu pago y tu asesor te enviará la confirmación de tu viaje.`;
   const c = constancia(i); // REQ-3523
   const s = summary(i, !c); // REQ-10794: el operador va en la constancia; sin constancia, en el resumen
+  const m = mila(i, "tengo una duda");
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Pago recibido</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
 ${s.html}${avisosBlock(i).html}${c ? c.html : ""}
-</td></tr>`;
-  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, ...(c ? ["", ...c.text] : [])].join("\n");
+</td></tr>
+${m.html}`;
+  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, ...(c ? ["", ...c.text] : []), ...(m.text ? ["", m.text] : [])].join("\n");
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 
@@ -133,13 +148,15 @@ export function buildHeldCustomerEmail(i: PayMailInput) {
     ? `Ya le pedimos tu lugar al operador y te confirmamos antes del ${i.confirmarAntesDe}. Si no hay lugar o el operador no confirma, liberamos la retención sin costo para ti.`
     : "Si no hay lugar o el proveedor no confirma, el dinero se libera en tu tarjeta sin costo para ti. La retención dura hasta 7 días; te escribiremos antes.";
   const s = summary({ ...i, kind: "total" }, true); // REQ-10794
+  const m = mila(i, "quiero saber cómo va mi solicitud");
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Tu tarjeta está retenida</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
 ${s.html}${avisosBlock(i).html}
 <p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(note)}</p>
-</td></tr>`;
-  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, "", note].join("\n");
+</td></tr>
+${m.html}`;
+  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, "", note, ...(m.text ? ["", m.text] : [])].join("\n");
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 
@@ -160,14 +177,16 @@ export function buildReleasedCustomerEmail(i: PayMailInput, alt?: AlternativasCo
   const b = bloqueAlternativas(alt, "es");
   const note = `${sinCobro("es")} ${b.text.length ? "Puedes elegir otra fecha del mismo tour u otra opción en la misma ciudad aquí abajo; si prefieres, escríbenos y te ayudamos." : "Si quieres, escríbenos y te ayudamos a elegir otra fecha u otra opción."}`;
   const s = summary({ ...i, kind: "total" });
+  const m = mila(i, "quiero elegir otra fecha u otra opción");
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Tu tarjeta quedó libre</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
 ${s.html}
 <p style="font-size:13px;color:${UI.N9};margin:12px 0 0">${esc(note)}</p>
 ${b.html}
-</td></tr>`;
-  const text = [subject, "", lead, "", ...s.text, "", note, ...(b.text.length ? ["", ...b.text] : [])].join("\n");
+</td></tr>
+${m.html}`;
+  const text = [subject, "", lead, "", ...s.text, "", note, ...(b.text.length ? ["", ...b.text] : []), ...(m.text ? ["", m.text] : [])].join("\n");
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 

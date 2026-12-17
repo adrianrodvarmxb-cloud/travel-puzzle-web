@@ -49,6 +49,8 @@ export interface TangolCancelOptions {
   sendTeam(m: { subject: string; html: string; text: string }): Promise<unknown>;
   sendCustomer?(m: { to: string; subject: string; html: string; text: string }): Promise<unknown>;
   logoUrl: string;
+  /** REQ-11178 REQ-11389: WhatsApp del sitio para el botón de Mila del correo de cancelación. */
+  whatsapp?: string;
 }
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -108,7 +110,7 @@ export function createTangolCancelDeps(o: TangolCancelOptions): CancelDeps {
           async notifyCustomer({ ref, bookingConfirmation }: { ref: string; bookingConfirmation: string }) {
             const r = cargado.get(ref)?.request;
             if (!r?.email) return;
-            const m = correoCancelacionTangol({ ref, bookingConfirmation, tripTitle: r.tripTitle, date: r.date, firstName: r.firstName, language: r.language, logoUrl: o.logoUrl });
+            const m = correoCancelacionTangol({ ref, bookingConfirmation, tripTitle: r.tripTitle, date: r.date, firstName: r.firstName, language: r.language, logoUrl: o.logoUrl, whatsapp: o.whatsapp /* REQ-11178 */ });
             await o.sendCustomer!({ to: r.email, ...m });
           },
         }
@@ -156,5 +158,6 @@ export async function tangolCancelDepsFromEnv(env: Record<string, string | undef
     sendTeam: sd.sendTeam,
     sendCustomer: sd.sendCustomer,
     logoUrl: sd.logoUrl,
+    ...(sd.whatsapp ? { whatsapp: sd.whatsapp } : {}), // REQ-11178
   });
 }

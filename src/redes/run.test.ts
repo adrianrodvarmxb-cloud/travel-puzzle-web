@@ -32,6 +32,7 @@ describe("redes del día", () => {
       post, siteUrl: SITE, config: redesConfig({ SOCIAL_FACEBOOK_ENABLED: "true" }, secrets), wait: async () => {}, historial: historialLibre,
       fetch: async (u, init) => {
         if (u.includes("fields=access_token")) return res(200, { access_token: "PAGE-TOK", id: "115393804914232" });
+        if (String(init?.body).includes("scrape=true")) return res(200, { image: [{ url: `${SITE}/blog/img/x/portada-1600.jpg` }] });
         if (u.endsWith("/feed")) { usados.push(String(init?.body)); return res(200, { id: "fb1" }); }
         return res(200, {});
       },
@@ -220,5 +221,56 @@ describe("REQ-10520: esperar la publicación antes de publicar en redes", () => 
     const wf = readFileSync(".github/workflows/redes-diario.yml", "utf8");
     const t = Number(wf.match(/timeout-minutes:\s*(\d+)/)?.[1]);
     expect(t).toBeGreaterThanOrEqual(75);
+  });
+});
+
+// INC-038: del 6 al 16 dic de 2026 los posts de Facebook salieron con la tarjeta gris (sin imagen ni título).
+describe("REQ-11466: Facebook nunca publica una tarjeta sin imagen", () => {
+  const fbOnly = () => redesConfig({ SOCIAL_FACEBOOK_ENABLED: "true" }, secrets);
+  const correr = (scrape: (body: string) => ReturnType<typeof res>) => {
+    const posts: { u: string; body: string }[] = [];
+    const p = runRedes({ post, siteUrl: SITE, config: fbOnly(), wait: async () => {}, historial: historialLibre,
+      fetch: async (u, init) => {
+        if (u.includes("fields=access_token")) return res(200, { access_token: "PAGE-TOK", id: "1" });
+        if (init?.method === "HEAD") return res(200, {});
+        const body = String(init?.body ?? "");
+        if (body.includes("scrape=true")) { posts.push({ u, body }); return scrape(body); }
+        posts.push({ u, body });
+        return res(200, u.endsWith("/photos") ? { id: "ph1", post_id: "1_99" } : { id: "1_55" });
+      },
+    });
+    return p.then((r) => ({ r, posts }));
+  };
+
+  it("REQ-11466: antes de publicar pide a Facebook que vuelva a leer el enlace con utm", async () => {
+    const { posts } = await correr(() => res(200, { image: [{ url: `${SITE}/blog/img/x/portada-1600.jpg` }] }));
+    expect(posts[0].u).toBe("https://graph.facebook.com/v23.0/");
+    const f = new URLSearchParams(posts[0].body);
+    expect(f.get("scrape")).toBe("true");
+    expect(f.get("id")).toContain("utm_source=facebook");
+    expect(f.get("access_token")).toBe("PAGE-TOK");
+  });
+
+  it("REQ-11466: si Facebook ve la imagen, publica el enlace en /feed", async () => {
+    const { r, posts } = await correr(() => res(200, { image: [{ url: `${SITE}/blog/img/x/portada-1600.jpg` }] }));
+    expect(posts.map((p) => p.u.split("/").pop())).toEqual(["", "feed"]);
+    expect(r.resultados.find((x) => x.red === "facebook")).toMatchObject({ estado: "publicado", detalle: "post 1_55 (enlace con imagen)" });
+  });
+
+  it("REQ-11466: si Facebook no ve la imagen (caso INC-038), publica como foto con la portada y el enlace en el texto", async () => {
+    const { r, posts } = await correr(() => res(200, { url: "x", title: "travelpuzzle.com.mx" }));
+    const foto = posts.find((p) => p.u.endsWith("/photos"))!;
+    expect(posts.some((p) => p.u.endsWith("/feed"))).toBe(false);
+    const f = new URLSearchParams(foto.body);
+    expect(f.get("url")).toBe(`${SITE}/blog/img/${post.slug}/ig-1.jpg`);
+    expect(f.get("message")).toContain("utm_source=facebook");
+    expect(r.resultados.find((x) => x.red === "facebook")?.detalle).toMatch(/1_99 como foto \(Facebook no vio la imagen/);
+  });
+
+  it("REQ-11466: si el pedido de lectura falla, también sale como foto (no se pierde el día)", async () => {
+    const { r, posts } = await correr(() => res(400, { error: { message: "robots" } }));
+    expect(posts.some((p) => p.u.endsWith("/photos"))).toBe(true);
+    expect(r.resultados.find((x) => x.red === "facebook")).toMatchObject({ estado: "publicado" });
+    expect(r.resultados.find((x) => x.red === "facebook")?.detalle).toMatch(/no se pudo pedir a Facebook/);
   });
 });

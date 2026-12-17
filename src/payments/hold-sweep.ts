@@ -16,6 +16,8 @@ export interface HeldRow {
 
 export interface SweepDeps {
   enabled: boolean; now: Date; siteUrl: string; logoUrl: string;
+  /** REQ-11178 REQ-11389: WhatsApp del sitio (WHATSAPP_NUMBER) para el botón de Mila en los correos al cliente. */
+  whatsapp?: string;
   listHeld(): Promise<HeldRow[]>;
   /** Marca de «aviso del día 5 ya enviado» por pago. */
   wasNoticed(paymentId: string): Promise<boolean>;
@@ -45,7 +47,7 @@ export async function runHoldSweep(d: SweepDeps): Promise<SweepResult> {
   let noticed = 0, expired = 0, failed = 0, protegidas = 0;
   for (const h of await d.listHeld()) {
     const { payment: p, request: r } = h;
-    const info = { ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos: p.amountCentavos, logoUrl: d.logoUrl };
+    const info = { ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos: p.amountCentavos, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */ };
     try {
       // REQ-11344: con la reserva viva con el proveedor, ni se libera ni se cobra: aviso urgente al PO (días 5, 6 y al vencer).
       const viva = d.confirmadaConProveedor ? await d.confirmadaConProveedor(h) : null;

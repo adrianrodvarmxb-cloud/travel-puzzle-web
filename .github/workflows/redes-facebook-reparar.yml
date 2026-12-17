@@ -1,0 +1,52 @@
+# REQ-11466 (INC-038): del 6 al 16 dic de 2026 los posts de Facebook salieron con la tarjeta del enlace sin imagen
+# (robots.txt bloqueaba las URL con utm a facebookexternalhit). Este workflow, a mano, le pide a Facebook que vuelva a
+# leer el enlace de cada post sin imagen desde la fecha (como «Volver a extraer» del Depurador) y revisa la tarjeta.
+# No borra ni repite publicaciones. «seco» solo lista los posts.
+# Facebook guarda su copia de robots.txt hasta ~24 h: el turno programado lo reintenta cada 3 h; sin posts grises, no hace nada.
+name: Reparar imágenes de Facebook
+
+on:
+  schedule:
+    - cron: "15 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: "Fecha desde la que se revisan los posts (AAAA-MM-DD, hora de CDMX)"
+        required: true
+        default: "2026-12-06"
+        type: string
+      seco:
+        description: "Solo listar los posts sin imagen (no pide nada a Facebook)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: redes-facebook-reparar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  reparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Volver a leer los enlaces y revisar la tarjeta
+        env:
+          DESDE: ${{ inputs.desde || '2026-12-06' }}
+          SECO: ${{ inputs.seco || false }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION }}
+        run: |
+          case "$DESDE" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) echo "fecha inválida: $DESDE"; exit 1;; esac
+          if [ "$SECO" = "true" ]; then npx tsx src/scripts/redes-facebook-reparar.ts --desde "$DESDE" --seco
+          else npx tsx src/scripts/redes-facebook-reparar.ts --desde "$DESDE"; fi

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { robotsTxt, llmsTxt, AI_SEARCH_BOTS } from "./robots";
+import { robotsTxt, llmsTxt, AI_SEARCH_BOTS, LINK_PREVIEW_BOTS } from "./robots";
 
 describe("REQ-103: robots.txt para buscadores con IA", () => {
   it("REQ-103: permite OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot y Claude-User", () => {
@@ -49,5 +49,24 @@ describe("REQ-11030: robots.txt como los referentes (Civitatis, GetYourGuide, Vi
   });
   it("REQ-11030: bloquea los parámetros de seguimiento", () => {
     for (const q of ["utm_", "gclid=", "fbclid="]) expect(r).toContain(`Disallow: /*?*${q}`);
+  });
+});
+
+// INC-038: Facebook armaba la tarjeta sin imagen porque los posts llevan utm y robots.txt los bloqueaba (6–16 dic 2026).
+describe("REQ-11467: los lectores de vista previa sí leen enlaces con utm, gclid y fbclid", () => {
+  const r = robotsTxt({ sitemapUrl: "https://t.mx/sitemap-index.xml" });
+  const groups = r.split(/\n\s*\n/);
+  const previa = groups.find((g) => g.includes("User-agent: facebookexternalhit"))!;
+  it("REQ-11467: facebookexternalhit, WhatsApp, LinkedInBot y Twitterbot tienen su propio grupo", () => {
+    for (const bot of ["facebookexternalhit", "Facebot", "WhatsApp", "LinkedInBot", "Twitterbot"]) expect(LINK_PREVIEW_BOTS).toContain(bot);
+    for (const bot of LINK_PREVIEW_BOTS) expect(previa).toContain(`User-agent: ${bot}`);
+  });
+  it("REQ-11467: ese grupo no bloquea los parámetros de seguimiento, pero sí lo técnico y la cuenta", () => {
+    expect(previa).not.toMatch(/utm_|gclid|fbclid/);
+    for (const p of ["/api/", "/admin/", "/mi-cuenta", "/reservar"]) expect(previa).toContain(`Disallow: ${p}`);
+    expect(previa).toContain("Allow: /");
+  });
+  it("REQ-11467: Google y los buscadores de IA siguen sin indexar URL con utm (REQ-11030 intacto)", () => {
+    for (const g of groups.filter((g) => g !== previa && g.startsWith("User-agent"))) expect(g).toContain("Disallow: /*?*utm_");
   });
 });

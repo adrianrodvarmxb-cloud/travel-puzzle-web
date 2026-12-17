@@ -83,6 +83,7 @@ export function linkDeps(): LinkDeps {
     cushionPct: cushion(),
     siteUrl: site,
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
+    ...(e.WHATSAPP_NUMBER?.trim() ? { whatsapp: e.WHATSAPP_NUMBER.trim() } : {}), // REQ-11178 REQ-11389
     newId: () => `pay_${crypto.randomUUID().replace(/-/g, "")}`,
     findRequest,
     getRates: loadFx,
@@ -108,6 +109,7 @@ export function webhookDeps(): WebhookDeps {
     now: new Date(),
     siteUrl: site,
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
+    ...(e.WHATSAPP_NUMBER?.trim() ? { whatsapp: e.WHATSAPP_NUMBER.trim() } : {}), // REQ-11178 REQ-11389
     verify: verifyStripeSignature,
     // REQ-117: actualización condicional = idempotente aunque Stripe repita el aviso.
     async markPaid(id, data) {
@@ -231,6 +233,7 @@ export function settleDeps(): SettleDeps {
     now: new Date(),
     siteUrl: site,
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
+    ...(e.WHATSAPP_NUMBER?.trim() ? { whatsapp: e.WHATSAPP_NUMBER.trim() } : {}), // REQ-11178 REQ-11389
     async findHeld(ref) {
       const row = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, date: true, adults: true, children: true, infants: true, tripId: true } });
       if (!row) return null;
@@ -290,7 +293,7 @@ export function sweepDeps(): SweepDeps {
   const prisma = getPrisma();
   const KIND = "hold_day5";
   return {
-    enabled: base.enabled, now: base.now, siteUrl: base.siteUrl, logoUrl: base.logoUrl,
+    enabled: base.enabled, now: base.now, siteUrl: base.siteUrl, logoUrl: base.logoUrl, ...(base.whatsapp ? { whatsapp: base.whatsapp } : {}), // REQ-11178
     async listHeld() {
       const rows = await prisma.payment.findMany({
         where: { status: "held" }, take: 200, orderBy: { updatedAt: "asc" },

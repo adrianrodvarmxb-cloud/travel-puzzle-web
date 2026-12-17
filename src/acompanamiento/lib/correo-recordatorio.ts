@@ -5,7 +5,7 @@
  * qué llevar, política de cancelación, «¿No encuentras a tu guía?» y la ayuda de Travel Puzzle por WhatsApp.
  * Puro: mismo marco visual que los demás correos.
  */
-import { esc, kit, renderShell, supportCard, whatsappUrl, UI } from "@/notifications/lib/email-layout";
+import { esc, kit, renderShell, supportCard, whatsappUrl, UI, BOTON_MILA, mensajeMila } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceFor } from "@/booking/lib/destination-assistance";
 import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telefonoOperador } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
@@ -55,8 +55,8 @@ const T = {
     policyNone: "El plazo para cancelar depende del tour; escríbenos y te lo confirmamos.",
     lost: "¿No encuentras a tu guía?", lostSteps: (tel: string | null) => ["Revisa el punto de encuentro y la hora en este correo.", ...(tel ? [`Llama al operador: ${tel}.`] : []), "Escríbenos por WhatsApp con tu folio y te ayudamos."],
     calendar: "Agregar a mi calendario",
-    help: "¿Dudas antes del tour?", waSub: "Toca el botón y escríbenos por WhatsApp; ya lleva tu folio.", whatsapp: "Escríbenos por WhatsApp", support: "Ayuda de Travel Puzzle",
-    waText: (r: string) => `Hola Travel Puzzle, tengo la reserva ${r} y tengo una duda.`,
+    help: "¿Dudas antes del tour?", waSub: "Toca el botón y escríbele a Mila por WhatsApp; ya lleva tu folio.", whatsapp: BOTON_MILA.es /* REQ-11178; LEGACY: «Escríbenos por WhatsApp» */, support: "Ayuda de Travel Puzzle",
+    waText: (r: string, viaje?: string | null) => mensajeMila({ lang: "es", folio: r, viaje, quiero: "tengo una duda" }), // REQ-11178
     labels: { myBooking: "Mi reserva", help: "Ayuda", follow: "Síguenos", footer: "Travel Puzzle México · travelpuzzle.com.mx", slogan: "Te armamos tu viaje" },
   },
   en: {
@@ -71,8 +71,8 @@ const T = {
     policyNone: "The cancellation deadline depends on the tour; message us and we will confirm it.",
     lost: "Can't find your guide?", lostSteps: (tel: string | null) => ["Check the meeting point and time in this email.", ...(tel ? [`Call the operator: ${tel}.`] : []), "Message us on WhatsApp with your reference and we will help."],
     calendar: "Add to my calendar",
-    help: "Questions before the tour?", waSub: "Tap the button to message us on WhatsApp; your reference is already included.", whatsapp: "Message us on WhatsApp", support: "Travel Puzzle help",
-    waText: (r: string) => `Hi Travel Puzzle, I have booking ${r} and I have a question.`,
+    help: "Questions before the tour?", waSub: "Tap the button to message Mila on WhatsApp; your reference is already included.", whatsapp: BOTON_MILA.en /* REQ-11178 */, support: "Travel Puzzle help",
+    waText: (r: string, viaje?: string | null) => mensajeMila({ lang: "en", folio: r, viaje, quiero: "I have a question" }), // REQ-11178
     labels: { myBooking: "My booking", help: "Help", follow: "Follow us", footer: "Travel Puzzle México · travelpuzzle.com.mx", slogan: "We build your trip" },
   },
 } as const;
@@ -104,7 +104,7 @@ export function correoRecordatorio(i: RecordatorioInput): { subject: string; htm
   const policy = i.horasCancelacion != null && i.horasCancelacion > 0 ? t.policyHours(i.horasCancelacion) : t.policyNone;
   const pasos = t.lostSteps(tel);
   const cal = i.calendario && /^https:\/\//.test(i.calendario.google) ? i.calendario : null;
-  const waUrl = whatsappUrl(i.whatsapp, t.waText(i.ref));
+  const waUrl = whatsappUrl(i.whatsapp, t.waText(i.ref, i.tourTitle));
   const k = kit();
   const { N9, LINE, SOFT } = UI;
   const caja = (titulo: string, lineas: string[]) =>

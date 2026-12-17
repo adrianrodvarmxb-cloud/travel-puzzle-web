@@ -7,7 +7,7 @@
  * Funciones puras, con el mismo marco visual que la confirmación.
  */
 import { BRAND as B } from "./brand";
-import { esc, kit, renderShell, supportCard, whatsappUrl, UI, MONO, type ContactInfo } from "./email-layout";
+import { esc, kit, renderShell, supportCard, whatsappUrl, UI, MONO, type ContactInfo, BOTON_MILA, mensajeMila } from "./email-layout"; // REQ-11178
 import { describeBooking, calendarLinks, type EmailLang } from "./booking-email";
 import { crossSellText, renderCrossSellHtml, type CrossSellBlock } from "./cross-sell";
 
@@ -121,9 +121,9 @@ const T = {
     ref: "Número de reserva", when: "Cuándo", who: "Quiénes", lang: "Idioma", tour: "Tour",
     calendar: "Actualiza tu calendario",
     help: "¿Dudas? Estamos para ayudarte",
-    whatsapp: "Escríbenos por WhatsApp",
-    waSub: "Toca el botón y escríbenos por WhatsApp; ya lleva tu número de reserva.",
-    waText: (ref: string) => `Hola Travel Puzzle, tengo la reserva ${ref} y tengo una duda.`,
+    whatsapp: BOTON_MILA.es /* REQ-11178; LEGACY: «Escríbenos por WhatsApp» */,
+    waSub: "Toca el botón y escríbele a Mila por WhatsApp; ya lleva tu número de reserva.",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "es", folio: ref, viaje, quiero: "tengo una duda" }), // REQ-11178
     explore: "Explora", support: "Soporte",
     free: "Free tour", see: "Ver tour",
     myBooking: "Mi reserva", helpShort: "Ayuda", follow: "Síguenos", slogan: "Te armamos tu viaje",
@@ -170,9 +170,9 @@ const T = {
     ref: "Booking number", when: "When", who: "Who", lang: "Language", tour: "Tour",
     calendar: "Update your calendar",
     help: "Questions? We're here to help",
-    whatsapp: "Message us on WhatsApp",
-    waSub: "Tap the button to message us on WhatsApp; your booking number is already in it.",
-    waText: (ref: string) => `Hi Travel Puzzle, I have booking ${ref} and a question.`,
+    whatsapp: BOTON_MILA.en /* REQ-11178 */,
+    waSub: "Tap the button to message Mila on WhatsApp; your booking number is already in it.",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "en", folio: ref, viaje, quiero: "I have a question" }), // REQ-11178
     explore: "Explore", support: "Support",
     free: "Free tour", see: "See tour",
     myBooking: "My booking", helpShort: "Help", follow: "Follow us", slogan: "Te armamos tu viaje",
@@ -195,7 +195,7 @@ export function buildStatusEmail(d: StatusEmailData) {
   const { N9, N8, LINE, DIM } = UI;
   const { eyebrow, h2, ghost, primary, passCell, status } = kit();
   const { when, people, tourLang } = describeBooking(d.lang, d);
-  const waUrl = whatsappUrl(d.contact?.whatsapp, t.waText(d.refNumber));
+  const waUrl = whatsappUrl(d.contact?.whatsapp, t.waText(d.refNumber, d.tourTitle));
   const isActive = d.kind === "modified";
   const ctaUrl = isActive ? d.manageUrl : d.tourUrl;
   const cal = isActive && d.manageUrl

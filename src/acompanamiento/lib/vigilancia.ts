@@ -4,7 +4,7 @@
  * cancelada o cambió la fecha, se avisa al PO y al cliente. Puro: decide si hay cambio, arma el aviso al PO y el
  * correo al cliente. Nada de aquí cancela, cobra ni reembolsa: eso lo decide el equipo (REQ-11213).
  */
-import { esc, renderShell, whatsappUrl, UI } from "@/notifications/lib/email-layout";
+import { botonMila, esc, renderShell, UI } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
 import { fechaLarga } from "@/tangol/lib/voucher";
 
@@ -76,7 +76,9 @@ const T = {
       fecha: (n: string, t: string, f: string, nueva: string) => `Hola ${n}: el operador nos informa que ${t} pasó del ${f} al ${nueva}.`,
     },
     next: "Nuestro equipo ya lo está revisando y te escribe para ofrecerte otra fecha u otra opción, o gestionar la devolución según la política de tu reserva.",
+    // LEGACY (antes de REQ-11178): enlace «Escríbenos por WhatsApp» con «Hola Travel Puzzle, recibí el aviso de cambio…».
     wa: "Escríbenos por WhatsApp", waText: (r: string) => `Hola Travel Puzzle, recibí el aviso de cambio de mi reserva ${r}.`,
+    quiero: "recibí el aviso de cambio y quiero ver mis opciones", // REQ-11178
     ref: "Folio", labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Te armamos tu viaje" },
   },
   en: {
@@ -88,6 +90,7 @@ const T = {
     },
     next: "Our team is already reviewing it and will write to you to offer another date or option, or to handle the refund under your booking's policy.",
     wa: "Message us on WhatsApp", waText: (r: string) => `Hi Travel Puzzle, I received the change notice for my booking ${r}.`,
+    quiero: "I received the change notice and I'd like to see my options", // REQ-11178
     ref: "Reference", labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "We build your trip" },
   },
 } as const;
@@ -99,15 +102,16 @@ export function correoCambioCliente(r: ReservaVigilada & { tourTitle: string; fi
   const f = fechaLarga(r.fecha, r.lang);
   const lead = c.tipo === "cancelada" ? t.lead.cancelada(r.firstName, r.tourTitle, f) : t.lead.fecha(r.firstName, r.tourTitle, f, fechaLarga(c.nueva, r.lang));
   const subject = t.subject(r.ref);
-  const waUrl = whatsappUrl(r.whatsapp, t.waText(r.ref));
+  // REQ-11178 REQ-11389: el botón verde de Mila con el folio en lugar del enlace suelto.
+  const mila = botonMila({ whatsapp: r.whatsapp, lang: r.lang, folio: r.ref, viaje: r.tourTitle, quiero: t.quiero });
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">${esc(t.hero[c.tipo])}</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:12px 0 0">${esc(t.next)}</p>
 <p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(t.ref)}: ${esc(r.ref)}</p>
-${waUrl ? `<p style="margin:14px 0 0"><a href="${esc(waUrl)}" style="font-size:14px;font-weight:700;color:${B.lightBlue};text-decoration:none">${esc(t.wa)} →</a></p>` : ""}
-</td></tr>`;
+</td></tr>
+${mila.html}`;
   const html = renderShell({ lang: r.lang, subject, preheader: lead, logoUrl: r.logoUrl, labels: t.labels, body });
-  const text = [subject, "", lead, "", t.next, "", `${t.ref}: ${r.ref}`, ...(waUrl ? ["", `${t.wa}: ${waUrl}`] : [])].join("\n");
+  const text = [subject, "", lead, "", t.next, "", `${t.ref}: ${r.ref}`, ...(mila.text ? ["", mila.text] : [])].join("\n");
   return { subject, html, text };
 }

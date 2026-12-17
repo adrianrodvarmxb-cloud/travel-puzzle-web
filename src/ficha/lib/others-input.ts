@@ -36,8 +36,9 @@ export interface OtherCardsOptions {
 }
 export interface OtherCards { paid: OtherCard[]; free: OtherCard[] }
 
-const COPY = { es: { from: "Desde", free: "Free tour" }, en: { from: "From", free: "Free tour" } }; // REQ-11250
-const copy = (lang: FichaLang) => (lang === "es" ? COPY.es : COPY.en);
+const COPY = { es: { from: "Desde", free: "Free tour" }, en: { from: "From", free: "Free tour" }, pt: { from: "A partir de", free: "Free tour" }, fr: { from: "À partir de", free: "Free tour" }, de: { from: "Ab", free: "Free tour" }, it: { from: "Da", free: "Free tour" } }; // REQ-11250
+// REQ-11427: cada idioma del sitio con su texto (antes pt/fr/de/it caían a inglés).
+const copy = (lang: FichaLang) => COPY[lang] ?? COPY.en;
 
 const num = (v: unknown): number => { const n = typeof v === "string" ? Number(v) : v; return typeof n === "number" && Number.isFinite(n) ? n : 0; };
 const pickTitle = (rows: OtherTourRow["translations"], lang: string): string =>

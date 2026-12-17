@@ -2,7 +2,7 @@
 // rechazada, vencida) el sitio le avisa a Mila (zoefel-mila POST /api/avisos/reserva, REQ-075 de ese repo) para que se lo
 // diga al viajero por WhatsApp. Si Mila no puede (fuera de la ventana de 24 h o falla), va el correo equivalente.
 // Aquí solo se arma el cuerpo (contrato estricto: un campo extra da 400) y el correo; el envío lo hace ../aviso-cliente.ts.
-import { esc, renderShell, UI } from "@/notifications/lib/email-layout";
+import { botonMila, esc, renderShell, UI } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
 import { constanciaContratacion, formatMXN } from "@/payments/lib/email";
 import { armarVoucher, type DatosVoucher } from "./voucher";
@@ -28,6 +28,8 @@ export interface DatosAviso {
   alternativas?: AlternativasCorreo | null;
   /** REQ-10794: operador en destino; en «¡Confirmado!» sin comprobante aparte sale «Servicio operado en destino por: X». No va a Mila. */
   operador?: string | null;
+  /** REQ-11178 REQ-11389: WhatsApp del sitio (WHATSAPP_NUMBER) para el botón de Mila del correo; no va a Mila. Sin él, el del comprobante. */
+  whatsapp?: string | null;
 }
 
 /** El cuerpo exacto que acepta Mila (AvisoReservaEntrante, .strict()). */
@@ -222,6 +224,12 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
     if (c) extra.push(c);
   }
   const subject = `Travel Puzzle / ${e.asunto} · ${a.folio}`;
+  // REQ-11178 REQ-11389 (PO, 16-12-2026): el botón «Escríbele a Mila por WhatsApp» con el folio, en todos los estados.
+  const en = a.idioma === "en";
+  const quiero = a.estado === "recibida" ? (en ? "I'd like to know how my request is going" : "quiero saber cómo va mi solicitud")
+    : a.estado === "confirmada" ? (en ? "I have a question about my trip" : "tengo una duda sobre mi viaje")
+    : (en ? "I'd like another date or option" : "quiero otra fecha u otra opción");
+  const mila = botonMila({ whatsapp: a.whatsapp ?? a.voucher?.whatsapp, lang: a.idioma, folio: a.folio, viaje: a.viaje, quiero });
   const { N9, LINE, SOFT } = UI;
   const tabla = `<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${filas
     .map(([k, v]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:150px">${esc(k)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(v)}</td></tr>`)
@@ -233,8 +241,9 @@ ${tabla}
 ${notas.map((x) => `<p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(x)}</p>`).join("\n")}
 ${extra.map((x) => x.html).join("\n")}
 ${alt.html}
-</td></tr>`;
+</td></tr>
+${mila.html}`;
   const html = renderShell({ lang: a.idioma === "en" ? "en" : "es", subject, preheader: lead, logoUrl, labels: t.labels, body });
-  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...notas, ...extra.flatMap((x) => ["", ...x.text]), ...(alt.text.length ? ["", ...alt.text] : [])].join("\n");
+  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...notas, ...extra.flatMap((x) => ["", ...x.text]), ...(alt.text.length ? ["", ...alt.text] : []), ...(mila.text ? ["", mila.text] : [])].join("\n");
   return { to, subject, html, text };
 }

@@ -1,6 +1,6 @@
 /** Correos de la compra directa de Big Bus (ola 3). Puro. */
 import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
-import { esc, kit, renderShell, supportCard, whatsappUrl, UI } from "@/notifications/lib/email-layout";
+import { esc, kit, renderShell, supportCard, whatsappUrl, UI, BOTON_MILA, botonMila, mensajeMila } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
 import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telefonoOperador } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 import { fechaLarga } from "@/tangol/lib/voucher";
@@ -40,9 +40,9 @@ const TT = {
       "Si necesitas cancelar o cambiar algo, escríbenos por WhatsApp con tu folio o entra a Mis reservas en tu cuenta de Travel Puzzle.",
       "Revisamos con el operador si tu boleto todavía se puede cancelar según su opción (un boleto usado o con la fecha pasada ya no se puede). Si el operador acepta la cancelación dentro de su plazo, te reembolsamos el total de lo que pagaste, en pesos.", // REQ-11403
     ],
-    help: "¿Dudas antes de subir?", waSub: "Toca el botón y escríbenos por WhatsApp; ya lleva tu folio.",
-    waText: (ref: string) => `Hola Travel Puzzle, tengo el boleto de Big Bus ${ref} y tengo una duda.`,
-    whatsapp: "Escríbenos por WhatsApp", support: "Soporte",
+    help: "¿Dudas antes de subir?", waSub: "Toca el botón y escríbele a Mila por WhatsApp; ya lleva tu folio.",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "es", folio: ref, viaje, quiero: "tengo una duda sobre mi boleto de Big Bus" }), // REQ-11178
+    whatsapp: BOTON_MILA.es /* REQ-11178; LEGACY: «Escríbenos por WhatsApp» */, support: "Soporte",
   },
   en: {
     subject: (ref: string) => `Travel Puzzle / Your ticket · ${ref}`,
@@ -55,9 +55,9 @@ const TT = {
       "If you need to cancel or change anything, message us on WhatsApp with your reference or go to My bookings in your Travel Puzzle account.",
       "We check with the operator whether your ticket can still be cancelled under its option (a used ticket or a past date can no longer be cancelled). If the operator accepts the cancellation within its window, we refund everything you paid, in Mexican pesos.", // REQ-11403
     ],
-    help: "Questions before boarding?", waSub: "Tap the button to message us on WhatsApp; your reference is already included.",
-    waText: (ref: string) => `Hi Travel Puzzle, I have Big Bus ticket ${ref} and I have a question.`,
-    whatsapp: "Message us on WhatsApp", support: "Support",
+    help: "Questions before boarding?", waSub: "Tap the button to message Mila on WhatsApp; your reference is already included.",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "en", folio: ref, viaje, quiero: "I have a question about my Big Bus ticket" }), // REQ-11178
+    whatsapp: BOTON_MILA.en /* REQ-11178 */, support: "Support",
   },
 } as const;
 
@@ -99,7 +99,7 @@ export function buildTicketEmail(i: TicketMailInput, d: Delivery) {
       return `<div style="margin-top:16px;padding:14px 16px;border:1px solid ${UI.LINE};border-radius:12px"><div style="font-size:13px;color:${B.muted}">${esc(label)}</div>${qr}<div style="font-size:12px;color:${B.muted};margin-top:4px">Ref. ${esc(ref)}</div>${pdf}</div>`;
     })
     .join("");
-  const waUrl = whatsappUrl(i.whatsapp, t.waText(i.ref));
+  const waUrl = whatsappUrl(i.whatsapp, t.waText(i.ref, i.title));
   const policy = `<div style="margin-top:18px;padding:14px 16px;border:1px solid ${UI.LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${UI.N9}">${esc(t.policyTitle)}</p>${t.policy
     .map((p) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${UI.N9}">${esc(p)}</p>`).join("")}</div>`;
   const body = `<tr><td style="padding:26px">
@@ -142,10 +142,10 @@ export function buildConfirmingCustomerEmail(i: { ref: string; title: string; fi
   const lead = en
     ? `Hi ${i.firstName}, we received your payment for «${i.title}». We are confirming your ticket with the operator and will email it to you as soon as we have it. If anything comes up, we will contact you to sort it out.`
     : `Hola ${i.firstName}: Recibimos tu pago de «${i.title}». Estamos confirmando tu boleto con el operador y te lo mandamos por correo en cuanto lo tengamos. Si surge algo, te escribimos para resolverlo contigo.`;
-  const waUrl = whatsappUrl(i.whatsapp, en ? `Hi Travel Puzzle, I have Big Bus purchase ${i.ref}.` : `Hola Travel Puzzle, tengo la compra de Big Bus ${i.ref}.`);
+  const waUrl = whatsappUrl(i.whatsapp, mensajeMila({ lang: en ? "en" : "es", folio: i.ref, viaje: i.title, quiero: en ? "I have a question about my Big Bus purchase" : "tengo una duda sobre mi compra de Big Bus" })); // REQ-11178
   const k = kit();
   const body = `<tr><td style="padding:26px"><h1 style="margin:0 0 8px;font-size:24px;color:${UI.N9}">${esc(en ? "We are confirming your ticket" : "Estamos confirmando tu boleto")}</h1><p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p><p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(`${en ? "Reference" : "Folio"}: ${i.ref}`)}</p></td></tr>
-${supportCard({ eyebrow: k.eyebrow(en ? "Support" : "Soporte"), title: en ? "Questions?" : "¿Dudas?", subtitle: en ? "Message us on WhatsApp; your reference is already included." : "Escríbenos por WhatsApp; ya lleva tu folio.", waUrl, waLabel: en ? "Message us on WhatsApp" : "Escríbenos por WhatsApp" })}`;
+${supportCard({ eyebrow: k.eyebrow(en ? "Support" : "Soporte"), title: en ? "Questions?" : "¿Dudas?", subtitle: en ? "Message Mila on WhatsApp; your reference is already included." : "Escríbele a Mila por WhatsApp; ya lleva tu folio.", waUrl, waLabel: en ? BOTON_MILA.en : BOTON_MILA.es })}`;
   const text = [subject, "", lead, "", `${en ? "Reference" : "Folio"}: ${i.ref}`, ...(waUrl ? ["", `WhatsApp: ${waUrl}`] : [])].join("\n");
   return { subject, html: renderShell({ lang: en ? "en" : "es", subject, preheader: lead, logoUrl: i.logoUrl, waUrl, labels: { ...LABELS, help: en ? "Help" : "Ayuda" }, body }), text };
 }
@@ -161,9 +161,12 @@ export function buildOctoTeamEmail(subject: string, lines: string[], logoUrl: st
 
 /** Al cliente: recibimos la cancelación. REQ-11403: Big Bus solo cancela dentro de su plazo (`cancellable`): reembolso total en pesos. */
 // REQ-3421, REQ-11403
-export function buildCancelCustomerEmail(i: { ref: string; title: string; firstName: string; logoUrl: string }) {
+// REQ-11178 REQ-11389: con `whatsapp`, el botón «Escríbele a Mila por WhatsApp» con el folio.
+export function buildCancelCustomerEmail(i: { ref: string; title: string; firstName: string; logoUrl: string; whatsapp?: string }) {
   const subject = `Travel Puzzle / Cancelación recibida · ${i.ref}`;
   const lead = `Hola ${i.firstName}, tu cancelación de «${i.title}» quedó registrada con el operador. ${reembolsoTotal("cancelada", "es")}`;
-  const body = `<tr><td style="padding:26px"><h1 style="margin:0 0 8px;font-size:24px;color:${UI.N9}">Cancelación recibida</h1><p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p></td></tr>`;
-  return { subject, html: renderShell({ lang: "es", subject, preheader: lead, logoUrl: i.logoUrl, labels: LABELS, body }), text: [subject, "", lead].join("\n") };
+  const mila = botonMila({ whatsapp: i.whatsapp, lang: "es", folio: i.ref, viaje: i.title, tipo: "compra", quiero: "tengo una duda sobre la cancelación" });
+  const body = `<tr><td style="padding:26px"><h1 style="margin:0 0 8px;font-size:24px;color:${UI.N9}">Cancelación recibida</h1><p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p></td></tr>
+${mila.html}`;
+  return { subject, html: renderShell({ lang: "es", subject, preheader: lead, logoUrl: i.logoUrl, labels: LABELS, body }), text: [subject, "", lead, ...(mila.text ? ["", mila.text] : [])].join("\n") };
 }

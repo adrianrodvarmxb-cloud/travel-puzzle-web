@@ -14,3 +14,25 @@ export const BANNER_CLASSES =
  */
 export const TEXT_CLASSES = "min-w-0 flex-1 line-clamp-2 sm:line-clamp-none";
 export const TEXT_OPEN_CLASSES = "min-w-0 flex-1";
+
+/**
+ * REQ-11469 (opción B de REQ-11017, decisión del PO, 16-12-2026): en el inicio (/ y /en), desde escritorio (lg), la
+ * tarjeta «En pantalla» del hero empieza a 563 px del borde de arriba. El aviso (misma tarjeta de 360 px a la derecha)
+ * se ancla arriba, a 360 px, para terminar antes de ella aunque mida 180 px. El celular y las demás páginas no cambian.
+ * Reversible: `AVISO_ARRIBA_EN_INICIO = false` vuelve a la posición de antes.
+ */
+export const AVISO_ARRIBA_EN_INICIO = true;
+export const AVISO_INICIO_TOP_PX = 360;
+const CLASES_INICIO_ESCRITORIO = "lg:bottom-auto lg:top-[360px]";
+
+// REQ-11469
+export function esRutaInicio(ruta: string | null | undefined): boolean {
+  if (!ruta) return false;
+  const r = ruta.length > 1 ? ruta.replace(/\/+$/, "") : ruta;
+  return r === "/" || r === "/en";
+}
+
+// REQ-11469
+export function clasesAvisoCookies(ruta: string | null | undefined): string {
+  return AVISO_ARRIBA_EN_INICIO && esRutaInicio(ruta) ? `${BANNER_CLASSES} ${CLASES_INICIO_ESCRITORIO}` : BANNER_CLASSES;
+}

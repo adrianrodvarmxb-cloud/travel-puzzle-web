@@ -85,6 +85,30 @@ export function facebookPostRequest(c: { pageId: string; token: string; graph: s
   return { url: graphUrl(c.graph, `${c.pageId}/feed`), method: "POST", form: { message, link, access_token: c.token } };
 }
 
+/**
+ * REQ-11466 (INC-038): antes de publicar el enlace, se le pide a Facebook que lea la página otra vez (como «Volver a
+ * extraer» del Depurador de contenido compartido). Así la tarjeta no sale con lo que Facebook guardó antes.
+ */
+// REQ-11466
+export function facebookScrapeRequest(c: { token: string; graph: string }, link: string): FormRequest {
+  return { url: graphUrl(c.graph, ""), method: "POST", form: { id: link, scrape: "true", access_token: c.token } };
+}
+
+/** REQ-11466: URL de la imagen que Facebook leyó de la página (og:image), o undefined si la tarjeta saldría sin foto. */
+// REQ-11466
+export function imagenDeScrape(data: unknown): string | undefined {
+  const img = (data as { image?: unknown } | null)?.image;
+  const first = Array.isArray(img) ? img[0] : img;
+  const url = typeof first === "string" ? first : (first as { url?: unknown } | null | undefined)?.url;
+  return typeof url === "string" && /^https:\/\//.test(url) ? url : undefined;
+}
+
+/** REQ-11466: si Facebook no ve la imagen del enlace, el post sale como foto (con el enlace en el texto), nunca gris. */
+// REQ-11466
+export function facebookPhotoRequest(c: { pageId: string; token: string; graph: string }, message: string, imageUrl: string): FormRequest {
+  return { url: graphUrl(c.graph, `${c.pageId}/photos`), method: "POST", form: { url: imageUrl, message, published: "true", access_token: c.token } };
+}
+
 type IgCfg = { igUserId: string; token: string; graph: string };
 // REQ-1078
 export function instagramChildRequest(c: IgCfg, imageUrl: string): FormRequest {

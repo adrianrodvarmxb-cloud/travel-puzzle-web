@@ -8,9 +8,13 @@
 import { urlAvisosReserva, type CuerpoAvisoMila } from "@/reservas-proveedor/lib/aviso-cliente";
 import { extrasAvisoMila, type ExtrasAvisoMila } from "./lib/aviso-mila-extras";
 
-/** Interruptor en código (REQ-11415, REQ-11416). Apagado: el sitio no llama a Mila después de la compra. */
+/**
+ * Interruptor en código (REQ-11415, REQ-11416). Apagado: el sitio no llama a Mila después de la compra.
+ * 16-12-2026 (PO en las tarjetas del hilo: «Sí, primero prueba y luego real» y «Sí, junto con los avisos»): encendido. Mila
+ * decide si escribe: con RESERVA_SOLICITUD_AVISOS_ON = "prueba" solo a los números del PO (zoefel-mila #265). Regreso: false.
+ */
 // REQ-11415
-export const AVISOS_MILA_POSTCOMPRA_ON = false;
+export const AVISOS_MILA_POSTCOMPRA_ON = true;
 
 type Env = Record<string, string | undefined>;
 export type EnviarAvisoMila = (cuerpo: CuerpoAvisoMila) => Promise<unknown>;
