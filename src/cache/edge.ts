@@ -41,7 +41,12 @@ export const POLICY = {
   toursList: { ttlSec: 300, staleSec: 3600 },
   tourDetail: { ttlSec: 600, staleSec: 6 * 3600 },
   countries: { ttlSec: 3600, staleSec: 24 * 3600 },
-  metadata: { ttlSec: 600, staleSec: 24 * 3600 },
+  /**
+   * REQ-11412 (reporte de D1 del 16-12-2026, run 49861235053): el total de tours activos (`getToursMetadata`, COUNT de ~9.8 mil
+   * filas) se rearmaba cada 10 min en cada centro de datos: 453 veces al día = 4.5 M filas. 3 h y en KV global; el catálogo
+   * se sincroniza una vez al día. La copia vencida sirve 1 día como antes.
+   */
+  metadata: { ttlSec: 3 * 3600, staleSec: 24 * 3600 },
   /**
    * REQ-11412: el inicio (y sus carruseles) se rearma de D1 cada 30 min, no cada 5: cada rearmado lee ~61 mil filas
    * (candidatas por proveedor) y corría ~960 veces al día (~58 M filas). El catálogo se sincroniza una vez al día.
