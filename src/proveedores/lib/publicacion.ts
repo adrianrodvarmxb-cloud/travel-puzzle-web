@@ -20,7 +20,9 @@ export const CAPACIDADES = ["mostrar", "reservar", "cobrar"] as const;
 /**
  * mostrar: aparece en mapa, /tours, buscador, filtros y Mila.
  * reservar: se le pide la reserva al proveedor y se retiene la tarjeta del cliente (retención sin cargo, REQ-3482).
- * cobrar: cargo en línea al cliente (compra con pago, captura automática al confirmar el proveedor).
+ * cobrar: cargo en línea al cliente (compra con pago, captura automática al confirmar el proveedor). REQ-11474: en proveedores
+ *   sin API, «cobrar» NUNCA es un cobro directo: la tarjeta se retiene al solicitar y solo se captura cuando el proveedor
+ *   confirma la reserva (src/reservas-proveedor/lib/dinero.ts), aunque el convenio esté firmado.
  */
 export type Capacidad = (typeof CAPACIDADES)[number];
 
