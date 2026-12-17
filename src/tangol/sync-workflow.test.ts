@@ -40,7 +40,8 @@ describe("REQ-10878: workflow «Tangol sync de tours»: job a mano con sus canda
     expect(jobDiario).toMatch(/npx tsx src\/scripts\/tangol-sync-diario\.ts/);
     expect(jobDiario).toMatch(/deploy-cloudflare\.yml --status in_progress/);
     expect(jobDiario).toMatch(/npx playwright install --with-deps chromium && npx tsx src\/scripts\/smoke\.ts https:\/\/travelpuzzle\.com\.mx/);
-    expect(jobDiario).toMatch(/timeout-minutes: 120/);
+    // REQ-11468 (INC-040): el tope pasó de 120 a 240 (90 min de espera al deploy + la corrida); su prueba está en sync-espera-deploy.test.ts.
+    expect(jobDiario).toMatch(/timeout-minutes: 240/);
     expect(jobDiario).toMatch(/npx vitest run[\s\S]*npm run build/);
     // El ciclo recibe la pasarela y los canales del aviso (tope y tipo nuevo), nunca la bandera del sitio.
     expect(jobDiario).toMatch(/TANGOL_SYNC_ENABLED: "true"/);

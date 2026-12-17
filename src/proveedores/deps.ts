@@ -2,6 +2,7 @@
 import { MILA_CORREO, MILA_REMITENTE } from "../notifications/lib/remitente-mila"; // REQ-11284
 import { getPrisma } from "@/lib/prisma";
 import { sendEmail } from "@/notifications/resend";
+import { enviarComoMila } from "@/notifications/mila-envio"; // INC-039
 import { createProveedoresRepo, dbDePrisma, guardarHiloProveedor } from "./repository";
 import { encabezadosEnvio } from "./lib/hilo"; // REQ-11291
 import { subirDocumento } from "./cpanel";
@@ -31,7 +32,9 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   const enviar = async (c: Correo) => {
     // REQ-11291: Message-ID propio (antes `<id@resend.dev>`, que no era el real) y References con la cadena del hilo.
     const { messageId, headers } = encabezadosEnvio(c);
-    await sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: MILA_REMITENTE /* REQ-11284: siempre comercial@, aunque el llamador pase otro */, to: c.to[0], subject: c.subject, text: c.text, html: "", cc: c.cc, replyTo: MILA_CORREO, idempotencyKey: c.idempotencyKey, headers });
+    // INC-039 (REQ-11470…11472): firma de Mila, presentación la primera vez y copia a Adri y Claudia (enviarComoMila).
+    await enviarComoMila(c, { db, ahora: new Date().toISOString(), enviar: (f) =>
+      sendEmail({ apiKey: env.RESEND_API_KEY ?? "", fetch }, { from: MILA_REMITENTE /* REQ-11284: siempre comercial@, aunque el llamador pase otro */, to: f.to[0], subject: f.subject, text: f.text, html: "", cc: f.cc, replyTo: MILA_CORREO, idempotencyKey: f.idempotencyKey, headers }) });
     return messageId;
   };
   const subir = (ruta: string, contenido: Uint8Array, tipo: string) =>
@@ -57,7 +60,7 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
     ? async (c: Correo, p: Parameters<typeof dejarBorrador>[1]) => // REQ-11156: lleva `aprobacion`
         dejarBorrador(c, p, { repo: borradores, enviar, hoy: new Date().toISOString(), siteUrl: env.SITE_URL ?? "https://travelpuzzle.com.mx", avisarPO, log: console.log, modo: modoBorradores(env) /* REQ-10762 */ })
     : undefined;
-  // REQ-11251: en modo «whatsapp», cada correo lleva la firma del método de Adri (él o Claudia, según el proveedor).
+  // REQ-11251: en modo «whatsapp», cada correo lleva la firma del método (INC-039: desde el 16-12-2026, siempre la de Mila).
   const firma = modoBorradores(env) === "whatsapp" ? firmaSeguimiento : undefined;
   // REQ-11296: el expediente de cada proveedor en R2 privado (bucket del archivo crudo, prefijo proveedores/expedientes/; ver expediente-r2.ts), solo con
   // PROVEEDORES_MILA_ON. Sin binding queda `undefined` y todo sigue como hoy.
