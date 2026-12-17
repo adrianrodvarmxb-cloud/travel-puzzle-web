@@ -128,7 +128,7 @@ export function mergeBlackouts(blackouts: readonly { from: string; to: string }[
 }
 
 /**
- * Precio para el cliente: la tarifa pública de Tangol (comisionable 20 %). Regla de agencias con
+ * Precio para el cliente: la tarifa pública de Tangol (comisionable según acuerdo). Regla de agencias con
  * comisión: se vende a su precio público; el neto nunca se muestra.
  */
 // REQ-1543
