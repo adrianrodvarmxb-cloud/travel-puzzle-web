@@ -15,3 +15,4 @@ jobs:
           S: ${{ secrets.MILA_AVISOS_SECRET }}
         run: |
           curl -sS "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos?plantillas=1" -H "authorization: Bearer $S"; echo
+          # 2026-12-17T11:30:29Z
