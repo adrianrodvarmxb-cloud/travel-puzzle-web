@@ -42,7 +42,7 @@ export function fromHomeTour(t: HomeTour, o: { lang: string; priceLabel?: PriceP
 export function fromDestinationTour(t: TourCardModel, o: { price: PriceParts | null; city?: string | null; lang?: string }): ExperienceCardModel {
   const lang = o.lang ?? "es";
   // Viajes: priceLabel ya dice «Desde MXN $…» (src/destinations/load.ts).
-  const price = t.kind === "own"
+  const price = t.kind === "own" && !o.price // REQ-11458: con etiqueta calculada, el viaje va igual que los tours
     ? (t.priceLabel ? { text: t.priceLabel, free: false } : null)
     : cardPrice({ free: t.isFreeTour, label: o.price, price: t.price, currency: t.currency }, lang);
   return experienceCard({

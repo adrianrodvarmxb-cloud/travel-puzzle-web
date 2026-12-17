@@ -63,7 +63,7 @@ export default async function CityPage({ params }: Props) {
     // REQ-11116 (Regla A): con ORDEN_NO_FREETOUR_PRIMERO, en esta sección lo no FREETOUR primero (viajes incluidos).
     const tours = cityToursSection(city, isOrdenNoFreetourPrimero(env));
     // REQ-170: tipo de cambio para el «aprox. MXN» de las tarjetas de pago; si falla, solo EUR.
-    const rates = city.paidTours.length ? await loadFx().catch(() => null) : null;
+    const rates = await loadFx().catch(() => null); // REQ-11458: también para viajes de agencia y Tangol (antes solo con tours de pago)
     // T5 (REQ-414, REQ-416): chips de formato e intro sin prometer «guías locales» a lo autoguiado, tras TAXONOMY_LABELS_ENABLED.
     // REQ-665: las etiquetas por formato (T5) solo existen en español; en otro idioma, las plantillas traducidas.
     const labels = taxonomyLabelsEnabled(env) && lang === 'es';
