@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 17 dic 2026, 06:45 UTC (00:45 CDMX): hilo «Acelerar el sitio en móvil». **REQ-1560 (LCP móvil):** la foto principal de la ficha, la galería y los viajes ofrece 750 y 828 de ancho (`HERO_WIDTHS`): el celular de Lighthouse (412 × 1.75) baja ~62 KB en vez de ~92 KB. Misma nitidez en pantalla (el ancho elegido sigue ≥ el que pide el celular). Prueba `npx vitest run src/perf/srcset-components.test.ts`.
+
 Actualizado: 17 dic 2026, 02:50 UTC (16-12, 20:50 CDMX): constructora (Fable). **REQ-11412 (folio abierto; congelamiento):** total de tours activos (`getToursMetadata`, 4.5 M filas/día) a 3 h y países del filtro (GROUP BY, 3 M/día) en una sola copia sin idioma; ambas en KV global. Prueba `src/perf/lecturas-d1-cache.test.ts`.
 
 Actualizado: 16 dic 2026, 21:50 UTC (15:50 CDMX): hilo «Arreglar el sync diario de Tangol». **INC-040 (REQ-11468, frente #1318):** el sync diario se rindió tras 20 min esperando un deploy de 33 min (16-12) y lo mismo el 13-12; no escribió nada. Espera a 90 min y tope del job a 240. `docs/incidentes/INC-040.md`.
