@@ -1198,7 +1198,7 @@ Todo tras `PAID_TOURS_ENABLED=false`. Requiere la migración 0009 (pendiente; se
 ## Resumen del 5 nov 2026
 
 **Publicado hoy (cada uno con deploy y prueba de humo en producción en verde):**
-- **China (Fantástica China):** 44 viajes en vivo; 7 en borrador (6 extensiones y Macao, que no tiene precio). Margen firmado: 14 % en el clásico de 8 días, 25 % en nicho (Gran Lujo, Tíbet, Ruta de la Seda) y 20 % en el resto. Fotos curadas sin repetir entre viajes (PR #95).
+- **China (Fantástica China):** 44 viajes en vivo; 7 en borrador (6 extensiones y Macao, que no tiene precio). Margen firmado por el PO (porcentajes: dato comercial en la bóveda privada del Proyecto, no en el repo). Fotos curadas sin repetir entre viajes (PR #95).
 - **Perú (Inca World):** 6 excursiones de un día más (Humantay, 2 raftings, bungee, slingshot y sandboarding); van 36 publicados de 45 (PR #96).
 - **Header animado y menú** en todo el sitio público. El menú del celular se arma desde la lista de secciones del home e incluye «Viajes armados por expertos» (Perú y China). Un test rompe CI si se agrega una sección sin entrada en el menú (REQ-062, REQ-068, PR #93).
 - **Opciones y precios** de los viajes en USD con los pesos aproximados al lado (REQ-112, PR #98).
