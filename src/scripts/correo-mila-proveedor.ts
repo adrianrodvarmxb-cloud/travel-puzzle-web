@@ -20,7 +20,11 @@ async function main() {
   if (!correo) throw new Error("El archivo no trae asunto, idioma y cuerpo");
   // REQ-11457 (H-34, candado proveedor del PO 17-12): los 8 pasos con evidencia o no sale; la sección no se envía.
   const { cuerpo, candado } = separarCandado(correo.cuerpo);
-  const faltan = revisarCandadoProveedor(candado, { llevaAcuerdo: /^acuerdo:\s*s[ií]\s*$/im.test(readFileSync(archivo, "utf8")) });
+  const crudo = readFileSync(archivo, "utf8");
+  const faltan = revisarCandadoProveedor(candado, {
+    llevaAcuerdo: /^acuerdo:\s*s[ií]\s*$/im.test(crudo),
+    primerCorreo: /^primer:\s*s[ií]\s*$/im.test(crudo), // primer correo de Mila a este proveedor
+  });
   if (faltan.length) throw new Error(`No sale (candado proveedor): ${faltan.join("; ")}`);
   correo.cuerpo = cuerpo;
   const id = `puntual-${basename(archivo, ".md")}`;

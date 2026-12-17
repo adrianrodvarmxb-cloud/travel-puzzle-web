@@ -4,7 +4,7 @@ import { PASOS_CANDADO, revisarCandadoProveedor, separarCandado } from "./candad
 const lleno = [
   "## Candado proveedor",
   "1. sí — hilo completo leído: 3 hilos, 21 mensajes, último 17-12 r123",
-  "2. sí — expediente inca-world-expediente-2026-11-17.md al día (17-12)",
+  "2. sí — expediente inca-world-expediente-2026-11-17.md al día: 21 correos con resumen y Message-ID en expediente y bitácora, adjuntos en la bóveda",
   "3. sí — legal/consulta-legal/docs/Inca_World_debida_diligencia.md",
   "4. no aplica — seguimiento sin versión de acuerdo ni anexo",
   "5. sí — idioma del hilo: español",
@@ -45,5 +45,17 @@ describe("REQ-11457 (hallazgo H-34, candado proveedor del PO 17-12): ningún cor
     expect(cuerpo).toBe("Hola César,\n\nTexto.");
     expect(candado).toContain("8. sí");
     expect(separarCandado("Solo texto").candado).toBeNull();
+  });
+
+  it("REQ-11457: paso 2 exige que cada correo del hilo esté asentado (resumen con Message-ID en expediente y bitácora)", () => {
+    const sinMid = lleno.replace(/^2\..*$/m, "2. sí — expediente inca-world-expediente-2026-11-17.md al día (17-12)");
+    expect(revisarCandadoProveedor(sinMid, { llevaAcuerdo: false }).join(" ")).toMatch(/2\..*Message-ID/);
+  });
+
+  it("REQ-11457: el primer correo a un proveedor no sale sin el documento de exploración inicial de todo su historial (paso 1)", () => {
+    const o = { llevaAcuerdo: false, primerCorreo: true };
+    expect(revisarCandadoProveedor(lleno, o).join(" ")).toMatch(/1\..*exploración/);
+    const conExp = lleno.replace(/^1\..*$/m, "1. sí — exploración inicial en agente-convenios/exploracion/inca-world.md (3 cuentas, 21 correos)");
+    expect(revisarCandadoProveedor(conExp, o)).toEqual([]);
   });
 });

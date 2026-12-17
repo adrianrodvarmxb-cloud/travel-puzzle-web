@@ -5,8 +5,8 @@
 // y su evidencia. Si falta uno, no sale. La sección nunca se envía: separarCandado la quita del cuerpo.
 
 export const PASOS_CANDADO = [
-  "hilo completo leído (cuerpo y adjuntos)",
-  "Archivo de proveedores / expediente al día y cerrado lo que el tablero marca «antes de enviar»",
+  "hilo completo leído (cuerpo y adjuntos; antes del primer correo, exploración inicial de todo el historial en las 3 cuentas)",
+  "Archivo de proveedores: cada correo del hilo asentado desde el primero (resumen con fecha, remitente y Message-ID en expediente y bitácora, adjuntos en la bóveda) y cerrado lo que el tablero marca «antes de enviar»",
   "investigación del proveedor",
   "Consulta Legal desde la v1 (0 puntos abiertos, Word con control de cambios)",
   "idioma del hilo",
@@ -27,7 +27,7 @@ export function separarCandado(texto: string): { cuerpo: string; candado: string
 
 /** Devuelve los pasos que faltan («N. paso: motivo»). Vacío = puede salir. */
 // REQ-11457
-export function revisarCandadoProveedor(candado: string | null, o: { llevaAcuerdo: boolean }): string[] {
+export function revisarCandadoProveedor(candado: string | null, o: { llevaAcuerdo: boolean; primerCorreo?: boolean }): string[] {
   const lineas = (candado ?? "").split("\n");
   return PASOS_CANDADO.flatMap((paso, i) => {
     const n = i + 1;
@@ -41,6 +41,10 @@ export function revisarCandadoProveedor(candado: string | null, o: { llevaAcuerd
     if (evidencia.length < 8) return [`${nombre}: sin evidencia`];
     if (estado === "no") return [`${nombre}: en «no»`];
     if (estado === "no aplica" && (n !== 4 || o.llevaAcuerdo)) return [`${nombre}: «no aplica» no vale aquí`];
+    // PO 17-12 23:10 UTC: cada correo, enviado o recibido, se asienta con su resumen y Message-ID.
+    if (n === 2 && !/message-id|<[^<>\s]+@[^<>\s]+>/i.test(evidencia)) return [`${nombre}: no cita los Message-ID asentados`];
+    // PO 17-12 23:11 UTC: antes del primer correo, exploración inicial de todo el historial.
+    if (n === 1 && o.primerCorreo && !/exploraci[oó]n\S*\.md/i.test(evidencia)) return [`${nombre}: falta el documento de exploración inicial (…/exploracion/<proveedor>.md)`];
     return [];
   });
 }
