@@ -1,5 +1,6 @@
 'use client';
 
+import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import React from 'react';
 import Link from '@/components/i18n/LocalizedLink';
 import { Tour } from '@/types';
@@ -61,8 +62,8 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, highlight, priceLabel 
           </span>
           {priceLabel && tour.price > 0 ? (
             <span className="text-right">
-              <span className="block font-semibold text-[#EAF54F]">{priceLabel.main}</span>
-              {priceLabel.approx && <span className="block text-[11px] text-[#A9B6D6]">{priceLabel.approx}</span>}
+              <span className="block font-semibold text-[#EAF54F]"><MontoVisitante text={priceLabel.main} /></span>
+              {priceLabel.approx && <span className="block text-[11px] text-[#A9B6D6]"><LineaVisitante text={priceLabel.approx} main={priceLabel.main} /></span>}
             </span>
           ) : (
             <span className="font-semibold text-[#EAF54F]">{tour.price > 0 ? `${tour.currency} ${tour.price}` : free}</span>

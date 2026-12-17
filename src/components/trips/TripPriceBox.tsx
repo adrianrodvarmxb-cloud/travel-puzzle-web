@@ -1,3 +1,4 @@
+import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import type { TripCopy } from '@/trips/lib/copy';
 import type { TripCard } from '@/trips/public-load';
 
@@ -9,8 +10,8 @@ export function TripPriceBox({ price, c, whatsappUrl, policy }: { price: TripCar
             {price && (
                 <>
                     <p className="font-data text-[11px] uppercase tracking-[0.2em] text-[#A9B6D6]">{c.from}</p>
-                    <p className="font-display text-3xl font-bold text-white">{price.main}</p>
-                    {price.original && <p className="text-sm text-[#C9D6F5]">{price.original} · {c.perPerson}</p>}
+                    <p className="font-display text-3xl font-bold text-white"><MontoVisitante text={price.main} /></p>
+                    {price.original && <p className="text-sm text-[#C9D6F5]"><LineaVisitante text={price.original} main={price.main} /> · {c.perPerson}</p>}
                     {!price.original && <p className="text-sm text-[#C9D6F5]">{c.perPerson}</p>}
                     {price.rateNote && <p className="mt-1 text-xs text-[#7F8DB0]">{price.rateNote}</p>}
                 </>

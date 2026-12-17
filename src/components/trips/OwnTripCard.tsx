@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import Link from '@/components/i18n/LocalizedLink';
 import type { TripCopy } from '@/trips/lib/copy';
 import type { TripCard } from '@/trips/public-load';
@@ -20,7 +21,7 @@ export function OwnTripCard({ trip, c, lang, marked = false }: { trip: TripCard;
                 <h3 className="font-display line-clamp-2 text-xl font-semibold leading-snug">{trip.title}</h3>
                 {trip.summary && <p className="line-clamp-2 text-sm text-[#C9D6F5]">{trip.summary}</p>}
                 {trip.price && (
-                    <p className="mt-auto border-t border-white/10 pt-3 text-sm text-[#A9B6D6]">{c.from} <strong className="text-lg text-white">{trip.price.main}</strong>{trip.price.original ? <span className="text-xs"> · {trip.price.original}</span> : null}</p>
+                    <p className="mt-auto border-t border-white/10 pt-3 text-sm text-[#A9B6D6]">{c.from} <strong className="text-lg text-white"><MontoVisitante text={trip.price.main} /></strong>{trip.price.original ? <span className="text-xs"> · <LineaVisitante text={trip.price.original} main={trip.price.main} /></span> : null}</p>
                 )}
             </div>
         </Link>

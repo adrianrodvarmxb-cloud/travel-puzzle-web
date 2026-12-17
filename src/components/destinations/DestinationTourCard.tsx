@@ -1,3 +1,4 @@
+import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import { publicRating } from "@/ficha/lib/rating-visibility"; // REQ-10652
 import Link from '@/components/i18n/LocalizedLink';
 import type { TourCardModel } from '@/destinations/lib/catalog';
@@ -56,8 +57,8 @@ export function DestinationTourCard({ tour, rates = null, guideCopy = false }: {
                         {rating ? <><span className="text-[#F5B301]">★</span> <b>{rating}</b> <span className="text-[#A9B6D6]">· {shown.reviews.toLocaleString('es-MX')}</span></> : tour.duration ? `${tour.duration} h` : ''}
                     </span>
                     <span className="text-right">
-                        <span className="block font-semibold text-[#EAF54F]">{p.main}</span>
-                        {p.approx && <span className="block text-[11px] text-[#A9B6D6]">{p.approx}</span>}
+                        <span className="block font-semibold text-[#EAF54F]"><MontoVisitante text={p.main} /></span>
+                        {p.approx && <span className="block text-[11px] text-[#A9B6D6]"><LineaVisitante text={p.approx} main={p.main} /></span>}
                     </span>
                 </div>
             </div>
