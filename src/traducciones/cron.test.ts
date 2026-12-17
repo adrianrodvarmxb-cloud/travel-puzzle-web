@@ -1,0 +1,138 @@
+// REQ-11427 (traducciones a 6 idiomas) y REQ-11033 (Tangol). Folio propio del cron el 21-12-2026.
+// npx vitest run src/traducciones/cron.test.ts
+import { describe, expect, it, vi } from "vitest";
+import { fingerprint, type Translations } from "@/trips/lib/translation";
+import { correrTraducciones, type CronTraduccionesDeps } from "./cron";
+import { huellaTour } from "./lib/tangol";
+
+const trip = {
+  titleEs: "Clase de cocina", summaryEs: "Cocina mole", descriptionEs: "", importantInfo: "", whatToBring: "", accessibility: "",
+  visaInfo: "", priceNote: "", videoCaption: "", endPoint: "", highlights: [], includes: [], excludes: [],
+  itinerary: [], options: [], extras: [], meetingPoints: [],
+};
+const source = { title: "Clase de cocina", summary: "Cocina mole" };
+
+/** IA falsa: antepone el idioma del prompt a cada valor. */
+const iaEco = vi.fn(async (m: { content: string }[]) => {
+  const items = JSON.parse(m[1].content) as Record<string, string>;
+  const lang = /into ([A-Za-z ]+)\./.exec(m[0].content)?.[1] ?? "?";
+  return JSON.stringify(Object.fromEntries(Object.entries(items).map(([k, v]) => [k, `${lang}:${v}`])));
+});
+
+function viajes(store: Record<string, Translations>, over: Partial<CronTraduccionesDeps["viajes"]> = {}): CronTraduccionesDeps["viajes"] {
+  return {
+    contar: async () => Object.keys(store).length,
+    pagina: async () => Object.entries(store).map(([id, translations]) => ({ id, source, translations })),
+    load: async (id) => (store[id] ? { trip, translations: store[id] } : null),
+    save: async (id, t) => { store[id] = t; },
+    ...over,
+  };
+}
+
+const esTour = { title: "Cata de vinos", brief: "<b>Bodega</b> alta", description: "<p>Recorrido.</p>", url: "/destinos/ar/cafayate" };
+function tours(filas: { tourId: string; otras: { language: string; srcHash: string | null }[] }[], guardadas: unknown[], over: Partial<CronTraduccionesDeps["tours"]> = {}): CronTraduccionesDeps["tours"] {
+  const leidos = () => filas.map((f) => ({ tourId: f.tourId, es: esTour, otras: f.otras }));
+  return {
+    columnaHuella: async () => true,
+    faltantes: async () => leidos().filter((f) => f.otras.length < 5),
+    contar: async () => filas.length,
+    pagina: async () => leidos(),
+    guardar: async (g) => { guardadas.push(g); },
+    ...over,
+  };
+}
+
+function deps(over: Partial<CronTraduccionesDeps>): CronTraduccionesDeps {
+  let t = 0;
+  return {
+    now: new Date("2026-12-17T10:01:00Z"),
+    modo: { viajes: true, tours: true },
+    reloj: () => (t += 10),
+    ai: iaEco,
+    viajes: viajes({}),
+    tours: tours([], []),
+    ...over,
+  };
+}
+
+describe("REQ-11427: corrida del cron de traducciones", () => {
+  it("REQ-11427: apagado no lee nada ni llama a la IA", async () => {
+    const ai = vi.fn();
+    const contar = vi.fn();
+    const r = await correrTraducciones(deps({ modo: { viajes: false, tours: false }, ai, viajes: viajes({}, { contar }) }));
+    expect(r.skipped).toBe(true);
+    expect(ai).not.toHaveBeenCalled();
+    expect(contar).not.toHaveBeenCalled();
+  });
+
+  it("REQ-11427: traduce los viajes pendientes con tope de 3 llamadas a la IA por corrida y respeta lo manual", async () => {
+    const manual = { text: "Cooking class (a mano)", src: "vieja", manual: true };
+    const store: Record<string, Translations> = { a: { en: { title: manual } }, b: {} };
+    const ai = vi.fn(iaEco);
+    const r = await correrTraducciones(deps({ modo: { viajes: true, tours: false }, ai, viajes: viajes(store) }));
+    expect(ai).toHaveBeenCalledTimes(3);
+    expect(r.llamadas).toBe(3);
+    expect(store.a.en?.title).toEqual(manual); // nunca se pisa lo editado a mano
+    expect(store.a.en?.summary).toEqual({ text: "English:Cocina mole", src: fingerprint("Cocina mole"), manual: false });
+    expect(store.a.pt?.title.text).toBe("Brazilian Portuguese:Clase de cocina");
+    expect(r.viajes.map((v) => `${v.id}:${v.lang}`)).toEqual(["a:en", "a:pt", "a:de"]);
+    expect(r.ok).toBe(true);
+  });
+
+  it("REQ-11427: si falla un viaje, sigue con el siguiente y lo reporta", async () => {
+    const store: Record<string, Translations> = { a: {}, b: {} };
+    const r = await correrTraducciones(deps({
+      modo: { viajes: true, tours: false },
+      viajes: viajes(store, { load: async (id) => { if (id === "a") throw new Error("D1 ocupada"); return { trip, translations: store[id] }; } }),
+    }));
+    expect(r.errores[0]).toMatch(/a en: D1 ocupada/);
+    expect(r.viajes.map((v) => v.id)).toEqual(["b", "b", "b"]);
+    expect(r.ok).toBe(false);
+  });
+
+  it("REQ-11427: deja de pedir a la IA al vencer el plazo de la corrida", async () => {
+    let t = 0;
+    const ai = vi.fn(iaEco);
+    const r = await correrTraducciones(deps({ modo: { viajes: true, tours: false }, ai, reloj: () => (t += 60_000), viajes: viajes({ a: {} }) }));
+    expect(ai.mock.calls.length).toBeLessThan(3);
+    expect(r.llamadas).toBe(ai.mock.calls.length);
+  });
+});
+
+describe("REQ-11033: tours de Tangol en el mismo cron", () => {
+  it("REQ-11033: crea la fila del idioma con la huella del español y la url de la fila 'es'; nunca escribe 'es'", async () => {
+    const guardadas: { tourId: string; language: string; srcHash: string; url: string; fila: unknown }[] = [];
+    const r = await correrTraducciones(deps({ modo: { viajes: false, tours: true }, tours: tours([{ tourId: "t1", otras: [] }], guardadas as unknown[]) }));
+    expect(guardadas.map((g) => g.language)).toEqual(["en", "pt", "de"]);
+    expect(guardadas[0]).toEqual({ tourId: "t1", language: "en", srcHash: huellaTour(esTour), url: "/destinos/ar/cafayate", fila: { title: "English:Cata de vinos", brief: "English:Bodega alta", description: "English:<p>Recorrido.</p>" } });
+    expect(r.tours).toHaveLength(3);
+  });
+
+  it("REQ-11033: sin la migración 0049 se salta Tangol y sigue con los viajes", async () => {
+    const guardar = vi.fn();
+    const store: Record<string, Translations> = { a: {} };
+    const r = await correrTraducciones(deps({ now: new Date("2026-12-17T10:04:00Z"), viajes: viajes(store), tours: tours([{ tourId: "t1", otras: [] }], [], { columnaHuella: async () => false, guardar }) }));
+    expect(guardar).not.toHaveBeenCalled();
+    expect(r.saltos).toContain("tours: falta la migración 0049 (srcHash)");
+    expect(r.viajes.length).toBeGreaterThan(0);
+  });
+
+  it("REQ-11033: sin faltantes revisa la página del reloj y solo retraduce lo viejo; la fila sin huella no se toca", async () => {
+    const h = huellaTour(esTour);
+    const guardadas: { language: string }[] = [];
+    const faltantes = vi.fn(async () => []);
+    const otras = [{ language: "en", srcHash: "vieja" }, { language: "pt", srcHash: h }, { language: "de", srcHash: null }, { language: "fr", srcHash: h }, { language: "it", srcHash: h }];
+    await correrTraducciones(deps({ modo: { viajes: false, tours: true }, tours: tours([{ tourId: "t1", otras }], guardadas, { faltantes }) }));
+    expect(faltantes).toHaveBeenCalled();
+    expect(guardadas.map((g) => g.language)).toEqual(["en"]);
+  });
+
+  it("REQ-11033: si la IA no devuelve todas las piezas, no guarda y pasa al siguiente tour", async () => {
+    const guardadas: { tourId: string }[] = [];
+    let n = 0;
+    const ai = vi.fn(async (m: { content: string }[]) => (++n === 1 ? "{}" : iaEco(m)));
+    const r = await correrTraducciones(deps({ modo: { viajes: false, tours: true }, ai, tours: tours([{ tourId: "t1", otras: [] }, { tourId: "t2", otras: [] }], guardadas) }));
+    expect(r.errores[0]).toMatch(/t1 en: traducción incompleta/);
+    expect(guardadas.map((g) => g.tourId)).toEqual(["t2", "t2"]);
+  });
+});

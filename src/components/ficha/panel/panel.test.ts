@@ -70,8 +70,8 @@ describe("Panel de reserva de la ficha única (componentes)", () => {
     const sinMonto = r(createElement(TipGuideNote, { view: { ...guia, amount: null } }));
     expect(sinMonto).not.toContain("Sugerido en este destino");
   });
-  it("REQ-10855: «Agregar a mi viaje» con la referencia y «Por cotizar» sin monto", () => {
-    const out = r(createElement(AddToTripButton, { view: build(fichaEjemplo(), off).addToTrip }));
+  it("REQ-10855 REQ-11458: «Agregar a mi viaje» con la referencia y «Por cotizar» sin monto cuando no hay precio", () => {
+    const out = r(createElement(AddToTripButton, { view: build({ ...fichaEjemplo(), price: null }, off).addToTrip }));
     expect(out).toContain('data-agregar="por-cotizar"');
     expect(out).toContain('data-ref="ejemplo-1"');
     expect(out).toContain("Agregar a mi viaje");

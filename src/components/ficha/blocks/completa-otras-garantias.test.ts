@@ -54,7 +54,7 @@ describe("Bloques 19, 20 y 21 de la ficha única", () => {
   });
 
   it("REQ-10804: §L literal y ningún «100 %» que no sea «de lo pagado a Travel Puzzle»", () => {
-    expect(GUARANTEE_L.tourConCosto).toBe("Precio final a la vista en la moneda del operador, con su equivalente aproximado en pesos. Cancelación gratuita hasta 24/48 h antes según lo indicado en la ficha. Si el operador cancela la actividad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.");
+    expect(GUARANTEE_L.tourConCosto).toBe("Precio final en pesos a la vista, sin cargos ocultos: es el mismo monto que se cobra, con su equivalente en la moneda del operador. Cancelación gratuita hasta 24/48 h antes según lo indicado en la ficha. Si el operador cancela la actividad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.");
     expect(GUARANTEE_L.boletos).toBe("Tu boleto llega por correo electrónico con código de acceso. Si el operador no puede emitirlo por falta de disponibilidad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.");
     // REQ-10991 (pedido-garantias-sin-adhesion, PO 1-12-2026): el contrato de adhesión 6635-2023 aplica solo a lo que opera
     // Travel Puzzle (hoy nada); cada experiencia se rige por los términos de su proveedor. Texto aprobado por el PO tal cual.

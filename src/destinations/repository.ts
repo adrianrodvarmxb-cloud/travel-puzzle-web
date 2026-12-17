@@ -125,6 +125,7 @@ export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknow
           agencyId: (r.agencyId as string | null) ?? null, agency: (r.agencyName as string | null) ?? null,
           durationDays: r.durationDays === null || r.durationDays === undefined ? null : Number(r.durationDays), summary: (r.summaryEs as string | null) ?? null,
           priceFrom: r.priceFrom === null || r.priceFrom === undefined ? null : Number(r.priceFrom),
+          currency: String(r.currency ?? "MXN"), // REQ-11458: pesos finales + moneda del proveedor en la tarjeta
           titleEn: (r.titleEn as string | null) ?? null, // REQ-662
         };
       });

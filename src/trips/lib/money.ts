@@ -111,5 +111,5 @@ export function optionPrice(amount: number, currency: Cur, rates: FxRates | null
  */
 export function estimadoFormulario(amount: number, currency: Cur, rates: FxRates | null, lang: string, o: { cardHold: boolean; asesorNote: string }) {
   const pd = priceDisplay(amount, currency, rates, lang);
-  return { main: pd?.main ?? "", note: [pd?.rateNote, o.cardHold ? null : o.asesorNote].filter(Boolean).join(" · ") };
+  return { main: pd?.main ?? "", note: [pd?.original /* REQ-11458: moneda del proveedor */, pd?.rateNote, o.cardHold ? null : o.asesorNote].filter(Boolean).join(" · ") };
 }

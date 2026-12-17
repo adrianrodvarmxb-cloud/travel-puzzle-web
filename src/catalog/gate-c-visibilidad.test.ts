@@ -49,6 +49,7 @@ describe("gate C: con TANGOL_ENABLED apagada no sale nada de Tangol", () => {
       "src/tangol/lib/option-sql.ts",                        // REQ-10944: sentencias del sync (resuelven el id del tour por proveedor y número para escribir TourOption)
       "src/search/lib/fts-query.ts", "src/search/lib/fts-stem.ts", // construyen el índice FTS (debe tener todo; el filtro va al servir)
       "src/departures/repository.ts",                        // trabajo interno de salidas (no es una vista pública)
+      "src/traducciones/lib/tangol.ts",                      // REQ-11033 / REQ-11427: cron de traducciones; escribe filas de idioma de tours de Tangol (trabajo interno, no es vista pública)
       "src/proveedores/lib/cruce-ids.ts",                    // REQ-11185: auditoría interna de ids de proveedor (ve todo a propósito; no es vista pública)
       "src/notifications/lib/", "src/booking/",              // correos y fichas de una reserva ya hecha
       "src/agente/gestion-deps.ts", "src/agente/cliente-extra.ts", // REQ-11350, REQ-11354: política y título del tour de una reserva ya hecha, solo para su titular verificado

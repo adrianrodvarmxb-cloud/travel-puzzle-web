@@ -51,7 +51,8 @@ export function otherPriceText(price: number, currency: string | null, rates: Fx
   if (price <= 0) return c.free;
   const cur = (currency ?? "").trim().toUpperCase();
   const label = tourPriceLabel(price, cur, rates, lang, { providerId }); // REQ-11211
-  if (label) return `${c.from} ${label.main}`;
+  // REQ-11458 (auditoría de costos 17 dic): también los pesos; FREETOUR (cobra en EUR) con sus pesos aproximados (D4).
+  if (label) return label.approx ? `${c.from} ${label.main} · ${label.approx}` : `${c.from} ${label.main}`;
   const n = Number.isInteger(price) ? String(price) : price.toFixed(2);
   return `${c.from} ${cur ? `${cur} ${n}` : n}`;
 }

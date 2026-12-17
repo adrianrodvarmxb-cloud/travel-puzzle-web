@@ -45,11 +45,12 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
     expect(view(ficha({ booking: { mode: "calendar", chargedBy: "travelpuzzle", leadHours: null } }), off).payment!.text).toBe(advisorConfirmation("es"));
   });
 
-  it("REQ-10855: «Agregar a mi viaje» en toda ficha; sin cobro en línea va «por cotizar» sin monto (decisión 23)", () => {
+  it("REQ-10855 REQ-11458: «Agregar a mi viaje» en toda ficha; sin precio va «por cotizar»; con precio fijo, con precio aunque no se cobre en línea", () => {
     const req = view(ficha(), off).addToTrip!;
-    expect(req.quote).toBe(true);
+    expect(req.quote).toBe(false); // REQ-11458 (PO, 17 dic 2026, opción 1)
     expect(req.label).toBe("Agregar a mi viaje");
-    expect(req.note).toBe("Por cotizar");
+    expect(req.note).toBeNull();
+    expect(view(ficha({ price: null }), off).addToTrip!.note).toBe("Por cotizar");
     expect(req.ref).toBe("ejemplo-1");
     const paid = view(ficha({ booking: { mode: "purchase", chargedBy: "travelpuzzle", leadHours: null } }), on).addToTrip!;
     expect(paid.quote).toBe(false);
@@ -69,7 +70,7 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
     expect(v.addToTrip!.note).toBeNull();
     const apagado = view(ficha({ provider: "tangol", booking: { mode: "request", chargedBy: "travelpuzzle", leadHours: 24 } }), { ...on, onlineRequest: false });
     expect(apagado.payment!.text).toBe(advisorConfirmation("es"));
-    expect(apagado.addToTrip!.note).toBe("Por cotizar");
+    expect(apagado.addToTrip!.note).toBeNull(); // REQ-11458: con precio fijo, nunca «Por cotizar»
   });
 
   it("REQ-10856: acceso a Mila en el panel (decisión 43); en FREETOUR el asesor por WhatsApp, nunca Mila (decisión 42)", () => {

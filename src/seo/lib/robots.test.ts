@@ -35,6 +35,21 @@ describe("REQ-103: llms.txt", () => {
   it("REQ-103: no copia ni nombra a FREETOUR", () => {
     expect(llmsTxt({ siteUrl: "https://t.mx", destinations })).not.toMatch(/freetour/i);
   });
+  // REQ-11218 (hallazgo de la revisión SEO del 17-12-2026, frente #1122): con costo primero también en llms.txt.
+  it("REQ-11218: la presentación y las secciones nombran primero lo con costo y los free tours al final", () => {
+    const l = llmsTxt({ siteUrl: "https://t.mx", destinations });
+    const intro = l.split("\n").find((x) => x.startsWith("> "))!;
+    expect(intro.indexOf("tours")).toBeLessThan(intro.indexOf("free tours"));
+    expect(intro.indexOf("traslados")).toBeLessThan(intro.indexOf("free tours"));
+    const sec = l.slice(l.indexOf("## Secciones"));
+    expect(sec.indexOf("[Destinos]")).toBeLessThan(sec.indexOf("[La Primera Pieza]"));
+    expect(sec.indexOf("(https://t.mx/tours)")).toBeLessThan(sec.indexOf("[La Primera Pieza]"));
+    expect(sec.slice(sec.indexOf("[Destinos]")).split("\n")[0]).toMatch(/tours, traslados y free tours/);
+  });
+  // REQ-11250: la explicación definida del free tour se conserva.
+  it("REQ-11250: La Primera Pieza conserva la explicación definida del free tour", () => {
+    expect(llmsTxt({ siteUrl: "https://t.mx", destinations })).toContain("reservar es gratis y al final");
+  });
 });
 
 describe("REQ-11030: robots.txt como los referentes (Civitatis, GetYourGuide, Viator)", () => {
