@@ -4,7 +4,7 @@
  * frente se asigna el 21-12-2026 (congelamiento de folios hasta el 20-12).
  */
 import { describe, expect, it } from "vitest";
-import { tourPriceLabel } from "./price-label";
+import { priceLabelsFor, tourPriceLabel } from "./price-label";
 import { priceStopLabel } from "./price-filter";
 import { durationStopLabel, filtersCopy } from "./filters-copy";
 import { operatedBy } from "./favorite";
@@ -47,6 +47,10 @@ describe("REQ-11427: precio de la tarjeta y del filtro en cada idioma", () => {
     expect(tourPriceLabel(102, "USD", FX, "it", { providerId: "tangol" })!.approx).toBe("Equivale a $102 USD");
     expect(tourPriceLabel(102, "USD", FX, "en", { providerId: "tangol" })!.approx).toBe("Equivalent to $102 USD");
     expect(tourPriceLabel(102, "USD", FX, "es", { providerId: "tangol" })!.approx).toBe("Equivale a $102 USD");
+  });
+
+  it("REQ-11427: las etiquetas de las tarjetas de /tours y del inicio salen con el idioma de la página", () => {
+    expect(priceLabelsFor([{ id: "a", price: 102, currency: "USD", providerId: "tangol" }], FX, "de").a.approx).toBe("Entspricht $102 USD");
   });
 
   it("REQ-11427: sin tipo de cambio, la nota «pagadero en pesos» va en el idioma", () => {
