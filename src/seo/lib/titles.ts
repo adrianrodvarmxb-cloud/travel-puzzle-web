@@ -54,10 +54,24 @@ export function findDuplicateTitles(pages: { url: string; title: string }[]): { 
 }
 
 // REQ-11032: la description genérica («Tour en X con un guía local.») suma duración y precio, para todo proveedor.
-export function fichaDescription(base: string, f: { duration: string | null; price: string | null }, lang: string): string {
+// REQ-11032: tope del criterio («≤ 155»).
+export const FICHA_DESCRIPTION_MAX = 155;
+
+// REQ-11032 (hallazgo SEO 17-12-2026): «un punto destacado» propio del producto va primero, para que la description no
+// sea la misma en miles de fichas.
+export function fichaDescription(base: string, f: { duration: string | null; price: string | null; highlight?: string | null }, lang: string): string {
   const es = lang === "es";
-  const parts = [base.trim(), f.duration ? `${es ? "Duración" : "Duration"}: ${f.duration}.` : "", f.price ? `${f.price}.` : ""];
-  return clip(parts.filter(Boolean).join(" "));
+  const parts = [f.highlight?.trim() ?? "", base.trim(), f.duration ? `${es ? "Duración" : "Duration"}: ${f.duration}.` : "", f.price ? `${f.price}.` : ""];
+  return clip(parts.filter(Boolean).join(" "), FICHA_DESCRIPTION_MAX - 1); // REQ-11032: ≤ 155 con el «…»
+}
+
+// REQ-11032: primera oración de un resumen ya permitido (briefText), en ≤ 100 caracteres y sin cortar palabras. Puro.
+export function fichaHighlight(text: string | null | undefined, max = 100): string | null {
+  const t = (text ?? "").replace(/\s+/g, " ").trim();
+  if (!t) return null;
+  const end = t.search(/[.!?](\s|$)/);
+  const first = end >= 0 ? t.slice(0, end + 1) : t;
+  return first.length <= max ? first : clip(first, max - 1);
 }
 
 // REQ-11141: el title de ficha no pasa de 60; se pierde primero la marca y luego se recorta en palabra completa

@@ -1,0 +1,61 @@
+/**
+ * REQ-11032 (folio abierto; hallazgo de la revisión SEO del 17-12-2026, frente #1122): la description de la ficha suma
+ * «un punto destacado» propio del producto, además de duración y precio, para que miles de fichas no compartan la misma
+ * frase. El precio sale con el mismo formato que se ve en la ficha («MXN $1,810»).
+ */
+import { describe, expect, it } from "vitest";
+import { destinationTree, findCity } from "@/destinations/lib/catalog";
+import { fx, tour } from "@/destinations/fixtures/destinos";
+import { tourPage } from "@/destinations/lib/page-model";
+import { fichaDescription, fichaHighlight } from "./titles";
+
+const site = "https://travelpuzzle.com.mx";
+const now = new Date("2026-11-05T12:00:00Z");
+
+function meta(providerId: string, over: Record<string, unknown>, detail: Record<string, unknown>) {
+  const row = tour(10, 1, { title: "Centro Histórico a pie", provider: "Guía Ana", duration: "2:30", ...over });
+  const { country, city } = findCity(destinationTree({ ...fx, tours: [row], trips: [], now }), "mx", "ciudad-de-mexico")!;
+  const card = [...city.freeTours, ...city.paidTours][0];
+  return tourPage({ country, city, tour: { ...card, providerId }, siteUrl: site, lang: "es", detail: { providerId, ...detail } }).meta;
+}
+
+describe("REQ-11032: punto destacado en la description de la ficha", () => {
+  it("REQ-11032: fichaHighlight toma la primera oración del resumen, sin cortar palabras", () => {
+    expect(fichaHighlight("Recorre los murales de Diego Rivera en el Palacio Nacional. Después, comida típica.")).toBe("Recorre los murales de Diego Rivera en el Palacio Nacional.");
+    expect(fichaHighlight("   ")).toBeNull();
+    expect(fichaHighlight(null)).toBeNull();
+    expect(fichaHighlight("a".repeat(200))!.length).toBeLessThanOrEqual(100);
+  });
+
+  it("REQ-11032: el destacado va primero y se conservan duración y precio", () => {
+    expect(fichaDescription("Tour en Cusco con un guía local.", { duration: "3 h", price: "Desde MXN $1,810", highlight: "Camina por el Valle Sagrado." }, "es"))
+      .toBe("Camina por el Valle Sagrado. Tour en Cusco con un guía local. Duración: 3 h. Desde MXN $1,810.");
+  });
+
+  it("REQ-11032: una ficha con resumen propio lo lleva en su description", () => {
+    const m = meta("tangol", { price: 1810, currency: "MXN" }, { brief: "Visita las pirámides del Sol y la Luna con entrada incluida. Regreso al hotel." });
+    expect(m.description.startsWith("Visita las pirámides del Sol y la Luna con entrada incluida.")).toBe(true);
+  });
+
+  it("REQ-11032: el precio sale con el formato que se ve en la ficha (miles con coma y símbolo)", () => {
+    const m = meta("tangol", { price: 1810, currency: "MXN" }, { brief: null });
+    expect(m.description).toContain("Desde MXN $1,810.");
+    expect(m.description).not.toContain("MXN 1810");
+  });
+
+  it("REQ-11032: FREETOUR no copia su resumen (su descripción no se enriquece, REQ-10816); usa el punto de encuentro", () => {
+    const m = meta("freetour", { price: 0, currency: "EUR" }, { brief: "Texto del proveedor que no se copia.", meetingPoint: { title: "Plaza de la Constitución" } });
+    expect(m.description).not.toContain("Texto del proveedor");
+    expect(m.description).toContain("Punto de encuentro: Plaza de la Constitución.");
+  });
+
+  it("REQ-11032: la description no pasa de 155 caracteres", () => {
+    const m = meta("tangol", { price: 1810, currency: "MXN" }, { brief: `${"Recorrido largo por barrios y mercados ".repeat(2)}.` });
+    expect(m.description.length).toBeLessThanOrEqual(155);
+  });
+
+  it("REQ-11032: sin resumen ni punto de encuentro, la description es la de antes", () => {
+    const m = meta("tangol", { price: 0, currency: "MXN" }, {});
+    expect(m.description.startsWith("Tour en Ciudad de México") || m.description.startsWith("Free tour en Ciudad de México")).toBe(true);
+  });
+});
