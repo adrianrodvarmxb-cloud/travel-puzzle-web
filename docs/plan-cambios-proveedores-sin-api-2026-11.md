@@ -47,7 +47,7 @@ Alternativas anotadas (no elegidas):
   "alcance": { "fuera": ["tangol", "freetour", "eurowelcome", "big-bus-tours", "extime-travel", "bemyguest", "hotelbeds"],
                "dentro": ["exotic-escapes", "jordan-experience", "multitravel", "mondial-trails", "canadian-receptive-tours", "inca-world-peru", "fantastica-china", "destino-colombia", "turismo-asiatico", "oku-japan", "kyoto-tours-en-espanol", "eurorutas"] },
   "cambios": [
-    { "id": "2026-11-26-exotic-01", "proveedor": "exotic-escapes", "tipo": "precio", "producto": "Triángulo de Oro",
+    { "id": "2026-11-26-exotic-01", "proveedor": "exotic-escapes", "tipo": "precio", "producto": "Triángulo de Oro (ejemplo ficticio)",
       "neto": { "monto": 1080, "moneda": "USD", "montoVerificado": 1080 }, "desde": "2027-04-01",
       "fuente": { "mensajeId": "<…@exotic>", "fecha": "2026-11-25", "adjunto": "Tarifario 2027.pdf", "pagina": 3 } },
     { "id": "2026-11-26-fchina-02", "proveedor": "fantastica-china", "tipo": "descripcion", "producto": "Beijing clásico R1",

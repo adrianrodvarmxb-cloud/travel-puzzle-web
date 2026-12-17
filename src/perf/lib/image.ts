@@ -70,6 +70,13 @@ export function rotatorSlidesToMount(total: number, shown: number): number[] {
  * REQ-1563: `srcset` con un candidato por ancho (descriptor `w`), para que el navegador baje solo el
  * tamaño que necesita. Sin bandera o con una imagen no transformable devuelve undefined (queda `src`).
  */
+/**
+ * REQ-1560: anchos de la foto principal (ficha, galería y viajes). 750 y 828 cubren el celular (412 px × 1.75 = 721;
+ * 390 × 2 = 780) sin brincar a 960: misma nitidez en pantalla y ~30 % menos bytes (92 → 62 KB en AVIF, 17-12-2026).
+ */
+// REQ-1560
+export const HERO_WIDTHS = [640, 750, 828, 960, 1200];
+
 export function transformedSrcSet(src: string, widths: number[], enabled: boolean = IMAGE_TRANSFORMS_ENABLED, tangol: boolean = TANGOL_IMAGE_TRANSFORMS_ENABLED): string | undefined {
   if (!enabled) return undefined;
   const parts = widths.map((w) => ({ w, url: transformedSrc(src, w, true, tangol) }));

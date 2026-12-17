@@ -5,7 +5,7 @@ Petición del PO (11 nov 2026): implementar la API de Tangol con los protocolos 
 ## Condiciones de Tangol (correo de Hernán Garriga)
 - Token: `POST /Tour/Autenticacion` con `{email, clave}`; la clave es el código de cliente de Travel Puzzle.
 - Flujo: `GetTourCountries` → `GetTourDestinations` → `GetTourListByDestination`; precios con `GetTourRates`.
-- Tarifas de la API comisionables al 20 % cuando Travel Puzzle cobra; pago a Tangol quincenal por transferencia a su cuenta en EE. UU.
+- Tarifas de la API comisionables cuando Travel Puzzle cobra; pago a Tangol quincenal por transferencia. Porcentaje y datos de pago: dato comercial en la bóveda privada del Proyecto, no en el repo.
 - Reservas: `MakeBooking`, `CancelBooking`, `GetBookingDetails`, con `ModoTest` para probar sin reservas reales.
 
 ## Olas

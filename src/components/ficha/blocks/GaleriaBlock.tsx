@@ -1,4 +1,4 @@
-import { imgLoading, transformedSrc, transformedSrcSet } from '@/perf/lib/image';
+import { imgLoading, transformedSrc, transformedSrcSet, HERO_WIDTHS } from '@/perf/lib/image';
 import type { GalleryCell, GalleryLayout } from '@/ficha/lib/gallery';
 
 /** REQ-10896: clases literales por celda (Tailwind no compone nombres en tiempo de ejecución). */
@@ -21,7 +21,7 @@ export function GaleriaBlock({ layout, title }: { layout: GalleryLayout; title: 
         // eslint-disable-next-line @next/next/no-img-element
         <img
             src={transformedSrc(main.url, 1200)}
-            srcSet={transformedSrcSet(main.url, [640, 960, 1200])}
+            srcSet={transformedSrcSet(main.url, HERO_WIDTHS /* REQ-1560 */)}
             sizes={layout.kind === 'single' ? '100vw' : '(max-width: 768px) 100vw, 50vw'}
             alt={main.alt ?? title}
             {...imgLoading(true)}

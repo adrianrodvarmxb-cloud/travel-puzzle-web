@@ -3,7 +3,7 @@ import type { OctoPricing, OctoProduct } from "./schemas";
 /**
  * Precios de Big Bus por OCTO. Regla de Ventrata (certificación de revendedores) y de la cuenta de socio de Big Bus
  * (Rositsa, 16 sep y 9 oct 2026): al cliente se le cobra el `retail`; el operador nos factura el `net`.
- * La diferencia es la comisión de Travel Puzzle (20 %). El `net` nunca sale al cliente.
+ * La diferencia es la comisión de Travel Puzzle (según acuerdo). El `net` nunca sale al cliente.
  */
 
 /** Unidades menores → importe (4900 con precisión 2 = 49.00). */
