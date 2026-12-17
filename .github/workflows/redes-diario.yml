@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   redes:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     # REQ-10520: las redes esperan hasta 60 min a que el artículo y las láminas respondan 200.
     timeout-minutes: 80
     steps:

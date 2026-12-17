@@ -40,7 +40,8 @@ describe("REQ-453: copy de «Excursiones de un día»", () => {
   it("REQ-453: título y subtítulo en es y en, sin nombrar al proveedor", () => {
     expect([homeCopy("es").dayHeadline, homeCopy("es").daySub]).toEqual(["Excursiones de un día.", "Sales de la ciudad y vuelves el mismo día."]);
     expect([homeCopy("en").dayHeadline, homeCopy("en").daySub]).toEqual(["Day trips.", "Leave the city and be back the same day."]);
-    expect(homeCopy("fr").dayEyebrow).toBe("DAY TRIPS");
+    expect(homeCopy("fr").dayEyebrow).toBe("EXCURSIONS D'UNE JOURNÉE"); // REQ-11427 (antes caía al inglés)
+    expect(homeCopy("xx").dayEyebrow).toBe("DAY TRIPS");
   });
 });
 

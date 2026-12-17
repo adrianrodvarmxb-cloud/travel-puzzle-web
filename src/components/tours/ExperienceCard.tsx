@@ -5,6 +5,9 @@ import Link from '@/components/i18n/LocalizedLink';
 import type { ExperienceCardModel } from '@/tours/lib/experience-card';
 import { imgLoading, transformedSrc, transformedSrcSet } from '@/perf/lib/image';
 
+/** REQ-1560: anchos de las fotos de los carruseles del inicio en celular (tope 480 px). */
+export const CARRUSEL_MOVIL_WIDTHS = [320, 480];
+
 /**
  * REQ-583: es un <a href> real con título, ciudad · duración, precio y operador en texto (se lee sin JS).
  * REQ-520…527: la única tarjeta de experiencia del sitio (/tours, inicio, /destinos, La Primera Pieza, viajes de agencias).
@@ -49,6 +52,13 @@ export function ExperienceCard({ card, look = 'standard', featured = false, prio
         >
             <div className={`relative overflow-hidden bg-[#1B2A5E] ${featured ? 'aspect-[4/5] md:aspect-[8/5]' : l.photo}`}>
                 {card.image ? (
+                    look === 'showcase' ? (
+                        // REQ-1560 (PO, 17-12-2026, opción «Fotos de carruseles más ligeras»): en celular los carruseles del inicio bajan como máximo 480 px.
+                        <picture>
+                            <source media="(max-width: 640px)" srcSet={transformedSrcSet(card.image, CARRUSEL_MOVIL_WIDTHS)} sizes="80vw" />
+                            <img src={transformedSrc(card.image, 640)} srcSet={transformedSrcSet(card.image, [320, 480, 640])} sizes="(max-width: 1024px) 46vw, 320px" alt={card.title} width={640} height={480} {...imgLoading(priority)} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        </picture>
+                    ) :
                     <img src={transformedSrc(card.image, 640)} srcSet={transformedSrcSet(card.image, [320, 480, 640])} sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 320px" alt={card.title} width={640} height={480} {...imgLoading(priority)} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 ) : (
                     <span className="flex h-full items-center justify-center text-4xl opacity-50" aria-hidden>🌍</span>
