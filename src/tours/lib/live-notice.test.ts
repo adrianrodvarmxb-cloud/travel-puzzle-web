@@ -14,7 +14,7 @@ describe("REQ-095/096: insignia y aviso con el evento consultado en vivo", () =>
   it("REQ-096: tarifa fija desde 10 adultos: el umbral sale del evento, EUR con MXN aprox. y 24 h", () => {
     const r = liveEventInfo({ detail: ev({ "1": 0, "9": 0, "10": 50 }), isFreeTour: true, rates, lang: "es" });
     expect(r.badge).not.toBeNull();
-    expect(r.notice[1]).toBe("Desde 10 adultos aplica tarifa fija de 50 EUR (aprox. MXN $1,000).");
+    expect(r.notice[1]).toBe("Desde 10 adultos aplica tarifa fija de 50 EUR (MXN $1,000).");
     expect(r.notice[2]).toBe("Cancelación con reembolso hasta 24 h antes.");
   });
 

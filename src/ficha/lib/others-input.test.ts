@@ -65,7 +65,7 @@ describe("REQ-10893: «Desde» en la moneda del visitante en las tarjetas de otr
     const on = otherCardsFrom(filas, { lang: "es", excludeId: "x", rates, localCurrency: true });
     expect(on.paid.map((c) => [c.priceText, c.localUrl])).toEqual([
       ["Desde MXN $927 · Equivale a $45 USD", "/api/precio-local?amount=45&currency=USD&per=person&lang=es&cobro=stripe"], // REQ-11211
-      ["Desde EUR €38 · aprox. MXN $836", "/api/precio-local?amount=38&currency=EUR&per=person&lang=es"],
+      ["Desde EUR €38 · MXN $836", "/api/precio-local?amount=38&currency=EUR&per=person&lang=es"],
     ]);
     expect(on.free[0].localUrl).toBeNull();
     const off = otherCardsFrom(filas, { lang: "es", excludeId: "x", rates });
@@ -79,7 +79,7 @@ describe("REQ-10893: «Desde» en la moneda del visitante en las tarjetas de otr
 describe("REQ-11458 (auditoría de costos 17 dic): «Otras experiencias» siempre con pesos", () => {
   it("REQ-11458: un tour que cobra FREETOUR en EUR lleva sus pesos aproximados junto al EUR", async () => {
     const { otherPriceText } = await import("./others-input");
-    expect(otherPriceText(75, "EUR", { USD: 19.97, EUR: 21.37, date: "2026-12-17" }, "es", "freetour")).toMatch(/^Desde EUR €75 · aprox\. MXN \$[\d,]+$/);
+    expect(otherPriceText(75, "EUR", { USD: 19.97, EUR: 21.37, date: "2026-12-17" }, "es", "freetour")).toMatch(/^Desde EUR €75 · MXN \$[\d,]+$/);
     expect(otherPriceText(75, "EUR", null, "es", "freetour")).toBe("Desde EUR €75");
   });
 });

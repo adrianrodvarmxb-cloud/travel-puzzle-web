@@ -101,8 +101,8 @@ const APPROX: Record<string, string> = { es: "aprox.", en: "approx.", pt: "aprox
 export function optionPrice(amount: number, currency: Cur, rates: FxRates | null, lang = "es"): string {
   const original = formatMoney(amount, currency, lang);
   if (currency === "MXN") return original;
-  const mxn = toMXN(amount, currency, rates);
-  return mxn === null ? original : `${original} (${APPROX[lang] ?? APPROX.en} ${formatMoney(mxn, "MXN", lang)})`;
+  const mxn = finalMXN(amount, currency, rates); // REQ-11458: con el 3 %
+  return mxn === null ? original : `${original} (${formatMoney(mxn, "MXN", lang)})` /* REQ-11458: sin «aprox.» */;
 }
 
 /**

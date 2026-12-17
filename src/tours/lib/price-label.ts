@@ -56,7 +56,8 @@ export function tourPriceLabel(price: number, currency: string, rates: FxRates |
     return fin === null ? { amount: price, main: formatMoney(price, currency, fmt), approx: null, note: PAY_DAY[L] } : { amount: price, main: formatMoney(fin, "MXN", fmt), approx: MOSTRAR_MONEDA_PROVEEDOR ? providerCurrencyText(formatMoney(price, currency, fmt), L) /* REQ-11427: «Entspricht», «Équivaut à»… */ : null, note: "" }; // PO 16 dic: + moneda del proveedor
   }
   const mxn = toMXN(price, currency, rates);
-  const approx = mxn === null ? null : `${t.approx} ${formatMoney(mxn, "MXN", fmt)}`;
+  // REQ-11458 (Adri, 17-12): sin «aprox.»; los euros primero y los pesos abajo, con la nota de comisiones del banco (D4).
+  const approx = mxn === null ? null : formatMoney(mxn, "MXN", fmt);
   const note = currency === "EUR" ? t.note(approx !== null) : (approx ? t.approxOnly : "");
   return { amount: price, main: formatMoney(price, currency, fmt), approx, note };
 }

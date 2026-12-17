@@ -3,7 +3,7 @@
  * con MXN aproximado como las tarjetas («Desde MXN $X · EUR €Y»). Puro y determinista (INC-001): sin Intl ni toLocale*.
  */
 import { formatCount } from "@/home/lib/format";
-import type { FxRates } from "@/trips/lib/money";
+import { FX_CUSHION_PCT_DEFAULT, type FxRates } from "@/trips/lib/money";
 
 export const PRICE_FILTER_CURRENCY = "EUR";
 
@@ -24,6 +24,5 @@ export function priceStopLabel(eur: number, plus: boolean, mxnPerEur: number | n
   const p = plus ? "+" : "";
   const base = `€${formatCount(eur, lang)}${p}`;
   if (!mxnPerEur || !(mxnPerEur > 0) || eur <= 0) return base;
-  const approx = APROX[lang] ?? APROX.en; // REQ-11427
-  return `${base} · ${approx} MXN $${formatCount(Math.round(eur * mxnPerEur), lang)}${p}`;
+  return `${base} · MXN $${formatCount(Math.ceil(eur * mxnPerEur * (1 + FX_CUSHION_PCT_DEFAULT / 100)) /* REQ-11458: con el 3 % */, lang)}${p}`;
 }

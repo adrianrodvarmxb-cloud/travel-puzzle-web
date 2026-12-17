@@ -6,12 +6,12 @@ const rates = { USD: 18.5, EUR: 20.37, date: "05/11/2026" };
 describe("REQ-170: precio de tour de pago en EUR con MXN aproximado (FREETOUR D4)", () => {
   it("REQ-170: EUR primero y la conversión a MXN marcada como aproximada (redondeo hacia arriba)", () => {
     expect(tourPriceLabel(25, "EUR", rates, "es")).toEqual({
-      amount: 25, main: "EUR €25", approx: "aprox. MXN $510", note: "Se cobra en EUR; la conversión a pesos es aproximada y tu banco puede aplicar comisiones.",
+      amount: 25, main: "EUR €25", approx: "MXN $510", note: "Se cobra en EUR; la conversión a pesos es aproximada y tu banco puede aplicar comisiones.",
     });
   });
   it("REQ-170: decimales y miles con idioma fijo (render determinista, INC-001)", () => {
-    expect(tourPriceLabel(1234.5, "EUR", rates, "es")).toMatchObject({ main: "EUR €1,234.50", approx: "aprox. MXN $25,147" });
-    expect(tourPriceLabel(25, "EUR", rates, "en")).toMatchObject({ approx: "approx. MXN $510" });
+    expect(tourPriceLabel(1234.5, "EUR", rates, "es")).toMatchObject({ main: "EUR €1,234.50", approx: "MXN $25,147" });
+    expect(tourPriceLabel(25, "EUR", rates, "en")).toMatchObject({ approx: "MXN $510" });
   });
   it("REQ-170: sin tipo de cambio queda solo EUR (sin inventar pesos), con la nota del cobro en EUR", () => {
     expect(tourPriceLabel(25, "EUR", null, "es")).toEqual({ amount: 25, main: "EUR €25", approx: null, note: "Se cobra en EUR; tu banco puede aplicar comisiones." });
@@ -27,7 +27,7 @@ describe("REQ-170: tarjetas de /tours y destacadas del inicio (EUR + MXN aprox.,
   it("REQ-170: un mapa por id solo con los tours de pago; el free tour no lleva etiqueta", async () => {
     const { priceLabelsFor } = await import("./price-label");
     expect(priceLabelsFor([{ id: "a", price: 25, currency: "EUR" }, { id: "b", price: 0, currency: "EUR" }], rates, "es")).toEqual({
-      a: { main: "EUR €25", approx: "aprox. MXN $510" },
+      a: { main: "EUR €25", approx: "MXN $510" },
     });
   });
   it("REQ-170: sin tipo de cambio, solo EUR; precio como texto (Decimal serializado) también sirve", async () => {
@@ -49,18 +49,18 @@ describe("REQ-10510: un tour en USD (Tangol) se muestra con MXN aproximado igual
     expect(tourPriceLabel(22, "USD", null, "es")).toMatchObject({ main: "USD $22", approx: null });
   });
   it("REQ-10510: EUR queda exactamente como hoy", () => {
-    expect(tourPriceLabel(25, "EUR", rates, "es")).toMatchObject({ main: "EUR €25", approx: "aprox. MXN $510" });
+    expect(tourPriceLabel(25, "EUR", rates, "es")).toMatchObject({ main: "EUR €25", approx: "MXN $510" });
   });
   it("REQ-10510: el mapa por id incluye el tour en USD junto a los de EUR", () => {
     const labels = priceLabelsFor([{ id: "t1", price: 22, currency: "USD" }, { id: "t2", price: "25", currency: "EUR" }], rates, "es");
     expect(labels.t1).toEqual({ main: "MXN $420", approx: "Equivale a $22 USD" }); // REQ-11211 + PO 16 dic
-    expect(labels.t2).toEqual({ main: "EUR €25", approx: "aprox. MXN $510" });
+    expect(labels.t2).toEqual({ main: "EUR €25", approx: "MXN $510" });
   });
 });
 
 describe("REQ-11211: quién cobra decide cómo se muestra", () => {
   it("REQ-11211: FREETOUR (cobra en EUR en su checkout) sigue en EUR con pesos aproximados; otro proveedor en EUR, pesos finales", () => {
-    expect(tourPriceLabel(25, "EUR", rates, "es", { providerId: "freetour" })).toMatchObject({ main: "EUR €25", approx: "aprox. MXN $510" });
+    expect(tourPriceLabel(25, "EUR", rates, "es", { providerId: "freetour" })).toMatchObject({ main: "EUR €25", approx: "MXN $510" });
     expect(tourPriceLabel(25, "EUR", rates, "es", { providerId: "extime" })).toMatchObject({ main: "MXN $525", approx: "Equivale a €25 EUR", note: "" });
     expect(cobraElProveedor("EUR")).toBe(true);
     expect(cobraElProveedor("USD")).toBe(false);
