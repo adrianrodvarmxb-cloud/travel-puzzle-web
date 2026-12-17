@@ -10,7 +10,7 @@ import { esc, kit, renderShell, supportCard, whatsappUrl, UI, BOTON_MILA, mensaj
 import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceFor } from "@/booking/lib/destination-assistance";
 import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telefonoOperador } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
-import { constanciaContratacion, formatMXN } from "@/payments/lib/email";
+import { constanciaContratacion, montoConMoneda } from "@/payments/lib/email";
 import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
 import type { MakeBookingInput, MakeBookingResult } from "./booking";
 import { transferFromDescription } from "./option-transfer";
@@ -39,6 +39,8 @@ export interface VoucherTangolInput {
   pickUpTime: string | null;
   /** Lo cobrado, en centavos de MXN (el mismo monto del pago). */
   centavos: number;
+  /** REQ-11458 (PO, 17 dic 2026): monto en la moneda del proveedor («Equivale a $45 USD» junto a los pesos). */
+  original?: { amount: number; currency: string } | null;
   /** HoursCancelation de la opción; null = no se afirma plazo. */
   hoursCancelation: number | null;
   logoUrl: string;
@@ -173,7 +175,7 @@ export function voucherTangol(i: VoucherTangolInput): { subject: string; html: s
     ...(!i.pickUpLocation && i.detalle?.puntoEncuentro ? [[t.meeting, i.detalle.puntoEncuentro] as [string, string]] : []),
     ...(i.detalle?.duracion ? [[t.duration, i.detalle.duracion] as [string, string]] : []),
     ...(i.detalle?.idiomas ? [[t.tourLang, i.detalle.idiomas] as [string, string]] : []),
-    [t.paid, formatMXN(i.centavos)],
+    [t.paid, montoConMoneda(i, i.lang) /* REQ-11458 */],
     [t.ref, i.ref],
     ...filaOperador(assistanceFor("tangol")?.operator ?? "Tangol Tours", i.lang), // REQ-11133 (antes assistanceRows, REQ-10798)
   ];
@@ -196,7 +198,7 @@ export function voucherTangol(i: VoucherTangolInput): { subject: string; html: s
     .join("")}</table>`;
   // REQ-11339: constancia de contratación con el contrato Profeco, términos y privacidad; la fecha y las personas, en el idioma del voucher.
   const constancia = i.empresa
-    ? constanciaContratacion({ ref: i.ref, tripTitle: i.tourTitle, firstName: i.firstName, kind: "total", centavos: i.centavos, logoUrl: i.logoUrl, fecha: fechaLarga(i.date, i.lang), personas: personas(i), empresa: i.empresa, siteUrl: i.siteUrl }, { confirmada: true })
+    ? constanciaContratacion({ ref: i.ref, tripTitle: i.tourTitle, firstName: i.firstName, kind: "total", centavos: i.centavos, original: i.original ?? null /* REQ-11458 */, logoUrl: i.logoUrl, fecha: fechaLarga(i.date, i.lang), personas: personas(i), empresa: i.empresa, siteUrl: i.siteUrl }, { confirmada: true })
     : null;
   const body = `<tr><td style="padding:26px 26px 0">
 ${k.status(t.status, UI.GREEN, B.muted)}
@@ -240,6 +242,8 @@ export function voucherDesdeReserva(p: {
   made: MakeBookingResult | null;
   bookingConfirmation: string;
   centavos: number;
+  /** REQ-11458 */
+  original?: { amount: number; currency: string } | null;
   tarifa: { startTime: string | null; hoursCancelation: number | null } | null;
   marca: { logoUrl: string; siteUrl: string; whatsapp?: string; empresa?: string };
   /** REQ-11357: datos de la ficha del tour (punto de encuentro, duración, idioma, qué llevar). Opcional. */
@@ -264,6 +268,7 @@ export function voucherDesdeReserva(p: {
     pickUpLocation: recogidaDelVoucher(tour?.pickUpLocation, r.hotel, r.optionName || tour?.optionName || input.tour.optionName || null, p.detalle?.recogida ?? null),
     pickUpTime: hhmm(tour?.pickUpTime),
     centavos: p.centavos,
+    ...(p.original ? { original: p.original } : {}), // REQ-11458
     hoursCancelation: p.tarifa?.hoursCancelation ?? null,
     logoUrl: p.marca.logoUrl,
     siteUrl: p.marca.siteUrl,

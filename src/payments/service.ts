@@ -82,10 +82,14 @@ export async function createPaymentLink(
   // REQ-3482: la retención redirige al cliente al checkout al enviar la solicitud: ni correo de enlace ni estado «Cotizada».
   if (input.hold) return { ok: true, url: session.url, centavos: charge.centavos };
   await d.setRequestStatus(req.id, "quoted");
-  const mail = buildPaymentLinkEmail({ ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: input.kind, centavos: charge.centavos, logoUrl: d.logoUrl, avisos: req.avisos /* REQ-11331 */, whatsapp: d.whatsapp /* REQ-11178 */ }, session.url);
+  const mail = buildPaymentLinkEmail({ ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: input.kind, centavos: charge.centavos, original: { amount: input.amount, currency: input.currency } /* REQ-11458 */, logoUrl: d.logoUrl, avisos: req.avisos /* REQ-11331 */, whatsapp: d.whatsapp /* REQ-11178 */ }, session.url);
   await d.sendCustomer({ to: req.email, ...mail }).catch((e) => console.error(`[pagos] correo de enlace ${req.ref}:`, (e as Error).message));
   return { ok: true, url: session.url, centavos: charge.centavos };
 }
+
+/** REQ-11458: monto y moneda del proveedor guardados con el pago (si los hay) para el «Equivale a …» del correo. */
+const origen = (p: { originalAmount?: number | null; originalCurrency?: string | null }) =>
+  p.originalAmount != null && p.originalCurrency ? { amount: Number(p.originalAmount), currency: p.originalCurrency } : null;
 
 export interface WebhookDeps {
   enabled: boolean; secret: string; now: Date; siteUrl: string; logoUrl: string;
@@ -93,10 +97,10 @@ export interface WebhookDeps {
   whatsapp?: string;
   verify(payload: string, header: string | null, secret: string, nowSeconds: number): Promise<boolean>;
   /** Pasa a "paid" solo si no lo estaba; devuelve el pago si cambió, null si ya estaba pagado o no existe. */
-  markPaid(paymentId: string, data: { sessionId: string; paymentIntent: string | null; amountCentavos: number; paidAt: Date }): Promise<{ id: string; requestId: string; kind: PaymentKind; amountCentavos: number } | null>;
+  markPaid(paymentId: string, data: { sessionId: string; paymentIntent: string | null; amountCentavos: number; paidAt: Date }): Promise<{ id: string; requestId: string; kind: PaymentKind; amountCentavos: number; /** REQ-11458 */ originalAmount?: number | null; originalCurrency?: string | null } | null>;
   markExpired(paymentId: string): Promise<unknown>;
   /** REQ-3482: pasa a «retenido» solo si no lo estaba; devuelve el pago si cambió, null si ya estaba retenido/pagado. Sin él, el aviso se ignora. */
-  markHeld?(paymentId: string, data: { sessionId: string; paymentIntent: string | null; amountCentavos: number; heldAt: Date }): Promise<{ id: string; requestId: string; kind: PaymentKind; amountCentavos: number } | null>;
+  markHeld?(paymentId: string, data: { sessionId: string; paymentIntent: string | null; amountCentavos: number; heldAt: Date }): Promise<{ id: string; requestId: string; kind: PaymentKind; amountCentavos: number; /** REQ-11458 */ originalAmount?: number | null; originalCurrency?: string | null } | null>;
   findRequest(id: string): Promise<PayRequest | null>;
   setRequestStatus(id: string, status: string): Promise<unknown>;
   sendCustomer(m: Mail): Promise<unknown>;
@@ -173,7 +177,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     await d.setRequestStatus(heldNow.requestId, "held");
     const hreq = await d.findRequest(heldNow.requestId);
     if (hreq) {
-      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, avisos: hreq.avisos /* REQ-11331 */, operador: hreq.operador ?? null /* REQ-10794 */ };
+      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, original: origen(heldNow) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, avisos: hreq.avisos /* REQ-11331 */, operador: hreq.operador ?? null /* REQ-10794 */ };
       // REQ-10566; REQ-11336: la reserva en línea va PRIMERO. Si Tangol confirmó y se cobró, el voucher (REQ-11325) es el único
       // correo al cliente (como los referentes): no sale el «retuvimos tu tarjeta». REQ-11340: si la reserva en línea tomó la
       // solicitud, tampoco el aviso «pídela al proveedor» (REQ-11252); el equipo recibe su aviso de siempre.
@@ -203,7 +207,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
   if (req) {
     // REQ-3523 (REQ-3388): constancia de contratación con los datos vigentes de la agencia (términos publicados).
     const personas = [req.adults && `${req.adults} adulto${req.adults === 1 ? "" : "s"}`, req.children && `${req.children} niño${req.children === 1 ? "" : "s"}`, req.infants && `${req.infants} infante${req.infants === 1 ? "" : "s"}`].filter(Boolean).join(", ");
-    const info = { ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: changed.kind, centavos: changed.amountCentavos, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */,
+    const info = { ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: changed.kind, centavos: changed.amountCentavos, original: origen(changed) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */,
       fecha: req.date ?? null, personas: personas || undefined, empresa: datosEmpresa(TERMINOS), siteUrl: d.siteUrl, avisos: req.avisos /* REQ-11331 */, operador: req.operador ?? null /* REQ-10794 */ };
     if (!handled) await d.sendCustomer({ to: req.email, ...buildPaidCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo pagado ${req.ref}:`, (e as Error).message));
     await d.sendTeam(buildPaidTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo ${req.ref}:`, (e as Error).message));

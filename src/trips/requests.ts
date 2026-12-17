@@ -4,7 +4,7 @@ import { hasChildRule } from "./lib/minors";
 import { guardianRecord } from "./lib/guardian";
 import type { DayAvailability } from "./lib/day-price";
 import { buildRequestCustomerEmail, buildRequestTeamEmail } from "./lib/request-email";
-import { formatMoney } from "./lib/money";
+import { formatMoney, priceDisplay, type FxRates } from "./lib/money";
 import type { RequestInput } from "./schemas/request";
 import type { TripOption } from "./lib/pricing";
 import { addonChoices, addonsLine, addonsTotal, pickedAddons, ADDONS_NOTE_PREFIX } from "./lib/addon-pick";
@@ -21,11 +21,21 @@ export interface RequestDeps {
   now: Date; random: () => string; siteUrl: string; whatsapp?: string;
   /** REQ-11226: FICHA_ADDONS_ENABLED ("panel"/"panel-preview") ya resuelta para esta petición; apagada, los adicionales elegidos se ignoran. */
   addonsEnabled?: boolean;
+  /** REQ-11458: tipo de cambio del día para el estimado en pesos finales + moneda del proveedor; sin él, la moneda del viaje. */
+  fx?: () => Promise<FxRates | null>;
   /** Solo viajes publicados. */
   findTrip(id: string): Promise<PublicTrip | null>;
   save(row: Record<string, unknown>): Promise<void>;
   sendCustomer(m: Mail): Promise<unknown>;
   sendTeam(m: Omit<Mail, "to">): Promise<unknown>;
+}
+
+/** REQ-11458 (PO, 17 dic 2026): el estimado del correo en pesos finales con la moneda del proveedor al lado. */
+async function estimateText(est: number, currency: PublicTrip["currency"], lang: string, d: Pick<RequestDeps, "fx">): Promise<string> {
+  const rates = d.fx ? await d.fx().catch(() => null) : null;
+  const pd = rates ? priceDisplay(est, currency, rates, lang) : null;
+  if (!pd) return formatMoney(est, currency, lang);
+  return pd.original ? `${pd.main} (${pd.original})` : pd.main;
 }
 
 const paxText = (r: RequestInput) =>
@@ -78,7 +88,7 @@ export async function submitRequest(r: RequestInput, d: RequestDeps): Promise<{ 
   const site = d.siteUrl.replace(/\/+$/, "");
   const summary = {
     ref, tripTitle: trip.titleEs, tripCode: trip.code, tripUrl: `${site}${trip.path}`, kind: r.kind, when, option: option?.name ?? null, pax: paxText(r),
-    estimate: est !== null ? formatMoney(est, trip.currency, r.language) : null, addons, name: `${r.firstName} ${r.lastName}`, email: r.email, phone: r.phone,
+    estimate: est !== null ? await estimateText(est, trip.currency, r.language, d) : null, addons, name: `${r.firstName} ${r.lastName}`, email: r.email, phone: r.phone,
     hotel: r.hotel, comments: r.comments, logoUrl: `${site}/brand/logo-tp-oscuro.png`, whatsapp: d.whatsapp, adminUrl: `${site}/admin/solicitudes`,
   };
   // Los correos nunca tumban la solicitud (ya quedó guardada).

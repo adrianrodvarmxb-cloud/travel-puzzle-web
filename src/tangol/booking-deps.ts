@@ -146,7 +146,7 @@ export function createTangolReserveDeps(o: TangolReserveOptions): ReserveDeps {
             // REQ-11357 · REQ-11358: datos de la ficha y calendario; si algo falla, el voucher sale como antes.
             const lang = request.language === "en" ? "en" : "es";
             const ctx = o.contextoVoucher && l.tripId ? await o.contextoVoucher({ tripId: l.tripId, optionId: l.optionId, lang }).catch(() => null) : null;
-            const base = voucherDesdeReserva({ request, input: c.input, made: c.made, bookingConfirmation: c.bookingConfirmation, centavos: c.centavos, tarifa: l.tarifa, marca: o.voucher!, detalle: ctx?.detalle ?? null });
+            const base = voucherDesdeReserva({ request, input: c.input, made: c.made, bookingConfirmation: c.bookingConfirmation, centavos: c.centavos, original: c.original ?? null /* REQ-11458 */, tarifa: l.tarifa, marca: o.voucher!, detalle: ctx?.detalle ?? null });
             const cal = calendarioDeViaje({
               ref: base.ref, titulo: base.tourTitle, fecha: base.date, hora: base.time, duracionMin: ctx?.detalle?.duracionMin ?? null, zona: ctx?.zona ?? null,
               lugar: base.pickUpLocation ?? ctx?.detalle?.puntoEncuentro ?? null, descripcion: `Travel Puzzle · ${base.ref} · ${base.bookingConfirmation}`,
