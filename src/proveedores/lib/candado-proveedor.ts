@@ -6,13 +6,13 @@
 
 export const PASOS_CANDADO = [
   "hilo completo leído (cuerpo y adjuntos)",
-  "Archivo de proveedores / expediente al día",
+  "Archivo de proveedores / expediente al día y cerrado lo que el tablero marca «antes de enviar»",
   "investigación del proveedor",
   "Consulta Legal desde la v1 (0 puntos abiertos, Word con control de cambios)",
   "idioma del hilo",
   "Mila desde comercial@ con firma y copia a Adri y Claudia",
   "responde lo último y lo pendiente de ambos lados",
-  "antes-de-preguntar revisado",
+  "antes-de-preguntar revisado; al enviar, asentado en expediente, bitácora, hoja de método, tablero, libro único y bóveda",
 ] as const;
 
 const MARCA = /^##\s+Candado proveedor\s*$/im;
