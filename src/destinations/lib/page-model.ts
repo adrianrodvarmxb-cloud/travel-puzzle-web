@@ -114,18 +114,24 @@ const listLd = (site: string, name: string, items: { title?: string; name?: stri
 const present = <T,>(xs: (T | null)[]): T[] => xs.filter((x): x is T => x !== null);
 
 // REQ-088 REQ-099 REQ-100 REQ-101: hub de la colección, free tours agrupados por país.
-export function primeraPiezaPage(tree: CountryNode[], siteUrl: string, perCountry = 6) {
+// REQ-088 (revisión de diseño, 17-12-2026): además, `destacados` (los free tours con más reseñas de todos los países) y
+// `paises` (índice con su total, de más a menos), como Civitatis y GYG; la página ya no pinta 6 tarjetas × cada país.
+export function primeraPiezaPage(tree: CountryNode[], siteUrl: string, perCountry = 6, destacadosN = 12) {
   const groups = tree
     .map((c) => {
       const free = c.cities.flatMap((ci) => ci.freeTours).sort((a, b) => b.reviews - a.reviews);
       return { country: c.name, href: c.href, indexable: c.indexable, total: free.length, tours: free.slice(0, perCountry) };
     })
     .filter((g) => g.total > 0);
+  // REQ-088
+  const destacados = tree.flatMap((c) => c.cities.flatMap((ci) => ci.freeTours)).sort((a, b) => b.reviews - a.reviews).slice(0, destacadosN);
+  // REQ-088
+  const paises = groups.map(({ country, href, total }) => ({ country, href, total })).sort((a, b) => b.total - a.total);
   const crumbs = [HOME, { name: PRIMERA_PIEZA_LABEL, href: ROUTES.primeraPieza }];
   const countries = groups.length;
   // REQ-11112 (H38): mientras muestre alguna tarjeta de un proveedor sin permiso de indexar (FREETOUR; sin proveedor
   // cuenta igual, REQ-831), noindex, follow y fuera del sitemap. Se revierte con el mismo interruptor (PROVIDER_INDEXABLE).
-  const showsNonIndexable = groups.some((g) => g.tours.some((t) => t.kind !== "own" && !indexableProvider(t.providerId ?? "freetour")));
+  const showsNonIndexable = [...groups.flatMap((g) => g.tours), ...destacados].some((t) => t.kind !== "own" && !indexableProvider(t.providerId ?? "freetour"));
   return {
     meta: {
       title: hubTitle(PRIMERA_PIEZA_LABEL),
@@ -135,11 +141,13 @@ export function primeraPiezaPage(tree: CountryNode[], siteUrl: string, perCountr
     } satisfies PageMeta,
     h1: PRIMERA_PIEZA_LABEL,
     crumbs,
-    featured: featuredActivities(hubTours(groups.flatMap((g) => g.tours))),
+    featured: featuredActivities(hubTours(destacados)),
     groups,
+    destacados,
+    paises,
     // REQ-11062: texto propio (qué es, cuánto dar al guía, cómo funciona) y sus preguntas frecuentes con FAQPage.
     editorial: PRIMERA_PIEZA_EDITORIAL,
-    jsonLd: present([crumbsLd(siteUrl, crumbs), listLd(siteUrl, PRIMERA_PIEZA_LABEL, groups.flatMap((g) => g.tours)), faqJsonLd(PRIMERA_PIEZA_EDITORIAL.faq)]),
+    jsonLd: present([crumbsLd(siteUrl, crumbs), listLd(siteUrl, PRIMERA_PIEZA_LABEL, destacados /* REQ-088 */), faqJsonLd(PRIMERA_PIEZA_EDITORIAL.faq)]),
   };
 }
 
