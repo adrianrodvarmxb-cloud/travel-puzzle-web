@@ -1,5 +1,6 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 16 dic 2026, 21:50 UTC (15:50 CDMX): hilo «Arreglar el sync diario de Tangol». **INC-040 (REQ-11468, frente #1318):** el sync diario se rindió tras 20 min esperando un deploy de 33 min (16-12) y lo mismo el 13-12; no escribió nada. Espera a 90 min y tope del job a 240. `docs/incidentes/INC-040.md`.
 Actualizado: 11 dic 2026, 23:15 UTC (17:15 CDMX): agente «rendimiento» (Opus). **REQ-11017:** medido en producción: el aviso no tapa buscador ni H1 a 390 ni a 1366 y no es el LCP; a 1366 tapa la tarjeta «En pantalla» del hero del inicio y a 390 la franja de la primera tarjeta de /tours que asoma al pie. Gate para el PO en el PR.
 Actualizado: 11 dic 2026, 23:05 UTC (17:05 CDMX): agente «rendimiento» (Opus). **REQ-11060:** medido en producción (header: póster de 2 KB + video de 32 KB, sin errores); la pantalla de error global pasa del WebP de 183 KB al mismo video. Falta solo el OK visual del PO.
 Actualizado: 11 dic 2026, 22:55 UTC (16:55 CDMX): agente «rendimiento» (Opus). **REQ-11013:** evidencia en producción (srcset 320/480/640 con `sizes` y medidas; 0 `<img>` sin medidas en /tours) y prueba nueva de que las 8 tarjetas usan `CardImage` (`perf/lib/card-image-uso.test.ts`, 9 verdes). Falta solo el OK visual del PO.
@@ -31,6 +32,7 @@ Actualizado: 13 dic 2026, 23:59 UTC (17:59 CDMX): hilo «Mejorar la página de L
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11468 | INC-040: el sync diario de Tangol espera hasta 90 min a un deploy en curso (tope del job 240) | NUEVO (incidente 16-12) | `.github/workflows/tangol-sync.yml` | `src/tangol/sync-espera-deploy.test.ts` | CUMPLIDO |
 | REQ-11440 | Hashtags del destino de cada entrada (sin #Europa en Argentina) | NUEVO (PO 13-12) | `src/redes/lib/textos.ts` | `src/redes/redes-imagenes.test.ts` | CUMPLIDO |
 | REQ-11441 | LinkedIn corto: gancho, datos sin citas repetidas, fuente una vez, pregunta, 3 hashtags (reemplaza REQ-1070) | NUEVO (PO 13-12) | `src/redes/lib/textos.ts` | `src/redes/redes-imagenes.test.ts`, `src/redes/lib/textos.test.ts` | CUMPLIDO |
 | REQ-11442 | LinkedIn publica las láminas como imágenes (multiImage); si fallan, tarjeta del enlace | NUEVO (PO 13-12) | `src/redes/lib/api.ts`, `src/redes/run.ts` | `src/redes/redes-imagenes.test.ts`, `src/redes/lib/linkedin-perfil.test.ts` | CUMPLIDO |
