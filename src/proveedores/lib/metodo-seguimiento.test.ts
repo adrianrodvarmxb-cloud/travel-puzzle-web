@@ -2,15 +2,13 @@
 import { describe, expect, it } from "vitest";
 import { firmaSeguimiento, revisarSeguimiento } from "./metodo-seguimiento";
 
-describe("REQ-11251: firma según el proveedor, como en los correos ya enviados", () => {
-  it("REQ-11251: Exotic y Tangol los firma Adri; Fantástica China y Extime, Claudia; en inglés cierra con «Kind regards»", () => {
-    expect(firmaSeguimiento("tangol", "es")).toBe("Saludos cordiales,\n\nAdrián Rodvar\nDirector Growth Marketing · Travel Puzzle México\ntravelpuzzle.com.mx\n\nTravel Puzzle es parte de GRUPO VARROD · SABERHOY ESPODER");
-    expect(firmaSeguimiento("exotic-escapes", "en")).toMatch(/^Kind regards,\n\nAdrián Rodvar/);
-    expect(firmaSeguimiento("fantastica-china", "es")).toContain("Claudia Rodríguez\nFounder & CEO · Travel Puzzle México");
-    expect(firmaSeguimiento("extime-travel", "es")).toContain("Claudia Rodríguez");
-    expect(firmaSeguimiento("extime-travel", "es")).not.toContain("Mila");
-    expect(firmaSeguimiento("tangol", "es")).not.toMatch(/\+52/); // PO: su firma sin teléfono
-    expect(firmaSeguimiento("fantastica-china", "es")).toContain("+52 55 3649 0320 · travelpuzzle.com.mx");
+describe("REQ-11470: firma de Mila para todo proveedor (INC-039; REEMPLAZA la firma por proveedor de REQ-11251)", () => {
+  it("REQ-11470: Tangol, Exotic, Fantástica China y Extime los firma Mila Sinclair-Moorhead, con la composición de Adri; en inglés «Kind regards»", () => {
+    expect(firmaSeguimiento("tangol", "es")).toBe("Saludos cordiales,\n\nMila Sinclair-Moorhead\nComercial, equipo de Travel Puzzle\ntravelpuzzle.com.mx\nMensaje asistido por IA\n\nTravel Puzzle es parte de GRUPO VARROD · SABERHOY ESPODER");
+    expect(firmaSeguimiento("exotic-escapes", "en")).toMatch(/^Kind regards,\n\nMila Sinclair-Moorhead/);
+    for (const id of ["tangol", "exotic-escapes", "fantastica-china", "extime-travel", "freetour", "bemyguest", "proveedor-nuevo"]) {
+      expect(firmaSeguimiento(id, "es")).not.toMatch(/Adri[áa]n|Claudia|Director Growth|Founder/);
+    }
   });
 });
 

@@ -1,4 +1,4 @@
-// REQ-11468 (INC-039, 16-12-2026): el sync diario de Tangol esperó 20 min a que terminara «Publicar en Cloudflare»
+// REQ-11468 (INC-040, 16-12-2026): el sync diario de Tangol esperó 20 min a que terminara «Publicar en Cloudflare»
 // (corrida 49865372446; el deploy 49864627547 tardó 33 min) y se rindió sin escribir. Lo mismo el 13-12 (49174839951).
 // Un deploy ya tarda 30–65 min, así que la espera debe cubrir uno completo y el job debe alcanzar para esperar y correr.
 import { describe, it, expect } from "vitest";
@@ -19,7 +19,7 @@ function minutosDeEspera(run: string): number {
   return (vueltas * segundos) / 60;
 }
 
-describe("REQ-11468 (INC-039): el sync diario espera lo que tarda un deploy real", () => {
+describe("REQ-11468 (INC-040): el sync diario espera lo que tarda un deploy real", () => {
   it("REQ-11468: la espera al deploy es de al menos 70 min (deploys de 30–65 min) y a lo más 120", () => {
     expect(espera?.run).toBeDefined();
     const m = minutosDeEspera(espera!.run!);

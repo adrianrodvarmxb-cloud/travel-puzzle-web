@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { feedDesdeUrl, postsSinImagen, leerPost, postUrl } from "./reparar-facebook";
 import { facebookScrapeRequest, imagenDeScrape, facebookPhotoRequest } from "./api";
@@ -44,5 +45,14 @@ describe("REQ-11466: reparar posts de Facebook sin imagen (INC-038)", () => {
 
   it("REQ-11466: el respaldo publica como foto en /photos con la imagen y el texto", () => {
     expect(facebookPhotoRequest(c, "texto https://t.mx/x", "https://t.mx/ig-1.jpg")).toEqual({ url: "https://graph.facebook.com/v23.0/115/photos", method: "POST", form: { url: "https://t.mx/ig-1.jpg", message: "texto https://t.mx/x", published: "true", access_token: "PAGE TOK" } });
+  });
+});
+
+describe("REQ-11466: el workflow de reparación se reintenta solo (Facebook guarda robots.txt hasta ~24 h)", () => {
+  const y = readFileSync(".github/workflows/redes-facebook-reparar.yml", "utf8");
+  it("REQ-11466: corre cada 3 h desde el 6 dic y sin seco cuando lo lanza el horario", () => {
+    expect(y).toMatch(/cron: "15 \*\/3 \* \* \*"/);
+    expect(y).toContain("inputs.desde || '2026-12-06'");
+    expect(y).toContain("inputs.seco || false");
   });
 });

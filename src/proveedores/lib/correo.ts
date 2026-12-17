@@ -1,11 +1,15 @@
 // Puro · REQ-1294 (P1 C, P2 B, P3): el correo que manda Mila. Plantillas en docs/proveedores/plantillas-correo.md.
 import { BLOQUEADOS } from "./identificar";
-import { MILA_REMITENTE } from "../../notifications/lib/remitente-mila";
+import { MILA_COPIAS, MILA_REMITENTE, firmaMila } from "../../notifications/lib/remitente-mila";
 
 export const REMITENTE = MILA_REMITENTE; // REQ-11284: fuente única del buzón de Mila
-export const COPIAS = ["claulet@travelpuzzle.com.mx", "adrianrodvar@travelpuzzle.com.mx"];
-export const FIRMA = "Mila\nDel equipo de Travel Puzzle\ncomercial@travelpuzzle.com.mx · +52 55 3649 0320 · travelpuzzle.com.mx";
-export const FIRMA_EN = "Mila\nTravel Puzzle team\ncomercial@travelpuzzle.com.mx · +52 55 3649 0320 · travelpuzzle.com.mx";
+export const COPIAS = [MILA_COPIAS[1], MILA_COPIAS[0]]; // REQ-11472: Claudia y Adri, siempre
+// INC-039 (REQ-11470): la firma por omisión es la de Mila con su nombre completo. Las de antes («Mila / Del equipo…», con el
+// teléfono de Claudia) quedan como LEGACY_FIRMA y LEGACY_FIRMA_EN, ocultas.
+export const FIRMA = firmaMila("es");
+export const FIRMA_EN = firmaMila("en");
+export const LEGACY_FIRMA = "Mila\nDel equipo de Travel Puzzle\ncomercial@travelpuzzle.com.mx · +52 55 3649 0320 · travelpuzzle.com.mx";
+export const LEGACY_FIRMA_EN = "Mila\nTravel Puzzle team\ncomercial@travelpuzzle.com.mx · +52 55 3649 0320 · travelpuzzle.com.mx";
 
 /** REQ-11053: `idempotencyKey` evita que un reintento reenvíe el mismo correo (Resend lo respeta 24 h). */
 // REQ-11291: `inReplyTo` es la cadena del hilo (Message-IDs separados por espacio; el último es al que se responde) y
