@@ -61,8 +61,14 @@ export const FICHA_DESCRIPTION_MAX = 155;
 // sea la misma en miles de fichas.
 export function fichaDescription(base: string, f: { duration: string | null; price: string | null; highlight?: string | null }, lang: string): string {
   const es = lang === "es";
-  const parts = [f.highlight?.trim() ?? "", base.trim(), f.duration ? `${es ? "Duración" : "Duration"}: ${f.duration}.` : "", f.price ? `${f.price}.` : ""];
-  return clip(parts.filter(Boolean).join(" "), FICHA_DESCRIPTION_MAX - 1); // REQ-11032: ≤ 155 con el «…»
+  // REQ-11032: duración y precio nunca se recortan; el recorte cae en el destacado y la frase base (≤ 155 con el «…»).
+  const tail = [f.duration ? `${es ? "Duración" : "Duration"}: ${f.duration}.` : "", f.price ? `${f.price}.` : ""].filter(Boolean).join(" ");
+  const head = [f.highlight?.trim() ?? "", base.trim()].filter(Boolean).join(" ");
+  if (!tail) return clip(head, FICHA_DESCRIPTION_MAX - 1);
+  const room = FICHA_DESCRIPTION_MAX - tail.length - 1;
+  if (room < 20) return clip(`${head} ${tail}`, FICHA_DESCRIPTION_MAX - 1);
+  const h = head.length <= room ? head : clip(head, room - 1);
+  return `${h} ${tail}`;
 }
 
 // REQ-11032: primera oración de un resumen ya permitido (briefText), en ≤ 100 caracteres y sin cortar palabras. Puro.

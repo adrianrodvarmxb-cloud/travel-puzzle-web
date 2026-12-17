@@ -58,4 +58,17 @@ describe("REQ-11032: punto destacado en la description de la ficha", () => {
     const m = meta("tangol", { price: 0, currency: "MXN" }, {});
     expect(m.description.startsWith("Tour en Ciudad de México") || m.description.startsWith("Free tour en Ciudad de México")).toBe(true);
   });
+
+  // Hallazgo del preview (17-12): el recorte se comía el precio y salía el punto de encuentro del proveedor en inglés.
+  it("REQ-11032: con texto largo se recorta el destacado, nunca la duración ni el precio", () => {
+    const d = fichaDescription("Circuito (varios días) en Cusco con un guía local. Cancelación con reembolso hasta 24 h antes.", { duration: "10 h", price: "Desde MXN $16,980", highlight: "Camina por el Camino Inca clásico hasta la Puerta del Sol con vistas a la ciudadela." }, "es");
+    expect(d.length).toBeLessThanOrEqual(155);
+    expect(d.endsWith("Duración: 10 h. Desde MXN $16,980.")).toBe(true);
+  });
+
+  it("REQ-11032: un proveedor con costo sin resumen no usa su punto de encuentro (texto del proveedor, otro idioma)", () => {
+    const m = meta("tangol", { price: 1810, currency: "MXN" }, { brief: null, meetingPoint: { title: "Pick up from your hotel in Arequipa" } });
+    expect(m.description).not.toContain("Pick up");
+    expect(m.description).toContain("Desde MXN $1,810.");
+  });
 });

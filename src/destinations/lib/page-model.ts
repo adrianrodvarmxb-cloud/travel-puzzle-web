@@ -252,6 +252,8 @@ function highlightFor(detail: TourDetailFacts | null, provider: string, operator
     const own = fichaHighlight(briefText({ brief: detail?.brief ?? null, provider, operator }));
     if (own) return own;
   }
+  // REQ-11032 (preview 17-12): solo FREETOUR; el punto de encuentro de otros proveedores llega en su idioma («Pick up…»).
+  if (provider !== "freetour") return null;
   const mp = detail?.meetingPoint?.title?.replace(/\s+/g, " ").trim();
   return mp ? fichaHighlight(`${MEETING[lang] ?? MEETING.en}: ${mp}.`) : null;
 }
