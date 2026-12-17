@@ -11,6 +11,7 @@
 import { default as handler } from "./.open-next/worker.js";
 import { serveWithCache, type PageCache } from "./src/perf/worker-cache";
 import { enVentanaBigBus } from "./src/octo/lib/sync-window";
+import { tocaCorrer as tocaTraducciones } from "./src/traducciones/lib/plan";
 
 interface Env {
   CRON_SECRET?: string;
@@ -94,6 +95,12 @@ export default {
     if (enVentanaBigBus(now)) {
       const bigbus = new Request("https://internal/api/cron/bigbus-sync", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
       ctx.waitUntil(handler.fetch(bigbus, env, ctx).then(async (res: Response) => console.log(`[cron] bigbus-sync → ${res.status} ${await res.text()}`)));
+    }
+    // REQ-11427 / REQ-11033: cada 3 minutos (1, 4, 7…), traducciones de viajes y de tours de Tangol con Workers AI.
+    // La ruta no hace nada mientras LOCALE_URLS_ENABLED no traiga «traducir-viajes» o «traducir-tours».
+    if (tocaTraducciones(now)) {
+      const traducciones = new Request("https://internal/api/cron/traducciones", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+      ctx.waitUntil(handler.fetch(traducciones, env, ctx).then(async (res: Response) => console.log(`[cron] traducciones → ${res.status} ${await res.text()}`)));
     }
     // Cada 5 minutos: recordatorios y reseña post-tour.
     if (new Date().getUTCMinutes() % 5 === 0) {

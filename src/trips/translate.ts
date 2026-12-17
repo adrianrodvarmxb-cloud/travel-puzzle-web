@@ -14,7 +14,7 @@ interface Deps {
 
 export const TRANSLATION_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
-export async function translateTripLang(id: string, lang: TargetLang, d: Deps, opts: { force?: boolean } = {}): Promise<{ ok: boolean; translated: number; pending: number }> {
+export async function translateTripLang(id: string, lang: TargetLang, d: Deps, opts: { force?: boolean; maxLotes?: number } = {}): Promise<{ ok: boolean; translated: number; pending: number }> {
   const data = await d.load(id);
   if (!data) return { ok: false, translated: 0, pending: 0 };
   const source = sourceStrings(data.trip);
@@ -29,7 +29,9 @@ export async function translateTripLang(id: string, lang: TargetLang, d: Deps, o
   let failed = false;
   // Glosario: "Travel Puzzle" y "Free tour" viajan como marcadores y se reponen tal cual.
   const protectedItems = Object.fromEntries(todo.map((k) => [k, protectTerms(source[k])]));
-  for (const batch of chunk(Object.fromEntries(todo.map((k) => [k, protectedItems[k].text])), 15, 5000)) {
+  // REQ-11427: el cron acota los lotes por corrida (maxLotes); lo que quede sigue pendiente para la siguiente.
+  const lotes = chunk(Object.fromEntries(todo.map((k) => [k, protectedItems[k].text])), 15, 5000);
+  for (const batch of opts.maxLotes === undefined ? lotes : lotes.slice(0, Math.max(0, opts.maxLotes))) {
     try {
       const raw = parseModelOutput(await d.ai(buildPrompt(lang, batch)), Object.keys(batch));
       for (const [k, v] of Object.entries(raw)) {
