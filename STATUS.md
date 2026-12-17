@@ -2445,3 +2445,9 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11474 | Con o sin convenio firmado, proveedor sin API retiene hasta que el proveedor confirme; firmar no abre cobro directo | NUEVO (PO, 16-12-2026) | `src/reservas-proveedor/lib/dinero.ts`, `src/proveedores/lib/publicacion.ts` | `src/reservas-proveedor/lib/retener-hasta-confirmar.test.ts` | CUMPLIDO |
+
+## «Mi reserva» como los referentes (17-12-2026, REQ-10642 + REQ-10604)
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-10642 | Voucher de la reserva por enlace (sin sesión), «Antes de ir» y «¿No encuentras a tu guía?» con Mila | PO, tarjeta 17-12-2026 | `src/booking/lib/voucher-reserva.ts`, `src/booking/lib/reserva-extras.ts`, `src/app/reserva/[token]/voucher/route.ts`, `src/app/reserva/[token]/BookingPageView.tsx` | `src/booking/lib/reserva-extras.test.ts` | EN CURSO (espera OK visual del PO) |
+| REQ-10604 | /reserva/{token} en los 6 idiomas (hallazgo de la revisión de REQ-300) | Decisión 26 del PO | `src/booking/lib/reserva-copy.ts`, `src/booking/reserva-lang.ts`, `src/app/reserva/[token]/page.tsx`, `CancelBooking.tsx`, `TripLinkCard.tsx`, `email-ui.tsx` | `src/booking/lib/reserva-copy.test.ts`, `reserva-extras.test.ts` | Hallazgo en curso (espera OK visual) |
