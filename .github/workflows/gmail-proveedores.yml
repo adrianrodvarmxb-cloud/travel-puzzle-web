@@ -9,11 +9,15 @@
 # Regreso: borrar el secreto GMAIL_TP_OAUTH (se apaga solo) o desactivar este workflow.
 name: Gmail de proveedores
 on:
-  # Cada hora, de lunes a viernes, de 8:00 a 19:00 CDMX (UTC-6, sin horario de verano): 14–23 UTC y 0–1 UTC del día
-  # siguiente. Minuto 23, no en punto: los crons en punto se retrasan o se descartan (REQ-10954).
+  # Cada media hora, de lunes a viernes, de 8:00 a 19:00 CDMX (UTC-6, sin horario de verano): 14–23 UTC y 0–1 UTC del
+  # día siguiente. Minutos 23 y 53, no en punto: los crons en punto se retrasan o se descartan (REQ-10954).
+  # REQ-11299 (incidente 17-12-2026): GitHub descartó casi todas las corridas programadas (3 en 24 h), así que también
+  # corre con cada push a main. Leer otra vez es seguro: cada mensaje se registra una sola vez (Message-ID).
   schedule:
-    - cron: "23 14-23 * * 1-5"
-    - cron: "23 0-1 * * 2-6"
+    - cron: "23,53 14-23 * * 1-5"
+    - cron: "23,53 0-1 * * 2-6"
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
