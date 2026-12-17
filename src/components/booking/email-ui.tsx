@@ -127,16 +127,16 @@ export function BookingPass({ label, value, badge, badgeClass = 'text-[#7CE3A1]'
 }
 
 /** Tarjeta de soporte con la burbuja de WhatsApp. */
-export function SupportCard({ n, wa, text }: { n: number; wa: string; text: string }) {
+export function SupportCard({ n, wa, text, eyebrow = 'Soporte', title = '¿Dudas? Estamos para ayudarte', aria = 'Escríbenos por WhatsApp' }: { n: number; wa: string; text: string; eyebrow?: string; title?: string; aria?: string }) {
     return (
         <section className="px-5 pb-7 pt-7">
             <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-[#0A1330] to-[#14214D] p-5">
                 <div className="flex-1">
-                    <Eyebrow n={n} dim>Soporte</Eyebrow>
-                    <p className="text-[19px] font-bold leading-tight text-white">¿Dudas? Estamos para ayudarte</p>
+                    <Eyebrow n={n} dim>{eyebrow}</Eyebrow>
+                    <p className="text-[19px] font-bold leading-tight text-white">{title}</p>
                     <p className="mt-1.5 text-[13px] leading-relaxed text-[#9AAEE0]">{text}</p>
                 </div>
-                <a href={wa} aria-label="Escríbenos por WhatsApp" className="shrink-0">
+                <a href={wa} aria-label={aria} className="shrink-0">
                     <img src="/brand/social/whatsapp.png" alt="" width={60} height={60} className="h-[60px] w-[60px] rounded-full shadow-[0_6px_18px_rgba(37,211,102,0.45)]" />
                 </a>
             </div>

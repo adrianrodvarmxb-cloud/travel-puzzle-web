@@ -23,4 +23,32 @@ describe("Ciudades de un proveedor de complementos", () => {
     } } };
     expect(await providerCities(db, "Big Bus")).toEqual(["Londres"]);
   });
+
+  it("REQ-11454: con memo, la lectura pasa por la caché con la llave del proveedor (una lectura de D1 por vencimiento)", async () => {
+    let lecturas = 0;
+    const db: TripCitiesDb = { trip: { findMany: async () => { lecturas++; return [{ cities: ["Londres"] }]; } } };
+    const guardado = new Map<string, string[]>();
+    const llaves: string[] = [];
+    const memo = async (provider: string, load: () => Promise<string[]>) => {
+      llaves.push(provider);
+      if (!guardado.has(provider)) guardado.set(provider, await load());
+      return guardado.get(provider)!;
+    };
+    expect(await providerCities(db, "Big Bus", memo)).toEqual(["Londres"]);
+    expect(await providerCities(db, "Big Bus", memo)).toEqual(["Londres"]);
+    expect(lecturas).toBe(1);
+    expect(llaves).toEqual(["Big Bus", "Big Bus"]);
+  });
+
+  it("REQ-11454: si la base falla con memo, el error no se guarda en la caché y la página recibe lista vacía", async () => {
+    const db: TripCitiesDb = { trip: { findMany: async () => { throw new Error("D1"); } } };
+    const guardado = new Map<string, string[]>();
+    const memo = async (provider: string, load: () => Promise<string[]>) => {
+      const v = await load(); // si falla, cached() no guarda nada: la excepción sube
+      guardado.set(provider, v);
+      return v;
+    };
+    expect(await providerCities(db, "Big Bus", memo)).toEqual([]);
+    expect(guardado.size).toBe(0);
+  });
 });

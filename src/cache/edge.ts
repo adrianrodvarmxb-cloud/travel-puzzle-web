@@ -60,6 +60,11 @@ export const POLICY = {
    */
   homeCatalogo: { ttlSec: 3 * 3600, staleSec: 24 * 3600 },
   /**
+   * REQ-11454 (reporte de D1 del 17-12-2026, run 50067639290): ciudades de los complementos en modo solicitud (Big Bus…),
+   * sin caché: 6,042 lecturas al día de Trip + Agency (3.4 M filas). 30 min; la copia vencida sirve 6 h.
+   */
+  companionCities: { ttlSec: 1800, staleSec: 6 * 3600 },
+  /**
    * REQ-11412: árbol de destinos (`getDestinations`): cada armado lee ~37 mil filas (todos los tours listados con sus
    * títulos) y con 5 min corría ~1,470 veces al día (~55 M filas). 30 min; la copia vencida sirve 1 h como antes.
    * REQ-11454 (reporte de D1 del 15-12-2026, run 49449452531): con 30 min seguía en 242 armados al día (37,589 filas cada

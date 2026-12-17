@@ -17,6 +17,7 @@ import { createWhatsAppAdvisor } from '@/cart/adapters/whatsapp';
 import { buildRegistryAdapters } from '@/cart/adapters';
 import { DEFAULT_REGISTRY, probeRegistry } from '@/companions/lib/registry';
 import { providerCities, type TripCitiesDb } from '@/companions/load';
+import { providerCitiesMemo } from '@/companions/cities-cache';
 import { transfersWidgetUrl } from '@/transfers/lib/widget';
 import { loadFirstPiece } from '@/cart/load';
 import { pieceDay } from '@/cart/lib/piece';
@@ -100,7 +101,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     // REQ-120 / REQ-121: complementos del registro (Kiwitaxi deeplink, Big Bus en solicitud…) prellenados con
     // la ciudad, la fecha y las personas de la primera pieza; si un adaptador falla, esa tarjeta cae a WhatsApp.
     const db: TripCitiesDb = { trip: { findMany: (args) => (getPrisma() as unknown as TripCitiesDb).trip.findMany(args) } };
-    const adapters = buildRegistryAdapters(DEFAULT_REGISTRY, { whatsapp: contact.whatsapp, citiesFor: (e) => providerCities(db, e.provider) });
+    const adapters = buildRegistryAdapters(DEFAULT_REGISTRY, { whatsapp: contact.whatsapp, citiesFor: (e) => providerCities(db, e.provider, providerCitiesMemo) /* REQ-11454 */ });
     // REQ-11227: un proveedor no combinable (REQ-11186) no lleva carrusel de otros proveedores.
     const carrusel = pieza && (!viaje || viaje.combinable);
     const cartKey = token ?? (viaje ? viaje.folio ?? `viaje-${tripQ?.tripId ?? ''}` : null);

@@ -20,6 +20,7 @@ import { contactFromEnv } from '@/booking/tour-summary';
 import { trasladosMode } from '@/transfers/lib/page-mode';
 import { PRIMERA_PIEZA_LABEL } from '@/tours/lib/menu';
 import { providerCities, type TripCitiesDb } from '@/companions/load';
+import { providerCitiesMemo } from '@/companions/cities-cache';
 import { getD1, getPrisma } from '@/lib/prisma';
 import { cityInLanguage } from '@/destinations/city-texts'; // REQ-11427
 import { transportCardIn } from '@/destinations/lib/transport-copy'; // REQ-11427
@@ -61,7 +62,7 @@ export default async function CityPage({ params }: Props) {
     // Solo lo que tiene forma real de pedirse en esta ciudad; con Traslados apagado, el traslado general no sale.
     // REQ-121: ciudades de los complementos en modo solicitud (Big Bus…) desde el gestor de viajes; si falla, lista vacía.
     const db: TripCitiesDb = { trip: { findMany: (args) => (getPrisma() as unknown as TripCitiesDb).trip.findMany(args) } };
-    const requestCities = await Promise.all(DEFAULT_REGISTRY.filter((e) => e.adapter === 'request').map(async (e) => [e.id, await providerCities(db, e.provider)] as const));
+    const requestCities = await Promise.all(DEFAULT_REGISTRY.filter((e) => e.adapter === 'request').map(async (e) => [e.id, await providerCities(db, e.provider, providerCitiesMemo) /* REQ-11454 */] as const));
     const groups = hubModel(DEFAULT_REGISTRY, { whatsapp: contactFromEnv(env).whatsapp, citiesByEntry: Object.fromEntries(requestCities) });
     const transport = cityTransportCards(groups, city.name, trasladosMode(env) !== 'hidden').map((c) => transportCardIn(c, lang)); // REQ-11427
     // REQ-172: el transporte (Big Bus…) no es un tour: city.ownTrips ya no lo trae; va en Traslados.
