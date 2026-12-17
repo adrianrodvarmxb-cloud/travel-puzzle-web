@@ -4,13 +4,13 @@
 
 **Desde ahora:** se retoma un proveedor a la vez y cada correo cumple los 8 pasos del candado. Texto completo en el Proyecto: `agente-convenios/flujo-proveedores-para-firma.md` y `agente-convenios/candado-proveedor.md`. En código: REQ-11457, PR #1382.
 
-1. **Hilo completo.** Se leen todos los correos del proveedor con cuerpo y adjuntos. Antes del PRIMER correo se hace la exploración inicial de todo su historial en las 3 cuentas, y queda como evidencia en `agente-convenios/exploracion/<proveedor>.md`.
+1. **API primero y hilo completo.** Lo PRIMERO en toda revisión de proveedor es verificar o preguntar si tiene API; se prioriza la integración por API (regla del PO, 17-12-2026 17:34 CDMX: «siempre preguntar primero por API»). Se leen todos los correos del proveedor con cuerpo y adjuntos. Antes del PRIMER correo se hace la exploración inicial de todo su historial en las 3 cuentas, y queda como evidencia en `agente-convenios/exploracion/<proveedor>.md`.
 2. **Archivo de proveedores.** Cada correo, enviado o recibido, desde el primer contacto:
    - su cuerpo se resume con fecha, remitente y Message-ID en el expediente y en la bitácora;
    - sus adjuntos se suben a la bóveda;
    - se cierra lo que el tablero marca «antes de enviar».
-3. **Investigación del proveedor** (debida diligencia).
-4. **Consulta Legal desde la v1.** Lleva dictamen con 0 puntos abiertos y Word con control de cambios, conservando el formato.
+3. **Investigación del proveedor** (debida diligencia), incluida su API (documentación, sandbox, quién la da).
+4. **Consulta Legal desde la v1.** Lleva dictamen con 0 puntos abiertos y Word con control de cambios, conservando el formato. Si el proveedor tiene API, el acuerdo lleva cláusula de operación por API (acceso de sandbox y producción, reservas y cancelaciones por API).
 5. **Idioma** = el del hilo.
 6. **Mila desde comercial@**, con su firma y copia a Adri y a Claudia.
 7. **Responde** lo último del proveedor y los pendientes de ambos lados.
