@@ -3,6 +3,7 @@
 Actualizado: 17 dic 2026, 02:50 UTC (16-12, 20:50 CDMX): constructora (Fable). **REQ-11412 (folio abierto; congelamiento):** total de tours activos (`getToursMetadata`, 4.5 M filas/día) a 3 h y países del filtro (GROUP BY, 3 M/día) en una sola copia sin idioma; ambas en KV global. Prueba `src/perf/lecturas-d1-cache.test.ts`.
 
 Actualizado: 16 dic 2026, 21:50 UTC (15:50 CDMX): hilo «Arreglar el sync diario de Tangol». **INC-040 (REQ-11468, frente #1318):** el sync diario se rindió tras 20 min esperando un deploy de 33 min (16-12) y lo mismo el 13-12; no escribió nada. Espera a 90 min y tope del job a 240. `docs/incidentes/INC-040.md`.
+| REQ-11427 | Ficha en 6 idiomas: títulos y cancelación | NUEVO | src/ficha/lib/cross-sell-view.ts, others-input.ts, panel-view.ts, cancellation.ts | src/ficha/lib/textos-ficha-6-idiomas.test.ts | CUMPLIDO |
 Actualizado: 11 dic 2026, 23:15 UTC (17:15 CDMX): agente «rendimiento» (Opus). **REQ-11017:** medido en producción: el aviso no tapa buscador ni H1 a 390 ni a 1366 y no es el LCP; a 1366 tapa la tarjeta «En pantalla» del hero del inicio y a 390 la franja de la primera tarjeta de /tours que asoma al pie. Gate para el PO en el PR.
 Actualizado: 11 dic 2026, 23:05 UTC (17:05 CDMX): agente «rendimiento» (Opus). **REQ-11060:** medido en producción (header: póster de 2 KB + video de 32 KB, sin errores); la pantalla de error global pasa del WebP de 183 KB al mismo video. Falta solo el OK visual del PO.
 Actualizado: 11 dic 2026, 22:55 UTC (16:55 CDMX): agente «rendimiento» (Opus). **REQ-11013:** evidencia en producción (srcset 320/480/640 con `sizes` y medidas; 0 `<img>` sin medidas en /tours) y prueba nueva de que las 8 tarjetas usan `CardImage` (`perf/lib/card-image-uso.test.ts`, 9 verdes). Falta solo el OK visual del PO.
@@ -12,6 +13,29 @@ Actualizado: 16 dic 2026, 00:20 UTC (15-12, 18:20 CDMX): hilo «Cerrar folios ab
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11216 | «Prestadores de servicios» en /terminos | NUEVO | `src/legal/lib/prestadores.ts` | `src/legal/lib/prestadores.test.ts` | CUMPLIDO |
+| REQ-11428 | Carrito, reserva y pago en 6 idiomas | NUEVO | `src/cart/lib/copy.ts` | `src/cart/lib/copy.test.ts` | CUMPLIDO |
+| REQ-10604 | Arma tu viaje, eventos y reserva en otros idiomas | NUEVO | `src/cart/lib/copy.ts` | `src/cart/lib/copy.test.ts` | CUMPLIDO |
+| REQ-11426 | Taxonomía y filtros en 6 idiomas | NUEVO | `src/taxonomy/lib/filters.ts`, `terminos-idiomas.ts` | `src/taxonomy/lib/etiquetas-6-idiomas.test.ts` | CUMPLIDO |
+| REQ-10631 | Clasificación en los 6 idiomas del sitio | NUEVO | `src/taxonomy/lib/filters.ts` | `src/taxonomy/lib/etiquetas-6-idiomas.test.ts` | CUMPLIDO |
+| REQ-10901 | Punto final del servicio en el punto de encuentro | NUEVO | `src/ficha/` | `src/ficha/lib/punto-final.test.ts` | CUMPLIDO |
+| REQ-10908 | Recogida en hotel en el punto de encuentro | NUEVO | `src/ficha/` | `src/ficha/lib/recogida-hotel.test.ts` | CUMPLIDO |
+| REQ-11410 | Casilla del tutor cuando viaja un menor | NUEVO | `src/booking/` | pruebas REQ-11410 | CUMPLIDO |
+| REQ-11411 | Tutor en el panel y en el resumen de Mila | NUEVO | `src/booking/` | pruebas REQ-11411 | CUMPLIDO |
+| REQ-10641 | Accesibilidad AA (axe en el humo y contraste) | NUEVO | `src/ops/lib/a11y.ts` | `src/ops/lib/a11y.test.ts` | CUMPLIDO |
+| REQ-10907 | «Visa y requisitos» en «Antes de ir» | NUEVO | `src/ficha/` | `src/ficha/lib/visa-antes-de-ir.test.ts` | CUMPLIDO |
+| REQ-11397 | Tarjetas del inicio sin etiquetas HTML del proveedor | NUEVO | `src/tours/lib/experience-card.ts` | `src/tours/lib/card-sin-html.test.ts` | CUMPLIDO |
+| REQ-11126 | Regla de operación del plan del 4-12 | NUEVO | — | — | CUMPLIDO |
+| REQ-11152 | Lista consolidada de pendientes del 7-12 | NUEVO | — | — | CUMPLIDO |
+| REQ-10683 | Folios de otros proyectos en revisiones de 12 h | NUEVO | — | — | CANCELADO |
+| REQ-1404 | Borrador viejo a Fantástica China | NUEVO | — | — | CANCELADO |
+| REQ-11142 | Carrusel 60/40 y header 64 px en celular | NUEVO | `src/cart/lib/empty-carousel.ts`, `src/components/layout/Navbar.tsx` | `src/cart/lib/empty-carousel.test.ts` | CUMPLIDO |
+| REQ-062 | Header con logo animado en todas las páginas públicas | NUEVO | `src/layout/` | `src/layout/site-header.test.ts` | CUMPLIDO |
+| REQ-11060 | Logo animado ligero (≤ 40 KB) | NUEVO | `src/perf/lib/logo.ts` | `src/perf/lib/logo.test.ts` | CUMPLIDO |
+| REQ-068 | Menú en celular con las secciones del inicio | NUEVO | `src/home/lib/sections.ts`, `src/tours/lib/menu.ts` | `src/home/lib/sections.test.ts` | CUMPLIDO |
+| REQ-10669 | Taxonomía guardada en la base y la página la lee | NUEVO | `src/taxonomy/lib/stored.ts`, `store-pass.ts`, `stored-read.ts` | `src/taxonomy/lib/stored.test.ts` | CUMPLIDO |
+| REQ-10676 | La página lee solo lo guardado; recálculo al publicar reglas | NUEVO | `src/taxonomy/stored-read.ts` | `src/taxonomy/lib/stored.test.ts` | CUMPLIDO |
+| REQ-1393 | Guardar el skill acuerdo-intermediacion-proveedor | NUEVO | — (skill instalado) | — | CUMPLIDO |
 | REQ-424 | Sin faceta «presupuesto» ni «Luna de miel» | RETRO | `src/taxonomy/data/dictionary.json` | `src/taxonomy/lib/circuit-facts.test.ts` (2) | CUMPLIDO |
 | REQ-426 | 6 continentes; rutas sin continente | RETRO | `src/home/lib/continents.ts` | `src/home/lib/continents.req426.test.ts` (3) | CUMPLIDO |
 | REQ-1299 | Mila no acepta condiciones de pago en borradores | RETRO | `src/proveedores/lib/borrador.ts`, `plantillas.ts` | `src/proveedores/lib/proveedores.test.ts` (2) | CUMPLIDO |
@@ -1590,7 +1614,7 @@ Fase «Antes de código»: solo documentos. Ningún REQ tiene código ni test to
 | REQ-406 | Corrige la regla de La Primera Pieza: precio 0 → pieza-libre, salvo 8, 17, 20, 24, 26, 28, 29, 30, 31 y 35 (hoy faltan la 26 y la 31). | `src/taxonomy/lib/primera-pieza.ts`, `destinations/lib/catalog.ts` (propuesto) | — | PENDIENTE |
 | REQ-407 | Las categorías 8 (online) y 31 (servicios de viaje) → formato «fuera»: no salen en Destinos ni en el sitemap y no cuentan para la regla de… | `destinations/lib/catalog.ts`, `indexing.ts` (propuesto) | — | PENDIENTE |
 | REQ-408 | Los ids 1, 2, 6 y 9, o cualquier id nuevo, → «por-revisar»: no se publican y se registran en el log del sync. | `src/taxonomy/lib/format.ts`, `recompute.ts` (propuesto) | — | PENDIENTE |
-| REQ-409 | La clasificación se guarda en campos o en una tabla propia de Travel Puzzle, nunca sobre los campos del proveedor. Se recalcula en cada… | `src/taxonomy/recompute.ts`, `migrations/0017_taxonomia.sql` (propuesto) | — | EN CURSO (conciliación 11-12-2026: 21 tests verdes; falta: listo, falta encender `TAXONOMY_SYNC_ENABLED` (hoy "false", detenida por INC-015).) |
+| REQ-409 | La clasificación se guarda en campos o en una tabla propia de Travel Puzzle, nunca sobre los campos del proveedor. Se recalcula en cada… | `src/taxonomy/recompute.ts`, `migrations/0017_taxonomia.sql` (propuesto) | — | REEMPLAZADO por REQ-11444/REQ-11445 (16-12-2026, TAXONOMY_SYNC_ENABLED="guardar,leer") |
 | REQ-410 | Formato: activo desde el primer día. Tema: se publica solo si una muestra revisada a mano de 200 tours da ≥ 90 % de precisión… el estado de… | `src/taxonomy/lib/publish.ts` (propuesto) | — | PENDIENTE (muestra entregada para revisión) |
 | REQ-411 | «Ciudad y barrios» queda como base, no como filtro (marca el 70 % del catálogo). Revisar falsos positivos conocidos: «game» en… | `src/taxonomy/lib/themes.ts` (propuesto) | — | PENDIENTE |
 | REQ-412 | Regla dura: un formato, tema o atributo sin productos activos para esa ciudad o filtro no se muestra. Nunca un chip, conteo o sección en… | `src/taxonomy/lib/publish.ts` (propuesto) | — | PENDIENTE |
