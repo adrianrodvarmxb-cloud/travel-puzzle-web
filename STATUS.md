@@ -2456,6 +2456,8 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11474 | Con o sin convenio firmado, proveedor sin API retiene hasta que el proveedor confirme; firmar no abre cobro directo | NUEVO (PO, 16-12-2026) | `src/reservas-proveedor/lib/dinero.ts`, `src/proveedores/lib/publicacion.ts` | `src/reservas-proveedor/lib/retener-hasta-confirmar.test.ts` | CUMPLIDO |
+| REQ-11478 | Agente «Convenios»: tablero único de contratos por proveedor (etapa, quién, puntos abiertos) y bloque por proveedor para el resumen de las 8:00 (boletines fuera, decisiones A/B/C) | NUEVO (PO, 17-12-2026; folio en PR #1364) | `src/proveedores/lib/convenios-tablero.ts` | `src/proveedores/lib/convenios-tablero.test.ts` (3 en verde 17-12) | EN CURSO |
+| REQ-10670 / REQ-10677 | Resumen diario de Mila a las 8:00 CDMX todos los días (PO 17-12, tarjeta) | RETRO | `src/proveedores/lib/resumen-diario.ts` | `src/proveedores/lib/resumen-diario.test.ts` (4 en verde 17-12) | EN CURSO |
 
 ## «Mi reserva» como los referentes (17-12-2026, REQ-10642 + REQ-10604)
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
