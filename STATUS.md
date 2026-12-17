@@ -1,10 +1,13 @@
 # STATUS — travel-puzzle-web
 
 Actualizado: 17 dic 2026, 15:10 UTC (09:10 CDMX): hilo «Acelerar el sitio en móvil». **REQ-1560 (LCP móvil), decisión del PO 17-12 «Fotos de carruseles más ligeras»:** en celular las fotos de los carruseles del inicio (`ExperienceCard` look showcase) bajan como máximo 480 px (`<picture>` con `<source media="(max-width: 640px)">`); escritorio y /tours sin cambio. Prueba `npx vitest run src/components/tours/ExperienceCard.test.ts`. Espera OK visual del PO con capturas 390/1366.
+Actualizado: 17 dic 2026, 15:00 UTC (09:00 CDMX): constructora (Fable). **REQ-11454 (folio abierto; congelamiento):** ciudades de Big Bus y demás complementos en modo solicitud (`providerCities`, Trip + Agency) se leían de D1 en cada visita a una ciudad, /traslados y /arma-tu-viaje sin caché (6,042 × 558 = 3.4 M filas/día, reporte del 17-12 run 50067639290); ahora memo sin idioma de 30 min (`POLICY.companionCities`). Medir en el reporte del 18-12.
 
 Actualizado: 17 dic 2026, 08:50 UTC (02:50 CDMX): constructora (Fable). **REQ-11412 (folio abierto; congelamiento):** candidatas, cifras y geo del inicio (memos sin idioma en KV) de 30 min a 3 h con `POLICY.homeCatalogo`: las candidatas leían 60,647 filas × 150 rearmados = 9.1 M filas/día (reporte de D1 del 17-12, run 49991377645). El HTML del inicio sigue en 30 min. Prueba `src/perf/lecturas-d1-cache.test.ts`.
 
 Actualizado: 17 dic 2026, 06:45 UTC (00:45 CDMX): hilo «Acelerar el sitio en móvil». **REQ-1560 (LCP móvil):** la foto principal de la ficha, la galería y los viajes ofrece 750 y 828 de ancho (`HERO_WIDTHS`): el celular de Lighthouse (412 × 1.75) baja ~62 KB en vez de ~92 KB. Misma nitidez en pantalla (el ancho elegido sigue ≥ el que pide el celular). Prueba `npx vitest run src/perf/srcset-components.test.ts`.
+| REQ-300 | Encabezado del home en reservación y cancelación | RETRO | src/layout, src/components/booking | src/layout/site-header.test.ts | CUMPLIDO |
+| REQ-11140 | Tarjeta de experiencia como los referentes | NUEVO | src/tours | ver fila | CUMPLIDO |
 
 Actualizado: 17 dic 2026, 06:30 UTC (00:30 CDMX): hilo «Acelerar el sitio en móvil». **Lecturas de D1 (REQ-11454; folio congelado):** carrusel principal y destinos del inicio (~3.3 M filas/día + groupBy por ciudad, reporte de D1 del 17-12) se leen una vez para los 6 idiomas: memo `homeGeo` (30 min, KV). Sin cambio visible. Prueba `npx vitest run src/home/load.test.ts -t memoGeo`. Medir en el reporte de D1 del 18-12.
 
@@ -2454,3 +2457,9 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11474 | Con o sin convenio firmado, proveedor sin API retiene hasta que el proveedor confirme; firmar no abre cobro directo | NUEVO (PO, 16-12-2026) | `src/reservas-proveedor/lib/dinero.ts`, `src/proveedores/lib/publicacion.ts` | `src/reservas-proveedor/lib/retener-hasta-confirmar.test.ts` | CUMPLIDO |
+
+## «Mi reserva» como los referentes (17-12-2026, REQ-10642 + REQ-10604)
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-10642 | Voucher de la reserva por enlace (sin sesión), «Antes de ir» y «¿No encuentras a tu guía?» con Mila | PO, tarjeta 17-12-2026 | `src/booking/lib/voucher-reserva.ts`, `src/booking/lib/reserva-extras.ts`, `src/app/reserva/[token]/voucher/route.ts`, `src/app/reserva/[token]/BookingPageView.tsx` | `src/booking/lib/reserva-extras.test.ts` | EN CURSO (espera OK visual del PO) |
+| REQ-10604 | /reserva/{token} en los 6 idiomas (hallazgo de la revisión de REQ-300) | Decisión 26 del PO | `src/booking/lib/reserva-copy.ts`, `src/booking/reserva-lang.ts`, `src/app/reserva/[token]/page.tsx`, `CancelBooking.tsx`, `TripLinkCard.tsx`, `email-ui.tsx` | `src/booking/lib/reserva-copy.test.ts`, `reserva-extras.test.ts` | Hallazgo en curso (espera OK visual) |

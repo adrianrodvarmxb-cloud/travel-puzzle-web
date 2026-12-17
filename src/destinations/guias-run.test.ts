@@ -149,4 +149,12 @@ describe("REQ-11447: la elección del día salta las ciudades de la reserva", ()
     expect(await reserveCitiesFromGitHub("o/r", mal, (l) => log.push(l))).toBeNull();
     expect(log.join(" ")).toMatch(/reserva/);
   });
+
+  it("REQ-11447: sin credencial, un 404 no se toma como reserva vacía (repo privado): devuelve null y avisa", async () => {
+    const no = async () => ({ ok: false, status: 404, text: async () => "" });
+    const log: string[] = [];
+    expect(await reserveCitiesFromGitHub("o/r", no, (l) => log.push(l), { autenticado: false })).toBeNull();
+    expect(log.join(" ")).toMatch(/privado|credencial/);
+    expect(await reserveCitiesFromGitHub("o/r", no, () => {}, { autenticado: true })).toEqual([]);
+  });
 });
