@@ -299,8 +299,8 @@
     // REQ-677: encendida con OK del PO (Gate 3 «URL por idioma ya»), tras Olas 0–3 en main y ensayo #216 en verde.
     // REQ-11427 / REQ-11033 (cron de traducciones, sin variable nueva: el Worker está en el tope de 128): la lista
     // "true,traducir-viajes" traduce los viajes publicados y "true,traducir-viajes,traducir-tours" además los tours de
-    // Tangol (requiere la migración 0049). Hoy APAGADO ("true" = solo URL por idioma). Se enciende con el OK del PO.
-    "LOCALE_URLS_ENABLED": "true",
+    // Tangol (requiere la migración 0049). Viajes ENCENDIDO con el OK del PO (17-12-2026); Tangol tras aplicar la 0049.
+    "LOCALE_URLS_ENABLED": "true,traducir-viajes",
     // Carruseles del home (REQ-450, REQ-453): «Los más elegidos» por medidor de reseñas (bayesiano, cualquier proveedor)
     // y «Excursiones de un día». "true" con preview con la bandera encendida, prueba de humo y OK del PO.
     "CARRUSELES_HOME_ENABLED": "true",

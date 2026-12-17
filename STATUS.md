@@ -1517,7 +1517,7 @@ Funciones en `src/ops/lib/metrics.ts` (`evaluateMetrics` compara contra `METRIC_
 | Tasa de agregado del carrusel por categoría | se mide 4 semanas y luego se fija | sin medir (carrusel apagado) | logs `[carrusel-evento]` (`addRateByCategory`) |
 
 ## La Primera Pieza — Olas 4, 5 y 6: lógica pura (5 nov 2026)
-| REQ-088 | Rutas /la-primera-pieza, /destinos, país, ciudad (free tours, tours + viajes propios, traslados) y ficha, desde los datos | `src/destinations/lib/catalog.ts`, `page-model.ts`, `repository.ts`, `load.ts`, `server.ts`, `src/app/la-primera-pieza`, `src/app/destinos/**` | `catalog.test.ts`, `page-model.test.ts` | CUMPLIDO (tras PRIMERA_PIEZA_ENABLED="false"; sin slugs en producción no aparece nada) |
+| REQ-088 | Rutas /la-primera-pieza, /destinos, país, ciudad (free tours, tours + viajes propios, traslados) y ficha, desde los datos | `src/destinations/lib/catalog.ts`, `page-model.ts`, `repository.ts`, `load.ts`, `server.ts`, `src/app/la-primera-pieza`, `src/app/destinos/**` | `catalog.test.ts`, `page-model.test.ts`, `primera-pieza-destacados.test.ts` | CUMPLIDO (tras PRIMERA_PIEZA_ENABLED="false"; sin slugs en producción no aparece nada) |
 | REQ-089 | Regla de indexación de ciudad (noindex, fuera del sitemap) | `src/destinations/lib/indexing.ts`, `catalog.ts`, `page-model.ts` | `indexing.test.ts`, `catalog.test.ts`, `page-model.test.ts` | CUMPLIDO → **REEMPLAZADO** por REQ-407 (6-11-2026, plan de taxonomía; el código actual sigue vigente hasta que el nuevo esté CUMPLIDO) |
 | REQ-090 | noindex tras 14 días seguidos; el sync blindado guarda City.indexableSince/failingSince al cerrar cada corrida exitosa | `src/destinations/lib/indexing.ts` (`planCityIndexing`), `src/catalog/guarded-sync.ts`, `guarded-repository.ts` (`createCityIndexRepo`), `lib/sql.ts` (`cityIndexStatements`), `src/destinations/lib/catalog.ts` | `indexing.test.ts`, `guarded-sync.test.ts`, `sql.test.ts`, `catalog.test.ts` | CUMPLIDO (lo escribe el sync con SYNC_GUARD_ENABLED; lo lee /destinos con PRIMERA_PIEZA_ENABLED) |
 | REQ-091 | País indexable; ciudad sin tours = 404 | `src/destinations/lib/indexing.ts`, `catalog.ts`, `app/destinos/[pais]/[ciudad]/page.tsx` | `indexing.test.ts`, `catalog.test.ts`, `page-model.test.ts` | CUMPLIDO |
@@ -2460,10 +2460,12 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11472 | INC-039: Mila copia siempre a Adri y a Claudia | NUEVO | src/notifications/lib/correo-mila.ts, src/notifications/lib/remitente-mila.ts | src/notifications/lib/correo-mila.test.ts | EN CURSO |
 | REQ-11466 | Facebook no publica tarjetas sin imagen (vuelve a leer el enlace o sale como foto) y reparación de los posts del 6-16 dic | NUEVO (INC-038) | src/redes/run.ts, src/redes/lib/api.ts, src/redes/lib/reparar-facebook.ts, src/redes/reparar-facebook.ts, src/scripts/redes-facebook-reparar.ts, .github/workflows/redes-facebook-reparar.yml | src/redes/run.test.ts, src/redes/lib/reparar-facebook.test.ts, src/redes/reparar-facebook.test.ts | EN CURSO |
 | REQ-11467 | robots.txt: lectores de vista previa leen URL con utm/gclid/fbclid | NUEVO (INC-038) | src/seo/lib/robots.ts | src/seo/lib/robots.test.ts | CUMPLIDO |
+| REQ-11475 | Correo de la retención en los 6 idiomas del sitio (es, en, pt, fr, de, it), con la fecha del plazo en el idioma del cliente | NUEVO (PO, 16-12-2026) | `src/payments/lib/email.ts`, `src/payments/service.ts`, `src/reservas-proveedor/deps.ts` | `src/payments/correo-retencion-idiomas.test.ts` | CUMPLIDO |
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11474 | Con o sin convenio firmado, proveedor sin API retiene hasta que el proveedor confirme; firmar no abre cobro directo | NUEVO (PO, 16-12-2026) | `src/reservas-proveedor/lib/dinero.ts`, `src/proveedores/lib/publicacion.ts` | `src/reservas-proveedor/lib/retener-hasta-confirmar.test.ts` | CUMPLIDO |
+| REQ-11476 | Pie legal y botón «Escríbele a Mila» de los correos en pt, fr, de, it | NUEVO (PO, 17-12-2026) | `src/notifications/lib/email-layout.ts`, `src/payments/lib/email.ts` | `src/notifications/lib/correo-idiomas.test.ts`, `src/payments/correo-retencion-idiomas.test.ts` | CUMPLIDO |
 
 ## «Mi reserva» como los referentes (17-12-2026, REQ-10642 + REQ-10604)
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

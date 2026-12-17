@@ -123,7 +123,7 @@ export interface WebhookDeps {
    */
   avisoPOHeld?(held: { requestId: string; amountCentavos: number; heldAt: Date }): Promise<unknown>;
   /** REQ-11383: «te confirmamos antes del …» para el correo de la retención (tras afterHeld). Sin él o si falla, el texto de siempre. */
-  plazoRetencion?(ref: string, heldAt: Date): Promise<string | null>;
+  plazoRetencion?(ref: string, heldAt: Date, idioma?: string | null): Promise<string | null>;
   /**
    * REQ-11425 (REQ-10613): registra un reembolso total avisado por Stripe: el pago pasa de «paid» a «refunded» solo si no lo
    * estaba. Busca por `paymentId` o, sin él, por la intención de pago. Devuelve el pago si cambió; null si ya estaba o no es
@@ -177,7 +177,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     await d.setRequestStatus(heldNow.requestId, "held");
     const hreq = await d.findRequest(heldNow.requestId);
     if (hreq) {
-      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, original: origen(heldNow) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, avisos: hreq.avisos /* REQ-11331 */, operador: hreq.operador ?? null /* REQ-10794 */ };
+      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, original: origen(heldNow) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, avisos: hreq.avisos /* REQ-11331 */, operador: hreq.operador ?? null /* REQ-10794 */, idioma: hreq.language /* REQ-11475 */ };
       // REQ-10566; REQ-11336: la reserva en línea va PRIMERO. Si Tangol confirmó y se cobró, el voucher (REQ-11325) es el único
       // correo al cliente (como los referentes): no sale el «retuvimos tu tarjeta». REQ-11340: si la reserva en línea tomó la
       // solicitud, tampoco el aviso «pídela al proveedor» (REQ-11252); el equipo recibe su aviso de siempre.
@@ -185,7 +185,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
       if (d.afterHeld) {
         try { enLinea = reservaEnLinea(await d.afterHeld(hreq.ref)); } catch (e) { console.error(`[pagos] reserva tras retención ${hreq.ref}:`, (e as Error).message); }
       }
-      const confirmarAntesDe = d.plazoRetencion ? await d.plazoRetencion(hreq.ref, d.now).catch(() => null) : null; // REQ-11383
+      const confirmarAntesDe = d.plazoRetencion ? await d.plazoRetencion(hreq.ref, d.now, hreq.language).catch(() => null) : null; // REQ-11383
       if (!enLinea.confirmada) await d.sendCustomer({ to: hreq.email, ...buildHeldCustomerEmail({ ...info, confirmarAntesDe }) }).catch((e) => console.error(`[pagos] correo retenida ${hreq.ref}:`, (e as Error).message));
       await d.sendTeam(buildHeldTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo retenida ${hreq.ref}:`, (e as Error).message));
       // REQ-11252
