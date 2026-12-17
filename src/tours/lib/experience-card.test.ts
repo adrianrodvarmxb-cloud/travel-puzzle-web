@@ -106,3 +106,10 @@ describe("tarjeta única de experiencia", () => {
     expect(experienceCard(base, "fr")).toEqual(experienceCard(base, "fr"));
   });
 });
+
+describe("PO 16 dic 2026: tarjeta con pesos finales arriba y la moneda del proveedor abajo", () => {
+  it("REQ-11458: la moneda del proveedor va en `sub`; FREETOUR (aprox.) sigue como antes", () => {
+    expect(cardPrice({ free: false, label: { main: "MXN $525", approx: "Equivale a €25 EUR" } }, "es")).toEqual({ text: "Desde MXN $525", free: false, sub: "Equivale a €25 EUR" });
+    expect(cardPrice({ free: false, label: { main: "EUR €25", approx: "aprox. MXN $510" } }, "es")?.text).toBe("Desde aprox. MXN $510 · EUR €25");
+  });
+});

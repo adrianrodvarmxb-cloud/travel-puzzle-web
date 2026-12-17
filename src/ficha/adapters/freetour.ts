@@ -26,6 +26,7 @@ import { hoursFromPolicyText, singleCancellation } from "../lib/cancellation";
 import { dificultadDesdeTexto } from "@/taxonomy/lib/difficulty";
 import { departureTimes, whiteLabelList, whiteLabelText } from "@/tours/lib/practical-info";
 import { tipGuide } from "@/tours/lib/tip-guide";
+import { visaPorPaises } from "@/ficha/lib/visa-pais";
 
 export const FREETOUR = "freetour";
 /** D3: tours de pago, gratis con reembolso hasta 24 h antes. */
@@ -152,6 +153,7 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
     price: free ? null : { amount: price, currency: r.priceCurrency || "EUR", per: "person" },
     options: [],
     whatToBring: providerLines(r.whatToBring), // REQ-10924, REQ-10974
+    visa: visaPorPaises([i.country.code], i.lang), // REQ-11473: requisitos por país (pasaporte mexicano), con fuente
     requirements: providerLines(r.physicalRequirements), // REQ-10924, REQ-10974
     cancellation: free ? freeTourCancellation(i.lang) : paidTourCancellation(r.cancellationPolicy), // REQ-10923, REQ-10924
     notes: providerLines(r.providerNotes), // REQ-10974

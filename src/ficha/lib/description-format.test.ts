@@ -66,3 +66,22 @@ describe("REQ-11066 (pedido de ficha M2, M3 y F9): descripción en bloques, list
     expect(descriptionHtml("<p>- Faro: vista</p>", "tangol")).toBe("<ul><li><strong>Faro</strong>: vista</li></ul>");
   });
 });
+
+describe("PO 16 dic 2026: sin la oración de disponibilidad antes de cobrar (proveedores sin API)", () => {
+  it("REQ-11459: quita la oración de Extime y deja el resto del párrafo", () => {
+    const html = "<p>Audioguía en español en app y entradas con acceso prioritario. Tu asesor de Travel Puzzle confirma la disponibilidad con Extime Travel antes de cualquier cobro.</p>";
+    expect(formatDescription(html)).toBe("<p>Audioguía en español en app y entradas con acceso prioritario.</p>");
+  });
+  it("REQ-11459: si la oración va sola en su párrafo, el párrafo desaparece", () => {
+    expect(formatDescription("<p>Visita al Louvre.</p><p>Tu asesor de Travel Puzzle confirma la disponibilidad con Extime Travel antes de cualquier cobro.</p>")).toBe("<p>Visita al Louvre.</p>");
+    expect(formatDescription("<p>Reserva bajo solicitud: confirmamos disponibilidad con el operador local en 24 a 48 horas hábiles antes de cualquier cobro.</p>")).toBeNull();
+  });
+  it("REQ-11459: quita también la versión de Big Bus («…confirma la disponibilidad y compra el boleto por ti») y su par en inglés", () => {
+    expect(formatDescription("<p>Recorre Sydney en autobús panorámico. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.</p>")).toBe("<p>Recorre Sydney en autobús panorámico.</p>");
+    expect(formatDescription("<p>Hop-on hop-off bus. Your Travel Puzzle advisor confirms availability and buys the ticket for you.</p>")).toBe("<p>Hop-on hop-off bus.</p>");
+  });
+  it("REQ-11459: no toca oraciones que solo hablan de disponibilidad o de cobro por separado", () => {
+    const html = "<p>Sujeto a disponibilidad. El cobro se hace en pesos.</p>";
+    expect(formatDescription(html)).toBe(html);
+  });
+});

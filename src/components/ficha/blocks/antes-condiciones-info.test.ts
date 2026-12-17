@@ -5,7 +5,7 @@ import { AntesDeIrBlock } from "./AntesDeIrBlock";
 import { CondicionesBlock } from "./CondicionesBlock";
 import { InfoImportanteBlock } from "./InfoImportanteBlock";
 import { beforeYouGoView, conditionsText, conditionsView, importantInfoView } from "@/ficha/lib/conditions-view";
-import { bookingSteps } from "@/trips/lib/booking-steps";
+import { bookingStepsTexto as bookingSteps } from "@/trips/lib/booking-steps"; // textos conservados; REQ-11461 los oculta en la ficha
 import { fichaEjemplo } from "@/ficha/lib/fixtures";
 
 const f = fichaEjemplo();

@@ -12,9 +12,9 @@ export function MobileBar({ view }: { view: MobileBarView | null }) {
         <div data-barra-celular className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0A1330]/95 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 backdrop-blur">
             <div className="mx-auto flex max-w-xl items-center justify-between gap-4">
                 {view.priceText ? (
-                    <p data-barra-precio className="font-display min-w-0 truncate text-lg font-bold leading-tight text-white">
-                        {view.localUrl ? <LocalPrice text={view.priceText} localUrl={view.localUrl} /> : view.priceText}
-                    </p>
+                    <div data-barra-precio className="font-display min-w-0 text-base font-bold leading-tight text-white" /* REQ-11458: sin truncar; el precio y su nota caben en dos líneas */>
+                        {view.localUrl ? <LocalPrice text={view.priceText} localUrl={view.localUrl} note={view.note ?? null} withNote shortNote /* PO 16 dic: + moneda del proveedor */ /> : view.priceText}
+                    </div>
                 ) : <span />}
                 <a href={view.href} className="shrink-0 rounded-xl bg-[#C12909] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#A32207]">{view.cta}</a>
             </div>

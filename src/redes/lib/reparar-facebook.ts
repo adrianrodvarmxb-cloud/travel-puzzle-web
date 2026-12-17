@@ -36,3 +36,18 @@ export function postsSinImagen(data: unknown, sitio: string): PostFb[] {
   const posts = ((data as { data?: unknown[] } | null)?.data ?? []).map(leerPost).filter((p): p is PostFb => !!p);
   return posts.filter((p) => !p.conImagen && (() => { try { return new URL(p.link).host === host; } catch { return false; } })());
 }
+
+/**
+ * REQ-11466 (INC-038), plan B con OK del PO: si Facebook no actualiza la tarjeta, el post se vuelve a publicar como foto
+ * (misma imagen que Instagram, mismo texto con el enlace) y el post gris se borra. Borrar solo con confirmar=SI.
+ */
+// REQ-11466
+export function borrarPostRequest(c: { graph: string; token: string }, id: string): { url: string; method: "DELETE" } {
+  return { url: `${graphUrl(c.graph, id)}?access_token=${encodeURIComponent(c.token)}`, method: "DELETE" };
+}
+
+/** REQ-11466: ruta del artículo (/blog/...) del enlace del post, sin parámetros. */
+// REQ-11466
+export function rutaDelEnlace(link: string, sitio: string): string | undefined {
+  try { const u = new URL(link); return u.host === new URL(sitio).host ? u.pathname.replace(/\/+$/, "") : undefined; } catch { return undefined; }
+}

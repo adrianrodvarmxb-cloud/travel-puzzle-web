@@ -89,7 +89,8 @@ export function cardDuration(d: { minutes?: number | null; days?: number | null;
   return h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
-export interface CardPrice { text: string; free: boolean }
+/** `sub` (PO 16 dic 2026): línea chica bajo el precio con la moneda del proveedor. */
+export interface CardPrice { text: string; free: boolean; sub?: string | null }
 export interface PriceParts { main: string; approx: string | null }
 
 /**
@@ -98,9 +99,13 @@ export interface PriceParts { main: string; approx: string | null }
  * - De pago con etiqueta del servidor (tourPriceLabel, D4): «Desde aprox. MXN $X · EUR €Y»; sin tipo de cambio, «Desde EUR €Y».
  * - Sin etiqueta: «Desde EUR 99» con el dato crudo (como hoy).
  */
+const APPROX_PREFIX = /^(aprox\.|approx\.|ca\.|env\.|circa)\s/i;
+
 export function cardPrice(p: { free: boolean; label?: PriceParts | null; price?: number | null; currency?: string | null }, lang: string): CardPrice | null {
   const c = CARD_COPY[cardLang(lang)];
   if (p.free) return { text: c.free, free: true };
+  // PO 16 dic 2026: si `approx` es la moneda del proveedor (no «aprox. …»), va abajo en chico y los pesos finales arriba.
+  if (p.label?.approx && !APPROX_PREFIX.test(p.label.approx)) return { text: `${c.from} ${p.label.main}`, free: false, sub: p.label.approx };
   if (p.label) return { text: p.label.approx ? `${c.from} ${p.label.approx} · ${p.label.main}` : `${c.from} ${p.label.main}`, free: false };
   if (p.price && p.price > 0 && p.currency) return { text: `${c.from} ${p.currency} ${Number.isInteger(p.price) ? p.price : p.price.toFixed(2)}`, free: false };
   return null;

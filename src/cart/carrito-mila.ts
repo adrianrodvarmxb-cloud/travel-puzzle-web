@@ -9,11 +9,14 @@ import { itineraryByDay, totalsByCurrency, type ServerCart } from "./lib/server-
 import { itineraryView } from "./lib/itinerary-view";
 import { codigoLectura, leerCodigoLectura } from "./lib/mila";
 import { parseCartCookie } from "./lib/priced-piece";
+import type { FxRates } from "@/trips/lib/money";
 
 export interface CarritoMilaDeps {
   enabled: boolean;
   repo: { loadForReader(id: string, prefijo: string): Promise<ServerCart | null>; load(id: string, ownerHash: string): Promise<ServerCart | null> };
   sha256(text: string): Promise<string>;
+  /** REQ-11458: tipo de cambio para dar a Mila los mismos pesos finales que ve el viajero; sin él, como antes. */
+  fx?: () => Promise<FxRates | null>;
 }
 
 // REQ-11430
@@ -23,12 +26,12 @@ export async function carritoParaMila(deps: CarritoMilaDeps, codigo: string | nu
   if (!c) return { status: 200, body: { ok: false, motivo: "sin_codigo" } };
   const cart = await deps.repo.loadForReader(c.id, c.prefijo);
   if (!cart || cart.lines.length === 0) return { status: 200, body: { ok: false, motivo: "vacio" } };
-  const v = itineraryView({ ok: true, lines: cart.lines, days: itineraryByDay(cart.lines), ...totalsByCurrency(cart.lines) }, "es");
+  const v = itineraryView({ ok: true, lines: cart.lines, days: itineraryByDay(cart.lines), ...totalsByCurrency(cart.lines) }, "es", deps.fx ? await deps.fx().catch(() => null) : null); // REQ-11458
   return {
     status: 200,
     body: {
       ok: true,
-      piezas: v.days.flatMap((d) => d.items.map((i) => ({ slug: i.ref, fecha: i.date, dia: d.label, titulo: i.title, personas: i.people, precio: i.quote ? null : i.price, porCotizar: i.quote }))),
+      piezas: v.days.flatMap((d) => d.items.map((i) => ({ slug: i.ref, fecha: i.date, dia: d.label, titulo: i.title, personas: i.people, precio: i.quote ? null : i.sub ? `${i.price} · ${i.sub}` : i.price, /* REQ-11458 */ porCotizar: i.quote }))),
       total: v.totals,
       porCotizar: v.quotes,
     },

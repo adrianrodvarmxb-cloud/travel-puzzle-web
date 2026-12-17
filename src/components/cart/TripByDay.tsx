@@ -23,6 +23,7 @@ export function TripByDay({ view, lang = 'es', milaHref = null }: { view: Itiner
                                     <div>
                                         <p className="font-semibold text-white">{i.title}</p>
                                         <p className="text-sm text-slate-300">{i.people} · <span className={i.quote ? 'text-slate-300' : 'text-[#EAF54F]'}>{i.price}</span></p>
+                                        {i.sub && <p data-precio-proveedor className="text-xs text-slate-400">{i.sub}</p> /* REQ-11458 */}
                                     </div>
                                     <RemoveCartLine refId={i.ref} date={i.date} label={c.remove} />
                                 </li>

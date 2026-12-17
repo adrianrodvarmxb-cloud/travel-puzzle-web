@@ -1,3 +1,4 @@
+import { isProviderCurrencyText } from "@/trips/lib/money";
 /**
  * REQ-10910 · Barra fija de precio y reserva en celular para la ficha única de viajes (decisión 25 del plan; anexo 3
  * punto 10 del PO, 26-11-2026: «hoy no existe; solo es fijo el menú»). Bloquea el "true" de `FICHA_UNICA_TRIP_ENABLED`.
@@ -13,6 +14,8 @@ export interface MobileBarView {
   priceText: string | null;
   /** REQ-10874: ruta para pedir el precio en la moneda del visitante; null = no se pide. */
   localUrl: string | null;
+  /** PO 16 dic 2026: nota chica del precio (moneda del proveedor). */
+  note?: string | null;
   /** Texto del botón según el control del panel. */
   cta: string;
   /** Ancla del panel en la misma página (el panel va debajo del contenido en celular). */
@@ -30,6 +33,14 @@ const CTA: Record<FichaLang, Record<"request-form" | "purchase-box" | "calendar"
   it: { "request-form": "Richiedi prenotazione", "purchase-box": "Acquista", calendar: "Prenota", advisor: "Prenota con un consulente" },
 };
 
+/** REQ-11458: en la barra solo «Equivale a €84 EUR»; «Precio final en pesos» ya está en el panel y cortaba la línea. */
+// REQ-11458
+export function notaBarra(note: string | null): string | null {
+  if (!note) return null;
+  const [primera] = note.split(" · ");
+  return isProviderCurrencyText(primera) ? primera : note;
+}
+
 // REQ-10910
 export function mobileBarView(panel: PanelView, lang: FichaLang): MobileBarView | null {
   const control = panel.plan.control;
@@ -39,6 +50,7 @@ export function mobileBarView(panel: PanelView, lang: FichaLang): MobileBarView 
   return {
     priceText: panel.price?.text?.trim() || null,
     localUrl: panel.price?.localUrl ?? null,
+    note: notaBarra(panel.price?.note ?? null), // PO 16 dic 2026; REQ-11458: corta para que no se corte
     cta,
     href: `#${MOBILE_BAR_ANCHOR}`,
   };

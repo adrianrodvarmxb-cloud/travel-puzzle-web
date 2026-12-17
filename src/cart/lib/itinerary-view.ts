@@ -5,10 +5,12 @@
  */
 import { z } from "zod";
 import { cartCopy, longDayIn, peopleIn, type CartLang } from "./copy";
+import { finalMXN, MOSTRAR_MONEDA_PROVEEDOR, providerCurrencyText, type FxRates } from "@/trips/lib/money";
+import { cobraElProveedor } from "@/tours/lib/price-label";
 
 // REQ-11428: los 6 idiomas del sitio (antes es/en).
 type Lang = CartLang;
-export interface ItineraryItem { key: string; ref: string; date: string; title: string; people: string; price: string; quote: boolean }
+export interface ItineraryItem { key: string; ref: string; date: string; title: string; people: string; price: string; quote: boolean; /** REQ-11458: «Equivale a €84 EUR» bajo los pesos finales. */ sub?: string }
 export interface ItineraryDay { date: string; label: string; items: ItineraryItem[] }
 export interface ItineraryView { empty: boolean; days: ItineraryDay[]; totals: string[]; quotes: number }
 
@@ -33,6 +35,7 @@ function people(adults: number, children: number, lang: Lang): string {
 const lineSchema = z.object({
   ref: z.string(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), title: z.string(), adults: z.number().int().min(1), children: z.number().int().min(0),
   quote: z.boolean(), amount: z.number().nullable(), currency: z.string().nullable(),
+  provider: z.string().optional(), // REQ-11458: solo para saber quién cobra; nunca se pinta
 });
 const bodySchema = z.object({
   days: z.array(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), lines: z.array(lineSchema) })),
@@ -42,20 +45,33 @@ const bodySchema = z.object({
 
 const EMPTY: ItineraryView = { empty: true, days: [], totals: [], quotes: 0 };
 
-// REQ-11163
-export function itineraryView(raw: unknown, lang: Lang): ItineraryView {
+/** Pesos finales que cobra Stripe por la línea (agencias y Tangol); null si la cobra el proveedor (FREETOUR) o no hay tipo de cambio. */
+// REQ-11458
+function pesosDeLinea(amount: number, currency: string, provider: string | undefined, fx: FxRates | null): number | null {
+  if (!fx || (currency !== "EUR" && currency !== "USD") || cobraElProveedor(currency, provider ?? "agencia")) return null;
+  return finalMXN(amount, currency, fx);
+}
+
+// REQ-11163, REQ-11458 (PO 16 dic 2026: pesos finales con las reglas definidas y la moneda del proveedor tal cual)
+export function itineraryView(raw: unknown, lang: Lang, fx: FxRates | null = null): ItineraryView {
   const p = bodySchema.safeParse(raw);
   if (!p.success) return EMPTY; // respuesta rara: la sección no sale y la página sigue (regla 8)
   const quoteText = cartCopy(lang).toQuote; // REQ-11428
+  const totals: Record<string, number> = {};
   const days = p.data.days.filter((d) => d.lines.length > 0).map((d) => ({
     date: d.date,
     label: dayLabel(d.date, lang),
-    items: d.lines.map((l) => ({
-      key: `${l.ref}|${l.date}`, ref: l.ref, date: l.date, title: l.title, people: people(l.adults, l.children, lang), quote: l.quote,
-      price: l.quote || l.amount === null || l.currency === null ? quoteText : money(l.amount, l.currency),
-    })),
+    items: d.lines.map((l) => {
+      const base = { key: `${l.ref}|${l.date}`, ref: l.ref, date: l.date, title: l.title, people: people(l.adults, l.children, lang), quote: l.quote };
+      if (l.quote || l.amount === null || l.currency === null) return { ...base, price: quoteText };
+      const mxn = pesosDeLinea(l.amount, l.currency, l.provider, fx);
+      if (mxn === null) { totals[l.currency] = (totals[l.currency] ?? 0) + l.amount; return { ...base, price: money(l.amount, l.currency) }; }
+      totals.MXN = (totals.MXN ?? 0) + mxn;
+      return { ...base, price: money(mxn, "MXN"), ...(MOSTRAR_MONEDA_PROVEEDOR ? { sub: providerCurrencyText(money(l.amount, l.currency), lang) } : {}) };
+    }),
   }));
   if (days.length === 0) return EMPTY;
-  const totals = Object.keys(p.data.totals).sort().map((c) => money(p.data.totals[c], c));
-  return { empty: false, days, totals, quotes: p.data.quotes };
+  // Sin tipo de cambio, los totales del servidor tal cual (como antes); con él, los pesos de cada línea sumados.
+  const t = fx ? totals : p.data.totals;
+  return { empty: false, days, totals: Object.keys(t).sort().map((c) => money(t[c], c)), quotes: p.data.quotes };
 }

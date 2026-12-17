@@ -15,12 +15,22 @@ const UNIT_HOURS: [RegExp, number][] = [[/^(h|hs|hr|hrs|hora|horas)$/, 1], [/^(d
 
 /** Plazo que dice el texto libre del proveedor («Gratis Hasta 48hs Antes», «Gratis Hasta 7 Días Antes»); null si no dice uno. */
 // REQ-10655
+// REQ-11465: solo cuenta un plazo en una frase que diga gratis o sin cargo, sin porcentaje parcial, y nunca si el texto
+// dice que no es reembolsable («Reembolso del 50 % hasta 48 h» ya no se vuelve «gratis hasta 48 h»).
+const FREE_CUE = /(gratis|gratuit[ao]|sin\s+(?:cargo|costo|penalidad)|free|reembolso\s+(?:total|íntegro|del\s+100\s*%))/i;
+const PARTIAL = /\b\d{1,2}\s*%/;
+const NOT_REFUNDABLE = /(no\s+reembolsable|sin\s+reembolso|non-?refundable)/i;
 export function hoursFromPolicyText(text: string | null | undefined): number | null {
-  const m = /hasta\s+(\d{1,3})\s*([a-záéíóú]+)/i.exec(text ?? "");
-  if (!m) return null;
-  const unit = UNIT_HOURS.find(([re]) => re.test(m[2].toLowerCase()));
-  const n = Number(m[1]);
-  return unit && n > 0 ? n * unit[1] : null;
+  const t = text ?? "";
+  if (NOT_REFUNDABLE.test(t)) return null; // REQ-11465
+  for (const s of t.split(/[.;\n]/)) {
+    const m = /hasta\s+(\d{1,3})\s*([a-záéíóú]+)/i.exec(s);
+    if (!m || !FREE_CUE.test(s) || PARTIAL.test(s)) continue; // REQ-11465
+    const unit = UNIT_HOURS.find(([re]) => re.test(m[2].toLowerCase()));
+    const n = Number(m[1]);
+    if (unit && n > 0) return n * unit[1];
+  }
+  return null;
 }
 
 /** De los plazos del dato estructurado y del texto, el más estricto; si no hay ninguno, el texto tal cual. */

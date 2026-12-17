@@ -4,7 +4,15 @@
  */
 import { confirmationStep } from "@/ficha/lib/payment-copy";
 
-type Steps = { title: string; steps: [string, string, string, string]; formTitle: string; formNote: string };
+type Steps = { title: string; steps: string[]; formTitle: string; formNote: string };
+
+/**
+ * PO, 16 dic 2026 (ficha de Extime, para todos los proveedores): se quitan el bloque «Cómo funciona tu reserva» y la
+ * línea verde bajo «Solicita tu reserva» («Solo retenemos el importe; se cobra al confirmar» / «No te cobramos nada
+ * hasta confirmar»). Los textos se conservan (no se borra código); true los regresa.
+ */
+export const MOSTRAR_PASOS_RESERVA = false;
+export const MOSTRAR_NOTA_FORMULARIO = false;
 type Lang = "es" | "en" | "pt" | "de" | "fr" | "it";
 
 // REQ-10653 (decisión 33): el paso de la confirmación sale de la única fuente del plazo; aquí solo queda la marca.
@@ -76,13 +84,21 @@ const HOLD: Record<Lang, Steps> = {
     "Se non c'è posto, sblocchiamo l'importo sullo stesso metodo di pagamento; la banca può impiegare alcuni giorni."] },
 };
 
+/** REQ-059: los textos de «Cómo funciona tu reserva» y la nota del formulario (ocultos desde el 16 dic 2026; se conservan). */
 // REQ-059
-export function bookingSteps(lang: string, o: { cardHold: boolean }): Steps {
+export function bookingStepsTexto(lang: string, o: { cardHold: boolean }): Steps {
   const set = o.cardHold ? HOLD : LINK;
   const l = (lang in set ? lang : "en") as Lang;
   const base = set[l];
   // REQ-10653: un solo plazo de confirmación para todos los proveedores (src/ficha/lib/payment-copy.ts).
-  return { ...base, steps: base.steps.map((s) => (s === CONFIRMA ? confirmationStep(l) : s)) as Steps["steps"] };
+  return { ...base, steps: base.steps.map((s) => (s === CONFIRMA ? confirmationStep(l) : s)) };
+}
+
+/** Lo que pinta la ficha: con las banderas del PO (16 dic 2026) apagadas, sin pasos ni nota bajo el formulario. */
+// REQ-059, REQ-11460, REQ-11461
+export function bookingSteps(lang: string, o: { cardHold: boolean }): Steps {
+  const base = bookingStepsTexto(lang, o);
+  return { ...base, steps: MOSTRAR_PASOS_RESERVA ? base.steps : [], formNote: MOSTRAR_NOTA_FORMULARIO ? base.formNote : "" };
 }
 
 /** Interruptor STRIPE_HOLD_ENABLED: solo "true" cuando el cobro con retención exista en producción. */

@@ -150,7 +150,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     const porDia = await loadTripByDay(cartAddOn(env, host), async () => {
         const [{ getCarrito }, { carritoDeps }] = await Promise.all([import('@/cart/carrito'), import('@/cart/carrito-deps')]);
         return getCarrito(await carritoDeps(host), (await cookies()).get(CART_COOKIE)?.value ?? null);
-    }, (m) => console.error('[arma-tu-viaje] carrito:', m), lang);
+    }, (m) => console.error('[arma-tu-viaje] carrito:', m), lang, await loadFx().catch(() => null) /* REQ-11458 */);
     // REQ-11431 (decisión 44): botón «Revisar mi viaje con Mila» con el código de lectura oculto. Si algo falla, no sale.
     const milaHref = porDia.empty || !carritoMilaOn(env, isPreviewHost(host)) ? null : await (async () => {
         try {

@@ -45,3 +45,24 @@ describe("Tu viaje por día en «Arma tu viaje» (REQ-11163, PR 4)", () => {
     expect(itineraryView(body([line({})]), "en").days[0].items[0]).toMatchObject({ people: "2 adults", price: "USD $240" });
   });
 });
+
+describe("REQ-11458: «Tu viaje por día» con pesos finales y la moneda del proveedor", () => {
+  const fx = { USD: 18, EUR: 21, date: "2026-12-16" };
+  const raw = (provider: string, currency: string, amount: number) => ({
+    days: [{ date: "2027-04-05", lines: [{ ref: "ext-1", date: "2027-04-05", title: "Giverny", adults: 2, children: 0, quote: false, amount, currency, provider }] }],
+    totals: { [currency]: amount }, quotes: 0,
+  });
+  it("REQ-11458: agencia o Tangol: pesos finales (misma fórmula del cobro) y «Equivale a €168 EUR» abajo; total en pesos", async () => {
+    const { finalMXN } = await import("@/trips/lib/money");
+    const v = itineraryView(raw("extime-travel", "EUR", 168), "es", fx);
+    const mxn = finalMXN(168, "EUR", fx)!;
+    const fmt = `MXN $${String(mxn).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    expect(v.days[0].items[0]).toMatchObject({ price: fmt, sub: "Equivale a €168 EUR" });
+    expect(v.totals).toEqual([fmt]);
+  });
+  it("REQ-11458: FREETOUR sigue en EUR (lo cobra FREETOUR) y sin tipo de cambio queda como hoy", () => {
+    expect(itineraryView(raw("freetour", "EUR", 30), "es", fx).days[0].items[0]).toMatchObject({ price: "EUR €30" });
+    expect(itineraryView(raw("freetour", "EUR", 30), "es", fx).days[0].items[0].sub).toBeUndefined();
+    expect(itineraryView(raw("extime-travel", "EUR", 168), "es", null).days[0].items[0]).toMatchObject({ price: "EUR €168" });
+  });
+});

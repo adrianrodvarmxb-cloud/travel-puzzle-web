@@ -36,6 +36,7 @@ import { addonCards, type AddonCard } from "./addons";
 import type { FichaPrefill } from "./prefill";
 import { taxonomyChips, type TaxonomyChip } from "./taxonomy-view";
 import { titleView, type TitleView } from "./title";
+import { withoutOperatorInMeeting, withoutOperatorName, withoutPriceDisclaimerNotes } from "./operator"; // REQ-11462…11464
 
 /** Banderas ya resueltas por el servidor (ningún bloque lee `process.env`). */
 export interface PageViewFlags extends PanelFlags, Pick<BlockContext, "milaEnabled" | "freetourFaqEnabled"> {
@@ -125,10 +126,38 @@ function enBreveView(text: string | null, lang: FichaModel["lang"]): NonNullable
   return { text: p?.lead ?? null, heading: briefHeading(lang), rest: p?.rest ?? null, moreLabel: p?.moreLabel };
 }
 
+/** PO, 16 dic 2026: el operador solo en «Operado por» (sin «anfitrión de X») y sin notas de tarifas variables; FREETOUR igual. */
+// REQ-11462, REQ-11463, REQ-11464
+export function comoReferentes(f: FichaModel): FichaModel {
+  if (f.provider === FREETOUR_PROVIDER) return f;
+  const op = f.operator;
+  const nm = (t: string) => withoutOperatorName(t, op, f.lang); // REQ-11464
+  const nmN = (t: string | null | undefined) => (t ? nm(t) : t ?? null);
+  const meet = (t: string | null | undefined) => nmN(withoutOperatorInMeeting(t ?? null, op));
+  return {
+    ...f,
+    brief: nmN(f.brief),
+    highlights: f.highlights.map(nm),
+    descriptionHtml: nmN(f.descriptionHtml),
+    itinerary: f.itinerary.map((d) => ({ ...d, title: nmN(d.title), text: nm(d.text) })),
+    includes: f.includes.map(nm),
+    excludes: f.excludes.map(nm),
+    meeting: { ...f.meeting, title: meet(f.meeting.title) },
+    meetingText: meet(f.meetingText),
+    whatToBring: f.whatToBring.map(nm),
+    requirements: f.requirements.map(nm),
+    notes: withoutPriceDisclaimerNotes(f.notes).map(nm),
+    endPoint: f.endPoint ? { ...f.endPoint, text: nm(f.endPoint.text) } : f.endPoint,
+    options: f.options.map((o) => ({ ...o, name: nm(o.name) })),
+    ...(f.addons ? { addons: f.addons.map((a) => ({ ...a, name: nm(a.name), note: nmN(a.note) })) } : {}),
+  };
+}
+
 /** Las props de los 21 bloques, siempre completas; la plantilla pinta solo los de `order`. */
 // REQ-10858
 export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): FichaViews {
-  const { f, flags } = i;
+  const { flags } = i;
+  const f = comoReferentes(i.f); // PO 16 dic 2026
   const lang = f.lang;
   const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency, cobroStripe: cobroStripeDe(f) }); // REQ-10879, REQ-11211
   // REQ-11079: en FREETOUR la reserva va por calendario en vivo y cobra el proveedor (D5, D6): los pasos de solicitud,
@@ -180,7 +209,8 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx">): Fi
 
 /** Orden de bloques, props de cada uno, plan y vista del panel: todo lo que `FichaView` y el panel necesitan. */
 // REQ-10858
-export function fichaPageViews(i: PageViewsInput): FichaPageViews {
+export function fichaPageViews(input: PageViewsInput): FichaPageViews {
+  const i = { ...input, f: comoReferentes(input.f) }; // REQ-11464: también FAQ y panel
   const { f, flags } = i;
   const views = fichaViews(i);
   const faq = faqFor(f);

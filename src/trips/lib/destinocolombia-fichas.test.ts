@@ -23,8 +23,8 @@ const conNota: CancellationPolicy = { type: "custom", tiers: [], note: NOTE, not
 
 describe("REQ-11331: política de cancelación con nota del proveedor", () => {
   it("REQ-11331: con nota, el resumen es «parcial» y los renglones son la nota en el idioma del visitante", () => {
-    expect(policySummary(conNota)).toEqual({ kind: "partial" });
-    expect(policyText(policySummary(conNota), tripCopy("es"))).toBe("Reembolso parcial según anticipación");
+    expect(policySummary(conNota)).toEqual({ kind: "see" }); // REQ-11465 (antes «parcial»)
+    expect(policyText(policySummary(conNota), tripCopy("es"))).toBe("Ver política de cancelación"); // REQ-11465
     expect(policyLines(conNota, tripCopy("es"), "es")).toEqual([NOTE]);
     expect(policyLines(conNota, tripCopy("en"), "en")).toEqual([conNota.noteEn]);
     expect(policyNote({ note: NOTE }, "fr")).toBe(NOTE); // sin inglés, la nota en español antes que nada
@@ -50,11 +50,11 @@ describe("REQ-11331: política de cancelación con nota del proveedor", () => {
       taxonomy: { tipo: { slug: "circuito", label: "Circuito" }, temas: [], atributos: [] }, format: "circuito", map: null, agencyName: "Agencia",
     });
     const f = tripToFicha(base());
-    expect(f.cancellation).toEqual({ hours: null, text: NOTE, tag: "Reembolso parcial según anticipación" });
+    expect(f.cancellation).toEqual({ hours: null, text: NOTE, tag: "Ver política de cancelación" }); // REQ-11465
     expect(tripToFicha({ ...base(), lang: "en" }).cancellation?.text).toBe(conNota.noteEn);
     expect(checkFicha(f).ok).toBe(true);
     const v = panelView(f, panelPlan(f, { bookings: false, paidTours: false, directPurchase: false }), { visitorCountry: null, fx: null, whatsapp: "5215512345678", prefill: {}, milaEnabled: true, cartEnabled: true });
-    expect(v.cancellation).toBe("Reembolso parcial según anticipación");
+    expect(v.cancellation).toBe("Ver política de cancelación"); // REQ-11465
     expect(JSON.stringify(f)).not.toContain("No reembolsable");
   });
 });

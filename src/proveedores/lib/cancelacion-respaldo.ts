@@ -1,0 +1,63 @@
+/**
+ * REQ-11465 (PO, 16 dic 2026: «revisa en cada proveedor el encabezado de cancelación, verifica en cada uno si aplica o
+ * no»). La etiqueta de cancelación junto al precio solo dice «gratis hasta X» cuando el acuerdo del proveedor lo
+ * respalda, con su plazo. Aquí viven los datos del acuerdo que no caben en los tramos del import, cada uno con su
+ * fuente (cláusula del acuerdo o expediente). Puro, sin I/O.
+ */
+
+/**
+ * Colchón del acuerdo: el tramo sin cargo cierra para el cliente antes que para Travel Puzzle (acuerdos con esa
+ * cláusula). Se suma al plazo sin cargo del import, que guarda el plazo tal como lo da el proveedor.
+ */
+// REQ-11465
+export const COLCHON_CANCELACION_HORAS: Readonly<Record<string, { horas: number; fuente: string }>> = {
+  "ag-exe": { horas: 24, fuente: "Acuerdo Exotic Escapes v5.1, cl. 4.3: «cada tramo cierra para el cliente al menos 24 horas antes»" },
+  "ag-iwp": { horas: 24, fuente: "Acuerdo Inca World v1, cl. 4.2: el plazo sin cargo «vence al menos 24 horas antes que el de la Parte B»" },
+  "ag-tas": { horas: 24, fuente: "Acuerdo Turismo Asiático v1, cl. 4.3 (colchón de 24 h)" },
+};
+
+/**
+ * Experiencias donde el «sin cargo» depende de lo que incluya la reserva (vuelos o entradas ya emitidos, caso por caso,
+ * festivos o fuera de la política del proveedor): junto al precio va «Ver política de cancelación», nunca «gratis».
+ * Clave: id del viaje (`idFor(iniciales, ref)`).
+ */
+const VUELOS_EXOTIC = "Acuerdo Exotic Escapes v5.1, cl. 4.1: vuelos internos con cargo desde 60 días (USD 35 / USD 55 / 100 %)";
+const FESTIVOS_EXOTIC = "Expediente Exotic §4: en Navidad, Año Nuevo y festivos las condiciones pueden variar";
+const GRAN_LUJO = "Acuerdo Fantástica China v6, cl. 4.1 (Gran Lujo): «no se fijan… porcentajes predeterminados… caso por caso»";
+const MACHU_PICCHU = "Acuerdo Inca World v1, cl. 4.1 (T&C 8): sin penalidad «salvo los servicios ya emitidos… o no reembolsables» (entradas a Machu Picchu y tren)";
+const FUERA_ANEXO_EXTIME = "Acuerdo Extime v5, cl. 4.1: PBT y PBT10 «salen del Anexo 1»";
+
+// REQ-11465
+export const CANCELACION_VER_POLITICA: Readonly<Record<string, string>> = {
+  "ext-pbt": FUERA_ANEXO_EXTIME, "ext-pbt10": FUERA_ANEXO_EXTIME,
+  "exe-tob9": VUELOS_EXOTIC, "exe-tok10": VUELOS_EXOTIC, "exe-nor9": VUELOS_EXOTIC, "exe-raj10": VUELOS_EXOTIC,
+  "exe-rjb12": VUELOS_EXOTIC, "exe-rkb12": VUELOS_EXOTIC, "exe-muj8": VUELOS_EXOTIC,
+  "exe-holi27": FESTIVOS_EXOTIC, "exe-diw26": FESTIVOS_EXOTIC,
+  ...Object.fromEntries(Array.from({ length: 9 }, (_, k) => [`fch-fch-l0${k + 1}`, GRAN_LUJO])),
+  "iwp-mp-01": MACHU_PICCHU, "iwp-mp-02": MACHU_PICCHU, "iwp-mp-03": MACHU_PICCHU,
+  "iwp-prog-iwp-01": MACHU_PICCHU, "iwp-prog-iwp-02": MACHU_PICCHU, "iwp-prog-iwp-04": MACHU_PICCHU,
+};
+
+/** Tramos corregidos cuando el import trae una tabla que ya no rige. */
+// REQ-11465
+export const CANCELACION_TRAMOS_CORREGIDOS: Readonly<Record<string, { tiers: { daysBefore: number; refundPct: number }[]; fuente: string }>> = {
+  "exe-sri8": { tiers: [{ daysBefore: 29, refundPct: 100 }, { daysBefore: 21, refundPct: 75 }, { daysBefore: 14, refundPct: 50 }, { daysBefore: 7, refundPct: 25 }, { daysBefore: 0, refundPct: 0 }],
+    fuente: "Acuerdo Exotic v5.1, cl. 4.1: Sri Lanka igual que India (Priya, 19 nov)" },
+};
+
+/**
+ * Política del acuerdo que reemplaza a la del import cuando el import quedó viejo. Big Bus: el import dice «none»
+ * (No reembolsable) y el proveedor dio reembolso total hasta 24 h; el PO eligió «Gratis hasta 24 h» (tarjeta del
+ * 16-12-2026 20:58 UTC).
+ */
+// REQ-11465
+export const POLITICA_POR_AGENCIA: Readonly<Record<string, { type: "standard"; fuente: string }>> = {
+  "ag-bbt": { type: "standard", fuente: "Expediente Big Bus §4 (Tony, 4 dic 2026): «reembolso total hasta 24 horas»; acuerdo v3, cl. 4.1; PO 16-12-2026" },
+  // Id real de la agencia Big Bus en producción (registro de publicacion.ts); «ag-bbt» solo existe en el archivo de carga.
+  cmw1i6ny60000psp7qpewtc21: { type: "standard", fuente: "Expediente Big Bus §4 (Tony, 4 dic 2026): «reembolso total hasta 24 horas»; acuerdo v3, cl. 4.1; PO 16-12-2026" },
+};
+
+// REQ-11465
+export const colchonHoras = (agencyId: string | null | undefined): number => (agencyId ? COLCHON_CANCELACION_HORAS[agencyId]?.horas ?? 0 : 0);
+// REQ-11465
+export const verPolitica = (tripId: string): boolean => tripId in CANCELACION_VER_POLITICA;

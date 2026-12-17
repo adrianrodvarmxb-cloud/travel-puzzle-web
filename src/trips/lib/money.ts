@@ -55,6 +55,28 @@ const NOTE: Record<string, { fix: string; pay: string; final: string }> = {
   it: { fix: "Cambio FIX Banxico", pay: "Pagabile in pesos messicani al cambio del giorno", final: "Prezzo finale in pesos messicani" },
 };
 
+/**
+ * PO, 16 dic 2026 (hilo «Aplicar correcciones globales de la ficha de Extime»: «El precio debe aparecer en la moneda que
+ * cobra el proveedor y en pesos con las reglas que definimos»; folio pendiente por el congelamiento, se asigna el 21 dic).
+ * Cambia la opción A del 11 dic (REQ-11211) solo en lo que se muestra: los pesos siguen siendo los finales (FIX + colchón),
+ * los mismos del sitio, Mila y Stripe; al lado va el precio en la moneda del proveedor, como la línea «en la moneda de
+ * la propiedad» de Booking. false regresa a solo pesos (reversible).
+ */
+export const MOSTRAR_MONEDA_PROVEEDOR = true;
+// PO, 16 dic 2026 (20:43 CDMX): «Equivale a €84 EUR», sin decir «del proveedor» (al operador se le nombra una sola vez).
+const EQUIVALE: Record<string, string> = { es: "Equivale a", en: "Equivalent to", pt: "Equivale a", fr: "Équivaut à", de: "Entspricht", it: "Equivale a" };
+// REQ-11458
+/** «Equivale a €84 EUR» a partir del monto ya formateado («EUR €84»), sin `Intl` aquí. */
+export function providerCurrencyText(formatted: string, lang = "es"): string {
+  const m = /^([A-Z]{3})\s+(.+)$/.exec(formatted.trim());
+  const amount = m ? `${m[2]} ${m[1]}` : formatted.trim();
+  return `${EQUIVALE[lang] ?? EQUIVALE.en} ${amount}`;
+}
+/** ¿Es la línea de la moneda del proveedor (y no «aprox. …»)? Para que las tarjetas la pongan abajo en chico. */
+export function isProviderCurrencyText(s: string | null | undefined): boolean {
+  return !!s && Object.values(EQUIVALE).some((p) => s.startsWith(`${p} `));
+}
+
 /** REQ-11211: true = pesos finales con el colchón (opción A). false regresa a pesos al FIX con la moneda original al lado. */
 export const PRECIO_FINAL_MXN = true;
 
@@ -66,7 +88,7 @@ export function priceDisplay(amount: number | null, currency: Cur, rates: FxRate
   if (PRECIO_FINAL_MXN) { // REQ-11211
     const fin = finalMXN(amount, currency, rates);
     if (fin === null) return { main: formatMoney(amount, currency, lang), original: null, rateNote: note.pay };
-    return { main: formatMoney(fin, "MXN", lang), original: null, rateNote: note.final };
+    return { main: formatMoney(fin, "MXN", lang), original: MOSTRAR_MONEDA_PROVEEDOR ? providerCurrencyText(formatMoney(amount, currency, lang), lang) : null, rateNote: note.final };
   }
   const mxn = toMXN(amount, currency, rates);
   if (mxn === null || !rates) return { main: formatMoney(amount, currency, lang), original: null, rateNote: note.pay };

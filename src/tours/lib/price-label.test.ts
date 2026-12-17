@@ -40,7 +40,7 @@ describe("REQ-10510: un tour en USD (Tangol) se muestra con MXN aproximado igual
   it("REQ-10510: ficha: USD con el FIX de Banxico, hacia arriba al peso, y la nota no nombra al proveedor ni al neto", () => {
     // REQ-11211 (opción A): Tangol lo cobra Stripe en pesos → precio final con el 3 %, sin «aprox.» ni nota aparte.
     const l = tourPriceLabel(22, "USD", rates, "es");
-    expect(l).toEqual({ amount: 22, main: "MXN $420", approx: null, note: "" });
+    expect(l).toEqual({ amount: 22, main: "MXN $420", approx: "Equivale a $22 USD", note: "" });
     expect(JSON.stringify(l).toLowerCase()).not.toMatch(/tangol|neto|comisi/);
     expect(tourPriceLabel(22, "USD", rates, "en")?.main).toBe("MXN $420");
     expect(tourPriceLabel(22, "USD", rates, "es", { providerId: "tangol" })?.main).toBe("MXN $420");
@@ -53,7 +53,7 @@ describe("REQ-10510: un tour en USD (Tangol) se muestra con MXN aproximado igual
   });
   it("REQ-10510: el mapa por id incluye el tour en USD junto a los de EUR", () => {
     const labels = priceLabelsFor([{ id: "t1", price: 22, currency: "USD" }, { id: "t2", price: "25", currency: "EUR" }], rates, "es");
-    expect(labels.t1).toEqual({ main: "MXN $420", approx: null }); // REQ-11211
+    expect(labels.t1).toEqual({ main: "MXN $420", approx: "Equivale a $22 USD" }); // REQ-11211 + PO 16 dic
     expect(labels.t2).toEqual({ main: "EUR €25", approx: "aprox. MXN $510" });
   });
 });
@@ -61,7 +61,7 @@ describe("REQ-10510: un tour en USD (Tangol) se muestra con MXN aproximado igual
 describe("REQ-11211: quién cobra decide cómo se muestra", () => {
   it("REQ-11211: FREETOUR (cobra en EUR en su checkout) sigue en EUR con pesos aproximados; otro proveedor en EUR, pesos finales", () => {
     expect(tourPriceLabel(25, "EUR", rates, "es", { providerId: "freetour" })).toMatchObject({ main: "EUR €25", approx: "aprox. MXN $510" });
-    expect(tourPriceLabel(25, "EUR", rates, "es", { providerId: "extime" })).toMatchObject({ main: "MXN $525", approx: null, note: "" });
+    expect(tourPriceLabel(25, "EUR", rates, "es", { providerId: "extime" })).toMatchObject({ main: "MXN $525", approx: "Equivale a €25 EUR", note: "" });
     expect(cobraElProveedor("EUR")).toBe(true);
     expect(cobraElProveedor("USD")).toBe(false);
     expect(cobraElProveedor("EUR", "tangol")).toBe(false);

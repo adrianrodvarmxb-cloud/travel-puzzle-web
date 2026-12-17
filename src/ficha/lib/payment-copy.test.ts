@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CONFIRMATION_BUSINESS_HOURS, advisorConfirmation, confirmationDeadline, confirmationStep, promisesAnotherDeadline } from "./payment-copy";
-import { bookingSteps } from "@/trips/lib/booking-steps";
+import { bookingStepsTexto as bookingSteps } from "@/trips/lib/booking-steps"; // textos conservados (REQ-11461 los oculta)
 import { bookingCopy } from "@/tours/lib/booking-cta";
 
 const LANGS = ["es", "en", "pt", "de", "fr", "it"] as const;

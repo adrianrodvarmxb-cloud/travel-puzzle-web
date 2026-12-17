@@ -19,7 +19,7 @@ describe("money", () => {
     expect(formatMoney(1234.5, "EUR", "es")).toBe("EUR €1,234.50");
   });
   it("REQ-11211: precio principal en pesos FINALES con el 3 % de Stripe, sin la moneda original al lado (opción A)", () => {
-    expect(priceDisplay(2490, "USD", rates, "es")).toEqual({ main: "MXN $47,319", original: null, rateNote: "Precio final en pesos" });
+    expect(priceDisplay(2490, "USD", rates, "es")).toEqual({ main: "MXN $47,319", original: "Equivale a $2,490 USD", rateNote: "Precio final en pesos" });
     expect(priceDisplay(450, "MXN", rates, "es")).toEqual({ main: "MXN $450", original: null, rateNote: null });
     expect(priceDisplay(2490, "USD", null, "es")).toEqual({ main: "USD $2,490", original: null, rateNote: "Pagadero en pesos al tipo de cambio del día" });
     expect(priceDisplay(null, "USD", rates, "es")).toBeNull();

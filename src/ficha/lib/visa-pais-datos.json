@@ -1,0 +1,3721 @@
+{
+ "consultado": "2026-12-16",
+ "nota": "REQ-10907: requisitos de entrada para pasaporte mexicano por país. Fuente principal: SRE, Guía de Viaje; contrastado con la fuente oficial del destino. Generado de /mnt/project-files/visa-requisitos/datos/ (no editar a mano sin fuente).",
+ "paises": {
+  "AD": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo a Andorra de hasta 90 días; Andorra no forma parte del espacio Schengen y se entra necesariamente por España o Francia.",
+    "Pasaporte vigente; como cruzas España o Francia, debe cumplir la regla Schengen: vigencia de al menos 3 meses después de tu salida y emitido en los últimos 10 años (la SRE recomienda 6 meses).",
+    "Al entrar al espacio Schengen desde fuera de Europa se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES); el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "Entrar a Andorra implica salir del espacio Schengen, y al volver a España o Francia pasas de nuevo por control fronterizo."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips to Andorra of up to 90 days; Andorra is not part of the Schengen Area and can only be reached through Spain or France.",
+    "Valid passport; since you cross Spain or France, it must meet the Schengen rule: valid for at least 3 months after you leave and issued within the last 10 years (the SRE recommends 6 months).",
+    "When you enter the Schengen Area from outside Europe, your photo and fingerprints are recorded in the Entry/Exit System (EES); the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Entering Andorra means leaving the Schengen Area, and when you return to Spain or France you go through border control again."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/273-andorra"
+    },
+    {
+     "nombre": "Andorra Turisme (oficial) · Pasaportes, visados y aduanas",
+     "url": "https://visitandorra.com/es/informacion-para-el-visitante/pasaportes-visados-y-aduanas/"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "AE": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan tramitar visa: al llegar reciben una visa de visita de entradas múltiples para estancias de hasta 180 días.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens do not need to apply for a visa: on arrival they receive a multiple-entry visit visa for stays of up to 180 days.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/322-emiratos-arabes-unidos"
+    },
+    {
+     "nombre": "Emirates · UAE visa information",
+     "url": "https://www.emirates.com/us/english/before-you-fly/visa-passport-information/uae-visa-information/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "AF": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa, que se tramita en una embajada o consulado de Afganistán antes del viaje.",
+    "Pasaporte con vigencia de más de 6 meses."
+   ],
+   "en": [
+    "Mexican citizens need a visa, which must be obtained at an Afghan embassy or consulate before the trip.",
+    "Passport valid for more than 6 months."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/272-afganistan"
+    }
+   ]
+  },
+  "AL": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 3 meses.",
+    "Pasaporte en buen estado con vigencia mayor a 6 meses.",
+    "En migración pueden pedir reserva de hotel o carta invitación, boleto de regreso, seguro médico de viaje y prueba de recursos suficientes."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 3 months.",
+    "Passport in good condition valid for more than 6 months.",
+    "Immigration may ask for a hotel booking or invitation letter, a return ticket, travel medical insurance and proof of sufficient funds."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/274-albania"
+    }
+   ]
+  },
+  "AM": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa; pueden tramitar una e-Visa en línea (evisa.mfa.am) con al menos 5 días hábiles de anticipación.",
+    "Pasaporte con vigencia mínima de 6 meses y vigente durante toda la estancia.",
+    "No necesitas visa si solo haces escala de menos de 72 horas sin salir de la zona de tránsito internacional."
+   ],
+   "en": [
+    "Mexican citizens need a visa; they can apply for an e-Visa online (evisa.mfa.am) at least 5 business days in advance.",
+    "Passport valid for at least 6 months and for the entire stay.",
+    "No visa is needed for a layover of less than 72 hours without leaving the international transit area."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/280-armenia"
+    },
+    {
+     "nombre": "Ministerio de Asuntos Exteriores de Armenia · visas",
+     "url": "https://www.mfa.am/en/visa"
+    }
+   ]
+  },
+  "AR": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días.",
+    "Pasaporte vigente durante toda la estancia.",
+    "Es obligatorio contar con un seguro de gastos médicos con cobertura en Argentina."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days.",
+    "Passport valid for the entire stay.",
+    "Health insurance with coverage in Argentina is mandatory."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/279-argentina"
+    },
+    {
+     "nombre": "Boletín Oficial de la República Argentina",
+     "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/326096/20250529"
+    }
+   ]
+  },
+  "AT": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/448-austria"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "AU": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa de visitante (subclase 600), que se tramita en línea antes de viajar y puede tardar varias semanas; también para cruceros y tránsitos de más de 8 horas.",
+    "Pasaporte vigente durante todo el viaje; usa el mismo pasaporte con el que tramitaste la visa, porque queda vinculada a él."
+   ],
+   "en": [
+    "Mexican citizens need a Visitor visa (subclass 600), which is applied for online before travelling and can take several weeks; it is also required for cruises and transits longer than 8 hours.",
+    "Passport valid for the entire trip; use the same passport you applied with, because the visa is linked to it."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/245-australia"
+    },
+    {
+     "nombre": "Departamento del Interior de Australia · ETA (subclase 601), pasaportes elegibles",
+     "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601"
+    },
+    {
+     "nombre": "Departamento del Interior de Australia · Visitor visa (subclase 600)",
+     "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600/tourist-stream-overseas"
+    }
+   ]
+  },
+  "AZ": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa; pueden tramitar una e-Visa en línea en evisa.gov.az (único sitio oficial) para estancias de hasta 30 días.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y hasta el final del viaje, y copia impresa de la e-Visa.",
+    "Si tu estancia pasa de 15 días, debes registrarte ante el Servicio Estatal de Migración en los primeros 15 días."
+   ],
+   "en": [
+    "Mexican citizens need a visa; they can apply for an e-Visa online at evisa.gov.az (the only official site) for stays of up to 30 days.",
+    "Passport valid for at least 6 months on entry and until the end of the trip, plus a printed copy of the e-Visa.",
+    "If your stay exceeds 15 days, you must register with the State Migration Service within the first 15 days."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/238-azerbaiyan"
+    },
+    {
+     "nombre": "Gobierno de Azerbaiyán · e-Visa",
+     "url": "https://evisa.gov.az/en/"
+    }
+   ]
+  },
+  "BA": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo o negocios de hasta 90 días.",
+    "Pasaporte con vigencia de al menos 6 meses al entrar y hasta el final del viaje.",
+    "Debes contar con dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist or business trips of up to 90 days.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "You must have enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/288-bosnia-y-herzegovina"
+    }
+   ]
+  },
+  "BD": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa para viajar a Bangladesh; se gestiona con la Embajada de Bangladesh en México.",
+    "Pasaporte con vigencia mínima de 6 meses en la fecha de entrada.",
+    "Debes contar con dinero suficiente para tu estancia y, si te hospedas con conocidos, con carta invitación."
+   ],
+   "en": [
+    "Mexican citizens need a visa to travel to Bangladesh; it is handled through the Embassy of Bangladesh in Mexico.",
+    "Passport valid for at least 6 months on the date of entry.",
+    "You must have enough money for your stay and, if staying with acquaintances, an invitation letter."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/283-bangladesh"
+    }
+   ]
+  },
+  "BE": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje, prueba de fondos suficientes y seguro médico de viaje."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation, proof of sufficient funds and travel medical insurance."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/247-belgica-2"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "BG": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/291-bulgaria"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "BI": {
+   "visa": "llegada",
+   "es": [
+    "Las personas mexicanas necesitan visa, que se puede tramitar antes en una representación de Burundi o al llegar al país.",
+    "Pasaporte con vigencia mínima de 6 meses a partir de la entrada y dos páginas libres.",
+    "Es obligatorio registrar en línea, con anticipación, tu entrada y tu salida del país; sin el comprobante se niega el paso.",
+    "El certificado internacional de vacunación contra la fiebre amarilla es obligatorio para entrar al país."
+   ],
+   "en": [
+    "Mexican citizens need a visa, which can be obtained in advance at a Burundian mission or on arrival.",
+    "Passport valid for at least 6 months from entry, with two blank pages.",
+    "You must register your entry and exit online in advance; without the confirmation, you will be refused passage.",
+    "An international yellow fever vaccination certificate is mandatory to enter the country."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/293-burundi"
+    },
+    {
+     "nombre": "Migración de Burundi · registro de entrada y salida",
+     "url": "https://migration.gov.bi/Form_Entry_Exit_Code"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "BJ": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa y deben tramitarla antes del viaje; no se puede obtener al llegar. La solicitud se hace en la plataforma oficial de e-Visa.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "El certificado internacional de vacunación contra la fiebre amarilla es obligatorio para entrar al país."
+   ],
+   "en": [
+    "Mexican citizens need a visa and must obtain it before the trip; it cannot be obtained on arrival. The application is made on the official e-Visa platform.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "An international yellow fever vaccination certificate is mandatory to enter the country."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/286-benin"
+    },
+    {
+     "nombre": "Embajada de Benín en EE. UU.",
+     "url": "https://beninembassy.us/visas/"
+    },
+    {
+     "nombre": "e-Visa Benín (plataforma oficial)",
+     "url": "https://evisa.bj/lang?lang=en"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "BO": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para turismo; pueden quedarse hasta 180 días continuos al año, o 90 días discontinuos acumulables.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y hasta el final del viaje.",
+    "Si vas a zonas de riesgo de fiebre amarilla debes llevar el certificado internacional de vacunación (no aplica para La Paz, Santa Cruz ni Cochabamba)."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourism; they may stay up to 180 continuous days per year, or 90 non-continuous cumulative days.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "If you visit yellow fever risk areas you must carry the international vaccination certificate (not required for La Paz, Santa Cruz or Cochabamba)."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/190-bolivia"
+    }
+   ]
+  },
+  "BR": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo o negocios de hasta 90 días.",
+    "Pasaporte vigente, boleto de entrada y salida de Brasil y comprobante de hospedaje.",
+    "Pueden pedirte comprobar medios económicos suficientes para toda la estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourism or business trips of up to 90 days.",
+    "Valid passport, ticket into and out of Brazil and proof of accommodation.",
+    "You may be asked to prove sufficient funds for your entire stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/index.php/103-ficha-de-paises/249-brasil"
+    },
+    {
+     "nombre": "Consulado General de Brasil en México (gov.br)",
+     "url": "https://www.gov.br/mre/pt-br/consulado-geral-do-brasil-mexico/servicios-para-extranjeros/visa-de-turismo-e-de-negocios-vivis"
+    }
+   ]
+  },
+  "CA": {
+   "visa": "eta",
+   "es": [
+    "Las personas mexicanas necesitan visa de visitante, salvo que viajen en avión y hayan tenido visa canadiense en los últimos 10 años o tengan visa vigente de no inmigrante de EE. UU.; en ese caso basta una eTA en línea.",
+    "La eTA solo sirve para llegar en avión; por tierra, tren o barco (incluido crucero) se necesita visa.",
+    "Pasaporte vigente; la eTA queda ligada al pasaporte con el que se solicitó."
+   ],
+   "en": [
+    "Mexican citizens need a visitor visa, unless they fly and have held a Canadian visa in the past 10 years or hold a valid U.S. nonimmigrant visa; in that case an online eTA is enough.",
+    "The eTA is only valid for arrival by air; arriving by land, train or boat (including cruises) requires a visa.",
+    "Valid passport; the eTA is linked to the passport used to apply."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/index.php/103-ficha-de-paises/251-canada"
+    },
+    {
+     "nombre": "Gobierno de Canadá · eTA para países que requieren visa",
+     "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/eligibility/eta-x.html"
+    },
+    {
+     "nombre": "Gobierno de Canadá · Información sobre la eTA",
+     "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/facts-es.html"
+    }
+   ]
+  },
+  "CH": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/425-suiza"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "CI": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa: se hace un prerregistro en línea (e-Visa) antes de viajar y la visa se imprime al llegar al aeropuerto de Abiyán tras tomar huellas y foto.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "El certificado internacional de vacunación contra la fiebre amarilla es obligatorio para entrar al país."
+   ],
+   "en": [
+    "Mexican citizens need a visa: they complete an online pre-registration (e-Visa) before traveling, and the visa is printed on arrival at Abidjan airport after fingerprints and a photo are taken.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "An international yellow fever vaccination certificate is mandatory to enter the country."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/305-costademarfil"
+    },
+    {
+     "nombre": "SNEDAI · E-visa Côte d'Ivoire",
+     "url": "https://snedai.com/e-visa/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "CL": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días.",
+    "Pasaporte de preferencia con vigencia mínima de 6 meses al entrar y durante todo el viaje.",
+    "Al entrar se llena una declaración jurada del Servicio Agrícola y Ganadero (SAG), en línea o en papel.",
+    "Guarda la Tarjeta de Turismo que te dan al llegar; es obligatoria si sales de Chile por tierra."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days.",
+    "Passport preferably valid for at least 6 months on entry and throughout the trip.",
+    "On arrival you fill out a sworn declaration for the Agricultural and Livestock Service (SAG), online or on paper.",
+    "Keep the Tourist Card you receive on arrival; it is required if you leave Chile by land."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/254-chile"
+    }
+   ]
+  },
+  "CN": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa para viajar a China continental; México no está en la lista de países con exención unilateral de visa de 30 días.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y durante todo el viaje.",
+    "Antes de llegar puedes llenar en línea la tarjeta de entrada de la Administración Nacional de Inmigración; si no, se llena al llegar."
+   ],
+   "en": [
+    "Mexican citizens need a visa to travel to mainland China; Mexico is not on the list of countries with the 30-day unilateral visa exemption.",
+    "Passport valid for at least 6 months on entry and throughout the trip.",
+    "Before arriving you can fill in the National Immigration Administration entry card online; otherwise it is filled in on arrival."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/298-china"
+    },
+    {
+     "nombre": "Administración Nacional de Inmigración de China (NIA) · Lista de exención unilateral de visa (17-02-2026)",
+     "url": "https://en.nia.gov.cn/n147418/n147463/c183390/content.html"
+    }
+   ]
+  },
+  "CO": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días, prorrogables hasta 180 días por año.",
+    "Pasaporte vigente durante toda la estancia y en buen estado, con hojas libres para los sellos.",
+    "Lleva boleto de regreso a México o a otro destino.",
+    "Puedes llenar en línea el formulario gratuito Check-MIG de Migración Colombia para agilizar tu entrada."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days, extendable up to 180 days per year.",
+    "Passport valid for the entire stay and in good condition, with blank pages for stamps.",
+    "Carry a return ticket to Mexico or an onward ticket.",
+    "You can fill out Migración Colombia's free online Check-MIG form to speed up your entry."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/255-colombia"
+    },
+    {
+     "nombre": "Migración Colombia · CheckMig",
+     "url": "https://www.migracioncolombia.gov.co/tramites-y-servicios/aplicativos/checkmig"
+    }
+   ]
+  },
+  "CR": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo o negocios; migración autoriza hasta 90 días.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y hasta el final del viaje.",
+    "Lleva boleto de salida de Costa Rica; pueden pedirte solvencia económica y reserva de hospedaje.",
+    "Si llegas desde Colombia, Bolivia, Brasil, Ecuador o Perú necesitas la vacuna contra la fiebre amarilla."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourism or business trips; immigration grants up to 90 days.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "Carry a ticket out of Costa Rica; you may be asked for proof of funds and accommodation.",
+    "If you arrive from Colombia, Bolivia, Brazil, Ecuador or Peru you need the yellow fever vaccine."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/257-costa-rica"
+    }
+   ]
+  },
+  "CV": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa y, desde el 1 de enero de 2026, deben obtenerla antes de llegar; sin ella se puede negar la entrada o el tránsito.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "Debes llevar boleto de salida de Cabo Verde con fecha dentro de los 30 días siguientes a tu llegada.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need a visa and, since January 1, 2026, must obtain it before arrival; without it, entry or transit may be refused.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "You must carry a ticket out of Cabo Verde dated within 30 days of your arrival.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/294-cabo-verde"
+    },
+    {
+     "nombre": "EASE (Gobierno de Cabo Verde)",
+     "url": "https://www.ease.gov.cv/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "CY": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días; Chipre es parte de la Unión Europea pero no del espacio Schengen y aplica sus propias reglas de visa.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas de Chipre.",
+    "Chipre no usa el Sistema de Entradas y Salidas (EES): tu pasaporte se sella a mano; el permiso ETIAS, que también aplicará en Chipre, todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days; Cyprus is part of the European Union but not of the Schengen Area and applies its own visa rules.",
+    "Passport valid for at least 3 months after the date you leave Cyprus.",
+    "Cyprus does not use the Entry/Exit System (EES): your passport is stamped by hand; the ETIAS travel authorization, which will also apply in Cyprus, is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/299-chipre"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "CZ": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "Debes notificar tu presencia a la Policía de Extranjeros dentro de los 3 días hábiles siguientes a tu llegada; también te pueden pedir fondos suficientes y seguro médico."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "You must report your presence to the Foreign Police within 3 business days of arrival; border officers may also ask for proof of sufficient funds and medical insurance."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/400-republica-checa"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "DE": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/244-alemania"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "DK": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/307-dinamarca"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "DO": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y hasta el final del viaje.",
+    "Es obligatorio llenar en línea el e-Ticket (formulario electrónico de entrada y salida) antes de pasar por migración."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "You must fill out the online e-Ticket (electronic entry and exit form) before going through immigration."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/402-republica-dominicana"
+    },
+    {
+     "nombre": "Dirección General de Migración · e-Ticket",
+     "url": "https://eticket.migracion.gob.do/"
+    }
+   ]
+  },
+  "DZ": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa, que se tramita en la Embajada de Argelia en México antes del viaje.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "Debes declarar en aduana si llevas más de 1,000 euros en efectivo o su equivalente."
+   ],
+   "en": [
+    "Mexican citizens need a visa, which is obtained at the Embassy of Algeria in Mexico before the trip.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "You must declare at customs if you carry more than 1,000 euros in cash or its equivalent."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/278-argelia"
+    },
+    {
+     "nombre": "Embajada de Argelia en México",
+     "url": "https://embmexico.mfa.gov.dz/es"
+    }
+   ]
+  },
+  "EC": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días por año.",
+    "Pasaporte con vigencia mínima de 6 meses posteriores al ingreso."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days per year.",
+    "Passport valid for at least 6 months after entry."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/258-ecuador"
+    },
+    {
+     "nombre": "Ministerio del Interior de Ecuador · Requisitos para ingresar",
+     "url": "https://www.ministeriodegobierno.gob.ec/requisitos-para-ingresar-a-ecuador/"
+    }
+   ]
+  },
+  "EE": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/327-estonia"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "EG": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa: pueden tramitar una e-Visa en línea antes de viajar o pagar una visa de turista a la llegada, válida por 30 días.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need a visa: they can apply for an e-Visa online before traveling or pay for a tourist visa on arrival, valid for 30 days.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/321-egipto"
+    },
+    {
+     "nombre": "Egypt e-Visa Portal (Ministerio del Interior)",
+     "url": "https://www.visa2egypt.gov.eg/eVisa/FAQ"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "ES": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/256-espana"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "ET": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa y deben tramitar una e-Visa en línea antes de llegar.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need a visa and must apply for an e-Visa online before arrival.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/328-etiopia"
+    },
+    {
+     "nombre": "Ethiopia e-Visa (Gobierno de Etiopía)",
+     "url": "https://www.evisa.gov.et/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "FI": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/331-finlandia"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "FJ": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para entrar a Fiyi como turistas.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y hasta el final del viaje.",
+    "Debes llevar boleto de salida y dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa to enter Fiji as tourists.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "You must carry an onward ticket and enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/329-fiji"
+    }
+   ]
+  },
+  "FR": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje, prueba de fondos suficientes y seguro médico de viaje."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation, proof of sufficient funds and travel medical insurance."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/263-francia"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "GB": {
+   "visa": "eta",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 6 meses, pero desde el 25 de febrero de 2026 deben tramitar una Autorización Electrónica de Viaje (ETA) antes de viajar.",
+    "Pasaporte vigente durante toda la estancia.",
+    "La ETA se pide en la app oficial UK ETA o en gov.uk, cuesta £20, vale 2 años (o hasta que venza el pasaporte) y la necesita cada viajero, incluidos bebés y niños.",
+    "Sin una ETA aprobada no se puede abordar; la respuesta suele llegar en un día, pero puede tardar hasta 3 días hábiles."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 6 months, but since 25 February 2026 they must obtain an Electronic Travel Authorisation (ETA) before travelling.",
+    "Passport valid for the whole stay.",
+    "The ETA is requested through the official UK ETA app or on gov.uk, costs £20, lasts 2 years (or until the passport expires) and every traveller needs one, including babies and children.",
+    "Without an approved ETA you cannot board; a decision usually arrives within a day, but it can take up to 3 working days."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/313-reino-unido"
+    },
+    {
+     "nombre": "GOV.UK · Electronic travel authorisation (ETA)",
+     "url": "https://www.gov.uk/eta"
+    },
+    {
+     "nombre": "GOV.UK · Visit the UK as a Standard Visitor",
+     "url": "https://www.gov.uk/standard-visitor"
+    }
+   ]
+  },
+  "GE": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para estancias de hasta un año.",
+    "Pasaporte con vigencia de al menos 6 meses al entrar y hasta el final del viaje.",
+    "Desde el 1 de enero de 2026 es obligatorio un seguro de salud y accidentes, en georgiano o inglés, con cobertura mínima de 30,000 GEL por toda la estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for stays of up to one year.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "Since 1 January 2026, health and accident insurance in Georgian or English with minimum coverage of 30,000 GEL for the whole stay is mandatory."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/334-georgia"
+    }
+   ]
+  },
+  "GH": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa de turista, que debe tramitarse antes del viaje en una embajada o consulado de Ghana.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "El certificado internacional de vacunación contra la fiebre amarilla es obligatorio para entrar al país.",
+    "Debes presentar boleto de viaje redondo y comprobar dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens need a tourist visa, which must be obtained before the trip at a Ghanaian embassy or consulate.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "An international yellow fever vaccination certificate is mandatory to enter the country.",
+    "You must show a round-trip ticket and proof of enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/335-ghana"
+    },
+    {
+     "nombre": "Ghana Immigration Service",
+     "url": "https://gis.gov.gh/visas/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "GI": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa; desde el 15 de julio de 2026 Gibraltar aplica las reglas de estancia corta del espacio Schengen (hasta 90 días en un periodo de 180 días).",
+    "Pasaporte vigente.",
+    "El tiempo que pases en Gibraltar cuenta junto con el tiempo en la zona Schengen."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa; since 15 July 2026 Gibraltar applies the Schengen short-stay rules (up to 90 days within a 180-day period).",
+    "Valid passport.",
+    "Time spent in Gibraltar counts together with time spent in the Schengen area."
+   ],
+   "fuentes": [
+    {
+     "nombre": "Gobierno de Gibraltar · Technical Notice 558/2026",
+     "url": "https://www.gibraltar.gov.gi/press-releases/technical-notice-reminder-concerning-visa-arrangements-5582026-12201"
+    },
+    {
+     "nombre": "Gobierno de Gibraltar · lista de países exentos de visa (incluye México)",
+     "url": "https://www.gibraltar.gov.gi/uploads/Brexit%20Page/2026/558.1%20-%20List%20of%20Third%20Countries%20Whose%20Nationals%20Are%20Exempt%20from%20the%20Requirement%20to%20be%20in%20Possession%20of%20a%20Visa.pdf"
+    },
+    {
+     "nombre": "GOV.UK · Gibraltar entry requirements",
+     "url": "https://www.gov.uk/foreign-travel-advice/gibraltar/entry-requirements"
+    }
+   ]
+  },
+  "GR": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/337-grecia"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "GT": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo o negocios de menos de 3 meses.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y hasta el final del viaje, con sello de salida de México.",
+    "Para entrar y salir se llena en línea la Declaración Jurada Regional del Viajero."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourism or business trips of less than 3 months.",
+    "Passport valid for at least 6 months on entry and until the end of the trip, with a Mexican exit stamp.",
+    "To enter and leave, you fill out the Regional Traveler's Sworn Declaration online."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/259-guatemala"
+    },
+    {
+     "nombre": "SAT Guatemala · Declaración Jurada del Viajero",
+     "url": "https://farm2.sat.gob.gt/declaDelViajeroGt-web/pages/public/declaracionJuradaDelViajero.html"
+    }
+   ]
+  },
+  "HK": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para entrar a Hong Kong por turismo, tránsito o negocios, con estancia máxima de 90 días.",
+    "Pasaporte vigente; se recomienda que tenga al menos 6 meses de vigencia.",
+    "Entrar a Hong Kong desde China continental cuenta como salida de China para efectos de la visa china."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa to enter Hong Kong for tourism, transit or business, with a maximum stay of 90 days.",
+    "Valid passport; at least 6 months of validity is recommended.",
+    "Entering Hong Kong from mainland China counts as leaving China for Chinese visa purposes."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/342-hong-kong"
+    }
+   ]
+  },
+  "HN": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y hasta el final del viaje.",
+    "Lleva comprobante de hospedaje y de recursos para tu estancia.",
+    "Si llegas desde un país con riesgo de fiebre amarilla (p. ej. Colombia, Brasil, Perú, Panamá) necesitas la vacuna al menos 10 días antes."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "Carry proof of accommodation and of funds for your stay.",
+    "If you arrive from a yellow fever risk country (e.g. Colombia, Brazil, Peru, Panama) you need the vaccine at least 10 days before."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/265-honduras"
+    }
+   ]
+  },
+  "HR": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "Te pueden pedir fondos suficientes y comprobante de hospedaje; si no te quedas en hotel u hospedaje turístico, debes registrarte ante la autoridad dentro de las 24 horas siguientes a tu llegada."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for proof of sufficient funds and accommodation; if you are not staying in a hotel or tourist accommodation, you must register with the authorities within 24 hours of arrival."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/306-croacia"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "HT": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días.",
+    "Pasaporte con vigencia mínima de 6 meses al viajar.",
+    "Al llegar se paga una tarifa de entrada a cada persona extranjera."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days.",
+    "Passport valid for at least 6 months when traveling.",
+    "An entry fee is charged to each foreign visitor on arrival."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/264-haiti"
+    }
+   ]
+  },
+  "HU": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/343-hungria"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "ID": {
+   "visa": "llegada",
+   "es": [
+    "Las personas mexicanas tramitan la visa de llegada (VoA) en el aeropuerto o en línea antes de viajar (e-VoA); es de 30 días y se puede extender una vez por 30 días más.",
+    "Pasaporte ordinario con vigencia mínima de 6 meses al entrar; no se aceptan pasaportes de emergencia.",
+    "Todas las personas viajeras llenan en línea la tarjeta de llegada All Indonesia dentro de los 3 días previos a su llegada.",
+    "Si visitas Bali, debes pagar el impuesto turístico de la provincia (Love Bali)."
+   ],
+   "en": [
+    "Mexican citizens get a visa on arrival (VoA) at the airport or online before travelling (e-VoA); it is valid for 30 days and can be extended once for 30 more days.",
+    "Ordinary passport valid for at least 6 months on entry; emergency passports are not accepted.",
+    "All travellers complete the All Indonesia arrival card online within the 3 days before arrival.",
+    "If you visit Bali, you must pay the province's tourist levy (Love Bali)."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/344-indonesia"
+    },
+    {
+     "nombre": "Dirección General de Inmigración de Indonesia · e-Visa / e-VoA",
+     "url": "https://evisa.imigrasi.go.id/"
+    },
+    {
+     "nombre": "Embajada de Indonesia · Exención de visa y visa a la llegada",
+     "url": "https://consular.embassyofindonesia.org/visa/genv/VOA/getstarted.html"
+    }
+   ]
+  },
+  "IE": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de menos de 90 días.",
+    "Pasaporte con vigencia de al menos 6 meses a la fecha planeada de regreso a México.",
+    "En migración pueden pedir boleto de regreso y prueba de recursos suficientes (en promedio 100 euros por persona por día)."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of less than 90 days.",
+    "Passport valid for at least 6 months beyond the planned return date to Mexico.",
+    "Immigration may ask for a return ticket and proof of sufficient funds (about 100 euros per person per day on average)."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/346-irlanda"
+    }
+   ]
+  },
+  "IL": {
+   "visa": "eta",
+   "es": [
+    "Las personas mexicanas no necesitan visa, pero deben tramitar en línea la autorización electrónica de viaje ETA-IL antes de viajar; permite estancias de hasta 90 días.",
+    "Pasaporte con vigencia mínima de 3 meses a partir de la entrada y que no venza antes de la salida programada."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa, but they must apply online for the ETA-IL Electronic Travel Authorization before traveling; it allows stays of up to 90 days.",
+    "Passport valid for at least 3 months from entry and not expiring before your scheduled departure."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/350-israel"
+    },
+    {
+     "nombre": "ETA-IL (Autoridad de Población e Inmigración de Israel)",
+     "url": "https://israel-entry.piba.gov.il/"
+    },
+    {
+     "nombre": "Gobierno de Israel · ETA-IL",
+     "url": "https://www.gov.il/en/departments/topics/eta-il"
+    }
+   ]
+  },
+  "IN": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas tramitan una e-Visa de turista en línea antes de viajar, con al menos 4 días de anticipación; no se puede obtener la visa al llegar.",
+    "Pasaporte con vigencia mínima de 6 meses en la fecha de entrada a la India.",
+    "Antes de llegar se llena en línea la tarjeta de llegada electrónica (e-Arrival), dentro de las 72 horas previas al arribo."
+   ],
+   "en": [
+    "Mexican citizens apply online for a tourist e-Visa before travelling, at least 4 days in advance; the visa cannot be obtained on arrival.",
+    "Passport valid for at least 6 months on the date of entry into India.",
+    "Before arriving, fill in the electronic arrival card (e-Arrival) online within the 72 hours prior to arrival."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/269-india"
+    },
+    {
+     "nombre": "Gobierno de la India · Indian Visa Online (e-Visa y e-Arrival)",
+     "url": "https://indianvisaonline.gov.in/evisa/"
+    }
+   ]
+  },
+  "IS": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/347-islandia"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "IT": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje, prueba de fondos suficientes y seguro médico de viaje."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation, proof of sufficient funds and travel medical insurance."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/267-italia-1"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "JM": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días.",
+    "Pasaporte con vigencia mínima de 6 meses.",
+    "Llena el formulario C5 de migración y aduanas, en papel o en línea en enterjamaica.gov.jm."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days.",
+    "Passport valid for at least 6 months.",
+    "Fill out the C5 immigration and customs form, on paper or online at enterjamaica.gov.jm."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/268-jamaica"
+    },
+    {
+     "nombre": "Gobierno de Jamaica · Enter Jamaica",
+     "url": "https://enterjamaica.gov.jm/"
+    }
+   ]
+  },
+  "JO": {
+   "visa": "llegada",
+   "es": [
+    "Las personas mexicanas necesitan visa de turista, que se obtiene al llegar al aeropuerto de Amán; en el cruce King Hussein/Allenby no se emiten visas.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "Si compras el Jordan Pass en línea antes de llegar, este incluye la visa de turista por 30 días."
+   ],
+   "en": [
+    "Mexican citizens need a tourist visa, which is issued on arrival at Amman airport; visas are not issued at the King Hussein/Allenby crossing.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "If you buy the Jordan Pass online before arrival, it includes the 30-day tourist visa."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/352-jordania"
+    },
+    {
+     "nombre": "Jordan Pass (Ministerio de Turismo)",
+     "url": "https://www.jordanpass.jo/contents/FAQs.aspx"
+    },
+    {
+     "nombre": "Ministerio del Interior de Jordania · nacionalidades",
+     "url": "https://moi.gov.jo/En/Pages/Restricted_and_Non_Restricted_Countries_Nationalities"
+    }
+   ]
+  },
+  "JP": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para turismo; al llegar se otorgan 90 días de estancia, que pueden extenderse hasta 6 meses solicitándolo en migración antes de que venzan.",
+    "Pasaporte vigente durante toda la estancia; se recomienda que tenga al menos 6 meses de vigencia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourism; a 90-day stay is granted on arrival, which can be extended up to 6 months by applying to immigration before it expires.",
+    "Passport valid for the entire stay; at least 6 months of validity is recommended."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/351-japon"
+    },
+    {
+     "nombre": "Ministerio de Asuntos Exteriores de Japón · Exención de visa (estancia corta)",
+     "url": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html"
+    }
+   ]
+  },
+  "KE": {
+   "visa": "eta",
+   "es": [
+    "Las personas mexicanas no necesitan visa, pero deben tramitar en línea una autorización electrónica de viaje (eTA) antes de viajar; también se pide para hacer escala en Kenia.",
+    "Pasaporte con vigencia mínima de 6 meses a partir de la entrada y al menos una página libre.",
+    "Desde el 5 de octubre de 2026 es obligatorio comprar el seguro médico de viaje del Gobierno de Kenia al tramitar la eTA; no se aceptan seguros extranjeros.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa, but they must apply online for an Electronic Travel Authorisation (eTA) before traveling; it is also required for layovers in Kenya.",
+    "Passport valid for at least 6 months from entry, with at least one blank page.",
+    "Since October 5, 2026, you must buy the Kenyan Government travel health insurance when applying for the eTA; foreign insurance policies are not accepted.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/354-kenia"
+    },
+    {
+     "nombre": "Kenya eTA (Gobierno de Kenia)",
+     "url": "https://www.etakenya.go.ke/en"
+    },
+    {
+     "nombre": "Kenya eTA · aviso de seguro obligatorio",
+     "url": "https://etakenya.go.ke/form/apply/individual/notices"
+    },
+    {
+     "nombre": "Embajada de EE. UU. en Kenia",
+     "url": "https://ke.usembassy.gov/routine-message-tourists-entering-kenya-must-purchase-local-health-insurance/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "KG": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para estancias de hasta 60 días.",
+    "Pasaporte con vigencia mayor a 6 meses.",
+    "Al llegar se llena un formulario de migración."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for stays of up to 60 days.",
+    "Passport valid for more than 6 months.",
+    "A migration form must be filled out on arrival."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/355-kirguistan"
+    }
+   ]
+  },
+  "KH": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa; se solicita en línea en el portal oficial de e-Visa del Ministerio de Relaciones Exteriores de Camboya.",
+    "Pasaporte con vigencia mínima de 6 meses hasta el final del viaje y más de 2 páginas libres.",
+    "Antes de entrar se llena en línea la tarjeta digital de llegada Cambodia e-Arrival.",
+    "Debes llevar boleto de viaje redondo y dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens need a visa; it is requested online on the official e-Visa portal of Cambodia's Ministry of Foreign Affairs.",
+    "Passport valid for at least 6 months until the end of the trip, with more than 2 blank pages.",
+    "Before entering, fill in the Cambodia e-Arrival digital card online.",
+    "You must carry a round-trip ticket and enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/295-camboya"
+    }
+   ]
+  },
+  "KR": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para turismo, negocios o estancias cortas de hasta 90 días.",
+    "Pasaporte vigente hasta el final del viaje.",
+    "La autorización electrónica K-ETA no es obligatoria para personas mexicanas hasta el 31 de diciembre de 2027; quien no la tramite llena la tarjeta de llegada.",
+    "Migración puede pedir boleto de salida y comprobar que cuentas con recursos para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourism, business or short stays of up to 90 days.",
+    "Passport valid until the end of the trip.",
+    "The K-ETA electronic travel authorization is not required for Mexican citizens until December 31, 2027; those who do not apply for it fill in the arrival card.",
+    "Immigration may ask for an onward ticket and check that you have funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/304-corea-del-sur"
+    },
+    {
+     "nombre": "K-ETA (Ministerio de Justicia de Corea) · Prórroga de la exención temporal, 23-11-2026",
+     "url": "https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=332884&locale=en"
+    },
+    {
+     "nombre": "Embajada de México en Corea · K-ETA: personas mexicanas exentas hasta el 31-12-2027",
+     "url": "https://embamex.sre.gob.mx/corea/servicios-a-mexicanos/avisos/119-keta-corea"
+    }
+   ]
+  },
+  "KZ": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para estancias de hasta 30 días.",
+    "Pasaporte con vigencia de al menos 6 meses al entrar y hasta el final del viaje.",
+    "Desde el 1 de noviembre de 2026 se pide una autorización electrónica gratuita (ETA) en la plataforma QazETA, al menos 72 horas antes; se aplica por etapas y será indispensable para entrar a partir del 1 de julio de 2027."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for stays of up to 30 days.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "Since 1 November 2026 a free electronic travel authorisation (ETA) is requested on the QazETA platform at least 72 hours in advance; it is being phased in and will be required for entry from 1 July 2027."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/353-kasajstan"
+    },
+    {
+     "nombre": "Portal de visas y migración de Kazajstán",
+     "url": "https://www.vmp.gov.kz/en/services/visa-service"
+    },
+    {
+     "nombre": "QazETA (plataforma oficial)",
+     "url": "https://qazeta.kz/es"
+    }
+   ]
+  },
+  "LB": {
+   "visa": "llegada",
+   "es": [
+    "Las personas mexicanas necesitan visa de turista, que se puede obtener en el aeropuerto de Beirut o antes en la Embajada de Líbano en México.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "Debes demostrar dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens need a tourist visa, which can be obtained at Beirut airport or in advance at the Embassy of Lebanon in Mexico.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "You must show enough money to cover your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/361-libano"
+    }
+   ]
+  },
+  "LI": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/364-liechtenstein"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "LK": {
+   "visa": "eta",
+   "es": [
+    "Las personas mexicanas necesitan tramitar en línea una autorización electrónica de viaje (ETA) antes de llegar; la de turista es de 30 días con doble entrada.",
+    "Pasaporte con vigencia mínima de 6 meses en la fecha de entrada a Sri Lanka.",
+    "Debes contar con dinero suficiente para cubrir tu estancia."
+   ],
+   "en": [
+    "Mexican citizens must apply online for an Electronic Travel Authorization (ETA) before arriving; the tourist ETA is valid for 30 days with double entry.",
+    "Passport valid for at least 6 months on the date of entry into Sri Lanka.",
+    "You must have enough money to cover your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/420-sri-lanka"
+    },
+    {
+     "nombre": "Departamento de Inmigración de Sri Lanka · ETA",
+     "url": "https://eta.gov.lk/"
+    }
+   ]
+  },
+  "LT": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/365-lituania"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "LU": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje, prueba de fondos suficientes y seguro médico de viaje."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation, proof of sufficient funds and travel medical insurance."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/366-luxemburgo"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "LV": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/360-letonia"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "MA": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "Debes llevar boleto de regreso o de salida de Marruecos y dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "You must carry a return or onward ticket out of Morocco and enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/374-marruecos"
+    },
+    {
+     "nombre": "Embajada de México en Marruecos (aviso de requisitos de ingreso)",
+     "url": "https://www.facebook.com/embamexmarruecos/posts/requisitos-de-ingreso-a-marruecossi-eres-mexicanoa-y-el-motivo-de-tu-viaje-a-mar/2132447807057207/"
+    },
+    {
+     "nombre": "Embajada de Marruecos en México",
+     "url": "https://www.facebook.com/EmbMarMex/posts/toma-tu-pasaporte-y-viaja-a-marruecossabias-que-como-mexicano-puedes-viajar-en-t/850732123936876/"
+    }
+   ]
+  },
+  "MC": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo a Mónaco de hasta 90 días; se llega por Francia, así que aplican las reglas de entrada del espacio Schengen (90 días en cualquier periodo de 180, sumando todos sus países).",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir reserva de hospedaje por toda la estancia, boleto de regreso, prueba de fondos suficientes y seguro médico y de repatriación."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips to Monaco of up to 90 days; you arrive through France, so Schengen Area entry rules apply (90 days in any 180-day period, counting all its countries together).",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for accommodation booked for your entire stay, a return ticket, proof of sufficient funds and medical and repatriation insurance."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/377-monaco"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "MD": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en un periodo de 180 días.",
+    "Pasaporte con vigencia de al menos 3 meses después de la fecha de salida de Moldavia.",
+    "Se pide seguro médico con cobertura mínima de 30,000 euros, boleto de regreso, comprobante de hospedaje y prueba de recursos suficientes."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days within a 180-day period.",
+    "Passport valid for at least 3 months after the date of departure from Moldova.",
+    "Medical insurance with minimum coverage of 30,000 euros, a return ticket, proof of accommodation and proof of sufficient funds are required."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/314-moldova"
+    }
+   ]
+  },
+  "ME": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo o negocios de hasta 90 días.",
+    "Pasaporte con vigencia de al menos 6 meses al entrar y hasta el final del viaje.",
+    "Debes contar con dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist or business trips of up to 90 days.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "You must have enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/379-montenegro"
+    }
+   ]
+  },
+  "MG": {
+   "visa": "llegada",
+   "es": [
+    "Las personas mexicanas no necesitan tramitar visa para estancias de menos de 15 días, pero pagan una autorización de aterrizaje al llegar; para estancias más largas, la visa de turista se obtiene en el puerto de entrada.",
+    "Pasaporte con vigencia mínima de 6 meses a partir de la llegada y al menos 3 páginas libres.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si estuviste en un país con riesgo de transmisión en los 6 meses anteriores o hiciste escala en uno."
+   ],
+   "en": [
+    "Mexican citizens do not need to apply for a visa for stays of less than 15 days, but they pay a landing authorization fee on arrival; for longer stays, the tourist visa is issued at the port of entry.",
+    "Passport valid for at least 6 months from arrival, with at least 3 blank pages.",
+    "A yellow fever vaccination certificate is mandatory if you were in a country with risk of transmission in the previous 6 months or had a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/368-madagascar"
+    },
+    {
+     "nombre": "Embajada de Madagascar en EE. UU.",
+     "url": "https://www.us-madagascar-embassy.org/visa-consular-services"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "MK": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo o negocios de hasta 90 días.",
+    "Pasaporte con vigencia de al menos 6 meses al entrar y hasta el final del viaje.",
+    "Debes contar con dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist or business trips of up to 90 days.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "You must have enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/310-macedoniadelnorte"
+    }
+   ]
+  },
+  "MM": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa para viajar a Myanmar; permite una estancia máxima de 28 días, sin extensión.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y hasta el final del viaje.",
+    "Debes llevar boleto de regreso y dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens need a visa to travel to Myanmar; it allows a maximum stay of 28 days, with no extension.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "You must carry a return ticket and enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/381-myanmar"
+    }
+   ]
+  },
+  "MN": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas tramitan una visa electrónica en línea (evisa.mn) antes de viajar, por un máximo de 30 días; llega por correo en unas 48 horas.",
+    "Pasaporte con vigencia mínima de 6 meses.",
+    "La visa se presenta impresa o en digital a la aerolínea y a migración."
+   ],
+   "en": [
+    "Mexican citizens apply online for an electronic visa (evisa.mn) before travelling, for a maximum of 30 days; it arrives by email in about 48 hours.",
+    "Passport valid for at least 6 months.",
+    "The visa is shown, printed or digital, to the airline and to immigration."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/378-mongolia"
+    }
+   ]
+  },
+  "MO": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para entrar a Macao por turismo, tránsito o negocios, con estancia máxima de 90 días.",
+    "Pasaporte vigente; se recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar a Macao no se llena formulario de entrada."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa to enter Macao for tourism, transit or business, with a maximum stay of 90 days.",
+    "Valid passport; at least 6 months of validity is recommended.",
+    "No entry form is required when entering Macao."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/367-macao"
+    }
+   ]
+  },
+  "MQ": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días a Martinica (territorio francés de ultramar).",
+    "Pasaporte con vigencia mínima de 3 meses después de la fecha de salida, con 2 hojas en blanco y emitido en los últimos 10 años.",
+    "Martinica no forma parte del espacio Schengen: una visa Schengen no sirve para entrar y la estancia se cuenta aparte."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days to Martinique (French overseas territory).",
+    "Passport valid for at least 3 months after the departure date, with 2 blank pages and issued within the last 10 years.",
+    "Martinique is not part of the Schengen Area: a Schengen visa is not valid for entry and the stay is counted separately."
+   ],
+   "fuentes": [
+    {
+     "nombre": "Service-Public.fr · Visa pour l'outre-mer",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10610"
+    },
+    {
+     "nombre": "Légifrance · Arrêté du 26 juillet 2011 (Guadeloupe, Guyane, Martinique…)",
+     "url": "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000024403998/"
+    },
+    {
+     "nombre": "France-Visas",
+     "url": "https://france-visas.gouv.fr/visa-de-court-sejour"
+    }
+   ]
+  },
+  "MT": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje, prueba de fondos suficientes y seguro médico de viaje."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation, proof of sufficient funds and travel medical insurance."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/373-malta"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "MV": {
+   "visa": "llegada",
+   "es": [
+    "Las personas mexicanas obtienen la visa a su llegada, para una estancia máxima de 30 días.",
+    "Pasaporte con vigencia mínima de 6 meses en la fecha de entrada.",
+    "Debes contar con dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens obtain a visa on arrival, for a maximum stay of 30 days.",
+    "Passport valid for at least 6 months on the date of entry.",
+    "You must have enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/371-maldivas"
+    }
+   ]
+  },
+  "MX": {
+   "visa": "no",
+   "es": [
+    "Para las personas mexicanas es un viaje nacional: no se necesita pasaporte ni visa; basta una identificación oficial vigente con fotografía.",
+    "Las niñas, niños y adolescentes viajan con una identificación y, en vuelos, con los documentos que pida la aerolínea."
+   ],
+   "en": [
+    "For Mexican citizens this is domestic travel: no passport or visa is needed; a valid official photo ID is enough.",
+    "Children and teenagers travel with an ID and, on flights, with the documents required by the airline."
+   ],
+   "fuentes": [
+    {
+     "nombre": "Aeropuertos y Servicios Auxiliares (gob.mx) · Información para el viajero",
+     "url": "https://www.gob.mx/asa/acciones-y-programas/informacion-para-el-viajero"
+    },
+    {
+     "nombre": "Mexicana (aerolínea del Estado) · Términos y condiciones",
+     "url": "https://mexicana.gob.mx/terminosCondiciones"
+    }
+   ]
+  },
+  "MY": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para turismo por estancias de hasta 30 días.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y al menos una página en blanco.",
+    "Todas las personas extranjeras llenan en línea la Malaysia Digital Arrival Card (MDAC) dentro de los 3 días previos a su llegada.",
+    "Debes llevar boleto de ida y vuelta y dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourism for stays of up to 30 days.",
+    "Passport valid for at least 6 months on entry, with at least one blank page.",
+    "All foreign nationals complete the Malaysia Digital Arrival Card (MDAC) online within the 3 days before arrival.",
+    "You must carry a round-trip ticket and enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/369-malasia"
+    },
+    {
+     "nombre": "Departamento de Inmigración de Malasia · Requisito de visa por país",
+     "url": "https://www.imi.gov.my/index.php/en/main-services/visa/visa-requirement-by-country/"
+    },
+    {
+     "nombre": "Gobierno de Malasia (MyGovernment) · Entrar a Malasia (MDAC)",
+     "url": "https://rai.malaysia.gov.my/enter"
+    }
+   ]
+  },
+  "MZ": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa y pueden tramitar una visa electrónica en línea antes de viajar; la visa impresa se entrega al llegar, tras pagar los derechos.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need a visa and can apply for an electronic visa online before traveling; the printed visa is issued on arrival after paying the fee.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/380-mozambique"
+    },
+    {
+     "nombre": "Mozambique e-Visa",
+     "url": "https://www.evisa.gov.mz/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "NA": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa, que se tramita en la Embajada de Namibia en Estados Unidos.",
+    "Pasaporte con vigencia mínima de 6 meses a partir de la llegada y al menos 3 páginas libres.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need a visa, which is obtained at the Embassy of Namibia in the United States.",
+    "Passport valid for at least 6 months from arrival, with at least 3 blank pages.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/382-namibia"
+    },
+    {
+     "nombre": "Embajada de Namibia en EE. UU.",
+     "url": "https://namibiaembassyusa.org/foreign-nationals/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "NG": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa y deben tramitar en línea la e-Visa de visita corta antes de viajar.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno.",
+    "Debes llevar comprobante de hospedaje y demostrar dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens need a visa and must apply online for the short-visit e-Visa before traveling.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one.",
+    "You must carry proof of accommodation and show enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/386-nigeria"
+    },
+    {
+     "nombre": "Nigeria Immigration Service · clases de visa",
+     "url": "https://immigration.gov.ng/nigerian-visa/"
+    },
+    {
+     "nombre": "Nigeria e-Visa",
+     "url": "https://evisa.immigration.gov.ng/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "NI": {
+   "visa": "si",
+   "es": [
+    "Desde el 16 de febrero de 2026 las personas mexicanas necesitan visa consultada para entrar a Nicaragua; se tramita sin costo ante el Ministerio del Interior.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y hasta el final del viaje.",
+    "Si llegas desde Sudamérica o países de África con fiebre amarilla necesitas el certificado de vacunación con al menos 10 días de vigencia."
+   ],
+   "en": [
+    "Since February 16, 2026, Mexican citizens need a pre-approved (consulted) visa to enter Nicaragua; it is processed free of charge with the Ministry of the Interior.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "If you arrive from South America or African countries with yellow fever you need the vaccination certificate issued at least 10 days before."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/384-nicaragua"
+    },
+    {
+     "nombre": "Ministerio del Interior de Nicaragua · trámites consulares",
+     "url": "https://tramitesconsulares.mint.gob.ni"
+    }
+   ]
+  },
+  "NIR": {
+   "visa": "eta",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 6 meses, pero desde el 25 de febrero de 2026 deben tramitar una Autorización Electrónica de Viaje (ETA) antes de viajar.",
+    "Pasaporte vigente durante toda la estancia.",
+    "La ETA se pide en la app oficial UK ETA o en gov.uk, cuesta £20, vale 2 años (o hasta que venza el pasaporte) y la necesita cada viajero, incluidos bebés y niños.",
+    "Sin una ETA aprobada no se puede abordar; la respuesta suele llegar en un día, pero puede tardar hasta 3 días hábiles."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 6 months, but since 25 February 2026 they must obtain an Electronic Travel Authorisation (ETA) before travelling.",
+    "Passport valid for the whole stay.",
+    "The ETA is requested through the official UK ETA app or on gov.uk, costs £20, lasts 2 years (or until the passport expires) and every traveller needs one, including babies and children.",
+    "Without an approved ETA you cannot board; a decision usually arrives within a day, but it can take up to 3 working days."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/313-reino-unido"
+    },
+    {
+     "nombre": "GOV.UK · Electronic travel authorisation (ETA)",
+     "url": "https://www.gov.uk/eta"
+    },
+    {
+     "nombre": "GOV.UK · Visit the UK as a Standard Visitor",
+     "url": "https://www.gov.uk/standard-visitor"
+    }
+   ]
+  },
+  "NL": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/303-paises-bajos"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "NO": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje, prueba de fondos suficientes y seguro médico de viaje."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation, proof of sufficient funds and travel medical insurance."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/387-noruega"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "NP": {
+   "visa": "llegada",
+   "es": [
+    "Las personas mexicanas necesitan visa; pueden tramitarla antes con el Consulado Honorario de Nepal en México o al llegar al aeropuerto, pagando en dólares estadounidenses en efectivo.",
+    "Pasaporte de lectura mecánica o electrónico con vigencia mínima de 6 meses en la fecha de entrada.",
+    "Debes llevar boleto de ida y vuelta y una fotografía tamaño pasaporte."
+   ],
+   "en": [
+    "Mexican citizens need a visa; they can get it in advance from the Honorary Consulate of Nepal in Mexico or on arrival at the airport, paying in cash in US dollars.",
+    "Machine-readable or electronic passport valid for at least 6 months on the date of entry.",
+    "You must carry a round-trip ticket and a passport-size photograph."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/316-nepal"
+    }
+   ]
+  },
+  "NZ": {
+   "visa": "eta",
+   "es": [
+    "Las personas mexicanas no necesitan visa para estancias de menos de 3 meses, pero deben tramitar en línea la autorización electrónica NZeTA antes de viajar (se paga junto con la cuota de visitante internacional, IVL).",
+    "Pasaporte con vigencia mínima de 6 meses al entrar.",
+    "Antes de llegar se llena la Declaración del Viajero de Nueva Zelanda (NZTD).",
+    "Migración puede pedir boleto de salida y comprobante de dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for stays of less than 3 months, but must apply online for the NZeTA electronic travel authority before travelling (paid together with the International Visitor Levy, IVL).",
+    "Passport valid for at least 6 months on entry.",
+    "Before arriving, complete the New Zealand Traveller Declaration (NZTD).",
+    "Immigration may ask for an onward ticket and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/388-nueva-zelandia"
+    },
+    {
+     "nombre": "Immigration New Zealand · Países con exención de visa",
+     "url": "https://www.immigration.govt.nz/visit/what-you-need-to-visit-new-zealand/visa-waiver-countries-and-territories/"
+    },
+    {
+     "nombre": "Immigration New Zealand · NZeTA",
+     "url": "https://www.immigration.govt.nz/visas/new-zealand-electronic-travel-authority-nzeta/"
+    }
+   ]
+  },
+  "OM": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa y pueden tramitar una e-Visa de turista en línea con la Policía Real de Omán antes de viajar.",
+    "Si tienes visa o residencia vigente de Estados Unidos, Canadá, Reino Unido, Australia, Japón o espacio Schengen, puedes entrar sin visa por hasta 14 días.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need a visa and can apply online for a tourist e-Visa with the Royal Oman Police before traveling.",
+    "If you hold a valid visa or residence permit from the United States, Canada, the United Kingdom, Australia, Japan or the Schengen area, you can enter without a visa for up to 14 days.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/389-oman"
+    },
+    {
+     "nombre": "Royal Oman Police · exención de visa",
+     "url": "https://www.rop.gov.om/english/VisaExempt.aspx"
+    },
+    {
+     "nombre": "Royal Oman Police · e-Visa",
+     "url": "https://evisa.rop.gov.om/en/home"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "PA": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo o negocios.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar.",
+    "Lleva boleto de regreso o de salida y comprobante de solvencia económica.",
+    "Si llegas desde Brasil necesitas el certificado internacional de vacunación contra la fiebre amarilla."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourism or business trips.",
+    "Passport valid for at least 6 months on entry.",
+    "Carry a return or onward ticket and proof of funds.",
+    "If you arrive from Brazil you need the international yellow fever vaccination certificate."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/320-panama"
+    }
+   ]
+  },
+  "PE": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo; normalmente se autorizan hasta 90 días.",
+    "Es obligatorio que el pasaporte tenga al menos 6 meses de vigencia al entrar; sin ella te regresan al punto de partida.",
+    "Ten a la mano itinerario, reservaciones y comprobantes de solvencia económica."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips; up to 90 days are normally granted.",
+    "Your passport must be valid for at least 6 months on entry; without it you will be returned to your point of departure.",
+    "Keep your itinerary, bookings and proof of funds at hand."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/395-peru"
+    }
+   ]
+  },
+  "PG": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa de visitante para viajar a Papúa Nueva Guinea; se tramita con la Autoridad de Migración y Ciudadanía (ica.gov.pg).",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y hasta el final del viaje.",
+    "Debes llevar boleto de salida y dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens need a visitor visa to travel to Papua New Guinea; it is processed through the Immigration and Citizenship Authority (ica.gov.pg).",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "You must carry an onward ticket and enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/393-papua-nueva-guinea"
+    }
+   ]
+  },
+  "PH": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para estancias de hasta 30 días.",
+    "Pasaporte con vigencia de más de 6 meses al entrar; con menos, se niega la entrada.",
+    "Debes llevar boleto de salida de Filipinas con fecha dentro de los 30 días y dinero suficiente para tu estancia.",
+    "Todas las personas que llegan se registran gratis en línea en eTravel dentro de las 72 horas previas al arribo."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for stays of up to 30 days.",
+    "Passport valid for more than 6 months on entry; with less, entry is refused.",
+    "You must carry an onward ticket out of the Philippines dated within the 30 days and enough money for your stay.",
+    "All arriving passengers register online, free of charge, on eTravel within the 72 hours before arrival."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/330-filipinas"
+    },
+    {
+     "nombre": "eTravel · Gobierno de Filipinas",
+     "url": "https://etravel.gov.ph/frequently-asked-questions"
+    }
+   ]
+  },
+  "PK": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa; se solicita en línea en el sistema oficial de visas de Pakistán (visa.nadra.gov.pk).",
+    "Pasaporte con vigencia de más de 6 meses y, en algunos casos, carta invitación de una persona pakistaní.",
+    "Al llegar se llena una tarjeta de registro que debes llevar contigo durante la estancia."
+   ],
+   "en": [
+    "Mexican citizens need a visa; it is requested online through Pakistan's official visa system (visa.nadra.gov.pk).",
+    "Passport valid for more than 6 months and, in some cases, an invitation letter from a Pakistani citizen.",
+    "On arrival you fill in a registration card that you must carry during your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/390-pakistan"
+    }
+   ]
+  },
+  "PL": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/396-polonia"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "PR": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa de turista de Estados Unidos para viajar a Puerto Rico.",
+    "Pasaporte mexicano vigente; no te autorizan una estancia mayor a la vigencia del pasaporte.",
+    "Tu entrada se registra con el formulario electrónico I-94."
+   ],
+   "en": [
+    "Mexican citizens need a U.S. tourist visa to travel to Puerto Rico.",
+    "Valid Mexican passport; you will not be allowed to stay beyond its expiration date.",
+    "Your entry is recorded on the electronic I-94 form."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/486-puerto-rico"
+    },
+    {
+     "nombre": "Embajada de EE. UU. en México · Visas",
+     "url": "https://mx.usembassy.gov/es/visas-es/"
+    }
+   ]
+  },
+  "PS": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajar a Palestina como turistas.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "Las autoridades migratorias pueden pedir detalles del viaje y comprobar dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa to travel to Palestine as tourists.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "Immigration authorities may ask for trip details and proof of enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/392-palestina"
+    }
+   ]
+  },
+  "PT": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/397-portugal"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "PY": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y hasta el final del viaje.",
+    "Si llegas desde Brasil, Bolivia, Perú o Venezuela necesitas el certificado internacional de vacunación contra la fiebre amarilla."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "If you arrive from Brazil, Bolivia, Peru or Venezuela you need the international yellow fever vaccination certificate."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/394-paraguay"
+    }
+   ]
+  },
+  "QA": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan tramitar visa: al llegar reciben permiso de estancia de turista por 30 días.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "Debes presentar boleto de regreso confirmado y reservación de hotel o dirección de hospedaje.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens do not need to apply for a visa: on arrival they receive a 30-day tourist stay permit.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "You must show a confirmed return ticket and a hotel reservation or accommodation address.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/398-qatar"
+    },
+    {
+     "nombre": "Visit Qatar · visas",
+     "url": "https://visitqatar.com/intl-en/plan-your-trip/visas"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "RO": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/403-rumania"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "RS": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en un periodo de 180 días.",
+    "Pasaporte con vigencia de al menos 6 meses al entrar y salir del país.",
+    "Es obligatorio registrar tu domicilio ante la autoridad en las 24 horas siguientes a tu llegada."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days within a 180-day period.",
+    "Passport valid for at least 6 months on entry and exit.",
+    "You must register your address with the authorities within 24 hours of arrival."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/414-serbia"
+    },
+    {
+     "nombre": "Ministerio de Asuntos Exteriores de Serbia",
+     "url": "https://www.mfa.gov.rs/en/citizens/travel-serbia"
+    }
+   ]
+  },
+  "RU": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa; pueden tramitar una e-Visa única en línea (sitio o app de la Cancillería rusa) al menos 4 días antes de llegar, para estancias de hasta 30 días.",
+    "Pasaporte con vigencia de al menos 6 meses desde la fecha de solicitud de la e-Visa.",
+    "La e-Visa es de una sola entrada, vale 120 días desde su emisión, tiene costo y solo se usa en los puntos fronterizos autorizados."
+   ],
+   "en": [
+    "Mexican citizens need a visa; they can apply online for a unified e-Visa (Russian Foreign Ministry website or app) at least 4 days before arrival, for stays of up to 30 days.",
+    "Passport valid for at least 6 months from the date of the e-Visa application.",
+    "The e-Visa is single-entry, valid for 120 days from issue, carries a fee and can only be used at authorised border crossings."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/405-rusia"
+    },
+    {
+     "nombre": "Cancillería de Rusia · e-Visa única",
+     "url": "https://evisa.kdmid.ru/"
+    },
+    {
+     "nombre": "Embajada de Rusia en EUA · lista de países e-Visa (incluye México)",
+     "url": "https://washington.mid.ru/en/consular-services/citizens-usa/visa-to-russia/e_visas/"
+    }
+   ]
+  },
+  "RW": {
+   "visa": "llegada",
+   "es": [
+    "Las personas mexicanas necesitan visa, que se obtiene al llegar al país o se puede tramitar antes en línea.",
+    "Pasaporte con vigencia mínima de 6 meses a partir de la entrada y dos páginas libres.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need a visa, which is issued on arrival or can be requested online in advance.",
+    "Passport valid for at least 6 months from entry, with two blank pages.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/404-ruanda"
+    },
+    {
+     "nombre": "Dirección General de Inmigración y Emigración de Ruanda",
+     "url": "https://www.migration.gov.rw/visa/visitors-visa"
+    },
+    {
+     "nombre": "Irembo (solicitud en línea)",
+     "url": "https://irembo.gov.rw/home/citizen/all_services"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "SA": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa: desde el 5 de noviembre de 2026 pueden tramitar en línea la e-Visa de turista de Arabia Saudita.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "Debes llevar boleto de regreso con fechas cerradas.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need a visa: since November 5, 2026, they can apply online for Saudi Arabia's tourist e-Visa.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "You must carry a return ticket with fixed dates.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/277-arabia-saudita"
+    },
+    {
+     "nombre": "Visit Saudi · reglas de visa",
+     "url": "https://www.visitsaudi.com/es/plan-your-trip/visa-regulations"
+    },
+    {
+     "nombre": "Asharq Al-Awsat · ampliación de la e-Visa",
+     "url": "https://english.aawsat.com/business/5337965-saudi-arabia-expands-tourist-e-visa-eligibility-four-more-countries"
+    }
+   ]
+  },
+  "SCT": {
+   "visa": "eta",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 6 meses, pero desde el 25 de febrero de 2026 deben tramitar una Autorización Electrónica de Viaje (ETA) antes de viajar.",
+    "Pasaporte vigente durante toda la estancia.",
+    "La ETA se pide en la app oficial UK ETA o en gov.uk, cuesta £20, vale 2 años (o hasta que venza el pasaporte) y la necesita cada viajero, incluidos bebés y niños.",
+    "Sin una ETA aprobada no se puede abordar; la respuesta suele llegar en un día, pero puede tardar hasta 3 días hábiles."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 6 months, but since 25 February 2026 they must obtain an Electronic Travel Authorisation (ETA) before travelling.",
+    "Passport valid for the whole stay.",
+    "The ETA is requested through the official UK ETA app or on gov.uk, costs £20, lasts 2 years (or until the passport expires) and every traveller needs one, including babies and children.",
+    "Without an approved ETA you cannot board; a decision usually arrives within a day, but it can take up to 3 working days."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/313-reino-unido"
+    },
+    {
+     "nombre": "GOV.UK · Electronic travel authorisation (ETA)",
+     "url": "https://www.gov.uk/eta"
+    },
+    {
+     "nombre": "GOV.UK · Visit the UK as a Standard Visitor",
+     "url": "https://www.gov.uk/standard-visitor"
+    }
+   ]
+  },
+  "SE": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/424-suecia"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "SG": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa; al llegar se otorga un pase de visita de corta estancia, normalmente de hasta 30 días.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar.",
+    "Todas las personas viajeras llenan gratis en línea la SG Arrival Card con declaración de salud dentro de los 3 días previos a su llegada.",
+    "Si en los 6 días previos estuviste en un país con riesgo de fiebre amarilla, debes mostrar el certificado de vacunación."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa; a short-term visit pass, usually for up to 30 days, is granted on arrival.",
+    "Passport valid for at least 6 months on entry.",
+    "All travellers submit the SG Arrival Card with health declaration online, free of charge, within the 3 days before arrival.",
+    "If in the previous 6 days you were in a country with yellow fever risk, you must show the vaccination certificate."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/417-singapur"
+    },
+    {
+     "nombre": "Immigration & Checkpoints Authority (ICA) · SG Arrival Card",
+     "url": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/sg-arrival-card"
+    },
+    {
+     "nombre": "Immigration & Checkpoints Authority (ICA) · Entry requirements",
+     "url": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore"
+    }
+   ]
+  },
+  "SI": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/325-eslovenia"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "SK": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días en cualquier periodo de 180 días, sumando todos los países del espacio Schengen.",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "En migración te pueden pedir boleto de regreso con fecha fija, comprobante de hospedaje y prueba de fondos suficientes para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days in any 180-day period, counting all Schengen Area countries together.",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Border officers may ask for a return ticket with a fixed date, proof of accommodation and proof of sufficient funds for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/324-eslovaquia"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "SN": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa para viajar a Senegal como turistas.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need a visa to travel to Senegal as tourists.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/413-senegal"
+    },
+    {
+     "nombre": "Embajada de Senegal en EE. UU.",
+     "url": "http://www.ambasenegal-us.org/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "SV": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días.",
+    "Pasaporte en buen estado con vigencia mínima de 6 meses al entrar y hasta el final del viaje.",
+    "Al llegar se llena un formulario y se paga una tarjeta de turismo.",
+    "La vacuna contra la fiebre amarilla solo se exige si llegas desde Panamá, Sudamérica o África."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days.",
+    "Passport in good condition valid for at least 6 months on entry and until the end of the trip.",
+    "On arrival you fill out a form and pay for a tourist card.",
+    "The yellow fever vaccine is only required if you arrive from Panama, South America or Africa."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/262-el-salvador"
+    }
+   ]
+  },
+  "SZ": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa, que no se puede obtener al llegar: se tramita antes en la Embajada de Eswatini en Estados Unidos.",
+    "Pasaporte con vigencia mínima de 3 meses después de la fecha en que termina el viaje.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need a visa, which cannot be obtained on arrival: it must be requested in advance at the Embassy of Eswatini in the United States.",
+    "Passport valid for at least 3 months beyond the end date of your trip.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/427-eswatini-antes-swazilandia"
+    },
+    {
+     "nombre": "Gobierno de Eswatini",
+     "url": "http://www.gov.sz/index.php?option=com_content&view=article&id=314&Itemid=439"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "TH": {
+   "visa": "evisa",
+   "es": [
+    "Desde el 15 de septiembre de 2026 las personas mexicanas tramitan una e-Visa en línea antes de viajar (thaievisa.go.th); con visa de turista la estancia suele ser de 60 días por entrada.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar a Tailandia.",
+    "Todas las personas extranjeras llenan en línea la Tarjeta Digital de Llegada a Tailandia (TDAC) dentro de los 3 días previos a su llegada.",
+    "Migración puede pedir boleto de salida, reservaciones de hospedaje y comprobante de solvencia económica."
+   ],
+   "en": [
+    "Since September 15, 2026, Mexican citizens apply online for an e-Visa before travelling (thaievisa.go.th); with a tourist visa the stay is usually 60 days per entry.",
+    "Passport valid for at least 6 months on entry into Thailand.",
+    "All foreign nationals complete the Thailand Digital Arrival Card (TDAC) online within the 3 days before arrival.",
+    "Immigration may ask for an onward ticket, accommodation bookings and proof of sufficient funds."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/428-tailandia"
+    },
+    {
+     "nombre": "Real Embajada de Tailandia en México · Visa",
+     "url": "https://mexico.thaiembassy.org/es/page/visa?menu=65985881ed45b6277f013e73"
+    }
+   ]
+  },
+  "TJ": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para estancias de hasta 30 días (desde el 1 de mayo de 2024).",
+    "Se recomienda pasaporte con al menos 6 meses de vigencia.",
+    "Si te quedas más de 10 días, debes registrarte en la oficina de registro de extranjeros (OVIR); el hotel no lo hace por ti."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for stays of up to 30 days (since 1 May 2024).",
+    "A passport with at least 6 months of validity is recommended.",
+    "If you stay more than 10 days, you must register with the foreigners' registration office (OVIR); hotels do not do it for you."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/430-tayikistan"
+    }
+   ]
+  },
+  "TN": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para estancias de menos de 90 días.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "Debes demostrar dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for stays of less than 90 days.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "You must show enough money to cover your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/435-tunez"
+    }
+   ]
+  },
+  "TR": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas tramitan una e-Visa gratuita en línea (evisa.gov.tr) antes de viajar: una sola entrada, válida 180 días y estancia máxima de 30 días.",
+    "Pasaporte con vigencia de al menos 6 meses al entrar y hasta el final del viaje.",
+    "Es obligatorio un seguro médico válido en Turquía; se puede comprar al tramitar la e-Visa.",
+    "Debes contar con boleto de salida de Turquía."
+   ],
+   "en": [
+    "Mexican citizens apply online for a free e-Visa (evisa.gov.tr) before travelling: single entry, valid for 180 days, maximum stay of 30 days.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "Medical insurance valid in Türkiye is mandatory; it can be purchased when applying for the e-Visa.",
+    "You must have a ticket to leave Türkiye."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/437-turquia"
+    },
+    {
+     "nombre": "Embajada de Türkiye en México · e-Visa",
+     "url": "https://mexico-emb.mfa.gov.tr/Mission/ShowAnnouncement/204834"
+    },
+    {
+     "nombre": "Ministerio de Asuntos Exteriores de Türkiye · visas",
+     "url": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa"
+    }
+   ]
+  },
+  "TW": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa para ingresar a Taiwán; se tramita con la Oficina Económica y Cultural de Taipéi en México.",
+    "Pasaporte con vigencia mínima de 6 meses desde la entrada y hasta el final del viaje.",
+    "Al llegar se presenta el formulario de llegada (Arrival Card) con la dirección de hospedaje y el comprobante de vuelo de salida."
+   ],
+   "en": [
+    "Mexican citizens need a visa to enter Taiwan; it is processed through the Taipei Economic and Cultural Office in Mexico.",
+    "Passport valid for at least 6 months from entry until the end of the trip.",
+    "On arrival, present the Arrival Card with your accommodation address and proof of an onward flight."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/429-taiwan"
+    }
+   ]
+  },
+  "TZ": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa: se recomienda tramitarla en línea antes de viajar, aunque también puede obtenerse al llegar.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "Si viajas a Zanzíbar es obligatorio comprar el seguro de viaje de la Zanzibar Insurance Corporation, aunque ya tengas otro seguro.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need a visa: it is recommended to apply online before traveling, although it can also be obtained on arrival.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "If you travel to Zanzibar, you must buy the Zanzibar Insurance Corporation travel insurance, even if you already have other insurance.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/317-tanzania"
+    },
+    {
+     "nombre": "Tanzania Immigration · eVisa guidelines",
+     "url": "https://visa.immigration.go.tz/guidelines"
+    },
+    {
+     "nombre": "Visit Zanzibar",
+     "url": "https://visitzanzibar.go.tz/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "UA": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa; para turismo pueden tramitar una e-Visa en línea antes de viajar, con estancia de hasta 30 días.",
+    "Pasaporte vigente.",
+    "Para la e-Visa se pide seguro médico con cobertura de 30,000 euros y un documento que confirme el motivo del viaje."
+   ],
+   "en": [
+    "Mexican citizens need a visa; for tourism they can apply for an e-Visa online before travelling, for stays of up to 30 days.",
+    "Valid passport.",
+    "The e-Visa requires medical insurance with 30,000 euros of coverage and a document confirming the purpose of the trip."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/439-ucrania"
+    },
+    {
+     "nombre": "Ministerio de Asuntos Exteriores de Ucrania · e-Visa",
+     "url": "https://visa.mfa.gov.ua/visa/index"
+    }
+   ]
+  },
+  "UG": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas necesitan visa, que solo puede tramitarse en línea (e-Visa) antes de viajar.",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "El certificado internacional de vacunación contra la fiebre amarilla es obligatorio para entrar al país.",
+    "Debes llevar boleto de regreso, comprobante de hospedaje y dinero suficiente para tu estancia."
+   ],
+   "en": [
+    "Mexican citizens need a visa, which can only be obtained online (e-Visa) before traveling.",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "An international yellow fever vaccination certificate is mandatory to enter the country.",
+    "You must carry a return ticket, proof of accommodation and enough money for your stay."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/440-uganda"
+    },
+    {
+     "nombre": "Uganda e-Visa (Dirección de Inmigración)",
+     "url": "https://visas.immigration.go.ug/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "US": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa para viajar a Estados Unidos.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y hasta el final del viaje.",
+    "Al llegar, el oficial de migración decide cuánto tiempo puedes quedarte; pueden pedirte boleto de regreso y comprobante de hospedaje."
+   ],
+   "en": [
+    "Mexican citizens need a visa to travel to the United States.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "On arrival, the immigration officer decides how long you may stay; you may be asked for a return ticket and proof of accommodation."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/index.php/103-ficha-de-paises/326-estados-unidos"
+    },
+    {
+     "nombre": "Embajada de EE. UU. en México · Visas",
+     "url": "https://mx.usembassy.gov/es/visas-es/"
+    }
+   ]
+  },
+  "UY": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días.",
+    "Pasaporte vigente durante toda la estancia.",
+    "Lleva boleto de salida dentro de los 90 días, reserva de hospedaje o carta de invitación y solvencia económica."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days.",
+    "Passport valid for the entire stay.",
+    "Carry an exit ticket within the 90 days, accommodation booking or invitation letter, and proof of funds."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/441-uruguay"
+    }
+   ]
+  },
+  "UZ": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para estancias de hasta 30 días.",
+    "Pasaporte con vigencia de al menos 6 meses desde la fecha de entrada.",
+    "Debes registrarte en los primeros 3 días tras tu llegada; los hoteles lo hacen por ti al hospedarte."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for stays of up to 30 days.",
+    "Passport valid for at least 6 months from the date of entry.",
+    "You must register within 3 days of arrival; hotels do this for you at check-in."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/442-uzbekistan"
+    }
+   ]
+  },
+  "VA": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para visitar la Ciudad del Vaticano; se entra por Italia, así que aplican las reglas de entrada de Italia y del espacio Schengen (90 días en cualquier periodo de 180).",
+    "Pasaporte vigente al menos 3 meses después de la fecha en que salgas del espacio Schengen y emitido en los últimos 10 años; la SRE recomienda que tenga al menos 6 meses de vigencia.",
+    "Al entrar y salir del espacio Schengen se registran tu foto y tus huellas en el Sistema de Entradas y Salidas (EES), que ya opera y sustituye el sello del pasaporte; el permiso ETIAS todavía no está en operación y hoy no se tramita.",
+    "Para turistas solo están abiertas las zonas destinadas a la visita, como la Basílica de San Pedro y los Museos Vaticanos."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa to visit Vatican City; you enter through Italy, so Italian and Schengen Area entry rules apply (90 days in any 180-day period).",
+    "Passport valid for at least 3 months after the date you leave the Schengen Area and issued within the last 10 years; the SRE recommends at least 6 months of validity.",
+    "When you enter and leave the Schengen Area, your photo and fingerprints are recorded in the Entry/Exit System (EES), which is already in operation and replaces passport stamps; the ETIAS travel authorization is not yet in operation and cannot be requested today.",
+    "Tourists may only access the areas open to visitors, such as St. Peter's Basilica and the Vatican Museums."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/411-santa-sede"
+    },
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/267-italia-1"
+    },
+    {
+     "nombre": "Unión Europea · ETIAS (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/etias/about-etias/who-should-apply"
+    },
+    {
+     "nombre": "Unión Europea · EES (travel-europe.europa.eu)",
+     "url": "https://travel-europe.europa.eu/ees/what-is-the-ees"
+    },
+    {
+     "nombre": "Unión Europea · EES, preguntas frecuentes",
+     "url": "https://travel-europe.europa.eu/ees/faq"
+    },
+    {
+     "nombre": "Unión Europea · Your Europe, documentos de viaje para no ciudadanos de la UE",
+     "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm"
+    }
+   ]
+  },
+  "VE": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 90 días.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y hasta el final del viaje.",
+    "Lleva boleto de regreso, comprobante de hospedaje y solvencia económica."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 90 days.",
+    "Passport valid for at least 6 months on entry and until the end of the trip.",
+    "Carry a return ticket, proof of accommodation and proof of funds."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/318-venezuela"
+    }
+   ]
+  },
+  "VN": {
+   "visa": "evisa",
+   "es": [
+    "Las personas mexicanas tramitan una e-Visa en línea antes de viajar en el portal oficial de Vietnam (evisa.gov.vn); puede ser de hasta 90 días, de una o varias entradas.",
+    "Pasaporte con vigencia mínima de 6 meses a partir de la fecha de salida de Vietnam y al menos 2 páginas en blanco.",
+    "Si llegas al aeropuerto Tan Son Nhat de Ciudad Ho Chi Minh, debes llenar antes en línea el formulario de información previa a la llegada (Pre-arrival Information)."
+   ],
+   "en": [
+    "Mexican citizens apply online for an e-Visa before travelling on Vietnam's official portal (evisa.gov.vn); it can be valid for up to 90 days, single or multiple entry.",
+    "Passport valid for at least 6 months from the date of departure from Vietnam, with at least 2 blank pages.",
+    "If you arrive at Tan Son Nhat Airport in Ho Chi Minh City, you must first complete the online Pre-arrival Information form."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/444-viet-nam"
+    },
+    {
+     "nombre": "Sistema Nacional de Visa Electrónica de Vietnam",
+     "url": "https://evisa.gov.vn/"
+    }
+   ]
+  },
+  "WLS": {
+   "visa": "eta",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes de turismo de hasta 6 meses, pero desde el 25 de febrero de 2026 deben tramitar una Autorización Electrónica de Viaje (ETA) antes de viajar.",
+    "Pasaporte vigente durante toda la estancia.",
+    "La ETA se pide en la app oficial UK ETA o en gov.uk, cuesta £20, vale 2 años (o hasta que venza el pasaporte) y la necesita cada viajero, incluidos bebés y niños.",
+    "Sin una ETA aprobada no se puede abordar; la respuesta suele llegar en un día, pero puede tardar hasta 3 días hábiles."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for tourist trips of up to 6 months, but since 25 February 2026 they must obtain an Electronic Travel Authorisation (ETA) before travelling.",
+    "Passport valid for the whole stay.",
+    "The ETA is requested through the official UK ETA app or on gov.uk, costs £20, lasts 2 years (or until the passport expires) and every traveller needs one, including babies and children.",
+    "Without an approved ETA you cannot board; a decision usually arrives within a day, but it can take up to 3 working days."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/313-reino-unido"
+    },
+    {
+     "nombre": "GOV.UK · Electronic travel authorisation (ETA)",
+     "url": "https://www.gov.uk/eta"
+    },
+    {
+     "nombre": "GOV.UK · Visit the UK as a Standard Visitor",
+     "url": "https://www.gov.uk/standard-visitor"
+    }
+   ]
+  },
+  "XK": {
+   "visa": "no",
+   "es": [
+    "Las personas mexicanas no necesitan visa para viajes cortos de turismo.",
+    "Pasaporte mexicano vigente."
+   ],
+   "en": [
+    "Mexican citizens do not need a visa for short tourist trips.",
+    "Valid Mexican passport."
+   ],
+   "fuentes": [
+    {
+     "nombre": "Ministerio de Asuntos Exteriores de Kosovo · países sin visa",
+     "url": "https://arkivi.mfa-ks.net/en/sherbimet_konsullore/504/shtetet-t-cilat-nuk-kane-nevoj-pr-viz/504.html"
+    }
+   ]
+  },
+  "ZA": {
+   "visa": "eta",
+   "es": [
+    "Las personas mexicanas necesitan una autorización para entrar: pueden tramitar en línea una autorización electrónica de viaje (ETA) antes de viajar, también para tránsito.",
+    "Pasaporte con vigencia mínima de 6 meses y al menos dos páginas libres.",
+    "Toda persona debe enviar su declaración de aduanas en línea 24 horas antes de llegar.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need an authorization to enter: they can apply online for an Electronic Travel Authorisation (ETA) before traveling, also for transit.",
+    "Passport valid for at least 6 months, with at least two blank pages.",
+    "Every traveler must submit an online customs declaration 24 hours before arrival.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/421-sudafrica"
+    },
+    {
+     "nombre": "South African ETA (Department of Home Affairs)",
+     "url": "https://eta.dha.gov.za/"
+    },
+    {
+     "nombre": "SARS · Traveller declaration",
+     "url": "https://www.sars.gov.za/travellerdeclaration/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "ZM": {
+   "visa": "si",
+   "es": [
+    "Las personas mexicanas necesitan visa; se recomienda tramitarla antes del viaje en la Embajada de Zambia en Estados Unidos, porque la visa a la llegada no está garantizada.",
+    "Pasaporte con vigencia mínima de 6 meses al entrar y al menos 3 páginas libres.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need a visa; it is recommended to obtain it before the trip at the Embassy of Zambia in the United States, because a visa on arrival is not guaranteed.",
+    "Passport valid for at least 6 months on entry, with at least 3 blank pages.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/446-zambia"
+    },
+    {
+     "nombre": "Embajada de Zambia en EE. UU.",
+     "url": "https://www.zambiaembassy.org/page/visa-application"
+    },
+    {
+     "nombre": "Zambia Immigration eServices",
+     "url": "https://eservices.zambiaimmigration.gov.zm/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  },
+  "ZW": {
+   "visa": "llegada",
+   "es": [
+    "Las personas mexicanas necesitan visa, que se obtiene al llegar al país o se puede tramitar antes en línea (e-Visa).",
+    "Pasaporte con vigencia mínima de 6 meses al momento de entrar y durante todo el viaje.",
+    "El certificado de vacunación contra la fiebre amarilla es obligatorio si llegas desde un país con riesgo de transmisión o haces escala en uno."
+   ],
+   "en": [
+    "Mexican citizens need a visa, which is issued on arrival or can be requested online in advance (e-Visa).",
+    "Passport valid for at least 6 months on entry and for the entire trip.",
+    "A yellow fever vaccination certificate is mandatory if you arrive from a country with risk of transmission or have a layover in one."
+   ],
+   "fuentes": [
+    {
+     "nombre": "SRE · Guía de Viaje",
+     "url": "https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/447-zimbabwe"
+    },
+    {
+     "nombre": "Zimbabwe e-Visa",
+     "url": "https://www.evisa.gov.zw/"
+    },
+    {
+     "nombre": "OMS · Países que exigen vacuna contra fiebre amarilla",
+     "url": "https://cdn.who.int/media/docs/default-source/travel-and-health/countries-with-risk-of-yellow-fever-transmission.pdf"
+    }
+   ]
+  }
+ }
+}
