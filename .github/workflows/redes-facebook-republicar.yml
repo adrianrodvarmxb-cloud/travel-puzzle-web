@@ -1,0 +1,55 @@
+# REQ-11466 (INC-038), plan B con OK del PO: los posts de Facebook que siguen con la tarjeta gris se vuelven a publicar
+# como foto (lámina 1 de Instagram, mismo texto con el enlace) con la fecha original (backdated_time). Borrar el gris pide escribir SI en «borrar» (irreversible).
+name: Republicar como foto los posts grises de Facebook
+
+on:
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: "Fecha desde la que se revisan los posts (AAAA-MM-DD, hora de CDMX)"
+        required: true
+        default: "2026-12-06"
+        type: string
+      borrar:
+        description: "Escribe SI para borrar cada post gris después de publicar su foto (no se puede deshacer)"
+        required: false
+        default: "NO"
+        type: string
+      seco:
+        description: "Solo decir qué haría"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: redes-facebook-reparar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  republicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Publicar como foto (y borrar el gris si se confirmó)
+        env:
+          DESDE: ${{ inputs.desde }}
+          BORRAR: ${{ inputs.borrar }}
+          SECO: ${{ inputs.seco }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION }}
+        run: |
+          case "$DESDE" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) echo "fecha inválida: $DESDE"; exit 1;; esac
+          args=(--desde "$DESDE")
+          [ "$BORRAR" = "SI" ] && args+=(--borrar)
+          [ "$SECO" = "true" ] && args+=(--seco)
+          npx tsx src/scripts/redes-facebook-republicar.ts "${args[@]}"
