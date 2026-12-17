@@ -61,5 +61,5 @@ Regla del PO del 10-12-2026: «Ármalo de acuerdo a como lo hacen los referentes
 ## Preguntas abiertas para Hernán (Tangol)
 1. ¿Cómo se reserva un partido con `MakeBooking`? ¿Qué campos llevan el partido y la ubicación?
 2. ¿Hay permiso por escrito para usar nombres, escudos y fotos de equipos, competencias y estadios en el sitio de Travel Puzzle?
-3. ¿La comisión del 20 % aplica igual a entradas que a tours?
+3. ¿La comisión aplica igual a entradas que a tours?
 4. ¿Cada cuánto cambia la disponibilidad y hay algún aviso cuando un partido se reprograma?
