@@ -56,6 +56,18 @@ export function pickHeroSlides(cities: HeroCity[]): HeroSlide[] {
   });
 }
 
+/**
+ * El carrusel se guarda en caché hasta 3 h (memo «hero», REQ-11412) con el encuadre de cuando se armó.
+ * Aquí se vuelve a poner el encuadre de la lista actual, para que un ajuste se vea sin esperar a la caché.
+ * Folio PENDIENTE por el congelamiento hasta el 20-12-2026.
+ */
+export function withCurrentFocus(slides: HeroSlide[]): HeroSlide[] {
+  return slides.map((s) => {
+    const c = HERO_CITIES.find((h) => h.image === s.image);
+    return c ? { ...s, focus: c.focus ?? "50% 50%", focusMobile: c.focusMobile } : s;
+  });
+}
+
 /** Nombres en inglés que hay que buscar en el catálogo para armar el carrusel. */
 export const HERO_SEARCH_NAMES = HERO_CITIES.flatMap((c) => c.aliases);
 

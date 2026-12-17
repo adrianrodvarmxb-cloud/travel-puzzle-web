@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { pickVaried } from "./featured";
-import { pickHeroSlides, HERO_CITIES, heroFocusStyle, type HeroCity } from "./hero";
+import { pickHeroSlides, HERO_CITIES, heroFocusStyle, withCurrentFocus, type HeroCity, type HeroSlide } from "./hero";
 
 const t = (id: string, cityId: number, code: string, reviews: number) => ({ id, cityId, countryCode: code, reviews });
 
@@ -56,6 +56,17 @@ describe("carrusel principal", () => {
       expect(c.focusMobile, c.image).toMatch(/^\d{1,3}% \d{1,3}%$/);
       expect(heroFocusStyle(c.focus ?? "50% 50%", c.focusMobile!)).toEqual({ "--hero-focus": c.focus ?? "50% 50%", "--hero-focus-m": c.focusMobile });
     }
+  });
+  // Folio PENDIENTE (congelamiento): el carrusel guardado en caché (memo «hero», hasta 3 h) no trae el encuadre nuevo.
+  it("el encuadre se toma siempre de la lista actual, aunque el carrusel venga de la caché", () => {
+    const cached = [
+      { image: "/home/hero/santorini.webp", focus: "72% 70%", href: "/t", tours: 2, names: {} },
+      { image: "/home/hero/otra.webp", focus: "10% 10%", href: "/t", tours: 1, names: {} },
+    ] as HeroSlide[];
+    const out = withCurrentFocus(cached);
+    expect(out[0]).toMatchObject({ focus: "72% 70%", focusMobile: "80% 50%", tours: 2 });
+    expect(out[1]).toMatchObject({ focus: "10% 10%" });
+    expect(out[1].focusMobile).toBeUndefined();
   });
   it("tiene las 6 fotos rescatadas", () => {
     expect(HERO_CITIES).toHaveLength(6);
