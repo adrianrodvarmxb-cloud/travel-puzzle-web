@@ -23,12 +23,12 @@ describe("REQ-096: aviso por evento con umbral calculado", () => {
   });
   it("REQ-096: «Desde {n} adultos aplica tarifa fija de {precio} EUR (aprox. {MXN})» y cancelación 24 h", () => {
     const n = eventNotice({ fullPricePerGroup: fixedFrom7, currency: "EUR", rates, lang: "es" });
-    expect(n.lines).toContain("Desde 7 adultos aplica tarifa fija de 70 EUR (MXN $1,435).");
+    expect(n.lines).toContain("Desde 7 adultos aplica tarifa fija de 70 EUR (aprox. MXN $1,435).");
     expect(n.lines).toContain("Cancelación con reembolso hasta 24 h antes.");
     expect(n.lines.join(" ")).not.toContain("en cualquier momento");
     expect(n.cancellationHours).toBe(24);
     const n3 = eventNotice({ fullPricePerGroup: fixedFrom3, currency: "EUR", rates, lang: "es" });
-    expect(n3.lines).toContain("Desde 3 adultos aplica tarifa fija de 45.50 EUR (MXN $933).");
+    expect(n3.lines).toContain("Desde 3 adultos aplica tarifa fija de 45.50 EUR (aprox. MXN $933).");
   });
   it("REQ-096: precio en EUR con la conversión a MXN marcada como aproximada; sin tipo de cambio, solo EUR", () => {
     const n = eventNotice({ fullPricePerGroup: fixedFrom7, currency: "EUR", rates: null, lang: "es" });

@@ -21,8 +21,8 @@ const T = {
 const MONEDA = { es: { EUR: "euros", USD: "dólares" }, en: { EUR: "euros", USD: "US dollars" } } as const;
 const sinCodigo = (s: string) => s.replace(/^[A-Z]{3} /, "");
 const PROVEEDOR_REFERENTE = {
-  es: (orig: string, mxn: string | null, c: "EUR" | "USD") => `${orig} por persona (${mxn ? `equivale a ${mxn} pesos; ` /* REQ-11458: sin «aprox./unos» */ : ""}se cobra en ${MONEDA.es[c]} y tu banco puede cobrar comisión)`,
-  en: (orig: string, mxn: string | null, c: "EUR" | "USD") => `${orig} per person (${mxn ? `equals ${mxn} MXN; ` : ""}charged in ${MONEDA.en[c]} and your bank may add a fee)`,
+  es: (orig: string, mxn: string | null, c: "EUR" | "USD") => `${orig} por persona (${mxn ? `unos ${mxn} pesos; ` : ""}se cobra en ${MONEDA.es[c]} y tu banco puede cobrar comisión)`,
+  en: (orig: string, mxn: string | null, c: "EUR" | "USD") => `${orig} per person (${mxn ? `about ${mxn} MXN; ` : ""}charged in ${MONEDA.en[c]} and your bank may add a fee)`,
 } as const;
 
 // REQ-11206, REQ-11211

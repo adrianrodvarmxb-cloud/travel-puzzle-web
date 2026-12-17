@@ -96,7 +96,7 @@ describe("Arma tu viaje con los datos de la reserva", () => {
   it("REQ-183: «Costo 0» solo si la reserva no quedó con tarifa fija; si no, la tarifa en EUR", () => {
     expect(buildArmaTuViajeModel({ ...base, piece: { ...mx, price: 0 }, query: parseTripQuery({}) }).piece?.cost).toBe("Costo 0");
     const paid = buildArmaTuViajeModel({ ...base, piece: { ...mx, price: 40 }, query: parseTripQuery({}), fx: { USD: 18.5, EUR: 21.03, date: "2026-11-06" } });
-    expect(paid.piece?.cost).toMatch(/^Tarifa fija del grupo: .*40.* \(MXN .*\)$/);
+    expect(paid.piece?.cost).toMatch(/^Tarifa fija del grupo: .*40.* \(aprox\. MXN .*\)$/);
     expect(buildArmaTuViajeModel({ ...base, piece: { ...mx, price: 40 }, query: parseTripQuery({}) }).piece?.cost).not.toBe("Costo 0");
   });
 });

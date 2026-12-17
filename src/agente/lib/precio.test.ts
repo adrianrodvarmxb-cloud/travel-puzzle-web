@@ -20,7 +20,7 @@ describe("REQ-11211: precio para Mila igual al del sitio y al de Stripe", () => 
     expect(precioAgente(25, "EUR", rates, "es", { providerId: "extime" })).toBe(`MXN $${eur} por persona · Equivale a €25 EUR`);
   });
   it("REQ-11239: FREETOUR cobra en EUR en su checkout → euros primero, pesos aprox. y comisión del banco, dicho como referente (D4)", () => {
-    expect(precioAgente(25, "EUR", rates, "es", { providerId: "freetour" })).toBe("€25 por persona (equivale a $513 pesos; se cobra en euros y tu banco puede cobrar comisión)");
+    expect(precioAgente(25, "EUR", rates, "es", { providerId: "freetour" })).toBe("€25 por persona (unos $513 pesos; se cobra en euros y tu banco puede cobrar comisión)");
   });
   it("REQ-11211: MXN igual; sin tipo de cambio, la moneda original; 0 → null", () => {
     expect(precioAgente(1431, "MXN", rates, "es")).toBe("MXN $1,431 por persona");
@@ -32,7 +32,7 @@ describe("REQ-11211: precio para Mila igual al del sitio y al de Stripe", () => 
   });
   it("REQ-11211: el índice de tours pasa el proveedor (Tangol final, FREETOUR en EUR)", () => {
     expect(aTourAgente(fila("tangol", 98, "USD"), "es", { rates })?.price).toBe("MXN $1,817 por persona · Equivale a $98 USD");
-    expect(aTourAgente(fila("freetour", 25, "EUR"), "es", { freetour: true, rates })?.price).toBe("€25 por persona (equivale a $513 pesos; se cobra en euros y tu banco puede cobrar comisión)");
+    expect(aTourAgente(fila("freetour", 25, "EUR"), "es", { freetour: true, rates })?.price).toBe("€25 por persona (unos $513 pesos; se cobra en euros y tu banco puede cobrar comisión)");
   });
 });
 
