@@ -187,6 +187,7 @@ export async function requestDeps(): Promise<import("./requests").RequestDeps> {
     random: () => crypto.randomUUID().replace(/-/g, ""),
     siteUrl: env.SITE_URL ?? "",
     whatsapp: env.WHATSAPP_NUMBER,
+    fx: loadFx, // REQ-11458
     async findTrip(id) {
       const t = await repo.findById(id);
       return t && t.status === "published" && isKindVisible(t.kind, siteVisibility()) ? { ...t, path: tripPath(t) } : null;

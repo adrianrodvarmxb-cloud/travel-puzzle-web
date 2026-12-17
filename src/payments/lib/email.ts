@@ -5,9 +5,12 @@ import { kindLabel, type PaymentKind } from "./checkout";
 import { CONTRATO_PROFECO_PATH, credenciales } from "@/legal/lib/credenciales";
 import { bloqueAlternativas, sinCobro, type AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 import { filaOperador, lineaOperador } from "@/booking/lib/operado-en-destino"; // REQ-10794
+import { formatMoney, providerCurrencyText } from "@/trips/lib/money"; // REQ-11458
 
 export interface PayMailInput {
   ref: string; tripTitle: string; firstName: string; kind: PaymentKind; centavos: number; logoUrl: string;
+  /** REQ-11458 (PO, 17 dic 2026): monto en la moneda del proveedor, para «Equivale a …» junto a los pesos cobrados. */
+  original?: { amount: number; currency: string } | null;
   // REQ-3523 (REQ-3388): constancia de contratación (NOM-010-TUR); opcionales para no cambiar los usos de antes.
   fecha?: string | null; personas?: string; empresa?: string; siteUrl?: string;
   /** REQ-11383: antes de cuándo le confirmamos (ya formateado en el servidor); sin él, el texto de siempre. */
@@ -50,7 +53,7 @@ function constancia(i: PayMailInput, opts: { confirmada?: boolean } = {}): { htm
     `Agencia: ${i.empresa}`,
     `Folio: ${i.ref} · Servicio: ${i.tripTitle}${i.fecha ? ` · Fecha: ${i.fecha}` : ""}${i.personas ? ` · Personas: ${i.personas}` : ""}`,
     ...[lineaOperador(i.operador, "es")].filter((l): l is string => !!l), // REQ-10794
-    `Pago recibido: ${kindLabel(i.kind)} por ${formatMXN(i.centavos)}`,
+    `Pago recibido: ${kindLabel(i.kind)} por ${montoConMoneda(i) /* REQ-11458 */}`,
     `Términos y condiciones: ${site}/terminos · Aviso de privacidad: ${site}/privacidad`,
     // REQ-11242 (PO, 11-12-2026, «Rescátalo con el contrato nuevo»): contrato de adhesión Profeco con su PDF.
     ...(credenciales().profeco ? [`Contrato de adhesión registrado ante Profeco No. ${credenciales().profeco}: ${site}${CONTRATO_PROFECO_PATH}`] : []),
@@ -83,9 +86,16 @@ function shell(subject: string, preheader: string, logoUrl: string, body: string
 }
 
 /** `conOperador` (REQ-10794): la fila del operador en el resumen, para los comprobantes que no llevan constancia. */
+/** REQ-11458: pesos cobrados y, si el proveedor cobra en otra moneda, su equivalente («Equivale a $45 USD»). */
+export function montoConMoneda(i: Pick<PayMailInput, "centavos" | "original">, lang = "es"): string {
+  const o = i.original;
+  if (!o || o.currency === "MXN" || !(o.amount > 0) || (o.currency !== "USD" && o.currency !== "EUR")) return formatMXN(i.centavos);
+  return `${formatMXN(i.centavos)} (${providerCurrencyText(formatMoney(o.amount, o.currency, lang), lang)})`;
+}
+
 function summary(i: PayMailInput, conOperador = false) {
   const { N9, LINE, SOFT } = UI;
-  const rows: [string, string][] = [["Folio", i.ref], ["Viaje", i.tripTitle], ...(conOperador ? filaOperador(i.operador, "es") : []), ["Concepto", kindLabel(i.kind)], ["Monto", formatMXN(i.centavos)]];
+  const rows: [string, string][] = [["Folio", i.ref], ["Viaje", i.tripTitle], ...(conOperador ? filaOperador(i.operador, "es") : []), ["Concepto", kindLabel(i.kind)], ["Monto", montoConMoneda(i) /* REQ-11458 */]];
   const html = `<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${rows
     .map(([k, v]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:110px">${esc(k)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(v)}</td></tr>`)
     .join("")}</table>`;
