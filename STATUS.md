@@ -3,6 +3,7 @@
 Actualizado: 17 dic 2026, 08:50 UTC (02:50 CDMX): constructora (Fable). **REQ-11412 (folio abierto; congelamiento):** candidatas, cifras y geo del inicio (memos sin idioma en KV) de 30 min a 3 h con `POLICY.homeCatalogo`: las candidatas leían 60,647 filas × 150 rearmados = 9.1 M filas/día (reporte de D1 del 17-12, run 49991377645). El HTML del inicio sigue en 30 min. Prueba `src/perf/lecturas-d1-cache.test.ts`.
 
 Actualizado: 17 dic 2026, 06:45 UTC (00:45 CDMX): hilo «Acelerar el sitio en móvil». **REQ-1560 (LCP móvil):** la foto principal de la ficha, la galería y los viajes ofrece 750 y 828 de ancho (`HERO_WIDTHS`): el celular de Lighthouse (412 × 1.75) baja ~62 KB en vez de ~92 KB. Misma nitidez en pantalla (el ancho elegido sigue ≥ el que pide el celular). Prueba `npx vitest run src/perf/srcset-components.test.ts`.
+| REQ-300 | Encabezado del home en reservación y cancelación | RETRO | src/layout, src/components/booking | src/layout/site-header.test.ts | CUMPLIDO |
 | REQ-11140 | Tarjeta de experiencia como los referentes | NUEVO | src/tours | ver fila | CUMPLIDO |
 
 Actualizado: 17 dic 2026, 06:30 UTC (00:30 CDMX): hilo «Acelerar el sitio en móvil». **Lecturas de D1 (REQ-11454; folio congelado):** carrusel principal y destinos del inicio (~3.3 M filas/día + groupBy por ciudad, reporte de D1 del 17-12) se leen una vez para los 6 idiomas: memo `homeGeo` (30 min, KV). Sin cambio visible. Prueba `npx vitest run src/home/load.test.ts -t memoGeo`. Medir en el reporte de D1 del 18-12.
