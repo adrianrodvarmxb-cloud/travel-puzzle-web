@@ -2413,3 +2413,4 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11474 | Con o sin convenio firmado, proveedor sin API retiene hasta que el proveedor confirme; firmar no abre cobro directo | NUEVO (PO, 16-12-2026) | `src/reservas-proveedor/lib/dinero.ts`, `src/proveedores/lib/publicacion.ts` | `src/reservas-proveedor/lib/retener-hasta-confirmar.test.ts` | CUMPLIDO |
+| REQ-11476 | Pie legal y botón «Escríbele a Mila» de los correos en pt, fr, de, it | NUEVO (PO, 17-12-2026) | `src/notifications/lib/email-layout.ts`, `src/payments/lib/email.ts` | `src/notifications/lib/correo-idiomas.test.ts`, `src/payments/correo-retencion-idiomas.test.ts` | CUMPLIDO |

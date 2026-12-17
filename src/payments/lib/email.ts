@@ -188,7 +188,7 @@ const RETENCION: Record<IdiomaRetencion, {
     lead: (n, m) => `Hallo ${n}, wir haben Ihre Anfrage erhalten und ${m} auf Ihrer Karte reserviert. Das ist noch keine Abbuchung: Wir bestätigen mit dem Veranstalter und buchen nur ab, wenn ein Platz frei ist.`,
     antes: (f) => `Wir haben den Veranstalter bereits um Ihren Platz gebeten und bestätigen vor ${f}. Gibt es keinen Platz oder bestätigt der Veranstalter nicht, geben wir die Reservierung kostenlos frei.`,
     sinPlazo: "Gibt es keinen Platz oder bestätigt der Veranstalter nicht, wird der Betrag auf Ihrer Karte kostenlos freigegeben. Die Reservierung gilt bis zu 7 Tage; wir schreiben Ihnen vorher.",
-    folio: "Buchungsnummer", viaje: "Reise", concepto: "Posten", total: "Gesamtzahlung", monto: "Betrag", importante: "Wichtig", mila: "ich möchte wissen, wie es um meine Anfrage steht", slogan: "Wir planen Ihre Reise",
+    folio: "Referenz", viaje: "Reise", concepto: "Posten", total: "Gesamtzahlung", monto: "Betrag", importante: "Wichtig", mila: "ich möchte wissen, wie es um meine Anfrage steht", slogan: "Wir planen Ihre Reise",
   },
   it: {
     asunto: "Abbiamo ricevuto la tua richiesta", titulo: "Un importo è bloccato sulla tua carta",
@@ -221,9 +221,7 @@ export function buildHeldCustomerEmail(i: PayMailInput) {
     ? { html: `<div data-avisos style="margin-top:16px;padding:12px 16px;border:1px solid ${UI.LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${UI.N9}">${esc(t.importante)}</p>${av
         .map((l) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${UI.N9}">${esc(l)}</p>`).join("")}</div>`, text: ["", `${t.importante}:`, ...av] }
     : { html: "", text: [] as string[] };
-  // El botón y el mensaje de Mila existen en es y en (BOTON_MILA): fuera del español, el mensaje va completo en inglés.
-  const ml = lang === "es" ? "es" : "en";
-  const m = botonMila({ whatsapp: i.whatsapp, lang: ml, folio: i.ref, viaje: i.tripTitle, quiero: RETENCION[ml].mila });
+  const m = botonMila({ whatsapp: i.whatsapp, lang, folio: i.ref, viaje: i.tripTitle, quiero: t.mila }); // REQ-11476
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">${esc(t.titulo)}</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
@@ -232,8 +230,7 @@ ${s.html}${avisos.html}
 </td></tr>
 ${m.html}`;
   const text = [subject, "", lead, "", ...s.text, ...avisos.text, "", note, ...(m.text ? ["", m.text] : [])].join("\n");
-  // El marco (pie legal y etiquetas) existe en es y en; los demás idiomas usan el de inglés, como los otros correos al cliente.
-  const html = renderShell({ lang: ml, subject, preheader: lead, logoUrl: i.logoUrl, labels: { ...LABELS, slogan: t.slogan }, body });
+  const html = renderShell({ lang, subject, preheader: lead, logoUrl: i.logoUrl, labels: { ...LABELS, slogan: t.slogan }, body }); // REQ-11476: pie legal en los 6 idiomas
   return { subject, html, text };
 }
 

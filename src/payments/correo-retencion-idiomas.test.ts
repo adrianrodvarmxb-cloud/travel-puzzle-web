@@ -8,10 +8,10 @@ const base: PayMailInput = { ref: "SOL-20261216-ABCD", tripTitle: "Petra 8 días
 const ESPERADO: Record<string, { titulo: string; noCobro: string; libera: string; operador: string; html: string }> = {
   es: { titulo: "Tu tarjeta está retenida", noCobro: "Todavía no se cobra", libera: "sin costo para ti", operador: "Servicio operado en destino por: Jordan Experience", html: "es" },
   en: { titulo: "Your card is on hold", noCobro: "You haven't been charged", libera: "at no cost to you", operador: "Service operated locally by: Jordan Experience", html: "en" },
-  pt: { titulo: "Seu cartão está com uma retenção", noCobro: "Ainda não é uma cobrança", libera: "sem custo para você", operador: "Serviço operado no destino por: Jordan Experience", html: "en" },
-  fr: { titulo: "Un montant est bloqué sur votre carte", noCobro: "Ce n'est pas encore un débit", libera: "sans frais pour vous", operador: "Service opéré sur place par: Jordan Experience", html: "en" },
-  de: { titulo: "Auf Ihrer Karte ist ein Betrag reserviert", noCobro: "Das ist noch keine Abbuchung", libera: "kostenlos freigegeben", operador: "Vor Ort durchgeführt von: Jordan Experience", html: "en" },
-  it: { titulo: "Un importo è bloccato sulla tua carta", noCobro: "Non è ancora un addebito", libera: "senza costi per te", operador: "Servizio operato in loco da: Jordan Experience", html: "en" },
+  pt: { titulo: "Seu cartão está com uma retenção", noCobro: "Ainda não é uma cobrança", libera: "sem custo para você", operador: "Serviço operado no destino por: Jordan Experience", html: "pt" },
+  fr: { titulo: "Un montant est bloqué sur votre carte", noCobro: "Ce n'est pas encore un débit", libera: "sans frais pour vous", operador: "Service opéré sur place par: Jordan Experience", html: "fr" },
+  de: { titulo: "Auf Ihrer Karte ist ein Betrag reserviert", noCobro: "Das ist noch keine Abbuchung", libera: "kostenlos freigegeben", operador: "Vor Ort durchgeführt von: Jordan Experience", html: "de" },
+  it: { titulo: "Un importo è bloccato sulla tua carta", noCobro: "Non è ancora un addebito", libera: "senza costi per te", operador: "Servizio operato in loco da: Jordan Experience", html: "it" },
 };
 
 describe("REQ-11475: el correo de la retención sale en los 6 idiomas del sitio", () => {
@@ -48,11 +48,17 @@ describe("REQ-11475: el correo de la retención sale en los 6 idiomas del sitio"
     expect(m.text).toContain("La retención dura hasta 7 días");
   });
 
-  it("REQ-11475: el botón de Mila va en inglés completo fuera del español (nunca a medias)", () => {
+  it("REQ-11476: el botón de Mila, su nota y el mensaje prellenado van en el idioma del cliente", () => {
     const fr = buildHeldCustomerEmail({ ...base, idioma: "fr" });
-    expect(fr.text).toContain("Message Mila on WhatsApp");
-    expect(decodeURIComponent(fr.text)).toContain("I'd like to know how my request is going");
+    expect(fr.text).toContain("Écrivez à Mila sur WhatsApp");
+    expect(decodeURIComponent(fr.text)).toContain("Bonjour Mila, j'ai la réservation SOL-20261216-ABCD");
+    expect(fr.html).toContain("Le message contient déjà votre référence");
+    expect(fr.html).toContain("Contrat d&#39;adhésion");
+    const de = buildHeldCustomerEmail({ ...base, idioma: "de" });
+    expect(de.html).toContain("Datenschutz");
+    expect(de.html).toContain("RNT 0410005dffc63");
     const es = buildHeldCustomerEmail({ ...base, idioma: "es" });
+    expect(decodeURIComponent(es.text)).toContain("Hola Mila, tengo la reserva SOL-20261216-ABCD");
     expect(decodeURIComponent(es.text)).toContain("quiero saber cómo va mi solicitud");
   });
 
