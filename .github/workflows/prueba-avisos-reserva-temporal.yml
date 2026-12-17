@@ -14,7 +14,4 @@ jobs:
         env:
           S: ${{ secrets.MILA_AVISOS_SECRET }}
         run: |
-          URL=https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos/reserva
-          F=SOL-20261216-PRBQ
-          envia () { echo "== $1"; curl -sS -X POST "$URL" -H "authorization: Bearer $S" -H "content-type: application/json" -d "$2"; echo; }
-          envia confirmada '{"negocio":"travel-puzzle","folio":"'$F'","telefono":"5216184486729","estado":"confirmada","viaje":"Recorrido por el Centro Histórico de la Ciudad de México","foto":"https://www.freetour.com/images/tours/58/historic-downtown-16.jpg","enlace":"mi-cuenta/reservas","fecha":"2026-12-20","hora":"10:00","personas":2,"destino":"Ciudad de México","confirmacion":"PRUEBA-2","lat":19.4344014,"lng":-99.1330826,"puntoEncuentro":"Entrada principal de la Catedral Metropolitana"}'
+          curl -sS "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos?plantillas=1" -H "authorization: Bearer $S"; echo
