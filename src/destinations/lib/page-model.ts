@@ -33,6 +33,7 @@ import type { SupportedLanguage } from "@/types";
 import { localeAlternates, localizedUrl } from "@/i18n/lib/alternates";
 import { localizePath } from "@/i18n/lib/path";
 import { hubCopy } from "./hub-copy";
+import { conCostoPrimero, prioridadCosto } from "@/tours/lib/orden-origen"; // REQ-11218
 import { PRIMERA_PIEZA_EDITORIAL } from "./primera-pieza-copy"; // REQ-11062
 import { cityLangs, countryLangs, HUB_LANGS, tourLangs } from "./locale";
 
@@ -84,6 +85,20 @@ function localeMeta(m: { title: string; description: string; index: boolean }, s
 function featuredIn(tours: TourCardModel[], lang: SupportedLanguage): Featured {
   const f = featuredActivities(hubTours(tours));
   return f && lang !== "es" ? { ...f, label: hubCopy(lang).featured } : f;
+}
+// REQ-11218: costo de una tarjeta para el orden «con costo primero».
+const costoDe = (t: TourCardModel) => ({ providerId: t.providerId, kind: t.kind, price: t.price, free: t.isFreeTour });
+// REQ-11218: lista de la ciudad con lo que tiene costo primero y los free tours al final (cada nivel en su orden).
+const cityListaCostoPrimero = (city: CityNode) => conCostoPrimero([...city.freeTours, ...city.paidTours, ...city.ownTrips], costoDe);
+/** REQ-11218: «Actividades destacadas» de la ciudad: primero lo con costo (más reseñas primero) y se completa con free tours. */
+// REQ-11218
+function featuredCostoPrimero(city: CityNode, lang: SupportedLanguage): Featured {
+  const tours = allTours(city);
+  const conCosto = featuredActivities(hubTours(tours.filter((t) => prioridadCosto(costoDe(t)) < 2)))?.items ?? [];
+  const libres = featuredActivities(hubTours(tours.filter((t) => prioridadCosto(costoDe(t)) === 2)))?.items ?? [];
+  const items = [...conCosto, ...libres].slice(0, 3);
+  if (!items.length) return null;
+  return { label: lang === "es" ? "Actividades destacadas" : hubCopy(lang).featured, items };
 }
 // REQ-666: URLs del marcado en el idioma de la página.
 const urlIn = (site: string, href: string, lang: SupportedLanguage) => localizedUrl(site, href, lang);
@@ -191,14 +206,14 @@ export function cityPage(country: CountryNode, city: CityNode, siteUrl: string, 
     }, siteUrl, city.href, lang, cityLangs(city, country)) satisfies PageMeta,
     h1: city.name,
     crumbs,
-    featured: featuredIn(allTours(city), lang),
+    featured: featuredCostoPrimero(city, lang), // REQ-11218
     faq,
     jsonLd: [
       // REQ-11271: @id #destino para el about del Article de la guía.
       touristDestinationJsonLd({ name: `${city.name}, ${country.name}`, url: urlIn(siteUrl, city.href, lang), countryCode: country.iso2, id: `${urlIn(siteUrl, city.href, lang)}#destino` }),
       crumbsLd(siteUrl, crumbs, lang),
       ...[faqJsonLd(faq)].filter((x): x is NonNullable<typeof x> => !!x),
-      ...present([listLd(siteUrl, k.cityList(city.name), [...city.freeTours, ...city.paidTours, ...city.ownTrips], lang)]),
+      ...present([listLd(siteUrl, k.cityList(city.name), cityListaCostoPrimero(city) /* REQ-11218 */, lang)]),
     ],
   };
 }
