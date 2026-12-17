@@ -1,5 +1,9 @@
 // Puro · REQ-10670 / REQ-10677: resumen diario de Mila para el PO (WhatsApp por el número de Travel Puzzle y correo).
 // PO 13-12-2026: «A pero que tambien se envie por whatssapp». Formato Growth Circle, 5 bloques; un bloque vacío no sale.
+// PO 17-12-2026: cada pendiente lleva el nombre de su responsable y el resumen cierra con los responsables por área.
+import { lineaResponsables, responsableDe, type Area } from "./responsables";
+
+export type Pendiente = string | { texto: string; area: Area };
 
 export interface DatosResumenDiario {
   fecha: string;
@@ -7,13 +11,15 @@ export interface DatosResumenDiario {
   decisiones: { codigo: string; proveedor: string; asunto: string }[];
   ventas: { pagados: number; mxn: number; retenidos: number; cancelados: number };
   reservas: { nuevas: number; confirmadas: number };
-  incidencias: string[];
-  hoy: string[];
+  incidencias: Pendiente[];
+  hoy: Pendiente[];
 }
 
 const MAX = 3800; // WhatsApp admite 4096; se deja margen
 const MAX_DECISIONES = 5;
 const pesos = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
+// REQ-10677: «Amatista · texto» cuando el pendiente trae su área.
+const conResponsable = (p: Pendiente) => (typeof p === "string" ? p : `${responsableDe(p.area)} · ${p.texto}`);
 const linea = (t: string, n = 110) => { const x = t.replace(/\s+/g, " ").trim(); return x.length > n ? `${x.slice(0, n - 1)}…` : x; };
 
 // REQ-10670: todos los días, 8:00 de México (el cron corre cada hora).
@@ -38,8 +44,11 @@ export function textoResumenDiario(d: DatosResumenDiario): string {
     `• Retenidos: ${d.ventas.retenidos} · Cancelados: ${d.ventas.cancelados}`,
     `• Reservas nuevas: ${d.reservas.nuevas} · Confirmadas: ${d.reservas.confirmadas}`,
   ].join("\n"));
-  if (d.incidencias.length) bloques.push(["*4. Incidencias*", ...d.incidencias.slice(0, 8).map((x) => `• ${linea(x)}`)].join("\n"));
-  if (d.hoy.length) bloques.push(["*5. Hoy sale*", ...d.hoy.slice(0, 10).map((x) => `• ${linea(x)}`)].join("\n"));
+  if (d.incidencias.length) bloques.push(["*4. Incidencias*", ...d.incidencias.slice(0, 8).map((x) => `• ${linea(conResponsable(x))}`)].join("\n"));
+  if (d.hoy.length) bloques.push(["*5. Hoy sale*", ...d.hoy.slice(0, 10).map((x) => `• ${linea(conResponsable(x))}`)].join("\n"));
+  const cierre = `*Responsables*\n${lineaResponsables()}`; // REQ-10677: siempre sale, aunque se recorte lo de arriba
   const t = bloques.join("\n\n");
-  return t.length > MAX ? `${t.slice(0, MAX - 40)}\n\n(…el resto en el panel)` : t;
+  const max = MAX - cierre.length - 2;
+  const cuerpo = t.length > max ? `${t.slice(0, max - 40)}\n\n(…el resto en el panel)` : t;
+  return `${cuerpo}\n\n${cierre}`;
 }

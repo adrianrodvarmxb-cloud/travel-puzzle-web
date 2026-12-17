@@ -1,4 +1,5 @@
 // REQ-11478: tablero de convenios del agente «Convenios» (lógica pura, sin I/O).
+import { responsableDe } from "./responsables";
 
 export const ETAPAS = [
   "sin_acuerdo", "borrador_nuestro", "enviado", "observaciones", "decisiones_po",
@@ -58,6 +59,7 @@ export function bloquesParaResumen(filas: FilaConvenio[], boletines: number): { 
       decisiones++;
       ls.push(`❓ ${f.decision.pregunta}`, ...f.decision.opciones.map((o, i) => `  ${LETRAS[i]}) ${o}`));
     } else ls.push("→ No necesitas decidir nada.");
+    ls.push(`Responsable: ${responsableDe("proveedores")}`); // REQ-10677
     partes.push(ls.join("\n"));
   }
   if (boletines > 0) partes.push(`_También llegaron ${boletines} boletines y felicitaciones. Sin nada que hacer._`);
