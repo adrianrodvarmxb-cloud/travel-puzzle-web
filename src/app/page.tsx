@@ -50,7 +50,7 @@ import { homeJsonLd } from "@/seo/lib/home-jsonld";
 import { siteUrl } from "@/destinations/server";
 import { withFinalHref } from "@/tours/lib/card-sources";
 import { slimDayTrip, slimHomeTour } from "@/home/lib/slim";
-import { homeCandidatesMemo, homeStatsMemo } from "@/home/candidates-cache"; // REQ-11412
+import { homeCandidatesMemo, homeGeoMemo, homeStatsMemo } from "@/home/candidates-cache"; // REQ-11412
 
 // Lee catálogo y reseñas reales en cada visita.
 export const dynamic = "force-dynamic";
@@ -78,7 +78,7 @@ export default async function Home() {
   // T3 (REQ-406, REQ-407): destacados con la taxonomía solo con TAXONOMY_PUBLISH_ENABLED (apagada).
   const taxonomyOn = taxonomyPublishEnabled(env);
   const data = await cached(cacheKey("home", { lang, includePaid, carousels: String(carousels), tax: taxonomyOn, v: "carruseles-610-tipos-1260-proveedores-10515" }) /* REQ-520 forma de HomeTour; REQ-532…537 formato recalculado; REQ-10515/10516 */, POLICY.home, () =>
-    withRetry(() => loadHomeData({ prisma, highlights: createHighlightRepo(prisma), includePaid, lang, carousels, ownTrips, taxonomy: homeTaxonomy(taxonomyOn), memoCandidates: homeCandidatesMemo, memoStats: homeStatsMemo /* REQ-11412 */ })),
+    withRetry(() => loadHomeData({ prisma, highlights: createHighlightRepo(prisma), includePaid, lang, carousels, ownTrips, taxonomy: homeTaxonomy(taxonomyOn), memoCandidates: homeCandidatesMemo, memoStats: homeStatsMemo, memoGeo: homeGeoMemo /* REQ-11412 */ })),
   );
   // REQ-173 (INC-001): «8,054» se formatea aquí, en el servidor, con idioma fijo.
   const numLang = lang === "en" ? "en" : "es";

@@ -4,7 +4,7 @@ Fuente: hilo «Welcome to Big Bus Partner booking platform» (travelpuzzlemexico
 
 | Fecha (UTC) | Qué autoriza o fija Big Bus | Cita |
 |---|---|---|
-| 16 sep 2026, 08:13 | Cuenta de socio «Pay wholesale rate by credit card»: Travel Puzzle paga el neto con su tarjeta y cobra al cliente el precio público (in-city/retail). La comisión es de 20 %. | «The commission rate is 20%» |
+| 16 sep 2026, 08:13 | Cuenta de socio «Pay wholesale rate by credit card»: Travel Puzzle paga el neto con su tarjeta y cobra al cliente el precio público (in-city/retail). Comisión según la cuenta de socio (dato en la bóveda privada del Proyecto). | (cita con la cifra: dato en la bóveda privada del Proyecto) |
 | 17 sep 2026, 10:52 | Uso de imágenes de Big Bus en Facebook. | «Yes, you can use such images on your Face Book page» |
 | 26 oct 2026, 15:38 | Si un boleto de varios días cae en día de cierre, la vigencia sigue el siguiente día abierto. | — |
 | 28 oct 2026, 09:01 | Uso de las fotos en redes sociales. | «It is ok to use the pictures for your social media» |

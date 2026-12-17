@@ -35,6 +35,16 @@ describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
     expect(src).toMatch(/cacheKey\('countries', \{ v: 'iso-1265'/);
     expect(src).not.toMatch(/cacheKey\('countries', \{ language/);
   });
+  // Reporte de D1 del 17-12-2026 (run 49991377645): candidatas del inicio 60,647 filas × 150 rearmados = 9.1 M/día con 30 min.
+  it("REQ-11412: candidatas, cifras y geo del inicio (sin idioma, en KV) se rearman cada 3 h y la copia vencida sirve 1 día", () => {
+    expect(POLICY.homeCatalogo.ttlSec).toBe(3 * 3600);
+    expect(POLICY.homeCatalogo.staleSec).toBe(86400);
+    const src = readFileSync("src/home/candidates-cache.ts", "utf8");
+    for (const k of ["homeTourCandidates", "homeStats", "homeGeo"]) {
+      expect(src).toMatch(new RegExp(`cacheKey\\("${k}"[^)]*\\), POLICY\\.homeCatalogo`));
+      expect(KV_FAMILIES).toContain(k);
+    }
+  });
   it("REQ-11412: los listados de /tours siguen en 5 min (filtros y búsqueda frescos)", () => {
     expect(POLICY.toursList.ttlSec).toBe(300);
   });

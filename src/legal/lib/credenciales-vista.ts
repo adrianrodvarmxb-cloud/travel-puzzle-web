@@ -19,6 +19,11 @@ export const CREDENCIALES_VIGENTES: Credenciales = { rnt: "0410005dffc63", profe
 const COPY = {
   es: { rnt: "RNT", contrato: "Contrato de adhesión Profeco No.", pdf: "Descargar el contrato (PDF)", verContrato: "Ver contrato" },
   en: { rnt: "RNT", contrato: "Consumer contract registered with Profeco No.", pdf: "Download the contract (PDF, Spanish)", verContrato: "See contract" },
+  // REQ-11427: etiquetas en cada idioma (el contrato sigue en español: lo dice el enlace del PDF).
+  pt: { rnt: "RNT", contrato: "Contrato de adesão registrado na Profeco nº", pdf: "Baixar o contrato (PDF, em espanhol)", verContrato: "Ver contrato" },
+  fr: { rnt: "RNT", contrato: "Contrat d'adhésion enregistré auprès de la Profeco n°", pdf: "Télécharger le contrat (PDF, en espagnol)", verContrato: "Voir le contrat" },
+  de: { rnt: "RNT", contrato: "Bei der Profeco registrierter Verbrauchervertrag Nr.", pdf: "Vertrag herunterladen (PDF, Spanisch)", verContrato: "Vertrag ansehen" },
+  it: { rnt: "RNT", contrato: "Contratto di adesione registrato presso la Profeco n.", pdf: "Scarica il contratto (PDF, in spagnolo)", verContrato: "Vedi il contratto" },
 };
 
 export interface CredencialesView {
@@ -30,7 +35,7 @@ export interface CredencialesView {
 /** Vista corta para el pie, la ficha, la reserva y los correos: «RNT … · Contrato de adhesión Profeco No. …». */
 // REQ-11243 REQ-11242 REQ-11308
 export function credencialesView(lang: string, c: Credenciales = CREDENCIALES_VIGENTES): CredencialesView {
-  const t = lang === "es" ? COPY.es : COPY.en;
+  const t = COPY[lang as keyof typeof COPY] ?? COPY.en; // REQ-11427
   return {
     rnt: c.rnt ? `${t.rnt} ${c.rnt}` : null,
     contrato: c.profeco ? { label: `${t.contrato} ${c.profeco}`, href: CONTRATO_PROFECO_PATH } : null,
