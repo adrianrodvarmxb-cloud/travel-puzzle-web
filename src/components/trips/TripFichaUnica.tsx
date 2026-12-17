@@ -33,12 +33,12 @@ import { TripRequestForm } from '@/components/trips/TripRequestForm';
 import { TripCalendarioSolicitud } from '@/components/trips/TripCalendarioSolicitud'; // REQ-11147
 import { BigBusBuyBox } from '@/components/trips/BigBusBuyBox';
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
-import { calendarView } from '@/tours/lib/calendar-view';
+import { calendarViewFinal } from '@/ficha/lib/calendar-pesos'; // REQ-11458
 import { isTripCalendarEnabled, tripCalendar } from '@/trips/lib/trip-calendar'; // REQ-10863
 import { bigBusRefForTrip } from '@/octo/lib/public-view';
 import { bigBusOctoConfig } from '@/octo/lib/config';
 import bigBusCities from '@/octo/data/bigbus-ciudades.json';
-import { policyLines, policySummary, policyText } from '@/trips/lib/cancel-policy';
+import { policyLines, policySummary, policyText, politicaConRespaldo } from '@/trips/lib/cancel-policy';
 import { bookingSteps, isCardHoldEnabled } from '@/trips/lib/booking-steps';
 import { tripCopy } from '@/trips/lib/copy';
 import { localized } from '@/trips/lib/translation';
@@ -118,14 +118,14 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
         ? (() => {
             const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 });
             if (!cal) return null;
-            const vista = calendarView(cal, lang);
+            const vista = calendarViewFinal(cal, fx, lang); // REQ-11458: pesos finales y moneda del proveedor
             return conAdicionales ? markSpecialDays(vista, (d) => isSpecialDay(d, trip), lang) : vista;
         })()
         : null;
     // REQ-040 / REQ-059: la política se acepta al enviar y «Cómo funciona tu reserva» solo promete lo que existe (como hoy).
-    const policy = policyText(policySummary(trip.cancellation), c);
+    const policy = policyText(policySummary(politicaConRespaldo(trip.cancellation, { tripId: trip.id, agencyId: (trip as { agencyId?: string | null }).agencyId ?? null })) /* REQ-11465 */, c);
     const steps = bookingSteps(lang, { cardHold: isCardHoldEnabled(env.STRIPE_HOLD_ENABLED) });
-    const cancel = policyLines(trip.cancellation, c, lang); // REQ-11331: con nota del proveedor, la nota en el idioma del visitante
+    const cancel = policyLines(politicaConRespaldo(trip.cancellation, { tripId: trip.id, agencyId: (trip as { agencyId?: string | null }).agencyId ?? null }), c, lang) /* REQ-11465 */; // REQ-11331: con nota del proveedor, la nota en el idioma del visitante
     // REQ-10820: lo que la URL trae y es válido para esta ficha (fecha, personas, opción).
     const prellenado = leerPrefill(query, unica.ficha);
     // REQ-3423: compra directa de Big Bus solo con BIGBUS_OCTO_ENABLED y ciudad OCTO; sin ella, el panel cae al asesor (INC-020).

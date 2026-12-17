@@ -20,7 +20,7 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
     expect(v.cancellation).toBe("Cancelación gratis hasta 48 h"); // REQ-10998 (pedido de ficha D3): etiqueta corta junto al precio
     const mx = view(ficha(), off, ctx({ visitorCountry: "MX", fx: { base: "USD", date: "2026-11-21", rates: { MXN: 18.2 } } }));
     expect(mx.price!.text).toBe("MXN $1,838 por persona"); // REQ-11211: lo cobra Stripe → pesos finales con el 3 % (98 × 18.2 × 1.03)
-    expect(mx.price!.note).toBe("Precio final en pesos"); // REQ-11211
+    expect(mx.price!.note).toBe("Equivale a $98 USD · Precio final en pesos"); // REQ-11211 + PO 16 dic
     expect(view(ficha({ price: null }), off).price).toBeNull();
     expect(view(ficha({ cancellation: null }), off).cancellation).toBeNull();
   });

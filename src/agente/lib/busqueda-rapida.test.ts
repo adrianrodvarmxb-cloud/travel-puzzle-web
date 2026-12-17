@@ -34,8 +34,8 @@ describe("REQ-11233: búsqueda rápida de tours para Mila", () => {
   it("REQ-11233: el precio se calcula solo al leerlo y da el mismo texto", () => {
     const v = aTourAgente(fila(1, "Glaciar", "El Calafate"), "es", { rates });
     expect(Object.keys(v ?? {})).toContain("price");
-    expect(v?.price).toBe("MXN $1,817 por persona");
-    expect(JSON.parse(JSON.stringify(v)).price).toBe("MXN $1,817 por persona");
+    expect(v?.price).toBe("MXN $1,817 por persona · Equivale a $98 USD");
+    expect(JSON.parse(JSON.stringify(v)).price).toBe("MXN $1,817 por persona · Equivale a $98 USD");
   });
   it("REQ-11233: formatMoney con formateador reutilizado da lo mismo que toLocaleString", () => {
     for (const [n, lang] of [[1817, "es"], [25.5, "es"], [1234567.891, "en"], [0, "es"], [3530, "en"]] as const) {

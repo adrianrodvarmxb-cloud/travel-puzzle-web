@@ -19,7 +19,7 @@ describe("REQ-170: tarjetas de la lista de ciudad con EUR y MXN aproximado", () 
 
 describe("REQ-10510: tarjetas con precio en USD (Tangol)", () => {
   it("REQ-11211: «Desde MXN $420» final con el 3 % (cobra Stripe); sin tipo de cambio solo USD", () => {
-    expect(cardPrice({ kind: "paid", isFreeTour: false, price: 22, currency: "USD" }, rates)).toEqual({ main: "Desde MXN $420", approx: null });
+    expect(cardPrice({ kind: "paid", isFreeTour: false, price: 22, currency: "USD" }, rates)).toEqual({ main: "Desde MXN $420", approx: "Equivale a $22 USD" });
     expect(cardPrice({ kind: "paid", isFreeTour: false, price: 22, currency: "USD" }, null)).toEqual({ main: "Desde USD $22", approx: null });
   });
   it("REQ-10510: una moneda que el sitio no convierte (ARS, la que devolvía Tangol) queda sin MXN aproximado, sin inventar", () => {

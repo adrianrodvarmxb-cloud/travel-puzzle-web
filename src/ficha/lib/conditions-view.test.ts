@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { InfoImportanteBlock } from "@/components/ficha/blocks/InfoImportanteBlock";
 import { beforeYouGoView, conditionsText, conditionsView, importantInfoView, withoutRequestNotes } from "./conditions-view";
-import { bookingSteps } from "@/trips/lib/booking-steps";
+import { bookingStepsTexto as bookingSteps } from "@/trips/lib/booking-steps"; // textos conservados; REQ-11461 los oculta en la ficha
 
 describe("Ficha única, bloques 13–15 (lógica)", () => {
   it("REQ-10831: qué llevar y requisitos sin vacíos ni repetidos; sin nada, null", () => {

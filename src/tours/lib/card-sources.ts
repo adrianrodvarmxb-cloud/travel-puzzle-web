@@ -2,6 +2,7 @@
  * REQ-520: de cada fuente de datos (tour del catálogo en /tours, tour del inicio, tarjeta de /destinos y
  * La Primera Pieza, viaje propio o de agencia) al mismo ExperienceCardModel. Puro; los tipos se importan sin código.
  */
+import { isProviderCurrencyText } from "@/trips/lib/money"; // PO 16 dic 2026
 import type { Tour } from "@/types";
 import type { HomeTour } from "@/home/load";
 import type { TourCardModel } from "@/destinations/lib/catalog";
@@ -54,7 +55,10 @@ export function fromDestinationTour(t: TourCardModel, o: { price: PriceParts | n
 
 /** Viajes propios y de agencias (Big Bus, Extime, Exotic Escapes…): proveedor = agencia; sin agencia, Travel Puzzle (REQ-148). */
 export function fromTripCard(t: TripCard, lang: string, from: string): ExperienceCardModel {
-  const price = t.price ? { text: t.price.original ? `${from} ${t.price.main} · ${t.price.original}` : `${from} ${t.price.main}`, free: false } : null;
+  // PO 16 dic 2026: la moneda del proveedor («EUR €90 en moneda del proveedor») va abajo en chico; antes iba en la misma línea.
+  const price = t.price ? (isProviderCurrencyText(t.price.original)
+    ? { text: `${from} ${t.price.main}`, free: false, sub: t.price.original }
+    : { text: t.price.original ? `${from} ${t.price.main} · ${t.price.original}` : `${from} ${t.price.main}`, free: false }) : null;
   return experienceCard({
     key: t.id, href: t.path, title: t.title, image: t.image, city: t.cities[0] ?? t.places ?? null,
     duration: cardDuration({ days: t.durationDays }, lang), description: t.summary || null,

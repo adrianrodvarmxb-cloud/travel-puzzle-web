@@ -19,6 +19,6 @@ describe("REQ-11149: aviso de retención solo donde aplica", () => {
     expect(v.condiciones?.view.cancellation).not.toBeNull();
   });
   it("REQ-11149: en los demás proveedores (no FREETOUR) el aviso de retención se queda", () => {
-    expect(fichaViews(input("ejemplo")).condiciones?.view.howSteps.join(" ")).toMatch(/[Rr]etenemos/);
+    expect(fichaViews(input("ejemplo")).condiciones?.view.howSteps).toEqual([]); // REQ-11461 (PO 16 dic 2026): sin pasos en ningún proveedor
   });
 });

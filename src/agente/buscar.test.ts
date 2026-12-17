@@ -25,7 +25,7 @@ describe("REQ-11236: búsqueda de Mila confiable y a tiempo", () => {
   });
   it("REQ-11236: buscarAgente da el tour con su precio final en pesos y mide el tiempo", async () => {
     const r = await buscarAgente("El Calafate", ["propios", "tangol", "freetour"], env, { deps: async () => deps(), fx: async () => rates });
-    expect(r.resultados.map((x) => [x.slug, x.precio])).toEqual([["tour-9001", "MXN $1,817 por persona"]]);
+    expect(r.resultados.map((x) => [x.slug, x.precio])).toEqual([["tour-9001", "MXN $1,817 por persona · Equivale a $98 USD"]]);
     expect(r.resultados[0].enlace).toBe("https://travelpuzzle.com.mx/destinos/ar/c-9001/tour-9001#solicitar");
     expect(typeof r.ms).toBe("number");
   });
