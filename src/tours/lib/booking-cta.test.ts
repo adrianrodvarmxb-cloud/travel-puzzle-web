@@ -18,7 +18,8 @@ describe("llamado a reservar en la ficha del tour", () => {
     expect(bookingCopy("es").advisorCta).toBe("Hablar con un asesor");
     expect(bookingCopy("es").barCta("advisor")).toBe("Apartar con un asesor");
     expect(bookingCopy("es").barCta("calendar")).toBe("Reservar");
-    expect(bookingCopy("fr").advisorCta).toBe("Talk to an advisor");
+    expect(bookingCopy("fr").advisorCta).toBe("Parler à un conseiller"); // REQ-11427 (antes caía al inglés)
+    expect(bookingCopy("xx").advisorCta).toBe("Talk to an advisor");
   });
 
   it("precio: gratis o moneda y monto", () => {

@@ -26,7 +26,7 @@ env:
 jobs:
   smoke:
     if: github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
@@ -73,8 +73,10 @@ jobs:
         run: npx opennextjs-cloudflare build
       # REQ-226: si main está publicando, se espera (máx. 20 min). Una versión de PR subida a la mitad de la publicación
       # deja a main sin poder cargar sus secretos ni correr la prueba de humo en producción (6 nov 2026, 15e7cfd).
+      # Frente #1338: con el runner propio (uno solo) el deploy de main y este job no pueden correr a la vez, así que
+      # la espera solo hace falta en los runners de GitHub; en el propio bloquearía al deploy que espera.
       - name: Esperar a que main termine de publicar
-        if: steps.cambios.outputs.solo_docs != 'true'
+        if: steps.cambios.outputs.solo_docs != 'true' && runner.environment == 'github-hosted'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -110,7 +112,7 @@ jobs:
             done
           done
       - name: Navegador
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install $([ "$RUNNER_ENVIRONMENT" = "github-hosted" ] && echo --with-deps) chromium
       # REQ-500 (INC-007): si una página falla, guarda HTML crudo, DOM, errores y captura, y la recarga una vez.
       - name: Prueba de humo
         env:

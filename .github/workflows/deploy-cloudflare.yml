@@ -38,7 +38,7 @@ permissions:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
@@ -140,7 +140,7 @@ jobs:
           node -e 'const v=JSON.parse(require("fs").readFileSync("version.json","utf8"));const b=(v.resources?.bindings??[]).filter(x=>x.type==="secret_text").map(x=>x.name);console.log("Secretos en la versión:",b.join(", ")||"(ninguno)");'
 
       - name: Navegador para la prueba de humo
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install $([ "$RUNNER_ENVIRONMENT" = "github-hosted" ] && echo --with-deps) chromium
 
       # REQ-10956 (INC-030): registro en vivo del Worker desde antes de calentar la versión subida hasta después del humo
       # de producción. Es la única forma de ver, para un 503 de «/en», qué hizo el Worker (avisos «[cache] …» de la

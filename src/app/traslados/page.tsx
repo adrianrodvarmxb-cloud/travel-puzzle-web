@@ -14,6 +14,7 @@ import { SectionBoundary } from '@/components/common/SectionBoundary';
 import { ComplementsHub } from '@/components/companions/ComplementsHub';
 import { DEFAULT_REGISTRY, hubModel } from '@/companions/lib/registry';
 import { providerCities, type TripCitiesDb } from '@/companions/load';
+import { providerCitiesMemo } from '@/companions/cities-cache';
 import { getPrisma } from '@/lib/prisma';
 import { loadTripCards } from '@/trips/public-load';
 import { TRANSPORT_SECTION_ID, transportTrips } from '@/trips/lib/public';
@@ -41,7 +42,7 @@ async function loadHub(env: Record<string, string | undefined>) {
   const requestEntries = DEFAULT_REGISTRY.filter((e) => e.adapter === 'request');
   // getPrisma() dentro de la llamada: si la base no está, providerCities lo atrapa y devuelve [].
   const db: TripCitiesDb = { trip: { findMany: (args) => (getPrisma() as unknown as TripCitiesDb).trip.findMany(args) } };
-  const cities = await Promise.all(requestEntries.map(async (e) => [e.id, await providerCities(db, e.provider)] as const));
+  const cities = await Promise.all(requestEntries.map(async (e) => [e.id, await providerCities(db, e.provider, providerCitiesMemo) /* REQ-11454 */] as const));
   return hubModel(DEFAULT_REGISTRY, { whatsapp: contact.whatsapp, citiesByEntry: Object.fromEntries(cities) });
 }
 

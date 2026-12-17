@@ -29,7 +29,7 @@ env:
   DB: travel-puzzle
 jobs:
   migracion:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -104,7 +104,7 @@ jobs:
           { echo "### Pendientes después"; echo '```'; cat migracion/pendientes-despues.txt; echo '```'; echo "Migración $ARCHIVO aplicada y registrada en d1_migrations."; } >> "$GITHUB_STEP_SUMMARY"
       - name: Navegador
         if: steps.migrar.outputs.escribio == '1'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install $([ "$RUNNER_ENVIRONMENT" = "github-hosted" ] && echo --with-deps) chromium
       - name: Prueba de humo (producción)
         if: steps.migrar.outputs.escribio == '1'
         run: npx tsx src/scripts/smoke.ts https://travelpuzzle.com.mx
