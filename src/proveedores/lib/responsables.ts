@@ -6,6 +6,10 @@ export const RESPONSABLES = [
   { area: "construccion", etiqueta: "Construcción", nombre: "Onix" },
   { area: "control", etiqueta: "Control", nombre: "Ópalus" },
   { area: "proveedores", etiqueta: "Proveedores", nombre: "Amatista" },
+  // REQ-10677: Alianzas (afiliados, marketplaces y trenes), aprobada por el PO el 17-12 23:19 UTC.
+  { area: "alianzas", etiqueta: "Alianzas", nombre: "Turquesa" },
+  // REQ-10677: integraciones por API con proveedores (Big Bus OCTO, Extime TourCMS, Tangol…), PO 17-12 23:41 UTC.
+  { area: "integraciones", etiqueta: "Integraciones API", nombre: "Cuarzo" },
   { area: "reservas", etiqueta: "Reservas", nombre: "Ágatha" },
   { area: "cobros", etiqueta: "Cobros y reembolsos", nombre: "Zafira" },
   { area: "atencion", etiqueta: "Atención", nombre: "Mila" },

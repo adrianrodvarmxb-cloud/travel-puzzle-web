@@ -14,11 +14,18 @@ const base: DatosResumenDiario = {
 
 describe("REQ-10677: responsables con nombre por área", () => {
   it("REQ-10677: las 6 áreas firmadas tienen un responsable con nombre y nadie queda sin dueño", () => {
-    expect(RESPONSABLES.map((r) => r.area)).toEqual(["construccion", "control", "proveedores", "reservas", "cobros", "atencion", "contenido"]);
+    expect(RESPONSABLES.map((r) => r.area)).toEqual(["construccion", "control", "proveedores", "alianzas", "integraciones", "reservas", "cobros", "atencion", "contenido"]);
     expect(RESPONSABLES.every((r) => r.nombre.trim().length > 0)).toBe(true);
     expect(responsableDe("proveedores")).toBe("Amatista");
     expect(responsableDe("atencion")).toBe("Mila");
     expect(responsableDe("cobros")).toBe("Zafira");
+  });
+
+  it("REQ-10677: Turquesa lleva Alianzas (Adri, 17-12 23:19 UTC) y Cuarzo las integraciones por API (Adri, 17-12 23:41 UTC)", () => {
+    expect(responsableDe("alianzas")).toBe("Turquesa");
+    expect(responsableDe("integraciones")).toBe("Cuarzo");
+    expect(lineaResponsables()).toContain("Cuarzo (Integraciones API)");
+    expect(new Set(RESPONSABLES.map((r) => r.nombre)).size).toBe(RESPONSABLES.length);
   });
 
   it("REQ-10677: el resumen de Mila siempre cierra con quién es responsable de cada área", () => {
