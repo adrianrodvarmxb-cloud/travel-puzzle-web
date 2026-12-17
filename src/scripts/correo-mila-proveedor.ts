@@ -9,6 +9,7 @@ import { basename } from "node:path";
 import { sendEmail } from "@/notifications/resend";
 import { MILA_CORREO, MILA_REMITENTE } from "@/notifications/lib/remitente-mila";
 import { leerCorreoPuntual, prepararCorreoPuntual } from "@/proveedores/lib/correo-puntual";
+import { externos, prepararCorreoMila } from "@/notifications/lib/correo-mila"; // INC-039
 
 // REQ-11457
 async function main() {
@@ -20,12 +21,18 @@ async function main() {
   const para = (process.env.PARA ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const r = prepararCorreoPuntual({ id, proveedorId: (process.env.PROVEEDOR ?? "").trim(), para, correo, hilo: process.env.HILO ?? null, ahora: new Date().toISOString() });
   if (!r.ok) throw new Error(`No sale: ${r.bloqueos.join("; ")}`);
+  // INC-039 (REQ-11470…11472): firma de Mila, copia a Adri y Claudia y presentación salvo YA_PRESENTADA=SI (este script
+  // corre fuera del Worker y no lee MilaContacto; por omisión se presenta).
+  const m = prepararCorreoMila(r.correo, { presentar: process.env.YA_PRESENTADA !== "SI", idioma: correo.idioma });
+  if (!m.ok) throw new Error(`No sale: ${m.motivo}`);
+  r.correo = m.correo;
   console.log(`De: ${r.correo.from}\nPara: ${r.correo.to.join(", ")}\nCC: ${r.correo.cc.join(", ")}\nAsunto: ${r.correo.subject}\nIn-Reply-To: ${r.headers["In-Reply-To"] ?? "(nuevo hilo)"}\nMessage-ID: ${r.messageId}\n\n${r.correo.text}\n`);
   if (process.env.ENVIAR !== "SI") { console.log("Sin ENVIAR=SI: solo vista previa, no se envió."); return; }
   const resendId = await sendEmail({ apiKey: process.env.RESEND_API_KEY ?? "", fetch }, { from: MILA_REMITENTE, to: r.correo.to[0], cc: r.correo.cc, subject: r.correo.subject, text: r.correo.text, html: "", replyTo: MILA_CORREO, idempotencyKey: r.correo.idempotencyKey, headers: r.headers });
   console.log(`ENVIADO por Resend (${resendId}).`);
   mkdirSync("tmp/correo-puntual", { recursive: true });
-  writeFileSync("tmp/correo-puntual/registrar.sql", `${r.sql}\n`);
+  const presentada = externos(r.correo.to).map((x) => `INSERT OR IGNORE INTO "MilaContacto" ("correo","presentadaEn") VALUES ('${x.replace(/'/g, "''")}','${new Date().toISOString()}');`);
+  writeFileSync("tmp/correo-puntual/registrar.sql", `${[r.sql, ...presentada].join("\n")}\n`);
 }
 
 main().catch((e) => { console.error(`::error::${(e as Error).message}`); process.exit(1); });

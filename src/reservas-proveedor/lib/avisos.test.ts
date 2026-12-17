@@ -25,7 +25,8 @@ describe("recordatorio y escalamiento (REQ-11265)", () => {
     expect(en.text.endsWith(firmaSeguimiento("jordan-experience", "en"))).toBe(true);
     const priya = armarRecordatorio({ ...base, proveedorId: "exotic-escapes", idioma: "es", saludo: "Estimada Priya:", escalar: false })!;
     expect(priya.text.startsWith("Estimada Priya:\n\nSeguimos esperando su respuesta")).toBe(true);
-    expect(priya.text).toContain("Adrián Rodvar");
+    expect(priya.text).toContain("Mila Sinclair-Moorhead"); // REQ-11470 (INC-039)
+    expect(priya.text).not.toContain("Adrián Rodvar");
     const tu = armarRecordatorio({ ...base, idioma: "es", saludo: "Hola Hernán:", trato: "tu", escalar: false })!;
     expect(tu.text).toContain("Hola Hernán:\n\nSeguimos esperando tu respuesta");
     expect(tu.text).toContain("Te pedimos responder");

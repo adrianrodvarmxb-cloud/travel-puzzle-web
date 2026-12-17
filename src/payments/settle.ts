@@ -15,6 +15,8 @@ export interface HeldPayment {
 
 export interface SettleDeps {
   enabled: boolean; now: Date; siteUrl: string; logoUrl: string;
+  /** REQ-11178 REQ-11389: WhatsApp del sitio (WHATSAPP_NUMBER) para el botón de Mila en los correos al cliente. */
+  whatsapp?: string;
   /** La retención vigente («held») de esa solicitud, por folio. */
   findHeld(ref: string): Promise<HeldPayment | null>;
   capture(paymentIntent: string, centavos: number, idempotencyKey: string): Promise<unknown>;
@@ -65,7 +67,7 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   if (!h) return { ok: false, code: "not_held" };
   const { payment: p, request: r } = h;
   if (!p.paymentIntent) return { ok: false, code: "invalid" };
-  const info = (centavos: number) => ({ ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos, logoUrl: d.logoUrl, operador: r.operador ?? null /* REQ-10794 */ });
+  const info = (centavos: number) => ({ ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, operador: r.operador ?? null /* REQ-10794 */ });
   const adminUrl = `${d.siteUrl}/admin/solicitudes`;
 
   if (input.action === "release") {

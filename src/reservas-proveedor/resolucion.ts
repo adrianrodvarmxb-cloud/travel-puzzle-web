@@ -33,6 +33,8 @@ export interface DepsAvisoCliente {
   mila?: (c: CuerpoAvisoMila) => Promise<unknown>;
   correo(m: Mail): Promise<unknown>;
   logoUrl: string;
+  /** REQ-11178 REQ-11389: WhatsApp del sitio (WHATSAPP_NUMBER) para el botón de Mila del correo de respaldo. */
+  whatsapp?: string;
   log?: (m: string) => void;
   /** REQ-11383: solo Mila (sin correo de respaldo): el evento ya tuvo su correo («Tu tarjeta está retenida» con el plazo). */
   soloMila?: boolean;
@@ -89,6 +91,7 @@ export async function avisarCliente(s: Solicitud, estado: EstadoAviso, extra: Pi
       centavos: c.centavos ?? null, limiteRetencion: fechaLimiteRetencion(s.createdAt, c.idioma), empresa: d.empresa ?? null, siteUrl: site,
       voucher: estado === "confirmada" && s.confirmacionProveedor ? voucherDe(s, c, site) : null, // REQ-11372
       operador: s.detalle.proveedor ?? null, // REQ-10794
+      whatsapp: d.whatsapp ?? null, // REQ-11178 REQ-11389
       ...extra,
     };
     const cuerpo = d.mila ? cuerpoAvisoMila(a) : null;

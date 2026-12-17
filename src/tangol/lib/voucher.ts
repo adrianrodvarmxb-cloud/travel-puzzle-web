@@ -6,7 +6,7 @@
  * ResellerId (REQ-1543). Operador y asistencia en destino: REQ-10798; desde REQ-11191, dos bloques de contacto (Travel
  * Puzzle para la reserva; el operador el día del tour) y el operador con el literal del dictamen (REQ-11133). Idioma: el de la solicitud (es/en; el resto, es).
  */
-import { esc, kit, renderShell, supportCard, whatsappUrl, UI } from "@/notifications/lib/email-layout";
+import { esc, kit, renderShell, supportCard, whatsappUrl, UI, BOTON_MILA, mensajeMila } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceFor } from "@/booking/lib/destination-assistance";
 import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telefonoOperador } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
@@ -123,9 +123,9 @@ const T = {
     policyNone: "El plazo para cancelar depende del tour; te lo confirmamos al momento.",
     policyHow: "Para cancelar o cambiar algo, escríbenos por WhatsApp con tu folio y lo gestionamos con el operador.",
     help: "¿Dudas antes del tour?",
-    waSub: "Toca el botón y escríbenos por WhatsApp; ya lleva tu folio.",
-    waText: (ref: string) => `Hola Travel Puzzle, tengo la reserva ${ref} y tengo una duda.`,
-    whatsapp: "Escríbenos por WhatsApp", support: "Soporte",
+    waSub: "Toca el botón y escríbele a Mila por WhatsApp; ya lleva tu folio.",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "es", folio: ref, viaje, quiero: "tengo una duda" }), // REQ-11178
+    whatsapp: BOTON_MILA.es /* REQ-11178; LEGACY: «Escríbenos por WhatsApp» */, support: "Soporte",
     myBooking: "Mi reserva", helpShort: "Ayuda", follow: "Síguenos", slogan: "Te armamos tu viaje", footer: "Travel Puzzle México · travelpuzzle.com.mx",
     show: "Presenta este correo (o el número de confirmación) al operador el día del tour.",
     meeting: "Punto de encuentro", maps: "Ver en Google Maps", duration: "Duración", tourLang: "Idioma del tour", bring: "Qué llevar",
@@ -143,9 +143,9 @@ const T = {
     policyNone: "The cancellation deadline depends on the tour; we will confirm it when you write to us.",
     policyHow: "To cancel or change anything, message us on WhatsApp with your reference and we will handle it with the operator.",
     help: "Questions before the tour?",
-    waSub: "Tap the button to message us on WhatsApp; your reference is already included.",
-    waText: (ref: string) => `Hi Travel Puzzle, I have booking ${ref} and I have a question.`,
-    whatsapp: "Message us on WhatsApp", support: "Support",
+    waSub: "Tap the button to message Mila on WhatsApp; your reference is already included.",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "en", folio: ref, viaje, quiero: "I have a question" }), // REQ-11178
+    whatsapp: BOTON_MILA.en /* REQ-11178 */, support: "Support",
     myBooking: "My booking", helpShort: "Help", follow: "Follow us", slogan: "We build your trip", footer: "Travel Puzzle México · travelpuzzle.com.mx",
     show: "Show this email (or the confirmation number) to the operator on the day of the tour.",
     meeting: "Meeting point", maps: "Open in Google Maps", duration: "Duration", tourLang: "Tour language", bring: "What to bring",
@@ -188,7 +188,7 @@ export function voucherTangol(i: VoucherTangolInput): { subject: string; html: s
   const cal = i.calendario && /^https:\/\//.test(i.calendario.google) && /^https:\/\//.test(i.calendario.outlook) ? i.calendario : null;
   const idiomaAviso = avisoIdiomaVoucher(i.idiomaPedido);
   const policy = [i.hoursCancelation != null && i.hoursCancelation > 0 ? t.policyHours(i.hoursCancelation) : t.policyNone, t.policyHow];
-  const waUrl = whatsappUrl(i.whatsapp, t.waText(i.ref));
+  const waUrl = whatsappUrl(i.whatsapp, t.waText(i.ref, i.tourTitle));
   const k = kit();
   const { N9, LINE, SOFT } = UI;
   const table = `<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${rows
