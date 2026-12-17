@@ -1,6 +1,7 @@
 # STATUS — travel-puzzle-web
 
 Actualizado: 17 dic 2026, 06:45 UTC (00:45 CDMX): hilo «Acelerar el sitio en móvil». **REQ-1560 (LCP móvil):** la foto principal de la ficha, la galería y los viajes ofrece 750 y 828 de ancho (`HERO_WIDTHS`): el celular de Lighthouse (412 × 1.75) baja ~62 KB en vez de ~92 KB. Misma nitidez en pantalla (el ancho elegido sigue ≥ el que pide el celular). Prueba `npx vitest run src/perf/srcset-components.test.ts`.
+Actualizado: 17 dic 2026, 06:30 UTC (00:30 CDMX): hilo «Acelerar el sitio en móvil». **Lecturas de D1 (REQ-11454; folio congelado):** carrusel principal y destinos del inicio (~3.3 M filas/día + groupBy por ciudad, reporte de D1 del 17-12) se leen una vez para los 6 idiomas: memo `homeGeo` (30 min, KV). Sin cambio visible. Prueba `npx vitest run src/home/load.test.ts -t memoGeo`. Medir en el reporte de D1 del 18-12.
 
 Actualizado: 17 dic 2026, 02:50 UTC (16-12, 20:50 CDMX): constructora (Fable). **REQ-11412 (folio abierto; congelamiento):** total de tours activos (`getToursMetadata`, 4.5 M filas/día) a 3 h y países del filtro (GROUP BY, 3 M/día) en una sola copia sin idioma; ambas en KV global. Prueba `src/perf/lecturas-d1-cache.test.ts`.
 
@@ -1200,7 +1201,7 @@ Todo tras `PAID_TOURS_ENABLED=false`. Requiere la migración 0009 (pendiente; se
 ## Resumen del 5 nov 2026
 
 **Publicado hoy (cada uno con deploy y prueba de humo en producción en verde):**
-- **China (Fantástica China):** 44 viajes en vivo; 7 en borrador (6 extensiones y Macao, que no tiene precio). Margen firmado: 14 % en el clásico de 8 días, 25 % en nicho (Gran Lujo, Tíbet, Ruta de la Seda) y 20 % en el resto. Fotos curadas sin repetir entre viajes (PR #95).
+- **China (Fantástica China):** 44 viajes en vivo; 7 en borrador (6 extensiones y Macao, que no tiene precio). Margen firmado por el PO (porcentajes: dato comercial en la bóveda privada del Proyecto, no en el repo). Fotos curadas sin repetir entre viajes (PR #95).
 - **Perú (Inca World):** 6 excursiones de un día más (Humantay, 2 raftings, bungee, slingshot y sandboarding); van 36 publicados de 45 (PR #96).
 - **Header animado y menú** en todo el sitio público. El menú del celular se arma desde la lista de secciones del home e incluye «Viajes armados por expertos» (Perú y China). Un test rompe CI si se agrega una sección sin entrada en el menú (REQ-062, REQ-068, PR #93).
 - **Opciones y precios** de los viajes en USD con los pesos aproximados al lado (REQ-112, PR #98).

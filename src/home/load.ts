@@ -99,6 +99,8 @@ export interface HomeDeps {
   memoCandidates?: CandidatesMemo;
   /** REQ-11412: caché compartida de cifras y continentes (sin idioma); sin ella se leen de D1 como antes. */
   memoStats?: StatsMemo;
+  /** REQ-11412: caché compartida del carrusel principal y los destinos (sin idioma); sin ella se leen de D1 como antes. */
+  memoGeo?: GeoMemo;
   /** Viajes publicados y visibles (cualquier proveedor); ya cargados por la página. */
   ownTrips?: TripCard[];
 }
@@ -347,6 +349,8 @@ async function loadRankedCarousels(prisma: PrismaClient, includePaid: boolean, o
  * (~284 veces al día, ~2.9 M filas). El memo las comparte entre idiomas; la frescura no cambia (misma política del inicio).
  */
 export type HomeStatsBundle = { stats: HomeStats; continents: HomeContinent[] };
+/** REQ-11412: memo sin idioma para el carrusel principal («hero») y los destinos («destinos») del inicio. */
+export type GeoMemo = <T>(part: "hero" | "destinos", load: () => Promise<T>) => Promise<T>;
 export type StatsMemo = (load: () => Promise<HomeStatsBundle>) => Promise<HomeStatsBundle>;
 
 async function loadStatsAndContinents(prisma: PrismaClient): Promise<HomeStatsBundle> {
@@ -424,7 +428,7 @@ const settle = <T>(r: PromiseSettledResult<T>, fallback: T): T => {
 };
 
 /** Todo lo que el home muestra, leído de nuestro catálogo. Si algo falla, esa sección no aparece. */
-export async function loadHomeData({ prisma, highlights, includePaid, lang, carousels = false, ownTrips = [], taxonomy, memoCandidates, memoStats }: HomeDeps): Promise<HomeData> {
+export async function loadHomeData({ prisma, highlights, includePaid, lang, carousels = false, ownTrips = [], taxonomy, memoCandidates, memoStats, memoGeo }: HomeDeps): Promise<HomeData> {
   // Frase destacada de cada tour (si falla, salen sin frase)
   const withQuotes = async (tours: HomeTour[]) => {
     const quotes = await highlights.listFiveStarForTours(tours.map((t) => t.externalId)).then((r) => pickHighlights(r, lang)).catch(() => new Map());
@@ -432,8 +436,8 @@ export async function loadHomeData({ prisma, highlights, includePaid, lang, caro
   };
   const ranked = carousels ? loadRankedCarousels(prisma, includePaid, ownTrips, taxonomy, memoCandidates) : null; // REQ-270; REQ-11412
   const [hero, dest, feat, sc, reviews, days] = await Promise.allSettled([
-    loadHero(prisma),
-    loadDestinations(prisma),
+    memoGeo ? memoGeo("hero", () => loadHero(prisma)) : loadHero(prisma), // REQ-11412
+    memoGeo ? memoGeo("destinos", () => loadDestinations(prisma)) : loadDestinations(prisma), // REQ-11412
     // Si el medidor falla, «Los más elegidos» vuelve a la regla anterior en vez de desaparecer.
     (ranked
       ? ranked.then((r) => r.featured).catch((e) => { console.error("[home] medidor de reseñas sin datos:", e); return loadFeatured(prisma, includePaid, taxonomy); })
