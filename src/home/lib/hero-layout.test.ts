@@ -20,4 +20,9 @@ describe("carrusel principal en celular", () => {
     expect(s).toMatch(/\[object-position:var\(--hero-focus-m\)\]/);
     expect(s).toMatch(/md:\[object-position:var\(--hero-focus\)\]/);
   });
+  it("la foto de celular, si la ciudad tiene una, se pide con <source> hasta 767 px; en escritorio queda la horizontal", () => {
+    const s = hero();
+    expect(s).toMatch(/<picture key=\{s\.image\}>/);
+    expect(s).toMatch(/s\.imageMobile && <source media="\(max-width: 767px\)" srcSet=\{transformedSrcSet\(s\.imageMobile, \[480, 828, 1200\]\)\}/);
+  });
 });

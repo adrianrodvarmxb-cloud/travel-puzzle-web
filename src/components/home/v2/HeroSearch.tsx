@@ -48,9 +48,11 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
       {heroSlidesToMount(list.length, n, want).map((k) => {
         const s = list[k];
         return (
-          // eslint-disable-next-line @next/next/no-img-element
+          // Foto vertical solo en celular cuando la ciudad tiene una (PO, 17-12-2026: Santorini).
+          <picture key={s.image}>
+            {s.imageMobile && <source media="(max-width: 767px)" srcSet={transformedSrcSet(s.imageMobile, [480, 828, 1200])} sizes="100vw" />}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            key={s.image}
             src={transformedSrc(s.image, 1600)}
             srcSet={transformedSrcSet(s.image, [480, 828, 1200, 1600])} // REQ-1563
             sizes="100vw"
@@ -60,6 +62,7 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
             {...imgLoading(k === 0)}
             onLoad={k !== n && k === want ? () => setI(want) : undefined}
           />
+          </picture>
         );
       })}
       {/* En celular la foto ocupa la franja de arriba (55 %), con menos zoom y su motivo a la vista; el texto y la tarjeta van sobre azul (PO, 17-12-2026). */}

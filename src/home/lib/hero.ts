@@ -10,11 +10,13 @@ import { formatCount } from "./format";
  * (Merlion, lancha, zona hotelera, cúpulas, Huayna Picchu, calle) al centro de la pantalla.
  * Folio PENDIENTE por el congelamiento hasta el 20-12-2026.
  */
-export const HERO_CITIES: { image: string; aliases: string[]; focus?: string; focusMobile: string }[] = [
+/** `imageMobile`: foto vertical solo para celular (PO, 17-12-2026, «A y C»: Santorini). Folio PENDIENTE. */
+export const HERO_CITIES: { image: string; imageMobile?: string; aliases: string[]; focus?: string; focusMobile: string }[] = [
   { image: "/home/hero/singapur.webp", aliases: ["singapore"], focus: "74% 50%", focusMobile: "80% 50%" },
   { image: "/home/hero/venecia.webp", aliases: ["venice"], focus: "66% 50%", focusMobile: "64% 50%" },
   { image: "/home/hero/cancun.webp", aliases: ["cancun", "cancún"], focus: "55% 50%", focusMobile: "42% 50%" },
-  { image: "/home/hero/santorini.webp", aliases: ["santorini", "fira", "oia", "thira"], focus: "72% 70%", focusMobile: "80% 50%" },
+  // Foto vertical: «Blue domes in Oia Santorini», Ace Lucas, Unsplash (licencia Unsplash, uso comercial libre).
+  { image: "/home/hero/santorini.webp", imageMobile: "/home/hero/santorini-vertical.webp", aliases: ["santorini", "fira", "oia", "thira"], focus: "72% 70%", focusMobile: "50% 50%" },
   { image: "/home/hero/machu-picchu.webp", aliases: ["cusco", "cuzco", "aguas calientes", "machu picchu"], focus: "45% 55%", focusMobile: "40% 50%" },
   { image: "/home/hero/tokio.webp", aliases: ["tokyo"], focusMobile: "50% 50%" },
 ];
@@ -36,6 +38,8 @@ export interface HeroSlide {
   focus: string;
   /** Puede faltar en datos guardados antes del 17-12-2026; entonces se usa `focus`. */
   focusMobile?: string;
+  /** Foto vertical para celular, si la ciudad tiene una. */
+  imageMobile?: string;
   href: string;
   tours: number;
   /** REQ-173 (INC-001): el número ya formateado en el servidor («1,343»). */
@@ -47,12 +51,12 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 
 /** Una diapositiva por foto cuya ciudad tiene tours (la de más tours si hay varias); en el orden del carrusel. */
 export function pickHeroSlides(cities: HeroCity[]): HeroSlide[] {
-  return HERO_CITIES.flatMap(({ image, aliases, focus = "50% 50%", focusMobile }) => {
+  return HERO_CITIES.flatMap(({ image, imageMobile, aliases, focus = "50% 50%", focusMobile }) => {
     const keys = aliases.map(norm);
     const match = cities
       .filter((c) => c.tours > 0 && keys.includes(norm(c.names.en ?? "")))
       .sort((a, b) => b.tours - a.tours)[0];
-    return match ? [{ image, focus, focusMobile, href: `/tours?countryId=${match.countryId}&cityId=${match.cityId}`, tours: match.tours, names: match.names }] : [];
+    return match ? [{ image, ...(imageMobile ? { imageMobile } : {}), focus, focusMobile, href: `/tours?countryId=${match.countryId}&cityId=${match.cityId}`, tours: match.tours, names: match.names }] : [];
   });
 }
 
@@ -64,7 +68,7 @@ export function pickHeroSlides(cities: HeroCity[]): HeroSlide[] {
 export function withCurrentFocus(slides: HeroSlide[]): HeroSlide[] {
   return slides.map((s) => {
     const c = HERO_CITIES.find((h) => h.image === s.image);
-    return c ? { ...s, focus: c.focus ?? "50% 50%", focusMobile: c.focusMobile } : s;
+    return c ? { ...s, focus: c.focus ?? "50% 50%", focusMobile: c.focusMobile, ...(c.imageMobile ? { imageMobile: c.imageMobile } : {}) } : s;
   });
 }
 

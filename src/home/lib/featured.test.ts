@@ -50,7 +50,7 @@ describe("carrusel principal", () => {
       { cityId: 1, countryId: 2, tours: 3, names: { en: "Santorini" } },
       { cityId: 3, countryId: 4, tours: 9, names: { en: "Tokyo" } },
     ]);
-    expect(slides[0]).toMatchObject({ focus: "72% 70%", focusMobile: "80% 50%" });
+    expect(slides[0]).toMatchObject({ focus: "72% 70%", focusMobile: "50% 50%" });
     expect(slides[1].focusMobile).toBe("50% 50%");
     for (const c of HERO_CITIES) {
       expect(c.focusMobile, c.image).toMatch(/^\d{1,3}% \d{1,3}%$/);
@@ -64,9 +64,19 @@ describe("carrusel principal", () => {
       { image: "/home/hero/otra.webp", focus: "10% 10%", href: "/t", tours: 1, names: {} },
     ] as HeroSlide[];
     const out = withCurrentFocus(cached);
-    expect(out[0]).toMatchObject({ focus: "72% 70%", focusMobile: "80% 50%", tours: 2 });
+    expect(out[0]).toMatchObject({ focus: "72% 70%", focusMobile: "50% 50%", tours: 2 });
     expect(out[1]).toMatchObject({ focus: "10% 10%" });
     expect(out[1].focusMobile).toBeUndefined();
+  });
+  // Folio PENDIENTE (congelamiento). PO, 17-12-2026 («A y C»): Santorini en celular con foto vertical.
+  it("Santorini tiene foto vertical solo para celular y la caché la recibe", () => {
+    const s = HERO_CITIES.find((c) => c.image === "/home/hero/santorini.webp")!;
+    expect(s).toMatchObject({ imageMobile: "/home/hero/santorini-vertical.webp", focusMobile: "50% 50%", focus: "72% 70%" });
+    expect(HERO_CITIES.filter((c) => c.imageMobile)).toHaveLength(1);
+    const [picked] = pickHeroSlides([{ cityId: 1, countryId: 2, tours: 3, names: { en: "Santorini" } }]);
+    expect(picked.imageMobile).toBe("/home/hero/santorini-vertical.webp");
+    const [cached] = withCurrentFocus([{ image: "/home/hero/santorini.webp", focus: "72% 70%", href: "/t", tours: 2, names: {} }]);
+    expect(cached).toMatchObject({ imageMobile: "/home/hero/santorini-vertical.webp", focusMobile: "50% 50%" });
   });
   it("tiene las 6 fotos rescatadas", () => {
     expect(HERO_CITIES).toHaveLength(6);
