@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 17 dic 2026, 15:00 UTC (09:00 CDMX): constructora (Fable). **REQ-11454 (folio abierto; congelamiento):** ciudades de Big Bus y demás complementos en modo solicitud (`providerCities`, Trip + Agency) se leían de D1 en cada visita a una ciudad, /traslados y /arma-tu-viaje sin caché (6,042 × 558 = 3.4 M filas/día, reporte del 17-12 run 50067639290); ahora memo sin idioma de 30 min (`POLICY.companionCities`). Medir en el reporte del 18-12.
+
 Actualizado: 17 dic 2026, 08:50 UTC (02:50 CDMX): constructora (Fable). **REQ-11412 (folio abierto; congelamiento):** candidatas, cifras y geo del inicio (memos sin idioma en KV) de 30 min a 3 h con `POLICY.homeCatalogo`: las candidatas leían 60,647 filas × 150 rearmados = 9.1 M filas/día (reporte de D1 del 17-12, run 49991377645). El HTML del inicio sigue en 30 min. Prueba `src/perf/lecturas-d1-cache.test.ts`.
 
 Actualizado: 17 dic 2026, 06:45 UTC (00:45 CDMX): hilo «Acelerar el sitio en móvil». **REQ-1560 (LCP móvil):** la foto principal de la ficha, la galería y los viajes ofrece 750 y 828 de ancho (`HERO_WIDTHS`): el celular de Lighthouse (412 × 1.75) baja ~62 KB en vez de ~92 KB. Misma nitidez en pantalla (el ancho elegido sigue ≥ el que pide el celular). Prueba `npx vitest run src/perf/srcset-components.test.ts`.
