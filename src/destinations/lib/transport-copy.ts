@@ -21,6 +21,18 @@ const ENTRY: Record<string, { title: (lang: keyof L6) => string; description: L6
       de: "Privater Transfer mit einem Fahrer, der Sie bei der Ankunft mit Namensschild erwartet. Preise in US-Dollar (USD).",
     },
   },
+  // REQ-11546
+  gettransfer: {
+    title: (l) => ({ es: "Traslados en más de 150 países", en: "Transfers in over 150 countries", pt: "Traslados em mais de 150 países", fr: "Transferts dans plus de 150 pays", it: "Transfer in oltre 150 paesi", de: "Transfers in über 150 Ländern" } as L6)[l],
+    description: {
+      es: "Pide tu traslado y elige entre las ofertas de choferes y empresas locales. Lo reservas y lo pagas con GetTransfer.",
+      en: "Request your transfer and choose among offers from local drivers and companies. You book and pay with GetTransfer.",
+      pt: "Peça seu traslado e escolha entre as ofertas de motoristas e empresas locais. Você reserva e paga com a GetTransfer.",
+      fr: "Demandez votre transfert et choisissez parmi les offres de chauffeurs et d’entreprises locales. Vous réservez et payez avec GetTransfer.",
+      it: "Richiedi il tuo transfer e scegli tra le offerte di autisti e aziende locali. Prenoti e paghi con GetTransfer.",
+      de: "Fragen Sie Ihren Transfer an und wählen Sie unter Angeboten lokaler Fahrer und Firmen. Sie buchen und bezahlen bei GetTransfer.",
+    },
+  },
   bigbus: {
     title: (l) => ({ es: "Bus turístico hop-on hop-off", en: "Hop-on hop-off sightseeing bus", pt: "Ônibus turístico hop-on hop-off", fr: "Bus touristique hop-on hop-off", it: "Bus turistico hop-on hop-off", de: "Hop-on-Hop-off-Stadtrundfahrt" } as L6)[l],
     description: {

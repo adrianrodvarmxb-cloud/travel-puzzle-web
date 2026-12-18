@@ -11,6 +11,18 @@
     "hubAction": "widget"
   },
   {
+    "id": "gettransfer",
+    "adapter": "deeplink",
+    "provider": "GetTransfer",
+    "product": "un traslado",
+    "category": "transfer",
+    "group": "transporte",
+    "title": "Traslados en más de 150 países",
+    "description": "Pide tu traslado y elige entre las ofertas de choferes y empresas locales. Lo reservas y lo pagas con GetTransfer.",
+    "hubAction": "deeplink",
+    "hubUrl": "https://tp.media/r?marker=800669&trs=595791&p=4439&u=https%3A%2F%2Fgettransfer.com%2Fes&campaign_id=147"
+  },
+  {
     "id": "bigbus",
     "adapter": "request",
     "provider": "Big Bus",
@@ -30,6 +42,17 @@
     "group": "conectividad",
     "title": "eSIM de datos para tu viaje",
     "description": "Internet en tu celular desde que aterrizas, sin chip físico. Lo compras y lo instalas con Airalo.",
+    "hubAction": "deeplink"
+  },
+  {
+    "id": "gocity",
+    "adapter": "gocity",
+    "provider": "Go City",
+    "product": "un pase de atracciones",
+    "category": "tickets",
+    "group": "tours",
+    "title": "Pase de atracciones de la ciudad",
+    "description": "Un solo pase digital con entrada a las principales atracciones de la ciudad. Lo compras con Go City.",
     "hubAction": "deeplink"
   }
 ]
