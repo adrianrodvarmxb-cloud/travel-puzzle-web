@@ -22,7 +22,7 @@ const T = {
     ahora: "If you cancel now, we refund everything you paid, in Mexican pesos, as soon as the operator returns the payment to us.",
     cancelada: "Since you cancelled within the free-cancellation window, we refund everything you paid, in Mexican pesos, as soon as the operator returns the payment to us. We will email you when it is on its way.",
   },
-  // REQ-11427: pt/fr/de/it (traducción de la misma promesa; el español es el que obliga).
+  // REQ-11427 REQ-11527: pt/fr/de/it (traducción de la misma promesa; el español es el que obliga).
   pt: {
     enPlazo: "Se você cancelar dentro desse prazo, reembolsamos tudo o que você pagou, em pesos mexicanos.",
     ahora: "Se você cancelar agora, reembolsamos tudo o que você pagou, em pesos mexicanos, assim que o operador nos devolver o pagamento.",
@@ -46,7 +46,7 @@ const T = {
 } as const;
 
 /** Texto de la promesa en el idioma dado (cualquier otro idioma cae a español). */
-// REQ-11403, REQ-11427
+// REQ-11403, REQ-11427 REQ-11527
 export function reembolsoTotal(clave: keyof (typeof T)["es"], lang: string | null | undefined): string {
   const l = (lang && lang in T ? lang : "es") as ReembolsoLang;
   return T[l][clave];
