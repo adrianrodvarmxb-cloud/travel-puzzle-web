@@ -90,4 +90,8 @@ describe("REQ-11521: el agente diario publica en los 6 idiomas", () => {
     expect(doc).toMatch(/Versiones en portugués, francés, alemán e italiano \(REQ-11521/);
     expect(doc).toContain("gzip -9c docs/blog/entradas/{hoy}.json | base64 -w0");
   });
+  it("REQ-11522: el humo de producción recorre el blog en portugués, francés, alemán e italiano", () => {
+    const smoke = readFileSync("tests/smoke/pages.json", "utf8");
+    for (const p of ["/pt/blog", "/fr/blog/europa/requisitos-para-entrar-a-europa-2026", "/de/blog", "/it/blog/europa/requisitos-para-entrar-a-europa-2026"]) expect(smoke, p).toContain(`"${p}"`);
+  });
 });
