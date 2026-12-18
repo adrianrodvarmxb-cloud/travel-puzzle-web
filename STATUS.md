@@ -2530,6 +2530,18 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11480 | Método Consulta Legal por contrato, punto por punto, con «0 puntos abiertos» | NUEVO (PO, 17-12-2026) | `/mnt/project-files/legal/consulta-legal/revision-17dic/` | — (DEFINICIÓN) | PENDIENTE |
 | REQ-10642 | Voucher de la reserva por enlace (sin sesión), «Antes de ir» y «¿No encuentras a tu guía?» con Mila | PO, tarjeta 17-12-2026 | `src/booking/lib/voucher-reserva.ts`, `src/booking/lib/reserva-extras.ts`, `src/app/reserva/[token]/voucher/route.ts`, `src/app/reserva/[token]/BookingPageView.tsx` | `src/booking/lib/reserva-extras.test.ts` | CUMPLIDO (OK visual del PO 17-12-2026, PR #1347, humo en producción verde) |
 | REQ-10604 | /reserva/{token} en los 6 idiomas (hallazgo de la revisión de REQ-300) | Decisión 26 del PO | `src/booking/lib/reserva-copy.ts`, `src/booking/reserva-lang.ts`, `src/app/reserva/[token]/page.tsx`, `CancelBooking.tsx`, `TripLinkCard.tsx`, `email-ui.tsx` | `src/booking/lib/reserva-copy.test.ts`, `reserva-extras.test.ts` | Hallazgo publicado (PR #1347); modificar y pago siguen en español |
+| REQ-1647 | eSIM de Airalo en Arma tu viaje: liga de afiliado de Travelpayouts con marker 800669 y SubID por pieza; país sin eSIM = sin tarjeta; fuera de la sección Traslados | NUEVO (PO, 18-12-2026: «prende lo mejor que se vea»; libro H-56) | `src/cart/adapters/airalo.ts`, `src/cart/adapters/index.ts`, `src/companions/registry.json`, `src/companions/lib/registry.ts` | `src/cart/adapters/airalo.test.ts` (7 en verde 18-12) | EN CURSO |
+| REQ-11545 | Go City (pase de atracciones) en el carrusel de Arma tu viaje por Travelpayouts, solo en sus 24 ciudades | NUEVO (PO, 18-12-2026) | `src/cart/adapters/travelpayouts.ts`, `src/cart/adapters/index.ts`, `src/companions/registry.json` | `src/cart/adapters/travelpayouts.test.ts` (verde 18-12) | EN CURSO |
+| REQ-11546 | GetTransfer en la sección Traslados por Travelpayouts (fuera del carrusel) | NUEVO (PO, 18-12-2026) | `src/cart/adapters/travelpayouts.ts`, `src/companions/registry.json`, `src/destinations/lib/transport-copy.ts` | `src/cart/adapters/travelpayouts.test.ts` (verde 18-12) | EN CURSO |
+| REQ-11550 | Tiqets: entradas a museos y atracciones | NUEVO (PO, 18-12-2026) | por definir (`src/cart/adapters/travelpayouts.ts`) | por escribir | PENDIENTE |
+| REQ-11551 | Klook: entradas y actividades, después de Tiqets | NUEVO (PO, 18-12-2026) | por definir (`src/cart/adapters/travelpayouts.ts`) | por escribir | PENDIENTE |
+| REQ-11552 | Welcome Pickups como respaldo de traslados | NUEVO (PO, 18-12-2026) | por definir (`src/cart/adapters/travelpayouts.ts`) | por escribir | PENDIENTE |
+| REQ-11553 | Compensair y AirHelp solo cuando el viaje lleva vuelo | NUEVO (PO, 18-12-2026) | por definir (`src/cart/adapters/travelpayouts.ts`) | por escribir | PENDIENTE |
+| REQ-11554 | Radical Storage para guardar maletas el día de llegada o salida | NUEVO (PO, 18-12-2026) | por definir (`src/cart/adapters/travelpayouts.ts`) | por escribir | PENDIENTE |
+| REQ-11555 | eSIM alterna a Airalo (Saily o Yesim) | NUEVO (PO, 18-12-2026) | por definir (`src/cart/adapters/travelpayouts.ts`) | por escribir | PENDIENTE |
+| REQ-11568 | Holafly como eSIM alterna (programa B2B por Impact) | NUEVO (PO, 18-12-2026) | por definir | por escribir | PENDIENTE |
+| REQ-11569 | Assist Card como liga de afiliado del seguro de viaje | NUEVO (PO, 18-12-2026) | por definir | por escribir | PENDIENTE |
+| REQ-11570 | Terrawind como seguro de viaje (mejor precio) | NUEVO (PO, 18-12-2026) | por definir | por escribir | PENDIENTE |
 
 ## Extime por API (TourCMS): PR 2, ola 1 (18-12-2026, Cuarzo; Adri 18-12 13:01 UTC: «todo se hace ya»)
 
