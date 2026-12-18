@@ -48,7 +48,7 @@ import { withToursText } from "@/home/lib/hero";
 import { JsonLd } from "@/components/destinations/JsonLd";
 import { homeJsonLd } from "@/seo/lib/home-jsonld";
 import { siteUrl } from "@/destinations/server";
-import { withFinalHref } from "@/tours/lib/card-sources";
+import { withFinalHref, withFinalTripPath } from "@/tours/lib/card-sources";
 import { slimDayTrip, slimHomeTour } from "@/home/lib/slim";
 import { homeCandidatesMemo, homeGeoMemo, homeStatsMemo } from "@/home/candidates-cache"; // REQ-11412
 
@@ -102,7 +102,10 @@ export default async function Home() {
   // REQ-668 (Gate 3): las tarjetas enlazan la ficha final (LocalizedLink le pone el prefijo del idioma), sin el 301 de /tours/{id}.
   const fin = withFinalHref(resolve);
   const featured = data.featured.map(fin);
-  const dayTrips = data.dayTrips.map((d) => (d.type === "tour" ? { ...d, tour: fin(d.tour) } : d));
+  // REQ-11524: los viajes y las reseñas también enlazan la ficha final (sin el 301 de /viajes ni de /tours/{id}).
+  const finTrip = withFinalTripPath(resolve);
+  const dayTrips = data.dayTrips.map((d) => (d.type === "tour" ? { ...d, tour: fin(d.tour) } : { ...d, trip: finTrip(d.trip) }));
+  const reviews = data.reviews.map((r) => (r.tour ? { ...r, tour: fin(r.tour) } : r));
   const blog = fromBlog(null, lang); // REQ-11268: «Del blog» con los 3 más recientes
   const footer = { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials };
 
@@ -123,7 +126,7 @@ export default async function Home() {
         <HowItWorks bookingsEnabled={env.BOOKINGS_ENABLED === "true"} />
         <ContinentExplorer continents={data.continents} />
         <MapSection />
-        <HomeReviews reviews={data.reviews} average={data.stats.rating} />
+        <HomeReviews reviews={reviews} average={data.stats.rating} />
         <SectionBoundary name="del-blog"><FromBlog cards={blog.cards} guide={null} lang={lang} className="mx-auto max-w-[1280px] scroll-mt-24 px-4 pt-24 md:px-8 md:pt-28" /></SectionBoundary>
         <ExpertCta whatsapp={contact.whatsapp} />
       </main>

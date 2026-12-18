@@ -65,7 +65,7 @@ export interface HomeReview {
   content: string;
   rate: number;
   addedAt: string;
-  tour: { id: string; titles: Record<string, string>; cityNames: Record<string, string> } | null;
+  tour: { id: string; titles: Record<string, string>; cityNames: Record<string, string>; href?: string /* REQ-11524 */ } | null;
 }
 
 export type HomeContinent = ContinentSummary & { names: Record<number, Record<string, string>>; images: string[] };

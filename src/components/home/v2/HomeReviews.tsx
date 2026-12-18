@@ -44,7 +44,7 @@ export function HomeReviews({ reviews, average }: { reviews: HomeReview[]; avera
               </>
             );
             return r.tour ? (
-              <Link key={r.id} href={`/tours/${r.tour.id}`} className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#121D45] p-5 transition-colors hover:border-[#008DFF]">{body}</Link>
+              <Link key={r.id} href={r.tour.href ?? `/tours/${r.tour.id}` /* REQ-11524 */} className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#121D45] p-5 transition-colors hover:border-[#008DFF]">{body}</Link>
             ) : (
               <div key={r.id} className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#121D45] p-5">{body}</div>
             );
