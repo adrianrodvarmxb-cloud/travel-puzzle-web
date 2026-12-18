@@ -65,7 +65,7 @@ jobs:
             [ -n "$f" ] || { echo "El push no trae docs/blog/entradas/*.json" > "$B/motivo"; exit 1; }
             git show "$SHA:$f" > "$B/entrada.json"
           else
-            node -e 'const s=(process.env.ENTRADA||"").trim();const t=s.startsWith("{")?s:Buffer.from(s,"base64").toString("utf8");JSON.parse(t);require("fs").writeFileSync(process.argv[1],t)' "$B/entrada.json" \
+            node -e 'const s=(process.env.ENTRADA||"").trim();const t=s.startsWith("{")?s:(b=>b[0]===0x1f&&b[1]===0x8b?require("zlib").gunzipSync(b):b)(Buffer.from(s,"base64")).toString("utf8");JSON.parse(t);require("fs").writeFileSync(process.argv[1],t)' "$B/entrada.json" \
               || { echo "La entrada no es JSON válido (ni base64 de JSON)" > "$B/motivo"; exit 1; }
           fi
 
