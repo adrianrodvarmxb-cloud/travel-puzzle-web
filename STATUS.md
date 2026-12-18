@@ -46,7 +46,7 @@ Actualizado: 16 dic 2026, 21:50 UTC (15:50 CDMX): hilo «Arreglar el sync diario
 | REQ-11574 | Estrategia de posicionamiento orgánico en México (referentes, M1–M7, gates G-MX1…G-MX4) | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — (DEFINICIÓN, sin código) | PENDIENTE |
 | REQ-11579 | Páginas por atracción con 3 o más tours (G-MX3) | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — | PENDIENTE |
 | REQ-11580 | Mantener «entradas» en español (G-MX4) | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — | CUMPLIDO (definición) |
-| REQ-11581 | Título y descripción del inicio como Mega Travel, superándolo | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — | PENDIENTE |
+| REQ-11581 | Título y descripción del inicio como Mega Travel, superándolo | NUEVO | src/seo/lib/meta.ts, src/i18n/lib/copy.ts, src/app/layout.tsx | src/seo/lib/meta.test.ts | EN CURSO (PR #1449 fusionado; falta producción) |
 | REQ-11582 | Secciones claras para sitelinks (p. ej. por región) | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — | PENDIENTE |
 | REQ-11583 | Ficha de Google Business Profile (paso de Adri) | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — | PENDIENTE |
 | REQ-11584 | Que el blog aparezca en Google | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — | EN CURSO |
