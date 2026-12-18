@@ -23,9 +23,10 @@ describe("REQ-11458: «Desde» sin «aprox.» y el 3 % donde cobra Stripe", () =
     const card = cardPrice({ free: false, label: l }, "es")!;
     expect(card.text).toBe("Desde MXN $320"); // REQ-11571: como los demás proveedores
   });
-  it("REQ-11458: Mila dice los pesos de FREETOUR como aproximados (D4) y con la comisión del banco", () => {
+  it("REQ-11458 REQ-11591: Mila dice los pesos de FREETOUR sin «unos» (no aproximados), con «Equivale a €16 EUR» y la comisión del banco", () => {
     const s = precioAgente(16, "EUR", rates, "es", { providerId: "freetour" })!;
-    expect(s).toContain("unos $320 pesos");
+    expect(s).toContain("MXN $320 por persona · Equivale a €16 EUR");
+    expect(s).not.toContain("unos");
     expect(s).toContain("comisión");
   });
   it("REQ-11458: proveedor que cobra Stripe → pesos con el 3 % (16 × 20 × 1.03 = 329.6 → 330)", () => {

@@ -2,6 +2,7 @@ import type { OctoApi } from "./api";
 import { buildCatalogPlan, type CatalogPlan, type CityKeywords } from "./lib/catalog";
 import { archiveRawItems, type ArchiveReport, type RawArchive } from "@/ingest/raw-archive";
 import { bigBusRawItems } from "./lib/raw-items";
+import { checkRun } from "@/catalog/lib/sanity";
 
 /** Dónde vive el plan del catálogo (R2 privado). La ficha lo lee para saber qué se compra directo. */
 export interface PlanStore {
@@ -68,12 +69,17 @@ export async function runBigBusCatalogSync(d: CatalogSyncDeps): Promise<CatalogS
     : null;
 
   const plan = buildCatalogPlan(res.items, d.cityRefs, d.map, d.now);
-  if (plan.cities.length === 0) {
-    const prev = await d.store.load().catch(() => null);
-    if (prev && prev.cities.length > 0) {
-      console.warn("[bigbus-octo] la API no trajo ciudades; se conserva el plan anterior");
-      return { status: "kept", reason: "La API no trajo ningún producto ligado; se conservó el plan anterior" };
-    }
+  const prev = await d.store.load().catch(() => null);
+  if (plan.cities.length === 0 && prev && prev.cities.length > 0) {
+    console.warn("[bigbus-octo] la API no trajo ciudades; se conserva el plan anterior");
+    return { status: "kept", reason: "La API no trajo ningún producto ligado; se conservó el plan anterior" };
+  }
+  // REQ-11578: misma barrera de cordura que FREETOUR (REQ-071): más de 20 % menos productos que el plan anterior → no se escribe.
+  const productos = (p: CatalogPlan) => p.cities.reduce((n, c) => n + c.products.length, 0);
+  const cordura = prev ? checkRun({ seen: productos(plan), baseline: productos(prev) }) : { ok: true as const };
+  if (!cordura.ok && plan.cities.length > 0) {
+    console.warn(`[bigbus-octo] ${cordura.detail}; se conserva el plan anterior`);
+    return { status: "kept", reason: `Barrera de cordura: ${cordura.detail}` };
   }
   await d.store.save(plan);
   return {

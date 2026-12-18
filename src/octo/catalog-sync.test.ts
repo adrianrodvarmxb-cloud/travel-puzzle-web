@@ -96,3 +96,26 @@ describe("sincronización del catálogo de Big Bus por OCTO", () => {
     warn.mockRestore();
   });
 });
+
+describe("barrera de cordura de Big Bus (sitio-catalogo-multiproveedor §9)", () => {
+  const prod = (id: string) => ({ productId: id, name: id, availabilityType: "OPENING_HOURS", currency: "USD", options: [] }) as never;
+  const prevCon = (n: number): CatalogPlan => ({
+    generatedAt: "x", cities: [{ ref: "NYC", products: Array.from({ length: n }, (_, i) => prod(`p${i}`)), from: null }], notResold: [], unmatched: [], unpriced: [],
+  });
+
+  it("REQ-11578: si la API trae más de 20 % menos productos que el plan anterior, conserva el plan anterior y no escribe", async () => {
+    const store = memStore(prevCon(10));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const r = await runBigBusCatalogSync({ api: apiWith([{ ...sampleProduct(), internalName: "New York Discover" }]), store, cityRefs: ["NYC"], map, now, runId: "r" });
+    expect(r.status).toBe("kept");
+    expect(store.saved).toEqual([]);
+    warn.mockRestore();
+  });
+
+  it("REQ-11578: una caída de 20 % o menos sí se guarda", async () => {
+    const store = memStore(prevCon(1));
+    const r = await runBigBusCatalogSync({ api: apiWith([{ ...sampleProduct(), internalName: "New York Discover" }]), store, cityRefs: ["NYC"], map, now, runId: "r" });
+    expect(r.status).toBe("ok");
+    expect(store.saved).toHaveLength(1);
+  });
+});
