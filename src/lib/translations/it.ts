@@ -254,7 +254,7 @@ export const it = {
   "pagination.pageOf": "Pagina {current} di {total}",
   "tours.searchCta": "Cerca",
   "tours.tipNote": "Alla fine dell'esperienza, lascia alla guida la mancia che ritieni giusta.",
-  // REQ-11427: llaves que solo tenían es/en (p. ej. «nav.signin» salía literal en /fr/).
+  // REQ-11427 REQ-11527: llaves que solo tenían es/en (p. ej. «nav.signin» salía literal en /fr/).
   "nav.account": "Il mio account",
   "nav.signin": "Accedi",
   "tours.conditions": "Condizioni",

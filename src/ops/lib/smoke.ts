@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { retryNote } from "./smoke-evidence";
-import { valorEncendido } from "../../traducciones/lib/modo"; // REQ-11427
+import { valorEncendido } from "../../traducciones/lib/modo"; // REQ-11427 REQ-11529
 
 /** REQ-003 — veredicto de la prueba de humo (puro). Lo usa scripts/smoke.ts antes y después de publicar. */
 export interface SmokeResult {
@@ -116,12 +116,12 @@ export function legacyFailures(legacy: SmokeConfig["legacy"], statusByPath: Reco
 
 // REQ-675: reglas `flaggedDiscover` de las banderas encendidas (entorno del runner o wrangler.jsonc).
 export function flaggedDiscoverRules(cfg: SmokeConfig, vars: Record<string, string>, env: Record<string, string | undefined>): DiscoverRule[] {
-  return Object.entries(cfg.flaggedDiscover).filter(([f]) => valorEncendido(env[f] ?? vars[f])) /* REQ-11427 */.flatMap(([, r]) => r);
+  return Object.entries(cfg.flaggedDiscover).filter(([f]) => valorEncendido(env[f] ?? vars[f])) /* REQ-11427 REQ-11529 */.flatMap(([, r]) => r);
 }
 
 // REQ-676: páginas del contrato de idioma: las fijas de la bandera + cada ficha descubierta en /{lang}/ y su versión en español.
 export function localeContractPages(cfg: SmokeConfig, vars: Record<string, string>, env: Record<string, string | undefined>, discovered: string[]): string[] {
-  const on = Object.entries(cfg.localeContract).filter(([f]) => valorEncendido(env[f] ?? vars[f])) /* REQ-11427 */;
+  const on = Object.entries(cfg.localeContract).filter(([f]) => valorEncendido(env[f] ?? vars[f])) /* REQ-11427 REQ-11529 */;
   if (!on.length) return [];
   const fichas = discovered.filter((p) => /^\/[a-z]{2}\/destinos\/[^/]+\/[^/]+\/[^/?#]+$/.test(p));
   return [...new Set([...on.flatMap(([, ps]) => ps), ...fichas, ...fichas.map((p) => p.replace(/^\/[a-z]{2}(?=\/)/, ""))])];
