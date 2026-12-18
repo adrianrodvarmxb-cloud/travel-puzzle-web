@@ -2,7 +2,7 @@
 
 Petición literal (Adri, 18-12-2026 14:17 UTC): «ahora necesito que armes strategia para pocisonar la pagina en paises potenciales revisando que no eistan complicaciones de oeracion de cualquier tipo donde podamos pocisionar la agencia aprte d mexico aprovecnado los idiomas que ya tiene la pagina».
 
-Estado: **G1 firmado** (Adri, 18-12-2026 14:31 UTC: «pues arma el plan con estas tres fases y en en los otros idiomas no ??» → las tres opciones como fases en secuencia, más una fase para francés, alemán e italiano). G2 firmado (mantener `.com.mx` y medir 90 días). G3 y G4 pendientes.
+Estado: **G1 firmado** (Adri, 18-12-2026 14:31 UTC: «pues arma el plan con estas tres fases y en en los otros idiomas no ??» → las tres opciones como fases en secuencia, más una fase para francés, alemán e italiano). G2 firmado (mantener `.com.mx` y medir 90 días). G3 firmado (esperar el dictamen de la UE). G4 pendiente.
 
 ## 1. Las fases en una línea
 
@@ -75,7 +75,7 @@ Cada fase abre cuando sus frenos (columna «Antes de abrir») están resueltos y
 
 - **G1. Países y orden.** FIRMADO 18-12-2026: las tres opciones como fases 1, 2 y 3, más la fase 4 para Europa.
 - **G2. Dominio.** FIRMADO 18-12-2026 14:36 UTC: mantener `.com.mx` y medir 90 días; se vuelve a evaluar el 18-03-2027 con las impresiones fuera de México.
-- **G3. UE (RGPD y paquetes).** A) Consulta Legal dictamina antes de cualquier campaña en la UE (recomendada). B) Promover en la UE solo tours de un día sin esperar el dictamen.
+- **G3. UE (RGPD y paquetes).** FIRMADO 18-12-2026 14:37 UTC: esperar el dictamen de Consulta Legal antes de promover en Europa; las páginas en fr/de/it siguen publicadas. Consulta en `/mnt/project-files/estrategia-internacional/consulta-legal-ue-eeuu.md`.
 - **G4. Big Bus fuera de México.** A) Fuera de campañas internacionales hasta revisar la 4.7 (recomendada). B) Incluirlo.
 
 ## 8. Comandos /goal (goal-builder)
