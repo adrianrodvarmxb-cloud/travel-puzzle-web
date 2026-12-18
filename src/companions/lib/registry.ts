@@ -10,6 +10,7 @@ import type { ProviderAdapter, SearchQuery } from "@/cart/lib/adapter";
 import type { CartItemType } from "@/cart/lib/item";
 import type { CompanionCategory } from "./carousel";
 import raw from "../registry.json";
+import { TRANSPORT_SECTION_PATH } from "@/trips/lib/public";
 
 const zEntry = z.object({
   id: z.string().regex(/^[a-z0-9_-]+$/),
@@ -22,8 +23,12 @@ const zEntry = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
   /** Qué hace la tarjeta en la sección independiente. */
-  hubAction: z.enum(["widget", "request", "deeplink"]),
+  hubAction: z.enum(["widget", "request", "deeplink", "catalog"]), // catalog = fichas reservables del sitio (REQ-11595)
   hubUrl: z.string().url().optional(),
+  /** REQ-11572: foto de la tarjeta del hub: ruta base en public (se sirven -640.webp y -1200.webp). */
+  image: z.string().regex(/^\/traslados\/[a-z-]+$/).optional(),
+  /** REQ-11572: sellos cortos que reemplazan el párrafo en la tarjeta del hub. */
+  highlights: z.array(z.string().min(1).max(32)).max(3).optional(),
 });
 export type RegistryEntry = z.infer<typeof zEntry>;
 
@@ -37,7 +42,8 @@ const GROUP_TITLES: Record<string, string> = { transporte: "Transporte", conecti
 export type HubCta =
   | { kind: "widget"; label: "Buscar traslado" }
   | { kind: "request"; label: "Pedir a Travel Puzzle"; url: string }
-  | { kind: "deeplink"; label: "Ver opciones"; url: string };
+  | { kind: "deeplink"; label: "Ver opciones"; url: string }
+  | { kind: "catalog"; label: "Ver experiencia"; url: string };
 
 export interface HubCard {
   id: string;
@@ -48,6 +54,10 @@ export interface HubCard {
   price: string | null;
   cta: HubCta;
   cities: string[];
+  /** REQ-11572 */
+  provider: string;
+  image: string | null;
+  highlights: string[];
 }
 export interface HubGroup { group: string; title: string; cards: HubCard[] }
 
@@ -61,6 +71,8 @@ export function hubModel(entries: RegistryEntry[], opts: { whatsapp: string | nu
     if (e.hubAction === "widget") cta = { kind: "widget", label: "Buscar traslado" };
     else if (e.hubAction === "request" && wa) cta = { kind: "request", label: "Pedir a Travel Puzzle", url: whatsappLink(wa, `Hola Travel Puzzle, quiero pedir ${e.product} (${e.provider}). ¿Me lo cotizan?`) };
     else if (e.hubAction === "deeplink" && e.hubUrl) cta = { kind: "deeplink", label: "Ver opciones", url: e.hubUrl };
+    // REQ-11595: se reserva en el sitio (retención → reserva → cobro), sin explicación ni cotización.
+    else if (e.hubAction === "catalog") cta = { kind: "catalog", label: "Ver experiencia", url: TRANSPORT_SECTION_PATH };
     if (!cta) continue; // sin forma real de pedirlo, no se muestra
     const g = groups.get(e.group) ?? { group: e.group, title: GROUP_TITLES[e.group] ?? e.group, cards: [] };
     g.cards.push({
@@ -68,9 +80,12 @@ export function hubModel(entries: RegistryEntry[], opts: { whatsapp: string | nu
       title: e.title,
       description: e.description,
       chargedByLabel: `Lo reservas con ${isRequest ? "Travel Puzzle" : e.provider}`,
-      price: isRequest ? "A cotizar" : null,
+      price: isRequest && cta.kind !== "catalog" ? "A cotizar" : null, // REQ-11595: el catálogo trae su precio en la ficha
       cta,
       cities: [...(opts.citiesByEntry[e.id] ?? [])].sort((a, b) => a.localeCompare(b, "es")),
+      provider: isRequest && cta.kind !== "catalog" ? "Travel Puzzle" : e.provider, // REQ-11572; catálogo muestra al operador (REQ-11595)
+      image: e.image ?? null,
+      highlights: e.highlights ?? [],
     });
     groups.set(e.group, g);
   }
