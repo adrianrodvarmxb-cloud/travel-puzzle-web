@@ -51,3 +51,19 @@ describe("REQ-10874: precio en la moneda del visitante por ruta (ola 9, decisió
     expect(r).not.toMatch(/neto|netPrice|margen|markup/i);
   });
 });
+
+describe("REQ-11566: visitantes del EEE y del Reino Unido ven pesos, como un visitante de México", () => {
+  beforeEach(() => { env.LOCAL_CURRENCY_ENABLED = "true"; });
+  afterEach(() => { delete env.LOCAL_CURRENCY_ENABLED; });
+  it("REQ-11566: Alemania y Reino Unido no reciben EUR ni GBP ni su moneda para tarjetas", async () => {
+    for (const pais of ["DE", "GB"]) {
+      const r = await (await GET(req("amount=98&currency=USD&per=person&lang=de&cobro=stripe", { "cf-ipcountry": pais }))).json();
+      expect(r.country).toBeNull();
+      expect(r.shown.currency).not.toMatch(/EUR|GBP/);
+      const m = await (await GET(req("solo=moneda", { "cf-ipcountry": pais }))).json();
+      expect(m.moneda).toBeNull();
+    }
+    const co = await (await GET(req("solo=moneda", { "cf-ipcountry": "AR" }))).json();
+    expect(co.moneda?.code).toBe("ARS");
+  });
+});
