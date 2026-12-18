@@ -10,6 +10,7 @@ import { sendEmail } from "@/notifications/resend";
 import { MILA_CORREO, MILA_REMITENTE } from "@/notifications/lib/remitente-mila";
 import { leerCorreoPuntual, prepararCorreoPuntual } from "@/proveedores/lib/correo-puntual";
 import { externos, prepararCorreoMila } from "@/notifications/lib/correo-mila"; // INC-039
+import { revisarCandadoProveedor, separarCandado } from "@/proveedores/lib/candado-proveedor"; // REQ-11457 (H-34)
 
 // REQ-11457
 async function main() {
@@ -17,6 +18,15 @@ async function main() {
   if (!/^docs\/proveedores\/correos\/[a-z0-9-]+\.md$/.test(archivo)) throw new Error("ARCHIVO debe estar en docs/proveedores/correos/");
   const correo = leerCorreoPuntual(readFileSync(archivo, "utf8"));
   if (!correo) throw new Error("El archivo no trae asunto, idioma y cuerpo");
+  // REQ-11457 (H-34, candado proveedor del PO 17-12): los 8 pasos con evidencia o no sale; la sección no se envía.
+  const { cuerpo, candado } = separarCandado(correo.cuerpo);
+  const crudo = readFileSync(archivo, "utf8");
+  const faltan = revisarCandadoProveedor(candado, {
+    llevaAcuerdo: /^acuerdo:\s*s[ií]\s*$/im.test(crudo),
+    primerCorreo: /^primer:\s*s[ií]\s*$/im.test(crudo), // primer correo de Mila a este proveedor
+  });
+  if (faltan.length) throw new Error(`No sale (candado proveedor): ${faltan.join("; ")}`);
+  correo.cuerpo = cuerpo;
   const id = `puntual-${basename(archivo, ".md")}`;
   const para = (process.env.PARA ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const r = prepararCorreoPuntual({ id, proveedorId: (process.env.PROVEEDOR ?? "").trim(), para, correo, hilo: process.env.HILO ?? null, ahora: new Date().toISOString() });

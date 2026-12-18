@@ -35,7 +35,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Pruebas del correo puntual
-        run: npx vitest run src/proveedores/lib/correo-puntual.test.ts
+        run: npx vitest run src/proveedores/lib/correo-puntual.test.ts src/proveedores/lib/candado-proveedor.test.ts
       - name: Hilo del proveedor y si ya salió
         id: hilo
         env:

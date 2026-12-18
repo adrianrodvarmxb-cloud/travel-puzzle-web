@@ -1,0 +1,25 @@
+// Puro · REQ-10677 (hallazgo 17-12, se folia el 21-12): responsable con nombre de cada área de agentes.
+// Estructura de 6 áreas firmada por el PO el 17-12; nombres del catálogo de capacidades (modo a la medida).
+// PO 17-12: «asigna responsables con nombres que pueda ver en dash y reporte de mila».
+
+export const RESPONSABLES = [
+  { area: "construccion", etiqueta: "Construcción", nombre: "Onix" },
+  { area: "control", etiqueta: "Control", nombre: "Ópalus" },
+  { area: "proveedores", etiqueta: "Proveedores", nombre: "Amatista" },
+  { area: "reservas", etiqueta: "Reservas", nombre: "Ágatha" },
+  { area: "cobros", etiqueta: "Cobros y reembolsos", nombre: "Zafira" },
+  { area: "atencion", etiqueta: "Atención", nombre: "Mila" },
+  { area: "contenido", etiqueta: "Contenido", nombre: "Rubí" },
+] as const;
+
+export type Area = (typeof RESPONSABLES)[number]["area"];
+
+// REQ-10677
+export function responsableDe(area: Area): string {
+  return RESPONSABLES.find((r) => r.area === area)!.nombre;
+}
+
+// REQ-10677: una sola línea para el cierre del resumen de Mila.
+export function lineaResponsables(): string {
+  return RESPONSABLES.map((r) => `${r.nombre} (${r.etiqueta})`).join(" · ");
+}
