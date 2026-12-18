@@ -11,6 +11,7 @@ import { createBorradoresRepo } from "./borrador-repo";
 import { modoBorradores } from "./lib/borradores"; // REQ-10762
 import { dejarBorrador } from "./borradores";
 import { leerDestinos } from "./lib/destinos-po"; // REQ-11234
+import { consultasDeD1 } from "./resumen-diario"; // REQ-10677
 import { avisarAlPO } from "./aviso-po"; // REQ-11234
 import { firmaSeguimiento } from "./lib/metodo-seguimiento"; // REQ-11251
 import { createTarifasRepo } from "./tarifa-repo";
@@ -70,7 +71,8 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   const recordatorios = createRecordatoriosRepo(db);
   // REQ-11291: tras enviar un borrador, el hilo del proveedor queda en el Message-ID real (cadena acumulada).
   const guardarHilo = (proveedorId: string, hilo: string, ahora: string) => guardarHiloProveedor(db, proveedorId, hilo, ahora);
-  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, recordatorios, guardarHilo };
+  const consultas = consultasDeD1(db); // REQ-10677: ventas y reservas del resumen diario
+  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, recordatorios, guardarHilo, consultas };
 }
 
 /** REQ-10693: la bandeja de borradores programados; exige la migración 0034 aplicada. */
