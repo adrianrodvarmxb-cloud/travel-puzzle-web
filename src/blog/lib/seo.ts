@@ -17,7 +17,7 @@ import { blogLabels, blogLangs, postLangs, type BlogLang } from "./i18n";
 const base = (u: string) => u.replace(/\/+$/, "");
 
 export function postMeta(p: Post) {
-  return { title: p.title, description: p.summary.slice(0, 155), canonical: postPath(p), noindex: p.draft };
+  return { title: p.seoTitle ?? p.title /* REQ-11608 */, description: p.summary.slice(0, 155), canonical: postPath(p), noindex: p.draft };
 }
 
 // REQ-274
