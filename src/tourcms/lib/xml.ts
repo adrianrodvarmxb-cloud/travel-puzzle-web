@@ -23,6 +23,8 @@ export interface StartCustomer {
   surname: string;
   email?: string;
   title?: string;
+  /** Celular del titular (required_fields de Show Tour: tel_mobile, leadpax). */
+  telMobile?: string;
 }
 
 export interface StartComponent {
@@ -50,7 +52,7 @@ export function startBookingXml(input: StartBookingInput): string {
     .map((c) => `<component>${tag("component_key", c.componentKey)}${tag("pickup_key", c.pickupKey)}${tag("pickup_note", c.pickupNote)}${tag("note", c.note)}</component>`)
     .join("");
   const customers = input.customers
-    .map((c) => `<customer>${tag("title", c.title)}${tag("firstname", c.firstname)}${tag("surname", c.surname)}${tag("email", c.email)}</customer>`)
+    .map((c) => `<customer>${tag("title", c.title)}${tag("firstname", c.firstname)}${tag("surname", c.surname)}${tag("email", c.email)}${tag("tel_mobile", c.telMobile)}</customer>`)
     .join("");
   return `<?xml version="1.0"?><booking>${tag("total_customers", input.totalCustomers)}${tag("agent_ref", input.agentRef)}<components>${components}</components>${customers ? `<customers>${customers}</customers>` : ""}</booking>`;
 }

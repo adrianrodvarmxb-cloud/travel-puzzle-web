@@ -95,7 +95,7 @@ const jetbrainsMono = localFont({
 // Vista previa al compartir (WhatsApp, Facebook, LinkedIn, X) e íconos: ver src/seo/lib/meta.ts
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "https://travelpuzzle.com.mx"),
-  title: { default: SITE_META.title, template: TITLE_TEMPLATE /* REQ-11273: «Sección | Travel Puzzle» (LEGACY_TITLE_TEMPLATE = «·») */ },
+  title: { default: SITE_META.searchTitle /* REQ-11547 */, template: TITLE_TEMPLATE /* REQ-11273: «Sección | Travel Puzzle» (LEGACY_TITLE_TEMPLATE = «·») */ },
   description: SITE_META.description,
   applicationName: SITE_META.name,
   openGraph: {
