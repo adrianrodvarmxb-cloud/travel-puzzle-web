@@ -7,9 +7,9 @@
  * pública; el título sin la plataforma (REQ-1246); el precio es el público «desde» de la fila (nunca neto ni margen) y,
  * sin tipo de cambio o en una moneda sin conversión, sale tal cual en su moneda, nunca inventado.
  */
+import { scrubTitle } from "@/tours/lib/titulo-free-tour";
 import { tourPath } from "@/destinations/lib/routes";
 import { cobraElProveedor, tourPriceLabel } from "@/tours/lib/price-label";
-import { scrubName } from "@/tours/lib/provider-text";
 import type { FxRates } from "@/trips/lib/money";
 import type { OtherCard } from "./cross-sell-view";
 import type { FichaLang } from "./model";
@@ -42,7 +42,7 @@ const copy = (lang: FichaLang) => COPY[lang] ?? COPY.en;
 
 const num = (v: unknown): number => { const n = typeof v === "string" ? Number(v) : v; return typeof n === "number" && Number.isFinite(n) ? n : 0; };
 const pickTitle = (rows: OtherTourRow["translations"], lang: string): string =>
-  scrubName(rows.find((r) => r.language === lang && r.title)?.title ?? rows.find((r) => r.language === "es" && r.title)?.title ?? rows.find((r) => r.language === "en" && r.title)?.title ?? rows.find((r) => r.title)?.title).trim();
+  scrubTitle(rows.find((r) => r.language === lang && r.title)?.title ?? rows.find((r) => r.language === "es" && r.title)?.title ?? rows.find((r) => r.language === "en" && r.title)?.title ?? rows.find((r) => r.title)?.title).trim();
 
 /** Precio público de la tarjeta: «Desde USD $45» con el formato de la ficha; sin conversión, «Desde ARS 1500». */
 // REQ-10862

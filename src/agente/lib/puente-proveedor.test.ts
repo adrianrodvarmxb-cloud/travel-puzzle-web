@@ -47,3 +47,18 @@ describe("REQ-3432 REQ-10864: chat puente con el proveedor (sitio)", () => {
     expect(PUENTE_PROVEEDOR_ON).toBe(false);
   });
 });
+
+import { correoPuente } from "./puente-proveedor";
+describe("REQ-10864: G3 · correo al proveedor sin WhatsApp", () => {
+  it("REQ-10864: asunto con folio, nombre del viajero y su mensaje sin teléfonos (es/en)", () => {
+    const es = correoPuente({ folio: "TP-ABC", nombre: "Ana", texto: "Llego tarde, mi cel +52 55 1234 5678", lang: "es" });
+    expect(es.subject).toBe("Travel Puzzle · Mensaje de su viajero, reserva TP-ABC");
+    expect(es.text).toContain("Ana");
+    expect(es.text).toContain("Llego tarde");
+    expect(es.text).not.toMatch(/1234\s?5678/);
+    expect(es.text).toMatch(/responda a este correo/i);
+    const en = correoPuente({ folio: "TP-ABC", nombre: "Ana", texto: "Running late", lang: "en" });
+    expect(en.subject).toBe("Travel Puzzle · Message from your traveler, booking TP-ABC");
+    expect(en.text).toMatch(/reply to this email/i);
+  });
+});
