@@ -7,6 +7,8 @@ import { basicAuth, tokenDeLogin } from "./lib/flujo";
 
 // shortcut: solo desarrollo; producción (api.travelzee.com) entra con acuerdo firmado y su OK.
 export const TRAVELZEE_DEV_BASE = "https://apidev.travelzee.com";
+// Producción: solo para comprobar el login del portal de agentes (que corre sobre esta API) y leer el catálogo; nunca canasta ni checkout.
+export const TRAVELZEE_PROD_BASE = "https://api.travelzee.com";
 export const TRAVELZEE_TIMEOUT_MS = 30_000;
 
 export class TravelzeeError extends Error {
@@ -21,17 +23,18 @@ interface Deps {
   password: string;
   fetch: typeof fetch;
   idioma?: "en" | "es" | "pt";
+  base?: string;
 }
 
 // REQ-11562
-export function createTravelzeeApi({ usuario, password, fetch: fetchImpl, idioma = "es" }: Deps) {
+export function createTravelzeeApi({ usuario, password, fetch: fetchImpl, idioma = "es", base = TRAVELZEE_DEV_BASE }: Deps) {
   if (!usuario || !password) throw new Error("Faltan EUROWELCOME_USER o EUROWELCOME_PASSWORD");
   let token: string | null = null;
 
   async function raw(method: string, path: string, auth: string, body?: unknown): Promise<unknown> {
     let res: Response;
     try {
-      res = await fetchImpl(`${TRAVELZEE_DEV_BASE}${path}`, {
+      res = await fetchImpl(`${base}${path}`, {
         method,
         headers: { Authorization: auth, "Accept-Language": idioma, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
         body: body === undefined ? undefined : JSON.stringify(body),
