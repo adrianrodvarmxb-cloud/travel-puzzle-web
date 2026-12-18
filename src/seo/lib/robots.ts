@@ -43,7 +43,8 @@ export function robotsTxt({ sitemapUrl }: { sitemapUrl?: string }): string {
 // REQ-103: llms.txt con La Primera Pieza y los destinos (formato llmstxt.org).
 // REQ-973: «## Blog» con las entradas publicadas más recientes (solo si hay).
 // REQ-11282: «## English» con las páginas en inglés que el sitio ya indexa (solo si hay).
-export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english = [] }: { siteUrl: string; destinations: { name: string; url: string }[]; pages?: { name: string; url: string }[]; blog?: { name: string; url: string }[]; english?: { name: string; url: string }[] }): string {
+// REQ-11611: «## Sobre Travel Puzzle» con las preguntas de marca de /nosotros (qué es, que no es un juego, registro, contacto).
+export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english = [], marca = [] }: { siteUrl: string; destinations: { name: string; url: string }[]; pages?: { name: string; url: string }[]; blog?: { name: string; url: string }[]; english?: { name: string; url: string }[]; marca?: { q: string; a: string }[] }): string {
   const site = siteUrl.replace(/\/+$/, "");
   return [
     "# Travel Puzzle",
@@ -51,6 +52,7 @@ export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english 
     // REQ-11218: con costo primero (hallazgo de la revisión SEO del 17-12-2026, frente #1122).
     "> Agencia de viajes en línea: tours, traslados y free tours con guías locales, y un asesor en español por WhatsApp.",
     "",
+    ...(marca.length ? ["## Sobre Travel Puzzle", "", ...marca.map((m) => `- ${m.q} ${m.a}`), ""] : []),
     "## Secciones",
     "",
     `- [Destinos](${site}${ROUTES.destinos}): países y ciudades con sus tours, traslados y free tours.`,
