@@ -1,6 +1,7 @@
 // I/O · arma las dependencias reales (D1, Resend y cPanel) desde el entorno. Solo lo usan las rutas.
 import { MILA_CORREO, MILA_REMITENTE } from "../notifications/lib/remitente-mila"; // REQ-11284
 import { getPrisma } from "@/lib/prisma";
+import type { OpcionPO } from "./lib/decision-po"; // REQ-11593
 import { sendEmail } from "@/notifications/resend";
 import { enviarComoMila } from "@/notifications/mila-envio"; // INC-039
 import { createProveedoresRepo, dbDePrisma, guardarHiloProveedor } from "./repository";
@@ -41,9 +42,9 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   const subir = (ruta: string, contenido: Uint8Array, tipo: string) =>
     subirDocumento({ host: env.CPANEL_HOST ?? "", user: env.CPANEL_USER ?? "", token: env.CPANEL_TOKEN ?? "", fetch }, ruta, contenido, tipo);
   // REQ-1568, REQ-1663: el sitio no tiene WhatsApp; le pide a Mila (zoefel-mila) que mande el aviso desde el número de Travel Puzzle.
-  const avisar = async (numero: string, texto: string) => {
+  const avisar = async (numero: string, texto: string, opciones?: OpcionPO[]) => {
     const res = await fetch(env.MILA_AVISOS_URL ?? "", { method: "POST", headers: { authorization: `Bearer ${env.MILA_AVISOS_SECRET ?? ""}`, "content-type": "application/json" },
-      body: JSON.stringify({ negocio: "travel-puzzle", numero, texto, plantilla: "resumen_proveedores" }) });
+      body: JSON.stringify({ negocio: "travel-puzzle", numero, texto, plantilla: "resumen_proveedores", ...(opciones?.length ? { opciones } : {}) /* REQ-11593 */ }) });
     if (!res.ok) throw new Error(`avisos ${res.status}`);
   };
   const { todos: destinos, po: numerosPO } = leerDestinos(env.RESUMEN_DESTINOS); // REQ-11234
@@ -52,9 +53,9 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   const avisoCorreo = (env.PROVEEDORES_AVISO_EMAIL ?? "adrianrodvar@travelpuzzle.com.mx").split(",").map((x) => x.trim()).filter((x) => x.includes("@"));
   // REQ-11234 (PO, 11-12-2026): cada aviso al PO va por WhatsApp a todos sus números (antes de «|» en RESUMEN_DESTINOS; o
   // TARIFAS_AVISO_A) y además por correo a adrianrodvar@ con copia a Claudia. Antes el correo era solo respaldo.
-  const avisarPO = async (asunto: string, texto: string) => {
+  const avisarPO = async (asunto: string, texto: string, opciones?: OpcionPO[]) => {
     await avisarAlPO(asunto, texto, { numeros: env.TARIFAS_AVISO_A ? [env.TARIFAS_AVISO_A] : numerosPO, whatsapp: env.MILA_AVISOS_URL ? avisar : undefined, log: console.log,
-      correo: async (a, t) => { await enviar({ from: REMITENTE, to: [avisoCorreo[0] ?? COPIAS[1]], cc: COPIAS.filter((c) => c !== (avisoCorreo[0] ?? COPIAS[1])), subject: a, text: t }); } });
+      correo: async (a, t) => { await enviar({ from: REMITENTE, to: [avisoCorreo[0] ?? COPIAS[1]], cc: COPIAS.filter((c) => c !== (avisoCorreo[0] ?? COPIAS[1])), subject: a, text: t }); } }, opciones); // REQ-11593
   };
   const borradores = createBorradoresRepo(db);
   const borrador = borradoresEncendido(env)
