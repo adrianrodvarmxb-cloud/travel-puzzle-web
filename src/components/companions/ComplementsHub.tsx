@@ -34,7 +34,7 @@ export function ComplementsHub({ groups, transferWidgetSrc }: { groups: HubGroup
                                     ) : null}
                                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent" aria-hidden="true" />
                                     <span className="absolute left-3 top-3 rounded-full bg-slate-950/70 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{c.provider}</span>
-                                    {c.price ? <span className="absolute right-3 top-3 rounded-full bg-sky-500 px-3 py-1 text-xs font-semibold text-white">{c.price}</span> : null}
+                                    {c.price ? <span className="absolute right-3 top-3 rounded-full bg-tp-cta px-3 py-1 text-xs font-semibold text-white">{c.price}</span> : null}
                                     <p className="absolute inset-x-3 bottom-3 text-lg font-bold leading-snug text-white">{c.title}</p>
                                 </div>
                                 <div className="flex flex-1 flex-col p-4">
@@ -62,7 +62,7 @@ export function ComplementsHub({ groups, transferWidgetSrc }: { groups: HubGroup
                                             <button
                                                 type="button"
                                                 onClick={() => setPanel(c.chargedByLabel)}
-                                                className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-sky-500 px-4 text-sm font-semibold text-white hover:bg-sky-400"
+                                                className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-tp-cta px-4 text-sm font-semibold text-white hover:bg-tp-cta-hover"
                                             >
                                                 {c.cta.label}
                                             </button>
@@ -71,7 +71,7 @@ export function ComplementsHub({ groups, transferWidgetSrc }: { groups: HubGroup
                                                 href={c.cta.url}
                                                 {...(c.cta.kind === 'catalog' ? {} : { target: '_blank' })} /* REQ-11595: catálogo = página del sitio */
                                                 rel={c.cta.kind === 'deeplink' ? 'sponsored noopener noreferrer' : c.cta.kind === 'catalog' ? undefined : 'noopener noreferrer'}
-                                                className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-sky-500 px-4 text-sm font-semibold text-white hover:bg-sky-400"
+                                                className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-tp-cta px-4 text-sm font-semibold text-white hover:bg-tp-cta-hover"
                                             >
                                                 {c.cta.label}
                                             </a>

@@ -26,3 +26,17 @@ export function fromBlog(destino: Destino | null, lang: string, limit = 3): From
     return EMPTY;
   }
 }
+
+// REQ-11609: «Del blog» de una región: lo más reciente de sus pilares (con imagen, como el resto de las tarjetas).
+export function fromBlogPilares(pilares: readonly string[], lang: string, limit = 3): FromBlogModel {
+  try {
+    const s = blogState();
+    if (!s.flags.enabled) return EMPTY;
+    const posts = postsIn(s.visible.filter((p) => !p.draft && pilares.includes(p.pillar)), lang);
+    const cards = relatedPosts(posts, CALENDARIO, null, limit).map((p) => cardModel(p, lang));
+    return { cards, guide: null };
+  } catch (e) {
+    console.error("fromBlogPilares", e);
+    return EMPTY;
+  }
+}

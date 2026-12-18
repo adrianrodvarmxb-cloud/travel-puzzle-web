@@ -30,6 +30,8 @@ import { CookiesBanner } from "@/components/legal/CookiesBanner";
 import { Analitica } from "@/components/analitica/Analitica";
 import { isCookiesPolicyEnabled } from "@/legal/lib/cookies";
 import { SectionBoundary } from "@/components/common/SectionBoundary";
+import { marcaOrgFields } from "@/about/lib/marca"; // REQ-11611
+import { cartFlags } from "@/cart/lib/flags"; // REQ-11609
 
 // REQ-1560: fuentes auto-hospedadas (antes @import de Google Fonts que bloqueaba el render).
 // REQ-1616 (INC-012): los archivos viven en src/app/fonts (OFL, de Fontsource) para que el build
@@ -134,12 +136,12 @@ export default async function RootLayout({
       >
         {/* REQ-11031: Organization con @id compartido en todas las páginas */}
         {/* REQ-11270: una sola vez por página, con founder, contactPoint y los nodos Person a los que apuntan los autores */}
-        <JsonLd data={siteEntityGraph(siteOrganizationLd(process.env.SITE_URL || "https://travelpuzzle.com.mx", contactFromEnv(env).socials, { whatsapp: contactFromEnv(env).whatsapp, email: env.EMAIL_REPLY_TO }), process.env.SITE_URL || "https://travelpuzzle.com.mx")} />
+        <JsonLd data={siteEntityGraph({ ...siteOrganizationLd(process.env.SITE_URL || "https://travelpuzzle.com.mx", contactFromEnv(env).socials, { whatsapp: contactFromEnv(env).whatsapp, email: env.EMAIL_REPLY_TO }), ...marcaOrgFields() /* REQ-11611 */ }, process.env.SITE_URL || "https://travelpuzzle.com.mx")} />
         {/* REQ-221: errores del navegador a los logs del Worker (client-error) */}
         <ClientErrorListener />
         <SessionProvider>
           <AppProviders language={route?.lang} locked={route?.locked ?? false} dictionary={route?.locked && route.lang !== "es" ? translations[route.lang] : undefined}>
-            <FeatureFlagsProvider flags={{ transfers: isTransfersVisible(process.env.TRANSFERS_ENABLED), ownTrips: visibilityFromEnv(process.env as Record<string, string | undefined>).own, primeraPieza: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED), dayTrips: isHomeCarouselsEnabled(process.env.CARRUSELES_HOME_ENABLED), pages, year: new Date().getFullYear(), guideLinks: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED) ? footerGuideLinksByLang() : undefined }}>
+            <FeatureFlagsProvider flags={{ transfers: isTransfersVisible(process.env.TRANSFERS_ENABLED), ownTrips: visibilityFromEnv(process.env as Record<string, string | undefined>).own, primeraPieza: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED), dayTrips: isHomeCarouselsEnabled(process.env.CARRUSELES_HOME_ENABLED), pages, year: new Date().getFullYear(), guideLinks: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED) ? footerGuideLinksByLang() : undefined, armaTuViaje: cartFlags(env).enabled /* REQ-11609 */ }}>
               {children}
             </FeatureFlagsProvider>
             {drive.enabled && <AffiliateDrive config={drive} />}

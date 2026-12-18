@@ -19,8 +19,15 @@ describe("REQ-11211: precio para Mila igual al del sitio y al de Stripe", () => 
     const eur = (chargeAmount(25, "EUR", rates, 3)?.centavos ?? 0) / 100;
     expect(precioAgente(25, "EUR", rates, "es", { providerId: "extime" })).toBe(`MXN $${eur} por persona · Equivale a €25 EUR`);
   });
-  it("REQ-11239: FREETOUR cobra en EUR en su checkout → euros primero, pesos aprox. y comisión del banco, dicho como referente (D4)", () => {
-    expect(precioAgente(25, "EUR", rates, "es", { providerId: "freetour" })).toBe("€25 por persona (unos $513 pesos; se cobra en euros y tu banco puede cobrar comisión)");
+  it("REQ-11239 REQ-11591: FREETOUR cobra en EUR en su checkout → pesos sin «unos», «Equivale a €» y comisión del banco (D4)", () => {
+    expect(precioAgente(25, "EUR", rates, "es", { providerId: "freetour" })).toBe("MXN $513 por persona · Equivale a €25 EUR (se cobra en euros y tu banco puede cobrar comisión)");
+  });
+  it("REQ-11591: Mila nunca dice un precio aproximado de FREETOUR (sin «unos», «about», «aprox.», «~», «≈»)", () => {
+    const es = precioAgente(16, "EUR", rates, "es", { providerId: "freetour" }) ?? "";
+    const en = precioAgente(16, "EUR", rates, "en", { providerId: "freetour" }) ?? "";
+    expect(en).toBe("MXN $328 per person · Equivalent to €16 EUR (charged in euros and your bank may add a fee)");
+    for (const x of [es, en]) expect(x).not.toMatch(/\bunos\b|\babout\b|aprox|approx|~|≈/i);
+    expect(precioAgente(16, "EUR", null, "es", { providerId: "freetour" })).toBe("€16 por persona (se cobra en euros y tu banco puede cobrar comisión)");
   });
   it("REQ-11211: MXN igual; sin tipo de cambio, la moneda original; 0 → null", () => {
     expect(precioAgente(1431, "MXN", rates, "es")).toBe("MXN $1,431 por persona");
@@ -32,7 +39,7 @@ describe("REQ-11211: precio para Mila igual al del sitio y al de Stripe", () => 
   });
   it("REQ-11211: el índice de tours pasa el proveedor (Tangol final, FREETOUR en EUR)", () => {
     expect(aTourAgente(fila("tangol", 98, "USD"), "es", { rates })?.price).toBe("MXN $1,817 por persona · Equivale a $98 USD");
-    expect(aTourAgente(fila("freetour", 25, "EUR"), "es", { freetour: true, rates })?.price).toBe("€25 por persona (unos $513 pesos; se cobra en euros y tu banco puede cobrar comisión)");
+    expect(aTourAgente(fila("freetour", 25, "EUR"), "es", { freetour: true, rates })?.price).toBe("MXN $513 por persona · Equivale a €25 EUR (se cobra en euros y tu banco puede cobrar comisión)");
   });
 });
 

@@ -1,3 +1,5 @@
+import { baseLocal } from "@/ops/lib/base-local";
+
 /**
  * Hosts de la API de Freetour y configuración por ambiente.
  *
@@ -42,6 +44,7 @@ export function resolveFreetourConfig(env: EnvLike): FreetourConfig {
   if (!password) throw new Error("Falta FREETOUR_PASSWORD");
   const environment: FreetourEnvironment = env.FREETOUR_ENV === "production" ? "production" : "stage";
   const apiVersion = resolveApiVersion(env.FREETOUR_API_VERSION);
-  const baseUrl = FREETOUR_HOSTS[environment].replace(/\/v\.2\.\d+$/, `/v.${apiVersion}`);
+  // REQ-11532: FREETOUR_API_BASE solo para el simulador local del staging de la prueba de carga.
+  const baseUrl = baseLocal(env.FREETOUR_API_BASE, FREETOUR_HOSTS[environment].replace(/\/v\.2\.\d+$/, `/v.${apiVersion}`));
   return { environment, apiVersion, baseUrl, email, password };
 }

@@ -66,3 +66,15 @@ describe("REQ-11458: «Tu viaje por día» con pesos finales y la moneda del pro
     expect(itineraryView(raw("extime-travel", "EUR", 168), "es", null).days[0].items[0]).toMatchObject({ price: "EUR €168" });
   });
 });
+
+describe("REQ-11650: visas por país en «Tu viaje por día»", () => {
+  it("REQ-11650: junta los países de las piezas (Schengen sale una sola vez) con su fuente", () => {
+    const v = itineraryView(body([line({ country: "FR" }), line({ ref: "x-2", date: "2027-01-17", country: "IT" })]), "es");
+    expect(v.visa?.length).toBeGreaterThan(0);
+    expect(v.visa?.join(" ")).toMatch(/Francia y Italia|Francia/);
+    expect(v.visa?.join(" ")).toMatch(/embajada|Fuente/i);
+  });
+  it("REQ-11650: piezas viejas sin país = sin sección de visas (no inventa)", () => {
+    expect(itineraryView(body([line({})]), "es").visa ?? []).toEqual([]);
+  });
+});
