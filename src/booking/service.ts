@@ -70,7 +70,12 @@ export async function placeBooking(input: BookingRequest, { gateway, getEvent, e
   if (overlap) throw new BookingRejected("already_booked", "Ya tienes una reserva para este horario. Revisa tu correo.");
 
   // REQ-076: el precio y la disponibilidad salen del GET /events/{id} en vivo (Freetour), nunca de la caché ni del navegador.
-  const event = await getEvent(req.eventId).catch(() => null);
+  // REQ-11648: una caída de FREETOUR no es «sin lugares»: se pide reintentar, no elegir otro horario.
+  const event = await getEvent(req.eventId).catch((e: unknown) => {
+    if ((e as { status?: number })?.status === 404) return null; // el horario ya no existe
+    console.error("[reservas] no se pudo leer el horario:", (e as Error)?.message);
+    throw new BookingRejected("provider_error", "No pudimos consultar este horario. Inténtalo de nuevo en unos minutos.");
+  });
   if (!event) throw new BookingRejected("no_availability", "Este horario ya no está disponible. Elige otro.");
   const check = checkEvent(event, { adults: req.adults, children: req.children, hasPhone: !!phone });
   if (!check.ok) {

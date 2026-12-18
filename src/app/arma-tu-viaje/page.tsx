@@ -41,6 +41,8 @@ import { ExperienceCard } from '@/components/tours/ExperienceCard';
 import { getRouteLanguage } from '@/i18n/server';
 import { cartCopy, cartLang, localizeCards } from '@/cart/lib/copy'; // REQ-11428
 import { carritoMilaOn, enlaceMila } from '@/cart/lib/mila'; // REQ-11431
+import { PASO_CONFIRMA_ON, teArmamos } from '@/cart/lib/te-armamos'; // REQ-11649
+import { TeArmamosTuViaje } from '@/components/cart/TeArmamosTuViaje';
 import { isPreviewHost } from '@/ficha/lib/flags';
 
 export const dynamic = 'force-dynamic';
@@ -223,6 +225,9 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 {porDia.empty ? t.seeExperiences : t.addMore} {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
                             </Link>
                         </>
+                    )}
+                    {cartAddOn(env, host) && ( // REQ-11649: solo con «Agregar a mi viaje» encendido
+                        <TeArmamosTuViaje view={teArmamos(lang, { mila: carritoMilaOn(env, isPreviewHost(host)), confirma: PASO_CONFIRMA_ON })} />
                     )}
                     {suggestions.length > 0 && (
                         <SectionBoundary name="carrusel-arma-tu-viaje-vacio">

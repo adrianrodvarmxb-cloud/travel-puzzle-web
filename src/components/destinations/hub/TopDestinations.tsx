@@ -6,13 +6,15 @@ import { formatCount } from '@/home/lib/format';
 import { CardImage } from '@/components/ui/CardImage'; // REQ-11013
 
 /** REQ-3475 (gate B): las 8 ciudades del inicio, en mosaico con foto; la primera grande. */
-export function TopDestinations({ lang, cities }: { lang: string; cities: HubCity[] }) {
+// REQ-11609: `title`, `sub` e `id` opcionales para reusar el mosaico en las regiones (por defecto, igual que /destinos).
+export function TopDestinations({ lang, cities, title, sub, id = 'mas-buscados' }: { lang: string; cities: HubCity[]; title?: string; sub?: string; id?: string }) {
     const c = destinosHubCopy(lang);
     if (!cities.length) return null;
+    const subtitle = sub ?? (title ? null : c.topSub);
     return (
-        <section aria-labelledby="mas-buscados" className="mt-12">
-            <h2 id="mas-buscados" className="font-display text-2xl font-bold text-white md:text-3xl">{c.topTitle}</h2>
-            <p className="mt-1 text-sm text-[#A9B6D6]">{c.topSub}</p>
+        <section aria-labelledby={id} className="mt-12">
+            <h2 id={id} className="font-display text-2xl font-bold text-white md:text-3xl">{title ?? c.topTitle}</h2>
+            {subtitle && <p className="mt-1 text-sm text-[#A9B6D6]">{subtitle}</p>}
             <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 md:grid-rows-[220px_220px] md:gap-4">
                 {cities.map((d, k) => {
                     const big = k === 0;

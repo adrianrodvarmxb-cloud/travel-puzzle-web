@@ -15,6 +15,8 @@ export interface FeatureFlags {
   year?: number;
   /** REQ-3335: enlaces de la columna «Guías» del pie por idioma, armados en el servidor. */
   guideLinks?: Record<string, { href: string; label: string }[]>;
+  /** REQ-11609: «Arma tu viaje» en el menú solo con su bandera encendida. */
+  armaTuViaje?: boolean;
 }
 const Ctx = createContext<FeatureFlags>({ transfers: false, ownTrips: false, primeraPieza: false });
 

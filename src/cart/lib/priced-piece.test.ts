@@ -31,7 +31,7 @@ describe("REQ-11163: la ficha manda qué agrega, nunca el precio", () => {
 
 describe("REQ-11163: el precio lo pone el servidor desde la ficha", () => {
   it("REQ-11163: por persona multiplica adultos y menores (sin regla de menores, como adulto)", () => {
-    expect(pricedPieceFrom(f, cobra, { ref: "ejemplo-1", adults: 2, children: 1 }, "ejemplo")).toEqual({ provider: "ejemplo", title: "Tour de ejemplo", quote: false, amount: 294, currency: "USD" });
+    expect(pricedPieceFrom(f, cobra, { ref: "ejemplo-1", adults: 2, children: 1 }, "ejemplo")).toEqual({ provider: "ejemplo", title: "Tour de ejemplo", quote: false, amount: 294, currency: "USD", country: "AR" }); // REQ-11650: + país
   });
   it("REQ-11163: por grupo o total es el monto de la ficha", () => {
     const g = { ...f, price: { amount: 500, currency: "MXN", per: "group" as const } };
@@ -61,5 +61,11 @@ describe("REQ-11163: cookie del dueño", () => {
     expect(parseCartCookie("x.y")).toBeNull();
     expect(parseCartCookie(null)).toBeNull();
     expect(parseCartCookie(`${id}.${secret}!`)).toBeNull();
+  });
+});
+
+describe("REQ-11650: la pieza lleva el país de la ficha", () => {
+  it("REQ-11650: con país en la ficha, la pieza lo trae en mayúsculas", () => {
+    expect(pricedPieceFrom({ ...f, country: { code: "fr", name: "Francia" } }, cobra, { ref: "ejemplo-1", adults: 1, children: 0 }, "ejemplo")?.country).toBe("FR");
   });
 });
