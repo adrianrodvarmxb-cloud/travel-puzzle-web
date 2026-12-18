@@ -86,3 +86,31 @@ describe("REQ-11298: KV sin doble JSON (memoria de /tours?search)", () => {
     expect(await createTieredL2({ local, global, onError: () => {} } as never).get("catalog?language=es")).toBeNull();
   });
 });
+
+// REQ-10987 (17-12-2026, deploy 50145104415: «D1 DB is overloaded»; candado aprobado por el PO el 18-12): un candado
+// global en KV para las llaves pesadas, para que solo UN isolate en el mundo rearme de D1 el índice del catálogo o el
+// árbol de destinos a la vez; los demás sirven la copia que hay o esperan la nueva.
+describe("REQ-10987: candado global en KV para las llaves pesadas", () => {
+  it("REQ-10987: el primero que pide el candado de «catalog» lo obtiene; el segundo no", async () => {
+    const global = kv();
+    const l2 = createTieredL2({ local: mem(), global });
+    expect(await l2.lease!("catalog?language=es&v=7", 60)).toBe(true);
+    expect(await l2.lease!("catalog?language=es&v=7", 60)).toBe(false);
+    expect(await l2.lease!("catalog?language=en&v=7", 60)).toBe(true); // otra llave, otro candado
+    expect(global.ttls.every((t) => t >= 60)).toBe(true);
+  });
+  it("REQ-10987: «destinos» también lleva candado; una familia ligera no (siempre puede cargar)", async () => {
+    const l2 = createTieredL2({ local: mem(), global: kv() });
+    expect(await l2.lease!("destinos?own=true&v=11", 60)).toBe(true);
+    expect(await l2.lease!("destinos?own=true&v=11", 60)).toBe(false);
+    expect(await l2.lease!("home?lang=es", 60)).toBe(true);
+    expect(await l2.lease!("home?lang=es", 60)).toBe(true);
+  });
+  it("REQ-10987: si KV falla o no hay KV, el candado no bloquea (la página sigue)", async () => {
+    const broken: KvLike = { get: async () => { throw new Error("kv caída"); }, put: async () => { throw new Error("kv caída"); } };
+    const onError = vi.fn();
+    expect(await createTieredL2({ local: mem(), global: broken, onError }).lease!("catalog?language=es", 60)).toBe(true);
+    expect(onError).toHaveBeenCalled();
+    expect(await createTieredL2({ local: mem(), global: null }).lease!("catalog?language=es", 60)).toBe(true);
+  });
+});
