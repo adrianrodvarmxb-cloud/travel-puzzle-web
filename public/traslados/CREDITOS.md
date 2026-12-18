@@ -1,0 +1,7 @@
+# Fotos de la sección Transporte (/traslados), REQ-11572
+
+Licencia Unsplash (https://unsplash.com/license), recortadas a 16:9 en 640 y 1200 px.
+
+- aeropuerto: https://unsplash.com/photos/JyzeMA7e0R8
+- ciudad: https://unsplash.com/photos/-wF6ahbRrU0
+- bus: https://unsplash.com/photos/S6yB-etW8i0 (Big Bus, Hong Kong)

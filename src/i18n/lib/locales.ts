@@ -11,6 +11,13 @@ export function isLocale(v: unknown): v is SupportedLanguage {
   return typeof v === "string" && (LOCALES as readonly string[]).includes(v);
 }
 
+/** Idioma de la compra para todo mensaje al cliente (correo, voucher, Mila), como Viator/GetYourGuide/Civitatis. */
+// REQ-11537
+export function idiomaCompra(v: string | null | undefined): SupportedLanguage {
+  const c = (v ?? "").trim().toLowerCase().slice(0, 2);
+  return isLocale(c) ? c : DEFAULT_LOCALE;
+}
+
 const OG: Record<SupportedLanguage, string> = { es: "es_MX", en: "en_US", pt: "pt_BR", fr: "fr_FR", it: "it_IT", de: "de_DE" };
 // REQ-664
 export const ogLocale = (lang: SupportedLanguage): string => OG[lang];
