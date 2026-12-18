@@ -15,6 +15,7 @@
  * - REQ-823: nunca shippingDetails (no hay envío) ni hasMerchantReturnPolicy (es una política de devolución de
  *   mercancía; la cancelación de un tour no cabe fielmente en returnPolicyCategory/merchantReturnDays/returnMethod).
  */
+import { scrubTitle } from "@/tours/lib/titulo-free-tour";
 import { cardProvider } from "@/tours/lib/experience-card";
 import { guideLanguageName } from "@/tours/lib/filters-copy";
 import { indexableEnrichment } from "./enrichment";
@@ -80,7 +81,7 @@ function sinMarca(i: FichaInput): FichaInput {
   const mp = i.meetingPoint ? { ...i.meetingPoint, name: scrubName(i.meetingPoint.name), address: scrubName(i.meetingPoint.address) || null } : i.meetingPoint;
   return {
     ...i,
-    name: scrubName(i.name),
+    name: scrubTitle(i.name), // REQ-11573
     description: scrubDescription(i.description),
     tipo: scrubName(i.tipo) || null,
     etiquetas: scrubList(i.etiquetas),
