@@ -13,6 +13,7 @@ import { serveWithCache, type PageCache } from "./src/perf/worker-cache";
 import { enVentanaBigBus } from "./src/octo/lib/sync-window";
 import { tocaCorrer as tocaTraducciones } from "./src/traducciones/lib/plan";
 import { tocaCorrerDescripciones } from "./src/seo/lib/descripcion-propia";
+import { tocaResumenDiarioCron } from "./src/proveedores/lib/resumen-diario";
 
 interface Env {
   CRON_SECRET?: string;
@@ -82,6 +83,13 @@ export default {
     if (ahora.getUTCMinutes() === 0) {
       const proveedores = new Request("https://internal/api/cron/proveedores", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
       ctx.waitUntil(handler.fetch(proveedores, env, ctx).then(async (res: Response) => console.log(`[cron] proveedores → ${res.status} ${await res.text()}`)));
+    }
+
+    // REQ-10670: el resumen diario de Mila a Adri y Claudia, solo y en su propio turno (8:05 CDMX), para que la revisión
+    // de la hora en punto no lo deje sin tiempo (18-12-2026 no llegó).
+    if (tocaResumenDiarioCron(ahora)) {
+      const resumen = new Request("https://internal/api/cron/proveedores?etapa=resumen-diario", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+      ctx.waitUntil(handler.fetch(resumen, env, ctx).then(async (res: Response) => console.log(`[cron] resumen-diario → ${res.status} ${await res.text()}`)));
     }
 
     // REQ-3484: cada hora (minuto 30), aviso del día 5 y liberación de retenciones de tarjeta vencidas.
