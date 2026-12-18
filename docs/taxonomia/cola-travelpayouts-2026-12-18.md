@@ -18,3 +18,14 @@ Notas
 - Yesim sobre Saily: mayor comisión y cookie de 90 días; se confirma que venda el país antes de mostrarlo.
 - Compensair/AirHelp: es reclamación de derechos del pasajero, no seguro; aun así el texto solo invita a revisar si corresponde.
 - Seguros, Viator, GYG, Omio y 12Go siguen bloqueados en Travelpayouts hasta 1,000 visitas/mes × 3 meses.
+
+## Fuera de Travelpayouts (Adri, 18-12, 14:57 UTC)
+
+Búsqueda en correo (todas las carpetas, 18-12): sin hilos de seguimiento con Holafly, Assist Card ni Terrawind; solo promociones y un envío masivo de terceros.
+
+| REQ | Programa | Estado al 18-12 | Siguiente paso |
+|---|---|---|---|
+| REQ-11568 | Holafly (eSIM) | Solicitud enviada al programa B2B por Impact (comercial@, sin datos de cobro) | Esperar aprobación y liga; comparar con Yesim |
+| REQ-11569 | Assist Card (seguro) | Formulario «Vende Assist Card» MX enviado; su programa en Awin es de España | Esperar respuesta; solo liga de afiliado |
+| REQ-11570 | Terrawind (seguro) | Sin programa de afiliados publicado; su formulario falla por su reCAPTCHA | Correo de Mila (candado de 9 pasos) a su contacto comercial |
+

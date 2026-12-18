@@ -2530,3 +2530,6 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11553 | Compensair y AirHelp solo cuando el viaje lleva vuelo | NUEVO (PO, 18-12-2026) | por definir (`src/cart/adapters/travelpayouts.ts`) | por escribir | PENDIENTE |
 | REQ-11554 | Radical Storage para guardar maletas el día de llegada o salida | NUEVO (PO, 18-12-2026) | por definir (`src/cart/adapters/travelpayouts.ts`) | por escribir | PENDIENTE |
 | REQ-11555 | eSIM alterna a Airalo (Saily o Yesim) | NUEVO (PO, 18-12-2026) | por definir (`src/cart/adapters/travelpayouts.ts`) | por escribir | PENDIENTE |
+| REQ-11568 | Holafly como eSIM alterna (programa B2B por Impact) | NUEVO (PO, 18-12-2026) | por definir | por escribir | PENDIENTE |
+| REQ-11569 | Assist Card como liga de afiliado del seguro de viaje | NUEVO (PO, 18-12-2026) | por definir | por escribir | PENDIENTE |
+| REQ-11570 | Terrawind como seguro de viaje (mejor precio) | NUEVO (PO, 18-12-2026) | por definir | por escribir | PENDIENTE |
