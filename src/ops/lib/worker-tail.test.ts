@@ -78,3 +78,22 @@ describe("REQ-10956: registro con sangría y sin datos de visitantes", () => {
     expect(splitTailEvents(`${one}\n${one}\n`)).toEqual([one, one]);
   });
 });
+
+// REQ-10956 (deploy 50145104415, 17-12-2026): el humo previo dio 1101 «Worker threw exception» intermitentes y el resumen
+// no traía ni la excepción ni el stack. Se agrega: el `console.error` del Worker (donde Next.js deja el stack) y el
+// motivo de la salida (exceededMemory, exceededCpu) con su ruta.
+describe("REQ-10956: errores con stack y salidas por tope de recursos", () => {
+  const errLog = ev({ outcome: "ok", event: { request: { url: "https://v1-travel-puzzle-web.x.workers.dev/terminos", method: "GET" }, response: { status: 500 } }, logs: [{ level: "error", message: ["Error: D1_ERROR: falla\n    at loadTree (destinations/repository.ts:89)"], timestamp: 1796276001000 }], exceptions: [], eventTimestamp: 1796276001000 });
+  const mem = ev({ outcome: "exceededMemory", event: { request: { url: "https://v1-travel-puzzle-web.x.workers.dev/destinos/co/minca", method: "GET" } }, logs: [], exceptions: [], eventTimestamp: 1796276002000 });
+  it("REQ-10956: conserva el console.error del Worker (con su stack) junto a su ruta", () => {
+    const out = tailHighlights([errLog]);
+    expect(out.some((l) => l.includes("GET /terminos: error Error: D1_ERROR: falla") && l.includes("at loadTree"))).toBe(true);
+  });
+  it("REQ-10956: una salida por tope de memoria o CPU queda con su ruta", () => {
+    expect(tailHighlights([mem])).toEqual([expect.stringContaining("exceededMemory GET /destinos/co/minca")]);
+  });
+  it("REQ-10956: un console.error larguísimo se corta para que el resumen siga legible", () => {
+    const largo = ev({ outcome: "ok", event: { request: { url: "https://x/", method: "GET" }, response: { status: 200 } }, logs: [{ level: "error", message: ["E".repeat(5000)] }], exceptions: [], eventTimestamp: 1796276003000 });
+    expect(tailHighlights([largo])[0].length).toBeLessThan(1700);
+  });
+});

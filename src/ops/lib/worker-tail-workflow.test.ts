@@ -34,3 +34,18 @@ describe("REQ-10956: registro en vivo del Worker en el deploy", () => {
     expect(step.indexOf("rm -f smoke-evidencia/worker-tail.jsonl")).toBeGreaterThan(step.indexOf("worker-tail-resumen.ts"));
   });
 });
+
+// REQ-10956 (deploy 50145104415, 17-12-2026): los 1101 de la versión subida no salieron en el registro general (mezcla
+// el tráfico de producción). Un segundo registro, solo de esa versión y solo de sus errores, deja la causa a la vista.
+describe("REQ-10956: registro de errores de la versión subida", () => {
+  it("REQ-10956: el paso abre también un registro filtrado por la versión subida y por estado error", () => {
+    const step = wf.slice(at("Registro en vivo del Worker (INC-030)"), at("Calentar la versión subida (INC-029)"));
+    expect(step).toMatch(/--version-id "\$\{\{ steps\.version\.outputs\.id \}\}" --status error/);
+    expect(step).toMatch(/smoke-evidencia\/worker-tail-version\.jsonl/);
+  });
+  it("REQ-10956: al cerrar se resume también el de la versión y su crudo se borra", () => {
+    const step = wf.slice(at("Cerrar el registro del Worker (INC-030)"), at("Evidencia de la prueba de humo"));
+    expect(step).toMatch(/worker-tail-resumen\.ts smoke-evidencia\/worker-tail-version\.jsonl[^\n]*smoke-evidencia\/worker-tail-version-resumen\.txt/);
+    expect(step).toMatch(/rm -f [^\n]*smoke-evidencia\/worker-tail-version\.jsonl/);
+  });
+});
