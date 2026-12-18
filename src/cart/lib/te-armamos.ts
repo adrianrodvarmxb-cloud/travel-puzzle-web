@@ -1,7 +1,7 @@
 /**
  * REQ-11649 (H-75, spec firmada por Adri el 18-12-2026): «Te armamos tu viaje» en Arma tu viaje: los pasos del recorrido
  * con piezas que ya existen (mapa y fichas, «Tu viaje por día», Mila por WhatsApp). Puro. Solo pinta los pasos que están
- * encendidos: el 3 con el botón de Mila, el 4 con `PASO_CONFIRMA_ON`.
+ * encendidos: el 3 con el botón de Mila, el 4 con `PASO_CONFIRMA_ON`. REQ-11659: el paso 1 no promete agregar desde el mapa.
  */
 import { cartLang, type CartLang } from "./copy";
 
@@ -21,7 +21,7 @@ const COPY: Record<CartLang, Copy> = {
   es: {
     title: "Te armamos tu viaje", lead: "Junta varias ciudades en un solo viaje, paso a paso.",
     steps: [
-      ["Elige tus ciudades", "Agrega experiencias de cada ciudad desde el mapa o desde su ficha."],
+      ["Elige tus ciudades", "Explora cada ciudad en el mapa y agrega sus experiencias desde su ficha."],
       ["Recibe tu plan día a día", "Aquí ves tu viaje por fecha, con el precio final y los complementos de cada destino."],
       ["Revísalo con Mila y reserva", "Mila ve tu viaje por WhatsApp, resuelve tus dudas y te ayuda a reservar."],
       ["Te confirmamos cada tour", "Antes de cada tour te mandamos el punto de encuentro y el contacto del operador."],
@@ -32,7 +32,7 @@ const COPY: Record<CartLang, Copy> = {
   en: {
     title: "We build your trip", lead: "Put several cities into one trip, step by step.",
     steps: [
-      ["Choose your cities", "Add experiences in each city from the map or from each listing."],
+      ["Choose your cities", "Explore each city on the map and add its experiences from their listing."],
       ["Get your day-by-day plan", "See your trip by date here, with the final price and the extras for each destination."],
       ["Review it with Mila and book", "Mila sees your trip on WhatsApp, answers your questions and helps you book."],
       ["We confirm every tour", "Before each tour we send you the meeting point and the operator's contact."],
@@ -43,7 +43,7 @@ const COPY: Record<CartLang, Copy> = {
   pt: {
     title: "Montamos sua viagem", lead: "Junte várias cidades em uma só viagem, passo a passo.",
     steps: [
-      ["Escolha suas cidades", "Adicione experiências de cada cidade pelo mapa ou pela página de cada uma."],
+      ["Escolha suas cidades", "Explore cada cidade no mapa e adicione as experiências pela página de cada uma."],
       ["Receba seu plano dia a dia", "Aqui você vê sua viagem por data, com o preço final e os complementos de cada destino."],
       ["Revise com a Mila e reserve", "A Mila vê sua viagem pelo WhatsApp, tira suas dúvidas e ajuda você a reservar."],
       ["Confirmamos cada passeio", "Antes de cada passeio enviamos o ponto de encontro e o contato do operador."],
@@ -54,7 +54,7 @@ const COPY: Record<CartLang, Copy> = {
   fr: {
     title: "Nous construisons votre voyage", lead: "Réunissez plusieurs villes en un seul voyage, étape par étape.",
     steps: [
-      ["Choisissez vos villes", "Ajoutez des expériences dans chaque ville depuis la carte ou depuis leur fiche."],
+      ["Choisissez vos villes", "Explorez chaque ville sur la carte et ajoutez ses expériences depuis leur fiche."],
       ["Recevez votre plan jour par jour", "Voyez ici votre voyage par date, avec le prix final et les compléments de chaque destination."],
       ["Vérifiez-le avec Mila et réservez", "Mila voit votre voyage sur WhatsApp, répond à vos questions et vous aide à réserver."],
       ["Nous confirmons chaque visite", "Avant chaque visite, nous vous envoyons le point de rendez-vous et le contact de l'opérateur."],
@@ -65,7 +65,7 @@ const COPY: Record<CartLang, Copy> = {
   it: {
     title: "Ti organizziamo il viaggio", lead: "Unisci più città in un solo viaggio, passo dopo passo.",
     steps: [
-      ["Scegli le tue città", "Aggiungi esperienze di ogni città dalla mappa o dalla loro scheda."],
+      ["Scegli le tue città", "Esplora ogni città sulla mappa e aggiungi le esperienze dalla loro scheda."],
       ["Ricevi il tuo piano giorno per giorno", "Qui vedi il tuo viaggio per data, con il prezzo finale e i servizi aggiuntivi di ogni destinazione."],
       ["Rivedilo con Mila e prenota", "Mila vede il tuo viaggio su WhatsApp, risponde ai tuoi dubbi e ti aiuta a prenotare."],
       ["Ti confermiamo ogni tour", "Prima di ogni tour ti inviamo il punto d'incontro e il contatto dell'operatore."],
@@ -76,7 +76,7 @@ const COPY: Record<CartLang, Copy> = {
   de: {
     title: "Wir stellen Ihre Reise zusammen", lead: "Verbinden Sie mehrere Städte zu einer Reise, Schritt für Schritt.",
     steps: [
-      ["Wählen Sie Ihre Städte", "Fügen Sie Erlebnisse jeder Stadt über die Karte oder die jeweilige Seite hinzu."],
+      ["Wählen Sie Ihre Städte", "Entdecken Sie jede Stadt auf der Karte und fügen Sie Erlebnisse auf ihrer Seite hinzu."],
       ["Erhalten Sie Ihren Tagesplan", "Hier sehen Sie Ihre Reise nach Datum, mit Endpreis und den Extras jedes Reiseziels."],
       ["Mit Mila prüfen und buchen", "Mila sieht Ihre Reise auf WhatsApp, beantwortet Ihre Fragen und hilft Ihnen beim Buchen."],
       ["Wir bestätigen jede Tour", "Vor jeder Tour senden wir Ihnen den Treffpunkt und den Kontakt des Veranstalters."],

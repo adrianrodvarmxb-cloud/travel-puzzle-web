@@ -28,3 +28,11 @@ describe("REQ-11649: «Te armamos tu viaje» en Arma tu viaje", () => {
     expect(todo).not.toMatch(/garantiza|reembols|gratis|24 h/i);
   });
 });
+
+describe("REQ-11659: el paso 1 dice lo que hace el mapa (como Viator y GetYourGuide)", () => {
+  it("REQ-11659: el mapa sirve para explorar y se agrega desde la ficha; nunca «agrega desde el mapa»", () => {
+    expect(teArmamos("es", { mila: false, confirma: false }).steps[0].text).toBe("Explora cada ciudad en el mapa y agrega sus experiencias desde su ficha.");
+    expect(teArmamos("en", { mila: false, confirma: false }).steps[0].text).toBe("Explore each city on the map and add its experiences from their listing.");
+    for (const l of CART_LANGS) expect(teArmamos(l, { mila: false, confirma: false }).steps[0].text).not.toMatch(/o desde|or from|ou pela|ou depuis|o dalla|oder die/);
+  });
+});
