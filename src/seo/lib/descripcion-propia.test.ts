@@ -49,6 +49,9 @@ describe("REQ-11519: reglas de la description propia", () => {
     expect(sys.content).toMatch(/no copies frases/);
     expect(sys.content).toMatch(/reseñas/);
     expect(sys.content).toMatch(/no inventes/);
+    // REQ-11519 (revisión en producción, 18 dic): las primeras 22 empezaban todas con «Descubre»; se pide variar y concretar.
+    expect(sys.content).toMatch(/No empieces con «Descubre»/);
+    expect(sys.content).not.toMatch(/«descubre»/);
     expect(sys.content).toMatch(/"es", "en", "pt", "fr", "de", "it"/);
     const datos = JSON.parse(user.content);
     expect(datos).toMatchObject({ duracion: "2 h 30 min", calificacion: "4.8 de 5 (1250 reseñas)", ciudad: "Lima" });
