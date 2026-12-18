@@ -38,7 +38,7 @@ async function correr(paid: boolean) {
   const d = base();
   const { prisma, sql } = prismaEnMemoria(d);
   estado.prisma = prisma;
-  const rows = await (await otherExperiencesDeps()).toursInCity({ cityId: 10, excludeId: "yo", paid, take: 12 });
+  const rows = await (await otherExperiencesDeps()).toursInCity({ cityId: 10, excludeId: "yo", paid, take: 12, langs: ["es", "en"] });
   const consulta = sql.find((s) => /FROM `main`\.`Tour` WHERE/.test(s.text));
   if (!consulta) throw new Error("no corrió la consulta de Tour");
   return { rows, plan: planDe(d, consulta) };

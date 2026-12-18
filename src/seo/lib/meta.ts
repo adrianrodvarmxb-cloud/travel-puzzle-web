@@ -6,6 +6,8 @@ import type { SupportedLanguage } from "@/types";
 export const SITE_META = {
   name: "Travel Puzzle",
   title: "Travel Puzzle · Te armamos tu viaje",
+  // REQ-11547 (Adri, tarjeta 18-12-2026): el <title> del inicio en Google lleva el lema y qué ofrecemos; `title` queda para compartir.
+  searchTitle: "Te armamos tu viaje: tours y experiencias | Travel Puzzle",
   description: "Tours con guías locales en todo el mundo y un asesor en español que te acompaña por WhatsApp.",
   // Nombre nuevo para que WhatsApp y Facebook no muestren la imagen anterior en caché.
   image: "/og-2.jpg",

@@ -60,7 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const loc = await hubLocaleMetadata("/");
   if (!loc) return {};
   const c = pageCopy(loc.lang).home;
-  return { title: { absolute: c.title }, description: c.description, ...loc.meta, openGraph: { title: c.title, description: c.description, ...loc.meta.openGraph } };
+  return { title: { absolute: c.title }, description: c.description, ...loc.meta, openGraph: { title: c.ogTitle /* REQ-11547: compartir conserva el título firmado */, description: c.description, ...loc.meta.openGraph } };
 }
 
 export default async function Home() {
