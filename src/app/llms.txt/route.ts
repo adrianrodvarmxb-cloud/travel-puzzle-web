@@ -8,6 +8,7 @@ import { isPrimeraPiezaEnabled } from "@/tours/lib/menu";
 import { getDestinations, siteUrl } from "@/destinations/server";
 import { sitePagesForLlms, blogForLlms, englishForLlms } from "@/site/server";
 import { TEXT_CACHE } from "@/perf/lib/headers";
+import { preguntasMarca, telefonoVisible } from "@/about/lib/marca"; // REQ-11611
 
 export const dynamic = "force-dynamic";
 
@@ -16,5 +17,5 @@ export async function GET() {
   const site = siteUrl().replace(/\/+$/, "");
   const tree = await getDestinations().catch((e) => { console.error("[llms.txt] sin destinos:", (e as Error).message); return []; });
   const destinations = tree.filter((c) => c.indexable).map((c) => ({ name: c.name, url: `${site}${c.href}` }));
-  return new Response(llmsTxt({ siteUrl: site, destinations, pages: sitePagesForLlms(), blog: blogForLlms(), english: englishForLlms() /* REQ-11282 */ }), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": TEXT_CACHE } } /* REQ-11042 */);
+  return new Response(llmsTxt({ siteUrl: site, destinations, pages: sitePagesForLlms(), blog: blogForLlms(), english: englishForLlms() /* REQ-11282 */, marca: preguntasMarca("es", { telefono: telefonoVisible(process.env.WHATSAPP_NUMBER), email: process.env.EMAIL_REPLY_TO }) /* REQ-11611 */ }), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": TEXT_CACHE } } /* REQ-11042 */);
 }

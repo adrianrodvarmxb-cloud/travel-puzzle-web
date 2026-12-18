@@ -1,4 +1,5 @@
 import { sellerFor } from "@/ficha/lib/operator";
+import { tituloSinGratuito } from '@/tours/lib/titulo-free-tour';
 import { normalizeProviderTitle } from '@/ficha/lib/title-normalize';
 import { publicRating } from "@/ficha/lib/rating-visibility";
 import { Tour, MeetingPoint, CountryWithTranslations, CityWithTranslations, TourAPI, SupportedLanguage } from '@/types';
@@ -46,7 +47,7 @@ export function transformDBTourToUITour(dbTour: TourWithRelations, language: str
     externalId: dbTour.externalId,
     // REQ-10995 (pedido de ficha D1): el título de Tangol se normaliza aquí para la plantilla de hoy (H1 y refetch del
     // cliente), igual que en el marcado (page-model) y en la plantilla única (adaptador): el name del marcado es el H1.
-    title: String(dbTour.providerId ?? '').toLowerCase() === 'tangol' ? normalizeProviderTitle(translation?.title || '') : translation?.title || '',
+    title: String(dbTour.providerId ?? '').toLowerCase() === 'tangol' ? normalizeProviderTitle(translation?.title || '') : tituloSinGratuito(translation?.title || ''), // REQ-11573
     brief: translation?.brief || null,
     description: translation?.description || null,
     destination: cityName,
@@ -112,7 +113,7 @@ export function transformFTTourToUITour(ftTour: TourAPI, language: string): Tour
   return {
     id: `ft-${ftTour.id}`,
     externalId: ftTour.id,
-    title: ftTour.title[language as SupportedLanguage] || '',
+    title: tituloSinGratuito(ftTour.title[language as SupportedLanguage] || ''), // REQ-11573
     brief: ftTour.brief[language as SupportedLanguage] || '',
     description: ftTour.description[language as SupportedLanguage] || '',
     destination: ftTour.meetingPoint.title,

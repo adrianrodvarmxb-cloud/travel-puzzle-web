@@ -76,7 +76,7 @@ const ES = (): AboutContent => ({
   lead: "Somos Travel Puzzle, una agencia de viajes mexicana. Te armamos tu viaje: te ayudamos a elegir tours y traslados en tu destino, y un asesor te acompaña por WhatsApp.",
   breadcrumbHome: "Inicio",
   meta: {
-    title: "Nosotros",
+    title: "Agencia de viajes mexicana: quiénes somos", // REQ-11611: la marca con lo que es, para la búsqueda «Travel Puzzle»
     description: "Conoce Travel Puzzle, agencia de viajes mexicana: te ayudamos a elegir tours y traslados en tu destino, con un asesor por WhatsApp.",
   },
   sections: [

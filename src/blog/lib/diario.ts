@@ -1,3 +1,4 @@
+import { tituloBusquedaProblems } from "@/seo/lib/titulo-busqueda";
 import { AUTOR_POR_CATEGORIA } from "../content/authors";
 /**
  * Validador puro de la entrada del agente diario (gate «Publica solo cada día», docs/gates-blog-diario-2026-11-06.md).
@@ -195,6 +196,10 @@ export function validateDailyEntry(input: unknown, ctx: DiarioCtx): DailyResult 
       if (p.mix && item.mix !== p.mix) problems.push(`tema calendario: el ID ${item.id} es de ${item.mix}`);
     }
   }
+
+  // REQ-11608: título para Google con la búsqueda primero, corto y con año, en español y en cada idioma que venga.
+  problems.push(...tituloBusquedaProblems(p.seoTitle));
+  for (const lang of ["en", "pt", "fr", "de", "it"] as const) if (p[lang]) problems.push(...tituloBusquedaProblems(p[lang]!.seoTitle, lang));
 
   // REQ-3452 (gate B2): la versión en inglés es obligatoria y sigue la misma estructura.
   problems.push(...dailyEnProblems(p, ctx.existing));

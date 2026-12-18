@@ -2,10 +2,11 @@
  * REQ-857 (PO, 6-11 22:05: el HTML del inicio no debe crecer más de 10 %): a los carruseles del cliente solo viaja lo
  * que pinta la tarjeta, en el idioma de la visita (el resto de idiomas, fechas y filtros se quedan en el servidor). Puro.
  */
+import { scrubTitle } from "@/tours/lib/titulo-free-tour";
 import type { HomeDayTrip, HomeTour } from "../load";
 import type { TripCard } from "@/trips/public-load";
 import { nameIn } from "./destinations";
-import { scrubDescription, scrubName } from "@/tours/lib/provider-text";
+import { scrubDescription } from "@/tours/lib/provider-text";
 
 const pick = (m: Record<string, string> | undefined, lang: string): Record<string, string> => {
   const v = m ? nameIn(m, lang) : "";
@@ -18,7 +19,7 @@ const clean = (m: Record<string, string>, f: (s: string) => string | null): Reco
 
 // REQ-857 REQ-1244
 export function slimHomeTour(t: HomeTour, lang: string): HomeTour {
-  return { ...t, titles: clean(pick(t.titles, lang), scrubName), cityNames: pick(t.cityNames, lang), ...(t.briefs ? { briefs: clean(pick(t.briefs, lang), scrubDescription) } : {}) };
+  return { ...t, titles: clean(pick(t.titles, lang), scrubTitle) /* REQ-11573 */, cityNames: pick(t.cityNames, lang), ...(t.briefs ? { briefs: clean(pick(t.briefs, lang), scrubDescription) } : {}) };
 }
 
 // REQ-857: solo los campos que usa fromTripCard.
