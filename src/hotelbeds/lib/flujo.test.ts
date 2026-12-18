@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CANCELACION_EJEMPLO, DISPONIBILIDAD_EJEMPLO, RESERVA_EJEMPLO } from "./fixtures";
-import { pedidoDisponibilidad, pedidoReserva, primeraTarifa, resultadoCancelacion, resultadoReserva } from "./flujo";
+import { tarifasPorHotel, pedidoDisponibilidad, pedidoReserva, primeraTarifa, resultadoCancelacion, resultadoReserva } from "./flujo";
 
 describe("flujo de reserva de Hotelbeds", () => {
   it("REQ-10966: arma la disponibilidad por destino con una habitación", () => {
@@ -24,6 +24,7 @@ describe("flujo de reserva de Hotelbeds", () => {
     expect(t?.cancelacion[0]?.from).toBe("2024-06-15T12:00:00+02:00");
     expect(primeraTarifa({ hotels: { hotels: [] } })).toBeNull();
     expect(primeraTarifa({ nada: 1 })).toBeNull();
+    expect(tarifasPorHotel(DISPONIBILIDAD_EJEMPLO, 2).map((x) => x.hotelCode)).toEqual([123223, 123224]);
   });
 
   it("REQ-10966: la reserva lleva titular, un pasajero por adulto y referencia nuestra", () => {

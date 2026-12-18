@@ -7,7 +7,7 @@
  * Uso: HOTELBEDS_API_KEY=… HOTELBEDS_SECRET=… npx tsx src/scripts/hotelbeds-prueba.ts [DESTINO] [YYYY-MM-DD]
  */
 import { createHotelbedsApi } from "../hotelbeds/api";
-import { pedidoDisponibilidad, pedidoReserva, primeraTarifa, resultadoCancelacion, resultadoReserva, tarifaRevisada } from "../hotelbeds/lib/flujo";
+import { pedidoDisponibilidad, pedidoReserva, tarifasPorHotel, resultadoCancelacion, resultadoReserva, tarifaRevisada } from "../hotelbeds/lib/flujo";
 
 function masDias(iso: string, n: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -31,18 +31,21 @@ async function main() {
 
   const disp = await api.disponibilidad(pedidoDisponibilidad({ checkIn, checkOut: masDias(checkIn, 1), adultos: 2, destino }));
   console.log("2. Disponibilidad (forma):", JSON.stringify(forma(disp)));
-  const tarifa = primeraTarifa(disp);
-  if (!tarifa) throw new Error(`Sin tarifas en ${destino} para ${checkIn}`);
-  console.log("   hotel", tarifa.hotelCode, "recheck", tarifa.recheck, "políticas de cancelación", tarifa.cancelacion.length);
-
-  let rateKey = tarifa.rateKey;
-  if (tarifa.recheck) {
-    const rev = await api.checkrates(rateKey);
-    console.log("3. Checkrates (forma):", JSON.stringify(forma(rev)));
-    rateKey = tarifaRevisada(rev) ?? (() => { throw new Error("checkrates sin tarifa"); })();
-  } else console.log("3. Checkrates: no hace falta (BOOKABLE)");
-
-  const respReserva = await api.reservar(
+  const tarifas = tarifasPorHotel(disp, 3);
+  if (!tarifas.length) throw new Error(`Sin tarifas en ${destino} para ${checkIn}`);
+  // Hasta 3 hoteles: el ambiente de prueba a veces responde SYSTEM_ERROR para un hotel concreto.
+  let reserva: ReturnType<typeof resultadoReserva> = { kind: "error", code: "sin_intento" };
+  for (const tarifa of tarifas) {
+    console.log("   hotel", tarifa.hotelCode, "recheck", tarifa.recheck, "políticas de cancelación", tarifa.cancelacion.length);
+    let rateKey = tarifa.rateKey;
+    if (tarifa.recheck) {
+      const rev = await api.checkrates(rateKey);
+      console.log("3. Checkrates (forma):", JSON.stringify(forma(rev)));
+      const k = tarifaRevisada(rev);
+      if (!k) continue;
+      rateKey = k;
+    } else console.log("3. Checkrates: no hace falta (BOOKABLE)");
+    const respReserva = await api.reservar(
       pedidoReserva({
         rateKey,
         titular: { name: "Prueba", surname: "Travelpuzzle" },
@@ -50,13 +53,13 @@ async function main() {
         clientReference: `TP${Date.now().toString(36)}`.toUpperCase(), // Hotelbeds acepta máximo 20 caracteres
         remark: "Reserva de prueba de integración",
       }),
-  );
-  const reserva = resultadoReserva(respReserva);
-  console.log("4. Reserva:", reserva.kind, reserva.kind === "confirmed" ? reserva.reference : reserva.code);
-  if (reserva.kind !== "confirmed") {
+    );
+    reserva = resultadoReserva(respReserva);
+    console.log("4. Reserva:", reserva.kind, reserva.kind === "confirmed" ? reserva.reference : reserva.code);
+    if (reserva.kind === "confirmed") break;
     console.log("   mensaje de Hotelbeds:", (respReserva as { error?: { message?: string } }).error?.message ?? "(sin mensaje)");
-    process.exit(1);
   }
+  if (reserva.kind !== "confirmed") process.exit(1);
 
   const sim = await api.cancelar(reserva.reference, "SIMULATION");
   console.log("5. Cancelación simulada (forma):", JSON.stringify(forma(sim)));

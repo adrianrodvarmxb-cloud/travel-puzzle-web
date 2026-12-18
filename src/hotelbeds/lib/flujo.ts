@@ -55,15 +55,22 @@ export interface Tarifa {
   cancelacion: { amount: number; from: string }[];
 }
 
+/** Primera tarifa de cada hotel, hasta `max` hoteles (para reintentar con otro si uno falla). */
+// REQ-10966
+export function tarifasPorHotel(resp: unknown, max = 3): Tarifa[] {
+  const p = disponibilidadSchema.safeParse(resp);
+  if (!p.success) return [];
+  return p.data.hotels.hotels
+    .flatMap((h) => {
+      const r = h.rooms[0]?.rates[0];
+      return r ? [{ hotelCode: h.code, rateKey: r.rateKey, recheck: r.rateType === "RECHECK", currency: h.currency ?? null, cancelacion: r.cancellationPolicies }] : [];
+    })
+    .slice(0, max);
+}
+
 // REQ-10966
 export function primeraTarifa(resp: unknown): Tarifa | null {
-  const p = disponibilidadSchema.safeParse(resp);
-  if (!p.success) return null;
-  for (const h of p.data.hotels.hotels)
-    for (const room of h.rooms)
-      for (const r of room.rates)
-        return { hotelCode: h.code, rateKey: r.rateKey, recheck: r.rateType === "RECHECK", currency: h.currency ?? null, cancelacion: r.cancellationPolicies };
-  return null;
+  return tarifasPorHotel(resp, 1)[0] ?? null;
 }
 
 /** Respuesta de /checkrates: la tarifa vigente viene en hotel.rooms[].rates[]. */
