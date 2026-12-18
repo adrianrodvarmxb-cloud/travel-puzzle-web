@@ -76,7 +76,7 @@ const setRequestStatus = (id: string, status: string) => getPrisma().tripRequest
 export function linkDeps(): LinkDeps {
   const e = env();
   const prisma = getPrisma();
-  const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch });
+  const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch, apiBase: e.STRIPE_API_BASE /* REQ-11532 */ });
   const site = e.SITE_URL ?? "";
   return {
     enabled: stripeEnabled(),
@@ -227,7 +227,7 @@ export function holdDeps(): HoldDeps {
 export function settleDeps(): SettleDeps {
   const e = env();
   const prisma = getPrisma();
-  const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch });
+  const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch, apiBase: e.STRIPE_API_BASE /* REQ-11532 */ });
   const site = e.SITE_URL ?? "";
   const m = mailer();
   return {
@@ -351,7 +351,7 @@ async function solicitudesProveedor(ref: string): Promise<SolicitudProveedor[]> 
 export async function pruebaCobroDeps(): Promise<import("./prueba-cobro").PruebaCobroDeps> {
   const e = env();
   const prisma = getPrisma();
-  const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch });
+  const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch, apiBase: e.STRIPE_API_BASE /* REQ-11532 */ });
   const { submitRequest } = await import("@/trips/requests");
   const { requestDeps } = await import("@/trips/public-load");
   const selReq = { id: true, ref: true, status: true, firstName: true, lastName: true, comments: true } as const;

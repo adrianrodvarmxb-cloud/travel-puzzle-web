@@ -102,7 +102,7 @@ function mailer() {
 export function purchaseDeps(): PurchaseDeps {
   const e = env();
   const prisma = getPrisma();
-  const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch });
+  const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch, apiBase: e.STRIPE_API_BASE /* REQ-11532 */ });
   const site = (e.SITE_URL ?? "").replace(/\/+$/, "");
   const cushion = fxCushionPct(e.STRIPE_FX_CUSHION_PCT); // REQ-11211
   const m = mailer();
