@@ -5,11 +5,11 @@
 import { SITE_META } from "@/seo/lib/meta";
 
 const EN = {
-  home: { title: "Travel Puzzle · We put your trip together", description: "Tours with local guides all over the world and a Spanish-speaking advisor who stays with you on WhatsApp." },
+  home: { title: "We put your trip together: tours & experiences | Travel Puzzle" /* REQ-11547 */, ogTitle: "Travel Puzzle · We put your trip together", description: "Tours with local guides all over the world and a Spanish-speaking advisor who stays with you on WhatsApp." },
   traslados: { title: "Airport transfers to your hotel", description: "Book your private transfer from the airport to your hotel in hundreds of cities around the world." },
 };
 const ES = {
-  home: { title: SITE_META.title, description: SITE_META.description },
+  home: { title: SITE_META.searchTitle /* REQ-11547 */, ogTitle: SITE_META.title, description: SITE_META.description },
   traslados: { title: "Traslados del aeropuerto a tu hotel", description: "Reserva tu traslado privado del aeropuerto a tu hotel en cientos de ciudades del mundo." },
 };
 
