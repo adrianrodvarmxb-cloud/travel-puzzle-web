@@ -12,6 +12,8 @@ describe("XML de TourCMS", () => {
     expect(xml).not.toContain("booking_key");
     expect(xml).toContain("<total_customers>2</total_customers>");
     expect(xml).toContain("<pickup_key>PK-1</pickup_key>");
+    // Show Tour del canal 3930 pide tel_mobile del titular (required_fields, leadpax)
+    expect(startBookingXml({ totalCustomers: 1, components: [{ componentKey: "k" }], customers: [{ firstname: "A", surname: "B", telMobile: "+52 1" }] })).toContain("<tel_mobile>+52 1</tel_mobile>");
     expect(xml).toContain("<firstname>Ana &amp; Luis</firstname>");
     expect(xml).toContain("<surname>&lt;Pérez&gt;</surname>");
   });
