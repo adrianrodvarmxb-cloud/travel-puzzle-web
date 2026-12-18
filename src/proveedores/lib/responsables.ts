@@ -6,6 +6,8 @@ export const RESPONSABLES = [
   { area: "construccion", etiqueta: "Construcción", nombre: "Onix" },
   { area: "control", etiqueta: "Control", nombre: "Ópalus" },
   { area: "proveedores", etiqueta: "Proveedores", nombre: "Amatista" },
+  // PO 17-12 23:19 UTC («Sí, crear Turquesa»): afiliados, marketplaces y trenes; tarea ligera, sin código.
+  { area: "alianzas", etiqueta: "Alianzas", nombre: "Turquesa" },
   { area: "reservas", etiqueta: "Reservas", nombre: "Ágatha" },
   { area: "cobros", etiqueta: "Cobros y reembolsos", nombre: "Zafira" },
   { area: "atencion", etiqueta: "Atención", nombre: "Mila" },
