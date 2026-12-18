@@ -4,9 +4,7 @@ import { useState } from 'react';
 import Link from '@/components/i18n/LocalizedLink';
 import { destinosHubCopy, continentAnchor } from '@/destinations/lib/destinos-hub-copy';
 import type { HubGroup } from '@/destinations/lib/destinos-hub';
-import { hubCopy } from '@/destinations/lib/hub-copy';
-import { experiencesCount } from '@/tours/lib/catalog-name';
-import { formatCount } from '@/home/lib/format';
+import { CountryList } from './CountryGrid';
 
 /**
  * REQ-3476 (gate C): pestañas por continente con foto por país. Todas las pestañas van en el HTML servido
@@ -14,7 +12,6 @@ import { formatCount } from '@/home/lib/format';
  */
 export function ContinentTabs({ lang, groups }: { lang: string; groups: HubGroup[] }) {
     const c = destinosHubCopy(lang);
-    const k = hubCopy(lang === 'es' ? 'es' : 'en');
     const [active, setActive] = useState(groups[0]?.continent);
     if (!groups.length) return null;
     return (
@@ -35,22 +32,7 @@ export function ContinentTabs({ lang, groups }: { lang: string; groups: HubGroup
             {groups.map((g) => (
                 <div key={g.continent} role="tabpanel" id={`panel-${g.continent}`} aria-labelledby={`tab-${g.continent}`} hidden={g.continent !== active} className="pt-6">
                     <span id={continentAnchor(g.continent)} className="block scroll-mt-28" />
-                    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                        {g.countries.slice(0, 12).map((x) => (
-                            <li key={x.href}>
-                                <Link href={x.href} className="group block overflow-hidden rounded-2xl border border-white/10 bg-[#121D45] transition-colors hover:border-[#008DFF]/60">
-                                    <div className="relative aspect-[4/3] overflow-hidden bg-[linear-gradient(135deg,#16245A,#0E1A40)]">
-                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        {x.image && <img src={x.image} alt={x.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
-                                    </div>
-                                    <div className="px-4 py-3">
-                                        <p className="font-display text-base font-semibold text-white">{x.name}</p>
-                                        <p className="mt-0.5 text-xs text-[#A9B6D6]">{k.cityCount(x.cities)} · {experiencesCount(formatCount(x.tours, lang), lang)}</p>
-                                    </div>
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
+                    <CountryList lang={lang} countries={g.countries.slice(0, 12)} />
                 </div>
             ))}
         </section>

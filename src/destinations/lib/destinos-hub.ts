@@ -56,3 +56,33 @@ export function destinosHub(tree: readonly CountryNode[], lang: string): Destino
     az: group((a, b) => a.name.localeCompare(b.name, lang)), // REQ-3477
   };
 }
+
+export interface RegionHub { countries: HubCountry[]; top: HubCity[]; sorprenden: HubCity[] }
+
+// REQ-11609: países de la región (con foto, de más a menos tours) y sus ciudades más buscadas (mismo criterio del inicio).
+// REQ-11610: «Destinos que sorprenden»: las ciudades curadas que existen en el árbol; `continent` null = de todas las regiones.
+export function regionHub(tree: readonly CountryNode[], lang: string, continent: Continent | null, curated: readonly string[]): RegionHub {
+  const hub = destinosHub(tree, lang);
+  const countries = continent ? hub.continents.find((g) => g.continent === continent)?.countries ?? [] : [];
+  const inRegion = tree.filter((co) => co.indexable && (!continent || continentOf(co.iso2) === continent));
+  const rows: CityRow[] = [];
+  const byCity = new Map<number, { city: CityNode; country: CountryNode }>();
+  for (const co of inRegion) for (const ci of co.cities) {
+    byCity.set(ci.id, { city: ci, country: co });
+    rows.push({ cityId: ci.id, countryId: co.id, tours: ci.activeTours, cityNames: ci.names ?? { [lang]: ci.name }, countryNames: co.names ?? { [lang]: co.name }, sampleImage: cityImage(ci) });
+  }
+  const top: HubCity[] = continent ? pickDestinations(rows, 8).flatMap((d) => {
+    const hit = byCity.get(d.cityId);
+    return hit ? [{ name: hit.city.name, country: hit.country.name, href: hit.city.href, tours: d.tours, image: d.image }] : [];
+  }) : [];
+  const sorprenden: HubCity[] = curated.flatMap((path) => {
+    for (const { city, country } of byCity.values()) {
+      if (`${country.slug}/${city.slug}` === path && city.activeTours > 0) {
+        const image = cityImage(city);
+        return image ? [{ name: city.name, country: country.name, href: city.href, tours: city.activeTours, image }] : [];
+      }
+    }
+    return [];
+  });
+  return { countries, top, sorprenden };
+}

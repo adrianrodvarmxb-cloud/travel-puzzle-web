@@ -3,6 +3,7 @@
  * Solo URLs canónicas indexables que responden 200. lastmod = último cambio real del contenido
  * (contentHash de la Ola 1 o guía editada), nunca la fecha del sync: la entrada no la recibe.
  */
+import { REGIONES, regionPath } from "@/destinations/lib/regiones"; // REQ-11609
 import { ROUTES, countryPath, cityPath, tourPath, type TourStatus } from "@/destinations/lib/routes";
 import type { SupportedLanguage } from "@/types";
 import { localeAlternates } from "@/i18n/lib/alternates";
@@ -127,6 +128,7 @@ export function buildSitemaps({ siteUrl, countries, cities, tours, trips = [], p
   const destinos: UrlEntry[] = [
     ...(primeraPieza ? [{ loc: abs(ROUTES.primeraPieza), lastmod: day(all) }] : []), // REQ-11112
     ...expand(ROUTES.destinos, day(all), hubLangs),
+    ...(countryOk.size ? REGIONES.flatMap((r) => expand(regionPath(r), day(all), hubLangs)) : []), // REQ-11609
     ...[...countryOk].flatMap((p) => expand(countryPath(p), day(countryLastmod(p)), langsOf.get(`p:${p}`))),
     ...[...cityLastmod].flatMap(([k, v]) => { const [p, c] = k.split("/"); return expand(cityPath(p, c), day(v), langsOf.get(`c:${k}`)); }),
   ];

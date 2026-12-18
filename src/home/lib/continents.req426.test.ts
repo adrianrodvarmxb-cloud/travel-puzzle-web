@@ -11,6 +11,7 @@ import { destinosHub } from "@/destinations/lib/destinos-hub";
 import { cityPath, countryPath, tourPath } from "@/destinations/lib/routes";
 import { sitemapInput } from "@/destinations/lib/page-model";
 import { buildSitemaps } from "@/seo/lib/sitemaps";
+import { REGIONES, regionPath } from "@/destinations/lib/regiones";
 import type { CityNode, CountryNode, TourCardModel } from "@/destinations/lib/catalog";
 import { DEFAULT_DICTIONARY } from "@/taxonomy/data";
 import { TEMAS } from "@/taxonomy/lib/types";
@@ -76,7 +77,11 @@ describe("REQ-426: continentes de /destinos y ejes sin dato", () => {
     const locs = [index, ...Object.values(files)].flatMap((x) => [...x.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]));
     const destinos = locs.filter((l) => l.includes("/destinos/"));
     expect(destinos.length).toBeGreaterThan(0);
-    for (const l of destinos) expect(new URL(l).pathname).not.toMatch(CONT);
+    // REQ-11609 (PO, tarjeta 18-12-2026 «Regiones, como Mega Travel»): las 3 páginas de región son hubs propios
+    // (/destinos/europa, /destinos/sudamerica, /destinos/asia); países, ciudades y fichas siguen sin continente.
+    const hubsRegion = new Set(REGIONES.map(regionPath));
+    expect(destinos.filter((l) => hubsRegion.has(new URL(l).pathname))).toHaveLength(REGIONES.length);
+    for (const l of destinos.filter((l) => !hubsRegion.has(new URL(l).pathname))) expect(new URL(l).pathname).not.toMatch(CONT);
   });
 
   it("REQ-426: región, atracción ícono, Pueblos Mágicos y biomas no se publican; los biomas solo son sinónimos de tema", () => {
