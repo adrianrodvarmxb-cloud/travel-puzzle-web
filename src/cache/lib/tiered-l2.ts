@@ -19,6 +19,12 @@ export interface KvLike {
 // REQ-11412 (reporte de D1 del 16-12-2026): `tours-metadata` (COUNT de activos, 4.5 M filas/día) y `countries` (GROUP BY por
 // país, 3 M/día): sin idioma y con resultado chico; en KV los rearma un centro de datos en vez de cada uno.
 export const KV_FAMILIES = ["catalog", "destinos", "home", "homeCarouselOrder", "homeCarouselPage", "catalogTotal", "homeTourCandidates", "homeStats", "homeGeo", "tours-metadata", "countries"] as const;
+/**
+ * REQ-10987 (18-12-2026, «D1 DB is overloaded» del deploy 50145104415): familias con candado global de recarga. Solo un
+ * isolate en el mundo rearma de D1 a la vez el índice del catálogo o el árbol de destinos.
+ */
+export const LEASE_FAMILIES = ["catalog", "destinos"] as const;
+const LEASE_PREFIX = "lease:";
 /** KV exige un TTL de al menos 60 s. */
 const KV_MIN_TTL = 60;
 /** Copia local que se llena desde KV (la frescura la decide `at`, no este TTL). */
@@ -55,7 +61,21 @@ export function createTieredL2(d: { local: L2Store; global: KvLike | null; famil
   const families = new Set<string>(d.families ?? KV_FAMILIES);
   const onError = d.onError ?? (() => {});
   const usesKv = (key: string) => !!d.global && families.has(familyOf(key)) && new TextEncoder().encode(key).length <= MAX_KEY;
+  const leaseFamilies = new Set<string>(LEASE_FAMILIES);
   return {
+    // REQ-10987: candado en KV; falla abierto (sin KV, familia ligera o KV caída, se puede cargar).
+    async lease(key, ttlSec) {
+      if (!usesKv(key) || !leaseFamilies.has(familyOf(key))) return true;
+      const leaseKey = LEASE_PREFIX + key;
+      try {
+        if (await d.global!.get(leaseKey)) return false;
+        await d.global!.put(leaseKey, String(Date.now()), { expirationTtl: Math.max(KV_MIN_TTL, Math.round(ttlSec)) });
+        return true;
+      } catch (err) {
+        onError("kv-lease", err);
+        return true;
+      }
+    },
     async get(key) {
       const hit = await d.local.get(key);
       if (hit || !usesKv(key)) return hit;

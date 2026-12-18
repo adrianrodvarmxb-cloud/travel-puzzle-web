@@ -115,3 +115,22 @@ describe("REQ-173 + INC-001: la cifra «8,054» no depende del Intl del navegado
     expect(homeCopy("es").tours(s.toursText!)).toBe("1,343 experiencias");
   });
 });
+
+describe("REQ-11563: description propia de /tours en los 6 idiomas", () => {
+  it("REQ-11563: en español es el texto de Adri, pulido", async () => {
+    const { catalogDescription } = await import("./catalog-name");
+    expect(catalogDescription("es")).toBe("Encuentra, compara y reserva experiencias: tours, excursiones y free tours en todo el mundo, con precio final en tu moneda y asesor en tu idioma por WhatsApp.");
+  });
+  it("REQ-11563: los 6 idiomas tienen su texto, con WhatsApp y 165 caracteres o menos, sin «gratis» ni cifras", async () => {
+    const { catalogDescription } = await import("./catalog-name");
+    const { SITE_META } = await import("@/seo/lib/meta");
+    for (const l of ["es", "en", "pt", "fr", "de", "it"]) {
+      const d = catalogDescription(l);
+      expect(d.length).toBeLessThanOrEqual(165);
+      expect(d).toContain("WhatsApp");
+      expect(d).not.toMatch(/gratis|gratuit|\d/i);
+      expect(d).not.toBe(SITE_META.description);
+    }
+    expect(new Set(["es", "en", "pt", "fr", "de", "it"].map(catalogDescription)).size).toBe(6);
+  });
+});

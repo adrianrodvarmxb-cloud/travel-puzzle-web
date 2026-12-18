@@ -27,11 +27,8 @@ describe("vista previa al compartir", () => {
 });
 
 describe("REQ-11547: título del inicio en Google = lema + qué ofrecemos (Adri, tarjeta 18-12-2026 14:16 UTC)", () => {
-  it("REQ-11547: el título de búsqueda lleva el lema, qué ofrecemos y la marca, en 60 caracteres o menos", async () => {
+  it("REQ-11547: en inglés el título de búsqueda sigue con el lema y qué ofrecemos", async () => {
     const { pageCopy } = await import("@/i18n/lib/copy");
-    expect(SITE_META.searchTitle).toBe("Te armamos tu viaje: tours y experiencias | Travel Puzzle");
-    expect(SITE_META.searchTitle.length).toBeLessThanOrEqual(60);
-    expect(pageCopy("es").home.title).toBe(SITE_META.searchTitle);
     expect(pageCopy("en").home.title).toBe("We put your trip together: tours & experiences | Travel Puzzle");
   });
   it("REQ-11547: la vista previa al compartir sigue con el título firmado el 3 nov", async () => {
@@ -39,5 +36,22 @@ describe("REQ-11547: título del inicio en Google = lema + qué ofrecemos (Adri,
     expect(SITE_META.title).toBe("Travel Puzzle · Te armamos tu viaje");
     expect(pageCopy("es").home.ogTitle).toBe(SITE_META.title);
     expect(pageCopy("en").home.ogTitle).toBe("Travel Puzzle · We put your trip together");
+  });
+});
+
+// REEMPLAZA en español a REQ-11547 (Adri, tarjeta «¿Qué título lleva el inicio en Google?», 18-12-2026 16:31 UTC).
+describe("REQ-11581: el inicio en Google dice «viajes, circuitos y tours desde México»", () => {
+  it("REQ-11581: título de búsqueda en español, 60 caracteres o menos, marca al inicio", async () => {
+    const { pageCopy } = await import("@/i18n/lib/copy");
+    expect(SITE_META.searchTitle).toBe("Travel Puzzle: viajes, circuitos y tours desde México");
+    expect(SITE_META.searchTitle.length).toBeLessThanOrEqual(60);
+    expect(pageCopy("es").home.title).toBe(SITE_META.searchTitle);
+  });
+  it("REQ-11581: descripción de búsqueda en español (≤ 160) y la vista previa al compartir no cambia", async () => {
+    const { pageCopy } = await import("@/i18n/lib/copy");
+    expect(SITE_META.searchDescription).toBe("Agencia de viajes desde México: circuitos, tours, free tours y traslados en todo el mundo, con precio final en pesos y un asesor en español por WhatsApp.");
+    expect(SITE_META.searchDescription.length).toBeLessThanOrEqual(160);
+    expect(pageCopy("es").home.description).toBe(SITE_META.searchDescription);
+    expect(SITE_META.description).toBe("Tours con guías locales en todo el mundo y un asesor en español que te acompaña por WhatsApp.");
   });
 });

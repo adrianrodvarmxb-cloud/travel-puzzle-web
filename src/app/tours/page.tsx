@@ -18,7 +18,7 @@ import type { Metadata } from 'next';
 import { taxonomyFiltersEnabled, toursRobots } from '@/taxonomy/lib/filters';
 import { formatDefs } from '@/taxonomy/lib/format-defs';
 import { DEFAULT_DICTIONARY } from '@/taxonomy/data';
-import { catalogName, catalogTitle } from '@/tours/lib/catalog-name';
+import { catalogDescription, catalogName, catalogTitle } from '@/tours/lib/catalog-name';
 import { slimToursPage, slimCountries } from '@/tours/lib/page-payload';
 import { ownTripsFirstPaint, ownTripsQueryFromParams } from '@/tours/lib/own-trips-view';
 import { JsonLd } from '@/components/destinations/JsonLd';
@@ -37,12 +37,14 @@ const toQuery = (params: Record<string, string | undefined>) =>
 // REQ-174 (sitelinks-google): title = nombre del menú + marca («Experiencias | Travel Puzzle»).
 /** T4 (REQ-413): con un filtro de la taxonomía, noindex,follow y canonical a /tours; sin él (o apagada), nada cambia. */
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }): Promise<Metadata> {
-  const title = catalogTitle(await getRouteLanguage());
+  const lang = await getRouteLanguage();
+  const title = catalogTitle(lang);
+  const description = catalogDescription(lang); // REQ-11563
   const r = toursRobots(toQuery(await searchParams), taxonomyOn());
   // REQ-660 REQ-661 REQ-670 (Gate 3): con LOCALE_URLS_ENABLED, canonical del idioma y hreflang; con filtro, noindex y sin hreflang.
   const loc = await hubLocaleMetadata('/tours', { filtered: !!r.robots });
-  if (loc) return { title: { absolute: title }, ...loc.meta, openGraph: { title, ...loc.meta.openGraph } };
-  return { title: { absolute: title }, openGraph: { title, images: OG_IMAGES /* REQ-11014 */ }, ...(r.robots ? { robots: r.robots, alternates: { canonical: r.canonical } } : {}) };
+  if (loc) return { title: { absolute: title }, description, ...loc.meta, openGraph: { title, description, ...loc.meta.openGraph } };
+  return { title: { absolute: title }, description, openGraph: { title, description, images: OG_IMAGES /* REQ-11014 */ }, ...(r.robots ? { robots: r.robots, alternates: { canonical: r.canonical } } : {}) };
 }
 
 interface ToursPageProps {
