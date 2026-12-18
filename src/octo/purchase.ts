@@ -242,7 +242,7 @@ export async function onPurchasePaid(requestId: string, d: PurchaseDeps): Promis
       .sendCustomer({ to: req.email, ...buildTicketEmail(ticket, delivery), ...(cal.adjunto ? { attachments: [cal.adjunto] } : {}) })
       .catch((e) => log(`correo del boleto ${req.ref}`, e));
     // REQ-11415: folio del sitio (SOL-…), número de Big Bus y teléfono; el boleto (correo) sale siempre.
-    const cuerpo = d.avisarMila ? avisoMilaCompra({ ref: req.ref, telefono: req.phone, idioma: lang, nombre: req.firstName, viaje: req.tripTitle, fecha: req.date,
+    const cuerpo = d.avisarMila ? avisoMilaCompra({ ref: req.ref, telefono: req.phone, idioma: idiomaCliente(req) /* REQ-11541 */, nombre: req.firstName, viaje: req.tripTitle, fecha: req.date,
       personas: req.adults + req.children + req.infants, confirmacion: confirmed.supplierReference ?? null }) : null;
     if (cuerpo) await d.avisarMila!(cuerpo).catch((e) => log(`aviso a Mila ${req.ref}`, e));
     return "confirmed";
