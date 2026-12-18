@@ -32,9 +32,12 @@ describe("REQ-11032: punto destacado en la description de la ficha", () => {
       .toBe("Camina por el Valle Sagrado. Tour en Cusco con un guía local. Duración: 3 h. Desde MXN $1,810.");
   });
 
-  it("REQ-11032: una ficha con resumen propio lo lleva en su description", () => {
-    const m = meta("tangol", { price: 1810, currency: "MXN" }, { brief: "Visita las pirámides del Sol y la Luna con entrada incluida. Regreso al hotel." });
-    expect(m.description.startsWith("Visita las pirámides del Sol y la Luna con entrada incluida.")).toBe(true);
+  // Decisión de Adri (18-12-2026 04:43 UTC, tarjeta del PR 1372): «opción B», solo arreglar el precio. El resumen del
+  // proveedor no entra (llega en español argentino); la descripción propia por ficha y en 6 idiomas va en REQ-11519.
+  it("REQ-11032: la description no usa el resumen del proveedor (decisión del PO, opción B)", () => {
+    const m = meta("tangol", { price: 1810, currency: "MXN" }, { brief: "Descubrí las pirámides del Sol y la Luna con entrada incluida. Regreso al hotel." });
+    expect(m.description).not.toContain("Descubrí");
+    expect(m.description).toContain("Desde MXN $1,810.");
   });
 
   it("REQ-11032: el precio sale con el formato que se ve en la ficha (miles con coma y símbolo)", () => {

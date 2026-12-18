@@ -271,12 +271,14 @@ export interface TourDetailFacts {
 }
 
 const PUNTO_ENCUENTRO_EN_DESCRIPCION = false; // REQ-11032
+// REQ-11032: Adri (18-12-2026, tarjeta del PR 1372) eligió «solo arreglar el precio»; reversible. Descripción propia: REQ-11519.
+const RESUMEN_PROVEEDOR_EN_DESCRIPCION = false;
 const MEETING: Record<string, string> = { es: "Punto de encuentro", en: "Meeting point" };
 
 // REQ-11032: el resumen permitido (briefText: proveedor que se enriquece y sin nombrar al operador); FREETOUR no copia el
 // suyo (como «En breve», REQ-10816) y usa su punto de encuentro, que la ficha ya muestra.
 function highlightFor(detail: TourDetailFacts | null, provider: string, operator: string | null, lang: string): string | null {
-  if (provider !== "freetour") {
+  if (provider !== "freetour" && RESUMEN_PROVEEDOR_EN_DESCRIPCION) {
     const own = fichaHighlight(briefText({ brief: detail?.brief ?? null, provider, operator }));
     if (own) return own;
   }
