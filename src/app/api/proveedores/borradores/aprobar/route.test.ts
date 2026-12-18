@@ -35,3 +35,13 @@ describe("REQ-11289: «estado <proveedor>» por la misma ruta", () => {
     expect(await r.json()).toEqual({ ok: false, respuesta: "El seguimiento de proveedores está apagado en el sitio." });
   });
 });
+
+describe("REQ-11593: decisión de un botón por la misma ruta", () => {
+  it("REQ-11593: sin la firma del puente 401; con PROVEEDORES_MILA_ON apagada lo dice sin tocar la base", async () => {
+    vi.stubEnv("MILA_AVISOS_SECRET", "secreto-de-prueba");
+    expect((await POST(pedir("Bearer otro", { texto: "dejar prov_1" }))).status).toBe(401);
+    vi.stubEnv("PROVEEDORES_MILA_ON", "false");
+    const r = await POST(pedir("Bearer secreto-de-prueba", { texto: "cerrar prov_1 dc:04" }));
+    expect(await r.json()).toEqual({ ok: false, respuesta: "El seguimiento de proveedores está apagado en el sitio." });
+  });
+});

@@ -24,7 +24,7 @@ function memoria(lista: ProveedorFila[]) {
     ultimoMensaje: async () => null,
     registrarDocumento: async () => {},
     mensajesDesde: async () => [], documentosDesde: async () => [],
-    marcarInvalidos: async () => {}, marcarChecklist: async () => {},
+    marcarInvalidos: async () => {}, marcarChecklist: async () => {}, guardarPreguntas: async () => {},
   };
   return { repo, mensajes, lista, estados: () => estados };
 }

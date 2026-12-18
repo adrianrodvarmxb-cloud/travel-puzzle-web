@@ -74,6 +74,10 @@ export function createProveedoresRepo(db: Db) {
       await db.run(`UPDATE "Proveedor" SET "correosInvalidos"=?, "updatedAt"=? WHERE "id"=?`, JSON.stringify(correos), ahora, id);
     },
     // REQ-1665: guarda los puntos de alta recibidos.
+    // REQ-11593: Adri cierra preguntas desde el botón de WhatsApp (cerrar no borra: guarda la fecha, G3).
+    async guardarPreguntas(id: string, preguntas: Pregunta[], ahora: string) {
+      await db.run(`UPDATE "Proveedor" SET "preguntas"=?, "updatedAt"=? WHERE "id"=?`, JSON.stringify(preguntas), ahora, id);
+    },
     async marcarChecklist(id: string, recibidos: string[], ahora: string) {
       await db.run(`UPDATE "Proveedor" SET "checklist"=?, "updatedAt"=? WHERE "id"=?`, JSON.stringify(recibidos), ahora, id);
     },

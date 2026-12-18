@@ -39,3 +39,12 @@ describe("REQ-11421: aviso al PO", () => {
     expect(avisoRespuesta({ proveedor: "X", texto: "Gracias, quedamos atentos.", propuesta: { contestadas: [], abiertas: [acuerdo], aMedias: [] } })).toBeNull();
   });
 });
+
+describe("REQ-11593: el aviso que pide decidir trae botones", () => {
+  it("REQ-11593: con proveedorId y algo contestado → Cerrar en la ficha / Dejarlas abiertas / Ver estado; sin proveedorId, igual que antes", () => {
+    const propuesta = { contestadas: [terminos], abiertas: [terminos, acuerdo], aMedias: [] };
+    const a = avisoRespuesta({ proveedor: "Destino Colombia", texto: "Les mando los términos.", propuesta, proveedorId: "prov_dc" });
+    expect(a!.opciones!.map((o) => o.comando)).toEqual(["cerrar prov_dc dc:04", "dejar prov_dc", "estado Destino Colombia"]);
+    expect(avisoRespuesta({ proveedor: "Destino Colombia", texto: "Les mando los términos.", propuesta })!.opciones).toBeUndefined();
+  });
+});
