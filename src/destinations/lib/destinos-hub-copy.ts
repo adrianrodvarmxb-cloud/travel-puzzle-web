@@ -1,4 +1,4 @@
-/** REQ-3475…3477: textos de /destinos en los 6 idiomas (pt/fr/it/de desde REQ-11427). Puro. */
+/** REQ-3475…3477: textos de /destinos en los 6 idiomas (pt/fr/it/de desde REQ-11427 REQ-11528). Puro. */
 import type { HubContinent } from "./destinos-hub";
 
 const es = {
@@ -30,7 +30,7 @@ const en: Copy = {
   azSub: "Every country where we have experiences",
   continents: { "america-norte": "North America & Caribbean", "america-sur": "South America", europa: "Europe", asia: "Asia & Middle East", africa: "Africa", oceania: "Oceania", otros: "Other destinations" },
 };
-// REQ-11427: pt, fr, it y de con su propia traducción (antes caían al inglés).
+// REQ-11427 REQ-11528: pt, fr, it y de con su propia traducción (antes caían al inglés).
 const pt: Copy = {
   searchLabel: "Encontre seu destino",
   searchPlaceholder: "Cidade ou país",
@@ -88,7 +88,7 @@ const de: Copy = {
   continents: { "america-norte": "Nordamerika und Karibik", "america-sur": "Südamerika", europa: "Europa", asia: "Asien und Naher Osten", africa: "Afrika", oceania: "Ozeanien", otros: "Weitere Reiseziele" },
 };
 const BY_LANG: Record<string, Copy> = { es, en, pt, fr, it, de };
-// REQ-11427
+// REQ-11427 REQ-11528
 export const destinosHubCopy = (lang: string): Copy => BY_LANG[lang] ?? en;
 /** Ancla de cada continente (chips del buscador → pestaña y lista A–Z). */
 export const continentAnchor = (c: HubContinent) => `continente-${c}`;

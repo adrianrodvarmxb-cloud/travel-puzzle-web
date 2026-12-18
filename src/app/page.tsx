@@ -60,7 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const loc = await hubLocaleMetadata("/");
   if (!loc) return {};
   const c = pageCopy(loc.lang).home;
-  return { title: { absolute: c.title }, description: c.description, ...loc.meta, openGraph: { title: c.title, description: c.description, ...loc.meta.openGraph } };
+  return { title: { absolute: c.title }, description: c.description, ...loc.meta, openGraph: { title: c.ogTitle /* REQ-11547: compartir conserva el título firmado */, description: c.description, ...loc.meta.openGraph } };
 }
 
 export default async function Home() {
@@ -94,7 +94,7 @@ export default async function Home() {
   const homeTours = [...data.featured, ...data.dayTrips.flatMap((d) => (d.type === "tour" ? [d.tour] : []))];
   const paid = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? homeTours.filter((t) => !t.isFree && t.price > 0) : [];
   const rates = paid.length ? await loadFx().catch(() => null) : null;
-  const priceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.price, currency: t.currency })), rates, lang); // REQ-11427: textos del precio en el idioma de la página
+  const priceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.price, currency: t.currency })), rates, lang); // REQ-11427 REQ-11528: textos del precio en el idioma de la página
   const contact = contactFromEnv(env);
   // REQ-582: ItemList de los carruseles con la URL canónica de cada tarjeta. Si el árbol falla, sin resolver (nunca tumba el inicio).
   const resolve = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined;

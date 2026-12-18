@@ -1,4 +1,5 @@
 import { sellerFor } from "@/ficha/lib/operator";
+import { paisDirigido } from '@/geo/lib/no-dirigidos';
 import { publicRating } from "@/ficha/lib/rating-visibility"; // REQ-10652
 import { taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
 import { taxonomyBlockEnabled } from '@/taxonomy/lib/block';
@@ -171,7 +172,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 query: (await searchParams) ?? {},
                 reviews: { items: tagProviderReviews(props.reviews ?? [], row?.providerId ?? tour.providerId), total: props.reviewsTotal ?? 0 }, // REQ-11080
                 fx: rates,
-                visitorCountry: h.get('cf-ipcountry'),
+                visitorCountry: paisDirigido(h.get('cf-ipcountry')) /* REQ-11566 */,
                 transport: props.crossSell?.items ?? [], // REQ-10860: la franja de hoy (`transportForPlace`) alimenta el bloque 19
                 kiwitaxi: props.transfer ?? null,
                 others, // REQ-10862

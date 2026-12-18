@@ -17,6 +17,7 @@
  * Nunca pinta neto ni margen: todo viene del modelo público.
  */
 import type React from 'react';
+import { paisDirigido } from '@/geo/lib/no-dirigidos';
 import { MobileBar } from '@/components/ficha/panel/MobileBar';
 import { mobileBarView } from '@/ficha/lib/mobile-bar';
 import { headers } from 'next/headers';
@@ -105,7 +106,7 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
     const unica = await loadTripFichaPage(
         { tripBySlug: async () => ({ trip, translations: tr, agencyName: data.agencyName }), env, now: () => new Date(), log: (e) => console.warn(`[ficha] viaje descartado (${e.kind}):`, e.reason) },
         trip.slug, fichaLang,
-        { query, reviews, fx, visitorCountry: h.get('cf-ipcountry'), transport, kiwitaxi, others, host: h.get('host') /* REQ-11163 */ },
+        { query, reviews, fx, visitorCountry: paisDirigido(h.get('cf-ipcountry')) /* REQ-11566 */, transport, kiwitaxi, others, host: h.get('host') /* REQ-11163 */ },
     ).catch((e) => { console.error('[viajes] ficha única:', (e as Error).message); return null; });
     if (!unica) return null;
 

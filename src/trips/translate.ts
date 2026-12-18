@@ -29,7 +29,7 @@ export async function translateTripLang(id: string, lang: TargetLang, d: Deps, o
   let failed = false;
   // Glosario: "Travel Puzzle" y "Free tour" viajan como marcadores y se reponen tal cual.
   const protectedItems = Object.fromEntries(todo.map((k) => [k, protectTerms(source[k])]));
-  // REQ-11427: el cron acota los lotes por corrida (maxLotes); lo que quede sigue pendiente para la siguiente.
+  // REQ-11427 REQ-11529: el cron acota los lotes por corrida (maxLotes); lo que quede sigue pendiente para la siguiente.
   const lotes = chunk(Object.fromEntries(todo.map((k) => [k, protectedItems[k].text])), 15, 5000);
   for (const batch of opts.maxLotes === undefined ? lotes : lotes.slice(0, Math.max(0, opts.maxLotes))) {
     try {
