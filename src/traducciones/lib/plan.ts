@@ -1,5 +1,5 @@
 /**
- * REQ-11427: qué hace cada corrida del cron de traducciones. Puro: cuándo corre, qué página de viajes o tours revisa
+ * REQ-11427 REQ-11529: qué hace cada corrida del cron de traducciones. Puro: cuándo corre, qué página de viajes o tours revisa
  * (la página sale del reloj, sin guardar estado), en qué orden van viajes y tours y qué viajes tienen textos pendientes.
  *
  * Límites del Worker: el cron comparte la invocación de cada minuto con sync-tours (30 s de CPU por omisión; 15 min de
@@ -14,19 +14,19 @@ export const PAGINA_VIAJES = 20;
 export const PAGINA_TOURS = 40;
 
 /** Minutos 1, 4, 7… (nunca en punto, donde ya corren proveedores e indexnow). */
-// REQ-11427
+// REQ-11427 REQ-11529
 export function tocaCorrer(now: Date): boolean {
   return now.getUTCMinutes() % CADA_MINUTOS === 1;
 }
 
 /** Número de corrida, estable dentro de la misma ventana de 3 minutos. */
-// REQ-11427
+// REQ-11427 REQ-11529
 export function corridaN(now: Date): number {
   return Math.floor(now.getTime() / 60_000 / CADA_MINUTOS);
 }
 
 /** Desplazamiento de la página que toca revisar; da la vuelta al llegar al final. */
-// REQ-11427
+// REQ-11427 REQ-11529
 export function offsetPorReloj(n: number, total: number, size: number): number {
   if (total <= 0 || size <= 0) return 0;
   const paginas = Math.ceil(total / size);
@@ -36,7 +36,7 @@ export function offsetPorReloj(n: number, total: number, size: number): number {
 export type Lado = "viajes" | "tours";
 
 /** Corridas pares empiezan por viajes y nones por tours; si a uno no le queda trabajo, sigue el otro. */
-// REQ-11427
+// REQ-11427 REQ-11529
 export function ordenDeLados(n: number, modo: { viajes: boolean; tours: boolean }): Lado[] {
   const orden: Lado[] = n % 2 === 0 ? ["viajes", "tours"] : ["tours", "viajes"];
   return orden.filter((l) => modo[l]);
@@ -45,7 +45,7 @@ export function ordenDeLados(n: number, modo: { viajes: boolean; tours: boolean 
 export interface ViajeFuente { id: string; source: Record<string, string>; translations: Translations }
 
 /** Viajes con textos que faltan o cuyo español cambió, por idioma (lo editado a mano nunca cuenta como pendiente). */
-// REQ-11427
+// REQ-11427 REQ-11529
 export function elegirViajes(rows: readonly ViajeFuente[]): { id: string; langs: TargetLang[] }[] {
   return rows
     .map((r) => ({ id: r.id, langs: TARGET_LANGS.filter((l) => planTranslation(r.source, r.translations[l]).todo.length > 0) }))

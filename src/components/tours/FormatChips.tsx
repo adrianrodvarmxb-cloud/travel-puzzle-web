@@ -6,7 +6,7 @@ import type { FormatChip } from '@/tours/lib/format-chips';
  * REQ-546…549: fila de chips de /tours con los tipos principales (mismas etiquetas que la tarjeta). Presentacional:
  * recibe los chips calculados (format-chips.ts) y avisa cuál se eligió; el filtro es ?formato= de T4.
  */
-// REQ-11426: `ariaLabel` en el idioma de la página (antes fijo en español).
+// REQ-11426 REQ-11528: `ariaLabel` en el idioma de la página (antes fijo en español).
 export function FormatChips({ chips, value, onChange, ariaLabel = 'Tipo de experiencia' }: { chips: FormatChip[]; value: string | null; onChange: (slug: string | null) => void; ariaLabel?: string }) {
     if (chips.length < 2) return null;
     return (
