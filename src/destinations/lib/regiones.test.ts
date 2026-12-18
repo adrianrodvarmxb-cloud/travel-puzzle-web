@@ -40,6 +40,7 @@ describe("REQ-11609: regiones para los enlaces bajo «Travel Puzzle» en Google"
     expect(p.h1).toBe("Viajes a Sudamérica desde México");
     expect(p.meta).toMatchObject({ canonical: `${site}/destinos/sudamerica`, index: true });
     expect(p.meta.description).toMatch(/^Viajes a Sudamérica desde México: circuitos, tours, free tours y traslados en /);
+    expect(p.intro).not.toMatch(/ y [^,]+ y más/); // nunca «Colombia y Chile y más»
     expect(p.crumbs.map((c) => c.href)).toEqual(["/", "/destinos", "/destinos/sudamerica"]);
     const h = regionHub(tree, "es", "america-sur", ALTO_IMPACTO_PATHS);
     expect(h.countries.map((c) => c.name)).toEqual(["Perú", "Ecuador", "Bolivia"]); // de más a menos tours; Europa y Asia no entran
