@@ -16,7 +16,7 @@ export const OTHERS_POOL = 12;
 
 export interface OthersDeps {
   /** Tours publicados de la ciudad, de pago (`paid`) o gratis, sin `excludeId`, más reseñados primero. */
-  toursInCity(q: { cityId: number; excludeId: string; paid: boolean; take: number }): Promise<OtherTourRow[]>;
+  toursInCity(q: { cityId: number; excludeId: string; paid: boolean; take: number; langs: string[] }): Promise<OtherTourRow[]>;
 }
 
 export interface OthersQuery {
@@ -33,9 +33,12 @@ export interface OthersQuery {
 
 export interface OthersResult { paid: OtherCard[]; free: OtherCard[]; includePaid: boolean }
 
+/** REQ-11454: títulos que usa la tarjeta (`pickTitle`: idioma de la ficha, luego es, luego en); los otros idiomas no se leen. */
+export const titleLangs = (lang: string): string[] => [...new Set([lang, "es", "en"])];
+
 // REQ-10862
 export async function loadOtherExperiences(deps: OthersDeps, q: OthersQuery): Promise<OthersResult> {
-  const base = { cityId: q.cityId, excludeId: q.excludeId, take: OTHERS_POOL };
+  const base = { cityId: q.cityId, excludeId: q.excludeId, take: OTHERS_POOL, langs: titleLangs(q.lang) }; // REQ-11454
   const [paidRows, freeRows] = await Promise.all([
     q.includePaid ? deps.toursInCity({ ...base, paid: true }) : Promise.resolve([] as OtherTourRow[]),
     deps.toursInCity({ ...base, paid: false }),
@@ -51,7 +54,7 @@ export async function loadOtherExperiences(deps: OthersDeps, q: OthersQuery): Pr
 export async function otherExperiencesDeps(): Promise<OthersDeps> {
   const { getPrisma } = await import("@/lib/prisma");
   return {
-    toursInCity: async ({ cityId, excludeId, paid, take }) => {
+    toursInCity: async ({ cityId, excludeId, paid, take, langs }) => {
       // REQ-11394: (cityId, isActive) + orden por reseñas lo resuelve el índice Tour_cityId_isActive_reviewsNumber_idx
       // (migración 0043) leyendo solo los tours de la ciudad; antes recorría todos los activos.
       const rows = await getPrisma().tour.findMany({
@@ -60,7 +63,8 @@ export async function otherExperiencesDeps(): Promise<OthersDeps> {
         take,
         select: {
           id: true, slug: true, providerId: true, priceValue: true, priceCurrency: true, titleImageURL: true, reviewsNumber: true,
-          translations: { select: { language: true, title: true } },
+          // REQ-11454: antes leía los 6 idiomas de cada tour (84 filas × 27 mil fichas al día en D1).
+          translations: { where: { language: { in: langs } }, select: { language: true, title: true } },
           city: { select: { slug: true } },
           country: { select: { iso2: true } },
         },

@@ -4,7 +4,7 @@
  * pasajero: tour, fecha y hora, opción, personas, número de confirmación de Tangol, recogida, lo cobrado en MXN, el
  * plazo de cancelación (`HoursCancelation` de las tarifas, si se tiene) y a quién escribir. Nunca neto, comisión ni
  * ResellerId (REQ-1543). Operador y asistencia en destino: REQ-10798; desde REQ-11191, dos bloques de contacto (Travel
- * Puzzle para la reserva; el operador el día del tour) y el operador con el literal del dictamen (REQ-11133). Idioma: el de la solicitud (es/en; el resto, es).
+ * Puzzle para la reserva; el operador el día del tour) y el operador con el literal del dictamen (REQ-11133). Idioma: el de la compra en los 6 idiomas del sitio (REQ-11538; antes es/en).
  */
 import { esc, kit, renderShell, supportCard, whatsappUrl, UI, BOTON_MILA, mensajeMila } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
@@ -15,8 +15,10 @@ import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
 import type { MakeBookingInput, MakeBookingResult } from "./booking";
 import { transferFromDescription } from "./option-transfer";
 import type { DetalleTour } from "@/acompanamiento/lib/detalle";
+import { longDayIn } from "@/cart/lib/copy"; // REQ-11538
+import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 
-export type VoucherLang = "es" | "en";
+export type VoucherLang = "es" | "en" | "pt" | "fr" | "de" | "it"; // REQ-11538
 
 export interface VoucherTangolInput {
   lang: VoucherLang;
@@ -84,31 +86,28 @@ export function avisoIdiomaVoucher(idioma: string | null | undefined): string | 
   return linea ? `${linea} · Este comprobante está disponible en español e inglés.` : null;
 }
 
-const MESES = {
-  es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
-  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-} as const;
-const DIAS = {
-  es: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
-  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-} as const;
-
 /** Fecha larga sin `Intl` (render determinista, INC-001). Si no es AAAA-MM-DD, devuelve el texto tal cual. */
 // REQ-11325
 export function fechaLarga(iso: string, lang: VoucherLang): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   if (!m) return iso;
-  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  const dow = DIAS[lang][new Date(Date.UTC(y, mo - 1, d)).getUTCDay()];
-  return lang === "en" ? `${dow}, ${MESES.en[mo - 1]} ${d}, ${y}` : `${dow} ${d} de ${MESES.es[mo - 1]} de ${y}`;
+  return longDayIn(`${m[1]}-${m[2]}-${m[3]}`, lang); // REQ-11538: la misma tabla de 6 idiomas del carrito
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
+// REQ-11538
+const PERSONAS: Record<VoucherLang, { a: string[]; c: string[]; i: string[] }> = {
+  es: { a: ["adulto", "adultos"], c: ["niño", "niños"], i: ["bebé", "bebés"] },
+  en: { a: ["adult", "adults"], c: ["child", "children"], i: ["infant", "infants"] },
+  pt: { a: ["adulto", "adultos"], c: ["criança", "crianças"], i: ["bebê", "bebês"] },
+  fr: { a: ["adulte", "adultes"], c: ["enfant", "enfants"], i: ["bébé", "bébés"] },
+  de: { a: ["Erwachsener", "Erwachsene"], c: ["Kind", "Kinder"], i: ["Kleinkind", "Kleinkinder"] },
+  it: { a: ["adulto", "adulti"], c: ["bambino", "bambini"], i: ["neonato", "neonati"] },
+};
+
 function personas(i: VoucherTangolInput): string {
-  const t = i.lang === "en"
-    ? { a: ["adult", "adults"], c: ["child", "children"], i: ["infant", "infants"] }
-    : { a: ["adulto", "adultos"], c: ["niño", "niños"], i: ["bebé", "bebés"] };
+  const t = PERSONAS[i.lang];
   return [[i.adults, t.a], [i.children, t.c], [i.infants, t.i]].filter(([n]) => (n as number) > 0).map(([n, w]) => plural(n as number, (w as string[])[0], (w as string[])[1])).join(", ");
 }
 
@@ -152,6 +151,87 @@ const T = {
     show: "Show this email (or the confirmation number) to the operator on the day of the tour.",
     meeting: "Meeting point", maps: "Open in Google Maps", duration: "Duration", tourLang: "Tour language", bring: "What to bring",
     calendar: "Add to my calendar", calendarNote: "The calendar file (.ics) is also attached.",
+  },
+  // REQ-11538
+  pt: {
+    subject: (ref: string) => `Travel Puzzle / Sua reserva está confirmada · ${ref}`,
+    status: "Reserva confirmada",
+    hero: "Sua reserva está confirmada!",
+    intro: (n: string) => `Olá ${n}, a Tangol Tours confirmou sua vaga e a cobrança já foi feita no seu cartão. Guarde este e-mail: é o seu comprovante para o dia do tour.`,
+    tour: "Tour", option: "Opção", when: "Data", time: "Horário de saída", who: "Pessoas", names: "Viajantes",
+    conf: "Confirmação da Tangol", pickup: "Busca", pickupTime: "Horário da busca", paid: "Cobrado", ref: "Referência Travel Puzzle",
+    policyTitle: "Cancelamentos e alterações",
+    policyHours: (h: number) => `Você pode pedir o cancelamento até ${h} horas antes da saída; depois desse prazo não é mais possível cancelar. ${reembolsoTotal("enPlazo", "pt")}`,
+    policyNone: "O prazo para cancelar depende do tour; confirmamos quando você nos escrever.",
+    policyHow: "Para cancelar ou alterar algo, escreva para nós no WhatsApp com sua referência e cuidamos disso com o operador.",
+    help: "Dúvidas antes do tour?",
+    waSub: "Toque no botão e escreva para a Mila no WhatsApp; sua referência já vai incluída.",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "pt", folio: ref, viaje, quiero: "tenho uma dúvida" }),
+    whatsapp: BOTON_MILA.pt, support: "Suporte",
+    myBooking: "Minha reserva", helpShort: "Ajuda", follow: "Siga-nos", slogan: "Montamos sua viagem", footer: "Travel Puzzle México · travelpuzzle.com.mx",
+    show: "Apresente este e-mail (ou o número de confirmação) ao operador no dia do tour.",
+    meeting: "Ponto de encontro", maps: "Ver no Google Maps", duration: "Duração", tourLang: "Idioma do tour", bring: "O que levar",
+    calendar: "Adicionar à minha agenda", calendarNote: "O arquivo de calendário (.ics) também vai anexado.",
+  },
+  fr: {
+    subject: (ref: string) => `Travel Puzzle / Votre réservation est confirmée · ${ref}`,
+    status: "Réservation confirmée",
+    hero: "Votre réservation est confirmée !",
+    intro: (n: string) => `Bonjour ${n}, Tangol Tours a confirmé votre place et votre carte a été débitée. Conservez cet e-mail : c'est votre justificatif le jour de la visite.`,
+    tour: "Visite", option: "Option", when: "Date", time: "Heure de départ", who: "Personnes", names: "Voyageurs",
+    conf: "Confirmation Tangol", pickup: "Prise en charge", pickupTime: "Heure de prise en charge", paid: "Débité", ref: "Référence Travel Puzzle",
+    policyTitle: "Annulations et modifications",
+    policyHours: (h: number) => `Vous pouvez demander l'annulation jusqu'à ${h} heures avant le départ ; passé ce délai, elle n'est plus possible. ${reembolsoTotal("enPlazo", "fr")}`,
+    policyNone: "Le délai d'annulation dépend de la visite ; nous vous le confirmons quand vous nous écrivez.",
+    policyHow: "Pour annuler ou modifier quoi que ce soit, écrivez-nous sur WhatsApp avec votre référence et nous nous en chargeons avec l'opérateur.",
+    help: "Des questions avant la visite ?",
+    waSub: "Touchez le bouton pour écrire à Mila sur WhatsApp ; votre référence est déjà incluse.",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "fr", folio: ref, viaje, quiero: "j'ai une question" }),
+    whatsapp: BOTON_MILA.fr, support: "Assistance",
+    myBooking: "Ma réservation", helpShort: "Aide", follow: "Suivez-nous", slogan: "Nous construisons votre voyage", footer: "Travel Puzzle México · travelpuzzle.com.mx",
+    show: "Présentez cet e-mail (ou le numéro de confirmation) à l'opérateur le jour de la visite.",
+    meeting: "Point de rendez-vous", maps: "Voir sur Google Maps", duration: "Durée", tourLang: "Langue de la visite", bring: "À emporter",
+    calendar: "Ajouter à mon agenda", calendarNote: "Le fichier de calendrier (.ics) est aussi joint.",
+  },
+  de: {
+    subject: (ref: string) => `Travel Puzzle / Ihre Buchung ist bestätigt · ${ref}`,
+    status: "Buchung bestätigt",
+    hero: "Ihre Buchung ist bestätigt!",
+    intro: (n: string) => `Hallo ${n}, Tangol Tours hat Ihren Platz bestätigt und Ihre Karte wurde belastet. Bewahren Sie diese E-Mail auf: Sie ist Ihr Buchungsnachweis am Tag der Tour.`,
+    tour: "Tour", option: "Option", when: "Datum", time: "Abfahrtszeit", who: "Personen", names: "Reisende",
+    conf: "Tangol-Bestätigung", pickup: "Abholung", pickupTime: "Abholzeit", paid: "Belastet", ref: "Travel-Puzzle-Referenz",
+    policyTitle: "Stornierungen und Änderungen",
+    policyHours: (h: number) => `Sie können die Stornierung bis ${h} Stunden vor Abfahrt beantragen; danach ist keine Stornierung mehr möglich. ${reembolsoTotal("enPlazo", "de")}`,
+    policyNone: "Die Stornofrist hängt von der Tour ab; wir bestätigen sie Ihnen, wenn Sie uns schreiben.",
+    policyHow: "Um etwas zu stornieren oder zu ändern, schreiben Sie uns per WhatsApp mit Ihrer Referenz, und wir klären es mit dem Veranstalter.",
+    help: "Fragen vor der Tour?",
+    waSub: "Tippen Sie auf die Schaltfläche, um Mila per WhatsApp zu schreiben; Ihre Referenz ist schon enthalten.",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "de", folio: ref, viaje, quiero: "ich habe eine Frage" }),
+    whatsapp: BOTON_MILA.de, support: "Support",
+    myBooking: "Meine Buchung", helpShort: "Hilfe", follow: "Folgen Sie uns", slogan: "Wir planen Ihre Reise", footer: "Travel Puzzle México · travelpuzzle.com.mx",
+    show: "Zeigen Sie diese E-Mail (oder die Bestätigungsnummer) am Tag der Tour dem Veranstalter.",
+    meeting: "Treffpunkt", maps: "In Google Maps öffnen", duration: "Dauer", tourLang: "Sprache der Tour", bring: "Mitzubringen",
+    calendar: "Zu meinem Kalender hinzufügen", calendarNote: "Die Kalenderdatei (.ics) ist ebenfalls angehängt.",
+  },
+  it: {
+    subject: (ref: string) => `Travel Puzzle / La tua prenotazione è confermata · ${ref}`,
+    status: "Prenotazione confermata",
+    hero: "La tua prenotazione è confermata!",
+    intro: (n: string) => `Ciao ${n}, Tangol Tours ha confermato il tuo posto e l'addebito sulla tua carta è stato effettuato. Conserva questa e-mail: è la tua ricevuta per il giorno del tour.`,
+    tour: "Tour", option: "Opzione", when: "Data", time: "Orario di partenza", who: "Persone", names: "Viaggiatori",
+    conf: "Conferma Tangol", pickup: "Prelievo", pickupTime: "Orario del prelievo", paid: "Addebitato", ref: "Riferimento Travel Puzzle",
+    policyTitle: "Cancellazioni e modifiche",
+    policyHours: (h: number) => `Puoi chiedere la cancellazione fino a ${h} ore prima della partenza; dopo questo termine non è più possibile cancellare. ${reembolsoTotal("enPlazo", "it")}`,
+    policyNone: "Il termine per cancellare dipende dal tour; te lo confermiamo quando ci scrivi.",
+    policyHow: "Per cancellare o modificare qualcosa, scrivici su WhatsApp con il tuo riferimento e lo gestiamo con l'operatore.",
+    help: "Domande prima del tour?",
+    waSub: "Tocca il pulsante e scrivi a Mila su WhatsApp; il tuo riferimento è già incluso.",
+    waText: (ref: string, viaje?: string | null) => mensajeMila({ lang: "it", folio: ref, viaje, quiero: "ho un dubbio" }),
+    whatsapp: BOTON_MILA.it, support: "Assistenza",
+    myBooking: "La mia prenotazione", helpShort: "Aiuto", follow: "Seguici", slogan: "Costruiamo il tuo viaggio", footer: "Travel Puzzle México · travelpuzzle.com.mx",
+    show: "Mostra questa e-mail (o il numero di conferma) all'operatore il giorno del tour.",
+    meeting: "Punto d'incontro", maps: "Apri in Google Maps", duration: "Durata", tourLang: "Lingua del tour", bring: "Cosa portare",
+    calendar: "Aggiungi al mio calendario", calendarNote: "In allegato trovi anche il file del calendario (.ics).",
   },
 } as const;
 
@@ -255,7 +335,7 @@ export function voucherDesdeReserva(p: {
   const tour = made?.tours.find((x) => !input.tour.optionCode || !x.optionCode || x.optionCode === input.tour.optionCode) ?? made?.tours[0] ?? null;
   const hhmm = (s: string | null | undefined) => (s && /^\d{2}:\d{2}/.test(s) ? s.slice(0, 5) : null);
   return {
-    lang: r.language === "en" ? "en" : "es",
+    lang: idiomaCompra(r.language), // REQ-11537
     ref: r.ref,
     firstName: r.firstName,
     tourTitle: r.tripTitle || tour?.tourName || "",
@@ -276,7 +356,7 @@ export function voucherDesdeReserva(p: {
     // REQ-11357 · REQ-11358 · REQ-11364
     ...(p.detalle ? { detalle: { puntoEncuentro: p.detalle.puntoEncuentro, mapsUrl: p.detalle.mapsUrl, duracion: p.detalle.duracion, idiomas: p.detalle.idiomas, queLlevar: p.detalle.queLlevar } } : {}),
     ...(p.calendario ? { calendario: p.calendario } : {}),
-    ...(r.language && r.language !== "es" && r.language !== "en" ? { idiomaPedido: r.language } : {}),
+    // REQ-11538: el voucher ya sale en el idioma de la compra; `idiomaPedido` (aviso «solo es/en» de REQ-11364) queda sin uso.
     ...(p.marca.empresa ? { empresa: p.marca.empresa } : {}), // REQ-11339
   };
 }

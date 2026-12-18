@@ -14,6 +14,7 @@ import type { SettleDeps } from "./settle";
 import type { SweepDeps } from "./hold-sweep";
 import { purchaseHooksFromEnv } from "@/octo/deps";
 import { tangolHeldHookFromEnv } from "@/tangol/booking-deps";
+import { extimeHeldHookFromEnv } from "@/tourcms/reserva-deps"; // REQ-11174
 import { avisoPOReservaDeps, plazoRetencionDeps, reservaHeldHook } from "@/reservas-proveedor/deps";
 import { componerAfterHeld } from "./lib/after-held";
 import { avisarAlPO } from "@/proveedores/aviso-po";
@@ -141,7 +142,8 @@ export function webhookDeps(): WebhookDeps {
     // REQ-10566: reserva automática de Tangol tras la retención (solo con TANGOL_RESERVA_AUTO_ENABLED = "true").
     // REQ-11263: y la solicitud de reserva al proveedor sin API (cada proveedor nace con reservaModo 'apagado').
     // Los dos corren; si uno falla, el otro sigue.
-    ...componerAfterHeld([tangolHeldHookFromEnv(e).afterHeld, reservaHeldHook(e)]),
+    // REQ-11174: Extime por TourCMS (solo con EXTIME_TOURCMS_ENABLED = "true" y el permiso de cobrar del candado).
+    ...componerAfterHeld([tangolHeldHookFromEnv(e).afterHeld, extimeHeldHookFromEnv(e).afterHeld, reservaHeldHook(e)]),
     // REQ-11252 (PO, 11-12-2026): cada retención le llega al PO por WhatsApp y correo con los datos para pedirla al proveedor.
     avisoPOHeld: (held) => avisarPORetencion(held, heldPODeps(e)),
     plazoRetencion: plazoRetencionDeps(), // REQ-11383

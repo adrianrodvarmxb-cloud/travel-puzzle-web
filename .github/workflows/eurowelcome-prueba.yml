@@ -1,0 +1,36 @@
+# REQ-11562: prueba de punta a punta de la API de Travelzee (Eurowelcome) SOLO en su modo de desarrollo (apidev.travelzee.com).
+# Hace: login → actividades → tarifas → canasta → checkout → reserva → cancelación. No toca el sitio.
+# Credenciales: el PO carga en GitHub (Settings → Secrets and variables → Actions) EUROWELCOME_USER y EUROWELCOME_PASSWORD,
+# las de desarrollo que dio Eurowelcome. Nunca se imprimen.
+name: Prueba Eurowelcome (desarrollo)
+on:
+  # Mientras no esté en main (workflow_dispatch solo existe desde main), corre al subir cambios de la pieza a su rama.
+  push:
+    branches: [claude/project-thread-zyrcf2]
+    paths: ['.github/workflows/eurowelcome-prueba.yml', 'src/eurowelcome/**', 'src/scripts/eurowelcome-prueba.ts']
+  workflow_dispatch:
+    inputs:
+      fecha:
+        description: Buscar salidas desde YYYY-MM-DD (vacío = dentro de 30 días)
+        required: false
+permissions:
+  contents: read
+jobs:
+  prueba:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Pruebas unitarias de la pieza
+        run: npx vitest run src/eurowelcome
+      - name: Prueba en el modo de desarrollo de Travelzee
+        env:
+          EUROWELCOME_USER: ${{ secrets.EUROWELCOME_USER }}
+          EUROWELCOME_PASSWORD: ${{ secrets.EUROWELCOME_PASSWORD }}
+          FECHA: ${{ inputs.fecha }}
+        run: |
+          if [ -z "$EUROWELCOME_USER" ] || [ -z "$EUROWELCOME_PASSWORD" ]; then echo "Faltan los secretos EUROWELCOME_USER / EUROWELCOME_PASSWORD en GitHub Actions"; exit 1; fi
+          npx tsx src/scripts/eurowelcome-prueba.ts $FECHA

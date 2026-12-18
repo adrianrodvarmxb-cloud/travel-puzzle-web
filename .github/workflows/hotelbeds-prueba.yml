@@ -1,0 +1,41 @@
+# REQ-10966: prueba de punta a punta de la Hotel Booking API de Hotelbeds (APItude) SOLO en su ambiente de prueba.
+# Hace: estado → disponibilidad → checkrates si aplica → reserva → cancelación simulada → cancelación (5-6 de 50 llamadas al día).
+# No toca el sitio. Las llaves las carga el PO en GitHub (Settings → Secrets and variables → Actions):
+# HOTELBEDS_API_KEY y HOTELBEDS_SECRET (las de «Hotel» del portal developer.hotelbeds.com). Nunca se imprimen.
+name: Prueba Hotelbeds (ambiente de prueba)
+on:
+  # Mientras no esté en main (workflow_dispatch solo existe desde main), corre al subir cambios de la pieza a su rama.
+  push:
+    branches: [claude/project-thread-zyrcf2]
+    paths: ['.github/workflows/hotelbeds-prueba.yml', 'src/hotelbeds/**', 'src/scripts/hotelbeds-prueba.ts']
+  workflow_dispatch:
+    inputs:
+      destino:
+        description: Código de destino de Hotelbeds (PMI = Mallorca)
+        default: "PMI"
+        required: true
+      fecha:
+        description: Entrada YYYY-MM-DD (vacío = dentro de 60 días)
+        required: false
+permissions:
+  contents: read
+jobs:
+  prueba:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Pruebas unitarias de la pieza
+        run: npx vitest run src/hotelbeds
+      - name: Prueba en el ambiente de prueba de Hotelbeds
+        env:
+          HOTELBEDS_API_KEY: ${{ secrets.HOTELBEDS_API_KEY }}
+          HOTELBEDS_SECRET: ${{ secrets.HOTELBEDS_SECRET }}
+          DESTINO: ${{ inputs.destino || 'PMI' }}
+          FECHA: ${{ inputs.fecha }}
+        run: |
+          if [ -z "$HOTELBEDS_API_KEY" ] || [ -z "$HOTELBEDS_SECRET" ]; then echo "Faltan los secretos HOTELBEDS_API_KEY / HOTELBEDS_SECRET en GitHub Actions"; exit 1; fi
+          npx tsx src/scripts/hotelbeds-prueba.ts "$DESTINO" $FECHA

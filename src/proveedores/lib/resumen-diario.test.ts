@@ -1,7 +1,7 @@
 // REQ-10670 / REQ-10677 (PO 13-12-2026: «A pero que tambien se envie por whatssapp»): resumen diario de Mila al PO.
 // npx vitest run src/proveedores/lib/resumen-diario.test.ts
 import { describe, expect, it } from "vitest";
-import { esHoraResumenDiario, textoResumenDiario, type DatosResumenDiario } from "./resumen-diario";
+import { esHoraResumenDiario, esLlamadaResumenDiario, textoResumenDiario, tocaResumenDiarioCron, type DatosResumenDiario } from "./resumen-diario";
 
 const base: DatosResumenDiario = {
   fecha: "jue 17 dic",
@@ -52,5 +52,20 @@ describe("REQ-10677: texto del resumen diario", () => {
     expect((t.match(/sí B-/g) ?? []).length).toBe(5);
     expect(t).toContain("…y 4 más en el panel");
     expect(t.length).toBeLessThanOrEqual(3800);
+  });
+});
+
+// REQ-10670 (18-12-2026, no llegó el resumen de las 8:00): corre en su propia llamada del cron, sola, a las 8:05 CDMX,
+// para que la revisión de proveedores de la hora en punto no la deje sin tiempo.
+describe("REQ-10670: el resumen diario tiene su propio turno en el cron", () => {
+  it("REQ-10670: toca solo a las 8:05 CDMX (14:05 UTC), una vez al día", () => {
+    expect(tocaResumenDiarioCron(new Date("2026-12-18T14:05:00Z"))).toBe(true);
+    expect(tocaResumenDiarioCron(new Date("2026-12-18T14:00:00Z"))).toBe(false); // la hora en punto es de la revisión
+    expect(tocaResumenDiarioCron(new Date("2026-12-18T14:06:00Z"))).toBe(false);
+    expect(tocaResumenDiarioCron(new Date("2026-12-18T15:05:00Z"))).toBe(false);
+  });
+  it("REQ-10670: la llamada aislada se pide con ?etapa=resumen-diario", () => {
+    expect(esLlamadaResumenDiario("https://internal/api/cron/proveedores?etapa=resumen-diario")).toBe(true);
+    expect(esLlamadaResumenDiario("https://internal/api/cron/proveedores")).toBe(false);
   });
 });
