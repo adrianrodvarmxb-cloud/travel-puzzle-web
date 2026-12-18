@@ -15,6 +15,9 @@
  * `wrangler.jsonc` (`TANGOL_ENABLED`) gobierna qué ve el público (gate C, REQ-1625); se enciende en su
  * propio PR (REQ-3506) con preview, humo y OK del PO.
  */
+import { codigosConDecisiones } from "../proveedores/lib/decision-tipo"; // REQ-11594
+import { claveAviso } from "../taxonomy/lib/tipo-nuevo"; // REQ-11594
+import { CODIGOS_TANGOL, categoriaIdDeTangol } from "../tangol/lib/taxonomia"; // REQ-11594
 import { metaColumnsPresent } from "../tangol/lib/meta-sql";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -137,9 +140,16 @@ function agencyTrips(): AgencyTripPlace[] {
   // REQ-10510: moneda de las tarifas; por omisión USD (DEFAULT_RATES_CURRENCY). Se cambia con la casilla «moneda» del workflow.
   const ratesCurrency = (process.env.TANGOL_RATES_CURRENCY ?? "").trim() || DEFAULT_RATES_CURRENCY;
   const api = createTangolApi({ config, fetch, onRaw });
+  // REQ-11594: lo que Adri eligió por WhatsApp para los tipos nuevos (tabla "TaxonomiaPar", export de solo lectura). Sin el
+  // export (migración 0051 sin aplicar) todo sigue como hoy.
+  const pares = existsSync(join(entrada, "taxonomia-pares.json")) ? readExportRows(json("taxonomia-pares.json")) as { clave: string; categoriaId: string | null; nueva: number }[] : [];
+  const codigosTangol = codigosConDecisiones(CODIGOS_TANGOL, pares.map((p) => ({ clave: p.clave, categoriaId: p.categoriaId == null ? null : Number(p.categoriaId) })));
+  if (pares.length) console.log(`Tipos decididos por el PO: ${pares.filter((p) => p.categoriaId != null).length} con categoría · ${pares.filter((p) => Number(p.nueva) === 1).length} piden categoría nueva`);
   const report = await runTangolSyncStep({
     api,
     repo,
+    categoryId: (tour) => categoriaIdDeTangol(tour, codigosTangol), // REQ-11594
+    tiposYaAvisados: pares.filter((p) => Number(p.nueva) === 1).map((p) => claveAviso("tangol", p.clave)), // REQ-11594
     now: new Date(),
     agencyTrips: agencyTrips(),
     ensayo: !escribir,
