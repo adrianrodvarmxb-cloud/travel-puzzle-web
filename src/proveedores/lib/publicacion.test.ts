@@ -118,6 +118,12 @@ describe("REQ-11438: reservar y cobrar (decisión 48, nivel 2)", () => {
     }
   });
 
+  it("REQ-11303: Fantástica China cita su convenio v6 firmado; para cobrar solo le faltan abogado y cuenta verificada", () => {
+    expect(altaDe("fantastica-china")!.reservarYCobrar.convenioFirmado).toMatch(/v6 firmado/);
+    expect(faltantes(altaDe("fantastica-china")!, "cobrar")).not.toContain("convenio firmado");
+    expect(permite("fantastica-china", "cobrar")).toBe(false);
+  });
+
   const config = (over: Partial<ConfigReserva> = {}): ConfigReserva => ({ ...CONFIG_RESERVA_INICIAL[0], reservaModo: "aprobacion", cobroAuto: true, ...over });
 
   it("REQ-11438: aunque D1 diga 'directo' y cobroAuto=1, sin alta queda apagado y sin cobro", () => {

@@ -191,7 +191,7 @@ export const ALTA_PROVEEDORES: readonly AltaProveedor[] = [
       respuestaEscrita: `${EXP("fantastica-china", "4, 8")}: confirmación escrita del 12-11-2026`,
       permisoContenido: `${EXP("fantastica-china", "7")}: fotos autorizadas con crédito (4-11-2026)`,
     },
-    reservarYCobrar: { convenioFirmado: null, revisadoAbogado: null, cuentaPagoVerificada: null },
+    reservarYCobrar: { convenioFirmado: "Acuerdo de intermediación v6 firmado (Parte B 15-12-2026, Parte A 16-12-2026; legal/firmados)" /* REQ-11303 */, revisadoAbogado: null, cuentaPagoVerificada: null },
     mila: {
       tyc: `${EXP("fantastica-china", "4")} y condiciones 2027-2028`,
       canales: `${EXP("fantastica-china", "2, 3")}: correo de operación acordado el 8-12-2026`,
