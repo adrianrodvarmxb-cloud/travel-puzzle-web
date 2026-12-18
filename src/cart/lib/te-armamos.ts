@@ -13,9 +13,9 @@ import { cartLang, type CartLang } from "./copy";
 export const PASO_CONFIRMA_ON = false;
 
 export interface PasoTeArmamos { n: 1 | 2 | 3 | 4; title: string; text: string }
-export interface TeArmamosView { title: string; lead: string; steps: PasoTeArmamos[]; milaButton: string; milaLead: string }
+export interface TeArmamosView { title: string; lead: string; steps: PasoTeArmamos[]; milaButton: string; milaLead: string; /** REQ-11650 */ visaTitle: string }
 
-type Copy = { title: string; lead: string; steps: [string, string][]; milaButton: string; milaLead: string };
+type Copy = { title: string; lead: string; steps: [string, string][]; milaButton: string; milaLead: string; visaTitle: string };
 
 const COPY: Record<CartLang, Copy> = {
   es: {
@@ -27,6 +27,7 @@ const COPY: Record<CartLang, Copy> = {
       ["Te confirmamos cada tour", "Antes de cada tour te mandamos el punto de encuentro y el contacto del operador."],
     ],
     milaButton: "Revisar mi viaje con Mila", milaLead: "Mila ve las piezas de tu viaje y te ayuda por WhatsApp.",
+    visaTitle: "Visa y requisitos de tu viaje",
   },
   en: {
     title: "We build your trip", lead: "Put several cities into one trip, step by step.",
@@ -37,6 +38,7 @@ const COPY: Record<CartLang, Copy> = {
       ["We confirm every tour", "Before each tour we send you the meeting point and the operator's contact."],
     ],
     milaButton: "Review my trip with Mila", milaLead: "Mila sees the pieces of your trip and helps you on WhatsApp.",
+    visaTitle: "Visa and entry requirements for your trip",
   },
   pt: {
     title: "Montamos sua viagem", lead: "Junte várias cidades em uma só viagem, passo a passo.",
@@ -47,6 +49,7 @@ const COPY: Record<CartLang, Copy> = {
       ["Confirmamos cada passeio", "Antes de cada passeio enviamos o ponto de encontro e o contato do operador."],
     ],
     milaButton: "Revisar minha viagem com a Mila", milaLead: "A Mila vê as peças da sua viagem e ajuda você pelo WhatsApp.",
+    visaTitle: "Visto e requisitos da sua viagem",
   },
   fr: {
     title: "Nous construisons votre voyage", lead: "Réunissez plusieurs villes en un seul voyage, étape par étape.",
@@ -57,6 +60,7 @@ const COPY: Record<CartLang, Copy> = {
       ["Nous confirmons chaque visite", "Avant chaque visite, nous vous envoyons le point de rendez-vous et le contact de l'opérateur."],
     ],
     milaButton: "Vérifier mon voyage avec Mila", milaLead: "Mila voit les éléments de votre voyage et vous aide sur WhatsApp.",
+    visaTitle: "Visa et conditions d'entrée de votre voyage",
   },
   it: {
     title: "Ti organizziamo il viaggio", lead: "Unisci più città in un solo viaggio, passo dopo passo.",
@@ -67,6 +71,7 @@ const COPY: Record<CartLang, Copy> = {
       ["Ti confermiamo ogni tour", "Prima di ogni tour ti inviamo il punto d'incontro e il contatto dell'operatore."],
     ],
     milaButton: "Rivedi il mio viaggio con Mila", milaLead: "Mila vede le parti del tuo viaggio e ti aiuta su WhatsApp.",
+    visaTitle: "Visto e requisiti d'ingresso del tuo viaggio",
   },
   de: {
     title: "Wir stellen Ihre Reise zusammen", lead: "Verbinden Sie mehrere Städte zu einer Reise, Schritt für Schritt.",
@@ -77,6 +82,7 @@ const COPY: Record<CartLang, Copy> = {
       ["Wir bestätigen jede Tour", "Vor jeder Tour senden wir Ihnen den Treffpunkt und den Kontakt des Veranstalters."],
     ],
     milaButton: "Meine Reise mit Mila prüfen", milaLead: "Mila sieht die Teile Ihrer Reise und hilft Ihnen auf WhatsApp.",
+    visaTitle: "Visum und Einreisebestimmungen Ihrer Reise",
   },
 };
 
@@ -87,5 +93,5 @@ export function teArmamos(lang: string | null | undefined, on: { mila: boolean; 
   const steps = c.steps
     .map(([title, text], i) => ({ n: (i + 1) as PasoTeArmamos["n"], title, text }))
     .filter((s) => (s.n === 3 ? on.mila : s.n === 4 ? on.confirma : true));
-  return { title: c.title, lead: c.lead, steps, milaButton: c.milaButton, milaLead: c.milaLead };
+  return { title: c.title, lead: c.lead, steps, milaButton: c.milaButton, milaLead: c.milaLead, visaTitle: c.visaTitle };
 }

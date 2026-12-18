@@ -54,3 +54,12 @@ describe("REQ-11649: «Te armamos tu viaje» y el botón de Mila en el idioma de
     expect(out).not.toContain("Te confirmamos cada tour");
   });
 });
+
+describe("REQ-11650: «Visa y requisitos» en «Tu viaje por día»", () => {
+  it("REQ-11650: con países en las piezas sale la sección; sin país, no", () => {
+    const con = renderToStaticMarkup(createElement(TripByDay, { view: view([line({ country: "AR" })]) }));
+    expect(con).toContain("data-viaje-visa");
+    expect(con).toContain("Visa y requisitos de tu viaje");
+    expect(renderToStaticMarkup(createElement(TripByDay, { view: view([line({})]) }))).not.toContain("data-viaje-visa");
+  });
+});

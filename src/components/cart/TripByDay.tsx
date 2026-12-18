@@ -39,6 +39,15 @@ export function TripByDay({ view, lang = 'es', milaHref = null }: { view: Itiner
                 {view.totals.length > 0 && <p className="font-semibold">{c.total}: <MontoVisitante text={view.totals.join(' + ')} /></p>}
                 {view.quotes > 0 && <p className="text-sm text-slate-300">{c.quotes(view.quotes)}</p>}
             </div>
+            {view.visa && view.visa.length > 0 && (
+                // REQ-11650: requisitos de los países del viaje (pasaporte mexicano), con la fuente de la ficha.
+                <div data-viaje-visa className="mt-4 rounded-2xl border border-white/15 p-4">
+                    <h3 className="font-semibold text-white">{m.visaTitle}</h3>
+                    <ul className="mt-2 space-y-1 text-sm text-slate-300">
+                        {view.visa.map((v, i) => <li key={i}>{v}</li>)}
+                    </ul>
+                </div>
+            )}
             {milaHref && (
                 // REQ-11431 (decisión 44): Mila lee este viaje (solo lectura) con el código que va oculto en el mensaje.
                 <div data-viaje-mila className="mt-4 flex flex-wrap items-center gap-3">
