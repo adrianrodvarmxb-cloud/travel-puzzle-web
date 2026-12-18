@@ -19,4 +19,4 @@ jobs:
           curl -sS -w "\nHTTP %{http_code}\n" -X POST "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos" \
             -H "authorization: Bearer $S" -H "content-type: application/json" \
             -d '{"negocio":"travel-puzzle","numero":"5216184486729","texto":"Prueba de avisos de Mila (diagnóstico 18-dic). Si te llega, contéstale «hola».","plantilla":"resumen_proveedores"}'
-          # 2026-12-18T01:30Z
+          # 2026-12-18T01:40Z tras zoefel-mila #277
