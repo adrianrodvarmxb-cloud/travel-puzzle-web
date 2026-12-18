@@ -104,10 +104,8 @@ export default async function TrasladosPage() {
             {/* REQ-172: el transporte no es un tour; es una categoría propia, aquí y no en /tours. */}
             <section id={TRANSPORT_SECTION_ID} aria-label="Transporte turístico" className="mx-auto max-w-5xl scroll-mt-24 px-4 pb-14 md:pb-20">
               {mode !== 'hidden' && <h2 className="text-2xl font-bold text-white md:text-3xl">Transporte turístico</h2>}
-              <p className="mt-3 max-w-2xl text-slate-300">
-                Buses turísticos para moverte por la ciudad a tu ritmo. Se piden bajo solicitud desde su ficha: confirmamos
-                disponibilidad y precio con el operador y no te cobramos nada hasta confirmar.
-              </p>
+              {/* REQ-11595: sin explicar retención ni solicitud al cliente; eso va en el acompañamiento. */}
+              <p className="mt-3 max-w-2xl text-slate-300">Buses turísticos para moverte por la ciudad a tu ritmo.</p>
               <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {transportList.map((t) => <ExperienceCard key={t.id} card={fromTripCard(t, 'es', tc.from)} />) /* REQ-520 */}
               </div>
