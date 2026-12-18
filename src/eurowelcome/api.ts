@@ -50,8 +50,10 @@ export function createTravelzeeApi({ usuario, password, fetch: fetchImpl, idioma
 
   async function call(method: string, path: string, body?: unknown): Promise<unknown> {
     if (!token) {
-      token = tokenDeLogin(await raw("POST", "/login", basicAuth(usuario, password)));
-      if (!token) throw new TravelzeeError("Login rechazado por Travelzee", 401);
+      const login = await raw("POST", "/login", basicAuth(usuario, password));
+      token = tokenDeLogin(login);
+      const msg = (login as { message?: unknown } | null)?.message;
+      if (!token) throw new TravelzeeError(`Login rechazado por Travelzee${typeof msg === "string" ? `: ${msg.slice(0, 120)}` : ""}`, 401);
     }
     return raw(method, path, `Bearer ${token}`, body);
   }

@@ -39,6 +39,8 @@ describe("flujo de reserva de Hotelbeds", () => {
       { roomId: 1, type: "AD", name: "Luis", surname: "Gómez" },
     ]);
     expect(r.clientReference).toBe("TP-PRUEBA-1");
+    // Hotelbeds respondió INVALID_DATA a una referencia de 23 caracteres (corrida 50328573078).
+    expect(() => pedidoReserva({ rateKey: "k", titular: { name: "A", surname: "B" }, pasajeros: [{ name: "A", surname: "B" }], clientReference: "TP-PRUEBA-1766072301000" })).toThrow();
   });
 
   it("REQ-10966: lee la confirmación y la cancelación", () => {

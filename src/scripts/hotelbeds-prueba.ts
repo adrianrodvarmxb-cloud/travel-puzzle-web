@@ -42,19 +42,21 @@ async function main() {
     rateKey = tarifaRevisada(rev) ?? (() => { throw new Error("checkrates sin tarifa"); })();
   } else console.log("3. Checkrates: no hace falta (BOOKABLE)");
 
-  const reserva = resultadoReserva(
-    await api.reservar(
+  const respReserva = await api.reservar(
       pedidoReserva({
         rateKey,
         titular: { name: "Prueba", surname: "Travelpuzzle" },
         pasajeros: [{ name: "Prueba", surname: "Travelpuzzle" }, { name: "Segunda", surname: "Travelpuzzle" }],
-        clientReference: `TP-PRUEBA-${Date.now()}`,
+        clientReference: `TP${Date.now().toString(36)}`.toUpperCase(), // Hotelbeds acepta máximo 20 caracteres
         remark: "Reserva de prueba de integración",
       }),
-    ),
   );
+  const reserva = resultadoReserva(respReserva);
   console.log("4. Reserva:", reserva.kind, reserva.kind === "confirmed" ? reserva.reference : reserva.code);
-  if (reserva.kind !== "confirmed") process.exit(1);
+  if (reserva.kind !== "confirmed") {
+    console.log("   mensaje de Hotelbeds:", (respReserva as { error?: { message?: string } }).error?.message ?? "(sin mensaje)");
+    process.exit(1);
+  }
 
   const sim = await api.cancelar(reserva.reference, "SIMULATION");
   console.log("5. Cancelación simulada (forma):", JSON.stringify(forma(sim)));

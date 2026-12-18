@@ -81,6 +81,7 @@ export interface Persona {
 // REQ-10966
 export function pedidoReserva(i: { rateKey: string; titular: Persona; pasajeros: Persona[]; clientReference: string; remark?: string }) {
   if (!i.pasajeros.length) throw new Error("Sin pasajeros");
+  if (!/^[A-Za-z0-9-]{1,20}$/.test(i.clientReference)) throw new Error("clientReference: máximo 20 letras, números o guiones");
   return {
     holder: { name: i.titular.name, surname: i.titular.surname },
     rooms: [{ rateKey: i.rateKey, paxes: i.pasajeros.map((p) => ({ roomId: 1, type: "AD" as const, name: p.name, surname: p.surname })) }],
