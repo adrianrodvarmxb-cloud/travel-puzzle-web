@@ -180,7 +180,8 @@ export const SQL_PENDIENTES = `SELECT t."id" AS id FROM "Tour" t
   WHERE t."isActive" = 1 AND NOT EXISTS (SELECT 1 FROM "TourDescripcionPropia" d WHERE d."tourId" = t."id" AND d."language" = 'es')
   ORDER BY t."reviewsNumber" DESC, t."id" LIMIT ?`;
 export const SQL_FUENTE = `SELECT t."id" AS id, t."providerId" AS proveedor, t."externalId" AS externalId, t."providerTitle" AS operador,
-  t."duration" AS duracion, t."rating" AS calificacion, t."reviewsNumber" AS numResenas, c."name" AS ciudad, p."name" AS pais,
+  t."duration" AS duracion, t."rating" AS calificacion, t."reviewsNumber" AS numResenas,
+  json_extract(c."translations", '$.es') AS ciudad, json_extract(p."translations", '$.es') AS pais,
   tr."title" AS titulo, tr."brief" AS resumen, tr."description" AS descripcion
   FROM "Tour" t JOIN "City" c ON c."id" = t."cityId" JOIN "Country" p ON p."id" = t."countryId"
   LEFT JOIN "TourTranslation" tr ON tr."tourId" = t."id" AND tr."language" = 'es'
