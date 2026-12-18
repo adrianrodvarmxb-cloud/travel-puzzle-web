@@ -21,7 +21,7 @@ const EN: typeof ES = {
   and: "and the",
 };
 
-// REQ-11427: nombres de los documentos en cada idioma (ya existen sus traducciones de cortesía con §J, REQ-10802).
+// REQ-11427 REQ-11527: nombres de los documentos en cada idioma (ya existen sus traducciones de cortesía con §J, REQ-10802).
 const OTROS: Record<string, typeof ES> = {
   pt: { ...EN, terms: "Termos e condições", privacy: "Aviso de privacidade", updated: "Última atualização", simplifiedTitle: "Aviso de privacidade simplificado", formNotice: "Ao continuar, você aceita os", and: "e o" },
   fr: { ...EN, terms: "Conditions générales", privacy: "Avis de confidentialité", updated: "Dernière mise à jour", simplifiedTitle: "Avis de confidentialité simplifié", formNotice: "En continuant, vous acceptez les", and: "et" },

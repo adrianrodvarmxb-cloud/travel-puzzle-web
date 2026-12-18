@@ -74,7 +74,7 @@
     "PROVEEDORES_BORRADORES_ON": "true",
     "PROVEEDORES_BORRADORES_MODO": "manual",
     // REQ-1568: resumen semanal (Adri, Claudia y 618 112 9459). REQ-11234 (PO, 11-12-2026): antes de «|» van los números del PO (618 448 6729, que reemplaza al 55 4853 8822, y 618 112 9459); cada aviso al PO les llega a los dos y además por correo. MILA_AVISOS_URL se llena con el puente de REQ-1663; el secreto MILA_AVISOS_SECRET lo carga el PO.
-    "RESUMEN_DESTINOS": "5216184486729,5216181129459,5215536490320|",
+    "RESUMEN_DESTINOS": "5216184486729,5216181129459|",
     // REQ-10758 (17-11-2026): puente de Mila encendido (zoefel-mila REQ-045); el secreto MILA_AVISOS_SECRET viaja con la versión (worker-secrets.ts).
     "MILA_AVISOS_URL": "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos",
     // Correo post-tour pidiendo reseña: se enciende cuando exista la página de reseñas.
@@ -299,8 +299,9 @@
     // REQ-677: encendida con OK del PO (Gate 3 «URL por idioma ya»), tras Olas 0–3 en main y ensayo #216 en verde.
     // REQ-11427 / REQ-11033 (cron de traducciones, sin variable nueva: el Worker está en el tope de 128): la lista
     // "true,traducir-viajes" traduce los viajes publicados y "true,traducir-viajes,traducir-tours" además los tours de
-    // Tangol (requiere la migración 0049). Viajes ENCENDIDO con el OK del PO (17-12-2026); Tangol tras aplicar la 0049.
-    "LOCALE_URLS_ENABLED": "true,traducir-viajes",
+    // Tangol (requiere la migración 0049). Viajes y Tangol ENCENDIDOS con el OK del PO (17-12-2026); la 0049 se aplicó en producción el 18-12 (run 50249408736).
+    // REQ-11519: «descripciones-propias» enciende el cron de descripción propia por ficha (migración 0050 aplicada el 18-12-2026).
+    "LOCALE_URLS_ENABLED": "true,traducir-viajes,traducir-tours,descripciones-propias",
     // Carruseles del home (REQ-450, REQ-453): «Los más elegidos» por medidor de reseñas (bayesiano, cualquier proveedor)
     // y «Excursiones de un día». "true" con preview con la bandera encendida, prueba de humo y OK del PO.
     "CARRUSELES_HOME_ENABLED": "true",

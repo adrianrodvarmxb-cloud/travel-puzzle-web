@@ -31,7 +31,7 @@ export const fichaSchema = z.object({
     languages: z.array(z.string().min(2).max(5)),
     season: z.string().nullable(),
     difficulty: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).nullable(),
-    ages: z.object({ childFrom: z.number().int().nonnegative(), childTo: z.number().int().nonnegative() }).nullable(),
+    ages: z.object({ childFrom: z.number().int().nonnegative(), childTo: z.number().int().nonnegative(), infantFrom: z.number().int().nonnegative().optional(), infantTo: z.number().int().nonnegative().optional() /* REQ-10646 */ }).nullable(),
     minPax: z.number().int().positive().nullable().optional(), // REQ-10898
   }),
   brief: z.string().nullable(),

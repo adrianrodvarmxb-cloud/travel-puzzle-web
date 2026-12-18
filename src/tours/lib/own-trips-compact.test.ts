@@ -71,3 +71,10 @@ describe("REQ-10979 parte 2: ownTrips de /tours con tabla de textos repetidos y 
     expect(v2).toBeLessThan(v1 * 0.75);
   });
 });
+
+describe("REQ-11524: la ruta final de /destinos llega igual al navegador", () => {
+  it("REQ-11524: un viaje con ruta de /destinos se empaca y desempaca sin cambiarla", () => {
+    const t = card({ id: "d1", path: "/destinos/fr/paris/brujas-ext-eur-t01-119" });
+    expect(unpackTripsInBrowser(packTripsForBrowser([t]))[0].path).toBe("/destinos/fr/paris/brujas-ext-eur-t01-119");
+  });
+});

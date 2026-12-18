@@ -44,6 +44,8 @@ export interface TangolRow {
   cancellationPolicy: string | null; availabilityRules: unknown;
   whatToBring: string | null; physicalRequirements: string | null; difficulty: string | null; providerNotes: string | null;
   childAgeFrom: number | null; childAgeTo: number | null;
+  /** REQ-10646: edades de bebé (InfFrom–InfTo); opcionales, sin ellas el paso de reserva no pinta rango. */
+  infantAgeFrom?: number | null; infantAgeTo?: number | null;
   /** REQ-11434: meses del año en que opera (1–12, columna `seasonMonths` de la 0047); opcional, sin ellos no hay temporada. */
   seasonMonths?: readonly number[] | null;
 }
@@ -85,7 +87,8 @@ export function tangolToFicha(i: TangolInput): FichaModel {
   const partido = (r.providerId ?? "").trim().toLowerCase() === TANGOL_PARTIDOS; // REQ-11173
   const meetingTitle = htmlToText(r.meetingPoint?.title) || null;
   const gallery = strs(r.images).filter((u) => /^https?:\/\//.test(u));
-  const ages = r.childAgeFrom !== null && r.childAgeTo !== null && r.childAgeTo >= r.childAgeFrom ? { childFrom: r.childAgeFrom, childTo: r.childAgeTo } : null;
+  const inf = r.infantAgeFrom != null && r.infantAgeTo != null && r.infantAgeTo >= r.infantAgeFrom ? { infantFrom: r.infantAgeFrom, infantTo: r.infantAgeTo } : {}; // REQ-10646
+  const ages = r.childAgeFrom !== null && r.childAgeTo !== null && r.childAgeTo >= r.childAgeFrom ? { childFrom: r.childAgeFrom, childTo: r.childAgeTo, ...inf } : null;
 
   return {
     id: r.id, provider: partido ? TANGOL_PARTIDOS : TANGOL, externalRef: String(r.externalId), code: null, slug: r.slug, lang: i.lang, section: "experiencias",

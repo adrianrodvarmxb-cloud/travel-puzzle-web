@@ -17,7 +17,7 @@ import { mentionsProviderBrand, titlesMentionBrand } from "./lib/brand";
 import { catalogTourFormat } from "@/tours/lib/card-format";
 import { isHomeDayTrip } from "./lib/day-trip";
 import { parseTourRankRows, tripCandidate, type TourCandidate, type TripCandidate } from "./lib/rank-row";
-import { visibleProvidersJson, type ProviderVisibilityEnv } from "@/catalog/lib/provider-visibility"; // REQ-3311, REQ-11437
+import { soloProveedoresVisibles, visibleProvidersJson, type ProviderVisibilityEnv } from "@/catalog/lib/provider-visibility"; // REQ-3311, REQ-11437
 import { showsProviderRating } from "@/ficha/lib/rating-visibility"; // REQ-10652
 
 export interface HomeTour {
@@ -65,7 +65,7 @@ export interface HomeReview {
   content: string;
   rate: number;
   addedAt: string;
-  tour: { id: string; titles: Record<string, string>; cityNames: Record<string, string> } | null;
+  tour: { id: string; titles: Record<string, string>; cityNames: Record<string, string>; href?: string /* REQ-11524 */ } | null;
 }
 
 export type HomeContinent = ContinentSummary & { names: Record<number, Record<string, string>>; images: string[] };
@@ -103,6 +103,8 @@ export interface HomeDeps {
   memoGeo?: GeoMemo;
   /** Viajes publicados y visibles (cualquier proveedor); ya cargados por la página. */
   ownTrips?: TripCard[];
+  /** REQ-11454: cliente sin filtro de proveedor para leer las tarjetas por llave primaria; sin él, `prisma`. */
+  prismaPorId?: PrismaClient;
 }
 
 const asNames = (j: unknown): Record<string, string> =>
@@ -274,11 +276,15 @@ async function loadTourCandidates(prisma: PrismaClient, prior: Prior, includePai
 }
 
 /** Tarjetas del home para los tours elegidos, en el orden dado. */
-async function hydrateTours(prisma: PrismaClient, ids: string[]): Promise<Map<string, HomeTour>> {
+// REQ-11454: con `candado`, `prisma` es el cliente SIN filtro de proveedor (llave primaria): con `providerId IN (…)` D1 (sin ANALYZE)
+// usa el índice (providerId, externalId) y lee toda la tabla Tour (10,383 filas × ~280 al día, reporte del 18-12). Mismo candado en memoria.
+// Con el cliente público (`candado` en false) el filtro ya va en el where, como antes.
+async function hydrateTours(prisma: PrismaClient, ids: string[], candado: boolean): Promise<Map<string, HomeTour>> {
   if (!ids.length) return new Map();
   const rows = await prisma.tour.findMany({ where: { id: { in: ids } }, select: TOUR_SELECT });
+  const visible = candado ? rows.filter(soloProveedoresVisibles(process.env as ProviderVisibilityEnv)) : rows;
   const out = new Map<string, HomeTour>();
-  for (const t of rows) {
+  for (const t of visible) {
     const titles = Object.fromEntries(t.translations.map((x) => [x.language, x.title]));
     if (!https(t.titleImageURL) || !Object.keys(titles).length || titlesMentionBrand(titles)) continue; // REQ-219
     out.set(t.id, {
@@ -323,8 +329,9 @@ export async function loadCarouselOrder(prisma: PrismaClient, includePaid: boole
 }
 
 /** Tarjetas de una página del carrusel, en el orden dado; lo que no se puede pintar (sin foto, marca en el título) se salta. */
-export async function hydrateCarouselItems(prisma: PrismaClient, items: readonly CarouselItem[], ownTrips: TripCard[]): Promise<HomeDayTrip[]> {
-  const tours = await hydrateTours(prisma, [...new Set(items.filter((x) => x.source === "tour").map((x) => x.id))]);
+// REQ-11454: `porId` = cliente sin filtro de proveedor para leer por llave primaria (la raíz lo inyecta).
+export async function hydrateCarouselItems(prisma: PrismaClient, items: readonly CarouselItem[], ownTrips: TripCard[], porId: PrismaClient = prisma): Promise<HomeDayTrip[]> {
+  const tours = await hydrateTours(porId, [...new Set(items.filter((x) => x.source === "tour").map((x) => x.id))], porId !== prisma);
   const tripById = new Map(ownTrips.map((t) => [t.id, t]));
   return items.flatMap((x): HomeDayTrip[] => {
     if (x.source === "tour") { const t = tours.get(x.id); return t ? [{ type: "tour", tour: t }] : []; }
@@ -333,11 +340,11 @@ export async function hydrateCarouselItems(prisma: PrismaClient, items: readonly
 }
 
 /** REQ-450 + REQ-453 + REQ-850…612: primera página de «Los más elegidos» y de «Excursiones de un día», y si hay más. */
-async function loadRankedCarousels(prisma: PrismaClient, includePaid: boolean, ownTrips: TripCard[], taxonomy?: CatalogClassifier, memo?: CandidatesMemo): Promise<{ featured: HomeTour[]; dayTrips: HomeDayTrip[]; more: { elegidos: boolean; excursiones: boolean } }> {
+async function loadRankedCarousels(prisma: PrismaClient, includePaid: boolean, ownTrips: TripCard[], taxonomy?: CatalogClassifier, memo?: CandidatesMemo, porId: PrismaClient = prisma): Promise<{ featured: HomeTour[]; dayTrips: HomeDayTrip[]; more: { elegidos: boolean; excursiones: boolean } }> {
   const order = await loadCarouselOrder(prisma, includePaid, ownTrips, taxonomy, memo); // REQ-11412
   const e = carouselPage(order.elegidos, 1);
   const d = carouselPage(order.excursiones, 1);
-  const [fe, dt] = await Promise.all([hydrateCarouselItems(prisma, e.items, ownTrips), hydrateCarouselItems(prisma, d.items, ownTrips)]);
+  const [fe, dt] = await Promise.all([hydrateCarouselItems(prisma, e.items, ownTrips, porId), hydrateCarouselItems(prisma, d.items, ownTrips, porId)]);
   // Hoy ningún viaje propio tiene reseñas: «Los más elegidos» solo puede traer tours; si un día las tienen, entran aquí.
   const featured = fe.flatMap((x) => (x.type === "tour" ? [x.tour] : []));
   return { featured, dayTrips: dt, more: { elegidos: e.hasMore, excursiones: d.hasMore } };
@@ -428,13 +435,13 @@ const settle = <T>(r: PromiseSettledResult<T>, fallback: T): T => {
 };
 
 /** Todo lo que el home muestra, leído de nuestro catálogo. Si algo falla, esa sección no aparece. */
-export async function loadHomeData({ prisma, highlights, includePaid, lang, carousels = false, ownTrips = [], taxonomy, memoCandidates, memoStats, memoGeo }: HomeDeps): Promise<HomeData> {
+export async function loadHomeData({ prisma, highlights, includePaid, lang, carousels = false, ownTrips = [], taxonomy, memoCandidates, memoStats, memoGeo, prismaPorId }: HomeDeps): Promise<HomeData> {
   // Frase destacada de cada tour (si falla, salen sin frase)
   const withQuotes = async (tours: HomeTour[]) => {
     const quotes = await highlights.listFiveStarForTours(tours.map((t) => t.externalId)).then((r) => pickHighlights(r, lang)).catch(() => new Map());
     return tours.map((t) => ({ ...t, quote: quotes.get(t.externalId)?.text ?? null }));
   };
-  const ranked = carousels ? loadRankedCarousels(prisma, includePaid, ownTrips, taxonomy, memoCandidates) : null; // REQ-270; REQ-11412
+  const ranked = carousels ? loadRankedCarousels(prisma, includePaid, ownTrips, taxonomy, memoCandidates, prismaPorId) : null; // REQ-270; REQ-11412; REQ-11454
   const [hero, dest, feat, sc, reviews, days] = await Promise.allSettled([
     memoGeo ? memoGeo("hero", () => loadHero(prisma)) : loadHero(prisma), // REQ-11412
     memoGeo ? memoGeo("destinos", () => loadDestinations(prisma)) : loadDestinations(prisma), // REQ-11412

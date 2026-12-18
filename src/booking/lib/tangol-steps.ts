@@ -64,7 +64,7 @@ export interface TangolStepsModel {
   options: TangolOptionChoice[];
   option: TangolOptionChoice | null;
   people: TangolPeople;
-  ages: { childFrom: number; childTo: number } | null;
+  ages: { childFrom: number; childTo: number; infantFrom?: number; infantTo?: number } | null; // REQ-10646
   childrenOffered: boolean;
   infantsOffered: boolean;
   quote: TangolQuote | null;
@@ -223,7 +223,7 @@ export function tangolSteps(i: {
   lang: FichaLang;
   slug: string;
   query: Query;
-  ages: { childFrom: number; childTo: number } | null;
+  ages: { childFrom: number; childTo: number; infantFrom?: number; infantTo?: number } | null; // REQ-10646
   /** Personas que ya traía la ficha (prellenado de Mila, REQ-10820); si no, 2/0/0. */
   prefill?: Partial<TangolPeople>;
   /** REQ-11324: FIX de Banxico para mostrar pesos finales; null = sin tipo de cambio, se queda la moneda del proveedor. */

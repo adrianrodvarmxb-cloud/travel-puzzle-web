@@ -95,6 +95,11 @@ export const postSchema = z.object({
   cta: z.object({ kind: z.enum(["whatsapp", "comercial"]), label: txt(60) }),
   /** REQ-3449: versión en inglés (opcional en el registro; el validador del agente la exige en entradas nuevas). */
   en: postEnSchema.optional(),
+  /** REQ-11520: versiones en portugués, francés, alemán e italiano, con la misma forma que `en`. */
+  pt: postEnSchema.optional(),
+  fr: postEnSchema.optional(),
+  de: postEnSchema.optional(),
+  it: postEnSchema.optional(),
 });
 
 export type PostInput = z.input<typeof postSchema>;

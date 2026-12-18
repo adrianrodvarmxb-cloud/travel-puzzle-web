@@ -27,11 +27,14 @@ const ENTRADAS: Entrada[] = [
     // REQ-11191 REQ-11377: asistencia en destino para el voucher (cl. 2.4), correo de Zhou Fan del 16-12-2026; PO «Los dos».
     emergencia: { telefono: "+86 131 6185 4154", oficina: "+86 10 5869 7082",
       fuente: "Correo de Zhou Fan (zhoufan@fantasticachina.com) del 16 dic 2026 a Claudia (cl. 2.4): oficina 861058697082; solo emergencias 8613161854154" },
-    fuente: { tipo: "correo_acordado", fecha: "2026-12-08", canal: "correo", correos: ["operacion03@fantasticachina.com"], sinFuente: ["copiasReservas"],
-      referencia: "Word del acuerdo modificado por Fantástica China («…v5-RNT-111control-de-cambios MODIFICADO 4DEC.docx») que Zhou Fan (zhoufan@fantasticachina.com) mandó el 8 dic 2026 pidiendo firmar esa versión: contacto de reservas operacion03@, cl. 1.5 (solo correo), 3.4, 3.5, 4.1 y 7.2; tarifario Tour Regular 2027-2028 p. 119-122" },
+    // REQ-11303 (agente Reservas, 17-12-2026): la fuente pasa al convenio firmado v6 (Parte B 15-12, Parte A 16-12).
+    fuente: { tipo: "convenio_firmado", fecha: "2026-12-16", canal: "correo", correos: ["operacion03@fantasticachina.com"], sinFuente: ["copiasReservas"],
+      referencia: "Acuerdo de intermediación Travel Puzzle – Fantástica China v6 firmado (Parte B 15 dic 2026, Parte A 16 dic 2026; knowledge/legal/fantastica-china-v6-2026-12-10): cl. 1.5 (solo correo, con copia a Travel Puzzle), 3.4 (confirmar antes de cobrar), 3.5 (pago por transferencia en la fecha de la factura), 4 (cancelación por tramos) y 4.8 (avisos operativos); contacto de reservas operacion03@ del correo de Zhou Fan del 8 dic 2026" },
     terminos: { cancelacion: "Tour Regular: 10 % de 45 a 30 días antes de la llegada; 20 % de 29 a 17; 30 % de 16 a 11; 50 % de 10 a 3; 100 % en las 48 h previas o no show. Gran Lujo: caso por caso, por escrito en la confirmación.",
       cambios: "En destino pueden cambiar orden de visitas, hoteles y horarios sin reembolso; precio ajustable por tipo de cambio hasta 30 días antes y suplemento en reservas dentro de los 28 días previos.",
-      pago: "Pago total por transferencia en la fecha límite de la factura de cada confirmación (referencia: 30 a 45 días antes; Gran Lujo 35). No aceptan tarjeta." } },
+      pago: "Pago total por transferencia en la fecha límite de la factura de cada confirmación (referencia: 30 a 45 días antes; Gran Lujo 35). No aceptan tarjeta.",
+      // REQ-11303 REQ-11351: tramos de la cl. 4 del v6 (Tour Regular): % que se devuelve si se cancela con al menos N días.
+      politica: { type: "custom", tiers: [{ daysBefore: 46, refundPct: 100 }, { daysBefore: 30, refundPct: 90 }, { daysBefore: 17, refundPct: 80 }, { daysBefore: 11, refundPct: 70 }, { daysBefore: 3, refundPct: 50 }, { daysBefore: 0, refundPct: 0 }] } } },
   { proveedorId: "exotic-escapes", canalReserva: "correo", correoReservas: "spain@exoticescapes.co.in", plazoHoras: 48,
     datosObligatorios: ["nombres", "pasaporte", "habitaciones", "regimen", "vuelos"], zonaHoraria: "Asia/Kolkata",
     // §3.4: «Estimada Priya:», en español (§3.3; el cambio a inglés es una decisión pendiente del PO); copia a Priya y Angela.

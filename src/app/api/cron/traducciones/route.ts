@@ -6,7 +6,7 @@ import { correrTraducciones } from '@/traducciones/cron';
 export const dynamic = 'force-dynamic';
 
 /**
- * REQ-11427 / REQ-11033: cron de traducciones (worker.ts la llama cada 3 minutos con CRON_SECRET). Traduce pocos
+ * REQ-11427 / REQ-11033 / REQ-11529: cron de traducciones (worker.ts la llama cada 3 minutos con CRON_SECRET). Traduce pocos
  * viajes publicados y tours de Tangol por corrida con Workers AI, sin pisar lo editado a mano.
  * Interruptor sin variable nueva: palabras «traducir-viajes» / «traducir-tours» en LOCALE_URLS_ENABLED (entra APAGADO).
  */

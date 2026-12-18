@@ -133,7 +133,7 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
         <input type="hidden" name="opcion" value={t.option.code} />
         <Contador name="adultos" label={c.adults} value={t.people.adults} min={1} max={20} />
         {t.childrenOffered && <Contador name="ninos" label={c.children} hint={t.ages ? c.childrenAges(t.ages.childFrom, t.ages.childTo) : undefined} value={t.people.children} min={0} max={20} />}
-        {t.infantsOffered && <Contador name="bebes" label={c.infants} value={t.people.infants} min={0} max={20} />}
+        {t.infantsOffered && <Contador name="bebes" label={c.infants} hint={t.ages?.infantFrom !== undefined && t.ages.infantTo !== undefined ? c.childrenAges(t.ages.infantFrom, t.ages.infantTo) : undefined} /* REQ-10646 */ value={t.people.infants} min={0} max={20} />}
       </AutoSubmitForm>
       {q && q.ok && q.total !== null && v && (
         <div data-total={q.total} data-total-mxn={v.final ? v.total : undefined} className="rounded-2xl bg-white/10 p-4">
@@ -143,7 +143,7 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
             ))}
           </ul>
           <p className="mt-3 flex justify-between text-lg font-bold"><span>{c.total}</span><span>{v.total}</span></p>
-          {v.note && <p className="mt-1 text-xs text-white/70">{v.note}</p>}
+          {v.note && <p className="mt-1 text-xs text-white/70">{v.equivale ? `${v.equivale} · ` : ""}{v.note}</p> /* REQ-11458 */}
         </div>
       )}
       {q && !q.ok && q.reason && <p data-motivo={q.reason} className="text-sm text-white/80">{c.reason[q.reason]}</p>}

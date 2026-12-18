@@ -1,5 +1,5 @@
 /**
- * REQ-11427: textos de las tarjetas de la página de ciudad en el idioma de la página (pt, fr, it, de).
+ * REQ-11427 REQ-11528: textos de las tarjetas de la página de ciudad en el idioma de la página (pt, fr, it, de).
  * El árbol de destinos se arma una vez en español con el título en inglés (REQ-662/665); aquí, sin mutarlo, cada
  * tarjeta toma su texto guardado en ese idioma: los tours del catálogo, su `TourTranslation`; los viajes de agencia,
  * `Trip.translations` (las llena el cron de traducción, PR #1345). Si falta, cae al español. El «Desde» del precio de
@@ -27,7 +27,7 @@ export function priceLabelIn(label: string | null | undefined, lang: string): st
   return m ? `${tripFromLabel(lang)} ${m[1]}` : label;
 }
 
-// REQ-11427
+// REQ-11427 REQ-11528
 export function cityWithTexts(city: CityNode, lang: string, texts: CityTexts): CityNode {
   if (!needsCityTexts(lang)) return city;
   const tourTitle = new Map<string, { own?: string; es?: string }>();

@@ -51,7 +51,7 @@ export interface FooterOptions extends HeaderOptions {
 const TITLES: Record<string, { explore: string; company: string; guides: string; help: string }> = {
   es: { explore: "Explora", company: "Empresa", guides: "Guías", help: "Ayuda" },
   en: { explore: "Explore", company: "Company", guides: "Guides", help: "Help" },
-  // REQ-11427
+  // REQ-11427 REQ-11527
   pt: { explore: "Explorar", company: "Empresa", guides: "Guias", help: "Ajuda" },
   fr: { explore: "Explorer", company: "Entreprise", guides: "Guides", help: "Aide" },
   de: { explore: "Entdecken", company: "Unternehmen", guides: "Reiseführer", help: "Hilfe" },
@@ -64,7 +64,7 @@ export const MILA_EN_PIE = true;
 const LABELS: Record<string, { howItWorks: string; help: string; whatsapp: string }> = {
   es: { howItWorks: "Cómo funciona", help: "Centro de ayuda", whatsapp: MILA_EN_PIE ? "Hablar con Mila" : "WhatsApp" },
   en: { howItWorks: "How it works", help: "Help center", whatsapp: MILA_EN_PIE ? "Talk to Mila" : "WhatsApp" },
-  // REQ-11427
+  // REQ-11427 REQ-11527
   pt: { howItWorks: "Como funciona", help: "Central de ajuda", whatsapp: MILA_EN_PIE ? "Falar com a Mila" : "WhatsApp" },
   fr: { howItWorks: "Comment ça marche", help: "Centre d'aide", whatsapp: MILA_EN_PIE ? "Parler à Mila" : "WhatsApp" },
   de: { howItWorks: "So funktioniert's", help: "Hilfe-Center", whatsapp: MILA_EN_PIE ? "Mit Mila sprechen" : "WhatsApp" },
@@ -117,7 +117,7 @@ export function footerColumns(o: FooterOptions): FooterColumn[] {
 const PAGE_TEXT: Record<string, Record<string, string>> = {
   es: { nosotros: "Nosotros", contacto: "Contacto" },
   en: { nosotros: "About us", contacto: "Contact" },
-  // REQ-11427
+  // REQ-11427 REQ-11527
   pt: { nosotros: "Quem somos", contacto: "Contato" },
   fr: { nosotros: "À propos", contacto: "Contact" },
   de: { nosotros: "Über uns", contacto: "Kontakt" },

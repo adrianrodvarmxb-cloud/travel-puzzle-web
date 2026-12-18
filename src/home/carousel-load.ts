@@ -16,7 +16,7 @@ import { homeCandidatesMemo } from "./candidates-cache"; // REQ-11412
 import { loadFx, loadTripCards } from "@/trips/public-load";
 import { priceLabelsFor } from "@/tours/lib/price-label";
 import { isPrimeraPiezaEnabled } from "@/tours/lib/menu";
-import { fromHomeTour, fromTripCard, withFinalHref } from "@/tours/lib/card-sources";
+import { fromHomeTour, fromTripCard, withFinalHref, withFinalTripPath } from "@/tours/lib/card-sources";
 import { getDestinations } from "@/destinations/server";
 import { canonicalHrefs } from "@/seo/lib/itemlist";
 import { tripCopy } from "@/trips/lib/copy";
@@ -36,15 +36,17 @@ export async function loadCarouselPageCards({ c, p, lang }: { c: HomeCarouselId;
     const order = await cached(cacheKey("homeCarouselOrder", { lang, includePaid, tax, v: 4 /* REQ-1250: «Excursiones de un día» cambia con REQ-1253; REQ-1260; REQ-10515/10516 todos los proveedores */ }), POLICY.home, () =>
       withRetry(() => loadCarouselOrder(prisma, includePaid, ownTrips, homeTaxonomy(tax), homeCandidatesMemo)));
     const page = carouselPage(order[c], p);
-    const items = await withRetry(() => hydrateCarouselItems(prisma, page.items, ownTrips));
+    const items = await withRetry(() => hydrateCarouselItems(prisma, page.items, ownTrips, getPrisma({ todosLosProveedores: true }) /* REQ-11454 */));
     const tours = items.flatMap((x) => (x.type === "tour" ? [x.tour] : []));
     const paid = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? tours.filter((t) => !t.isFree && t.price > 0) : [];
     const rates = paid.length ? await loadFx().catch(() => null) : null;
-    const labels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.price, currency: t.currency })), rates, lang); // REQ-11427: textos del precio en el idioma de la página
+    const labels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.price, currency: t.currency })), rates, lang); // REQ-11427 REQ-11528: textos del precio en el idioma de la página
     const from = tripCopy(lang).from;
     // REQ-668: las páginas siguientes también enlazan la ficha final (sin el 301 de /tours/{id}).
-    const fin = withFinalHref(isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined);
-    const cards = items.map((x) => (x.type === "tour" ? fromHomeTour(fin(x.tour), { lang, priceLabel: labels[x.tour.id] }) : fromTripCard(x.trip, lang, from)));
+    const resolve = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined;
+    const fin = withFinalHref(resolve);
+    const finTrip = withFinalTripPath(resolve); // REQ-11524
+    const cards = items.map((x) => (x.type === "tour" ? fromHomeTour(fin(x.tour), { lang, priceLabel: labels[x.tour.id] }) : fromTripCard(finTrip(x.trip), lang, from)));
     return { cards, hasMore: page.hasMore };
   });
 }

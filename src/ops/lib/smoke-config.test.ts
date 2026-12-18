@@ -92,3 +92,14 @@ describe("parseSmokeConfig (REQ-305)", () => {
     expect(parseSmokeConfig({ fixed: ["/"] })).toEqual({ fixed: ["/"], optional: [], discover: [], legacy: [], flagged: {}, flaggedDiscover: {}, localeContract: {} }); // REQ-675: nuevas claves con valor vacío por defecto
   });
 });
+
+describe("REQ-11524: /tours enlaza la ficha final de los viajes", () => {
+  it("REQ-11524: el descubrimiento de /tours acepta la ficha de /destinos y sigue exigiendo 2", () => {
+    const rule = config.discover.find((r) => r.from === "/tours")!;
+    const re = new RegExp(rule.pattern);
+    expect(re.test("/destinos/fr/paris/brujas-ext-eur-t01-119")).toBe(true);
+    expect(re.test("/viajes/peru/tour-maras-y-moray-iwp-pe-t01-013")).toBe(true);
+    expect(re.test("/destinos/fr")).toBe(false);
+    expect(rule.take).toBe(2);
+  });
+});

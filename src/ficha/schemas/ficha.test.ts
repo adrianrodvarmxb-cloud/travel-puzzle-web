@@ -22,3 +22,14 @@ describe("REQ-10776: esquema de la ficha", () => {
     expect(checkFicha({ ...fichaEjemplo(), extra: 1 })).toMatchObject({ ok: false }); // llave desconocida en la raíz
   });
 });
+
+describe("REQ-10646: las edades de bebé pasan la validación de la ficha", () => {
+  it("REQ-10646: checkFicha conserva infantFrom/infantTo (Zod no los quita) y siguen siendo opcionales", () => {
+    const base = fichaEjemplo();
+    const con = checkFicha({ ...base, facts: { ...base.facts, ages: { childFrom: 3, childTo: 9, infantFrom: 0, infantTo: 2 } } });
+    expect(con.ok && con.ficha.facts.ages).toEqual({ childFrom: 3, childTo: 9, infantFrom: 0, infantTo: 2 });
+    const sin = checkFicha(fichaEjemplo());
+    expect(sin.ok && sin.ficha.facts.ages).toEqual({ childFrom: 3, childTo: 9 });
+  });
+});
+

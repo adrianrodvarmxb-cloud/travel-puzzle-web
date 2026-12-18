@@ -12,6 +12,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { validateAgainstSite } from "../blog/diario-run";
 import { postPath } from "../blog/lib/registry";
 import type { PostInput } from "../blog/lib/schema";
@@ -153,7 +154,8 @@ async function revisar() {
     if (tipo === "blog") {
       const r = await elegirBlog(dir, hoy);
       if (!r) { pasos.push(`- ⚠️ ${d.motivo}, pero la reserva del blog no tiene ninguna entrada que pase hoy. Hoy NO se publica el blog.`); continue; }
-      await despachar(WF.blog, { entrada: Buffer.from(JSON.stringify(r.entrada)).toString("base64") });
+      // REQ-11521: con los 6 idiomas la entrada pasa el tope de 65,535 caracteres del input; va con gzip (el workflow la descomprime).
+      await despachar(WF.blog, { entrada: gzipSync(Buffer.from(JSON.stringify(r.entrada))).toString("base64") });
       pasos.push(`- 📦 ${d.motivo}: «${(r.entrada as { title?: string }).title ?? r.archivo}» (${r.archivo}).`);
     } else {
       const gs = await elegirGuias(dir, hoy);

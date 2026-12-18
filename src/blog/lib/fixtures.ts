@@ -73,6 +73,8 @@ export function sampleDaily(over: Partial<PostInput> = {}): PostInput {
     imagenes: [{ formato: "dos", despues: 1, fotos: [sampleImage("a"), sampleImage("b")] }],
     // REQ-3452: versión en inglés (gate B2), misma estructura que la española.
     en: sampleDailyEn({ targetTerm: `english ${String(over.targetTerm ?? "termino diario de prueba")}` }),
+    // REQ-11521: versiones en pt, fr, de e it con la misma estructura.
+    ...sampleDailyLangs(String(over.targetTerm ?? "termino diario de prueba")),
     ...over,
   };
 }
@@ -94,4 +96,15 @@ export function sampleDailyEn(over: Record<string, unknown> = {}) {
     imagenes: [{ alts: ["Photo a", "Photo b"] }],
     ...over,
   };
+}
+
+/** REQ-11521: versiones en pt, fr, de e it de la entrada diaria de prueba (misma estructura que la inglesa). */
+export function sampleDailyLangs(term = "termino diario de prueba") {
+  const como = {
+    pt: "Escrito pela equipe editorial com apoio de IA, a partir das fontes públicas indicadas e do catálogo do site.",
+    fr: "Rédigé par l'équipe éditoriale avec l'aide de l'IA, à partir des sources publiques citées et du catalogue du site.",
+    de: "Von der Redaktion mit Unterstützung von KI verfasst, auf Grundlage der verlinkten öffentlichen Quellen und des Katalogs der Website.",
+    it: "Scritto dalla redazione con il supporto dell'IA, a partire dalle fonti pubbliche citate e dal catalogo del sito.",
+  };
+  return Object.fromEntries((["pt", "fr", "de", "it"] as const).map((l) => [l, sampleDailyEn({ targetTerm: `${l} ${term}`, comoLoSabemos: como[l] })])) as Record<"pt" | "fr" | "de" | "it", ReturnType<typeof sampleDailyEn>>;
 }

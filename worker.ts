@@ -12,6 +12,8 @@ import { default as handler } from "./.open-next/worker.js";
 import { serveWithCache, type PageCache } from "./src/perf/worker-cache";
 import { enVentanaBigBus } from "./src/octo/lib/sync-window";
 import { tocaCorrer as tocaTraducciones } from "./src/traducciones/lib/plan";
+import { tocaCorrerDescripciones } from "./src/seo/lib/descripcion-propia";
+import { tocaResumenDiarioCron } from "./src/proveedores/lib/resumen-diario";
 
 interface Env {
   CRON_SECRET?: string;
@@ -83,6 +85,13 @@ export default {
       ctx.waitUntil(handler.fetch(proveedores, env, ctx).then(async (res: Response) => console.log(`[cron] proveedores → ${res.status} ${await res.text()}`)));
     }
 
+    // REQ-10670: el resumen diario de Mila a Adri y Claudia, solo y en su propio turno (8:05 CDMX), para que la revisión
+    // de la hora en punto no lo deje sin tiempo (18-12-2026 no llegó).
+    if (tocaResumenDiarioCron(ahora)) {
+      const resumen = new Request("https://internal/api/cron/proveedores?etapa=resumen-diario", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+      ctx.waitUntil(handler.fetch(resumen, env, ctx).then(async (res: Response) => console.log(`[cron] resumen-diario → ${res.status} ${await res.text()}`)));
+    }
+
     // REQ-3484: cada hora (minuto 30), aviso del día 5 y liberación de retenciones de tarjeta vencidas.
     // La ruta no hace nada mientras STRIPE_HOLD_ENABLED no sea "true".
     if (ahora.getUTCMinutes() === 30) {
@@ -101,6 +110,12 @@ export default {
     if (tocaTraducciones(now)) {
       const traducciones = new Request("https://internal/api/cron/traducciones", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
       ctx.waitUntil(handler.fetch(traducciones, env, ctx).then(async (res: Response) => console.log(`[cron] traducciones → ${res.status} ${await res.text()}`)));
+    }
+    // REQ-11519: cada 3 minutos (2, 5, 8…), descriptions propias de las fichas con Workers AI.
+    // La ruta no hace nada mientras LOCALE_URLS_ENABLED no traiga «descripciones-propias».
+    if (tocaCorrerDescripciones(now)) {
+      const descripciones = new Request("https://internal/api/cron/descripciones", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+      ctx.waitUntil(handler.fetch(descripciones, env, ctx).then(async (res: Response) => console.log(`[cron] descripciones → ${res.status} ${await res.text()}`)));
     }
     // Cada 5 minutos: recordatorios y reseña post-tour.
     if (new Date().getUTCMinutes() % 5 === 0) {

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getPrisma, getD1 } from '@/lib/prisma';
+import { fallasSecundarias } from '@/catalog/lib/cron-resultado';
 import { createFreetourApi } from '@/freetour/api';
 import { resolveFreetourConfig } from '@/freetour/lib/hosts';
 import { runSyncStep } from '@/catalog/sync';
@@ -105,7 +106,10 @@ export async function GET(request: Request) {
               now,
             }).catch((e) => ({ error: (e as Error).message }))
           : 'off';
-        return NextResponse.json({ success: true, ...guarded, reviews, departures, taxonomy, taxonomyStored });
+        // REQ-11517: un paso secundario con error no se reporta como éxito (queda en los logs del Worker).
+        const fallas = fallasSecundarias({ departures, taxonomy, taxonomyStored });
+        if (fallas.length > 0) console.error('[sync-tours] pasos secundarios con error:', fallas.join(' | '));
+        return NextResponse.json({ success: fallas.length === 0, fallas, ...guarded, reviews, departures, taxonomy, taxonomyStored });
       }
       return NextResponse.json({ success: guarded.action !== 'abort', ...guarded });
     }

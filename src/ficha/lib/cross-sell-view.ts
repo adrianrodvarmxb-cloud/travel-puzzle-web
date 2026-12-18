@@ -15,7 +15,7 @@ import { mixRecommendations } from "@/booking/lib/recommendations";
 import { NEAR_EXCLUDED_PROVIDERS, NEAR_MAX, transportAllowedFor } from "@/geo/lib/near";
 import type { TransferCardView } from "@/trips/lib/transfer-card";
 import { GUARANTEE_L } from "./guarantees";
-import { avisoJ, textoLegalEn, type AvisoJView } from "./textos-idiomas"; // REQ-11427
+import { avisoJ, textoLegalEn, type AvisoJView } from "./textos-idiomas"; // REQ-11427 REQ-11527
 import { LEGAL_PATHS } from "@/legal/lib/labels";
 import type { FichaLang, FichaModel } from "./model";
 
@@ -29,12 +29,12 @@ const COPY = {
   de: { completa: "Vervollständige deine Reise", otras: (city: string) => `Weitere Erlebnisse in ${city}` },
   it: { completa: "Completa il tuo viaggio", otras: (city: string) => `Altre esperienze a ${city}` },
 };
-// REQ-11427: cada idioma del sitio con su texto (antes pt/fr/de/it caían a inglés).
+// REQ-11427 REQ-11527: cada idioma del sitio con su texto (antes pt/fr/de/it caían a inglés).
 const copy = (lang: FichaLang) => COPY[lang] ?? COPY.en;
 
 /** Tarjeta de transporte propio o de agencia (ya elegida por `nearUnified`). */
 export interface TransportCard { id: string; title: string; href: string; provider: string | null; imageUrl?: string | null }
-/** `noteLang`: idioma real de la nota §L; `aviso`: leyenda §J cuando la nota va traducida (REQ-11427). */
+/** `noteLang`: idioma real de la nota §L; `aviso`: leyenda §J cuando la nota va traducida (REQ-11427 REQ-11527). */
 export interface AffiliateCard extends TransferCardView { note: string; noteLang?: string; aviso?: AvisoJView | null }
 
 export interface CompleteTripBlockView { heading: string; transport: TransportCard[]; affiliate: AffiliateCard | null }
@@ -45,7 +45,7 @@ export function completeTripBlockView(f: Pick<FichaModel, "id" | "provider" | "l
   const cards = transport
     .filter((t) => t.id !== f.id && !NEAR_EXCLUDED_PROVIDERS.includes(norm(t.provider)))
     .slice(0, NEAR_MAX);
-  // REQ-11427: la nota §L sale en el idioma de la página si su traducción coincide con el español vigente (huella);
+  // REQ-11427 REQ-11527: la nota §L sale en el idioma de la página si su traducción coincide con el español vigente (huella);
   // si no, en español. Traducida, lleva la leyenda §J.
   const nota = textoLegalEn(GUARANTEE_L.afiliado, f.lang);
   const affiliate = kiwitaxi && transportAllowedFor(f.provider, { affiliate: true })
