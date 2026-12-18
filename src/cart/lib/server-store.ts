@@ -5,7 +5,7 @@
  * ficha. Un carrito solo lo lee su dueño (huella de su cookie). La lectura y escritura en base van en `cart/repository`.
  */
 import { z } from "zod";
-import { motivoNoCombinable } from "./combinable";
+import { motivoCarrito } from "./combinable";
 import { carriesMinor, guardianMissingText, guardianRecord, parseGuardianRecord, type GuardianRecord } from "@/trips/lib/guardian";
 
 export const MAX_LINES = 30;
@@ -88,7 +88,8 @@ export function addLine(cart: ServerCart, addInput: AddInput, piece: PricedPiece
     return { ...cart, lines };
   }
   // REQ-11186: un proveedor no combinable (p. ej. Extime, cláusula 1.7) no comparte carrito con otros proveedores.
-  const noCombina = motivoNoCombinable(cart.lines.map((l) => l.provider), piece.provider);
+  // REQ-11660: y respeta el tope de piezas por proveedor (Extime: una), con el aviso en el idioma del viajero.
+  const noCombina = motivoCarrito(cart.lines.map((l) => l.provider), piece.provider, lang);
   if (noCombina) throw new ServerCartError(noCombina);
   if (cart.lines.length >= MAX_LINES) throw new ServerCartError(`El viaje admite hasta ${MAX_LINES} piezas.`);
   return { ...cart, lines: [...cart.lines, line] };
