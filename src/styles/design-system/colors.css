@@ -18,6 +18,9 @@
   /* REQ-10641: azul de botones con texto blanco, AA 4.60:1 como el de GetYourGuide (el #008DFF daba 3.35:1); hover 5.98:1. */
   --tp-cta-blue: #0071eb;
   --tp-cta-blue-hover: #005fcc;
+  /* REQ-11602: shine «Aurora» (PO 18-12): degradado azul → violeta del botón principal; blanco 5.2:1 y 7.1:1. */
+  --tp-aurora-from: #2563eb;
+  --tp-aurora-to: #6d28d9;
   
   /* Red - Admin and alerts */
   --tp-red-primary: #ef4444;

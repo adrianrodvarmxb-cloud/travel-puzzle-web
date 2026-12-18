@@ -66,7 +66,7 @@ export const Navbar = () => {
   const navLinks = sessionNavLinks(publicLinks, { loggedIn: !!user, accountPagesReady: ACCOUNT_PAGES_READY, myBookingsLabel: t('nav.myBookings') });
 
   return (
-    <nav className="sticky top-0 z-50 bg-tp-blue-primary border-tp-blue-dark md:border-b">
+    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#070D24]/80 backdrop-blur-xl supports-[backdrop-filter]:bg-[#070D24]/65">{/* REQ-11602: menú de cristal (shine «Aurora») */}
       {/* REQ-11142: 64 px en celular (sin el py-2); escritorio igual. */}
       <div className="container mx-auto px-4 md:py-2">
         <div className="flex items-center justify-between h-16">

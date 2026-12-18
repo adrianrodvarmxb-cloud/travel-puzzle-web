@@ -99,7 +99,8 @@ describe("REQ-11525: tarjeta ligera (París y ciudades grandes por debajo del to
   it("REQ-11525: los estilos movidos viven en globals.css con @apply (mismo look)", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
     for (const c of ["xc-card-standard", "xc-card-showcase", "xc-img", "xc-cat", "xc-body"]) expect(css).toContain(`.${c}`);
-    expect(css).toMatch(/\.xc-card-standard\s*\{[^}]*hover:shadow-\[0_18px_40px_-14px_rgba\(0,141,255,0\.35\)\]/);
+    // REQ-11602 (PO 18-12, shine «Aurora»): el brillo al pasar cambió de azul a azul-violeta; sigue viviendo en globals.css.
+    expect(css).toMatch(/\.xc-card-standard\s*\{[^}]*hover:shadow-\[0_24px_56px_-18px_rgba\(109,40,217,0\.55\)\]/);
     expect(css).toMatch(/\.xc-img\s*\{[^}]*group-hover:scale-105/);
   });
 });
