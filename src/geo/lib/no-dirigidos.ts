@@ -11,9 +11,13 @@ export const PAISES_NO_DIRIGIDOS: ReadonlySet<string> = new Set(
   "AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK IS LI NO GB".split(" "),
 );
 
+/** REQ-11567: ¿el visitante es de un país al que no nos dirigimos? País desconocido = no (no se sabe que sea de Europa). */
+export function esNoDirigido(country: string | null | undefined): boolean {
+  return !DIRIGIR_A_EUROPA && PAISES_NO_DIRIGIDOS.has((country ?? "").trim().toUpperCase());
+}
+
 // REQ-11566
 export function paisDirigido(country: string | null | undefined): string | null {
   const c = (country ?? "").trim().toUpperCase();
-  if (!c) return null;
-  return !DIRIGIR_A_EUROPA && PAISES_NO_DIRIGIDOS.has(c) ? null : c;
+  return !c || esNoDirigido(c) ? null : c;
 }
