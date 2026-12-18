@@ -178,3 +178,23 @@ describe("settleHold: voucher del proveedor al cobrar con el OK del PO (REQ-1134
     expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].subject).toContain("Recibimos tu pago");
   });
 });
+
+describe("REQ-11536: Stripe ya cobró y D1 falla al anotarlo (dishonest-code HIGH-002)", () => {
+  const sinEspera = async () => {};
+  it("REQ-11536: un fallo pasajero de D1 al anotar el cobro se reintenta y todo sigue normal", async () => {
+    const d = deps({ sleep: sinEspera, markCaptured: vi.fn().mockRejectedValueOnce(new Error("D1 DB is overloaded")).mockResolvedValueOnce(true) });
+    const r = await settleHold({ ref: held.request.ref, action: "capture", confirmation: same }, d);
+    expect(r).toEqual({ ok: true, result: "captured", centavos: 150000 });
+    expect(d.markCaptured).toHaveBeenCalledTimes(2);
+  });
+
+  it("REQ-11536: si D1 sigue caída, el resultado dice la verdad (cobrado), el cliente recibe su correo y el PO un aviso para anotarlo", async () => {
+    const d = deps({ sleep: sinEspera, markCaptured: vi.fn(async () => { throw new Error("D1 DB is overloaded"); }) });
+    const r = await settleHold({ ref: held.request.ref, action: "capture", confirmation: same }, d);
+    expect(r).toMatchObject({ ok: true, result: "captured", centavos: 150000, sinAnotar: true });
+    expect(d.markCaptured).toHaveBeenCalledTimes(3);
+    expect(d.sendCustomer).toHaveBeenCalledTimes(1);
+    const avisos = (d.sendTeam as ReturnType<typeof vi.fn>).mock.calls.map((c) => (c[0] as { subject: string; text: string }));
+    expect(avisos.some((m) => /sin anotar/i.test(m.subject) && m.text.includes("pi_h1") && m.text.includes(held.request.ref))).toBe(true);
+  });
+});

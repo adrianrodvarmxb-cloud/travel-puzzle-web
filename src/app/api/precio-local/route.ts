@@ -9,6 +9,7 @@ import { parseLocalPriceQuery } from "@/ficha/schemas/local-price-query";
 import { loadFxTable } from "@/fx/table";
 import { monedaVisitante } from "@/fx/lib/moneda-visitante";
 import { visitorCountryFrom } from "@/geo/lib/visitor-country";
+import { paisDirigido } from "@/geo/lib/no-dirigidos";
 
 export const dynamic = "force-dynamic";
 
@@ -21,11 +22,11 @@ export async function GET(request: NextRequest) {
   // carrito y carruseles conviertan sus «MXN $…» en el navegador. México o sin tasa: `moneda: null` (no cambia nada).
   if (request.nextUrl.searchParams.get("solo") === "moneda") {
     const fx = await loadFxTable().catch(() => null);
-    return NextResponse.json({ moneda: monedaVisitante(visitorCountryFrom((n) => request.headers.get(n)), fx) }, { headers: NO_STORE });
+    return NextResponse.json({ moneda: monedaVisitante(paisDirigido(visitorCountryFrom((n) => request.headers.get(n))), fx) /* REQ-11566 */ }, { headers: NO_STORE });
   }
   const q = parseLocalPriceQuery(request.nextUrl.searchParams);
   if (!q) return NextResponse.json({ error: "consulta inválida" }, { status: 400, headers: NO_STORE });
-  const visitorCountry = visitorCountryFrom((n) => request.headers.get(n));
+  const visitorCountry = paisDirigido(visitorCountryFrom((n) => request.headers.get(n))); // REQ-11566: EEE y Reino Unido = desconocido
   const fx = await loadFxTable().catch(() => null);
   const p = localPrice(q.price, { visitorCountry, fx, lang: q.lang, cobroStripe: q.cobroStripe }); // REQ-11211
   return NextResponse.json({ text: p.text, note: p.note ?? null /* REQ-11148 */, shown: p.shown, charge: p.charge, country: visitorCountry, date: fx?.date ?? null }, { headers: NO_STORE });
