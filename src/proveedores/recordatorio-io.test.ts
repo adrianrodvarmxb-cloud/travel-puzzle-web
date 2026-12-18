@@ -29,7 +29,7 @@ function memoria(lista: ProveedorFila[], hilo: MensajeHilo[]) {
     mensajesDesde: async () => [],
     documentosDesde: async () => [],
     marcarInvalidos: async () => {},
-    marcarChecklist: async () => {},
+    marcarChecklist: async () => {}, guardarPreguntas: async () => {},
     ultimoMensaje: async () => null, // REQ-11289
   };
   const recordatorios: RecordatoriosRepo = {

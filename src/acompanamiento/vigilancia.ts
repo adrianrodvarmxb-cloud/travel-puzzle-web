@@ -1,3 +1,4 @@
+import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 /**
  * REQ-11362 (frente #1206): vigilancia diaria de reservas de Tangol confirmadas de los próximos 14 días. Consulta
  * `GetBookingDetails` (solo lectura; la misma llamada que ya hace la reserva cuando la respuesta es dudosa) y, si Tangol
@@ -53,7 +54,7 @@ export async function runVigilanciaTangol(d: VigilanciaDeps) {
       if (!c || sent.has(`${x.ref}|${claveCambio(c)}`)) continue;
       await d.avisarPO(avisoCambioPO(x, c, d.adminUrl));
       if (VIGILANCIA_CORREO_CLIENTE_ON && x.email.includes("@")) {
-        await d.sendCustomer({ to: x.email, ...correoCambioCliente({ ...x, lang: x.language === "en" ? "en" : "es", logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) }, c) });
+        await d.sendCustomer({ to: x.email, ...correoCambioCliente({ ...x, lang: idiomaCompra(x.language) /* REQ-11539 */, logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) }, c) });
       }
       await d.markSent(x.ref, claveCambio(c));
       r.changed++;

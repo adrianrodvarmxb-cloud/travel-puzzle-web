@@ -1,3 +1,4 @@
+import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 // I/O · REQ-11263…11267 (plan REQ-11153, PR 3): ReservaSolicitud y la config de reserva del proveedor en D1 (migración 0041).
 // Recibe la base por parámetro. `run` devuelve las filas tocadas: el «un solo uso» del enlace es un UPDATE condicional.
 import type { EstadoSolicitud, Pedido } from "./lib/estado";
@@ -48,7 +49,7 @@ const fila = (r: Cruda): Solicitud => {
 
 /** REQ-11319: datos del viajero para avisarle (nunca van al proveedor). */
 export interface Cliente {
-  email: string; telefono: string; nombre: string; idioma: "es" | "en"; slug: string | null; destino: string | null;
+  email: string; telefono: string; nombre: string; idioma: "es" | "en" | "pt" | "fr" | "de" | "it" /* REQ-11539 */; slug: string | null; destino: string | null;
   /** REQ-11371, REQ-11372, REQ-11385: apellido, personas, lo retenido o cobrado y lo que la ficha prometió (JSON de D1). */
   apellido?: string; adultos?: number; menores?: number; infantes?: number; centavos?: number | null;
   incluye?: unknown; excluye?: unknown; cancelacion?: unknown; visa?: string | null; estadoSolicitud?: string | null;
@@ -124,7 +125,7 @@ export function createReservasRepo(db: DbReservas, { candado = permite }: Opcion
       if (!r) return null;
       let destino: string | null = null;
       try { const c = JSON.parse(r.cities ?? "[]"); destino = Array.isArray(c) && typeof c[0] === "string" ? c[0] : null; } catch { /* sin ciudades */ }
-      return { email: r.email ?? "", telefono: r.phone ?? "", nombre: r.firstName ?? "", idioma: r.language === "en" ? "en" : "es", slug: r.slug ?? null, destino,
+      return { email: r.email ?? "", telefono: r.phone ?? "", nombre: r.firstName ?? "", idioma: idiomaCompra(r.language) /* REQ-11539 */, slug: r.slug ?? null, destino,
         apellido: r.lastName ?? "", adultos: Number(r.adults) || 0, menores: Number(r.children) || 0, infantes: Number(r.infants) || 0, estadoSolicitud: r.status ?? null,
         centavos: Number(r.centavos) || null, incluye: r.includes, excluye: r.excludes, cancelacion: r.cancellation, visa: r.visaInfo ?? null }; // REQ-11371, REQ-11372, REQ-11385
     },
