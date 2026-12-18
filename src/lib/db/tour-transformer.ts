@@ -113,7 +113,7 @@ export function transformFTTourToUITour(ftTour: TourAPI, language: string): Tour
   return {
     id: `ft-${ftTour.id}`,
     externalId: ftTour.id,
-    title: ftTour.title[language as SupportedLanguage] || '',
+    title: tituloSinGratuito(ftTour.title[language as SupportedLanguage] || ''), // REQ-11573
     brief: ftTour.brief[language as SupportedLanguage] || '',
     description: ftTour.description[language as SupportedLanguage] || '',
     destination: ftTour.meetingPoint.title,
