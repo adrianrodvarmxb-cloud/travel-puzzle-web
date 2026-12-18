@@ -153,7 +153,7 @@ export async function recordBooking(
  * PO con el número. El cliente nunca ve «confirmada» sin registro, correo ni pago.
  */
 export async function compensateUnrecorded(
-  input: { booking: Booking; request: Pick<BookingRequest, "adults" | "children" | "eventId"> },
+  input: { booking: Booking; request: Pick<BookingRequest, "adults" | "children" | "eventId">; motivo?: string },
   deps: { cancel(ref: { refNumber: string; eventId: number; adults: number; children: number }): Promise<unknown>; avisar(asunto: string, texto: string): Promise<unknown> }
 ): Promise<"cancelled" | "cancel_failed"> {
   const { refNumber } = input.booking;
@@ -162,9 +162,10 @@ export async function compensateUnrecorded(
     console.error(`[reservas] no se pudo anular ${refNumber}:`, (e as Error)?.message);
     return "cancel_failed" as const;
   });
+  const motivo = input.motivo ?? "no se pudo guardar en la base"; // REQ-11543: también sin enlace de pago
   const texto = r === "cancelled"
-    ? `La reserva ${refNumber} de free tour se hizo pero no se pudo guardar en la base; quedó anulada con el proveedor y al cliente se le pidió reintentar. No hubo cobro.`
-    : `La reserva ${refNumber} de free tour se hizo pero no se pudo guardar en la base y NO se pudo anular: revísala con el proveedor y contacta al cliente (${ref.adults} adultos, ${ref.children} niños, evento ${ref.eventId}).`;
-  await deps.avisar(`Reserva ${refNumber} sin registro en la base`, texto).catch((e: unknown) => console.error("[reservas] no se pudo avisar al PO:", (e as Error)?.message));
+    ? `La reserva ${refNumber} de free tour se hizo pero ${motivo}; quedó anulada con el proveedor y al cliente se le pidió reintentar. No hubo cobro.`
+    : `La reserva ${refNumber} de free tour se hizo pero ${motivo} y NO se pudo anular: revísala con el proveedor y contacta al cliente (${ref.adults} adultos, ${ref.children} niños, evento ${ref.eventId}).`;
+  await deps.avisar(input.motivo ? `Reserva ${refNumber}: ${motivo}` : `Reserva ${refNumber} sin registro en la base`, texto).catch((e: unknown) => console.error("[reservas] no se pudo avisar al PO:", (e as Error)?.message));
   return r;
 }
