@@ -1,5 +1,5 @@
 /**
- * REQ-11427 / REQ-11033: una corrida del cron de traducciones (cada 3 minutos desde worker.ts → /api/cron/traducciones).
+ * REQ-11427 / REQ-11033 / REQ-11529: una corrida del cron de traducciones (cada 3 minutos desde worker.ts → /api/cron/traducciones).
  * Orquesta, con dependencias por parámetro (D1, Workers AI y reloj):
  *  - viajes publicados con textos pendientes en en/pt/de/fr/it → `translateTripLang` (misma IA, glosario y candado
  *    manual que el botón «Traducir» del gestor);
@@ -50,7 +50,7 @@ export interface ReporteTraducciones {
 
 const msg = (e: unknown) => (e as Error)?.message ?? String(e);
 
-// REQ-11427 / REQ-11033
+// REQ-11427 / REQ-11033 / REQ-11529
 export async function correrTraducciones(d: CronTraduccionesDeps): Promise<ReporteTraducciones> {
   const rep: ReporteTraducciones = { ok: true, llamadas: 0, viajes: [], tours: [], errores: [], saltos: [] };
   if (!d.modo.viajes && !d.modo.tours) return { ...rep, skipped: true };
@@ -61,7 +61,7 @@ export async function correrTraducciones(d: CronTraduccionesDeps): Promise<Repor
   const hayTiempo = () => quedan() > 0 && d.reloj() < limite;
   const ai = async (m: Messages) => { rep.llamadas++; return d.ai(m); };
 
-  // REQ-11427: viajes publicados de la página que toca.
+  // REQ-11427 REQ-11529: viajes publicados de la página que toca.
   async function viajes() {
     const total = await d.viajes.contar();
     const rows = await d.viajes.pagina(offsetPorReloj(n, total, PAGINA_VIAJES), PAGINA_VIAJES);
@@ -79,7 +79,7 @@ export async function correrTraducciones(d: CronTraduccionesDeps): Promise<Repor
     }
   }
 
-  // REQ-11033: un tour en un idioma; true si se guardó.
+  // REQ-11033 REQ-11529: un tour en un idioma; true si se guardó.
   async function traducirTour(t: TourLeido, lang: TargetLang, fuente: Record<string, string>, huella: string): Promise<boolean> {
     const protegidos = Object.fromEntries(Object.entries(fuente).map(([k, v]) => [k, protectTerms(v)]));
     const resultados: Record<string, string> = {};
@@ -97,7 +97,7 @@ export async function correrTraducciones(d: CronTraduccionesDeps): Promise<Repor
     return true;
   }
 
-  // REQ-11033: tours de Tangol; primero los que nunca se tradujeron, si no, la página de revisión del reloj.
+  // REQ-11033 REQ-11529: tours de Tangol; primero los que nunca se tradujeron, si no, la página de revisión del reloj.
   async function tours() {
     if (!(await d.tours.columnaHuella())) { rep.saltos.push("tours: falta la migración 0049 (srcHash)"); return; }
     let lista = await d.tours.faltantes(5);

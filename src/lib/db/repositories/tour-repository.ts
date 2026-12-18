@@ -12,7 +12,7 @@ import { Prisma } from '@prisma/client';
 import { durationRangeWhere, type DurationRange } from '@/tours/lib/duration';
 import { countriesWithCounts } from '@/tours/lib/d1-load';
 import { scrubTourRow } from '@/tours/lib/provider-text';
-import { translationLangs, withPickedTranslation } from '@/tours/lib/translation-pick'; // REQ-11427
+import { translationLangs, withPickedTranslation } from '@/tours/lib/translation-pick'; // REQ-11427 REQ-11528
 import { DEFAULT_DICTIONARY } from '@/taxonomy/data';
 import { formatDefs } from '@/taxonomy/lib/format-defs';
 
@@ -88,7 +88,7 @@ export async function getToursWithFilters(
   }
 
   // Include relations with language filtering
-  // REQ-11427: el idioma de la página con caída al español y al inglés (se elige una sola abajo).
+  // REQ-11427 REQ-11528: el idioma de la página con caída al español y al inglés (se elige una sola abajo).
   const include = {
     translations: { where: { language: { in: translationLangs(language) } } },
     city: true, // City now has translations as JSON field
@@ -115,7 +115,7 @@ export async function getToursWithFilters(
     baseUrl,
     orderByMapping
   );
-  return { ...page, data: page.data.map((r) => scrubTourRow(withPickedTranslation(r, language))) }; // REQ-11427
+  return { ...page, data: page.data.map((r) => scrubTourRow(withPickedTranslation(r, language))) }; // REQ-11427 REQ-11528
 }
 
 // REQ-035 (INC-003): misma respuesta que getToursWithFilters, pero filtro/orden/conteo en memoria
@@ -162,7 +162,7 @@ export async function getToursFromCatalog(
   const rows = ids.length
     ? (await getPrisma({ todosLosProveedores: true }).tour.findMany({
         where: { id: { in: ids } },
-        include: { translations: { where: { language: { in: translationLangs(language) } } }, city: true, country: true }, // REQ-11427
+        include: { translations: { where: { language: { in: translationLangs(language) } } }, city: true, country: true }, // REQ-11427 REQ-11528
       })).filter(soloProveedoresVisibles(process.env as Record<string, string | undefined>)).map((r) => withPickedTranslation(r, language))
     : [];
   const byId = new Map(rows.map((r) => [r.id, r]));

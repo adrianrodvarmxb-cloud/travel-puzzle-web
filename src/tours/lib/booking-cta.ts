@@ -45,7 +45,7 @@ const EN: BookingCopy = {
   barCta: (m) => (m === "advisor" ? "Book with an advisor" : "Book now"),
 };
 
-// REQ-11427: pt/fr/de/it (antes caían al inglés).
+// REQ-11427 REQ-11527: pt/fr/de/it (antes caían al inglés).
 const OTROS: Record<string, BookingCopy> = {
   pt: { advisorTitle: "Reserve com um consultor", advisorSub: advisorConfirmation("pt"), advisorCta: "Falar com um consultor", barCta: (m) => (m === "advisor" ? "Reservar com um consultor" : "Reservar") },
   fr: { advisorTitle: "Réservez avec un conseiller", advisorSub: advisorConfirmation("fr"), advisorCta: "Parler à un conseiller", barCta: (m) => (m === "advisor" ? "Réserver avec un conseiller" : "Réserver") },

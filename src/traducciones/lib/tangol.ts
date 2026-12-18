@@ -1,5 +1,5 @@
 /**
- * REQ-11033 / REQ-11427: traducción de los tours de Tangol (title, brief, description de `TourTranslation`) a
+ * REQ-11033 REQ-11529 / REQ-11427 REQ-11529: traducción de los tours de Tangol (title, brief, description de `TourTranslation`) a
  * en/pt/de/fr/it con IA. Puro: el texto de origen (lo mismo que pinta la ficha: título y resumen en texto, descripción
  * con HTML ligero), la huella del español, qué idiomas faltan o quedaron viejos, la fila traducida y el SQL que la
  * guarda.
@@ -49,7 +49,7 @@ function juntar(segmentos: string[], max: number): string[] {
 }
 
 /** Textos a traducir con llave estable: "title", "brief", "description.0", "description.1"… Solo los no vacíos. */
-// REQ-11033
+// REQ-11033 REQ-11529
 export function fuenteTour(es: TourEs): Record<string, string> {
   const out: Record<string, string> = {};
   const title = normalizeProviderTitle(htmlToText(es.title));
@@ -62,13 +62,13 @@ export function fuenteTour(es: TourEs): Record<string, string> {
 }
 
 /** Huella del español tal como está en la base (cualquier cambio del sync en los tres campos la cambia). */
-// REQ-11033
+// REQ-11033 REQ-11529
 export function huellaTour(es: TourEs): string {
   return fingerprint(`${es.title ?? ""}\u0001${es.brief ?? ""}\u0001${es.description ?? ""}`);
 }
 
 /** Idiomas que faltan o cuya huella ya no es la del español; una fila sin huella (ajena o a mano) no se toca. */
-// REQ-11033
+// REQ-11033 REQ-11529
 export function idiomasPendientes(huella: string, otras: readonly { language: string; srcHash: string | null }[]): TargetLang[] {
   return TARGET_LANGS.filter((l) => {
     const fila = otras.find((o) => o.language === l);
@@ -87,7 +87,7 @@ function limpiarDescripcion(html: string): string | null {
 }
 
 /** Fila lista para guardar, o null si la IA no devolvió todas las piezas o el título quedó vacío. */
-// REQ-11033
+// REQ-11033 REQ-11529
 export function armarTraduccion(fuente: Record<string, string>, resultados: Record<string, string>): FilaTraducida | null {
   for (const k of Object.keys(fuente)) if (!resultados[k]?.trim()) return null;
   const title = scrubProviderName(resultados.title ?? "").trim();
@@ -99,7 +99,7 @@ export function armarTraduccion(fuente: Record<string, string>, resultados: Reco
 }
 
 /** Prompt del viaje (mismo glosario: «Travel Puzzle», «Free tour», marcas y lugares sin traducción común) + HTML. */
-// REQ-11427
+// REQ-11427 REQ-11529
 export function promptTour(lang: TargetLang, items: Record<string, string>) {
   const [system, user] = buildPrompt(lang, items);
   return [
@@ -119,7 +119,7 @@ export function promptTour(lang: TargetLang, items: Record<string, string>) {
  * UPSERT de la fila traducida. ?1 id, ?2 tourId, ?3 language, ?4 title, ?5 brief, ?6 description, ?7 url, ?8 srcHash.
  * Solo actualiza filas que ya eran de este cron (con huella) y nunca el español.
  */
-// REQ-11033
+// REQ-11033 REQ-11529
 export const SQL_GUARDAR =
   'INSERT INTO "TourTranslation" ("id", "tourId", "language", "title", "brief", "description", "url", "srcHash") VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)' +
   ' ON CONFLICT ("tourId", "language") DO UPDATE SET "title" = excluded."title", "brief" = excluded."brief", "description" = excluded."description",' +
@@ -133,22 +133,22 @@ const VISIBLES = `t."providerId" = '${TANGOL_PROVIDER}' AND t."isActive" = 1 AND
 const IDIOMAS_SQL = TARGET_LANGS.map((l) => `'${l}'`).join(", ");
 
 /** Tours activos con slug a los que les falta alguna fila de idioma (primero lo que nunca se tradujo). ?1 = límite. */
-// REQ-11033
+// REQ-11033 REQ-11529
 export const SQL_TOURS_FALTANTES = `${SELECT_TOUR}
 WHERE ${VISIBLES} AND (SELECT COUNT(*) FROM "TourTranslation" y WHERE y."tourId" = t."id" AND y."language" IN (${IDIOMAS_SQL})) < ${TARGET_LANGS.length}
 ORDER BY t."id" LIMIT ?1`;
 /** Página de revisión (para detectar español cambiado). ?1 = límite, ?2 = desplazamiento. */
-// REQ-11033
+// REQ-11033 REQ-11529
 export const SQL_PAGINA_TOURS = `${SELECT_TOUR}
 WHERE ${VISIBLES} ORDER BY t."id" LIMIT ?1 OFFSET ?2`;
-// REQ-11033
+// REQ-11033 REQ-11529
 export const SQL_CONTAR_TOURS = `SELECT COUNT(*) AS "n" FROM "Tour" t WHERE ${VISIBLES}`;
 /** La columna de la huella existe (migración 0049 aplicada). */
-// REQ-11033
+// REQ-11033 REQ-11529
 export const SQL_COLUMNA_HUELLA = `SELECT COUNT(*) AS "n" FROM pragma_table_info('TourTranslation') WHERE "name" = 'srcHash'`;
 
 /** Fila leída de D1 → tour con su español y sus otros idiomas (la lista llega como JSON en texto). */
-// REQ-11033
+// REQ-11033 REQ-11529
 export function tourDeFila(r: Record<string, unknown>): { tourId: string; es: TourEs & { url: string }; otras: { language: string; srcHash: string | null }[] } {
   let otras: { language: string; srcHash: string | null }[] = [];
   try {

@@ -3,7 +3,7 @@ import { experiencesCount } from "@/tours/lib/catalog-name";
 /** REQ-3381: una pieza de la franja del home. */
 export type Pillar = { icon: "aliados" | "mila" | "mx"; title: string; sub: string };
 
-/** Textos del home en los 6 idiomas del sitio (REQ-11427; antes pt/fr/de/it usaban inglés). */
+/** Textos del home en los 6 idiomas del sitio (REQ-11427 REQ-11527; antes pt/fr/de/it usaban inglés). */
 const es = {
   heroTitle: "Arma tu próximo viaje",
   heroSub: (tours: string, cities: string) => `${tours} experiencias con guías locales en ${cities} ciudades del mundo`,
@@ -189,7 +189,7 @@ const en: Copy = {
   daySub: "Leave the city and be back the same day.",
 };
 
-// REQ-11427: pt/fr/de/it con texto propio (antes caían al inglés). El mensaje prellenado a Mila (`expertWa`) se queda
+// REQ-11427 REQ-11527: pt/fr/de/it con texto propio (antes caían al inglés). El mensaje prellenado a Mila (`expertWa`) se queda
 // en inglés en esos idiomas: Mila lo reconoce así (REQ-11238); cambiarlo es otra decisión.
 const pt: Copy = {
   ...en,
