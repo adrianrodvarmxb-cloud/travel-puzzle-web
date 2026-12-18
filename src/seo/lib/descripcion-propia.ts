@@ -100,9 +100,10 @@ export function promptDescripcion(f: FuenteDescripcion): { role: string; content
     "Usa SOLO los datos que te dan: no inventes horarios, lugares, cifras, servicios ni opiniones.",
     "Investiga en las reseñas qué destacan los viajeros (el guía, lo que se ve, el ritmo, la comida…) y úsalo si hay reseñas; si no hay, apóyate en lo que se hace y se ve.",
     "Escribe con tus palabras: no copies frases del resumen ni de la descripción del proveedor.",
+    "No empieces con «Descubre», «Explora» ni «Conoce» (ni sus equivalentes en otros idiomas): abre con lo más distintivo de esta experiencia y, si hay reseñas, di en concreto qué destacan los viajeros.",
     `Cada texto: una o dos frases, entre ${MIN_CARACTERES + 30} y ${MAX_CARACTERES - 5} caracteres, sin comillas, sin emojis, sin signos de exclamación.`,
     "Nunca digas «gratis», «gratuito», «free», «kostenlos» ni «gratuit»; no pongas precios; no nombres al operador, al guía ni a ninguna plataforma o agencia.",
-    "En español escribe en español neutro con tuteo («descubre», «recorre», «reserva»), nunca voseo («descubrí», «recorré», «reservá»).",
+    "En español escribe en español neutro con tuteo («recorre», «visita», «reserva»), nunca voseo («recorré», «visitá», «reservá»).",
     `Responde SOLO con un objeto JSON con las llaves ${IDIOMAS_DESCRIPCION.map((l) => `"${l}"`).join(", ")}: ${IDIOMAS_DESCRIPCION.map((l) => `${l} = ${NOMBRE[l]}`).join("; ")}. Los otros idiomas dicen lo mismo que el español, escritos con naturalidad en su idioma.`,
   ].join("\n");
   return [
