@@ -16,6 +16,7 @@
  *   «Hora de salida» (REQ-10898), con la misma lectura que la plantilla vieja (`departureTimes`, REQ-10538); sin dato, null.
  */
 import type { FichaLang, FichaModel } from "../lib/model";
+import { tituloSinGratuito } from "@/tours/lib/titulo-free-tour";
 import type { TaxonomyBlock } from "@/taxonomy/lib/block";
 import type { FichaMapView } from "@/map/lib/city-pin";
 import { publicRating } from "../lib/rating-visibility";
@@ -137,7 +138,7 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
     id: r.id, provider: FREETOUR, externalRef: String(r.externalId), code: null, slug: r.slug, lang: i.lang, section: "experiencias",
     country: i.country, city: i.city,
     gallery: (gallery.length ? gallery : r.titleImageURL ? [r.titleImageURL] : []).map((url) => ({ url, alt: null })),
-    title: htmlToText(i.translation.title),
+    title: tituloSinGratuito(htmlToText(i.translation.title)), // REQ-11573
     rating: rating === null && reviews === 0 ? null : { value: rating, count: reviews, favorite: isTravelerFavorite({ rating, reviews }) },
     taxonomy: i.taxonomy,
     facts: { durationMinutes: r.durationMinutes && r.durationMinutes > 0 ? r.durationMinutes : null, schedule: freetourSchedule(r.availabilityRules) /* REQ-10925 */, languages: strs(r.guideLanguages).map((l) => l.toLowerCase()), season: null, difficulty: dif?.nivel ?? null, ages: null },
