@@ -30,7 +30,7 @@ export function localizePost(p: Post, lang: string): Post | null {
   const creditEn = (c: string) => creditIn(c, lang);
   return {
     ...p,
-    targetTerm: e.targetTerm, title: e.title, summary: e.summary, enBreve: e.enBreve, entrada: e.entrada,
+    targetTerm: e.targetTerm, title: e.title, seoTitle: e.seoTitle /* REQ-11608: nunca hereda el del español */, summary: e.summary, enBreve: e.enBreve, entrada: e.entrada,
     sections: e.sections, comoLoSabemos: e.comoLoSabemos,
     datos: p.datos?.map((d, i) => ({ ...d, text: e.datos?.[i]?.text ?? d.text })),
     visual: p.visual && e.visual ? { ...p.visual, ...e.visual } : p.visual,

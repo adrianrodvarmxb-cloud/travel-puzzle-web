@@ -23,6 +23,8 @@ import { cached, cacheKey, POLICY } from '@/cache/edge';
 import { withRetry } from '@/tours/lib/d1-load';
 import { createHighlightRepo } from '@/reviews/repository';
 import { formatCount } from '@/home/lib/format';
+import { preguntasMarca, preguntasMarcaLd, telefonoVisible } from '@/about/lib/marca'; // REQ-11611
+import type { AboutSection } from '@/about/lib/content';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,7 +51,10 @@ export default async function NosotrosPage() {
   if (!sitePagesFromEnv(env).nosotros) notFound();
   const lang = await getRouteLanguage();
   const c = aboutContent(lang);
-  const sections = visibleAboutSections(c);
+  // REQ-11611: preguntas de marca (qué es Travel Puzzle, que no es un juego, registro, cómo reservar y contacto), visibles y en FAQPage.
+  const preguntas = preguntasMarca(lang, { telefono: telefonoVisible(env.WHATSAPP_NUMBER), email: env.EMAIL_REPLY_TO });
+  const faq: AboutSection = { id: 'preguntas', kind: 'cards', status: 'aprobado', eyebrow: lang === 'es' ? 'Preguntas' : 'Questions', title: lang === 'es' ? 'Preguntas sobre Travel Puzzle' : 'Questions about Travel Puzzle', cards: preguntas.map((p) => ({ title: p.q, text: p.a })) };
+  const sections = [...visibleAboutSections(c), faq];
   const stats = sections.some((s) => s.kind === 'stats') ? await loadStats(lang, env.PAID_TOURS_ENABLED === 'true') : null;
   // REQ-173 (INC-001): las cifras se formatean aquí, en el servidor, con idioma fijo (igual que el inicio).
   const numLang = lang === 'en' ? 'en' : 'es';
@@ -63,6 +68,7 @@ export default async function NosotrosPage() {
     <div className="min-h-screen bg-background">
       <JsonLd data={[
         aboutPageJsonLd(site, META.title),
+        preguntasMarcaLd(preguntas), // REQ-11611
         // REQ-11270: la Organization (con contactPoint y founder) ya la pinta el layout; aquí solo con la bandera legacy.
         ...(LEGACY_ORG_POR_PAGINA ? [organizationWithContactJsonLd(site, contact.socials.map((s) => s.url), { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO })] : []),
         breadcrumbJsonLd([{ name: 'Inicio', url: `${site.replace(/\/+$/, '')}/` }, { name: META.title, url: `${site.replace(/\/+$/, '')}/nosotros` }]),
