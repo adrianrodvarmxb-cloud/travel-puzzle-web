@@ -35,6 +35,8 @@ export interface FlowSummary {
   place: string;
   duration: string | null;
   priceText: string | null;
+  /** REQ-11458: «Equivale a $172 USD» bajo los pesos, cuando el proveedor cobra en otra moneda. */
+  priceNote?: string | null;
   cancellation: string | null;
   /** Ruta pública de la ficha, para volver. */
   fichaPath: string;

@@ -143,7 +143,7 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
             ))}
           </ul>
           <p className="mt-3 flex justify-between text-lg font-bold"><span>{c.total}</span><span>{v.total}</span></p>
-          {v.note && <p className="mt-1 text-xs text-white/70">{v.note}</p>}
+          {v.note && <p className="mt-1 text-xs text-white/70">{v.equivale ? `${v.equivale} · ` : ""}{v.note}</p> /* REQ-11458 */}
         </div>
       )}
       {q && !q.ok && q.reason && <p data-motivo={q.reason} className="text-sm text-white/80">{c.reason[q.reason]}</p>}
