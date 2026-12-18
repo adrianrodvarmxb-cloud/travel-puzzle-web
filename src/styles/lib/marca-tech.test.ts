@@ -35,6 +35,15 @@ describe("REQ-11603: marca + look tech, ola 1", () => {
     expect(read("src/components/layout/Navbar.tsx")).toMatch(/layout="brand"/);
     expect(contrastRatio("#008DFF", "#070D24")).toBeGreaterThanOrEqual(4.5);
   });
+  it("REQ-11603: TRAVEL en #008DFF pasa AA sobre el cristal del menú aun con fondo blanco detrás (smoke @1366)", () => {
+    const nav = read("src/components/layout/Navbar.tsx");
+    const alphas = [...nav.matchAll(/bg-\[#070D24\]\/(\d+)/g)].map((m) => Number(m[1]) / 100);
+    expect(alphas.length).toBeGreaterThan(0);
+    for (const a of alphas) {
+      const hex = "#" + [7, 13, 36].map((v) => Math.round(v * a + 255 * (1 - a)).toString(16).padStart(2, "0")).join("");
+      expect(contrastRatio("#008DFF", hex), `opacidad ${a}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
   it("REQ-11603: menú de cristal y tarjetas con borde fino y luz azul de marca al pasar", () => {
     expect(read("src/components/layout/Navbar.tsx")).toMatch(/<nav className="[^"]*backdrop-blur/);
     const css = read("src/app/globals.css");
