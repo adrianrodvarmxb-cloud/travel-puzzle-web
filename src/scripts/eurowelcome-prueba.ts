@@ -6,7 +6,7 @@
  * Uso: EUROWELCOME_USER=… EUROWELCOME_PASSWORD=… npx tsx src/scripts/eurowelcome-prueba.ts [YYYY-MM-DD]
  */
 import { z } from "zod";
-import { createTravelzeeApi } from "../eurowelcome/api";
+import { createTravelzeeApi, TRAVELZEE_PROD_BASE } from "../eurowelcome/api";
 import { cuerpoCanasta, cuerpoCheckout, elegirTarifa, idDeCheckout, leerCanasta, leerReserva } from "../eurowelcome/lib/flujo";
 
 const actividadesSchema = z.object({
@@ -17,7 +17,18 @@ async function main() {
   const desde = process.argv[2] ?? new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
   const api = createTravelzeeApi({ usuario: process.env.EUROWELCOME_USER ?? "", password: process.env.EUROWELCOME_PASSWORD ?? "", fetch });
 
-  const lista = actividadesSchema.parse(await api.actividades()).data.filter((a) => (a.status ?? 2) === 2 && !a.external_checkout);
+  let respuesta: unknown;
+  try {
+    respuesta = await api.actividades();
+  } catch (e) {
+    console.log("Login de desarrollo rechazado:", (e as Error).message);
+    // ¿Son las credenciales del portal de agentes? El portal entra por la API de producción: solo login y lectura del catálogo.
+    const prod = createTravelzeeApi({ usuario: process.env.EUROWELCOME_USER ?? "", password: process.env.EUROWELCOME_PASSWORD ?? "", fetch, base: TRAVELZEE_PROD_BASE });
+    const total = actividadesSchema.parse(await prod.actividades()).data.length;
+    console.log(`Login de PRODUCCIÓN OK (credenciales del portal) · ${total} actividades en catálogo. No se reserva en producción.`);
+    process.exit(1);
+  }
+  const lista = actividadesSchema.parse(respuesta).data.filter((a) => (a.status ?? 2) === 2 && !a.external_checkout);
   console.log("1. Login OK · actividades aprobadas sin checkout externo:", lista.length);
 
   for (const act of lista.slice(0, 3)) {
