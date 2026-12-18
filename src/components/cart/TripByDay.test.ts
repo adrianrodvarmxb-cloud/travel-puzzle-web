@@ -37,3 +37,20 @@ describe("Botón «Revisar mi viaje con Mila» (REQ-11431)", () => {
     expect(renderToStaticMarkup(createElement(TripByDay, { view: view([line({})]) }))).not.toContain("data-viaje-mila");
   });
 });
+
+describe("REQ-11649: «Te armamos tu viaje» y el botón de Mila en el idioma de la página", () => {
+  it("REQ-11649: el botón de Mila sale traducido (antes siempre en español)", () => {
+    const en = renderToStaticMarkup(createElement(TripByDay, { view: view([line({})]), lang: "en", milaHref: "https://wa.me/521?text=Hi" }));
+    expect(en).toContain("Review my trip with Mila");
+    expect(en).not.toContain("Revisar mi viaje con Mila");
+  });
+
+  it("REQ-11649: el bloque pinta solo los pasos encendidos, numerados en orden", async () => {
+    const { TeArmamosTuViaje } = await import("./TeArmamosTuViaje");
+    const { teArmamos } = await import("@/cart/lib/te-armamos");
+    const out = renderToStaticMarkup(createElement(TeArmamosTuViaje, { view: teArmamos("es", { mila: true, confirma: false }) }));
+    expect(out).toContain("Te armamos tu viaje");
+    expect(out.match(/data-paso=/g)).toHaveLength(3);
+    expect(out).not.toContain("Te confirmamos cada tour");
+  });
+});

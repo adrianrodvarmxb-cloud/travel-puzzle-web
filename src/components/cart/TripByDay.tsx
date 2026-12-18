@@ -2,6 +2,7 @@ import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisita
 import type { ItineraryView } from '@/cart/lib/itinerary-view';
 import { RemoveCartLine } from './RemoveCartLine';
 import { cartCopy } from '@/cart/lib/copy';
+import { teArmamos } from '@/cart/lib/te-armamos'; // REQ-11649
 
 /**
  * REQ-11163 (ola 10, PR 4 de 4) · «Tu viaje por día»: lo que el viajero agregó desde las fichas, por fecha, con el
@@ -11,6 +12,7 @@ import { cartCopy } from '@/cart/lib/copy';
 export function TripByDay({ view, lang = 'es', milaHref = null }: { view: ItineraryView; /** REQ-11428 */ lang?: string; milaHref?: string | null }) {
     if (view.empty) return null;
     const c = cartCopy(lang);
+    const m = teArmamos(lang, { mila: true, confirma: false }); // REQ-11649: el botón de Mila en los 6 idiomas
     return (
         <div data-viaje-por-dia className="mt-8">
             <h2 className="text-xl font-bold text-white">{c.byDay}</h2>
@@ -40,8 +42,8 @@ export function TripByDay({ view, lang = 'es', milaHref = null }: { view: Itiner
             {milaHref && (
                 // REQ-11431 (decisión 44): Mila lee este viaje (solo lectura) con el código que va oculto en el mensaje.
                 <div data-viaje-mila className="mt-4 flex flex-wrap items-center gap-3">
-                    <a href={milaHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-[#25D366] px-5 text-sm font-semibold text-[#0A1330]">Revisar mi viaje con Mila</a>
-                    <p className="text-sm text-slate-300">Mila ve las piezas de tu viaje y te ayuda por WhatsApp.</p>
+                    <a href={milaHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-[#25D366] px-5 text-sm font-semibold text-[#0A1330]">{m.milaButton}</a>
+                    <p className="text-sm text-slate-300">{m.milaLead}</p>
                 </div>
             )}
         </div>
