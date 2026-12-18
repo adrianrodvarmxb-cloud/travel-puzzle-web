@@ -3,7 +3,9 @@ import { cartFlags } from '@/cart/lib/flags';
 import { tripUrl } from '@/cart/lib/links';
 import { zFTBookingDTO } from '@/lib/api/schemas/FTBooking.Schema';
 import { createGatewayClient } from '@/booking/gateway-client';
-import { placeBooking, recordBooking, BookingRejected, type BookingRejectionCode } from '@/booking/service';
+import { placeBooking, recordBooking, compensateUnrecorded, BookingRejected, type BookingRejectionCode } from '@/booking/service';
+import { avisarPO, canalesAvisoPODesdeEntorno } from '@/notifications/aviso-po';
+import { sendEmail } from '@/notifications/resend';
 import { createBookingRepo } from '@/booking/repository';
 import { findEventInfo } from '@/booking/lib/event-info';
 import { newManageToken } from '@/booking/lib/token';
@@ -21,6 +23,8 @@ import { isRefundPolicyConfirmed } from '@/tours/lib/paid-policy';
 import { sendConfirmationFor } from '@/booking/confirmation-send';
 import { isAdultContactCheckEnabled } from '@/booking/lib/adult-contact';
 import { sessionIdentity } from '@/accounts/booking-session';
+import { cacheKvText } from '@/cache/kv-binding';
+import { kvTokenStore } from '@/freetour/lib/token-store';
 import { recordBookingConsent } from '@/marketing/booking-consent';
 import { marketingRepo } from '@/marketing/deps';
 import { isMarketingConsentEnabled } from '@/legal/lib/marketing-consent';
@@ -43,6 +47,15 @@ const STATUS: Record<BookingRejectionCode, number> = {
  * Reserva real en Freetour a través de la pasarela de Namecheap.
  * Detrás del interruptor BOOKINGS_ENABLED ("true" para activar).
  */
+/** REQ-11535 / REQ-11543: anula con el proveedor y avisa al PO cuando la reserva no puede seguir. */
+function compensar(booking: Parameters<typeof compensateUnrecorded>[0]['booking'], request: Parameters<typeof compensateUnrecorded>[0]['request'], motivo?: string) {
+    const gw = createGatewayClient({ url: process.env.GATEWAY_URL ?? '', secret: process.env.GATEWAY_SECRET ?? '', fetch });
+    return compensateUnrecorded({ booking, request, motivo }, {
+        cancel: (ref) => gw.cancelBooking(ref),
+        avisar: (asunto, texto) => avisarPO({ asunto, texto }, canalesAvisoPODesdeEntorno(process.env, { fetch, sendEmail, log: console.log })),
+    });
+}
+
 export async function POST(request: NextRequest) {
     const raw = (await request.json().catch(() => null)) as { idempotencyKey?: unknown; contactIsAdult?: unknown; marketingConsent?: unknown } | null;
     const parsed = zFTBookingDTO.safeParse(raw);
@@ -56,7 +69,9 @@ export async function POST(request: NextRequest) {
 
     try {
         const ftConfig = resolveFreetourConfig(process.env);
-        const freetour = createFreetourApi({ config: ftConfig, fetch });
+        // REQ-11544: el token de FREETOUR se comparte por KV (como el sync); sin esto, cada reserva hacía un /login.
+        const kvText = cacheKvText();
+        const freetour = createFreetourApi({ config: ftConfig, fetch, tokenStore: kvText ? kvTokenStore(kvText) : undefined });
         const repo = createBookingRepo(getPrisma());
         const { booking, price, fullPrice, isPaid } = await placeBooking({ ...parsed.data, idempotencyKey: parseIdempotencyKey(raw?.idempotencyKey), contactIsAdult: raw?.contactIsAdult === true }, {
             enabled: isBookingsEnabled(process.env.BOOKINGS_ENABLED),
@@ -82,16 +97,36 @@ export async function POST(request: NextRequest) {
                 now: new Date(),
             }
         );
+        // REQ-11535 (dishonest-code HIGH-001): sin registro no hay correo, enlace ni pago: nunca se responde «confirmada».
+        if (!record) {
+            const r = await compensar(booking, parsed.data);
+            const message = r === 'cancelled'
+                ? 'No pudimos registrar tu reserva y la anulamos: no se te cobró nada. Inténtalo de nuevo en unos minutos.'
+                : 'Tu lugar quedó apartado, pero no pudimos registrarlo. No se te cobró nada; te escribimos en breve para confirmarlo.';
+            return NextResponse.json({ error: 'record_failed', message }, { status: 503 });
+        }
         // REQ-11202: casilla opcional de recomendaciones (MARKETING_CONSENT_ENABLED); se guarda con fecha, versión y método.
         if (record) await recordBookingConsent(raw?.marketingConsent, who.email, { enabled: isMarketingConsentEnabled(process.env.MARKETING_CONSENT_ENABLED), repo: marketingRepo(), now: new Date() });
         if (record && needsCheckout({ isPaid, payNow: price })) {
             // REQ-011: tour de pago → checkout de Freetour; la confirmación sale al quedar pagado (REQ-012).
             const gw = createGatewayClient({ url: process.env.GATEWAY_URL ?? '', secret: process.env.GATEWAY_SECRET ?? '', fetch });
-            const paymentUrl = await startPayment(record, {
-                createPayment: (p) => gw.createPayment(p),
-                savePayment: (ref, p) => repo.savePayment(ref, { ...p, fullPrice }),
-                siteUrl: process.env.SITE_URL ?? '',
-            });
+            let paymentUrl: string;
+            try {
+                paymentUrl = await startPayment(record, {
+                    createPayment: (p) => gw.createPayment(p),
+                    savePayment: (ref, p) => repo.savePayment(ref, { ...p, fullPrice }),
+                    siteUrl: process.env.SITE_URL ?? '',
+                });
+            } catch (e) {
+                // REQ-11543: sin enlace de pago la reserva no queda apartada en el proveedor (el barrido de cobros no la ve).
+                console.error('[reservas] no se pudo abrir el cobro:', e instanceof Error ? e.message : e);
+                const r = await compensar(booking, parsed.data, 'no se pudo abrir el enlace de pago');
+                if (r === 'cancelled') await repo.markPayment(record.refNumber, 'canceled', new Date()).catch((err: unknown) => console.error('[reservas] no se marcó cancelada', (err as Error)?.message));
+                const message = r === 'cancelled'
+                    ? 'No pudimos abrir el pago y anulamos la reserva: no se te cobró nada. Inténtalo de nuevo en unos minutos.'
+                    : 'No pudimos abrir el pago. No se te cobró nada; te escribimos en breve para completar tu reserva.';
+                return NextResponse.json({ error: 'payment_start_failed', message }, { status: 503 });
+            }
             return NextResponse.json({ success: true, booking, manageToken: record.manageToken, paymentUrl });
         }
         if (record) {
