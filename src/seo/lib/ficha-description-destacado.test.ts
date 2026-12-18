@@ -43,10 +43,18 @@ describe("REQ-11032: punto destacado en la description de la ficha", () => {
     expect(m.description).not.toContain("MXN 1810");
   });
 
-  it("REQ-11032: FREETOUR no copia su resumen (su descripción no se enriquece, REQ-10816); usa el punto de encuentro", () => {
-    const m = meta("freetour", { price: 0, currency: "EUR" }, { brief: "Texto del proveedor que no se copia.", meetingPoint: { title: "Plaza de la Constitución" } });
+  // Preview 18-12: el punto de encuentro de FREETOUR también llega en inglés («Pick up from your hotel…»); ya no se usa.
+  it("REQ-11032: FREETOUR no copia su resumen (REQ-10816) ni su punto de encuentro (llega en otro idioma)", () => {
+    const m = meta("freetour", { price: 0, currency: "EUR" }, { brief: "Texto del proveedor que no se copia.", meetingPoint: { title: "Pick up from your hotel in Arequipa" } });
     expect(m.description).not.toContain("Texto del proveedor");
-    expect(m.description).toContain("Punto de encuentro: Plaza de la Constitución.");
+    expect(m.description).not.toContain("Pick up");
+    expect(m.description).not.toContain("Punto de encuentro");
+  });
+
+  it("REQ-11032: sin tipo de cambio, el precio en divisa sale sin símbolo repetido («EUR 112», no «EUR €112»)", () => {
+    const m = meta("tangol", { price: 112, currency: "EUR" }, { brief: null });
+    expect(m.description).toContain("Desde EUR 112.");
+    expect(m.description).not.toContain("€");
   });
 
   it("REQ-11032: la description no pasa de 155 caracteres", () => {
