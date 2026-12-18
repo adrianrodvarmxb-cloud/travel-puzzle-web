@@ -27,6 +27,7 @@ export const TourFiltersPanel: React.FC<TourFiltersPanelProps> = ({
   hideSearch = false,
   hidePrice = false,
 }) => {
+  const cityId = React.useId(); // REQ-11597
   const { t } = useLanguage();
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -71,7 +72,7 @@ export const TourFiltersPanel: React.FC<TourFiltersPanelProps> = ({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('tours.filters.title')}</CardTitle>
+        <CardTitle as="h2">{t('tours.filters.title')}</CardTitle>{/* REQ-11601 */}
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Search */}
@@ -113,10 +114,11 @@ export const TourFiltersPanel: React.FC<TourFiltersPanelProps> = ({
 
         {/* City */}
         <div>
-          <label className="block text-sm font-medium mb-2">
+          <label htmlFor={cityId} className="block text-sm font-medium mb-2">
             {t('tours.filters.city')}
           </label>
           <select
+            id={cityId}
             className="w-full px-3 py-2 border border-border rounded-md bg-background disabled:opacity-50 disabled:cursor-not-allowed"
             value={filters.cityId || ''}
             onChange={handleCityChange}
@@ -164,7 +166,7 @@ export const TourFiltersPanel: React.FC<TourFiltersPanelProps> = ({
         {/* Clear Filters */}
         <Button
           variant="outline"
-          className="w-full"
+          className="w-full border-white/60 text-white hover:bg-white/10" /* REQ-11598: blanco sobre el panel oscuro (azul era 3.2:1) */
           onClick={handleClearFilters}
         >
           {t('tours.filters.clearFilters')}
