@@ -38,6 +38,20 @@ describe("/terminos · condiciones de cada prestador (REQ-11216)", () => {
     expect(b).toMatch(/mismo medio de pago/);
   });
 
+  it("REQ-11216: Fantástica China tiene su entrada al firmar el acuerdo v6 (cláusulas 4, 5.3 y 10), sin nombrarla", () => {
+    expect(prestadorCubierto("fantastica-china")).toBe(true);
+    const fc = CONDICIONES_PRESTADORES.find((c) => c.providerIds.includes("fantastica-china"))!;
+    expect(fc.fuente).toMatch(/v6 firmado/);
+    expect(fc.texto).toMatch(/entre 30 y 45 días/);
+    expect(fc.texto).toMatch(/48 horas/);
+    expect(fc.texto).toMatch(/caso por caso/);
+    expect(fc.texto).toMatch(/servicios no utilizados/);
+    expect(fc.texto).toMatch(/alternativa de igual o mejor nivel/);
+    expect(fc.texto).toMatch(/14 días/);
+    expect(fc.texto).toMatch(/mismo medio de pago/);
+    expect(bloqueCondicionesPrestadores()).not.toMatch(/fant[aá]stica|china|optima/i);
+  });
+
   it("REQ-11216: el bloque va dentro de «Prestadores de servicios», antes de la puntualidad", () => {
     const i = TERMINOS.indexOf("## Prestadores de servicios\n");
     const fin = TERMINOS.indexOf("\n## ", i + 3);
