@@ -299,3 +299,70 @@ describe("INC-032: tope de L1 por familia de llave (REQ-10994)", () => {
     expect(get).not.toHaveBeenCalled();
   });
 });
+
+// REQ-10987 (18-12-2026): candado global (L2.lease) para que solo un isolate rearme de D1 una llave pesada.
+describe("REQ-10987: candado global de recarga", () => {
+  const policy = { ttlSec: 60, staleSec: 600 };
+  function leasedL2(held: boolean) {
+    const l2 = memL2() as ReturnType<typeof memL2> & { lease: (k: string, s: number) => Promise<boolean> };
+    l2.lease = vi.fn(async () => !held);
+    return l2;
+  }
+
+  it("REQ-10987: con el candado en manos de otro isolate, la recarga en segundo plano no toca D1 y se sigue sirviendo la copia", async () => {
+    const l2 = leasedL2(true);
+    l2.data.set("catalog?language=es", { at: 0, body: JSON.stringify({ v: "vieja" }) });
+    let now = 120_000; // vencida (ttl 60 s) pero dentro de staleSec
+    const jobs: Promise<unknown>[] = [];
+    const c = createSharedCache({ l2, now: () => now });
+    const load = vi.fn(async () => ({ v: "nueva" }));
+    expect(await c.get("catalog?language=es", policy, load, { swr: true, background: (j) => { jobs.push(j); } })).toEqual({ v: "vieja" });
+    await Promise.all(jobs);
+    expect(load).not.toHaveBeenCalled();
+    expect(l2.lease).toHaveBeenCalledWith("catalog?language=es", expect.any(Number));
+  });
+
+  it("REQ-10987: con el candado libre, la recarga en segundo plano sí corre y guarda la nueva", async () => {
+    const l2 = leasedL2(false);
+    l2.data.set("catalog?language=es", { at: 0, body: JSON.stringify({ v: "vieja" }) });
+    const jobs: Promise<unknown>[] = [];
+    const c = createSharedCache({ l2, now: () => 120_000 });
+    const load = vi.fn(async () => ({ v: "nueva" }));
+    await c.get("catalog?language=es", policy, load, { swr: true, background: (j) => { jobs.push(j); } });
+    await Promise.all(jobs);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(l2.data.get("catalog?language=es")!.body)).toEqual({ v: "nueva" });
+  });
+
+  it("REQ-10987: sin copia y con el candado en manos de otro, espera a que el otro deje la nueva en L2 y no carga D1", async () => {
+    const l2 = leasedL2(true);
+    let now = 0;
+    let waits = 0;
+    const delay = vi.fn(async () => {
+      waits++; now += 1500;
+      if (waits === 2) l2.data.set("destinos?v=11", { at: now, body: JSON.stringify({ arbol: 1 }) }); // el otro isolate terminó
+    });
+    const c = createSharedCache({ l2, now: () => now, delay, maxWaitMs: 20_000 });
+    const load = vi.fn(async () => ({ arbol: 2 }));
+    expect(await c.get("destinos?v=11", policy, load)).toEqual({ arbol: 1 });
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it("REQ-10987: sin copia y con el candado tomado, pasado el tope largo carga él mismo (una promesa ajena colgada no detiene al sitio)", async () => {
+    const l2 = leasedL2(true);
+    let now = 0;
+    const delay = vi.fn(async (ms: number) => { now += ms; });
+    const c = createSharedCache({ l2, now: () => now, delay, waitMs: 1500, maxWaitMs: 6_000 });
+    const load = vi.fn(async () => ({ arbol: 2 }));
+    expect(await c.get("destinos?v=11", policy, load)).toEqual({ arbol: 2 });
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(now).toBeGreaterThanOrEqual(6_000);
+  });
+
+  it("REQ-10987: sin `lease` en L2 todo sigue como antes", async () => {
+    const c = createSharedCache({ l2: memL2(), now: () => 0 });
+    const load = vi.fn(async () => ({ v: 1 }));
+    expect(await c.get("catalog?language=es", policy, load)).toEqual({ v: 1 });
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+});
