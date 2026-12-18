@@ -6,7 +6,6 @@ import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
  */
 import { voucherTangol } from "@/tangol/lib/voucher";
 import { buildTicketEmail } from "@/octo/lib/ticket-email";
-import { personasEn } from "@/tangol/lib/voucher"; // REQ-11538
 import type { Delivery } from "@/octo/lib/booking-flow";
 import type { ProviderBookingRow } from "./bookings";
 
@@ -49,9 +48,8 @@ export function accountVoucher(p: {
       return null;
     }
     if (!d || !Array.isArray(d.items) || d.items.length === 0) return null;
-    const lang = idiomaCompra(r.language); // REQ-11538
-    const pax = [r.optionName, personasEn(lang, r.adults, r.children, r.infants)].filter(Boolean).join(" · ");
-    const v = buildTicketEmail({ ref: r.ref, title: r.tripTitle, date: r.date, pax, firstName: r.firstName, logoUrl: p.marca.logoUrl, lang, ...(p.marca.whatsapp ? { whatsapp: p.marca.whatsapp } : {}) }, d); // REQ-11191: el mismo WhatsApp del sitio en sus contactos
+    const pax = [r.optionName, paxEs(r)].filter(Boolean).join(" · ");
+    const v = buildTicketEmail({ ref: r.ref, title: r.tripTitle, date: r.date, pax, firstName: r.firstName, logoUrl: p.marca.logoUrl, ...(p.marca.whatsapp ? { whatsapp: p.marca.whatsapp } : {}) }, d); // REQ-11191: el mismo WhatsApp del sitio en sus contactos
     return { subject: v.subject, html: v.html };
   }
   return null;
