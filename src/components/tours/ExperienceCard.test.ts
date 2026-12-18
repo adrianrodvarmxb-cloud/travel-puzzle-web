@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ExperienceCard } from "./ExperienceCard";
@@ -28,7 +29,9 @@ describe("ExperienceCard", () => {
   it("REQ-860 REQ-526: sobre la foto solo va la categoría; «★ Favorito» ya no va encima de la foto", () => {
     const h = html();
     const photo = h.slice(h.indexOf("aspect-[4/3]"), h.indexOf("card-meta"));
-    expect(photo).toContain("right-3 top-3");
+    // REQ-11525: la píldora de categoría usa .xc-cat, definida en globals.css con las mismas utilidades.
+    expect(photo).toContain('class="xc-cat"');
+    expect(readFileSync("src/app/globals.css", "utf8")).toMatch(/\.xc-cat\s*\{[^}]*right-3 top-3/);
     expect(photo).toContain("Pieza libre");
     expect(photo.match(/data-testid="card-(favorite|category)"/g)).toEqual(['data-testid="card-category"']);
     expect(photo).not.toMatch(/Favorito|left-3 top-3|Free tour|reseñas|freetour|Recomendado|<svg/i);
@@ -54,8 +57,12 @@ describe("ExperienceCard", () => {
     const h = html();
     expect(h).toContain("rounded-[20px]");
     expect(h).toContain("aspect-[4/3]");
-    expect(h).toContain("group-hover:scale-105");
-    expect(h).toContain("rounded-full");
+    // REQ-11525: zoom e insignia en píldora viven en .xc-img y .xc-cat (globals.css).
+    const css = readFileSync("src/app/globals.css", "utf8");
+    expect(h).toContain('class="xc-img"');
+    expect(css).toMatch(/\.xc-img\s*\{[^}]*group-hover:scale-105/);
+    expect(h).toContain('class="xc-cat"');
+    expect(css).toMatch(/\.xc-cat\s*\{[^}]*rounded-full/);
   });
 
   it("REQ-527: carrusel — flechas en escritorio, 3 visibles en escritorio, 2 en tablet y la siguiente asomándose en celular", () => {
@@ -79,5 +86,20 @@ describe("ExperienceCard", () => {
     const std = renderToStaticMarkup(createElement(ExperienceCard, { card: c }));
     expect(std).not.toContain("<source");
     expect(std).toContain("640w");
+  });
+});
+
+describe("REQ-11525: tarjeta ligera (París y ciudades grandes por debajo del tope de 2 MB de Google)", () => {
+  it("REQ-11525: las clases de la tarjeta pesan menos de 700 caracteres y la tarjeta menos de 1,800", () => {
+    const h = html();
+    const clases = (h.match(/class="[^"]*"/g) ?? []).join("").length;
+    expect(clases).toBeLessThan(700);
+    expect(h.length).toBeLessThan(1800);
+  });
+  it("REQ-11525: los estilos movidos viven en globals.css con @apply (mismo look)", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    for (const c of ["xc-card-standard", "xc-card-showcase", "xc-img", "xc-cat", "xc-body"]) expect(css).toContain(`.${c}`);
+    expect(css).toMatch(/\.xc-card-standard\s*\{[^}]*hover:shadow-\[0_18px_40px_-14px_rgba\(0,141,255,0\.35\)\]/);
+    expect(css).toMatch(/\.xc-img\s*\{[^}]*group-hover:scale-105/);
   });
 });
