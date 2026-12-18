@@ -17,6 +17,8 @@ import { Button } from '@/components/ui/Button';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { ACCOUNTS_ENABLED } from '@/lib/features';
 import { isActiveLink } from '@/home/lib/sections';
+import { regionLinks } from '@/destinations/lib/regiones'; // REQ-11609
+import { cartCopy } from '@/cart/lib/copy';
 import {
   MenuIcon,
   CloseIcon,
@@ -41,7 +43,7 @@ export const Navbar = () => {
   };
 
   // Navigation links based on auth state
-  const { transfers, primeraPieza, dayTrips, pages } = useFeatureFlags();
+  const { transfers, primeraPieza, dayTrips, pages, armaTuViaje } = useFeatureFlags();
   // REQ-093: Destinos solo con PRIMERA_PIEZA_ENABLED; apagada, el menú queda igual que hoy.
   // REQ-600: «La Primera Pieza» fuera del menú (MENU_PRIMERA_PIEZA en src/tours/lib/menu.ts).
   // REQ-1400 (PO, 7 nov 2026): header = Destinos · Experiencias · Traslados · Blog (Blog solo con artículos visibles).
@@ -50,6 +52,8 @@ export const Navbar = () => {
     transfers: !!transfers,
     primeraPieza: !!primeraPieza,
     blog: !!pages?.blog,
+    regiones: regionLinks(language), // REQ-11609
+    armaTuViaje: armaTuViaje ? cartCopy(language).eyebrow : undefined,
   });
 
   // REQ-1531: enlaces del Panel viejo (/dashboard/*) ocultos tras LEGACY_DASHBOARD_LINKS; esas páginas no existen.
@@ -80,12 +84,12 @@ export const Navbar = () => {
           </div>
 
           {/* Center: Nav Links (Desktop) */}
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden md:flex items-center gap-5 xl:gap-6">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-sm font-medium transition-colors ${isActive(link.href)
+                className={`${'lgOnly' in link && link.lgOnly ? 'hidden lg:inline ' : ''}whitespace-nowrap text-sm font-medium transition-colors ${isActive(link.href)
                   ? 'text-white border-b-2 border-white'
                   : 'text-white border-b-2 border-transparent hover:border-white/60'
                   }`}

@@ -30,6 +30,7 @@ import { CookiesBanner } from "@/components/legal/CookiesBanner";
 import { Analitica } from "@/components/analitica/Analitica";
 import { isCookiesPolicyEnabled } from "@/legal/lib/cookies";
 import { SectionBoundary } from "@/components/common/SectionBoundary";
+import { cartFlags } from "@/cart/lib/flags"; // REQ-11609
 
 // REQ-1560: fuentes auto-hospedadas (antes @import de Google Fonts que bloqueaba el render).
 // REQ-1616 (INC-012): los archivos viven en src/app/fonts (OFL, de Fontsource) para que el build
@@ -139,7 +140,7 @@ export default async function RootLayout({
         <ClientErrorListener />
         <SessionProvider>
           <AppProviders language={route?.lang} locked={route?.locked ?? false} dictionary={route?.locked && route.lang !== "es" ? translations[route.lang] : undefined}>
-            <FeatureFlagsProvider flags={{ transfers: isTransfersVisible(process.env.TRANSFERS_ENABLED), ownTrips: visibilityFromEnv(process.env as Record<string, string | undefined>).own, primeraPieza: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED), dayTrips: isHomeCarouselsEnabled(process.env.CARRUSELES_HOME_ENABLED), pages, year: new Date().getFullYear(), guideLinks: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED) ? footerGuideLinksByLang() : undefined }}>
+            <FeatureFlagsProvider flags={{ transfers: isTransfersVisible(process.env.TRANSFERS_ENABLED), ownTrips: visibilityFromEnv(process.env as Record<string, string | undefined>).own, primeraPieza: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED), dayTrips: isHomeCarouselsEnabled(process.env.CARRUSELES_HOME_ENABLED), pages, year: new Date().getFullYear(), guideLinks: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED) ? footerGuideLinksByLang() : undefined, armaTuViaje: cartFlags(env).enabled /* REQ-11609 */ }}>
               {children}
             </FeatureFlagsProvider>
             {drive.enabled && <AffiliateDrive config={drive} />}

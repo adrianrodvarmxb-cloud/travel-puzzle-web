@@ -3,10 +3,14 @@ import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { DestinationsLayout } from '@/components/destinations/DestinationsLayout';
 import { findCountry } from '@/destinations/lib/catalog';
-import { countryPage } from '@/destinations/lib/page-model';
+import { countryPage, regionPage } from '@/destinations/lib/page-model';
+import { regionBySlug, regionCopy, ALTO_IMPACTO_PATHS } from '@/destinations/lib/regiones'; // REQ-11609 REQ-11610
+import { regionHub } from '@/destinations/lib/destinos-hub';
+import { TopDestinations } from '@/components/destinations/hub/TopDestinations';
+import { CountryGrid } from '@/components/destinations/hub/CountryGrid';
+import { fromBlog, fromBlogPilares } from '@/blog/related-server';
 import { toMetadata } from '@/destinations/metadata';
 import { FromBlog } from '@/components/blog/FromBlog';
-import { fromBlog } from '@/blog/related-server';
 import { destinosLanguage, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import { hubCopy } from '@/destinations/lib/hub-copy';
 
@@ -16,6 +20,8 @@ type Props = { params: Promise<{ pais: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!primeraPiezaOn()) return {};
     const { lang, hreflang } = await destinosLanguage(); // REQ-660…665
+    const region = regionBySlug((await params).pais); // REQ-11609
+    if (region) return toMetadata(regionPage(await getDestinationsIn(lang), region, siteUrl(), lang).meta, null, { hreflang });
     const country = findCountry(await getDestinationsIn(lang), (await params).pais);
     return country ? toMetadata(countryPage(country, siteUrl(), lang).meta, null, { hreflang }) : {};
 }
@@ -25,6 +31,8 @@ export default async function CountryPage({ params }: Props) {
     if (!primeraPiezaOn()) notFound();
     const { lang } = await destinosLanguage();
     const k = hubCopy(lang);
+    const region = regionBySlug((await params).pais);
+    if (region) return <RegionView lang={lang} region={region} />; // REQ-11609
     const country = findCountry(await getDestinationsIn(lang), (await params).pais);
     if (!country) notFound();
     const p = countryPage(country, siteUrl(), lang);
@@ -41,6 +49,24 @@ export default async function CountryPage({ params }: Props) {
                     </li>
                 ))}
             </ul>
+            <FromBlog cards={blog.cards} guide={blog.guide} lang={lang} />
+        </DestinationsLayout>
+    );
+}
+
+/** REQ-11609: «Viajes a {región} desde México»: destinos que sorprenden (REQ-11610), los más buscados, países y blog con imagen. */
+async function RegionView({ lang, region }: { lang: Parameters<typeof regionPage>[3] & string; region: NonNullable<ReturnType<typeof regionBySlug>> }) {
+    const tree = await getDestinationsIn(lang);
+    const p = regionPage(tree, region, siteUrl(), lang);
+    if (!p.meta.index) notFound();
+    const hub = regionHub(tree, lang, region.continent, ALTO_IMPACTO_PATHS);
+    const c = regionCopy(lang);
+    const blog = fromBlogPilares(region.pillars, lang);
+    return (
+        <DestinationsLayout eyebrow={hubCopy(lang).destinos} h1={p.h1} intro={p.meta.description} crumbs={p.crumbs} featured={p.featured} jsonLd={p.jsonLd}>
+            <TopDestinations lang={lang} cities={hub.sorprenden} title={c.sorprenden} sub={c.sorprendenSub} id="sorprenden" />
+            <TopDestinations lang={lang} cities={hub.top} title={c.buscados} id="mas-buscados" />
+            <CountryGrid lang={lang} title={c.paises} countries={hub.countries} />
             <FromBlog cards={blog.cards} guide={blog.guide} lang={lang} />
         </DestinationsLayout>
     );
