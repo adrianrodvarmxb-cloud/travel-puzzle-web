@@ -2,7 +2,7 @@
 
 Petición literal (Adri, 18-12-2026 14:17 UTC): «ahora necesito que armes strategia para pocisonar la pagina en paises potenciales revisando que no eistan complicaciones de oeracion de cualquier tipo donde podamos pocisionar la agencia aprte d mexico aprovecnado los idiomas que ya tiene la pagina».
 
-Estado: **G1 firmado** (Adri, 18-12-2026 14:31 UTC: «pues arma el plan con estas tres fases y en en los otros idiomas no ??» → las tres opciones como fases en secuencia, más una fase para francés, alemán e italiano). G2 firmado (mantener `.com.mx` y medir 90 días). G3 firmado (esperar el dictamen de la UE; llegó el 18-12). G4 pendiente.
+Estado: **G1 firmado** (Adri, 18-12-2026 14:31 UTC: «pues arma el plan con estas tres fases y en en los otros idiomas no ??» → las tres opciones como fases en secuencia, más una fase para francés, alemán e italiano). G2 firmado (mantener `.com.mx` y medir 90 días). G3 firmado (esperar el dictamen de la UE; llegó el 18-12). **Europa (18-12-2026 14:56 UTC, tarjeta de Consulta Legal): «Dejar de dirigirnos a Europa»** → sin precios en EUR/GBP ni moneda local europea (REQ-11566), sin medición de GA4 en el EEE y el Reino Unido (REQ-11567), sin campañas ni contenido dirigido a Europa; la fase 4 queda congelada hasta que Adri decida contratar representante y garantía de paquetes. Las páginas en fr/de/it siguen publicadas. G4 pendiente.
 
 ## 1. Las fases en una línea
 
@@ -45,15 +45,15 @@ Cada fase abre cuando sus frenos (columna «Antes de abrir») están resueltos y
 
 | Fase | Países | Idioma | Qué se promueve | Antes de abrir |
 |---|---|---|---|---|
-| 0 (técnica, 1 semana) | — | todos | Nada nuevo a la vista | Arreglo de visa (C2), aviso de cobro con tarjeta extranjera (C3), línea base de Search Console y GA4 por país, revisión de hreflang en 20 URLs, dictamen de Consulta Legal (llegó el 18-12), aviso de privacidad en 6 idiomas con representante y base jurídica, y aviso de cookies en fr/de/it (C6) |
+| 0 (técnica, 1 semana) | — | todos | Nada nuevo a la vista | Arreglo de visa (C2), aviso de cobro con tarjeta extranjera (C3), línea base de Search Console y GA4 por país, revisión de hreflang en 20 URLs, dictamen de Consulta Legal (llegó el 18-12), aviso de privacidad en 6 idiomas con representante y base jurídica, y aviso de cookies en fr/de/it (C6); con la decisión de dejar de dirigirnos a Europa, en su lugar van REQ-11566 (sin moneda local europea) y REQ-11567 (sin GA4 en el EEE y el Reino Unido) |
 | 1 | Colombia, Chile, Perú (+ Ecuador, Panamá, Costa Rica, Guatemala, Rep. Dominicana sin campañas) | es | Europa, Perú, Argentina, Brasil, Asia, Caribe mexicano y CDMX | Fase 0 |
 | 1 | Viajeros que buscan en inglés qué hacer en México | en | Tours de un día en CDMX y el Caribe mexicano, solo posicionamiento orgánico (sin campañas por país; las de EE. UU. y Canadá van en la fase 3) | Fase 0; sin cruceros ni viajes de varios días (C8) |
 | 2 | Brasil | pt | Argentina (Tangol), Chile, Perú, Europa | LGPD (dictamen 18-12 §6): aviso de privacidad en portugués con derechos del art. 18, encarregado (Claudia o Adri) y base legal; aviso del IOF de 3.5 % en la compra (C3); 5 conversaciones de prueba de Mila en portugués (C11) |
 | 3 | Estados Unidos (público general e hispano) | en, es | Europa, Latinoamérica, Asia | Solo tours de un día de menos de USD 300 hasta los registros de California y Florida (C8) |
-| 4 | España, Francia, Alemania, Italia, Portugal | es, fr, de, it, pt | Primero tours de un día en México y Latinoamérica para quien viaja allá; paquetes solo si el dictamen lo permite | Representante UE y Reino Unido nombrado (C6), sin paquetes para el EEE (C7), G3; Mila probada en fr/de/it |
+| 4 (CONGELADA) | España, Francia, Alemania, Italia, Portugal | es, fr, de, it, pt | Nada mientras esté congelada | Adri decidió «Dejar de dirigirnos a Europa» (18-12). Se descongela solo si decide contratar representante UE y Reino Unido y garantía de paquetes. |
 | — | Argentina como comprador | es | Sigue como **destino** (Tangol) | La percepción a las compras al exterior (C3) |
 
-**¿Y francés, alemán e italiano?** Ya están publicados y Google los puede indexar hoy, así que no se apagan. Lo que se espera es **promoverlos** (campañas, enlaces y contenido dirigido a europeos), porque la UE pide un representante de datos personales y protege los paquetes de varios días. El dictamen del 18-12 confirmó que el RGPD ya aplica por tener esas páginas, así que el representante y los avisos van en la fase 0.
+**¿Y francés, alemán e italiano?** Siguen publicados y Google los indexa, pero no nos dirigimos a Europa (decisión de Adri del 18-12): sin precios en EUR ni GBP, sin medición en el EEE y el Reino Unido, y sin campañas ni contenido para europeos. Sirven a quien lee esos idiomas fuera de Europa. Los paquetes no se venden a residentes del EEE aunque lleguen sus solicitudes (C7).
 
 ## 5. Cómo se posiciona en cada fase
 
