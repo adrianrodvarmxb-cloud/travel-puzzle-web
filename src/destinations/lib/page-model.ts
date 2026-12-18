@@ -33,6 +33,8 @@ import { freshSummary } from "@/departures/lib/summary";
 import type { SupportedLanguage } from "@/types";
 import { preguntasPais } from "./preguntas-pais";
 import { descripcionPais, tituloPais } from "./titulo-pais";
+import { regionDescription, regionH1, regionPath, regionTitle, type Region } from "./regiones"; // REQ-11609
+import { continentOf } from "@/home/lib/continents";
 import { localeAlternates, localizedUrl } from "@/i18n/lib/alternates";
 import { localizePath } from "@/i18n/lib/path";
 import { hubCopy } from "./hub-copy";
@@ -440,5 +442,29 @@ export function goneView(sp: Record<string, string | string[] | undefined>): Gon
     title: one(sp.t).trim().slice(0, 160) || "Esta experiencia",
     cityName: one(sp.c).trim().slice(0, 120) || "otros destinos",
     cityHref: DEST_HREF.test(href) ? href : ROUTES.destinos,
+  };
+}
+
+// REQ-11609: página de región («Viajes a Europa desde México»), como Mega Travel; mismos idiomas que /destinos.
+export function regionPage(tree: CountryNode[], region: Region, siteUrl: string, lang: SupportedLanguage = "es") {
+  const c = hubCopy(lang);
+  const shown = tree.filter((x) => x.indexable && continentOf(x.iso2) === region.continent);
+  const path = regionPath(region);
+  const h1 = regionH1(region, lang);
+  const crumbs = [homeCrumb(lang), destinosCrumb(lang), { name: h1, href: path }];
+  const byTours = [...shown].sort((a, b) => b.cities.reduce((n, ci) => n + ci.activeTours, 0) - a.cities.reduce((n, ci) => n + ci.activeTours, 0));
+  const top4 = byTours.slice(0, 4).map((x) => x.name);
+  const intro = regionDescription(region, lang, byTours.length > 4 ? `${top4.join(", ")}${lang === "es" ? " y más" : "…"}` : list(top4, c.and));
+  return {
+    intro, // completa en la página; la description de Google va recortada
+    meta: localeMeta({
+      title: regionTitle(region, lang),
+      description: clip(intro),
+      index: shown.length > 0,
+    }, siteUrl, path, lang, HUB_LANGS) satisfies PageMeta,
+    h1,
+    crumbs,
+    featured: featuredCostoPrimeroDe(shown.flatMap((x) => x.cities.flatMap(allTours)), lang), // REQ-11218
+    jsonLd: present([crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, h1, byTours, lang)]),
   };
 }

@@ -30,6 +30,7 @@ export const MILA_COPIAS = ["adrianrodvar@travelpuzzle.com.mx", "claulet@travelp
 export const ENVIOS_DE_MILA = [
   "src/proveedores/deps.ts",
   "src/agente/gestion-deps.ts",
+  "src/app/api/agente/puente/route.ts", // REQ-10864
 ] as const;
 
 // REQ-11284: carpetas donde todo envío es de Mila (lo nuevo que se agregue ahí también queda vigilado).
