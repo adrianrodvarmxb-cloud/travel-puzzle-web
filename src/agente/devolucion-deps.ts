@@ -49,7 +49,7 @@ export async function reembolsarDevuelto(id: string, o: OpcionesReembolso = {}):
   if (!c) return null;
   const env = process.env as Record<string, string | undefined>;
   const [{ createStripeClient }, { sendEmail }] = await Promise.all([import('@/payments/stripe-client'), import('@/notifications/resend')]);
-  const stripe = createStripeClient({ secretKey: env.STRIPE_SECRET_KEY ?? '', fetch });
+  const stripe = createStripeClient({ secretKey: env.STRIPE_SECRET_KEY ?? '', fetch, apiBase: env.STRIPE_API_BASE /* REQ-11532 */ });
   const send = (m: { to: string; subject: string; html: string; text: string }) =>
     sendEmail({ apiKey: env.RESEND_API_KEY ?? '', fetch }, { ...m, from: env.EMAIL_FROM ?? '', replyTo: env.EMAIL_REPLY_TO });
   return ejecutarReembolso(c.r, c.pagos, c.liq, {
