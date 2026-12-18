@@ -59,3 +59,25 @@ describe("Registro de complementos", () => {
     expect(() => parseRegistry([{ id: "x", adapter: "magia", category: "transfer" }])).toThrow();
   });
 });
+
+describe("REQ-11572: Transporte más visual en /traslados", () => {
+  it("REQ-11572: cada tarjeta de Transporte trae foto propia (640 y 1200 en public/traslados) y hasta 3 sellos cortos", async () => {
+    const { existsSync } = await import("node:fs");
+    const hub = hubModel(DEFAULT_REGISTRY, { whatsapp: "525536490320", citiesByEntry: {} });
+    const cards = hub.find((g) => g.group === "transporte")!.cards;
+    for (const c of cards) {
+      expect(c.image, c.id).toMatch(/^\/traslados\/[a-z-]+$/);
+      for (const w of [640, 1200]) expect(existsSync(`public${c.image}-${w}.webp`), `${c.id} ${w}`).toBe(true);
+      expect(c.highlights.length, c.id).toBeGreaterThan(0);
+      expect(c.highlights.length).toBeLessThanOrEqual(3);
+      for (const h of c.highlights) expect(h.length).toBeLessThanOrEqual(32);
+      expect(c.provider.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("REQ-11572: una entrada sin foto ni sellos sigue saliendo (campos opcionales)", () => {
+    const solo = parseRegistry([{ id: "x", adapter: "request", provider: "P", product: "algo", category: "transfer", group: "transporte", title: "T", description: "D", hubAction: "request" }]);
+    const [card] = hubModel(solo, { whatsapp: "525536490320", citiesByEntry: {} })[0].cards;
+    expect(card).toMatchObject({ image: null, highlights: [], provider: "Travel Puzzle" }); // en solicitud lo cobra Travel Puzzle
+  });
+});

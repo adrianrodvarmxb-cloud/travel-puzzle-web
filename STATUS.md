@@ -2542,6 +2542,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11568 | Holafly como eSIM alterna (programa B2B por Impact) | NUEVO (PO, 18-12-2026) | por definir | por escribir | PENDIENTE |
 | REQ-11569 | Assist Card como liga de afiliado del seguro de viaje | NUEVO (PO, 18-12-2026) | por definir | por escribir | PENDIENTE |
 | REQ-11570 | Terrawind como seguro de viaje (mejor precio) | NUEVO (PO, 18-12-2026) | por definir | por escribir | PENDIENTE |
+| REQ-11572 | Transporte más visual en /traslados (foto, sellos, ciudades plegables) | NUEVO (PO, 18-12-2026) | `src/companions/registry.json`, `src/companions/lib/registry.ts`, `src/components/companions/ComplementsHub.tsx`, `public/traslados/` | `src/companions/lib/registry.test.ts`, `src/components/companions/ComplementsHub.test.ts` (verde 18-12) | EN CURSO |
 
 ## Extime por API (TourCMS): PR 2, ola 1 (18-12-2026, Cuarzo; Adri 18-12 13:01 UTC: «todo se hace ya»)
 

@@ -8,7 +8,13 @@
     "group": "transporte",
     "title": "Traslado del aeropuerto a tu hotel",
     "description": "Traslado privado con chofer que te espera con tu nombre a la llegada. Precios en dólares (USD).",
-    "hubAction": "widget"
+    "hubAction": "widget",
+    "image": "/traslados/aeropuerto",
+    "highlights": [
+      "Te espera con tu nombre",
+      "Traslado privado",
+      "Precios en USD"
+    ]
   },
   {
     "id": "gettransfer",
@@ -20,7 +26,13 @@
     "title": "Traslados en más de 150 países",
     "description": "Pide tu traslado y elige entre las ofertas de choferes y empresas locales. Lo reservas y lo pagas con GetTransfer.",
     "hubAction": "deeplink",
-    "hubUrl": "https://tp.media/r?marker=800669&trs=595791&p=4439&u=https%3A%2F%2Fgettransfer.com%2Fes&campaign_id=147"
+    "hubUrl": "https://tp.media/r?marker=800669&trs=595791&p=4439&u=https%3A%2F%2Fgettransfer.com%2Fes&campaign_id=147",
+    "image": "/traslados/ciudad",
+    "highlights": [
+      "Compara ofertas de choferes",
+      "Auto, van o minibús",
+      "Pagas en GetTransfer"
+    ]
   },
   {
     "id": "bigbus",
@@ -31,7 +43,12 @@
     "group": "transporte",
     "title": "Bus turístico hop-on hop-off",
     "description": "Recorre la ciudad subiendo y bajando en las paradas que quieras. Si tu ticket de varios días cae en un día de cierre, sigue el siguiente día abierto. Tu asesor lo compra por ti.",
-    "hubAction": "request"
+    "hubAction": "request",
+    "image": "/traslados/bus",
+    "highlights": [
+      "Sube y baja cuando quieras",
+      "Tu asesor lo compra por ti"
+    ]
   },
   {
     "id": "airalo",

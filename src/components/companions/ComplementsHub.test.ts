@@ -15,12 +15,22 @@ describe("Sección independiente de complementos", () => {
     expect(html).toContain("Lo reservas con Kiwitaxi");
     expect(html).toContain("Lo reservas con Travel Puzzle");
     expect(html).toContain("A cotizar");
-    expect(html).toContain("Disponible en: Londres");
+    expect(html).toContain("Disponible en 1 ciudad<"); expect(html).toContain("Londres"); // REQ-11572: ciudades plegables
   });
 
   it("REQ-120: el cuadro de Kiwitaxi no se pinta suelto: solo al tocar «Buscar traslado»", () => {
     expect(html).toContain("Buscar traslado");
     expect(html).not.toContain("tpwgts.com");
     expect(html).not.toContain("Buscador de traslados");
+  });
+});
+
+describe("REQ-11572: Transporte más visual", () => {
+  it("REQ-11572: cada tarjeta lleva foto con srcset, sellos y quién la vende; sin el párrafo largo", () => {
+    expect(html).toContain('srcSet="/traslados/aeropuerto-640.webp 640w, /traslados/aeropuerto-1200.webp 1200w"');
+    expect(html).toContain("Te espera con tu nombre");
+    expect(html).toContain("Sube y baja cuando quieras");
+    expect(html).not.toContain("Traslado privado con chofer que te espera con tu nombre a la llegada");
+    expect(html).toContain("<details");
   });
 });

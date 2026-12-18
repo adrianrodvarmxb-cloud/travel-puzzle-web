@@ -24,6 +24,10 @@ const zEntry = z.object({
   /** Qué hace la tarjeta en la sección independiente. */
   hubAction: z.enum(["widget", "request", "deeplink"]),
   hubUrl: z.string().url().optional(),
+  /** REQ-11572: foto de la tarjeta del hub: ruta base en public (se sirven -640.webp y -1200.webp). */
+  image: z.string().regex(/^\/traslados\/[a-z-]+$/).optional(),
+  /** REQ-11572: sellos cortos que reemplazan el párrafo en la tarjeta del hub. */
+  highlights: z.array(z.string().min(1).max(32)).max(3).optional(),
 });
 export type RegistryEntry = z.infer<typeof zEntry>;
 
@@ -48,6 +52,10 @@ export interface HubCard {
   price: string | null;
   cta: HubCta;
   cities: string[];
+  /** REQ-11572 */
+  provider: string;
+  image: string | null;
+  highlights: string[];
 }
 export interface HubGroup { group: string; title: string; cards: HubCard[] }
 
@@ -71,6 +79,9 @@ export function hubModel(entries: RegistryEntry[], opts: { whatsapp: string | nu
       price: isRequest ? "A cotizar" : null,
       cta,
       cities: [...(opts.citiesByEntry[e.id] ?? [])].sort((a, b) => a.localeCompare(b, "es")),
+      provider: isRequest ? "Travel Puzzle" : e.provider, // REQ-11572
+      image: e.image ?? null,
+      highlights: e.highlights ?? [],
     });
     groups.set(e.group, g);
   }

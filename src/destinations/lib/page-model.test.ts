@@ -306,8 +306,8 @@ describe("REQ-11197 / REQ-833: fichas de FREETOUR indexables y en el sitemap; la
 
 describe("REQ-088: traslados en la ciudad desde el registro de complementos", () => {
   const groups = [{ group: "transporte", title: "Transporte", cards: [
-    { id: "kiwitaxi", title: "Traslado", description: "d", chargedByLabel: "Lo reservas con Kiwitaxi", price: null, cta: { kind: "widget" as const, label: "Buscar traslado" as const }, cities: [] },
-    { id: "bigbus", title: "Bus", description: "d", chargedByLabel: "Lo reservas con Travel Puzzle", price: "A cotizar", cta: { kind: "request" as const, label: "Pedir a Travel Puzzle" as const, url: "https://wa.me/1" }, cities: ["Londres"] },
+    { id: "kiwitaxi", title: "Traslado", description: "d", chargedByLabel: "Lo reservas con Kiwitaxi", price: null, cta: { kind: "widget" as const, label: "Buscar traslado" as const }, cities: [], provider: "Kiwitaxi", image: null, highlights: [] },
+    { id: "bigbus", title: "Bus", description: "d", chargedByLabel: "Lo reservas con Travel Puzzle", price: "A cotizar", cta: { kind: "request" as const, label: "Pedir a Travel Puzzle" as const, url: "https://wa.me/1" }, cities: ["Londres"], provider: "Travel Puzzle", image: null, highlights: [] },
   ] }];
   it("REQ-088: el traslado general va a /traslados; lo de solicitud solo en sus ciudades", () => {
     expect(cityTransportCards(groups, "Ciudad de México", true).map((c) => [c.id, c.href])).toEqual([["kiwitaxi", "/traslados"]]);
