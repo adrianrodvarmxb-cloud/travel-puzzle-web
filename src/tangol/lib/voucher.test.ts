@@ -87,6 +87,6 @@ describe("REQ-11325: voucher de Tangol al cliente (lógica pura)", () => {
       request: { ref: "SOL-1", tripTitle: "City tour", optionName: "Opción B", date: "2027-01-15", time: "10:30", hotel: "Hotel Madero", language: "pt", firstName: "Ana", adults: 1, children: 0, infants: 0 },
       input, made: null, bookingConfirmation: "TG-1", centavos: 1, tarifa: null, marca: { logoUrl: "l", siteUrl: "s" },
     });
-    expect(e).toMatchObject({ lang: "es", optionName: "Opción B", time: "10:30", pickUpLocation: "Hotel Madero", pickUpTime: null, hoursCancelation: null });
+    expect(e).toMatchObject({ lang: "pt" /* REQ-11538: el idioma de la compra */, optionName: "Opción B", time: "10:30", pickUpLocation: "Hotel Madero", pickUpTime: null, hoursCancelation: null });
   });
 });

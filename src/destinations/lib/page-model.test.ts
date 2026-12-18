@@ -306,12 +306,16 @@ describe("REQ-11197 / REQ-833: fichas de FREETOUR indexables y en el sitemap; la
 
 describe("REQ-088: traslados en la ciudad desde el registro de complementos", () => {
   const groups = [{ group: "transporte", title: "Transporte", cards: [
-    { id: "kiwitaxi", title: "Traslado", description: "d", chargedByLabel: "Lo reservas con Kiwitaxi", price: null, cta: { kind: "widget" as const, label: "Buscar traslado" as const }, cities: [] },
-    { id: "bigbus", title: "Bus", description: "d", chargedByLabel: "Lo reservas con Travel Puzzle", price: "A cotizar", cta: { kind: "request" as const, label: "Pedir a Travel Puzzle" as const, url: "https://wa.me/1" }, cities: ["Londres"] },
+    { id: "kiwitaxi", title: "Traslado", description: "d", chargedByLabel: "Lo reservas con Kiwitaxi", price: null, cta: { kind: "widget" as const, label: "Buscar traslado" as const }, cities: [], provider: "Kiwitaxi", image: null, highlights: [] },
+    { id: "bigbus", title: "Bus", description: "d", chargedByLabel: "Lo reservas con Travel Puzzle", price: "A cotizar", cta: { kind: "request" as const, label: "Pedir a Travel Puzzle" as const, url: "https://wa.me/1" }, cities: ["Londres"], provider: "Travel Puzzle", image: null, highlights: [] },
   ] }];
   it("REQ-088: el traslado general va a /traslados; lo de solicitud solo en sus ciudades", () => {
     expect(cityTransportCards(groups, "Ciudad de México", true).map((c) => [c.id, c.href])).toEqual([["kiwitaxi", "/traslados"]]);
     expect(cityTransportCards(groups, "londres", true).map((c) => c.id)).toEqual(["kiwitaxi", "bigbus"]);
+  });
+  it("REQ-11595: una tarjeta de catálogo va a una ruta interna del sitio, no a una pestaña nueva", () => {
+    const cat = [{ group: "transporte", title: "Transporte", cards: [{ ...groups[0].cards[1], cta: { kind: "catalog" as const, label: "Ver experiencia" as const, url: "/traslados#transporte-turistico" } }] }];
+    expect(cityTransportCards(cat, "Londres", true).map((c) => [c.href, c.external])).toEqual([["/traslados#transporte-turistico", false]]);
   });
   it("REQ-088: con traslados apagados solo queda lo que tiene forma real de pedirse en esa ciudad", () => {
     expect(cityTransportCards(groups, "Ciudad de México", false)).toEqual([]);

@@ -55,11 +55,12 @@ export function tourPriceLabel(price: number, currency: string, rates: FxRates |
     const fin = finalMXN(price, currency, rates);
     return fin === null ? { amount: price, main: formatMoney(price, currency, fmt), approx: null, note: PAY_DAY[L] } : { amount: price, main: formatMoney(fin, "MXN", fmt), approx: MOSTRAR_MONEDA_PROVEEDOR ? providerCurrencyText(formatMoney(price, currency, fmt), L) /* REQ-11427 REQ-11528: «Entspricht», «Équivaut à»… */ : null, note: "" }; // PO 16 dic: + moneda del proveedor
   }
-  // REQ-11458: FREETOUR queda fuera de «solo Desde»: el D4 de su contrato (§6 y §7) pide la conversión como aproximada.
+  // REQ-11571 (reemplaza la excepción de REQ-11458): FREETOUR también va con «solo Desde»: pesos arriba (sin el 3 %, cobra
+  // FREETOUR en EUR) y el euro abajo; el D4 (§6 y §7: cobro en EUR, comisiones del banco) lo cubre la nota de ficha y checkout.
   const mxn = toMXN(price, currency, rates);
-  const approx = mxn === null ? null : `${t.approx} ${formatMoney(mxn, "MXN", fmt)}`;
-  const note = currency === "EUR" ? t.note(approx !== null) : (approx ? t.approxOnly : "");
-  return { amount: price, main: formatMoney(price, currency, fmt), approx, note };
+  const note = currency === "EUR" ? t.note(mxn !== null) : (mxn !== null ? t.approxOnly : "");
+  if (mxn === null) return { amount: price, main: formatMoney(price, currency, fmt), approx: null, note };
+  return { amount: price, main: formatMoney(mxn, "MXN", fmt), approx: providerCurrencyText(formatMoney(price, currency, fmt), L), note };
 }
 
 export interface CardPriceInput { kind: "free" | "paid" | "own"; isFreeTour: boolean; price: number; currency: string; priceLabel?: string | null; providerId?: string | null }

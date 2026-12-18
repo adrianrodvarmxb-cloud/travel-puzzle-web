@@ -25,7 +25,7 @@ export function recordatorioDebido(fecha: string, ahora: Date, enviados: readonl
 }
 
 export interface DatosRecordatorio {
-  idioma: "es" | "en"; email: string; nombre: string; folio: string; viaje: string; fecha: string; hora?: string | null; punto?: string | null;
+  idioma: "es" | "en" | "pt" | "fr" | "de" | "it" /* REQ-11539 */; email: string; nombre: string; folio: string; viaje: string; fecha: string; hora?: string | null; punto?: string | null;
   confirmacion?: string | null; dias: number; datos: readonly DatoReserva[]; visa?: string | null; emergencia: Emergencia | null;
   /** REQ-11191 · REQ-11133: nombre del operador (opcional) y WhatsApp del sitio para los contactos. */
   operador?: string | null; whatsapp?: string | null;
@@ -50,7 +50,47 @@ const T = {
     vuelos: "Flights: if you haven't sent us your arrival and departure flights yet, reply with them; the operator needs them.",
     dudas: "If anything changed or you have questions, reply to this email with your reference.",
   },
+  // REQ-11539
+  pt: {
+    asunto: (d: number, v: string) => `Sua viagem é daqui a ${d} dias · ${v}`, titulo: (d: number) => `Faltam ${d} dias para sua viagem`,
+    lead: (n: string) => `Olá${n ? ` ${n}` : ""}, aqui está o que é bom ter pronto antes de sair.`,
+    folio: "Referência", viaje: "Viagem", fecha: "Data", hora: "Horário (local)", punto: "Ponto de encontro", numero: "Confirmação do operador", emergencia: "Emergências no destino (24 h)",
+    pasaporte: "Passaporte: confira se está válido para suas datas; se o operador nos pediu a cópia, responda com ela.",
+    visa: (v: string) => `Visto e requisitos: ${v}`,
+    vuelos: "Voos: se ainda não nos enviou seus voos de chegada e saída, responda com eles; o operador precisa deles.",
+    dudas: "Se algo mudou ou tiver dúvidas, responda a este e-mail com sua referência.",
+  },
+  fr: {
+    asunto: (d: number, v: string) => `Votre voyage a lieu dans ${d} jours · ${v}`, titulo: (d: number) => `Plus que ${d} jours avant votre voyage`,
+    lead: (n: string) => `Bonjour${n ? ` ${n}` : ""}, voici ce qu'il vaut mieux préparer avant de partir.`,
+    folio: "Référence", viaje: "Voyage", fecha: "Date", hora: "Heure (locale)", punto: "Point de rendez-vous", numero: "Confirmation de l'opérateur", emergencia: "Urgences sur place (24 h)",
+    pasaporte: "Passeport : vérifiez qu'il est valide pour vos dates ; si l'opérateur nous a demandé une copie, répondez avec celle-ci.",
+    visa: (v: string) => `Visa et formalités : ${v}`,
+    vuelos: "Vols : si vous ne nous avez pas encore envoyé vos vols d'arrivée et de départ, répondez avec ; l'opérateur en a besoin.",
+    dudas: "Si quelque chose a changé ou si vous avez des questions, répondez à cet e-mail avec votre référence.",
+  },
+  de: {
+    asunto: (d: number, v: string) => `Ihre Reise ist in ${d} Tagen · ${v}`, titulo: (d: number) => `Noch ${d} Tage bis zu Ihrer Reise`,
+    lead: (n: string) => `Hallo${n ? ` ${n}` : ""}, hier ist, was Sie vor der Abreise bereithalten sollten.`,
+    folio: "Referenz", viaje: "Reise", fecha: "Datum", hora: "Uhrzeit (Ortszeit)", punto: "Treffpunkt", numero: "Bestätigung des Veranstalters", emergencia: "Notfälle am Zielort (24 h)",
+    pasaporte: "Reisepass: Prüfen Sie, ob er für Ihre Reisedaten gültig ist; wenn der Veranstalter eine Kopie angefordert hat, antworten Sie mit ihr.",
+    visa: (v: string) => `Visum und Einreisebestimmungen: ${v}`,
+    vuelos: "Flüge: Wenn Sie uns Ihre An- und Abflüge noch nicht geschickt haben, antworten Sie damit; der Veranstalter braucht sie.",
+    dudas: "Wenn sich etwas geändert hat oder Sie Fragen haben, antworten Sie auf diese E-Mail mit Ihrer Referenz.",
+  },
+  it: {
+    asunto: (d: number, v: string) => `Il tuo viaggio è tra ${d} giorni · ${v}`, titulo: (d: number) => `Mancano ${d} giorni al tuo viaggio`,
+    lead: (n: string) => `Ciao${n ? ` ${n}` : ""}, ecco cosa conviene avere pronto prima di partire.`,
+    folio: "Riferimento", viaje: "Viaggio", fecha: "Data", hora: "Orario (locale)", punto: "Punto d'incontro", numero: "Conferma dell'operatore", emergencia: "Emergenze a destinazione (24 h)",
+    pasaporte: "Passaporto: verifica che sia valido per le tue date; se l'operatore ci ha chiesto la copia, rispondi allegandola.",
+    visa: (v: string) => `Visto e requisiti: ${v}`,
+    vuelos: "Voli: se non ci hai ancora mandato i tuoi voli di arrivo e partenza, rispondi con quelli; l'operatore ne ha bisogno.",
+    dudas: "Se qualcosa è cambiato o hai dubbi, rispondi a questa e-mail con il tuo riferimento.",
+  },
 } as const;
+// REQ-11539
+const ANTES = { es: "tengo una duda antes de mi viaje", en: "I have a question before my trip", pt: "tenho uma dúvida antes da minha viagem", fr: "j'ai une question avant mon voyage", de: "ich habe eine Frage vor meiner Reise", it: "ho un dubbio prima del mio viaggio" } as const;
+const LEMA = { es: "Te armamos tu viaje", en: "We build your trip", pt: "Montamos sua viagem", fr: "Nous construisons votre voyage", de: "Wir planen Ihre Reise", it: "Costruiamo il tuo viaggio" } as const;
 
 // REQ-11385
 export function correoRecordatorioViaje(d: DatosRecordatorio, logoUrl: string): { to: string; subject: string; html: string; text: string } | null {
@@ -75,7 +115,7 @@ export function correoRecordatorioViaje(d: DatosRecordatorio, logoUrl: string): 
   ];
   const subject = `Travel Puzzle / ${t.asunto(d.dias, d.viaje)} · ${d.folio}`;
   // REQ-11178 REQ-11389: el botón de Mila con el folio (el cliente abre la conversación: sin plantilla de pago).
-  const mila = botonMila({ whatsapp: d.whatsapp, lang: d.idioma, folio: d.folio, viaje: d.viaje, quiero: d.idioma === "en" ? "I have a question before my trip" : "tengo una duda antes de mi viaje" });
+  const mila = botonMila({ whatsapp: d.whatsapp, lang: d.idioma, folio: d.folio, viaje: d.viaje, quiero: ANTES[d.idioma] });
   const lead = t.lead(n);
   const { N9, LINE, SOFT } = UI;
   const body = `<tr><td style="padding:26px 26px 0">
@@ -88,7 +128,7 @@ ${lista.length ? `<ul style="margin:14px 0 0;padding-left:18px">${lista.map((x) 
 ${contactosHtml(contactos)}
 </td></tr>
 ${mila.html}`;
-  const html = renderShell({ lang: d.idioma, subject, preheader: lead, logoUrl, labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: d.idioma === "en" ? "We build your trip" : "Te armamos tu viaje" }, body });
+  const html = renderShell({ lang: d.idioma, subject, preheader: lead, logoUrl, labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: LEMA[d.idioma] }, body });
   const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...lista.map((x) => `- ${x}`), "", t.dudas, "", ...contactosTexto(contactos), ...(mila.text ? ["", mila.text] : [])].join("\n");
   return { to, subject, html, text };
 }

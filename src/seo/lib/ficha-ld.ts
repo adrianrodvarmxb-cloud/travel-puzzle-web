@@ -54,7 +54,7 @@ export interface FichaInput {
   cancellation?: string | null;
   /** «París, Francia». */
   place?: string | null;
-  /** Precio visible («Desde aprox. MXN $1,780 · EUR €89»). */
+  /** Precio visible («Desde MXN $1,780» (REQ-11571: sin «aprox.»)). */
   priceText?: string | null;
   /** Solo con enriquecimiento (REQ-570). */
   description?: string | null;

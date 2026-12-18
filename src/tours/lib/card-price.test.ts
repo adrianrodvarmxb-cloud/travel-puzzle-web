@@ -4,8 +4,8 @@ import { cardPrice } from "./price-label";
 const rates = { USD: 18.5, EUR: 20.37, date: "05/11/2026" };
 
 describe("REQ-170: tarjetas de la lista de ciudad con EUR y MXN aproximado", () => {
-  it("REQ-170: tour de pago: «Desde EUR €25» y «aprox. MXN $510»", () => {
-    expect(cardPrice({ kind: "paid", isFreeTour: false, price: 25, currency: "EUR" }, rates)).toEqual({ main: "Desde EUR €25", approx: "aprox. MXN $510" });
+  it("REQ-170 REQ-11571: tour de pago: «Desde MXN $510» y «Equivale a €25 EUR» (sin «aprox.»)", () => {
+    expect(cardPrice({ kind: "paid", isFreeTour: false, price: 25, currency: "EUR" }, rates)).toEqual({ main: "Desde MXN $510", approx: "Equivale a €25 EUR" });
   });
   it("REQ-170: sin tipo de cambio, solo EUR", () => {
     expect(cardPrice({ kind: "paid", isFreeTour: false, price: 25, currency: "EUR" }, null)).toEqual({ main: "Desde EUR €25", approx: null });
