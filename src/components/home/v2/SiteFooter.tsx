@@ -9,6 +9,7 @@ import { useFeatureFlags } from '@/components/providers/FeatureFlags';
 import { footerColumns, type NavLink } from '@/layout/lib/nav-model';
 import { PILLARS } from '@/blog/lib/pillars';
 import { CredencialesAgencia } from '@/components/legal/CredencialesAgencia';
+import { altoImpactoLinks, regionLinks } from '@/destinations/lib/regiones';
 
 export interface FooterContact {
   whatsapp?: string;
@@ -53,6 +54,7 @@ export function SiteFooter({ contact, helpEnabled = false }: { contact: FooterCo
   const legal = legalLabels(language);
   // REQ-241: Nosotros, Contacto, Blog… solo con su bandera. D9: el año llega del servidor (INC-001).
   const { pages, year, primeraPieza, transfers, guideLinks } = useFeatureFlags();
+  // REQ-11609 REQ-11610: regiones en «Explora» y «Destinos que sorprenden» en su propia columna.
   // REQ-1400: pie por columnas Explora · Empresa · Ayuda (reglas en src/layout/lib/nav-model.ts).
   const columns = footerColumns({
     lang: language,
@@ -64,6 +66,8 @@ export function SiteFooter({ contact, helpEnabled = false }: { contact: FooterCo
     helpEnabled,
     whatsappUrl: wa ?? undefined,
     email: contact.email,
+    regiones: regionLinks(language),
+    sorprenden: altoImpactoLinks(language),
     // REQ-1400: pilares activos del blog (clúster temático, ver src/blog/lib/pillars.ts).
     pillars: PILLARS.filter((p) => p.status === 'activo').map((p) => ({ href: `/blog/${p.slug}`, label: p.name })),
     // REQ-3335 (gate A3): guías de ciudad del idioma; reemplazan a los pilares del blog en la columna «Guías».

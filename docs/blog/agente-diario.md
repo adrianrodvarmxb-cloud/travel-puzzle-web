@@ -233,6 +233,10 @@ Adri (18 dic 2026): «las correcciones que estás haciendo para el posicionamien
 2. Sin FAQPage en los datos estructurados: Google ya no lo muestra para agencias. Las preguntas van en el texto.
 3. Los textos para redes usan el `seoTitle` o el `title`, nunca uno distinto que prometa otra cosa.
 
+## Paso 7 bis — Plan internacional y Getlinko (L–V; REQ-11549, Adri 18-12-2026)
+
+Rubí ejecuta además el plan internacional (`docs/seo/estrategia-internacional-2026-12-18.md`, fases 0–4) y da seguimiento a Getlinko. Rutina completa en el Proyecto: `/mnt/project-files/estructura-agentes/rutina-rubi-internacional.md`. En cada corrida, una sola tarea de esa rutina, después del Paso 7. Nunca comprar ni recargar en Getlinko sin OK de Adri en el momento.
+
 ## Lo que nunca haces
 - Crear, cambiar o borrar tareas programadas, banderas (`wrangler.jsonc`), secretos, migraciones, DNS o pagos.
 - Escribir en `src/` o en cualquier archivo fuera de `docs/blog/entradas/` y `docs/guias/entradas/` (las imágenes que genera `blog-imagenes.ts` en `public/blog/img/` se quedan en tu copia y no se suben).

@@ -7,7 +7,7 @@
 import { procesarEntrante, type DepsEntrante, type ResultadoEntrante } from "./entrante";
 import { proveedorDeCorreo, type ContactoProveedor } from "./lib/identificar";
 import {
-  TOPES, adjuntosABajar, consultaProveedor, decodificarBase64Url, mensajesDeHilo, nuevos,
+  TOPES, adjuntosABajar, rotarPlan, consultaProveedor, decodificarBase64Url, mensajesDeHilo, nuevos,
   type GmailCredencial, type GmailHiloApi, type MensajeGmail,
 } from "./lib/gmail";
 import type { ProveedoresRepo } from "./repository";
@@ -101,7 +101,7 @@ export async function leerGmail(deps: DepsGmail): Promise<ReporteGmail> {
   const r = { estado: "leido" as const, consultas: 0, hilos: 0, nuevos: 0, registrados: 0, historicos: 0, documentos: 0, errores: [] as string[] };
   const token = await tokenDeAcceso(deps.credencial, deps.fetch);
   const buzon = await getJson<{ emailAddress?: string }>(deps.fetch, token, `${API}/profile`).then((p) => p.emailAddress, () => undefined);
-  const plan = await deps.sitio.plan(deps.hoy);
+  const plan = rotarPlan(await deps.sitio.plan(deps.hoy), deps.hoy); // REQ-11638
 
   // 1. Hilos por proveedor, desde su última lectura (tope por proveedor y por corrida).
   const hilos: string[] = [];

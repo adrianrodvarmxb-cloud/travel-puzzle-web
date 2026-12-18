@@ -157,3 +157,14 @@ describe("REQ-11410: Arma tu viaje pide y guarda la confirmación del tutor cuan
     expect(cart.lines[0].minorGuardian).toBeUndefined();
   });
 });
+
+describe("REQ-11650: el país de la pieza queda en la línea", () => {
+  it("REQ-11650: addLine guarda el país de la ficha y parseStoredLines lo conserva; un país raro se descarta", () => {
+    const OWNER2 = "a".repeat(64);
+    const cart = addLine(emptyServerCart("c9", OWNER2), { ref: "tangol-9", date: "2027-02-01", adults: 1, children: 0, kind: "experiencia" },
+      { provider: "tangol", title: "Glaciar", quote: true, amount: null, currency: null, country: "AR" }, "2026-12-18T10:00:00Z");
+    expect(cart.lines[0].country).toBe("AR");
+    expect(parseStoredLines(JSON.stringify(cart.lines)).lines[0].country).toBe("AR");
+    expect(parseStoredLines(JSON.stringify([{ ...cart.lines[0], country: "<b>" }])).lines[0].country).toBeUndefined();
+  });
+});
