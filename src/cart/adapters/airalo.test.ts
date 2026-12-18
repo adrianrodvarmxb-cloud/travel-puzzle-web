@@ -8,7 +8,7 @@ import { buildArmaTuViajeModel, parseTripQuery } from "../lib/page-model";
 const q = { type: "esim" as const, cityCode: "jp-tokio", cityName: "Tokio", country: "JP", date: "2026-12-20", people: { adults: 2, children: 0 }, cartId: "c42", itemId: "airalo" };
 
 describe("Adaptador Airalo (eSIM, deeplink de Travelpayouts)", () => {
-  it("REQ-1647: redirector tp.media con marker 800669, proyecto 595791 y el programa Airalo documentado (p=8310, campaign_id=541)", () => {
+  it("REQ-1647 / REQ-1639: redirector tp.media con marker 800669, proyecto 595791 y el programa Airalo documentado (p=8310, campaign_id=541)", () => {
     const u = new URL(airaloLink({ country: "JP", cartId: "c42", itemId: "airalo" }));
     expect(u.origin + u.pathname).toBe("https://tp.media/r");
     expect(u.searchParams.get("trs")).toBe("595791");

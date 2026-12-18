@@ -2,7 +2,7 @@
  * REQ-1647: eSIM de Airalo como complemento del carrito (deeplink de Travelpayouts, cobra Airalo).
  * Plantilla documentada por Travelpayouts (support.travelpayouts.com «Data from Airalo»):
  *   https://tp.media/r?marker=…&trs=…&p=8310&u=…&campaign_id=541
- * Marker 800669 y proyecto 595791 (no son secretos; el Worker está al tope de variables). SubID por pieza
+ * Marker 800669 (REQ-1639) y proyecto 595791 (no son secretos; el Worker está al tope de variables). SubID por pieza
  * como en Kiwitaxi (marker.cartId_itemId). La página del país es airalo.com/es-419/<país-en-inglés>-esim.
  */
 import type { ProviderAdapter } from "../lib/adapter";
