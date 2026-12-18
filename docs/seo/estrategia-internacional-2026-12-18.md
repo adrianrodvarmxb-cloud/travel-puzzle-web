@@ -4,6 +4,8 @@ Petición literal (Adri, 18-12-2026 14:17 UTC): «ahora necesito que armes strat
 
 Estado: **G1 firmado** (Adri, 18-12-2026 14:31 UTC: «pues arma el plan con estas tres fases y en en los otros idiomas no ??» → las tres opciones como fases en secuencia, más una fase para francés, alemán e italiano). G2 firmado (mantener `.com.mx` y medir 90 días). G3 firmado (esperar el dictamen de la UE; llegó el 18-12). **Europa (18-12-2026 14:56 UTC, tarjeta de Consulta Legal): «Dejar de dirigirnos a Europa»** → sin precios en EUR/GBP ni moneda local europea (REQ-11566), sin medición de GA4 en el EEE y el Reino Unido (REQ-11567), sin campañas ni contenido dirigido a Europa; la fase 4 queda congelada hasta que Adri decida contratar representante y garantía de paquetes. Las páginas en fr/de/it siguen publicadas. **G4 firmado** (Adri, 18-12-2026 15:38 UTC, sobre la tarjeta de Big Bus: «prendelo hasta que quede con API creo ya contestaron»): Big Bus sigue a la venta en el sitio como hoy, pero queda fuera de contenido y campañas dirigidas a otros países hasta que su integración por API (OCTO) esté en vivo y la v3.1 (consentimiento al 3 % en la 3.3) esté firmada; entonces se enciende.
 
+> **Orden (Adri, 18-12-2026 15:58 UTC):** antes de la fase 1 va el posicionamiento orgánico en México, `docs/seo/estrategia-mexico-organico-2026-12-18.md` (REQ-11574).
+
 ## 1. Las fases en una línea
 
 **Fase 1:** Colombia, Chile y Perú (español) + inglés para quien viaja a México. **Fase 2:** Brasil (portugués). **Fase 3:** Estados Unidos (inglés y español). **Fase 4:** Europa (español de España, francés, alemán, italiano y portugués de Portugal). Las cuatro usan los 6 idiomas que ya tiene el sitio; ninguna fase pide páginas nuevas.
