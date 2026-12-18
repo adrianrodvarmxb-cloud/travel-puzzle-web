@@ -30,6 +30,7 @@ export function FlowSummaryCard({ page, backLabel }: { page: FlowPageModel; back
             <p className="text-white/80">{s.place}</p>
             {s.duration && <p className="mt-2 text-sm text-white/80">{s.duration}</p>}
             {s.priceText && <p className="mt-2 text-sm font-semibold">{s.priceText}</p>}
+            {s.priceText && s.priceNote && <p data-equivale className="text-xs text-white/70">{s.priceNote}</p> /* REQ-11458 */}
             {s.cancellation && <p className="mt-2 text-sm text-white/80">{s.cancellation}</p>}
             <a href={s.fichaPath} className="mt-4 inline-block text-sm text-white underline-offset-2 hover:underline">{backLabel}</a>
         </aside>

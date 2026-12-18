@@ -14,7 +14,7 @@ import { tangolSteps, type TangolStepsModel } from '@/booking/lib/tangol-steps';
 import { tangolDetailsModel, type TangolDetailsModel } from '@/booking/lib/tangol-details';
 import { loadTangolRates, tangolRatesDeps } from '@/booking/tangol-rates';
 import { loadFx } from '@/trips/public-load';
-import { summaryPriceText } from '@/booking/lib/tangol-money';
+import { summaryPriceText, summaryEquivalentText } from '@/booking/lib/tangol-money';
 import type { FichaLang } from '@/ficha/lib/model';
 import { advisorLinkView } from '@/ficha/lib/panel-view';
 import { readBooking } from '@/ficha/lib/readers/booking';
@@ -84,7 +84,7 @@ export default async function ReservarPage({ params, searchParams }: Props) {
         }
     }
     // REQ-11324: el encabezado también en pesos finales («MXN $3,531 por persona»), como la ficha.
-    const page = { ...base, summary: { ...base.summary, priceText: summaryPriceText(f.price, base.summary.priceText, fx, lang) }, tangol, tangolDetails };
+    const page = { ...base, summary: { ...base.summary, priceText: summaryPriceText(f.price, base.summary.priceText, fx, lang), priceNote: summaryEquivalentText(f.price, fx, lang) }, tangol, tangolDetails };
 
     return (
         <div className="min-h-screen bg-background">
