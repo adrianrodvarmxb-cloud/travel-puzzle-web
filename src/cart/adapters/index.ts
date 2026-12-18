@@ -5,6 +5,7 @@
 import type { ProviderAdapter } from "../lib/adapter";
 import type { RegistryEntry } from "@/companions/lib/registry";
 import type { CartItemType } from "../lib/item";
+import { createAiraloAdapter } from "./airalo";
 import { createKiwitaxiAdapter } from "./kiwitaxi";
 import { createRequestAdapter } from "./request";
 
@@ -19,6 +20,7 @@ export function buildRegistryAdapters(entries: RegistryEntry[], deps: RegistryAd
   for (const e of entries) {
     const types: CartItemType[] = [e.category === "etias" ? "visa" : e.category];
     if (e.adapter === "kiwitaxi") out[e.id] = createKiwitaxiAdapter();
+    else if (e.adapter === "airalo") out[e.id] = createAiraloAdapter(); // REQ-1647
     else if (e.adapter === "request") {
       out[e.id] = createRequestAdapter({ id: e.id, types, provider: e.provider, product: e.product, whatsapp: deps.whatsapp, cities: () => deps.citiesFor(e) });
     }

@@ -20,5 +20,16 @@
     "title": "Bus turístico hop-on hop-off",
     "description": "Recorre la ciudad subiendo y bajando en las paradas que quieras. Si tu ticket de varios días cae en un día de cierre, sigue el siguiente día abierto. Tu asesor lo compra por ti.",
     "hubAction": "request"
+  },
+  {
+    "id": "airalo",
+    "adapter": "airalo",
+    "provider": "Airalo",
+    "product": "una eSIM de datos",
+    "category": "esim",
+    "group": "conectividad",
+    "title": "eSIM de datos para tu viaje",
+    "description": "Internet en tu celular desde que aterrizas, sin chip físico. Lo compras y lo instalas con Airalo.",
+    "hubAction": "deeplink"
   }
 ]
