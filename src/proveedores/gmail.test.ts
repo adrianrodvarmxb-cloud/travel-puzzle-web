@@ -33,7 +33,7 @@ function memoria(lista: ProveedorFila[], previos: string[] = []) {
     yaRegistrado: async (id) => mensajes.some((m) => m.id === id),
     registrarDocumento: async (d) => { documentos.push(d); },
     mensajesDesde: async () => [], documentosDesde: async () => [],
-    marcarInvalidos: async () => undefined, marcarChecklist: async () => undefined,
+    marcarInvalidos: async () => undefined, marcarChecklist: async () => undefined, guardarPreguntas: async () => undefined,
     ultimoMensaje: async () => null, // REQ-11289
   };
   const consultas: { proveedorId: string; hasta: string }[] = [];

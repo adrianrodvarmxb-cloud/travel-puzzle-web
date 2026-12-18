@@ -93,11 +93,60 @@ const T = {
     quiero: "I received the change notice and I'd like to see my options", // REQ-11178
     ref: "Reference", labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "We build your trip" },
   },
+  // REQ-11539 (wa/waText: LEGACY, sin uso)
+  pt: {
+    subject: (r: string) => `Travel Puzzle / Alteração na sua reserva · ${r}`,
+    hero: { cancelada: "O operador cancelou seu tour", fecha: "O operador mudou a data do seu tour" },
+    lead: {
+      cancelada: (n: string, t: string, f: string) => `Olá ${n}, o operador nos informou que cancelou ${t} do dia ${f}.`,
+      fecha: (n: string, t: string, f: string, nueva: string) => `Olá ${n}, o operador nos informou que ${t} passou de ${f} para ${nueva}.`,
+    },
+    next: "Nossa equipe já está verificando e vai escrever para oferecer outra data ou outra opção, ou cuidar do reembolso conforme a política da sua reserva.",
+    wa: "", waText: (r: string) => r,
+    quiero: "recebi o aviso de alteração e quero ver minhas opções",
+    ref: "Referência", labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Montamos sua viagem" },
+  },
+  fr: {
+    subject: (r: string) => `Travel Puzzle / Modification de votre réservation · ${r}`,
+    hero: { cancelada: "L'opérateur a annulé votre visite", fecha: "L'opérateur a changé la date de votre visite" },
+    lead: {
+      cancelada: (n: string, t: string, f: string) => `Bonjour ${n}, l'opérateur nous informe qu'il a annulé ${t} du ${f}.`,
+      fecha: (n: string, t: string, f: string, nueva: string) => `Bonjour ${n}, l'opérateur nous informe que ${t} passe du ${f} au ${nueva}.`,
+    },
+    next: "Notre équipe s'en occupe déjà et vous écrira pour vous proposer une autre date ou une autre option, ou gérer le remboursement selon la politique de votre réservation.",
+    wa: "", waText: (r: string) => r,
+    quiero: "j'ai reçu l'avis de modification et je veux voir mes options",
+    ref: "Référence", labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Nous construisons votre voyage" },
+  },
+  de: {
+    subject: (r: string) => `Travel Puzzle / Änderung Ihrer Buchung · ${r}`,
+    hero: { cancelada: "Der Veranstalter hat Ihre Tour abgesagt", fecha: "Der Veranstalter hat das Datum Ihrer Tour geändert" },
+    lead: {
+      cancelada: (n: string, t: string, f: string) => `Hallo ${n}, der Veranstalter hat uns mitgeteilt, dass ${t} am ${f} abgesagt wurde.`,
+      fecha: (n: string, t: string, f: string, nueva: string) => `Hallo ${n}, der Veranstalter hat uns mitgeteilt, dass ${t} vom ${f} auf den ${nueva} verlegt wurde.`,
+    },
+    next: "Unser Team prüft es bereits und schreibt Ihnen, um ein anderes Datum oder eine andere Option anzubieten oder die Erstattung gemäß den Bedingungen Ihrer Buchung abzuwickeln.",
+    wa: "", waText: (r: string) => r,
+    quiero: "ich habe die Änderungsmitteilung erhalten und möchte meine Optionen sehen",
+    ref: "Referenz", labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Wir planen Ihre Reise" },
+  },
+  it: {
+    subject: (r: string) => `Travel Puzzle / Modifica alla tua prenotazione · ${r}`,
+    hero: { cancelada: "L'operatore ha cancellato il tuo tour", fecha: "L'operatore ha cambiato la data del tuo tour" },
+    lead: {
+      cancelada: (n: string, t: string, f: string) => `Ciao ${n}, l'operatore ci informa di aver cancellato ${t} del ${f}.`,
+      fecha: (n: string, t: string, f: string, nueva: string) => `Ciao ${n}, l'operatore ci informa che ${t} è passato dal ${f} al ${nueva}.`,
+    },
+    next: "Il nostro team lo sta già verificando e ti scriverà per offrirti un'altra data o un'altra opzione, o per gestire il rimborso secondo la politica della tua prenotazione.",
+    wa: "", waText: (r: string) => r,
+    quiero: "ho ricevuto l'avviso di modifica e voglio vedere le mie opzioni",
+    ref: "Riferimento", labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Costruiamo il tuo viaggio" },
+  },
 } as const;
 
 /** Correo al cliente con el cambio. */
 // REQ-11362
-export function correoCambioCliente(r: ReservaVigilada & { tourTitle: string; firstName: string; lang: "es" | "en"; logoUrl: string; whatsapp?: string }, c: Cambio) {
+export function correoCambioCliente(r: ReservaVigilada & { tourTitle: string; firstName: string; lang: "es" | "en" | "pt" | "fr" | "de" | "it" /* REQ-11539 */; logoUrl: string; whatsapp?: string }, c: Cambio) {
   const t = T[r.lang];
   const f = fechaLarga(r.fecha, r.lang);
   const lead = c.tipo === "cancelada" ? t.lead.cancelada(r.firstName, r.tourTitle, f) : t.lead.fecha(r.firstName, r.tourTitle, f, fechaLarga(c.nueva, r.lang));

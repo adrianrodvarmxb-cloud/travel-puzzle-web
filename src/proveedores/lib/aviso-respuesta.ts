@@ -3,6 +3,7 @@
 // «Qué hacer: …». Si no hay nada que Adri deba hacer, no se avisa (null). Reemplaza a `textoPropuestaCierre` en la entrada
 // de correos; aquel se conserva sin uso (regla «no borrar código»).
 import type { Pregunta, PropuestaCierre } from "./preguntas";
+import { opcionesRespuesta, type OpcionPO } from "./decision-po"; // REQ-11593
 
 const SALUDO = /^(hola|buen(o|a)s?\s+(d[ií]as?|tardes?|noches?)|estimad[oa]s?|querid[oa]s?|apreciad[oa]s?|saludos|cordial saludo|reciban un cordial saludo|hi|hello|dear|good (morning|afternoon|evening)|greetings)\b[^,:!.\n]{0,40}[,:!.]?\s*/i;
 const MAX = 140;
@@ -20,7 +21,8 @@ export function resumenUnaLinea(texto: string): string {
 }
 
 // REQ-11421: el aviso al PO, o null si no hay nada que hacer.
-export function avisoRespuesta(d: { proveedor: string; texto: string; propuesta: PropuestaCierre }): { asunto: string; texto: string } | null {
+// REQ-11593: con `proveedorId`, el aviso lleva botones (cerrar en la ficha, dejarlas abiertas, ver estado).
+export function avisoRespuesta(d: { proveedor: string; texto: string; propuesta: PropuestaCierre; proveedorId?: string }): { asunto: string; texto: string; opciones?: OpcionPO[] } | null {
   const { contestadas, abiertas } = d.propuesta;
   const medias = d.propuesta.aMedias ?? [];
   const sinMedias = abiertas.filter((p) => !medias.some((m) => m.id === p.id));
@@ -33,5 +35,6 @@ export function avisoRespuesta(d: { proveedor: string; texto: string; propuesta:
   const lineas = [`${d.proveedor} respondió: ${resumenUnaLinea(d.texto)}`, `Qué hacer: ${hacer.join(" ")}`];
   if (contestadas.length && medias.length) lineas.push(`Contestó a medias: ${medias.map(nombre).join("; ")}.`);
   if (sinMedias.length) lineas.push(`${sinMedias.length === 1 ? "Sigue abierta" : "Siguen abiertas"}: ${sinMedias.map(nombre).join("; ")}.`);
-  return { asunto: `${d.proveedor} respondió`, texto: lineas.join("\n") };
+  const opciones = d.proveedorId ? opcionesRespuesta({ proveedorId: d.proveedorId, proveedor: d.proveedor, contestadas }) : [];
+  return { asunto: `${d.proveedor} respondió`, texto: lineas.join("\n"), ...(opciones.length ? { opciones } : {}) };
 }

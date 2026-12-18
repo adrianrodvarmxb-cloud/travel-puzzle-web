@@ -155,6 +155,14 @@ describe("REQ-11302: el «sí» no manda a un canal que el convenio o el hilo no
     expect(avisos[0]).toContain("No se puede aprobar todavía: r@tangol.com no es canal autorizado para seguimiento según hilo de correo.");
     expect(avisos[0]).not.toContain("Responde «sí");
   });
+  it("REQ-11593: en modo «whatsapp» el aviso del borrador trae los botones Enviar / Cancelar con el «sí/no B-…»", async () => {
+    const m = memoria(); const opciones: unknown[] = [];
+    await dejarBorrador(CORREO, P, { repo: m.repo, enviar: async () => "x", hoy: HOY, siteUrl: "https://s", modo: "whatsapp", nuevoId: () => "dddddd00", avisarPO: async (_a, _t, o) => { opciones.push(o); } });
+    expect(opciones[0]).toEqual([{ titulo: "Enviar", comando: "sí B-DDDDDD" }, { titulo: "Cancelar", comando: "no B-DDDDDD" }]);
+    const manual: unknown[] = [];
+    await dejarBorrador(CORREO, P, { repo: memoria().repo, enviar: async () => "x", hoy: HOY, siteUrl: "https://s", modo: "manual", nuevoId: () => "b1", avisarPO: async (_a, _t, o) => { manual.push(o); } });
+    expect(manual[0]).toBeUndefined();
+  });
   it("REQ-11302: la revisión diaria cita en «Lo que revisé» la base (hilo de correo) y pasa el bloqueo si el destinatario no es canal", async () => {
     const p = { id: "paseos", nombre: "Paseos", tipo: "dmc", idioma: "es", publicado: true, bloqueado: false, contacto: "Lía", correos: ["lia@paseos-imaginarios.example"], dominios: [], destinos: "", integracion: "desconocida",
       cobro: "desconocido", tiempoRespuesta: "", correosInvalidos: [], zonaHoraria: "America/Mexico_City", checklist: [], bloqueos: {}, ultimoAsunto: "Travel Puzzle · Paseos", hiloId: "<h@x>", notas: "",
