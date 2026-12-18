@@ -66,7 +66,7 @@ export const Navbar = () => {
   const navLinks = sessionNavLinks(publicLinks, { loggedIn: !!user, accountPagesReady: ACCOUNT_PAGES_READY, myBookingsLabel: t('nav.myBookings') });
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#070D24]/80 backdrop-blur-xl supports-[backdrop-filter]:bg-[#070D24]/65">{/* REQ-11602: menú de cristal (shine «Aurora») */}
+    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#070D24]/80 backdrop-blur-xl supports-[backdrop-filter]:bg-[#070D24]/65">{/* REQ-11603: menú de cristal */}
       {/* REQ-11142: 64 px en celular (sin el py-2); escritorio igual. */}
       <div className="container mx-auto px-4 md:py-2">
         <div className="flex items-center justify-between h-16">
@@ -75,7 +75,7 @@ export const Navbar = () => {
           <div className="flex items-center gap-2">
             <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
               <Logo size="lg" shape="circle" />
-              <PlatformTextLogo size="md" color="text-white" layout='inline' className="hidden sm:block" />
+              <PlatformTextLogo size="md" color="text-white" layout="brand" className="hidden sm:block" />
             </Link>
           </div>
 

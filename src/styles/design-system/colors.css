@@ -13,14 +13,17 @@
   --tp-orange-hover: #ff5722;
   --tp-orange-light: #ff8a65;
   /* REQ-10641: naranja de botones/etiquetas con texto blanco, AA 5.18:1 (el #ff6b3d da 2.83:1). */
-  --tp-orange-cta: #c2410c;
-  --tp-orange-cta-hover: #9a3412;
+  /* REQ-11603: rojo de marca (Pantone 7597 C), blanco 5.96:1; hover 7.3:1. Antes #c2410c / #9a3412. */
+  --tp-orange-cta: #C12909;
+  --tp-orange-cta-hover: #9E2107;
   /* REQ-10641: azul de botones con texto blanco, AA 4.60:1 como el de GetYourGuide (el #008DFF daba 3.35:1); hover 5.98:1. */
   --tp-cta-blue: #0071eb;
   --tp-cta-blue-hover: #005fcc;
-  /* REQ-11602: shine «Aurora» (PO 18-12): degradado azul → violeta del botón principal; blanco 5.2:1 y 7.1:1. */
-  --tp-aurora-from: #2563eb;
-  --tp-aurora-to: #6d28d9;
+  /* REQ-11603: guía de marca de Adri (TP_color_tipo_Pantone). */
+  --tp-marca-azul: #008DFF;
+  --tp-marca-indigo: #304A9F;
+  --tp-marca-lima: #EAF54F;
+  --tp-marca-rojo: #C12909;
   
   /* Red - Admin and alerts */
   --tp-red-primary: #ef4444;
