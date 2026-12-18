@@ -1,11 +1,11 @@
 /**
- * REQ-11427: texto del tour del catálogo (TourTranslation) en el idioma de la página, con caída al español y luego
+ * REQ-11427 REQ-11528: texto del tour del catálogo (TourTranslation) en el idioma de la página, con caída al español y luego
  * al inglés. Antes /pt|fr|de|it/tours pedía solo el idioma de la página y un tour sin esa traducción (Tangol y otros
  * que solo traen es/en) salía con la tarjeta sin título. Puro: recibe las traducciones ya leídas.
  */
 export const translationLangs = (lang: string): string[] => [...new Set([lang, "es", "en"])];
 
-// REQ-11427
+// REQ-11427 REQ-11528
 export function pickTranslation<T extends { language?: string | null; title?: string | null }>(list: readonly T[] | null | undefined, lang: string): T[] {
   const ok = (list ?? []).filter((t) => (t.title ?? "").trim());
   for (const l of translationLangs(lang)) {

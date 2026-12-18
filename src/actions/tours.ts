@@ -74,7 +74,7 @@ export async function fetchTours(
   const filters: TourFilters = { ...clientFilters, taxonomy, formatos: taxonomy ? clientFilters.formatos ?? [] : [], temas: taxonomy ? clientFilters.temas ?? [] : [], atributos: taxonomy ? clientFilters.atributos ?? [] : [] }; // REQ-1421 / REQ-1422
   try {
     // REQ-032: caché compartida (L1+L2) con single-flight; REQ-029: reintento si D1 está saturada.
-    const list = await cached(cacheKey('tours', { ...filters, ...pagination, v: 'temas-1421', tr: 11427 /* REQ-11427: títulos con caída al español (la copia vieja trae tarjetas sin título en pt/fr/it/de) */, cancel: 11140 /* REQ-11140: la lista trae cardCancel;  REQ-1250: las filas traen el formato del índice; REQ-1421/1422: temas y atributos */, orden: isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>) /* REQ-11116 */ }), POLICY.toursList, async () => {
+    const list = await cached(cacheKey('tours', { ...filters, ...pagination, v: 'temas-1421', tr: 11427 /* REQ-11427 REQ-11528: títulos con caída al español (la copia vieja trae tarjetas sin título en pt/fr/it/de) */, cancel: 11140 /* REQ-11140: la lista trae cardCancel;  REQ-1250: las filas traen el formato del índice; REQ-1421/1422: temas y atributos */, orden: isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>) /* REQ-11116 */ }), POLICY.toursList, async () => {
       const result = await withRetry(() => getToursFromCatalog(filters, pagination));
       // REQ-11140: «Cancelación gratis» de cada tarjeta, dentro de la caché del listado (no suma lecturas por visita).
       const cardCancel = await loadFreeCancelIds(getD1() as never, result.data.map((t) => t.id), process.env as Record<string, string | undefined>);
@@ -93,7 +93,7 @@ export async function fetchTours(
     const cardHrefs: Record<string, string> = Object.fromEntries(rows.map((t) => [t.id, fin(t).href]));
     const paid = rows.filter((t) => Number(t.priceValue ?? 0) > 0);
     const rates = paid.length ? await loadFx().catch(() => null) : null;
-    const priceLabels: CardPriceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.priceValue, currency: t.priceCurrency, providerId: t.providerId })), rates, filters.language ?? 'en'); // REQ-11427: el idioma tal cual (la lib formatea cifras es/en y textos en 6 idiomas)
+    const priceLabels: CardPriceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.priceValue, currency: t.priceCurrency, providerId: t.providerId })), rates, filters.language ?? 'en'); // REQ-11427 REQ-11528: el idioma tal cual (la lib formatea cifras es/en y textos en 6 idiomas)
     return { ...list, priceLabels, cardFormats, cardHrefs };
   } catch (error) {
     console.error('Error fetching tours:', error);

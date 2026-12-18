@@ -1,5 +1,5 @@
 /**
- * REQ-11427: tarjetas de la sección Traslados de la ciudad en el idioma de la página. El registro de complementos
+ * REQ-11427 REQ-11528: tarjetas de la sección Traslados de la ciudad en el idioma de la página. El registro de complementos
  * (src/companions/registry.json) está en español; aquí se traducen título, descripción, «quién lo cobra» (REQ-108),
  * el botón y «A cotizar» con los textos del carrito (cart/lib/copy.ts, REQ-11428). Puro. Español = igual que hoy.
  */
@@ -48,7 +48,7 @@ const ENTRY: Record<string, { title: (lang: keyof L6) => string; description: L6
 
 const ACTION_BY_LABEL: Record<string, "widget" | "request" | "deeplink"> = { "Buscar traslado": "widget", "Pedir a Travel Puzzle": "request", "Ver opciones": "deeplink" };
 
-// REQ-11427
+// REQ-11427 REQ-11528
 export function transportCardIn(card: TransportCard, lang: string): TransportCard {
   if (lang === "es") return card;
   const l = cartLang(lang);

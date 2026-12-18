@@ -155,7 +155,7 @@ const GENERIC_TAIL = /\s+(tours?|travel|per[uú]|experience)$/i;
 const OP_WORDS = {
   es: { de: "del operador", por: "por el operador", con: "con el operador", agencia: "agencia del operador", bare: "el operador", Bare: "El operador" },
   en: { de: "of the operator", por: "by the operator", con: "with the operator", agencia: "the operator's office", bare: "the operator", Bare: "The operator" },
-  // REQ-11427: antes pt/fr/de/it usaban el inglés (p. ej. «El anfitrión of the operator» en /fr/).
+  // REQ-11427 REQ-11527: antes pt/fr/de/it usaban el inglés (p. ej. «El anfitrión of the operator» en /fr/).
   pt: { de: "do operador", por: "pelo operador", con: "com o operador", agencia: "a agência do operador", bare: "o operador", Bare: "O operador" },
   fr: { de: "de l'opérateur", por: "par l'opérateur", con: "avec l'opérateur", agencia: "l'agence de l'opérateur", bare: "l'opérateur", Bare: "L'opérateur" },
   de: { de: "des Veranstalters", por: "vom Veranstalter", con: "mit dem Veranstalter", agencia: "das Büro des Veranstalters", bare: "der Veranstalter", Bare: "Der Veranstalter" },
@@ -164,7 +164,7 @@ const OP_WORDS = {
 const LOCALMENTE: Record<keyof typeof OP_WORDS, string> = { es: "localmente", en: "locally", pt: "localmente", fr: "localement", de: "vor Ort", it: "localmente" };
 
 /**
- * REQ-11427: un texto del proveedor que aún no tiene traducción llega en español aunque la página sea /fr/ (cae al
+ * REQ-11427 REQ-11527: un texto del proveedor que aún no tiene traducción llega en español aunque la página sea /fr/ (cae al
  * español). Las palabras que reemplazan al nombre van en el idioma del TEXTO, no en el de la página: así no sale
  * «El anfitrión of the operator». Señales solo del español (no del portugués, francés ni italiano).
  */
@@ -182,7 +182,7 @@ export function withoutOperatorName(text: string, operator: string | null | unde
   const short = op.replace(GENERIC_TAIL, "").trim();
   const names = [...new Set([op, short.length >= 4 ? short : op])].sort((a, b) => b.length - a.length).map(escRe);
   const n = `(?:${names.join("|")})`;
-  const tl = idiomaDelTexto(text, lang); // REQ-11427
+  const tl = idiomaDelTexto(text, lang); // REQ-11427 REQ-11527
   const w = OP_WORDS[tl];
   return text
     .replace(new RegExp(`\\b(operad[oa]s?|operated)\\s+(?:por|by)\\s+${n}\\b`, "gi"), (_m, v: string) => `${v} ${LOCALMENTE[tl]}`)
