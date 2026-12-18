@@ -93,7 +93,6 @@ export interface TripEmailDeps {
 
 const dia = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const KIND = (k: AutoEmail) => `viaje_${k}`;
-const lang = (l: string): "es" | "en" => (l === "en" ? "en" : "es"); // Mila (es/en) hasta REQ-11541
 const idiomaCorreo = (l: string) => idiomaCompra(l); // REQ-11539
 
 /** Reserva confirmada con el operador por API (recordatorios). */
@@ -154,7 +153,7 @@ async function avisarMilaViaje(v: ViajeCandidato, toca: AutoEmail[], sent: Set<s
     if (sent.has(`${v.ref}|${kindMila(kind)}`)) continue;
     const det = ctx?.detalle ?? null;
     const cuerpo = avisoMilaViaje(kind, {
-      ref: v.ref, telefono: v.phone ?? "", idioma: lang(v.language), nombre: v.firstName, viaje: v.tripTitle, fecha: v.date, hora: v.time || null,
+      ref: v.ref, telefono: v.phone ?? "", idioma: idiomaCompra(v.language) /* REQ-11541 */, nombre: v.firstName, viaje: v.tripTitle, fecha: v.date, hora: v.time || null,
       puntoEncuentro: recogidaDelVoucher(null, v.hotel, v.optionName, det?.recogida ?? null) ?? det?.puntoEncuentro ?? null,
     });
     if (!cuerpo) continue;

@@ -16,7 +16,7 @@ export type EstadoPostcompra = "recordatorio" | "dia_tour" | "resena";
 export type EstadoAviso = "recibida" | "confirmada" | "rechazada" | "vencida" | EstadoPostcompra;
 
 export interface DatosAviso {
-  estado: EstadoAviso; folio: string; telefono: string; idioma: "es" | "en" | "pt" | "fr" | "de" | "it" /* REQ-11539; a Mila va es/en */; nombre: string; email: string;
+  estado: EstadoAviso; folio: string; telefono: string; idioma: "es" | "en" | "pt" | "fr" | "de" | "it" /* REQ-11539; a Mila también (REQ-11541) */; nombre: string; email: string;
   viaje: string; slug?: string | null; fecha?: string | null; hora?: string | null; personas?: number | null; destino?: string | null;
   plazoHoras?: number; confirmacion?: string | null; puntoEncuentro?: string | null; cobrado?: boolean; liberada?: boolean;
   /** REQ-11371, REQ-11380: lo retenido o cobrado y el día en que vence la retención (ya formateado en el servidor). */
@@ -35,7 +35,7 @@ export interface DatosAviso {
 
 /** El cuerpo exacto que acepta Mila (AvisoReservaEntrante, .strict()). */
 export interface CuerpoAvisoMila {
-  negocio: "travel-puzzle"; folio: string; estado: EstadoAviso; telefono: string; idioma: "es" | "en"; nombre?: string; viaje: string;
+  negocio: "travel-puzzle"; folio: string; estado: EstadoAviso; telefono: string; idioma: "es" | "en" | "pt" | "fr" | "de" | "it" /* REQ-11541 */; nombre?: string; viaje: string;
   slug?: string; fecha?: string; hora?: string; personas?: number; destino?: string; plazoHoras?: number; confirmacion?: string;
   puntoEncuentro?: string; cobrado?: boolean; liberada?: boolean;
   /** REQ-11415 (zoefel-mila REQ-100 v2): foto del viaje (https) y ruta del botón en el sitio; los agrega enviarAvisoMila. */
@@ -87,7 +87,7 @@ export function cuerpoAvisoMila(a: DatosAviso): CuerpoAvisoMila | null {
   if (a.estado === "confirmada" && !confirmacion) return null;
   // REQ-11415: Mila pide la hora o el punto de encuentro en el recordatorio y en el día del tour (400 sin ellos).
   if ((a.estado === "recordatorio" || a.estado === "dia_tour") && !horaMila(a.hora) && !corta(a.puntoEncuentro, 200)) return null;
-  const c: CuerpoAvisoMila = { negocio: "travel-puzzle", folio, estado: a.estado, telefono, idioma: a.idioma === "en" ? "en" : "es", viaje };
+  const c: CuerpoAvisoMila = { negocio: "travel-puzzle", folio, estado: a.estado, telefono, idioma: idiomaCompra(a.idioma) /* REQ-11541 */, viaje };
   const nombre = corta(a.nombre, 60);
   if (nombre) c.nombre = nombre;
   if (a.slug && SLUG.test(a.slug)) c.slug = a.slug;
