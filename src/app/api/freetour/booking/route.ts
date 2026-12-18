@@ -3,7 +3,9 @@ import { cartFlags } from '@/cart/lib/flags';
 import { tripUrl } from '@/cart/lib/links';
 import { zFTBookingDTO } from '@/lib/api/schemas/FTBooking.Schema';
 import { createGatewayClient } from '@/booking/gateway-client';
-import { placeBooking, recordBooking, BookingRejected, type BookingRejectionCode } from '@/booking/service';
+import { placeBooking, recordBooking, compensateUnrecorded, BookingRejected, type BookingRejectionCode } from '@/booking/service';
+import { avisarPO, canalesAvisoPODesdeEntorno } from '@/notifications/aviso-po';
+import { sendEmail } from '@/notifications/resend';
 import { createBookingRepo } from '@/booking/repository';
 import { findEventInfo } from '@/booking/lib/event-info';
 import { newManageToken } from '@/booking/lib/token';
@@ -82,6 +84,18 @@ export async function POST(request: NextRequest) {
                 now: new Date(),
             }
         );
+        // REQ-11535 (dishonest-code HIGH-001): sin registro no hay correo, enlace ni pago: nunca se responde «confirmada».
+        if (!record) {
+            const gw = createGatewayClient({ url: process.env.GATEWAY_URL ?? '', secret: process.env.GATEWAY_SECRET ?? '', fetch });
+            const r = await compensateUnrecorded({ booking, request: parsed.data }, {
+                cancel: (ref) => gw.cancelBooking(ref),
+                avisar: (asunto, texto) => avisarPO({ asunto, texto }, canalesAvisoPODesdeEntorno(process.env, { fetch, sendEmail, log: console.log })),
+            });
+            const message = r === 'cancelled'
+                ? 'No pudimos registrar tu reserva y la anulamos: no se te cobró nada. Inténtalo de nuevo en unos minutos.'
+                : 'Tu lugar quedó apartado, pero no pudimos registrarlo. No se te cobró nada; te escribimos en breve para confirmarlo.';
+            return NextResponse.json({ error: 'record_failed', message }, { status: 503 });
+        }
         // REQ-11202: casilla opcional de recomendaciones (MARKETING_CONSENT_ENABLED); se guarda con fecha, versión y método.
         if (record) await recordBookingConsent(raw?.marketingConsent, who.email, { enabled: isMarketingConsentEnabled(process.env.MARKETING_CONSENT_ENABLED), repo: marketingRepo(), now: new Date() });
         if (record && needsCheckout({ isPaid, payNow: price })) {
