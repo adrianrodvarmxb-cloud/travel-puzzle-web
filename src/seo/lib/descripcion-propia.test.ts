@@ -123,10 +123,10 @@ describe("REQ-11519: cron y lectura de la ficha", () => {
     const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { DatabaseSync: new (p: string) => Db };
     const d = new DatabaseSync(":memory:");
     d.exec(`CREATE TABLE "Tour"("id" TEXT PRIMARY KEY, "providerId" TEXT, "externalId" INTEGER, "providerTitle" TEXT, "duration" TEXT, "rating" REAL, "reviewsNumber" INTEGER, "isActive" INTEGER, "cityId" INTEGER, "countryId" INTEGER);
-      CREATE TABLE "City"("id" INTEGER PRIMARY KEY, "name" TEXT); CREATE TABLE "Country"("id" INTEGER PRIMARY KEY, "name" TEXT);
+      CREATE TABLE "City"("id" INTEGER PRIMARY KEY, "countryId" INTEGER, "translations" JSONB); CREATE TABLE "Country"("id" INTEGER PRIMARY KEY, "code" TEXT, "translations" JSONB);
       CREATE TABLE "TourTranslation"("tourId" TEXT, "language" TEXT, "title" TEXT, "brief" TEXT, "description" TEXT);
       CREATE TABLE "Review"("id" INTEGER PRIMARY KEY, "tourExternalId" INTEGER, "rate" REAL, "title" TEXT, "content" TEXT, "addedAt" TEXT);
-      INSERT INTO "City" VALUES (1, 'Lima'); INSERT INTO "Country" VALUES (1, 'Perú');
+      INSERT INTO "City" VALUES (1, 1, '{"en":"Lima","es":"Lima"}'); INSERT INTO "Country" VALUES (1, 'PE', '{"en":"Peru","es":"Perú"}');
       INSERT INTO "Tour" VALUES ('a', 'freetour', 7, 'Op', '2:00', 4.8, 10, 1, 1, 1), ('b', 'tangol', 8, 'Op', '1:00', 4.5, 99, 1, 1, 1), ('c', 'tangol', 9, 'Op', '1:00', 4.5, 500, 0, 1, 1);
       INSERT INTO "TourTranslation" VALUES ('a', 'es', 'Tour A', 'Resumen', '<p>Desc</p>');
       INSERT INTO "Review" VALUES (1, 7, 5, 'Bien', 'Muy buen guía y buen ritmo', '2026-12-01');`);
