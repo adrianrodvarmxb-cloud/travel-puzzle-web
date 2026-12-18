@@ -10,6 +10,7 @@ import { STORED_JOIN, STORED_SELECT, storedFromRow } from '@/taxonomy/lib/stored
 import { storedReadVersion } from '@/taxonomy/stored-read';
 import { catalogExperiencesTotal } from '@/tours/lib/available-catalog';
 import { readPaged } from './lib/paged-read';
+import { placeNamesMap, withPlaceNames } from './lib/place-names';
 
 /**
  * REQ-035: índice compacto del catálogo por idioma. Una sola consulta (JOIN, sin parámetros por id)
@@ -18,15 +19,16 @@ import { readPaged } from './lib/paged-read';
 // REQ-11445: con «guardar,leer» la misma consulta trae la clasificación guardada (0046) con un LEFT JOIN por llave primaria.
 const sqlFor = (stored: boolean) => `
 SELECT ${stored ? `${STORED_SELECT}, ` : ''}t.id, t.providerId, t.cityId, t.countryId, t.categoryId, t.priceValue, t.rating, t.reviewsNumber, t.durationMinutes,
-       t.createdAt, t.updatedAt, t.guideLanguages, t.departureDates, t.departuresSyncedAt, tr.title, tr.brief, c.translations AS cityTr, co.translations AS countryTr
+       t.createdAt, t.updatedAt, t.guideLanguages, t.departureDates, t.departuresSyncedAt, tr.title, tr.brief
 FROM Tour t
-LEFT JOIN TourTranslation tr ON tr.tourId = t.id AND tr.language = ?1
-LEFT JOIN City c ON c.id = t.cityId
-LEFT JOIN Country co ON co.id = t.countryId${stored ? `
+LEFT JOIN TourTranslation tr ON tr.tourId = t.id AND tr.language = ?1${stored ? `
 ${STORED_JOIN('t')}` : ''}
 WHERE +t.isActive = 1 AND t.id > ?2 -- REQ-11399: «+» = recorre la llave primaria en orden (sin ordenar en temporal); ~4k filas leídas por página
 ORDER BY t.id
 LIMIT ?3`; // REQ-11399: por páginas con llave (ver lib/paged-read.ts)
+// REQ-11454: ciudad y país se leen una vez por armado (antes, un JOIN por fila: ~2,000 de ~4,890 filas por página).
+const CITY_NAMES_SQL = 'SELECT id, translations FROM City';
+const COUNTRY_NAMES_SQL = 'SELECT id, translations FROM Country';
 
 export function loadCatalog(language: string): Promise<CatalogEntry[]> {
   // REQ-058: la firma de forma invalida la caché cuando cambian los campos del índice
@@ -38,8 +40,10 @@ export function loadCatalog(language: string): Promise<CatalogEntry[]> {
       const db = getD1() as unknown as { prepare(s: string): { bind(...v: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }> } } };
       const classify = catalogClassifier(DEFAULT_DICTIONARY, DEFAULT_MAPPINGS, DEFAULT_GATES, { storedVersion }); // REQ-11445
       // REQ-11399 (INC-035): páginas de 1,000 filas; cada una se vuelve entradas y se suelta antes de pedir la siguiente.
+      const [cityRows, countryRows] = await Promise.all([db.prepare(CITY_NAMES_SQL).bind().all(), db.prepare(COUNTRY_NAMES_SQL).bind().all()]); // REQ-11454
+      const cities = placeNamesMap(cityRows.results), countries = placeNamesMap(countryRows.results);
       const fetchPage = async (afterId: string, limit: number) => (await db.prepare(SQL).bind(language, afterId, limit).all()).results;
-      return readPaged(fetchPage, (rows) => rows.map((r) => {
+      return readPaged(fetchPage, (page) => withPlaceNames(page, cities, countries).map((r) => {
         const entry = toEntry(r, language);
         const c = classify({ providerId: r.providerId == null ? null : String(r.providerId) /* REQ-3502 */, categoryId: r.categoryId === null ? null : Number(r.categoryId), price: r.priceValue === null ? null : Number(r.priceValue), durationMinutes: r.durationMinutes === null ? null : Number(r.durationMinutes), title: String(r.title ?? ''), cities: cityNamesOf(r.cityTr), languages: entry.languages, ...(storedVersion ? { stored: storedFromRow(r), updatedAt: r.updatedAt == null ? null : String(r.updatedAt) } : {}) }); // REQ-1253; REQ-11445
         return { ...entry, formato: c.formato, ...catalogFacets(c) }; // REQ-1421 / REQ-1422
