@@ -14,9 +14,9 @@ describe("REQ-1254 el deslizador de precio dice EUR con MXN aproximado", () => {
   it("REQ-1254 etiquetas deterministas (sin Intl), con «+» en el tope", () => {
     expect(PRICE_FILTER_CURRENCY).toBe("EUR");
     expect(priceStopLabel(0, false, null, "es")).toBe("€0");
-    expect(priceStopLabel(25, false, 20, "es")).toBe("€25 · aprox. MXN $500");
-    expect(priceStopLabel(2000, true, 20, "es")).toBe("€2,000+ · aprox. MXN $40,000+");
-    expect(priceStopLabel(1000, false, 20.37, "en")).toBe("€1,000 · approx. MXN $20,370");
+    expect(priceStopLabel(25, false, 20, "es")).toBe("€25 · MXN $515" /* REQ-11458: con el 3 % y sin «aprox.» */);
+    expect(priceStopLabel(2000, true, 20, "es")).toBe("€2,000+ · MXN $41,200+");
+    expect(priceStopLabel(1000, false, 20.37, "en")).toBe("€1,000 · MXN $20,982");
     expect(priceStopLabel(500, false, null, "en")).toBe("€500");
   });
   it("REQ-1254 el componente ya no dice «US$»", () => {

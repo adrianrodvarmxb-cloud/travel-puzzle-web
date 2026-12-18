@@ -152,6 +152,9 @@ jobs:
           mkdir -p smoke-evidencia
           nohup npx wrangler tail travel-puzzle-web --format json > smoke-evidencia/worker-tail.jsonl 2> smoke-evidencia/worker-tail.err &
           echo "pid=$!" >> "$GITHUB_OUTPUT"
+          # REQ-10956 (deploy 50145104415, 17-12-2026): los 1101 de la versión subida no salían en el registro general
+          # (mezcla producción). Este segundo registro guarda solo los errores de la versión, con su excepción y stack.
+          nohup npx wrangler tail travel-puzzle-web --format json --version-id "${{ steps.version.outputs.id }}" --status error > smoke-evidencia/worker-tail-version.jsonl 2> smoke-evidencia/worker-tail-version.err &
           sleep 8
           echo "wrangler tail abierto (pid $!): $(head -c 300 smoke-evidencia/worker-tail.err | tr '\n' ' ')"
 
@@ -281,8 +284,10 @@ jobs:
           sleep 2
           # Solo el resumen sale del runner: el crudo lleva IP y cabeceras de visitantes y el repo es público.
           npx tsx src/scripts/worker-tail-resumen.ts smoke-evidencia/worker-tail.jsonl > smoke-evidencia/worker-tail-resumen.txt
-          rm -f smoke-evidencia/worker-tail.jsonl smoke-evidencia/worker-tail.err
+          npx tsx src/scripts/worker-tail-resumen.ts smoke-evidencia/worker-tail-version.jsonl > smoke-evidencia/worker-tail-version-resumen.txt # REQ-10956
+          rm -f smoke-evidencia/worker-tail.jsonl smoke-evidencia/worker-tail.err smoke-evidencia/worker-tail-version.jsonl smoke-evidencia/worker-tail-version.err
           { echo "### Registro del Worker (INC-030)"; echo '```'; head -200 smoke-evidencia/worker-tail-resumen.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo "### Errores de la versión subida (REQ-10956)"; echo '```'; head -200 smoke-evidencia/worker-tail-version-resumen.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
       # REQ-500 (INC-007): la evidencia de cualquier falla de humo queda como artefacto del job (solo páginas públicas).
       - name: Evidencia de la prueba de humo

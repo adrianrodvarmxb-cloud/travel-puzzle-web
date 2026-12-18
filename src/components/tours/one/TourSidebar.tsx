@@ -1,4 +1,5 @@
 'use client';
+import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import type React from 'react';
 
 import { FreeTourGuide } from './FreeTourGuide';
@@ -72,12 +73,12 @@ export function TourSidebar({ tour, events = [], isLoadingEvents = false, mode =
                     <div className="flex items-baseline gap-2 mb-2">
                         {tour.price > 0 && <span className="text-sm text-muted-foreground">{t('tours.from')}</span>}
                         <span className="text-4xl font-bold">
-                            {label ? label.main : tour.price > 0 ? `${tour.currency} ${tour.price}` : t('tours.free')}
+                            {label ? <MontoVisitante text={label.main} /> : tour.price > 0 ? `${tour.currency} ${tour.price}` : t('tours.free')}
                         </span>
                     </div>
                     {label && (
                         <div className="mb-2 text-sm text-muted-foreground">
-                            {label.approx && <p className="font-medium">{label.approx}</p>}
+                            {label.approx && <p className="font-medium"><LineaVisitante text={label.approx} main={label.main} /></p>}
                             {label.note && <p className="text-xs">{label.note}</p>}
                         </div>
                     )}

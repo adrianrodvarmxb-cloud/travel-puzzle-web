@@ -10,6 +10,9 @@ import { BASE_FREE_NOTICE } from '@/tours/lib/notice';
 
 export const dynamic = 'force-dynamic';
 
+/** REQ-088 (revisión de diseño, 17-12-2026): la lista de 6 tarjetas por cada país queda oculta; true la regresa. */
+const PRIMERA_PIEZA_GRUPOS_VISIBLE = false;
+
 /** Con la bandera apagada no se publica nada (404 igual que cualquier otra). */
 export async function generateMetadata(): Promise<Metadata> {
     if (!primeraPiezaOn()) return {};
@@ -32,14 +35,36 @@ export default async function PrimeraPiezaPage() {
                     </div>
                 ))}
             </section>
-            <div data-nosnippet="">
+            {/* REQ-088: destacados de todos los países y un índice de países con su total, como Civitatis y GYG. */}
+            {p.destacados.length > 0 && (
+                <Section title="Los más reservados" subtitle="Free tours con más reseñas de todos los destinos.">
+                    <div data-nosnippet="">
+                        <TourGrid tours={p.destacados} />
+                    </div>
+                </Section>
+            )}
+            {p.paises.length > 0 && (
+                <Section title="Elige tu país" subtitle={`${p.paises.length} países con Pieza libre.`}>
+                    <ul className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                        {p.paises.map((x) => (
+                            <li key={x.href}>
+                                <Link href={x.href} className="flex min-h-11 items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm text-white hover:border-[#7CC4FF]/60">
+                                    <span className="font-semibold">{x.country}</span>
+                                    <span className="text-[#A9B6D6]">{x.total} {x.total === 1 ? 'free tour' : 'free tours'}</span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </Section>
+            )}
+            {PRIMERA_PIEZA_GRUPOS_VISIBLE && <div data-nosnippet="">
                 {p.groups.map((g) => (
                     <Section key={g.href} title={g.country} subtitle={`${g.total} ${g.total === 1 ? 'free tour' : 'free tours'}`}>
                         <TourGrid tours={g.tours} />
                         <Link href={g.href} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[#7CC4FF] hover:underline">Ver {g.country} →</Link>
                     </Section>
                 ))}
-            </div>
+            </div>}
             <section aria-labelledby="faq-pieza" className="mt-14">
                 <h2 id="faq-pieza" className="font-display text-2xl font-bold text-white">{p.editorial.faqTitle}</h2>
                 <dl className="mt-5 divide-y divide-white/10">

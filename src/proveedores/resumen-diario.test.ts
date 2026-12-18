@@ -1,0 +1,75 @@
+// REQ-10670 / REQ-10677: el resumen diario sale por WhatsApp a cada número (Adri y Claudia) con datos reales de D1.
+// npx vitest run src/proveedores/resumen-diario.test.ts
+import { createRequire } from "node:module";
+import { describe, expect, it } from "vitest";
+import { consultasDeD1, datosResumenDiario, mandarResumenDiario, type DepsResumenDiario } from "./resumen-diario";
+import type { Borrador } from "./lib/borradores";
+import type { ProveedorFila } from "./repository";
+
+type Sql = { exec: (s: string) => void; prepare: (s: string) => { all: (...v: unknown[]) => unknown[] } };
+const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { DatabaseSync: new (p: string) => Sql };
+
+const HOY = "2026-12-17T14:05:00.000Z";
+const prov = (id: string, nombre: string, extra: Partial<ProveedorFila> = {}) => ({ id, nombre, correosInvalidos: [], etapa: "contactado", ultimoNuestro: null, ultimoSuyo: null, ...extra }) as unknown as ProveedorFila;
+const borr = (id: string, proveedorId: string, estado: Borrador["estado"], asunto: string, updatedAt = HOY) => ({ id, proveedorId, estado, asunto, updatedAt }) as Borrador;
+
+function deps(p: Partial<DepsResumenDiario> = {}): DepsResumenDiario {
+  return {
+    repo: {
+      todos: async () => [prov("p1", "Tangol"), prov("p2", "Exotic Escapes", { correosInvalidos: ["x@exotic.in"] })],
+      mensajesDesde: async () => [
+        { proveedor: "Tangol", direccion: "entrada", tipo: "respuesta", resumen: "Confirma tarifas 2027", fecha: HOY },
+        { proveedor: "Boletín", direccion: "entrada", tipo: "otro", resumen: "Newsletter: unsubscribe here", fecha: HOY },
+        { proveedor: "Tangol", direccion: "salida", tipo: "seguimiento", resumen: "nuestro", fecha: HOY },
+      ],
+    },
+    borradores: { porEstado: async (e) => (e.includes("programado") ? [borr("aaaaaa-111", "p1", "programado", "Firma del anexo")] : [borr("bbbbbb-222", "p2", "error", "v5.2")]) },
+    consultas: { ventas: async () => ({ pagados: 1, mxn: 308, retenidos: 0, cancelados: 0 }), reservas: async () => ({ nuevas: 1, confirmadas: 0 }) },
+    avisar: async () => {},
+    destinos: ["5216184486729", "5215536490320"],
+    hoy: HOY,
+    ...p,
+  };
+}
+
+describe("REQ-10677: datos del resumen diario", () => {
+  it("REQ-10677: junta proveedores que escribieron (sin boletines), decisiones «sí B-…», incidencias y ventas", async () => {
+    const d = await datosResumenDiario(deps());
+    expect(d.respondieron).toEqual([{ proveedor: "Tangol", resumen: "Confirma tarifas 2027" }]);
+    expect(d.decisiones).toEqual([{ codigo: "B-AAAAAA", proveedor: "Tangol", asunto: "Firma del anexo" }]);
+    expect(d.incidencias).toEqual([{ area: "proveedores", texto: "No salió el correo a Exotic Escapes (error): v5.2" }, { area: "proveedores", texto: "Rebota x@exotic.in (Exotic Escapes)" }]);
+    expect(d.ventas.mxn).toBe(308);
+  });
+});
+
+describe("REQ-10670: envío por WhatsApp a cada número", () => {
+  it("REQ-10670: manda el mismo texto a Adri y a Claudia, con la decisión contestable por WhatsApp", async () => {
+    const enviados: [string, string][] = [];
+    const r = await mandarResumenDiario(deps({ avisar: async (n, t) => { enviados.push([n, t]); } }));
+    expect(r).toEqual({ enviados: 2, errores: [] });
+    expect(enviados.map((e) => e[0])).toEqual(["5216184486729", "5215536490320"]);
+    expect(enviados[0][1]).toContain("«sí B-AAAAAA»");
+    expect(enviados[0][1]).toContain("Amatista · Rebota x@exotic.in"); // responsable del área
+    expect(enviados[0][1]).toBe(enviados[1][1]);
+  });
+  it("REQ-10670: si un número falla, los demás reciben el resumen y el error se reporta", async () => {
+    const r = await mandarResumenDiario(deps({ avisar: async (n) => { if (n.startsWith("52161")) throw new Error("avisos 500"); } }));
+    expect(r.enviados).toBe(1);
+    expect(r.errores).toEqual(["5216184486729: avisos 500"]);
+  });
+});
+
+describe("REQ-10677: consultas de ventas y reservas en D1", () => {
+  it("REQ-10677: cuenta en las últimas 24 h aunque las fechas vengan en formatos distintos (Z, +00:00, con espacio)", async () => {
+    const s = new DatabaseSync(":memory:");
+    s.exec(`CREATE TABLE "Payment"("status" TEXT,"amountCentavos" INT,"paidAt" TEXT,"updatedAt" TEXT);
+      INSERT INTO "Payment" VALUES ('paid',30800,'2026-12-17T10:00:00.000+00:00','2026-12-17T10:00:00Z'),('paid',5000,'2026-12-10T10:00:00Z','2026-12-10T10:00:00Z'),('held',100,NULL,'2026-12-17 09:00:00'),('refunded',100,NULL,'2026-12-17 09:00:00');
+      CREATE TABLE "TripRequest"("createdAt" TEXT); INSERT INTO "TripRequest" VALUES ('2026-12-17T01:00:00.000+00:00'),('2026-12-01T01:00:00Z');
+      CREATE TABLE "OctoBooking"("status" TEXT,"updatedAt" TEXT); INSERT INTO "OctoBooking" VALUES ('CONFIRMED','2026-12-17 12:00:00'),('CANCELLED','2026-12-17 12:00:00');`);
+    const db = { all: async <T,>(q: string, ...v: unknown[]) => s.prepare(q).all(...v) as T[], run: async () => {} };
+    const c = consultasDeD1(db);
+    const desde = "2026-12-16T14:05:00.000Z";
+    expect(await c.ventas(desde, HOY)).toEqual({ pagados: 1, mxn: 308, retenidos: 1, cancelados: 1 });
+    expect(await c.reservas(desde, HOY)).toEqual({ nuevas: 1, confirmadas: 1 });
+  });
+});

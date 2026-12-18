@@ -7,7 +7,7 @@ import { mixRecommendations } from "@/booking/lib/recommendations";
 import { pickDestinations, type CityRow, type DestinationCard } from "./lib/destinations";
 import { groupByContinent, continentOf, type ContinentSummary } from "./lib/continents";
 import { pickVaried } from "./lib/featured";
-import { pickHeroSlides, HERO_SEARCH_NAMES, type HeroSlide } from "./lib/hero";
+import { pickHeroSlides, withCurrentFocus, HERO_SEARCH_NAMES, type HeroSlide } from "./lib/hero";
 import { FAVORITE_MIN_RATING, FAVORITE_MIN_REVIEWS, pickDistinctTourReviews, pickHighlights } from "@/reviews/lib/highlights";
 import type { HighlightRepo } from "@/reviews/repository";
 import type { TripCard } from "@/trips/public-load";
@@ -454,7 +454,7 @@ export async function loadHomeData({ prisma, highlights, includePaid, lang, caro
   ]);
   const statsC = settle(sc, { stats: { tours: 0, cities: 0, countries: 0, rating: null, reviews: 0 }, continents: [] as HomeContinent[] });
   return {
-    hero: settle(hero, []),
+    hero: withCurrentFocus(settle(hero, [])), // encuadre vigente aunque el carrusel venga de la caché
     destinations: settle(dest, []),
     featured: settle(feat, []),
     dayTrips: settle(days, []),

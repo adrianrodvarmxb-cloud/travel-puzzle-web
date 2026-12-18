@@ -34,6 +34,7 @@ import type { SupportedLanguage } from "@/types";
 import { localeAlternates, localizedUrl } from "@/i18n/lib/alternates";
 import { localizePath } from "@/i18n/lib/path";
 import { hubCopy } from "./hub-copy";
+import { conCostoPrimero, prioridadCosto } from "@/tours/lib/orden-origen"; // REQ-11218
 import { PRIMERA_PIEZA_EDITORIAL } from "./primera-pieza-copy"; // REQ-11062
 import { cityLangs, countryLangs, HUB_LANGS, tourLangs } from "./locale";
 
@@ -82,9 +83,28 @@ function localeMeta(m: { title: string; description: string; index: boolean }, s
   return { ...m, canonical: a.canonical, index: m.index && a.index, languages: a.languages, lang };
 }
 // REQ-665: «Actividades destacadas» en el idioma de la página (mismos 3 tours).
-function featuredIn(tours: TourCardModel[], lang: SupportedLanguage): Featured {
+// LEGACY (REQ-11218, 17-12-2026): orden solo por reseñas; ya no se usa en /destinos ni en el país. Se conserva, reversible.
+export function featuredIn(tours: TourCardModel[], lang: SupportedLanguage): Featured {
   const f = featuredActivities(hubTours(tours));
   return f && lang !== "es" ? { ...f, label: hubCopy(lang).featured } : f;
+}
+// REQ-11218: costo de una tarjeta para el orden «con costo primero».
+const costoDe = (t: TourCardModel) => ({ providerId: t.providerId, kind: t.kind, price: t.price, free: t.isFreeTour });
+// REQ-11218: lista de la ciudad con lo que tiene costo primero y los free tours al final (cada nivel en su orden).
+const cityListaCostoPrimero = (city: CityNode) => conCostoPrimero([...city.freeTours, ...city.paidTours, ...city.ownTrips], costoDe);
+/** REQ-11218: «Actividades destacadas» de la ciudad: primero lo con costo (más reseñas primero) y se completa con free tours. */
+// REQ-11218
+// REQ-11218 (hallazgo SEO 17-12-2026): también /destinos y el país (featuredIn) usan este orden.
+function featuredCostoPrimero(city: CityNode, lang: SupportedLanguage): Featured {
+  return featuredCostoPrimeroDe(allTours(city), lang);
+}
+// REQ-11218
+function featuredCostoPrimeroDe(tours: TourCardModel[], lang: SupportedLanguage): Featured {
+  const conCosto = featuredActivities(hubTours(tours.filter((t) => prioridadCosto(costoDe(t)) < 2)))?.items ?? [];
+  const libres = featuredActivities(hubTours(tours.filter((t) => prioridadCosto(costoDe(t)) === 2)))?.items ?? [];
+  const items = [...conCosto, ...libres].slice(0, 3);
+  if (!items.length) return null;
+  return { label: lang === "es" ? "Actividades destacadas" : hubCopy(lang).featured, items };
 }
 // REQ-666: URLs del marcado en el idioma de la página.
 const urlIn = (site: string, href: string, lang: SupportedLanguage) => localizedUrl(site, href, lang);
@@ -100,18 +120,24 @@ const listLd = (site: string, name: string, items: { title?: string; name?: stri
 const present = <T,>(xs: (T | null)[]): T[] => xs.filter((x): x is T => x !== null);
 
 // REQ-088 REQ-099 REQ-100 REQ-101: hub de la colección, free tours agrupados por país.
-export function primeraPiezaPage(tree: CountryNode[], siteUrl: string, perCountry = 6) {
+// REQ-088 (revisión de diseño, 17-12-2026): además, `destacados` (los free tours con más reseñas de todos los países) y
+// `paises` (índice con su total, de más a menos), como Civitatis y GYG; la página ya no pinta 6 tarjetas × cada país.
+export function primeraPiezaPage(tree: CountryNode[], siteUrl: string, perCountry = 6, destacadosN = 12) {
   const groups = tree
     .map((c) => {
       const free = c.cities.flatMap((ci) => ci.freeTours).sort((a, b) => b.reviews - a.reviews);
       return { country: c.name, href: c.href, indexable: c.indexable, total: free.length, tours: free.slice(0, perCountry) };
     })
     .filter((g) => g.total > 0);
+  // REQ-088
+  const destacados = tree.flatMap((c) => c.cities.flatMap((ci) => ci.freeTours)).sort((a, b) => b.reviews - a.reviews).slice(0, destacadosN);
+  // REQ-088
+  const paises = groups.map(({ country, href, total }) => ({ country, href, total })).sort((a, b) => b.total - a.total);
   const crumbs = [HOME, { name: PRIMERA_PIEZA_LABEL, href: ROUTES.primeraPieza }];
   const countries = groups.length;
   // REQ-11112 (H38): mientras muestre alguna tarjeta de un proveedor sin permiso de indexar (FREETOUR; sin proveedor
   // cuenta igual, REQ-831), noindex, follow y fuera del sitemap. Se revierte con el mismo interruptor (PROVIDER_INDEXABLE).
-  const showsNonIndexable = groups.some((g) => g.tours.some((t) => t.kind !== "own" && !indexableProvider(t.providerId ?? "freetour")));
+  const showsNonIndexable = [...groups.flatMap((g) => g.tours), ...destacados].some((t) => t.kind !== "own" && !indexableProvider(t.providerId ?? "freetour"));
   return {
     meta: {
       title: hubTitle(PRIMERA_PIEZA_LABEL),
@@ -121,11 +147,13 @@ export function primeraPiezaPage(tree: CountryNode[], siteUrl: string, perCountr
     } satisfies PageMeta,
     h1: PRIMERA_PIEZA_LABEL,
     crumbs,
-    featured: featuredActivities(hubTours(groups.flatMap((g) => g.tours))),
+    featured: featuredActivities(hubTours(destacados)),
     groups,
+    destacados,
+    paises,
     // REQ-11062: texto propio (qué es, cuánto dar al guía, cómo funciona) y sus preguntas frecuentes con FAQPage.
     editorial: PRIMERA_PIEZA_EDITORIAL,
-    jsonLd: present([crumbsLd(siteUrl, crumbs), listLd(siteUrl, PRIMERA_PIEZA_LABEL, groups.flatMap((g) => g.tours)), faqJsonLd(PRIMERA_PIEZA_EDITORIAL.faq)]),
+    jsonLd: present([crumbsLd(siteUrl, crumbs), listLd(siteUrl, PRIMERA_PIEZA_LABEL, destacados /* REQ-088 */), faqJsonLd(PRIMERA_PIEZA_EDITORIAL.faq)]),
   };
 }
 
@@ -144,7 +172,7 @@ export function destinosPage(tree: CountryNode[], siteUrl: string, lang: Support
     }, siteUrl, ROUTES.destinos, lang, HUB_LANGS) satisfies PageMeta,
     h1: c.destinos,
     crumbs,
-    featured: featuredIn(tours, lang),
+    featured: featuredCostoPrimeroDe(tours, lang), // REQ-11218
     countries: shown.map((x) => ({ name: x.name, href: x.href, cities: x.cities.length, tours: x.cities.reduce((n, ci) => n + ci.activeTours, 0) })),
     jsonLd: present([crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, c.destinos, shown, lang)]),
   };
@@ -162,7 +190,7 @@ export function countryPage(country: CountryNode, siteUrl: string, lang: Support
     }, siteUrl, country.href, lang, countryLangs(country)) satisfies PageMeta,
     h1: country.name,
     crumbs,
-    featured: featuredIn(country.cities.flatMap(allTours), lang),
+    featured: featuredCostoPrimeroDe(country.cities.flatMap(allTours), lang), // REQ-11218
     cities: country.cities.map((c) => ({ name: c.name, href: c.href, free: c.freeTours.length, tours: c.paidTours.length + c.ownTrips.length })),
     jsonLd: present([touristDestinationJsonLd({ name: country.name, url: urlIn(siteUrl, country.href, lang), countryCode: country.iso2 }), crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, k.countryList(country.name), country.cities, lang)]),
   };
@@ -192,14 +220,14 @@ export function cityPage(country: CountryNode, city: CityNode, siteUrl: string, 
     }, siteUrl, city.href, lang, cityLangs(city, country)) satisfies PageMeta,
     h1: city.name,
     crumbs,
-    featured: featuredIn(allTours(city), lang),
+    featured: featuredCostoPrimero(city, lang), // REQ-11218
     faq,
     jsonLd: [
       // REQ-11271: @id #destino para el about del Article de la guía.
       touristDestinationJsonLd({ name: `${city.name}, ${country.name}`, url: urlIn(siteUrl, city.href, lang), countryCode: country.iso2, id: `${urlIn(siteUrl, city.href, lang)}#destino` }),
       crumbsLd(siteUrl, crumbs, lang),
       ...[faqJsonLd(faq)].filter((x): x is NonNullable<typeof x> => !!x),
-      ...present([listLd(siteUrl, k.cityList(city.name), [...city.freeTours, ...city.paidTours, ...city.ownTrips], lang)]),
+      ...present([listLd(siteUrl, k.cityList(city.name), cityListaCostoPrimero(city) /* REQ-11218 */, lang)]),
     ],
   };
 }

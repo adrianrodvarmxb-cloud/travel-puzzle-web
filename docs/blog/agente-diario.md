@@ -178,13 +178,14 @@ No escribes nada aparte: el workflow arma los textos de las tres redes **desde t
   - publica en cada red que tenga su bandera encendida y sus tokens;
   - lo demás queda en el issue «Redes del día» para que el PO lo pegue a mano.
 - Las mismas reglas valen en redes: nada de «FREETOUR» ni de su logo, y cada cifra debe estar con su fuente en el artículo. Anunciar que hay free tours sí se puede (cumplimiento B3).
+- **Verificación de redes (desde el 17 dic 2026).** La tarea «Redes del día» de las 13:30 quedó apagada y su trabajo pasa a esta corrida (decisión del PO del 17 dic, estructura de agentes; REQ-11466). Cuando tu entrada ya esté en main, haz lo que dice `/mnt/project-files/estructura-agentes/verificacion-redes.md` (o, si no lo puedes leer, esto): busca una corrida de `redes-diario.yml` que empezó después del commit de tu entrada (espera hasta 20 min, revisando cada 5); si no hay, dispárala una sola vez con `workflow_dispatch` en main e input `ruta` = `/blog/{pilar}/{slug}`; nunca la dispares si ya hay una de hoy para esa entrada. Lee el log del paso «Textos, validación y publicación por red»: Facebook debe decir «enlace con imagen» o «como foto» (INC-038), y Facebook, Instagram y LinkedIn (página de Travel Puzzle, encendida desde el 11 dic 2026) «publicado» o «ya se publicó en esta red». Si LinkedIn falla por el token (vence ~11 feb 2027), dilo tal cual: lo renueva el PO. Si no, o si se abrió el issue «Redes: no se publicó», avisa con el motivo exacto y el enlace al run.
 
 ## Paso 6 — Reporte final (corto)
 - Fecha, tipo (pago o free), tema (ID del calendario o trending con sus 2 fuentes) y término objetivo.
 - Título y URL esperada (`https://travelpuzzle.com.mx/blog/{pilar}/{slug}`).
 - Fuentes usadas (URL y fecha) y fichas del catálogo enlazadas.
 - Vía de envío (A o B) y respuesta de la API.
-- Redes: número de láminas generadas y si alguna red quedó en manual (issue «Redes del día»).
+- Redes: número de láminas generadas y si alguna red quedó en manual (issue «Redes del día»), y la línea «FB: post … · IG: media … · LinkedIn: share …» con el enlace al run de `redes-diario.yml`.
 - Si la corrida anterior falló, revisa el issue abierto «Blog diario: no se publicó» (etiqueta `blog-diario`) y menciona el motivo.
 
 ## Paso 7 — Cinco guías de ciudad (además de la entrada del blog)

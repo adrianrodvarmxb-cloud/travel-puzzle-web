@@ -55,6 +55,7 @@ export function tourPriceLabel(price: number, currency: string, rates: FxRates |
     const fin = finalMXN(price, currency, rates);
     return fin === null ? { amount: price, main: formatMoney(price, currency, fmt), approx: null, note: PAY_DAY[L] } : { amount: price, main: formatMoney(fin, "MXN", fmt), approx: MOSTRAR_MONEDA_PROVEEDOR ? providerCurrencyText(formatMoney(price, currency, fmt), L) /* REQ-11427: «Entspricht», «Équivaut à»… */ : null, note: "" }; // PO 16 dic: + moneda del proveedor
   }
+  // REQ-11458: FREETOUR queda fuera de «solo Desde»: el D4 de su contrato (§6 y §7) pide la conversión como aproximada.
   const mxn = toMXN(price, currency, rates);
   const approx = mxn === null ? null : `${t.approx} ${formatMoney(mxn, "MXN", fmt)}`;
   const note = currency === "EUR" ? t.note(approx !== null) : (approx ? t.approxOnly : "");
