@@ -82,7 +82,7 @@ export function CompanionCarousel({ cards, cityCode, transferWidgetSrc, lang = '
                                 target="_blank"
                                 rel={a.kind === 'deeplink' ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
                                 onClick={() => track(a.kind === 'deeplink' ? 'card_added' : 'whatsapp_quote', card, cityCode)}
-                                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-sky-500 px-4 text-sm font-semibold text-white hover:bg-sky-400"
+                                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-tp-cta px-4 text-sm font-semibold text-white hover:bg-tp-cta-hover"
                             >
                                 {a.label}
                             </a>

@@ -114,9 +114,9 @@ export default async function CityPage({ params }: Props) {
                                 <p className="mt-1 text-sm text-[#C9D6F5]">{c.description}</p>
                                 <p className="mt-3 text-xs text-[#A9B6D6]">{c.chargedByLabel}{c.price ? ` · ${c.price}` : ''}</p>
                                 {c.external ? (
-                                    <a href={c.href} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 w-fit items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white hover:bg-sky-400">{c.label}</a>
+                                    <a href={c.href} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 w-fit items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">{c.label}</a>
                                 ) : (
-                                    <Link href={c.href} className="mt-4 inline-flex min-h-11 w-fit items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white hover:bg-sky-400">{c.label}</Link>
+                                    <Link href={c.href} className="mt-4 inline-flex min-h-11 w-fit items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">{c.label}</Link>
                                 )}
                             </li>
                         ))}
