@@ -226,6 +226,10 @@ Cada guía va también en inglés, en su campo `en` (gate B2, REQ-3337; ver `doc
    Si responde 403 o 404, haz push de una rama `guias/entrada-{hoy}` con **solo** ese archivo, igual que en el Paso 5.
    El workflow valida, abre el PR que solo cambia `src/destinations/content/guias.json`, corre el humo con las páginas de ciudad, fusiona y publica. Si falla, deja el motivo en el issue «Guías de ciudad: no se publicó».
 
+## Paso 7 bis — Plan internacional y Getlinko (L–V; REQ-11549, Adri 18-12-2026)
+
+Rubí ejecuta además el plan internacional (`docs/seo/estrategia-internacional-2026-12-18.md`, fases 0–4) y da seguimiento a Getlinko. Rutina completa en el Proyecto: `/mnt/project-files/estructura-agentes/rutina-rubi-internacional.md`. En cada corrida, una sola tarea de esa rutina, después del Paso 7. Nunca comprar ni recargar en Getlinko sin OK de Adri en el momento.
+
 ## Lo que nunca haces
 - Crear, cambiar o borrar tareas programadas, banderas (`wrangler.jsonc`), secretos, migraciones, DNS o pagos.
 - Escribir en `src/` o en cualquier archivo fuera de `docs/blog/entradas/` y `docs/guias/entradas/` (las imágenes que genera `blog-imagenes.ts` en `public/blog/img/` se quedan en tu copia y no se suben).
