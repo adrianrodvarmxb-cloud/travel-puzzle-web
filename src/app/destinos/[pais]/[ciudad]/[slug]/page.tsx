@@ -11,6 +11,7 @@ import { siteFooterFromEnv } from '@/layout/lib/site-footer';
 import { Breadcrumbs } from '@/components/destinations/Breadcrumbs';
 import { JsonLd } from '@/components/destinations/JsonLd';
 import { TripDetailView, tripMetadata } from '@/components/trips/TripDetailView';
+import { descripcionPropia, leerD1 } from '@/seo/descripcion-ficha';
 import { allTours, fichaTours, findCity, type CityNode, type CountryNode } from '@/destinations/lib/catalog';
 import { tourPage } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
@@ -87,8 +88,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         const m = toMetadata(meta, null, { hreflang });
         return { ...base, alternates: m.alternates, openGraph: { ...base.openGraph, url: meta.canonical, locale: m.openGraph?.locale }, ...(meta.index ? {} : { robots: { index: false, follow: true } }) };
     }
+    // REQ-11519: la description propia de la ficha (cron de Workers AI) si ya existe en este idioma; si no, la de siempre.
+    const propia = await descripcionPropia(r.tour.id, lang, leerD1);
     // T5 (G-T9, REQ-416): title y descripción por formato con TAXONOMY_LABELS_ENABLED.
-    return toMetadata(meta, r.tour.image, { hreflang });
+    return toMetadata(propia ? { ...meta, description: propia } : meta, r.tour.image, { hreflang });
 }
 
 /**
