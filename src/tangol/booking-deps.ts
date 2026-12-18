@@ -1,3 +1,5 @@
+import type { DetalleLang } from "@/acompanamiento/lib/detalle"; // REQ-11539
+import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 /**
  * Ola 8, PR 4c-ii · Dependencias de `reserveAfterHold` (REQ-10565) para conectarlo al aviso «held» del webhook de
  * Stripe (REQ-10566). `createTangolReserveDeps` arma `ReserveDeps` con I/O inyectado (probado con dobles);
@@ -62,7 +64,7 @@ export interface TangolReserveOptions {
    * REQ-11357 · REQ-11358: ficha del tour (punto de encuentro, duración, idioma, qué llevar) y zona del destino para el
    * voucher y su calendario (.ics). Opcional: sin ella el voucher sale como antes. Nunca debe lanzar.
    */
-  contextoVoucher?(p: { tripId: string; optionId: string | null; lang: "es" | "en" }): Promise<{ detalle: DetalleTour | null; zona: string | null }>;
+  contextoVoucher?(p: { tripId: string; optionId: string | null; lang: DetalleLang /* REQ-11539 */ }): Promise<{ detalle: DetalleTour | null; zona: string | null }>;
   /** REQ-11358: organizador del .ics (EMAIL_FROM). */
   organizerEmail?: string;
   /** REQ-11415: aviso «confirmada» a Mila (WhatsApp) junto al voucher; opcional (AVISOS_MILA_POSTCOMPRA_ON). Nunca debe lanzar. */
@@ -145,7 +147,7 @@ export function createTangolReserveDeps(o: TangolReserveOptions): ReserveDeps {
             const { email, ...request } = l.request;
             // REQ-11357 · REQ-11358: datos de la ficha y calendario; si algo falla, el voucher sale como antes.
             const lang = request.language === "en" ? "en" : "es";
-            const ctx = o.contextoVoucher && l.tripId ? await o.contextoVoucher({ tripId: l.tripId, optionId: l.optionId, lang }).catch(() => null) : null;
+            const ctx = o.contextoVoucher && l.tripId ? await o.contextoVoucher({ tripId: l.tripId, optionId: l.optionId, lang: idiomaCompra(request.language) /* REQ-11539 */ }).catch(() => null) : null;
             const base = voucherDesdeReserva({ request, input: c.input, made: c.made, bookingConfirmation: c.bookingConfirmation, centavos: c.centavos, original: c.original ?? null /* REQ-11458 */, tarifa: l.tarifa, marca: o.voucher!, detalle: ctx?.detalle ?? null });
             const cal = calendarioDeViaje({
               ref: base.ref, titulo: base.tourTitle, fecha: base.date, hora: base.time, duracionMin: ctx?.detalle?.duracionMin ?? null, zona: ctx?.zona ?? null,

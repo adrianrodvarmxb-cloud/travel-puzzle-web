@@ -106,9 +106,15 @@ const PERSONAS: Record<VoucherLang, { a: string[]; c: string[]; i: string[] }> =
   it: { a: ["adulto", "adulti"], c: ["bambino", "bambini"], i: ["neonato", "neonati"] },
 };
 
+/** «2 adultos, 1 niño» en el idioma de la compra (voucher de Tangol, boleto de Big Bus, Mi cuenta). */
+// REQ-11538
+export function personasEn(lang: VoucherLang, adults: number, children: number, infants: number): string {
+  const t = PERSONAS[lang] ?? PERSONAS.es;
+  return [[adults, t.a], [children, t.c], [infants, t.i]].filter(([n]) => (n as number) > 0).map(([n, w]) => plural(n as number, (w as string[])[0], (w as string[])[1])).join(", ");
+}
+
 function personas(i: VoucherTangolInput): string {
-  const t = PERSONAS[i.lang];
-  return [[i.adults, t.a], [i.children, t.c], [i.infants, t.i]].filter(([n]) => (n as number) > 0).map(([n, w]) => plural(n as number, (w as string[])[0], (w as string[])[1])).join(", ");
+  return personasEn(i.lang, i.adults, i.children, i.infants);
 }
 
 const T = {
