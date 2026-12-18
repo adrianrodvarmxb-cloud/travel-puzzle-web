@@ -22,10 +22,10 @@ async function main() {
 
   console.log("1. Límite de llamadas:", JSON.stringify(await api.rateLimitStatus()).slice(0, 200));
   console.log("2. Productos del canal:", JSON.stringify(await api.listTours()).slice(0, 300));
-  const show = await api.showTour(Number(tourArg));
-  console.log("3. Show Tour:", JSON.stringify(show).slice(0, 300));
+  const tourShow = await api.showTour(Number(tourArg));
+  console.log("3. Show Tour:", JSON.stringify(tourShow).slice(0, 300));
   // REQ-11174: tarifas completas (datos de demo del canal 3930) para guardarlas como fixture real (lección M4).
-  console.log("3b. Tarifas (new_booking):", JSON.stringify((show.tour as Record<string, unknown> | undefined)?.new_booking ?? null));
+  console.log("3b. Tarifas (new_booking):", JSON.stringify((tourShow.tour as Record<string, unknown> | undefined)?.new_booking ?? null));
   const comps = await api.checkAvailability({ tourId: Number(tourArg), date, rates: { [rate]: PAX } });
   console.log(`4. Disponibilidad ${date}:`, comps.length, "componentes");
   const comp = pickComponent(comps) ?? comps[0];
