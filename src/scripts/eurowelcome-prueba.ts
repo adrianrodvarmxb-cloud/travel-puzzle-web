@@ -1,7 +1,7 @@
 /**
  * REQ-11562 · Prueba de punta a punta de la API de Travelzee (Eurowelcome) en su modo de DESARROLLO
  * (apidev.travelzee.com, sin datos reales): login → actividades → tarifas → canasta → checkout → reserva → cancelación.
- * Prueba hasta 3 actividades y salta las que piden campos extra (traslados, vuelos) o datos que esta ola no captura.
+ * Prueba hasta 10 actividades y salta las que piden campos extra (traslados, vuelos) o datos que esta ola no captura.
  * No imprime precios, netos, credenciales ni tokens (el repo y sus registros son públicos).
  * Uso: EUROWELCOME_USER=… EUROWELCOME_PASSWORD=… npx tsx src/scripts/eurowelcome-prueba.ts [YYYY-MM-DD]
  */
@@ -31,7 +31,7 @@ async function main() {
   const lista = actividadesSchema.parse(respuesta).data.filter((a) => (a.status ?? 2) === 2 && !a.external_checkout);
   console.log("1. Login OK · actividades aprobadas sin checkout externo:", lista.length);
 
-  for (const act of lista.slice(0, 3)) {
+  for (const act of lista.slice(0, 10)) {
     const salida = elegirTarifa(await api.tarifas(act.url), desde);
     if (!salida) {
       console.log(`   ${act.url}: sin salidas desde ${desde}`);
@@ -62,7 +62,7 @@ async function main() {
     if (final?.estado !== "cancelada") process.exit(1);
     return;
   }
-  throw new Error("Ninguna de las 3 actividades pudo reservarse en desarrollo");
+  throw new Error("Ninguna de las 10 actividades pudo reservarse en desarrollo");
 }
 
 main().catch((e) => {
