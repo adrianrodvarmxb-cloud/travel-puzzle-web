@@ -146,7 +146,6 @@ export function createTangolReserveDeps(o: TangolReserveOptions): ReserveDeps {
             if (!l || !l.request.email) return;
             const { email, ...request } = l.request;
             // REQ-11357 · REQ-11358: datos de la ficha y calendario; si algo falla, el voucher sale como antes.
-            const lang = request.language === "en" ? "en" : "es";
             const ctx = o.contextoVoucher && l.tripId ? await o.contextoVoucher({ tripId: l.tripId, optionId: l.optionId, lang: idiomaCompra(request.language) /* REQ-11539 */ }).catch(() => null) : null;
             const base = voucherDesdeReserva({ request, input: c.input, made: c.made, bookingConfirmation: c.bookingConfirmation, centavos: c.centavos, original: c.original ?? null /* REQ-11458 */, tarifa: l.tarifa, marca: o.voucher!, detalle: ctx?.detalle ?? null });
             const cal = calendarioDeViaje({
@@ -157,7 +156,7 @@ export function createTangolReserveDeps(o: TangolReserveOptions): ReserveDeps {
             const v = voucherTangol({ ...base, ...(cal.enlaces ? { calendario: cal.enlaces } : {}) });
             await o.sendCustomer!({ to: email, ...v, ...(cal.adjunto ? { attachments: [cal.adjunto] } : {}) });
             // REQ-11415: el mismo «¡Confirmado!» por WhatsApp con Mila (folio del sitio, número de Tangol, hora y punto).
-            const cuerpo = o.avisarMila ? avisoMilaCompra({ ref: base.ref, telefono: l.phone, idioma: lang, nombre: request.firstName, viaje: base.tourTitle, fecha: base.date,
+            const cuerpo = o.avisarMila ? avisoMilaCompra({ ref: base.ref, telefono: l.phone, idioma: idiomaCompra(request.language) /* REQ-11541 */, nombre: request.firstName, viaje: base.tourTitle, fecha: base.date,
               hora: base.time, personas: request.adults + request.children + request.infants, confirmacion: c.bookingConfirmation,
               puntoEncuentro: base.pickUpLocation ?? ctx?.detalle?.puntoEncuentro ?? null }) : null;
             if (cuerpo) await o.avisarMila!(cuerpo).catch((e) => console.error(`[tangol-reserva] aviso a Mila ${c.ref}:`, (e as Error).message));

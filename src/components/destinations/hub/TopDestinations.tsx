@@ -25,7 +25,7 @@ export function TopDestinations({ lang, cities, title, sub, id = 'mas-buscados' 
                                 <CardImage src={d.image} alt={d.name} loading={k < 2 ? 'eager' : 'lazy'} sizes="(max-width: 640px) 50vw, 25vw" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                                 <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(10,19,48,0.92))]" />
                                 <div className="absolute inset-x-4 bottom-4">
-                                    <p className="font-data text-[10px] uppercase tracking-[0.2em] text-[#EAF54F]">{d.country}</p>
+                                    <p className="font-data text-[11px] uppercase tracking-[0.2em] text-[#EAF54F]">{d.country}</p>{/* REQ-11600 */}
                                     <p className={`font-display font-bold text-white ${big ? 'text-3xl md:text-4xl' : 'text-lg md:text-xl'}`}>{d.name}</p>
                                     <p className="font-data mt-0.5 text-[11px] uppercase tracking-widest text-[#DCE4F5]">{experiencesCount(formatCount(d.tours, lang), lang)}</p>
                                 </div>
