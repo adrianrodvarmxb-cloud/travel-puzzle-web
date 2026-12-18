@@ -1,0 +1,22 @@
+# TEMPORAL (PR de prueba, se cierra sin fusionar): diagnóstico de por qué no llegan los avisos de WhatsApp al PO (18-12-2026).
+name: Diagnóstico avisos al PO (temporal)
+on:
+  pull_request:
+    paths: [".github/workflows/prueba-avisos-po-temporal.yml"]
+permissions: {}
+jobs:
+  prueba:
+    if: github.head_ref == 'claude/project-thread-7zlk8y'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Estado de plantillas y un aviso de prueba solo al 618 448 6729
+        env:
+          S: ${{ secrets.MILA_AVISOS_SECRET }}
+        run: |
+          echo "== plantillas =="
+          curl -sS "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos?plantillas=1" -H "authorization: Bearer $S"; echo
+          echo "== aviso de prueba =="
+          curl -sS -w "\nHTTP %{http_code}\n" -X POST "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos" \
+            -H "authorization: Bearer $S" -H "content-type: application/json" \
+            -d '{"negocio":"travel-puzzle","numero":"5216184486729","texto":"Prueba de avisos de Mila (diagnóstico 18-dic). Si te llega, contéstale «hola».","plantilla":"resumen_proveedores"}'
+          # 2026-12-18T01:30Z
