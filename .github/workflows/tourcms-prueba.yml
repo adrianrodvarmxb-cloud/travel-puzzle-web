@@ -7,7 +7,7 @@ name: Prueba TourCMS (canal 3930)
 on:
   # Mientras el PR no esté en main (workflow_dispatch solo existe desde main), corre al subir cambios de la pieza a su rama.
   push:
-    branches: [claude/project-thread-bdyxu8]
+    branches: [claude/project-thread-bdyxu8, claude/project-thread-zyrcf2]
     paths: ['.github/workflows/tourcms-prueba.yml', 'src/tourcms/**', 'src/scripts/tourcms-prueba.ts']
   workflow_dispatch:
     inputs:

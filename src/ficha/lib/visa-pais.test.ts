@@ -87,3 +87,10 @@ describe("REQ-11473: visaPorPaises", () => {
     expect(fechaConsulta("2026-12-16", "de")).toBe("December 16, 2026");
   });
 });
+
+describe("REQ-11565: la visa aclara que es para pasaporte mexicano (fase 0 de REQ-11549)", () => {
+  it("REQ-11565: la línea de fuente dice que los requisitos son para pasaporte mexicano, en español y en inglés", () => {
+    expect(visaPorPaises(["FR"], "es").at(-1)).toMatch(/^Fuente: .*Estos requisitos son para pasaporte mexicano; si viajas con otro pasaporte, consulta la embajada o el consulado del destino\.$/);
+    expect(visaPorPaises(["FR"], "pt").at(-1)).toMatch(/^Source: .*These requirements are for Mexican passport holders; if you travel on another passport, check with the destination's embassy or consulate\.$/);
+  });
+});
