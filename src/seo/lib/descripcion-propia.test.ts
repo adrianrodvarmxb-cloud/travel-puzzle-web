@@ -57,7 +57,7 @@ describe("REQ-11519: reglas de la description propia", () => {
   });
 
   it("REQ-11519: reseñas útiles, duración legible, huella estable y marca vacía", () => {
-    expect(resenasUtiles([{ rate: 3, title: null, content: "corta" }, { rate: 4, title: null, content: "x".repeat(900) }])[0].content.length).toBeLessThanOrEqual(401);
+    expect((resenasUtiles([{ rate: 3, title: null, content: "corta" }, { rate: 4, title: null, content: "x".repeat(900) }])[0].content ?? "").length).toBeLessThanOrEqual(401);
     expect(duracionLegible("1:00")).toBe("1 h");
     expect(duracionLegible("0:45")).toBe("45 min");
     expect(huellaDescripcion(f())).toBe(huellaDescripcion(f()));
