@@ -36,7 +36,7 @@ export async function loadCarouselPageCards({ c, p, lang }: { c: HomeCarouselId;
     const order = await cached(cacheKey("homeCarouselOrder", { lang, includePaid, tax, v: 4 /* REQ-1250: «Excursiones de un día» cambia con REQ-1253; REQ-1260; REQ-10515/10516 todos los proveedores */ }), POLICY.home, () =>
       withRetry(() => loadCarouselOrder(prisma, includePaid, ownTrips, homeTaxonomy(tax), homeCandidatesMemo)));
     const page = carouselPage(order[c], p);
-    const items = await withRetry(() => hydrateCarouselItems(prisma, page.items, ownTrips));
+    const items = await withRetry(() => hydrateCarouselItems(prisma, page.items, ownTrips, getPrisma({ todosLosProveedores: true }) /* REQ-11454 */));
     const tours = items.flatMap((x) => (x.type === "tour" ? [x.tour] : []));
     const paid = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? tours.filter((t) => !t.isFree && t.price > 0) : [];
     const rates = paid.length ? await loadFx().catch(() => null) : null;
