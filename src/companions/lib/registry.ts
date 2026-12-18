@@ -13,8 +13,8 @@ import raw from "../registry.json";
 
 const zEntry = z.object({
   id: z.string().regex(/^[a-z0-9_-]+$/),
-  /** kiwitaxi = deeplink de Travelpayouts; request = solicitud al asesor; deeplink = afiliado genérico. */
-  adapter: z.enum(["kiwitaxi", "request", "deeplink"]),
+  /** kiwitaxi, airalo y gocity = deeplink de Travelpayouts (REQ-1647, REQ-11545); request = solicitud al asesor; deeplink = afiliado genérico. */
+  adapter: z.enum(["kiwitaxi", "airalo", "gocity", "request", "deeplink"]),
   provider: z.string().min(1),
   product: z.string().min(1),
   category: z.enum(["tour", "day_trip", "transfer", "esim", "tickets", "insurance", "transport", "lodging", "car_rental", "visa", "etias"]),

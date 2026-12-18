@@ -35,6 +35,8 @@ export interface SettleDeps {
    * Si existe, sustituye al correo genérico de cobro. Opcional: sin él, nada cambia.
    */
   voucherCliente?(ref: string, centavos: number): Promise<Omit<Mail, "to"> | null>;
+  /** REQ-11536: espera entre reintentos de D1 (inyectable en pruebas). */
+  sleep?(ms: number): Promise<void>;
 }
 
 export interface SettleInput {
@@ -56,7 +58,7 @@ export interface SettleInput {
 }
 
 export type SettleResult =
-  | { ok: true; result: "captured" | "released"; centavos: number; duplicate?: true; /** REQ-11458: monto en la moneda del proveedor (cobro completo). */ original?: { amount: number; currency: string } | null }
+  | { ok: true; result: "captured" | "released"; centavos: number; duplicate?: true; /** REQ-11536: Stripe cobró pero D1 no lo anotó (se avisó al PO). */ sinAnotar?: true; /** REQ-11458: monto en la moneda del proveedor (cobro completo). */ original?: { amount: number; currency: string } | null }
   | { ok: false; code: "disabled" | "not_held" | "invalid" | "stripe_error" }
   | { ok: false; code: "needs_po"; reasons: NeedsPoReason[] };
 
@@ -98,12 +100,32 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   const centavos = input.captureCentavos ?? p.amountCentavos;
   if (!Number.isInteger(centavos) || centavos < MIN_CENTAVOS || centavos > p.amountCentavos) return { ok: false, code: "invalid" };
   try { await d.capture(p.paymentIntent, centavos, `capture_${p.id}`); } catch (e) { console.error(`[pagos] cobrar ${r.ref}:`, (e as Error).message); return { ok: false, code: "stripe_error" }; }
-  if (!(await d.markCaptured(p.id, { paidAt: d.now, amountCentavos: centavos }))) return { ok: true, result: "captured", centavos, duplicate: true };
-  await d.setRequestStatus(r.id, "paid");
+  // REQ-11536 (dishonest-code HIGH-002): el dinero ya se cobró; un fallo de D1 al anotarlo no puede convertirse en «no se
+  // cobró». Se reintenta y, si D1 sigue caída, se dice la verdad (cobrado), se sigue con el cliente y se avisa al PO.
+  const marcado = await conReintentos(() => d.markCaptured(p.id, { paidAt: d.now, amountCentavos: centavos }), d.sleep);
+  if (marcado === false) return { ok: true, result: "captured", centavos, duplicate: true };
+  const estado = marcado === FALLO ? FALLO : await conReintentos(() => d.setRequestStatus(r.id, "paid"), d.sleep);
+  const sinAnotar = marcado === FALLO || estado === FALLO;
+  if (sinAnotar) {
+    console.error(`[pagos] COBRADO SIN ANOTAR ${r.ref} (${p.paymentIntent})`);
+    const text = `Stripe cobró ${centavos / 100} MXN (${p.paymentIntent}) de la solicitud ${r.ref}, pero la base no lo pudo anotar tras 3 intentos. El cliente sí recibió su correo. Anota el pago (${p.id}) como pagado y la solicitud como «paid» en ${adminUrl}; no lo liberes ni lo vuelvas a cobrar.`;
+    const html = `<p>${text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`;
+    await d.sendTeam({ subject: `Cobro sin anotar en la base: ${r.ref}`, text, html }).catch((e) => console.error(`[pagos] aviso sin anotar ${r.ref}:`, (e as Error).message));
+  }
   // REQ-11346: needs_po cobrado por el PO con la reserva confirmada por el proveedor → el voucher, no el correo genérico.
   const voucher = poApproved && d.voucherCliente ? await d.voucherCliente(r.ref, centavos).catch((e) => { console.error(`[pagos] voucher ${r.ref}:`, (e as Error).message); return null; }) : null;
   if (!input.silenciarCliente) await d.sendCustomer({ to: r.email, ...(voucher ?? buildPaidCustomerEmail(info(centavos))) }).catch((e) => console.error(`[pagos] correo cobrada ${r.ref}:`, (e as Error).message)); // REQ-11336
   await d.sendTeam(buildPaidTeamEmail(info(centavos), adminUrl)).catch((e) => console.error(`[pagos] aviso cobrada ${r.ref}:`, (e as Error).message));
   const original = info(centavos).original; // REQ-11458: solo si el proveedor cobra en otra moneda
-  return { ok: true, result: "captured", centavos, ...(original && original.currency !== "MXN" ? { original } : {}) };
+  return { ok: true, result: "captured", centavos, ...(sinAnotar ? { sinAnotar: true as const } : {}), ...(original && original.currency !== "MXN" ? { original } : {}) };
+}
+
+const FALLO = Symbol("fallo");
+/** REQ-11536: 3 intentos (0, 0.3 y 0.9 s) para escrituras de D1 que pueden fallar de forma pasajera bajo carga. */
+async function conReintentos<T>(f: () => Promise<T>, sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))): Promise<T | typeof FALLO> {
+  for (const espera of [0, 300, 900]) {
+    if (espera) await sleep(espera);
+    try { return await f(); } catch (e) { console.warn("[pagos] reintento de D1:", (e as Error).message); }
+  }
+  return FALLO;
 }
