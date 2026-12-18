@@ -16,7 +16,7 @@ const OTROS = ["pt", "fr", "de", "it"] as const;
 const ESPANOL = /\b(cancelas|pagaste|Pagas|reservar es|Hablar con|Apártalo|Mi cuenta)\b/;
 
 describe("REQ-11427: textos fijos de la ficha y del sitio en los 6 idiomas", () => {
-  it("REQ-11427: la promesa de reembolso total sale en el idioma de la página y no en español", () => {
+  it("REQ-11527 REQ-11427: la promesa de reembolso total sale en el idioma de la página y no en español", () => {
     for (const l of OTROS) {
       for (const k of ["enPlazo", "ahora", "cancelada"] as const) {
         const t = reembolsoTotal(k, l);
@@ -28,7 +28,7 @@ describe("REQ-11427: textos fijos de la ficha y del sitio en los 6 idiomas", () 
     expect(reembolsoTotal("enPlazo", "xx")).toBe(reembolsoTotal("enPlazo", "es"));
   });
 
-  it("REQ-11427: el nombre del operador se cambia por palabras en el idioma del TEXTO (no «El anfitrión of the operator»)", () => {
+  it("REQ-11527 REQ-11427: el nombre del operador se cambia por palabras en el idioma del TEXTO (no «El anfitrión of the operator»)", () => {
     const es = "El anfitrión de Extime te espera afuera del hotel, frente a la entrada principal.";
     expect(idiomaDelTexto(es, "fr")).toBe("es");
     expect(withoutOperatorName(es, "Extime Travel", "fr")).toBe("El anfitrión del operador te espera afuera del hotel, frente a la entrada principal.");
@@ -37,7 +37,7 @@ describe("REQ-11427: textos fijos de la ficha y del sitio en los 6 idiomas", () 
     expect(withoutOperatorName("The host of Extime waits.", "Extime Travel", "en")).toBe("The host of the operator waits.");
   });
 
-  it("REQ-11427: la política de pago de un tour con costo (cobro en euros) en pt/fr/de/it", () => {
+  it("REQ-11527 REQ-11427: la política de pago de un tour con costo (cobro en euros) en pt/fr/de/it", () => {
     const p = { fullPrice: 75, payNow: 75, isPartiallyPaid: false, currency: "EUR" };
     for (const l of OTROS) {
       const v = paidPolicy(p, l);
@@ -49,7 +49,7 @@ describe("REQ-11427: textos fijos de la ficha y del sitio en los 6 idiomas", () 
     }
   });
 
-  it("REQ-11427: botón del asesor, guía de propina, pie y etiquetas legales con texto propio en cada idioma", () => {
+  it("REQ-11527 REQ-11427: botón del asesor, guía de propina, pie y etiquetas legales con texto propio en cada idioma", () => {
     for (const l of OTROS) {
       expect(bookingCopy(l).advisorCta).not.toBe(bookingCopy("en").advisorCta);
       expect(tipGuide("FR", l).title).not.toBe(tipGuide("FR", "en").title);
@@ -61,12 +61,12 @@ describe("REQ-11427: textos fijos de la ficha y del sitio en los 6 idiomas", () 
     }
   });
 
-  it("REQ-11427: el diccionario de pt/fr/de/it tiene todas las llaves del inglés (nada de «nav.signin» literal)", () => {
+  it("REQ-11527 REQ-11427: el diccionario de pt/fr/de/it tiene todas las llaves del inglés (nada de «nav.signin» literal)", () => {
     const llaves = Object.keys(translations.en);
     for (const l of OTROS) expect(llaves.filter((k) => !(k in translations[l]))).toEqual([]);
   });
 
-  it("REQ-11427: la nota §L de Kiwitaxi sale traducida con su leyenda §J; en español, sin leyenda", () => {
+  it("REQ-11527 REQ-11427: la nota §L de Kiwitaxi sale traducida con su leyenda §J; en español, sin leyenda", () => {
     const kiwi = { id: "k", url: "https://x", title: "t", by: "b", external: true as const };
     const fr = completeTripBlockView({ id: "a", provider: "extime", lang: "fr" }, [], kiwi)!;
     expect(fr.affiliate?.note).not.toBe(GUARANTEE_L.afiliado);
