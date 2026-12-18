@@ -139,4 +139,16 @@ describe("REQ-11410: el alta de la reserva guarda la confirmación del tutor con
     expect((saved[0].minorGuardian as { channel: string; at: string }).channel).toBe("reservar");
     expect((saved[0].minorGuardian as { at: string }).at).toBe(d.now.toISOString());
   });
+
+  it("REQ-11654: un folio repetido no tumba la compra: se guarda con otro y la retención lleva ese folio", async () => {
+    const refs = ["SOL-20261218-AAAA", "SOL-20261218-BBBB"];
+    let intentos = 0;
+    const { d } = deps({ newRef: () => refs.shift()!, saveRequest: async (row) => {
+      intentos++;
+      if (row.ref === "SOL-20261218-AAAA") throw new Error("Unique constraint failed on the fields: (`ref`)");
+    } });
+    const r = await startTangolPurchase(input, 150, d);
+    expect(r).toMatchObject({ ok: true, ref: "SOL-20261218-BBBB" });
+    expect(intentos).toBe(2);
+  });
 });
