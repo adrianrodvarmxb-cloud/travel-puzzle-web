@@ -40,11 +40,11 @@ describe("REQ-11427: interruptor del cron de traducciones sin variable nueva (va
     expect(flaggedSmokePages(flagged, { LOCALE_URLS_ENABLED: "false" }, {})).toEqual([]);
   });
 
-  // Decisión del PO (17-12-2026, tarjeta «Publicar todo y traducir viajes»): viajes encendidos; Tangol espera la 0049.
-  it("REQ-11427: wrangler.jsonc enciende viajes, deja Tangol apagado y conserva las URL por idioma", () => {
+  // Decisión del PO (17-12-2026, tarjeta «Publicar todo y traducir viajes»): viajes y, ya con la 0049 aplicada, Tangol.
+  it("REQ-11427: wrangler.jsonc enciende viajes y Tangol y conserva las URL por idioma", () => {
     const v = valorEnWrangler();
     expect(v).toBeDefined();
-    expect(traduccionesModo({ LOCALE_URLS_ENABLED: v })).toEqual({ viajes: true, tours: false });
+    expect(traduccionesModo({ LOCALE_URLS_ENABLED: v })).toEqual({ viajes: true, tours: true });
     expect(localeUrlsEnabled({ LOCALE_URLS_ENABLED: v })).toBe(true);
   });
 });
