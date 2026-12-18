@@ -49,7 +49,7 @@ export interface FichaKeyFacts {
   /** Decisión 12: escala 1–5. */
   difficulty: 1 | 2 | 3 | 4 | 5 | null;
   /** Edades de niño e infante tal como las da el proveedor. */
-  ages: { childFrom: number; childTo: number } | null;
+  ages: { childFrom: number; childTo: number; /** REQ-10646: edades de bebé del proveedor (Tangol InfFrom–InfTo). */ infantFrom?: number; infantTo?: number } | null;
   /** REQ-10898: mínimo de personas para que el servicio se confirme (dato del proveedor); null = no lo dice. */
   minPax?: number | null;
 }

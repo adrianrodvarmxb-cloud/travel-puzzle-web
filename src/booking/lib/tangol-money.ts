@@ -10,6 +10,8 @@
  */
 import { finalMXN, type FxRates } from "@/trips/lib/money";
 import { formatAmount } from "@/ficha/lib/local-price";
+import { providerPriceText } from "@/ficha/lib/readers/common";
+import type { FichaLang, FichaPrice } from "@/ficha/lib/model";
 import { calendarView, dayPrice, type CalendarViewModel } from "@/tours/lib/calendar-view";
 import type { ProviderCalendar } from "@/tours/lib/provider-availability";
 import type { QuoteLine, QuoteLineKind } from "./tangol-steps";
@@ -32,6 +34,17 @@ export function tangolPriceText(amount: number | null, currency: string | null, 
   if (amount === null || !(amount > 0)) return null;
   const mxn = pesosFinales(amount, currency, fx);
   return mxn === null ? dayPrice(amount, currency) : formatAmount(mxn, "MXN", lang);
+}
+
+/**
+ * Encabezado de /reservar («MXN $3,531 por persona»): el precio de la ficha en pesos finales, la misma cifra que la ficha
+ * y que Stripe retiene. Sin tipo de cambio, gratis o sin precio, queda el texto que ya traía. Puro.
+ */
+// REQ-11324
+export function summaryPriceText(price: FichaPrice | null, fallback: string | null, fx: FxRates | null, lang: FichaLang): string | null {
+  if (!price || !(price.amount > 0) || price.currency === "MXN") return fallback;
+  const mxn = pesosFinales(price.amount, price.currency, fx);
+  return mxn === null ? fallback : providerPriceText({ ...price, amount: mxn, currency: "MXN" }, lang);
 }
 
 const NOTE_FINAL: Record<string, string> = {
