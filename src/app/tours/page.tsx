@@ -25,6 +25,7 @@ import { JsonLd } from '@/components/destinations/JsonLd';
 import { catalogCrumbs, crumbsBreadcrumb, toursItemList } from '@/seo/lib/listing-ld';
 import { hubCopy } from '@/destinations/lib/hub-copy';
 import { canonicalHrefs } from '@/seo/lib/itemlist';
+import { withFinalTripPath } from '@/tours/lib/card-sources';
 import { getDestinations, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import { transformDBToursToUITours } from '@/lib/db/tour-transformer';
 import type { TourWithRelations } from '@/lib/db/repositories/tour-repository';
@@ -93,7 +94,7 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
   };
 
   // Fetch initial data in parallel
-  const [toursData, countriesData, metadata, ownTrips, fx] = await Promise.all([
+  const [toursData, countriesData, metadata, rawTrips, fx] = await Promise.all([
     // Fetch tours with filters from URL params (or defaults)
     fetchTours(filters, pagination),
     // Fetch countries for filters
@@ -107,6 +108,9 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
     // REQ-1254: tipo de cambio del día para el rango de precio (si falla, el rango solo dice EUR).
     loadFx().catch(() => null),
   ]);
+  // REQ-582: URL canónica final de cada tarjeta (ItemList y enlaces). REQ-11524: los viajes enlazan su ficha final, sin el 301 de /viajes.
+  const resolve = primeraPiezaOn() ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined;
+  const ownTrips = rawTrips.map(withFinalTripPath(resolve));
   // REQ-3489: con reintento si D1 está saturada; si sigue fallando, las tarjetas salen sin código de país.
   const countryCodeById = await countryCodesFor(ownTrips.length > 0, () => getPrisma().country.findMany({ select: { id: true, code: true } }));
 
@@ -128,7 +132,6 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
     : null;
 
   // REQ-582: ItemList de lo que lista la página (tours de esta página y viajes), con la URL canónica final.
-  const resolve = primeraPiezaOn() ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined;
   const pageTours = transformDBToursToUITours(((toursData as { data?: unknown[] } | null)?.data ?? []) as TourWithRelations[], language);
   const list = toursItemList({ siteUrl: siteUrl(), name: catalogName(language), tours: pageTours, trips: ownTrips, resolve });
 
