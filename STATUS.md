@@ -2516,3 +2516,9 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11480 | Método Consulta Legal por contrato, punto por punto, con «0 puntos abiertos» | NUEVO (PO, 17-12-2026) | `/mnt/project-files/legal/consulta-legal/revision-17dic/` | — (DEFINICIÓN) | PENDIENTE |
 | REQ-10642 | Voucher de la reserva por enlace (sin sesión), «Antes de ir» y «¿No encuentras a tu guía?» con Mila | PO, tarjeta 17-12-2026 | `src/booking/lib/voucher-reserva.ts`, `src/booking/lib/reserva-extras.ts`, `src/app/reserva/[token]/voucher/route.ts`, `src/app/reserva/[token]/BookingPageView.tsx` | `src/booking/lib/reserva-extras.test.ts` | CUMPLIDO (OK visual del PO 17-12-2026, PR #1347, humo en producción verde) |
 | REQ-10604 | /reserva/{token} en los 6 idiomas (hallazgo de la revisión de REQ-300) | Decisión 26 del PO | `src/booking/lib/reserva-copy.ts`, `src/booking/reserva-lang.ts`, `src/app/reserva/[token]/page.tsx`, `CancelBooking.tsx`, `TripLinkCard.tsx`, `email-ui.tsx` | `src/booking/lib/reserva-copy.test.ts`, `reserva-extras.test.ts` | Hallazgo publicado (PR #1347); modificar y pago siguen en español |
+
+## Extime por API (TourCMS): PR 2, ola 1 (18-12-2026, Cuarzo; Adri 18-12 13:01 UTC: «todo se hace ya»)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11174 | Ola 1 del PR 2 de Extime: las 179 fichas `ext-<ref>` mapeadas a su ID TCMS, tarifas de Show Tour y validación/total de la compra (lógica pura, bandera `EXTIME_TOURCMS_ENABLED` en "false") | NUEVO (PO, 10-12-2026) | `src/tourcms/lib/catalogo.ts`, `src/tourcms/data/extime-tcms.json`, `src/tourcms/lib/compra.ts`, `src/tourcms/lib/fixtures.ts` | `tourcms/lib/catalogo.test.ts`, `tourcms/lib/compra.test.ts` | EN CURSO (falta ola 2: apartar → Stripe → confirmar → pases, cancelación, caja de compra, tabla y humo con la bandera encendida en preview) |
