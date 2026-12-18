@@ -15,13 +15,13 @@ import { cardPrice } from "@/tours/lib/experience-card";
 const rates = { USD: 18, EUR: 20, date: "17/12/2026" };
 
 describe("REQ-11458: «Desde» sin «aprox.» y el 3 % donde cobra Stripe", () => {
-  it("REQ-11458: FREETOUR €16 conserva «aprox. MXN $320» (D4), sin 3 %; nota de comisiones del banco", () => {
+  it("REQ-11458 REQ-11571: FREETOUR €16 dice «MXN $320» y «Equivale a €16 EUR», sin 3 % ni «aprox.»; nota de comisiones del banco", () => {
     const l = tourPriceLabel(16, "EUR", rates, "es", { providerId: "freetour" })!;
-    expect(l.main).toBe("EUR €16");
-    expect(l.approx).toBe("aprox. MXN $320");
+    expect(l.main).toBe("MXN $320");
+    expect(l.approx).toBe("Equivale a €16 EUR");
     expect(l.note).toContain("tu banco puede aplicar comisiones");
     const card = cardPrice({ free: false, label: l }, "es")!;
-    expect(card.text).toBe("Desde aprox. MXN $320 · EUR €16"); // formato de FREETOUR (REQ-170/REQ-525, D4), sin cambio
+    expect(card.text).toBe("Desde MXN $320"); // REQ-11571: como los demás proveedores
   });
   it("REQ-11458: Mila dice los pesos de FREETOUR como aproximados (D4) y con la comisión del banco", () => {
     const s = precioAgente(16, "EUR", rates, "es", { providerId: "freetour" })!;
@@ -32,8 +32,8 @@ describe("REQ-11458: «Desde» sin «aprox.» y el 3 % donde cobra Stripe", () =
     expect(tourPriceLabel(16, "EUR", rates, "es", { providerId: "extime" })!.main).toBe("MXN $330");
     expect(optionPrice(16, "EUR", rates, "es")).toBe("EUR €16 (MXN $330)");
   });
-  it("REQ-11458: solo FREETOUR conserva «aprox.»: el mismo €16 de un proveedor que cobra Stripe no lo lleva", () => {
-    expect(tourPriceLabel(16, "EUR", rates, "es", { providerId: "freetour" })!.approx).toMatch(/^aprox\. /);
+  it("REQ-11458 REQ-11571: ningún proveedor lleva «aprox.», tampoco FREETOUR", () => {
+    expect(JSON.stringify(tourPriceLabel(16, "EUR", rates, "es", { providerId: "freetour" })!.approx)).not.toMatch(/aprox/);
     for (const p of ["extime", "tangol", "bigbus", "exotic"]) expect(JSON.stringify(tourPriceLabel(16, "EUR", rates, "es", { providerId: p }))).not.toMatch(/aprox/);
   });
   it("REQ-11458: el filtro de precio dice los pesos con el 3 % y sin «aprox.»", () => {
