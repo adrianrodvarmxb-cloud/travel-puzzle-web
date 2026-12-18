@@ -73,3 +73,13 @@ describe("REQ-10876: tope del 80 % conectado al cierre («menos del 80 % de los 
     expect(r.aviso).not.toBeNull();
   });
 });
+
+describe("REQ-11514: corrida parcial (falló la lista de algún destino): el cierre no retira nada", () => {
+  it("REQ-11514: con la corrida parcial no hay faltantes ni ocultos, aunque pase el tope del 80 %", () => {
+    const tours = [...Array.from({ length: 9 }, (_, i) => fila(i + 1)), fila(10, { lastSeenAt: antes, missingRuns: 1, syncStatus: "missing" })];
+    const r = planCierreTangol({ tours, runStartedAt: inicio, parcial: true });
+    expect(r.updates).toEqual([]);
+    expect(r.resumen).toMatch(/parcial/i);
+  });
+});
+

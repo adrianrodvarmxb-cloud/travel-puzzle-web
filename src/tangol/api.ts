@@ -117,7 +117,9 @@ export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, time
     // La lista por destino nunca trae `TourDetails` aunque se pida (INC-017); este es el único camino.
     async getTourDetailsList(p: { tourIds: number[]; languageCode: string; currency: string }): Promise<unknown[]> {
       const body = await read("getTourDetailsList", { ...p });
-      return Array.isArray(body) ? body : [];
+      // REQ-11516: una respuesta que no es arreglo es una falla, no «sin detalle»; si no, el sync borraría la ficha guardada.
+      if (!Array.isArray(body)) throw new TangolError("getTourDetailsList: la pasarela no devolvió un arreglo", 502);
+      return body;
     },
     // REQ-1542
     async getTourRates(p: { tourId: number; languageCode: string; currency: string }) {
