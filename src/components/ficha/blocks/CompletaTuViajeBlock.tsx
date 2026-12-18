@@ -24,7 +24,7 @@ export function CompletaTuViajeBlock({ view }: { view: CompleteTripBlockView | n
                             <span className="block text-sm text-white/70">{view.affiliate.by}</span>
                         </a>
                         <p data-nota-afiliado lang={view.affiliate.noteLang} className="mt-2 text-xs text-white/60">{view.affiliate.note}</p>
-                        {/* REQ-11427: nota §L traducida → leyenda §J con enlace al español. */}
+                        {/* REQ-11427 REQ-11527: nota §L traducida → leyenda §J con enlace al español. */}
                         {view.affiliate.aviso && <AvisoTraduccion lang={view.affiliate.aviso.lang} aviso={view.affiliate.aviso.text} enlaceEspanol={view.affiliate.aviso.enlace} hrefEspanol={view.affiliate.aviso.href} lugar="inicio" />}
                     </li>
                 )}

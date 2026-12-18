@@ -53,7 +53,7 @@ const EN: typeof ES = {
   tips: ["Pay in cash at the end of the experience.", "Bring small bills or change."],
 };
 
-// REQ-11427: pt/fr/de/it con texto propio (antes caían al inglés). Mismos montos orientativos.
+// REQ-11427 REQ-11527: pt/fr/de/it con texto propio (antes caían al inglés). Mismos montos orientativos.
 const OTROS: Record<string, typeof ES> = {
   pt: {
     title: "Como funciona um free tour?",

@@ -254,7 +254,7 @@ export const de = {
   "pagination.pageOf": "Seite {current} von {total}",
   "tours.searchCta": "Suchen",
   "tours.tipNote": "Gib dem Guide am Ende des Erlebnisses das Trinkgeld, das du für fair hältst.",
-  // REQ-11427: llaves que solo tenían es/en (p. ej. «nav.signin» salía literal en /fr/).
+  // REQ-11427 REQ-11527: llaves que solo tenían es/en (p. ej. «nav.signin» salía literal en /fr/).
   "nav.account": "Mein Konto",
   "nav.signin": "Anmelden",
   "tours.conditions": "Bedingungen",
