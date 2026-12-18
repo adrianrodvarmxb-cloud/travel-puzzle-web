@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import { DEFER_PAINT_CLASS } from '@/tours/lib/defer-paint';
 import Link from '@/components/i18n/LocalizedLink';
 import type { ExperienceCardModel } from '@/tours/lib/experience-card';
@@ -85,9 +86,9 @@ export function ExperienceCard({ card, look = 'standard', featured = false, prio
                 {card.description && <p data-testid="card-description" className="line-clamp-2 text-sm leading-relaxed text-[#A9B6D6]">{card.description}</p>}
                 <div className="mt-auto pt-2">
                     {card.price && (
-                        <p data-testid="card-price" className={`text-sm font-semibold ${card.price.free ? 'text-free' : 'text-white'}`}>{card.price.text}</p>
+                        <p data-testid="card-price" className={`text-sm font-semibold ${card.price.free ? 'text-free' : 'text-white'}`}><MontoVisitante text={card.price.text} /></p>
                     )}
-                    {card.price?.sub && <p data-testid="card-price-sub" className="text-xs text-[#A9B6D6]">{card.price.sub}</p>}
+                    {card.price?.sub && <p data-testid="card-price-sub" className="text-xs text-[#A9B6D6]"><LineaVisitante text={card.price.sub} main={card.price.text} /></p>}
                     {/* REQ-11140: solo si el proveedor trae el plazo (nunca se inventa). */}
                     {card.freeCancel && <p data-testid="card-free-cancel" className="mt-1 text-xs font-semibold text-free">✓ {card.freeCancel}</p>}
                     <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/10 pt-2.5 text-sm">

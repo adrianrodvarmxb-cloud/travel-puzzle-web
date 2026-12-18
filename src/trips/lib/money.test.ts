@@ -29,8 +29,8 @@ describe("money", () => {
 describe("REQ-112 precio de opciones en moneda original", () => {
   const fx = { USD: 18.2, EUR: 20, date: "2026-11-05" };
   it("REQ-112: USD primero y pesos aproximados al lado", () => {
-    expect(optionPrice(3684, "USD", fx, "es")).toBe("USD $3,684 (aprox. MXN $67,049)");
-    expect(optionPrice(3684, "USD", fx, "en")).toBe("USD $3,684 (approx. MXN $67,049)");
+    expect(optionPrice(3684, "USD", fx, "es")).toBe("USD $3,684 (MXN $69,061)" /* REQ-11458: con el 3 % y sin «aprox.» */);
+    expect(optionPrice(3684, "USD", fx, "en")).toBe("USD $3,684 (MXN $69,061)");
   });
   it("REQ-112: sin tipo de cambio solo la moneda original; en pesos, solo pesos", () => {
     expect(optionPrice(3684, "USD", null, "es")).toBe("USD $3,684");

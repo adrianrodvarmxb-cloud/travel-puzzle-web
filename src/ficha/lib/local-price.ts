@@ -77,6 +77,12 @@ const COPY: Record<FichaLang, Copy> = {
   it: { approx: "circa", charged: "addebitato in", free: "Free tour" /* REQ-11250 */, per: { person: "a persona", group: "a gruppo", total: "in totale" }, fxNote: (ch, sh) => `Addebitato in ${ch}. L'importo in ${sh} può variare in base al cambio.`, final: "Prezzo finale in pesos messicani", cobroPesos: "Addebitato in pesos messicani", masCambio: (pct) => `+ ${pct} % di cambio` },
 };
 
+/** REQ-11458: «+ 3 % de tipo de cambio» en el idioma (lo usan también las tarjetas y el carrito). */
+// REQ-11458
+export function masCambioTexto(lang: FichaLang | string, pct = FX_CUSHION_PCT_DEFAULT): string {
+  return (COPY[lang as FichaLang] ?? COPY.en).masCambio(pct);
+}
+
 /** REQ-11458: «USD $98» → «$98 USD» (el orden de «Equivale a $98 USD»). */
 const amountFirst = (formatted: string): string => {
   const m = /^([A-Z]{3})\s+(.+)$/.exec(formatted.trim());
