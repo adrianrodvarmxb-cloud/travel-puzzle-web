@@ -60,3 +60,15 @@ export function salidaYFin(r: { fecha: string; hora?: string | null; fechaFin?: 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(r.fecha.trim())) return null;
   return { salida: new Date(`${r.fecha.trim()}T00:00:00Z`), fin: new Date(`${(r.fechaFin ?? r.fecha).trim()}T23:59:00Z`) };
 }
+
+const TEL = /\+?\d[\d\s().-]{7,}\d/g;
+const sinTelefonos = (t: string, oculto: string) => t.replace(TEL, (m) => (m.replace(/\D/g, "").length >= 8 ? oculto : m));
+// REQ-10864 (G3): el correo de Mila al proveedor sin WhatsApp: folio, nombre del viajero y su mensaje, sin teléfonos. La firma,
+// la presentación y la copia a Adri y Claudia las pone enviarComoMila (INC-039).
+export function correoPuente(p: { folio: string; nombre: string; texto: string; lang: string }): { subject: string; text: string } {
+  const en = p.lang === "en";
+  const t = sinTelefonos(p.texto.trim(), en ? "[phone hidden]" : "[teléfono oculto]");
+  return en
+    ? { subject: `Travel Puzzle · Message from your traveler, booking ${p.folio}`, text: `Hello,\n\nYour traveler ${p.nombre || "(no name)"} (booking ${p.folio}) sent you this message through Travel Puzzle:\n\n${t}\n\nPlease reply to this email and I will pass your answer on to the traveler by WhatsApp.` }
+    : { subject: `Travel Puzzle · Mensaje de su viajero, reserva ${p.folio}`, text: `Hola:\n\nSu viajero ${p.nombre || "(sin nombre)"} (reserva ${p.folio}) le manda este mensaje por Travel Puzzle:\n\n${t}\n\nPor favor responda a este correo y le paso su respuesta al viajero por WhatsApp.` };
+}
