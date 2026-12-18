@@ -55,7 +55,8 @@ describe("REQ-11008 lote 00: banderas encendidas", () => {
   // REQ-677
   it("REQ-677: LOCALE_URLS_ENABLED en \"true\" y el humo recorre /en/, /en/tours, /en/destinos y una ficha en inglés", () => {
     // REQ-11427: la lista «true,traducir-viajes[,traducir-tours]» (cron de traducciones) mantiene las URL por idioma.
-    expect(vars.LOCALE_URLS_ENABLED).toMatch(/^true(,traducir-(viajes|tours))*$/);
+    // REQ-11519: y la palabra «descripciones-propias» (cron de descripción propia por ficha).
+    expect(vars.LOCALE_URLS_ENABLED).toMatch(/^true(,(traducir-viajes|traducir-tours|descripciones-propias))*$/);
     expect(localeUrlsEnabled(vars)).toBe(true);
     const pages = flaggedSmokePages(smoke.flagged, vars, {});
     expect(pages).toEqual(expect.arrayContaining(["/en/", "/en/tours", "/en/destinos", "/en/destinos/mx/ciudad-de-mexico"]));
