@@ -2,6 +2,8 @@
  * Ola 3: compra directa de Big Bus por OCTO. Orquesta apartar → cobrar con Stripe → confirmar → boleto.
  * Todas las dependencias entran por parámetro (deps.ts arma las reales). Sin bandera, nada corre.
  */
+import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
+import { personasEn } from "@/tangol/lib/voucher"; // REQ-11538
 import type { OctoApi } from "./api";
 import type { CatalogPlan } from "./lib/catalog";
 import { deliverables, type Delivery } from "./lib/booking-flow";
@@ -59,6 +61,8 @@ export function paxLabel(r: Pick<RequestInfo, "adults" | "children" | "infants">
 
 /** REQ-11368: solo es/en hacia el cliente y hacia OCTO; el resto, español. */
 const langOf = (r: Pick<RequestInfo, "language">): "es" | "en" => (r.language === "en" ? "en" : "es");
+/** REQ-11538: hacia el cliente, el idioma de la compra en los 6 idiomas (OCTO sigue con `langOf`). */
+const idiomaCliente = (r: Pick<RequestInfo, "language">) => idiomaCompra(r.language);
 
 export interface PurchaseDeps {
   /** REQ-11438: candado de publicación (por omisión, el registro real de altas: Big Bus sin convenio firmado → no cobra). */
@@ -228,12 +232,12 @@ export async function onPurchasePaid(requestId: string, d: PurchaseDeps): Promis
     if (confirmed.status !== "CONFIRMED" || delivery.items.length === 0) throw new Error(`estado ${confirmed.status}, ${delivery.items.length} códigos`);
     await d.updateBooking(b.id, { status: "CONFIRMED", supplierReference: confirmed.supplierReference, delivery });
     await d.setRequestStatus(requestId, "confirmed");
-    const pax = [req.optionName, paxLabel(req, lang)].filter(Boolean).join(" · ");
+    const pax = [req.optionName, personasEn(idiomaCliente(req), req.adults, req.children, req.infants)].filter(Boolean).join(" · "); // REQ-11538
     // REQ-11358: «Agregar a mi calendario» (día completo: el boleto vale todo el día) y el .ics adjunto.
     const cal = calendarioDeViaje({ ref: req.ref, titulo: req.tripTitle, fecha: req.date, hora: null, duracionMin: null, zona: null, lugar: null,
       descripcion: `Travel Puzzle · ${req.ref}${confirmed.supplierReference ? ` · Ref. ${confirmed.supplierReference}` : ""}`, organizador: d.organizerEmail ?? "reservas@travelpuzzle.com.mx",
       email: req.email, nombre: `${req.firstName} ${req.lastName}`.trim(), now: d.now.getTime() });
-    const ticket = { ref: req.ref, title: req.tripTitle, date: req.date, pax, firstName: req.firstName, logoUrl: d.logoUrl, lang, calendario: cal.enlaces, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}), operador: d.operador ?? null /* REQ-10794 */ };
+    const ticket = { ref: req.ref, title: req.tripTitle, date: req.date, pax, firstName: req.firstName, logoUrl: d.logoUrl, lang: idiomaCliente(req) /* REQ-11538 */, calendario: cal.enlaces, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}), operador: d.operador ?? null /* REQ-10794 */ };
     await d
       .sendCustomer({ to: req.email, ...buildTicketEmail(ticket, delivery), ...(cal.adjunto ? { attachments: [cal.adjunto] } : {}) })
       .catch((e) => log(`correo del boleto ${req.ref}`, e));
@@ -255,7 +259,7 @@ export async function onPurchasePaid(requestId: string, d: PurchaseDeps): Promis
 /** REQ-11367: el cliente ya pagó y Big Bus no confirmó: sabe que estamos confirmando (el webhook omite «Recibimos tu pago»). */
 // REQ-11367
 async function tellConfirming(d: PurchaseDeps, req: RequestInfo) {
-  const m = buildConfirmingCustomerEmail({ ref: req.ref, title: req.tripTitle, firstName: req.firstName, logoUrl: d.logoUrl, lang: langOf(req), ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) });
+  const m = buildConfirmingCustomerEmail({ ref: req.ref, title: req.tripTitle, firstName: req.firstName, logoUrl: d.logoUrl, lang: idiomaCliente(req) /* REQ-11538 */, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) });
   await d.sendCustomer({ to: req.email, ...m }).catch((e) => log(`correo «estamos confirmando» ${req.ref}`, e));
 }
 
@@ -310,7 +314,7 @@ export async function cancelPurchase(p: { ref: string; email: string }, d: Purch
   if (d.registrarDevolucion) {
     await d.registrarDevolucion(req.id, `Cancelada por el cliente en Big Bus (OCTO ${b.uuid}); reembolso según lo que devuelva el operador.`).catch((e) => log(`devolución pedida ${req.ref}`, e));
   }
-  await d.sendCustomer({ to: req.email, ...buildCancelCustomerEmail({ ref: req.ref, title: req.tripTitle, firstName: req.firstName, logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) /* REQ-11178 */ }) }).catch((e) => log(`correo de cancelación ${req.ref}`, e));
+  await d.sendCustomer({ to: req.email, ...buildCancelCustomerEmail({ ref: req.ref, title: req.tripTitle, firstName: req.firstName, logoUrl: d.logoUrl, lang: idiomaCliente(req) /* REQ-11538 */, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) /* REQ-11178 */ }) }).catch((e) => log(`correo de cancelación ${req.ref}`, e));
   await alertTeam(d, req.ref, "Cancelación de compra directa: procesar el reembolso", b);
   return "cancelled";
 }

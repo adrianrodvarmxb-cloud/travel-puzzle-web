@@ -47,11 +47,16 @@ export function elegirAlternativas(cands: readonly CandidatoAlternativa[], o: { 
 const T = {
   es: { title: "Otras opciones en la misma ciudad", calendar: "Ver otras fechas de este mismo tour", sinCobro: "No se te cobró nada." },
   en: { title: "Other options in the same city", calendar: "See other dates for this same tour", sinCobro: "You were not charged anything." },
+  // REQ-11539
+  pt: { title: "Outras opções na mesma cidade", calendar: "Ver outras datas deste mesmo tour", sinCobro: "Você não foi cobrado." },
+  fr: { title: "Autres options dans la même ville", calendar: "Voir d'autres dates pour cette même visite", sinCobro: "Rien ne vous a été facturé." },
+  de: { title: "Weitere Optionen in derselben Stadt", calendar: "Andere Termine für dieselbe Tour ansehen", sinCobro: "Ihnen wurde nichts berechnet." },
+  it: { title: "Altre opzioni nella stessa città", calendar: "Vedi altre date per questo stesso tour", sinCobro: "Non ti è stato addebitato nulla." },
 } as const;
 
 /** Bloque HTML y líneas de texto para un correo; vacío si no hay nada que ofrecer. */
 // REQ-11360
-export function bloqueAlternativas(a: AlternativasCorreo | null | undefined, lang: "es" | "en" = "es"): { html: string; text: string[] } {
+export function bloqueAlternativas(a: AlternativasCorreo | null | undefined, lang: "es" | "en" | "pt" | "fr" | "de" | "it" = "es"): { html: string; text: string[] } {
   const alts = (a?.alternativas ?? []).filter((x) => /^https?:\/\//.test(x.url)).slice(0, 3);
   const cal = a?.calendarioUrl && /^https?:\/\//.test(a.calendarioUrl) ? a.calendarioUrl : null;
   if (!alts.length && !cal) return { html: "", text: [] };
@@ -66,4 +71,4 @@ ${cal ? `<p style="margin:0 0 10px">${link(cal, t.calendar)}</p>` : ""}${alts.le
 
 /** La frase «no se te cobró» en el idioma. */
 // REQ-11360
-export const sinCobro = (lang: "es" | "en" = "es") => T[lang].sinCobro;
+export const sinCobro = (lang: "es" | "en" | "pt" | "fr" | "de" | "it" = "es") => T[lang].sinCobro;

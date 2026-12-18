@@ -1,3 +1,5 @@
+import type { DetalleLang } from "./lib/detalle"; // REQ-11539
+import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 /**
  * REQ-11356…11362 (frente #1206): dependencias reales del acompañamiento tras la compra con API: D1 (Prisma y la tabla
  * OctoBooking), la ficha única (punto de encuentro, duración, qué llevar), la pasarela de Tangol (solo
@@ -67,7 +69,7 @@ async function reservasDe(requestIds: string[]): Promise<Map<string, Reserva>> {
 
 /** La ficha del tour o del viaje de la solicitud (Tour por id; si no, Trip por id). */
 // REQ-11357
-export async function fichaDeSolicitud(tripId: string, lang: "es" | "en"): Promise<FichaModel | null> {
+export async function fichaDeSolicitud(tripId: string, lang: DetalleLang /* REQ-11539 */): Promise<FichaModel | null> {
   const prisma = getPrisma();
   const tour = await prisma.tour.findUnique({ where: { id: tripId }, select: { slug: true } }).catch(() => null);
   if (tour?.slug) {
@@ -82,7 +84,7 @@ export async function fichaDeSolicitud(tripId: string, lang: "es" | "en"): Promi
 
 /** Detalle y zona del destino para una solicitud (voucher, recordatorio). Nunca lanza. */
 // REQ-11357
-export async function contextoDeSolicitud(tripId: string, optionId: string | null, lang: "es" | "en"): Promise<ContextoViaje & { detalle: DetalleTour | null }> {
+export async function contextoDeSolicitud(tripId: string, optionId: string | null, lang: DetalleLang /* REQ-11539 */): Promise<ContextoViaje & { detalle: DetalleTour | null }> {
   try {
     const f = await fichaDeSolicitud(tripId, lang);
     if (!f) return { detalle: null, zona: null };
@@ -177,7 +179,7 @@ export function tripEmailDepsFromEnv(e: Env = process.env as Env): TripEmailDeps
         };
       });
     },
-    contexto: (v) => contextoDeSolicitud(v.tripId, optionOf.get(v.ref) ?? null, v.language === "en" ? "en" : "es"),
+    contexto: (v) => contextoDeSolicitud(v.tripId, optionOf.get(v.ref) ?? null, idiomaCompra(v.language) /* REQ-11539 */),
     sentKinds: m.sentKinds,
     markSent: m.markSent,
     send: mailer(e),
