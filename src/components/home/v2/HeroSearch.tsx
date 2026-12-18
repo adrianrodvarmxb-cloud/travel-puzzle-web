@@ -7,11 +7,11 @@ import { useLanguage } from '@/lib/language-context';
 import { useLocalizedHref } from '@/components/i18n/useLocalizedHref';
 import { homeCopy } from '@/home/lib/copy';
 import { nameIn, type DestinationCard } from '@/home/lib/destinations';
-import type { HeroSlide } from '@/home/lib/hero';
+import { heroFocusStyle, type HeroSlide } from '@/home/lib/hero';
 import { heroSlidesToMount, imgLoading, transformedSrc, transformedSrcSet } from '@/perf/lib/image';
 
 /** Respaldo si ninguna ciudad del carrusel tiene tours: una foto sin enlace. */
-const FALLBACK: HeroSlide = { image: '/home/hero/venecia.webp', focus: '66% 50%', href: '/tours', tours: 0, names: {} };
+const FALLBACK: HeroSlide = { image: '/home/hero/venecia.webp', focus: '66% 50%', focusMobile: '64% 50%', href: '/tours', tours: 0, names: {} };
 
 /** Hero: titular fijo, buscador, accesos a ciudades y la ciudad de la foto con sus tours reales. */
 /** Línea amarilla sobre el titular: el logo ya trae el lema (decisión del PO, 3 nov 2026). */
@@ -43,26 +43,31 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
   };
 
   return (
-    <section className="relative flex min-h-[640px] items-end overflow-hidden md:min-h-[720px]">
+    <section className="relative flex bg-[#0A1330] min-h-[640px] items-end overflow-hidden md:min-h-[720px]">
       {/* REQ-1564: solo se monta la foto visible y la que se pide; cambia cuando la nueva ya cargó (sin hueco). */}
       {heroSlidesToMount(list.length, n, want).map((k) => {
         const s = list[k];
         return (
-          // eslint-disable-next-line @next/next/no-img-element
+          // Foto vertical solo en celular cuando la ciudad tiene una (PO, 17-12-2026: Santorini).
+          <picture key={s.image}>
+            {s.imageMobile && <source media="(max-width: 767px)" srcSet={transformedSrcSet(s.imageMobile, [480, 828, 1200])} sizes="100vw" />}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            key={s.image}
             src={transformedSrc(s.image, 1600)}
             srcSet={transformedSrcSet(s.image, [480, 828, 1200, 1600])} // REQ-1563
             sizes="100vw"
             alt={nameIn(s.names, language) || 'Travel Puzzle'}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${k === n ? 'opacity-100' : 'opacity-0'}`}
-            style={{ objectPosition: s.focus }}
+            className={`absolute inset-x-0 top-0 h-[55%] w-full object-cover [object-position:var(--hero-focus-m)] md:inset-0 md:h-full transition-opacity duration-1000 md:[object-position:var(--hero-focus)] ${k === n ? 'opacity-100' : 'opacity-0'}`}
+            style={heroFocusStyle(s.focus, s.focusMobile ?? s.focus) as React.CSSProperties}
             {...imgLoading(k === 0)}
             onLoad={k !== n && k === want ? () => setI(want) : undefined}
           />
+          </picture>
         );
       })}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.25)_0%,rgba(10,19,48,0.6)_55%,#0A1330_100%)]" />
+      {/* En celular la foto ocupa la franja de arriba (55 %), con menos zoom y su motivo a la vista; el texto y la tarjeta van sobre azul (PO, 17-12-2026). */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.15)_0%,rgba(10,19,48,0.25)_30%,rgba(10,19,48,0.75)_50%,#0A1330_55%,#0A1330_100%)] md:hidden" />
+      <div className="absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(10,19,48,0.25)_0%,rgba(10,19,48,0.6)_55%,#0A1330_100%)] md:block" />
 
       <div className="relative mx-auto grid w-full max-w-[1280px] grid-cols-1 items-end gap-8 px-4 pb-14 pt-32 md:px-8 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-8">

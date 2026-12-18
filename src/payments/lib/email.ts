@@ -24,6 +24,8 @@ export interface PayMailInput {
   operador?: string | null;
   /** REQ-11178 REQ-11389: WhatsApp del sitio (WHATSAPP_NUMBER) para el botón de Mila en los correos AL CLIENTE; sin él, no sale. */
   whatsapp?: string | null;
+  /** REQ-11475: idioma del cliente (TripRequest.language). Hoy solo lo usa el correo de la retención; sin él, español. */
+  idioma?: string | null;
 }
 
 // REQ-11331: las notas de impuestos de la ficha van también en la confirmación al cliente.
@@ -85,7 +87,13 @@ function shell(subject: string, preheader: string, logoUrl: string, body: string
   return renderShell({ lang: "es", subject, preheader, logoUrl, labels: LABELS, body });
 }
 
-/** `conOperador` (REQ-10794): la fila del operador en el resumen, para los comprobantes que no llevan constancia. */
+function tabla(rows: [string, string][]) {
+  const { N9, LINE, SOFT } = UI;
+  return `<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${rows
+    .map(([k, v]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:110px">${esc(k)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(v)}</td></tr>`)
+    .join("")}</table>`;
+}
+
 /** REQ-11458: pesos cobrados y, si el proveedor cobra en otra moneda, su equivalente («Equivale a $45 USD»). */
 export function montoConMoneda(i: Pick<PayMailInput, "centavos" | "original">, lang = "es"): string {
   const o = i.original;
@@ -93,13 +101,10 @@ export function montoConMoneda(i: Pick<PayMailInput, "centavos" | "original">, l
   return `${formatMXN(i.centavos)} (${providerCurrencyText(formatMoney(o.amount, o.currency, lang), lang)})`;
 }
 
+/** `conOperador` (REQ-10794): la fila del operador en el resumen, para los comprobantes que no llevan constancia. */
 function summary(i: PayMailInput, conOperador = false) {
-  const { N9, LINE, SOFT } = UI;
   const rows: [string, string][] = [["Folio", i.ref], ["Viaje", i.tripTitle], ...(conOperador ? filaOperador(i.operador, "es") : []), ["Concepto", kindLabel(i.kind)], ["Monto", montoConMoneda(i) /* REQ-11458 */]];
-  const html = `<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${rows
-    .map(([k, v]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:110px">${esc(k)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(v)}</td></tr>`)
-    .join("")}</table>`;
-  return { html, text: rows.map(([k, v]) => `${k}: ${v}`) };
+  return { html: tabla(rows), text: rows.map(([k, v]) => `${k}: ${v}`) };
 }
 
 // REQ-159 / REQ-116
@@ -149,25 +154,94 @@ export function buildPaidTeamEmail(i: PayMailInput, adminUrl: string) {
   return { subject, html, text };
 }
 
-// REQ-3482 REQ-10794
+/**
+ * REQ-11475 (PO, 16-12-2026, por el coordinador: «el correo de la retención debe salir en los 6 idiomas del sitio, como
+ * las otras vías y como hacen los referentes»): textos del correo «Tu tarjeta está retenida» en es, en, pt, fr, de, it.
+ * Mismo contenido que /viajes/gracias (REQ-11373, REQ-11428): retención, que no es un cobro, plazo y liberación sin cargo.
+ */
+export const IDIOMAS_RETENCION = ["es", "en", "pt", "fr", "de", "it"] as const;
+export type IdiomaRetencion = (typeof IDIOMAS_RETENCION)[number];
+const RETENCION: Record<IdiomaRetencion, {
+  asunto: string; titulo: string; lead: (n: string, m: string) => string; antes: (f: string) => string; sinPlazo: string;
+  folio: string; viaje: string; concepto: string; total: string; monto: string; importante: string; mila: string; slogan: string;
+}> = {
+  es: {
+    asunto: "Recibimos tu solicitud", titulo: "Tu tarjeta está retenida",
+    lead: (n, m) => `Hola ${n}, recibimos tu solicitud y retuvimos ${m} en tu tarjeta. Todavía no se cobra: lo confirmamos con el proveedor y, solo si hay lugar, se hace el cobro.`,
+    antes: (f) => `Ya le pedimos tu lugar al operador y te confirmamos antes del ${f}. Si no hay lugar o el operador no confirma, liberamos la retención sin costo para ti.`,
+    sinPlazo: "Si no hay lugar o el proveedor no confirma, el dinero se libera en tu tarjeta sin costo para ti. La retención dura hasta 7 días; te escribiremos antes.",
+    folio: "Folio", viaje: "Viaje", concepto: "Concepto", total: "Pago total", monto: "Monto", importante: "Importante", mila: "quiero saber cómo va mi solicitud", slogan: "Te armamos tu viaje",
+  },
+  en: {
+    asunto: "We received your request", titulo: "Your card is on hold",
+    lead: (n, m) => `Hi ${n}, we received your request and placed a hold of ${m} on your card. You haven't been charged: we confirm with the operator and you're only charged if there's space.`,
+    antes: (f) => `We've already asked the operator for your spot and will confirm before ${f}. If there's no space or the operator doesn't confirm, we release the hold at no cost to you.`,
+    sinPlazo: "If there's no space or the operator doesn't confirm, the money is released on your card at no cost to you. The hold lasts up to 7 days; we'll write to you before then.",
+    folio: "Reference", viaje: "Trip", concepto: "Item", total: "Full payment", monto: "Amount", importante: "Important", mila: "I'd like to know how my request is going", slogan: "We build your trip",
+  },
+  pt: {
+    asunto: "Recebemos sua solicitação", titulo: "Seu cartão está com uma retenção",
+    lead: (n, m) => `Olá ${n}, recebemos sua solicitação e fizemos uma retenção de ${m} no seu cartão. Ainda não é uma cobrança: confirmamos com o operador e só cobramos se houver vaga.`,
+    antes: (f) => `Já pedimos sua vaga ao operador e confirmamos antes de ${f}. Se não houver vaga ou o operador não confirmar, liberamos a retenção sem custo para você.`,
+    sinPlazo: "Se não houver vaga ou o operador não confirmar, o valor é liberado no seu cartão sem custo para você. A retenção dura até 7 dias; escreveremos antes disso.",
+    folio: "Código", viaje: "Viagem", concepto: "Item", total: "Pagamento total", monto: "Valor", importante: "Importante", mila: "quero saber como está minha solicitação", slogan: "Montamos sua viagem",
+  },
+  fr: {
+    asunto: "Nous avons reçu votre demande", titulo: "Un montant est bloqué sur votre carte",
+    lead: (n, m) => `Bonjour ${n}, nous avons reçu votre demande et bloqué ${m} sur votre carte. Ce n'est pas encore un débit : nous confirmons auprès de l'opérateur et vous n'êtes débité que s'il y a de la place.`,
+    antes: (f) => `Nous avons déjà demandé votre place à l'opérateur et vous confirmons avant le ${f}. S'il n'y a pas de place ou si l'opérateur ne confirme pas, nous libérons le blocage sans frais pour vous.`,
+    sinPlazo: "S'il n'y a pas de place ou si l'opérateur ne confirme pas, le montant est libéré sur votre carte sans frais pour vous. Le blocage dure jusqu'à 7 jours ; nous vous écrirons avant.",
+    folio: "Référence", viaje: "Voyage", concepto: "Objet", total: "Paiement total", monto: "Montant", importante: "Important", mila: "je voudrais savoir où en est ma demande", slogan: "Nous construisons votre voyage",
+  },
+  de: {
+    asunto: "Wir haben Ihre Anfrage erhalten", titulo: "Auf Ihrer Karte ist ein Betrag reserviert",
+    lead: (n, m) => `Hallo ${n}, wir haben Ihre Anfrage erhalten und ${m} auf Ihrer Karte reserviert. Das ist noch keine Abbuchung: Wir bestätigen mit dem Veranstalter und buchen nur ab, wenn ein Platz frei ist.`,
+    antes: (f) => `Wir haben den Veranstalter bereits um Ihren Platz gebeten und bestätigen vor ${f}. Gibt es keinen Platz oder bestätigt der Veranstalter nicht, geben wir die Reservierung kostenlos frei.`,
+    sinPlazo: "Gibt es keinen Platz oder bestätigt der Veranstalter nicht, wird der Betrag auf Ihrer Karte kostenlos freigegeben. Die Reservierung gilt bis zu 7 Tage; wir schreiben Ihnen vorher.",
+    folio: "Referenz", viaje: "Reise", concepto: "Posten", total: "Gesamtzahlung", monto: "Betrag", importante: "Wichtig", mila: "ich möchte wissen, wie es um meine Anfrage steht", slogan: "Wir planen Ihre Reise",
+  },
+  it: {
+    asunto: "Abbiamo ricevuto la tua richiesta", titulo: "Un importo è bloccato sulla tua carta",
+    lead: (n, m) => `Ciao ${n}, abbiamo ricevuto la tua richiesta e bloccato ${m} sulla tua carta. Non è ancora un addebito: confermiamo con l'operatore e addebitiamo solo se c'è posto.`,
+    antes: (f) => `Abbiamo già chiesto il tuo posto all'operatore e ti confermiamo entro ${f}. Se non c'è posto o l'operatore non conferma, sblocchiamo l'importo senza costi per te.`,
+    sinPlazo: "Se non c'è posto o l'operatore non conferma, l'importo viene sbloccato sulla tua carta senza costi per te. Il blocco dura fino a 7 giorni; ti scriveremo prima.",
+    folio: "Codice", viaje: "Viaggio", concepto: "Voce", total: "Pagamento totale", monto: "Importo", importante: "Importante", mila: "vorrei sapere a che punto è la mia richiesta", slogan: "Costruiamo il tuo viaggio",
+  },
+};
+
+/** REQ-11475: idioma del correo de la retención; lo que no sea uno de los 6 del sitio cae en español. */
+// REQ-11475
+export function idiomaRetencion(v: string | null | undefined): IdiomaRetencion {
+  const k = String(v ?? "").trim().slice(0, 2).toLowerCase();
+  return (IDIOMAS_RETENCION as readonly string[]).includes(k) ? (k as IdiomaRetencion) : "es";
+}
+
+// REQ-3482 REQ-10794 REQ-11475
 export function buildHeldCustomerEmail(i: PayMailInput) {
-  const subject = `Travel Puzzle / Recibimos tu solicitud · ${i.ref}`;
-  const lead = `Hola ${i.firstName}, recibimos tu solicitud y retuvimos ${formatMXN(i.centavos)} en tu tarjeta. Todavía no se cobra: lo confirmamos con el proveedor y, solo si hay lugar, se hace el cobro.`;
+  const lang = idiomaRetencion(i.idioma);
+  const t = RETENCION[lang];
+  const subject = `Travel Puzzle / ${t.asunto} · ${i.ref}`;
+  const lead = t.lead(i.firstName, formatMXN(i.centavos));
   // REQ-11383: un solo correo del evento de la retención, con el plazo (la solicitud al operador ya salió en este momento).
-  const note = i.confirmarAntesDe
-    ? `Ya le pedimos tu lugar al operador y te confirmamos antes del ${i.confirmarAntesDe}. Si no hay lugar o el operador no confirma, liberamos la retención sin costo para ti.`
-    : "Si no hay lugar o el proveedor no confirma, el dinero se libera en tu tarjeta sin costo para ti. La retención dura hasta 7 días; te escribiremos antes.";
-  const s = summary({ ...i, kind: "total" }, true); // REQ-10794
-  const m = mila(i, "quiero saber cómo va mi solicitud");
+  const note = i.confirmarAntesDe ? t.antes(i.confirmarAntesDe) : t.sinPlazo;
+  const rows: [string, string][] = [[t.folio, i.ref], [t.viaje, i.tripTitle], ...filaOperador(i.operador, lang), [t.concepto, t.total], [t.monto, montoConMoneda(i, lang) /* REQ-11458 */]]; // REQ-10794
+  const s = { html: tabla(rows), text: rows.map(([k, v]) => `${k}: ${v}`) };
+  const av = (i.avisos ?? []).map((x) => x.trim()).filter(Boolean);
+  const avisos = av.length
+    ? { html: `<div data-avisos style="margin-top:16px;padding:12px 16px;border:1px solid ${UI.LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${UI.N9}">${esc(t.importante)}</p>${av
+        .map((l) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${UI.N9}">${esc(l)}</p>`).join("")}</div>`, text: ["", `${t.importante}:`, ...av] }
+    : { html: "", text: [] as string[] };
+  const m = botonMila({ whatsapp: i.whatsapp, lang, folio: i.ref, viaje: i.tripTitle, quiero: t.mila }); // REQ-11476
   const body = `<tr><td style="padding:26px 26px 0">
-<h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Tu tarjeta está retenida</h1>
+<h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">${esc(t.titulo)}</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
-${s.html}${avisosBlock(i).html}
+${s.html}${avisos.html}
 <p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(note)}</p>
 </td></tr>
 ${m.html}`;
-  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, "", note, ...(m.text ? ["", m.text] : [])].join("\n");
-  return { subject, html: shell(subject, lead, i.logoUrl, body), text };
+  const text = [subject, "", lead, "", ...s.text, ...avisos.text, "", note, ...(m.text ? ["", m.text] : [])].join("\n");
+  const html = renderShell({ lang, subject, preheader: lead, logoUrl: i.logoUrl, labels: { ...LABELS, slogan: t.slogan }, body }); // REQ-11476: pie legal en los 6 idiomas
+  return { subject, html, text };
 }
 
 // REQ-3482

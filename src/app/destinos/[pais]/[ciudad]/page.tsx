@@ -84,6 +84,12 @@ export default async function CityPage({ params }: Props) {
     return (
         <DestinationsLayout eyebrow={country.name} h1={p.h1} crumbs={p.crumbs} featured={p.featured} jsonLd={guiaLd ? [...p.jsonLd, guiaLd] : p.jsonLd}
             intro={labels ? cityIntro(city.name, city.freeTours.length, tours) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length)}>
+            {/* REQ-11218: lo que tiene costo va antes que Pieza libre (revisión de diseño, 17-12-2026). */}
+            {tours.length > 0 && (
+                <Section id="tours" title={k.toursSection} subtitle={k.toursSubtitle}>
+                    {labels ? <ToursByFormat tours={tours} chips={cityFormatChips(tours)} rates={rates} /> : <TourGrid tours={tours} rates={rates} lang={lang} />}
+                </Section>
+            )}
             {city.freeTours.length > 0 && (
                 <Section id="free-tours" title={es ? freeSectionTitle() : k.freeHeading(city.name)} subtitle={es ? k.freeSubtitle : k.freeLead}>{/* REQ-1329 */}
                     {/* REQ-11063: texto propio «Pieza libre en {ciudad}» (lo que se indexa); las tarjetas, con data-nosnippet. */}
@@ -96,11 +102,6 @@ export default async function CityPage({ params }: Props) {
                     <div data-nosnippet="">
                     <TourGrid tours={city.freeTours} lang={lang} />
                     </div>
-                </Section>
-            )}
-            {tours.length > 0 && (
-                <Section id="tours" title={k.toursSection} subtitle={k.toursSubtitle}>
-                    {labels ? <ToursByFormat tours={tours} chips={cityFormatChips(tours)} rates={rates} /> : <TourGrid tours={tours} rates={rates} lang={lang} />}
                 </Section>
             )}
             {(transport.length > 0 || city.transportTrips.length > 0) && (

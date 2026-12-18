@@ -55,7 +55,7 @@ const ES: HubCopy = {
   destinos: "Destinos",
   destinosEyebrow: "Destinos",
   countryEyebrow: "Destino",
-  destinosIntro: "Elige tu país y tu ciudad: free tours, tours y traslados con guías locales.",
+  destinosIntro: "Elige tu país y tu ciudad: tours, traslados y free tours con guías locales.", // REQ-11218
   destinosEmpty: ["Pronto verás aquí los destinos. Mientras, ", "busca tu experiencia", "."],
   destinosDescription: (where) => `Free tours, experiencias y traslados en ${where ?? "todo el mundo"}, con guías locales y un asesor en español por WhatsApp.`,
   countryIntro: (country) => `Ciudades de ${country} con free tours y tours con guías locales.`,
@@ -98,7 +98,7 @@ const EN: HubCopy = {
   destinos: "Destinations",
   destinosEyebrow: "Destinations",
   countryEyebrow: "Destination",
-  destinosIntro: "Choose your country and city: free tours, tours and transfers with local guides.",
+  destinosIntro: "Choose your country and city: tours, transfers and free tours with local guides.", // REQ-11218
   destinosEmpty: ["Destinations will appear here soon. Meanwhile, ", "find your experience", "."],
   destinosDescription: (where) => `Free tours, experiences and transfers in ${where ?? "the whole world"}, with local guides and a Spanish-speaking advisor on WhatsApp.`,
   countryIntro: (country) => `Cities in ${country} with free tours and tours with local guides.`,

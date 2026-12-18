@@ -20,18 +20,20 @@ export const AUTHORS: Record<Author["id"], Author> = {
     id: "claudia",
     kind: "Person",
     name: agencyFacts().holder ?? "Claudia Leticia Rodríguez Laveaga",
-    jobTitle: "Founder & CEO",
-    bio: null, // [PO: biografía de 60 a 100 palabras]
-    photo: null, // [PO: foto con permiso]
+    // REQ-11508: cargo, biografía y foto del texto aprobado de /nosotros (REQ-11262, OK del PO 11 y 12-12-2026).
+    jobTitle: "CEO & Founder",
+    bio: "Socia fundadora y directora de Travel Puzzle. Viaja desde los 22 años; egresada del Tecnológico de Monterrey en Ciencias de la Comunicación, con su primer sueldo cumplió su meta de conocer Europa y hoy ha visitado más de 40 países. Por años armó sus propios itinerarios de vuelos, hoteles, tours y trenes, y en 2023 fundó Travel Puzzle en la Ciudad de México.",
+    photo: "/nosotros/claudia-rodriguez.jpg",
     sameAs: [], // [PO: LinkedIn u otros perfiles, si se publican]
   },
   adrian: {
     id: "adrian",
     kind: "Person",
     name: "Adrián Rodvar",
-    jobTitle: "Director Growth Marketing",
-    bio: null,
-    photo: null,
+    // REQ-11508: cargo, biografía y foto del texto aprobado de /nosotros.
+    jobTitle: "Director Growth Marketing", // REQ-11270 decide quién es founder en el marcado; el cargo no se toca aquí
+    bio: "Socio fundador de Travel Puzzle, a cargo del crecimiento y el marketing digital. Se sumó en 2023, veinte días después de que Claudia Rodríguez fundara la empresa en la Ciudad de México.",
+    photo: "/nosotros/adrian-rodvar.jpg",
     sameAs: [],
   },
   editorial: {
