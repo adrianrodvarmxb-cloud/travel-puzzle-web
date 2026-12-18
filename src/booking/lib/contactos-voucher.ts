@@ -23,7 +23,7 @@ import { assistanceFor } from "./destination-assistance";
 
 export { OPERADO_EN_DESTINO, filaOperador, lineaOperador } from "./operado-en-destino";
 
-export type ContactoLang = "es" | "en";
+export type ContactoLang = "es" | "en" | "pt" | "fr" | "de" | "it"; // REQ-11538
 
 /** Correo público de Travel Puzzle (D5 de REQ-249: un solo correo público; el mismo de /contacto y /ayuda). */
 export const CORREO_TRAVEL_PUZZLE = "info@travelpuzzle.com.mx";
@@ -61,6 +61,11 @@ export interface ContactosInput {
 export const TITULOS_CONTACTOS: Record<ContactoLang, Record<UsoContactos, string>> = {
   es: { reserva: "Para tu reserva (cambios, cancelación, dudas)", "dia-del-tour": "El día del tour (si no encuentras el punto de encuentro o vas tarde)" },
   en: { reserva: "For your booking (changes, cancellations, questions)", "dia-del-tour": "On the day of the tour (if you can't find the meeting point or are running late)" },
+  // REQ-11538
+  pt: { reserva: "Para sua reserva (alterações, cancelamento, dúvidas)", "dia-del-tour": "No dia do tour (se não encontrar o ponto de encontro ou estiver atrasado)" },
+  fr: { reserva: "Pour votre réservation (modifications, annulation, questions)", "dia-del-tour": "Le jour de la visite (si vous ne trouvez pas le point de rendez-vous ou êtes en retard)" },
+  de: { reserva: "Für Ihre Buchung (Änderungen, Stornierung, Fragen)", "dia-del-tour": "Am Tag der Tour (wenn Sie den Treffpunkt nicht finden oder sich verspäten)" },
+  it: { reserva: "Per la tua prenotazione (modifiche, cancellazione, domande)", "dia-del-tour": "Il giorno del tour (se non trovi il punto d'incontro o sei in ritardo)" },
 };
 
 const T = {
@@ -81,6 +86,35 @@ const T = {
     sinRespuesta: "If the operator doesn't answer, message Mila.",
     // REQ-11191
     tel24: "Operator 24 h emergencies", oficina: "Operator office (office hours)",
+  },
+  // REQ-11538
+  pt: {
+    wa: "WhatsApp (Mila, Travel Puzzle)", correo: "E-mail da Travel Puzzle", punto: "Ponto de encontro", recogida: "Busca no hotel",
+    tel: (op: string | null) => (op ? `Telefone do operador (${op})` : "Telefone do operador local"), waOp: "WhatsApp do operador",
+    emergencia: "Emergências durante a viagem (24 h)", emergenciaValor: "escreva para a Mila neste WhatsApp; ela contata o operador",
+    sinRespuesta: "Se o operador não responder, escreva para a Mila.",
+    tel24: "Emergências 24 h do operador", oficina: "Escritório do operador (horário comercial)",
+  },
+  fr: {
+    wa: "WhatsApp (Mila, Travel Puzzle)", correo: "E-mail de Travel Puzzle", punto: "Point de rendez-vous", recogida: "Prise en charge",
+    tel: (op: string | null) => (op ? `Téléphone de l'opérateur (${op})` : "Téléphone de l'opérateur local"), waOp: "WhatsApp de l'opérateur",
+    emergencia: "Urgences pendant le voyage (24 h)", emergenciaValor: "écrivez à Mila sur ce WhatsApp ; elle contacte l'opérateur",
+    sinRespuesta: "Si l'opérateur ne répond pas, écrivez à Mila.",
+    tel24: "Urgences 24 h de l'opérateur", oficina: "Bureau de l'opérateur (heures de bureau)",
+  },
+  de: {
+    wa: "WhatsApp (Mila, Travel Puzzle)", correo: "E-Mail von Travel Puzzle", punto: "Treffpunkt", recogida: "Abholung",
+    tel: (op: string | null) => (op ? `Telefon des Veranstalters (${op})` : "Telefon des örtlichen Veranstalters"), waOp: "WhatsApp des Veranstalters",
+    emergencia: "Notfälle während der Reise (24 h)", emergenciaValor: "schreiben Sie Mila über dieses WhatsApp; sie kontaktiert den Veranstalter",
+    sinRespuesta: "Wenn der Veranstalter nicht antwortet, schreiben Sie Mila.",
+    tel24: "24-h-Notfallnummer des Veranstalters", oficina: "Büro des Veranstalters (Bürozeiten)",
+  },
+  it: {
+    wa: "WhatsApp (Mila, Travel Puzzle)", correo: "E-mail di Travel Puzzle", punto: "Punto d'incontro", recogida: "Prelievo in hotel",
+    tel: (op: string | null) => (op ? `Telefono dell'operatore (${op})` : "Telefono dell'operatore locale"), waOp: "WhatsApp dell'operatore",
+    emergencia: "Emergenze durante il viaggio (24 h)", emergenciaValor: "scrivi a Mila su questo WhatsApp; lei contatta l'operatore",
+    sinRespuesta: "Se l'operatore non risponde, scrivi a Mila.",
+    tel24: "Emergenze 24 h dell'operatore", oficina: "Ufficio dell'operatore (orario d'ufficio)",
   },
 } as const;
 

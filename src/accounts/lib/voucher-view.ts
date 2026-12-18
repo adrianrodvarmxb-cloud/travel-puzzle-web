@@ -1,3 +1,4 @@
+import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 /**
  * REQ-11365: el cliente vuelve a ver su voucher (Tangol) o su boleto (Big Bus) desde Mi cuenta. Puro: arma el mismo
  * HTML del correo con lo guardado (solicitud, `OctoBooking` y lo cobrado). Sin llamadas al proveedor.
@@ -32,7 +33,7 @@ export function accountVoucher(p: {
   if (b.provider === "tangol") {
     if (!b.supplierReference || !p.centavos || p.centavos <= 0) return null;
     const v = voucherTangol({
-      lang: r.language === "en" ? "en" : "es", ref: r.ref, firstName: r.firstName, tourTitle: r.tripTitle, optionName: r.optionName,
+      lang: idiomaCompra(r.language) /* REQ-11537 */, ref: r.ref, firstName: r.firstName, tourTitle: r.tripTitle, optionName: r.optionName,
       date: r.date, time: hhmm(r.time), adults: r.adults, children: r.children, infants: r.infants,
       bookingConfirmation: b.supplierReference, pickUpLocation: r.hotel.trim() || null, pickUpTime: null, centavos: p.centavos,
       hoursCancelation: null, logoUrl: p.marca.logoUrl, siteUrl: p.marca.siteUrl, ...(p.marca.whatsapp ? { whatsapp: p.marca.whatsapp } : {}),

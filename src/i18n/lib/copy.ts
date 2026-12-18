@@ -9,7 +9,7 @@ const EN = {
   traslados: { title: "Airport transfers to your hotel", description: "Book your private transfer from the airport to your hotel in hundreds of cities around the world." },
 };
 const ES = {
-  home: { title: SITE_META.searchTitle /* REQ-11547 */, ogTitle: SITE_META.title, description: SITE_META.description },
+  home: { title: SITE_META.searchTitle /* REQ-11581 */, ogTitle: SITE_META.title, description: SITE_META.searchDescription /* REQ-11581 */ },
   traslados: { title: "Traslados del aeropuerto a tu hotel", description: "Reserva tu traslado privado del aeropuerto a tu hotel en cientos de ciudades del mundo." },
 };
 
