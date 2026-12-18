@@ -44,7 +44,7 @@ Lo que ya está bien y no se toca: www → apex con 301 (REQ-11526), URLs con fi
 
 Gates para Adri (uno por uno, en tarjeta):
 
-- **G-MX1** Hubs con «desde México» (A, recomendada) / dejar como está (B).
+- **G-MX1 FIRMADO** (Adri, 18-12-2026 16:10 UTC, tras la investigación de 7 referentes `investigacion-titulos-pais-2026-12-18.md`): «Viajes a {país} desde México: circuitos y tours | Travel Puzzle»; países sin circuitos de agencia: «Tours en {país} desde México: free tours y excursiones | Travel Puzzle».
 - **G-MX2** Preguntas frecuentes en cada hub (A, recomendada) / no (B).
 - **G-MX3** Páginas por atracción: sí, solo con 3+ productos (A, recomendada) / no por ahora (B).
 - **G-MX4** «Boletos» en vez de «entradas» en español (A) / español neutro (B, recomendada mientras se vende a CO/CL/PE en fase 1, donde se dice «entradas»).
