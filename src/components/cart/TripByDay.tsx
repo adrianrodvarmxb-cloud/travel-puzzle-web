@@ -2,6 +2,7 @@ import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisita
 import type { ItineraryView } from '@/cart/lib/itinerary-view';
 import { RemoveCartLine } from './RemoveCartLine';
 import { cartCopy } from '@/cart/lib/copy';
+import { teArmamos } from '@/cart/lib/te-armamos'; // REQ-11649
 
 /**
  * REQ-11163 (ola 10, PR 4 de 4) · «Tu viaje por día»: lo que el viajero agregó desde las fichas, por fecha, con el
@@ -11,6 +12,7 @@ import { cartCopy } from '@/cart/lib/copy';
 export function TripByDay({ view, lang = 'es', milaHref = null }: { view: ItineraryView; /** REQ-11428 */ lang?: string; milaHref?: string | null }) {
     if (view.empty) return null;
     const c = cartCopy(lang);
+    const m = teArmamos(lang, { mila: true, confirma: false }); // REQ-11649: el botón de Mila en los 6 idiomas
     return (
         <div data-viaje-por-dia className="mt-8">
             <h2 className="text-xl font-bold text-white">{c.byDay}</h2>
@@ -37,11 +39,20 @@ export function TripByDay({ view, lang = 'es', milaHref = null }: { view: Itiner
                 {view.totals.length > 0 && <p className="font-semibold">{c.total}: <MontoVisitante text={view.totals.join(' + ')} /></p>}
                 {view.quotes > 0 && <p className="text-sm text-slate-300">{c.quotes(view.quotes)}</p>}
             </div>
+            {view.visa && view.visa.length > 0 && (
+                // REQ-11650: requisitos de los países del viaje (pasaporte mexicano), con la fuente de la ficha.
+                <div data-viaje-visa className="mt-4 rounded-2xl border border-white/15 p-4">
+                    <h3 className="font-semibold text-white">{m.visaTitle}</h3>
+                    <ul className="mt-2 space-y-1 text-sm text-slate-300">
+                        {view.visa.map((v, i) => <li key={i}>{v}</li>)}
+                    </ul>
+                </div>
+            )}
             {milaHref && (
                 // REQ-11431 (decisión 44): Mila lee este viaje (solo lectura) con el código que va oculto en el mensaje.
                 <div data-viaje-mila className="mt-4 flex flex-wrap items-center gap-3">
-                    <a href={milaHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-[#25D366] px-5 text-sm font-semibold text-[#0A1330]">Revisar mi viaje con Mila</a>
-                    <p className="text-sm text-slate-300">Mila ve las piezas de tu viaje y te ayuda por WhatsApp.</p>
+                    <a href={milaHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-[#25D366] px-5 text-sm font-semibold text-[#0A1330]">{m.milaButton}</a>
+                    <p className="text-sm text-slate-300">{m.milaLead}</p>
                 </div>
             )}
         </div>
