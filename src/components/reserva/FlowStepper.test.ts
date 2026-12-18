@@ -49,4 +49,12 @@ describe("REQ-10958: página del paso de reserva único (componentes)", () => {
     expect(out).toContain('href="/destinos/argentina/el-calafate/tour-ejemplo"');
     expect(out).toContain("Volver a la ficha");
   });
+
+  it("REQ-11458: el resumen pone «Equivale a $172 USD» bajo los pesos; sin esa nota no pinta la línea", () => {
+    const page = flowPage({ read, flow, lang: "es", slug: "tour-ejemplo", query: {} });
+    const con = { ...page, summary: { ...page.summary, priceText: "MXN $3,531 por persona", priceNote: "Equivale a $172 USD" } };
+    expect(r(createElement(FlowStepper, { page: con, lang: "es", bodies: {}, fallback: asesor, backLabel: "Volver a la ficha" }))).toContain("Equivale a $172 USD");
+    const sin = { ...page, summary: { ...page.summary, priceText: "MXN $3,531 por persona", priceNote: null } };
+    expect(r(createElement(FlowStepper, { page: sin, lang: "es", bodies: {}, fallback: asesor, backLabel: "Volver a la ficha" }))).not.toContain("data-equivale");
+  });
 });

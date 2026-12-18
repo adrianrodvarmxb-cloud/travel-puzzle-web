@@ -5,8 +5,13 @@ import { destinationsMiddleware } from '@/destinations/middleware';
 import { toursKindRedirect } from '@/trips/lib/public';
 import { localeStep } from '@/i18n/middleware';
 import { withEdgeCache } from '@/perf/edge-cache';
+import { wwwToApex } from '@/seo/lib/host-canonico';
 
 export async function middleware(request: NextRequest) {
+  // REQ-11526: www → dominio sin www (301), antes que cualquier otra regla.
+  const apex = wwwToApex(request.nextUrl, request.method);
+  if (apex) return NextResponse.redirect(apex, 301);
+
   // REQ-650…653 (Gate 3): con LOCALE_URLS_ENABLED, /en/... se reescribe a la ruta sin prefijo con el idioma en x-tp-lang.
   // Apagada: `pathname` es la de siempre, `localize` no cambia nada y `finish()` es null (todo como hoy).
   const loc = localeStep(request, process.env as Record<string, string | undefined>);

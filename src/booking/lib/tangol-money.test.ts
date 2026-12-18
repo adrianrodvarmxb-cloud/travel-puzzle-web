@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { FxRates } from "@/trips/lib/money";
 import { chargeAmount } from "@/payments/lib/checkout";
 import type { ProviderCalendar } from "@/tours/lib/provider-availability";
-import { calendarViewInPesos, pesosFinales, summaryPriceText, tangolPriceText, tangolQuoteView } from "./tangol-money";
+import { calendarViewInPesos, pesosFinales, summaryEquivalentText, summaryPriceText, tangolPriceText, tangolQuoteView } from "./tangol-money";
 import { formatAmount } from "@/ficha/lib/local-price";
 
 const fx: FxRates = { USD: 18.5, EUR: 21, date: "2026-12-11" };
@@ -72,5 +72,19 @@ describe("REQ-11324: precio por persona y total en pesos finales, la misma cifra
     expect(summaryPriceText(price, "USD $172 por persona", null, "es")).toBe("USD $172 por persona");
     expect(summaryPriceText({ ...price, amount: 0 }, "Gratis", fx, "es")).toBe("Gratis");
     expect(summaryPriceText(null, null, fx, "es")).toBeNull();
+  });
+
+  it("REQ-11458: en /reservar, junto a los pesos va «Equivale a $X USD» en el encabezado y en el total (regla del PO del 17-12-2026 en todos los lugares)", () => {
+    const price = { amount: 172, currency: "USD", per: "person" as const };
+    expect(summaryEquivalentText(price, fx, "es")).toBe("Equivale a $172 USD");
+    expect(summaryEquivalentText(price, fx, "en")).toBe("Equivalent to $172 USD");
+    expect(summaryEquivalentText(price, null, "es")).toBeNull();
+    expect(summaryEquivalentText({ ...price, currency: "MXN" }, fx, "es")).toBeNull();
+    expect(summaryEquivalentText({ ...price, amount: 0 }, fx, "es")).toBeNull();
+    expect(summaryEquivalentText(null, fx, "es")).toBeNull();
+    const q = { lines: [{ kind: "adult" as const, count: 2, unit: 100, subtotal: 200 }], total: 250.5, currency: "USD" };
+    expect(tangolQuoteView(q, fx, "es").equivale).toBe("Equivale a $250.50 USD");
+    expect(tangolQuoteView(q, null, "es").equivale).toBeNull();
+    expect(tangolQuoteView({ ...q, currency: "MXN" }, null, "es").equivale).toBeNull();
   });
 });
