@@ -79,4 +79,10 @@ describe("REQ-11032: punto destacado en la description de la ficha", () => {
     expect(m.description).not.toContain("Pick up");
     expect(m.description).toContain("Desde MXN $1,810.");
   });
+
+  // Preview 18-12: el resumen de Tangol llega con HTML («<p>Viví… <strong>JOYÀ</strong>…»).
+  it("REQ-11032: el destacado no lleva etiquetas HTML ni entidades", () => {
+    expect(fichaHighlight("<p>Disfruta una noche con <strong>JOYÀ</strong>, el espectáculo.</p><p>Otra cosa.</p>")).toBe("Disfruta una noche con JOYÀ, el espectáculo.");
+    expect(fichaHighlight("&lt;p&gt;Cena &amp; show en Cancún.&lt;/p&gt;")).toBe("Cena & show en Cancún.");
+  });
 });

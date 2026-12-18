@@ -73,7 +73,9 @@ export function fichaDescription(base: string, f: { duration: string | null; pri
 
 // REQ-11032: primera oración de un resumen ya permitido (briefText), en ≤ 100 caracteres y sin cortar palabras. Puro.
 export function fichaHighlight(text: string | null | undefined, max = 100): string | null {
-  const t = (text ?? "").replace(/\s+/g, " ").trim();
+  // Los resúmenes de algunos proveedores llegan con HTML, a veces escapado: se decodifica y se quitan las etiquetas.
+  const decoded = (text ?? "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ");
+  const t = decoded.replace(/<\/(p|div|li|h\d)>/gi, ". ").replace(/<br\s*\/?>/gi, ". ").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/\.\s*\./g, ".").trim();
   if (!t) return null;
   const end = t.search(/[.!?](\s|$)/);
   const first = end >= 0 ? t.slice(0, end + 1) : t;
