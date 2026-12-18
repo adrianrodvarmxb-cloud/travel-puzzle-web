@@ -1,0 +1,49 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { lineaProveedor, textoEnMonedaVisitante, type MonedaVisitante } from '@/fx/lib/moneda-visitante';
+
+/**
+ * REQ-11458 · Paso 2 (PO, 17-12-2026): el servidor pinta pesos finales + la moneda del proveedor, igual para todos (el
+ * HTML va en caché). En el navegador se pide una sola vez por página la moneda del visitante y los «MXN $…» pasan a su
+ * moneda (ya con el 3 %, porque salen de los pesos finales). El primer pintado es idéntico al del servidor (sin errores
+ * de hidratación, INC-001); si la ruta falla, está apagada o el visitante es de México, se queda el texto del servidor.
+ */
+let pedido: Promise<MonedaVisitante | null> | null = null;
+
+function cargarMoneda(): Promise<MonedaVisitante | null> {
+    if (!pedido) {
+        pedido = fetch('/api/precio-local?solo=moneda', { headers: { Accept: 'application/json' } })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((j: { moneda?: MonedaVisitante | null } | null) => {
+                const m = j?.moneda;
+                return m && typeof m.code === 'string' && Number.isFinite(m.perMxn) && m.perMxn > 0 ? m : null;
+            })
+            .catch(() => null);
+    }
+    return pedido;
+}
+
+// REQ-11458
+export function useMonedaVisitante(): MonedaVisitante | null {
+    const [m, setM] = useState<MonedaVisitante | null>(null);
+    useEffect(() => {
+        let vivo = true;
+        cargarMoneda().then((x) => { if (vivo) setM(x); });
+        return () => { vivo = false; };
+    }, []);
+    return m;
+}
+
+/** Monto grande («Desde MXN $1,849» → «Desde EUR €91»). */
+// REQ-11458
+export function MontoVisitante({ text }: { text: string }) {
+    const m = useMonedaVisitante();
+    return <>{textoEnMonedaVisitante(text, m)}</>;
+}
+
+/** Línea chica: la moneda del proveedor se queda (o «€84 EUR + 3 % …» si es la misma del visitante); «aprox. MXN» se convierte. */
+// REQ-11458
+export function LineaVisitante({ text, main, lang = 'es' }: { text: string; main: string; lang?: string }) {
+    const m = useMonedaVisitante();
+    return <>{lineaProveedor(text, main, m, lang)}</>;
+}
