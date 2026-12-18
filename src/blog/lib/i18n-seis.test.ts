@@ -8,7 +8,6 @@ import { formatDate } from "./dates";
 import { dailyLangProblems } from "./diario-en";
 import { sampleDaily, sampleDailyEn, sampleDailyLangs } from "./fixtures";
 import { validateDailyEntry, FIXED_PATHS } from "./diario";
-import { CALENDARIO } from "../content/calendario";
 
 const daily = (o: Record<string, unknown> = {}) => postSchema.parse(sampleDaily(o));
 
@@ -62,10 +61,13 @@ describe("REQ-11521: el agente diario publica en los 6 idiomas", () => {
     for (const l of ["pt", "fr", "de", "it"] as const) expect(dailyLangProblems(daily(), [], l), l).toEqual([]);
   });
 
-  it("REQ-11521: validateDailyEntry rechaza una entrada sin las cuatro versiones nuevas", () => {
-    const ctx = { today: "2026-11-07", existing: [], knownPaths: new Set([...FIXED_PATHS, "/destinos/fr/paris"]), primeraPieza: true, b1FreeTours: false, calendar: CALENDARIO };
-    const r = validateDailyEntry(sampleDaily({ fr: undefined }), ctx);
-    expect(r.ok ? [] : r.problems).toContain("falta la versión en francés (fr)");
+  it("REQ-11523: un idioma nuevo que falte no frena la publicación diaria; uno que venga mal, sí", () => {
+    const ctx = { today: "2026-11-07", existing: [], knownPaths: new Set([...FIXED_PATHS, "/destinos/fr/paris"]), primeraPieza: true, b1FreeTours: false, calendar: [{ id: "T-01", pillar: "europa", mix: "pago" as const, term: "termino diario de prueba", catalog: "/tours" }] };
+    const sin = validateDailyEntry(sampleDaily({ fr: undefined, de: undefined }), ctx);
+    expect(sin.ok ? [] : sin.problems).toEqual([]);
+    const mala = sampleDaily({ it: sampleDailyEn({ targetTerm: "it test", datos: [], comoLoSabemos: sampleDailyLangs().it.comoLoSabemos }) });
+    const r = validateDailyEntry(mala, ctx);
+    expect(r.ok ? [] : r.problems.join(" ")).toMatch(/italiano: debe traducir/);
   });
 
   it("REQ-11521: el workflow, la reserva y la guardia aceptan la entrada comprimida con gzip (tope de 65,535 del input)", () => {

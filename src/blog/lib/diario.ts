@@ -199,7 +199,8 @@ export function validateDailyEntry(input: unknown, ctx: DiarioCtx): DailyResult 
   // REQ-3452 (gate B2): la versión en inglés es obligatoria y sigue la misma estructura.
   problems.push(...dailyEnProblems(p, ctx.existing));
   // REQ-11521: y las versiones en portugués, francés, alemán e italiano, con las mismas reglas.
-  for (const lang of ["pt", "fr", "de", "it"] as const) problems.push(...dailyLangProblems(p, ctx.existing, lang));
+  // REQ-11523: la que falte no frena la publicación diaria (se completa después); la que venga, se valida.
+  for (const lang of ["pt", "fr", "de", "it"] as const) if (p[lang]) problems.push(...dailyLangProblems(p, ctx.existing, lang));
 
   // REQ-963 (C2): sin texto copiado de las fichas enlazadas
   if (ctx.fichaTexts) {
