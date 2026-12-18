@@ -28,13 +28,13 @@ describe("REQ-11427: precio de la tarjeta y del filtro en cada idioma", () => {
     }
   });
 
-  it("REQ-11528 REQ-11427: un tour en EUR del proveedor dice «aprox.» y la nota de cobro en el idioma", () => {
+  it("REQ-11528 REQ-11427 REQ-11571: un tour en EUR del proveedor dice la equivalencia (sin «aprox.») y la nota de cobro en el idioma", () => {
     for (const l of OTROS) {
       const x = tourPriceLabel(29, "EUR", FX, l, { providerId: "freetour" })!;
       expect(x.approx).not.toMatch(/^approx\./);
       expect(x.note).not.toBe(tourPriceLabel(29, "EUR", FX, "en", { providerId: "freetour" })!.note);
     }
-    expect(tourPriceLabel(29, "EUR", FX, "de", { providerId: "freetour" })!.approx).toMatch(/^ca\. MXN/); // D4 de FREETOUR: la conversión se marca como aproximada
+    expect(tourPriceLabel(29, "EUR", FX, "de", { providerId: "freetour" })!.approx).toBe("Entspricht €29 EUR"); // REQ-11571: sin «ca.»
     expect(tourPriceLabel(29, "EUR", FX, "fr", { providerId: "freetour" })!.note).toContain("Facturé en EUR");
   });
 
@@ -56,9 +56,9 @@ describe("REQ-11427: precio de la tarjeta y del filtro en cada idioma", () => {
     expect(tourPriceLabel(102, "USD", null, "de", { providerId: "tangol" })!.note).toBe("Zahlbar in mexikanischen Pesos zum Tageskurs.");
   });
 
-  it("REQ-11528 REQ-11427: la tarjeta de FREETOUR arma «Da circa MXN … · EUR …» con la abreviatura del idioma (D4)", () => {
+  it("REQ-11528 REQ-11427 REQ-11571: la tarjeta de FREETOUR arma «Da MXN …» sin abreviatura de aproximado", () => {
     const label = tourPriceLabel(29, "EUR", FX, "it", { providerId: "freetour" })!;
-    expect(cardPrice({ free: false, label }, "it")!.text).toMatch(/^Da circa MXN \$\S+ · EUR €29$/);
+    expect(cardPrice({ free: false, label }, "it")!.text).toMatch(/^Da MXN \$\S+$/);
   });
 });
 

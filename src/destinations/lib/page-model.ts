@@ -31,6 +31,7 @@ import { blockFacets, blockLabels, classifyBlock, publishedBlockOnly, taxonomyBl
 import { cardDuration } from "@/tours/lib/experience-card";
 import { freshSummary } from "@/departures/lib/summary";
 import type { SupportedLanguage } from "@/types";
+import { descripcionPais, tituloPais } from "./titulo-pais";
 import { localeAlternates, localizedUrl } from "@/i18n/lib/alternates";
 import { localizePath } from "@/i18n/lib/path";
 import { hubCopy } from "./hub-copy";
@@ -184,8 +185,8 @@ export function countryPage(country: CountryNode, siteUrl: string, lang: Support
   const crumbs = [homeCrumb(lang), destinosCrumb(lang), { name: country.name, href: country.href }];
   return {
     meta: localeMeta({
-      title: hubTitle(country.name),
-      description: clip(k.countryDescription(list(country.cities.slice(0, 3).map((c) => c.name), k.and), country.cities.length > 3, country.name)),
+      title: tituloPais(country, lang) ?? hubTitle(country.name), // REQ-11576
+      description: clip(descripcionPais(country, lang, list(country.cities.slice(0, 3).map((c) => c.name), k.and), country.cities.length > 3) ?? k.countryDescription(list(country.cities.slice(0, 3).map((c) => c.name), k.and), country.cities.length > 3, country.name)),
       index: country.indexable,
     }, siteUrl, country.href, lang, countryLangs(country)) satisfies PageMeta,
     h1: country.name,
@@ -387,7 +388,7 @@ export function cityTransportCards(groups: HubGroup[], cityName: string, transfe
     .flatMap((c): TransportCard[] => {
       if (c.cta.kind === "widget") return transfersVisible ? [{ ...pick(c), href: "/traslados", label: c.cta.label, external: false }] : [];
       if (!c.cities.some((x) => fold(x) === here)) return [];
-      return [{ ...pick(c), href: c.cta.url, label: c.cta.label, external: true }];
+      return [{ ...pick(c), href: c.cta.url, label: c.cta.label, external: c.cta.kind !== "catalog" }]; // REQ-11595
     });
 }
 const pick = (c: HubGroup["cards"][number]) => ({ id: c.id, title: c.title, description: c.description, chargedByLabel: c.chargedByLabel, price: c.price });
