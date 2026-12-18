@@ -45,7 +45,7 @@ const T = {
     cancel: (refund: string | null) => `Free cancellation${refund ? ` with a refund ${refund}` : ""} up to 24 h before the tour, from the link in your confirmation email.`,
     noShow: (arrival: boolean) => `If you cancel less than 24 h before or don't show up, there is no refund${arrival ? " of what you paid" : ""}.`,
   },
-  // REQ-11427: pt/fr/de/it con el mismo sentido (antes caían al inglés).
+  // REQ-11427 REQ-11527: pt/fr/de/it con el mismo sentido (antes caían al inglés).
   pt: {
     full: (p: PaidPrice) => `Você paga ${money(p.currency, p.fullPrice)} ao reservar.`,
     deposit: (p: PaidPrice) => `Hoje você paga um depósito de ${money(p.currency, p.payNow)}; o restante, ${money(p.currency, p.fullPrice - p.payNow)}, é pago no ponto de encontro.`,
@@ -79,12 +79,12 @@ const T = {
     noShow: (arrival: boolean) => `Se cancelli meno di 24 ore prima o non ti presenti, non c'è rimborso${arrival ? " di quanto pagato" : ""}.`,
   },
 };
-// REQ-11427
+// REQ-11427 REQ-11527
 const idioma = (lang: string): keyof typeof T => (lang in T ? lang : "en") as keyof typeof T;
 
 // REQ-097
 export function paidPolicy(price: PaidPrice | null, lang: string): PaidPolicy {
-  const t = T[idioma(lang)]; // REQ-11427
+  const t = T[idioma(lang)]; // REQ-11427 REQ-11527
   const kind = kindOf(price);
   const payment = !price ? null : kind === "arrival" ? t.arrival(price) : kind === "deposit" ? t.deposit(price) : t.full(price);
   // Con pago a la llegada no hay nada que reembolsar antes de las 24 h; después, lo pagado no se devuelve.
@@ -123,7 +123,7 @@ export function paidPolicyConfirmed(price: PaidPrice | null, lang: string, text:
   const base = paidPolicy(price, lang);
   // REQ-014 (gate C, piloto): el cargo es en euros.
   // REQ-937 (D4, términos §6–7): conversión aproximada y posibles comisiones del banco.
-  const chargeNote = CHARGE_NOTE[idioma(lang)]; // REQ-11427
+  const chargeNote = CHARGE_NOTE[idioma(lang)]; // REQ-11427 REQ-11527
   return { ...base, noShow: isRefundPolicyConfirmed(text) ? (text![lang as keyof RefundText] ?? text!.en) : null, chargeNote };
 }
 

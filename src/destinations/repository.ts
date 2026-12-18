@@ -97,7 +97,8 @@ export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknow
         `SELECT t."id", t."externalId", t."slug", t."cityId", t."countryId", ${TITLE} AS "title", t."providerTitle", t."priceValue", t."priceCurrency",
          t."rating", t."reviewsNumber", t."titleImageURL", t."duration", t."syncStatus", t."isActive", t."updatedAt",
          t."categoryId", t."durationMinutes", t."providerId", en."title" AS "titleEn"${opts.storedRead ? `, ${STORED_SELECT}` : ""}
-         FROM "Tour" t JOIN "City" c ON c."id" = t."cityId" ${JOIN_TITLES}${opts.storedRead ? ` ${STORED_JOIN("t")}` : ""} WHERE ${LISTED()} AND c."slug" IS NOT NULL` // REQ-11445
+         FROM "Tour" t ${JOIN_TITLES}${opts.storedRead ? ` ${STORED_JOIN("t")}` : ""} WHERE ${LISTED()}` // REQ-11445
+        // REQ-11454: sin JOIN de City (37,929 → 28,208 filas por armado): el árbol solo cuelga tours de `cities()`, que ya trae las de slug.
       );
       return rows.map((r) => ({
         id: String(r.id), externalId: Number(r.externalId), slug: (r.slug as string | null) ?? null, cityId: Number(r.cityId), countryId: Number(r.countryId),
