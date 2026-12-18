@@ -54,11 +54,38 @@ describe("REQ-11364: voucher en idiomas sin traducción", () => {
     expect(avisoIdiomaVoucher("fr")).toContain("Este comprobante está disponible en español e inglés.");
     expect(avisoIdiomaVoucher("es")).toBeNull();
     expect(avisoIdiomaVoucher("en")).toBeNull();
+    // REQ-11538 reemplaza la parte del voucher: una compra en pt ya no sale en español con el aviso, sino en portugués.
     const d = voucherDesdeReserva({ request, input, made: null, bookingConfirmation: "OX1", centavos: 1, tarifa: null, marca: { logoUrl: "l", siteUrl: "s" } });
-    expect(d.lang).toBe("es");
+    expect(voucherTangol({ ...d, lang: "es", idiomaPedido: "pt" }).html).toContain("data-aviso-idioma");
+    expect(voucherTangol({ ...d, lang: "es", idiomaPedido: null }).html).not.toContain("data-aviso-idioma");
+  });
+});
+
+describe("REQ-11538: voucher de Tangol en el idioma de la compra", () => {
+  const base = () => voucherDesdeReserva({ request, input, made: null, bookingConfirmation: "OX1", centavos: 1, tarifa: null, marca: { logoUrl: "l", siteUrl: "s" } });
+  it("REQ-11538: compra en pt → voucher en portugués, sin el aviso «solo español e inglés»", () => {
+    const d = base();
+    expect(d.lang).toBe("pt");
     const v = voucherTangol(d);
-    expect(v.text).toContain("Este comprobante está disponible en español e inglés.");
-    expect(v.html).toContain("data-aviso-idioma");
-    expect(voucherTangol({ ...d, idiomaPedido: null }).html).not.toContain("data-aviso-idioma");
+    expect(v.subject).toBe("Travel Puzzle / Sua reserva está confirmada · SOL-1");
+    expect(v.text).toContain("sexta-feira, 15 de janeiro de 2027");
+    expect(v.text).toContain("1 adulto");
+    expect(v.text).toContain("Para sua reserva (alterações, cancelamento, dúvidas)");
+    expect(v.html).toContain('<html lang="pt"');
+    expect(v.html).not.toContain("data-aviso-idioma");
+    expect(v.text).not.toContain("Tu reserva");
+  });
+  it("REQ-11538: fr, de e it con su fecha, personas y contactos; zh sigue en español", () => {
+    const fr = voucherTangol({ ...base(), lang: "fr", infants: 2 });
+    expect(fr.text).toContain("vendredi 15 janvier 2027");
+    expect(fr.text).toContain("2 bébés");
+    expect(fr.text).toContain("Annulations et modifications");
+    const de = voucherTangol({ ...base(), lang: "de" });
+    expect(de.text).toContain("Freitag, 15. Januar 2027");
+    expect(de.subject).toContain("Ihre Buchung ist bestätigt");
+    const it_ = voucherTangol({ ...base(), lang: "it" });
+    expect(it_.text).toContain("venerdì 15 gennaio 2027");
+    expect(it_.text).toContain("Per la tua prenotazione");
+    expect(voucherDesdeReserva({ request: { ...request, language: "zh" }, input, made: null, bookingConfirmation: "OX1", centavos: 1, tarifa: null, marca: { logoUrl: "l", siteUrl: "s" } }).lang).toBe("es");
   });
 });

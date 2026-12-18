@@ -25,3 +25,14 @@ describe("REQ-659: idioma con el que pintó el servidor, leído de la cookie ant
     expect(cookieLanguage("")).toBe("es");
   });
 });
+
+describe("REQ-11537: idioma de la compra para todo mensaje al cliente", () => {
+  it("REQ-11537: devuelve el mismo idioma en los 6 del sitio (también pt-BR, EN); vacío u otro, español", async () => {
+    const { idiomaCompra } = await import("./locales");
+    expect(["es", "en", "pt", "fr", "de", "it"].map(idiomaCompra)).toEqual(["es", "en", "pt", "fr", "de", "it"]);
+    expect(idiomaCompra("pt-BR")).toBe("pt");
+    expect(idiomaCompra(" EN ")).toBe("en");
+    expect(idiomaCompra(null)).toBe("es");
+    expect(idiomaCompra("zh")).toBe("es");
+  });
+});

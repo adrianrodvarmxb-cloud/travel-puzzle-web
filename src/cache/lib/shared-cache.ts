@@ -14,7 +14,14 @@
 export interface L2Store {
   get(key: string): Promise<{ at: number; body: string } | null>;
   put(key: string, value: { at: number; body: string }, maxAgeSec: number): Promise<void>;
+  /**
+   * REQ-10987 (18-12-2026): candado global de recarga. true = este isolate puede rearmar la llave de la base; false =
+   * otro la está rearmando. Opcional: sin él, todo igual que antes.
+   */
+  lease?(key: string, ttlSec: number): Promise<boolean>;
 }
+/** REQ-10987: cuánto dura el candado global (KV pide 60 s como mínimo). */
+const LEASE_SEC = 60;
 export interface CachePolicy { ttlSec: number; staleSec: number }
 /**
  * REQ-1359: copia anterior mientras se arma la nueva (stale-while-revalidate al cambiar la versión de la llave).
@@ -104,6 +111,8 @@ export function createSharedCache(deps: {
     refreshing.set(key, t);
     background((async () => {
       try {
+        // REQ-10987: si otro isolate ya rearma esta llave, no se toca la base; se sigue sirviendo la copia.
+        if (!(await leaseFree(key))) { log('lease-held', key); return; }
         const value = await load();
         const at = now();
         l1set(key, { at, value });
@@ -111,6 +120,27 @@ export function createSharedCache(deps: {
       } catch (e) { log("background-refresh", e); } finally { refreshing.delete(key); }
     })());
     return true;
+  }
+
+  /** REQ-10987: pide el candado global; sin `lease` o si falla, se puede cargar. */
+  async function leaseFree(key: string): Promise<boolean> {
+    if (!deps.l2.lease) return true;
+    try { return await deps.l2.lease(key, LEASE_SEC); } catch (e) { log("lease", e); return true; }
+  }
+
+  /**
+   * REQ-10987: sin copia y con el candado en manos de otro isolate, espera (cada `waitMs`, hasta `maxWaitMs`) a que la
+   * nueva aparezca en L2 dentro de `maxStale`. Devuelve null si no llegó: entonces carga este isolate.
+   */
+  async function awaitOtherLoad(key: string, maxStale: number): Promise<unknown | null> {
+    const start = now();
+    while (now() - start < maxWaitMs) {
+      await delay(waitMs);
+      const value = await parsedFromL2(key, maxStale);
+      if (value !== null) return value;
+    }
+    log('lease-abandoned', key);
+    return null;
   }
 
   async function l2get(key: string) {
@@ -215,6 +245,11 @@ export function createSharedCache(deps: {
             log("previous-served", key);
             return prev as T;
           }
+        }
+        // REQ-10987: sin copia que servir y con otro isolate rearmando la llave, se espera su resultado en vez de cargar.
+        if (!hit && !shared && !(await leaseFree(key))) {
+          const other = await awaitOtherLoad(key, maxStale);
+          if (other !== null) { log('lease-waited', key); return other as T; }
         }
         try {
           const value = await load();

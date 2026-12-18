@@ -28,3 +28,21 @@ export function experiencesCount(n: string, lang: string): string {
   const [one, many] = COUNT[lang] ?? COUNT.en;
   return n === "1" ? `1 ${one}` : `${n} ${many}`;
 }
+
+/**
+ * REQ-11563: description de /tours en Google (Adri, 18-12-2026 14:33 UTC: «encuentra, compara y reserva experiencias […] a
+ * tours, excursiones y free tours en todo el mundo con precio final en tu moneda y con un asesor en tu idioma por WhatsApp»),
+ * tras comparar con los referentes (/mnt/project-files/seo-2026-12-17/descripcion-tours-referentes.md). Ya no repite la del inicio.
+ */
+const DESCRIPTION: Record<string, string> = {
+  es: "Encuentra, compara y reserva experiencias: tours, excursiones y free tours en todo el mundo, con precio final en tu moneda y asesor en tu idioma por WhatsApp.",
+  en: "Find, compare and book experiences: tours, day trips and free tours worldwide, with final prices in your currency and an advisor in your language on WhatsApp.",
+  pt: "Encontre, compare e reserve experiências: tours, excursões e free tours no mundo todo, com preço final na sua moeda e assessor no seu idioma pelo WhatsApp.",
+  fr: "Trouvez, comparez et réservez des expériences : visites, excursions et free tours partout, prix final dans votre devise et conseiller dans votre langue sur WhatsApp.",
+  de: "Erlebnisse finden, vergleichen und buchen: Touren, Ausflüge und Free Tours weltweit, mit Endpreis in Ihrer Währung und Beratung in Ihrer Sprache per WhatsApp.",
+  it: "Trova, confronta e prenota esperienze: tour, escursioni e free tour nel mondo, con prezzo finale nella tua valuta e consulente nella tua lingua su WhatsApp.",
+};
+// REQ-11563
+export function catalogDescription(lang: string): string {
+  return DESCRIPTION[lang] ?? DESCRIPTION.en;
+}
