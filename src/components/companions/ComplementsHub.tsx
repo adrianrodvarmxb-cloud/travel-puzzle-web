@@ -28,7 +28,7 @@ export function ComplementsHub({ groups, transferWidgetSrc }: { groups: HubGroup
                                     <button
                                         type="button"
                                         onClick={() => setPanel(c.chargedByLabel)}
-                                        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-sky-500 px-4 text-sm font-semibold text-white hover:bg-sky-400"
+                                        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-tp-cta px-4 text-sm font-semibold text-white hover:bg-tp-cta-hover"
                                     >
                                         {c.cta.label}
                                     </button>
@@ -37,7 +37,7 @@ export function ComplementsHub({ groups, transferWidgetSrc }: { groups: HubGroup
                                         href={c.cta.url}
                                         target="_blank"
                                         rel={c.cta.kind === 'deeplink' ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
-                                        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-sky-500 px-4 text-sm font-semibold text-white hover:bg-sky-400"
+                                        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-tp-cta px-4 text-sm font-semibold text-white hover:bg-tp-cta-hover"
                                     >
                                         {c.cta.label}
                                     </a>
