@@ -54,8 +54,8 @@ export function lineaFuente(fuentes: Fuente[], lang: string): string {
   }
   const fecha = fechaConsulta(VISA_CONSULTADO, l);
   return l === "es"
-    ? `Fuente: ${nombres.join("; ")}. Consultado el ${fecha}. Los requisitos pueden cambiar: verifícalos con la embajada o el consulado del destino antes de viajar.`
-    : `Source: ${nombres.join("; ")}. Checked on ${fecha}. Requirements can change: confirm them with the destination's embassy or consulate before you travel.`;
+    ? `Fuente: ${nombres.join("; ")}. Consultado el ${fecha}. Los requisitos pueden cambiar: verifícalos con la embajada o el consulado del destino antes de viajar. Estos requisitos son para pasaporte mexicano; si viajas con otro pasaporte, consulta la embajada o el consulado del destino.` // REQ-11565
+    : `Source: ${nombres.join("; ")}. Checked on ${fecha}. Requirements can change: confirm them with the destination's embassy or consulate before you travel. These requirements are for Mexican passport holders; if you travel on another passport, check with the destination's embassy or consulate.`;
 }
 
 /** ¿Hay datos para este país? */
