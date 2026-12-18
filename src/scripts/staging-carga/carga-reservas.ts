@@ -14,6 +14,7 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(sitio)) throw new Error("Solo con
 const etapas = (process.argv.slice(4).map(Number).filter((x) => x > 0 && x <= 5).length ? process.argv.slice(4).map(Number) : [0.5, 1, 2]).map((rps) => ({ rps, s: 60 }));
 const SECRET = process.env.AUTH_SECRET ?? "auth-secret-carga-local-0123456789abcdef";
 const COOKIE = "authjs.session-token";
+const CORRIDA = Date.now().toString(36); // correos únicos por corrida: sin choques con reservas de corridas anteriores
 
 async function cookie(email: string) {
   const t = await encode({ token: { email, name: "Carga", sub: email }, secret: SECRET, salt: COOKIE });
@@ -22,13 +23,13 @@ async function cookie(email: string) {
 
 let k = 0;
 async function reservar(): Promise<ResultadoReserva & { muestra: Muestra }> {
-  const i = ++k, email = `carga${i}@example.com`, conPago = i % 2 === 1;
+  const i = ++k, email = `carga-${CORRIDA}-${i}@example.com`, conPago = i % 2 === 1;
   const t0 = Date.now();
   try {
     const res = await fetch(`${sitio}/api/freetour/booking`, {
       method: "POST",
       headers: { "content-type": "application/json", cookie: await cookie(email) },
-      body: JSON.stringify({ eventId: conPago ? 1001 : 1002, adults: 2, children: 0, price: conPago ? 600 : 0, idempotencyKey: `carga-${i}`, contactIsAdult: true, customer: { email, firstName: "Carga", lastName: `Prueba ${i}`, phone: "5512345678" } }),
+      body: JSON.stringify({ eventId: conPago ? 1001 : 1002, adults: 2, children: 0, price: conPago ? 600 : 0, idempotencyKey: `carga-${CORRIDA}-${i}`, contactIsAdult: true, customer: { email, firstName: "Carga", lastName: `Prueba ${i}`, phone: "5512345678" } }),
       signal: AbortSignal.timeout(30000),
     });
     const json = (await res.json().catch(() => ({}))) as { booking?: { refNumber?: string }; paymentUrl?: string };
@@ -53,8 +54,10 @@ async function reservar(): Promise<ResultadoReserva & { muestra: Muestra }> {
     console.log(`etapa ${e.rps} reservas/s: n=${r.n} p50=${r.p50} p95=${r.p95} p99=${r.p99} ms errores=${r.errores} (${(r.tasaError * 100).toFixed(2)} %)`);
   }
   const stats = (await (await fetch(`${sim}/__stats`)).json()) as { reservas: string[]; anuladas: string[]; pagosProveedor: string[]; llamadas: Record<string, number>; fallosInyectados: number };
-  const filas = execFileSync("npx", ["wrangler", "d1", "execute", "DB", "--local", "--json", "--command", "SELECT refNumber FROM FreetourBooking"], { encoding: "utf8" });
-  const enBase = (JSON.parse(filas)[0]?.results ?? []).map((x: { refNumber: string }) => x.refNumber);
+  const filas = execFileSync("npx", ["wrangler", "d1", "execute", "DB", "--local", "--json", "--command", `SELECT refNumber, status FROM FreetourBooking WHERE email LIKE 'carga-${CORRIDA}-%'`], { encoding: "utf8" });
+  const filasD1 = (JSON.parse(filas)[0]?.results ?? []) as { refNumber: string; status: string }[];
+  const enBase = filasD1.map((x) => x.refNumber);
+  console.log(`estados en D1: ${JSON.stringify(filasD1.reduce<Record<string, number>>((a, x) => ((a[x.status] = (a[x.status] ?? 0) + 1), a), {}))}`);
   const c = cuadrarReservas(todos, { reservasProveedor: stats.reservas, anuladas: stats.anuladas, pagosProveedor: stats.pagosProveedor }, enBase);
   const porStatus = todos.reduce<Record<number, number>>((a, x) => ((a[x.status] = (a[x.status] ?? 0) + 1), a), {});
   console.log(`respuestas por código: ${JSON.stringify(porStatus)}`);
