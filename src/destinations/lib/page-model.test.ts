@@ -47,7 +47,7 @@ describe("REQ-099: titles y H1 por página", () => {
     const offer = (p: ReturnType<typeof tourPage>) => (p.jsonLd as Record<string, unknown>[]).map((n) => n.offers as { price: number; priceCurrency: string } | undefined).find(Boolean);
     const tangol = tourPage({ country: cdmx.country, city: cdmx.city, tour: { ...cdmx.city.paidTours[0], providerId: "tangol", price: 94, currency: "USD" }, siteUrl: site, lang: "es", rates });
     expect(offer(tangol)).toMatchObject({ price: 1743, priceCurrency: "MXN" }); // ceil(94 × 18 × 1.03)
-    expect(tangol.meta.description).toContain("MXN 1743");
+    expect(tangol.meta.description).toContain("MXN $1,743"); // REQ-11032: mismo formato que la ficha (antes «MXN 1743»)
     const ft = tourPage({ country: cdmx.country, city: cdmx.city, tour: { ...cdmx.city.paidTours[0], providerId: "freetour", price: 30, currency: "EUR" }, siteUrl: site, lang: "es", rates });
     expect(offer(ft)).toMatchObject({ price: 30, priceCurrency: "EUR" });
   });
