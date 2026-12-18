@@ -1,3 +1,4 @@
+import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 /**
  * REQ-11356 · REQ-11359 (frente #1206): correos automáticos de las reservas que viven en `TripRequest` (Tangol y Big
  * Bus por API, y los viajes bajo solicitud): recordatorio 48 h y de la mañana del tour (solo reservas confirmadas con
@@ -92,7 +93,8 @@ export interface TripEmailDeps {
 
 const dia = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const KIND = (k: AutoEmail) => `viaje_${k}`;
-const lang = (l: string): "es" | "en" => (l === "en" ? "en" : "es");
+const lang = (l: string): "es" | "en" => (l === "en" ? "en" : "es"); // Mila (es/en) hasta REQ-11541
+const idiomaCorreo = (l: string) => idiomaCompra(l); // REQ-11539
 
 /** Reserva confirmada con el operador por API (recordatorios). */
 // REQ-11356
@@ -205,7 +207,7 @@ async function candado(v: ViajeCandidato, d: TripEmailDeps, sent: Set<string>, s
 }
 
 function armar(kind: AutoEmail, v: ViajeCandidato, ctx: ContextoViaje | null, d: TripEmailDeps, resenaUrls: string[] | null = null) {
-  const l = lang(v.language);
+  const l = idiomaCorreo(v.language); // REQ-11539
   if (kind === "review") return correoResenaViaje({ lang: l, ref: v.ref, firstName: v.firstName, tourTitle: v.tripTitle, logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}), ...(resenaUrls ? { resenaUrls } : {}) });
   const det = ctx?.detalle ?? null;
   const recogida = recogidaDelVoucher(null, v.hotel, v.optionName, det?.recogida ?? null); // REQ-11357: misma regla que el voucher
