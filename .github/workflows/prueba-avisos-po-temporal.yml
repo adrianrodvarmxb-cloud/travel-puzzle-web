@@ -18,5 +18,7 @@ jobs:
           echo "== aviso de prueba =="
           curl -sS -w "\nHTTP %{http_code}\n" -X POST "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos" \
             -H "authorization: Bearer $S" -H "content-type: application/json" \
-            -d '{"negocio":"travel-puzzle","numero":"5216184486729","texto":"Prueba de avisos de Mila (diagnóstico 2, 18-dic). Si te llega, contéstale «hola».","plantilla":"resumen_proveedores"}'
-          # 2026-12-18T06:00Z entregas (Mila #278)
+            -d '{"negocio":"travel-puzzle","numero":"5216184486729","texto":"Prueba de avisos de Mila (prueba en ventana, 18-dic). Si te llega, contéstale «hola».","plantilla":"resumen_proveedores"}'
+          sleep 25; echo "== entregas despues =="
+          curl -sS "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos?plantillas=1" -H "authorization: Bearer $S" | python3 -c "import sys,json; d=json.load(sys.stdin); print(json.dumps(d.get('entregas',[])[:3],ensure_ascii=False))"
+          # 2026-12-18T06:05Z en ventana
