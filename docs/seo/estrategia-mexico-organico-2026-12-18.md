@@ -45,9 +45,9 @@ Lo que ya está bien y no se toca: www → apex con 301 (REQ-11526), URLs con fi
 Gates para Adri (uno por uno, en tarjeta):
 
 - **G-MX1 FIRMADO** (Adri, 18-12-2026 16:10 UTC, tras la investigación de 7 referentes `investigacion-titulos-pais-2026-12-18.md`): «Viajes a {país} desde México: circuitos y tours | Travel Puzzle»; países sin circuitos de agencia: «Tours en {país} desde México: free tours y excursiones | Travel Puzzle».
-- **G-MX2** Preguntas frecuentes en cada hub (A, recomendada) / no (B).
-- **G-MX3** Páginas por atracción: sí, solo con 3+ productos (A, recomendada) / no por ahora (B).
-- **G-MX4** «Boletos» en vez de «entradas» en español (A) / español neutro (B, recomendada mientras se vende a CO/CL/PE en fase 1, donde se dice «entradas»).
+- **G-MX2 FIRMADO** (16:11 UTC): «Sí, solo con datos que ya hay» → REQ-11577, PR #1446.
+- **G-MX3 FIRMADO** (16:14 UTC): «Sí, solo con 3 o más tours» → REQ-11579.
+- **G-MX4 FIRMADO** (16:15 UTC): «Mantener entradas» → REQ-11580.
 
 Cada acción de código lleva su folio, pruebas primero, humo 390/1366 y OK visual de Adri antes de publicar.
 
@@ -68,3 +68,7 @@ Cada acción de código lleva su folio, pruebas primero, humo 390/1366 y OK visu
 - Sin supervisión: `/goal Rubí: cada día, una acción de la tabla 3 que tenga gate firmado; evidencia = PR con humo verde o línea en H-63 del libro con fecha. Tope 10 turnos por día.`
 
 Fuentes: búsquedas de Google con ubicación México del 18-12-2026 (Firecrawl); páginas https://www.megatravel.com.mx/viajes-europa, https://mundojoven.com/tours, https://www.civitatis.com/mx/cusco/machu-picchu/; https://marketing4ecommerce.mx/civitatis-turismo-contenidos-seo/ (Civitatis, premio a mejor estrategia SEO en México 2024, redacción manual).
+
+## 7. Folios de las peticiones del 18-12 (Adri 16:17 UTC: «asigna folios para asegurar que se hace todo lo que te pido»)
+
+REQ-11574 estrategia · REQ-11576 títulos de país (PR #1444) · REQ-11577 preguntas frecuentes (PR #1446) · REQ-11579 páginas por atracción · REQ-11580 «entradas» · REQ-11581 título del inicio · REQ-11582 secciones para sitelinks · REQ-11583 Google Business Profile · REQ-11584 blog en Google · REQ-11585 Big Bus internacional · REQ-11566/11567 Europa (PR #1437/#1438).
