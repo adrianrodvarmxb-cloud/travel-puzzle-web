@@ -1,10 +1,10 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo, ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { SupportedLanguage } from '@/types';
 import { inScope, splitLocale } from '@/i18n/lib/path';
-import { isLocale } from '@/i18n/lib/locales';
+import { cookieLanguage, isLocale, needsServerRefresh } from '@/i18n/lib/locales';
 import { translate, initialDictionaries, withDictionary, type Dictionaries, type Dictionary } from '@/i18n/lib/dictionary';
 import { loadDictionary, esDictionary } from '@/i18n/load-dictionary';
 import { LoadingPage } from '@/components/layout/LoadingPage';
@@ -54,6 +54,15 @@ export function LanguageProvider({ children, onReady, initialLanguage, locked = 
   // Español mientras se detecta el idioma (igual que el servidor); luego: el elegido o el del navegador.
   // REQ-654: con `locked`, el primer render usa el idioma que pintó el servidor (INC-001: SSR = cliente).
   const [language, setLanguageState] = useState<SupportedLanguage>(initialLanguage ?? 'es');
+  // REQ-659: fuera del App Router (pruebas, páginas viejas) no hay router: entonces no se refresca.
+  let router: { refresh(): void } | null = null;
+  try {
+    router = useRouter(); // eslint-disable-line react-hooks/rules-of-hooks
+  } catch {
+    router = null;
+  }
+  const routerRef = useRef(router);
+  routerRef.current = router;
   const [isInitialized, setIsInitialized] = useState(false);
   const pathname = usePathname();
   // REQ-10869: diccionarios ya descargados (español siempre; los demás bajo demanda).
@@ -116,10 +125,16 @@ export function LanguageProvider({ children, onReady, initialLanguage, locked = 
         setIsInitialized(true);
         onReady?.();
       }, 100);
+    // REQ-659: si el servidor pintó en otro idioma (sin cookie), se vuelve a pedir ya con la cookie escrita.
+    const serverLang = cookieLanguage(typeof document === 'undefined' ? '' : document.cookie);
+    const syncServer = (lang: SupportedLanguage) => {
+      if (needsServerRefresh({ serverLang, appliedLang: lang, locked })) routerRef.current?.refresh();
+    };
     if (isLocale(savedLanguage)) {
       writeLanguageCookie(savedLanguage);
       // REQ-10869: la pantalla de carga sigue hasta que baja el diccionario (o falla: queda español).
       void applyLanguage(savedLanguage).then(ready);
+      syncServer(savedLanguage);
       return;
     }
 
@@ -129,6 +144,7 @@ export function LanguageProvider({ children, onReady, initialLanguage, locked = 
       localStorage.setItem('preferredLanguage', browserLang);
       writeLanguageCookie(browserLang);
       void applyLanguage(browserLang).then(ready);
+      syncServer(browserLang);
       return;
     }
 
