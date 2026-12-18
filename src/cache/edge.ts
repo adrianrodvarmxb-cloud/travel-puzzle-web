@@ -39,6 +39,12 @@ const shared = createSharedCache({
 /** Políticas (segundos). El catálogo se sincroniza una vez al día; 5–60 min es seguro. */
 export const POLICY = {
   toursList: { ttlSec: 300, staleSec: 3600 },
+  /**
+   * REQ-11531 (prueba de carga de la nota en Milenio, 18-12-2026): la disponibilidad en vivo de los proveedores (FREETOUR,
+   * Big Bus) iba al proveedor en cada visita a la ficha. 1 minuto compartido: en un pico, una llamada por ficha y minuto, no
+   * una por visitante. Sin copia vencida: la reserva vuelve a confirmar con el proveedor, como en los referentes.
+   */
+  disponibilidad: { ttlSec: 60, staleSec: 0 },
   tourDetail: { ttlSec: 600, staleSec: 6 * 3600 },
   countries: { ttlSec: 3600, staleSec: 24 * 3600 },
   /**
