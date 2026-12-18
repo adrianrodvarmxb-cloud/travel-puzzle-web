@@ -1,12 +1,22 @@
 /** Llamadas a la API de Stripe con fetch (sin SDK: más ligero en Workers). https://docs.stripe.com/api */
+import { baseLocal } from "@/ops/lib/base-local";
+
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
 const API = "https://api.stripe.com/v1";
 
-export function createStripeClient({ secretKey, fetch }: { secretKey: string; fetch: Fetch }) {
+/**
+ * REQ-11532: el staging de la prueba de carga apunta a stripe-mock en la misma máquina (Stripe pide no hacer pruebas de
+ * carga contra su API). Solo se acepta http a 127.0.0.1 o localhost; cualquier otra base se ignora para que la llave
+ * nunca salga a otro host. Producción no define `STRIPE_API_BASE`.
+ */
+export const stripeApiBase = (base: string | undefined): string => baseLocal(base, API);
+
+export function createStripeClient({ secretKey, fetch, apiBase }: { secretKey: string; fetch: Fetch; apiBase?: string }) {
+  const api = stripeApiBase(apiBase);
   async function post(path: string, form: Record<string, string> = {}, idempotencyKey?: string) {
     if (!secretKey) throw new Error("Falta STRIPE_SECRET_KEY");
-    const res = await fetch(`${API}${path}`, {
+    const res = await fetch(`${api}${path}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${secretKey}`, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": "2024-06-20",
