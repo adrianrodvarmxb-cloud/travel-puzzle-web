@@ -16,11 +16,11 @@ jobs:
           echo "== plantillas =="
           curl -sS "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos?plantillas=1" -H "authorization: Bearer $S"; echo
           echo "== aviso de prueba =="
-          for N in 5216184486729 5215536490320; do
+          for N in 5216184486729; do
             curl -sS -w "\nHTTP %{http_code}\n" -X POST "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos" \
               -H "authorization: Bearer $S" -H "content-type: application/json" \
               -d "{\"negocio\":\"travel-puzzle\",\"numero\":\"$N\",\"texto\":\"Prueba de avisos de Mila con el método de pago ya en Meta (18-dic). Si te llega, contéstale «hola».\",\"plantilla\":\"resumen_proveedores\"}"
           done
           sleep 25; echo "== entregas despues =="
           curl -sS "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos?plantillas=1" -H "authorization: Bearer $S" | python3 -c "import sys,json; d=json.load(sys.stdin); print(json.dumps(d.get('entregas',[])[:4],ensure_ascii=False))"
-          # 2026-12-18T06:27Z tarjeta 7244
+          # 2026-12-18T06:37Z tarjeta 7244, segunda
