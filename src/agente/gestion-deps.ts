@@ -91,7 +91,7 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
   if (!plan.ok || opciones.soloPlan) return { tipo: 'plan', plan };
   if (pedido.poAprobado && plan.tipo === 'cancelar' && plan.reembolsar.length) console.info(`[gestion] reembolso con OK del PO ${r.ref}: ${JSON.stringify(pedido.poNota ?? '')}`);
 
-  const stripe = createStripeClient({ secretKey: env.STRIPE_SECRET_KEY ?? '', fetch });
+  const stripe = createStripeClient({ secretKey: env.STRIPE_SECRET_KEY ?? '', fetch, apiBase: env.STRIPE_API_BASE /* REQ-11532 */ });
   // REQ-11284: lo que Mila ejecuta (cambio de fecha, cancelación) le escribe al cliente y al proveedor desde su buzón.
   // INC-039 (REQ-11470…11472): firma de Mila, presentación la primera vez y copia a Adri y Claudia (enviarComoMila).
   const send = (m: { to: string; subject: string; html: string; text: string }) =>

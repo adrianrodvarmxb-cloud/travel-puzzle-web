@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
-import { DestinationsLayout } from '@/components/destinations/DestinationsLayout';
+import { DestinationsLayout, Section } from '@/components/destinations/DestinationsLayout';
 import { findCountry } from '@/destinations/lib/catalog';
 import { countryPage } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
@@ -42,6 +42,18 @@ export default async function CountryPage({ params }: Props) {
                 ))}
             </ul>
             <FromBlog cards={blog.cards} guide={blog.guide} lang={lang} />
+            {p.faq.length > 0 && ( // REQ-11577
+                <Section id="preguntas" title={k.faqTitle}>
+                    <dl className="mt-4 max-w-3xl space-y-5">
+                        {p.faq.map((f) => (
+                            <div key={f.q}>
+                                <dt className="font-semibold text-white">{f.q}</dt>
+                                <dd className="mt-1 text-[#C9D6F5]">{f.a}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </Section>
+            )}
         </DestinationsLayout>
     );
 }
