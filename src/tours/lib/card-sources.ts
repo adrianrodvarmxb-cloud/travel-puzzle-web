@@ -71,3 +71,8 @@ export function withFinalHref(resolve?: Map<string, string>) {
   // Misma clave que canonicalHrefs (seo/lib/itemlist.ts); sin importarlo, para no llevar el catálogo al navegador.
   return <T extends { id: string }>(t: T): T & { href: string } => ({ ...t, href: resolve?.get(`tour:${t.id}`) ?? `/tours/${t.id}` });
 }
+
+/** REQ-11524: el viaje enlaza su ficha de /destinos (misma clave `viaje:{slug}` de canonicalHrefs), sin el 301 de /viajes. */
+export function withFinalTripPath(resolve?: Map<string, string>) {
+  return <T extends { path: string }>(t: T): T => ({ ...t, path: resolve?.get(`viaje:${t.path.split("/").pop()}`) ?? t.path });
+}

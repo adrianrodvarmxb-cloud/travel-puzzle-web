@@ -50,7 +50,7 @@
   "discover": [
     {
       "from": "/tours",
-      "pattern": "^/viajes/[^/]+/[^/?#]+$",
+      "pattern": "^/(viajes/[^/]+/[^/?#]+|destinos/[^/]+/[^/]+/[^/?#]+)$",
       "take": 2,
       "required": true
     },

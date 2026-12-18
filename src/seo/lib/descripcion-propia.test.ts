@@ -69,10 +69,12 @@ describe("REQ-11519: reglas de la description propia", () => {
     expect(tocaCorrerDescripciones(new Date("2026-12-18T05:01:00Z"))).toBe(false);
   });
 
-  it("REQ-11519: el interruptor es la palabra «descripciones-propias» en LOCALE_URLS_ENABLED (entra apagado)", () => {
+  it("REQ-11519: el interruptor es la palabra «descripciones-propias» en LOCALE_URLS_ENABLED (encendido tras aplicar la 0050)", () => {
     expect(descripcionesEncendidas({ LOCALE_URLS_ENABLED: "true,traducir-viajes" })).toBe(false);
     expect(descripcionesEncendidas({ LOCALE_URLS_ENABLED: "true,traducir-viajes,descripciones-propias" })).toBe(true);
-    expect(readFileSync("wrangler.jsonc", "utf8")).not.toContain("descripciones-propias");
+    // La lista de wrangler.jsonc también trae otras palabras (p. ej. «traducir-tours», REQ-11427): se lee el valor real.
+    const valor = readFileSync("wrangler.jsonc", "utf8").match(/"LOCALE_URLS_ENABLED": "([^"]*)"/)?.[1];
+    expect(descripcionesEncendidas({ LOCALE_URLS_ENABLED: valor })).toBe(true);
   });
 });
 
