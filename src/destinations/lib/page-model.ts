@@ -31,6 +31,7 @@ import { blockFacets, blockLabels, classifyBlock, publishedBlockOnly, taxonomyBl
 import { cardDuration } from "@/tours/lib/experience-card";
 import { freshSummary } from "@/departures/lib/summary";
 import type { SupportedLanguage } from "@/types";
+import { preguntasPais } from "./preguntas-pais";
 import { localeAlternates, localizedUrl } from "@/i18n/lib/alternates";
 import { localizePath } from "@/i18n/lib/path";
 import { hubCopy } from "./hub-copy";
@@ -182,6 +183,7 @@ export function destinosPage(tree: CountryNode[], siteUrl: string, lang: Support
 export function countryPage(country: CountryNode, siteUrl: string, lang: SupportedLanguage = "es") {
   const k = hubCopy(lang);
   const crumbs = [homeCrumb(lang), destinosCrumb(lang), { name: country.name, href: country.href }];
+  const faq = preguntasPais(country, lang);
   return {
     meta: localeMeta({
       title: hubTitle(country.name),
@@ -192,7 +194,8 @@ export function countryPage(country: CountryNode, siteUrl: string, lang: Support
     crumbs,
     featured: featuredCostoPrimeroDe(country.cities.flatMap(allTours), lang), // REQ-11218
     cities: country.cities.map((c) => ({ name: c.name, href: c.href, free: c.freeTours.length, tours: c.paidTours.length + c.ownTrips.length })),
-    jsonLd: present([touristDestinationJsonLd({ name: country.name, url: urlIn(siteUrl, country.href, lang), countryCode: country.iso2 }), crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, k.countryList(country.name), country.cities, lang)]),
+    faq, // REQ-11577
+    jsonLd: present([touristDestinationJsonLd({ name: country.name, url: urlIn(siteUrl, country.href, lang), countryCode: country.iso2 }), crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, k.countryList(country.name), country.cities, lang), faqJsonLd(faq)]),
   };
 }
 
