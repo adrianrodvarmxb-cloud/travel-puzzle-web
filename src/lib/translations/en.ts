@@ -78,6 +78,7 @@ export const en = {
   // REQ-480: insignia azul sobre la foto (el precio sigue con tours.free).
   'tours.freeBadge': 'Free Puzzle', // REQ-1103
   'tours.noResults': "No experiences found",
+  'tours.resultsHeading': 'Results', // REQ-11601
   'tours.description': 'Description',
   'tours.destination': 'Destination',
   'tours.provider': 'Provider',
@@ -114,7 +115,7 @@ export const en = {
   'tours.filters.priceRange': 'Price Range',
   'tours.filters.minPrice': 'Min',
   'tours.filters.maxPrice': 'Max',
-  'tours.filters.clearFilters': 'Clear Filters',
+  'tours.filters.clearFilters': 'Clear filters',
   
   // How It Works
   'howItWorks.title': 'How It Works',

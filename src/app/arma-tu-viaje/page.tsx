@@ -219,7 +219,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                     <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} /></SectionBoundary>
                                 </>
                             )}
-                            <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white hover:bg-sky-400">
+                            <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">
                                 {porDia.empty ? t.seeExperiences : t.addMore} {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
                             </Link>
                         </>
@@ -227,6 +227,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                     {suggestions.length > 0 && (
                         <SectionBoundary name="carrusel-arma-tu-viaje-vacio">
                             <div className="mt-10">
+                                <h2 className="sr-only">{t.startRail}</h2>{/* REQ-11601 */}
                                 <CardRail label={t.startRail}>
                                     {suggestions.map((c) => <ExperienceCard key={c.key} card={c} />)}
                                 </CardRail>

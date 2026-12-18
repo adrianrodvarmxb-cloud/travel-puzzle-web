@@ -34,7 +34,7 @@ export default async function TourRetiradoPage({ searchParams }: { searchParams:
                     <h1 className="font-display mt-2 text-3xl font-bold leading-tight text-white md:text-4xl">{v.title} ya no está disponible</h1>
                     <p className="mt-4 text-[#C9D6F5]">Ya no se puede reservar. En {v.cityName} hay otras experiencias disponibles.</p>
                     <div className="mt-8 flex flex-wrap gap-3">
-                        <Link href={v.cityHref} className="inline-flex min-h-11 items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white hover:bg-sky-400">Ver experiencias en {v.cityName}</Link>
+                        <Link href={v.cityHref} className="inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">Ver experiencias en {v.cityName}</Link>
                         <Link href="/destinos" className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white hover:bg-white/10">Todos los destinos</Link>
                     </div>
                 </section>
