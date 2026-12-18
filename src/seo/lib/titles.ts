@@ -63,9 +63,12 @@ export function fichaDescription(base: string, f: { duration: string | null; pri
   const es = lang === "es";
   // REQ-11032: duración y precio nunca se recortan; el recorte cae en el destacado y la frase base (≤ 155 con el «…»).
   const tail = [f.duration ? `${es ? "Duración" : "Duration"}: ${f.duration}.` : "", f.price ? `${f.price}.` : ""].filter(Boolean).join(" ");
-  const head = [f.highlight?.trim() ?? "", base.trim()].filter(Boolean).join(" ");
+  const hl = f.highlight?.trim() ?? "";
+  const room = FICHA_DESCRIPTION_MAX - (tail ? tail.length + 1 : 0);
+  // Con destacado, la frase base solo entra si cabe completa (nunca «con un…»).
+  const full = [hl, base.trim()].filter(Boolean).join(" ");
+  const head = !hl || full.length <= room ? full : hl;
   if (!tail) return clip(head, FICHA_DESCRIPTION_MAX - 1);
-  const room = FICHA_DESCRIPTION_MAX - tail.length - 1;
   if (room < 20) return clip(`${head} ${tail}`, FICHA_DESCRIPTION_MAX - 1);
   const h = head.length <= room ? head : clip(head, room - 1);
   return `${h} ${tail}`;
@@ -75,7 +78,7 @@ export function fichaDescription(base: string, f: { duration: string | null; pri
 export function fichaHighlight(text: string | null | undefined, max = 100): string | null {
   // Los resúmenes de algunos proveedores llegan con HTML, a veces escapado: se decodifica y se quitan las etiquetas.
   const decoded = (text ?? "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ");
-  const t = decoded.replace(/<\/(p|div|li|h\d)>/gi, ". ").replace(/<br\s*\/?>/gi, ". ").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/\.\s*\./g, ".").trim();
+  const t = decoded.replace(/<\/(p|div|li|h\d)>/gi, ". ").replace(/<br\s*\/?>/gi, ". ").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").replace(/\.\s*\./g, ".").trim();
   if (!t) return null;
   const end = t.search(/[.!?](\s|$)/);
   const first = end >= 0 ? t.slice(0, end + 1) : t;

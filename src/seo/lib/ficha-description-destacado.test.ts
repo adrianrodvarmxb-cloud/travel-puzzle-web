@@ -85,4 +85,11 @@ describe("REQ-11032: punto destacado en la description de la ficha", () => {
     expect(fichaHighlight("<p>Disfruta una noche con <strong>JOYÀ</strong>, el espectáculo.</p><p>Otra cosa.</p>")).toBe("Disfruta una noche con JOYÀ, el espectáculo.");
     expect(fichaHighlight("&lt;p&gt;Cena &amp; show en Cancún.&lt;/p&gt;")).toBe("Cena & show en Cancún.");
   });
+
+  // Preview 18-12: «🏔️ Descubrí…» y la frase base cortada a media palabra («con un…»).
+  it("REQ-11032: sin emojis y, si no cabe completa, la frase base se omite en vez de cortarse", () => {
+    expect(fichaHighlight("🏔️ Descubre el Cerro Tronador.")).toBe("Descubre el Cerro Tronador.");
+    const d = fichaDescription("Excursión de un día en Antofagasta De La Sierra con un guía local.", { duration: null, price: "Desde MXN $13,080", highlight: "Conoce un salar no solo panorámico sino lleno de historia en la provincia de Catamarca." }, "es");
+    expect(d).toBe("Conoce un salar no solo panorámico sino lleno de historia en la provincia de Catamarca. Desde MXN $13,080.");
+  });
 });
