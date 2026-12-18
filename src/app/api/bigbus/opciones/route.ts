@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { octoApiFromEnv, planStoreFromEnv } from '@/octo/deps';
+import { cached, cacheKey, POLICY } from '@/cache/edge';
 import { publicCalendar, publicCity } from '@/octo/lib/public-view';
 
 export const dynamic = 'force-dynamic';
@@ -26,8 +27,11 @@ export async function GET(request: Request) {
     if (!option) return NextResponse.json({ error: 'not_found' }, { status: 404 });
     try {
         // REQ-3436: precios en la moneda del producto en el plan (USD si Big Bus la ofrece).
-        const cal = await api.availabilityCalendar({ productId, optionId, localDateStart: from, localDateEnd: to, currency: product?.currency ?? undefined });
-        return NextResponse.json({ city, calendar: publicCalendar(cal.items) });
+        const currency = product?.currency ?? undefined;
+        // REQ-11531: un minuto compartido por producto, opción y rango; un error no se guarda.
+        const calendar = await cached(cacheKey('disponibilidad-bigbus', { productId, optionId, from, to, currency }), POLICY.disponibilidad,
+            async () => publicCalendar((await api.availabilityCalendar({ productId, optionId, localDateStart: from, localDateEnd: to, currency })).items));
+        return NextResponse.json({ city, calendar });
     } catch (e) {
         console.error('[bigbus-octo] calendario:', (e as Error).message);
         return NextResponse.json({ city, calendar: [] }, { status: 502 });

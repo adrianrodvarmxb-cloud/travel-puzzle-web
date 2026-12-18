@@ -2,8 +2,8 @@
  * REQ-11206, REQ-11211 · Precio para Mila en pesos (MXN), el mismo que ve el cliente en el sitio y el que cobra Stripe.
  * - Lo cobra Travel Puzzle con Stripe (agencias, Tangol): pesos FINALES con el colchón de tipo de cambio incluido, sin
  *   «aprox.» ni línea aparte (PO, 11 dic 2026, opción A; como GetYourGuide y Booking).
- * - Lo cobra el proveedor en su moneda (FREETOUR, en EUR en su checkout, regla D4): la moneda original primero y los
- *   pesos como aproximados, con el aviso de comisiones del banco.
+ * - Lo cobra el proveedor en su moneda (FREETOUR, en EUR en su checkout, regla D4): pesos sin «unos» (REQ-11591),
+ *   «Equivale a €X EUR» y el aviso de comisiones del banco.
  * Sin tipo de cambio, la moneda original. Puro; idioma fijo (INC-001).
  */
 import { finalMXN, formatMoney, MOSTRAR_MONEDA_PROVEEDOR, providerCurrencyText, toMXN, type FxRates } from "@/trips/lib/money";
@@ -24,6 +24,12 @@ const PROVEEDOR_REFERENTE = {
   es: (orig: string, mxn: string | null, c: "EUR" | "USD") => `${orig} por persona (${mxn ? `unos ${mxn} pesos; ` : ""}se cobra en ${MONEDA.es[c]} y tu banco puede cobrar comisión)`,
   en: (orig: string, mxn: string | null, c: "EUR" | "USD") => `${orig} per person (${mxn ? `about ${mxn} MXN; ` : ""}charged in ${MONEDA.en[c]} and your bank may add a fee)`,
 } as const;
+// REQ-11591
+const PROVEEDOR_AVISO = {
+  es: (c: "EUR" | "USD") => `se cobra en ${MONEDA.es[c]} y tu banco puede cobrar comisión`,
+  en: (c: "EUR" | "USD") => `charged in ${MONEDA.en[c]} and your bank may add a fee`,
+} as const;
+void PROVEEDOR_REFERENTE;
 
 // REQ-11206, REQ-11211
 export function precioAgente(amount: number, currency: string, rates: FxRates | null, lang: string, o: { providerId?: string | null } = {}): string | null {
@@ -39,7 +45,10 @@ export function precioAgente(amount: number, currency: string, rates: FxRates | 
   const original = formatMoney(amount, cur as Cur, fmt);
   if (cobraElProveedor(cur, o.providerId)) {
     const mxn = toMXN(amount, cur as Cur, rates);
-    return PROVEEDOR_REFERENTE[fmt](sinCodigo(original), mxn === null ? null : sinCodigo(formatMoney(mxn, "MXN", fmt)), cur as "EUR" | "USD"); // REQ-11239
+    // REQ-11591 (PO, 18 dic 2026: «unos $320 pesos» también es aproximado): mismos pesos que la tarjeta del sitio (REQ-11571),
+    // sin «unos»/«about», con «Equivale a €X EUR» y el aviso del banco (D4). PROVEEDOR_REFERENTE queda oculto (reversible).
+    if (mxn === null) return `${sinCodigo(original)} ${t.per} (${PROVEEDOR_AVISO[fmt](cur as "EUR" | "USD")})`;
+    return `${formatMoney(mxn, "MXN", fmt)} ${t.per} · ${providerCurrencyText(original, fmt)} (${PROVEEDOR_AVISO[fmt](cur as "EUR" | "USD")})`;
   }
   const fin = finalMXN(amount, cur as Cur, rates);
   if (fin === null) return `${original} ${t.per}`;
