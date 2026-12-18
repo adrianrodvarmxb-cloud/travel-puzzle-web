@@ -60,8 +60,8 @@ export function toPresenciaTangol(rows: readonly TourPresenciaRow[], runStartedA
   });
 }
 
-// REQ-10876, REQ-10877
-export function planCierreTangol(i: { tours: readonly TourPresenciaRow[]; runStartedAt: Date | null; hoy?: string }): CierreTangol {
+// REQ-10876, REQ-10877, REQ-11514
+export function planCierreTangol(i: { tours: readonly TourPresenciaRow[]; runStartedAt: Date | null; hoy?: string; parcial?: boolean }): CierreTangol {
   const dia = i.hoy ?? (i.runStartedAt ?? new Date(0)).toISOString().slice(0, 10);
   const sinCambios = { updates: [] as PresenceUpdate[], counts: { missing: 0, removed: 0, reactivated: 0 } };
   if (!i.runStartedAt) {
@@ -80,6 +80,10 @@ export function planCierreTangol(i: { tours: readonly TourPresenciaRow[]; runSta
       aviso: decision.avisar ? { asunto: `Tangol: corrida bajo el tope (${hoy} de ${ayer} tours, ${dia})`, texto, whatsapp: texto } : null,
       resumen: decision.mensaje,
     };
+  }
+  // REQ-11514: si falló la lista de algún destino, sus tours no se vieron por la falla, no porque Tangol los quitara.
+  if (i.parcial) {
+    return { decision, conteo: { ayer, hoy }, ...sinCambios, aviso: null, resumen: `${decision.mensaje} Corrida parcial (falló la lista de algún destino): no se marca faltante ni se oculta ningún tour.` };
   }
   const { updates, counts } = presenceTransitions(presencia, { removeAfter: TANGOL_OCULTAR_TRAS_CORRIDAS });
   const resumen = `${decision.mensaje} Presencia: ${counts.missing} faltante(s) por primera vez, ${counts.removed} oculto(s) tras ${TANGOL_OCULTAR_TRAS_CORRIDAS} corridas, ${counts.reactivated} de vuelta.`;
