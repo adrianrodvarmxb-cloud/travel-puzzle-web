@@ -26,10 +26,17 @@ function pathOf(url: string | undefined): string {
   try { const u = new URL(url); return `${u.pathname}${u.search}`; } catch { return url; }
 }
 
+const ERROR_MAX = 1500;
+const text = (l: TailLog) => (l.message ?? []).map((m) => (typeof m === "string" ? m : JSON.stringify(m))).join(" ");
+
 function cacheLogs(logs: TailLog[] | undefined): string[] {
-  return (logs ?? [])
-    .map((l) => (l.message ?? []).map((m) => (typeof m === "string" ? m : JSON.stringify(m))).join(" "))
-    .filter((m) => m.includes(CACHE_TAG));
+  return (logs ?? []).map(text).filter((m) => m.includes(CACHE_TAG));
+}
+
+/** REQ-10956 (deploy 50145104415): el `console.error` del Worker, donde Next.js deja el stack; cortado a ERROR_MAX. */
+function errorLogs(logs: TailLog[] | undefined): string[] {
+  return (logs ?? []).filter((l) => l.level === "error").map(text).filter((m) => !m.includes(CACHE_TAG))
+    .map((m) => (m.length > ERROR_MAX ? `${m.slice(0, ERROR_MAX)}…` : m));
 }
 
 export function tailHighlights(lines: string[]): string[] {
@@ -46,6 +53,7 @@ export function tailHighlights(lines: string[]): string[] {
     const ray = req?.headers?.["cf-ray"] ? ` cf-ray=${req.headers["cf-ray"]}` : "";
     if (typeof status === "number" && status >= 500) out.push(`${head}${status} ${where}${ray}`);
     for (const m of cacheLogs(ev.logs)) out.push(`${head}${where}: ${m}`);
+    for (const m of errorLogs(ev.logs)) out.push(`${head}${where}: error ${m}`); // REQ-10956
     if (ev.outcome && ev.outcome !== "ok") {
       const exc = (ev.exceptions ?? []).map((e) => `${e.name ?? "Error"}: ${e.message ?? ""}`).join("; ");
       out.push(`${head}${ev.outcome} ${where}${ray}${exc ? ` ${exc}` : ""}`);

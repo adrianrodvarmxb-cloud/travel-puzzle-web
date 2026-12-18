@@ -27,7 +27,7 @@ describe("REQ-11270: una sola entidad de negocio con founder y personas con @id 
       jobTitle: "Director Growth Marketing",
       worksFor: { "@id": ORG },
     });
-    expect(personLd(site, AUTHORS.claudia)).toMatchObject({ name: "Claudia Leticia Rodríguez Laveaga", jobTitle: "Founder & CEO" });
+    expect(personLd(site, AUTHORS.claudia)).toMatchObject({ name: "Claudia Leticia Rodríguez Laveaga", jobTitle: "CEO & Founder" }); // REQ-11508
   });
 
   it("REQ-11270: sameAs de una persona solo con URLs https reales (nunca se inventa)", () => {

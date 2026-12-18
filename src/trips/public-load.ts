@@ -27,6 +27,7 @@ import { policySummary, politicaConRespaldo } from "./lib/cancel-policy";
 import { ownTripGroup } from "@/tours/lib/extra-filters";
 import { isDayTripTrip } from "@/home/lib/experience-format";
 import { tripFormat } from "@/tours/lib/card-format";
+import { tripCardSourcesMemo } from "./card-sources-cache"; // REQ-11454
 
 export const isOwnToursEnabled = (v: string | undefined) => v === "true";
 /** Interruptores leídos del entorno (viajes propios y transporte por separado). */
@@ -116,6 +117,29 @@ export function toCard(t: StoredTrip & { translations?: unknown; createdAt?: Dat
   };
 }
 
+/** REQ-11454: viaje publicado listo para armar su tarjeta en cualquier idioma (sin Date: viaja por la caché como JSON). */
+export type CardSource = StoredTrip & { translations?: unknown; createdAt?: string; agencyName?: string | null };
+type Visibility = ReturnType<typeof siteVisibility>;
+/** REQ-11454: memo de las filas sin idioma (llave por interruptores). */
+export type CardSourcesMemo = (vis: Visibility, load: () => Promise<CardSource[]>) => Promise<CardSource[]>;
+type PublishedRow = Awaited<ReturnType<typeof publishedRows>>[number];
+
+/**
+ * REQ-11454: lee D1 una sola vez para todos los idiomas. Antes cada idioma repetía Trip completo + Agency.
+ * Un error de D1 no se guarda en el memo (el `cached` no guarda rechazos) y `loadTripCards` lo sigue atrapando.
+ */
+export async function loadCardSources(vis: Visibility, memo: CardSourcesMemo, read: () => Promise<PublishedRow[]> = publishedRows): Promise<CardSource[]> {
+  return memo(vis, async () => {
+    const rows = (await read()).filter((r) => isKindVisible(r.kind, vis));
+    // REQ-1344: el viaje se arma de la fila ya leída (antes 1 + N consultas); un registro malo se descarta y se registra.
+    const trips = rowsToTrips(rows, (r) => toTrip(r), (id, m) => console.error(`[viajes] viaje ${id} descartado:`, m));
+    // REQ-268: cada viaje con su fila por id (antes, por posición: un null corría las traducciones).
+    return pairById(rows, trips as (StoredTrip | null)[]).map(({ row, trip }) => ({
+      ...trip, translations: row.translations, createdAt: new Date(row.createdAt).toISOString(), agencyName: row.agency?.name ?? null,
+    }));
+  });
+}
+
 /** Tarjetas de todos los viajes publicados (pocos: se filtran en el cliente). */
 export async function loadTripCards(lang: string): Promise<TripCard[]> {
   const vis = siteVisibility();
@@ -127,12 +151,9 @@ export async function loadTripCards(lang: string): Promise<TripCard[]> {
     // REQ-268: con la caché fría no hay copia anterior que servir; si D1 está saturada (N+2 consultas), se reintenta
     // con espera (como el catálogo, REQ-029) en vez de pintar /tours y el inicio sin viajes propios.
     return await cached(cacheKey("tripCards", { lang, own: String(vis.own), transport: String(vis.transport), v: "12" /* REQ-11211 precio final en pesos con el colchón; REQ-3526 las tarjetas llevan mapPoint (la copia v10 no lo trae); REQ-1344 todos los publicados (sin tope de 200); REQ-1250 Tour / Visita guiada / Caminata; REQ-524 con proveedor; REQ-535/540…545 formato con el criterio del PO */ }), POLICY.toursList, () => withRetry(async () => {
-      const [all, fx] = await Promise.all([publishedRows(), loadFx()]);
-      const rows = all.filter((r) => isKindVisible(r.kind, vis));
-      // REQ-1344: el viaje se arma de la fila ya leída (antes 1 + N consultas); un registro malo se descarta y se registra.
-      const trips = rowsToTrips(rows, (r) => toTrip(r), (id, m) => console.error(`[viajes] viaje ${id} descartado:`, m));
-      // REQ-268: cada viaje con su fila por id (antes, por posición: un null corría las traducciones).
-      return pairById(rows, trips as (StoredTrip | null)[]).map(({ row, trip }) => toCard({ ...trip, translations: row.translations, createdAt: row.createdAt, agencyName: row.agency?.name ?? null }, lang, fx));
+      // REQ-11454: las filas se leen una vez para los 6 idiomas; aquí solo se arma la tarjeta en el idioma pedido.
+      const [sources, fx] = await Promise.all([loadCardSources(vis, tripCardSourcesMemo), loadFx()]);
+      return sources.map((s) => toCard(s, lang, fx));
     }));
   } catch (error) {
     console.error("[viajes] no se cargaron las tarjetas:", (error as Error).message);
@@ -187,6 +208,7 @@ export async function requestDeps(): Promise<import("./requests").RequestDeps> {
     random: () => crypto.randomUUID().replace(/-/g, ""),
     siteUrl: env.SITE_URL ?? "",
     whatsapp: env.WHATSAPP_NUMBER,
+    fx: loadFx, // REQ-11458
     async findTrip(id) {
       const t = await repo.findById(id);
       return t && t.status === "published" && isKindVisible(t.kind, siteVisibility()) ? { ...t, path: tripPath(t) } : null;

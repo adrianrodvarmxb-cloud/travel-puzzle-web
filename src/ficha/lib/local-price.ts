@@ -67,14 +67,26 @@ export function formatAmount(amount: number, currency: string, lang: FichaLang |
   return `${currency} ${sym}${grouped}${dec ? `.${dec}` : ""}`;
 }
 
-interface Copy { approx: string; charged: string; free: string; per: Record<FichaPrice["per"], string>; fxNote: (charge: string, shown: string) => string; final?: string }
+interface Copy { approx: string; charged: string; free: string; per: Record<FichaPrice["per"], string>; fxNote: (charge: string, shown: string) => string; final?: string; /** REQ-11458 */ cobroPesos: string; /** REQ-11458 */ masCambio: (pct: number) => string }
 const COPY: Record<FichaLang, Copy> = {
-  es: { approx: "aprox.", charged: "se cobra en", free: "Free tour" /* REQ-11250 */, per: { person: "por persona", group: "por grupo", total: "en total" }, fxNote: (ch, sh) => `Se cobra en ${ch}. El monto en ${sh} puede variar según el tipo de cambio.`, final: "Precio final en pesos" },
-  en: { approx: "approx.", charged: "charged in", free: "Free tour" /* REQ-11250 */, per: { person: "per person", group: "per group", total: "in total" }, fxNote: (ch, sh) => `Charged in ${ch}. The ${sh} amount may vary with the exchange rate.`, final: "Final price in Mexican pesos" },
-  pt: { approx: "aprox.", charged: "cobrado em", free: "Free tour" /* REQ-11250 */, per: { person: "por pessoa", group: "por grupo", total: "no total" }, fxNote: (ch, sh) => `Cobrado em ${ch}. O valor em ${sh} pode variar conforme o câmbio.`, final: "Preço final em pesos mexicanos" },
-  fr: { approx: "env.", charged: "facturé en", free: "Free tour" /* REQ-11250 */, per: { person: "par personne", group: "par groupe", total: "au total" }, fxNote: (ch, sh) => `Facturé en ${ch}. Le montant en ${sh} peut varier selon le taux de change.`, final: "Prix final en pesos mexicains" },
-  de: { approx: "ca.", charged: "abgerechnet in", free: "Free tour" /* REQ-11250 */, per: { person: "pro Person", group: "pro Gruppe", total: "insgesamt" }, fxNote: (ch, sh) => `Abgerechnet in ${ch}. Der Betrag in ${sh} kann je nach Wechselkurs abweichen.`, final: "Endpreis in mexikanischen Pesos" },
-  it: { approx: "circa", charged: "addebitato in", free: "Free tour" /* REQ-11250 */, per: { person: "a persona", group: "a gruppo", total: "in totale" }, fxNote: (ch, sh) => `Addebitato in ${ch}. L'importo in ${sh} può variare in base al cambio.`, final: "Prezzo finale in pesos messicani" },
+  es: { approx: "aprox.", charged: "se cobra en", free: "Free tour" /* REQ-11250 */, per: { person: "por persona", group: "por grupo", total: "en total" }, fxNote: (ch, sh) => `Se cobra en ${ch}. El monto en ${sh} puede variar según el tipo de cambio.`, final: "Precio final en pesos", cobroPesos: "Se cobra en pesos", masCambio: (pct) => `+ ${pct} % de tipo de cambio` },
+  en: { approx: "approx.", charged: "charged in", free: "Free tour" /* REQ-11250 */, per: { person: "per person", group: "per group", total: "in total" }, fxNote: (ch, sh) => `Charged in ${ch}. The ${sh} amount may vary with the exchange rate.`, final: "Final price in Mexican pesos", cobroPesos: "Charged in Mexican pesos", masCambio: (pct) => `+ ${pct} % exchange rate` },
+  pt: { approx: "aprox.", charged: "cobrado em", free: "Free tour" /* REQ-11250 */, per: { person: "por pessoa", group: "por grupo", total: "no total" }, fxNote: (ch, sh) => `Cobrado em ${ch}. O valor em ${sh} pode variar conforme o câmbio.`, final: "Preço final em pesos mexicanos", cobroPesos: "Cobrado em pesos mexicanos", masCambio: (pct) => `+ ${pct} % de câmbio` },
+  fr: { approx: "env.", charged: "facturé en", free: "Free tour" /* REQ-11250 */, per: { person: "par personne", group: "par groupe", total: "au total" }, fxNote: (ch, sh) => `Facturé en ${ch}. Le montant en ${sh} peut varier selon le taux de change.`, final: "Prix final en pesos mexicains", cobroPesos: "Facturé en pesos mexicains", masCambio: (pct) => `+ ${pct} % de taux de change` },
+  de: { approx: "ca.", charged: "abgerechnet in", free: "Free tour" /* REQ-11250 */, per: { person: "pro Person", group: "pro Gruppe", total: "insgesamt" }, fxNote: (ch, sh) => `Abgerechnet in ${ch}. Der Betrag in ${sh} kann je nach Wechselkurs abweichen.`, final: "Endpreis in mexikanischen Pesos", cobroPesos: "Abgerechnet in mexikanischen Pesos", masCambio: (pct) => `+ ${pct} % Wechselkurs` },
+  it: { approx: "circa", charged: "addebitato in", free: "Free tour" /* REQ-11250 */, per: { person: "a persona", group: "a gruppo", total: "in totale" }, fxNote: (ch, sh) => `Addebitato in ${ch}. L'importo in ${sh} può variare in base al cambio.`, final: "Prezzo finale in pesos messicani", cobroPesos: "Addebitato in pesos messicani", masCambio: (pct) => `+ ${pct} % di cambio` },
+};
+
+/** REQ-11458: «+ 3 % de tipo de cambio» en el idioma (lo usan también las tarjetas y el carrito). */
+// REQ-11458
+export function masCambioTexto(lang: FichaLang | string, pct = FX_CUSHION_PCT_DEFAULT): string {
+  return (COPY[lang as FichaLang] ?? COPY.en).masCambio(pct);
+}
+
+/** REQ-11458: «USD $98» → «$98 USD» (el orden de «Equivale a $98 USD»). */
+const amountFirst = (formatted: string): string => {
+  const m = /^([A-Z]{3})\s+(.+)$/.exec(formatted.trim());
+  return m ? `${m[2]} ${m[1]}` : formatted.trim();
 };
 
 /** Precio que ve el visitante: en su moneda si se puede convertir, si no en la del proveedor; siempre con la del cargo. */
@@ -92,8 +104,13 @@ export function localPrice(price: FichaPrice, ctx: { visitorCountry: string | nu
     // PO, 16 dic 2026: además de los pesos, el precio en la moneda que cobra el proveedor (va primero en la nota).
     const prov = MOSTRAR_MONEDA_PROVEEDOR ? providerCurrencyText(formatAmount(price.amount, price.currency, ctx.lang), ctx.lang) : null;
     if (target && other !== null) {
-      const fx = c.fxNote(formatAmount(fin, "MXN", ctx.lang), target);
-      return { shown: { amount: other, currency: target, approx: true }, charge, text: `${formatAmount(other, target, ctx.lang)} ${c.per[price.per]}`, note: prov ? `${prov}. ${fx}` : fx };
+      // REQ-11458 (PO, 17-12-2026, opción C del PR #1352): fuera de México, la moneda del visitante (sale de los pesos
+      // finales, así que ya trae el 3 %), la del proveedor y los pesos del cargo; sin «puede variar». Si las dos monedas
+      // son la misma, «$98 USD + 3 % de tipo de cambio» explica por qué el precio grande es mayor.
+      const cargo = `${c.cobroPesos}: ${formatAmount(fin, "MXN", ctx.lang)}`;
+      const provAmount = amountFirst(formatAmount(price.amount, price.currency, ctx.lang));
+      const prim = target === price.currency ? `${provAmount} ${c.masCambio(FX_CUSHION_PCT_DEFAULT)}` : prov;
+      return { shown: { amount: other, currency: target, approx: true }, charge, text: `${formatAmount(other, target, ctx.lang)} ${c.per[price.per]}`, note: prim ? `${prim} · ${cargo}` : cargo };
     }
     const fin_ = c.final ?? COPY.es.final ?? "";
     return { shown: { amount: fin, currency: "MXN", approx: false }, charge, text: mxnText, note: prov ? `${prov} · ${fin_}` : fin_ };

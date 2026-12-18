@@ -19,6 +19,26 @@ Sigue el estándar do-plan y las reglas fijas de Adri:
 - Fuera de la autorización global, se le preguntan al PO en el momento: cobros o reembolsos reales y encender lo que cobra (carrito, paso de reserva), DNS, borrar datos o ramas, mensajes a clientes, leads o proveedores, plantillas de Meta y publicar un prompt nuevo de Mila en el número real. Los valores de secretos los carga el PO: un agente no los tiene y no los escribe.
 - Revisión de tipos siempre (PO, 16-11-2026: «ok la revisión y hazlo siempre que exista posibilidad de error»): todo cambio de código corre `npx tsc --noEmit` antes de subirse, además de sus pruebas.
 
+## Antes de preguntarle al PO (regla del PO, 17-12-2026: «por qué me preguntas esto si ya está definido»; se folia el 21-12 por el congelamiento)
+Ninguna sesión, agente ni tarea programada le manda una tarjeta o pregunta al PO sin antes revisar, en este orden, y citar en la tarjeta lo que revisó:
+1. Lo firmado: el ejemplar FIRMADO del contrato o convenio (no el borrador v-N) y sus anexos.
+2. Lo escrito: el hilo de correo completo con el proveedor (cuerpo y adjuntos) y su expediente.
+3. Lo decidido: la memoria del proyecto (`MEMORY.md` y sus documentos), `docs/` (gates firmados), `docs/requisitos.md` y este archivo.
+4. La regla de decisión del PO (10-12-2026): decidir como los referentes (Viator, GetYourGuide, Civitatis) + lo que define cada proveedor.
+Si una de las cuatro lo resuelve, NO se pregunta: se aplica y se le avisa en una línea con la fuente (cláusula y página, correo, fecha de la decisión). Solo se pregunta lo que ninguna resuelve, o lo que mueve dinero, es legal/firma, público o irreversible, y la tarjeta dice por qué no lo resolvieron las cuatro. Una pregunta del PO en el chat («quiero X») ya es la decisión: no se le pregunta de nuevo con otra opción recomendada.
+
+## Lecciones que se repiten (PO, 18-12-2026, tarjeta «Sí, todas»; fuente `docs/lecciones.md`)
+Antes de cada tarea se leen las lecciones de su área; toda corrección agrega su fila L-### el mismo turno.
+- M1 «Listo» solo con evidencia en producción (URL, curl o PR fusionado y desplegado), nunca al decidir ni con el PR abierto.
+- M3 Toda petición o promesa entra al libro único (`control/peticiones-vivas.json`) con dueño el mismo turno; ningún hilo se resuelve ni una tarjeta se da por cerrada con algo pendiente adentro.
+- M4 Se prueba con respuestas reales del proveedor guardadas como fixture y con más de un proveedor, no solo con fixtures idealizados de uno.
+- M7 Antes de publicar se mide memoria, CPU, tamaño de sentencia y lecturas de D1 con volúmenes de producción.
+- M8 Ningún correo o acuerdo a proveedor sale sin los pasos del candado (`agente-convenios/candado-proveedor.md`): Consulta Legal desde la v1, Word final abierto y leído antes de adjuntarlo, horario de oficina del proveedor, Mila con copia a Adri y Claudia.
+- M9 Al apagar un agente o una tarea programada, su cola se reasigna el mismo turno; nada depende de un agente apagado.
+- M10 Una definición se implementa por proveedor o por dominio, nunca como caso del primer proveedor ni copiada de otro contexto (p. ej. referentes) sin revisar sus supuestos.
+- M11 Si dos reglas o registros se contradicen, una sola tarjeta a Adri y se corrigen todos los lugares donde vive (CLAUDE.md, memoria, requisitos, libro) el mismo turno.
+- M12 Lo que las pruebas no ven lleva alerta o recordatorio: plan y R2 de Cloudflare, tamaño de la base, publicación real en redes, correos a terceros sin respuesta y lo que Adri deja para después.
+
 ## Catálogo único (REQ-1605, regla del PO)
 - Todo producto publicado de cualquier proveedor sale en el mapa, en /tours, en el buscador y en los filtros, como en GetYourGuide, Civitatis y Viator. Proveedor nuevo = mismo trato; una excepción solo con decisión escrita del PO.
 

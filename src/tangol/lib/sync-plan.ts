@@ -49,6 +49,19 @@ export interface TangolSyncState {
   runStartedAt: Date | null;
 }
 
+/** REQ-11514: la corrida tuvo un destino cuya lista falló; sus tours no se vieron y el cierre no debe retirarlos. */
+export const TANGOL_ESTADO_PARCIAL = "in_progress_parcial";
+
+/**
+ * REQ-11515: un lote nunca cierra la corrida («completed» solo lo pone «finish», que es el que corre el cierre).
+ * REQ-11514: si falló la lista de algún destino (en este lote o en uno anterior de la misma corrida), queda parcial.
+ */
+// REQ-11514, REQ-11515
+export function estadoDelLote(i: { inicio: boolean; estadoPrevio: string | null | undefined; huboFallas: boolean }): string {
+  const yaParcial = !i.inicio && i.estadoPrevio === TANGOL_ESTADO_PARCIAL;
+  return i.huboFallas || yaParcial ? TANGOL_ESTADO_PARCIAL : "in_progress";
+}
+
 export type TangolStep =
   | { action: "start"; from: number; to: number }
   | { action: "continue"; from: number; to: number }

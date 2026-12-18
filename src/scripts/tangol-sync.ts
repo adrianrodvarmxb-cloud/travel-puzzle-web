@@ -30,7 +30,7 @@ import { avisarTipoNuevo, avisoTipoNuevoDeps } from "../taxonomy/aviso-tipo-nuev
 import { sendEmail } from "../notifications/resend";
 import { avisarPO, canalesAvisoPODesdeEntorno } from "../notifications/aviso-po";
 import { planCierreTangol, type TourPresenciaRow } from "../tangol/lib/cierre";
-import { TANGOL_DAILY_START_HOUR } from "../tangol/lib/sync-plan";
+import { TANGOL_DAILY_START_HOUR, TANGOL_ESTADO_PARCIAL } from "../tangol/lib/sync-plan";
 import { presenceStatements } from "../catalog/lib/sql";
 import { renderSqlFile } from "../lib/d1/sql-file";
 import { TANGOL_PROVIDER_ID } from "../tangol/lib/tour-rows";
@@ -184,7 +184,7 @@ function agencyTrips(): AgencyTripPlace[] {
     if (!existsSync(archivoTours)) {
       console.log("::warning::Cierre: sin tangol-tours.json en el export; no se evalúa el tope ni se oculta nada.");
     } else {
-      const cierre = planCierreTangol({ tours: readExportRows<TourPresenciaRow>(json("tangol-tours.json")), runStartedAt: estadoPrevio?.runStartedAt ?? null });
+      const cierre = planCierreTangol({ tours: readExportRows<TourPresenciaRow>(json("tangol-tours.json")), runStartedAt: estadoPrevio?.runStartedAt ?? null, parcial: estadoPrevio?.status === TANGOL_ESTADO_PARCIAL }); // REQ-11514
       console.log(`Cierre (tope 80 %, G-D2): ${cierre.resumen}`);
       if (cierre.aviso) {
         console.log(`::warning::${cierre.aviso.asunto}`);

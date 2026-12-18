@@ -101,11 +101,14 @@ export function paymentNoteText(plan: PanelPlan, f: Pick<FichaModel, "price" | "
   }
 }
 
+/** REQ-11458 (PO, 17 dic 2026, opción 1): viajes con precio fijo sin cobro en línea van al carrito con su precio (pesos finales + moneda del proveedor), no «por cotizar». false = como antes. */
+export const PRECIO_SIN_COBRO_EN_LINEA = true;
+
 /** «Agregar a mi viaje»: por cotizar cuando hay monto pero no se cobra en línea, o no hay precio. */
 // REQ-10855
 export function addToTripView(f: FichaModel, plan: PanelPlan, cartEnabled: boolean): AddToTripView | null {
   if (!cartEnabled) return null;
-  const quote = !f.price || (f.price.amount > 0 && plan.chargeCurrency === null);
+  const quote = !f.price || (!PRECIO_SIN_COBRO_EN_LINEA && f.price.amount > 0 && plan.chargeCurrency === null); // REQ-11458 (opción 1)
   const c = add(f.lang);
   return { label: c.label, quote, note: quote ? c.quote : null, ref: referenciaFicha(f) };
 }

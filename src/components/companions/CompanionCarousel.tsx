@@ -1,4 +1,5 @@
 'use client';
+import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import { useEffect, useState } from 'react';
 import type { CarouselCard } from '@/companions/lib/carousel';
 import type { CarouselEventName } from '@/companions/lib/events';
@@ -69,7 +70,7 @@ export function CompanionCarousel({ cards, cityCode, transferWidgetSrc, lang = '
                                                 )}
                                                 <span className="min-w-0">
                                                     <span className="block text-sm font-semibold leading-snug text-white">{e.title}</span>
-                                                    <span className="block text-xs text-sky-300">{e.price}</span>
+                                                    <span className="block text-xs text-sky-300"><MontoVisitante text={e.price} /></span>
                                                 </span>
                                             </a>
                                         </li>

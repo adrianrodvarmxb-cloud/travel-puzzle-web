@@ -118,7 +118,7 @@ export function webhookDeps(): WebhookDeps {
         data: { status: "paid", paidAt: data.paidAt, paymentIntent: data.paymentIntent, amountCentavos: data.amountCentavos || undefined },
       });
       if (count === 0) return null;
-      const p = await prisma.payment.findUnique({ where: { id }, select: { id: true, requestId: true, kind: true, amountCentavos: true } });
+      const p = await prisma.payment.findUnique({ where: { id }, select: { id: true, requestId: true, kind: true, amountCentavos: true, originalAmount: true, originalCurrency: true /* REQ-11458 */ } });
       return p ? { ...p, kind: p.kind as PaymentKind } : null;
     },
     markExpired: (id) => prisma.payment.updateMany({ where: { id, status: "pending" }, data: { status: "expired" } }),
@@ -129,7 +129,7 @@ export function webhookDeps(): WebhookDeps {
         data: { status: "held", paymentIntent: data.paymentIntent, amountCentavos: data.amountCentavos || undefined },
       });
       if (count === 0) return null;
-      const p = await prisma.payment.findUnique({ where: { id }, select: { id: true, requestId: true, kind: true, amountCentavos: true } });
+      const p = await prisma.payment.findUnique({ where: { id }, select: { id: true, requestId: true, kind: true, amountCentavos: true, originalAmount: true, originalCurrency: true /* REQ-11458 */ } });
       return p ? { ...p, kind: p.kind as PaymentKind } : null;
     },
     findRequest,

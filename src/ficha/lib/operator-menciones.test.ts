@@ -37,3 +37,17 @@ describe("REQ-11464: el nombre del operador sale de los textos de la ficha (qued
     expect(withoutOperatorName("Boletos de Big Bus.", null, "es")).toBe("Boletos de Big Bus.");
   });
 });
+
+describe("REQ-11463 (auditoría de costos 17 dic): sin avisos de ajuste de precio ni «confirmamos antes de cobrar» dentro de una nota", () => {
+  it("REQ-11463: quita solo la oración de ajuste de precio y deja el resto de la nota", () => {
+    const n = "Hoteles previstos o similares de la misma categoría. El orden de las visitas puede cambiar sin alterar el contenido. El operador puede ajustar el precio por tipo de cambio, impuestos o combustible; te confirmamos el precio final antes de cobrar.";
+    expect(withoutPriceDisclaimerNotes([n])).toEqual(["Hoteles previstos o similares de la misma categoría. El orden de las visitas puede cambiar sin alterar el contenido."]);
+  });
+  it("REQ-11463: quita «confirmamos disponibilidad … y el precio final de tu fecha antes de cobrar» y deja el cierre de reservas", () => {
+    const n = "Reserva bajo solicitud: confirmamos disponibilidad (en un máximo de 48 horas) y el precio final de tu fecha antes de cobrar. Las reservas cierran 21 días antes de la llegada.";
+    expect(withoutPriceDisclaimerNotes([n])).toEqual(["Las reservas cierran 21 días antes de la llegada."]);
+  });
+  it("REQ-11463: en inglés también, y una nota que queda vacía desaparece", () => {
+    expect(withoutPriceDisclaimerNotes(["The operator may adjust the price for exchange rate, taxes or fuel; we confirm the final price before charging.", "Bring a hat."])).toEqual(["Bring a hat."]);
+  });
+});

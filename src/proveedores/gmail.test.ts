@@ -187,11 +187,11 @@ describe("REQ-11299 la lectura de Gmail corre en GitHub Actions, no en el Worker
     expect(ruta.indexOf("proveedoresEncendido(env)")).toBeLessThan(ruta.indexOf('correrEtapa("revision"'));
   });
 
-  it("REQ-11299: el workflow corre cada hora en horario de oficina y a mano, con el secreto de Actions y sin credencial termina en verde", () => {
+  it("REQ-11299: el workflow corre cada media hora en horario de oficina y a mano, con el secreto de Actions y sin credencial termina en verde", () => {
     const wf = readFileSync(".github/workflows/gmail-proveedores.yml", "utf8");
     expect(wf).toContain("workflow_dispatch");
-    expect(wf).toContain('cron: "23 14-23 * * 1-5"');
-    expect(wf).toContain('cron: "23 0-1 * * 2-6"');
+    expect(wf).toContain('cron: "23,53 14-23 * * 1-5"');
+    expect(wf).toContain('cron: "23,53 0-1 * * 2-6"');
     expect(wf).toContain(`${SECRETO}: \${{ secrets.${SECRETO} }}`);
     expect(wf).toContain("MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}");
     expect(wf).toContain("npx tsx src/scripts/gmail-proveedores.ts");

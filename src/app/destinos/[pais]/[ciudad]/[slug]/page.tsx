@@ -22,6 +22,7 @@ import { isTravelerFavorite } from '@/tours/lib/favorite';
 import { tourPriceLabel } from '@/tours/lib/price-label';
 import { loadTripBySlug, loadFx } from '@/trips/public-load';
 import { getRouteLanguage } from '@/i18n/server';
+import { metaDetailFor } from '@/destinations/meta-detail'; // REQ-11032
 import { leerPrellenado } from '@/agente/lib/catalogo';
 import { guideLanguagesLabel } from '@/seo/lib/ficha-ld';
 import { filtersCopy } from '@/tours/lib/filters-copy';
@@ -77,7 +78,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { lang, hreflang } = await destinosLanguage();
     const r = await resolve(params, lang);
     if (!r) return {};
-    const meta = tourPage({ country: r.country, city: r.city, tour: r.tour, siteUrl: siteUrl(), lang, labels: taxonomyLabelsEnabled(process.env as Record<string, string | undefined>), rates: r.tour.kind === 'own' ? null : await loadFx().catch(() => null) /* REQ-11211 */ }).meta;
+    // REQ-11032: resumen y punto de encuentro de la fila (lectura en caché) para el punto destacado de la description.
+    const detail = r.tour.kind === 'own' ? null : await metaDetailFor(r.tour.id, lang);
+    const meta = tourPage({ country: r.country, city: r.city, tour: r.tour, siteUrl: siteUrl(), lang, detail, labels: taxonomyLabelsEnabled(process.env as Record<string, string | undefined>), rates: r.tour.kind === 'own' ? null : await loadFx().catch(() => null) /* REQ-11211 */ }).meta;
     if (r.tour.kind === 'own') {
         const data = await loadTripBySlug((await params).slug);
         if (!data) return {};
@@ -139,7 +142,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         const [lat, lng] = (mp?.coordinates ?? '').split(',').map((x) => Number(x.trim()));
         const full = tourPage({
             country, city, tour, siteUrl: siteUrl(), lang, labels, block, rates, /* REQ-11211 */ today: new Date().toISOString().slice(0, 10),
-            detail: { providerId: row?.providerId, cancellationHours: props.practical?.conditions?.freeCancellation?.hours ?? null, /* REQ-10655 */ guideLanguages: row?.guideLanguages, departureDates: row?.departureDates, departuresSyncedAt: row?.departuresSyncedAt ?? null, categoryId: row?.categoryId, durationMinutes: row?.durationMinutes ?? null, images: props.initialTour?.images ?? null, /* REQ-820 */
+            detail: { providerId: row?.providerId, cancellationHours: props.practical?.conditions?.freeCancellation?.hours ?? null, /* REQ-10655 */ guideLanguages: row?.guideLanguages, departureDates: row?.departureDates, departuresSyncedAt: row?.departuresSyncedAt ?? null, categoryId: row?.categoryId, durationMinutes: row?.durationMinutes ?? null, images: props.initialTour?.images ?? null, /* REQ-820 */ brief: props.initialTour?.brief ?? null, /* REQ-11032 */
                 meetingPoint: mp ? { title: mp.title, lat: Number.isFinite(lat) && Number.isFinite(lng) ? lat : null, lng: Number.isFinite(lat) && Number.isFinite(lng) ? lng : null } : null },
         });
         // REQ-578: el idioma del guía en el idioma de la página, calculado aquí (sin Intl en el cliente, INC-001).

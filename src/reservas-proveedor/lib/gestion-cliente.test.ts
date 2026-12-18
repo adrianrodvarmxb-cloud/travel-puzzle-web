@@ -61,6 +61,10 @@ describe("REQ-11351, REQ-11352: diagnóstico de la config de reservas", () => {
     expect(diagnosticoConfigReserva(f).terminos).toBeNull();
     const t = { cancelacion: "Sin cargo hasta 15 días", cambios: "Sin gastos", pago: "Una semana antes", politica: { type: "custom", tiers: [{ daysBefore: 15, refundPct: 100 }, { daysBefore: 7, refundPct: 50 }] } };
     expect(diagnosticoConfigReserva({ ...fila("jordan-experience"), terminosReserva: JSON.stringify(t) }).terminos?.politica?.tiers).toHaveLength(2);
-    expect(sqlConfigInicial(CONFIG_RESERVA_INICIAL, "2026-12-12")).not.toMatch(/"politica"/);
+    // REQ-11303 (17-12): solo un convenio firmado trae tramos en la config inicial.
+    for (const c of CONFIG_RESERVA_INICIAL) {
+      const conTramos = /"politica"/.test(sqlConfigInicial([c], "2026-12-12"));
+      expect(conTramos, c.proveedorId).toBe(c.fuente?.tipo === "convenio_firmado");
+    }
   });
 });

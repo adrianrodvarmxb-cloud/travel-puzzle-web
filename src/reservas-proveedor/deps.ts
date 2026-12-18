@@ -16,6 +16,7 @@ import type { DepsGestionProveedor } from "./gestion-cliente";
 import { enviarAvisoMila } from "@/acompanamiento/aviso-mila";
 import { TERMINOS } from "@/legal/lib/terminos";
 import { confirmarAntesDeIso, fechaHoraCliente } from "./lib/plazo-cliente";
+import { idiomaRetencion } from "@/payments/lib/email";
 
 type Env = Record<string, string | undefined>;
 
@@ -123,10 +124,10 @@ export function avisoPOReservaDeps(): (ref: string) => ReturnType<ReturnType<typ
 }
 
 /** REQ-11383: «te confirmamos antes del …» para el correo de la retención, solo si la solicitud ya salió al operador. */
-export function plazoRetencionDeps(): (ref: string, heldAt: Date) => Promise<string | null> {
-  return async (ref, heldAt) => {
+export function plazoRetencionDeps(): (ref: string, heldAt: Date, idioma?: string | null) => Promise<string | null> {
+  return async (ref, heldAt, idioma) => {
     const corteAt = await createReservasRepo(db()).corteEnviada(ref);
-    return corteAt ? fechaHoraCliente(confirmarAntesDeIso({ corteAt, heldAt }), "es") : null;
+    return corteAt ? fechaHoraCliente(confirmarAntesDeIso({ corteAt, heldAt }), idiomaRetencion(idioma)) : null; // REQ-11475: fecha en el idioma del cliente
   };
 }
 

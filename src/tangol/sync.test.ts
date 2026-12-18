@@ -97,7 +97,8 @@ describe("REQ-3463: un paso del sync de Tangol", () => {
     expect(report.conteo).toMatchObject({ escritos: 2, ciudadesNuevas: 0 });
     const filas = guardado[0] as { tour: { providerId: string; externalId: number } }[];
     expect(filas.map((f) => [f.tour.providerId, f.tour.externalId])).toEqual([["tangol", 1234], ["tangol", 5678]]);
-    expect(guardado[1]).toMatchObject({ status: "completed", nextPage: 3, totalPages: 2, runStartedAt: now });
+    // REQ-11515: el último lote deja la corrida «in_progress»; el paso siguiente es «finish» (cierre y presencia).
+    expect(guardado[1]).toMatchObject({ status: "in_progress", nextPage: 3, totalPages: 2, runStartedAt: now });
   });
 
   it("REQ-3502: por omisión cada tour se escribe con la categoría de su TypeCode|SubTypeCode real (mapping/tangol.json)", async () => {
@@ -259,7 +260,7 @@ describe("REQ-3463: un paso del sync de Tangol", () => {
     const report = await correr({ ensayo: false, reiniciar: true }, repo);
     expect(report.action).toBe("start");
     expect(escrituras).toEqual(["upsertTours:2", "saveState"]);
-    expect(guardado[1]).toMatchObject({ runStartedAt: now, status: "completed", nextPage: 3 }); // 2 destinos en el fixture: un solo lote
+    expect(guardado[1]).toMatchObject({ runStartedAt: now, status: "in_progress", nextPage: 3 }); // REQ-11515: 2 destinos en el fixture, un solo lote
   });
   it("REQ-3463: una corrida ya cerrada no vuelve a pedir ni a escribir", async () => {
     const { repo, escrituras } = spyRepo({ status: "completed", nextPage: 3, totalPages: 2, runStartedAt: now });
@@ -274,6 +275,33 @@ describe("REQ-3463: un paso del sync de Tangol", () => {
     expect(report.action).toBe("finish");
     expect(escrituras).toEqual(["saveState"]);
     expect(guardado[0]).toMatchObject({ status: "completed" });
+  });
+
+  it("REQ-11515: tras el último lote el siguiente paso es «finish» (el cierre de la corrida sí corre)", async () => {
+    const { repo, guardado } = spyRepo();
+    await correr({ ensayo: false }, repo);
+    const estado = guardado[1] as { status: string; nextPage: number; totalPages: number; runStartedAt: Date };
+    const { repo: repo2 } = spyRepo(estado);
+    const report = await correr({ ensayo: false }, repo2);
+    expect(report.action).toBe("finish");
+  });
+
+  it("REQ-11515: «finish» conserva el inicio de la corrida y el avance (no los borra a 1, 0 y null)", async () => {
+    const { repo, guardado } = spyRepo({ status: "in_progress", nextPage: 3, totalPages: 2, runStartedAt: now });
+    await correr({ ensayo: false }, repo);
+    expect(guardado[0]).toMatchObject({ status: "completed", nextPage: 3, totalPages: 2, runStartedAt: now });
+  });
+
+  it("REQ-11514: si falla la lista de un destino, la corrida queda «parcial» y el cierre no retira nada", async () => {
+    const { repo, guardado } = spyRepo();
+    await correr({ ensayo: false, api: fakeApi({ getTourList: async ({ destinationId }) => { if (destinationId === 100) throw new Error("pasarela 502"); return { items: [tour(5678)], discarded: 0 }; } }) }, repo);
+    expect(guardado.at(-1)).toMatchObject({ status: "in_progress_parcial" });
+  });
+
+  it("REQ-11514: una corrida ya parcial sigue parcial en los lotes siguientes aunque ese lote salga bien", async () => {
+    const { repo, guardado } = spyRepo({ status: "in_progress_parcial", nextPage: 1, totalPages: 2, runStartedAt: now });
+    await correr({ ensayo: false }, repo);
+    expect(guardado.at(-1)).toMatchObject({ status: "in_progress_parcial" });
   });
 
   it("REQ-3463: retoma el lote donde quedó, sin repetir destinos", async () => {
@@ -330,11 +358,29 @@ describe("REQ-10528: el detalle se pide con GetTourDetailsList (la lista nunca t
     expect(pedidos.map((p) => p.length)).toEqual([50, 50, 20]);
   });
 
-  it("REQ-10528: si el detalle falla, el tour se escribe igual (sin detalle) y el error se reporta", async () => {
+  // REQ-11516 reemplaza el criterio «se escribe igual» de REQ-10528 (PO, tarjeta 18-12-2026 00:43 UTC: «Conservar la ficha anterior»).
+  it("REQ-11516: si el detalle falla, el tour NO se reescribe (se conserva la ficha guardada), cuenta como visto y el error se reporta", async () => {
     const { repo, guardado } = spyRepo();
+    const vistos: number[][] = [];
+    repo.marcarVistos = async (ids) => { vistos.push([...ids]); };
     const report = await correr({ ensayo: false, api: fakeApi({ getTourDetailsList: async () => { throw new Error("pasarela 502"); } }) }, repo);
-    expect((guardado[0] as Fila[]).map((f) => f.tour.externalId)).toEqual([1234, 5678]);
+    expect((guardado.filter(Array.isArray).flat() as Fila[]).filter((f) => f?.tour).map((f) => f.tour.externalId)).toEqual([]);
+    expect(vistos.flat().sort()).toEqual([1234, 5678]);
     expect(report.errores.filter((e) => e.donde.startsWith("detalle de tours del destino"))).toHaveLength(2);
+  });
+
+  it("REQ-11516: si solo falla el detalle de un destino, el otro destino se escribe normal", async () => {
+    const { repo, guardado } = spyRepo();
+    repo.marcarVistos = async () => undefined;
+    await correr({ ensayo: false, api: fakeApi({ getTourDetailsList: async (p) => { if (p.tourIds.includes(1234)) throw new Error("pasarela 502"); return p.tourIds.map(crudo); } }) }, repo);
+    expect((guardado.filter(Array.isArray).flat() as Fila[]).filter((f) => f?.tour).map((f) => f.tour.externalId)).toEqual([5678]);
+  });
+
+  it("REQ-11516: el cliente real lanza error si la pasarela no devuelve un arreglo de detalles", async () => {
+    const { createTangolApi } = await import("./api");
+    const fetchFalso = (async () => new Response(JSON.stringify({ error: "x" }), { status: 200 })) as unknown as typeof fetch;
+    const api = createTangolApi({ config: { gatewayUrl: "https://pasarela.ejemplo", secret: "s" }, fetch: fetchFalso });
+    await expect(api.getTourDetailsList({ tourIds: [9], languageCode: "0", currency: "USD" })).rejects.toThrow();
   });
 
   it("REQ-10528: el cliente real de Tangol expone getTourDetailsList por la pasarela", async () => {
