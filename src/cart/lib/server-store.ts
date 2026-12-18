@@ -18,12 +18,14 @@ export interface AddInput { ref: string; date: string; adults: number; children:
 
 /** Lo que el servidor resuelve del catálogo para una referencia. */
 /** `amount` = total de la línea para las personas pedidas (lo calcula el servidor). */
-export interface PricedPiece { provider: string; title: string; quote: boolean; amount: number | null; currency: string | null }
+export interface PricedPiece { provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; /** REQ-11650: ISO-2 del país de la ficha */ country?: string }
 
 export interface ServerCartLine extends Omit<AddInput, "guardian"> {
   provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; addedAt: string;
   /** REQ-11410: confirmación del tutor guardada con la pieza (texto, idioma, canal y hora); solo si lleva menores. */
   minorGuardian?: GuardianRecord;
+  /** REQ-11650: país de la pieza (ISO-2) para «Visa y requisitos» del viaje; las líneas viejas no lo traen. */
+  country?: string;
 }
 
 /**
@@ -78,7 +80,7 @@ export function addLine(cart: ServerCart, addInput: AddInput, piece: PricedPiece
   const priced = piece.quote || piece.amount === null || piece.currency === null
     ? { quote: true, amount: null, currency: null }
     : { quote: false, amount: piece.amount, currency: piece.currency };
-  const line: ServerCartLine = { ...input, provider: piece.provider, title: piece.title, ...priced, addedAt, ...(minorGuardian ? { minorGuardian } : {}) };
+  const line: ServerCartLine = { ...input, provider: piece.provider, title: piece.title, ...priced, addedAt, ...(minorGuardian ? { minorGuardian } : {}), ...(piece.country ? { country: piece.country } : {}) }; // REQ-11650
   const i = cart.lines.findIndex((l) => l.ref === input.ref && l.date === input.date);
   if (i >= 0) {
     const lines = cart.lines.slice();
@@ -143,6 +145,7 @@ const storedLine = z.object({
   addedAt: z.string().min(1),
   // REQ-11410: un registro del tutor que no cuadra se descarta (la línea sigue).
   minorGuardian: z.unknown().optional().transform((v) => parseGuardianRecord(v) ?? undefined),
+  country: z.string().regex(/^[A-Z]{2}$/).optional().catch(undefined), // REQ-11650: un país raro se descarta (la línea sigue)
 });
 
 /**

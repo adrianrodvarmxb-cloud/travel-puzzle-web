@@ -31,6 +31,14 @@ export function leerCredencial(raw?: string): GmailCredencial | null {
   } catch { return null; }
 }
 
+// REQ-11638: el plan empieza en un proveedor distinto cada media hora. Con el tope de hilos por corrida, recorrerlo siempre
+// en el mismo orden dejaba a los últimos sin leer nunca (18-12-2026: 11 de 34 consultados; tablero y Archivo descuadrados).
+export function rotarPlan<T>(plan: T[], hoy: string): T[] {
+  if (!plan.length) return plan;
+  const k = Math.floor(Date.parse(hoy) / 1_800_000) % plan.length;
+  return [...plan.slice(k), ...plan.slice(0, k)];
+}
+
 // REQ-11295: días para `newer_than` desde la última lectura del proveedor (con un día de margen).
 export function diasDesde(ultimaLectura: string | null | undefined, hoy: string): number {
   const t = ultimaLectura ? Date.parse(ultimaLectura) : NaN;
