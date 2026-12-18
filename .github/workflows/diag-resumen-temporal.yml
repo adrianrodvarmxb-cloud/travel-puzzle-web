@@ -1,0 +1,16 @@
+# TEMPORAL (PR de diagnóstico, se cierra sin fusionar): por qué no llegó el resumen diario de las 8:00 (18-12-2026). Solo lectura.
+name: Diagnóstico resumen 8:00 (temporal)
+on:
+  pull_request:
+    paths: [".github/workflows/diag-resumen-temporal.yml"]
+permissions: {}
+jobs:
+  diag:
+    if: github.head_ref == 'claude/diag-resumen-8am-1797603742'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Entregas y plantillas del puente (solo GET)
+        env:
+          S: ${{ secrets.MILA_AVISOS_SECRET }}
+        run: |
+          curl -sS "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos?plantillas=1" -H "authorization: Bearer $S" | python3 -c "import sys,json; d=json.load(sys.stdin); print(json.dumps({k:v for k,v in d.items() if k!='entregas'},ensure_ascii=False)[:3000]); print('ENTREGAS'); [print(json.dumps(e,ensure_ascii=False)) for e in d.get('entregas',[])[:30]]"
