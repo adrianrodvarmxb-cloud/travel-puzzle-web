@@ -69,8 +69,8 @@ export function ComplementsHub({ groups, transferWidgetSrc }: { groups: HubGroup
                                         ) : (
                                             <a
                                                 href={c.cta.url}
-                                                target="_blank"
-                                                rel={c.cta.kind === 'deeplink' ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
+                                                {...(c.cta.kind === 'catalog' ? {} : { target: '_blank' })} /* REQ-11595: catálogo = página del sitio */
+                                                rel={c.cta.kind === 'deeplink' ? 'sponsored noopener noreferrer' : c.cta.kind === 'catalog' ? undefined : 'noopener noreferrer'}
                                                 className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-sky-500 px-4 text-sm font-semibold text-white hover:bg-sky-400"
                                             >
                                                 {c.cta.label}

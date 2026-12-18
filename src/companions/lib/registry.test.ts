@@ -22,11 +22,11 @@ describe("Registro de complementos", () => {
     ]);
   });
 
-  it("REQ-121: Big Bus en el hub: solicitud «a cotizar», sin precio inventado ni pago directo, con sus ciudades", () => {
+  it("REQ-121 REQ-11595: Big Bus en el hub: a sus fichas reservables (ya no «a cotizar»), sin precio inventado ni pago directo, con sus ciudades", () => {
     const hub = hubModel(DEFAULT_REGISTRY, { whatsapp: "525536490320", citiesByEntry: { bigbus: ["Londres", "Ciudad de México"] } });
     const bb = hub[0].cards.find((c) => c.id === "bigbus")!;
-    expect(bb.price).toBe("A cotizar");
-    expect(bb.cta).toMatchObject({ kind: "request", label: "Pedir a Travel Puzzle" });
+    expect(bb.price).toBeNull(); // REQ-11595: el precio está en la ficha
+    expect(bb.cta).toMatchObject({ kind: "catalog", label: "Ver experiencia" });
     expect(bb.cities).toEqual(["Ciudad de México", "Londres"]);
     expect(JSON.stringify(bb)).not.toMatch(/Pagar|checkout|stripe/i);
   });
@@ -79,5 +79,17 @@ describe("REQ-11572: Transporte más visual en /traslados", () => {
     const solo = parseRegistry([{ id: "x", adapter: "request", provider: "P", product: "algo", category: "transfer", group: "transporte", title: "T", description: "D", hubAction: "request" }]);
     const [card] = hubModel(solo, { whatsapp: "525536490320", citiesByEntry: {} })[0].cards;
     expect(card).toMatchObject({ image: null, highlights: [], provider: "Travel Puzzle" }); // en solicitud lo cobra Travel Puzzle
+  });
+});
+
+describe("REQ-11595: Big Bus se reserva como los demás (retención, reserva y cobro), sin explicación al cliente", () => {
+  it("REQ-11595: la tarjeta de Big Bus lleva a sus fichas reservables, sin «A cotizar» ni «Tu asesor lo compra por ti»", () => {
+    const hub = hubModel(DEFAULT_REGISTRY, { whatsapp: "525536490320", citiesByEntry: {} });
+    const bus = hub.flatMap((g) => g.cards).find((c) => c.id === "bigbus")!;
+    expect(bus.cta).toEqual({ kind: "catalog", label: "Ver experiencia", url: "/traslados#transporte-turistico" });
+    expect(bus.price).toBeNull();
+    expect(bus.provider).toBe("Big Bus");
+    expect(bus.chargedByLabel).toBe("Lo reservas con Travel Puzzle"); // retiene y cobra Travel Puzzle
+    expect(JSON.stringify(bus)).not.toMatch(/asesor|cotiz|whatsapp|wa\.me/i);
   });
 });

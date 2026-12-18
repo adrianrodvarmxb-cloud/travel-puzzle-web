@@ -387,7 +387,7 @@ export function cityTransportCards(groups: HubGroup[], cityName: string, transfe
     .flatMap((c): TransportCard[] => {
       if (c.cta.kind === "widget") return transfersVisible ? [{ ...pick(c), href: "/traslados", label: c.cta.label, external: false }] : [];
       if (!c.cities.some((x) => fold(x) === here)) return [];
-      return [{ ...pick(c), href: c.cta.url, label: c.cta.label, external: true }];
+      return [{ ...pick(c), href: c.cta.url, label: c.cta.label, external: c.cta.kind !== "catalog" }]; // REQ-11595
     });
 }
 const pick = (c: HubGroup["cards"][number]) => ({ id: c.id, title: c.title, description: c.description, chargedByLabel: c.chargedByLabel, price: c.price });

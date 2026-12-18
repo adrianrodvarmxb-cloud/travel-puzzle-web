@@ -14,7 +14,8 @@ describe("Sección independiente de complementos", () => {
     expect(html).toContain("Bus turístico hop-on hop-off");
     expect(html).toContain("Lo reservas con Kiwitaxi");
     expect(html).toContain("Lo reservas con Travel Puzzle");
-    expect(html).toContain("A cotizar");
+    expect(html).not.toContain("A cotizar"); // REQ-11595
+    expect(html).toContain('<a href="/traslados#transporte-turistico" class='); // REQ-11595: misma pestaña
     expect(html).toContain("Disponible en 1 ciudad<"); expect(html).toContain("Londres"); // REQ-11572: ciudades plegables
   });
 
