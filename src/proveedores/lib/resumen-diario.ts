@@ -29,6 +29,18 @@ export function esHoraResumenDiario(iso: string): boolean {
   return Number(p.hour) === 8; // PO 17-12: 8:00 CDMX todos los días
 }
 
+// REQ-10670 (18-12-2026: no llegó a las 8:00). La revisión de proveedores de la hora en punto puede agotar el tiempo del
+// cron antes de llegar al resumen; por eso el resumen tiene su propio turno, solo, a las 8:05 CDMX (minuto 5).
+export function tocaResumenDiarioCron(now: Date): boolean {
+  return now.getUTCMinutes() === 5 && esHoraResumenDiario(now.toISOString());
+}
+
+// REQ-10670: la llamada aislada del cron a /api/cron/proveedores lleva ?etapa=resumen-diario.
+export const ETAPA_RESUMEN_DIARIO = "resumen-diario";
+export function esLlamadaResumenDiario(url: string): boolean {
+  return new URL(url).searchParams.get("etapa") === ETAPA_RESUMEN_DIARIO;
+}
+
 // REQ-10677
 export function textoResumenDiario(d: DatosResumenDiario): string {
   const bloques: string[] = [`*Resumen diario de Mila · Travel Puzzle · ${d.fecha}*`];
