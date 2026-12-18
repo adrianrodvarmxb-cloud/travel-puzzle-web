@@ -34,7 +34,12 @@ export const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // REQ-068; REQ-655: se compara sin el prefijo de idioma.
-  const isActive = (path: string) => isActiveLink(splitLocale(pathname ?? '').rest, path);
+  // REQ-11609: en una región se marca la región, no también «Destinos».
+  const isActive = (path: string) => {
+    const rest = splitLocale(pathname ?? '').rest;
+    if (path === '/destinos' && regionLinks('es').some((r) => isActiveLink(rest, r.href))) return false;
+    return isActiveLink(rest, path);
+  };
 
   const handleSignOut = async () => {
     await signOut({ redirect: false });

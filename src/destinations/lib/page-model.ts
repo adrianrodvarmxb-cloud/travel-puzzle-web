@@ -450,10 +450,12 @@ export function regionPage(tree: CountryNode[], region: Region, siteUrl: string,
   const h1 = regionH1(region, lang);
   const crumbs = [homeCrumb(lang), destinosCrumb(lang), { name: h1, href: path }];
   const byTours = [...shown].sort((a, b) => b.cities.reduce((n, ci) => n + ci.activeTours, 0) - a.cities.reduce((n, ci) => n + ci.activeTours, 0));
+  const intro = regionDescription(region, lang, list(byTours.slice(0, 4).map((x) => x.name), c.and) + (byTours.length > 4 ? (lang === "es" ? " y más" : "…") : ""));
   return {
+    intro, // completa en la página; la description de Google va recortada
     meta: localeMeta({
       title: regionTitle(region, lang),
-      description: clip(regionDescription(region, lang, list(byTours.slice(0, 4).map((x) => x.name), c.and) + (byTours.length > 4 ? (lang === "es" ? " y más" : "…") : ""))),
+      description: clip(intro),
       index: shown.length > 0,
     }, siteUrl, path, lang, HUB_LANGS) satisfies PageMeta,
     h1,

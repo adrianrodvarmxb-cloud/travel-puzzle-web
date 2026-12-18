@@ -63,7 +63,7 @@ async function RegionView({ lang, region }: { lang: Parameters<typeof regionPage
     const c = regionCopy(lang);
     const blog = fromBlogPilares(region.pillars, lang);
     return (
-        <DestinationsLayout eyebrow={hubCopy(lang).destinos} h1={p.h1} intro={p.meta.description} crumbs={p.crumbs} featured={p.featured} jsonLd={p.jsonLd}>
+        <DestinationsLayout eyebrow={hubCopy(lang).destinos} h1={p.h1} intro={p.intro} crumbs={p.crumbs} featured={p.featured} jsonLd={p.jsonLd}>
             <TopDestinations lang={lang} cities={hub.sorprenden} title={c.sorprenden} sub={c.sorprendenSub} id="sorprenden" />
             <TopDestinations lang={lang} cities={hub.top} title={c.buscados} id="mas-buscados" />
             <CountryGrid lang={lang} title={c.paises} countries={hub.countries} />
