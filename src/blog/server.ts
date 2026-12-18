@@ -14,9 +14,12 @@ export function blogState() {
   };
 }
 
+import type { BlogLang } from "./lib/i18n";
+
 /** REQ-3450: idioma de la página del blog (es sin prefijo; /en/… con LOCALE_URLS_ENABLED). Otro idioma, null (404). */
-export async function blogLanguage(): Promise<{ lang: "es" | "en"; hreflang: boolean } | null> {
+// REQ-11520: los 6 idiomas del sitio; un idioma sin versiones da 404 en la página (postsIn vacío).
+export async function blogLanguage(): Promise<{ lang: BlogLang; hreflang: boolean } | null> {
   const { destinosLanguage } = await import("@/destinations/server");
   const { lang, hreflang } = await destinosLanguage();
-  return lang === "es" || lang === "en" ? { lang, hreflang } : null;
+  return (["es", "en", "pt", "fr", "de", "it"] as string[]).includes(lang) ? { lang: lang as BlogLang, hreflang } : null;
 }

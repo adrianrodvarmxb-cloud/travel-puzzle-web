@@ -134,6 +134,8 @@ Formato de texto: `[texto descriptivo](/ruta)` o `[texto](https://…)`, y `**ne
 - Es una traducción natural, no palabra por palabra; no agregues datos que no estén en la versión en español.
 Sin la versión en inglés, el validador rechaza la entrada y no se publica.
 
+**Versiones en portugués, francés, alemán e italiano (REQ-11521; desde el 19 dic 2026, sin frenar la publicación: REQ-11523):** además de `en`, cada entrada lleva los campos `pt`, `fr`, `de` e `it`, con exactamente la misma forma que `en` y las mismas reglas: mismas secciones, datos, filas y columnas, preguntas, fotos y enlaces internos que la española; `enBreve` de 40 a 80 palabras; `comoLoSabemos` dice que se usó IA (pt «IA» o «inteligência artificial», fr «IA» o «intelligence artificielle», de «KI» o «künstliche Intelligenz», it «IA» o «intelligenza artificiale») y no afirma entrevistas ni aprobaciones; nunca «FREETOUR» (Pieza libre = «Free Puzzle» en los cuatro); `targetTerm` es la búsqueda real en ese idioma, sin repetir la de otra entrada. Traducción natural (portugués de Brasil), sin agregar datos que no estén en la española; los nombres propios de lugares se escriben como en ese idioma (p. ej. «Pequim», «Pékin», «Peking», «Pechino»). Si una de las cuatro viene, el validador la revisa con todo rigor; si falta (por ejemplo, para no quedarse sin tokens de la operación diaria), la entrada se publica igual en español, inglés y los idiomas listos, y el idioma faltante se agrega después en un PR aparte (REQ-11523).
+
 ## Paso 4 — Valida en local (máximo 3 intentos)
 Guarda el archivo en `docs/blog/entradas/{hoy}.json` y corre:
 ```
@@ -148,10 +150,10 @@ npx tsx src/scripts/blog-diario.ts validar docs/blog/entradas/{hoy}.json --archi
 - Sigue corrigiendo hasta que pase (REQ-11232, PO 11 dic 2026: «pase lo que pase se publica diario»), siempre sin inventar: si un dato no tiene fuente, quítalo. No pidas OK por el número de rondas. Solo si de plano no se puede sostener el tema con fuentes, cambia al siguiente tema del calendario.
 
 ## Paso 5 — Envía la entrada al workflow (una sola vía)
-**A. Por `workflow_dispatch`** (preferida):
+**A. Por `workflow_dispatch`** (preferida). Con los 6 idiomas la entrada pasa el tope de 65,535 caracteres de un input de GitHub, así que va **comprimida** con gzip y en base64 (REQ-11521; el workflow la descomprime):
 ```
 gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/workflows/blog-diario.yml/dispatches \
-  -f ref=main -f "inputs[entrada]=$(base64 -w0 docs/blog/entradas/{hoy}.json)"
+  -f ref=main -f "inputs[entrada]=$(gzip -9c docs/blog/entradas/{hoy}.json | base64 -w0)"
 ```
 **B. Si la A responde 403 o 404**, por push a una rama de entrada, **solo** con ese archivo:
 ```
@@ -164,7 +166,7 @@ Nunca hagas push a `main`, ni force-push, ni merge, ni abras el PR tú: lo hace 
 
 **Si el workflow falla (REQ-11232):** por algo pasajero (prueba de humo, pruebas, merge o deploy), relánzalo tú sin pedir OK con `gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/runs/<run_id>/rerun-failed-jobs`, hasta 3 intentos en total. Si falla su validador, corrige y vuelve a enviar. Si aun así no sale, la «Guardia de publicación diaria» (GitHub Actions, 18:30/20:30/22:30 CDMX) lo reintenta y, si hace falta, publica de la reserva.
 
-**Reserva (REQ-11232):** después de enviar la de hoy, revisa cuántas entradas hay en la rama `reserva/contenido` (`gh api "repos/adrianrodvarmxb-cloud/travel-puzzle-web/contents/blog?ref=reserva/contenido" --jq length`; 404 = 0). Si hay menos de 5, escribe UNA entrada extra con un tema de **calendario** (no trending: caduca), tomado de los **últimos** pendientes del calendario para no chocar con los próximos días, sin fechas ni «esta semana» que caduquen; misma plantilla, mismas reglas. Valídala y mándala con `gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/workflows/reserva-contenido.yml/dispatches -f ref=main -f "inputs[tipo]=blog" -f "inputs[contenido]=$(base64 -w0 <reserva.json>)"`. Es la red de seguridad para los días en que esta tarea no corre.
+**Reserva (REQ-11232):** después de enviar la de hoy, revisa cuántas entradas hay en la rama `reserva/contenido` (`gh api "repos/adrianrodvarmxb-cloud/travel-puzzle-web/contents/blog?ref=reserva/contenido" --jq length`; 404 = 0). Si hay menos de 5, escribe UNA entrada extra con un tema de **calendario** (no trending: caduca), tomado de los **últimos** pendientes del calendario para no chocar con los próximos días, sin fechas ni «esta semana» que caduquen; misma plantilla, mismas reglas. Valídala y mándala con `gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/workflows/reserva-contenido.yml/dispatches -f ref=main -f "inputs[tipo]=blog" -f "inputs[contenido]=$(gzip -9c <reserva.json> | base64 -w0)"`. Es la red de seguridad para los días en que esta tarea no corre.
 
 ## Paso 5 bis — Redes del día (LinkedIn, Facebook, Instagram)
 No escribes nada aparte: el workflow arma los textos de las tres redes **desde tu entrada**, con el mismo tema adaptado a cada red, y las láminas de Instagram (portada + 3 o 4 datos con su fuente). Por eso:

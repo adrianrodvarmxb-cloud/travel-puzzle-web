@@ -4,12 +4,17 @@ import { PostCard, type PostCardModel } from './PostCard';
 const COPY = {
   es: { title: 'Del blog', guide: 'Guía', all: 'Ver todos los artículos' },
   en: { title: 'From the blog', guide: 'Guide', all: 'See all articles' },
-};
+  // REQ-11520
+  pt: { title: 'Do blog', guide: 'Guia', all: 'Ver todos os artigos' },
+  fr: { title: 'Du blog', guide: 'Guide', all: 'Voir tous les articles' },
+  de: { title: 'Aus dem Blog', guide: 'Ratgeber', all: 'Alle Artikel ansehen' },
+  it: { title: 'Dal blog', guide: 'Guida', all: 'Vedi tutti gli articoli' },
+} as const;
 
 /** REQ-11268: artículos del blog en el inicio, el país y la ciudad. Sin artículos no pinta nada. Sin hooks. */
 export function FromBlog({ cards, guide, lang, className = 'mt-12' }: { cards: PostCardModel[]; guide: { href: string; label: string } | null; lang: string; className?: string }) {
   if (!cards.length) return null;
-  const c = lang === 'en' ? COPY.en : COPY.es;
+  const c = COPY[lang as keyof typeof COPY] ?? COPY.es;
   return (
     <section id="blog" aria-labelledby="del-blog" className={className}>
       <h2 id="del-blog" className="font-display text-2xl font-semibold text-white">{c.title}</h2>

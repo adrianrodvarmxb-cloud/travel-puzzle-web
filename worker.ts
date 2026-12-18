@@ -12,6 +12,7 @@ import { default as handler } from "./.open-next/worker.js";
 import { serveWithCache, type PageCache } from "./src/perf/worker-cache";
 import { enVentanaBigBus } from "./src/octo/lib/sync-window";
 import { tocaCorrer as tocaTraducciones } from "./src/traducciones/lib/plan";
+import { tocaCorrerDescripciones } from "./src/seo/lib/descripcion-propia";
 
 interface Env {
   CRON_SECRET?: string;
@@ -101,6 +102,12 @@ export default {
     if (tocaTraducciones(now)) {
       const traducciones = new Request("https://internal/api/cron/traducciones", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
       ctx.waitUntil(handler.fetch(traducciones, env, ctx).then(async (res: Response) => console.log(`[cron] traducciones → ${res.status} ${await res.text()}`)));
+    }
+    // REQ-11519: cada 3 minutos (2, 5, 8…), descriptions propias de las fichas con Workers AI.
+    // La ruta no hace nada mientras LOCALE_URLS_ENABLED no traiga «descripciones-propias».
+    if (tocaCorrerDescripciones(now)) {
+      const descripciones = new Request("https://internal/api/cron/descripciones", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+      ctx.waitUntil(handler.fetch(descripciones, env, ctx).then(async (res: Response) => console.log(`[cron] descripciones → ${res.status} ${await res.text()}`)));
     }
     // Cada 5 minutos: recordatorios y reseña post-tour.
     if (new Date().getUTCMinutes() % 5 === 0) {
