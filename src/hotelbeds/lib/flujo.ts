@@ -98,7 +98,13 @@ export function pedidoReserva(i: { rateKey: string; titular: Persona; pasajeros:
 }
 
 const reservaSchema = z.object({
-  booking: z.object({ reference: z.string(), status: z.string(), totalNet: num.optional(), currency: z.string().optional() }),
+  booking: z.object({
+    reference: z.string(),
+    status: z.string(),
+    totalNet: num.optional(),
+    currency: z.string().optional(),
+    hotel: z.object({ cancellationAmount: num.optional() }).optional(),
+  }),
 });
 const errorSchema = z.object({ error: z.object({ code: z.string() }) });
 
@@ -118,13 +124,14 @@ export type ResultadoCancelacion =
   | { kind: "error"; code: string };
 
 // REQ-10966
-// shortcut: «simulated» = cualquier estado distinto de CANCELLED y el cargo = totalNet; confirmar con la primera respuesta real de SIMULATION.
-export function resultadoCancelacion(resp: unknown): ResultadoCancelacion {
+// La simulación también responde status CANCELLED (corrida 50329492218): el tipo sale del flag pedido, no del estado.
+export function resultadoCancelacion(resp: unknown, flag: "SIMULATION" | "CANCELLATION"): ResultadoCancelacion {
   const p = reservaSchema.safeParse(resp);
   if (!p.success) {
     const e = errorSchema.safeParse(resp);
     return { kind: "error", code: e.success ? e.data.error.code : "respuesta_invalida" };
   }
   const b = p.data.booking;
-  return { kind: b.status === "CANCELLED" ? "cancelled" : "simulated", reference: b.reference, cargo: b.totalNet ?? null, currency: b.currency ?? null };
+  if (b.status !== "CANCELLED") return { kind: "error", code: `status_${b.status}` };
+  return { kind: flag === "SIMULATION" ? "simulated" : "cancelled", reference: b.reference, cargo: b.hotel?.cancellationAmount ?? null, currency: b.currency ?? null };
 }

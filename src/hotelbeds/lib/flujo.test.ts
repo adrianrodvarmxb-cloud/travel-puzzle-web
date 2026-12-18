@@ -47,7 +47,10 @@ describe("flujo de reserva de Hotelbeds", () => {
   it("REQ-10966: lee la confirmación y la cancelación", () => {
     expect(resultadoReserva(RESERVA_EJEMPLO)).toEqual({ kind: "confirmed", reference: "1-4075658", total: 141.47, currency: "EUR" });
     expect(resultadoReserva({ error: { code: "INSUFFICIENT_ALLOTMENT", message: "x" } })).toEqual({ kind: "error", code: "INSUFFICIENT_ALLOTMENT" });
-    expect(resultadoCancelacion(CANCELACION_EJEMPLO)).toMatchObject({ kind: "cancelled", reference: "1-3816248" });
-    expect(resultadoCancelacion({ booking: { reference: "1-1", status: "CONFIRMED", totalNet: 10, currency: "EUR" } })).toMatchObject({ kind: "simulated", cargo: 10 });
+    expect(resultadoCancelacion(CANCELACION_EJEMPLO, "CANCELLATION")).toMatchObject({ kind: "cancelled", reference: "1-3816248" });
+    // En el ambiente de prueba la simulación también llega con status CANCELLED y el cargo en hotel.cancellationAmount.
+    const sim = { booking: { reference: "1-1", status: "CANCELLED", totalNet: 0, currency: "EUR", hotel: { cancellationAmount: 12.5 } } };
+    expect(resultadoCancelacion(sim, "SIMULATION")).toEqual({ kind: "simulated", reference: "1-1", cargo: 12.5, currency: "EUR" });
+    expect(resultadoCancelacion({ booking: { reference: "1-1", status: "CONFIRMED" } }, "CANCELLATION")).toEqual({ kind: "error", code: "status_CONFIRMED" });
   });
 });

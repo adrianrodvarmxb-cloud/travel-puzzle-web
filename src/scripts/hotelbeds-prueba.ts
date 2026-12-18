@@ -63,9 +63,9 @@ async function main() {
 
   const sim = await api.cancelar(reserva.reference, "SIMULATION");
   console.log("5. Cancelación simulada (forma):", JSON.stringify(forma(sim)));
-  console.log("   resultado:", resultadoCancelacion(sim).kind);
+  console.log("   resultado:", resultadoCancelacion(sim, "SIMULATION").kind);
 
-  const can = resultadoCancelacion(await api.cancelar(reserva.reference, "CANCELLATION"));
+  const can = resultadoCancelacion(await api.cancelar(reserva.reference, "CANCELLATION"), "CANCELLATION");
   console.log("6. Cancelación:", can.kind, can.kind === "error" ? can.code : can.reference);
   if (can.kind !== "cancelled") process.exit(1);
 }
