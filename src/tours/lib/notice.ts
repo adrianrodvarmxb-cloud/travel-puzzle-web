@@ -15,13 +15,13 @@ export const BASE_FREE_NOTICE: Record<"es" | "en", string> = {
 const T = {
   es: {
     freeShort: "Reservar es gratis; al final le das al guía lo que consideres justo.",
-    fixed: (n: number, price: string, mxn: string | null) => `Desde ${n} adultos aplica tarifa fija de ${price} EUR${mxn ? ` (aprox. ${mxn})` : ""}.`,
+    fixed: (n: number, price: string, mxn: string | null) => `Desde ${n} adultos aplica tarifa fija de ${price} EUR${mxn ? ` (${mxn})` : ""}.`, // REQ-11571: sin «aprox.»
     cancel24: "Cancelación con reembolso hasta 24 h antes.",
     arrival: "Se paga en el punto de encuentro.",
   },
   en: {
     freeShort: "Booking is free; at the end you give the guide what you think is fair.",
-    fixed: (n: number, price: string, mxn: string | null) => `From ${n} adults a fixed rate of ${price} EUR applies${mxn ? ` (approx. ${mxn})` : ""}.`,
+    fixed: (n: number, price: string, mxn: string | null) => `From ${n} adults a fixed rate of ${price} EUR applies${mxn ? ` (${mxn})` : ""}.`,
     cancel24: "Refundable cancellation up to 24 h before.",
     arrival: "You pay at the meeting point.",
   },

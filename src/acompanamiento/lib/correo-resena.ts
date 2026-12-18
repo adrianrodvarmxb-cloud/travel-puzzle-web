@@ -9,7 +9,7 @@
 import { botonMila, esc, kit, renderShell, whatsappUrl, UI, MONO } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 
-export type ResenaLang = "es" | "en";
+export type ResenaLang = "es" | "en" | "pt" | "fr" | "de" | "it"; // REQ-11539
 
 export interface ResenaViajeInput {
   lang: ResenaLang;
@@ -45,7 +45,54 @@ const T = {
     reply: "You can also reply to this email.",
     labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México · travelpuzzle.com.mx", slogan: "We build your trip" },
   },
+  // REQ-11539
+  pt: {
+    subject: (t: string) => `Travel Puzzle / Como foi? · ${t}`,
+    status: "Viagem concluída", hero: "Como foi a sua experiência?",
+    intro: (n: string, t: string) => `Olá ${n}, esperamos que você tenha aproveitado ${t}. Avalie com um toque; sua opinião nos ajuda a escolher melhor os operadores.`,
+    rate: "Toque nas estrelas", stars: ["Ruim", "Regular", "Bom", "Muito bom", "Excelente"],
+    rateText: (n: number, r: string) => `Olá Mila, avalio minha experiência (reserva ${r}) com ${n} de 5 estrelas. Comentário: `,
+    problem: "Algo deu errado?", problemSub: "Conte o que aconteceu e verificamos com você e com o operador.", problemCta: "Relatar um problema",
+    problemText: (r: string) => `Olá Mila, quero relatar um problema com minha reserva ${r}: `,
+    reply: "Você também pode responder a este e-mail.",
+    labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México · travelpuzzle.com.mx", slogan: "Montamos sua viagem" },
+  },
+  fr: {
+    subject: (t: string) => `Travel Puzzle / Comment c'était ? · ${t}`,
+    status: "Voyage terminé", hero: "Comment s'est passée votre expérience ?",
+    intro: (n: string, t: string) => `Bonjour ${n}, nous espérons que vous avez apprécié ${t}. Notez-la en un geste ; votre avis nous aide à mieux choisir les opérateurs.`,
+    rate: "Touchez les étoiles", stars: ["Mauvais", "Moyen", "Bien", "Très bien", "Excellent"],
+    rateText: (n: number, r: string) => `Bonjour Mila, je note mon expérience (réservation ${r}) ${n} sur 5 étoiles. Commentaire : `,
+    problem: "Un problème ?", problemSub: "Racontez-nous ce qui s'est passé et nous vérifions avec vous et l'opérateur.", problemCta: "Signaler un problème",
+    problemText: (r: string) => `Bonjour Mila, je veux signaler un problème avec ma réservation ${r} : `,
+    reply: "Vous pouvez aussi répondre à cet e-mail.",
+    labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México · travelpuzzle.com.mx", slogan: "Nous construisons votre voyage" },
+  },
+  de: {
+    subject: (t: string) => `Travel Puzzle / Wie war es? · ${t}`,
+    status: "Reise abgeschlossen", hero: "Wie war Ihr Erlebnis?",
+    intro: (n: string, t: string) => `Hallo ${n}, wir hoffen, Sie haben ${t} genossen. Bewerten Sie es mit einem Tippen; Ihre Meinung hilft uns, die besten Veranstalter auszuwählen.`,
+    rate: "Tippen Sie auf die Sterne", stars: ["Schlecht", "Mittelmäßig", "Gut", "Sehr gut", "Ausgezeichnet"],
+    rateText: (n: number, r: string) => `Hallo Mila, ich bewerte mein Erlebnis (Buchung ${r}) mit ${n} von 5 Sternen. Kommentar: `,
+    problem: "Ist etwas schiefgelaufen?", problemSub: "Erzählen Sie uns, was passiert ist, und wir prüfen es mit Ihnen und dem Veranstalter.", problemCta: "Problem melden",
+    problemText: (r: string) => `Hallo Mila, ich möchte ein Problem mit meiner Buchung ${r} melden: `,
+    reply: "Sie können auch auf diese E-Mail antworten.",
+    labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México · travelpuzzle.com.mx", slogan: "Wir planen Ihre Reise" },
+  },
+  it: {
+    subject: (t: string) => `Travel Puzzle / Com'è andata? · ${t}`,
+    status: "Viaggio concluso", hero: "Com'è stata la tua esperienza?",
+    intro: (n: string, t: string) => `Ciao ${n}, speriamo che ti sia piaciuto ${t}. Valutalo con un tocco; la tua opinione ci aiuta a scegliere meglio gli operatori.`,
+    rate: "Tocca le stelle", stars: ["Scarso", "Discreto", "Buono", "Molto buono", "Eccellente"],
+    rateText: (n: number, r: string) => `Ciao Mila, valuto la mia esperienza (prenotazione ${r}) con ${n} stelle su 5. Commento: `,
+    problem: "Qualcosa è andato storto?", problemSub: "Raccontaci cosa è successo e lo verifichiamo con te e con l'operatore.", problemCta: "Segnala un problema",
+    problemText: (r: string) => `Ciao Mila, voglio segnalare un problema con la mia prenotazione ${r}: `,
+    reply: "Puoi anche rispondere a questa e-mail.",
+    labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México · travelpuzzle.com.mx", slogan: "Costruiamo il tuo viaggio" },
+  },
 } as const;
+// REQ-11539: lo que lleva el mensaje prellenado a Mila.
+const CONTAR = { es: "quiero contarte cómo me fue", en: "I'd like to tell you about my experience", pt: "quero contar como foi", fr: "je veux vous raconter mon expérience", de: "ich möchte von meinem Erlebnis erzählen", it: "voglio raccontarti com'è andata" } as const;
 
 /** Asunto, HTML y texto del correo post-tour; sin WhatsApp configurado, solo «responde a este correo». */
 // REQ-11359 REQ-11405
@@ -58,7 +105,7 @@ export function correoResenaViaje(i: ResenaViajeInput): { subject: string; html:
   const rateUrl = (n: number) => (i.resenaUrls?.length === 5 ? i.resenaUrls[n - 1] : whatsappUrl(i.whatsapp, t.rateText(n, i.ref)));
   const problemUrl = whatsappUrl(i.whatsapp, t.problemText(i.ref));
   // REQ-11178 REQ-11389: el botón de Mila con el folio (los prellenados de arriba ya le hablan a Mila; LEGACY: «Hola Travel Puzzle»).
-  const mila = botonMila({ whatsapp: i.whatsapp, lang: i.lang, folio: i.ref, viaje: i.tourTitle, quiero: i.lang === "en" ? "I'd like to tell you about my experience" : "quiero contarte cómo me fue" });
+  const mila = botonMila({ whatsapp: i.whatsapp, lang: i.lang, folio: i.ref, viaje: i.tourTitle, quiero: CONTAR[i.lang] });
   const stars = rateUrl(5)
     ? [1, 2, 3, 4, 5].map((n) => `<td align="center" width="20%" style="padding:0 3px"><a href="${esc(rateUrl(n)!)}" style="display:block;text-decoration:none;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:12px 0 10px">
 <div style="font-size:22px;line-height:1;color:#F5B301">${"★".repeat(n)}</div>

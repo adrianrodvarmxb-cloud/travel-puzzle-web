@@ -26,6 +26,7 @@ function memoria(lista: ProveedorFila[]) {
     mensajesDesde: async () => mensajes.map((m) => ({ proveedor: lista.find((p) => p.id === m.proveedorId)!.nombre, direccion: m.direccion as "entrada", tipo: m.tipo, resumen: "", fecha: "" })),
     documentosDesde: async () => [],
     marcarInvalidos: async (id, correos) => { lista.find((x) => x.id === id)!.correosInvalidos = correos; },
+    guardarPreguntas: async () => {},
     marcarChecklist: async (id, recibidos) => { lista.find((x) => x.id === id)!.checklist = recibidos; },
   };
   return { repo, mensajes, documentos, lista };
