@@ -33,7 +33,7 @@ export function contactoProveedor(t: { proveedorId: string; providerPhone?: stri
   return c?.correoReservas ? { canal: "correo", correo: c.correoReservas } : null;
 }
 
-export type DecisionPuente = { ok: true; contacto: ContactoPuente } | { ok: false; motivo: "apagado" | "no_confirmada" | "fuera_de_ventana" | "sin_contacto" };
+export type DecisionPuente = { ok: true; contacto: ContactoPuente; fin: number; hasta: number } | { ok: false; motivo: "apagado" | "no_confirmada" | "fuera_de_ventana" | "sin_contacto" };
 
 // REQ-10864: solo reservas pagadas y dentro de la ventana; si no, Mila contesta con el recordatorio o pasa a persona.
 export function decidirContacto(r: { status: string; salida: Date; fin: Date | null; proveedorId: string; providerPhone?: string | null }, ahora: Date, o: Opciones = {}): DecisionPuente {
@@ -41,7 +41,9 @@ export function decidirContacto(r: { status: string; salida: Date; fin: Date | n
   if (r.status !== "paid") return { ok: false, motivo: "no_confirmada" };
   if (!ventanaPuente(r.salida, r.fin, ahora)) return { ok: false, motivo: "fuera_de_ventana" };
   const contacto = contactoProveedor(r, o);
-  return contacto ? { ok: true, contacto } : { ok: false, motivo: "sin_contacto" };
+  // fin y hasta (ms) para que Mila guarde hasta cuándo reenvía y desde cuándo cuenta el registro de 90 días.
+  const fin = (r.fin ?? r.salida).getTime();
+  return contacto ? { ok: true, contacto, fin, hasta: fin + 6 * H } : { ok: false, motivo: "sin_contacto" };
 }
 
 /**

@@ -35,7 +35,7 @@ describe("REQ-3432 REQ-10864: chat puente con el proveedor (sitio)", () => {
     expect(decidirContacto({ ...base, status: "held" }, ahora, on)).toEqual({ ok: false, motivo: "no_confirmada" });
     expect(decidirContacto(base, new Date("2026-12-18T10:00:00Z"), on)).toEqual({ ok: false, motivo: "fuera_de_ventana" });
     expect(decidirContacto({ ...base, proveedorId: "otro" }, ahora, on)).toEqual({ ok: false, motivo: "sin_contacto" });
-    expect(decidirContacto(base, ahora, on)).toEqual({ ok: true, contacto: { canal: "whatsapp", telefono: "+962798985070" } });
+    expect(decidirContacto(base, ahora, on)).toEqual({ ok: true, contacto: { canal: "whatsapp", telefono: "+962798985070" }, fin: Date.parse("2026-12-20T15:00:00Z"), hasta: Date.parse("2026-12-20T21:00:00Z") });
   });
   it("REQ-10864: salida y fin en UTC con la zona del destino; sin hora, el día completo", () => {
     expect(salidaYFin({ fecha: "2026-12-20", hora: "08:00", zona: "America/Mexico_City", duracionMin: 120 })).toEqual({ salida: new Date("2026-12-20T14:00:00Z"), fin: new Date("2026-12-20T16:00:00Z") });
