@@ -38,7 +38,8 @@ const CTA: Record<FichaLang, Record<"request-form" | "purchase-box" | "calendar"
 export function notaBarra(note: string | null): string | null {
   if (!note) return null;
   const [primera] = note.split(" · ");
-  return isProviderCurrencyText(primera) ? primera : note;
+  // REQ-11458 (17 dic): fuera de México con la misma moneda, la primera parte es «$98 USD + 3 % de tipo de cambio».
+  return isProviderCurrencyText(primera) || / \+ \d+(?:\.\d+)? %/.test(primera) ? primera : note;
 }
 
 // REQ-10910
