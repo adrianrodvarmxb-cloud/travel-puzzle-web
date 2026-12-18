@@ -52,6 +52,17 @@ describe("/terminos · condiciones de cada prestador (REQ-11216)", () => {
     expect(bloqueCondicionesPrestadores()).not.toMatch(/fant[aá]stica|china|optima/i);
   });
 
+  it("REQ-11216: Tangol tal cual su acuerdo v4.1 firmado: plazo más estricto, cargos por no-show, sin cargo si no confirma, vuelos y reclamaciones", () => {
+    const tg = CONDICIONES_PRESTADORES.find((c) => c.providerIds.includes("tangol"))!;
+    expect(tg.fuente).toMatch(/1\.5.*4\.2.*5\.1.*5\.2.*5\.3.*5\.4.*6\.2.*6\.3/);
+    expect(tg.texto).toMatch(/el más estricto/);
+    expect(tg.texto).toMatch(/no se presenta \(no-show\)/);
+    expect(tg.texto).toMatch(/no se confirma.*no se hace ningún cargo/);
+    expect(tg.texto).toMatch(/aerolínea/);
+    expect(tg.texto).toMatch(/14 días/);
+    expect(tg.texto).toMatch(/Ley Federal de Protección al Consumidor/);
+  });
+
   it("REQ-11216: el bloque va dentro de «Prestadores de servicios», antes de la puntualidad", () => {
     const i = TERMINOS.indexOf("## Prestadores de servicios\n");
     const fin = TERMINOS.indexOf("\n## ", i + 3);
