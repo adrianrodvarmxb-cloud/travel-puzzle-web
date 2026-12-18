@@ -39,6 +39,8 @@ export type BlogImage = z.output<typeof imageSchema>;
 export const postEnSchema = z.object({
   targetTerm: txt(120),
   title: txt(120),
+  // REQ-11608: título para Google (búsqueda primero, ≤ 60 y con año); el H1 sigue siendo `title`.
+  seoTitle: txt(60).optional(),
   summary: txt(155),
   enBreve: txt(800),
   entrada: txt(800),
@@ -58,6 +60,8 @@ export const postSchema = z.object({
   pillar: z.enum(PILLAR_SLUGS),
   targetTerm: txt(120),
   title: txt(120),
+  // REQ-11608: título para Google (búsqueda primero, ≤ 60 y con año); el H1 sigue siendo `title`.
+  seoTitle: txt(60).optional(),
   summary: txt(155),
   draft: z.boolean(),
   publishedAt: z.string().regex(DATE),
