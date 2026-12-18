@@ -76,7 +76,7 @@ export default async function TrasladosPage() {
                 <ComplementsHub groups={hub ?? []} transferWidgetSrc={transfersWidgetUrl('es')} />
               </SectionBoundary>
               <div className="mt-10 flex flex-wrap gap-3">
-                <Link href="/tours" className="inline-flex min-h-11 items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white hover:bg-sky-400">
+                <Link href="/tours" className="inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">
                   Elegir un tour
                 </Link>
                 <Link href="/arma-tu-viaje" className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white hover:bg-white/10">
