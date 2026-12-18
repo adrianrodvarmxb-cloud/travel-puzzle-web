@@ -52,12 +52,49 @@ const T = {
     guia: "Can't find your guide? Check the meeting point and time on this voucher, call the operator's emergency number and, if there's no answer, message us with your reference.",
     legal: "Travel Puzzle acts as an intermediary; the service is provided by the local operator.", rnt: "RNT", contrato: "Consumer contract (Spanish)", terminos: "Terms and conditions", privacidad: "Privacy notice",
   },
+  // REQ-11539
+  pt: {
+    titulo: "Seu comprovante", folio: "Referência Travel Puzzle", numero: "Confirmação do operador", opera: "Operado por", operadorLocal: "um operador local",
+    viaje: "Serviço", fecha: "Data", hora: "Horário (local)", punto: "Ponto de encontro", mapa: "Ver no mapa", viajeros: "Viajantes",
+    personas: (a: number, m: number, i: number) => [`${a} adulto${a === 1 ? "" : "s"}`, m ? `${m} criança${m === 1 ? "" : "s"}` : "", i ? `${i} bebê${i === 1 ? "" : "s"}` : ""].filter(Boolean).join(", "),
+    incluye: "Inclui", noIncluye: "Não inclui", politica: "Política de cancelamento que você aceitou", emergencia: "Emergências no destino (24 h)",
+    sinEmergencia: "Se algo acontecer no destino, responda a este e-mail ou escreva para nós no WhatsApp com sua referência.",
+    guia: "Não encontra seu guia? Confira o ponto e o horário deste comprovante, ligue para o número de emergências do operador e, se não responder, escreva para nós com sua referência.",
+    legal: "A Travel Puzzle intermedeia este serviço; quem o presta é o operador local.", rnt: "RNT", contrato: "Contrato de adesão (em espanhol)", terminos: "Termos e condições", privacidad: "Aviso de privacidade",
+  },
+  fr: {
+    titulo: "Votre justificatif", folio: "Référence Travel Puzzle", numero: "Confirmation de l'opérateur", opera: "Opéré par", operadorLocal: "un opérateur local",
+    viaje: "Service", fecha: "Date", hora: "Heure (locale)", punto: "Point de rendez-vous", mapa: "Voir sur la carte", viajeros: "Voyageurs",
+    personas: (a: number, m: number, i: number) => [`${a} adulte${a === 1 ? "" : "s"}`, m ? `${m} enfant${m === 1 ? "" : "s"}` : "", i ? `${i} bébé${i === 1 ? "" : "s"}` : ""].filter(Boolean).join(", "),
+    incluye: "Inclus", noIncluye: "Non inclus", politica: "Politique d'annulation que vous avez acceptée", emergencia: "Urgences sur place (24 h)",
+    sinEmergencia: "Si quelque chose arrive sur place, répondez à cet e-mail ou écrivez-nous sur WhatsApp avec votre référence.",
+    guia: "Vous ne trouvez pas votre guide ? Vérifiez le point et l'heure sur ce justificatif, appelez le numéro d'urgence de l'opérateur et, sans réponse, écrivez-nous avec votre référence.",
+    legal: "Travel Puzzle agit comme intermédiaire ; le service est fourni par l'opérateur local.", rnt: "RNT", contrato: "Contrat d'adhésion (en espagnol)", terminos: "Conditions générales", privacidad: "Avis de confidentialité",
+  },
+  de: {
+    titulo: "Ihr Beleg", folio: "Travel-Puzzle-Referenz", numero: "Bestätigung des Veranstalters", opera: "Durchgeführt von", operadorLocal: "ein örtlicher Veranstalter",
+    viaje: "Leistung", fecha: "Datum", hora: "Uhrzeit (Ortszeit)", punto: "Treffpunkt", mapa: "Auf der Karte ansehen", viajeros: "Reisende",
+    personas: (a: number, m: number, i: number) => [`${a} ${a === 1 ? "Erwachsener" : "Erwachsene"}`, m ? `${m} ${m === 1 ? "Kind" : "Kinder"}` : "", i ? `${i} ${i === 1 ? "Kleinkind" : "Kleinkinder"}` : ""].filter(Boolean).join(", "),
+    incluye: "Inklusive", noIncluye: "Nicht inklusive", politica: "Stornobedingungen, die Sie akzeptiert haben", emergencia: "Notfälle am Zielort (24 h)",
+    sinEmergencia: "Wenn am Zielort etwas passiert, antworten Sie auf diese E-Mail oder schreiben Sie uns per WhatsApp mit Ihrer Referenz.",
+    guia: "Sie finden Ihren Guide nicht? Prüfen Sie Treffpunkt und Uhrzeit auf diesem Beleg, rufen Sie die Notfallnummer des Veranstalters an und schreiben Sie uns, falls niemand antwortet, mit Ihrer Referenz.",
+    legal: "Travel Puzzle vermittelt diese Leistung; erbracht wird sie vom örtlichen Veranstalter.", rnt: "RNT", contrato: "Verbrauchervertrag (auf Spanisch)", terminos: "Geschäftsbedingungen", privacidad: "Datenschutzhinweis",
+  },
+  it: {
+    titulo: "La tua ricevuta", folio: "Riferimento Travel Puzzle", numero: "Conferma dell'operatore", opera: "Operato da", operadorLocal: "un operatore locale",
+    viaje: "Servizio", fecha: "Data", hora: "Orario (locale)", punto: "Punto d'incontro", mapa: "Vedi sulla mappa", viajeros: "Viaggiatori",
+    personas: (a: number, m: number, i: number) => [`${a} ${a === 1 ? "adulto" : "adulti"}`, m ? `${m} ${m === 1 ? "bambino" : "bambini"}` : "", i ? `${i} ${i === 1 ? "neonato" : "neonati"}` : ""].filter(Boolean).join(", "),
+    incluye: "Incluso", noIncluye: "Non incluso", politica: "Politica di cancellazione che hai accettato", emergencia: "Emergenze a destinazione (24 h)",
+    sinEmergencia: "Se succede qualcosa a destinazione, rispondi a questa e-mail o scrivici su WhatsApp con il tuo riferimento.",
+    guia: "Non trovi la tua guida? Controlla il punto e l'orario di questa ricevuta, chiama il numero di emergenza dell'operatore e, se non risponde, scrivici con il tuo riferimento.",
+    legal: "Travel Puzzle fa da intermediario; il servizio è prestato dall'operatore locale.", rnt: "RNT", contrato: "Contratto di adesione (in spagnolo)", terminos: "Termini e condizioni", privacidad: "Informativa sulla privacy",
+  },
 } as const;
 
 type Cancelacion = { type?: unknown; tiers?: unknown; note?: unknown; nota?: unknown } | null;
 
 /** REQ-11372: la política de Trip.cancellation en texto, con los mismos textos de la ficha (lo que el cliente aceptó). */
-export function politicaEnTexto(raw: unknown, idioma: "es" | "en"): string[] {
+export function politicaEnTexto(raw: unknown, idioma: "es" | "en" | "pt" | "fr" | "de" | "it"): string[] {
   let c: Cancelacion = null;
   try { c = (typeof raw === "string" ? JSON.parse(raw) : raw) as Cancelacion; } catch { c = null; }
   if (!c || typeof c !== "object") return [];
@@ -83,14 +120,14 @@ export function listaDe(raw: unknown): string[] {
 const mapa = (punto: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(punto)}`;
 
 /** REQ-11386: el pie legal con enlaces (mismo que renderShell) para el texto plano. */
-export function pieLegalTexto(siteUrl: string, idioma: "es" | "en"): string[] {
+export function pieLegalTexto(siteUrl: string, idioma: "es" | "en" | "pt" | "fr" | "de" | "it"): string[] {
   const t = T[idioma];
   const site = siteUrl.replace(/\/+$/, "");
   return [t.legal, `${t.rnt} ${CREDENCIALES_VIGENTES.rnt} · ${t.contrato}: ${site}${CONTRATO_PROFECO_PATH} · ${t.terminos}: ${site}/terminos · ${t.privacidad}: ${site}/privacidad`];
 }
 
 // REQ-11372
-export function armarVoucher(d: DatosVoucher, idioma: "es" | "en"): { html: string; text: string[] } {
+export function armarVoucher(d: DatosVoucher, idioma: "es" | "en" | "pt" | "fr" | "de" | "it" /* REQ-11539 */): { html: string; text: string[] } {
   const t = T[idioma];
   const { N9, LINE, SOFT } = UI;
   const filas: [string, string, string?][] = [

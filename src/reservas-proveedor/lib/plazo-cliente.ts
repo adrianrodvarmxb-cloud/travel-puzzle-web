@@ -47,4 +47,4 @@ export function fechaHoraCliente(iso: string | null, idioma: IdiomaCliente): str
 }
 
 // REQ-11380
-export const fechaLimiteRetencion = (heldAt: string | Date | null | undefined, idioma: "es" | "en") => fechaCliente(limiteRetencionIso(heldAt), idioma);
+export const fechaLimiteRetencion = (heldAt: string | Date | null | undefined, idioma: IdiomaCliente /* REQ-11539 */) => fechaCliente(limiteRetencionIso(heldAt), idioma);
