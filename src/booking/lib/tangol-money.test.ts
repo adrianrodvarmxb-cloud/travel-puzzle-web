@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { FxRates } from "@/trips/lib/money";
 import { chargeAmount } from "@/payments/lib/checkout";
 import type { ProviderCalendar } from "@/tours/lib/provider-availability";
-import { calendarViewInPesos, pesosFinales, tangolPriceText, tangolQuoteView } from "./tangol-money";
+import { calendarViewInPesos, pesosFinales, summaryPriceText, tangolPriceText, tangolQuoteView } from "./tangol-money";
+import { formatAmount } from "@/ficha/lib/local-price";
 
 const fx: FxRates = { USD: 18.5, EUR: 21, date: "2026-12-11" };
 
@@ -62,5 +63,14 @@ describe("REQ-11324: precio por persona y total en pesos finales, la misma cifra
     const sin = calendarViewInPesos(cal, null, "es");
     expect(sin.months[0].cells.filter(Boolean).map((c) => c!.price)).toEqual(["USD 120", "USD 90", null]);
     expect(sin.currency).toBe("USD");
+  });
+
+  it("REQ-11324: el encabezado del paso de reserva va en pesos finales por persona, no en USD; sin tipo de cambio queda el texto del proveedor", () => {
+    const price = { amount: 172, currency: "USD", per: "person" as const };
+    expect(summaryPriceText(price, "USD $172 por persona", fx, "es")).toBe(`${formatAmount(pesosFinales(172, "USD", fx)!, "MXN", "es")} por persona`);
+    expect(summaryPriceText(price, "USD $172 por persona", fx, "es")).not.toContain("USD");
+    expect(summaryPriceText(price, "USD $172 por persona", null, "es")).toBe("USD $172 por persona");
+    expect(summaryPriceText({ ...price, amount: 0 }, "Gratis", fx, "es")).toBe("Gratis");
+    expect(summaryPriceText(null, null, fx, "es")).toBeNull();
   });
 });

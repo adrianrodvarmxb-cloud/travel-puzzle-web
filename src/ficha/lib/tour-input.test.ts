@@ -35,7 +35,7 @@ describe("REQ-10843: fila de Tour (Tangol) → entrada del adaptador → modelo"
     expect(checkFicha(f!).ok).toBe(true);
     expect(f).toMatchObject({ provider: "tangol", externalRef: "43", slug: "glaciar-perito-moreno", title: "Glaciar Perito Moreno", city: { slug: "el-calafate", name: "El Calafate" }, country: { code: "AR", name: "Argentina" } });
     expect(f!.whatToBring).toEqual(["Cámara de fotos.", "Ropa de abrigo.", "Lentes de sol.", "Dinero para gastos personales."]);
-    expect(f!.facts.ages).toEqual({ childFrom: 3, childTo: 9 });
+    expect(f!.facts.ages).toEqual({ childFrom: 3, childTo: 9, infantFrom: 0, infantTo: 2 }); // REQ-10646: también las edades de bebé
     expect(f!.price).toEqual({ amount: 98, currency: "USD", per: "person" });
     expect(f!.gallery).toHaveLength(6);
   });

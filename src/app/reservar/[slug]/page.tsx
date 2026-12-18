@@ -14,6 +14,7 @@ import { tangolSteps, type TangolStepsModel } from '@/booking/lib/tangol-steps';
 import { tangolDetailsModel, type TangolDetailsModel } from '@/booking/lib/tangol-details';
 import { loadTangolRates, tangolRatesDeps } from '@/booking/tangol-rates';
 import { loadFx } from '@/trips/public-load';
+import { summaryPriceText } from '@/booking/lib/tangol-money';
 import type { FichaLang } from '@/ficha/lib/model';
 import { advisorLinkView } from '@/ficha/lib/panel-view';
 import { readBooking } from '@/ficha/lib/readers/booking';
@@ -70,8 +71,9 @@ export default async function ReservarPage({ params, searchParams }: Props) {
     let tangol: TangolStepsModel | null = null;
     let tangolDetails: TangolDetailsModel | null = null;
     const externalId = Number(f.externalRef);
+    const fx = flow.channel === 'tangol-api' ? await loadFx().catch(() => null) : null; // REQ-11324: un solo FIX para el encabezado y los pasos
     if (flow.channel === 'tangol-api' && Number.isInteger(externalId) && externalId > 0) {
-        const [rates, fx] = await Promise.all([loadTangolRates(externalId, await tangolRatesDeps(env)), loadFx().catch(() => null)]); // REQ-11324
+        const rates = await loadTangolRates(externalId, await tangolRatesDeps(env));
         if (rates) {
             const now = deps.now();
             tangol = tangolSteps({ rates, today: now.toISOString().slice(0, 10), now, months: 6, lang, slug, query, ages: f.facts.ages, prefill: { adults: read.prefill.adultos, children: read.prefill.ninos } /* REQ-11333: lo vacío no pisa la omisión */, fx });
@@ -81,7 +83,8 @@ export default async function ReservarPage({ params, searchParams }: Props) {
             bodies = { 'date-time': TangolDateTimeBody, people: TangolPeopleBody, details: TangolDetailsBody };
         }
     }
-    const page = { ...base, tangol, tangolDetails };
+    // REQ-11324: el encabezado también en pesos finales («MXN $3,531 por persona»), como la ficha.
+    const page = { ...base, summary: { ...base.summary, priceText: summaryPriceText(f.price, base.summary.priceText, fx, lang) }, tangol, tangolDetails };
 
     return (
         <div className="min-h-screen bg-background">
