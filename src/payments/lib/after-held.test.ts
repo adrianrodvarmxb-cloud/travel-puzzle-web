@@ -31,6 +31,9 @@ describe("REQ-11336 / REQ-11340: qué hizo la reserva en línea tras la retenci�
   });
   it("REQ-11336: lo que no es de Tangol o está apagado deja todo como hoy", () => {
     expect(reservaEnLinea([{ ok: false, code: "not_tangol" }, null])).toEqual({ confirmada: false, atendida: false });
+    // REQ-11174: Extime por TourCMS: lo que no es suyo o se hace a mano deja el aviso «pídela al proveedor»
+    expect(reservaEnLinea([{ ok: false, code: "not_extime" }, { ok: false, code: "manual" }])).toEqual({ confirmada: false, atendida: false });
+    expect(reservaEnLinea([{ ok: false, code: "not_tangol" }, { ok: true, result: "captured", bookingId: "B1" }])).toEqual({ confirmada: true, atendida: true });
     expect(reservaEnLinea([{ ok: false, code: "disabled" }])).toEqual({ confirmada: false, atendida: false });
     expect(reservaEnLinea(undefined)).toEqual({ confirmada: false, atendida: false });
     expect(reservaEnLinea("texto")).toEqual({ confirmada: false, atendida: false });
