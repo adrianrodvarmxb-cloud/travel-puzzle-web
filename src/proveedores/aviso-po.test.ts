@@ -21,3 +21,12 @@ describe("REQ-11234: cada aviso al PO sale por todos los canales", () => {
     await expect(avisarAlPO("A", "T", { numeros: ["1"], whatsapp: async () => { throw new Error("x"); }, correo: async () => { throw new Error("y"); } })).rejects.toThrow("ningún canal");
   });
 });
+
+describe("REQ-11671: WhatsApp corto, correo con detalle", () => {
+  it("REQ-11671: con textoWa, el WhatsApp lleva el resumen y el correo el texto completo", async () => {
+    const wa: string[] = [], mails: string[] = [];
+    await avisarAlPO("A", "detalle largo", { numeros: ["1"], whatsapp: async (_n, t) => { wa.push(t); }, correo: async (_a, t) => { mails.push(t); } }, [{ titulo: "Ver estado", comando: "estado X" }], "corto");
+    expect(wa).toEqual(["corto"]);
+    expect(mails).toEqual(["detalle largo"]);
+  });
+});
