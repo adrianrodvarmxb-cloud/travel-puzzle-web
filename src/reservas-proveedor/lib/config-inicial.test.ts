@@ -66,9 +66,9 @@ describe("config inicial de reserva por proveedor (REQ-11260)", () => {
     expect(sql).not.toMatch(/"idioma"/); // el idioma vive en la ficha del proveedor; este SQL no lo cambia
   });
 
-  it("REQ-11303: ninguno tiene convenio firmado; cada uno lleva su fuente (correo acordado o términos) con referencia y fecha", () => {
+  it("REQ-11303: solo Fantástica China tiene convenio firmado (v6, 16-12); cada uno lleva su fuente con referencia y fecha", () => {
     const tipos = Object.fromEntries(CONFIG_RESERVA_INICIAL.map((c) => [c.proveedorId, c.fuente?.tipo]));
-    expect(tipos).toEqual({ "fantastica-china": "correo_acordado", "exotic-escapes": "correo_acordado", "destino-colombia": "correo_acordado",
+    expect(tipos).toEqual({ "fantastica-china": "convenio_firmado", "exotic-escapes": "correo_acordado", "destino-colombia": "correo_acordado",
       "inca-world-peru": "correo_acordado", "jordan-experience": "correo_acordado", "turismo-asiatico": "terminos",
       "extime-travel": "terminos", "big-bus-tours": "terminos" });
     for (const c of CONFIG_RESERVA_INICIAL) {
@@ -76,7 +76,7 @@ describe("config inicial de reserva por proveedor (REQ-11260)", () => {
       expect(c.terminos, c.proveedorId).not.toBeNull();
       expect(c.fuente!.canal, c.proveedorId).toBe(c.canalReserva);
     }
-    expect(porId("fantastica-china").fuente).toMatchObject({ fecha: "2026-12-08", correos: ["operacion03@fantasticachina.com"], sinFuente: ["copiasReservas"] });
+    expect(porId("fantastica-china").fuente).toMatchObject({ fecha: "2026-12-16", correos: ["operacion03@fantasticachina.com"], sinFuente: ["copiasReservas"] });
     expect(porId("destino-colombia").fuente!.correos).toEqual(["reservas5@destinocolombia.com", "grupos2@destinocolombia.com"]);
   });
 

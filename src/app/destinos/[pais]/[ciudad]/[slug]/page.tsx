@@ -1,4 +1,5 @@
 import { sellerFor } from "@/ficha/lib/operator";
+import { paisDirigido } from '@/geo/lib/no-dirigidos';
 import { publicRating } from "@/ficha/lib/rating-visibility"; // REQ-10652
 import { taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
 import { taxonomyBlockEnabled } from '@/taxonomy/lib/block';
@@ -11,6 +12,7 @@ import { siteFooterFromEnv } from '@/layout/lib/site-footer';
 import { Breadcrumbs } from '@/components/destinations/Breadcrumbs';
 import { JsonLd } from '@/components/destinations/JsonLd';
 import { TripDetailView, tripMetadata } from '@/components/trips/TripDetailView';
+import { descripcionPropia, leerD1 } from '@/seo/descripcion-ficha';
 import { allTours, fichaTours, findCity, type CityNode, type CountryNode } from '@/destinations/lib/catalog';
 import { tourPage } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
@@ -22,6 +24,7 @@ import { isTravelerFavorite } from '@/tours/lib/favorite';
 import { tourPriceLabel } from '@/tours/lib/price-label';
 import { loadTripBySlug, loadFx } from '@/trips/public-load';
 import { getRouteLanguage } from '@/i18n/server';
+import { metaDetailFor } from '@/destinations/meta-detail'; // REQ-11032
 import { leerPrellenado } from '@/agente/lib/catalogo';
 import { guideLanguagesLabel } from '@/seo/lib/ficha-ld';
 import { filtersCopy } from '@/tours/lib/filters-copy';
@@ -77,7 +80,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { lang, hreflang } = await destinosLanguage();
     const r = await resolve(params, lang);
     if (!r) return {};
-    const meta = tourPage({ country: r.country, city: r.city, tour: r.tour, siteUrl: siteUrl(), lang, labels: taxonomyLabelsEnabled(process.env as Record<string, string | undefined>), rates: r.tour.kind === 'own' ? null : await loadFx().catch(() => null) /* REQ-11211 */ }).meta;
+    // REQ-11032: resumen y punto de encuentro de la fila (lectura en caché) para el punto destacado de la description.
+    const detail = r.tour.kind === 'own' ? null : await metaDetailFor(r.tour.id, lang);
+    const meta = tourPage({ country: r.country, city: r.city, tour: r.tour, siteUrl: siteUrl(), lang, detail, labels: taxonomyLabelsEnabled(process.env as Record<string, string | undefined>), rates: r.tour.kind === 'own' ? null : await loadFx().catch(() => null) /* REQ-11211 */ }).meta;
     if (r.tour.kind === 'own') {
         const data = await loadTripBySlug((await params).slug);
         if (!data) return {};
@@ -87,8 +92,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         const m = toMetadata(meta, null, { hreflang });
         return { ...base, alternates: m.alternates, openGraph: { ...base.openGraph, url: meta.canonical, locale: m.openGraph?.locale }, ...(meta.index ? {} : { robots: { index: false, follow: true } }) };
     }
+    // REQ-11519: la description propia de la ficha (cron de Workers AI) si ya existe en este idioma; si no, la de siempre.
+    const propia = await descripcionPropia(r.tour.id, lang, leerD1);
     // T5 (G-T9, REQ-416): title y descripción por formato con TAXONOMY_LABELS_ENABLED.
-    return toMetadata(meta, r.tour.image, { hreflang });
+    return toMetadata(propia ? { ...meta, description: propia } : meta, r.tour.image, { hreflang });
 }
 
 /**
@@ -139,7 +146,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         const [lat, lng] = (mp?.coordinates ?? '').split(',').map((x) => Number(x.trim()));
         const full = tourPage({
             country, city, tour, siteUrl: siteUrl(), lang, labels, block, rates, /* REQ-11211 */ today: new Date().toISOString().slice(0, 10),
-            detail: { providerId: row?.providerId, cancellationHours: props.practical?.conditions?.freeCancellation?.hours ?? null, /* REQ-10655 */ guideLanguages: row?.guideLanguages, departureDates: row?.departureDates, departuresSyncedAt: row?.departuresSyncedAt ?? null, categoryId: row?.categoryId, durationMinutes: row?.durationMinutes ?? null, images: props.initialTour?.images ?? null, /* REQ-820 */
+            detail: { providerId: row?.providerId, cancellationHours: props.practical?.conditions?.freeCancellation?.hours ?? null, /* REQ-10655 */ guideLanguages: row?.guideLanguages, departureDates: row?.departureDates, departuresSyncedAt: row?.departuresSyncedAt ?? null, categoryId: row?.categoryId, durationMinutes: row?.durationMinutes ?? null, images: props.initialTour?.images ?? null, /* REQ-820 */ brief: props.initialTour?.brief ?? null, /* REQ-11032 */
                 meetingPoint: mp ? { title: mp.title, lat: Number.isFinite(lat) && Number.isFinite(lng) ? lat : null, lng: Number.isFinite(lat) && Number.isFinite(lng) ? lng : null } : null },
         });
         // REQ-578: el idioma del guía en el idioma de la página, calculado aquí (sin Intl en el cliente, INC-001).
@@ -165,7 +172,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 query: (await searchParams) ?? {},
                 reviews: { items: tagProviderReviews(props.reviews ?? [], row?.providerId ?? tour.providerId), total: props.reviewsTotal ?? 0 }, // REQ-11080
                 fx: rates,
-                visitorCountry: h.get('cf-ipcountry'),
+                visitorCountry: paisDirigido(h.get('cf-ipcountry')) /* REQ-11566 */,
                 transport: props.crossSell?.items ?? [], // REQ-10860: la franja de hoy (`transportForPlace`) alimenta el bloque 19
                 kiwitaxi: props.transfer ?? null,
                 others, // REQ-10862

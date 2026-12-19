@@ -1,3 +1,4 @@
+import type { EmailLang } from '@/notifications/lib/booking-email';
 /**
  * Envío del correo de confirmación de una reserva de Freetour (free tour al reservar;
  * tour de pago cuando el pago queda confirmado, REQ-012). Mismas dependencias que antes en la ruta.
@@ -15,7 +16,7 @@ import type { BookingRecord } from '@/booking/lib/booking-record';
 import { cartFlags } from '@/cart/lib/flags';
 import { crossSellDepsFromEnv } from '@/notifications/cross-sell-deps';
 
-export async function sendConfirmationFor(record: BookingRecord, lang: 'es' | 'en') {
+export async function sendConfirmationFor(record: BookingRecord, lang: EmailLang /* REQ-11540 */) {
     await sendBookingConfirmation(record, {
         enabled: isBookingsEnabled(process.env.EMAILS_ENABLED),
         lang,

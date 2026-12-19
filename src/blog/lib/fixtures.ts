@@ -54,6 +54,7 @@ export function sampleDaily(over: Partial<PostInput> = {}): PostInput {
     pillar: "europa",
     targetTerm: "termino diario de prueba",
     title: "¿Entrada diaria de prueba?",
+    seoTitle: "Entrada diaria de prueba 2026",
     summary: "Resumen de prueba de la entrada diaria.",
     draft: false,
     publishedAt: "2026-11-07",
@@ -73,6 +74,8 @@ export function sampleDaily(over: Partial<PostInput> = {}): PostInput {
     imagenes: [{ formato: "dos", despues: 1, fotos: [sampleImage("a"), sampleImage("b")] }],
     // REQ-3452: versión en inglés (gate B2), misma estructura que la española.
     en: sampleDailyEn({ targetTerm: `english ${String(over.targetTerm ?? "termino diario de prueba")}` }),
+    // REQ-11521: versiones en pt, fr, de e it con la misma estructura.
+    ...sampleDailyLangs(String(over.targetTerm ?? "termino diario de prueba")),
     ...over,
   };
 }
@@ -82,6 +85,7 @@ export function sampleDailyEn(over: Record<string, unknown> = {}) {
   return {
     targetTerm: "test daily term",
     title: "Test daily entry?",
+    seoTitle: "Test daily entry 2026",
     summary: "Test summary of the daily entry.",
     enBreve: Array.from({ length: 45 }, () => "word").join(" "),
     entrada: "Part of the guide [Traveling to Europe from Mexico](/blog/europa). See the [tours in Europe](/tours?search=Europa).",
@@ -94,4 +98,15 @@ export function sampleDailyEn(over: Record<string, unknown> = {}) {
     imagenes: [{ alts: ["Photo a", "Photo b"] }],
     ...over,
   };
+}
+
+/** REQ-11521: versiones en pt, fr, de e it de la entrada diaria de prueba (misma estructura que la inglesa). */
+export function sampleDailyLangs(term = "termino diario de prueba") {
+  const como = {
+    pt: "Escrito pela equipe editorial com apoio de IA, a partir das fontes públicas indicadas e do catálogo do site.",
+    fr: "Rédigé par l'équipe éditoriale avec l'aide de l'IA, à partir des sources publiques citées et du catalogue du site.",
+    de: "Von der Redaktion mit Unterstützung von KI verfasst, auf Grundlage der verlinkten öffentlichen Quellen und des Katalogs der Website.",
+    it: "Scritto dalla redazione con il supporto dell'IA, a partire dalle fonti pubbliche citate e dal catalogo del sito.",
+  };
+  return Object.fromEntries((["pt", "fr", "de", "it"] as const).map((l) => [l, sampleDailyEn({ targetTerm: `${l} ${term}`, comoLoSabemos: como[l] })])) as Record<"pt" | "fr" | "de" | "it", ReturnType<typeof sampleDailyEn>>;
 }

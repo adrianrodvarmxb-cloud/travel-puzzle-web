@@ -12,6 +12,9 @@ import { default as handler } from "./.open-next/worker.js";
 import { serveWithCache, type PageCache } from "./src/perf/worker-cache";
 import { enVentanaBigBus } from "./src/octo/lib/sync-window";
 import { tocaCorrer as tocaTraducciones } from "./src/traducciones/lib/plan";
+import { tocaCorrerDescripciones } from "./src/seo/lib/descripcion-propia";
+import { tocaResumenDiarioCron } from "./src/proveedores/lib/resumen-diario";
+import { conBanderas } from "./src/site/lib/banderas";
 
 interface Env {
   CRON_SECRET?: string;
@@ -30,11 +33,13 @@ interface IncomingEmail { raw: ReadableStream; from: string; to: string }
 export default {
   // REQ-3318 + REQ-3498: páginas públicas sin sesión salen de la Cache API (5 min); solo un 200 se guarda.
   // REQ-10971 (INC-031): la llave lleva la versión del Worker: una copia de la versión anterior nunca sale desde la nueva.
-  async fetch(request: Request, env: Env, ctx: WorkerContext): Promise<Response> {
+  async fetch(request: Request, rawEnv: Env, ctx: WorkerContext): Promise<Response> {
+    const env = conBanderas(rawEnv); // REQ-11662: banderas de FLAGS; la variable vieja manda
     return serveWithCache(request, () => handler.fetch(request, env, ctx), (caches as unknown as { default: PageCache }).default, ctx, { build: env.CF_VERSION_METADATA?.id ?? "" });
   },
 
-  async email(message: IncomingEmail, env: Env, ctx: WorkerContext) {
+  async email(message: IncomingEmail, rawEnv: Env, ctx: WorkerContext) {
+    const env = conBanderas(rawEnv);
     if (!env.CRON_SECRET) return;
     const req = new Request("https://internal/api/proveedores/correo", {
       method: "POST",
@@ -45,7 +50,8 @@ export default {
     console.log(`[correo] proveedores → ${res.status} ${await res.text()}`);
   },
 
-  async scheduled(_event: unknown, env: Env, ctx: WorkerContext) {
+  async scheduled(_event: unknown, rawEnv: Env, ctx: WorkerContext) {
+    const env = conBanderas(rawEnv);
     if (!env.CRON_SECRET) {
       console.warn("[cron] CRON_SECRET no configurado; se omite la sincronización");
       return;
@@ -83,6 +89,13 @@ export default {
       ctx.waitUntil(handler.fetch(proveedores, env, ctx).then(async (res: Response) => console.log(`[cron] proveedores → ${res.status} ${await res.text()}`)));
     }
 
+    // REQ-10670: el resumen diario de Mila a Adri y Claudia, solo y en su propio turno (8:05 CDMX), para que la revisión
+    // de la hora en punto no lo deje sin tiempo (18-12-2026 no llegó).
+    if (tocaResumenDiarioCron(ahora)) {
+      const resumen = new Request("https://internal/api/cron/proveedores?etapa=resumen-diario", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+      ctx.waitUntil(handler.fetch(resumen, env, ctx).then(async (res: Response) => console.log(`[cron] resumen-diario → ${res.status} ${await res.text()}`)));
+    }
+
     // REQ-3484: cada hora (minuto 30), aviso del día 5 y liberación de retenciones de tarjeta vencidas.
     // La ruta no hace nada mientras STRIPE_HOLD_ENABLED no sea "true".
     if (ahora.getUTCMinutes() === 30) {
@@ -101,6 +114,12 @@ export default {
     if (tocaTraducciones(now)) {
       const traducciones = new Request("https://internal/api/cron/traducciones", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
       ctx.waitUntil(handler.fetch(traducciones, env, ctx).then(async (res: Response) => console.log(`[cron] traducciones → ${res.status} ${await res.text()}`)));
+    }
+    // REQ-11519: cada 3 minutos (2, 5, 8…), descriptions propias de las fichas con Workers AI.
+    // La ruta no hace nada mientras LOCALE_URLS_ENABLED no traiga «descripciones-propias».
+    if (tocaCorrerDescripciones(now)) {
+      const descripciones = new Request("https://internal/api/cron/descripciones", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+      ctx.waitUntil(handler.fetch(descripciones, env, ctx).then(async (res: Response) => console.log(`[cron] descripciones → ${res.status} ${await res.text()}`)));
     }
     // Cada 5 minutos: recordatorios y reseña post-tour.
     if (new Date().getUTCMinutes() % 5 === 0) {

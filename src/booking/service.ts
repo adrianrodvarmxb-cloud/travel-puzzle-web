@@ -70,7 +70,12 @@ export async function placeBooking(input: BookingRequest, { gateway, getEvent, e
   if (overlap) throw new BookingRejected("already_booked", "Ya tienes una reserva para este horario. Revisa tu correo.");
 
   // REQ-076: el precio y la disponibilidad salen del GET /events/{id} en vivo (Freetour), nunca de la caché ni del navegador.
-  const event = await getEvent(req.eventId).catch(() => null);
+  // REQ-11648: una caída de FREETOUR no es «sin lugares»: se pide reintentar, no elegir otro horario.
+  const event = await getEvent(req.eventId).catch((e: unknown) => {
+    if ((e as { status?: number })?.status === 404) return null; // el horario ya no existe
+    console.error("[reservas] no se pudo leer el horario:", (e as Error)?.message);
+    throw new BookingRejected("provider_error", "No pudimos consultar este horario. Inténtalo de nuevo en unos minutos.");
+  });
   if (!event) throw new BookingRejected("no_availability", "Este horario ya no está disponible. Elige otro.");
   const check = checkEvent(event, { adults: req.adults, children: req.children, hasPhone: !!phone });
   if (!check.ok) {
@@ -120,16 +125,52 @@ export async function recordBooking(
     save(record: BookingRecord): Promise<void>;
     newToken(): string;
     now: Date;
+    /** REQ-11535: espera entre reintentos (inyectable en pruebas). */
+    sleep?: (ms: number) => Promise<void>;
   }
 ): Promise<BookingRecord | null> {
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   try {
     const tourId = tourIdFromRef(input.booking.refNumber);
     const event = tourId ? await deps.getEventInfo(tourId, input.booking.eventId ?? input.request.eventId).catch(() => null) : null;
     const record = buildBookingRecord({ ...input, event, token: deps.newToken(), now: deps.now });
-    await deps.save(record);
-    return record;
+    // REQ-11535: D1 saturada falla de forma pasajera; 3 intentos (0, 0.3 y 0.9 s) antes de rendirse.
+    for (const espera of [0, 300, 900]) {
+      if (espera) await sleep(espera);
+      try {
+        await deps.save(record);
+        return record;
+      } catch (e) {
+        if (espera === 900) throw e;
+        console.warn(`[reservas] reintento de guardado ${input.booking.refNumber}:`, (e as Error).message);
+      }
+    }
+    return null;
   } catch (error) {
     console.error(`[reservas] no se guardó la reserva ${input.booking.refNumber}:`, (error as Error).message);
     return null;
   }
+}
+
+/**
+ * REQ-11535 (dishonest-code HIGH-001): FREETOUR ya apartó el lugar pero no quedó registro en D1. Como los referentes
+ * (transacción de compensación): se anula en FREETOUR para que el cliente pueda reintentar sin duplicar, y se avisa al
+ * PO con el número. El cliente nunca ve «confirmada» sin registro, correo ni pago.
+ */
+export async function compensateUnrecorded(
+  input: { booking: Booking; request: Pick<BookingRequest, "adults" | "children" | "eventId">; motivo?: string },
+  deps: { cancel(ref: { refNumber: string; eventId: number; adults: number; children: number }): Promise<unknown>; avisar(asunto: string, texto: string): Promise<unknown> }
+): Promise<"cancelled" | "cancel_failed"> {
+  const { refNumber } = input.booking;
+  const ref = { refNumber, eventId: input.booking.eventId ?? input.request.eventId, adults: input.request.adults, children: input.request.children };
+  const r = await deps.cancel(ref).then(() => "cancelled" as const, (e: unknown) => {
+    console.error(`[reservas] no se pudo anular ${refNumber}:`, (e as Error)?.message);
+    return "cancel_failed" as const;
+  });
+  const motivo = input.motivo ?? "no se pudo guardar en la base"; // REQ-11543: también sin enlace de pago
+  const texto = r === "cancelled"
+    ? `La reserva ${refNumber} de free tour se hizo pero ${motivo}; quedó anulada con el proveedor y al cliente se le pidió reintentar. No hubo cobro.`
+    : `La reserva ${refNumber} de free tour se hizo pero ${motivo} y NO se pudo anular: revísala con el proveedor y contacta al cliente (${ref.adults} adultos, ${ref.children} niños, evento ${ref.eventId}).`;
+  await deps.avisar(input.motivo ? `Reserva ${refNumber}: ${motivo}` : `Reserva ${refNumber} sin registro en la base`, texto).catch((e: unknown) => console.error("[reservas] no se pudo avisar al PO:", (e as Error)?.message));
+  return r;
 }

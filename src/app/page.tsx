@@ -48,7 +48,7 @@ import { withToursText } from "@/home/lib/hero";
 import { JsonLd } from "@/components/destinations/JsonLd";
 import { homeJsonLd } from "@/seo/lib/home-jsonld";
 import { siteUrl } from "@/destinations/server";
-import { withFinalHref } from "@/tours/lib/card-sources";
+import { withFinalHref, withFinalTripPath } from "@/tours/lib/card-sources";
 import { slimDayTrip, slimHomeTour } from "@/home/lib/slim";
 import { homeCandidatesMemo, homeGeoMemo, homeStatsMemo } from "@/home/candidates-cache"; // REQ-11412
 
@@ -60,7 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const loc = await hubLocaleMetadata("/");
   if (!loc) return {};
   const c = pageCopy(loc.lang).home;
-  return { title: { absolute: c.title }, description: c.description, ...loc.meta, openGraph: { title: c.title, description: c.description, ...loc.meta.openGraph } };
+  return { title: { absolute: c.title }, description: c.description, ...loc.meta, openGraph: { title: c.ogTitle /* REQ-11547: compartir conserva el título firmado */, description: c.description, ...loc.meta.openGraph } };
 }
 
 export default async function Home() {
@@ -78,7 +78,7 @@ export default async function Home() {
   // T3 (REQ-406, REQ-407): destacados con la taxonomía solo con TAXONOMY_PUBLISH_ENABLED (apagada).
   const taxonomyOn = taxonomyPublishEnabled(env);
   const data = await cached(cacheKey("home", { lang, includePaid, carousels: String(carousels), tax: taxonomyOn, v: "carruseles-610-tipos-1260-proveedores-10515" }) /* REQ-520 forma de HomeTour; REQ-532…537 formato recalculado; REQ-10515/10516 */, POLICY.home, () =>
-    withRetry(() => loadHomeData({ prisma, highlights: createHighlightRepo(prisma), includePaid, lang, carousels, ownTrips, taxonomy: homeTaxonomy(taxonomyOn), memoCandidates: homeCandidatesMemo, memoStats: homeStatsMemo, memoGeo: homeGeoMemo /* REQ-11412 */ })),
+    withRetry(() => loadHomeData({ prisma, highlights: createHighlightRepo(prisma), includePaid, lang, carousels, ownTrips, taxonomy: homeTaxonomy(taxonomyOn), memoCandidates: homeCandidatesMemo, memoStats: homeStatsMemo, memoGeo: homeGeoMemo /* REQ-11412 */, prismaPorId: getPrisma({ todosLosProveedores: true }) /* REQ-11454 */ })),
   );
   // REQ-173 (INC-001): «8,054» se formatea aquí, en el servidor, con idioma fijo.
   const numLang = lang === "en" ? "en" : "es";
@@ -94,7 +94,7 @@ export default async function Home() {
   const homeTours = [...data.featured, ...data.dayTrips.flatMap((d) => (d.type === "tour" ? [d.tour] : []))];
   const paid = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? homeTours.filter((t) => !t.isFree && t.price > 0) : [];
   const rates = paid.length ? await loadFx().catch(() => null) : null;
-  const priceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.price, currency: t.currency })), rates, lang); // REQ-11427: textos del precio en el idioma de la página
+  const priceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.price, currency: t.currency })), rates, lang); // REQ-11427 REQ-11528: textos del precio en el idioma de la página
   const contact = contactFromEnv(env);
   // REQ-582: ItemList de los carruseles con la URL canónica de cada tarjeta. Si el árbol falla, sin resolver (nunca tumba el inicio).
   const resolve = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined;
@@ -102,7 +102,10 @@ export default async function Home() {
   // REQ-668 (Gate 3): las tarjetas enlazan la ficha final (LocalizedLink le pone el prefijo del idioma), sin el 301 de /tours/{id}.
   const fin = withFinalHref(resolve);
   const featured = data.featured.map(fin);
-  const dayTrips = data.dayTrips.map((d) => (d.type === "tour" ? { ...d, tour: fin(d.tour) } : d));
+  // REQ-11524: los viajes y las reseñas también enlazan la ficha final (sin el 301 de /viajes ni de /tours/{id}).
+  const finTrip = withFinalTripPath(resolve);
+  const dayTrips = data.dayTrips.map((d) => (d.type === "tour" ? { ...d, tour: fin(d.tour) } : { ...d, trip: finTrip(d.trip) }));
+  const reviews = data.reviews.map((r) => (r.tour ? { ...r, tour: fin(r.tour) } : r));
   const blog = fromBlog(null, lang); // REQ-11268: «Del blog» con los 3 más recientes
   const footer = { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials };
 
@@ -123,7 +126,7 @@ export default async function Home() {
         <HowItWorks bookingsEnabled={env.BOOKINGS_ENABLED === "true"} />
         <ContinentExplorer continents={data.continents} />
         <MapSection />
-        <HomeReviews reviews={data.reviews} average={data.stats.rating} />
+        <HomeReviews reviews={reviews} average={data.stats.rating} />
         <SectionBoundary name="del-blog"><FromBlog cards={blog.cards} guide={null} lang={lang} className="mx-auto max-w-[1280px] scroll-mt-24 px-4 pt-24 md:px-8 md:pt-28" /></SectionBoundary>
         <ExpertCta whatsapp={contact.whatsapp} />
       </main>

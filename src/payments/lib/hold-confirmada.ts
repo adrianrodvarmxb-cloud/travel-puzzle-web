@@ -20,7 +20,7 @@ const OCTO_VIVA: Record<string, string> = {
   RESERVING: "reservando sin respuesta (puede estar viva con el proveedor)",
   ON_HOLD: "apartada con el proveedor",
 };
-const NOMBRE: Record<string, string> = { tangol: "Tangol", "bigbus-octo": "Big Bus" };
+const NOMBRE: Record<string, string> = { tangol: "Tangol", "bigbus-octo": "Big Bus", "extime-tourcms": "Extime" }; // REQ-11174
 const DAY = 86_400_000;
 
 // REQ-11344

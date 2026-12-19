@@ -33,7 +33,7 @@ const FX = { USD: 18.5, EUR: 21, date: "2026-12-11" };
 function pagina(query: Record<string, string>, fx: typeof FX | null = null): FlowPageModel {
   const read = readBooking(fichaEjemplo(), { path: "/destinos/argentina/el-calafate/tour-ejemplo", flags, query });
   const page = flowPage({ read, flow, lang: "es", slug: "tour-ejemplo", query });
-  const tangol = tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang: "es", slug: "tour-ejemplo", query, ages: { childFrom: 3, childTo: 11 }, fx });
+  const tangol = tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang: "es", slug: "tour-ejemplo", query, ages: { childFrom: 3, childTo: 11, infantFrom: 0, infantTo: 2 }, fx });
   return { ...page, tangol };
 }
 
@@ -102,5 +102,16 @@ describe("REQ-11324: con tipo de cambio, los pasos de Tangol muestran pesos fina
     expect(out).toContain("MXN $4,764");
     expect(out).toContain("Precio final en pesos");
     expect(out).not.toContain("USD 250");
+  });
+
+  it("REQ-10646: personas: los bebés también dicen su rango de edad («0 a 2 años»), como los niños", () => {
+    const out = r(createElement(TangolPeopleBody, { page: pagina({ fecha: "2026-12-02", opcion: "A", adultos: "1", ninos: "0", bebes: "0" }), lang: "es" }));
+    expect(out).toContain("0 a 2 años");
+    expect(out).toContain("3 a 11 años");
+  });
+
+  it("REQ-11458: personas: bajo el total va «Equivale a $250 USD · Precio final en pesos», como en la ficha", () => {
+    const out = r(createElement(TangolPeopleBody, { page: pagina({ fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "1", bebes: "0" }, FX), lang: "es" }));
+    expect(out).toContain("Equivale a $250 USD · Precio final en pesos");
   });
 });

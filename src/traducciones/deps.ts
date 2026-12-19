@@ -1,5 +1,5 @@
 /**
- * REQ-11427 / REQ-11033: dependencias reales del cron de traducciones (D1 por Prisma y por el binding, Workers AI con
+ * REQ-11427 / REQ-11033 / REQ-11529: dependencias reales del cron de traducciones (D1 por Prisma y por el binding, Workers AI con
  * el binding AI y el mismo modelo del botón «Traducir» del gestor). Solo arma; la lógica vive en cron.ts y lib/.
  */
 import { getPrisma, getD1 } from "@/lib/prisma";
@@ -12,7 +12,7 @@ import type { CronTraduccionesDeps } from "./cron";
 
 type D1 = { prepare(sql: string): { bind(...v: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }>; run(): Promise<unknown> } } };
 
-// REQ-11427 / REQ-11033
+// REQ-11427 / REQ-11033 / REQ-11529
 export async function traduccionesDeps(env: Record<string, string | undefined>, now: Date): Promise<CronTraduccionesDeps> {
   const prisma = getPrisma({ todosLosProveedores: true });
   const db = getD1() as unknown as D1;

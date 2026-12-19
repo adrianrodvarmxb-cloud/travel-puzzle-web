@@ -108,6 +108,39 @@ const T = {
     cta: "See",
     optOut: "Rather not see suggestions? Email info@travelpuzzle.com.mx with the subject “No publicidad”.",
   },
+  // REQ-11540: pt, fr, de e it (idioma de la compra).
+  pt: {
+    eyebrow: "Para sua viagem",
+    title: (c: string) => `Complete sua viagem a ${c}`,
+    intro: "Ideias para a mesma cidade e a mesma data. Cada uma é reservada à parte, com quem a vende.",
+    charged: (p: string) => `Você reserva com ${p}`,
+    cta: "Ver",
+    optOut: "Prefere não ver sugestões? Escreva para info@travelpuzzle.com.mx com o assunto “No publicidad”.",
+  },
+  fr: {
+    eyebrow: "Pour votre voyage",
+    title: (c: string) => `Complétez votre voyage à ${c}`,
+    intro: "Des idées pour la même ville et la même date. Chacune se réserve à part, auprès de celui qui la vend.",
+    charged: (p: string) => `Réservé auprès de ${p}`,
+    cta: "Voir",
+    optOut: "Vous préférez ne pas voir de suggestions ? Écrivez à info@travelpuzzle.com.mx avec l'objet « No publicidad ».",
+  },
+  de: {
+    eyebrow: "Für deine Reise",
+    title: (c: string) => `Vervollständige deine Reise nach ${c}`,
+    intro: "Ideen für dieselbe Stadt und dasselbe Datum. Jede wird separat gebucht, beim jeweiligen Verkäufer.",
+    charged: (p: string) => `Gebucht bei ${p}`,
+    cta: "Ansehen",
+    optOut: "Lieber keine Vorschläge? Schreib an info@travelpuzzle.com.mx mit dem Betreff „No publicidad“.",
+  },
+  it: {
+    eyebrow: "Per il tuo viaggio",
+    title: (c: string) => `Completa il tuo viaggio a ${c}`,
+    intro: "Idee per la stessa città e la stessa data. Ognuna si prenota a parte, con chi la vende.",
+    charged: (p: string) => `Prenoti con ${p}`,
+    cta: "Vedi",
+    optOut: "Preferisci non vedere suggerimenti? Scrivi a info@travelpuzzle.com.mx con l'oggetto “No publicidad”.",
+  },
 } as const;
 
 /** REQ-265: UTM por correo y categoría. Solo enlaces del sitio; cualquier otro se descarta. */

@@ -1,10 +1,11 @@
+import { tituloBusquedaProblems } from "@/seo/lib/titulo-busqueda";
 import { AUTOR_POR_CATEGORIA } from "../content/authors";
 /**
  * Validador puro de la entrada del agente diario (gate «Publica solo cada día», docs/gates-blog-diario-2026-11-06.md).
  * Recibe todo por parámetro: fecha de hoy, artículos existentes, rutas que resuelven, calendario y texto de las fichas.
  * Una sola falla = NO PUBLICA; devuelve todas las fallas para que el issue diga el motivo completo.
  */
-import { dailyEnProblems } from "./diario-en";
+import { dailyEnProblems, dailyLangProblems } from "./diario-en";
 import { parsePost, wordCount, type Post } from "./schema";
 import { inlineLinks, plainText } from "./inline";
 import { linkProblems, postPath, pillarPath, duplicates } from "./registry";
@@ -196,8 +197,15 @@ export function validateDailyEntry(input: unknown, ctx: DiarioCtx): DailyResult 
     }
   }
 
+  // REQ-11608: título para Google con la búsqueda primero, corto y con año, en español y en cada idioma que venga.
+  problems.push(...tituloBusquedaProblems(p.seoTitle));
+  for (const lang of ["en", "pt", "fr", "de", "it"] as const) if (p[lang]) problems.push(...tituloBusquedaProblems(p[lang]!.seoTitle, lang));
+
   // REQ-3452 (gate B2): la versión en inglés es obligatoria y sigue la misma estructura.
   problems.push(...dailyEnProblems(p, ctx.existing));
+  // REQ-11521: y las versiones en portugués, francés, alemán e italiano, con las mismas reglas.
+  // REQ-11523: la que falte no frena la publicación diaria (se completa después); la que venga, se valida.
+  for (const lang of ["pt", "fr", "de", "it"] as const) if (p[lang]) problems.push(...dailyLangProblems(p, ctx.existing, lang));
 
   // REQ-963 (C2): sin texto copiado de las fichas enlazadas
   if (ctx.fichaTexts) {

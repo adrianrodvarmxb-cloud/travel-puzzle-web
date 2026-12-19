@@ -6,7 +6,7 @@
  * - Sobre la foto, arriba izquierda «★ Favorito» (solo con la regla de favorite.ts); arriba derecha la categoría
  *   (formato de la taxonomía). Nada más sobre la foto (FREETOUR C5).
  * - Debajo: ciudad · duración, título, descripción breve opcional.
- * - Línea de precio (PO, 6 nov 2026): de pago «Desde aprox. MXN $X · EUR €Y»; pieza libre, «Free tour» en verde.
+ * - Línea de precio (PO, 6 nov 2026): de pago «Desde MXN $X» y la moneda del proveedor abajo (REQ-11571: sin «aprox.»); pieza libre, «Free tour» en verde.
  * - Fila inferior: ★ calificación · N reseñas | proveedor real. FREETOUR nunca se nombra.
  *
  * Determinista (INC-001): sin Intl, toLocale*, Date.now ni Math.random; los números se forman con formatCount
@@ -96,7 +96,7 @@ export interface PriceParts { main: string; approx: string | null }
 /**
  * REQ-525 (PO, 6 nov 2026): línea propia arriba de la fila inferior.
  * - Pieza libre: «Free tour» en verde.
- * - De pago con etiqueta del servidor (tourPriceLabel, D4): «Desde aprox. MXN $X · EUR €Y»; sin tipo de cambio, «Desde EUR €Y».
+ * - De pago con etiqueta del servidor (tourPriceLabel, D4): «Desde MXN $X» (REQ-11571); sin tipo de cambio, «Desde EUR €Y».
  * - Sin etiqueta: «Desde EUR 99» con el dato crudo (como hoy).
  */
 const APPROX_PREFIX = /^(aprox\.|approx\.|ca\.|env\.|circa)\s/i;

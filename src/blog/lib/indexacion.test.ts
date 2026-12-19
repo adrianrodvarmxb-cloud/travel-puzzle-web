@@ -38,7 +38,8 @@ describe("marcado e indexación del blog diario", () => {
   it("REQ-974: el cron de IndexNow ve las URL del blog, y el aviso tras publicar lleva entrada, /blog y pilar", () => {
     const xml = urlsetXml(blogSitemapUrls([post()], site));
     expect(changedUrls({ "sitemap-paginas.xml": xml }, "2026-11-06")).toEqual([`${site}/blog`, `${site}/blog/europa`, `${site}/blog/europa/entrada-diaria-de-prueba`]);
-    expect(blogIndexNowUrls(post(), site)).toEqual([`${site}/blog/europa/entrada-diaria-de-prueba`, `${site}/blog`, `${site}/blog/europa`]);
+    // REQ-11521: más la entrada en cada idioma que tiene.
+    expect(blogIndexNowUrls(post(), site)).toEqual([`${site}/blog/europa/entrada-diaria-de-prueba`, `${site}/blog`, `${site}/blog/europa`, ...["en", "pt", "fr", "de", "it"].map((l) => `${site}/${l}/blog/europa/entrada-diaria-de-prueba`)]);
   });
 
   it("REQ-973: llms.txt trae «## Blog» con las 20 entradas más recientes; sin publicados no aparece", () => {

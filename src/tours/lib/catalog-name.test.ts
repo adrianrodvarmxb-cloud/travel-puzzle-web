@@ -32,7 +32,7 @@ describe("REQ-173: copy genérico del catálogo: «experiencias» en lugar de «
     expect(`${formatCount(8054, "es")} ${c.statTours}`).toBe("8,054 experiencias disponibles");
     expect(c.tours("1")).toBe("1 experiencia");
     expect(c.tours("37")).toBe("37 experiencias");
-    expect(c.seeToursIn("Roma")).toBe("Ver experiencias en Roma →");
+    expect(c.seeToursIn("Roma")).toBe("Ver experiencias en Roma"); // REQ-11604: sin flecha
     expect(c.seeAll).toBe("Ver todas las experiencias");
   });
 
@@ -48,7 +48,7 @@ describe("REQ-173: copy genérico del catálogo: «experiencias» en lugar de «
     expect(c.statTours).toBe("experiences available");
     expect(c.tours("1")).toBe("1 experience");
     expect(c.tours("12")).toBe("12 experiences");
-    expect(c.seeToursIn("Rome")).toBe("See experiences in Rome →");
+    expect(c.seeToursIn("Rome")).toBe("See experiences in Rome"); // REQ-11604: sin flecha
   });
 
   it.each(["es", "en"])("REQ-173: ningún texto del home (%s) dice «tours» genérico, salvo la etiqueta de navegación; «Free tour» se queda", (lang) => {
@@ -113,5 +113,24 @@ describe("REQ-173 + INC-001: la cifra «8,054» no depende del Intl del navegado
   it("REQ-173: la tarjeta del hero dice «1,343 experiencias» con el número del servidor", () => {
     const [s] = withToursText([{ image: "/x.webp", focus: "50% 50%", href: "/tours", tours: 1343, names: { es: "Venecia" } }], "es");
     expect(homeCopy("es").tours(s.toursText!)).toBe("1,343 experiencias");
+  });
+});
+
+describe("REQ-11563: description propia de /tours en los 6 idiomas", () => {
+  it("REQ-11563: en español es el texto de Adri, pulido", async () => {
+    const { catalogDescription } = await import("./catalog-name");
+    expect(catalogDescription("es")).toBe("Encuentra, compara y reserva experiencias: tours, excursiones y free tours en todo el mundo, con precio final en tu moneda y asesor en tu idioma por WhatsApp.");
+  });
+  it("REQ-11563: los 6 idiomas tienen su texto, con WhatsApp y 165 caracteres o menos, sin «gratis» ni cifras", async () => {
+    const { catalogDescription } = await import("./catalog-name");
+    const { SITE_META } = await import("@/seo/lib/meta");
+    for (const l of ["es", "en", "pt", "fr", "de", "it"]) {
+      const d = catalogDescription(l);
+      expect(d.length).toBeLessThanOrEqual(165);
+      expect(d).toContain("WhatsApp");
+      expect(d).not.toMatch(/gratis|gratuit|\d/i);
+      expect(d).not.toBe(SITE_META.description);
+    }
+    expect(new Set(["es", "en", "pt", "fr", "de", "it"].map(catalogDescription)).size).toBe(6);
   });
 });

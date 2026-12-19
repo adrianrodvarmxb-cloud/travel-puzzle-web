@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getPrisma, getD1 } from '@/lib/prisma';
+import { fallasSecundarias } from '@/catalog/lib/cron-resultado';
 import { createFreetourApi } from '@/freetour/api';
 import { resolveFreetourConfig } from '@/freetour/lib/hosts';
 import { runSyncStep } from '@/catalog/sync';
@@ -29,6 +30,7 @@ import { cacheKvText } from '@/cache/kv-binding';
 import { kvTokenStore } from '@/freetour/lib/token-store';
 import { avisarPO, canalesAvisoPODesdeEntorno } from '@/notifications/aviso-po';
 import { sendEmail } from '@/notifications/resend';
+import { avisarSinSync } from '@/catalog/sync-alert';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,8 +73,15 @@ export async function GET(request: Request) {
         // REQ-743: copia exacta de cada item de /tours en R2 privado, tras RAW_ARCHIVE_ENABLED (apagada). Si falla, sigue.
         rawArchive: rawArchiveFromEnv(process.env as Record<string, string | undefined>),
       });
-      // REQ-078: alerta si pasan más de 26 h sin un sync exitoso (queda en los logs del Worker).
-      if (guarded.health.alert) console.error('[alerta-sync] sin sync exitoso:', JSON.stringify(guarded.health));
+      // REQ-078: alerta si pasan más de 26 h sin un sync exitoso: log y aviso al PO una vez al día. Si falla, sigue.
+      if (guarded.health.alert) {
+        console.error('[alerta-sync] sin sync exitoso:', JSON.stringify(guarded.health));
+        await avisarSinSync(guarded.health, {
+          kv: kvText,
+          now,
+          avisar: (a) => avisarPO(a, canalesAvisoPODesdeEntorno(process.env, { fetch, sendEmail, log: console.log })),
+        }).catch((e) => console.error('[alerta-sync] no se pudo avisar al PO:', (e as Error).message));
+      }
       // Con el login bloqueado hoy, reseñas y salidas no intentan entrar (la API bloquea la cuenta).
       if (guarded.action === 'idle' && !guarded.loginBlocked) {
         const reviews = await refreshStaleReviews({ batch: REVIEWS_PER_TICK }, { api, repo: createReviewRepo(prisma, getD1()), now });
@@ -105,7 +114,10 @@ export async function GET(request: Request) {
               now,
             }).catch((e) => ({ error: (e as Error).message }))
           : 'off';
-        return NextResponse.json({ success: true, ...guarded, reviews, departures, taxonomy, taxonomyStored });
+        // REQ-11517: un paso secundario con error no se reporta como éxito (queda en los logs del Worker).
+        const fallas = fallasSecundarias({ departures, taxonomy, taxonomyStored });
+        if (fallas.length > 0) console.error('[sync-tours] pasos secundarios con error:', fallas.join(' | '));
+        return NextResponse.json({ success: fallas.length === 0, fallas, ...guarded, reviews, departures, taxonomy, taxonomyStored });
       }
       return NextResponse.json({ success: guarded.action !== 'abort', ...guarded });
     }

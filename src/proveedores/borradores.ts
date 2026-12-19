@@ -1,6 +1,7 @@
 // I/O · REQ-10693: la bandeja de borradores. `dejarBorrador` la usa la revisión diaria en vez de enviar; `enviarVencidos`
 // corre en el cron de cada hora y manda por Resend solo lo que sigue «programado» y ya llegó a su hora. store, correo y
 // reloj llegan por parámetro.
+import type { OpcionPO } from "./lib/decision-po"; // REQ-11593
 import type { Correo } from "./lib/correo";
 import { aplicarAccion, avisoInterno, clasificar, enlaceBorrador, type Accion, type Borrador, type ModoBorradores } from "./lib/borradores";
 import type { BorradoresRepo } from "./borrador-repo";
@@ -19,7 +20,7 @@ export interface DepsBorradores {
   siteUrl: string;
   nuevoId?: () => string;
   /** Aviso interno al PO (correo a adrianrodvar@ con copia a Claudia, o WhatsApp por el puente). */
-  avisarPO?: (asunto: string, texto: string) => Promise<void>;
+  avisarPO?: (asunto: string, texto: string, opciones?: OpcionPO[]) => Promise<void>;
   log?: (m: string) => void;
   /** REQ-10762: «manual» (nada sale solo) o «auto». Sin esto, «auto» (comportamiento de REQ-10693). */
   modo?: ModoBorradores;
@@ -42,7 +43,10 @@ export async function dejarBorrador(c: Correo, p: { proveedorId: string; proveed
   const aviso = deps.modo === "whatsapp" && p.aprobacion
     ? { asunto: `Aprobar seguimiento a ${p.proveedor} (${codigoBorrador(b.id)})`, texto: avisoParaAprobar({ borrador: b, proveedor: p.proveedor, idioma: p.aprobacion.idioma, contexto: p.aprobacion.contexto, enlace, bloqueos: [...revisarSeguimiento(b.texto), ...(p.aprobacion.bloqueos ?? [])] /* REQ-11251, REQ-11302 */ }) }
     : avisoInterno(b, p.proveedor, enlace, p.zonaHoraria, deps.modo ?? "auto");
-  await deps.avisarPO?.(aviso.asunto, aviso.texto).catch((e) => deps.log?.(`[borradores] aviso al PO: ${(e as Error).message}`));
+  // REQ-11593: en modo «whatsapp» el aviso trae los botones Enviar / Cancelar (el mismo «sí/no B-…» de REQ-11156).
+  const codigo = codigoBorrador(b.id);
+  const opciones = deps.modo === "whatsapp" && p.aprobacion ? [{ titulo: "Enviar", comando: `sí ${codigo}` }, { titulo: "Cancelar", comando: `no ${codigo}` }] : undefined;
+  await deps.avisarPO?.(aviso.asunto, aviso.texto, opciones).catch((e) => deps.log?.(`[borradores] aviso al PO: ${(e as Error).message}`));
   return { id: b.id, enlace, enviarEn: b.enviarEn };
 }
 

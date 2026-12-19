@@ -9,6 +9,7 @@
  * - Indexación: cityMeetsRule + la gracia de 14 días con el estado guardado (REQ-089/090/091); solo cuentan los tours
  *   indexables (REQ-1200) y la guía propia indexa por sí sola (REQ-1201).
  */
+import { nombreCiudad } from "./ciudad-nombre";
 import { nonFreetourFirst } from "@/tours/lib/orden-origen"; // REQ-11116
 import { cityName } from "./dry-run";
 import { countryIso2, countryTranslations } from "./ids";
@@ -131,7 +132,7 @@ export function placeNames(translations: unknown): Record<string, string> {
   let t: unknown = translations;
   if (typeof t === "string") { try { t = JSON.parse(t); } catch { t = null; } }
   if (!t || typeof t !== "object") return {};
-  return Object.fromEntries(Object.entries(t as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === "string" && !!e[1].trim()).map(([k, v]) => [k, v.trim()]));
+  return Object.fromEntries(Object.entries(t as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === "string" && !!e[1].trim()).map(([k, v]) => [k, k === "es" ? nombreCiudad(v.trim()) : v.trim()])); // REQ-11575
 }
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -146,7 +147,7 @@ function names(translations: unknown): string[] {
 
 /** Nombre visible de un país o ciudad: español, luego inglés, luego el primero; si no hay, el respaldo. */
 export function placeName(translations: unknown, fallback = ""): string {
-  return cityName(translations) || fallback;
+  return nombreCiudad(cityName(translations)) || fallback; // REQ-11575
 }
 
 /** ¿Este tour se publica en /destinos? Con slug, activo y no removed (missing sigue sirviéndose). */

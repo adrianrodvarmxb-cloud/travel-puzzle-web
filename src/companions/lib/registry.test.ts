@@ -17,15 +17,16 @@ describe("Registro de complementos", () => {
     expect(transporte.title).toBe("Transporte");
     expect(transporte.cards.map((c) => [c.id, c.chargedByLabel])).toEqual([
       ["kiwitaxi", "Lo reservas con Kiwitaxi"],
+      ["gettransfer", "Lo reservas con GetTransfer"], // REQ-11546
       ["bigbus", "Lo reservas con Travel Puzzle"],
     ]);
   });
 
-  it("REQ-121: Big Bus en el hub: solicitud «a cotizar», sin precio inventado ni pago directo, con sus ciudades", () => {
+  it("REQ-121 REQ-11595: Big Bus en el hub: a sus fichas reservables (ya no «a cotizar»), sin precio inventado ni pago directo, con sus ciudades", () => {
     const hub = hubModel(DEFAULT_REGISTRY, { whatsapp: "525536490320", citiesByEntry: { bigbus: ["Londres", "Ciudad de México"] } });
     const bb = hub[0].cards.find((c) => c.id === "bigbus")!;
-    expect(bb.price).toBe("A cotizar");
-    expect(bb.cta).toMatchObject({ kind: "request", label: "Pedir a Travel Puzzle" });
+    expect(bb.price).toBeNull(); // REQ-11595: el precio está en la ficha
+    expect(bb.cta).toMatchObject({ kind: "catalog", label: "Ver experiencia" });
     expect(bb.cities).toEqual(["Ciudad de México", "Londres"]);
     expect(JSON.stringify(bb)).not.toMatch(/Pagar|checkout|stripe/i);
   });
@@ -56,5 +57,39 @@ describe("Registro de complementos", () => {
 
   it("REQ-121: un registro malo no entra", () => {
     expect(() => parseRegistry([{ id: "x", adapter: "magia", category: "transfer" }])).toThrow();
+  });
+});
+
+describe("REQ-11572: Transporte más visual en /traslados", () => {
+  it("REQ-11572: cada tarjeta de Transporte trae foto propia (640 y 1200 en public/traslados) y hasta 3 sellos cortos", async () => {
+    const { existsSync } = await import("node:fs");
+    const hub = hubModel(DEFAULT_REGISTRY, { whatsapp: "525536490320", citiesByEntry: {} });
+    const cards = hub.find((g) => g.group === "transporte")!.cards;
+    for (const c of cards) {
+      expect(c.image, c.id).toMatch(/^\/traslados\/[a-z-]+$/);
+      for (const w of [640, 1200]) expect(existsSync(`public${c.image}-${w}.webp`), `${c.id} ${w}`).toBe(true);
+      expect(c.highlights.length, c.id).toBeGreaterThan(0);
+      expect(c.highlights.length).toBeLessThanOrEqual(3);
+      for (const h of c.highlights) expect(h.length).toBeLessThanOrEqual(32);
+      expect(c.provider.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("REQ-11572: una entrada sin foto ni sellos sigue saliendo (campos opcionales)", () => {
+    const solo = parseRegistry([{ id: "x", adapter: "request", provider: "P", product: "algo", category: "transfer", group: "transporte", title: "T", description: "D", hubAction: "request" }]);
+    const [card] = hubModel(solo, { whatsapp: "525536490320", citiesByEntry: {} })[0].cards;
+    expect(card).toMatchObject({ image: null, highlights: [], provider: "Travel Puzzle" }); // en solicitud lo cobra Travel Puzzle
+  });
+});
+
+describe("REQ-11595: Big Bus se reserva como los demás (retención, reserva y cobro), sin explicación al cliente", () => {
+  it("REQ-11595: la tarjeta de Big Bus lleva a sus fichas reservables, sin «A cotizar» ni «Tu asesor lo compra por ti»", () => {
+    const hub = hubModel(DEFAULT_REGISTRY, { whatsapp: "525536490320", citiesByEntry: {} });
+    const bus = hub.flatMap((g) => g.cards).find((c) => c.id === "bigbus")!;
+    expect(bus.cta).toEqual({ kind: "catalog", label: "Ver experiencia", url: "/traslados#transporte-turistico" });
+    expect(bus.price).toBeNull();
+    expect(bus.provider).toBe("Big Bus");
+    expect(bus.chargedByLabel).toBe("Lo reservas con Travel Puzzle"); // retiene y cobra Travel Puzzle
+    expect(JSON.stringify(bus)).not.toMatch(/asesor|cotiz|whatsapp|wa\.me/i);
   });
 });

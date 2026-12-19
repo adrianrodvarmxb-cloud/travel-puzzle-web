@@ -6,6 +6,10 @@ import { buildIcs, icsAttachment } from "@/notifications/lib/ics";
 import { durationMinutes } from "./lib/schedule";
 import { buildBookingConfirmationEmail, meetingPointText, mapsUrlFor, type EmailLang } from "@/notifications/lib/booking-email";
 import type { BookingRecord } from "./lib/booking-record";
+import { idiomaCompra } from "@/i18n/lib/locales";
+
+// REQ-11540: el correo sale en el idioma de la compra; sin él (reservas de antes), en el del llamador.
+const conIdioma = <D extends { lang: EmailLang }>(record: BookingRecord, deps: D): D => (record.purchaseLanguage ? { ...deps, lang: idiomaCompra(record.purchaseLanguage) } : deps);
 import type { Weather } from "@/notifications/weather";
 import { filterPostTourOffers, type OfferSource } from "@/freetour/lib/promo-policy";
 import { paidPolicy } from "@/tours/lib/paid-policy";
@@ -138,6 +142,7 @@ export async function sendBookingConfirmation(
   opts: { variant?: "confirmation" | "reminder48" | "dayOf" } = {}
 ): Promise<"disabled" | "sent" | "failed"> {
   if (!deps.enabled) return "disabled";
+  deps = conIdioma(record, deps); // REQ-11540
   try {
     const site = deps.siteUrl.replace(/\/+$/, "");
     const tour = record.tourExternalId ? await deps.getTour(record.tourExternalId, deps.lang).catch(() => null) : null;
@@ -221,6 +226,7 @@ export async function sendStatusEmail(
   extra: { reason?: string | null; byOrganizer?: boolean } = {}
 ): Promise<"disabled" | "sent" | "failed"> {
   if (!deps.enabled) return "disabled";
+  deps = conIdioma(record, deps); // REQ-11540
   try {
     const site = deps.siteUrl.replace(/\/+$/, "");
     const tour = record.tourExternalId ? await deps.getTour(record.tourExternalId, deps.lang).catch(() => null) : null;
@@ -274,6 +280,7 @@ export async function sendReviewRequest(
   deps: StatusDeps
 ): Promise<"disabled" | "sent" | "failed"> {
   if (!deps.enabled) return "disabled";
+  deps = conIdioma(record, deps); // REQ-11540
   try {
     const site = deps.siteUrl.replace(/\/+$/, "");
     const tour = record.tourExternalId ? await deps.getTour(record.tourExternalId, deps.lang).catch(() => null) : null;

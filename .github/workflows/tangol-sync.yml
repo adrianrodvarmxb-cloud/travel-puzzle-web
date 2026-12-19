@@ -126,6 +126,11 @@ jobs:
           # REQ-11433: qué columnas de la 0047 (temporada, popularidad, categoría original) ya existen; sin ellas no se escriben.
           npx wrangler d1 execute travel-puzzle --remote --json \
             --command 'SELECT "name" FROM pragma_table_info('"'"'Tour'"'"') WHERE "name" IN ('"'"'seasonMonths'"'"', '"'"'providerPopularity'"'"', '"'"'providerTypeDesc'"'"', '"'"'providerSubTypeDesc'"'"')' > tmp/tangol-export/tour-columns.json
+          # REQ-11594: categorías que Adri eligió por WhatsApp para los tipos nuevos (migración 0051). Sin la tabla, no hay
+          # archivo y el sync sigue como hoy.
+          npx wrangler d1 execute travel-puzzle --remote --json \
+            --command 'SELECT "clave", "categoriaId", "nueva" FROM "TaxonomiaPar" WHERE "proveedor" = '"'"'tangol'"'"'' > tmp/tangol-export/taxonomia-pares.json \
+            || { echo "::notice::Sin tabla TaxonomiaPar (0051 sin aplicar): el sync usa solo el mapeo."; rm -f tmp/tangol-export/taxonomia-pares.json; }
 
       - name: Ensayo (cuenta y reporta; no escribe)
         if: ${{ !inputs.escribir }}
@@ -145,7 +150,7 @@ jobs:
           AVISO_PO_EMAIL: ${{ secrets.AVISO_PO_EMAIL }}
           MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
-          RESUMEN_DESTINOS: "5216184486729,5216181129459|5215536490320" # REQ-11234
+          RESUMEN_DESTINOS: "5216184486729,5216181129459|" # REQ-11234
           LOTE: ${{ inputs.lote }} # REQ-11279: por variable, nunca pegado dentro del script
         run: npx tsx src/scripts/tangol-sync.ts tmp/tangol-export tmp/tangol-salida ${{ inputs.partidos && '--partidos' || '' }} ${LOTE:+--lote "$LOTE"} | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -167,7 +172,7 @@ jobs:
           AVISO_PO_EMAIL: ${{ secrets.AVISO_PO_EMAIL }}
           MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
-          RESUMEN_DESTINOS: "5216184486729,5216181129459|5215536490320" # REQ-11234
+          RESUMEN_DESTINOS: "5216184486729,5216181129459|" # REQ-11234
           LOTE: ${{ inputs.lote }} # REQ-11279: por variable, nunca pegado dentro del script
         # REQ-3519: --copia arma la copia exacta (con el neto) en tmp/tangol-copia, FUERA del artefacto público.
         run: npx tsx src/scripts/tangol-sync.ts tmp/tangol-export tmp/tangol-salida --escribir --copia tmp/tangol-copia ${{ inputs.partidos && '--partidos' || '' }} ${{ inputs.reiniciar && '--reiniciar' || '' }} ${LOTE:+--lote "$LOTE"} | tee -a "$GITHUB_STEP_SUMMARY"
@@ -308,7 +313,7 @@ jobs:
           AVISO_PO_EMAIL: ${{ secrets.AVISO_PO_EMAIL }}
           MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
-          RESUMEN_DESTINOS: "5216184486729,5216181129459|5215536490320" # REQ-11234
+          RESUMEN_DESTINOS: "5216184486729,5216181129459|" # REQ-11234
         run: npx tsx src/scripts/tangol-sync-diario.ts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()

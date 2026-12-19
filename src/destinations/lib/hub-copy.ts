@@ -1,7 +1,7 @@
 /**
  * REQ-665 (Gate 3, Ola 2): textos de servidor de los hubs y fichas de /destinos por idioma. Puro.
  * Son las mismas plantillas que ya existían en español (sitelinks-google), traducidas; no agregan texto nuevo
- * (FREETOUR C2). pt/fr/it/de: traducción propia (REQ-11427); esas versiones siguen con noindex (INDEXABLE_LOCALES, REQ-662).
+ * (FREETOUR C2). pt/fr/it/de: traducción propia (REQ-11427 REQ-11528); esas versiones siguen con noindex (INDEXABLE_LOCALES, REQ-662).
  * Español = exactamente el texto de antes (los tests de REQ-099/100 siguen igual).
  */
 import { SITE_META } from "@/seo/lib/meta";
@@ -139,7 +139,7 @@ const EN: HubCopy = {
 };
 
 /**
- * REQ-11427: pt, fr, it y de con su propia traducción (antes caían al inglés). Son las mismas plantillas del español
+ * REQ-11427 REQ-11528: pt, fr, it y de con su propia traducción (antes caían al inglés). Son las mismas plantillas del español
  * y el inglés, sin texto nuevo (FREETOUR C2); la categoría es «Free Puzzle» como en inglés (REQ-1103) y la colección
  * se queda «La Primera Pieza» (REQ-3488). La última frase de `freeLead` (tarifa fija de grupos grandes, D2) va en todos.
  */
@@ -317,5 +317,5 @@ const DE: HubCopy = {
 
 const BY_LANG: Record<string, HubCopy> = { es: ES, en: EN, pt: PT, fr: FR, it: IT, de: DE };
 
-// REQ-665 REQ-11427
+// REQ-665 REQ-11427 REQ-11528
 export const hubCopy = (lang: string): HubCopy => BY_LANG[lang] ?? EN;

@@ -3,7 +3,7 @@ import type { Tour } from "@/types";
 import type { HomeTour } from "@/home/load";
 import type { TourCardModel } from "@/destinations/lib/catalog";
 import type { TripCard } from "@/trips/public-load";
-import { fromCatalogTour, fromDestinationTour, fromHomeTour, fromTripCard, withFinalHref } from "./card-sources";
+import { fromCatalogTour, fromDestinationTour, fromHomeTour, fromTripCard, withFinalHref, withFinalTripPath } from "./card-sources";
 
 const tour = {
   id: "t1", externalId: 1, title: "Free tour por Montmartre", brief: "Barrio de artistas.", description: null, destination: "París", provider: "FREETOUR.com",
@@ -74,5 +74,19 @@ describe("REQ-11140: la tarjeta de /tours nunca muestra HTML del proveedor", () 
     const d = fromCatalogTour({ ...tour, brief: '<div style="text-align:justify;"><font face="Arial">Alta&nbsp;montaña</font></div>' }, { lang: "es" }).description;
     expect(d).not.toMatch(/[<>]/);
     expect(d).toContain("montaña");
+  });
+});
+
+describe("REQ-11524: los viajes enlazan su ficha final, sin el 301 de /viajes", () => {
+  const resolve = new Map([["viaje:brujas-ext-eur-t01-119", "/destinos/fr/paris/brujas-ext-eur-t01-119"]]);
+  it("REQ-11524: /viajes/{destino}/{slug} pasa a la ficha de /destinos; sin dato, se queda igual", () => {
+    const fin = withFinalTripPath(resolve);
+    expect(fin({ path: "/viajes/europa/brujas-ext-eur-t01-119" }).path).toBe("/destinos/fr/paris/brujas-ext-eur-t01-119");
+    expect(fin({ path: "/viajes/peru/otro-iwp-pe-t01-001" }).path).toBe("/viajes/peru/otro-iwp-pe-t01-001");
+    expect(withFinalTripPath(undefined)({ path: "/viajes/europa/brujas-ext-eur-t01-119" }).path).toBe("/viajes/europa/brujas-ext-eur-t01-119");
+  });
+  it("REQ-11524: la tarjeta del viaje usa la ruta resuelta", () => {
+    const t = { id: "v1", path: "/viajes/europa/brujas-ext-eur-t01-119", title: "Brujas", image: null, cities: ["París"], places: null, price: null } as unknown as TripCard;
+    expect(fromTripCard(withFinalTripPath(resolve)(t), "es", "Desde").href).toBe("/destinos/fr/paris/brujas-ext-eur-t01-119");
   });
 });

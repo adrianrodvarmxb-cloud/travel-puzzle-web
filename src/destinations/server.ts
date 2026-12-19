@@ -29,7 +29,7 @@ export function getDestinations(): Promise<CountryNode[]> {
   const taxonomy = taxonomyPublishEnabled(process.env as Record<string, string | undefined>);
   // REQ-11445: sin entrar a la llave de la caché (encender la lectura no obliga a rearmar en frío; la copia vence en 3 h).
   const storedVersion = taxonomy ? storedReadVersion(process.env as Record<string, string | undefined>) : undefined;
-  const parts = { v: "11" /* REQ-11458 ownPrice de viajes de agencia; REQ-1359 copia anterior al cambiar de versión; REQ-1349 URL canónica de viajes; REQ-1265 «Reino Unido»; REQ-1260 cat. 8, REQ-1264 GB; REQ-1250 Tour / Visita guiada / Caminata; REQ-520; REQ-532…545 formato y atributos recalculados; REQ-662 titleEn y nombres por idioma */, own: String(vis.own), transport: String(vis.transport), tax: String(taxonomy) };
+  const parts = { v: "14" /* REQ-11573 títulos sin «gratuito»; REQ-11575 nombres de ciudad con su ortografía; REQ-11458 ownPrice de viajes de agencia; REQ-1359 copia anterior al cambiar de versión; REQ-1349 URL canónica de viajes; REQ-1265 «Reino Unido»; REQ-1260 cat. 8, REQ-1264 GB; REQ-1250 Tour / Visita guiada / Caminata; REQ-520; REQ-532…545 formato y atributos recalculados; REQ-662 titleEn y nombres por idioma */, own: String(vis.own), transport: String(vis.transport), tax: String(taxonomy) };
   // REQ-1359 (INC-009): tras subir la versión, la primera petición sirve el árbol de la versión anterior (si tiene la
   // forma de hoy) y el nuevo se arma en segundo plano, en vez de esperar 11–18 s en frío.
   const tree = cached(cacheKey("destinos", parts), POLICY.destinos /* REQ-11412, REQ-11454 */, () =>

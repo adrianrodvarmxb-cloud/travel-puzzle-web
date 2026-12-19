@@ -1,4 +1,4 @@
-import { valorEncendido } from "../../traducciones/lib/modo"; // REQ-11427
+import { valorEncendido } from "../../traducciones/lib/modo"; // REQ-11427 REQ-11529
 /**
  * Páginas institucionales tras bandera (encargo del PO, 6 nov 2026). Puro.
  * REQ-240: cada página existe solo con su bandera en "true" exacto; apagada responde 404.
@@ -60,7 +60,7 @@ export function flaggedSmokePages(flagged: Record<string, string[]> | undefined,
   if (!flagged) return [];
   const on = (flag: string) => {
     const v = env[flag] ?? vars[flag];
-    return valorEncendido(v) || (v === "preview" && opts.previewHost === true); // REQ-11427: lista con "true" = encendida
+    return valorEncendido(v) || (v === "preview" && opts.previewHost === true); // REQ-11427 REQ-11529: lista con "true" = encendida
   };
   return Object.entries(flagged).filter(([key]) => key.split("+").every(on)).flatMap(([, paths]) => paths);
 }

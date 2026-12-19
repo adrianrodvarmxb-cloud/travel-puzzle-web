@@ -1,0 +1,48 @@
+// npx vitest run src/site/lib/banderas.test.ts
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { conBanderas, consolidarFlags, leerFlags } from "./banderas";
+import { wranglerVars } from "./pages";
+
+describe("REQ-11662: FLAGS rellena banderas sin cambiar las que ya existen", () => {
+  it("REQ-11662: la variable vieja manda sobre FLAGS", () => {
+    const env = { FLAGS: '{"CART_ADD_ENABLED":"true","X_ON":"true"}', CART_ADD_ENABLED: "mila-preview" };
+    expect(conBanderas(env)).toMatchObject({ CART_ADD_ENABLED: "mila-preview", X_ON: "true" });
+  });
+  it("REQ-11662: una vieja con texto vacío también manda", () => {
+    expect(conBanderas({ FLAGS: '{"A_ENABLED":"true"}', A_ENABLED: "" }).A_ENABLED).toBe("");
+  });
+  it("REQ-11662: sin FLAGS o con FLAGS malo devuelve el mismo env", () => {
+    const sin = { A_ENABLED: "true" };
+    expect(conBanderas(sin)).toBe(sin);
+    const malo = { FLAGS: "{no json" };
+    expect(conBanderas(malo)).toBe(malo);
+    expect(conBanderas({ FLAGS: "[1]" })).toEqual({ FLAGS: "[1]" });
+  });
+  it("REQ-11662: solo acepta nombres de bandera y valores simples; booleanos y números pasan a texto", () => {
+    expect(leerFlags('{"CRON_SECRET":"x","SITE_URL":"y","A_ENABLED":true,"B_ON":1,"C_MODO":{"a":1},"a_on":"x"}')).toEqual({ A_ENABLED: "true", B_ON: "1" });
+  });
+  it("REQ-11662: conserva los bindings del env (D1, KV) en la copia", () => {
+    const DB = { prepare() {} };
+    expect(conBanderas({ DB, FLAGS: '{"A_ENABLED":"true"}' }).DB).toBe(DB);
+  });
+});
+
+describe("REQ-11663: consolidar las banderas actuales de wrangler no cambia ningún valor", () => {
+  const vars = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
+  it("REQ-11663: sin las viejas, FLAGS devuelve exactamente cada bandera con su valor", () => {
+    const flags = consolidarFlags(vars);
+    const banderas = Object.entries(vars).filter(([k]) => /(_ENABLED|_ON|_MODO)$/.test(k));
+    expect(banderas.length).toBeGreaterThan(70);
+    const env = conBanderas({ FLAGS: flags, SITE_URL: vars.SITE_URL }) as Record<string, string>;
+    for (const [k, v] of banderas) expect(env[k], k).toBe(v);
+  });
+});
+
+describe("REQ-11662: el Worker aplica FLAGS en sus tres entradas", () => {
+  it("REQ-11662: fetch, email y scheduled pasan por conBanderas", () => {
+    const w = readFileSync("worker.ts", "utf8");
+    expect(w.match(/conBanderas\(rawEnv\)/g)).toHaveLength(3);
+    expect(w).not.toMatch(/handler\.fetch\([^)]*rawEnv/);
+  });
+});

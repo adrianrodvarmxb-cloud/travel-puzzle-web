@@ -76,6 +76,7 @@ export const pt = {
   // REQ-480: insignia azul sobre la foto (el precio sigue con tours.free).
   'tours.freeBadge': 'Free Puzzle', // REQ-1103
   'tours.noResults': "Nenhuma experiência encontrada",
+  'tours.resultsHeading': 'Resultados', // REQ-11601
   'tours.description': 'Descrição',
   'tours.destination': 'Destino',
   'tours.provider': 'Provedor',
@@ -93,7 +94,7 @@ export const pt = {
   'tours.filters.priceRange': 'Faixa de Preço',
   'tours.filters.minPrice': 'Mín',
   'tours.filters.maxPrice': 'Máx',
-  'tours.filters.clearFilters': 'Limpar Filtros',
+  'tours.filters.clearFilters': 'Limpar filtros',
   
   // How It Works
   'howItWorks.title': 'Como Funciona',
@@ -254,7 +255,7 @@ export const pt = {
   "pagination.pageOf": "Página {current} de {total}",
   "tours.searchCta": "Buscar",
   "tours.tipNote": "No final da experiência, deixe ao guia a gorjeta que achar justa.",
-  // REQ-11427: llaves que solo tenían es/en (p. ej. «nav.signin» salía literal en /fr/).
+  // REQ-11427 REQ-11527: llaves que solo tenían es/en (p. ej. «nav.signin» salía literal en /fr/).
   "nav.account": "Minha conta",
   "nav.signin": "Entrar",
   "tours.conditions": "Condições",

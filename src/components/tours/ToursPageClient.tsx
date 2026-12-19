@@ -11,7 +11,7 @@ import { fromCatalogTour } from '@/tours/lib/card-sources';
 import { OwnTripsInTours, ToursKindChips } from '@/components/trips/OwnTripsInTours';
 import { FormatChips } from '@/components/tours/FormatChips';
 import { formatChips } from '@/tours/lib/format-chips';
-import { filtersCopy } from '@/tours/lib/filters-copy'; // REQ-11426
+import { filtersCopy } from '@/tours/lib/filters-copy'; // REQ-11426 REQ-11528
 import type { FormatDef } from '@/taxonomy/lib/format-defs';
 import type { TripCard } from '@/trips/public-load';
 import { unpackOwnTrips, type PackedTrip } from '@/tours/lib/own-trips-payload';
@@ -503,7 +503,7 @@ export function ToursPageClient({
                         {/* REQ-546…549: con TAXONOMY_FILTERS_ENABLED, los chips son los tipos principales (mismas etiquetas que la
                             tarjeta, desde los datos) y filtran con ?formato=; sin ella quedan los chips viejos por Trip.kind (ocultos, no borrados). */}
                         {taxonomy
-                            ? <FormatChips ariaLabel={filtersCopy(language).experienceType /* REQ-11426 */} chips={formatChips(formatCounts, language, formatDefs)} value={extra.formatos.length === 1 ? extra.formatos[0] : null} onChange={(slug) => changeExtra({ ...extra, formatos: slug ? [slug] : [] })} />
+                            ? <FormatChips ariaLabel={filtersCopy(language).experienceType /* REQ-11426 REQ-11528 */} chips={formatChips(formatCounts, language, formatDefs)} value={extra.formatos.length === 1 ? extra.formatos[0] : null} onChange={(slug) => changeExtra({ ...extra, formatos: slug ? [slug] : [] })} />
                             : ownView.total > 0 && <ToursKindChips value={kind} onChange={changeKind} lang={language} kinds={ownView.kinds} />}
                         {ownView.total > 0 && (pagination.page ?? 1) === 1 && (
                             <SectionBoundary name="viajes-en-tours"><OwnTripsInTours trips={ownMatches} matched={{ list: ownMatches, total: ownView.matchCount }} onMore={needAllTrips} kind={taxonomy ? 'all' : kind} lang={language} countryCode={uiFilters.countryId ? countryCodeById[uiFilters.countryId] ?? null : null} search={uiFilters.search} extra={extra} cityName={uiFilters.cityId ? cities.find((x) => x.id === uiFilters.cityId)?.name ?? null : null} minPrice={uiFilters.minPrice} maxPrice={uiFilters.maxPrice} /></SectionBoundary>
@@ -524,6 +524,7 @@ export function ToursPageClient({
                                 {showSuggest && uiFilters.search && (
                                     <SectionBoundary name="busqueda-nota"><SearchNote q={uiFilters.search} language={language} recoveredFrom={recoveredFrom} /></SectionBoundary>
                                 )}
+                                <h2 className="sr-only">{t('tours.resultsHeading', 'Results')}</h2>{/* REQ-11601: sin salto h1 → h3 */}
                                 <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
                                     {tours.map((tour, i) => (
                                         <div key={tour.id} onMouseEnter={() => setActiveId(tour.id)} onMouseLeave={() => setActiveId(null)}

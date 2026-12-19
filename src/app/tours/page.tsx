@@ -18,13 +18,14 @@ import type { Metadata } from 'next';
 import { taxonomyFiltersEnabled, toursRobots } from '@/taxonomy/lib/filters';
 import { formatDefs } from '@/taxonomy/lib/format-defs';
 import { DEFAULT_DICTIONARY } from '@/taxonomy/data';
-import { catalogName, catalogTitle } from '@/tours/lib/catalog-name';
+import { catalogDescription, catalogName, catalogTitle } from '@/tours/lib/catalog-name';
 import { slimToursPage, slimCountries } from '@/tours/lib/page-payload';
 import { ownTripsFirstPaint, ownTripsQueryFromParams } from '@/tours/lib/own-trips-view';
 import { JsonLd } from '@/components/destinations/JsonLd';
 import { catalogCrumbs, crumbsBreadcrumb, toursItemList } from '@/seo/lib/listing-ld';
 import { hubCopy } from '@/destinations/lib/hub-copy';
 import { canonicalHrefs } from '@/seo/lib/itemlist';
+import { withFinalTripPath } from '@/tours/lib/card-sources';
 import { getDestinations, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import { transformDBToursToUITours } from '@/lib/db/tour-transformer';
 import type { TourWithRelations } from '@/lib/db/repositories/tour-repository';
@@ -36,12 +37,14 @@ const toQuery = (params: Record<string, string | undefined>) =>
 // REQ-174 (sitelinks-google): title = nombre del menú + marca («Experiencias | Travel Puzzle»).
 /** T4 (REQ-413): con un filtro de la taxonomía, noindex,follow y canonical a /tours; sin él (o apagada), nada cambia. */
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }): Promise<Metadata> {
-  const title = catalogTitle(await getRouteLanguage());
+  const lang = await getRouteLanguage();
+  const title = catalogTitle(lang);
+  const description = catalogDescription(lang); // REQ-11563
   const r = toursRobots(toQuery(await searchParams), taxonomyOn());
   // REQ-660 REQ-661 REQ-670 (Gate 3): con LOCALE_URLS_ENABLED, canonical del idioma y hreflang; con filtro, noindex y sin hreflang.
   const loc = await hubLocaleMetadata('/tours', { filtered: !!r.robots });
-  if (loc) return { title: { absolute: title }, ...loc.meta, openGraph: { title, ...loc.meta.openGraph } };
-  return { title: { absolute: title }, openGraph: { title, images: OG_IMAGES /* REQ-11014 */ }, ...(r.robots ? { robots: r.robots, alternates: { canonical: r.canonical } } : {}) };
+  if (loc) return { title: { absolute: title }, description, ...loc.meta, openGraph: { title, description, ...loc.meta.openGraph } };
+  return { title: { absolute: title }, description, openGraph: { title, description, images: OG_IMAGES /* REQ-11014 */ }, ...(r.robots ? { robots: r.robots, alternates: { canonical: r.canonical } } : {}) };
 }
 
 interface ToursPageProps {
@@ -93,7 +96,7 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
   };
 
   // Fetch initial data in parallel
-  const [toursData, countriesData, metadata, ownTrips, fx] = await Promise.all([
+  const [toursData, countriesData, metadata, rawTrips, fx] = await Promise.all([
     // Fetch tours with filters from URL params (or defaults)
     fetchTours(filters, pagination),
     // Fetch countries for filters
@@ -107,6 +110,9 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
     // REQ-1254: tipo de cambio del día para el rango de precio (si falla, el rango solo dice EUR).
     loadFx().catch(() => null),
   ]);
+  // REQ-582: URL canónica final de cada tarjeta (ItemList y enlaces). REQ-11524: los viajes enlazan su ficha final, sin el 301 de /viajes.
+  const resolve = primeraPiezaOn() ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined;
+  const ownTrips = rawTrips.map(withFinalTripPath(resolve));
   // REQ-3489: con reintento si D1 está saturada; si sigue fallando, las tarjetas salen sin código de país.
   const countryCodeById = await countryCodesFor(ownTrips.length > 0, () => getPrisma().country.findMany({ select: { id: true, code: true } }));
 
@@ -128,7 +134,6 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
     : null;
 
   // REQ-582: ItemList de lo que lista la página (tours de esta página y viajes), con la URL canónica final.
-  const resolve = primeraPiezaOn() ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined;
   const pageTours = transformDBToursToUITours(((toursData as { data?: unknown[] } | null)?.data ?? []) as TourWithRelations[], language);
   const list = toursItemList({ siteUrl: siteUrl(), name: catalogName(language), tours: pageTours, trips: ownTrips, resolve });
 

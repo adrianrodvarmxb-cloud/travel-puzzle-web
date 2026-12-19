@@ -22,8 +22,8 @@ import { PRIMERA_PIEZA_LABEL } from '@/tours/lib/menu';
 import { providerCities, type TripCitiesDb } from '@/companions/load';
 import { providerCitiesMemo } from '@/companions/cities-cache';
 import { getD1, getPrisma } from '@/lib/prisma';
-import { cityInLanguage } from '@/destinations/city-texts'; // REQ-11427
-import { transportCardIn } from '@/destinations/lib/transport-copy'; // REQ-11427
+import { cityInLanguage } from '@/destinations/city-texts'; // REQ-11427 REQ-11528
+import { transportCardIn } from '@/destinations/lib/transport-copy'; // REQ-11427 REQ-11528
 import type { D1Read } from '@/destinations/repository';
 import { loadFx } from '@/trips/public-load';
 import { guideFor } from '@/destinations/guias';
@@ -55,7 +55,7 @@ export default async function CityPage({ params }: Props) {
     const hit = findCity(await getDestinationsIn(lang), pais, ciudad);
     if (!hit) notFound();
     const { country } = hit;
-    // REQ-11427: en pt/fr/it/de, títulos y resúmenes guardados en ese idioma (caída al español); en es y en, igual que hoy.
+    // REQ-11427 REQ-11528: en pt/fr/it/de, títulos y resúmenes guardados en ese idioma (caída al español); en es y en, igual que hoy.
     const city = await cityInLanguage(() => getD1() as unknown as D1Read, hit.city, lang);
     const p = cityPage(country, city, siteUrl(), lang);
     const env = process.env as Record<string, string | undefined>;
@@ -64,7 +64,7 @@ export default async function CityPage({ params }: Props) {
     const db: TripCitiesDb = { trip: { findMany: (args) => (getPrisma() as unknown as TripCitiesDb).trip.findMany(args) } };
     const requestCities = await Promise.all(DEFAULT_REGISTRY.filter((e) => e.adapter === 'request').map(async (e) => [e.id, await providerCities(db, e.provider, providerCitiesMemo) /* REQ-11454 */] as const));
     const groups = hubModel(DEFAULT_REGISTRY, { whatsapp: contactFromEnv(env).whatsapp, citiesByEntry: Object.fromEntries(requestCities) });
-    const transport = cityTransportCards(groups, city.name, trasladosMode(env) !== 'hidden').map((c) => transportCardIn(c, lang)); // REQ-11427
+    const transport = cityTransportCards(groups, city.name, trasladosMode(env) !== 'hidden').map((c) => transportCardIn(c, lang)); // REQ-11427 REQ-11528
     // REQ-172: el transporte (Big Bus…) no es un tour: city.ownTrips ya no lo trae; va en Traslados.
     // REQ-11116 (Regla A): con ORDEN_NO_FREETOUR_PRIMERO, en esta sección lo no FREETOUR primero (viajes incluidos).
     const tours = cityToursSection(city, isOrdenNoFreetourPrimero(env));
@@ -114,9 +114,9 @@ export default async function CityPage({ params }: Props) {
                                 <p className="mt-1 text-sm text-[#C9D6F5]">{c.description}</p>
                                 <p className="mt-3 text-xs text-[#A9B6D6]">{c.chargedByLabel}{c.price ? ` · ${c.price}` : ''}</p>
                                 {c.external ? (
-                                    <a href={c.href} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 w-fit items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white hover:bg-sky-400">{c.label}</a>
+                                    <a href={c.href} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 w-fit items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">{c.label}</a>
                                 ) : (
-                                    <Link href={c.href} className="mt-4 inline-flex min-h-11 w-fit items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white hover:bg-sky-400">{c.label}</Link>
+                                    <Link href={c.href} className="mt-4 inline-flex min-h-11 w-fit items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">{c.label}</Link>
                                 )}
                             </li>
                         ))}

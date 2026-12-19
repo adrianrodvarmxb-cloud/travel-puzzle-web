@@ -17,6 +17,8 @@ import { Button } from '@/components/ui/Button';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { ACCOUNTS_ENABLED } from '@/lib/features';
 import { isActiveLink } from '@/home/lib/sections';
+import { regionLinks } from '@/destinations/lib/regiones'; // REQ-11609
+import { cartCopy } from '@/cart/lib/copy';
 import {
   MenuIcon,
   CloseIcon,
@@ -32,7 +34,12 @@ export const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // REQ-068; REQ-655: se compara sin el prefijo de idioma.
-  const isActive = (path: string) => isActiveLink(splitLocale(pathname ?? '').rest, path);
+  // REQ-11609: en una región se marca la región, no también «Destinos».
+  const isActive = (path: string) => {
+    const rest = splitLocale(pathname ?? '').rest;
+    if (path === '/destinos' && regionLinks('es').some((r) => isActiveLink(rest, r.href))) return false;
+    return isActiveLink(rest, path);
+  };
 
   const handleSignOut = async () => {
     await signOut({ redirect: false });
@@ -41,7 +48,7 @@ export const Navbar = () => {
   };
 
   // Navigation links based on auth state
-  const { transfers, primeraPieza, dayTrips, pages } = useFeatureFlags();
+  const { transfers, primeraPieza, dayTrips, pages, armaTuViaje } = useFeatureFlags();
   // REQ-093: Destinos solo con PRIMERA_PIEZA_ENABLED; apagada, el menú queda igual que hoy.
   // REQ-600: «La Primera Pieza» fuera del menú (MENU_PRIMERA_PIEZA en src/tours/lib/menu.ts).
   // REQ-1400 (PO, 7 nov 2026): header = Destinos · Experiencias · Traslados · Blog (Blog solo con artículos visibles).
@@ -50,6 +57,8 @@ export const Navbar = () => {
     transfers: !!transfers,
     primeraPieza: !!primeraPieza,
     blog: !!pages?.blog,
+    regiones: regionLinks(language), // REQ-11609
+    armaTuViaje: armaTuViaje ? cartCopy(language).eyebrow : undefined,
   });
 
   // REQ-1531: enlaces del Panel viejo (/dashboard/*) ocultos tras LEGACY_DASHBOARD_LINKS; esas páginas no existen.
@@ -66,7 +75,7 @@ export const Navbar = () => {
   const navLinks = sessionNavLinks(publicLinks, { loggedIn: !!user, accountPagesReady: ACCOUNT_PAGES_READY, myBookingsLabel: t('nav.myBookings') });
 
   return (
-    <nav className="sticky top-0 z-50 bg-tp-blue-primary border-tp-blue-dark md:border-b">
+    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#070D24]/95 backdrop-blur-xl supports-[backdrop-filter]:bg-[#070D24]/95">{/* REQ-11603: menú de cristal */}
       {/* REQ-11142: 64 px en celular (sin el py-2); escritorio igual. */}
       <div className="container mx-auto px-4 md:py-2">
         <div className="flex items-center justify-between h-16">
@@ -75,17 +84,17 @@ export const Navbar = () => {
           <div className="flex items-center gap-2">
             <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
               <Logo size="lg" shape="circle" />
-              <PlatformTextLogo size="md" color="text-white" layout='inline' className="hidden sm:block" />
+              <PlatformTextLogo size="md" color="text-white" layout="brand" className="hidden sm:block" />
             </Link>
           </div>
 
           {/* Center: Nav Links (Desktop) */}
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden md:flex items-center gap-5 xl:gap-6">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-sm font-medium transition-colors ${isActive(link.href)
+                className={`${'lgOnly' in link && link.lgOnly ? 'hidden lg:inline ' : ''}whitespace-nowrap text-sm font-medium transition-colors ${isActive(link.href)
                   ? 'text-white border-b-2 border-white'
                   : 'text-white border-b-2 border-transparent hover:border-white/60'
                   }`}

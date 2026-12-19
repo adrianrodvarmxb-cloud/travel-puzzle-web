@@ -1,4 +1,5 @@
 'use client';
+import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import { useEffect, useState } from 'react';
 import type { CarouselCard } from '@/companions/lib/carousel';
 import type { CarouselEventName } from '@/companions/lib/events';
@@ -69,7 +70,7 @@ export function CompanionCarousel({ cards, cityCode, transferWidgetSrc, lang = '
                                                 )}
                                                 <span className="min-w-0">
                                                     <span className="block text-sm font-semibold leading-snug text-white">{e.title}</span>
-                                                    <span className="block text-xs text-sky-300">{e.price}</span>
+                                                    <span className="block text-xs text-sky-300"><MontoVisitante text={e.price} /></span>
                                                 </span>
                                             </a>
                                         </li>
@@ -81,7 +82,7 @@ export function CompanionCarousel({ cards, cityCode, transferWidgetSrc, lang = '
                                 target="_blank"
                                 rel={a.kind === 'deeplink' ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
                                 onClick={() => track(a.kind === 'deeplink' ? 'card_added' : 'whatsapp_quote', card, cityCode)}
-                                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-sky-500 px-4 text-sm font-semibold text-white hover:bg-sky-400"
+                                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-tp-cta px-4 text-sm font-semibold text-white hover:bg-tp-cta-hover"
                             >
                                 {a.label}
                             </a>

@@ -54,7 +54,7 @@ export default async function ManageBookingPage({ params, searchParams }: { para
     const { record, status, canCancel, offline } = view;
     // REQ-10604: la página sale en el idioma del sitio (cookie o prefijo), como GetYourGuide y Viator.
     const lang = await reservaLanguage();
-    const mailLang = lang === 'es' ? 'es' : 'en';
+    const mailLang = lang; // REQ-11540: el título y el punto de encuentro caen a inglés si no hay traducción
     const canEdit = view.canEdit && process.env.EDIT_ENABLED === 'true';
     const tour = record.tourExternalId ? await getTourSummary(getPrisma(), record.tourExternalId, mailLang).catch(() => null) : null;
     const { when, people, tourLang } = describeIn(lang, { ...record, tourLanguage: record.language });
@@ -66,7 +66,7 @@ export default async function ManageBookingPage({ params, searchParams }: { para
     const active = status === 'active';
     const days = active ? daysUntil(record.eventDate, new Date()) : null;
     const pageUrl = `${(process.env.SITE_URL ?? '').replace(/\/+$/, '')}/reserva/${token}`;
-    const cal = active ? calendarLinks({ title, eventDate: record.eventDate, eventUtcDate: record.eventUtcDate, duration: tour?.duration ?? null, location: meeting, details: `Número de reserva: ${record.refNumber}\n${pageUrl}` }) : null;
+    const cal = active ? calendarLinks({ title, eventDate: record.eventDate, eventUtcDate: record.eventUtcDate, duration: tour?.duration ?? null, location: meeting, details: `${reservaCopy(lang).refLabel}: ${record.refNumber}\n${pageUrl}` }) : null;
     // REQ-931: tour de pago sin pagar → «Completar el pago»; REQ-934: regla de 24 h antes de confirmar la cancelación.
     const pay = record as typeof record & { fullPrice?: number | null; paymentStatus?: string | null };
     const paid = (pay.fullPrice ?? 0) > 0 || record.price > 0;

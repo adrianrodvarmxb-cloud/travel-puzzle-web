@@ -1,5 +1,6 @@
 'use client';
 
+import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import Link from '@/components/i18n/LocalizedLink';
 import { useLanguage } from '@/lib/language-context';
 import { homeCopy } from '@/home/lib/copy';
@@ -60,8 +61,8 @@ export function HomeTourCard({ t, language, c, priceLabel }: { t: HomeTour; lang
           </span>
           {!t.isFree && priceLabel ? (
             <span className="text-right">
-              <span className="block font-semibold text-[#EAF54F]">{priceLabel.main}</span>
-              {priceLabel.approx && <span className="block text-[11px] text-[#A9B6D6]">{priceLabel.approx}</span>}
+              <span className="block font-semibold text-[#EAF54F]"><MontoVisitante text={priceLabel.main} /></span>
+              {priceLabel.approx && <span className="block text-[11px] text-[#A9B6D6]"><LineaVisitante text={priceLabel.approx} main={priceLabel.main} /></span>}
             </span>
           ) : (
             <span className="font-semibold text-[#EAF54F]">{t.isFree ? c.free : `${t.currency} ${t.price}`}</span>

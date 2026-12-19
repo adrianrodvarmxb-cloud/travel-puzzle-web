@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { leerGmail, planGmail, registrarGmail, sitioHttp, type GmailLecturaRepo, type SitioGmail } from "./gmail";
 import { createGmailLecturaRepo, type Db, type ProveedorFila, type ProveedoresRepo } from "./repository";
 import { b64url, hilo, mensaje, PROVEEDOR_CORREO } from "./lib/gmail-fixtures";
-import type { GmailHiloApi } from "./lib/gmail";
+import { rotarPlan, type GmailHiloApi } from "./lib/gmail";
 
 const HOY = "2026-12-11T18:00:00.000Z";
 const T = Date.parse("2026-12-10T15:00:00.000Z");
@@ -33,7 +33,7 @@ function memoria(lista: ProveedorFila[], previos: string[] = []) {
     yaRegistrado: async (id) => mensajes.some((m) => m.id === id),
     registrarDocumento: async (d) => { documentos.push(d); },
     mensajesDesde: async () => [], documentosDesde: async () => [],
-    marcarInvalidos: async () => undefined, marcarChecklist: async () => undefined,
+    marcarInvalidos: async () => undefined, marcarChecklist: async () => undefined, guardarPreguntas: async () => undefined,
     ultimoMensaje: async () => null, // REQ-11289
   };
   const consultas: { proveedorId: string; hasta: string }[] = [];
@@ -66,6 +66,30 @@ function google(hilos: GmailHiloApi[], opciones: { fallaHilo?: string; fallaToke
   }) as typeof fetch;
   return { f, llamadas };
 }
+
+describe("REQ-11638 ningún proveedor se queda sin leer", () => {
+  it("REQ-11638: aunque el primero que se consulta llene el tope de hilos, en corridas seguidas (cada 30 min) se consulta a todos", async () => {
+    const lista = Array.from({ length: 6 }, (_, i) => base({ id: `p${i}`, correos: [`a@p${i}.test`], dominios: [`p${i}.test`] }));
+    const { sitio } = memoria(lista);
+    const { f, llamadas } = google(Array.from({ length: 15 }, (_, i) => hilo(`h${i}`, []))); // cada consulta llena el tope
+    const consultados = new Set<string>();
+    for (let k = 0; k < lista.length; k++) {
+      llamadas.length = 0;
+      await leerGmail({ credencial: CRED, fetch: f, sitio, hoy: new Date(Date.parse(HOY) + k * 30 * 60_000).toISOString() });
+      const qs = llamadas.filter((l) => l.url.includes("/users/me/threads?")).map((l) => /p(\d)\.test/.exec(decodeURIComponent(l.url))![0]);
+      expect(qs).toHaveLength(1);
+      consultados.add(qs[0]);
+    }
+    expect([...consultados].sort()).toEqual(lista.map((_, i) => `p${i}.test`));
+  });
+
+  it("REQ-11638: rotarPlan no pierde ni repite proveedores y con lista vacía regresa vacía", () => {
+    const plan = ["a", "b", "c"].map((id) => ({ id }));
+    const r = rotarPlan(plan, HOY);
+    expect(r.map((x) => x.id).sort()).toEqual(["a", "b", "c"]);
+    expect(rotarPlan([], HOY)).toEqual([]);
+  });
+});
 
 describe("REQ-11295 leerGmail", () => {
   it("REQ-11295: sin la credencial queda apagada sola: log «gmail sin credencial» y ninguna llamada a Google", async () => {

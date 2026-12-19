@@ -26,7 +26,9 @@ export interface CrossSellLoaderDeps {
   now?: () => number;
 }
 
-const TRANSFER_TITLE: Record<EmailLang, string> = { es: "Traslado del aeropuerto a tu hotel", en: "Airport transfer to your hotel" };
+const TRANSFER_TITLE: Record<EmailLang, string> = { es: "Traslado del aeropuerto a tu hotel", en: "Airport transfer to your hotel",
+  /* REQ-11540 */ pt: "Traslado do aeroporto ao seu hotel", fr: "Transfert de l'aéroport à votre hôtel", de: "Transfer vom Flughafen zu deinem Hotel", it: "Transfer dall'aeroporto al tuo hotel" };
+const DESDE: Record<EmailLang, string> = { es: "Desde", en: "From", pt: "A partir de", fr: "À partir de", de: "Ab", it: "Da" }; // REQ-11540
 
 /** Viajes propios y traslados de la misma ciudad (o país, como la venta cruzada de las fichas) que no son de FREETOUR. */
 export function candidatesFor(place: CrossSellPlace, cards: TripCard[], transfers: boolean, lang: EmailLang): EmailCrossSellCandidate[] {
@@ -38,7 +40,7 @@ export function candidatesFor(place: CrossSellPlace, cards: TripCard[], transfer
       provider: "Travel Puzzle",
       url: c.path,
       // REQ-266: el precio solo si está en pesos tal cual; uno convertido no se repite en el correo.
-      priceLabel: c.price && !c.price.original && !c.price.rateNote ? `${lang === "es" ? "Desde" : "From"} ${c.price.main}` : null,
+      priceLabel: c.price && !c.price.original && !c.price.rateNote ? `${DESDE[lang]} ${c.price.main}` : null,
       dates: c.dates,
     }));
   const transfer: EmailCrossSellCandidate[] = transfers

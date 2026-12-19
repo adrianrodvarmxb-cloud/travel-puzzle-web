@@ -3,14 +3,15 @@
  * «Actividades destacadas», FAQ y textos de la ficha. Puro: recibe el árbol de catalog.ts.
  * FREETOUR nunca se menciona al cliente (regla del PO).
  */
-import { finalMXN, type FxRates } from "@/trips/lib/money"; // REQ-11211
+import { finalMXN, formatMoney, type FxRates } from "@/trips/lib/money"; // REQ-11211; REQ-11032: precio con el formato de la ficha
+import { briefText } from "@/ficha/lib/brief-view"; // REQ-11032
 import { cobraElProveedor } from "@/tours/lib/price-label";
 import { operatedByFor, tourDescription, tourLabels, tourTitleByFormat } from "@/taxonomy/lib/copy";
 import { allTours, type CityNode, type CountryNode, type TourCardModel } from "./catalog";
 import { ROUTES } from "./routes";
 import { itemListJsonLd } from "@/seo/lib/itemlist";
 import { canonicalUrl, featuredActivities } from "@/seo/lib/hub";
-import { freeToursCityTitle, hubTitle, tourTitle, fichaDescription, capFichaTitle } from "@/seo/lib/titles";
+import { freeToursCityTitle, hubTitle, tourTitle, fichaDescription, fichaHighlight, capFichaTitle } from "@/seo/lib/titles";
 import { breadcrumbJsonLd, faqJsonLd, touristDestinationJsonLd } from "@/seo/lib/jsonld";
 import { clip } from "@/seo/lib/meta";
 import { PRIMERA_PIEZA_LABEL } from "@/tours/lib/menu";
@@ -30,6 +31,10 @@ import { blockFacets, blockLabels, classifyBlock, publishedBlockOnly, taxonomyBl
 import { cardDuration } from "@/tours/lib/experience-card";
 import { freshSummary } from "@/departures/lib/summary";
 import type { SupportedLanguage } from "@/types";
+import { preguntasPais } from "./preguntas-pais";
+import { descripcionPais, tituloPais } from "./titulo-pais";
+import { regionDescription, regionH1, regionPath, regionTitle, type Region } from "./regiones"; // REQ-11609
+import { continentOf } from "@/home/lib/continents";
 import { localeAlternates, localizedUrl } from "@/i18n/lib/alternates";
 import { localizePath } from "@/i18n/lib/path";
 import { hubCopy } from "./hub-copy";
@@ -82,7 +87,8 @@ function localeMeta(m: { title: string; description: string; index: boolean }, s
   return { ...m, canonical: a.canonical, index: m.index && a.index, languages: a.languages, lang };
 }
 // REQ-665: «Actividades destacadas» en el idioma de la página (mismos 3 tours).
-function featuredIn(tours: TourCardModel[], lang: SupportedLanguage): Featured {
+// LEGACY (REQ-11218, 17-12-2026): orden solo por reseñas; ya no se usa en /destinos ni en el país. Se conserva, reversible.
+export function featuredIn(tours: TourCardModel[], lang: SupportedLanguage): Featured {
   const f = featuredActivities(hubTours(tours));
   return f && lang !== "es" ? { ...f, label: hubCopy(lang).featured } : f;
 }
@@ -92,8 +98,12 @@ const costoDe = (t: TourCardModel) => ({ providerId: t.providerId, kind: t.kind,
 const cityListaCostoPrimero = (city: CityNode) => conCostoPrimero([...city.freeTours, ...city.paidTours, ...city.ownTrips], costoDe);
 /** REQ-11218: «Actividades destacadas» de la ciudad: primero lo con costo (más reseñas primero) y se completa con free tours. */
 // REQ-11218
+// REQ-11218 (hallazgo SEO 17-12-2026): también /destinos y el país (featuredIn) usan este orden.
 function featuredCostoPrimero(city: CityNode, lang: SupportedLanguage): Featured {
-  const tours = allTours(city);
+  return featuredCostoPrimeroDe(allTours(city), lang);
+}
+// REQ-11218
+function featuredCostoPrimeroDe(tours: TourCardModel[], lang: SupportedLanguage): Featured {
   const conCosto = featuredActivities(hubTours(tours.filter((t) => prioridadCosto(costoDe(t)) < 2)))?.items ?? [];
   const libres = featuredActivities(hubTours(tours.filter((t) => prioridadCosto(costoDe(t)) === 2)))?.items ?? [];
   const items = [...conCosto, ...libres].slice(0, 3);
@@ -166,7 +176,7 @@ export function destinosPage(tree: CountryNode[], siteUrl: string, lang: Support
     }, siteUrl, ROUTES.destinos, lang, HUB_LANGS) satisfies PageMeta,
     h1: c.destinos,
     crumbs,
-    featured: featuredIn(tours, lang),
+    featured: featuredCostoPrimeroDe(tours, lang), // REQ-11218
     countries: shown.map((x) => ({ name: x.name, href: x.href, cities: x.cities.length, tours: x.cities.reduce((n, ci) => n + ci.activeTours, 0) })),
     jsonLd: present([crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, c.destinos, shown, lang)]),
   };
@@ -176,17 +186,19 @@ export function destinosPage(tree: CountryNode[], siteUrl: string, lang: Support
 export function countryPage(country: CountryNode, siteUrl: string, lang: SupportedLanguage = "es") {
   const k = hubCopy(lang);
   const crumbs = [homeCrumb(lang), destinosCrumb(lang), { name: country.name, href: country.href }];
+  const faq = preguntasPais(country, lang);
   return {
     meta: localeMeta({
-      title: hubTitle(country.name),
-      description: clip(k.countryDescription(list(country.cities.slice(0, 3).map((c) => c.name), k.and), country.cities.length > 3, country.name)),
+      title: tituloPais(country, lang) ?? hubTitle(country.name), // REQ-11576
+      description: clip(descripcionPais(country, lang, list(country.cities.slice(0, 3).map((c) => c.name), k.and), country.cities.length > 3) ?? k.countryDescription(list(country.cities.slice(0, 3).map((c) => c.name), k.and), country.cities.length > 3, country.name)),
       index: country.indexable,
     }, siteUrl, country.href, lang, countryLangs(country)) satisfies PageMeta,
     h1: country.name,
     crumbs,
-    featured: featuredIn(country.cities.flatMap(allTours), lang),
+    featured: featuredCostoPrimeroDe(country.cities.flatMap(allTours), lang), // REQ-11218
     cities: country.cities.map((c) => ({ name: c.name, href: c.href, free: c.freeTours.length, tours: c.paidTours.length + c.ownTrips.length })),
-    jsonLd: present([touristDestinationJsonLd({ name: country.name, url: urlIn(siteUrl, country.href, lang), countryCode: country.iso2 }), crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, k.countryList(country.name), country.cities, lang)]),
+    faq, // REQ-11577
+    jsonLd: present([touristDestinationJsonLd({ name: country.name, url: urlIn(siteUrl, country.href, lang), countryCode: country.iso2 }), crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, k.countryList(country.name), country.cities, lang), faqJsonLd(faq)]),
   };
 }
 
@@ -260,6 +272,27 @@ export interface TourDetailFacts {
   cancellationHours?: number | null;
   /** REQ-820: galería del tour (portada primero). */
   images?: (string | null | undefined)[] | null;
+  /** REQ-11032: resumen del producto («En breve»); su primera oración es el punto destacado de la description. */
+  brief?: string | null;
+}
+
+const PUNTO_ENCUENTRO_EN_DESCRIPCION = false; // REQ-11032
+// REQ-11032: Adri (18-12-2026, tarjeta del PR 1372) eligió «solo arreglar el precio»; reversible. Descripción propia: REQ-11519.
+const RESUMEN_PROVEEDOR_EN_DESCRIPCION = false;
+const MEETING: Record<string, string> = { es: "Punto de encuentro", en: "Meeting point" };
+
+// REQ-11032: el resumen permitido (briefText: proveedor que se enriquece y sin nombrar al operador); FREETOUR no copia el
+// suyo (como «En breve», REQ-10816) y usa su punto de encuentro, que la ficha ya muestra.
+function highlightFor(detail: TourDetailFacts | null, provider: string, operator: string | null, lang: string): string | null {
+  if (provider !== "freetour" && RESUMEN_PROVEEDOR_EN_DESCRIPCION) {
+    const own = fichaHighlight(briefText({ brief: detail?.brief ?? null, provider, operator }));
+    if (own) return own;
+  }
+  // REQ-11032 (preview 17-12): solo FREETOUR; el punto de encuentro de otros proveedores llega en su idioma («Pick up…»).
+  // REQ-11032 (preview 18-12): FREETOUR también lo manda en inglés; queda apagado de forma reversible.
+  if (provider !== "freetour" || !PUNTO_ENCUENTRO_EN_DESCRIPCION) return null;
+  const mp = detail?.meetingPoint?.title?.replace(/\s+/g, " ").trim();
+  return mp ? fichaHighlight(`${MEETING[lang] ?? MEETING.en}: ${mp}.`) : null;
 }
 
 // REQ-094 REQ-095 REQ-096 REQ-097 REQ-098 REQ-099 REQ-100: ficha bajo /destinos.
@@ -329,7 +362,8 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
       // REQ-11141: tope de 60 en todo idioma y proveedor.
       title: capFichaTitle((tax && L === "es" && tourTitleByFormat({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour, formato: tax.formato })) || (L === "es" ? tourTitle({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour }) : k.tourTitle(shownTitle, city.name, tour.isFreeTour))),
       // REQ-11032: con duración y precio (el precio en texto fijo del servidor, sin Intl).
-      description: fichaDescription(tax && L === "es" ? tourDescription({ formato: tax.formato, guiaEnPersona: tax.guia, isFreeTour: tour.isFreeTour, city: city.name, notice: notice[0] ?? null }) : k.tourDescription(tour.isFreeTour, city.name, notice[0] ?? null), { duration, price: !tour.isFreeTour && tour.price > 0 && tour.currency ? `${L === "es" ? "Desde" : "From"} ${finMxn !== null ? `MXN ${finMxn}` : `${tour.currency} ${Math.round(tour.price)}`}` : tour.priceLabel ?? null }, L),
+      // REQ-11032 (hallazgo SEO 17-12): punto destacado propio y precio con el formato que se ve en la ficha.
+      description: fichaDescription(tax && L === "es" ? tourDescription({ formato: tax.formato, guiaEnPersona: tax.guia, isFreeTour: tour.isFreeTour, city: city.name, notice: notice[0] ?? null }) : k.tourDescription(tour.isFreeTour, city.name, notice[0] ?? null), { duration, highlight: highlightFor(detail, provider, tour.provider, L), price: !tour.isFreeTour && tour.price > 0 && tour.currency ? `${L === "es" ? "Desde" : "From"} ${finMxn !== null ? formatMoney(finMxn, "MXN", L) : tour.currency === "MXN" ? formatMoney(tour.price, "MXN", L) : `${tour.currency} ${Math.round(tour.price)}`}` : tour.priceLabel ?? null }, L),
       // REQ-831; noindex = sin hreflang (REQ-662). REQ-11034: un viaje (kind own) no tiene proveedor de catálogo y se
       // indexa siempre, como en sitemapInput; antes caía en «freetour» y salía noindex con hreflang.
       index: city.indexed && country.indexable && (tour.kind === "own" || indexableProvider(provider)),
@@ -359,7 +393,7 @@ export function cityTransportCards(groups: HubGroup[], cityName: string, transfe
     .flatMap((c): TransportCard[] => {
       if (c.cta.kind === "widget") return transfersVisible ? [{ ...pick(c), href: "/traslados", label: c.cta.label, external: false }] : [];
       if (!c.cities.some((x) => fold(x) === here)) return [];
-      return [{ ...pick(c), href: c.cta.url, label: c.cta.label, external: true }];
+      return [{ ...pick(c), href: c.cta.url, label: c.cta.label, external: c.cta.kind !== "catalog" }]; // REQ-11595
     });
 }
 const pick = (c: HubGroup["cards"][number]) => ({ id: c.id, title: c.title, description: c.description, chargedByLabel: c.chargedByLabel, price: c.price });
@@ -408,5 +442,29 @@ export function goneView(sp: Record<string, string | string[] | undefined>): Gon
     title: one(sp.t).trim().slice(0, 160) || "Esta experiencia",
     cityName: one(sp.c).trim().slice(0, 120) || "otros destinos",
     cityHref: DEST_HREF.test(href) ? href : ROUTES.destinos,
+  };
+}
+
+// REQ-11609: página de región («Viajes a Europa desde México»), como Mega Travel; mismos idiomas que /destinos.
+export function regionPage(tree: CountryNode[], region: Region, siteUrl: string, lang: SupportedLanguage = "es") {
+  const c = hubCopy(lang);
+  const shown = tree.filter((x) => x.indexable && continentOf(x.iso2) === region.continent);
+  const path = regionPath(region);
+  const h1 = regionH1(region, lang);
+  const crumbs = [homeCrumb(lang), destinosCrumb(lang), { name: h1, href: path }];
+  const byTours = [...shown].sort((a, b) => b.cities.reduce((n, ci) => n + ci.activeTours, 0) - a.cities.reduce((n, ci) => n + ci.activeTours, 0));
+  const top4 = byTours.slice(0, 4).map((x) => x.name);
+  const intro = regionDescription(region, lang, byTours.length > 4 ? `${top4.join(", ")}${lang === "es" ? " y más" : "…"}` : list(top4, c.and));
+  return {
+    intro, // completa en la página; la description de Google va recortada
+    meta: localeMeta({
+      title: regionTitle(region, lang),
+      description: clip(intro),
+      index: shown.length > 0,
+    }, siteUrl, path, lang, HUB_LANGS) satisfies PageMeta,
+    h1,
+    crumbs,
+    featured: featuredCostoPrimeroDe(shown.flatMap((x) => x.cities.flatMap(allTours)), lang), // REQ-11218
+    jsonLd: present([crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, h1, byTours, lang)]),
   };
 }

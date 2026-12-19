@@ -32,6 +32,7 @@ import { checkTourCounts, type DestinationCount, type TourCountCheck } from "./l
 import {
   DESTINATIONS_PER_STEP,
   TANGOL_LANGUAGE,
+  estadoDelLote,
   planTangolBatch,
   planTangolStep,
   tangolCountryCodes,
@@ -99,6 +100,8 @@ export interface TangolSyncDeps {
   fallbackCurrency?: string | null;
   /** REQ-3502: por omisión, la categoría de su TypeCode|SubTypeCode en mapping/tangol.json (`categoriaIdDeTangol`). */
   categoryId?: (tour: TangolTour) => number;
+  /** REQ-11594: pares que el PO ya decidió como «Nueva categoría» (`tangol:TYPE|SUB`): no se vuelven a avisar. */
+  tiposYaAvisados?: readonly string[];
   rules?: TangolRulesDeps;
   /** REQ-11049: espera antes de reintentar una tarifa (inyectable para las pruebas). */
   esperar?: (ms: number) => Promise<void>;
@@ -155,10 +158,11 @@ export async function runTangolSyncStep(deps: TangolSyncDeps): Promise<TangolSyn
   const {
     api, repo, now, agencyTrips, ensayo = true, batch = DESTINATIONS_PER_STEP, reiniciar = false,
     languageCode = 0, currency = 0, ratesLanguage = "0", ratesCurrency = DEFAULT_RATES_CURRENCY,
-    fallbackCurrency = null, categoryId = categoriaIdDeTangol /* REQ-3502 */, rules, planCountries = planCountriesFromRepoData,
+    fallbackCurrency = null, categoryId = categoriaIdDeTangol /* REQ-3502 */, tiposYaAvisados = [] /* REQ-11594 */, rules, planCountries = planCountriesFromRepoData,
     esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
   } = deps;
   const sinTarifa: number[] = []; // REQ-11049
+  const sinDetalle = new Set<number>(); // REQ-11516
 
   const errores: TangolSyncReport["errores"] = [];
   const monedas: Record<string, number> = {};
@@ -195,7 +199,8 @@ export async function runTangolSyncStep(deps: TangolSyncDeps): Promise<TangolSyn
   const step = planTangolStep(reiniciar ? null : state, { total: orden.length, now, batch, ...(deps.startHour !== undefined ? { startHour: deps.startHour } : {}) }); // REQ-10518, REQ-10878
   if (step.action === "idle") return { ...base, action: "idle" };
   if (step.action === "finish") {
-    if (!ensayo) await repo.saveState({ status: "completed", lastSyncAt: now });
+    // REQ-11515: se conservan el inicio y el avance (el repositorio pondría 1, 0 y null si no vienen).
+    if (!ensayo) await repo.saveState({ status: "completed", nextPage: state?.nextPage ?? orden.length + 1, totalPages: orden.length, runStartedAt: state?.runStartedAt ?? null, lastSyncAt: now });
     return { ...base, action: "finish" };
   }
   const runStartedAt = step.action === "start" ? now : (state?.runStartedAt ?? now);
@@ -237,6 +242,8 @@ export async function runTangolSyncStep(deps: TangolSyncDeps): Promise<TangolSyn
           }
           lista.items = lista.items.map((t) => ({ ...t, details: porId.get(t.tourId) ?? t.details }));
         } catch (e) {
+          // REQ-11516 (PO 18-12-2026: «Conservar la ficha anterior»): sin detalle no se reescribe; solo cuenta como visto.
+          for (const t of lista.items) sinDetalle.add(t.tourId);
           errores.push({ donde: `detalle de tours del destino ${destino.id} (${destino.name})`, error: msg(e) });
         }
       }
@@ -273,6 +280,7 @@ export async function runTangolSyncStep(deps: TangolSyncDeps): Promise<TangolSyn
       proveedor: TANGOL_PROVIDER_ID, clave: claveTangol(tour), externalId: String(tour.tourId), titulo: tour.name,
       sinMapear: categoryId(tour) === CATEGORIA_TANGOL_SIN_TIPO,
     })),
+    tiposYaAvisados, // REQ-11594
   );
 
   // 5. Plan y escritura.
@@ -284,11 +292,14 @@ export async function runTangolSyncStep(deps: TangolSyncDeps): Promise<TangolSyn
 
   if (!ensayo) {
     if (plan.cities.nuevas.length > 0) await repo.upsertCities(plan.cities.nuevas);
-    if (plan.rows.length > 0) await repo.upsertTours(plan.rows);
-    // REQ-11049: el tour sigue en la lista de Tangol; no se reescribe, pero tampoco cuenta como faltante.
-    if (sinTarifa.length > 0) await repo.marcarVistos?.(sinTarifa, runStartedAt);
+    // REQ-11516: los tours cuyo detalle falló no se reescriben (se conserva la ficha guardada).
+    const filas = sinDetalle.size > 0 ? plan.rows.filter((r) => !sinDetalle.has(Number(r.tour.externalId))) : plan.rows;
+    if (filas.length > 0) await repo.upsertTours(filas);
+    // REQ-11049 y REQ-11516: el tour sigue en la lista de Tangol; no se reescribe, pero tampoco cuenta como faltante.
+    const vistos = [...new Set([...sinTarifa, ...sinDetalle])];
+    if (vistos.length > 0) await repo.marcarVistos?.(vistos, runStartedAt);
     await repo.saveState({
-      status: step.to >= orden.length ? "completed" : "in_progress",
+      status: estadoDelLote({ inicio: step.action === "start", estadoPrevio: state?.status, huboFallas: conteos.some((c) => c.fallo) }), // REQ-11514, REQ-11515
       nextPage: step.to + 1,
       totalPages: orden.length,
       runStartedAt,

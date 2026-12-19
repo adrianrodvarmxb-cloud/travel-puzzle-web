@@ -3,7 +3,7 @@ import { experiencesCount } from "@/tours/lib/catalog-name";
 /** REQ-3381: una pieza de la franja del home. */
 export type Pillar = { icon: "aliados" | "mila" | "mx"; title: string; sub: string };
 
-/** Textos del home en los 6 idiomas del sitio (REQ-11427; antes pt/fr/de/it usaban inglés). */
+/** Textos del home en los 6 idiomas del sitio (REQ-11427 REQ-11527; antes pt/fr/de/it usaban inglés). */
 const es = {
   heroTitle: "Arma tu próximo viaje",
   heroSub: (tours: string, cities: string) => `${tours} experiencias con guías locales en ${cities} ciudades del mundo`,
@@ -62,9 +62,11 @@ const es = {
   waBubble: "Escríbenos por WhatsApp",
   // Diseño tecnológico
   heroHeadline: "Tu próximo viaje, pieza por pieza.",
+  /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
+  heroSlogan: "Armamos tu viaje",
   heroEyebrow: "TRAVEL PUZZLE MÉXICO · TE ARMAMOS TU VIAJE",
   onScreen: (n: number, total: number) => `EN PANTALLA · ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
-  seeToursIn: (c: string) => `Ver experiencias en ${c} →`,
+  seeToursIn: (c: string) => `Ver experiencias en ${c}`,
   statRatingShort: "CALIFICACIÓN PROMEDIO",
   destHeadline: "¿A dónde vamos?",
   destAll: (n: string) => `Ver los ${n} destinos →`,
@@ -153,9 +155,11 @@ const en: Copy = {
   footerRights: (y) => `© ${y} Travel Puzzle México. All rights reserved.`,
   waBubble: "Message us on WhatsApp",
   heroHeadline: "Your next trip, piece by piece.",
+  /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
+  heroSlogan: "We build your trip",
   heroEyebrow: "TRAVEL PUZZLE MÉXICO · TE ARMAMOS TU VIAJE",
   onScreen: (n, total) => `ON SCREEN · ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
-  seeToursIn: (c) => `See experiences in ${c} →`,
+  seeToursIn: (c) => `See experiences in ${c}`,
   statRatingShort: "AVERAGE RATING",
   destHeadline: "Where to?",
   destAll: (n) => `See all ${n} destinations →`,
@@ -189,7 +193,7 @@ const en: Copy = {
   daySub: "Leave the city and be back the same day.",
 };
 
-// REQ-11427: pt/fr/de/it con texto propio (antes caían al inglés). El mensaje prellenado a Mila (`expertWa`) se queda
+// REQ-11427 REQ-11527: pt/fr/de/it con texto propio (antes caían al inglés). El mensaje prellenado a Mila (`expertWa`) se queda
 // en inglés en esos idiomas: Mila lo reconoce así (REQ-11238); cambiarlo es otra decisión.
 const pt: Copy = {
   ...en,
@@ -240,8 +244,10 @@ const pt: Copy = {
   footerRights: (y) => `© ${y} Travel Puzzle México. Todos os direitos reservados.`,
   waBubble: "Fale conosco pelo WhatsApp",
   heroHeadline: "Sua próxima viagem, peça por peça.",
+  /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
+  heroSlogan: "Montamos sua viagem",
   onScreen: (n, total) => `NA TELA · ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
-  seeToursIn: (c) => `Ver experiências em ${c} →`,
+  seeToursIn: (c) => `Ver experiências em ${c}`,
   statRatingShort: "AVALIAÇÃO MÉDIA",
   destHeadline: "Para onde vamos?",
   destAll: (n) => `Ver os ${n} destinos →`,
@@ -321,8 +327,10 @@ const fr: Copy = {
   footerRights: (y) => `© ${y} Travel Puzzle México. Tous droits réservés.`,
   waBubble: "Écrivez-nous sur WhatsApp",
   heroHeadline: "Votre prochain voyage, pièce par pièce.",
+  /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
+  heroSlogan: "On construit votre voyage",
   onScreen: (n, total) => `À L'ÉCRAN · ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
-  seeToursIn: (c) => `Voir les expériences à ${c} →`,
+  seeToursIn: (c) => `Voir les expériences à ${c}`,
   statRatingShort: "NOTE MOYENNE",
   destHeadline: "On part où ?",
   destAll: (n) => `Voir les ${n} destinations →`,
@@ -402,8 +410,10 @@ const de: Copy = {
   footerRights: (y) => `© ${y} Travel Puzzle México. Alle Rechte vorbehalten.`,
   waBubble: "Schreib uns auf WhatsApp",
   heroHeadline: "Deine nächste Reise, Stück für Stück.",
+  /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
+  heroSlogan: "Wir bauen deine Reise",
   onScreen: (n, total) => `AUF DEM BILDSCHIRM · ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
-  seeToursIn: (c) => `Erlebnisse in ${c} ansehen →`,
+  seeToursIn: (c) => `Erlebnisse in ${c} ansehen`,
   statRatingShort: "DURCHSCHNITTSBEWERTUNG",
   destHeadline: "Wohin geht's?",
   destAll: (n) => `Alle ${n} Reiseziele ansehen →`,
@@ -483,8 +493,10 @@ const it: Copy = {
   footerRights: (y) => `© ${y} Travel Puzzle México. Tutti i diritti riservati.`,
   waBubble: "Scrivici su WhatsApp",
   heroHeadline: "Il tuo prossimo viaggio, pezzo per pezzo.",
+  /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
+  heroSlogan: "Costruiamo il tuo viaggio",
   onScreen: (n, total) => `SULLO SCHERMO · ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
-  seeToursIn: (c) => `Vedi le esperienze a ${c} →`,
+  seeToursIn: (c) => `Vedi le esperienze a ${c}`,
   statRatingShort: "VALUTAZIONE MEDIA",
   destHeadline: "Dove andiamo?",
   destAll: (n) => `Vedi le ${n} destinazioni →`,

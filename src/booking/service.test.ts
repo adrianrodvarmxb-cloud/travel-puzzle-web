@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { placeBooking, recordBooking, BookingRejected } from "./service";
+import { placeBooking, recordBooking, BookingRejected, compensateUnrecorded } from "./service";
 import { GatewayError } from "./gateway-client";
 
 const dto = { eventId: 631716694, adults: 2, children: 0, price: 0, customer: { email: "ana@example.com", firstName: "Ana", lastName: "Pérez", phone: "55 1234 5678" } };
@@ -101,9 +101,9 @@ describe("placeBooking", () => {
     expect(gateway.createBooking).toHaveBeenCalledWith(expect.objectContaining({ price: 0 }));
   });
 
-  it("si no se puede leer el evento: no_availability y no reserva", async () => {
+  it("REQ-11648: si FREETOUR responde 404 al leer el evento: no_availability y no reserva", async () => {
     const gateway = { createBooking: vi.fn() };
-    const broken = vi.fn(async () => { throw new Error("404"); });
+    const broken = vi.fn(async () => { throw Object.assign(new Error("404"), { status: 404 }); });
     await expect(placeBooking(dto, { gateway, getEvent: broken, enabled: true })).rejects.toMatchObject({ code: "no_availability" });
     expect(gateway.createBooking).not.toHaveBeenCalled();
   });
@@ -183,3 +183,51 @@ describe("recordBooking", () => {
   });
 });
 
+
+describe("REQ-11535: reserva de FREETOUR que no se pudo guardar en D1 (dishonest-code HIGH-001)", () => {
+  const now = new Date("2026-12-18T14:00:00Z");
+  const b = { ...booking, refNumber: "6782-20261218140000-1" };
+  const sinEspera = async () => {};
+
+  it("REQ-11535: un fallo pasajero de D1 se reintenta y la reserva queda guardada", async () => {
+    const save = vi.fn().mockRejectedValueOnce(new Error("D1 DB is overloaded")).mockResolvedValueOnce(undefined);
+    const rec = await recordBooking({ booking: b, request: dto, price: 0 }, { getEventInfo: async () => null, save, newToken: () => "t", now, sleep: sinEspera });
+    expect(rec?.refNumber).toBe(b.refNumber);
+    expect(save).toHaveBeenCalledTimes(2);
+  });
+
+  it("REQ-11535: tras 3 intentos fallidos devuelve null (la ruta ya no dice «confirmada»)", async () => {
+    const save = vi.fn(async () => { throw new Error("D1 DB is overloaded"); });
+    expect(await recordBooking({ booking: b, request: dto, price: 0 }, { getEventInfo: async () => null, save, newToken: () => "t", now, sleep: sinEspera })).toBeNull();
+    expect(save).toHaveBeenCalledTimes(3);
+  });
+
+  it("REQ-11535: sin registro, se anula la reserva en FREETOUR y se avisa al PO con el número", async () => {
+    const cancel = vi.fn(async () => ({ refNumber: b.refNumber }));
+    const avisar = vi.fn(async () => {});
+    expect(await compensateUnrecorded({ booking: b, request: dto }, { cancel, avisar })).toBe("cancelled");
+    expect(cancel).toHaveBeenCalledWith({ refNumber: b.refNumber, eventId: b.eventId, adults: 2, children: 0 });
+    expect(avisar).toHaveBeenCalledWith(expect.stringContaining(b.refNumber), expect.stringContaining("anulada"));
+  });
+
+  it("REQ-11535: si la anulación también falla, se avisa al PO para resolverla a mano", async () => {
+    const cancel = vi.fn(async () => { throw new Error("pasarela 502"); });
+    const avisar = vi.fn(async () => {});
+    expect(await compensateUnrecorded({ booking: b, request: dto }, { cancel, avisar })).toBe("cancel_failed");
+    expect(avisar).toHaveBeenCalledWith(expect.stringContaining(b.refNumber), expect.stringContaining("NO se pudo anular"));
+  });
+
+  it("REQ-11535: si el aviso al PO falla, no tumba la respuesta al cliente", async () => {
+    const r = await compensateUnrecorded({ booking: b, request: dto }, { cancel: async () => ({ refNumber: b.refNumber }), avisar: async () => { throw new Error("Resend caído"); } });
+    expect(r).toBe("cancelled");
+  });
+});
+
+describe("REQ-11648: si FREETOUR falla al leer el horario no se dice «ya no está disponible»", () => {
+  it("REQ-11648: getEvent lanza → provider_error (inténtalo de nuevo), sin reservar", async () => {
+    const gateway = { createBooking: vi.fn() };
+    const caida = vi.fn(async () => { throw Object.assign(new Error("FREETOUR 503"), { status: 503 }); });
+    await expect(placeBooking(dto, { gateway, getEvent: caida, enabled: true })).rejects.toMatchObject({ code: "provider_error", message: expect.stringMatching(/inténtalo de nuevo/i) });
+    expect(gateway.createBooking).not.toHaveBeenCalled();
+  });
+});

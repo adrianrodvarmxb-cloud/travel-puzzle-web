@@ -60,6 +60,7 @@ Archivo JSON con estos campos (el esquema está en `src/blog/lib/schema.ts`):
 | `pillar` | el del clúster o el del tema trending (pilar activo) |
 | `targetTerm` | un término por artículo; nunca repetido ni casi igual a otro |
 | `title` (bloque 1) | pregunta real del viajero, específica (país, año), ≤120 caracteres |
+| `seoTitle` | **título para Google (REQ-11608, Adri 18 dic 2026):** la frase que la gente busca al inicio, ≤60 caracteres, sin signos de pregunta y con el año (p. ej. «Pagar en China como turista 2026: tarjeta, QR o efectivo»). El H1 sigue siendo `title`. Va también en `en` y en cada idioma que entregues. El validador lo exige |
 | `summary` | ≤155 caracteres, coherente con el texto |
 | `draft` | `false` |
 | `publishedAt` | `hoy` del paso 1. **Sin** `updatedAt` |
@@ -134,6 +135,8 @@ Formato de texto: `[texto descriptivo](/ruta)` o `[texto](https://…)`, y `**ne
 - Es una traducción natural, no palabra por palabra; no agregues datos que no estén en la versión en español.
 Sin la versión en inglés, el validador rechaza la entrada y no se publica.
 
+**Versiones en portugués, francés, alemán e italiano (REQ-11521; desde el 19 dic 2026, sin frenar la publicación: REQ-11523):** además de `en`, cada entrada lleva los campos `pt`, `fr`, `de` e `it`, con exactamente la misma forma que `en` y las mismas reglas: mismas secciones, datos, filas y columnas, preguntas, fotos y enlaces internos que la española; `enBreve` de 40 a 80 palabras; `comoLoSabemos` dice que se usó IA (pt «IA» o «inteligência artificial», fr «IA» o «intelligence artificielle», de «KI» o «künstliche Intelligenz», it «IA» o «intelligenza artificiale») y no afirma entrevistas ni aprobaciones; nunca «FREETOUR» (Pieza libre = «Free Puzzle» en los cuatro); `targetTerm` es la búsqueda real en ese idioma, sin repetir la de otra entrada. Traducción natural (portugués de Brasil), sin agregar datos que no estén en la española; los nombres propios de lugares se escriben como en ese idioma (p. ej. «Pequim», «Pékin», «Peking», «Pechino»). Si una de las cuatro viene, el validador la revisa con todo rigor; si falta (por ejemplo, para no quedarse sin tokens de la operación diaria), la entrada se publica igual en español, inglés y los idiomas listos, y el idioma faltante se agrega después en un PR aparte (REQ-11523).
+
 ## Paso 4 — Valida en local (máximo 3 intentos)
 Guarda el archivo en `docs/blog/entradas/{hoy}.json` y corre:
 ```
@@ -148,10 +151,10 @@ npx tsx src/scripts/blog-diario.ts validar docs/blog/entradas/{hoy}.json --archi
 - Sigue corrigiendo hasta que pase (REQ-11232, PO 11 dic 2026: «pase lo que pase se publica diario»), siempre sin inventar: si un dato no tiene fuente, quítalo. No pidas OK por el número de rondas. Solo si de plano no se puede sostener el tema con fuentes, cambia al siguiente tema del calendario.
 
 ## Paso 5 — Envía la entrada al workflow (una sola vía)
-**A. Por `workflow_dispatch`** (preferida):
+**A. Por `workflow_dispatch`** (preferida). Con los 6 idiomas la entrada pasa el tope de 65,535 caracteres de un input de GitHub, así que va **comprimida** con gzip y en base64 (REQ-11521; el workflow la descomprime):
 ```
 gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/workflows/blog-diario.yml/dispatches \
-  -f ref=main -f "inputs[entrada]=$(base64 -w0 docs/blog/entradas/{hoy}.json)"
+  -f ref=main -f "inputs[entrada]=$(gzip -9c docs/blog/entradas/{hoy}.json | base64 -w0)"
 ```
 **B. Si la A responde 403 o 404**, por push a una rama de entrada, **solo** con ese archivo:
 ```
@@ -164,7 +167,7 @@ Nunca hagas push a `main`, ni force-push, ni merge, ni abras el PR tú: lo hace 
 
 **Si el workflow falla (REQ-11232):** por algo pasajero (prueba de humo, pruebas, merge o deploy), relánzalo tú sin pedir OK con `gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/runs/<run_id>/rerun-failed-jobs`, hasta 3 intentos en total. Si falla su validador, corrige y vuelve a enviar. Si aun así no sale, la «Guardia de publicación diaria» (GitHub Actions, 18:30/20:30/22:30 CDMX) lo reintenta y, si hace falta, publica de la reserva.
 
-**Reserva (REQ-11232):** después de enviar la de hoy, revisa cuántas entradas hay en la rama `reserva/contenido` (`gh api "repos/adrianrodvarmxb-cloud/travel-puzzle-web/contents/blog?ref=reserva/contenido" --jq length`; 404 = 0). Si hay menos de 5, escribe UNA entrada extra con un tema de **calendario** (no trending: caduca), tomado de los **últimos** pendientes del calendario para no chocar con los próximos días, sin fechas ni «esta semana» que caduquen; misma plantilla, mismas reglas. Valídala y mándala con `gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/workflows/reserva-contenido.yml/dispatches -f ref=main -f "inputs[tipo]=blog" -f "inputs[contenido]=$(base64 -w0 <reserva.json>)"`. Es la red de seguridad para los días en que esta tarea no corre.
+**Reserva (REQ-11232):** después de enviar la de hoy, revisa cuántas entradas hay en la rama `reserva/contenido` (`gh api "repos/adrianrodvarmxb-cloud/travel-puzzle-web/contents/blog?ref=reserva/contenido" --jq length`; 404 = 0). Si hay menos de 5, escribe UNA entrada extra con un tema de **calendario** (no trending: caduca), tomado de los **últimos** pendientes del calendario para no chocar con los próximos días, sin fechas ni «esta semana» que caduquen; misma plantilla, mismas reglas. Valídala y mándala con `gh api -X POST repos/adrianrodvarmxb-cloud/travel-puzzle-web/actions/workflows/reserva-contenido.yml/dispatches -f ref=main -f "inputs[tipo]=blog" -f "inputs[contenido]=$(gzip -9c <reserva.json> | base64 -w0)"`. Es la red de seguridad para los días en que esta tarea no corre.
 
 ## Paso 5 bis — Redes del día (LinkedIn, Facebook, Instagram)
 No escribes nada aparte: el workflow arma los textos de las tres redes **desde tu entrada**, con el mismo tema adaptado a cada red, y las láminas de Instagram (portada + 3 o 4 datos con su fuente). Por eso:
@@ -223,6 +226,16 @@ Cada guía va también en inglés, en su campo `en` (gate B2, REQ-3337; ver `doc
    ```
    Si responde 403 o 404, haz push de una rama `guias/entrada-{hoy}` con **solo** ese archivo, igual que en el Paso 5.
    El workflow valida, abre el PR que solo cambia `src/destinations/content/guias.json`, corre el humo con las páginas de ciudad, fusiona y publica. Si falla, deja el motivo en el issue «Guías de ciudad: no se publicó».
+
+## Correcciones de posicionamiento que aplican a toda publicación nueva (REQ-11608)
+Adri (18 dic 2026): «las correcciones que estás haciendo para el posicionamiento en Google, pide que las nuevas publicaciones lo consideren». Cada corrección que salga del hilo de posicionamiento se agrega aquí y en `docs/guias/agente-guias.md`, y si se puede revisar con código, entra al validador con su test y su folio.
+1. Título para Google con la búsqueda primero, corto (≤60) y con año: campo `seoTitle` (lo revisa `src/seo/lib/titulo-busqueda.ts`).
+2. Sin FAQPage en los datos estructurados: Google ya no lo muestra para agencias. Las preguntas van en el texto.
+3. Los textos para redes usan el `seoTitle` o el `title`, nunca uno distinto que prometa otra cosa.
+
+## Paso 7 bis — Plan internacional y Getlinko (L–V; REQ-11549, Adri 18-12-2026)
+
+Rubí ejecuta además el plan internacional (`docs/seo/estrategia-internacional-2026-12-18.md`, fases 0–4) y da seguimiento a Getlinko. Rutina completa en el Proyecto: `/mnt/project-files/estructura-agentes/rutina-rubi-internacional.md`. En cada corrida, una sola tarea de esa rutina, después del Paso 7. Nunca comprar ni recargar en Getlinko sin OK de Adri en el momento.
 
 ## Lo que nunca haces
 - Crear, cambiar o borrar tareas programadas, banderas (`wrangler.jsonc`), secretos, migraciones, DNS o pagos.

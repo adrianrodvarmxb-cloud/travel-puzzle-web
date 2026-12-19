@@ -12,16 +12,16 @@ import { ORG_ID } from "@/seo/lib/pages-jsonld";
 import { personId } from "@/seo/lib/entidad";
 import type { UrlEntry } from "@/seo/lib/sitemaps";
 import { localizedUrl } from "@/i18n/lib/alternates";
-import { blogLangs, postLangs, type BlogLang } from "./i18n";
+import { blogLabels, blogLangs, postLangs, type BlogLang } from "./i18n";
 
 const base = (u: string) => u.replace(/\/+$/, "");
 
 export function postMeta(p: Post) {
-  return { title: p.title, description: p.summary.slice(0, 155), canonical: postPath(p), noindex: p.draft };
+  return { title: p.seoTitle ?? p.title /* REQ-11608 */, description: p.summary.slice(0, 155), canonical: postPath(p), noindex: p.draft };
 }
 
 // REQ-274
-export function blogPostingJsonLd(p: Post, author: Author, siteUrl: string) {
+export function blogPostingJsonLd(p: Post, author: Author, siteUrl: string, lang: string = "es") {
   const site = base(siteUrl);
   const url = `${site}${postPath(p)}`;
   return {
@@ -31,7 +31,7 @@ export function blogPostingJsonLd(p: Post, author: Author, siteUrl: string) {
     description: p.summary,
     datePublished: p.publishedAt,
     ...(p.updatedAt ? { dateModified: p.updatedAt } : {}),
-    inLanguage: "es-MX",
+    inLanguage: blogLabels(lang).inLanguage, // REQ-11520
     articleSection: pillarBySlug(p.pillar)?.name ?? p.pillar,
     mainEntityOfPage: url,
     url,
@@ -95,7 +95,9 @@ const live = (posts: Post[]) => posts.filter((p) => !p.draft && pillarBySlug(p.p
 // REQ-974: URL que se avisan a IndexNow justo después de publicar una entrada.
 export function blogIndexNowUrls(p: Post, siteUrl: string): string[] {
   const site = base(siteUrl);
-  return [`${site}${postPath(p)}`, `${site}/blog`, `${site}${pillarPath(p.pillar)}`];
+  // REQ-11521: y la entrada en cada idioma que tiene (/en, /pt, /fr, /de, /it).
+  const otros = postLangs(p).filter((l) => l !== "es").map((l) => localizedUrl(site, postPath(p), l));
+  return [`${site}${postPath(p)}`, `${site}/blog`, `${site}${pillarPath(p.pillar)}`, ...otros];
 }
 
 // REQ-973: las 20 entradas publicadas más recientes para llms.txt.
@@ -118,14 +120,14 @@ export function blogSmokePaths(posts: Post[]): string[] {
  * publicadas que la página muestra. Editor = la organización de siempre (ORG_ID); los borradores no entran.
  */
 // REQ-11283
-export function blogIndexJsonLd({ siteUrl, url, lang, posts }: { siteUrl: string; url: string; lang: "es" | "en"; posts: { title: string; path: string; publishedAt: string; draft?: boolean }[] }) {
+export function blogIndexJsonLd({ siteUrl, url, lang, posts }: { siteUrl: string; url: string; lang: BlogLang; posts: { title: string; path: string; publishedAt: string; draft?: boolean }[] }) {
   const site = base(siteUrl);
   return {
     "@context": "https://schema.org",
     "@type": "Blog",
     name: "Blog · Travel Puzzle",
     url,
-    inLanguage: lang === "es" ? "es-MX" : "en",
+    inLanguage: lang === "es" ? "es-MX" : lang === "en" ? "en" : blogLabels(lang).inLanguage, // REQ-11520
     publisher: { "@id": ORG_ID(site) },
     blogPost: posts.filter((p) => !p.draft).map((p) => ({ "@type": "BlogPosting", headline: p.title, url: localizedUrl(site, p.path, lang), datePublished: p.publishedAt })),
   };

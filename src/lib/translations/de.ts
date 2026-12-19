@@ -76,6 +76,7 @@ export const de = {
   // REQ-480: insignia azul sobre la foto (el precio sigue con tours.free).
   'tours.freeBadge': 'Free Puzzle', // REQ-1103
   'tours.noResults': "Keine Erlebnisse gefunden",
+  'tours.resultsHeading': 'Ergebnisse', // REQ-11601
   'tours.description': 'Beschreibung',
   'tours.destination': 'Ziel',
   'tours.provider': 'Anbieter',
@@ -254,7 +255,7 @@ export const de = {
   "pagination.pageOf": "Seite {current} von {total}",
   "tours.searchCta": "Suchen",
   "tours.tipNote": "Gib dem Guide am Ende des Erlebnisses das Trinkgeld, das du für fair hältst.",
-  // REQ-11427: llaves que solo tenían es/en (p. ej. «nav.signin» salía literal en /fr/).
+  // REQ-11427 REQ-11527: llaves que solo tenían es/en (p. ej. «nav.signin» salía literal en /fr/).
   "nav.account": "Mein Konto",
   "nav.signin": "Anmelden",
   "tours.conditions": "Bedingungen",

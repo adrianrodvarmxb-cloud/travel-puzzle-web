@@ -59,21 +59,23 @@ export function isPastDay(day: string, now: Date): boolean {
  */
 // REQ-11163
 export function pricedPieceFrom(
-  f: Pick<FichaModel, "title" | "price" | "code" | "provider" | "externalRef">,
+  f: Pick<FichaModel, "title" | "price" | "code" | "provider" | "externalRef"> & { country?: FichaModel["country"] },
   plan: Pick<PanelPlan, "chargeCurrency">,
   input: Pick<AddInput, "ref" | "adults" | "children">,
   proveedorId: string,
 ): PricedPiece | null {
   if (normalRef(referenciaFicha(f)) !== normalRef(input.ref)) return null;
   const p = f.price;
+  const pais = (f.country?.code ?? "").trim().toUpperCase(); // REQ-11650
+  const country = /^[A-Z]{2}$/.test(pais) ? { country: pais } : {};
   // REQ-11458 (PO, 17 dic 2026, opción 1): con precio fijo, la línea lleva su monto aunque no se cobre en línea; el
   // itinerario lo muestra en pesos finales + moneda del proveedor. Reversible con la bandera.
   const quote = !p || !(p.amount > 0) || (!PRECIO_SIN_COBRO_EN_LINEA && plan.chargeCurrency === null);
-  if (quote) return { provider: proveedorId, title: f.title, quote: true, amount: null, currency: null };
+  if (quote) return { provider: proveedorId, title: f.title, quote: true, amount: null, currency: null, ...country };
   // Sin regla de menores del proveedor, el menor paga como adulto (REQ-11166).
   const people = input.adults + input.children;
   const amount = p.per === "person" ? Math.round(p.amount * people * 100) / 100 : p.amount;
-  return { provider: proveedorId, title: f.title, quote: false, amount, currency: p.currency };
+  return { provider: proveedorId, title: f.title, quote: false, amount, currency: p.currency, ...country };
 }
 
 const COOKIE = /^([0-9a-f-]{36})\.([A-Za-z0-9_-]{43})$/;

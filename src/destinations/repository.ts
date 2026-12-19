@@ -3,11 +3,11 @@
  * y también el middleware. Las columnas de las migraciones 0014 (syncStatus) y 0015 (slug, iso2) ya están
  * aplicadas en producción; hoy los slugs están vacíos, así que todo devuelve listas vacías sin fallar.
  */
+import { scrubTitle } from "@/tours/lib/titulo-free-tour";
 import type { CityRow, CountryRow, TourRow, TripRow } from "./lib/catalog";
 import { STORED_JOIN, STORED_SELECT, storedFromRow } from "@/taxonomy/lib/stored";
 import { ISO2_SQL } from "./lib/ids";
 import { placeStatus, type TourStatus } from "./lib/routes";
-import { scrubName } from "@/tours/lib/provider-text";
 import { providerSql, type ProviderVisibilityEnv } from "@/catalog/lib/provider-visibility";
 
 export interface D1Read {
@@ -75,7 +75,7 @@ const PLACE = () => `SELECT t."id", t."slug", t."syncStatus", t."isActive", ${TI
 function placeRow(r: Record<string, unknown> | undefined, cityName: (tr: unknown) => string): TourPlaceRow | null {
   if (!r) return null;
   return {
-    id: String(r.id), slug: (r.slug as string | null) ?? null, status: placeStatus(r.syncStatus, r.isActive), title: scrubName(String(r.title ?? "")), // REQ-1245
+    id: String(r.id), slug: (r.slug as string | null) ?? null, status: placeStatus(r.syncStatus, r.isActive), title: scrubTitle(String(r.title ?? "")), // REQ-1245 REQ-11573
     countrySlug: typeof r.iso2 === "string" && r.iso2 ? r.iso2.toLowerCase() : null, citySlug: (r.citySlug as string | null) ?? null,
     cityName: cityName(json(r.cityTr)), cityLive: bool(r.cityLive),
   };
@@ -97,17 +97,18 @@ export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknow
         `SELECT t."id", t."externalId", t."slug", t."cityId", t."countryId", ${TITLE} AS "title", t."providerTitle", t."priceValue", t."priceCurrency",
          t."rating", t."reviewsNumber", t."titleImageURL", t."duration", t."syncStatus", t."isActive", t."updatedAt",
          t."categoryId", t."durationMinutes", t."providerId", en."title" AS "titleEn"${opts.storedRead ? `, ${STORED_SELECT}` : ""}
-         FROM "Tour" t JOIN "City" c ON c."id" = t."cityId" ${JOIN_TITLES}${opts.storedRead ? ` ${STORED_JOIN("t")}` : ""} WHERE ${LISTED()} AND c."slug" IS NOT NULL` // REQ-11445
+         FROM "Tour" t ${JOIN_TITLES}${opts.storedRead ? ` ${STORED_JOIN("t")}` : ""} WHERE ${LISTED()}` // REQ-11445
+        // REQ-11454: sin JOIN de City (37,929 → 28,208 filas por armado): el árbol solo cuelga tours de `cities()`, que ya trae las de slug.
       );
       return rows.map((r) => ({
         id: String(r.id), externalId: Number(r.externalId), slug: (r.slug as string | null) ?? null, cityId: Number(r.cityId), countryId: Number(r.countryId),
-        title: scrubName(String(r.title ?? "")), provider: (r.providerTitle as string | null) ?? null, price: Number(r.priceValue ?? 0), currency: String(r.priceCurrency ?? "EUR"),
+        title: scrubTitle(String(r.title ?? "")), provider: (r.providerTitle as string | null) ?? null, price: Number(r.priceValue ?? 0), currency: String(r.priceCurrency ?? "EUR"),
         rating: r.rating === null || r.rating === undefined ? null : Number(r.rating), reviews: Number(r.reviewsNumber ?? 0),
         image: (r.titleImageURL as string | null) ?? null, duration: (r.duration as string | null) ?? null, status: status(r.syncStatus),
         isActive: bool(r.isActive), updatedAt: iso(r.updatedAt) ?? new Date(0).toISOString(),
         categoryId: r.categoryId === null || r.categoryId === undefined ? null : Number(r.categoryId),
         durationMinutes: r.durationMinutes === null || r.durationMinutes === undefined ? null : Number(r.durationMinutes),
-        titleEn: r.titleEn ? scrubName(String(r.titleEn)) || null : null, // REQ-662 REQ-1245
+        titleEn: r.titleEn ? scrubTitle(String(r.titleEn)) || null : null, // REQ-662 REQ-1245
         providerId: (r.providerId as string | null) ?? null, // REQ-831
         ...(opts.storedRead ? { stored: storedFromRow(r) } : {}), // REQ-11445
       }));

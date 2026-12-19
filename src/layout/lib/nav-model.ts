@@ -9,7 +9,8 @@ import { PRIMERA_PIEZA_LABEL } from "@/tours/lib/menu";
 import { PAGE_PATHS, type SitePages } from "@/site/lib/pages";
 import { ACCOUNTS_ENABLED } from "@/lib/features";
 
-export interface NavLink { href: string; label: string }
+/** REQ-11609: `lgOnly` = en escritorio solo desde lg (las regiones), para que el menú quepa; en el menú móvil siempre. */
+export interface NavLink { href: string; label: string; lgOnly?: boolean }
 export interface FooterColumn { title: string; links: NavLink[] }
 
 export interface HeaderOptions {
@@ -17,14 +18,20 @@ export interface HeaderOptions {
   transfers: boolean;
   primeraPieza: boolean;
   blog: boolean;
+  /** REQ-11609: Europa · Sudamérica · Asia, después de Destinos (como Mega Travel). */
+  regiones?: NavLink[];
+  /** REQ-11609: etiqueta de «Arma tu viaje»; sin ella (bandera apagada) no sale. */
+  armaTuViaje?: string;
 }
 
 /** REQ-1400: Destinos (con la bandera de La Primera Pieza) · Experiencias · Traslados (bandera) · Blog (si hay artículos visibles). */
 export function headerLinks(o: HeaderOptions): NavLink[] {
   const out: NavLink[] = [];
   if (o.primeraPieza) out.push({ href: ROUTES.destinos, label: o.labels.destinos });
+  if (o.primeraPieza && o.regiones) out.push(...o.regiones.map((r) => ({ ...r, lgOnly: true }))); // REQ-11609
   out.push({ href: "/tours", label: o.labels.tours });
   if (o.transfers) out.push({ href: "/traslados", label: o.labels.transfers });
+  if (o.armaTuViaje) out.push({ href: "/arma-tu-viaje", label: o.armaTuViaje }); // REQ-11609
   if (o.blog) out.push({ href: PAGE_PATHS.blog, label: o.labels.blog });
   return out;
 }
@@ -46,16 +53,18 @@ export interface FooterOptions extends HeaderOptions {
   pillars?: NavLink[];
   /** REQ-3335 (gate A3): guías de ciudad del idioma; cuando se pasan, reemplazan a los pilares en la columna «Guías». */
   guides?: NavLink[];
+  /** REQ-11610: «Destinos que sorprenden» (alto impacto poco usuales). */
+  sorprenden?: NavLink[];
 }
 
-const TITLES: Record<string, { explore: string; company: string; guides: string; help: string }> = {
-  es: { explore: "Explora", company: "Empresa", guides: "Guías", help: "Ayuda" },
-  en: { explore: "Explore", company: "Company", guides: "Guides", help: "Help" },
-  // REQ-11427
-  pt: { explore: "Explorar", company: "Empresa", guides: "Guias", help: "Ajuda" },
-  fr: { explore: "Explorer", company: "Entreprise", guides: "Guides", help: "Aide" },
-  de: { explore: "Entdecken", company: "Unternehmen", guides: "Reiseführer", help: "Hilfe" },
-  it: { explore: "Esplora", company: "Azienda", guides: "Guide", help: "Aiuto" },
+const TITLES: Record<string, { explore: string; company: string; guides: string; help: string; sorprenden: string }> = {
+  es: { explore: "Explora", company: "Empresa", guides: "Guías", help: "Ayuda", sorprenden: "Destinos que sorprenden" },
+  en: { explore: "Explore", company: "Company", guides: "Guides", help: "Help", sorprenden: "Destinations that surprise" },
+  // REQ-11427 REQ-11527
+  pt: { explore: "Explorar", company: "Empresa", guides: "Guias", help: "Ajuda", sorprenden: "Destinos que surpreendem" },
+  fr: { explore: "Explorer", company: "Entreprise", guides: "Guides", help: "Aide", sorprenden: "Destinations qui surprennent" },
+  de: { explore: "Entdecken", company: "Unternehmen", guides: "Reiseführer", help: "Hilfe", sorprenden: "Überraschende Reiseziele" },
+  it: { explore: "Esplora", company: "Azienda", guides: "Guide", help: "Aiuto", sorprenden: "Destinazioni che sorprendono" },
 };
 // REQ-11244 (PO, 11-12-2026: «que diga habla con Mila o como hagan los referentes»; reemplaza REQ-3431): el enlace de WhatsApp
 // del pie se llama como el botón del home («Hablar con Mila»), primero en Ayuda, como el chat de soporte de los referentes.
@@ -64,7 +73,7 @@ export const MILA_EN_PIE = true;
 const LABELS: Record<string, { howItWorks: string; help: string; whatsapp: string }> = {
   es: { howItWorks: "Cómo funciona", help: "Centro de ayuda", whatsapp: MILA_EN_PIE ? "Hablar con Mila" : "WhatsApp" },
   en: { howItWorks: "How it works", help: "Help center", whatsapp: MILA_EN_PIE ? "Talk to Mila" : "WhatsApp" },
-  // REQ-11427
+  // REQ-11427 REQ-11527
   pt: { howItWorks: "Como funciona", help: "Central de ajuda", whatsapp: MILA_EN_PIE ? "Falar com a Mila" : "WhatsApp" },
   fr: { howItWorks: "Comment ça marche", help: "Centre d'aide", whatsapp: MILA_EN_PIE ? "Parler à Mila" : "WhatsApp" },
   de: { howItWorks: "So funktioniert's", help: "Hilfe-Center", whatsapp: MILA_EN_PIE ? "Mit Mila sprechen" : "WhatsApp" },
@@ -82,6 +91,7 @@ export function footerColumns(o: FooterOptions): FooterColumn[] {
 
   const explore: NavLink[] = [
     ...(o.primeraPieza ? [{ href: ROUTES.destinos, label: o.labels.destinos }] : []),
+    ...(o.primeraPieza ? o.regiones ?? [] : []), // REQ-11609
     { href: "/tours", label: o.labels.tours },
     ...(o.transfers ? [{ href: "/traslados", label: o.labels.transfers }] : []),
     { href: "/#como-funciona", label: l.howItWorks },
@@ -106,6 +116,7 @@ export function footerColumns(o: FooterOptions): FooterColumn[] {
     { title: t.explore, links: explore },
     { title: t.company, links: company },
   ];
+  if (o.primeraPieza && o.sorprenden?.length) cols.splice(1, 0, { title: t.sorprenden, links: o.sorprenden }); // REQ-11610
   // REQ-3335: las guías de ciudad mandan; los pilares del blog solo quedan como respaldo si no se pasan guías.
   if (o.guides !== undefined) {
     if (o.guides.length) cols.push({ title: t.guides, links: o.guides });
@@ -117,7 +128,7 @@ export function footerColumns(o: FooterOptions): FooterColumn[] {
 const PAGE_TEXT: Record<string, Record<string, string>> = {
   es: { nosotros: "Nosotros", contacto: "Contacto" },
   en: { nosotros: "About us", contacto: "Contact" },
-  // REQ-11427
+  // REQ-11427 REQ-11527
   pt: { nosotros: "Quem somos", contacto: "Contato" },
   fr: { nosotros: "À propos", contacto: "Contact" },
   de: { nosotros: "Über uns", contacto: "Kontakt" },

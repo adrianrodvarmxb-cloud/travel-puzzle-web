@@ -12,7 +12,7 @@ import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telefono
 import { fechaLarga } from "@/tangol/lib/voucher";
 import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
 
-export type RecordatorioLang = "es" | "en";
+export type RecordatorioLang = "es" | "en" | "pt" | "fr" | "de" | "it"; // REQ-11539
 
 export interface RecordatorioInput {
   lang: RecordatorioLang;
@@ -74,6 +74,71 @@ const T = {
     help: "Questions before the tour?", waSub: "Tap the button to message Mila on WhatsApp; your reference is already included.", whatsapp: BOTON_MILA.en /* REQ-11178 */, support: "Travel Puzzle help",
     waText: (r: string, viaje?: string | null) => mensajeMila({ lang: "en", folio: r, viaje, quiero: "I have a question" }), // REQ-11178
     labels: { myBooking: "My booking", help: "Help", follow: "Follow us", footer: "Travel Puzzle México · travelpuzzle.com.mx", slogan: "We build your trip" },
+  },
+  // REQ-11539
+  pt: {
+    subject: { reminder48: (t: string, r: string) => `Travel Puzzle / Seu tour é daqui a 2 dias · ${t} · ${r}`, dayOf: (t: string, r: string) => `Travel Puzzle / Hoje é o seu tour · ${t} · ${r}` },
+    status: { reminder48: "Faltam 2 dias", dayOf: "É hoje" },
+    hero: { reminder48: "Seu tour é daqui a 2 dias", dayOf: "Hoje é o seu tour!" },
+    intro: (n: string) => `Olá ${n}, aqui está tudo o que você precisa para o dia do tour. Chegue 15 minutos antes.`,
+    tour: "Tour", option: "Opção", when: "Data", time: "Horário de saída", allDay: "Válido o dia todo", conf: "Confirmação do operador", ref: "Referência Travel Puzzle",
+    meeting: "Ponto de encontro", pickup: "Busca", duration: "Duração", operator: "Operado no destino por", phone: "Telefone do operador (24 h)", maps: "Ver no Google Maps",
+    bring: "O que levar", policyTitle: "Cancelamentos",
+    policyHours: (h: number) => `Você pode pedir o cancelamento até ${h} horas antes da saída; depois disso não é mais possível cancelar. ${reembolsoTotal("enPlazo", "pt")}`,
+    policyNone: "O prazo para cancelar depende do tour; escreva para nós e confirmamos.",
+    lost: "Não encontra seu guia?", lostSteps: (tel: string | null) => ["Confira o ponto de encontro e o horário neste e-mail.", ...(tel ? [`Ligue para o operador: ${tel}.`] : []), "Escreva para nós no WhatsApp com sua referência e ajudamos você."],
+    calendar: "Adicionar à minha agenda",
+    help: "Dúvidas antes do tour?", waSub: "Toque no botão e escreva para a Mila no WhatsApp; sua referência já vai incluída.", whatsapp: BOTON_MILA.pt, support: "Ajuda da Travel Puzzle",
+    waText: (r: string, viaje?: string | null) => mensajeMila({ lang: "pt", folio: r, viaje, quiero: "tenho uma dúvida" }),
+    labels: { myBooking: "Minha reserva", help: "Ajuda", follow: "Siga-nos", footer: "Travel Puzzle México · travelpuzzle.com.mx", slogan: "Montamos sua viagem" },
+  },
+  fr: {
+    subject: { reminder48: (t: string, r: string) => `Travel Puzzle / Votre visite a lieu dans 2 jours · ${t} · ${r}`, dayOf: (t: string, r: string) => `Travel Puzzle / Votre visite, c'est aujourd'hui · ${t} · ${r}` },
+    status: { reminder48: "Plus que 2 jours", dayOf: "C'est aujourd'hui" },
+    hero: { reminder48: "Votre visite a lieu dans 2 jours", dayOf: "Votre visite, c'est aujourd'hui !" },
+    intro: (n: string) => `Bonjour ${n}, voici tout ce qu'il vous faut pour le jour de la visite. Arrivez 15 minutes en avance.`,
+    tour: "Visite", option: "Option", when: "Date", time: "Heure de départ", allDay: "Valable toute la journée", conf: "Confirmation de l'opérateur", ref: "Référence Travel Puzzle",
+    meeting: "Point de rendez-vous", pickup: "Prise en charge", duration: "Durée", operator: "Opéré sur place par", phone: "Téléphone de l'opérateur (24 h)", maps: "Voir sur Google Maps",
+    bring: "À emporter", policyTitle: "Annulations",
+    policyHours: (h: number) => `Vous pouvez demander l'annulation jusqu'à ${h} heures avant le départ ; passé ce délai, elle n'est plus possible. ${reembolsoTotal("enPlazo", "fr")}`,
+    policyNone: "Le délai d'annulation dépend de la visite ; écrivez-nous et nous vous le confirmons.",
+    lost: "Vous ne trouvez pas votre guide ?", lostSteps: (tel: string | null) => ["Vérifiez le point de rendez-vous et l'heure dans cet e-mail.", ...(tel ? [`Appelez l'opérateur : ${tel}.`] : []), "Écrivez-nous sur WhatsApp avec votre référence et nous vous aidons."],
+    calendar: "Ajouter à mon agenda",
+    help: "Des questions avant la visite ?", waSub: "Touchez le bouton pour écrire à Mila sur WhatsApp ; votre référence est déjà incluse.", whatsapp: BOTON_MILA.fr, support: "Aide Travel Puzzle",
+    waText: (r: string, viaje?: string | null) => mensajeMila({ lang: "fr", folio: r, viaje, quiero: "j'ai une question" }),
+    labels: { myBooking: "Ma réservation", help: "Aide", follow: "Suivez-nous", footer: "Travel Puzzle México · travelpuzzle.com.mx", slogan: "Nous construisons votre voyage" },
+  },
+  de: {
+    subject: { reminder48: (t: string, r: string) => `Travel Puzzle / Ihre Tour ist in 2 Tagen · ${t} · ${r}`, dayOf: (t: string, r: string) => `Travel Puzzle / Heute ist Ihre Tour · ${t} · ${r}` },
+    status: { reminder48: "Noch 2 Tage", dayOf: "Heute" },
+    hero: { reminder48: "Ihre Tour ist in 2 Tagen", dayOf: "Heute ist Ihre Tour!" },
+    intro: (n: string) => `Hallo ${n}, hier ist alles, was Sie für den Tag der Tour brauchen. Kommen Sie bitte 15 Minuten früher.`,
+    tour: "Tour", option: "Option", when: "Datum", time: "Abfahrtszeit", allDay: "Den ganzen Tag gültig", conf: "Bestätigung des Veranstalters", ref: "Travel-Puzzle-Referenz",
+    meeting: "Treffpunkt", pickup: "Abholung", duration: "Dauer", operator: "Vor Ort durchgeführt von", phone: "Telefon des Veranstalters (24 h)", maps: "In Google Maps öffnen",
+    bring: "Mitzubringen", policyTitle: "Stornierungen",
+    policyHours: (h: number) => `Sie können die Stornierung bis ${h} Stunden vor Abfahrt beantragen; danach ist keine Stornierung mehr möglich. ${reembolsoTotal("enPlazo", "de")}`,
+    policyNone: "Die Stornofrist hängt von der Tour ab; schreiben Sie uns, und wir bestätigen sie Ihnen.",
+    lost: "Sie finden Ihren Guide nicht?", lostSteps: (tel: string | null) => ["Prüfen Sie Treffpunkt und Uhrzeit in dieser E-Mail.", ...(tel ? [`Rufen Sie den Veranstalter an: ${tel}.`] : []), "Schreiben Sie uns per WhatsApp mit Ihrer Referenz, und wir helfen Ihnen."],
+    calendar: "Zu meinem Kalender hinzufügen",
+    help: "Fragen vor der Tour?", waSub: "Tippen Sie auf die Schaltfläche, um Mila per WhatsApp zu schreiben; Ihre Referenz ist schon enthalten.", whatsapp: BOTON_MILA.de, support: "Hilfe von Travel Puzzle",
+    waText: (r: string, viaje?: string | null) => mensajeMila({ lang: "de", folio: r, viaje, quiero: "ich habe eine Frage" }),
+    labels: { myBooking: "Meine Buchung", help: "Hilfe", follow: "Folgen Sie uns", footer: "Travel Puzzle México · travelpuzzle.com.mx", slogan: "Wir planen Ihre Reise" },
+  },
+  it: {
+    subject: { reminder48: (t: string, r: string) => `Travel Puzzle / Il tuo tour è tra 2 giorni · ${t} · ${r}`, dayOf: (t: string, r: string) => `Travel Puzzle / Oggi è il giorno del tuo tour · ${t} · ${r}` },
+    status: { reminder48: "Mancano 2 giorni", dayOf: "È oggi" },
+    hero: { reminder48: "Il tuo tour è tra 2 giorni", dayOf: "Oggi è il giorno del tuo tour!" },
+    intro: (n: string) => `Ciao ${n}, ecco tutto ciò che ti serve per il giorno del tour. Arriva 15 minuti prima.`,
+    tour: "Tour", option: "Opzione", when: "Data", time: "Orario di partenza", allDay: "Valido tutto il giorno", conf: "Conferma dell'operatore", ref: "Riferimento Travel Puzzle",
+    meeting: "Punto d'incontro", pickup: "Prelievo", duration: "Durata", operator: "Operato in loco da", phone: "Telefono dell'operatore (24 h)", maps: "Apri in Google Maps",
+    bring: "Cosa portare", policyTitle: "Cancellazioni",
+    policyHours: (h: number) => `Puoi chiedere la cancellazione fino a ${h} ore prima della partenza; dopo non è più possibile cancellare. ${reembolsoTotal("enPlazo", "it")}`,
+    policyNone: "Il termine per cancellare dipende dal tour; scrivici e te lo confermiamo.",
+    lost: "Non trovi la tua guida?", lostSteps: (tel: string | null) => ["Controlla il punto d'incontro e l'orario in questa e-mail.", ...(tel ? [`Chiama l'operatore: ${tel}.`] : []), "Scrivici su WhatsApp con il tuo riferimento e ti aiutiamo."],
+    calendar: "Aggiungi al mio calendario",
+    help: "Domande prima del tour?", waSub: "Tocca il pulsante e scrivi a Mila su WhatsApp; il tuo riferimento è già incluso.", whatsapp: BOTON_MILA.it, support: "Aiuto di Travel Puzzle",
+    waText: (r: string, viaje?: string | null) => mensajeMila({ lang: "it", folio: r, viaje, quiero: "ho un dubbio" }),
+    labels: { myBooking: "La mia prenotazione", help: "Aiuto", follow: "Seguici", footer: "Travel Puzzle México · travelpuzzle.com.mx", slogan: "Costruiamo il tuo viaggio" },
   },
 } as const;
 

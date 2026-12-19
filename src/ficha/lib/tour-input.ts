@@ -30,7 +30,7 @@ import { htmlToText } from "./text";
 export interface TourTranslationRow { language: string; title: string | null; brief?: string | null; description?: string | null }
 
 /** La fila de `Tour` con sus relaciones, como la devuelve `getTourById` (tras `scrubTourRow`). Solo lo que se usa. */
-export interface TourRowWithRelations extends Omit<TangolRow, "whatToBring" | "physicalRequirements" | "difficulty" | "providerNotes" | "childAgeFrom" | "childAgeTo" | "excludes" | "cancellationPolicy" | "availabilityRules" | "guideLanguages" | "providerTitle"> {
+export interface TourRowWithRelations extends Omit<TangolRow, "whatToBring" | "physicalRequirements" | "difficulty" | "providerNotes" | "childAgeFrom" | "childAgeTo" | "infantAgeFrom" | "infantAgeTo" | "excludes" | "cancellationPolicy" | "availabilityRules" | "guideLanguages" | "providerTitle"> {
   categoryId: number | null;
   providerTitle?: string | null;
   guideLanguages?: unknown;
@@ -126,6 +126,8 @@ export function tourFichaInput(s: TourFichaSource, o: TourFichaOptions): TangolI
     providerNotes: (p.providerNotes as string | null | undefined) ?? null,
     childAgeFrom: num(p.childAgeFrom),
     childAgeTo: num(p.childAgeTo),
+    infantAgeFrom: num(p.infantAgeFrom), // REQ-10646
+    infantAgeTo: num(p.infantAgeTo),
     seasonMonths: parseSeasonMonths(p.seasonMonths), // REQ-11434 (0047; sin la columna, [] y la fila no sale)
   };
   const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;

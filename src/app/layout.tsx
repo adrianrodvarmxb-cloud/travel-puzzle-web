@@ -30,6 +30,8 @@ import { CookiesBanner } from "@/components/legal/CookiesBanner";
 import { Analitica } from "@/components/analitica/Analitica";
 import { isCookiesPolicyEnabled } from "@/legal/lib/cookies";
 import { SectionBoundary } from "@/components/common/SectionBoundary";
+import { marcaOrgFields } from "@/about/lib/marca"; // REQ-11611
+import { cartFlags } from "@/cart/lib/flags"; // REQ-11609
 
 // REQ-1560: fuentes auto-hospedadas (antes @import de Google Fonts que bloqueaba el render).
 // REQ-1616 (INC-012): los archivos viven en src/app/fonts (OFL, de Fontsource) para que el build
@@ -68,6 +70,28 @@ const poppins = localFont({
     { path: "./fonts/poppins/poppins-latin-700-normal.woff2", weight: "700", style: "normal" },
   ],
   display: "swap",
+  preload: false, // REQ-11603: la principal ahora es Urbanist; Poppins queda de respaldo
+});
+
+// REQ-11603: fuente de marca. Lufga (guía de Adri) es de pago; Urbanist (OFL) la sustituye hasta tener sus woff2 con licencia.
+// REQ-11604: eslogan de marca «Armamos tu viaje» en Caveat (OFL), un solo peso y sin precarga: no es el LCP.
+const caveat = localFont({
+  variable: "--font-caveat",
+  src: [{ path: "./fonts/caveat/caveat-latin-600-normal.woff2", weight: "600", style: "normal" }],
+  display: "swap",
+  preload: false,
+});
+
+const urbanist = localFont({
+  variable: "--font-urbanist",
+  src: [
+    { path: "./fonts/urbanist/urbanist-latin-200-normal.woff2", weight: "200", style: "normal" },
+    { path: "./fonts/urbanist/urbanist-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/urbanist/urbanist-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/urbanist/urbanist-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/urbanist/urbanist-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  display: "swap",
   preload: true,
 });
 
@@ -95,8 +119,8 @@ const jetbrainsMono = localFont({
 // Vista previa al compartir (WhatsApp, Facebook, LinkedIn, X) e íconos: ver src/seo/lib/meta.ts
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "https://travelpuzzle.com.mx"),
-  title: { default: SITE_META.title, template: TITLE_TEMPLATE /* REQ-11273: «Sección | Travel Puzzle» (LEGACY_TITLE_TEMPLATE = «·») */ },
-  description: SITE_META.description,
+  title: { default: SITE_META.searchTitle /* REQ-11581 */, template: TITLE_TEMPLATE /* REQ-11273: «Sección | Travel Puzzle» (LEGACY_TITLE_TEMPLATE = «·») */ },
+  description: SITE_META.searchDescription /* REQ-11581 */,
   applicationName: SITE_META.name,
   openGraph: {
     type: "website",
@@ -127,19 +151,19 @@ export default async function RootLayout({
   return (
     // REQ-664: <html lang> del idioma de la URL en las rutas en alcance; en lo demás (y sin la bandera), español como hoy.
     // REQ-1560: las variables de fuente van en <html> porque --tp-font-primary y @theme se resuelven en :root.
-    <html lang={htmlLang(route)} className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+    <html lang={htmlLang(route)} className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} ${urbanist.variable} ${caveat.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <body
         className="antialiased"
         suppressHydrationWarning
       >
         {/* REQ-11031: Organization con @id compartido en todas las páginas */}
         {/* REQ-11270: una sola vez por página, con founder, contactPoint y los nodos Person a los que apuntan los autores */}
-        <JsonLd data={siteEntityGraph(siteOrganizationLd(process.env.SITE_URL || "https://travelpuzzle.com.mx", contactFromEnv(env).socials, { whatsapp: contactFromEnv(env).whatsapp, email: env.EMAIL_REPLY_TO }), process.env.SITE_URL || "https://travelpuzzle.com.mx")} />
+        <JsonLd data={siteEntityGraph({ ...siteOrganizationLd(process.env.SITE_URL || "https://travelpuzzle.com.mx", contactFromEnv(env).socials, { whatsapp: contactFromEnv(env).whatsapp, email: env.EMAIL_REPLY_TO }), ...marcaOrgFields() /* REQ-11611 */ }, process.env.SITE_URL || "https://travelpuzzle.com.mx")} />
         {/* REQ-221: errores del navegador a los logs del Worker (client-error) */}
         <ClientErrorListener />
         <SessionProvider>
           <AppProviders language={route?.lang} locked={route?.locked ?? false} dictionary={route?.locked && route.lang !== "es" ? translations[route.lang] : undefined}>
-            <FeatureFlagsProvider flags={{ transfers: isTransfersVisible(process.env.TRANSFERS_ENABLED), ownTrips: visibilityFromEnv(process.env as Record<string, string | undefined>).own, primeraPieza: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED), dayTrips: isHomeCarouselsEnabled(process.env.CARRUSELES_HOME_ENABLED), pages, year: new Date().getFullYear(), guideLinks: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED) ? footerGuideLinksByLang() : undefined }}>
+            <FeatureFlagsProvider flags={{ transfers: isTransfersVisible(process.env.TRANSFERS_ENABLED), ownTrips: visibilityFromEnv(process.env as Record<string, string | undefined>).own, primeraPieza: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED), dayTrips: isHomeCarouselsEnabled(process.env.CARRUSELES_HOME_ENABLED), pages, year: new Date().getFullYear(), guideLinks: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED) ? footerGuideLinksByLang() : undefined, armaTuViaje: cartFlags(env).enabled /* REQ-11609 */ }}>
               {children}
             </FeatureFlagsProvider>
             {drive.enabled && <AffiliateDrive config={drive} />}

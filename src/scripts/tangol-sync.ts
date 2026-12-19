@@ -15,6 +15,9 @@
  * `wrangler.jsonc` (`TANGOL_ENABLED`) gobierna qué ve el público (gate C, REQ-1625); se enciende en su
  * propio PR (REQ-3506) con preview, humo y OK del PO.
  */
+import { codigosConDecisiones } from "../proveedores/lib/decision-tipo"; // REQ-11594
+import { claveAviso } from "../taxonomy/lib/tipo-nuevo"; // REQ-11594
+import { CODIGOS_TANGOL, categoriaIdDeTangol } from "../tangol/lib/taxonomia"; // REQ-11594
 import { metaColumnsPresent } from "../tangol/lib/meta-sql";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -30,7 +33,7 @@ import { avisarTipoNuevo, avisoTipoNuevoDeps } from "../taxonomy/aviso-tipo-nuev
 import { sendEmail } from "../notifications/resend";
 import { avisarPO, canalesAvisoPODesdeEntorno } from "../notifications/aviso-po";
 import { planCierreTangol, type TourPresenciaRow } from "../tangol/lib/cierre";
-import { TANGOL_DAILY_START_HOUR } from "../tangol/lib/sync-plan";
+import { TANGOL_DAILY_START_HOUR, TANGOL_ESTADO_PARCIAL } from "../tangol/lib/sync-plan";
 import { presenceStatements } from "../catalog/lib/sql";
 import { renderSqlFile } from "../lib/d1/sql-file";
 import { TANGOL_PROVIDER_ID } from "../tangol/lib/tour-rows";
@@ -137,9 +140,16 @@ function agencyTrips(): AgencyTripPlace[] {
   // REQ-10510: moneda de las tarifas; por omisión USD (DEFAULT_RATES_CURRENCY). Se cambia con la casilla «moneda» del workflow.
   const ratesCurrency = (process.env.TANGOL_RATES_CURRENCY ?? "").trim() || DEFAULT_RATES_CURRENCY;
   const api = createTangolApi({ config, fetch, onRaw });
+  // REQ-11594: lo que Adri eligió por WhatsApp para los tipos nuevos (tabla "TaxonomiaPar", export de solo lectura). Sin el
+  // export (migración 0051 sin aplicar) todo sigue como hoy.
+  const pares = existsSync(join(entrada, "taxonomia-pares.json")) ? readExportRows(json("taxonomia-pares.json")) as { clave: string; categoriaId: string | null; nueva: number }[] : [];
+  const codigosTangol = codigosConDecisiones(CODIGOS_TANGOL, pares.map((p) => ({ clave: p.clave, categoriaId: p.categoriaId == null ? null : Number(p.categoriaId) })));
+  if (pares.length) console.log(`Tipos decididos por el PO: ${pares.filter((p) => p.categoriaId != null).length} con categoría · ${pares.filter((p) => Number(p.nueva) === 1).length} piden categoría nueva`);
   const report = await runTangolSyncStep({
     api,
     repo,
+    categoryId: (tour) => categoriaIdDeTangol(tour, codigosTangol), // REQ-11594
+    tiposYaAvisados: pares.filter((p) => Number(p.nueva) === 1).map((p) => claveAviso("tangol", p.clave)), // REQ-11594
     now: new Date(),
     agencyTrips: agencyTrips(),
     ensayo: !escribir,
@@ -184,7 +194,7 @@ function agencyTrips(): AgencyTripPlace[] {
     if (!existsSync(archivoTours)) {
       console.log("::warning::Cierre: sin tangol-tours.json en el export; no se evalúa el tope ni se oculta nada.");
     } else {
-      const cierre = planCierreTangol({ tours: readExportRows<TourPresenciaRow>(json("tangol-tours.json")), runStartedAt: estadoPrevio?.runStartedAt ?? null });
+      const cierre = planCierreTangol({ tours: readExportRows<TourPresenciaRow>(json("tangol-tours.json")), runStartedAt: estadoPrevio?.runStartedAt ?? null, parcial: estadoPrevio?.status === TANGOL_ESTADO_PARCIAL }); // REQ-11514
       console.log(`Cierre (tope 80 %, G-D2): ${cierre.resumen}`);
       if (cierre.aviso) {
         console.log(`::warning::${cierre.aviso.asunto}`);
