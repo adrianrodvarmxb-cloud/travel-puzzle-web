@@ -75,7 +75,7 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
         <div className="min-w-0 lg:col-span-8">
           {SHOW_HERO_EYEBROW && <p className="font-data mb-4 text-[11px] uppercase tracking-[0.3em] text-[#EAF54F] md:text-xs">{c.heroEyebrow}</p>}
           {/* REQ-11604: dos pesos como el logotipo (ligera + seminegrita) y el eslogan de marca en Caveat. */}
-          <h1 className="font-display text-[42px] leading-[1.02] tracking-[-0.02em] text-white md:text-7xl">
+          <h1 className="font-display text-[42px] leading-[1.02] tracking-[-0.02em] text-white [text-shadow:0_2px_18px_rgba(10,19,48,0.85)] md:text-7xl">
             {titular.ligera && <span className="font-extralight">{titular.ligera}</span>}<span className="font-semibold">{titular.fuerte}</span>
           </h1>
           <p className="font-slogan mb-7 mt-2 text-3xl text-[#EAF54F] md:text-4xl">{c.heroSlogan}</p>

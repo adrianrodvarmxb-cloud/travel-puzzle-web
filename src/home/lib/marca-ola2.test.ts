@@ -23,6 +23,7 @@ describe("REQ-11604: marca + look tech, ola 2 (hero y eslogan)", () => {
     expect(hero).toMatch(/font-extralight[^"]*">\{titular\.ligera\}/);
     expect(hero).toMatch(/font-semibold[^"]*">\{titular\.fuerte\}/);
     expect(hero).toMatch(/font-slogan[^"]*"[^>]*>\{c\.heroSlogan\}/);
+    expect(hero).toMatch(/<h1 className="[^"]*\[text-shadow:[^"]*"/); // la parte ligera se lee sobre la foto
     expect(hero).not.toMatch(/\{c\.onScreen\(/);
     expect(hero).not.toMatch(/searchCta\} →/);
   });
