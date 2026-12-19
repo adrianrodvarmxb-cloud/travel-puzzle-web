@@ -88,3 +88,19 @@ describe("transportOrigin (REQ-10752)", () => {
     expect(transportOrigin(null, { lat: null, lng: null }, null)).toEqual({ point: null, provider: null });
   });
 });
+
+describe("REQ-11674: la franja de la ficha no ofrece el mismo servicio de otro proveedor", () => {
+  const bb = { ...card("bbt-par", "transporte", ["París"], ["FR"]), agencyId: "ag-bbt", hopOn: true };
+  const toot = { ...card("ext-pot", "transporte", ["París"], ["FR"]), agencyId: "ag-ext", hopOn: true };
+  const barco = { ...card("ext-sena", "transporte", ["París"], ["FR"]), agencyId: "ag-ext", hopOn: false };
+  const d: CrossSellDeps = { ...deps, tripCards: async () => [toot, barco, bb] };
+
+  it("REQ-11674: en la ficha hop-on hop-off de Big Bus no sale el Tootbus de Extime (sí lo que complementa)", async () => {
+    const r = await transportForPlace({ city: "París", country: "FR" }, "es", d, { equivalentOf: { proveedor: "ag-bbt", hopOn: true } });
+    expect(r.map((x) => x.id)).toEqual(["ext-sena", "bbt-par"]);
+  });
+  it("REQ-11674: en una ficha que no es hop-on hop-off, el bus sigue como complemento", async () => {
+    const r = await transportForPlace({ city: "París", country: "FR" }, "es", d, { equivalentOf: { proveedor: "freetour", hopOn: false } });
+    expect(r.map((x) => x.id)).toEqual(["ext-pot", "ext-sena", "bbt-par"]);
+  });
+});

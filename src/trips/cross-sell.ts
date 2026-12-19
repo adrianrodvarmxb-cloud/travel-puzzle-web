@@ -8,6 +8,7 @@ import { nearUnified } from "@/geo/lib/near";
 import { parseCoords, type LatLng } from "@/map/lib/coords";
 import { cityLatLng, type CityCoords } from "@/map/lib/city-pin";
 import { FILLER_POINTS, FILLER_KM, distanceKm } from "@/geo/lib/centroid";
+import { sinEquivalentes, type OrigenEquivalente } from "./lib/equivalentes";
 
 /** Lo que pinta la franja y la ventana (todo calculado en el servidor, REQ-008). */
 export interface CrossItem { id: string; path: string; title: string; image: string | null; price: string | null }
@@ -25,7 +26,8 @@ export interface CrossSellDeps {
 export interface TransportOrigin { point: LatLng | null; provider: string | null }
 
 /** REQ-10752: `unified` = `NEARBY_UNIFIED_ENABLED` (REQ-10751); apagada o sin opciones, la regla de hoy (`pickByPlace`). */
-export interface TransportOptions { unified?: boolean; origin?: TransportOrigin }
+/** REQ-11674: `equivalentOf` = proveedor y subtipo de la ficha; fuera el mismo servicio de otro proveedor. */
+export interface TransportOptions { unified?: boolean; origin?: TransportOrigin; equivalentOf?: OrigenEquivalente | null }
 
 const isFiller = (p: LatLng) => FILLER_POINTS.some((f) => distanceKm(f, p) < FILLER_KM);
 
@@ -51,9 +53,10 @@ export function pickTransport(cards: TripCard[], place: Place, opts: TransportOp
   return nearUnified(candidates, origin).items;
 }
 
-// REQ-005, REQ-006, REQ-10752
+// REQ-005, REQ-006, REQ-10752, REQ-11674
 export async function transportForPlace(place: Place, lang: string, d: CrossSellDeps, opts: TransportOptions = {}): Promise<CrossItem[]> {
-  const cards = (await d.tripCards(lang)).filter((t) => t.kind === "transporte");
+  // REQ-11674: antes de elegir, para que el lugar lo ocupe un complemento y no el mismo servicio de otro proveedor.
+  const cards = sinEquivalentes((await d.tripCards(lang)).filter((t) => t.kind === "transporte"), opts.equivalentOf);
   return pickTransport(cards, place, opts).map((t) => ({ id: t.id, path: t.path, title: t.title, image: t.image, price: t.price?.main ?? null }));
 }
 
