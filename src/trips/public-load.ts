@@ -28,6 +28,7 @@ import { ownTripGroup } from "@/tours/lib/extra-filters";
 import { isDayTripTrip } from "@/home/lib/experience-format";
 import { tripFormat } from "@/tours/lib/card-format";
 import { tripCardSourcesMemo } from "./card-sources-cache"; // REQ-11454
+import { esHopOn } from "./lib/equivalentes"; // REQ-11674
 
 export const isOwnToursEnabled = (v: string | undefined) => v === "true";
 /** Interruptores leídos del entorno (viajes propios y transporte por separado). */
@@ -73,6 +74,8 @@ export interface TripCard {
   provider?: string | null;
   /** REQ-3527: moneda del precio «Desde» (`priceFrom`), para el pin del mapa de /tours. */
   currency?: string;
+  /** REQ-11674: bus hop-on hop-off (título o resumen en español); lo usa la venta cruzada para no ofrecer el equivalente. */
+  hopOn?: boolean;
   /** REQ-3526: primer punto de encuentro con coordenadas válidas (mapa de /tours); null si el viaje no tiene. */
   mapPoint?: LatLng | null;
 }
@@ -108,6 +111,7 @@ export function toCard(t: StoredTrip & { translations?: unknown; createdAt?: Dat
     durationMinutes: t.durationDays ? t.durationDays * 1440 : null,
     agencyId: (t as { agencyId?: string | null }).agencyId ?? null, // REQ-148
     dayTrip, // REQ-453
+    hopOn: esHopOn([t.titleEs, t.summaryEs]), // REQ-11674
     mapPoint: firstPoint(t.meetingPoints), // REQ-3526
     currency: t.currency, // REQ-3527
     provider: (t as { agencyId?: string | null }).agencyId ? (t.agencyName?.trim() || null) : OWN_PROVIDER, // REQ-524

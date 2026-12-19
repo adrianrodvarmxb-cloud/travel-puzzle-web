@@ -53,6 +53,7 @@ import type { FichaLang } from '@/ficha/lib/model';
 import { leerPrefill } from '@/ficha/lib/prefill';
 import type { TripData } from '@/components/trips/TripDetailView';
 import { transportForPlace } from '@/trips/cross-sell';
+import { esHopOn } from '@/trips/lib/equivalentes'; // REQ-11674
 import { crossSellDeps } from '@/trips/cross-sell-deps';
 import { nearbyUnifiedEnabled } from '@/geo/lib/near';
 import { transferCard, transferCardEnabled } from '@/trips/lib/transfer-card';
@@ -87,7 +88,8 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
     // REQ-005/006, REQ-10752: la franja de transporte de hoy (misma regla que la ficha de tours); si falla, el bloque no sale.
     const place = { city: trip.cities[0] ?? null, country: trip.countries[0] ?? null };
     const point = trip.meetingPoints.find((p) => typeof p.lat === 'number' && typeof p.lng === 'number');
-    const transport = await transportForPlace(place, lang, crossSellDeps(), { unified: nearbyUnifiedEnabled(env), origin: { point: point ? { lat: point.lat as number, lng: point.lng as number } : null, provider: null } })
+    const transport = await transportForPlace(place, lang, crossSellDeps(), { unified: nearbyUnifiedEnabled(env), origin: { point: point ? { lat: point.lat as number, lng: point.lng as number } : null, provider: null },
+        equivalentOf: { proveedor: (trip as { agencyId?: string | null }).agencyId ?? null, hopOn: esHopOn([trip.titleEs, trip.summaryEs]) } }) // REQ-11674
         .then((items) => items.filter((i) => i.id !== trip.id))
         .catch((e) => { console.error('[viajes] venta cruzada:', (e as Error).message); return []; });
     // REQ-10753: tarjeta de Kiwitaxi (nunca en FREETOUR; aquí el viaje es propio o de agencia).
