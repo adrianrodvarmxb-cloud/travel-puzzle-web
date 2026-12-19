@@ -2822,7 +2822,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11552 | Welcome Pickups en /traslados | NUEVO (PO, 18-12-2026) | `src/companions/registry.json`, `src/destinations/lib/transport-copy.ts`, `public/traslados/puerto-*` | `src/cart/adapters/travelpayouts.test.ts`, `src/companions/lib/registry.test.ts` (verde 19-12) | EN CURSO |
 | REQ-11553 | Compensair y AirHelp solo cuando el viaje lleva vuelo | NUEVO (PO, 18-12-2026) | por definir (`src/cart/adapters/travelpayouts.ts`) | por escribir | PENDIENTE |
 | REQ-11554 | Radical Storage para guardar maletas el día de llegada o salida | NUEVO (PO, 18-12-2026) | por definir (`src/cart/adapters/travelpayouts.ts`) | por escribir | PENDIENTE |
-| REQ-11555 | eSIM alterna a Airalo (Saily o Yesim) | NUEVO (PO, 18-12-2026) | por definir (`src/cart/adapters/travelpayouts.ts`) | por escribir | PENDIENTE |
+| REQ-11555 | eSIM alterna a Airalo (Yesim en Cuba) + slugs MK/MO de Airalo | NUEVO (PO, 18-12-2026) | `src/cart/adapters/travelpayouts.ts`, `airalo.ts`, `index.ts`, `src/companions/registry.json`, `lib/registry.ts` | `travelpayouts.test.ts`, `airalo.test.ts` (REQ-11555) | EN CURSO |
 | REQ-11568 | Holafly como eSIM alterna (programa B2B por Impact) | NUEVO (PO, 18-12-2026) | por definir | por escribir | PENDIENTE |
 | REQ-11569 | Assist Card como liga de afiliado del seguro de viaje | NUEVO (PO, 18-12-2026) | por definir | por escribir | PENDIENTE |
 | REQ-11570 | Terrawind como seguro de viaje (mejor precio) | NUEVO (PO, 18-12-2026) | por definir | por escribir | PENDIENTE |
@@ -2877,6 +2877,19 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11662 | Banderas consolidadas en `FLAGS` (lector único, la variable vieja manda) | NUEVO | `src/site/lib/banderas.ts`, `worker.ts` | `src/site/lib/banderas.test.ts` | CUMPLIDO (PR 1 #1500 y PR 2) |
 | REQ-11663 | Consolidar las banderas actuales sin cambiar valores | NUEVO | `src/site/lib/banderas.ts` | `src/site/lib/banderas.test.ts` | CUMPLIDO (PR 2: wrangler 104 → 24 variables, FLAGS) |
 
+## TRASPASO 19 dic — Complementos Travelpayouts
+
+Frente «Encender los mejores complementos de Arma tu viaje». Lo retoma otra sesión de Claude Code.
+
+- **Publicado:** Tiqets en la tarjeta de entradas (PR #1502, REQ-11550). Welcome Pickups en Transporte de /traslados (PR #1510, REQ-11552). Falta verificar los dos en producción y pasarlos a CUMPLIDO en un PR solo de docs.
+- **Abierto:** PR #1527, Yesim en Cuba y slugs de Airalo para MK y MO (REQ-11555). Espera el humo y el OK visual de Adri.
+- **Listos sin PR** (parches en `/mnt/project-files/arma-tu-viaje-complementos/parches/`, aplicar con `git am` sobre main después de #1527, un PR cada uno):
+  - `0001`: Radical Storage, REQ-11554. Tarjeta con foto en /traslados, grupo «Guarda equipaje». No entra al carrusel porque el tope firmado de REQ-108/184 nunca le dejaría lugar; meterla ahí es decisión del PO.
+  - `0002`: AirHelp, REQ-11553. Liga en «Antes de ir» de los 37 viajes publicados con adicional `internal-flight`. Ninguno tiene `flightsIncluded`. Compensair queda sin usar.
+- **Pendiente:** Klook (REQ-11551). El sitio rechaza consultas automáticas (403) y su cobertura por ciudad está por revisar: en Mendoza no tiene actividades. Solo entraría donde no hay Tiqets ni Go City.
+- **Pendiente:** capturas 390/1366 o video corto del journey completo (ficha → agregar → carrito con complementos → pago → postcompra), pedido por Adri el 19 dic a las 00:40 UTC. Para previsualizar sirve `/arma-tu-viaje?viaje=cmw1idsek0000psp7jr3wx6oe&fecha=2027-01-15&adultos=2&ninos=0`.
+- **Ligas** (marker 800669, trs 595791; `PROGRAMS` en `src/cart/adapters/travelpayouts.ts`): Tiqets p=2074 c=89 · Klook p=4110 c=137 · Welcome Pickups p=8919 c=627 · Yesim p=5998 c=224 · Radical Storage p=5867 c=209 · Compensair p=4129 c=86 · AirHelp p=9139 c=120 · Go City p=1942 c=62 · GetTransfer p=4439 c=147. El detalle está en `docs/taxonomia/cola-travelpayouts-2026-12-18.md`.
+- **Reglas:** un PR por pieza con humo verde y OK visual de Adri (tarjeta «Sí, publícalo»). Correr `npx tsc --noEmit` con un `data/countries.json` temporal que no se commitea. No subir netos ni comisiones.
 ## TRASPASO 19 dic — Reservas sin API (frente #1497, REQ-11657)
 Lo dejó el hilo «Construir el agente Reservas sin API» (19-12-2026 05:30 UTC) para seguirlo en otra sesión. Rama de trabajo: `claude/project-thread-uf09s9`. Si su PR ya se fusionó, se rearranca desde `origin/main`.
 

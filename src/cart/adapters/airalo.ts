@@ -10,7 +10,7 @@ import type { ProviderAdapter } from "../lib/adapter";
 export const AIRALO = { marker: "800669", trs: "595791", programId: "8310", campaignId: "541", locale: "es-419" } as const;
 
 /** Airalo usa nombres propios que no coinciden con el inglés de Intl (verificado con curl, 18-12-2026). */
-const SLUG_OVERRIDES: Record<string, string> = { CZ: "czech-republic", TR: "turkey", HK: "hong-kong" };
+const SLUG_OVERRIDES: Record<string, string> = { CZ: "czech-republic", TR: "turkey", HK: "hong-kong", MK: "macedonia", MO: "macao" }; // MK y MO: 19-12-2026, REQ-11555
 /** Sin eSIM de Airalo (404 en su sitio, 18-12-2026): la tarjeta no sale. */
 const NOT_SOLD = new Set(["CU"]);
 const names = new Intl.DisplayNames(["en"], { type: "region" });
