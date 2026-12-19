@@ -2941,6 +2941,7 @@ Frente «Encender los mejores complementos de Arma tu viaje». Lo retoma otra se
   - **eSIM alternas:** Holafly (REQ-11568) espera la liga de Impact; Simigo va después (decisión de Adri, 19 dic).
   - **Renta de autos:** queda fuera por alcance cerrado (Adri, 18 dic 19:09 UTC). No se abre sin una orden suya.
   - Prompt para la sesión: `/mnt/project-files/control/traspaso-duet/prompt-duet-complementos-y-ux-2026-12-19.md`.
+  - Los parches 0001 y 0002 ya están aplicados sobre main en la rama `claude/complementos-parches-1797705704` (git am limpio). No hace falta subirlos: basta con abrir el PR desde esa rama.
 ## TRASPASO 19 dic — Reservas sin API (frente #1497, REQ-11657)
 Lo dejó el hilo «Construir el agente Reservas sin API» (19-12-2026 05:30 UTC) para seguirlo en otra sesión. Rama de trabajo: `claude/project-thread-uf09s9`. Si su PR ya se fusionó, se rearranca desde `origin/main`.
 
