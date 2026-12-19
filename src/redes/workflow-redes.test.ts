@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { wranglerVars } from "@/site/lib/pages";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 const wf = readFileSync(".github/workflows/redes-diario.yml", "utf8");
 const blog = readFileSync(".github/workflows/blog-diario.yml", "utf8");
 
@@ -17,7 +18,7 @@ describe("workflow redes-diario.yml", () => {
   });
 
   it("REQ-1076/REQ-1086/REQ-11231: las tres redes encendidas, LinkedIn solo en la página; tokens solo como secretos (nunca en el repo)", () => {
-    const v = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
+    const v = wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8")));
     // REQ-11231: LinkedIn encendida con OK del PO (tarjeta, 11-12-2026), destino la página de Travel Puzzle.
     expect(v.SOCIAL_LINKEDIN_ENABLED).toBe("pagina");
     expect(v.SOCIAL_LINKEDIN_DESTINO).toBeUndefined(); // tope de 128 variables del Worker

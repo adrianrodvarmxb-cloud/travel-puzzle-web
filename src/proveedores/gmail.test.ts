@@ -10,6 +10,7 @@ import { createGmailLecturaRepo, type Db, type ProveedorFila, type ProveedoresRe
 import { b64url, hilo, mensaje, PROVEEDOR_CORREO } from "./lib/gmail-fixtures";
 import { priorizarPlan, rotarPlan, type GmailHiloApi } from "./lib/gmail";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 const HOY = "2026-12-11T18:00:00.000Z";
 const T = Date.parse("2026-12-10T15:00:00.000Z");
 const CRED = { client_id: "id-de-prueba", client_secret: "secreto-de-prueba", refresh_token: "refresh-de-prueba" };
@@ -228,7 +229,7 @@ describe("REQ-11299 la lectura de Gmail corre en GitHub Actions, no en el Worker
   const SECRETO = ["GMAIL", "TP", "OAUTH"].join("_"); // armado, para que este archivo no cuente como uso
 
   it("REQ-11299: la credencial de Gmail no aparece en wrangler.jsonc ni en el código del Worker (src/ fuera de src/scripts)", () => {
-    expect(readFileSync("wrangler.jsonc", "utf8")).not.toContain(SECRETO);
+    expect(expandirWrangler(readFileSync("wrangler.jsonc", "utf8"))).not.toContain(SECRETO);
     const archivos = codigoWorker();
     expect(archivos.length).toBeGreaterThan(100);
     expect(archivos.filter((a) => readFileSync(a, "utf8").includes(SECRETO))).toEqual([]);

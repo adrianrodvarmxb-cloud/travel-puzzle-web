@@ -3,7 +3,8 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 
-const wrangler = readFileSync("wrangler.jsonc", "utf8");
+import { expandirWrangler } from "@/site/lib/banderas";
+const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 
 describe("REQ-11130: cobros del carrito encendidos en real", () => {
   it("REQ-11130: CART_PAYMENTS_ENABLED vale \"true\" y la retención (REQ-11129) sigue encendida", () => {

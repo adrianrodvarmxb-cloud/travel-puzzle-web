@@ -18,7 +18,8 @@ import { startRequestHold, type HoldDeps } from "@/payments/hold";
 import { buildCheckoutParams } from "@/payments/lib/checkout";
 import { documentFor, planImportArchive } from "@/ingest/lib/import-archive";
 
-const wrangler = readFileSync("wrangler.jsonc", "utf8");
+import { expandirWrangler } from "@/site/lib/banderas";
+const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 
 // REQ-3422
 describe("REQ-3422: migración 0029_octo_booking.sql (OctoBooking y OctoCatalogPlan, solo agrega)", () => {

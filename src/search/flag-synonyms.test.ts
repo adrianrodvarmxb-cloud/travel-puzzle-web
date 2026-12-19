@@ -2,8 +2,9 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { taxonomySynonymsEnabled } from "./lib/taxonomy-terms";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 describe("REQ-1629: sinónimos del diccionario encendidos en producción (REQ-430, REQ-1357)", () => {
-  const wrangler = readFileSync("wrangler.jsonc", "utf8");
+  const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
   it("REQ-1629: wrangler.jsonc enciende SEARCH_TAXONOMY_SYNONYMS_ENABLED", () => {
     expect(wrangler).toMatch(/"SEARCH_TAXONOMY_SYNONYMS_ENABLED": "true"/);
   });

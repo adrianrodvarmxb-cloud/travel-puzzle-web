@@ -3,7 +3,8 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 
-const wrangler = readFileSync("wrangler.jsonc", "utf8");
+import { expandirWrangler } from "@/site/lib/banderas";
+const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 
 describe("REQ-11229: prueba de cobro apagada en producción", () => {
   it("REQ-11229: PRUEBA_COBRO_ON vale \"false\" en wrangler.jsonc (la ruta interna responde 404)", () => {

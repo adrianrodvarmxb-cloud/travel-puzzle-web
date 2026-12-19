@@ -3,9 +3,10 @@ import { readFileSync } from "node:fs";
 import { wranglerVars } from "@/site/lib/pages";
 import { geoAttributionFor, GEO_SOURCES_IN_PRODUCTION } from "./attribution";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 // REQ-355
 describe("REQ-355: atribución «GeoNames CC BY 4.0» en /terminos", () => {
-  const vars = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
+  const vars = wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8")));
 
   it("REQ-355: con GEO_ATTRIBUTION_ENABLED de wrangler.jsonc, /terminos muestra la línea de GeoNames y el pie no", () => {
     expect(vars.GEO_ATTRIBUTION_ENABLED).toBe("true");

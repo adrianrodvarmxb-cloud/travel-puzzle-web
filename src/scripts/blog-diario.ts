@@ -11,6 +11,7 @@ import { postPath } from "../blog/lib/registry";
 import { wranglerVars } from "../site/lib/pages";
 import type { PostInput } from "../blog/lib/schema";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 const DIARIO = "src/blog/content/diario.json";
 const args = process.argv.slice(2);
 const flag = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
@@ -19,7 +20,7 @@ const [cmd, file] = args;
 (async () => {
   if (cmd !== "validar" || !file) { console.error("Uso: npx tsx src/scripts/blog-diario.ts validar <entrada.json> [--agregar] [--hoy AAAA-MM-DD] [--salida archivo]"); process.exit(2); }
   const site = (process.env.SITE_URL || "https://travelpuzzle.com.mx").replace(/\/+$/, "");
-  const vars = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
+  const vars = wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8")));
   const out = (o: object) => { const s = JSON.stringify(o, null, 2); console.log(s); const f = flag("--salida"); if (f) writeFileSync(f, s); };
   let input: PostInput;
   try { input = JSON.parse(readFileSync(file, "utf8")); } catch (e) { out({ ok: false, problems: [`la entrada no es JSON válido: ${(e as Error).message}`] }); process.exit(1); }

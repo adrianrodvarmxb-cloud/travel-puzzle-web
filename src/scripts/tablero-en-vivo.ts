@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { armarTablero, contarEstados, leerBanderas, type Corrida, type PR, type Push } from "../ops/lib/tablero-en-vivo";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 const repo = process.env.GITHUB_REPOSITORY ?? "adrianrodvarmxb-cloud/travel-puzzle-web";
 const token = process.env.GITHUB_TOKEN;
 const seco = process.argv.includes("--seco");
@@ -46,7 +47,7 @@ async function main() {
 
   const md = armarTablero({
     ahora,
-    banderas: leerBanderas(readFileSync("wrangler.jsonc", "utf8")),
+    banderas: leerBanderas(expandirWrangler(readFileSync("wrangler.jsonc", "utf8"))),
     estados: contarEstados(readFileSync("docs/requisitos.md", "utf8")),
     abiertos: abiertos.map((p) => ({ ...p, title: p.title })),
     fusionados24h,

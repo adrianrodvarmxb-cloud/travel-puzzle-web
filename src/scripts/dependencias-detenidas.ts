@@ -6,6 +6,7 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { celdas } from "../ops/lib/requisitos-evidencia";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 type Fila = { id: string; tipo: string; estado: string; detalle: string; texto: string; bloqueadoPor: string[] };
 const CERRADO = /^(CUMPLIDO|CERRADO|REEMPLAZADO|DECIDIDO|CANCELADO|DESCARTADO)\b(?![^|]*\b(PENDIENTE|falta|faltan)\b)/i;
 
@@ -61,7 +62,7 @@ if (process.argv[1]?.endsWith("dependencias-detenidas.ts")) {
   const abiertoDe = (f: Fila) => f.bloqueadoPor.filter((id) => id !== f.id && !cerradas.has(id));
   for (const f of abiertas) { const m = motivo(f.estado, f.tipo, abiertoDe(f)); grupos.set(m, [...(grupos.get(m) ?? []), f]); }
 
-  const wr = readFileSync("wrangler.jsonc", "utf8");
+  const wr = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
   const banderas = [...wr.matchAll(/"([A-Z0-9_]+)":\s*"(false|)"/g)].map((m) => ({ nombre: m[1], valor: m[2] === "" ? "vacía" : "apagada", donde: "wrangler.jsonc" }));
   for (const f of readdirSync(".github/workflows")) {
     const y = readFileSync(join(".github/workflows", f), "utf8");

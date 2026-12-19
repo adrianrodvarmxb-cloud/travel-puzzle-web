@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { footerPageLinks, sitePagesFromEnv, flaggedSmokePages, wranglerVars, PAGE_FLAGS } from "./pages";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 describe("páginas institucionales tras bandera", () => {
   it("REQ-240: solo \"true\" exacto enciende una página; ausente, vacío o \"TRUE\" la dejan apagada", () => {
     expect(sitePagesFromEnv({}).nosotros).toBe(false);
@@ -13,7 +14,7 @@ describe("páginas institucionales tras bandera", () => {
   // REQ-982: BLOG_ENABLED se enciende por el gate «Publica solo cada día»; las demás páginas siguen en "false".
   // REQ-3382: Asesores se enciende el 12 nov 2026 (PO: «el buzon info ya funciona», REQ-1320).
   it("REQ-240 + REQ-982 + REQ-1401 + REQ-3382: wrangler.jsonc enciende Nosotros, Contacto, Blog y Asesores; las demás páginas siguen apagadas", () => {
-    const vars = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
+    const vars = wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8")));
     const on = new Set(["NOSOTROS_ENABLED", "CONTACTO_ENABLED", "BLOG_ENABLED", "EXPERTOS_ENABLED"]);
     for (const flag of Object.values(PAGE_FLAGS)) expect(vars[flag], flag).toBe(on.has(flag) ? "true" : "false");
   });

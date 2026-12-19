@@ -6,7 +6,8 @@ import { providerGuaranteesOn } from "./lib/flags";
 import { guaranteesFor } from "./lib/guarantees";
 import { TRIP_PROVIDER } from "./adapters/trip";
 
-const wrangler = readFileSync("wrangler.jsonc", "utf8");
+import { expandirWrangler } from "@/site/lib/banderas";
+const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 const valor = wrangler.match(/"FICHA_PROVIDER_GUARANTEES_ENABLED":\s*"([^"]*)"/)?.[1];
 
 function viaje(providerId: string | null) {
