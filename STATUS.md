@@ -2663,3 +2663,18 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11662 | Banderas consolidadas en `FLAGS` (lector único, la variable vieja manda) | NUEVO | `src/site/lib/banderas.ts`, `worker.ts` | `src/site/lib/banderas.test.ts` | CUMPLIDO (PR 1 #1500 y PR 2) |
 | REQ-11663 | Consolidar las banderas actuales sin cambiar valores | NUEVO | `src/site/lib/banderas.ts` | `src/site/lib/banderas.test.ts` | CUMPLIDO (PR 2: wrangler 104 → 24 variables, FLAGS) |
 | REQ-11677 | «Entrar con Google» solo con Google configurado (INC-041) | NUEVO | `src/accounts/lib/google-signin.ts`, `src/lib/auth.ts`, `src/components/account/useGoogleSignIn.ts`, `LoginToBook.tsx`, `AccountSignIn.tsx`, `AdminSignIn.tsx` | `src/accounts/lib/google-signin.test.ts`, `src/components/account/LoginToBook.test.ts` | EN CURSO |
+
+## TRASPASO 19 dic — Grabación del sitio 18 dic
+
+Fuente: `/mnt/project-files/Grabación 2026-12-18 232007.mp4` (Adri, 18-12 23:17–23:20 CDMX, incógnito, escritorio 1920). Cuadros: `/mnt/project-files/auditorias/grabacion-2026-12-18/`. Frente #1526. Rama `claude/project-thread-c9y666`.
+
+Recorrido: inicio (mapa) → Budapest «La historia comunista…» (`/events/548430272`) → «Aparta tu lugar» → Pekín (`/destinos/cn/pekin`) → «Ciudad Prohibida y Gran Muralla» → «Aparta tu lugar» → **Entrar con Google**.
+
+Hallazgos:
+1. **P0 (INC-041, REQ-11677):** «Entrar con Google» en «Aparta tu lugar» lleva a Google «Acceso bloqueado: Error 401: invalid_client», URL con `client_id=undefined`. Causa: el Worker de producción no tiene `GOOGLE_CLIENT_ID` ni `GOOGLE_CLIENT_SECRET` (corrida 50440745603, «Secretos en la versión»). Pasa también en «Mi cuenta» y `/admin/entrar`.
+   - Arreglo YA programado en la rama (commit d7923949): Google se registra y su botón se pinta solo con los dos secretos; el enlace al correo queda como botón principal. Suite completa verde (1221 archivos, 8246 pruebas); `tsc` solo con el error conocido de `data/countries.json`. Falta: abrir PR, humo 390/1366 en CI, OK visual de Adri y marcar CUMPLIDO.
+   - TAREA-PO para encender Google: cliente OAuth «Aplicación web» en Google Cloud, redirección `https://travelpuzzle.com.mx/api/auth/callback/google`, y `wrangler secret put GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+2. Menor, sin arreglo: en Pekín una tarjeta («China: Beijing-Xi'an-Shanghai 8 días») se ve sin imagen unos segundos mientras carga; en el cuadro siguiente ya tiene foto. Revisar con `ux-ui-audit` si se repite.
+3. Sin fallas visibles de la ola 1+2 de marca (PR #1498) en lo grabado: no se avisa al hilo «Revisar diseño de todo el sitio».
+
+Plugin UX/UI sugerido para seguir: `ux-ui-audit` sobre `/events/<id>/book` a 390 y 1366 tras publicar (contraste del botón principal y estado sin Google).
