@@ -54,7 +54,7 @@ Actualizado: 16 dic 2026, 21:50 UTC (15:50 CDMX): hilo «Arreglar el sync diario
 | REQ-11664 | Cobro automático solo con la ficha del convenio firmado lista; Fantástica China con plazo de 24 h (gate A) | NUEVO | `src/reservas-proveedor/repo.ts`, `src/reservas-proveedor/lib/config-inicial.ts` | `src/reservas-proveedor/cobro-auto.test.ts` | CUMPLIDO (PR #1499 fusionado 8794911 con humo verde; D1 fantastica-china plazoHoras=24 el 19-12-2026 03:16 UTC, respaldo en agente-reservas/respaldos/) |
 | REQ-11665 | Recordatorio al PO del pago al operador antes del viaje (nunca paga) | NUEVO | `src/reservas-proveedor/lib/antes-del-viaje.ts`, `src/reservas-proveedor/recordatorios-viaje.ts`, `src/reservas-proveedor/lib/config-inicial.ts` | `src/reservas-proveedor/lib/antes-del-viaje.test.ts`, `src/reservas-proveedor/lote-d.test.ts` | CUMPLIDO (PR #1518 fusionado, publicado en ca95fc4, corrida 50440745603 de «Publicar en Cloudflare» en verde) |
 | REQ-11666 | Pedir al operador el guía en destino antes del viaje (borrador con «sí B-…») | NUEVO | `src/reservas-proveedor/lib/antes-del-viaje.ts`, `src/reservas-proveedor/recordatorios-viaje.ts`, `src/reservas-proveedor/deps.ts` | `src/reservas-proveedor/lib/antes-del-viaje.test.ts`, `src/reservas-proveedor/lote-d.test.ts` | CUMPLIDO (PR #1518 fusionado, publicado en ca95fc4, corrida 50440745603 de «Publicar en Cloudflare» en verde) |
-| REQ-11667 | Datos del viajero para el operador desde Mis reservas, reenviados por el hilo sin guardarlos | NUEVO | `src/reservas-proveedor/lib/datos-operador.ts`, `src/reservas-proveedor/datos-operador.ts`, `src/app/mi-cuenta/reservas/[ref]/datos/page.tsx`, `src/app/api/mi-cuenta/reservas/[ref]/datos/route.ts`, `src/accounts/lib/bookings.ts`, `src/accounts/deps.ts`, `src/components/account/BookingList.tsx` | `src/reservas-proveedor/lib/datos-operador.test.ts`, `src/reservas-proveedor/datos-operador.test.ts`, `src/accounts/lib/bookings.test.ts` | EN CURSO |
+| REQ-11667 | Datos del viajero para el operador desde Mis reservas, reenviados por el hilo sin guardarlos | NUEVO | `src/reservas-proveedor/lib/datos-operador.ts`, `src/reservas-proveedor/datos-operador.ts`, `src/app/mi-cuenta/reservas/[ref]/datos/page.tsx`, `src/app/api/mi-cuenta/reservas/[ref]/datos/route.ts`, `src/accounts/lib/bookings.ts`, `src/accounts/deps.ts`, `src/components/account/BookingList.tsx` | `src/reservas-proveedor/lib/datos-operador.test.ts`, `src/reservas-proveedor/datos-operador.test.ts`, `src/accounts/lib/bookings.test.ts` | CUMPLIDO (PR #1520 fusionado, publicado en d4a943f, corrida 50445406057 de «Publicar en Cloudflare» con humo de producción verde) |
 | REQ-11676 | Excepción escrita del PO para el cobro automático de Fantástica China | NUEVO | `src/proveedores/lib/publicacion.ts` | `src/proveedores/lib/publicacion.test.ts` | EN CURSO |
 | REQ-11655 | El lector de Gmail distingue boletín de respuesta real también por el cuerpo, para todos los proveedores | NUEVO (PO, 18-12-2026) | src/proveedores/lib/boletin.ts | src/proveedores/lib/boletin.test.ts | CUMPLIDO en rama (prueba verde en la sesión) |
 | REQ-11656 | Lo histórico mal marcado como respuesta pasa a boletín (asunto sin Re: + señales de cuerpo) | NUEVO (PO, 18-12-2026) | src/proveedores/lib/boletin.ts | src/proveedores/lib/boletin.test.ts | CUMPLIDO en rama (prueba verde en la sesión) |
@@ -2663,3 +2663,28 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11608 | Blog en Google: título con la búsqueda primero, corto y con año, exigido a toda publicación nueva | NUEVO | `src/seo/lib/titulo-busqueda.ts`, `src/blog/lib/diario.ts`, `src/blog/lib/seo.ts`, `src/blog/lib/i18n.ts`, `src/blog/lib/schema.ts` | `src/seo/lib/titulo-busqueda.test.ts`, `src/blog/lib/titulo-busqueda-blog.test.ts` | CUMPLIDO (PR #1458 fusionado (9648528) con OK de Adri; verificado en producción 18-12-2026 22:05 UTC: /blog/argentina/cuando-viajar-a-argentina da «Mejor época para viajar a Argentina 2026: Iguazú y glaciar \| Travel Puzzle») |
 | REQ-11662 | Banderas consolidadas en `FLAGS` (lector único, la variable vieja manda) | NUEVO | `src/site/lib/banderas.ts`, `worker.ts` | `src/site/lib/banderas.test.ts` | CUMPLIDO (PR 1 #1500 y PR 2) |
 | REQ-11663 | Consolidar las banderas actuales sin cambiar valores | NUEVO | `src/site/lib/banderas.ts` | `src/site/lib/banderas.test.ts` | CUMPLIDO (PR 2: wrangler 104 → 24 variables, FLAGS) |
+
+## TRASPASO 19 dic — Reservas sin API (frente #1497, REQ-11657)
+Lo dejó el hilo «Construir el agente Reservas sin API» (19-12-2026 05:30 UTC) para seguirlo en otra sesión. Rama de trabajo: `claude/project-thread-uf09s9`. Si su PR ya se fusionó, se rearranca desde `origin/main`.
+
+**Hecho y publicado**
+- #1485 (spec) y #1499 (REQ-11664: `repo.cobroAuto` exige `listoParaCobroAuto`; Fantástica China con `plazoHoras=24` en código y en D1).
+- #1518 (REQ-11665: aviso al PO del pago al operador 45 días antes; REQ-11666: pedir el guía 10 días antes con un borrador «sí B-…»). Están CUMPLIDO por la corrida 50440745603 de ca95fc4.
+- #1520 (REQ-11667: formulario «Completar datos para el operador» en Mi cuenta › Mis reservas; sale una sola vez por el hilo del operador y en la base solo queda `datosEnviadosAt`). Adri lo eligió en tarjeta el 19-12 04:30 UTC. Está publicado en d4a943f. CUMPLIDO: la corrida 50445406057 salió con humo de producción verde.
+- D1: `fantastica-china.cobroAuto=1` (Adri «Encender ya», 19-12 04:29 UTC). El respaldo y su restauración están en `/mnt/project-files/agente-reservas/respaldos/d1-fc-cobroauto-*-2026-12-19T0430Z.*`.
+
+**En curso**
+- #1528 (REQ-11676, EN CURSO hasta que se publique; este traspaso va en el mismo PR): excepción escrita del PO para «cobrar» de Fantástica China en `src/proveedores/lib/publicacion.ts` (Adri «Excepción escrita tuya», 19-12 05:22 UTC). Sin esta excepción, `conCandado` apaga el cobro aunque D1 diga 1. Se marca CUMPLIDO cuando esté publicado. Al operador NO se le paga sin el OK de Consulta Legal (decisión 48) ni con el teléfono del Anexo 4 sin aclarar.
+
+**Qué sigue (olas 2-4 del spec `/mnt/project-files/agente-reservas/spec-agente-reservas.md`)**
+1. Ola 2, aviso al viajero de datos pendientes: Mila o un correo con el enlace a Mis reservas, detrás de las banderas que ya existen y están apagadas (p. ej. `RESERVA_SOLICITUD_AVISOS_ON` en zoefel-mila). No hay variables nuevas: el Worker está en su tope de 128.
+2. Ola 3, Destino Colombia: su ficha (plazo, tramos de cancelación, datos obligatorios, `antesDelViaje`) cuando se firme su convenio v3. Después, `cobroAuto` por tarjeta a Adri, una a la vez.
+3. Ola 4: Inca World, Jordan y Turismo Asiático con el mismo trato cuando tengan convenio firmado. Exotic sigue bloqueado: no hay correo de reservas.
+4. Gate D: pasar a liberar al instante solo con el OK de Adri.
+
+**Trampas conocidas**
+- `docs/requisitos.md` y `STATUS.md`: las filas propias van junto al folio padre (REQ-11657…11676), nunca al final. Al mezclar main se toma su versión y solo se reinsertan las filas propias (L-116; si no, falla REQ-227 por filas duplicadas).
+- Un `cobroAuto` encendido en D1 no cobra sin dos cosas: el alta «cobrar» en `publicacion.ts` (convenio, abogado, cuenta o una excepción escrita del PO) y la ficha completa (`listoParaCobroAuto`).
+- Los datos del viajero nunca pasan por la bandeja de borradores, que guardaría el texto: se envían directo con `pv.enviar`.
+- Typecheck: crear `data/countries.json` con `[]`. No se commitea.
+- Todo PR que no sea solo de docs/STATUS.md necesita humo 390/1366 en verde antes de fusionarse.
