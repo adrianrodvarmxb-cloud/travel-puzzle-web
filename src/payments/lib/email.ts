@@ -6,6 +6,7 @@ import { CONTRATO_PROFECO_PATH, credenciales } from "@/legal/lib/credenciales";
 import { bloqueAlternativas, sinCobro, type AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 import { filaOperador, lineaOperador } from "@/booking/lib/operado-en-destino"; // REQ-10794
 import { formatMoney, providerCurrencyText } from "@/trips/lib/money"; // REQ-11458
+import { reclamoVuelo } from "./reclamo-vuelo"; // REQ-11553
 
 export interface PayMailInput {
   ref: string; tripTitle: string; firstName: string; kind: PaymentKind; centavos: number; logoUrl: string;
@@ -26,6 +27,15 @@ export interface PayMailInput {
   whatsapp?: string | null;
   /** REQ-11475: idioma del cliente (TripRequest.language). Hoy solo lo usa el correo de la retención; sin él, español. */
   idioma?: string | null;
+  /** REQ-11553: el viaje trae vuelo interno; sale la liga de AirHelp después de la compra. */
+  vueloInterno?: boolean;
+}
+
+// REQ-11553: liga discreta de AirHelp en los correos del pago de un viaje con vuelo interno.
+function reclamoBlock(i: PayMailInput, lang: string): { html: string; text: string[] } {
+  if (!i.vueloInterno) return { html: "", text: [] };
+  const r = reclamoVuelo(lang);
+  return { html: `<p style="margin:14px 0 0;font-size:13px;line-height:1.5"><a data-reclamo href="${esc(r.url)}" target="_blank" rel="sponsored noopener noreferrer" style="color:${UI.N9};text-decoration:underline">${esc(r.label)}</a></p>`, text: ["", `${r.label}: ${r.url}`] };
 }
 
 // REQ-11331: las notas de impuestos de la ficha van también en la confirmación al cliente.
@@ -136,10 +146,10 @@ export function buildPaidCustomerEmail(i: PayMailInput) {
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">Pago recibido</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
-${s.html}${avisosBlock(i).html}${c ? c.html : ""}
+${s.html}${avisosBlock(i).html}${reclamoBlock(i, "es").html}${c ? c.html : ""}
 </td></tr>
 ${m.html}`;
-  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, ...(c ? ["", ...c.text] : []), ...(m.text ? ["", m.text] : [])].join("\n");
+  const text = [subject, "", lead, "", ...s.text, ...avisosBlock(i).text, ...reclamoBlock(i, "es").text, ...(c ? ["", ...c.text] : []), ...(m.text ? ["", m.text] : [])].join("\n");
   return { subject, html: shell(subject, lead, i.logoUrl, body), text };
 }
 
@@ -235,11 +245,11 @@ export function buildHeldCustomerEmail(i: PayMailInput) {
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">${esc(t.titulo)}</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
-${s.html}${avisos.html}
+${s.html}${avisos.html}${reclamoBlock(i, lang).html}
 <p style="font-size:12px;color:${B.muted};margin:12px 0 0">${esc(note)}</p>
 </td></tr>
 ${m.html}`;
-  const text = [subject, "", lead, "", ...s.text, ...avisos.text, "", note, ...(m.text ? ["", m.text] : [])].join("\n");
+  const text = [subject, "", lead, "", ...s.text, ...avisos.text, ...reclamoBlock(i, lang).text, "", note, ...(m.text ? ["", m.text] : [])].join("\n");
   const html = renderShell({ lang, subject, preheader: lead, logoUrl: i.logoUrl, labels: { ...LABELS, slogan: t.slogan }, body }); // REQ-11476: pie legal en los 6 idiomas
   return { subject, html, text };
 }
