@@ -100,6 +100,8 @@ export interface TangolSyncDeps {
   fallbackCurrency?: string | null;
   /** REQ-3502: por omisión, la categoría de su TypeCode|SubTypeCode en mapping/tangol.json (`categoriaIdDeTangol`). */
   categoryId?: (tour: TangolTour) => number;
+  /** REQ-11594: pares que el PO ya decidió como «Nueva categoría» (`tangol:TYPE|SUB`): no se vuelven a avisar. */
+  tiposYaAvisados?: readonly string[];
   rules?: TangolRulesDeps;
   /** REQ-11049: espera antes de reintentar una tarifa (inyectable para las pruebas). */
   esperar?: (ms: number) => Promise<void>;
@@ -156,7 +158,7 @@ export async function runTangolSyncStep(deps: TangolSyncDeps): Promise<TangolSyn
   const {
     api, repo, now, agencyTrips, ensayo = true, batch = DESTINATIONS_PER_STEP, reiniciar = false,
     languageCode = 0, currency = 0, ratesLanguage = "0", ratesCurrency = DEFAULT_RATES_CURRENCY,
-    fallbackCurrency = null, categoryId = categoriaIdDeTangol /* REQ-3502 */, rules, planCountries = planCountriesFromRepoData,
+    fallbackCurrency = null, categoryId = categoriaIdDeTangol /* REQ-3502 */, tiposYaAvisados = [] /* REQ-11594 */, rules, planCountries = planCountriesFromRepoData,
     esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
   } = deps;
   const sinTarifa: number[] = []; // REQ-11049
@@ -278,6 +280,7 @@ export async function runTangolSyncStep(deps: TangolSyncDeps): Promise<TangolSyn
       proveedor: TANGOL_PROVIDER_ID, clave: claveTangol(tour), externalId: String(tour.tourId), titulo: tour.name,
       sinMapear: categoryId(tour) === CATEGORIA_TANGOL_SIN_TIPO,
     })),
+    tiposYaAvisados, // REQ-11594
   );
 
   // 5. Plan y escritura.

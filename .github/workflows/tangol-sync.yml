@@ -126,6 +126,11 @@ jobs:
           # REQ-11433: qué columnas de la 0047 (temporada, popularidad, categoría original) ya existen; sin ellas no se escriben.
           npx wrangler d1 execute travel-puzzle --remote --json \
             --command 'SELECT "name" FROM pragma_table_info('"'"'Tour'"'"') WHERE "name" IN ('"'"'seasonMonths'"'"', '"'"'providerPopularity'"'"', '"'"'providerTypeDesc'"'"', '"'"'providerSubTypeDesc'"'"')' > tmp/tangol-export/tour-columns.json
+          # REQ-11594: categorías que Adri eligió por WhatsApp para los tipos nuevos (migración 0051). Sin la tabla, no hay
+          # archivo y el sync sigue como hoy.
+          npx wrangler d1 execute travel-puzzle --remote --json \
+            --command 'SELECT "clave", "categoriaId", "nueva" FROM "TaxonomiaPar" WHERE "proveedor" = '"'"'tangol'"'"'' > tmp/tangol-export/taxonomia-pares.json \
+            || { echo "::notice::Sin tabla TaxonomiaPar (0051 sin aplicar): el sync usa solo el mapeo."; rm -f tmp/tangol-export/taxonomia-pares.json; }
 
       - name: Ensayo (cuenta y reporta; no escribe)
         if: ${{ !inputs.escribir }}
