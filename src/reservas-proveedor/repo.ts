@@ -4,6 +4,7 @@ import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 import type { EstadoSolicitud, Pedido } from "./lib/estado";
 import type { ViajeSolicitado } from "./lib/viaje";
 import { leerConfigReserva } from "./lib/config";
+import { listoParaCobroAuto } from "./lib/ficha-reserva";
 import { permite, type Capacidad } from "@/proveedores/lib/publicacion";
 
 export interface DbReservas {
@@ -111,7 +112,9 @@ export function createReservasRepo(db: DbReservas, { candado = permite }: Opcion
     /** REQ-11317, REQ-11318: ¿el proveedor tiene cobro automático? Solo con config válida (sin fuente o mala → no). */
     async cobroAuto(proveedorId: string): Promise<boolean> {
       const p = (await db.all<Record<string, unknown>>(`SELECT * FROM "Proveedor" WHERE "id"=? LIMIT 1`, proveedorId))[0];
-      return leerConfigReserva(p ? { ...p, proveedorId: p.id } : null, candado)?.cobroAuto === true; // REQ-11438
+      const c = leerConfigReserva(p ? { ...p, proveedorId: p.id } : null, candado); // REQ-11438
+      // REQ-11664: aunque cobroAuto=1 en la fila, sin ficha completa del convenio firmado no se cobra solo (queda manual).
+      return c?.cobroAuto === true && listoParaCobroAuto(c).ok;
     },
     /** REQ-11319: a quién y cómo se le avisa al viajero (Mila por WhatsApp o correo de respaldo). */
     async cliente(ref: string): Promise<Cliente | null> {

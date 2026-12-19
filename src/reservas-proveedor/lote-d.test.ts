@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Correo } from "@/proveedores/lib/correo";
 import { settleHold, type HeldPayment, type SettleDeps } from "@/payments/settle";
-import { dbDePrueba, sembrar } from "./prueba-db";
+import { activarCobroAuto, dbDePrueba, sembrar } from "./prueba-db";
 import { createReservasRepo } from "./repo";
 
 // REQ-11438: estas pruebas revisan la mecánica del cobro automático; el proveedor de prueba se trata como si tuviera
@@ -24,7 +24,7 @@ const tok = (texto: string, i: number) => [...texto.matchAll(/\/api\/reservas-pr
 async function montar(p: { cobroAuto?: boolean; modo?: "directo" | "aprobacion"; mila?: boolean } = {}) {
   const { db, sql } = dbDePrueba();
   sembrar(sql, { reservaModo: p.modo ?? "directo" });
-  if (p.cobroAuto) sql.prepare(`UPDATE "Proveedor" SET "cobroAuto"=1`).run();
+  if (p.cobroAuto) activarCobroAuto(sql); // REQ-11664
   sql.prepare(`UPDATE "Trip" SET "includes"='["Guía en español","Hoteles 4*"]', "excludes"='["Vuelos internacionales"]', "cancellation"='{"type":"tiers","tiers":[{"daysBefore":29,"refundPct":75}]}', "visaInfo"='Visa electrónica (e-Visa) antes de salir.'`).run();
   sql.prepare(`INSERT INTO "Payment" ("id","requestId","status","amountCentavos","createdAt") VALUES ('pay_1','req-1','held',4500000,'2026-12-11T12:00:00.000Z')`).run();
   const repo = createReservasRepo(db, { candado: conConvenioDePrueba });

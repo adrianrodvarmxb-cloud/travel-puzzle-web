@@ -38,8 +38,8 @@ describe("config inicial de reserva por proveedor (REQ-11260)", () => {
     expect(porId("extime-travel")).toMatchObject({ correoReservas: null });
     expect(porId("big-bus-tours")).toMatchObject({ correoReservas: null });
     expect(CONFIG_RESERVA_INICIAL.find((c) => c.proveedorId === "tangol")).toBeUndefined();
-    // sin plazo pactado: null = 24 h (gate A)
-    expect(porId("fantastica-china").plazoHoras).toBeNull();
+    // REQ-11664: el v6 no pacta plazo → 24 h explícitas (gate A del PO, 11-12-2026)
+    expect(porId("fantastica-china").plazoHoras).toBe(24);
   });
 
   it("REQ-11260: el SQL solo actualiza la config por id y nunca enciende nada", () => {

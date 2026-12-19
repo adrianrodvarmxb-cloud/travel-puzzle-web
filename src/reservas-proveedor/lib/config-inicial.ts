@@ -28,6 +28,8 @@ const ENTRADAS: Entrada[] = [
     emergencia: { telefono: "+86 131 6185 4154", oficina: "+86 10 5869 7082",
       fuente: "Correo de Zhou Fan (zhoufan@fantasticachina.com) del 16 dic 2026 a Claudia (cl. 2.4): oficina 861058697082; solo emergencias 8613161854154" },
     // REQ-11303 (agente Reservas, 17-12-2026): la fuente pasa al convenio firmado v6 (Parte B 15-12, Parte A 16-12).
+    // REQ-11664: el v6 no fija plazo para confirmar; Gate A del PO (11-12-2026): «plazo del convenio o 24 h».
+    plazoHoras: 24,
     fuente: { tipo: "convenio_firmado", fecha: "2026-12-16", canal: "correo", correos: ["operacion03@fantasticachina.com"], sinFuente: ["copiasReservas"],
       referencia: "Acuerdo de intermediación Travel Puzzle – Fantástica China v6 firmado (Parte B 15 dic 2026, Parte A 16 dic 2026; knowledge/legal/fantastica-china-v6-2026-12-10): cl. 1.5 (solo correo, con copia a Travel Puzzle), 3.4 (confirmar antes de cobrar), 3.5 (pago por transferencia en la fecha de la factura), 4 (cancelación por tramos) y 4.8 (avisos operativos); contacto de reservas operacion03@ del correo de Zhou Fan del 8 dic 2026" },
     terminos: { cancelacion: "Tour Regular: 10 % de 45 a 30 días antes de la llegada; 20 % de 29 a 17; 30 % de 16 a 11; 50 % de 10 a 3; 100 % en las 48 h previas o no show. Gran Lujo: caso por caso, por escrito en la confirmación.",
