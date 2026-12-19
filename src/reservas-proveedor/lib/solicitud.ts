@@ -26,7 +26,7 @@ export interface DatosSolicitud {
 }
 export interface Enlaces { confirmar: string; rechazar: string }
 
-const ETIQUETAS: Record<DatoReserva, { es: string; en: string }> = {
+export const ETIQUETAS: Record<DatoReserva, { es: string; en: string }> = {
   nombres: { es: "Nombres de los viajeros", en: "Travelers' names" },
   pasaporte: { es: "Pasaportes", en: "Passports" },
   documento: { es: "Documento de identidad", en: "ID document" },

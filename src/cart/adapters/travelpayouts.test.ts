@@ -102,3 +102,17 @@ describe("REQ-11550: Tiqets por Travelpayouts", () => {
     expect(await a.search({ ...q, type: "transfer", cityName: "Lisboa", country: "PT" })).toEqual([]);
   });
 });
+
+describe("REQ-11552: Welcome Pickups en Traslados", () => {
+  it("REQ-11552: sale en /traslados junto a Kiwitaxi y GetTransfer, con su liga de Travelpayouts (p=8919, campaign_id=627), foto propia y traducida", () => {
+    const cards = hubModel(DEFAULT_REGISTRY, { whatsapp: "525536490320", citiesByEntry: {} }).find((g) => g.group === "transporte")!.cards;
+    expect(cards.map((c) => c.id)).toEqual(expect.arrayContaining(["kiwitaxi", "gettransfer", "welcomepickups"]));
+    const wp = cards.find((c) => c.id === "welcomepickups")!;
+    expect(wp.cta).toEqual({ kind: "deeplink", label: "Ver opciones", url: tpLink("welcomepickups", "https://www.welcomepickups.com/es/") });
+    expect(wp.chargedByLabel).toBe("Lo reservas con Welcome Pickups");
+    expect(wp.image).toBe("/traslados/puerto");
+    const de = transportCardIn({ id: "welcomepickups", title: wp.title, description: wp.description, chargedByLabel: wp.chargedByLabel, price: null, label: "Ver opciones", href: "x", external: true }, "de");
+    expect(de.title).toBe("Transfers ab Flughäfen und Häfen");
+    expect(de.chargedByLabel).toBe("Sie buchen bei Welcome Pickups");
+  });
+});

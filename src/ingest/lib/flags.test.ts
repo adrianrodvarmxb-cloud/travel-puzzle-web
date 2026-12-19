@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { rawArchiveEnabled, pickRawArchiveBindings } from "./flags";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 describe("REQ-743 bandera RAW_ARCHIVE_ENABLED", () => {
   it("REQ-743 solo \"true\" exacto la enciende", () => {
     expect(rawArchiveEnabled({ RAW_ARCHIVE_ENABLED: "true" })).toBe(true);
@@ -9,7 +10,7 @@ describe("REQ-743 bandera RAW_ARCHIVE_ENABLED", () => {
   });
   // REQ-774 reemplaza el «declara en "false"» de REQ-743 (candado 5 del gate de copia exacta).
   it("REQ-774 wrangler.jsonc la declara en \"true\" una sola vez, junto al binding RAW_ARCHIVE", () => {
-    const w = readFileSync("wrangler.jsonc", "utf8");
+    const w = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
     expect(w.match(/"RAW_ARCHIVE_ENABLED":\s*"(true|false)"/g)).toEqual(['"RAW_ARCHIVE_ENABLED": "true"']);
     expect(w.replace(/\/\/[^\n]*/g, "")).toMatch(/\{\s*"binding":\s*"RAW_ARCHIVE",\s*"bucket_name":\s*"travel-puzzle-raw"\s*\}/);
   });

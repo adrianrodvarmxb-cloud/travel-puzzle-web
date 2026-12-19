@@ -132,7 +132,7 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
     // REQ-10820: lo que la URL trae y es válido para esta ficha (fecha, personas, opción).
     const prellenado = leerPrefill(query, unica.ficha);
     // REQ-3423: compra directa de Big Bus solo con BIGBUS_OCTO_ENABLED y ciudad OCTO; sin ella, el panel cae al asesor (INC-020).
-    const bigBusRef = bigBusOctoConfig(env) ? bigBusRefForTrip(trip.id, Object.keys(bigBusCities).filter((k) => !k.startsWith('_'))) : null;
+    const bigBusRef = bigBusOctoConfig(env) ? bigBusRefForTrip(trip.id, Object.keys(bigBusCities).filter((k) => !k.startsWith('_')), trip.code, bigBusCities._codigos) : null;
     const form = {
         tripId: trip.id, custom: trip.kind === 'personalizado', currency: trip.currency, lang, returnPath: path,
         options: trip.options.map((o) => ({ ...o, name: L(`options.${o.id}.name`, o.name) })), availability: trip.availability,

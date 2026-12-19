@@ -5,9 +5,10 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { SECRETOS_DE_GITHUB, armarSecretos } from "./lib/worker-secrets";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 const deploy = readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8");
 const tangol = readFileSync(".github/workflows/tangol-sync.yml", "utf8");
-const wrangler = readFileSync("wrangler.jsonc", "utf8");
+const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 
 describe("REQ-10758 / REQ-1663: puente de avisos del lado del sitio", () => {
   it("REQ-10758: MILA_AVISOS_SECRET es un secreto de GitHub que viaja con la versión del Worker", () => {

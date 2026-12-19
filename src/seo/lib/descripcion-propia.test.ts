@@ -9,6 +9,7 @@ import {
 import { correrDescripciones, type CronDescripcionesDeps } from "../descripciones-cron";
 import { descripcionPropia } from "../descripcion-ficha";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 const f = (o: Partial<FuenteDescripcion> = {}): FuenteDescripcion => ({
   tourId: "t1", proveedor: "freetour", operador: "Guías del Sur", titulo: "Free tour por el centro histórico de Lima",
   resumen: "Viví la historia de Lima en un paseo inolvidable por la Plaza de Armas.",
@@ -76,7 +77,7 @@ describe("REQ-11519: reglas de la description propia", () => {
     expect(descripcionesEncendidas({ LOCALE_URLS_ENABLED: "true,traducir-viajes" })).toBe(false);
     expect(descripcionesEncendidas({ LOCALE_URLS_ENABLED: "true,traducir-viajes,descripciones-propias" })).toBe(true);
     // La lista de wrangler.jsonc también trae otras palabras (p. ej. «traducir-tours», REQ-11427): se lee el valor real.
-    const valor = readFileSync("wrangler.jsonc", "utf8").match(/"LOCALE_URLS_ENABLED": "([^"]*)"/)?.[1];
+    const valor = expandirWrangler(readFileSync("wrangler.jsonc", "utf8")).match(/"LOCALE_URLS_ENABLED": "([^"]*)"/)?.[1];
     expect(descripcionesEncendidas({ LOCALE_URLS_ENABLED: valor })).toBe(true);
   });
 });

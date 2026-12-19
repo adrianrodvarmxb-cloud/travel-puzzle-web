@@ -11,7 +11,7 @@ describe("REQ-3315: home sin cifras fuera de las tarjetas", () => {
     expect(read("PopularDestinations")).not.toMatch(/destAll\(formatCount/);
     expect(read("ContinentExplorer")).not.toMatch(/countriesN\(|formatCount\(t\.tours/);
     expect(read("HomeReviews")).not.toMatch(/avgLabel|formatRating\(/);
-    expect(homeCopy("es").destAllPlain).toBe("Ver todos los destinos →");
+    expect(homeCopy("es").destAllPlain).toBe("Ver todos los destinos"); // REQ-11605: sin flecha
   });
 });
 

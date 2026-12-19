@@ -95,3 +95,13 @@ describe("REQ-11365: Mi cuenta muestra la reserva de Tangol y Big Bus confirmada
     expect(accountBookings({ tours: [], requests: [roto], now })[0].tickets).toEqual([]);
   });
 });
+
+describe("REQ-11667: «Completar datos para el operador» en Mis reservas", () => {
+  const req = { ref: "SOL-1", tripTitle: "China clásica", date: "2027-03-10", status: "held", createdAt: new Date("2026-12-11") };
+  it("REQ-11667: solo la solicitud con datos pendientes lleva el enlace a su formulario", () => {
+    const [con] = accountBookings({ tours: [], requests: [{ ...req, datosPendientes: true }], now: new Date("2026-12-19") });
+    expect(con.datosHref).toBe("/mi-cuenta/reservas/SOL-1/datos");
+    const [sin] = accountBookings({ tours: [], requests: [req], now: new Date("2026-12-19") });
+    expect(sin.datosHref).toBeUndefined();
+  });
+});
