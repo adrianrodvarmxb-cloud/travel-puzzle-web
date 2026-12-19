@@ -112,7 +112,7 @@ describe("REQ-11438: reservar y cobrar (decisión 48, nivel 2)", () => {
   });
 
   it("REQ-11438: ninguna agencia sin convenio firmado cobra; las que reservan hoy siguen reservando", () => {
-    for (const id of ["destino-colombia", "exotic-escapes", "extime-travel", "fantastica-china", "inca-world-peru", "turismo-asiatico", "big-bus-tours", "jordan-experience"]) {
+    for (const id of ["destino-colombia", "exotic-escapes", "extime-travel", "inca-world-peru", "turismo-asiatico", "big-bus-tours", "jordan-experience"]) {
       expect(permite(id, "cobrar"), id).toBe(false);
       expect(permite(id, "reservar"), id).toBe(true);
     }
@@ -121,7 +121,13 @@ describe("REQ-11438: reservar y cobrar (decisión 48, nivel 2)", () => {
   it("REQ-11303: Fantástica China cita su convenio v6 firmado; para cobrar solo le faltan abogado y cuenta verificada", () => {
     expect(altaDe("fantastica-china")!.reservarYCobrar.convenioFirmado).toMatch(/v6 firmado/);
     expect(faltantes(altaDe("fantastica-china")!, "cobrar")).not.toContain("convenio firmado");
-    expect(permite("fantastica-china", "cobrar")).toBe(false);
+  });
+
+  it("REQ-11676: Fantástica China cobra por la excepción escrita del PO del 19-12-2026 y sigue reservando", () => {
+    expect(permite("fantastica-china", "cobrar")).toBe(true);
+    expect(permite("fantastica-china", "reservar")).toBe(true);
+    expect(faltantes(altaDe("fantastica-china")!, "cobrar")).toEqual(["revisión del abogado", "cuenta de pago verificada"]);
+    expect(altaDe("fantastica-china")!.excepciones.find((e) => e.capacidad === "cobrar")!.decision).toMatch(/19-12-2026/);
   });
 
   const config = (over: Partial<ConfigReserva> = {}): ConfigReserva => ({ ...CONFIG_RESERVA_INICIAL[0], reservaModo: "aprobacion", cobroAuto: true, ...over });
@@ -133,10 +139,10 @@ describe("REQ-11438: reservar y cobrar (decisión 48, nivel 2)", () => {
   });
 
   it("REQ-11438: con permiso de reservar pero no de cobrar, sigue pidiendo reserva y el cobro automático se apaga", () => {
-    const c = conCandado(config({ proveedorId: "fantastica-china" }));
+    const c = conCandado(config({ proveedorId: "destino-colombia" }));
     expect(c.reservaModo).toBe("aprobacion");
     expect(c.cobroAuto).toBe(false);
-    const todo = conCandado(config({ proveedorId: "fantastica-china" }), () => true);
+    const todo = conCandado(config({ proveedorId: "destino-colombia" }), () => true);
     expect(todo.cobroAuto).toBe(true);
   });
 

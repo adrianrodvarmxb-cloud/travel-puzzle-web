@@ -80,6 +80,17 @@
     "hubAction": "deeplink"
   },
   {
+    "id": "yesim",
+    "adapter": "yesim",
+    "provider": "Yesim",
+    "product": "una eSIM",
+    "category": "esim",
+    "group": "conectividad",
+    "title": "eSIM de datos para tu viaje",
+    "description": "Internet en tu celular desde que aterrizas, sin chip físico. La compras y la instalas con Yesim.",
+    "hubAction": "deeplink"
+  },
+  {
     "id": "gocity",
     "adapter": "gocity",
     "provider": "Go City",

@@ -19,7 +19,7 @@ Sigue el estándar do-plan y las reglas fijas de Adri:
 - Fuera de la autorización global, se le preguntan al PO en el momento: cobros o reembolsos reales y encender lo que cobra (carrito, paso de reserva), DNS, borrar datos o ramas, mensajes a clientes, leads o proveedores, plantillas de Meta y publicar un prompt nuevo de Mila en el número real. Los valores de secretos los carga el PO: un agente no los tiene y no los escribe.
 - Revisión de tipos siempre (PO, 16-11-2026: «ok la revisión y hazlo siempre que exista posibilidad de error»): todo cambio de código corre `npx tsc --noEmit` antes de subirse, además de sus pruebas.
 
-## Antes de preguntarle al PO (regla del PO, 17-12-2026: «por qué me preguntas esto si ya está definido»; se folia el 21-12 por el congelamiento)
+## Antes de preguntarle al PO (regla del PO, 17-12-2026: «por qué me preguntas esto si ya está definido»; REQ-11683)
 Ninguna sesión, agente ni tarea programada le manda una tarjeta o pregunta al PO sin antes revisar, en este orden, y citar en la tarjeta lo que revisó:
 1. Lo firmado: el ejemplar FIRMADO del contrato o convenio (no el borrador v-N) y sus anexos.
 2. Lo escrito: el hilo de correo completo con el proveedor (cuerpo y adjuntos) y su expediente.
@@ -84,7 +84,8 @@ Nada llega a producción sin evidencia de que el sitio sigue funcionando. Si un 
 - En este repo: prueba de humo `npx tsx src/scripts/smoke.ts <url>` (páginas en `tests/smoke/pages.json`); requisitos en `docs/requisitos.md`; incidentes en `docs/incidentes/`.
 - Render determinista: un componente de cliente no formatea con `Intl`/`toLocale*` sin idioma fijo ni usa `Date.now()`/`Math.random()` al pintar; lo que dependa del idioma se calcula en el servidor (INC-001).
 
-## Congelamiento de folios nuevos (decisión del PO, 15-12-2026 16:33 CDMX: «si hazlo»; vigente hasta el domingo 20-12-2026)
+## Congelamiento de folios nuevos: LEVANTADO (REQ-11678)
+El PO lo levantó el 18-12-2026 a las 01:21 UTC («todo trabájalo de una vez») y lo confirmó el 19-12-2026: «en este momento elimino el congelamiento de folios. Activa todo lo que ste pendiete por este moltivo». Desde entonces se aparta folio con `folio.ts apartar` como siempre, y lo que quedó «para el 21-12» se folió en REQ-11678 a REQ-11683. Las reglas de abajo quedan solo como historia (decisión del 15-12-2026 16:33 CDMX: «si hazlo»).
 - Hasta el 20-12-2026 inclusive, ninguna sesión, agente, constructora ni tarea diaria aparta folios REQ nuevos (`folio.ts apartar`) ni agrega filas nuevas a `docs/requisitos.md`, salvo un incidente en producción (con su `docs/incidentes/INC-###.md`).
 - El esfuerzo va a cerrar los folios abiertos con evidencia verificada (prueba verde corrida en la sesión, humo o corrida citada), con las reglas de CUMPLIDO y la guarda REQ-3530. Frente #1293.
 - Lo que una auditoría o una corrida encuentre en esos días se anota como hallazgo en el folio abierto que lo cubre (o en el issue del frente) y se folia a partir del lunes 21-12-2026.

@@ -4,7 +4,8 @@ import type { EstadoProveedor } from "./etapas";
 export type Accion = "recordatorio" | "marcar_sin_respuesta" | "reintento" | null;
 
 const DIA = 86_400_000;
-const soloFecha = (iso: string) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
+// REQ-10670 (19-12-2026, «a2.slice is not a function»): el adaptador D1 de Prisma entrega las cadenas ISO como Date; se aceptan ambas.
+const soloFecha = (iso: string | Date) => Date.parse(`${(iso instanceof Date ? iso.toISOString() : String(iso)).slice(0, 10)}T00:00:00Z`);
 
 // REQ-1293: días hábiles (lunes a viernes) entre dos fechas, sin contar el día de inicio.
 export function diasHabiles(desdeIso: string, hastaIso: string): number {

@@ -24,6 +24,8 @@ export interface DepsResumenDiario {
 }
 
 const DIA = 86_400_000;
+// REQ-10670 (19-12-2026): el adaptador D1 de Prisma entrega las cadenas ISO como Date; aquí se comparan como texto ISO.
+const isoTexto = (v: string | Date) => (v instanceof Date ? v.toISOString() : v);
 const fechaCorta = (iso: string) =>
   new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", weekday: "short", day: "numeric", month: "short" }).format(new Date(iso));
 
@@ -44,7 +46,7 @@ export async function datosResumenDiario(deps: Omit<DepsResumenDiario, "avisar" 
   const decisiones = programados.map((b) => ({ codigo: codigoBorrador(b.id), proveedor: nombre.get(b.proveedorId) ?? b.proveedorId, asunto: b.asunto }));
   // 4. Incidencias: correos que no salieron en 24 h y correos de proveedor que rebotan.
   const incidencias = [
-    ...fallidos.filter((b) => b.updatedAt >= desde).map((b) => ({ area: "proveedores" as const, texto: `No salió el correo a ${nombre.get(b.proveedorId) ?? b.proveedorId} (${b.estado}): ${b.asunto}` })),
+    ...fallidos.filter((b) => isoTexto(b.updatedAt) >= desde).map((b) => ({ area: "proveedores" as const, texto: `No salió el correo a ${nombre.get(b.proveedorId) ?? b.proveedorId} (${b.estado}): ${b.asunto}` })),
     ...proveedores.filter((p) => p.correosInvalidos.length).map((p) => ({ area: "proveedores" as const, texto: `Rebota ${p.correosInvalidos.join(", ")} (${p.nombre})` })),
   ];
   // 5. Lo que sale hoy: recordatorios y reintentos.
