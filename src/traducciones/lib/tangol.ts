@@ -129,7 +129,8 @@ export const SQL_GUARDAR =
 const SELECT_TOUR = `SELECT t."id" AS "tourId", es."title" AS "title", es."brief" AS "brief", es."description" AS "description", es."url" AS "url",
   (SELECT json_group_array(json_object('language', x."language", 'srcHash', x."srcHash")) FROM "TourTranslation" x WHERE x."tourId" = t."id" AND x."language" <> 'es') AS "otras"
 FROM "Tour" t JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = 'es'`;
-const VISIBLES = `t."providerId" = '${TANGOL_PROVIDER}' AND t."isActive" = 1 AND t."slug" IS NOT NULL`;
+// REQ-11454: «+» en isActive para que D1 (sin estadísticas) busque por el índice de proveedor y no recorra todos los activos.
+const VISIBLES = `t."providerId" = '${TANGOL_PROVIDER}' AND +t."isActive" = 1 AND t."slug" IS NOT NULL`;
 const IDIOMAS_SQL = TARGET_LANGS.map((l) => `'${l}'`).join(", ");
 
 /** Tours activos con slug a los que les falta alguna fila de idioma (primero lo que nunca se tradujo). ?1 = límite. */
