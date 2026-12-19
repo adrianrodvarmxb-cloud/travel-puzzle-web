@@ -41,6 +41,7 @@ Pedido de Adri (19-12-2026 16:15 UTC): «toda la carga pesada pendiente de este 
 | 14 | Chat puente con el proveedor | «TRASPASO — Chat puente» | nuevo |
 | 15 | Mila: acceso al catálogo (zoefel-mila) | «TRASPASO — Mila acceso al catálogo» | nuevo |
 | 16 | Seguridad y calidad (auditoría 4 dic, fase 2) | «TRASPASO — Seguridad y calidad» | nuevo |
+| 16b | Guías: la reserva no se puede rellenar | «TRASPASO — Herramienta de ciudades de Guías» | nuevo (tarea Guías, 19-12); chico, pero frena la operación diaria |
 | 17 | Sitio instalable como app (PWA) | «TRASPASO — PWA» | nuevo; va al final por orden de Adri |
 
 **Se quedan aquí (no se traspasan):** Constructora 6 h (lo ligero: H-94 márgenes en STATUS.md REQ-11623, dependabot, docs a CUMPLIDO), Cuarzo (Hotelbeds, BeMyGuest, Tangol GetBookingDetails REQ-11613, y el seguimiento con Ventrata y Palisis; el código de Big Bus y Extime pasa a Duet, frente 0b), Convenios, Tablero 2 h, Estatus 12 h, Blog, Guías, Redes, «Cerrar pendientes de hoy» (incidente del resumen de las 8:05 y PR #1537), PR #1536 de folios (docs). Esperan a Adri, no son carga: repo privado (REQ-11496), taxonomía a mano (REQ-1316/1317), Getlinko, Google Business Profile, DMARC.
@@ -162,6 +163,16 @@ Pedido de Adri (19-12-2026 16:15 UTC): «toda la carga pesada pendiente de este 
   - REQ-11578: reauditar la §4 de la skill de catálogo (insignias por ficha).
 - **Fuera de código:** DNS y DMARC los aplica Adri.
 - **Regla:** test rojo → verde en cada uno y un PR por hallazgo.
+
+## TRASPASO — Herramienta de ciudades de Guías
+- **Hallazgo** (tarea Guías, 19-12-2026): `src/scripts/guias-tema.ts` (`guidesForToday`) solo propone ciudades que tienen nada más free tours, como Sevilla, Praga, Atenas y Cartagena. El validador (`src/scripts/guias-ciudad.ts`, REQ-11115) las rechaza mientras falten guías de ciudades con un proveedor distinto de FREETOUR (pide 10 en la reserva).
+  - La reserva quedó en 6 de 10 y no se puede rellenar.
+- **Folios:** REQ-10963, REQ-10965, REQ-11115 y REQ-11447.
+- **Sigue:** un cambio chico, con test rojo → verde, en una de dos piezas:
+  - en la herramienta, que diga cuando ya no quedan ciudades con proveedor para elegir;
+  - en el validador, que acepte ciudades solo FREETOUR cuando las ciudades con proveedor se agotaron.
+  - Elegir según la regla de REQ-11115 citada en `docs/requisitos.md`. Si ninguna de las dos la cumple, tarjeta a Adri.
+- **Prioridad:** alta, porque frena la tarea diaria de Guías. Puede ir justo después de D1.
 
 ## TRASPASO — PWA (sitio instalable como app)
 - **Pedido de Adri:** 19-12 00:40 UTC, «lo de la web app déjalo al final».
