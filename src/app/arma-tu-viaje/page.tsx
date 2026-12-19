@@ -41,6 +41,8 @@ import { ExperienceCard } from '@/components/tours/ExperienceCard';
 import { getRouteLanguage } from '@/i18n/server';
 import { cartCopy, cartLang, localizeCards } from '@/cart/lib/copy'; // REQ-11428
 import { carritoMilaOn, enlaceMila } from '@/cart/lib/mila'; // REQ-11431
+import { PASO_CONFIRMA_ON, teArmamos } from '@/cart/lib/te-armamos'; // REQ-11649
+import { TeArmamosTuViaje } from '@/components/cart/TeArmamosTuViaje';
 import { isPreviewHost } from '@/ficha/lib/flags';
 
 export const dynamic = 'force-dynamic';
@@ -219,14 +221,18 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                     <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} /></SectionBoundary>
                                 </>
                             )}
-                            <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white hover:bg-sky-400">
+                            <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">
                                 {porDia.empty ? t.seeExperiences : t.addMore} {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
                             </Link>
                         </>
                     )}
+                    {cartAddOn(env, host) && ( // REQ-11649: solo con «Agregar a mi viaje» encendido
+                        <TeArmamosTuViaje view={teArmamos(lang, { mila: carritoMilaOn(env, isPreviewHost(host)), confirma: PASO_CONFIRMA_ON })} />
+                    )}
                     {suggestions.length > 0 && (
                         <SectionBoundary name="carrusel-arma-tu-viaje-vacio">
                             <div className="mt-10">
+                                <h2 className="sr-only">{t.startRail}</h2>{/* REQ-11601 */}
                                 <CardRail label={t.startRail}>
                                     {suggestions.map((c) => <ExperienceCard key={c.key} card={c} />)}
                                 </CardRail>

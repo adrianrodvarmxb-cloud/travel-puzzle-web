@@ -56,7 +56,8 @@ export async function getMoreTours(
   if (!tour) return [];
   const includePaid = opts.includePaid ?? false;
   const base = { cityId: tour.cityId, isActive: true, externalId: { not: tourExternalId }, titleImageURL: { startsWith: "https://" } };
-  const select = { id: true, titleImageURL: true, rating: true, priceValue: true, translations: { select: { language: true, title: true } } } as const;
+  // REQ-11454: solo los idiomas que se usan abajo (lang → en), no los 6 por tour.
+  const select = { id: true, titleImageURL: true, rating: true, priceValue: true, translations: { where: { language: { in: [lang, "en"] as string[] } }, select: { language: true, title: true } } } as const;
   const [paid, free] = await Promise.all([
     includePaid ? prisma.tour.findMany({ where: { ...base, priceValue: { gt: 0 } }, orderBy: [{ reviewsNumber: "desc" }], take: 3, select }) : Promise.resolve([]),
     prisma.tour.findMany({ where: { ...base, priceValue: 0 }, orderBy: [{ reviewsNumber: "desc" }], take: 3, select }),

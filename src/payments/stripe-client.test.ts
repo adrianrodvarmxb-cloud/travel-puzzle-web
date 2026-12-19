@@ -50,3 +50,24 @@ describe("cliente de Stripe: cobrar y liberar una retención", () => {
     expect((fetch.mock.calls[0][1].headers as Record<string, string>)["Idempotency-Key"]).toBeUndefined();
   });
 });
+
+describe("REQ-11532: base de la API de Stripe para el staging de la prueba de carga", () => {
+  const llamar = async (apiBase?: string) => {
+    const fetch = vi.fn(async (_url: string, _init: RequestInit) => ({ ok: true, status: 200, json: async () => ({ id: "cs_1", url: "https://x" }) }) as unknown as Response);
+    await createStripeClient({ secretKey: "sk_test_x", fetch, apiBase }).createCheckoutSession({});
+    return fetch.mock.calls[0][0];
+  };
+  it("REQ-11532: sin base, va a api.stripe.com como siempre", async () => {
+    expect(await llamar()).toBe("https://api.stripe.com/v1/checkout/sessions");
+  });
+  it("REQ-11532: con el simulador local (127.0.0.1 o localhost), va al simulador", async () => {
+    expect(await llamar("http://127.0.0.1:12111/v1/")).toBe("http://127.0.0.1:12111/v1/checkout/sessions");
+    expect(await llamar("http://localhost:12111/v1")).toBe("http://localhost:12111/v1/checkout/sessions");
+  });
+  it("REQ-11532: una base que no es el simulador local se ignora (la llave nunca sale a otro host)", async () => {
+    expect(await llamar("http://evil.example/v1")).toBe("https://api.stripe.com/v1/checkout/sessions");
+    expect(await llamar("https://evil.example/v1")).toBe("https://api.stripe.com/v1/checkout/sessions");
+    expect(await llamar("http://127.0.0.1.evil.example/v1")).toBe("https://api.stripe.com/v1/checkout/sessions");
+    expect(await llamar("ftp://127.0.0.1/v1")).toBe("https://api.stripe.com/v1/checkout/sessions");
+  });
+});

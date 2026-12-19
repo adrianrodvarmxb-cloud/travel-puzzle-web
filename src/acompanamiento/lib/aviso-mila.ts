@@ -6,13 +6,14 @@
  * El correo sigue siempre: Mila es un canal más, nunca el único.
  */
 import type { AutoEmail } from "@/booking/lib/schedule";
+import { idiomaCompra } from "@/i18n/lib/locales";
 import { cuerpoAvisoMila, type CuerpoAvisoMila, type EstadoPostcompra } from "@/reservas-proveedor/lib/aviso-cliente";
 
 export interface CompraMila {
   /** Folio del sitio (SOL-… / TP-…). */
   ref: string;
   telefono: string;
-  idioma: "es" | "en";
+  idioma: "es" | "en" | "pt" | "fr" | "de" | "it"; // REQ-11541
   nombre: string;
   viaje: string;
   fecha?: string | null;
@@ -54,6 +55,6 @@ export function avisoMilaCobroPO(
 ): CuerpoAvisoMila | null {
   const r = reservas.find((x) => x.provider === "tangol" && (x.status === "CONFIRMED" || x.status === "CONFIRM_FAILED") && x.supplierReference?.trim());
   if (!r) return null;
-  return avisoMilaCompra({ ref: s.ref, telefono: s.phone, idioma: s.language === "en" ? "en" : "es", nombre: s.firstName, viaje: s.tripTitle, fecha: s.date, hora: s.time,
+  return avisoMilaCompra({ ref: s.ref, telefono: s.phone, idioma: idiomaCompra(s.language) /* REQ-11541 */, nombre: s.firstName, viaje: s.tripTitle, fecha: s.date, hora: s.time,
     personas: s.adults + s.children + s.infants, confirmacion: r.supplierReference!.trim() });
 }

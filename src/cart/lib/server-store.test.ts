@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  addLine, canRead, emptyServerCart, isOwnerHash, itineraryByDay, MAX_LINES, parseAddInput, parseStoredLines, removeLine, totalsByCurrency,
+  addLine, ServerCartError, canRead, emptyServerCart, isOwnerHash, itineraryByDay, MAX_LINES, parseAddInput, parseStoredLines, removeLine, totalsByCurrency,
   type PricedPiece, type ServerCart,
 } from "./server-store";
 
@@ -21,9 +21,8 @@ describe("REQ-11186: Extime no comparte carrito con otros proveedores", () => {
     expect(conExtime.lines.map((l) => l.provider)).toEqual(["extime-travel"]);
   });
 
-  it("REQ-11186: dos piezas de Extime sí; y los demás proveedores se siguen combinando", () => {
-    const dos = at(at(emptyServerCart("c3", OWNER), "ext-1", extime), "ext-2", extime);
-    expect(dos.lines).toHaveLength(2);
+  it("REQ-11186: los demás proveedores se siguen combinando (REQ-11660 reemplaza «dos piezas de Extime sí»: ahora solo una)", () => {
+    expect(() => at(at(emptyServerCart("c3", OWNER), "ext-1", extime), "ext-2", extime)).toThrow(ServerCartError); // REQ-11660
     const mixto = at(at(emptyServerCart("c4", OWNER), "tangol-58", tangol), "exo-1", quote);
     expect(mixto.lines.map((l) => l.provider)).toEqual(["tangol", "exotic-escapes"]);
   });
@@ -155,5 +154,27 @@ describe("REQ-11410: Arma tu viaje pide y guarda la confirmación del tutor cuan
   it("REQ-11410: sin menores la línea no lleva registro", () => {
     const cart = addLine(emptyServerCart("c1", OWNER), { ...base, children: 0, kind: "experiencia" }, tangol, AT);
     expect(cart.lines[0].minorGuardian).toBeUndefined();
+  });
+});
+
+describe("REQ-11650: el país de la pieza queda en la línea", () => {
+  it("REQ-11650: addLine guarda el país de la ficha y parseStoredLines lo conserva; un país raro se descarta", () => {
+    const OWNER2 = "a".repeat(64);
+    const cart = addLine(emptyServerCart("c9", OWNER2), { ref: "tangol-9", date: "2027-02-01", adults: 1, children: 0, kind: "experiencia" },
+      { provider: "tangol", title: "Glaciar", quote: true, amount: null, currency: null, country: "AR" }, "2026-12-18T10:00:00Z");
+    expect(cart.lines[0].country).toBe("AR");
+    expect(parseStoredLines(JSON.stringify(cart.lines)).lines[0].country).toBe("AR");
+    expect(parseStoredLines(JSON.stringify([{ ...cart.lines[0], country: "<b>" }])).lines[0].country).toBeUndefined();
+  });
+});
+
+describe("REQ-11660: el carrito en servidor no acepta una segunda experiencia de Extime", () => {
+  it("REQ-11660: la segunda pieza de Extime (otra fecha) se rechaza; repetir la misma pieza y fecha solo la actualiza", () => {
+    const O = "b".repeat(64);
+    const ext = { provider: "extime-travel", title: "Crucero", quote: true, amount: null, currency: null };
+    const base = { ref: "ext-1", date: "2027-03-01", adults: 2, children: 0, kind: "experiencia" as const };
+    const c1 = addLine(emptyServerCart("c1", O), base, ext, "2026-12-18T10:00:00Z", "en");
+    expect(addLine(c1, { ...base, adults: 3 }, ext, "2026-12-18T10:05:00Z", "en").lines).toHaveLength(1);
+    expect(() => addLine(c1, { ...base, ref: "ext-2" }, ext, "2026-12-18T10:06:00Z", "en")).toThrow(/only one experience/i);
   });
 });

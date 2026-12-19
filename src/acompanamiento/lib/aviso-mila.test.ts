@@ -39,3 +39,10 @@ describe("REQ-11415: Tangol cobrado con OK del PO (needs_po) también avisa «co
     expect(avisoMilaCobroPO(s, [])).toBeNull();
   });
 });
+
+describe("REQ-11541: el aviso a Mila lleva el idioma de la compra (zoefel-mila REQ-107)", () => {
+  it("REQ-11541: pt, fr, de e it llegan tal cual; otro idioma cae en español", () => {
+    for (const idioma of ["pt", "fr", "de", "it", "en"] as const) expect(avisoMilaCompra({ ...COMPRA, idioma })?.idioma).toBe(idioma);
+    expect(avisoMilaCompra({ ...COMPRA, idioma: "zh" as never })?.idioma).toBe("es");
+  });
+});

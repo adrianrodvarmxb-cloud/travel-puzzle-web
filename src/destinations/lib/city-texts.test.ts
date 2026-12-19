@@ -79,6 +79,11 @@ describe("REQ-11427: tarjetas de Traslados de la ciudad en el idioma", () => {
     expect(c.label).toBe("Bei Travel Puzzle anfragen");
     expect(c.chargedByLabel).toBe("Sie buchen bei Travel Puzzle");
   });
+  it("REQ-11595: la tarjeta de Big Bus en francés: botón del catálogo traducido y sin «asesor»", () => {
+    const c = transportCardIn({ ...kiwi, id: "bigbus", title: "Bus turístico hop-on hop-off", chargedByLabel: "Lo reservas con Big Bus", label: "Ver experiencia", href: "/traslados#transporte-turistico" }, "fr");
+    expect(c.label).toBe("Voir l’expérience");
+    expect(c.description).not.toMatch(/conseiller/);
+  });
   it("REQ-11528 REQ-11427: en español queda igual", () => {
     expect(transportCardIn(kiwi, "es")).toBe(kiwi);
   });

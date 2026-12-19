@@ -4,6 +4,7 @@
     "pillar": "europa",
     "targetTerm": "requisitos para entrar a europa 2026 mexicanos",
     "title": "¿Qué cambió en 2026 para entrar a Europa con pasaporte mexicano?",
+    "seoTitle": "Requisitos para entrar a Europa 2026 con pasaporte mexicano",
     "summary": "Desde abril de 2026 la frontera Schengen registra huellas y foto en lugar del sello. Qué cambia para el turista mexicano y qué sigue igual.",
     "draft": false,
     "publishedAt": "2026-11-07",
@@ -207,6 +208,7 @@
     "en": {
       "targetTerm": "requirements to enter europe 2026 for mexicans",
       "title": "What changed in 2026 for entering Europe with a Mexican passport?",
+      "seoTitle": "Europe entry requirements 2026 with a Mexican passport",
       "summary": "Since April 2026 the Schengen border records fingerprints and a photo instead of a stamp. What changes for Mexican tourists and what stays the same.",
       "enBreve": "With a Mexican passport you still enter the Schengen area without a visa for tourism of up to 90 days in any 180-day period, according to the [Embassy of Mexico in Germany](https://embamex.sre.gob.mx/alemania/index.php/es/de-turista-en-alemania). What changed is the check: since 10 April 2026 the [Entry/Exit System](https://www.diplomatie.gouv.fr/en/services-to-foreigners/visiting-france/ees-the-new-european-border-entryexit-system-goes-live-on-10-april-2026) records your fingerprints and a photo at the border instead of the stamp.",
       "entrada": "If you're going to Europe for the first time, the doubt is almost never the visa: it's what they'll ask you for in the immigration line. Here we gather what the official sources say about what changed in 2026. It's part of the guide [Traveling to Europe from Mexico](/blog/europa); once you have dates, look at the [tours in Europe](/tours?search=Europa).",
@@ -1663,10 +1665,10 @@
         "answer": "En el [catálogo de Bogotá](/destinos/co/bogota) hay excursiones de un día a la Catedral de Sal de Zipaquirá, a la laguna de Guatavita, al Parque Nacional Chingaza y a Villa de Leyva, entre otras.",
         "body": [],
         "list": [
-          "[«Excursión a la Catedral de Sal de Zipaquirá desde Bogotá»](/destinos/co/bogota): 7 h, desde aprox. MXN $2,457 · EUR €118.",
-          "[«Tour Privado a la Laguna de Guatavita desde Bogotá»](/destinos/co/bogota): 6 h, desde aprox. MXN $1,499 · EUR €72.",
-          "[«Excursión de un Día al Parque Nacional Chingaza»](/destinos/co/bogota): 8 h, desde aprox. MXN $2,290 · EUR €110.",
-          "[«Tour Villa de Leyva y Catedral de Sal»](/destinos/co/bogota): 10 h, desde aprox. MXN $4,122 · EUR €198."
+          "[«Excursión a la Catedral de Sal de Zipaquirá desde Bogotá»](/destinos/co/bogota): 7 h, desde MXN $2,457 · EUR €118.",
+          "[«Tour Privado a la Laguna de Guatavita desde Bogotá»](/destinos/co/bogota): 6 h, desde MXN $1,499 · EUR €72.",
+          "[«Excursión de un Día al Parque Nacional Chingaza»](/destinos/co/bogota): 8 h, desde MXN $2,290 · EUR €110.",
+          "[«Tour Villa de Leyva y Catedral de Sal»](/destinos/co/bogota): 10 h, desde MXN $4,122 · EUR €198."
         ]
       },
       {
@@ -1848,10 +1850,10 @@
           "answer": "In the [Bogotá catalog](/destinos/co/bogota) there are day trips to the Zipaquirá Salt Cathedral, Lake Guatavita, Chingaza National Park and Villa de Leyva, among others.",
           "body": [],
           "list": [
-            "[«Zipaquirá Salt Cathedral trip from Bogotá»](/destinos/co/bogota): 7 h, from approx. MXN $2,457 · EUR €118.",
-            "[«Private tour to Lake Guatavita from Bogotá»](/destinos/co/bogota): 6 h, from approx. MXN $1,499 · EUR €72.",
-            "[«Day trip to Chingaza National Park»](/destinos/co/bogota): 8 h, from approx. MXN $2,290 · EUR €110.",
-            "[«Villa de Leyva and Salt Cathedral tour»](/destinos/co/bogota): 10 h, from approx. MXN $4,122 · EUR €198."
+            "[«Zipaquirá Salt Cathedral trip from Bogotá»](/destinos/co/bogota): 7 h, from MXN $2,457 · EUR €118.",
+            "[«Private tour to Lake Guatavita from Bogotá»](/destinos/co/bogota): 6 h, from MXN $1,499 · EUR €72.",
+            "[«Day trip to Chingaza National Park»](/destinos/co/bogota): 8 h, from MXN $2,290 · EUR €110.",
+            "[«Villa de Leyva and Salt Cathedral tour»](/destinos/co/bogota): 10 h, from MXN $4,122 · EUR €198."
           ]
         },
         {
@@ -2477,10 +2479,10 @@
         "answer": "En el [catálogo de Sevilla](/destinos/es/sevilla) hay excursiones de un día a Córdoba, a Granada y la Alhambra, a Ronda y los Pueblos Blancos, y a Cádiz y Jerez, entre otras.",
         "body": [],
         "list": [
-          "[«Excursión a Córdoba desde Sevilla»](/destinos/es/sevilla): 10 h, desde aprox. MXN $2,061 · EUR €99.",
-          "[«Excursión a Granada y la Alhambra desde Sevilla»](/destinos/es/sevilla): 10 h, desde aprox. MXN $3,310 · EUR €159.",
-          "[«Excursión a Ronda y los Pueblos Blancos desde Sevilla»](/destinos/es/sevilla): 10 h, desde aprox. MXN $1,645 · EUR €79.",
-          "[«Excursión a Cádiz y Jerez»](/destinos/es/sevilla): 10 h, desde aprox. MXN $2,807 · EUR €134."
+          "[«Excursión a Córdoba desde Sevilla»](/destinos/es/sevilla): 10 h, desde MXN $2,061 · EUR €99.",
+          "[«Excursión a Granada y la Alhambra desde Sevilla»](/destinos/es/sevilla): 10 h, desde MXN $3,310 · EUR €159.",
+          "[«Excursión a Ronda y los Pueblos Blancos desde Sevilla»](/destinos/es/sevilla): 10 h, desde MXN $1,645 · EUR €79.",
+          "[«Excursión a Cádiz y Jerez»](/destinos/es/sevilla): 10 h, desde MXN $2,807 · EUR €134."
         ]
       },
       {
@@ -2664,10 +2666,10 @@
           "answer": "In the [Seville catalog](/destinos/es/sevilla) there are day trips to Córdoba, Granada and the Alhambra, Ronda and the White Villages, and Cádiz and Jerez, among others.",
           "body": [],
           "list": [
-            "[«Córdoba trip from Seville»](/destinos/es/sevilla): 10 h, from approx. MXN $2,061 · EUR €99.",
-            "[«Granada and the Alhambra trip from Seville»](/destinos/es/sevilla): 10 h, from approx. MXN $3,310 · EUR €159.",
-            "[«Ronda and the White Villages trip from Seville»](/destinos/es/sevilla): 10 h, from approx. MXN $1,645 · EUR €79.",
-            "[«Cádiz and Jerez trip»](/destinos/es/sevilla): 10 h, from approx. MXN $2,807 · EUR €134."
+            "[«Córdoba trip from Seville»](/destinos/es/sevilla): 10 h, from MXN $2,061 · EUR €99.",
+            "[«Granada and the Alhambra trip from Seville»](/destinos/es/sevilla): 10 h, from MXN $3,310 · EUR €159.",
+            "[«Ronda and the White Villages trip from Seville»](/destinos/es/sevilla): 10 h, from MXN $1,645 · EUR €79.",
+            "[«Cádiz and Jerez trip»](/destinos/es/sevilla): 10 h, from MXN $2,807 · EUR €134."
           ]
         },
         {
@@ -3294,9 +3296,9 @@
         "h2": "¿Cuánto dura y cuánto cuesta un tour a pie por el Centro Histórico?",
         "answer": "Las tres caminatas de pago del catálogo duran entre 2 h y 2 h 30 min, y sus precios van de aprox. MXN 105 a MXN 871 por persona, según sus fichas en [la página de la Ciudad de México](/destinos/mx/ciudad-de-mexico).",
         "list": [
-          "«Tour Centro Histórico de México»: caminata de 2 h 30 min, desde aprox. MXN 871 · EUR 42, según [la página de la Ciudad de México](/destinos/mx/ciudad-de-mexico).",
-          "«Tour por el Centro Histórico: México Mágico»: caminata de 2 h, desde aprox. MXN 105 · EUR 5, según [la página de la Ciudad de México](/destinos/mx/ciudad-de-mexico).",
-          "«Walking Tour: Las Piedras Hablan en Nahuatl y Español Barroco»: caminata de 2 h 30 min, desde aprox. MXN 838 · EUR 40, según [la página de la Ciudad de México](/destinos/mx/ciudad-de-mexico)."
+          "«Tour Centro Histórico de México»: caminata de 2 h 30 min, desde MXN 871 · EUR 42, según [la página de la Ciudad de México](/destinos/mx/ciudad-de-mexico).",
+          "«Tour por el Centro Histórico: México Mágico»: caminata de 2 h, desde MXN 105 · EUR 5, según [la página de la Ciudad de México](/destinos/mx/ciudad-de-mexico).",
+          "«Walking Tour: Las Piedras Hablan en Nahuatl y Español Barroco»: caminata de 2 h 30 min, desde MXN 838 · EUR 40, según [la página de la Ciudad de México](/destinos/mx/ciudad-de-mexico)."
         ],
         "body": [
           "El cobro se hace en euros y la conversión a pesos es aproximada, como avisa cada ficha de [la Ciudad de México](/destinos/mx/ciudad-de-mexico)."
@@ -3335,7 +3337,7 @@
       },
       {
         "h2": "¿Cuál elegir según tu viaje?",
-        "answer": "Si buscas el precio más bajo, «Tour por el Centro Histórico: México Mágico» marca desde aprox. MXN 105 en [la Ciudad de México](/destinos/mx/ciudad-de-mexico); si prefieres arrancar en Bellas Artes, mira las otras dos.",
+        "answer": "Si buscas el precio más bajo, «Tour por el Centro Histórico: México Mágico» marca desde MXN 105 en [la Ciudad de México](/destinos/mx/ciudad-de-mexico); si prefieres arrancar en Bellas Artes, mira las otras dos.",
         "body": [
           "Las tres fichas de [la Ciudad de México](/destinos/mx/ciudad-de-mexico) ofrecen cancelación con reembolso hasta 24 h antes. Revisa en cada una la disponibilidad y el idioma de tu fecha, o busca más opciones en los [tours en la Ciudad de México](/tours?search=Ciudad%20de%20M%C3%A9xico)."
         ]
@@ -3374,19 +3376,19 @@
           "Tour Centro Histórico de México",
           "2 h 30 min",
           "Entrada principal del Palacio de Bellas Artes",
-          "desde aprox. MXN 871 · EUR 42"
+          "desde MXN 871 · EUR 42"
         ],
         [
           "Tour por el Centro Histórico: México Mágico",
           "2 h",
           "República de Guatemala 34, Centro",
-          "desde aprox. MXN 105 · EUR 5"
+          "desde MXN 105 · EUR 5"
         ],
         [
           "Walking Tour: Las Piedras Hablan en Nahuatl y Español Barroco",
           "2 h 30 min",
           "Fachada poniente del Palacio de Bellas Artes",
-          "desde aprox. MXN 838 · EUR 40"
+          "desde MXN 838 · EUR 40"
         ]
       ],
       "source": {
@@ -3494,14 +3496,14 @@
         },
         {
           "h2": "How long is a walking tour of the Historic Center and how much does it cost?",
-          "answer": "The catalog's three paid walks last between 2 h and 2 h 30 min, and their prices range from approx. MXN 105 to MXN 871 per person, according to their listings on [the Mexico City page](/destinos/mx/ciudad-de-mexico).",
+          "answer": "The catalog's three paid walks last between 2 h and 2 h 30 min, and their prices range from MXN 105 to MXN 871 per person, according to their listings on [the Mexico City page](/destinos/mx/ciudad-de-mexico).",
           "body": [
             "Payment is made in euros and the conversion to pesos is approximate, as each [Mexico City](/destinos/mx/ciudad-de-mexico) listing notes."
           ],
           "list": [
-            "«Tour Centro Histórico de México»: 2 h 30 min walk, from approx. MXN 871 · EUR 42, according to [the Mexico City page](/destinos/mx/ciudad-de-mexico).",
-            "«Tour por el Centro Histórico: México Mágico»: 2 h walk, from approx. MXN 105 · EUR 5, according to [the Mexico City page](/destinos/mx/ciudad-de-mexico).",
-            "«Walking Tour: Las Piedras Hablan en Nahuatl y Español Barroco»: 2 h 30 min walk, from approx. MXN 838 · EUR 40, according to [the Mexico City page](/destinos/mx/ciudad-de-mexico)."
+            "«Tour Centro Histórico de México»: 2 h 30 min walk, from MXN 871 · EUR 42, according to [the Mexico City page](/destinos/mx/ciudad-de-mexico).",
+            "«Tour por el Centro Histórico: México Mágico»: 2 h walk, from MXN 105 · EUR 5, according to [the Mexico City page](/destinos/mx/ciudad-de-mexico).",
+            "«Walking Tour: Las Piedras Hablan en Nahuatl y Español Barroco»: 2 h 30 min walk, from MXN 838 · EUR 40, according to [the Mexico City page](/destinos/mx/ciudad-de-mexico)."
           ]
         },
         {
@@ -3538,7 +3540,7 @@
         },
         {
           "h2": "Which one should you choose for your trip?",
-          "answer": "If you're looking for the lowest price, «Tour por el Centro Histórico: México Mágico» starts from approx. MXN 105 in [Mexico City](/destinos/mx/ciudad-de-mexico); if you'd rather start at Bellas Artes, look at the other two.",
+          "answer": "If you're looking for the lowest price, «Tour por el Centro Histórico: México Mágico» starts from MXN 105 in [Mexico City](/destinos/mx/ciudad-de-mexico); if you'd rather start at Bellas Artes, look at the other two.",
           "body": [
             "All three [Mexico City](/destinos/mx/ciudad-de-mexico) listings offer cancellation with a refund up to 24 h before. Check availability and language for your date in each one, or find more options in the [tours in Mexico City](/tours?search=Ciudad%20de%20M%C3%A9xico)."
           ]
@@ -3566,19 +3568,19 @@
             "Tour Centro Histórico de México",
             "2 h 30 min",
             "Main entrance of the Palacio de Bellas Artes",
-            "from approx. MXN 871 · EUR 42"
+            "from MXN 871 · EUR 42"
           ],
           [
             "Tour por el Centro Histórico: México Mágico",
             "2 h",
             "República de Guatemala 34, Centro",
-            "from approx. MXN 105 · EUR 5"
+            "from MXN 105 · EUR 5"
           ],
           [
             "Walking Tour: Las Piedras Hablan en Nahuatl y Español Barroco",
             "2 h 30 min",
             "West facade of the Palacio de Bellas Artes",
-            "from approx. MXN 838 · EUR 40"
+            "from MXN 838 · EUR 40"
           ]
         ]
       },
@@ -4134,11 +4136,11 @@
         "answer": "En el [catálogo de Cusco](/destinos/pe/cusco) hay excursiones de un día a Vinicunca, a la laguna Humantay, al Valle Sagrado y a Machu Picchu, además de visitas guiadas a Maras y Moray.",
         "body": [],
         "list": [
-          "[«Montaña de 7 Colores Vinicunca»](/destinos/pe/cusco/montana-de-7-colores-vinicunca-iwp-pe-t01-016): excursión de un día, 1 día, desde aprox. MXN $969 · USD $52.",
-          "[«Laguna Humantay»](/destinos/pe/cusco/laguna-humantay-iwp-pe-t01-019): excursión de un día, 1 día, desde aprox. MXN $857 · USD $46.",
-          "[«Tour Maras y Moray»](/destinos/pe/cusco/tour-maras-y-moray-iwp-pe-t01-013): visita guiada, 1 día, desde aprox. MXN $373 · USD $20.",
-          "[«Valle Sagrado de los Incas: Pisac y Ollantaytambo»](/destinos/pe/cusco/valle-sagrado-de-los-incas-pisac-y-ollantaytambo-iwp-pe-t01-015): excursión de un día, 1 día, desde aprox. MXN $410 · USD $22.",
-          "[«Machu Picchu Full Day desde Cusco»](/destinos/pe/cusco/machu-picchu-full-day-desde-cusco-iwp-pe-t01-023): excursión de un día, 1 día, desde aprox. MXN $9,720 · USD $522."
+          "[«Montaña de 7 Colores Vinicunca»](/destinos/pe/cusco/montana-de-7-colores-vinicunca-iwp-pe-t01-016): excursión de un día, 1 día, desde MXN $969 · USD $52.",
+          "[«Laguna Humantay»](/destinos/pe/cusco/laguna-humantay-iwp-pe-t01-019): excursión de un día, 1 día, desde MXN $857 · USD $46.",
+          "[«Tour Maras y Moray»](/destinos/pe/cusco/tour-maras-y-moray-iwp-pe-t01-013): visita guiada, 1 día, desde MXN $373 · USD $20.",
+          "[«Valle Sagrado de los Incas: Pisac y Ollantaytambo»](/destinos/pe/cusco/valle-sagrado-de-los-incas-pisac-y-ollantaytambo-iwp-pe-t01-015): excursión de un día, 1 día, desde MXN $410 · USD $22.",
+          "[«Machu Picchu Full Day desde Cusco»](/destinos/pe/cusco/machu-picchu-full-day-desde-cusco-iwp-pe-t01-023): excursión de un día, 1 día, desde MXN $9,720 · USD $522."
         ]
       },
       {
@@ -4355,11 +4357,11 @@
           "answer": "In the [Cusco catalog](/destinos/pe/cusco) there are day trips to Vinicunca, Humantay Lake, the Sacred Valley and Machu Picchu, plus guided visits to Maras and Moray.",
           "body": [],
           "list": [
-            "[«Rainbow Mountain Vinicunca»](/destinos/pe/cusco/montana-de-7-colores-vinicunca-iwp-pe-t01-016): day trip, 1 day, from approx. MXN $969 · USD $52.",
-            "[«Humantay Lake»](/destinos/pe/cusco/laguna-humantay-iwp-pe-t01-019): day trip, 1 day, from approx. MXN $857 · USD $46.",
-            "[«Maras and Moray tour»](/destinos/pe/cusco/tour-maras-y-moray-iwp-pe-t01-013): guided visit, 1 day, from approx. MXN $373 · USD $20.",
-            "[«Sacred Valley of the Incas: Pisac and Ollantaytambo»](/destinos/pe/cusco/valle-sagrado-de-los-incas-pisac-y-ollantaytambo-iwp-pe-t01-015): day trip, 1 day, from approx. MXN $410 · USD $22.",
-            "[«Machu Picchu Full Day from Cusco»](/destinos/pe/cusco/machu-picchu-full-day-desde-cusco-iwp-pe-t01-023): day trip, 1 day, from approx. MXN $9,720 · USD $522."
+            "[«Rainbow Mountain Vinicunca»](/destinos/pe/cusco/montana-de-7-colores-vinicunca-iwp-pe-t01-016): day trip, 1 day, from MXN $969 · USD $52.",
+            "[«Humantay Lake»](/destinos/pe/cusco/laguna-humantay-iwp-pe-t01-019): day trip, 1 day, from MXN $857 · USD $46.",
+            "[«Maras and Moray tour»](/destinos/pe/cusco/tour-maras-y-moray-iwp-pe-t01-013): guided visit, 1 day, from MXN $373 · USD $20.",
+            "[«Sacred Valley of the Incas: Pisac and Ollantaytambo»](/destinos/pe/cusco/valle-sagrado-de-los-incas-pisac-y-ollantaytambo-iwp-pe-t01-015): day trip, 1 day, from MXN $410 · USD $22.",
+            "[«Machu Picchu Full Day from Cusco»](/destinos/pe/cusco/machu-picchu-full-day-desde-cusco-iwp-pe-t01-023): day trip, 1 day, from MXN $9,720 · USD $522."
           ]
         },
         {
@@ -5084,10 +5086,10 @@
         "answer": "En el [catálogo de Praga](/destinos/cz/praga) hay excursiones de un día a Český Krumlov, Kutná Hora, Karlovy Vary y Terezín, entre otras.",
         "body": [],
         "list": [
-          "[«Excursión a Ceský Krumlov»](/destinos/cz/praga): 10 h, desde aprox. MXN $1,674 · EUR €81.",
-          "[«Excursión a Kutná Hora y Capilla Católica»](/destinos/cz/praga): 7 h, desde aprox. MXN $992 · EUR €48.",
-          "[«Excursión a Karlovy Vary»](/destinos/cz/praga): 8 h 30 min, desde aprox. MXN $1,384 · EUR €67.",
-          "[«Campo de Concentración de Terezín»](/destinos/cz/praga): 7 h 30 min, desde aprox. MXN $992 · EUR €48."
+          "[«Excursión a Ceský Krumlov»](/destinos/cz/praga): 10 h, desde MXN $1,674 · EUR €81.",
+          "[«Excursión a Kutná Hora y Capilla Católica»](/destinos/cz/praga): 7 h, desde MXN $992 · EUR €48.",
+          "[«Excursión a Karlovy Vary»](/destinos/cz/praga): 8 h 30 min, desde MXN $1,384 · EUR €67.",
+          "[«Campo de Concentración de Terezín»](/destinos/cz/praga): 7 h 30 min, desde MXN $992 · EUR €48."
         ]
       },
       {
@@ -5271,10 +5273,10 @@
           "answer": "In the [Prague catalog](/destinos/cz/praga) there are day trips to Český Krumlov, Kutná Hora, Karlovy Vary and Terezín, among others.",
           "body": [],
           "list": [
-            "[«Český Krumlov trip»](/destinos/cz/praga): 10 h, from approx. MXN $1,674 · EUR €81.",
-            "[«Kutná Hora and Catholic Chapel trip»](/destinos/cz/praga): 7 h, from approx. MXN $992 · EUR €48.",
-            "[«Karlovy Vary trip»](/destinos/cz/praga): 8 h 30 min, from approx. MXN $1,384 · EUR €67.",
-            "[«Terezín Concentration Camp»](/destinos/cz/praga): 7 h 30 min, from approx. MXN $992 · EUR €48."
+            "[«Český Krumlov trip»](/destinos/cz/praga): 10 h, from MXN $1,674 · EUR €81.",
+            "[«Kutná Hora and Catholic Chapel trip»](/destinos/cz/praga): 7 h, from MXN $992 · EUR €48.",
+            "[«Karlovy Vary trip»](/destinos/cz/praga): 8 h 30 min, from MXN $1,384 · EUR €67.",
+            "[«Terezín Concentration Camp»](/destinos/cz/praga): 7 h 30 min, from MXN $992 · EUR €48."
           ]
         },
         {
@@ -5935,10 +5937,10 @@
           "Los precios son aproximados y en euros, como en cada ficha. Si también quieres la muralla, lee la guía de la [excursión a la Gran Muralla desde Pekín](/blog/china/excursion-a-la-gran-muralla-desde-pekin) o mira los [viajes a China](/destinos/cn)."
         ],
         "list": [
-          "«Entrada a la Ciudad Prohibida de Pekín: Excluida la Galería del Tesoro»: boletos y entradas, 4 h, desde aprox. MXN $329 · EUR €16 ([ficha](/destinos/cn/pekin)).",
-          "Visita de medio día a la Ciudad Prohibida, con museo del tesoro: visita guiada, 4 h, desde aprox. MXN $1,046 · EUR €51 ([ficha](/destinos/cn/pekin)).",
-          "«Visita fotográfica y de vídeo privada a la Ciudad Prohibida»: visita guiada, 5 h, desde aprox. MXN $1,641 · EUR €80 ([ficha](/destinos/cn/pekin)).",
-          "«Explora la Plaza de Tiananmen, la Ciudad Prohibida y el Templo del Cielo»: excursión de un día, 7 h, desde aprox. MXN $1,641 · EUR €80 ([ficha](/destinos/cn/pekin))."
+          "«Entrada a la Ciudad Prohibida de Pekín: Excluida la Galería del Tesoro»: boletos y entradas, 4 h, desde MXN $329 · EUR €16 ([ficha](/destinos/cn/pekin)).",
+          "Visita de medio día a la Ciudad Prohibida, con museo del tesoro: visita guiada, 4 h, desde MXN $1,046 · EUR €51 ([ficha](/destinos/cn/pekin)).",
+          "«Visita fotográfica y de vídeo privada a la Ciudad Prohibida»: visita guiada, 5 h, desde MXN $1,641 · EUR €80 ([ficha](/destinos/cn/pekin)).",
+          "«Explora la Plaza de Tiananmen, la Ciudad Prohibida y el Templo del Cielo»: excursión de un día, 7 h, desde MXN $1,641 · EUR €80 ([ficha](/destinos/cn/pekin))."
         ]
       }
     ],
@@ -5967,7 +5969,7 @@
       "head": [
         "Visita",
         "Tipo y duración",
-        "Desde aprox. (MXN · EUR)"
+        "Desde (MXN · EUR)"
       ],
       "rows": [
         [
@@ -6116,10 +6118,10 @@
             "Prices are approximate and in euros, as in each listing. If you also want the Great Wall, read the guide to the [Great Wall excursion from Beijing](/blog/china/excursion-a-la-gran-muralla-desde-pekin) or see the [trips to China](/destinos/cn)."
           ],
           "list": [
-            "«Entrada a la Ciudad Prohibida de Pekín: Excluida la Galería del Tesoro»: tickets, 4 h, from approx. MXN $329 · EUR €16 ([listing](/destinos/cn/pekin)).",
-            "Visita de medio día a la Ciudad Prohibida, con museo del tesoro: guided visit, 4 h, from approx. MXN $1,046 · EUR €51 ([listing](/destinos/cn/pekin)).",
-            "«Visita fotográfica y de vídeo privada a la Ciudad Prohibida»: guided visit, 5 h, from approx. MXN $1,641 · EUR €80 ([listing](/destinos/cn/pekin)).",
-            "«Explora la Plaza de Tiananmen, la Ciudad Prohibida y el Templo del Cielo»: day trip, 7 h, from approx. MXN $1,641 · EUR €80 ([listing](/destinos/cn/pekin))."
+            "«Entrada a la Ciudad Prohibida de Pekín: Excluida la Galería del Tesoro»: tickets, 4 h, from MXN $329 · EUR €16 ([listing](/destinos/cn/pekin)).",
+            "Visita de medio día a la Ciudad Prohibida, con museo del tesoro: guided visit, 4 h, from MXN $1,046 · EUR €51 ([listing](/destinos/cn/pekin)).",
+            "«Visita fotográfica y de vídeo privada a la Ciudad Prohibida»: guided visit, 5 h, from MXN $1,641 · EUR €80 ([listing](/destinos/cn/pekin)).",
+            "«Explora la Plaza de Tiananmen, la Ciudad Prohibida y el Templo del Cielo»: day trip, 7 h, from MXN $1,641 · EUR €80 ([listing](/destinos/cn/pekin))."
           ]
         }
       ],
@@ -6137,7 +6139,7 @@
         "head": [
           "Visit",
           "Type and duration",
-          "From approx. (MXN · EUR)"
+          "From (MXN · EUR)"
         ],
         "rows": [
           [
@@ -6676,12 +6678,12 @@
       "clusterId": "EU-04",
       "fuentes": []
     },
-    "enBreve": "Una visita guiada a la Acrópolis dura 2 horas en las dos fichas del [catálogo de Atenas](/destinos/gr/atenas), desde aprox. MXN $677 · EUR €33. El sitio abre a las 8:00 y, según [Lonely Planet](https://www.lonelyplanet.com/articles/acropolis-visitor-cap), recibe hasta 20,000 personas al día con boletos por franja horaria. Esa nota es de 2023: confirma el horario antes de ir.",
+    "enBreve": "Una visita guiada a la Acrópolis dura 2 horas en las dos fichas del [catálogo de Atenas](/destinos/gr/atenas), desde MXN $677 · EUR €33. El sitio abre a las 8:00 y, según [Lonely Planet](https://www.lonelyplanet.com/articles/acropolis-visitor-cap), recibe hasta 20,000 personas al día con boletos por franja horaria. Esa nota es de 2023: confirma el horario antes de ir.",
     "entrada": "Si vas a Atenas por primera vez, la Acrópolis es la visita que más se planea y la que más conviene entender antes de comprar: cuánto dura, cuánto cuesta y cómo entra la gente. Aquí juntamos lo que dicen las fuentes y las fichas de Travel Puzzle. Es parte de la guía [Viajar a Europa desde México](/blog/europa); si ya tienes fechas, mira los [tours en Europa](/tours?search=Europa). Para los trámites de entrada al continente, lee [qué cambió en 2026 para entrar a Europa](/blog/europa/requisitos-para-entrar-a-europa-2026).",
     "sections": [
       {
         "h2": "¿Cuánto dura y cuánto cuesta una visita guiada a la Acrópolis?",
-        "answer": "En el [catálogo de Atenas](/destinos/gr/atenas) hay dos visitas guiadas a la Acrópolis, ambas de 2 horas: «Atenas: Visita guiada a la Acrópolis y al Partenón», desde aprox. MXN $677 · EUR €33, y «Visita de la Acrópolis con Excelente Guía Oficial», desde aprox. MXN $718 · EUR €35.",
+        "answer": "En el [catálogo de Atenas](/destinos/gr/atenas) hay dos visitas guiadas a la Acrópolis, ambas de 2 horas: «Atenas: Visita guiada a la Acrópolis y al Partenón», desde MXN $677 · EUR €33, y «Visita de la Acrópolis con Excelente Guía Oficial», desde MXN $718 · EUR €35.",
         "body": [
           "Las dos son de tipo Caminata. Los precios son aproximados y vienen en euros, como en cada ficha; abre la ficha que te guste para ver qué incluye y qué fechas hay."
         ]
@@ -6716,9 +6718,9 @@
       },
       {
         "h2": "¿Qué otras experiencias hay en Atenas además de la Acrópolis?",
-        "answer": "En [Atenas](/destinos/gr/atenas) hay caminatas como la «Visita nocturna de Atenas», de 2 h, desde aprox. MXN $431 · EUR €21, y el «Recorrido Filosófico por Atenas», de 2 h 30 min, desde aprox. MXN $595 · EUR €29.",
+        "answer": "En [Atenas](/destinos/gr/atenas) hay caminatas como la «Visita nocturna de Atenas», de 2 h, desde MXN $431 · EUR €21, y el «Recorrido Filosófico por Atenas», de 2 h 30 min, desde MXN $595 · EUR €29.",
         "body": [
-          "Si prefieres comer mientras caminas, la «Ruta gastronómica y a pie por Atenas» del [catálogo de Atenas](/destinos/gr/atenas) dura 3 h y sale desde aprox. MXN $1,416 · EUR €69. Para ver todo lo de la región, abre los [tours en Europa](/tours?search=Europa)."
+          "Si prefieres comer mientras caminas, la «Ruta gastronómica y a pie por Atenas» del [catálogo de Atenas](/destinos/gr/atenas) dura 3 h y sale desde MXN $1,416 · EUR €69. Para ver todo lo de la región, abre los [tours en Europa](/tours?search=Europa)."
         ]
       }
     ],
@@ -6860,12 +6862,12 @@
       "targetTerm": "guided tour of the acropolis of athens",
       "title": "What is a guided visit to the Acropolis of Athens like, and how many people enter per day?",
       "summary": "Two 2-hour guided visits in the catalog, and what two sources say about the Acropolis visitor cap and timed-entry tickets.",
-      "enBreve": "A guided visit to the Acropolis lasts 2 hours in the two listings of the [Athens catalog](/destinos/gr/atenas), from approx. MXN $677 · EUR €33. The site opens at 8:00 and, according to [Lonely Planet](https://www.lonelyplanet.com/articles/acropolis-visitor-cap), admits up to 20,000 people a day with timed-entry tickets. That article is from 2023: confirm the schedule before you go.",
+      "enBreve": "A guided visit to the Acropolis lasts 2 hours in the two listings of the [Athens catalog](/destinos/gr/atenas), from MXN $677 · EUR €33. The site opens at 8:00 and, according to [Lonely Planet](https://www.lonelyplanet.com/articles/acropolis-visitor-cap), admits up to 20,000 people a day with timed-entry tickets. That article is from 2023: confirm the schedule before you go.",
       "entrada": "If you're going to Athens for the first time, the Acropolis is the visit people plan most, and the one worth understanding before you buy: how long it lasts, what it costs and how people get in. Here we gather what the sources and the Travel Puzzle listings say. It's part of the guide [Traveling to Europe from Mexico](/blog/europa); if you already have dates, look at the [tours in Europe](/tours?search=Europa). For entry paperwork to the continent, read [what changed in 2026 to enter Europe](/blog/europa/requisitos-para-entrar-a-europa-2026).",
       "sections": [
         {
           "h2": "How long does a guided Acropolis visit last and how much does it cost?",
-          "answer": "The [Athens catalog](/destinos/gr/atenas) has two guided Acropolis visits, both 2 hours: «Atenas: Visita guiada a la Acrópolis y al Partenón», from approx. MXN $677 · EUR €33, and «Visita de la Acrópolis con Excelente Guía Oficial», from approx. MXN $718 · EUR €35.",
+          "answer": "The [Athens catalog](/destinos/gr/atenas) has two guided Acropolis visits, both 2 hours: «Atenas: Visita guiada a la Acrópolis y al Partenón», from MXN $677 · EUR €33, and «Visita de la Acrópolis con Excelente Guía Oficial», from MXN $718 · EUR €35.",
           "body": [
             "Both are walking tours. Prices are approximate and shown in euros, as in each listing; open the one you like to see what it includes and which dates are available."
           ]
@@ -6900,7 +6902,7 @@
         },
         {
           "h2": "What other experiences are there in Athens besides the Acropolis?",
-          "answer": "In [Athens](/destinos/gr/atenas) there are walks such as the «Visita nocturna de Atenas», 2 h, from approx. MXN $431 · EUR €21, and the «Recorrido Filosófico por Atenas», 2 h 30 min, from approx. MXN $595 · EUR €29.",
+          "answer": "In [Athens](/destinos/gr/atenas) there are walks such as the «Visita nocturna de Atenas», 2 h, from MXN $431 · EUR €21, and the «Recorrido Filosófico por Atenas», 2 h 30 min, from MXN $595 · EUR €29.",
           "body": [
             "If you'd rather eat while you walk, the «Ruta gastronómica y a pie por Atenas» in the [Athens catalog](/destinos/gr/atenas) lasts 3 h and starts at approx. MXN $1,416 · EUR €69. To see everything in the region, open the [tours in Europe](/tours?search=Europa)."
           ]
@@ -7414,18 +7416,18 @@
           "Cada ficha trae su duración y su precio de referencia; estas son las que más encajan con una primera visita al casco antiguo:"
         ],
         "list": [
-          "[«Tour por Cartagena: Historia, Cultura & Encanto»](/destinos/co/cartagena-co): caminata de 2 h, desde aprox. MXN $677 · EUR €33.",
-          "[«Fun Tour Guide: Walks Through the Walls & History»](/destinos/co/cartagena-co): caminata de 2 h, desde aprox. MXN $308 · EUR €15.",
-          "[«Cartagena City Tour Privado»](/destinos/co/cartagena-co): visita guiada de 4 h, desde aprox. MXN $1,949 · EUR €95.",
-          "[«Emocionante recorrido en scooter por la Ciudad Amurallada y Getsemani»](/destinos/co/cartagena-co): tour de 1 h 30 min, desde aprox. MXN $657 · EUR €32.",
-          "[«City Tour Tuk - Cha: Tuk Tuk & Chambaculeras»](/destinos/co/cartagena-co): actividad de 1 h 45 min, desde aprox. MXN $923 · EUR €45."
+          "[«Tour por Cartagena: Historia, Cultura & Encanto»](/destinos/co/cartagena-co): caminata de 2 h, desde MXN $677 · EUR €33.",
+          "[«Fun Tour Guide: Walks Through the Walls & History»](/destinos/co/cartagena-co): caminata de 2 h, desde MXN $308 · EUR €15.",
+          "[«Cartagena City Tour Privado»](/destinos/co/cartagena-co): visita guiada de 4 h, desde MXN $1,949 · EUR €95.",
+          "[«Emocionante recorrido en scooter por la Ciudad Amurallada y Getsemani»](/destinos/co/cartagena-co): tour de 1 h 30 min, desde MXN $657 · EUR €32.",
+          "[«City Tour Tuk - Cha: Tuk Tuk & Chambaculeras»](/destinos/co/cartagena-co): actividad de 1 h 45 min, desde MXN $923 · EUR €45."
         ]
       },
       {
         "h2": "¿Camino, voy en vehículo o contrato una visita privada?",
         "answer": "Depende de cuánto quieras ver y a qué ritmo: las caminatas de 2 h del [catálogo](https://travelpuzzle.com.mx/destinos/co/cartagena-co) se enfocan en calles y plazas, y la visita privada de 4 h deja más margen para preguntas y paradas.",
         "body": [
-          "Si vas en familia o con poco tiempo, el [recorrido en scooter](/destinos/co/cartagena-co) o el [tuk tuk](/destinos/co/cartagena-co) cubren más distancia en menos horas. Quien prefiere un tema, como la gastronomía, puede mirar la [visita con ron y puros](/destinos/co/cartagena-co), de 2 h, desde aprox. MXN $1,846 · EUR €90."
+          "Si vas en familia o con poco tiempo, el [recorrido en scooter](/destinos/co/cartagena-co) o el [tuk tuk](/destinos/co/cartagena-co) cubren más distancia en menos horas. Quien prefiere un tema, como la gastronomía, puede mirar la [visita con ron y puros](/destinos/co/cartagena-co), de 2 h, desde MXN $1,846 · EUR €90."
         ]
       },
       {
@@ -7610,18 +7612,18 @@
             "Each listing shows its duration and a reference price; these fit a first visit to the old town best:"
           ],
           "list": [
-            "[«Tour por Cartagena: Historia, Cultura & Encanto»](/destinos/co/cartagena-co): 2 h walk, from approx. MXN $677 · EUR €33.",
-            "[«Fun Tour Guide: Walks Through the Walls & History»](/destinos/co/cartagena-co): 2 h walk, from approx. MXN $308 · EUR €15.",
-            "[«Cartagena City Tour Privado»](/destinos/co/cartagena-co): 4 h guided visit, from approx. MXN $1,949 · EUR €95.",
-            "[«Emocionante recorrido en scooter por la Ciudad Amurallada y Getsemani»](/destinos/co/cartagena-co): 1 h 30 min tour, from approx. MXN $657 · EUR €32.",
-            "[«City Tour Tuk - Cha: Tuk Tuk & Chambaculeras»](/destinos/co/cartagena-co): 1 h 45 min activity, from approx. MXN $923 · EUR €45."
+            "[«Tour por Cartagena: Historia, Cultura & Encanto»](/destinos/co/cartagena-co): 2 h walk, from MXN $677 · EUR €33.",
+            "[«Fun Tour Guide: Walks Through the Walls & History»](/destinos/co/cartagena-co): 2 h walk, from MXN $308 · EUR €15.",
+            "[«Cartagena City Tour Privado»](/destinos/co/cartagena-co): 4 h guided visit, from MXN $1,949 · EUR €95.",
+            "[«Emocionante recorrido en scooter por la Ciudad Amurallada y Getsemani»](/destinos/co/cartagena-co): 1 h 30 min tour, from MXN $657 · EUR €32.",
+            "[«City Tour Tuk - Cha: Tuk Tuk & Chambaculeras»](/destinos/co/cartagena-co): 1 h 45 min activity, from MXN $923 · EUR €45."
           ]
         },
         {
           "h2": "Should I walk, ride or book a private visit?",
           "answer": "It depends on how much you want to see and at what pace: the 2-hour walks in the [catalog](https://travelpuzzle.com.mx/destinos/co/cartagena-co) focus on streets and plazas, and the 4-hour private visit leaves more room for questions and stops.",
           "body": [
-            "If you travel with family or have little time, the [scooter ride](/destinos/co/cartagena-co) or the [tuk tuk](/destinos/co/cartagena-co) cover more distance in fewer hours. If you prefer a theme, such as food and drink, look at the [rum and cigars visit](/destinos/co/cartagena-co), 2 h, from approx. MXN $1,846 · EUR €90."
+            "If you travel with family or have little time, the [scooter ride](/destinos/co/cartagena-co) or the [tuk tuk](/destinos/co/cartagena-co) cover more distance in fewer hours. If you prefer a theme, such as food and drink, look at the [rum and cigars visit](/destinos/co/cartagena-co), 2 h, from MXN $1,846 · EUR €90."
           ]
         },
         {
@@ -8303,7 +8305,7 @@
       },
       {
         "h2": "¿Cómo se ve Belém desde un tour en barco?",
-        "answer": "El [tour a Belém en barco](/destinos/pt/lisboa) dura 3 h, sale de la Praça do Comércio y tiene un precio de referencia desde aprox. MXN $882 · EUR €43.",
+        "answer": "El [tour a Belém en barco](/destinos/pt/lisboa) dura 3 h, sale de la Praça do Comércio y tiene un precio de referencia desde MXN $882 · EUR €43.",
         "body": [
           "Es una forma distinta de llegar: el río Tajo marca el recorrido hacia el barrio de los monumentos. Revisa en la ficha qué incluye antes de reservar, porque las entradas a los monumentos son un tema aparte."
         ]
@@ -8317,7 +8319,7 @@
       },
       {
         "h2": "¿Cuánto cuesta ir a Sintra y qué cambia con un guía?",
-        "answer": "La entrada de adulto a la Visita Total del Parque y Palacio de la Pena cuesta 45 €, según [Parques de Sintra](https://www.parquesdesintra.pt/pt/planear-a-visita/horarios-e-precos/); la [visita privada de la ficha](/destinos/pt/lisboa) indica entradas incluidas a monumentos de Sintra, desde aprox. MXN $2,872 · EUR €140.",
+        "answer": "La entrada de adulto a la Visita Total del Parque y Palacio de la Pena cuesta 45 €, según [Parques de Sintra](https://www.parquesdesintra.pt/pt/planear-a-visita/horarios-e-precos/); la [visita privada de la ficha](/destinos/pt/lisboa) indica entradas incluidas a monumentos de Sintra, desde MXN $2,872 · EUR €140.",
         "body": [
           "El Palacio de la Pena abre de 9:30 a 18:30, según [Parques de Sintra](https://www.parquesdesintra.pt/pt/planear-a-visita/horarios-e-precos/), que también permite comprar en línea con reserva de fecha y reprogramar la visita en su sitio durante un año. La visita privada de la ficha dura 4 h 30 min y el punto de recogida se acuerda con el operador."
         ]
@@ -8509,7 +8511,7 @@
         },
         {
           "h2": "What does Belém look like from a boat tour?",
-          "answer": "The [boat tour to Belém](/destinos/pt/lisboa) takes 3 h, leaves from Praça do Comércio and has a reference price from approx. MXN $882 · EUR €43.",
+          "answer": "The [boat tour to Belém](/destinos/pt/lisboa) takes 3 h, leaves from Praça do Comércio and has a reference price from MXN $882 · EUR €43.",
           "body": [
             "It is a different way to arrive: the Tagus River sets the route toward the monuments district. Check the listing for what is included before booking, because monument tickets are a separate matter."
           ]
@@ -8523,7 +8525,7 @@
         },
         {
           "h2": "How much does it cost to go to Sintra and what changes with a guide?",
-          "answer": "The adult ticket for the Full Visit to Pena Park and Palace costs €45, according to [Parques de Sintra](https://www.parquesdesintra.pt/pt/planear-a-visita/horarios-e-precos/); the [private visit listing](/destinos/pt/lisboa) mentions tickets included for Sintra monuments, from approx. MXN $2,872 · EUR €140.",
+          "answer": "The adult ticket for the Full Visit to Pena Park and Palace costs €45, according to [Parques de Sintra](https://www.parquesdesintra.pt/pt/planear-a-visita/horarios-e-precos/); the [private visit listing](/destinos/pt/lisboa) mentions tickets included for Sintra monuments, from MXN $2,872 · EUR €140.",
           "body": [
             "Pena Palace opens from 9:30 to 18:30, according to [Parques de Sintra](https://www.parquesdesintra.pt/pt/planear-a-visita/horarios-e-precos/), which also allows online purchase with a date reservation and lets you reschedule the visit on its site for one year. The private visit in the listing takes 4 h 30 min and the pickup point is agreed with the operator."
           ]
@@ -10128,9 +10130,9 @@
         "answer": "Hay cuatro opciones desde Madrid que incluyen Toledo, Segovia o ambas; los precios son aproximados, en euros, como indica cada ficha.",
         "body": [],
         "list": [
-          "[«Excursión de día completo a Toledo y Segovia»](/destinos/es/madrid): 10 horas, desde aprox. MXN $1,235 · EUR €59.",
-          "[«Excursion de un Día a Segovia y Ávila»](/destinos/es/madrid): 10 horas, desde aprox. MXN $1,046 · EUR €50.",
-          "[«Visita de un Día a Segovia en Autobús con Tour Guiado a Pie Incluido»](/destinos/es/madrid): 10 horas, desde aprox. MXN $921 · EUR €44.",
+          "[«Excursión de día completo a Toledo y Segovia»](/destinos/es/madrid): 10 horas, desde MXN $1,235 · EUR €59.",
+          "[«Excursion de un Día a Segovia y Ávila»](/destinos/es/madrid): 10 horas, desde MXN $1,046 · EUR €50.",
+          "[«Visita de un Día a Segovia en Autobús con Tour Guiado a Pie Incluido»](/destinos/es/madrid): 10 horas, desde MXN $921 · EUR €44.",
           "[«Excursión desde Madrid: Experiencia en Toledo»](/destinos/es/madrid): 8 horas."
         ]
       },
@@ -10246,9 +10248,9 @@
           "answer": "There are four options from Madrid that include Toledo, Segovia or both; prices are approximate, in euros, as each listing states.",
           "body": [],
           "list": [
-            "[«Full-day trip to Toledo and Segovia»](/destinos/es/madrid): 10 hours, from approx. MXN $1,235 · EUR €59.",
-            "[«Day trip to Segovia and Ávila»](/destinos/es/madrid): 10 hours, from approx. MXN $1,046 · EUR €50.",
-            "[«One-day visit to Segovia by bus with a walking tour»](/destinos/es/madrid): 10 hours, from approx. MXN $921 · EUR €44.",
+            "[«Full-day trip to Toledo and Segovia»](/destinos/es/madrid): 10 hours, from MXN $1,235 · EUR €59.",
+            "[«Day trip to Segovia and Ávila»](/destinos/es/madrid): 10 hours, from MXN $1,046 · EUR €50.",
+            "[«One-day visit to Segovia by bus with a walking tour»](/destinos/es/madrid): 10 hours, from MXN $921 · EUR €44.",
             "[«Day trip from Madrid: Toledo experience»](/destinos/es/madrid): 8 hours."
           ]
         },
@@ -11636,7 +11638,7 @@
     "pillar": "mexico",
     "targetTerm": "tours autoguiados en la ciudad de mexico",
     "title": "¿Qué tours autoguiados hay en la Ciudad de México y cuál te conviene?",
-    "summary": "Siete recorridos autoguiados en la CDMX, de 45 min a 3 h y desde aprox. MXN 126: dónde empiezan, cómo se usan y cuál elegir.",
+    "summary": "Siete recorridos autoguiados en la CDMX, de 45 min a 3 h y desde MXN 126: dónde empiezan, cómo se usan y cuál elegir.",
     "draft": false,
     "publishedAt": "2026-11-22",
     "author": "claudia",
@@ -11648,7 +11650,7 @@
       "clusterId": "MX-02",
       "fuentes": []
     },
-    "enBreve": "En el [catálogo de la Ciudad de México](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico) hay siete tours autoguiados: dos audioguías en app (de 2 h y 3 h, desde aprox. MXN 209) y cinco juegos de exploración de 45 min a 1 h 45 min, desde aprox. MXN 126. Los haces con tu teléfono, a tu ritmo y a cualquier hora. Antes de comprar, revisa en cada ficha el punto de inicio y el idioma: no todos están en español.",
+    "enBreve": "En el [catálogo de la Ciudad de México](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico) hay siete tours autoguiados: dos audioguías en app (de 2 h y 3 h, desde MXN 209) y cinco juegos de exploración de 45 min a 1 h 45 min, desde MXN 126. Los haces con tu teléfono, a tu ritmo y a cualquier hora. Antes de comprar, revisa en cada ficha el punto de inicio y el idioma: no todos están en español.",
     "entrada": "Quieres recorrer la CDMX sin depender de un horario de grupo, pero tampoco perderte entre calles y museos. Aquí comparamos los autoguiados del catálogo por duración, precio, punto de inicio e idioma. Es parte de la guía [Ciudad de México](/blog/mexico); si prefieres guía en persona, mira antes [el tour a pie por el Centro Histórico](/blog/mexico/tour-a-pie-por-el-centro-historico-de-la-cdmx) o todas las [experiencias en la Ciudad de México](/destinos/mx/ciudad-de-mexico).",
     "sections": [
       {
@@ -11660,15 +11662,15 @@
       },
       {
         "h2": "¿Cuántos autoguiados hay en la Ciudad de México y cuánto cuestan?",
-        "answer": "Son siete, de 45 min a 3 h y desde aprox. MXN 126 hasta aprox. MXN 209 por persona, según sus fichas en [la página de la Ciudad de México](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico).",
+        "answer": "Son siete, de 45 min a 3 h y desde MXN 126 hasta aprox. MXN 209 por persona, según sus fichas en [la página de la Ciudad de México](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico).",
         "list": [
-          "[«App Audioguía: Paseo por Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/app-audioguia-paseo-por-ciudad-de-mexico): 3 h, desde aprox. MXN 209 · EUR 10.",
-          "[«App Audioguía: Pirámides de Teotihuacán, Ciudad de México - sin entrada»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/app-audioguia-piramides-de-teotihuacan-ciudad-de-mexico-sin): 2 h, desde aprox. MXN 209 · EUR 10.",
-          "[«El enigma de Coyoacán: juego de exploración autoguiado en Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/el-enigma-de-coyoacan-juego-de-exploracion-autoguiado-en): 45 min, desde aprox. MXN 126 · EUR 6.",
-          "[«El misterio azteca de la Ciudad de México: juego de exploración autoguiado»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/el-misterio-azteca-de-la-ciudad-de-mexico-juego-de): 1 h, desde aprox. MXN 126 · EUR 6.",
-          "[«Joyas ocultas de Ciudad de México: Juego de exploración autoguiada»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/joyas-ocultas-de-ciudad-de-mexico-juego-de-exploracion): 1 h 45 min, desde aprox. MXN 167 · EUR 8.",
-          "[«La ciudad perdida de San Ángel: juego de exploración autoguiada por la Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/la-ciudad-perdida-de-san-angel-juego-de-exploracion): 1 h 45 min, desde aprox. MXN 126 · EUR 6.",
-          "[«Tlaloc en Chapultepec: Juego de exploración autoguiada por la Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/tlaloc-en-chapultepec-juego-de-exploracion-autoguiada-por-la): 45 min, desde aprox. MXN 126 · EUR 6."
+          "[«App Audioguía: Paseo por Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/app-audioguia-paseo-por-ciudad-de-mexico): 3 h, desde MXN 209 · EUR 10.",
+          "[«App Audioguía: Pirámides de Teotihuacán, Ciudad de México - sin entrada»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/app-audioguia-piramides-de-teotihuacan-ciudad-de-mexico-sin): 2 h, desde MXN 209 · EUR 10.",
+          "[«El enigma de Coyoacán: juego de exploración autoguiado en Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/el-enigma-de-coyoacan-juego-de-exploracion-autoguiado-en): 45 min, desde MXN 126 · EUR 6.",
+          "[«El misterio azteca de la Ciudad de México: juego de exploración autoguiado»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/el-misterio-azteca-de-la-ciudad-de-mexico-juego-de): 1 h, desde MXN 126 · EUR 6.",
+          "[«Joyas ocultas de Ciudad de México: Juego de exploración autoguiada»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/joyas-ocultas-de-ciudad-de-mexico-juego-de-exploracion): 1 h 45 min, desde MXN 167 · EUR 8.",
+          "[«La ciudad perdida de San Ángel: juego de exploración autoguiada por la Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/la-ciudad-perdida-de-san-angel-juego-de-exploracion): 1 h 45 min, desde MXN 126 · EUR 6.",
+          "[«Tlaloc en Chapultepec: Juego de exploración autoguiada por la Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/tlaloc-en-chapultepec-juego-de-exploracion-autoguiada-por-la): 45 min, desde MXN 126 · EUR 6."
         ],
         "body": [
           "El cobro es en euros y la conversión a pesos es aproximada, como avisa cada ficha de [la Ciudad de México](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico)."
@@ -11749,37 +11751,37 @@
         [
           "App Audioguía: Paseo por Ciudad de México",
           "3 h",
-          "desde aprox. MXN 209 · EUR 10"
+          "desde MXN 209 · EUR 10"
         ],
         [
           "App Audioguía: Pirámides de Teotihuacán, sin entrada",
           "2 h",
-          "desde aprox. MXN 209 · EUR 10"
+          "desde MXN 209 · EUR 10"
         ],
         [
           "El enigma de Coyoacán",
           "45 min",
-          "desde aprox. MXN 126 · EUR 6"
+          "desde MXN 126 · EUR 6"
         ],
         [
           "El misterio azteca de la Ciudad de México",
           "1 h",
-          "desde aprox. MXN 126 · EUR 6"
+          "desde MXN 126 · EUR 6"
         ],
         [
           "Joyas ocultas de Ciudad de México",
           "1 h 45 min",
-          "desde aprox. MXN 167 · EUR 8"
+          "desde MXN 167 · EUR 8"
         ],
         [
           "La ciudad perdida de San Ángel",
           "1 h 45 min",
-          "desde aprox. MXN 126 · EUR 6"
+          "desde MXN 126 · EUR 6"
         ],
         [
           "Tlaloc en Chapultepec",
           "45 min",
-          "desde aprox. MXN 126 · EUR 6"
+          "desde MXN 126 · EUR 6"
         ]
       ],
       "source": {
@@ -11874,8 +11876,8 @@
     "en": {
       "targetTerm": "self-guided tours in mexico city",
       "title": "Which self-guided tours are there in Mexico City, and which suits you?",
-      "summary": "Seven self-guided tours in CDMX, from 45 min to 3 h and from approx. MXN 126: where they start, how they work and which to pick.",
-      "enBreve": "The [Mexico City catalog](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico) has seven self-guided tours: two audio-guide apps (2 h and 3 h, from approx. MXN 209) and five exploration games from 45 min to 1 h 45 min, from approx. MXN 126. You do them with your phone, at your own pace and at any hour. Before buying, check each listing's starting point and language: not all are in Spanish.",
+      "summary": "Seven self-guided tours in CDMX, from 45 min to 3 h and from MXN 126: where they start, how they work and which to pick.",
+      "enBreve": "The [Mexico City catalog](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico) has seven self-guided tours: two audio-guide apps (2 h and 3 h, from MXN 209) and five exploration games from 45 min to 1 h 45 min, from MXN 126. You do them with your phone, at your own pace and at any hour. Before buying, check each listing's starting point and language: not all are in Spanish.",
       "entrada": "You want to see CDMX without depending on a group schedule, but without getting lost among streets and museums either. Here we compare the catalog's self-guided tours by length, price, starting point and language. It's part of the guide [Mexico City](/blog/mexico); if you prefer an in-person guide, first look at [the walking tour of the Historic Center](/blog/mexico/tour-a-pie-por-el-centro-historico-de-la-cdmx) or all the [experiences in Mexico City](/destinos/mx/ciudad-de-mexico).",
       "sections": [
         {
@@ -11887,15 +11889,15 @@
         },
         {
           "h2": "How many self-guided tours are there in Mexico City and how much do they cost?",
-          "answer": "There are seven, from 45 min to 3 h and from approx. MXN 126 to approx. MXN 209 per person, according to their listings on [the Mexico City page](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico).",
+          "answer": "There are seven, from 45 min to 3 h and from MXN 126 to approx. MXN 209 per person, according to their listings on [the Mexico City page](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico).",
           "list": [
-            "[«App Audioguía: Paseo por Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/app-audioguia-paseo-por-ciudad-de-mexico): 3 h, from approx. MXN 209 · EUR 10.",
-            "[«App Audioguía: Pirámides de Teotihuacán, Ciudad de México - sin entrada»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/app-audioguia-piramides-de-teotihuacan-ciudad-de-mexico-sin): 2 h, from approx. MXN 209 · EUR 10.",
-            "[«El enigma de Coyoacán: juego de exploración autoguiado en Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/el-enigma-de-coyoacan-juego-de-exploracion-autoguiado-en): 45 min, from approx. MXN 126 · EUR 6.",
-            "[«El misterio azteca de la Ciudad de México: juego de exploración autoguiado»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/el-misterio-azteca-de-la-ciudad-de-mexico-juego-de): 1 h, from approx. MXN 126 · EUR 6.",
-            "[«Joyas ocultas de Ciudad de México: Juego de exploración autoguiada»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/joyas-ocultas-de-ciudad-de-mexico-juego-de-exploracion): 1 h 45 min, from approx. MXN 167 · EUR 8.",
-            "[«La ciudad perdida de San Ángel: juego de exploración autoguiada por la Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/la-ciudad-perdida-de-san-angel-juego-de-exploracion): 1 h 45 min, from approx. MXN 126 · EUR 6.",
-            "[«Tlaloc en Chapultepec: Juego de exploración autoguiada por la Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/tlaloc-en-chapultepec-juego-de-exploracion-autoguiada-por-la): 45 min, from approx. MXN 126 · EUR 6."
+            "[«App Audioguía: Paseo por Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/app-audioguia-paseo-por-ciudad-de-mexico): 3 h, from MXN 209 · EUR 10.",
+            "[«App Audioguía: Pirámides de Teotihuacán, Ciudad de México - sin entrada»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/app-audioguia-piramides-de-teotihuacan-ciudad-de-mexico-sin): 2 h, from MXN 209 · EUR 10.",
+            "[«El enigma de Coyoacán: juego de exploración autoguiado en Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/el-enigma-de-coyoacan-juego-de-exploracion-autoguiado-en): 45 min, from MXN 126 · EUR 6.",
+            "[«El misterio azteca de la Ciudad de México: juego de exploración autoguiado»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/el-misterio-azteca-de-la-ciudad-de-mexico-juego-de): 1 h, from MXN 126 · EUR 6.",
+            "[«Joyas ocultas de Ciudad de México: Juego de exploración autoguiada»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/joyas-ocultas-de-ciudad-de-mexico-juego-de-exploracion): 1 h 45 min, from MXN 167 · EUR 8.",
+            "[«La ciudad perdida de San Ángel: juego de exploración autoguiada por la Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/la-ciudad-perdida-de-san-angel-juego-de-exploracion): 1 h 45 min, from MXN 126 · EUR 6.",
+            "[«Tlaloc en Chapultepec: Juego de exploración autoguiada por la Ciudad de México»](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/tlaloc-en-chapultepec-juego-de-exploracion-autoguiada-por-la): 45 min, from MXN 126 · EUR 6."
           ],
           "body": [
             "Payment is in euros and the peso conversion is approximate, as each listing for [Mexico City](https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico) warns."
@@ -11960,37 +11962,37 @@
           [
             "Audio guide app: Mexico City walk",
             "3 h",
-            "from approx. MXN 209 · EUR 10"
+            "from MXN 209 · EUR 10"
           ],
           [
             "Audio guide app: Teotihuacán pyramids, no entrance",
             "2 h",
-            "from approx. MXN 209 · EUR 10"
+            "from MXN 209 · EUR 10"
           ],
           [
             "The Coyoacán Enigma",
             "45 min",
-            "from approx. MXN 126 · EUR 6"
+            "from MXN 126 · EUR 6"
           ],
           [
             "The Aztec Mystery of Mexico City",
             "1 h",
-            "from approx. MXN 126 · EUR 6"
+            "from MXN 126 · EUR 6"
           ],
           [
             "Hidden Gems of Mexico City",
             "1 h 45 min",
-            "from approx. MXN 167 · EUR 8"
+            "from MXN 167 · EUR 8"
           ],
           [
             "The Lost City of San Ángel",
             "1 h 45 min",
-            "from approx. MXN 126 · EUR 6"
+            "from MXN 126 · EUR 6"
           ],
           [
             "Tlaloc in Chapultepec",
             "45 min",
-            "from approx. MXN 126 · EUR 6"
+            "from MXN 126 · EUR 6"
           ]
         ]
       },
@@ -12626,9 +12628,9 @@
       },
       {
         "h2": "¿Cuánto cuestan los tours en Budapest?",
-        "answer": "Según el catálogo, desde aprox. [MXN $209 · EUR €10](/destinos/hu/budapest) una caminata de 2 h 30 min y hasta aprox. [MXN $1,647 · EUR €79](/destinos/hu/budapest) un crucero con cena de 1 h 30 min.",
+        "answer": "Según el catálogo, desde [MXN $209 · EUR €10](/destinos/hu/budapest) una caminata de 2 h 30 min y hasta aprox. [MXN $1,647 · EUR €79](/destinos/hu/budapest) un crucero con cena de 1 h 30 min.",
         "body": [
-          "En medio quedan el [crucero nocturno por el Danubio](/destinos/hu/budapest), desde aprox. MXN $376 · EUR €18 por 1 h 15 min, y el recorrido [en bicicleta](/destinos/hu/budapest), desde aprox. MXN $605 · EUR €29 por 2 h 30 min. Los precios son aproximados y en euros, como en cada ficha; confirma el monto final en la ficha antes de elegir."
+          "En medio quedan el [crucero nocturno por el Danubio](/destinos/hu/budapest), desde MXN $376 · EUR €18 por 1 h 15 min, y el recorrido [en bicicleta](/destinos/hu/budapest), desde MXN $605 · EUR €29 por 2 h 30 min. Los precios son aproximados y en euros, como en cada ficha; confirma el monto final en la ficha antes de elegir."
         ]
       },
       {
@@ -12804,9 +12806,9 @@
         },
         {
           "h2": "How much do tours in Budapest cost?",
-          "answer": "According to the catalog, from approx. [MXN $209 · EUR €10](/destinos/hu/budapest) for a 2 h 30 min walk up to approx. [MXN $1,647 · EUR €79](/destinos/hu/budapest) for a 1 h 30 min dinner cruise.",
+          "answer": "According to the catalog, from [MXN $209 · EUR €10](/destinos/hu/budapest) for a 2 h 30 min walk up to approx. [MXN $1,647 · EUR €79](/destinos/hu/budapest) for a 1 h 30 min dinner cruise.",
           "body": [
-            "In between are the [night cruise on the Danube](/destinos/hu/budapest), from approx. MXN $376 · EUR €18 for 1 h 15 min, and the [bike tour](/destinos/hu/budapest), from approx. MXN $605 · EUR €29 for 2 h 30 min. Prices are approximate and in euros, as on each listing; confirm the final amount on the listing before choosing."
+            "In between are the [night cruise on the Danube](/destinos/hu/budapest), from MXN $376 · EUR €18 for 1 h 15 min, and the [bike tour](/destinos/hu/budapest), from MXN $605 · EUR €29 for 2 h 30 min. Prices are approximate and in euros, as on each listing; confirm the final amount on the listing before choosing."
           ]
         },
         {
@@ -13361,7 +13363,7 @@
       "clusterId": "CO-03",
       "fuentes": []
     },
-    "enBreve": "En el [catálogo de Travel Puzzle](https://travelpuzzle.com.mx/destinos/co/medellin) hay visitas guiadas por Medellín de 1 h 45 min a 5 h, con precios de referencia desde aprox. MXN $205 hasta MXN $1,026. Hay caminatas por el centro, tours con transporte y recorridos a la Comuna 13. Para entrar a Colombia como turista mexicano, el pasaporte debe estar vigente y el CheckMig se llena 24 horas antes del vuelo, según la [Embajada de México](https://embamex.sre.gob.mx/colombia/images/consulado/PreguntasFrecuentes/SoymexicanoquenecesitoparaviajaraColombia).",
+    "enBreve": "En el [catálogo de Travel Puzzle](https://travelpuzzle.com.mx/destinos/co/medellin) hay visitas guiadas por Medellín de 1 h 45 min a 5 h, con precios de referencia desde MXN $205 hasta MXN $1,026. Hay caminatas por el centro, tours con transporte y recorridos a la Comuna 13. Para entrar a Colombia como turista mexicano, el pasaporte debe estar vigente y el CheckMig se llena 24 horas antes del vuelo, según la [Embajada de México](https://embamex.sre.gob.mx/colombia/images/consulado/PreguntasFrecuentes/SoymexicanoquenecesitoparaviajaraColombia).",
     "entrada": "Medellín tiene muchas formas de recorrerse, y no todas piden el mismo tiempo ni el mismo presupuesto. Aquí comparamos las visitas guiadas del catálogo, te contamos cómo llegar a la Comuna 13 según la guía oficial de turismo y qué documentos pide Colombia. Es parte de la guía [Viajar a Colombia desde México](/blog/colombia); cuando tengas fechas, mira los [viajes a Colombia](/destinos/co).",
     "sections": [
       {
@@ -13371,17 +13373,17 @@
           "Cada ficha trae su duración y un precio de referencia. Estas son las que mejor responden a una primera visita:"
         ],
         "list": [
-          "[«Visita guiada por Medellín»](/destinos/co/medellin): visita guiada de 4 h, desde aprox. MXN $410 · EUR €20.",
-          "[«Tour por el Centro Histórico de Medellín»](/destinos/co/medellin): caminata de 4 h, desde aprox. MXN $718 · EUR €35.",
-          "[«Tour por los Lugares Destacados de Medellín, Antioquia»](/destinos/co/medellin): tour de 5 h, desde aprox. MXN $205 · EUR €10.",
-          "[«City Tour Medellín Privado, Con Transporte.»](/destinos/co/medellin): tour de 4 h, desde aprox. MXN $1,026 · EUR €50.",
-          "[«Medellín Tour: Parques del centro y mirador»](/destinos/co/medellin): caminata de 1 h 45 min, desde aprox. MXN $369 · EUR €18.",
-          "[«Graffiti Tour en la Comuna 13 & Teleférico»](/destinos/co/medellin): tour de 3 h, desde aprox. MXN $575 · EUR €28."
+          "[«Visita guiada por Medellín»](/destinos/co/medellin): visita guiada de 4 h, desde MXN $410 · EUR €20.",
+          "[«Tour por el Centro Histórico de Medellín»](/destinos/co/medellin): caminata de 4 h, desde MXN $718 · EUR €35.",
+          "[«Tour por los Lugares Destacados de Medellín, Antioquia»](/destinos/co/medellin): tour de 5 h, desde MXN $205 · EUR €10.",
+          "[«City Tour Medellín Privado, Con Transporte.»](/destinos/co/medellin): tour de 4 h, desde MXN $1,026 · EUR €50.",
+          "[«Medellín Tour: Parques del centro y mirador»](/destinos/co/medellin): caminata de 1 h 45 min, desde MXN $369 · EUR €18.",
+          "[«Graffiti Tour en la Comuna 13 & Teleférico»](/destinos/co/medellin): tour de 3 h, desde MXN $575 · EUR €28."
         ]
       },
       {
         "h2": "¿Cuánto duran y cuánto cuestan?",
-        "answer": "Según las fichas del [catálogo](https://travelpuzzle.com.mx/destinos/co/medellin), duran entre 1 h 45 min y 5 h, con precios de referencia desde aprox. MXN $205 hasta MXN $1,026.",
+        "answer": "Según las fichas del [catálogo](https://travelpuzzle.com.mx/destinos/co/medellin), duran entre 1 h 45 min y 5 h, con precios de referencia desde MXN $205 hasta MXN $1,026.",
         "body": [
           "Los precios de referencia están en euros y se muestran aproximados en pesos, como en cada [ficha de Medellín](https://travelpuzzle.com.mx/destinos/co/medellin). Antes de elegir, revisa en la ficha qué incluye cada opción y confirma el precio vigente."
         ]
@@ -13398,7 +13400,7 @@
         "answer": "La estación de metro más cercana es San Javier, en la Línea B; desde la Línea A se hace transbordo en San Antonio, según la guía de [Medellín.Travel](https://www.medellin.travel/comuna-13-3/?lang=en).",
         "body": [
           "Desde San Javier salen los buses 221i y 225i, que bajan a dos cuadras de las escalinatas donde empieza el recorrido por los murales, de acuerdo con [Medellín.Travel](https://www.medellin.travel/comuna-13-3/?lang=en). La misma guía recomienda hacer la visita con guía local y no sustituirla por ver el barrio desde el Metrocable. Esa página no muestra fecha de publicación; confirma rutas y horarios antes de salir.",
-          "Si prefieres no resolver el traslado, el [Graffiti Tour en la Comuna 13 y Teleférico](/destinos/co/medellin) dura 3 h, desde aprox. MXN $575 · EUR €28, según el [catálogo](https://travelpuzzle.com.mx/destinos/co/medellin)."
+          "Si prefieres no resolver el traslado, el [Graffiti Tour en la Comuna 13 y Teleférico](/destinos/co/medellin) dura 3 h, desde MXN $575 · EUR €28, según el [catálogo](https://travelpuzzle.com.mx/destinos/co/medellin)."
         ]
       },
       {
@@ -13425,7 +13427,7 @@
     ],
     "datos": [
       {
-        "text": "Las visitas guiadas por Medellín del catálogo duran entre 1 h 45 min y 5 h, desde aprox. MXN $205 hasta MXN $1,026.",
+        "text": "Las visitas guiadas por Medellín del catálogo duran entre 1 h 45 min y 5 h, desde MXN $205 hasta MXN $1,026.",
         "source": {
           "label": "Catálogo de Travel Puzzle: Medellín",
           "url": "https://travelpuzzle.com.mx/destinos/co/medellin"
@@ -13564,7 +13566,7 @@
       "targetTerm": "guided tours in medellin",
       "title": "How do you choose a guided tour in Medellín?",
       "summary": "Walks, tours with transport and private visits in Medellín: how long they last, reference prices and how to get to Comuna 13.",
-      "enBreve": "The [Travel Puzzle catalog](https://travelpuzzle.com.mx/destinos/co/medellin) has guided visits of Medellín from 1 h 45 min to 5 h, with reference prices from approx. MXN $205 to MXN $1,026. There are walks through the center, tours with transport and trips to Comuna 13. To enter Colombia as a Mexican tourist, your passport must be valid and CheckMig is filled in 24 hours before the flight, according to the [Mexican Embassy](https://embamex.sre.gob.mx/colombia/images/consulado/PreguntasFrecuentes/SoymexicanoquenecesitoparaviajaraColombia).",
+      "enBreve": "The [Travel Puzzle catalog](https://travelpuzzle.com.mx/destinos/co/medellin) has guided visits of Medellín from 1 h 45 min to 5 h, with reference prices from MXN $205 to MXN $1,026. There are walks through the center, tours with transport and trips to Comuna 13. To enter Colombia as a Mexican tourist, your passport must be valid and CheckMig is filled in 24 hours before the flight, according to the [Mexican Embassy](https://embamex.sre.gob.mx/colombia/images/consulado/PreguntasFrecuentes/SoymexicanoquenecesitoparaviajaraColombia).",
       "entrada": "Medellín can be explored in many ways, and they don't all take the same time or budget. Here we compare the catalog's guided visits, explain how to reach Comuna 13 according to the official tourism guide and what documents Colombia asks for. It's part of the guide [Traveling to Colombia from Mexico](/blog/colombia); once you have dates, look at the [trips to Colombia](/destinos/co).",
       "sections": [
         {
@@ -13574,17 +13576,17 @@
             "Each listing shows its duration and a reference price. These fit a first visit best:"
           ],
           "list": [
-            "[«Visita guiada por Medellín»](/destinos/co/medellin): guided visit of 4 h, from approx. MXN $410 · EUR €20.",
-            "[«Tour por el Centro Histórico de Medellín»](/destinos/co/medellin): walk of 4 h, from approx. MXN $718 · EUR €35.",
-            "[«Tour por los Lugares Destacados de Medellín, Antioquia»](/destinos/co/medellin): tour of 5 h, from approx. MXN $205 · EUR €10.",
-            "[«City Tour Medellín Privado, Con Transporte.»](/destinos/co/medellin): tour of 4 h, from approx. MXN $1,026 · EUR €50.",
-            "[«Medellín Tour: Parques del centro y mirador»](/destinos/co/medellin): walk of 1 h 45 min, from approx. MXN $369 · EUR €18.",
-            "[«Graffiti Tour en la Comuna 13 & Teleférico»](/destinos/co/medellin): tour of 3 h, from approx. MXN $575 · EUR €28."
+            "[«Visita guiada por Medellín»](/destinos/co/medellin): guided visit of 4 h, from MXN $410 · EUR €20.",
+            "[«Tour por el Centro Histórico de Medellín»](/destinos/co/medellin): walk of 4 h, from MXN $718 · EUR €35.",
+            "[«Tour por los Lugares Destacados de Medellín, Antioquia»](/destinos/co/medellin): tour of 5 h, from MXN $205 · EUR €10.",
+            "[«City Tour Medellín Privado, Con Transporte.»](/destinos/co/medellin): tour of 4 h, from MXN $1,026 · EUR €50.",
+            "[«Medellín Tour: Parques del centro y mirador»](/destinos/co/medellin): walk of 1 h 45 min, from MXN $369 · EUR €18.",
+            "[«Graffiti Tour en la Comuna 13 & Teleférico»](/destinos/co/medellin): tour of 3 h, from MXN $575 · EUR €28."
           ]
         },
         {
           "h2": "How long do they last and how much do they cost?",
-          "answer": "According to the [catalog](https://travelpuzzle.com.mx/destinos/co/medellin) listings, they last between 1 h 45 min and 5 h, with reference prices from approx. MXN $205 to MXN $1,026.",
+          "answer": "According to the [catalog](https://travelpuzzle.com.mx/destinos/co/medellin) listings, they last between 1 h 45 min and 5 h, with reference prices from MXN $205 to MXN $1,026.",
           "body": [
             "Reference prices are in euros and shown as approximate pesos, as on each [Medellín listing](https://travelpuzzle.com.mx/destinos/co/medellin). Before choosing, check what each option includes and confirm the current price."
           ]
@@ -13601,7 +13603,7 @@
           "answer": "The nearest metro station is San Javier, on Line B; from Line A you change at San Antonio, according to the [Medellín.Travel](https://www.medellin.travel/comuna-13-3/?lang=en) guide.",
           "body": [
             "From San Javier, buses 221i and 225i leave and drop you two blocks from the stairways where the mural tour starts, according to [Medellín.Travel](https://www.medellin.travel/comuna-13-3/?lang=en). The same guide recommends doing the visit with a local guide rather than replacing it with a view from the Metrocable. That page shows no publication date; confirm routes and schedules before you go.",
-            "If you'd rather not sort out the transfer, the [Graffiti Tour in Comuna 13 and Cable Car](/destinos/co/medellin) lasts 3 h, from approx. MXN $575 · EUR €28, per the [catalog](https://travelpuzzle.com.mx/destinos/co/medellin)."
+            "If you'd rather not sort out the transfer, the [Graffiti Tour in Comuna 13 and Cable Car](/destinos/co/medellin) lasts 3 h, from MXN $575 · EUR €28, per the [catalog](https://travelpuzzle.com.mx/destinos/co/medellin)."
           ]
         },
         {
@@ -13628,7 +13630,7 @@
       ],
       "datos": [
         {
-          "text": "The catalog's guided visits of Medellín last between 1 h 45 min and 5 h, from approx. MXN $205 to MXN $1,026."
+          "text": "The catalog's guided visits of Medellín last between 1 h 45 min and 5 h, from MXN $205 to MXN $1,026."
         },
         {
           "text": "To reach Comuna 13 by metro, the nearest station is San Javier (Line B), changing at San Antonio."
@@ -15138,6 +15140,7 @@
     "pillar": "china",
     "targetTerm": "como pagar en china siendo turista",
     "title": "¿Cómo pagar en China siendo turista: tarjeta, QR o efectivo?",
+    "seoTitle": "Pagar en China como turista 2026: tarjeta, QR o efectivo",
     "summary": "Alipay y WeChat Pay aceptan tarjetas internacionales, hay topes para extranjeros y el efectivo sigue vigente. Lo que dicen las fuentes oficiales.",
     "draft": false,
     "publishedAt": "2026-11-27",
@@ -15312,6 +15315,7 @@
     "en": {
       "targetTerm": "how to pay in china as a tourist",
       "title": "How to pay in China as a tourist: card, QR code or cash?",
+      "seoTitle": "Paying in China as a tourist 2026: card, QR or cash",
       "summary": "Alipay and WeChat Pay accept international cards, foreigners face limits and cash is still legal tender. What the official sources say.",
       "enBreve": "Yes, you can pay in China with a foreign card: according to [People's Daily (12 Apr 2024)](https://en.people.cn/n3/2024/0412/c90000-20156127.html), Alipay and WeChat Pay let you link international cards, including Visa and Mastercard. The [People's Bank of China (1 Mar 2024)](https://camlmac.pbc.gov.cn/en/3688241/3688663/3688666/2025080817504215799/index.html) recommends cards for large amounts, QR codes for small ones and no refusal of cash. Carry all three options and check the current limits before you travel.",
       "entrada": "Before a first trip to China, the practical question is how to pay for a taxi, a meal or a ticket when almost everyone scans a code. Here we sum up what official sources and recent publications say about cards, QR codes and cash. It is part of the guide [Traveling to China from Mexico](/blog/china); once you have dates, see the [trips to China](/destinos/cn).",
@@ -15838,7 +15842,7 @@
         "h2": "¿Cuánto cuesta y qué incluye la excursión a la Laguna Humantay?",
         "answer": "La ficha de día completo parte de aprox. MXN $905 · USD $46 por adulto en servicio compartido, con transporte y guía, según la [ficha del sitio](/destinos/pe/cusco/laguna-humantay-iwp-pe-t01-019).",
         "body": [
-          "La misma [ficha](/destinos/pe/cusco/laguna-humantay-iwp-pe-t01-019) aclara que la entrada, la alimentación y las propinas no van incluidas, así que conviene llevar efectivo para esos gastos. Si prefieres ir solo con tu grupo, el servicio privado aparece desde aprox. MXN $7,019 · USD $357 en esa [ficha](/destinos/pe/cusco/laguna-humantay-iwp-pe-t01-019), con cotización para grupos de 1 persona o de 9 o más."
+          "La misma [ficha](/destinos/pe/cusco/laguna-humantay-iwp-pe-t01-019) aclara que la entrada, la alimentación y las propinas no van incluidas, así que conviene llevar efectivo para esos gastos. Si prefieres ir solo con tu grupo, el servicio privado aparece desde MXN $7,019 · USD $357 en esa [ficha](/destinos/pe/cusco/laguna-humantay-iwp-pe-t01-019), con cotización para grupos de 1 persona o de 9 o más."
         ]
       },
       {
@@ -17548,7 +17552,7 @@
         "h2": "¿Qué se puede ver en Chapultepec el sábado?",
         "answer": "Puedes combinar el castillo y el museo en un mismo día: el castillo abre de martes a domingo de 9:00 a 17:00, según el [INAH](https://lugares.inah.gob.mx/en/node/4961), y el museo de 9:00 a 18:00, según la [ficha del museo en el INAH](https://lugares.inah.gob.mx/en/node/4955).",
         "body": [
-          "Como el castillo cierra una hora antes, conviene empezar por él. Si quieres que alguien te cuente el contexto, el catálogo tiene la visita guiada «Ciudad de México: Visita imprescindible al Museo Nacional de Antropología» (3 h, desde aprox. MXN $939 · EUR €44, [ver en el catálogo](/destinos/mx/ciudad-de-mexico)) y la «Visita privada al Castillo de Chapultepec en Ciudad de México» (3 h, desde aprox. MXN $555 · EUR €26, [ver en el catálogo](/destinos/mx/ciudad-de-mexico))."
+          "Como el castillo cierra una hora antes, conviene empezar por él. Si quieres que alguien te cuente el contexto, el catálogo tiene la visita guiada «Ciudad de México: Visita imprescindible al Museo Nacional de Antropología» (3 h, desde MXN $939 · EUR €44, [ver en el catálogo](/destinos/mx/ciudad-de-mexico)) y la «Visita privada al Castillo de Chapultepec en Ciudad de México» (3 h, desde MXN $555 · EUR €26, [ver en el catálogo](/destinos/mx/ciudad-de-mexico))."
         ]
       },
       {
@@ -17570,12 +17574,12 @@
         "answer": "Es una buena opción si te gustan las zonas arqueológicas: el [INAH](https://lugares.inah.gob.mx/en/fut-cultura/6731) muestra horario de 8:00 a 17:00 todos los días.",
         "body": [
           "El [boletín del INAH del 13 de marzo de 2026](https://www.inah.gob.mx/images/boletines/2026/106/Boletin_106.pdf) informó que el boleto de acceso costaba $210, con descuento a $105 para público nacional y extranjeros residentes con documento probatorio, y que el domingo la entrada era gratuita para ellos. Esas condiciones se anunciaron para un operativo especial de ese mes, y la página de horarios del INAH no muestra fecha de actualización: confirma precio y horario antes de ir.",
-          "Si prefieres no resolver el traslado por tu cuenta, el catálogo tiene el «Tour Teotihuacan con Transporte Privado» (6 h 30 min, desde aprox. MXN $2,027 · EUR €95, [ver en el catálogo](/destinos/mx/ciudad-de-mexico))."
+          "Si prefieres no resolver el traslado por tu cuenta, el catálogo tiene el «Tour Teotihuacan con Transporte Privado» (6 h 30 min, desde MXN $2,027 · EUR €95, [ver en el catálogo](/destinos/mx/ciudad-de-mexico))."
         ]
       },
       {
         "h2": "¿Qué hago si prefiero caminar y comer en lugar de ir a museos?",
-        "answer": "Cambia el domingo por Coyoacán: el catálogo tiene el «Tour Privado de Historia y Gastronomía por el Barrio de Coyoacán en la Ciudad de México» (3 h, desde aprox. MXN $1,217 · EUR €57, [ver en el catálogo](/destinos/mx/ciudad-de-mexico)).",
+        "answer": "Cambia el domingo por Coyoacán: el catálogo tiene el «Tour Privado de Historia y Gastronomía por el Barrio de Coyoacán en la Ciudad de México» (3 h, desde MXN $1,217 · EUR €57, [ver en el catálogo](/destinos/mx/ciudad-de-mexico)).",
         "body": [
           "Otra forma de recorrer la ciudad a tu ritmo es un juego o audioguía en el celular; lo contamos en la entrada sobre los [tours autoguiados en la Ciudad de México](/blog/mexico/tours-autoguiados-en-la-ciudad-de-mexico)."
         ]
@@ -17742,7 +17746,7 @@
           "h2": "What can you see in Chapultepec on Saturday?",
           "answer": "You can combine the castle and the museum in one day: the castle is open Tuesday to Sunday from 9:00 to 17:00, according to [INAH](https://lugares.inah.gob.mx/en/node/4961), and the museum from 9:00 to 18:00, according to the [museum page at INAH](https://lugares.inah.gob.mx/en/node/4955).",
           "body": [
-            "Since the castle closes an hour earlier, it makes sense to start there. If you want someone to explain the context, the catalog has the guided visit «Ciudad de México: Visita imprescindible al Museo Nacional de Antropología» (3 h, from approx. MXN $939 · EUR €44, [see it in the catalog](/destinos/mx/ciudad-de-mexico)) and the «Visita privada al Castillo de Chapultepec en Ciudad de México» (3 h, from approx. MXN $555 · EUR €26, [see it in the catalog](/destinos/mx/ciudad-de-mexico))."
+            "Since the castle closes an hour earlier, it makes sense to start there. If you want someone to explain the context, the catalog has the guided visit «Ciudad de México: Visita imprescindible al Museo Nacional de Antropología» (3 h, from MXN $939 · EUR €44, [see it in the catalog](/destinos/mx/ciudad-de-mexico)) and the «Visita privada al Castillo de Chapultepec en Ciudad de México» (3 h, from MXN $555 · EUR €26, [see it in the catalog](/destinos/mx/ciudad-de-mexico))."
           ]
         },
         {
@@ -17764,12 +17768,12 @@
           "answer": "It is a good option if you like archaeological sites: [INAH](https://lugares.inah.gob.mx/en/fut-cultura/6731) shows hours of 8:00 to 17:00 every day.",
           "body": [
             "The [INAH bulletin of 13 March 2026](https://www.inah.gob.mx/images/boletines/2026/106/Boletin_106.pdf) reported that the entry ticket cost $210, discounted to $105 for domestic visitors and foreign residents with proof of residence, and that on Sunday entry was free for them. Those conditions were announced for a special operation that month, and INAH's hours page shows no update date: confirm price and hours before you go.",
-            "If you would rather not sort out the transfer yourself, the catalog has the «Tour Teotihuacan con Transporte Privado» (6 h 30 min, from approx. MXN $2,027 · EUR €95, [see it in the catalog](/destinos/mx/ciudad-de-mexico))."
+            "If you would rather not sort out the transfer yourself, the catalog has the «Tour Teotihuacan con Transporte Privado» (6 h 30 min, from MXN $2,027 · EUR €95, [see it in the catalog](/destinos/mx/ciudad-de-mexico))."
           ]
         },
         {
           "h2": "What if you prefer walking and eating to visiting museums?",
-          "answer": "Swap Sunday for Coyoacán: the catalog has the «Tour Privado de Historia y Gastronomía por el Barrio de Coyoacán en la Ciudad de México» (3 h, from approx. MXN $1,217 · EUR €57, [see it in the catalog](/destinos/mx/ciudad-de-mexico)).",
+          "answer": "Swap Sunday for Coyoacán: the catalog has the «Tour Privado de Historia y Gastronomía por el Barrio de Coyoacán en la Ciudad de México» (3 h, from MXN $1,217 · EUR €57, [see it in the catalog](/destinos/mx/ciudad-de-mexico)).",
           "body": [
             "Another way to explore the city at your own pace is a game or audio guide on your phone; we cover it in the entry on [self-guided tours in Mexico City](/blog/mexico/tours-autoguiados-en-la-ciudad-de-mexico)."
           ]
@@ -18418,13 +18422,13 @@
       },
       {
         "h2": "¿Cuánto cuestan y cómo se cancelan estos tours?",
-        "answer": "El tour por la City sale desde aprox. MXN $342 · EUR €16 y el de Soho desde aprox. MXN $769 · EUR €36, según el catálogo ([City](/tours?search=Londres), [Soho](/tours?search=Londres)).",
+        "answer": "El tour por la City sale desde MXN $342 · EUR €16 y el de Soho desde MXN $769 · EUR €36, según el catálogo ([City](/tours?search=Londres), [Soho](/tours?search=Londres)).",
         "body": [
           "Los precios son aproximados y en euros, como en el catálogo. Ambos tours tienen cancelación gratis hasta 24 h antes, según el catálogo para [la City](/tours?search=Londres) y [Soho](/tours?search=Londres). Para ver más opciones, entra a [Londres en Travel Puzzle](/tours?search=Londres)."
         ],
         "list": [
-          "[Tour a pie por la City de Londres](/tours?search=Londres): Caminata · 2 h · desde aprox. MXN $342 · EUR €16.",
-          "[Tour por Soho con fish & chips y pinta](/tours?search=Londres): Caminata · 2 h 30 min · desde aprox. MXN $769 · EUR €36."
+          "[Tour a pie por la City de Londres](/tours?search=Londres): Caminata · 2 h · desde MXN $342 · EUR €16.",
+          "[Tour por Soho con fish & chips y pinta](/tours?search=Londres): Caminata · 2 h 30 min · desde MXN $769 · EUR €36."
         ]
       },
       {
@@ -18637,8 +18641,8 @@
             "Prices are approximate and in euros, as in the catalog. Both tours have free cancellation up to 24 h before, according to the catalog for [the City](/tours?search=Londres) and [Soho](/tours?search=Londres). To see more options, go to [London on Travel Puzzle](/tours?search=Londres)."
           ],
           "list": [
-            "[Walking tour of the City of London](/tours?search=Londres): Walk · 2 h · from approx. MXN $342 · EUR €16.",
-            "[Soho tour with fish & chips and a pint](/tours?search=Londres): Walk · 2 h 30 min · from approx. MXN $769 · EUR €36."
+            "[Walking tour of the City of London](/tours?search=Londres): Walk · 2 h · from MXN $342 · EUR €16.",
+            "[Soho tour with fish & chips and a pint](/tours?search=Londres): Walk · 2 h 30 min · from MXN $769 · EUR €36."
           ]
         },
         {
@@ -19263,6 +19267,7 @@
     "pillar": "china",
     "targetTerm": "internet en china para turistas",
     "title": "¿Cómo tener internet en China siendo turista: SIM, eSIM y apps bloqueadas?",
+    "seoTitle": "Internet en China para turistas 2026: SIM, eSIM y apps",
     "summary": "Con pasaporte puedes sacar una SIM china, hay eSIM en algunas compañías y varias apps de Occidente están bloqueadas. Lo que dicen las fuentes oficiales.",
     "draft": false,
     "publishedAt": "2026-12-10",
@@ -19447,6 +19452,7 @@
     "en": {
       "targetTerm": "internet in china for tourists",
       "title": "How to get internet in China as a tourist: SIM, eSIM and blocked apps?",
+      "seoTitle": "Internet in China for tourists 2026: SIM, eSIM and apps",
       "summary": "With a passport you can get a Chinese SIM, some carriers offer eSIM and several Western apps are blocked. What the official sources say.",
       "enBreve": "Yes, you can get online in China, but not the way you do in Mexico. The [United Kingdom](https://www.gov.uk/foreign-travel-advice/china/safety-and-security) says Google, Facebook, YouTube and X are permanently blocked. To connect, the [Chinese Ministry of Commerce guide (19 Jan 2026)](https://www.enghunan.gov.cn/hneng/Services/QuickLinks/QA/202601/t20260119_33679943.html) says you can get a SIM with your passport at China Telecom, China Mobile or China Unicom, and that some offer eSIM. Install the apps you need before you go.",
       "entrada": "Landing in China and finding that your maps or email won't open is a bad start. Here we gather what official sources say about local SIMs, eSIMs and the apps that don't work, so you leave with your phone ready. It is part of the guide [Traveling to China from Mexico](/blog/china); once you have dates, see the [trips to China](/destinos/cn).",
@@ -19980,6 +19986,7 @@
     "pillar": "colombia",
     "targetTerm": "requisitos de entrada a colombia para mexicanos",
     "title": "¿Qué piden para entrar a Colombia desde México: visa, pasaporte y Check-Mig?",
+    "seoTitle": "Requisitos para entrar a Colombia desde México 2026",
     "summary": "Como turista mexicano no necesitas visa para Colombia. Te piden pasaporte vigente, boleto de salida y fondos; el Check-Mig se sugiere y es gratis.",
     "draft": false,
     "publishedAt": "2026-12-11",
@@ -20175,6 +20182,7 @@
     "en": {
       "targetTerm": "colombia entry requirements for mexicans",
       "title": "What do you need to enter Colombia from Mexico: visa, passport and Check-Mig?",
+      "seoTitle": "Colombia entry requirements 2026 for Mexican travelers",
       "summary": "Mexican tourists don't need a visa for Colombia. You need a valid passport, an onward ticket and funds; Check-Mig is suggested and free.",
       "enBreve": "If you travel as a tourist, you don't need a visa to enter Colombia, according to the [SRE Traveler's Guide](https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/255-colombia). Bring a passport valid until the end of your trip and in good condition, a return or onward ticket and money for your stay. The [Migración Colombia Check-Mig](https://www.migracioncolombia.gov.co/tramites-y-servicios/aplicativos/checkmig) pre-registration isn't mandatory, but it's suggested and free. On arrival, the officer decides how many days you get.",
       "entrada": "Nobody wants to get stuck at immigration on the first day of vacation. Here we gather what the SRE and Migración Colombia ask for so you arrive with everything in order. It's part of the [Colombia from Mexico](/blog/colombia) guide; once you have dates, look at the [trips to Colombia](/destinos/co).",
@@ -21568,6 +21576,7 @@
     "pillar": "argentina",
     "targetTerm": "cuando viajar a argentina",
     "title": "¿Cuándo viajar a Argentina para ver Iguazú y el glaciar Perito Moreno?",
+    "seoTitle": "Mejor época para viajar a Argentina 2026: Iguazú y glaciar",
     "summary": "Iguazú se visita todo el año y Los Glaciares conviene de septiembre a abril. Qué cambia por temporada y qué excursiones hay en cada destino.",
     "draft": false,
     "publishedAt": "2026-12-13",
@@ -21743,6 +21752,7 @@
     "en": {
       "targetTerm": "when to travel to argentina",
       "title": "When should you travel to Argentina to see Iguazú and the Perito Moreno glacier?",
+      "seoTitle": "Best time to visit Argentina 2026: Iguazú and Perito Moreno",
       "summary": "Iguazú can be visited year-round and Los Glaciares is best from September to April. What changes by season and which trips each place offers.",
       "enBreve": "It depends on where you go. Iguazú Falls can be enjoyed all year, according to [National Parks](https://www.argentina.gob.ar/parquesnacionales/nea/parque-nacional-iguazu/panoramica), though it's busier in the Argentine summer and in July. For the Perito Moreno glacier, the recommended season runs from September to April; from May to October it's cold and snowfall closes some activities, according to [National Parks](https://www.argentina.gob.ar/parquesnacionales/patagonia-austral/parque-nacional-los-glaciares/panoramica). If you want both, plan the trip within that window.",
       "entrada": "Argentina goes from jungle to ice, so the question of when to go has two answers. Here we gather what the National Parks say about Iguazú and Los Glaciares, and which trips each one offers. It's part of the [Argentina from Mexico](/blog/argentina) guide; once you have dates, look at the [experiences in Argentina](/destinos/ar).",
@@ -22231,6 +22241,7 @@
     "pillar": "peru",
     "targetTerm": "boletos para machu picchu",
     "title": "¿Cuándo comprar boletos para Machu Picchu 2027 y cómo cambia la venta?",
+    "seoTitle": "Boletos para Machu Picchu 2027: cuándo comprar y cambios",
     "summary": "La venta de boletos para Machu Picchu 2027 abre el 15 de diciembre, mes por mes, y desde enero se podrán comprar hasta 365 días antes.",
     "draft": false,
     "publishedAt": "2026-12-14",
@@ -22490,6 +22501,7 @@
     "en": {
       "targetTerm": "machu picchu tickets 2027",
       "title": "When can you buy Machu Picchu tickets for 2027, and what is changing?",
+      "seoTitle": "Machu Picchu tickets 2027: when to buy and what changes",
       "summary": "Machu Picchu 2027 tickets go on sale December 15, month by month, and from January you can buy up to 365 days ahead.",
       "enBreve": "Tickets to visit Machu Picchu in 2027 go on sale on December 15, 2026, but not all at once: each visiting month opens on a different day through December 25, according to [Peru's Ministry of Culture](https://www.gob.pe/institucion/cultura/noticias/1485799-desde-el-15-de-diciembre-se-inicia-la-venta-de-boletos-de-ingreso-a-machupicchu-y-camino-inka-para-el-2027-segun-cronograma). From January 1, 2027, sales become continuous, up to 365 days in advance. If you already have dates, find the day your month opens and keep your passport handy.",
       "entrada": "If you are traveling to Peru in 2027, the date that matters most is not your flight: it is the day tickets for your month open. Here we lay out the official calendar and show which tours already include the entry ticket. It is part of the [Peru and Machu Picchu](/blog/peru) guide; once you have dates, browse the [trips to Peru](/destinos/pe).",
@@ -25706,6 +25718,745 @@
           "alts": [
             "Strada soleggiata con case dipinte di colori vivaci e panchine a La Boca",
             "Edificio bianco di stile francese di fronte al fiume a Tigre, sotto un cielo azzurro"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "tours-en-oporto",
+    "pillar": "europa",
+    "targetTerm": "tours en oporto",
+    "title": "¿Qué tours hacer en Oporto: a pie, de mercado o de un día a Guimarães?",
+    "summary": "En Oporto hay visitas a pie por el centro, un recorrido por el Mercado de Bolhão y excursiones de un día a Braga, Guimarães o Arouca. Cómo elegir.",
+    "draft": false,
+    "publishedAt": "2026-12-18",
+    "author": "claudia",
+    "categoria": "viajes",
+    "origen": "agente-diario",
+    "mix": "pago",
+    "tema": {
+      "tipo": "calendario",
+      "clusterId": "EU-12",
+      "fuentes": []
+    },
+    "enBreve": "Si tienes poco tiempo en Oporto, empieza por el centro histórico: en el catálogo hay una [visita guiada al Palacio Episcopal](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) de 1 hora y un [recorrido por el Mercado de Bolhão](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada) de 3 horas. Con un día libre, la salida más completa es la [excursión a Braga y Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino), de 8 horas. Antes de reservar, revisa en cada ficha el idioma del guía y qué incluye.",
+    "entrada": "Oporto se recorre bien a pie, pero varias de sus salidas de un día están fuera de la ciudad. Aquí ordenamos los tours de pago del catálogo, qué ver en cada uno y cuál tiene guía en español. Es parte de la guía [Europa, primer viaje](/blog/europa); cuando tengas fechas, mira los [tours en Europa](/tours?search=Europa).",
+    "sections": [
+      {
+        "h2": "¿Qué tours con costo hay en Oporto?",
+        "answer": "En la [página de Oporto del catálogo](/destinos/pt/porto) hay visitas guiadas a pie, recorridos gastronómicos y excursiones de un día; las de costo aparecen primero.",
+        "list": [
+          "«Excursión de un día a Braga y Guimaraes con Almuerzo y Vino»: [excursión de 8 horas](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino), con guía en inglés, español y portugués, desde EUR 90 por persona.",
+          "«Excursión de un Día a Oporto: Puente de Arouca y Pasarelas de Paiva»: [excursión de 6 horas](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de), con guía en inglés y portugués, desde EUR 100 por persona.",
+          "«Mercado de Bolhão en Oporto Visita gastronómica guiada»: [caminata de 3 horas](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada), con guía en inglés, desde EUR 60 por persona.",
+          "«Palacio Episcopal de Oporto: Visita Guiada»: [visita de 1 hora](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada), con guía en inglés, español y portugués, entre otros idiomas, desde EUR 10 por persona."
+        ]
+      },
+      {
+        "h2": "¿Por qué empezar por el centro histórico?",
+        "answer": "Porque es Patrimonio Mundial y, según la [UNESCO](https://whc.unesco.org/en/list/755/), concentra 2,000 años de historia junto a la desembocadura del Duero.",
+        "body": [
+          "La [UNESCO](https://whc.unesco.org/en/list/755/) explica que los romanos llamaron a la ciudad Portus, «el puerto», en el siglo I a. C., y que el núcleo románico de la catedral es del siglo XII. Dentro de la zona protegida están también la Bolsa, la estación de São Bento, el puente Luis I y el Monasterio de Serra do Pilar.",
+          "Para entrar a uno de sus edificios con guía, la [visita al Palacio Episcopal](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) es corta y cabe en la mañana o en la tarde de cualquier día."
+        ]
+      },
+      {
+        "h2": "¿Qué excursión de un día hacer desde Oporto?",
+        "answer": "Si te interesa la historia, Braga y Guimarães; si prefieres naturaleza, el puente de Arouca y las pasarelas del Paiva, en una [excursión de 6 horas](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de).",
+        "body": [
+          "Según la [UNESCO](https://whc.unesco.org/en/list/1031/), Guimarães fue la primera capital de Portugal en el siglo XII y su centro histórico conserva el trazo medieval. La [excursión a Braga y Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino) suma almuerzo y vino; lo que incluye exactamente está en su ficha."
+        ]
+      },
+      {
+        "h2": "¿Qué tour en Oporto tiene guía en español?",
+        "answer": "Según sus fichas, la [excursión a Braga y Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino) y la [visita al Palacio Episcopal](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) tienen guía en español.",
+        "body": [
+          "El [recorrido por el Mercado de Bolhão](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada) va en inglés y la [excursión a Arouca](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de) en inglés y portugués. Si el idioma es lo que más pesa, revísalo en la ficha antes de reservar."
+        ]
+      },
+      {
+        "h2": "¿Cómo combino Oporto con Lisboa?",
+        "answer": "Deja al menos un día completo para una excursión y el resto para la ciudad; si también vas a Lisboa, lee nuestra entrada sobre [excursiones de un día desde Lisboa](/blog/europa/excursiones-de-un-dia-desde-lisboa).",
+        "body": [
+          "En la [página de Oporto](/destinos/pt/porto) verás primero las experiencias con costo y después las demás. Si es tu primer viaje a Europa, la guía [Europa, primer viaje](/blog/europa) junta lo que conviene revisar antes de salir."
+        ]
+      }
+    ],
+    "datos": [
+      {
+        "text": "Los romanos llamaron a Oporto Portus, «el puerto», en el siglo I a. C.",
+        "source": {
+          "label": "UNESCO, Centro histórico de Oporto",
+          "url": "https://whc.unesco.org/en/list/755/"
+        },
+        "checkedAt": "2026-12-18"
+      },
+      {
+        "text": "El núcleo románico de la catedral de Oporto data del siglo XII.",
+        "source": {
+          "label": "UNESCO, Centro histórico de Oporto",
+          "url": "https://whc.unesco.org/en/list/755/"
+        },
+        "checkedAt": "2026-12-18"
+      },
+      {
+        "text": "Guimarães fue la primera capital de Portugal en el siglo XII.",
+        "source": {
+          "label": "UNESCO, Centro histórico de Guimarães",
+          "url": "https://whc.unesco.org/en/list/1031/"
+        },
+        "checkedAt": "2026-12-18"
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 18 de diciembre de 2026) y del catálogo del sitio. Duraciones, idiomas y precios salen de las fichas de cada tour.",
+    "visual": {
+      "kind": "tabla",
+      "caption": "Tours de pago en Oporto en el catálogo. Fuente: fichas de Travel Puzzle, consultadas el 18 de diciembre de 2026.",
+      "head": [
+        "Tour",
+        "Duración",
+        "Idiomas del guía",
+        "Desde (por persona)"
+      ],
+      "rows": [
+        [
+          "Braga y Guimarães, con almuerzo y vino",
+          "8 h",
+          "Inglés, español, portugués",
+          "EUR 90"
+        ],
+        [
+          "Puente de Arouca y pasarelas del Paiva",
+          "6 h",
+          "Inglés, portugués",
+          "EUR 100"
+        ],
+        [
+          "Mercado de Bolhão, visita gastronómica",
+          "3 h",
+          "Inglés",
+          "EUR 60"
+        ],
+        [
+          "Palacio Episcopal, visita guiada",
+          "1 h",
+          "Inglés, español, portugués y otros",
+          "EUR 10"
+        ]
+      ],
+      "source": {
+        "label": "Catálogo de Travel Puzzle, Oporto",
+        "url": "https://travelpuzzle.com.mx/destinos/pt/porto"
+      }
+    },
+    "cta": {
+      "kind": "comercial",
+      "label": "Ver tours en Europa"
+    },
+    "cover": {
+      "src": "/blog/img/tours-en-oporto/portada-oporto",
+      "alt": "Casas de colores de Oporto escalonadas sobre la orilla del río Duero",
+      "credit": "Foto: Marco D'Abramo / Unsplash",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "origen": {
+        "banco": "unsplash",
+        "id": "rSepq4T-CtA",
+        "pagina": "https://unsplash.com/photos/a-large-body-of-water-with-a-bunch-of-buildings-on-top-of-it-rSepq4T-CtA",
+        "autor": "Marco D'Abramo",
+        "descarga": "https://images.unsplash.com/photo-1642197288459-a038450c6217"
+      }
+    },
+    "imagenes": [
+      {
+        "formato": "dos",
+        "despues": 2,
+        "pie": "El Duero en Oporto y el castillo de Guimarães, a un día de distancia.",
+        "fotos": [
+          {
+            "src": "/blog/img/tours-en-oporto/puente-duero",
+            "alt": "Puente sobre el río Duero con el caserío de Oporto al fondo",
+            "credit": "Foto: Sergiy Kmet / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "XDgD3U4YWSU",
+              "pagina": "https://unsplash.com/photos/a-bridge-over-a-body-of-water-with-a-city-in-the-background-XDgD3U4YWSU",
+              "autor": "Sergiy Kmet",
+              "descarga": "https://images.unsplash.com/photo-1740421216260-0444c93ca15f"
+            }
+          },
+          {
+            "src": "/blog/img/tours-en-oporto/castillo-guimaraes",
+            "alt": "Castillo de piedra de Guimarães sobre una colina con árboles y pasto",
+            "credit": "Foto: Wendell Adriel L.S. / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "5SBe9zotWy0",
+              "pagina": "https://unsplash.com/photos/a-castle-with-trees-and-grass-with-guimaraes-castle-in-the-background-5SBe9zotWy0",
+              "autor": "Wendell Adriel L.S.",
+              "descarga": "https://images.unsplash.com/photo-1662149191062-68917c79bbd6"
+            }
+          }
+        ]
+      }
+    ],
+    "en": {
+      "targetTerm": "tours in porto",
+      "title": "Which tours to take in Porto: walking, market or a day trip to Guimarães?",
+      "summary": "Porto has walking visits in the centre, a Bolhão Market tour and day trips to Braga, Guimarães or Arouca. How to choose.",
+      "enBreve": "If you're short on time in Porto, start with the historic centre: the catalog has a [guided visit to the Bishop's Palace](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) lasting 1 hour and a [Bolhão Market tour](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada) lasting 3 hours. With a free day, the fullest option is the [trip to Braga and Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino), lasting 8 hours. Before booking, check each page for the guide's language and what's included.",
+      "entrada": "Porto is easy to explore on foot, but several of its day outings are outside the city. Here we sort out the paid tours in the catalog, what each one covers and which have a Spanish-speaking guide. It's part of the [Europe, first trip](/blog/europa) guide; once you have dates, look at the [tours in Europe](/tours?search=Europa).",
+      "sections": [
+        {
+          "h2": "Which paid tours are there in Porto?",
+          "answer": "The [Porto page of the catalog](/destinos/pt/porto) has guided walking visits, food tours and day trips; paid ones are listed first.",
+          "list": [
+            "«Excursión de un día a Braga y Guimaraes con Almuerzo y Vino»: an [8-hour trip](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino), with a guide in English, Spanish and Portuguese, from EUR 90 per person.",
+            "«Excursión de un Día a Oporto: Puente de Arouca y Pasarelas de Paiva»: a [6-hour trip](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de), with a guide in English and Portuguese, from EUR 100 per person.",
+            "«Mercado de Bolhão en Oporto Visita gastronómica guiada»: a [3-hour walk](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada), with a guide in English, from EUR 60 per person.",
+            "«Palacio Episcopal de Oporto: Visita Guiada»: a [1-hour visit](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada), with a guide in English, Spanish and Portuguese, among other languages, from EUR 10 per person."
+          ]
+        },
+        {
+          "h2": "Why start with the historic centre?",
+          "answer": "Because it's a World Heritage site and, according to [UNESCO](https://whc.unesco.org/en/list/755/), it holds 2,000 years of history at the mouth of the Douro.",
+          "body": [
+            "[UNESCO](https://whc.unesco.org/en/list/755/) explains that the Romans named the city Portus, \"the port\", in the 1st century BC, and that the cathedral's Romanesque core dates from the 12th century. The protected area also includes the Stock Exchange, São Bento station, the Luiz I bridge and the Monastery of Serra do Pilar.",
+            "To go inside one of its buildings with a guide, the [Bishop's Palace visit](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) is short and fits into any morning or afternoon."
+          ]
+        },
+        {
+          "h2": "Which day trip to take from Porto?",
+          "answer": "For history, Braga and Guimarães; for nature, the Arouca bridge and the Paiva walkways, on a [6-hour trip](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de).",
+          "body": [
+            "According to [UNESCO](https://whc.unesco.org/en/list/1031/), Guimarães was Portugal's first capital in the 12th century and its historic centre keeps its medieval layout. The [Braga and Guimarães trip](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino) adds lunch and wine; exactly what's included is on its page."
+          ]
+        },
+        {
+          "h2": "Which Porto tour has a Spanish-speaking guide?",
+          "answer": "According to their pages, the [Braga and Guimarães trip](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino) and the [Bishop's Palace visit](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) have Spanish-speaking guides.",
+          "body": [
+            "The [Bolhão Market tour](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada) is in English and the [Arouca trip](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de) in English and Portuguese. If language matters most, check it on the page before booking."
+          ]
+        },
+        {
+          "h2": "How do I combine Porto with Lisbon?",
+          "answer": "Set aside at least one full day for a trip and keep the rest for the city; if you're also going to Lisbon, read our post on [day trips from Lisbon](/blog/europa/excursiones-de-un-dia-desde-lisboa).",
+          "body": [
+            "On the [Porto page](/destinos/pt/porto) you'll see paid experiences first and the rest after. If it's your first trip to Europe, the [Europe, first trip](/blog/europa) guide gathers what to check before you leave."
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "The Romans named Porto Portus, \"the port\", in the 1st century BC."
+        },
+        {
+          "text": "The Romanesque core of Porto's cathedral dates from the 12th century."
+        },
+        {
+          "text": "Guimarães was Portugal's first capital in the 12th century."
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 18 December 2026) and the site's catalog. Durations, languages and prices come from each tour's page.",
+      "visual": {
+        "caption": "Paid tours in Porto in the catalog. Source: Travel Puzzle tour pages, checked on 18 December 2026.",
+        "head": [
+          "Tour",
+          "Duration",
+          "Guide languages",
+          "From (per person)"
+        ],
+        "rows": [
+          [
+            "Braga and Guimarães, with lunch and wine",
+            "8 h",
+            "English, Spanish, Portuguese",
+            "EUR 90"
+          ],
+          [
+            "Arouca bridge and Paiva walkways",
+            "6 h",
+            "English, Portuguese",
+            "EUR 100"
+          ],
+          [
+            "Bolhão Market food tour",
+            "3 h",
+            "English",
+            "EUR 60"
+          ],
+          [
+            "Bishop's Palace guided visit",
+            "1 h",
+            "English, Spanish, Portuguese and others",
+            "EUR 10"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "See tours in Europe"
+      },
+      "cover": {
+        "alt": "Porto's colourful houses stacked along the bank of the Douro River"
+      },
+      "imagenes": [
+        {
+          "pie": "The Douro in Porto and Guimarães castle, a day trip away.",
+          "alts": [
+            "Bridge over the Douro River with Porto houses in the background",
+            "Guimarães stone castle on a hill with trees and grass"
+          ]
+        }
+      ]
+    },
+    "pt": {
+      "targetTerm": "passeios no porto",
+      "title": "Quais passeios fazer no Porto: a pé, de mercado ou um bate-volta a Guimarães?",
+      "summary": "No Porto há visitas a pé pelo centro, um passeio pelo Mercado do Bolhão e bate-voltas a Braga, Guimarães ou Arouca. Como escolher.",
+      "enBreve": "Se você tem pouco tempo no Porto, comece pelo centro histórico: o catálogo tem uma [visita guiada ao Paço Episcopal](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) de 1 hora e um [passeio pelo Mercado do Bolhão](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada) de 3 horas. Com um dia livre, a opção mais completa é a [excursão a Braga e Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino), de 8 horas. Antes de reservar, confira em cada página o idioma do guia e o que está incluído.",
+      "entrada": "O Porto se percorre bem a pé, mas vários dos seus passeios de um dia ficam fora da cidade. Aqui organizamos os passeios pagos do catálogo, o que cada um cobre e quais têm guia em espanhol. Faz parte do guia [Europa, primeira viagem](/blog/europa); quando tiver datas, veja os [passeios na Europa](/tours?search=Europa).",
+      "sections": [
+        {
+          "h2": "Quais passeios pagos existem no Porto?",
+          "answer": "A [página do Porto no catálogo](/destinos/pt/porto) tem visitas guiadas a pé, passeios gastronômicos e bate-voltas; os pagos aparecem primeiro.",
+          "list": [
+            "«Excursión de un día a Braga y Guimaraes con Almuerzo y Vino»: [excursão de 8 horas](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino), com guia em inglês, espanhol e português, a partir de EUR 90 por pessoa.",
+            "«Excursión de un Día a Oporto: Puente de Arouca y Pasarelas de Paiva»: [excursão de 6 horas](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de), com guia em inglês e português, a partir de EUR 100 por pessoa.",
+            "«Mercado de Bolhão en Oporto Visita gastronómica guiada»: [caminhada de 3 horas](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada), com guia em inglês, a partir de EUR 60 por pessoa.",
+            "«Palacio Episcopal de Oporto: Visita Guiada»: [visita de 1 hora](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada), com guia em inglês, espanhol e português, entre outros idiomas, a partir de EUR 10 por pessoa."
+          ]
+        },
+        {
+          "h2": "Por que começar pelo centro histórico?",
+          "answer": "Porque é Patrimônio Mundial e, segundo a [UNESCO](https://whc.unesco.org/en/list/755/), reúne 2.000 anos de história junto à foz do Douro.",
+          "body": [
+            "A [UNESCO](https://whc.unesco.org/en/list/755/) explica que os romanos chamaram a cidade de Portus, «o porto», no século I a.C., e que o núcleo românico da catedral é do século XII. A área protegida inclui também a Bolsa, a estação de São Bento, a ponte Luís I e o Mosteiro da Serra do Pilar.",
+            "Para entrar em um dos seus edifícios com guia, a [visita ao Paço Episcopal](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) é curta e cabe em qualquer manhã ou tarde."
+          ]
+        },
+        {
+          "h2": "Qual bate-volta fazer a partir do Porto?",
+          "answer": "Para história, Braga e Guimarães; para natureza, a ponte de Arouca e os passadiços do Paiva, numa [excursão de 6 horas](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de).",
+          "body": [
+            "Segundo a [UNESCO](https://whc.unesco.org/en/list/1031/), Guimarães foi a primeira capital de Portugal no século XII e seu centro histórico conserva o traçado medieval. A [excursão a Braga e Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino) inclui almoço e vinho; o que está incluído exatamente está na página."
+          ]
+        },
+        {
+          "h2": "Qual passeio no Porto tem guia em espanhol?",
+          "answer": "Segundo as páginas, a [excursão a Braga e Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino) e a [visita ao Paço Episcopal](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) têm guia em espanhol.",
+          "body": [
+            "O [passeio pelo Mercado do Bolhão](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada) é em inglês e a [excursão a Arouca](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de) em inglês e português. Se o idioma for o mais importante, confira na página antes de reservar."
+          ]
+        },
+        {
+          "h2": "Como combinar o Porto com Lisboa?",
+          "answer": "Reserve pelo menos um dia inteiro para uma excursão e o resto para a cidade; se também for a Lisboa, leia nosso post sobre [bate-voltas a partir de Lisboa](/blog/europa/excursiones-de-un-dia-desde-lisboa).",
+          "body": [
+            "Na [página do Porto](/destinos/pt/porto) você verá primeiro as experiências pagas e depois as demais. Se é sua primeira viagem à Europa, o guia [Europa, primeira viagem](/blog/europa) reúne o que convém revisar antes de sair."
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "Os romanos chamaram o Porto de Portus, «o porto», no século I a.C."
+        },
+        {
+          "text": "O núcleo românico da catedral do Porto data do século XII."
+        },
+        {
+          "text": "Guimarães foi a primeira capital de Portugal no século XII."
+        }
+      ],
+      "comoLoSabemos": "Escrito pela equipe editorial da Travel Puzzle com apoio de IA, a partir das fontes públicas indicadas (consultadas em 18 de dezembro de 2026) e do catálogo do site. Durações, idiomas e preços vêm da página de cada passeio.",
+      "visual": {
+        "caption": "Passeios pagos no Porto no catálogo. Fonte: páginas da Travel Puzzle, consultadas em 18 de dezembro de 2026.",
+        "head": [
+          "Passeio",
+          "Duração",
+          "Idiomas do guia",
+          "A partir de (por pessoa)"
+        ],
+        "rows": [
+          [
+            "Braga e Guimarães, com almoço e vinho",
+            "8 h",
+            "Inglês, espanhol, português",
+            "EUR 90"
+          ],
+          [
+            "Ponte de Arouca e passadiços do Paiva",
+            "6 h",
+            "Inglês, português",
+            "EUR 100"
+          ],
+          [
+            "Mercado do Bolhão, passeio gastronômico",
+            "3 h",
+            "Inglês",
+            "EUR 60"
+          ],
+          [
+            "Paço Episcopal, visita guiada",
+            "1 h",
+            "Inglês, espanhol, português e outros",
+            "EUR 10"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "Ver passeios na Europa"
+      },
+      "cover": {
+        "alt": "Casas coloridas do Porto escalonadas na margem do rio Douro"
+      },
+      "imagenes": [
+        {
+          "pie": "O Douro no Porto e o castelo de Guimarães, a um dia de distância.",
+          "alts": [
+            "Ponte sobre o rio Douro com as casas do Porto ao fundo",
+            "Castelo de pedra de Guimarães sobre uma colina com árvores e grama"
+          ]
+        }
+      ]
+    },
+    "fr": {
+      "targetTerm": "visites à porto",
+      "title": "Quelles visites faire à Porto : à pied, au marché ou une excursion à Guimarães ?",
+      "summary": "À Porto, il y a des visites à pied du centre, un tour du marché du Bolhão et des excursions d'une journée à Braga, Guimarães ou Arouca.",
+      "enBreve": "Si vous avez peu de temps à Porto, commencez par le centre historique : le catalogue propose une [visite guidée du Palais épiscopal](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) d'1 heure et un [tour du marché du Bolhão](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada) de 3 heures. Avec une journée libre, l'option la plus complète est l'[excursion à Braga et Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino), de 8 heures. Avant de réserver, vérifiez sur chaque fiche la langue du guide et ce qui est inclus.",
+      "entrada": "Porto se découvre facilement à pied, mais plusieurs de ses sorties d'une journée se trouvent hors de la ville. Voici les visites payantes du catalogue, ce que couvre chacune et lesquelles ont un guide hispanophone. Cela fait partie du guide [Europe, premier voyage](/blog/europa) ; quand vous aurez vos dates, regardez les [visites en Europe](/tours?search=Europa).",
+      "sections": [
+        {
+          "h2": "Quelles visites payantes y a-t-il à Porto ?",
+          "answer": "La [page de Porto du catalogue](/destinos/pt/porto) propose des visites guidées à pied, des visites gastronomiques et des excursions d'une journée ; les payantes apparaissent en premier.",
+          "list": [
+            "«Excursión de un día a Braga y Guimaraes con Almuerzo y Vino» : [excursion de 8 heures](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino), avec guide en anglais, espagnol et portugais, à partir de EUR 90 par personne.",
+            "«Excursión de un Día a Oporto: Puente de Arouca y Pasarelas de Paiva» : [excursion de 6 heures](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de), avec guide en anglais et portugais, à partir de EUR 100 par personne.",
+            "«Mercado de Bolhão en Oporto Visita gastronómica guiada» : [promenade de 3 heures](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada), avec guide en anglais, à partir de EUR 60 par personne.",
+            "«Palacio Episcopal de Oporto: Visita Guiada» : [visite d'1 heure](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada), avec guide en anglais, espagnol et portugais, entre autres langues, à partir de EUR 10 par personne."
+          ]
+        },
+        {
+          "h2": "Pourquoi commencer par le centre historique ?",
+          "answer": "Parce qu'il est inscrit au patrimoine mondial et, selon l'[UNESCO](https://whc.unesco.org/en/list/755/), réunit 2 000 ans d'histoire à l'embouchure du Douro.",
+          "body": [
+            "L'[UNESCO](https://whc.unesco.org/en/list/755/) explique que les Romains ont nommé la ville Portus, « le port », au Ier siècle av. J.-C., et que le noyau roman de la cathédrale date du XIIe siècle. La zone protégée comprend aussi la Bourse, la gare de São Bento, le pont Luís I et le monastère de Serra do Pilar.",
+            "Pour entrer dans l'un de ses bâtiments avec un guide, la [visite du Palais épiscopal](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) est courte et tient dans n'importe quelle matinée ou après-midi."
+          ]
+        },
+        {
+          "h2": "Quelle excursion d'une journée faire depuis Porto ?",
+          "answer": "Pour l'histoire, Braga et Guimarães ; pour la nature, le pont d'Arouca et les passerelles du Paiva, lors d'une [excursion de 6 heures](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de).",
+          "body": [
+            "Selon l'[UNESCO](https://whc.unesco.org/en/list/1031/), Guimarães a été la première capitale du Portugal au XIIe siècle et son centre historique conserve son tracé médiéval. L'[excursion à Braga et Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino) ajoute déjeuner et vin ; ce qui est inclus exactement figure sur sa fiche."
+          ]
+        },
+        {
+          "h2": "Quelle visite à Porto a un guide hispanophone ?",
+          "answer": "Selon leurs fiches, l'[excursion à Braga et Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino) et la [visite du Palais épiscopal](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) ont un guide hispanophone.",
+          "body": [
+            "Le [tour du marché du Bolhão](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada) est en anglais et l'[excursion à Arouca](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de) en anglais et portugais. Si la langue compte le plus, vérifiez-la sur la fiche avant de réserver."
+          ]
+        },
+        {
+          "h2": "Comment combiner Porto et Lisbonne ?",
+          "answer": "Gardez au moins une journée entière pour une excursion et le reste pour la ville ; si vous allez aussi à Lisbonne, lisez notre article sur les [excursions d'une journée depuis Lisbonne](/blog/europa/excursiones-de-un-dia-desde-lisboa).",
+          "body": [
+            "Sur la [page de Porto](/destinos/pt/porto), vous verrez d'abord les expériences payantes, puis les autres. Si c'est votre premier voyage en Europe, le guide [Europe, premier voyage](/blog/europa) réunit ce qu'il faut vérifier avant de partir."
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "Les Romains ont nommé Porto Portus, « le port », au Ier siècle av. J.-C."
+        },
+        {
+          "text": "Le noyau roman de la cathédrale de Porto date du XIIe siècle."
+        },
+        {
+          "text": "Guimarães a été la première capitale du Portugal au XIIe siècle."
+        }
+      ],
+      "comoLoSabemos": "Rédigé par l'équipe éditoriale de Travel Puzzle avec l'aide de l'IA, à partir des sources publiques citées (consultées le 18 décembre 2026) et du catalogue du site. Durées, langues et prix proviennent de la fiche de chaque visite.",
+      "visual": {
+        "caption": "Visites payantes à Porto dans le catalogue. Source : fiches Travel Puzzle, consultées le 18 décembre 2026.",
+        "head": [
+          "Visite",
+          "Durée",
+          "Langues du guide",
+          "À partir de (par personne)"
+        ],
+        "rows": [
+          [
+            "Braga et Guimarães, avec déjeuner et vin",
+            "8 h",
+            "Anglais, espagnol, portugais",
+            "EUR 90"
+          ],
+          [
+            "Pont d'Arouca et passerelles du Paiva",
+            "6 h",
+            "Anglais, portugais",
+            "EUR 100"
+          ],
+          [
+            "Marché du Bolhão, visite gastronomique",
+            "3 h",
+            "Anglais",
+            "EUR 60"
+          ],
+          [
+            "Palais épiscopal, visite guidée",
+            "1 h",
+            "Anglais, espagnol, portugais et autres",
+            "EUR 10"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "Voir les visites en Europe"
+      },
+      "cover": {
+        "alt": "Maisons colorées de Porto étagées sur la rive du Douro"
+      },
+      "imagenes": [
+        {
+          "pie": "Le Douro à Porto et le château de Guimarães, à une journée d'excursion.",
+          "alts": [
+            "Pont sur le Douro avec les maisons de Porto en arrière-plan",
+            "Château de pierre de Guimarães sur une colline avec des arbres et de l'herbe"
+          ]
+        }
+      ]
+    },
+    "de": {
+      "targetTerm": "touren in porto",
+      "title": "Welche Touren in Porto: zu Fuß, über den Markt oder ein Tagesausflug nach Guimarães?",
+      "summary": "In Porto gibt es Rundgänge durch das Zentrum, eine Tour über den Bolhão-Markt und Tagesausflüge nach Braga, Guimarães oder Arouca.",
+      "enBreve": "Wenn du in Porto wenig Zeit hast, beginne mit der Altstadt: Im Katalog gibt es eine [Führung durch den Bischofspalast](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) von 1 Stunde und eine [Tour über den Bolhão-Markt](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada) von 3 Stunden. Mit einem freien Tag ist der [Ausflug nach Braga und Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino) mit 8 Stunden die umfassendste Option. Prüfe vor der Buchung auf jeder Seite die Sprache des Guides und die Leistungen.",
+      "entrada": "Porto lässt sich gut zu Fuß erkunden, aber mehrere Tagesausflüge führen aus der Stadt hinaus. Hier ordnen wir die kostenpflichtigen Touren im Katalog, was jede abdeckt und welche einen spanischsprachigen Guide haben. Das gehört zum Leitfaden [Europa, erste Reise](/blog/europa); wenn du deine Daten hast, sieh dir die [Touren in Europa](/tours?search=Europa) an.",
+      "sections": [
+        {
+          "h2": "Welche kostenpflichtigen Touren gibt es in Porto?",
+          "answer": "Die [Porto-Seite im Katalog](/destinos/pt/porto) hat geführte Rundgänge, kulinarische Touren und Tagesausflüge; die kostenpflichtigen stehen zuerst.",
+          "list": [
+            "«Excursión de un día a Braga y Guimaraes con Almuerzo y Vino»: [Ausflug von 8 Stunden](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino), mit Guide auf Englisch, Spanisch und Portugiesisch, ab EUR 90 pro Person.",
+            "«Excursión de un Día a Oporto: Puente de Arouca y Pasarelas de Paiva»: [Ausflug von 6 Stunden](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de), mit Guide auf Englisch und Portugiesisch, ab EUR 100 pro Person.",
+            "«Mercado de Bolhão en Oporto Visita gastronómica guiada»: [Rundgang von 3 Stunden](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada), mit Guide auf Englisch, ab EUR 60 pro Person.",
+            "«Palacio Episcopal de Oporto: Visita Guiada»: [Besuch von 1 Stunde](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada), mit Guide auf Englisch, Spanisch und Portugiesisch, neben anderen Sprachen, ab EUR 10 pro Person."
+          ]
+        },
+        {
+          "h2": "Warum mit der Altstadt beginnen?",
+          "answer": "Weil sie Weltkulturerbe ist und laut [UNESCO](https://whc.unesco.org/en/list/755/) 2.000 Jahre Geschichte an der Mündung des Douro vereint.",
+          "body": [
+            "Die [UNESCO](https://whc.unesco.org/en/list/755/) erklärt, dass die Römer die Stadt im 1. Jahrhundert v. Chr. Portus, „der Hafen“, nannten und dass der romanische Kern der Kathedrale aus dem 12. Jahrhundert stammt. Zum geschützten Gebiet gehören auch die Börse, der Bahnhof São Bento, die Brücke Luís I und das Kloster Serra do Pilar.",
+            "Um eines ihrer Gebäude mit Guide zu betreten, ist die [Führung durch den Bischofspalast](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) kurz und passt in jeden Vormittag oder Nachmittag."
+          ]
+        },
+        {
+          "h2": "Welchen Tagesausflug von Porto aus machen?",
+          "answer": "Für Geschichte Braga und Guimarães; für Natur die Brücke von Arouca und die Paiva-Stege, auf einem [Ausflug von 6 Stunden](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de).",
+          "body": [
+            "Laut [UNESCO](https://whc.unesco.org/en/list/1031/) war Guimarães im 12. Jahrhundert die erste Hauptstadt Portugals, und die Altstadt bewahrt ihren mittelalterlichen Grundriss. Der [Ausflug nach Braga und Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino) umfasst Mittagessen und Wein; was genau enthalten ist, steht auf der Seite."
+          ]
+        },
+        {
+          "h2": "Welche Tour in Porto hat einen spanischsprachigen Guide?",
+          "answer": "Laut ihren Seiten haben der [Ausflug nach Braga und Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino) und die [Führung durch den Bischofspalast](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) einen spanischsprachigen Guide.",
+          "body": [
+            "Die [Tour über den Bolhão-Markt](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada) ist auf Englisch und der [Ausflug nach Arouca](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de) auf Englisch und Portugiesisch. Wenn dir die Sprache am wichtigsten ist, prüfe sie vor der Buchung auf der Seite."
+          ]
+        },
+        {
+          "h2": "Wie kombiniere ich Porto mit Lissabon?",
+          "answer": "Plane mindestens einen ganzen Tag für einen Ausflug und den Rest für die Stadt; wenn du auch nach Lissabon fährst, lies unseren Beitrag über [Tagesausflüge ab Lissabon](/blog/europa/excursiones-de-un-dia-desde-lisboa).",
+          "body": [
+            "Auf der [Porto-Seite](/destinos/pt/porto) siehst du zuerst die kostenpflichtigen Erlebnisse und danach die übrigen. Wenn es deine erste Europareise ist, fasst der Leitfaden [Europa, erste Reise](/blog/europa) zusammen, was du vor der Abreise prüfen solltest."
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "Die Römer nannten Porto im 1. Jahrhundert v. Chr. Portus, „der Hafen“."
+        },
+        {
+          "text": "Der romanische Kern der Kathedrale von Porto stammt aus dem 12. Jahrhundert."
+        },
+        {
+          "text": "Guimarães war im 12. Jahrhundert die erste Hauptstadt Portugals."
+        }
+      ],
+      "comoLoSabemos": "Verfasst vom Redaktionsteam von Travel Puzzle mit Unterstützung von KI, auf Grundlage der verlinkten öffentlichen Quellen (abgerufen am 18. Dezember 2026) und des Katalogs der Website. Dauer, Sprachen und Preise stammen von der Seite jeder Tour.",
+      "visual": {
+        "caption": "Kostenpflichtige Touren in Porto im Katalog. Quelle: Seiten von Travel Puzzle, abgerufen am 18. Dezember 2026.",
+        "head": [
+          "Tour",
+          "Dauer",
+          "Sprachen des Guides",
+          "Ab (pro Person)"
+        ],
+        "rows": [
+          [
+            "Braga und Guimarães, mit Mittagessen und Wein",
+            "8 h",
+            "Englisch, Spanisch, Portugiesisch",
+            "EUR 90"
+          ],
+          [
+            "Brücke von Arouca und Paiva-Stege",
+            "6 h",
+            "Englisch, Portugiesisch",
+            "EUR 100"
+          ],
+          [
+            "Bolhão-Markt, kulinarische Tour",
+            "3 h",
+            "Englisch",
+            "EUR 60"
+          ],
+          [
+            "Bischofspalast, Führung",
+            "1 h",
+            "Englisch, Spanisch, Portugiesisch und weitere",
+            "EUR 10"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "Touren in Europa ansehen"
+      },
+      "cover": {
+        "alt": "Bunte Häuser von Porto, terrassenförmig am Ufer des Douro"
+      },
+      "imagenes": [
+        {
+          "pie": "Der Douro in Porto und die Burg von Guimarães, einen Tagesausflug entfernt.",
+          "alts": [
+            "Brücke über den Douro mit den Häusern von Porto im Hintergrund",
+            "Steinerne Burg von Guimarães auf einem Hügel mit Bäumen und Gras"
+          ]
+        }
+      ]
+    },
+    "it": {
+      "targetTerm": "tour a porto",
+      "title": "Quali tour fare a Porto: a piedi, al mercato o una gita di un giorno a Guimarães?",
+      "summary": "A Porto ci sono visite a piedi del centro, un tour del Mercato del Bolhão e gite di un giorno a Braga, Guimarães o Arouca. Come scegliere.",
+      "enBreve": "Se hai poco tempo a Porto, inizia dal centro storico: nel catalogo c'è una [visita guidata al Palazzo Episcopale](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) di 1 ora e un [tour del Mercato del Bolhão](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada) di 3 ore. Con un giorno libero, l'opzione più completa è la [gita a Braga e Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino), di 8 ore. Prima di prenotare, controlla in ogni scheda la lingua della guida e cosa è incluso.",
+      "entrada": "Porto si gira bene a piedi, ma diverse gite di un giorno sono fuori città. Qui mettiamo in ordine i tour a pagamento del catalogo, cosa copre ciascuno e quali hanno una guida in spagnolo. Fa parte della guida [Europa, primo viaggio](/blog/europa); quando avrai le date, guarda i [tour in Europa](/tours?search=Europa).",
+      "sections": [
+        {
+          "h2": "Quali tour a pagamento ci sono a Porto?",
+          "answer": "La [pagina di Porto del catalogo](/destinos/pt/porto) ha visite guidate a piedi, tour gastronomici e gite di un giorno; quelli a pagamento compaiono per primi.",
+          "list": [
+            "«Excursión de un día a Braga y Guimaraes con Almuerzo y Vino»: [gita di 8 ore](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino), con guida in inglese, spagnolo e portoghese, da EUR 90 a persona.",
+            "«Excursión de un Día a Oporto: Puente de Arouca y Pasarelas de Paiva»: [gita di 6 ore](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de), con guida in inglese e portoghese, da EUR 100 a persona.",
+            "«Mercado de Bolhão en Oporto Visita gastronómica guiada»: [passeggiata di 3 ore](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada), con guida in inglese, da EUR 60 a persona.",
+            "«Palacio Episcopal de Oporto: Visita Guiada»: [visita di 1 ora](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada), con guida in inglese, spagnolo e portoghese, tra le altre lingue, da EUR 10 a persona."
+          ]
+        },
+        {
+          "h2": "Perché iniziare dal centro storico?",
+          "answer": "Perché è Patrimonio dell'Umanità e, secondo l'[UNESCO](https://whc.unesco.org/en/list/755/), riunisce 2.000 anni di storia alla foce del Douro.",
+          "body": [
+            "L'[UNESCO](https://whc.unesco.org/en/list/755/) spiega che i Romani chiamarono la città Portus, «il porto», nel I secolo a.C., e che il nucleo romanico della cattedrale risale al XII secolo. L'area protetta comprende anche la Borsa, la stazione di São Bento, il ponte Luís I e il Monastero di Serra do Pilar.",
+            "Per entrare in uno dei suoi edifici con una guida, la [visita al Palazzo Episcopale](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) è breve e sta in qualsiasi mattina o pomeriggio."
+          ]
+        },
+        {
+          "h2": "Quale gita di un giorno fare da Porto?",
+          "answer": "Per la storia, Braga e Guimarães; per la natura, il ponte di Arouca e le passerelle del Paiva, in una [gita di 6 ore](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de).",
+          "body": [
+            "Secondo l'[UNESCO](https://whc.unesco.org/en/list/1031/), Guimarães fu la prima capitale del Portogallo nel XII secolo e il suo centro storico conserva l'impianto medievale. La [gita a Braga e Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino) aggiunge pranzo e vino; cosa è incluso esattamente è nella scheda."
+          ]
+        },
+        {
+          "h2": "Quale tour a Porto ha una guida in spagnolo?",
+          "answer": "Secondo le schede, la [gita a Braga e Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino) e la [visita al Palazzo Episcopale](/destinos/pt/porto/palacio-episcopal-de-oporto-visita-guiada) hanno una guida in spagnolo.",
+          "body": [
+            "Il [tour del Mercato del Bolhão](/destinos/pt/porto/mercado-de-bolhao-en-oporto-visita-gastronomica-guiada) è in inglese e la [gita ad Arouca](/destinos/pt/porto/excursion-de-un-dia-a-oporto-puente-de-arouca-y-pasarelas-de) in inglese e portoghese. Se la lingua conta più di tutto, controllala nella scheda prima di prenotare."
+          ]
+        },
+        {
+          "h2": "Come abbino Porto a Lisbona?",
+          "answer": "Tieni almeno un giorno intero per una gita e il resto per la città; se vai anche a Lisbona, leggi il nostro articolo sulle [gite di un giorno da Lisbona](/blog/europa/excursiones-de-un-dia-desde-lisboa).",
+          "body": [
+            "Nella [pagina di Porto](/destinos/pt/porto) vedrai prima le esperienze a pagamento e poi le altre. Se è il tuo primo viaggio in Europa, la guida [Europa, primo viaggio](/blog/europa) raccoglie ciò che conviene controllare prima di partire."
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "I Romani chiamarono Porto Portus, «il porto», nel I secolo a.C."
+        },
+        {
+          "text": "Il nucleo romanico della cattedrale di Porto risale al XII secolo."
+        },
+        {
+          "text": "Guimarães fu la prima capitale del Portogallo nel XII secolo."
+        }
+      ],
+      "comoLoSabemos": "Scritto dalla redazione di Travel Puzzle con il supporto dell'IA, sulla base delle fonti pubbliche collegate (consultate il 18 dicembre 2026) e del catalogo del sito. Durate, lingue e prezzi provengono dalla scheda di ogni tour.",
+      "visual": {
+        "caption": "Tour a pagamento a Porto nel catalogo. Fonte: schede di Travel Puzzle, consultate il 18 dicembre 2026.",
+        "head": [
+          "Tour",
+          "Durata",
+          "Lingue della guida",
+          "Da (a persona)"
+        ],
+        "rows": [
+          [
+            "Braga e Guimarães, con pranzo e vino",
+            "8 h",
+            "Inglese, spagnolo, portoghese",
+            "EUR 90"
+          ],
+          [
+            "Ponte di Arouca e passerelle del Paiva",
+            "6 h",
+            "Inglese, portoghese",
+            "EUR 100"
+          ],
+          [
+            "Mercato del Bolhão, tour gastronomico",
+            "3 h",
+            "Inglese",
+            "EUR 60"
+          ],
+          [
+            "Palazzo Episcopale, visita guidata",
+            "1 h",
+            "Inglese, spagnolo, portoghese e altre",
+            "EUR 10"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "Vedi i tour in Europa"
+      },
+      "cover": {
+        "alt": "Case colorate di Porto a gradoni sulla riva del Douro"
+      },
+      "imagenes": [
+        {
+          "pie": "Il Douro a Porto e il castello di Guimarães, a una gita di distanza.",
+          "alts": [
+            "Ponte sul Douro con le case di Porto sullo sfondo",
+            "Castello di pietra di Guimarães su una collina con alberi e prato"
           ]
         }
       ]

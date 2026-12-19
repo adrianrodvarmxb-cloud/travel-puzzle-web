@@ -54,6 +54,7 @@ export function sampleDaily(over: Partial<PostInput> = {}): PostInput {
     pillar: "europa",
     targetTerm: "termino diario de prueba",
     title: "¿Entrada diaria de prueba?",
+    seoTitle: "Entrada diaria de prueba 2026",
     summary: "Resumen de prueba de la entrada diaria.",
     draft: false,
     publishedAt: "2026-11-07",
@@ -84,6 +85,7 @@ export function sampleDailyEn(over: Record<string, unknown> = {}) {
   return {
     targetTerm: "test daily term",
     title: "Test daily entry?",
+    seoTitle: "Test daily entry 2026",
     summary: "Test summary of the daily entry.",
     enBreve: Array.from({ length: 45 }, () => "word").join(" "),
     entrada: "Part of the guide [Traveling to Europe from Mexico](/blog/europa). See the [tours in Europe](/tours?search=Europa).",

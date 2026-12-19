@@ -8,6 +8,7 @@ import { constanciaContratacion, formatMXN } from "@/payments/lib/email";
 import { armarVoucher, type DatosVoucher } from "./voucher";
 import { bloqueAlternativas, type AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 import { filaOperador } from "@/booking/lib/operado-en-destino"; // REQ-10794
+import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 
 // REQ-11415 (PO 13-12-2026 «Sí, las 4 plantillas»; zoefel-mila REQ-100): después de la compra también recordatorio del día
 // anterior, mañana del tour y reseña. Esos tres no tienen correo aquí: su correo es el del acompañamiento (REQ-11356, REQ-11359).
@@ -15,7 +16,7 @@ export type EstadoPostcompra = "recordatorio" | "dia_tour" | "resena";
 export type EstadoAviso = "recibida" | "confirmada" | "rechazada" | "vencida" | EstadoPostcompra;
 
 export interface DatosAviso {
-  estado: EstadoAviso; folio: string; telefono: string; idioma: "es" | "en"; nombre: string; email: string;
+  estado: EstadoAviso; folio: string; telefono: string; idioma: "es" | "en" | "pt" | "fr" | "de" | "it" /* REQ-11539; a Mila también (REQ-11541) */; nombre: string; email: string;
   viaje: string; slug?: string | null; fecha?: string | null; hora?: string | null; personas?: number | null; destino?: string | null;
   plazoHoras?: number; confirmacion?: string | null; puntoEncuentro?: string | null; cobrado?: boolean; liberada?: boolean;
   /** REQ-11371, REQ-11380: lo retenido o cobrado y el día en que vence la retención (ya formateado en el servidor). */
@@ -34,7 +35,7 @@ export interface DatosAviso {
 
 /** El cuerpo exacto que acepta Mila (AvisoReservaEntrante, .strict()). */
 export interface CuerpoAvisoMila {
-  negocio: "travel-puzzle"; folio: string; estado: EstadoAviso; telefono: string; idioma: "es" | "en"; nombre?: string; viaje: string;
+  negocio: "travel-puzzle"; folio: string; estado: EstadoAviso; telefono: string; idioma: "es" | "en" | "pt" | "fr" | "de" | "it" /* REQ-11541 */; nombre?: string; viaje: string;
   slug?: string; fecha?: string; hora?: string; personas?: number; destino?: string; plazoHoras?: number; confirmacion?: string;
   puntoEncuentro?: string; cobrado?: boolean; liberada?: boolean;
   /** REQ-11415 (zoefel-mila REQ-100 v2): foto del viaje (https) y ruta del botón en el sitio; los agrega enviarAvisoMila. */
@@ -86,7 +87,7 @@ export function cuerpoAvisoMila(a: DatosAviso): CuerpoAvisoMila | null {
   if (a.estado === "confirmada" && !confirmacion) return null;
   // REQ-11415: Mila pide la hora o el punto de encuentro en el recordatorio y en el día del tour (400 sin ellos).
   if ((a.estado === "recordatorio" || a.estado === "dia_tour") && !horaMila(a.hora) && !corta(a.puntoEncuentro, 200)) return null;
-  const c: CuerpoAvisoMila = { negocio: "travel-puzzle", folio, estado: a.estado, telefono, idioma: a.idioma === "en" ? "en" : "es", viaje };
+  const c: CuerpoAvisoMila = { negocio: "travel-puzzle", folio, estado: a.estado, telefono, idioma: idiomaCompra(a.idioma) /* REQ-11541 */, viaje };
   const nombre = corta(a.nombre, 60);
   if (nombre) c.nombre = nombre;
   if (a.slug && SLUG.test(a.slug)) c.slug = a.slug;
@@ -181,6 +182,137 @@ const T = {
     sigueRetenida: (f: string) => `You won't be charged anything. Your card is still on hold at no charge; we'll release it by ${f} at the latest.`, // REQ-11380
     otra: "If you like, we can suggest another date or another option: just reply to this email.",
   },
+  // REQ-11539
+  pt: {
+    labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Montamos sua viagem" },
+    filas: { folio: "Referência", viaje: "Viagem", fecha: "Data", hora: "Horário", personas: "Pessoas", numero: "Confirmação do operador", punto: "Ponto de encontro" },
+    recibida: {
+      asunto: "Pedimos sua vaga ao operador", titulo: "Pedimos sua vaga",
+      lead: (n: string, h?: number) => `Olá${n ? ` ${n}` : ""}, já pedimos sua vaga ao operador e avisaremos assim que ele responder${h ? ` (no máximo em ${h} h)` : ""}.`,
+      nota: "Seu cartão está apenas retido: nada é cobrado até o operador confirmar e, se não houver vaga, a retenção é liberada sem custo.",
+    },
+    confirmada: {
+      asunto: "Sua reserva está confirmada", titulo: "Confirmado!",
+      lead: (n: string) => `Pronto${n ? `, ${n}` : ""}! O operador confirmou sua reserva.`,
+      cobrado: "O valor retido no seu cartão já foi cobrado.",
+      nota: "Se tiver qualquer dúvida sobre a viagem, responda a este e-mail.",
+      asuntoPagado: "Sua reserva está confirmada e paga", tituloPagado: "Confirmado e pago!",
+      cobradoMonto: (m: string) => `O valor de ${m} retido no seu cartão já foi cobrado.`,
+      cobraAntes: (m: string, f: string) => `O valor de ${m} retido no seu cartão será cobrado no máximo em ${f}; avisaremos quando for feito.`,
+      cobraPronto: "O valor retido no seu cartão será cobrado nos próximos dias; avisaremos quando for feito.",
+    },
+    rechazada: {
+      asunto: "Não houve vaga para sua viagem", titulo: "Não houve vaga",
+      lead: (n: string) => `Sentimos muito${n ? `, ${n}` : ""}: o operador não tem vaga para sua solicitação.`,
+    },
+    vencida: {
+      asunto: "Não houve vaga para sua viagem", titulo: "Sem resposta a tempo",
+      lead: (n: string) => `Sentimos muito${n ? `, ${n}` : ""}: o operador não confirmou sua solicitação a tempo, então a cancelamos para você não ficar esperando.`,
+    },
+    sinCargo: "Você não será cobrado: a retenção do seu cartão é liberada sem custo.",
+    sigueRetenida: (f: string) => `Você não será cobrado. Seu cartão continua retido sem custo; vamos liberá-lo no máximo em ${f}.`,
+    otra: "Se quiser, propomos outra data ou outra opção: responda a este e-mail.",
+  },
+  fr: {
+    labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Nous construisons votre voyage" },
+    filas: { folio: "Référence", viaje: "Voyage", fecha: "Date", hora: "Heure", personas: "Personnes", numero: "Confirmation de l'opérateur", punto: "Point de rendez-vous" },
+    recibida: {
+      asunto: "Nous avons demandé votre place à l'opérateur", titulo: "Nous avons demandé votre place",
+      lead: (n: string, h?: number) => `Bonjour${n ? ` ${n}` : ""}, nous avons demandé votre place à l'opérateur et nous vous prévenons dès qu'il répond${h ? ` (au plus tard dans ${h} h)` : ""}.`,
+      nota: "Votre carte est seulement bloquée : rien n'est débité avant la confirmation de l'opérateur et, s'il n'y a pas de place, le blocage est levé sans frais.",
+    },
+    confirmada: {
+      asunto: "Votre réservation est confirmée", titulo: "Confirmé !",
+      lead: (n: string) => `C'est fait${n ? `, ${n}` : ""} ! L'opérateur a confirmé votre réservation.`,
+      cobrado: "Le montant bloqué sur votre carte a été débité.",
+      nota: "Pour toute question sur votre voyage, répondez à cet e-mail.",
+      asuntoPagado: "Votre réservation est confirmée et payée", tituloPagado: "Confirmé et payé !",
+      cobradoMonto: (m: string) => `Les ${m} bloqués sur votre carte ont été débités.`,
+      cobraAntes: (m: string, f: string) => `Les ${m} bloqués sur votre carte seront débités au plus tard le ${f} ; nous vous préviendrons.`,
+      cobraPronto: "Le montant bloqué sur votre carte sera débité dans les prochains jours ; nous vous préviendrons.",
+    },
+    rechazada: {
+      asunto: "Pas de place pour votre voyage", titulo: "Pas de place",
+      lead: (n: string) => `Nous sommes désolés${n ? `, ${n}` : ""} : l'opérateur n'a pas de place pour votre demande.`,
+    },
+    vencida: {
+      asunto: "Pas de place pour votre voyage", titulo: "Pas de réponse à temps",
+      lead: (n: string) => `Nous sommes désolés${n ? `, ${n}` : ""} : l'opérateur n'a pas confirmé votre demande à temps, nous l'avons donc annulée pour ne pas vous laisser attendre.`,
+    },
+    sinCargo: "Rien ne vous est facturé : le blocage de votre carte est levé sans frais.",
+    sigueRetenida: (f: string) => `Rien ne vous est facturé. Votre carte reste bloquée sans frais ; nous la libérons au plus tard le ${f}.`,
+    otra: "Si vous le souhaitez, nous vous proposons une autre date ou une autre option : répondez à cet e-mail.",
+  },
+  de: {
+    labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Wir planen Ihre Reise" },
+    filas: { folio: "Referenz", viaje: "Reise", fecha: "Datum", hora: "Uhrzeit", personas: "Personen", numero: "Bestätigung des Veranstalters", punto: "Treffpunkt" },
+    recibida: {
+      asunto: "Wir haben Ihren Platz beim Veranstalter angefragt", titulo: "Wir haben Ihren Platz angefragt",
+      lead: (n: string, h?: number) => `Hallo${n ? ` ${n}` : ""}, wir haben Ihren Platz beim Veranstalter angefragt und melden uns, sobald er antwortet${h ? ` (spätestens in ${h} h)` : ""}.`,
+      nota: "Ihre Karte ist nur reserviert: Es wird nichts belastet, bis der Veranstalter bestätigt, und wenn kein Platz frei ist, wird die Reservierung kostenlos aufgehoben.",
+    },
+    confirmada: {
+      asunto: "Ihre Buchung ist bestätigt", titulo: "Bestätigt!",
+      lead: (n: string) => `Alles erledigt${n ? `, ${n}` : ""}! Der Veranstalter hat Ihre Buchung bestätigt.`,
+      cobrado: "Der reservierte Betrag wurde Ihrer Karte belastet.",
+      nota: "Bei Fragen zu Ihrer Reise antworten Sie einfach auf diese E-Mail.",
+      asuntoPagado: "Ihre Buchung ist bestätigt und bezahlt", tituloPagado: "Bestätigt und bezahlt!",
+      cobradoMonto: (m: string) => `Die reservierten ${m} wurden Ihrer Karte belastet.`,
+      cobraAntes: (m: string, f: string) => `Die reservierten ${m} werden Ihrer Karte spätestens am ${f} belastet; wir sagen Ihnen Bescheid.`,
+      cobraPronto: "Der reservierte Betrag wird Ihrer Karte in den nächsten Tagen belastet; wir sagen Ihnen Bescheid.",
+    },
+    rechazada: {
+      asunto: "Kein Platz für Ihre Reise", titulo: "Kein Platz",
+      lead: (n: string) => `Es tut uns leid${n ? `, ${n}` : ""}: Der Veranstalter hat keinen Platz für Ihre Anfrage.`,
+    },
+    vencida: {
+      asunto: "Kein Platz für Ihre Reise", titulo: "Keine rechtzeitige Antwort",
+      lead: (n: string) => `Es tut uns leid${n ? `, ${n}` : ""}: Der Veranstalter hat Ihre Anfrage nicht rechtzeitig bestätigt, daher haben wir sie storniert, damit Sie nicht warten müssen.`,
+    },
+    sinCargo: "Ihnen wird nichts berechnet: Die Reservierung auf Ihrer Karte wird kostenlos aufgehoben.",
+    sigueRetenida: (f: string) => `Ihnen wird nichts berechnet. Ihre Karte bleibt kostenlos reserviert; wir geben sie spätestens am ${f} frei.`,
+    otra: "Wenn Sie möchten, schlagen wir Ihnen ein anderes Datum oder eine andere Option vor: Antworten Sie einfach auf diese E-Mail.",
+  },
+  it: {
+    labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Costruiamo il tuo viaggio" },
+    filas: { folio: "Riferimento", viaje: "Viaggio", fecha: "Data", hora: "Orario", personas: "Persone", numero: "Conferma dell'operatore", punto: "Punto d'incontro" },
+    recibida: {
+      asunto: "Abbiamo chiesto il tuo posto all'operatore", titulo: "Abbiamo chiesto il tuo posto",
+      lead: (n: string, h?: number) => `Ciao${n ? ` ${n}` : ""}, abbiamo già chiesto il tuo posto all'operatore e ti avvisiamo appena risponde${h ? ` (al massimo entro ${h} h)` : ""}.`,
+      nota: "La tua carta è solo bloccata: non viene addebitato nulla finché l'operatore non conferma e, se non c'è posto, il blocco viene rilasciato senza costi.",
+    },
+    confirmada: {
+      asunto: "La tua prenotazione è confermata", titulo: "Confermato!",
+      lead: (n: string) => `Fatto${n ? `, ${n}` : ""}! L'operatore ha confermato la tua prenotazione.`,
+      cobrado: "L'importo bloccato sulla tua carta è stato addebitato.",
+      nota: "Se hai qualsiasi dubbio sul viaggio, rispondi a questa e-mail.",
+      asuntoPagado: "La tua prenotazione è confermata e pagata", tituloPagado: "Confermato e pagato!",
+      cobradoMonto: (m: string) => `I ${m} bloccati sulla tua carta sono stati addebitati.`,
+      cobraAntes: (m: string, f: string) => `I ${m} bloccati sulla tua carta verranno addebitati entro il ${f}; ti avvisiamo quando succede.`,
+      cobraPronto: "L'importo bloccato sulla tua carta verrà addebitato nei prossimi giorni; ti avvisiamo quando succede.",
+    },
+    rechazada: {
+      asunto: "Nessun posto per il tuo viaggio", titulo: "Nessun posto",
+      lead: (n: string) => `Ci dispiace${n ? `, ${n}` : ""}: l'operatore non ha posto per la tua richiesta.`,
+    },
+    vencida: {
+      asunto: "Nessun posto per il tuo viaggio", titulo: "Nessuna risposta in tempo",
+      lead: (n: string) => `Ci dispiace${n ? `, ${n}` : ""}: l'operatore non ha confermato la tua richiesta in tempo, quindi l'abbiamo cancellata per non lasciarti in attesa.`,
+    },
+    sinCargo: "Non ti viene addebitato nulla: il blocco sulla tua carta viene rilasciato senza costi.",
+    sigueRetenida: (f: string) => `Non ti viene addebitato nulla. La tua carta resta bloccata senza costi; la liberiamo al massimo entro il ${f}.`,
+    otra: "Se vuoi, ti proponiamo un'altra data o un'altra opzione: rispondi a questa e-mail.",
+  },
+} as const;
+
+// REQ-11539: lo que lleva el mensaje prellenado a Mila según el estado.
+const QUIERO = {
+  es: ["quiero saber cómo va mi solicitud", "tengo una duda sobre mi viaje", "quiero otra fecha u otra opción"],
+  en: ["I'd like to know how my request is going", "I have a question about my trip", "I'd like another date or option"],
+  pt: ["quero saber como está minha solicitação", "tenho uma dúvida sobre minha viagem", "quero outra data ou outra opção"],
+  fr: ["je veux savoir où en est ma demande", "j'ai une question sur mon voyage", "je voudrais une autre date ou une autre option"],
+  de: ["ich möchte wissen, wie es mit meiner Anfrage steht", "ich habe eine Frage zu meiner Reise", "ich möchte ein anderes Datum oder eine andere Option"],
+  it: ["voglio sapere come va la mia richiesta", "ho un dubbio sul mio viaggio", "vorrei un'altra data o un'altra opzione"],
 } as const;
 
 /**
@@ -192,7 +324,8 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
   if (!to.includes("@")) return null;
   if (a.estado === "recordatorio" || a.estado === "dia_tour" || a.estado === "resena") return null; // REQ-11415
   if ((a.estado === "rechazada" || a.estado === "vencida") && a.liberada) return null;
-  const t = T[a.idioma === "en" ? "en" : "es"];
+  const l = idiomaCompra(a.idioma); // REQ-11539
+  const t = T[l];
   const n = (a.nombre ?? "").trim().split(/\s+/)[0] ?? "";
   const filas: [string, string][] = [[t.filas.folio, a.folio], [t.filas.viaje, a.viaje]];
   if (a.fecha) filas.push([t.filas.fecha, a.fecha]);
@@ -205,7 +338,7 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
     e = a.cobrado ? { asunto: t.confirmada.asuntoPagado, titulo: t.confirmada.tituloPagado } : t.confirmada; lead = t.confirmada.lead(n);
     if (a.confirmacion) filas.push([t.filas.numero, a.confirmacion]);
     if (a.puntoEncuentro && !a.voucher) filas.push([t.filas.punto, a.puntoEncuentro]);
-    if (!a.voucher) filas.push(...filaOperador(a.operador, a.idioma)); // REQ-10794: el comprobante (voucher) ya lo nombra
+    if (!a.voucher) filas.push(...filaOperador(a.operador, l)); // REQ-10794: el comprobante (voucher) ya lo nombra
     const monto = a.centavos ? formatMXN(a.centavos) : null;
     const cargo = a.cobrado
       ? (monto ? t.confirmada.cobradoMonto(monto) : t.confirmada.cobrado)
@@ -213,11 +346,11 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
     notas = [...(cargo ? [cargo] : []), t.confirmada.nota];
   } else { e = t[a.estado]; lead = t[a.estado].lead(n); notas = [!a.liberada && a.limiteRetencion ? t.sigueRetenida(a.limiteRetencion) : t.sinCargo, t.otra]; } // REQ-11380
   // REQ-11360: en «no hubo lugar», el calendario de la misma ficha y 2-3 alternativas de la misma ciudad.
-  const alt = a.estado === "rechazada" || a.estado === "vencida" ? bloqueAlternativas(a.alternativas, a.idioma === "en" ? "en" : "es") : { html: "", text: [] as string[] };
+  const alt = a.estado === "rechazada" || a.estado === "vencida" ? bloqueAlternativas(a.alternativas, l) : { html: "", text: [] as string[] };
 
   // REQ-11372: el comprobante; REQ-11371: la constancia de contratación cuando ya se cobró (NOM-010-TUR, REQ-3523).
   const extra: { html: string; text: string[] }[] = [];
-  if (a.estado === "confirmada" && a.voucher) extra.push(armarVoucher(a.voucher, a.idioma === "en" ? "en" : "es"));
+  if (a.estado === "confirmada" && a.voucher) extra.push(armarVoucher(a.voucher, l));
   if (a.estado === "confirmada" && a.cobrado && a.empresa && a.centavos) {
     const c = constanciaContratacion({ ref: a.folio, tripTitle: a.viaje, firstName: n, kind: "total", centavos: a.centavos, logoUrl, fecha: a.fecha ?? null,
       personas: a.personas ? String(a.personas) : undefined, empresa: a.empresa, siteUrl: a.siteUrl ?? undefined }, { confirmada: true });
@@ -225,11 +358,8 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
   }
   const subject = `Travel Puzzle / ${e.asunto} · ${a.folio}`;
   // REQ-11178 REQ-11389 (PO, 16-12-2026): el botón «Escríbele a Mila por WhatsApp» con el folio, en todos los estados.
-  const en = a.idioma === "en";
-  const quiero = a.estado === "recibida" ? (en ? "I'd like to know how my request is going" : "quiero saber cómo va mi solicitud")
-    : a.estado === "confirmada" ? (en ? "I have a question about my trip" : "tengo una duda sobre mi viaje")
-    : (en ? "I'd like another date or option" : "quiero otra fecha u otra opción");
-  const mila = botonMila({ whatsapp: a.whatsapp ?? a.voucher?.whatsapp, lang: a.idioma, folio: a.folio, viaje: a.viaje, quiero });
+  const quiero = QUIERO[l][a.estado === "recibida" ? 0 : a.estado === "confirmada" ? 1 : 2]; // REQ-11539
+  const mila = botonMila({ whatsapp: a.whatsapp ?? a.voucher?.whatsapp, lang: l, folio: a.folio, viaje: a.viaje, quiero });
   const { N9, LINE, SOFT } = UI;
   const tabla = `<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${filas
     .map(([k, v]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:150px">${esc(k)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(v)}</td></tr>`)
@@ -243,7 +373,7 @@ ${extra.map((x) => x.html).join("\n")}
 ${alt.html}
 </td></tr>
 ${mila.html}`;
-  const html = renderShell({ lang: a.idioma === "en" ? "en" : "es", subject, preheader: lead, logoUrl, labels: t.labels, body });
+  const html = renderShell({ lang: l, subject, preheader: lead, logoUrl, labels: t.labels, body });
   const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...notas, ...extra.flatMap((x) => ["", ...x.text]), ...(alt.text.length ? ["", ...alt.text] : []), ...(mila.text ? ["", mila.text] : [])].join("\n");
   return { to, subject, html, text };
 }

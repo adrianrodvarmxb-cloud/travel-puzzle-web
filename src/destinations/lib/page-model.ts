@@ -31,6 +31,10 @@ import { blockFacets, blockLabels, classifyBlock, publishedBlockOnly, taxonomyBl
 import { cardDuration } from "@/tours/lib/experience-card";
 import { freshSummary } from "@/departures/lib/summary";
 import type { SupportedLanguage } from "@/types";
+import { preguntasPais } from "./preguntas-pais";
+import { descripcionPais, tituloPais } from "./titulo-pais";
+import { regionDescription, regionH1, regionPath, regionTitle, type Region } from "./regiones"; // REQ-11609
+import { continentOf } from "@/home/lib/continents";
 import { localeAlternates, localizedUrl } from "@/i18n/lib/alternates";
 import { localizePath } from "@/i18n/lib/path";
 import { hubCopy } from "./hub-copy";
@@ -182,17 +186,19 @@ export function destinosPage(tree: CountryNode[], siteUrl: string, lang: Support
 export function countryPage(country: CountryNode, siteUrl: string, lang: SupportedLanguage = "es") {
   const k = hubCopy(lang);
   const crumbs = [homeCrumb(lang), destinosCrumb(lang), { name: country.name, href: country.href }];
+  const faq = preguntasPais(country, lang);
   return {
     meta: localeMeta({
-      title: hubTitle(country.name),
-      description: clip(k.countryDescription(list(country.cities.slice(0, 3).map((c) => c.name), k.and), country.cities.length > 3, country.name)),
+      title: tituloPais(country, lang) ?? hubTitle(country.name), // REQ-11576
+      description: clip(descripcionPais(country, lang, list(country.cities.slice(0, 3).map((c) => c.name), k.and), country.cities.length > 3) ?? k.countryDescription(list(country.cities.slice(0, 3).map((c) => c.name), k.and), country.cities.length > 3, country.name)),
       index: country.indexable,
     }, siteUrl, country.href, lang, countryLangs(country)) satisfies PageMeta,
     h1: country.name,
     crumbs,
     featured: featuredCostoPrimeroDe(country.cities.flatMap(allTours), lang), // REQ-11218
     cities: country.cities.map((c) => ({ name: c.name, href: c.href, free: c.freeTours.length, tours: c.paidTours.length + c.ownTrips.length })),
-    jsonLd: present([touristDestinationJsonLd({ name: country.name, url: urlIn(siteUrl, country.href, lang), countryCode: country.iso2 }), crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, k.countryList(country.name), country.cities, lang)]),
+    faq, // REQ-11577
+    jsonLd: present([touristDestinationJsonLd({ name: country.name, url: urlIn(siteUrl, country.href, lang), countryCode: country.iso2 }), crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, k.countryList(country.name), country.cities, lang), faqJsonLd(faq)]),
   };
 }
 
@@ -387,7 +393,7 @@ export function cityTransportCards(groups: HubGroup[], cityName: string, transfe
     .flatMap((c): TransportCard[] => {
       if (c.cta.kind === "widget") return transfersVisible ? [{ ...pick(c), href: "/traslados", label: c.cta.label, external: false }] : [];
       if (!c.cities.some((x) => fold(x) === here)) return [];
-      return [{ ...pick(c), href: c.cta.url, label: c.cta.label, external: true }];
+      return [{ ...pick(c), href: c.cta.url, label: c.cta.label, external: c.cta.kind !== "catalog" }]; // REQ-11595
     });
 }
 const pick = (c: HubGroup["cards"][number]) => ({ id: c.id, title: c.title, description: c.description, chargedByLabel: c.chargedByLabel, price: c.price });
@@ -436,5 +442,29 @@ export function goneView(sp: Record<string, string | string[] | undefined>): Gon
     title: one(sp.t).trim().slice(0, 160) || "Esta experiencia",
     cityName: one(sp.c).trim().slice(0, 120) || "otros destinos",
     cityHref: DEST_HREF.test(href) ? href : ROUTES.destinos,
+  };
+}
+
+// REQ-11609: página de región («Viajes a Europa desde México»), como Mega Travel; mismos idiomas que /destinos.
+export function regionPage(tree: CountryNode[], region: Region, siteUrl: string, lang: SupportedLanguage = "es") {
+  const c = hubCopy(lang);
+  const shown = tree.filter((x) => x.indexable && continentOf(x.iso2) === region.continent);
+  const path = regionPath(region);
+  const h1 = regionH1(region, lang);
+  const crumbs = [homeCrumb(lang), destinosCrumb(lang), { name: h1, href: path }];
+  const byTours = [...shown].sort((a, b) => b.cities.reduce((n, ci) => n + ci.activeTours, 0) - a.cities.reduce((n, ci) => n + ci.activeTours, 0));
+  const top4 = byTours.slice(0, 4).map((x) => x.name);
+  const intro = regionDescription(region, lang, byTours.length > 4 ? `${top4.join(", ")}${lang === "es" ? " y más" : "…"}` : list(top4, c.and));
+  return {
+    intro, // completa en la página; la description de Google va recortada
+    meta: localeMeta({
+      title: regionTitle(region, lang),
+      description: clip(intro),
+      index: shown.length > 0,
+    }, siteUrl, path, lang, HUB_LANGS) satisfies PageMeta,
+    h1,
+    crumbs,
+    featured: featuredCostoPrimeroDe(shown.flatMap((x) => x.cities.flatMap(allTours)), lang), // REQ-11218
+    jsonLd: present([crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, h1, byTours, lang)]),
   };
 }

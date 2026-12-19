@@ -60,6 +60,7 @@ Archivo JSON con estos campos (el esquema está en `src/blog/lib/schema.ts`):
 | `pillar` | el del clúster o el del tema trending (pilar activo) |
 | `targetTerm` | un término por artículo; nunca repetido ni casi igual a otro |
 | `title` (bloque 1) | pregunta real del viajero, específica (país, año), ≤120 caracteres |
+| `seoTitle` | **título para Google (REQ-11608, Adri 18 dic 2026):** la frase que la gente busca al inicio, ≤60 caracteres, sin signos de pregunta y con el año (p. ej. «Pagar en China como turista 2026: tarjeta, QR o efectivo»). El H1 sigue siendo `title`. Va también en `en` y en cada idioma que entregues. El validador lo exige |
 | `summary` | ≤155 caracteres, coherente con el texto |
 | `draft` | `false` |
 | `publishedAt` | `hoy` del paso 1. **Sin** `updatedAt` |
@@ -225,6 +226,16 @@ Cada guía va también en inglés, en su campo `en` (gate B2, REQ-3337; ver `doc
    ```
    Si responde 403 o 404, haz push de una rama `guias/entrada-{hoy}` con **solo** ese archivo, igual que en el Paso 5.
    El workflow valida, abre el PR que solo cambia `src/destinations/content/guias.json`, corre el humo con las páginas de ciudad, fusiona y publica. Si falla, deja el motivo en el issue «Guías de ciudad: no se publicó».
+
+## Correcciones de posicionamiento que aplican a toda publicación nueva (REQ-11608)
+Adri (18 dic 2026): «las correcciones que estás haciendo para el posicionamiento en Google, pide que las nuevas publicaciones lo consideren». Cada corrección que salga del hilo de posicionamiento se agrega aquí y en `docs/guias/agente-guias.md`, y si se puede revisar con código, entra al validador con su test y su folio.
+1. Título para Google con la búsqueda primero, corto (≤60) y con año: campo `seoTitle` (lo revisa `src/seo/lib/titulo-busqueda.ts`).
+2. Sin FAQPage en los datos estructurados: Google ya no lo muestra para agencias. Las preguntas van en el texto.
+3. Los textos para redes usan el `seoTitle` o el `title`, nunca uno distinto que prometa otra cosa.
+
+## Paso 7 bis — Plan internacional y Getlinko (L–V; REQ-11549, Adri 18-12-2026)
+
+Rubí ejecuta además el plan internacional (`docs/seo/estrategia-internacional-2026-12-18.md`, fases 0–4) y da seguimiento a Getlinko. Rutina completa en el Proyecto: `/mnt/project-files/estructura-agentes/rutina-rubi-internacional.md`. En cada corrida, una sola tarea de esa rutina, después del Paso 7. Nunca comprar ni recargar en Getlinko sin OK de Adri en el momento.
 
 ## Lo que nunca haces
 - Crear, cambiar o borrar tareas programadas, banderas (`wrangler.jsonc`), secretos, migraciones, DNS o pagos.

@@ -182,3 +182,11 @@ describe("REQ-11473: FREETOUR y Tangol muestran «Visa y requisitos» por país"
     expect((f.visa ?? []).at(-1)).toMatch(/^Fuente: .*Consultado el 16 de diciembre de 2026/);
   });
 });
+
+describe("REQ-11573: título de la ficha de FREETOUR sin «gratuito»", () => {
+  it("REQ-11573: «visita guiada gratuita» sale como «free tour» en el H1 de la ficha", () => {
+    const b = base();
+    const f = freetourToFicha({ ...b, translation: { ...b.translation, title: "Descubre Tallin: visita guiada gratuita por el casco antiguo" } });
+    expect(f.title).toBe("Descubre Tallin: free tour por el casco antiguo");
+  });
+});

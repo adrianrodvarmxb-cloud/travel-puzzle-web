@@ -524,6 +524,7 @@ export function ToursPageClient({
                                 {showSuggest && uiFilters.search && (
                                     <SectionBoundary name="busqueda-nota"><SearchNote q={uiFilters.search} language={language} recoveredFrom={recoveredFrom} /></SectionBoundary>
                                 )}
+                                <h2 className="sr-only">{t('tours.resultsHeading', 'Results')}</h2>{/* REQ-11601: sin salto h1 → h3 */}
                                 <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
                                     {tours.map((tour, i) => (
                                         <div key={tour.id} onMouseEnter={() => setActiveId(tour.id)} onMouseLeave={() => setActiveId(null)}
