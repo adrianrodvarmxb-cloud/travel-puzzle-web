@@ -3,11 +3,13 @@ import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { inputCls } from './trips/fields';
 import { PasswordInput } from './PasswordInput';
+import { useGoogleSignIn } from '../account/useGoogleSignIn';
 
 /** Entrada del equipo: correo y contraseña (principal), pedir enlace de contraseña y Google. */
 export function AdminSignIn({ callbackUrl }: { callbackUrl: string }) {
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    const google = useGoogleSignIn(); // REQ-11677
     const [linkMode, setLinkMode] = useState(false);
     const [linkSent, setLinkSent] = useState(false);
 
@@ -61,11 +63,13 @@ export function AdminSignIn({ callbackUrl }: { callbackUrl: string }) {
                 {error && <p className="text-sm text-[#FF8A73]">{error}</p>}
             </form>
             <button type="button" onClick={() => setLinkMode(true)} className="text-sm text-[#9AAEE0] underline">Crear o cambiar mi contraseña</button>
-            <div className="border-t border-white/10 pt-6">
-                <button type="button" onClick={() => signIn('google', { callbackUrl })} className="w-full rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-white">
-                    Entrar con Google
-                </button>
-            </div>
+            {google && (
+                <div className="border-t border-white/10 pt-6">
+                    <button type="button" onClick={() => signIn('google', { callbackUrl })} className="w-full rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-white">
+                        Entrar con Google
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

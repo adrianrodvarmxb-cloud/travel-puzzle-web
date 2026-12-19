@@ -7,14 +7,15 @@ import { loginSchema } from '@/lib/validations/auth';
 import { ACCOUNTS_ENABLED } from '@/lib/features';
 import { googleSignInDecision } from '@/trips/lib/admin';
 import { passwordLoginAllowed } from '@/accounts/lib/policy';
+import { googleSignInConfigured } from '@/accounts/lib/google-signin';
 
 export const authConfig: NextAuthConfig = {
   trustHost: true, // Trust the host (fixes UntrustedHost error in development)
   providers: [
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    }),
+    // REQ-11677: Google solo con sus dos secretos; sin ellos, Google respondía «Error 401: invalid_client».
+    ...(googleSignInConfigured(process.env)
+      ? [Google({ clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET })]
+      : []),
     Credentials({
       credentials: {
         email: { label: 'Email', type: 'email' },

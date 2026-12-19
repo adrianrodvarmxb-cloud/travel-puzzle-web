@@ -17,9 +17,14 @@ describe("REQ-11075: «Entra para reservar» en los formularios de reserva", () 
     const { SessionProvider, LoginToBook } = await load();
     const html = renderToStaticMarkup(createElement(SessionProvider, { session: null, children: createElement(LoginToBook, { lang: "es", children: createElement("form", { id: "datos" }) }) }));
     expect(html).toContain("Entra para reservar");
-    expect(html).toContain("Entrar con Google");
     expect(html).toContain("Recibir un enlace en mi correo");
     expect(html).not.toContain('id="datos"');
+  });
+  it("REQ-11677: «Entrar con Google» no sale hasta que el servidor confirma que Google está configurado", async () => {
+    const { SessionProvider, LoginToBook } = await load();
+    const html = renderToStaticMarkup(createElement(SessionProvider, { session: null, children: createElement(LoginToBook, { lang: "es", children: createElement("form", { id: "datos" }) }) }));
+    expect(html).not.toContain("Entrar con Google");
+    expect(html).toContain("Recibir un enlace en mi correo");
   });
   it("REQ-11075: con sesión muestra el formulario", async () => {
     const { SessionProvider, LoginToBook } = await load();

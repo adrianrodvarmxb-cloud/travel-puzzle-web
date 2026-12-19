@@ -4,6 +4,7 @@ import { signIn, useSession } from 'next-auth/react';
 import { loginToBookCopy } from '@/accounts/lib/login-to-book-copy';
 import { loginUrlFor } from '@/accounts/lib/booking-identity';
 import { primaryBtn, ghostBtn } from './styles';
+import { useGoogleSignIn } from './useGoogleSignIn';
 
 /** REQ-11075: misma regla que el servidor (`BOOKING_LOGIN_REQUIRED`), horneada en el build. */
 export const BOOKING_LOGIN_REQUIRED_CLIENT = process.env.NEXT_PUBLIC_BOOKING_LOGIN_REQUIRED === 'true';
@@ -29,6 +30,7 @@ export function LoginToBook({ lang, tone = 'dark', children }: { lang: string; t
 
 function Gate({ lang, tone, children }: { lang: string; tone: 'dark' | 'light'; children: ReactNode }) {
     const { status } = useSession();
+    const google = useGoogleSignIn();
     if (status === 'authenticated') return <>{children}</>;
     if (status === 'loading') return <div aria-busy="true" className="h-40 animate-pulse rounded-2xl bg-white/5" />;
     const c = loginToBookCopy(lang);
@@ -40,8 +42,8 @@ function Gate({ lang, tone, children }: { lang: string; tone: 'dark' | 'light'; 
         <section aria-labelledby="entrar-para-reservar" className={t.box}>
             <h2 id="entrar-para-reservar" className={t.h}>{c.title}</h2>
             <p className={t.p}>{c.body}</p>
-            <button type="button" onClick={() => signIn('google', { callbackUrl: here() })} className={primaryBtn}>{c.google}</button>
-            <button type="button" onClick={() => { window.location.href = loginUrlFor(here()); }} className={t.ghost}>{c.email}</button>
+            {google && <button type="button" onClick={() => signIn('google', { callbackUrl: here() })} className={primaryBtn}>{c.google}</button>}
+            <button type="button" onClick={() => { window.location.href = loginUrlFor(here()); }} className={google ? t.ghost : primaryBtn}>{c.email}</button>
             <p className={t.note}>{c.note}</p>
         </section>
     );
