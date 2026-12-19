@@ -1,5 +1,6 @@
 # STATUS — travel-puzzle-web
 
+Actualizado: 19 dic 2026, 05:20 UTC: constructora (Fable). **REQ-3423 (EN CURSO):** la compra directa de Big Bus reconoce la ciudad por el código del viaje (los ids de producción son cuid, no «bbt-xxx»); prueba `src/octo/lib/public-view.test.ts`. Sin cambio visible con BIGBUS_OCTO_ENABLED apagada.
 Actualizado: 19 dic 2026, 00:40 UTC: constructora (Fable). **REQ-11454 (folio abierto):** el cron de traducciones busca los tours de Tangol por el índice de proveedor (faltantes 19,980 → 11,508 filas, conteo 9,868 → 1,404, medido en producción); prueba `src/traducciones/lecturas-d1.test.ts`. Sigue EN CURSO.
 Actualizado: 18 dic 2026, 20:50 UTC: constructora (Fable). **REQ-11454 (folio abierto):** «Más tours en la ciudad» de los correos de reserva lee solo los títulos del idioma del correo y en (`src/booking/tour-summary.ts`); prueba `src/booking/tour-summary-idiomas.test.ts` 1/1. Sigue EN CURSO (falta medir en el reporte de D1).
 Actualizado: 18 dic 2026, 19:40 UTC: constructora (Fable). **REQ-11571 CUMPLIDO** (0 «aprox.» en producción, curl en 10 páginas). **REQ-10864 (chat puente con el proveedor), sitio:** `src/agente/lib/puente-proveedor.ts` + `src/agente/puente.ts` + `GET /api/agente/puente`, apagado (`PUENTE_PROVEEDOR_ON = false`); pruebas 12/12. Falta el relevo en zoefel-mila (`PUENTE_GUIA_ON`), registro de 90 días y §O en T&C.

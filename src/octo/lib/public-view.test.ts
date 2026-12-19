@@ -55,3 +55,24 @@ describe("caja de compra de Big Bus", () => {
     expect(plainPrice(null)).toBe("");
   });
 });
+
+describe("bigBusRefForTrip con los ids reales de producción", () => {
+  it("REQ-3423: los viajes de Big Bus en D1 tienen id cuid («cmw1…»); la ciudad sale de su código (BBT-…-NNN)", async () => {
+    const { default: ciudades } = await import("../data/bigbus-ciudades.json");
+    const refs = Object.keys(ciudades).filter((k) => !k.startsWith("_"));
+    const codigos = (ciudades as { _codigos: Record<string, string> })._codigos;
+    expect(bigBusRefForTrip("cmw1iaayz0001psp7fadjppd3", refs, "BBT-FR-M01-013", codigos)).toBe("PAR");
+    expect(bigBusRefForTrip("cmw1i7cb50000psp7g2yv313s", refs, "BBT-US-M01-001", codigos)).toBe("NYC");
+    expect(bigBusRefForTrip("cmw1idu7o0001psp7lbg4ofvg", refs, "BBT-AU-M01-030", codigos)).toBeNull(); // Darwin: sin ciudad en OCTO
+    expect(bigBusRefForTrip("bbt-nyc", refs)).toBe("NYC"); // id del importador, como antes
+  });
+
+  it("REQ-3423: el mapa código → ciudad es el que da el importador (tripCode con seqStart de imports/bigbus-2026.json)", async () => {
+    const { default: ciudades } = await import("../data/bigbus-ciudades.json");
+    const { default: bundle } = await import("../../../imports/bigbus-2026.json");
+    const { tripCode } = await import("@/trips/lib/code");
+    const esperado = Object.fromEntries((bundle.trips as unknown as { ref: string; trip: { countries: string[]; kind: Parameters<typeof tripCode>[0]["kind"]; durationDays: number | null } }[]).map((e, i) => [
+      tripCode({ initials: bundle.agency.initials, countries: e.trip.countries, kind: e.trip.kind, durationDays: e.trip.durationDays, seq: (bundle.seqStart ?? 1) + i }), e.ref]));
+    expect((ciudades as { _codigos: Record<string, string> })._codigos).toEqual(esperado);
+  });
+});
