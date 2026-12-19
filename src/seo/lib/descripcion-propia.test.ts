@@ -142,7 +142,7 @@ describe("REQ-11519: cron y lectura de la ficha", () => {
     expect(d.prepare(SQL_PENDIENTES).all(5).map((r) => r.id)).toEqual(["b", "a"]);
     expect(d.prepare(SQL_FUENTE).all("a")[0]).toMatchObject({ titulo: "Tour A", ciudad: "Lima", pais: "Perú", proveedor: "freetour", externalId: 7 });
     expect(d.prepare(SQL_RESENAS).all(7)).toHaveLength(1);
-    d.prepare(SQL_GUARDAR).run("b", "es", "", "h", "2026-12-18");
+    d.prepare(SQL_GUARDAR).run("b", "es", "", "rechazo:es: largo 200", "2026-12-18"); // REQ-11590: marca con motivo
     d.prepare(SQL_GUARDAR).run("a", "es", "Uno", "h", "2026-12-18");
     d.prepare(SQL_GUARDAR).run("a", "es", "Dos", "h2", "2026-12-18");
     expect(d.prepare(SQL_LEER).get("a", "es")).toEqual({ text: "Dos" });
