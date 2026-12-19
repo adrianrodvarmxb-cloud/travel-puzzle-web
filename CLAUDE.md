@@ -65,6 +65,8 @@ Nada llega a producción sin evidencia de que el sitio sigue funcionando. Si un 
 3. Si el cambio depende de datos (base, CMS, API, banderas), la prueba de humo se corre con esos datos y con la bandera ENCENDIDA en un entorno de preview, nunca solo con la bandera apagada.
 4. El PR incluye: requisitos (REQ-###) que toca, salida de las pruebas, capturas 390/1366 y plan de regreso (qué revertir si falla).
 
+- PR solo de documentación (PO, 19-12-2026 00:38 UTC, «ok ok»): si el PR solo toca `docs/` y `STATUS.md`, se fusiona con la suite en verde sin esperar el humo del PR. Si toca cualquier otro archivo, el humo sigue siendo obligatorio.
+
 **En el pipeline de deploy (gate automático):**
 5. El workflow corre unitarias + build + prueba de humo; si cualquiera falla, no publica. La prueba de humo es obligatoria en la protección de rama.
 6. Después de publicar, prueba de humo contra producción. Si falla, se revierte solo (o se avisa al PO para revertir en ese momento) y se abre incidente.
