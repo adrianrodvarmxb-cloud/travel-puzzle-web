@@ -120,3 +120,35 @@ export function createTiqetsAdapter(): ProviderAdapter {
     },
   };
 }
+
+/** REQ-11555: eSIM de Yesim solo donde Airalo no vende y Yesim sí (verificado en yesim.app/es/country/<país>/, 19-12-2026). */
+const YESIM: Record<string, string> = { CU: "cuba" };
+export const yesimCountry = (country: string | undefined) => YESIM[(country ?? "").toUpperCase()] ?? null;
+
+// REQ-11555
+export function createYesimAdapter(): ProviderAdapter {
+  const link = (c: string, cartId: string | undefined, itemId: string) => tpLink("yesim", `https://yesim.app/es/country/${YESIM[c]}/`, { cartId: cartId ?? "nocart", itemId });
+  const countryOf = (externalId: string) => externalId.replace(/^yesim-/, "");
+  return {
+    id: "yesim",
+    mode: "deeplink",
+    types: ["esim"],
+    chargedBy: "Yesim",
+    async search(q) {
+      const c = q.type === "esim" && yesimCountry(q.country) ? q.country.toUpperCase() : null;
+      return c ? [{ externalId: `yesim-${c}`, title: "eSIM", url: link(c, q.cartId, q.itemId ?? "esim") }] : [];
+    },
+    async availability(_id, q) {
+      return { available: q.type === "esim" && !!yesimCountry(q.country) };
+    },
+    async reserve(item) {
+      return { kind: "redirect", url: link(countryOf(item.externalId), item.cartId, item.id) };
+    },
+    async cancel() {
+      return { ok: false };
+    },
+    async charge(item) {
+      return { kind: "redirect", url: link(countryOf(item.externalId), item.cartId, item.id) };
+    },
+  };
+}
