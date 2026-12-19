@@ -91,14 +91,19 @@ export function createTieredL2(d: { local: L2Store; global: KvLike | null; famil
         return null;
       }
     },
+    // REQ-11454 (reporte de D1 del 19-12-2026, run 50515742014): con la copia local por `maxAgeSec` (27 h en el catálogo),
+    // el centro de datos que rearmaba no volvía a leer KV y cada uno rearmaba solo al vencer (catálogo 1,591 páginas/día,
+    // candidatas del inicio 71 armados en vez de 8). Con KV al día, la local dura lo mismo que al llenarse desde KV.
     async put(key, value, maxAgeSec) {
-      await d.local.put(key, value, maxAgeSec);
-      if (!usesKv(key)) return;
+      if (!usesKv(key)) return d.local.put(key, value, maxAgeSec);
+      let kvOk = true;
       try {
         await d.global!.put(key, encodeKv(value), { expirationTtl: Math.max(KV_MIN_TTL, Math.round(maxAgeSec)) });
       } catch (err) {
+        kvOk = false;
         onError("kv-put", err);
       }
+      await d.local.put(key, value, kvOk ? Math.min(maxAgeSec, LOCAL_FILL_SEC) : maxAgeSec);
     },
   };
 }
