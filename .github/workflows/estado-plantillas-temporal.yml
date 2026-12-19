@@ -1,0 +1,17 @@
+# TEMPORAL (se quita en el siguiente commit): estado en Meta de aviso_informativo y aviso_decision.
+name: Estado de plantillas (temporal)
+on:
+  pull_request:
+    paths: [".github/workflows/estado-plantillas-temporal.yml"]
+permissions: {}
+jobs:
+  estado:
+    if: github.head_ref == 'claude/project-thread-bk2oxl'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Plantillas aviso_*
+        env:
+          S: ${{ secrets.MILA_AVISOS_SECRET }}
+        run: |
+          curl -sS "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos?plantillas=1" -H "authorization: Bearer $S" > r.json
+          python3 -c "import json; d=json.load(open('r.json')); print(sorted(d.keys())); s=json.dumps(d,ensure_ascii=False); import re; print(re.findall(r'.{0,80}aviso_(?:informativo|decision).{0,80}', s))"
