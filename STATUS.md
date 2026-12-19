@@ -43,9 +43,21 @@ Pedido de Adri (19-12-2026 16:15 UTC): «toda la carga pesada pendiente de este 
 | 15 | Mila: acceso al catálogo (zoefel-mila) | «TRASPASO — Mila acceso al catálogo» | nuevo |
 | 16 | Seguridad y calidad (auditoría 4 dic, fase 2) | «TRASPASO — Seguridad y calidad» | nuevo |
 | 16b | Guías: la reserva no se puede rellenar | «TRASPASO — Herramienta de ciudades de Guías» | nuevo (tarea Guías, 19-12); chico, pero frena la operación diaria |
+| 16c | Cambio de tarifa con el mismo margen del producto (REQ-11685) | «TRASPASO — Cambio de tarifa con el mismo margen» | nuevo (Adri 19-12 17:06 UTC, «Opción 1»); toca precios: OK visual de Adri |
 | 17 | Sitio instalable como app (PWA) | «TRASPASO — PWA» | nuevo; va al final por orden de Adri |
 
 **Se quedan aquí (no se traspasan):** Constructora 6 h (lo ligero: H-94 márgenes en STATUS.md REQ-11623, dependabot, docs a CUMPLIDO), Cuarzo (Hotelbeds, BeMyGuest, Tangol GetBookingDetails REQ-11613, y el seguimiento con Ventrata y Palisis; el código de Big Bus y Extime pasa a Duet, frente 0b), Convenios, Tablero 2 h, Estatus 12 h, Blog, Guías, Redes, «Cerrar pendientes de hoy» (incidente del resumen de las 8:05 y PR #1537), PR #1536 de folios (docs). Esperan a Adri, no son carga: repo privado (REQ-11496), taxonomía a mano (REQ-1316/1317), Getlinko, Google Business Profile, DMARC.
+
+## TRASPASO — Cambio de tarifa con el mismo margen (REQ-11685)
+- **Decisión de Adri (19-12-2026 17:06 UTC, «Opción 1»):** cuando un proveedor cambia su tarifa, el precio público cambia en la misma proporción que su neto (sube 10 % si el neto sube 10 %). Margen por proveedor; nunca se guardan márgenes ni netos en el repo. Reemplaza el uso del secreto `MARKUP_RATES` (margen por tipo, igual para todos), que choca con el margen por proveedor (REQ-10945) y **no se carga**.
+- **Por qué hoy no recalcula nada (D1 de producción, 19-12, solo lectura):** `ProveedorTarifa` tiene 0 renglones (REQ-10533: no se carga anexo de netos) y `TarifaAviso` tiene 53 avisos, 2 abiertos, ninguno ligado a un renglón. `puedeConfirmar` exige el renglón, así que ningún aviso llega a `aplicar` (`src/proveedores/tarifa.ts`). Lo seguro sigue igual: Mila registra el aviso y avisa al PO; el precio no cambia.
+- **Plan (spec antes de código, olas):**
+  1. Migración: `TarifaAviso` gana `tripId`, `optionId`, `precioAntes`, `precioNuevo` (solo precios públicos). El PO liga el aviso a la opción del viaje en /admin/tarifas sin pasar por el anexo.
+  2. Lógica pura en `src/proveedores/lib/tarifas.ts`: `precioProporcional(precioActual, netoAntes, netoNuevo, piso?)` = redondeo hacia arriba al entero de `precioActual × netoNuevo / netoAntes`; `netoAntes` sale del aviso (correo del proveedor), nunca del anexo; sin `netoAntes` o con moneda distinta, no calcula y lo dice.
+  3. Al confirmar se calcula y se GUARDA `precioNuevo` en el aviso; la revisión de cada hora aplica ese valor fijo (idempotente: correr dos veces no multiplica dos veces). El WhatsApp y el panel muestran precio antes → después.
+  4. Se quita `rates`/`MARKUP_RATES` de `DepsTarifa` (oculto de forma reversible, sin borrar `sellPrice`, que usan otros).
+- **Pruebas primero:** `src/proveedores/lib/tarifas.test.ts` y `src/proveedores/tarifa.test.ts` con `REQ-11685`: sube y baja en proporción, no aplica dos veces, sin neto anterior no toca el precio, moneda distinta no toca el precio.
+- **Candados:** migración con OK de Adri; humo 390/1366; OK visual de Adri del panel antes de fusionar (toca precios).
 
 ## TRASPASO — Lecturas de D1 (PRIORIDAD 1)
 - **Pedido de Adri** (19-12 16:23 UTC): «pide que un hilo revise de dónde salen las 34 millones de lecturas de D1 antes de encender algo más. pon esto como prioritario a resolver en el traspaso de Claude Duet». Mientras este frente no esté en verde, ninguna sesión enciende banderas nuevas.
