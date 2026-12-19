@@ -90,7 +90,10 @@ Pedido de Adri (19-12-2026 16:15 UTC): «toda la carga pesada pendiente de este 
 - **Folios:** REQ-11514 (H-41), REQ-11515 (H-39), REQ-11516 (H-40) y REQ-11517 (H-42).
 - **Hecho:** PR #1391 (b359379, publicado 18-12) arregla las tres de Tangol y la parte del cron de H-42. La corrida 50308614660 del 18-12 llegó a 16 lotes y se cortó por el tope de 90 min, sin pasar por «finish».
 - **Sigue:**
-  1. Leer la corrida diaria de Tangol del 19-12 (`tangol-sync.yml`). Si llega a «finish» y el cierre respeta el tope del 80 %, los tres folios de Tangol pasan a CUMPLIDO con la corrida citada. Si vuelve a cortarse, el sync necesita reanudar por lotes entre corridas: plan do-plan y PR.
+  1. **Causa encontrada (corrida 50491636252, 19-12):** arrancó con «start» (destinos 1-10 de 186), escribió 12 lotes y paró a los 90 min sin «finish», con 0 tours ocultos. `src/tangol/lib/sync-plan.ts:118` reinicia la corrida cada día nuevo (hora de México ≥ `startHour`) aunque la anterior no haya terminado. En 90 min caben 12 a 16 de los 19 lotes, así que el cierre (ocultar los tours que ya no existen, con tope del 80 %) nunca corre.
+     - **Arreglo:** que una corrida sin terminar continúe en vez de reiniciarse. La otra opción es una segunda corrida el mismo día.
+     - **Antes del cambio:** test rojo → verde con REQ-11515.
+     - **Al cerrar:** pasar a CUMPLIDO los tres folios de Tangol, citando la corrida que llegue a «finish».
   2. Resto de H-42, en un PR aparte con test rojo → verde: los descartados de FREETOUR no cuentan para la presencia (`guarded-sync.ts:216/241`); un plan OCTO parcial pisa al completo (`octo/catalog-sync.ts:70-78`); `tour-sync`.
 - **Trampas:** no se rota la llave de FREETOUR (REQ-10953); antes de tocar FREETOUR, revisar su cumplimiento (skill `cumplimiento-freetour`).
 
