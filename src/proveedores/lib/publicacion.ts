@@ -198,7 +198,11 @@ export const ALTA_PROVEEDORES: readonly AltaProveedor[] = [
       cancelacion: EXP("fantastica-china", "4"),
       contacto: EXP("fantastica-china", "2"),
     },
-    excepciones: [{ capacidad: "reservar", decision: `${CARD_AGENCIAS}; tarjeta «Encender ya, con tu sí» (12-12-2026)`, condicion: "No pagar sin acuerdo y Anexo 4 firmados. Sin cobro automático." }],
+    excepciones: [
+      { capacidad: "reservar", decision: `${CARD_AGENCIAS}; tarjeta «Encender ya, con tu sí» (12-12-2026)`, condicion: "No pagar sin acuerdo y Anexo 4 firmados." },
+      // REQ-11676: excepción escrita del PO para cobrar sin revisión del abogado ni cuenta verificada.
+      { capacidad: "cobrar", decision: "PO, tarjetas «Encender ya» (19-12-2026 04:29 UTC) y «Excepción escrita tuya» (19-12-2026 05:22 UTC)", condicion: "Cobra lo retenido solo cuando el operador confirma por el enlace con número; al operador no se le paga sin el OK de Consulta Legal y el teléfono del Anexo 4 aclarado." },
+    ],
   },
   {
     id: "inca-world-peru",
