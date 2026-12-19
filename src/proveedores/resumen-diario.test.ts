@@ -52,6 +52,18 @@ describe("REQ-10670: envío por WhatsApp a cada número", () => {
     expect(enviados[0][1]).toContain("Amatista · Rebota x@exotic.in"); // responsable del área
     expect(enviados[0][1]).toBe(enviados[1][1]);
   });
+  it("REQ-10670: con las fechas como Date (adaptador D1 de Prisma, 19-12 «a2.slice is not a function») el resumen sale igual", async () => {
+    const enviados: string[] = [];
+    const conDate = deps({
+      repo: { ...deps().repo, todos: async () => [prov("p1", "Tangol", { ultimoNuestro: new Date("2026-12-08T15:00:00Z") as never }), prov("p2", "Exotic Escapes")] },
+      borradores: { porEstado: async (e) => (e.includes("programado") ? [] : [borr("bbbbbb-222", "p2", "error", "v5.2", new Date(HOY) as never)]) },
+      avisar: async (_n, t) => { enviados.push(t); },
+    });
+    const r = await mandarResumenDiario(conDate);
+    expect(r).toEqual({ enviados: 2, errores: [] });
+    expect(enviados[0]).toContain("Recordatorio a Tangol");
+    expect(enviados[0]).toContain("No salió el correo a Exotic Escapes (error): v5.2");
+  });
   it("REQ-10670: si un número falla, los demás reciben el resumen y el error se reporta", async () => {
     const r = await mandarResumenDiario(deps({ avisar: async (n) => { if (n.startsWith("52161")) throw new Error("avisos 500"); } }));
     expect(r.enviados).toBe(1);
