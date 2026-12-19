@@ -43,3 +43,10 @@ export function sembrar(sql: Sqlite, p: { reservaModo?: string; aprobadasPrevias
   sql.prepare(`INSERT INTO "TripRequest" ("id","ref","tripId","tripTitle","optionName","date","time","adults","children","firstName","lastName","email","phone","hotel")
     VALUES ('req-1','SOL-20261211-ABCD','trip-1','Rajastán 8 días','Privado',?,'09:00',2,1,'Ana','Pérez','ana@example.com','5550000000','Hotel Taj')`).run(p.date ?? "2027-03-10");
 }
+
+/** REQ-11664: cobroAuto=1 con ficha lista (convenio firmado de prueba con tramos), como exige repo.cobroAuto. */
+export function activarCobroAuto(sql: Sqlite) {
+  const fuente = { tipo: "convenio_firmado", referencia: "fuente de prueba: convenio firmado ficticio del fixture", fecha: "2026-11-19", canal: "correo", correos: ["spain@exoticescapes.co.in"] };
+  const terminos = { cancelacion: "prueba", cambios: "prueba", pago: "prueba", politica: { type: "custom", tiers: [{ daysBefore: 7, refundPct: 100 }, { daysBefore: 0, refundPct: 0 }] } };
+  sql.prepare(`UPDATE "Proveedor" SET "cobroAuto"=1, "fuenteReserva"=?, "terminosReserva"=?`).run(JSON.stringify(fuente), JSON.stringify(terminos));
+}
