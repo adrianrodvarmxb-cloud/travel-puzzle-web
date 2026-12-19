@@ -12,6 +12,7 @@ import { withoutPlatformMentions } from '@/reviews/lib/platform-mention';
 import { isPrimeraPiezaEnabled } from '@/tours/lib/menu';
 import { contactFromEnv } from '@/booking/tour-summary';
 import { cityLabel, transportForPlace, transportOrigin } from '@/trips/cross-sell';
+import { esHopOn } from '@/trips/lib/equivalentes'; // REQ-11674
 import { nearbyUnifiedEnabled } from '@/geo/lib/near';
 import { cleanMeetingPoint } from '@/tours/lib/meeting-text';
 import { transferCard, transferCardEnabled } from '@/trips/lib/transfer-card';
@@ -50,7 +51,7 @@ export async function loadTourDetailProps(tourId: string, language: SupportedLan
     // REQ-10752 (decisión 29): con NEARBY_UNIFIED_ENABLED, la franja sale de nearUnified() con el punto de la ficha o el de
     // su ciudad (REQ-10735) como origen; apagada, pickByPlace como hoy.
     const origin = transportOrigin(rel.meetingPoint, rel.city ? { lat: rel.city.lat ?? null, lng: rel.city.lng ?? null } : null, sourceId === null ? rel.providerId ?? null : 'freetour');
-    const items = await transportForPlace(place, language, crossSellDeps(), { unified: nearbyUnifiedEnabled(env), origin }).catch((e) => { console.error('[venta cruzada]', (e as Error).message); return []; });
+    const items = await transportForPlace(place, language, crossSellDeps(), { unified: nearbyUnifiedEnabled(env), origin, equivalentOf: { proveedor: origin.provider, hopOn: esHopOn([initialTour?.title]) } }) /* REQ-11674 */.catch((e) => { console.error('[venta cruzada]', (e as Error).message); return []; });
     const crossSell = items.length ? { city: cityLabel(rel.city?.translations, language) ?? place.city ?? '', items } : null;
     // REQ-10753 (decisión 29): tarjeta de Kiwitaxi bajo la franja, solo fuera de FREETOUR y tras FICHA_TRANSFER_CARD_ENABLED.
     const transfer = transferCard({ cityName: cityLabel(rel.city?.translations, language) ?? place.city, tourId, provider: origin.provider, lang: language, enabled: transferCardEnabled(env) });
