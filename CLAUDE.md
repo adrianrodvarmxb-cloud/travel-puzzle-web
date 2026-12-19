@@ -57,6 +57,8 @@ Antes de cada tarea se leen las lecciones de su área; toda corrección agrega s
 
 ## Blindaje de publicación (obligatorio; ISO/IEC/IEEE 29119, ISO/IEC 27001 A.8.32, ISO/IEC 20000-1 8.5)
 
+- Excepción del PO (REQ-11668, 19-12-2026): un PR que solo toca `docs/` y `STATUS.md` se fusiona con la suite verde sin esperar el humo del PR. Cualquier archivo fuera de eso sigue con humo obligatorio.
+
 Nada llega a producción sin evidencia de que el sitio sigue funcionando. Si un paso no se puede cumplir, se dice "NO PUBLICAR" y por qué; nunca se simula.
 
 **Antes de pedir el merge (en el PR):**
