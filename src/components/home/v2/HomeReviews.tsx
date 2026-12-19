@@ -1,6 +1,7 @@
 'use client';
 
 import Link from '@/components/i18n/LocalizedLink';
+import { SHOW_SECTION_EYEBROW } from '@/components/home/v2/SectionHeading'; // REQ-11605
 import { useLanguage } from '@/lib/language-context';
 import { homeCopy } from '@/home/lib/copy';
 import { nameIn } from '@/home/lib/destinations';
@@ -23,8 +24,8 @@ export function HomeReviews({ reviews, average }: { reviews: HomeReview[]; avera
     <section id="opiniones" className="mx-auto max-w-[1280px] scroll-mt-24 px-4 pt-24 md:px-8 md:pt-28">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <p className="font-data mb-2.5 text-xs uppercase tracking-[0.3em] text-[#008DFF]">{c.reviewsEyebrow}</p>
-          <h2 className="font-display mb-4 text-4xl font-bold leading-[1.05] text-white md:text-5xl">{c.reviewsHeadline}</h2>
+          {SHOW_SECTION_EYEBROW && <p className="font-data mb-2.5 text-xs uppercase tracking-[0.3em] text-[#008DFF]">{c.reviewsEyebrow}</p>}
+          <h2 className="font-display mb-4 text-4xl font-semibold leading-[1.05] tracking-[-0.02em] text-white md:text-5xl">{c.reviewsHeadline}</h2>
           <p className="mb-6 leading-relaxed text-[#A9B6D6]">{c.reviewsSub}</p>
           {/* REQ-3322: aviso de origen y selección, fuera del carrusel para que se vea siempre (también en celular) */}
           <p className="text-xs leading-relaxed text-[#A9B6D6]">{c.reviewsDisclosure}</p>

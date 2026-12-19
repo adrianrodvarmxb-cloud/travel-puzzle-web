@@ -1,3 +1,4 @@
+import type { SupportedLanguage } from "@/types"; // REQ-11673
 // I/O · REQ-11408 (REQ-11165, PR 3 de 4): la tabla WaitlistEntry (migración 0044). Recibe la base por parámetro (DIP).
 import type { WaitlistEntry, WaitlistStatus } from "./lib/queue";
 
@@ -8,13 +9,13 @@ export interface DbWaitlist {
 
 export interface NewEntry {
   id: string; proveedor: "freetour" | "octo" | "tangol" | "propio"; producto: string; fecha: string; hora: string | null; titulo: string;
-  idioma: "es" | "en"; adultos: number; menores: number; nombre: string; email: string | null; whatsapp: string | null;
+  idioma: SupportedLanguage; adultos: number; menores: number; nombre: string; email: string | null; whatsapp: string | null;
   extra: Record<string, unknown>; now: string;
 }
 
 /** Fila completa para la ronda y los avisos. */
 export interface EntryRow {
-  id: string; proveedor: string; producto: string; fecha: string; hora: string | null; titulo: string; idioma: "es" | "en";
+  id: string; proveedor: string; producto: string; fecha: string; hora: string | null; titulo: string; idioma: SupportedLanguage;
   adultos: number; menores: number; nombre: string; email: string | null; whatsapp: string | null; estado: WaitlistStatus;
   expiresAt: string | null; ofertas: number; extra: Record<string, unknown>; createdAt: string;
 }
