@@ -40,6 +40,13 @@ async function main() {
     const ultima = rates.map((x) => x.date ?? "").sort().at(-1) ?? "—";
     console.log(`   ${act.url}: ${salida ? `próxima salida ${salida.date} · ${salida.bandas.length} banda(s)` : "sin salidas vigentes"} · status ${r.status} · ${rates.length} tarifas · ${futuras.length} futuras · ${futuras.filter((x) => (x.pax_available ?? 0) > 0).length} con lugares · última ${ultima}`);
   }
+  // Forma (sin valores) de la primera tarifa de la primera actividad, para ajustar el esquema a la respuesta real.
+  if (aprobadas[0]) {
+    const r0 = ((await api.tarifas(aprobadas[0].url)) as { data?: Record<string, unknown> & { rates?: Record<string, unknown>[] } }).data;
+    const forma = (o: Record<string, unknown> | undefined) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k, v === null ? "null" : Array.isArray(v) ? "array" : typeof v === "object" ? Object.fromEntries(Object.entries(v as object).map(([k2, v2]) => [k2, v2 === null ? "null" : typeof v2])) : typeof v]));
+    console.log("Forma de data:", JSON.stringify(forma(r0)));
+    console.log("Forma de una tarifa:", JSON.stringify(forma(r0?.rates?.[0])));
+  }
   console.log(`PRODUCCIÓN: ${conSalidas} de ${Math.min(10, aprobadas.length)} actividades con salidas vigentes. Solo lectura; no se reservó nada.`);
 }
 
