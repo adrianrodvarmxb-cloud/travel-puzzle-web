@@ -1,6 +1,7 @@
 # STATUS — travel-puzzle-web
 
 Actualizado: 19 dic 2026, 05:20 UTC: constructora (Fable). **REQ-3423 (EN CURSO):** la compra directa de Big Bus reconoce la ciudad por el código del viaje (los ids de producción son cuid, no «bbt-xxx»); prueba `src/octo/lib/public-view.test.ts`. Sin cambio visible con BIGBUS_OCTO_ENABLED apagada.
+- 19 dic 2026, 14:50 UTC (constructora Fable): REQ-11454 (EN CURSO): ids de la búsqueda FTS en caché 3 h (`POLICY.busqueda`); era la consulta más pesada del reporte de D1 (11 M filas/día). Prueba `src/perf/lecturas-d1-cache.test.ts`.
 ## TRASPASO 19 dic — Eurowelcome API
 - **Frente:** #1503. **Ola 1 fusionada:** PR #1505 (2debca0). Hace dos cosas: `src/eurowelcome/lib/catalogo.ts` convierte el GET /activities/ en productos (REQ-11669), y `elegirTarifa` lee `pax_available` como texto (REQ-11670). La lectura de producción de solo GET (workflow «Eurowelcome producción (solo lectura)», corrida 50422290536) da 65 productos, 0 descartados y 10 de 10 actividades con salidas vigentes.
 - **Credenciales:** los secretos `EUROWELCOME_USER`/`EUROWELCOME_PASSWORD` de GitHub entran en desarrollo (apidev.travelzee.com, 26 actividades) y en producción (api.travelzee.com, 65). Nunca se copian ni se imprimen.
