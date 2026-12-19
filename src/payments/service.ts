@@ -14,7 +14,9 @@ export interface PayRequest { id: string; ref: string; tripTitle: string; email:
   /** REQ-11331: notas de impuestos de la ficha (taxNotes), para la confirmación al cliente; opcionales. */
   avisos?: string[];
   /** REQ-10794: operador en destino de la reserva, si consta; sale «Servicio operado en destino por: X» en el comprobante. */
-  operador?: string | null }
+  operador?: string | null;
+  /** REQ-11553: el viaje trae vuelo interno (liga de AirHelp en los correos del pago). */
+  vueloInterno?: boolean }
 type Mail = { to: string; subject: string; html: string; text: string };
 
 export interface PaymentRow {
@@ -177,7 +179,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     await d.setRequestStatus(heldNow.requestId, "held");
     const hreq = await d.findRequest(heldNow.requestId);
     if (hreq) {
-      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, original: origen(heldNow) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, avisos: hreq.avisos /* REQ-11331 */, operador: hreq.operador ?? null /* REQ-10794 */, idioma: hreq.language /* REQ-11475 */ };
+      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, original: origen(heldNow) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, avisos: hreq.avisos /* REQ-11331 */, operador: hreq.operador ?? null /* REQ-10794 */, idioma: hreq.language /* REQ-11475 */, vueloInterno: hreq.vueloInterno /* REQ-11553 */ };
       // REQ-10566; REQ-11336: la reserva en línea va PRIMERO. Si Tangol confirmó y se cobró, el voucher (REQ-11325) es el único
       // correo al cliente (como los referentes): no sale el «retuvimos tu tarjeta». REQ-11340: si la reserva en línea tomó la
       // solicitud, tampoco el aviso «pídela al proveedor» (REQ-11252); el equipo recibe su aviso de siempre.
@@ -208,7 +210,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     // REQ-3523 (REQ-3388): constancia de contratación con los datos vigentes de la agencia (términos publicados).
     const personas = [req.adults && `${req.adults} adulto${req.adults === 1 ? "" : "s"}`, req.children && `${req.children} niño${req.children === 1 ? "" : "s"}`, req.infants && `${req.infants} infante${req.infants === 1 ? "" : "s"}`].filter(Boolean).join(", ");
     const info = { ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: changed.kind, centavos: changed.amountCentavos, original: origen(changed) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */,
-      fecha: req.date ?? null, personas: personas || undefined, empresa: datosEmpresa(TERMINOS), siteUrl: d.siteUrl, avisos: req.avisos /* REQ-11331 */, operador: req.operador ?? null /* REQ-10794 */ };
+      fecha: req.date ?? null, personas: personas || undefined, empresa: datosEmpresa(TERMINOS), siteUrl: d.siteUrl, avisos: req.avisos /* REQ-11331 */, operador: req.operador ?? null /* REQ-10794 */, vueloInterno: req.vueloInterno /* REQ-11553 */ };
     if (!handled) await d.sendCustomer({ to: req.email, ...buildPaidCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo pagado ${req.ref}:`, (e as Error).message));
     await d.sendTeam(buildPaidTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo ${req.ref}:`, (e as Error).message));
   }
