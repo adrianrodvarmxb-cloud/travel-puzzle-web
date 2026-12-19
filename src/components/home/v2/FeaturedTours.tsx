@@ -27,7 +27,7 @@ export function FeaturedTours({ tours, priceLabels = {}, hasMore = false }: { to
   return (
     <section id="favoritos" className="mx-auto max-w-[1280px] scroll-mt-24 px-4 pt-24 md:px-8 md:pt-28">
     <HomeCarousel id="elegidos" eyebrow={c.featEyebrow} title={c.featHeadline} lang={language} seeAllLabel={c.seeAll}
-      action={<Link href="/tours" className="font-semibold text-[#7CC4FF] hover:text-white">{c.seeAll} →</Link>}
+      action={<Link href="/tours" className="font-semibold text-[#7CC4FF] hover:text-white">{c.seeAll}</Link>}
       cards={tours.map((t) => fromHomeTour(t, { lang: language, priceLabel: priceLabels[t.id] }))} hasMore={hasMore} />
     </section>
   );
