@@ -15,7 +15,7 @@ import { TRANSPORT_SECTION_PATH } from "@/trips/lib/public";
 const zEntry = z.object({
   id: z.string().regex(/^[a-z0-9_-]+$/),
   /** kiwitaxi, airalo y gocity = deeplink de Travelpayouts (REQ-1647, REQ-11545); request = solicitud al asesor; deeplink = afiliado genérico. */
-  adapter: z.enum(["kiwitaxi", "airalo", "gocity", "request", "deeplink"]),
+  adapter: z.enum(["kiwitaxi", "airalo", "gocity", "tiqets", "request", "deeplink"]),
   provider: z.string().min(1),
   product: z.string().min(1),
   category: z.enum(["tour", "day_trip", "transfer", "esim", "tickets", "insurance", "transport", "lodging", "car_rental", "visa", "etias"]),
