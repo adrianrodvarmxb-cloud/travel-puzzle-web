@@ -197,6 +197,50 @@ describe("REQ-11385: recordatorios antes del viaje (30, 7 y 2 días)", () => {
   });
 });
 
+describe("REQ-11665, REQ-11666: antes del viaje con el operador (Fantástica China)", () => {
+  async function fc() {
+    const t = await montar({ cobroAuto: true });
+    await responderEnlace(tok(t.correo().text, 0), FORM, t.deps());
+    t.sql.prepare(`INSERT INTO "Proveedor" ("id","nombre") VALUES ('fantastica-china','Fantástica China')`).run();
+    t.sql.prepare(`UPDATE "ReservaSolicitud" SET "proveedorId"='fantastica-china'`).run();
+    const po: string[] = []; const bandeja: { to: string[]; text: string }[] = [];
+    const run = (fecha: string, conBandeja = true) => recordarViajes({ repo: t.repo, ahora: new Date(fecha), correo: async () => {}, logoUrl: "logo",
+      operador: { avisarPO: async (a, x) => { po.push(`${a}\n${x}`); }, ...(conBandeja && { dejarBorrador: async (c) => { bandeja.push(c); return { id: "b1" }; } }) } });
+    return { t, po, bandeja, run };
+  }
+
+  it("REQ-11665: a 45 días de la llegada le recuerda al PO el pago (una sola vez) y nunca paga", async () => {
+    const f = await fc(); // llegada 2027-03-10
+    await f.run("2027-01-15T12:00:00.000Z"); // 54 días: nada
+    expect(f.po).toEqual([]);
+    await f.run("2027-01-25T12:00:00.000Z"); // 43 días
+    await f.run("2027-01-25T13:00:00.000Z"); // el cron repetido no duplica
+    expect(f.po).toHaveLength(1);
+    expect(f.po[0]).toMatch(/toca pagarle a /);
+    expect(f.po[0]).toMatch(/factura/);
+    expect(f.bandeja).toEqual([]);
+  });
+
+  it("REQ-11666: a 10 días deja en la bandeja el correo que pide el guía y avisa al PO; sin bandeja, el texto va al PO", async () => {
+    const f = await fc();
+    await f.run("2027-03-01T12:00:00.000Z"); // 9 días: pago y guía
+    expect(f.bandeja).toHaveLength(1);
+    expect(f.bandeja[0].text).toMatch(/teléfono del guía/);
+    expect(f.po.some((x) => /pedir el guía/.test(x))).toBe(true);
+    await f.run("2027-03-02T12:00:00.000Z");
+    expect(f.bandeja).toHaveLength(1);
+    const g = await fc();
+    await g.run("2027-03-01T12:00:00.000Z", false);
+    expect(g.po.some((x) => /No hay bandeja/.test(x))).toBe(true);
+  });
+
+  it("REQ-11665: sin el bloque operador (como antes) no hace ninguna tarea", async () => {
+    const f = await fc();
+    expect(await recordarViajes({ repo: f.t.repo, ahora: new Date("2027-03-01T12:00:00.000Z"), correo: async () => {}, logoUrl: "logo" })).toEqual({ enviados: 1, errores: 0 });
+    expect(f.po).toEqual([]);
+  });
+});
+
 describe("REQ-11383: al retener, un solo correo al viajero", () => {
   it("REQ-11383: la solicitud que sale directo no manda además «Pedimos tu lugar» por correo (el de la retención ya lleva el plazo)", async () => {
     const t = await montar();
