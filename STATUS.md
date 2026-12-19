@@ -1,5 +1,18 @@
 # STATUS — travel-puzzle-web
 
+## TRASPASO 19 dic — Eurowelcome API
+- **Frente:** #1503. **Ola 1 fusionada:** PR #1505 (2debca0). Hace dos cosas: `src/eurowelcome/lib/catalogo.ts` convierte el GET /activities/ en productos (REQ-11669), y `elegirTarifa` lee `pax_available` como texto (REQ-11670). La lectura de producción de solo GET (workflow «Eurowelcome producción (solo lectura)», corrida 50422290536) da 65 productos, 0 descartados y 10 de 10 actividades con salidas vigentes.
+- **Credenciales:** los secretos `EUROWELCOME_USER`/`EUROWELCOME_PASSWORD` de GitHub entran en desarrollo (apidev.travelzee.com, 26 actividades) y en producción (api.travelzee.com, 65). Nunca se copian ni se imprimen.
+- **Ola 2, sync oculto:** llevar los productos al catálogo con el contrato de ingesta (`src/ingest/lib/contract.ts`, patrón de OCTO/TourCMS). No debe verse hasta que Eurowelcome tenga alta en `src/proveedores/lib/publicacion.ts`, que pide el acuerdo con Consulta Legal.
+- **Ola 3:** disponibilidad y precio en vivo en /reservar (GET rates), en pesos finales con el 3 %.
+- **Ola 4:** reserva de punta a punta (canasta → checkout → cancelación) SOLO en desarrollo, con `src/scripts/eurowelcome-prueba.ts`. En producción no se reserva sin acuerdo firmado y OK de Adri.
+- **Trampas:**
+  - Producción no coincide con su documentación: `pax_available` llega como texto y las bandas son adult/child.
+  - Las tarifas traen `net_prices`, porque hay comisión: nunca imprimirlos ni copiarlos (el repo es público).
+  - El Worker está en el tope de 128 variables: no agregar banderas, reutilizar una existente.
+  - Desarrollo no tiene salidas vigentes (sus datos son de 2024-2025).
+- **Pendiente con Nicolas (lo lleva Convenios, con el candado):** que dé salidas de prueba vigentes en desarrollo, que responda las 5 preguntas de API del 12 nov y que aclare en la siguiente respuesta «podemos empezar la integración» (el 17 dic se dijo «terminamos»).
+- **Eurorutas:** sin acceso a la API. No confirmaron XML, documentación V2 ni sandbox. Lina no ha respondido (correo del 18 dic). Queda fuera de las olas.
 ## TRASPASO 19 dic — Rediseño de marca
 
 Este frente lo continúa otra sesión de Claude Code (pedido de Adri, 19 dic 2026 05:27 UTC). Hilo de origen: «Revisar diseño de todo el sitio». Frente #1360. Memoria: `diseno-sitio-17dic.md`.
