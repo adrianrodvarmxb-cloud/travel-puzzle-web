@@ -30,9 +30,15 @@ async function main() {
   const desde = new Date().toISOString().slice(0, 10);
   let conSalidas = 0;
   for (const act of aprobadas.slice(0, 10)) {
-    const salida = elegirTarifa(await api.tarifas(act.url), desde);
+    const resp = await api.tarifas(act.url);
+    const salida = elegirTarifa(resp, desde);
     if (salida) conSalidas++;
-    console.log(`   ${act.url}: ${salida ? `próxima salida ${salida.date} · ${salida.bandas.length} banda(s)` : "sin salidas vigentes"}`);
+    // Diagnóstico sin precios: cuántas tarifas trae, cuántas futuras y con lugares, y la última fecha.
+    const r = resp as { status?: string; data?: { rates?: { date?: string; pax_available?: number }[] } };
+    const rates = r.data?.rates ?? [];
+    const futuras = rates.filter((x) => (x.date ?? "") >= desde);
+    const ultima = rates.map((x) => x.date ?? "").sort().at(-1) ?? "—";
+    console.log(`   ${act.url}: ${salida ? `próxima salida ${salida.date} · ${salida.bandas.length} banda(s)` : "sin salidas vigentes"} · status ${r.status} · ${rates.length} tarifas · ${futuras.length} futuras · ${futuras.filter((x) => (x.pax_available ?? 0) > 0).length} con lugares · última ${ultima}`);
   }
   console.log(`PRODUCCIÓN: ${conSalidas} de ${Math.min(10, aprobadas.length)} actividades con salidas vigentes. Solo lectura; no se reservó nada.`);
 }
