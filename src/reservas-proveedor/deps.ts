@@ -13,6 +13,7 @@ import type { DepsBarrido } from "./barrido";
 import type { DepsAvisoCliente, DepsResolucion } from "./resolucion";
 import type { DepsRecordatoriosViaje } from "./recordatorios-viaje";
 import type { DepsGestionProveedor } from "./gestion-cliente";
+import type { DepsDatosOperador } from "./datos-operador";
 import { enviarAvisoMila } from "@/acompanamiento/aviso-mila";
 import { TERMINOS } from "@/legal/lib/terminos";
 import { confirmarAntesDeIso, fechaHoraCliente } from "./lib/plazo-cliente";
@@ -96,6 +97,12 @@ export function gestionProveedorDeps(env: Env): DepsGestionProveedor {
       dejarBorrador: conBandeja ? (c, p) => b.pv.borrador!(c, p) : undefined,
     }, cambio),
   };
+}
+
+/** REQ-11667: «Datos para el operador» en Mi cuenta: reenvío por el hilo de la reserva (enviar real) y aviso al PO. */
+export function datosOperadorDeps(env: Env): DepsDatosOperador {
+  const b = base(env);
+  return { repo: b.repo, enviar: b.pv.enviar, avisarPO: b.pv.avisarPO, ahora: b.ahora, log: b.log };
 }
 
 /** REQ-11353: lectura de las solicitudes de un folio para /api/agente/cliente. */
