@@ -25,6 +25,7 @@ import { voucherCobroPO } from "@/tangol/lib/voucher-po";
 import { avisoMilaPostcompra } from "@/acompanamiento/aviso-mila"; // REQ-11415
 import { reservaVivaConProveedor, type ReservaOcto, type SolicitudProveedor } from "./lib/hold-confirmada";
 import { operadorDeFuentes } from "@/booking/lib/operado-en-destino"; // REQ-10794
+import { tieneVueloInterno } from "./lib/reclamo-vuelo"; // REQ-11553
 
 const env = () => process.env as Record<string, string | undefined>;
 
@@ -64,10 +65,10 @@ async function findRequest(id: string): Promise<PayRequest | null> {
   const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true, date: true, adults: true, children: true, infants: true, tripId: true } }); // REQ-3523
   if (!r) return null;
   // REQ-11331: las notas de impuestos de la ficha (p. ej. IVA de hotel) van en la confirmación; si la lectura falla, sin ellas.
-  const trip = r.tripId ? await getPrisma().trip.findUnique({ where: { id: r.tripId }, select: { importantInfo: true } }).catch(() => null) : null;
+  const trip = r.tripId ? await getPrisma().trip.findUnique({ where: { id: r.tripId }, select: { importantInfo: true, extras: true } }).catch(() => null) : null; // REQ-11553: extras
   const avisos = taxNotes(trip?.importantInfo);
   const operador = await operadorDeSolicitud(r.tripId); // REQ-10794
-  const base: PayRequest = { id: r.id, ref: r.ref, tripTitle: r.tripTitle, email: r.email, firstName: r.firstName, language: r.language, date: r.date, adults: r.adults, children: r.children, infants: r.infants, ...(operador ? { operador } : {}) };
+  const base: PayRequest = { id: r.id, ref: r.ref, tripTitle: r.tripTitle, email: r.email, firstName: r.firstName, language: r.language, date: r.date, adults: r.adults, children: r.children, infants: r.infants, ...(operador ? { operador } : {}), ...(tieneVueloInterno(trip?.extras) ? { vueloInterno: true } : {}) }; // REQ-11553
   return avisos.length ? { ...base, avisos } : base;
 }
 
@@ -240,7 +241,9 @@ export function settleDeps(): SettleDeps {
       const row = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, date: true, adults: true, children: true, infants: true, tripId: true } });
       if (!row) return null;
       const { tripId, ...base } = row;
-      const r = { ...base, operador: await operadorDeSolicitud(tripId) }; // REQ-10794
+      // REQ-11553: el viaje trae vuelo interno → liga de AirHelp en el correo del cobro; si la lectura falla, sin ella.
+      const vuelo = tripId ? await prisma.trip.findUnique({ where: { id: tripId }, select: { extras: true } }).catch(() => null) : null;
+      const r = { ...base, operador: await operadorDeSolicitud(tripId), ...(tieneVueloInterno(vuelo?.extras) ? { vueloInterno: true } : {}) }; // REQ-10794
       const p = await prisma.payment.findFirst({
         where: { requestId: r.id, status: "held" }, orderBy: { createdAt: "desc" },
         select: { id: true, paymentIntent: true, amountCentavos: true, originalAmount: true, originalCurrency: true, kind: true },

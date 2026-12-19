@@ -174,6 +174,12 @@ describe("handleStripeWebhook", () => {
     expect(mail.html).toContain("Inca World Peru");
   });
 
+  it("REQ-11553: con vuelo interno en el viaje, el correo de pago al cliente trae la liga de AirHelp", async () => {
+    const d = whDeps({ findRequest: vi.fn(async () => ({ ...request, vueloInterno: true })) });
+    await handleStripeWebhook(paidEvent, "sig", d);
+    expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].html).toContain("data-reclamo");
+  });
+
   it("REQ-10794: sin operador en la reserva, el correo no inventa la leyenda", async () => {
     const d = whDeps();
     await handleStripeWebhook(paidEvent, "sig", d);

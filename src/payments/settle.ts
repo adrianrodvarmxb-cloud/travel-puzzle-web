@@ -10,7 +10,9 @@ export interface HeldPayment {
   payment: { id: string; paymentIntent: string | null; amountCentavos: number; originalAmount: number; originalCurrency: string; kind: PaymentKind };
   request: { id: string; ref: string; tripTitle: string; email: string; firstName: string; date: string; adults: number; children: number; infants: number;
     /** REQ-10794: operador en destino de la reserva, si consta. */
-    operador?: string | null };
+    operador?: string | null;
+    /** REQ-11553: el viaje trae vuelo interno. */
+    vueloInterno?: boolean };
 }
 
 export interface SettleDeps {
@@ -69,7 +71,7 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   if (!h) return { ok: false, code: "not_held" };
   const { payment: p, request: r } = h;
   if (!p.paymentIntent) return { ok: false, code: "invalid" };
-  const info = (centavos: number) => ({ ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, operador: r.operador ?? null /* REQ-10794 */,
+  const info = (centavos: number) => ({ ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, operador: r.operador ?? null /* REQ-10794 */, vueloInterno: r.vueloInterno /* REQ-11553 */,
     // REQ-11458: «Equivale a …» solo si se cobra el monto completo (en un cobro parcial no hay equivalente exacto).
     original: centavos === p.amountCentavos && p.originalCurrency ? { amount: p.originalAmount, currency: p.originalCurrency } : null });
   const adminUrl = `${d.siteUrl}/admin/solicitudes`;
