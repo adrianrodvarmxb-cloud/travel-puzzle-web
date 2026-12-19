@@ -8,6 +8,7 @@ import { whatsappUrl } from '@/notifications/lib/email-layout';
 import { waitlistOn } from '@/waitlist/lib/flag';
 import { linkOutcome } from '@/waitlist/lib/link';
 import { entryByToken } from '@/waitlist/deps';
+import { paginaListaEspera } from '@/waitlist/lib/pagina-copy';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Lista de espera', robots: { index: false, follow: false } };
@@ -31,12 +32,9 @@ export default async function ListaDeEsperaPage({ params, searchParams }: Props)
     if (out?.kind === 'reserve') redirect(out.url);
 
     const c = contactFromEnv(env);
-    const wa = whatsappUrl(c.whatsapp, 'Hola Travel Puzzle, tengo una duda sobre la lista de espera.');
-    const texto = sp.hecho
-        ? { status: 'Lista de espera', title: 'Listo, ya no te avisaremos', subtitle: 'Te sacamos de la lista y el lugar pasa a la siguiente persona.' }
-        : out?.kind === 'confirm-baja'
-            ? { status: 'Lista de espera', title: '¿Ya no te interesa?', subtitle: 'Si confirmas, te sacamos de la lista y el lugar pasa a la siguiente persona.' }
-            : { status: 'Enlace vencido', title: 'Este enlace ya no está vigente', subtitle: 'Las 2 horas para reservar ya pasaron o el lugar pasó a la siguiente persona. Puedes buscar otra fecha en la ficha del tour.' };
+    const t = paginaListaEspera(entry?.idioma); // REQ-11673
+    const wa = whatsappUrl(c.whatsapp, t.wa);
+    const texto = sp.hecho ? t.hecho : out?.kind === 'confirm-baja' ? t.baja : t.vencido;
     return (
         <EmailFrame wa={wa} socials={c.socials} site={siteFooterFromEnv(env)}>
             <Hero status={texto.status} dot="bg-[#9AAEE0]" statusText="text-[#F3F8B0]" title={texto.title} subtitle={texto.subtitle} />
@@ -44,10 +42,10 @@ export default async function ListaDeEsperaPage({ params, searchParams }: Props)
                 {out?.kind === 'confirm-baja' ? (
                     <form method="post" action="/api/lista-espera/baja">
                         <input type="hidden" name="token" value={token} />
-                        <button type="submit" className="block w-full rounded-xl bg-[#C12909] px-5 py-4 text-center text-base font-bold text-white hover:opacity-90">Sí, sácame de la lista</button>
+                        <button type="submit" className="block w-full rounded-xl bg-[#C12909] px-5 py-4 text-center text-base font-bold text-white hover:opacity-90">{t.confirmar}</button>
                     </form>
                 ) : (
-                    <a href="/tours" className="block w-full rounded-xl bg-[#C12909] px-5 py-4 text-center text-base font-bold text-white hover:opacity-90">Ver tours</a>
+                    <a href="/tours" className="block w-full rounded-xl bg-[#C12909] px-5 py-4 text-center text-base font-bold text-white hover:opacity-90">{t.verTours}</a>
                 )}
             </div>
         </EmailFrame>

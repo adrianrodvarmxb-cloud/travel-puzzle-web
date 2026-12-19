@@ -6,6 +6,8 @@ import { PhoneField } from '@/components/forms/PhoneField';
 import { Eyebrow } from '@/components/booking/email-ui';
 import { PrivacyFormNotice } from '@/components/legal/PrivacyFormNotice';
 import { waitlistMessage, type WaitlistUiState } from '@/waitlist/lib/messages';
+import { useLanguage } from '@/lib/language-context';
+import { idiomaCompra } from '@/i18n/lib/locales';
 
 export interface WaitlistFormProps {
     eventId: string;
@@ -33,6 +35,7 @@ export function WaitlistForm({ eventId, tourId, date, time, eventLanguage, adult
     const [sitio, setSitio] = useState('');
     const [sending, setSending] = useState(false);
     const [state, setState] = useState<WaitlistUiState | null>(null);
+    const { language } = useLanguage();
 
     async function submit(e: React.FormEvent) {
         e.preventDefault();
@@ -42,9 +45,10 @@ export function WaitlistForm({ eventId, tourId, date, time, eventLanguage, adult
             const res = await fetch('/api/lista-espera', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
+                // REQ-11673: el aviso sale en el idioma del sitio en que se anotó.
                 body: JSON.stringify({
                     proveedor: 'freetour', producto: eventId, tour: tourId || null, fecha: date, hora: time || null, lenguaTour: eventLanguage,
-                    idioma: 'es', adultos: personas, menores: 0, nombre, email, aceptaWhatsapp: pideWa, whatsapp: pideWa ? telefono : null, sitio,
+                    idioma: idiomaCompra(language), adultos: personas, menores: 0, nombre, email, aceptaWhatsapp: pideWa, whatsapp: pideWa ? telefono : null, sitio,
                 }),
             });
             setState(waitlistMessage(res.status, await res.json().catch(() => null), pideWa));
