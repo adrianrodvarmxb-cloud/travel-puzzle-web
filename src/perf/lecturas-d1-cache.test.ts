@@ -54,6 +54,15 @@ describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
       expect(readFileSync(p, "utf8")).toMatch(/providerCities\(db, e\.provider, providerCitiesMemo\)/);
     }
   });
+  // Reporte de D1 del 19-12-2026 (run 50489204913): la búsqueda FTS (`SELECT "tourId" FROM "TourSearch" … MATCH`) leía
+  // 12,127 filas × 909 al día = 11 M con 5 min. El índice solo se rehace con el sync diario: los ids se guardan 3 h.
+  it("REQ-11454: los ids de la búsqueda FTS se guardan 3 h (el índice solo cambia con el sync diario)", () => {
+    expect(POLICY.busqueda.ttlSec).toBe(3 * 3600);
+    expect(POLICY.busqueda.staleSec).toBe(86400);
+    const src = readFileSync("src/search/ranked.ts", "utf8");
+    expect(src).toMatch(/cacheKey\("fts"[^\n]*POLICY\.busqueda/);
+    expect(src).not.toMatch(/POLICY\.toursList/);
+  });
   it("REQ-11412: los listados de /tours siguen en 5 min (filtros y búsqueda frescos)", () => {
     expect(POLICY.toursList.ttlSec).toBe(300);
   });
