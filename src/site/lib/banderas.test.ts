@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { conBanderas, consolidarFlags, leerFlags } from "./banderas";
 import { wranglerVars } from "./pages";
 
-import { expandirWrangler } from "@/site/lib/banderas";
+import { expandirWrangler, leerBanderaWrangler, ponerBanderaWrangler } from "@/site/lib/banderas";
 describe("REQ-11662: FLAGS rellena banderas sin cambiar las que ya existen", () => {
   it("REQ-11662: la variable vieja manda sobre FLAGS", () => {
     const env = { FLAGS: '{"CART_ADD_ENABLED":"true","X_ON":"true"}', CART_ADD_ENABLED: "mila-preview" };
@@ -60,5 +60,33 @@ describe("REQ-11663: wrangler.jsonc real", () => {
     const sinComentarios = texto.replace(/^\s*\/\/.*$/gm, "");
     const bloque = sinComentarios.slice(sinComentarios.indexOf('"vars"'), sinComentarios.indexOf('"triggers"'));
     expect((bloque.match(/^\s*"[A-Z][A-Z0-9_]*":/gm) ?? []).length).toBeLessThan(100);
+  });
+});
+
+describe("REQ-11684: leer y poner una bandera en el texto de wrangler.jsonc", () => {
+  const base = '{\n  "vars": {\n    "FLAGS": "{\\"BLOG_ENABLED\\":\\"false\\",\\"RAW_ARCHIVE_ENABLED\\":\\"true\\"}",\n    "SITE_URL": "https://x"\n  }\n}\n';
+  it("REQ-11684: lee una bandera de FLAGS y una variable suelta; la suelta manda", () => {
+    expect(leerBanderaWrangler(base, "RAW_ARCHIVE_ENABLED")).toBe("true");
+    expect(leerBanderaWrangler(base, "SITE_URL")).toBe("https://x");
+    expect(leerBanderaWrangler(base, "NO_EXISTE_ENABLED")).toBeUndefined();
+    const conSuelta = base.replace('"SITE_URL"', '"BLOG_ENABLED": "true",\n    "SITE_URL"');
+    expect(leerBanderaWrangler(conSuelta, "BLOG_ENABLED")).toBe("true");
+  });
+  it("REQ-11684: poner cambia solo esa bandera dentro de FLAGS y deja el resto del archivo igual", () => {
+    const nuevo = ponerBanderaWrangler(base, "BLOG_ENABLED", "true");
+    expect(leerBanderaWrangler(nuevo, "BLOG_ENABLED")).toBe("true");
+    expect(leerBanderaWrangler(nuevo, "RAW_ARCHIVE_ENABLED")).toBe("true");
+    expect(nuevo.replace(/"FLAGS": "(?:[^"\\]|\\.)*"/, "")).toBe(base.replace(/"FLAGS": "(?:[^"\\]|\\.)*"/, ""));
+    expect(JSON.parse(JSON.parse(nuevo.match(/"FLAGS": ("(?:[^"\\]|\\.)*")/)![1]))).toEqual({ BLOG_ENABLED: "true", RAW_ARCHIVE_ENABLED: "true" });
+  });
+  it("REQ-11684: poner sobre una variable suelta la cambia a ella; un nombre que no es bandera ni existe falla", () => {
+    const conSuelta = base.replace('"SITE_URL"', '"BLOG_ENABLED": "false",\n    "SITE_URL"');
+    expect(leerBanderaWrangler(ponerBanderaWrangler(conSuelta, "BLOG_ENABLED", "true"), "BLOG_ENABLED")).toBe("true");
+    expect(() => ponerBanderaWrangler(base, "SITE_URL_X", "y")).toThrow();
+  });
+  it("REQ-11684: con el wrangler.jsonc real lee las mismas banderas que wranglerVars", () => {
+    const real = readFileSync("wrangler.jsonc", "utf8");
+    expect(leerBanderaWrangler(real, "BLOG_ENABLED")).toBe(wranglerVars(real).BLOG_ENABLED);
+    expect(leerBanderaWrangler(real, "RAW_ARCHIVE_ENABLED")).toBe("true");
   });
 });
