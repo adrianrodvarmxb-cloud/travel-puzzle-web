@@ -24,6 +24,8 @@ export interface Detalle extends Pedido {
   plazoHoras?: number | null;
   /** REQ-11385: recordatorios antes del viaje ya enviados (días antes: 30, 7, 2). */
   recordatoriosViaje?: number[];
+  /** REQ-11665, REQ-11666: tareas con el operador ya hechas antes del viaje (pago recordado, guía pedido). */
+  tareasOperador?: string[];
   /** REQ-11348: el viajero canceló por Mila (ISO): el enlace ya no confirma nada. */
   canceladaPorCliente?: string;
   /** REQ-11349: esta solicitud quedó sin efecto porque el viajero pidió otra fecha (ISO del pedido). */

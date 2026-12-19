@@ -28,6 +28,10 @@ const ENTRADAS: Entrada[] = [
     emergencia: { telefono: "+86 131 6185 4154", oficina: "+86 10 5869 7082",
       fuente: "Correo de Zhou Fan (zhoufan@fantasticachina.com) del 16 dic 2026 a Claudia (cl. 2.4): oficina 861058697082; solo emergencias 8613161854154" },
     // REQ-11303 (agente Reservas, 17-12-2026): la fuente pasa al convenio firmado v6 (Parte B 15-12, Parte A 16-12).
+    // REQ-11665 REQ-11666: recordatorio de pago a 45 días (cl. 3.5: fecha de la factura, referencia de 30 a 45 días antes) y
+    // guía a 10 días (correo de Zhou Fan del 16-12-2026: «unos 10 días antes», los pide quien lleva la reserva).
+    antesDelViaje: { pagoDias: 45, guiaDias: 10,
+      fuente: "Acuerdo v6 firmado, cl. 3.5 (pago total en la fecha límite de la factura de cada confirmación; referencia de 30 a 45 días antes de la llegada en Tour Regular) y correo de Zhou Fan (zhoufan@fantasticachina.com) del 16 dic 2026 (teléfonos de los guías de Beijing unos 10 días antes; los pide quien lleva la reserva)" },
     // REQ-11664: el v6 no fija plazo para confirmar; Gate A del PO (11-12-2026): «plazo del convenio o 24 h».
     plazoHoras: 24,
     fuente: { tipo: "convenio_firmado", fecha: "2026-12-16", canal: "correo", correos: ["operacion03@fantasticachina.com"], sinFuente: ["copiasReservas"],
