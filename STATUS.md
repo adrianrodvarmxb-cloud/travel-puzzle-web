@@ -15,6 +15,157 @@ Actualizado: 19 dic 2026, 05:20 UTC: constructora (Fable). **REQ-3423 (EN CURSO)
   - Desarrollo no tiene salidas vigentes (sus datos son de 2024-2025).
 - **Pendiente con Nicolas (lo lleva Convenios, con el candado):** que dé salidas de prueba vigentes en desarrollo, que responda las 5 preguntas de API del 12 nov y que aclare en la siguiente respuesta «podemos empezar la integración» (el 17 dic se dijo «terminamos»).
 - **Eurorutas:** sin acceso a la API. No confirmaron XML, documentación V2 ni sandbox. Lina no ha respondido (correo del 18 dic). Queda fuera de las olas.
+## TRASPASO 19 dic (2.ª ronda) — índice de toda la carga pesada
+
+Pedido de Adri (19-12-2026 16:15 UTC): «toda la carga pesada pendiente de este proyecto se traspase a Claude Duet». Auditoría del hilo «Traspasar toda la carga pesada a Claude Duet» sobre: 258 hilos del proyecto, los 10 PR abiertos de travel-puzzle-web y los de zoefel-mila y firma-contratos, `docs/requisitos.md` (131 EN CURSO, 175 PENDIENTE), el libro `control/peticiones-vivas.json` (163 filas) y `control/plan-cierre-2026-12-18.md` (en el Proyecto). Corte: main d66ebb1.
+
+**Reglas para cada sesión de Duet:** un frente por sesión y un pesado a la vez; parte de `origin/main` (o de la rama indicada); `CLAUDE.md` completo (do-plan, REQ, tests primero, `npx tsc --noEmit` con `data/countries.json` temporal, humo 390/1366, un cambio por PR, nunca push a `main` ni force-push). Merge visible, dinero o proveedores = OK de Adri. Al terminar, deja aquí la línea «Hecho» de su frente.
+
+| # | Frente | Dónde está el detalle | Estado al traspasar |
+|---|---|---|---|
+| 0 | **PRIORIDAD 1: lecturas de D1 (34–40 M/día)** | «TRASPASO — Lecturas de D1» (abajo) | nuevo; va antes de encender cualquier cosa |
+| 0b | Big Bus por OCTO, Extime por TourCMS y Tootbus por Extime | «TRASPASO — APIs Big Bus y Extime» (abajo) | nuevo (Adri 19-12 16:22 UTC) |
+| 1 | Eurowelcome API (olas 2-4) | sección «TRASPASO 19 dic — Eurowelcome API» (main) | ya traspasado; vigente |
+| 2 | Rediseño de marca, ola 4 | sección «TRASPASO 19 dic — Rediseño de marca» (main) | ya traspasado; vigente |
+| 3 | Reservas sin API (olas 2-4) | sección en la rama `claude/project-thread-uf09s9` (PR #1528) | PR #1528 abierto (cobro de Fantástica China: OK de Adri) |
+| 4 | Complementos Travelpayouts | sección en la rama `claude/project-thread-opiaof` (PR #1527) | PR #1527 abierto; parches 0001/0002 solo en el Proyecto |
+| 5 | Regla hop-on hop-off | sección en la rama `claude/project-thread-6ejgr6` (PR #1524) | falta solo el OK visual; el hilo de origen lo fusiona |
+| 6 | Grabación del sitio 18 dic (INC-041) | sección en la rama `claude/project-thread-c9y666` | rama sin PR: abrir PR, humo, OK visual |
+| 7 | Lista de espera 6 idiomas | PR #1522 fusionado (f53f4c3), CUMPLIDO en #1533 | cerrado, no se traspasa |
+| 8 | Sync de Tangol y riesgos del sync | «TRASPASO — Sync de proveedores» (abajo) | nuevo |
+| 9 | Rendimiento móvil (ola 15) | «TRASPASO — Rendimiento móvil» | nuevo |
+| 10 | Mejoras de ficha (anexos 3, 4 y 4B, visa, buscador) | «TRASPASO — Mejoras de ficha» | nuevo |
+| 11 | Carga y código engañoso | «TRASPASO — Carga y código engañoso» | nuevo |
+| 12 | Avisos de WhatsApp con botones | «TRASPASO — Avisos con botones» | nuevo |
+| 13 | SEO internacional | «TRASPASO — SEO internacional» | nuevo |
+| 14 | Chat puente con el proveedor | «TRASPASO — Chat puente» | nuevo |
+| 15 | Mila: acceso al catálogo (zoefel-mila) | «TRASPASO — Mila acceso al catálogo» | nuevo |
+| 16 | Seguridad y calidad (auditoría 4 dic, fase 2) | «TRASPASO — Seguridad y calidad» | nuevo |
+| 17 | Sitio instalable como app (PWA) | «TRASPASO — PWA» | nuevo; va al final por orden de Adri |
+
+**Se quedan aquí (no se traspasan):** Constructora 6 h (lo ligero: H-94 márgenes en STATUS.md REQ-11623, dependabot, docs a CUMPLIDO), Cuarzo (Hotelbeds, BeMyGuest, Tangol GetBookingDetails REQ-11613, y el seguimiento con Ventrata y Palisis; el código de Big Bus y Extime pasa a Duet, frente 0b), Convenios, Tablero 2 h, Estatus 12 h, Blog, Guías, Redes, «Cerrar pendientes de hoy» (incidente del resumen de las 8:05 y PR #1537), PR #1536 de folios (docs). Esperan a Adri, no son carga: repo privado (REQ-11496), taxonomía a mano (REQ-1316/1317), Getlinko, Google Business Profile, DMARC.
+
+## TRASPASO — Lecturas de D1 (PRIORIDAD 1)
+- **Pedido de Adri** (19-12 16:23 UTC): «pide que un hilo revise de dónde salen las 34 millones de lecturas de D1 antes de encender algo más. pon esto como prioritario a resolver en el traspaso de Claude Duet». Mientras este frente no esté en verde, ninguna sesión enciende banderas nuevas.
+- **Folios:** REQ-11454 (EN CURSO) y REQ-11109 (presupuesto). Regla en `src/perf/lib/presupuesto-d1.ts`: menos de 3.5 M filas al día y ninguna consulta arriba de 20,000 por ejecución. Cambiar esos umbrales lo decide Adri, con una sola tarjeta y un reporte limpio.
+- **Mediciones** (workflow «Presupuesto de lecturas de D1», `presupuesto-d1.yml`, 6:41 UTC):
+  - Corrida 50416086798: 34.0 M, inflada por la prueba de carga del 18-12 (TourSearch MATCH, 8.3 M).
+  - Corrida 50489204913 (19-12 15:30 UTC): 40.0 M, ROJO.
+- **Ya publicado:** #1534 (ids de la búsqueda FTS en caché de 3 h, ~11 M/día), #1496 (cron de traducciones), #1450 (candado de KV), #1316, #1310, #1303, #1299, #1291, #1286 y #1285.
+- **Lo más alto ahora:**
+  - catálogo `ec.*`: 5.6 M (2,909 × 1,796);
+  - `home/load` cityName: 4.2 M;
+  - TourTranslation por tour: 3.6 M;
+  - árbol de destinos `tours()`: 28–47 mil filas por armado, no baja de 20 mil sin rediseño.
+- **Sigue:**
+  1. Descontar la carga del 18-12 y separar las consultas por origen (ruta, cron o carga).
+  2. Una consulta por PR, con medición antes y después.
+  3. EXPLAIN QUERY PLAN de solo lectura con el conector de Cloudflare.
+  4. Tarjeta de umbrales a Adri con el primer reporte limpio.
+- **Trampas:** el reporte cubre 24 h móviles e incluye consultas ya arregladas; corta el texto a ~160 caracteres; D1 no tiene estadísticas (usar `+` en la columna, `providerSql(…, { porId: true })`); el humo previo tarda 13–14 de sus 15 min.
+- **Coordinación:** la Constructora deja de tomar consultas de D1 desde este traspaso; las toma esta sesión.
+
+## TRASPASO — APIs Big Bus y Extime (dejar todo listo)
+- **Pedido de Adri** (19-12 16:22 UTC, hilo «Quitar Tootbus de la ficha de Big Bus París»):
+  - «Tootbus lo opera Extime por lo tanto se debe cambiar el proveedor que ya debe entrar por Api».
+  - «En Autobuses turísticos deben estar dos tarjetas: una de Big Bus que al darle clic sale con todas las opciones disponibles y otra de Tootbus que al darle clic te da las dos opciones de duración disponibles».
+  - «pide que se avance con el API de Big Bus y de Extime todo lo que se pueda o sea dejar ya todo listo».
+  - Folio por apartar al empezar: el congelamiento está levantado (PR #1536).
+- **Tootbus:**
+  - Hoy hay fichas Tootbus con proveedor equivocado (se ven como Big Bus o como hop-on de otro proveedor; ver el PR #1524, REQ-11674). Deben quedar con proveedor Extime y entrar por TourCMS.
+  - En «Autobuses turísticos» de cada ciudad van dos tarjetas: Big Bus (al abrir, todas sus opciones) y Tootbus (al abrir, sus dos duraciones). Es una regla para todo proveedor hop-on (REQ-10709).
+  - Respaldo de D1 antes de mover datos, en `tmp/`, con script de restauración que simula por defecto.
+  - Extime: máximo 1 experiencia en el carrito (REQ-11660).
+- **Extime TourCMS** (REQ-11174 y REQ-11187):
+  - Hecho: #1418 fusionado (179 fichas con ID de TCMS, reserva tras retención). `EXTIME_TOURCMS_ENABLED` sigue en false.
+  - Falta: caja de compra con todos los pasajeros, cancelación por API y preview con la bandera en el canal 3930.
+  - Bloqueos: el «Go» de Palisis (ticket 232969) y la rotación de llave del lunes 21-12 a las 7:00 CDMX (ticket 233682).
+- **Big Bus OCTO** (REQ-1651, 3329…3331, 3423, 3424, 3433 y 3437):
+  - Código en `src/octo`. `BIGBUS_OCTO_ENABLED` sigue en false. REQ-3423 (ciudad por el código del viaje) se publicó en #1525.
+  - Falta la llave de prueba EdinExplore de Ventrata (correo programado para el 21-12 09:05 UTC), la certificación (reservas de prueba, cambio y cancelación), el USD por ciudad y la preview con la bandera.
+- **Sin llaves** se deja todo listo: mocks de contrato con respuestas reales guardadas (M4), pruebas, preview apagada y checklist de encendido.
+- **Para encender en producción:** humo verde con la bandera encendida en preview, OK visual de Adri y convenio firmado para cobrar. Los correos a Ventrata, Palisis y Tony los llevan Cuarzo y Convenios con el candado de 8 pasos.
+
+## TRASPASO — Sync de proveedores (Tangol y riesgos del sync)
+- **Folios:** REQ-11514 (H-41), REQ-11515 (H-39), REQ-11516 (H-40) y REQ-11517 (H-42).
+- **Hecho:** PR #1391 (b359379, publicado 18-12) arregla las tres de Tangol y la parte del cron de H-42. La corrida 50308614660 del 18-12 llegó a 16 lotes y se cortó por el tope de 90 min, sin pasar por «finish».
+- **Sigue:**
+  1. Leer la corrida diaria de Tangol del 19-12 (`tangol-sync.yml`). Si llega a «finish» y el cierre respeta el tope del 80 %, los tres folios de Tangol pasan a CUMPLIDO con la corrida citada. Si vuelve a cortarse, el sync necesita reanudar por lotes entre corridas: plan do-plan y PR.
+  2. Resto de H-42, en un PR aparte con test rojo → verde: los descartados de FREETOUR no cuentan para la presencia (`guarded-sync.ts:216/241`); un plan OCTO parcial pisa al completo (`octo/catalog-sync.ts:70-78`); `tour-sync`.
+- **Trampas:** no se rota la llave de FREETOUR (REQ-10953); antes de tocar FREETOUR, revisar su cumplimiento (skill `cumplimiento-freetour`).
+
+## TRASPASO — Rendimiento móvil (ola 15)
+- **Folios:** REQ-1560, 1562 y 1563 (NO CUMPLIDO), con REQ-11308, 11395, 11396, 11002, 11003, 11013, 11017 y 11399.
+- **Meta de Adri:** LCP móvil ≤ 2.5 s y TBT ≤ 200 ms. Medido en producción el 17-12: inicio 2.8–2.9 s, /tours 2.85–3.0 s, ficha 2.9–3.8 s.
+- **Hueco:** era de la ranura de Opus, que está apagada desde el 10-12, y nadie la tomó (libro E-09).
+- **Sigue:** medir con Lighthouse móvil en producción (3 corridas por página); PR por mejora con antes/después. Nunca CUMPLIDO sin medir en producción tras publicar.
+- **Trampas:** render determinista (INC-001); no subir lecturas de D1 (presupuesto en rojo, REQ-11109).
+
+## TRASPASO — Mejoras de ficha
+- **Anexos 3, 4 y 4B (dictados por Adri):** REQ-10914…10940, PENDIENTE desde el 26-11 y sin PR. El texto exacto de cada uno está en `docs/requisitos.md`. Un PR por punto, con capturas 390/1366 y OK visual de Adri. REQ-10904 y 10905 son datos que se piden al proveedor: los lleva Convenios, no son código.
+- **Visa y requisitos en todos los viajes:** REQ-11473. Por curl: 0 en Big Bus Londres (`bbt-gb-m01-010`) y 2 en las otras 4 fichas de Big Bus.
+- **Buscador en otros alfabetos y analítica de búsquedas:** REQ-614, con `SEARCH_LOG_ENABLED` BLOQUEADO (REQ-1311). Antes del código hay una pregunta a Adri sobre la migración 0020: va en tarjeta, sola.
+- **Regla:** todo vale para todos los proveedores (REQ-10709, REQ-1605).
+
+## TRASPASO — Carga y código engañoso
+- **PR #1488** (rama `claude/carga-tangol-staging-1797630026`): carga de compras de Tangol en staging (REQ-11652, 11654 y 11658). 210 compras y 0 problemas, también con 10 % de fallos. Pendiente: mezclar main, humo verde y fusionar. Big Bus queda BLOQUEADO (REQ-11653) hasta que haya cuenta de Ventrata.
+- **Sigue, un PR cada uno:**
+  - REQ-11648: carga con 10 % de fallos.
+  - REQ-11640: evidencia en el log de que el candado de caché del #1450 actúa.
+  - REQ-11641: 2 HIGH y 8 MEDIUM de la auditoría de código engañoso, por severidad.
+  - REQ-11532 y 11533: si FREETOUR falla al leer el horario, el cliente debe ver «intenta de nuevo», no «ya no está disponible».
+- **Carga en producción:** Adri dio el OK adelantado el 18-12 06:18 UTC, siempre primero en preview y con tope para no saturar D1.
+
+## TRASPASO — Avisos con botones (WhatsApp al PO)
+- **Folios:** REQ-11593 y REQ-11671; en zoefel-mila, REQ-106, 110 y 111.
+- **Publicado:** sitio #1454 y #1460; Mila #281, #282, #284 y #289. La prueba real del 19-12 01:10 UTC le llegó a Adri y a Claudia.
+- **Sigue:**
+  1. PR #1504 (rama `claude/project-thread-bk2oxl`), avisos en 2 líneas: mezclar main, humo y fusionar.
+  2. PR aparte para encender `AVISOS_COMANDO_URL`, con preview y una prueba solo al número del PO.
+  3. Confirmar que un toque de botón llega al sitio.
+  4. Revisar la aprobación de `aviso_informativo` y `aviso_decision` en Meta. Las plantillas de Meta piden OK de Adri.
+
+## TRASPASO — SEO internacional
+- **PR #1452** (rama `claude/project-thread-eu6ef3`, REQ-11590): las descriptions que no pasan las reglas se corrigen y llevan su motivo. Necesita humo y OK visual.
+- **Verificar en producción y pasar a CUMPLIDO (PR solo de docs):** REQ-11576 (#1444), REQ-11577 (#1446), REQ-11581 (#1449), REQ-11565, 11566 y 11567 (#1435, #1437 y #1438).
+- **Por construir:**
+  - REQ-11579, páginas por atracción con 3 o más tours: plan do-plan primero.
+  - REQ-11582, secciones para sitelinks por región: tarjeta a Adri antes de crearlas.
+  - REQ-11619, aviso de cobro de Stripe siempre en MXN: toca el cobro, así que encenderlo pide OK de Adri.
+- **Regla:** Big Bus fuera de la promoción internacional hasta tener OCTO (REQ-11585).
+
+## TRASPASO — Chat puente con el proveedor
+- **Folios:** REQ-10864, REQ-3432 y REQ-10807. Plan en el PR #730. Adri, 18-12 18:09 UTC: «opcion b y activa plan 730 para contacto con proveedor para todos».
+- **Fusionado y apagado:** sitio #1470; zoefel-mila #285, #286 y #287. Se enciende con `PUENTE_GUIA_ON`.
+- **Sigue:** conversaciones de prueba en zoefel-mila (`npx vitest run tests/conversaciones`); preview con la bandera encendida; humo; encender.
+- **Bloqueo:** FREETOUR tiene que autorizar por escrito el uso de `providerPhone`. Lo pide Convenios con el candado de 8 pasos. Publicar un prompt nuevo de Mila en el número real pide OK de Adri.
+
+## TRASPASO — Mila acceso al catálogo (zoefel-mila)
+- **Folios:** REQ-3383…3411 (resumen antes de pagar, accesos rápidos, «Copiar folio», código de 6 dígitos, comprobante, reseña en Google), en EN CURSO desde el 12-13 nov.
+- **Estado:** la rama `feat/mila-acceso-catalogo` nunca se fusionó; las piezas puras (`accesosRapidos`, `copiarFolio`, `codigoAcceso`, `comoLlego`, `calendario`) están desconectadas. Siguen abiertos los PR viejos zoefel #204 y #208. También REQ-11176 (mensaje con folio).
+- **Sigue:** una sola tarjeta a Adri por pieza: conectar o pasar a REEMPLAZADO con motivo. Lo que se conecte va con paridad (`tests/guardian/paridad.test.js`), las conversaciones de prueba y `npm run build:worker`.
+
+## TRASPASO — Seguridad y calidad (auditoría 4 dic, fase 2, y barrido del 18 dic)
+- **Seguridad:**
+  - REQ-11005: bloqueo de fuerza bruta en el login del gestor.
+  - REQ-11019, 11020 y 11039.
+  - REQ-11035: la CSP en report-only todavía permite `static.cloudflareinsights.com`.
+- **Calidad:**
+  - REQ-11009, 11026, 11027 y 11040.
+  - REQ-11405 y 11406: las reseñas propias no salen en las fichas de Tangol, y el sync de reseñas nunca quita lo borrado.
+  - REQ-11519: el ~38 % de descripciones rechazadas no tiene reintento ni medición.
+  - REQ-078 y REQ-111: barrera de cordura en la carga sin API.
+  - REQ-11622: el voucher de Big Bus sale sin operador (`voucher-view.ts:51`).
+  - REQ-11578: reauditar la §4 de la skill de catálogo (insignias por ficha).
+- **Fuera de código:** DNS y DMARC los aplica Adri.
+- **Regla:** test rojo → verde en cada uno y un PR por hallazgo.
+
+## TRASPASO — PWA (sitio instalable como app)
+- **Pedido de Adri:** 19-12 00:40 UTC, «lo de la web app déjalo al final».
+- **Estado:** main no tiene manifiesto ni service worker.
+- **Alcance:** manifiesto con nombre e ícono y botón «Instalar app» (en iPhone se instala a mano). Después, avisos push de la reserva (skill `push-app-cerrada`).
+- **Cuándo:** se arranca solo cuando los frentes 1-16 estén cerrados.
+
 ## TRASPASO 19 dic — Rediseño de marca
 
 Este frente lo continúa otra sesión de Claude Code (pedido de Adri, 19 dic 2026 05:27 UTC). Hilo de origen: «Revisar diseño de todo el sitio». Frente #1360. Memoria: `diseno-sitio-17dic.md`.
