@@ -56,7 +56,7 @@ export function ProofStrip(_props: { stats: PublicStats; counts: ProofCounts }) 
             </span>
             <div className="min-w-0">
               <p className="font-display text-base font-semibold leading-tight text-white md:text-lg">{p.title}</p>
-              <p className="font-data mt-1 text-[10px] uppercase tracking-[0.2em] text-[#7CC4FF] md:text-[11px]">{p.sub}</p>
+              <p className="mt-1 text-sm text-[#9FCBFF]">{p.sub}</p>{/* REQ-11604: sin mono en mayúsculas */}
             </div>
           </div>
         ))}

@@ -117,6 +117,8 @@ body {
 }
 
 @layer utilities {
+  /* REQ-11603: botón azul con luz de marca (#008DFF) sin cambiar su color de fondo AA. */
+  .bg-tp-cta { box-shadow: 0 10px 28px -12px rgba(0, 141, 255, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
   .text-balance {
     text-wrap: balance;
   }
@@ -223,7 +225,8 @@ body {
 }
 
 /* ── Diseño tecnológico (home y página del tour) ─────────────────────────── */
-.font-display { font-family: var(--font-space-grotesk), 'Space Grotesk', var(--font-poppins-nf), system-ui, sans-serif; letter-spacing: -0.02em; }
+.font-slogan { font-family: var(--font-caveat), 'Caveat', cursive; font-weight: 600; line-height: 1; } /* REQ-11604 */
+.font-display { font-family: var(--font-urbanist), 'Urbanist', var(--font-poppins-nf), system-ui, sans-serif; letter-spacing: -0.01em; } /* REQ-11603 */
 .font-data { font-family: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace; }
 
 /* Zona oscura: redefine los tokens para que tarjetas y textos existentes se lean bien sobre azul marino. */
@@ -273,14 +276,14 @@ body {
   font-family: "Twemoji Country Flags", var(--tp-font-primary);
 }
 
-/* REQ-11525: estilos de ExperienceCard (antes en cada tarjeta del HTML; París pesaba 1.8 MB). Mismo look: mismas utilidades.
+/* REQ-11603: tarjetas índigo con borde fino y luz azul de marca al pasar. REQ-11525: estilos de ExperienceCard (antes en cada tarjeta del HTML; París pesaba 1.8 MB). Mismo look: mismas utilidades.
    Capa components: ningún elemento de la tarjeta mezcla estas clases con utilidades que choquen. */
 @layer components {
   .xc-card-standard {
-    @apply flex h-full flex-col overflow-hidden bg-[#121D45] text-white shadow-[0_12px_32px_-16px_rgba(0,0,0,0.75)] ring-1 ring-white/[0.06] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-14px_rgba(0,141,255,0.35)] hover:ring-[#008DFF]/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#7CC4FF];
+    @apply flex h-full flex-col overflow-hidden bg-[#0F1D4E] text-white shadow-[0_12px_32px_-16px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-[#C9D6F5]/[0.12] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-22px_rgba(0,141,255,0.65)] hover:ring-[#008DFF]/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#7CC4FF];
   }
   .xc-card-showcase {
-    @apply flex h-full flex-col overflow-hidden bg-[#121D45] text-white shadow-[0_22px_48px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.06] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-14px_rgba(0,141,255,0.35)] hover:ring-[#008DFF]/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#7CC4FF];
+    @apply flex h-full flex-col overflow-hidden bg-[#0F1D4E] text-white shadow-[0_22px_48px_-20px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-[#C9D6F5]/[0.12] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-22px_rgba(0,141,255,0.65)] hover:ring-[#008DFF]/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#7CC4FF];
   }
   .xc-photo { @apply relative overflow-hidden bg-[#1B2A5E]; }
   .xc-img { @apply h-full w-full object-cover transition-transform duration-500 group-hover:scale-105; }

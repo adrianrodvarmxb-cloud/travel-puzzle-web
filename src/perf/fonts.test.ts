@@ -14,9 +14,10 @@ describe('REQ-1560: fuentes sin bloquear el render', () => {
   });
   it('REQ-1560: las clases de marca usan las variables de next/font', () => {
     const g = readFileSync('src/app/globals.css', 'utf8');
-    expect(g).toMatch(/\.font-display \{ font-family: var\(--font-space-grotesk\)/);
+    // REQ-11603 (guía de marca del PO, 18-12): títulos y texto en Urbanist (sustituto de Lufga), también por next/font.
+    expect(g).toMatch(/\.font-display \{ font-family: var\(--font-urbanist\)/);
     expect(g).toMatch(/\.font-data \{ font-family: var\(--font-jetbrains-mono\)/);
-    expect(readFileSync('src/styles/design-system/typography.css', 'utf8')).toMatch(/--tp-font-primary: var\(--font-poppins-nf\)/);
+    expect(readFileSync('src/styles/design-system/typography.css', 'utf8')).toMatch(/--tp-font-primary: var\(--font-urbanist\), 'Urbanist', var\(--font-poppins-nf\)/);
   });
 });
 
