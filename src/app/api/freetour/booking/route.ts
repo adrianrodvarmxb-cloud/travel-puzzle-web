@@ -88,11 +88,13 @@ export async function POST(request: NextRequest) {
                 fetch,
             }),
         });
+        // REQ-11540: idioma en que compra (se guarda con la reserva; sus correos salen en ese idioma).
+        const compraLang = await getPreferredLanguage().catch(() => 'es' as const);
         const record = await recordBooking(
             { booking, request: parsed.data, price },
             {
                 getEventInfo: async (tourId, eventId) => findEventInfo(await freetour.get(`/tours/${tourId}/events`), eventId),
-                save: (r) => repo.save(r),
+                save: (r) => repo.save({ ...r, purchaseLanguage: compraLang }),
                 newToken: newManageToken,
                 now: new Date(),
             }
@@ -130,7 +132,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ success: true, booking, manageToken: record.manageToken, paymentUrl });
         }
         if (record) {
-            const lang = (await getPreferredLanguage()) === 'es' ? 'es' : 'en';
+            const lang = compraLang; // REQ-11540
             // REQ-938 (D7): pago a la llegada → sin checkout; la confirmación sale ya, como tour de pago.
             if (isPaid) await repo.markArrival(record.refNumber, fullPrice).catch((e: unknown) => console.error('[reservas] no se guardó el pago a la llegada', (e as Error)?.message));
             await sendConfirmationFor(isPaid ? ({ ...record, fullPrice, paymentStatus: 'arrival' } as typeof record) : record, lang);
