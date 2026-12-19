@@ -91,6 +91,20 @@
     "hubAction": "deeplink"
   },
   {
+    "id": "radicalstorage",
+    "adapter": "deeplink",
+    "provider": "Radical Storage",
+    "product": "un guarda equipaje",
+    "category": "transport",
+    "group": "equipaje",
+    "title": "Guarda tu equipaje en la ciudad",
+    "description": "Deja tus maletas el día de llegada o de salida y recorre la ciudad sin cargarlas. Lo reservas y lo pagas con Radical Storage.",
+    "hubAction": "deeplink",
+    "hubUrl": "https://tp.media/r?marker=800669&trs=595791&p=5867&u=https%3A%2F%2Fradicalstorage.com%2Fes&campaign_id=209",
+    "image": "/traslados/equipaje",
+    "highlights": ["Llegada o salida", "Cerca de estaciones", "Pagas en Radical Storage"]
+  },
+  {
     "id": "gocity",
     "adapter": "gocity",
     "provider": "Go City",
