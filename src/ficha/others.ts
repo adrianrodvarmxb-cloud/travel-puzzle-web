@@ -49,6 +49,26 @@ export async function loadOtherExperiences(deps: OthersDeps, q: OthersQuery): Pr
   return { paid, free, includePaid: q.includePaid };
 }
 
+/**
+ * REQ-11454 (reporte de D1 del 19-12-2026, run 50515742014): la lectura se comparte por ciudad (y pago, idiomas) en vez de
+ * una por ficha: se pide un tour de más sin excluir nada y cada ficha quita el suyo en memoria. La caché llega por parámetro.
+ */
+export function withCityCache(deps: OthersDeps, cache: <T>(key: string, load: () => Promise<T>) => Promise<T>): OthersDeps {
+  return {
+    toursInCity: async (q) => {
+      const key = `fichaOtros?city=${q.cityId}&paid=${q.paid}&take=${q.take}&langs=${q.langs.join(",")}`;
+      const rows = await cache(key, () => deps.toursInCity({ ...q, excludeId: "", take: q.take + 1 }));
+      return rows.filter((r) => r.id !== q.excludeId).slice(0, q.take);
+    },
+  };
+}
+
+/** REQ-11454: la dependencia real con la caché compartida (3 h, como el índice del catálogo: el catálogo se sincroniza una vez al día). */
+export async function cachedOtherExperiencesDeps(): Promise<OthersDeps> {
+  const { cached, POLICY } = await import("@/cache/edge");
+  return withCityCache(await otherExperiencesDeps(), (key, load) => cached(key, POLICY.catalogo, load));
+}
+
 /** Dependencia real: D1 por el Prisma público (el filtro de proveedores tras bandera ya viene puesto, REQ-3311). */
 // REQ-10862
 export async function otherExperiencesDeps(): Promise<OthersDeps> {
