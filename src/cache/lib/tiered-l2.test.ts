@@ -62,6 +62,28 @@ describe("REQ-11002: caché L2 en dos niveles (Cache API local + KV global)", ()
   });
 });
 
+describe("REQ-11454: la copia local de una familia de KV no tapa la de KV (rearmados por centro de datos)", () => {
+  it("REQ-11454: quien rearma guarda la copia local solo 5 min, como al llenarla desde KV; KV conserva su TTL", async () => {
+    const local = mem(), global = kv();
+    await createTieredL2({ local, global }).put("catalog?language=es", { at: 1, body: "b" }, 3 * 3600 + 86400);
+    expect(local.puts).toEqual([300]);
+    expect(global.ttls).toEqual([3 * 3600 + 86400]);
+  });
+  it("REQ-11454: pasados esos 5 min, el centro de datos lee la copia más nueva que otro dejó en KV", async () => {
+    const local = mem(), global = kv();
+    const l2 = createTieredL2({ local, global });
+    await l2.put("catalog?language=es", { at: 1, body: "vieja" }, 3 * 3600 + 86400);
+    local.data.clear(); // la Cache API la sacó al vencer sus 5 min
+    global.data.set("catalog?language=es", encodeKv({ at: 2, body: "nueva" })); // la armó otro centro de datos
+    expect(await l2.get("catalog?language=es")).toEqual({ at: 2, body: "nueva" });
+  });
+  it("REQ-11454: una familia ligera (sin KV) conserva su vigencia local completa", async () => {
+    const local = mem();
+    await createTieredL2({ local, global: kv() }).put("tour?id=1", { at: 1, body: "b" }, 600);
+    expect(local.puts).toEqual([600]);
+  });
+});
+
 describe("REQ-11298: KV sin doble JSON (memoria de /tours?search)", () => {
   it("REQ-11298: ida y vuelta conserva at y body", () => {
     const body = JSON.stringify({ a: "x\"y\n", b: [1, 2] });
