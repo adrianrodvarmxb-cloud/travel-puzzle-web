@@ -11,7 +11,7 @@ export interface GmailCredencial { client_id: string; client_secret: string; ref
 /** REQ-11295: el scope es solo lectura. */
 export const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
 /** REQ-11295: topes por corrida (el workflow corre cada hora en horario de oficina). */
-export const TOPES = { hilosPorProveedor: 5, hilos: 15, mensajes: 40, bytesAdjunto: 15 * 1024 * 1024 } as const;
+export const TOPES = { hilosPorProveedor: 5, hilos: 15, mensajes: 40, bytesAdjunto: 15 * 1024 * 1024, enviados: 30 } as const;
 /** REQ-11295: sin lectura previa del proveedor, se leen los últimos 30 días; nunca más de 90. */
 export const DIAS = { porOmision: 30, maximo: 90, margen: 1 } as const;
 /** REQ-11295: marca del origen en `ProveedorMensaje.resumen` (sin migración; igual que «[borrador programado …]»). */
@@ -37,6 +37,13 @@ export function rotarPlan<T>(plan: T[], hoy: string): T[] {
   if (!plan.length) return plan;
   const k = Math.floor(Date.parse(hoy) / 1_800_000) % plan.length;
   return [...plan.slice(k), ...plan.slice(0, k)];
+}
+
+// REQ-11661: los proveedores con un envío nuestro aún sin registrar van antes de la rotación, para que ningún correo
+// de Mila tarde más de una corrida en verse en el tablero (18-12-2026: el de Jordan llevaba 22 h sin registrarse).
+export function priorizarPlan<T extends { id: string }>(plan: T[], primero: string[]): T[] {
+  const ids = new Set(primero);
+  return [...plan.filter((p) => ids.has(p.id)), ...plan.filter((p) => !ids.has(p.id))];
 }
 
 // REQ-11295: días para `newer_than` desde la última lectura del proveedor (con un día de margen).

@@ -7,6 +7,7 @@ import { parseExtraFilters, extraFiltersToParams, countActive } from "@/tours/li
 import { queryCatalog, type CatalogEntry } from "@/catalog/lib/query";
 import { matchesToursFilter } from "@/trips/lib/public";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 const q = (s: string) => new URLSearchParams(s);
 const term = (slug: string) => D.terminos.find((t): t is TerminoFormato => t.eje === "formato" && t.slug === slug)!;
 
@@ -14,7 +15,7 @@ describe("T4 filtro ?formato= en /tours (REQ-412, REQ-413)", () => {
   it("REQ-413 bandera TAXONOMY_FILTERS_ENABLED: solo \"true\"; wrangler.jsonc la trae en \"true\" (REQ-617, gate de encendido)", () => {
     expect(taxonomyFiltersEnabled({ TAXONOMY_FILTERS_ENABLED: "true" })).toBe(true);
     expect(taxonomyFiltersEnabled({})).toBe(false);
-    expect(readFileSync("wrangler.jsonc", "utf8")).toMatch(/"TAXONOMY_FILTERS_ENABLED":\s*"true"/);
+    expect(expandirWrangler(readFileSync("wrangler.jsonc", "utf8"))).toMatch(/"TAXONOMY_FILTERS_ENABLED":\s*"true"/);
   });
   it("REQ-413 solo formatos de Experiencias y activos; nunca traslado, transporte, renta, crucero, fuera ni por-revisar", () => {
     for (const f of FORMATOS_FILTRO) expect(term(f)).toMatchObject({ seccion: "experiencias", estado: "activo" });

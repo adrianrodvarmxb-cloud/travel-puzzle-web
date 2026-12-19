@@ -35,6 +35,24 @@
     ]
   },
   {
+    "id": "welcomepickups",
+    "adapter": "deeplink",
+    "provider": "Welcome Pickups",
+    "product": "un traslado",
+    "category": "transfer",
+    "group": "transporte",
+    "title": "Traslados desde aeropuertos y puertos",
+    "description": "Un chofer te recibe en el aeropuerto o el puerto de crucero y te lleva a tu hotel; también viajes por la ciudad. Lo reservas y lo pagas con Welcome Pickups.",
+    "hubAction": "deeplink",
+    "hubUrl": "https://tp.media/r?marker=800669&trs=595791&p=8919&u=https%3A%2F%2Fwww.welcomepickups.com%2Fes%2F&campaign_id=627",
+    "image": "/traslados/puerto",
+    "highlights": [
+      "Aeropuertos y puertos",
+      "Solo ida o ida y vuelta",
+      "Pagas en Welcome Pickups"
+    ]
+  },
+  {
     "id": "bigbus",
     "adapter": "request",
     "provider": "Big Bus",

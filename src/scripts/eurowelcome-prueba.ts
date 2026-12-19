@@ -1,12 +1,12 @@
 /**
  * REQ-11562 · Prueba de punta a punta de la API de Travelzee (Eurowelcome) en su modo de DESARROLLO
  * (apidev.travelzee.com, sin datos reales): login → actividades → tarifas → canasta → checkout → reserva → cancelación.
- * Prueba hasta 3 actividades y salta las que piden campos extra (traslados, vuelos) o datos que esta ola no captura.
+ * Prueba hasta 10 actividades y salta las que piden campos extra (traslados, vuelos) o datos que esta ola no captura.
  * No imprime precios, netos, credenciales ni tokens (el repo y sus registros son públicos).
  * Uso: EUROWELCOME_USER=… EUROWELCOME_PASSWORD=… npx tsx src/scripts/eurowelcome-prueba.ts [YYYY-MM-DD]
  */
 import { z } from "zod";
-import { createTravelzeeApi } from "../eurowelcome/api";
+import { createTravelzeeApi, TRAVELZEE_PROD_BASE } from "../eurowelcome/api";
 import { cuerpoCanasta, cuerpoCheckout, elegirTarifa, idDeCheckout, leerCanasta, leerReserva } from "../eurowelcome/lib/flujo";
 
 const actividadesSchema = z.object({
@@ -17,10 +17,21 @@ async function main() {
   const desde = process.argv[2] ?? new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
   const api = createTravelzeeApi({ usuario: process.env.EUROWELCOME_USER ?? "", password: process.env.EUROWELCOME_PASSWORD ?? "", fetch });
 
-  const lista = actividadesSchema.parse(await api.actividades()).data.filter((a) => (a.status ?? 2) === 2 && !a.external_checkout);
+  let respuesta: unknown;
+  try {
+    respuesta = await api.actividades();
+  } catch (e) {
+    console.log("Login de desarrollo rechazado:", (e as Error).message);
+    // ¿Son las credenciales del portal de agentes? El portal entra por la API de producción: solo login y lectura del catálogo.
+    const prod = createTravelzeeApi({ usuario: process.env.EUROWELCOME_USER ?? "", password: process.env.EUROWELCOME_PASSWORD ?? "", fetch, base: TRAVELZEE_PROD_BASE });
+    const total = actividadesSchema.parse(await prod.actividades()).data.length;
+    console.log(`Login de PRODUCCIÓN OK (credenciales del portal) · ${total} actividades en catálogo. No se reserva en producción.`);
+    process.exit(1);
+  }
+  const lista = actividadesSchema.parse(respuesta).data.filter((a) => (a.status ?? 2) === 2 && !a.external_checkout);
   console.log("1. Login OK · actividades aprobadas sin checkout externo:", lista.length);
 
-  for (const act of lista.slice(0, 3)) {
+  for (const act of lista.slice(0, 10)) {
     const salida = elegirTarifa(await api.tarifas(act.url), desde);
     if (!salida) {
       console.log(`   ${act.url}: sin salidas desde ${desde}`);
@@ -51,7 +62,7 @@ async function main() {
     if (final?.estado !== "cancelada") process.exit(1);
     return;
   }
-  throw new Error("Ninguna de las 3 actividades pudo reservarse en desarrollo");
+  throw new Error("Ninguna de las 10 actividades pudo reservarse en desarrollo");
 }
 
 main().catch((e) => {

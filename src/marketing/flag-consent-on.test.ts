@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
-const wrangler = readFileSync("wrangler.jsonc", "utf8");
+import { expandirWrangler } from "@/site/lib/banderas";
+const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 const valor = (name: string) => wrangler.match(new RegExp(`"${name}":\\s*"([^"]*)"`))?.[1];
 
 describe("REQ-11221: casilla de recomendaciones encendida en producción", () => {

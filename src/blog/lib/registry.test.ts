@@ -8,6 +8,7 @@ import { POSTS, MANUAL_POSTS } from "../content";
 import { PROHIBIDAS_SITIO, textsOf } from "@/site/lib/vocab";
 import { wranglerVars } from "@/site/lib/pages";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 const ok = (o = {}) => { const r = parsePost(samplePost(o)); if (!r.ok) throw new Error(r.error); return r.post; };
 
 describe("registro de artículos", () => {
@@ -28,7 +29,7 @@ describe("registro de artículos", () => {
 
   // REQ-982 reemplaza la parte «BLOG_ENABLED en false» (gate «Publica solo cada día»); BLOG_SHOW_DRAFTS sigue en "false".
   it("REQ-256 + REQ-982: wrangler.jsonc trae BLOG_ENABLED en \"true\" y BLOG_SHOW_DRAFTS en \"false\"", () => {
-    const v = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
+    const v = wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8")));
     expect(v.BLOG_ENABLED).toBe("true");
     expect(v.BLOG_SHOW_DRAFTS).toBe("false");
   });

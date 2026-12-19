@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Correo } from "@/proveedores/lib/correo";
 import { settleHold, type HeldPayment, type SettleDeps } from "@/payments/settle";
-import { dbDePrueba, sembrar } from "./prueba-db";
+import { activarCobroAuto, dbDePrueba, sembrar } from "./prueba-db";
 import { createReservasRepo } from "./repo";
 
 // REQ-11438: estas pruebas revisan la mecánica del cobro automático; el proveedor de prueba se trata como si tuviera
@@ -27,7 +27,7 @@ type Mila = { enviado: boolean; motivo?: string } | "falla";
 async function montar(p: { cobroAuto?: boolean; mila?: Mila; telefono?: string; liberarAlInstante?: boolean; stripeFalla?: boolean; modo?: "directo" | "aprobacion" } = {}) {
   const { db, sql } = dbDePrueba();
   sembrar(sql, { reservaModo: p.modo ?? "directo" });
-  if (p.cobroAuto) sql.prepare(`UPDATE "Proveedor" SET "cobroAuto"=1`).run();
+  if (p.cobroAuto) activarCobroAuto(sql); // REQ-11664
   if (p.telefono !== undefined) sql.prepare(`UPDATE "TripRequest" SET "phone"=?`).run(p.telefono);
   else sql.prepare(`UPDATE "TripRequest" SET "phone"='+52 55 1234 5678'`).run();
   const repo = createReservasRepo(db, { candado: conConvenioDePrueba });

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { expandirWrangler } from "@/site/lib/banderas";
 import {
   buildEmailCrossSell, CROSS_SELL_POLICY, crossSellEnabled, crossSellText, PROMO_WORDS, renderCrossSellHtml, withUtm,
   type EmailCrossSellCandidate, type EmailCrossSellInput,
@@ -68,7 +69,7 @@ describe("REQ-264 bandera EMAIL_CROSS_SELL_ENABLED", () => {
     expect(crossSellEnabled({})).toBe(false);
     expect(crossSellEnabled({ EMAIL_CROSS_SELL_ENABLED: "TRUE" })).toBe(false);
     expect(crossSellEnabled({ EMAIL_CROSS_SELL_ENABLED: "true" })).toBe(true);
-    expect(readFileSync("wrangler.jsonc", "utf8")).toMatch(/"EMAIL_CROSS_SELL_ENABLED":\s*"(true|false)"/);
+    expect(expandirWrangler(readFileSync("wrangler.jsonc", "utf8"))).toMatch(/"EMAIL_CROSS_SELL_ENABLED":\s*"(true|false)"/);
   });
   it("REQ-264 apagada no hay bloque ni HTML ni texto", () => {
     const b = buildEmailCrossSell(input({ enabled: false }));

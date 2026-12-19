@@ -1,4 +1,5 @@
 import { valorEncendido } from "../../traducciones/lib/modo"; // REQ-11427 REQ-11529
+import { leerFlags } from "./banderas";
 /**
  * Páginas institucionales tras bandera (encargo del PO, 6 nov 2026). Puro.
  * REQ-240: cada página existe solo con su bandera en "true" exacto; apagada responde 404.
@@ -50,6 +51,9 @@ export function footerPageLinks(pages: Partial<SitePages> | undefined, lang: str
 export function wranglerVars(jsonc: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const m of jsonc.matchAll(/"([A-Z][A-Z0-9_]*)":\s*"([^"]*)"/g)) out[m[1]] = m[2];
+  // REQ-11662: las banderas viven en la variable JSON FLAGS (cadena con comillas escapadas); la variable suelta manda.
+  const f = jsonc.match(/"FLAGS":\s*("(?:[^"\\]|\\.)*")/);
+  if (f) for (const [k, v] of Object.entries(leerFlags(JSON.parse(f[1])))) out[k] ??= v;
   return out;
 }
 

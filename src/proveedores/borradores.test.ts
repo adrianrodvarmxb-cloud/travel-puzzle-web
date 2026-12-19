@@ -6,6 +6,7 @@ import { aplicarAccion, avisoInterno, clasificar, enlaceBorrador, enviosManuales
 import type { BorradoresRepo } from "./borrador-repo";
 import type { Correo } from "./lib/correo";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 function memoria() {
   const filas: Borrador[] = [];
   const repo: BorradoresRepo = {
@@ -94,7 +95,7 @@ describe("REQ-10693: salida a su hora, cancelación y edición del PO", () => {
 
 describe("REQ-10693: bandera y migración 0034", () => {
   it("REQ-10693: PROVEEDORES_BORRADORES_ON existe en wrangler.jsonc (encendida en modo manual desde el 17-11-2026, REQ-10762) y la 0034 crea la tabla sin tocar otras", () => {
-    expect(readFileSync("wrangler.jsonc", "utf8")).toMatch(/"PROVEEDORES_BORRADORES_ON":\s*"(true|false)"/);
+    expect(expandirWrangler(readFileSync("wrangler.jsonc", "utf8"))).toMatch(/"PROVEEDORES_BORRADORES_ON":\s*"(true|false)"/);
     const sql = readFileSync("migrations/0034_proveedor_borrador.sql", "utf8");
     expect(sql).toMatch(/CREATE TABLE IF NOT EXISTS "ProveedorBorrador"/);
     expect(sql).not.toMatch(/ALTER TABLE|DROP/);
@@ -137,7 +138,7 @@ describe("REQ-10762: modo manual de la bandeja", () => {
     expect(avisoInterno(b, "Tangol", "https://s/admin/borradores#b1").texto).toMatch(/si no lo cancelas/);
   });
   it("REQ-10762: la bandera de modo viene de wrangler.jsonc: PROVEEDORES_BORRADORES_ON encendida y MODO «manual»; sin MODO se asume manual", () => {
-    const w = readFileSync("wrangler.jsonc", "utf8");
+    const w = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
     expect(w).toMatch(/"PROVEEDORES_BORRADORES_ON": "true"/);
     expect(w).toMatch(/"PROVEEDORES_BORRADORES_MODO": "manual"/);
     expect(modoBorradores({})).toBe("manual");

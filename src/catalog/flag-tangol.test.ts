@@ -4,12 +4,13 @@ import { hiddenProviders, providerSql, providerWhere } from "./lib/provider-visi
 import { parseSmokeConfig } from "../ops/lib/smoke";
 import { flaggedSmokePages, wranglerVars } from "../site/lib/pages";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 /**
  * Encendido de Tangol (gate C, REQ-1625; filtro REQ-3311/REQ-3312). NO se fusiona hasta que haya tours de
  * Tangol cargados en producción, preview con la bandera encendida y humo verde, y OK del PO.
  */
 describe("REQ-3506: TANGOL_ENABLED encendida en producción (gate C)", () => {
-  const wrangler = readFileSync("wrangler.jsonc", "utf8");
+  const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 
   it("REQ-3506: wrangler.jsonc enciende TANGOL_ENABLED", () => {
     expect(wrangler).toMatch(/"TANGOL_ENABLED": "true"/);

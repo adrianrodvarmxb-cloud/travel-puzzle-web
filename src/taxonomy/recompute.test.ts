@@ -6,6 +6,7 @@ import { createTaxonomyRepo, type TaxonomyD1 } from "./repository";
 import { runTaxonomyStep } from "./recompute";
 import { barrier, mappingVersion, planTaxonomyStep, taxonomySyncEnabled, tourToInput, tripToInput, unmappedFrom, TOURS_DONE } from "./lib/run-plan";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 type Db = { exec: (s: string) => void; prepare: (s: string) => { all: (...v: unknown[]) => unknown[]; run: (...v: unknown[]) => unknown } };
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { DatabaseSync: new (p: string) => Db };
 const asD1 = (d: Db): TaxonomyD1 => {
@@ -56,7 +57,7 @@ describe("REQ-409 recálculo por tandas tras el sync, en tablas propias", () => 
   it("REQ-409 bandera TAXONOMY_SYNC_ENABLED: solo \"true\" exacto; wrangler.jsonc nunca la trae en \"true\" (REQ-615 reemplazado por REQ-3510, INC-015)", () => {
     expect(taxonomySyncEnabled({})).toBe(false);
     expect(taxonomySyncEnabled({ TAXONOMY_SYNC_ENABLED: "true" })).toBe(true);
-    expect(readFileSync("wrangler.jsonc", "utf8")).toMatch(/"TAXONOMY_SYNC_ENABLED":\s*"(false|guardar|guardar,leer)"/); // REQ-3510: nunca "true" (recálculo viejo); REQ-11445: "guardar,leer"
+    expect(expandirWrangler(readFileSync("wrangler.jsonc", "utf8"))).toMatch(/"TAXONOMY_SYNC_ENABLED":\s*"(false|guardar|guardar,leer)"/); // REQ-3510: nunca "true" (recálculo viejo); REQ-11445: "guardar,leer"
   });
   it("REQ-409 una corrida completa: arranca, clasifica activos por tandas, luego viajes publicados, y publica", async () => {
     const d = db();

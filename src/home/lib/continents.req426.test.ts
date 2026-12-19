@@ -16,6 +16,7 @@ import type { CityNode, CountryNode, TourCardModel } from "@/destinations/lib/ca
 import { DEFAULT_DICTIONARY } from "@/taxonomy/data";
 import { TEMAS } from "@/taxonomy/lib/types";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 const card = (id: string, href: string): TourCardModel => ({ id, href, title: id, provider: null, image: "https://img/x.jpg", isFreeTour: false, price: 10, currency: "EUR", rating: null, reviews: 0, duration: null, kind: "paid", updatedAt: "2026-11-01" });
 const city = (id: number, pais: string, slug: string, tours: number): CityNode => ({
   id, slug, name: slug, href: cityPath(pais, slug), guide: null, guideUpdatedAt: null,
@@ -101,7 +102,7 @@ describe("REQ-426: continentes de /destinos y ejes sin dato", () => {
       for (const tema of b.sinonimo_de!) expect(TEMAS as readonly string[]).toContain(tema);
     }
     // Sin variable que los encienda.
-    const w = readFileSync("wrangler.jsonc", "utf8");
+    const w = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
     expect(w).not.toMatch(/ENTORNO|REGION|POIS?_|PUEBLOS|BIOMA|LANDMARK|ATRACCION/i);
   });
 });

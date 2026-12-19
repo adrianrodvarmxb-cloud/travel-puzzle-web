@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { serveWithCache } from './worker-cache';
 import { EDGE_CACHE_HEADER, EDGE_CACHE_VALUE } from './lib/edge-cache';
 
+import { expandirWrangler } from "@/site/lib/banderas";
 function fakeCache() {
   const m = new Map<string, Response>();
   return {
@@ -140,7 +141,7 @@ describe('REQ-10971: la caché no cruza versiones del Worker', () => {
 describe('REQ-10971: la versión del Worker llega al Worker', () => {
   it('REQ-10971: wrangler.jsonc declara el binding version_metadata CF_VERSION_METADATA', async () => {
     const { readFileSync } = await import('node:fs');
-    const w = readFileSync('wrangler.jsonc', 'utf8');
+    const w = expandirWrangler(readFileSync('wrangler.jsonc', 'utf8'));
     expect(w).toMatch(/"version_metadata":\s*\{\s*"binding":\s*"CF_VERSION_METADATA"\s*\}/);
   });
 });

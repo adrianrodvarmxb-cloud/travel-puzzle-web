@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { fichaUnicaOn } from "./lib/flags";
 
-const wrangler = readFileSync("wrangler.jsonc", "utf8");
+import { expandirWrangler } from "@/site/lib/banderas";
+const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 const valor = (name: string) => wrangler.match(new RegExp(`"${name}":\\s*"([^"]*)"`))?.[1];
 // REQ-11103 la pasó a "true": este archivo prueba el modo "preview" (el regreso) con el valor fijo.
 const vars = { FICHA_UNICA_FREETOUR_ENABLED: "preview" };

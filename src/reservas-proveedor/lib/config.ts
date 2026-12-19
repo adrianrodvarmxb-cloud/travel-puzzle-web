@@ -93,6 +93,13 @@ export const ConfigReservaSchema = z
       telefono: z.string().trim().regex(/^\+\d[\d ]{6,20}$/), fuente: texto(300),
       oficina: z.string().trim().regex(/^\+\d[\d ]{6,20}$/).optional(),
     }).nullable().default(null),
+    /**
+     * REQ-11665, REQ-11666: días antes de la llegada en que se recuerda al PO el pago al operador (el agente nunca paga) y
+     * en que se le pide al operador el guía en destino, con su fuente. Sin columna en D1: vive en la config inicial.
+     */
+    antesDelViaje: z.object({
+      pagoDias: z.number().int().min(0).max(120).optional(), guiaDias: z.number().int().min(0).max(60).optional(), fuente: texto(400),
+    }).nullable().default(null),
   })
   .superRefine((c, ctx) => {
     if (c.canalReserva === "correo" && !c.correoReservas) ctx.addIssue({ code: "custom", path: ["correoReservas"], message: "canal correo sin correo de reservas" });
