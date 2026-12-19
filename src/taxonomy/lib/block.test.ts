@@ -13,6 +13,7 @@ import { destinationTree, findCity } from "@/destinations/lib/catalog";
 import { fx, tour } from "@/destinations/fixtures/destinos";
 import { tourPage } from "@/destinations/lib/page-model";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 // REQ-10686 (ficha única, ola 3, bloque único de taxonomía) y REQ-10687 (bandera TAXONOMY_BLOCK_ENABLED).
 // npx vitest run src/taxonomy/lib/block.test.ts
 const tangol = { proveedor: "tangol", lang: "es", decision11: true } as const;
@@ -127,7 +128,7 @@ describe("REQ-10686: bloque único de taxonomía (tipo + hasta 3 temas + atribut
 
 describe("REQ-10687: bandera TAXONOMY_BLOCK_ENABLED", () => {
   it("REQ-10687: en wrangler.jsonc existe, encendida junto con TAXONOMY_PUBLISH_ENABLED (15 nov 2026; regreso = \"false\")", () => {
-    const vars = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
+    const vars = wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8")));
     expect(vars.TAXONOMY_BLOCK_ENABLED).toBe("true");
     expect(vars.TAXONOMY_PUBLISH_ENABLED).toBe("true");
     expect(taxonomyBlockEnabled(vars)).toBe(true);

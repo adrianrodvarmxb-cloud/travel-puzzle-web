@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { wranglerVars } from "@/site/lib/pages";
 
-const vars = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
+import { expandirWrangler } from "@/site/lib/banderas";
+const vars = wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8")));
 const rows = readFileSync("docs/requisitos.md", "utf8")
   .split("\n")
   .filter((l) => /^\| REQ-\d+ \| BANDERA \|/.test(l));

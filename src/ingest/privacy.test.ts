@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { IMAGE_KEY_RE } from "@/trips/lib/image";
 import { isArchiveKey, rawKey, sourceKey } from "./lib/raw-keys";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx|js|mjs)$/.test(f) ? [p] : []; });
 const H = "c".repeat(64);
@@ -38,7 +39,7 @@ describe("REQ-747 ninguna ruta pública sirve el archivo crudo (raw/ ni source/)
   });
   // REQ-771 reemplaza el «sin binding aún» de REQ-747: el bucket ya existe (candado 1) y el binding entra con la bandera apagada.
   it("REQ-771 wrangler.jsonc declara el binding RAW_ARCHIVE → travel-puzzle-raw una sola vez, sin dominio ni ruta pública", () => {
-    const w = readFileSync("wrangler.jsonc", "utf8").replace(/\/\/[^\n]*/g, "");
+    const w = expandirWrangler(readFileSync("wrangler.jsonc", "utf8")).replace(/\/\/[^\n]*/g, "");
     const r2 = w.match(/"r2_buckets":\s*\[([\s\S]*?)\]/)?.[1] ?? "";
     expect(r2).toMatch(/\{\s*"binding":\s*"RAW_ARCHIVE",\s*"bucket_name":\s*"travel-puzzle-raw"\s*\}/);
     expect(w.match(/travel-puzzle-raw/g)?.length).toBe(1);

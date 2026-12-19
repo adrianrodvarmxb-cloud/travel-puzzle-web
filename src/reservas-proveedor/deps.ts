@@ -13,6 +13,7 @@ import type { DepsBarrido } from "./barrido";
 import type { DepsAvisoCliente, DepsResolucion } from "./resolucion";
 import type { DepsRecordatoriosViaje } from "./recordatorios-viaje";
 import type { DepsGestionProveedor } from "./gestion-cliente";
+import type { DepsDatosOperador } from "./datos-operador";
 import { enviarAvisoMila } from "@/acompanamiento/aviso-mila";
 import { TERMINOS } from "@/legal/lib/terminos";
 import { confirmarAntesDeIso, fechaHoraCliente } from "./lib/plazo-cliente";
@@ -98,6 +99,12 @@ export function gestionProveedorDeps(env: Env): DepsGestionProveedor {
   };
 }
 
+/** REQ-11667: «Datos para el operador» en Mi cuenta: reenvío por el hilo de la reserva (enviar real) y aviso al PO. */
+export function datosOperadorDeps(env: Env): DepsDatosOperador {
+  const b = base(env);
+  return { repo: b.repo, enviar: b.pv.enviar, avisarPO: b.pv.avisarPO, ahora: b.ahora, log: b.log };
+}
+
 /** REQ-11353: lectura de las solicitudes de un folio para /api/agente/cliente. */
 export const solicitudesDeFolio = (ref: string) => createReservasRepo(db()).todasDe(ref);
 
@@ -135,7 +142,9 @@ export function plazoRetencionDeps(): (ref: string, heldAt: Date, idioma?: strin
 export function recordatoriosViajeDeps(env: Env): DepsRecordatoriosViaje {
   const b = base(env);
   const site = (env.SITE_URL ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "");
+  const conBandeja = borradoresEncendido(env) && modoBorradores(env) !== "auto" && b.pv.borrador; // gate B: el guía sale con «sí B-…»
   return { repo: b.repo, ahora: b.ahora, log: b.log, logoUrl: `${site}/brand/logo-tp-oscuro.png`,
+    operador: { avisarPO: b.pv.avisarPO, dejarBorrador: conBandeja ? (c, p) => b.pv.borrador!(c, p) : undefined }, // REQ-11665 REQ-11666
     ...(env.WHATSAPP_NUMBER?.trim() ? { whatsapp: env.WHATSAPP_NUMBER.trim() } : {}), // REQ-11178 REQ-11389
     correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); } };
 }

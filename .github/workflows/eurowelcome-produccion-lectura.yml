@@ -1,0 +1,24 @@
+# REQ-11562: comprobación de SOLO LECTURA de la API de producción de Travelzee (Eurowelcome): login, catálogo y tarifas.
+# Nunca canasta, checkout ni reserva. Credenciales: secretos EUROWELCOME_USER y EUROWELCOME_PASSWORD (los carga el PO). Nunca se imprimen.
+name: Eurowelcome producción (solo lectura)
+on:
+  push:
+    branches: [claude/project-thread-ozjv50]
+    paths: ['.github/workflows/eurowelcome-produccion-lectura.yml', 'src/eurowelcome/**', 'src/scripts/eurowelcome-produccion-lectura.ts']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lectura:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Lectura de producción
+        env:
+          EUROWELCOME_USER: ${{ secrets.EUROWELCOME_USER }}
+          EUROWELCOME_PASSWORD: ${{ secrets.EUROWELCOME_PASSWORD }}
+        run: npx tsx src/scripts/eurowelcome-produccion-lectura.ts

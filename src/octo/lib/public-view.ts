@@ -53,11 +53,14 @@ export function purchaseErrorMessage(code: Extract<StartResult, { ok: false }>["
   }
 }
 
-/** Ref de ciudad de Big Bus a partir del id del viaje cargado ("bbt-nyc" → "NYC"). Null si no es de Big Bus. */
-// REQ-3423
-export function bigBusRefForTrip(tripId: string, refs: string[]): string | null {
+/**
+ * Ref de ciudad de Big Bus del viaje: por su código en D1 ("BBT-FR-M01-013" → "PAR", mapa `_codigos` de
+ * bigbus-ciudades.json) o por el id del importador ("bbt-nyc" → "NYC"). Null si no es de Big Bus.
+ */
+// REQ-3423: en producción los ids son cuid («cmw1…»), así que solo con el id ninguna ficha tenía compra directa.
+export function bigBusRefForTrip(tripId: string, refs: string[], code?: string | null, codigos: Record<string, string> = {}): string | null {
   const m = /^bbt-([a-z]{3})$/.exec(tripId);
-  const ref = m ? m[1].toUpperCase() : null;
+  const ref = (code ? codigos[code] : undefined) ?? (m ? m[1].toUpperCase() : null);
   return ref && refs.includes(ref) ? ref : null;
 }
 

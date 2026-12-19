@@ -3,7 +3,8 @@ import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 // Recibe la base por parámetro. `run` devuelve las filas tocadas: el «un solo uso» del enlace es un UPDATE condicional.
 import type { EstadoSolicitud, Pedido } from "./lib/estado";
 import type { ViajeSolicitado } from "./lib/viaje";
-import { leerConfigReserva } from "./lib/config";
+import { leerConfigReserva, type DatoReserva } from "./lib/config";
+import { listoParaCobroAuto } from "./lib/ficha-reserva";
 import { permite, type Capacidad } from "@/proveedores/lib/publicacion";
 
 export interface DbReservas {
@@ -23,6 +24,10 @@ export interface Detalle extends Pedido {
   plazoHoras?: number | null;
   /** REQ-11385: recordatorios antes del viaje ya enviados (días antes: 30, 7, 2). */
   recordatoriosViaje?: number[];
+  /** REQ-11665, REQ-11666: tareas con el operador ya hechas antes del viaje (pago recordado, guía pedido). */
+  tareasOperador?: string[];
+  /** REQ-11667: el viajero mandó al operador los datos que faltaban (ISO). Los datos no se guardan. */
+  datosEnviadosAt?: string;
   /** REQ-11348: el viajero canceló por Mila (ISO): el enlace ya no confirma nada. */
   canceladaPorCliente?: string;
   /** REQ-11349: esta solicitud quedó sin efecto porque el viajero pidió otra fecha (ISO del pedido). */
@@ -109,9 +114,16 @@ export function createReservasRepo(db: DbReservas, { candado = permite }: Opcion
       return (await db.run(`UPDATE "ReservaSolicitud" SET ${sets.join(", ")} WHERE "id"=? AND "estado"=?`, ...vals, id, desde)) > 0;
     },
     /** REQ-11317, REQ-11318: ¿el proveedor tiene cobro automático? Solo con config válida (sin fuente o mala → no). */
+    /** REQ-11667: datos que exige el convenio del proveedor (config válida en D1); [] si no hay config. */
+    async datosObligatorios(proveedorId: string): Promise<DatoReserva[]> {
+      const p = (await db.all<Record<string, unknown>>(`SELECT * FROM "Proveedor" WHERE "id"=? LIMIT 1`, proveedorId))[0];
+      return leerConfigReserva(p ? { ...p, proveedorId: p.id } : null, candado)?.datosObligatorios ?? [];
+    },
     async cobroAuto(proveedorId: string): Promise<boolean> {
       const p = (await db.all<Record<string, unknown>>(`SELECT * FROM "Proveedor" WHERE "id"=? LIMIT 1`, proveedorId))[0];
-      return leerConfigReserva(p ? { ...p, proveedorId: p.id } : null, candado)?.cobroAuto === true; // REQ-11438
+      const c = leerConfigReserva(p ? { ...p, proveedorId: p.id } : null, candado); // REQ-11438
+      // REQ-11664: aunque cobroAuto=1 en la fila, sin ficha completa del convenio firmado no se cobra solo (queda manual).
+      return c?.cobroAuto === true && listoParaCobroAuto(c).ok;
     },
     /** REQ-11319: a quién y cómo se le avisa al viajero (Mila por WhatsApp o correo de respaldo). */
     async cliente(ref: string): Promise<Cliente | null> {

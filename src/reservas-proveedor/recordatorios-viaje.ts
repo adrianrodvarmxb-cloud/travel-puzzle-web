@@ -4,6 +4,10 @@
 import type { Cliente, ReservasRepo } from "./repo";
 import { correoRecordatorioViaje, recordatorioDebido } from "./lib/recordatorio-viaje";
 import { CONFIG_RESERVA_INICIAL, emergenciaDe } from "./lib/config-inicial";
+import { avisoPagoOperador, correoGuia, tareasDebidas, type TareaOperador } from "./lib/antes-del-viaje";
+import { folioReserva } from "./lib/solicitud";
+import type { Correo } from "@/proveedores/lib/correo";
+import type { Solicitud } from "./repo";
 
 type Mail = { to: string; subject: string; html: string; text: string };
 
@@ -15,6 +19,35 @@ export interface DepsRecordatoriosViaje {
   /** REQ-11178 REQ-11389: WhatsApp del sitio (WHATSAPP_NUMBER) para los contactos y el botón de Mila. */
   whatsapp?: string;
   log?: (m: string) => void;
+  /**
+   * REQ-11665, REQ-11666: tareas con el operador antes del viaje. El pago solo se le recuerda al PO (nunca se paga); el
+   * guía se pide por el hilo de la reserva como borrador con «sí B-…» (sin bandeja, el aviso al PO lleva el texto).
+   */
+  operador?: {
+    avisarPO: (asunto: string, texto: string) => Promise<unknown>;
+    dejarBorrador?: (c: Correo, p: { proveedorId: string; proveedor: string; tipo: string; enviarEn: string; zonaHoraria?: string; aprobacion?: { contexto: string; idioma: string } }) => Promise<{ id: string }>;
+  };
+}
+
+// REQ-11665, REQ-11666
+async function tareaOperador(s: Solicitud, t: TareaOperador, d: DepsRecordatoriosViaje, op: NonNullable<DepsRecordatoriosViaje["operador"]>) {
+  const cfg = CONFIG_RESERVA_INICIAL.find((x) => x.proveedorId === s.proveedorId)!;
+  const ref = { folio: folioReserva(s.ref), proveedor: s.detalle.proveedor ?? s.proveedorId, viaje: s.detalle.viaje ?? "" };
+  const fecha = s.detalle.fecha ?? "";
+  if (t === "pago") {
+    const a = avisoPagoOperador(ref, { fecha, pagoDias: cfg.antesDelViaje!.pagoDias!, pago: cfg.terminos?.pago ?? "según la factura del proveedor", confirmacion: s.confirmacionProveedor, fuente: cfg.antesDelViaje!.fuente });
+    await op.avisarPO(a.asunto, a.texto);
+    return;
+  }
+  const c = correoGuia({ proveedorId: s.proveedorId, saludo: s.detalle.saludo ?? null, trato: s.detalle.trato === "tu" ? "tu" : "usted", para: s.detalle.para ?? [], cc: s.detalle.cc ?? [],
+    folio: ref.folio, viaje: ref.viaje, fecha, idioma: s.detalle.idioma === "en" ? "en" : "es", messageId: s.messageId });
+  if (c && op.dejarBorrador) {
+    await op.dejarBorrador(c, { proveedorId: s.proveedorId, proveedor: ref.proveedor, tipo: "reserva", enviarEn: d.ahora.toISOString(), zonaHoraria: s.detalle.zonaHoraria || undefined,
+      aprobacion: { contexto: `Pedir el guía en destino de ${ref.folio} (llegada ${fecha}).`, idioma: s.detalle.idioma === "en" ? "en" : "es" } });
+    await op.avisarPO(`${ref.folio}: pedir el guía a ${ref.proveedor}`, `Dejé el correo en la bandeja para tu «sí B-…». Cuando conteste, pásale el nombre y teléfono del guía a Mila para el viajero.\nFuente: ${cfg.antesDelViaje!.fuente}`);
+  } else {
+    await op.avisarPO(`${ref.folio}: pedir el guía a ${ref.proveedor}`, c ? `No hay bandeja de borradores: pídeselo tú por el hilo de la reserva.\n\n${c.text}` : `Pídele a ${ref.proveedor} el nombre y teléfono del guía en destino (llegada ${fecha}).`);
+  }
 }
 
 // REQ-11385
@@ -25,9 +58,19 @@ export async function recordarViajes(d: DepsRecordatoriosViaje): Promise<{ envia
     try {
       const enviados = s.detalle.recordatoriosViaje ?? [];
       const toca = recordatorioDebido(s.detalle.fecha ?? "", d.ahora, enviados);
-      if (!toca) continue;
+      const hechas = s.detalle.tareasOperador ?? [];
+      const antes = d.operador ? CONFIG_RESERVA_INICIAL.find((x) => x.proveedorId === s.proveedorId)?.antesDelViaje : null;
+      const tareas = tareasDebidas(s.detalle.fecha ?? "", d.ahora, antes, hechas); // REQ-11665 REQ-11666
+      if (!toca && !tareas.length) continue;
       const c: Cliente | null = await d.repo.cliente(s.ref);
       if (!c || c.estadoSolicitud !== "paid") continue; // solo reservas ya pagadas
+      if (tareas.length) {
+        // Se marca antes de avisar: un cron repetido no repite la tarea.
+        if (!(await d.repo.cambiar(s.id, "confirmada", { detalle: { ...s.detalle, tareasOperador: [...hechas, ...tareas] } }, ahora))) continue;
+        s.detalle = { ...s.detalle, tareasOperador: [...hechas, ...tareas] };
+        for (const t of tareas) await tareaOperador(s, t, d, d.operador!).catch((e) => d.log?.(`[reserva-proveedor] tarea ${t} ${s.ref}: ${(e as Error).message}`));
+      }
+      if (!toca) continue;
       if (!(await d.repo.cambiar(s.id, "confirmada", { detalle: { ...s.detalle, recordatoriosViaje: [...enviados, ...toca.marcar] } }, ahora))) continue;
       const m = correoRecordatorioViaje({
         idioma: c.idioma, email: c.email, nombre: c.nombre, folio: s.ref, viaje: s.detalle.viaje ?? "", fecha: s.detalle.fecha ?? "", hora: s.detalle.hora,

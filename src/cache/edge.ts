@@ -85,6 +85,12 @@ export const POLICY = {
    * las filas de cada página (precio, título, imagen) se siguen leyendo de D1 en cada listado. La copia vencida sirve 1 día.
    */
   catalogo: { ttlSec: 3 * 3600, staleSec: 86400 },
+  /**
+   * REQ-11454 (reporte de D1 del 19-12-2026, run 50489204913): ids de la búsqueda FTS (TourSearch MATCH, 12,127 filas por
+   * consulta × 909 al día = 11 M con 5 min). El índice solo se rehace con el sync diario; las filas del listado (precio,
+   * disponibilidad) se siguen leyendo con `toursList`.
+   */
+  busqueda: { ttlSec: 3 * 3600, staleSec: 86400 },
   /** REQ-306: ficha de viaje propio; corta para que una edición del gestor se vea pronto. */
   ownTrip: { ttlSec: 120, staleSec: 6 * 3600 },
 } satisfies Record<string, CachePolicy>;

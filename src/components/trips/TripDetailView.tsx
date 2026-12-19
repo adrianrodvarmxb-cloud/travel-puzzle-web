@@ -100,7 +100,7 @@ export async function TripDetailView({ data, path, breadcrumbs, prellenado }: { 
         ? (() => { const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 }); return cal ? calendarViewFinal(cal, fx, lang) : null; /* REQ-11458 */ })()
         : null;
     // REQ-3423
-    const bigBusRef = bigBusOctoConfig(process.env as Record<string, string | undefined>) ? bigBusRefForTrip(trip.id, Object.keys(bigBusCities).filter((k) => !k.startsWith('_'))) : null;
+    const bigBusRef = bigBusOctoConfig(process.env as Record<string, string | undefined>) ? bigBusRefForTrip(trip.id, Object.keys(bigBusCities).filter((k) => !k.startsWith('_')), trip.code, bigBusCities._codigos) : null;
 
     return (
         <div className="min-h-screen bg-background">

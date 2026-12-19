@@ -2,8 +2,9 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { checkAdultContact, isAdultContactCheckEnabled } from "./lib/adult-contact";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 describe("REQ-3310: casilla «soy mayor de edad» encendida en producción (REQ-083)", () => {
-  const wrangler = readFileSync("wrangler.jsonc", "utf8");
+  const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 
   it("REQ-3310: wrangler.jsonc enciende ADULT_CONTACT_CHECK_ENABLED con \"true\" exacto como primer valor (REQ-11408: tras la coma va la lista de espera)", () => {
     const valor = wrangler.match(/"ADULT_CONTACT_CHECK_ENABLED":\s*"([^"]*)"/)?.[1];

@@ -16,11 +16,13 @@ export function BookingList({ items }: { items: AccountBooking[] }) {
                         {b.date && <p className="mt-1 text-sm text-[#A9B6D6]">{b.date.slice(0, 10)}{b.date.length >= 16 ? ` · ${b.date.slice(11, 16)} h` : b.time ? ` · ${b.time} h` : ''}</p>}
                         {b.meetingPoint && <p className="mt-1 text-sm text-[#A9B6D6]">Punto de encuentro o recogida: {b.meetingPoint}</p>}
                         {b.href && <p className="mt-2 text-sm text-[#008DFF]">Ver o gestionar →</p>}
-                        {(b.voucherHref || b.helpHref || b.cancelHref) && (
+                        {(b.voucherHref || b.helpHref || b.cancelHref || b.datosHref) && (
                             <div className="mt-3 flex flex-wrap gap-2 text-sm">
                                 {b.voucherHref && <a href={b.voucherHref} target="_blank" rel="noopener" className="rounded-full border border-[#008DFF] px-3 py-1.5 font-semibold text-[#008DFF]">Ver voucher</a>}
                                 {b.tickets?.map((t) => <a key={t.url} href={t.url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-3 py-1.5 text-[#D5DCEE]">{t.label}</a>)}
                                 {b.helpHref && <a href={b.helpHref} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-3 py-1.5 text-[#D5DCEE]">Pedir cambio o cancelación</a>}
+                                {/* REQ-11667 */}
+                                {b.datosHref && <a href={b.datosHref} className="rounded-full bg-tp-blue-primary px-3 py-1.5 font-semibold text-white">Completar datos para el operador</a>}
                                 {/* REQ-11398 */}
                                 {b.cancelHref && <a href={b.cancelHref} className="rounded-full border border-white/20 px-3 py-1.5 text-[#D5DCEE]">Cancelar mi reserva</a>}
                             </div>

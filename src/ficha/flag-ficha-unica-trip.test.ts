@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { fichaUnicaOn } from "./lib/flags";
 
-const wrangler = readFileSync("wrangler.jsonc", "utf8");
+import { expandirWrangler } from "@/site/lib/banderas";
+const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 const valor = (name: string) => wrangler.match(new RegExp(`"${name}":\\s*"([^"]*)"`))?.[1];
 const vars: Record<string, string | undefined> = {
   FICHA_UNICA_TANGOL_ENABLED: valor("FICHA_UNICA_TANGOL_ENABLED"),
