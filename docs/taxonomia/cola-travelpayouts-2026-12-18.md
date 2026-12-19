@@ -35,3 +35,8 @@ Búsqueda en correo (todas las carpetas, 18-12): sin hilos de seguimiento con Ho
 | REQ-11569 | Assist Card (seguro) | Formulario «Vende Assist Card» MX enviado; su programa en Awin es de España | Esperar respuesta; solo liga de afiliado |
 | REQ-11570 | Terrawind (seguro) | Sin programa de afiliados publicado; su formulario falla por su reCAPTCHA | Correo de Mila (candado de 9 pasos) a su contacto comercial |
 
+
+
+## Yesim (19-12-2026, REQ-11555)
+
+Airalo vende los 105 países del catálogo salvo Cuba (revisado con curl a `airalo.com/es/<país>-esim`; Macedonia del Norte y Macao necesitaban el slug `macedonia` y `macao`). Yesim sí vende Cuba (`yesim.app/es/country/cuba/` 200), así que entra solo ahí, detrás de Airalo en `chooseAction`. Saily queda sin usar.

@@ -32,6 +32,11 @@ describe("Adaptador Airalo (eSIM, deeplink de Travelpayouts)", () => {
     expect(inner("HK")).toBe("https://www.airalo.com/es-419/hong-kong-esim");
   });
 
+  it("REQ-11555: Macedonia del Norte y Macao usan el nombre de Airalo (north-macedonia y macao-sar-china daban 404, 19-12-2026)", () => {
+    expect(airaloSlug("MK")).toBe("macedonia");
+    expect(airaloSlug("MO")).toBe("macao");
+  });
+
   it("REQ-1647: país sin eSIM de Airalo (Cuba) o desconocido = sin inventario; la tarjeta no sale", async () => {
     expect(airaloSlug("CU")).toBeNull();
     expect(airaloSlug("")).toBeNull();
@@ -58,7 +63,7 @@ describe("Adaptador Airalo (eSIM, deeplink de Travelpayouts)", () => {
     expect(hub.flatMap((g) => g.cards).some((c) => c.id === "airalo")).toBe(false);
   });
 
-  it("REQ-1647: en Arma tu viaje la tarjeta de eSIM sale con Airalo en Tokio y no sale en La Habana", async () => {
+  it("REQ-1647, REQ-11555: en Arma tu viaje la eSIM sale con Airalo en Tokio y con Yesim en La Habana (REQ-11555 reemplaza «no sale en La Habana»)", async () => {
     const adapters = buildRegistryAdapters(DEFAULT_REGISTRY, { whatsapp: "525536490320", citiesFor: async () => [] });
     const model = async (country: string, cityName: string) => {
       const probes = await probeRegistry(DEFAULT_REGISTRY, adapters, { ...q, type: "tour", country, cityName, cityCode: `${country.toLowerCase()}-x` });
@@ -68,6 +73,8 @@ describe("Adaptador Airalo (eSIM, deeplink de Travelpayouts)", () => {
     const jp = (await model("JP", "Tokio")).cards.find((c) => c.type === "esim");
     expect(jp?.action).toMatchObject({ kind: "deeplink", adapterId: "airalo" });
     expect(jp?.chargedBy).toBe("Airalo");
-    expect((await model("CU", "La Habana")).cards.map((c) => c.type)).not.toContain("esim");
+    const cu = (await model("CU", "La Habana")).cards.find((c) => c.type === "esim");
+    expect(cu?.action).toMatchObject({ kind: "deeplink", adapterId: "yesim" });
+    expect(cu?.chargedBy).toBe("Yesim");
   });
 });
