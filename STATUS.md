@@ -1,5 +1,41 @@
 # STATUS — travel-puzzle-web
 
+## TRASPASO 19 dic — Rediseño de marca
+
+Este frente lo continúa otra sesión de Claude Code (pedido de Adri, 19 dic 2026 05:27 UTC). Hilo de origen: «Revisar diseño de todo el sitio». Frente #1360. Memoria: `diseno-sitio-17dic.md`.
+
+**Publicado (OK visual de Adri en tarjeta para cada ola):**
+- Olas 1 y 2: PR #1498 (squash ffe431f; incluyó el PR #1472, que se cerró). Publicado en el run 50431190110 con humo verde antes y después de publicar. REQ-11603 (Urbanist, tokens Pantone, botón rojo #C12909, menú de cristal al 95 % con logotipo TRAVEL 200 #008DFF + PUZZLE 600, tarjetas índigo #0F1D4E con brillo azul) y REQ-11604 (titular del hero en dos pesos, cortado en la primera coma con `src/home/lib/titular.ts`; eslogan «Armamos tu viaje» en Caveat lima, en 6 idiomas; sin «EN PANTALLA» ni flechas en el hero; franja de confianza en tipo normal). Ambos CUMPLIDO en el PR #1517.
+- Ola 3: PR #1512, REQ-11605. Quita del inicio las etiquetas numeradas («01 — DESTINOS»…), ocultas de forma reversible con `SHOW_SECTION_EYEBROW = false`; deja los titulares de sección en seminegrita y los enlaces sin «→». Aprobada por Adri el 19 dic a las 05:24 UTC. Se fusiona con humo verde. Al publicarse queda pendiente marcar REQ-11605 como CUMPLIDO.
+
+**Ola 4 (pendiente, no iniciada). Alcance exacto:**
+1. Etiquetas mono en mayúsculas espaciadas dentro de las tarjetas:
+   - destino: «INGLATERRA», «125 EXPERIENCIAS» en `PopularDestinations` y tarjetas de ciudad;
+   - experiencia: «BEIJING · 14 DÍAS» en `ExperienceCard` y `xc-card-*` de `globals.css`.
+   - Pasan a Urbanist en tipo normal, con la meta escrita como «Beijing, 14 días».
+2. Chips de /tours: «Todo», «Pieza libre»… Hoy usan Poppins bold; pasan a Urbanist con estado activo lima #EAF54F.
+3. Ficha:
+   - etiquetas `font-data` en `EnBreveBlock`, `DatosClaveBlock`, `ItinerarioBlock`, `OpcionesBlock`, `TripPriceBox` y `TripHeader`;
+   - flechas «→» en los enlaces.
+4. Blog: etiquetas mono en `PostCard` y `ArticleView`.
+- No tocar el admin (`src/components/admin/*`).
+
+**Folios libres para la ola 4:** REQ-11606 y REQ-11607 (ya apartados; no apartar otros).
+
+**Guía de marca (PDF de Adri, TP_color_tipo_Pantone.pdf):**
+- Colores Pantone: azul #008DFF (2727 C), índigo #304A9F (7687 C), lima #EAF54F (387 C) y rojo #C12909 (7597 C). Son los tokens `--tp-marca-*` de `src/styles/design-system/colors.css`.
+- Letra de marca: Lufga Extra Light + SemiBold. Es de pago y no está en el repo, así que se usa **Urbanist** (OFL, `src/app/fonts/urbanist/`) hasta que Adri entregue los woff2 con licencia.
+- Eslogan «Armamos tu viaje» en **Caveat** 600 (OFL, `src/app/fonts/caveat/`, sin precarga). Se usa con la clase `.font-slogan`.
+
+**Reglas:**
+- Invocar la skill **frontend-design** al iniciar CADA ola, también en código, y decirlo en el mensaje de capturas (Adri lo exigió).
+- Antes de cada OK visual: capturas antes/después a 390 y 1366 desde el preview `https://pr-N-travel-puzzle-web.adrianrodvarmxb.workers.dev`, bloqueando `/api/precio-local`. Luego una tarjeta de opción múltiple.
+- Tests primero con el folio en el nombre y fila en `docs/requisitos.md` y en esta matriz.
+- El peso 200 (`font-extralight`) solo se permite en `PlatformTextLogo.tsx` y `HeroSearch.tsx` (`src/perf/lcp-movil.test.ts`).
+- Trampa: al integrar main, git duplica filas de `docs/requisitos.md` y de esta matriz, y falla REQ-227. Hay que quitar las que no están en main.
+- Trampa: `tsc` con «Maximum call stack» se corre con `node --stack-size=8000 node_modules/typescript/bin/tsc --noEmit`.
+
+
 Actualizado: 19 dic 2026, 00:40 UTC: constructora (Fable). **REQ-11454 (folio abierto):** el cron de traducciones busca los tours de Tangol por el índice de proveedor (faltantes 19,980 → 11,508 filas, conteo 9,868 → 1,404, medido en producción); prueba `src/traducciones/lecturas-d1.test.ts`. Sigue EN CURSO.
 Actualizado: 18 dic 2026, 20:50 UTC: constructora (Fable). **REQ-11454 (folio abierto):** «Más tours en la ciudad» de los correos de reserva lee solo los títulos del idioma del correo y en (`src/booking/tour-summary.ts`); prueba `src/booking/tour-summary-idiomas.test.ts` 1/1. Sigue EN CURSO (falta medir en el reporte de D1).
 Actualizado: 18 dic 2026, 19:40 UTC: constructora (Fable). **REQ-11571 CUMPLIDO** (0 «aprox.» en producción, curl en 10 páginas). **REQ-10864 (chat puente con el proveedor), sitio:** `src/agente/lib/puente-proveedor.ts` + `src/agente/puente.ts` + `GET /api/agente/puente`, apagado (`PUENTE_PROVEEDOR_ON = false`); pruebas 12/12. Falta el relevo en zoefel-mila (`PUENTE_GUIA_ON`), registro de 90 días y §O en T&C.
