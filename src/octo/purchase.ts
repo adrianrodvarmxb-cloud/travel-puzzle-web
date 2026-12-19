@@ -2,6 +2,7 @@
  * Ola 3: compra directa de Big Bus por OCTO. Orquesta apartar → cobrar con Stripe → confirmar → boleto.
  * Todas las dependencias entran por parámetro (deps.ts arma las reales). Sin bandera, nada corre.
  */
+import { guardarConFolioUnico } from "@/trips/lib/request";
 import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 import { personasEn } from "@/tangol/lib/voucher"; // REQ-11538
 import type { OctoApi } from "./api";
@@ -157,17 +158,17 @@ export async function startPurchase(i: PurchaseInput, d: PurchaseDeps): Promise<
   if (!charge) return { ok: false, code: "invalid_amount" };
 
   const requestId = d.newId("req");
-  const ref = d.newRef();
   const title = `${check.product.name} · ${check.option.name}`;
   const pax = paxCounts(check.option, i.units);
-  await d.saveRequest({
+  // REQ-11654: con folio repetido se guarda con otro.
+  const ref = await guardarConFolioUnico(d.newRef, (ref) => d.saveRequest({
     id: requestId, ref, tripId: d.tripIdFor(i.ref), tripCode: i.ref, tripTitle: title, kind: "compra", status: "holding",
     date: i.date, time: "", serviceType: "group", optionId: i.optionId, optionName: check.option.name,
     adults: pax.adults, children: pax.children, infants: pax.infants, childAges: [],
     firstName: i.firstName, lastName: i.lastName, email: i.email, phone: i.phone, language: i.language,
     estimate: total.amount, currency: total.currency, consent: true, notes: `Compra directa Big Bus (OCTO): ${unitsText(check.option, i.units)}`,
     ...(guardian ? { minorGuardian: guardian } : {}),
-  });
+  }));
 
   const uuid = d.newUuid();
   let hold;
