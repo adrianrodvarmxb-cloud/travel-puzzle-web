@@ -2,8 +2,9 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { buildReviewRequestEmail } from "./lib/review-email";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 describe("REQ-1631: correo post-tour pidiendo reseña, encendido en producción", () => {
-  const wrangler = readFileSync("wrangler.jsonc", "utf8");
+  const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
   it("REQ-1631: wrangler.jsonc enciende REVIEW_EMAILS_ENABLED y su requisito EMAILS_ENABLED sigue encendido", () => {
     expect(wrangler).toMatch(/"REVIEW_EMAILS_ENABLED": "true"/);
     expect(wrangler).toMatch(/"EMAILS_ENABLED": "true"/);

@@ -51,7 +51,12 @@ export async function loadAccountRows(email: string): Promise<{ tours: TourBooki
     : [];
   // REQ-11365: la reserva con el proveedor (Tangol, Big Bus) de cada solicitud.
   const bookings = await providerBookings(reqRows.map((r) => r.id));
-  const requests: TripRequestRow[] = reqRows.map(({ id, ...r }) => ({ ...r, booking: bookings.get(id) ?? null }));
+  // REQ-11667: ¿el operador espera datos del viajero? Solo en solicitudes sin reserva por API.
+  const pendientes = new Set<string>();
+  const { datosOperadorDeps } = await import("@/reservas-proveedor/deps");
+  const { datosPendientes } = await import("@/reservas-proveedor/datos-operador");
+  for (const r of reqRows) if (!bookings.get(r.id) && (await datosPendientes(r.ref, e, datosOperadorDeps(process.env)).catch(() => null))) pendientes.add(r.id);
+  const requests: TripRequestRow[] = reqRows.map(({ id, ...r }) => ({ ...r, booking: bookings.get(id) ?? null, ...(pendientes.has(id) && { datosPendientes: true }) }));
   return { tours, requests };
 }
 

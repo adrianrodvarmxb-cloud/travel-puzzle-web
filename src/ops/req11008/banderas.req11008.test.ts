@@ -17,7 +17,8 @@ import { taxonomyLabelsEnabled } from "@/taxonomy/lib/copy";
 import { isCookiesPolicyEnabled } from "@/legal/lib/cookies";
 import { isMarketingConsentEnabled } from "@/legal/lib/marketing-consent";
 
-const vars = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
+import { expandirWrangler } from "@/site/lib/banderas";
+const vars = wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8")));
 const smoke = JSON.parse(readFileSync("tests/smoke/pages.json", "utf8")) as { flagged?: Record<string, string[]> };
 
 describe("REQ-11008 lote 00: banderas encendidas", () => {

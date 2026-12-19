@@ -15,6 +15,7 @@ import { runRedes, issueRedesDelDia, type Historial } from "../redes/run";
 import { execFileSync } from "node:child_process";
 import { avisoTokenLinkedin } from "../redes/lib/linkedin-token";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 /** REQ-1090: historial en D1 (tabla RedPublicacion). Sin base legible, el publicador no publica (falla cerrada). */
 function historialD1(slug: string): Historial {
   const q = (sql: string): Record<string, unknown>[] => {
@@ -43,7 +44,7 @@ function historialD1(slug: string): Historial {
   const site = (process.env.SITE_URL || "https://travelpuzzle.com.mx").replace(/\/+$/, "");
   const post = registryPosts().find((p) => postPath(p) === ruta && !p.draft);
   if (!post) { console.error(`no hay entrada publicada en ${ruta}`); process.exit(1); }
-  const config = redesConfig(wranglerVars(readFileSync("wrangler.jsonc", "utf8")), process.env as Record<string, string | undefined>);
+  const config = redesConfig(wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8"))), process.env as Record<string, string | undefined>);
   const r = await runRedes({ post, siteUrl: site, config, fetch: (u, init) => fetch(u, init), historial: historialD1(post.slug) });
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "linkedin.txt"), `${r.pack.linkedin}\n`);

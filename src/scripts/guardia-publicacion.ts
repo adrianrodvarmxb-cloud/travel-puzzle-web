@@ -19,6 +19,7 @@ import type { PostInput } from "../blog/lib/schema";
 import { validateGuidesAgainstSite } from "../destinations/guias-run";
 import type { CityGuideInput } from "../destinations/lib/guia";
 import { wranglerVars } from "../site/lib/pages";
+import { expandirWrangler } from "@/site/lib/banderas";
 import {
   avisoReserva, conFechaDeHoy, decidirRedes, decidirTipo, diaCdmx, enVentanaGuardia, fechaParaReserva, ordenReserva,
   type CorridaHoy, type EstadoTipo, type TipoContenido,
@@ -77,7 +78,7 @@ function archivosReserva(dir: string, tipo: TipoContenido): string[] {
 }
 
 async function validarBlog(p: PostInput, hoy: string) {
-  const vars = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
+  const vars = wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8")));
   return validateAgainstSite(p, { siteUrl: site, fetch: (u) => fetch(u), now: new Date(), today: hoy, primeraPieza: vars.PRIMERA_PIEZA_ENABLED === "true" });
 }
 

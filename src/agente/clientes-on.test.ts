@@ -3,8 +3,9 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 describe("REQ-11177: consulta de reservas del titular encendida", () => {
   it("REQ-11177: AGENTE_CLIENTES_ON es \"true\" en wrangler.jsonc", () => {
-    expect(readFileSync("wrangler.jsonc", "utf8")).toMatch(/"AGENTE_CLIENTES_ON": "true",/);
+    expect(expandirWrangler(readFileSync("wrangler.jsonc", "utf8"))).toMatch(/"AGENTE_CLIENTES_ON": "true",/);
   });
 });

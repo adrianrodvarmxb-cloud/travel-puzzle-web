@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { avisoDatosEnviados, correoDatos, faltantesParaViajero, validarDatos } from "./datos-operador";
+import { CONFIG_RESERVA_INICIAL } from "./config-inicial";
+
+const fc = CONFIG_RESERVA_INICIAL.find((c) => c.proveedorId === "fantastica-china")!;
+
+describe("REQ-11667: datos del viajero para el operador", () => {
+  it("REQ-11667: a Fantástica China le faltan pasaporte, vuelos, dieta y necesidades (la compra solo trae nombres y fechas)", () => {
+    expect(faltantesParaViajero(fc.datosObligatorios, { estado: "enviada", detalle: {} })).toEqual(["pasaporte", "vuelos", "dieta", "necesidades"]);
+  });
+
+  it("REQ-11667: ya enviados, cancelada, esperando el «sí» o vencida → no se piden", () => {
+    expect(faltantesParaViajero(fc.datosObligatorios, { estado: "confirmada", detalle: { datosEnviadosAt: "2026-12-19T00:00:00Z" } })).toEqual([]);
+    expect(faltantesParaViajero(fc.datosObligatorios, { estado: "enviada", detalle: { canceladaPorCliente: "x" } })).toEqual([]);
+    expect(faltantesParaViajero(fc.datosObligatorios, { estado: "pendiente_aprobacion", detalle: {} })).toEqual([]);
+    expect(faltantesParaViajero(fc.datosObligatorios, { estado: "vencida", detalle: {} })).toEqual([]);
+  });
+
+  it("REQ-11667: cada dato que falta es obligatorio y con tope de largo", () => {
+    expect(validarDatos(["pasaporte", "vuelos"], { consiento: "si", pasaporte: "G1234567", vuelos: "" })).toEqual({ ok: false, campo: "vuelos" });
+    expect(validarDatos(["pasaporte"], { consiento: "si", pasaporte: "x".repeat(601) })).toEqual({ ok: false, campo: "pasaporte" });
+    expect(validarDatos(["pasaporte"], { consiento: "si", pasaporte: " G1234567\u0007 ", otro: "ignorado" })).toEqual({ ok: true, datos: { pasaporte: "G1234567" } });
+    expect(validarDatos(["pasaporte"], { pasaporte: "G1234567" })).toEqual({ ok: false, campo: "consentimiento" }); // sin consentimiento expreso, nada
+  });
+
+  it("REQ-11667: el correo responde en el hilo con el saludo del operador, sus copias y los datos tal cual", () => {
+    const c = correoDatos({ proveedorId: "fantastica-china", saludo: fc.saludo, trato: "usted", para: ["operacion03@fantasticachina.com"], cc: fc.copiasReservas,
+      folio: "TP-SOL-1", viaje: "China clásica", idioma: "es", messageId: "<m1@tp>", datos: { pasaporte: "Ana Pérez G1234567", vuelos: "AM98 MEX-PEK 10 mar 23:55", dieta: "Ninguna", necesidades: "Ninguna" } })!;
+    expect(c.inReplyTo).toBe("<m1@tp>");
+    expect(c.text).toMatch(/Estimado Zhou Fan/);
+    expect(c.text).toContain("Pasaportes: Ana Pérez G1234567");
+    expect(c.text).toContain("Vuelos: AM98 MEX-PEK 10 mar 23:55");
+    expect(c.cc).toEqual(expect.arrayContaining(fc.copiasReservas));
+    expect(c.idempotencyKey).toBe("reserva-TP-SOL-1-datos");
+  });
+
+  it("REQ-11667: el aviso al PO no lleva los datos", () => {
+    const a = avisoDatosEnviados({ folio: "TP-SOL-1", proveedor: "Fantástica China", viaje: "China" }, ["pasaporte", "vuelos"]);
+    expect(a.texto).toMatch(/pasaportes, vuelos/);
+    expect(a.texto).toMatch(/No se guardaron/);
+  });
+});
