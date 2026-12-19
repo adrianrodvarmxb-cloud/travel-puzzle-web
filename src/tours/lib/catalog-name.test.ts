@@ -32,7 +32,7 @@ describe("REQ-173: copy genérico del catálogo: «experiencias» en lugar de «
     expect(`${formatCount(8054, "es")} ${c.statTours}`).toBe("8,054 experiencias disponibles");
     expect(c.tours("1")).toBe("1 experiencia");
     expect(c.tours("37")).toBe("37 experiencias");
-    expect(c.seeToursIn("Roma")).toBe("Ver experiencias en Roma →");
+    expect(c.seeToursIn("Roma")).toBe("Ver experiencias en Roma"); // REQ-11604: sin flecha
     expect(c.seeAll).toBe("Ver todas las experiencias");
   });
 
@@ -48,7 +48,7 @@ describe("REQ-173: copy genérico del catálogo: «experiencias» en lugar de «
     expect(c.statTours).toBe("experiences available");
     expect(c.tours("1")).toBe("1 experience");
     expect(c.tours("12")).toBe("12 experiences");
-    expect(c.seeToursIn("Rome")).toBe("See experiences in Rome →");
+    expect(c.seeToursIn("Rome")).toBe("See experiences in Rome"); // REQ-11604: sin flecha
   });
 
   it.each(["es", "en"])("REQ-173: ningún texto del home (%s) dice «tours» genérico, salvo la etiqueta de navegación; «Free tour» se queda", (lang) => {

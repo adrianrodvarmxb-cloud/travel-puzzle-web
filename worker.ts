@@ -14,6 +14,7 @@ import { enVentanaBigBus } from "./src/octo/lib/sync-window";
 import { tocaCorrer as tocaTraducciones } from "./src/traducciones/lib/plan";
 import { tocaCorrerDescripciones } from "./src/seo/lib/descripcion-propia";
 import { tocaResumenDiarioCron } from "./src/proveedores/lib/resumen-diario";
+import { conBanderas } from "./src/site/lib/banderas";
 
 interface Env {
   CRON_SECRET?: string;
@@ -32,11 +33,13 @@ interface IncomingEmail { raw: ReadableStream; from: string; to: string }
 export default {
   // REQ-3318 + REQ-3498: páginas públicas sin sesión salen de la Cache API (5 min); solo un 200 se guarda.
   // REQ-10971 (INC-031): la llave lleva la versión del Worker: una copia de la versión anterior nunca sale desde la nueva.
-  async fetch(request: Request, env: Env, ctx: WorkerContext): Promise<Response> {
+  async fetch(request: Request, rawEnv: Env, ctx: WorkerContext): Promise<Response> {
+    const env = conBanderas(rawEnv); // REQ-11662: banderas de FLAGS; la variable vieja manda
     return serveWithCache(request, () => handler.fetch(request, env, ctx), (caches as unknown as { default: PageCache }).default, ctx, { build: env.CF_VERSION_METADATA?.id ?? "" });
   },
 
-  async email(message: IncomingEmail, env: Env, ctx: WorkerContext) {
+  async email(message: IncomingEmail, rawEnv: Env, ctx: WorkerContext) {
+    const env = conBanderas(rawEnv);
     if (!env.CRON_SECRET) return;
     const req = new Request("https://internal/api/proveedores/correo", {
       method: "POST",
@@ -47,7 +50,8 @@ export default {
     console.log(`[correo] proveedores → ${res.status} ${await res.text()}`);
   },
 
-  async scheduled(_event: unknown, env: Env, ctx: WorkerContext) {
+  async scheduled(_event: unknown, rawEnv: Env, ctx: WorkerContext) {
+    const env = conBanderas(rawEnv);
     if (!env.CRON_SECRET) {
       console.warn("[cron] CRON_SECRET no configurado; se omite la sincronización");
       return;

@@ -299,6 +299,8 @@ model FreetourBooking {
   eventDate      String?
   eventUtcDate   String?
   language       String?
+  // REQ-11540 (migración 0052): idioma en que el cliente compró (es/en/pt/fr/de/it); `language` es el del tour.
+  purchaseLanguage String?
   status         String
   manageToken    String   @unique
   // Tours de pago (migración 0009): `price` es lo cobrado hoy; `fullPrice` el total del grupo.
