@@ -43,3 +43,22 @@ export function expandirWrangler(jsonc: string): string {
   const lineas = Object.entries(flags).filter(([k]) => !sueltas.has(k)).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)},`);
   return jsonc.replace(m[0], () => `${lineas.join("\n")}\n    ${m[0]}`);
 }
+
+const RE_FLAGS = /"FLAGS":\s*("(?:[^"\\]|\\.)*")/;
+
+/** REQ-11684: valor de una bandera o variable en el texto de wrangler.jsonc (la suelta manda sobre FLAGS); para workflows. */
+export function leerBanderaWrangler(jsonc: string, nombre: string): string | undefined {
+  const m = expandirWrangler(jsonc).match(new RegExp(`"${nombre}":\\s*"([^"]*)"`));
+  return m ? m[1] : undefined;
+}
+
+/** REQ-11684: cambia una bandera en el texto de wrangler.jsonc: la variable suelta si existe; si no, su valor dentro de FLAGS. */
+export function ponerBanderaWrangler(jsonc: string, nombre: string, valor: string): string {
+  const suelta = new RegExp(`("${nombre}":\\s*)"[^"]*"`);
+  if (suelta.test(jsonc)) return jsonc.replace(suelta, (_, a: string) => `${a}${JSON.stringify(valor)}`);
+  const m = jsonc.match(RE_FLAGS);
+  if (!m || !NOMBRE_VALIDO.test(nombre)) throw new Error(`${nombre} no es una bandera de FLAGS ni una variable de wrangler.jsonc`);
+  const flags = JSON.parse(JSON.parse(m[1])) as Record<string, unknown>;
+  flags[nombre] = valor;
+  return jsonc.replace(m[0], () => `"FLAGS": ${JSON.stringify(JSON.stringify(flags))}`);
+}

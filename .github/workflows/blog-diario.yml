@@ -162,9 +162,10 @@ jobs:
       - name: Blog encendido solo para el preview
         run: |
           echo "Blog encendido en el preview" > "$RUNNER_TEMP/blog/paso"
-          sed -i 's/"BLOG_ENABLED": "false"/"BLOG_ENABLED": "true"/' wrangler.jsonc
-          grep -q '"BLOG_ENABLED": "true"' wrangler.jsonc
-          grep -q '"BLOG_SHOW_DRAFTS": "false"' wrangler.jsonc
+          # REQ-11684: la bandera vive dentro de FLAGS (REQ-11663); se cambia y se lee con bandera-wrangler.ts, no con sed/grep.
+          npx tsx src/scripts/bandera-wrangler.ts poner BLOG_ENABLED true
+          [ "$(npx tsx src/scripts/bandera-wrangler.ts leer BLOG_ENABLED)" = "true" ]
+          [ "$(npx tsx src/scripts/bandera-wrangler.ts leer BLOG_SHOW_DRAFTS)" = "false" ]
 
       - name: Construir
         run: echo "Construir" > "$RUNNER_TEMP/blog/paso" && npx opennextjs-cloudflare build
