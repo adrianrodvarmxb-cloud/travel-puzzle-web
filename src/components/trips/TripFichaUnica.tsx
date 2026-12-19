@@ -56,7 +56,7 @@ import { transportForPlace } from '@/trips/cross-sell';
 import { crossSellDeps } from '@/trips/cross-sell-deps';
 import { nearbyUnifiedEnabled } from '@/geo/lib/near';
 import { transferCard, transferCardEnabled } from '@/trips/lib/transfer-card';
-import { loadOtherExperiences, otherExperiencesDeps } from '@/ficha/others'; // REQ-10862
+import { loadOtherExperiences, cachedOtherExperiencesDeps } from '@/ficha/others'; // REQ-10862
 import { loadTripCityId, tripCityDeps } from '@/ficha/trip-city'; // REQ-10872
 import { paidInRecommendations } from '@/booking/lib/flags'; // REQ-014
 import { addonsPickOn } from '@/trips/lib/addon-pick'; // REQ-11226
@@ -98,7 +98,7 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
     // REQ-10862: «Otras experiencias en la ciudad» (bloque 20) desde la base; sin ciudad o si falla, el bloque no sale y la ficha sigue (regla 7).
     const others = catalogCityId === null || catalogCityId === undefined
         ? null
-        : await loadOtherExperiences(await otherExperiencesDeps(), { cityId: catalogCityId, excludeId: trip.id, lang: fichaLang, includePaid: paidInRecommendations(env), rates: fx })
+        : await loadOtherExperiences(await cachedOtherExperiencesDeps(), { cityId: catalogCityId, excludeId: trip.id, lang: fichaLang, includePaid: paidInRecommendations(env), rates: fx })
             .catch((e) => { console.error('[viajes] otras experiencias:', (e as Error).message); return null; });
     // REQ-11406: reseñas propias del viaje (bloque 18); si la base falla, sin reseñas y la ficha sigue (regla 7).
     const reviews = await loadTripReviews(trip.id, tripReviewDeps())
