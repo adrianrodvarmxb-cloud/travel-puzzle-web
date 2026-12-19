@@ -1,5 +1,19 @@
 # STATUS — travel-puzzle-web
 
+## TRASPASO 19 dic — Eurowelcome API
+- **Frente:** #1503. **Ola 1 fusionada:** PR #1505 (2debca0). Hace dos cosas: `src/eurowelcome/lib/catalogo.ts` convierte el GET /activities/ en productos (REQ-11669), y `elegirTarifa` lee `pax_available` como texto (REQ-11670). La lectura de producción de solo GET (workflow «Eurowelcome producción (solo lectura)», corrida 50422290536) da 65 productos, 0 descartados y 10 de 10 actividades con salidas vigentes.
+- **Credenciales:** los secretos `EUROWELCOME_USER`/`EUROWELCOME_PASSWORD` de GitHub entran en desarrollo (apidev.travelzee.com, 26 actividades) y en producción (api.travelzee.com, 65). Nunca se copian ni se imprimen.
+- **Ola 2, sync oculto:** llevar los productos al catálogo con el contrato de ingesta (`src/ingest/lib/contract.ts`, patrón de OCTO/TourCMS). No debe verse hasta que Eurowelcome tenga alta en `src/proveedores/lib/publicacion.ts`, que pide el acuerdo con Consulta Legal.
+- **Ola 3:** disponibilidad y precio en vivo en /reservar (GET rates), en pesos finales con el 3 %.
+- **Ola 4:** reserva de punta a punta (canasta → checkout → cancelación) SOLO en desarrollo, con `src/scripts/eurowelcome-prueba.ts`. En producción no se reserva sin acuerdo firmado y OK de Adri.
+- **Trampas:**
+  - Producción no coincide con su documentación: `pax_available` llega como texto y las bandas son adult/child.
+  - Las tarifas traen `net_prices`, porque hay comisión: nunca imprimirlos ni copiarlos (el repo es público).
+  - El Worker está en el tope de 128 variables: no agregar banderas, reutilizar una existente.
+  - Desarrollo no tiene salidas vigentes (sus datos son de 2024-2025).
+- **Pendiente con Nicolas (lo lleva Convenios, con el candado):** que dé salidas de prueba vigentes en desarrollo, que responda las 5 preguntas de API del 12 nov y que aclare en la siguiente respuesta «podemos empezar la integración» (el 17 dic se dijo «terminamos»).
+- **Eurorutas:** sin acceso a la API. No confirmaron XML, documentación V2 ni sandbox. Lina no ha respondido (correo del 18 dic). Queda fuera de las olas.
+
 Actualizado: 19 dic 2026, 00:40 UTC: constructora (Fable). **REQ-11454 (folio abierto):** el cron de traducciones busca los tours de Tangol por el índice de proveedor (faltantes 19,980 → 11,508 filas, conteo 9,868 → 1,404, medido en producción); prueba `src/traducciones/lecturas-d1.test.ts`. Sigue EN CURSO.
 Actualizado: 18 dic 2026, 20:50 UTC: constructora (Fable). **REQ-11454 (folio abierto):** «Más tours en la ciudad» de los correos de reserva lee solo los títulos del idioma del correo y en (`src/booking/tour-summary.ts`); prueba `src/booking/tour-summary-idiomas.test.ts` 1/1. Sigue EN CURSO (falta medir en el reporte de D1).
 Actualizado: 18 dic 2026, 19:40 UTC: constructora (Fable). **REQ-11571 CUMPLIDO** (0 «aprox.» en producción, curl en 10 páginas). **REQ-10864 (chat puente con el proveedor), sitio:** `src/agente/lib/puente-proveedor.ts` + `src/agente/puente.ts` + `GET /api/agente/puente`, apagado (`PUENTE_PROVEEDOR_ON = false`); pruebas 12/12. Falta el relevo en zoefel-mila (`PUENTE_GUIA_ON`), registro de 90 días y §O en T&C.
