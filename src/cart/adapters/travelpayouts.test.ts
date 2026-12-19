@@ -132,3 +132,15 @@ describe("REQ-11555: Yesim donde Airalo no vende", () => {
     expect(await pick("FR")).toMatchObject({ kind: "deeplink", adapterId: "airalo" });
   });
 });
+
+describe("REQ-11554: Radical Storage, guarda equipaje", () => {
+  it("REQ-11554: sale en /traslados en su propio grupo «Guarda equipaje», con su liga de Travelpayouts (p=5867, campaign_id=209) y foto; no entra al carrusel", async () => {
+    const g = hubModel(DEFAULT_REGISTRY, { whatsapp: "525536490320", citiesByEntry: {} }).find((x) => x.group === "equipaje")!;
+    expect(g.title).toBe("Guarda equipaje");
+    const rs = g.cards.find((c) => c.id === "radicalstorage")!;
+    expect(rs.cta).toEqual({ kind: "deeplink", label: "Ver opciones", url: tpLink("radicalstorage", "https://radicalstorage.com/es") });
+    expect(rs.chargedByLabel).toBe("Lo reservas con Radical Storage");
+    expect(rs.image).toBe("/traslados/equipaje");
+    expect(adapters().radicalstorage).toBeUndefined();
+  });
+});
