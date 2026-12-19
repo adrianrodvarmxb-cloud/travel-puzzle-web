@@ -6,6 +6,7 @@
  */
 import { z } from "zod";
 import { createTravelzeeApi, TRAVELZEE_DEV_BASE, TRAVELZEE_PROD_BASE } from "../eurowelcome/api";
+import { leerCatalogo } from "../eurowelcome/lib/catalogo";
 import { elegirTarifa } from "../eurowelcome/lib/flujo";
 
 const actividadesSchema = z.object({
@@ -27,6 +28,10 @@ async function main() {
     console.log(`${TRAVELZEE_DEV_BASE}: ${(e as Error).message}`);
   }
   const { api, aprobadas } = await probar(TRAVELZEE_PROD_BASE);
+  const { productos, descartadas } = leerCatalogo(await api.actividades());
+  const por = (f: (p: (typeof productos)[number]) => string) => JSON.stringify(productos.reduce<Record<string, number>>((m, p) => ((m[f(p)] = (m[f(p)] ?? 0) + 1), m), {}));
+  console.log(`Catálogo (REQ-11669): ${productos.length} productos · ${descartadas} descartados · reservables ${productos.filter((p) => p.reservable).length}`);
+  console.log("   formato", por((p) => p.formato), "· país", por((p) => p.pais), "· moneda", por((p) => String(p.moneda)));
   const desde = new Date().toISOString().slice(0, 10);
   let conSalidas = 0;
   for (const act of aprobadas.slice(0, 10)) {
@@ -39,18 +44,6 @@ async function main() {
     const futuras = rates.filter((x) => (x.date ?? "") >= desde);
     const ultima = rates.map((x) => x.date ?? "").sort().at(-1) ?? "—";
     console.log(`   ${act.url}: ${salida ? `próxima salida ${salida.date} · ${salida.bandas.length} banda(s)` : "sin salidas vigentes"} · status ${r.status} · ${rates.length} tarifas · ${futuras.length} futuras · ${futuras.filter((x) => (x.pax_available ?? 0) > 0).length} con lugares · última ${ultima}`);
-  }
-  // Forma (sin valores) de la primera tarifa de la primera actividad, para ajustar el esquema a la respuesta real.
-  if (aprobadas[0]) {
-    const r0 = ((await api.tarifas(aprobadas[0].url)) as { data?: Record<string, unknown> & { rates?: Record<string, unknown>[] } }).data;
-    const forma = (o: Record<string, unknown> | undefined) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k, v === null ? "null" : Array.isArray(v) ? "array" : typeof v === "object" ? Object.fromEntries(Object.entries(v as object).map(([k2, v2]) => [k2, v2 === null ? "null" : typeof v2])) : typeof v]));
-    console.log("Forma de data:", JSON.stringify(forma(r0)));
-    const a0 = ((await api.actividades()) as { data?: Record<string, unknown>[] }).data?.[0];
-    console.log("Forma de una actividad:", JSON.stringify(forma(a0)));
-    const tipos = ((await api.actividades()) as { data?: { activity_type?: string; country?: string; currency?: string }[] }).data ?? [];
-    const cuenta = (k: "activity_type" | "country" | "currency") => JSON.stringify(tipos.reduce<Record<string, number>>((m, x) => ((m[String(x[k])] = (m[String(x[k])] ?? 0) + 1), m), {}));
-    console.log("Tipos:", cuenta("activity_type"), "· Países:", cuenta("country"), "· Monedas:", cuenta("currency"));
-    console.log("Forma de una tarifa:", JSON.stringify(forma(r0?.rates?.[0])));
   }
   console.log(`PRODUCCIÓN: ${conSalidas} de ${Math.min(10, aprobadas.length)} actividades con salidas vigentes. Solo lectura; no se reservó nada.`);
 }

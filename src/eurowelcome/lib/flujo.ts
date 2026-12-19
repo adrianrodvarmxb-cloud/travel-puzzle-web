@@ -21,7 +21,7 @@ export function tokenDeLogin(resp: unknown): string | null {
 
 const tarifasSchema = ok(
   z.object({
-    rates: z.array(z.object({ date: z.string(), hour: z.string().nullable(), pax_available: z.number(), prices: z.record(z.string(), z.number()) })),
+    rates: z.array(z.object({ date: z.string(), hour: z.string().nullable(), pax_available: z.coerce.number(), prices: z.record(z.string(), z.number()) })),
   }),
 );
 
@@ -31,8 +31,8 @@ export interface Salida {
   bandas: string[];
 }
 
-/** Primera salida con lugares en o después de `desde` (YYYY-MM-DD). */
-// REQ-11562
+/** Primera salida con lugares en o después de `desde` (YYYY-MM-DD). Producción manda pax_available como texto (REQ-11670). */
+// REQ-11562, REQ-11670
 export function elegirTarifa(resp: unknown, desde: string): Salida | null {
   const p = tarifasSchema.safeParse(resp);
   if (!p.success) return null;
