@@ -22,7 +22,9 @@ export function resumenUnaLinea(texto: string): string {
 
 // REQ-11421: el aviso al PO, o null si no hay nada que hacer.
 // REQ-11593: con `proveedorId`, el aviso lleva botones (cerrar en la ficha, dejarlas abiertas, ver estado).
-export function avisoRespuesta(d: { proveedor: string; texto: string; propuesta: PropuestaCierre; proveedorId?: string }): { asunto: string; texto: string; opciones?: OpcionPO[] } | null {
+// REQ-11671 (Adri 19-12-2026 «No es verdad»: llegaba un bloque de 10 líneas sin botones): con opciones, el WhatsApp lleva
+// un resumen de 2 líneas (`whatsapp`) y el detalle queda en el correo y en «Ver estado».
+export function avisoRespuesta(d: { proveedor: string; texto: string; propuesta: PropuestaCierre; proveedorId?: string }): { asunto: string; texto: string; opciones?: OpcionPO[]; whatsapp?: string } | null {
   const { contestadas, abiertas } = d.propuesta;
   const medias = d.propuesta.aMedias ?? [];
   const sinMedias = abiertas.filter((p) => !medias.some((m) => m.id === p.id));
@@ -36,5 +38,11 @@ export function avisoRespuesta(d: { proveedor: string; texto: string; propuesta:
   if (contestadas.length && medias.length) lineas.push(`Contestó a medias: ${medias.map(nombre).join("; ")}.`);
   if (sinMedias.length) lineas.push(`${sinMedias.length === 1 ? "Sigue abierta" : "Siguen abiertas"}: ${sinMedias.map(nombre).join("; ")}.`);
   const opciones = d.proveedorId ? opcionesRespuesta({ proveedorId: d.proveedorId, proveedor: d.proveedor, contestadas }) : [];
-  return { asunto: `${d.proveedor} respondió`, texto: lineas.join("\n"), ...(opciones.length ? { opciones } : {}) };
+  if (!opciones.length) return { asunto: `${d.proveedor} respondió`, texto: lineas.join("\n") };
+  const quedan = sinMedias.filter((p) => !contestadas.some((c) => c.id === p.id));
+  const n = (k: number, uno: string, varios: string) => `${k} ${k === 1 ? uno : varios}`;
+  const partes = [contestadas.length ? `contestó ${n(contestadas.length, "pregunta", "preguntas")}` : "", medias.length ? `${medias.length} a medias` : "",
+    quedan.length ? `${n(quedan.length, "sigue abierta", "siguen abiertas")}` : "", pregunta ? "te hace una pregunta" : ""].filter(Boolean);
+  const whatsapp = `${d.proveedor} respondió: ${resumenUnaLinea(d.texto).slice(0, 90)}\n${partes.join(", ")}. ¿Qué hago?`;
+  return { asunto: `${d.proveedor} respondió`, texto: lineas.join("\n"), opciones, whatsapp };
 }
