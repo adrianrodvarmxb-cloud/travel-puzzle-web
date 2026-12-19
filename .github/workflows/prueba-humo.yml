@@ -73,16 +73,18 @@ jobs:
         run: npx opennextjs-cloudflare build
       # REQ-226: si main está publicando, se espera (máx. 20 min). Una versión de PR subida a la mitad de la publicación
       # deja a main sin poder cargar sus secretos ni correr la prueba de humo en producción (6 nov 2026, 15e7cfd).
-      # Frente #1338: con el runner propio (uno solo) el deploy de main y este job no pueden correr a la vez, así que
-      # la espera solo hace falta en los runners de GitHub; en el propio bloquearía al deploy que espera.
+      # REQ-11672: con varias instancias del runner propio el deploy y este job sí corren a la vez, así que también se
+      # espera ahí, pero solo por publicaciones en curso: una en fila espera el hueco que este job ocupa y se trabarían.
       - name: Esperar a que main termine de publicar
-        if: steps.cambios.outputs.solo_docs != 'true' && runner.environment == 'github-hosted'
+        if: steps.cambios.outputs.solo_docs != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          estados="in_progress queued"
+          [ "$RUNNER_ENVIRONMENT" = "self-hosted" ] && estados="in_progress"
           for i in $(seq 1 40); do
             n=0
-            for st in in_progress queued; do
+            for st in $estados; do
               c=$(gh api "repos/${{ github.repository }}/actions/workflows/deploy-cloudflare.yml/runs?status=$st&per_page=1" --jq '.total_count' 2>/dev/null || echo 0)
               n=$((n + c))
             done
