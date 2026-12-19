@@ -37,7 +37,7 @@ export function parseRegistry(data: unknown): RegistryEntry[] {
 }
 export const DEFAULT_REGISTRY: RegistryEntry[] = parseRegistry(raw);
 
-const GROUP_TITLES: Record<string, string> = { transporte: "Transporte", conectividad: "Conectividad", seguros: "Seguros", alojamiento: "Alojamiento", tours: "Tours" };
+const GROUP_TITLES: Record<string, string> = { transporte: "Transporte", conectividad: "Conectividad", seguros: "Seguros", alojamiento: "Alojamiento", tours: "Tours", equipaje: "Guarda equipaje" }; // equipaje: REQ-11554
 
 export type HubCta =
   | { kind: "widget"; label: "Buscar traslado" }
