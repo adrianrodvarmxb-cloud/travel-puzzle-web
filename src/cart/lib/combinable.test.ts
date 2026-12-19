@@ -46,3 +46,25 @@ describe("REQ-11186: regla de carrito por proveedor (Extime no se combina; cláu
     expect(AVISO_NO_COMBINABLE).not.toMatch(/extime|cláusula|acuerdo/i);
   });
 });
+
+describe("REQ-11660: de entrada, una sola experiencia de Extime por carrito (Adri 18-12; acuerdo v6 cl. 1.7, ley francesa)", () => {
+  it("REQ-11660: Extime admite 1 pieza; la segunda se rechaza con aviso en el idioma del viajero", async () => {
+    const { motivoCarrito } = await import("./combinable");
+    expect(motivoCarrito([], "extime-travel", "es")).toBeNull();
+    expect(motivoCarrito(["extime-travel"], "extime-travel", "es")).toMatch(/una sola experiencia/);
+    expect(motivoCarrito(["ag-ext"], "extime-travel", "en")).toMatch(/only one experience/i);
+    for (const l of ["es", "en", "pt", "fr", "it", "de"]) {
+      const t = motivoCarrito(["extime-travel"], "ag-ext", l);
+      expect(t, l).toBeTruthy();
+      expect(t, l).not.toMatch(/extime|cláusula|acuerdo|clause/i);
+    }
+  });
+  it("REQ-11660: los demás proveedores no tienen tope (no es bandera global) y la regla de no combinar sigue, ya traducida", async () => {
+    const { motivoCarrito, REGLAS_CARRITO: R } = await import("./combinable");
+    expect(motivoCarrito(["tangol", "tangol"], "tangol", "es")).toBeNull();
+    expect(motivoCarrito(["tangol"], "extime-travel", "es")).toBe(AVISO_NO_COMBINABLE);
+    expect(motivoCarrito(["tangol"], "extime-travel", "en")).toMatch(/booked separately/);
+    expect(R.find((r) => r.proveedor === "extime-travel")?.maxPiezas).toBe(1);
+    expect(R.find((r) => r.proveedor === "extime-travel")?.fuente).toMatch(/v6|1\.7/);
+  });
+});

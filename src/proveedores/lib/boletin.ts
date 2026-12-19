@@ -37,6 +37,20 @@ const REMITENTE_DOMINIO = /@(mail|mailing|news|newsletter|marketing|email|e|mkt|
 /** Enlaces de seguimiento típicos (HubSpot /e3t/Ctc/, Mailchimp list-manage, SendGrid, Mailgun…). Solo suman con otra señal. */
 const SEGUIMIENTO = /(\/e3t\/Ctc\/|list-manage\.com|\/track\/click|ct\.sendgrid\.net|\/ls\/click\?|email\.mg\.|r\.[a-z0-9-]+\.com\/mk\/|utm_medium=email|\/hs\/manage-preferences|unsubscribe)/i;
 
+// REQ-11655: señales en el CUERPO que valen solas (Adri 18-12-2026: «esto mismo pasará con otros proveedores, busca una
+// solución para que se pueda distinguir qué es seguimiento o respuesta real»). Casos: TCD (16-12, preencabezado invisible
+// de un envío masivo, sin List-Unsubscribe) y Extime (15-12, «Dear Partner» desde Outlook, sin encabezados de lista).
+const CUERPO: [string, RegExp][] = [
+  ["preencabezado", /[\u200b\u200c\u034f\u00ad\ufeff\u2007](\s*[\u200b\u200c\u034f\u00ad\ufeff\u2007]){5,}/],
+  ["ver-en-navegador", /(view (this e-?mail|it|online|this message) in (your|a|the) browser|ver (este (correo|mensaje|e-?mail) )?en (tu|su|el) navegador|versi[oó]n (web|en l[ií]nea)|afficher (ce message )?dans (votre|le) navigateur)/i],
+  ["baja", /(unsubscribe|darse de baja|dar(te|se)? de baja|cancelar (tu |su |la )?suscripci[oó]n|desuscribir|se d[eé]sinscrire|d[eé]sabonner|abmelden|manage (your )?(email )?preferences)/i],
+  ["saludo-generico", /^\s*(\[gmail\]\s*)?(dear (valued )?(partners?|customers?|clients?|agents?|colleagues?|friends?|travel (agent|partner)s?|all)|estimad[oa]s? (client[ea]s?|soci[oa]s?|agentes?|colaborador(es|a)?|amig[oa]s?|partners?)|querid[oa]s? (client[ea]s?|agentes?|soci[oa]s?|amig[oa]s?)|chers? partenaires?)\b/i],
+];
+/** REQ-11655: señales del cuerpo de un envío masivo (valen aunque no haya encabezados de lista). */
+export function senalesCuerpo(texto: string): string[] {
+  return CUERPO.filter(([, re]) => re.test(texto)).map(([n]) => `cuerpo:${n}`);
+}
+
 const minusculas = (h?: Record<string, string>) => Object.fromEntries(Object.entries(h ?? {}).map(([k, v]) => [k.toLowerCase(), String(v)]));
 
 // REQ-11421: las señales de envío masivo de un correo (vacío = parece de una persona). Un enlace de seguimiento solo,
@@ -54,6 +68,7 @@ export function senalesMasivo(c: CorreoMasivo): string[] {
   const m = ESP_MAILER.exec(mailer);
   if (m) s.add(`esp:${m[1].toLowerCase().replace(/\s+/g, "")}`);
   if (REMITENTE_LOCAL.test(c.de) || REMITENTE_DOMINIO.test(c.de)) s.add("remitente");
+  for (const x of senalesCuerpo(c.texto)) s.add(x); // REQ-11655
   if (s.size && SEGUIMIENTO.test(c.texto)) s.add("seguimiento");
   return [...s];
 }
@@ -78,4 +93,14 @@ export function referenciasDe(encabezados?: Record<string, string>): string[] {
 // REQ-11421: boletín = trae señales de envío masivo y no contesta un hilo nuestro.
 export function esBoletin(c: CorreoMasivo, ctx: { hiloId: string | null | undefined; conocidos?: readonly string[] }): boolean {
   return senalesMasivo(c).length > 0 && !respondeANuestroHilo(c.encabezados, ctx.hiloId, ctx.conocidos);
+}
+
+/** REQ-11656: asunto que contesta o reenvía (Re:, RE :, RV:, Fwd:, TR:, AW:…). */
+const CONTESTA = /^\s*(re|rv|fw|fwd|tr|aw|wg|sv)\s*:/i;
+
+// REQ-11656: lo histórico quedó guardado sin encabezados (solo asunto y resumen). Una «respuesta» del proveedor cuyo asunto
+// no contesta ni reenvía y cuyo resumen trae señales de cuerpo de envío masivo se reclasifica como «boletin».
+export function reclasificarComoBoletin(filas: readonly { id: string; direccion: string; tipo: string; asunto: string; resumen: string }[]): string[] {
+  return filas.filter((f) => f.direccion === "entrada" && f.tipo === "respuesta" && !CONTESTA.test(f.asunto) && senalesCuerpo(f.resumen).length > 0)
+    .map((f) => f.id);
 }

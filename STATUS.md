@@ -1553,7 +1553,7 @@ Detalle: `docs/incidentes/INC-002.md`.
 | REQ-11652 | Carga de compras de Tangol en staging (retención, aviso firmado repetido, MakeBooking, captura) sin reservas dobles | NUEVO | `src/ops/lib/carga-reservas.ts`, `src/scripts/staging-carga/carga-tangol.ts`, `simuladores.ts`, `semilla-tangol.sql` | `src/ops/lib/carga-reservas.test.ts` | CUMPLIDO |
 | REQ-11653 | Carga de compras de Big Bus (OCTO) en staging | NUEVO | — | — | BLOQUEADO (sin cuenta Ventrata, REQ-3330) |
 | REQ-11654 | Folio SOL repetido: se guarda con otro y la compra sigue | NUEVO | `src/trips/lib/request.ts`, `src/booking/tangol-purchase.ts`, `src/octo/purchase.ts`, `src/trips/requests.ts` | `src/trips/lib/request.test.ts`, `src/booking/tangol-purchase.test.ts` | CUMPLIDO |
-| REQ-11658 | Captura de la retención con reintento e idempotencia | NUEVO | `src/payments/settle.ts` | `src/payments/settle.test.ts` | CUMPLIDO |
+| REQ-11658 | Captura de la retención con reintento e idempotencia | NUEVO | `src/payments/settle.ts`, `src/reservas-proveedor/lib/dinero.ts` | `src/payments/settle.test.ts`, `src/reservas-proveedor/lib/dinero.test.ts` | CUMPLIDO |
 | REQ-014 | Piloto: sin pago en recomendaciones; aviso EUR | `src/booking/lib/flags.ts` y 7 llamadas | `flags.test.ts`, `paid-policy.test.ts` | CUMPLIDO |
 
 ## INC-006 (6 nov 2026) — deploy en rojo por `wrangler secret put` tras versiones de PR
