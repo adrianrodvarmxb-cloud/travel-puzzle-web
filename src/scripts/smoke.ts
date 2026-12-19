@@ -22,6 +22,7 @@ import { loadGuides } from "../destinations/guias";
 import { createRequire } from "node:module";
 import { A11Y_TAGS, a11yVerdict, type AxeViolation } from "../ops/lib/a11y";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 // REQ-10641: axe-core (WCAG 2.1 AA) se inyecta en cada ficha que respondió 200.
 const AXE_SOURCE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -53,7 +54,7 @@ if (!/^https?:\/\//.test(base)) { console.error("Uso: npx tsx src/scripts/smoke.
 const config = parseSmokeConfig(JSON.parse(readFileSync("tests/smoke/pages.json", "utf8")));
 const optional = config.optional;
 // REQ-242: páginas institucionales tras bandera; con la bandera encendida se exigen como fijas (200, sin errores).
-const vars = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
+const vars = wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8")));
 // REQ-976: con BLOG_ENABLED encendida, /blog, los pilares con artículos y las 5 entradas más recientes son fijas.
 const blogOn = (process.env.BLOG_ENABLED ?? vars.BLOG_ENABLED) === "true";
 // REQ-1231 + REQ-1236: con PRIMERA_PIEZA encendida, las páginas de ciudad de las guías más recientes (hasta 5) son fijas.

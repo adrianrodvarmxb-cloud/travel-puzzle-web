@@ -18,6 +18,7 @@ describe("Registro de complementos", () => {
     expect(transporte.cards.map((c) => [c.id, c.chargedByLabel])).toEqual([
       ["kiwitaxi", "Lo reservas con Kiwitaxi"],
       ["gettransfer", "Lo reservas con GetTransfer"], // REQ-11546
+      ["welcomepickups", "Lo reservas con Welcome Pickups"], // REQ-11552
       ["bigbus", "Lo reservas con Travel Puzzle"],
     ]);
   });

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { NextRequest } from "next/server";
 import { gestionEncendida, dineroEncendido } from "@/agente/lib/cliente";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 const { POST } = await import("@/app/api/agente/gestion/route");
 const LLAVE = "k".repeat(32);
 const req = (body: unknown, llave: string | null = LLAVE) => new NextRequest("https://travelpuzzle.com.mx/api/agente/gestion", {
@@ -43,12 +44,12 @@ describe("REQ-11192: POST /api/agente/gestion", () => {
     expect(dineroEncendido({})).toBe(false);
   });
   it("REQ-11208: AGENTE_GESTION_ON encendida", () => {
-    const w = readFileSync("wrangler.jsonc", "utf8");
+    const w = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
     expect(w).toMatch(/"AGENTE_GESTION_ON": "true",/);
   });
   // REQ-11230 (reemplaza la parte «AGENTE_DINERO_ON apagada» de REQ-11208): el PO eligió «Sí, solo liberar» (11-12-2026).
   it("REQ-11230: AGENTE_DINERO_ON encendida: Mila libera retenciones; el reembolso sigue pidiendo el botón del PO", () => {
-    const w = readFileSync("wrangler.jsonc", "utf8");
+    const w = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
     expect(w).toMatch(/"AGENTE_DINERO_ON": "true",/);
   });
 });

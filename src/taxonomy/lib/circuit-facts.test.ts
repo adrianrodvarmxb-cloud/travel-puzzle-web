@@ -5,11 +5,12 @@ import { DEFAULT_DICTIONARY as D } from "../data/index";
 import { circuitFacts, taxonomyCircuitsEnabled } from "./circuit-facts";
 import { ATRIBUTOS_FACETA, ATRIBUTOS_FILTRO, FORMATOS_FILTRO, TEMAS_FILTRO } from "./filters";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 describe("T6b facetas de circuitos en la ficha (REQ-421, REQ-422, REQ-423, REQ-424)", () => {
   it("REQ-1303: TAXONOMY_CIRCUITS_ENABLED encendida (gate C, lote REQ-1518 escrito); TAXONOMY_CIRCUIT_EXTRA_ENABLED sigue en \"false\" (sin dato)", () => {
     expect(taxonomyCircuitsEnabled({})).toBe(false);
     expect(taxonomyCircuitsEnabled({ TAXONOMY_CIRCUITS_ENABLED: "true" })).toBe(true);
-    const w = readFileSync("wrangler.jsonc", "utf8");
+    const w = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
     expect(w).toMatch(/"TAXONOMY_CIRCUITS_ENABLED":\s*"true"/);
     expect(w).toMatch(/"TAXONOMY_CIRCUIT_EXTRA_ENABLED":\s*"false"/);
   });

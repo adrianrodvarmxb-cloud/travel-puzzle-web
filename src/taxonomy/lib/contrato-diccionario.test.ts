@@ -8,6 +8,7 @@ import { buildSynonyms } from "@/search/lib/synonyms";
 import { fold } from "@/search/lib/normalize";
 import { taxonomySearchInput } from "@/search/lib/taxonomy-terms";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 // REQ-1348 (PO 7-11 15:20: «confirma que todo el diccionario se consideró… y que se considere en lo posterior»):
 // contrato fila por fila entre docs/taxonomia-diccionario.csv y el código. Si una fila no cumple, el test la nombra.
 type Ev = { tipo: string; [k: string]: unknown };
@@ -32,7 +33,7 @@ const col = (n: string) => head.indexOf(n);
 const raw = JSON.parse(readFileSync("data/search-synonyms.json", "utf8"));
 const tax = taxonomySearchInput(DEFAULT_DICTIONARY, true);
 const syn = buildSynonyms(raw, tax.terms, tax.legacy).map;
-const wrangler = readFileSync("wrangler.jsonc", "utf8");
+const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 const freetour = JSON.parse(readFileSync("src/taxonomy/data/mapping/freetour.json", "utf8")) as { categorias: { id: string; formato: string; estado: string }[] };
 
 /** null = la evidencia se cumple; si no, el motivo. */

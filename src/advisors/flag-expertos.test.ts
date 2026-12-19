@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import { sitePagesFromEnv } from "@/site/lib/pages";
 import { advisorCopy } from "./lib/copy";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 describe("REQ-3382: /asesores encendida en producción (REQ-250…252, REQ-1308)", () => {
-  const wrangler = readFileSync("wrangler.jsonc", "utf8");
+  const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
   const valor = (n: string) => wrangler.match(new RegExp(`"${n}":\\s*"([^"]*)"`))?.[1];
 
   it("REQ-3382: wrangler.jsonc enciende EXPERTOS_ENABLED y el formulario tiene su endpoint encendido (CONTACTO_ENABLED)", () => {

@@ -1,5 +1,6 @@
 // REQ-10863 — calendario con precio por día en la ficha de un viaje de proveedor de PDF (plan REQ-3454, G1–G5 = A).
 // Puro: el día de hoy entra por parámetro. Sin neto ni nombre del proveedor en lo que sale.
+import { expandirWrangler } from "@/site/lib/banderas";
 import { describe, expect, it } from "vitest";
 import { isTripCalendarEnabled, tripCalendar, type TripCalendarInput } from "./trip-calendar";
 import { calendarView } from "../../tours/lib/calendar-view";
@@ -104,7 +105,7 @@ describe("REQ-10863: cableado en la ficha del viaje y bandera en wrangler.jsonc"
   });
 
   it("REQ-10863: la bandera está encendida en wrangler.jsonc (23-11-2026, con humo en preview); regreso: \"false\"", () => {
-    const wrangler = require("node:fs").readFileSync(new URL("../../../wrangler.jsonc", import.meta.url), "utf-8");
+    const wrangler = expandirWrangler(require("node:fs").readFileSync(new URL("../../../wrangler.jsonc", import.meta.url), "utf-8"));
     expect(wrangler).toMatch(/"TRIP_CALENDAR_ENABLED": "true"/);
     expect(isTripCalendarEnabled("false")).toBe(false);
   });

@@ -3,7 +3,8 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 
-const wrangler = readFileSync("wrangler.jsonc", "utf8");
+import { expandirWrangler } from "@/site/lib/banderas";
+const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 
 describe("REQ-11129: retención en tarjeta encendida en real", () => {
   it("REQ-11129: STRIPE_HOLD_ENABLED vale \"true\" y STRIPE_ENABLED sigue en \"true\"", () => {
