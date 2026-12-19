@@ -71,5 +71,16 @@
     "title": "Pase de atracciones de la ciudad",
     "description": "Un solo pase digital con entrada a las principales atracciones de la ciudad. Lo compras con Go City.",
     "hubAction": "deeplink"
+  },
+  {
+    "id": "tiqets",
+    "adapter": "tiqets",
+    "provider": "Tiqets",
+    "product": "entradas a atracciones",
+    "category": "tickets",
+    "group": "tours",
+    "title": "Entradas a museos y atracciones",
+    "description": "Entradas oficiales a museos, monumentos y atracciones de la ciudad, con acceso móvil. Las compras con Tiqets.",
+    "hubAction": "deeplink"
   }
 ]
