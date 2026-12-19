@@ -1,0 +1,43 @@
+/**
+ * REQ-11562 · Comprobación de SOLO LECTURA de la API de PRODUCCIÓN de Travelzee (api.travelzee.com, la del portal de agentes).
+ * Hace solo GET: login → catálogo → tarifas de hasta 10 actividades. Nunca canasta, checkout ni reserva.
+ * No imprime precios, netos, credenciales ni tokens (el repo y sus registros son públicos).
+ * Uso: EUROWELCOME_USER=… EUROWELCOME_PASSWORD=… npx tsx src/scripts/eurowelcome-produccion-lectura.ts
+ */
+import { z } from "zod";
+import { createTravelzeeApi, TRAVELZEE_DEV_BASE, TRAVELZEE_PROD_BASE } from "../eurowelcome/api";
+import { elegirTarifa } from "../eurowelcome/lib/flujo";
+
+const actividadesSchema = z.object({
+  data: z.array(z.object({ url: z.string(), name: z.string(), status: z.number().optional(), external_checkout: z.string().nullable().optional() })),
+});
+
+async function probar(base: string) {
+  const api = createTravelzeeApi({ usuario: process.env.EUROWELCOME_USER ?? "", password: process.env.EUROWELCOME_PASSWORD ?? "", fetch, base });
+  const todas = actividadesSchema.parse(await api.actividades()).data;
+  const aprobadas = todas.filter((a) => (a.status ?? 2) === 2 && !a.external_checkout);
+  console.log(`${base}: login OK · ${todas.length} actividades · ${aprobadas.length} aprobadas sin checkout externo`);
+  return { api, aprobadas };
+}
+
+async function main() {
+  try {
+    await probar(TRAVELZEE_DEV_BASE);
+  } catch (e) {
+    console.log(`${TRAVELZEE_DEV_BASE}: ${(e as Error).message}`);
+  }
+  const { api, aprobadas } = await probar(TRAVELZEE_PROD_BASE);
+  const desde = new Date().toISOString().slice(0, 10);
+  let conSalidas = 0;
+  for (const act of aprobadas.slice(0, 10)) {
+    const salida = elegirTarifa(await api.tarifas(act.url), desde);
+    if (salida) conSalidas++;
+    console.log(`   ${act.url}: ${salida ? `próxima salida ${salida.date} · ${salida.bandas.length} banda(s)` : "sin salidas vigentes"}`);
+  }
+  console.log(`PRODUCCIÓN: ${conSalidas} de ${Math.min(10, aprobadas.length)} actividades con salidas vigentes. Solo lectura; no se reservó nada.`);
+}
+
+main().catch((e) => {
+  console.error("FALLÓ:", (e as Error).message);
+  process.exit(1);
+});
