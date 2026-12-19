@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGoCityAdapter, createTiqetsAdapter, goCityLink, goCitySlug, GETTRANSFER_HUB_URL, tiqetsLink, tiqetsPath, tpLink } from "./travelpayouts";
+import { createGoCityAdapter, createTiqetsAdapter, createYesimAdapter, goCityLink, goCitySlug, GETTRANSFER_HUB_URL, tiqetsLink, tiqetsPath, tpLink } from "./travelpayouts";
 import { chooseAction, probeAdapter } from "../lib/switch";
 import { buildRegistryAdapters } from ".";
 import { DEFAULT_REGISTRY, hubModel, probeRegistry } from "@/companions/lib/registry";
@@ -114,5 +114,21 @@ describe("REQ-11552: Welcome Pickups en Traslados", () => {
     const de = transportCardIn({ id: "welcomepickups", title: wp.title, description: wp.description, chargedByLabel: wp.chargedByLabel, price: null, label: "Ver opciones", href: "x", external: true }, "de");
     expect(de.title).toBe("Transfers ab Flughäfen und Häfen");
     expect(de.chargedByLabel).toBe("Sie buchen bei Welcome Pickups");
+  });
+});
+
+describe("REQ-11555: Yesim donde Airalo no vende", () => {
+  it("REQ-11555: en Cuba la eSIM sale con Yesim (p=5998, campaign_id=224); donde Airalo vende, sigue Airalo", async () => {
+    const y = createYesimAdapter();
+    const [offer] = await y.search({ ...q, type: "esim", country: "CU" });
+    const u = new URL(offer.url!);
+    expect([u.searchParams.get("p"), u.searchParams.get("campaign_id"), u.searchParams.get("u")]).toEqual(["5998", "224", "https://yesim.app/es/country/cuba/"]);
+    expect(await y.search({ ...q, type: "esim", country: "FR" })).toEqual([]);
+    const pick = async (country: string) => {
+      const probes = await probeRegistry(DEFAULT_REGISTRY, adapters(), { ...q, type: "tour", cityName: "Ciudad", country, cityCode: "" });
+      return chooseAction("esim", probes.esim ?? [], { whatsapp: "525536490320" }, { cityName: "Ciudad", dateFrom: "2026-12-20", people });
+    };
+    expect(await pick("CU")).toMatchObject({ kind: "deeplink", adapterId: "yesim" });
+    expect(await pick("FR")).toMatchObject({ kind: "deeplink", adapterId: "airalo" });
   });
 });

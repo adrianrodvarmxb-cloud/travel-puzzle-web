@@ -60,6 +60,7 @@ export function esPaisLada(iso: string | null | undefined): iso is string {
  * Quita espacios, guiones, paréntesis y el 0 de marcación nacional (salvo Italia y pocos más). México: 10 dígitos
  * (también acepta los viejos 044/045 y el 1 de celular). +1: 10 dígitos (acepta el 1 inicial).
  */
+// REQ-11680: lada del celular en E.164 (selector con bandera, PR #1309)
 export function aE164(iso: string, nacional: string): string | null {
   if (!esPaisLada(iso)) return null;
   const lada = LADAS[iso];
