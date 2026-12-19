@@ -8,6 +8,8 @@ export const RESPONSABLES = [
   { area: "proveedores", etiqueta: "Proveedores", nombre: "Amatista" },
   // PO 17-12 23:19 UTC («Sí, crear Turquesa»): afiliados, marketplaces y trenes; tarea ligera, sin código.
   { area: "alianzas", etiqueta: "Alianzas", nombre: "Turquesa" },
+  // REQ-10677: integraciones por API con proveedores (Big Bus OCTO, Extime TourCMS, Tangol…), PO 17-12 23:41 UTC.
+  { area: "integraciones", etiqueta: "Integraciones API", nombre: "Cuarzo" },
   { area: "reservas", etiqueta: "Reservas", nombre: "Ágatha" },
   { area: "cobros", etiqueta: "Cobros y reembolsos", nombre: "Zafira" },
   { area: "atencion", etiqueta: "Atención", nombre: "Mila" },
