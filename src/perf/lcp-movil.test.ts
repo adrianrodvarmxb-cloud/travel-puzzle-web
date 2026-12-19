@@ -24,8 +24,8 @@ describe('REQ-11308: menos peticiones compitiendo con la foto LCP del inicio', (
     expect(css).not.toMatch(/font-weight:\s*300/);
     const tsx = (readdirSync('src', { recursive: true }) as string[]).filter((p) => p.endsWith('.tsx'));
     for (const p of tsx) expect(f(join('src', p)), p).not.toMatch(/\bfont-(thin|light)\b|fontWeight:\s*['"]?300/);
-    // REQ-11603: el peso 200 (font-extralight) sí se carga (Urbanist), solo para el logotipo de marca «TRAVEL».
-    for (const p of tsx.filter((x) => !x.endsWith('PlatformTextLogo.tsx'))) expect(f(join('src', p)), p).not.toMatch(/\bfont-extralight\b/);
+    // REQ-11603: el peso 200 (font-extralight) sí se carga (Urbanist), solo para el logotipo de marca «TRAVEL» y, desde REQ-11604, la parte ligera del titular del hero.
+    for (const p of tsx.filter((x) => !x.endsWith('PlatformTextLogo.tsx') && !x.endsWith('HeroSearch.tsx'))) expect(f(join('src', p)), p).not.toMatch(/\bfont-extralight\b/);
   });
 });
 

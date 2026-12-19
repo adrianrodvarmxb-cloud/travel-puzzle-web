@@ -74,6 +74,14 @@ const poppins = localFont({
 });
 
 // REQ-11603: fuente de marca. Lufga (guía de Adri) es de pago; Urbanist (OFL) la sustituye hasta tener sus woff2 con licencia.
+// REQ-11604: eslogan de marca «Armamos tu viaje» en Caveat (OFL), un solo peso y sin precarga: no es el LCP.
+const caveat = localFont({
+  variable: "--font-caveat",
+  src: [{ path: "./fonts/caveat/caveat-latin-600-normal.woff2", weight: "600", style: "normal" }],
+  display: "swap",
+  preload: false,
+});
+
 const urbanist = localFont({
   variable: "--font-urbanist",
   src: [
@@ -143,7 +151,7 @@ export default async function RootLayout({
   return (
     // REQ-664: <html lang> del idioma de la URL en las rutas en alcance; en lo demás (y sin la bandera), español como hoy.
     // REQ-1560: las variables de fuente van en <html> porque --tp-font-primary y @theme se resuelven en :root.
-    <html lang={htmlLang(route)} className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} ${urbanist.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+    <html lang={htmlLang(route)} className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} ${urbanist.variable} ${caveat.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <body
         className="antialiased"
         suppressHydrationWarning
