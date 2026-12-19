@@ -112,7 +112,10 @@ export function createGmailLecturaRepo(db: Db) {
 
 // I/O · adaptador de Prisma (D1) a la interfaz Db.
 export const dbDePrisma = (prisma: { $queryRawUnsafe<T>(q: string, ...v: unknown[]): Promise<T>; $executeRawUnsafe(q: string, ...v: unknown[]): Promise<number> }): Db => ({
-  all: <T,>(sql: string, ...p: unknown[]) => prisma.$queryRawUnsafe<T[]>(sql, ...p),
+  // REQ-10670 (19-12-2026, «a2.slice is not a function»): el adaptador D1 de Prisma ve una cadena ISO y la entrega como Date;
+  // aquí todo es texto ISO, así que cada Date de la fila vuelve a cadena antes de llegar al dominio.
+  all: async <T,>(sql: string, ...p: unknown[]) => (await prisma.$queryRawUnsafe<Record<string, unknown>[]>(sql, ...p)).map((r) =>
+    Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v instanceof Date ? v.toISOString() : v]))) as T[],
   run: async (sql: string, ...p: unknown[]) => { await prisma.$executeRawUnsafe(sql, ...p); },
 });
 
