@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { leerGmail, planGmail, registrarGmail, sitioHttp, type GmailLecturaRepo, type SitioGmail } from "./gmail";
 import { createGmailLecturaRepo, type Db, type ProveedorFila, type ProveedoresRepo } from "./repository";
 import { b64url, hilo, mensaje, PROVEEDOR_CORREO } from "./lib/gmail-fixtures";
-import { rotarPlan, type GmailHiloApi } from "./lib/gmail";
+import { priorizarPlan, rotarPlan, type GmailHiloApi } from "./lib/gmail";
 
 const HOY = "2026-12-11T18:00:00.000Z";
 const T = Date.parse("2026-12-10T15:00:00.000Z");
@@ -50,7 +50,7 @@ function memoria(lista: ProveedorFila[], previos: string[] = []) {
   return { repo, lectura, mensajes, documentos, consultas, sitio };
 }
 
-function google(hilos: GmailHiloApi[], opciones: { fallaHilo?: string; fallaToken?: boolean } = {}) {
+function google(hilos: GmailHiloApi[], opciones: { fallaHilo?: string; fallaToken?: boolean; enviados?: { id: string; messageId: string; para: string }[] } = {}) {
   const llamadas: { url: string; init?: RequestInit }[] = [];
   const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
@@ -59,6 +59,10 @@ function google(hilos: GmailHiloApi[], opciones: { fallaHilo?: string; fallaToke
     if (url === "https://oauth2.googleapis.com/token") return opciones.fallaToken ? json({ error: "invalid_grant" }, 400) : json({ access_token: "token-de-prueba", expires_in: 3599 });
     if (url.endsWith("/users/me/profile")) return json({ emailAddress: "buzon@gmail.com" });
     if (url.includes("/users/me/threads?")) return json({ threads: hilos.map((h) => ({ id: h.id })) });
+    if (url.includes("/users/me/messages?")) return json({ messages: (opciones.enviados ?? []).map((e) => ({ id: e.id })) });
+    const m = /\/messages\/([^/?]+)\?format=metadata/.exec(url);
+    const e = m && opciones.enviados?.find((x) => x.id === m[1]);
+    if (e) return json({ id: e.id, payload: { headers: [{ name: "Message-Id", value: e.messageId }, { name: "To", value: e.para }] } });
     const t = /\/threads\/([^?]+)\?format=full$/.exec(url);
     if (t) return t[1] === opciones.fallaHilo ? json({ error: { code: 500 } }, 500) : json(hilos.find((h) => h.id === t[1]));
     if (url.includes("/attachments/att-1")) return json({ size: 9, data: b64url("%PDF-1.4 ") });
@@ -81,6 +85,33 @@ describe("REQ-11638 ningún proveedor se queda sin leer", () => {
       consultados.add(qs[0]);
     }
     expect([...consultados].sort()).toEqual(lista.map((_, i) => `p${i}.test`));
+  });
+
+  it("REQ-11661: un proveedor al que Mila le escribió y cuyo envío aún no está registrado se consulta primero, aunque la rotación no le toque", async () => {
+    const lista = Array.from({ length: 6 }, (_, i) => base({ id: `p${i}`, correos: [`a@p${i}.test`], dominios: [`p${i}.test`] }));
+    const { sitio } = memoria(lista, ["<ya@nuestro>"]);
+    const enviados = [
+      { id: "g1", messageId: "<nuevo@nuestro>", para: "Ventas <a@p4.test>" }, // sin registrar: p4 va primero
+      { id: "g2", messageId: "<ya@nuestro>", para: "a@p2.test" }, // ya registrado: no cambia el orden
+      { id: "g3", messageId: "<cliente@nuestro>", para: "cliente@gmail.com" }, // no es proveedor
+    ];
+    const { f, llamadas } = google(Array.from({ length: 15 }, (_, i) => hilo(`h${i}`, [])), { enviados });
+    await leerGmail({ credencial: CRED, fetch: f, sitio, hoy: HOY });
+    const lista1 = llamadas.find((l) => l.url.includes("/users/me/messages?"))!;
+    expect(decodeURIComponent(lista1.url)).toContain("in:sent newer_than:3d");
+    const qs = llamadas.filter((l) => l.url.includes("/users/me/threads?")).map((l) => /p(\d)\.test/.exec(decodeURIComponent(l.url))![0]);
+    expect(qs[0]).toBe("p4.test");
+  });
+
+  it("REQ-11661: priorizarPlan pone primero a los indicados sin perder ni repetir; si la lista de enviados falla, la corrida sigue con la rotación", async () => {
+    const plan = ["a", "b", "c", "d"].map((id) => ({ id }));
+    expect(priorizarPlan(plan, ["c", "x"]).map((p) => p.id)).toEqual(["c", "a", "b", "d"]);
+    expect(priorizarPlan(plan, [])).toEqual(plan);
+    const lista = [base({ id: "p0", correos: ["a@p0.test"], dominios: ["p0.test"] })];
+    const { sitio } = memoria(lista);
+    const { f } = google([]); // /messages? responde 404
+    const r = await leerGmail({ credencial: CRED, fetch: f, sitio, hoy: HOY });
+    expect(r).toMatchObject({ estado: "leido", consultas: 1 });
   });
 
   it("REQ-11638: rotarPlan no pierde ni repite proveedores y con lista vacía regresa vacía", () => {

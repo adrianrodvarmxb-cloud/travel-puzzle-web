@@ -7,7 +7,7 @@
 import { procesarEntrante, type DepsEntrante, type ResultadoEntrante } from "./entrante";
 import { proveedorDeCorreo, type ContactoProveedor } from "./lib/identificar";
 import {
-  TOPES, adjuntosABajar, rotarPlan, consultaProveedor, decodificarBase64Url, mensajesDeHilo, nuevos,
+  TOPES, adjuntosABajar, priorizarPlan, rotarPlan, consultaProveedor, decodificarBase64Url, mensajesDeHilo, nuevos,
   type GmailCredencial, type GmailHiloApi, type MensajeGmail,
 } from "./lib/gmail";
 import type { ProveedoresRepo } from "./repository";
@@ -94,6 +94,25 @@ async function bajarAdjunto(f: typeof fetch, token: string, gmailId: string, att
   return r.data;
 }
 
+// REQ-11661: proveedores a los que les escribimos en los últimos 3 días (cubre el fin de semana sin corridas) y cuyo
+// envío aún no está en ProveedorMensaje. Si Gmail falla, la corrida sigue solo con la rotación.
+async function conEnvioSinRegistrar(deps: DepsGmail, token: string, plan: ConsultaGmail[], errores: string[]): Promise<string[]> {
+  try {
+    const l = await getJson<{ messages?: { id: string }[] }>(deps.fetch, token, `${API}/messages?maxResults=${TOPES.enviados}&q=${encodeURIComponent("in:sent newer_than:3d")}`);
+    const enviados: { messageId: string; para: string[] }[] = [];
+    for (const { id } of l.messages ?? []) {
+      const m = await getJson<{ payload?: { headers?: { name: string; value: string }[] } }>(deps.fetch, token,
+        `${API}/messages/${encodeURIComponent(id)}?format=metadata&metadataHeaders=Message-ID&metadataHeaders=To&metadataHeaders=Cc`);
+      const h = (n: string) => m.payload?.headers?.find((x) => x.name.toLowerCase() === n)?.value ?? "";
+      const para = `${h("to")},${h("cc")}`.split(",").map((x) => (/<([^>]+)>/.exec(x)?.[1] ?? x).trim()).filter(Boolean);
+      if (h("message-id")) enviados.push({ messageId: h("message-id"), para });
+    }
+    if (!enviados.length) return [];
+    const ya = new Set(await deps.sitio.registrados(enviados.map((e) => e.messageId)));
+    return [...new Set(enviados.filter((e) => !ya.has(e.messageId)).map((e) => proveedorDeCorreo(e.para, plan)).filter((x): x is string => !!x))];
+  } catch (e) { errores.push(`enviados: ${(e as Error).message}`); return []; }
+}
+
 // REQ-11295, REQ-11299: lee los hilos de cada proveedor (con topes) y le manda al sitio cada mensaje nuevo con sus documentos.
 // Sin la credencial no hace nada (log «gmail sin credencial»). Un hilo o mensaje que falla no detiene a los demás.
 export async function leerGmail(deps: DepsGmail): Promise<ReporteGmail> {
@@ -101,7 +120,8 @@ export async function leerGmail(deps: DepsGmail): Promise<ReporteGmail> {
   const r = { estado: "leido" as const, consultas: 0, hilos: 0, nuevos: 0, registrados: 0, historicos: 0, documentos: 0, errores: [] as string[] };
   const token = await tokenDeAcceso(deps.credencial, deps.fetch);
   const buzon = await getJson<{ emailAddress?: string }>(deps.fetch, token, `${API}/profile`).then((p) => p.emailAddress, () => undefined);
-  const plan = rotarPlan(await deps.sitio.plan(deps.hoy), deps.hoy); // REQ-11638
+  const rotado = rotarPlan(await deps.sitio.plan(deps.hoy), deps.hoy); // REQ-11638
+  const plan = priorizarPlan(rotado, await conEnvioSinRegistrar(deps, token, rotado, r.errores)); // REQ-11661
 
   // 1. Hilos por proveedor, desde su última lectura (tope por proveedor y por corrida).
   const hilos: string[] = [];
