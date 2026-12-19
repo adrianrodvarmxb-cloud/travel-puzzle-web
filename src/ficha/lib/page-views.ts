@@ -32,7 +32,7 @@ import type { FichaModel } from "./model";
 import { panelPlan, type PanelFlags, type PanelPlan } from "./panel-plan";
 import { cobroStripeDe, panelView, type PanelView } from "./panel-view";
 import { endPointView, includesView, meetingView, optionCards, optionsHeading, pickupLine, practicalText, type EndPointView, type IncludesView, type MeetingView, type OptionCard } from "./practical-view";
-import { addonCards, type AddonCard } from "./addons";
+import { addonCards, flightClaim, type AddonCard } from "./addons";
 import type { FichaPrefill } from "./prefill";
 import { taxonomyChips, type TaxonomyChip } from "./taxonomy-view";
 import { titleView, type TitleView } from "./title";
@@ -92,7 +92,7 @@ export interface FichaViews {
   incluye?: { view: IncludesView; headings: { incluye: string; noIncluye: string } };
   "punto-de-encuentro"?: { view: MeetingView | null; /** REQ-10908 */ pickup?: string | null; /** REQ-10901 */ end?: EndPointView | null; text: { heading: string; directions: string; zone: string; zoneNote: string } };
   opciones?: { cards: OptionCard[]; heading: string; addons?: AddonCard[] };
-  "antes-de-ir"?: { view: BeforeYouGoView | null; text: { heading: string; bring: string; requirements: string; /** REQ-10907 */ visa?: string } };
+  "antes-de-ir"?: { view: BeforeYouGoView | null; text: { heading: string; bring: string; requirements: string; /** REQ-10907 */ visa?: string }; /** REQ-11553 */ claim?: { label: string; url: string } | null };
   condiciones?: { view: ConditionsView; text: { heading: string; cancellation: string } };
   "informacion-importante"?: { view: ImportantInfoView | null; heading: string };
   preguntas?: { view: FaqBlockView | null };
@@ -191,6 +191,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx"> & { 
     "antes-de-ir": {
       view: beforeYouGoView(f.whatToBring, f.requirements, f.visa ?? []), // REQ-10907
       text: { heading: conditionsText("antesDeIr", lang), bring: conditionsText("queLlevar", lang), requirements: conditionsText("requisitos", lang), visa: conditionsText("visa", lang) },
+      claim: flightClaim(f.addons, lang), // REQ-11553
     },
     condiciones: {
       view: conditions,

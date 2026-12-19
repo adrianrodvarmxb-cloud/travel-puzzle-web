@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addonCards, addonFromRecord, transferAddonFromOptions, visibleAddons, type FichaAddon } from "./addons";
+import { addonCards, addonFromRecord, flightClaim, transferAddonFromOptions, visibleAddons, type FichaAddon } from "./addons";
 import type { FichaOption } from "./model";
 
 const opt = (p: Partial<FichaOption> & { id: string }): FichaOption => ({ name: p.id, price: null, transferIncluded: null, startTime: null, ...p });
@@ -88,5 +88,18 @@ describe("addons (ola 12, REQ-10636): adicionales a precio final, sin neto", () 
     const [c] = addonCards([addon({ id: "ind", kind: "single-room", price: usd(516), from: true })], "es", { localCurrency: false });
     expect(c.priceLabel).toBe("Desde USD $516 por persona");
     expect(addonFromRecord({ id: "ind", kind: "single-room", name: "Individual", price: { amount: 516, currency: "USD", per: "person" }, from: true })?.from).toBe(true);
+  });
+});
+
+describe("REQ-11553: AirHelp con vuelo interno", () => {
+  it("REQ-11553: un viaje con adicional de vuelo interno lleva la liga de AirHelp por Travelpayouts (p=9139, campaign_id=120) en el idioma de la ficha; sin vuelo, nada", () => {
+    const vuelo = addon({ id: "v", kind: "internal-flight", note: "La aerolínea opera el vuelo." });
+    const es = flightClaim([addon({ id: "s", kind: "single-room" }), vuelo], "es")!;
+    const u = new URL(es.url);
+    expect([u.searchParams.get("marker"), u.searchParams.get("p"), u.searchParams.get("campaign_id"), u.searchParams.get("u")]).toEqual(["800669", "9139", "120", "https://www.airhelp.com/es/"]);
+    expect(es.label).toMatch(/^¿Se retrasó o se canceló tu vuelo\? Revisa con AirHelp/);
+    expect(new URL(flightClaim([vuelo], "pt")!.url).searchParams.get("u")).toBe("https://www.airhelp.com/pt-br/");
+    expect(flightClaim([addon({ id: "s", kind: "single-room" })], "es")).toBeNull();
+    expect(flightClaim(undefined, "es")).toBeNull();
   });
 });

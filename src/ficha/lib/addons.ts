@@ -16,6 +16,7 @@ import type { FichaAddon, FichaAddonKind, FichaLang, FichaOption, FichaPrice } f
 
 export type { FichaAddon, FichaAddonKind } from "./model";
 import { formatAmount, localPriceUrl } from "./local-price";
+import { tpLink } from "@/cart/adapters/travelpayouts";
 
 const KINDS: readonly FichaAddonKind[] = ["transfer", "single-room", "half-board", "full-board", "internal-flight", "extension", "extra-night", "optional", "date-surcharge", "other"];
 
@@ -143,6 +144,25 @@ const COPY: Record<FichaLang, AddonCopy> = {
   fr: { per: { person: "par personne", group: "par groupe", total: "au total" }, season: (f, t) => `Du ${f} au ${t}`, quote: "Sur demande", from: "À partir de", required: "Obligatoire" },
   de: { per: { person: "pro Person", group: "pro Gruppe", total: "insgesamt" }, season: (f, t) => `Vom ${f} bis ${t}`, quote: "Auf Anfrage", from: "Ab", required: "Pflicht" },
   it: { per: { person: "a persona", group: "per gruppo", total: "in totale" }, season: (f, t) => `Dal ${f} al ${t}`, quote: "Su richiesta", from: "Da", required: "Obbligatorio" },
+};
+
+/** REQ-11553: AirHelp por Travelpayouts (p=9139, campaign_id=120), en el idioma de la ficha. */
+const AIRHELP: Record<FichaLang, { path: string; label: string }> = {
+  es: { path: "es", label: "¿Se retrasó o se canceló tu vuelo? Revisa con AirHelp si te corresponde una compensación" },
+  en: { path: "en", label: "Flight delayed or cancelled? Check with AirHelp whether you are owed compensation" },
+  pt: { path: "pt-br", label: "Voo atrasado ou cancelado? Veja com a AirHelp se você tem direito a uma compensação" },
+  fr: { path: "fr", label: "Vol retardé ou annulé ? Vérifiez avec AirHelp si vous avez droit à une indemnisation" },
+  de: { path: "de", label: "Flug verspätet oder annulliert? Prüfen Sie mit AirHelp, ob Ihnen eine Entschädigung zusteht" },
+  it: { path: "it", label: "Volo in ritardo o cancellato? Verifica con AirHelp se ti spetta un risarcimento" },
+};
+// REQ-11553: solo si el viaje trae vuelo interno; la liga invita a revisar, no promete compensación.
+export function flightClaim(addons: readonly FichaAddon[] | undefined, lang: FichaLang): { label: string; url: string } | null {
+  if (!(addons ?? []).some((a) => a.kind === "internal-flight")) return null;
+  return claimFor(lang);
+}
+const claimFor = (lang: FichaLang) => {
+  const a = AIRHELP[lang] ?? AIRHELP.es;
+  return { label: a.label, url: tpLink("airhelp", `https://www.airhelp.com/${a.path}/`) };
 };
 
 /** Tarjetas del bloque 12 para los adicionales: solo los visibles; precio del proveedor y, con la moneda local, su ruta. */
