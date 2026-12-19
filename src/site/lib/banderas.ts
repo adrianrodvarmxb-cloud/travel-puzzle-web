@@ -33,3 +33,13 @@ export function conBanderas<T extends object>(env: T): T {
 export function consolidarFlags(vars: Record<string, string>): string {
   return JSON.stringify(Object.fromEntries(Object.entries(vars).filter(([k]) => NOMBRE_VALIDO.test(k) && k !== FLAGS_VAR)));
 }
+
+/** REQ-11662: texto de wrangler.jsonc con las banderas de FLAGS como líneas `"NOMBRE": "valor",` (las sueltas mandan); para lectores de texto y pruebas. */
+export function expandirWrangler(jsonc: string): string {
+  const m = jsonc.match(/"FLAGS":\s*("(?:[^"\\]|\\.)*")/);
+  if (!m) return jsonc;
+  const flags = leerFlags(JSON.parse(m[1]));
+  const sueltas = new Set([...jsonc.matchAll(/"([A-Z][A-Z0-9_]*)":\s*"/g)].map((x) => x[1]));
+  const lineas = Object.entries(flags).filter(([k]) => !sueltas.has(k)).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)},`);
+  return jsonc.replace(m[0], () => `${lineas.join("\n")}\n    ${m[0]}`);
+}

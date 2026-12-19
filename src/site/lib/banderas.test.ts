@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { conBanderas, consolidarFlags, leerFlags } from "./banderas";
 import { wranglerVars } from "./pages";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 describe("REQ-11662: FLAGS rellena banderas sin cambiar las que ya existen", () => {
   it("REQ-11662: la variable vieja manda sobre FLAGS", () => {
     const env = { FLAGS: '{"CART_ADD_ENABLED":"true","X_ON":"true"}', CART_ADD_ENABLED: "mila-preview" };
@@ -29,7 +30,7 @@ describe("REQ-11662: FLAGS rellena banderas sin cambiar las que ya existen", () 
 });
 
 describe("REQ-11663: consolidar las banderas actuales de wrangler no cambia ningún valor", () => {
-  const vars = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
+  const vars = wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8")));
   it("REQ-11663: sin las viejas, FLAGS devuelve exactamente cada bandera con su valor", () => {
     const flags = consolidarFlags(vars);
     const banderas = Object.entries(vars).filter(([k]) => /(_ENABLED|_ON|_MODO)$/.test(k));
@@ -44,5 +45,20 @@ describe("REQ-11662: el Worker aplica FLAGS en sus tres entradas", () => {
     const w = readFileSync("worker.ts", "utf8");
     expect(w.match(/conBanderas\(rawEnv\)/g)).toHaveLength(3);
     expect(w).not.toMatch(/handler\.fetch\([^)]*rawEnv/);
+  });
+});
+
+describe("REQ-11663: wrangler.jsonc real", () => {
+  const texto = readFileSync("wrangler.jsonc", "utf8");
+  it("REQ-11663: las banderas viven solo en FLAGS y wranglerVars las ve todas", () => {
+    expect(texto.match(/"[A-Z0-9_]+(_ENABLED|_ON|_MODO)":/g) ?? []).toHaveLength(0);
+    const vars = wranglerVars(texto);
+    expect(vars.CART_ADD_ENABLED).toBe("mila-preview");
+    expect(Object.keys(vars).filter((k) => /(_ENABLED|_ON|_MODO)$/.test(k)).length).toBeGreaterThan(75);
+  });
+  it("REQ-11663: el Worker queda con menos de 100 variables de texto", () => {
+    const sinComentarios = texto.replace(/^\s*\/\/.*$/gm, "");
+    const bloque = sinComentarios.slice(sinComentarios.indexOf('"vars"'), sinComentarios.indexOf('"triggers"'));
+    expect((bloque.match(/^\s*"[A-Z][A-Z0-9_]*":/gm) ?? []).length).toBeLessThan(100);
   });
 });

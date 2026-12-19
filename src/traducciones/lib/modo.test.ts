@@ -7,7 +7,8 @@ import { listaDeBandera, traduccionesModo, valorEncendido, TOKEN_TOURS, TOKEN_VI
 import { localeUrlsEnabled } from "@/i18n/lib/flags";
 import { flaggedSmokePages } from "@/site/lib/pages";
 
-const valorEnWrangler = () => readFileSync("wrangler.jsonc", "utf8").match(/"LOCALE_URLS_ENABLED":\s*"([^"]*)"/)?.[1];
+import { expandirWrangler } from "@/site/lib/banderas";
+const valorEnWrangler = () => expandirWrangler(readFileSync("wrangler.jsonc", "utf8")).match(/"LOCALE_URLS_ENABLED":\s*"([^"]*)"/)?.[1];
 
 describe("REQ-11427: interruptor del cron de traducciones sin variable nueva (valor-lista de LOCALE_URLS_ENABLED)", () => {
   it("REQ-11529 REQ-11427: lee la lista separada por comas y sin espacios", () => {

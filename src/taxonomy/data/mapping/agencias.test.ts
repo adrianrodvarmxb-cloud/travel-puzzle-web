@@ -4,6 +4,7 @@ import { AGENCY_MAPPINGS, DEFAULT_MAPPINGS } from "../index";
 import { AGENCY_PROVIDER } from "@/ingest/lib/import-archive";
 import { VOLATILE_FIELDS } from "@/ingest/lib/raw-hash";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 describe("REQ-752 mapeos Zod por agencia desde la denominación original del proveedor", () => {
   it("REQ-752 hay un mapeo válido por cada una de las 7 agencias y ninguno pisa los de hoy", () => {
     expect(Object.keys(AGENCY_MAPPINGS).sort()).toEqual(Object.values(AGENCY_PROVIDER).sort());
@@ -16,7 +17,7 @@ describe("REQ-752 mapeos Zod por agencia desde la denominación original del pro
     }
   });
   it("REQ-752 la bandera TAXONOMY_LINEAGE_ENABLED está declarada en \"false\"", () => {
-    expect(readFileSync("wrangler.jsonc", "utf8")).toMatch(/"TAXONOMY_LINEAGE_ENABLED":\s*"false"/);
+    expect(expandirWrangler(readFileSync("wrangler.jsonc", "utf8"))).toMatch(/"TAXONOMY_LINEAGE_ENABLED":\s*"false"/);
   });
 });
 

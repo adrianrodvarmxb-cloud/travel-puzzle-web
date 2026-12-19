@@ -4,6 +4,7 @@ import { createFreetourAdapter } from "@/cart/adapters/freetour";
 import { buildCarousel, type CarouselCandidate } from "@/companions/lib/carousel";
 import { taxonomyCartEnabled } from "./cart-type";
 
+import { expandirWrangler } from "@/site/lib/banderas";
 const api = { get: async () => ({}), post: async () => ({}) };
 const offers = [
   { externalId: "1", title: "Free tour", formato: "pieza-libre" },
@@ -18,7 +19,7 @@ describe("T7 carrito y carrusel por formato (REQ-428, REQ-429)", () => {
   it("REQ-428 bandera TAXONOMY_CART_ENABLED existe en wrangler (REQ-1630 la encendió el 11 nov 2026)", () => {
     expect(taxonomyCartEnabled({ TAXONOMY_CART_ENABLED: "true" })).toBe(true);
     expect(taxonomyCartEnabled({})).toBe(false);
-    expect(readFileSync("wrangler.jsonc", "utf8")).toMatch(/"TAXONOMY_CART_ENABLED":\s*"(true|false)"/);
+    expect(expandirWrangler(readFileSync("wrangler.jsonc", "utf8"))).toMatch(/"TAXONOMY_CART_ENABLED":\s*"(true|false)"/);
   });
   it("REQ-428 apagada: el adaptador de FREETOUR ofrece lo de hoy (free_tour y tour) sin filtrar", async () => {
     const a = createFreetourAdapter({ api, paymentsEnabled: false, findEvents: async () => offers });
