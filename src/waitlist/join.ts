@@ -6,6 +6,9 @@ import { canJoin } from "./lib/queue";
 import { parseSignup, seatsForGroup } from "./lib/signup";
 import type { WaitlistRepo } from "./repo";
 
+// REQ-11673: título de respaldo en el idioma del cliente.
+const TU_TOUR = { es: "Tu tour", en: "Your tour", pt: "Seu tour", fr: "Votre visite", de: "Deine Tour", it: "Il tuo tour" } as const;
+
 export interface JoinDeps {
   repo: Pick<WaitlistRepo, "insert">;
   /** Evento de FREETOUR en vivo; null si no existe. */
@@ -31,7 +34,7 @@ export async function joinWaitlist(raw: unknown, d: JoinDeps): Promise<JoinResul
   const seatsLeft = seatsForGroup(ev, s.adultos, s.menores);
   if (seatsLeft > 0) return { ok: false, status: 409, code: "has_seats" };
   if (!canJoin({ seatsLeft, date: s.fecha, now: d.now })) return { ok: false, status: 409, code: "closed" };
-  const titulo = (await d.title(s.tour).catch(() => null)) ?? (s.idioma === "en" ? "Your tour" : "Tu tour");
+  const titulo = (await d.title(s.tour).catch(() => null)) ?? TU_TOUR[s.idioma];
   const status = await d.repo.insert({
     id: d.id(), proveedor: "freetour", producto: s.producto, fecha: s.fecha, hora: s.hora ?? null, titulo, idioma: s.idioma,
     adultos: s.adultos, menores: s.menores, nombre: s.nombre, email: s.email, whatsapp: s.whatsappNorm,

@@ -2711,5 +2711,22 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11605 | Marca + look tech, ola 3: secciones del inicio sin etiqueta mono numerada, titulares seminegrita, enlaces sin flecha | NUEVO (PO 18-12, guía de marca) | src/components/home/v2/SectionHeading.tsx, src/components/home/v2/HomeReviews.tsx, src/components/home/v2/FeaturedTours.tsx, src/components/home/v2/ExpertCta.tsx, src/home/lib/copy.ts | src/home/lib/marca-ola3.test.ts | CUMPLIDO (19-12-2026: en producción con el PR #1512, squash e7b79986, publicado en el run 50454893299: humo antes de publicar, publicación y humo en producción en verde; curl a travelpuzzle.com.mx: 0 «01 — DESTINOS»; OK visual de Adri 19-12 05:24 UTC; marca-ola3.test.ts 2/2) |
 | REQ-11608 | Blog en Google: título con la búsqueda primero, corto y con año, exigido a toda publicación nueva | NUEVO | `src/seo/lib/titulo-busqueda.ts`, `src/blog/lib/diario.ts`, `src/blog/lib/seo.ts`, `src/blog/lib/i18n.ts`, `src/blog/lib/schema.ts` | `src/seo/lib/titulo-busqueda.test.ts`, `src/blog/lib/titulo-busqueda-blog.test.ts` | CUMPLIDO |
 | REQ-11608 | Blog en Google: título con la búsqueda primero, corto y con año, exigido a toda publicación nueva | NUEVO | `src/seo/lib/titulo-busqueda.ts`, `src/blog/lib/diario.ts`, `src/blog/lib/seo.ts`, `src/blog/lib/i18n.ts`, `src/blog/lib/schema.ts` | `src/seo/lib/titulo-busqueda.test.ts`, `src/blog/lib/titulo-busqueda-blog.test.ts` | CUMPLIDO (PR #1458 fusionado (9648528) con OK de Adri; verificado en producción 18-12-2026 22:05 UTC: /blog/argentina/cuando-viajar-a-argentina da «Mejor época para viajar a Argentina 2026: Iguazú y glaciar \| Travel Puzzle») |
+| REQ-11662 | Banderas consolidadas en `FLAGS` (lector único, la variable vieja manda) | NUEVO | `src/site/lib/banderas.ts`, `worker.ts` | `src/site/lib/banderas.test.ts` | CUMPLIDO en código (sin `FLAGS` en wrangler hasta el PR 2) |
+| REQ-11663 | Consolidar las banderas actuales sin cambiar valores | NUEVO | `src/site/lib/banderas.ts` | `src/site/lib/banderas.test.ts` | CÓDIGO CUMPLIDO; PENDIENTE PR 2 (OK de Adri) |
+| REQ-11673 | Lista de espera en los 6 idiomas: tabla (migración 0053), correo «Se liberó un lugar» y página del enlace | NUEVO | `migrations/0053_lista_espera_idiomas.sql`, `src/waitlist/lib/{offer-email,signup,pagina-copy}.ts`, `src/waitlist/{repo,join}.ts`, `src/components/waitlist/WaitlistForm.tsx`, `src/app/lista-de-espera/[token]/page.tsx` | `src/waitlist/migration-0053.test.ts`, `src/waitlist/lib/{offer-email,pagina-copy}.test.ts` | EN CURSO |
+
+## TRASPASO 19 dic — Lista de espera 6 idiomas
+
+- PR: #1522, rama `claude/lista-espera-idiomas-1797654313`, ABIERTO. Suite (8,235 pruebas), `tsc`, build y humo del PR en verde. REQ-11673 (cita REQ-11539), EN CURSO.
+- OK del PO: Adri eligió «Sí, con migración» en la tarjeta del 19-12-2026 a las 04:24 UTC.
+- Migración `0053_lista_espera_idiomas.sql`: **NO aplicada**. Reconstruye `WaitlistEntry` con las mismas columnas, filas e índices; solo amplía el CHECK de `idioma` a es/en/pt/fr/de/it. No hay punto de regreso todavía: `migracion-una.yml` lo anota al aplicarla.
+- Orden para terminar:
+  1. Esperar a que no haya ningún deploy de main en curso ni en fila. `migracion-una.yml` se niega a correr si lo hay; el 18 dic hizo falta pausar las fusiones para conseguir el hueco.
+  2. Disparar `migracion-una.yml` con ref `claude/lista-espera-idiomas-1797654313` y `archivo=0053_lista_espera_idiomas.sql`. Debe salir verde, con humo de producción.
+  3. Juntar main en la rama si hay conflicto. Si `docs/requisitos.md` sale con filas duplicadas, lo detecta la prueba REQ-227 y se quitan.
+  4. Fusionar #1522 con humo verde y verificar el deploy.
+  5. Pasar REQ-11673 y REQ-11539 a CUMPLIDO en requisitos y en esta matriz.
+- Falta después: la plantilla de WhatsApp `lugar_libre_tour` de Mila en pt/fr/de/it. Hoy existe solo en es/en, así que el aviso por WhatsApp sale en español o inglés. Cambiarla en Meta pide OK de Adri.
+- REQ-11542 (plantillas postcompra en 5 idiomas, zoefel-mila #283): siguen esperando la aprobación de Meta.
 | REQ-11662 | Banderas consolidadas en `FLAGS` (lector único, la variable vieja manda) | NUEVO | `src/site/lib/banderas.ts`, `worker.ts` | `src/site/lib/banderas.test.ts` | CUMPLIDO (PR 1 #1500 y PR 2) |
 | REQ-11663 | Consolidar las banderas actuales sin cambiar valores | NUEVO | `src/site/lib/banderas.ts` | `src/site/lib/banderas.test.ts` | CUMPLIDO (PR 2: wrangler 104 → 24 variables, FLAGS) |

@@ -24,4 +24,16 @@ describe("REQ-11409: correo «Se liberó un lugar»", () => {
     expect(vence(base.expiresAt, "en")).toBe("January 10 at 8:00 AM (Mexico City time)");
     expect(m.html).not.toContain("<b>Ann</b>");
   });
+  it("REQ-11673: en portugués, francés, alemán e italiano si el cliente se anotó en ese idioma", () => {
+    const pt = buildOfferEmail({ ...base, idioma: "pt" });
+    expect(pt.subject).toBe("Abriu uma vaga: Free tour por el Centro");
+    expect(pt.text).toContain("Reservar agora: https://travelpuzzle.com.mx/lista-de-espera/TOK");
+    expect(pt.text).toContain("(horário da Cidade do México)");
+    expect(buildOfferEmail({ ...base, idioma: "fr" }).subject).toBe("Une place s'est libérée : Free tour por el Centro");
+    const de = buildOfferEmail({ ...base, idioma: "de", personas: 1 });
+    expect(de.subject).toBe("Ein Platz ist frei geworden: Free tour por el Centro");
+    expect(de.text).toContain("für 1 Person");
+    expect(de.html).toContain('lang="de"');
+    expect(buildOfferEmail({ ...base, idioma: "it" }).text).toContain("Prenota ora:");
+  });
 });
