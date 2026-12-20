@@ -13,7 +13,7 @@ function kv(): KvLike & { data: Map<string, string>; ttls: number[] } {
 
 describe("REQ-11002: caché L2 en dos niveles (Cache API local + KV global)", () => {
   it("REQ-11002: las familias pesadas van a KV (gate A: solo datos pesados)", () => {
-    expect(KV_FAMILIES).toEqual(["catalog", "destinos", "home", "homeCarouselOrder", "homeCarouselPage", "catalogTotal", "homeTourCandidates", "homeStats", "homeGeo", "tours-metadata", "countries"]); // REQ-11249; REQ-11412
+    expect(KV_FAMILIES).toEqual(["catalog", "destinos", "home", "homeCarouselOrder", "homeCarouselPage", "catalogTotal", "homeTourCandidates", "homeStats", "homeGeo", "tours-metadata", "countries", "tripCardSources"]); // REQ-11249; REQ-11412; REQ-11454
   });
   it("REQ-11002: sin copia local, la de KV se devuelve y llena la local", async () => {
     const local = mem(), global = kv();
@@ -134,5 +134,14 @@ describe("REQ-10987: candado global en KV para las llaves pesadas", () => {
     expect(await createTieredL2({ local: mem(), global: broken, onError }).lease!("catalog?language=es", 60)).toBe(true);
     expect(onError).toHaveBeenCalled();
     expect(await createTieredL2({ local: mem(), global: null }).lease!("catalog?language=es", 60)).toBe(true);
+  });
+  // REQ-11454 (reporte de D1 del 20-12-2026, run 50585884965): las candidatas del inicio (77,254 filas por armado) se
+  // rearmaban 56 veces al día: sin candado, al vencer las rearma cada centro de datos.
+  it("REQ-11454: candidatas, cifras y geo del inicio llevan candado global", async () => {
+    const l2 = createTieredL2({ local: mem(), global: kv() });
+    for (const k of ["homeTourCandidates?includePaid=true&tax=true&v=1", "homeStats?v=1", "homeGeo?part=hero&v=1"]) {
+      expect(await l2.lease!(k, 60)).toBe(true);
+      expect(await l2.lease!(k, 60)).toBe(false);
+    }
   });
 });
