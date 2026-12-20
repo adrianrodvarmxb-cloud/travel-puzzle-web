@@ -1,0 +1,20 @@
+# Temporal (REQ-10670, INC del 20-12): lee el registro del Worker de 13:55-14:15 UTC del 19-12. Se quita en el commit siguiente.
+name: Diagnóstico temporal resumen diario
+on: pull_request
+permissions: { contents: read }
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          A=8f59d128de3553d7b9b929aaa9be920f
+          for Q in "resumen-diario" "[cron] proveedores"; do
+            echo "=== $Q"
+            curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$A/workers/observability/telemetry/query" \
+              -H "Authorization: Bearer $CF" -H "content-type: application/json" \
+              -d "{\"queryId\":\"diag\",\"timeframe\":{\"from\":1797775080000,\"to\":1797776160000},\"view\":\"events\",\"limit\":20,\"parameters\":{\"filters\":[{\"key\":\"\$metadata.message\",\"operation\":\"includes\",\"type\":\"string\",\"value\":\"$Q\"}]}}" \
+              > r.json
+            jq -r '.success, (.errors|tostring), (.result.events.events // [] | length), (.result.events.events // [] | .[] | [(.timestamp/1000|todate), (."$metadata".message // "" | .[0:400] | gsub("[0-9]{8,}";"<num>"))] | @tsv)' r.json
+          done
