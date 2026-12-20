@@ -7,9 +7,9 @@ import { leerEtiquetaLead } from "./lib/seguimiento";
 type Stmt = { all: (...v: unknown[]) => unknown[]; run: (...v: unknown[]) => { changes: number | bigint } };
 type Db = { exec: (s: string) => void; prepare: (s: string) => Stmt };
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { DatabaseSync: new (p: string) => Db };
-const SQL = readFileSync("migrations/0054_contacto_seguimiento.sql", "utf8");
+const SQL = readFileSync("migrations/0055_contacto_seguimiento.sql", "utf8");
 
-/** La base real de SQLite con la migración 0054 (la misma de D1), sin mocks de la lógica. */
+/** La base real de SQLite con la migración 0055 (la misma de D1), sin mocks de la lógica. */
 function base() {
   const d = new DatabaseSync(":memory:");
   d.exec(SQL);
@@ -28,7 +28,7 @@ function deps(repo: ReturnType<typeof base>["repo"], over: { enabled?: boolean; 
   return { enabled: true, repo, send: vi.fn().mockResolvedValue("id"), now: () => NOW, whatsapp: "525536490320", logoUrl: "https://x/logo.png", log: vi.fn(), ...over };
 }
 
-describe("REQ-11690: tabla ContactoSeguimiento (migración 0054)", () => {
+describe("REQ-11690: tabla ContactoSeguimiento (migración 0055)", () => {
   it("REQ-11690: guarda solo correo, idioma, tipo, tema y fecha, y rechaza códigos e idiomas inválidos", async () => {
     const { d, repo } = base();
     await repo.guardar(lead(A, "2026-12-20T10:00:00Z"));

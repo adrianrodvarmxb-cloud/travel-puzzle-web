@@ -7,7 +7,7 @@ import { createSeguimientoRepo, type DbSeguimiento } from "./seguimiento";
 type Stmt = { all: (...v: unknown[]) => unknown[]; run: (...v: unknown[]) => { changes: number | bigint } };
 type Db = { exec: (s: string) => void; prepare: (s: string) => Stmt };
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { DatabaseSync: new (p: string) => Db };
-const SQL = readFileSync("migrations/0054_contacto_seguimiento.sql", "utf8");
+const SQL = readFileSync("migrations/0055_contacto_seguimiento.sql", "utf8");
 const A = "a".repeat(32);
 const NOW = new Date("2026-12-21T17:00:00Z");
 

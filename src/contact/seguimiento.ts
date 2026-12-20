@@ -1,6 +1,6 @@
 /**
  * I/O · REQ-11690, REQ-11691, REQ-11692 (plan firmado por Adri el 20-12-2026; frente #1560). La tabla ContactoSeguimiento
- * (migración 0054), el único recordatorio de Mila a las 48 h y la marca de que la persona ya abrió el WhatsApp.
+ * (migración 0055), el único recordatorio de Mila a las 48 h y la marca de que la persona ya abrió el WhatsApp.
  * Recibe la base, el envío y el reloj por parámetro (DIP); las reglas viven en `lib/seguimiento.ts`.
  */
 import { codigoValido, corteBorrado, corteRecordatorio, tocaRecordatorio, type FilaSeguimiento } from "./lib/seguimiento";

@@ -16,7 +16,7 @@ Se publica todo junto con el plan anterior (`docs/plan-cliente-inicia-whatsapp-2
 ## 2. Qué cambia (por olas)
 1. **REQ-113 (zoefel-mila):** ruta `POST /api/avisos/correo-cliente` (Bearer `MILA_AVISOS_SECRET`). Pasa el correo por `handleIncoming` con canal «correo» (ficha por correo, sin botones, imágenes ni plantillas) y devuelve el texto de Mila y si hay que avisar al equipo. Mismas reglas de venta (no inventa precios, vende sin presionar), contesta en el idioma del cliente y lo invita a seguir por WhatsApp. Switch `CORREO_CLIENTE_ON = "false"`.
 2. **REQ-11697 (sitio):** en `/api/proveedores/correo`, si quien escribe es un cliente del formulario con fila vigente (correo idéntico, SPF/DKIM bien, que no sea automático ni rebote), se marca que ya inició (no sale el recordatorio). Su texto, sin lo citado, va a Mila, y su respuesta sale en el mismo hilo («Re: asunto», In-Reply-To y References) desde comercial@ con la firma de Mila y sin copias. Si Mila no puede resolver o el cliente pide a una persona, sale el aviso a Adri y Claudia (`avisarPO`), y solo eso. Interruptor en código `CORREO_CLIENTE_ON = false`.
-3. **Encendido (con REQ-11693):** se migra la tabla 0054 y se encienden juntos el recordatorio, el aviso de Mila y las respuestas por correo, con el OK del PO tras ver las conversaciones de prueba.
+3. **Encendido (con REQ-11693):** se migra la tabla 0055 y se encienden juntos el recordatorio, el aviso de Mila y las respuestas por correo, con el OK del PO tras ver las conversaciones de prueba.
 
 Valores por omisión que el PO puede cambiar en una línea:
 - Tope de 5 respuestas de Mila por cliente al día; pasado eso, aviso a Adri y Claudia (evita bucles con respuestas automáticas).
@@ -32,7 +32,7 @@ src/contact/correo-cliente.ts            # I/O: marcar inicio, pedir a Mila, man
 src/contact/correo-cliente.test.ts
 src/contact/correo-cliente-deps.ts       # dependencias reales (D1, Mila por el puente de avisos, Resend, aviso al PO)
 ```
-Las columnas `respuestasDia` y `respuestas` van en la misma migración 0054, que aún no se aplica (no hace falta una nueva).
+Las columnas `respuestasDia` y `respuestas` van en la misma migración 0055, que aún no se aplica (no hace falta una nueva).
 Sitio, modificados: `src/app/api/proveedores/correo/route.ts` (deriva el correo del cliente antes de proveedores), `src/contact/seguimiento.ts`, `docs/requisitos.md`, `STATUS.md`.
 zoefel-mila, nuevos: `src/correo/lib/correoCliente.js`, `src/correo/correoCliente.js`, `src/runtime/correoCliente.js`, `tests/correo/correo-cliente.test.js`. Modificados: `worker/routes.js`, `worker/index.mjs`, `src/handle-message.js` (canal «correo» y su pista), `src/social/lib/identity.js` (llave `co_`), `src/followups/followups.js` (sin seguimientos de WhatsApp para `co_`), `src/runtime/whatsappWebhook.js` (`catalogoDeps` compartido), `wrangler.toml`.
 El aviso cuando el cliente pide una persona lo da Mila con su regla de siempre (antecedente primero), igual que en WhatsApp; el sitio solo avisa si Mila falla, si la respuesta no sale o si se pasa el tope.
