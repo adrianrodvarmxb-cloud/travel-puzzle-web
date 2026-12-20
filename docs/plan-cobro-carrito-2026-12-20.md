@@ -40,7 +40,7 @@ Frente: R3-3 del traspaso del 20-12 (STATUS.md). Requisitos: REQ-107 (cobro por 
    - `avisoAntesDeCobrar(pieza)`: monto, quién opera y política de cancelación.
    - `estadoPieza` decide entre retenida, cobrada o liberada.
 2. **PR 2, Stripe** (`src/cart/cobro-deps.ts`):
-   - El primer pago usa Checkout con `setup_future_usage` solo si el cliente marcó la casilla, y queda ligado a su cuenta como cliente de Stripe.
+   - El primer pago usa Checkout con `saved_payment_method_options[payment_method_save]=enabled`: Stripe muestra su propia casilla «guardar tarjeta», sin marcar, y solo la guarda si el cliente la marca (D15). La sesión crea el cliente de Stripe (`customer_creation=always`); las siguientes usan ese cliente y Stripe rellena la tarjeta guardada, así el pago queda en un toque en la página de Stripe (que también resuelve 3DS). Ajuste del 20-12-2026 tras leer la documentación de Stripe: con esa opción no hace falta `setup_future_usage`.
    - Cada pieza después es una retención (`capture_method=manual`) con la tarjeta guardada. Reusa el cliente de Stripe de las retenciones. Va tras la bandera nueva **`CART_CHECKOUT_ON` en `"false"`**, porque `CART_PAYMENTS_ENABLED` ya está en `"true"` y no se puede usar para algo nuevo sin encenderlo de hecho.
 3. **PR 3, al retener:**
    - El webhook reserva cada pieza con su flujo actual: solicitud de viaje o compra de Tangol.
