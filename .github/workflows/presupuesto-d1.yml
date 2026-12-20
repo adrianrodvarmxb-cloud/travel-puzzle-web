@@ -26,6 +26,15 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Consultas con más filas leídas (último día)
-        run: npx wrangler d1 insights travel-puzzle --sort-by reads --sort-type sum --limit 20 --time-period 1d --json > insights.json
+        run: npx wrangler d1 insights travel-puzzle --sort-by reads --sort-type sum --limit 50 --time-period 1d --json > insights.json
+      # REQ-11454: total real por día (lo que factura Cloudflare), los últimos 7 días completos. Si falla, sigue sin él.
+      - name: Total real de filas leídas por día
+        continue-on-error: true
+        run: |
+          jq -n --arg acc "$CLOUDFLARE_ACCOUNT_ID" --arg db "31470fbd-6df6-4f4d-9f45-0f696395d27b" \
+            --arg ini "$(date -u -d '7 days ago' +%F)" --arg fin "$(date -u -d 'yesterday' +%F)" \
+            '{query: "query($acc: string!, $db: string, $ini: Date, $fin: Date) { viewer { accounts(filter: {accountTag: $acc}) { d1AnalyticsAdaptiveGroups(limit: 100, filter: {databaseId: $db, date_geq: $ini, date_leq: $fin}) { sum { rowsRead } dimensions { date } } } } }", variables: {acc: $acc, db: $db, ini: $ini, fin: $fin}}' \
+          | curl -sS -X POST https://api.cloudflare.com/client/v4/graphql -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data @- > totales.json
+          jq -c '.errors // "ok"' totales.json
       - name: Aplicar el presupuesto
-        run: npx tsx src/scripts/presupuesto-d1.ts insights.json | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"
+        run: npx tsx src/scripts/presupuesto-d1.ts insights.json totales.json | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"
