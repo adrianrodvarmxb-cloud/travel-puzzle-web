@@ -60,6 +60,14 @@ describe("REQ-11698: flujo de certificación de la Activities API de Hotelbeds",
     expect(resultadoCancelacionActividad({ booking: { reference: "1", status: "CONFIRMED" } }, "CANCELLATION")).toEqual({ kind: "error", code: "status_CONFIRMED" });
   });
 
+  it("REQ-11698: la simulación real (ambiente de prueba, run 50652588788) no viene CANCELLED: el cargo es cancelValuationAmount", () => {
+    // Campos tal como respondió Hotelbeds el 20-12-2026 (sin netos ni datos del titular).
+    const sim = { booking: { reference: "102-21691756", status: "CONFIRMED", currency: "EUR", pendingAmount: 0, cancelValuationAmount: 12.5, total: 80, totalNet: 70, activities: [] } };
+    expect(resultadoCancelacionActividad(sim, "SIMULATION")).toEqual({ kind: "simulated", reference: "102-21691756", cargo: 12.5, currency: "EUR" });
+    expect(resultadoCancelacionActividad({ booking: { ...sim.booking, status: "CANCELLED", cancelValuationAmount: 0 } }, "CANCELLATION"))
+      .toEqual({ kind: "cancelled", reference: "102-21691756", cargo: 0, currency: "EUR" });
+  });
+
   it("REQ-11698: la mezcla de edades de la certificación es válida", () => {
     expect(pedidoDisponibilidadActividades({ destino: "BCN", desde: "2027-02-10", hasta: "2027-02-10", edades: PAX.map((p) => p.age) }).paxes).toEqual(PAX);
   });
