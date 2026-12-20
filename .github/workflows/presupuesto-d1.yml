@@ -38,3 +38,13 @@ jobs:
           jq -c '.errors // "ok"' totales.json
       - name: Aplicar el presupuesto
         run: npx tsx src/scripts/presupuesto-d1.ts insights.json totales.json | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"
+      # REQ-11454: el SQL completo de cada consulta (sin parámetros: D1 no los guarda) para saber qué código la manda.
+      - name: Guardar las consultas completas
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: insights-d1
+          path: |
+            insights.json
+            totales.json
+          retention-days: 14
