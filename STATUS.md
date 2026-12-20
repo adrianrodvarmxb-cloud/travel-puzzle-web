@@ -1,7 +1,7 @@
 # STATUS — travel-puzzle-web
 
 ## Al 20-12-2026 (frente #1560: el cliente del formulario inicia el WhatsApp con Mila)
-- Plan `docs/plan-cliente-inicia-whatsapp-2026-12-20.md`, firmado por el PO el 20-12-2026 05:05 UTC. Código listo en el PR del frente: acuse de Mila desde comercial@ (cambia al fusionar, por eso espera el OK visual del PO), tabla `ContactoSeguimiento` (migración 0054, sin aplicar), recordatorio único a las 48 h y `POST /api/agente/contacto-inicio`, apagados con `RECORDATORIO_CONTACTO_ON = false`. Mila: zoefel-mila REQ-112. Al encender (REQ-11693): aplicar la migración 0054 primero.
+- Plan `docs/plan-cliente-inicia-whatsapp-2026-12-20.md`, firmado por el PO el 20-12-2026 05:05 UTC. Código listo en el PR del frente: acuse de Mila desde comercial@ (cambia al fusionar, por eso espera el OK visual del PO), tabla `ContactoSeguimiento` (migración 0054, sin aplicar), recordatorio único a las 48 h y `POST /api/agente/contacto-inicio`, apagados con `RECORDATORIO_CONTACTO_ON = false`. Mila: zoefel-mila REQ-112. Al encender (REQ-11693): aplicar la migración 0054 primero. REQ-11697 (plan `docs/plan-mila-contesta-correos-2026-12-20.md`, firmado 20-12-2026 19:04 UTC): Mila contesta sola el correo del cliente, apagado con `CORREO_CLIENTE_ON` (sitio) y `CORREO_CLIENTE_ON` (zoefel-mila). Adri eligió publicar todo junto.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
@@ -11,7 +11,7 @@
 | REQ-11692 | `POST /api/agente/contacto-inicio`: Mila marca que el cliente inició | NUEVO | `src/app/api/agente/contacto-inicio/route.ts`, `src/contact/seguimiento.ts` | `src/contact/seguimiento.test.ts` | CUMPLIDO en código (apagado) |
 | REQ-11693 | Encender recordatorio y aviso de Mila con OK visual del PO | NUEVO | `src/contact/lib/recordatorio.ts`, zoefel-mila `wrangler.toml` | (bandera) | PENDIENTE |
 | REQ-11696 | Acuse y recordatorio al cliente del formulario sin copia a Adri ni a Claudia | NUEVO (excepción a REQ-11472) | `src/contact/correo-mila.ts` | `src/contact/acuse.test.ts`, `src/contact/seguimiento.test.ts` | CUMPLIDO en código (sin fusionar) |
-| REQ-11697 | Mila atiende las respuestas por correo de esos clientes en comercial@; aviso a Adri y Claudia solo si es relevante | NUEVO | (por definir) | (por definir) | PENDIENTE |
+| REQ-11697 | Mila contesta sola el correo del cliente del formulario en el hilo desde comercial@ (tope 5 al día); aviso a Adri y Claudia solo si falla o pasa el tope | NUEVO | `src/contact/lib/correo-cliente.ts`, `src/contact/correo-cliente.ts`, `src/contact/correo-cliente-deps.ts`, `src/contact/seguimiento.ts`, `src/app/api/proveedores/correo/route.ts`, `migrations/0054_contacto_seguimiento.sql` | `src/contact/lib/correo-cliente.test.ts`, `src/contact/correo-cliente.test.ts` | CUMPLIDO en código (apagado) |
 
 ## TRASPASO 19/20 dic (3.ª ronda) — lo que no entró en la 1.ª ni en la 2.ª
 

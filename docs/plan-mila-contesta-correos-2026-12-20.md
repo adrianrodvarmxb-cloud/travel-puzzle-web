@@ -1,6 +1,6 @@
 # Plan: Mila contesta sola los correos del cliente del formulario (20-12-2026)
 
-Frente #1560 · REQ-11697 (este repo) y REQ-113 (zoefel-mila). Estado: **PROPUESTO, sin firma del PO.** No se toca código hasta la firma.
+Frente #1560 · REQ-11697 (este repo) y REQ-113 (zoefel-mila). Estado: **FIRMADO por Adri el 20-12-2026 19:04 UTC** (a «1. Firmar el plan»: «1»). Código en PR #1561 y zoefel-mila #290, apagado.
 Se publica todo junto con el plan anterior (`docs/plan-cliente-inicia-whatsapp-2026-12-20.md`): Adri, 20-12-2026 19:02 UTC, eligió «3» (esperar y publicar junto). PR #1561 y zoefel-mila #290 siguen abiertos sin fusionar.
 
 ## Petición del PO (literal)
@@ -30,10 +30,12 @@ src/contact/lib/correo-cliente.ts        # puro: ¿es un lead vigente?, quitar l
 src/contact/lib/correo-cliente.test.ts
 src/contact/correo-cliente.ts            # I/O: marcar inicio, pedir a Mila, mandar la respuesta, avisar (deps por parámetro)
 src/contact/correo-cliente.test.ts
-migrations/00NN_contacto_respuestas.sql  # columnas respuestas y ultimaRespuestaAt en ContactoSeguimiento (número con folio.ts migracion)
+src/contact/correo-cliente-deps.ts       # dependencias reales (D1, Mila por el puente de avisos, Resend, aviso al PO)
 ```
+Las columnas `respuestasDia` y `respuestas` van en la misma migración 0054, que aún no se aplica (no hace falta una nueva).
 Sitio, modificados: `src/app/api/proveedores/correo/route.ts` (deriva el correo del cliente antes de proveedores), `src/contact/seguimiento.ts`, `docs/requisitos.md`, `STATUS.md`.
-zoefel-mila, nuevos: `src/correo/lib/correoCliente.js`, `src/correo/correoCliente.js`, `src/runtime/correoCliente.js`, `tests/correo/correo-cliente.test.js`. Modificados: `worker/routes.js`, `src/handle-message.js` (canal «correo» sin piezas visuales), `wrangler.toml`.
+zoefel-mila, nuevos: `src/correo/lib/correoCliente.js`, `src/correo/correoCliente.js`, `src/runtime/correoCliente.js`, `tests/correo/correo-cliente.test.js`. Modificados: `worker/routes.js`, `worker/index.mjs`, `src/handle-message.js` (canal «correo» y su pista), `src/social/lib/identity.js` (llave `co_`), `src/followups/followups.js` (sin seguimientos de WhatsApp para `co_`), `src/runtime/whatsappWebhook.js` (`catalogoDeps` compartido), `wrangler.toml`.
+El aviso cuando el cliente pide una persona lo da Mila con su regla de siempre (antecedente primero), igual que en WhatsApp; el sitio solo avisa si Mila falla, si la respuesta no sale o si se pasa el tope.
 
 ## 4. Unit tests (`npx vitest run <archivo>`, sin watch)
 - Nuevos: los cuatro `*.test` de arriba.

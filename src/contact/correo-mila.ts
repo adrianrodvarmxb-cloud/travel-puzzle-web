@@ -8,7 +8,7 @@
 import { MILA_CORREO, MILA_REMITENTE } from "@/notifications/lib/remitente-mila";
 import { prepararCorreoMila } from "@/notifications/lib/correo-mila";
 
-export interface CorreoDeMila { to: string; from: string; replyTo: string; cc: string[]; subject: string; html: string; text: string }
+export interface CorreoDeMila { to: string; from: string; replyTo: string; cc: string[]; subject: string; html: string; text: string; headers?: Record<string, string> }
 
 /** El HTML ya trae la misma firma que el texto (lo arma `correoMila`); el filtro revisa el texto. Sin copias (REQ-11696). */
 // REQ-11689, REQ-11696

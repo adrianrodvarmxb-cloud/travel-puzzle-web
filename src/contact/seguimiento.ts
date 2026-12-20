@@ -42,6 +42,19 @@ export function createSeguimientoRepo(db: DbSeguimiento) {
     async apartarRecordatorio(id: string, now: Date): Promise<boolean> {
       return (await db.run(`UPDATE ${T} SET "recordatorioAt"=? WHERE "id"=? AND "recordatorioAt" IS NULL AND "inicioAt" IS NULL`, now.toISOString(), id)) === 1;
     },
+    /** REQ-11697: la fila vigente (30 días) de un correo, la más reciente. */
+    async leadPorCorreo(email: string, now: Date): Promise<(FilaSeguimiento & LeadGuardado & { email: string }) | null> {
+      const r = await db.all<FilaSeguimiento & LeadGuardado & { email: string }>(
+        `SELECT "id","email","idioma","tipo","tema","createdAt","inicioAt","recordatorioAt" FROM ${T} WHERE lower("email")=lower(?) AND "createdAt">=? ORDER BY "createdAt" DESC LIMIT 1`,
+        String(email ?? "").trim(), corteBorrado(now));
+      return r[0] ?? null;
+    },
+    /** REQ-11697: cuenta una respuesta de Mila de hoy; false si ya van TOPE (no se cuenta). */
+    async contarRespuesta(id: string, dia: string, tope: number): Promise<boolean> {
+      return (await db.run(
+        `UPDATE ${T} SET "respuestas"=CASE WHEN "respuestasDia"=? THEN "respuestas"+1 ELSE 1 END, "respuestasDia"=? WHERE "id"=? AND ("respuestasDia" IS NULL OR "respuestasDia"<>? OR "respuestas"<?)`,
+        dia, dia, id, dia, tope)) === 1;
+    },
     // REQ-11690
     async borrarViejos(now: Date): Promise<number> {
       return db.run(`DELETE FROM ${T} WHERE "createdAt"<?`, corteBorrado(now));

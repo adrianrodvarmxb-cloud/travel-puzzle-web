@@ -33,7 +33,7 @@ describe("REQ-11690: tabla ContactoSeguimiento (migración 0054)", () => {
     const { d, repo } = base();
     await repo.guardar(lead(A, "2026-12-20T10:00:00Z"));
     expect(d.prepare(`SELECT * FROM "ContactoSeguimiento"`).all()).toEqual([
-      { id: A, email: "aaa@example.com", idioma: "es", tipo: "contacto", tema: "viaje", createdAt: "2026-12-20T10:00:00.000Z", inicioAt: null, recordatorioAt: null },
+      { id: A, email: "aaa@example.com", idioma: "es", tipo: "contacto", tema: "viaje", createdAt: "2026-12-20T10:00:00.000Z", inicioAt: null, recordatorioAt: null, respuestasDia: null, respuestas: 0 },
     ]);
     await expect(repo.guardar({ ...lead("x".repeat(32), "2026-12-20T10:00:00Z") })).rejects.toThrow();
     await expect(repo.guardar({ ...lead(B, "2026-12-20T10:00:00Z"), idioma: "fr" as "es" })).rejects.toThrow();
