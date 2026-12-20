@@ -135,4 +135,13 @@ describe("REQ-10987: candado global en KV para las llaves pesadas", () => {
     expect(onError).toHaveBeenCalled();
     expect(await createTieredL2({ local: mem(), global: null }).lease!("catalog?language=es", 60)).toBe(true);
   });
+  // REQ-11454 (reporte de D1 del 20-12-2026, run 50585884965): las candidatas del inicio (77,254 filas por armado) se
+  // rearmaban 56 veces al día: sin candado, al vencer las rearma cada centro de datos.
+  it("REQ-11454: candidatas, cifras y geo del inicio llevan candado global", async () => {
+    const l2 = createTieredL2({ local: mem(), global: kv() });
+    for (const k of ["homeTourCandidates?includePaid=true&tax=true&v=1", "homeStats?v=1", "homeGeo?part=hero&v=1"]) {
+      expect(await l2.lease!(k, 60)).toBe(true);
+      expect(await l2.lease!(k, 60)).toBe(false);
+    }
+  });
 });
