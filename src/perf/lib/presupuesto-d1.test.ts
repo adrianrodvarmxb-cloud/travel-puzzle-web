@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
-import { evaluarPresupuestoD1, reporteD1, PRESUPUESTO_D1, type InsightD1 } from "./presupuesto-d1";
+import { evaluarPresupuestoD1, reporteD1, totalesPorDiaD1, PRESUPUESTO_D1, type InsightD1 } from "./presupuesto-d1";
 
 const q = (query: string, avgRowsRead: number, numberOfTimesRun: number): InsightD1 => ({ query, avgRowsRead, numberOfTimesRun, totalRowsRead: avgRowsRead * numberOfTimesRun });
 
@@ -66,4 +66,32 @@ describe("REQ-11109: el script arranca en el runner y respeta el semáforo", () 
     expect(mal.status).toBe(1);
     expect(mal.stdout).toContain("Resultado: ROJO");
   }, 60_000);
+});
+
+// REQ-11454 (20-12-2026): la lista de insights es una estimación de las 20 consultas más pesadas, no el total de D1.
+// El veredicto del día usa el total real de `d1AnalyticsAdaptiveGroups` (lo mismo que factura Cloudflare) y el reporte
+// muestra la tendencia de los últimos días para confirmar que el verde se sostiene.
+describe("REQ-11454: presupuesto de D1 con el total real del día", () => {
+  const gql = (dias: [string, number][]) => ({ data: { viewer: { accounts: [{ d1AnalyticsAdaptiveGroups: dias.map(([date, rowsRead]) => ({ sum: { rowsRead }, dimensions: { date } })) }] } } });
+
+  it("REQ-11454: suma por día y ordena del más viejo al más nuevo", () => {
+    expect(totalesPorDiaD1(gql([["2026-12-19", 5], ["2026-12-18", 7], ["2026-12-19", 3]]))).toEqual([{ date: "2026-12-18", rowsRead: 7 }, { date: "2026-12-19", rowsRead: 8 }]);
+  });
+  it("REQ-11454: respuesta con errores o sin datos = sin total real (se usa la lista, como antes)", () => {
+    expect(totalesPorDiaD1({ errors: [{ message: "no autorizado" }] })).toEqual([]);
+    expect(totalesPorDiaD1(null)).toEqual([]);
+  });
+  it("REQ-11454: con total real, el veredicto usa el último día completo aunque la lista sume poco", () => {
+    const r = evaluarPresupuestoD1([q("SELECT 1", 10, 10)], PRESUPUESTO_D1, [{ date: "2026-12-18", rowsRead: 1_000 }, { date: "2026-12-19", rowsRead: 4_000_000 }]);
+    expect(r.ok).toBe(false);
+    expect(r.totalReal).toBe(4_000_000);
+    const v = evaluarPresupuestoD1([q("SELECT 1", 10, 10)], PRESUPUESTO_D1, [{ date: "2026-12-19", rowsRead: 3_000_000 }]);
+    expect(v.ok).toBe(true);
+  });
+  it("REQ-11454: el reporte da el total real y la tendencia por día", () => {
+    const md = reporteD1(evaluarPresupuestoD1([q("SELECT 1", 10, 10)], PRESUPUESTO_D1, [{ date: "2026-12-18", rowsRead: 9_000_000 }, { date: "2026-12-19", rowsRead: 3_000_000 }]));
+    expect(md).toContain("total real de D1 (2026-12-19): 3,000,000");
+    expect(md).toContain("| 2026-12-18 | 9,000,000 | ROJO |");
+    expect(md).toContain("| 2026-12-19 | 3,000,000 | VERDE |");
+  });
 });
