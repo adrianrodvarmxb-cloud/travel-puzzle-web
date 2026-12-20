@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createHotelbedsApi, HOTELBEDS_TEST_BASE, HotelbedsError } from "./api";
+import { createHotelbedsApi, createHotelbedsActivitiesApi, HOTELBEDS_ACTIVITIES_TEST_BASE, HOTELBEDS_TEST_BASE, HotelbedsError } from "./api";
 
 function fakeFetch(status: number, body: unknown) {
   return vi.fn(async () => new Response(JSON.stringify(body), { status }));
@@ -26,5 +26,22 @@ describe("cliente de Hotelbeds", () => {
 
   it("REQ-10966: sin llaves no se crea", () => {
     expect(() => createHotelbedsApi({ apiKey: "", secret: "s", fetch: fakeFetch(200, {}) })).toThrow();
+  });
+});
+
+describe("REQ-11698: cliente de la Activities API de Hotelbeds", () => {
+  it("REQ-11698: va a activity-api 3.0 del ambiente de prueba, firmado, con el idioma en la ruta de la reserva", async () => {
+    const f = fakeFetch(200, {});
+    const api = createHotelbedsActivitiesApi({ apiKey: "k", secret: "s", fetch: f, now: () => 1766000000_000 });
+    await api.reservar({});
+    await api.cancelar("102-1", "SIMULATION");
+    const [u1, i1] = f.mock.calls[0] as unknown as [string, RequestInit];
+    const [u2, i2] = f.mock.calls[1] as unknown as [string, RequestInit];
+    expect([u1, i1.method]).toEqual([`${HOTELBEDS_ACTIVITIES_TEST_BASE}/bookings`, "PUT"]);
+    expect([u2, i2.method]).toEqual(["https://api.test.hotelbeds.com/activity-api/3.0/bookings/en/102-1?cancellationFlag=SIMULATION", "DELETE"]);
+    expect((i2.headers as Record<string, string>)["X-Signature"]).toMatch(/^[0-9a-f]{64}$/);
+  });
+  it("REQ-11698: sin llaves de actividades no se crea", () => {
+    expect(() => createHotelbedsActivitiesApi({ apiKey: "k", secret: "", fetch: fakeFetch(200, {}) })).toThrow();
   });
 });

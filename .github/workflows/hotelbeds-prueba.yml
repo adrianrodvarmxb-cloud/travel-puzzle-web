@@ -2,6 +2,7 @@
 # Hace: estado → disponibilidad → checkrates si aplica → reserva → cancelación simulada → cancelación (5-6 de 50 llamadas al día).
 # No toca el sitio. Las llaves las carga el PO en GitHub (Settings → Secrets and variables → Actions):
 # HOTELBEDS_API_KEY y HOTELBEDS_SECRET (las de «Hotel» del portal developer.hotelbeds.com). Nunca se imprimen.
+# REQ-11698: con api=actividades usa HOTELBEDS_ACTIVITIES_API_KEY y HOTELBEDS_ACTIVITIES_SECRET (las de «Activities»; cada API tiene las suyas).
 name: Prueba Hotelbeds (ambiente de prueba)
 on:
   # Mientras no esté en main (workflow_dispatch solo existe desde main), corre al subir cambios de la pieza a su rama.
@@ -10,12 +11,20 @@ on:
     paths: ['.github/workflows/hotelbeds-prueba.yml', 'src/hotelbeds/**', 'src/scripts/hotelbeds-prueba.ts']
   workflow_dispatch:
     inputs:
+      api:
+        description: Qué API se prueba (REQ-11698)
+        type: choice
+        options: [hoteles, actividades]
+        default: hoteles
       destino:
-        description: Código de destino de Hotelbeds (PMI = Mallorca)
+        description: Código de destino de Hotelbeds (PMI = Mallorca; en actividades, BCN = Barcelona)
         default: "PMI"
         required: true
       fecha:
         description: Entrada YYYY-MM-DD (vacío = dentro de 60 días)
+        required: false
+      codigo:
+        description: Solo actividades, código de una actividad de la certificación (vacío = las primeras con tarifa)
         required: false
 permissions:
   contents: read
@@ -30,7 +39,8 @@ jobs:
       - run: npm ci
       - name: Pruebas unitarias de la pieza
         run: npx vitest run src/hotelbeds
-      - name: Prueba en el ambiente de prueba de Hotelbeds
+      - name: Prueba en el ambiente de prueba de Hotelbeds (hoteles)
+        if: ${{ (inputs.api || 'hoteles') == 'hoteles' }}
         env:
           HOTELBEDS_API_KEY: ${{ secrets.HOTELBEDS_API_KEY }}
           HOTELBEDS_SECRET: ${{ secrets.HOTELBEDS_SECRET }}
@@ -39,3 +49,14 @@ jobs:
         run: |
           if [ -z "$HOTELBEDS_API_KEY" ] || [ -z "$HOTELBEDS_SECRET" ]; then echo "Faltan los secretos HOTELBEDS_API_KEY / HOTELBEDS_SECRET en GitHub Actions"; exit 1; fi
           npx tsx src/scripts/hotelbeds-prueba.ts "$DESTINO" $FECHA
+      - name: Prueba en el ambiente de prueba de Hotelbeds (actividades, REQ-11698)
+        if: ${{ inputs.api == 'actividades' }}
+        env:
+          HOTELBEDS_ACTIVITIES_API_KEY: ${{ secrets.HOTELBEDS_ACTIVITIES_API_KEY }}
+          HOTELBEDS_ACTIVITIES_SECRET: ${{ secrets.HOTELBEDS_ACTIVITIES_SECRET }}
+          DESTINO: ${{ inputs.destino == 'PMI' && 'BCN' || inputs.destino }}
+          FECHA: ${{ inputs.fecha }}
+          CODIGO: ${{ inputs.codigo }}
+        run: |
+          if [ -z "$HOTELBEDS_ACTIVITIES_API_KEY" ] || [ -z "$HOTELBEDS_ACTIVITIES_SECRET" ]; then echo "Faltan los secretos HOTELBEDS_ACTIVITIES_API_KEY / HOTELBEDS_ACTIVITIES_SECRET en GitHub Actions"; exit 1; fi
+          npx tsx src/scripts/hotelbeds-actividades.ts "$DESTINO" "$FECHA" "$CODIGO"
