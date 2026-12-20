@@ -7,7 +7,7 @@ import { translationDeps } from "@/trips/deps";
 import { toTrip } from "@/trips/repository";
 import { sourceStrings, type Translations } from "@/trips/lib/translation";
 import { traduccionesModo } from "./lib/modo";
-import { SQL_COLUMNA_HUELLA, SQL_CONTAR_TOURS, SQL_GUARDAR, SQL_PAGINA_TOURS, SQL_TOURS_FALTANTES, tourDeFila } from "./lib/tangol";
+import { SQL_COLUMNA_HUELLA, SQL_CONTAR_TOURS, SQL_GUARDAR, SQL_PAGINA_TOURS, SQL_TOURS_FALTANTES, SQL_TOURS_SIN_INGLES, tourDeFila } from "./lib/tangol";
 import type { CronTraduccionesDeps } from "./cron";
 
 type D1 = { prepare(sql: string): { bind(...v: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }>; run(): Promise<unknown> } } };
@@ -35,6 +35,7 @@ export async function traduccionesDeps(env: Record<string, string | undefined>, 
     tours: {
       columnaHuella: async () => Number((await todas(SQL_COLUMNA_HUELLA))[0]?.n ?? 0) > 0,
       faltantes: async (limit) => (await todas(SQL_TOURS_FALTANTES, limit)).map(tourDeFila),
+      sinIngles: async (limit) => (await todas(SQL_TOURS_SIN_INGLES, limit)).map(tourDeFila), // REQ-11694
       contar: async () => Number((await todas(SQL_CONTAR_TOURS))[0]?.n ?? 0),
       pagina: async (offset, limit) => (await todas(SQL_PAGINA_TOURS, limit, offset)).map(tourDeFila),
       async guardar(g) {
