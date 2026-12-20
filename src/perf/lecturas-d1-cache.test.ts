@@ -63,6 +63,11 @@ describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
     expect(src).toMatch(/cacheKey\("fts"[^\n]*POLICY\.busqueda/);
     expect(src).not.toMatch(/POLICY\.toursList/);
   });
+  // Reporte de D1 del 19-12-2026 (run 50587607436): `SELECT id, code FROM Country` de /tours, 188 filas × 1,734 al día.
+  it("REQ-11454: los códigos de país de las tarjetas de viajes de /tours se cachean (no se leen en cada visita)", () => {
+    const src = readFileSync("src/app/tours/page.tsx", "utf8");
+    expect(src).toMatch(/cached\(cacheKey\('countryCodes', \{ v: 1 \}\), POLICY\.countries, \(\) => getPrisma\(\)\.country\.findMany/);
+  });
   it("REQ-11412: los listados de /tours siguen en 5 min (filtros y búsqueda frescos)", () => {
     expect(POLICY.toursList.ttlSec).toBe(300);
   });
