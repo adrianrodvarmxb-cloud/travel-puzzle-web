@@ -4,7 +4,8 @@
  * cancelación simulada → cancelación, con la mezcla de edades que piden (2 adultos y niños de 1 y 17).
  * Usa ~7 de las 50 llamadas diarias del ambiente de evaluación.
  * No imprime netos, llaves ni datos de pasajeros: solo forma, estados y referencias (el repo y sus registros son públicos).
- * Uso: HOTELBEDS_ACTIVITIES_API_KEY=… HOTELBEDS_ACTIVITIES_SECRET=… npx tsx src/scripts/hotelbeds-actividades.ts [DESTINO] [YYYY-MM-DD] [CODIGO]
+ * Uso: HOTELBEDS_ACTIVITIES_API_KEY=… HOTELBEDS_ACTIVITIES_SECRET=… npx tsx src/scripts/hotelbeds-actividades.ts [DESTINO] [YYYY-MM-DD] [CODIGO] [CANCELAR]
+ * CANCELAR = referencia de una reserva de prueba que quedó abierta: solo la cancela (simulación y cancelación).
  */
 import { createHotelbedsActivitiesApi } from "../hotelbeds/api";
 import {
@@ -20,6 +21,9 @@ async function main() {
   const fecha = process.argv[3] || masDias(new Date().toISOString().slice(0, 10), 60);
   const codigo = process.argv[4] || "";
   const api = createHotelbedsActivitiesApi({ apiKey: process.env.HOTELBEDS_ACTIVITIES_API_KEY ?? "", secret: process.env.HOTELBEDS_ACTIVITIES_SECRET ?? "", fetch });
+
+  const cancelarRef = process.argv[5] || "";
+  if (cancelarRef) return cancelarReserva(api, cancelarRef);
 
   let codigos = codigo ? [codigo] : [];
   if (!codigos.length) {
@@ -47,11 +51,26 @@ async function main() {
   }
   if (reserva.kind !== "confirmed") process.exit(1);
 
-  console.log("4. Detalle de la reserva (forma):", JSON.stringify(forma(await api.detalleReserva(reserva.reference))));
-  const sim = await api.cancelar(reserva.reference, "SIMULATION");
+  // El ambiente de prueba puede tardar en ver la reserva recién hecha: un reintento; si sigue sin verla, se cancela igual.
+  try {
+    console.log("4. Detalle de la reserva (forma):", JSON.stringify(forma(await conReintento(() => api.detalleReserva(reserva.reference)))));
+  } catch (e) {
+    console.log("4. Detalle de la reserva: no disponible:", (e as Error).message);
+  }
+  await cancelarReserva(api, reserva.reference);
+}
+
+type Api = ReturnType<typeof createHotelbedsActivitiesApi>;
+
+async function conReintento<T>(f: () => Promise<T>): Promise<T> {
+  try { return await f(); } catch { await new Promise((r) => setTimeout(r, 5000)); return f(); }
+}
+
+async function cancelarReserva(api: Api, reference: string) {
+  const sim = await conReintento(() => api.cancelar(reference, "SIMULATION"));
   console.log("5. Cancelación simulada (forma):", JSON.stringify(forma(sim)));
   console.log("   resultado:", resultadoCancelacionActividad(sim, "SIMULATION").kind);
-  const can = resultadoCancelacionActividad(await api.cancelar(reserva.reference, "CANCELLATION"), "CANCELLATION");
+  const can = resultadoCancelacionActividad(await api.cancelar(reference, "CANCELLATION"), "CANCELLATION");
   console.log("6. Cancelación:", can.kind, can.kind === "error" ? can.code : can.reference);
   if (can.kind !== "cancelled") process.exit(1);
 }

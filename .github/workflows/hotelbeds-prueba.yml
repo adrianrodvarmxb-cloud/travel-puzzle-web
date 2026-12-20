@@ -26,6 +26,9 @@ on:
       codigo:
         description: Solo actividades, código de una actividad de la certificación (vacío = las primeras con tarifa)
         required: false
+      cancelar:
+        description: Solo actividades, referencia de una reserva de prueba abierta para solo cancelarla (vacío = prueba completa)
+        required: false
 permissions:
   contents: read
 jobs:
@@ -57,6 +60,7 @@ jobs:
           DESTINO: ${{ inputs.destino == 'PMI' && 'BCN' || inputs.destino }}
           FECHA: ${{ inputs.fecha }}
           CODIGO: ${{ inputs.codigo }}
+          CANCELAR: ${{ inputs.cancelar }}
         run: |
           if [ -z "$HOTELBEDS_ACTIVITIES_API_KEY" ] || [ -z "$HOTELBEDS_ACTIVITIES_SECRET" ]; then echo "Faltan los secretos HOTELBEDS_ACTIVITIES_API_KEY / HOTELBEDS_ACTIVITIES_SECRET en GitHub Actions"; exit 1; fi
-          npx tsx src/scripts/hotelbeds-actividades.ts "$DESTINO" "$FECHA" "$CODIGO"
+          npx tsx src/scripts/hotelbeds-actividades.ts "$DESTINO" "$FECHA" "$CODIGO" "$CANCELAR"
