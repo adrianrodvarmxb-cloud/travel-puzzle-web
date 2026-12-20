@@ -1,5 +1,16 @@
 # STATUS — travel-puzzle-web
 
+## Al 20-12-2026 (frente #1560: el cliente del formulario inicia el WhatsApp con Mila)
+- Plan `docs/plan-cliente-inicia-whatsapp-2026-12-20.md`, sin firma del PO. Ya existe el acuse con botón (REQ-11246); faltan remitente comercial@, guardar el lead, recordatorio único a las 48 h y el aviso de Mila. Nada de código aún.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11689 | Acuse desde comercial@ firmado por Mila, con código oculto y sin «no te volveremos a escribir» | NUEVO (reemplaza parte de REQ-11246) | `src/contact/lib/acuse.ts`, `src/contact/deps.ts` | `src/contact/acuse.test.ts` | PENDIENTE |
+| REQ-11690 | Guardar el lead con código oculto; borrar a los 30 días | NUEVO (reemplaza parte de REQ-248) | `src/contact/lib/seguimiento.ts`, `src/contact/seguimiento.ts`, migración | `src/contact/lib/seguimiento.test.ts`, `src/contact/seguimiento.test.ts` | PENDIENTE |
+| REQ-11691 | Un solo recordatorio a las 48 h si no inició, tras `RECORDATORIO_CONTACTO_ON` | NUEVO | `src/contact/lib/recordatorio.ts`, `src/app/api/cron/contacto/route.ts`, `worker.ts` | `src/contact/lib/recordatorio.test.ts`, `src/contact/seguimiento.test.ts` | PENDIENTE |
+| REQ-11692 | `POST /api/agente/contacto-inicio`: Mila marca que el cliente inició | NUEVO | `src/app/api/agente/contacto-inicio/route.ts`, `src/contact/seguimiento.ts` | `src/contact/seguimiento.test.ts` | PENDIENTE |
+| REQ-11693 | Encender recordatorio y aviso de Mila con OK visual del PO | NUEVO | `src/contact/lib/recordatorio.ts`, zoefel-mila `wrangler.toml` | (bandera) | PENDIENTE |
+
 ## TRASPASO 19/20 dic (3.ª ronda) — lo que no entró en la 1.ª ni en la 2.ª
 
 Pedido de Adri (20-12-2026 00:10 UTC, hilo «Quitar Tootbus de la ficha de Big Bus París»): «hoy hicimos dos traspasos a Duet y logró identificar varias cosas que no pasaste, como la implementación de Eurorutas, activación de Hotelbeds y otras más; usa los plugins o herramientas que sean necesarias para hacer auditoría seria de verdad y hacer un nuevo traspaso con todo lo que falta». Hilo: «Auditar y traspasar a Duet todo lo que falta». Corte: main 6d911e7.
