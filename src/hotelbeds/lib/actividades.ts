@@ -111,6 +111,8 @@ const reservaSchema = z.object({
     reference: z.string(),
     status: z.string(),
     total: num.optional(),
+    /** Lo que costaría (simulación) o costó cancelar; respuesta real del 20-12-2026. */
+    cancelValuationAmount: num.optional(),
     currency: z.string().optional(),
     activities: z.array(z.object({ vouchers: z.array(z.unknown()).nullable().optional() })).default([]),
   }),
@@ -142,6 +144,7 @@ export function resultadoCancelacionActividad(resp: unknown, flag: "SIMULATION" 
     return { kind: "error", code: e.success ? e.data.error.code : "respuesta_invalida" };
   }
   const b = p.data.booking;
-  if (b.status !== "CANCELLED") return { kind: "error", code: `status_${b.status}` };
-  return { kind: flag === "SIMULATION" ? "simulated" : "cancelled", reference: b.reference, cargo: b.total ?? null, currency: b.currency ?? null };
+  // La simulación no cancela: la reserva sigue con su estado y trae el cargo que se cobraría (run 50652588788).
+  if (flag === "CANCELLATION" && b.status !== "CANCELLED") return { kind: "error", code: `status_${b.status}` };
+  return { kind: flag === "SIMULATION" ? "simulated" : "cancelled", reference: b.reference, cargo: b.cancelValuationAmount ?? b.total ?? null, currency: b.currency ?? null };
 }
