@@ -27,7 +27,8 @@ Valores por omisión que el PO puede cambiar en una línea:
 - El recordatorio sale entre 9:00 y 20:00 de la Ciudad de México; si las 48 h caen de noche, sale a las 9:00.
 - La fila se borra a los 30 días de creada.
 - Si el recordatorio no salió en 5 días (bandera recién encendida o una falla), ya no sale.
-- Copias: como todo correo de Mila, el acuse y el recordatorio llevan copia a Adri y Claudia (REQ-11472).
+- Copias: ninguna. Adri, 20-12-2026 05:21 UTC: «estos no, solo notificación en caso de algo relevante» (REQ-11696, excepción a REQ-11472).
+- Respuestas por correo a comercial@: Adri pidió «que lo haga Mila» (REQ-11697, plan aparte por firmar).
 - Spam (REQ-247) no se guarda ni recibe nada.
 
 ## 3. Estructura de carpetas

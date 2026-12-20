@@ -10,6 +10,8 @@
 | REQ-11691 | Un solo recordatorio a las 48 h si no inició, tras `RECORDATORIO_CONTACTO_ON` | NUEVO | `src/contact/lib/recordatorio.ts`, `src/app/api/cron/contacto/route.ts`, `worker.ts` | `src/contact/lib/recordatorio.test.ts`, `src/contact/seguimiento.test.ts` | CUMPLIDO en código (apagado) |
 | REQ-11692 | `POST /api/agente/contacto-inicio`: Mila marca que el cliente inició | NUEVO | `src/app/api/agente/contacto-inicio/route.ts`, `src/contact/seguimiento.ts` | `src/contact/seguimiento.test.ts` | CUMPLIDO en código (apagado) |
 | REQ-11693 | Encender recordatorio y aviso de Mila con OK visual del PO | NUEVO | `src/contact/lib/recordatorio.ts`, zoefel-mila `wrangler.toml` | (bandera) | PENDIENTE |
+| REQ-11696 | Acuse y recordatorio al cliente del formulario sin copia a Adri ni a Claudia | NUEVO (excepción a REQ-11472) | `src/contact/correo-mila.ts` | `src/contact/acuse.test.ts`, `src/contact/seguimiento.test.ts` | CUMPLIDO en código (sin fusionar) |
+| REQ-11697 | Mila atiende las respuestas por correo de esos clientes en comercial@; aviso a Adri y Claudia solo si es relevante | NUEVO | (por definir) | (por definir) | PENDIENTE |
 
 ## TRASPASO 19/20 dic (3.ª ronda) — lo que no entró en la 1.ª ni en la 2.ª
 

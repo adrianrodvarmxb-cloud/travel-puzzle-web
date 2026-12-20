@@ -74,7 +74,7 @@ describe("acuse al viajero (REQ-11246)", () => {
 const COD = "0123456789abcdef0123456789abcdef";
 
 describe("REQ-11689: el acuse lo manda Mila desde comercial@", () => {
-  it("REQ-11689: sale de comercial@ con respuesta a comercial@ y copia a Adri y Claudia; el aviso al equipo no cambia", async () => {
+  it("REQ-11689, REQ-11696: sale de comercial@ con respuesta a comercial@ y sin copia a Adri ni a Claudia; el aviso al equipo no cambia", async () => {
     const d = deps();
     await submitContact(msg, d);
     const [equipo, viajero] = (d.send as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0]);
@@ -82,7 +82,7 @@ describe("REQ-11689: el acuse lo manda Mila desde comercial@", () => {
     expect(equipo.replyTo).toBe("ana@example.com");
     expect(viajero.from).toBe("Mila · Travel Puzzle <comercial@travelpuzzle.com.mx>");
     expect(viajero.replyTo).toBe("comercial@travelpuzzle.com.mx");
-    expect(viajero.cc).toEqual(["adrianrodvar@travelpuzzle.com.mx", "claulet@travelpuzzle.com.mx"]);
+    expect(viajero.cc).toEqual([]);
     expect(viajero.text.split("Mila Sinclair-Moorhead").length - 1).toBe(1); // el filtro de INC-039 no duplica la firma
     expect(viajero.html).toContain("Seguir por WhatsApp con Mila"); // conserva el botón
   });

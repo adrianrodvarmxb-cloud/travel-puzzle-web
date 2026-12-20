@@ -49,7 +49,7 @@ describe("REQ-11690: tabla ContactoSeguimiento (migración 0054)", () => {
 });
 
 describe("REQ-11691: el único recordatorio de Mila", () => {
-  it("REQ-11691: a las 48 h sale uno, desde comercial@ con copia a Adri y Claudia y el código oculto en el botón", async () => {
+  it("REQ-11691, REQ-11696: a las 48 h sale uno, desde comercial@ sin copias y con el código oculto en el botón", async () => {
     const { repo } = base();
     await repo.guardar(lead(A, "2026-12-20T17:00:00Z"));
     await repo.guardar(lead(B, "2026-12-20T18:00:00Z")); // 47 h
@@ -59,7 +59,7 @@ describe("REQ-11691: el único recordatorio de Mila", () => {
     expect(mail.to).toBe("aaa@example.com");
     expect(mail.from).toBe("Mila · Travel Puzzle <comercial@travelpuzzle.com.mx>");
     expect(mail.replyTo).toBe("comercial@travelpuzzle.com.mx");
-    expect(mail.cc).toEqual(["adrianrodvar@travelpuzzle.com.mx", "claulet@travelpuzzle.com.mx"]);
+    expect(mail.cc).toEqual([]);
     expect(mail.subject).toBe("Travel Puzzle / ¿Seguimos con tu viaje?");
     const wa = decodeURIComponent(/https:\/\/wa\.me\/525536490320\?text=(\S+)/.exec(mail.text)![1]);
     expect(leerEtiquetaLead(wa)).toBe(A);
