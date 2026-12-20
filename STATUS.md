@@ -67,6 +67,12 @@ Pedido de Adri (20-12-2026 00:10 UTC, hilo «Quitar Tootbus de la ficha de Big B
 - **NO CUMPLIDO desde la auditoría del 17-12, y no tenía dueño:** `CART_PAYMENTS_ENABLED` está en "true", pero `chargePart` (`src/cart/lib/split.ts:73`) solo lo llaman las pruebas. El carrito no cobra por pieza.
 - **Sigue:** conectar el pago del carrito a `split`/`chargePart` con el adaptador de cada proveedor (REQ-107: desglose y cancelación propios, `paymentUrl` renovable) y probarlo en preview con Stripe de prueba. Además, REQ-11154 (el copy no promete retención donde no la hay) y REQ-11499 (solo «Desde», con el 3 %).
 - **Encender el cobro real** es cobro: tarjeta a Adri.
+- **Guardar tarjeta y pagar por pieza (REQ-11701, D15):** Consulta Legal respondió el 20-12 (`docs/legal/consulta-guardar-tarjetas-2026-12-20.md`; dictamen completo en el Proyecto: `legal/consulta-legal/dictamenes/2026-12-20-guardar-tarjetas.md`). Adri **aprobó los textos** en tarjeta el 20-12-2026 17:20 UTC («Sí, aplícalos»). Van en este frente, con pruebas `REQ-11701`:
+  1. Nunca cobrar con la tarjeta guardada sin el clic del cliente en esa pieza (sin `off_session`); casilla `saved_payment_method_options[payment_method_save]=enabled`, sin marcar, solo en el primer pago; guardar fecha, folio y versión del texto aceptado.
+  2. Texto junto a la casilla (`custom_text.submit` y nuestra página) y pantalla antes de cada cobro: literales del dictamen, punto 3. Retención hasta 6 días (corte actual 7 d − 24 h).
+  3. «Quitar tarjeta» en Mi cuenta, en producción antes de publicar el aviso.
+  4. Aviso de privacidad integral y simplificado (`src/legal/lib/privacidad.ts`) y párrafo «Tarjeta guardada» en «Política de pago» (`src/legal/lib/terminos.ts`), literales del dictamen, puntos 2 y 5, y sus 5 traducciones (`src/legal/lib/traducciones/`, regenerar huellas). El contrato PROFECO no se toca.
+  - `CART_CHECKOUT_ON` sigue apagado hasta tener esto con humo 390/1366; encenderlo es tarjeta a Adri.
 
 ### R3-4 — Mila: activaciones y correos
 - **Apagadas en zoefel-mila:** `CARRITO_ON` (Mila lee el carrito; REQ-103, REQ-10621 y REQ-11429…11431 están CUMPLIDO en código), `LISTA_ESPERA_AVISOS_ON` (REQ-101/REQ-11165; la 2.ª ronda dio la lista de espera por cerrada, pero el aviso al cliente sigue apagado y la plantilla `lugar_libre_tour` solo existe en es/en), `CONECTOR_PROVEEDORES_ON` (REQ-044/REQ-10691…10694) y `LEAD_ADS_ON` (REQ-11634, lead sin respuesta desde el 8-12).
