@@ -1,14 +1,14 @@
 # STATUS — travel-puzzle-web
 
 ## Al 20-12-2026 (frente #1560: el cliente del formulario inicia el WhatsApp con Mila)
-- Plan `docs/plan-cliente-inicia-whatsapp-2026-12-20.md`, sin firma del PO. Ya existe el acuse con botón (REQ-11246); faltan remitente comercial@, guardar el lead, recordatorio único a las 48 h y el aviso de Mila. Nada de código aún.
+- Plan `docs/plan-cliente-inicia-whatsapp-2026-12-20.md`, firmado por el PO el 20-12-2026 05:05 UTC. Código listo en el PR del frente: acuse de Mila desde comercial@ (cambia al fusionar, por eso espera el OK visual del PO), tabla `ContactoSeguimiento` (migración 0054, sin aplicar), recordatorio único a las 48 h y `POST /api/agente/contacto-inicio`, apagados con `RECORDATORIO_CONTACTO_ON = false`. Mila: zoefel-mila REQ-112. Al encender (REQ-11693): aplicar la migración 0054 primero.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11689 | Acuse desde comercial@ firmado por Mila, con código oculto y sin «no te volveremos a escribir» | NUEVO (reemplaza parte de REQ-11246) | `src/contact/lib/acuse.ts`, `src/contact/deps.ts` | `src/contact/acuse.test.ts` | PENDIENTE |
-| REQ-11690 | Guardar el lead con código oculto; borrar a los 30 días | NUEVO (reemplaza parte de REQ-248) | `src/contact/lib/seguimiento.ts`, `src/contact/seguimiento.ts`, migración | `src/contact/lib/seguimiento.test.ts`, `src/contact/seguimiento.test.ts` | PENDIENTE |
-| REQ-11691 | Un solo recordatorio a las 48 h si no inició, tras `RECORDATORIO_CONTACTO_ON` | NUEVO | `src/contact/lib/recordatorio.ts`, `src/app/api/cron/contacto/route.ts`, `worker.ts` | `src/contact/lib/recordatorio.test.ts`, `src/contact/seguimiento.test.ts` | PENDIENTE |
-| REQ-11692 | `POST /api/agente/contacto-inicio`: Mila marca que el cliente inició | NUEVO | `src/app/api/agente/contacto-inicio/route.ts`, `src/contact/seguimiento.ts` | `src/contact/seguimiento.test.ts` | PENDIENTE |
+| REQ-11689 | Acuse desde comercial@ firmado por Mila, con código oculto y sin «no te volveremos a escribir» | NUEVO (reemplaza parte de REQ-11246) | `src/contact/lib/acuse.ts`, `src/contact/correo-mila.ts`, `src/contact/send.ts`, `src/notifications/lib/remitente-mila.ts` | `src/contact/acuse.test.ts` | CUMPLIDO en código (sin fusionar) |
+| REQ-11690 | Guardar el lead con código oculto; borrar a los 30 días | NUEVO (reemplaza parte de REQ-248) | `src/contact/lib/seguimiento.ts`, `src/contact/seguimiento.ts`, `src/contact/deps.ts`, `migrations/0054_contacto_seguimiento.sql` | `src/contact/lib/seguimiento.test.ts`, `src/contact/seguimiento.test.ts` | CUMPLIDO en código (apagado) |
+| REQ-11691 | Un solo recordatorio a las 48 h si no inició, tras `RECORDATORIO_CONTACTO_ON` | NUEVO | `src/contact/lib/recordatorio.ts`, `src/app/api/cron/contacto/route.ts`, `worker.ts` | `src/contact/lib/recordatorio.test.ts`, `src/contact/seguimiento.test.ts` | CUMPLIDO en código (apagado) |
+| REQ-11692 | `POST /api/agente/contacto-inicio`: Mila marca que el cliente inició | NUEVO | `src/app/api/agente/contacto-inicio/route.ts`, `src/contact/seguimiento.ts` | `src/contact/seguimiento.test.ts` | CUMPLIDO en código (apagado) |
 | REQ-11693 | Encender recordatorio y aviso de Mila con OK visual del PO | NUEVO | `src/contact/lib/recordatorio.ts`, zoefel-mila `wrangler.toml` | (bandera) | PENDIENTE |
 
 ## TRASPASO 19/20 dic (3.ª ronda) — lo que no entró en la 1.ª ni en la 2.ª

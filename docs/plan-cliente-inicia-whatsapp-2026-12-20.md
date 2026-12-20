@@ -1,6 +1,6 @@
 # Plan: el cliente del formulario inicia el WhatsApp con Mila (20-12-2026)
 
-Frente #1560 · REQ-11689 a REQ-11693 (este repo) y REQ-112 (zoefel-mila). Estado: **PROPUESTO, sin firma del PO.** No se toca código hasta la firma.
+Frente #1560 · REQ-11689 a REQ-11693 (este repo) y REQ-112 (zoefel-mila). Estado: **FIRMADO por Adri el 20-12-2026 05:05 UTC** (a «1. Firmo el plan»: «1»), con remitente, horario y borrado como se proponen abajo.
 
 ## Petición del PO (literal)
 - 19-12-2026 23:18 UTC: «te pedí que el acompañamiento te llevara a iniciar la conversación para lograr que la mayoría la inicien ellos».
@@ -25,7 +25,9 @@ Frente #1560 · REQ-11689 a REQ-11693 (este repo) y REQ-112 (zoefel-mila). Estad
 Valores por omisión que el PO puede cambiar en una línea:
 - Remitente «Mila · Travel Puzzle <comercial@travelpuzzle.com.mx>», respuesta a comercial@ (regla del PO del 11-12-2026: Mila contesta por correo desde comercial@). Constante en código: el Worker está en el tope de 128 variables.
 - El recordatorio sale entre 9:00 y 20:00 de la Ciudad de México; si las 48 h caen de noche, sale a las 9:00.
-- La fila se borra a los 30 días de creada, o antes si la persona escribió por WhatsApp y ya no hace falta.
+- La fila se borra a los 30 días de creada.
+- Si el recordatorio no salió en 5 días (bandera recién encendida o una falla), ya no sale.
+- Copias: como todo correo de Mila, el acuse y el recordatorio llevan copia a Adri y Claudia (REQ-11472).
 - Spam (REQ-247) no se guarda ni recibe nada.
 
 ## 3. Estructura de carpetas
@@ -41,7 +43,8 @@ src/contact/seguimiento.test.ts
 src/app/api/agente/contacto-inicio/route.ts   # solo arma deps y llama al dominio
 src/app/api/cron/contacto/route.ts            # solo arma deps y llama al dominio
 ```
-Modificados: `src/contact/lib/acuse.ts` (remitente, firma, código oculto, nota), `src/contact/send.ts` (guarda la fila tras el acuse), `src/contact/deps.ts`, `src/contact/acuse.test.ts`, `worker.ts` (llama a `/api/cron/contacto` una vez por hora), `docs/requisitos.md`, `STATUS.md`.
+Además, `src/contact/correo-mila.ts`: el acuse y el recordatorio pasan por el filtro de INC-039 (`prepararCorreoMila`: firma de Mila, copias a Adri y Claudia) y quedan vigilados por los guardianes de REQ-11284 y REQ-11470.
+Modificados: `src/contact/lib/acuse.ts` (remitente, firma, código oculto, nota), `src/notifications/lib/remitente-mila.ts` (alta en `ENVIOS_DE_MILA`), `src/contact/send.ts` (guarda la fila tras el acuse), `src/contact/deps.ts`, `src/contact/acuse.test.ts`, `worker.ts` (llama a `/api/cron/contacto` una vez por hora), `docs/requisitos.md`, `STATUS.md`.
 zoefel-mila: nuevos `src/catalogo/lib/contactoInicio.js` y `tests/catalogo/contacto-inicio.test.js`; modificados `src/catalogo/cliente.js`, `src/handle-message.js`, `wrangler.toml`.
 
 ## 4. Unit tests (`npx vitest run <archivo>`, sin watch)
