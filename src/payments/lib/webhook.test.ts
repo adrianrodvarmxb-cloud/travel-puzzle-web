@@ -75,6 +75,10 @@ describe("parsePaymentEvent: retención", () => {
       type: "held", paymentId: "pay_h1", sessionId: "cs_h1", amountCentavos: 150000, paymentIntent: "pi_h1",
     });
   });
+  it("REQ-11701: la retención con tarjeta guardada trae el cliente de Stripe (para el botón de un toque)", () => {
+    expect(parsePaymentEvent({ type: "checkout.session.completed", data: { object: hold({ customer: "cus_7" }) } })).toMatchObject({ type: "held", customer: "cus_7" });
+    expect(parsePaymentEvent({ type: "checkout.session.completed", data: { object: hold({ customer: null }) } })).not.toHaveProperty("customer");
+  });
   it("REQ-3482: la marca de retención gana sobre payment_status paid (nunca se toma por cobro)", () => {
     expect(parsePaymentEvent({ type: "checkout.session.completed", data: { object: hold({ payment_status: "paid" }) } }).type).toBe("held");
   });

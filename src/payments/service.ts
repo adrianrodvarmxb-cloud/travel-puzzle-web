@@ -47,7 +47,7 @@ export type LinkResult =
 
 // REQ-159, REQ-115, REQ-116, REQ-118
 export async function createPaymentLink(
-  input: { requestId: string; amount: number; currency: PayCurrency; kind: PaymentKind; /** REQ-3482: retiene sin cobrar. */ hold?: boolean; /** REQ-11382 */ cancelPath?: string | null },
+  input: { requestId: string; amount: number; currency: PayCurrency; kind: PaymentKind; /** REQ-3482: retiene sin cobrar. */ hold?: boolean; /** REQ-11382 */ cancelPath?: string | null; /** REQ-11701 */ guardarTarjeta?: { customer: string | null } },
   d: LinkDeps
 ): Promise<LinkResult> {
   if (!d.enabled) return { ok: false, code: "disabled" };
@@ -69,7 +69,7 @@ export async function createPaymentLink(
   let session: { id: string; url: string };
   try {
     session = await d.createSession(
-      buildCheckoutParams({ paymentId, requestId: req.id, ref: req.ref, tripTitle: req.tripTitle, kind: input.kind, centavos: charge.centavos, email: req.email, siteUrl: d.siteUrl, expiresAt, manualCapture: input.hold, cancelPath: input.cancelPath })
+      buildCheckoutParams({ paymentId, requestId: req.id, ref: req.ref, tripTitle: req.tripTitle, kind: input.kind, centavos: charge.centavos, email: req.email, siteUrl: d.siteUrl, expiresAt, manualCapture: input.hold, cancelPath: input.cancelPath, guardarTarjeta: input.guardarTarjeta })
     );
   } catch (e) {
     console.error(`[pagos] Stripe no creó la sesión de ${req.ref}:`, (e as Error).message);

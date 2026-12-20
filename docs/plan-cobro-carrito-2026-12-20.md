@@ -46,6 +46,8 @@ Frente: R3-3 del traspaso del 20-12 (STATUS.md). Requisitos: REQ-107 (cobro por 
    - El webhook reserva cada pieza con su flujo actual: solicitud de viaje o compra de Tangol.
    - Cada pieza se cobra cuando su proveedor confirma; el barrido horario libera las que vencen.
    - Avisos al cliente con los correos que ya existen.
+   - PR 3a (20-12-2026): `createPaymentLink` pasa `guardarTarjeta` a la sesión y el webhook de retención lee el cliente de Stripe (`customer`).
+   - PR 3b: guardar el cliente de Stripe en la cuenta (`User.stripeCustomerId`, migración con `folio.ts migracion`). **Regla de seguridad:** la sesión solo lleva `customer` (tarjeta rellenada) para una cuenta con sesión iniciada y correo verificado; con un correo escrito a mano nunca, porque cualquiera podría pagar con la tarjeta de otro. Sin cuenta, el pago es el normal con la casilla.
 4. **PR 4, botones del carrito**, tras `CART_CHECKOUT_ON`: «Pagar» la primera vez y «Pagar con tu tarjeta •••• 1234» después, con su aviso antes de cobrar y la opción «Quitar mi tarjeta guardada».
    - Desglose por pieza, con quién cobra y su política de cancelación.
    - Texto de retención solo si hay piezas bajo confirmación (REQ-11154). Precio «Desde» con el 3 % (REQ-11499).
