@@ -1,5 +1,113 @@
 # STATUS — travel-puzzle-web
 
+## TRASPASO 19/20 dic (3.ª ronda) — lo que no entró en la 1.ª ni en la 2.ª
+
+Pedido de Adri (20-12-2026 00:10 UTC, hilo «Quitar Tootbus de la ficha de Big Bus París»): «hoy hicimos dos traspasos a Duet y logró identificar varias cosas que no pasaste, como la implementación de Eurorutas, activación de Hotelbeds y otras más; usa los plugins o herramientas que sean necesarias para hacer auditoría seria de verdad y hacer un nuevo traspaso con todo lo que falta». Hilo: «Auditar y traspasar a Duet todo lo que falta». Corte: main 6d911e7.
+
+**Cómo se auditó (cruce mecánico, no por memoria):**
+- `docs/requisitos.md`: 320 folios abiertos (PENDIENTE, EN CURSO, BLOQUEADO, NO CUMPLIDO y SIN VERIFICAR). Las rondas 1 y 2 nombraban 84. Los otros 236 quedaron cada uno con su destino en `control/traspaso-duet/cruce-folios-2026-12-20.md` (en el Proyecto): 123 van a Duet (frentes R3 o ampliación de un frente de la 2.ª ronda; más REQ-11686, nuevo del 19-12), 91 son seguimiento con proveedores o tareas de Adri y se quedan aquí, 20 esperan una decisión de Adri y 2 están bloqueados por Travelpayouts.
+- Libro `control/peticiones-vivas.json`: 156 filas sin cerrar contra las secciones TRASPASO.
+- Banderas apagadas en `wrangler.jsonc` (FLAGS) y en `zoefel-mila/wrangler.toml`.
+- PR abiertos de los 3 repos, 54 hilos con actividad desde el 19-12 y los expedientes de Hotelbeds y Eurorutas.
+
+**Por qué faltaron:** las rondas 1 y 2 se armaron con los hilos y frentes pesados que estaban vivos. Lo que un agente ligero se quedó «aquí» (Cuarzo con Hotelbeds y BeMyGuest) y lo que se dejó «fuera de las olas» porque esperaba al proveedor (Eurorutas) no se traspasó, aunque tenía código que se podía dejar listo. Tampoco se cruzaron uno por uno los folios abiertos ni las banderas apagadas. Lección L-124.
+
+**Reglas:** las mismas de la 2.ª ronda. Un frente por sesión, un pesado a la vez, folio existente (si no hay, `folio.ts apartar`), tests primero, `npx tsc --noEmit`, suite, build, humo 390/1366, un cambio por PR, nunca push a `main`. Lo visible, el dinero, los mensajes a clientes o proveedores y las migraciones o datos de producción esperan el OK de Adri. Al terminar, cada frente deja su línea «Hecho (fecha): …».
+
+**Orden:** la PRIORIDAD 1 sigue siendo D1, de la 2.ª ronda. Después van R3-1 y R3-2, que pidió Adri; luego R3-3 a R3-12. Las ampliaciones (A-…) se suman a su frente de la 2.ª ronda cuando le toque.
+
+| # | Frente | Folios | Qué se deja listo en Duet | Qué espera a Adri o a un tercero |
+|---|---|---|---|---|
+| R3-1 | **Hotelbeds: activación** | REQ-10966 (ola 1 CUMPLIDA), REQ-11155, REQ-10717 | Ver la sección R3-1 | Daniela abre los 3 casos de certificación; dónde se muestran los hoteles (tarjeta); cobro real |
+| R3-2 | **Eurorutas: implementación** | REQ-1394 (se folia el código al tomarlo) | Ver la sección R3-2 | Adri cambia la contraseña provisional y carga el secreto; Lina (condiciones y permiso de contenido) |
+| R3-3 | Cobro del carrito «Arma tu viaje» | REQ-107, REQ-1306, REQ-11154, REQ-11499 | Conectar `chargePart` | Encender el cobro real |
+| R3-4 | Mila: activaciones y correos | REQ-10621 (CARRITO_ON), REQ-11165 (LISTA_ESPERA_AVISOS_ON), REQ-11470…11472, REQ-11483, REQ-3430, REQ-10681, REQ-11156, REQ-11234, REQ-11251, REQ-10760, REQ-1295, REQ-1298, REQ-1655, REQ-1658, REQ-1583, REQ-10691…10694 | Preview y conversaciones de prueba | Cada encendido que escribe a clientes o proveedores |
+| R3-5 | Copia exacta del catálogo | REQ-774, 775, 10534, 10576, 1342, 307 | Corrida en ensayo | Escritura en R2/D1 de producción |
+| R3-6 | FREETOUR: indexación y sync | REQ-11062, 11063 (libro H-06, «perdido»), REQ-75, 77, 80, 10911 | Todo el código | Nada nuevo (ya autorizó indexar, REQ-11197) |
+| R3-7 | Calendario con precio por día de proveedores de PDF | REQ-3454 (`PROVIDER_CALENDAR_ENABLED` = false) | Todo, apagado | Encender (visible) |
+| R3-8 | Tarifas y archivo de proveedores (amplía 16c) | REQ-1672, 10535, 10679, 10680, 10684, 10885, 10670, 1584 | Con REQ-11685 | Tope de cambio (REQ-10684) |
+| R3-9 | Textos legales del dictamen en el sitio | REQ-10793, 10805, 3345, 1367, 1368, 3343, 10984, 1590, 10718, 11469 | Código y textos | Revisión de Consulta Legal; OK visual |
+| R3-10 | Taxonomía, búsqueda y datos | REQ-431, 432, 1252, 1305, 1335, 1339, 416, 473, 10754, 11594, 11631 | Todo | REQ-1305 depende de la revisión a mano (REQ-1316/1317) |
+| R3-11 | Operación, CI y analítica | REQ-1603, 10665, 10990, 11682, 11637, 3320, 11047, 11043, 10731, 11107, 11311, 11632, 11686 | Todo | Nada |
+| R3-12 | BeMyGuest y Tangol (lo que queda de API) | REQ-11564, 1337, 10568, 10570, 10572, 11150, 10598, 10613 | Mocks y pruebas | Clave de demo de BeMyGuest (REQ-1408); respuesta de Hernán (REQ-11613) |
+| A-0b | Amplía «APIs Big Bus y Extime» | REQ-3330, 3331, 3332, 3424, 3425, 3433, 3437 | | REQ-3425 y REQ-3433 son decisiones de Adri (una tarjeta cada una) |
+| A-3 | Amplía «Reservas sin API» | REQ-11153, 11260, 11263…11267, 11290, 11303, 11317…11319, 11502, 11657, 11676 | Cerrar con evidencia lo ya publicado | |
+| A-4 | Amplía «Complementos» | REQ-11550, 11552, 11555, 11568…11570 | | |
+| A-1 | Amplía «Eurowelcome» | REQ-11562 | | |
+| A-10 | Amplía «Mejoras de ficha» | REQ-10899, 10900, 10909, 10942, 11245 | | |
+| A-13 | Amplía «SEO internacional» | REQ-11584 | | |
+
+**Se quedan aquí (no son código):** 91 folios de seguimiento con proveedores, Mila o tareas de Adri: Convenios, Cuarzo en lo que toca correo (Ventrata, Palisis, Daniela, Yoon Young, Hernán), Tablero y Estatus. El detalle está en el archivo de cruce.
+- **La Constructora cierra en docs lo que ya tiene evidencia:** REQ-11632 (cubierto por REQ-11662/11663), REQ-11483 (PR #1382 fusionado), H-131 y H-150. También fusiona el PR #1548 (solo docs, complementos y UX) cuando su suite esté en verde.
+- **Esperan una decisión de Adri** (una tarjeta cada una, cuando la sesión llegue ahí): REQ-427, 1328, 1333, 1334, 1336, 1350, 10644 (cupones contra «no manejamos descuentos»), 1648, 1652, 1673, 11493 y 1331 (trenes y /trenes 404), 11498 (AUCO de Destino Colombia), 1317, 11480, 11505, 1324, 1327, 1353 (borrar rama) y 11672 (repo privado).
+- **Bloqueados:** REQ-1649 y 1650 (Travelpayouts pide 1,000 visitas al mes durante 3 meses, REQ-11624).
+
+### R3-1 — Hotelbeds: activación
+- **Hecho:** ola 1 (REQ-10966, PR #1441). `src/hotelbeds/api.ts`, `lib/firma.ts` y `lib/flujo.ts`, con el workflow «hotelbeds-prueba». La corrida real 50329952031 en api.test.hotelbeds.com reservó y canceló 1-8370398.
+- **Lo que el expediente dice que tenemos** (`knowledge/proveedores/hotelbeds-expediente-2026-11-16.md`): claves de prueba activas de las 3 API (hoteles, actividades y traslados). Además, permiso escrito para usar su contenido con marca Travel Puzzle (16-11), y la decisión de Adri del 26-11: Hotelbeds va solo por API, sin Bedsonline+.
+- **Sigue en Duet:**
+  1. **Ola 2:** flujos de certificación de actividades y traslados, como el de hoteles: estado → disponibilidad → checkrates → reserva → cancelación, solo en el ambiente de prueba. Mismo workflow, con un parámetro de tipo y sin variables nuevas en el Worker.
+  2. **Ola 3:** plan do-plan para mostrar Hotelbeds en el sitio. Contenido y catálogo ocultos tras el candado de `src/proveedores/lib/publicacion.ts`, donde Hotelbeds aún no tiene alta. Dónde aparece (hospedaje en «Arma tu viaje», traslados en /traslados o actividades en el catálogo) es decisión de producto: una tarjeta a Adri, y antes se revisa cómo lo hacen los referentes.
+  3. **Ola 4 (REQ-11155):** reserva y cobro con el modelo por proveedor (retención de Stripe, como los demás). Si no, el producto no promete pago en línea. Encender el cobro pide el OK de Adri.
+- **Trampas:** nunca imprimir netos ni llaves. La certificación la abre Daniela (caso #62468355; el 2.º seguimiento se envió el 18-12 08:08 UTC). Hasta que la abra, nada pasa a producción. Lección L-101: Mila no dice que algo «corre» si no está construido; lo que se construya aquí se le avisa a Convenios para su siguiente respuesta.
+
+### R3-2 — Eurorutas: implementación
+- **Estado:** no hay ni una línea de código (solo aparece en `src/proveedores/lib/directorio.ts`). El expediente (`knowledge/proveedores/eurorutas-expediente-2026-11-30.md`) documenta su API V2: Swagger en xml.eurorutas.com, JSON con autenticación básica. Servicios: información estática, información y precios, disponibilidad, hoteles, vuelos, reservar, cancelar, modificar y consultar.
+- **Lo que confirmaron** (Fernanda, 1-12, msg 1a233b4a8171663e): no tienen canal seguro y mandaron una contraseña provisional por correo para el acceso registrado a claulet@, que hay que cambiar. **No hay entorno de pruebas**, así que cualquier reserva es real y genera gastos. Lo comercial lo lleva Lina, que no ha respondido al correo de Mila del 18-12.
+- **Decisión vigente de Adri (1-12):** Eurorutas se queda en la lista «dentro» hasta que su API esté en producción.
+- **Sigue en Duet** (folio de código con `folio.ts apartar` al tomarlo; cita REQ-1394):
+  1. **Ola 1:** cliente de **solo lectura** contra el Swagger: información estática, precios y disponibilidad. Contrato con Zod, más fixtures de respuestas reales guardadas en cuanto haya acceso (M4). Patrón: `src/eurowelcome/lib/catalogo.ts`.
+  2. **Ola 2:** el catálogo de circuitos entra oculto, con el contrato de ingesta (`src/ingest/lib/contract.ts`). No se ve sin alta en `publicacion.ts`: faltan la respuesta escrita, el permiso de contenido y los datos de Mila.
+  3. **Ola 3:** reservar, cancelar y modificar quedan solo en código y pruebas con mocks. **Prohibido llamar a reservar en producción** sin el OK de Adri, porque no hay sandbox.
+- **Prerrequisitos (no los hace Duet):** Adri cambia la contraseña provisional y la carga como secreto (de GitHub para el workflow de lectura; el Worker está en su tope de variables). Nunca se escribe en el chat ni en el repo. Convenios le pide a Fernanda, con el candado, la baja de la clave de feb-2024 y la fecha de la documentación V2.
+
+### R3-3 — Cobro del carrito «Arma tu viaje»
+- **NO CUMPLIDO desde la auditoría del 17-12, y no tenía dueño:** `CART_PAYMENTS_ENABLED` está en "true", pero `chargePart` (`src/cart/lib/split.ts:73`) solo lo llaman las pruebas. El carrito no cobra por pieza.
+- **Sigue:** conectar el pago del carrito a `split`/`chargePart` con el adaptador de cada proveedor (REQ-107: desglose y cancelación propios, `paymentUrl` renovable) y probarlo en preview con Stripe de prueba. Además, REQ-11154 (el copy no promete retención donde no la hay) y REQ-11499 (solo «Desde», con el 3 %).
+- **Encender el cobro real** es cobro: tarjeta a Adri.
+
+### R3-4 — Mila: activaciones y correos
+- **Apagadas en zoefel-mila:** `CARRITO_ON` (Mila lee el carrito; REQ-103, REQ-10621 y REQ-11429…11431 están CUMPLIDO en código), `LISTA_ESPERA_AVISOS_ON` (REQ-101/REQ-11165; la 2.ª ronda dio la lista de espera por cerrada, pero el aviso al cliente sigue apagado y la plantilla `lugar_libre_tour` solo existe en es/en), `CONECTOR_PROVEEDORES_ON` (REQ-044/REQ-10691…10694) y `LEAD_ADS_ON` (REQ-11634, lead sin respuesta desde el 8-12).
+- **Sigue:** por cada una, preview, las conversaciones de prueba (`npx vitest run tests/conversaciones`), `npm run build:worker` y una tarjeta a Adri para encender (son mensajes a clientes o a proveedores). Verificar y cerrar con evidencia los EN CURSO de los correos de Mila (INC-039: REQ-11470…11472, REQ-3430, REQ-10681, REQ-11156, REQ-11234 y REQ-11251).
+
+### R3-5 — Copia exacta del catálogo (archivo privado)
+- `RAW_ARCHIVE_ENABLED` ya está en "true": REQ-774 se verifica y se cierra.
+- **Sigue:** el backfill (REQ-775), con respaldo y nunca a la par de un deploy o de otra importación (REQ-307: que el workflow lo haga solo). Después, la vinculación con ProviderRecord (REQ-10534) y la subida de los 371 viajes y originales (REQ-10576).
+- **Candado:** escribir en R2 o D1 de producción pide el OK de Adri, con las cifras del ensayo (REQ-1342). REQ-1352 (subir los 33 PDF) es tarea de Adri.
+
+### R3-6 — FREETOUR: indexación y sync
+- **Libro H-06, «Indexar todo FREETOUR», en rojo y sin ronda.** REQ-11062 (página editorial propia) y REQ-11063 (hubs por ciudad) están EN CURSO. FREETOUR autorizó indexar por escrito (REQ-11197).
+- **Sigue:** terminar e indexar; el sync incremental con `updatedSince` (REQ-75); los reintentos 429 (REQ-77); la verificación por release de que FREETOUR no manda correos propios (REQ-80); y la paridad de la ficha única (REQ-10911).
+- **Antes de tocar nada:** la skill `cumplimiento-freetour`. Su llave no se rota (REQ-10953).
+
+### R3-7 — Calendario con precio por día de proveedores de PDF
+- REQ-3454: el plan está firmado (G1–G5) y `PROVIDER_CALENDAR_ENABLED` sigue en false. Aplica a Exotic, Fantástica China, Turismo Asiático y los demás proveedores de PDF.
+- **Sigue:** construirlo apagado y dejar la preview con la bandera encendida. Encender pide el OK visual de Adri.
+
+### R3-8 — Tarifas y archivo de proveedores (amplía 16c, REQ-11685)
+- Mismo frente que «Cambio de tarifa con el mismo margen». Suma REQ-1672, 10535, 10679, 10680, 10684 y 10885, y el plan de REQ-10670.
+- REQ-1584 (cargar `MARKUP_RATES`) queda REEMPLAZADO por REQ-11685, por decisión de Adri del 19-12: el secreto no se carga.
+
+### R3-9 — Textos legales del dictamen en el sitio
+- REQ-10793 (casilla expresa de datos sensibles), REQ-10805 (reglamento de Puzzle Rewards), REQ-3345 (un anexo por proveedor en /terminos), REQ-1367 (cancelación de Extime por producto), REQ-1368, REQ-10984, REQ-1590, REQ-10718 y REQ-11469 (aviso de cookies).
+- REQ-3343 sigue bloqueado: espera los casos de fuerza mayor de Fantástica China.
+- **Candados:** el texto lo revisa Consulta Legal (`/mnt/project-files/legal/consulta-legal/`) y cada cambio visible pide el OK visual de Adri.
+
+### R3-10 — Taxonomía, búsqueda y datos
+- REQ-431 (buscar «Europa» o «aventura» por continente o tipo), REQ-432 (métricas con meta), REQ-1252, REQ-1339 (alerta cuando el sync descarta un país), REQ-1335 (8 viajes de Extime sin duración), REQ-10754 (758 tours de Tangol sin pin), REQ-416, REQ-473 y REQ-11631 (5 viajes de Extime París cerrados).
+- REQ-11594 (tipos nuevos de Tangol por WhatsApp; migración 0051 aplicada) se verifica y se cierra.
+
+### R3-11 — Operación, CI y analítica
+- REQ-1603 (el humo sale en rojo con 0 jobs en los PR de blog y guías), REQ-10665 y REQ-10990 (evidencia del humo, INC-032), REQ-11682 (INC-030), REQ-11637 (tsc se desborda con .next/), REQ-3320 (purga de caché), REQ-11047, REQ-11043 y REQ-10731.
+- REQ-11686 (INC-041, PR #1554): una prueba automática de que el Worker tiene los secretos de Google.
+- REQ-11107 (embudo de PostHog sin cookies) y REQ-11311 (Search Console).
+- Dependabot #1189 (rojo) y zoefel-mila #252…255: solo versiones menores, sin saltar a vitest 5.
+
+### R3-12 — BeMyGuest y Tangol
+- **BeMyGuest:** REQ-11564 (conector, EN CURSO) y REQ-1337 (plan #150). Mocks del contrato y pruebas; sin la clave de demo (REQ-1408, la pide Convenios) no hay llamadas reales.
+- **Tangol:** REQ-10568 (leyenda de transferencia de datos), REQ-10570 y 11150 (matriz G6 en ModoTest), REQ-10572 (reporte quincenal, solo para el admin), REQ-10598 y 10613.
+- El 500 de GetBookingDetails (REQ-11613) lo sigue Cuarzo aquí.
+
 ## TRASPASO 19 dic — Regla hop-on hop-off entre proveedores
 
 - **PR:** #1524 (https://github.com/adrianrodvarmxb-cloud/travel-puzzle-web/pull/1524), rama `claude/project-thread-6ejgr6`, frente #1523. Abierto; sin más cambios de código en este hilo.
