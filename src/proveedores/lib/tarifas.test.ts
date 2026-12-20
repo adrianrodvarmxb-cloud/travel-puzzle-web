@@ -65,3 +65,93 @@ describe("REQ-1672/REQ-1581: confirmación y precio", () => {
     expect(codigoAviso(12)).toBe("T-12");
   });
 });
+
+// REQ-11695 (reemplaza REQ-11685): se mueve solo lo que el aviso nombra, cada precio con su propia proporción.
+import { leerConceptos, precioProporcional, planPrecios, aplicarPlan, correoPideConcepto, type ViajePrecios } from "./tarifas";
+
+// Números inventados para la prueba; no son netos ni márgenes de ningún proveedor.
+const viaje = (): ViajePrecios => ({
+  moneda: "USD",
+  options: [
+    { id: "o1", name: "Doble", adult: 1300, child: 700, infant: null },
+    { id: "o2", name: "Triple", adult: 1200, child: 650, infant: 100 },
+  ],
+  extras: [{ name: "Habitación individual", price: 390 }, { name: "Cena de gala", price: 80 }],
+  seasons: [{ name: "Temporada alta", from: "2027-06-01", to: "2027-08-31", supplement: 250 }, { name: "Navidad", from: "2027-12-20", to: "2027-12-31", supplement: 300 }],
+});
+
+describe("REQ-11695: leer qué precios nombra el aviso", () => {
+  it("REQ-11695: lee adulto y niño en la misma frase, cada uno con su antes y después", () => {
+    expect(leerConceptos("El adulto sube de 1,000 a 1,080 USD y el niño de 600 a 630 USD.")).toEqual({
+      conceptos: [{ concepto: "adulto", netoAntes: 1000, netoNuevo: 1080 }, { concepto: "nino", netoAntes: 600, netoNuevo: 630 }], sinConcepto: 0,
+    });
+  });
+  it("REQ-11695: lee avisos en inglés", () => {
+    expect(leerConceptos("Adult rate from USD 950 to USD 990; child from 500 to 520; infant from 50 to 60").conceptos).toEqual([
+      { concepto: "adulto", netoAntes: 950, netoNuevo: 990 }, { concepto: "nino", netoAntes: 500, netoNuevo: 520 }, { concepto: "infante", netoAntes: 50, netoNuevo: 60 },
+    ]);
+  });
+  it("REQ-11695: lee temporadas y extras con su nombre", () => {
+    expect(leerConceptos("Temporada alta: de 200 a 220 USD.\nSuplemento habitación individual de 300 a 330 USD.").conceptos).toEqual([
+      { concepto: "temporada", nombre: "alta", netoAntes: 200, netoNuevo: 220 }, { concepto: "extra", nombre: "habitación individual", netoAntes: 300, netoNuevo: 330 },
+    ]);
+  });
+  it("REQ-11695: un monto que no dice a qué precio aplica cuenta como sin concepto", () => {
+    expect(leerConceptos("A partir del 1 de abril de 2027 el Triángulo de Oro sube de 1,000 a 1,080 USD.")).toEqual({ conceptos: [], sinConcepto: 1 });
+    expect(leerConceptos("Les compartimos las tarifas de 2026 a 2027.")).toEqual({ conceptos: [], sinConcepto: 0 });
+  });
+});
+
+describe("REQ-11695: precio proporcional al neto", () => {
+  it("REQ-11695: sube y baja en la misma proporción, redondeado hacia arriba al entero", () => {
+    expect(precioProporcional(1300, 1000, 1100)).toBe(1430);
+    expect(precioProporcional(1300, 1000, 950)).toBe(1235);
+    expect(precioProporcional(1299, 1000, 1080)).toBe(1403);
+    expect(precioProporcional(100, 100, 110)).toBe(110);
+  });
+  it("REQ-11695: solo cambia lo que el aviso nombra; cada precio con su propia proporción", () => {
+    const r = planPrecios(viaje(), "o1", [{ concepto: "adulto", netoAntes: 1000, netoNuevo: 1080 }, { concepto: "nino", netoAntes: 600, netoNuevo: 630 }], "USD");
+    expect(r).toEqual({ ok: true, cambios: [{ concepto: "adulto", antes: 1300, despues: 1404 }, { concepto: "nino", antes: 700, despues: 735 }] });
+  });
+  it("REQ-11695: temporada y extra se buscan por nombre en el viaje", () => {
+    const r = planPrecios(viaje(), "o1", [{ concepto: "temporada", nombre: "alta", netoAntes: 200, netoNuevo: 220 }, { concepto: "extra", nombre: "habitación individual", netoAntes: 300, netoNuevo: 330 }], "USD");
+    expect(r).toEqual({ ok: true, cambios: [{ concepto: "temporada", nombre: "Temporada alta", antes: 250, despues: 275 }, { concepto: "extra", nombre: "Habitación individual", antes: 390, despues: 429 }] });
+  });
+  it("REQ-11695: sin neto anterior, con moneda distinta o con un precio que no existe, no cambia nada y dice por qué", () => {
+    expect(planPrecios(viaje(), "o1", [{ concepto: "adulto", netoNuevo: 1080 }], "USD")).toMatchObject({ ok: false, motivo: expect.stringMatching(/neto anterior/) });
+    expect(planPrecios(viaje(), "o1", [{ concepto: "adulto", netoAntes: 1000, netoNuevo: 1080 }], "EUR")).toMatchObject({ ok: false, motivo: expect.stringMatching(/EUR.*USD/) });
+    expect(planPrecios(viaje(), "o1", [{ concepto: "infante", netoAntes: 50, netoNuevo: 60 }], "USD")).toMatchObject({ ok: false, motivo: expect.stringMatching(/infante/) });
+    expect(planPrecios(viaje(), "o1", [{ concepto: "temporada", nombre: "baja", netoAntes: 1, netoNuevo: 2 }], "USD")).toMatchObject({ ok: false, motivo: expect.stringMatching(/temporada/) });
+    expect(planPrecios(viaje(), "o9", [{ concepto: "adulto", netoAntes: 1000, netoNuevo: 1080 }], "USD")).toMatchObject({ ok: false, motivo: expect.stringMatching(/opción/) });
+    expect(planPrecios(viaje(), "o1", [], "USD")).toMatchObject({ ok: false });
+  });
+});
+
+describe("REQ-11695: aplicar el precio guardado una sola vez", () => {
+  const cambios = [{ concepto: "adulto" as const, antes: 1300, despues: 1404 }, { concepto: "temporada" as const, nombre: "Temporada alta", antes: 250, despues: 275 }];
+  it("REQ-11695: aplica los valores guardados y deja igual lo demás", () => {
+    const r = aplicarPlan(viaje(), "o1", cambios);
+    if (!r.ok) throw new Error(r.motivo);
+    expect(r.viaje.options[0]).toMatchObject({ adult: 1404, child: 700, infant: null });
+    expect(r.viaje.options[1]).toMatchObject({ adult: 1200, child: 650 });
+    expect(r.viaje.seasons[0].supplement).toBe(275);
+    expect(r.viaje.extras).toEqual(viaje().extras);
+    expect(r.yaAplicado).toBe(false);
+  });
+  it("REQ-11695: correr dos veces no aplica dos veces", () => {
+    const una = aplicarPlan(viaje(), "o1", cambios);
+    if (!una.ok) throw new Error(una.motivo);
+    const dos = aplicarPlan(una.viaje, "o1", cambios);
+    expect(dos).toMatchObject({ ok: true, yaAplicado: true });
+    if (dos.ok) expect(dos.viaje.options[0].adult).toBe(1404);
+  });
+  it("REQ-11695: si el precio cambió por otro lado desde que se confirmó, no lo toca", () => {
+    const v = viaje(); v.options[0].adult = 1350;
+    expect(aplicarPlan(v, "o1", cambios)).toMatchObject({ ok: false, motivo: expect.stringMatching(/1,350/) });
+  });
+  it("REQ-11695: el correo pide a qué precio aplica el monto, y la fecha si falta", () => {
+    expect(correoPideConcepto("es", "Angela", false)).toMatch(/a qué precio aplica[\s\S]*adulto, niño, infante/);
+    expect(correoPideConcepto("es", undefined, true)).toMatch(/a partir de qué fecha/);
+    expect(correoPideConcepto("en", "Angela", false)).toMatch(/which price/);
+  });
+});
