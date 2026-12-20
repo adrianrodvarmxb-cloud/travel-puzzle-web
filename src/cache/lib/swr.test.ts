@@ -70,4 +70,9 @@ describe("REQ-1359: copia anterior mientras se arma la nueva", () => {
     expect(src).toMatch(/previousVersionKeys\("destinos"/);
     expect(src).toMatch(/isDestinationTree/);
   });
+  // REQ-11454 (20-12-2026, run 50587607436): el árbol (38,112 filas por armado) se rearmaba 67 veces al día con llave de 3 h:
+  // sin `swr`, al vencer cada centro de datos lo rearmaba de D1 y el candado global (LEASE_FAMILIES) nunca se consultaba.
+  it("REQ-11454: /destinos sirve la copia vencida y rearma en segundo plano con candado", () => {
+    expect(readFileSync("src/destinations/server.ts", "utf8")).toMatch(/accept: isDestinationTree, swr: true \}/);
+  });
 });
