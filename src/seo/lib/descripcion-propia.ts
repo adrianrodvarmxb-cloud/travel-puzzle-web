@@ -54,7 +54,7 @@ export function duracionLegible(d: string | null): string | null {
   const min = Number(m[2]);
   return [h ? `${h} h` : "", min ? `${min} min` : ""].filter(Boolean).join(" ") || null;
 }
-const calificacion1 = (c: number | null) => (c === null || !Number.isFinite(c) ? null : Math.round(c * 10) / 10);
+export const calificacion1 = (c: number | null) => (c === null || !Number.isFinite(c) ? null : Math.round(c * 10) / 10);
 /** Números que la IA puede decir: los de los datos, más la duración en horas con decimal (2:30 → 2.5). */
 function numerosPermitidos(f: FuenteDescripcion): Set<string> {
   const m = /^(\d{1,2}):(\d{2})$/.exec((f.duracion ?? "").trim());
@@ -62,8 +62,8 @@ function numerosPermitidos(f: FuenteDescripcion): Set<string> {
   return new Set([...horas, ...numeros([f.titulo, texto(f.resumen), texto(f.descripcion), duracionLegible(f.duracion), f.duracion, calificacion1(f.calificacion), f.numResenas, ...resenasUtiles(f.resenas).map((r) => r.content)].map((x) => String(x ?? "")).join(" "))]);
 }
 
-const texto = (html: string | null | undefined) => (html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
-const corto = (s: string, max: number) => (s.length > max ? `${s.slice(0, max).replace(/\s+\S*$/, "")}…` : s);
+export const texto = (html: string | null | undefined) => (html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+export const corto = (s: string, max: number) => (s.length > max ? `${s.slice(0, max).replace(/\s+\S*$/, "")}…` : s);
 
 // REQ-11519: las reseñas útiles (con texto), primero las mejor calificadas, recortadas.
 export function resenasUtiles(rs: readonly ResenaFuente[]): ResenaFuente[] {
@@ -80,7 +80,7 @@ export function huellaDescripcion(f: FuenteDescripcion): string {
   return fingerprint([f.titulo, f.resumen, f.descripcion, f.ciudad, f.pais, f.duracion, f.calificacion, f.numResenas, r].map((x) => String(x ?? "")).join("\u0001"));
 }
 
-const NOMBRE: Record<IdiomaDescripcion, string> = { es: "español neutro de México (tuteo, nunca voseo)", en: "English", pt: "português do Brasil", fr: "français", de: "Deutsch (Sie)", it: "italiano" };
+export const NOMBRE: Record<IdiomaDescripcion, string> = { es: "español neutro de México (tuteo, nunca voseo)", en: "English", pt: "português do Brasil", fr: "français", de: "Deutsch (Sie)", it: "italiano" };
 
 // REQ-11519: mensajes para la IA (una llamada, los 6 idiomas en JSON).
 export function promptDescripcion(f: FuenteDescripcion): { role: string; content: string }[] {
@@ -112,21 +112,21 @@ export function promptDescripcion(f: FuenteDescripcion): { role: string; content
   ];
 }
 
-const GRATIS: Record<IdiomaDescripcion, RegExp> = {
+export const GRATIS: Record<IdiomaDescripcion, RegExp> = {
   es: /gratis|gratuit/i, en: /\bfree\b|\bgratis\b/i, pt: /gr[aá]tis|gratuit/i, fr: /gratuit|\bgratis\b|\bfree\b/i, de: /kostenlos|gratis|umsonst|\bfree\b/i, it: /gratis|gratuit/i,
 };
-const VOSEO = /(?<!\p{L})(viví|descubrí|reservá|conocé|disfrutá|recorré|explorá|caminá|visitá|podés|tenés|querés|sabés|vení|mirá|probá|aprendé|elegí|aprovechá|sentí|sumate|animate|dejate)(?!\p{L})/iu;
-const PRECIO = /[$€£]|\b(MXN|USD|EUR|pesos?|d[oó]lares?|euros?)\b/i;
-const PLATAFORMAS = /freetour|tangol|civitatis|getyourguide|viator|tripadvisor|big ?bus|extime|tourcms|travel ?puzzle/i;
+export const VOSEO = /(?<!\p{L})(viví|descubrí|reservá|conocé|disfrutá|recorré|explorá|caminá|visitá|podés|tenés|querés|sabés|vení|mirá|probá|aprendé|elegí|aprovechá|sentí|sumate|animate|dejate)(?!\p{L})/iu;
+export const PRECIO = /[$€£]|\b(MXN|USD|EUR|pesos?|d[oó]lares?|euros?)\b/i;
+export const PLATAFORMAS = /freetour|tangol|civitatis|getyourguide|viator|tripadvisor|big ?bus|extime|tourcms|travel ?puzzle/i;
 
 const palabras = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z0-9ñ]+/g) ?? [];
-function nGramas(s: string, n: number): Set<string> {
+export function nGramas(s: string, n: number): Set<string> {
   const w = palabras(s);
   const out = new Set<string>();
   for (let i = 0; i + n <= w.length; i++) out.add(w.slice(i, i + n).join(" "));
   return out;
 }
-const numeros = (s: string) => (s.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", "."));
+export const numeros = (s: string) => (s.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", "."));
 
 // REQ-11519: limpia la salida de la IA (comillas, espacios) sin cambiar el texto.
 export function limpiarDescripcion(s: string): string {

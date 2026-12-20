@@ -3031,6 +3031,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11682 | Causa raíz de INC-030 con el stack del próximo 5xx de /en | NUEVO | docs/incidentes/INC-030.md | (al reproducirse) | PENDIENTE |
 | REQ-11683 | Regla «Antes de preguntarle al PO» | NUEVO | CLAUDE.md | — (DEFINICIÓN) | CUMPLIDO |
 | REQ-11686 | «Entrar con Google» en producción con las claves del Worker (INC-041) | NUEVO (cambio de alcance de REQ-11677) | docs/incidentes/INC-041.md (configuración en Google Cloud y Cloudflare, sin código) | — (falta prueba automática) | EN CURSO |
+| REQ-11702 | Descripción larga propia con reseñas, ola 1 (FREETOUR) | NUEVO (ola 1 de REQ-11688, PO 20-12-2026) | `src/seo/lib/descripcion-larga.ts`, `src/seo/descripcion-larga-cron.ts`, `src/seo/descripcion-larga-deps.ts`, `src/seo/descripcion-larga-ficha.ts`, `src/proveedores/lib/fuentes-resenas.ts`, `src/app/api/cron/descripciones-largas/route.ts`, `worker.ts`, `src/ficha/page.ts`, `src/app/destinos/[pais]/[ciudad]/[slug]/page.tsx` | `src/seo/lib/descripcion-larga.test.ts`, `src/seo/descripcion-larga-cron.test.ts`, `src/proveedores/lib/fuentes-resenas.test.ts`, `src/ficha/page.test.ts` | EN CURSO (bandera apagada; falta migración y medir costo con 50 tours) |
 
 ## Lista de espera 6 idiomas — CERRADO 19 dic
 
