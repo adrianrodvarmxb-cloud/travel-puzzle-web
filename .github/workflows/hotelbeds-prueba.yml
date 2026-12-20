@@ -2,6 +2,7 @@
 # Hace: estado → disponibilidad → checkrates si aplica → reserva → cancelación simulada → cancelación (5-6 de 50 llamadas al día).
 # No toca el sitio. Las llaves las carga el PO en GitHub (Settings → Secrets and variables → Actions):
 # HOTELBEDS_API_KEY y HOTELBEDS_SECRET (las de «Hotel» del portal developer.hotelbeds.com). Nunca se imprimen.
+# REQ-11699: con api=traslados usa HOTELBEDS_TRANSFERS_API_KEY y HOTELBEDS_TRANSFERS_SECRET (las de «Transfers»).
 # REQ-11698: con api=actividades usa HOTELBEDS_ACTIVITIES_API_KEY y HOTELBEDS_ACTIVITIES_SECRET (las de «Activities»; cada API tiene las suyas).
 name: Prueba Hotelbeds (ambiente de prueba)
 on:
@@ -14,7 +15,7 @@ on:
       api:
         description: Qué API se prueba (REQ-11698)
         type: choice
-        options: [hoteles, actividades]
+        options: [hoteles, actividades, traslados]
         default: hoteles
       destino:
         description: Código de destino de Hotelbeds (PMI = Mallorca; en actividades, BCN = Barcelona)
@@ -22,6 +23,12 @@ on:
         required: true
       fecha:
         description: Entrada YYYY-MM-DD (vacío = dentro de 60 días)
+        required: false
+      desde:
+        description: Solo traslados, origen TIPO:CÓDIGO (vacío = ATLAS:5643, prueba 1 de la certificación)
+        required: false
+      hasta:
+        description: Solo traslados, destino TIPO:CÓDIGO (vacío = IATA:CIA)
         required: false
       codigo:
         description: Solo actividades, código de una actividad de la certificación (vacío = las primeras con tarifa)
@@ -60,3 +67,14 @@ jobs:
         run: |
           if [ -z "$HOTELBEDS_ACTIVITIES_API_KEY" ] || [ -z "$HOTELBEDS_ACTIVITIES_SECRET" ]; then echo "Faltan los secretos HOTELBEDS_ACTIVITIES_API_KEY / HOTELBEDS_ACTIVITIES_SECRET en GitHub Actions"; exit 1; fi
           npx tsx src/scripts/hotelbeds-actividades.ts "$DESTINO" "$FECHA" "$CODIGO"
+      - name: Prueba en el ambiente de prueba de Hotelbeds (traslados, REQ-11699)
+        if: ${{ inputs.api == 'traslados' }}
+        env:
+          HOTELBEDS_TRANSFERS_API_KEY: ${{ secrets.HOTELBEDS_TRANSFERS_API_KEY }}
+          HOTELBEDS_TRANSFERS_SECRET: ${{ secrets.HOTELBEDS_TRANSFERS_SECRET }}
+          DESDE: ${{ inputs.desde }}
+          HASTA: ${{ inputs.hasta }}
+          FECHA: ${{ inputs.fecha }}
+        run: |
+          if [ -z "$HOTELBEDS_TRANSFERS_API_KEY" ] || [ -z "$HOTELBEDS_TRANSFERS_SECRET" ]; then echo "Faltan los secretos HOTELBEDS_TRANSFERS_API_KEY / HOTELBEDS_TRANSFERS_SECRET en GitHub Actions"; exit 1; fi
+          npx tsx src/scripts/hotelbeds-traslados.ts "$DESDE" "$HASTA" "$FECHA"
