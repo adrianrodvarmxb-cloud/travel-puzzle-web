@@ -32,6 +32,8 @@ export interface CronTraduccionesDeps {
   tours: {
     columnaHuella(): Promise<boolean>;
     faltantes(limit: number): Promise<TourLeido[]>;
+    /** REQ-11694: tours sin fila en inglés (opcional para no romper dependencias viejas). */
+    sinIngles?(limit: number): Promise<TourLeido[]>;
     contar(): Promise<number>;
     pagina(offset: number, limit: number): Promise<TourLeido[]>;
     guardar(g: { tourId: string; language: TargetLang; fila: FilaTraducida; url: string; srcHash: string }): Promise<void>;
@@ -97,14 +99,17 @@ export async function correrTraducciones(d: CronTraduccionesDeps): Promise<Repor
     return true;
   }
 
-  // REQ-11033 REQ-11529: tours de Tangol; primero los que nunca se tradujeron, si no, la página de revisión del reloj.
+  // REQ-11033 REQ-11529 REQ-11694: tours de Tangol; primero el inglés que falta, luego los que nunca se tradujeron, si no, la página de revisión del reloj.
   async function tours() {
     if (!(await d.tours.columnaHuella())) { rep.saltos.push("tours: falta la migración 0049 (srcHash)"); return; }
-    let lista = await d.tours.faltantes(5);
+    // REQ-11694: el inglés primero; mientras haya tours sin inglés, cada tour recibe solo el inglés y se pasa al siguiente.
+    const sinIngles = d.tours.sinIngles ? await d.tours.sinIngles(5) : [];
+    const soloIngles = sinIngles.length > 0;
+    let lista = soloIngles ? sinIngles : await d.tours.faltantes(5);
     if (!lista.length) lista = await d.tours.pagina(offsetPorReloj(n, await d.tours.contar(), PAGINA_TOURS), PAGINA_TOURS);
     for (const t of lista) {
       const huella = huellaTour(t.es);
-      const pendientes = idiomasPendientes(huella, t.otras);
+      const pendientes = idiomasPendientes(huella, t.otras).filter((l) => !soloIngles || l === "en");
       if (!pendientes.length) continue;
       const fuente = fuenteTour(t.es);
       if (!fuente.title) { rep.saltos.push(`tour ${t.tourId}: sin título en español`); continue; }
