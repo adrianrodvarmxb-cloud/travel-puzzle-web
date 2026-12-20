@@ -136,3 +136,33 @@ describe("REQ-11033: tours de Tangol en el mismo cron", () => {
     expect(guardadas.map((g) => g.tourId)).toEqual(["t2", "t2"]);
   });
 });
+
+// REQ-11694: el inglés primero. Las versiones pt/fr/de/it de las fichas van con noindex (REQ-662) y la versión en inglés solo se
+// indexa con título en inglés; antes cada tour se traducía a los 5 idiomas antes de pasar al siguiente (91 de 1,404 en 2.5 días).
+describe("REQ-11694: tours de Tangol, el inglés primero", () => {
+  it("REQ-11694: mientras haya tours sin inglés, solo traduce el inglés de cada uno y pasa al siguiente", async () => {
+    const guardadas: { tourId: string; language: string }[] = [];
+    const filas = [{ tourId: "t1", otras: [] }, { tourId: "t2", otras: [] }, { tourId: "t3", otras: [{ language: "en", srcHash: huellaTour(esTour) }] }];
+    const leidos = () => filas.map((f) => ({ tourId: f.tourId, es: esTour, otras: f.otras }));
+    const faltantes = vi.fn(async () => leidos());
+    const r = await correrTraducciones(deps({ modo: { viajes: false, tours: true }, tours: tours(filas, guardadas, { faltantes, sinIngles: async () => leidos().filter((f) => !f.otras.some((o) => o.language === "en")) }) }));
+    expect(r.tours.map((t) => `${t.tourId}:${t.lang}`)).toEqual(["t1:en", "t2:en"]);
+    expect(guardadas.every((g) => g.language === "en")).toBe(true);
+    expect(faltantes).not.toHaveBeenCalled();
+  });
+
+  it("REQ-11694: sin tours pendientes de inglés, sigue como antes con los demás idiomas", async () => {
+    const guardadas: { tourId: string; language: string }[] = [];
+    const h = huellaTour(esTour);
+    const filas = [{ tourId: "t1", otras: [{ language: "en", srcHash: h }] }];
+    const r = await correrTraducciones(deps({ modo: { viajes: false, tours: true }, tours: tours(filas, guardadas, { sinIngles: async () => [] }) }));
+    expect(r.tours.map((t) => `${t.tourId}:${t.lang}`)).toEqual(["t1:pt", "t1:de", "t1:fr"]);
+  });
+
+  it("REQ-11694: la consulta de tours sin inglés pide la fila «en» y usa el índice de proveedor", async () => {
+    const { SQL_TOURS_SIN_INGLES } = await import("./lib/tangol");
+    expect(SQL_TOURS_SIN_INGLES).toMatch(/"language" = 'en'/);
+    expect(SQL_TOURS_SIN_INGLES).toMatch(/\+t\."isActive" = 1/);
+    expect(SQL_TOURS_SIN_INGLES).toMatch(/LIMIT \?1/);
+  });
+});

@@ -34,6 +34,18 @@ export function cityMeetsRule({ activeTours, indexableTours = activeTours, guide
   return Math.min(indexableTours, activeTours) >= INDEX_MIN_TOURS;
 }
 
+/**
+ * REQ-11687 (PO, 19-12-2026, decisión 3 de 5, opción 2): una ficha con ≥10 reseñas se indexa sola aunque su ciudad
+ * no cumpla `cityMeetsRule` (la página de la ciudad sigue en noindex). Las reseñas son contenido propio de la ficha,
+ * como en los referentes. Pura; el país debe ser indexable y el proveedor tener permiso (REQ-830).
+ */
+export const TOUR_MIN_REVIEWS = 10;
+
+// REQ-11687
+export function tourStandsAlone(reviews: number | null | undefined): boolean {
+  return (reviews ?? 0) >= TOUR_MIN_REVIEWS;
+}
+
 /** Estado guardado por ciudad: si está indexada y desde cuándo (ISO, UTC) deja de cumplir la regla. */
 export interface CityIndexState { indexed: boolean; failingSince: string | null }
 

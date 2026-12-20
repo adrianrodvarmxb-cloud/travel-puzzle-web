@@ -138,6 +138,14 @@ const IDIOMAS_SQL = TARGET_LANGS.map((l) => `'${l}'`).join(", ");
 export const SQL_TOURS_FALTANTES = `${SELECT_TOUR}
 WHERE ${VISIBLES} AND (SELECT COUNT(*) FROM "TourTranslation" y WHERE y."tourId" = t."id" AND y."language" IN (${IDIOMAS_SQL})) < ${TARGET_LANGS.length}
 ORDER BY t."id" LIMIT ?1`;
+/**
+ * REQ-11694: tours activos de Tangol sin fila en inglés (el inglés primero: es la única versión que se indexa fuera del español,
+ * REQ-662). ?1 = límite.
+ */
+// REQ-11694
+export const SQL_TOURS_SIN_INGLES = `${SELECT_TOUR}
+WHERE ${VISIBLES} AND NOT EXISTS (SELECT 1 FROM "TourTranslation" y WHERE y."tourId" = t."id" AND y."language" = 'en')
+ORDER BY t."id" LIMIT ?1`;
 /** Página de revisión (para detectar español cambiado). ?1 = límite, ?2 = desplazamiento. */
 // REQ-11033 REQ-11529
 export const SQL_PAGINA_TOURS = `${SELECT_TOUR}
