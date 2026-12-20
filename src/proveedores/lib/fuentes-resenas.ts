@@ -9,7 +9,7 @@ export interface FuenteResenas { proveedorId: string; fuente: FuenteDeResenas; p
 const sinPermiso = (proveedorId: string): FuenteResenas => ({ proveedorId, fuente: "sitio-y-facebook", permiso: null });
 
 export const FUENTES_RESENAS: readonly FuenteResenas[] = [
-  { proveedorId: "freetour", fuente: "api", permiso: "docs/freetour/autorizaciones.md: soporte FREETOUR, 7-12-2026 (reseñas en páginas indexables, REQ-11197)" },
+  { proveedorId: "freetour", fuente: "api", permiso: "autorización escrita del 7-12-2026, REQ-11197 (autorizaciones.md del proveedor)" },
   // Decisión 2 del PO (20-12-2026): Mila lo pide dentro del seguimiento de cada proveedor.
   { proveedorId: "tangol", fuente: "sitio-y-facebook", permiso: null },
   sinPermiso("destino-colombia"),
