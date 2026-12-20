@@ -166,3 +166,53 @@ describe("REQ-11694: tours de Tangol, el inglés primero", () => {
     expect(SQL_TOURS_SIN_INGLES).toMatch(/LIMIT \?1/);
   });
 });
+
+// REQ-11704: «Incluye», «No incluye», punto de encuentro e información importante de Tangol, traducidos en la misma llamada.
+describe("REQ-11704: piezas prácticas de Tangol en el cron", () => {
+  const practicaEs = { includes: ["Traslado"], excludes: ["Propina"], meetingPoint: "<p>Hotel céntrico</p>", providerNotes: "<p>Llevar abrigo.</p>" };
+  const conPractica = (filas: { tourId: string; otras: { language: string; srcHash: string | null }[] }[]) =>
+    filas.map((f) => ({ tourId: f.tourId, es: esTour, otras: f.otras, practica: practicaEs }));
+
+  it("REQ-11704: al traducir el inglés de un tour, traduce sus piezas prácticas en la misma llamada y las guarda", async () => {
+    const guardadas: { tourId: string; language: string }[] = [];
+    const practicas: { tourId: string; language: string; practica: { includes: string[]; meetingPoint: string | null } }[] = [];
+    const filas = [{ tourId: "t1", otras: [] }];
+    const ai = vi.fn(iaEco);
+    const r = await correrTraducciones(deps({ ai, modo: { viajes: false, tours: true }, tours: tours(filas, guardadas, {
+      sinIngles: async () => conPractica(filas),
+      practica: { tablaExiste: async () => true, pendientes: async () => [], guardar: async (g) => { practicas.push(g); } },
+    }) }));
+    expect(r.tours.map((t) => `${t.tourId}:${t.lang}`)).toEqual(["t1:en"]);
+    expect(ai).toHaveBeenCalledTimes(1);
+    expect(practicas).toHaveLength(1);
+    expect(practicas[0].language).toBe("en");
+    expect(practicas[0].practica.includes[0]).toMatch(/^English:Traslado$/);
+    expect(practicas[0].practica.meetingPoint).toMatch(/Hotel céntrico/);
+  });
+
+  it("REQ-11704: sin la tabla nueva, traduce el tour como antes y no guarda piezas prácticas", async () => {
+    const guardadas: { tourId: string; language: string }[] = [];
+    const guardar = vi.fn();
+    const filas = [{ tourId: "t1", otras: [] }];
+    const r = await correrTraducciones(deps({ modo: { viajes: false, tours: true }, tours: tours(filas, guardadas, {
+      sinIngles: async () => conPractica(filas),
+      practica: { tablaExiste: async () => false, pendientes: async () => [], guardar },
+    }) }));
+    expect(r.tours.map((t) => `${t.tourId}:${t.lang}`)).toEqual(["t1:en"]);
+    expect(guardar).not.toHaveBeenCalled();
+  });
+
+  it("REQ-11704: con tiempo de sobra, traduce las piezas de los tours que ya tenían el idioma, primero el inglés", async () => {
+    const practicas: { tourId: string; language: string }[] = [];
+    const r = await correrTraducciones(deps({ modo: { viajes: false, tours: true }, tours: tours([], [], {
+      sinIngles: async () => [],
+      practica: {
+        tablaExiste: async () => true,
+        pendientes: async () => [{ tourId: "t9", language: "en", es: practicaEs }, { tourId: "t8", language: "pt", es: practicaEs }],
+        guardar: async (g) => { practicas.push(g); },
+      },
+    }) }));
+    expect(practicas.map((p) => `${p.tourId}:${p.language}`)).toEqual(["t9:en", "t8:pt"]);
+    expect(r.errores).toEqual([]);
+  });
+});

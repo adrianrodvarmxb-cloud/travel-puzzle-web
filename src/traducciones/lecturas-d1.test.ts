@@ -11,7 +11,8 @@ const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { Data
 function db() {
   const d = new DatabaseSync(":memory:");
   // Índices como en producción (D1 sin estadísticas).
-  d.exec(`CREATE TABLE "Tour"("id" TEXT PRIMARY KEY, "providerId" TEXT NOT NULL, "externalId" INTEGER NOT NULL, "isActive" INTEGER NOT NULL, "slug" TEXT);
+  // REQ-11704: columnas reales de "Tour" (includes, excludes, meetingPoint, providerNotes) que ahora lee el cron.
+  d.exec(`CREATE TABLE "Tour"("id" TEXT PRIMARY KEY, "providerId" TEXT NOT NULL, "externalId" INTEGER NOT NULL, "isActive" INTEGER NOT NULL, "slug" TEXT, "includes" TEXT NOT NULL DEFAULT '[]', "excludes" TEXT, "meetingPoint" TEXT, "providerNotes" TEXT);
     CREATE UNIQUE INDEX "Tour_providerId_externalId_key" ON "Tour"("providerId", "externalId");
     CREATE INDEX "Tour_isActive_idx" ON "Tour"("isActive");
     CREATE TABLE "TourTranslation"("id" TEXT PRIMARY KEY, "tourId" TEXT NOT NULL, "language" TEXT NOT NULL, "title" TEXT NOT NULL, "brief" TEXT, "description" TEXT, "url" TEXT NOT NULL, "srcHash" TEXT);

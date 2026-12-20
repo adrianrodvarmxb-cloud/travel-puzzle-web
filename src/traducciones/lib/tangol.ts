@@ -15,6 +15,7 @@ import { buildPrompt, fingerprint, TARGET_LANGS, type TargetLang } from "@/trips
 import { htmlToText, sanitizeHtml } from "@/ficha/lib/text";
 import { normalizeProviderTitle } from "@/ficha/lib/title-normalize";
 import { mentionsProvider, scrubProviderDescription, scrubProviderName } from "@/tangol/lib/text";
+import { practicaDeFila, type PracticaEs } from "./practica"; // REQ-11704
 
 export const TANGOL_PROVIDER = "tangol";
 /** Pieza máxima de la descripción por llave (los lotes de la IA van de hasta 5,000 caracteres). */
@@ -126,7 +127,9 @@ export const SQL_GUARDAR =
   ' "url" = excluded."url", "srcHash" = excluded."srcHash"' +
   ' WHERE "TourTranslation"."srcHash" IS NOT NULL AND excluded."language" <> \'es\'';
 
+// REQ-11704: también las cuatro piezas prácticas en español (columnas de "Tour"), para traducirlas en la misma llamada.
 const SELECT_TOUR = `SELECT t."id" AS "tourId", es."title" AS "title", es."brief" AS "brief", es."description" AS "description", es."url" AS "url",
+  t."includes" AS "includes", t."excludes" AS "excludes", json_extract(t."meetingPoint", '$.title') AS "meetingPoint", t."providerNotes" AS "providerNotes",
   (SELECT json_group_array(json_object('language', x."language", 'srcHash', x."srcHash")) FROM "TourTranslation" x WHERE x."tourId" = t."id" AND x."language" <> 'es') AS "otras"
 FROM "Tour" t JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = 'es'`;
 // REQ-11454: «+» en isActive para que D1 (sin estadísticas) busque por el índice de proveedor y no recorra todos los activos.
@@ -158,12 +161,13 @@ export const SQL_COLUMNA_HUELLA = `SELECT COUNT(*) AS "n" FROM pragma_table_info
 
 /** Fila leída de D1 → tour con su español y sus otros idiomas (la lista llega como JSON en texto). */
 // REQ-11033 REQ-11529
-export function tourDeFila(r: Record<string, unknown>): { tourId: string; es: TourEs & { url: string }; otras: { language: string; srcHash: string | null }[] } {
+export function tourDeFila(r: Record<string, unknown>): { tourId: string; es: TourEs & { url: string }; otras: { language: string; srcHash: string | null }[]; practica: PracticaEs } {
   let otras: { language: string; srcHash: string | null }[] = [];
   try {
     const v = typeof r.otras === "string" ? JSON.parse(r.otras) : r.otras;
     if (Array.isArray(v)) otras = v.filter((o) => o && typeof o.language === "string").map((o) => ({ language: String(o.language), srcHash: o.srcHash == null ? null : String(o.srcHash) }));
   } catch { otras = []; }
   const s = (x: unknown) => (x == null ? null : String(x));
-  return { tourId: String(r.tourId), es: { title: s(r.title), brief: s(r.brief), description: s(r.description), url: s(r.url) ?? "" }, otras };
+  const practica = practicaDeFila(r) ?? { includes: [], excludes: [], meetingPoint: null, providerNotes: null }; // REQ-11704
+  return { tourId: String(r.tourId), es: { title: s(r.title), brief: s(r.brief), description: s(r.description), url: s(r.url) ?? "" }, otras, practica };
 }
