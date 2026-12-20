@@ -49,7 +49,7 @@ describe("REQ-11690: tabla ContactoSeguimiento (migración 0054)", () => {
 });
 
 describe("REQ-11691: el único recordatorio de Mila", () => {
-  it("REQ-11691, REQ-11696: a las 48 h sale uno, desde comercial@ sin copias y con el código oculto en el botón", async () => {
+  it("REQ-11696: (y REQ-11691) a las 48 h sale uno, desde comercial@ sin copias y con el código oculto en el botón", async () => {
     const { repo } = base();
     await repo.guardar(lead(A, "2026-12-20T17:00:00Z"));
     await repo.guardar(lead(B, "2026-12-20T18:00:00Z")); // 47 h

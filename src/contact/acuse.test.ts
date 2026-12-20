@@ -74,7 +74,7 @@ describe("acuse al viajero (REQ-11246)", () => {
 const COD = "0123456789abcdef0123456789abcdef";
 
 describe("REQ-11689: el acuse lo manda Mila desde comercial@", () => {
-  it("REQ-11689, REQ-11696: sale de comercial@ con respuesta a comercial@ y sin copia a Adri ni a Claudia; el aviso al equipo no cambia", async () => {
+  it("REQ-11696: (y REQ-11689) sale de comercial@ con respuesta a comercial@ y sin copia a Adri ni a Claudia; el aviso al equipo no cambia", async () => {
     const d = deps();
     await submitContact(msg, d);
     const [equipo, viajero] = (d.send as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0]);
