@@ -1,14 +1,14 @@
-// REQ-11702: migración 0054, tabla "TourDescripcionLarga". npx vitest run src/seo/migration-0054.test.ts
+// REQ-11702: migración 0056, tabla "TourDescripcionLarga". npx vitest run src/seo/migration-0056.test.ts
 import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
 import { readFileSync, readdirSync } from "node:fs";
 
 type Db = { exec: (s: string) => void; prepare: (s: string) => { all: (...v: unknown[]) => Record<string, unknown>[]; run: (...v: unknown[]) => unknown } };
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { DatabaseSync: new (p: string) => Db };
-const SQL = readFileSync("migrations/0054_tour_descripcion_larga.sql", "utf8");
+const SQL = readFileSync("migrations/0056_tour_descripcion_larga.sql", "utf8");
 
-describe("REQ-11702: migración 0054", () => {
-  it("REQ-11702: solo crea la tabla TourDescripcionLarga, es repetible y el número 0054 es único", () => {
+describe("REQ-11702: migración 0056", () => {
+  it("REQ-11702: solo crea la tabla TourDescripcionLarga, es repetible y el número 0056 es único", () => {
     const d = new DatabaseSync(":memory:");
     d.exec(`CREATE TABLE "Tour"("id" TEXT PRIMARY KEY); INSERT INTO "Tour" VALUES ('a');`);
     d.exec(SQL);
@@ -17,7 +17,7 @@ describe("REQ-11702: migración 0054", () => {
     expect(tablas).toEqual(["Tour", "TourDescripcionLarga"]);
     const code = SQL.replace(/--[^\n]*/g, "");
     expect(code).not.toMatch(/^\s*(UPDATE|DELETE|INSERT|DROP|ALTER)\b/im);
-    expect(readdirSync("migrations").filter((f) => f.startsWith("0054_"))).toEqual(["0054_tour_descripcion_larga.sql"]);
+    expect(readdirSync("migrations").filter((f) => f.startsWith("0056_"))).toEqual(["0056_tour_descripcion_larga.sql"]);
   });
 
   it("REQ-11702: una fila por tour e idioma; volver a escribir actualiza la misma fila", () => {
