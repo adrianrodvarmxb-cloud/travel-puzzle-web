@@ -112,3 +112,32 @@ Pago «en el proveedor» = liga de afiliado de Travelpayouts. El cliente paga en
 - Todo correo o WhatsApp con oferta necesita el consentimiento de marketing (`MARKETING_CONSENT_ENABLED`).
 - Nada de FREETOUR por correo sin su autorización.
 - El copy solo promete lo que ya está en producción.
+
+## 6. Decisiones de Adri (19 y 20-12-2026, por tarjeta, una por una)
+
+Contexto: decisión base de Adri: «el canal principal debe ser Mila API WhatsApp y el resto de los canales te puede ofrecer cada adicional en momentos específicos que hagan sentido».
+
+Los informes de investigación están en la carpeta privada `tmp/reports/` (no van al repo porque traen comisiones): «Complementos por etapa del viaje», «Tiqets Go City Klook a fondo» y las notas de «Pago ligero de complementos».
+
+| # | Decisión | Respuesta de Adri |
+|---|---|---|
+| D1 | Opt-in de WhatsApp | «Casilla + abogado»: casilla aparte y sin marcar, y su registro (migración). Antes de encenderla pasa por Consulta Legal (REPEP y LFPDPPP). |
+| D2 | Ninguna plantilla de aviso de Mila lleva oferta | «Sí, adoptarla»: regla del dominio para todos los proveedores. |
+| D3 | Mila sale de prueba | «Lo primero y lo segundo»: ya, solo avisos de utilidad a clientes que le escribieron a Mila; completo cuando D1 y el abogado estén listos. El interruptor vive en zoefel-mila (frente 13) y se enciende con OK de Adri en el momento. |
+| D4 | API de Mila con los complementos por ciudad y fecha | Opción 1. Se construye cuando se restablezca el límite de 24 h de Duet. Fuente natural: la API de contenido y disponibilidad de Tiqets. |
+| D5 | «Tu viaje por día» como eje (gracias, correo, Mis viajes, Mila; acompañamiento por día) | «Sí, como eje»: spec por olas. |
+| D6 | Plan diario por WhatsApp (utilidad, sin oferta; como máximo un complemento por día en la ventana abierta) | «Sí, así». |
+| D7 | eSIM de 7 a 3 días antes de salir | «Sí». |
+| D8 | Traslado de llegada en «Tu viaje por día» desde la compra y recordatorio hasta 72 h antes | Orden en /traslados: «El que tenga la ciudad»; si hay varios, el de mejor comisión. |
+| D9 | Entradas y pases | «Sí, así»: Go City al armar el viaje solo donde el plan del día tenga 3 o más atracciones de pago; si no, Tiqets suelta la víspera por Mila; Klook solo donde no hay Tiqets ni Go City (sobre todo Asia: trenes y traslados). Siempre la liga web (Go City no paga ventas hechas en su app) y nunca desplazando tours propios ni de FREETOUR. |
+| D10 | Radical Storage | «Los tres»: día de cambio de ciudad, día de regreso y día de llegada si llega antes de la hora de entrada al hotel. Sigue en /traslados. |
+| D11 | AirHelp | «Sí, ambos»: correo después del viaje y Mila solo si el cliente reporta un retraso de más de 3 h. Los correos de pago ya están publicados (#1552). |
+| D12 | Ficha del tour | «Ficha como hoy»: sin entradas ni eSIM. La afirmación sin verificar de la sección 5 sobre GetYourGuide, Viator y Tiqets queda corregida aquí (M11): la investigación no la confirmó. |
+| D13 | Adicionales del viaje ofrecidos dos veces | «Que lo defina el análisis de UX/UI»: va al frente 16. |
+| D14 | Seguro | «Las dos primeras»: al pagar, cuando haya proveedor, como liga de afiliado; además, Mila lo recuerda antes de salir. Hasta entonces no se promete. |
+| D15 | Pago ligero | «Sí, a+b+c»: (a) liga de Stripe en el chat con tarjeta, meses sin intereses, OXXO, Link, Apple Pay y Google Pay; (b) tarjeta guardada con permiso explícito para pagar después en un toque, con aviso antes de cobrar (como Viator); (c) lista «Tus complementos» en «Tu viaje por día». Encender cobros: OK de Adri en el momento y Consulta Legal sobre guardar tarjetas. La documentación de Meta solo tiene pagos dentro de WhatsApp para Brasil e India (revisado el 19-12-2026). |
+| D16 | Alertas M12 | «Sí, las 4»: tarifa de Meta para México, costo de WhatsApp por viaje, fecha oficial de ETIAS, recordatorio de anuncios de clic a WhatsApp. |
+
+Pendientes que salieron del análisis:
+- Confirmar por escrito con Travelpayouts las reglas de tráfico (WhatsApp, correo) de Tiqets, Go City y Klook. Es un correo a proveedor: candado M8 y OK de Adri.
+- Revisión del abogado de la cláusula 3.5.2 (no competencia) del contrato directo de Tiqets, antes de cualquier contrato directo.
