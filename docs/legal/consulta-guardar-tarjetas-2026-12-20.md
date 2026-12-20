@@ -1,6 +1,6 @@
 # Consulta Legal: guardar la tarjeta del cliente para pagar después en un toque (D15)
 
-Folio: REQ-11701 (R3-3). Fecha: 20-12-2026. Pide: Adri (PO). Estado: **respondida por Consulta Legal el 20-12-2026** (dictamen en el Proyecto: `legal/consulta-legal/dictamenes/2026-12-20-guardar-tarjetas.md`); falta el OK de Adri a los textos. No se enciende `CART_CHECKOUT_ON` sin la respuesta.
+Folio: REQ-11701 (R3-3). Fecha: 20-12-2026. Pide: Adri (PO). Estado: **respondida por Consulta Legal el 20-12-2026** (dictamen en el Proyecto: `legal/consulta-legal/dictamenes/2026-12-20-guardar-tarjetas.md`); textos **aprobados por Adri** en tarjeta el 20-12-2026 17:20 UTC («Sí, aplícalos»); se aplican en R3-3 de STATUS.md. No se enciende `CART_CHECKOUT_ON` sin la respuesta.
 
 ## Qué vamos a hacer
 1. En el primer pago del carrito, la página de Stripe le muestra al cliente una casilla «guardar tarjeta para próximas compras», **sin marcar**. La tarjeta se guarda en Stripe, no en Travel Puzzle; nosotros solo vemos la marca y los últimos 4 dígitos.
