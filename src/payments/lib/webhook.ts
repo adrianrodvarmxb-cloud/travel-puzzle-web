@@ -40,6 +40,8 @@ export type PaymentEvent =
   | { type: "refunded"; paymentId: string | null; paymentIntent: string; refundedCentavos: number; amountCentavos: number; full: boolean }
   /** REQ-11425: Stripe canceló la intención de pago (retención liberada a mano o vencida a los 7 días). */
   | { type: "released"; paymentId: string | null; paymentIntent: string; reason: string | null }
+  /** REQ-11701 (dictamen 21-12-2026): el cliente autorizó su viaje (sesión mode=setup); el folio está en la metadata. */
+  | { type: "autorizado"; folio: string; sessionId: string; setupIntent: string }
   | { type: "ignore" };
 
 const str = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
@@ -69,7 +71,13 @@ export function parsePaymentEvent(event: unknown): PaymentEvent {
   if (!e || !o) return { type: "ignore" };
   const back = parseMoneyBack(String(e.type ?? ""), o); // REQ-11425
   if (back) return back;
-  const paymentId = (o.metadata as Record<string, unknown> | undefined)?.payment_id;
+  const m0 = (o.metadata as Record<string, unknown> | undefined) ?? {};
+  // REQ-11701: autorización del viaje del carrito (solo verifica la tarjeta; no cobra).
+  if (e.type === "checkout.session.completed" && o.mode === "setup" && m0.uso === "mismo_viaje") {
+    const folio = str(m0.folio), sessionId = str(o.id), setupIntent = str(o.setup_intent);
+    return folio && sessionId && setupIntent ? { type: "autorizado", folio, sessionId, setupIntent } : { type: "ignore" };
+  }
+  const paymentId = m0.payment_id;
   const sessionId = o.id;
   if (typeof paymentId !== "string" || !paymentId || typeof sessionId !== "string") return { type: "ignore" };
   const meta = o.metadata as Record<string, unknown>;

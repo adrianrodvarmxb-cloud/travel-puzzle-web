@@ -125,6 +125,8 @@ export interface WebhookDeps {
    */
   /** REQ-11701 (PR 3b): liga el cliente de Stripe a la cuenta solo si aún no tiene uno. */
   guardarClienteStripe?(userId: string, customer: string): Promise<unknown>;
+  /** REQ-11701 (dictamen 21-12-2026): el cliente autorizó su viaje; true si se registró ahora, false si ya estaba. Sin él, se ignora. */
+  autorizoViaje?(ev: { folio: string; sessionId: string; setupIntent: string }): Promise<boolean>;
   avisoPOHeld?(held: { requestId: string; amountCentavos: number; heldAt: Date }): Promise<unknown>;
   /** REQ-11383: «te confirmamos antes del …» para el correo de la retención (tras afterHeld). Sin él o si falla, el texto de siempre. */
   plazoRetencion?(ref: string, heldAt: Date, idioma?: string | null): Promise<string | null>;
@@ -138,7 +140,7 @@ export interface WebhookDeps {
   markReleasedByStripe?(ref: { paymentId: string | null; paymentIntent: string }): Promise<{ id: string; requestId: string } | null>;
 }
 
-export type WebhookResult = "disabled" | "invalid" | "ignored" | "paid" | "held" | "duplicate" | "expired" | "refunded" | "refund_partial" | "released";
+export type WebhookResult = "disabled" | "invalid" | "ignored" | "paid" | "held" | "authorized" | "duplicate" | "expired" | "refunded" | "refund_partial" | "released";
 
 // REQ-117, REQ-118
 export async function handleStripeWebhook(payload: string, signature: string | null, d: WebhookDeps): Promise<WebhookResult> {
@@ -166,6 +168,10 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     if (!r) return "duplicate";
     console.log(`[pagos] liberación registrada por aviso de Stripe (${ev.reason ?? "sin motivo"}): pago ${r.id} (solicitud ${r.requestId})`);
     return "released";
+  }
+  if (ev.type === "autorizado") {
+    if (!d.autorizoViaje) return "ignored";
+    return (await d.autorizoViaje(ev)) ? "authorized" : "duplicate"; // si falla, el error sube y Stripe reintenta
   }
   if (ev.type === "expired") {
     await d.markExpired(ev.paymentId);

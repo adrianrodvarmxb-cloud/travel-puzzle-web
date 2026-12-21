@@ -235,6 +235,20 @@ describe("handleStripeWebhook", () => {
     expect(await handleStripeWebhook(ev, "sig", whDeps({ afterExpired }))).toBe("expired");
     expect(afterExpired).toHaveBeenCalledWith("pay_1");
   });
+
+  const ev = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_v1", mode: "setup", setup_intent: "seti_1", metadata: { folio: "TPV-1", uso: "mismo_viaje" } } } });
+  it("REQ-11701: la autorización se registra una vez, sin tocar pagos ni solicitudes", async () => {
+    const autorizoViaje = vi.fn(async () => true);
+    const d = whDeps({ autorizoViaje });
+    expect(await handleStripeWebhook(ev, "sig", d)).toBe("authorized");
+    expect(autorizoViaje).toHaveBeenCalledWith({ type: "autorizado", folio: "TPV-1", sessionId: "cs_v1", setupIntent: "seti_1" });
+    expect(d.markPaid).not.toHaveBeenCalled();
+    expect(d.setRequestStatus).not.toHaveBeenCalled();
+  });
+  it("REQ-11701: aviso repetido = duplicate; sin el gancho = ignored", async () => {
+    expect(await handleStripeWebhook(ev, "sig", whDeps({ autorizoViaje: vi.fn(async () => false) }))).toBe("duplicate");
+    expect(await handleStripeWebhook(ev, "sig", whDeps())).toBe("ignored");
+  });
 });
 
 describe("retención al solicitar (REQ-3482)", () => {

@@ -149,6 +149,28 @@ export function webhookDeps(): WebhookDeps {
     avisoPOHeld: (held) => avisarPORetencion(held, heldPODeps(e)),
     // REQ-11701 (PR 3b): solo si la cuenta aún no tiene cliente de Stripe; un aviso repetido no lo cambia.
     guardarClienteStripe: (userId, customer) => getPrisma().user.updateMany({ where: { id: userId, stripeCustomerId: null }, data: { stripeCustomerId: customer } }),
+    // REQ-11701 (dictamen 21-12-2026): autorización del viaje del carrito; solo desde «pendiente» (idempotente).
+    autorizoViaje: async (ev) => {
+      const { registrarAutorizacion } = await import("@/cart/autorizado");
+      const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch, apiBase: e.STRIPE_API_BASE });
+      return registrarAutorizacion(ev, {
+        leer: async (folio) => {
+          const r = await prisma.carritoAutorizacion.findUnique({ where: { folio } });
+          if (!r) return null;
+          const j = JSON.parse(r.lineas) as { lineas: import("@/cart/lib/autorizacion-viaje").LineaAutorizada[]; servicios: Record<string, string> };
+          return { folio: r.folio, email: r.email, setupSessionId: r.setupSessionId, estado: r.estado, idioma: r.idioma, textoVersion: r.textoVersion, lineas: j.lineas, servicios: j.servicios, totalMxn: r.totalMxn };
+        },
+        tarjeta: (si) => stripe.retrieveSetupIntentCard(si),
+        marcar: async (folio, t, at, cargos) => {
+          const { count } = await prisma.carritoAutorizacion.updateMany({ where: { folio, estado: "pendiente" }, data: { estado: "autorizada", paymentMethod: t.paymentMethod, ultimos4: t.ultimos4, autorizadaAt: at } });
+          if (count === 0) return false;
+          for (const c of cargos) await prisma.carritoCargo.upsert({ where: { folio_itemId: { folio, itemId: c.itemId } }, create: { folio, itemId: c.itemId, montoMxn: c.montoMxn }, update: {} });
+          return true;
+        },
+        enviar: (mm) => m.send({ ...mm, html: mm.text.split("\n").map((l) => `<p>${l.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!)}</p>`).join("") }),
+        now: new Date(),
+      });
+    },
     plazoRetencion: plazoRetencionDeps(), // REQ-11383
     // REQ-11425 (REQ-10613): solo registran; la actualización condicional los hace idempotentes ante avisos repetidos.
     markRefundedByStripe: (ref) => marcarPorStripe(prisma, ref, "paid", "refunded"),
