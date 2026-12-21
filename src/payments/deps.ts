@@ -377,3 +377,24 @@ export async function pruebaCobroDeps(): Promise<import("./prueba-cobro").Prueba
     setRequestStatus,
   };
 }
+
+/** REQ-11701 (condición 7): «Quitar tarjeta» de Mi cuenta. Devuelve cuántas tarjetas desvinculó Stripe. */
+export async function quitarTarjetasDeCuenta(userId: string): Promise<number> {
+  const { quitarTarjetas } = await import("@/cart/lib/quitar-tarjeta");
+  const e = env();
+  const user = await getPrisma().user.findUnique({ where: { id: userId }, select: { stripeCustomerId: true } });
+  if (!user?.stripeCustomerId) return 0;
+  const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch, apiBase: e.STRIPE_API_BASE });
+  return quitarTarjetas(user.stripeCustomerId, { listar: (c) => stripe.listAllCustomerCards(c), desvincular: (id) => stripe.detachPaymentMethod(id) });
+}
+
+/** REQ-11701: la tarjeta que se muestra en Mi cuenta junto a «Quitar tarjeta» (cualquiera que Stripe tenga). Si Stripe falla, no se muestra. */
+export async function tarjetaDeCuenta(userId: string): Promise<{ marca: string; ultimos4: string } | null> {
+  const e = env();
+  const user = await getPrisma().user.findUnique({ where: { id: userId }, select: { stripeCustomerId: true } }).catch(() => null);
+  if (!user?.stripeCustomerId) return null;
+  const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch, apiBase: e.STRIPE_API_BASE });
+  const r = (await stripe.listAllCustomerCards(user.stripeCustomerId).catch(() => null)) as { data?: { card?: { brand?: string; last4?: string } }[] } | null;
+  const c = r?.data?.find((m) => m.card?.brand && /^\d{4}$/.test(m.card.last4 ?? ""))?.card;
+  return c ? { marca: c.brand!, ultimos4: c.last4! } : null;
+}

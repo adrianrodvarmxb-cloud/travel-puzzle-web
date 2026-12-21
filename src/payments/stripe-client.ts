@@ -37,6 +37,16 @@ export function createStripeClient({ secretKey, fetch, apiBase }: { secretKey: s
       if (!/^cus_[A-Za-z0-9]+$/.test(customerId)) throw new Error("Stripe: cliente inválido");
       return call("GET", `/customers/${customerId}/payment_methods?type=card&allow_redisplay=always&limit=10`);
     },
+    // REQ-11701: todas las tarjetas del cliente (para «Quitar tarjeta»), con o sin permiso de mostrarse.
+    async listAllCustomerCards(customerId: string): Promise<unknown> {
+      if (!/^cus_[A-Za-z0-9]+$/.test(customerId)) throw new Error("Stripe: cliente inválido");
+      return call("GET", `/customers/${customerId}/payment_methods?type=card&limit=100`);
+    },
+    // REQ-11701
+    async detachPaymentMethod(id: string): Promise<void> {
+      if (!/^pm_[A-Za-z0-9]+$/.test(id)) throw new Error("Stripe: tarjeta inválida");
+      await post(`/payment_methods/${id}/detach`);
+    },
     // REQ-159
     async createCheckoutSession(params: Record<string, string>): Promise<{ id: string; url: string }> {
       const s = await post("/checkout/sessions", params);

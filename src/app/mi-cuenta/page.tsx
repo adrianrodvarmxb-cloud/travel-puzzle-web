@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { AccountSettings } from '@/components/account/AccountSettings';
 import { getPrisma } from '@/lib/prisma';
+import { tarjetaDeCuenta } from '@/payments/deps';
 
 import { Navbar } from '@/components/layout/Navbar';
 
@@ -14,6 +15,7 @@ export default async function AccountPage() {
     const email = session?.user?.email;
     if (!email) redirect('/mi-cuenta/entrar');
     const user = session?.user?.id ? await getPrisma().user.findUnique({ where: { id: session.user.id }, select: { name: true } }).catch(() => null) : null;
+    const tarjeta = session?.user?.id ? await tarjetaDeCuenta(session.user.id).catch(() => null) : null; // REQ-11701
     return (
         <>
             <Navbar />
@@ -24,7 +26,7 @@ export default async function AccountPage() {
                         <Link href="/mi-cuenta/reservas">Mis reservas</Link><span className="text-white">Mi cuenta</span>
                     </nav>
                     <h1 className="font-display text-3xl font-bold text-white">Mi cuenta</h1>
-                    <AccountSettings name={user?.name ?? session?.user?.name ?? null} email={email} />
+                    <AccountSettings name={user?.name ?? session?.user?.name ?? null} email={email} tarjeta={tarjeta} />
                 </div>
                 </section>
             </main>
