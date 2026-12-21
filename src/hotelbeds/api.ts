@@ -7,6 +7,8 @@ import { hotelbedsHeaders } from "./lib/firma";
 
 // shortcut: solo el ambiente de prueba; el de producción (api.hotelbeds.com) entra cuando Hotelbeds certifique.
 export const HOTELBEDS_TEST_BASE = "https://api.test.hotelbeds.com/hotel-api/1.0";
+/** REQ-11698: Activities API, mismo ambiente de prueba; usa sus propias llaves (una por API, según Hotelbeds). */
+export const HOTELBEDS_ACTIVITIES_TEST_BASE = "https://api.test.hotelbeds.com/activity-api/3.0";
 export const HOTELBEDS_TIMEOUT_MS = 30_000;
 
 export class HotelbedsError extends Error {
@@ -23,14 +25,14 @@ interface Deps {
   now?: () => number;
 }
 
-// REQ-10966
-export function createHotelbedsApi({ apiKey, secret, fetch: fetchImpl, now = Date.now }: Deps) {
-  if (!apiKey || !secret) throw new Error("Faltan HOTELBEDS_API_KEY o HOTELBEDS_SECRET");
-  async function call(method: "GET" | "POST" | "DELETE", path: string, body?: unknown): Promise<unknown> {
+/** REQ-10966 / REQ-11698: llamada firmada a una API de Hotelbeds (cada API tiene su base y sus propias llaves). */
+function signedCaller(base: string, { apiKey, secret, fetch: fetchImpl, now = Date.now }: Deps) {
+  if (!apiKey || !secret) throw new Error("Faltan la llave o el secreto de Hotelbeds");
+  return async function call(method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<unknown> {
     const headers = await hotelbedsHeaders(apiKey, secret, Math.floor(now() / 1000));
     let res: Response;
     try {
-      res = await fetchImpl(`${HOTELBEDS_TEST_BASE}${path}`, {
+      res = await fetchImpl(`${base}${path}`, {
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -49,7 +51,12 @@ export function createHotelbedsApi({ apiKey, secret, fetch: fetchImpl, now = Dat
     // Errores de negocio (sin cupo, tarifa vencida) llegan con 4xx y { error }: se devuelven para que el flujo los lea.
     if (!res.ok && !(json && typeof json === "object" && "error" in json)) throw new HotelbedsError(`Hotelbeds respondió ${res.status}`, res.status, json);
     return json;
-  }
+  };
+}
+
+// REQ-10966
+export function createHotelbedsApi(deps: Deps) {
+  const call = signedCaller(HOTELBEDS_TEST_BASE, deps);
   return {
     status: () => call("GET", "/status"),
     disponibilidad: (pedido: unknown) => call("POST", "/hotels", pedido),
@@ -57,5 +64,18 @@ export function createHotelbedsApi({ apiKey, secret, fetch: fetchImpl, now = Dat
     reservar: (pedido: unknown) => call("POST", "/bookings", pedido),
     cancelar: (reference: string, flag: "SIMULATION" | "CANCELLATION") =>
       call("DELETE", `/bookings/${encodeURIComponent(reference)}?cancellationFlag=${flag}`),
+  };
+}
+
+// REQ-11698
+export function createHotelbedsActivitiesApi(deps: Deps) {
+  const call = signedCaller(HOTELBEDS_ACTIVITIES_TEST_BASE, deps);
+  const ref = (reference: string) => `/bookings/en/${encodeURIComponent(reference)}`;
+  return {
+    disponibilidad: (pedido: unknown) => call("POST", "/activities/availability", pedido),
+    detalle: (pedido: unknown) => call("POST", "/activities/details", pedido),
+    reservar: (pedido: unknown) => call("PUT", "/bookings", pedido),
+    detalleReserva: (reference: string) => call("GET", ref(reference)),
+    cancelar: (reference: string, flag: "SIMULATION" | "CANCELLATION") => call("DELETE", `${ref(reference)}?cancellationFlag=${flag}`),
   };
 }
