@@ -198,7 +198,7 @@ describe("REQ-11357 / REQ-11358: el voucher cableado lleva la ficha y el .ics", 
 
 describe("REQ-11415: aviso «confirmada» a Mila en la compra de Tangol", () => {
   it("REQ-11415: al cobrar, junto al voucher, Mila recibe el folio, la confirmación de Tangol, la hora y el teléfono", async () => {
-    const t = io({ findRequest: vi.fn(async () => ({ ...req, phone: "+52 618 448 6729", tripTitle: "City tour", firstName: "Ana", time: "", language: "es" })) });
+    const t = io({ findRequest: vi.fn(async () => ({ ...req, phone: "+52 555 000 0001", tripTitle: "City tour", firstName: "Ana", time: "", language: "es" })) });
     const sendCustomer = vi.fn(async (_m: { to: string; subject: string; html: string; text: string }) => undefined);
     const avisarMila = vi.fn(async (_c: object) => ({ enviado: true }));
     const api = { makeBooking: vi.fn(async () => confirmed), getBookingDetails: vi.fn(), getTourRates: vi.fn(async () => ({ options: [{ code: "68", startTime: "09:00" }], rates: [{ option: "68", serviceId: 275083 }] })) };
@@ -206,7 +206,7 @@ describe("REQ-11415: aviso «confirmada» a Mila en la compra de Tangol", () => 
     await reserveAfterHold("TP-1001", deps);
     expect(sendCustomer).toHaveBeenCalledTimes(1);
     expect(avisarMila).toHaveBeenCalledTimes(1);
-    expect(avisarMila.mock.calls[0][0]).toMatchObject({ estado: "confirmada", folio: "TP-1001", confirmacion: "TG-9", telefono: "+526184486729", hora: "09:00", fecha: "2027-01-15", cobrado: true });
+    expect(avisarMila.mock.calls[0][0]).toMatchObject({ estado: "confirmada", folio: "TP-1001", confirmacion: "TG-9", telefono: "+525550000001", hora: "09:00", fecha: "2027-01-15", cobrado: true });
   });
   it("REQ-11415: sin teléfono no se llama a Mila y el voucher sale igual", async () => {
     const sendCustomer = vi.fn(async (_m: { to: string; subject: string; html: string; text: string }) => undefined);

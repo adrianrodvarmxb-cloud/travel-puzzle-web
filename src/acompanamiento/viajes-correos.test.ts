@@ -68,7 +68,7 @@ describe("REQ-11416: aviso a Mila del recordatorio, el día del tour y la reseñ
   const mila = () => vi.fn(async (_c: { estado: string; folio: string; hora?: string; puntoEncuentro?: string; confirmacion?: string }) => ({ enviado: false, motivo: "fuera_de_ventana" }));
   it("REQ-11416: el día anterior va «recordatorio» con hora y punto, y el correo sale igual; una sola vez por folio y estado", async () => {
     const avisarMila = mila();
-    const t = deps("2026-12-18T21:00:00Z", [v({ ref: "SOL-20261213-AB12", phone: "+52 618 448 6729" })], { avisarMila });
+    const t = deps("2026-12-18T21:00:00Z", [v({ ref: "SOL-20261213-AB12", phone: "+52 555 000 0001" })], { avisarMila });
     expect(await runTripEmails(t.d)).toMatchObject({ sent: 1, mila: 1 });
     expect(avisarMila).toHaveBeenCalledTimes(1);
     expect(avisarMila.mock.calls[0][0]).toMatchObject({ estado: "recordatorio", folio: "SOL-20261213-AB12", hora: "10:00", puntoEncuentro: "Florida 165" });
@@ -78,29 +78,29 @@ describe("REQ-11416: aviso a Mila del recordatorio, el día del tour y la reseñ
   });
   it("REQ-11416: la mañana del tour va «dia_tour» y al terminar «resena»", async () => {
     const a = mila();
-    await runTripEmails(deps("2026-12-20T10:30:00Z", [v({ ref: "SOL-20261213-AB12", phone: "6184486729" })], { avisarMila: a }).d);
+    await runTripEmails(deps("2026-12-20T10:30:00Z", [v({ ref: "SOL-20261213-AB12", phone: "5550000001" })], { avisarMila: a }).d);
     expect(a.mock.calls.map((c) => c[0].estado)).toEqual(["dia_tour"]);
     const b = mila();
-    await runTripEmails(deps("2026-12-20T17:10:00Z", [v({ ref: "SOL-20261213-AB12", phone: "6184486729" })], { avisarMila: b }).d);
+    await runTripEmails(deps("2026-12-20T17:10:00Z", [v({ ref: "SOL-20261213-AB12", phone: "5550000001" })], { avisarMila: b }).d);
     expect(b.mock.calls.map((c) => c[0].estado)).toEqual(["resena"]);
   });
   it("REQ-11416: sin teléfono, sin consentimiento o con la bandera del correo apagada no se avisa a Mila", async () => {
     const a = mila();
     await runTripEmails(deps("2026-12-18T21:00:00Z", [v({ ref: "SOL-20261213-AB12", phone: "" })], { avisarMila: a }).d);
-    await runTripEmails(deps("2026-12-20T17:10:00Z", [v({ ref: "SOL-20261213-AB12", phone: "6184486729", consent: false })], { avisarMila: a }).d);
-    await runTripEmails(deps("2026-12-18T21:00:00Z", [v({ ref: "SOL-20261213-AB12", phone: "6184486729" })], { avisarMila: a, remindersEnabled: false }).d);
+    await runTripEmails(deps("2026-12-20T17:10:00Z", [v({ ref: "SOL-20261213-AB12", phone: "5550000001", consent: false })], { avisarMila: a }).d);
+    await runTripEmails(deps("2026-12-18T21:00:00Z", [v({ ref: "SOL-20261213-AB12", phone: "5550000001" })], { avisarMila: a, remindersEnabled: false }).d);
     expect(a).not.toHaveBeenCalled();
   });
   it("REQ-11416: si el correo falla, Mila va igual; si Mila falla, el correo no cambia", async () => {
     const a = mila();
-    const t = deps("2026-12-20T17:10:00Z", [v({ ref: "SOL-20261213-AB12", phone: "6184486729" })], { avisarMila: a });
+    const t = deps("2026-12-20T17:10:00Z", [v({ ref: "SOL-20261213-AB12", phone: "5550000001" })], { avisarMila: a });
     t.d.send = vi.fn(async () => { throw new Error("Resend 500"); });
     expect(await runTripEmails(t.d)).toMatchObject({ failed: 1, mila: 1 });
-    const u = deps("2026-12-20T17:10:00Z", [v({ ref: "SOL-20261213-AB12", phone: "6184486729" })], { avisarMila: vi.fn(async () => { throw new Error("Mila 503"); }) });
+    const u = deps("2026-12-20T17:10:00Z", [v({ ref: "SOL-20261213-AB12", phone: "5550000001" })], { avisarMila: vi.fn(async () => { throw new Error("Mila 503"); }) });
     expect(await runTripEmails(u.d)).toMatchObject({ sent: 1 });
   });
   it("REQ-11416: sin avisarMila (interruptor apagado) todo queda como antes", async () => {
-    const t = deps("2026-12-18T21:00:00Z", [v({ ref: "SOL-20261213-AB12", phone: "6184486729" })]);
+    const t = deps("2026-12-18T21:00:00Z", [v({ ref: "SOL-20261213-AB12", phone: "5550000001" })]);
     expect(await runTripEmails(t.d)).toMatchObject({ sent: 1, mila: 0 });
     expect([...t.marks].some((k) => k.includes("mila_"))).toBe(false);
   });
@@ -109,7 +109,7 @@ describe("REQ-11416: aviso a Mila del recordatorio, el día del tour y la reseñ
 describe("REQ-11416: el aviso a Mila pasa por el candado del operador (INC-036)", () => {
   it("REQ-11416: correo ya enviado, Mila pendiente y el operador la canceló → Mila no recibe el recordatorio", async () => {
     const avisarMila = vi.fn(async () => ({}));
-    const t = deps("2026-12-18T21:00:00Z", [v({ ref: "SOL-20261213-AB12", phone: "6184486729", reserva: { provider: "tangol", status: "CONFIRMED", supplierReference: "OX2528", uuid: "ob-1" } })], {
+    const t = deps("2026-12-18T21:00:00Z", [v({ ref: "SOL-20261213-AB12", phone: "5550000001", reserva: { provider: "tangol", status: "CONFIRMED", supplierReference: "OX2528", uuid: "ob-1" } })], {
       avisarMila, estadoOperador: vi.fn(async () => "canceled" as const), marcarCancelada: vi.fn(async () => true), avisarPO: vi.fn(async () => undefined),
     });
     t.marks.add("SOL-20261213-AB12|viaje_reminder48");
