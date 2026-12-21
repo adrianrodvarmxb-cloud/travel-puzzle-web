@@ -202,7 +202,8 @@ export const SQL_PENDIENTES = `SELECT t."id" AS id FROM "Tour" t
  */
 export const LOTE_PENDIENTES = 180;
 // REQ-11454
-export const SQL_HECHAS = `SELECT "tourId" AS id FROM "TourDescripcionPropia" WHERE "language" = 'es' AND "tourId" IN (SELECT value FROM json_each(?))`;
+export const SQL_HECHAS = `SELECT "tourId" AS id FROM "TourDescripcionPropia" WHERE "language" = 'es' AND "tourId" IN (SELECT value FROM json_each(?))
+  AND ("text" <> '' OR "srcHash" = 'sin-datos' OR "srcHash" LIKE 'rechazo:%')`;
 // REQ-11454
 export function siguientesPendientes(lista: string[], hechas: Set<string>, limit: number): string[] {
   return lista.filter((id) => !hechas.has(id)).slice(0, limit);

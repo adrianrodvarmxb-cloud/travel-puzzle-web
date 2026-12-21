@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
-import { MARCA_RECHAZO, problemasDescripcion, promptCorreccion, promptDescripcion, SQL_GUARDAR, SQL_PENDIENTES, type FuenteDescripcion } from "./descripcion-propia";
+import { MARCA_RECHAZO, problemasDescripcion, promptCorreccion, promptDescripcion, SQL_GUARDAR, SQL_HECHAS, SQL_PENDIENTES, type FuenteDescripcion } from "./descripcion-propia";
 import { correrDescripciones, type CronDescripcionesDeps } from "../descripciones-cron";
 
 const f = (o: Partial<FuenteDescripcion> = {}): FuenteDescripcion => ({
@@ -77,5 +77,7 @@ describe("REQ-11590: menos rechazos sin bajar las reglas", () => {
     d.prepare(SQL_GUARDAR).run("nuevo", "es", "", `${MARCA_RECHAZO}es: largo 200`, "x");
     d.prepare(SQL_GUARDAR).run("sd", "es", "", "sin-datos", "x");
     expect(d.prepare(SQL_PENDIENTES).all(10).map((r) => r.id)).toEqual(["viejo", "nada"]);
+    // La lista guardada (REQ-11454) usa la misma regla: si «viejo» contara como hecho, nunca se reintentaría.
+    expect(d.prepare(SQL_HECHAS).all('["ok","viejo","nuevo","sd","nada"]').map((r) => r.id).sort()).toEqual(["nuevo", "ok", "sd"]);
   });
 });
