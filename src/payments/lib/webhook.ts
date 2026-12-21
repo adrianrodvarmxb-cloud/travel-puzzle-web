@@ -42,6 +42,8 @@ export type PaymentEvent =
   | { type: "released"; paymentId: string | null; paymentIntent: string; reason: string | null }
   /** REQ-11701 (dictamen 21-12-2026): el cliente autorizó su viaje (sesión mode=setup); el folio está en la metadata. */
   | { type: "autorizado"; folio: string; sessionId: string; setupIntent: string }
+  /** REQ-11701 (condición 4): el cliente pagó con su clic el enlace de 24 h de una pieza que su banco había rechazado. */
+  | { type: "pieza_pagada"; folio: string; itemId: string; paymentIntent: string | null }
   | { type: "ignore" };
 
 const str = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
@@ -76,6 +78,12 @@ export function parsePaymentEvent(event: unknown): PaymentEvent {
   if (e.type === "checkout.session.completed" && o.mode === "setup" && m0.uso === "mismo_viaje") {
     const folio = str(m0.folio), sessionId = str(o.id), setupIntent = str(o.setup_intent);
     return folio && sessionId && setupIntent ? { type: "autorizado", folio, sessionId, setupIntent } : { type: "ignore" };
+  }
+  // REQ-11701: pago de una pieza del carrito por su enlace de 24 h (no tiene Payment: se registra en CarritoCargo).
+  if (m0.uso === "pieza_carrito") {
+    const folio = str(m0.folio), itemId = str(m0.pieza);
+    const pagada = (e.type === "checkout.session.completed" || e.type === "checkout.session.async_payment_succeeded") && o.payment_status === "paid";
+    return pagada && folio && itemId ? { type: "pieza_pagada", folio, itemId, paymentIntent: str(o.payment_intent) ?? null } : { type: "ignore" };
   }
   const paymentId = m0.payment_id;
   const sessionId = o.id;

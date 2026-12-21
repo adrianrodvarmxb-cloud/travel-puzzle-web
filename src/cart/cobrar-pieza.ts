@@ -32,6 +32,7 @@ export async function cobrarPieza(d: CobroDeps, c: Confirmacion): Promise<Result
   const p = await d.leer(c.folio, c.itemId);
   if (!p || p.estado !== "autorizada" || !p.paymentMethod || !p.ultimos4) return "no_cobrar";
   if (p.cargo.intentos > 0) return p.cargo.estado === "cobrado" ? "listo" : "enlace_al_cliente"; // un solo intento
+  if (p.cargo.estado !== "pendiente") return "no_cobrar"; // el prestador no confirmó o la pieza se quitó: ya no se cobra
   if (!puedeCobrarPieza({ lineas: p.lineas, totalMxn: 0 }, c, p.yaCobradas)) return "no_cobrar";
   const linea = p.lineas.find((l) => l.itemId === c.itemId)!;
   const servicio = p.servicios[c.itemId] ?? c.itemId;

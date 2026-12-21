@@ -17,6 +17,8 @@ export interface NuevaAutorizacion {
   textoVersion: string; idioma: string; autorizacion: AutorizacionViaje;
   /** Nombre del servicio por pieza, para la lista que ve el cliente y los correos. */
   servicios: Record<string, string>;
+  /** Personas de cada pieza al autorizar: es lo que se le pide a su prestador (el carrito puede cambiar después). */
+  personas: Record<string, { adults: number; children: number }>;
 }
 
 export interface AutorizarDeps {
@@ -52,11 +54,13 @@ export async function autorizarViaje(
 
   const piezas: CartItem[] = [];
   const servicios: Record<string, string> = {};
+  const personas: NuevaAutorizacion["personas"] = {};
   for (const l of cart.lines) {
     if (l.quote || l.amount == null || !l.currency || !deps.puedeCobrar(l.provider)) continue;
     const politica = await deps.politica(l);
     if (!politica) continue;
     servicios[idDeLinea(l)] = l.title;
+    personas[idDeLinea(l)] = { adults: l.adults, children: l.children };
     piezas.push({ id: idDeLinea(l), providerId: l.provider, chargedBy: deps.nombreProveedor(l.provider), date: l.date, price: { amount: l.amount, currency: l.currency }, cancellationPolicy: { text: politica } } as unknown as CartItem);
   }
   const autorizacion = autorizacionViaje(piezas, (m) => deps.aMxn(m.amount, m.currency));
@@ -69,6 +73,6 @@ export async function autorizarViaje(
     successUrl: `${deps.baseUrl}/arma-tu-viaje?autorizado=${encodeURIComponent(folio)}`,
     cancelUrl: `${deps.baseUrl}/arma-tu-viaje`,
   }));
-  await deps.guardar({ folio, cartId: cart.id, email: b.data.email, userId, stripeCustomerId: customer, setupSessionId: sesion.id, textoVersion: TEXTO_AUTORIZACION_VERSION, idioma: b.data.idioma, autorizacion, servicios });
+  await deps.guardar({ folio, cartId: cart.id, email: b.data.email, userId, stripeCustomerId: customer, setupSessionId: sesion.id, textoVersion: TEXTO_AUTORIZACION_VERSION, idioma: b.data.idioma, autorizacion, servicios, personas });
   return { status: 200, body: { ok: true, url: sesion.url, folio } };
 }

@@ -15,7 +15,7 @@ import type { SweepDeps } from "./hold-sweep";
 import { purchaseHooksFromEnv } from "@/octo/deps";
 import { tangolHeldHookFromEnv } from "@/tangol/booking-deps";
 import { extimeHeldHookFromEnv } from "@/tourcms/reserva-deps"; // REQ-11174
-import { avisoPOReservaDeps, plazoRetencionDeps, reservaHeldHook } from "@/reservas-proveedor/deps";
+import { avisoPOReservaDeps, plazoRetencionDeps, reservaHeldHook, reservaPiezasHook } from "@/reservas-proveedor/deps";
 import { componerAfterHeld } from "./lib/after-held";
 import { avisarAlPO } from "@/proveedores/aviso-po";
 import { leerDestinos } from "@/proveedores/lib/destinos-po";
@@ -153,7 +153,7 @@ export function webhookDeps(): WebhookDeps {
     autorizoViaje: async (ev) => {
       const { registrarAutorizacion } = await import("@/cart/autorizado");
       const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch, apiBase: e.STRIPE_API_BASE });
-      return registrarAutorizacion(ev, {
+      const nueva = await registrarAutorizacion(ev, {
         leer: async (folio) => {
           const r = await prisma.carritoAutorizacion.findUnique({ where: { folio } });
           if (!r) return null;
@@ -170,6 +170,21 @@ export function webhookDeps(): WebhookDeps {
         enviar: (mm) => m.send({ ...mm, html: mm.text.split("\n").map((l) => `<p>${l.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!)}</p>`).join("") }),
         now: new Date(),
       });
+      // REQ-11701: ya autorizado, cada pieza se le pide a su prestador por el flujo de reservas-proveedor (gate B y bandeja).
+      // Si falla, la autorización queda firme (Stripe no debe reintentar el aviso) y el PO se entera.
+      if (nueva) await reservaPiezasHook(e)(ev.folio).catch((x) => {
+        console.error(`[carrito] solicitudes ${ev.folio}:`, (x as Error).message);
+        return m.team({ subject: `Viaje ${ev.folio}: no se pidieron sus piezas a los prestadores`, text: `El cliente autorizó su viaje ${ev.folio}, pero falló el paso que pide cada pieza a su prestador (${(x as Error).message.slice(0, 200)}). No se cobró nada. Pídelas a mano o avisa para reintentar.`, html: `<p>El cliente autorizó su viaje ${ev.folio}, pero falló el paso que pide cada pieza a su prestador. No se cobró nada.</p>` }).catch(() => {});
+      });
+      return nueva;
+    },
+    // REQ-11701 (condición 4): el cliente pagó el enlace de 24 h; solo cierra un cargo que su banco había rechazado.
+    piezaPagada: async (ev) => {
+      const { createCargoRepo } = await import("@/cart/cargo-repo");
+      const p = prisma as unknown as { $queryRawUnsafe<T>(q: string, ...v: unknown[]): Promise<T>; $executeRawUnsafe(q: string, ...v: unknown[]): Promise<number> };
+      const ok = await createCargoRepo({ all: (q, ...v) => p.$queryRawUnsafe(q, ...v), run: (q, ...v) => p.$executeRawUnsafe(q, ...v) }).pagadaPorEnlace(ev.folio, ev.itemId, ev.paymentIntent, new Date());
+      if (ok) await m.team({ subject: `Viaje ${ev.folio}: el cliente pagó una pieza por su enlace`, text: `El cliente pagó con su clic la pieza ${ev.itemId} del viaje ${ev.folio} (su banco había rechazado el cargo automático). Confírmale su lugar con el prestador.`, html: `<p>El cliente pagó con su clic la pieza ${ev.itemId} del viaje ${ev.folio}. Confírmale su lugar con el prestador.</p>` }).catch(() => {});
+      return ok;
     },
     plazoRetencion: plazoRetencionDeps(), // REQ-11383
     // REQ-11425 (REQ-10613): solo registran; la actualización condicional los hace idempotentes ante avisos repetidos.

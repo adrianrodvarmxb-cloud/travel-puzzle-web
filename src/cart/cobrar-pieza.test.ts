@@ -57,6 +57,12 @@ describe("cobrarPieza", () => {
     expect(await cobrarPieza({ ...d, cobrar }, confirmacion)).toBe("enlace_al_cliente");
     expect(cobrar).not.toHaveBeenCalled();
   });
+  it("REQ-11701: una pieza que su prestador no confirmó ya no se cobra", async () => {
+    const leer = base().leer;
+    const d = base({ leer: async () => ({ ...(await leer("TPV-1", "a"))!, cargo: { estado: "no_confirmada", intentos: 0, correoEnviado: false } }) });
+    expect(await cobrarPieza(d, confirmacion)).toBe("no_cobrar");
+    expect(d.log).toEqual([]);
+  });
   it("REQ-11701: sin autorización (o tarjeta quitada) no se cobra", async () => {
     const leer = base().leer;
     const d = base({ leer: async () => ({ ...(await leer("TPV-1", "a"))!, estado: "tarjeta_quitada" }) });
