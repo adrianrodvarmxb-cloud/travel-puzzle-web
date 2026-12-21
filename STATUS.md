@@ -3058,6 +3058,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11687 | Ficha con ≥10 reseñas indexable aunque su ciudad esté en noindex | NUEVO | src/destinations/lib/indexing.ts, locale.ts, page-model.ts, src/seo/lib/sitemaps.ts | src/destinations/lib/ficha-indexable-sola.test.ts | EN CURSO |
 | REQ-11688 | Descripción larga propia de cada ficha con reseñas de API y fuentes externas del proveedor | NUEVO | — | — | PENDIENTE |
 | REQ-11686 | «Entrar con Google» en producción con las claves del Worker (INC-041) | NUEVO (cambio de alcance de REQ-11677) | docs/incidentes/INC-041.md (configuración en Google Cloud y Cloudflare, sin código) | — (falta prueba automática) | EN CURSO |
+| REQ-11701 | Cobro del carrito: tarjeta una vez y un toque por pieza, cada una con su retención (R3-3) | NUEVO | docs/plan-cobro-carrito-2026-12-20.md, src/cart/lib/cobro.ts | src/cart/lib/cobro.test.ts (7 verdes, PR 1 de 4) | EN CURSO |
 | REQ-11701 | Cobro del carrito: tarjeta una vez y un toque por pieza, cada una con su retención (R3-3) | NUEVO | docs/plan-cobro-carrito-2026-12-20.md | (PR 1: src/cart/lib/cobro.test.ts) | EN CURSO |
 
 ## Lista de espera 6 idiomas — CERRADO 19 dic
