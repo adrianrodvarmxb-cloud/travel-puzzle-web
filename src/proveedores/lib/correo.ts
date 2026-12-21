@@ -1,4 +1,4 @@
-// Puro · REQ-1294 (P1 C, P2 B, P3): el correo que manda Mila. Plantillas en docs/proveedores/plantillas-correo.md.
+// Puro · REQ-1294 (P1 C, P2 B, P3): el correo que manda Mila. Plantillas aprobadas (texto original en el repo privado, REQ-11706).
 import { BLOQUEADOS } from "./identificar";
 import { MILA_COPIAS, MILA_REMITENTE, firmaMila } from "../../notifications/lib/remitente-mila";
 
