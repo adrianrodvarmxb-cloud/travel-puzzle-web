@@ -34,7 +34,7 @@ export function getDestinations(): Promise<CountryNode[]> {
   // forma de hoy) y el nuevo se arma en segundo plano, en vez de esperar 11–18 s en frío.
   const tree = cached(cacheKey("destinos", parts), POLICY.destinos /* REQ-11412, REQ-11454 */, () =>
     withRetry(() => loadTree(destinationsRepo(getD1() as unknown as D1Read, { storedRead: !!storedVersion }), new Date(), vis, { taxonomy, storedVersion })),
-    { previousKeys: previousVersionKeys("destinos", parts, 2), accept: isDestinationTree },
+    { previousKeys: previousVersionKeys("destinos", parts, 2), accept: isDestinationTree, swr: true }, // REQ-11454: vencida, copia + rearmado en segundo plano con candado
   );
   // REQ-11116: el orden de la Regla A se aplica después de la caché (la clave versionada de REQ-1359 no cambia).
   return isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>) ? tree.then(nonFreetourFirstTree) : tree;

@@ -14,7 +14,7 @@ const tours = [
   tour(10, 1, { title: "Coyoacán", reviews: 500 }),
   tour(10, 1, { title: "Xochimilco en trajinera", price: 25, reviews: 300 }),
   tour(10, 1, { title: "Lucha libre", reviews: 50 }),
-  tour(11, 1, { title: "Oaxaca mágico", reviews: 40 }),
+  tour(11, 1, { title: "Oaxaca mágico", reviews: 9 }), // REQ-11687: <10 reseñas, así su ficha sigue a su ciudad noindex (la ficha con ≥10 se prueba en ficha-indexable-sola.test.ts)
   tour(20, 2, { title: "Cusco colonial", reviews: 700 }),
 // REQ-1200: los hubs se prueban con tours que cuentan para indexar la ciudad (un proveedor con permiso);
 // las fichas de FREETOUR se prueban pasando `detail.providerId: "freetour"` o en los bloques REQ-831…833.
