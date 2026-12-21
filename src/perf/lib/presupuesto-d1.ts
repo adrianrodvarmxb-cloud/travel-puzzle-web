@@ -4,7 +4,7 @@
  * de D1 (`wrangler d1 insights`) sí lo dan por consulta, sin tocar el camino de las páginas. Lógica pura.
  */
 export interface InsightD1 { query: string; avgRowsRead: number; totalRowsRead: number; numberOfTimesRun: number }
-export interface EvaluacionD1 { ok: boolean; total: number; excedidas: InsightD1[]; consultas: InsightD1[]; totalReal?: number; dias?: DiaD1[] }
+export interface EvaluacionD1 { ok: boolean; total: number; excedidas: InsightD1[]; exentas?: InsightD1[]; consultas: InsightD1[]; totalReal?: number; dias?: DiaD1[] }
 /** REQ-11454: filas leídas reales de un día (GraphQL `d1AnalyticsAdaptiveGroups`, lo mismo que factura Cloudflare). */
 export interface DiaD1 { date: string; rowsRead: number }
 
@@ -24,14 +24,27 @@ export function totalesPorDiaD1(resp: unknown): DiaD1[] {
 /** Valores iniciales: se ajustan con las primeras corridas (el tope gratuito diario de D1 es 5,000,000 filas). */
 export const PRESUPUESTO_D1 = { filasPorEjecucion: 20_000, filasDelDia: 3_500_000 };
 
+/**
+ * REQ-11454 (PO, 20-12-2026, tarjeta «Excepción escrita»): armados programados que tienen que leer todo el catálogo
+ * (candidatas del inicio, `src/home`; árbol de destinos, `src/destinations/repository.ts` `tours()`). Quedan fuera del
+ * límite por ejecución mientras corran hasta `maxVecesDia`; sí cuentan en el total del día.
+ */
+export const ARMADOS_PROGRAMADOS = {
+  maxVecesDia: 24,
+  huellas: [/ROW_NUMBER\(\) OVER \(PARTITION BY t\.providerId/, /^\s*SELECT t\."id", t\."externalId", t\."slug", t\."cityId", t\."countryId",[\s\S]*t\."providerTitle"/],
+};
+const esArmadoProgramado = (c: InsightD1) =>
+  c.numberOfTimesRun <= ARMADOS_PROGRAMADOS.maxVecesDia && ARMADOS_PROGRAMADOS.huellas.some((h) => h.test(c.query));
+
 // REQ-11109
 // REQ-11454: con `dias`, el total del día es el real del último día completo, no la suma de las consultas listadas.
 export function evaluarPresupuestoD1(insights: InsightD1[], p = PRESUPUESTO_D1, dias: DiaD1[] = []): EvaluacionD1 {
   const consultas = [...insights].sort((a, b) => b.totalRowsRead - a.totalRowsRead);
   const total = consultas.reduce((s, c) => s + c.totalRowsRead, 0);
-  const excedidas = consultas.filter((c) => c.avgRowsRead > p.filasPorEjecucion);
+  const pesadas = consultas.filter((c) => c.avgRowsRead > p.filasPorEjecucion);
+  const exentas = pesadas.filter(esArmadoProgramado), excedidas = pesadas.filter((c) => !esArmadoProgramado(c)); // REQ-11454
   const totalReal = dias.length ? dias[dias.length - 1].rowsRead : undefined;
-  return { ok: excedidas.length === 0 && (totalReal ?? total) < p.filasDelDia, total, excedidas, consultas, ...(dias.length ? { totalReal, dias } : {}) };
+  return { ok: excedidas.length === 0 && (totalReal ?? total) < p.filasDelDia, total, excedidas, ...(exentas.length ? { exentas } : {}), consultas, ...(dias.length ? { totalReal, dias } : {}) };
 }
 
 const n = (x: number) => Math.round(x).toLocaleString("en-US");
@@ -43,6 +56,6 @@ export function reporteD1(e: EvaluacionD1, top = 10, p = PRESUPUESTO_D1): string
   const dias = e.dias ?? [];
   const real = dias.length ? ` · total real de D1 (${dias[dias.length - 1].date}): ${n(dias[dias.length - 1].rowsRead)}` : " · total real de D1: no disponible";
   const tendencia = dias.length ? ["", "| Día (UTC) | Filas leídas | Presupuesto |", "|---|---|---|", ...dias.map((d) => `| ${d.date} | ${n(d.rowsRead)} | ${d.rowsRead < p.filasDelDia ? "VERDE" : "ROJO"} |`)] : []; // REQ-11454
-  return [`**Resultado: ${e.ok ? "VERDE" : "ROJO"}**${real} · filas leídas (consultas listadas, último día): ${n(e.total)} · consultas sobre el presupuesto por ejecución: ${e.excedidas.length}`,
+  return [`**Resultado: ${e.ok ? "VERDE" : "ROJO"}**${real} · filas leídas (consultas listadas, último día): ${n(e.total)} · consultas sobre el presupuesto por ejecución: ${e.excedidas.length}${e.exentas?.length ? ` · armados programados del catálogo (excepción del PO, 20-12-2026): ${e.exentas.length}` : ""}`,
     ...tendencia, "", "| Consulta | Filas por ejecución | Veces | Filas totales |", "|---|---|---|---|", ...filas, ""].join("\n");
 }
