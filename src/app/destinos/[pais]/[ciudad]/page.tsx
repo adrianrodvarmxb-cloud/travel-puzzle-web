@@ -31,6 +31,7 @@ import { guideIn } from '@/destinations/lib/guia';
 import { CityGuideView } from '@/components/destinations/CityGuideView';
 import { cityGuideArticleLd } from '@/seo/lib/guia-ld';
 import { localizedUrl } from '@/i18n/lib/alternates';
+import { unaTarjetaPorMarca } from '@/trips/lib/equivalentes'; // REQ-11715
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ pais: string; ciudad: string }> };
@@ -106,7 +107,7 @@ export default async function CityPage({ params }: Props) {
             )}
             {(transport.length > 0 || city.transportTrips.length > 0) && (
                 <Section id="traslados" title={k.transfersSection} subtitle={k.transfersSubtitle}>
-                    {city.transportTrips.length > 0 && <TourGrid tours={city.transportTrips} lang={lang} />}
+                    {city.transportTrips.length > 0 && <TourGrid tours={unaTarjetaPorMarca(city.transportTrips, (t) => ({ ciudad: t.city, precio: t.ownPrice?.amount, moneda: t.ownPrice?.currency })) /* REQ-11715 */} lang={lang} />}
                     {transport.length > 0 && <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {transport.map((c) => (
                             <li key={c.id} className="flex flex-col rounded-2xl border border-white/10 bg-[#121D45] p-5 text-white">
