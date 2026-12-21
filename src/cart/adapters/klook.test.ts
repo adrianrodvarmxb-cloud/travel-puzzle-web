@@ -28,3 +28,12 @@ describe("Klook por Travelpayouts", () => {
     expect(await a.charge({ id: "it9", externalId: o.externalId, cartId: "c42" } as never, {} as never)).toEqual({ kind: "redirect", url: klookLink("city/99999-puno", { cartId: "c42", itemId: "it9" }) });
   });
 });
+
+describe("Lista real de Klook", () => {
+  it("REQ-11551: la lista no trae ciudades con Tiqets ni Go City, y Puno sale con su página de Klook", () => {
+    expect(klookPath("PE", "Puno")).toBe("destination/c21817-puno/1-things-to-do");
+    expect(klookPath("PT", "Lisboa")).toBeNull();
+    expect(klookPath("ES", "Madrid")).toBeNull();
+    expect(klookPath("NI", "Granada")).toBeNull();
+  });
+});
