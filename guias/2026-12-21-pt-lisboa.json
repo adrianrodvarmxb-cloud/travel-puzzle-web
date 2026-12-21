@@ -1,0 +1,87 @@
+{
+  "pais": "pt",
+  "ciudad": "lisboa",
+  "nombre": "Lisboa",
+  "targetTerm": "que ver en lisboa",
+  "titulo": "Qué ver en Lisboa: Belém, Alfama y la ruta a Sintra",
+  "publishedAt": "2026-12-22",
+  "author": "editorial",
+  "origen": "agente-diario",
+  "enBreve": "En Lisboa lo principal es Belém, con el Monasterio de los Jerónimos y la Torre de Belém, que la [UNESCO](https://whc.unesco.org/en/list/263/) reconoce como Patrimonio Mundial, y Alfama, el barrio más antiguo de la ciudad, según [Wikipedia](https://en.wikipedia.org/wiki/Lisbon). Con un día más se hace la excursión a Sintra y Cascais. Para una primera visita bastan tres o cuatro días.",
+  "sections": [
+    {
+      "h2": "¿Qué ver en Belém?",
+      "answer": "El Monasterio de los Jerónimos, que se empezó a construir en 1502, y la Torre de Belém, levantada para recordar el viaje de Vasco da Gama, según la [UNESCO](https://whc.unesco.org/en/list/263/).",
+      "body": [
+        "La [UNESCO](https://whc.unesco.org/en/list/263/) explica que los dos están a la entrada del puerto de Lisboa y que recuerdan los grandes viajes marítimos que dieron forma al mundo moderno.",
+        "Belém está a orillas del río, al oeste del centro. Ve temprano para entrar al monasterio con menos gente y deja la tarde para caminar por la ribera."
+      ]
+    },
+    {
+      "h2": "¿Qué tiene de especial Alfama?",
+      "answer": "Es el barrio más antiguo de Lisboa, que sobrevivió al terremoto de 1755 y cuyo nombre viene del árabe, según [Wikipedia](https://en.wikipedia.org/wiki/Lisbon).",
+      "body": [
+        "La misma [página](https://en.wikipedia.org/wiki/Lisbon) cuenta que Alfama baja por la ladera sur desde el Castillo de San Jorge hasta el río Tajo. Sus calles son estrechas y con muchas escaleras, así que conviene recorrerla a pie y con calzado cómodo.",
+        "En esta página hay free tours por Alfama y por el centro. En un free tour reservar no tiene costo y, al terminar, le das al guía la cantidad que te parezca justa."
+      ]
+    },
+    {
+      "h2": "¿Qué experiencias hay en Lisboa?",
+      "answer": "Las que más se reservan son «Recorrido por el arte urbano de Lisboa con un colectivo local de arte urbano», de 3 horas, y «El Pubcrawl de Lisboa», de 5 horas, según la [ficha de Lisboa](/destinos/pt/lisboa).",
+      "body": [
+        "El arte urbano es una forma distinta de conocer barrios que quedan fuera de las rutas clásicas, y el recorrido nocturno sirve para ver cómo vive la ciudad de noche.",
+        "Si viajas en pareja o en grupo, revisa también las salidas en barco al atardecer, que tienen ficha en la misma página."
+      ]
+    },
+    {
+      "h2": "¿Cómo ir de Lisboa a Sintra y Cascais?",
+      "answer": "En una excursión de un día: «Excursión de un día a Sintra, Cascais y Estoril desde Lisboa» dura unas 8 horas, según la [página de Lisboa](/destinos/pt/lisboa).",
+      "body": [
+        "Sintra y Cascais están al oeste de la ciudad, más cerca del Atlántico, y por eso su clima es más fresco que el de Lisboa, explica [Wikipedia](https://en.wikipedia.org/wiki/Lisbon). Lleva una chamarra ligera aunque en Lisboa haga calor.",
+        "Para comparar opciones lee [excursiones de un día desde Lisboa](/blog/europa/excursiones-de-un-dia-desde-lisboa) y [tours guiados en Lisboa](/blog/europa/tours-guiados-en-lisboa), revisa todo lo que hay en [Portugal](/destinos/pt) y en el [blog de Europa](/blog/europa). Si prefieres que te ayudemos a ordenar los días, escríbenos y te armamos tu viaje."
+      ]
+    }
+  ],
+  "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 21 de diciembre de 2026) y del catálogo del sitio.",
+  "en": {
+    "nombre": "Lisbon",
+    "targetTerm": "what to see in lisbon",
+    "titulo": "What to see in Lisbon: Belém, Alfama and the Sintra trip",
+    "enBreve": "In Lisbon the main sights are Belém, with the Monastery of the Hieronymites and the Tower of Belém, which [UNESCO](https://whc.unesco.org/en/list/263/) lists as World Heritage, and Alfama, the city's oldest district, according to [Wikipedia](https://en.wikipedia.org/wiki/Lisbon). With one more day you can do the trip to Sintra and Cascais. Three or four days are enough for a first visit.",
+    "sections": [
+      {
+        "h2": "What is there to see in Belém?",
+        "answer": "The Monastery of the Hieronymites, begun in 1502, and the Tower of Belém, built to commemorate Vasco da Gama's voyage, according to [UNESCO](https://whc.unesco.org/en/list/263/).",
+        "body": [
+          "[UNESCO](https://whc.unesco.org/en/list/263/) explains that both stand at the entrance to Lisbon harbour and recall the great sea voyages that shaped the modern world.",
+          "Belém is on the river, west of the centre. Go early to enter the monastery with fewer people and save the afternoon for a walk along the waterfront."
+        ]
+      },
+      {
+        "h2": "What makes Alfama special?",
+        "answer": "It is Lisbon's oldest district, it survived the 1755 earthquake and its name comes from Arabic, according to [Wikipedia](https://en.wikipedia.org/wiki/Lisbon).",
+        "body": [
+          "The same [page](https://en.wikipedia.org/wiki/Lisbon) says Alfama runs down the southern slope from São Jorge Castle to the Tagus River. Its streets are narrow and full of stairs, so it is best explored on foot and in comfortable shoes.",
+          "This page has free tours of Alfama and the centre. On a free tour, booking is free and at the end you give the guide what you think is fair."
+        ]
+      },
+      {
+        "h2": "What experiences are there in Lisbon?",
+        "answer": "The ones booked most are «Recorrido por el arte urbano de Lisboa con un colectivo local de arte urbano», 3 hours, and «El Pubcrawl de Lisboa», 5 hours, according to the [Lisbon page](/destinos/pt/lisboa).",
+        "body": [
+          "Street art is a different way to discover neighbourhoods outside the classic routes, and the night outing shows you how the city lives after dark.",
+          "If you travel as a couple or a group, also check the sunset boat trips, which have listings on the same page."
+        ]
+      },
+      {
+        "h2": "How do you get from Lisbon to Sintra and Cascais?",
+        "answer": "On a day trip: «Excursión de un día a Sintra, Cascais y Estoril desde Lisboa» takes about 8 hours, according to the [Lisbon page](/destinos/pt/lisboa).",
+        "body": [
+          "Sintra and Cascais lie west of the city, closer to the Atlantic, so their climate is cooler than Lisbon's, explains [Wikipedia](https://en.wikipedia.org/wiki/Lisbon). Bring a light jacket even if it is warm in Lisbon.",
+          "To compare options read [day trips from Lisbon](/blog/europa/excursiones-de-un-dia-desde-lisboa) and [guided tours in Lisbon](/blog/europa/tours-guiados-en-lisboa), see everything in [Portugal](/destinos/pt) and on the [Europe blog](/blog/europa). If you'd like help planning your days, write to us and we'll put your trip together."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 21 December 2026) and the site's catalog."
+  }
+}
