@@ -27,8 +27,8 @@ Ninguna sesión, agente ni tarea programada le manda una tarjeta o pregunta al P
 4. La regla de decisión del PO (10-12-2026): decidir como los referentes (Viator, GetYourGuide, Civitatis) + lo que define cada proveedor.
 Si una de las cuatro lo resuelve, NO se pregunta: se aplica y se le avisa en una línea con la fuente (cláusula y página, correo, fecha de la decisión). Solo se pregunta lo que ninguna resuelve, o lo que mueve dinero, es legal/firma, público o irreversible, y la tarjeta dice por qué no lo resolvieron las cuatro. Una pregunta del PO en el chat («quiero X») ya es la decisión: no se le pregunta de nuevo con otra opción recomendada.
 
-## Lecciones que se repiten (PO, 18-12-2026, tarjeta «Sí, todas»; fuente `docs/lecciones.md`)
-Antes de cada tarea se leen las lecciones de su área; toda corrección agrega su fila L-### el mismo turno.
+## Lecciones que se repiten (PO, 18-12-2026, tarjeta «Sí, todas»; fuente en el repo privado: `travel-puzzle-privado/docs/lecciones.md`)
+Antes de cada tarea se leen las lecciones de su área; toda corrección agrega su fila L-### el mismo turno, allá y por PR. Las de proveedores van en `travel-puzzle-privado/proveedores/lecciones-proveedores.md` (LP-###). Este repo es público: aquí no se crea `docs/lecciones.md` (REQ-11717).
 - M1 «Listo» solo con evidencia en producción (URL, curl o PR fusionado y desplegado), nunca al decidir ni con el PR abierto.
 - M3 Toda petición o promesa entra al libro único (`control/peticiones-vivas.json`) con dueño el mismo turno; ningún hilo se resuelve ni una tarjeta se da por cerrada con algo pendiente adentro.
 - M4 Se prueba con respuestas reales del proveedor guardadas como fixture y con más de un proveedor, no solo con fixtures idealizados de uno.
