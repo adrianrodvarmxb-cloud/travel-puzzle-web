@@ -25,6 +25,12 @@
   5. REQ-11579, páginas por atracción (3 o más tours): plan do-plan primero.
 - **Reglas:** un cambio por PR, tests primero, humo 390/1366, `npx tsc --noEmit`; lo visible espera el OK de Adri; sin fachadas.
 
+## TRASPASO — Opt-in de WhatsApp (REQ-11710) y Tiqets (REQ-11711)
+
+Dictamen: `docs/legal/consulta-optin-whatsapp-tiqets-2026-12-21.md` (PR #1603, fusionado). Adri aprobó el 21-12 19:40 UTC por tarjeta: textos de las casillas A (avisos del viaje) y B (recomendaciones y ofertas), sin marcar y aparte; párrafo del Aviso de privacidad (6 idiomas); y la migración del registro por canal (con respaldo antes).
+- Construir con pruebas REQ-11710: casillas sin marcar a 390 y 1366; registro por canal, finalidad, versión, fecha, método e IP; «Mi cuenta → Preferencias» con revocar y BAJA por Mila en producción antes de publicar el aviso; ningún marketing sin B ni a quien esté en baja. Migración: `folio.ts migracion`, bandera apagada.
+- REQ-11711: correo de Mila a Travelpayouts enviado el 21-12 03:06 UTC (hilo 1a2947695c44097c); seguimiento jue 24-12. Tiqets sigue publicado (PR #1502) y no se firma contrato directo.
+
 ## TRASPASO 19/20 dic (3.ª ronda) — lo que no entró en la 1.ª ni en la 2.ª
 
 Pedido de Adri (20-12-2026 00:10 UTC, hilo «Quitar Tootbus de la ficha de Big Bus París»): «hoy hicimos dos traspasos a Duet y logró identificar varias cosas que no pasaste, como la implementación de Eurorutas, activación de Hotelbeds y otras más; usa los plugins o herramientas que sean necesarias para hacer auditoría seria de verdad y hacer un nuevo traspaso con todo lo que falta». Hilo: «Auditar y traspasar a Duet todo lo que falta». Corte: main 6d911e7.
