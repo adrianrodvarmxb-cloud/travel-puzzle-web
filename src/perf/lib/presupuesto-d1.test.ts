@@ -95,3 +95,26 @@ describe("REQ-11454: presupuesto de D1 con el total real del día", () => {
     expect(md).toContain("| 2026-12-19 | 3,000,000 | VERDE |");
   });
 });
+
+// REQ-11454 (PO, 20-12-2026, tarjeta «Excepción escrita»): los armados programados que leen todo el catálogo (candidatas
+// del inicio, árbol de destinos) quedan fuera del límite por ejecución mientras corran pocas veces al día; sí cuentan en el total.
+describe("REQ-11454: armados programados del catálogo exentos del límite por ejecución", () => {
+  const candidatas = "SELECT id FROM (SELECT t.id, ROW_NUMBER() OVER (PARTITION BY t.providerId ORDER BY t.id) AS rn FROM Tour t) WHERE rn <= ?";
+  const destinos = 'SELECT t."id", t."externalId", t."slug", t."cityId", t."countryId", es."title" AS "title", t."providerTitle" FROM "Tour" t';
+
+  it("REQ-11454: candidatas (1 vez al día) y destinos (8) no cuentan como excedidas y el reporte las lista aparte", () => {
+    const r = evaluarPresupuestoD1([q(candidatas, 77_254, 1), q(destinos, 38_112, 8)], PRESUPUESTO_D1, [{ date: "2026-12-21", rowsRead: 1_000_000 }]);
+    expect(r.excedidas).toEqual([]);
+    expect(r.exentas?.map((e) => e.avgRowsRead).sort()).toEqual([38_112, 77_254]);
+    expect(r.ok).toBe(true);
+    expect(reporteD1(r)).toContain("armados programados del catálogo (excepción del PO, 20-12-2026): 2");
+  });
+  it("REQ-11454: si un armado corre más de 24 veces al día vuelve a contar como excedida", () => {
+    const r = evaluarPresupuestoD1([q(destinos, 38_112, 40)]);
+    expect(r.excedidas).toHaveLength(1);
+    expect(r.ok).toBe(false);
+  });
+  it("REQ-11454: cualquier otra consulta pesada sigue excedida", () => {
+    expect(evaluarPresupuestoD1([q("SELECT * FROM Tour", 30_000, 1)]).excedidas).toHaveLength(1);
+  });
+});
