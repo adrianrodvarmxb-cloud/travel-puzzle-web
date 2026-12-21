@@ -18,6 +18,8 @@ export function paramsSesionAutorizacion(o: OpcionesSesion): Record<string, stri
     cancel_url: o.cancelUrl,
     "consent_collection[payment_method_reuse_agreement][position]": "hidden",
     "custom_text[submit][message]": `Autorizas a Travel Puzzle a cobrar cada servicio de tu viaje ${o.folio}, hasta $${mxn(o.totalMxn)} MXN en total, cuando su prestador lo confirme. No la usaremos para nada más.`,
+    "metadata[folio]": o.folio,
+    "metadata[uso]": "mismo_viaje",
     "setup_intent_data[metadata][folio]": o.folio,
     "setup_intent_data[metadata][texto_version]": o.version,
     "setup_intent_data[metadata][total_mxn]": o.totalMxn.toFixed(2),

@@ -45,6 +45,13 @@ export function createStripeClient({ secretKey, fetch, apiBase }: { secretKey: s
       if (typeof c.id !== "string" || !/^cus_[A-Za-z0-9]+$/.test(c.id)) throw new Error("Stripe: cliente sin id");
       return c.id;
     },
+    // REQ-11701: la tarjeta que verificó la sesión de autorización del viaje.
+    async retrieveSetupIntentCard(id: string): Promise<{ paymentMethod: string; ultimos4: string } | null> {
+      if (!/^seti_[A-Za-z0-9]+$/.test(id)) throw new Error("Stripe: SetupIntent inválido");
+      const si = (await call("GET", `/setup_intents/${id}?expand[]=payment_method`)) as { payment_method?: { id?: string; card?: { last4?: string } } };
+      const pm = si.payment_method;
+      return pm?.id && /^\d{4}$/.test(pm.card?.last4 ?? "") ? { paymentMethod: pm.id, ultimos4: pm.card!.last4! } : null;
+    },
     // REQ-159
     async createCheckoutSession(params: Record<string, string>): Promise<{ id: string; url: string }> {
       const s = await post("/checkout/sessions", params);

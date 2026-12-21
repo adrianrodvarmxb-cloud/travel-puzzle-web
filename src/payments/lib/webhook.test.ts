@@ -131,3 +131,15 @@ describe("parsePaymentEvent: reembolsos y liberaciones (REQ-11425)", () => {
     expect(parsePaymentEvent({ type: "payment_intent.canceled", data: { object: { id: "cs_x", object: "checkout.session" } } })).toEqual({ type: "ignore" });
   });
 });
+
+describe("autorización del viaje del carrito (dictamen 21-12-2026)", () => {
+  const ev = (o: Record<string, unknown>) => ({ type: "checkout.session.completed", data: { object: { id: "cs_1", mode: "setup", setup_intent: "seti_1", metadata: { folio: "TPV-1", uso: "mismo_viaje" }, ...o } } });
+  it("REQ-11701: una sesión mode=setup del carrito es «autorizado» con folio, sesión y SetupIntent", () => {
+    expect(parsePaymentEvent(ev({}))).toEqual({ type: "autorizado", folio: "TPV-1", sessionId: "cs_1", setupIntent: "seti_1" });
+  });
+  it("REQ-11701: sin folio, sin SetupIntent u otro uso se ignora; nunca se toma por un pago", () => {
+    expect(parsePaymentEvent(ev({ setup_intent: null }))).toEqual({ type: "ignore" });
+    expect(parsePaymentEvent(ev({ metadata: { uso: "mismo_viaje" } }))).toEqual({ type: "ignore" });
+    expect(parsePaymentEvent(ev({ metadata: { folio: "TPV-1", uso: "otro" } }))).toEqual({ type: "ignore" });
+  });
+});
