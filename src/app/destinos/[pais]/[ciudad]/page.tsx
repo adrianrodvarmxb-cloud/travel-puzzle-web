@@ -31,6 +31,7 @@ import { guideIn } from '@/destinations/lib/guia';
 import { CityGuideView } from '@/components/destinations/CityGuideView';
 import { cityGuideArticleLd } from '@/seo/lib/guia-ld';
 import { localizedUrl } from '@/i18n/lib/alternates';
+import { unaTarjetaPorMarca } from '@/trips/lib/equivalentes'; // REQ-11715
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ pais: string; ciudad: string }> };
@@ -64,7 +65,7 @@ export default async function CityPage({ params }: Props) {
     const db: TripCitiesDb = { trip: { findMany: (args) => (getPrisma() as unknown as TripCitiesDb).trip.findMany(args) } };
     const requestCities = await Promise.all(DEFAULT_REGISTRY.filter((e) => e.adapter === 'request').map(async (e) => [e.id, await providerCities(db, e.provider, providerCitiesMemo) /* REQ-11454 */] as const));
     const groups = hubModel(DEFAULT_REGISTRY, { whatsapp: contactFromEnv(env).whatsapp, citiesByEntry: Object.fromEntries(requestCities) });
-    const transport = cityTransportCards(groups, city.name, trasladosMode(env) !== 'hidden').map((c) => transportCardIn(c, lang)); // REQ-11427 REQ-11528
+    const transport = cityTransportCards(groups, city.name, trasladosMode(env) !== 'hidden', city.transportTrips.length > 0).map((c) => transportCardIn(c, lang)); // REQ-11427 REQ-11528
     // REQ-172: el transporte (Big Bus…) no es un tour: city.ownTrips ya no lo trae; va en Traslados.
     // REQ-11116 (Regla A): con ORDEN_NO_FREETOUR_PRIMERO, en esta sección lo no FREETOUR primero (viajes incluidos).
     const tours = cityToursSection(city, isOrdenNoFreetourPrimero(env));
@@ -106,7 +107,7 @@ export default async function CityPage({ params }: Props) {
             )}
             {(transport.length > 0 || city.transportTrips.length > 0) && (
                 <Section id="traslados" title={k.transfersSection} subtitle={k.transfersSubtitle}>
-                    {city.transportTrips.length > 0 && <TourGrid tours={city.transportTrips} lang={lang} />}
+                    {city.transportTrips.length > 0 && <TourGrid tours={unaTarjetaPorMarca(city.transportTrips, (t) => ({ ciudad: t.city, precio: t.ownPrice?.amount, moneda: t.ownPrice?.currency })) /* REQ-11715 */} lang={lang} />}
                     {transport.length > 0 && <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {transport.map((c) => (
                             <li key={c.id} className="flex flex-col rounded-2xl border border-white/10 bg-[#121D45] p-5 text-white">

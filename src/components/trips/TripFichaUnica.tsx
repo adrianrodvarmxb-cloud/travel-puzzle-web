@@ -53,7 +53,8 @@ import type { FichaLang } from '@/ficha/lib/model';
 import { leerPrefill } from '@/ficha/lib/prefill';
 import type { TripData } from '@/components/trips/TripDetailView';
 import { transportForPlace } from '@/trips/cross-sell';
-import { esHopOn } from '@/trips/lib/equivalentes'; // REQ-11674
+import { esHopOn, leerTripCard, opcionesDeMarca } from '@/trips/lib/equivalentes'; // REQ-11674, REQ-11715
+import { OpcionesDeMarca } from './OpcionesDeMarca'; // REQ-11715
 import { crossSellDeps } from '@/trips/cross-sell-deps';
 import { nearbyUnifiedEnabled } from '@/geo/lib/near';
 import { transferCard, transferCardEnabled } from '@/trips/lib/transfer-card';
@@ -88,9 +89,14 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
     // REQ-005/006, REQ-10752: la franja de transporte de hoy (misma regla que la ficha de tours); si falla, el bloque no sale.
     const place = { city: trip.cities[0] ?? null, country: trip.countries[0] ?? null };
     const point = trip.meetingPoints.find((p) => typeof p.lat === 'number' && typeof p.lng === 'number');
+    // REQ-11715: las demás opciones de la misma marca (Big Bus, Tootbus) en la ciudad; van en el panel y no como complemento.
+    const marca = trip.kind === 'transporte'
+        ? await crossSellDeps().tripCards(lang).then((cards) => opcionesDeMarca(cards.filter((t) => t.kind === 'transporte'), trip.id, leerTripCard))
+            .catch((e) => { console.error('[viajes] opciones de la marca:', (e as Error).message); return null; })
+        : null;
     const transport = await transportForPlace(place, lang, crossSellDeps(), { unified: nearbyUnifiedEnabled(env), origin: { point: point ? { lat: point.lat as number, lng: point.lng as number } : null, provider: null },
         equivalentOf: { proveedor: (trip as { agencyId?: string | null }).agencyId ?? null, hopOn: esHopOn([trip.titleEs, trip.summaryEs]) } }) // REQ-11674
-        .then((items) => items.filter((i) => i.id !== trip.id))
+        .then((items) => items.filter((i) => i.id !== trip.id && !marca?.opciones.some((o) => o.id === i.id)))
         .catch((e) => { console.error('[viajes] venta cruzada:', (e as Error).message); return []; });
     // REQ-10753: tarjeta de Kiwitaxi (nunca en FREETOUR; aquí el viaje es propio o de agencia).
     const kiwitaxi = transferCard({ cityName: place.city, tourId: trip.id, provider: 'propios', lang, enabled: transferCardEnabled(env) });
@@ -147,6 +153,7 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
     const controls: BookingControls = {
         'request-form': () => (
             <div className="space-y-5" data-control-viaje="cotizacion">
+                {marca && <OpcionesDeMarca marca={marca.marca} opciones={marca.opciones} actual={trip.id} lang={lang} />}
                 {calendario && trip.kind !== 'personalizado' ? (
                     // REQ-11147: un clic en el calendario llena la fecha de la solicitud.
                     <SectionBoundary name="calendario-viaje">
@@ -164,7 +171,7 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
                 )}
             </div>
         ),
-        ...(bigBusRef ? { 'purchase-box': () => <SectionBoundary name="compra-bigbus"><BigBusBuyBox cityRef={bigBusRef} lang={lang === 'en' ? 'en' : 'es'} today={new Date().toISOString().slice(0, 10)} /></SectionBoundary> } : {}),
+        ...(bigBusRef ? { 'purchase-box': () => <SectionBoundary name="compra-bigbus">{marca && <OpcionesDeMarca marca={marca.marca} opciones={marca.opciones} actual={trip.id} lang={lang} />}<BigBusBuyBox cityRef={bigBusRef} lang={lang === 'en' ? 'en' : 'es'} today={new Date().toISOString().slice(0, 10)} /></SectionBoundary> } : {}),
     };
     // REQ-10860: el mapa del punto de encuentro como children del bloque 11.
     const punto = unica.page.views['punto-de-encuentro'];

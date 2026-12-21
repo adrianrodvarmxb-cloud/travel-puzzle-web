@@ -18,6 +18,7 @@ import { providerCitiesMemo } from '@/companions/cities-cache';
 import { getPrisma } from '@/lib/prisma';
 import { loadTripCards } from '@/trips/public-load';
 import { TRANSPORT_SECTION_ID, transportTrips } from '@/trips/lib/public';
+import { leerTripCard, unaTarjetaPorMarca } from '@/trips/lib/equivalentes';
 import { tripCopy } from '@/trips/lib/copy';
 import { ExperienceCard } from '@/components/tours/ExperienceCard';
 import { fromTripCard } from '@/tours/lib/card-sources';
@@ -53,7 +54,7 @@ export default async function TrasladosPage() {
   const hub = mode === 'cart-entry' ? await loadHub(env) : null;
   // REQ-172: viajes de tipo transporte publicados (Big Bus…), con TRANSPORT_ENABLED y sin depender de ARMA_TU_VIAJE_ENABLED.
   // loadTripCards ya respeta el interruptor y, si la base falla, devuelve [] (la sección no sale y el resto sigue).
-  const transportList = transport ? transportTrips(await loadTripCards('es')) : [];
+  const transportList = transport ? unaTarjetaPorMarca(transportTrips(await loadTripCards('es')), leerTripCard) /* REQ-11715 */ : [];
   if (mode === 'hidden' && !transportList.length) notFound();
   const tc = tripCopy('es');
   const contact = contactFromEnv(env);

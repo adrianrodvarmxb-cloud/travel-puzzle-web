@@ -386,15 +386,16 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
 
 export interface TransportCard { id: string; title: string; description: string; chargedByLabel: string; price: string | null; href: string; label: string; external: boolean }
 
+// REQ-11715: `yaListados` = la sección ya muestra los viajes de transporte de la ciudad; el enlace a su listado sobra.
 // REQ-088: sección Traslados de la ciudad desde el registro de complementos (src/companions), sin código por proveedor.
-export function cityTransportCards(groups: HubGroup[], cityName: string, transfersVisible: boolean): TransportCard[] {
+export function cityTransportCards(groups: HubGroup[], cityName: string, transfersVisible: boolean, yaListados = false): TransportCard[] {
   const here = fold(cityName);
   return groups
     .filter((g) => g.group === "transporte")
     .flatMap((g) => g.cards)
     .flatMap((c): TransportCard[] => {
       if (c.cta.kind === "widget") return transfersVisible ? [{ ...pick(c), href: "/traslados", label: c.cta.label, external: false }] : [];
-      if (!c.cities.some((x) => fold(x) === here)) return [];
+      if (!c.cities.some((x) => fold(x) === here) || (yaListados && c.cta.kind === "catalog")) return [];
       return [{ ...pick(c), href: c.cta.url, label: c.cta.label, external: c.cta.kind !== "catalog" }]; // REQ-11595
     });
 }
