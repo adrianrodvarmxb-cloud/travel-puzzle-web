@@ -33,7 +33,8 @@ export async function verifyStripeSignature(payload: string, header: string | nu
 
 export type PaymentEvent =
   | { type: "paid"; paymentId: string; sessionId: string; amountCentavos: number; paymentIntent: string | null }
-  | { type: "held"; paymentId: string; sessionId: string; amountCentavos: number; paymentIntent: string | null }
+  /** REQ-11701: `customer`, el cliente de Stripe cuando la sesión ofreció guardar la tarjeta. */
+  | { type: "held"; paymentId: string; sessionId: string; amountCentavos: number; paymentIntent: string | null; customer?: string }
   | { type: "expired"; paymentId: string; sessionId: string }
   /** REQ-11425: Stripe reembolsó un cargo (desde el sitio, Mila o el panel de Stripe). `full`: ya no queda nada por reembolsar. */
   | { type: "refunded"; paymentId: string | null; paymentIntent: string; refundedCentavos: number; amountCentavos: number; full: boolean }
@@ -78,6 +79,7 @@ export function parsePaymentEvent(event: unknown): PaymentEvent {
       type: "held", paymentId, sessionId,
       amountCentavos: typeof o.amount_total === "number" ? o.amount_total : 0,
       paymentIntent: typeof o.payment_intent === "string" ? o.payment_intent : null,
+      ...(str(o.customer) ? { customer: str(o.customer) as string } : {}), // REQ-11701
     };
   }
   if (e.type === "checkout.session.completed" || e.type === "checkout.session.async_payment_succeeded") {

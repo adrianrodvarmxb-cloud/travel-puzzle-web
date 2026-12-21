@@ -57,18 +57,18 @@ describe("REQ-11409: ronda de la lista de espera", () => {
   });
   it("REQ-11409: sin WhatsApp conectado, quien solo dejó WhatsApp no recibe oferta ni aparta lugar", async () => {
     const { add, mails, deps, estado } = setup();
-    add("a", 30, { email: null, whatsapp: "526184486729" }); add("b", 10);
+    add("a", 30, { email: null, whatsapp: "525550000001" }); add("b", 10);
     await runWaitlistRound(deps());
     expect(estado()).toEqual({ a: "waiting", b: "offered" });
     expect(mails.map((m) => m.to)).toEqual(["b@x.mx"]);
   });
   it("REQ-11409: con WhatsApp conectado avisa por los dos canales y lo anota", async () => {
     const { add, deps, db } = setup();
-    add("a", 30, { whatsapp: "526184486729" });
+    add("a", 30, { whatsapp: "525550000001" });
     const wa: string[] = [];
     const s = await runWaitlistRound(deps({ whatsapp: async (e) => { wa.push(`${e.whatsapp} ${e.reservarUrl.slice(0, 44)} oferta ${e.oferta}`); return true; } }));
     expect(s).toMatchObject({ correos: 1, whatsapps: 1 });
-    expect(wa).toEqual(["526184486729 https://travelpuzzle.com.mx/lista-de-espera/ oferta 1"]);
+    expect(wa).toEqual(["525550000001 https://travelpuzzle.com.mx/lista-de-espera/ oferta 1"]);
     expect(JSON.parse(String((db.raw.prepare(`SELECT "avisos" FROM "WaitlistEntry"`).all()[0] as { avisos: string }).avisos)).map((x: { canal: string }) => x.canal)).toEqual(["email", "whatsapp"]);
   });
   it("REQ-11409: si el correo falla queda anotado como error y la ronda sigue; un evento caído no tumba las demás fechas", async () => {
