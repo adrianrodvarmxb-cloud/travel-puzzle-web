@@ -345,6 +345,14 @@ Pedido de Adri (19-12-2026 16:15 UTC): «toda la carga pesada pendiente de este 
 - **Alcance:** manifiesto con nombre e ícono y botón «Instalar app» (en iPhone se instala a mano). Después, avisos push de la reserva (skill `push-app-cerrada`).
 - **Cuándo:** se arranca solo cuando los frentes 1-16 estén cerrados.
 
+## TRASPASO — Auditoría UX/UI premium (va AL FINAL)
+Pedido de Adri (19 dic 18:33 UTC): «cuando ya esté todo, una auditoría de UX y UI para que la experiencia sea premium, clara, ligera, completa; usa los plugins disponibles que necesites». Arranca solo cuando todos los frentes del traspaso tengan su línea «Hecho».
+- **Recorrido:** inicio; /tours con mapa y filtros; buscador; /destinos (país y ciudad); una ficha de cada tipo; Arma tu viaje, vacío y con complementos; «Tu viaje por día»; /traslados; pago hasta antes de cobrar; Mi reserva por enlace; blog y guías. Todo en 390 y 1366, en español e inglés.
+- **Plugins y skills:** `ux-ui-audit`, `design:design-critique`, `design:accessibility-review`, `design:ux-copy`, `claude-site-audit:site-audit`, Impeccable (`detect` contra producción, sin guardar nada en su servicio) y `frontend-design` en cada corrección.
+- **Lo que ya está auditado:** se cruza con `/mnt/project-files/auditorias/impecable-2026-12-18/informe.md`, con el informe de diseño del 17 dic y con la ola 4 (REQ-11606/11607), y no se duplica.
+- **Entrega:** informe en `docs/auditorias/ux-ui-premium-<fecha>.md` con hallazgos P1/P2/P3 foliados, cada uno con evidencia medida y captura. Las correcciones van por olas, un PR por ola, con capturas antes/después. Nada visible se fusiona sin el OK de Adri.
+- **Prompt:** `/mnt/project-files/control/traspaso-duet/prompt-duet-auditoria-ux-ui-2026-12-19.md`.
+
 ## TRASPASO 19 dic — Rediseño de marca
 
 Este frente lo continúa otra sesión de Claude Code (pedido de Adri, 19 dic 2026 05:27 UTC). Hilo de origen: «Revisar diseño de todo el sitio». Frente #1360. Memoria: `diseno-sitio-17dic.md`.
@@ -3089,6 +3097,15 @@ Frente «Encender los mejores complementos de Arma tu viaje». Lo retoma otra se
 - **Pendiente:** capturas 390/1366 o video corto del journey completo (ficha → agregar → carrito con complementos → pago → postcompra), pedido por Adri el 19 dic a las 00:40 UTC. Para previsualizar sirve `/arma-tu-viaje?viaje=cmw1idsek0000psp7jr3wx6oe&fecha=2027-01-15&adultos=2&ninos=0`.
 - **Ligas** (marker 800669, trs 595791; `PROGRAMS` en `src/cart/adapters/travelpayouts.ts`): Tiqets p=2074 c=89 · Klook p=4110 c=137 · Welcome Pickups p=8919 c=627 · Yesim p=5998 c=224 · Radical Storage p=5867 c=209 · Compensair p=4129 c=86 · AirHelp p=9139 c=120 · Go City p=1942 c=62 · GetTransfer p=4439 c=147. El detalle está en `docs/taxonomia/cola-travelpayouts-2026-12-18.md`.
 - **Reglas:** un PR por pieza con humo verde y OK visual de Adri (tarjeta «Sí, publícalo»). Correr `npx tsc --noEmit` con un `data/countries.json` temporal que no se commitea. No subir netos ni comisiones.
+- **Actualizado 19 dic 18:45 UTC (Adri: «que quede completo hoy»):** #1527 (Yesim) ya está en main (e461985). Para dar el frente por **completo** faltan tres piezas, cada una en su PR con humo verde y OK visual: Klook (REQ-11551), Radical Storage (REQ-11554, parche 0001 o rehecho) y AirHelp (REQ-11553, parche 0002 o rehecho). Las categorías bloqueadas se quedan ocultas, con esta causa:
+  - **Seguro (REQ-326):** no hay proveedor. En Travelpayouts está bloqueado hasta 1,000 visitas al mes durante 3 meses; Assist Card (REQ-11569) y Terrawind (REQ-11570) no han respondido. Solo se publica como liga de afiliado (CNSF, LISF art. 102).
+  - **Transporte interurbano (Omio, 12Go):** bloqueado en Travelpayouts por el mismo mínimo de visitas.
+  - **Alojamiento (Hotelbeds, REQ-10966):** no hay código y falta la certificación.
+  - **Visa y ETIAS:** ocultas hasta que ETIAS exista.
+  - **eSIM alternas:** Holafly (REQ-11568) espera la liga de Impact; Simigo va después (decisión de Adri, 19 dic).
+  - **Renta de autos:** queda fuera por alcance cerrado (Adri, 18 dic 19:09 UTC). No se abre sin una orden suya.
+  - Prompt para la sesión: `/mnt/project-files/control/traspaso-duet/prompt-duet-complementos-y-ux-2026-12-19.md`.
+  - Los parches 0001 y 0002 ya están aplicados sobre main en la rama `claude/complementos-parches-1797705704` (git am limpio). No hace falta subirlos: basta con abrir el PR desde esa rama.
 ## TRASPASO 19 dic — Reservas sin API (frente #1497, REQ-11657)
 Lo dejó el hilo «Construir el agente Reservas sin API» (19-12-2026 05:30 UTC) para seguirlo en otra sesión. Rama de trabajo: `claude/project-thread-uf09s9`. Si su PR ya se fusionó, se rearranca desde `origin/main`.
 
