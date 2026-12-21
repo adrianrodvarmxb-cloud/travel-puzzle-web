@@ -14,22 +14,29 @@ export const stripeApiBase = (base: string | undefined): string => baseLocal(bas
 
 export function createStripeClient({ secretKey, fetch, apiBase }: { secretKey: string; fetch: Fetch; apiBase?: string }) {
   const api = stripeApiBase(apiBase);
-  async function post(path: string, form: Record<string, string> = {}, idempotencyKey?: string) {
+  async function call(method: "GET" | "POST", path: string, form?: Record<string, string>, idempotencyKey?: string) {
     if (!secretKey) throw new Error("Falta STRIPE_SECRET_KEY");
     const res = await fetch(`${api}${path}`, {
-      method: "POST",
+      method,
       headers: {
-        Authorization: `Bearer ${secretKey}`, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": "2024-06-20",
+        Authorization: `Bearer ${secretKey}`, "Stripe-Version": "2024-06-20",
+        ...(form ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
         ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}), // REQ-3483: un reintento nunca cobra ni libera dos veces
       },
-      body: new URLSearchParams(form).toString(),
+      ...(form ? { body: new URLSearchParams(form).toString() } : {}),
       signal: AbortSignal.timeout(15000),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: { message?: string } } & Record<string, unknown>;
     if (!res.ok) throw new Error(`Stripe ${res.status}: ${json.error?.message ?? "sin detalle"}`);
     return json;
   }
+  const post = (path: string, form: Record<string, string> = {}, idempotencyKey?: string) => call("POST", path, form, idempotencyKey);
   return {
+    // REQ-11701: tarjetas que el cliente aceptó guardar (casilla de Stripe); la respuesta la lee tarjetaMasNueva.
+    async listCustomerCards(customerId: string): Promise<unknown> {
+      if (!/^cus_[A-Za-z0-9]+$/.test(customerId)) throw new Error("Stripe: cliente inválido");
+      return call("GET", `/customers/${customerId}/payment_methods?type=card&allow_redisplay=always&limit=10`);
+    },
     // REQ-159
     async createCheckoutSession(params: Record<string, string>): Promise<{ id: string; url: string }> {
       const s = await post("/checkout/sessions", params);
