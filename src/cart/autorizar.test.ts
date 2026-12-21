@@ -85,9 +85,9 @@ describe("autorizar el viaje (dictamen 21-12-2026)", () => {
   });
 
   it("REQ-11701: una pieza sin política de cancelación legible no se autoriza", async () => {
-    const { d, guardadas } = deps({ politica: async (l) => (l.ref === "a" ? null : "Sin reembolso") });
+    const { d, guardadas } = deps({ politica: async (l) => (l.ref === "a" ? null : "Sin reembolso.") });
     await autorizarViaje(d, "c", await pulsar(d), null);
-    expect(guardadas[0].autorizacion.lineas.map((l) => l.itemId)).toEqual(["b|2027-01-10"]);
+    expect(guardadas[0].autorizacion.lineas.map((l) => [l.itemId, l.politica])).toEqual([["b|2027-01-10", "Sin reembolso"]]); // sin punto doble en los correos
   });
 
   it("REQ-11701: si nada se puede pagar en línea, 409 sin crear cliente ni sesión", async () => {

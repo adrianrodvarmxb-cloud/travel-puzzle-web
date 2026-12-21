@@ -61,7 +61,7 @@ async function piezasPorAutorizar(deps: AutorizarDeps, cart: { id: string; lines
   for (const l of cart.lines) {
     const id = idDeLinea(l);
     if (ya.has(id) || l.quote || l.amount == null || !l.currency || !(await deps.puedeCobrar(l.provider))) continue;
-    const politica = await deps.politica(l, idioma);
+    const politica = (await deps.politica(l, idioma))?.trim().replace(/\.$/, ""); // los correos ya cierran la frase
     if (!politica) continue;
     servicios[id] = l.title;
     personas[id] = { adults: l.adults, children: l.children };

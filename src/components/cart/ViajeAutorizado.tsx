@@ -66,7 +66,7 @@ export function ViajeAutorizado({ viaje, t, lang }: { viaje: ViajeVista; t: stri
                     </li>
                 ))}
             </ul>
-            <p className="mt-2 font-bold text-white">{c.total}: {mxnTexto(viaje.totalMxn)}</p>
+            {(verificando || viaje.estado === 'autorizado') && <p className="mt-2 font-bold text-white">{c.total}: {mxnTexto(viaje.totalMxn)}</p>}
             <div className="mt-4">
                 {verificando && <button type="button" onClick={() => router.refresh()} className={btn}>{c.actualizar}</button>}
                 {viaje.estado === 'autorizado' && (porQuitar === 'tarjeta' ? confirmar('tarjeta', c.seguroTarjeta) : <button type="button" onClick={() => setPorQuitar('tarjeta')} className={btn}>{c.quitarTarjeta}</button>)}

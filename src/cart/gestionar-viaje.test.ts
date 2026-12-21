@@ -33,6 +33,7 @@ describe("quitar servicio y quitar tarjeta (dictamen 21-12-2026, condición 7)",
     expect(t.avisos).toHaveLength(1);
     expect(t.avisos[0]).toContain("Rajastán 8 días (Exotic Escapes, 2027-03-10)");
     expect(t.borrarTarjeta).not.toHaveBeenCalled();
+    expect((await verViaje(FOLIO, t.firma, t.d))!.totalMxn).toBe(1890.5); // lo quitado ya no suma
     expect((await quitarDelViaje({ folio: FOLIO, t: t.firma, itemId: PIEZA }, t.d)).status).toBe(409);
     await t.repo.marcarCorreo(FOLIO, PIEZA, NOW);
     expect(await t.repo.apartar(FOLIO, PIEZA, 48500, NOW)).toBe(false); // ya no se puede cobrar

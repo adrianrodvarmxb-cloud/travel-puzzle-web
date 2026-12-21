@@ -66,6 +66,12 @@ export async function autorizarDeps(host: string | null): Promise<AutorizarDeps>
         },
         politica: async (l: ServerCartLine, idioma) => {
             const s = await slugDe(l.ref).catch(() => null);
+            if (s?.source === 'viaje') {
+                // La política completa, con todos sus tramos, tal como sale en la ficha del viaje: es lo que el cliente acepta.
+                const [{ loadTripBySlug }, { policyLines, politicaConRespaldo }, { tripCopy }] = await Promise.all([import('@/trips/public-load'), import('@/trips/lib/cancel-policy'), import('@/trips/lib/copy')]);
+                const t = (await loadTripBySlug(s.slug).catch(() => null))?.trip;
+                return t ? policyLines(politicaConRespaldo(t.cancellation, { tripId: t.id, agencyId: (t as { agencyId?: string | null }).agencyId ?? null }), tripCopy(idioma), idioma).join(' ').trim() || null : null;
+            }
             const f = s ? await cd.ficha(s.source, s.slug, idioma === 'es' ? 'es' : 'en').catch(() => null) : null;
             const c = f?.ficha.cancellation;
             return c?.text?.trim() || cancellationSummary(c?.hours, idioma);

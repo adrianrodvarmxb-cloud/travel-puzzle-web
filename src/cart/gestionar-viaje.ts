@@ -20,6 +20,9 @@ export interface GestionDeps {
   log?(m: string): void;
 }
 
+/** Lo que ya no se va a cobrar no suma en el total máximo. */
+const SIN_CARGO = ["quitada", "no_confirmada", "no_pagada"];
+
 // REQ-11701
 export async function verViaje(folio: unknown, firma: unknown, d: Pick<GestionDeps, "repo" | "secreto">): Promise<ViajeVista | null> {
   if (!(await firmaValida(d.secreto, folio, firma))) return null;
@@ -27,7 +30,7 @@ export async function verViaje(folio: unknown, firma: unknown, d: Pick<GestionDe
   if (!a) return null;
   const abierta = a.estado === "autorizada";
   return {
-    folio: a.folio, ultimos4: a.ultimos4, totalMxn: Math.round(a.lineas.reduce((s, l) => s + l.montoMxn, 0) * 100) / 100,
+    folio: a.folio, ultimos4: a.ultimos4, totalMxn: Math.round(a.lineas.filter((l) => !SIN_CARGO.includes(a.cargos[l.itemId]?.estado ?? "")).reduce((s, l) => s + l.montoMxn, 0) * 100) / 100,
     estado: a.estado === "pendiente" ? "verificando" : abierta ? "autorizado" : a.estado === "tarjeta_quitada" ? "tarjeta_quitada" : "cerrado",
     piezas: a.lineas.map((l) => {
       const estado = (a.cargos[l.itemId]?.estado ?? (a.estado === "cerrada" ? "quitada" : "pendiente")) as EstadoPieza;
