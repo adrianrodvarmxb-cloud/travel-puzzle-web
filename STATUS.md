@@ -14,6 +14,17 @@
   7. **Escaneo (REQ-11709):** `/claude-security` sobre `travel-puzzle-web` y `travel-puzzle-privado`, esfuerzo medio. El plugin pide que Adri acepte tiempo y costo: es tu primer paso, con una tarjeta de una pregunta. Cada hallazgo válido entra con folio.
 - **Reglas:** un cambio por PR, tests primero, humo 390/1366, `npx tsc --noEmit`; escribir en D1 de producción y los secretos esperan a Adri; nada de force-push ni de reescribir `main`.
 
+## TRASPASO — Cómo sale Travel Puzzle en Google (PRIORIDAD 2, justo después de «Mover lo sensible» y de D1)
+- **Pedido de Adri** (18-12-2026 16:14 UTC, REQ-11581, hilo «Posicionar el sitio en otros países»): «haz lo necesario para que cuando nos busquen parezca todo esto customizado a travel y aún más útil de alto impacto» (captura de Mega Travel) y 16:17: «investiga cómo lo hacen referentes y haz que contenga todo ello y lo supere». Subido a prioridad el 21-12 (02:27 UTC).
+- **Estado verificado el 21-12:** título y descripción del inicio YA en producción («Travel Puzzle: viajes, circuitos y tours desde México», PR #1449; curl 21-12). REQ-11581 sigue EN CURSO solo porque falta cerrarlo con evidencia. Libro H-67 con su siguiente paso viejo.
+- **Orden:**
+  1. REQ-11581 y REQ-11576/11577: verificar en producción (curl de title, description y JSON-LD) y pasar a CUMPLIDO (PR solo docs).
+  2. REQ-11582, sitelinks por región (como Mega Travel y Civitatis): plan do-plan y UNA tarjeta a Adri antes de crear páginas de primer nivel.
+  3. REQ-11583, ficha de Google Business Profile: es de Adri; prepárale los pasos uno por uno.
+  4. REQ-11584, blog en el buscador: sitemap del blog en el índice y revisión en Search Console.
+  5. REQ-11579, páginas por atracción (3 o más tours): plan do-plan primero.
+- **Reglas:** un cambio por PR, tests primero, humo 390/1366, `npx tsc --noEmit`; lo visible espera el OK de Adri; sin fachadas.
+
 ## TRASPASO 19/20 dic (3.ª ronda) — lo que no entró en la 1.ª ni en la 2.ª
 
 Pedido de Adri (20-12-2026 00:10 UTC, hilo «Quitar Tootbus de la ficha de Big Bus París»): «hoy hicimos dos traspasos a Duet y logró identificar varias cosas que no pasaste, como la implementación de Eurorutas, activación de Hotelbeds y otras más; usa los plugins o herramientas que sean necesarias para hacer auditoría seria de verdad y hacer un nuevo traspaso con todo lo que falta». Hilo: «Auditar y traspasar a Duet todo lo que falta». Corte: main 6d911e7.
