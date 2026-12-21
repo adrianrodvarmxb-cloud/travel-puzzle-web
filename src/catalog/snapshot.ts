@@ -35,7 +35,7 @@ export function loadCatalog(language: string): Promise<CatalogEntry[]> {
   // T4: v3 agrega el formato de la taxonomía a cada entrada (lo usa /tours solo con TAXONOMY_FILTERS_ENABLED).
   const storedVersion = storedReadVersion(process.env as Record<string, string | undefined>); // REQ-11445
   const SQL = sqlFor(!!storedVersion);
-  return cached(cacheKey('catalog', { language, v: CATALOG_VERSION, shape: CATALOG_SHAPE }) /* REQ-10993: v7 = fechas en una cadena (historial en CATALOG_VERSION) */, POLICY.catalogo /* REQ-11412: 3 h */, () =>
+  return cached(cacheKey('catalog', { language, v: CATALOG_VERSION, shape: CATALOG_SHAPE }) /* REQ-10993: v7 = fechas en una cadena (historial en CATALOG_VERSION) */, POLICY.catalogo /* REQ-11412; REQ-11454: 1 día */, () =>
     withRetry(async () => {
       const db = getD1() as unknown as { prepare(s: string): { bind(...v: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }> } } };
       const classify = catalogClassifier(DEFAULT_DICTIONARY, DEFAULT_MAPPINGS, DEFAULT_GATES, { storedVersion }); // REQ-11445
