@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { loadCardSources, toCard, type CardSource, type CardSourcesMemo } from "./public-load";
 import { POLICY } from "@/cache/edge";
-import { KV_FAMILIES } from "@/cache/lib/tiered-l2";
+import { KV_FAMILIES, LEASE_FAMILIES } from "@/cache/lib/tiered-l2";
 
 // Fila mínima de Trip como la devuelve Prisma (con agencia y fechas Date).
 const row = (id: string, kind = "tour") => ({
@@ -53,12 +53,15 @@ describe("REQ-11454: tarjetas de viajes propios con una sola lectura de D1 para 
     await expect(loadCardSources(vis, memo, read)).rejects.toThrow("D1 saturada");
     expect((await loadCardSources(vis, memo, read)).length).toBe(1);
   });
-  it("REQ-11454: el memo real va sin idioma, con la frescura de los listados (5 min) y fuera de KV", () => {
+  // REQ-11454 (20-12-2026, run 50587607436): la copia por centro de datos se rearmaba 2,114 veces al día (3 páginas, 2.7 M
+  // filas). Pasa a KV con candado y rearmado en segundo plano (4.6 MB: dato pesado del gate A de REQ-11002); misma frescura.
+  it("REQ-11454: el memo real va sin idioma, con la frescura de los listados (5 min), en KV con candado y swr", () => {
     const src = readFileSync("src/trips/card-sources-cache.ts", "utf8");
-    expect(src).toMatch(/cacheKey\("tripCardSources", \{ own: [^}]*\}\), POLICY\.toursList/);
+    expect(src).toMatch(/cacheKey\("tripCardSources", \{ own: [^}]*\}\), POLICY\.toursList, load, \{ swr: true \}\)/);
     expect(src).not.toMatch(/lang/);
     expect(POLICY.toursList.ttlSec).toBe(300);
-    expect(KV_FAMILIES).not.toContain("tripCardSources");
+    expect(KV_FAMILIES).toContain("tripCardSources");
+    expect(LEASE_FAMILIES).toContain("tripCardSources");
     expect(readFileSync("src/trips/public-load.ts", "utf8")).toMatch(/loadCardSources\(vis, tripCardSourcesMemo\)/);
   });
 });

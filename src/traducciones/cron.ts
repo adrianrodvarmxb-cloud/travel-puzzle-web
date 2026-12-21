@@ -9,7 +9,7 @@
  */
 import { chunk, parseModelOutput, protectTerms, restoreTerms, type TargetLang } from "@/trips/lib/translation";
 import { translateTripLang } from "@/trips/translate";
-import { corridaN, elegirViajes, MAX_LLAMADAS_IA, offsetPorReloj, ordenDeLados, PAGINA_TOURS, PAGINA_VIAJES, PLAZO_MS, type ViajeFuente } from "./lib/plan";
+import { corridaN, elegirViajes, LOTE_SIN_INGLES, MAX_LLAMADAS_IA, offsetPorReloj, ordenDeLados, PAGINA_TOURS, PAGINA_VIAJES, PLAZO_MS, VENTANA_SIN_INGLES, ventanaPorReloj, type ViajeFuente } from "./lib/plan";
 import { armarTraduccion, fuenteTour, huellaTour, idiomasPendientes, MAX_CARACTERES_TOUR, promptTour, type FilaTraducida, type TourEs } from "./lib/tangol";
 
 type TripDeps = Parameters<typeof translateTripLang>[2];
@@ -32,6 +32,8 @@ export interface CronTraduccionesDeps {
   tours: {
     columnaHuella(): Promise<boolean>;
     faltantes(limit: number): Promise<TourLeido[]>;
+    /** REQ-11694: tours sin fila en inglés (opcional para no romper dependencias viejas). */
+    sinIngles?(limit: number): Promise<TourLeido[]>;
     contar(): Promise<number>;
     pagina(offset: number, limit: number): Promise<TourLeido[]>;
     guardar(g: { tourId: string; language: TargetLang; fila: FilaTraducida; url: string; srcHash: string }): Promise<void>;
@@ -97,14 +99,18 @@ export async function correrTraducciones(d: CronTraduccionesDeps): Promise<Repor
     return true;
   }
 
-  // REQ-11033 REQ-11529: tours de Tangol; primero los que nunca se tradujeron, si no, la página de revisión del reloj.
+  // REQ-11033 REQ-11529 REQ-11694: tours de Tangol; primero el inglés que falta, luego los que nunca se tradujeron, si no, la página de revisión del reloj.
   async function tours() {
     if (!(await d.tours.columnaHuella())) { rep.saltos.push("tours: falta la migración 0049 (srcHash)"); return; }
-    let lista = await d.tours.faltantes(5);
+    // REQ-11694: el inglés primero; mientras haya tours sin inglés, cada tour recibe solo el inglés y se pasa al siguiente.
+    // REQ-11694: ventana que avanza con el reloj sobre un lote, para no atorarse en tours que la IA no termina.
+    const sinIngles = d.tours.sinIngles ? ventanaPorReloj(await d.tours.sinIngles(LOTE_SIN_INGLES), n, VENTANA_SIN_INGLES) : [];
+    const soloIngles = sinIngles.length > 0;
+    let lista = soloIngles ? sinIngles : await d.tours.faltantes(5);
     if (!lista.length) lista = await d.tours.pagina(offsetPorReloj(n, await d.tours.contar(), PAGINA_TOURS), PAGINA_TOURS);
     for (const t of lista) {
       const huella = huellaTour(t.es);
-      const pendientes = idiomasPendientes(huella, t.otras);
+      const pendientes = idiomasPendientes(huella, t.otras).filter((l) => !soloIngles || l === "en");
       if (!pendientes.length) continue;
       const fuente = fuenteTour(t.es);
       if (!fuente.title) { rep.saltos.push(`tour ${t.tourId}: sin título en español`); continue; }
