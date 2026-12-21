@@ -23,16 +23,16 @@ describe("REQ-1568: resumen semanal fuera de la ventana de 24 h", () => {
       const b = JSON.parse(String(init.body));
       llamadas.push({ url, numero: b.numero, plantilla: b.plantilla });
       // El 618 está fuera de la ventana y el negocio no tiene plantilla aprobada; los otros dos, dentro.
-      return b.numero === "5216181129459"
+      return b.numero === "5215550000002"
         ? new Response(JSON.stringify({ error: "fuera_de_ventana_sin_plantilla" }), { status: 502 })
         : new Response(JSON.stringify({ ok: true }), { status: 200 });
     }));
     const deps = proveedoresDeps({ MILA_AVISOS_URL: "https://mila.test/api/avisos", MILA_AVISOS_SECRET: "x", RESEND_API_KEY: "" });
-    const r = await mandarResumen({ repo, avisar: deps.avisar, hoy: "2026-11-09T15:00:00Z", destinos: ["5215548538822", "5216181129459", "5215536490320"] });
+    const r = await mandarResumen({ repo, avisar: deps.avisar, hoy: "2026-11-09T15:00:00Z", destinos: ["5215548538822", "5215550000002", "5215536490320"] });
     expect(r.enviados).toBe(2);
-    expect(r.errores).toEqual(["5216181129459: avisos 502"]);
+    expect(r.errores).toEqual(["5215550000002: avisos 502"]);
     // Una sola llamada por número (sin reintento) y todas al puente de avisos de Mila (sin otro canal: ni correo ni otra URL).
-    expect(llamadas.map((l) => l.numero)).toEqual(["5215548538822", "5216181129459", "5215536490320"]);
+    expect(llamadas.map((l) => l.numero)).toEqual(["5215548538822", "5215550000002", "5215536490320"]);
     expect(new Set(llamadas.map((l) => l.url))).toEqual(new Set(["https://mila.test/api/avisos"]));
     expect(llamadas.every((l) => l.plantilla === "resumen_proveedores")).toBe(true);
   });

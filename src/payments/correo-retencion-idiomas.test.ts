@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildHeldCustomerEmail, IDIOMAS_RETENCION, idiomaRetencion, type PayMailInput } from "./lib/email";
 import { handleStripeWebhook, type WebhookDeps } from "./service";
 
-const base: PayMailInput = { ref: "SOL-20261216-ABCD", tripTitle: "Petra 8 días", firstName: "Ana", kind: "total", centavos: 4_500_000, logoUrl: "https://travelpuzzle.com.mx/brand/logo-tp-oscuro.png", whatsapp: "526181129459", operador: "Jordan Experience" };
+const base: PayMailInput = { ref: "SOL-20261216-ABCD", tripTitle: "Petra 8 días", firstName: "Ana", kind: "total", centavos: 4_500_000, logoUrl: "https://travelpuzzle.com.mx/brand/logo-tp-oscuro.png", whatsapp: "525550000002", operador: "Jordan Experience" };
 
 // Lo que cada idioma debe decir: título, «no es un cobro», liberación sin costo y la etiqueta del operador.
 const ESPERADO: Record<string, { titulo: string; noCobro: string; libera: string; operador: string; html: string }> = {
