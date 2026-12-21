@@ -65,7 +65,7 @@ export default async function CityPage({ params }: Props) {
     const db: TripCitiesDb = { trip: { findMany: (args) => (getPrisma() as unknown as TripCitiesDb).trip.findMany(args) } };
     const requestCities = await Promise.all(DEFAULT_REGISTRY.filter((e) => e.adapter === 'request').map(async (e) => [e.id, await providerCities(db, e.provider, providerCitiesMemo) /* REQ-11454 */] as const));
     const groups = hubModel(DEFAULT_REGISTRY, { whatsapp: contactFromEnv(env).whatsapp, citiesByEntry: Object.fromEntries(requestCities) });
-    const transport = cityTransportCards(groups, city.name, trasladosMode(env) !== 'hidden').map((c) => transportCardIn(c, lang)); // REQ-11427 REQ-11528
+    const transport = cityTransportCards(groups, city.name, trasladosMode(env) !== 'hidden', city.transportTrips.length > 0).map((c) => transportCardIn(c, lang)); // REQ-11427 REQ-11528
     // REQ-172: el transporte (Big Bus…) no es un tour: city.ownTrips ya no lo trae; va en Traslados.
     // REQ-11116 (Regla A): con ORDEN_NO_FREETOUR_PRIMERO, en esta sección lo no FREETOUR primero (viajes incluidos).
     const tours = cityToursSection(city, isOrdenNoFreetourPrimero(env));
