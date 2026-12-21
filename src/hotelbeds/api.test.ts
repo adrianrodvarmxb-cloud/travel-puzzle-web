@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createHotelbedsApi, createHotelbedsActivitiesApi, HOTELBEDS_ACTIVITIES_TEST_BASE, HOTELBEDS_TEST_BASE, HotelbedsError } from "./api";
+import { createHotelbedsApi, createHotelbedsActivitiesApi, createHotelbedsTransfersApi, HOTELBEDS_ACTIVITIES_TEST_BASE, HOTELBEDS_TEST_BASE, HotelbedsError } from "./api";
 
 function fakeFetch(status: number, body: unknown) {
   return vi.fn(async () => new Response(JSON.stringify(body), { status }));
@@ -43,5 +43,19 @@ describe("REQ-11698: cliente de la Activities API de Hotelbeds", () => {
   });
   it("REQ-11698: sin llaves de actividades no se crea", () => {
     expect(() => createHotelbedsActivitiesApi({ apiKey: "k", secret: "", fetch: fakeFetch(200, {}) })).toThrow();
+  });
+});
+
+describe("REQ-11699: cliente de la Transfers API de Hotelbeds", () => {
+  it("REQ-11699: va a transfer-api 1.0 del ambiente de prueba; la simulación de cancelación lleva simulation=true", async () => {
+    const f = fakeFetch(200, {});
+    const api = createHotelbedsTransfersApi({ apiKey: "k", secret: "s", fetch: f });
+    await api.cancelar("102-2", true);
+    await api.cancelar("102-2", false);
+    const urls = f.mock.calls.map((c) => (c as unknown as [string, RequestInit])[0]);
+    expect(urls).toEqual([
+      "https://api.test.hotelbeds.com/transfer-api/1.0/bookings/en/reference/102-2?simulation=true",
+      "https://api.test.hotelbeds.com/transfer-api/1.0/bookings/en/reference/102-2",
+    ]);
   });
 });
