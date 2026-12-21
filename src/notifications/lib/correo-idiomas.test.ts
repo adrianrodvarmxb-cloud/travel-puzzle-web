@@ -16,11 +16,11 @@ describe("REQ-11476: pie legal y botón de Mila de los correos en los 6 idiomas 
     expect(mensajeMila({ lang: "es", folio: "SOL-1", quiero: "tengo una duda" })).toBe("Hola Mila, tengo la reserva SOL-1 y tengo una duda.");
     expect(mensajeMila({ lang: "en", folio: "SOL-1", quiero: "I have a question" })).toBe("Hi Mila, I have booking SOL-1 and I have a question.");
     expect(mensajeMila({ lang: "zh", quiero: "x" })).toBe("Hola Mila, x.");
-    expect(botonMila({ lang: "zh", whatsapp: "526181129459", quiero: "x" }).text).toContain("Escríbele a Mila por WhatsApp");
+    expect(botonMila({ lang: "zh", whatsapp: "525550000002", quiero: "x" }).text).toContain("Escríbele a Mila por WhatsApp");
   });
 
   it("REQ-11476: botón y nota en francés", () => {
-    const b = botonMila({ lang: "fr", whatsapp: "526181129459", folio: "SOL-1", quiero: "x" });
+    const b = botonMila({ lang: "fr", whatsapp: "525550000002", folio: "SOL-1", quiero: "x" });
     expect(b.html).toContain("Écrivez à Mila sur WhatsApp");
     expect(b.html).toContain("Le message contient déjà votre référence SOL-1.");
   });
