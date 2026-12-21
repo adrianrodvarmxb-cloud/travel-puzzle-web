@@ -275,6 +275,17 @@ describe("retención al solicitar (REQ-3482)", () => {
     };
   }
 
+  it("REQ-11701: PR 3b: la retención liga el cliente de Stripe a la cuenta solo si el pago salió de una cuenta con sesión", async () => {
+    const conCuenta = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_h1", amount_total: 150000, payment_intent: "pi_h1", customer: "cus_7", metadata: { payment_id: "pay_h1", hold: "1", user_id: "u1" } } } });
+    const guardar = vi.fn(async () => undefined);
+    await handleStripeWebhook(conCuenta, "sig", whDeps({ guardarClienteStripe: guardar }));
+    expect(guardar).toHaveBeenCalledWith("u1", "cus_7");
+    const sinCuenta = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_h1", amount_total: 150000, payment_intent: "pi_h1", customer: "cus_7", metadata: { payment_id: "pay_h1", hold: "1" } } } });
+    const g2 = vi.fn(async () => undefined);
+    await handleStripeWebhook(sinCuenta, "sig", whDeps({ guardarClienteStripe: g2 }));
+    expect(g2).not.toHaveBeenCalled();
+  });
+
   it("REQ-10794: el correo de la retención nombra al operador de la reserva", async () => {
     const d = whDeps({ findRequest: vi.fn(async () => ({ ...request, operador: "Exotic Escapes" })) });
     await handleStripeWebhook(heldEvent, "sig", d);

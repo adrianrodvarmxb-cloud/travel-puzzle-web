@@ -70,6 +70,11 @@ describe("parsePaymentEvent: retención", () => {
     id: "cs_h1", payment_status: "unpaid", amount_total: 150000, currency: "mxn", payment_intent: "pi_h1",
     metadata: { payment_id: "pay_h1", request_id: "req_1", kind: "total", hold: "1" }, ...over,
   });
+  it("REQ-11701: PR 3b: la cuenta con sesión (metadata user_id) viaja en el evento; sin ella, no", () => {
+    const meta = { payment_id: "pay_h1", hold: "1", user_id: "u1" };
+    expect(parsePaymentEvent({ type: "checkout.session.completed", data: { object: hold({ customer: "cus_7", metadata: meta }) } })).toMatchObject({ customer: "cus_7", userId: "u1" });
+    expect(parsePaymentEvent({ type: "checkout.session.completed", data: { object: hold({ customer: "cus_7" }) } })).not.toHaveProperty("userId");
+  });
   it("REQ-3482: sesión completada con la marca de retención → held (aunque Stripe diga unpaid)", () => {
     expect(parsePaymentEvent({ type: "checkout.session.completed", data: { object: hold() } })).toEqual({
       type: "held", paymentId: "pay_h1", sessionId: "cs_h1", amountCentavos: 150000, paymentIntent: "pi_h1",

@@ -125,6 +125,10 @@ describe("REQ-11701: retención con tarjeta guardada (cobro por pieza del carrit
     expect("customer_creation" in p).toBe(false);
     expect(p["saved_payment_method_options[payment_method_save]"]).toBe("enabled");
   });
+  it("REQ-11701: PR 3b: con cuenta, la sesión lleva metadata user_id; sin cuenta, no", () => {
+    expect(buildCheckoutParams({ ...base, guardarTarjeta: { customer: null, userId: "u1" } })["metadata[user_id]"]).toBe("u1");
+    expect("metadata[user_id]" in buildCheckoutParams({ ...base, guardarTarjeta: { customer: null } })).toBe(false);
+  });
   it("REQ-11701: sin la opción, la sesión es igual que hoy; un id de cliente inválido no se manda", () => {
     const hoy = buildCheckoutParams(base);
     expect("customer" in hoy || "customer_creation" in hoy || "saved_payment_method_options[payment_method_save]" in hoy).toBe(false);
