@@ -18,13 +18,14 @@ export interface KvLike {
 // REQ-11412: `homeTourCandidates`, las candidatas sin idioma del inicio y sus carruseles; `homeStats`, cifras y continentes.
 // REQ-11412 (reporte de D1 del 16-12-2026): `tours-metadata` (COUNT de activos, 4.5 M filas/día) y `countries` (GROUP BY por
 // país, 3 M/día): sin idioma y con resultado chico; en KV los rearma un centro de datos en vez de cada uno.
-export const KV_FAMILIES = ["catalog", "destinos", "home", "homeCarouselOrder", "homeCarouselPage", "catalogTotal", "homeTourCandidates", "homeStats", "homeGeo", "tours-metadata", "countries"] as const;
+export const KV_FAMILIES = ["catalog", "destinos", "home", "homeCarouselOrder", "homeCarouselPage", "catalogTotal", "homeTourCandidates", "homeStats", "homeGeo", "tours-metadata", "countries", "tripCardSources"] as const;
 /**
  * REQ-10987 (18-12-2026, «D1 DB is overloaded» del deploy 50145104415): familias con candado global de recarga. Solo un
  * isolate en el mundo rearma de D1 a la vez el índice del catálogo o el árbol de destinos.
  */
 // REQ-11454 (reporte de D1 del 20-12-2026, run 50585884965): también las memorias sin idioma del inicio (candidatas: 77 mil filas).
-export const LEASE_FAMILIES = ["catalog", "destinos", "homeTourCandidates", "homeStats", "homeGeo"] as const;
+// REQ-11454 (run 50587607436): `tripCardSources`, los viajes publicados sin idioma (4.6 MB; 2,114 rearmados al día por centro de datos).
+export const LEASE_FAMILIES = ["catalog", "destinos", "homeTourCandidates", "homeStats", "homeGeo", "tripCardSources"] as const;
 const LEASE_PREFIX = "lease:";
 /** KV exige un TTL de al menos 60 s. */
 const KV_MIN_TTL = 60;
