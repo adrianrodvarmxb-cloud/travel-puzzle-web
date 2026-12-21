@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { registrarAutorizacion, type AutorizadoDeps, type AutorizacionGuardada } from "./autorizado";
 
 const a: AutorizacionGuardada = {
-  folio: "TPV-1", email: "ana@example.com", setupSessionId: "cs_v1", estado: "pendiente", idioma: "es", textoVersion: "2026-12-21",
+  folio: "TPV-1", cartId: "cart1", customer: "cus_1", email: "ana@example.com", setupSessionId: "cs_v1", estado: "pendiente", idioma: "es", textoVersion: "2026-12-21",
   lineas: [{ itemId: "a|2027-01-10", opera: "Tangol", providerId: "tangol", fecha: "2027-01-10", montoMxn: 1000, politica: "Gratis hasta 24 h antes" }],
   servicios: { "a|2027-01-10": "Tango show" }, totalMxn: 1000,
 };
@@ -13,6 +13,8 @@ function deps(over: Partial<AutorizadoDeps> = {}) {
     leer: async () => a,
     tarjeta: async () => ({ paymentMethod: "pm_1", ultimos4: "1234" }),
     marcar: vi.fn(async () => true),
+    repetidas: async () => [],
+    descartar: vi.fn(async () => {}),
     enviar: vi.fn(async () => {}),
     urlReserva: async (f) => `https://travelpuzzle.com.mx/arma-tu-viaje?autorizado=${f}&t=firma`,
     now: new Date("2026-12-21T20:00:00Z"),
@@ -46,5 +48,19 @@ describe("registrar la autorización del viaje (dictamen 21-12-2026)", () => {
     const d = deps({ tarjeta: async () => null });
     await expect(registrarAutorizacion(ev, d)).rejects.toThrow();
     expect(d.marcar).not.toHaveBeenCalled();
+  });
+
+  it("REQ-11701: dos pestañas: lo ya autorizado no se vuelve a pedir ni a cobrar; si todo se repite, se cierra y se borra la tarjeta", async () => {
+    const dos = { ...a, lineas: [...a.lineas, { ...a.lineas[0], itemId: "b|2027-01-11", fecha: "2027-01-11", montoMxn: 500 }], servicios: { ...a.servicios, "b|2027-01-11": "Delta" }, totalMxn: 1500 };
+    const d = deps({ leer: async () => dos, repetidas: async () => ["a|2027-01-10"] });
+    expect(await registrarAutorizacion(ev, d)).toBe(true);
+    expect((d.marcar as ReturnType<typeof vi.fn>).mock.calls[0][3]).toEqual([{ itemId: "a|2027-01-10", montoMxn: 1000, quitada: true }, { itemId: "b|2027-01-11", montoMxn: 500 }]);
+    const m = (d.enviar as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(m.text).not.toContain("Tango show");
+    expect(m.text).toContain("Total máximo: $500.00 MXN.");
+    const t = deps({ repetidas: async () => ["a|2027-01-10"] });
+    expect(await registrarAutorizacion(ev, t)).toBe(false);
+    expect(t.descartar).toHaveBeenCalledWith("TPV-1", "cus_1");
+    expect(t.marcar).not.toHaveBeenCalled();
   });
 });

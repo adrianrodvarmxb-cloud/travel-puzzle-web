@@ -68,4 +68,16 @@ describe("CarritoAutorizacion y CarritoCargo en D1 (migración 0059)", () => {
     expect(await r.pagadaPorEnlace(FOLIO, PIEZA, "pi_otro", AT)).toBe(false);
     expect(t.cargo()).toMatchObject({ estado: "cobrado", intentos: 1, paymentIntent: "pi_link" });
   });
+
+  it("REQ-11701: las piezas vivas de un carrito no se autorizan dos veces; una quitada sí se puede volver a autorizar", async () => {
+    const t = carritoDePrueba();
+    const r = createCargoRepo(t.db);
+    const CART = "0b9f6c1e-52a4-4b1e-9d3c-7a1f2e3d4c5b";
+    expect((await r.vivasDelCarrito(CART)).sort()).toEqual([PIEZA, PIEZA_API].sort());
+    expect(await r.vivasDelCarrito(CART, FOLIO)).toEqual([]);
+    expect(await r.vivasDelCarrito("otro")).toEqual([]);
+    await r.quitarPieza(FOLIO, PIEZA, AT);
+    expect(await r.vivasDelCarrito(CART)).toEqual([PIEZA_API]);
+    expect(await r.deCarrito(CART)).toEqual([FOLIO]);
+  });
 });

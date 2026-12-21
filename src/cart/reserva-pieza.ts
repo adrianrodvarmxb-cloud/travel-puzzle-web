@@ -48,6 +48,7 @@ export async function solicitarPiezas(folio: string, d: DepsSolicitarPiezas): Pr
   if (!a || a.estado !== "autorizada") return [];
   const out: { ref: string; resultado: string }[] = [];
   for (let i = 0; i < a.lineas.length; i++) {
+    if (a.cargos[a.lineas[i].itemId]?.estado === "quitada") continue; // ya estaba autorizada en otra sesión
     const ref = refDePieza(a.folio, i + 1);
     const resultado = await d.solicitar(ref).catch((e) => { d.log?.(`[carrito] solicitud ${ref}: ${(e as Error).message}`); return "error"; });
     out.push({ ref, resultado });

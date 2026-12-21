@@ -18,6 +18,6 @@ export async function POST(req: Request) {
         return res;
     } catch (e) {
         console.error('[autorizar] falló', e);
-        return NextResponse.json({ ok: false, error: 'No pudimos preparar tu pago. Intenta de nuevo o escríbenos por WhatsApp.' }, { status: 502 });
+        return NextResponse.json({ ok: false, codigo: 'error' }, { status: 502 });
     }
 }

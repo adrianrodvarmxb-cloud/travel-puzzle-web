@@ -125,6 +125,11 @@ export function createReservasRepo(db: DbReservas, { candado = permite }: Opcion
       // REQ-11664: aunque cobroAuto=1 en la fila, sin ficha completa del convenio firmado no se cobra solo (queda manual).
       return c?.cobroAuto === true && listoParaCobroAuto(c).ok;
     },
+    /** REQ-11701: ¿una pieza del carrito se le pide y se cobra sola? Cobro automático listo y reservas encendidas; si no, no se ofrece. */
+    async pideYCobraSolo(proveedorId: string): Promise<boolean> {
+      const p = (await db.all<{ reservaModo: string | null }>(`SELECT "reservaModo" FROM "Proveedor" WHERE "id"=? LIMIT 1`, proveedorId))[0];
+      return (p?.reservaModo ?? "apagado") !== "apagado" && this.cobroAuto(proveedorId);
+    },
     /** REQ-11319: a quién y cómo se le avisa al viajero (Mila por WhatsApp o correo de respaldo). */
     async cliente(ref: string): Promise<Cliente | null> {
       const r = (await db.all<{ email: string; phone: string; firstName: string; language: string | null; slug: string | null; cities: string | null;

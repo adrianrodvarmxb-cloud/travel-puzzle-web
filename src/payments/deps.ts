@@ -151,21 +151,28 @@ export function webhookDeps(): WebhookDeps {
     guardarClienteStripe: (userId, customer) => getPrisma().user.updateMany({ where: { id: userId, stripeCustomerId: null }, data: { stripeCustomerId: customer } }),
     // REQ-11701 (dictamen 21-12-2026): autorización del viaje del carrito; solo desde «pendiente» (idempotente).
     autorizoViaje: async (ev) => {
-      const [{ registrarAutorizacion }, { htmlDeTexto, secretoViaje }, { urlViaje }] = await Promise.all([import("@/cart/autorizado"), import("@/cart/cobrar-pieza-deps"), import("@/cart/lib/enlace-viaje")]);
+      const [{ registrarAutorizacion }, { htmlDeTexto, secretoViaje }, { urlViaje }, { createCargoRepo }] = await Promise.all([import("@/cart/autorizado"), import("@/cart/cobrar-pieza-deps"), import("@/cart/lib/enlace-viaje"), import("@/cart/cargo-repo")]);
+      const p = prisma as unknown as { $queryRawUnsafe<T>(q: string, ...v: unknown[]): Promise<T>; $executeRawUnsafe(q: string, ...v: unknown[]): Promise<number> };
+      const sql = { all: <T,>(q: string, ...v: unknown[]) => p.$queryRawUnsafe<T[]>(q, ...v), run: (q: string, ...v: unknown[]) => p.$executeRawUnsafe(q, ...v) };
       const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch, apiBase: e.STRIPE_API_BASE });
       const nueva = await registrarAutorizacion(ev, {
         leer: async (folio) => {
           const r = await prisma.carritoAutorizacion.findUnique({ where: { folio } });
           if (!r) return null;
           const j = JSON.parse(r.lineas) as { lineas: import("@/cart/lib/autorizacion-viaje").LineaAutorizada[]; servicios: Record<string, string> };
-          return { folio: r.folio, email: r.email, setupSessionId: r.setupSessionId, estado: r.estado, idioma: r.idioma, textoVersion: r.textoVersion, lineas: j.lineas, servicios: j.servicios, totalMxn: r.totalMxn };
+          return { folio: r.folio, cartId: r.cartId, customer: r.stripeCustomerId, email: r.email, setupSessionId: r.setupSessionId, estado: r.estado, idioma: r.idioma, textoVersion: r.textoVersion, lineas: j.lineas, servicios: j.servicios, totalMxn: r.totalMxn };
         },
         tarjeta: (si) => stripe.retrieveSetupIntentCard(si),
         marcar: async (folio, t, at, cargos) => {
           const { count } = await prisma.carritoAutorizacion.updateMany({ where: { folio, estado: "pendiente" }, data: { estado: "autorizada", paymentMethod: t.paymentMethod, ultimos4: t.ultimos4, autorizadaAt: at } });
           if (count === 0) return false;
-          for (const c of cargos) await prisma.carritoCargo.upsert({ where: { folio_itemId: { folio, itemId: c.itemId } }, create: { folio, itemId: c.itemId, montoMxn: c.montoMxn }, update: {} });
+          for (const c of cargos) await prisma.carritoCargo.upsert({ where: { folio_itemId: { folio, itemId: c.itemId } }, create: { folio, itemId: c.itemId, montoMxn: c.montoMxn, ...(c.quitada ? { estado: "quitada" } : {}) }, update: {} });
           return true;
+        },
+        repetidas: (cartId, folio) => createCargoRepo(sql).vivasDelCarrito(cartId, folio),
+        descartar: async (folio, customer) => {
+          await prisma.carritoAutorizacion.updateMany({ where: { folio, estado: "pendiente" }, data: { estado: "cerrada" } });
+          for (const id of await stripe.listCardIds(customer)) await stripe.detachPaymentMethod(id);
         },
         enviar: (mm) => m.send({ ...mm, html: htmlDeTexto(mm.text) }),
         urlReserva: (folio) => urlViaje(e.NEXT_PUBLIC_SITE_URL ?? e.SITE_URL ?? "https://travelpuzzle.com.mx", secretoViaje(e), folio),

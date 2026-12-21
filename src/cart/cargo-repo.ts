@@ -31,7 +31,7 @@ export function createCargoRepo(db: DbReservas) {
       return {
         folio: String(r.folio), email: String(r.email), idioma: String(r.idioma ?? "es"), estado: r.tarjetaQuitadaAt != null ? "tarjeta_quitada" : String(r.estado), customer: String(r.stripeCustomerId),
         paymentMethod: (r.paymentMethod as string | null) ?? null, ultimos4: (r.ultimos4 as string | null) ?? null, autorizadaAt: iso(r.autorizadaAt),
-        lineas: Array.isArray(j.lineas) ? j.lineas : [], servicios: j.servicios ?? {}, personas: j.personas, cargos,
+        lineas: Array.isArray(j.lineas) ? j.lineas : [], servicios: j.servicios ?? {}, personas: j.personas, titular: j.titular, cargos,
       };
     },
     /** El correo de aviso ya salió (condición 3). Solo en un cargo pendiente y sin intento. */
@@ -100,6 +100,10 @@ export function createCargoRepo(db: DbReservas) {
     /** Folios autorizados de un carrito, para no volver a ofrecer lo que ya se autorizó. */
     async deCarrito(cartId: string): Promise<string[]> {
       return (await db.all<{ folio: string }>(`SELECT "folio" FROM "CarritoAutorizacion" WHERE "cartId"=? AND "estado" IN ('autorizada','cerrada')`, cartId)).map((r) => r.folio);
+    },
+    /** Piezas del carrito que ya están vivas en un viaje autorizado (`salvo` = el que se está registrando): no se autorizan ni se piden dos veces. */
+    async vivasDelCarrito(cartId: string, salvo = ""): Promise<string[]> {
+      return (await db.all<{ itemId: string }>(`SELECT DISTINCT c."itemId" AS "itemId" FROM "CarritoAutorizacion" a JOIN "CarritoCargo" c ON c."folio"=a."folio" WHERE a."cartId"=? AND a."folio"<>? AND c."estado" IN ('pendiente','cobrando','cobrado','rechazado','revisar')`, cartId, salvo)).map((r) => r.itemId);
     },
     /** Viajes de una cuenta con tarjeta por usar, para Mi cuenta. */
     async deUsuario(userId: string): Promise<string[]> {

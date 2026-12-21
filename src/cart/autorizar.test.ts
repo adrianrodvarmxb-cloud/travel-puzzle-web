@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { autorizarViaje, type AutorizarDeps, type NuevaAutorizacion } from "./autorizar";
+import { autorizarViaje, resumenAutorizacion, type AutorizarDeps, type NuevaAutorizacion } from "./autorizar";
 import type { ServerCartLine } from "./lib/server-store";
 
 const linea = (ref: string, provider: string, amount: number | null, currency = "MXN", quote = false): ServerCartLine =>
@@ -11,7 +11,9 @@ function deps(over: Partial<AutorizarDeps> = {}) {
   const d: AutorizarDeps = {
     enabled: true,
     carrito: async () => ({ id: "cart1", lines: [linea("a", "tangol", 1000), linea("b", "tangol", 50, "USD"), linea("c", "sinalta", 500), linea("d", "tangol", null, "MXN", true)] }),
-    puedeCobrar: (p) => p === "tangol",
+    puedeCobrar: async (p) => p === "tangol",
+    yaAutorizadas: async () => [],
+    urlReserva: async (f) => `https://travelpuzzle.com.mx/arma-tu-viaje?autorizado=${f}&t=firma`,
     nombreProveedor: (p) => (p === "tangol" ? "Tangol" : p),
     aMxn: (a, c) => (c === "USD" ? a * 20 : a),
     politica: async () => "Gratis hasta 24 h antes",
@@ -25,6 +27,10 @@ function deps(over: Partial<AutorizarDeps> = {}) {
   return { d, guardadas, crearSesion };
 }
 
+/** Lo que manda el botón: los datos del titular y la huella de la lista que vio. */
+const pulsar = async (d: AutorizarDeps, idioma: "es" | "en" = "es") =>
+  ({ nombre: "Ana", apellidos: "López", email: "a@b.mx", idioma, huella: (await resumenAutorizacion(d, "c", idioma))?.huella ?? "x" });
+
 describe("autorizar el viaje (dictamen 21-12-2026)", () => {
   it("REQ-11701: con CART_CHECKOUT_ON apagada responde 404 y no toca nada", async () => {
     const { d, crearSesion } = deps({ enabled: false });
@@ -32,34 +38,62 @@ describe("autorizar el viaje (dictamen 21-12-2026)", () => {
     expect(crearSesion).not.toHaveBeenCalled();
   });
 
-  it("REQ-11701: correo inválido = 400", async () => {
-    expect((await autorizarViaje(deps().d, "c", { email: "no" }, null)).status).toBe(400);
+  it("REQ-11701: sin nombre, apellidos o un correo válido = 400", async () => {
+    const { d } = deps();
+    const b = await pulsar(d);
+    for (const malo of [{ ...b, email: "no" }, { ...b, nombre: " " }, { ...b, apellidos: undefined }, null]) expect(await autorizarViaje(d, "c", malo, null)).toEqual({ status: 400, body: { ok: false, codigo: "datos" } });
   });
 
   it("REQ-11701: solo autoriza piezas con precio, sin cotizar y con alta para cobrar; guarda la evidencia y manda a Stripe", async () => {
     const { d, guardadas, crearSesion } = deps();
-    const r = await autorizarViaje(d, "c", { email: "a@b.mx", idioma: "en" }, "u1");
+    const r = await autorizarViaje(d, "c", await pulsar(d, "en"), "u1");
     expect(r).toEqual({ status: 200, body: { ok: true, url: "https://checkout.stripe.com/x", folio: "TP-20261221-AB12" } });
     const g = guardadas[0];
     expect(g.autorizacion.lineas.map((l) => [l.itemId, l.opera, l.montoMxn])).toEqual([["a|2027-01-10", "Tangol", 1000], ["b|2027-01-10", "Tangol", 1000]]);
     expect(g.autorizacion.totalMxn).toBe(2000);
     expect([g.cartId, g.email, g.userId, g.stripeCustomerId, g.setupSessionId, g.idioma, g.textoVersion]).toEqual(["cart1", "a@b.mx", "u1", "cus_T1", "cs_1", "en", "2026-12-21"]);
+    expect(g.titular).toEqual({ nombre: "Ana", apellidos: "López" });
     expect(g.servicios).toEqual({ "a|2027-01-10": "Servicio a", "b|2027-01-10": "Servicio b" });
     expect(g.personas).toEqual({ "a|2027-01-10": { adults: 2, children: 0 }, "b|2027-01-10": { adults: 2, children: 0 } }); // lo que se le pide al prestador
     const p = (crearSesion.mock.calls[0] as unknown as [Record<string, string>])[0];
     expect([p.mode, p.customer, p["setup_intent_data[metadata][total_mxn]"]]).toEqual(["setup", "cus_T1", "2000.00"]);
+    expect([p.success_url, p.locale]).toEqual(["https://travelpuzzle.com.mx/arma-tu-viaje?autorizado=TP-20261221-AB12&t=firma", "en"]); // vuelve a su enlace firmado
+  });
+
+  it("REQ-11701: condición 1, el resumen que ve el cliente trae cada pieza con prestador, fecha, monto y política, el total y si algo queda aparte", async () => {
+    const r = (await resumenAutorizacion(deps().d, "c", "es"))!;
+    expect(r.piezas[0]).toEqual({ itemId: "a|2027-01-10", servicio: "Servicio a", opera: "Tangol", fecha: "2027-01-10", montoMxn: 1000, politica: "Gratis hasta 24 h antes" });
+    expect([r.piezas.length, r.totalMxn, r.hayAparte]).toEqual([2, 2000, true]);
+    expect(await resumenAutorizacion(deps({ enabled: false }).d, "c", "es")).toBeNull();
+    expect(await resumenAutorizacion(deps({ puedeCobrar: async () => false }).d, "c", "es")).toBeNull();
+  });
+
+  it("REQ-11701: condición 2, si cambió un precio, una pieza o la política desde que la vio, 409 y no se crea nada en Stripe", async () => {
+    const visto = await pulsar(deps().d);
+    for (const over of [{ aMxn: (a: number, c: string) => (c === "USD" ? a * 21 : a) }, { politica: async () => "Sin reembolso" }, { carrito: async () => ({ id: "cart1", lines: [linea("a", "tangol", 1000)] }) }]) {
+      const { d, crearSesion } = deps(over);
+      expect(await autorizarViaje(d, "c", visto, null)).toEqual({ status: 409, body: { ok: false, codigo: "cambio" } });
+      expect(crearSesion).not.toHaveBeenCalled();
+    }
+  });
+
+  it("REQ-11701: una pieza ya autorizada en este carrito no se vuelve a ofrecer ni a autorizar", async () => {
+    const { d, guardadas } = deps({ yaAutorizadas: async () => ["a|2027-01-10"] });
+    expect((await resumenAutorizacion(d, "c", "es"))!.piezas.map((p) => p.itemId)).toEqual(["b|2027-01-10"]);
+    await autorizarViaje(d, "c", await pulsar(d), null);
+    expect(guardadas[0].autorizacion.totalMxn).toBe(1000);
   });
 
   it("REQ-11701: una pieza sin política de cancelación legible no se autoriza", async () => {
     const { d, guardadas } = deps({ politica: async (l) => (l.ref === "a" ? null : "Sin reembolso") });
-    await autorizarViaje(d, "c", { email: "a@b.mx" }, null);
+    await autorizarViaje(d, "c", await pulsar(d), null);
     expect(guardadas[0].autorizacion.lineas.map((l) => l.itemId)).toEqual(["b|2027-01-10"]);
   });
 
   it("REQ-11701: si nada se puede pagar en línea, 409 sin crear cliente ni sesión", async () => {
     const crearCliente = vi.fn();
-    const { d, crearSesion } = deps({ puedeCobrar: () => false, crearCliente });
-    expect((await autorizarViaje(d, "c", { email: "a@b.mx" }, null)).status).toBe(409);
+    const { d, crearSesion } = deps({ puedeCobrar: async () => false, crearCliente });
+    expect((await autorizarViaje(d, "c", await pulsar(d), null))).toEqual({ status: 409, body: { ok: false, codigo: "sin_piezas" } });
     expect(crearCliente).not.toHaveBeenCalled();
     expect(crearSesion).not.toHaveBeenCalled();
   });

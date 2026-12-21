@@ -30,7 +30,7 @@ export async function verViaje(folio: unknown, firma: unknown, d: Pick<GestionDe
     folio: a.folio, ultimos4: a.ultimos4, totalMxn: Math.round(a.lineas.reduce((s, l) => s + l.montoMxn, 0) * 100) / 100,
     estado: a.estado === "pendiente" ? "verificando" : abierta ? "autorizado" : a.estado === "tarjeta_quitada" ? "tarjeta_quitada" : "cerrado",
     piezas: a.lineas.map((l) => {
-      const estado = (a.cargos[l.itemId]?.estado ?? "pendiente") as EstadoPieza;
+      const estado = (a.cargos[l.itemId]?.estado ?? (a.estado === "cerrada" ? "quitada" : "pendiente")) as EstadoPieza;
       return { itemId: l.itemId, servicio: a.servicios[l.itemId] ?? l.itemId, opera: l.opera, fecha: l.fecha, montoMxn: l.montoMxn, politica: l.politica, estado, quitable: abierta && estado === "pendiente" };
     }),
   };
