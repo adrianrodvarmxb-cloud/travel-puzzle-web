@@ -52,6 +52,17 @@ export function createStripeClient({ secretKey, fetch, apiBase }: { secretKey: s
       const pm = si.payment_method;
       return pm?.id && /^\d{4}$/.test(pm.card?.last4 ?? "") ? { paymentMethod: pm.id, ultimos4: pm.card!.last4! } : null;
     },
+    // REQ-11701: cargo de una pieza autorizada, sin el cliente presente; un solo intento por pieza (llave folio+pieza).
+    async chargeOffSession(p: { customer: string; paymentMethod: string; montoMxn: number; folio: string; itemId: string }): Promise<{ ok: boolean; paymentIntent?: string }> {
+      if (!/^cus_[A-Za-z0-9]+$/.test(p.customer) || !/^pm_[A-Za-z0-9]+$/.test(p.paymentMethod)) throw new Error("Stripe: cliente o tarjeta inválidos");
+      try {
+        const pi = await post("/payment_intents", {
+          amount: String(Math.round(p.montoMxn * 100)), currency: "mxn", customer: p.customer, payment_method: p.paymentMethod,
+          off_session: "true", confirm: "true", "metadata[folio]": p.folio, "metadata[pieza]": p.itemId,
+        }, `cargo-${p.folio}-${p.itemId}`);
+        return { ok: pi.status === "succeeded", paymentIntent: typeof pi.id === "string" ? pi.id : undefined };
+      } catch { return { ok: false }; } // rechazo o 3DS: no se reintenta; va el enlace al cliente
+    },
     // REQ-159
     async createCheckoutSession(params: Record<string, string>): Promise<{ id: string; url: string }> {
       const s = await post("/checkout/sessions", params);
