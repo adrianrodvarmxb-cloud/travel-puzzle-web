@@ -63,6 +63,11 @@ describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
     expect(src).toMatch(/cacheKey\("fts"[^\n]*POLICY\.busqueda/);
     expect(src).not.toMatch(/POLICY\.toursList/);
   });
+  // Reporte de D1 del 19-12-2026 (run 50587607436): `SELECT id, code FROM Country` de /tours, 188 filas × 1,734 al día.
+  it("REQ-11454: los códigos de país de las tarjetas de viajes de /tours se cachean (no se leen en cada visita)", () => {
+    const src = readFileSync("src/app/tours/page.tsx", "utf8");
+    expect(src).toMatch(/cached\(cacheKey\('countryCodes', \{ v: 1 \}\), POLICY\.countries, \(\) => getPrisma\(\)\.country\.findMany/);
+  });
   // REQ-11454 (PO, 20-12-2026, tarjeta «Una vez al día»): las cachés que solo cambian con el sync diario del catálogo se
   // rearman una vez al día; el árbol de destinos incluye los viajes propios y se queda en 3 h.
   it("REQ-11454: catálogo, cifras e inicio, búsqueda y total se rearman una vez al día; destinos (con viajes) sigue en 3 h", () => {
