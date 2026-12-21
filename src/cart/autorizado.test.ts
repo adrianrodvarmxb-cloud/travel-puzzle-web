@@ -14,6 +14,7 @@ function deps(over: Partial<AutorizadoDeps> = {}) {
     tarjeta: async () => ({ paymentMethod: "pm_1", ultimos4: "1234" }),
     marcar: vi.fn(async () => true),
     enviar: vi.fn(async () => {}),
+    urlReserva: async (f) => `https://travelpuzzle.com.mx/arma-tu-viaje?autorizado=${f}&t=firma`,
     now: new Date("2026-12-21T20:00:00Z"),
     ...over,
   };
@@ -28,8 +29,9 @@ describe("registrar la autorización del viaje (dictamen 21-12-2026)", () => {
     const m = (d.enviar as ReturnType<typeof vi.fn>).mock.calls[0][0];
     expect(m.to).toBe("ana@example.com");
     expect(m.text).toContain("•••• 1234");
-    expect(m.text).toContain("- Tango show · opera Tangol · 2027-01-10 · $1,000.00 MXN · Gratis hasta 24 h antes. Se cobra al confirmar el prestador, a más tardar el 2027-01-10.");
+    expect(m.text).toContain("- Tango show · opera Tangol · 10 ene 2027 · $1,000.00 MXN · Gratis hasta 24 h antes. Se cobra al confirmar el prestador, a más tardar el 10 ene 2027.");
     expect(m.text).toContain("Total máximo: $1,000.00 MXN.");
+    expect(m.text).toContain("cuando quieras aquí: https://travelpuzzle.com.mx/arma-tu-viaje?autorizado=TPV-1&t=firma"); // condición 7
     expect(m.text).toContain("Folio TPV-1 · texto 2026-12-21 · idioma es.");
   });
 

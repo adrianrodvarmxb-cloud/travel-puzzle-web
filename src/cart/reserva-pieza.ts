@@ -10,6 +10,7 @@ import type { Evento, ResultadoDinero } from "@/reservas-proveedor/lib/dinero";
 import type { ViajeSolicitado } from "@/reservas-proveedor/lib/viaje";
 import type { CargoRepo } from "./cargo-repo";
 import { cobrarPieza, type CobroDeps } from "./cobrar-pieza";
+import { correoDePieza } from "./lib/correos-cargo";
 import { leerRefPieza, refDePieza, viajeDePieza } from "./lib/ref-pieza";
 
 type Leer = Pick<CargoRepo, "leer">;
@@ -75,6 +76,10 @@ export async function resolverPieza(s: { ref: string; proveedorId: string }, e: 
   if (e.estado !== "confirmada") {
     if (e.origen === "correo") return pieza(`${de}: un correo no cierra la pieza; sigue pendiente y no se cobró nada.`);
     const marcada = await d.repo.noConfirmada(r.folio, linea.itemId, d.now);
+    if (marcada) {
+      const m = correoDePieza("no_confirmada", { servicio: p.a.servicios[linea.itemId] ?? linea.itemId, prestador: linea.opera, fecha: linea.fecha, montoMxn: linea.montoMxn, folio: r.folio, urlReserva: await d.cobro.urlReserva(r.folio) }, p.a.idioma);
+      await d.cobro.enviar({ to: p.a.email, subject: m.asunto, text: m.texto }).catch((x) => d.cobro.log?.(`[carrito] aviso no confirmada ${s.ref}: ${(x as Error).message}`));
+    }
     return pieza(`${de}: el prestador no confirmó; ${marcada ? "la pieza quedó sin cobro" : "la pieza ya no estaba pendiente"}. No se cobró nada y las demás piezas del viaje siguen.`);
   }
   if (!d.enabled) return pieza(`${de}: el cobro del carrito (CART_CHECKOUT_ON) está apagado. No se cobró nada.`);
@@ -83,6 +88,7 @@ export async function resolverPieza(s: { ref: string; proveedorId: string }, e: 
   const res = await cobrarPieza(d.cobro, { folio: r.folio, itemId: linea.itemId, montoMxn: linea.montoMxn, fecha: linea.fecha, providerId: s.proveedorId, prestador: linea.opera });
   const centavos = Math.round(linea.montoMxn * 100);
   if (res === "cobrado") return { tipo: "cobrado", centavos };
+  if (res === "incierto") return pieza(`${de}: Stripe no contestó y no se sabe si pasó el cargo. NO lo cobres a mano: se vuelve a consultar solo cada hora y te aviso el resultado.`);
   if (res === "listo") return { tipo: "cobrado", centavos, duplicado: true };
   if (res === "enlace_al_cliente") return pieza(`${de}: el banco del cliente no autorizó el cargo (un solo intento, no se reintenta). El cliente recibió un enlace para pagar esa pieza en 24 h; su lugar queda firme solo si paga.`);
   return pieza(`${de}: No se cobró: la pieza ya no está autorizada o pendiente, o no salió el correo de aviso al cliente.`);

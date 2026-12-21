@@ -4,6 +4,7 @@
  * comprobante con piezas, montos y cuándo se cobra cada una (cl. CUARTA b del contrato PROFECO).
  */
 import type { LineaAutorizada } from "./lib/autorizacion-viaje";
+import { comprobanteAutorizacion } from "./lib/correos-cargo";
 
 export interface AutorizacionGuardada {
   folio: string; email: string; setupSessionId: string; estado: string; idioma: string; textoVersion: string;
@@ -16,24 +17,8 @@ export interface AutorizadoDeps {
   /** Pasa a «autorizada» solo si seguía «pendiente» (idempotente). Crea un cargo pendiente por línea. */
   marcar(folio: string, t: { paymentMethod: string; ultimos4: string }, at: Date, cargos: { itemId: string; montoMxn: number }[]): Promise<boolean>;
   enviar(m: { to: string; subject: string; text: string }): Promise<unknown>;
+  urlReserva(folio: string): Promise<string>;
   now: Date;
-}
-
-const mxn = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-// REQ-11701
-export function comprobanteAutorizacion(a: AutorizacionGuardada, ultimos4: string, fecha: string): { subject: string; text: string } {
-  const lineas = a.lineas.map((l) => `- ${a.servicios[l.itemId] ?? l.itemId} · opera ${l.opera} · ${l.fecha} · $${mxn(l.montoMxn)} MXN · ${l.politica}. Se cobra al confirmar el prestador, a más tardar el ${l.fecha}.`);
-  return {
-    subject: `Tu autorización para el viaje ${a.folio}`,
-    text: [
-      `Autorizaste el ${fecha} a Travel Puzzle a cobrar en tu tarjeta •••• ${ultimos4} cada servicio de esta lista, una sola vez y solo cuando su prestador lo confirme:`,
-      ...lineas,
-      `Total máximo: $${mxn(a.totalMxn)} MXN.`,
-      `Te escribimos antes de cada cobro. Si un prestador no confirma, ese servicio no se cobra. Puedes quitar un servicio sin confirmar, o tu tarjeta, cuando quieras desde el enlace de tu reserva o en Mi cuenta.`,
-      `Folio ${a.folio} · texto ${a.textoVersion} · idioma ${a.idioma}.`,
-    ].join("\n"),
-  };
 }
 
 // REQ-11701
@@ -44,7 +29,10 @@ export async function registrarAutorizacion(ev: { folio: string; sessionId: stri
   if (!t) throw new Error(`Stripe: SetupIntent ${ev.setupIntent} sin tarjeta`); // Stripe reintenta el aviso
   const ok = await d.marcar(a.folio, t, d.now, a.lineas.map((l) => ({ itemId: l.itemId, montoMxn: l.montoMxn })));
   if (!ok) return false;
-  const fecha = d.now.toISOString().slice(0, 10);
-  await d.enviar({ to: a.email, ...comprobanteAutorizacion(a, t.ultimos4, fecha) }).catch((e) => console.error(`[carrito] comprobante ${a.folio}:`, (e as Error).message));
+  await (async () => {
+    const m = comprobanteAutorizacion({ folio: a.folio, ultimos4: t.ultimos4, autorizadaEl: d.now.toISOString(), totalMxn: a.totalMxn, textoVersion: a.textoVersion, urlReserva: await d.urlReserva(a.folio),
+      piezas: a.lineas.map((l) => ({ servicio: a.servicios[l.itemId] ?? l.itemId, opera: l.opera, fecha: l.fecha, montoMxn: l.montoMxn, politica: l.politica })) }, a.idioma);
+    await d.enviar({ to: a.email, subject: m.asunto, text: m.texto });
+  })().catch((e) => console.error(`[carrito] comprobante ${a.folio}:`, (e as Error).message));
   return true;
 }
