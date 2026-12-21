@@ -121,6 +121,6 @@ Van en los 6 idiomas. El español es el texto que rige (LFPC art. 85).
 ## Para quien lo construya
 - La orden de Adri (21-12: «en cuanto aprueba hazl el cambio») cubre construirlo con `CART_CHECKOUT_ON` apagada. Los textos legales se ven al publicarse: van en su propio PR, con su OK visual y cuando la condición 7 esté en producción. Encender el cobro pide su sí en el momento.
 - Actualizar REQ-11701 (hoy dice «sin la casilla no se guarda nada») y el punto 1 de R3-3 en STATUS.md («sin `off_session`»).
-- Lección para `docs/lecciones.md` (folio al apartarla): *el dictamen del 20-12 afirmó que la fr. VIII aplicaría «completa» a cualquier cobro sin clic, sin leer el título del decreto ni el dictamen del Senado. Regla: antes de decir que una reforma aplica o no, se leen el decreto completo y su dictamen legislativo.*
+- Lección para `travel-puzzle-privado/docs/lecciones.md` (folio al apartarla): *el dictamen del 20-12 afirmó que la fr. VIII aplicaría «completa» a cualquier cobro sin clic, sin leer el título del decreto ni el dictamen del Senado. Regla: antes de decir que una reforma aplica o no, se leen el decreto completo y su dictamen legislativo.*
 - `/goal` interactivo: «Implementa REQ-11701 mismo viaje tras `CART_CHECKOUT_ON`. Meta: 7 de 7 condiciones con test `REQ-11701` en verde. Evidencia: salida de `npx vitest run src/cart src/payments` y `npx tsc --noEmit`. Tope: 25 turnos.»
 - `/goal` sin supervisión: la misma meta y evidencia, tope 40 turnos, sin encender banderas ni publicar textos; si algo falla 3 veces, detente y reporta NO CUMPLIDO.
