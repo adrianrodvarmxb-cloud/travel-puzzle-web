@@ -1,6 +1,6 @@
 # Consulta Legal: usar la tarjeta en todas las piezas del mismo viaje sin casilla (REQ-11701)
 
-Fecha: 21-12-2026. Pide: Adri (PO), 21-12-2026: «SI MANDA CONSULTYA Y EN CUANTO APRUEBA HAZL EL CAMBIO». Estado: **PENDIENTE de Consulta Legal**. Antecedente: `docs/legal/consulta-guardar-tarjetas-2026-12-20.md` y su dictamen `legal/consulta-legal/dictamenes/2026-12-20-guardar-tarjetas.md` (Proyecto). No se programa nada hasta la respuesta.
+Fecha: 21-12-2026. Pide: Adri (PO), 21-12-2026: «SI MANDA CONSULTYA Y EN CUANTO APRUEBA HAZL EL CAMBIO». Estado: **respondida por Consulta Legal el 21-12-2026: SÍ, con 7 condiciones** (ver `dictamen-tarjeta-mismo-viaje-2026-12-21.md`). Antecedente: `docs/legal/consulta-guardar-tarjetas-2026-12-20.md` y su dictamen `legal/consulta-legal/dictamenes/2026-12-20-guardar-tarjetas.md` (Proyecto). No se programa nada hasta la respuesta.
 
 ## Qué se propone
 1. En «Arma tu viaje» el cliente paga **una vez**. Sin casilla, la tarjeta queda en Stripe **solo para las piezas de ese mismo viaje** (mismo pedido).
