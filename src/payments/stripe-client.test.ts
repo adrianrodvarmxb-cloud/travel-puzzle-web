@@ -71,3 +71,21 @@ describe("REQ-11532: base de la API de Stripe para el staging de la prueba de ca
     expect(await llamar("ftp://127.0.0.1/v1")).toBe("https://api.stripe.com/v1/checkout/sessions");
   });
 });
+
+describe("REQ-11701: tarjetas guardadas del cliente (botón de un toque del carrito)", () => {
+  it("REQ-11701: lista las tarjetas del cliente con GET y la llave, sin cuerpo", async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ data: [] }), { status: 200 }));
+    const r = await createStripeClient({ secretKey: "sk_test_x", fetch }).listCustomerCards("cus_9");
+    expect(r).toEqual({ data: [] });
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.stripe.com/v1/customers/cus_9/payment_methods?type=card&allow_redisplay=always&limit=10");
+    expect(init.method).toBe("GET");
+    expect(init.body).toBeUndefined();
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer sk_test_x");
+  });
+  it("REQ-11701: un id que no es de cliente no llama a Stripe", async () => {
+    const fetch = vi.fn();
+    await expect(createStripeClient({ secretKey: "k", fetch }).listCustomerCards("../x")).rejects.toThrow();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});

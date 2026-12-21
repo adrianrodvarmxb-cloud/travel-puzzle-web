@@ -249,6 +249,14 @@ describe("retención al solicitar (REQ-3482)", () => {
     expect(d.setRequestStatus).not.toHaveBeenCalled();
   });
 
+  it("REQ-11701: la pieza del carrito pasa guardarTarjeta a la sesión (casilla de Stripe; con cliente, su tarjeta)", async () => {
+    const d = linkDeps();
+    await createPaymentLink({ requestId: "req_1", amount: 1500, currency: "MXN", kind: "total", hold: true, guardarTarjeta: { customer: "cus_7" } }, d);
+    const params = (d.createSession as ReturnType<typeof vi.fn>).mock.calls[0][0] as Record<string, string>;
+    expect(params.customer).toBe("cus_7");
+    expect(params["saved_payment_method_options[payment_method_save]"]).toBe("enabled");
+  });
+
   const heldEvent = JSON.stringify({
     type: "checkout.session.completed",
     data: { object: { id: "cs_h1", payment_status: "unpaid", amount_total: 150000, currency: "mxn", payment_intent: "pi_h1", metadata: { payment_id: "pay_h1", hold: "1" } } },

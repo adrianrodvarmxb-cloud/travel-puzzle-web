@@ -3,7 +3,7 @@ import { AVISOS_MILA_POSTCOMPRA_ON, avisoMilaPostcompra, enviarAvisoMila } from 
 import type { CuerpoAvisoMila } from "@/reservas-proveedor/lib/aviso-cliente";
 
 const ENV = { MILA_AVISOS_URL: "https://mila.test/api/avisos", MILA_AVISOS_SECRET: "s" };
-const C: CuerpoAvisoMila = { negocio: "travel-puzzle", folio: "SOL-20261213-AB12", estado: "confirmada", telefono: "5216184486729", idioma: "es", viaje: "City tour", confirmacion: "OX1" };
+const C: CuerpoAvisoMila = { negocio: "travel-puzzle", folio: "SOL-20261213-AB12", estado: "confirmada", telefono: "5215550000001", idioma: "es", viaje: "City tour", confirmacion: "OX1" };
 
 describe("REQ-11415: envío del aviso a Mila tras la compra (interruptor en código)", () => {
   it("REQ-11415: el interruptor está encendido (PO 16-12-2026) y apagado no hay envío", () => {

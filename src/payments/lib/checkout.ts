@@ -46,6 +46,8 @@ export interface CheckoutInput {
   manualCapture?: boolean;
   /** REQ-11382: la ficha de donde salió la solicitud (/viajes/…), para regresar ahí si el cliente cancela en Stripe. */
   cancelPath?: string | null;
+  /** REQ-11701: ofrece guardar la tarjeta con la casilla de Stripe; con `customer`, Stripe rellena la ya guardada (un toque). */
+  guardarTarjeta?: { customer: string | null };
 }
 
 /**
@@ -66,15 +68,20 @@ export function buildCheckoutParams(i: CheckoutInput): Record<string, string> {
     ? { "payment_intent_data[capture_method]": "manual", "metadata[hold]": "1", "payment_intent_data[metadata][hold]": "1" } // REQ-3482
     : {};
   const label = i.manualCapture ? "Retención en tarjeta" : KIND_LABEL[i.kind];
+  const g = i.guardarTarjeta;
+  if (g?.customer != null && !/^cus_[A-Za-z0-9]+$/.test(g.customer)) throw new Error("Stripe: cliente inválido");
+  // REQ-11701: Stripe no acepta `customer` junto con `customer_email`.
+  const quien: Record<string, string> = g?.customer ? { customer: g.customer } : { customer_email: i.email, ...(g ? { customer_creation: "always" } : {}) };
   return {
     ...hold,
+    ...quien,
+    ...(g ? { "saved_payment_method_options[payment_method_save]": "enabled" } : {}),
     mode: "payment",
     "payment_method_types[0]": "card",
     "line_items[0][price_data][currency]": "mxn",
     "line_items[0][price_data][unit_amount]": String(i.centavos),
     "line_items[0][price_data][product_data][name]": `${label} · ${i.tripTitle} (${i.ref})`,
     "line_items[0][quantity]": "1",
-    customer_email: i.email,
     client_reference_id: i.paymentId,
     "metadata[payment_id]": i.paymentId,
     "metadata[request_id]": i.requestId,
