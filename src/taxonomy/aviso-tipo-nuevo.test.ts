@@ -115,7 +115,7 @@ describe("REQ-11594: cada tipo nuevo llega a WhatsApp como decisión con lista",
   it("REQ-11594: con opciones, un mensaje por tipo con su lista; desde el entorno se arman con el mapeo del proveedor", async () => {
     const envios: { texto: string; opciones?: { titulo: string; comando: string }[] }[] = [];
     const whatsapp = vi.fn(async (texto: string, opciones?: { titulo: string; comando: string }[]) => { envios.push({ texto, opciones }); });
-    const env = { AVISO_TIPO_NUEVO_ENABLED: "true", MILA_AVISOS_URL: "https://m/api/avisos", RESUMEN_DESTINOS: "5216184486729|" };
+    const env = { AVISO_TIPO_NUEVO_ENABLED: "true", MILA_AVISOS_URL: "https://m/api/avisos", RESUMEN_DESTINOS: "5215550000001|" };
     const deps = avisoTipoNuevoDeps(env, { fetch: vi.fn() as never, sendEmail: vi.fn() as never });
     const show: TipoNuevo = { proveedor: "tangol", clave: "SHOW|CENA FIN DE AÑO", tours: 9, ejemplos: ["Cena Show"] };
     await avisarTipoNuevo([show], { ...deps, whatsapp, correo: undefined });

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { readAllPages, rowsToTrips, PUBLISHED_PAGE_SIZE } from "./published-pages";
+import { readAllPages, rowsToTrips, PUBLISHED_PAGE_SIZE, PUBLISHED_ROWS_PAGE } from "./published-pages";
 
 // REQ-1344 (INC-008): /tours mostraba 167 de 236 viajes publicados porque el cargador cortaba en `take: 200`.
 const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `t${String(i).padStart(3, "0")}`, ag: i < 44 ? "Fantástica China" : "Otra" }));
@@ -38,5 +38,20 @@ describe("REQ-1344: los viajes publicados se leen completos, por páginas", () =
     expect(src).toContain("readAllPages");
     expect(src).not.toContain("repo.findById(r.id)");
     expect(src).toMatch(/cacheKey\("tripCards", \{[^}]*v: "12"/);
+  });
+});
+
+// REQ-11454 (20-12-2026, run 50587607436; medido en D1 de producción): cada página de 100 ordena la tabla completa
+// (558 + 413 + 413 filas por armado). Una página de 500 lee 558 filas en una consulta; mismo orden y mismas filas.
+describe("REQ-11454: los viajes publicados se leen en una página de 500", () => {
+  it("REQ-11454: 279 publicados → una sola consulta", async () => {
+    const all = rows(279);
+    const fetchPage = vi.fn(async (_c: string | null, size: number) => all.slice(0, size));
+    expect(await readAllPages(fetchPage, PUBLISHED_ROWS_PAGE)).toHaveLength(279);
+    expect(fetchPage).toHaveBeenCalledTimes(1);
+    expect(PUBLISHED_ROWS_PAGE).toBe(500);
+  });
+  it("REQ-11454: el cargador de los viajes publicados usa esa página", () => {
+    expect(readFileSync("src/trips/public-load.ts", "utf8")).toMatch(/\}\), PUBLISHED_ROWS_PAGE\); \/\/ REQ-11454/);
   });
 });
