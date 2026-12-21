@@ -12,6 +12,12 @@ export const MAX_LLAMADAS_IA = 3;
 export const PLAZO_MS = 90_000;
 export const PAGINA_VIAJES = 20;
 export const PAGINA_TOURS = 40;
+/**
+ * REQ-11694 (revisión en producción, 20-12-2026): tours sin inglés que se leen por corrida. De ellos se toma una ventana de
+ * VENTANA_SIN_INGLES que avanza con el reloj, para que un tour que la IA nunca termina no gaste siempre las llamadas.
+ */
+export const LOTE_SIN_INGLES = 60;
+export const VENTANA_SIN_INGLES = 5;
 
 /** Minutos 1, 4, 7… (nunca en punto, donde ya corren proveedores e indexnow). */
 // REQ-11427 REQ-11529
@@ -50,4 +56,10 @@ export function elegirViajes(rows: readonly ViajeFuente[]): { id: string; langs:
   return rows
     .map((r) => ({ id: r.id, langs: TARGET_LANGS.filter((l) => planTranslation(r.source, r.translations[l]).todo.length > 0) }))
     .filter((r) => r.langs.length > 0);
+}
+
+/** REQ-11694: la ventana de la corrida n dentro de la lista (página que avanza con el reloj). */
+// REQ-11694
+export function ventanaPorReloj<T>(lista: readonly T[], n: number, size: number): T[] {
+  return lista.slice(offsetPorReloj(n, lista.length, size), offsetPorReloj(n, lista.length, size) + size);
 }
