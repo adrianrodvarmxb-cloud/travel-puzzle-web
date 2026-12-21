@@ -216,3 +216,27 @@ describe("REQ-11704: piezas prácticas de Tangol en el cron", () => {
     expect(r.errores).toEqual([]);
   });
 });
+
+// REQ-11694 (revisión en producción, 20-12-2026 21:31-21:58 UTC): tras publicar, el inglés de Tangol se quedó en 98 tours. La
+// lista «sin inglés» siempre empezaba por los mismos tours largos que la IA no termina (se pierden términos protegidos), y
+// cada corrida gastaba sus 3 llamadas en ellos. Ahora la ventana de 5 tours avanza con el reloj sobre un lote más grande.
+describe("REQ-11694: un tour que siempre falla no atora el inglés de los demás", () => {
+  it("REQ-11694: en corridas seguidas traduce otros tours aunque los primeros de la lista siempre fallen", async () => {
+    const guardadas: { tourId: string; language: string }[] = [];
+    // t00 y t01 son «difíciles»: la IA nunca los termina. Los demás salen bien.
+    const leidos = Array.from({ length: 12 }, (_, i) => ({
+      tourId: `t${String(i).padStart(2, "0")}`, otras: [] as { language: string; srcHash: string | null }[],
+      // Como los de producción (descripciones de 4,000 a 6,000 caracteres): cada difícil gasta 2 llamadas.
+      es: i < 2 ? { ...esTour, title: `Dificil ${i}`, description: `<p>${"Islas y volcanes. ".repeat(160)}</p><p>${"Lobos marinos. ".repeat(160)}</p>` } : { ...esTour, title: `Cata ${i}` },
+    }));
+    const sinIngles = vi.fn(async (limit: number) => leidos.filter((t) => !guardadas.some((g) => g.tourId === t.tourId)).slice(0, limit));
+    let fallidas = 0;
+    const ai = async (m: { content: string }[]) => (/Dificil|Islas y volcanes|Lobos marinos/.test(m[1].content) ? (fallidas++, "{}") : iaEco(m));
+    for (const minuto of [1, 4, 7, 10, 13, 16]) {
+      await correrTraducciones(deps({ now: new Date(Date.UTC(2026, 11, 20, 21, minuto)), modo: { viajes: false, tours: true }, ai, tours: tours([], guardadas, { sinIngles }) }));
+    }
+    expect(fallidas).toBeGreaterThan(0);
+    expect(guardadas.filter((g) => g.language === "en").length).toBeGreaterThanOrEqual(6);
+    expect(sinIngles).toHaveBeenCalledWith(60);
+  });
+});
