@@ -6,6 +6,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { validateGuidesAgainstSite } from "../destinations/guias-run";
+import { leerReserva } from "./guias-reserva";
 import { guideCityPath, type CityGuideInput } from "../destinations/lib/guia";
 
 const FILE = "src/destinations/content/guias.json";
@@ -19,7 +20,7 @@ const [cmd, file] = args;
   const out = (o: object) => { const s = JSON.stringify(o, null, 2); console.log(s); const f = flag("--salida"); if (f) writeFileSync(f, s); };
   let input: CityGuideInput[];
   try { input = JSON.parse(readFileSync(file, "utf8")); } catch (e) { out({ ok: false, problems: [`el archivo no es JSON válido: ${(e as Error).message}`] }); process.exit(1); }
-  const r = await validateGuidesAgainstSite(input, { siteUrl: site, fetch: (u) => fetch(u), now: new Date(), today: flag("--hoy") });
+  const r = await validateGuidesAgainstSite(input, { siteUrl: site, fetch: (u) => fetch(u), now: new Date(), today: flag("--hoy"), reservadas: (await leerReserva()) ?? [] });
   if (!r.ok) { out({ ok: false, problems: r.problems }); process.exit(1); }
   if (args.includes("--agregar")) {
     const list = JSON.parse(readFileSync(FILE, "utf8")) as CityGuideInput[];
