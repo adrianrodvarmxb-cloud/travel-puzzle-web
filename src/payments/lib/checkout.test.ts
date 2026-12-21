@@ -103,3 +103,31 @@ describe("REQ-10510: el cobro en pesos acepta USD igual que EUR", () => {
     expect(chargeAmount(22, "USD", null, 3)).toBeNull();
   });
 });
+
+describe("REQ-11701: retención con tarjeta guardada (cobro por pieza del carrito)", () => {
+  const base = {
+    paymentId: "pay_1", requestId: "req_1", ref: "TP-ABC", tripTitle: "Minitrekking", kind: "total" as const,
+    centavos: 185000, email: "cliente@example.com", siteUrl: "https://travelpuzzle.com.mx", expiresAt: 1800000000, manualCapture: true,
+  };
+  it("REQ-11701: primera vez: crea el cliente de Stripe y ofrece la casilla de Stripe para guardar la tarjeta (sin marcar)", () => {
+    const p = buildCheckoutParams({ ...base, guardarTarjeta: { customer: null } });
+    expect(p.customer_creation).toBe("always");
+    expect(p["saved_payment_method_options[payment_method_save]"]).toBe("enabled");
+    expect(p.customer_email).toBe("cliente@example.com");
+    expect(p["payment_intent_data[capture_method]"]).toBe("manual");
+    expect(p["metadata[payment_id]"]).toBe("pay_1"); // el webhook, el cobro y el barrido de siempre la reconocen
+    expect("setup_future_usage" in p || "payment_intent_data[setup_future_usage]" in p).toBe(false);
+  });
+  it("REQ-11701: con cliente ya creado: Stripe rellena su tarjeta (un toque); sin customer_email, que Stripe no acepta junto", () => {
+    const p = buildCheckoutParams({ ...base, guardarTarjeta: { customer: "cus_7" } });
+    expect(p.customer).toBe("cus_7");
+    expect("customer_email" in p).toBe(false);
+    expect("customer_creation" in p).toBe(false);
+    expect(p["saved_payment_method_options[payment_method_save]"]).toBe("enabled");
+  });
+  it("REQ-11701: sin la opción, la sesión es igual que hoy; un id de cliente inválido no se manda", () => {
+    const hoy = buildCheckoutParams(base);
+    expect("customer" in hoy || "customer_creation" in hoy || "saved_payment_method_options[payment_method_save]" in hoy).toBe(false);
+    expect(() => buildCheckoutParams({ ...base, guardarTarjeta: { customer: "x" } })).toThrow();
+  });
+});
