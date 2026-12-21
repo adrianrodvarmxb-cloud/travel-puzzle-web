@@ -249,6 +249,20 @@ describe("handleStripeWebhook", () => {
     expect(await handleStripeWebhook(ev, "sig", whDeps({ autorizoViaje: vi.fn(async () => false) }))).toBe("duplicate");
     expect(await handleStripeWebhook(ev, "sig", whDeps())).toBe("ignored");
   });
+
+  const evPieza = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_p1", mode: "payment", payment_status: "paid", payment_intent: "pi_link1", metadata: { uso: "pieza_carrito", folio: "TPV-20261221-9F3A1C2B", pieza: "raj8|2027-03-10" } } } });
+  it("REQ-11701: el pago del enlace cierra el cargo de esa pieza, sin tocar pagos ni solicitudes", async () => {
+    const piezaPagada = vi.fn(async () => true);
+    const d = whDeps({ piezaPagada });
+    expect(await handleStripeWebhook(evPieza, "sig", d)).toBe("paid");
+    expect(piezaPagada).toHaveBeenCalledWith({ type: "pieza_pagada", folio: "TPV-20261221-9F3A1C2B", itemId: "raj8|2027-03-10", paymentIntent: "pi_link1" });
+    expect(d.markPaid).not.toHaveBeenCalled();
+    expect(d.setRequestStatus).not.toHaveBeenCalled();
+  });
+  it("REQ-11701: aviso repetido = duplicate; sin el gancho = ignored", async () => {
+    expect(await handleStripeWebhook(evPieza, "sig", whDeps({ piezaPagada: vi.fn(async () => false) }))).toBe("duplicate");
+    expect(await handleStripeWebhook(evPieza, "sig", whDeps())).toBe("ignored");
+  });
 });
 
 describe("retención al solicitar (REQ-3482)", () => {

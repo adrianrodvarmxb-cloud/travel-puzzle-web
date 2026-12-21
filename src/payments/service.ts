@@ -127,6 +127,8 @@ export interface WebhookDeps {
   guardarClienteStripe?(userId: string, customer: string): Promise<unknown>;
   /** REQ-11701 (dictamen 21-12-2026): el cliente autorizó su viaje; true si se registró ahora, false si ya estaba. Sin él, se ignora. */
   autorizoViaje?(ev: { folio: string; sessionId: string; setupIntent: string }): Promise<boolean>;
+  /** REQ-11701 (condición 4): pago del enlace de 24 h de una pieza; true si cerró el cargo ahora, false si ya estaba. Sin él, se ignora. */
+  piezaPagada?(ev: { folio: string; itemId: string; paymentIntent: string | null }): Promise<boolean>;
   avisoPOHeld?(held: { requestId: string; amountCentavos: number; heldAt: Date }): Promise<unknown>;
   /** REQ-11383: «te confirmamos antes del …» para el correo de la retención (tras afterHeld). Sin él o si falla, el texto de siempre. */
   plazoRetencion?(ref: string, heldAt: Date, idioma?: string | null): Promise<string | null>;
@@ -172,6 +174,10 @@ export async function handleStripeWebhook(payload: string, signature: string | n
   if (ev.type === "autorizado") {
     if (!d.autorizoViaje) return "ignored";
     return (await d.autorizoViaje(ev)) ? "authorized" : "duplicate"; // si falla, el error sube y Stripe reintenta
+  }
+  if (ev.type === "pieza_pagada") {
+    if (!d.piezaPagada) return "ignored";
+    return (await d.piezaPagada(ev)) ? "paid" : "duplicate"; // si falla, el error sube y Stripe reintenta
   }
   if (ev.type === "expired") {
     await d.markExpired(ev.paymentId);

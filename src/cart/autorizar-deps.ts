@@ -61,7 +61,7 @@ export async function autorizarDeps(host: string | null): Promise<AutorizarDeps>
         guardar: async (a) => {
             await db().prepare(
                 'INSERT INTO "CarritoAutorizacion" ("folio","cartId","email","userId","stripeCustomerId","setupSessionId","textoVersion","idioma","lineas","totalMxn") VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)',
-            ).bind(a.folio, a.cartId, a.email, a.userId, a.stripeCustomerId, a.setupSessionId, a.textoVersion, a.idioma, JSON.stringify({ lineas: a.autorizacion.lineas, servicios: a.servicios }), a.autorizacion.totalMxn).run();
+            ).bind(a.folio, a.cartId, a.email, a.userId, a.stripeCustomerId, a.setupSessionId, a.textoVersion, a.idioma, JSON.stringify({ lineas: a.autorizacion.lineas, servicios: a.servicios, personas: a.personas }), a.autorizacion.totalMxn).run();
         },
         folio: () => `TPV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
         baseUrl: env.NEXT_PUBLIC_SITE_URL ?? 'https://travelpuzzle.com.mx',

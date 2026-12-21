@@ -143,3 +143,16 @@ describe("autorización del viaje del carrito (dictamen 21-12-2026)", () => {
     expect(parsePaymentEvent(ev({ metadata: { folio: "TPV-1", uso: "otro" } }))).toEqual({ type: "ignore" });
   });
 });
+
+describe("pago de una pieza del carrito por el enlace de 24 h (dictamen 21-12-2026, condición 4)", () => {
+  const ev = (o: Record<string, unknown>) => ({ type: "checkout.session.completed", data: { object: { id: "cs_p1", mode: "payment", payment_status: "paid", payment_intent: "pi_link1", amount_total: 4850000,
+    metadata: { uso: "pieza_carrito", folio: "TPV-20261221-9F3A1C2B", pieza: "raj8|2027-03-10" }, ...o } } });
+  it("REQ-11701: la sesión pagada del enlace es «pieza_pagada» con folio, pieza e intención de pago", () => {
+    expect(parsePaymentEvent(ev({}))).toEqual({ type: "pieza_pagada", folio: "TPV-20261221-9F3A1C2B", itemId: "raj8|2027-03-10", paymentIntent: "pi_link1" });
+  });
+  it("REQ-11701: sin pagar, sin folio o sin pieza se ignora", () => {
+    expect(parsePaymentEvent(ev({ payment_status: "unpaid" }))).toEqual({ type: "ignore" });
+    expect(parsePaymentEvent(ev({ metadata: { uso: "pieza_carrito", folio: "TPV-20261221-9F3A1C2B" } }))).toEqual({ type: "ignore" });
+    expect(parsePaymentEvent({ ...ev({}), type: "checkout.session.expired" })).toEqual({ type: "ignore" });
+  });
+});

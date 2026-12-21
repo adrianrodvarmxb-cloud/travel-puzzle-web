@@ -45,6 +45,7 @@ describe("autorizar el viaje (dictamen 21-12-2026)", () => {
     expect(g.autorizacion.totalMxn).toBe(2000);
     expect([g.cartId, g.email, g.userId, g.stripeCustomerId, g.setupSessionId, g.idioma, g.textoVersion]).toEqual(["cart1", "a@b.mx", "u1", "cus_T1", "cs_1", "en", "2026-12-21"]);
     expect(g.servicios).toEqual({ "a|2027-01-10": "Servicio a", "b|2027-01-10": "Servicio b" });
+    expect(g.personas).toEqual({ "a|2027-01-10": { adults: 2, children: 0 }, "b|2027-01-10": { adults: 2, children: 0 } }); // lo que se le pide al prestador
     const p = (crearSesion.mock.calls[0] as unknown as [Record<string, string>])[0];
     expect([p.mode, p.customer, p["setup_intent_data[metadata][total_mxn]"]]).toEqual(["setup", "cus_T1", "2000.00"]);
   });
