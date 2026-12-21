@@ -147,6 +147,8 @@ export function webhookDeps(): WebhookDeps {
     ...componerAfterHeld([tangolHeldHookFromEnv(e).afterHeld, extimeHeldHookFromEnv(e).afterHeld, reservaHeldHook(e)]),
     // REQ-11252 (PO, 11-12-2026): cada retención le llega al PO por WhatsApp y correo con los datos para pedirla al proveedor.
     avisoPOHeld: (held) => avisarPORetencion(held, heldPODeps(e)),
+    // REQ-11701 (PR 3b): solo si la cuenta aún no tiene cliente de Stripe; un aviso repetido no lo cambia.
+    guardarClienteStripe: (userId, customer) => getPrisma().user.updateMany({ where: { id: userId, stripeCustomerId: null }, data: { stripeCustomerId: customer } }),
     plazoRetencion: plazoRetencionDeps(), // REQ-11383
     // REQ-11425 (REQ-10613): solo registran; la actualización condicional los hace idempotentes ante avisos repetidos.
     markRefundedByStripe: (ref) => marcarPorStripe(prisma, ref, "paid", "refunded"),

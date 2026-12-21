@@ -47,7 +47,7 @@ export type LinkResult =
 
 // REQ-159, REQ-115, REQ-116, REQ-118
 export async function createPaymentLink(
-  input: { requestId: string; amount: number; currency: PayCurrency; kind: PaymentKind; /** REQ-3482: retiene sin cobrar. */ hold?: boolean; /** REQ-11382 */ cancelPath?: string | null; /** REQ-11701 */ guardarTarjeta?: { customer: string | null } },
+  input: { requestId: string; amount: number; currency: PayCurrency; kind: PaymentKind; /** REQ-3482: retiene sin cobrar. */ hold?: boolean; /** REQ-11382 */ cancelPath?: string | null; /** REQ-11701 */ guardarTarjeta?: { customer: string | null; userId?: string | null } },
   d: LinkDeps
 ): Promise<LinkResult> {
   if (!d.enabled) return { ok: false, code: "disabled" };
@@ -123,6 +123,8 @@ export interface WebhookDeps {
    * REQ-11252: aviso al PO por WhatsApp (y correo) con los datos para pedir la reserva al proveedor, mientras no exista la
    * solicitud automática (REQ-11153). Sin él, todo sigue igual; si falla, la retención y los demás avisos no se caen.
    */
+  /** REQ-11701 (PR 3b): liga el cliente de Stripe a la cuenta solo si aún no tiene uno. */
+  guardarClienteStripe?(userId: string, customer: string): Promise<unknown>;
   avisoPOHeld?(held: { requestId: string; amountCentavos: number; heldAt: Date }): Promise<unknown>;
   /** REQ-11383: «te confirmamos antes del …» para el correo de la retención (tras afterHeld). Sin él o si falla, el texto de siempre. */
   plazoRetencion?(ref: string, heldAt: Date, idioma?: string | null): Promise<string | null>;
@@ -177,6 +179,10 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     const heldNow = await d.markHeld(ev.paymentId, { sessionId: ev.sessionId, paymentIntent: ev.paymentIntent, amountCentavos: ev.amountCentavos, heldAt: d.now });
     if (!heldNow) return "duplicate";
     await d.setRequestStatus(heldNow.requestId, "held");
+    // REQ-11701 (PR 3b): solo si el pago salió de una cuenta con sesión (metadata user_id que pone el sitio).
+    if (ev.customer && ev.userId && d.guardarClienteStripe) {
+      await d.guardarClienteStripe(ev.userId, ev.customer).catch((e) => console.error(`[pagos] guardar cliente de Stripe:`, (e as Error).message));
+    }
     const hreq = await d.findRequest(heldNow.requestId);
     if (hreq) {
       const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, original: origen(heldNow) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, avisos: hreq.avisos /* REQ-11331 */, operador: hreq.operador ?? null /* REQ-10794 */, idioma: hreq.language /* REQ-11475 */, vueloInterno: hreq.vueloInterno /* REQ-11553 */ };

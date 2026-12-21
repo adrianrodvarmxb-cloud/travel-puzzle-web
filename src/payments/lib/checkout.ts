@@ -47,7 +47,7 @@ export interface CheckoutInput {
   /** REQ-11382: la ficha de donde salió la solicitud (/viajes/…), para regresar ahí si el cliente cancela en Stripe. */
   cancelPath?: string | null;
   /** REQ-11701: ofrece guardar la tarjeta con la casilla de Stripe; con `customer`, Stripe rellena la ya guardada (un toque). */
-  guardarTarjeta?: { customer: string | null };
+  guardarTarjeta?: { customer: string | null; /** REQ-11701 (PR 3b): la cuenta con sesión a la que se liga el cliente de Stripe. */ userId?: string | null };
 }
 
 /**
@@ -76,6 +76,7 @@ export function buildCheckoutParams(i: CheckoutInput): Record<string, string> {
     ...hold,
     ...quien,
     ...(g ? { "saved_payment_method_options[payment_method_save]": "enabled" } : {}),
+    ...(g?.userId ? { "metadata[user_id]": g.userId } : {}), // REQ-11701 (PR 3b)
     mode: "payment",
     "payment_method_types[0]": "card",
     "line_items[0][price_data][currency]": "mxn",
