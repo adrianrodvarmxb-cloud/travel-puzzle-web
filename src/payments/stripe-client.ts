@@ -37,6 +37,14 @@ export function createStripeClient({ secretKey, fetch, apiBase }: { secretKey: s
       if (!/^cus_[A-Za-z0-9]+$/.test(customerId)) throw new Error("Stripe: cliente inválido");
       return call("GET", `/customers/${customerId}/payment_methods?type=card&allow_redisplay=always&limit=10`);
     },
+    // REQ-11701: cliente de Stripe propio de cada autorización de viaje (la tarjeta no se mezcla con otras compras).
+    async createCustomer(email: string, metadata: Record<string, string> = {}): Promise<string> {
+      const form: Record<string, string> = { email };
+      for (const [k, v] of Object.entries(metadata)) form[`metadata[${k}]`] = v;
+      const c = await post("/customers", form);
+      if (typeof c.id !== "string" || !/^cus_[A-Za-z0-9]+$/.test(c.id)) throw new Error("Stripe: cliente sin id");
+      return c.id;
+    },
     // REQ-159
     async createCheckoutSession(params: Record<string, string>): Promise<{ id: string; url: string }> {
       const s = await post("/checkout/sessions", params);
