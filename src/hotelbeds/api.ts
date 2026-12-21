@@ -9,6 +9,8 @@ import { hotelbedsHeaders } from "./lib/firma";
 export const HOTELBEDS_TEST_BASE = "https://api.test.hotelbeds.com/hotel-api/1.0";
 /** REQ-11698: Activities API, mismo ambiente de prueba; usa sus propias llaves (una por API, según Hotelbeds). */
 export const HOTELBEDS_ACTIVITIES_TEST_BASE = "https://api.test.hotelbeds.com/activity-api/3.0";
+/** REQ-11699: Transfers API, mismo ambiente de prueba, con sus propias llaves. */
+export const HOTELBEDS_TRANSFERS_TEST_BASE = "https://api.test.hotelbeds.com/transfer-api/1.0";
 export const HOTELBEDS_TIMEOUT_MS = 30_000;
 
 export class HotelbedsError extends Error {
@@ -77,5 +79,18 @@ export function createHotelbedsActivitiesApi(deps: Deps) {
     reservar: (pedido: unknown) => call("PUT", "/bookings", pedido),
     detalleReserva: (reference: string) => call("GET", ref(reference)),
     cancelar: (reference: string, flag: "SIMULATION" | "CANCELLATION") => call("DELETE", `${ref(reference)}?cancellationFlag=${flag}`),
+  };
+}
+
+// REQ-11699
+export function createHotelbedsTransfersApi(deps: Deps) {
+  const call = signedCaller(HOTELBEDS_TRANSFERS_TEST_BASE, deps);
+  const ref = (reference: string) => `/bookings/en/reference/${encodeURIComponent(reference)}`;
+  return {
+    /** `ruta` sale de `rutaDisponibilidadTraslado` (valida cada parte antes de armarla). */
+    disponibilidad: (ruta: string) => call("GET", ruta),
+    reservar: (pedido: unknown) => call("POST", "/bookings", pedido),
+    detalleReserva: (reference: string) => call("GET", ref(reference)),
+    cancelar: (reference: string, simulacion: boolean) => call("DELETE", `${ref(reference)}${simulacion ? "?simulation=true" : ""}`),
   };
 }

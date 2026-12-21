@@ -55,7 +55,7 @@ Pedido de Adri (20-12-2026 00:10 UTC, hilo «Quitar Tootbus de la ficha de Big B
 | R3-10 | Taxonomía, búsqueda y datos | REQ-431, 432, 1252, 1305, 1335, 1339, 416, 473, 10754, 11594, 11631 | Todo | REQ-1305 depende de la revisión a mano (REQ-1316/1317) |
 | R3-11 | Operación, CI y analítica | REQ-1603, 10665, 10990, 11682, 11637, 3320, 11047, 11043, 10731, 11107, 11311, 11632, 11686 | Todo | Nada |
 | R3-12 | BeMyGuest y Tangol (lo que queda de API) | REQ-11564, 1337, 10568, 10570, 10572, 11150, 10598, 10613 | Mocks y pruebas | Clave de demo de BeMyGuest (REQ-1408); respuesta de Hernán (REQ-11613) |
-| A-0b | Amplía «APIs Big Bus y Extime» | REQ-3330, 3331, 3332, 3424, 3425, 3433, 3437 | | REQ-3425 y REQ-3433 son decisiones de Adri (una tarjeta cada una) |
+| A-0b | Amplía «APIs Big Bus y Extime» | REQ-3330, 3331, 3332, 3424, 3425, 3433, 3437 | | REQ-3425 y REQ-3433 decididos por Adri el 20-12 (como referentes; dentro de `sync-tours`) |
 | A-3 | Amplía «Reservas sin API» | REQ-11153, 11260, 11263…11267, 11290, 11303, 11317…11319, 11502, 11657, 11676 | Cerrar con evidencia lo ya publicado | |
 | A-4 | Amplía «Complementos» | REQ-11550, 11552, 11555, 11568…11570 | | |
 | A-1 | Amplía «Eurowelcome» | REQ-11562 | | |
@@ -180,9 +180,9 @@ Pedido de Adri (19-12-2026 16:15 UTC): «toda la carga pesada pendiente de este 
 | 0b | Big Bus por OCTO, Extime por TourCMS y Tootbus por Extime | «TRASPASO — APIs Big Bus y Extime» (abajo) | nuevo (Adri 19-12 16:22 UTC) |
 | 1 | Eurowelcome API (olas 2-4) | sección «TRASPASO 19 dic — Eurowelcome API» (main) | ya traspasado; vigente |
 | 2 | Rediseño de marca, ola 4 | sección «TRASPASO 19 dic — Rediseño de marca» (main) | ya traspasado; vigente |
-| 3 | Reservas sin API (olas 2-4) | sección en la rama `claude/project-thread-uf09s9` (PR #1528) | PR #1528 abierto (cobro de Fantástica China: OK de Adri) |
-| 4 | Complementos Travelpayouts | sección en la rama `claude/project-thread-opiaof` (PR #1527) | PR #1527 abierto; parches 0001/0002 solo en el Proyecto |
-| 5 | Regla hop-on hop-off | sección en la rama `claude/project-thread-6ejgr6` (PR #1524) | falta solo el OK visual; el hilo de origen lo fusiona |
+| 3 | Reservas sin API (olas 2-4) | sección en la rama `claude/project-thread-uf09s9` (PR #1528) | PR #1528 fusionado el 19-12 |
+| 4 | Complementos Travelpayouts | sección en la rama `claude/project-thread-opiaof` (PR #1527) | PR #1527 fusionado el 19-12; parches 0001/0002 solo en el Proyecto |
+| 5 | Regla hop-on hop-off | sección en la rama `claude/project-thread-6ejgr6` (PR #1524) | PR #1524 fusionado el 19-12 |
 | 6 | Grabación del sitio 18 dic (INC-041) | «Entrar con Google» resuelto sin código (REQ-11686, `docs/incidentes/INC-041.md`); el resto de la grabación sigue en la rama `claude/project-thread-c9y666` | Google funciona en producción desde el deploy 50521765688; REQ-11686 EN CURSO hasta su prueba automática. La rama oculta el botón (REQ-11677): ya no aplica, el PO eligió no ocultarlo |
 | 7 | Lista de espera 6 idiomas | PR #1522 fusionado (f53f4c3), CUMPLIDO en #1533 | cerrado, no se traspasa |
 | 8 | Sync de Tangol y riesgos del sync | «TRASPASO — Sync de proveedores» (abajo) | nuevo |
@@ -3060,6 +3060,11 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11686 | «Entrar con Google» en producción con las claves del Worker (INC-041) | NUEVO (cambio de alcance de REQ-11677) | docs/incidentes/INC-041.md (configuración en Google Cloud y Cloudflare, sin código) | — (falta prueba automática) | EN CURSO |
 | REQ-11701 | Cobro del carrito: tarjeta una vez y un toque por pieza, cada una con su retención (R3-3) | NUEVO | docs/plan-cobro-carrito-2026-12-20.md, src/cart/lib/cobro.ts, src/cart/lib/cliente-stripe.ts, migrations/0058_user_stripe_customer.sql, src/payments/lib/checkout.ts, src/cart/lib/tarjeta-guardada.ts, src/cart/cobro-deps.ts, src/cart/lib/flags.ts, src/payments/stripe-client.ts | src/cart/lib/cobro.test.ts (7, PR 1), src/payments/lib/checkout.test.ts (+3), src/cart/lib/tarjeta-guardada.test.ts (1), src/cart/cobro-deps.test.ts (2), stripe-client.test.ts (+2), flags.test.ts (PR 2 de 4; `CART_CHECKOUT_ON` apagada); PR 3a: service.test.ts y webhook.test.ts (+2) | EN CURSO |
 | REQ-11698 | Hotelbeds ola 2: flujo de certificación de la Activities API (solo ambiente de prueba) | NUEVO | src/hotelbeds/api.ts, src/hotelbeds/lib/actividades.ts, src/hotelbeds/lib/fixtures-actividades.ts, src/scripts/hotelbeds-actividades.ts, src/scripts/hotelbeds-comun.ts, .github/workflows/hotelbeds-prueba.yml | src/hotelbeds/lib/actividades.test.ts, src/hotelbeds/api.test.ts | EN CURSO (falta la corrida real con las llaves de Activities) |
+| REQ-11699 | Hotelbeds ola 2: flujo de certificación de la Transfers API (solo ambiente de prueba) | NUEVO | src/hotelbeds/api.ts, src/hotelbeds/lib/traslados.ts, src/hotelbeds/lib/fixtures-traslados.ts, src/scripts/hotelbeds-traslados.ts, .github/workflows/hotelbeds-prueba.yml | src/hotelbeds/lib/traslados.test.ts, src/hotelbeds/api.test.ts | EN CURSO (falta la corrida real con las llaves de Transfers) |
+| REQ-11701 | Cobro del carrito: tarjeta una vez y un toque por pieza, cada una con su retención (R3-3) | NUEVO | docs/plan-cobro-carrito-2026-12-20.md, src/cart/lib/cobro.ts, src/payments/lib/checkout.ts, src/cart/lib/tarjeta-guardada.ts, src/cart/cobro-deps.ts, src/cart/lib/flags.ts, src/payments/stripe-client.ts | src/cart/lib/cobro.test.ts (7, PR 1), src/payments/lib/checkout.test.ts (+3), src/cart/lib/tarjeta-guardada.test.ts (1), src/cart/cobro-deps.test.ts (2), stripe-client.test.ts (+2), flags.test.ts (PR 2 de 4; `CART_CHECKOUT_ON` apagada); PR 3a: service.test.ts y webhook.test.ts (+2) | EN CURSO |
+| REQ-11701 | Cobro del carrito: tarjeta una vez y un toque por pieza, cada una con su retención (R3-3) | NUEVO | docs/plan-cobro-carrito-2026-12-20.md, src/cart/lib/cobro.ts, src/payments/lib/checkout.ts, src/cart/lib/tarjeta-guardada.ts, src/cart/cobro-deps.ts, src/cart/lib/flags.ts, src/payments/stripe-client.ts | src/cart/lib/cobro.test.ts (7, PR 1), src/payments/lib/checkout.test.ts (+3), src/cart/lib/tarjeta-guardada.test.ts (1), src/cart/cobro-deps.test.ts (2), stripe-client.test.ts (+2), flags.test.ts (PR 2 de 4; `CART_CHECKOUT_ON` apagada) | EN CURSO |
+| REQ-11701 | Cobro del carrito: tarjeta una vez y un toque por pieza, cada una con su retención (R3-3) | NUEVO | docs/plan-cobro-carrito-2026-12-20.md, src/cart/lib/cobro.ts | src/cart/lib/cobro.test.ts (7 verdes, PR 1 de 4) | EN CURSO |
+| REQ-11701 | Cobro del carrito: tarjeta una vez y un toque por pieza, cada una con su retención (R3-3) | NUEVO | docs/plan-cobro-carrito-2026-12-20.md | (PR 1: src/cart/lib/cobro.test.ts) | EN CURSO |
 
 ## Lista de espera 6 idiomas — CERRADO 19 dic
 
