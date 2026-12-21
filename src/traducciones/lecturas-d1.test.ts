@@ -3,7 +3,7 @@
 // npx vitest run src/traducciones/lecturas-d1.test.ts
 import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
-import { SQL_TOURS_FALTANTES, SQL_PAGINA_TOURS, SQL_CONTAR_TOURS } from "./lib/tangol";
+import { SQL_TOURS_FALTANTES, SQL_PAGINA_TOURS, SQL_CONTAR_TOURS, SQL_TOURS_SIN_INGLES } from "./lib/tangol";
 
 type Db = { exec: (s: string) => void; prepare: (s: string) => { all: (...v: unknown[]) => Record<string, unknown>[] } };
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { DatabaseSync: new (p: string) => Db };
@@ -20,9 +20,9 @@ function db() {
 }
 
 describe("cron de traducciones: lecturas de D1", () => {
-  it("REQ-11454: faltantes, página y conteo buscan por el índice de proveedor, no por el de isActive", () => {
+  it("REQ-11454 REQ-11694: faltantes, sin inglés, página y conteo buscan por el índice de proveedor, no por el de isActive", () => {
     const d = db();
-    for (const [sql, args] of [[SQL_TOURS_FALTANTES, [5]], [SQL_PAGINA_TOURS, [40, 0]], [SQL_CONTAR_TOURS, []]] as const) {
+    for (const [sql, args] of [[SQL_TOURS_FALTANTES, [5]], [SQL_TOURS_SIN_INGLES, [5]], [SQL_PAGINA_TOURS, [40, 0]], [SQL_CONTAR_TOURS, []]] as const) {
       const plan = d.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...args).map((r) => String(r.detail)).join(" | ");
       expect(plan).toMatch(/SEARCH t USING INDEX Tour_providerId_externalId_key/);
       expect(plan).not.toMatch(/Tour_isActive_idx/);

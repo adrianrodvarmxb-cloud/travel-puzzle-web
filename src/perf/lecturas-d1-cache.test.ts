@@ -15,8 +15,8 @@ describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
     const src = readFileSync("src/destinations/server.ts", "utf8");
     expect(src).toMatch(/cacheKey\("destinos", parts\), POLICY\.destinos/);
   });
-  it("REQ-11412: el índice del catálogo de /tours se rearma cada 3 h (no cada 30 min) y la copia vencida sirve 1 día", () => {
-    expect(POLICY.catalogo.ttlSec).toBe(3 * 3600);
+  it("REQ-11412: el índice del catálogo de /tours se rearma una vez al día y la copia vencida sirve 1 día", () => {
+    expect(POLICY.catalogo.ttlSec).toBe(86400); // REQ-11454: una vez al día (PO, 20-12-2026)
     expect(POLICY.catalogo.staleSec).toBe(86400);
     const src = readFileSync("src/catalog/snapshot.ts", "utf8");
     expect(src).toMatch(/cacheKey\('catalog', [^\n]*POLICY\.catalogo/);
@@ -24,8 +24,8 @@ describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
   });
   // Reporte de D1 del 16-12-2026 (run 49861235053): COUNT de tours activos (9,823 × 453 = 4.5 M) y GROUP BY por país
   // (9,818 × 309 = 3 M). Ninguno depende del idioma ni cambia fuera del sync diario.
-  it("REQ-11412: el total de tours (metadata) se rearma cada 3 h y va a KV global", () => {
-    expect(POLICY.metadata.ttlSec).toBe(3 * 3600);
+  it("REQ-11412: el total de tours (metadata) se rearma una vez al día y va a KV global", () => {
+    expect(POLICY.metadata.ttlSec).toBe(86400); // REQ-11454: una vez al día (PO, 20-12-2026)
     expect(POLICY.metadata.staleSec).toBe(86400);
     expect(KV_FAMILIES).toContain("tours-metadata");
   });
@@ -36,8 +36,8 @@ describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
     expect(src).not.toMatch(/cacheKey\('countries', \{ language/);
   });
   // Reporte de D1 del 17-12-2026 (run 49991377645): candidatas del inicio 60,647 filas × 150 rearmados = 9.1 M/día con 30 min.
-  it("REQ-11412: candidatas, cifras y geo del inicio (sin idioma, en KV) se rearman cada 3 h y la copia vencida sirve 1 día", () => {
-    expect(POLICY.homeCatalogo.ttlSec).toBe(3 * 3600);
+  it("REQ-11412: candidatas, cifras y geo del inicio (sin idioma, en KV) se rearman una vez al día y la copia vencida sirve 1 día", () => {
+    expect(POLICY.homeCatalogo.ttlSec).toBe(86400); // REQ-11454: una vez al día (PO, 20-12-2026)
     expect(POLICY.homeCatalogo.staleSec).toBe(86400);
     const src = readFileSync("src/home/candidates-cache.ts", "utf8");
     for (const k of ["homeTourCandidates", "homeStats", "homeGeo"]) {
@@ -56,8 +56,8 @@ describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
   });
   // Reporte de D1 del 19-12-2026 (run 50489204913): la búsqueda FTS (`SELECT "tourId" FROM "TourSearch" … MATCH`) leía
   // 12,127 filas × 909 al día = 11 M con 5 min. El índice solo se rehace con el sync diario: los ids se guardan 3 h.
-  it("REQ-11454: los ids de la búsqueda FTS se guardan 3 h (el índice solo cambia con el sync diario)", () => {
-    expect(POLICY.busqueda.ttlSec).toBe(3 * 3600);
+  it("REQ-11454: los ids de la búsqueda FTS se guardan 1 día (el índice solo cambia con el sync diario)", () => {
+    expect(POLICY.busqueda.ttlSec).toBe(86400); // REQ-11454: una vez al día (PO, 20-12-2026)
     expect(POLICY.busqueda.staleSec).toBe(86400);
     const src = readFileSync("src/search/ranked.ts", "utf8");
     expect(src).toMatch(/cacheKey\("fts"[^\n]*POLICY\.busqueda/);
@@ -67,6 +67,16 @@ describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
   it("REQ-11454: los códigos de país de las tarjetas de viajes de /tours se cachean (no se leen en cada visita)", () => {
     const src = readFileSync("src/app/tours/page.tsx", "utf8");
     expect(src).toMatch(/cached\(cacheKey\('countryCodes', \{ v: 1 \}\), POLICY\.countries, \(\) => getPrisma\(\)\.country\.findMany/);
+  });
+  // REQ-11454 (PO, 20-12-2026, tarjeta «Una vez al día»): las cachés que solo cambian con el sync diario del catálogo se
+  // rearman una vez al día; el árbol de destinos incluye los viajes propios y se queda en 3 h.
+  it("REQ-11454: catálogo, cifras e inicio, búsqueda y total se rearman una vez al día; destinos (con viajes) sigue en 3 h", () => {
+    for (const p of [POLICY.catalogo, POLICY.homeCatalogo, POLICY.busqueda, POLICY.metadata]) {
+      expect(p.ttlSec).toBe(86400);
+      expect(p.staleSec).toBeGreaterThanOrEqual(86400);
+    }
+    expect(POLICY.destinos.ttlSec).toBe(3 * 3600);
+    expect(POLICY.ownTrip.ttlSec).toBe(120);
   });
   it("REQ-11412: los listados de /tours siguen en 5 min (filtros y búsqueda frescos)", () => {
     expect(POLICY.toursList.ttlSec).toBe(300);

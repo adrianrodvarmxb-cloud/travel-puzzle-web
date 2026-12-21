@@ -136,3 +136,57 @@ describe("REQ-11033: tours de Tangol en el mismo cron", () => {
     expect(guardadas.map((g) => g.tourId)).toEqual(["t2", "t2"]);
   });
 });
+
+// REQ-11694: el inglés primero. Las versiones pt/fr/de/it de las fichas van con noindex (REQ-662) y la versión en inglés solo se
+// indexa con título en inglés; antes cada tour se traducía a los 5 idiomas antes de pasar al siguiente (91 de 1,404 en 2.5 días).
+describe("REQ-11694: tours de Tangol, el inglés primero", () => {
+  it("REQ-11694: mientras haya tours sin inglés, solo traduce el inglés de cada uno y pasa al siguiente", async () => {
+    const guardadas: { tourId: string; language: string }[] = [];
+    const filas = [{ tourId: "t1", otras: [] }, { tourId: "t2", otras: [] }, { tourId: "t3", otras: [{ language: "en", srcHash: huellaTour(esTour) }] }];
+    const leidos = () => filas.map((f) => ({ tourId: f.tourId, es: esTour, otras: f.otras }));
+    const faltantes = vi.fn(async () => leidos());
+    const r = await correrTraducciones(deps({ modo: { viajes: false, tours: true }, tours: tours(filas, guardadas, { faltantes, sinIngles: async () => leidos().filter((f) => !f.otras.some((o) => o.language === "en")) }) }));
+    expect(r.tours.map((t) => `${t.tourId}:${t.lang}`)).toEqual(["t1:en", "t2:en"]);
+    expect(guardadas.every((g) => g.language === "en")).toBe(true);
+    expect(faltantes).not.toHaveBeenCalled();
+  });
+
+  it("REQ-11694: sin tours pendientes de inglés, sigue como antes con los demás idiomas", async () => {
+    const guardadas: { tourId: string; language: string }[] = [];
+    const h = huellaTour(esTour);
+    const filas = [{ tourId: "t1", otras: [{ language: "en", srcHash: h }] }];
+    const r = await correrTraducciones(deps({ modo: { viajes: false, tours: true }, tours: tours(filas, guardadas, { sinIngles: async () => [] }) }));
+    expect(r.tours.map((t) => `${t.tourId}:${t.lang}`)).toEqual(["t1:pt", "t1:de", "t1:fr"]);
+  });
+
+  it("REQ-11694: la consulta de tours sin inglés pide la fila «en» y usa el índice de proveedor", async () => {
+    const { SQL_TOURS_SIN_INGLES } = await import("./lib/tangol");
+    expect(SQL_TOURS_SIN_INGLES).toMatch(/"language" = 'en'/);
+    expect(SQL_TOURS_SIN_INGLES).toMatch(/\+t\."isActive" = 1/);
+    expect(SQL_TOURS_SIN_INGLES).toMatch(/LIMIT \?1/);
+  });
+});
+
+// REQ-11694 (revisión en producción, 20-12-2026 21:31-21:58 UTC): tras publicar, el inglés de Tangol se quedó en 98 tours. La
+// lista «sin inglés» siempre empezaba por los mismos tours largos que la IA no termina (se pierden términos protegidos), y
+// cada corrida gastaba sus 3 llamadas en ellos. Ahora la ventana de 5 tours avanza con el reloj sobre un lote más grande.
+describe("REQ-11694: un tour que siempre falla no atora el inglés de los demás", () => {
+  it("REQ-11694: en corridas seguidas traduce otros tours aunque los primeros de la lista siempre fallen", async () => {
+    const guardadas: { tourId: string; language: string }[] = [];
+    // t00 y t01 son «difíciles»: la IA nunca los termina. Los demás salen bien.
+    const leidos = Array.from({ length: 12 }, (_, i) => ({
+      tourId: `t${String(i).padStart(2, "0")}`, otras: [] as { language: string; srcHash: string | null }[],
+      // Como los de producción (descripciones de 4,000 a 6,000 caracteres): cada difícil gasta 2 llamadas.
+      es: i < 2 ? { ...esTour, title: `Dificil ${i}`, description: `<p>${"Islas y volcanes. ".repeat(160)}</p><p>${"Lobos marinos. ".repeat(160)}</p>` } : { ...esTour, title: `Cata ${i}` },
+    }));
+    const sinIngles = vi.fn(async (limit: number) => leidos.filter((t) => !guardadas.some((g) => g.tourId === t.tourId)).slice(0, limit));
+    let fallidas = 0;
+    const ai = async (m: { content: string }[]) => (/Dificil|Islas y volcanes|Lobos marinos/.test(m[1].content) ? (fallidas++, "{}") : iaEco(m));
+    for (const minuto of [1, 4, 7, 10, 13, 16]) {
+      await correrTraducciones(deps({ now: new Date(Date.UTC(2026, 11, 20, 21, minuto)), modo: { viajes: false, tours: true }, ai, tours: tours([], guardadas, { sinIngles }) }));
+    }
+    expect(fallidas).toBeGreaterThan(0);
+    expect(guardadas.filter((g) => g.language === "en").length).toBeGreaterThanOrEqual(6);
+    expect(sinIngles).toHaveBeenCalledWith(60);
+  });
+});

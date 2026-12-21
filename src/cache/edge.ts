@@ -52,7 +52,8 @@ export const POLICY = {
    * filas) se rearmaba cada 10 min en cada centro de datos: 453 veces al día = 4.5 M filas. 3 h y en KV global; el catálogo
    * se sincroniza una vez al día. La copia vencida sirve 1 día como antes.
    */
-  metadata: { ttlSec: 3 * 3600, staleSec: 24 * 3600 },
+  /** REQ-11454 (PO, 20-12-2026, tarjeta «Una vez al día»): 24 h; un título traducido puede tardar hasta 1 día. */
+  metadata: { ttlSec: 86400, staleSec: 86400 },
   /**
    * REQ-11412: el inicio (y sus carruseles) se rearma de D1 cada 30 min, no cada 5: cada rearmado lee ~61 mil filas
    * (candidatas por proveedor) y corría ~960 veces al día (~58 M filas). El catálogo se sincroniza una vez al día.
@@ -64,7 +65,8 @@ export const POLICY = {
    * vencimiento lo rearman varios centros de datos. Candidatas, cifras y geo solo cambian con el sync diario del catálogo:
    * 3 h y la copia vencida sirve 1 día. El HTML del inicio (`home`) sigue en 30 min.
    */
-  homeCatalogo: { ttlSec: 3 * 3600, staleSec: 24 * 3600 },
+  /** REQ-11454 (PO, 20-12-2026, tarjeta «Una vez al día»): 24 h; un título traducido puede tardar hasta 1 día. */
+  homeCatalogo: { ttlSec: 86400, staleSec: 86400 },
   /**
    * REQ-11454 (reporte de D1 del 17-12-2026, run 50067639290): ciudades de los complementos en modo solicitud (Big Bus…),
    * sin caché: 6,042 lecturas al día de Trip + Agency (3.4 M filas). 30 min; la copia vencida sirve 6 h.
@@ -84,13 +86,15 @@ export const POLICY = {
    * × ~2,160 al día = ~9.8 M filas. 3 h, como el árbol de destinos (REQ-11454): el catálogo se sincroniza una vez al día y
    * las filas de cada página (precio, título, imagen) se siguen leyendo de D1 en cada listado. La copia vencida sirve 1 día.
    */
-  catalogo: { ttlSec: 3 * 3600, staleSec: 86400 },
+  /** REQ-11454 (PO, 20-12-2026, tarjeta «Una vez al día»): 24 h; un título traducido puede tardar hasta 1 día. */
+  catalogo: { ttlSec: 86400, staleSec: 86400 },
   /**
    * REQ-11454 (reporte de D1 del 19-12-2026, run 50489204913): ids de la búsqueda FTS (TourSearch MATCH, 12,127 filas por
    * consulta × 909 al día = 11 M con 5 min). El índice solo se rehace con el sync diario; las filas del listado (precio,
    * disponibilidad) se siguen leyendo con `toursList`.
    */
-  busqueda: { ttlSec: 3 * 3600, staleSec: 86400 },
+  /** REQ-11454 (PO, 20-12-2026, tarjeta «Una vez al día»): 24 h; un título traducido puede tardar hasta 1 día. */
+  busqueda: { ttlSec: 86400, staleSec: 86400 },
   /** REQ-306: ficha de viaje propio; corta para que una edición del gestor se vea pronto. */
   ownTrip: { ttlSec: 120, staleSec: 6 * 3600 },
 } satisfies Record<string, CachePolicy>;
