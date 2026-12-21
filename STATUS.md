@@ -344,6 +344,7 @@ Pedido de Adri (19-12-2026 16:15 UTC): «toda la carga pesada pendiente de este 
   - en el validador, que acepte ciudades solo FREETOUR cuando las ciudades con proveedor se agotaron.
   - Elegir según la regla de REQ-11115 citada en `docs/requisitos.md`. Si ninguna de las dos la cumple, tarjeta a Adri.
 - **Prioridad:** alta, porque frena la tarea diaria de Guías. Puede ir justo después de D1.
+- **Hecho (21-12-2026, aquí, frente #1624):** REQ-11714. El validador acepta ciudades solo FREETOUR cuando las que tienen proveedor ya están publicadas o en la reserva, y la reserva cuenta solo lo que aún se puede publicar.
 
 ## TRASPASO — PWA (sitio instalable como app)
 - **Pedido de Adri:** 19-12 00:40 UTC, «lo de la web app déjalo al final».
@@ -627,6 +628,7 @@ Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación
 | REQ-11411 | Mila ve si el tutor confirmó (`tutorMenor`) y el panel de solicitudes lo dice | NUEVO (PO 13-12) | `src/agente/lib/cliente.ts`, `src/app/api/agente/cliente/route.ts`, `src/app/admin/solicitudes/page.tsx` | `src/agente/lib/cliente.test.ts` | EN CURSO (verde; falta OK visual) |
 | REQ-11448 | «Isla Lemuy & Chonchi» (Tangol 3915) se escribe en Chiloé, Chile, no en Valentines, Uruguay | NUEVO (coordinador 13-12) | `src/tangol/lib/sync-plan.ts` | `src/tangol/lib/sync-plan.test.ts` | CUMPLIDO en código |
 | REQ-11447 | La elección de ciudades del día salta las que ya están en la reserva de guías | NUEVO (coordinador 13-12) | `src/destinations/lib/guia.ts`, `src/destinations/guias-run.ts`, `src/scripts/guias-tema.ts` | `src/destinations/lib/guia.test.ts`, `src/destinations/guias-run.test.ts` | CUMPLIDO en código |
+| REQ-11714 | La reserva de guías no frena al validador y solo cuenta las ciudades sin guía publicada | NUEVO (traspaso 16b, 21-12) | `src/destinations/guias-run.ts`, `src/destinations/lib/guia.ts`, `src/scripts/guias-reserva.ts`, `src/scripts/guias-tema.ts`, `src/scripts/guias-ciudad.ts`, `src/scripts/guardia-publicacion.ts`, `docs/guias/agente-guias.md` | `src/destinations/guias-run.test.ts`, `src/destinations/lib/guia.test.ts` | CUMPLIDO en código |
 | REQ-11400 | La guardia no publica de la reserva si GitHub entrega su turno fuera de 18:00–23:59 CDMX | NUEVO (coordinador 13-12) | `src/ops/lib/guardia-publicacion.ts`, `src/scripts/guardia-publicacion.ts`, `.github/workflows/guardia-publicacion.yml` | `src/ops/lib/guardia-publicacion.test.ts`, `src/ops/guardia-workflows.test.ts` | CUMPLIDO en código |
 Actualizado: 11 dic 2026, 19:15 UTC (13:15 CDMX): hilo «Enriquecer calendario y Arma tu viaje con adicionales». **REQ-11223…11228 (REQ-10936, opción B del PO):** los adicionales del proveedor se eligen en el panel de reserva con el total recalculado, llegan a la solicitud, a los correos y a Mila; el calendario marca con un puntito los días con recargo o adicional especial; Arma tu viaje se abre tras solicitar un viaje de agencia con sus adicionales. Todo tras `FICHA_ADDONS_ENABLED "panel"` ("preview"). `npx vitest run` 862 archivos, 5,897 pruebas verdes; `npx tsc --noEmit` 0 errores.
 
