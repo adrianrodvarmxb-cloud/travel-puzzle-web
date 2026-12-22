@@ -52,6 +52,11 @@ describe("REQ-11383: el correo de la retención lleva el plazo", () => {
     expect(buildHeldCustomerEmail({ ...i, confirmarAntesDe: "lunes, 14 de diciembre, 10:00 (hora del centro de México)" }).text).toContain("te confirmamos antes del lunes, 14 de diciembre, 10:00");
     expect(buildHeldCustomerEmail(i).text).toContain("La retención dura hasta 7 días");
   });
+  it("REQ-11868: sin plazo, no promete un aviso previo que nadie manda, en ningún idioma", () => {
+    const i = { ref: "SOL-1", tripTitle: "X", firstName: "Ana", kind: "total" as const, centavos: 100_00, logoUrl: "l" };
+    for (const lang of ["es", "en", "pt", "fr", "de", "it"] as const)
+      expect(buildHeldCustomerEmail({ ...i, idioma: lang }).text, lang).not.toMatch(/te escribiremos antes|write to you before|escreveremos antes|écrirons avant|schreiben Ihnen vorher|scriveremo prima/);
+  });
 });
 
 describe("REQ-11382: si el cliente cancela en Stripe vuelve a la ficha con «falta tu tarjeta»", () => {

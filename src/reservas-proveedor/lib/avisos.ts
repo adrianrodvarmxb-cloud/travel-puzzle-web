@@ -14,6 +14,7 @@ const MOTIVOS: Record<MotivoRevision, string> = {
   sin_numero: "sin número de confirmación", sin_nombre: "sin nombre de quien confirma", fecha: "la fecha no coincide",
   hora: "la hora no coincide", personas: "las personas no coinciden", punto: "el punto de encuentro no coincide",
   nota: "dejó una nota (léela antes de cobrar)", precio: "no marcó que el precio se mantiene", // REQ-11375
+  cancelacion: "el importe de cancelación de esta reserva se le dice antes de confirmarle", // REQ-11871
 };
 
 export interface Ref { folio: string; proveedor: string; viaje: string }
@@ -39,7 +40,7 @@ export const avisoComentarios = (r: Ref) => ({
 
 // REQ-11264: el proveedor respondió con el enlace.
 // REQ-11317, REQ-11318: con `dinero`, la línea de lo que se cobró o liberó (o por qué no) reemplaza SIN_DINERO.
-export function avisoRespuestaEnlace(r: Ref, p: { estado: "confirmada" | "revision" | "rechazada"; numero?: string; quien?: string; motivos?: MotivoRevision[]; nota?: string }, dinero?: ResultadoDinero) {
+export function avisoRespuestaEnlace(r: Ref, p: { estado: "confirmada" | "revision" | "rechazada"; numero?: string; quien?: string; motivos?: MotivoRevision[]; nota?: string; cancelacion?: string }, dinero?: ResultadoDinero) {
   const titulo = p.estado === "confirmada" ? "confirmó" : p.estado === "rechazada" ? "no tiene lugar para" : "confirmó con diferencias";
   const lineas = [
     `${r.folio} · ${r.viaje}`,
@@ -47,6 +48,7 @@ export function avisoRespuestaEnlace(r: Ref, p: { estado: "confirmada" | "revisi
     p.numero ? `Número de confirmación: ${p.numero}` : "",
     p.quien ? `Quién: ${p.quien}` : "",
     p.motivos?.length ? `Revisar: ${p.motivos.map((m) => MOTIVOS[m]).join(", ")}. Habla con el cliente antes de cobrar.` : "",
+    p.cancelacion ? `Cancelación y partes no reembolsables: ${p.cancelacion}` : "", // REQ-11871
     p.nota ? `Nota del proveedor: ${p.nota}` : "",
     dinero ? lineaDinero(dinero, p.numero) : SIN_DINERO,
   ];

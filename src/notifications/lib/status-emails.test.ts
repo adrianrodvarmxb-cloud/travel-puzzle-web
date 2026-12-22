@@ -124,3 +124,12 @@ describe("REQ-932 correo de pago vencido", () => {
     expect(text).not.toMatch(/reembolso/i);
   });
 });
+
+describe("REQ-11870: los botones de estos correos hablan como el resto del sitio", () => {
+  it("REQ-11870: «Quiero otra fecha» y «Lo quiero de nuevo», sin «Reservar», en los 6 idiomas", () => {
+    expect(buildStatusEmail({ ...base, kind: "canceled" }).html).toContain("Quiero otra fecha");
+    expect(buildStatusEmail({ ...base, kind: "expired" }).html).toContain("Lo quiero de nuevo");
+    for (const lang of ["es", "en", "pt", "fr", "de", "it"] as const) for (const kind of ["canceled", "expired"] as const)
+      expect(buildStatusEmail({ ...base, lang, kind }).html, `${lang} ${kind}`).not.toMatch(/>\s*(Reservar (otra|de nuevo|outra|de novo)|Book (another|again)|Réserver|Anderes Datum buchen|Erneut buchen|Prenota )/);
+  });
+});

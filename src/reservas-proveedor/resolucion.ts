@@ -21,7 +21,7 @@ function voucherDe(s: Solicitud, c: Cliente, siteUrl: string): DatosVoucher {
     fecha: s.detalle.fecha ?? "", hora: s.detalle.hora ?? null, punto: s.detalle.puntoEncuentro ?? null,
     titular: `${c.nombre} ${c.apellido ?? ""}`.trim(), adultos: c.adultos ?? 0, menores: c.menores ?? 0, infantes: c.infantes ?? 0,
     incluye: listaDe(c.incluye), noIncluye: listaDe(c.excluye), politica: politicaEnTexto(c.cancelacion, c.idioma),
-    emergencia: emergenciaDe(s.proveedorId), siteUrl,
+    emergencia: s.detalle.emergencia ?? emergenciaDe(s.proveedorId), siteUrl, // REQ-11872
   };
 }
 
