@@ -30,7 +30,7 @@ describe("REQ-3432 REQ-10864: chat puente con el proveedor (sitio)", () => {
   it("REQ-10864: decidirContacto · apagado, no pagada, fuera de ventana y dentro (sin teléfono del cliente)", () => {
     const base = { status: "paid", salida: new Date("2026-12-20T15:00:00Z"), fin: null, proveedorId: "jordan" };
     const ahora = new Date("2026-12-20T10:00:00Z");
-    expect(decidirContacto(base, ahora, { config: cfg })).toEqual({ ok: false, motivo: "apagado" });
+    expect(decidirContacto(base, ahora, { config: cfg, encendido: false })).toEqual({ ok: false, motivo: "apagado" });
     const on = { config: cfg, encendido: true };
     expect(decidirContacto({ ...base, status: "held" }, ahora, on)).toEqual({ ok: false, motivo: "no_confirmada" });
     expect(decidirContacto(base, new Date("2026-12-18T10:00:00Z"), on)).toEqual({ ok: false, motivo: "fuera_de_ventana" });
@@ -43,8 +43,15 @@ describe("REQ-3432 REQ-10864: chat puente con el proveedor (sitio)", () => {
     expect(salidaYFin({ fecha: "2026-12-20", hora: null, zona: null })).toEqual({ salida: new Date("2026-12-20T00:00:00Z"), fin: new Date("2026-12-20T23:59:00Z") });
     expect(salidaYFin({ fecha: "x", zona: null })).toBeNull();
   });
-  it("REQ-10864: todo nace apagado", () => {
-    expect(PUENTE_PROVEEDOR_ON).toBe(false);
+  it("REQ-11790: el puente del sitio está encendido (reemplaza «nace apagado» de REQ-10864)", () => {
+    expect(PUENTE_PROVEEDOR_ON).toBe(true);
+  });
+  it("REQ-11790: Tangol y Extime tienen a dónde reenviar (WhatsApp de su expediente)", () => {
+    expect(contactoProveedor({ proveedorId: "tangol" })).toEqual({ canal: "whatsapp", telefono: "+5491162359999" });
+    expect(contactoProveedor({ proveedorId: "extime-travel" })).toEqual({ canal: "whatsapp", telefono: "+33614964281" });
+  });
+  it("REQ-11790: cada mensaje al operador avisa que se guarda 90 días (§O.1)", () => {
+    for (const [lang, re] of [["es", /hasta 90 días/], ["en", /up to 90 days/]] as const) expect(correoPuente({ folio: "TP-1", nombre: "Ana", texto: "Hola", lang }).text).toMatch(re);
   });
 });
 
