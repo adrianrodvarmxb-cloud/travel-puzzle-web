@@ -9,7 +9,7 @@ import { TourGrid } from './DestinationTourCard';
  * T5 (REQ-414, REQ-412): chips de formato dentro de «Tours» de la ciudad. Filtran en la página sin cambiar la URL
  * (no hay rutas /{formato}); solo se pintan formatos con tours. Sin chips (o con uno solo), la cuadrícula de siempre.
  */
-export function ToursByFormat({ tours, chips, rates = null }: { tours: TourCardModel[]; chips: { slug: string; label: string; count: number }[]; rates?: FxRates | null }) {
+export function ToursByFormat({ tours, chips, rates = null, limit }: { tours: TourCardModel[]; chips: { slug: string; label: string; count: number }[]; rates?: FxRates | null; /** REQ-11735 */ limit?: number }) {
     const [on, setOn] = useState<string | null>(null);
     const shown = on ? tours.filter((t) => t.formato === on) : tours;
     return (
@@ -29,7 +29,7 @@ export function ToursByFormat({ tours, chips, rates = null }: { tours: TourCardM
                 </div>
             )}
             {/* REQ-416: en las tarjetas, «guía local» solo con guía en persona (solo se usa con TAXONOMY_LABELS_ENABLED). */}
-            <TourGrid tours={shown} rates={rates} guideCopy />
+            <TourGrid key={on} tours={shown} rates={rates} limit={limit} guideCopy />
         </>
     );
 }
