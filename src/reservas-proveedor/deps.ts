@@ -18,6 +18,7 @@ import { enviarAvisoMila } from "@/acompanamiento/aviso-mila";
 import { TERMINOS } from "@/legal/lib/terminos";
 import { confirmarAntesDeIso, fechaHoraCliente } from "./lib/plazo-cliente";
 import { idiomaRetencion } from "@/payments/lib/email";
+import { leerRefPieza } from "@/cart/lib/ref-pieza"; // REQ-11701
 
 type Env = Record<string, string | undefined>;
 
@@ -60,6 +61,41 @@ function resolucionDeps(env: Env, b: ReturnType<typeof base>): DepsResolucion {
     },
     cliente: clienteDeps(env, b),
     log: b.log,
+    // REQ-11701: la pieza del carrito no tiene retención: se cobra con cobrarPieza o queda «no confirmada». Lo demás ni carga el módulo.
+    pieza: async (s, e, auto) => {
+      if (!leerRefPieza(s.ref)) return null;
+      const [{ resolverPieza }, { piezaDepsDeEntorno }] = await Promise.all([import("@/cart/reserva-pieza"), import("@/cart/cobrar-pieza-deps")]);
+      return resolverPieza(s, e, auto, await piezaDepsDeEntorno(env, db()));
+    },
+  };
+}
+
+/**
+ * REQ-11701 (dictamen 21-12-2026): tras autorizar el viaje del carrito, cada pieza se le pide a su prestador con el mismo
+ * `solicitarReserva` de la retención (candado, config, gate B y bandeja); solo cambia de dónde se lee el viaje. Sin
+ * `heldAt`: no hay retención que venza. Al viajero no se le manda el aviso de «recibida»: ya tiene su comprobante.
+ */
+export function reservaPiezasHook(env: Env): (folio: string) => Promise<{ ref: string; resultado: string }[]> {
+  return async (folio) => {
+    const [{ solicitarPiezas, viajeYProveedorDePieza }, { createCargoRepo }, { cartFlags }] = await Promise.all([import("@/cart/reserva-pieza"), import("@/cart/cargo-repo"), import("@/cart/lib/flags")]);
+    const b = base(env);
+    const d = db();
+    const cargos = createCargoRepo(d);
+    const conBandeja = borradoresEncendido(env) && modoBorradores(env) !== "auto" && b.pv.borrador; // gate B, igual que reservaHeldHook
+    const proveedor = async (id: string) => (await d.all<Record<string, unknown>>(`SELECT * FROM "Proveedor" WHERE "id"=? LIMIT 1`, id))[0] ?? null;
+    const r = await solicitarPiezas(folio, {
+      enabled: cartFlags(env).checkout, repo: cargos, log: b.log,
+      solicitar: (ref) => solicitarReserva(ref, {
+        repo: { ...b.repo, viajeYProveedor: (x) => viajeYProveedorDePieza(x, { repo: cargos, proveedor }) },
+        ahora: b.ahora, secreto: b.secreto, siteUrl: b.siteUrl, log: b.log,
+        nuevoId: () => `rs_${crypto.randomUUID().replace(/-/g, "")}`, nonce: () => crypto.randomUUID(),
+        enviar: b.pv.enviar, avisarPO: b.pv.avisarPO,
+        dejarBorrador: conBandeja ? (c, p) => b.pv.borrador!(c, p) : undefined,
+        origen: "tarjeta autorizada del carrito, sin retención: se cobra cuando el prestador confirme",
+      }),
+    });
+    console.log(`[reserva-proveedor] carrito ${folio} → ${r.map((x) => `${x.ref}: ${x.resultado}`).join(", ") || "nada"}`);
+    return r;
   };
 }
 
@@ -112,7 +148,12 @@ export const solicitudesDeFolio = (ref: string) => createReservasRepo(db()).toda
 export function responderDeps(env: Env): DepsResponder {
   const b = base(env);
   return { repo: b.repo, ahora: b.ahora, secreto: b.secreto, avisarPO: b.pv.avisarPO, log: b.log, resolucion: resolucionDeps(env, b), // REQ-11317, REQ-11318, REQ-11319
-    viaje: { estado: (ref) => b.repo.estadoViaje(ref), aplicarCambio: (ref, c, ahora) => b.repo.aplicarCambioFecha(ref, c, ahora) } }; // REQ-11348, REQ-11349
+    // REQ-11701: una pieza del carrito no tiene TripRequest; está «cerrada» si ya no está autorizada o su cargo ya no está pendiente.
+    viaje: { estado: async (ref) => {
+        if (!leerRefPieza(ref)) return b.repo.estadoViaje(ref);
+        const [{ estadoDePieza }, { createCargoRepo }] = await Promise.all([import("@/cart/reserva-pieza"), import("@/cart/cargo-repo")]);
+        return estadoDePieza(ref, createCargoRepo(db()));
+      }, aplicarCambio: (ref, c, ahora) => b.repo.aplicarCambioFecha(ref, c, ahora) } }; // REQ-11348, REQ-11349
 }
 
 /** REQ-11265, REQ-11267: barrido del cron de retenciones. */

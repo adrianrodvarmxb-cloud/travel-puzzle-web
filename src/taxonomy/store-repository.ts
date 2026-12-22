@@ -46,11 +46,12 @@ export function createStoreRepo(db: StoreD1): StoreRepo {
     async createPass(id, startedAt, version) { await run(`INSERT INTO "ExperienceClassPass" ("id","startedAt","version") VALUES (?,?,?)`, id, startedAt, version); },
     async abortPass(id, note, now) { await run(`UPDATE "ExperienceClassPass" SET "status"='aborted',"note"=?,"finishedAt"=? WHERE "id"=?`, note, now, id); },
     async toursAfter(cursor, limit) {
+      // REQ-11454: «+» = recorre la llave primaria desde el cursor (sin él, D1 leía y ordenaba todos los activos: 58,087 filas por tanda).
       return (await all(
         `SELECT ${TOUR_COLS}, ec."version" AS "storedVersion", ec."inputHash" AS "storedHash"
          ${TOUR_JOINS}
          LEFT JOIN "ExperienceClass" ec ON ec."experienceKind" = 'tour' AND ec."experienceId" = t."id"
-         WHERE t."isActive" = 1 AND t."id" > ? ORDER BY t."id" LIMIT ?`, cursor, limit,
+         WHERE +t."isActive" = 1 AND t."id" > ? ORDER BY t."id" LIMIT ?`, cursor, limit,
       )) as unknown as TourWithStored[];
     },
     async writeRows(rows) {

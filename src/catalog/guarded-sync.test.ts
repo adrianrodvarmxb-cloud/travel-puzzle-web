@@ -383,6 +383,8 @@ describe("runGuardedSyncStep: estado de indexación de ciudades (REQ-090)", () =
         if (fail) throw new Error("D1 falló");
         for (const u of updates) cities.set(u.id, { indexableSince: u.indexableSince, failingSince: u.failingSince });
       },
+      citySlugInputs: async () => [],
+      saveCitySlugs: async () => {},
     };
     return { repo, cities, failSaves: (v: boolean) => { fail = v; } };
   }
@@ -438,6 +440,44 @@ describe("runGuardedSyncStep: estado de indexación de ciudades (REQ-090)", () =
     idx.failSaves(true);
     const r = await runDay(db, pagedFeed(WITHOUT_3), day(6), undefined, idx.repo);
     expect(last(r)).toMatchObject({ action: "finish", cityIndex: "error" });
+  });
+});
+
+describe("REQ-11720: el sync da slug a las ciudades nuevas", () => {
+  const indexRepo = (over: Partial<CityIndexRepo> = {}) => {
+    const orden: string[] = [];
+    const saved: { id: number; slug: string }[] = [];
+    const repo: CityIndexRepo = {
+      citySlugInputs: async () => [
+        { id: 1, countryId: 99, name: "Cancún", slug: "cancun", stateCode: null },
+        { id: 2, countryId: 99, name: "Mérida", slug: null, stateCode: null },
+        { id: 3, countryId: 99, name: "Cancun", slug: null, stateCode: null },
+      ],
+      saveCitySlugs: async (s) => { orden.push("slugs"); saved.push(...s); },
+      cityIndexInputs: async () => { orden.push("indexacion"); return []; },
+      saveCityIndex: async () => {},
+      ...over,
+    };
+    return { repo, orden, saved };
+  };
+
+  it("REQ-11720: la ciudad nueva recibe su slug antes de calcular la indexación; la guardada no cambia y la homónima se avisa", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { repo, orden, saved } = indexRepo();
+    const r = await runDay(memoryRepo(), pagedFeed(BASE_CATALOG), day(1), undefined, repo);
+    expect(last(r)).toMatchObject({ action: "finish", citySlugs: 1, cityIndex: "ok" });
+    expect(saved).toEqual([{ id: 2, slug: "merida" }]);
+    expect(orden).toEqual(["slugs", "indexacion"]);
+    expect(warn.mock.calls.flat().join(" ")).toContain("3 (homónima sin código de estado)");
+    warn.mockRestore();
+  });
+
+  it("REQ-11720: si falla el slug, la corrida sigue exitosa y la indexación se calcula", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { repo } = indexRepo({ saveCitySlugs: async () => { throw new Error("D1 falló"); } });
+    const r = await runDay(memoryRepo(), pagedFeed(BASE_CATALOG), day(1), undefined, repo);
+    expect(last(r)).toMatchObject({ action: "finish", citySlugs: "error", cityIndex: "ok" });
+    error.mockRestore();
   });
 });
 

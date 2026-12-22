@@ -5,6 +5,7 @@
  */
 import { addLine, emptyServerCart, itineraryByDay, removeLine, ServerCartError, totalsByCurrency, type ServerCart } from "./lib/server-store";
 import { cartCookieHeader, isPastDay, parseCartCookie, parseCartRequest, pricedPieceFrom, type FichaSource } from "./lib/priced-piece";
+import { precioViaje, type ViajeConPrecio } from "./lib/precio-viaje";
 import type { FichaModel } from "@/ficha/lib/model";
 import type { PanelPlan } from "@/ficha/lib/panel-plan";
 
@@ -13,7 +14,7 @@ export interface CarritoDeps {
   /** `save` es escritura condicionada: false = otra petición cambió el carrito desde la lectura (se relee y reintenta). */
   repo: { load(id: string, ownerHash: string): Promise<ServerCart | null>; save(cart: ServerCart, now: string): Promise<boolean> };
   /** Ficha publicada y su plan de panel (mismas banderas que la página); null si no existe o no se arma. */
-  ficha(source: FichaSource, slug: string, lang: "es" | "en"): Promise<{ ficha: FichaModel; plan: PanelPlan } | null>;
+  ficha(source: FichaSource, slug: string, lang: "es" | "en"): Promise<{ ficha: FichaModel; plan: PanelPlan; /** REQ-11723: viaje de agencia con sus opciones, fechas y adicionales. */ viaje?: ViajeConPrecio } | null>;
   /** `Proveedor.id` del directorio para una agencia de carga manual; null si no hay. */
   proveedorDeAgencia(agencyId: string): Promise<string | null>;
   sha256(text: string): Promise<string>;
@@ -65,8 +66,12 @@ export async function postCarrito(deps: CarritoDeps, cookie: string | null, raw:
   if (isPastDay(input.date, now)) return { status: 400, body: { ok: false, error: "Elige una fecha a partir de hoy." } };
   const found = await deps.ficha(req.value.source, req.value.slug, req.value.lang);
   if (!found) return { status: 404, body: { ok: false, error: "Esta experiencia ya no está disponible." } };
-  const piece = pricedPieceFrom(found.ficha, found.plan, input, await proveedorId(deps, req.value.source, found.ficha));
-  if (!piece) return { status: 409, body: { ok: false, error: "La experiencia cambió; recarga la página." } };
+  const cambio = { status: 409, body: { ok: false, error: "La experiencia cambió; recarga la página." } };
+  // REQ-11723: un viaje de agencia se cobra al precio de su fecha, con la opción y los adicionales elegidos.
+  const precio = found.viaje ? precioViaje(found.viaje, input, now) : null;
+  if (precio && !precio.ok) return precio.motivo === "fecha" ? { status: 400, body: { ok: false, error: "Esa fecha no está disponible. Elige otra." } } : cambio;
+  const piece = pricedPieceFrom(found.ficha, found.plan, input, await proveedorId(deps, req.value.source, found.ficha), precio);
+  if (!piece) return cambio;
 
   let o = await owned(deps, cookie);
   let setCookie: string | undefined;

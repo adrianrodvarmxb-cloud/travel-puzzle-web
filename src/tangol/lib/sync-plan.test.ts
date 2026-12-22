@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   TANGOL_CIUDAD_CORREGIDA,
   DESTINATIONS_PER_STEP,
+  TANGOL_ESTADO_PARCIAL,
   TANGOL_UNCLASSIFIED_CATEGORY_ID,
   ownCityPath,
   planTangolBatch,
@@ -102,10 +103,20 @@ describe("REQ-3463: la corrida va por lotes y se retoma", () => {
     expect(planTangolStep({ ...base, status: "completed", nextPage: 10 }, { total: 184, now })).toEqual({ action: "idle" });
   });
 
-  it("REQ-3463: una corrida de ayer vuelve a arrancar en el primer destino", () => {
+  it("REQ-11515: una corrida de ayer sin terminar continúa donde quedó, para que el cierre sí llegue", () => {
     const ayer = new Date("2026-11-11T18:00:00Z");
     const state = { status: "in_progress", nextPage: 50, totalPages: 184, runStartedAt: ayer };
-    expect(planTangolStep(state, { total: 184, now, batch: 5 })).toEqual({ action: "start", from: 1, to: 5 });
+    expect(planTangolStep(state, { total: 184, now, batch: 5 })).toEqual({ action: "continue", from: 50, to: 54 });
+    expect(planTangolStep({ ...state, status: TANGOL_ESTADO_PARCIAL, nextPage: 185 }, { total: 184, now })).toEqual({ action: "finish" });
+  });
+
+  it("REQ-11515: vuelve a empezar si la de ayer terminó, si cambió la lista de destinos (los índices ya no valen) o si es de hace más de 2 días", () => {
+    const ayer = new Date("2026-11-11T18:00:00Z");
+    const state = { status: "in_progress", nextPage: 50, totalPages: 184, runStartedAt: ayer };
+    const start = { action: "start", from: 1, to: 5 };
+    expect(planTangolStep({ ...state, status: "completed" }, { total: 184, now, batch: 5 })).toEqual(start);
+    expect(planTangolStep(state, { total: 185, now, batch: 5 })).toEqual(start);
+    expect(planTangolStep({ ...state, runStartedAt: new Date("2026-11-10T17:00:00Z") }, { total: 184, now, batch: 5 })).toEqual(start);
   });
 
   it("REQ-10878: la corrida diaria de Tangol arranca desde la 1:00 de CDMX (G-D1 «1:00 a. m.»), antes de la hora de FREETOUR", () => {
