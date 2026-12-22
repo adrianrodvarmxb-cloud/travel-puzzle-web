@@ -31,7 +31,7 @@ describe("REQ-11163: la ficha manda qué agrega, nunca el precio", () => {
 
 describe("REQ-11163: el precio lo pone el servidor desde la ficha", () => {
   it("REQ-11163: por persona multiplica adultos y menores (sin regla de menores, como adulto)", () => {
-    expect(pricedPieceFrom(f, cobra, { ref: "ejemplo-1", adults: 2, children: 1 }, "ejemplo")).toEqual({ provider: "ejemplo", title: "Tour de ejemplo", quote: false, amount: 294, currency: "USD", country: "AR" }); // REQ-11650: + país
+    expect(pricedPieceFrom(f, cobra, { ref: "ejemplo-1", adults: 2, children: 1 }, "ejemplo")).toEqual({ provider: "ejemplo", title: "Tour de ejemplo", quote: false, amount: 294, currency: "USD", country: "AR", city: "El Calafate" }); // REQ-11650: + país
   });
   it("REQ-11163: por grupo o total es el monto de la ficha", () => {
     const g = { ...f, price: { amount: 500, currency: "MXN", per: "group" as const } };

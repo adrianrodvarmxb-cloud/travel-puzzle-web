@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseGuide, guidePlain, guideProblems, overlayGuides, nextGuideCities, reserveCityKeys, guideKey, guideSmokePaths, GUIDE_MIN_WORDS_REPO, GUIDES_PER_DAY, type GuideCtx } from "./guia";
+import { parseGuide, guidePlain, guideProblems, overlayGuides, nextGuideCities, reserveCityKeys, usefulReserveKeys, guideKey, guideSmokePaths, GUIDE_MIN_WORDS_REPO, GUIDES_PER_DAY, type GuideCtx } from "./guia";
 import { wordCount, cityMeetsRule } from "./indexing";
 import { sampleGuide, w } from "../fixtures/guias";
 
@@ -114,5 +114,11 @@ describe("guías propias de ciudad", () => {
     expect(guideSmokePaths([g("a", "2026-11-05"), g("b", "2026-11-07"), g("c", "2026-11-06")])).toEqual(["/destinos/fr/b", "/destinos/fr/c", "/destinos/fr/a"]);
     const seis = ["a", "b", "c", "d", "e", "f"].map((c, i) => g(c, `2026-11-0${i + 1}`));
     expect(guideSmokePaths(seis)).toEqual(["/destinos/fr/f", "/destinos/fr/e", "/destinos/fr/d", "/destinos/fr/c", "/destinos/fr/b"]);
+  });
+});
+
+describe("REQ-11714: la reserva de guías solo cuenta las que todavía se pueden publicar", () => {
+  it("REQ-11714: una ciudad ya publicada o repetida no cuenta como reserva", () => {
+    expect(usefulReserveKeys(["ar/agrelo", "pt/lisboa", "pt/lisboa"], [{ pais: "ar", ciudad: "agrelo" }])).toEqual(["pt/lisboa"]);
   });
 });

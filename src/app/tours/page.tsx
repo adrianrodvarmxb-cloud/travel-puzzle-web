@@ -14,6 +14,7 @@ import { loadFx, loadTripCards } from '@/trips/public-load';
 import { toursTrips } from '@/trips/lib/public';
 import { getPrisma } from '@/lib/prisma';
 import { countryCodesFor, orFallback } from '@/tours/lib/page-fallbacks';
+import { cached, cacheKey, POLICY } from '@/cache/edge';
 import type { Metadata } from 'next';
 import { taxonomyFiltersEnabled, toursRobots } from '@/taxonomy/lib/filters';
 import { formatDefs } from '@/taxonomy/lib/format-defs';
@@ -114,7 +115,7 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
   const resolve = primeraPiezaOn() ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined;
   const ownTrips = rawTrips.map(withFinalTripPath(resolve));
   // REQ-3489: con reintento si D1 está saturada; si sigue fallando, las tarjetas salen sin código de país.
-  const countryCodeById = await countryCodesFor(ownTrips.length > 0, () => getPrisma().country.findMany({ select: { id: true, code: true } }));
+  const countryCodeById = await countryCodesFor(ownTrips.length > 0, () => cached(cacheKey('countryCodes', { v: 1 }), POLICY.countries, () => getPrisma().country.findMany({ select: { id: true, code: true } }))); // REQ-11454
 
   // Format lastUpdated date on server to avoid hydration mismatch
   const localeMap: Record<string, string> = {

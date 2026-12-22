@@ -14,7 +14,7 @@ const tours = [
   tour(10, 1, { title: "Coyoacán", reviews: 500 }),
   tour(10, 1, { title: "Xochimilco en trajinera", price: 25, reviews: 300 }),
   tour(10, 1, { title: "Lucha libre", reviews: 50 }),
-  tour(11, 1, { title: "Oaxaca mágico", reviews: 40 }),
+  tour(11, 1, { title: "Oaxaca mágico", reviews: 9 }), // REQ-11687: <10 reseñas, así su ficha sigue a su ciudad noindex (la ficha con ≥10 se prueba en ficha-indexable-sola.test.ts)
   tour(20, 2, { title: "Cusco colonial", reviews: 700 }),
 // REQ-1200: los hubs se prueban con tours que cuentan para indexar la ciudad (un proveedor con permiso);
 // las fichas de FREETOUR se prueban pasando `detail.providerId: "freetour"` o en los bloques REQ-831…833.
@@ -316,6 +316,7 @@ describe("REQ-088: traslados en la ciudad desde el registro de complementos", ()
   it("REQ-11595: una tarjeta de catálogo va a una ruta interna del sitio, no a una pestaña nueva", () => {
     const cat = [{ group: "transporte", title: "Transporte", cards: [{ ...groups[0].cards[1], cta: { kind: "catalog" as const, label: "Ver experiencia" as const, url: "/traslados#transporte-turistico" } }] }];
     expect(cityTransportCards(cat, "Londres", true).map((c) => [c.href, c.external])).toEqual([["/traslados#transporte-turistico", false]]);
+    expect(cityTransportCards(cat, "Londres", true, true)).toEqual([]); // REQ-11715: con los buses de la ciudad ya en la sección, el enlace al listado los repetía
   });
   it("REQ-088: con traslados apagados solo queda lo que tiene forma real de pedirse en esa ciudad", () => {
     expect(cityTransportCards(groups, "Ciudad de México", false)).toEqual([]);

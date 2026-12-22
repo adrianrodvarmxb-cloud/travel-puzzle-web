@@ -11,13 +11,14 @@
  * Funciona aunque la cuenta de Claude esté en su límite: corre en GitHub Actions y la reserva ya está escrita.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { validateAgainstSite } from "../blog/diario-run";
 import { postPath } from "../blog/lib/registry";
 import type { PostInput } from "../blog/lib/schema";
 import { validateGuidesAgainstSite } from "../destinations/guias-run";
-import type { CityGuideInput } from "../destinations/lib/guia";
+import { loadGuides } from "../destinations/guias";
+import { reserveCityKeys, usefulReserveKeys, type CityGuideInput } from "../destinations/lib/guia";
 import { wranglerVars } from "../site/lib/pages";
 import { expandirWrangler } from "@/site/lib/banderas";
 import {
@@ -77,6 +78,9 @@ function archivosReserva(dir: string, tipo: TipoContenido): string[] {
   return existsSync(d) ? ordenReserva(readdirSync(d)).map((n) => join(d, n)) : [];
 }
 
+/** REQ-11714: «pais/ciudad» de las guías guardadas en la carpeta de la reserva. */
+const ciudadesReserva = (dir: string) => reserveCityKeys(archivosReserva(dir, "guias").map((f) => basename(f)));
+
 async function validarBlog(p: PostInput, hoy: string) {
   const vars = wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8")));
   return validateAgainstSite(p, { siteUrl: site, fetch: (u) => fetch(u), now: new Date(), today: hoy, primeraPieza: vars.PRIMERA_PIEZA_ENABLED === "true" });
@@ -99,7 +103,7 @@ async function elegirGuias(dir: string, hoy: string): Promise<CityGuideInput[]> 
   for (const f of archivosReserva(dir, "guias")) {
     if (elegidas.length >= 5) break;
     const g = conFechaDeHoy(JSON.parse(readFileSync(f, "utf8")) as CityGuideInput & { publishedAt: string }, hoy);
-    const r = await validateGuidesAgainstSite([...elegidas, g], { siteUrl: site, fetch: (u) => fetch(u), now: new Date(), today: hoy });
+    const r = await validateGuidesAgainstSite([...elegidas, g], { siteUrl: site, fetch: (u) => fetch(u), now: new Date(), today: hoy, reservadas: ciudadesReserva(dir) });
     if (r.ok) elegidas.push(g);
     else console.log(`reserva ${f}: no pasa hoy (${r.problems.slice(0, 3).join("; ")})`);
   }
@@ -177,7 +181,7 @@ async function revisar() {
   }
 
   if (args.includes("--ultimo-turno")) {
-    const aviso = avisoReserva({ blog: archivosReserva(dir, "blog").length, guias: archivosReserva(dir, "guias").length });
+    const aviso = avisoReserva({ blog: archivosReserva(dir, "blog").length, guias: usefulReserveKeys(ciudadesReserva(dir), loadGuides()).length });
     if (aviso) pasos.push(`- ${aviso}`);
   }
   if (pasos.length) await avisar([`**${hoy}** (CDMX)`, "", ...pasos]);
@@ -207,7 +211,7 @@ async function guardar() {
   } else {
     const lista = (Array.isArray(crudo) ? crudo : [crudo]) as (CityGuideInput & { publishedAt: string })[];
     const conHoy = lista.map((g) => conFechaDeHoy(g, hoy));
-    const r = await validateGuidesAgainstSite(conHoy, { siteUrl: site, fetch: (u) => fetch(u), now: new Date(), today: hoy });
+    const r = await validateGuidesAgainstSite(conHoy, { siteUrl: site, fetch: (u) => fetch(u), now: new Date(), today: hoy, reservadas: ciudadesReserva(dir) });
     if (!r.ok) { console.error(`No pasa el validador:\n- ${r.problems.join("\n- ")}`); process.exit(1); }
     for (const g of lista) {
       const f = join(dir, "guias", `${diaDeGuardado}-${(g as { pais: string }).pais}-${(g as { ciudad: string }).ciudad}.json`);

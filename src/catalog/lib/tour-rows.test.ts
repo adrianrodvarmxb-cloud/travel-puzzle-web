@@ -36,6 +36,10 @@ describe("toTourRows", () => {
     expect(rows.tour.images).toEqual([]);
   });
 
+  it("REQ-11720: el id repetido de Taipei (6172) se guarda en la ciudad canónica firmada (REQ-135)", () => {
+    expect(toTourRows({ ...apiTour, cityId: 6172 } as never, seenAt).tour.cityId).toBe(4200);
+  });
+
   it("solo crea traducciones de idiomas con título y URL", () => {
     expect(rows.translations.map((r) => r.language)).toEqual(["en", "es"]);
     expect(rows.translations[1]).toEqual({ language: "es", title: "Mpika es", brief: "breve es", description: "desc es", url: "https://es" });

@@ -41,6 +41,8 @@ import { hubCopy } from "./hub-copy";
 import { conCostoPrimero, prioridadCosto } from "@/tours/lib/orden-origen"; // REQ-11218
 import { PRIMERA_PIEZA_EDITORIAL } from "./primera-pieza-copy"; // REQ-11062
 import { cityLangs, countryLangs, HUB_LANGS, tourLangs } from "./locale";
+import { tourStandsAlone } from "./indexing"; // REQ-11687
+import { atraccionCopy, atraccionLangs, atraccionNombre, atracciones, type AtraccionPagina } from "./atracciones"; // REQ-11579
 
 /** REQ-571: el resumen de salidas solo cuenta si es reciente (misma regla que los filtros, freshSummary). */
 const fresh = (syncedAt: string | Date | null | undefined, today: string) =>
@@ -57,11 +59,13 @@ export function sitemapInput(tree: CountryNode[], siteUrl: string, o: { locales?
     primeraPieza: primeraPiezaPage(tree, siteUrl).meta.index,
     countries: tree.map((c) => ({ slug: c.slug, indexable: c.indexable, ...L(() => countryLangs(c)) })),
     cities: tree.flatMap((c) => c.cities.map((ci) => ({ countrySlug: c.slug, slug: ci.slug, indexable: ci.indexed, guideUpdatedAt: ci.guideUpdatedAt, ...L(() => cityLangs(ci, c)) }))),
+    // REQ-11579: solo las que existen hoy (3 o más tours) y se indexan.
+    atracciones: atracciones(tree).filter((p) => p.indexed).map((p) => ({ path: p.href, updatedAt: p.tours.map((t) => t.updatedAt).sort().at(-1) ?? null, ...L(() => atraccionLangs(p)) })),
     tours: tree.flatMap((c) =>
       // REQ-832: las fichas de un proveedor sin permiso de indexar (FREETOUR) no van al sitemap en ningún idioma; la ciudad sí.
       // REQ-663: las que quedan llevan sus idiomas indexables.
       // REQ-1349: un viaje listado en varias ciudades entra una sola vez, en su ciudad canónica (la de su href).
-      c.cities.flatMap((ci) => allTours(ci).filter((t) => (t.kind === "own" ? t.href.startsWith(`${ci.href}/`) : indexableProvider(t.providerId ?? "freetour"))).map((t) => ({ countrySlug: c.slug, citySlug: ci.slug, slug: t.href.split("/").pop() ?? null, status: "active" as const, contentUpdatedAt: t.updatedAt, ...L(() => tourLangs(t, ci, c)) })))
+      c.cities.flatMap((ci) => allTours(ci).filter((t) => (t.kind === "own" ? t.href.startsWith(`${ci.href}/`) : indexableProvider(t.providerId ?? "freetour"))).map((t) => ({ countrySlug: c.slug, citySlug: ci.slug, slug: t.href.split("/").pop() ?? null, status: "active" as const, contentUpdatedAt: t.updatedAt, ...(!ci.indexed && t.kind !== "own" && tourStandsAlone(t.reviews) ? { standalone: true } : {}) /* REQ-11687 */, ...L(() => tourLangs(t, ci, c)) })))
     ),
   };
 }
@@ -366,7 +370,8 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
       description: fichaDescription(tax && L === "es" ? tourDescription({ formato: tax.formato, guiaEnPersona: tax.guia, isFreeTour: tour.isFreeTour, city: city.name, notice: notice[0] ?? null }) : k.tourDescription(tour.isFreeTour, city.name, notice[0] ?? null), { duration, highlight: highlightFor(detail, provider, tour.provider, L), price: !tour.isFreeTour && tour.price > 0 && tour.currency ? `${L === "es" ? "Desde" : "From"} ${finMxn !== null ? formatMoney(finMxn, "MXN", L) : tour.currency === "MXN" ? formatMoney(tour.price, "MXN", L) : `${tour.currency} ${Math.round(tour.price)}`}` : tour.priceLabel ?? null }, L),
       // REQ-831; noindex = sin hreflang (REQ-662). REQ-11034: un viaje (kind own) no tiene proveedor de catálogo y se
       // indexa siempre, como en sitemapInput; antes caía en «freetour» y salía noindex con hreflang.
-      index: city.indexed && country.indexable && (tour.kind === "own" || indexableProvider(provider)),
+      // REQ-11687: también la ficha con ≥10 reseñas en una ciudad noindex (país indexable, proveedor con permiso).
+      index: country.indexable && (city.indexed || (tour.kind !== "own" && tourStandsAlone(tour.reviews))) && (tour.kind === "own" || indexableProvider(provider)),
     }, siteUrl, tour.href, L, tourLangs(tour, city, country)),
     crumbs,
     heading: tourHeading({ title: tour.title, provider: tour.provider, isFreeTour: tour.isFreeTour }),
@@ -384,15 +389,16 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
 
 export interface TransportCard { id: string; title: string; description: string; chargedByLabel: string; price: string | null; href: string; label: string; external: boolean }
 
+// REQ-11715: `yaListados` = la sección ya muestra los viajes de transporte de la ciudad; el enlace a su listado sobra.
 // REQ-088: sección Traslados de la ciudad desde el registro de complementos (src/companions), sin código por proveedor.
-export function cityTransportCards(groups: HubGroup[], cityName: string, transfersVisible: boolean): TransportCard[] {
+export function cityTransportCards(groups: HubGroup[], cityName: string, transfersVisible: boolean, yaListados = false): TransportCard[] {
   const here = fold(cityName);
   return groups
     .filter((g) => g.group === "transporte")
     .flatMap((g) => g.cards)
     .flatMap((c): TransportCard[] => {
       if (c.cta.kind === "widget") return transfersVisible ? [{ ...pick(c), href: "/traslados", label: c.cta.label, external: false }] : [];
-      if (!c.cities.some((x) => fold(x) === here)) return [];
+      if (!c.cities.some((x) => fold(x) === here) || (yaListados && c.cta.kind === "catalog")) return [];
       return [{ ...pick(c), href: c.cta.url, label: c.cta.label, external: c.cta.kind !== "catalog" }]; // REQ-11595
     });
 }
@@ -466,5 +472,23 @@ export function regionPage(tree: CountryNode[], region: Region, siteUrl: string,
     crumbs,
     featured: featuredCostoPrimeroDe(shown.flatMap((x) => x.cities.flatMap(allTours)), lang), // REQ-11218
     jsonLd: present([crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, h1, byTours, lang)]),
+  };
+}
+
+/** REQ-11579: página de una atracción (3 o más tours). `p` sale del árbol en español; nombres de país y ciudad, en el idioma de la página. */
+// REQ-11579
+export function atraccionPage(p: AtraccionPagina, lugar: { country: string; city: string }, siteUrl: string, lang: SupportedLanguage = "es") {
+  const copy = atraccionCopy(p, lang, lugar.city);
+  const nombre = atraccionNombre(p.atraccion, lang);
+  const tours = p.tours.map((t) => ({ ...t, title: lang !== "es" && t.titleEn?.trim() ? t.titleEn.trim() : t.title }));
+  const crumbs = [homeCrumb(lang), destinosCrumb(lang), { name: lugar.country, href: p.country.href }, { name: lugar.city, href: p.city.href }, { name: nombre, href: p.href }];
+  return {
+    meta: localeMeta({ title: copy.titulo, description: clip(copy.intro), index: p.indexed }, siteUrl, p.href, lang, atraccionLangs(p)) satisfies PageMeta,
+    h1: copy.h1,
+    intro: copy.intro,
+    crumbs,
+    conCosto: tours.filter((t) => !t.isFreeTour),
+    libres: tours.filter((t) => t.isFreeTour),
+    jsonLd: present([crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, copy.h1, tours, lang)]),
   };
 }

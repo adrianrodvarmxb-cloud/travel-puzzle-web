@@ -240,6 +240,11 @@ export function slugStatements(slugs: { externalId: number; slug: string }[], pr
   }));
 }
 
+/** REQ-11720: slug de una ciudad nueva. Solo llena el vacío: una URL guardada no cambia. */
+export function citySlugStatements(slugs: { id: number; slug: string }[]): Stmt[] {
+  return slugs.map((s) => ({ sql: 'UPDATE "City" SET "slug" = ? WHERE "id" = ? AND "slug" IS NULL', params: [s.slug, s.id] }));
+}
+
 /** REQ-090: estado de indexación de cada ciudad que cambió (City.indexableSince / failingSince). */
 // REQ-090
 export function cityIndexStatements(updates: { id: number; indexableSince: string | null; failingSince: string | null }[]): Stmt[] {

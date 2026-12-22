@@ -8,7 +8,7 @@ import { TipGuideNote } from './panel/TipGuideNote';
 import { PaidPolicyPanelNote } from './panel/PaidPolicyPanelNote';
 import { AddToTripButton } from './panel/AddToTripButton';
 import { AdvisorLink } from './panel/AdvisorLink';
-import { AddToTripForm } from './panel/AddToTripForm';
+import { AddToTripForm, type ViajeParaAgregar } from './panel/AddToTripForm';
 import type { AddLocator } from '@/cart/lib/add-request';
 
 /**
@@ -18,7 +18,7 @@ import type { AddLocator } from '@/cart/lib/add-request';
  * REQ-10921: la guía de propina del free tour va bajo el texto de pago. REQ-10922: el aviso de política de pago de FREETOUR (tour de pago) también. «Agregar» sin `onAdd` no pinta nada (el carrito en servidor llega con la ola 10, REQ-10602).
  */
 // REQ-11163: con `cart` (qué ficha es) «Agregar» abre fecha y personas y guarda en el carrito en servidor; `onAdd` sigue igual.
-export function FichaPanel({ panel, lang, controls, onAdd, cart }: { panel: PanelView; lang: FichaLang; controls: BookingControls; onAdd?: (ref: string, quote: boolean) => void; cart?: AddLocator }) {
+export function FichaPanel({ panel, lang, controls, onAdd, cart, viaje }: { panel: PanelView; lang: FichaLang; controls: BookingControls; onAdd?: (ref: string, quote: boolean) => void; cart?: AddLocator; /** REQ-11723 */ viaje?: ViajeParaAgregar }) {
     const advisor = <AdvisorLink view={panel.advisor} />;
     return (
         <PricePanel price={panel.price} cancellation={panel.cancellation}>
@@ -26,7 +26,7 @@ export function FichaPanel({ panel, lang, controls, onAdd, cart }: { panel: Pane
             <PaymentNote view={panel.payment} />
             <TipGuideNote view={panel.tipGuide} />{/* REQ-10921 */}
             <PaidPolicyPanelNote view={panel.paidPolicy} />{/* REQ-10922 */}
-            {onAdd ? <AddToTripButton view={panel.addToTrip} onAdd={onAdd} /> : cart && <AddToTripForm view={panel.addToTrip} locator={cart} />}
+            {onAdd ? <AddToTripButton view={panel.addToTrip} onAdd={onAdd} /> : cart && <AddToTripForm view={panel.addToTrip} locator={cart} viaje={viaje} />}
             {panel.plan.control !== 'advisor' && controls[panel.plan.control] && <AdvisorLink view={panel.advisor} compact />}
         </PricePanel>
     );

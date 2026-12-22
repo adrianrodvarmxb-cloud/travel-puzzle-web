@@ -8,7 +8,7 @@ import type { FichaSource } from "./priced-piece";
 export type Lang = "es" | "en";
 export interface AddLocator { source: FichaSource; slug: string; lang: Lang }
 /** Lo que el viajero escribe en el formulario (textos tal cual de los `<input>`). */
-export interface AddForm { date: string; adults: string; children: string; /** REQ-11410 */ guardian?: boolean }
+export interface AddForm { date: string; adults: string; children: string; /** REQ-11410 */ guardian?: boolean; /** REQ-11723 */ optionId?: string; addonIds?: string[] }
 
 const COPY = {
   es: {
@@ -45,7 +45,7 @@ export function addRequestDraft(loc: AddLocator, ref: string, form: AddForm): { 
   if (!(adults >= 1 && adults <= 20) || !(children >= 0 && children <= 20)) return { ok: false, error: c.people };
   // REQ-11410: con menores, la casilla del padre, madre o tutor es obligatoria.
   if (children > 0 && form.guardian !== true) return { ok: false, error: c.guardian };
-  return { ok: true, body: { source: loc.source, slug: loc.slug, lang: loc.lang, ref: ref.trim().toLowerCase(), date: form.date, adults, children, kind: "experiencia", ...(children > 0 ? { guardian: true } : {}) } };
+  return { ok: true, body: { source: loc.source, slug: loc.slug, lang: loc.lang, ref: ref.trim().toLowerCase(), date: form.date, adults, children, kind: "experiencia", ...(children > 0 ? { guardian: true } : {}), ...(form.optionId ? { optionId: form.optionId } : {}), ...(form.addonIds?.length ? { addonIds: form.addonIds } : {}) } };
 }
 
 /** Respuesta de la ruta → aviso. Los errores del servidor vienen en español: en inglés se da uno genérico. */

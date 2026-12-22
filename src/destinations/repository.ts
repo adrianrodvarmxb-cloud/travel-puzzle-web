@@ -56,7 +56,11 @@ const status = (v: unknown): TourStatus => (v === "missing" || v === "removed" ?
 // REQ-3311 (candado 1 del gate C): el proveedor tras bandera se esconde aquí mismo, en el predicado
 // que define «tour listado», y en los EXISTS que cuentan tours de una ciudad o país.
 const filtro = (tabla: string) => providerSql(process.env as ProviderVisibilityEnv, tabla);
+/** REQ-11454: tours por página del árbol; cada página lee ~4 filas por tour (menos de 20 mil por ejecución). */
+const TOURS_PAGE = 4000;
 const LISTED = () => `t."slug" IS NOT NULL AND t."isActive" = 1 AND t."syncStatus" <> 'removed'${filtro("t")}`;
+/** Lo mismo que LISTED con «+» para recorrer por la llave primaria y no por el índice de activos o de proveedor. */
+const LISTED_BY_ID = () => LISTED().replace('t."isActive" =', '+t."isActive" =').replace('"t"."providerId" IN', '+"t"."providerId" IN');
 const TITLE = `COALESCE(NULLIF(es."title", ''), NULLIF(en."title", ''), '')`;
 const JOIN_TITLES = `LEFT JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = 'es' LEFT JOIN "TourTranslation" en ON en."tourId" = t."id" AND en."language" = 'en'`;
 
@@ -93,13 +97,21 @@ export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknow
       return (await all('SELECT "id", "countryId", "translations", "slug", "guide", "guideUpdatedAt", "indexableSince", "failingSince" FROM "City" WHERE "slug" IS NOT NULL')).map(cityRow);
     },
     async tours() {
-      const rows = await all(
+      const page = (after: string) => all(
         `SELECT t."id", t."externalId", t."slug", t."cityId", t."countryId", ${TITLE} AS "title", t."providerTitle", t."priceValue", t."priceCurrency",
          t."rating", t."reviewsNumber", t."titleImageURL", t."duration", t."syncStatus", t."isActive", t."updatedAt",
          t."categoryId", t."durationMinutes", t."providerId", en."title" AS "titleEn"${opts.storedRead ? `, ${STORED_SELECT}` : ""}
-         FROM "Tour" t ${JOIN_TITLES}${opts.storedRead ? ` ${STORED_JOIN("t")}` : ""} WHERE ${LISTED()}` // REQ-11445
+         FROM "Tour" t ${JOIN_TITLES}${opts.storedRead ? ` ${STORED_JOIN("t")}` : ""} WHERE t."id" > ? AND ${LISTED_BY_ID()} ORDER BY t."id" LIMIT ${TOURS_PAGE}`, // REQ-11445
+        after
         // REQ-11454: sin JOIN de City (37,929 → 28,208 filas por armado): el árbol solo cuelga tours de `cities()`, que ya trae las de slug.
       );
+      const rows: Record<string, unknown>[] = [];
+      for (let after = ""; ; ) {
+        const chunk = await page(after);
+        rows.push(...chunk);
+        if (chunk.length < TOURS_PAGE) break;
+        after = String(chunk[chunk.length - 1].id);
+      }
       return rows.map((r) => ({
         id: String(r.id), externalId: Number(r.externalId), slug: (r.slug as string | null) ?? null, cityId: Number(r.cityId), countryId: Number(r.countryId),
         title: scrubTitle(String(r.title ?? "")), provider: (r.providerTitle as string | null) ?? null, price: Number(r.priceValue ?? 0), currency: String(r.priceCurrency ?? "EUR"),

@@ -116,3 +116,29 @@ describe("REQ-11163: ruta del carrito en servidor", () => {
     expect((await deleteCarritoLine(d, cookie, { ref: add.ref, date: add.date })).status).toBe(409);
   });
 });
+
+describe("REQ-11723: adicionales de un viaje de agencia en el carrito", () => {
+  const viaje = {
+    options: [{ id: "v0", name: "Regular", mode: "group" as const, adult: 1000, child: null, infant: null, childAgeMin: 3, childAgeMax: 11 }],
+    availability: { weekdays: [], closedDates: [], seasons: [], slots: [] }, minNoticeHours: 0,
+    extras: [{ id: "acro", name: "Acrobacia", price: 60 }, { id: "ind", name: "Individual", price: 516, from: true }],
+  };
+  const con = () => deps({ ficha: async () => ({ ficha: tour, plan, viaje }) });
+  type Linea = { title: string; amount: number | null; quote: boolean; city?: string };
+  const lineas = (b: unknown) => (b as { lines: Linea[] }).lines;
+
+  it("REQ-11723: el adicional elegido entra al nombre y al monto que luego se autoriza, y la línea guarda la ciudad", async () => {
+    const { d, store } = con();
+    const r = await postCarrito(d, null, { ...add, addonIds: ["acro"] });
+    expect(r.status).toBe(200);
+    expect(lineas(r.body)).toMatchObject([{ title: `${tour.title} + Acrobacia`, amount: 2 * 1060, quote: false, city: tour.city.name }]);
+    expect(store.get(ID)!.lines[0]).not.toHaveProperty("addonIds");
+  });
+  it("REQ-11723: con un adicional «desde» la pieza queda por cotizar", async () => {
+    const r = await postCarrito(con().d, null, { ...add, addonIds: ["ind"] });
+    expect(lineas(r.body)).toMatchObject([{ title: `${tour.title} + Individual`, amount: null, quote: true }]);
+  });
+  it("REQ-11723: un adicional que ya no existe pide recargar, no se ignora", async () => {
+    expect((await postCarrito(con().d, null, { ...add, addonIds: ["zz"] })).status).toBe(409);
+  });
+});

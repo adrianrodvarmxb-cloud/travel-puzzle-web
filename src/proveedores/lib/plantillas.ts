@@ -1,4 +1,4 @@
-// Puro · REQ-1294: las 4 plantillas aprobadas en docs/proveedores/plantillas-correo.md. Campos {…} sin dato no salen.
+// Puro · REQ-1294: las 4 plantillas aprobadas (texto original en el repo privado, REQ-11706). Campos {…} sin dato no salen.
 export type TipoCorreo = "presentacion" | "recordatorio" | "reintento" | "alta";
 interface Plantilla { asunto: string; cuerpo: string }
 

@@ -113,9 +113,10 @@ describe("REQ-10597: decisión 19, sin precio tachado ni descuento", () => {
 
 // REQ-10601
 describe("REQ-10601: decisión 23, «Agregar a mi viaje» en toda ficha; circuitos y viajes a la medida «por cotizar»", () => {
-  it("REQ-10601 REQ-11458: tour, circuito de agencia y free tour llevan el botón; el circuito con precio fijo entra con precio aunque no se cobre en línea", () => {
+  it("REQ-10601 REQ-11458: tour y circuito de agencia llevan el botón (FREETOUR no, REQ-11726); el circuito con precio fijo entra con precio aunque no se cobre en línea", () => {
     const view = (f: FichaModel) => panelView(f, panelPlan(f, off), ctx()).addToTrip;
-    for (const f of [fichaEjemplo(), tangol(), trip(), freetour()]) expect(view(f)?.label).toBe("Agregar a mi viaje");
+    for (const f of [fichaEjemplo(), tangol(), trip()]) expect(view(f)?.label).toBe("Agregar a mi viaje");
+    expect(view(freetour())).toBeNull(); // REQ-11726
     const circuito = view(trip())!;
     expect(circuito.quote).toBe(false); // REQ-11458 (PO, 17 dic 2026, opción 1)
     expect(circuito.note).toBeNull();
