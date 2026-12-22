@@ -144,3 +144,16 @@ describe("REQ-11554: Radical Storage, guarda equipaje", () => {
     expect(adapters().radicalstorage).toBeUndefined();
   });
 });
+
+describe("REQ-11568: Holafly, eSIM por afiliado", () => {
+  it("REQ-11568: sale en /traslados en «Conectividad» con su liga y su código; en el carrusel siguen Airalo y, en Cuba, Yesim", () => {
+    const g = hubModel(DEFAULT_REGISTRY, { whatsapp: "525536490320", citiesByEntry: {} }).find((x) => x.group === "conectividad")!;
+    expect(g.cards.map((c) => c.id)).toEqual(["holafly"]);
+    const [h] = g.cards;
+    expect(h.cta).toEqual({ kind: "deeplink", label: "Ver opciones", url: "https://holafly.sjv.io/yZ70B3" });
+    expect(h.chargedByLabel).toBe("Lo reservas con Holafly");
+    expect(h.highlights.join(" ")).toContain("TRAVELPUZZLE");
+    expect(h.image).toBe("/traslados/conexion");
+    expect(adapters().holafly).toBeUndefined(); // no vende Cuba (22-12-2026) y donde vende ya está Airalo
+  });
+});
