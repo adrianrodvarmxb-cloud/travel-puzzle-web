@@ -21,8 +21,8 @@ function ConLigas({ t }: { t: string }) {
 }
 
 /**
- * REQ-11767 · Mila contesta en una ventana dentro de la compra: hoja inferior en celular (modal) y panel lateral en escritorio
- * (la página sigue usable). Solo se abre al tocar la tarjeta; cerrar regresa el foco al mismo paso. `<dialog>` nativo.
+ * REQ-11767 · Mila contesta en una ventana dentro de la compra: hoja inferior en celular y tableta (modal) y panel lateral en
+ * escritorio, donde la página se recorre para no quedar tapada (globals.css; UX-30, UX-53). Solo se abre al tocar la tarjeta; cerrar regresa el foco al mismo paso. `<dialog>` nativo.
  */
 export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: MilaChatCopy; compra: Pick<MilaMensaje, 'contexto' | 'firma'>; resumen: string; whatsappHref: string }) {
     const dialogo = useRef<HTMLDialogElement>(null);
@@ -45,7 +45,17 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
         const d = dialogo.current;
         if (!d || d.open) return;
         if (!platica) setPlatica(leer());
-        if (window.matchMedia('(min-width: 768px)').matches) d.show(); else d.showModal();
+        if (window.matchMedia('(min-width: 1280px)').matches) return d.show();
+        d.showModal();
+        // UX-31: en celular, el gesto de atrás cierra la hoja y deja a la persona en el mismo paso.
+        history.pushState(null, '');
+        let conAtras = false;
+        const atras = () => { conAtras = true; d.close(); };
+        window.addEventListener('popstate', atras, { once: true });
+        d.addEventListener('close', () => {
+            window.removeEventListener('popstate', atras);
+            if (!conAtras) history.back();
+        }, { once: true });
     };
     const enviar = async (t: string) => {
         const limpio = t.trim();
@@ -78,7 +88,7 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
                 ref={dialogo} data-mila-chat aria-label={`Mila · ${c.role}`}
                 onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); dialogo.current?.close(); } }}
                 onClick={(e) => { if (e.target === dialogo.current) dialogo.current?.close(); }}
-                className="fixed inset-x-0 bottom-0 top-auto z-[60] m-0 h-[80dvh] max-h-none w-full max-w-none flex-col overflow-hidden rounded-t-3xl border border-[#EAF54F]/45 bg-[#0F1A40] p-0 text-white shadow-2xl backdrop:bg-[#040816]/60 open:flex md:bottom-6 md:left-auto md:right-6 md:top-24 md:h-auto md:w-[380px] md:rounded-3xl"
+                className="fixed inset-x-0 bottom-0 top-auto z-[60] mx-auto mb-0 mt-0 h-[80dvh] max-h-none w-full max-w-[640px] flex-col overflow-hidden rounded-t-3xl border border-[#EAF54F]/45 bg-[#0F1A40] p-0 text-white shadow-2xl backdrop:bg-[#040816]/60 open:flex xl:bottom-6 xl:left-auto xl:right-6 xl:top-24 xl:h-auto xl:w-[380px] xl:rounded-3xl"
             >
                 <div className="flex items-center gap-3 border-b border-white/15 px-4 py-3">
                     <MilaIcono />
@@ -93,14 +103,15 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
                     {estado === 'fallo' && <p role="alert" className="text-sm font-semibold text-[#FFB4A3]">{c.fail}</p>}
                     {!mensajes.length && (
                         <div className="mt-auto flex flex-wrap gap-2 pt-3">
-                            {c.asks.map((q) => <button key={q} type="button" onClick={() => enviar(q)} className="min-h-11 rounded-full border border-[#EAF54F]/70 px-3.5 text-sm font-semibold text-[#EAF54F] hover:bg-[#EAF54F]/10">{q}</button>)}
+                            {c.asks.map((q) => <button key={q} type="button" onClick={() => { lista.current?.focus(); void enviar(q); }} className="min-h-11 rounded-full border border-[#EAF54F]/70 px-3.5 text-sm font-semibold text-[#EAF54F] hover:bg-[#EAF54F]/10">{q}</button>)}
                         </div>
                     )}
                 </div>
                 <form onSubmit={(e) => { e.preventDefault(); void enviar(texto); }} className="border-t border-white/15 px-4 pb-3 pt-2.5">
+                    <label htmlFor="mila-duda" className="mb-1.5 block text-sm font-semibold">{c.placeholder}</label>
                     <div className="flex gap-2">
-                        <input value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={1000} aria-label={c.placeholder} placeholder={c.placeholder} autoComplete="off" enterKeyHint="send" className="min-h-12 min-w-0 flex-1 rounded-full bg-white px-4 text-base text-[#0A1330] placeholder:text-[#5A6785]" />
-                        <button type="submit" aria-label={c.send} disabled={!texto.trim() || estado === 'escribiendo'} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EAF54F] text-xl font-bold text-[#0A1330] disabled:opacity-60"><span aria-hidden="true">↑</span></button>
+                        <input id="mila-duda" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={1000} autoComplete="off" enterKeyHint="send" className="min-h-12 min-w-0 flex-1 rounded-full bg-white px-4 text-base text-[#0A1330]" />
+                        <button type="submit" aria-label={c.send} disabled={!texto.trim() || estado === 'escribiendo'} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#EAF54F] text-xl font-bold text-[#EAF54F] hover:bg-[#EAF54F]/10 disabled:border-white/45 disabled:text-white/45"><span aria-hidden="true">↑</span></button>
                     </div>
                     <p className="mt-2 text-center text-xs text-white/80">{c.notice} <a href="/privacidad" target="_blank" rel="noopener" className="underline underline-offset-2">{c.privacy}</a></p>
                     <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-1 flex min-h-11 items-center justify-center text-sm underline underline-offset-4">{c.whatsapp}</a>
