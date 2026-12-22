@@ -102,6 +102,8 @@ describe("pieza del carrito: se pide al prestador por el flujo de reservas-prove
   });
 });
 
+const viajeros = () => Object.fromEntries(Array.from({ length: 9 }, (_, i) => [[`pasaporte_${i + 1}_nombre`, "Ana Pérez"], [`pasaporte_${i + 1}_numero`, "G1234567"], [`pasaporte_${i + 1}_nacionalidad`, "Mexicana"], [`pasaporte_${i + 1}_vence`, "2031-05-01"]]).flat());
+
 describe("REQ-11732: datos que pide el prestador, desde el viaje autorizado y sin cuenta", () => {
   it("REQ-11732: con el enlace firmado salen por el hilo de la reserva, sin guardarse; sin la firma, nada", async () => {
     const t = await montar();
@@ -110,9 +112,9 @@ describe("REQ-11732: datos que pide el prestador, desde el viaje autorizado y si
       enviar: async (c: Correo) => { t.alProveedor.push(c); return "<m2@tp>"; }, avisarPO: async (a: string, x: string) => { t.avisos.push(`${a}\n${x}`); } };
     expect((await datosPendientes(REF, { t: t1 }, d))?.faltantes).toEqual(["pasaporte"]);
     for (const quien of [{ t: "x" }, "ana@example.com"]) expect(await datosPendientes(REF, quien, d)).toBeNull();
-    expect(await enviarDatosOperador(REF, { t: t1 }, { consiento: "si", pasaporte: "Ana Pérez G1234567" }, d)).toEqual({ r: "ok" });
+    expect(await enviarDatosOperador(REF, { t: t1 }, { consiento: "si", ...viajeros() }, d)).toEqual({ r: "ok" });
     expect(t.alProveedor.at(-1)).toMatchObject({ inReplyTo: "<m1@resend.dev>" });
-    expect(t.alProveedor.at(-1)!.text).toContain("Pasaportes: Ana Pérez G1234567");
+    expect(t.alProveedor.at(-1)!.text).toContain("Pasaportes: \n1. Ana Pérez · G1234567 · Mexicana · vence 2031-05-01");
     expect(JSON.stringify(t.solicitudes()) + t.avisos.join()).not.toContain("G1234567");
     expect(await datosPendientes(REF, { t: t1 }, d)).toBeNull(); // una sola vez
   });

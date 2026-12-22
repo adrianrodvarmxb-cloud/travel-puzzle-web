@@ -11,6 +11,8 @@ import { cached, cacheKey } from "@/cache/edge";
 import { LOTE_SIN_INGLES } from "./lib/plan";
 import { SQL_COLUMNA_HUELLA, SQL_CONTAR_TOURS, SQL_GUARDAR, SQL_IDS_FALTANTES, SQL_IDS_SIN_INGLES, SQL_PAGINA_TOURS, SQL_TOURS_DE_LISTA, tourDeFila } from "./lib/tangol";
 import type { CronTraduccionesDeps } from "./cron";
+import { practicaDeFila, SQL_GUARDAR_PRACTICA, SQL_PRACTICA_PENDIENTES, SQL_TABLA_PRACTICA } from "./lib/practica"; // REQ-11704
+import type { TargetLang } from "@/trips/lib/translation";
 
 type D1 = { prepare(sql: string): { bind(...v: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }>; run(): Promise<unknown> } } };
 
@@ -46,6 +48,19 @@ export async function traduccionesDeps(env: Record<string, string | undefined>, 
       sinIngles: (limit) => deLista(SQL_IDS_SIN_INGLES, 1, limit), // REQ-11694
       contar: async () => Number((await todas(SQL_CONTAR_TOURS))[0]?.n ?? 0),
       pagina: async (offset, limit) => (await todas(SQL_PAGINA_TOURS, limit, offset)).map(tourDeFila),
+      // REQ-11704: piezas prácticas (tabla de su migración; sin ella, el cron no las toca).
+      practica: {
+        tablaExiste: async () => Number((await todas(SQL_TABLA_PRACTICA))[0]?.n ?? 0) > 0,
+        pendientes: async (limit) => (await todas(SQL_PRACTICA_PENDIENTES, limit)).map((r) => ({
+          tourId: String(r.tourId), language: String(r.language) as TargetLang,
+          es: practicaDeFila(r) ?? { includes: [], excludes: [], meetingPoint: null, providerNotes: null },
+        })),
+        async guardar(g) {
+          if ((g.language as string) === "es") throw new Error("el español no se escribe desde el cron de traducciones");
+          await db.prepare(SQL_GUARDAR_PRACTICA).bind(g.tourId, g.language, JSON.stringify(g.practica.includes), JSON.stringify(g.practica.excludes),
+            g.practica.meetingPoint, g.practica.providerNotes, g.srcHash, new Date().toISOString()).run();
+        },
+      },
       async guardar(g) {
         if ((g.language as string) === "es") throw new Error("el español no se escribe desde el cron de traducciones");
         await db.prepare(SQL_GUARDAR).bind(crypto.randomUUID(), g.tourId, g.language, g.fila.title, g.fila.brief, g.fila.description, g.url, g.srcHash).run();

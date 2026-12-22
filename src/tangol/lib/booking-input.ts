@@ -53,6 +53,7 @@ export function tangolBookingInput(r: TangolRequestForBooking): MakeBookingInput
     ageBand: BAND[p.kind],
     firstName: p.firstName,
     lastName: p.lastName,
+    ...(p.birthDate ? { birthDate: `${p.birthDate}T00:00:00` } : {}), // REQ-11769
     ...(i === 0 && hotel ? { hotel } : {}),
   }));
   const comments = r.comments.trim().slice(0, 500);
@@ -106,7 +107,7 @@ export function ahoraBuenosAires(now: Date): string {
  * OX2517, corrida 48935455590): BirthDate y fechas del documento puestas, Email, Phone y Hotel; DocType, DocNumber,
  * Gender y Nationality VACÍOS. Sin fechas, Tangol real falla con «SqlTransaction se completó; ya no se puede utilizar»;
  * con documento/género/nacionalidad llenos, «No se puede encontrar el valor solicitado». En ModoTest no valida nada.
- * Como el sitio no pide fecha de nacimiento ni documento, van las fechas de referencia del ejemplo (por banda de edad).
+ * El sitio no pide documento: sus fechas van de referencia. La de nacimiento es la real (REQ-11769); la de referencia solo cubre reservas anteriores.
  */
 const NACIMIENTO_REFERENCIA = { ADU: "1990-01-01T00:00:00", CHD: "2018-01-01T00:00:00", INF: "2025-01-01T00:00:00" } as const;
 const DOC_EMISION = "2020-01-01T00:00:00";

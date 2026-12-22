@@ -7,7 +7,7 @@
 
 // REQ-11691: interruptor en código (el Worker está en el tope de 128 variables). Encenderlo manda correos a clientes:
 // solo con el OK visual del PO (REQ-11693). Apagado, no se guarda nada ni sale ningún recordatorio. Regreso: false.
-export const RECORDATORIO_CONTACTO_ON = false;
+export const RECORDATORIO_CONTACTO_ON = true;
 
 /** Adri, 20-12-2026 05:02 UTC: «1» (2 días). */
 export const RECORDATORIO_HORAS = 48;

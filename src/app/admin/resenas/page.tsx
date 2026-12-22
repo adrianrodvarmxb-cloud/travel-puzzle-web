@@ -5,6 +5,7 @@ import { AdminReviewCard } from '@/components/reviews/AdminReviewCard';
 import { customerReviewDeps, listReviewsForAdmin } from '@/reviews/customer-deps';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/trips/deps';
+import { AdminNav } from '@/components/admin/AdminNav'; // REQ-11703
 import { REVIEW_STATUSES } from '@/reviews/lib/customer-review';
 
 export const dynamic = 'force-dynamic';
@@ -30,7 +31,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
   return (
     <main className="tp-dark min-h-screen">
       <section className="mx-auto w-full max-w-3xl px-4 py-16">
-        <p className="font-data mb-2.5 text-xs uppercase tracking-[0.3em] text-[#008DFF]">TRAVEL PUZZLE · INTERNO</p>
+        <AdminNav actual="/admin/resenas" />
         <h1 className="font-display text-4xl font-bold text-white">Reseñas de clientes</h1>
         <>
             <nav className="mt-6 flex flex-wrap gap-2">
