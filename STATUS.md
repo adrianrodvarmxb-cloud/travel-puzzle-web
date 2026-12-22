@@ -3157,3 +3157,6 @@ Lo dejó el hilo «Construir el agente Reservas sin API» (19-12-2026 05:30 UTC)
 - Los datos del viajero nunca pasan por la bandeja de borradores, que guardaría el texto: se envían directo con `pv.enviar`.
 - Typecheck: crear `data/countries.json` con `[]`. No se commitea.
 - Todo PR que no sea solo de docs/STATUS.md necesita humo 390/1366 en verde antes de fusionarse.
+
+## 22-12-2026: cierre de 12 folios viejos (OK del PO en tarjeta)
+Definiciones cumplidas: REQ-1384, 1387, 3426, 3439, 3455, 3456, 10727. Cancelados: REQ-10984, 11492. Reemplazados: REQ-11488 (por 11709), 11505 (por 10743). Bloqueado: REQ-11493. Solo documentos.
