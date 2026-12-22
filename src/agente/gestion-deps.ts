@@ -117,5 +117,5 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
     // REQ-11213: con cobro, la devolución queda pedida al proveedor en "ProviderSettlement".
     registrarDevolucion: (id, estado, nota) => registrarDevolucion(d1 as unknown as D1Devolucion, id, estado, nota, new Date()),
   };
-  return { tipo: 'hecho', res: await ejecutarGestion(plan, solicitud, { email: r.email, firstName: r.firstName, notes: r.notes }, ahora, deps) };
+  return { tipo: 'hecho', res: await ejecutarGestion(plan, solicitud, { email: r.email, firstName: r.firstName, notes: r.notes, language: r.language /* REQ-11862 */ }, ahora, deps) };
 }
