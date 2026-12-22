@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // REQ-11761: página pilar como guía propia, con índice y guías de ciudad del destino.
 import { describe, expect, it } from "vitest";
 import { guidesIndexFor } from "@/destinations/guias";
@@ -57,5 +58,10 @@ describe("REQ-11761: guía propia de cada pilar", () => {
     expect(de("caribe-mexicano").join()).not.toMatch(/ciudad-de-mexico|puerto-escondido/);
     expect(de("europa").join()).toMatch(/\/fr\/paris/);
     for (const p of PILLARS.filter((x) => x.status === "activo")) expect(de(p.slug).length, p.slug).toBeGreaterThan(0);
+  });
+
+  it('REQ-11761: ningún artículo contradice el plazo del Check-Mig de Migración Colombia (72 h a 1 h antes)', () => {
+    const diario = readFileSync('src/blog/content/diario.json', 'utf8');
+    expect(diario).not.toMatch(/Check-?Mig[^."]{0,40}\b24\b/);
   });
 });
