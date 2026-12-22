@@ -188,7 +188,7 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
                     order={unica.page.order}
                     views={views}
                     enrichment={true}
-                    panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls} cart={addLocator('viaje', trip.slug, unica.ficha.lang) ?? undefined /* REQ-11163 */} />}
+                    panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls} cart={addLocator('viaje', trip.slug, unica.ficha.lang) ?? undefined /* REQ-11163 */} viaje={form.custom ? undefined : form /* REQ-11723 */} />}
                     panelOnMobile // el panel va debajo del contenido en celular; la barra fija (REQ-10910) lleva a él
                     mobileBar={<MobileBar view={mobileBarView(unica.page.panel, unica.ficha.lang)} />}
                 />
