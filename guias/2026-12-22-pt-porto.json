@@ -1,0 +1,85 @@
+{
+  "pais": "pt",
+  "ciudad": "porto",
+  "nombre": "Oporto",
+  "targetTerm": "que hacer en oporto",
+  "titulo": "Qué hacer en Oporto: Lello, vino y Ribeira",
+  "publishedAt": "2026-12-23",
+  "author": "editorial",
+  "origen": "agente-diario",
+  "enBreve": "En Oporto combina la Ribeira y las bodegas de Gaia con la Livraria Lello, donde se entra con un vale de 15.95 € que se descuenta al comprar un libro, según la [librería](https://livrarialello.pt/en/faqs/). Del aeropuerto puedes llegar en metro con un viaje Z4 de 2.30 €, según [Andante](https://andante.pt/en/?p=4168).",
+  "sections": [
+    {
+      "h2": "¿Cómo visitar la Livraria Lello?",
+      "answer": "Con un vale de entrada de 15.95 €, que se descuenta al comprar un libro, según las [preguntas frecuentes de la librería](https://livrarialello.pt/en/faqs/).",
+      "body": [
+        "Necesitas el vale aunque solo quieras comprar libros. Sirve hasta 60 minutos después de la hora elegida, no es reembolsable y permite un cambio en línea hasta 24 horas antes, explica la [misma página](https://livrarialello.pt/en/faqs/).",
+        "Calcula entre 45 y 60 minutos de visita y revisa el horario antes de ir, porque cambia según la temporada y el 25 de diciembre cierra, según la [librería](https://livrarialello.pt/en/faqs/)."
+      ]
+    },
+    {
+      "h2": "¿Cómo llegar del aeropuerto al centro en metro?",
+      "answer": "Por la línea E, con un viaje Z4 de 2.30 € que vale 1 hora y 15 minutos en metro y autobús STCP, según [Andante](https://andante.pt/en/?p=4168).",
+      "body": [
+        "También puedes pagar acercando tu tarjeta sin contacto a los validadores con ese símbolo; con cuatro o más viajes en un día se aplica un máximo de 7.75 €, de acuerdo con la [página de Andante](https://andante.pt/en/?p=4168).",
+        "Usa siempre la misma tarjeta para que el sistema sume tus viajes del día."
+      ]
+    },
+    {
+      "h2": "¿Qué recorridos vale la pena reservar?",
+      "answer": "La [ruta del vino con visita a una bodega](/destinos/pt/porto/ruta-del-vino-en-oporto-con-visita-a-una-bodega) es una buena forma de conocer el vino de la ciudad.",
+      "body": [
+        "Para comer bien, el [recorrido gastronómico](/destinos/pt/porto/porto-food-tour), y para salir un día, la [excursión a Braga y Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino). Después puedes sumar un free tour: reservar es gratis y, al terminar, tú decides cuánto darle al guía según lo que te parezca justo."
+      ]
+    },
+    {
+      "h2": "¿Cómo armar tus días en Oporto?",
+      "answer": "Un día para la Ribeira y Gaia, otro para el centro y la librería, y uno más para una excursión.",
+      "body": [
+        "Camina por la [Ribeira](/destinos/pt/porto/ribeira) y cruza a [Vila Nova de Gaia](/destinos/pt/porto/vila-nova-de-gaia). Las opciones están en el [catálogo de Oporto](/destinos/pt/porto) y el resto del país en [destinos de Portugal](/destinos/pt). Si tu ruta sigue por Europa, mira [qué hacer en Budapest](/destinos/hu/budapest).",
+        "Al entrar al espacio Schengen, los viajeros de fuera de la Unión Europea registran rostro y huellas en lugar de recibir sello, según la [Comisión Europea](https://home-affairs.ec.europa.eu/news/entryexit-system-ees-fully-operational-2026-04-10_en). Deja margen en el aeropuerto."
+      ]
+    }
+  ],
+  "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas y del catálogo del sitio.",
+  "en": {
+    "nombre": "Porto",
+    "targetTerm": "things to do in porto",
+    "titulo": "Things to do in Porto: Lello, wine and Ribeira",
+    "enBreve": "In Porto, combine Ribeira and the Gaia wine lodges with Livraria Lello, where you enter with a €15.95 voucher deducted when you buy a book, according to the [bookshop](https://livrarialello.pt/en/faqs/). From the airport you can take the metro with a €2.30 Z4 journey, according to [Andante](https://andante.pt/en/?p=4168).",
+    "sections": [
+      {
+        "h2": "How do you visit Livraria Lello?",
+        "answer": "With a €15.95 entry voucher that is deducted when you buy a book, according to the [bookshop's FAQ](https://livrarialello.pt/en/faqs/).",
+        "body": [
+          "You need the voucher even if you only want to buy books. It is valid up to 60 minutes after your chosen time, is non-refundable and allows one online change up to 24 hours ahead, explains the [same page](https://livrarialello.pt/en/faqs/).",
+          "Allow 45 to 60 minutes and check opening hours before you go, as they change with the season and it closes on 25 December, according to the [bookshop](https://livrarialello.pt/en/faqs/)."
+        ]
+      },
+      {
+        "h2": "How do you get from the airport to the centre by metro?",
+        "answer": "On Line E, with a €2.30 Z4 journey valid for 1 hour 15 minutes on the metro and STCP buses, according to [Andante](https://andante.pt/en/?p=4168).",
+        "body": [
+          "You can also tap a contactless card on validators with that symbol; with four or more journeys in a day a €7.75 maximum applies, according to the [Andante page](https://andante.pt/en/?p=4168).",
+          "Always use the same card so the system can add up your journeys for the day."
+        ]
+      },
+      {
+        "h2": "Which tours are worth booking?",
+        "answer": "The [wine route with a winery visit](/destinos/pt/porto/ruta-del-vino-en-oporto-con-visita-a-una-bodega) is a good way to get to know the city's wine.",
+        "body": [
+          "For food, there's the [Porto food tour](/destinos/pt/porto/porto-food-tour), and for a day out, the [trip to Braga and Guimarães](/destinos/pt/porto/excursion-de-un-dia-a-braga-y-guimaraes-con-almuerzo-y-vino). Then you can add a free tour: booking is free and at the end you give the guide what you think is fair."
+        ]
+      },
+      {
+        "h2": "How should you plan your days in Porto?",
+        "answer": "One day for Ribeira and Gaia, another for the centre and the bookshop, and one more for a day trip.",
+        "body": [
+          "Walk along [Ribeira](/destinos/pt/porto/ribeira) and cross to [Vila Nova de Gaia](/destinos/pt/porto/vila-nova-de-gaia). Options are in the [Porto catalog](/destinos/pt/porto) and the rest of the country under [destinations in Portugal](/destinos/pt). If your route continues through Europe, see [what to do in Budapest](/destinos/hu/budapest).",
+          "When entering the Schengen area, non-EU travellers have their face and fingerprints recorded instead of getting a passport stamp, according to the [European Commission](https://home-affairs.ec.europa.eu/news/entryexit-system-ees-fully-operational-2026-04-10_en). Allow extra time at the airport."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked and the site's catalog."
+  }
+}
