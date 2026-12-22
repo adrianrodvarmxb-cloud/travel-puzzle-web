@@ -2,7 +2,9 @@
 import { describe, expect, it } from "vitest";
 import type { CityNode, CountryNode } from "./catalog";
 import { hubCopy } from "./hub-copy";
-import { cityPage } from "./page-model";
+import { cityPage, destinosPage } from "./page-model";
+import { hubTitle } from "@/seo/lib/titles";
+import { catalogName, catalogTitle } from "@/tours/lib/catalog-name";
 import { PRIMERA_PIEZA_EDITORIAL } from "./primera-pieza-copy";
 import { llmsTxt } from "@/seo/lib/robots";
 
@@ -33,5 +35,20 @@ describe("REQ-11758: textos con la guía de venta ética", () => {
       expect(cityPage(pais, ciudad([{ ...T, id: "2", isFreeTour: false }]), "https://t.mx", l).meta.title).toBe(hubCopy(l).mixedCityTitle("Lima"));
       expect(hubCopy(l).mixedCityTitle("Lima")).not.toMatch(/^free/i);
     }
+  });
+  it("REQ-11758: /destinos nombra en Google los países con más tours, y los títulos de los índices dicen qué hay y caben en 60", () => {
+    const pais = (name: string, activeTours: number) => ({ slug: name, name, href: `/destinos/${name}`, indexable: true, cities: [{ activeTours, freeTours: [], paidTours: [], ownTrips: [], transportTrips: [] }] }) as unknown as CountryNode;
+    const { meta, countries } = destinosPage([pais("Afganistán", 1), pais("Albania", 2), pais("Italia", 90), pais("Perú", 80), pais("Francia", 70), pais("España", 60), pais("México", 50)], "https://t.mx");
+    expect(meta.description).toContain("Italia, Perú, Francia, España y México");
+    expect(countries[0].name).toBe("Afganistán"); // en la página sigue el orden alfabético
+    for (const l of ["es", "en", "pt", "fr", "it", "de"] as const) for (const t of [hubTitle(hubCopy(l).destinosTitle), catalogTitle(l)]) {
+      expect(t.length, t).toBeLessThanOrEqual(60);
+      expect(t.startsWith(hubCopy(l).destinos) || t.startsWith(catalogName(l)), t).toBe(true);
+    }
+  });
+  it("REQ-11758: las fichas de FREETOUR conservan su título y su descripción (PO, 22-12-2026 08:26 UTC: «pero para fretour no»)", () => {
+    expect(es.tourTitle("Centro de Lima", "Lima", true)).toBe("Centro de Lima – Free tour en Lima | Travel Puzzle");
+    expect(es.tourDescription(true, "Lima", null).trim()).toBe("Free tour en Lima con un guía local.");
+    expect(es.freeToursCityTitle("Lima")).toBe("Free tours en Lima: tú decides cuánto vale | Travel Puzzle");
   });
 });

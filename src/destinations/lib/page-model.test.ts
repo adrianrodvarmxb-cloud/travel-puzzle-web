@@ -26,7 +26,7 @@ const oax = findCity(tree, "mx", "oaxaca")!;
 describe("REQ-099: titles y H1 por página", () => {
   it("REQ-099: hubs empiezan por la sección; ciudad con free tours usa el patrón firmado", () => {
     expect(primeraPiezaPage(tree, site).meta.title).toBe("La Primera Pieza | Travel Puzzle");
-    expect(destinosPage(tree, site).meta.title).toBe("Destinos | Travel Puzzle");
+    expect(destinosPage(tree, site).meta.title).toBe("Destinos: viajes y tours desde México | Travel Puzzle"); // REQ-11758
     // REQ-173 (PO, 6 nov 2026): description SEO de /destinos.
     expect(destinosPage(tree, site).meta.description).toMatch(/^Compara tours, traslados y free tours en /);
     expect(countryPage(tree[0], site).meta.title).toBe("México | Travel Puzzle");

@@ -3,6 +3,7 @@
 import { armarCorreo, type Correo } from "./lib/correo";
 import { asuntoRespuesta } from "./lib/borrador";
 import { codigoAviso, correoEnterados, correoPideFecha, estadoInicial, leerCambio, leerFecha, pareceCambioTarifa, precioNuevo, puedeConfirmar, renglonDelAviso, textoAvisoPO, yaRige, type Moneda } from "./lib/tarifas";
+import { aplicarPlan, correoEnteradosDetalle, correoPideConcepto, leerConceptos, lineaConcepto, planPrecios, type CambioConcepto, type CambioPrecio, type ViajePrecios } from "./lib/tarifas";
 import type { MarkupRates } from "../trips/lib/markup";
 import type { ProveedorFila } from "./repository";
 import type { Aviso, TarifasRepo } from "./tarifa-repo";
@@ -14,8 +15,12 @@ export interface DepsTarifa {
   hoy: string;
   /** REQ-1580: WhatsApp al PO por el puente de Mila (REQ-1663); sin puente, el aviso solo queda en /admin/tarifas. */
   avisarPO?: (texto: string) => Promise<void>;
-  /** Márgenes por tipo (secreto MARKUP_RATES; no viven en el repo, REQ-038). */
+  /** Márgenes por tipo (secreto MARKUP_RATES; no viven en el repo, REQ-038). Solo para el anexo de netos, que ya no se
+   *  carga (REQ-10533); REQ-11695 no los usa y MARKUP_RATES no se carga (REQ-1584 REEMPLAZADO). */
   rates: MarkupRates | null;
+  /** REQ-11695: precios públicos del viaje (opciones, extras y temporadas) y su guardado. */
+  viaje?: (tripId: string) => Promise<ViajePrecios | null>;
+  guardarViaje?: (tripId: string, v: ViajePrecios) => Promise<void>;
   precioOpcion: (tripId: string, optionId: string) => Promise<PrecioViaje | null>;
   guardarPrecio: (tripId: string, optionId: string, adult: number) => Promise<void>;
   nuevoId: () => string;
@@ -23,8 +28,20 @@ export interface DepsTarifa {
 }
 export interface MensajeProveedor { messageId: string; asunto: string; texto: string }
 
+const conceptosDe = (a: Pick<Aviso, "conceptos">): CambioConcepto[] => { try { const v = JSON.parse(a.conceptos ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+const preciosDe = (a: Pick<Aviso, "precios">): CambioPrecio[] => { try { const v = JSON.parse(a.precios ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+const productoDe = (v: ViajePrecios, optionId: string) => [v.titulo, v.options.find((o) => o.id === optionId)?.name].filter(Boolean).join(" · ") || "el viaje";
+
 async function notificar(p: ProveedorFila, a: Aviso, deps: DepsTarifa) {
   if (!deps.avisarPO || a.estado !== "por_confirmar" || !a.netoNuevo || !a.desde) return;
+  const con = conceptosDe(a);
+  if (!a.tarifaId && con.length) { // REQ-11695: sin anexo; el PO elige el viaje en el panel y ahí ve el antes → después
+    const v = a.tripId && a.optionId && deps.viaje ? await deps.viaje(a.tripId) : null;
+    try {
+      await deps.avisarPO(textoAvisoPO({ codigo: codigoAviso(a.numero), proveedor: p.nombre, producto: v ? productoDe(v, a.optionId!) : "(elige el viaje en el panel)", detalle: con.map((c) => lineaConcepto(c, a.moneda)).join("; "), netoNuevo: a.netoNuevo, desde: a.desde }));
+    } catch (e) { deps.log?.(`[tarifas] no se avisó al PO: ${(e as Error).message}`); }
+    return;
+  }
   const r = a.tarifaId ? await deps.repo.renglon(a.tarifaId) : null;
   const actual = r?.tripId && r.optionId ? await deps.precioOpcion(r.tripId, r.optionId) : null;
   const nuevo = r && deps.rates && actual && actual.moneda === (a.moneda ?? r.moneda) ? precioNuevo(a.netoNuevo, r.kind, deps.rates, r.publicado) : null;
@@ -46,10 +63,26 @@ export async function revisarTarifa(p: ProveedorFila, m: MensajeProveedor, deps:
     await notificar(p, a, deps);
     return a;
   }
+  // REQ-11695: si Mila preguntó a qué precio aplica el monto, la respuesta completa ese aviso.
+  const sinConcepto = (await deps.repo.avisos(["falta_monto"])).find((a) => a.proveedorId === p.id && a.pidioConcepto);
+  if (sinConcepto) {
+    const leido = leerConceptos(m.texto);
+    if (leido.conceptos.length && !leido.sinConcepto) {
+      const desde = sinConcepto.desde ?? leerFecha(m.texto, ahora) ?? null;
+      const moneda = sinConcepto.moneda ?? leerCambio(m.texto, ahora).moneda ?? null;
+      const cambio = { conceptos: JSON.stringify(leido.conceptos), desde, moneda, netoNuevo: sinConcepto.netoNuevo ?? leido.conceptos[0].netoNuevo, estado: (desde ? "por_confirmar" : "falta_fecha") as Aviso["estado"] };
+      await deps.repo.guardarAviso(sinConcepto.id, cambio, ahora);
+      const a = { ...sinConcepto, ...cambio };
+      if (!desde) await pedirFecha(p, m, deps);
+      await notificar(p, a, deps);
+      return a;
+    }
+  }
   if (!pareceCambioTarifa(m.asunto, m.texto)) return null;
   const c = leerCambio(m.texto, ahora);
   const anexo = await deps.repo.anexo(p.id);
   const r = renglonDelAviso(`${m.asunto}\n${m.texto}`, anexo);
+  if (!r && !anexo.length) return avisoPorConcepto(p, m, c, deps); // REQ-11695: sin anexo de netos (REQ-10533)
   const a = await deps.repo.crearAviso({ id: deps.nuevoId(), proveedorId: p.id, mensajeId: m.messageId, asunto: m.asunto, texto: m.texto, tarifaId: r?.id ?? null,
     netoAntes: c.netoAntes ?? r?.neto ?? null, netoNuevo: c.netoNuevo ?? null, moneda: c.moneda ?? r?.moneda ?? null, desde: c.desde ?? null, estado: estadoInicial(c), createdAt: ahora }, ahora);
   if (a.estado === "falta_fecha") {
@@ -60,10 +93,88 @@ export async function revisarTarifa(p: ProveedorFila, m: MensajeProveedor, deps:
   return a;
 }
 
+async function pedirFecha(p: ProveedorFila, m: MensajeProveedor, deps: DepsTarifa, cuerpo?: string) {
+  const correo = armarCorreo({ para: p.correos.filter((x) => !p.correosInvalidos.includes(x)), asunto: asuntoRespuesta(m.asunto || `Travel Puzzle · ${p.nombre}`), cuerpo: cuerpo ?? correoPideFecha(p.idioma, p.contacto || undefined), idioma: p.idioma, inReplyTo: m.messageId });
+  if (correo) await deps.enviar(correo);
+}
+
+// REQ-11695: aviso sin anexo. Guarda los precios que nombra; si trae un monto sin decir a qué precio aplica, no cambia
+// nada y Mila pregunta en el mismo hilo (Adri, 20-12-2026: «2»), con copia a Adri y Claudia (REQ-11472).
+async function avisoPorConcepto(p: ProveedorFila, m: MensajeProveedor, c: ReturnType<typeof leerCambio>, deps: DepsTarifa): Promise<Aviso> {
+  const ahora = deps.hoy;
+  const leido = leerConceptos(m.texto);
+  const conConcepto = leido.conceptos.length > 0 && leido.sinConcepto === 0;
+  const montoSinConcepto = !conConcepto && (leido.sinConcepto > 0 || leido.conceptos.length > 0 || !!c.netoNuevo);
+  const estado: Aviso["estado"] = conConcepto ? (c.desde ? "por_confirmar" : "falta_fecha") : "falta_monto";
+  const a = await deps.repo.crearAviso({ id: deps.nuevoId(), proveedorId: p.id, mensajeId: m.messageId, asunto: m.asunto, texto: m.texto, tarifaId: null,
+    netoAntes: c.netoAntes ?? null, netoNuevo: c.netoNuevo ?? leido.conceptos[0]?.netoNuevo ?? null, moneda: c.moneda ?? null, desde: c.desde ?? null, estado,
+    conceptos: conConcepto ? JSON.stringify(leido.conceptos) : null, pidioConcepto: montoSinConcepto ? ahora : null, createdAt: ahora }, ahora);
+  if (montoSinConcepto) await pedirFecha(p, m, deps, correoPideConcepto(p.idioma, p.contacto || undefined, !c.desde));
+  else if (estado === "falta_fecha") await pedirFecha(p, m, deps);
+  await notificar(p, a, deps);
+  return a;
+}
+
 export type Resultado = { ok: true; estado: "confirmado" | "aplicado" } | { ok: false; motivo: string };
+
+// REQ-11695: el PO liga el aviso al viaje y la opción del sitio (no hay anexo de netos).
+export async function ligarViaje(idONumero: string | number, tripId: string, optionId: string, deps: Pick<DepsTarifa, "repo" | "hoy" | "viaje">): Promise<{ ok: true } | { ok: false; motivo: string }> {
+  const a = await deps.repo.aviso(idONumero);
+  if (!a) return { ok: false, motivo: "no existe ese aviso" };
+  if (a.estado === "confirmado" || a.estado === "aplicado" || a.estado === "descartado") return { ok: false, motivo: `el aviso está «${a.estado}»` };
+  const v = deps.viaje ? await deps.viaje(tripId) : null;
+  if (!v) return { ok: false, motivo: "no encontré ese viaje" };
+  if (!v.options.some((o) => o.id === optionId)) return { ok: false, motivo: "no encontré esa opción del viaje" };
+  await deps.repo.guardarAviso(a.id, { tripId, optionId, nota: "" }, deps.hoy);
+  return { ok: true };
+}
+
+// REQ-11695: lo que cambiaría en la página (antes → después) con los precios de hoy; el panel lo muestra antes de confirmar.
+export async function vistaPrevia(a: Aviso, deps: Pick<DepsTarifa, "viaje">): Promise<ReturnType<typeof planPrecios> | null> {
+  if (!a.tripId || !a.optionId || !deps.viaje) return null;
+  const v = await deps.viaje(a.tripId);
+  if (!v) return { ok: false, motivo: "no encontré ese viaje" };
+  return planPrecios(v, a.optionId, conceptosDe(a), a.moneda);
+}
+
+// REQ-11695: confirmar sin anexo. Calcula y GUARDA el precio nuevo; el correo al proveedor lleva sus netos, nunca el precio público.
+async function confirmarPorConcepto(a0: Aviso, quien: string, deps: DepsTarifa & { proveedor: (id: string) => Promise<ProveedorFila | null> }): Promise<Resultado> {
+  if (a0.estado !== "por_confirmar") return { ok: false, motivo: `el aviso está «${a0.estado}»` };
+  if (!a0.desde) return { ok: false, motivo: "falta la fecha de vigencia" };
+  const con = conceptosDe(a0);
+  if (!con.length) return { ok: false, motivo: "el aviso no dice a qué precio aplica" };
+  if (!a0.tripId || !a0.optionId) return { ok: false, motivo: "falta elegir el viaje y la opción en /admin/tarifas" };
+  const v = deps.viaje ? await deps.viaje(a0.tripId) : null;
+  if (!v) return { ok: false, motivo: "no encontré ese viaje" };
+  const plan = planPrecios(v, a0.optionId, con, a0.moneda);
+  if (!plan.ok) { await deps.repo.guardarAviso(a0.id, { nota: plan.motivo }, deps.hoy); return plan; }
+  const p = await deps.proveedor(a0.proveedorId);
+  if (!p) return { ok: false, motivo: "no encontré el proveedor" };
+  const correo = armarCorreo({ para: p.correos.filter((x) => !p.correosInvalidos.includes(x)), asunto: asuntoRespuesta(a0.asunto || `Travel Puzzle · ${p.nombre}`), idioma: p.idioma, inReplyTo: a0.mensajeId,
+    cuerpo: correoEnteradosDetalle(p.idioma, { contacto: p.contacto || undefined, producto: productoDe(v, a0.optionId), lineas: con.map((c) => lineaConcepto(c, a0.moneda)), desde: a0.desde }) });
+  if (!correo) return { ok: false, motivo: "el proveedor no tiene un correo válido" };
+  await deps.enviar(correo);
+  const cambio = { estado: "confirmado" as const, confirmadoPor: quien, confirmadoEn: deps.hoy, precios: JSON.stringify(plan.cambios), nota: "" };
+  await deps.repo.guardarAviso(a0.id, cambio, deps.hoy);
+  const a = { ...a0, ...cambio };
+  if (!yaRige(a.desde!, deps.hoy)) return { ok: true, estado: "confirmado" };
+  const res = await aplicar(a, deps);
+  if (!res.ok) await deps.repo.guardarAviso(a.id, { nota: res.motivo }, deps.hoy);
+  return res;
+}
 
 // REQ-1672: aplica el precio de un aviso confirmado que ya rige.
 async function aplicar(a: Aviso, deps: DepsTarifa): Promise<Resultado> {
+  if (!a.tarifaId && a.precios) { // REQ-11695: aplica el precio guardado al confirmar, una sola vez
+    if (!a.tripId || !a.optionId || !deps.viaje || !deps.guardarViaje) return { ok: false, motivo: "falta el viaje ligado al aviso" };
+    const v = await deps.viaje(a.tripId);
+    if (!v) return { ok: false, motivo: "no encontré ese viaje" };
+    const r = aplicarPlan(v, a.optionId, preciosDe(a));
+    if (!r.ok) return r;
+    if (!r.yaAplicado) await deps.guardarViaje(a.tripId, r.viaje);
+    await deps.repo.guardarAviso(a.id, { estado: "aplicado" }, deps.hoy);
+    return { ok: true, estado: "aplicado" };
+  }
   const r = a.tarifaId ? await deps.repo.renglon(a.tarifaId) : null;
   if (!r || !r.tripId || !r.optionId) return { ok: true, estado: "confirmado" }; // sin viaje ligado: solo anexo
   if (!deps.rates) return { ok: false, motivo: "faltan los márgenes (secreto MARKUP_RATES)" };
@@ -79,6 +190,7 @@ async function aplicar(a: Aviso, deps: DepsTarifa): Promise<Resultado> {
 export async function confirmarTarifa(idONumero: string | number, quien: string, deps: DepsTarifa & { proveedor: (id: string) => Promise<ProveedorFila | null> }, tarifaId?: string): Promise<Resultado> {
   const a0 = await deps.repo.aviso(idONumero);
   if (!a0) return { ok: false, motivo: "no existe ese aviso" };
+  if (!a0.tarifaId && !tarifaId && (a0.conceptos || a0.pidioConcepto || a0.tripId)) return confirmarPorConcepto(a0, quien, deps); // REQ-11695
   if (tarifaId && !a0.tarifaId) { await deps.repo.guardarAviso(a0.id, { tarifaId }, deps.hoy); a0.tarifaId = tarifaId; }
   const v = puedeConfirmar({ estado: a0.estado, netoNuevo: a0.netoNuevo, desde: a0.desde, renglonId: a0.tarifaId });
   if (!v.ok) return v;

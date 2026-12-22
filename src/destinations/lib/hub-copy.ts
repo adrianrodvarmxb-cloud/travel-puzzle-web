@@ -16,6 +16,8 @@ const counts = (parts: [number, string][], and: string) => parts.filter(([n]) =>
 export interface HubCopy {
   home: string;
   destinos: string;
+  /** REQ-11758: título en Google; empieza con el nombre del menú (REQ-174, sitelinks) y dice qué hay. */
+  destinosTitle: string;
   destinosEyebrow: string;
   countryEyebrow: string;
   destinosIntro: string;
@@ -55,6 +57,7 @@ export interface HubCopy {
 const ES: HubCopy = {
   home: "Inicio",
   destinos: "Destinos",
+  destinosTitle: "Destinos: viajes y tours desde México",
   destinosEyebrow: "Destinos",
   countryEyebrow: "Destino",
   destinosIntro: "¿A dónde quieres ir? Elige tu ciudad, compara tours con el precio en pesos a la vista y arma tu viaje con un asesor en español.", // REQ-11218 REQ-11758
@@ -99,6 +102,7 @@ const ES: HubCopy = {
 const EN: HubCopy = {
   home: "Home",
   destinos: "Destinations",
+  destinosTitle: "Destinations: tours and trips worldwide",
   destinosEyebrow: "Destinations",
   countryEyebrow: "Destination",
   destinosIntro: "Choose your country and city: tours, transfers and free tours with local guides.", // REQ-11218
@@ -150,6 +154,7 @@ const EN: HubCopy = {
 const PT: HubCopy = {
   home: "Início",
   destinos: "Destinos",
+  destinosTitle: "Destinos: viagens e passeios",
   destinosEyebrow: "Destinos",
   countryEyebrow: "Destino",
   destinosIntro: "Escolha seu país e sua cidade: free tours, tours e traslados com guias locais.",
@@ -194,6 +199,7 @@ const PT: HubCopy = {
 const FR: HubCopy = {
   home: "Accueil",
   destinos: "Destinations",
+  destinosTitle: "Destinations : voyages et visites",
   destinosEyebrow: "Destinations",
   countryEyebrow: "Destination",
   destinosIntro: "Choisissez votre pays et votre ville : free tours, visites et transferts avec des guides locaux.",
@@ -238,6 +244,7 @@ const FR: HubCopy = {
 const IT: HubCopy = {
   home: "Home",
   destinos: "Destinazioni",
+  destinosTitle: "Destinazioni: viaggi e tour",
   destinosEyebrow: "Destinazioni",
   countryEyebrow: "Destinazione",
   destinosIntro: "Scegli il tuo paese e la tua città: free tour, tour e transfer con guide locali.",
@@ -282,6 +289,7 @@ const IT: HubCopy = {
 const DE: HubCopy = {
   home: "Startseite",
   destinos: "Reiseziele",
+  destinosTitle: "Reiseziele: Reisen und Touren",
   destinosEyebrow: "Reiseziele",
   countryEyebrow: "Reiseziel",
   destinosIntro: "Wählen Sie Land und Stadt: Free tours, Touren und Transfers mit lokalen Guides.",

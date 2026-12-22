@@ -114,3 +114,96 @@ describe("REQ-1672/REQ-1580/REQ-1581: la confirmación del PO detona el comando"
     expect(await confirmarTarifa(1, "PO", w.deps, "a1")).toEqual({ ok: true, estado: "aplicado" });
   });
 });
+
+// ── REQ-11695 (reemplaza REQ-11685): sin anexo de netos. El PO liga el aviso a un viaje y una opción; se mueve solo
+// lo que el aviso nombra, con el mismo margen del producto. Números inventados, no son de ningún proveedor.
+import { ligarViaje, vistaPrevia } from "./tarifa";
+import type { ViajePrecios } from "./lib/tarifas";
+
+function mundoViaje(hoy = "2027-04-02T18:00:00Z") {
+  const w = mundo(hoy, false);
+  w.anexo.length = 0; // REQ-10533: no hay anexo de netos
+  const viajes: Record<string, ViajePrecios> = {
+    t9: { moneda: "USD", options: [{ id: "o1", name: "Doble", adult: 1300, child: 700, infant: 100 }], extras: [{ name: "Habitación individual", price: 390 }], seasons: [{ name: "Temporada alta", supplement: 250 }] },
+  };
+  const guardados: string[] = [];
+  w.deps.viaje = async (id) => (viajes[id] ? structuredClone(viajes[id]) : null);
+  w.deps.guardarViaje = async (id, v) => { viajes[id] = structuredClone(v); guardados.push(id); };
+  return { ...w, viajes, guardados };
+}
+const avisoConceptos = "Desde el 1 de abril de 2027: el adulto sube de 1,000 a 1,080 USD y el niño de 600 a 630 USD.";
+
+describe("REQ-11695: cambio de tarifa con el mismo margen, por precio nombrado", () => {
+  it("REQ-11695: el aviso guarda qué precios nombra y no toca nada hasta que el PO liga y confirma", async () => {
+    const w = mundoViaje();
+    const a = await revisarTarifa(exotic, msg(avisoConceptos), w.deps);
+    expect(a).toMatchObject({ estado: "por_confirmar", tarifaId: null, desde: "2027-04-01" });
+    expect(JSON.parse(a!.conceptos!)).toHaveLength(2);
+    expect(w.whatsapp[0]).toMatch(/adulto: de 1,000 USD a 1,080 USD; niño: de 600 USD a 630 USD/);
+    expect(await confirmarTarifa(1, "PO", w.deps)).toMatchObject({ ok: false, motivo: expect.stringMatching(/viaje/) });
+    expect(w.enviados).toEqual([]);
+    expect(w.guardados).toEqual([]);
+  });
+  it("REQ-11695: ligado al viaje, la vista previa muestra antes → después y confirmar aplica solo adulto y niño", async () => {
+    const w = mundoViaje();
+    await revisarTarifa(exotic, msg(avisoConceptos), w.deps);
+    expect(await ligarViaje(1, "t9", "o1", w.deps)).toEqual({ ok: true });
+    expect(await vistaPrevia((await w.deps.repo.aviso(1))!, w.deps)).toEqual({ ok: true, cambios: [{ concepto: "adulto", antes: 1300, despues: 1404 }, { concepto: "nino", antes: 700, despues: 735 }] });
+    expect(await confirmarTarifa(1, "PO", w.deps)).toEqual({ ok: true, estado: "aplicado" });
+    expect(w.viajes.t9.options[0]).toMatchObject({ adult: 1404, child: 735, infant: 100 });
+    expect(w.viajes.t9.extras[0].price).toBe(390);
+    expect(w.viajes.t9.seasons[0].supplement).toBe(250);
+    expect(w.enviados[0].text).toMatch(/Quedamos enterados de las nuevas tarifas de [\s\S]*Doble[\s\S]*adulto: de 1,000 USD a 1,080 USD/);
+    expect(w.enviados[0]).toMatchObject({ inReplyTo: "<m1@x>" });
+    expect(w.enviados[0].text).not.toMatch(/1,404|735/); // el precio público no va al proveedor
+    expect(JSON.parse(w.avisos[0].precios!)).toHaveLength(2);
+  });
+  it("REQ-11695: si rige después, guarda el precio al confirmar y la revisión de cada hora lo aplica una sola vez", async () => {
+    const w = mundoViaje("2027-03-01T18:00:00Z");
+    await revisarTarifa(exotic, msg(avisoConceptos), w.deps);
+    await ligarViaje(1, "t9", "o1", w.deps);
+    expect(await confirmarTarifa(1, "PO", w.deps)).toEqual({ ok: true, estado: "confirmado" });
+    expect(w.viajes.t9.options[0].adult).toBe(1300);
+    w.deps.hoy = "2027-04-01T07:00:00Z";
+    expect(await aplicarVigentes(w.deps)).toEqual({ aplicados: 1, errores: [] });
+    expect(await aplicarVigentes(w.deps)).toEqual({ aplicados: 0, errores: [] });
+    expect(w.viajes.t9.options[0]).toMatchObject({ adult: 1404, child: 735 });
+    expect(w.guardados).toHaveLength(1);
+  });
+  it("REQ-11695: si el precio cambió por otro lado antes de que rija, no lo toca y deja nota", async () => {
+    const w = mundoViaje("2027-03-01T18:00:00Z");
+    await revisarTarifa(exotic, msg(avisoConceptos), w.deps);
+    await ligarViaje(1, "t9", "o1", w.deps);
+    await confirmarTarifa(1, "PO", w.deps);
+    w.viajes.t9.options[0].adult = 1350;
+    w.deps.hoy = "2027-04-01T07:00:00Z";
+    const r = await aplicarVigentes(w.deps);
+    expect(r.aplicados).toBe(0);
+    expect(r.errores[0]).toMatch(/T-1: .*cambió/);
+    expect(w.viajes.t9.options[0]).toMatchObject({ adult: 1350, child: 700 });
+    expect(w.avisos[0]).toMatchObject({ estado: "confirmado", nota: expect.stringMatching(/revísalo a mano/) });
+  });
+  it("REQ-11695: con moneda distinta no confirma, no escribe al proveedor ni cambia precios, y deja nota", async () => {
+    const w = mundoViaje();
+    await revisarTarifa(exotic, msg("Desde el 1 de abril de 2027 el adulto sube de EUR 1,000 a EUR 1,080."), w.deps);
+    await ligarViaje(1, "t9", "o1", w.deps);
+    expect(await confirmarTarifa(1, "PO", w.deps)).toMatchObject({ ok: false, motivo: expect.stringMatching(/EUR.*USD/) });
+    expect(w.enviados).toEqual([]);
+    expect(w.viajes.t9.options[0].adult).toBe(1300);
+    expect(w.avisos[0]).toMatchObject({ estado: "por_confirmar", nota: expect.stringMatching(/EUR/) });
+  });
+  it("REQ-11695: un monto sin decir a qué precio aplica no cambia nada y Mila pregunta; la respuesta completa el aviso", async () => {
+    const w = mundoViaje();
+    const a = await revisarTarifa(exotic, msg("Desde el 1 de abril de 2027 el circuito sube de 1,000 a 1,080 USD."), w.deps);
+    expect(a).toMatchObject({ estado: "falta_monto" });
+    expect(a!.pidioConcepto).toBeTruthy();
+    expect(w.enviados[0]).toMatchObject({ inReplyTo: "<m1@x>", subject: "Re: Tarifas 2027" });
+    expect(w.enviados[0].text).toMatch(/a qué precio aplica/);
+    expect(await confirmarTarifa(1, "PO", w.deps)).toMatchObject({ ok: false });
+    const b = await revisarTarifa(exotic, msg("Es la tarifa por adulto: de 1,000 a 1,080 USD.", "<m2@x>"), w.deps);
+    expect(b).toMatchObject({ estado: "por_confirmar", desde: "2027-04-01" });
+    expect(JSON.parse(b!.conceptos!)).toEqual([{ concepto: "adulto", netoAntes: 1000, netoNuevo: 1080 }]);
+    expect(w.avisos).toHaveLength(1);
+    expect(w.guardados).toEqual([]);
+  });
+});
