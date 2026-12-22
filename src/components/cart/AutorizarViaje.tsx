@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { ResumenAutorizacion } from '@/cart/autorizar';
-import { shortDateIn, type CartLang } from '@/cart/lib/copy';
+import { cartCopy, shortDateIn, type CartLang } from '@/cart/lib/copy';
 import { mxnTexto, pagoCopy, type CodigoError } from '@/cart/lib/pago-copy';
 import { SEGUNDO_PAGO } from './ViajeAutorizado';
 import { inputCls } from '@/components/account/styles';
@@ -35,7 +35,7 @@ export function AutorizarViaje({ resumen, lang, email, segundoPago = false }: { 
 
     return (
         <section data-autorizar-viaje aria-labelledby="autorizar-viaje" className="mt-8 rounded-2xl border border-[#008DFF]/40 bg-[#008DFF]/10 p-5 md:p-6">
-            <h2 id="autorizar-viaje" className="scroll-mt-24 text-xl font-bold text-white">{c.titulo}</h2>
+            <h2 id="autorizar-viaje" className="scroll-mt-24 text-xl font-bold text-white">{segundoPago ? cartCopy(lang).firstPay /* REQ-11738: con dos pagos no dice «Pagas una vez» */ : c.titulo}</h2>
             <ul className="mt-4 divide-y divide-white/10">
                 {resumen.piezas.map((p) => (
                     <li key={p.itemId} data-pieza-pago={p.itemId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">

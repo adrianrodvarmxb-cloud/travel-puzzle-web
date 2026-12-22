@@ -12,6 +12,7 @@ import { itineraryView } from "./lib/itinerary-view";
 import { resumenCarrito } from "./lib/resumen";
 import { CART_LANGS, cartCopy } from "./lib/copy";
 import { itineraryByDay, parseStoredLines, totalsByCurrency, type ServerCart, type ServerCartLine } from "./lib/server-store";
+import { AutorizarViaje } from "@/components/cart/AutorizarViaje";
 import { TripByDay } from "@/components/cart/TripByDay";
 
 const ID = "123e4567-e89b-42d3-a456-426614174000", SECRET = "s".repeat(43);
@@ -104,8 +105,15 @@ describe("REQ-11738: un gran total y los dos pagos separados", () => {
     expect(out).not.toContain("data-dos-pagos");
   });
 
+  it("REQ-11738: con segundo pago, el paso de autorizar dice «Primer pago», no «Pagas una vez»; el texto legal no cambia", () => {
+    const paso = (segundoPago: boolean) => texto(renderToStaticMarkup(createElement(AutorizarViaje, { resumen: { ...pago, huella: "h", hayAparte: false, precios: {} }, lang: "es", segundoPago })));
+    expect(paso(true)).toContain("Primer pago: a Travel Puzzle");
+    expect(paso(true)).not.toContain("Pagas una vez");
+    for (const x of [true, false]) expect(paso(x)).toContain("Al pulsar el botón autorizas a Travel Puzzle a cobrar en tu tarjeta cada servicio de esta lista");
+  });
+
   it("REQ-11738: los textos existen en los 6 idiomas", () => {
-    const k = ["approx", "twoPays", "toUs", "toOperator", "secondNote", "secondPay", "unpaid", "pay", "lastPay"] as const;
+    const k = ["approx", "firstPay", "twoPays", "toUs", "toOperator", "secondNote", "secondPay", "unpaid", "pay", "lastPay"] as const;
     for (const l of CART_LANGS) for (const x of k) expect(cartCopy(l)[x], `${l}.${x}`).toBeTruthy();
     expect(new Set(CART_LANGS.map((l) => cartCopy(l).secondNote)).size).toBe(6);
   });
