@@ -30,12 +30,18 @@ const DEF = { exportar: "tmp/tangol-export", salida: "tmp/tangol-salida", copia:
 const D1 = "travel-puzzle";
 const BUCKET = "travel-puzzle-raw";
 
+/**
+ * REQ-11454: la última huella de cada producto. Salta de un `externalId` al siguiente por el índice
+ * `ProviderRecord_latest`: 12,711 filas leídas en vez de las ~48 mil versiones guardadas, en cada paso del ciclo.
+ */
+const PROVIDER_RECORD_SQL = `SELECT * FROM (WITH RECURSIVE ids(x) AS (SELECT (SELECT "externalId" FROM "ProviderRecord" WHERE "provider" = 'tangol' ORDER BY "externalId" LIMIT 1) UNION ALL SELECT (SELECT "externalId" FROM "ProviderRecord" WHERE "provider" = 'tangol' AND "externalId" > x ORDER BY "externalId" LIMIT 1) FROM ids WHERE x IS NOT NULL) SELECT x AS "externalId", (SELECT "rawHash" FROM "ProviderRecord" WHERE "provider" = 'tangol' AND "externalId" = x ORDER BY "lastSeenAt" DESC LIMIT 1) AS "rawHash" FROM ids WHERE x IS NOT NULL)`;
+
 /** Las mismas consultas de solo lectura del paso «Export de D1» del workflow a mano (REQ-3464, REQ-3519, REQ-10877). */
 export const EXPORT_QUERIES: ReadonlyArray<{ archivo: string; sql: string }> = [
   { archivo: "countries.json", sql: 'SELECT "id", "code", "iso2" FROM "Country"' },
   { archivo: "cities.json", sql: 'SELECT c."id", c."countryId", c."translations", c."slug", c."stateCode", c."geonameid", co."iso2" FROM "City" c JOIN "Country" co ON co."id" = c."countryId"' },
   { archivo: "sync.json", sql: `SELECT "status", "nextPage", "totalPages", "runStartedAt" FROM "SyncMetadata" WHERE "provider" = 'tangol'` },
-  { archivo: "provider-record.json", sql: `SELECT "externalId", "rawHash", "lastSeenAt" FROM "ProviderRecord" WHERE "provider" = 'tangol'` },
+  { archivo: "provider-record.json", sql: PROVIDER_RECORD_SQL },
   { archivo: "tangol-tours.json", sql: `SELECT "externalId", "syncStatus", "missingRuns", "isActive", "lastSeenAt", "cityId" FROM "Tour" WHERE "providerId" = 'tangol'` }, // REQ-11172: cityId desempata la ciudad de los partidos
   { archivo: "tour-columns.json", sql: TOUR_META_COLUMNS_SQL }, // REQ-11433: ¿ya están las columnas de la 0047?
 ];

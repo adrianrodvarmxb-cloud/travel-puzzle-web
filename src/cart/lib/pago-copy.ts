@@ -1,0 +1,103 @@
+/**
+ * REQ-11701 (dictamen 21-12-2026, punto 2): textos de «Autorizar y pagar mi viaje» y de «Tu viaje autorizado» en los 6
+ * idiomas. El español es el texto literal del dictamen y el que rige (LFPC art. 85); cambiarlo pide otra
+ * `TEXTO_AUTORIZACION_VERSION`. Puro: sin `Intl` ni reloj (INC-001).
+ */
+import type { CartLang } from "./copy";
+import type { EstadoPieza, ViajeVista } from "../gestionar-viaje";
+
+export const mxnTexto = (n: number) => `$${n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")} MXN`;
+
+export type CodigoError = "datos" | "cambio" | "sin_piezas" | "error";
+export interface PagoCopy {
+  titulo: string; opera: (p: string) => string; total: string; autoriza: string; rige: string | null; aparte: string; nombre: string; apellidos: string; correo: string; boton: string; enviando: string;
+  errores: Record<CodigoError, string>;
+  stripe: (folio: string, total: string) => string;
+  tuViaje: string; folio: string; tarjeta: (u4: string) => string; ver: string;
+  viaje: Record<ViajeVista["estado"], string>; pieza: Record<EstadoPieza, string>;
+  quitarServicio: string; quitarTarjeta: string; seguroServicio: string; seguroTarjeta: string; siQuitar: string; no: string; errorQuitar: string; actualizar: string;
+}
+
+const COPY: Record<CartLang, PagoCopy> = {
+  es: {
+    titulo: "Pagas una vez y cobramos cada servicio cuando se confirma", opera: (p) => `opera ${p}`, total: "Total máximo",
+    autoriza: "Al pulsar el botón autorizas a Travel Puzzle a cobrar en tu tarjeta cada servicio de esta lista, por el monto que ves, una sola vez y solo cuando su prestador lo confirme. Te escribimos antes de cada cobro. Si un prestador no confirma, ese servicio no se cobra. Puedes quitar un servicio sin confirmar, o tu tarjeta, cuando quieras desde el enlace de tu reserva o en Mi cuenta. No usaremos tu tarjeta para nada más: la borramos cuando se resuelva el último servicio.",
+    rige: null, aparte: "Los demás servicios de tu viaje no entran en este pago; los vemos contigo aparte.",
+    nombre: "Tu nombre", apellidos: "Tus apellidos", correo: "Tu correo", boton: "Autorizar y pagar mi viaje", enviando: "Abriendo la página segura de pago…",
+    errores: { datos: "Escribe tu nombre, tus apellidos y un correo válido.", cambio: "Tu viaje o un precio cambió. Recarga la página para ver la lista actual antes de autorizar.", sin_piezas: "Ninguno de estos servicios se puede pagar en línea ahora. Escríbenos por WhatsApp.", error: "No pudimos preparar tu pago y no se cobró nada. Intenta de nuevo o escríbenos por WhatsApp." },
+    stripe: (f, t) => `Autorizas a Travel Puzzle a cobrar cada servicio de tu viaje ${f}, hasta ${t} en total, cuando su prestador lo confirme. No la usaremos para nada más.`,
+    tuViaje: "Tu viaje autorizado", folio: "Folio", tarjeta: (u) => `Tarjeta terminada en ${u}`, ver: "Ver y administrar",
+    viaje: { verificando: "Estamos verificando tu tarjeta. Tarda unos segundos.", autorizado: "Tu tarjeta quedó autorizada. Cada servicio se cobra cuando su prestador lo confirme.", tarjeta_quitada: "Quitaste tu tarjeta. Lo que faltaba por confirmar no se cobra.", cerrado: "Este viaje ya no tiene cobros pendientes y tu tarjeta no se usará más." },
+    pieza: { pendiente: "Esperando al prestador", cobrando: "Cobro en proceso", cobrado: "Confirmado y pagado", rechazado: "Tu banco no autorizó el cargo: paga con el enlace de tu correo", no_confirmada: "El prestador no confirmó: sin cargo", no_pagada: "Cancelado por falta de pago: sin cargo", quitada: "Quitado: sin cargo", revisar: "Estamos revisando este cobro" },
+    quitarServicio: "Quitar servicio", quitarTarjeta: "Quitar tarjeta", seguroServicio: "¿Quitar este servicio? No se cobrará.", seguroTarjeta: "¿Quitar tu tarjeta? Los servicios sin confirmar se cancelan y no se cobran.", siQuitar: "Sí, quitar", no: "No, dejar",
+    errorQuitar: "No pudimos hacer el cambio: puede que ya se haya confirmado. Actualiza la página o escríbenos por WhatsApp.", actualizar: "Actualizar",
+  },
+  en: {
+    titulo: "Pay once and we charge each service when it is confirmed", opera: (p) => `operated by ${p}`, total: "Maximum total",
+    autoriza: "By pressing the button you authorize Travel Puzzle to charge your card for each service on this list, for the amount you see, once only and only when its provider confirms it. We email you before each charge. If a provider does not confirm, that service is not charged. You can remove an unconfirmed service, or your card, at any time from your booking link or in My account. We will not use your card for anything else: we delete it once the last service is resolved.",
+    rige: "The Spanish text governs.", aparte: "The other services of your trip are not part of this payment; we will arrange them with you separately.",
+    nombre: "Your first name", apellidos: "Your last name", correo: "Your email", boton: "Authorize and pay for my trip", enviando: "Opening the secure payment page…",
+    errores: { datos: "Enter your first name, last name and a valid email.", cambio: "Your trip or a price has changed. Reload the page to see the current list before authorizing.", sin_piezas: "None of these services can be paid online right now. Message us on WhatsApp.", error: "We could not prepare your payment and nothing was charged. Try again or message us on WhatsApp." },
+    stripe: (f, t) => `You authorize Travel Puzzle to charge each service of your trip ${f}, up to ${t} in total, when its provider confirms it. We will not use your card for anything else.`,
+    tuViaje: "Your authorized trip", folio: "Reference", tarjeta: (u) => `Card ending in ${u}`, ver: "View and manage",
+    viaje: { verificando: "We are verifying your card. It takes a few seconds.", autorizado: "Your card is authorized. Each service is charged when its provider confirms it.", tarjeta_quitada: "You removed your card. Anything still unconfirmed will not be charged.", cerrado: "This trip has no pending charges and your card will not be used again." },
+    pieza: { pendiente: "Waiting for the provider", cobrando: "Charge in progress", cobrado: "Confirmed and paid", rechazado: "Your bank did not approve the charge: pay with the link in your email", no_confirmada: "The provider did not confirm: no charge", no_pagada: "Cancelled, payment not received: no charge", quitada: "Removed: no charge", revisar: "We are reviewing this charge" },
+    quitarServicio: "Remove service", quitarTarjeta: "Remove card", seguroServicio: "Remove this service? It will not be charged.", seguroTarjeta: "Remove your card? Unconfirmed services are cancelled and not charged.", siQuitar: "Yes, remove", no: "No, keep",
+    errorQuitar: "We could not make the change: it may already be confirmed. Refresh the page or message us on WhatsApp.", actualizar: "Refresh",
+  },
+  pt: {
+    titulo: "Você paga uma vez e cobramos cada serviço quando for confirmado", opera: (p) => `operado por ${p}`, total: "Total máximo",
+    autoriza: "Ao pressionar o botão você autoriza a Travel Puzzle a cobrar no seu cartão cada serviço desta lista, pelo valor que você vê, uma única vez e somente quando o prestador confirmar. Escrevemos antes de cada cobrança. Se um prestador não confirmar, esse serviço não é cobrado. Você pode remover um serviço não confirmado, ou o seu cartão, quando quiser pelo link da sua reserva ou em Minha conta. Não usaremos o seu cartão para mais nada: nós o apagamos quando o último serviço for resolvido.",
+    rige: "Vale o texto em espanhol.", aparte: "Os outros serviços da sua viagem não entram neste pagamento; combinamos com você à parte.",
+    nombre: "Seu nome", apellidos: "Seu sobrenome", correo: "Seu e-mail", boton: "Autorizar e pagar minha viagem", enviando: "Abrindo a página segura de pagamento…",
+    errores: { datos: "Digite seu nome, sobrenome e um e-mail válido.", cambio: "Sua viagem ou um preço mudou. Recarregue a página para ver a lista atual antes de autorizar.", sin_piezas: "Nenhum destes serviços pode ser pago on-line agora. Escreva para nós pelo WhatsApp.", error: "Não conseguimos preparar seu pagamento e nada foi cobrado. Tente de novo ou escreva para nós pelo WhatsApp." },
+    stripe: (f, t) => `Você autoriza a Travel Puzzle a cobrar cada serviço da sua viagem ${f}, até ${t} no total, quando o prestador confirmar. Não usaremos o cartão para mais nada.`,
+    tuViaje: "Sua viagem autorizada", folio: "Código", tarjeta: (u) => `Cartão com final ${u}`, ver: "Ver e administrar",
+    viaje: { verificando: "Estamos verificando seu cartão. Leva alguns segundos.", autorizado: "Seu cartão foi autorizado. Cada serviço é cobrado quando o prestador confirmar.", tarjeta_quitada: "Você removeu seu cartão. O que faltava confirmar não será cobrado.", cerrado: "Esta viagem não tem cobranças pendentes e seu cartão não será mais usado." },
+    pieza: { pendiente: "Aguardando o prestador", cobrando: "Cobrança em andamento", cobrado: "Confirmado e pago", rechazado: "Seu banco não autorizou a cobrança: pague pelo link do seu e-mail", no_confirmada: "O prestador não confirmou: sem cobrança", no_pagada: "Cancelado por falta de pagamento: sem cobrança", quitada: "Removido: sem cobrança", revisar: "Estamos revisando esta cobrança" },
+    quitarServicio: "Remover serviço", quitarTarjeta: "Remover cartão", seguroServicio: "Remover este serviço? Ele não será cobrado.", seguroTarjeta: "Remover seu cartão? Os serviços não confirmados são cancelados e não são cobrados.", siQuitar: "Sim, remover", no: "Não, manter",
+    errorQuitar: "Não conseguimos fazer a mudança: talvez já tenha sido confirmado. Atualize a página ou escreva para nós pelo WhatsApp.", actualizar: "Atualizar",
+  },
+  fr: {
+    titulo: "Vous payez une fois et nous débitons chaque service à sa confirmation", opera: (p) => `opéré par ${p}`, total: "Total maximum",
+    autoriza: "En appuyant sur le bouton, vous autorisez Travel Puzzle à débiter votre carte pour chaque service de cette liste, du montant affiché, une seule fois et uniquement lorsque son prestataire le confirme. Nous vous écrivons avant chaque débit. Si un prestataire ne confirme pas, ce service n'est pas débité. Vous pouvez retirer un service non confirmé, ou votre carte, à tout moment depuis le lien de votre réservation ou dans Mon compte. Nous n'utiliserons votre carte pour rien d'autre : nous la supprimons lorsque le dernier service est réglé.",
+    rige: "Le texte espagnol fait foi.", aparte: "Les autres services de votre voyage ne font pas partie de ce paiement ; nous les organisons avec vous séparément.",
+    nombre: "Votre prénom", apellidos: "Votre nom", correo: "Votre e-mail", boton: "Autoriser et payer mon voyage", enviando: "Ouverture de la page de paiement sécurisée…",
+    errores: { datos: "Saisissez votre prénom, votre nom et un e-mail valide.", cambio: "Votre voyage ou un prix a changé. Rechargez la page pour voir la liste actuelle avant d'autoriser.", sin_piezas: "Aucun de ces services ne peut être payé en ligne pour le moment. Écrivez-nous sur WhatsApp.", error: "Nous n'avons pas pu préparer votre paiement et rien n'a été débité. Réessayez ou écrivez-nous sur WhatsApp." },
+    stripe: (f, t) => `Vous autorisez Travel Puzzle à débiter chaque service de votre voyage ${f}, jusqu'à ${t} au total, lorsque son prestataire le confirme. Nous n'utiliserons votre carte pour rien d'autre.`,
+    tuViaje: "Votre voyage autorisé", folio: "Référence", tarjeta: (u) => `Carte se terminant par ${u}`, ver: "Voir et gérer",
+    viaje: { verificando: "Nous vérifions votre carte. Cela prend quelques secondes.", autorizado: "Votre carte est autorisée. Chaque service est débité lorsque son prestataire le confirme.", tarjeta_quitada: "Vous avez retiré votre carte. Ce qui restait à confirmer ne sera pas débité.", cerrado: "Ce voyage n'a plus de paiement en attente et votre carte ne sera plus utilisée." },
+    pieza: { pendiente: "En attente du prestataire", cobrando: "Débit en cours", cobrado: "Confirmé et payé", rechazado: "Votre banque n'a pas autorisé le débit : payez avec le lien reçu par e-mail", no_confirmada: "Le prestataire n'a pas confirmé : aucun débit", no_pagada: "Annulé faute de paiement : aucun débit", quitada: "Retiré : aucun débit", revisar: "Nous vérifions ce débit" },
+    quitarServicio: "Retirer le service", quitarTarjeta: "Retirer la carte", seguroServicio: "Retirer ce service ? Il ne sera pas débité.", seguroTarjeta: "Retirer votre carte ? Les services non confirmés sont annulés et ne sont pas débités.", siQuitar: "Oui, retirer", no: "Non, garder",
+    errorQuitar: "Nous n'avons pas pu faire la modification : le service est peut-être déjà confirmé. Actualisez la page ou écrivez-nous sur WhatsApp.", actualizar: "Actualiser",
+  },
+  it: {
+    titulo: "Paghi una volta e addebitiamo ogni servizio quando viene confermato", opera: (p) => `operato da ${p}`, total: "Totale massimo",
+    autoriza: "Premendo il pulsante autorizzi Travel Puzzle ad addebitare sulla tua carta ogni servizio di questo elenco, per l'importo che vedi, una sola volta e solo quando il fornitore lo conferma. Ti scriviamo prima di ogni addebito. Se un fornitore non conferma, quel servizio non viene addebitato. Puoi rimuovere un servizio non confermato, o la tua carta, quando vuoi dal link della tua prenotazione o in Il mio account. Non useremo la tua carta per nient'altro: la eliminiamo quando l'ultimo servizio è definito.",
+    rige: "Fa fede il testo in spagnolo.", aparte: "Gli altri servizi del tuo viaggio non rientrano in questo pagamento; li organizziamo con te a parte.",
+    nombre: "Il tuo nome", apellidos: "Il tuo cognome", correo: "La tua email", boton: "Autorizza e paga il mio viaggio", enviando: "Apertura della pagina di pagamento sicura…",
+    errores: { datos: "Inserisci nome, cognome e un'email valida.", cambio: "Il tuo viaggio o un prezzo è cambiato. Ricarica la pagina per vedere l'elenco attuale prima di autorizzare.", sin_piezas: "Nessuno di questi servizi si può pagare online al momento. Scrivici su WhatsApp.", error: "Non siamo riusciti a preparare il pagamento e non è stato addebitato nulla. Riprova o scrivici su WhatsApp." },
+    stripe: (f, t) => `Autorizzi Travel Puzzle ad addebitare ogni servizio del tuo viaggio ${f}, fino a ${t} in totale, quando il fornitore lo conferma. Non useremo la carta per nient'altro.`,
+    tuViaje: "Il tuo viaggio autorizzato", folio: "Codice", tarjeta: (u) => `Carta che termina con ${u}`, ver: "Vedi e gestisci",
+    viaje: { verificando: "Stiamo verificando la tua carta. Ci vogliono pochi secondi.", autorizado: "La tua carta è autorizzata. Ogni servizio viene addebitato quando il fornitore lo conferma.", tarjeta_quitada: "Hai rimosso la tua carta. Ciò che era ancora da confermare non verrà addebitato.", cerrado: "Questo viaggio non ha addebiti in sospeso e la tua carta non verrà più usata." },
+    pieza: { pendiente: "In attesa del fornitore", cobrando: "Addebito in corso", cobrado: "Confermato e pagato", rechazado: "La tua banca non ha autorizzato l'addebito: paga con il link nella tua email", no_confirmada: "Il fornitore non ha confermato: nessun addebito", no_pagada: "Annullato per mancato pagamento: nessun addebito", quitada: "Rimosso: nessun addebito", revisar: "Stiamo verificando questo addebito" },
+    quitarServicio: "Rimuovi servizio", quitarTarjeta: "Rimuovi carta", seguroServicio: "Rimuovere questo servizio? Non verrà addebitato.", seguroTarjeta: "Rimuovere la tua carta? I servizi non confermati vengono annullati e non addebitati.", siQuitar: "Sì, rimuovi", no: "No, mantieni",
+    errorQuitar: "Non siamo riusciti a fare la modifica: potrebbe essere già confermato. Aggiorna la pagina o scrivici su WhatsApp.", actualizar: "Aggiorna",
+  },
+  de: {
+    titulo: "Du zahlst einmal und wir buchen jede Leistung bei Bestätigung ab", opera: (p) => `durchgeführt von ${p}`, total: "Höchstbetrag gesamt",
+    autoriza: "Mit dem Klick auf den Button autorisierst du Travel Puzzle, deine Karte für jede Leistung dieser Liste mit dem angezeigten Betrag zu belasten, nur einmal und erst, wenn der Anbieter sie bestätigt. Wir schreiben dir vor jeder Abbuchung. Bestätigt ein Anbieter nicht, wird diese Leistung nicht abgebucht. Du kannst eine unbestätigte Leistung oder deine Karte jederzeit über den Link deiner Buchung oder in Mein Konto entfernen. Wir verwenden deine Karte für nichts anderes: Wir löschen sie, sobald die letzte Leistung geklärt ist.",
+    rige: "Maßgeblich ist der spanische Text.", aparte: "Die anderen Leistungen deiner Reise sind nicht Teil dieser Zahlung; wir klären sie separat mit dir.",
+    nombre: "Dein Vorname", apellidos: "Dein Nachname", correo: "Deine E-Mail", boton: "Autorisieren und meine Reise bezahlen", enviando: "Die sichere Zahlungsseite wird geöffnet…",
+    errores: { datos: "Gib deinen Vor- und Nachnamen und eine gültige E-Mail ein.", cambio: "Deine Reise oder ein Preis hat sich geändert. Lade die Seite neu, um die aktuelle Liste vor der Autorisierung zu sehen.", sin_piezas: "Keine dieser Leistungen kann derzeit online bezahlt werden. Schreib uns auf WhatsApp.", error: "Wir konnten deine Zahlung nicht vorbereiten und es wurde nichts abgebucht. Versuche es erneut oder schreib uns auf WhatsApp." },
+    stripe: (f, t) => `Du autorisierst Travel Puzzle, jede Leistung deiner Reise ${f} bis insgesamt ${t} abzubuchen, wenn der Anbieter sie bestätigt. Wir verwenden die Karte für nichts anderes.`,
+    tuViaje: "Deine autorisierte Reise", folio: "Nummer", tarjeta: (u) => `Karte mit Endziffern ${u}`, ver: "Ansehen und verwalten",
+    viaje: { verificando: "Wir prüfen deine Karte. Das dauert einige Sekunden.", autorizado: "Deine Karte ist autorisiert. Jede Leistung wird abgebucht, wenn der Anbieter sie bestätigt.", tarjeta_quitada: "Du hast deine Karte entfernt. Was noch nicht bestätigt war, wird nicht abgebucht.", cerrado: "Für diese Reise stehen keine Abbuchungen mehr aus und deine Karte wird nicht mehr verwendet." },
+    pieza: { pendiente: "Warten auf den Anbieter", cobrando: "Abbuchung läuft", cobrado: "Bestätigt und bezahlt", rechazado: "Deine Bank hat die Abbuchung nicht genehmigt: Zahle über den Link in deiner E-Mail", no_confirmada: "Der Anbieter hat nicht bestätigt: keine Abbuchung", no_pagada: "Mangels Zahlung storniert: keine Abbuchung", quitada: "Entfernt: keine Abbuchung", revisar: "Wir prüfen diese Abbuchung" },
+    quitarServicio: "Leistung entfernen", quitarTarjeta: "Karte entfernen", seguroServicio: "Diese Leistung entfernen? Sie wird nicht abgebucht.", seguroTarjeta: "Deine Karte entfernen? Unbestätigte Leistungen werden storniert und nicht abgebucht.", siQuitar: "Ja, entfernen", no: "Nein, behalten",
+    errorQuitar: "Die Änderung war nicht möglich: Vielleicht ist die Leistung schon bestätigt. Aktualisiere die Seite oder schreib uns auf WhatsApp.", actualizar: "Aktualisieren",
+  },
+};
+
+// REQ-11701
+export const pagoCopy = (lang: CartLang): PagoCopy => COPY[lang];

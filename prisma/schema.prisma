@@ -18,6 +18,7 @@ model User {
   password  String? // Optional for OAuth users
   name      String?
   role      Role      @default(CLIENT)
+  stripeCustomerId String? @unique // REQ-11701 (PR 3b, migración 0058)
   bookings  Booking[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -488,4 +489,41 @@ model Payment {
   updatedAt        DateTime  @updatedAt
 
   @@index([requestId, status])
+}
+
+/// REQ-11701 (dictamen 21-12-2026): autorización del viaje del carrito, con su evidencia (condición 5).
+model CarritoAutorizacion {
+  folio            String    @id
+  cartId           String
+  email            String
+  userId           String?
+  stripeCustomerId String
+  setupSessionId   String    @unique
+  paymentMethod    String?
+  ultimos4         String?
+  textoVersion     String
+  idioma           String
+  lineas           String
+  totalMxn         Float
+  estado           String    @default("pendiente")
+  autorizadaAt     DateTime?
+  tarjetaQuitadaAt DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([cartId])
+}
+
+/// REQ-11701: cobro de cada pieza autorizada (una vez cada una, un solo intento).
+model CarritoCargo {
+  folio           String
+  itemId          String
+  estado          String    @default("pendiente")
+  montoMxn        Float
+  intentos        Int       @default(0)
+  paymentIntent   String?
+  correoEnviadoAt DateTime?
+  cobradoAt       DateTime?
+  updatedAt       DateTime  @default(now())
+
+  @@id([folio, itemId])
 }

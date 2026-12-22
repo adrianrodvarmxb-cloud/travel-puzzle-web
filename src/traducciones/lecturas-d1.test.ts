@@ -3,7 +3,7 @@
 // npx vitest run src/traducciones/lecturas-d1.test.ts
 import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
-import { SQL_TOURS_FALTANTES, SQL_PAGINA_TOURS, SQL_CONTAR_TOURS, SQL_TOURS_SIN_INGLES } from "./lib/tangol";
+import { SQL_TOURS_FALTANTES, SQL_PAGINA_TOURS, SQL_CONTAR_TOURS, SQL_TOURS_SIN_INGLES, SQL_TOURS_DE_LISTA, SQL_IDS_FALTANTES, SQL_IDS_SIN_INGLES } from "./lib/tangol";
 
 type Db = { exec: (s: string) => void; prepare: (s: string) => { all: (...v: unknown[]) => Record<string, unknown>[] } };
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { DatabaseSync: new (p: string) => Db };
@@ -28,5 +28,21 @@ describe("cron de traducciones: lecturas de D1", () => {
       expect(plan).toMatch(/SEARCH t USING INDEX Tour_providerId_externalId_key/);
       expect(plan).not.toMatch(/Tour_isActive_idx/);
     }
+  });
+
+  it("REQ-11454: cada corrida lee por llave primaria solo los de la lista de la hora y descarta los ya traducidos", () => {
+    const d = db();
+    d.exec(`INSERT INTO "Tour" VALUES ('a','tangol',1,1,'a'),('b','tangol',2,1,'b'),('c','tangol',3,0,'c'),('d','tangol',4,1,'d'),('f','freetour',5,1,'f');
+      INSERT INTO "TourTranslation" SELECT "id" || 'es', "id", 'es', "id", NULL, NULL, 'u', NULL FROM "Tour";
+      INSERT INTO "TourTranslation" VALUES ('b-en','b','en','b',NULL,NULL,'u','h');`);
+    const ids = (sql: string, ...v: unknown[]) => d.prepare(sql).all(...v).map((r) => r.id ?? r.tourId);
+    expect(ids(SQL_IDS_SIN_INGLES, 60)).toEqual(["a", "d"]);
+    expect(ids(SQL_IDS_FALTANTES, 60)).toEqual(["a", "b", "d"]);
+    // La lista guardada es de antes: «b» ya tiene inglés y «c» se apagó.
+    const lista = JSON.stringify(["a", "b", "c", "d"]);
+    expect(ids(SQL_TOURS_DE_LISTA, lista, 1)).toEqual(["a", "d"]);
+    expect(ids(SQL_TOURS_DE_LISTA, lista, 0)).toEqual(["a", "b", "d"]);
+    const plan = d.prepare(`EXPLAIN QUERY PLAN ${SQL_TOURS_DE_LISTA}`).all(lista, 1).map((r) => String(r.detail)).join(" | ");
+    expect(plan).toMatch(/SEARCH t USING INDEX sqlite_autoindex_Tour_1 \(id=\?\)/);
   });
 });

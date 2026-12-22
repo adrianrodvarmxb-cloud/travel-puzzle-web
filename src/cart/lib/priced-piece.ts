@@ -59,23 +59,28 @@ export function isPastDay(day: string, now: Date): boolean {
  */
 // REQ-11163
 export function pricedPieceFrom(
-  f: Pick<FichaModel, "title" | "price" | "code" | "provider" | "externalRef"> & { country?: FichaModel["country"] },
+  f: Pick<FichaModel, "title" | "price" | "code" | "provider" | "externalRef"> & { country?: FichaModel["country"]; city?: FichaModel["city"] },
   plan: Pick<PanelPlan, "chargeCurrency">,
   input: Pick<AddInput, "ref" | "adults" | "children">,
   proveedorId: string,
+  /** REQ-11723: en un viaje de agencia, el precio de su fecha, opción y adicionales (`precioViaje`). */
+  viaje?: { amount: number | null; detalle: string } | null,
 ): PricedPiece | null {
   if (normalRef(referenciaFicha(f)) !== normalRef(input.ref)) return null;
   const p = f.price;
   const pais = (f.country?.code ?? "").trim().toUpperCase(); // REQ-11650
   const country = /^[A-Z]{2}$/.test(pais) ? { country: pais } : {};
+  const lugar = { ...country, ...(f.city?.name?.trim() ? { city: f.city.name.trim() } : {}) }; // REQ-11723
+  const title = `${f.title}${viaje?.detalle ?? ""}`;
   // REQ-11458 (PO, 17 dic 2026, opción 1): con precio fijo, la línea lleva su monto aunque no se cobre en línea; el
   // itinerario lo muestra en pesos finales + moneda del proveedor. Reversible con la bandera.
   const quote = !p || !(p.amount > 0) || (!PRECIO_SIN_COBRO_EN_LINEA && plan.chargeCurrency === null);
-  if (quote) return { provider: proveedorId, title: f.title, quote: true, amount: null, currency: null, ...country };
+  if (quote || viaje?.amount === null) return { provider: proveedorId, title, quote: true, amount: null, currency: null, ...lugar };
+  if (viaje) return { provider: proveedorId, title, quote: false, amount: viaje.amount, currency: p.currency, ...lugar };
   // Sin regla de menores del proveedor, el menor paga como adulto (REQ-11166).
   const people = input.adults + input.children;
   const amount = p.per === "person" ? Math.round(p.amount * people * 100) / 100 : p.amount;
-  return { provider: proveedorId, title: f.title, quote: false, amount, currency: p.currency, ...country };
+  return { provider: proveedorId, title, quote: false, amount, currency: p.currency, ...lugar };
 }
 
 const COOKIE = /^([0-9a-f-]{36})\.([A-Za-z0-9_-]{43})$/;

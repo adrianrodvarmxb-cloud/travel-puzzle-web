@@ -1,6 +1,6 @@
 # Runbook: buscador FTS5 (REQ-048)
 
-- El índice `TourSearch` es una tabla derivada. Se reconstruye desde `Tour` + `TourTranslation` con `REBUILD_SQL` (`src/search/lib/fts-query.ts`). La migración 0011 lo llena al crearse, y el sync diario lo rehace al cerrar la corrida si `SEARCH_V2_ENABLED="true"`.
+- El índice `TourSearch` es una tabla derivada. Se reconstruye desde `Tour` + `TourTranslation` por tramos con `rebuildTourSearch` (`src/search/fts-search.ts`, REQ-11722); si queda vacío, el cron lo rellena en el minuto 40 de cada hora. La migración 0011 lo llena al crearse, y el sync diario lo rehace al cerrar la corrida si `SEARCH_V2_ENABLED="true"`.
 - **Exportar D1:** la exportación no soporta tablas virtuales (documentación de Cloudflare D1, "Import and export data"). Pasos:
   1. `DROP TABLE "TourSearch";`
   2. Exportar.
