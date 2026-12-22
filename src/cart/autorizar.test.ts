@@ -16,6 +16,7 @@ function deps(over: Partial<AutorizarDeps> = {}) {
     urlReserva: async (f) => `https://travelpuzzle.com.mx/arma-tu-viaje?autorizado=${f}&t=firma`,
     nombreProveedor: (p) => (p === "tangol" ? "Tangol" : p),
     aMxn: (a, c) => (c === "USD" ? a * 20 : a),
+    montoVigente: async (l) => ({ amount: l.amount!, currency: l.currency! }),
     politica: async () => "Gratis hasta 24 h antes",
     crearCliente: async () => "cus_T1",
     crearSesion,
@@ -88,6 +89,21 @@ describe("autorizar el viaje (dictamen 21-12-2026)", () => {
     const { d, guardadas } = deps({ politica: async (l) => (l.ref === "a" ? null : "Sin reembolso.") });
     await autorizarViaje(d, "c", await pulsar(d), null);
     expect(guardadas[0].autorizacion.lineas.map((l) => [l.itemId, l.politica])).toEqual([["b|2027-01-10", "Sin reembolso"]]); // sin punto doble en los correos
+  });
+
+  it("REQ-11724: se autoriza el precio de hoy, no el guardado al agregar; sin precio vigente la pieza queda aparte", async () => {
+    const { d, guardadas } = deps({ montoVigente: async (l) => (l.ref === "a" ? { amount: 1200, currency: "MXN" } : null) });
+    const r = (await resumenAutorizacion(d, "c", "es"))!;
+    expect([r.piezas.map((p) => [p.itemId, p.montoMxn]), r.precios, r.hayAparte]).toEqual([[["a|2027-01-10", 1200]], { "a|2027-01-10": { amount: 1200, currency: "MXN" } }, true]);
+    await autorizarViaje(d, "c", await pulsar(d), null);
+    expect(guardadas[0].autorizacion.totalMxn).toBe(1200);
+  });
+
+  it("REQ-11724: si el precio cambia entre verlo y autorizar, 409 y no se crea nada en Stripe", async () => {
+    const visto = await pulsar(deps().d);
+    const { d, crearSesion } = deps({ montoVigente: async () => ({ amount: 1, currency: "MXN" }) });
+    expect(await autorizarViaje(d, "c", visto, null)).toEqual({ status: 409, body: { ok: false, codigo: "cambio" } });
+    expect(crearSesion).not.toHaveBeenCalled();
   });
 
   it("REQ-11701: si nada se puede pagar en línea, 409 sin crear cliente ni sesión", async () => {

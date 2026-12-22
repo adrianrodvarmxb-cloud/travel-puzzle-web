@@ -5,6 +5,9 @@ import { createReservasRepo } from "@/reservas-proveedor/repo";
 import { solicitarReserva } from "@/reservas-proveedor/solicitar";
 import { responderEnlace, type DepsResponder } from "@/reservas-proveedor/responder";
 import { barrerSolicitudes } from "@/reservas-proveedor/barrido";
+import { datosPendientes, enviarDatosOperador } from "@/reservas-proveedor/datos-operador";
+import { piezaAbierta } from "./gestionar-viaje";
+import { firmaViaje } from "./lib/enlace-viaje";
 import { createCargoRepo } from "./cargo-repo";
 import { cobroDeLaPieza, type CobroIO } from "./cobrar-pieza-deps";
 import { estadoDePieza, resolverPieza, solicitarPiezas, viajeYProveedorDePieza } from "./reserva-pieza";
@@ -96,6 +99,22 @@ describe("pieza del carrito: se pide al prestador por el flujo de reservas-prove
     const r = await solicitarReserva(REF, { repo: { ...t.reservas, viajeYProveedor: (x) => viajeYProveedorDePieza(x, { repo: t.cargos, proveedor }) }, ahora: AHORA, secreto: "s", siteUrl: "https://x", nuevoId: () => "rs_9", nonce: () => "n9",
       enviar: async () => "<m2>", avisarPO: async () => {}, candado: siempre });
     expect(r).toBe("duplicada");
+  });
+});
+
+describe("REQ-11732: datos que pide el prestador, desde el viaje autorizado y sin cuenta", () => {
+  it("REQ-11732: con el enlace firmado salen por el hilo de la reserva, sin guardarse; sin la firma, nada", async () => {
+    const t = await montar();
+    const t1 = await firmaViaje("s3creto", FOLIO);
+    const d = { repo: t.reservas, piezaAbierta: (r: string, x: unknown) => piezaAbierta(r, x, { repo: t.cargos, secreto: "s3creto" }), ahora: AHORA,
+      enviar: async (c: Correo) => { t.alProveedor.push(c); return "<m2@tp>"; }, avisarPO: async (a: string, x: string) => { t.avisos.push(`${a}\n${x}`); } };
+    expect((await datosPendientes(REF, { t: t1 }, d))?.faltantes).toEqual(["pasaporte"]);
+    for (const quien of [{ t: "x" }, "ana@example.com"]) expect(await datosPendientes(REF, quien, d)).toBeNull();
+    expect(await enviarDatosOperador(REF, { t: t1 }, { consiento: "si", pasaporte: "Ana Pérez G1234567" }, d)).toEqual({ r: "ok" });
+    expect(t.alProveedor.at(-1)).toMatchObject({ inReplyTo: "<m1@resend.dev>" });
+    expect(t.alProveedor.at(-1)!.text).toContain("Pasaportes: Ana Pérez G1234567");
+    expect(JSON.stringify(t.solicitudes()) + t.avisos.join()).not.toContain("G1234567");
+    expect(await datosPendientes(REF, { t: t1 }, d)).toBeNull(); // una sola vez
   });
 });
 

@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import type { AddToTripView } from '@/ficha/lib/panel-view';
 // REQ-11396: textos y aviso sin zod; la validación de la ruta (add-request → zod) se pide al enviar, no al abrir la ficha.
-import { addFormCopy, addResultMessage, type AddLocator } from '@/cart/lib/add-form';
+import { addFormCopy, addFormFromFicha, addResultMessage, type AddLocator } from '@/cart/lib/add-form';
+import { leerEleccion } from '@/trips/eleccion';
 import { guardianText } from '@/trips/lib/guardian';
 import { addonChoices, pickedAddons, type AddonTexts } from '@/trips/lib/addon-pick';
 import { addonCopy, tripCopy } from '@/trips/lib/copy';
@@ -32,6 +33,18 @@ export function AddToTripForm({ view, locator, viaje }: { view: AddToTripView | 
     const picked = pickedAddons(choices, addonIds);
     const money = (n: number) => (viaje ? priceDisplay(n, viaje.currency, viaje.rates ?? null, viaje.lang)?.main ?? '' : '');
 
+    /** REQ-11728: abre con el boleto, la fecha, las personas y los adicionales ya elegidos en la ficha. */
+    function abrir() {
+        const e = leerEleccion();
+        if (e) {
+            const f = addFormFromFicha(e, viaje?.options.map((o) => o.id) ?? []);
+            setForm({ date: f.date, adults: f.adults, children: f.children, guardian: false });
+            if (f.optionId) setOptionId(f.optionId);
+            setAddonIds(f.addonIds);
+        }
+        setOpen(true);
+    }
+
     async function submit() {
         let addRequestBody: typeof import('@/cart/lib/add-request').addRequestBody;
         try {
@@ -59,7 +72,7 @@ export function AddToTripForm({ view, locator, viaje }: { view: AddToTripView | 
     return (
         <div data-agregar={view.quote ? 'por-cotizar' : 'con-precio'} data-carrito="servidor">
             {!open ? (
-                <button type="button" data-ref={view.ref} onClick={() => setOpen(true)} className="inline-flex w-full items-center justify-center rounded-xl border border-[#008DFF] px-5 py-3 font-semibold text-white hover:bg-[#008DFF]/20">
+                <button type="button" data-ref={view.ref} onClick={abrir} className="inline-flex w-full items-center justify-center rounded-xl border border-[#008DFF] px-5 py-3 font-semibold text-white hover:bg-[#008DFF]/20">
                     {view.label}
                 </button>
             ) : (

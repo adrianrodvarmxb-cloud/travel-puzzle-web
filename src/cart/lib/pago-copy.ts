@@ -15,7 +15,7 @@ export interface PagoCopy {
   stripe: (folio: string, total: string) => string;
   tuViaje: string; folio: string; tarjeta: (u4: string) => string; ver: string;
   viaje: Record<ViajeVista["estado"], string>; pieza: Record<EstadoPieza, string>;
-  quitarServicio: string; quitarTarjeta: string; seguroServicio: string; seguroTarjeta: string; siQuitar: string; no: string; errorQuitar: string; actualizar: string;
+  datos: string; quitarServicio: string; quitarTarjeta: string; seguroServicio: string; seguroTarjeta: string; siQuitar: string; no: string; errorQuitar: string; actualizar: string;
 }
 
 const COPY: Record<CartLang, PagoCopy> = {
@@ -29,6 +29,7 @@ const COPY: Record<CartLang, PagoCopy> = {
     tuViaje: "Tu viaje autorizado", folio: "Folio", tarjeta: (u) => `Tarjeta terminada en ${u}`, ver: "Ver y administrar",
     viaje: { verificando: "Estamos verificando tu tarjeta. Tarda unos segundos.", autorizado: "Tu tarjeta quedó autorizada. Cada servicio se cobra cuando su prestador lo confirme.", tarjeta_quitada: "Quitaste tu tarjeta. Lo que faltaba por confirmar no se cobra.", cerrado: "Este viaje ya no tiene cobros pendientes y tu tarjeta no se usará más." },
     pieza: { pendiente: "Esperando al prestador", cobrando: "Cobro en proceso", cobrado: "Confirmado y pagado", rechazado: "Tu banco no autorizó el cargo: paga con el enlace de tu correo", no_confirmada: "El prestador no confirmó: sin cargo", no_pagada: "Cancelado por falta de pago: sin cargo", quitada: "Quitado: sin cargo", revisar: "Estamos revisando este cobro" },
+    datos: "Mandar los datos que pide el prestador",
     quitarServicio: "Quitar servicio", quitarTarjeta: "Quitar tarjeta", seguroServicio: "¿Quitar este servicio? No se cobrará.", seguroTarjeta: "¿Quitar tu tarjeta? Los servicios sin confirmar se cancelan y no se cobran.", siQuitar: "Sí, quitar", no: "No, dejar",
     errorQuitar: "No pudimos hacer el cambio: puede que ya se haya confirmado. Actualiza la página o escríbenos por WhatsApp.", actualizar: "Actualizar",
   },
@@ -42,6 +43,7 @@ const COPY: Record<CartLang, PagoCopy> = {
     tuViaje: "Your authorized trip", folio: "Reference", tarjeta: (u) => `Card ending in ${u}`, ver: "View and manage",
     viaje: { verificando: "We are verifying your card. It takes a few seconds.", autorizado: "Your card is authorized. Each service is charged when its provider confirms it.", tarjeta_quitada: "You removed your card. Anything still unconfirmed will not be charged.", cerrado: "This trip has no pending charges and your card will not be used again." },
     pieza: { pendiente: "Waiting for the provider", cobrando: "Charge in progress", cobrado: "Confirmed and paid", rechazado: "Your bank did not approve the charge: pay with the link in your email", no_confirmada: "The provider did not confirm: no charge", no_pagada: "Cancelled, payment not received: no charge", quitada: "Removed: no charge", revisar: "We are reviewing this charge" },
+    datos: "Send the details the provider needs",
     quitarServicio: "Remove service", quitarTarjeta: "Remove card", seguroServicio: "Remove this service? It will not be charged.", seguroTarjeta: "Remove your card? Unconfirmed services are cancelled and not charged.", siQuitar: "Yes, remove", no: "No, keep",
     errorQuitar: "We could not make the change: it may already be confirmed. Refresh the page or message us on WhatsApp.", actualizar: "Refresh",
   },
@@ -55,6 +57,7 @@ const COPY: Record<CartLang, PagoCopy> = {
     tuViaje: "Sua viagem autorizada", folio: "Código", tarjeta: (u) => `Cartão com final ${u}`, ver: "Ver e administrar",
     viaje: { verificando: "Estamos verificando seu cartão. Leva alguns segundos.", autorizado: "Seu cartão foi autorizado. Cada serviço é cobrado quando o prestador confirmar.", tarjeta_quitada: "Você removeu seu cartão. O que faltava confirmar não será cobrado.", cerrado: "Esta viagem não tem cobranças pendentes e seu cartão não será mais usado." },
     pieza: { pendiente: "Aguardando o prestador", cobrando: "Cobrança em andamento", cobrado: "Confirmado e pago", rechazado: "Seu banco não autorizou a cobrança: pague pelo link do seu e-mail", no_confirmada: "O prestador não confirmou: sem cobrança", no_pagada: "Cancelado por falta de pagamento: sem cobrança", quitada: "Removido: sem cobrança", revisar: "Estamos revisando esta cobrança" },
+    datos: "Enviar os dados que o prestador pede",
     quitarServicio: "Remover serviço", quitarTarjeta: "Remover cartão", seguroServicio: "Remover este serviço? Ele não será cobrado.", seguroTarjeta: "Remover seu cartão? Os serviços não confirmados são cancelados e não são cobrados.", siQuitar: "Sim, remover", no: "Não, manter",
     errorQuitar: "Não conseguimos fazer a mudança: talvez já tenha sido confirmado. Atualize a página ou escreva para nós pelo WhatsApp.", actualizar: "Atualizar",
   },
@@ -68,6 +71,7 @@ const COPY: Record<CartLang, PagoCopy> = {
     tuViaje: "Votre voyage autorisé", folio: "Référence", tarjeta: (u) => `Carte se terminant par ${u}`, ver: "Voir et gérer",
     viaje: { verificando: "Nous vérifions votre carte. Cela prend quelques secondes.", autorizado: "Votre carte est autorisée. Chaque service est débité lorsque son prestataire le confirme.", tarjeta_quitada: "Vous avez retiré votre carte. Ce qui restait à confirmer ne sera pas débité.", cerrado: "Ce voyage n'a plus de paiement en attente et votre carte ne sera plus utilisée." },
     pieza: { pendiente: "En attente du prestataire", cobrando: "Débit en cours", cobrado: "Confirmé et payé", rechazado: "Votre banque n'a pas autorisé le débit : payez avec le lien reçu par e-mail", no_confirmada: "Le prestataire n'a pas confirmé : aucun débit", no_pagada: "Annulé faute de paiement : aucun débit", quitada: "Retiré : aucun débit", revisar: "Nous vérifions ce débit" },
+    datos: "Envoyer les informations demandées par le prestataire",
     quitarServicio: "Retirer le service", quitarTarjeta: "Retirer la carte", seguroServicio: "Retirer ce service ? Il ne sera pas débité.", seguroTarjeta: "Retirer votre carte ? Les services non confirmés sont annulés et ne sont pas débités.", siQuitar: "Oui, retirer", no: "Non, garder",
     errorQuitar: "Nous n'avons pas pu faire la modification : le service est peut-être déjà confirmé. Actualisez la page ou écrivez-nous sur WhatsApp.", actualizar: "Actualiser",
   },
@@ -81,6 +85,7 @@ const COPY: Record<CartLang, PagoCopy> = {
     tuViaje: "Il tuo viaggio autorizzato", folio: "Codice", tarjeta: (u) => `Carta che termina con ${u}`, ver: "Vedi e gestisci",
     viaje: { verificando: "Stiamo verificando la tua carta. Ci vogliono pochi secondi.", autorizado: "La tua carta è autorizzata. Ogni servizio viene addebitato quando il fornitore lo conferma.", tarjeta_quitada: "Hai rimosso la tua carta. Ciò che era ancora da confermare non verrà addebitato.", cerrado: "Questo viaggio non ha addebiti in sospeso e la tua carta non verrà più usata." },
     pieza: { pendiente: "In attesa del fornitore", cobrando: "Addebito in corso", cobrado: "Confermato e pagato", rechazado: "La tua banca non ha autorizzato l'addebito: paga con il link nella tua email", no_confirmada: "Il fornitore non ha confermato: nessun addebito", no_pagada: "Annullato per mancato pagamento: nessun addebito", quitada: "Rimosso: nessun addebito", revisar: "Stiamo verificando questo addebito" },
+    datos: "Invia i dati richiesti dal fornitore",
     quitarServicio: "Rimuovi servizio", quitarTarjeta: "Rimuovi carta", seguroServicio: "Rimuovere questo servizio? Non verrà addebitato.", seguroTarjeta: "Rimuovere la tua carta? I servizi non confermati vengono annullati e non addebitati.", siQuitar: "Sì, rimuovi", no: "No, mantieni",
     errorQuitar: "Non siamo riusciti a fare la modifica: potrebbe essere già confermato. Aggiorna la pagina o scrivici su WhatsApp.", actualizar: "Aggiorna",
   },
@@ -94,6 +99,7 @@ const COPY: Record<CartLang, PagoCopy> = {
     tuViaje: "Deine autorisierte Reise", folio: "Nummer", tarjeta: (u) => `Karte mit Endziffern ${u}`, ver: "Ansehen und verwalten",
     viaje: { verificando: "Wir prüfen deine Karte. Das dauert einige Sekunden.", autorizado: "Deine Karte ist autorisiert. Jede Leistung wird abgebucht, wenn der Anbieter sie bestätigt.", tarjeta_quitada: "Du hast deine Karte entfernt. Was noch nicht bestätigt war, wird nicht abgebucht.", cerrado: "Für diese Reise stehen keine Abbuchungen mehr aus und deine Karte wird nicht mehr verwendet." },
     pieza: { pendiente: "Warten auf den Anbieter", cobrando: "Abbuchung läuft", cobrado: "Bestätigt und bezahlt", rechazado: "Deine Bank hat die Abbuchung nicht genehmigt: Zahle über den Link in deiner E-Mail", no_confirmada: "Der Anbieter hat nicht bestätigt: keine Abbuchung", no_pagada: "Mangels Zahlung storniert: keine Abbuchung", quitada: "Entfernt: keine Abbuchung", revisar: "Wir prüfen diese Abbuchung" },
+    datos: "Vom Anbieter benötigte Angaben senden",
     quitarServicio: "Leistung entfernen", quitarTarjeta: "Karte entfernen", seguroServicio: "Diese Leistung entfernen? Sie wird nicht abgebucht.", seguroTarjeta: "Deine Karte entfernen? Unbestätigte Leistungen werden storniert und nicht abgebucht.", siQuitar: "Ja, entfernen", no: "Nein, behalten",
     errorQuitar: "Die Änderung war nicht möglich: Vielleicht ist die Leistung schon bestätigt. Aktualisiere die Seite oder schreib uns auf WhatsApp.", actualizar: "Aktualisieren",
   },

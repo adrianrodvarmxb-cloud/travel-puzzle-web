@@ -13,7 +13,8 @@ export async function autorizarDeps(host: string | null): Promise<AutorizarDeps>
     const env = process.env as Record<string, string | undefined>;
     const { cartFlags } = await import('@/cart/lib/flags');
     const { carritoDeps } = await import('@/cart/carrito-deps');
-    const { parseCartCookie } = await import('@/cart/lib/priced-piece');
+    const { piezaVigente } = await import('@/cart/carrito');
+    const { isPastDay, parseCartCookie } = await import('@/cart/lib/priced-piece');
     const { tourPermite, permite } = await import('@/proveedores/lib/publicacion');
     const { loadFx } = await import('@/trips/public-load');
     const { finalMXN } = await import('@/trips/lib/money');
@@ -63,6 +64,12 @@ export async function autorizarDeps(host: string | null): Promise<AutorizarDeps>
         aMxn: (amount, currency) => {
             const c = currency.toUpperCase();
             return c === 'MXN' || c === 'USD' || c === 'EUR' ? (finalMXN(amount, c, fx) ?? NaN) : NaN; // sin tipo de cambio no se autoriza
+        },
+        montoVigente: async (l) => {
+            if (!l.addonIds || isPastDay(l.date, new Date())) return null; // REQ-11724: sin `addonIds` se guardó con el precio «desde»; se quita y se vuelve a agregar
+            const s = await slugDe(l.ref).catch(() => null);
+            const p = s ? await piezaVigente(cd, { ...s, lang: 'es', input: l }, new Date()).catch(() => null) : null;
+            return p && typeof p === 'object' && p.provider === l.provider && !p.quote && p.amount !== null && p.currency ? { amount: p.amount, currency: p.currency } : null;
         },
         politica: async (l: ServerCartLine, idioma) => {
             const s = await slugDe(l.ref).catch(() => null);
