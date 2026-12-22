@@ -11,7 +11,7 @@ import type { InboundMessage } from "../schemas/message";
 import type { LeadGuardado } from "./recordatorio";
 
 // REQ-11697: interruptor en código (tope de 128 variables). Se enciende con REQ-11693, con el OK del PO. Regreso: false.
-export const CORREO_CLIENTE_ON = false;
+export const CORREO_CLIENTE_ON = true;
 /** Plan firmado: hasta 5 respuestas de Mila por cliente al día; pasado eso, aviso a Adri y Claudia. */
 export const TOPE_DIARIO = 5;
 const MAX_TEXTO = 4000;

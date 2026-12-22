@@ -50,6 +50,7 @@ describe("gate C: con TANGOL_ENABLED apagada no sale nada de Tangol", () => {
       "src/search/lib/fts-query.ts", "src/search/lib/fts-stem.ts", // construyen el índice FTS (debe tener todo; el filtro va al servir)
       "src/departures/repository.ts",                        // trabajo interno de salidas (no es una vista pública)
       "src/traducciones/lib/tangol.ts",                      // REQ-11033 / REQ-11427: cron de traducciones; escribe filas de idioma de tours de Tangol (trabajo interno, no es vista pública)
+      "src/traducciones/lib/practica.ts",                    // REQ-11704: el mismo cron; escribe las piezas prácticas traducidas de tours de Tangol (trabajo interno, no es vista pública)
       "src/seo/lib/descripcion-propia.ts",                   // REQ-11519: cron de descriptions propias; escribe filas por tour (trabajo interno). La ficha las lee solo por el id de un tour que ya pasó el filtro.
       "src/proveedores/lib/cruce-ids.ts",                    // REQ-11185: auditoría interna de ids de proveedor (ve todo a propósito; no es vista pública)
       "src/notifications/lib/", "src/booking/",              // correos y fichas de una reserva ya hecha
