@@ -8,7 +8,7 @@ export const WHATSAPP_NUMBER = "5215536490320"; // +52 1 55 3649 0320
 export const WHATSAPP_DISPLAY = "+52 1 55 3649 0320";
 
 type Copy = {
-  destinations: string; attractions: string; activities: string; tours: string; categories: string; guides: string;
+  destinations: string; attractions: string; activities: string; tours: string; categories: string; guides: string; /** REQ-11826 */ transport: string;
   didYouMean: string; showingFor: string; youSearched: string;
   noResultsFor: string; tryWithout: string; seeAll: string; showingInstead: string;
   popular: string; activityTypes: string; whatsappTitle: string; whatsappCta: string; whatsappText: string;
@@ -17,7 +17,7 @@ type Copy = {
 };
 
 const es: Copy = {
-  destinations: "Destinos", attractions: "Atracciones", activities: "Actividades", tours: "Tours y viajes", categories: "Tipos de actividad", guides: "Guías de viaje",
+  destinations: "Destinos", attractions: "Atracciones", activities: "Actividades", tours: "Tours y viajes", categories: "Tipos de actividad", guides: "Guías de viaje", transport: "Transporte turístico",
   didYouMean: "¿Quisiste decir…?", showingFor: "Mostrando resultados de «{q}»", youSearched: "Buscaste «{q}»",
   noResultsFor: "No encontramos resultados para «{q}»", tryWithout: "Prueba con menos palabras", seeAll: "Ver resultados", showingInstead: "No había resultados para «{q}». Te mostramos «{alt}».",
   popular: "Destinos populares", activityTypes: "Tipos de actividad", whatsappTitle: "¿No lo encuentras?", whatsappCta: "Escríbenos por WhatsApp",
@@ -26,7 +26,7 @@ const es: Copy = {
   viewAll: "Ver todos los resultados de «{q}»", suggestionCount: "Sugerencias: {n}", clear: "Borrar búsqueda",
 };
 const en: Copy = {
-  destinations: "Destinations", attractions: "Attractions", activities: "Activities", tours: "Tours and trips", categories: "Activity types", guides: "Travel guides",
+  destinations: "Destinations", attractions: "Attractions", activities: "Activities", tours: "Tours and trips", categories: "Activity types", guides: "Travel guides", transport: "Sightseeing transport",
   didYouMean: "Did you mean…?", showingFor: "Showing results for “{q}”", youSearched: "You searched “{q}”",
   noResultsFor: "No results for “{q}”", tryWithout: "Try fewer words", seeAll: "See results", showingInstead: "There were no results for “{q}”. Showing “{alt}”.",
   popular: "Popular destinations", activityTypes: "Activity types", whatsappTitle: "Can’t find it?", whatsappCta: "Message us on WhatsApp",
@@ -35,7 +35,7 @@ const en: Copy = {
   viewAll: "See all results for “{q}”", suggestionCount: "Suggestions: {n}", clear: "Clear search",
 };
 const pt: Copy = {
-  destinations: "Destinos", attractions: "Atrações", activities: "Atividades", tours: "Passeios e viagens", categories: "Tipos de atividade", guides: "Guias de viagem",
+  destinations: "Destinos", attractions: "Atrações", activities: "Atividades", tours: "Passeios e viagens", categories: "Tipos de atividade", guides: "Guias de viagem", transport: "Transporte turístico",
   didYouMean: "Você quis dizer…?", showingFor: "Mostrando resultados para “{q}”", youSearched: "Você buscou “{q}”",
   noResultsFor: "Não encontramos resultados para “{q}”", tryWithout: "Tente com menos palavras", seeAll: "Ver resultados", showingInstead: "Não havia resultados para “{q}”. Mostramos “{alt}”.",
   popular: "Destinos populares", activityTypes: "Tipos de atividade", whatsappTitle: "Não encontrou?", whatsappCta: "Escreva para nós no WhatsApp",
@@ -44,7 +44,7 @@ const pt: Copy = {
   viewAll: "Ver todos os resultados para “{q}”", suggestionCount: "Sugestões: {n}", clear: "Limpar busca",
 };
 const fr: Copy = {
-  destinations: "Destinations", attractions: "Attractions", activities: "Activités", tours: "Visites et voyages", categories: "Types d’activité", guides: "Guides de voyage",
+  destinations: "Destinations", attractions: "Attractions", activities: "Activités", tours: "Visites et voyages", categories: "Types d’activité", guides: "Guides de voyage", transport: "Transport touristique",
   didYouMean: "Vouliez-vous dire… ?", showingFor: "Résultats pour « {q} »", youSearched: "Vous avez cherché « {q} »",
   noResultsFor: "Aucun résultat pour « {q} »", tryWithout: "Essayez avec moins de mots", seeAll: "Voir les résultats", showingInstead: "Aucun résultat pour « {q} ». Voici « {alt} ».",
   popular: "Destinations populaires", activityTypes: "Types d’activité", whatsappTitle: "Vous ne trouvez pas ?", whatsappCta: "Écrivez-nous sur WhatsApp",
@@ -53,7 +53,7 @@ const fr: Copy = {
   viewAll: "Voir tous les résultats pour « {q} »", suggestionCount: "Suggestions : {n}", clear: "Effacer la recherche",
 };
 const de: Copy = {
-  destinations: "Reiseziele", attractions: "Sehenswürdigkeiten", activities: "Aktivitäten", tours: "Touren und Reisen", categories: "Aktivitätsarten", guides: "Reiseführer",
+  destinations: "Reiseziele", attractions: "Sehenswürdigkeiten", activities: "Aktivitäten", tours: "Touren und Reisen", categories: "Aktivitätsarten", guides: "Reiseführer", transport: "Touristische Verkehrsmittel",
   didYouMean: "Meinten Sie…?", showingFor: "Ergebnisse für „{q}“", youSearched: "Sie suchten „{q}“",
   noResultsFor: "Keine Ergebnisse für „{q}“", tryWithout: "Versuchen Sie es mit weniger Wörtern", seeAll: "Ergebnisse ansehen", showingInstead: "Keine Ergebnisse für „{q}“. Wir zeigen „{alt}“.",
   popular: "Beliebte Reiseziele", activityTypes: "Aktivitätsarten", whatsappTitle: "Nicht gefunden?", whatsappCta: "Schreiben Sie uns auf WhatsApp",
@@ -62,7 +62,7 @@ const de: Copy = {
   viewAll: "Alle Ergebnisse für „{q}“ ansehen", suggestionCount: "Vorschläge: {n}", clear: "Suche löschen",
 };
 const it: Copy = {
-  destinations: "Destinazioni", attractions: "Attrazioni", activities: "Attività", tours: "Tour e viaggi", categories: "Tipi di attività", guides: "Guide di viaggio",
+  destinations: "Destinazioni", attractions: "Attrazioni", activities: "Attività", tours: "Tour e viaggi", categories: "Tipi di attività", guides: "Guide di viaggio", transport: "Trasporto turistico",
   didYouMean: "Forse cercavi…?", showingFor: "Risultati per “{q}”", youSearched: "Hai cercato “{q}”",
   noResultsFor: "Nessun risultato per “{q}”", tryWithout: "Prova con meno parole", seeAll: "Vedi risultati", showingInstead: "Nessun risultato per “{q}”. Ti mostriamo “{alt}”.",
   popular: "Destinazioni popolari", activityTypes: "Tipi di attività", whatsappTitle: "Non lo trovi?", whatsappCta: "Scrivici su WhatsApp",

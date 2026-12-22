@@ -7,12 +7,15 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react';
 import { DEBOUNCE_MS, cleanQuery, highlight, nextActive, visibles } from '@/search/lib/suggest';
 import { fill, searchHref, suggestCopy } from '@/search/lib/suggest-copy';
+import { BUS_HREF, soloBus } from '@/search/lib/bus-turistico';
 import type { SuggestGroup, SuggestItem, SuggestResponse } from '@/search/suggest';
 
 export interface SuggestState {
   items: SuggestItem[];
   open: boolean;
   active: number;
+  /** Lo que se buscó, ya sin errores de dedo: es lo que se resalta (UX-96). */
+  text: string;
   /** Lo que muestra el campo: la opción activa con las flechas, para poder seguir escribiendo desde ahí (UX-90). */
   value: string;
   /** Teclado de búsqueda, sin autocorrección, y combobox si hay sugerencias. */
@@ -28,6 +31,7 @@ export function useSearchSuggest(q: string, language: string, enabled: boolean, 
   const [items, setItems] = useState<SuggestItem[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [text, setText] = useState('');
   const typed = useRef(false);
   const listId = 'tours-search-suggestions';
 
@@ -41,8 +45,9 @@ export function useSearchSuggest(q: string, language: string, enabled: boolean, 
         .then((r) => (r.ok ? (r.json() as Promise<SuggestResponse>) : null))
         .then((body) => {
           // El orden lo decide suggestFor (REQ-11218). REQ-11820: solo lo que se ve, para que las flechas no caigan en algo oculto.
-          const list = visibles(body?.items ?? [], !matchMedia('(min-width: 768px)').matches, { group: 'all', label: fill(suggestCopy(language).viewAll, { q: clean }), href: searchHref(clean) });
-          setItems(list); setActive(-1); setOpen(list.length > 0);
+          const buscado = (body?.corrected && body.correctedLabel) || clean;
+          const list = visibles(body?.items ?? [], !matchMedia('(min-width: 768px)').matches, { group: 'all', label: fill(suggestCopy(language).viewAll, { q: buscado }), href: soloBus(clean) ? BUS_HREF : searchHref(clean) /* REQ-11826 */ });
+          setItems(list); setText(buscado); setActive(-1); setOpen(list.length > 0);
         })
         .catch(() => { /* sin sugerencias: el buscador sigue igual */ });
     }, DEBOUNCE_MS);
@@ -60,7 +65,7 @@ export function useSearchSuggest(q: string, language: string, enabled: boolean, 
   };
   const current = items[active];
   return {
-    items, open: enabled && open, active, close, listId,
+    items, open: enabled && open, active, text, close, listId,
     value: current && current.group !== 'all' ? current.label : q,
     onInput: () => { typed.current = true; setActive(-1); },
     inputProps: {
@@ -90,7 +95,7 @@ export function ClearSearch({ q, language, onClear }: { q: string; language: str
 export const SuggestBackdrop = ({ open }: { open: boolean }) => (open ? <div aria-hidden="true" className="fixed inset-0 z-20 bg-[#050A1C]/60" /> : null);
 
 /** Lista desplegable agrupada, al ancho del formulario. Resalta lo escrito. */
-export function SearchSuggestList({ state, q, language, onPick }: { state: SuggestState; q: string; language: string; onPick: (item: SuggestItem) => void }) {
+export function SearchSuggestList({ state, language, onPick }: { state: SuggestState; language: string; onPick: (item: SuggestItem) => void }) {
   const c = suggestCopy(language);
   const ref = useRef<HTMLDivElement>(null);
   // REQ-11820 (UX-87): si la lista no cabe (inicio, teclado del celular), sube el buscador bajo el menú.
@@ -99,7 +104,7 @@ export function SearchSuggestList({ state, q, language, onPick }: { state: Sugge
     if (!box || !campo || box.bottom <= (window.visualViewport?.height ?? window.innerHeight)) return;
     window.scrollBy({ top: campo.top - 96, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [state.open]);
-  const heading: Record<Exclude<SuggestGroup, 'all'>, string> = { didYouMean: c.didYouMean, destination: c.destinations, attraction: c.attractions, activity: c.activities, tour: c.tours, category: c.categories, guide: c.guides };
+  const heading: Record<Exclude<SuggestGroup, 'all'>, string> = { didYouMean: c.didYouMean, destination: c.destinations, attraction: c.attractions, activity: c.activities, tour: c.tours, category: c.categories, transport: c.transport, guide: c.guides };
   const pick = (e: MouseEvent, item: SuggestItem) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return; // abrir en otra pestaña
     e.preventDefault(); onPick(item); state.close();
@@ -119,7 +124,7 @@ export function SearchSuggestList({ state, q, language, onPick }: { state: Sugge
                 <a key={item.href} id={`${state.listId}-${i}`} role="option" aria-selected={state.active === i} tabIndex={-1} href={item.href} onClick={(e) => pick(e, item)}
                   className={`flex items-baseline justify-between gap-3 px-4 py-3 text-sm md:py-2 ${state.active === i ? 'bg-[#304A9F]' : 'hover:bg-white/10'} ${g === 'all' ? 'font-semibold text-white' : 'text-[#C9D6F5]'}`}>
                   <span className="line-clamp-2 min-w-0 md:line-clamp-1">
-                    {g === 'all' || g === 'didYouMean' ? item.label : highlight(item.label, q).map((s, k) => (s.strong ? <strong key={k} className="font-semibold text-white">{s.text}</strong> : <span key={k}>{s.text}</span>))}
+                    {g === 'all' || g === 'didYouMean' ? item.label : highlight(item.label, state.text).map((s, k) => (s.strong ? <strong key={k} className="font-semibold text-white">{s.text}</strong> : <span key={k}>{s.text}</span>))}
                   </span>
                   {item.hint && <span className={`max-w-[45%] shrink-0 truncate text-xs ${state.active === i ? 'text-white' : 'text-[#A9B6D6]'}`}>{item.hint}</span>}
                 </a>

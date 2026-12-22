@@ -10,11 +10,12 @@ import type { CatalogEntry } from "@/catalog/lib/query";
 import { groupLabel } from "@/tours/lib/extra-filters";
 import { suggestTrips, type TripSuggestEntry } from "./lib/suggest";
 import { isSearchV2 } from "./lib/fts-query";
-import { MAX_ITEMS_DESKTOP, cleanQuery, planRecovery, planSuggestions, repartir, type DestinationHit } from "./lib/suggest";
+import { MAX_ITEMS_DESKTOP, MAX_TOURS, cleanQuery, planRecovery, planSuggestions, repartir, type DestinationHit } from "./lib/suggest";
 import { categoryHref, searchHref, suggestCopy, tourCount, tourHref, whatsappHref } from "./lib/suggest-copy";
-import { fuzzySearch, isSearchFuzzy } from "./fuzzy";
+import { isSearchFuzzy, resolverBusqueda } from "./fuzzy";
 import type { FuzzyResult } from "./lib/fuzzy";
 import { fold } from "./lib/normalize";
+import { pideBus } from "./lib/bus-turistico";
 
 /** Interruptor SEARCH_SUGGEST_ENABLED (apagado por defecto). */
 export const isSearchSuggest = (v: string | undefined) => v === "true";
@@ -28,6 +29,8 @@ export interface SuggestDeps {
   loadPages?(language: string, q: string): Promise<SuggestPages>;
   /** REQ-11820: guías de país, de ciudad y artículos que coinciden (opcional). */
   loadGuides?(language: string, q: string): Promise<{ label: string; href: string }[]>;
+  /** REQ-11825: palabras de viajes, atracciones y guías, para no tomarlas por erratas (opcional). */
+  loadWords?(language: string): Promise<ReadonlySet<string>>;
   /** traducciones crudas (JSON de City/Country/TourTranslation), por id */
   cityTranslations(ids: number[]): Promise<{ id: number; translations: unknown }[]>;
   countryTranslations(ids: number[]): Promise<{ id: number; translations: unknown }[]>;
@@ -38,7 +41,7 @@ export interface SuggestDeps {
 }
 
 export interface SuggestPages { hrefs: Map<string, { href: string; count: number; /** país de la ciudad: hay varias Cartagenas y Córdobas (UX-84) */ donde?: string | null; /** REQ-11820: nombre de la ciudad, para decir de dónde es cada tour */ nombre?: string }>; attractions: { label: string; href: string; count: number; actividad?: boolean }[] }
-export type SuggestGroup = "didYouMean" | "destination" | "attraction" | "activity" | "tour" | "category" | "guide" | /** «Ver todos los resultados» (REQ-11820) */ "all";
+export type SuggestGroup = "didYouMean" | "destination" | "attraction" | "activity" | "tour" | "category" | "transport" | "guide" | /** «Ver todos los resultados» (REQ-11820) */ "all";
 export interface SuggestItem { group: SuggestGroup; label: string; href: string; hint?: string }
 export interface SuggestResponse { q: string; corrected: boolean; correctedLabel: string | null; items: SuggestItem[] }
 export interface RecoverResponse {
@@ -82,10 +85,10 @@ async function titlesFor(deps: SuggestDeps, ids: string[], language: string): Pr
   return out;
 }
 
-async function resolve(deps: SuggestDeps, entries: CatalogEntry[], q: string): Promise<FuzzyResult> {
+async function resolve(deps: SuggestDeps, entries: CatalogEntry[], q: string, language: string): Promise<FuzzyResult> {
   const on = isSearchV2(deps.env.SEARCH_V2_ENABLED) && isSearchFuzzy(deps.env.SEARCH_FUZZY_ENABLED);
   const rows = on && deps.dbAliases ? await deps.dbAliases() : undefined;
-  return fuzzySearch(entries, q, on, rows) ?? { text: q, changes: [], suggestions: [] };
+  return (await resolverBusqueda(entries, q, on, rows, async () => (await deps.loadWords?.(language)) ?? new Set())) ?? { text: q, changes: [], suggestions: [] };
 }
 
 const destItem = (group: SuggestGroup, h: DestinationHit, labels: Map<string, string>, language: string, pages?: SuggestPages): SuggestItem | null => {
@@ -100,7 +103,7 @@ export async function suggestFor(deps: SuggestDeps, rawQ: string | null, languag
   const q = cleanQuery(rawQ);
   if (!q) return { q: rawQ ?? "", corrected: false, correctedLabel: null, items: [] };
   const entries = await deps.loadCatalog(language);
-  const resolved = await resolve(deps, entries, q);
+  const resolved = await resolve(deps, entries, q, language);
   const plan = planSuggestions(entries, resolved, isSearchV2(deps.env.SEARCH_V2_ENABLED), isOrdenNoFreetourPrimero(deps.env)); // REQ-11116
   // REQ-1615: los viajes de agencia también se sugieren (catálogo único, REQ-1605); si fallan, no tumban el resto.
   const [labels, titles, trips, pages, guides] = await Promise.all([
@@ -114,6 +117,8 @@ export async function suggestFor(deps: SuggestDeps, rawQ: string | null, languag
   const donde = (label: string, sitio?: string) => (sitio && !fold(label).includes(fold(sitio)) ? { hint: sitio } : {});
   const ciudadDe = new Map(entries.filter((e) => plan.tourIds.includes(e.id)).map((e) => [e.id, pages?.hrefs.get(`ciudad:${e.cityId}`)?.nombre]));
   const lugar = (actividad: boolean) => (pages?.attractions ?? []).filter((a) => !!a.actividad === actividad).map((a): SuggestItem => ({ group: actividad ? "activity" : "attraction", label: a.label, href: a.href, hint: tourCount(suggestCopy(language), a.count) }));
+  // REQ-11826: el autobús turístico va en su grupo (REQ-172); si es lo que se pidió, antes que los tours.
+  const transporte = suggestTrips(trips.filter((t) => t.transporte), plan.text, MAX_TOURS).map((t): SuggestItem => ({ group: "transport", label: t.title, href: t.path, ...donde(t.title, t.cities[0]) }));
   // REQ-11820 (docs/guia-ux-ui-referentes.md, UX-80…86): de lo general a lo particular y las guías al final; máx. 10 sin perder grupos.
   const items: SuggestItem[] = repartir([
     ...plan.didYouMean.map((h) => destItem("didYouMean", h, labels, language, pages)),
@@ -121,12 +126,14 @@ export async function suggestFor(deps: SuggestDeps, rawQ: string | null, languag
     ...lugar(false), // REQ-11759
     ...lugar(true),
     ...plan.categories.map((c): SuggestItem => ({ group: "category", label: groupLabel(c.id, language), href: categoryHref(c.id), hint: tourCount(suggestCopy(language), c.count) })),
-    ...suggestTrips(trips, q).map((t): SuggestItem => ({ group: "tour", label: t.title, href: t.path, ...donde(t.title, t.places) })), // REQ-1615; REQ-11218: con costo primero; REQ-11820: un solo grupo
+    ...(pideBus(plan.text) ? transporte : []),
+    ...suggestTrips(trips.filter((t) => !t.transporte), plan.text).map((t): SuggestItem => ({ group: "tour", label: t.title, href: t.path, ...donde(t.title, t.places) })), // REQ-1615; REQ-11218: con costo primero; REQ-11820: un solo grupo
     ...plan.tourIds.map((id): SuggestItem | null => (titles.has(id) ? { group: "tour", label: titles.get(id)!, href: tourHref(id), ...donde(titles.get(id)!, ciudadDe.get(id)) } : null)),
+    ...(pideBus(plan.text) ? [] : transporte),
     ...guides.map((g): SuggestItem => ({ group: "guide", label: g.label, href: g.href })),
   ].filter((x): x is SuggestItem => !!x), MAX_ITEMS_DESKTOP);
   const first = plan.destinations.find((d) => d.corrected);
-  return { q, corrected: plan.corrected, correctedLabel: first ? labels.get(`${first.kind}:${first.id}`) ?? null : null, items };
+  return { q, corrected: plan.corrected, correctedLabel: resolved.changes.some((c) => c.kind === "word") ? plan.text /* REQ-11825 */ : first ? labels.get(`${first.kind}:${first.id}`) ?? null : null, items };
 }
 
 // REQ-292
@@ -135,7 +142,7 @@ export async function recoverFor(deps: SuggestDeps, rawQ: string | null, languag
   const q = (rawQ ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
   if (!q) return null;
   const entries = await deps.loadCatalog(language);
-  const resolved = await resolve(deps, entries, q);
+  const resolved = await resolve(deps, entries, q, language);
   const plan = planRecovery(entries, resolved, isSearchV2(deps.env.SEARCH_V2_ENABLED), isOrdenNoFreetourPrimero(deps.env)); // REQ-11116
   const tourIds = plan.alternatives.flatMap((a) => a.tourIds);
   const [labels, titles] = await Promise.all([labelsFor(deps, [...plan.didYouMean, ...plan.popular], language), titlesFor(deps, tourIds, language)]);

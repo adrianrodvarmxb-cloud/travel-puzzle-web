@@ -110,7 +110,7 @@ export function HeroSearch({ slides, quickCities, suggest = false }: { slides: H
             <button type="submit" className="flex min-w-14 items-center justify-center rounded-xl bg-[#C12909] px-4 py-4 font-semibold text-white transition-opacity hover:opacity-90 sm:px-7">
               <SearchIcon className="sm:hidden" /><span className="max-sm:sr-only">{c.searchCta}</span>
             </button>
-            {suggest && <SearchSuggestList state={s} q={q} language={language} onPick={pick} />}
+            {suggest && <SearchSuggestList state={s} language={language} onPick={pick} />}
           </form>
           {quickCities.length > 0 && (
             <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">

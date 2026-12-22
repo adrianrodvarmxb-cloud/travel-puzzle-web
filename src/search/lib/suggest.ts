@@ -204,7 +204,7 @@ export function repartir<T extends { group: string }>(items: T[], max: number): 
 // REQ-11820
 export function visibles<T extends { group: string }>(items: T[], celular: boolean, verTodos: T): T[] {
   const lista = repartir(items, celular ? MAX_ITEMS_MOBILE : MAX_ITEMS_DESKTOP - 1);
-  return items.some((it) => it.group !== "guide" && it.group !== "didYouMean") ? [...lista, verTodos] : lista;
+  return items.some((it) => !["guide", "didYouMean"].includes(it.group)) ? [...lista, verTodos] : lista;
 }
 
 // ── Presentación (puro, para el cliente) ──────────────────────────────────────────────────────────────────────
@@ -260,6 +260,9 @@ export interface TripSuggestEntry {
   cities: string[];
   /** Países ya traducidos (texto), tal como los muestra la tarjeta. */
   places: string;
+  /** REQ-11826: autobús turístico; va en su grupo, con otras formas de pedirlo. */
+  transporte?: boolean;
+  otras?: string;
 }
 
 export const MAX_TRIPS = 2;
@@ -274,7 +277,7 @@ export function suggestTrips(trips: TripSuggestEntry[], text: string, max = MAX_
   if (!words.length) return [];
   const scored = trips.flatMap((t) => {
     const title = fold(t.title);
-    const place = fold([...t.cities, ...t.countries, t.places].join(" "));
+    const place = fold([...t.cities, ...t.countries, t.places, t.otras ?? ""].join(" "));
     let score = 0;
     for (const w of words) {
       if (title.includes(w)) score += 2;

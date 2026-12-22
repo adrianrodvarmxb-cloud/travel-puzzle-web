@@ -3,7 +3,8 @@ import { getD1, getPrisma } from "@/lib/prisma";
 import { loadDbAliases, type D1Read } from "./db-aliases";
 import { loadCatalog } from "@/catalog/snapshot";
 import { loadTripCards } from "@/trips/public-load";
-import { toursTrips } from "@/trips/lib/public";
+import { palabrasDeBus } from "./lib/bus-turistico";
+import { palabrasConocidas } from "./palabras";
 import type { SuggestDeps } from "./suggest";
 import type { SupportedLanguage } from "@/types";
 import { getDestinations, getDestinationsIn } from "@/destinations/server";
@@ -21,8 +22,9 @@ export function suggestDeps(): SuggestDeps {
   const db = getPrisma();
   return {
     loadCatalog,
-    // REQ-1615: viajes propios y de agencia publicados (sin transporte, REQ-172); vacío con OWN_TOURS_ENABLED apagado.
-    loadTrips: async (language) => toursTrips(await loadTripCards(language)).map((t) => ({ id: t.id, title: t.title, path: t.path, countries: t.countries, cities: t.cities, places: t.places })),
+    // REQ-1615: viajes propios y de agencia publicados (el transporte, en su grupo); vacío con OWN_TOURS_ENABLED apagado.
+    loadTrips: async (language) => (await loadTripCards(language)).map((t) => ({ id: t.id, title: t.title, path: t.path, countries: t.countries, cities: t.cities, places: t.places, transporte: t.kind === "transporte", otras: palabrasDeBus(t) })), // REQ-11826
+    loadWords: palabrasConocidas, // REQ-11825
     // REQ-11759: el árbol de destinos ya está en caché; no suma consultas por tecla.
     loadPages: async (language, q) => {
       const lang = pickLanguage(language) as SupportedLanguage;

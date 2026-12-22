@@ -30,6 +30,7 @@ import { withFinalTripPath } from '@/tours/lib/card-sources';
 import { getDestinations, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import { redirect } from 'next/navigation';
 import { localizePath } from '@/i18n/lib/path';
+import { BUS_HREF, soloBus } from '@/search/lib/bus-turistico';
 import { paginaExacta } from '@/search/lib/pagina-destino'; // REQ-11759
 import { transformDBToursToUITours } from '@/lib/db/tour-transformer';
 import type { TourWithRelations } from '@/lib/db/repositories/tour-repository';
@@ -75,6 +76,7 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
   // REQ-11759: buscar solo «París» o «Torre Eiffel» abre su página, desde cualquier buscador del sitio; con filtros, la lista de siempre.
   if (params.search && Object.keys(params).length === 1) {
     const { locked } = await routeLanguageState();
+    if (soloBus(params.search)) redirect(locked ? localizePath(BUS_HREF, language) : BUS_HREF); // REQ-11826
     const destino = await Promise.all([getDestinations(), getDestinationsIn(language)]).then((t) => paginaExacta(t, params.search!)).catch((e) => { console.error('[tours] página del destino:', (e as Error).message); return null; });
     if (destino) redirect(locked ? localizePath(destino, language) : destino);
   }
@@ -169,7 +171,7 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
       // REQ-10979: compactos, con tabla de textos repetidos (el JSON-LD de arriba usa las tarjetas completas).
       // REQ-11307: ya no viajan los 246 en el HTML: solo las 24 tarjetas visibles y los conteos; la lista completa
       // la pide el navegador después (/api/tours/viajes); antes viajaba completa en `ownTripsCompact`.
-      ownTripsFirstPaint={ownTripsFirstPaint(ownTrips, ownTripsQueryFromParams(toQuery(params), { countryCodeById, today, taxonomy }))}
+      ownTripsFirstPaint={ownTripsFirstPaint(ownTrips, { ...ownTripsQueryFromParams(toQuery(params), { countryCodeById, today, taxonomy }), search: (toursData as { busqueda?: string } | null)?.busqueda ?? params.search /* REQ-11825 */ })}
       countryCodeById={countryCodeById}
       today={today}
       showDepartures={process.env.DEPARTURE_FILTERS_ENABLED === 'true'}
