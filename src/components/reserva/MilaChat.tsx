@@ -1,16 +1,17 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import type { MilaChatCopy, MilaMensaje } from '@/booking/lib/mila-chat';
+import { partesDeRespuesta, type MilaChatCopy, type MilaMensaje } from '@/booking/lib/mila-chat';
 import { MILA_TARJETA, MilaIcono, MilaTarjeta } from './MilaAcompana';
 
 interface Mensaje { yo: boolean; t: string }
 interface Platica { sesion: string; mensajes: Mensaje[] }
-const LLAVE = 'tp-mila-platica';
+// REQ-11823: una plática por tour (el paso va en la consulta, no en la ruta): lo dicho de un viaje no aparece en otro (UX-45).
+const llave = () => `tp-mila-platica:${location.pathname}`;
 
 /** La plática sigue entre pasos (cada paso es otra página) y se borra al cerrar la pestaña. */
 function leer(): Platica {
     try {
-        const p = JSON.parse(sessionStorage.getItem(LLAVE) ?? '') as Platica;
+        const p = JSON.parse(sessionStorage.getItem(llave()) ?? '') as Platica;
         if (typeof p.sesion === 'string' && Array.isArray(p.mensajes)) return p;
     } catch { /* sin plática previa o sin almacenamiento */ }
     return { sesion: crypto.randomUUID(), mensajes: [] };
@@ -20,6 +21,13 @@ function ConLigas({ t }: { t: string }) {
     return <>{t.split(/(https:\/\/[^\s<>"]+[^\s<>".,;:!?)])/).map((x, i) => (i % 2 ? <a key={i} href={x} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{x}</a> : x))}</>;
 }
 
+// REQ-11823 (UX-48): los puntos se leen como lista.
+function Respuesta({ t }: { t: string }) {
+    return <>{partesDeRespuesta(t).map((x, i) => (typeof x === 'string'
+        ? <span key={i} className="block"><ConLigas t={x} /></span>
+        : <ul key={i} className="list-disc space-y-1 pl-5 marker:text-[#EAF54F]">{x.map((y, j) => <li key={j}><ConLigas t={y} /></li>)}</ul>))}</>;
+}
+
 /**
  * REQ-11767 · Mila contesta en una ventana dentro de la compra: hoja inferior en celular y tableta (modal) y panel lateral en
  * escritorio, donde la página se recorre para no quedar tapada (globals.css; UX-30, UX-53). Solo se abre al tocar la tarjeta; cerrar regresa el foco al mismo paso. `<dialog>` nativo.
@@ -27,6 +35,7 @@ function ConLigas({ t }: { t: string }) {
 export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: MilaChatCopy; compra: Pick<MilaMensaje, 'contexto' | 'firma'>; resumen: string; whatsappHref: string }) {
     const dialogo = useRef<HTMLDialogElement>(null);
     const lista = useRef<HTMLDivElement>(null);
+    const caja = useRef<HTMLInputElement>(null);
     const [platica, setPlatica] = useState<Platica | null>(null);
     const [tarda, setTarda] = useState(false);
     const [texto, setTexto] = useState('');
@@ -46,11 +55,12 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
 
     const guardar = (p: Platica) => {
         setPlatica(p);
-        try { sessionStorage.setItem(LLAVE, JSON.stringify({ ...p, mensajes: p.mensajes.slice(-40) })); } catch { /* sin almacenamiento: solo en memoria */ }
+        try { sessionStorage.setItem(llave(), JSON.stringify({ ...p, mensajes: p.mensajes.slice(-40) })); } catch { /* sin almacenamiento: solo en memoria */ }
     };
     const abrir = () => {
         const d = dialogo.current;
-        if (!d || d.open) return;
+        if (!d) return;
+        if (d.open) return caja.current?.focus(); // REQ-11823: con la ventana ya abierta, el botón lleva a escribir (UX-05)
         if (!platica) setPlatica(leer());
         if (window.matchMedia('(min-width: 1280px)').matches) return d.show();
         d.showModal();
@@ -85,6 +95,7 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
     };
 
     const mensajes = platica?.mensajes ?? [];
+    const porPreguntar = c.asks.filter((q) => !mensajes.some((m) => m.yo && m.t === q)); // REQ-11823 (UX-49): siguen a la mano tras cada respuesta
     const burbuja = 'max-w-[86%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[15px] leading-snug';
     return (
         <>
@@ -105,23 +116,26 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
                 <p data-mila-resumen className="bg-white/5 px-4 py-2 text-sm text-white/85">{resumen}</p>
                 <div ref={lista} role="log" aria-live="polite" tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 py-3">
                     <p className={`${burbuja} self-start bg-[#1B2A5E]`}>{c.hello}</p>
-                    {mensajes.map((m, i) => <p key={i} data-yo={m.yo || undefined} className={`${burbuja} ${m.yo ? 'self-end bg-[#1D3FB8]' : 'self-start bg-[#1B2A5E]'}`}><ConLigas t={m.t} /></p>)}
+                    {mensajes.map((m, i) => <div key={i} data-yo={m.yo || undefined} className={`${burbuja} ${m.yo ? 'self-end bg-[#1D3FB8]' : 'self-start space-y-2 bg-[#1B2A5E]'}`}>{m.yo ? m.t : <Respuesta t={m.t} />}</div>)}
                     {estado === 'escribiendo' && <p className="animate-pulse text-sm text-white/80 motion-reduce:animate-none">{tarda ? c.slow : c.typing}</p>}
                     {estado === 'fallo' && <p role="alert" className="text-sm font-semibold text-[#FFB4A3]">{c.fail}</p>}
-                    {!mensajes.length && (
-                        <div className="mt-auto flex flex-wrap gap-2 pt-3">
-                            {c.asks.map((q) => <button key={q} type="button" onClick={() => { lista.current?.focus(); void enviar(q); }} className="min-h-11 rounded-full border border-[#EAF54F]/70 px-3.5 text-sm font-semibold text-[#EAF54F] hover:bg-[#EAF54F]/10">{q}</button>)}
+                    {estado !== 'escribiendo' && porPreguntar.length > 0 && (
+                        <div className={`flex flex-wrap gap-2 pt-1 ${mensajes.length ? '' : 'mt-auto'}`}>
+                            {porPreguntar.map((q) => <button key={q} type="button" onClick={() => { lista.current?.focus(); void enviar(q); }} className="min-h-11 rounded-full border border-[#EAF54F]/70 px-3.5 text-sm font-semibold text-[#EAF54F] hover:bg-[#EAF54F]/10">{q}</button>)}
                         </div>
                     )}
                 </div>
                 <form onSubmit={(e) => { e.preventDefault(); void enviar(texto); }} className="border-t border-white/15 px-4 pb-3 pt-2.5">
                     <label htmlFor="mila-duda" className="mb-1.5 block text-sm font-semibold">{c.placeholder}</label>
                     <div className="flex gap-2">
-                        <input id="mila-duda" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={1000} autoComplete="off" enterKeyHint="send" className="min-h-12 min-w-0 flex-1 rounded-full bg-white px-4 text-base text-[#0A1330]" />
+                        <input ref={caja} id="mila-duda" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={1000} autoComplete="off" enterKeyHint="send" className="min-h-12 min-w-0 flex-1 rounded-full bg-white px-4 text-base text-[#0A1330]" />
                         <button type="submit" aria-label={c.send} disabled={!texto.trim() || estado === 'escribiendo'} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#EAF54F] text-xl font-bold text-[#EAF54F] hover:bg-[#EAF54F]/10 disabled:border-white/45 disabled:text-white/45"><span aria-hidden="true">↑</span></button>
                     </div>
                     <p className="mt-2 text-center text-xs text-white/80">{c.notice} <a href="/privacidad" target="_blank" rel="noopener" className="underline underline-offset-2">{c.privacy}</a></p>
-                    <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-1 flex min-h-11 items-center justify-center text-sm underline underline-offset-4">{c.whatsapp}</a>
+                    <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm">
+                        <button type="button" onClick={() => dialogo.current?.close()} className="min-h-11 rounded-full border border-white/60 px-4 font-semibold hover:bg-white/10 xl:hidden">{c.back}</button>
+                        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center underline underline-offset-4">{c.whatsapp}</a>
+                    </div>
                 </form>
             </dialog>
         </>
