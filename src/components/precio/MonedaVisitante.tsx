@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useOptionalLanguage } from '@/lib/language-context';
 import { lineaProveedor, textoEnMonedaVisitante, type MonedaVisitante } from '@/fx/lib/moneda-visitante';
 
 /**
@@ -42,8 +43,8 @@ export function MontoVisitante({ text }: { text: string }) {
 }
 
 /** Línea chica: la moneda del proveedor se queda (o «€84 EUR + 3 % …» si es la misma del visitante); «aprox. MXN» se convierte. */
-// REQ-11458
-export function LineaVisitante({ text, main, lang = 'es' }: { text: string; main: string; lang?: string }) {
+// REQ-11458, REQ-11880: el idioma sale de la visita; pasarlo desde cada tarjeta se olvidó y la nota salía en español.
+export function LineaVisitante({ text, main }: { text: string; main: string }) {
     const m = useMonedaVisitante();
-    return <>{lineaProveedor(text, main, m, lang)}</>;
+    return <>{lineaProveedor(text, main, m, useOptionalLanguage()?.language ?? 'es')}</>;
 }
