@@ -42,7 +42,8 @@ const ASPECT: Record<Block['formato'], string> = {
 };
 const WIDE = new Set<Block['formato']>(['banner', 'ancho']);
 
-/** REQ-1053: un bloque de imágenes del cuerpo en su formato (banner, ancho, columna, dos, collage o galería). */
+/** REQ-11797: `key` sin la ruta de la foto: Google la lee del HTML como enlace sin extensión y da 404.
+ * REQ-1053: un bloque de imágenes del cuerpo en su formato (banner, ancho, columna, dos, collage o galería). */
 export function BlogImageBlock({ b }: { b: Block }) {
   const wide = WIDE.has(b.formato);
   const single = b.fotos.length === 1;
@@ -50,14 +51,14 @@ export function BlogImageBlock({ b }: { b: Block }) {
     <figure className={wide ? 'relative left-1/2 mt-10 w-screen max-w-[1100px] -translate-x-1/2 px-4' : 'mt-10'}>
       <div className={GRID[b.formato]}>
         {b.fotos.map((f, i) => (
-          <div key={f.src} className={b.formato === 'collage' && i === 0 ? 'col-span-2 md:col-span-1' : ''}>
+          <div key={i} className={b.formato === 'collage' && i === 0 ? 'col-span-2 md:col-span-1' : ''}>
             <BlogPicture src={f.src} alt={f.alt} sizes={wide ? '(min-width: 1100px) 1100px, 100vw' : single ? '(min-width: 768px) 720px, 100vw' : '(min-width: 768px) 360px, 50vw'} className={`${ASPECT[b.formato]} w-full rounded-2xl object-cover`} />
           </div>
         ))}
       </div>
       <figcaption className="mt-2 text-sm text-[#A9B6D6]">
         {b.pie && <span className="block text-[#C9D6F5]">{b.pie}</span>}
-        <span className="text-xs text-[#7F8DB0]">{b.fotos.map((f, i) => <span key={f.src}>{i > 0 && ' · '}<Credit img={f} /></span>)}</span>
+        <span className="text-xs text-[#7F8DB0]">{b.fotos.map((f, i) => <span key={i}>{i > 0 && ' · '}<Credit img={f} /></span>)}</span>
       </figcaption>
     </figure>
   );
