@@ -106,7 +106,7 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
                 ref={dialogo} data-mila-chat aria-label={`Mila · ${c.role}`}
                 onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); dialogo.current?.close(); } }}
                 onClick={(e) => { if (e.target === dialogo.current) dialogo.current?.close(); }}
-                className="fixed inset-x-0 bottom-0 top-auto z-[60] mx-auto mb-0 mt-0 h-[80dvh] max-h-none w-full max-w-[640px] flex-col overflow-hidden rounded-t-3xl border border-[#EAF54F]/45 bg-[#0F1A40] p-0 text-white shadow-2xl backdrop:bg-[#040816]/60 open:flex xl:bottom-6 xl:left-auto xl:right-6 xl:top-24 xl:h-auto xl:w-[380px] xl:rounded-3xl"
+                className="fixed inset-x-0 bottom-0 top-auto z-[60] mx-auto mb-0 mt-0 h-[88dvh] max-h-none w-full max-w-[640px] flex-col overflow-hidden rounded-t-3xl border border-[#EAF54F]/45 bg-[#0F1A40] p-0 text-white shadow-2xl backdrop:bg-[#040816]/60 open:flex xl:bottom-6 xl:left-auto xl:right-6 xl:top-24 xl:h-auto xl:w-[380px] xl:rounded-3xl"
             >
                 <div className="flex items-center gap-3 border-b border-white/15 px-4 py-3">
                     <MilaIcono />
