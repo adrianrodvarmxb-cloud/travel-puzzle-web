@@ -134,7 +134,7 @@ interface BlogLabelSet {
   source: string; checked: string; swipe: string; faq: string; how: string; ctaTitle: string; ctaText: string;
   more: string; guide: string; keepReading: string; prev: string; next: string; explore: string;
   waText: (title: string) => string; indexLead: string; indexDescription: string;
-  filter: string; pillarPosts: string; pillarTitle: (h1: string) => string; inLanguage: string;
+  filter: string; pillarPosts: string; cityGuides: string; pillarTitle: (h1: string) => string; inLanguage: string;
 }
 
 const LABELS: Record<BlogLang, BlogLabelSet> = {
@@ -148,7 +148,7 @@ const LABELS: Record<BlogLang, BlogLabelSet> = {
     waText: (title: string) => `Hola Travel Puzzle, leí «${title}» y quiero ayuda con mi viaje.`,
     indexLead: "Guías para preparar tu viaje desde México.",
     indexDescription: "Guías de Travel Puzzle para preparar tu viaje desde México: documentos, rutas, temporadas y cómo moverte en tu destino.",
-    filter: "Filtrar por destino", pillarPosts: "Artículos de esta guía", pillarTitle: (h1: string) => `${h1}: guía`, inLanguage: "es-MX",
+    filter: "Filtrar por destino", pillarPosts: "Artículos de esta guía", cityGuides: "Guías de ciudad", pillarTitle: (h1: string) => `${h1}: guía`, inLanguage: "es-MX",
   },
   en: {
     draft: "DRAFT · Not published. Only visible in the preview (BLOG_SHOW_DRAFTS) and not indexed.",
@@ -160,7 +160,7 @@ const LABELS: Record<BlogLang, BlogLabelSet> = {
     waText: (title: string) => `Hi Travel Puzzle, I read «${title}» and I'd like help with my trip.`,
     indexLead: "Guides to prepare your trip from Mexico.",
     indexDescription: "Travel Puzzle guides to prepare your trip from Mexico: documents, routes, seasons and how to get around at your destination.",
-    filter: "Filter by destination", pillarPosts: "Articles in this guide", pillarTitle: (h1: string) => `${h1}: guide`, inLanguage: "en-US",
+    filter: "Filter by destination", pillarPosts: "Articles in this guide", cityGuides: "City guides", pillarTitle: (h1: string) => `${h1}: guide`, inLanguage: "en-US",
   },
   // REQ-11520
   pt: {
@@ -173,7 +173,7 @@ const LABELS: Record<BlogLang, BlogLabelSet> = {
     waText: (title: string) => `Olá Travel Puzzle, li «${title}» e quero ajuda com minha viagem.`,
     indexLead: "Guias para preparar sua viagem a partir do México.",
     indexDescription: "Guias da Travel Puzzle para preparar sua viagem a partir do México: documentos, roteiros, temporadas e como se locomover no destino.",
-    filter: "Filtrar por destino", pillarPosts: "Artigos deste guia", pillarTitle: (h1: string) => `${h1}: guia`, inLanguage: "pt-BR",
+    filter: "Filtrar por destino", pillarPosts: "Artigos deste guia", cityGuides: "Guias de cidade", pillarTitle: (h1: string) => `${h1}: guia`, inLanguage: "pt-BR",
   },
   fr: {
     draft: "BROUILLON · Non publié. Visible uniquement dans le preview (BLOG_SHOW_DRAFTS) et non indexé.",
@@ -185,7 +185,7 @@ const LABELS: Record<BlogLang, BlogLabelSet> = {
     waText: (title: string) => `Bonjour Travel Puzzle, j'ai lu « ${title} » et je voudrais de l'aide pour mon voyage.`,
     indexLead: "Guides pour préparer votre voyage depuis le Mexique.",
     indexDescription: "Guides Travel Puzzle pour préparer votre voyage depuis le Mexique : documents, itinéraires, saisons et comment se déplacer sur place.",
-    filter: "Filtrer par destination", pillarPosts: "Articles de ce guide", pillarTitle: (h1: string) => `${h1} : guide`, inLanguage: "fr-FR",
+    filter: "Filtrer par destination", pillarPosts: "Articles de ce guide", cityGuides: "Guides de ville", pillarTitle: (h1: string) => `${h1} : guide`, inLanguage: "fr-FR",
   },
   de: {
     draft: "ENTWURF · Nicht veröffentlicht. Nur im Preview sichtbar (BLOG_SHOW_DRAFTS) und nicht indexiert.",
@@ -197,7 +197,7 @@ const LABELS: Record<BlogLang, BlogLabelSet> = {
     waText: (title: string) => `Hallo Travel Puzzle, ich habe „${title}“ gelesen und möchte Hilfe bei meiner Reise.`,
     indexLead: "Ratgeber für Ihre Reise ab Mexiko.",
     indexDescription: "Ratgeber von Travel Puzzle für Ihre Reise ab Mexiko: Dokumente, Routen, Reisezeiten und wie Sie sich vor Ort fortbewegen.",
-    filter: "Nach Reiseziel filtern", pillarPosts: "Artikel dieses Ratgebers", pillarTitle: (h1: string) => `${h1}: Ratgeber`, inLanguage: "de-DE",
+    filter: "Nach Reiseziel filtern", pillarPosts: "Artikel dieses Ratgebers", cityGuides: "Stadtführer", pillarTitle: (h1: string) => `${h1}: Ratgeber`, inLanguage: "de-DE",
   },
   it: {
     draft: "BOZZA · Non pubblicato. Visibile solo nel preview (BLOG_SHOW_DRAFTS) e non indicizzato.",
@@ -209,7 +209,7 @@ const LABELS: Record<BlogLang, BlogLabelSet> = {
     waText: (title: string) => `Ciao Travel Puzzle, ho letto «${title}» e vorrei aiuto con il mio viaggio.`,
     indexLead: "Guide per preparare il tuo viaggio dal Messico.",
     indexDescription: "Guide di Travel Puzzle per preparare il tuo viaggio dal Messico: documenti, itinerari, stagioni e come spostarsi a destinazione.",
-    filter: "Filtra per destinazione", pillarPosts: "Articoli di questa guida", pillarTitle: (h1: string) => `${h1}: guida`, inLanguage: "it-IT",
+    filter: "Filtra per destinazione", pillarPosts: "Articoli di questa guida", cityGuides: "Guide delle città", pillarTitle: (h1: string) => `${h1}: guida`, inLanguage: "it-IT",
   },
 };
 export type BlogLabels = BlogLabelSet;

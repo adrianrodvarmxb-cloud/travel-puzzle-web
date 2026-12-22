@@ -53,7 +53,7 @@ import { loadOtherExperiences, cachedOtherExperiencesDeps } from '@/ficha/others
 import { paidInRecommendations } from '@/booking/lib/flags'; // REQ-014
 import { localCurrencyOn } from '@/ficha/lib/flags'; // REQ-10893
 import { AtraccionesNav } from '@/components/destinations/AtraccionesNav'; // REQ-11731
-import { atracciones } from '@/destinations/lib/atracciones';
+import { atraccionesDelTour } from '@/destinations/lib/atracciones';
 import { AtraccionView, atraccionDe } from '@/components/destinations/AtraccionView'; // REQ-11579
 import { atraccionPage } from '@/destinations/lib/page-model';
 import type { FichaLang } from '@/ficha/lib/model';
@@ -131,6 +131,12 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
     const block = taxonomyBlockEnabled(process.env as Record<string, string | undefined>);
     const model = tourPage({ country, city, tour, siteUrl: siteUrl(), lang, labels, block }); // REQ-667
 
+    // REQ-11731: la ficha enlaza a las atracciones que visita (mismo árbol en caché), sea viaje o tour.
+    const lugares = await getDestinations()
+        .then((arbol) => atraccionesDelTour(arbol, { pais: country.slug, ciudad: city.slug }, tour))
+        .catch((e) => { console.error('[ficha] atracciones:', e); return []; });
+    const nav = lugares.length > 0 && <div className="tp-dark flow-root"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} /></div></div>;
+
     if (tour.kind === 'own') {
         const data = await loadTripBySlug((await params).slug);
         if (!data) notFound();
@@ -139,14 +145,14 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         // bandera devuelve la plantilla de hoy.
         if (tripUsesFichaUnica(process.env as Record<string, string | undefined>, (await headers()).get('host'))) {
             // REQ-10872: la ciudad de la URL es la del catálogo (la de inicio, REQ-1349): el bloque 20 la usa sin otra consulta.
-            const unica = await TripFichaUnica({ data, path: tour.href, query: (await searchParams) ?? {}, cityId: city.id, crumbs: model.crumbs, finTrip });
+            const unica = await TripFichaUnica({ data, path: tour.href, query: (await searchParams) ?? {}, cityId: city.id, crumbs: model.crumbs, finTrip, nav });
             if (unica) return <>{/* REQ-576: migas de /destinos en el marcado; la plantilla única trae las suyas en el bloque 1. */}<JsonLd data={model.jsonLd.slice(1)} />{unica}</>;
         }
         return (
             <>
                 {/* REQ-576: el nodo Product+TouristTrip del viaje lo pinta TripDetailView (también en /viajes); aquí van las migas. */}
                 <JsonLd data={model.jsonLd.slice(1)} />
-                <TripDetailView data={data} path={tour.href} breadcrumbs={<Breadcrumbs items={model.crumbs} />} prellenado={leerPrellenado((await searchParams) ?? {})} /* REQ-150 */ />
+                <TripDetailView data={data} path={tour.href} breadcrumbs={<Breadcrumbs items={model.crumbs} />} nav={nav} prellenado={leerPrellenado((await searchParams) ?? {})} /* REQ-150 */ />
             </>
         );
     }
@@ -176,13 +182,9 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         // Si el modelo no se arma, sigue la plantilla de hoy. Apagar la bandera devuelve la plantilla de hoy.
         const envUnica = process.env as Record<string, string | undefined>;
         // REQ-1101 (D07): el mismo pie del home, una sola vez por ficha, en cualquiera de las dos plantillas.
-        // REQ-11731: la ficha enlaza a las atracciones que visita (mismo árbol en caché).
-        const lugares = await getDestinations()
-            .then((arbol) => atracciones(arbol, { pais: country.slug, ciudad: city.slug }).filter((a) => a.tours.some((t) => t.id === tour.id)))
-            .catch((e) => { console.error('[ficha] atracciones:', e); return []; });
         const footer = (
             <>
-                {lugares.length > 0 && <div className="tp-dark flow-root"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} /></div></div>}
+                {nav}
                 <SiteFooter {...siteFooterFromEnv(envUnica)} />
             </>
         );

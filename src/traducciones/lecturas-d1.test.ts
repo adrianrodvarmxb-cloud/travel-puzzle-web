@@ -11,7 +11,8 @@ const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { Data
 function db() {
   const d = new DatabaseSync(":memory:");
   // Índices como en producción (D1 sin estadísticas).
-  d.exec(`CREATE TABLE "Tour"("id" TEXT PRIMARY KEY, "providerId" TEXT NOT NULL, "externalId" INTEGER NOT NULL, "isActive" INTEGER NOT NULL, "slug" TEXT);
+  // REQ-11704: columnas reales de "Tour" (includes, excludes, meetingPoint, providerNotes) que ahora lee el cron.
+  d.exec(`CREATE TABLE "Tour"("id" TEXT PRIMARY KEY, "providerId" TEXT NOT NULL, "externalId" INTEGER NOT NULL, "isActive" INTEGER NOT NULL, "slug" TEXT, "includes" TEXT NOT NULL DEFAULT '[]', "excludes" TEXT, "meetingPoint" TEXT, "providerNotes" TEXT);
     CREATE UNIQUE INDEX "Tour_providerId_externalId_key" ON "Tour"("providerId", "externalId");
     CREATE INDEX "Tour_isActive_idx" ON "Tour"("isActive");
     CREATE TABLE "TourTranslation"("id" TEXT PRIMARY KEY, "tourId" TEXT NOT NULL, "language" TEXT NOT NULL, "title" TEXT NOT NULL, "brief" TEXT, "description" TEXT, "url" TEXT NOT NULL, "srcHash" TEXT);
@@ -31,7 +32,7 @@ describe("cron de traducciones: lecturas de D1", () => {
 
   it("REQ-11454: cada corrida lee por llave primaria solo los de la lista de la hora y descarta los ya traducidos", () => {
     const d = db();
-    d.exec(`INSERT INTO "Tour" VALUES ('a','tangol',1,1,'a'),('b','tangol',2,1,'b'),('c','tangol',3,0,'c'),('d','tangol',4,1,'d'),('f','freetour',5,1,'f');
+    d.exec(`INSERT INTO "Tour"("id","providerId","externalId","isActive","slug") VALUES ('a','tangol',1,1,'a'),('b','tangol',2,1,'b'),('c','tangol',3,0,'c'),('d','tangol',4,1,'d'),('f','freetour',5,1,'f');
       INSERT INTO "TourTranslation" SELECT "id" || 'es', "id", 'es', "id", NULL, NULL, 'u', NULL FROM "Tour";
       INSERT INTO "TourTranslation" VALUES ('b-en','b','en','b',NULL,NULL,'u','h');`);
     const ids = (sql: string, ...v: unknown[]) => d.prepare(sql).all(...v).map((r) => r.id ?? r.tourId);

@@ -6,6 +6,7 @@
  */
 import type { ProviderAdapter } from "../lib/adapter";
 import tiqetsCities from "../data/tiqets-ciudades.json";
+import klookCities from "../data/klook-ciudades.json";
 
 export const TP = { marker: "800669", trs: "595791" } as const;
 // REQ-11550…11555: el resto de la cola, del mismo generador (19-12-2026).
@@ -108,6 +109,46 @@ export function createTiqetsAdapter(): ProviderAdapter {
     },
     async availability(_id, q) {
       return { available: q.type === "tickets" && !!tiqetsPath(q.country, q.cityName) };
+    },
+    async reserve(item) {
+      return { kind: "redirect", url: link(item.externalId, item.cartId, item.id) };
+    },
+    async cancel() {
+      return { ok: false };
+    },
+    async charge(item) {
+      return { kind: "redirect", url: link(item.externalId, item.cartId, item.id) };
+    },
+  };
+}
+
+/**
+ * REQ-11551: entradas de Klook solo en ciudades del catálogo sin Tiqets ni Go City. La lista (`klook-ciudades.json`)
+ * lleva solo páginas de ciudad verificadas en klook.com; vacía, Klook no sale en ningún lado (sin fachada).
+ */
+export function klookPath(country: string | undefined, cityName: string | undefined, lista: Record<string, string> = klookCities): string | null {
+  if (tiqetsPath(country, cityName) || goCitySlug(cityName)) return null;
+  const key = `${(country ?? "").toLowerCase()}-${norm(cityName ?? "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+  return lista[key] ?? null;
+}
+
+// REQ-11551
+export const klookLink = (path: string, sub: { cartId: string; itemId: string }) => tpLink("klook", `https://www.klook.com/es/${path}/`, sub);
+
+/** REQ-11551: va después de Go City y Tiqets en el registro y solo en la categoría entradas: nunca desplaza tours. Cobra Klook. */
+export function createKlookAdapter(lista: Record<string, string> = klookCities): ProviderAdapter {
+  const link = (externalId: string, cartId: string | undefined, itemId: string) => klookLink(externalId.replace(/^klook-/, ""), { cartId: cartId ?? "nocart", itemId });
+  return {
+    id: "klook",
+    mode: "deeplink",
+    types: ["tickets"],
+    chargedBy: "Klook",
+    async search(q) {
+      const p = q.type === "tickets" ? klookPath(q.country, q.cityName, lista) : null;
+      return p ? [{ externalId: `klook-${p}`, title: "Entradas y actividades", url: link(p, q.cartId, q.itemId ?? "tickets") }] : [];
+    },
+    async availability(_id, q) {
+      return { available: q.type === "tickets" && !!klookPath(q.country, q.cityName, lista) };
     },
     async reserve(item) {
       return { kind: "redirect", url: link(item.externalId, item.cartId, item.id) };

@@ -29,11 +29,11 @@ describe("REQ-11458: «Desde» sin «aprox.» y el 3 % donde cobra Stripe", () =
     expect(s).not.toContain("unos");
     expect(s).toContain("comisión");
   });
-  it("REQ-11458: proveedor que cobra Stripe → pesos con el 3 % (16 × 20 × 1.03 = 329.6 → 330)", () => {
+  it("REQ-11499 REQ-11458: proveedor que cobra Stripe → pesos con el 3 % (16 × 20 × 1.03 = 329.6 → 330)", () => {
     expect(tourPriceLabel(16, "EUR", rates, "es", { providerId: "extime" })!.main).toBe("MXN $330");
     expect(optionPrice(16, "EUR", rates, "es")).toBe("EUR €16 (MXN $330)");
   });
-  it("REQ-11458 REQ-11571: ningún proveedor lleva «aprox.», tampoco FREETOUR", () => {
+  it("REQ-11499 REQ-11458 REQ-11571: ningún proveedor lleva «aprox.», tampoco FREETOUR", () => {
     expect(JSON.stringify(tourPriceLabel(16, "EUR", rates, "es", { providerId: "freetour" })!.approx)).not.toMatch(/aprox/);
     for (const p of ["extime", "tangol", "bigbus", "exotic"]) expect(JSON.stringify(tourPriceLabel(16, "EUR", rates, "es", { providerId: p }))).not.toMatch(/aprox/);
   });
