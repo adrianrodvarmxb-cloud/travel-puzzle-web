@@ -33,7 +33,7 @@ export default async function OperatorDataPage({ params, searchParams }: { param
         <>
             <Navbar />
             <main lang={lang} className="tp-dark min-h-screen">
-                <section className="mx-auto w-full max-w-2xl px-4 py-16">
+                <section className="mx-auto w-full max-w-xl px-4 py-16">
                     <nav className="font-data mb-2.5 flex gap-4 text-xs uppercase tracking-[0.3em] text-[#008DFF]">
                         <Link href={volver.href}>{volver.texto}</Link><span className="text-white">{c.titulo}</span>
                     </nav>
@@ -42,22 +42,25 @@ export default async function OperatorDataPage({ params, searchParams }: { param
                     {listo ? <p className="mt-4 text-[#D5DCEE]" role="status">{listo}</p> : (
                         <>
                             <p className="mt-4 text-[#D5DCEE]">{c.intro(p!.solicitud.detalle.proveedor || c.operador)}</p>
+                            <p className="mt-2 text-sm text-[#A9B6D6]">{c.obligatorios}</p>{/* REQ-11770 (UX-23) */}
                             {campoMalo && <p className="mt-3 text-sm text-[#FFB4A6]" role="alert">{c.campoMal(campoMalo)}</p>}
                             {sinConsentimiento && <p className="mt-3 text-sm text-[#FFB4A6]" role="alert">{c.sinPermiso}</p>}
                             {sp.resultado === 'error' && <p className="mt-3 text-sm text-[#FFB4A6]" role="alert">{c.error}</p>}
-                            <form method="post" action={`/api/mi-cuenta/reservas/${encodeURIComponent(ref)}/datos${firma}`} className="mt-6 space-y-5">
+                            <form method="post" action={`/api/mi-cuenta/reservas/${encodeURIComponent(ref)}/datos${firma}`} className="mt-8 space-y-8">
                                 {p!.faltantes.map((k) => porViajero(k) ? ( // REQ-11770
-                                    <div key={k} className="space-y-3">
-                                        <h2 className="text-sm font-semibold text-white">{c.campos[k]}</h2>
+                                    <div key={k} className="space-y-5">
+                                        <h2 className="text-base font-semibold text-white">{c.campos[k]}</h2>
                                         {Array.from({ length: p!.viajeros }, (_, i) => (
-                                            <fieldset key={i} className="grid gap-3 rounded-xl border border-white/15 p-3 sm:grid-cols-2">
-                                                <legend className="px-1 text-sm font-semibold text-white">{c.viajero(i + 1)}</legend>
+                                            <fieldset key={i} className="rounded-2xl border border-white/15 p-5">
+                                                <legend className="px-1 text-base font-semibold text-white">{c.viajero(i + 1)}</legend>
+                                                <div className="grid gap-5">
                                                 {CAMPOS_VIAJERO[k as keyof typeof CAMPOS_VIAJERO].map((campo) => (
-                                                    <label key={campo} className="block text-xs text-[#A9B6D6]">{c.porViajero[campo]}
+                                                    <label key={campo} className="block text-sm text-[#D5DCEE]">{c.porViajero[campo]}
                                                         <input name={`${k}_${i + 1}_${campo}`} type={campo === 'vence' ? 'date' : 'text'} required minLength={2} maxLength={100} autoComplete="off"
-                                                            className="mt-1 w-full rounded-xl border border-white/15 bg-white/5 p-3 text-sm text-white [color-scheme:dark]" />
+                                                            className="mt-2 block h-12 w-full rounded-xl border border-white/30 bg-white/5 px-3 text-base text-white [color-scheme:dark]" />
                                                     </label>
                                                 ))}
+                                                </div>
                                             </fieldset>
                                         ))}
                                     </div>
@@ -66,14 +69,14 @@ export default async function OperatorDataPage({ params, searchParams }: { param
                                         <label htmlFor={`dato-${k}`} className="block text-sm font-semibold text-white">{c.campos[k]}</label>
                                         {c.ayuda[k] && <p id={`ayuda-${k}`} className="mt-1 text-xs text-[#A9B6D6]">{c.ayuda[k]}</p>}
                                         <textarea id={`dato-${k}`} name={k} required minLength={2} maxLength={600} rows={3} aria-describedby={c.ayuda[k] ? `ayuda-${k}` : undefined}
-                                            className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 p-3 text-sm text-white" />
+                                            className="mt-2 w-full rounded-xl border border-white/30 bg-white/5 p-3 text-base text-white" />
                                     </div>
                                 ))}
                                 <label className="flex items-start gap-3 text-sm text-[#D5DCEE]">
-                                    <input type="checkbox" name="consiento" value="si" required className="mt-1" />
+                                    <input type="checkbox" name="consiento" value="si" required className="mt-0.5 size-5 shrink-0" />
                                     <span>{c.permiso} <Link href="/privacidad" className="text-[#008DFF] underline">{c.aviso}</Link></span>
                                 </label>
-                                <button type="submit" className="rounded-full bg-tp-blue-primary px-5 py-2.5 text-sm font-semibold text-white">{c.mandar}</button>
+                                <button type="submit" className="min-h-12 w-full rounded-full bg-[#C12909] px-6 py-3 text-sm font-semibold text-white hover:bg-[#a52208]">{c.mandar}</button>
                             </form>
                         </>
                     )}
