@@ -30,6 +30,10 @@ interface EventDetailClientProps {
     waitlist?: { whatsapp: boolean } | null;
     /** REQ-11408: Tour.id del catálogo. */
     tourId?: string | null;
+    /** REQ-11738: personas del carrito, aviso del segundo pago del viaje y «Agregar a mi viaje» encendido. */
+    adults?: number;
+    segundoPago?: string | null;
+    cartAdd?: boolean;
 }
 
 /** Paso de reserva con el mismo lenguaje visual que los correos y "Mi reserva". */
@@ -46,6 +50,9 @@ export function EventDetailClient({
     marketingConsentEnabled = false,
     waitlist = null,
     tourId = null,
+    adults,
+    segundoPago = null,
+    cartAdd = false,
 }: EventDetailClientProps) {
     const { t } = useLanguage();
     const languageDisplayName = CalendarAvailabilityService.LANGUAGE_NAMES[eventLanguage] || eventLanguage;
@@ -78,6 +85,9 @@ export function EventDetailClient({
                     marketingConsentEnabled={marketingConsentEnabled}
                     waitlist={waitlist}
                     tourId={tourId}
+                    adults={adults}
+                    segundoPago={segundoPago}
+                    cartAdd={cartAdd}
                 />
             ) : (
                 <p className="px-6 py-8 text-sm text-gray-600">Elige primero la fecha y el horario en la ficha del tour.</p>

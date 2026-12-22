@@ -115,6 +115,7 @@ Formato de texto: `[texto descriptivo](/ruta)` o `[texto](https://…)`, y `**ne
   - **Pixabay** → `"Pixabay Content License"`, `https://pixabay.com/service/license-summary/`. El `id` es el número de la foto; el workflow la baja con la API.
 - Proveedores: solo los que estén en `PROVEEDORES_FOTOS_CON_PERMISO` (`src/blog/lib/images.ts`; hoy, ninguno). **Nunca fotos de FREETOUR ni de las fichas del catálogo** (C2/C5).
 - Abre la página de la foto, confirma qué muestra, el autor y que la licencia es la libre del banco. Anota la URL directa de la imagen (en Unsplash, `https://images.unsplash.com/photo-…`, obligatoria).
+- **Si el banco no abre desde la nube (401/403 por antibots), usa Firecrawl en cada corrida, sin pedir OK** (Adri, 21 dic 2026, 19:13 UTC: «no resuélvelo dime qué necesitas»; 21:47 UTC: «déjalo como estaba, si antes se podía no tendría por qué bloquearse»). En Unsplash, la vía probada es Alexandria de Firecrawl, proveedor `unsplash-com`: `photos/search_photos` (con `license: "free"`) y `photos/get_photo`, que dan autor, licencia, `plus`/`premium` (deben ser `false`) y `urls.raw` (sin parámetros = `descarga`). Después de `blog-imagenes.ts`, mira cada foto bajada para confirmar qué muestra y escribe el `alt` con lo que ves.
 - Cada foto lleva todos estos campos:
   ```json
   { "src": "/blog/img/{slug}/{nombre}", "alt": "qué se ve, en una frase", "credit": "Foto: {autor} / {Unsplash|Pexels|Pixabay}",

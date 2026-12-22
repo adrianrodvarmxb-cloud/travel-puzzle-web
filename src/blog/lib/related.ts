@@ -14,6 +14,12 @@ const catalogOf = (p: Post, cal: CalendarItem[]): string | null => {
   return (id && cal.find((c) => c.id === id)?.catalog) || null;
 };
 
+// REQ-11731: la ciudad de la que habla el artículo, según el calendario; null si es de un país o de una región.
+export function ciudadDe(p: Post, cal: CalendarItem[]): Required<Destino> | null {
+  const m = catalogOf(p, cal)?.match(/^\/destinos\/([a-z]{2})\/([a-z0-9-]+)$/);
+  return m ? { pais: m[1], ciudad: m[2] } : null;
+}
+
 // REQ-11268
 export function pillarForPath(path: string): Pillar | null {
   return PILLARS.find((p) => p.status === "activo" && p.commercial.destinos === path) ?? null;

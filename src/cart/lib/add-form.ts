@@ -8,7 +8,7 @@ import type { FichaSource } from "./priced-piece";
 export type Lang = "es" | "en";
 export interface AddLocator { source: FichaSource; slug: string; lang: Lang }
 /** Lo que el viajero escribe en el formulario (textos tal cual de los `<input>`). */
-export interface AddForm { date: string; adults: string; children: string; /** REQ-11410 */ guardian?: boolean }
+export interface AddForm { date: string; adults: string; children: string; /** REQ-11410 */ guardian?: boolean; /** REQ-11723 */ optionId?: string; addonIds?: string[] }
 
 const COPY = {
   es: {
@@ -32,6 +32,11 @@ export function addFormCopy(lang: Lang): AddFormCopy {
   return lang === "en" ? COPY.en : COPY.es;
 }
 
+/** REQ-11728: lo elegido en la ficha pasa al formulario; un boleto que ya no se ofrece no cambia el que está puesto. */
+export function addFormFromFicha(e: { date: string; optionId: string; adults: number; children: number; addonIds: string[] }, optionIds: string[]): { date: string; adults: string; children: string; optionId: string | null; addonIds: string[] } {
+  return { date: e.date, adults: String(e.adults), children: String(e.children), optionId: optionIds.includes(e.optionId) ? e.optionId : null, addonIds: e.addonIds };
+}
+
 const isDay = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 const int = (s: string) => (/^-?\d+$/.test(s.trim()) ? Number(s.trim()) : NaN);
 
@@ -45,7 +50,7 @@ export function addRequestDraft(loc: AddLocator, ref: string, form: AddForm): { 
   if (!(adults >= 1 && adults <= 20) || !(children >= 0 && children <= 20)) return { ok: false, error: c.people };
   // REQ-11410: con menores, la casilla del padre, madre o tutor es obligatoria.
   if (children > 0 && form.guardian !== true) return { ok: false, error: c.guardian };
-  return { ok: true, body: { source: loc.source, slug: loc.slug, lang: loc.lang, ref: ref.trim().toLowerCase(), date: form.date, adults, children, kind: "experiencia", ...(children > 0 ? { guardian: true } : {}) } };
+  return { ok: true, body: { source: loc.source, slug: loc.slug, lang: loc.lang, ref: ref.trim().toLowerCase(), date: form.date, adults, children, kind: "experiencia", ...(children > 0 ? { guardian: true } : {}), ...(form.optionId ? { optionId: form.optionId } : {}), ...(form.addonIds?.length ? { addonIds: form.addonIds } : {}) } };
 }
 
 /** Respuesta de la ruta → aviso. Los errores del servidor vienen en español: en inglés se da uno genérico. */

@@ -118,8 +118,9 @@ jobs:
           npx wrangler d1 execute travel-puzzle --remote --json \
             --command 'SELECT "status", "nextPage", "totalPages", "runStartedAt" FROM "SyncMetadata" WHERE "provider" = '"'"'tangol'"'"'' > tmp/tangol-export/sync.json
           # REQ-3519: lo que ya está en la copia exacta de Tangol (para no reescribir lo que no cambió).
+          # REQ-11454: solo la última huella de cada producto (misma consulta que src/tangol/diario.ts).
           npx wrangler d1 execute travel-puzzle --remote --json \
-            --command 'SELECT "externalId", "rawHash", "lastSeenAt" FROM "ProviderRecord" WHERE "provider" = '"'"'tangol'"'"'' > tmp/tangol-export/provider-record.json
+            --command 'SELECT * FROM (WITH RECURSIVE ids(x) AS (SELECT (SELECT "externalId" FROM "ProviderRecord" WHERE "provider" = '"'"'tangol'"'"' ORDER BY "externalId" LIMIT 1) UNION ALL SELECT (SELECT "externalId" FROM "ProviderRecord" WHERE "provider" = '"'"'tangol'"'"' AND "externalId" > x ORDER BY "externalId" LIMIT 1) FROM ids WHERE x IS NOT NULL) SELECT x AS "externalId", (SELECT "rawHash" FROM "ProviderRecord" WHERE "provider" = '"'"'tangol'"'"' AND "externalId" = x ORDER BY "lastSeenAt" DESC LIMIT 1) AS "rawHash" FROM ids WHERE x IS NOT NULL)' > tmp/tangol-export/provider-record.json
           # REQ-10876 / REQ-10877 (D1): presencia de los tours de Tangol para el cierre (tope del 80 % y ocultar tras dos corridas).
           npx wrangler d1 execute travel-puzzle --remote --json \
             --command 'SELECT "externalId", "syncStatus", "missingRuns", "isActive", "lastSeenAt", "cityId" FROM "Tour" WHERE "providerId" = '"'"'tangol'"'"'' > tmp/tangol-export/tangol-tours.json

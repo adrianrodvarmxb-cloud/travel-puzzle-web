@@ -16,7 +16,7 @@ import { descripcionPropia, leerD1 } from '@/seo/descripcion-ficha';
 import { allTours, fichaTours, findCity, type CityNode, type CountryNode } from '@/destinations/lib/catalog';
 import { tourPage } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
-import { destinosLanguage, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
+import { destinosLanguage, getDestinations, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import type { SupportedLanguage } from '@/types';
 import { tagProviderReviews } from '@/ficha/lib/closing-view';
 import { loadTourDetailProps } from '@/tours/detail-props';
@@ -50,6 +50,10 @@ import { tourFichaDeps } from '@/ficha/source-tour';
 import { loadOtherExperiences, cachedOtherExperiencesDeps } from '@/ficha/others'; // REQ-10862
 import { paidInRecommendations } from '@/booking/lib/flags'; // REQ-014
 import { localCurrencyOn } from '@/ficha/lib/flags'; // REQ-10893
+import { AtraccionesNav } from '@/components/destinations/AtraccionesNav'; // REQ-11731
+import { atracciones } from '@/destinations/lib/atracciones';
+import { AtraccionView, atraccionDe } from '@/components/destinations/AtraccionView'; // REQ-11579
+import { atraccionPage } from '@/destinations/lib/page-model';
 import type { FichaLang } from '@/ficha/lib/model';
 
 export const dynamic = 'force-dynamic';
@@ -79,7 +83,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // REQ-667 (Gate 3): tourPage recibe el idioma de la URL (con la bandera apagada, español como hoy).
     const { lang, hreflang } = await destinosLanguage();
     const r = await resolve(params, lang);
-    if (!r) return {};
+    if (!r) {
+        const a = await atraccionDe(await params, lang); // REQ-11579
+        return a ? toMetadata(atraccionPage(a.pagina, a.lugar, siteUrl(), lang).meta, null, { hreflang }) : {};
+    }
     // REQ-11032: resumen y punto de encuentro de la fila (lectura en caché) para el punto destacado de la description.
     const detail = r.tour.kind === 'own' ? null : await metaDetailFor(r.tour.id, lang);
     const meta = tourPage({ country: r.country, city: r.city, tour: r.tour, siteUrl: siteUrl(), lang, detail, labels: taxonomyLabelsEnabled(process.env as Record<string, string | undefined>), rates: r.tour.kind === 'own' ? null : await loadFx().catch(() => null) /* REQ-11211 */ }).meta;
@@ -108,7 +115,11 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
     if (!primeraPiezaOn()) notFound();
     const { lang } = await destinosLanguage();
     const r = await resolve(params, lang);
-    if (!r) notFound();
+    if (!r) {
+        const a = await atraccionDe(await params, lang); // REQ-11579
+        if (!a) notFound();
+        return <AtraccionView {...a} lang={lang} />;
+    }
     const { country, city, tour } = r;
     // T5 (REQ-415, REQ-416, G-T9): etiqueta de formato y copy por formato, tras TAXONOMY_LABELS_ENABLED.
     const labels = taxonomyLabelsEnabled(process.env as Record<string, string | undefined>);
@@ -161,7 +172,16 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         // Si el modelo no se arma, sigue la plantilla de hoy. Apagar la bandera devuelve la plantilla de hoy.
         const envUnica = process.env as Record<string, string | undefined>;
         // REQ-1101 (D07): el mismo pie del home, una sola vez por ficha, en cualquiera de las dos plantillas.
-        const footer = <SiteFooter {...siteFooterFromEnv(envUnica)} />;
+        // REQ-11731: la ficha enlaza a las atracciones que visita (mismo árbol en caché).
+        const lugares = await getDestinations()
+            .then((arbol) => atracciones(arbol, { pais: country.slug, ciudad: city.slug }).filter((a) => a.tours.some((t) => t.id === tour.id)))
+            .catch((e) => { console.error('[ficha] atracciones:', e); return []; });
+        const footer = (
+            <>
+                {lugares.length > 0 && <div className="tp-dark flow-root"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} /></div></div>}
+                <SiteFooter {...siteFooterFromEnv(envUnica)} />
+            </>
+        );
         const h = await headers();
         if (tourUsesFichaUnica(envUnica, row?.providerId, h.get('host'))) {
             const fichaLang = (['es', 'en', 'pt', 'fr', 'de', 'it'].includes(language) ? language : 'es') as FichaLang;

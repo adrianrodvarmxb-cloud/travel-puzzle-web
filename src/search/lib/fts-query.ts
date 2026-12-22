@@ -39,7 +39,7 @@ export function ftsQueries(text: string, place?: string | null): string[] {
   return [...new Set(list)];
 }
 
-/** Reconstruye el índice desde los tours activos: título y resumen por idioma + nombres del lugar en todos los idiomas. */
+/** Llenado completo de una vez, como en la migración 0011. En producción se usa `rangeInsertSql` (REQ-11722). */
 export const REBUILD_SQL = [
   `DELETE FROM "TourSearch"`,
   `INSERT INTO "TourSearch" ("tourId", "language", "title", "brief", "place")
@@ -52,9 +52,37 @@ export const REBUILD_SQL = [
    LEFT JOIN "Country" co ON co."id" = t."countryId"`,
 ];
 
+/**
+ * REQ-11722: el índice se rehace por tramos de `TourTranslation.rowid` (TourSearch.rowid = ese rowid), cada tramo en
+ * una transacción. CROSS JOIN y `+` obligan a recorrer por rowid: sin eso el planificador entra por
+ * `Tour_isActive_idx` y lee todos los tours en cada tramo. Los nombres del lugar se leen una sola vez y entran como
+ * JSON { id: nombres } (?3 ciudades, ?4 países): con json_each por fila cada tramo leía 14 filas por traducción.
+ * Con `stem`, ?5 es un JSON { rowid: raíces }.
+ */
+export const RANGE_ROWS = 2000;
+export const RANGE_DELETE_SQL = `DELETE FROM "TourSearch" WHERE rowid BETWEEN ?1 AND ?2`;
+export const placeNamesSql = (table: "City" | "Country") => `SELECT "id", (SELECT group_concat(value, ' ') FROM json_each(x."translations")) AS "names" FROM "${table}" x`;
+const byKey = (param: string, key: string) => `COALESCE(json_extract(${param}, '$."' || ${key} || '"'), '')`;
+export const rangeInsertSql = (stem: boolean) => `INSERT INTO "TourSearch" (rowid, "tourId", "language", "title", "brief", "place"${stem ? ', "stem"' : ""})
+   SELECT tr.rowid, tr."tourId", tr."language", tr."title", COALESCE(tr."brief", ''),
+          ${byKey("?3", 't."cityId"')} || ' ' || ${byKey("?4", 't."countryId"')}${stem ? `, ${byKey("?5", "tr.rowid")}` : ""}
+   FROM "TourTranslation" tr
+   CROSS JOIN "Tour" t ON t."id" = tr."tourId" AND +t."isActive" = 1
+   WHERE tr.rowid BETWEEN ?1 AND ?2`;
+/** REQ-11722: 1 fila si la primera traducción activa no está en el índice. Se llena de atrás hacia adelante, así que esa es la última en entrar. */
+export const INDEX_INCOMPLETE_SQL = `SELECT f.r FROM (SELECT tr.rowid AS r FROM "TourTranslation" tr
+   CROSS JOIN "Tour" t ON t."id" = tr."tourId" AND +t."isActive" = 1 ORDER BY tr.rowid LIMIT 1) f
+   WHERE NOT EXISTS (SELECT 1 FROM "TourSearch" s WHERE s.rowid = f.r)`;
+
+/**
+ * REQ-11454: coincidencias que se agrupan. «tour» está en casi todas las filas: agruparlas todas leía 57,989 filas por
+ * búsqueda; con las 6,000 más relevantes, 15,488. Hasta 6 filas por tour alcanzan para los 1,000 de `SEARCH_LIMIT`.
+ */
+export const MAX_MATCHES = 6000;
+
 /** Ids por relevancia; busca en todos los idiomas y pone primero lo que coincide en el idioma del visitante. */
-export const SEARCH_SQL = `SELECT "tourId" FROM "TourSearch" WHERE "TourSearch" MATCH ?1
-  GROUP BY "tourId" ORDER BY MAX("language" = ?2) DESC, MIN(rank) LIMIT ?3`;
+export const SEARCH_SQL = `SELECT "tourId" FROM (SELECT "tourId", "language", rank AS "score" FROM "TourSearch" WHERE "TourSearch" MATCH ?1 ORDER BY rank LIMIT ${MAX_MATCHES})
+  GROUP BY "tourId" ORDER BY MAX("language" = ?2) DESC, MIN("score") LIMIT ?3`;
 
 /** Interruptor SEARCH_V2_ENABLED (apagado por defecto). */
 export const isSearchV2 = (v: string | undefined) => v === "true";

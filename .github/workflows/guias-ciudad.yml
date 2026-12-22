@@ -73,6 +73,8 @@ jobs:
 
       - name: Validar y agregar a guias.json
         id: validar
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # REQ-11714: leer la reserva sin topar el límite sin credencial
         run: |
           B="$RUNNER_TEMP/guias"; echo "Validador de guías de ciudad" > "$B/paso"
           if ! npx tsx src/scripts/guias-ciudad.ts validar "$B/guias.json" --agregar --salida "$B/resultado.json"; then

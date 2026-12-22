@@ -125,6 +125,8 @@ export function buildArmaTuViajeModel(input: {
   esimAdvisorCountries?: readonly string[];
   /** T7 (REQ-429): primera tarjeta por formato (TAXONOMY_CART_ENABLED). */
   firstByFormat?: boolean;
+  /** REQ-11723: false = complementos aunque no haya otro tour que sugerir (por omisión, true: REQ-108). */
+  requireTour?: boolean;
   /** REQ-11428: idioma de la página (fecha y costo de la pieza; las tarjetas se traducen al pintar). */
   lang?: CartLang;
 }): ArmaTuViajeModel {
@@ -171,6 +173,7 @@ export function buildArmaTuViajeModel(input: {
     rules: DEFAULT_RULES,
     flags: input.flags,
     firstByFormat: input.firstByFormat,
+    requireTour: input.requireTour,
   });
 
   return {

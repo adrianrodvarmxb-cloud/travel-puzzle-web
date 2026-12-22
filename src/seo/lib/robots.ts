@@ -8,6 +8,8 @@ import { catalogName } from "@/tours/lib/catalog-name";
 import { LOCALES } from "@/i18n/lib/locales";
 
 export const AI_SEARCH_BOTS = ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot", "Claude-User"] as const;
+// REQ-11741: abren un enlace porque una persona lo pidió; no indexan. ChatGPT pone utm_source=chatgpt.com en sus enlaces.
+export const PERSONA_BOTS: readonly string[] = ["ChatGPT-User", "Claude-User"];
 
 /**
  * REQ-11030 (PO, 5-12-2026: «Como los referentes»; reemplaza el «sin Disallow» de REQ-103): como Civitatis, GetYourGuide y
@@ -32,8 +34,7 @@ export function disallowLines({ conParametros = true }: { conParametros?: boolea
 
 // REQ-103 REQ-585 REQ-11030: Bingbot y Googlebot caen en «*»; los buscadores con IA tienen las mismas reglas (como GetYourGuide).
 export function robotsTxt({ sitemapUrl }: { sitemapUrl?: string }): string {
-  const reglas = disallowLines().join("\n");
-  const groups = ["*", ...AI_SEARCH_BOTS].map((ua) => `User-agent: ${ua}\nAllow: /\n${reglas}`);
+  const groups = ["*", ...AI_SEARCH_BOTS].map((ua) => `User-agent: ${ua}\nAllow: /\n${disallowLines({ conParametros: !PERSONA_BOTS.includes(ua) }).join("\n")}`);
   // REQ-11467: un solo grupo con varios User-agent (RFC 9309 §2.2.1) para los lectores de vista previa.
   const previas = disallowLines({ conParametros: false }).join("\n");
   groups.push(`${LINK_PREVIEW_BOTS.map((ua) => `User-agent: ${ua}`).join("\n")}\nAllow: /\n${previas}`);

@@ -57,7 +57,9 @@ describe("resultado del cobro o la liberación", () => {
     expect(lineaDinero({ tipo: "manual", accion: "cobrar" })).toContain("El proveedor confirmó, cobra desde el panel");
     expect(asuntoDinero(R, { tipo: "manual", accion: "cobrar" })).toBeNull();
     const e = { tipo: "error" as const, accion: "cobrar" as const, motivo: "Stripe rechazó la captura" };
-    expect(lineaDinero(e)).toBe("No se pudo cobrar: Stripe rechazó la captura. No se reintentó; hazlo desde el panel (/admin/solicitudes).");
+    // REQ-11658: el cobro ya se reintentó 3 veces (settleHold); el aviso no puede decir que no.
+    expect(lineaDinero(e)).toBe("No se pudo cobrar: Stripe rechazó la captura. Se reintentó 3 veces; hazlo desde el panel (/admin/solicitudes).");
+    expect(lineaDinero({ ...e, accion: "liberar" })).toBe("No se pudo liberar: Stripe rechazó la captura. No se reintentó; hazlo desde el panel (/admin/solicitudes).");
     expect(asuntoDinero(R, e)).toBe("Falló el cobro automático TP-SOL-20261211-ABCD: Exotic Escapes");
   });
 
@@ -65,5 +67,11 @@ describe("resultado del cobro o la liberación", () => {
     expect(lineaDinero({ tipo: "liberado", centavos: 250_000 })).toBe("Se liberó la retención de MXN $2,500 en la tarjeta del cliente (gate D, sin cargo).");
     expect(asuntoDinero(R, { tipo: "liberado", centavos: 250_000 })).toBe("Retención liberada TP-SOL-20261211-ABCD: Exotic Escapes · MXN $2,500");
     expect(lineaDinero({ tipo: "manual", accion: "liberar" })).toContain("libera la retención desde el panel");
+  });
+
+  it("REQ-11701: una pieza del carrito (sin retención) lleva su propia línea y el asunto normal", () => {
+    const d = { tipo: "pieza", texto: "Pieza del carrito (viaje TPV-20261221-9F3A1C2B, sin retención): el prestador no confirmó; la pieza quedó sin cobro." } as const;
+    expect(lineaDinero(d)).toBe(d.texto);
+    expect(asuntoDinero(R, d)).toBeNull();
   });
 });

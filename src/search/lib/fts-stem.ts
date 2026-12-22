@@ -4,7 +4,7 @@
  * Mismos gates que REQ-122: exacta primero (con su raíz y sus sinónimos), prefijo solo en la última palabra, respaldo
  * de prefijo en todas; el destino limita a la columna `place`. La coincidencia exacta pesa más que la raíz en bm25.
  */
-import { MAX_WORDS } from "./fts-query";
+import { MAX_MATCHES, MAX_WORDS } from "./fts-query";
 import { searchTokens, singular, STOPWORDS } from "./words";
 import { stemEs, STEM_VERSION } from "./stem";
 import { expandSynonyms, type QueryPart, type SynonymMap } from "./synonyms";
@@ -43,24 +43,11 @@ export function ftsStemQueries(text: string, place: string | null | undefined, s
  * GROUP BY («unable to use function bm25 in the requested context», y una subconsulta se aplana): se fijan los pesos
  * para esta consulta con `rank MATCH 'bm25(…)'` (FTS5) y se agrupa con MIN(rank), como SEARCH_SQL.
  */
-export const SEARCH_STEM_SQL = `SELECT "tourId" FROM "TourSearch" WHERE "TourSearch" MATCH ?1 AND rank MATCH 'bm25(${BM25_WEIGHTS.map((w) => w.toFixed(1)).join(", ")})'
-  GROUP BY "tourId" ORDER BY MAX("language" = ?2) DESC, MIN(rank) LIMIT ?3`;
+export const SEARCH_STEM_SQL = `SELECT "tourId" FROM (SELECT "tourId", "language", rank AS "score" FROM "TourSearch" WHERE "TourSearch" MATCH ?1 AND rank MATCH 'bm25(${BM25_WEIGHTS.map((w) => w.toFixed(1)).join(", ")})' ORDER BY rank LIMIT ${MAX_MATCHES})
+  GROUP BY "tourId" ORDER BY MAX("language" = ?2) DESC, MIN("score") LIMIT ?3`;
 
-/** Igual que REBUILD_SQL pero con la columna stem vacía; la llena `stemRows` en JS (D1 no admite tokenizadores propios). */
-export const REBUILD_STEM_SQL = [
-  `DELETE FROM "TourSearch"`,
-  `INSERT INTO "TourSearch" ("tourId", "language", "title", "brief", "place", "stem")
-   SELECT tr."tourId", tr."language", tr."title", COALESCE(tr."brief", ''),
-          COALESCE((SELECT group_concat(value, ' ') FROM json_each(c."translations")), '') || ' ' ||
-          COALESCE((SELECT group_concat(value, ' ') FROM json_each(co."translations")), ''), ''
-   FROM "TourTranslation" tr
-   JOIN "Tour" t ON t."id" = tr."tourId" AND t."isActive" = 1
-   LEFT JOIN "City" c ON c."id" = t."cityId"
-   LEFT JOIN "Country" co ON co."id" = t."countryId"`,
-];
-/** Filas en español a las que se les calcula la raíz. */
-export const STEM_SOURCE_SQL = `SELECT rowid AS "rid", "title", "brief" FROM "TourSearch" WHERE "language" = 'es'`;
-export const STEM_UPDATE_SQL = `UPDATE "TourSearch" SET "stem" = ?1 WHERE rowid = ?2`;
+/** Traducciones en español de un tramo, para calcular sus raíces en JS (D1 no admite tokenizadores propios). */
+export const STEM_SOURCE_SQL = `SELECT rowid AS "rid", "title", "brief" FROM "TourTranslation" WHERE rowid BETWEEN ?1 AND ?2 AND +"language" = 'es'`;
 
 /** Texto → raíces separadas por espacio (sin palabras vacías ni repetidas). Solo español. */
 // REQ-360

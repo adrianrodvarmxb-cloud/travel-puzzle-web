@@ -35,6 +35,9 @@ export interface TranslationRow {
   url: string;
 }
 
+/** REQ-135: FREETOUR repite Taipei con dos ids; la canónica firmada es 4200 (src/geo/data/city-aliases.csv). REQ-11720: su tour comparte página. */
+const CITY_ALIAS: Readonly<Record<number, number>> = { 6172: 4200 };
+
 /** Convierte un tour de la API en la fila del tour y sus traducciones. Pura. */
 export function toTourRows(api: TourAPI, seenAt: Date): { tour: TourRow; translations: TranslationRow[] } {
   const tour: TourRow = {
@@ -49,7 +52,7 @@ export function toTourRows(api: TourAPI, seenAt: Date): { tour: TourRow; transla
     categoryId: api.categoryId,
     rating: api.rating ?? null,
     reviewsNumber: api.reviewsNumber ?? 0,
-    cityId: api.cityId,
+    cityId: CITY_ALIAS[api.cityId] ?? api.cityId,
     countryId: api.countryId,
     meetingPoint: api.meetingPoint,
     includes: api.includes ?? [],
