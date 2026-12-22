@@ -13,7 +13,7 @@ import type { IdiomaTraducido } from "@/legal/lib/traducciones/tipos";
 import { GUARANTEE_1711, GUARANTEE_L } from "./guarantees";
 import { NO_SHOW_G } from "@/legal/lib/no-show";
 import { FAQ_LEGEND_K } from "./closing-view";
-import { PROVIDER_GUARANTEES } from "./provider-guarantees";
+import { CANCELACION_EN_FICHA, PROVIDER_GUARANTEES } from "./provider-guarantees";
 
 type Trad = Record<IdiomaTraducido, string>;
 
@@ -89,12 +89,12 @@ const fuentes = (): readonly Fuente[] => [
     it: "Per confermare, l'operatore richiede un acconto non rimborsabile tra il 30 % e il 50 % del totale, in base all'anticipo e ai servizi; il saldo si paga almeno 30 giorni prima del viaggio.",
     de: "Zur Bestätigung verlangt der Veranstalter eine nicht erstattungsfähige Anzahlung von 30 % bis 50 % des Gesamtbetrags, je nach Vorlauf und Leistungen; der Rest ist spätestens 30 Tage vor der Reise fällig.",
   }],
-  [PROVEEDOR("ag-tas", 1).es, {
-    en: PROVEEDOR("ag-tas", 1).en,
-    pt: "Cancelamento por escrito: até 30 dias antes, cobra-se 30 % do total; de 15 a 29 dias, 70 %; com menos de 15 dias, 100 %.",
-    fr: "Annulation par écrit : jusqu'à 30 jours avant, 30 % du total est facturé ; de 15 à 29 jours, 70 % ; à moins de 15 jours, 100 %.",
-    it: "Cancellazione per iscritto: fino a 30 giorni prima si addebita il 30 % del totale; da 15 a 29 giorni, il 70 %; con meno di 15 giorni, il 100 %.",
-    de: "Schriftliche Stornierung: bis 30 Tage vorher werden 30 % des Gesamtbetrags berechnet; 15 bis 29 Tage vorher 70 %; weniger als 15 Tage vorher 100 %.",
+  [CANCELACION_EN_FICHA.es, {
+    en: CANCELACION_EN_FICHA.en,
+    pt: "O cancelamento segue o prazo e as condições que você vê nesta página antes de pagar.",
+    fr: "L'annulation suit le délai et les conditions affichés sur cette fiche avant le paiement.",
+    it: "La cancellazione segue il termine e le condizioni che vedi in questa scheda prima di pagare.",
+    de: "Für die Stornierung gelten die Frist und die Bedingungen, die Sie auf dieser Seite vor der Zahlung sehen.",
   }],
   [PROVEEDOR("ag-tas", 2).es, {
     en: PROVEEDOR("ag-tas", 2).en,
@@ -110,13 +110,6 @@ const fuentes = (): readonly Fuente[] => [
     it: "Qualsiasi problema a destinazione va comunicato per iscritto all'operatore entro le prime 24 ore, così che possa risolverlo sul momento.",
     de: "Probleme vor Ort sind dem Veranstalter innerhalb der ersten 24 Stunden schriftlich zu melden, damit er sie sofort lösen kann.",
   }],
-  [PROVEEDOR("ag-fch", 0).es, {
-    en: PROVEEDOR("ag-fch", 0).en,
-    pt: "Reembolso de 100 %, 90 %, 80 %, 70 % ou 50 % se você cancelar com 46, 30, 17, 11 ou 3 dias de antecedência; sem reembolso com menos de 3 dias.",
-    fr: "Remboursement de 100 %, 90 %, 80 %, 70 % ou 50 % selon que vous annulez 46, 30, 17, 11 ou 3 jours à l'avance ; aucun remboursement à moins de 3 jours.",
-    it: "Rimborso del 100 %, 90 %, 80 %, 70 % o 50 % se cancelli con 46, 30, 17, 11 o 3 giorni di anticipo; nessun rimborso con meno di 3 giorni.",
-    de: "Erstattung von 100 %, 90 %, 80 %, 70 % oder 50 %, je nachdem, ob Sie 46, 30, 17, 11 oder 3 Tage vorher stornieren; keine Erstattung bei weniger als 3 Tagen.",
-  }],
   [PROVEEDOR("ag-fch", 1).es, {
     en: PROVEEDOR("ag-fch", 1).en,
     pt: "O operador não altera as tarifas contratadas, exceto por variação do câmbio USD/RMB ou reservas de última hora.",
@@ -124,8 +117,8 @@ const fuentes = (): readonly Fuente[] => [
     it: "L'operatore non modifica le tariffe contrattate, salvo variazioni del cambio USD/RMB o prenotazioni dell'ultimo minuto.",
     de: "Der Veranstalter ändert die vereinbarten Preise nicht, außer bei Schwankungen des Wechselkurses USD/RMB oder bei Last-Minute-Buchungen.",
   }],
-  [PROVEEDOR("ag-bbt", 0).es, {
-    en: PROVEEDOR("ag-bbt", 0).en,
+  [PROVEEDOR("cmw1i6ny60000psp7qpewtc21", 0).es, {
+    en: PROVEEDOR("cmw1i6ny60000psp7qpewtc21", 0).en,
     pt: "Se você cancelar a tempo, reembolsamos o total que você pagou, em pesos mexicanos, assim que o operador nos devolver o pagamento.",
     fr: "Si vous annulez à temps, nous vous remboursons la totalité de ce que vous avez payé, en pesos mexicains, dès que l'opérateur nous restitue le paiement.",
     it: "Se cancelli in tempo, ti rimborsiamo tutto quello che hai pagato, in pesos messicani, non appena l'operatore ci restituisce il pagamento.",
