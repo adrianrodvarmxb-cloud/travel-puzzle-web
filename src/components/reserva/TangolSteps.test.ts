@@ -38,6 +38,15 @@ function pagina(query: Record<string, string>, fx: typeof FX | null = null): Flo
 }
 
 describe("REQ-10959: cuerpos de Tangol en la página de reserva", () => {
+  it("REQ-11748: la fecha se lee completa en fecha y horario y en personas, y el calendario no va sobre blanco", () => {
+    const q = { fecha: "2026-12-02", opcion: "A", adultos: "2" };
+    const con = r(createElement(TangolDateTimeBody, { page: pagina({ fecha: "2026-12-02" }), lang: "es" }));
+    expect(con).toContain("Horarios del miércoles 2 de diciembre de 2026");
+    expect(con).toMatch(/data-calendario="true" class="[^"]*bg-\[#121D45\][^"]*text-white"/);
+    expect(r(createElement(TangolPeopleBody, { page: pagina(q), lang: "es" }))).toContain("miércoles 2 de diciembre de 2026 · 08:00");
+    expect(r(createElement(TangolPeopleBody, { page: pagina(q), lang: "en" }))).toContain("Wednesday, December 2, 2026 · 08:00");
+  });
+
   it("REQ-10959: fecha y horario: los días ofrecidos enlazan con su fecha; con fecha elegida salen las opciones con horario, precio público y enlace a personas", () => {
     const sin = r(createElement(TangolDateTimeBody, { page: pagina({}), lang: "es" }));
     expect(sin).toContain('href="/reservar/tour-ejemplo?paso=date-time&amp;adultos=1&amp;ninos=0&amp;bebes=0&amp;fecha=2026-12-02"');
