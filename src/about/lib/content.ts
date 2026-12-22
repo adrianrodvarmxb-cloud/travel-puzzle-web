@@ -19,7 +19,7 @@ export type AboutSection =
   | (Base & { kind: "facts"; intro: string; rows: { label: string; value: string }[]; link: { label: string; href: string } })
   | (Base & { kind: "stats" })
   | (Base & { kind: "quote"; text: string })
-  | (Base & { kind: "team"; members: { name: string; role: string; photo: string | null }[]; note: string });
+  | (Base & { kind: "team"; members: { name: string; role: string; photo: string | null; trayectoria: string; linkedin?: string }[]; note: string });
 
 export interface AboutContent {
   eyebrow: string;
@@ -118,8 +118,8 @@ const ES = (): AboutContent => ({
       id: "equipo", kind: "team", status: "aprobado", eyebrow: "Equipo", title: "Socios fundadores",
       // REQ-11262 (PO, 11-12-2026): «A los dos nos pones como socios fundadores»; fotos de LinkedIn; cargos en inglés («CEO & Founder», PO 12-12 01:14 UTC).
       members: [
-        { name: "Claudia Leticia Rodríguez Laveaga", role: "CEO & Founder", photo: "/nosotros/claudia-rodriguez.jpg" },
-        { name: "Adrián Rodvar", role: "Co-Founder & Growth Marketing Director", photo: "/nosotros/adrian-rodvar.jpg" },
+        { name: "Claudia Leticia Rodríguez Laveaga", role: "CEO & Founder", photo: "/nosotros/claudia-rodriguez.jpg", trayectoria: "Viaja desde los 22 años y ha visitado más de 40 países." },
+        { name: "Adrián Rodvar", role: "Co-Founder & Growth Marketing Director", photo: "/nosotros/adrian-rodvar.jpg", trayectoria: "Antes, siete años en experiencia del cliente en Telmex (2016 a 2023).", linkedin: "https://www.linkedin.com/in/adrianrodvar/" },
       ],
       note: "",
     },
@@ -170,8 +170,8 @@ const EN = (): AboutContent => ({
     {
       id: "equipo", kind: "team", status: "aprobado", eyebrow: "Team", title: "Co-founders",
       members: [
-        { name: "Claudia Leticia Rodríguez Laveaga", role: "CEO & Founder", photo: "/nosotros/claudia-rodriguez.jpg" },
-        { name: "Adrián Rodvar", role: "Co-Founder & Growth Marketing Director", photo: "/nosotros/adrian-rodvar.jpg" },
+        { name: "Claudia Leticia Rodríguez Laveaga", role: "CEO & Founder", photo: "/nosotros/claudia-rodriguez.jpg", trayectoria: "Traveling since age 22, with more than 40 countries visited." },
+        { name: "Adrián Rodvar", role: "Co-Founder & Growth Marketing Director", photo: "/nosotros/adrian-rodvar.jpg", trayectoria: "Before that, seven years in customer experience at Telmex (2016 to 2023).", linkedin: "https://www.linkedin.com/in/adrianrodvar/" },
       ],
       note: "",
     },

@@ -92,6 +92,7 @@ describe("REQ-11261: historia de Nosotros con los datos del PO", async () => {
 describe("REQ-11262: Claudia y Adrián salen como socios fundadores, con foto, y se muestran con el texto aprobado", async () => {
   const { aboutContent, visibleAboutSections } = await import("./content");
   const { existsSync } = await import("node:fs");
+  const { AUTHORS } = await import("@/blog/content/authors");
   it("REQ-11262: equipo con los dos socios fundadores y sus fotos en public/, visibles con el texto aprobado por el PO", () => {
     for (const lang of ["es", "en"]) {
       const c = aboutContent(lang);
@@ -100,6 +101,9 @@ describe("REQ-11262: Claudia y Adrián salen como socios fundadores, con foto, y
       expect(members.map((m) => m.name)).toEqual(["Claudia Leticia Rodríguez Laveaga", "Adrián Rodvar"]);
       expect(members.map((m) => m.role)).toEqual(["CEO & Founder", "Co-Founder & Growth Marketing Director"]);
       for (const m of members) expect(m.photo && existsSync(`public${m.photo}`)).toBe(true);
+      // REQ-11841: trayectoria breve; el perfil de LinkedIn es el mismo del marcado y Claudia no lleva el suyo sin su OK
+      expect(members.every((m) => m.trayectoria.length > 0 && m.trayectoria.length <= 90)).toBe(true);
+      expect(members.map((m) => m.linkedin ?? null)).toEqual([null, AUTHORS.adrian.sameAs[0]]);
       expect(visibleAboutSections(c).some((s) => s.id === "equipo")).toBe(true);
       expect(visibleAboutSections(c).some((s) => s.id === "historia")).toBe(true);
     }
