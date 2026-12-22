@@ -13,6 +13,7 @@
  *   compra de Tangol no cambian (FREETOUR nunca llega a Mila, decisión 42, REQ-148). Otro proveedor, null.
  * Puro: sin Prisma, sin `fetch`, sin `process.env` (banderas y clasificador llegan por parámetro).
  */
+import { aplicarPractica, type PracticaTraducida } from "@/traducciones/lib/practica"; // REQ-11704
 import { parseSeasonMonths } from "./season-label";
 import { tangolToFicha, TANGOL, TANGOL_PARTIDOS, type TangolInput, type TangolRow } from "../adapters/tangol";
 import type { TourOptionRecord } from "./option-records";
@@ -48,6 +49,8 @@ export interface TourFichaSource {
   practical: Record<string, unknown> | null;
   /** REQ-10944: filas de `TourOption` (0036) leídas por SQL; sin ellas (o sin la migración) las opciones van sin precio. */
   options?: readonly TourOptionRecord[] | null;
+  /** REQ-11704: «Incluye», «No incluye», punto de encuentro e información importante en el idioma de la ficha; sin ella, el español. */
+  practica?: PracticaTraducida | null;
 }
 
 export interface TourFichaOptions {
@@ -131,7 +134,7 @@ export function tourFichaInput(s: TourFichaSource, o: TourFichaOptions): TangolI
     seasonMonths: parseSeasonMonths(p.seasonMonths), // REQ-11434 (0047; sin la columna, [] y la fila no sale)
   };
   const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;
-  return { row, ...commonInput(s, o, providerId, languages), optionRecords: s.options ?? [] }; // REQ-10944
+  return { row: aplicarPractica(row, o.lang === "es" ? null : s.practica ?? null) /* REQ-11704 */, ...commonInput(s, o, providerId, languages), optionRecords: s.options ?? [] }; // REQ-10944
 }
 
 /**
