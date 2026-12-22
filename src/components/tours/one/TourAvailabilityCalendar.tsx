@@ -100,11 +100,12 @@ export function TourAvailabilityCalendar({ events, tourId }: TourAvailabilityCal
 
     return (
         <div className="space-y-4">
+            {/* REQ-10933: flechas y días con ≥ 44 px de toque sin mover el diseño. */}
             {/* Month Navigation */}
             <div className="flex items-center justify-between">
                 <button
                     onClick={() => navigateMonth('prev')}
-                    className="p-2 hover:bg-muted rounded-full transition-colors"
+                    className="-m-1 p-3 hover:bg-muted rounded-full transition-colors"
                     aria-label="Previous month"
                 >
                     <ChevronLeftIcon className="w-5 h-5" />
@@ -118,7 +119,7 @@ export function TourAvailabilityCalendar({ events, tourId }: TourAvailabilityCal
 
                 <button
                     onClick={() => navigateMonth('next')}
-                    className="p-2 hover:bg-muted rounded-full transition-colors"
+                    className="-m-1 p-3 hover:bg-muted rounded-full transition-colors"
                     aria-label="Next month"
                 >
                     <ChevronRightIcon className="w-5 h-5" />
@@ -160,6 +161,7 @@ export function TourAvailabilityCalendar({ events, tourId }: TourAvailabilityCal
                             onClick={handleDateClick}
                             disabled={!hasEvents}
                             className={`
+                                relative before:absolute before:inset-y-0 before:-inset-x-0.5 before:content-['']
                                 aspect-square rounded-full text-sm font-medium transition-all
                                 ${isSelected
                                     ? 'bg-tp-blue-primary text-white'
