@@ -9,6 +9,8 @@ import { homeCopy } from '@/home/lib/copy';
 import { nameIn, type DestinationCard } from '@/home/lib/destinations';
 import { heroFocusStyle, type HeroSlide } from '@/home/lib/hero';
 import { partirTitular } from '@/home/lib/titular';
+import { PlatformTextLogo } from '@/components/layout/PlatformTextLogo';
+import { HeroVideo } from './HeroVideo';
 import { heroSlidesToMount, imgLoading, transformedSrc, transformedSrcSet } from '@/perf/lib/image';
 
 /** Respaldo si ninguna ciudad del carrusel tiene tours: una foto sin enlace. */
@@ -17,6 +19,8 @@ const FALLBACK: HeroSlide = { image: '/home/hero/venecia.webp', focus: '66% 50%'
 /** Hero: titular fijo, buscador, accesos a ciudades y la ciudad de la foto con sus tours reales. */
 /** Línea amarilla sobre el titular: el logo ya trae el lema (decisión del PO, 3 nov 2026). */
 const SHOW_HERO_EYEBROW = false;
+// REQ-11772: la portada va centrada como la de wtm.com; la tarjeta «En pantalla» y sus puntos quedan ocultos (reversible).
+const SHOW_HERO_CITY_CARD = false;
 
 export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quickCities: DestinationCard[] }) {
   const { language } = useLanguage();
@@ -27,16 +31,17 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
   const [q, setQ] = useState('');
   const [i, setI] = useState(0);
   const [want, setWant] = useState(0); // REQ-1564: la foto siguiente se pide al llegar su turno
+  const [videoOn, setVideoOn] = useState(false); // REQ-11772: con el video a la vista no se piden más fotos
   const list = slides.length ? slides : [FALLBACK];
   const n = i % list.length;
   const current = list[n];
   const city = nameIn(current.names, language);
 
   useEffect(() => {
-    if (list.length < 2) return;
+    if (list.length < 2 || videoOn) return;
     const id = setInterval(() => setWant((x) => (x + 1) % list.length), 6000);
     return () => clearInterval(id);
-  }, [list.length]);
+  }, [list.length, videoOn]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,7 +50,7 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
   };
 
   return (
-    <section className="relative flex bg-[#0A1330] min-h-[640px] items-end overflow-hidden md:min-h-[720px]">
+    <section className="relative -mt-16 flex min-h-[640px] items-center overflow-hidden bg-[#0A1330] md:-mt-20 md:min-h-[max(720px,92svh)]">{/* REQ-11772: el menú va encima */}
       {/* REQ-1564: solo se monta la foto visible y la que se pide; cambia cuando la nueva ya cargó (sin hueco). */}
       {heroSlidesToMount(list.length, n, want).map((k) => {
         const s = list[k];
@@ -71,17 +76,25 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.15)_0%,rgba(10,19,48,0.25)_30%,rgba(10,19,48,0.75)_50%,#0A1330_55%,#0A1330_100%)] md:hidden" />
       <div className="absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(10,19,48,0.25)_0%,rgba(10,19,48,0.6)_55%,#0A1330_100%)] md:block" />
 
-      <div className="relative mx-auto grid w-full max-w-[1280px] grid-cols-1 items-end gap-8 px-4 pb-14 pt-32 md:px-8 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-8">
+      <HeroVideo onPlaying={() => setVideoOn(true)} pauseLabel={c.heroPause} playLabel={c.heroPlay} />
+
+      <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-20 pt-24 text-center md:px-8 md:pt-28">
+        <div className="min-w-0">
+          {/* REQ-11772: logotipo grande al centro, como en el video. */}
+          <div className="mb-5 flex flex-col items-center gap-2 [text-shadow:0_2px_18px_rgba(10,19,48,0.85)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/icono-tp-320.webp" alt="" width={128} height={128} className="h-24 w-auto md:h-32" />
+            <PlatformTextLogo size="xl" layout="brand" onPhoto />
+          </div>
           {SHOW_HERO_EYEBROW && <p className="font-data mb-4 text-[11px] uppercase tracking-[0.3em] text-[#EAF54F] md:text-xs">{c.heroEyebrow}</p>}
           {/* REQ-11604: dos pesos como el logotipo (ligera + seminegrita) y el eslogan de marca en Caveat. */}
           <h1 className="font-display text-[42px] leading-[1.02] tracking-[-0.02em] text-white [text-shadow:0_2px_18px_rgba(10,19,48,0.85)] md:text-7xl">
             {titular.ligera && <span className="font-extralight">{titular.ligera}</span>}<span className="font-semibold">{titular.fuerte}</span>
           </h1>
           <p className="font-slogan mb-7 mt-2 text-3xl text-[#EAF54F] md:text-4xl">{c.heroSlogan}</p>
-          <form onSubmit={submit} role="search" className="flex max-w-2xl flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl sm:flex-row">
+          <form onSubmit={submit} role="search" className="mx-auto flex max-w-2xl flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl sm:flex-row">
             <label htmlFor="home-search" className="sr-only">{c.searchPlaceholder}</label>
-            <div className="relative flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white px-4">
+            <div className="relative flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white px-4 text-left">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#304A9F" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
               <input id="home-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={c.searchPlaceholder} className="peer min-w-0 flex-1 bg-transparent py-4 text-base text-[#0A1330] outline-none placeholder:text-transparent sm:placeholder:text-gray-500" />
               {/* REQ-173: en celular, frase corta para que no se corte; solo CSS, mismo HTML en servidor y navegador (INC-001). */}
@@ -90,7 +103,7 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
             <button type="submit" className="rounded-xl bg-[#C12909] px-7 py-4 font-semibold text-white transition-opacity hover:opacity-90">{c.searchCta}</button>
           </form>
           {quickCities.length > 0 && (
-            <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+            <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
               {quickCities.map((d) => (
                 <Link key={d.cityId} href={`/tours?countryId=${d.countryId}&cityId=${d.cityId}`} className="shrink-0 whitespace-nowrap rounded-full border border-white/25 px-3.5 py-2 text-sm text-[#DCE4F5] transition-colors hover:border-[#008DFF] hover:text-white">
                   {nameIn(d.names, language)}
@@ -100,8 +113,8 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
           )}
         </div>
 
-        {current.tours > 0 && (
-          <div className="flex flex-col gap-3 lg:col-span-4">
+        {SHOW_HERO_CITY_CARD && current.tours > 0 && (
+          <div className="mx-auto mt-6 flex max-w-sm flex-col gap-3 text-left">
             <div className="rounded-2xl border border-white/20 bg-[#0A1330]/55 px-5 py-4 backdrop-blur-xl">
               <p className="font-display text-2xl font-semibold text-white">{city}</p>
               <p className="mb-3 text-sm text-[#A9B6D6]">{c.tours(current.toursText ?? String(current.tours)) /* REQ-3380 */}</p>
