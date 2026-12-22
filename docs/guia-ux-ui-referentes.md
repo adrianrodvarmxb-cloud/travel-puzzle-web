@@ -93,5 +93,5 @@ Excepción de Adri a la compra como invitado que recomienda Baymard: se compra c
 ## Correos
 | Clave | Regla | Fuente |
 |---|---|---|
-| UX-80 | El título del correo dice en qué estado quedó la reserva (confirmada, recibida, liberada). | [NN heurística 1, estado visible](https://www.nngroup.com/articles/ten-usability-heuristics/) |
-| UX-81 | Los enlaces llevan un nombre que dice a dónde van, no la dirección completa. | [NN enlaces](https://www.nngroup.com/articles/writing-links/) |
+| UX-97 | El título del correo dice en qué estado quedó la reserva (confirmada, recibida, liberada). | [NN heurística 1, estado visible](https://www.nngroup.com/articles/ten-usability-heuristics/) |
+| UX-98 | Los enlaces llevan un nombre que dice a dónde van, no la dirección completa. | [NN enlaces](https://www.nngroup.com/articles/writing-links/) |

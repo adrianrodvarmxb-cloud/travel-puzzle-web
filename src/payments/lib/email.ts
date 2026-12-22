@@ -74,7 +74,7 @@ function constancia(i: PayMailInput, opts: { confirmada?: boolean } = {}): { htm
     ...(credenciales().profeco ? [`${t.profeco} ${credenciales().profeco}: ${site}${CONTRATO_PROFECO_PATH}`] : []),
     ...(opts.confirmada ? [] : [t.llega]),
   ];
-  // REQ-11862 (UX-71, UX-81): el título es encabezado y en el HTML el enlace lleva su nombre, no la dirección; el texto plano la conserva.
+  // REQ-11862 (UX-71, UX-98): el título es encabezado y en el HTML el enlace lleva su nombre, no la dirección; el texto plano la conserva.
   const enlazada = (l: string) => esc(l).replace(/([^·:]+?): (https?:\/\/[^\s·]+)/g, (_, nombre: string, url: string) => `${/^\s/.test(nombre) ? " " : ""}<a href="${url}" style="color:${UI.N9};text-decoration:underline">${nombre.trim()}</a>`);
   const html = `<div style="margin-top:18px;padding:14px 16px;border:1px solid ${UI.LINE};border-radius:12px"><h2 style="margin:0 0 6px;font-size:16px;color:${UI.N9}">${esc(lineas[0])}</h2>${lineas
     .slice(1).map((l) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${UI.N9}">${enlazada(l)}</p>`).join("")}</div>`;
@@ -218,7 +218,7 @@ export function buildPaidCustomerEmail(i: PayMailInput, opts: { confirmada?: boo
   const s = summary(i, !c); // REQ-10794: el operador va en la constancia; sin constancia, en el resumen
   const m = mila(i, t.duda);
   const body = `<tr><td style="padding:26px 26px 0">
-<h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">${esc(opts.confirmada ? t.titConfirmada : t.paidTitulo) /* UX-80 */}</h1>
+<h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">${esc(opts.confirmada ? t.titConfirmada : t.paidTitulo) /* UX-97 */}</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
 ${s.html}${avisosBlock(i).html}${reclamoBlock(i, lang).html}${c ? c.html : ""}
 </td></tr>

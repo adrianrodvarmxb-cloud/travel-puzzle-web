@@ -102,7 +102,7 @@ it("REQ-11862: el concepto del anticipo sale traducido", () => {
   expect(buildPaidCustomerEmail({ ref: "SOL-1", tripTitle: "Tour", firstName: "Ann", kind: "anticipo", centavos: 1000, logoUrl: "https://x/l.png", idioma: "en" }).text).toContain("Item: Deposit");
 });
 
-it("REQ-11862: mejoras de la guía (UX-71, UX-80, UX-81): título con el estado, enlaces con nombre y «Importante» en el idioma", () => {
+it("REQ-11862: mejoras de la guía (UX-71, UX-97, UX-98): título con el estado, enlaces con nombre y «Importante» en el idioma", () => {
   const m = buildPaidCustomerEmail({ ref: "SOL-1", tripTitle: "Tour", firstName: "Ann", kind: "total", centavos: 1000, logoUrl: "https://x/l.png", idioma: "en", empresa: "Travel Puzzle", siteUrl: "https://tp.mx", avisos: ["VAT"] }, { confirmada: true });
   expect(m.html).toContain(">Booking confirmed</h1>");
   expect(m.html).toContain(">Proof of booking</h2>");
