@@ -41,8 +41,9 @@ export function FlowSummaryCard({ page, backLabel }: { page: FlowPageModel; back
  * REQ-10958 · Monta el cuerpo del paso actual. Los cuerpos llegan registrados por props (OCP, DIP): este componente no
  * conoce calendarios ni cobros. Un paso sin cuerpo registrado (calendario de Tangol = PR 3, cobro con Stripe = PR 4)
  * cae al `fallback` (el asesor), nunca a un cuerpo de otro proveedor ni a un cobro.
+ * REQ-11747: `help` (Mila) acompaña a cada paso con cuerpo; en celular va justo después del paso, antes del resumen.
  */
-export function FlowStepper({ page, lang, bodies, fallback, backLabel }: { page: FlowPageModel; lang: FichaLang; bodies: FlowStepBodies; fallback: React.ReactNode; backLabel: string }) {
+export function FlowStepper({ page, lang, bodies, fallback, help, backLabel }: { page: FlowPageModel; lang: FichaLang; bodies: FlowStepBodies; fallback: React.ReactNode; help?: React.ReactNode; backLabel: string }) {
     const Body = page.current === 'advisor' ? undefined : bodies[page.current];
     return (
         <section data-flujo={page.unified ? 'unico' : 'hoy'} data-canal={page.channel} data-cobro={page.payment} className="mx-auto grid max-w-5xl gap-6 px-4 md:grid-cols-[1fr_320px]">
@@ -52,7 +53,10 @@ export function FlowStepper({ page, lang, bodies, fallback, backLabel }: { page:
                     {Body ? <Body page={page} lang={lang} /> : fallback}
                 </div>
             </div>
-            <FlowSummaryCard page={page} backLabel={backLabel} />
+            <div className="flex flex-col-reverse justify-end gap-6 md:flex-col md:justify-start">
+                <FlowSummaryCard page={page} backLabel={backLabel} />
+                {Body && help}
+            </div>
         </section>
     );
 }
