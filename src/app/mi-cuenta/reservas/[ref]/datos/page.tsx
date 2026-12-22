@@ -4,6 +4,7 @@ import { auth } from '@/lib/auth';
 import { datosOperadorDeps } from '@/reservas-proveedor/deps';
 import { datosPendientes } from '@/reservas-proveedor/datos-operador';
 import { datosCopy } from '@/reservas-proveedor/lib/datos-copy';
+import { campoConCasillaSensible } from '@/reservas-proveedor/lib/datos-operador';
 import type { DatoReserva } from '@/reservas-proveedor/lib/config';
 import { cartLang } from '@/cart/lib/copy';
 import { leerRefPieza } from '@/cart/lib/ref-pieza';
@@ -32,7 +33,7 @@ export default async function OperatorDataPage({ params, searchParams }: { param
         <>
             <Navbar />
             <main lang={lang} className="tp-dark min-h-screen">
-                <section className="mx-auto w-full max-w-2xl px-4 py-16">
+                <section className="mx-auto w-full max-w-2xl px-4 pb-16 pt-28">
                     <nav className="font-data mb-2.5 flex gap-4 text-xs uppercase tracking-[0.3em] text-[#008DFF]">
                         <Link href={volver.href}>{volver.texto}</Link><span className="text-white">{c.titulo}</span>
                     </nav>
@@ -51,6 +52,13 @@ export default async function OperatorDataPage({ params, searchParams }: { param
                                         {c.ayuda[k] && <p id={`ayuda-${k}`} className="mt-1 text-xs text-[#A9B6D6]">{c.ayuda[k]}</p>}
                                         <textarea id={`dato-${k}`} name={k} required minLength={2} maxLength={600} rows={3} aria-describedby={c.ayuda[k] ? `ayuda-${k}` : undefined}
                                             className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 p-3 text-sm text-white" />
+                                        {/* REQ-10793: casilla expresa del dictamen §E, sin marcar, debajo del campo. */}
+                                        {k === campoConCasillaSensible(p!.faltantes) && (
+                                            <label className="mt-3 flex items-start gap-3 text-sm text-[#D5DCEE]">
+                                                <input type="checkbox" name="consiento_sensibles" value="si" required className="mt-1" />
+                                                <span>{c.permisoSensibles}</span>
+                                            </label>
+                                        )}
                                     </div>
                                 ))}
                                 <label className="flex items-start gap-3 text-sm text-[#D5DCEE]">
