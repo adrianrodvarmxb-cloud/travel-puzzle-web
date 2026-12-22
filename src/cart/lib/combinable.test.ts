@@ -68,3 +68,16 @@ describe("REQ-11660: de entrada, una sola experiencia de Extime por carrito (Adr
     expect(R.find((r) => r.proveedor === "extime-travel")?.fuente).toMatch(/v6|1\.7/);
   });
 });
+
+// REQ-11727: el aviso no promete un pago que «Arma tu viaje» no tiene; dice cómo reservar la pieza.
+describe("REQ-11727: el aviso del carrito manda a reservar desde la página de la experiencia", () => {
+  it("REQ-11727: en los 6 idiomas, sin «termina y paga», y el aviso cambia de idioma", async () => {
+    const { motivoCarrito } = await import("./combinable");
+    for (const existentes of [["tangol"], ["extime-travel"]]) {
+      const textos = ["es", "en", "pt", "fr", "it", "de"].map((l) => motivoCarrito(existentes, "extime-travel", l)!);
+      expect(new Set(textos).size).toBe(6);
+      for (const t of textos) expect(t).not.toMatch(/termina y paga|finish and pay|conclua e pague|terminez et payez|completa e paga|schließen sie/i);
+      expect(textos[0]).toMatch(/directamente desde su página/);
+    }
+  });
+});

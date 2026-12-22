@@ -55,10 +55,16 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
     const paid = view(ficha({ booking: { mode: "purchase", chargedBy: "travelpuzzle", leadHours: null } }), on).addToTrip!;
     expect(paid.quote).toBe(false);
     expect(paid.note).toBeNull();
-    const free = view(ficha({ provider: "freetour", price: { amount: 0, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "none", leadHours: null } }), on).addToTrip!;
-    expect(free.quote).toBe(false);
     expect(view(ficha(), off, ctx({ cartEnabled: false })).addToTrip).toBeNull();
     expect(view({ ...ficha(), lang: "en" }, off).addToTrip!.label).toBe("Add to my trip");
+  });
+
+  // REQ-11726: el carrito no acepta FREETOUR (REQ-11163, REQ-11660); el botón siempre respondía «ya no está disponible».
+  it("REQ-11726: una ficha de FREETOUR (a propina o de pago) no ofrece «Agregar a mi viaje»; los demás proveedores sí", () => {
+    for (const amount of [0, 20]) {
+      expect(view(ficha({ provider: "freetour", price: { amount, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "none", leadHours: null } }), on).addToTrip).toBeNull();
+    }
+    expect(view(ficha({ provider: "tangol" }), on).addToTrip).not.toBeNull();
   });
 
   it("REQ-11332: Tangol con el flujo único encendido: «pagas en línea y confirmación de inmediato», sin «48 h por WhatsApp» ni «Por cotizar»", () => {
