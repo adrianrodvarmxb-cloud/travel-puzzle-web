@@ -53,7 +53,7 @@ describe("REQ-11663: wrangler.jsonc real", () => {
   it("REQ-11663: las banderas viven solo en FLAGS y wranglerVars las ve todas", () => {
     expect(texto.match(/"[A-Z0-9_]+(_ENABLED|_ON|_MODO)":/g) ?? []).toHaveLength(0);
     const vars = wranglerVars(texto);
-    expect(vars.CART_ADD_ENABLED).toBe("mila-preview");
+    expect(vars.CART_ADD_ENABLED).toBe("mila");
     expect(Object.keys(vars).filter((k) => /(_ENABLED|_ON|_MODO)$/.test(k)).length).toBeGreaterThan(75);
   });
   it("REQ-11663: el Worker queda con menos de 100 variables de texto", () => {

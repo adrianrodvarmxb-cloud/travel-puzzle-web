@@ -72,7 +72,8 @@ export function lineaDinero(d: ResultadoDinero, numero?: string): string {
       ? `El proveedor confirmó, cobra desde el panel (${PANEL}). El cobro automático está apagado para este proveedor.`
       : `No se liberó nada: libera la retención desde el panel (${PANEL}) para que el cliente no espere.`;
     case "pieza": return d.texto; // REQ-11701
-    case "error": return `No se pudo ${d.accion}: ${d.motivo}. No se reintentó; hazlo desde el panel (${PANEL}).`;
+    // REQ-11658: settleHold reintenta 3 veces la captura (no la liberación).
+    case "error": return `No se pudo ${d.accion}: ${d.motivo}. ${d.accion === "cobrar" ? "Se reintentó 3 veces" : "No se reintentó"}; hazlo desde el panel (${PANEL}).`;
   }
 }
 

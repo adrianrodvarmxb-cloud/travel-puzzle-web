@@ -203,3 +203,21 @@ describe("REQ-11536: Stripe ya cobró y D1 falla al anotarlo (dishonest-code HIG
     expect(avisos.some((m) => /sin anotar/i.test(m.subject) && m.text.includes("pi_h1") && m.text.includes(held.request.ref))).toBe(true);
   });
 });
+
+describe("REQ-11658: una falla pasajera de Stripe al capturar no deja la tarjeta retenida con la reserva hecha", () => {
+  const sinEspera = async () => {};
+  it("REQ-11658: se reintenta con la MISMA llave de idempotencia y se cobra una sola vez", async () => {
+    const d = deps({ sleep: sinEspera, capture: vi.fn().mockRejectedValueOnce(new Error("Stripe 503")).mockResolvedValueOnce(undefined) });
+    const r = await settleHold({ ref: held.request.ref, action: "capture", confirmation: same }, d);
+    expect(r).toEqual({ ok: true, result: "captured", centavos: 150000 });
+    const llamadas = (d.capture as ReturnType<typeof vi.fn>).mock.calls;
+    expect(llamadas).toHaveLength(2);
+    expect(llamadas[0][2]).toBe(llamadas[1][2]);
+  });
+
+  it("REQ-11658: si Stripe sigue fallando tras 3 intentos, stripe_error como antes", async () => {
+    const d = deps({ sleep: sinEspera, capture: vi.fn(async () => { throw new Error("Stripe 503"); }) });
+    expect(await settleHold({ ref: held.request.ref, action: "capture", confirmation: same }, d)).toEqual({ ok: false, code: "stripe_error" });
+    expect(d.capture).toHaveBeenCalledTimes(3);
+  });
+});

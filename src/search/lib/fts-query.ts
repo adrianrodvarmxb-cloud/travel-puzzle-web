@@ -74,9 +74,15 @@ export const INDEX_INCOMPLETE_SQL = `SELECT f.r FROM (SELECT tr.rowid AS r FROM 
    CROSS JOIN "Tour" t ON t."id" = tr."tourId" AND +t."isActive" = 1 ORDER BY tr.rowid LIMIT 1) f
    WHERE NOT EXISTS (SELECT 1 FROM "TourSearch" s WHERE s.rowid = f.r)`;
 
+/**
+ * REQ-11454: coincidencias que se agrupan. «tour» está en casi todas las filas: agruparlas todas leía 57,989 filas por
+ * búsqueda; con las 6,000 más relevantes, 15,488. Hasta 6 filas por tour alcanzan para los 1,000 de `SEARCH_LIMIT`.
+ */
+export const MAX_MATCHES = 6000;
+
 /** Ids por relevancia; busca en todos los idiomas y pone primero lo que coincide en el idioma del visitante. */
-export const SEARCH_SQL = `SELECT "tourId" FROM "TourSearch" WHERE "TourSearch" MATCH ?1
-  GROUP BY "tourId" ORDER BY MAX("language" = ?2) DESC, MIN(rank) LIMIT ?3`;
+export const SEARCH_SQL = `SELECT "tourId" FROM (SELECT "tourId", "language", rank AS "score" FROM "TourSearch" WHERE "TourSearch" MATCH ?1 ORDER BY rank LIMIT ${MAX_MATCHES})
+  GROUP BY "tourId" ORDER BY MAX("language" = ?2) DESC, MIN("score") LIMIT ?3`;
 
 /** Interruptor SEARCH_V2_ENABLED (apagado por defecto). */
 export const isSearchV2 = (v: string | undefined) => v === "true";

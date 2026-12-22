@@ -10,3 +10,11 @@
 - **Prueba:** `npx vitest run src/destinations/lib/atracciones.test.ts`.
 - **SOLID:** la lógica es pura en `lib/`; la vista solo pinta y reutiliza `DestinationsLayout` y `TourGrid`.
 - **Regreso:** revertir el PR; no toca datos.
+
+## Ampliación (REQ-11730, firmada por Adri el 22-12-2026: «Sí, las 306»)
+
+- La lista pasa a su propio archivo, `src/destinations/lib/atracciones-lista.ts` (nuevo, misma carpeta), con 306 atracciones.
+- Se buscaron las frases que se repiten en los títulos de las 9,485 fichas en español y se eligieron a mano las que nombran un lugar o tema visitable con 3 o más tours.
+- No cuentan los traslados. No entran los lugares que ya tienen página de ciudad ni dos nombres con los mismos tours.
+- La ciudad enlaza primero la atracción con más tours; en celular la fila se desliza de lado.
+- Prueba: `npx vitest run src/destinations/lib/atracciones.test.ts`. Regreso: revertir el PR; no toca datos.

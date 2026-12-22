@@ -3,11 +3,13 @@
  * Todo llega por parámetro (DIP): base (`repo`), lectura de la ficha, cruce de agencia a proveedor, huella, azar y reloj.
  * Con CART_ADD_ENABLED apagada responde 404 y no toca la base. Solo el dueño (cookie) lee o cambia su carrito.
  */
-import { addLine, emptyServerCart, itineraryByDay, removeLine, ServerCartError, totalsByCurrency, type ServerCart } from "./lib/server-store";
+import { addLine, emptyServerCart, itineraryByDay, removeLine, ServerCartError, totalsByCurrency, type AddInput, type PricedPiece, type ServerCart } from "./lib/server-store";
 import { cartCookieHeader, isPastDay, parseCartCookie, parseCartRequest, pricedPieceFrom, type FichaSource } from "./lib/priced-piece";
 import { precioViaje, type ViajeConPrecio } from "./lib/precio-viaje";
+import { leerPeticionEvento, piezaDeEvento, type EventoLeido, type PeticionEvento } from "./lib/evento"; // REQ-11738
 import type { FichaModel } from "@/ficha/lib/model";
 import type { PanelPlan } from "@/ficha/lib/panel-plan";
+import { tripPath } from "@/trips/lib/public";
 
 export interface CarritoDeps {
   enabled: boolean;
@@ -15,6 +17,8 @@ export interface CarritoDeps {
   repo: { load(id: string, ownerHash: string): Promise<ServerCart | null>; save(cart: ServerCart, now: string): Promise<boolean> };
   /** Ficha publicada y su plan de panel (mismas banderas que la página); null si no existe o no se arma. */
   ficha(source: FichaSource, slug: string, lang: "es" | "en"): Promise<{ ficha: FichaModel; plan: PanelPlan; /** REQ-11723: viaje de agencia con sus opciones, fechas y adicionales. */ viaje?: ViajeConPrecio } | null>;
+  /** REQ-11738: horario de un tour que cobra su operador, leído en vivo; null si no existe o esos pagos están apagados. */
+  evento(p: PeticionEvento): Promise<EventoLeido | null>;
   /** `Proveedor.id` del directorio para una agencia de carga manual; null si no hay. */
   proveedorDeAgencia(agencyId: string): Promise<string | null>;
   sha256(text: string): Promise<string>;
@@ -50,28 +54,65 @@ export async function getCarrito(deps: CarritoDeps, cookie: string | null): Prom
 }
 
 /** Proveedor del directorio: tour = su `providerId`; viaje = el proveedor de su agencia (o «propios» si es de Travel Puzzle). */
-async function proveedorId(deps: CarritoDeps, source: FichaSource, f: FichaModel): Promise<string> {
+async function proveedorId(deps: Pick<CarritoDeps, "proveedorDeAgencia">, source: FichaSource, f: FichaModel): Promise<string> {
   if (source === "tour") return (f.providerId ?? f.provider).trim().toLowerCase();
   if (!f.providerId) return f.provider;
   return (await deps.proveedorDeAgencia(f.providerId)) ?? f.providerId;
 }
 
-// REQ-11163 REQ-11186
+/** La pieza con el precio de hoy. La usan el alta en el carrito y la autorización de la tarjeta: un solo cálculo. */
+// REQ-11724 REQ-11723
+export async function piezaVigente(
+  deps: Pick<CarritoDeps, "ficha" | "proveedorDeAgencia">, p: { source: FichaSource; slug: string; lang: "es" | "en"; input: Omit<AddInput, "kind"> }, now: Date,
+): Promise<PricedPiece | "no_existe" | "fecha" | "cambio"> {
+  const found = await deps.ficha(p.source, p.slug, p.lang);
+  if (!found) return "no_existe";
+  // REQ-11723: un viaje de agencia se cobra al precio de su fecha, con la opción y los adicionales elegidos.
+  const precio = found.viaje ? precioViaje(found.viaje, p.input, now) : null;
+  if (precio && !precio.ok) return precio.motivo;
+  const pieza = pricedPieceFrom(found.ficha, found.plan, p.input, await proveedorId(deps, p.source, found.ficha), precio);
+  if (!pieza) return "cambio";
+  // REQ-11737: la ruta corta redirige sola a la definitiva de la ficha.
+  const path = p.source === "viaje" ? tripPath({ slug: p.slug, countries: pieza.country ? [pieza.country] : [] }) : `/tours/${p.slug}`;
+  const image = found.ficha.gallery[0]?.url;
+  return { ...pieza, ficha: { path, ...(image ? { image } : {}), ...(found.ficha.operator ? { operator: found.ficha.operator } : {}) } };
+}
+
+const falla = (status: number, error: string): CarritoResponse => ({ status, body: { ok: false, error } });
+const AGOTADA = "Esta experiencia ya no está disponible.", PASADA = "Elige una fecha a partir de hoy.";
+type Pedido = { input: AddInput; piece: PricedPiece; lang: "es" | "en" };
+
+/** Lo que manda la ficha: el precio sale de la ficha recién leída. */
+async function deFicha(deps: CarritoDeps, raw: unknown, now: Date): Promise<Pedido | CarritoResponse> {
+  const req = parseCartRequest(raw);
+  if (!req.ok) return falla(400, req.error);
+  if (isPastDay(req.value.input.date, now)) return falla(400, PASADA);
+  const piece = await piezaVigente(deps, req.value, now);
+  if (piece === "no_existe") return falla(404, AGOTADA);
+  if (piece === "fecha") return falla(400, "Esa fecha no está disponible. Elige otra.");
+  if (piece === "cambio") return falla(409, "La experiencia cambió; recarga la página.");
+  return { input: req.value.input, piece, lang: req.value.lang };
+}
+
+/** REQ-11738: lo que manda la página de reserva de un horario; precio, fecha y lugares salen del operador, en vivo. */
+async function deEvento(deps: CarritoDeps, p: PeticionEvento, now: Date): Promise<Pedido | CarritoResponse> {
+  const e = await deps.evento(p);
+  if (!e) return falla(404, AGOTADA);
+  const r = piezaDeEvento(e, p);
+  if (r === "sin_lugar") return falla(409, "Ya no hay lugar para esas personas en ese horario.");
+  if (r === "directo") return falla(409, "Este tour se reserva directo en su página.");
+  return isPastDay(r.input.date, now) ? falla(400, PASADA) : { ...r, lang: p.lang };
+}
+
+// REQ-11163 REQ-11186 REQ-11738
 export async function postCarrito(deps: CarritoDeps, cookie: string | null, raw: unknown): Promise<CarritoResponse> {
   if (!deps.enabled) return { status: 404, body: null };
-  const req = parseCartRequest(raw);
-  if (!req.ok) return { status: 400, body: { ok: false, error: req.error } };
-  const { input } = req.value;
   const now = deps.now();
-  if (isPastDay(input.date, now)) return { status: 400, body: { ok: false, error: "Elige una fecha a partir de hoy." } };
-  const found = await deps.ficha(req.value.source, req.value.slug, req.value.lang);
-  if (!found) return { status: 404, body: { ok: false, error: "Esta experiencia ya no está disponible." } };
-  const cambio = { status: 409, body: { ok: false, error: "La experiencia cambió; recarga la página." } };
-  // REQ-11723: un viaje de agencia se cobra al precio de su fecha, con la opción y los adicionales elegidos.
-  const precio = found.viaje ? precioViaje(found.viaje, input, now) : null;
-  if (precio && !precio.ok) return precio.motivo === "fecha" ? { status: 400, body: { ok: false, error: "Esa fecha no está disponible. Elige otra." } } : cambio;
-  const piece = pricedPieceFrom(found.ficha, found.plan, input, await proveedorId(deps, req.value.source, found.ficha), precio);
-  if (!piece) return cambio;
+  const ev = leerPeticionEvento(raw);
+  if (ev === "invalida") return falla(400, "No se reconoce el horario.");
+  const pedido = ev ? await deEvento(deps, ev, now) : await deFicha(deps, raw, now);
+  if ("status" in pedido) return pedido;
+  const { input, piece, lang } = pedido;
 
   let o = await owned(deps, cookie);
   let setCookie: string | undefined;
@@ -86,7 +127,7 @@ export async function postCarrito(deps: CarritoDeps, cookie: string | null, raw:
   try {
     let cart: ServerCart | null = o.cart;
     for (let i = 0; i < SAVE_ATTEMPTS && cart; i++) {
-      const next = addLine(cart, input, piece, now.toISOString(), req.value.lang); // REQ-11410: idioma del texto del tutor
+      const next = addLine(cart, input, piece, now.toISOString(), lang); // REQ-11410: idioma del texto del tutor
       if (await deps.repo.save(next, now.toISOString())) return { status: 200, body: view(next), setCookie };
       // Otra petición escribió primero: se relee el carrito y se vuelve a aplicar la pieza sobre lo nuevo.
       cart = await deps.repo.load(o.id, o.hash);

@@ -101,7 +101,10 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   }
   const centavos = input.captureCentavos ?? p.amountCentavos;
   if (!Number.isInteger(centavos) || centavos < MIN_CENTAVOS || centavos > p.amountCentavos) return { ok: false, code: "invalid" };
-  try { await d.capture(p.paymentIntent, centavos, `capture_${p.id}`); } catch (e) { console.error(`[pagos] cobrar ${r.ref}:`, (e as Error).message); return { ok: false, code: "stripe_error" }; }
+  // REQ-11658: la reserva ya está hecha; una falla pasajera de Stripe se reintenta con la misma llave de idempotencia
+  // (Stripe no cobra dos veces). Solo si sigue fallando queda para el gestor.
+  const intentoPI = p.paymentIntent;
+  if ((await conReintentos(() => d.capture(intentoPI, centavos, `capture_${p.id}`), d.sleep, "Stripe al cobrar")) === FALLO) { console.error(`[pagos] cobrar ${r.ref}: Stripe falló 3 veces`); return { ok: false, code: "stripe_error" }; }
   // REQ-11536 (dishonest-code HIGH-002): el dinero ya se cobró; un fallo de D1 al anotarlo no puede convertirse en «no se
   // cobró». Se reintenta y, si D1 sigue caída, se dice la verdad (cobrado), se sigue con el cliente y se avisa al PO.
   const marcado = await conReintentos(() => d.markCaptured(p.id, { paidAt: d.now, amountCentavos: centavos }), d.sleep);
@@ -124,10 +127,10 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
 
 const FALLO = Symbol("fallo");
 /** REQ-11536: 3 intentos (0, 0.3 y 0.9 s) para escrituras de D1 que pueden fallar de forma pasajera bajo carga. */
-async function conReintentos<T>(f: () => Promise<T>, sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))): Promise<T | typeof FALLO> {
+async function conReintentos<T>(f: () => Promise<T>, sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)), que = "D1"): Promise<T | typeof FALLO> {
   for (const espera of [0, 300, 900]) {
     if (espera) await sleep(espera);
-    try { return await f(); } catch (e) { console.warn("[pagos] reintento de D1:", (e as Error).message); }
+    try { return await f(); } catch (e) { console.warn(`[pagos] reintento de ${que}:`, (e as Error).message); }
   }
   return FALLO;
 }

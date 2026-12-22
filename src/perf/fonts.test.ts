@@ -41,3 +41,11 @@ describe('REQ-1616: el build no descarga fuentes de Google (INC-012)', () => {
     for (const f of ['poppins', 'space-grotesk', 'jetbrains-mono', 'geist-sans', 'geist-mono']) expect(existsSync(`src/app/fonts/${f}/LICENSE`), f).toBe(true);
   });
 });
+
+describe('REQ-11745: Urbanist precarga un solo archivo', () => {
+  it('REQ-11745: layout.tsx carga Urbanist como fuente variable 200-700, no cinco pesos sueltos', () => {
+    const bloque = readFileSync('src/app/layout.tsx', 'utf8').match(/const urbanist = localFont\(\{[\s\S]*?\n\}\);/)![0];
+    expect([...bloque.matchAll(/^\s*\{ path:/gm)]).toHaveLength(1);
+    expect(bloque).toContain('urbanist-latin-wght-normal.woff2", weight: "200 700"');
+  });
+});

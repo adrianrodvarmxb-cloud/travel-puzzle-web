@@ -114,7 +114,7 @@ async function main() {
   console.log(`sin documento original: ${missing.length} (${byProv(missing)})`);
   console.log(`con PDF pero sin página: ${noPage.length} (${byProv(noPage)})`);
   if (report.noReclamados.length) console.log(`documentos sin viaje: ${report.noReclamados.join(", ")}`);
-  if (reportFile) { guardOutside(reportFile); writeFileSync(reportFile, JSON.stringify(report, null, 2)); }
+  if (reportFile) { guardOutside(reportFile); mkdirSync(dirname(reportFile), { recursive: true }); /* REQ-768 */ writeFileSync(reportFile, JSON.stringify(report, null, 2)); }
 
   if (out) {
     for (const o of objects) { const p = join(out, "objetos", o.key); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, o.data); }
