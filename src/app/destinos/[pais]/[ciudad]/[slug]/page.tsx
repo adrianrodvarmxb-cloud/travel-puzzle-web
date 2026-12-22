@@ -13,6 +13,8 @@ import { Breadcrumbs } from '@/components/destinations/Breadcrumbs';
 import { JsonLd } from '@/components/destinations/JsonLd';
 import { TripDetailView, tripMetadata } from '@/components/trips/TripDetailView';
 import { descripcionPropia, leerD1 } from '@/seo/descripcion-ficha';
+import { descripcionLarga } from '@/seo/descripcion-larga-ficha'; // REQ-11702
+import { descripcionParaFicha, largasEncendidas } from '@/seo/lib/descripcion-larga'; // REQ-11702
 import { allTours, fichaTours, findCity, type CityNode, type CountryNode } from '@/destinations/lib/catalog';
 import { canonicalHrefs } from '@/seo/lib/itemlist'; // REQ-11756
 import { withFinalTripPath } from '@/tours/lib/card-sources';
@@ -175,7 +177,9 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         const guide = full.facts.guideLanguages ? guideLanguagesLabel(row?.guideLanguages, language) : [];
         // REQ-10651: la casilla Proveedor y la tarjeta lateral dicen la marca que vende; el operador va en «Opera en destino».
         // REQ-10995 (pedido de ficha D1): el título de Tangol ya llega normalizado desde `transformDBTourToUITour`.
-        const shownTour = props.initialTour ? { ...props.initialTour, provider: sellerFor(row?.providerId, props.initialTour.provider) ?? props.initialTour.provider } : props.initialTour;
+        // REQ-11702 (decisión 1 del PO, 20-12-2026): la descripción larga propia, si existe, reemplaza la del proveedor en las dos plantillas.
+        const larga = await descripcionLarga(tour.id, language, leerD1, largasEncendidas(process.env as Record<string, string | undefined>));
+        const shownTour = props.initialTour ? { ...props.initialTour, provider: sellerFor(row?.providerId, props.initialTour.provider) ?? props.initialTour.provider, ...(larga ? { description: descripcionParaFicha(larga, props.initialTour.description) ?? props.initialTour.description } : {}) } : props.initialTour;
         const guideClientOnly = !full.enrichment ? { label: filtersCopy(language).language, codes: row?.guideLanguages ?? null } : null;
         // REQ-10859 (ola 7, plan §7: Tangol primero): con FICHA_UNICA_TANGOL_ENABLED ("true", o "preview" solo en versiones
         // sin tráfico) la ficha se pinta con la plantilla única de 21 bloques desde el modelo común; el JSON-LD es el mismo.
@@ -203,6 +207,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 kiwitaxi: props.transfer ?? null,
                 others, // REQ-10862
                 host: h.get('host'), // REQ-10973: con FICHA_UNICA_FREETOUR_ENABLED para este host se monta el adaptador de FREETOUR
+                descripcionHtml: larga ? descripcionParaFicha(larga, null) : null, // REQ-11702
             }).catch((e) => { console.error('[destinos] ficha única:', (e as Error).message); return null; });
             if (unica) {
                 // REQ-10860: el mapa del punto de encuentro (mismo mapa de cliente de hoy) va como children del bloque 11.

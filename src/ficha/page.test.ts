@@ -220,6 +220,16 @@ describe("REQ-10870: viaje de agencia o Big Bus → plantilla única", () => {
   });
 });
 
+describe("REQ-11702: descripción larga propia en la plantilla única", () => {
+  it("REQ-11702: con descripción propia reemplaza la del proveedor en el bloque «Descripción»; sin ella, queda la de siempre", async () => {
+    const propia = await loadTourFichaPage(deps(), fixture.slug, "es", { ...extras, descripcionHtml: "<p>Texto propio de Travel Puzzle.</p>" });
+    expect(propia?.page.views.descripcion?.html).toContain("Texto propio de Travel Puzzle.");
+    const deSiempre = await loadTourFichaPage(deps(), fixture.slug, "es", extras);
+    expect(deSiempre?.page.views.descripcion?.html).not.toContain("Texto propio de Travel Puzzle.");
+    expect(deSiempre?.page.views.descripcion?.html).toBeTruthy();
+  });
+});
+
 describe("REQ-11704: Tangol en otro idioma con sus piezas prácticas traducidas", () => {
   const en = { includes: ["Hotel pick-up"], excludes: ["Lunch"], meetingPoint: "<p>Your hotel in El Calafate</p>", providerNotes: "<p>Pick-up only from downtown hotels.</p>" };
   it("REQ-11704: en inglés pinta «Incluye», «No incluye», punto de encuentro e información importante traducidos", async () => {

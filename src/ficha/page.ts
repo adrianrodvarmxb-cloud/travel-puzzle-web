@@ -72,6 +72,8 @@ export interface TourFichaPageExtras {
    * "true", o "preview" solo en versiones sin tráfico); sin host, FREETOUR solo con "true". Tangol no lo necesita.
    */
   host?: string | null;
+  /** REQ-11702: descripción larga propia ya en HTML (escapado); con ella, reemplaza la del proveedor en el bloque «Descripción». */
+  descripcionHtml?: string | null;
 }
 
 export interface TourFichaPage { ficha: FichaModel; path: string; page: FichaPageViews }
@@ -80,7 +82,7 @@ export interface TourFichaPage { ficha: FichaModel; path: string; page: FichaPag
 export async function loadTourFichaPage(deps: TourFichaDeps, slug: string, lang: FichaLang, x: TourFichaPageExtras): Promise<TourFichaPage | null> {
   const { load, path } = await loadTourFicha(deps, slug, lang, { freetour: fichaUnicaOn(deps.env, "freetour", x.host ?? null) }); // REQ-10973
   if (!load.ok || !path) return null;
-  const f = load.ficha;
+  const f = x.descripcionHtml ? { ...load.ficha, descriptionHtml: x.descripcionHtml } : load.ficha; // REQ-11702
   const page = fichaPageViews({
     f,
     prefill: leerPrefill(x.query, f),
