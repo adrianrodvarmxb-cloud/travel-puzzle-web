@@ -91,6 +91,6 @@ export async function resolverPieza(s: { ref: string; proveedorId: string }, e: 
   if (res === "cobrado") return { tipo: "cobrado", centavos };
   if (res === "incierto") return pieza(`${de}: Stripe no contestó y no se sabe si pasó el cargo. NO lo cobres a mano: se vuelve a consultar solo cada hora y te aviso el resultado.`);
   if (res === "listo") return { tipo: "cobrado", centavos, duplicado: true };
-  if (res === "enlace_al_cliente") return pieza(`${de}: el banco del cliente no autorizó el cargo (un solo intento, no se reintenta). El cliente recibió un enlace para pagar esa pieza en 24 h; su lugar queda firme solo si paga.`);
+  if (res === "enlace_al_cliente") return pieza(`${de}: el banco del cliente no autorizó el cargo (un solo intento, no se reintenta). Al cliente se le manda un enlace para pagar esa pieza en 24 h; su lugar queda firme solo si paga.`);
   return pieza(`${de}: No se cobró: la pieza ya no está autorizada o pendiente, o no salió el correo de aviso al cliente.`);
 }

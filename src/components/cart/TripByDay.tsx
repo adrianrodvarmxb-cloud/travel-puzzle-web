@@ -117,7 +117,7 @@ function Pieza({ i, dia, politica, c, conPago }: { i: ItineraryItem; dia: string
             <div className="col-start-2 flex flex-wrap gap-x-6">
                 {i.segundo && !conPago && <a href={i.segundo.href} aria-label={`${c.pay}: ${i.title}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-white underline underline-offset-4">{c.pay}</a>}
                 {i.href && <Link href={i.href} aria-label={`${c.edit}: ${i.title}`} className="inline-flex min-h-11 items-center text-sm text-sky-300 underline underline-offset-4 hover:text-white">{c.edit}</Link>}
-                <RemoveCartLine refId={i.ref} date={i.date} label={c.remove} />
+                <RemoveCartLine refId={i.ref} date={i.date} label={c.remove} error={c.removeError} />
             </div>
         </li>
     );
