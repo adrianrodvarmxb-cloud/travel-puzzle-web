@@ -47,7 +47,7 @@ describe("REQ-11799: página por tipo de actividad y ciudad", () => {
     const k = (a: { pais: string; ciudad: string; slug: string }) => `${a.pais}/${a.ciudad}/${a.slug}`;
     const todas = [...ATRACCIONES, ...ACTIVIDADES].map(k);
     expect(new Set(todas).size).toBe(todas.length);
-    expect(ACTIVIDADES).toHaveLength(33);
-    for (const a of ACTIVIDADES) for (const n of [a.es, a.en]) expect(a.titulo.test(n.toLowerCase()), n).toBe(true);
+    expect(ACTIVIDADES).toHaveLength(129); // REQ-11813: 33 + 96 de la primera tanda
+    for (const a of ACTIVIDADES) for (const n of [a.es, a.en]) expect(a.titulo.test(n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()), n).toBe(true);
   });
 });
