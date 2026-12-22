@@ -55,23 +55,23 @@ const ES: HubCopy = {
   destinos: "Destinos",
   destinosEyebrow: "Destinos",
   countryEyebrow: "Destino",
-  destinosIntro: "Elige tu país y tu ciudad: tours, traslados y free tours con guías locales.", // REQ-11218
+  destinosIntro: "¿A dónde quieres ir? Elige tu ciudad, compara tours con el precio en pesos a la vista y arma tu viaje con un asesor en español.", // REQ-11218 REQ-11758
   destinosEmpty: ["Pronto verás aquí los destinos. Mientras, ", "busca tu experiencia", "."],
-  destinosDescription: (where) => `Free tours, experiencias y traslados en ${where ?? "todo el mundo"}, con guías locales y un asesor en español por WhatsApp.`,
-  countryIntro: (country) => `Ciudades de ${country} con free tours y tours con guías locales.`,
-  countryDescription: (cities, more, country) => `Free tours y tours en ${cities}${more ? " y más ciudades" : ""} de ${country}, con guías locales.`,
+  destinosDescription: (where) => `Compara tours, traslados y free tours en ${where ?? "todo el mundo"}, con el precio en pesos a la vista y un asesor en español por WhatsApp.`,
+  countryIntro: (country) => `Elige tu ciudad en ${country} y compara tours y free tours con guías locales.`,
+  countryDescription: (cities, more, country) => `Tours y free tours en ${cities}${more ? " y más ciudades" : ""} de ${country}, con el precio en pesos a la vista y un asesor por WhatsApp.`,
   countryList: (country) => `Destinos en ${country}`,
   cityCount: (n) => `${n} ${n === 1 ? "ciudad" : "ciudades"}`,
   countryCityTours: (free, tours) => `${free} free tours · ${tours} tours`,
   cityList: (city) => `Experiencias en ${city}`,
-  freeToursCityTitle: (city) => `Free tours en ${city.trim()}: tú decides cuánto vale | ${BRAND}`,
+  freeToursCityTitle: (city) => `Tours en ${city.trim()}: excursiones y free tours | ${BRAND}`,
   cityToursTitle: (city) => `Qué hacer en ${city.trim()}: tours y excursiones | ${BRAND}`, // REQ-11015
-  cityDescription: (free, tours, city, country) => `${counts([[free, plural(free, "free tour", "free tours")], [tours, plural(tours, "tour", "tours")]], "y")} en ${city}, ${country}, con guías locales. Reserva en línea o con un asesor por WhatsApp.`, // REQ-11015
+  cityDescription: (free, tours, city, country) => `Compara ${counts([[tours, plural(tours, "tour", "tours")], [free, plural(free, "free tour", "free tours")]], "y")} en ${city}, ${country}, con el precio en pesos a la vista. Reserva en línea o con un asesor en español por WhatsApp.`, // REQ-11015
   cityFreeIntro: (city, free, tours) => `${counts([[free, `${free} en Pieza libre`], [tours, plural(tours, "tour", "tours")]], "y")} con guías locales en ${city}.`, // REQ-11015
   freeSection: `Pieza libre (${PRIMERA_PIEZA_LABEL})`,
-  freeSubtitle: "Reservar es gratis; al final le das al guía lo que consideres justo.",
+  freeSubtitle: "Reservas sin pagar; al final le das al guía lo que consideres justo.",
   freeHeading: () => `Pieza libre (${PRIMERA_PIEZA_LABEL})`, // REQ-1329: en español, igual que hoy
-  freeLead: "Reservar es gratis; al final le das al guía lo que consideres justo.",
+  freeLead: "Reservas sin pagar; al final le das al guía lo que consideres justo.",
   toursSection: "Tours",
   toursSubtitle: "Tours con precio y viajes de Travel Puzzle.",
   transfersSection: "Traslados",
@@ -79,13 +79,13 @@ const ES: HubCopy = {
   guide: (city) => `Guía de ${city}`,
   faqTitle: "Preguntas frecuentes",
   faq: (city, free, tours) => [
-    ...(free ? [{ q: `¿Qué es un free tour en ${city}?`, a: "Es un recorrido con un guía local en el que reservar es gratis; al final le das al guía lo que consideres justo." }] : []),
-    { q: `¿Cuántas experiencias hay en ${city}?`, a: `Hoy hay ${plural(free, "free tour", "free tours")} y ${plural(tours, "tour", "tours")} en ${city} en Travel Puzzle.` },
+    ...(free ? [{ q: `¿Qué es un free tour en ${city}?`, a: "Es un recorrido con un guía local que reservas sin pagar; al final le das al guía lo que consideres justo. Es una buena forma de ubicarte en tu primer día." }] : []),
+    { q: `¿Cuántas experiencias hay en ${city}?`, a: `Hoy puedes elegir entre ${counts([[tours, plural(tours, "tour", "tours")], [free, plural(free, "free tour", "free tours")]], "y")} en ${city}. Cada uno muestra su precio, su duración y qué incluye antes de reservar.` },
     {
       q: "¿Puedo cancelar mi reserva?",
-      a: "Los free tours se cancelan gratis en cualquier momento; si tu grupo paga tarifa fija, la cancelación con reembolso es hasta 24 h antes. Los tours de pago tienen cancelación con reembolso hasta 24 h antes.",
+      a: "Sí. Un free tour se cancela sin costo; si tu grupo paga tarifa fija, tienes reembolso hasta 24 h antes. Cada tour con costo tiene su propio plazo: lo ves en su ficha antes de reservar.",
     },
-    { q: "¿Me ayudan con el resto del viaje?", a: "Sí. Un asesor de Travel Puzzle te ayuda en español por WhatsApp con traslados y otras experiencias." },
+    { q: "¿Me ayudan con el resto del viaje?", a: "Sí. Nos cuentas qué fechas tienes y qué te gusta, y un asesor te ayuda en español por WhatsApp a sumar traslados y otras experiencias." },
   ],
   tourTitle: (title, city, isFreeTour) => `${title.trim()} – ${isFreeTour ? "Free tour" : "Tour"} en ${city.trim()} | ${BRAND}`,
   tourDescription: (isFreeTour, city, notice) => `${isFreeTour ? "Free tour" : "Tour"} en ${city} con un guía local. ${notice ?? ""}`,
@@ -128,7 +128,7 @@ const EN: HubCopy = {
     { q: `How many experiences are there in ${city}?`, a: `Today there are ${plural(free, "free tour", "free tours")} and ${plural(tours, "tour", "tours")} in ${city} on Travel Puzzle.` },
     {
       q: "Can I cancel my booking?",
-      a: "Free tours can be cancelled for free at any time; if your group pays a fixed rate, cancellation with a refund is up to 24 h before. Paid tours can be cancelled with a refund up to 24 h before.",
+      a: "Free tours can be cancelled for free at any time; if your group pays a fixed rate, cancellation with a refund is up to 24 h before. Each paid tour has its own cancellation deadline, shown on its page before you book.",
     },
     { q: "Can you help me with the rest of the trip?", a: "Yes. A Travel Puzzle advisor helps you in Spanish on WhatsApp with transfers and other experiences." },
   ],
@@ -176,7 +176,7 @@ const PT: HubCopy = {
     { q: `Quantas experiências há em ${city}?`, a: `Hoje há ${plural(free, "free tour", "free tours")} e ${plural(tours, "tour", "tours")} em ${city} na Travel Puzzle.` },
     {
       q: "Posso cancelar minha reserva?",
-      a: "Os free tours podem ser cancelados grátis a qualquer momento; se o seu grupo paga tarifa fixa, o cancelamento com reembolso é até 24 h antes. Os tours pagos têm cancelamento com reembolso até 24 h antes.",
+      a: "Os free tours podem ser cancelados grátis a qualquer momento; se o seu grupo paga tarifa fixa, o cancelamento com reembolso é até 24 h antes. Cada tour pago tem o seu próprio prazo, que aparece na página dele antes da reserva.",
     },
     { q: "Vocês me ajudam com o resto da viagem?", a: "Sim. Um assessor da Travel Puzzle ajuda você em espanhol pelo WhatsApp com traslados e outras experiências." },
   ],
@@ -219,7 +219,7 @@ const FR: HubCopy = {
     { q: `Combien d’expériences y a-t-il à ${city} ?`, a: `Il y a aujourd’hui ${plural(free, "free tour", "free tours")} et ${plural(tours, "visite", "visites")} à ${city} sur Travel Puzzle.` },
     {
       q: "Puis-je annuler ma réservation ?",
-      a: "Les free tours s’annulent gratuitement à tout moment ; si votre groupe paie un tarif fixe, l’annulation avec remboursement est possible jusqu’à 24 h avant. Les visites payantes s’annulent avec remboursement jusqu’à 24 h avant.",
+      a: "Les free tours s’annulent gratuitement à tout moment ; si votre groupe paie un tarif fixe, l’annulation avec remboursement est possible jusqu’à 24 h avant. Chaque visite payante a son propre délai, indiqué sur sa page avant la réservation.",
     },
     { q: "Pouvez-vous m’aider pour le reste du voyage ?", a: "Oui. Un conseiller Travel Puzzle vous aide en espagnol sur WhatsApp pour les transferts et d’autres expériences." },
   ],
@@ -262,7 +262,7 @@ const IT: HubCopy = {
     { q: `Quante esperienze ci sono a ${city}?`, a: `Oggi ci sono ${plural(free, "free tour", "free tour")} e ${plural(tours, "tour", "tour")} a ${city} su Travel Puzzle.` },
     {
       q: "Posso cancellare la prenotazione?",
-      a: "I free tour si cancellano gratis in qualsiasi momento; se il tuo gruppo paga una tariffa fissa, la cancellazione con rimborso è possibile fino a 24 h prima. I tour a pagamento si cancellano con rimborso fino a 24 h prima.",
+      a: "I free tour si cancellano gratis in qualsiasi momento; se il tuo gruppo paga una tariffa fissa, la cancellazione con rimborso è possibile fino a 24 h prima. Ogni tour a pagamento ha il proprio termine, indicato nella sua pagina prima di prenotare.",
     },
     { q: "Mi aiutate con il resto del viaggio?", a: "Sì. Un consulente di Travel Puzzle ti aiuta in spagnolo su WhatsApp con transfer e altre esperienze." },
   ],
@@ -305,7 +305,7 @@ const DE: HubCopy = {
     { q: `Wie viele Erlebnisse gibt es in ${city}?`, a: `Heute gibt es ${plural(free, "Free tour", "Free tours")} und ${plural(tours, "Tour", "Touren")} in ${city} bei Travel Puzzle.` },
     {
       q: "Kann ich meine Buchung stornieren?",
-      a: "Free tours lassen sich jederzeit kostenlos stornieren; zahlt Ihre Gruppe einen Festpreis, ist die Stornierung mit Erstattung bis 24 h vorher möglich. Kostenpflichtige Touren lassen sich bis 24 h vorher mit Erstattung stornieren.",
+      a: "Free tours lassen sich jederzeit kostenlos stornieren; zahlt Ihre Gruppe einen Festpreis, ist die Stornierung mit Erstattung bis 24 h vorher möglich. Für jede kostenpflichtige Tour gilt eine eigene Frist, die vor der Buchung auf ihrer Seite steht.",
     },
     { q: "Helfen Sie mir beim Rest der Reise?", a: "Ja. Ein Berater von Travel Puzzle hilft Ihnen auf Spanisch über WhatsApp mit Transfers und weiteren Erlebnissen." },
   ],
