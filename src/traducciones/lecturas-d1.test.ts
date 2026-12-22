@@ -32,7 +32,7 @@ describe("cron de traducciones: lecturas de D1", () => {
 
   it("REQ-11454: cada corrida lee por llave primaria solo los de la lista de la hora y descarta los ya traducidos", () => {
     const d = db();
-    d.exec(`INSERT INTO "Tour" VALUES ('a','tangol',1,1,'a'),('b','tangol',2,1,'b'),('c','tangol',3,0,'c'),('d','tangol',4,1,'d'),('f','freetour',5,1,'f');
+    d.exec(`INSERT INTO "Tour"("id","providerId","externalId","isActive","slug") VALUES ('a','tangol',1,1,'a'),('b','tangol',2,1,'b'),('c','tangol',3,0,'c'),('d','tangol',4,1,'d'),('f','freetour',5,1,'f');
       INSERT INTO "TourTranslation" SELECT "id" || 'es', "id", 'es', "id", NULL, NULL, 'u', NULL FROM "Tour";
       INSERT INTO "TourTranslation" VALUES ('b-en','b','en','b',NULL,NULL,'u','h');`);
     const ids = (sql: string, ...v: unknown[]) => d.prepare(sql).all(...v).map((r) => r.id ?? r.tourId);
