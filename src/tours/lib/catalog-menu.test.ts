@@ -36,11 +36,12 @@ describe("REQ-174: «Experiencias» reemplaza a «Tours» en el menú, el H1 y e
     expect(menu("es", true, true).map((l) => l.label)).toEqual(["Inicio", "La Primera Pieza", "Destinos", "Experiencias", "Traslados", "Cómo Funciona"]);
   });
 
-  it.each(LANGS)("REQ-174 (sitelinks): en %s el menú (escritorio y celular), el H1 y el title de /tours dicen lo mismo", (lang) => {
+  it.each(LANGS)("REQ-174 (sitelinks): en %s el menú (escritorio y celular), el H1 y el inicio del title de /tours dicen lo mismo", (lang) => {
     const t = translations[lang];
     expect(t["nav.tours"]).toBe(catalogName(lang));
     expect(t["tours.headline"]).toBe(catalogName(lang));
-    expect(catalogTitle(lang)).toBe(`${catalogName(lang)} | Travel Puzzle`);
+    // REQ-11758: el title empieza con el nombre del menú y después dice qué hay.
+    expect(catalogTitle(lang)).toMatch(new RegExp(`^${catalogName(lang)} ?: .+ \\| Travel Puzzle$`));
   });
 
   it("REQ-174: el footer y llms.txt nombran la sección como el menú", () => {

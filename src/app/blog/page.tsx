@@ -28,11 +28,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const a = localeAlternates({ siteUrl, path: '/blog', lang: l.lang, langs: blogLangs(visible) });
   const canonical = l.lang === 'es' ? '/blog' : a.canonical;
   const description = blogLabels(l.lang).indexDescription;
+  const title = l.lang === 'es' ? 'Blog de viajes desde México' : 'Travel blog'; // REQ-11758
   return {
-    title: 'Blog',
+    title,
     description,
     alternates: { canonical, ...(l.hreflang && a.languages ? { languages: a.languages } : {}) },
-    openGraph: pageOpenGraph({ title: 'Blog', description, url: canonical, lang: l.lang }), // REQ-11280
+    openGraph: pageOpenGraph({ title, description, url: canonical, lang: l.lang }), // REQ-11280
     ...(posts.every((p) => p.draft) ? { robots: { index: false, follow: true } } : {}),
   };
 }
