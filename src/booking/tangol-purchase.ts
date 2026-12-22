@@ -21,6 +21,7 @@ import type { PayCurrency, PaymentKind } from "@/payments/lib/checkout";
 import { checkTravellers, type TangolDetailsInput } from "./lib/tangol-details";
 import { tangolDateOptions, tangolPeopleQuote } from "./lib/tangol-steps";
 import { payCurrency, priceChanged, tangolRequestRow, type PurchaseCode, type TangolTourInfo } from "./lib/tangol-purchase";
+import { menoresPermitidos } from "@/ficha/lib/edad-permitida"; // REQ-11775
 import { permite } from "@/proveedores/lib/publicacion";
 
 export interface TangolPurchaseDeps {
@@ -61,7 +62,7 @@ export async function startTangolPurchase(input: TangolDetailsInput, seen: numbe
 
   const option = tangolDateOptions(rates, input.date, { now: d.now }).find((o) => o.code === input.option) ?? null;
   if (!option) return falla("not-offered");
-  const quote = tangolPeopleQuote(rates, { date: input.date, option: input.option, ...input.people });
+  const quote = tangolPeopleQuote(rates, { date: input.date, option: input.option, ...input.people, menores: menoresPermitidos(tour.ages, tour.allowedAge) /* REQ-11775 */ });
   if (!quote.ok || quote.total === null) return falla("not-offered");
 
   const check = checkTravellers(input, { ages: tour.ages, pickup: transferFromDescription(option.name) === true });

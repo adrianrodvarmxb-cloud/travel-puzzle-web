@@ -2,6 +2,8 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../../../tests/fixtures/tangol/tour-43-glaciar-perito-moreno.json";
 import { tangolToFicha, type TangolInput } from "./tangol";
+import { keyFactsRows } from "../lib/key-facts";
+import { faqFor } from "../lib/faq";
 import { checkFicha } from "../schemas/ficha";
 
 const base = (): TangolInput => ({
@@ -110,5 +112,23 @@ describe("descripción propia", () => {
     expect(tangolToFicha(base()).descriptionHtml).toContain("Lo que más destacan los viajeros");
     const otro = { ...base(), row: { ...base().row, externalId: 999999 }, translation: { ...base().translation, description: "<p>Texto del proveedor</p>" } };
     expect(tangolToFicha(otro).descriptionHtml).toContain("Texto del proveedor");
+  });
+});
+
+describe("REQ-11775: la ficha no contradice la edad que el proveedor permite", () => {
+  it("REQ-11775: Big Ice (18 a 50 años con tarifa de niño de 3 a 9) sale con su edad permitida y sin edad de niño, en cualquier idioma", () => {
+    for (const lang of ["es", "en"] as const) {
+      const f = tangolToFicha({ ...base(), lang, row: { ...base().row, physicalRequirements: "- Solo apta para personas entre 18 y 50 años" } });
+      expect(checkFicha(f).ok).toBe(true);
+      expect(f.facts).toMatchObject({ ages: null, allowedAge: { min: 18, max: 50 } });
+      const filas = keyFactsRows(f.facts, lang).map((r) => r.id);
+      expect(filas).toContain("permitida");
+      expect(filas).not.toContain("edades");
+      expect(faqFor(f).find((q) => q.id === "ninos")?.a).toBe(lang === "es" ? "No. Edad permitida: 18 a 50 años." : "No. Age allowed: 18 to 50 years.");
+    }
+  });
+  it("REQ-11775: si el límite solo está en la descripción en español, también vale", () => {
+    expect(tangolToFicha({ ...base(), lang: "en", descriptionEs: "<p>Edad mínima: 14 años</p>" }).facts).toMatchObject({ ages: null, allowedAge: { min: 14, max: null } });
+    expect(tangolToFicha(base()).facts.allowedAge).toBeUndefined();
   });
 });

@@ -115,3 +115,16 @@ describe("REQ-11324: con tipo de cambio, los pasos de Tangol muestran pesos fina
     expect(out).toContain("Equivale a $250 USD · Precio final en pesos");
   });
 });
+
+describe("REQ-11775: edad permitida en el paso «personas»", () => {
+  it("REQ-11775: la regla va junto a «Adultos»; sin selector de niños ni bebés, y con uno en el enlace hay salida solo con adultos", () => {
+    const query = { fecha: "2026-12-02", opcion: "A", adultos: "1", ninos: "1", bebes: "0" };
+    const p = pagina(query);
+    const page = { ...p, tangol: tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang: "es", slug: "tour-ejemplo", query, ages: null, allowedAge: { min: 18, max: 50 }, fx: null }) };
+    const out = r(createElement(TangolPeopleBody, { page, lang: "es" }));
+    expect(out).toContain("Edad permitida: 18 a 50 años");
+    expect(out).not.toMatch(/name="(ninos|bebes)"/);
+    expect(out).not.toContain("data-siguiente");
+    expect(out).toContain("Continuar solo con adultos");
+  });
+});

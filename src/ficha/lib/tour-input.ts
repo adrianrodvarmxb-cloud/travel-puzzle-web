@@ -131,7 +131,8 @@ export function tourFichaInput(s: TourFichaSource, o: TourFichaOptions): TangolI
     seasonMonths: parseSeasonMonths(p.seasonMonths), // REQ-11434 (0047; sin la columna, [] y la fila no sale)
   };
   const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;
-  return { row, ...commonInput(s, o, providerId, languages), optionRecords: s.options ?? [] }; // REQ-10944
+  const descriptionEs = (t.translations ?? []).find((x) => x.language === "es")?.description ?? null; // REQ-11775: la edad se lee del texto en español en todos los idiomas
+  return { row, ...commonInput(s, o, providerId, languages), descriptionEs, optionRecords: s.options ?? [] }; // REQ-10944
 }
 
 /**

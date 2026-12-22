@@ -1,4 +1,5 @@
 import { cancellationSummary } from '@/ficha/lib/cancellation';
+import { edadPermitidaTexto, rangoEdad } from '@/ficha/lib/edad-permitida';
 import type { FichaLang } from '@/ficha/lib/model';
 import type { QuoteLineKind, QuoteReason, TangolStepsModel } from '@/booking/lib/tangol-steps';
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
@@ -25,22 +26,23 @@ interface Copy {
   people: string;
   adults: string;
   children: string;
-  childrenAges: (from: number, to: number) => string;
   infants: string;
   update: string;
   line: Record<QuoteLineKind, string>;
   total: string;
   reason: Record<QuoteReason, string>;
   next: string;
+  /** REQ-11775: salida cuando la opción no admite a los menores que ya traía el enlace. */
+  adultsOnly: string;
 }
 
 const COPY: Record<FichaLang, Copy> = {
-  es: { pickDate: 'Elige fecha y horario', optionsOf: 'Horarios del', perAdult: 'por adulto', choose: 'Elegir', noOptions: 'Ese día no hay salida; elige otra fecha.', changeDate: 'Cambiar fecha', people: '¿Cuántas personas?', adults: 'Adultos', children: 'Niños', childrenAges: (a, b) => `${a} a ${b} años`, infants: 'Bebés', update: 'Actualizar', line: { adult: 'Adultos', child: 'Niños', infant: 'Bebés' }, total: 'Total', reason: { 'not-offered': 'Esa fecha u opción ya no se ofrece; elige otra.', 'no-adults': 'Se necesita al menos un adulto.', 'no-range': 'Para ese tamaño de grupo no hay tarifa publicada; un asesor te cotiza.', 'no-children': 'Esta opción no admite niños.', 'no-infants': 'Esta opción no admite bebés.' }, next: 'Continuar' },
-  en: { pickDate: 'Choose date and time', optionsOf: 'Times on', perAdult: 'per adult', choose: 'Choose', noOptions: 'No departure that day; choose another date.', changeDate: 'Change date', people: 'How many people?', adults: 'Adults', children: 'Children', childrenAges: (a, b) => `${a} to ${b} years`, infants: 'Infants', update: 'Update', line: { adult: 'Adults', child: 'Children', infant: 'Infants' }, total: 'Total', reason: { 'not-offered': 'That date or option is no longer offered; choose another.', 'no-adults': 'At least one adult is needed.', 'no-range': 'No published rate for that group size; an advisor will quote it.', 'no-children': 'This option does not take children.', 'no-infants': 'This option does not take infants.' }, next: 'Continue' },
-  pt: { pickDate: 'Escolha data e horário', optionsOf: 'Horários de', perAdult: 'por adulto', choose: 'Escolher', noOptions: 'Nesse dia não há saída; escolha outra data.', changeDate: 'Mudar data', people: 'Quantas pessoas?', adults: 'Adultos', children: 'Crianças', childrenAges: (a, b) => `${a} a ${b} anos`, infants: 'Bebês', update: 'Atualizar', line: { adult: 'Adultos', child: 'Crianças', infant: 'Bebês' }, total: 'Total', reason: { 'not-offered': 'Essa data ou opção já não se oferece; escolha outra.', 'no-adults': 'É preciso pelo menos um adulto.', 'no-range': 'Não há tarifa publicada para esse tamanho de grupo; um assessor cota.', 'no-children': 'Esta opção não aceita crianças.', 'no-infants': 'Esta opção não aceita bebês.' }, next: 'Continuar' },
-  fr: { pickDate: 'Choisissez date et horaire', optionsOf: 'Horaires du', perAdult: 'par adulte', choose: 'Choisir', noOptions: "Pas de départ ce jour-là ; choisissez une autre date.", changeDate: 'Changer de date', people: 'Combien de personnes ?', adults: 'Adultes', children: 'Enfants', childrenAges: (a, b) => `${a} à ${b} ans`, infants: 'Bébés', update: 'Mettre à jour', line: { adult: 'Adultes', child: 'Enfants', infant: 'Bébés' }, total: 'Total', reason: { 'not-offered': "Cette date ou option n'est plus proposée ; choisissez-en une autre.", 'no-adults': 'Il faut au moins un adulte.', 'no-range': 'Pas de tarif publié pour cette taille de groupe ; un conseiller vous fait un devis.', 'no-children': "Cette option n'accepte pas les enfants.", 'no-infants': "Cette option n'accepte pas les bébés." }, next: 'Continuer' },
-  de: { pickDate: 'Datum und Uhrzeit wählen', optionsOf: 'Uhrzeiten am', perAdult: 'pro Erwachsenen', choose: 'Wählen', noOptions: 'An diesem Tag keine Abfahrt; wählen Sie ein anderes Datum.', changeDate: 'Datum ändern', people: 'Wie viele Personen?', adults: 'Erwachsene', children: 'Kinder', childrenAges: (a, b) => `${a} bis ${b} Jahre`, infants: 'Kleinkinder', update: 'Aktualisieren', line: { adult: 'Erwachsene', child: 'Kinder', infant: 'Kleinkinder' }, total: 'Gesamt', reason: { 'not-offered': 'Dieses Datum oder diese Option wird nicht mehr angeboten; wählen Sie eine andere.', 'no-adults': 'Mindestens ein Erwachsener ist nötig.', 'no-range': 'Für diese Gruppengröße gibt es keinen veröffentlichten Preis; ein Berater macht ein Angebot.', 'no-children': 'Diese Option nimmt keine Kinder.', 'no-infants': 'Diese Option nimmt keine Kleinkinder.' }, next: 'Weiter' },
-  it: { pickDate: 'Scegli data e orario', optionsOf: 'Orari del', perAdult: 'per adulto', choose: 'Scegli', noOptions: 'Quel giorno non c’è partenza; scegli un’altra data.', changeDate: 'Cambia data', people: 'Quante persone?', adults: 'Adulti', children: 'Bambini', childrenAges: (a, b) => `${a} a ${b} anni`, infants: 'Neonati', update: 'Aggiorna', line: { adult: 'Adulti', child: 'Bambini', infant: 'Neonati' }, total: 'Totale', reason: { 'not-offered': 'Quella data o opzione non è più offerta; scegline un’altra.', 'no-adults': 'Serve almeno un adulto.', 'no-range': 'Per quel gruppo non c’è tariffa pubblicata; un consulente ti fa un preventivo.', 'no-children': 'Questa opzione non accetta bambini.', 'no-infants': 'Questa opzione non accetta neonati.' }, next: 'Continua' },
+  es: { pickDate: 'Elige fecha y horario', optionsOf: 'Horarios del', perAdult: 'por adulto', choose: 'Elegir', noOptions: 'Ese día no hay salida; elige otra fecha.', changeDate: 'Cambiar fecha', people: '¿Cuántas personas?', adults: 'Adultos', children: 'Niños', infants: 'Bebés', update: 'Actualizar', line: { adult: 'Adultos', child: 'Niños', infant: 'Bebés' }, total: 'Total', reason: { 'not-offered': 'Esa fecha u opción ya no se ofrece; elige otra.', 'no-adults': 'Se necesita al menos un adulto.', 'no-range': 'Para ese tamaño de grupo no hay tarifa publicada; un asesor te cotiza.', 'no-children': 'Esta opción no admite niños.', 'no-infants': 'Esta opción no admite bebés.' }, next: 'Continuar', adultsOnly: 'Continuar solo con adultos' },
+  en: { pickDate: 'Choose date and time', optionsOf: 'Times on', perAdult: 'per adult', choose: 'Choose', noOptions: 'No departure that day; choose another date.', changeDate: 'Change date', people: 'How many people?', adults: 'Adults', children: 'Children', infants: 'Infants', update: 'Update', line: { adult: 'Adults', child: 'Children', infant: 'Infants' }, total: 'Total', reason: { 'not-offered': 'That date or option is no longer offered; choose another.', 'no-adults': 'At least one adult is needed.', 'no-range': 'No published rate for that group size; an advisor will quote it.', 'no-children': 'This option does not take children.', 'no-infants': 'This option does not take infants.' }, next: 'Continue', adultsOnly: 'Continue with adults only' },
+  pt: { pickDate: 'Escolha data e horário', optionsOf: 'Horários de', perAdult: 'por adulto', choose: 'Escolher', noOptions: 'Nesse dia não há saída; escolha outra data.', changeDate: 'Mudar data', people: 'Quantas pessoas?', adults: 'Adultos', children: 'Crianças', infants: 'Bebês', update: 'Atualizar', line: { adult: 'Adultos', child: 'Crianças', infant: 'Bebês' }, total: 'Total', reason: { 'not-offered': 'Essa data ou opção já não se oferece; escolha outra.', 'no-adults': 'É preciso pelo menos um adulto.', 'no-range': 'Não há tarifa publicada para esse tamanho de grupo; um assessor cota.', 'no-children': 'Esta opção não aceita crianças.', 'no-infants': 'Esta opção não aceita bebês.' }, next: 'Continuar', adultsOnly: 'Continuar só com adultos' },
+  fr: { pickDate: 'Choisissez date et horaire', optionsOf: 'Horaires du', perAdult: 'par adulte', choose: 'Choisir', noOptions: "Pas de départ ce jour-là ; choisissez une autre date.", changeDate: 'Changer de date', people: 'Combien de personnes ?', adults: 'Adultes', children: 'Enfants', infants: 'Bébés', update: 'Mettre à jour', line: { adult: 'Adultes', child: 'Enfants', infant: 'Bébés' }, total: 'Total', reason: { 'not-offered': "Cette date ou option n'est plus proposée ; choisissez-en une autre.", 'no-adults': 'Il faut au moins un adulte.', 'no-range': 'Pas de tarif publié pour cette taille de groupe ; un conseiller vous fait un devis.', 'no-children': "Cette option n'accepte pas les enfants.", 'no-infants': "Cette option n'accepte pas les bébés." }, next: 'Continuer', adultsOnly: 'Continuer avec les adultes seulement' },
+  de: { pickDate: 'Datum und Uhrzeit wählen', optionsOf: 'Uhrzeiten am', perAdult: 'pro Erwachsenen', choose: 'Wählen', noOptions: 'An diesem Tag keine Abfahrt; wählen Sie ein anderes Datum.', changeDate: 'Datum ändern', people: 'Wie viele Personen?', adults: 'Erwachsene', children: 'Kinder', infants: 'Kleinkinder', update: 'Aktualisieren', line: { adult: 'Erwachsene', child: 'Kinder', infant: 'Kleinkinder' }, total: 'Gesamt', reason: { 'not-offered': 'Dieses Datum oder diese Option wird nicht mehr angeboten; wählen Sie eine andere.', 'no-adults': 'Mindestens ein Erwachsener ist nötig.', 'no-range': 'Für diese Gruppengröße gibt es keinen veröffentlichten Preis; ein Berater macht ein Angebot.', 'no-children': 'Diese Option nimmt keine Kinder.', 'no-infants': 'Diese Option nimmt keine Kleinkinder.' }, next: 'Weiter', adultsOnly: 'Nur mit Erwachsenen fortfahren' },
+  it: { pickDate: 'Scegli data e orario', optionsOf: 'Orari del', perAdult: 'per adulto', choose: 'Scegli', noOptions: 'Quel giorno non c’è partenza; scegli un’altra data.', changeDate: 'Cambia data', people: 'Quante persone?', adults: 'Adulti', children: 'Bambini', infants: 'Neonati', update: 'Aggiorna', line: { adult: 'Adulti', child: 'Bambini', infant: 'Neonati' }, total: 'Totale', reason: { 'not-offered': 'Quella data o opzione non è più offerta; scegline un’altra.', 'no-adults': 'Serve almeno un adulto.', 'no-range': 'Per quel gruppo non c’è tariffa pubblicata; un consulente ti fa un preventivo.', 'no-children': 'Questa opzione non accetta bambini.', 'no-infants': 'Questa opzione non accetta neonati.' }, next: 'Continua', adultsOnly: 'Continua solo con gli adulti' },
 };
 
 const copy = (lang: FichaLang): Copy => COPY[lang] ?? COPY.es;
@@ -119,6 +121,7 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
     );
   }
   const q = t.quote;
+  const permitida = edadPermitidaTexto(t.allowedAge, lang); // REQ-11775
   const v = t.quoteView; // REQ-11324
   return (
     <div data-tangol="people" className="space-y-6 text-white">
@@ -131,9 +134,9 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
         <input type="hidden" name="paso" value="people" />
         <input type="hidden" name="fecha" value={t.date} />
         <input type="hidden" name="opcion" value={t.option.code} />
-        <Contador name="adultos" label={c.adults} value={t.people.adults} min={1} max={20} />
-        {t.childrenOffered && <Contador name="ninos" label={c.children} hint={t.ages ? c.childrenAges(t.ages.childFrom, t.ages.childTo) : undefined} value={t.people.children} min={0} max={20} />}
-        {t.infantsOffered && <Contador name="bebes" label={c.infants} hint={t.ages?.infantFrom !== undefined && t.ages.infantTo !== undefined ? c.childrenAges(t.ages.infantFrom, t.ages.infantTo) : undefined} /* REQ-10646 */ value={t.people.infants} min={0} max={20} />}
+        <Contador name="adultos" label={c.adults} hint={permitida ? `${permitida.label}: ${permitida.value}` : undefined} /* REQ-11775 */ value={t.people.adults} min={1} max={20} />
+        {t.childrenOffered && <Contador name="ninos" label={c.children} hint={t.ages ? rangoEdad(t.ages.childFrom, t.ages.childTo, lang) : undefined} value={t.people.children} min={0} max={20} />}
+        {t.infantsOffered && <Contador name="bebes" label={c.infants} hint={t.ages?.infantFrom !== undefined && t.ages.infantTo !== undefined ? rangoEdad(t.ages.infantFrom, t.ages.infantTo, lang) : undefined} /* REQ-10646 */ value={t.people.infants} min={0} max={20} />}
       </AutoSubmitForm>
       {q && q.ok && q.total !== null && v && (
         <div data-total={q.total} data-total-mxn={v.final ? v.total : undefined} className="rounded-2xl bg-white/10 p-4">
@@ -147,6 +150,7 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
         </div>
       )}
       {q && !q.ok && q.reason && <p data-motivo={q.reason} className="text-sm text-white/80">{c.reason[q.reason]}</p>}
+      {t.adultsOnlyHref && <a data-solo-adultos="" href={t.adultsOnlyHref} className={boton}>{c.adultsOnly}</a>}{/* REQ-11775 */}
       {t.nextHref && <a data-siguiente="" href={t.nextHref} className={boton}>{c.next}</a>}
     </div>
   );

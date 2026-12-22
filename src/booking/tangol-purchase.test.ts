@@ -152,3 +152,17 @@ describe("REQ-11410: el alta de la reserva guarda la confirmación del tutor con
     expect(intentos).toBe(2);
   });
 });
+
+describe("REQ-11775: el servidor tampoco cobra a un menor fuera de la edad permitida", () => {
+  const tour = { id: "tour_1", slug: "tour-ejemplo", title: "Big Ice", externalId: 2490 };
+  it("REQ-11775: con 18 a 50 años y un niño en el formulario no se guarda ni se retiene nada", async () => {
+    const { d, saved } = deps({ findTour: async () => ({ ...tour, ages: null, allowedAge: { min: 18, max: 50 } }) });
+    expect(await startTangolPurchase(input, 150, d)).toEqual({ ok: false, code: "not-offered" });
+    expect(saved).toHaveLength(0);
+    expect(d.createHold).not.toHaveBeenCalled();
+  });
+  it("REQ-11775: desde 9 años, un niño de 8 se rechaza por su edad", async () => {
+    const { d } = deps({ findTour: async () => ({ ...tour, ages: { childFrom: 9, childTo: 11 }, allowedAge: { min: 9, max: null } }) });
+    expect(await startTangolPurchase(input, 150, d)).toEqual({ ok: false, code: "child-age" });
+  });
+});

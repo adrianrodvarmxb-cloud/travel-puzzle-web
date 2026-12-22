@@ -1,0 +1,73 @@
+// REQ-11775: edad que el proveedor permite, leída de sus textos reales (D1 de producción, 22-12-2026, datos públicos). npx vitest run src/ficha/lib/edad-permitida.test.ts
+import { describe, expect, it } from "vitest";
+import { edadesConLimite, edadPermitida, edadPermitidaTexto, menoresPermitidos, respuestaNinos } from "./edad-permitida";
+
+const NINO = { childFrom: 3, childTo: 9, infantFrom: 0, infantTo: 2 };
+
+describe("REQ-11775: edad permitida en el texto del proveedor", () => {
+  it.each<[string, number | null, number | null]>([
+    ["- Solo apta para personas entre 18 y 50 años<br>- Debido al grado de esfuerzo no es aconsejable", 18, 50],
+    ["* Solo apta para personas de entre 08 y 65 años", 8, 65],
+    ["- Personas de 6 a 70 años, sin dificultades de movilidad", 6, 70],
+    ["* Bajo * Pueden realizarla personas de 6 a 85 años", 6, 85],
+    ["Se establece un permitido de edad entre 7 a 65 años aproximadamente", 7, 65],
+    ["Menores de 6 años NO pueden realizar esta excursión", 6, null],
+    ["-Niños menores de 7 años, no pueden realizar el tour", 7, null],
+    ["*Edad mínima requerida: 12 años", 12, null],
+    ["<p>Edad mínima para realizar la excursión:</p><p>12 años</p>", 12, null],
+    ["Grupo mínimo: 2 personas - Edad mínima: 8+", 8, null],
+    ["*Menores: mínimo 14 años de edad", 14, null],
+    ["*El mínimo de edad para realizar esta excursión es de 12 años", 12, null],
+    ["* Excursión apta para mayores de 12 años", 12, null],
+    ["Actividad exclusiva para mayores de 18 años.", 18, null],
+    ["A partir de los 6 años (considerando que, de 6 a 9 años, deberá cruzar con un Guía)", 6, null],
+    ["La excursión tiene un mínimo de 2 pasajeros- Excursión para niños a partir de los 10 años de edad", 10, null],
+    ["- No aceptamos menores de 10 años", 10, null],
+    ["No apto para niños menores de 9 años / Debido a la altura", 9, null],
+    ["- PROHIBIDO EL INGRESO AL PARQUE TERMAL DE MENORES DE 14 AÑOS", 14, null],
+    // Dos opciones con edades distintas: el límite que cumplen todas.
+    ["* Edad mínima requerida para excursión FULL DAY: 15 años * Edad mínima requerida para excursión HALF DAY: 9 años", 9, null],
+  ])("REQ-11775: «%s» → desde %s hasta %s", (texto, min, max) => {
+    expect(edadPermitida([texto])).toEqual({ min, max });
+  });
+
+  it.each([
+    "Programa no es recomendable para niños menores de 10 años",
+    "* Recomendable de 14 a 65 años",
+    "Edad mínima recomendada: 8+",
+    "*Menores de hasta 4 años de edad, no abonan",
+    "* Niños menores de 2 años van gratis si no ocupan asiento",
+    "* Niños menores de 10 años deben estar acompañados por dos adultos",
+    "*Las personas entre 12 y 18 años deben estar acompañadas por un adulto",
+    "- El consumo de bebidas alcohólicas no está permitido para menores de 18 años",
+    "Niños menores de 10 años no pueden tomar la cabalgata",
+    "Para la bajada en TIROLESA, el mínimo de edad es 12 años",
+    "- Menores de entre 4 y 12 años tienen una tarifa especial",
+    "La vid tiene más de 65 millones de años y 100 a 120 años de historia",
+    null,
+  ])("REQ-11775: «%s» no limita la edad", (texto) => {
+    expect(edadPermitida([texto])).toBeNull();
+  });
+});
+
+describe("REQ-11775: la tarifa de niño se recorta a la edad permitida", () => {
+  it("REQ-11775: 18 a 50 años: ni niños ni bebés; desde 8 años: niños de 8 a 9 y sin bebés; sin límite, igual que antes", () => {
+    const big = { min: 18, max: 50 }, ocho = { min: 8, max: null };
+    expect(edadesConLimite(NINO, big)).toBeNull();
+    expect(menoresPermitidos(null, big)).toEqual({ ninos: false, bebes: false });
+    expect(edadesConLimite(NINO, ocho)).toEqual({ childFrom: 8, childTo: 9 });
+    expect(menoresPermitidos({ childFrom: 8, childTo: 9 }, ocho)).toEqual({ ninos: true, bebes: false });
+    expect(edadesConLimite({ childFrom: 6, childTo: 11, infantFrom: 0, infantTo: 5 }, { min: 4, max: null })).toEqual({ childFrom: 6, childTo: 11, infantFrom: 4, infantTo: 5 });
+    expect(edadesConLimite(NINO, null)).toBe(NINO);
+    expect(menoresPermitidos(null, null)).toEqual({ ninos: true, bebes: true });
+  });
+
+  it("REQ-11775: los textos salen en los 6 idiomas y una sola edad no se dice como rango", () => {
+    expect(edadPermitidaTexto({ min: 18, max: 50 }, "es")).toEqual({ label: "Edad permitida", value: "18 a 50 años" });
+    expect(["es", "en", "pt", "fr", "de", "it"].map((l) => edadPermitidaTexto({ min: 12, max: null }, l)!.value)).toEqual(["desde 12 años", "from 12 years", "a partir de 12 anos", "à partir de 12 ans", "ab 12 Jahren", "da 12 anni"]);
+    expect(respuestaNinos({ min: 18, max: 50 }, null, "es")).toBe("No. Edad permitida: 18 a 50 años.");
+    expect(respuestaNinos({ min: 12, max: null }, null, "es")).toBe("Sí. Edad permitida: desde 12 años.");
+    expect(respuestaNinos({ min: 9, max: null }, { childFrom: 9, childTo: 9 }, "es")).toBe("Sí. Edad permitida: desde 9 años. Tarifa de niño: 9 años.");
+    expect(respuestaNinos(null, NINO, "es")).toBeNull();
+  });
+});
