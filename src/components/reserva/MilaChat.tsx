@@ -28,6 +28,7 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
     const dialogo = useRef<HTMLDialogElement>(null);
     const lista = useRef<HTMLDivElement>(null);
     const [platica, setPlatica] = useState<Platica | null>(null);
+    const [tarda, setTarda] = useState(false);
     const [texto, setTexto] = useState('');
     const [estado, setEstado] = useState<'listo' | 'escribiendo' | 'fallo'>('listo');
 
@@ -36,6 +37,12 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
         const l = lista.current, pregunta = estado === 'listo' ? [...(l?.querySelectorAll<HTMLElement>('[data-yo]') ?? [])].at(-1) : null;
         l?.scrollTo({ top: pregunta ? pregunta.offsetTop - l.offsetTop - 12 : l.scrollHeight });
     }, [platica, estado]);
+
+    useEffect(() => { // UX-60: pasados 10 segundos se dice qué pasa y que puede seguir con su compra.
+        if (estado !== 'escribiendo') return;
+        const t = setTimeout(() => setTarda(true), 10_000);
+        return () => { clearTimeout(t); setTarda(false); };
+    }, [estado]);
 
     const guardar = (p: Platica) => {
         setPlatica(p);
@@ -99,7 +106,7 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
                 <div ref={lista} role="log" aria-live="polite" tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 py-3">
                     <p className={`${burbuja} self-start bg-[#1B2A5E]`}>{c.hello}</p>
                     {mensajes.map((m, i) => <p key={i} data-yo={m.yo || undefined} className={`${burbuja} ${m.yo ? 'self-end bg-[#1D3FB8]' : 'self-start bg-[#1B2A5E]'}`}><ConLigas t={m.t} /></p>)}
-                    {estado === 'escribiendo' && <p className="animate-pulse text-sm text-white/80 motion-reduce:animate-none">{c.typing}</p>}
+                    {estado === 'escribiendo' && <p className="animate-pulse text-sm text-white/80 motion-reduce:animate-none">{tarda ? c.slow : c.typing}</p>}
                     {estado === 'fallo' && <p role="alert" className="text-sm font-semibold text-[#FFB4A3]">{c.fail}</p>}
                     {!mensajes.length && (
                         <div className="mt-auto flex flex-wrap gap-2 pt-3">
