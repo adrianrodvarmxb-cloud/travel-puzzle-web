@@ -36,24 +36,22 @@ describe("REQ-11164: en celular el aviso es una barra compacta abajo (decisión 
   });
 });
 
-describe("REQ-11469: opción B de REQ-11017 (decisión del PO, 16-12-2026): en el inicio, en escritorio, el aviso sube por encima de la tarjeta «En pantalla»", () => {
-  it("REQ-11469: en / y /en el aviso se ancla arriba en escritorio (lg) y termina antes de la tarjeta «En pantalla» (y = 563 px)", async () => {
-    const { clasesAvisoCookies, AVISO_INICIO_TOP_PX } = await import("./cookies-banner-layout");
+// REQ-11773 reemplaza a REQ-11469: la portada va centrada (como el video), así que en el inicio el aviso es una barra abajo.
+describe("REQ-11773: en el inicio el aviso de cookies es una barra abajo, de lado a lado, sin tapar la portada", () => {
+  it("REQ-11773: en / y /en, barra abajo a todo lo ancho también en escritorio", async () => {
+    const { clasesAvisoCookies } = await import("./cookies-banner-layout");
     for (const ruta of ["/", "/en", "/en/"]) {
       const c = clasesAvisoCookies(ruta);
-      expect(c).toMatch(/\blg:top-\[\d+px\]/);
-      expect(c).toMatch(/\blg:bottom-auto\b/);
+      expect(c).toMatch(/\bbottom-0\b/);
+      expect(c).toMatch(/\binset-x-0\b/);
+      expect(c).not.toMatch(/(^|\s)(sm:|md:|lg:)?(top-|max-w-|right-4)/);
     }
-    // El aviso más alto (con «Aceptar» y «Solo necesarias») mide 180 px a 1366: debe terminar arriba de la tarjeta.
-    expect(AVISO_INICIO_TOP_PX + 180).toBeLessThan(563);
   });
-  it("REQ-11469: en las demás páginas y en celular el aviso no cambia (franja abajo; 360 px abajo a la derecha)", async () => {
+  it("REQ-11773: en las demás páginas el aviso no cambia", async () => {
     const { clasesAvisoCookies } = await import("./cookies-banner-layout");
     for (const ruta of ["/tours", "/en/tours", "/cookies", null]) expect(clasesAvisoCookies(ruta)).toBe(BANNER_CLASSES);
-    expect(clasesAvisoCookies("/")).toContain(BANNER_CLASSES);
-    expect(clasesAvisoCookies("/")).not.toMatch(/(^|\s)(sm:|md:)?top-/);
   });
-  it("REQ-11469: las dos vistas del aviso usan la posición por ruta", () => {
+  it("REQ-11773: las dos vistas del aviso usan la posición por ruta", () => {
     const src = readFileSync("src/components/legal/CookiesAviso.tsx", "utf8");
     expect(src).toMatch(/usePathname\(\)/);
     expect(src.match(/className=\{clasesAvisoCookies\(ruta\)\}/g)?.length).toBe(2);

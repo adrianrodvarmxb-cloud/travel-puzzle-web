@@ -117,7 +117,7 @@ export default async function Home() {
       {/* REQ-575: WebSite (SearchAction) y Organization en el HTML servido. */}
       <JsonLd data={homeJsonLd(siteUrl(), contact.socials)} />
       {/* Header y footer se conservan como están (decisión del PO) */}
-      <Navbar />
+      <Navbar overHero />
       <main className="tp-dark">
         <HeroSearch slides={hero} quickCities={destinations.slice(0, 5)} />
         <ProofStrip stats={stats} counts={counts} />
