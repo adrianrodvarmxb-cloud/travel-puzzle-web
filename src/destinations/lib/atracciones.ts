@@ -76,12 +76,12 @@ const COPY: Record<SupportedLanguage, Copy> = {
 };
 // REQ-11799: «Safaris en Arusha»; la ciudad va en el nombre porque la actividad sola no es un lugar.
 const COPY_ACTIVIDAD: Record<SupportedLanguage, Copy> = {
-  es: { seccion: "Actividades", h1: "{n} en {c}", titulo: "{n} en {c}: {t} opciones", intro: "¿Buscas {m} en {c}? Compara {t} tours por precio, duración y lo que incluyen, y elige el que va con tu viaje. Si dudas, un asesor te ayuda en español por WhatsApp." },
-  en: { seccion: "Activities", h1: "{n} in {c}", titulo: "{n} in {c}: {t} options", intro: "{n} in {c}: compare {t} tours by price, length and what they include. An advisor helps you on WhatsApp." },
-  pt: { seccion: "Atividades", h1: "{n}: {c}", titulo: "{n}: {c}", intro: "{n}, {c}: compare {t} passeios. Um assessor ajuda você pelo WhatsApp." },
-  fr: { seccion: "Activités", h1: "{n} : {c}", titulo: "{n} : {c}", intro: "{n}, {c} : comparez {t} visites. Un conseiller vous aide sur WhatsApp." },
-  de: { seccion: "Aktivitäten", h1: "{n}: {c}", titulo: "{n}: {c}", intro: "{n}, {c}: {t} Touren im Vergleich. Beratung über WhatsApp." },
-  it: { seccion: "Attività", h1: "{n}: {c}", titulo: "{n}: {c}", intro: "{n}, {c}: confronta {t} tour. Un consulente ti aiuta su WhatsApp." },
+  es: { seccion: "Actividades", h1: "{n} en {c}", titulo: "{n} en {c}: {t} opciones", intro: "¿Buscas {m} en {c}? Compara {t} tours por precio, duración y lo que incluyen, y elige el que va con tu viaje. Si dudas, Mila, nuestra asistente con IA, te ayuda en español por WhatsApp." },
+  en: { seccion: "Activities", h1: "{n} in {c}", titulo: "{n} in {c}: {t} options", intro: "{n} in {c}: compare {t} tours by price, length and what they include. Mila, our AI assistant, helps you on WhatsApp." },
+  pt: { seccion: "Atividades", h1: "{n}: {c}", titulo: "{n}: {c}", intro: "{n}, {c}: compare {t} passeios. A Mila, nossa assistente de IA, ajuda você pelo WhatsApp." },
+  fr: { seccion: "Activités", h1: "{n} : {c}", titulo: "{n} : {c}", intro: "{n}, {c} : comparez {t} visites. Mila, notre assistante IA, vous aide sur WhatsApp." },
+  de: { seccion: "Aktivitäten", h1: "{n}: {c}", titulo: "{n}: {c}", intro: "{n}, {c}: {t} Touren im Vergleich. Mila, unsere KI-Assistentin, hilft dir über WhatsApp." },
+  it: { seccion: "Attività", h1: "{n}: {c}", titulo: "{n}: {c}", intro: "{n}, {c}: confronta {t} tour. Mila, la nostra assistente IA, ti aiuta su WhatsApp." },
 };
 // REQ-11579: textos con datos reales (conteo y ciudad), sin afirmar nada de la atracción.
 export function atraccionCopy(p: AtraccionPagina, lang: SupportedLanguage, ciudad: string): Copy {

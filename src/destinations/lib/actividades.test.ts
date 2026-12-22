@@ -35,6 +35,13 @@ describe("REQ-11799: página por tipo de actividad y ciudad", () => {
     for (const l of LANGS) expect(Object.values(atraccionCopy(ver(tres)!, l, "Arusha")).join(" ")).not.toMatch(/[{}]/);
     for (const a of ACTIVIDADES) expect(atraccionCopy({ ...ver(tres)!, atraccion: a }, "es", a.ciudad).titulo.length, `${a.ciudad}/${a.slug}`).toBeLessThanOrEqual(60);
   });
+  it("REQ-11799: la introducción nombra a Mila, no a un asesor, en los 6 idiomas", () => {
+    for (const l of LANGS) {
+      const { intro } = atraccionCopy(ver(tres)!, l, "Arusha");
+      expect(intro).toContain("Mila");
+      expect(intro).not.toMatch(/asesor|advisor|assessor|conseiller|berat|consulente/i);
+    }
+  });
   it("REQ-11799: entra al sitemap, la enlaza su ciudad y el buscador la sugiere; el bloque de lugares no", () => {
     const t = arbol(tres);
     expect(sitemapInput(t, "https://travelpuzzle.com.mx").atracciones?.map((a) => a.path)).toEqual(["/destinos/tz/arusha/safaris"]);
