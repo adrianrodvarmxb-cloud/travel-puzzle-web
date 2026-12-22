@@ -84,12 +84,9 @@ const caveat = localFont({
 
 const urbanist = localFont({
   variable: "--font-urbanist",
+  // REQ-11745: un solo archivo variable (28 KB) en vez de cinco pesos precargados (60 KB). Los sueltos quedan en la carpeta.
   src: [
-    { path: "./fonts/urbanist/urbanist-latin-200-normal.woff2", weight: "200", style: "normal" },
-    { path: "./fonts/urbanist/urbanist-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/urbanist/urbanist-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/urbanist/urbanist-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/urbanist/urbanist-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/urbanist/urbanist-latin-wght-normal.woff2", weight: "200 700", style: "normal" },
   ],
   display: "swap",
   preload: true,
