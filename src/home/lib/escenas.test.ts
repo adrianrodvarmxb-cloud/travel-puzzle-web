@@ -52,3 +52,9 @@ describe("REQ-11806: portada revisada con la guía de UX/UI", () => {
     expect(search()).toMatch(/onFocus=.*onBlur=/);
   });
 });
+
+describe("REQ-11824: la guía de UX/UI se revisa antes de publicar", () => {
+  it("REQ-11824: la regla está escrita en la guía", () => {
+    expect(readFileSync("docs/guia-ux-ui-referentes.md", "utf8")).toMatch(/Antes de publicar cualquier cambio visible .*REQ-11824/);
+  });
+});

@@ -3151,7 +3151,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11773 | En el inicio el aviso de cookies es una barra abajo | NUEVO (reemplaza REQ-11469) | `src/legal/lib/cookies-banner-layout.ts` | `src/legal/lib/cookies-banner-layout.test.ts` | EN CURSO (verdes; falta OK visual) |
 | REQ-11785 | La portada es solo video y carga rápido | NUEVO (cita REQ-11772) | `src/home/lib/hero-video.ts`, `src/components/home/v2/HeroVideo.tsx`, `HeroSearch.tsx`, `public/home/video/` | `src/home/lib/hero-video.test.ts` | EN CURSO (verdes; falta OK visual) |
 | REQ-11806 | El botón de la portada dice el lugar del video y lleva a él | NUEVO (cita REQ-11785) | `src/home/lib/escenas.ts`, `src/components/home/v2/HeroSearch.tsx`, `HeroVideo.tsx`, `src/app/page.tsx` | `src/home/lib/escenas.test.ts` | EN CURSO (verdes; falta OK visual) |
-| REQ-11824 | Antes de publicar se revisa la guía de UX/UI | NUEVO (cita REQ-11771) | `docs/guia-ux-ui-referentes.md` | No aplica (regla); portada: `src/home/lib/escenas.test.ts` | EN CURSO |
+| REQ-11824 | Antes de publicar se revisa la guía de UX/UI | NUEVO (cita REQ-11771) | `docs/guia-ux-ui-referentes.md` | `src/home/lib/escenas.test.ts` | EN CURSO |
 | REQ-11682 | Causa raíz de INC-030 con el stack del próximo 5xx de /en | NUEVO | docs/incidentes/INC-030.md | (al reproducirse) | PENDIENTE |
 | REQ-11683 | Regla «Antes de preguntarle al PO» | NUEVO | CLAUDE.md | — (DEFINICIÓN) | CUMPLIDO |
 | REQ-11771 | Las decisiones de UX/UI salen de la guía de referentes | NUEVO (PO 22-12) | `docs/guia-ux-ui-referentes.md`, `CLAUDE.md` | — (DEFINICIÓN) | CUMPLIDO |
