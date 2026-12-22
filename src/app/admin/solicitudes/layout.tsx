@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/trips/deps';
+import { AdminNav } from '@/components/admin/AdminNav'; // REQ-11703
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Solicitudes', robots: { index: false, follow: false } };
@@ -12,9 +12,7 @@ export default async function RequestsLayout({ children }: { children: ReactNode
     return (
         <main className="tp-dark min-h-screen">
             <section className="mx-auto w-full max-w-4xl px-4 py-12">
-                <nav className="font-data mb-2.5 flex gap-4 text-xs uppercase tracking-[0.3em] text-[#008DFF]">
-                    <Link href="/admin/viajes">Viajes</Link><Link href="/admin/solicitudes" className="text-white">Solicitudes</Link>
-                </nav>
+                <AdminNav actual="/admin/solicitudes" />
                 {children}
             </section>
         </main>
