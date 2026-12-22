@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { esperaToque, heroVideoSrc } from '@/home/lib/hero-video';
+import { heroVideoSrc } from '@/home/lib/hero-video';
 import { whenIdle } from '@/perf/lib/idle';
 
 /**
  * REQ-11772: video de fondo de la portada, encima de la foto (que sigue siendo lo primero que se pinta y el respaldo).
- * Se pide con el navegador libre; si no puede reproducirse, no se ve nada y queda la foto.
+ * Se pide cuando la página ya cargó; si no puede reproducirse, no se ve nada y queda la foto.
  */
 export function HeroVideo({ onPlaying, pauseLabel, playLabel }: { onPlaying: () => void; pauseLabel: string; playLabel: string }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -16,10 +16,8 @@ export function HeroVideo({ onPlaying, pauseLabel, playLabel }: { onPlaying: () 
 
   useEffect(() => {
     let alive = true;
-    const inputs = ['pointerdown', 'touchstart', 'scroll', 'keydown'] as const;
-    const stopWaiting = () => inputs.forEach((e) => window.removeEventListener(e, load));
+    // Arranca solo, sin esperar toque (PO, 22-12-2026), pero hasta que la página ya cargó: no compite con la foto.
     function load() {
-      stopWaiting();
       void whenIdle().then(() => {
         if (!alive) return;
         setSrc(heroVideoSrc({
@@ -29,9 +27,9 @@ export function HeroVideo({ onPlaying, pauseLabel, playLabel }: { onPlaying: () 
         }));
       });
     }
-    if (esperaToque(window.innerWidth)) inputs.forEach((e) => window.addEventListener(e, load, { passive: true }));
-    else load();
-    return () => { alive = false; stopWaiting(); };
+    if (document.readyState === 'complete') load();
+    else window.addEventListener('load', load, { once: true });
+    return () => { alive = false; window.removeEventListener('load', load); };
   }, []);
 
   if (!src) return null;
@@ -43,7 +41,8 @@ export function HeroVideo({ onPlaying, pauseLabel, playLabel }: { onPlaying: () 
   };
   return (
     <>
-      <div aria-hidden="true" className={`absolute inset-0 transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+      {/* En celular, un punto menos alto que la foto (55 %): así nunca es el elemento más grande (LCP). */}
+      <div aria-hidden="true" className={`absolute inset-x-0 top-0 h-[54%] md:inset-0 md:h-full transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}>
         <video
           ref={ref}
           src={src}

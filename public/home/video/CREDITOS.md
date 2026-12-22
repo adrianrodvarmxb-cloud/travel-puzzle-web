@@ -16,4 +16,4 @@ Descargados el 22-12-2026. Destinos que sí vendemos (PO: «de alto impacto en d
 - Cataratas de Iguazú: https://www.pexels.com/video/33054007/
 - París: https://www.pexels.com/video/31669722/
 
-`inicio-12-destinos.mp4` 1216×684 e `inicio-12-destinos-celular.mp4` 540×720: 3.5 s por clip, fundido de 0.5 s, sin audio (ffmpeg, H.264).
+`inicio-12-destinos.mp4` 1216×684 e `inicio-12-destinos-celular.mp4` 432×576: 3.5 s por clip, fundido de 0.5 s, sin audio (ffmpeg, H.264).
