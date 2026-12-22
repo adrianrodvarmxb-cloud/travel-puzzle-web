@@ -173,7 +173,9 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         const envUnica = process.env as Record<string, string | undefined>;
         // REQ-1101 (D07): el mismo pie del home, una sola vez por ficha, en cualquiera de las dos plantillas.
         // REQ-11731: la ficha enlaza a las atracciones que visita (mismo árbol en caché).
-        const lugares = atracciones(await getDestinations(), { pais: country.slug, ciudad: city.slug }).filter((a) => a.tours.some((t) => t.id === tour.id));
+        const lugares = await getDestinations()
+            .then((arbol) => atracciones(arbol, { pais: country.slug, ciudad: city.slug }).filter((a) => a.tours.some((t) => t.id === tour.id)))
+            .catch((e) => { console.error('[ficha] atracciones:', e); return []; });
         const footer = (
             <>
                 {lugares.length > 0 && <div className="tp-dark"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} /></div></div>}
