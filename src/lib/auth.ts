@@ -7,6 +7,8 @@ import { loginSchema } from '@/lib/validations/auth';
 import { ACCOUNTS_ENABLED } from '@/lib/features';
 import { googleSignInDecision } from '@/trips/lib/admin';
 import { passwordLoginAllowed } from '@/accounts/lib/policy';
+import { checkWithLock } from '@/accounts/lib/login-lock';
+import { cacheKvText } from '@/cache/kv-binding';
 
 export const authConfig: NextAuthConfig = {
   trustHost: true, // Trust the host (fixes UntrustedHost error in development)
@@ -47,7 +49,7 @@ export const authConfig: NextAuthConfig = {
         if (!user.password) return null;
 
         // Verify password
-        const isValid = await bcrypt.compare(password, user.password);
+        const isValid = await checkWithLock(email, cacheKvText(), () => bcrypt.compare(password, user.password!)); // REQ-11005
         if (!isValid) return null;
 
         // Return user (without password)

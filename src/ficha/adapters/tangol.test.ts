@@ -128,7 +128,7 @@ describe("REQ-11775: la ficha no contradice la edad que el proveedor permite", (
     }
   });
   it("REQ-11775: si el límite solo está en la descripción en español, también vale", () => {
-    expect(tangolToFicha({ ...base(), lang: "en", descriptionEs: "<p>Edad mínima: 14 años</p>" }).facts).toMatchObject({ ages: null, allowedAge: { min: 14, max: null } });
+    expect(tangolToFicha({ ...base(), lang: "en", textosEs: ["<p>Edad mínima: 14 años</p>"] }).facts).toMatchObject({ ages: null, allowedAge: { min: 14, max: null } });
     expect(tangolToFicha(base()).facts.allowedAge).toBeUndefined();
   });
 });

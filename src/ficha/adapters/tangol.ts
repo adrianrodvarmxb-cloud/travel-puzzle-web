@@ -55,8 +55,8 @@ export interface TangolRow {
 export interface TangolInput {
   row: TangolRow;
   translation: { title: string; brief: string | null; description: string | null };
-  /** REQ-11775: descripción en español, de donde se lee la edad permitida en cualquier idioma. */
-  descriptionEs?: string | null;
+  /** REQ-11775: descripción y notas en español, de donde se lee la edad permitida en cualquier idioma. */
+  textosEs?: (string | null)[];
   city: { slug: string; name: string };
   country: { code: string; name: string };
   lang: FichaLang;
@@ -92,7 +92,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
   const meetingTitle = htmlToText(r.meetingPoint?.title) || null;
   const gallery = strs(r.images).filter((u) => /^https?:\/\//.test(u));
   const inf = r.infantAgeFrom != null && r.infantAgeTo != null && r.infantAgeTo >= r.infantAgeFrom ? { infantFrom: r.infantAgeFrom, infantTo: r.infantAgeTo } : {}; // REQ-10646
-  const allowedAge = edadPermitida([r.physicalRequirements, r.difficulty, r.providerNotes, i.descriptionEs]); // REQ-11775
+  const allowedAge = edadPermitida([r.physicalRequirements, r.difficulty, r.providerNotes, ...(i.textosEs ?? [])]); // REQ-11775
   const ages = edadesConLimite(r.childAgeFrom !== null && r.childAgeTo !== null && r.childAgeTo >= r.childAgeFrom ? { childFrom: r.childAgeFrom, childTo: r.childAgeTo, ...inf } : null, allowedAge);
 
   return {
