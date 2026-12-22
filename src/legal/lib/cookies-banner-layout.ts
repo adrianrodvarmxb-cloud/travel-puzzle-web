@@ -16,14 +16,12 @@ export const TEXT_CLASSES = "min-w-0 flex-1 line-clamp-2 sm:line-clamp-none";
 export const TEXT_OPEN_CLASSES = "min-w-0 flex-1";
 
 /**
- * REQ-11469 (opción B de REQ-11017, decisión del PO, 16-12-2026): en el inicio (/ y /en), desde escritorio (lg), la
- * tarjeta «En pantalla» del hero empieza a 563 px del borde de arriba. El aviso (misma tarjeta de 360 px a la derecha)
- * se ancla arriba, a 360 px, para terminar antes de ella aunque mida 180 px. El celular y las demás páginas no cambian.
- * Reversible: `AVISO_ARRIBA_EN_INICIO = false` vuelve a la posición de antes.
+ * REQ-11773 (reemplaza a REQ-11469): con la portada centrada como la del video (REQ-11772), en el inicio (/ y /en) el aviso
+ * es una barra abajo de lado a lado, para no tapar el video, el buscador ni el logotipo. Las demás páginas no cambian.
  */
-export const AVISO_ARRIBA_EN_INICIO = true;
-export const AVISO_INICIO_TOP_PX = 360;
-const CLASES_INICIO_ESCRITORIO = "lg:bottom-auto lg:top-[360px]";
+export const BANNER_INICIO_CLASSES =
+  "fixed inset-x-0 bottom-0 z-50 flex items-center gap-3 border-t border-border bg-background px-3 py-2 text-[11px] leading-snug shadow-lg " +
+  "sm:justify-center sm:gap-6 sm:px-6 sm:py-3 sm:text-xs";
 
 // REQ-11469
 export function esRutaInicio(ruta: string | null | undefined): boolean {
@@ -32,7 +30,7 @@ export function esRutaInicio(ruta: string | null | undefined): boolean {
   return r === "/" || r === "/en";
 }
 
-// REQ-11469
+// REQ-11773
 export function clasesAvisoCookies(ruta: string | null | undefined): string {
-  return AVISO_ARRIBA_EN_INICIO && esRutaInicio(ruta) ? `${BANNER_CLASSES} ${CLASES_INICIO_ESCRITORIO}` : BANNER_CLASSES;
+  return esRutaInicio(ruta) ? BANNER_INICIO_CLASSES : BANNER_CLASSES;
 }

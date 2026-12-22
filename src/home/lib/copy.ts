@@ -64,6 +64,8 @@ const es = {
   heroHeadline: "Tu próximo viaje, pieza por pieza.",
   /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
   heroSlogan: "Armamos tu viaje",
+  heroPause: "Pausar el video", // REQ-11772
+  heroPlay: "Reproducir el video",
   heroEyebrow: "TRAVEL PUZZLE MÉXICO · TE ARMAMOS TU VIAJE",
   onScreen: (n: number, total: number) => `EN PANTALLA · ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
   seeToursIn: (c: string) => `Ver experiencias en ${c}`,
@@ -157,6 +159,8 @@ const en: Copy = {
   heroHeadline: "Your next trip, piece by piece.",
   /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
   heroSlogan: "We build your trip",
+  heroPause: "Pause video", // REQ-11772
+  heroPlay: "Play video",
   heroEyebrow: "TRAVEL PUZZLE MÉXICO · TE ARMAMOS TU VIAJE",
   onScreen: (n, total) => `ON SCREEN · ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
   seeToursIn: (c) => `See experiences in ${c}`,

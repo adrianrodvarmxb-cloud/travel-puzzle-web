@@ -33,7 +33,7 @@ describe("REQ-11331: política de cancelación con nota del proveedor", () => {
     const c = tripCopy("es");
     expect(policyLines({ type: "none", tiers: [] }, c, "es")).toEqual(["Sin reembolso."]);
     expect(policyLines({ type: "standard", tiers: [] }, c, "es")).toEqual([c.cancelStandard]);
-    expect(policyLines({ type: "custom", tiers: [{ daysBefore: 10, refundPct: 50 }] }, c, "es")).toEqual(["Hasta 10 días antes: 50% de reembolso."]);
+    expect(policyLines({ type: "custom", tiers: [{ daysBefore: 10, refundPct: 50 }] }, c, "es")).toEqual(["10 días antes o más: 50 % de reembolso."]);
     expect(policySummary({ type: "custom", tiers: [], note: "  " })).toEqual({ kind: "none" });
   });
   it("REQ-11331: el esquema conserva la nota (la ficha y Mila la leen de la base) y acepta políticas sin ella", () => {
