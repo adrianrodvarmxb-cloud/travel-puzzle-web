@@ -26,7 +26,7 @@ import { coveredRequestEntries, nearbyExperiences } from '@/companions/lib/nearb
 import { loadNearbyCandidates, loadOriginPoint, type NearbyDb } from '@/companions/nearby-load';
 import { cookies, headers } from 'next/headers';
 import { loadTripByDay } from '@/cart/por-dia'; // REQ-11163
-import { CART_COOKIE } from '@/cart/lib/priced-piece';
+import { CART_COOKIE, parseCartCookie } from '@/cart/lib/priced-piece';
 import type { CarritoResponse } from '@/cart/carrito';
 import { itineraryByDay, totalsByCurrency, type ServerCartLine } from '@/cart/lib/server-store';
 import { TripByDay } from '@/components/cart/TripByDay';
@@ -39,7 +39,7 @@ import { addonsPickOn } from '@/trips/lib/addon-pick';
 import { isKindVisible } from '@/trips/lib/visibility';
 import { formatMoney } from '@/trips/lib/money';
 import { createTripRepo } from '@/trips/repository';
-import { addonRequestText, parseTripPieceQuery, tripPieceFrom, type TripPieceResult } from '@/cart/lib/trip-piece';
+import { addonRequestText, origenDelCarrito, sinLoAgregado, parseTripPieceQuery, tripPieceFrom, type TripPieceResult } from '@/cart/lib/trip-piece';
 import { loadCarouselPageCards } from '@/home/carousel-load'; // REQ-11142
 import { emptyStateCarousel } from '@/cart/lib/empty-carousel';
 import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen';
@@ -112,7 +112,19 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
             })
             .catch((e) => { console.error('[arma-tu-viaje] viaje solicitado:', (e as Error).message); return null; })
         : null;
-    const pieza = piece ?? viaje?.piece ?? null;
+    const host = (await headers()).get('host');
+    const cookieCarrito = (await cookies()).get(CART_COOKIE)?.value ?? null;
+    let leido: Promise<CarritoResponse> | null = null;
+    const leerCarrito = () => (leido ??= (async () => {
+        const [{ getCarrito }, { carritoDeps }] = await Promise.all([import('@/cart/carrito'), import('@/cart/carrito-deps')]);
+        return getCarrito(await carritoDeps(host), cookieCarrito);
+    })());
+    // REQ-11723: sin reserva ni solicitud, los complementos salen de lo agregado desde las fichas.
+    const lineas = !piece && !viaje && cookieCarrito && cartAddOn(env, host)
+        ? ((await leerCarrito().catch(() => null))?.body as { lines?: ServerCartLine[] } | null)?.lines ?? []
+        : [];
+    const delCarrito = origenDelCarrito(lineas);
+    const pieza = piece ?? viaje?.piece ?? delCarrito;
     const contact = contactFromEnv(env);
     const query = parseTripQuery(sp);
     // REQ-120 / REQ-121: complementos del registro (Kiwitaxi deeplink, Big Bus en solicitud…) prellenados con
@@ -121,7 +133,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     const adapters = buildRegistryAdapters(DEFAULT_REGISTRY, { whatsapp: contact.whatsapp, citiesFor: (e) => providerCities(db, e.provider, providerCitiesMemo) /* REQ-11454 */ });
     // REQ-11227: un proveedor no combinable (REQ-11186) no lleva carrusel de otros proveedores.
     const carrusel = pieza && (!viaje || viaje.combinable);
-    const cartKey = token ?? (viaje ? viaje.folio ?? `viaje-${tripQ?.tripId ?? ''}` : null);
+    const cartKey = token ?? (viaje ? viaje.folio ?? `viaje-${tripQ?.tripId ?? ''}` : delCarrito ? parseCartCookie(cookieCarrito)?.id ?? null : null);
     const probes = pieza && carrusel && cartKey
         ? await probeRegistry(DEFAULT_REGISTRY, adapters, {
             type: 'tour', cityCode: pieza.cityCode ?? query.cityCode ?? '', cityName: pieza.cityName, country: pieza.country ?? '',
@@ -135,7 +147,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     const nearby = pieza && carrusel
         ? nearbyExperiences({
             origin: { cityName: pieza.cityName, country: pieza.country ?? null, point: await loadOriginPoint(nearDb, tourExternalId) },
-            candidates: await loadNearbyCandidates(nearDb, siteVisibility()),
+            candidates: sinLoAgregado(await loadNearbyCandidates(nearDb, siteVisibility()), lineas),
             fx,
             lang, // REQ-11428
         })
@@ -154,9 +166,11 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
         coveredAdapterIds: coveredRequestEntries(DEFAULT_REGISTRY, nearby.items),
         // T7 (REQ-429): primera tarjeta por formato, tras TAXONOMY_CART_ENABLED.
         firstByFormat: taxonomyCartEnabled(env),
+        requireTour: !delCarrito, // REQ-11723: con el tour ya en el carrito, los complementos salen sin exigir otro
         lang, // REQ-11428
     });
-    const model = carrusel ? { ...built, cards: localizeCards(built.cards, lang, pieza?.cityName ?? '') } : { ...built, cards: [] }; // REQ-11428
+    const conTarjetas = carrusel ? { ...built, cards: localizeCards(built.cards, lang, pieza?.cityName ?? '') } : { ...built, cards: [] }; // REQ-11428
+    const model = delCarrito ? { ...conTarjetas, piece: null } : conTarjetas; // REQ-11723: el carrito no trae una «primera pieza» confirmada
     const waAdd = (text: string) => (contact.whatsapp ? `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}` : null);
     const footer = { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials };
     // REQ-11142: sin reserva, carrusel con la mezcla 60 % pago / 40 % free (inventario y caché de «Los más elegidos»).
@@ -164,10 +178,9 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
 
     // REQ-11163 (PR 4): «Tu viaje por día» desde el carrito en servidor (cookie del dueño), tras CART_ADD_ENABLED.
     // Si la base falla, la sección no sale y la página sigue (regla 7).
-    const host = (await headers()).get('host');
     // REQ-11701 (dictamen 21-12-2026): «Autorizar y pagar mi viaje» (CART_CHECKOUT_ON) y el viaje ya autorizado, por su enlace
     // firmado aunque la bandera esté apagada. Si algo falla, no sale y la página sigue (regla 7).
-    const pago = await pagoDelViaje(env, { host, cookie: (await cookies()).get(CART_COOKIE)?.value ?? null, idioma: lang, folio: sp.autorizado, t: sp.t })
+    const pago = await pagoDelViaje(env, { host, cookie: cookieCarrito, idioma: lang, folio: sp.autorizado, t: sp.t })
         .catch((e) => { console.error('[arma-tu-viaje] pago:', (e as Error).message); return { resumen: null, viajes: [], autorizadas: [] }; });
     const correo = pago.resumen ? (await auth().catch(() => null))?.user?.email ?? null : null;
     const seccionPago = (
@@ -177,14 +190,13 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
         </SectionBoundary>
     );
     const porDia = await loadTripByDay(cartAddOn(env, host), async () => {
-        const [{ getCarrito }, { carritoDeps }] = await Promise.all([import('@/cart/carrito'), import('@/cart/carrito-deps')]);
-        return sinAutorizadas(await getCarrito(await carritoDeps(host), (await cookies()).get(CART_COOKIE)?.value ?? null), pago.autorizadas);
+        return sinAutorizadas(await leerCarrito(), pago.autorizadas);
     }, (m) => console.error('[arma-tu-viaje] carrito:', m), lang, await loadFx().catch(() => null) /* REQ-11458 */);
     // REQ-11431 (decisión 44): botón «Revisar mi viaje con Mila» con el código de lectura oculto. Si algo falla, no sale.
     const milaHref = porDia.empty || !carritoMilaOn(env, isPreviewHost(host)) ? null : await (async () => {
         try {
             const [{ codigoDelDueno }, { carritoMilaDeps }] = await Promise.all([import('@/cart/carrito-mila'), import('@/cart/carrito-deps')]);
-            return enlaceMila(contact.whatsapp, await codigoDelDueno(await carritoMilaDeps(true), (await cookies()).get(CART_COOKIE)?.value ?? null));
+            return enlaceMila(contact.whatsapp, await codigoDelDueno(await carritoMilaDeps(true), cookieCarrito));
         } catch (e) { console.error('[arma-tu-viaje] código para Mila:', (e as Error).message); return null; }
     })();
 
@@ -203,7 +215,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 <p className="text-sm text-slate-300">{model.piece.when} · {model.piece.cost}</p>
                             </div>
                             <SectionBoundary name="viaje-por-dia">{/* REQ-11163 */}
-                                <TripByDay view={porDia} lang={lang} milaHref={milaHref} />
+                                <TripByDay view={porDia} lang={lang} milaHref={milaHref} sinTotal={!!pago.resumen && !pago.resumen.hayAparte} />
                             </SectionBoundary>
                             {seccionPago}
                             {viaje && viaje.addons.length > 0 && (
@@ -247,10 +259,15 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 // REQ-11163: lo agregado desde las fichas, por día.
                                 <>
                                     <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{t.tripTitle}</h1>
-                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} /></SectionBoundary>
+                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} sinTotal={!!pago.resumen && !pago.resumen.hayAparte} /></SectionBoundary>
                                 </>
                             )}
                             {seccionPago}
+                            {delCarrito && ( // REQ-11723: complementos con el viaje armado desde las fichas
+                                <SectionBoundary name="carrusel-arma-tu-viaje">
+                                    <CompanionCarousel cards={model.cards} cityCode={model.cityCode ?? ''} transferWidgetSrc={transfersWidgetUrl(lang)} lang={lang} />
+                                </SectionBoundary>
+                            )}
                             <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">
                                 {porDia.empty ? t.seeExperiences : t.addMore} {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
                             </Link>

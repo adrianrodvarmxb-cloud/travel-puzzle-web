@@ -12,11 +12,18 @@ const pieza = { itemId: "a|2027-03-10", servicio: "Pekín 5 días", opera: "Fant
 describe("pantalla de pago del viaje (dictamen 21-12-2026)", () => {
   it("REQ-11701: condición 1, piezas, prestador, montos, política, total y autorización a la vista, antes del botón", () => {
     const html = renderToStaticMarkup(createElement(AutorizarViaje, { resumen: { piezas: [pieza], totalMxn: 48500, huella: "h", hayAparte: true }, lang: "es", email: "ana@example.com" }));
-    const orden = ["Pekín 5 días", "$48,500.00 MXN", "opera Fantástica China · 10 mar 2027 · Sin cargo hasta 30 días antes", "Total máximo", "Al pulsar el botón autorizas a Travel Puzzle", "Los demás servicios de tu viaje", "Autorizar y pagar mi viaje"].map((t) => html.indexOf(t));
+    const orden = ["Pekín 5 días", "$48,500.00 MXN", "opera Fantástica China · 10 mar 2027", "Sin cargo hasta 30 días antes", "Total máximo", "Al pulsar el botón autorizas a Travel Puzzle", "Los demás servicios de tu viaje", "Autorizar y pagar mi viaje"].map((t) => html.indexOf(t));
     expect(orden.every((i) => i >= 0)).toBe(true);
     expect([...orden].sort((a, b) => a - b)).toEqual(orden);
     expect(html).toContain('value="ana@example.com"');
     expect(html).not.toContain("<details");
+  });
+
+  it("REQ-11723: cada plazo de cancelación en su renglón y sin anunciar «Hoy pagas $0» (Adri, 22-12-2026)", () => {
+    const p = { ...pieza, politica: "Hasta 46 días antes: 100% de reembolso. Hasta 30 días antes: 90% de reembolso" };
+    const html = renderToStaticMarkup(createElement(AutorizarViaje, { resumen: { piezas: [p], totalMxn: 48500, huella: "h", hayAparte: false }, lang: "es" }));
+    expect(html).not.toContain("Hoy pagas");
+    expect(html).toContain("<li>Hasta 46 días antes: 100% de reembolso</li><li>Hasta 30 días antes: 90% de reembolso</li>");
   });
 
   const viaje = (o: Partial<ViajeVista> = {}): ViajeVista => ({ folio: "TPV-20261221-9F3A1C2B", estado: "autorizado", ultimos4: "4242", totalMxn: 48500, piezas: [{ ...pieza, estado: "pendiente", quitable: true }], ...o });

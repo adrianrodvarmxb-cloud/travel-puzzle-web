@@ -14,18 +14,20 @@ export const FREETOUR = "freetour";
 export type LineKind = "experiencia" | "traslado";
 
 /** `guardian`: REQ-11410, casilla del padre, madre o tutor (obligatoria con menores; no se guarda tal cual, ver `minorGuardian`). */
-export interface AddInput { ref: string; date: string; adults: number; children: number; kind: LineKind; guardian?: boolean }
+export interface AddInput { ref: string; date: string; adults: number; children: number; kind: LineKind; guardian?: boolean; /** REQ-11723: opción y adicionales del viaje, por id (el precio lo pone el servidor). */ optionId?: string; addonIds?: string[] }
 
 /** Lo que el servidor resuelve del catálogo para una referencia. */
 /** `amount` = total de la línea para las personas pedidas (lo calcula el servidor). */
-export interface PricedPiece { provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; /** REQ-11650: ISO-2 del país de la ficha */ country?: string }
+export interface PricedPiece { provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; /** REQ-11650: ISO-2 del país de la ficha */ country?: string; /** REQ-11723 */ city?: string }
 
-export interface ServerCartLine extends Omit<AddInput, "guardian"> {
+export interface ServerCartLine extends Omit<AddInput, "guardian" | "optionId" | "addonIds"> {
   provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; addedAt: string;
   /** REQ-11410: confirmación del tutor guardada con la pieza (texto, idioma, canal y hora); solo si lleva menores. */
   minorGuardian?: GuardianRecord;
   /** REQ-11650: país de la pieza (ISO-2) para «Visa y requisitos» del viaje; las líneas viejas no lo traen. */
   country?: string;
+  /** REQ-11723: ciudad de la pieza, para los complementos de «Arma tu viaje»; las líneas viejas no la traen. */
+  city?: string;
 }
 
 /**
@@ -53,16 +55,18 @@ const addSchema = z.object({
   children: z.number().int().min(0).max(20).default(0),
   kind: z.enum(["experiencia", "traslado"]).default("experiencia"),
   guardian: z.boolean().default(false), // REQ-11410
+  optionId: z.string().min(1).max(80).optional(), // REQ-11723
+  addonIds: z.array(z.string().min(1).max(80)).max(20).optional(),
 });
 
 // REQ-11163 REQ-11410
 export function parseAddInput(raw: unknown): { ok: true; value: AddInput } | { ok: false; error: string } {
   const r = addSchema.safeParse(raw);
   if (!r.success) return { ok: false, error: "Datos de la pieza inválidos." };
-  const { ref, date, adults, children, kind, guardian } = r.data;
+  const { ref, date, adults, children, kind, guardian, optionId, addonIds } = r.data;
   // REQ-11410: con menores, la confirmación del padre, madre o tutor es obligatoria.
   if (carriesMinor({ children }) && !guardian) return { ok: false, error: guardianMissingText("es") };
-  return { ok: true, value: { ref, date, adults, children, kind, ...(children > 0 ? { guardian } : {}) } };
+  return { ok: true, value: { ref, date, adults, children, kind, ...(children > 0 ? { guardian } : {}), ...(optionId ? { optionId } : {}), ...(addonIds?.length ? { addonIds } : {}) } };
 }
 
 // REQ-11163
@@ -73,14 +77,14 @@ export function emptyServerCart(id: string, ownerHash: string): ServerCart {
 /** Agrega o actualiza (misma pieza y mismo día = se cambian las personas, no se duplica). */
 // REQ-11163 REQ-11186 REQ-11410
 export function addLine(cart: ServerCart, addInput: AddInput, piece: PricedPiece, addedAt: string, lang = "es"): ServerCart {
-  const { guardian: confirmed, ...input } = addInput;
+  const { guardian: confirmed, optionId: _o, addonIds: _a, ...input } = addInput; // REQ-11723: lo elegido ya va en el precio y el nombre de la pieza
   // REQ-11410: con menores, la confirmación queda en la línea con la hora del alta.
   const minorGuardian = guardianRecord(input, { confirmed: confirmed === true, lang, channel: "arma-tu-viaje", at: new Date(addedAt) });
   if (piece.provider === FREETOUR) throw new ServerCartError("Esta pieza no se agrega desde la ficha.");
   const priced = piece.quote || piece.amount === null || piece.currency === null
     ? { quote: true, amount: null, currency: null }
     : { quote: false, amount: piece.amount, currency: piece.currency };
-  const line: ServerCartLine = { ...input, provider: piece.provider, title: piece.title, ...priced, addedAt, ...(minorGuardian ? { minorGuardian } : {}), ...(piece.country ? { country: piece.country } : {}) }; // REQ-11650
+  const line: ServerCartLine = { ...input, provider: piece.provider, title: piece.title, ...priced, addedAt, ...(minorGuardian ? { minorGuardian } : {}), ...(piece.country ? { country: piece.country } : {}), ...(piece.city ? { city: piece.city } : {}) }; // REQ-11650 REQ-11723
   const i = cart.lines.findIndex((l) => l.ref === input.ref && l.date === input.date);
   if (i >= 0) {
     const lines = cart.lines.slice();
@@ -147,6 +151,7 @@ const storedLine = z.object({
   // REQ-11410: un registro del tutor que no cuadra se descarta (la línea sigue).
   minorGuardian: z.unknown().optional().transform((v) => parseGuardianRecord(v) ?? undefined),
   country: z.string().regex(/^[A-Z]{2}$/).optional().catch(undefined), // REQ-11650: un país raro se descarta (la línea sigue)
+  city: z.string().min(1).max(120).optional().catch(undefined), // REQ-11723
 });
 
 /**
