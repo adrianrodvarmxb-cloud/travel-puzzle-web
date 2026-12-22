@@ -28,7 +28,7 @@ export function AddToTripForm({ view, locator, viaje }: { view: AddToTripView | 
     if (!view) return null;
     const c = addFormCopy(locator.lang);
     // REQ-11723: solo los adicionales de la fecha elegida; el total lo pone el servidor.
-    const choices = viaje?.addons ? addonChoices(viaje.addons.extras, { texts: viaje.addons.texts, date: form.date || null }).choices : [];
+    const { choices, notices } = addonChoices(viaje?.addons?.extras, { texts: viaje?.addons?.texts, date: form.date || null });
     const picked = pickedAddons(choices, addonIds);
     const money = (n: number) => (viaje ? priceDisplay(n, viaje.currency, viaje.rates ?? null, viaje.lang)?.main ?? '' : '');
 
@@ -80,11 +80,12 @@ export function AddToTripForm({ view, locator, viaje }: { view: AddToTripView | 
                             <select value={optionId} onChange={(e) => setOptionId(e.target.value)} className={`${field} bg-[#121D45]`}>{viaje.options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
                         </label>
                     )}
-                    {viaje && choices.length > 0 && (
+                    {viaje && choices.length + notices.length > 0 && (
                         <fieldset data-adicionales-carrito className="space-y-2 rounded-xl border border-white/10 p-3">
                             <legend className="px-1 text-xs font-semibold text-[#C9D6F5]">{addonCopy(viaje.lang).title}</legend>
                             <AdicionalesOpcionales choices={choices} picked={addonIds} onToggle={(id) => setAddonIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))} money={money} lang={viaje.lang} />
                             {picked.some((a) => a.price === null || a.from) && <p role="status" className="text-xs text-[#EAF54F]">{addonCopy(viaje.lang).toQuote}</p>}
+                            {notices.length > 0 && <p data-puede-aplicar className="text-xs text-[#C9D6F5]">{addonCopy(viaje.lang).mayApply}: {notices.map((n) => `${n.name}${n.condition ? ` (${n.condition})` : ''}`).join('; ')}</p>}
                         </fieldset>
                     )}
                     {/* REQ-11410: con menores, la confirmación del padre, madre o tutor (obligatoria). */}
