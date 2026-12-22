@@ -17,7 +17,7 @@ async function montar(modo = "directo") {
   const enviados: Correo[] = []; const avisos: string[] = [];
   await solicitarReserva(REF, { repo, ahora: AHORA, heldAt: AHORA, secreto: "s", siteUrl: "https://x", nuevoId: () => "rs_1", nonce: () => "n",
     enviar: async (c) => { enviados.push(c); return "<m1@tp>"; }, dejarBorrador: async () => ({ id: "b1" }), avisarPO: async () => undefined });
-  const deps = { repo, enviar: async (c: Correo) => { enviados.push(c); return "<m2@tp>"; }, avisarPO: async (a: string, t: string) => { avisos.push(`${a}\n${t}`); }, ahora: new Date("2026-12-12T08:00:00.000Z") };
+  const deps = { repo, piezaAbierta: async () => false, enviar: async (c: Correo) => { enviados.push(c); return "<m2@tp>"; }, avisarPO: async (a: string, t: string) => { avisos.push(`${a}\n${t}`); }, ahora: new Date("2026-12-12T08:00:00.000Z") };
   const detalle = () => JSON.parse((sql.prepare(`SELECT "detalle" FROM "ReservaSolicitud"`).all()[0] as { detalle: string }).detalle);
   return { deps, enviados, avisos, detalle };
 }

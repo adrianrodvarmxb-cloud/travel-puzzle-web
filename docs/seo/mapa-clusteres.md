@@ -154,3 +154,16 @@ Nunca se nombran parques ni marcas de terceros como si fueran de Travel Puzzle (
 - Ajustes de término para no chocar con el pilar (Jaccard ≥ 0.75): CL-01 «requisitos de entrada a chile 2026», BR-01 «requisitos de entrada a brasil 2026», BR-02 «vacunas para brasil», CN-14 «documentos para viajar a china», CO-08 «presupuesto para un viaje a colombia», EU-25 «como viajar barato a europa», MX-07 «planes con niños en la cdmx», MX-08 «la cdmx en diciembre», CM-07 «cancun con niños», AR-02/CL-02/BR-03/EC-02 «cuanto cuesta un viaje a …».
 - Nunca «gratis» (regla del PO): el free de la CDMX quedó como FT-MX-03 «free tour nocturno en la cdmx».
 - En reserva (no entran todavía): EU-24, EU-25, EU-26, EU-27, CN-15, CN-17, PE-10, PE-16, CO-12, CO-15, MX-14, MX-15, AR-10, AR-13, AR-14, AR-15, AR-16, BR-06, BR-09, BR-10, BR-12, BR-14, CL-07, CL-09, CL-12, CL-13, CL-15, EC-04, EC-08, EC-09, EC-10, EC-14, CM-10, CM-12, CM-13, CM-14, CM-15.
+
+## Cómo se complementan las capas (REQ-11731, petición de Adri del 22-12-2026)
+
+| Capa | Qué busca la persona | Adónde la manda |
+|---|---|---|
+| Atracción (`/destinos/{pais}/{ciudad}/{atraccion}`) | Comprar: «tours Torre Eiffel» | Sus tours, la guía de la ciudad, otras atracciones y el blog |
+| Ciudad con guía (`/destinos/{pais}/{ciudad}`) | Planear: qué ver, cómo moverse | Sus atracciones, sus tours y el blog |
+| Blog (`/blog/{pilar}/{slug}`) | Resolver una duda: «cuándo ir a Japón» | El destino, sus atracciones y sus tours |
+| Tour | Decidir y reservar | Su atracción, su ciudad y tours parecidos |
+| Redes | Conocer la marca | La página que corresponde a la publicación, no solo el inicio |
+
+- Cada búsqueda tiene una sola página que la responde: un lugar con página de ciudad no tiene además página de atracción.
+- Las redes no suben posiciones de forma directa. Se miden por visitas al sitio y por búsquedas de «Travel Puzzle» en Search Console.

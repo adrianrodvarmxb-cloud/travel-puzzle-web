@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createCargoRepo } from "./cargo-repo";
-import { quitarDelViaje, verViaje, type GestionDeps } from "./gestionar-viaje";
+import { piezaAbierta, quitarDelViaje, verViaje, type GestionDeps } from "./gestionar-viaje";
 import { firmaViaje } from "./lib/enlace-viaje";
 import { carritoDePrueba, FOLIO, PIEZA, PIEZA_API } from "./prueba-carrito";
 
@@ -37,6 +37,14 @@ describe("quitar servicio y quitar tarjeta (dictamen 21-12-2026, condición 7)",
     expect((await quitarDelViaje({ folio: FOLIO, t: t.firma, itemId: PIEZA }, t.d)).status).toBe(409);
     await t.repo.marcarCorreo(FOLIO, PIEZA, NOW);
     expect(await t.repo.apartar(FOLIO, PIEZA, 48500, NOW)).toBe(false); // ya no se puede cobrar
+  });
+
+  it("REQ-11732: el enlace firmado abre los datos de una pieza viva; sin firma, de otra pieza o ya quitada, no", async () => {
+    const t = await montar();
+    expect(await piezaAbierta(`${FOLIO}-1`, t.firma, t.d)).toBe(true);
+    for (const [ref, firma] of [[`${FOLIO}-1`, "x"], [`${FOLIO}-9`, t.firma], ["SOL-20261211-ABCD", t.firma], [`${FOLIO}-1`, undefined]] as const) expect(await piezaAbierta(ref, firma, t.d)).toBe(false);
+    await quitarDelViaje({ folio: FOLIO, t: t.firma, itemId: PIEZA }, t.d);
+    expect(await piezaAbierta(`${FOLIO}-1`, t.firma, t.d)).toBe(false);
   });
 
   it("REQ-11701: una pieza cuyo cargo ya empezó no se puede quitar", async () => {
