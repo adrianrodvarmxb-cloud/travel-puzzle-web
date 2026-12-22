@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from '@/components/i18n/LocalizedLink';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/lib/language-context';
 import { useLocalizedHref } from '@/components/i18n/useLocalizedHref';
 import { homeCopy } from '@/home/lib/copy';
-import { ESCENAS } from '@/home/lib/escenas';
+import { ESCENAS, VER } from '@/home/lib/escenas';
 import { destinationHref, nameIn, type DestinationCard } from '@/home/lib/destinations';
 import { heroFocusStyle, type HeroSlide } from '@/home/lib/hero';
 import { partirTitular } from '@/home/lib/titular';
@@ -36,6 +36,8 @@ export function HeroSearch({ slides, quickCities, sceneHrefs }: { slides: HeroSl
   const [q, setQ] = useState('');
   const [i, setI] = useState(0);
   const [escena, setEscena] = useState(0); // REQ-11806
+  const hold = useRef(false); // con el puntero o el foco encima no cambia de destino antes del clic
+  const onScene = useCallback((i: number) => { if (!hold.current) setEscena(i); }, []);
   const [want, setWant] = useState(0); // REQ-1564: la foto siguiente se pide al llegar su turno
   const list = slides.length ? slides : [FALLBACK];
   const n = i % list.length;
@@ -85,7 +87,7 @@ export function HeroSearch({ slides, quickCities, sceneHrefs }: { slides: HeroSl
         </>
       )}
 
-      <HeroVideo onScene={setEscena} pauseLabel={c.heroPause} playLabel={c.heroPlay} />
+      <HeroVideo onScene={onScene} pauseLabel={c.heroPause} playLabel={c.heroPlay} />
 
       <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-20 pt-24 text-center md:px-8 md:pt-28">
         <div className="min-w-0">
@@ -113,9 +115,9 @@ export function HeroSearch({ slides, quickCities, sceneHrefs }: { slides: HeroSl
           </form>
           {/* REQ-11806: el lugar que se ve en el video, con su enlace. */}
           <div className="mt-4 flex justify-center">
-            <Link href={sceneHrefs[escena]} prefetch={false} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-[#0A1330]/60 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-[#008DFF]">
+            <Link href={sceneHrefs[escena]} prefetch={false} onPointerEnter={() => { hold.current = true; }} onPointerLeave={() => { hold.current = false; }} onFocus={() => { hold.current = true; }} onBlur={() => { hold.current = false; }} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/60 bg-[#0A1330]/60 px-4 py-2 text-sm font-semibold text-white transition hover:border-[#008DFF] active:scale-95">
               <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EAF54F" strokeWidth="2"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" /><circle cx="12" cy="10" r="2.5" /></svg>
-              {ESCENAS[escena].lugar[language] ?? ESCENAS[escena].lugar.en}
+              {VER[language] ?? VER.en} {ESCENAS[escena].lugar[language] ?? ESCENAS[escena].lugar.en}
               <span aria-hidden="true">→</span>
             </Link>
           </div>

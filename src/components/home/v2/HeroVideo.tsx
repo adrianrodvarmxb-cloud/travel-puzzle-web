@@ -50,11 +50,11 @@ export function HeroVideo({ onScene, pauseLabel, playLabel }: { onScene: (i: num
           <img src={HERO_POSTER.wide} alt="" fetchPriority="high" className="h-full w-full object-cover" />
         </picture>
         <div ref={box} className="absolute inset-0" suppressHydrationWarning dangerouslySetInnerHTML={VIDEO_HTML} />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.55)_0%,rgba(10,19,48,0.4)_45%,rgba(10,19,48,0.6)_80%,#0A1330_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.55)_0%,rgba(10,19,48,0.55)_45%,rgba(10,19,48,0.65)_80%,#0A1330_100%)]" />
       </div>
       {/* WCAG 2.2.2: lo que se mueve solo más de 5 s se puede pausar. */}
       {ready && (
-        <button type="button" onClick={toggle} aria-label={paused ? playLabel : pauseLabel} className="absolute right-3 top-20 z-10 md:top-24 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-[#0A1330]/60 text-white">
+        <button type="button" onClick={toggle} aria-label={paused ? playLabel : pauseLabel} className="absolute right-3 top-20 z-10 md:top-24 flex h-11 w-11 items-center justify-center rounded-full border border-white/60 bg-[#0A1330]/60 text-white">
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
             {paused ? <path d="M3 1l10 6-10 6z" /> : <path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z" />}
           </svg>

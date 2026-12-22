@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import type { CountryNode } from "@/destinations/lib/catalog";
-import { ESCENAS, escenaEn, escenaHrefs } from "./escenas";
+import { ESCENAS, VER, escenaEn, escenaHrefs } from "./escenas";
 
 const tree = [{ cities: [{ slug: "estambul", name: "Estambul", href: "/destinos/tr/estambul" }, { slug: "el-calafate", name: "El Calafate", href: "/destinos/ar/el-calafate" }] }] as unknown as CountryNode[];
 
@@ -24,9 +24,31 @@ describe("REQ-11806: el botón de la portada dice el lugar del video y lleva a �
   it("REQ-11806: la portada muestra el botón de la escena en lugar de la fila fija de ciudades (oculta)", () => {
     const s = readFileSync("src/components/home/v2/HeroSearch.tsx", "utf8");
     expect(s).toMatch(/const SHOW_QUICK_CITIES = false;/);
-    expect(s).toMatch(/<HeroVideo onScene=\{setEscena\}/);
+    expect(s).toMatch(/<HeroVideo onScene=\{onScene\}/);
     expect(s).toMatch(/href=\{sceneHrefs\[escena\]\}/);
     expect(readFileSync("src/components/home/v2/HeroVideo.tsx", "utf8")).toMatch(/addEventListener\('timeupdate'/);
     expect(readFileSync("src/app/page.tsx", "utf8")).toMatch(/sceneHrefs=\{escenaHrefs\(tree, lang\)\}/);
+  });
+});
+
+// Revisión con docs/guia-ux-ui-referentes.md antes de publicar (regla del PO).
+describe("REQ-11806: portada revisada con la guía de UX/UI", () => {
+  const search = () => readFileSync("src/components/home/v2/HeroSearch.tsx", "utf8");
+  const video = () => readFileSync("src/components/home/v2/HeroVideo.tsx", "utf8");
+  it("REQ-11806: UX-01 48 px y UX-05 cambia al tocar", () => {
+    expect(search()).toMatch(/min-h-12[^"]*active:scale-95/);
+  });
+  it("REQ-11806: UX-04 el texto dice qué pasa al tocar, en los 6 idiomas", () => {
+    expect(Object.keys(VER).sort()).toEqual(["de", "en", "es", "fr", "it", "pt"]);
+    expect(search()).toMatch(/\{VER\[language\] \?\? VER\.en\} \{ESCENAS\[escena\]\.lugar/);
+  });
+  it("REQ-11806: UX-70 bordes a 3:1 y velo suficiente para el titular sobre cuadros claros", () => {
+    expect(search() + video()).not.toMatch(/border-white\/(25|30) [^"]*bg-\[#0A1330\]\/60/);
+    const [, ...a] = video().match(/rgba\(10,19,48,([\d.]+)\)_0%,rgba\(10,19,48,([\d.]+)\)_45%/)!;
+    for (const x of a) expect(Number(x)).toBeGreaterThanOrEqual(0.55);
+  });
+  it("REQ-11806: con el puntero o el foco encima, el botón no cambia de destino", () => {
+    expect(search()).toMatch(/if \(!hold\.current\) setEscena\(i\)/);
+    expect(search()).toMatch(/onFocus=.*onBlur=/);
   });
 });
