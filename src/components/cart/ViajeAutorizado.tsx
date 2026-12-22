@@ -5,7 +5,7 @@ import type { ViajeVista } from '@/cart/gestionar-viaje';
 import { shortDateIn, type CartLang } from '@/cart/lib/copy';
 import { mxnTexto, pagoCopy } from '@/cart/lib/pago-copy';
 
-/** Marca de esta pestaña: el viaje que se está autorizando tiene un segundo pago. */
+/** Marca de esta pestaña: folio del viaje que se está autorizando y que tiene un segundo pago. */
 export const SEGUNDO_PAGO = 'tp-segundo-pago';
 
 const btn = 'min-h-11 rounded-full border border-white/25 px-4 text-sm font-semibold text-white hover:bg-white/10 disabled:opacity-60';
@@ -32,10 +32,10 @@ export function ViajeAutorizado({ viaje, t, lang, siguiente = null }: { viaje: V
 
     // REQ-11738 (PO, 22-12-2026: «Total y pagos seguidos»): solo al volver de autorizar, no al abrir el enlace otro día.
     useEffect(() => {
-        if (viaje.estado !== 'autorizado' || !siguiente || !sessionStorage.getItem(SEGUNDO_PAGO)) return;
+        if (viaje.estado !== 'autorizado' || !siguiente || sessionStorage.getItem(SEGUNDO_PAGO) !== viaje.folio) return;
         sessionStorage.removeItem(SEGUNDO_PAGO);
         window.location.assign(siguiente);
-    }, [viaje.estado, siguiente]);
+    }, [viaje.estado, viaje.folio, siguiente]);
 
     async function quitar(que: string) {
         setBusy(true);

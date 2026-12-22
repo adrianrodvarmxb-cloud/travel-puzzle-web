@@ -24,9 +24,9 @@ export function AutorizarViaje({ resumen, lang, email, segundoPago = false }: { 
             method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin',
             body: JSON.stringify({ nombre: f.get('nombre'), apellidos: f.get('apellidos'), email: f.get('email'), idioma: lang, huella: resumen.huella }),
         }).catch(() => null);
-        const b = (await res?.json().catch(() => null)) as { url?: string; codigo?: string } | null | undefined;
+        const b = (await res?.json().catch(() => null)) as { url?: string; folio?: string; codigo?: string } | null | undefined;
         if (res?.ok && b?.url) {
-            if (segundoPago) sessionStorage.setItem(SEGUNDO_PAGO, '1'); // REQ-11738: al volver autorizado se abre el segundo pago
+            if (segundoPago && b.folio) sessionStorage.setItem(SEGUNDO_PAGO, b.folio); // REQ-11738: al volver autorizado se abre el segundo pago
             return window.location.assign(b.url);
         }
         setBusy(false);
