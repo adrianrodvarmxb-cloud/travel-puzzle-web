@@ -32,6 +32,8 @@ import { CityGuideView } from '@/components/destinations/CityGuideView';
 import { cityGuideArticleLd } from '@/seo/lib/guia-ld';
 import { localizedUrl } from '@/i18n/lib/alternates';
 import { atraccionCopy, atraccionNombre, atracciones } from '@/destinations/lib/atracciones'; // REQ-11579
+import { OTROS_VISIBLES, separarCircuitos, TOURS_VISIBLES, variadas } from '@/destinations/lib/secciones'; // REQ-11735
+import { seccionesCopy } from '@/destinations/lib/secciones-copy';
 import { unaTarjetaPorMarca } from '@/trips/lib/equivalentes'; // REQ-11715
 
 export const dynamic = 'force-dynamic';
@@ -70,6 +72,9 @@ export default async function CityPage({ params }: Props) {
     // REQ-172: el transporte (Big Bus…) no es un tour: city.ownTrips ya no lo trae; va en Traslados.
     // REQ-11116 (Regla A): con ORDEN_NO_FREETOUR_PRIMERO, en esta sección lo no FREETOUR primero (viajes incluidos).
     const tours = cityToursSection(city, isOrdenNoFreetourPrimero(env));
+    const partes = separarCircuitos(tours); // REQ-11735: primero lo que se hace en la ciudad; los circuitos, en su sección
+    const enCiudad = variadas(partes.tours);
+    const s = seccionesCopy(lang);
     // REQ-170: tipo de cambio para el «aprox. MXN» de las tarjetas de pago; si falla, solo EUR.
     const rates = await loadFx().catch(() => null); // REQ-11458: también para viajes de agencia y Tangol (antes solo con tours de pago)
     // T5 (REQ-414, REQ-416): chips de formato e intro sin prometer «guías locales» a lo autoguiado, tras TAXONOMY_LABELS_ENABLED.
@@ -97,9 +102,14 @@ export default async function CityPage({ params }: Props) {
                 </nav>
             )}
             {/* REQ-11218: lo que tiene costo va antes que Pieza libre (revisión de diseño, 17-12-2026). */}
-            {tours.length > 0 && (
+            {enCiudad.length > 0 && (
                 <Section id="tours" title={k.toursSection} subtitle={k.toursSubtitle}>
-                    {labels ? <ToursByFormat tours={tours} chips={cityFormatChips(tours)} rates={rates} /> : <TourGrid tours={tours} rates={rates} lang={lang} />}
+                    {labels ? <ToursByFormat tours={enCiudad} chips={cityFormatChips(enCiudad)} rates={rates} limit={TOURS_VISIBLES} /> : <TourGrid tours={enCiudad} rates={rates} lang={lang} limit={TOURS_VISIBLES} />}
+                </Section>
+            )}
+            {partes.circuitos.length > 0 && (
+                <Section id="circuitos" title={s.circuitos(city.name)} subtitle={s.circuitosSub}>
+                    <TourGrid tours={partes.circuitos} rates={rates} lang={lang} limit={OTROS_VISIBLES} />
                 </Section>
             )}
             {city.freeTours.length > 0 && (
@@ -112,7 +122,7 @@ export default async function CityPage({ params }: Props) {
                         </div>
                     ); })()}
                     <div data-nosnippet="">
-                    <TourGrid tours={city.freeTours} lang={lang} />
+                    <TourGrid tours={city.freeTours} lang={lang} limit={OTROS_VISIBLES} />
                     </div>
                 </Section>
             )}

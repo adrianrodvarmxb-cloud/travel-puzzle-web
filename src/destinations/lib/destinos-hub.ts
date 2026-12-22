@@ -18,7 +18,7 @@ export interface DestinosHub { top: HubCity[]; continents: HubGroup[]; az: HubGr
 const ORDER: HubContinent[] = [...CONTINENTS, "otros"];
 
 /** Foto de la ciudad: la propia del sitio y, si no hay, la primera de sus tours (como el inicio). */
-function cityImage(c: CityNode): string | null {
+export function cityImage(c: CityNode): string | null {
   const own = photoFor(c.names ?? { es: c.name });
   if (own) return own;
   const t = [...c.freeTours, ...c.paidTours, ...c.ownTrips].find((x) => x.image?.startsWith("https://"));
