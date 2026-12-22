@@ -10187,3 +10187,4 @@ REQ-11773	claude/project-thread-c0cp3u	2026-12-22 07:31	inicio con video como wt
 REQ-11775	claude/tramos-cancelacion-1797921900	2026-12-22 08:14	edad mínima y máxima del proveedor en ficha y reserva
 REQ-11776	HEAD	2026-12-22 08:47	búsqueda de Mila en frío (#1648)
 REQ-11783	claude/desde-reservar-1797932000	2026-12-22 09:24	encabezado de reservar dice Desde
+REQ-11784	claude/traslados-idiomas-1797931612	2026-12-22 09:29	/traslados en los 6 idiomas
