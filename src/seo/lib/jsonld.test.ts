@@ -55,3 +55,12 @@ describe("REQ-100: JSON-LD", () => {
     expect(serializeJsonLd({ name: "</script><b>" })).not.toContain("</script>");
   });
 });
+
+describe("REQ-11755: página de atracción", () => {
+  it("REQ-11755: TouristAttraction con ciudad y país, sin calificación", async () => {
+    const { touristAttractionJsonLd } = await import("./jsonld");
+    const n = touristAttractionJsonLd({ name: "Torre Eiffel", url: "https://a.mx/x", description: "d", city: "París", countryCode: "fr" });
+    expect(n).toMatchObject({ "@type": "TouristAttraction", name: "Torre Eiffel", address: { addressLocality: "París", addressCountry: "FR" } });
+    expect(n).not.toHaveProperty("aggregateRating");
+  });
+});

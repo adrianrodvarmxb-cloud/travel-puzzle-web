@@ -14,6 +14,7 @@ import { loadFicha, loadFlags, type LoadResult } from "./load";
 import { tourFichaModel, tourFichaPath, type TourRowWithRelations } from "./lib/tour-input";
 import type { FichaLang } from "./lib/model";
 import type { TourOptionRecord } from "./lib/option-records";
+import { practicaDeFila, SQL_LEER_PRACTICA, type PracticaTraducida } from "@/traducciones/lib/practica"; // REQ-11704
 
 export interface TourFichaDeps {
   /** Fila de `Tour` publicada (con traducciones, ciudad y país), o null. */
@@ -22,6 +23,8 @@ export interface TourFichaDeps {
   practicalRow(tourId: string): Promise<Record<string, unknown> | null>;
   /** REQ-10944: filas de `TourOption` (0036); opcional, [] si la tabla no está. */
   optionRows?(tourId: string): Promise<readonly TourOptionRecord[]>;
+  /** REQ-11704: piezas prácticas de Tangol traducidas a un idioma (tabla de su migración); opcional, null si no hay. */
+  practicaRow?(tourId: string, lang: string): Promise<PracticaTraducida | null>;
   env: Record<string, string | undefined>;
   now: () => Date;
   log?: (event: { kind: "invalid" | "hidden" | "practical" | "options"; reason: string }) => void;
@@ -60,7 +63,9 @@ export async function loadTourFicha(deps: TourFichaDeps, slug: string, lang: Fic
         deps.log?.({ kind: "options", reason: (e as Error).message });
       }
     }
-    const model = tourFichaModel({ tour: t, practical, options }, { lang, env: deps.env, freetour: opts.freetour === true }); // REQ-10973
+    // REQ-11704: fuera del español, las piezas prácticas traducidas si ya existen; si falla o no hay, el español (regla 7).
+    const practica = lang !== "es" && deps.practicaRow ? await deps.practicaRow(t.id, lang).catch(() => null) : null;
+    const model = tourFichaModel({ tour: t, practical, options, practica }, { lang, env: deps.env, freetour: opts.freetour === true }); // REQ-10973
     if (model) path = tourFichaPath(t);
     return model;
   };
@@ -92,6 +97,9 @@ export async function tourFichaDeps(): Promise<TourFichaDeps> {
     },
     practicalRow: (tourId) => loadPracticalRow(getD1() as never, tourId, env),
     optionRows: (tourId) => loadTourOptions(getD1() as never, tourId), // REQ-10944
+    // REQ-11704: una fila por llave primaria; sin la tabla (migración sin aplicar), null.
+    practicaRow: async (tourId, lang) => practicaDeFila(await (getD1() as { prepare(sql: string): { bind(...v: unknown[]): { first(): Promise<Record<string, unknown> | null> } } })
+      .prepare(SQL_LEER_PRACTICA).bind(tourId, lang).first().catch(() => null)),
     env,
     now: () => new Date(),
     log: (e) => console.warn(`[ficha] tour (${e.kind}):`, e.reason),
