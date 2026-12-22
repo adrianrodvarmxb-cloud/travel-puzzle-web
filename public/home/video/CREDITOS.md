@@ -1,8 +1,12 @@
 # Video de la portada (REQ-11772)
 
-Clips de Mixkit con «Mixkit Stock Video Free License» (uso comercial, sin atribución obligatoria): https://mixkit.co/license/
-Revisado el 22-12-2026 en la página de cada clip (se descartaron los de «Restricted License»).
+Clips de Pexels, Pexels License (uso comercial, sin atribución obligatoria): https://www.pexels.com/license/
+Descargados el 22-12-2026. Destinos que sí vendemos (PO: «de alto impacto en destinos que tengamos y que sean muy deseados»).
 
-- https://mixkit.co/free-stock-video/ ids 4266 (Los Cabos), 4646 (Venecia), 4145 (París), 4308 (Tokio), 2890 (islas), 4457 (Londres).
+- Machu Picchu: https://www.pexels.com/video/4361882/
+- Glaciar Perito Moreno: https://www.pexels.com/video/32881621/
+- Muralla China: https://www.pexels.com/video/29540574/
+- Cataratas de Iguazú: https://www.pexels.com/video/33054007/
+- París: https://www.pexels.com/video/31669722/
 
-`inicio.mp4` 1280×720 e `inicio-celular.mp4` 540×720: 4 s por clip, fundido de 0.5 s, sin audio (ffmpeg, H.264).
+`inicio-destinos.mp4` 1280×720 e `inicio-destinos-celular.mp4` 540×720: 4 s por clip, fundido de 0.5 s, sin audio (ffmpeg, H.264).
