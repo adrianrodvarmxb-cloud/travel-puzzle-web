@@ -1,6 +1,7 @@
 {
   "agency": {
     "id": "ag-bbt",
+    "idProduccion": "cmw1i6ny60000psp7qpewtc21",
     "name": "Big Bus Tours",
     "initials": "BBT",
     "notes": "Partner B2B (bigbuspartners.com). Sin API: reservas bajo solicitud; Travel Puzzle compra el boleto en la plataforma del proveedor."
@@ -10,6 +11,7 @@
   "trips": [
     {
       "ref": "NYC",
+      "id": "cmw1i7cb50000psp7g2yv313s",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/new-york/new-york-tour-tickets-and-passes",
@@ -143,6 +145,7 @@
     },
     {
       "ref": "CHI",
+      "id": "cmw1i8v9l0000psp7967qbdxq",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/chicago/chicago-tour-tickets-and-passes",
@@ -262,6 +265,7 @@
     },
     {
       "ref": "BOS",
+      "id": "cmw1i8vif0001psp7ll3khs4z",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/boston",
@@ -389,6 +393,7 @@
     },
     {
       "ref": "WAS",
+      "id": "cmw1i8vn20002psp7ec4iyjlu",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/washington-dc/washington-dc-tour-tickets-and-passes",
@@ -516,6 +521,7 @@
     },
     {
       "ref": "PHL",
+      "id": "cmw1i8vt60003psp7ydytjgl6",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/philadelphia/philadelphia-tour-tickets-and-passes",
@@ -643,6 +649,7 @@
     },
     {
       "ref": "SFO",
+      "id": "cmw1i8vyq0004psp7jhgke97a",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/san-francisco/san-francisco-tour-tickets-and-passes",
@@ -777,6 +784,7 @@
     },
     {
       "ref": "LAX",
+      "id": "cmw1i8w4g0005psp7csp4iesl",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/los-angeles/tickets-passes",
@@ -905,6 +913,7 @@
     },
     {
       "ref": "LAS",
+      "id": "cmw1i8wah0006psp7a10bx5o5",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/las-vegas/las-vegas-tour-tickets-and-passes",
@@ -1034,6 +1043,7 @@
     },
     {
       "ref": "MIA",
+      "id": "cmw1i8wge0007psp7eltnyds8",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/miami/miami-tour-tickets-and-passes/bus-tours",
@@ -1166,6 +1176,7 @@
     },
     {
       "ref": "LON",
+      "id": "cmw1i8wlt0008psp75joe3p6h",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/london/london-tour-tickets-and-passes",
@@ -1310,6 +1321,7 @@
     },
     {
       "ref": "EDI",
+      "id": "cmw1i8wrq0009psp731jifkht",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/edinburgh/edinburgh-tour-tickets-and-passes",
@@ -1445,6 +1457,7 @@
     },
     {
       "ref": "DUB",
+      "id": "cmw1iaaps0000psp7dghnmv6m",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/dublin/dublin-tour-tickets-and-passes",
@@ -1573,6 +1586,7 @@
     },
     {
       "ref": "PAR",
+      "id": "cmw1iaayz0001psp7fadjppd3",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/paris/paris-tour-tickets-and-passes",
@@ -1708,6 +1722,7 @@
     },
     {
       "ref": "ROM",
+      "id": "cmw1iab750002psp78yxmzbs0",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/rome/rome-tour-tickets-and-passes",
@@ -1842,6 +1857,7 @@
     },
     {
       "ref": "MAD",
+      "id": "cmw1iabhx0003psp7xak1ukq2",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/madrid/madrid-tour-tickets-and-passes",
@@ -1971,6 +1987,7 @@
     },
     {
       "ref": "PRG",
+      "id": "cmw1iabn00004psp7i4hdua4q",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/prague/prague-tour-tickets-and-passes",
@@ -2099,6 +2116,7 @@
     },
     {
       "ref": "VIE",
+      "id": "cmw1iabsw0005psp74irsran9",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/vienna/vienna-tour-tickets-and-passes",
@@ -2233,6 +2251,7 @@
     },
     {
       "ref": "BER",
+      "id": "cmw1iac0c0006psp75frlv4nl",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/berlin/berlin-tour-tickets-and-passes",
@@ -2362,6 +2381,7 @@
     },
     {
       "ref": "MUC",
+      "id": "cmw1iac740007psp7sldextj9",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/munich/munich-tour-tickets-and-passes",
@@ -2490,6 +2510,7 @@
     },
     {
       "ref": "BUD",
+      "id": "cmw1iacd80008psp7xfujduuk",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/budapest/budapest-tour-tickets-and-passes",
@@ -2624,6 +2645,7 @@
     },
     {
       "ref": "ATH",
+      "id": "cmw1idsek0000psp7jr3wx6oe",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/athens/athens-tour-tickets-and-passes",
@@ -2749,6 +2771,7 @@
     },
     {
       "ref": "SKG",
+      "id": "cmw1idsoc0000psp7lq2ryd89",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/thessaloniki/thessaloniki-tour-tickets-and-passes",
@@ -2881,6 +2904,7 @@
     },
     {
       "ref": "YVR",
+      "id": "cmw1idsz60001psp7bg0m7qfh",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/vancouver/vancouver-tour-tickets-and-passes",
@@ -3005,6 +3029,7 @@
     },
     {
       "ref": "DXB",
+      "id": "cmw1idt520002psp7c6csrfma",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/dubai/dubai-tour-tickets-and-passes",
@@ -3137,6 +3162,7 @@
     },
     {
       "ref": "AUH",
+      "id": "cmw1idtat0003psp7807uuu7a",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/abu-dhabi/tickets-passes",
@@ -3260,6 +3286,7 @@
     },
     {
       "ref": "MCT",
+      "id": "cmw1idtha0004psp790rtx201",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/muscat/muscat-tour-tickets-and-passes",
@@ -3382,6 +3409,7 @@
     },
     {
       "ref": "SIN",
+      "id": "cmw1idtmg0005psp73ay0km14",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/singapore/tickets-passes",
@@ -3511,6 +3539,7 @@
     },
     {
       "ref": "HKG",
+      "id": "cmw1idtw60006psp77etezs1f",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/hong-kong/hong-kong-tour-tickets-and-passes",
@@ -3639,6 +3668,7 @@
     },
     {
       "ref": "SYD",
+      "id": "cmw1idu2b0007psp73m8e96ke",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/sydney/sydney-tour-tickets-and-passes",

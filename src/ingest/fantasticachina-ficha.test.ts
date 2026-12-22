@@ -25,7 +25,7 @@ describe("REQ-10726 fichas de Fantástica China según su tarifario", () => {
     for (const t of lujo) {
       expect(t.trip.importantInfo).toContain("Cancelación: en Gran Lujo el cargo no tiene porcentajes fijos");
       expect(t.trip.importantInfo).not.toMatch(/\d+ % entre \d+ y \d+ días/);
-      expect(t.trip.cancellation.tiers.map((x) => [x.daysBefore, x.refundPct])).toEqual([[46, 100], [30, 90], [17, 80], [11, 70], [3, 50], [0, 0]]);
+      expect(t.trip.cancellation.tiers.map((x) => [x.daysBefore, x.refundPct])).toEqual([[46, 100], [30, 90], [17, 80], [11, 70], [2, 50], [0, 0]]);
     }
     expect(trips.filter((t) => !lujo.includes(t) && t.trip.importantInfo.includes("en Gran Lujo el cargo"))).toEqual([]);
   });
