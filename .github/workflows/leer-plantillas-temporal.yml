@@ -11,4 +11,5 @@ jobs:
     steps:
       - env:
           S: ${{ secrets.MILA_AVISOS_SECRET }}
-        run: curl -sS "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos?plantillas=1" -H "authorization: Bearer $S"; echo
+        run: |
+          curl -sS "https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos?plantillas=1" -H "authorization: Bearer $S"; echo
