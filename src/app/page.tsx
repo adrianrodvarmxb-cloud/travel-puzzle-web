@@ -104,6 +104,9 @@ export default async function Home() {
   const featured = data.featured.map(fin);
   // REQ-11524: los viajes y las reseñas también enlazan la ficha final (sin el 301 de /viajes ni de /tours/{id}).
   const finTrip = withFinalTripPath(resolve);
+  // REQ-11756: ciudades y países enlazan su página de /destinos (sin el 301 de /tours?countryId=).
+  const destinations = data.destinations.map((d) => ({ ...d, href: resolve?.get(`ciudad:${d.cityId}`) }));
+  const continents = data.continents.map((k) => ({ ...k, top: k.top.map((t) => ({ ...t, href: resolve?.get(`pais:${t.countryId}`) })) }));
   const dayTrips = data.dayTrips.map((d) => (d.type === "tour" ? { ...d, tour: fin(d.tour) } : { ...d, trip: finTrip(d.trip) }));
   const reviews = data.reviews.map((r) => (r.tour ? { ...r, tour: fin(r.tour) } : r));
   const blog = fromBlog(null, lang); // REQ-11268: «Del blog» con los 3 más recientes
@@ -116,15 +119,15 @@ export default async function Home() {
       {/* Header y footer se conservan como están (decisión del PO) */}
       <Navbar overHero />
       <main className="tp-dark">
-        <HeroSearch slides={hero} quickCities={data.destinations.slice(0, 5)} />
+        <HeroSearch slides={hero} quickCities={destinations.slice(0, 5)} />
         <ProofStrip stats={stats} counts={counts} />
-        <PopularDestinations destinations={data.destinations} totalCities={data.stats.cities} />
+        <PopularDestinations destinations={destinations} totalCities={data.stats.cities} />
         <FeaturedTours tours={featured.map((t) => slimHomeTour(t, lang)) /* REQ-857; REQ-668 conserva href */} priceLabels={priceLabels} hasMore={data.carouselMore?.elegidos ?? false} />
         {/* REQ-452: el carrusel de viajes de proveedores con una afirmación falsa se borró (PO, 6 nov 2026). */}
         <SectionBoundary name="carrusel-excursiones"><DayTripsCarousel items={dayTrips.map((d) => slimDayTrip(d, lang)) /* REQ-857; REQ-668 */} priceLabels={priceLabels} hasMore={data.carouselMore?.excursiones ?? false} /></SectionBoundary>
         {carouselLists.length > 0 && <ListJsonLd data={carouselLists} />}
         <HowItWorks bookingsEnabled={env.BOOKINGS_ENABLED === "true"} />
-        <ContinentExplorer continents={data.continents} />
+        <ContinentExplorer continents={continents} />
         <MapSection />
         <HomeReviews reviews={reviews} average={data.stats.rating} />
         <SectionBoundary name="del-blog"><FromBlog cards={blog.cards} guide={null} lang={lang} className="mx-auto max-w-[1280px] scroll-mt-24 px-4 pt-24 md:px-8 md:pt-28" /></SectionBoundary>
