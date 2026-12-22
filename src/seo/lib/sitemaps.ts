@@ -19,7 +19,7 @@ export interface SitemapInput {
   siteUrl: string;
   countries: ({ slug: string; indexable: boolean } & Langs)[];
   cities: ({ countrySlug: string; slug: string; indexable: boolean; guideUpdatedAt: string | null } & Langs)[];
-  /** REQ-11687: `standalone` = ficha que se indexa sola (≥10 reseñas) aunque su ciudad no sea indexable; su país sí debe serlo. */
+  /** REQ-11687: `standalone` = ficha que se indexa sola aunque su ciudad o su país no sean indexables (REQ-11753: lo decide `fichaIndexable`). */
   tours: ({ countrySlug: string; citySlug: string; slug: string | null; status: TourStatus; contentUpdatedAt: string; standalone?: boolean } & Langs)[];
   /** REQ-11579: páginas de atracción indexables, con el último cambio real de sus tours. */
   atracciones?: ({ path: string; updatedAt: string | null } & Langs)[];
@@ -76,8 +76,8 @@ function catalogState({ countries, cities, tours }: CatalogInput) {
   const countryOk = new Set(countries.filter((c) => c.indexable).map((c) => c.slug));
   const cityOk = new Set(cities.filter((c) => c.indexable && countryOk.has(c.countrySlug)).map((c) => cityKey(c.countrySlug, c.slug)));
   // Tours publicados: con slug, no removidos (missing sigue respondiendo 200) y en una ciudad indexable.
-  // REQ-11687: o una ficha que se indexa sola (≥10 reseñas) en un país indexable; no cuenta para el lastmod de su ciudad.
-  const live = tours.filter((t): t is typeof t & { slug: string } => !!t.slug && t.status !== "removed" && (cityOk.has(cityKey(t.countrySlug, t.citySlug)) || (!!t.standalone && countryOk.has(t.countrySlug))));
+  // REQ-11687 REQ-11753: o una ficha que se indexa sola; no cuenta para el lastmod de su ciudad.
+  const live = tours.filter((t): t is typeof t & { slug: string } => !!t.slug && t.status !== "removed" && (cityOk.has(cityKey(t.countrySlug, t.citySlug)) || !!t.standalone));
   const cityLastmod = new Map<string, string | null>();
   for (const c of cities) {
     const k = cityKey(c.countrySlug, c.slug);
@@ -140,7 +140,7 @@ export function buildSitemaps({ siteUrl, countries, cities, tours, atracciones =
   const files: Record<string, string> = { "sitemap-destinos.xml": urlsetXml(withoutRepeatedLocs(seen, destinos)) };
   const index: UrlEntry[] = [{ loc: abs("/sitemap-destinos.xml"), lastmod: day(all) }];
 
-  for (const pais of countryOk) {
+  for (const pais of new Set([...countryOk, ...live.map((t) => t.countrySlug)])) { // REQ-11753: también el país con fichas que se indexan solas
     const mine = live.filter((t) => t.countrySlug === pais);
     if (!mine.length) continue;
     // REQ-11198: partes de `maxUrlsPerFile` <url>; una ficha con sus idiomas nunca se parte entre dos archivos.
