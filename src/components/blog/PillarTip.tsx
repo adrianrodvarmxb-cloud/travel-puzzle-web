@@ -16,7 +16,7 @@ export function PillarTip({ consejo, author, authorHref }: { consejo: ConsejoPil
         )}
         <div className="mt-4 flex items-center gap-3">
           {author.photo && <img src={author.photo} alt={author.name} width={40} height={40} loading="lazy" className="h-10 w-10 rounded-full object-cover" />}
-          <p className="text-sm text-white/80">{authorHref ? <Link href={authorHref} className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4">{author.name}</Link> : <span className="font-semibold text-white">{author.name}</span>}{author.jobTitle && <>, {author.jobTitle}</>}</p>
+          <p className="text-sm text-white/80">{authorHref ? <Link href={authorHref} className="py-3 font-semibold text-white underline underline-offset-4">{author.name}</Link> : <span className="font-semibold text-white">{author.name}</span>}{author.jobTitle && <>, {author.jobTitle}</>}</p>
         </div>
       </div>
     </aside>
