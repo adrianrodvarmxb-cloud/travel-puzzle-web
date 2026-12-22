@@ -200,6 +200,13 @@ export function repartir<T extends { group: string }>(items: T[], max: number): 
   return items.filter((it) => elegidas.has(it));
 }
 
+/** Lo que se pinta: 9 en escritorio o 6 en celular, más «Ver todos los resultados» si hay algo que se compra (UX-81, UX-88). */
+// REQ-11820
+export function visibles<T extends { group: string }>(items: T[], celular: boolean, verTodos: T): T[] {
+  const lista = repartir(items, celular ? MAX_ITEMS_MOBILE : MAX_ITEMS_DESKTOP - 1);
+  return items.some((it) => it.group !== "guide" && it.group !== "didYouMean") ? [...lista, verTodos] : lista;
+}
+
 // ── Presentación (puro, para el cliente) ──────────────────────────────────────────────────────────────────────
 
 export interface Segment { text: string; strong: boolean }
@@ -208,33 +215,25 @@ export interface Segment { text: string; strong: boolean }
 const foldChar = (c: string) => fold(c) || (c === " " ? " " : "");
 
 /**
- * REQ-290: resalta lo que el usuario NO escribió (Baymard): la parte que coincide va normal y el resto en negritas.
- * Se busca lo escrito al inicio de una palabra del nombre, sin acentos ni mayúsculas.
+ * REQ-290, REQ-11820: resalta lo escrito dentro de cada sugerencia. Nuestras sugerencias lo traen en cualquier lugar del
+ * nombre, y en ese caso NN/g pide resaltar lo escrito (UX-85). Palabra por palabra, sin acentos ni mayúsculas.
  */
-// REQ-290
+// REQ-290 REQ-11820
 export function highlight(label: string, typed: string): Segment[] {
   const chars = [...label];
   const folded = chars.map(foldChar);
-  const q = fold(typed);
-  if (!q) return [{ text: label, strong: false }];
-  // posiciones de inicio en el texto plegado
+  const words = foldTokens(typed).filter((w) => w.length > 1 && !STOPWORDS.has(w));
   let flat = "";
-  const start: number[] = [];
-  folded.forEach((f, i) => { start.push(flat.length); flat += f; });
-  let at = -1;
-  for (let i = 0; i < chars.length; i++) {
-    const wordStart = i === 0 || !/[\p{L}\p{N}]/u.test(chars[i - 1]);
-    if (wordStart && flat.startsWith(q, start[i])) { at = i; break; }
-  }
-  if (at < 0) return [{ text: label, strong: true }];
-  let end = at, len = 0;
-  while (end < chars.length && len < q.length) { len += folded[end].length; end++; }
-  const segs: Segment[] = [
-    { text: chars.slice(0, at).join(""), strong: true },
-    { text: chars.slice(at, end).join(""), strong: false },
-    { text: chars.slice(end).join(""), strong: true },
-  ];
-  return segs.filter((s) => s.text);
+  const start = folded.map((f) => { const at = flat.length; flat += f; return at; });
+  const strong = chars.map(() => false);
+  chars.forEach((_, i) => {
+    if (i > 0 && /[\p{L}\p{N}]/u.test(chars[i - 1])) return; // solo al inicio de una palabra
+    const w = words.filter((x) => flat.startsWith(x, start[i])).sort((a, b) => b.length - a.length)[0];
+    if (w) for (let k = i; k < chars.length && start[k] < start[i] + w.length; k++) strong[k] = true;
+  });
+  const segs: Segment[] = [];
+  chars.forEach((c, i) => { const last = segs.at(-1); if (last?.strong === strong[i]) last.text += c; else segs.push({ text: c, strong: strong[i] }); });
+  return segs;
 }
 
 /** REQ-293: flechas, Inicio/Fin y Escape sobre la lista (-1 = el cuadro de texto). */

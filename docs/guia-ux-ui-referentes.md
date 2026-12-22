@@ -94,10 +94,18 @@ Excepción de Adri a la compra como invitado que recomienda Baymard: se compra c
 | Clave | Regla | Fuente |
 |---|---|---|
 | UX-80 | Toda página que se publica se puede encontrar desde el buscador, y la sugerencia abre directo esa página. | Adri, 22-12-2026; [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/) |
-| UX-81 | Máximo 10 sugerencias en computadora y de 4 a 8 en celular (aquí, 6). | [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
+| UX-81 | Máximo 10 renglones en computadora y de 4 a 8 en celular (aquí, 7), contando «Ver todos los resultados». | [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
 | UX-82 | Cada tipo de sugerencia va bajo su propio rótulo, y un mismo tipo no se parte en dos. | [NN secciones](https://www.nngroup.com/articles/suggested-employee-search/) |
 | UX-83 | Ningún grupo se queda fuera por el tope: destinos, atracciones, actividades, tours y guías, de lo general a lo particular. | Criterio nuestro a partir de UX-81 y UX-82 |
-| UX-84 | La sugerencia dice de dónde es (ciudad o país), con un estilo distinto al del nombre. | [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/), [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
-| UX-85 | Se resalta lo que falta por escribir, no lo ya escrito. La opción activa se ve sombreada y se recorre con el teclado. | [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
+| UX-84 | La sugerencia dice de dónde es (ciudad o país), con un estilo distinto al del nombre. También cada tour, salvo que su título ya lo diga. | [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/), [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
+| UX-85 | Se resalta lo escrito cuando las sugerencias lo traen en cualquier lugar del nombre (nuestro caso). Si solo completan lo escrito, se resalta lo que falta. | [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/) |
 | UX-86 | Sin adornos ni barra de desplazamiento dentro de la lista, y la página de atrás se oscurece. | [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
 | UX-87 | En celular nada compite con las sugerencias: si no caben, el buscador sube. | [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
+| UX-88 | La lista cierra con «Ver todos los resultados»: la mayoría prefiere ver y comparar la lista completa. No se ofrece si ese listado saldría vacío. | [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/) |
+| UX-89 | En celular el botón de buscar va junto al campo, se ve siempre y ninguna lista lo tapa. El teclado muestra «Buscar». | [BAY botón de buscar](https://baymard.com/research-articles/mobile-search-submit-button) |
+| UX-90 | Las flechas recorren la lista, la opción activa se sombrea con claridad y su texto pasa al campo para seguir escribiendo. Escape regresa a lo escrito y la flecha abajo vuelve a abrir. | [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design), [W3C combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) |
+| UX-91 | El campo de búsqueda lleva botón para borrar, separado del de buscar. | [HIG búsqueda](https://developer.apple.com/design/human-interface-guidelines/search-fields) |
+| UX-92 | Se elige al soltar, no al presionar: si el dedo se mueve fuera, no pasa nada. | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (2.5.2) |
+| UX-93 | Sin corrección automática en campos con nombres de lugares, porque el teclado los cambia mal. | [BAY teclado](https://baymard.com/research-articles/mobile-touch-keyboards) |
+| UX-94 | En celular las sugerencias son solo texto, y un título largo ocupa dos renglones en vez de cortarse. | [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/), [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
+| UX-95 | El lector de pantalla anuncia cuántas sugerencias hay y a qué grupo pertenece cada una. | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (4.1.3, 1.3.1) |

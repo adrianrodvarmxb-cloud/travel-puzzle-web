@@ -14,6 +14,7 @@ import { MAX_ITEMS_DESKTOP, cleanQuery, planRecovery, planSuggestions, repartir,
 import { categoryHref, searchHref, suggestCopy, tourCount, tourHref, whatsappHref } from "./lib/suggest-copy";
 import { fuzzySearch, isSearchFuzzy } from "./fuzzy";
 import type { FuzzyResult } from "./lib/fuzzy";
+import { fold } from "./lib/normalize";
 
 /** Interruptor SEARCH_SUGGEST_ENABLED (apagado por defecto). */
 export const isSearchSuggest = (v: string | undefined) => v === "true";
@@ -36,8 +37,8 @@ export interface SuggestDeps {
   env: SuggestEnv;
 }
 
-export interface SuggestPages { hrefs: Map<string, { href: string; count: number; /** país de la ciudad: hay varias Cartagenas y Córdobas (UX-84) */ donde?: string | null }>; attractions: { label: string; href: string; count: number; actividad?: boolean }[] }
-export type SuggestGroup = "didYouMean" | "destination" | "attraction" | "activity" | "tour" | "category" | "guide";
+export interface SuggestPages { hrefs: Map<string, { href: string; count: number; /** país de la ciudad: hay varias Cartagenas y Córdobas (UX-84) */ donde?: string | null; /** REQ-11820: nombre de la ciudad, para decir de dónde es cada tour */ nombre?: string }>; attractions: { label: string; href: string; count: number; actividad?: boolean }[] }
+export type SuggestGroup = "didYouMean" | "destination" | "attraction" | "activity" | "tour" | "category" | "guide" | /** «Ver todos los resultados» (REQ-11820) */ "all";
 export interface SuggestItem { group: SuggestGroup; label: string; href: string; hint?: string }
 export interface SuggestResponse { q: string; corrected: boolean; correctedLabel: string | null; items: SuggestItem[] }
 export interface RecoverResponse {
@@ -109,6 +110,9 @@ export async function suggestFor(deps: SuggestDeps, rawQ: string | null, languag
     deps.loadPages ? deps.loadPages(language, plan.text).catch((error) => { console.error("[suggest] sin páginas de destino:", error); return undefined; }) : undefined, // REQ-11759
     deps.loadGuides ? deps.loadGuides(language, plan.text).catch((error) => { console.error("[suggest] sin guías:", error); return []; }) : [], // REQ-11820
   ]);
+  // REQ-11820 (UX-84): el tour dice de dónde es, salvo que su título ya lo diga.
+  const donde = (label: string, sitio?: string) => (sitio && !fold(label).includes(fold(sitio)) ? { hint: sitio } : {});
+  const ciudadDe = new Map(entries.filter((e) => plan.tourIds.includes(e.id)).map((e) => [e.id, pages?.hrefs.get(`ciudad:${e.cityId}`)?.nombre]));
   const lugar = (actividad: boolean) => (pages?.attractions ?? []).filter((a) => !!a.actividad === actividad).map((a): SuggestItem => ({ group: actividad ? "activity" : "attraction", label: a.label, href: a.href, hint: tourCount(suggestCopy(language), a.count) }));
   // REQ-11820 (docs/guia-ux-ui-referentes.md, UX-80…86): de lo general a lo particular y las guías al final; máx. 10 sin perder grupos.
   const items: SuggestItem[] = repartir([
@@ -117,8 +121,8 @@ export async function suggestFor(deps: SuggestDeps, rawQ: string | null, languag
     ...lugar(false), // REQ-11759
     ...lugar(true),
     ...plan.categories.map((c): SuggestItem => ({ group: "category", label: groupLabel(c.id, language), href: categoryHref(c.id), hint: tourCount(suggestCopy(language), c.count) })),
-    ...suggestTrips(trips, q).map((t): SuggestItem => ({ group: "tour", label: t.title, href: t.path })), // REQ-1615; REQ-11218: con costo primero; REQ-11820: un solo grupo
-    ...plan.tourIds.map((id): SuggestItem | null => (titles.has(id) ? { group: "tour", label: titles.get(id)!, href: tourHref(id) } : null)),
+    ...suggestTrips(trips, q).map((t): SuggestItem => ({ group: "tour", label: t.title, href: t.path, ...donde(t.title, t.places) })), // REQ-1615; REQ-11218: con costo primero; REQ-11820: un solo grupo
+    ...plan.tourIds.map((id): SuggestItem | null => (titles.has(id) ? { group: "tour", label: titles.get(id)!, href: tourHref(id), ...donde(titles.get(id)!, ciudadDe.get(id)) } : null)),
     ...guides.map((g): SuggestItem => ({ group: "guide", label: g.label, href: g.href })),
   ].filter((x): x is SuggestItem => !!x), MAX_ITEMS_DESKTOP);
   const first = plan.destinations.find((d) => d.corrected);

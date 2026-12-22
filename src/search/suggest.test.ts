@@ -93,7 +93,7 @@ describe("REQ-1615: los viajes de agencia salen en el autocompletado", () => {
   it("REQ-1615: un viaje que solo existe como viaje (Kuélap) aparece con los tours (REQ-11820: un solo grupo) con su ficha", async () => {
     const r = (await suggestFor(deps(ON, { loadTrips: async () => trips }), "kuelap", "es"))!;
     const t = r.items.filter((x) => x.group === "tour");
-    expect(t).toEqual([{ group: "tour", label: "Fortaleza de Kuélap", href: "/viajes/peru/kuelap" }]);
+    expect(t).toEqual([{ group: "tour", label: "Fortaleza de Kuélap", href: "/viajes/peru/kuelap", hint: "Perú" }]);
   });
 
   it("REQ-1615, REQ-11218: los viajes (con costo) van antes de los tours y de los tipos de actividad; sin loadTrips todo sigue igual", async () => {
@@ -107,6 +107,15 @@ describe("REQ-1615: los viajes de agencia salen en el autocompletado", () => {
     const r = (await suggestFor(deps(ON, { loadTrips: async () => { throw new Error("D1 caída"); } }), "barcelona", "es"))!;
     expect(r.items.some((x) => x.group === "tour" || x.group === "destination")).toBe(true);
     expect(r.items.some((x) => x.href.startsWith("/viajes/"))).toBe(false);
+  });
+});
+
+describe("REQ-11820: cada tour dice de dónde es (UX-84)", () => {
+  const loadPages = async () => ({ hrefs: new Map([["ciudad:1", { href: "/destinos/es/barcelona", count: 2, nombre: "Barcelona" }]]), attractions: [] });
+  it("REQ-11820: con la ciudad al lado, salvo que el título ya la diga", async () => {
+    const de = async (title: string) => (await suggestFor(deps(ON, { loadPages, tourTitles: async (ids, language) => ids.map((tourId) => ({ tourId, language, title })) }), "barcelona", "es"))!.items.find((x) => x.group === "tour")!.hint;
+    expect(await de("Cena con flamenco")).toBe("Barcelona");
+    expect(await de("Barcelona en bici")).toBeUndefined();
   });
 });
 

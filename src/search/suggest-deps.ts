@@ -29,8 +29,8 @@ export function suggestDeps(): SuggestDeps {
       const [es, tree] = await Promise.all([getDestinations(), getDestinationsIn(lang)]);
       const url = (href: string) => (localeUrlsEnabled(process.env as Record<string, string | undefined>) ? localizePath(href, lang) : href);
       const paises = new Map(tree.map((c) => [c.id, c.name] as const));
-      const hrefs = new Map<string, { href: string; donde: string | null; count: number }>(es.flatMap((c) => [[`pais:${c.id}`, { href: url(c.href), donde: null as string | null, count: c.cities.reduce((n, ci) => n + ci.activeTours, 0) }] as const, ...c.cities.map((ci) => [`ciudad:${ci.id}`, { href: url(ci.href), donde: paises.get(c.id) ?? c.name, count: ci.activeTours }] as const)]));
       const nombres = new Map(tree.flatMap((c) => c.cities.map((ci) => [ci.href, ci.name] as const)));
+      const hrefs = new Map<string, { href: string; donde: string | null; count: number; nombre?: string }>(es.flatMap((c) => [[`pais:${c.id}`, { href: url(c.href), donde: null as string | null, count: c.cities.reduce((n, ci) => n + ci.activeTours, 0) }] as const, ...c.cities.map((ci) => [`ciudad:${ci.id}`, { href: url(ci.href), donde: paises.get(c.id) ?? c.name, count: ci.activeTours, nombre: nombres.get(ci.href) ?? ci.name }] as const)]));
       return {
         hrefs,
         attractions: sugerirAtracciones([es, tree], q).map((a) => {
