@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/reserva/mila/route";
 import { MilaChat } from "@/components/reserva/MilaChat";
 import { leerFlags } from "@/site/lib/banderas";
-import { MILA_CHAT_COPY, milaChatOn, milaContexto, milaMensajeSchema } from "./lib/mila-chat";
+import { MILA_CHAT_COPY, milaChatOn, milaContexto, milaMensajeSchema, partesDeRespuesta } from "./lib/mila-chat";
 import { contextoFirmado, firmaContexto, pedirAMilaWeb } from "./mila-chat";
 
 const compra = { slug: "big-ice-glaciar-perito-moreno", paso: "people" as const, fecha: "2027-01-23", opcion: { name: "Trekking Big Ice - Sin Traslados", startTime: "10:30", hoursCancelation: 168 }, total: "MXN $23,379", personas: { adults: 2, children: 0, infants: 0 } };
@@ -29,7 +29,7 @@ describe("REQ-11767: plática con Mila en la compra", () => {
   });
 
   it("REQ-11767: a Mila le llega la opción con su nombre, su horario y su plazo, como los ve la persona", () => {
-    expect(contexto).toContain("opción elegida «Trekking Big Ice - Sin Traslados»; salida 10:30; esta opción NO incluye traslados aunque la ficha los mencione: no la recogen en su hotel, llega por su cuenta; esta opción se cancela sin cargo hasta 168 horas antes de la salida");
+    expect(contexto).toContain("opción elegida «Trekking Big Ice - Sin Traslados»; salida 10:30; esta opción NO incluye traslados aunque la ficha los mencione: no la recogen en su hotel, llega por su cuenta; Cancelación sin cargo hasta 7 días antes de la salida");
     const conOpcion = (name: string) => milaContexto({ ...compra, opcion: { ...compra.opcion, name } });
     expect(conOpcion("Trekking con traslado")).toContain("esta opción incluye traslados");
     expect(conOpcion("Trekking")).not.toContain("traslado");
@@ -74,6 +74,12 @@ describe("REQ-11767: plática con Mila en la compra", () => {
     expect([r.status, await r.json()]).toEqual([200, { burbujas: ["Sí."] }]);
   });
 
+  it("REQ-11823: una respuesta con guiones sale como lista de verdad; el texto normal no cambia (UX-48)", () => {
+    expect(partesDeRespuesta("Lleva:\n\n- Agua\n• Gorro\n* Lentes\n\nOjo: la entrada va aparte.")).toEqual(["Lleva:", ["Agua", "Gorro", "Lentes"], "Ojo: la entrada va aparte."]);
+    expect(partesDeRespuesta("Sí. De 8 a 10 - sin costo.\nHasta 7 días antes.")).toEqual(["Sí. De 8 a 10 - sin costo.\nHasta 7 días antes."]);
+    expect(partesDeRespuesta("Uno.\n\nDos.")).toEqual(["Uno.\n\nDos."]);
+  });
+
   it("REQ-11767: la tarjeta es un botón (no saca de la página), la ventana nace cerrada y WhatsApp queda dentro; 6 idiomas completos", () => {
     for (const copy of Object.values(MILA_CHAT_COPY)) {
       expect(Object.keys(copy).sort()).toEqual(Object.keys(MILA_CHAT_COPY.es).sort());
@@ -83,6 +89,9 @@ describe("REQ-11767: plática con Mila en la compra", () => {
       expect(h).not.toContain(" open=");
       expect(h).toContain(`>${copy.placeholder}</label>`); // UX-22: etiqueta visible, no solo texto gris
       expect(h).not.toContain("placeholder=");
+      const vuelve = h.indexOf(`>${copy.back.replace("'", "&#x27;")}</button>`);
+      expect(vuelve).toBeGreaterThan(0); // REQ-11823: volver a la compra va antes que WhatsApp (UX-13, UX-32)
+      expect(vuelve).toBeLessThan(h.indexOf("https://wa.me/1"));
       expect(h.indexOf("https://wa.me/1")).toBeGreaterThan(h.indexOf("<dialog"));
     }
   });

@@ -10,6 +10,7 @@ import { MilaChat } from "@/components/reserva/MilaChat";
 import type { PanelView } from "@/ficha/lib/panel-view";
 import { leerFlags } from "@/site/lib/banderas";
 import { milaArmaContexto, milaArmaCopy, milaArmaOn, milaGraciasCopy } from "./lib/mila-arma";
+import { MILA_CHAT_COPY } from "./lib/mila-chat";
 import { milaArmaFicha, milaArmaGracias } from "./mila-arma";
 import { contextoFirmado } from "./mila-chat";
 
@@ -62,6 +63,14 @@ describe("REQ-11807: segundo botón en la ficha", () => {
     expect(new Set(LANGS.map((l) => milaArmaCopy(l).cta)).size).toBe(6);
   });
 
+  it("REQ-11823: en la ficha y tras reservar, volver y esperar no hablan de una compra que no existe (UX-04, UX-60)", () => {
+    for (const l of LANGS) for (const c of [milaArmaCopy(l), milaGraciasCopy(l)]) {
+      expect(c.back).not.toBe(MILA_CHAT_COPY[l].back);
+      expect(c.slow).not.toBe(MILA_CHAT_COPY[l].slow);
+    }
+    expect(milaArmaCopy("es").back).toBe("Volver a la experiencia");
+  });
+
   it("REQ-11807: reemplaza a «Escribir a Mila» en el panel, no se suma (UX-02)", () => {
     const panel = { plan: { control: "calendar" }, price: null, cancellation: null, payment: null, addToTrip: null, advisor: ayuda, tipGuide: null, paidPolicy: null } as unknown as PanelView;
     const controls = { calendar: () => createElement("i", null, "calendario") } as never;
@@ -87,7 +96,7 @@ describe("REQ-11807: el botón en celular", () => {
     const boton = caja.querySelector("button")!, ventana = caja.querySelector("dialog")!;
     await act(async () => boton.click());
     await act(async () => ventana.close());
-    sessionStorage.setItem("tp-mila-platica", JSON.stringify({ sesion: "s", mensajes: [{ yo: true, t: "tengo cuatro días" }] }));
+    sessionStorage.setItem(`tp-mila-platica:${location.pathname}`, JSON.stringify({ sesion: "s", mensajes: [{ yo: true, t: "tengo cuatro días" }] }));
     await act(async () => boton.click());
     expect(caja.textContent).toContain("tengo cuatro días");
   });
@@ -110,7 +119,7 @@ describe("REQ-11808: al terminar la reserva", () => {
   });
 
   it("REQ-11808: a quien ya platicó no se le insiste (UX-40)", async () => {
-    sessionStorage.setItem("tp-mila-platica", JSON.stringify({ sesion: "s", mensajes: [{ yo: true, t: "hola" }] }));
+    sessionStorage.setItem(`tp-mila-platica:${location.pathname}`, JSON.stringify({ sesion: "s", mensajes: [{ yo: true, t: "hola" }] }));
     expect((await monta()).innerHTML).toBe("");
   });
 
