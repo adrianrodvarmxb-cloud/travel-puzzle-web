@@ -6,6 +6,7 @@ import { barrerSolicitudes } from '@/reservas-proveedor/barrido';
 import { barridoDeps, recordatoriosViajeDeps } from '@/reservas-proveedor/deps';
 import { recordarViajes } from '@/reservas-proveedor/recordatorios-viaje';
 import { revisarColgadas } from '@/tangol/colgadas';
+import { barrerCarrito } from '@/cart/viaje-deps';
 import { colgadasDepsFromEnv } from '@/tangol/colgadas-deps';
 
 export const dynamic = 'force-dynamic';
@@ -32,5 +33,10 @@ export async function GET(request: Request) {
     const viajes = await recordarViajes(recordatoriosViajeDeps(process.env as Record<string, string | undefined>))
         .catch((e) => { console.error('[reserva-proveedor] recordatorios de viaje:', (e as Error).message); return { error: 'recordatorios' as const }; });
     console.log('[reserva-proveedor] viajes', JSON.stringify(viajes));
-    return NextResponse.json({ success: true, ...summary, reservas, viajes, colgadas });
+    // REQ-11701 (dictamen 21-12-2026): viajes del carrito: cargos sin respuesta, enlaces vencidos y tarjetas por borrar. Corre aun con
+    // CART_CHECKOUT_ON apagada: borrar una tarjeta no depende de la bandera. Sin viajes autorizados son 3 lecturas de tablas vacías.
+    const carrito = await barrerCarrito(process.env as Record<string, string | undefined>)
+        .catch((e) => { console.error('[carrito] barrido:', (e as Error).message); return { error: 'carrito' as const }; });
+    console.log('[carrito]', JSON.stringify(carrito));
+    return NextResponse.json({ success: true, ...summary, reservas, viajes, colgadas, carrito });
 }

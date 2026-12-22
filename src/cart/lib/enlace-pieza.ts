@@ -5,7 +5,7 @@
 export interface EnlacePieza { customer: string; folio: string; itemId: string; servicio: string; montoMxn: number; now: Date; siteUrl: string }
 
 /** Stripe acepta un vencimiento de hasta 24 h; se deja un margen de 5 min para que un reloj desfasado no la rechace. */
-const VIGENCIA_S = 24 * 3600 - 300;
+export const VIGENCIA_ENLACE_S = 24 * 3600 - 300;
 
 // REQ-11701
 export function paramsEnlacePieza(o: EnlacePieza): Record<string, string> {
@@ -20,7 +20,7 @@ export function paramsEnlacePieza(o: EnlacePieza): Record<string, string> {
     "line_items[0][price_data][currency]": "mxn",
     "line_items[0][price_data][unit_amount]": String(centavos),
     "line_items[0][price_data][product_data][name]": o.servicio.slice(0, 120),
-    expires_at: String(Math.floor(o.now.getTime() / 1000) + VIGENCIA_S),
+    expires_at: String(Math.floor(o.now.getTime() / 1000) + VIGENCIA_ENLACE_S),
     success_url: `${base}/arma-tu-viaje?pagado=${encodeURIComponent(o.folio)}`,
     cancel_url: `${base}/arma-tu-viaje`,
     "metadata[uso]": "pieza_carrito",

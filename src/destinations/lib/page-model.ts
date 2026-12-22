@@ -42,6 +42,7 @@ import { conCostoPrimero, prioridadCosto } from "@/tours/lib/orden-origen"; // R
 import { PRIMERA_PIEZA_EDITORIAL } from "./primera-pieza-copy"; // REQ-11062
 import { cityLangs, countryLangs, HUB_LANGS, tourLangs } from "./locale";
 import { tourStandsAlone } from "./indexing"; // REQ-11687
+import { atraccionCopy, atraccionLangs, atraccionNombre, atracciones, type AtraccionPagina } from "./atracciones"; // REQ-11579
 
 /** REQ-571: el resumen de salidas solo cuenta si es reciente (misma regla que los filtros, freshSummary). */
 const fresh = (syncedAt: string | Date | null | undefined, today: string) =>
@@ -58,6 +59,8 @@ export function sitemapInput(tree: CountryNode[], siteUrl: string, o: { locales?
     primeraPieza: primeraPiezaPage(tree, siteUrl).meta.index,
     countries: tree.map((c) => ({ slug: c.slug, indexable: c.indexable, ...L(() => countryLangs(c)) })),
     cities: tree.flatMap((c) => c.cities.map((ci) => ({ countrySlug: c.slug, slug: ci.slug, indexable: ci.indexed, guideUpdatedAt: ci.guideUpdatedAt, ...L(() => cityLangs(ci, c)) }))),
+    // REQ-11579: solo las que existen hoy (3 o más tours) y se indexan.
+    atracciones: atracciones(tree).filter((p) => p.indexed).map((p) => ({ path: p.href, updatedAt: p.tours.map((t) => t.updatedAt).sort().at(-1) ?? null, ...L(() => atraccionLangs(p)) })),
     tours: tree.flatMap((c) =>
       // REQ-832: las fichas de un proveedor sin permiso de indexar (FREETOUR) no van al sitemap en ningún idioma; la ciudad sí.
       // REQ-663: las que quedan llevan sus idiomas indexables.
@@ -469,5 +472,23 @@ export function regionPage(tree: CountryNode[], region: Region, siteUrl: string,
     crumbs,
     featured: featuredCostoPrimeroDe(shown.flatMap((x) => x.cities.flatMap(allTours)), lang), // REQ-11218
     jsonLd: present([crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, h1, byTours, lang)]),
+  };
+}
+
+/** REQ-11579: página de una atracción (3 o más tours). `p` sale del árbol en español; nombres de país y ciudad, en el idioma de la página. */
+// REQ-11579
+export function atraccionPage(p: AtraccionPagina, lugar: { country: string; city: string }, siteUrl: string, lang: SupportedLanguage = "es") {
+  const copy = atraccionCopy(p, lang, lugar.city);
+  const nombre = atraccionNombre(p.atraccion, lang);
+  const tours = p.tours.map((t) => ({ ...t, title: lang !== "es" && t.titleEn?.trim() ? t.titleEn.trim() : t.title }));
+  const crumbs = [homeCrumb(lang), destinosCrumb(lang), { name: lugar.country, href: p.country.href }, { name: lugar.city, href: p.city.href }, { name: nombre, href: p.href }];
+  return {
+    meta: localeMeta({ title: copy.titulo, description: clip(copy.intro), index: p.indexed }, siteUrl, p.href, lang, atraccionLangs(p)) satisfies PageMeta,
+    h1: copy.h1,
+    intro: copy.intro,
+    crumbs,
+    conCosto: tours.filter((t) => !t.isFreeTour),
+    libres: tours.filter((t) => t.isFreeTour),
+    jsonLd: present([crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, copy.h1, tours, lang)]),
   };
 }

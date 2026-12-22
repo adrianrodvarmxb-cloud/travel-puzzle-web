@@ -27,7 +27,14 @@ import { loadNearbyCandidates, loadOriginPoint, type NearbyDb } from '@/companio
 import { cookies, headers } from 'next/headers';
 import { loadTripByDay } from '@/cart/por-dia'; // REQ-11163
 import { CART_COOKIE } from '@/cart/lib/priced-piece';
+import type { CarritoResponse } from '@/cart/carrito';
+import { itineraryByDay, totalsByCurrency, type ServerCartLine } from '@/cart/lib/server-store';
 import { TripByDay } from '@/components/cart/TripByDay';
+import { pagoDelViaje } from '@/cart/viaje-deps'; // REQ-11701
+import { idDeLinea } from '@/cart/autorizar';
+import { AutorizarViaje } from '@/components/cart/AutorizarViaje';
+import { ViajeAutorizado } from '@/components/cart/ViajeAutorizado';
+import { auth } from '@/lib/auth';
 import { addonsPickOn } from '@/trips/lib/addon-pick';
 import { isKindVisible } from '@/trips/lib/visibility';
 import { formatMoney } from '@/trips/lib/money';
@@ -52,6 +59,14 @@ export async function generateMetadata(): Promise<Metadata> {
     // REQ-11428: el título en el idioma de la visita (cookie del último idioma de URL, D7).
     return { title: cartCopy(await getRouteLanguage()).eyebrow, robots: { index: false, follow: false } };
 }
+
+/** REQ-11701: lo ya autorizado sale en su propia sección; aquí no se repite ni se puede «Quitar» sin quitar su cobro. */
+const sinAutorizadas = (r: CarritoResponse, ids: string[]): CarritoResponse => {
+    const b = r.body as { lines?: ServerCartLine[] } | null;
+    if (ids.length === 0 || !b?.lines) return r;
+    const lines = b.lines.filter((l) => !ids.includes(idDeLinea(l)));
+    return { ...r, body: { ok: true, lines, days: itineraryByDay(lines), ...totalsByCurrency(lines) } };
+};
 
 type SP = Record<string, string | string[] | undefined>;
 
@@ -150,9 +165,20 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     // REQ-11163 (PR 4): «Tu viaje por día» desde el carrito en servidor (cookie del dueño), tras CART_ADD_ENABLED.
     // Si la base falla, la sección no sale y la página sigue (regla 7).
     const host = (await headers()).get('host');
+    // REQ-11701 (dictamen 21-12-2026): «Autorizar y pagar mi viaje» (CART_CHECKOUT_ON) y el viaje ya autorizado, por su enlace
+    // firmado aunque la bandera esté apagada. Si algo falla, no sale y la página sigue (regla 7).
+    const pago = await pagoDelViaje(env, { host, cookie: (await cookies()).get(CART_COOKIE)?.value ?? null, idioma: lang, folio: sp.autorizado, t: sp.t })
+        .catch((e) => { console.error('[arma-tu-viaje] pago:', (e as Error).message); return { resumen: null, viajes: [], autorizadas: [] }; });
+    const correo = pago.resumen ? (await auth().catch(() => null))?.user?.email ?? null : null;
+    const seccionPago = (
+        <SectionBoundary name="pago-del-viaje">
+            {pago.viajes.map((v) => <ViajeAutorizado key={v.folio} viaje={v} t={v.t} lang={lang} />)}
+            {pago.resumen && <AutorizarViaje resumen={pago.resumen} lang={lang} email={correo} />}
+        </SectionBoundary>
+    );
     const porDia = await loadTripByDay(cartAddOn(env, host), async () => {
         const [{ getCarrito }, { carritoDeps }] = await Promise.all([import('@/cart/carrito'), import('@/cart/carrito-deps')]);
-        return getCarrito(await carritoDeps(host), (await cookies()).get(CART_COOKIE)?.value ?? null);
+        return sinAutorizadas(await getCarrito(await carritoDeps(host), (await cookies()).get(CART_COOKIE)?.value ?? null), pago.autorizadas);
     }, (m) => console.error('[arma-tu-viaje] carrito:', m), lang, await loadFx().catch(() => null) /* REQ-11458 */);
     // REQ-11431 (decisión 44): botón «Revisar mi viaje con Mila» con el código de lectura oculto. Si algo falla, no sale.
     const milaHref = porDia.empty || !carritoMilaOn(env, isPreviewHost(host)) ? null : await (async () => {
@@ -179,6 +205,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                             <SectionBoundary name="viaje-por-dia">{/* REQ-11163 */}
                                 <TripByDay view={porDia} lang={lang} milaHref={milaHref} />
                             </SectionBoundary>
+                            {seccionPago}
                             {viaje && viaje.addons.length > 0 && (
                                 // REQ-11227: adicionales del viaje solicitado; se piden con Mila por WhatsApp (sin cobro aquí).
                                 <SectionBoundary name="adicionales-arma-tu-viaje">
@@ -207,7 +234,9 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                         </>
                     ) : (
                         <>
-                            {porDia.empty ? (
+                            {porDia.empty && pago.viajes.length > 0 ? (
+                                <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{t.tripTitle}</h1> // REQ-11701: todo ya está autorizado
+                            ) : porDia.empty ? (
                                 <>
                                     <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{t.emptyTitle}</h1>
                                     <p className="mt-3 max-w-2xl text-slate-300">
@@ -221,6 +250,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                     <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} /></SectionBoundary>
                                 </>
                             )}
+                            {seccionPago}
                             <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">
                                 {porDia.empty ? t.seeExperiences : t.addMore} {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
                             </Link>

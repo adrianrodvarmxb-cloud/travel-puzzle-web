@@ -13,7 +13,7 @@ import { TourGrid } from '@/components/destinations/DestinationTourCard';
 import { findCity } from '@/destinations/lib/catalog';
 import { cityPage, cityTransportCards } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
-import { destinosLanguage, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
+import { destinosLanguage, getDestinations, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import { hubCopy } from '@/destinations/lib/hub-copy';
 import { DEFAULT_REGISTRY, hubModel } from '@/companions/lib/registry';
 import { contactFromEnv } from '@/booking/tour-summary';
@@ -31,6 +31,7 @@ import { guideIn } from '@/destinations/lib/guia';
 import { CityGuideView } from '@/components/destinations/CityGuideView';
 import { cityGuideArticleLd } from '@/seo/lib/guia-ld';
 import { localizedUrl } from '@/i18n/lib/alternates';
+import { atraccionCopy, atraccionNombre, atracciones } from '@/destinations/lib/atracciones'; // REQ-11579
 import { unaTarjetaPorMarca } from '@/trips/lib/equivalentes'; // REQ-11715
 
 export const dynamic = 'force-dynamic';
@@ -78,6 +79,7 @@ export default async function CityPage({ params }: Props) {
     const guiaRepo = guideFor(pais, ciudad); // REQ-1230
     // REQ-3336: la guía en el idioma de la página; en otro idioma nunca se muestra el texto en español.
     const guia = guiaRepo ? guideIn(guiaRepo, lang) : null;
+    const lugares = atracciones(await getDestinations(), { pais, ciudad }); // REQ-11579: mismo árbol en caché, en español
     const blog = fromBlog({ pais, ciudad }, lang); // REQ-11268
     // REQ-11271: con guía publicada, un Article (author/publisher → #organization, about → el TouristDestination); sin guía, nada.
     const cityUrl = localizedUrl(siteUrl(), city.href, lang);
@@ -85,6 +87,15 @@ export default async function CityPage({ params }: Props) {
     return (
         <DestinationsLayout eyebrow={country.name} h1={p.h1} crumbs={p.crumbs} featured={p.featured} jsonLd={guiaLd ? [...p.jsonLd, guiaLd] : p.jsonLd}
             intro={labels ? cityIntro(city.name, city.freeTours.length, tours) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length)}>
+            {/* REQ-11579: atracciones de la ciudad con 3 o más tours */}
+            {lugares.length > 0 && (
+                <nav aria-label={atraccionCopy(lugares[0], lang, city.name).seccion} className="mt-6 flex flex-wrap items-center gap-2">
+                    <span className="mr-1 text-sm font-semibold text-white">{atraccionCopy(lugares[0], lang, city.name).seccion}:</span>
+                    {lugares.map((a) => (
+                        <Link key={a.href} href={a.href} className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm font-medium text-white hover:border-white/50">{atraccionNombre(a.atraccion, lang)}</Link>
+                    ))}
+                </nav>
+            )}
             {/* REQ-11218: lo que tiene costo va antes que Pieza libre (revisión de diseño, 17-12-2026). */}
             {tours.length > 0 && (
                 <Section id="tours" title={k.toursSection} subtitle={k.toursSubtitle}>

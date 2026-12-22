@@ -17,7 +17,7 @@ const FORM = { numero: "EX-4471", nombre: "Raj Patel", fecha: "2027-03-10", hora
 const siempre = () => true;
 
 /** El viaje autorizado, con las piezas pedidas al prestador por el flujo de siempre (solicitarReserva real). */
-async function montar(p: Parameters<typeof carritoDePrueba>[0] & { cobroAuto?: boolean; enabled?: boolean; banco?: "ok" | "rechaza"; correoFalla?: boolean } = {}) {
+async function montar(p: Parameters<typeof carritoDePrueba>[0] & { cobroAuto?: boolean; enabled?: boolean; banco?: "ok" | "rechaza" | "mudo"; correoFalla?: boolean } = {}) {
   const t = carritoDePrueba(p);
   if (p.cobroAuto) activarCobroAuto(t.sql);
   const reservas = createReservasRepo(t.db, { candado: siempre });
@@ -37,9 +37,9 @@ async function montar(p: Parameters<typeof carritoDePrueba>[0] & { cobroAuto?: b
   });
   const io: CobroIO = {
     enviar: async (m) => { if (p.correoFalla) throw new Error("resend 500"); alCliente.push(m); },
-    cobrar: async (c) => { stripe.push(`cargo:${c.customer}:${c.paymentMethod}:${c.montoMxn}:${c.folio}:${c.itemId}`); return p.banco === "rechaza" ? { ok: false } : { ok: true, paymentIntent: "pi_3QcargoOK" }; },
+    cobrar: async (c) => { stripe.push(`cargo:${c.customer}:${c.paymentMethod}:${c.montoMxn}:${c.folio}:${c.itemId}`); if (p.banco === "mudo") throw new Error("timeout"); return p.banco === "rechaza" ? { ok: false } : { ok: true, paymentIntent: "pi_3QcargoOK" }; },
     sesionPago: async (params) => { stripe.push(`sesion:${params.mode}:${params["line_items[0][price_data][unit_amount]"]}:${params.expires_at}`); return "https://checkout.stripe.com/c/pay/cs_test_pieza"; },
-    siteUrl: "https://travelpuzzle.com.mx", now: new Date("2026-12-23T09:30:00.000Z"),
+    siteUrl: "https://travelpuzzle.com.mx", secreto: "s3creto", now: new Date("2026-12-23T09:30:00.000Z"),
   };
   const pieza = { enabled: p.enabled ?? true, repo: cargos, cobro: cobroDeLaPieza(cargos, io), now: io.now };
   const responder = (): DepsResponder => ({
@@ -105,10 +105,11 @@ describe("pieza del carrito: al confirmar el prestador se cobra con cobrarPieza 
     const p = await responderEnlace(tok(t.alProveedor[0].text, 0), FORM, t.responder());
     expect(p.status).toBe(200);
     expect(t.solicitudes()[0]).toMatchObject({ estado: "confirmada", confirmacionProveedor: "EX-4471" });
-    expect(t.alCliente).toHaveLength(1);
+    expect(t.alCliente.map((m) => m.subject)).toEqual(["Exotic Escapes confirmó Rajastán 8 días: vamos a cobrar $48,500.00 MXN", "Pagado: Rajastán 8 días, $48,500.00 MXN"]);
+    expect(t.alCliente[0].text).toMatch(new RegExp(`arma-tu-viaje\\?autorizado=${FOLIO}&t=[0-9a-f]{64}`)); // condición 7
     expect(t.alCliente[0]).toMatchObject({ to: "ana@example.com", subject: "Exotic Escapes confirmó Rajastán 8 días: vamos a cobrar $48,500.00 MXN" });
     expect(t.alCliente[0].text).toContain("•••• 4242");
-    expect(t.alCliente[0].text).toContain("como lo autorizaste el 21-12-2026");
+    expect(t.alCliente[0].text).toContain("como lo autorizaste el 21 dic 2026");
     expect(t.stripe).toEqual([`cargo:cus_QwErTy123:pm_1QabcDEF:48500:${FOLIO}:${PIEZA}`]);
     expect(t.cargo()).toMatchObject({ estado: "cobrado", intentos: 1, paymentIntent: "pi_3QcargoOK" });
     expect(t.avisos.at(-1)).toContain("se cobraron MXN $48,500");
@@ -130,6 +131,15 @@ describe("pieza del carrito: al confirmar el prestador se cobra con cobrarPieza 
     // un reintento del proceso no vuelve a cobrar
     expect(await resolverPieza({ ref: REF, proveedorId: "exotic-escapes" }, { estado: "confirmada", origen: "enlace" }, true, t.pieza)).toMatchObject({ tipo: "pieza" });
     expect(t.stripe).toHaveLength(2);
+  });
+
+  it("REQ-11701: Stripe no contesta → la pieza queda «cobrando», sin enlace al cliente, y el PO sabe que no debe cobrarla a mano", async () => {
+    const t = await montar({ cobroAuto: true, banco: "mudo" });
+    await responderEnlace(tok(t.alProveedor[0].text, 0), FORM, t.responder());
+    expect(t.cargo()).toMatchObject({ estado: "cobrando", intentos: 1 });
+    expect(t.stripe).toHaveLength(1);
+    expect(t.alCliente).toHaveLength(1);
+    expect(t.avisos.at(-1)).toContain("NO lo cobres a mano");
   });
 
   it("REQ-11701: si el correo de aviso no sale, no se cobra", async () => {

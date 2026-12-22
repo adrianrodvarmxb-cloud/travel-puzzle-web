@@ -25,4 +25,9 @@ describe("sesión de autorización del viaje (dictamen 21-12-2026)", () => {
     expect(() => paramsSesionAutorizacion({ ...o, customer: "x" })).toThrow();
     expect(() => paramsSesionAutorizacion({ ...o, totalMxn: 0 })).toThrow();
   });
+  it("REQ-11701: el texto de Stripe y su página van en el idioma del cliente", () => {
+    const p = paramsSesionAutorizacion({ ...o, idioma: "pt" });
+    expect(p.locale).toBe("pt-BR");
+    expect(p["custom_text[submit][message]"]).toBe("Você autoriza a Travel Puzzle a cobrar cada serviço da sua viagem TP-20261221-AB12, até $2,500.50 MXN no total, quando o prestador confirmar. Não usaremos o cartão para mais nada.");
+  });
 });
