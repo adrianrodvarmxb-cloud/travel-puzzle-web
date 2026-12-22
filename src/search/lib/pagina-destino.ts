@@ -35,7 +35,7 @@ export function paginaExacta(trees: CountryNode[][], q: string): string | null {
 // REQ-11759
 export function atraccionesDestacadas(tree: CountryNode[], max = 24, porCiudad = 2): AtraccionPagina[] {
   const n = new Map<string, number>();
-  return atracciones(tree).filter((a) => { const k = n.get(a.city.href) ?? 0; n.set(a.city.href, k + 1); return k < porCiudad; }).slice(0, max);
+  return atracciones(tree).filter((a) => { if (a.atraccion.actividad) return false; /* REQ-11799: el bloque es de lugares */ const k = n.get(a.city.href) ?? 0; n.set(a.city.href, k + 1); return k < porCiudad; }).slice(0, max);
 }
 
 /** «Torre Eiffel, París»; «Castillo de Praga» ya dice su ciudad y va solo. */

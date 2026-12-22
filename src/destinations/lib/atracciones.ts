@@ -6,11 +6,14 @@
 import type { SupportedLanguage } from "@/types";
 import { conCostoPrimero } from "@/tours/lib/orden-origen";
 import { indexableProvider } from "@/seo/lib/enrichment";
+import { ACTIVIDADES } from "./actividades-lista";
 import { ATRACCIONES, type Atraccion } from "./atracciones-lista";
 import { allTours, type CityNode, type CountryNode, type TourCardModel } from "./catalog";
 import { cityLangs } from "./locale";
 
 export const ATRACCION_MIN_TOURS = 3;
+
+const PAGINAS: readonly Atraccion[] = [...ATRACCIONES, ...ACTIVIDADES]; // REQ-11799
 
 export interface AtraccionPagina { atraccion: Atraccion; country: CountryNode; city: CityNode; href: string; tours: TourCardModel[]; indexed: boolean }
 
@@ -36,18 +39,18 @@ function armar(tree: CountryNode[], a: Atraccion): AtraccionPagina | null {
 
 // REQ-11579: `tree` siempre en español (los títulos se comparan ahí); null = la página no existe.
 export function atraccionEn(tree: CountryNode[], pais: string, ciudad: string, slug: string): AtraccionPagina | null {
-  const a = ATRACCIONES.find((x) => x.pais === pais && x.ciudad === ciudad && x.slug === slug);
+  const a = PAGINAS.find((x) => x.pais === pais && x.ciudad === ciudad && x.slug === slug);
   return a ? armar(tree, a) : null;
 }
 
 // REQ-11579: las que existen hoy, primero la de más tours (sitemap); con `ciudad`, las de esa ciudad y las que se visitan desde ella (enlaces).
 export function atracciones(tree: CountryNode[], en?: { pais: string; ciudad: string }): AtraccionPagina[] {
-  return ATRACCIONES.filter((a) => !en || (a.pais === en.pais && (a.ciudad === en.ciudad || a.cerca?.includes(en.ciudad)))).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
+  return PAGINAS.filter((a) => !en || (a.pais === en.pais && (a.ciudad === en.ciudad || a.cerca?.includes(en.ciudad)))).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
 }
 
 // REQ-11759: solo arma las que pasan por nombre (es, en); el buscador no recorre la lista entera.
 export function atraccionesPorNombre(tree: CountryNode[], pasa: (nombres: string[]) => boolean): AtraccionPagina[] {
-  return ATRACCIONES.filter((a) => pasa([a.es, a.en])).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
+  return PAGINAS.filter((a) => pasa([a.es, a.en])).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
 }
 // REQ-11731: las que visita un tour o viaje. Un viaje y un tour pueden repetir id: se compara también el tipo.
 export const atraccionesDelTour = (tree: CountryNode[], en: { pais: string; ciudad: string }, tour: { id: TourCardModel["id"]; kind: TourCardModel["kind"] }): AtraccionPagina[] =>
@@ -71,17 +74,27 @@ const COPY: Record<SupportedLanguage, Copy> = {
   de: { seccion: "Sehenswürdigkeiten", h1: "{n}: Touren und Ausflüge", titulo: "{n}: Touren in {c}", intro: "{n}: {t} Touren und Ausflüge im Vergleich. Beratung über WhatsApp." },
   it: { seccion: "Attrazioni", h1: "{n}: tour ed escursioni", titulo: "{n}: tour a {c}", intro: "{n}: confronta {t} tour ed escursioni. Un consulente ti aiuta su WhatsApp." },
 };
+// REQ-11799: «Safaris en Arusha»; la ciudad va en el nombre porque la actividad sola no es un lugar.
+const COPY_ACTIVIDAD: Record<SupportedLanguage, Copy> = {
+  es: { seccion: "Actividades", h1: "{n} en {c}", titulo: "{n} en {c}: {t} opciones", intro: "¿Buscas {m} en {c}? Compara {t} tours por precio, duración y lo que incluyen, y elige el que va con tu viaje. Si dudas, un asesor te ayuda en español por WhatsApp." },
+  en: { seccion: "Activities", h1: "{n} in {c}", titulo: "{n} in {c}: {t} options", intro: "{n} in {c}: compare {t} tours by price, length and what they include. An advisor helps you on WhatsApp." },
+  pt: { seccion: "Atividades", h1: "{n}: {c}", titulo: "{n}: {c}", intro: "{n}, {c}: compare {t} passeios. Um assessor ajuda você pelo WhatsApp." },
+  fr: { seccion: "Activités", h1: "{n} : {c}", titulo: "{n} : {c}", intro: "{n}, {c} : comparez {t} visites. Un conseiller vous aide sur WhatsApp." },
+  de: { seccion: "Aktivitäten", h1: "{n}: {c}", titulo: "{n}: {c}", intro: "{n}, {c}: {t} Touren im Vergleich. Beratung über WhatsApp." },
+  it: { seccion: "Attività", h1: "{n}: {c}", titulo: "{n}: {c}", intro: "{n}, {c}: confronta {t} tour. Un consulente ti aiuta su WhatsApp." },
+};
 // REQ-11579: textos con datos reales (conteo y ciudad), sin afirmar nada de la atracción.
 export function atraccionCopy(p: AtraccionPagina, lang: SupportedLanguage, ciudad: string): Copy {
   const nombre = atraccionNombre(p.atraccion, lang);
-  const pon = (s: string) => s.replace("{n}", nombre).replace("{c}", ciudad).replace("{t}", String(p.tours.length));
-  const c = COPY[lang] ?? COPY.en;
+  const pon = (s: string) => s.replace("{n}", nombre).replace("{m}", nombre.toLowerCase()).replace("{c}", ciudad).replace("{t}", String(p.tours.length));
+  const textos = p.atraccion.actividad ? COPY_ACTIVIDAD : COPY;
+  const c = textos[lang] ?? textos.en;
   const titulo = `${pon(c.titulo)} | Travel Puzzle`;
-  return { seccion: c.seccion, h1: pon(c.h1), titulo: titulo.length <= 60 ? titulo : `${nombre}: tours | Travel Puzzle`, intro: pon(c.intro) };
+  return { seccion: c.seccion, h1: pon(c.h1), titulo: titulo.length <= 60 ? titulo : p.atraccion.actividad ? pon(c.titulo) : `${nombre}: tours | Travel Puzzle`, intro: pon(c.intro) };
 }
 
 /** REQ-11579: la URL es de una atracción de la lista (con o sin prefijo de idioma), no la ficha de un tour. La usa el humo. */
 export const esAtraccionPath = (path: string) => {
   const limpio = path.replace(/[?#].*$/, "").replace(/^\/[a-z]{2}(?=\/destinos\/)/, "");
-  return ATRACCIONES.some((a) => limpio === `/destinos/${a.pais}/${a.ciudad}/${a.slug}`);
+  return PAGINAS.some((a) => limpio === `/destinos/${a.pais}/${a.ciudad}/${a.slug}`);
 };

@@ -3110,6 +3110,8 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11751 | Todo artículo enlaza a un hermano de su pilar | NUEVO | src/blog/content/diario.json | src/blog/lib/calendario.test.ts | CUMPLIDO (en producción, 22-12-2026) |
 | REQ-11752 | 15 temas o más por pilar | NUEVO | src/blog/content/calendario.ts, docs/blog/calendario.md, docs/seo/mapa-clusteres.md | src/blog/lib/calendario.test.ts | CUMPLIDO (en producción, 22-12-2026) |
 | REQ-11761 | Página pilar como guía propia, con índice y guías de ciudad | NUEVO | src/blog/content/pilares.ts, src/blog/lib/pillar-guide.ts, src/components/blog/PillarGuide.tsx, src/app/blog/[pilar]/page.tsx | src/blog/lib/pillar-guide.test.ts | CUMPLIDO (en producción, 22-12-2026) |
+| REQ-11799 | Página por tipo de actividad y ciudad (33) | NUEVO (PO 22-12) | src/destinations/lib/actividades-lista.ts, src/destinations/lib/atracciones.ts, src/destinations/lib/page-model.ts, src/components/destinations/AtraccionesNav.tsx, src/search/lib/pagina-destino.ts | src/destinations/lib/actividades.test.ts | EN CURSO (falta OK visual y publicar) |
+| REQ-11800 | Más tipos de actividad | NUEVO (PO 22-12) | — | — | PENDIENTE (decisión de Adri) |
 | REQ-11762 | Primeros artículos de Caribe, Chile, Brasil y Ecuador | NUEVO | src/blog/content/calendario.ts, docs/blog/calendario.md | src/blog/lib/calendario.test.ts | CUMPLIDO (en producción, 22-12-2026) |
 | REQ-11580 | Mantener «entradas» en español (G-MX4) | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — | CUMPLIDO (definición) |
 | REQ-11581 | Título y descripción del inicio como Mega Travel, superándolo | NUEVO | src/seo/lib/meta.ts, src/i18n/lib/copy.ts, src/app/layout.tsx | src/seo/lib/meta.test.ts | CUMPLIDO |

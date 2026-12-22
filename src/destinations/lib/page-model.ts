@@ -494,6 +494,6 @@ export function atraccionPage(p: AtraccionPagina, lugar: { country: string; city
     crumbs,
     conCosto: tours.filter((t) => !t.isFreeTour),
     libres: tours.filter((t) => t.isFreeTour),
-    jsonLd: present([touristAttractionJsonLd({ name: nombre, url: urlIn(siteUrl, p.href, lang), description: copy.intro, city: lugar.city, countryCode: p.country.iso2 }) /* REQ-11755 */, crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, copy.h1, tours, lang)]),
+    jsonLd: present([p.atraccion.actividad ? null : touristAttractionJsonLd({ name: nombre, url: urlIn(siteUrl, p.href, lang), description: copy.intro, city: lugar.city, countryCode: p.country.iso2 }) /* REQ-11755 */, crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, copy.h1, tours, lang)]),
   };
 }
