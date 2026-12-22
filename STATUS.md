@@ -125,7 +125,8 @@ Pedido de Adri (20-12-2026 00:10 UTC, hilo «Quitar Tootbus de la ficha de Big B
 ### R3-5 — Copia exacta del catálogo (archivo privado)
 - `RAW_ARCHIVE_ENABLED` ya está en "true": REQ-774 se verifica y se cierra.
 - **Sigue:** el backfill (REQ-775), con respaldo y nunca a la par de un deploy o de otra importación (REQ-307: que el workflow lo haga solo). Después, la vinculación con ProviderRecord (REQ-10534) y la subida de los 371 viajes y originales (REQ-10576).
-- **Candado:** escribir en R2 o D1 de producción pide el OK de Adri, con las cifras del ensayo (REQ-1342). REQ-1352 (subir los 33 PDF) es tarea de Adri.
+- **Candado:** escribir en R2 o D1 de producción pide el OK de Adri, con las cifras del ensayo (REQ-1342). REQ-1352 (subir los 33 PDF) quedó REEMPLAZADO por REQ-11791: basta el Archivo de proveedores (PO, 22-12-2026).
+- **REQ-11791** | Los 33 PDF originales viven en el Archivo de proveedores | sin código ni test | SIN VERIFICAR: 33 de 33 en el Archivo (22-12-2026).
 
 ### R3-6 — FREETOUR: indexación y sync
 - **Libro H-06, «Indexar todo FREETOUR», en rojo y sin ronda.** REQ-11062 (página editorial propia) y REQ-11063 (hubs por ciudad) están EN CURSO. FREETOUR autorizó indexar por escrito (REQ-11197).
@@ -685,6 +686,8 @@ Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación
 | REQ-11754 | Catálogo completo y claro para asistentes de IA | NUEVO (PO 22-12) | `src/seo/lib/llms-full.ts`, `src/seo/lib/robots.ts`, `src/destinations/lib/ids.ts` | `src/seo/lib/llms-full.test.ts`, `src/seo/lib/robots.test.ts` | EN CURSO (pruebas verdes; falta publicar) |
 | REQ-11755 | Datos estructurados completos | NUEVO (PO 22-12) | `src/trips/ficha-ld.ts`, `src/destinations/lib/page-model.ts`, `src/seo/lib/jsonld.ts`, `src/app/traslados/page.tsx` | `src/trips/ficha-ld.test.ts`, `src/seo/lib/jsonld.test.ts` | EN CURSO (pruebas verdes; falta publicar) |
 | REQ-11756 | Enlaces internos sin 301 ni 404 | NUEVO (PO 22-12) | `src/seo/lib/itemlist.ts`, `src/home/lib/destinations.ts`, `src/app/page.tsx`, `src/components/trips/TripFichaUnica.tsx`, `src/app/destinos/[pais]/[ciudad]/[slug]/page.tsx` | `src/seo/lib/itemlist.test.ts` | EN CURSO (pruebas verdes; falta publicar) |
+| REQ-11758 | Textos que leen Google y las IA con la guía de venta ética | NUEVO (PO 22-12) | `src/destinations/lib/hub-copy.ts`, `atracciones.ts`, `titulo-pais.ts`, `src/seo/lib/robots.ts` | `src/destinations/lib/textos-venta.test.ts` | EN CURSO (falta publicar) |
+| REQ-11759 | El buscador lleva a la página de ciudad, país y atracción | NUEVO (PO 22-12) | `src/search/suggest.ts`, `src/search/suggest-deps.ts`, `src/destinations/lib/atracciones.ts`, `src/app/destinos/page.tsx` | `src/search/suggest.test.ts`, `src/destinations/lib/atracciones.test.ts` | EN CURSO (falta publicar) |
 | REQ-11748 | Calendario legible y fecha completa en la compra de Tangol | NUEVO (PO 22-12) | `src/components/reserva/TangolSteps.tsx`, `src/components/reserva/TangolDetails.tsx` | `src/components/reserva/TangolSteps.test.ts`, `src/components/reserva/TangolDetails.test.ts` | CUMPLIDO (pruebas; por publicarse) |
 | REQ-11783 | El resumen de la compra de Tangol dice «Desde» | NUEVO | `src/booking/lib/tangol-money.ts` | `src/booking/lib/tangol-money.test.ts` | EN CURSO |
 | REQ-11776 | La búsqueda de Mila no arma el índice mientras el cliente espera (#1648) | NUEVO (alerta 22-12) | `src/agente/catalogo.ts`, `src/cache/edge.ts`, `src/cache/lib/tiered-l2.ts` | `src/agente/buscar.test.ts` | EN CURSO |
@@ -1415,7 +1418,7 @@ Cliente OCTO tras `BIGBUS_OCTO_ENABLED="false"` (nadie lo llama aún). Plan y ol
 | REQ-3327 | Cliente paga retail; net oculto; sin precio no se vende | NUEVO | `src/octo/lib/pricing.ts` | `src/octo/lib/pricing.test.ts` | CUMPLIDO |
 | REQ-3328 | Apartado vigente, liberar sin pago, voucher/tickets con referencia | NUEVO | `src/octo/lib/booking-flow.ts` | `src/octo/lib/booking-flow.test.ts` | CUMPLIDO |
 | REQ-3329 | Encender BIGBUS_OCTO_ENABLED | NUEVO | `wrangler.jsonc` | — | PENDIENTE (REQ-3330, REQ-3331) |
-| REQ-3330 | Cuenta Ventrata y secreto BIGBUS_OCTO_API_KEY | NUEVO | — | — | PENDIENTE (PO) |
+| REQ-3330 | Cuenta Ventrata y secreto BIGBUS_OCTO_API_KEY | NUEVO | `src/ops/lib/worker-secrets.ts`, `.github/workflows/deploy-cloudflare.yml` | `src/ops/bigbus-secreto-deploy.test.ts` | EN CURSO (falta ver el deploy) |
 | REQ-3331 | Certificación Ventrata y llave de Big Bus | NUEVO | — | — | PENDIENTE (PO + tercero) |
 | REQ-3332 | 29 ciudades en modo solicitud | NUEVO | `imports/bigbus-2026.json` (D1) | — | BLOQUEADO (REQ-1607) |
 | REQ-1529 | Autorización de Rositsa guardada y decisión de integrar por OCTO | NUEVO | `docs/bigbus/autorizaciones.md` | — | CUMPLIDO |
