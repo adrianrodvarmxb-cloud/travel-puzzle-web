@@ -44,10 +44,16 @@ describe("REQ-11473: visaPorPaises", () => {
     expect(f).toContain("verifícalos con la embajada o el consulado del destino antes de viajar");
   });
 
-  it("REQ-11473: en otros idiomas sale en inglés (como la guía de propinas)", () => {
-    expect(visaPorPaises(["JP"], "en").slice(0, -1)).toEqual(paises.JP.en);
-    expect(visaPorPaises(["JP"], "fr").slice(0, -1)).toEqual(paises.JP.en);
-    expect(visaPorPaises(["JP"], "en").at(-1)).toMatch(/^Source: .+ Checked on December 16, 2026\./);
+  it("REQ-11768: en pt, fr, it y de sale traducido (reemplaza el inglés de REQ-11473); otro idioma, en inglés", () => {
+    const inicio = { pt: /^Fonte: /, fr: /^Source : /, it: /^Fonte: /, de: /^Quelle: / } as const;
+    for (const l of ["pt", "fr", "it", "de"] as const) {
+      const v = visaPorPaises(["JP"], l);
+      expect(v.slice(0, -1)).toEqual((paises.JP as unknown as Record<string, string[]>)[l]);
+      expect(v.at(-1)).toMatch(inicio[l]);
+    }
+    expect(visaPorPaises(["JP"], "ja").slice(0, -1)).toEqual(paises.JP.en);
+    expect(fechaConsulta("2026-12-16", "de")).toBe("16. Dezember 2026");
+    for (const [c, p] of Object.entries(paises)) for (const l of ["pt", "fr", "it", "de"]) expect((p as unknown as Record<string, string[]>)[l]?.length, `${c} ${l}`).toBe(p.es.length);
   });
 
   it("REQ-11473: varios países: cada uno con su nombre al frente; los de texto idéntico salen juntos una vez", () => {
@@ -84,13 +90,13 @@ describe("REQ-11473: visaPorPaises", () => {
 
   it("REQ-11473: fecha fija sin Intl (render determinista)", () => {
     expect(fechaConsulta("2026-12-16", "es")).toBe("16 de diciembre de 2026");
-    expect(fechaConsulta("2026-12-16", "de")).toBe("December 16, 2026");
+    expect(fechaConsulta("2026-12-16", "de")).toBe("16. Dezember 2026");
   });
 });
 
 describe("REQ-11565: la visa aclara que es para pasaporte mexicano (fase 0 de REQ-11549)", () => {
   it("REQ-11565: la línea de fuente dice que los requisitos son para pasaporte mexicano, en español y en inglés", () => {
     expect(visaPorPaises(["FR"], "es").at(-1)).toMatch(/^Fuente: .*Estos requisitos son para pasaporte mexicano; si viajas con otro pasaporte, consulta la embajada o el consulado del destino\.$/);
-    expect(visaPorPaises(["FR"], "pt").at(-1)).toMatch(/^Source: .*These requirements are for Mexican passport holders; if you travel on another passport, check with the destination's embassy or consulate\.$/);
+    expect(visaPorPaises(["FR"], "en").at(-1)).toMatch(/^Source: .*These requirements are for Mexican passport holders; if you travel on another passport, check with the destination's embassy or consulate\.$/);
   });
 });
