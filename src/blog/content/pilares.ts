@@ -73,6 +73,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   },
   argentina: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:32 UTC
+    apertura: "Claudia ha recorrido más de 40 países; reunimos más de 530 experiencias en Argentina. El consejo es uno: elige la región antes que la fecha.",
     respuesta: "Elige primero la región y después las fechas, porque cada una tiene su temporada. Entras sin visa como turista. En diciembre de 2026, el [bus de ida y vuelta al glaciar Perito Moreno](/destinos/ar/el-calafate/bus-ida-y-vuelta-al-glaciar-perito-moreno) desde El Calafate está desde MXN $1,130 y la [caminata larga sobre el hielo](/destinos/ar/el-calafate/big-ice-glaciar-perito-moreno), desde MXN $11,690.",
     portada: "cuando-viajar-a-argentina/portada-glaciar",
     sections: [
