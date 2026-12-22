@@ -40,7 +40,9 @@ export type ResultadoDinero =
   | { tipo: "cobrado"; centavos: number; duplicado?: true }
   | { tipo: "liberado"; centavos: number; duplicado?: true }
   | { tipo: "manual"; accion: "cobrar" | "liberar" }
-  | { tipo: "error"; accion: "cobrar" | "liberar"; motivo: string };
+  | { tipo: "error"; accion: "cobrar" | "liberar"; motivo: string }
+  /** REQ-11701: pieza del carrito (sin retención): lo que pasó, en una línea para el aviso al PO. */
+  | { tipo: "pieza"; texto: string };
 
 // REQ-11317, REQ-11318: el resultado de settleHold en palabras para el aviso al PO.
 export function interpretarSettle(a: "capturar" | "liberar", r: Liquidacion): ResultadoDinero {
@@ -69,6 +71,7 @@ export function lineaDinero(d: ResultadoDinero, numero?: string): string {
     case "manual": return d.accion === "cobrar"
       ? `El proveedor confirmó, cobra desde el panel (${PANEL}). El cobro automático está apagado para este proveedor.`
       : `No se liberó nada: libera la retención desde el panel (${PANEL}) para que el cliente no espere.`;
+    case "pieza": return d.texto; // REQ-11701
     case "error": return `No se pudo ${d.accion}: ${d.motivo}. No se reintentó; hazlo desde el panel (${PANEL}).`;
   }
 }

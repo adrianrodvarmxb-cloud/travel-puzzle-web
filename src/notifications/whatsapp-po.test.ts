@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 import { textoWhatsAppPO, vaPorWhatsAppPO } from "./lib/whatsapp-po";
 import { whatsappAlPO, conWhatsAppPO } from "./whatsapp-po";
 
-const env = { MILA_AVISOS_URL: "https://mila/api/avisos", MILA_AVISOS_SECRET: "s", RESUMEN_DESTINOS: "5216184486729,5216181129459|5215536490320" };
+const env = { MILA_AVISOS_URL: "https://mila/api/avisos", MILA_AVISOS_SECRET: "s", RESUMEN_DESTINOS: "5215550000001,5215550000002|5215536490320" };
 
 describe("REQ-11342: aviso al PO por WhatsApp de cada venta, cobro, cancelación y reembolso", () => {
   it("REQ-11342: la venta pagada (caso real SOL-20261212-106D) va a los dos números del PO, no al de Claudia, con el asunto en negritas", async () => {
@@ -11,7 +11,7 @@ describe("REQ-11342: aviso al PO por WhatsApp de cada venta, cobro, cancelación
     const n = await whatsappAlPO("Pago recibido SOL-20261212-106D · Total $308.00", "Pago recibido SOL-20261212-106D · Total $308.00\n\nCementerio de la Recoleta", env, f, () => {});
     expect(n).toBe(2);
     const cuerpos = f.mock.calls.map((c) => JSON.parse((c as unknown as [string, { body: string }])[1].body));
-    expect(cuerpos.map((b) => b.numero)).toEqual(["5216184486729", "5216181129459"]);
+    expect(cuerpos.map((b) => b.numero)).toEqual(["5215550000001", "5215550000002"]);
     expect(cuerpos[0]).toMatchObject({ negocio: "travel-puzzle", texto: "*Pago recibido SOL-20261212-106D · Total $308.00*\nCementerio de la Recoleta" });
   });
   it("REQ-11342: cancelación y reembolso de Mila también salen; la tarjeta retenida no se duplica (ya tiene REQ-11252)", async () => {

@@ -9,7 +9,7 @@ import { teArmamos } from '@/cart/lib/te-armamos'; // REQ-11649
  * precio que puso el servidor (o «Por cotizar») y el total por moneda. Solo pinta la vista de `itineraryView`.
  */
 // REQ-11431: `milaHref` = enlace a Mila con el código de lectura oculto (solo con CART_ADD_ENABLED = "mila").
-export function TripByDay({ view, lang = 'es', milaHref = null }: { view: ItineraryView; /** REQ-11428 */ lang?: string; milaHref?: string | null }) {
+export function TripByDay({ view, lang = 'es', milaHref = null, sinTotal = false }: { view: ItineraryView; /** REQ-11428 */ lang?: string; milaHref?: string | null; /** REQ-11723: el total ya sale en «Autorizar y pagar» */ sinTotal?: boolean }) {
     if (view.empty) return null;
     const c = cartCopy(lang);
     const m = teArmamos(lang, { mila: true, confirma: false }); // REQ-11649: el botón de Mila en los 6 idiomas
@@ -35,10 +35,10 @@ export function TripByDay({ view, lang = 'es', milaHref = null }: { view: Itiner
                     </li>
                 ))}
             </ol>
-            <div data-viaje-total className="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-white">
+            {!sinTotal && <div data-viaje-total className="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-white">
                 {view.totals.length > 0 && <p className="font-semibold">{c.total}: <MontoVisitante text={view.totals.join(' + ')} /></p>}
                 {view.quotes > 0 && <p className="text-sm text-slate-300">{c.quotes(view.quotes)}</p>}
-            </div>
+            </div>}
             {view.visa && view.visa.length > 0 && (
                 // REQ-11650: requisitos de los países del viaje (pasaporte mexicano), con la fuente de la ficha.
                 <div data-viaje-visa className="mt-4 rounded-2xl border border-white/15 p-4">

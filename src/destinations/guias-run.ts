@@ -46,7 +46,7 @@ export async function cityPagesFromSite(siteUrl: string, fetchFn: Fetch, log: (l
 
 // REQ-1232 + REQ-1236: valida de 1 a 5 guías contra el sitio y entre sí (cada una ve a las anteriores como existentes).
 // REQ-10963: la ciudad puede estar solo en el catálogo (fuera del sitemap).
-export async function validateGuidesAgainstSite(inputs: CityGuideInput[], o: { siteUrl: string; fetch: Fetch; now: Date; today?: string; existing?: CityGuide[]; log?: (l: string) => void }): Promise<{ ok: true; guides: CityGuide[] } | { ok: false; problems: string[] }> {
+export async function validateGuidesAgainstSite(inputs: CityGuideInput[], o: { siteUrl: string; fetch: Fetch; now: Date; today?: string; existing?: CityGuide[]; log?: (l: string) => void; reservadas?: readonly string[] }): Promise<{ ok: true; guides: CityGuide[] } | { ok: false; problems: string[] }> {
   const site = o.siteUrl.replace(/\/+$/, "");
   if (!Array.isArray(inputs) || inputs.length < 1 || inputs.length > GUIDES_PER_DAY) return { ok: false, problems: [`el archivo trae de 1 a ${GUIDES_PER_DAY} guías (arreglo JSON)`] };
   const [knownPaths, catalogo] = await Promise.all([knownPathsFromSitemaps(site, o.fetch), cityPagesFromSite(site, o.fetch, o.log)]);
@@ -63,9 +63,10 @@ export async function validateGuidesAgainstSite(inputs: CityGuideInput[], o: { s
     const r = guideProblems(input, { today, existing, knownPaths, cityPages, otherTerms, cityText });
     if (r.ok) { ok.push(r.guide); existing.push(r.guide); } else problems.push(...r.problems.map((p) => `guía ${i + 1} (${path}): ${p}`));
   }
-  // REQ-11115: misma prioridad que el agente (REQ-10965). Cubiertas = ya publicadas + todas las de esta entrada.
+  // REQ-11115: misma prioridad que el agente (REQ-10965). Cubiertas = ya publicadas + todas las de esta entrada
+  // + las escritas en la reserva (REQ-11714): el agente las salta (REQ-11447), así que exigirlas aquí lo dejaba sin salida.
   if (catalogo) {
-    const covered = new Set([...existing.map((g) => `${g.pais}/${g.ciudad}`), ...inputs.map((x) => `${(x as { pais?: string }).pais}/${(x as { ciudad?: string }).ciudad}`)]);
+    const covered = new Set([...(o.reservadas ?? []), ...existing.map((g) => `${g.pais}/${g.ciudad}`), ...inputs.map((x) => `${(x as { pais?: string }).pais}/${(x as { ciudad?: string }).ciudad}`)]);
     for (const [i, input] of inputs.entries()) {
       const key = `${(input as { pais?: string }).pais}/${(input as { ciudad?: string }).ciudad}`;
       const p = priorityProblem(key, catalogo, covered);

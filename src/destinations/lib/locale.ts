@@ -5,7 +5,7 @@
  */
 import type { SupportedLanguage } from "@/types";
 import { LOCALES } from "@/i18n/lib/locales";
-import { cityMeetsRule } from "./indexing";
+import { cityMeetsRule, tourStandsAlone } from "./indexing";
 import type { CityNode, CountryNode, TourCardModel } from "./catalog";
 
 const has = (s: string | null | undefined) => !!s && !!s.trim();
@@ -48,7 +48,9 @@ export function countryLangs(country: CountryNode): SupportedLanguage[] {
 }
 
 // REQ-662: la ficha sigue la regla de su ciudad en español; en inglés, además, con el título del proveedor en inglés.
+// REQ-11687: en una ciudad noindex, la ficha con ≥10 reseñas (no un viaje propio) se indexa sola con la misma regla de idiomas.
 export function tourLangs(tour: TourCardModel, city: CityNode, country: CountryNode): SupportedLanguage[] {
-  if (!city.indexed || !country.indexable) return [];
+  if (!country.indexable) return [];
+  if (!city.indexed && (tour.kind === "own" || !tourStandsAlone(tour.reviews))) return [];
   return has(tour.titleEn) ? ["es", "en"] : ["es"];
 }

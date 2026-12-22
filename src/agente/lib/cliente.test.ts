@@ -5,7 +5,7 @@ import { verificarTitular, resumenReserva, mismoTelefono, clientesEncendido, dat
 import { normalizarEntrega } from "@/booking/lib/pases";
 
 const sol = (o: object) => ({ id: "r1", ref: "SOL-20261210-E180", tripTitle: "Triángulo de Oro", kind: "reserva", status: "quoted", date: "2027-04-01", endDate: null,
-  optionName: "Doble", adults: 2, children: 0, infants: 0, email: "ana@correo.com", phone: "+52 618 112 9459", notes: "nota interna", ...o });
+  optionName: "Doble", adults: 2, children: 0, infants: 0, email: "ana@correo.com", phone: "+52 555 000 0002", notes: "nota interna", ...o });
 const s1 = sol({});
 const s2 = sol({ id: "r2", ref: "SOL-20261210-ZZZZ", phone: "+52 55 0000 0000", email: "otro@correo.com" });
 const pagos = [
@@ -15,8 +15,8 @@ const pagos = [
 
 describe("REQ-11175: verificación del titular", () => {
   it("REQ-11175: el número de WhatsApp coincide con el de la reserva (con o sin 52/1): responde directo", () => {
-    expect(mismoTelefono("5216181129459", "+52 618 112 9459")).toBe(true);
-    expect(verificarTitular({ telefono: "526181129459" }, [s1, s2])).toEqual({ ok: true, via: "telefono", ids: ["r1"] });
+    expect(mismoTelefono("5215550000002", "+52 555 000 0002")).toBe(true);
+    expect(verificarTitular({ telefono: "525550000002" }, [s1, s2])).toEqual({ ok: true, via: "telefono", ids: ["r1"] });
   });
   it("REQ-11175: si el número no coincide, pide folio y correo; con ambos correctos responde solo esa reserva", () => {
     expect(verificarTitular({ telefono: "5219999999999" }, [s1, s2])).toEqual({ ok: false, pide: "folio_y_correo" });

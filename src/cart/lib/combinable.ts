@@ -29,7 +29,7 @@ export const REGLAS_CARRITO: readonly ReglaCarritoProveedor[] = [
 
 /** Lo que ve el viajero cuando intenta mezclar. Sin nombrar al proveedor ni la cláusula. */
 export const AVISO_NO_COMBINABLE =
-  "Esta experiencia se reserva por separado: su operador no permite combinarla con otros servicios en el mismo viaje. Termina y paga esta reserva, y luego arma lo demás aparte.";
+  "Esta experiencia se reserva por separado: su operador no permite combinarla con otros servicios en el mismo viaje. Resérvala directamente desde su página.";
 
 function regla(id: string, reglas: readonly ReglaCarritoProveedor[]): ReglaCarritoProveedor | null {
   const k = id.trim();
@@ -64,19 +64,19 @@ type Lang6 = "es" | "en" | "pt" | "fr" | "it" | "de";
 const AVISOS: Record<"separado" | "una", Record<Lang6, string>> = {
   separado: {
     es: AVISO_NO_COMBINABLE,
-    en: "This experience is booked separately: its operator does not allow combining it with other services in the same trip. Finish and pay this booking, then plan the rest separately.",
-    pt: "Esta experiência é reservada separadamente: o operador não permite combiná-la com outros serviços na mesma viagem. Conclua e pague esta reserva e depois monte o resto à parte.",
-    fr: "Cette expérience se réserve séparément : son opérateur ne permet pas de la combiner avec d'autres services dans le même voyage. Terminez et payez cette réservation, puis organisez le reste à part.",
-    it: "Questa esperienza si prenota a parte: il suo operatore non consente di combinarla con altri servizi nello stesso viaggio. Completa e paga questa prenotazione, poi organizza il resto separatamente.",
-    de: "Dieses Erlebnis wird separat gebucht: Der Veranstalter erlaubt keine Kombination mit anderen Leistungen in derselben Reise. Schließen Sie diese Buchung ab und planen Sie den Rest separat.",
+    en: "This experience is booked separately: its operator does not allow combining it with other services in the same trip. Book it directly from its page.",
+    pt: "Esta experiência é reservada separadamente: o operador não permite combiná-la com outros serviços na mesma viagem. Reserve-a diretamente na página dela.",
+    fr: "Cette expérience se réserve séparément : son opérateur ne permet pas de la combiner avec d'autres services dans le même voyage. Réservez-la directement depuis sa page.",
+    it: "Questa esperienza si prenota a parte: il suo operatore non consente di combinarla con altri servizi nello stesso viaggio. Prenotala direttamente dalla sua pagina.",
+    de: "Dieses Erlebnis wird separat gebucht: Der Veranstalter erlaubt keine Kombination mit anderen Leistungen in derselben Reise. Buchen Sie es direkt auf seiner Seite.",
   },
   una: {
-    es: "De este operador solo puedes llevar una sola experiencia por viaje. Termina y paga esta reserva, y luego reserva la siguiente aparte.",
-    en: "With this operator you can include only one experience per trip. Finish and pay this booking, then book the next one separately.",
-    pt: "Deste operador você pode incluir só uma experiência por viagem. Conclua e pague esta reserva e depois reserve a próxima à parte.",
-    fr: "Avec cet opérateur, vous ne pouvez inclure qu'une seule expérience par voyage. Terminez et payez cette réservation, puis réservez la suivante à part.",
-    it: "Con questo operatore puoi includere una sola esperienza per viaggio. Completa e paga questa prenotazione, poi prenota la successiva a parte.",
-    de: "Bei diesem Veranstalter ist nur ein Erlebnis pro Reise möglich. Schließen Sie diese Buchung ab und buchen Sie das nächste separat.",
+    es: "De este operador solo puedes llevar una sola experiencia por viaje. Reserva la otra directamente desde su página.",
+    en: "With this operator you can include only one experience per trip. Book the other one directly from its page.",
+    pt: "Deste operador você pode incluir só uma experiência por viagem. Reserve a outra diretamente na página dela.",
+    fr: "Avec cet opérateur, vous ne pouvez inclure qu'une seule expérience par voyage. Réservez l'autre directement depuis sa page.",
+    it: "Con questo operatore puoi includere una sola esperienza per viaggio. Prenota l'altra direttamente dalla sua pagina.",
+    de: "Bei diesem Veranstalter ist nur ein Erlebnis pro Reise möglich. Buchen Sie das andere direkt auf seiner Seite.",
   },
 };
 const lang6 = (l: string): Lang6 => (["es", "en", "pt", "fr", "it", "de"].includes(l) ? (l as Lang6) : "es");

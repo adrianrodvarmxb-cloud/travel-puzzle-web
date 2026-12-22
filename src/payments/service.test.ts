@@ -235,6 +235,34 @@ describe("handleStripeWebhook", () => {
     expect(await handleStripeWebhook(ev, "sig", whDeps({ afterExpired }))).toBe("expired");
     expect(afterExpired).toHaveBeenCalledWith("pay_1");
   });
+
+  const ev = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_v1", mode: "setup", setup_intent: "seti_1", metadata: { folio: "TPV-1", uso: "mismo_viaje" } } } });
+  it("REQ-11701: la autorización se registra una vez, sin tocar pagos ni solicitudes", async () => {
+    const autorizoViaje = vi.fn(async () => true);
+    const d = whDeps({ autorizoViaje });
+    expect(await handleStripeWebhook(ev, "sig", d)).toBe("authorized");
+    expect(autorizoViaje).toHaveBeenCalledWith({ type: "autorizado", folio: "TPV-1", sessionId: "cs_v1", setupIntent: "seti_1" });
+    expect(d.markPaid).not.toHaveBeenCalled();
+    expect(d.setRequestStatus).not.toHaveBeenCalled();
+  });
+  it("REQ-11701: aviso repetido = duplicate; sin el gancho = ignored", async () => {
+    expect(await handleStripeWebhook(ev, "sig", whDeps({ autorizoViaje: vi.fn(async () => false) }))).toBe("duplicate");
+    expect(await handleStripeWebhook(ev, "sig", whDeps())).toBe("ignored");
+  });
+
+  const evPieza = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_p1", mode: "payment", payment_status: "paid", payment_intent: "pi_link1", metadata: { uso: "pieza_carrito", folio: "TPV-20261221-9F3A1C2B", pieza: "raj8|2027-03-10" } } } });
+  it("REQ-11701: el pago del enlace cierra el cargo de esa pieza, sin tocar pagos ni solicitudes", async () => {
+    const piezaPagada = vi.fn(async () => true);
+    const d = whDeps({ piezaPagada });
+    expect(await handleStripeWebhook(evPieza, "sig", d)).toBe("paid");
+    expect(piezaPagada).toHaveBeenCalledWith({ type: "pieza_pagada", folio: "TPV-20261221-9F3A1C2B", itemId: "raj8|2027-03-10", paymentIntent: "pi_link1" });
+    expect(d.markPaid).not.toHaveBeenCalled();
+    expect(d.setRequestStatus).not.toHaveBeenCalled();
+  });
+  it("REQ-11701: aviso repetido = duplicate; sin el gancho = ignored", async () => {
+    expect(await handleStripeWebhook(evPieza, "sig", whDeps({ piezaPagada: vi.fn(async () => false) }))).toBe("duplicate");
+    expect(await handleStripeWebhook(evPieza, "sig", whDeps())).toBe("ignored");
+  });
 });
 
 describe("retención al solicitar (REQ-3482)", () => {
@@ -247,6 +275,14 @@ describe("retención al solicitar (REQ-3482)", () => {
     expect(d.rows[0]).toMatchObject({ kind: "total", amountCentavos: 150000, status: "pending" });
     expect(d.sendCustomer).not.toHaveBeenCalled();
     expect(d.setRequestStatus).not.toHaveBeenCalled();
+  });
+
+  it("REQ-11701: la pieza del carrito pasa guardarTarjeta a la sesión (casilla de Stripe; con cliente, su tarjeta)", async () => {
+    const d = linkDeps();
+    await createPaymentLink({ requestId: "req_1", amount: 1500, currency: "MXN", kind: "total", hold: true, guardarTarjeta: { customer: "cus_7" } }, d);
+    const params = (d.createSession as ReturnType<typeof vi.fn>).mock.calls[0][0] as Record<string, string>;
+    expect(params.customer).toBe("cus_7");
+    expect(params["saved_payment_method_options[payment_method_save]"]).toBe("enabled");
   });
 
   const heldEvent = JSON.stringify({
@@ -266,6 +302,17 @@ describe("retención al solicitar (REQ-3482)", () => {
       ...over,
     };
   }
+
+  it("REQ-11701: PR 3b: la retención liga el cliente de Stripe a la cuenta solo si el pago salió de una cuenta con sesión", async () => {
+    const conCuenta = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_h1", amount_total: 150000, payment_intent: "pi_h1", customer: "cus_7", metadata: { payment_id: "pay_h1", hold: "1", user_id: "u1" } } } });
+    const guardar = vi.fn(async () => undefined);
+    await handleStripeWebhook(conCuenta, "sig", whDeps({ guardarClienteStripe: guardar }));
+    expect(guardar).toHaveBeenCalledWith("u1", "cus_7");
+    const sinCuenta = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_h1", amount_total: 150000, payment_intent: "pi_h1", customer: "cus_7", metadata: { payment_id: "pay_h1", hold: "1" } } } });
+    const g2 = vi.fn(async () => undefined);
+    await handleStripeWebhook(sinCuenta, "sig", whDeps({ guardarClienteStripe: g2 }));
+    expect(g2).not.toHaveBeenCalled();
+  });
 
   it("REQ-10794: el correo de la retención nombra al operador de la reserva", async () => {
     const d = whDeps({ findRequest: vi.fn(async () => ({ ...request, operador: "Exotic Escapes" })) });

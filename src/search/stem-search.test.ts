@@ -5,7 +5,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { rebuildTourSearch, rebuildTourSearchStem, searchTourIds, searchTourIdsStem, type D1Batch } from "./fts-search";
+import { rebuildTourSearch, searchTourIds, searchTourIdsStem, type D1Batch } from "./fts-search";
 import { ftsStemQueries, isSearchStem, stemText, BM25_WEIGHTS } from "./lib/fts-stem";
 import { stemEs, STEM_VERSION } from "./lib/stem";
 import { BRAND, buildSynonyms, expandSynonyms, type TaxonomyTerm } from "./lib/synonyms";
@@ -105,18 +105,18 @@ describe("REQ-363/364 consultas con raíz y sinónimos (FTS5 real, migración 00
   });
   it("«museo» encuentra «museos» y «nocturna» encuentra «nocturno» por la raíz", async () => {
     const { db } = setup(PROPOSED);
-    await rebuildTourSearchStem(db);
+    await rebuildTourSearch(db, { stem: true });
     expect(await searchTourIdsStem(db, "es", "museo", SYN)).toEqual(expect.arrayContaining(["M1", "M2"]));
     expect(await searchTourIdsStem(db, "es", "nocturna", SYN)).toEqual(["N1"]);
   });
   it("la coincidencia exacta va antes que la de raíz («museo» → M2 «Museo del Prado» primero)", async () => {
     const { db } = setup(PROPOSED);
-    await rebuildTourSearchStem(db);
+    await rebuildTourSearch(db, { stem: true });
     expect((await searchTourIdsStem(db, "es", "museo", SYN))![0]).toBe("M2");
   });
   it("sinónimos: «free tour» encuentra «Tour gratis…»; «tour a pie» encuentra «Recorrido a pie» sin buscar «gratis»", async () => {
     const { db } = setup(PROPOSED);
-    await rebuildTourSearchStem(db);
+    await rebuildTourSearch(db, { stem: true });
     expect(await searchTourIdsStem(db, "es", "free tour", SYN)).toContain("G1");
     expect(await searchTourIdsStem(db, "es", "tour a pie", SYN)).toContain("W1");
     // un tour a pie no implica gratis: la consulta nunca pide «gratis» ni «free tour» (G1 solo sale si su título dice «walking tour»)
@@ -125,9 +125,9 @@ describe("REQ-363/364 consultas con raíz y sinónimos (FTS5 real, migración 00
   });
   it("la reconstrucción llena las raíces de las filas en español, en lotes", async () => {
     const { d, db, batches } = setup(PROPOSED);
-    const r = await rebuildTourSearchStem(db);
-    expect(r.rows).toBe(TOURS.length);
-    expect(batches()).toBe(1);
+    const r = await rebuildTourSearch(db, { stem: true });
+    expect(r.stems).toBe(TOURS.length);
+    expect(batches()).toBe(1); // un tramo, en una transacción (REQ-11722)
     expect(d.prepare(`SELECT stem FROM TourSearch WHERE tourId = 'C1' AND language = 'es'`).all()).toEqual([{ stem: "catedral castill" }]);
     expect(d.prepare(`SELECT stem FROM TourSearch WHERE tourId = 'C1' AND language = 'en'`).all()).toEqual([{ stem: "" }]);
   });

@@ -118,8 +118,9 @@ jobs:
           npx wrangler d1 execute travel-puzzle --remote --json \
             --command 'SELECT "status", "nextPage", "totalPages", "runStartedAt" FROM "SyncMetadata" WHERE "provider" = '"'"'tangol'"'"'' > tmp/tangol-export/sync.json
           # REQ-3519: lo que ya está en la copia exacta de Tangol (para no reescribir lo que no cambió).
+          # REQ-11454: solo la última huella de cada producto (misma consulta que src/tangol/diario.ts).
           npx wrangler d1 execute travel-puzzle --remote --json \
-            --command 'SELECT "externalId", "rawHash", "lastSeenAt" FROM "ProviderRecord" WHERE "provider" = '"'"'tangol'"'"'' > tmp/tangol-export/provider-record.json
+            --command 'SELECT * FROM (WITH RECURSIVE ids(x) AS (SELECT (SELECT "externalId" FROM "ProviderRecord" WHERE "provider" = '"'"'tangol'"'"' ORDER BY "externalId" LIMIT 1) UNION ALL SELECT (SELECT "externalId" FROM "ProviderRecord" WHERE "provider" = '"'"'tangol'"'"' AND "externalId" > x ORDER BY "externalId" LIMIT 1) FROM ids WHERE x IS NOT NULL) SELECT x AS "externalId", (SELECT "rawHash" FROM "ProviderRecord" WHERE "provider" = '"'"'tangol'"'"' AND "externalId" = x ORDER BY "lastSeenAt" DESC LIMIT 1) AS "rawHash" FROM ids WHERE x IS NOT NULL)' > tmp/tangol-export/provider-record.json
           # REQ-10876 / REQ-10877 (D1): presencia de los tours de Tangol para el cierre (tope del 80 % y ocultar tras dos corridas).
           npx wrangler d1 execute travel-puzzle --remote --json \
             --command 'SELECT "externalId", "syncStatus", "missingRuns", "isActive", "lastSeenAt", "cityId" FROM "Tour" WHERE "providerId" = '"'"'tangol'"'"'' > tmp/tangol-export/tangol-tours.json
@@ -150,7 +151,7 @@ jobs:
           AVISO_PO_EMAIL: ${{ secrets.AVISO_PO_EMAIL }}
           MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
-          RESUMEN_DESTINOS: "5216184486729,5216181129459|" # REQ-11234
+          RESUMEN_DESTINOS: ${{ secrets.RESUMEN_DESTINOS }} # REQ-11234, REQ-11706: secreto, no a la vista
           LOTE: ${{ inputs.lote }} # REQ-11279: por variable, nunca pegado dentro del script
         run: npx tsx src/scripts/tangol-sync.ts tmp/tangol-export tmp/tangol-salida ${{ inputs.partidos && '--partidos' || '' }} ${LOTE:+--lote "$LOTE"} | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -172,7 +173,7 @@ jobs:
           AVISO_PO_EMAIL: ${{ secrets.AVISO_PO_EMAIL }}
           MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
-          RESUMEN_DESTINOS: "5216184486729,5216181129459|" # REQ-11234
+          RESUMEN_DESTINOS: ${{ secrets.RESUMEN_DESTINOS }} # REQ-11234, REQ-11706: secreto, no a la vista
           LOTE: ${{ inputs.lote }} # REQ-11279: por variable, nunca pegado dentro del script
         # REQ-3519: --copia arma la copia exacta (con el neto) en tmp/tangol-copia, FUERA del artefacto público.
         run: npx tsx src/scripts/tangol-sync.ts tmp/tangol-export tmp/tangol-salida --escribir --copia tmp/tangol-copia ${{ inputs.partidos && '--partidos' || '' }} ${{ inputs.reiniciar && '--reiniciar' || '' }} ${LOTE:+--lote "$LOTE"} | tee -a "$GITHUB_STEP_SUMMARY"
@@ -313,7 +314,7 @@ jobs:
           AVISO_PO_EMAIL: ${{ secrets.AVISO_PO_EMAIL }}
           MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
-          RESUMEN_DESTINOS: "5216184486729,5216181129459|" # REQ-11234
+          RESUMEN_DESTINOS: ${{ secrets.RESUMEN_DESTINOS }} # REQ-11234, REQ-11706: secreto, no a la vista
         run: npx tsx src/scripts/tangol-sync-diario.ts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
@@ -340,5 +341,5 @@ jobs:
           AVISO_PO_EMAIL: ${{ secrets.AVISO_PO_EMAIL }}
           MILA_AVISOS_URL: https://mila-zoefel.adrianrodvarmxb.workers.dev/api/avisos
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }}
-          RESUMEN_DESTINOS: "5216184486729,5216181129459|" # REQ-11234
+          RESUMEN_DESTINOS: ${{ secrets.RESUMEN_DESTINOS }} # REQ-11234, REQ-11706: secreto, no a la vista
         run: npx tsx src/scripts/aviso-fallo.ts "Sync diario de Tangol"
