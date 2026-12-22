@@ -652,12 +652,15 @@ Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación
 | REQ-11726 | Sin «Agregar a mi viaje» en FREETOUR (el carrito lo rechaza y daba 404) | NUEVO (PO 22-12) | `src/ficha/lib/panel-view.ts` | `src/ficha/lib/panel-view.test.ts`, `src/ficha/lib/decisiones-ficha.req11008.test.ts` | CUMPLIDO en código |
 | REQ-11727 | El aviso de Extime en el carrito manda a reservar desde su página | NUEVO (PO 22-12) | `src/cart/lib/combinable.ts` | `src/cart/lib/combinable.test.ts` | CUMPLIDO en código |
 | REQ-11728 | Big Bus entra al carrito con el boleto, la fecha y las personas elegidas | NUEVO (PO 22-12) | `src/trips/eleccion.ts`, `src/cart/lib/add-form.ts`, `src/components/trips/TripRequestForm.tsx`, `src/components/ficha/panel/AddToTripForm.tsx` | `src/cart/eleccion-ficha.test.ts` | CUMPLIDO en código |
+| REQ-11737 | Pantalla del carrito: una lista, un resumen, un total y un botón | NUEVO (PO 22-12) | `src/components/cart/TripByDay.tsx`, `src/cart/lib/resumen.ts`, `src/cart/lib/itinerary-view.ts`, `src/cart/lib/server-store.ts`, `src/cart/carrito.ts`, `src/app/arma-tu-viaje/page.tsx` | `src/components/cart/TripByDay.test.ts`, `src/cart/carrito.test.ts` | EN CURSO |
+| REQ-11738 | Gran total con un tour que cobra su operador y segundo pago seguido | NUEVO (PO 22-12) | `src/cart/lib/evento.ts`, `src/cart/segundo-pago.ts`, `src/cart/carrito.ts`, `src/cart/lib/resumen.ts`, `src/cart/lib/itinerary-view.ts`, `src/components/cart/TripByDay.tsx`, `src/components/cart/ViajeAutorizado.tsx`, `src/components/events/AgregarEvento.tsx`, `src/app/events/[id]/page.tsx`, `src/app/arma-tu-viaje/page.tsx` | `src/cart/segundo-pago.test.ts` | EN CURSO |
 | REQ-11721 | Slug de las 47 ciudades que ya tenían tours sin página | NUEVO (PO 21-12) | datos en D1 (respaldo en el Proyecto, `respaldos/ciudades-slug-2026-12-21/`) | consulta en D1 y curl | EN CURSO |
 | REQ-11729 | Aviso de paradas en talleres con venta en las 35 fichas de Tour Regular de Fantástica China | NUEVO (PO 22-12) | `imports/fantasticachina-2027.json` | `src/ingest/fantasticachina-ficha.test.ts` | CUMPLIDO (corrida 50952212834, 35 verificados, 0 diferencias) |
 | REQ-11735 | Ciudad: primero sus tours (12 y «Ver más»), circuitos en su sección y free tours al final | NUEVO (PO 22-12) | `src/destinations/lib/secciones.ts`, `src/components/destinations/DestinationTourCard.tsx`, `src/app/destinos/[pais]/[ciudad]/page.tsx` | `src/destinations/lib/secciones.test.ts` | CUMPLIDO en código |
 | REQ-11736 | País: ciudades con foto, experiencias destacadas y el resto en lista | NUEVO (PO 22-12) | `src/destinations/lib/secciones.ts`, `src/app/destinos/[pais]/page.tsx`, `src/components/destinations/hub/TopDestinations.tsx` | `src/destinations/lib/secciones.test.ts` | CUMPLIDO en código |
 | REQ-11733 | El cron de traducciones recorre todas las páginas de viajes y tours | NUEVO (hallazgo 22-12) | `src/traducciones/cron.ts`, `src/traducciones/lib/plan.ts` | `src/traducciones/cron.test.ts` | EN CURSO (falta publicar) |
 | REQ-11739 | La ficha ya no descarga zod (comprador Big Bus) | NUEVO (PO 22-12) | `src/octo/lib/units.ts`, `src/octo/lib/purchase.ts`, `src/components/trips/BigBusBuyBox.tsx` | `src/perf/client-zod.test.ts` | CUMPLIDO (pruebas; medición en producción pendiente, REQ-1560 sigue NO CUMPLIDO) |
+| REQ-11745 | Urbanist en un solo archivo variable | NUEVO (PO 22-12) | `src/app/layout.tsx`, `src/app/fonts/urbanist/` | `src/perf/fonts.test.ts` | CUMPLIDO (pruebas; medición en producción pendiente, REQ-1560 sigue NO CUMPLIDO) |
 | REQ-11400 | La guardia no publica de la reserva si GitHub entrega su turno fuera de 18:00–23:59 CDMX | NUEVO (coordinador 13-12) | `src/ops/lib/guardia-publicacion.ts`, `src/scripts/guardia-publicacion.ts`, `.github/workflows/guardia-publicacion.yml` | `src/ops/lib/guardia-publicacion.test.ts`, `src/ops/guardia-workflows.test.ts` | CUMPLIDO en código |
 Actualizado: 11 dic 2026, 19:15 UTC (13:15 CDMX): hilo «Enriquecer calendario y Arma tu viaje con adicionales». **REQ-11223…11228 (REQ-10936, opción B del PO):** los adicionales del proveedor se eligen en el panel de reserva con el total recalculado, llegan a la solicitud, a los correos y a Mila; el calendario marca con un puntito los días con recargo o adicional especial; Arma tu viaje se abre tras solicitar un viaje de agencia con sus adicionales. Todo tras `FICHA_ADDONS_ENABLED "panel"` ("preview"). `npx vitest run` 862 archivos, 5,897 pruebas verdes; `npx tsc --noEmit` 0 errores.
 
@@ -3185,3 +3188,10 @@ Lo dejó el hilo «Construir el agente Reservas sin API» (19-12-2026 05:30 UTC)
 
 ## 22-12-2026: cierre de 12 folios viejos (OK del PO en tarjeta)
 Definiciones cumplidas: REQ-1384, 1387, 3426, 3439, 3455, 3456, 10727. Cancelados: REQ-10984, 11492. Reemplazados: REQ-11488 (por 11709), 11505 (por 10743). Bloqueado: REQ-11493. Solo documentos.
+
+## Cierre de 2 folios verificados (22-12-2026)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11623 | Márgenes de Fantástica China fuera de main | NUEVO | STATUS.md | verificación con grep (sin código) | CUMPLIDO |
+| REQ-11627 | Etapas de Tangol y Fantástica China en D1 | NUEVO | D1 producción | consulta de solo lectura (sin código) | CUMPLIDO |
