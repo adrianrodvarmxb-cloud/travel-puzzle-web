@@ -72,7 +72,7 @@ export default async function PillarPage({ params }: { params: Params }) {
       </PageHeader>
       {portada && <BlogHero img={portada} />}
       {guia && <PillarGuide guia={guia} toc={L.toc} posts={d.visible} />}
-      {consejo && <PillarTip consejo={consejo} author={AUTHORS[consejo.autor]} />}
+      {consejo && <PillarTip consejo={consejo} author={AUTHORS[consejo.autor]} authorHref={d.nosotros ? '/nosotros#equipo' : null} />}
       <section className="mx-auto max-w-5xl px-4 pb-16">
         <h2 className="font-display text-2xl font-bold text-white">{L.pillarPosts}</h2>
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{d.posts.map((p) => <PostCard key={p.slug} p={cardModel(p, d.lang)} />)}</div>

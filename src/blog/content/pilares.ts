@@ -4,6 +4,8 @@
  */
 export interface GuiaPilar {
   aprobado: boolean;
+  /** REQ-11798: primer párrafo, elegido por Adri (y por Claudia) en tarjeta el 22-12-2026. Cifras del catálogo de ese día. */
+  apertura?: string;
   respuesta: string;
   /** Fotos con licencia y crédito que ya usan los artículos del pilar: «artículo/foto» de public/blog/img. */
   portada: string;
@@ -13,6 +15,7 @@ export interface GuiaPilar {
 export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   peru: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 07:57 UTC
+    apertura: "Reunimos 140 experiencias en Perú. Lo primero que se aparta es Machu Picchu, antes que el vuelo.",
     respuesta: "Para tu primer viaje a Perú, deja Cusco como base, compra Machu Picchu antes que nada y guarda los primeros días para acostumbrarte a la altura. En diciembre de 2026, la excursión de un día a Machu Picchu desde Cusco está desde MXN $10,724 por persona, con tren, bus, entrada y guía, según [su ficha](/destinos/pe/cusco/machu-picchu-full-day-desde-cusco-iwp-pe-t01-023).",
     portada: "boletos-para-machu-picchu-2027/machu-picchu-entre-nubes",
     sections: [
@@ -31,6 +34,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   },
   china: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:28 UTC
+    apertura: "Claudia ya recorrió China; nuestro catálogo reúne 300 experiencias ahí. El consejo es uno: deja listos pago, apps y VPN antes de volar.",
     respuesta: "Para viajar a China como turista necesitas visa, una forma de pago probada y las apps instaladas antes de volar. En diciembre de 2026, un circuito de 8 días por Pekín, Xi'an y Shanghái está desde MXN $31,802 por persona, según [su ficha](/destinos/cn/pekin/china-beijing-xi-an-shanghai-8-dias-fch-cn-c08-002).",
     portada: "excursion-a-la-gran-muralla-desde-pekin/portada-gran-muralla",
     sections: [
@@ -49,6 +53,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   },
   colombia: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:31 UTC
+    apertura: "Reunimos más de 240 experiencias en Colombia. Entre Bogotá, Medellín y Cartagena, vuela: por carretera se te va el viaje.",
     respuesta: "Entras sin visa como turista y con una semana alcanza para combinar dos o tres regiones, si las unes en avión. En diciembre de 2026, un circuito de 8 días por el Caribe colombiano está desde MXN $20,318 por persona, según [su ficha](/destinos/co/cartagena/colombia-tres-perlas-del-caribe-8-dias-dco-co-c08-004).",
     portada: "visita-guiada-ciudad-amurallada-cartagena/portada-cartagena",
     sections: [
@@ -68,6 +73,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   },
   argentina: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:32 UTC
+    apertura: "Claudia ha recorrido más de 40 países; reunimos más de 530 experiencias en Argentina. El consejo es uno: elige la región antes que la fecha.",
     respuesta: "Elige primero la región y después las fechas, porque cada una tiene su temporada. Entras sin visa como turista. En diciembre de 2026, el [bus de ida y vuelta al glaciar Perito Moreno](/destinos/ar/el-calafate/bus-ida-y-vuelta-al-glaciar-perito-moreno) desde El Calafate está desde MXN $1,130 y la [caminata larga sobre el hielo](/destinos/ar/el-calafate/big-ice-glaciar-perito-moreno), desde MXN $11,690.",
     portada: "cuando-viajar-a-argentina/portada-glaciar",
     sections: [
@@ -87,6 +93,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   },
   mexico: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:33 UTC
+    apertura: "Reunimos 66 experiencias en la Ciudad de México. No intentes cruzarla en un día: elige una zona y disfrútala completa.",
     respuesta: "En un fin de semana te alcanza para una zona por día: Chapultepec el sábado y Teotihuacán o Coyoacán el domingo. El museo y el castillo cuestan 105 pesos cada uno para visitantes nacionales y 210 para extranjeros, según el INAH ([museo](https://lugares.inah.gob.mx/en/node/4955), [castillo](https://lugares.inah.gob.mx/en/node/4961)).",
     portada: "que-hacer-en-la-ciudad-de-mexico-en-un-fin-de-semana/portada-angel-independencia",
     sections: [
@@ -99,6 +106,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   },
   europa: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:33 UTC
+    apertura: "Claudia ha recorrido más de 40 países; nuestro catálogo reúne 4,500 experiencias en Europa. El consejo es uno: aparta antes lo que entra por horario.",
     respuesta: "Para tu primer viaje, elige dos o tres ciudades y reserva los museos antes de volar. No necesitas visa para turismo de hasta 90 días en el espacio Schengen. En diciembre de 2026, una visita al Louvre con guía en español está desde MXN $1,958, según [su ficha](/destinos/fr/paris/louvre-con-guia-en-espanol-y-acceso-reservado-ext-fr-t01-027).",
     portada: "requisitos-para-entrar-a-europa-2026/paris",
     sections: [
