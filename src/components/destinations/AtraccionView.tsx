@@ -37,7 +37,7 @@ export async function AtraccionView({ pagina, lugar, lang }: { pagina: Atraccion
     const blog = deCiudad.cards.length ? deCiudad : fromBlog({ pais }, lang);
     return (
         <DestinationsLayout eyebrow={`${lugar.city}, ${lugar.country}`} h1={p.h1} intro={p.intro} crumbs={p.crumbs} featured={null} jsonLd={p.jsonLd}>
-            <AtraccionesNav lugares={otras} lang={lang} ciudad={lugar.city} guia={guia} />
+            <AtraccionesNav lugares={otras} lang={lang} guia={guia} />
             {p.conCosto.length > 0 && (
                 <Section id="tours" title={k.toursSection}>
                     <TourGrid tours={p.conCosto} rates={rates} lang={lang} />
