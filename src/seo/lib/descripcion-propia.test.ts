@@ -36,6 +36,11 @@ describe("REQ-11519: reglas de la description propia", () => {
     expect(problemasDescripcion("Entdecken Sie die Plaza de Armas und die Kathedrale mit einem lokalen Guide, kostenlos und mit viel Humor erklärt.", "de", f())).toContain("dice gratis");
   });
 
+  it("REQ-11757: rechaza urgencia y adjetivos inflados, y el prompt pide al viajero como protagonista", () => {
+    expect(problemasDescripcion(`${ES.slice(0, 100)} Última oportunidad.`, "es", f())).toContain("fuera de la guía: urgencia");
+    expect(promptDescripcion(f())[0].content).toMatch(/El viajero es el protagonista/);
+  });
+
   it("REQ-11519: de la respuesta de la IA guarda los idiomas válidos; sin español válido, ninguno", () => {
     const ok = JSON.stringify({ es: ES, en: "Walk through Plaza de Armas, the Cathedral and San Francisco with a local guide who, travelers say, tells history with humor.", pt: "Grátis", fr: "", de: ES, it: ES });
     const r = descripcionesValidas(`Aquí está: ${ok}`, f());
@@ -142,7 +147,7 @@ describe("REQ-11519: cron y lectura de la ficha", () => {
     expect(d.prepare(SQL_PENDIENTES).all(5).map((r) => r.id)).toEqual(["b", "a"]);
     expect(d.prepare(SQL_FUENTE).all("a")[0]).toMatchObject({ titulo: "Tour A", ciudad: "Lima", pais: "Perú", proveedor: "freetour", externalId: 7 });
     expect(d.prepare(SQL_RESENAS).all(7)).toHaveLength(1);
-    d.prepare(SQL_GUARDAR).run("b", "es", "", "h", "2026-12-18");
+    d.prepare(SQL_GUARDAR).run("b", "es", "", "rechazo:es: largo 200", "2026-12-18"); // REQ-11590: marca con motivo
     d.prepare(SQL_GUARDAR).run("a", "es", "Uno", "h", "2026-12-18");
     d.prepare(SQL_GUARDAR).run("a", "es", "Dos", "h2", "2026-12-18");
     expect(d.prepare(SQL_LEER).get("a", "es")).toEqual({ text: "Dos" });

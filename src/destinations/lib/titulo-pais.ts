@@ -18,5 +18,6 @@ export function tituloPais(country: CountryNode, lang: SupportedLanguage): strin
 export function descripcionPais(country: CountryNode, lang: SupportedLanguage, ciudades: string, mas: boolean): string | null {
   if (lang !== "es" || country.iso2 === "MX") return null;
   const que = tieneCircuitos(country) ? "Circuitos, tours y free tours" : "Tours y free tours";
-  return `${que} en ${ciudades}${mas ? " y más" : ""} desde México: guía local, precio final en pesos y asesor en español por WhatsApp.`;
+  const donde = mas ? `${ciudades.replace(/ y (?!.* y )/, ", ")} y más` : ciudades; // un solo «y»: «París, Niza, Lyon y más»
+  return `${que} en ${donde} desde México: guía local, precio final en pesos y asesor en español por WhatsApp.`;
 }

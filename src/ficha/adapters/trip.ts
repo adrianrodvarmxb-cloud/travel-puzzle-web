@@ -7,6 +7,7 @@
  * `difficultyLevel`), código Travel Puzzle visible, itinerario por día en circuitos. Sin neto (REQ-10636): solo precios
  * finales que ya están en la fila pública.
  */
+import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
 import type { FichaLang, FichaModel, FichaOption, FichaSection } from "../lib/model";
 import type { TaxonomyBlock } from "@/taxonomy/lib/block";
 import type { FichaMapView } from "@/map/lib/city-pin";
@@ -144,7 +145,7 @@ export function tripToFicha(i: TripInput): FichaModel {
     },
     brief: htmlToText(i.texts.summary) || null,
     highlights: strs(r.highlights),
-    descriptionHtml: sanitizeHtml(/<[a-z][\s\S]*>/i.test(i.texts.description ?? "") ? i.texts.description : (i.texts.description ? `<p>${htmlToText(i.texts.description)}</p>` : null)),
+    descriptionHtml: descripcionPropiaHtml(TRIP_PROVIDER, r.code, i.lang) ?? sanitizeHtml(/<[a-z][\s\S]*>/i.test(i.texts.description ?? "") ? i.texts.description : (i.texts.description ? `<p>${htmlToText(i.texts.description)}</p>` : null)),
     itinerary: days,
     includes: strs(r.includes),
     excludes: strs(r.excludes),

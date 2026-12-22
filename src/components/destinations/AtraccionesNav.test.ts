@@ -8,7 +8,7 @@ import { AtraccionesNav } from "./AtraccionesNav";
 
 const tours = [1, 2, 3].flatMap(() => ["Coyoacán", "Chapultepec"].map((title) => tour(10, 1, { title })));
 const lugares = atracciones(destinationTree({ countries: fx.countries, cities: fx.cities, tours, trips: [], now: new Date("2026-12-22T00:00:00Z") }), { pais: "mx", ciudad: "ciudad-de-mexico" });
-const pinta = (p: Partial<Parameters<typeof AtraccionesNav>[0]> = {}) => renderToStaticMarkup(createElement(AtraccionesNav, { lugares, lang: "es", ciudad: "Ciudad de México", ...p }));
+const pinta = (p: Partial<Parameters<typeof AtraccionesNav>[0]> = {}) => renderToStaticMarkup(createElement(AtraccionesNav, { lugares, lang: "es", ...p }));
 
 describe("REQ-11731: enlaces entre atracciones, guía y ciudad", () => {
   it("REQ-11731: enlaza cada atracción y la guía de la ciudad", () => {

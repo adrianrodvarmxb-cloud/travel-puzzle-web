@@ -13,6 +13,7 @@
  * - No inventa cifras: todo número que diga tiene que estar en los datos.
  * Huella: si cambian los datos o las reseñas que se usaron, la huella cambia y el cron la vuelve a escribir.
  */
+import { revisarTexto } from "./guia-redaccion";
 import { fingerprint } from "@/trips/lib/translation";
 import { listaDeBandera } from "@/traducciones/lib/modo";
 
@@ -59,7 +60,9 @@ const calificacion1 = (c: number | null) => (c === null || !Number.isFinite(c) ?
 function numerosPermitidos(f: FuenteDescripcion): Set<string> {
   const m = /^(\d{1,2}):(\d{2})$/.exec((f.duracion ?? "").trim());
   const horas = m ? [String(Number(m[1]) + Number(m[2]) / 60)] : [];
-  return new Set([...horas, ...numeros([f.titulo, texto(f.resumen), texto(f.descripcion), duracionLegible(f.duracion), f.duracion, calificacion1(f.calificacion), f.numResenas, ...resenasUtiles(f.resenas).map((r) => r.content)].map((x) => String(x ?? "")).join(" "))]);
+  // REQ-11590: el número de reseñas con separador de miles (1,250 o 1.250) es el mismo dato.
+  const miles = String(f.numResenas).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return new Set([...horas, miles, ...numeros([f.titulo, texto(f.resumen), texto(f.descripcion), duracionLegible(f.duracion), f.duracion, calificacion1(f.calificacion), f.numResenas, ...resenasUtiles(f.resenas).map((r) => r.content)].map((x) => String(x ?? "")).join(" "))]);
 }
 
 const texto = (html: string | null | undefined) => (html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
@@ -101,7 +104,10 @@ export function promptDescripcion(f: FuenteDescripcion): { role: string; content
     "Investiga en las reseñas qué destacan los viajeros (el guía, lo que se ve, el ritmo, la comida…) y úsalo si hay reseñas; si no hay, apóyate en lo que se hace y se ve.",
     "Escribe con tus palabras: no copies frases del resumen ni de la descripción del proveedor.",
     "No empieces con «Descubre», «Explora» ni «Conoce» (ni sus equivalentes en otros idiomas): abre con lo más distintivo de esta experiencia y, si hay reseñas, di en concreto qué destacan los viajeros.",
+    "El viajero es el protagonista: háblale de tú sobre lo que vivirá, con lo que obtiene en la primera frase. Sin urgencia ni escasez, sin descuentos y sin adjetivos inflados («increíble», «el mejor», «garantizado»).", // REQ-11757
     `Cada texto: una o dos frases, entre ${MIN_CARACTERES + 30} y ${MAX_CARACTERES - 5} caracteres, sin comillas, sin emojis, sin signos de exclamación.`,
+    "No repitas el nombre de la experiencia palabra por palabra: di con otras palabras qué se hace.",
+    "Si das una cifra (duración, calificación, número de reseñas), cópiala exacta de los datos: sin redondear ni cambiarla.",
     "Nunca digas «gratis», «gratuito», «free», «kostenlos» ni «gratuit»; no pongas precios; no nombres al operador, al guía ni a ninguna plataforma o agencia.",
     "En español escribe en español neutro con tuteo («recorre», «visita», «reserva»), nunca voseo («recorré», «visitá», «reservá»).",
     `Responde SOLO con un objeto JSON con las llaves ${IDIOMAS_DESCRIPCION.map((l) => `"${l}"`).join(", ")}: ${IDIOMAS_DESCRIPCION.map((l) => `${l} = ${NOMBRE[l]}`).join("; ")}. Los otros idiomas dicen lo mismo que el español, escritos con naturalidad en su idioma.`,
@@ -109,6 +115,15 @@ export function promptDescripcion(f: FuenteDescripcion): { role: string; content
   return [
     { role: "system", content: sistema },
     { role: "user", content: JSON.stringify(datos) },
+  ];
+}
+
+// REQ-11590: segunda oportunidad: la misma conversación más los motivos por los que no pasó.
+export function promptCorreccion(f: FuenteDescripcion, previo: string, rechazos: string[]): { role: string; content: string }[] {
+  return [
+    ...promptDescripcion(f),
+    { role: "assistant", content: previo },
+    { role: "user", content: `Estos textos no cumplen las reglas: ${rechazos.join(" | ")}. Corrígelos respetando todas las reglas y responde SOLO con el JSON completo de los 6 idiomas.` },
   ];
 }
 
@@ -140,6 +155,8 @@ export function problemasDescripcion(t: string, lang: IdiomaDescripcion, f: Fuen
   if (/[\n\r]/.test(t)) out.push("más de una línea");
   if (/!|\p{Extended_Pictographic}/u.test(t)) out.push("exclamación o emoji");
   if (GRATIS[lang].test(t)) out.push("dice gratis");
+  const guia = revisarTexto(t).filter((r) => r !== "gratis"); // REQ-11757
+  if (guia.length) out.push(`fuera de la guía: ${guia.join(", ")}`);
   if (PRECIO.test(t)) out.push("menciona precio o moneda");
   if (PLATAFORMAS.test(t)) out.push("nombra una plataforma o agencia");
   if (f.operador && f.operador.trim().length >= 4 && t.toLowerCase().includes(f.operador.trim().toLowerCase())) out.push("nombra al operador");
@@ -177,8 +194,10 @@ export function descripcionesValidas(raw: string, f: FuenteDescripcion): { valid
 /** REQ-11519: SQL (tabla "TourDescripcionPropia", migración 0050). */
 export const SQL_TABLA_EXISTE = `SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'TourDescripcionPropia'`;
 /** Tours activos sin description propia en español, primero los más reseñados (los que más ve Google). */
+/** REQ-11590: las marcas vacías de antes del reintento (sin motivo guardado) vuelven a la cola una vez. */
 export const SQL_PENDIENTES = `SELECT t."id" AS id FROM "Tour" t
-  WHERE t."isActive" = 1 AND NOT EXISTS (SELECT 1 FROM "TourDescripcionPropia" d WHERE d."tourId" = t."id" AND d."language" = 'es')
+  WHERE t."isActive" = 1 AND NOT EXISTS (SELECT 1 FROM "TourDescripcionPropia" d WHERE d."tourId" = t."id" AND d."language" = 'es'
+    AND (d."text" <> '' OR d."srcHash" = 'sin-datos' OR d."srcHash" LIKE 'rechazo:%'))
   ORDER BY t."reviewsNumber" DESC, t."id" LIMIT ?`;
 /**
  * REQ-11454 (reporte de D1 del 20-12-2026, run 50585884965): SQL_PENDIENTES recorre los tours activos y crece con cada tour
@@ -187,7 +206,8 @@ export const SQL_PENDIENTES = `SELECT t."id" AS id FROM "Tour" t
  */
 export const LOTE_PENDIENTES = 180;
 // REQ-11454
-export const SQL_HECHAS = `SELECT "tourId" AS id FROM "TourDescripcionPropia" WHERE "language" = 'es' AND "tourId" IN (SELECT value FROM json_each(?))`;
+export const SQL_HECHAS = `SELECT "tourId" AS id FROM "TourDescripcionPropia" WHERE "language" = 'es' AND "tourId" IN (SELECT value FROM json_each(?))
+  AND ("text" <> '' OR "srcHash" = 'sin-datos' OR "srcHash" LIKE 'rechazo:%')`;
 // REQ-11454
 export function siguientesPendientes(lista: string[], hechas: Set<string>, limit: number): string[] {
   return lista.filter((id) => !hechas.has(id)).slice(0, limit);
@@ -207,6 +227,9 @@ export const SQL_GUARDAR = `INSERT INTO "TourDescripcionPropia" ("tourId", "lang
 export const SQL_LEER = `SELECT "text" AS text FROM "TourDescripcionPropia" WHERE "tourId" = ? AND "language" = ?`;
 /** Marca de «se intentó y no pasó» para no volver a gastar IA en el mismo tour cada corrida (texto vacío = sin propia). */
 export const MARCA_SIN_PROPIA = "";
+/** REQ-11590: la marca guarda en "srcHash" el motivo del rechazo (para medirlo), con este prefijo y hasta 500 caracteres. */
+export const MARCA_RECHAZO = "rechazo:";
+export const marcaRechazo = (motivo: string) => `${MARCA_RECHAZO}${motivo}`.slice(0, 500);
 
 // REQ-11519
 export function fuenteDeFila(row: Record<string, unknown>, resenas: ResenaFuente[]): FuenteDescripcion | null {
