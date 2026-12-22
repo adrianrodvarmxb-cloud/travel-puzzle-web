@@ -16,13 +16,14 @@ const fila = z.object({
   f: z.string().trim().min(1).max(80),
   l: z.string().trim().min(1).max(80),
   a: z.number().int().min(0).max(120).nullable(),
+  b: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), // REQ-11769: las notas anteriores no la traen
 });
 const lista = z.array(fila).min(1).max(50);
 
 /** Una línea, sin saltos: la etiqueta y el JSON de los viajeros (claves cortas). */
 // REQ-11143
 export function travellersMachineLine(travellers: readonly TangolTraveller[]): string {
-  const datos = travellers.map((t) => ({ k: t.kind, f: t.firstName, l: t.lastName, a: t.age }));
+  const datos = travellers.map((t) => ({ k: t.kind, f: t.firstName, l: t.lastName, a: t.age, ...(t.birthDate ? { b: t.birthDate } : {}) }));
   return `${TRAVELLERS_TAG} ${JSON.stringify(datos)}`;
 }
 
@@ -39,5 +40,5 @@ export function parseTravellersLine(notes: string): TangolTraveller[] | null {
   }
   const r = lista.safeParse(crudo);
   if (!r.success) return null;
-  return r.data.map((t) => ({ kind: t.k, firstName: t.f, lastName: t.l, age: t.a }));
+  return r.data.map((t) => ({ kind: t.k, firstName: t.f, lastName: t.l, age: t.a, ...(t.b ? { birthDate: t.b } : {}) }));
 }
