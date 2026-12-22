@@ -112,3 +112,21 @@ export function avisoEdad(e: EdadPermitida | null | undefined, lang: string): st
   if (min !== null && max !== null) return c.noFuera(min, max);
   return min !== null ? c.noMenores(min) : max !== null ? c.noMayores(max) : null;
 }
+
+const DIA_MS = 86_400_000;
+/** «AAAA-MM-DD» n años antes; el 29 de febrero cae en 28 si ese año no lo tiene. */
+const aniosAntes = (fecha: string, n: number): string => {
+  const y = Number(fecha.slice(0, 4)) - n;
+  const bisiesto = new Date(Date.UTC(y, 1, 29)).getUTCMonth() === 1;
+  return `${y}-${fecha.slice(5) === "02-29" && !bisiesto ? "02-28" : fecha.slice(5)}`;
+};
+
+/** Fechas de nacimiento que cumplen la edad permitida el día del tour: el campo avisa al llenarlo, sin perder lo escrito (guía UX-16, UX-26). */
+// REQ-11775
+export function nacimientoPermitido(e: EdadPermitida | null | undefined, fecha: string): { min?: string; max?: string } {
+  const min = e?.min ?? null, max = e?.max ?? null;
+  return {
+    ...(min !== null && { max: aniosAntes(fecha, min) }),
+    ...(max !== null && { min: new Date(Date.parse(aniosAntes(fecha, max + 1)) + DIA_MS).toISOString().slice(0, 10) }),
+  };
+}

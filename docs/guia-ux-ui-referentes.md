@@ -7,7 +7,8 @@ Adri, 22-12-2026: «guías de Nielsen Norman, Apple, Google y Baymard, esto mét
 2. Si la guía no la resuelve, se busca en la fuente original y se agrega la regla aquí con su enlace, en el mismo turno.
 3. Solo si tampoco así se resuelve, se le pregunta a Adri. Las opciones salen de aquí, cada una con su fuente.
 4. Orden cuando algo choca: ley y accesibilidad (WCAG) → decisión escrita de Adri → esta guía → lo que hagan Viator, GetYourGuide o Civitatis.
-5. Esto no sustituye el OK visual de Adri antes de publicar un cambio visible, ni sus candados.
+5. Antes de publicar cualquier cambio visible se revisa la pantalla completa contra esta guía, se corrige lo que no cumpla y el PR y la tarjeta del OK visual citan las reglas (Adri, 22-12-2026 20:23 UTC: «siempre antes de publicar algo revisa mejoras en nuestra guia de IU y UX»).
+6. Esto no sustituye el OK visual de Adri antes de publicar un cambio visible, ni sus candados.
 
 Fuentes leídas en su página el 22-12-2026. Clave: NN = Nielsen Norman Group, HIG = Apple, M3 = Material 3 de Google, BAY = Baymard.
 

@@ -1,6 +1,6 @@
 // REQ-11775: edad que el proveedor permite, leída de sus textos reales (D1 de producción, 22-12-2026, datos públicos). npx vitest run src/ficha/lib/edad-permitida.test.ts
 import { describe, expect, it } from "vitest";
-import { avisoEdad, edadAdultos, edadesConLimite, edadPermitida, edadPermitidaTexto, menoresPermitidos, respuestaNinos } from "./edad-permitida";
+import { avisoEdad, edadAdultos, edadesConLimite, edadPermitida, edadPermitidaTexto, menoresPermitidos, nacimientoPermitido, respuestaNinos } from "./edad-permitida";
 
 const NINO = { childFrom: 3, childTo: 9, infantFrom: 0, infantTo: 2 };
 
@@ -81,5 +81,12 @@ describe("REQ-11775: la tarifa de niño se recorta a la edad permitida", () => {
     expect(avisoEdad({ min: null, max: 65 }, "es")).toBe("No admite mayores de 65 años.");
     expect(avisoEdad(null, "es")).toBeNull();
     for (const l of ["es", "en", "pt", "fr", "de", "it"]) expect(avisoEdad({ min: 18, max: 50 }, l)).toMatch(/18.*50/);
+  });
+
+  it("REQ-11775: los límites de la fecha de nacimiento cumplen la edad justo el día del tour", () => {
+    expect(nacimientoPermitido({ min: 18, max: 50 }, "2027-01-18")).toEqual({ min: "1976-01-19", max: "2009-01-18" });
+    expect(nacimientoPermitido({ min: 12, max: null }, "2027-01-18")).toEqual({ max: "2015-01-18" });
+    expect(nacimientoPermitido({ min: 18, max: 50 }, "2028-02-29")).toEqual({ min: "1977-03-01", max: "2010-02-28" });
+    expect(nacimientoPermitido(null, "2027-01-18")).toEqual({});
   });
 });

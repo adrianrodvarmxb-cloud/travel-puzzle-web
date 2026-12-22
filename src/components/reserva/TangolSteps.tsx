@@ -118,7 +118,8 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
     <div data-tangol="people" className="space-y-6 text-white">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-xl font-bold">{c.people}</h2>
-        <p className="text-sm text-white/80">{longDayIn(t.date, lang)}{t.option.startTime ? ` · ${t.option.startTime}` : ''} · {t.option.name} · <a href={t.dateStepHref} className={enlace}>{c.changeDate}</a></p>
+        <p className="text-sm text-white/80">{longDayIn(t.date, lang)}{t.option.startTime ? ` · ${t.option.startTime}` : ''} · {t.option.name}</p>
+        <a href={t.dateStepHref} className={`${enlace} inline-flex min-h-11 items-center`}>{c.changeDate}</a>{/* REQ-11775: en su renglón, con zona de toque de 44 px (UX-01) */}
       </div>
       {/* REQ-11333: el total se recalcula al cambiar las personas (el formulario se manda solo); sin botón «Actualizar». */}
       <AutoSubmitForm action={page.steps.find((s) => s.id === 'people')?.href.split('?')[0]} className="space-y-3" fallbackLabel={c.update}>

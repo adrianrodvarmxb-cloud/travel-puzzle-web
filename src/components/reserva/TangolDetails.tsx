@@ -146,10 +146,10 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
               <div className="grid gap-5">
               <Texto name={`viajero_${t.index}_nombre`} label={c.firstName} />
               <Texto name={`viajero_${t.index}_apellido`} label={c.lastName} />
-              {/* REQ-11769: la fecha real que se le manda a Tangol. */}
+              {/* REQ-11769: la fecha real que se le manda a Tangol. REQ-11775: la edad se dice y se valida aquí mismo (UX-26, UX-52). */}
               <label className={etiqueta}>
-                <span className={rotulo}>{c.birth}</span>
-                <input name={`viajero_${t.index}_nacimiento`} type="date" required min="1900-01-01" autoComplete="off" className={campo} />
+                <span className={rotulo}>{c.birth}{m.ageNotice && <span data-edad-permitida="" className="mt-1 block text-white/80">{m.ageNotice}</span>}</span>
+                <input name={`viajero_${t.index}_nacimiento`} type="date" required min={m.birthRange.min ?? '1900-01-01'} max={m.birthRange.max} autoComplete="off" className={campo} />
               </label>
               {t.kind === 'child' && (
                 <label className={etiqueta}>

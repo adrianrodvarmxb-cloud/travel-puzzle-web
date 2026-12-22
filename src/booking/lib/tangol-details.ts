@@ -12,7 +12,7 @@
  * cae al asesor (REQ-10766: nada cobra a ciegas).
  */
 import { z } from "zod";
-import { avisoEdad, type EdadPermitida } from "@/ficha/lib/edad-permitida"; // REQ-11775
+import { avisoEdad, nacimientoPermitido, type EdadPermitida } from "@/ficha/lib/edad-permitida"; // REQ-11775
 import type { FichaLang } from "@/ficha/lib/model";
 import type { Query } from "@/ficha/lib/prefill";
 import { transferFromDescription } from "@/tangol/lib/option-transfer";
@@ -183,6 +183,8 @@ export interface TangolDetailsModel {
   error: DetailsError | null;
   /** REQ-11775: «No admite menores de 18 ni mayores de 50 años.»; null si el proveedor no limita la edad. */
   ageNotice: string | null;
+  /** REQ-11775: límites del campo «Fecha de nacimiento» para que la edad se cumpla el día del tour. */
+  birthRange: { min?: string; max?: string };
   language: FichaLang;
 }
 
@@ -252,6 +254,7 @@ export function tangolDetailsModel(i: { tangol: TangolStepsModel; lang: FichaLan
     backHref: `${bookingPagePath(i.slug)}?${tangolQuery({ paso: "people", date: t.date, option: t.option.code, people: t.people })}`,
     error: errorDeQuery(i.query),
     ageNotice: avisoEdad(t.allowedAge, i.lang), // REQ-11775
+    birthRange: nacimientoPermitido(t.allowedAge, t.date), // REQ-11775
     language: i.lang,
   };
 }
