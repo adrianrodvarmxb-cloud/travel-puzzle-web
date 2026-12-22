@@ -102,7 +102,7 @@ it("REQ-11862: el concepto del anticipo sale traducido", () => {
   expect(buildPaidCustomerEmail({ ref: "SOL-1", tripTitle: "Tour", firstName: "Ann", kind: "anticipo", centavos: 1000, logoUrl: "https://x/l.png", idioma: "en" }).text).toContain("Item: Deposit");
 });
 
-it("REQ-11862: mejoras de la guía (UX-71, UX-97, UX-98): título con el estado, enlaces con nombre y «Importante» en el idioma", () => {
+it("REQ-11862: mejoras de la guía (UX-71, UX-101, UX-102): título con el estado, enlaces con nombre y «Importante» en el idioma", () => {
   const m = buildPaidCustomerEmail({ ref: "SOL-1", tripTitle: "Tour", firstName: "Ann", kind: "total", centavos: 1000, logoUrl: "https://x/l.png", idioma: "en", empresa: "Travel Puzzle", siteUrl: "https://tp.mx", avisos: ["VAT"] }, { confirmada: true });
   expect(m.html).toContain(">Booking confirmed</h1>");
   expect(m.html).toContain(">Proof of booking</h2>");
@@ -111,4 +111,18 @@ it("REQ-11862: mejoras de la guía (UX-71, UX-97, UX-98): título con el estado,
   expect(m.text).toContain("Terms and conditions: https://tp.mx/terminos");
   expect(m.html).toContain("Important");
   expect(m.html).not.toContain("Importante");
+});
+
+it("REQ-11862: el botón de pago dice a dónde lleva (UX-15) en los 6 idiomas", () => {
+  for (const idioma of ["es", "en", "pt", "fr", "de", "it"]) {
+    const m = buildPaymentLinkEmail({ ref: "SOL-1", tripTitle: "Tour", firstName: "Ann", kind: "total", centavos: 1000, logoUrl: "https://x/l.png", idioma }, "https://checkout.stripe.com/x");
+    expect(m.text).toMatch(/Stripe: https:\/\/checkout|Stripe[^\n:]*: https:\/\/checkout/);
+  }
+});
+
+it("REQ-11862: un solo botón relleno (UX-02) y contraste legible en el de Mila (UX-70)", () => {
+  const i = { ref: "SOL-1", tripTitle: "Tour", firstName: "Ann", kind: "total" as const, centavos: 1000, logoUrl: "https://x/l.png", whatsapp: "525550000002" };
+  const enlace = buildPaymentLinkEmail(i, "https://checkout.stripe.com/x").html, pago = buildPaidCustomerEmail(i).html;
+  expect(enlace).not.toContain("background:#25D366");
+  expect(pago).toContain("background:#25D366;color:#0A1330");
 });
