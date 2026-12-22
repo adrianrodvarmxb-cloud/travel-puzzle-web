@@ -11,10 +11,13 @@ const MAX = 140;
 const corta = (t: string) => (t.length > MAX ? `${t.slice(0, MAX - 1).trimEnd()}…` : t);
 const nombre = (p: Pregunta) => p.es.trim().replace(/[.:;]$/, "");
 
+// REQ-11795: «Estimada Mila, Buenos días!» son dos saludos; se quitan todos.
+const sinSaludos = (l: string): string => { const x = l.replace(SALUDO, "").trim(); return x === l ? x : sinSaludos(x); };
+
 // REQ-11421: la primera frase útil del correo (sin saludo ni enlaces), en una línea.
 export function resumenUnaLinea(texto: string): string {
   const lineas = texto.replace(/\r\n?/g, "\n").split("\n").map((l) => l.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim()).filter(Boolean);
-  const util = lineas.map((l) => l.replace(SALUDO, "").trim()).find(Boolean) ?? "";
+  const util = lineas.map(sinSaludos).find(Boolean) ?? "";
   if (!util) return "(sin texto; revisa el correo)";
   const frase = /^(.+?[.!?])(\s|$)/.exec(util)?.[1] ?? util;
   return corta(frase);
@@ -41,8 +44,10 @@ export function avisoRespuesta(d: { proveedor: string; texto: string; propuesta:
   if (!opciones.length) return { asunto: `${d.proveedor} respondió`, texto: lineas.join("\n") };
   const quedan = sinMedias.filter((p) => !contestadas.some((c) => c.id === p.id));
   const n = (k: number, uno: string, varios: string) => `${k} ${k === 1 ? uno : varios}`;
+  // REQ-11795: «te hace una pregunta» sin decir cuál no sirve; va la pregunta.
+  const suya = d.texto.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").match(/[^.!?¿]*¿?[^.!?]*\?/)?.[0]?.trim();
   const partes = [contestadas.length ? `contestó ${n(contestadas.length, "pregunta", "preguntas")}` : "", medias.length ? `${medias.length} a medias` : "",
-    quedan.length ? `${n(quedan.length, "sigue abierta", "siguen abiertas")}` : "", pregunta ? "te hace una pregunta" : ""].filter(Boolean);
+    quedan.length ? `${n(quedan.length, "sigue abierta", "siguen abiertas")}` : "", suya ? `te pregunta: «${corta(suya)}»` : pregunta ? "te hace una pregunta" : ""].filter(Boolean);
   const whatsapp = `${d.proveedor} respondió: ${resumenUnaLinea(d.texto).slice(0, 90)}\n${partes.join(", ")}. ¿Qué hago?`;
   return { asunto: `${d.proveedor} respondió`, texto: lineas.join("\n"), opciones, whatsapp };
 }

@@ -53,7 +53,7 @@ describe("REQ-11671: con botones, el WhatsApp lleva un resumen de 2 líneas", ()
   it("REQ-11671: resumen corto + conteo + «¿Qué hago?»; el correo conserva el detalle", () => {
     const propuesta = { contestadas: [terminos], abiertas: [terminos, acuerdo], aMedias: [] };
     const a = avisoRespuesta({ proveedor: "Destino Colombia", texto: "Hola,\nLes mando los términos. ¿Nos confirman la fecha?", propuesta, proveedorId: "prov_dc" })!;
-    expect(a.whatsapp).toBe("Destino Colombia respondió: Les mando los términos.\ncontestó 1 pregunta, 1 sigue abierta, te hace una pregunta. ¿Qué hago?");
+    expect(a.whatsapp).toBe("Destino Colombia respondió: Les mando los términos.\ncontestó 1 pregunta, 1 sigue abierta, te pregunta: «¿Nos confirman la fecha?». ¿Qué hago?");
     expect(a.whatsapp!.split("\n")).toHaveLength(2);
     expect(a.texto).toMatch(/Qué hacer: revisa y cierra en la ficha/);
     expect(avisoRespuesta({ proveedor: "Destino Colombia", texto: "Les mando los términos.", propuesta })!.whatsapp).toBeUndefined();
