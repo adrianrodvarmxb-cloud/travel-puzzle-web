@@ -77,7 +77,7 @@ describe("REQ-10962: cuerpo «tus datos» de Tangol", () => {
   it("REQ-10962: resumen con fecha, horario, opción, personas, total con tarifa pública, operador y política de la opción", () => {
     const out = r(createElement(TangolDetailsBody, { page: pagina(q), lang: "es" }));
     expect(out).toContain('data-resumen-reserva=""');
-    expect(out).toContain("2026-12-02");
+    expect(out).toContain("miércoles 2 de diciembre de 2026 · 08:00"); // REQ-11748
     expect(out).toContain("08:00");
     expect(out).toContain("Salida de mañana");
     expect(out).toContain('data-total="250"');
