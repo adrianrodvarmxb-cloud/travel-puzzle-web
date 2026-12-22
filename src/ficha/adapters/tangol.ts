@@ -5,6 +5,7 @@
  * Reglas firmadas que aplica: nota oculta (decisión 18), operador discreto (38), una sola cancelación (34),
  * dificultad 1–5 (12), marca blanca (REQ-10540: sin teléfonos ni correos), nada inventado (dato ausente → null/[]).
  */
+import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
 import type { FichaLang, FichaModel, FichaOption } from "../lib/model";
 import { optionsWithRecords, type TourOptionRecord } from "../lib/option-records";
 import { normalizeProviderTitle } from "../lib/title-normalize";
@@ -108,7 +109,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
     },
     brief: htmlToText(i.translation.brief) || null,
     highlights: [],
-    descriptionHtml: sanitizeHtml(i.translation.description),
+    descriptionHtml: descripcionPropiaHtml(TANGOL, String(r.externalId), i.lang) ?? sanitizeHtml(i.translation.description), // REQ-11744
     itinerary: [],
     includes: strs(r.includes),
     excludes: strs(r.excludes),
