@@ -19,7 +19,7 @@ export function AdminSignIn({ callbackUrl }: { callbackUrl: string }) {
         const email = String(f.get('email') ?? '').trim().toLowerCase();
         const res = await signIn('credentials', { email, password: f.get('password'), redirect: false });
         setBusy(false);
-        if (res?.error) return setError('Correo o contraseña incorrectos.');
+        if (res?.error) return setError('Correo o contraseña incorrectos. Tras 5 intentos fallidos la cuenta se bloquea 15 minutos.');
         window.location.href = callbackUrl;
     }
 
@@ -30,7 +30,7 @@ export function AdminSignIn({ callbackUrl }: { callbackUrl: string }) {
         const email = String(new FormData(e.currentTarget).get('email') ?? '');
         const res = await fetch('/api/admin/contrasena/enlace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
         setBusy(false);
-        if (!res.ok) return setError('Escribe un correo válido.');
+        if (!res.ok) return setError(res.status === 429 ? 'Demasiados intentos. Espera un minuto.' : 'Escribe un correo válido.');
         setLinkSent(true);
     }
 
