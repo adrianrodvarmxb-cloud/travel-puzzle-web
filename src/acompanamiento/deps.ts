@@ -68,6 +68,26 @@ async function reservasDe(requestIds: string[]): Promise<Map<string, Reserva>> {
   return out;
 }
 
+/** REQ-11789: solicitudes bajo pedido confirmadas por el operador, por folio. */
+async function solicitudesConfirmadasDe(refs: string[]): Promise<Map<string, NonNullable<ViajeCandidato["solicitud"]>>> {
+  const out = new Map<string, NonNullable<ViajeCandidato["solicitud"]>>();
+  // shortcut: D1 admite 100 parámetros; por tandas de 90.
+  for (let i = 0; i < refs.length; i += 90) {
+    const tanda = refs.slice(i, i + 90);
+    const r = await d1()
+      .prepare(`SELECT "ref", "proveedorId", "confirmacionProveedor", "detalle" FROM "ReservaSolicitud" WHERE "estado" = 'confirmada' AND "ref" IN (${tanda.map(() => "?").join(", ")}) ORDER BY "createdAt" ASC`)
+      .bind(...tanda)
+      .all<{ ref: string; proveedorId: string; confirmacionProveedor: string | null; detalle: string }>();
+    for (const x of r.results ?? []) {
+      let det: { proveedor?: string; zonaHoraria?: string; canceladaPorCliente?: string } = {};
+      try { det = JSON.parse(x.detalle || "{}"); } catch { /* fila mala: detalle vacío */ }
+      if (det.canceladaPorCliente) out.delete(x.ref);
+      else out.set(x.ref, { proveedorId: x.proveedorId, proveedor: det.proveedor ?? null, confirmacion: x.confirmacionProveedor, zona: det.zonaHoraria || null });
+    }
+  }
+  return out;
+}
+
 /** La ficha del tour o del viaje de la solicitud (Tour por id; si no, Trip por id). */
 // REQ-11357
 export async function fichaDeSolicitud(tripId: string, lang: DetalleLang /* REQ-11539 */): Promise<FichaModel | null> {
@@ -180,6 +200,7 @@ export function tripEmailDepsFromEnv(e: Env = process.env as Env): TripEmailDeps
       const diasDe = (r: { tripId: string; endDate: string | null }) => (r.endDate ? null : dias.get(r.tripId) ?? null);
       const rows = todas.filter((r) => r.date >= desde || (r.endDate ?? sumarDias(r.date, (diasDe(r) ?? 1) - 1) ?? r.date) >= desde).reverse();
       const res = await reservasDe(rows.map((r) => r.id)).catch(() => new Map<string, Reserva>());
+      const sol = await solicitudesConfirmadasDe(rows.map((r) => r.ref)).catch(() => new Map<string, NonNullable<ViajeCandidato["solicitud"]>>()); // REQ-11789
       return rows.map((r): ViajeCandidato => {
         optionOf.set(r.ref, r.optionId);
         const b = res.get(r.id);
@@ -187,6 +208,7 @@ export function tripEmailDepsFromEnv(e: Env = process.env as Env): TripEmailDeps
           id: r.id, ref: r.ref, tripId: r.tripId, tripTitle: r.tripTitle, optionName: r.optionName, date: r.date, endDate: r.endDate, dias: diasDe(r) /* REQ-11863 */, time: r.time, hotel: r.hotel,
           firstName: r.firstName, lastName: r.lastName, email: r.email, language: r.language, consent: r.consent, status: r.status, phone: r.phone,
           reserva: b ? { provider: b.provider, status: b.status, supplierReference: b.supplierReference, uuid: b.uuid } : null,
+          solicitud: sol.get(r.ref) ?? null,
         };
       });
     },
