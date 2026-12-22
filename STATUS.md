@@ -3224,3 +3224,9 @@ Definiciones cumplidas: REQ-1384, 1387, 3426, 3439, 3455, 3456, 10727. Cancelado
 
 ## 22-12-2026: verificación de velocidad y ficha (paquete 08)
 CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 11395, 11396 (metas LCP/TBT), 11399 y 10990 (2 `exceededMemory` en `/tours`, 22-12 04:51–04:52 UTC). Falta OK visual del PO: REQ-11017.
+
+## 22-12-2026: áreas de toque de la ficha (REQ-10933)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-10933 | Controles de la ficha ≥ 44 px y foco visible | Anexo 4.8 | `Breadcrumbs.tsx`, `EnBreveBlock.tsx`, `PreguntasBlock.tsx`, `Navbar.tsx`, `src/scripts/toque-ficha.ts` | `ficha/blocks/toque-ficha.test.ts` | EN CURSO (falta medir en producción) |
