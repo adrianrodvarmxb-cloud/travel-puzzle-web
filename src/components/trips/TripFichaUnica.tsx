@@ -74,11 +74,17 @@ export interface TripFichaUnicaProps {
     query: TripQuery;
     /** REQ-10872: ciudad del catálogo ya conocida por la ruta (/destinos); sin ella se resuelve por nombre. */
     cityId?: number | null;
+    /** REQ-11756: migas de /destinos (la ciudad del catálogo, no la del texto del viaje, que podía dar 404). */
+    crumbs?: { name: string; href: string }[];
+    /** REQ-11756: cambia /viajes/… por su ficha de /destinos, sin 301. */
+    finTrip?: <T extends { path: string }>(t: T) => T;
+    /** REQ-11731: enlaces a las atracciones que visita, antes del pie. */
+    nav?: React.ReactNode;
 }
 
 /** La ficha con la plantilla única, o null para que la ruta pinte la de hoy. */
 // REQ-10870
-export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUnicaProps): Promise<React.ReactElement | null> {
+export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTrip = (t) => t, nav }: TripFichaUnicaProps): Promise<React.ReactElement | null> {
     const { trip, translations: tr, fx } = data;
     const lang = await getRouteLanguage();
     const fichaLang = (['es', 'en', 'pt', 'fr', 'de', 'it'].includes(lang) ? lang : 'es') as FichaLang;
@@ -91,12 +97,12 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
     const point = trip.meetingPoints.find((p) => typeof p.lat === 'number' && typeof p.lng === 'number');
     // REQ-11715: las demás opciones de la misma marca (Big Bus, Tootbus) en la ciudad; van en el panel y no como complemento.
     const marca = trip.kind === 'transporte'
-        ? await crossSellDeps().tripCards(lang).then((cards) => opcionesDeMarca(cards.filter((t) => t.kind === 'transporte'), trip.id, leerTripCard))
+        ? await crossSellDeps().tripCards(lang).then((cards) => opcionesDeMarca(cards.filter((t) => t.kind === 'transporte').map(finTrip), trip.id, leerTripCard))
             .catch((e) => { console.error('[viajes] opciones de la marca:', (e as Error).message); return null; })
         : null;
     const transport = await transportForPlace(place, lang, crossSellDeps(), { unified: nearbyUnifiedEnabled(env), origin: { point: point ? { lat: point.lat as number, lng: point.lng as number } : null, provider: null },
         equivalentOf: { proveedor: (trip as { agencyId?: string | null }).agencyId ?? null, hopOn: esHopOn([trip.titleEs, trip.summaryEs]) } }) // REQ-11674
-        .then((items) => items.filter((i) => i.id !== trip.id && !marca?.opciones.some((o) => o.id === i.id)))
+        .then((items) => items.filter((i) => i.id !== trip.id && !marca?.opciones.some((o) => o.id === i.id)).map(finTrip))
         .catch((e) => { console.error('[viajes] venta cruzada:', (e as Error).message); return []; });
     // REQ-10753: tarjeta de Kiwitaxi (nunca en FREETOUR; aquí el viaje es propio o de agencia).
     const kiwitaxi = transferCard({ cityName: place.city, tourId: trip.id, provider: 'propios', lang, enabled: transferCardEnabled(env) });
@@ -175,9 +181,11 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
     };
     // REQ-10860: el mapa del punto de encuentro como children del bloque 11.
     const punto = unica.page.views['punto-de-encuentro'];
-    const views: FichaBlockViews = punto
-        ? { ...unica.page.views, 'punto-de-encuentro': { ...punto, children: <FichaMeetingMap view={punto.view} label={punto.text.heading} /> } }
-        : unica.page.views;
+    const views: FichaBlockViews = {
+        ...unica.page.views,
+        ...(punto ? { 'punto-de-encuentro': { ...punto, children: <FichaMeetingMap view={punto.view} label={punto.text.heading} /> } } : {}),
+        ...(crumbs ? { migas: { items: crumbs } } : {}), // REQ-11756
+    };
     const contact = contactFromEnv(env);
     return (
         <div className="min-h-screen bg-background">
@@ -193,6 +201,7 @@ export async function TripFichaUnica({ data, path, query, cityId }: TripFichaUni
                     mobileBar={<MobileBar view={mobileBarView(unica.page.panel, unica.ficha.lang)} />}
                 />
             </div>
+            {nav}
             <SiteFooter contact={{ whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials }} helpEnabled={isHelpVisible(env.BOOKINGS_ENABLED)} />
         </div>
     );

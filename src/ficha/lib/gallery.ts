@@ -12,7 +12,7 @@ export interface GalleryCell { colSpan: 1 | 2; rowSpan: 1 | 2 }
 export type GalleryLayout =
   | { kind: "none" }
   | { kind: "single"; main: FichaMedia }
-  | { kind: "mosaic"; main: FichaMedia; side: FichaMedia[]; more: number; cells: GalleryCell[] };
+  | { kind: "mosaic"; main: FichaMedia; side: FichaMedia[]; more: number; cells: GalleryCell[]; all: FichaMedia[] };
 
 /**
  * REQ-10896 (comparativo con referentes, punto 1; decisión 1 del PO del 26-11-2026): la rejilla se adapta a 1, 2, 3, 4
@@ -43,5 +43,5 @@ export function galleryLayout(media: FichaMedia[]): GalleryLayout {
   if (!main) return { kind: "none" };
   if (rest.length === 0) return { kind: "single", main };
   const side = rest.slice(0, GALLERY_SIDE);
-  return { kind: "mosaic", main, side, more: rest.length - side.length, cells: galleryCells(side.length) }; // REQ-10896
+  return { kind: "mosaic", main, side, more: rest.length - side.length, cells: galleryCells(side.length), all: clean }; // REQ-10896
 }

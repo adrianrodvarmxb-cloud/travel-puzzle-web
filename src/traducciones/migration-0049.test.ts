@@ -11,10 +11,11 @@ const SQL = readFileSync("migrations/0049_tour_translation_huella.sql", "utf8");
 
 function db() {
   const d = new DatabaseSync(":memory:");
-  d.exec(`CREATE TABLE "Tour"("id" TEXT PRIMARY KEY, "providerId" TEXT NOT NULL, "isActive" INTEGER NOT NULL, "slug" TEXT);
+  // REQ-11704: columnas reales de "Tour" (includes, excludes, meetingPoint, providerNotes) que ahora lee el cron.
+  d.exec(`CREATE TABLE "Tour"("id" TEXT PRIMARY KEY, "providerId" TEXT NOT NULL, "isActive" INTEGER NOT NULL, "slug" TEXT, "includes" TEXT NOT NULL DEFAULT '[]', "excludes" TEXT, "meetingPoint" TEXT, "providerNotes" TEXT);
     CREATE TABLE "TourTranslation"("id" TEXT PRIMARY KEY, "tourId" TEXT NOT NULL, "language" TEXT NOT NULL, "title" TEXT NOT NULL, "brief" TEXT, "description" TEXT, "url" TEXT NOT NULL);
     CREATE UNIQUE INDEX "TourTranslation_tourId_language_key" ON "TourTranslation"("tourId", "language");`);
-  d.exec(`INSERT INTO "Tour" VALUES ('a', 'tangol', 1, 'cata'), ('b', 'tangol', 1, NULL), ('c', 'freetour', 1, 'free'), ('d', 'tangol', 0, 'baja');
+  d.exec(`INSERT INTO "Tour" ("id", "providerId", "isActive", "slug") VALUES ('a', 'tangol', 1, 'cata'), ('b', 'tangol', 1, NULL), ('c', 'freetour', 1, 'free'), ('d', 'tangol', 0, 'baja');
     INSERT INTO "TourTranslation" VALUES ('1', 'a', 'es', 'Cata', 'Bodega', '<p>Uno</p>', '/destinos/ar/cafayate'), ('2', 'b', 'es', 'Sin slug', NULL, NULL, '/x'),
       ('3', 'c', 'es', 'Free', NULL, NULL, '/y'), ('4', 'a', 'it', 'Degustazione a mano', NULL, NULL, '/destinos/ar/cafayate');`);
   return d;
@@ -38,7 +39,7 @@ describe("REQ-11033: migración 0049 y SQL del cron de traducciones", () => {
     d.exec(SQL);
     expect(d.prepare(SQL_CONTAR_TOURS).all()[0].n).toBe(1);
     const faltan = d.prepare(SQL_TOURS_FALTANTES).all(5).map(tourDeFila);
-    expect(faltan).toEqual([{ tourId: "a", es: { title: "Cata", brief: "Bodega", description: "<p>Uno</p>", url: "/destinos/ar/cafayate" }, otras: [{ language: "it", srcHash: null }] }]);
+    expect(faltan).toEqual([{ tourId: "a", es: { title: "Cata", brief: "Bodega", description: "<p>Uno</p>", url: "/destinos/ar/cafayate" }, otras: [{ language: "it", srcHash: null }], practica: { includes: [], excludes: [], meetingPoint: null, providerNotes: null } }]); // REQ-11704: con sus piezas prácticas
     expect(d.prepare(SQL_PAGINA_TOURS).all(40, 0).map((r) => r.tourId)).toEqual(["a"]);
   });
 

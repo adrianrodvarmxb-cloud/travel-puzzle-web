@@ -14,8 +14,10 @@ export function catalogName(lang: string): string {
 }
 
 // REQ-174: title de /tours = nombre del menú + marca (skill sitelinks-google).
+// REQ-11758: empieza con el nombre del menú (REQ-174, sitelinks) y dice qué se encuentra.
+const QUE_HAY: Record<string, string> = { es: "tours y excursiones", en: "tours and day trips", pt: "passeios e excursões", fr: "visites et excursions", it: "tour ed escursioni", de: "Touren und Ausflüge" };
 export function catalogTitle(lang: string): string {
-  return hubTitle(catalogName(lang));
+  return hubTitle(`${catalogName(lang)}${lang === "fr" ? " " : ""}: ${QUE_HAY[lang] ?? QUE_HAY.en}`);
 }
 
 // REQ-173: «1 experiencia» / «N experiencias»; recibe el número ya formateado en el servidor.
