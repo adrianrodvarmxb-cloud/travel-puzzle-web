@@ -124,6 +124,11 @@ describe("REQ-11324: el resumen de «tus datos» en pesos finales (REQ-11211, op
     expect(en).toContain("MXN $4,764");
     expect(en).toContain("Final price in Mexican pesos");
   });
+  it("REQ-11619: antes de pagar dice que se cobra en pesos mexicanos; sin precio final en pesos no lo dice", () => {
+    expect(r(createElement(TangolDetailsBody, { page: pagina(q, "es", FX), lang: "es" }))).toContain("Se cobra en pesos mexicanos (MXN)");
+    expect(r(createElement(TangolDetailsBody, { page: pagina(q, "en", FX), lang: "en" }))).toContain("Charged in Mexican pesos (MXN)");
+    expect(r(createElement(TangolDetailsBody, { page: pagina(q, "es"), lang: "es" }))).not.toContain("Se cobra en pesos mexicanos");
+  });
 });
 
 describe("REQ-11410: casilla del padre, madre o tutor en «tus datos»", () => {

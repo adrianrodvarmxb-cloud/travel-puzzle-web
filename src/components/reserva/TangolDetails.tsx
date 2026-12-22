@@ -1,3 +1,4 @@
+import { pagoCopy } from '@/cart/lib/pago-copy';
 import { longDayIn } from '@/cart/lib/copy'; // REQ-11748
 import { cancellationSummary } from '@/ficha/lib/cancellation';
 import type { FichaLang } from '@/ficha/lib/model';
@@ -103,6 +104,7 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
         </ul>
         <p className="mt-3 flex justify-between text-lg font-bold"><span>{c.total}</span><span>{v?.total ?? `${m.summary.currency ?? ''} ${m.summary.total}`.trim()}</span></p>
         {v?.note && <p className="mt-1 text-xs text-white/70">{v.note}</p>}
+        {v?.final && <p className="mt-1 text-sm text-white/80">{pagoCopy(lang).enPesos /* REQ-11619 */}</p>}
         <p className="mt-2 text-xs text-white/70">{c.operator}</p>
         {cancellationSummary(m.summary.cancelHours, lang) && <p className="text-xs text-white/70">{cancellationSummary(m.summary.cancelHours, lang)}</p>}{/* REQ-11725: la misma frase que la ficha */}
       </div>
