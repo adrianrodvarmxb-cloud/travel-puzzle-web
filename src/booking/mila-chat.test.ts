@@ -29,7 +29,10 @@ describe("REQ-11767: plática con Mila en la compra", () => {
   });
 
   it("REQ-11767: a Mila le llega la opción con su nombre, su horario y su plazo, como los ve la persona", () => {
-    expect(contexto).toContain("opción elegida «Trekking Big Ice - Sin Traslados»; salida 10:30; esta opción se cancela sin cargo hasta 168 horas antes de la salida");
+    expect(contexto).toContain("opción elegida «Trekking Big Ice - Sin Traslados»; salida 10:30; esta opción NO incluye traslados aunque la ficha los mencione; esta opción se cancela sin cargo hasta 168 horas antes de la salida");
+    const conOpcion = (name: string) => milaContexto({ ...compra, opcion: { ...compra.opcion, name } });
+    expect(conOpcion("Trekking con traslado")).toContain("esta opción incluye traslados");
+    expect(conOpcion("Trekking")).not.toContain("traslado");
     expect(contexto).toContain("fecha elegida 2027-01-23; 2 adultos, 0 niños, 0 bebés; total MXN $23,379");
     expect(contexto).toContain("slug «big-ice-glaciar-perito-moreno»");
     expect(milaContexto({ ...compra, fecha: null, opcion: null, total: null, personas: null })).not.toMatch(/null|undefined|opción|fecha elegida/);

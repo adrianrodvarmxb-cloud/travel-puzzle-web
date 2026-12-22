@@ -7,6 +7,7 @@ import { z } from "zod";
 import { fichaUnicaMode, isPreviewHost } from "@/ficha/lib/flags";
 import type { FichaLang } from "@/ficha/lib/model";
 import type { FlowStep } from "@/booking/lib/flow";
+import { transferFromDescription } from "@/tangol/lib/option-transfer";
 
 /** `MILA_CHAT_WEB_ON` (dentro de FLAGS): "true" en producción; "preview" solo en versiones sin tráfico; lo demás, apagada. */
 // REQ-11767
@@ -32,8 +33,9 @@ const PASO: Record<FlowStep, string> = { "date-time": "fecha y horario", people:
 
 // REQ-11767: la opción va con su nombre: sin él, Mila dijo que incluía traslados a quien eligió «Sin Traslados».
 export function milaContexto(c: MilaCompra): string {
-  const o = c.opcion, p = c.personas;
+  const o = c.opcion, p = c.personas, traslado = o && transferFromDescription(o.name);
   return [`viaje con slug «${c.slug}» (su ficha completa sale con ver_viaje)`, `va en el paso «${PASO[c.paso]}»`, o && `opción elegida «${o.name.slice(0, 120)}»`, o?.startTime && `salida ${o.startTime}`,
+    traslado === false && "esta opción NO incluye traslados aunque la ficha los mencione", traslado && "esta opción incluye traslados",
     o?.hoursCancelation && `esta opción se cancela sin cargo hasta ${o.hoursCancelation} horas antes de la salida`,
     c.fecha && `fecha elegida ${c.fecha}`, p && `${p.adults} adultos, ${p.children} niños, ${p.infants} bebés`, c.total && `total ${c.total}`].filter(Boolean).join("; ").slice(0, 600);
 }
