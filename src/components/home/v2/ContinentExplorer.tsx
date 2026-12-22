@@ -31,7 +31,7 @@ export function ContinentExplorer({ continents }: { continents: HomeData['contin
               <p className="mt-1 text-sm text-[#A9B6D6]">{c.contLine}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {k.top.map((t) => (
-                  <Link key={t.countryId} href={`/tours?countryId=${t.countryId}`} className="rounded-full border border-white/15 px-3 py-1.5 text-sm text-[#DCE4F5] hover:border-[#008DFF] hover:text-white">
+                  <Link key={t.countryId} href={t.href ?? `/tours?countryId=${t.countryId}`} className="rounded-full border border-white/15 px-3 py-1.5 text-sm text-[#DCE4F5] hover:border-[#008DFF] hover:text-white">
                     {nameIn(k.names[t.countryId], language) || t.code}
                   </Link>
                 ))}

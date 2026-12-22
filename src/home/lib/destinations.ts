@@ -40,7 +40,12 @@ export interface DestinationCard {
   countryNames: Record<string, string>;
   image: string;
   curated: boolean;
+  /** REQ-11756: página de la ciudad en /destinos; sin ella, el filtro de /tours. */
+  href?: string;
 }
+
+/** REQ-11756: enlace directo a la página de la ciudad (sin el 301 de /tours?countryId=). */
+export const destinationHref = (d: Pick<DestinationCard, "href" | "countryId" | "cityId">) => d.href ?? `/tours?countryId=${d.countryId}&cityId=${d.cityId}`;
 
 const norm = (s: string) =>
   s

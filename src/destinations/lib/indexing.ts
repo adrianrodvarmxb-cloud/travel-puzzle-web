@@ -46,6 +46,21 @@ export function tourStandsAlone(reviews: number | null | undefined): boolean {
   return (reviews ?? 0) >= TOUR_MIN_REVIEWS;
 }
 
+/**
+ * REQ-11753 (PO, 22-12-2026: «revisa que esto ya esté de todo el catálogo de todos los proveedores»): toda ficha con
+ * costo se indexa sola, sea del proveedor que sea y aunque su ciudad o su país sean chicos. El free tour con menos de
+ * 10 reseñas en una ciudad chica sigue la decisión del PO de REQ-11687.
+ */
+// REQ-11753 REQ-11687
+export function fichaIndexable(
+  tour: { kind: "free" | "paid" | "own"; reviews: number },
+  city: { indexed: boolean },
+  country: { indexable: boolean },
+): boolean {
+  if (tour.kind !== "free") return true;
+  return country.indexable && (city.indexed || tourStandsAlone(tour.reviews));
+}
+
 /** Estado guardado por ciudad: si está indexada y desde cuándo (ISO, UTC) deja de cumplir la regla. */
 export interface CityIndexState { indexed: boolean; failingSince: string | null }
 
