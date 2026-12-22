@@ -31,7 +31,7 @@ export function AutorizarViaje({ resumen, lang, email }: { resumen: ResumenAutor
 
     return (
         <section data-autorizar-viaje aria-labelledby="autorizar-viaje" className="mt-8 rounded-2xl border border-[#008DFF]/40 bg-[#008DFF]/10 p-5 md:p-6">
-            <h2 id="autorizar-viaje" className="text-xl font-bold text-white">{c.titulo}</h2>
+            <h2 id="autorizar-viaje" className="scroll-mt-24 text-xl font-bold text-white">{c.titulo}</h2>
             <ul className="mt-4 divide-y divide-white/10">
                 {resumen.piezas.map((p) => (
                     <li key={p.itemId} data-pieza-pago={p.itemId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
@@ -50,7 +50,7 @@ export function AutorizarViaje({ resumen, lang, email }: { resumen: ResumenAutor
                 <Campo id="nombre" label={c.nombre} autoComplete="given-name" />
                 <Campo id="apellidos" label={c.apellidos} autoComplete="family-name" />
                 <div className="sm:col-span-2"><Campo id="email" label={c.correo} type="email" autoComplete="email" defaultValue={email ?? ''} /></div>
-                <button type="submit" disabled={busy} className="min-h-12 rounded-full bg-tp-cta px-6 text-base font-bold text-white hover:bg-tp-cta-hover disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
+                <button type="submit" disabled={busy} className="min-h-12 rounded-full bg-[#C12909] px-6 text-base font-bold text-white hover:bg-[#A32207] disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
                     {busy ? c.enviando : c.boton}
                 </button>
             </form>

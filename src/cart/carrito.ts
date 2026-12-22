@@ -8,6 +8,7 @@ import { cartCookieHeader, isPastDay, parseCartCookie, parseCartRequest, pricedP
 import { precioViaje, type ViajeConPrecio } from "./lib/precio-viaje";
 import type { FichaModel } from "@/ficha/lib/model";
 import type { PanelPlan } from "@/ficha/lib/panel-plan";
+import { tripPath } from "@/trips/lib/public";
 
 export interface CarritoDeps {
   enabled: boolean;
@@ -66,7 +67,12 @@ export async function piezaVigente(
   // REQ-11723: un viaje de agencia se cobra al precio de su fecha, con la opción y los adicionales elegidos.
   const precio = found.viaje ? precioViaje(found.viaje, p.input, now) : null;
   if (precio && !precio.ok) return precio.motivo;
-  return pricedPieceFrom(found.ficha, found.plan, p.input, await proveedorId(deps, p.source, found.ficha), precio) ?? "cambio";
+  const pieza = pricedPieceFrom(found.ficha, found.plan, p.input, await proveedorId(deps, p.source, found.ficha), precio);
+  if (!pieza) return "cambio";
+  // REQ-11737: la ruta corta redirige sola a la definitiva de la ficha.
+  const path = p.source === "viaje" ? tripPath({ slug: p.slug, countries: pieza.country ? [pieza.country] : [] }) : `/tours/${p.slug}`;
+  const image = found.ficha.gallery[0]?.url;
+  return { ...pieza, ficha: { path, ...(image ? { image } : {}), ...(found.ficha.operator ? { operator: found.ficha.operator } : {}) } };
 }
 
 // REQ-11163 REQ-11186

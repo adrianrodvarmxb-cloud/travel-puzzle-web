@@ -201,7 +201,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     })();
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className={`min-h-screen bg-background ${porDia.empty ? '' : 'pb-24 lg:pb-0'}`}>
             <Navbar />
             <main className="tp-dark">
                 <section className="mx-auto max-w-5xl px-4 py-12 md:py-16">
@@ -215,7 +215,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 <p className="text-sm text-slate-300">{model.piece.when} · {model.piece.cost}</p>
                             </div>
                             <SectionBoundary name="viaje-por-dia">{/* REQ-11163 */}
-                                <TripByDay view={porDia} lang={lang} milaHref={milaHref} sinTotal={!!pago.resumen && !pago.resumen.hayAparte} />
+                                <TripByDay view={porDia} lang={lang} milaHref={milaHref} pago={pago.resumen} />
                             </SectionBoundary>
                             {seccionPago}
                             {viaje && viaje.addons.length > 0 && (
@@ -258,8 +258,8 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                             ) : (
                                 // REQ-11163: lo agregado desde las fichas, por día.
                                 <>
-                                    <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{t.tripTitle}</h1>
-                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} sinTotal={!!pago.resumen && !pago.resumen.hayAparte} /></SectionBoundary>
+                                    <h1 className="mt-2 text-4xl font-bold text-white md:text-5xl">{t.tripTitle}</h1>
+                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} pago={pago.resumen} /></SectionBoundary>
                                 </>
                             )}
                             {seccionPago}
@@ -268,9 +268,11 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                     <CompanionCarousel cards={model.cards} cityCode={model.cityCode ?? ''} transferWidgetSrc={transfersWidgetUrl(lang)} lang={lang} />
                                 </SectionBoundary>
                             )}
-                            <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">
-                                {porDia.empty ? t.seeExperiences : t.addMore} {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
-                            </Link>
+                            {porDia.empty && ( // REQ-11737: con piezas, «Agregar más experiencias» va bajo la lista
+                                <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">
+                                    {t.seeExperiences} {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
+                                </Link>
+                            )}
                         </>
                     )}
                     {cartAddOn(env, host) && ( // REQ-11649: solo con «Agregar a mi viaje» encendido
@@ -289,7 +291,8 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                 </section>
             </main>
             <SiteFooter contact={footer} />
-            <WhatsAppBubble whatsapp={contact.whatsapp} />
+            {/* REQ-11737: en celular la burbuja taparía la barra con el total y el botón */}
+            <div className={porDia.empty ? undefined : 'hidden lg:block'}><WhatsAppBubble whatsapp={contact.whatsapp} /></div>
         </div>
     );
 }

@@ -138,6 +138,8 @@ export interface CartCopy {
   carouselTitle: string; addTransfer: string; transferPanel: string; close: string; usdPrices: string; byDay: string; remove: string; total: string;
   quotes: (n: number) => string; toQuote: string; quotePrice: string; cost0: string; fixedGroup: (label: string) => string; priceTbc: string;
   advisorQuotes: string; bookWith: (who: string) => string;
+  /** REQ-11737: pantalla del carrito. */
+  edit: string; summary: string; goOn: string; next: string; notInPay: string;
 }
 
 const COPY: Record<CartLang, CartCopy> = {
@@ -152,6 +154,7 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 pieza por cotizar" : `${n} piezas por cotizar`}: Mila te confirma precio y disponibilidad.`,
     toQuote: "Por cotizar", quotePrice: "A cotizar", cost0: "Costo 0", fixedGroup: (l) => `Tarifa fija del grupo: ${l}`, priceTbc: "Precio por confirmar",
     advisorQuotes: "Te lo cotiza tu asesor de Travel Puzzle", bookWith: (w) => `Lo reservas con ${w}`,
+    edit: "Editar", summary: "Resumen", goOn: "Continuar", next: "Sigue: tus datos y tu tarjeta", notInPay: "No entra en este pago",
   },
   en: {
     eyebrow: "Build your trip", tripTo: (c) => `Your trip to ${c}`, firstPiece: "Your first piece", status: { Confirmada: "Confirmed", Solicitada: "Requested" },
@@ -164,6 +167,7 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 piece to be quoted" : `${n} pieces to be quoted`}: Mila will confirm price and availability.`,
     toQuote: "To be quoted", quotePrice: "Quote on request", cost0: "Free", fixedGroup: (l) => `Fixed group rate: ${l}`, priceTbc: "Price to be confirmed",
     advisorQuotes: "Your Travel Puzzle advisor will quote it", bookWith: (w) => `You book it with ${w}`,
+    edit: "Edit", summary: "Summary", goOn: "Continue", next: "Next: your details and your card", notInPay: "Not part of this payment",
   },
   pt: {
     eyebrow: "Monte sua viagem", tripTo: (c) => `Sua viagem a ${c}`, firstPiece: "Sua primeira peça", status: { Confirmada: "Confirmada", Solicitada: "Solicitada" },
@@ -176,6 +180,7 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 peça a orçar" : `${n} peças a orçar`}: a Mila confirma preço e disponibilidade.`,
     toQuote: "A orçar", quotePrice: "Sob orçamento", cost0: "Grátis", fixedGroup: (l) => `Tarifa fixa do grupo: ${l}`, priceTbc: "Preço a confirmar",
     advisorQuotes: "Seu assessor da Travel Puzzle faz o orçamento", bookWith: (w) => `Você reserva com ${w}`,
+    edit: "Editar", summary: "Resumo", goOn: "Continuar", next: "A seguir: seus dados e seu cartão", notInPay: "Não entra neste pagamento",
   },
   fr: {
     eyebrow: "Composez votre voyage", tripTo: (c) => `Votre voyage à ${c}`, firstPiece: "Votre première pièce", status: { Confirmada: "Confirmée", Solicitada: "Demandée" },
@@ -188,6 +193,7 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 pièce à chiffrer" : `${n} pièces à chiffrer`} : Mila vous confirme le prix et la disponibilité.`,
     toQuote: "À chiffrer", quotePrice: "Sur devis", cost0: "Gratuit", fixedGroup: (l) => `Tarif fixe du groupe : ${l}`, priceTbc: "Prix à confirmer",
     advisorQuotes: "Votre conseiller Travel Puzzle vous fait un devis", bookWith: (w) => `Vous réservez avec ${w}`,
+    edit: "Modifier", summary: "Récapitulatif", goOn: "Continuer", next: "Ensuite : vos coordonnées et votre carte", notInPay: "Hors de ce paiement",
   },
   it: {
     eyebrow: "Componi il tuo viaggio", tripTo: (c) => `Il tuo viaggio a ${c}`, firstPiece: "Il tuo primo pezzo", status: { Confirmada: "Confermata", Solicitada: "Richiesta" },
@@ -200,6 +206,7 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 pezzo da quotare" : `${n} pezzi da quotare`}: Mila ti conferma prezzo e disponibilità.`,
     toQuote: "Da quotare", quotePrice: "Su preventivo", cost0: "Gratis", fixedGroup: (l) => `Tariffa fissa del gruppo: ${l}`, priceTbc: "Prezzo da confermare",
     advisorQuotes: "Il tuo consulente Travel Puzzle ti fa un preventivo", bookWith: (w) => `Lo prenoti con ${w}`,
+    edit: "Modifica", summary: "Riepilogo", goOn: "Continua", next: "Poi: i tuoi dati e la tua carta", notInPay: "Non incluso in questo pagamento",
   },
   de: {
     eyebrow: "Stellen Sie Ihre Reise zusammen", tripTo: (c) => `Ihre Reise nach ${c}`, firstPiece: "Ihr erstes Puzzleteil", status: { Confirmada: "Bestätigt", Solicitada: "Angefragt" },
@@ -212,6 +219,7 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 Teil noch anzufragen" : `${n} Teile noch anzufragen`}: Mila bestätigt Preis und Verfügbarkeit.`,
     toQuote: "Preis auf Anfrage", quotePrice: "Auf Anfrage", cost0: "Kostenlos", fixedGroup: (l) => `Festpreis für die Gruppe: ${l}`, priceTbc: "Preis wird bestätigt",
     advisorQuotes: "Ihr Travel-Puzzle-Berater erstellt ein Angebot", bookWith: (w) => `Sie buchen bei ${w}`,
+    edit: "Bearbeiten", summary: "Übersicht", goOn: "Weiter", next: "Danach: Ihre Daten und Ihre Karte", notInPay: "Nicht Teil dieser Zahlung",
   },
 };
 // REQ-11428

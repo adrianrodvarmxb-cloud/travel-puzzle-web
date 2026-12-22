@@ -16,9 +16,17 @@ export type LineKind = "experiencia" | "traslado";
 /** `guardian`: REQ-11410, casilla del padre, madre o tutor (obligatoria con menores; no se guarda tal cual, ver `minorGuardian`). */
 export interface AddInput { ref: string; date: string; adults: number; children: number; kind: LineKind; guardian?: boolean; /** REQ-11723: opción y adicionales del viaje, por id (el precio lo pone el servidor). */ optionId?: string; addonIds?: string[] }
 
+/** REQ-11737: foto, enlace y operador de la ficha para la pantalla del carrito. Un dato raro se descarta; las líneas viejas no lo traen. */
+export const fichaDeLinea = z.object({
+  path: z.string().regex(/^\/(?:tours|viajes)(?:\/[a-z0-9-]+){1,2}$/).max(240),
+  image: z.string().regex(/^(?:https:\/\/|\/(?!\/))\S+$/).max(600).optional().catch(undefined),
+  operator: z.string().min(1).max(120).optional().catch(undefined),
+});
+export type FichaDeLinea = z.infer<typeof fichaDeLinea>;
+
 /** Lo que el servidor resuelve del catálogo para una referencia. */
 /** `amount` = total de la línea para las personas pedidas (lo calcula el servidor). */
-export interface PricedPiece { provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; /** REQ-11650: ISO-2 del país de la ficha */ country?: string; /** REQ-11723 */ city?: string }
+export interface PricedPiece { provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; /** REQ-11650: ISO-2 del país de la ficha */ country?: string; /** REQ-11723 */ city?: string; /** REQ-11737 */ ficha?: FichaDeLinea }
 
 export interface ServerCartLine extends Omit<AddInput, "guardian"> {
   provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; addedAt: string;
@@ -30,6 +38,7 @@ export interface ServerCartLine extends Omit<AddInput, "guardian"> {
   country?: string;
   /** REQ-11723: ciudad de la pieza, para los complementos de «Arma tu viaje»; las líneas viejas no la traen. */
   city?: string;
+  ficha?: FichaDeLinea;
 }
 
 /**
@@ -86,7 +95,7 @@ export function addLine(cart: ServerCart, addInput: AddInput, piece: PricedPiece
   const priced = piece.quote || piece.amount === null || piece.currency === null
     ? { quote: true, amount: null, currency: null }
     : { quote: false, amount: piece.amount, currency: piece.currency };
-  const line: ServerCartLine = { ...input, addonIds: input.addonIds ?? [] /* REQ-11724 */, provider: piece.provider, title: piece.title, ...priced, addedAt, ...(minorGuardian ? { minorGuardian } : {}), ...(piece.country ? { country: piece.country } : {}), ...(piece.city ? { city: piece.city } : {}) }; // REQ-11650 REQ-11723
+  const line: ServerCartLine = { ...input, addonIds: input.addonIds ?? [] /* REQ-11724 */, provider: piece.provider, title: piece.title, ...priced, addedAt, ...(minorGuardian ? { minorGuardian } : {}), ...(piece.country ? { country: piece.country } : {}), ...(piece.city ? { city: piece.city } : {}), ...(piece.ficha ? { ficha: piece.ficha } : {}) }; // REQ-11650 REQ-11723 REQ-11737
   const i = cart.lines.findIndex((l) => l.ref === input.ref && l.date === input.date);
   if (i >= 0) {
     const lines = cart.lines.slice();
@@ -154,6 +163,7 @@ const storedLine = z.object({
   minorGuardian: z.unknown().optional().transform((v) => parseGuardianRecord(v) ?? undefined),
   country: z.string().regex(/^[A-Z]{2}$/).optional().catch(undefined), // REQ-11650: un país raro se descarta (la línea sigue)
   city: z.string().min(1).max(120).optional().catch(undefined), // REQ-11723
+  ficha: fichaDeLinea.optional().catch(undefined), // REQ-11737
   optionId: z.string().min(1).max(80).optional(), // REQ-11724: si no cuadra, la línea se descarta (nunca se cobra otra opción)
   addonIds: z.array(z.string().min(1).max(80)).max(20).optional(),
 });

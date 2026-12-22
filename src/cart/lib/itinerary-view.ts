@@ -8,10 +8,12 @@ import { z } from "zod";
 import { cartCopy, longDayIn, peopleIn, type CartLang } from "./copy";
 import { finalMXN, MOSTRAR_MONEDA_PROVEEDOR, providerCurrencyText, type FxRates } from "@/trips/lib/money";
 import { cobraElProveedor } from "@/tours/lib/price-label";
+import { operatedByLabel } from "@/ficha/lib/operator";
+import { fichaDeLinea } from "./server-store";
 
 // REQ-11428: los 6 idiomas del sitio (antes es/en).
 type Lang = CartLang;
-export interface ItineraryItem { key: string; ref: string; date: string; title: string; people: string; price: string; quote: boolean; /** REQ-11458: «Equivale a €84 EUR» bajo los pesos finales. */ sub?: string }
+export interface ItineraryItem { key: string; ref: string; date: string; title: string; people: string; price: string; quote: boolean; /** REQ-11458: «Equivale a €84 EUR» bajo los pesos finales. */ sub?: string; /** REQ-11737 */ image?: string; href?: string; operated?: string }
 export interface ItineraryDay { date: string; label: string; items: ItineraryItem[] }
 export interface ItineraryView { empty: boolean; days: ItineraryDay[]; totals: string[]; quotes: number; /** REQ-11650 */ visa?: string[] }
 
@@ -23,7 +25,7 @@ export function dayLabel(iso: string, lang: Lang): string {
   return longDayIn(iso, lang);
 }
 
-function money(amount: number, currency: string): string {
+export function money(amount: number, currency: string): string {
   const [int, dec] = (Math.round(amount * 100) / 100).toFixed(2).split(".");
   const n = int.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (dec === "00" ? "" : `.${dec}`);
   return SYMBOL[currency] ? `${currency} ${SYMBOL[currency]}${n}` : `${currency} ${n}`;
@@ -38,6 +40,7 @@ const lineSchema = z.object({
   quote: z.boolean(), amount: z.number().nullable(), currency: z.string().nullable(),
   provider: z.string().optional(), // REQ-11458: solo para saber quién cobra; nunca se pinta
   country: z.string().optional(), // REQ-11650
+  ficha: fichaDeLinea.optional().catch(undefined), // REQ-11737
 });
 const bodySchema = z.object({
   days: z.array(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), lines: z.array(lineSchema) })),
@@ -64,7 +67,8 @@ export function itineraryView(raw: unknown, lang: Lang, fx: FxRates | null = nul
     date: d.date,
     label: dayLabel(d.date, lang),
     items: d.lines.map((l) => {
-      const base = { key: `${l.ref}|${l.date}`, ref: l.ref, date: l.date, title: l.title, people: people(l.adults, l.children, lang), quote: l.quote };
+      const operated = operatedByLabel(l.ficha?.operator, lang);
+      const base = { ...(l.ficha ? { href: l.ficha.path, ...(l.ficha.image ? { image: l.ficha.image } : {}) } : {}), ...(operated ? { operated } : {}), key: `${l.ref}|${l.date}`, ref: l.ref, date: l.date, title: l.title, people: people(l.adults, l.children, lang), quote: l.quote };
       if (l.quote || l.amount === null || l.currency === null) return { ...base, price: quoteText };
       const mxn = pesosDeLinea(l.amount, l.currency, l.provider, fx);
       if (mxn === null) { totals[l.currency] = (totals[l.currency] ?? 0) + l.amount; return { ...base, price: money(l.amount, l.currency) }; }
