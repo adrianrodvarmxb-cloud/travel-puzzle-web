@@ -46,6 +46,12 @@ describe("createPaymentLink", () => {
     expect(mail.text).toContain("24 horas");
   });
 
+  it("REQ-11766: si el correo del enlace falla, el resultado lo dice y trae el enlace", async () => {
+    const d = linkDeps({ sendCustomer: vi.fn(async () => { throw new Error("Resend 500"); }) });
+    expect(await createPaymentLink({ requestId: "req_1", amount: 5000, currency: "MXN", kind: "total" }, d))
+      .toEqual({ ok: true, url: "https://checkout.stripe.com/c/pay/cs_new", centavos: 500000, sinCorreo: true });
+  });
+
   it("REQ-119: el registro guarda monto, moneda original, tipo de cambio, colchón, sesión y vencimiento de 24 h", async () => {
     const d = linkDeps();
     await createPaymentLink({ requestId: "req_1", amount: 50, currency: "EUR", kind: "liquidacion" }, d);

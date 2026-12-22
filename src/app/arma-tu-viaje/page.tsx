@@ -212,7 +212,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     const milaHref = porDia.empty || !carritoMilaOn(env, isPreviewHost(host)) ? null : await (async () => {
         try {
             const [{ codigoDelDueno }, { carritoMilaDeps }] = await Promise.all([import('@/cart/carrito-mila'), import('@/cart/carrito-deps')]);
-            return enlaceMila(contact.whatsapp, await codigoDelDueno(await carritoMilaDeps(true), cookieCarrito));
+            return enlaceMila(contact.whatsapp, await codigoDelDueno(await carritoMilaDeps(true), cookieCarrito), lang);
         } catch (e) { console.error('[arma-tu-viaje] código para Mila:', (e as Error).message); return null; }
     })();
 

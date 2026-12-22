@@ -89,6 +89,9 @@ describe("Panel de reserva de la ficha única (componentes)", () => {
     expect(ft).toContain('data-ayuda="asesor"');
     expect(ft).not.toContain("Mila");
     expect(ft).not.toContain("Apártalo");
+    // REQ-11788: bajo otro control la ayuda va con contorno; el rojo es solo de «Reservar» (UX-02).
+    expect(ft).not.toContain("bg-[#C12909]");
+    expect(mila).toContain("bg-[#C12909]");
     expect(r(createElement(AdvisorLink, { view: null }))).toBe("");
   });
 
@@ -128,7 +131,7 @@ describe("REQ-10925: controles registrados para la ficha", () => {
     expect(out).toContain('data-control="request-form"');
     expect(out).toContain('id="disponibilidad"'); // REQ-11327: ancla para la barra de celular
     expect(out).toContain('href="/reservar/recoleta"');
-    expect(out).toContain(">Reservar<");
+    expect(out).toContain(">Lo quiero<");
     expect(out).not.toContain("asesor");
     // Un partido (asesor) o FREETOUR nunca reciben el botón de Tangol (INC-020).
     expect(fichaControls({ ...tg, booking: { mode: "advisor", chargedBy: "none", leadHours: null } }, { reserveFlowOn: true })).toEqual({});

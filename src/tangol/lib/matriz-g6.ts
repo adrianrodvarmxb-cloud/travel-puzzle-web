@@ -67,3 +67,7 @@ export function primerDiaOfrecido(cal: ProviderCalendar | null): string | null {
   for (const m of cal?.months ?? []) for (const d of m.days) if (d.bookable) return d.date;
   return null;
 }
+
+/** REQ-11150: Tangol rechaza un servicio inexistente con un 400 («Tour Id not found») que la pasarela entrega como error; eso es un rechazo, un corte de red no. */
+// REQ-11150
+export const rechazoDeTangol = (mensaje: string): boolean => /\(Tangol:.*not found\b/i.test(mensaje);
