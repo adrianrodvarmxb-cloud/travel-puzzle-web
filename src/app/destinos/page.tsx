@@ -10,7 +10,7 @@ import { experiencesCount } from '@/tours/lib/catalog-name';
 import { formatCount } from '@/home/lib/format';
 import { destinosHub } from '@/destinations/lib/destinos-hub';
 import { AtraccionesNav } from '@/components/destinations/AtraccionesNav'; // REQ-11759
-import { atraccionesDestacadas } from '@/search/lib/pagina-destino';
+import { atraccionesDestacadas, etiquetaAtraccion } from '@/search/lib/pagina-destino';
 import { SectionBoundary } from '@/components/common/SectionBoundary';
 import { DestinosSearch } from '@/components/destinations/hub/DestinosSearch';
 import { TopDestinations } from '@/components/destinations/hub/TopDestinations';
@@ -38,6 +38,7 @@ export default async function DestinosPage() {
     const tree = await getDestinationsIn(lang);
     const p = destinosPage(tree, siteUrl(), lang);
     const lugares = atraccionesDestacadas(lang === 'es' ? tree : await getDestinations());
+    const ciudades = new Map(tree.flatMap((c) => c.cities.map((ci) => [ci.href, ci.name] as const)));
     const hub = HUB_V2 ? destinosHub(tree, lang) : null;
     return (
         <DestinationsLayout eyebrow={k.destinosEyebrow} h1={p.h1} intro={k.destinosIntro} crumbs={p.crumbs} featured={p.featured} jsonLd={p.jsonLd}>
@@ -47,7 +48,7 @@ export default async function DestinosPage() {
                     <DestinosSearch lang={lang} continents={hub.continents.map((g) => g.continent)} />
                     <TopDestinations lang={lang} cities={hub.top} />
                     {/* REQ-11759: las atracciones con más tours; las demás salen en la página de su ciudad. */}
-                    <AtraccionesNav lugares={lugares} lang={lang} />
+                    <AtraccionesNav lugares={lugares} lang={lang} nombre={(a) => etiquetaAtraccion(a, lang, ciudades.get(a.city.href) ?? a.city.name)} />
                     <SectionBoundary name="destinos-mapa"><HubMap lang={lang} /></SectionBoundary>
                     <ContinentTabs lang={lang} groups={hub.continents} />
                     <CountriesAZ lang={lang} groups={hub.az} />

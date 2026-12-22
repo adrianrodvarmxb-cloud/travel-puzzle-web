@@ -4,7 +4,7 @@ import { isFichaPath } from "@/seo/lib/ficha-contract";
 import { buildSitemaps } from "@/seo/lib/sitemaps";
 import { fx, tour, words } from "../fixtures/destinos";
 import { atraccionCopy, atraccionEn, atraccionLangs, atracciones, esAtraccionPath } from "./atracciones";
-import { atraccionesDestacadas, paginaExacta, sugerirAtracciones } from "@/search/lib/pagina-destino";
+import { atraccionesDestacadas, etiquetaAtraccion, paginaExacta, sugerirAtracciones } from "@/search/lib/pagina-destino";
 import { ATRACCIONES } from "./atracciones-lista";
 import { destinationTree } from "./catalog";
 import { atraccionPage, sitemapInput } from "./page-model";
@@ -120,5 +120,8 @@ describe("REQ-11759: buscar un destino o una atracción abre su página", () => 
   it("REQ-11759: el bloque de /destinos no repite una ciudad más de lo permitido", () => {
     expect(atraccionesDestacadas(t, 24, 1).length).toBeLessThanOrEqual(new Set(t.flatMap((c) => c.cities)).size);
     expect(atraccionesDestacadas(t, 1)).toHaveLength(1);
+    const con = (es: string) => ({ atraccion: { es, en: es } }) as Parameters<typeof etiquetaAtraccion>[0];
+    expect(etiquetaAtraccion(con("Casco Antiguo"), "es", "Panamá")).toBe("Casco Antiguo, Panamá");
+    expect(etiquetaAtraccion(con("Castillo de Praga"), "es", "Praga")).toBe("Castillo de Praga");
   });
 });

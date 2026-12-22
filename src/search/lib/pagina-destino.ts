@@ -38,5 +38,9 @@ export function atraccionesDestacadas(tree: CountryNode[], max = 24, porCiudad =
   return atracciones(tree).filter((a) => { const k = n.get(a.city.href) ?? 0; n.set(a.city.href, k + 1); return k < porCiudad; }).slice(0, max);
 }
 
-/** Etiqueta de la sugerencia: «Torre Eiffel, París». */
-export const etiquetaAtraccion = (a: AtraccionPagina, lang: string, ciudad: string) => `${atraccionNombre(a.atraccion, lang)}, ${ciudad}`;
+/** «Torre Eiffel, París»; «Castillo de Praga» ya dice su ciudad y va solo. */
+// REQ-11759
+export const etiquetaAtraccion = (a: AtraccionPagina, lang: string, ciudad: string) => {
+  const nombre = atraccionNombre(a.atraccion, lang);
+  return fold(nombre).includes(fold(ciudad)) ? nombre : `${nombre}, ${ciudad}`;
+};

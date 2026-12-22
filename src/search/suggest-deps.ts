@@ -25,7 +25,7 @@ export function suggestDeps(): SuggestDeps {
       const lang = pickLanguage(language) as SupportedLanguage;
       const [es, tree] = await Promise.all([getDestinations(), getDestinationsIn(lang)]);
       const url = (href: string) => (localeUrlsEnabled(process.env as Record<string, string | undefined>) ? localizePath(href, lang) : href);
-      const hrefs = new Map(es.flatMap((c) => [[`pais:${c.id}`, url(c.href)] as const, ...c.cities.map((ci) => [`ciudad:${ci.id}`, url(ci.href)] as const)]));
+      const hrefs = new Map(es.flatMap((c) => [[`pais:${c.id}`, { href: url(c.href), count: c.cities.reduce((n, ci) => n + ci.activeTours, 0) }] as const, ...c.cities.map((ci) => [`ciudad:${ci.id}`, { href: url(ci.href), count: ci.activeTours }] as const)]));
       const nombres = new Map(tree.flatMap((c) => c.cities.map((ci) => [ci.href, ci.name] as const)));
       return { hrefs, attractions: sugerirAtracciones(es, q).map((a) => ({ label: etiquetaAtraccion(a, lang, nombres.get(a.city.href) ?? a.city.name), href: url(a.href), count: a.tours.length })) };
     },
