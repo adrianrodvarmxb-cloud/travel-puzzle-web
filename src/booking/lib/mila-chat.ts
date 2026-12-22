@@ -35,7 +35,7 @@ const PASO: Record<FlowStep, string> = { "date-time": "fecha y horario", people:
 export function milaContexto(c: MilaCompra): string {
   const o = c.opcion, p = c.personas, traslado = o && transferFromDescription(o.name);
   return [`viaje con slug «${c.slug}» (su ficha completa sale con ver_viaje)`, `va en el paso «${PASO[c.paso]}»`, o && `opción elegida «${o.name.slice(0, 120)}»`, o?.startTime && `salida ${o.startTime}`,
-    traslado === false && "esta opción NO incluye traslados aunque la ficha los mencione", traslado && "esta opción incluye traslados",
+    traslado === false && "esta opción NO incluye traslados aunque la ficha los mencione: no la recogen en su hotel, llega por su cuenta", traslado && "esta opción incluye traslados",
     o?.hoursCancelation && `esta opción se cancela sin cargo hasta ${o.hoursCancelation} horas antes de la salida`,
     c.fecha && `fecha elegida ${c.fecha}`, p && `${p.adults} adultos, ${p.children} niños, ${p.infants} bebés`, c.total && `total ${c.total}`].filter(Boolean).join("; ").slice(0, 600);
 }

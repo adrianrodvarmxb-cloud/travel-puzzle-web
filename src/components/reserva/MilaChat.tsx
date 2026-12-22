@@ -31,7 +31,11 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
     const [texto, setTexto] = useState('');
     const [estado, setEstado] = useState<'listo' | 'escribiendo' | 'fallo'>('listo');
 
-    useEffect(() => { lista.current?.scrollTo({ top: lista.current.scrollHeight }); }, [platica, estado]);
+    // Al contestar se ve desde la pregunta: así la respuesta se lee desde su primera línea.
+    useEffect(() => {
+        const l = lista.current, pregunta = estado === 'listo' ? [...(l?.querySelectorAll<HTMLElement>('[data-yo]') ?? [])].at(-1) : null;
+        l?.scrollTo({ top: pregunta ? pregunta.offsetTop - l.offsetTop - 12 : l.scrollHeight });
+    }, [platica, estado]);
 
     const guardar = (p: Platica) => {
         setPlatica(p);
@@ -84,7 +88,7 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
                 <p data-mila-resumen className="bg-white/5 px-4 py-2 text-sm text-white/85">{resumen}</p>
                 <div ref={lista} role="log" aria-live="polite" tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 py-3">
                     <p className={`${burbuja} self-start bg-[#1B2A5E]`}>{c.hello}</p>
-                    {mensajes.map((m, i) => <p key={i} className={`${burbuja} ${m.yo ? 'self-end bg-[#1D3FB8]' : 'self-start bg-[#1B2A5E]'}`}><ConLigas t={m.t} /></p>)}
+                    {mensajes.map((m, i) => <p key={i} data-yo={m.yo || undefined} className={`${burbuja} ${m.yo ? 'self-end bg-[#1D3FB8]' : 'self-start bg-[#1B2A5E]'}`}><ConLigas t={m.t} /></p>)}
                     {estado === 'escribiendo' && <p className="animate-pulse text-sm text-white/80 motion-reduce:animate-none">{c.typing}</p>}
                     {estado === 'fallo' && <p role="alert" className="text-sm font-semibold text-[#FFB4A3]">{c.fail}</p>}
                     {!mensajes.length && (
