@@ -3032,7 +3032,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11484 | ALTO TOTAL a proveedores hasta firmar el flujo | NUEVO (PO, 17-12-2026; libro —) | `docs/requisitos.md` | sin prueba unitaria (VALIDACIÓN) | CUMPLIDO |
 | REQ-11485 | Mila envía todo correo a proveedor con firma y copia | NUEVO (PO, 17-12-2026; libro H-20) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | EN CURSO |
 | REQ-11486 | Plugin code-review en cada PR | NUEVO (PO, 17-12-2026; libro H-19a) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
-| REQ-11487 | Plugin dishonest-code-audit sobre sync y cobro | NUEVO (PO, 17-12-2026; libro H-19b) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
+| REQ-11487 | Plugin dishonest-code-audit sobre sync y cobro | NUEVO (PO, 17-12-2026; libro H-19b) | `docs/requisitos.md` | sin prueba unitaria (TAREA): informe auditorias/dishonest-code-2026-12-22 en el Proyecto | CUMPLIDO |
 | REQ-11488 | Plugin spec-security-review con Claude Security | NUEVO (PO, 17-12-2026; libro H-19c) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11489 | Enviar convenio v1 a Inca World y borrador a Turismo Asiático | NUEVO (PO, 17-12-2026; libro H-25) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | NO CUMPLIDO |
 | REQ-11490 | Seguimiento a Multitravel | NUEVO (PO, 17-12-2026; libro H-26) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
