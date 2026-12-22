@@ -6,6 +6,7 @@ import { isProviderCurrencyText } from "@/trips/lib/money";
  * ruta de precio local, REQ-10874) y el botón que lleva al panel (ancla `#reserva`); sin precio, solo el botón.
  * Sin neto ni margen: el precio es el público que ya trae el panel. La barra no sale sin control de reserva.
  */
+import { LO_QUIERO } from "./lo-quiero";
 import type { FichaLang } from "./model";
 import type { PanelView } from "./panel-view";
 
@@ -24,14 +25,12 @@ export interface MobileBarView {
 
 export const MOBILE_BAR_ANCHOR = "reserva";
 
-const CTA: Record<FichaLang, Record<"request-form" | "purchase-box" | "calendar" | "advisor", string>> = {
-  es: { "request-form": "Solicitar reserva", "purchase-box": "Comprar", calendar: "Reservar", advisor: "Apartar con un asesor" },
-  en: { "request-form": "Request booking", "purchase-box": "Buy", calendar: "Book", advisor: "Book with an advisor" },
-  pt: { "request-form": "Solicitar reserva", "purchase-box": "Comprar", calendar: "Reservar", advisor: "Reservar com um consultor" },
-  fr: { "request-form": "Demander la réservation", "purchase-box": "Acheter", calendar: "Réserver", advisor: "Réserver avec un conseiller" },
-  de: { "request-form": "Buchung anfragen", "purchase-box": "Kaufen", calendar: "Buchen", advisor: "Mit Berater buchen" },
-  it: { "request-form": "Richiedi prenotazione", "purchase-box": "Acquista", calendar: "Prenota", advisor: "Prenota con un consulente" },
+/** Sin compra en línea, el botón dice quién atiende; con ella, REQ-11788: «Lo quiero». */
+const ASESOR: Record<FichaLang, string> = {
+  es: "Apartar con un asesor", en: "Book with an advisor", pt: "Reservar com um consultor",
+  fr: "Réserver avec un conseiller", de: "Mit Berater buchen", it: "Prenota con un consulente",
 };
+const EN_LINEA = ["request-form", "purchase-box", "calendar"];
 
 /** REQ-11458: en la barra solo «Equivale a €84 EUR»; «Precio final en pesos» ya está en el panel y cortaba la línea. */
 // REQ-11458
@@ -45,8 +44,8 @@ export function notaBarra(note: string | null): string | null {
 // REQ-10910
 export function mobileBarView(panel: PanelView, lang: FichaLang): MobileBarView | null {
   const control = panel.plan.control;
-  const c = CTA[lang] ?? CTA.es;
-  const cta = c[control as keyof typeof c];
+  const textos = EN_LINEA.includes(control) ? LO_QUIERO : control === "advisor" ? ASESOR : null; // REQ-11788
+  const cta = textos && (textos[lang] ?? textos.es);
   if (!cta) return null;
   return {
     priceText: panel.price?.text?.trim() || null,

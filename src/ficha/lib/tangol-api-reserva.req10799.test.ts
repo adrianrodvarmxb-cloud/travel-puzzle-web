@@ -50,7 +50,7 @@ describe("REQ-10799: fichas de Tangol reservan por su API y sin logos de tercero
     // Panel: control `request-form` (cobra Travel Puzzle en línea), registrado como botón a /reservar/<slug>.
     const plan = panelPlan(f, { bookings: true, paidTours: true, directPurchase: true, onlineRequest: flowOn });
     expect(plan).toMatchObject({ control: "request-form", chargedBy: "travelpuzzle", paymentNote: "pay-online-instant", fellBackToAdvisor: false });
-    expect(tangolReserveLink(f, flowOn)).toEqual({ href: "/reservar/glaciar-perito-moreno", label: "Reservar" });
+    expect(tangolReserveLink(f, flowOn)).toEqual({ href: "/reservar/glaciar-perito-moreno", label: "Lo quiero", sigue: "Eliges fecha y personas en el siguiente paso." });
     // Flujo tras el botón: canal API de Tangol, con nuestro Stripe.
     expect(bookingFlow(f, plan, { unified: flowOn })).toMatchObject({ channel: "tangol-api", payment: "stripe-travelpuzzle" });
     // Otro proveedor nunca recibe el botón de la API de Tangol (INC-020).
