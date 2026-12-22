@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { destinationTree, findCity } from "./catalog";
 import { fx, tour } from "../fixtures/destinos";
-import { tourStandsAlone, TOUR_MIN_REVIEWS } from "./indexing";
+import { fichaIndexable, tourStandsAlone, TOUR_MIN_REVIEWS } from "./indexing";
 import { tourLangs } from "./locale";
 import { sitemapInput, tourPage } from "./page-model";
 import { buildSitemaps } from "@/seo/lib/sitemaps";
@@ -58,5 +58,33 @@ describe("REQ-11687: ficha con reseñas indexable en ciudad chica", () => {
     expect(mx).toContain(pick("Oaxaca mágico").href);
     expect(mx).not.toContain(pick("Monte Albán").href);
     expect(files["sitemap-destinos.xml"]).not.toContain(`${site}/destinos/mx/oaxaca<`);
+  });
+});
+
+describe("REQ-11753: toda ficha con costo se indexa sola, de cualquier proveedor", () => {
+  const solo = destinationTree({ ...fx, tours: ["tangol", "freetour"].map((providerId, i) => ({ ...tour(11, 1, { title: `Pago ${providerId}`, titleEn: "Paid", reviews: 0 }), providerId, isFreeTour: false, price: 50 + i })), trips: [], now });
+  const s = findCity(solo, "mx", "oaxaca")!;
+  it("REQ-11753: con costo y sin reseñas, en ciudad y país no indexables: index, idiomas y sitemap", () => {
+    expect(s.country.indexable).toBe(false);
+    expect(s.city.paidTours).toHaveLength(2);
+    const { files } = buildSitemaps(sitemapInput(solo, site));
+    for (const t of s.city.paidTours) {
+      expect(tourPage({ ...s, tour: t, siteUrl: site, lang: "es" }).meta.index).toBe(true);
+      expect(tourLangs(t, s.city, s.country)).toEqual(["es", "en"]);
+      expect(files["sitemap-tours-mx.xml"]).toContain(t.href);
+    }
+    expect(files["sitemap-destinos.xml"] ?? "").not.toContain(`${site}/destinos/mx<`);
+  });
+  it("REQ-11753: el viaje de agencia también; el free tour sigue la regla de REQ-11687", () => {
+    const no = { indexed: false }, pais = { indexable: true };
+    expect(fichaIndexable({ kind: "own", reviews: 0 }, no, { indexable: false })).toBe(true);
+    expect(fichaIndexable({ kind: "free", reviews: 9 }, no, pais)).toBe(false);
+    expect(fichaIndexable({ kind: "free", reviews: 10 }, no, pais)).toBe(true);
+    expect(fichaIndexable({ kind: "free", reviews: 0 }, { indexed: true }, pais)).toBe(true);
+  });
+  it("REQ-11755: el Product lleva la descripción propia de la página", () => {
+    const desc = (id: string) => (tourPage({ ...s, tour: s.city.paidTours.find((t) => t.providerId === id)!, siteUrl: site, lang: "es" }).jsonLd[0] as { description?: string }).description;
+    expect(desc("tangol")).toBeTruthy();
+    expect(desc("freetour")).toBeUndefined(); // REQ-805
   });
 });
