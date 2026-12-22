@@ -3206,4 +3206,4 @@ Definiciones cumplidas: REQ-1384, 1387, 3426, 3439, 3455, 3456, 10727. Cancelado
 |---|---|---|---|---|---|
 | REQ-774 | Respaldo crudo encendido y escribiendo | RETRO | `wrangler.jsonc`, `src/ingest/` | `src/ingest/lib/flags.test.ts` | CUMPLIDO |
 | REQ-11722 | El índice del buscador nunca queda vacío | NUEVO | `src/search/fts-search.ts` | `src/search/fts-search.test.ts` | CUMPLIDO |
-| REQ-11483 | Candado antes de cada correo a proveedor | NUEVO | `candado-proveedor.ts` | pruebas REQ-11457 | CUMPLIDO |
+| REQ-11483 | Candado antes de cada correo a proveedor | NUEVO | `candado-proveedor.ts` | `src/proveedores/lib/candado-proveedor.test.ts` | CUMPLIDO |

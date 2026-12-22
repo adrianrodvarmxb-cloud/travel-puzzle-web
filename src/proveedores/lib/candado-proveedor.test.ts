@@ -19,7 +19,7 @@ describe("REQ-11457 (hallazgo H-34, candado proveedor del PO 17-12): ningún cor
     expect(revisarCandadoProveedor(lleno, { llevaAcuerdo: false })).toEqual([]);
   });
 
-  it("REQ-11457: sin la sección, o con un paso faltante, en «no» o sin evidencia, no sale", () => {
+  it("REQ-11483: sin la sección, o con un paso faltante, en «no» o sin evidencia, no sale (REQ-11457)", () => {
     expect(revisarCandadoProveedor(null, { llevaAcuerdo: false })).toHaveLength(8);
     const sin3 = lleno.replace(/^3\..*$/m, "");
     expect(revisarCandadoProveedor(sin3, { llevaAcuerdo: false }).join(" ")).toMatch(/3/);
