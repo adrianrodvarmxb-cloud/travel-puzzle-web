@@ -50,3 +50,11 @@ describe("REQ-11143: viajeros estructurados para MakeBooking", () => {
     expect(parseTravellersLine(notes)).toEqual(viajeros);
   });
 });
+
+describe("REQ-11769: la fecha de nacimiento viaja en la línea de viajeros", () => {
+  it("REQ-11769: ida y vuelta con fecha; una nota anterior sin fecha se sigue leyendo", () => {
+    const v = [{ kind: "adult" as const, firstName: "Ana", lastName: "Pérez", age: null, birthDate: "1988-03-04" }];
+    expect(parseTravellersLine(travellersMachineLine(v))).toEqual(v);
+    expect(parseTravellersLine('[viajeros-v1] [{"k":"adult","f":"Ana","l":"Pérez","a":null}]')).toEqual([{ kind: "adult", firstName: "Ana", lastName: "Pérez", age: null }]);
+  });
+});

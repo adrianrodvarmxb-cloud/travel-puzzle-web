@@ -10,7 +10,27 @@ export function CondicionesBlock({ view, text }: { view: ConditionsView; text: {
         <section data-bloque="condiciones" className="mb-8">
             <h2 className="mb-3 font-display text-xl font-bold text-white">{text.heading}</h2>
             {view.cancellation && (
-                <p data-cancelacion className="mb-4 text-[#E3E9F7]"><span className="font-semibold text-white">{text.cancellation}:</span> {view.cancellation}</p>
+                <p data-cancelacion className="mb-4 leading-relaxed text-[#E3E9F7]"><span className="font-semibold text-white">{text.cancellation}:</span> {view.cancellation}</p>
+            )}
+            {view.tiers && (
+                <div className="mb-8 mt-5 max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-[#0E1A40]">{/* REQ-10915 */}
+                    <table data-tramos-cancelacion className="w-full text-left text-base leading-6 text-[#E3E9F7]">
+                        <thead className="text-sm text-[#A9B6D6]">
+                            <tr>
+                                <th scope="col" className="px-5 py-4 font-medium">{view.tiers.head.plazo}</th>
+                                <th scope="col" className="px-5 py-4 text-right font-medium">{view.tiers.head.reembolso}</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/10 border-t border-white/10">
+                            {view.tiers.rows.map((t) => (
+                                <tr key={t.plazo}>
+                                    <th scope="row" className="px-5 py-4 font-normal">{t.plazo}</th>
+                                    <td className="px-5 py-4 text-right font-semibold tabular-nums text-white">{t.reembolso}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             )}
             {view.howSteps.length > 0 && (
                 <div>
