@@ -1,6 +1,6 @@
 // REQ-11775: edad que el proveedor permite, leída de sus textos reales (D1 de producción, 22-12-2026, datos públicos). npx vitest run src/ficha/lib/edad-permitida.test.ts
 import { describe, expect, it } from "vitest";
-import { edadesConLimite, edadPermitida, edadPermitidaTexto, menoresPermitidos, respuestaNinos } from "./edad-permitida";
+import { avisoEdad, edadAdultos, edadesConLimite, edadPermitida, edadPermitidaTexto, menoresPermitidos, respuestaNinos } from "./edad-permitida";
 
 const NINO = { childFrom: 3, childTo: 9, infantFrom: 0, infantTo: 2 };
 
@@ -69,5 +69,17 @@ describe("REQ-11775: la tarifa de niño se recorta a la edad permitida", () => {
     expect(respuestaNinos({ min: 12, max: null }, null, "es")).toBe("Sí. Edad permitida: desde 12 años.");
     expect(respuestaNinos({ min: 9, max: null }, { childFrom: 9, childTo: 9 }, "es")).toBe("Sí. Edad permitida: desde 9 años. Tarifa de niño: 9 años.");
     expect(respuestaNinos(null, NINO, "es")).toBeNull();
+  });
+
+  it("REQ-11775: «Adultos» dice su propia edad y el aviso dice a quién no se admite, en los 6 idiomas", () => {
+    expect(edadAdultos({ min: 18, max: 50 }, null, false, "es")).toBe("18 a 50 años");
+    expect(edadAdultos({ min: 8, max: 65 }, { childFrom: 8, childTo: 9 }, true, "es")).toBe("10 a 65 años");
+    expect(edadAdultos(null, NINO, true, "es")).toBe("desde 10 años");
+    expect(edadAdultos(null, null, false, "es")).toBeNull();
+    expect(avisoEdad({ min: 18, max: 50 }, "es")).toBe("No admite menores de 18 ni mayores de 50 años.");
+    expect(avisoEdad({ min: 8, max: null }, "es")).toBe("No admite menores de 8 años.");
+    expect(avisoEdad({ min: null, max: 65 }, "es")).toBe("No admite mayores de 65 años.");
+    expect(avisoEdad(null, "es")).toBeNull();
+    for (const l of ["es", "en", "pt", "fr", "de", "it"]) expect(avisoEdad({ min: 18, max: 50 }, l)).toMatch(/18.*50/);
   });
 });

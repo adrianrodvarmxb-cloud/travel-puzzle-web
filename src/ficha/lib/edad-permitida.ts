@@ -65,14 +65,14 @@ export function menoresPermitidos(ages: FichaKeyFacts["ages"], permitida: EdadPe
   return { ninos: ages !== null, bebes: ages?.infantTo !== undefined };
 }
 
-interface Copy { label: string; rango: (a: number, b: number) => string; exacta: (n: number) => string; desde: (n: number) => string; hasta: (n: number) => string; tarifaNino: string; si: string; no: string }
+interface Copy { label: string; rango: (a: number, b: number) => string; exacta: (n: number) => string; desde: (n: number) => string; hasta: (n: number) => string; tarifaNino: string; si: string; no: string; noMenores: (n: number) => string; noMayores: (n: number) => string; noFuera: (a: number, b: number) => string }
 const COPY: Record<FichaLang, Copy> = {
-  es: { label: "Edad permitida", rango: (a, b) => `${a} a ${b} años`, exacta: (n) => `${n} años`, desde: (n) => `desde ${n} años`, hasta: (n) => `hasta ${n} años`, tarifaNino: "Tarifa de niño", si: "Sí", no: "No" },
-  en: { label: "Age allowed", rango: (a, b) => `${a} to ${b} years`, exacta: (n) => `${n} years`, desde: (n) => `from ${n} years`, hasta: (n) => `up to ${n} years`, tarifaNino: "Child rate", si: "Yes", no: "No" },
-  pt: { label: "Idade permitida", rango: (a, b) => `${a} a ${b} anos`, exacta: (n) => `${n} anos`, desde: (n) => `a partir de ${n} anos`, hasta: (n) => `até ${n} anos`, tarifaNino: "Tarifa infantil", si: "Sim", no: "Não" },
-  fr: { label: "Âge autorisé", rango: (a, b) => `${a} à ${b} ans`, exacta: (n) => `${n} ans`, desde: (n) => `à partir de ${n} ans`, hasta: (n) => `jusqu’à ${n} ans`, tarifaNino: "Tarif enfant", si: "Oui", no: "Non" },
-  de: { label: "Zulässiges Alter", rango: (a, b) => `${a} bis ${b} Jahre`, exacta: (n) => `${n} Jahre`, desde: (n) => `ab ${n} Jahren`, hasta: (n) => `bis ${n} Jahre`, tarifaNino: "Kindertarif", si: "Ja", no: "Nein" },
-  it: { label: "Età consentita", rango: (a, b) => `${a}–${b} anni`, exacta: (n) => `${n} anni`, desde: (n) => `da ${n} anni`, hasta: (n) => `fino a ${n} anni`, tarifaNino: "Tariffa bambini", si: "Sì", no: "No" },
+  es: { label: "Edad permitida", rango: (a, b) => `${a} a ${b} años`, exacta: (n) => `${n} años`, desde: (n) => `desde ${n} años`, hasta: (n) => `hasta ${n} años`, tarifaNino: "Tarifa de niño", si: "Sí", no: "No", noMenores: (n) => `No admite menores de ${n} años.`, noMayores: (n) => `No admite mayores de ${n} años.`, noFuera: (a, b) => `No admite menores de ${a} ni mayores de ${b} años.` },
+  en: { label: "Age allowed", rango: (a, b) => `${a} to ${b} years`, exacta: (n) => `${n} years`, desde: (n) => `from ${n} years`, hasta: (n) => `up to ${n} years`, tarifaNino: "Child rate", si: "Yes", no: "No", noMenores: (n) => `Not open to anyone under ${n}.`, noMayores: (n) => `Not open to anyone over ${n}.`, noFuera: (a, b) => `Not open to anyone under ${a} or over ${b}.` },
+  pt: { label: "Idade permitida", rango: (a, b) => `${a} a ${b} anos`, exacta: (n) => `${n} anos`, desde: (n) => `a partir de ${n} anos`, hasta: (n) => `até ${n} anos`, tarifaNino: "Tarifa infantil", si: "Sim", no: "Não", noMenores: (n) => `Não aceita menores de ${n} anos.`, noMayores: (n) => `Não aceita maiores de ${n} anos.`, noFuera: (a, b) => `Não aceita menores de ${a} nem maiores de ${b} anos.` },
+  fr: { label: "Âge autorisé", rango: (a, b) => `${a} à ${b} ans`, exacta: (n) => `${n} ans`, desde: (n) => `à partir de ${n} ans`, hasta: (n) => `jusqu’à ${n} ans`, tarifaNino: "Tarif enfant", si: "Oui", no: "Non", noMenores: (n) => `Non accessible aux moins de ${n} ans.`, noMayores: (n) => `Non accessible aux plus de ${n} ans.`, noFuera: (a, b) => `Non accessible aux moins de ${a} ans ni aux plus de ${b} ans.` },
+  de: { label: "Zulässiges Alter", rango: (a, b) => `${a} bis ${b} Jahre`, exacta: (n) => `${n} Jahre`, desde: (n) => `ab ${n} Jahren`, hasta: (n) => `bis ${n} Jahre`, tarifaNino: "Kindertarif", si: "Ja", no: "Nein", noMenores: (n) => `Nicht für Personen unter ${n} Jahren.`, noMayores: (n) => `Nicht für Personen über ${n} Jahre.`, noFuera: (a, b) => `Nicht für Personen unter ${a} oder über ${b} Jahre.` },
+  it: { label: "Età consentita", rango: (a, b) => `${a}–${b} anni`, exacta: (n) => `${n} anni`, desde: (n) => `da ${n} anni`, hasta: (n) => `fino a ${n} anni`, tarifaNino: "Tariffa bambini", si: "Sì", no: "No", noMenores: (n) => `Non ammette minori di ${n} anni.`, noMayores: (n) => `Non ammette maggiori di ${n} anni.`, noFuera: (a, b) => `Non ammette minori di ${a} né maggiori di ${b} anni.` },
 };
 const copia = (lang: string): Copy => COPY[lang as FichaLang] ?? COPY.es;
 
@@ -95,4 +95,20 @@ export function respuestaNinos(e: EdadPermitida | null | undefined, ages: FichaK
   if (!t) return null;
   const c = copia(lang);
   return `${(e!.min ?? 0) >= 18 ? c.no : c.si}. ${t.label}: ${t.value}.${ages ? ` ${c.tarifaNino}: ${rangoEdad(ages.childFrom, ages.childTo, lang)}.` : ""}`;
+}
+
+/** Edad de «Adultos» en el selector (cada categoría dice la suya, como los referentes): con niños, empieza donde acaba su tarifa. */
+// REQ-11775
+export function edadAdultos(e: EdadPermitida | null | undefined, ages: FichaKeyFacts["ages"], conNinos: boolean, lang: string): string | null {
+  const min = conNinos ? (ages ? ages.childTo + 1 : null) : (e?.min ?? null);
+  return edadPermitidaTexto({ min, max: e?.max ?? null }, lang)?.value ?? null;
+}
+
+/** «No admite menores de 18 ni mayores de 50 años.», bajo el selector; null si el proveedor no la limita. */
+// REQ-11775
+export function avisoEdad(e: EdadPermitida | null | undefined, lang: string): string | null {
+  const c = copia(lang);
+  const min = e?.min ?? null, max = e?.max ?? null;
+  if (min !== null && max !== null) return c.noFuera(min, max);
+  return min !== null ? c.noMenores(min) : max !== null ? c.noMayores(max) : null;
 }
