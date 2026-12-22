@@ -154,15 +154,30 @@ export function sessionNavLinks(
 }
 
 export interface PanelLink extends NavLink { icon: string }
-const PANEL: Record<string, { trips: string; requests: string }> = {
-  es: { trips: "Gestor de viajes", requests: "Solicitudes" },
-  en: { trips: "Trip manager", requests: "Requests" },
+const PANEL: Record<string, { trips: string; requests: string; rates: string; drafts: string; reviews: string }> = {
+  es: { trips: "Gestor de viajes", requests: "Solicitudes", rates: "Tarifas de proveedores", drafts: "Borradores a proveedores", reviews: "Reseñas" },
+  en: { trips: "Trip manager", requests: "Requests", rates: "Supplier rates", drafts: "Supplier drafts", reviews: "Reviews" },
 };
-/** REQ-1531: el Panel de ADMIN solo enlaza páginas que existen. */
+/** REQ-1531: el Panel de ADMIN solo enlaza páginas que existen. REQ-11703: también Tarifas, Borradores y Reseñas. */
 export function adminPanelLinks(lang: string): PanelLink[] {
   const t = PANEL[lang] ?? PANEL.en;
   return [
     { href: "/admin/viajes", label: t.trips, icon: "🧩" },
     { href: "/admin/solicitudes", label: t.requests, icon: "📋" },
+    { href: "/admin/tarifas", label: t.rates, icon: "💱" }, // REQ-11703
+    { href: "/admin/borradores", label: t.drafts, icon: "✉️" }, // REQ-11703
+    { href: "/admin/resenas", label: t.reviews, icon: "⭐" }, // REQ-11703
   ];
+}
+
+/** REQ-11703: barra de arriba de cada pantalla del gestor (mismas secciones que el Panel), con la actual marcada. */
+const SECCIONES = [
+  { href: "/admin/viajes", label: "Viajes" },
+  { href: "/admin/solicitudes", label: "Solicitudes" },
+  { href: "/admin/tarifas", label: "Tarifas" },
+  { href: "/admin/borradores", label: "Borradores" },
+  { href: "/admin/resenas", label: "Reseñas" },
+] as const;
+export function adminSecciones(actual: string): { href: string; label: string; actual: boolean }[] {
+  return SECCIONES.map((x) => ({ href: x.href, label: x.label, actual: x.href === actual }));
 }
