@@ -44,6 +44,7 @@ export const EXPORT_QUERIES: ReadonlyArray<{ archivo: string; sql: string }> = [
   { archivo: "provider-record.json", sql: PROVIDER_RECORD_SQL },
   { archivo: "tangol-tours.json", sql: `SELECT "externalId", "syncStatus", "missingRuns", "isActive", "lastSeenAt", "cityId" FROM "Tour" WHERE "providerId" = 'tangol'` }, // REQ-11172: cityId desempata la ciudad de los partidos
   { archivo: "tour-columns.json", sql: TOUR_META_COLUMNS_SQL }, // REQ-11433: ¿ya están las columnas de la 0047?
+  { archivo: "taxonomia-pares.json", sql: `SELECT "clave", "categoriaId", "nueva" FROM "TaxonomiaPar" WHERE "proveedor" = 'tangol'` }, // REQ-11594: lo que decidió el PO
 ];
 
 export interface PasoDiario { paso: number; accion: AccionPaso; sqlAplicado: boolean; copia: "ok" | "incompleta" | "sin-objetos"; decision: DecisionDiaria }
