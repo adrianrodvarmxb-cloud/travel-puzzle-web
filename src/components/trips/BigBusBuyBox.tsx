@@ -2,7 +2,7 @@
 import { PhoneField } from '@/components/forms/PhoneField';
 import { useEffect, useMemo, useState } from 'react';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
-import { buildPurchaseBody, plainPrice, type PublicDay } from '@/octo/lib/public-view';
+import { buildPurchaseBody, defaultQty, optionLabel, plainPrice, unitLabel, type PublicDay } from '@/octo/lib/public-view';
 import type { CityPlan } from '@/octo/lib/catalog';
 import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
 import { AceptaTerminos } from '@/components/reserva/AceptaTerminos';
@@ -57,8 +57,7 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
 
     useEffect(() => {
         if (!option) return;
-        const units = Object.fromEntries(option.units.map((u, i) => [u.id, i === 0 ? 2 : 0]));
-        setQty(units);
+        setQty(defaultQty(option.units));
         const end = new Date(`${today}T12:00:00Z`);
         end.setUTCDate(end.getUTCDate() + DAYS_AHEAD);
         const q = new URLSearchParams({ ref: cityRef, productId, optionId, from: today, to: end.toISOString().slice(0, 10) });
@@ -108,7 +107,7 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
                     {city.products.flatMap((p) =>
                         p.options.map((o) => (
                             <option key={`${p.productId}|${o.optionId}`} value={`${p.productId}|${o.optionId}`}>
-                                {o.name}
+                                {optionLabel(p.name, o.name)}
                                 {o.from ? ` · ${c.from} ${plainPrice(o.from)}` : ''}
                             </option>
                         )),
@@ -134,12 +133,9 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
                 <legend className="mb-1 text-xs uppercase tracking-wide">{c.people}</legend>
                 {option.units.map((u) => (
                     <div key={u.id} className="mb-2 flex items-center justify-between gap-3">
-                        <span>
-                            {u.name}
-                            {u.minAge != null && u.maxAge != null ? ` (${u.minAge}–${u.maxAge})` : ''}
-                        </span>
+                        <span>{unitLabel(u, lang)}</span>
                         <input type="number" min={0} max={20} className={`${input} w-20`} value={qty[u.id] ?? 0}
-                            onChange={(e) => setQty({ ...qty, [u.id]: Math.max(0, Math.min(20, Number(e.target.value) || 0)) })} aria-label={u.name} />
+                            onChange={(e) => setQty({ ...qty, [u.id]: Math.max(0, Math.min(20, Number(e.target.value) || 0)) })} aria-label={unitLabel(u, lang)} />
                     </div>
                 ))}
             </fieldset>
