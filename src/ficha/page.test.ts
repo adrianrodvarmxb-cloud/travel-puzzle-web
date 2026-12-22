@@ -60,6 +60,8 @@ describe("REQ-10859: tour de Tangol → plantilla única", () => {
   it("REQ-10859: las banderas se resuelven una vez desde el entorno; apagadas por omisión", () => {
     expect(pageFlags({})).toMatchObject({ bookings: false, paidTours: false, directPurchase: false, milaEnabled: false, cartEnabled: false, cardHold: false, freetourFaqEnabled: false });
     expect(pageFlags({ BIGBUS_OCTO_ENABLED: "live", STRIPE_HOLD_ENABLED: "true" })).toMatchObject({ directPurchase: true, cardHold: true });
+    expect(pageFlags({}).milaFreetour).toBe(false); // REQ-11788
+    expect(pageFlags({ FREETOUR_CHATBOT_ENABLED: "true" }).milaFreetour).toBe(true); // REQ-11788
   });
 
   it("REQ-10874: el HTML en caché no depende del visitante: aun con país MX el panel va en la moneda del proveedor; con LOCAL_CURRENCY_ENABLED lleva la ruta del precio local", async () => {
