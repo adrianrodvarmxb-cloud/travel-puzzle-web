@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { HERO_POSTER, heroVideoHtml } from '@/home/lib/hero-video';
 
+// Fuera del componente: con un objeto nuevo en cada pintado, React 19 reescribe el HTML y el video vuelve a empezar.
+const VIDEO_HTML = { __html: heroVideoHtml() };
+
 /**
  * REQ-11772 / REQ-11785: portada solo con video. Debajo va su primer cuadro (se pinta al instante y es el respaldo);
  * el video arranca desde el HTML, sin esperar a JavaScript.
@@ -43,7 +46,7 @@ export function HeroVideo({ pauseLabel, playLabel }: { pauseLabel: string; playL
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={HERO_POSTER.wide} alt="" fetchPriority="high" className="h-full w-full object-cover" />
         </picture>
-        <div ref={box} className="absolute inset-0" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: heroVideoHtml() }} />
+        <div ref={box} className="absolute inset-0" suppressHydrationWarning dangerouslySetInnerHTML={VIDEO_HTML} />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.55)_0%,rgba(10,19,48,0.4)_45%,rgba(10,19,48,0.6)_80%,#0A1330_100%)]" />
       </div>
       {/* WCAG 2.2.2: lo que se mueve solo más de 5 s se puede pausar. */}

@@ -11,7 +11,9 @@ describe("REQ-11772: portada del inicio con video, como la de wtm.com", () => {
   it("REQ-11785: el video va en el HTML del servidor y arranca solo, sin esperar a que cargue la página", () => {
     expect(heroVideoHtml()).toMatch(/^<video autoplay muted loop playsinline preload="auto"/);
     const s = readFileSync("src/components/home/v2/HeroVideo.tsx", "utf8");
-    expect(s).toMatch(/dangerouslySetInnerHTML=\{\{ __html: heroVideoHtml\(\) \}\}/);
+    // Objeto fijo: React 19 reescribe el innerHTML (y recrea el video) si el objeto cambia en cada pintado.
+    expect(s).toMatch(/^const VIDEO_HTML = \{ __html: heroVideoHtml\(\) \};$/m);
+    expect(s).toMatch(/dangerouslySetInnerHTML=\{VIDEO_HTML\}/);
     expect(s).not.toMatch(/addEventListener\('load'|whenIdle/);
   });
   it("REQ-11772: con ahorro de datos se quita el video (queda la imagen); hay botón de pausa", () => {
