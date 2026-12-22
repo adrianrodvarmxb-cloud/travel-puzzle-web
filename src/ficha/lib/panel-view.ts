@@ -41,6 +41,8 @@ export interface PanelContext {
   prefill: FichaPrefill;
   /** Mila encendida en la ficha (bandera resuelta por el servidor). */
   milaEnabled: boolean;
+  /** REQ-11788: Mila autorizada también en FREETOUR (`FREETOUR_CHATBOT_ENABLED`, REQ-11205). */
+  milaFreetour?: boolean;
   /** Carrito encendido (bandera resuelta por el servidor). */
   cartEnabled: boolean;
   /** REQ-10874: LOCAL_CURRENCY_ENABLED resuelta por el servidor; encendida, el navegador pide su precio a `/api/precio-local`. */
@@ -115,13 +117,13 @@ export function addToTripView(f: FichaModel, plan: PanelPlan, cartEnabled: boole
   return { label: c.label, quote, note: quote ? c.quote : null, ref: referenciaFicha(f) };
 }
 
-/** Acceso a Mila (o al asesor en FREETOUR o con Mila apagada) con el contexto de la ficha (decisión 41). */
-// REQ-10856
-export function advisorLinkView(f: FichaModel, c: Pick<PanelContext, "whatsapp" | "prefill" | "milaEnabled">): AdvisorLinkView | null {
+/** Acceso a Mila (o al asesor con Mila apagada o sin autorización de FREETOUR) con el contexto de la ficha (decisión 41). */
+// REQ-10856 REQ-11788
+export function advisorLinkView(f: FichaModel, c: Pick<PanelContext, "whatsapp" | "prefill" | "milaEnabled" | "milaFreetour">): AdvisorLinkView | null {
   const href = whatsappLink(c.whatsapp, f, c.prefill);
   if (!href) return null;
   const copy = bookingCopy(f.lang);
-  const mila = c.milaEnabled && f.provider !== FREETOUR_PROVIDER;
+  const mila = c.milaEnabled && (f.provider !== FREETOUR_PROVIDER || c.milaFreetour === true);
   return { kind: mila ? "mila" : "asesor", title: copy.advisorTitle, cta: mila ? milaCta(f.lang) : copy.advisorCta, href };
 }
 
