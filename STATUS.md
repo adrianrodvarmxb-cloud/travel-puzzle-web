@@ -3207,3 +3207,4 @@ Definiciones cumplidas: REQ-1384, 1387, 3426, 3439, 3455, 3456, 10727. Cancelado
 | REQ-11627 | Etapas de Tangol y Fantástica China en D1 | NUEVO | D1 producción | consulta de solo lectura (sin código) | CUMPLIDO |
 
 | REQ-11763 | Mensaje a Mila en el idioma de la página | NUEVO | src/cart/lib/mila.ts | src/cart/lib/mila.test.ts | EN CURSO |
+| REQ-11768 | Visa en pt, fr, it y de | NUEVO | src/ficha/lib/visa-pais.ts, visa-pais-datos.json | src/ficha/lib/visa-pais.test.ts | EN CURSO |
