@@ -19,7 +19,7 @@ export const ATRACCIONES: readonly Atraccion[] = [
   { pais: "mx", ciudad: "ciudad-de-mexico", slug: "coyoacan", es: "Coyoacán", en: "Coyoacán", titulo: /coyoacan/ },
   { pais: "mx", ciudad: "ciudad-de-mexico", slug: "chapultepec", es: "Chapultepec", en: "Chapultepec", titulo: /chapultepec/ },
   { pais: "pe", ciudad: "cusco", cerca: ["machu-picchu", "aguas-calientes", "lima"], slug: "machu-picchu", es: "Machu Picchu", en: "Machu Picchu", titulo: /machu ?picchu/ },
-  { pais: "co", ciudad: "medellin", slug: "comuna-13", es: "Comuna 13", en: "Comuna 13", titulo: /comuna 13/ },
+  { pais: "co", ciudad: "medellin", slug: "comuna-13", es: "Comuna 13", en: "Comuna 13", titulo: /comuna (13|trece)/ },
   { pais: "co", ciudad: "bogota", slug: "catedral-de-sal-de-zipaquira", es: "Catedral de Sal de Zipaquirá", en: "Zipaquirá Salt Cathedral", titulo: /zipaquira/ },
   { pais: "co", ciudad: "bogota", slug: "monserrate", es: "Monserrate", en: "Monserrate", titulo: /monserrate/ },
   { pais: "ar", ciudad: "iguazu", slug: "cataratas-del-iguazu", es: "Cataratas del Iguazú", en: "Iguazu Falls", titulo: /(cataratas|iguazu falls|iguassu falls)/ },
@@ -76,9 +76,9 @@ export function atraccionEn(tree: CountryNode[], pais: string, ciudad: string, s
   return a ? armar(tree, a) : null;
 }
 
-// REQ-11579: las que existen hoy (sitemap); con `ciudad`, solo las de esa ciudad (enlaces).
+// REQ-11579: las que existen hoy (sitemap); con `ciudad`, las de esa ciudad y las que se visitan desde ella (enlaces).
 export function atracciones(tree: CountryNode[], en?: { pais: string; ciudad: string }): AtraccionPagina[] {
-  return ATRACCIONES.filter((a) => !en || (a.pais === en.pais && a.ciudad === en.ciudad)).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null);
+  return ATRACCIONES.filter((a) => !en || (a.pais === en.pais && (a.ciudad === en.ciudad || a.cerca?.includes(en.ciudad)))).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null);
 }
 
 export const atraccionNombre = (a: Atraccion, lang: string) => (lang === "es" ? a.es : a.en);
@@ -92,12 +92,12 @@ export function atraccionLangs(p: AtraccionPagina): SupportedLanguage[] {
 
 type Copy = { seccion: string; h1: string; titulo: string; intro: string };
 const COPY: Record<SupportedLanguage, Copy> = {
-  es: { seccion: "Atracciones", h1: "{n}: tours y excursiones", titulo: "{n}: tours en {c}", intro: "{n}: compara {t} experiencias en {c} o con salida desde ahí. Un asesor te ayuda en español por WhatsApp." },
-  en: { seccion: "Attractions", h1: "{n}: tours and day trips", titulo: "{n}: tours in {c}", intro: "{n}: compare {t} experiences in or from {c}. An advisor helps you on WhatsApp." },
-  pt: { seccion: "Atrações", h1: "{n}: passeios e excursões", titulo: "{n}: passeios em {c}", intro: "{n}: compare {t} experiências em {c} ou com saída de lá. Um assessor ajuda você pelo WhatsApp." },
-  fr: { seccion: "Attractions", h1: "{n} : visites et excursions", titulo: "{n} : visites à {c}", intro: "{n} : comparez {t} expériences à {c} ou au départ de la ville. Un conseiller vous aide sur WhatsApp." },
-  de: { seccion: "Sehenswürdigkeiten", h1: "{n}: Touren und Ausflüge", titulo: "{n}: Touren in {c}", intro: "{n}: {t} Erlebnisse in oder ab {c} im Vergleich. Beratung über WhatsApp." },
-  it: { seccion: "Attrazioni", h1: "{n}: tour ed escursioni", titulo: "{n}: tour a {c}", intro: "{n}: confronta {t} esperienze a {c} o in partenza da lì. Un consulente ti aiuta su WhatsApp." },
+  es: { seccion: "Atracciones", h1: "{n}: tours y excursiones", titulo: "{n}: tours en {c}", intro: "{n}: compara {t} tours y excursiones. Un asesor te ayuda en español por WhatsApp." },
+  en: { seccion: "Attractions", h1: "{n}: tours and day trips", titulo: "{n}: tours in {c}", intro: "{n}: compare {t} tours and day trips. An advisor helps you on WhatsApp." },
+  pt: { seccion: "Atrações", h1: "{n}: passeios e excursões", titulo: "{n}: passeios em {c}", intro: "{n}: compare {t} passeios e excursões. Um assessor ajuda você pelo WhatsApp." },
+  fr: { seccion: "Attractions", h1: "{n} : visites et excursions", titulo: "{n} : visites à {c}", intro: "{n} : comparez {t} visites et excursions. Un conseiller vous aide sur WhatsApp." },
+  de: { seccion: "Sehenswürdigkeiten", h1: "{n}: Touren und Ausflüge", titulo: "{n}: Touren in {c}", intro: "{n}: {t} Touren und Ausflüge im Vergleich. Beratung über WhatsApp." },
+  it: { seccion: "Attrazioni", h1: "{n}: tour ed escursioni", titulo: "{n}: tour a {c}", intro: "{n}: confronta {t} tour ed escursioni. Un consulente ti aiuta su WhatsApp." },
 };
 // REQ-11579: textos con datos reales (conteo y ciudad), sin afirmar nada de la atracción.
 export function atraccionCopy(p: AtraccionPagina, lang: SupportedLanguage, ciudad: string): Copy {

@@ -38,7 +38,7 @@ describe("REQ-11579: página por atracción", () => {
     expect(m.meta.title).toBe("Pirámides de Teotihuacán: tours | Travel Puzzle");
     expect(m.meta.index).toBe(true);
     expect(m.h1).toBe("Pirámides de Teotihuacán: tours y excursiones");
-    expect(m.intro).toContain("compara 3 experiencias");
+    expect(m.intro).toContain("compara 3 tours y excursiones");
     expect(m.crumbs.map((c) => c.href)).toEqual(["/", "/destinos", "/destinos/mx", "/destinos/mx/san-juan-teotihuacan", "/destinos/mx/san-juan-teotihuacan/piramides-de-teotihuacan"]);
     const lista = (m.jsonLd as { "@type": string; itemListElement: unknown[] }[]).find((x) => x["@type"] === "ItemList")!;
     expect(lista.itemListElement).toHaveLength(3);
@@ -62,7 +62,19 @@ describe("REQ-11579: página por atracción", () => {
   it("REQ-11579: la lista no repite direcciones y cada nombre coincide con su propia regla", () => {
     expect(new Set(ATRACCIONES.map((a) => `${a.pais}/${a.ciudad}/${a.slug}`)).size).toBe(ATRACCIONES.length);
     for (const a of ATRACCIONES) for (const n of [a.es, a.en]) expect(a.titulo.test(n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()), n).toBe(true);
-    expect(atracciones(arbol(tres), { pais: "mx", ciudad: "ciudad-de-mexico" })).toEqual([]);
+  });
+
+  it("REQ-11579: la enlazan su ciudad y las cercanas de donde salen sus tours; las demás ciudades no", () => {
+    for (const c of ["san-juan-teotihuacan", "ciudad-de-mexico"]) expect(atracciones(arbol(tres), { pais: "mx", ciudad: c }).map((a) => a.atraccion.slug)).toEqual(["piramides-de-teotihuacan"]);
+    expect(atracciones(arbol(tres), { pais: "mx", ciudad: "cancun" })).toEqual([]);
+  });
+
+  it("REQ-11579: con tours de otras ciudades, la introducción no dice que todos salen de la ciudad", () => {
+    expect(atraccionPage(ver(tres)!, { country: "México", city: "San Juan Teotihuacán" }, site).intro).not.toContain("San Juan");
+  });
+
+  it("REQ-11579: «Comuna Trece» con letra también es la Comuna 13", () => {
+    expect(ATRACCIONES.find((a) => a.slug === "comuna-13")!.titulo.test("tour comuna trece con guias locales")).toBe(true);
   });
 
   it("REQ-11579: el humo no trata una atracción como ficha de tour", () => {
