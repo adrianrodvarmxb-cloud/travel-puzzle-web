@@ -3199,3 +3199,11 @@ Definiciones cumplidas: REQ-1384, 1387, 3426, 3439, 3455, 3456, 10727. Cancelado
 |---|---|---|---|---|---|
 | REQ-11623 | Márgenes de Fantástica China fuera de main | NUEVO | STATUS.md | verificación con grep (sin código) | CUMPLIDO |
 | REQ-11627 | Etapas de Tangol y Fantástica China en D1 | NUEVO | D1 producción | consulta de solo lectura (sin código) | CUMPLIDO |
+
+## Verificación de lo casi hecho (22-12-2026)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-774 | Respaldo crudo encendido y escribiendo | RETRO | `wrangler.jsonc`, `src/ingest/` | `src/ingest/lib/flags.test.ts` | CUMPLIDO |
+| REQ-11722 | El índice del buscador nunca queda vacío | NUEVO | `src/search/fts-search.ts` | `src/search/fts-search.test.ts` | CUMPLIDO |
+| REQ-11483 | Candado antes de cada correo a proveedor | NUEVO | `candado-proveedor.ts` | pruebas REQ-11457 | CUMPLIDO |
