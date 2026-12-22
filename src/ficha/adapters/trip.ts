@@ -95,7 +95,7 @@ export function fichaCancellation(v: unknown, lang: FichaLang, ids: { tripId: st
   const s = policySummary(pol);
   // REQ-11331: con nota del proveedor, la nota completa va en Condiciones y junto al precio la etiqueta corta («Reembolso parcial…»).
   const note = policyNote(pol, lang);
-  if (note) return { hours: null, text: note, tag: policyText(s, tripCopy(lang)) };
+  if (note && !pol.conditional /* REQ-11835: ese texto ya sale en los 6 idiomas, abajo */) return { hours: null, text: note, tag: policyText(s, tripCopy(lang)) };
   // REQ-10915: con más de un tramo, todos salen a la vista en «Condiciones», incluido el «sin cargo».
   const tramos = pol.type === "custom" ? tramosReembolso(pol.tiers, lang).map(({ plazo, reembolso }) => ({ plazo, reembolso })) : [];
   const tiers = tramos.length > 1 ? { tiers: tramos } : {};
