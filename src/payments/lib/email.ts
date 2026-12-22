@@ -185,7 +185,7 @@ const PAGOS: Record<IdiomaRetencion, {
 
 /** REQ-11862: el concepto del pago en el idioma de la compra. */
 const concepto = (k: PaymentKind, lang: IdiomaRetencion) =>
-  lang === "es" ? kindLabel(k) : k === "total" ? RETENCION[lang].total : k === "deposit" ? PAGOS[lang].anticipo : PAGOS[lang].saldo;
+  lang === "es" ? kindLabel(k) : k === "total" ? RETENCION[lang].total : k === "anticipo" ? PAGOS[lang].anticipo : PAGOS[lang].saldo;
 
 // REQ-159 / REQ-116 REQ-11862
 export function buildPaymentLinkEmail(i: PayMailInput, url: string) {

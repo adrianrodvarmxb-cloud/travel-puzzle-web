@@ -97,3 +97,7 @@ describe("REQ-11862: enlace, pago y liberación en el idioma de la compra y sin 
     for (const idioma of ["es", "en", "pt", "fr", "de", "it"]) expect(buildPaidCustomerEmail({ ...pago, idioma }).text).not.toMatch(/asesor|advisor|assessor|conseiller|Berater|consulente/i);
   });
 });
+
+it("REQ-11862: el concepto del anticipo sale traducido", () => {
+  expect(buildPaidCustomerEmail({ ref: "SOL-1", tripTitle: "Tour", firstName: "Ann", kind: "anticipo", centavos: 1000, logoUrl: "https://x/l.png", idioma: "en" }).text).toContain("Item: Deposit");
+});

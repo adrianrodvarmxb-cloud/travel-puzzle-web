@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DIRECTORIO_APROBADO } from "@/proveedores/lib/directorio";
 import { leerConfigReserva, motivoConfigInvalida, puedeSolicitarPorCorreo } from "./config";
-import { CONFIG_RESERVA_INICIAL, sqlConfigInicial } from "./config-inicial";
+import { CONFIG_RESERVA_INICIAL, emergenciaDe, sqlConfigInicial } from "./config-inicial";
 
 const porId = (id: string) => CONFIG_RESERVA_INICIAL.find((c) => c.proveedorId === id)!;
 
@@ -101,5 +101,16 @@ describe("config inicial de reserva por proveedor (REQ-11260)", () => {
     const fila = { id: dc.proveedorId, canalReserva: dc.canalReserva, correoReservas: dc.correoReservas, correoGrupos: JSON.stringify(dc.correoGrupos),
       copiasReservas: "[]", datosObligatorios: JSON.stringify(dc.datosObligatorios), fuenteReserva: JSON.stringify(dc.fuente), terminosReserva: JSON.stringify(dc.terminos) };
     expect(leerConfigReserva(fila)).toMatchObject({ fuente: dc.fuente, terminos: dc.terminos });
+  });
+});
+
+describe("REQ-11864: emergencias en destino según contratos y Archivo", () => {
+  it("REQ-11864: cada operador que dio número lo lleva con su fuente; sin número, nada inventado", () => {
+    for (const id of ["fantastica-china", "jordan-experience", "exotic-escapes", "inca-world-peru", "turismo-asiatico", "extime-travel"]) {
+      expect(emergenciaDe(id)?.telefono).toMatch(/^\+\d/);
+      expect(emergenciaDe(id)?.fuente).toBeTruthy();
+    }
+    expect(emergenciaDe("destino-colombia")).toBeNull();
+    expect(emergenciaDe("big-bus-tours")).toBeNull();
   });
 });
