@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildHeldCustomerEmail, IDIOMAS_RETENCION, idiomaRetencion, type PayMailInput } from "./lib/email";
+import { buildHeldCustomerEmail, buildPaidCustomerEmail, buildPaymentLinkEmail, buildReleasedCustomerEmail, IDIOMAS_RETENCION, idiomaRetencion, type PayMailInput } from "./lib/email";
 import { handleStripeWebhook, type WebhookDeps } from "./service";
 
 const base: PayMailInput = { ref: "SOL-20261216-ABCD", tripTitle: "Petra 8 días", firstName: "Ana", kind: "total", centavos: 4_500_000, logoUrl: "https://travelpuzzle.com.mx/brand/logo-tp-oscuro.png", whatsapp: "525550000002", operador: "Jordan Experience" };
@@ -80,4 +80,49 @@ describe("REQ-11475: el correo de la retención sale en los 6 idiomas del sitio"
     expect(correos[0].html).toContain("Auf Ihrer Karte ist ein Betrag reserviert");
     expect(correos[0].text).toContain("bestätigen vor Donnerstag, 17. Dezember");
   });
+});
+
+describe("REQ-11862: enlace, pago y liberación en el idioma de la compra y sin «asesor»", () => {
+  const pago = { ref: "SOL-20261222-AAAA", tripTitle: "Tour", firstName: "Ann", kind: "total" as const, centavos: 100_000, logoUrl: "https://x/l.png", empresa: "Travel Puzzle", whatsapp: "525536490320" };
+  it("REQ-11862: en inglés no queda español en asunto ni cuerpo", () => {
+    for (const m of [buildPaymentLinkEmail({ ...pago, idioma: "en" }, "https://checkout.stripe.com/x"), buildPaidCustomerEmail({ ...pago, idioma: "en" }), buildPaidCustomerEmail({ ...pago, idioma: "en" }, { confirmada: true }), buildReleasedCustomerEmail({ ...pago, idioma: "en" })]) {
+      expect(m.text).not.toMatch(/Hola|Recibimos|tarjeta|Folio|Viaje|asesor|Constancia|Agencia:|Servicio:/);
+      expect(m.text).toContain("SOL-20261222-AAAA");
+    }
+  });
+  it("REQ-11862: tras confirmar dice que la reserva ya está confirmada y no promete otra confirmación", () => {
+    const m = buildPaidCustomerEmail(pago, { confirmada: true });
+    expect(m.text).toContain("tu reserva ya está confirmada");
+    expect(m.text).not.toMatch(/asesor|La confirmación del prestador/);
+    for (const idioma of ["es", "en", "pt", "fr", "de", "it"]) expect(buildPaidCustomerEmail({ ...pago, idioma }).text).not.toMatch(/asesor|advisor|assessor|conseiller|Berater|consulente/i);
+  });
+});
+
+it("REQ-11862: el concepto del anticipo sale traducido", () => {
+  expect(buildPaidCustomerEmail({ ref: "SOL-1", tripTitle: "Tour", firstName: "Ann", kind: "anticipo", centavos: 1000, logoUrl: "https://x/l.png", idioma: "en" }).text).toContain("Item: Deposit");
+});
+
+it("REQ-11862: mejoras de la guía (UX-71, UX-101, UX-102): título con el estado, enlaces con nombre y «Importante» en el idioma", () => {
+  const m = buildPaidCustomerEmail({ ref: "SOL-1", tripTitle: "Tour", firstName: "Ann", kind: "total", centavos: 1000, logoUrl: "https://x/l.png", idioma: "en", empresa: "Travel Puzzle", siteUrl: "https://tp.mx", avisos: ["VAT"] }, { confirmada: true });
+  expect(m.html).toContain(">Booking confirmed</h1>");
+  expect(m.html).toContain(">Proof of booking</h2>");
+  expect(m.html).toMatch(/<a href="https:\/\/tp\.mx\/terminos"[^>]*>Terms and conditions<\/a>/);
+  expect(m.html).not.toContain(">https://tp.mx");
+  expect(m.text).toContain("Terms and conditions: https://tp.mx/terminos");
+  expect(m.html).toContain("Important");
+  expect(m.html).not.toContain("Importante");
+});
+
+it("REQ-11862: el botón de pago dice a dónde lleva (UX-15) en los 6 idiomas", () => {
+  for (const idioma of ["es", "en", "pt", "fr", "de", "it"]) {
+    const m = buildPaymentLinkEmail({ ref: "SOL-1", tripTitle: "Tour", firstName: "Ann", kind: "total", centavos: 1000, logoUrl: "https://x/l.png", idioma }, "https://checkout.stripe.com/x");
+    expect(m.text).toMatch(/Stripe: https:\/\/checkout|Stripe[^\n:]*: https:\/\/checkout/);
+  }
+});
+
+it("REQ-11862: un solo botón relleno (UX-02) y contraste legible en el de Mila (UX-70)", () => {
+  const i = { ref: "SOL-1", tripTitle: "Tour", firstName: "Ann", kind: "total" as const, centavos: 1000, logoUrl: "https://x/l.png", whatsapp: "525550000002" };
+  const enlace = buildPaymentLinkEmail(i, "https://checkout.stripe.com/x").html, pago = buildPaidCustomerEmail(i).html;
+  expect(enlace).not.toContain("background:#25D366");
+  expect(pago).toContain("background:#25D366;color:#0A1330");
 });

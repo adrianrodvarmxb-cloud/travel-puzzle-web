@@ -93,7 +93,7 @@ const T = {
   },
 } as const;
 
-type Cancelacion = { type?: unknown; tiers?: unknown; note?: unknown; nota?: unknown } | null;
+type Cancelacion = { type?: unknown; tiers?: unknown; note?: unknown; noteEn?: unknown; nota?: unknown } | null;
 
 /** REQ-10915: la política que el cliente vio en la ficha (con el colchón y los ajustes del acuerdo), no la fila cruda del import. */
 // REQ-10915
@@ -118,7 +118,8 @@ export function politicaEnTexto(raw: unknown, idioma: "es" | "en" | "pt" | "fr" 
     const tramos = (c.tiers as { daysBefore?: unknown; refundPct?: unknown }[]).map((x) => ({ daysBefore: Number(x?.daysBefore), refundPct: Number(x?.refundPct) }));
     lineas.push(...tramosReembolso(tramos.filter((x) => Number.isFinite(x.daysBefore) && Number.isFinite(x.refundPct)), idioma).map((x) => x.linea));
   }
-  const nota = typeof c.note === "string" ? c.note : typeof c.nota === "string" ? c.nota : "";
+  const es = typeof c.note === "string" ? c.note : typeof c.nota === "string" ? c.nota : "";
+  const nota = idioma !== "es" && typeof c.noteEn === "string" && c.noteEn.trim() ? c.noteEn : es; // REQ-11862
   if (nota.trim()) lineas.push(nota.trim());
   return lineas;
 }

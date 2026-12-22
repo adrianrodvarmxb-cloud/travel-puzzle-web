@@ -11,6 +11,8 @@ import { dueEmails, type AutoEmail } from "@/booking/lib/schedule";
 import { inicioLocal, inicioUtc } from "./zona";
 
 export interface ViajeAgenda {
+  /** REQ-11863: duración en días del viaje (Trip.durationDays), si consta. */
+  dias?: number | null;
   /** AAAA-MM-DD local. */
   fecha: string;
   /** AAAA-MM-DD local del último día (viajes de varios días); null = mismo día. */
@@ -28,8 +30,23 @@ const FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 const minutos = (d: number | null) => (d && d > 0 ? `${Math.floor(d / 60)}:${String(d % 60).padStart(2, "0")}` : null);
 
 /** Correos que tocan ahora a este viaje (sin mirar si ya se mandaron). */
+/** AAAA-MM-DD más `n` días; null si la fecha no se entiende. */
+// REQ-11863
+export function sumarDias(fecha: string, n: number): string | null {
+  const d = FECHA.exec(fecha.trim());
+  return d ? new Date(Date.UTC(+d[1], +d[2] - 1, +d[3] + n)).toISOString().slice(0, 10) : null;
+}
+
 // REQ-11356 REQ-11359
 export function correosDeViaje(v: ViajeAgenda, now: Date): AutoEmail[] {
+  // REQ-11863: con duración de varios días y sin fecha fin, la reseña espera al último día; lo demás no cambia.
+  if (!v.fechaFin && v.dias && v.dias > 1) {
+    const fin = sumarDias(v.fecha, v.dias - 1);
+    if (fin) {
+      const antes = correosDeViaje({ ...v, dias: null }, now).filter((k) => k !== "review");
+      return [...antes, ...correosDeViaje({ ...v, dias: null, fechaFin: fin, recordatorios: false }, now)];
+    }
+  }
   const local = inicioLocal(v.fecha, v.hora);
   const utc = inicioUtc(v.fecha, v.hora, v.zona);
   const t = now.getTime();

@@ -31,13 +31,39 @@ export interface GestionDeps {
   };
 }
 
-export interface Titular { email: string; firstName: string; notes: string }
+export interface Titular { email: string; firstName: string; notes: string; language?: string }
 export type ResultadoGestion = { ok: true; hecho: "cambiar_fecha" | "cancelar"; mensaje: string } | { ok: false; code: "stripe_error"; motivo: string };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const mail = (subject: string, text: string) => ({ subject, text, html: text.split("\n").map((l) => `<p>${esc(l)}</p>`).join("") });
 const quiet = async (label: string, p: () => Promise<unknown>) => { try { await p(); } catch (e) { console.error(`[gestion] ${label}:`, (e as Error).message); } };
 const sello = (ahora: Date, t: string) => `[${ahora.toISOString().slice(0, 16)}Z Mila] ${t}`;
+
+/**
+ * REQ-11862: el correo al titular que no compró en español sale en inglés (como el mensaje de la ficha, REQ-10821).
+ * `plan.mensaje` (español) es lo que Mila le repite en el chat; aquí se arma la versión del correo.
+ */
+// REQ-11862
+export function mensajeEnIngles(plan: Extract<PlanGestion, { ok: true }>, s: SolicitudGestion): string {
+  if (plan.tipo === "cambiar_fecha") return `Your change to ${plan.fecha}${plan.hora ? ` at ${plan.hora}` : ""} is free of charge: we have asked the operator and will confirm. Until then your booking stays on the original date (${s.date}${s.time ? ` at ${s.time}` : ""}); if there is no space on the new date, it stays on the original one.`;
+  const d = plan.devolucion;
+  return ["Your booking is cancelled.",
+    plan.liberar.length ? "The hold on your card is released at no charge (your bank may take a few days to show it)." : "",
+    d?.segunProveedor ? "The refund depends on the services and hotel in your booking: we have asked the operator to calculate it in writing." : "",
+    d && d.pct > 0 ? `Under the operator's terms, a refund of up to ${d.pct}% applies. We have requested it.` : "",
+    d && d.pct === 0 && !d.segunProveedor ? "Under the operator's terms, this cancellation has no refund." : "",
+    d && (d.pct > 0 || d.segunProveedor) ? "It is paid back to your original payment method once the operator returns it, for the amount they return. We will let you know." : "",
+  ].filter(Boolean).join(" ");
+}
+
+const correoTitular = (plan: Extract<PlanGestion, { ok: true }>, s: SolicitudGestion, t: Titular) => {
+  if ((t.language ?? "es").slice(0, 2).toLowerCase() !== "es") {
+    const asunto = plan.tipo === "cambiar_fecha" ? `We requested the new date for your booking ${s.ref}` : `Your booking ${s.ref} is cancelled`;
+    return mail(asunto, `Hi ${t.firstName}:\n${mensajeEnIngles(plan, s)}\nTrip: ${s.tripTitle}. Reference: ${s.ref}.`);
+  }
+  const asunto = plan.tipo === "cambiar_fecha" ? `Pedimos el cambio de fecha de tu reserva ${s.ref}` : `Tu reserva ${s.ref} quedó cancelada`;
+  return mail(asunto, `Hola ${t.firstName}:\n${plan.mensaje}\nViaje: ${s.tripTitle}. Folio: ${s.ref}.`);
+};
 
 // REQ-11192
 export async function ejecutarGestion(plan: Extract<PlanGestion, { ok: true }>, s: SolicitudGestion, t: Titular, ahora: Date, d: GestionDeps): Promise<ResultadoGestion> {
@@ -51,7 +77,7 @@ export async function ejecutarGestion(plan: Extract<PlanGestion, { ok: true }>, 
     let linea = "";
     try { linea = await d.proveedor.cambiarFecha(s, { fecha: plan.fecha, hora: plan.hora || null, endDate: plan.endDate }); }
     catch (e) { linea = `PENDIENTE: pedirle el cambio al proveedor (${(e as Error).message}).`; }
-    await quiet("correo cliente", () => d.sendCustomer({ to: t.email, ...mail(`Pedimos el cambio de fecha de tu reserva ${s.ref}`, `Hola ${t.firstName}:\n${plan.mensaje}\nViaje: ${s.tripTitle}. Folio: ${s.ref}.`) }));
+    await quiet("correo cliente", () => d.sendCustomer({ to: t.email, ...correoTitular(plan, s, t) }));
     await quiet("aviso equipo", () => d.sendTeam(mail(`Mila pidió cambiar la fecha de ${s.ref}`, `${s.tripTitle}: ${antes} → ${despues} (pendiente de lugar; la fecha original sigue). ${linea}`)));
     return { ok: true, hecho: "cambiar_fecha", mensaje: plan.mensaje };
   }
@@ -110,7 +136,7 @@ export async function ejecutarGestion(plan: Extract<PlanGestion, { ok: true }>, 
     try { lineaProveedor = ` ${await d.proveedor.cancelar(s, { pedirDevolucion: !!dev && (dev.pct > 0 || !!dev.segunProveedor) })}`; } // REQ-11331
     catch (e) { lineaProveedor = ` PENDIENTE: avisarle al proveedor e invalidar su solicitud (${(e as Error).message}).`; }
   } else if (plan.confirmada) lineaProveedor = " Ya estaba confirmada: se le avisó al proveedor por correo."; // LEGACY
-  await quiet("correo cliente", () => d.sendCustomer({ to: t.email, ...mail(`Tu reserva ${s.ref} quedó cancelada`, `Hola ${t.firstName}:\n${plan.mensaje}\nViaje: ${s.tripTitle}. Folio: ${s.ref}.`) }));
+  await quiet("correo cliente", () => d.sendCustomer({ to: t.email, ...correoTitular(plan, s, t) }));
   await quiet("aviso equipo", () => d.sendTeam(mail(`Mila canceló ${s.ref}`, `${s.tripTitle} (${s.date}): ${detalle}.${lineaProveedor}${avisoDev}${pendientes.length ? ` PENDIENTE: ${pendientes.join("; ")}.` : ""}`)));
   if (!d.proveedor && (plan.confirmada || dev)) { // LEGACY (REQ-11192): solo sin `proveedor`
     await quiet("correo proveedor", () => d.sendProvider(mail(`Cancelación · reserva ${s.ref}`, `Hola:\nEl cliente de la reserva ${s.ref} (${s.tripTitle}, ${s.date}) la cancela, conforme a su política de cancelación.\n${dev?.segunProveedor ? "Por favor confírmennos la cancelación y envíennos por escrito el cálculo de lo que devuelven (servicios y hotel) y cuándo." /* REQ-11331 */ : dev && dev.pct > 0 ? `Según sus términos corresponde una devolución de hasta el ${dev.pct} %: por favor confírmennos la cancelación, el monto que devuelven y cuándo.` : "Por favor confírmennos la cancelación."} Gracias.\nTravel Puzzle`)));

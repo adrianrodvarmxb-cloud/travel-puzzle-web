@@ -41,7 +41,8 @@ const ENTRADAS: Entrada[] = [
       pago: "Pago total por transferencia en la fecha límite de la factura de cada confirmación (referencia: 30 a 45 días antes; Gran Lujo 35). No aceptan tarjeta.",
       // REQ-11303 REQ-11351: tramos de la cl. 4 del v6 (Tour Regular): % que se devuelve si se cancela con al menos N días.
       politica: { type: "custom", tiers: [{ daysBefore: 46, refundPct: 100 }, { daysBefore: 30, refundPct: 90 }, { daysBefore: 17, refundPct: 80 }, { daysBefore: 11, refundPct: 70 }, { daysBefore: 3, refundPct: 50 }, { daysBefore: 0, refundPct: 0 }] } } },
-  { proveedorId: "exotic-escapes", canalReserva: "correo", correoReservas: "spain@exoticescapes.co.in", plazoHoras: 48,
+  { proveedorId: "exotic-escapes", emergencia: { telefono: "+91 99993 97708", soloVoz: true, fuente: "Condiciones generales de Exotic Escapes (emergencias 24 h en español), cl. 1.6 del acuerdo; firma de Priya Chauhan" }, // REQ-11864
+    canalReserva: "correo", correoReservas: "spain@exoticescapes.co.in", plazoHoras: 48,
     datosObligatorios: ["nombres", "pasaporte", "habitaciones", "regimen", "vuelos"], zonaHoraria: "Asia/Kolkata",
     // §3.4: «Estimada Priya:», en español (§3.3; el cambio a inglés es una decisión pendiente del PO); copia a Priya y Angela.
     // REQ-11303: Exotic nunca dio un buzón de reservas: sus Condiciones generales 2027 ponen spain@ solo para reclamaciones y
@@ -62,7 +63,8 @@ const ENTRADAS: Entrada[] = [
     terminos: { cancelacion: "Tours y traslados: 100 % con menos de 48 h o no show; boletería de eventos especiales: 100 % desde la confirmación; hoteles: según cada hotel, se informa al confirmar.",
       cambios: "Reservas ya facturadas no cambian de tarifa; reservar con al menos 24 h (con menos, sin garantía de disponibilidad); cambios de vuelo se avisan con al menos 5 h.",
       pago: "Prepago total sin excepción antes del ingreso de los pasajeros, en USD (ajuste si el peso colombiano cae más de 5 %)." } },
-  { proveedorId: "inca-world-peru", canalReserva: "correo", correoReservas: "centralincaworldtravel@gmail.com",
+  { proveedorId: "inca-world-peru", emergencia: { telefono: "+51 984 708 524", fuente: "Inca World: correo del 5 nov 2026 y T&C (emergencias y asistencia en destino 24/7, teléfono y WhatsApp)" }, // REQ-11864
+    canalReserva: "correo", correoReservas: "centralincaworldtravel@gmail.com",
     datosObligatorios: ["nombres", "pasaporte", "fechas"], zonaHoraria: "America/Lima", saludo: GENERICO_ES, trato: "usted",
     fuente: { tipo: "correo_acordado", fecha: "2026-11-05", canal: "correo", correos: ["centralincaworldtravel@gmail.com"],
       referencia: "Correos de César Pilares (centralincaworldtravel@gmail.com) del 4 nov 2026 (acepta las condiciones de publicación: confirmar disponibilidad antes de cobrar) y del 5 nov 2026 (reservas a ese buzón); Términos y Condiciones B2B del tarifario 2026-2027, cl. 5 a 10" },
@@ -79,7 +81,8 @@ const ENTRADAS: Entrada[] = [
     terminos: { cancelacion: "Sin cargo hasta 15 días antes de la llegada; 7 días antes 50 %; menos de 7 días o no show 100 %; de 8 a 14 días, «por lo general» sin gastos en reservas individuales (falta confirmarlo por escrito).",
       cambios: "Cambio de fecha sin gastos mientras no sea de último momento. Copia del pasaporte al menos 1 semana antes (visado).",
       pago: "Al menos una semana antes de la llegada, en USD, contra la factura que llega con la confirmación; con tarjeta, por enlace con suplemento." } },
-  { proveedorId: "turismo-asiatico", canalReserva: "correo", correoReservas: "reservas@turismoasiatico.com",
+  { proveedorId: "turismo-asiatico", emergencia: { telefono: "+60 17 394 0800", soloVoz: true, fuente: "Correo de Ricardo Cruz (Turismo Asiático) del 18 dic 2026, punto 4: asistencia en destino en español, solo para clientes en destino" }, // REQ-11864
+    canalReserva: "correo", correoReservas: "reservas@turismoasiatico.com",
     // REQ-11303: sus T&C piden también un teléfono de contacto.
     // REQ-11384: oficina en Petaling Jaya, Selangor, Malasia (expediente turismo-asiatico-expediente-2026-11-18.md l.8).
     datosObligatorios: ["nombres", "pasaporte", "vuelos", "contacto"], zonaHoraria: "Asia/Kuala_Lumpur", saludo: GENERICO_ES, trato: "usted",
@@ -116,10 +119,8 @@ export const CONFIG_RESERVA_INICIAL: ConfigReserva[] = ENTRADAS.map((e) =>
   ConfigReservaSchema.parse({ ...e, reservaModo: "apagado", cobroAuto: false, aprobadasPrevias: 0 }),
 );
 
-// REQ-11377: el contacto de emergencias 24 h del operador (solo el que consta en su expediente); null si no hay.
-// Exotic (l.18: «número en las Condiciones generales»), Inca World (l.19: «en la firma de César»), Destino Colombia (l.26:
-// el móvil del ejecutivo viene en cada confirmación; los de operación son de uso interno) y
-// Turismo Asiático (l.36: «sin número publicado»): el expediente no trae el número → vacío, nunca inventado.
+// REQ-11377, REQ-11864: el contacto de emergencias del operador (solo el que consta con fuente); null si no hay.
+// Destino Colombia: el móvil del ejecutivo llega en cada confirmación. Big Bus: sin número publicado por el proveedor.
 export const emergenciaDe = (proveedorId: string) => CONFIG_RESERVA_INICIAL.find((c) => c.proveedorId === proveedorId)?.emergencia ?? null;
 
 const q = (v: string | number | null): string => (v === null ? "NULL" : typeof v === "number" ? String(v) : `'${v.replace(/'/g, "''")}'`);

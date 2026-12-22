@@ -9,12 +9,12 @@ import { politicaAceptada, politicaEnTexto } from "./voucher";
 const EXP = "/mnt/project-files/knowledge/proveedores/jordan-experience-expediente-2026-11-15.md";
 
 describe("REQ-11377: contacto de emergencias 24 h solo desde el expediente", () => {
-  it("REQ-11377: Jordan y Fantástica China llevan su número con fuente; los demás vacíos (no consta en su expediente)", () => {
+  it("REQ-11377, REQ-11864: Jordan y Fantástica China con su fuente; sin número del operador, vacío", () => {
     expect(emergenciaDe("jordan-experience")).toMatchObject({ telefono: "+962 798 985 070" });
     expect(emergenciaDe("jordan-experience")!.fuente).toContain("l.17");
     // REQ-11191: Fantástica China mandó sus dos teléfonos el 16-12-2026 (correo de Zhou Fan).
     expect(emergenciaDe("fantastica-china")).toMatchObject({ telefono: "+86 131 6185 4154", oficina: "+86 10 5869 7082" });
-    for (const id of ["exotic-escapes", "inca-world-peru", "destino-colombia", "turismo-asiatico"]) expect(emergenciaDe(id), id).toBeNull();
+    for (const id of ["destino-colombia", "big-bus-tours"]) expect(emergenciaDe(id), id).toBeNull();
   });
   it.runIf(existe(EXP))("REQ-11377: el número coincide con el expediente (l.17)", () => {
     expect(readFileSync(EXP, "utf8").split("\n")[16]).toContain("+962 798 985 070");

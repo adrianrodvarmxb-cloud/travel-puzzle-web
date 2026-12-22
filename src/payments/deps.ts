@@ -290,7 +290,7 @@ export function settleDeps(): SettleDeps {
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
     ...(e.WHATSAPP_NUMBER?.trim() ? { whatsapp: e.WHATSAPP_NUMBER.trim() } : {}), // REQ-11178 REQ-11389
     async findHeld(ref) {
-      const row = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, date: true, adults: true, children: true, infants: true, tripId: true } });
+      const row = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true, date: true, adults: true, children: true, infants: true, tripId: true } });
       if (!row) return null;
       const { tripId, ...base } = row;
       // REQ-11553: el viaje trae vuelo interno → liga de AirHelp en el correo del cobro; si la lectura falla, sin ella.
@@ -358,7 +358,7 @@ export function sweepDeps(): SweepDeps {
       });
       const out = [];
       for (const p of rows) {
-        const r = await prisma.tripRequest.findUnique({ where: { id: p.requestId }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true } });
+        const r = await prisma.tripRequest.findUnique({ where: { id: p.requestId }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true } });
         if (r) out.push({ payment: { id: p.id, paymentIntent: p.paymentIntent, amountCentavos: p.amountCentavos, kind: p.kind as PaymentKind }, request: r, heldAt: p.updatedAt });
       }
       return out;

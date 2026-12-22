@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { policySummary } from "./cancel-policy";
+import { policySummary, politicaConRespaldo } from "./cancel-policy";
+import { evaluarPolitica } from "@/agente/lib/politica";
 
 describe("REQ-040: política de cancelación de cada ficha (como Civitatis/GetYourGuide)", () => {
   it("REQ-040: estándar = gratuita hasta 24 h; sin reembolso = no reembolsable", () => {
@@ -27,5 +28,14 @@ describe("REQ-040: texto corto de la política", () => {
     expect(policyText({ kind: "free", hours: 24 }, en)).toBe("Free cancellation up to 24 h before");
     expect(policyText({ kind: "none" }, es)).toBe("No reembolsable");
     expect(policyText({ kind: "partial" }, tripCopy("pt"))).toBe("Reembolso parcial conforme a antecedência");
+  });
+});
+
+describe("REQ-11861: Gran Lujo es caso por caso (v6 cl. 4.1)", () => {
+  it("REQ-11861: sin tramos de Tour Regular: la ficha dice «Ver política» y Mila no promete porcentaje", () => {
+    const p = politicaConRespaldo({ type: "custom", tiers: [{ daysBefore: 30, refundPct: 90 }] }, { tripId: "fch-fch-l01", agencyId: "ag-fch" });
+    expect(p.tiers).toEqual([]);
+    expect(policySummary(p)).toEqual({ kind: "see" });
+    expect(evaluarPolitica(p, { date: "2027-03-10" }, new Date("2026-12-22T00:00:00Z"))).toMatchObject({ segunProveedor: true, cancelar: { reembolsoPct: 0 } });
   });
 });

@@ -39,6 +39,8 @@ export interface ViajeCandidato {
   /** AAAA-MM-DD */
   date: string;
   endDate: string | null;
+  /** REQ-11863: duración del viaje en días cuando la solicitud no trae fecha fin. */
+  dias?: number | null;
   time: string;
   hotel: string;
   firstName: string;
@@ -130,7 +132,7 @@ export async function runTripEmails(d: TripEmailDeps) {
     if (!solicitudVigente(v.status) || reservaCancelada(v.reserva)) { summary.skipped++; continue; }
     const ctx = await d.contexto(v).catch(() => null);
     const toca = [...correosDeViaje({
-      fecha: v.date, fechaFin: v.endDate, hora: v.time || null, zona: ctx?.zona ?? null,
+      fecha: v.date, fechaFin: v.endDate, dias: v.dias /* REQ-11863 */, hora: v.time || null, zona: ctx?.zona ?? null,
       duracionMin: ctx?.detalle?.duracionMin ?? null, recordatorios: confirmadaConOperador(v),
     }, d.now), ...mananaDelViaje(v, ctx?.zona ?? null, d.now)];
     const due = toca.filter((k) => !sent.has(`${v.ref}|${KIND(k)}`));

@@ -132,3 +132,16 @@ describe("ejecutarGestion (revisión)", () => {
     expect(avisos[0]).toMatch(/PENDIENTE: cerrar la solicitud/);
   });
 });
+
+describe("REQ-11862: correo de Mila en el idioma de compra", () => {
+  it("REQ-11862: compra en inglés → asunto y texto en inglés, con la devolución que corresponde", async () => {
+    const { d } = fakes();
+    const correos: { subject: string; text: string }[] = [];
+    d.sendCustomer = async (m) => { correos.push(m); };
+    const pagos = [{ id: "p1", status: "held", amountCentavos: 10_000, paymentIntent: "pi_1", stripeSessionId: "cs_1" }];
+    await ejecutarGestion(plan({ pagos }), s, { ...t, language: "en" }, ahora, d);
+    expect(correos[0].subject).toBe("Your booking SOL-1 is cancelled");
+    expect(correos[0].text).toContain("The hold on your card is released at no charge");
+    expect(correos[0].text).not.toMatch(/Hola|reserva|Folio|Viaje/);
+  });
+});

@@ -89,3 +89,9 @@ Excepción de Adri a la compra como invitado que recomienda Baymard: se compra c
 |---|---|---|
 | UX-70 | Contraste mínimo de 4.5:1 en texto y 3:1 en texto grande, bordes de control y foco. | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (1.4.3, 1.4.11) |
 | UX-71 | Los títulos van en orden, sin saltar niveles. | [M3 estructura](https://m3.material.io/foundations/designing/structure) |
+
+## Correos
+| Clave | Regla | Fuente |
+|---|---|---|
+| UX-101 | El título del correo dice en qué estado quedó la reserva (confirmada, recibida, liberada). | [NN heurística 1, estado visible](https://www.nngroup.com/articles/ten-usability-heuristics/) |
+| UX-102 | Los enlaces llevan un nombre que dice a dónde van, no la dirección completa. | [NN enlaces](https://www.nngroup.com/articles/writing-links/) |

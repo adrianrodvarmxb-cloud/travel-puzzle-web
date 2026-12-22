@@ -1,3 +1,4 @@
+import { sumarDias } from "./lib/agenda";
 import type { DetalleLang } from "./lib/detalle"; // REQ-11539
 import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 /**
@@ -184,17 +185,27 @@ export function tripEmailDepsFromEnv(e: Env = process.env as Env): TripEmailDeps
     ...(e.WHATSAPP_NUMBER ? { whatsapp: e.WHATSAPP_NUMBER } : {}),
     ...(calendarFromEnv(e) ? { organizerEmail: calendarFromEnv(e)!.organizerEmail } : {}),
     async listCandidates(desde, hasta) {
-      const rows = await prisma.tripRequest.findMany({
-        where: { status: { in: ["paid", "confirmed"] }, OR: [{ date: { gte: desde, lte: hasta } }, { endDate: { gte: desde, lte: hasta } }] },
-        select: REQ_SELECT, take: 200, orderBy: { date: "asc" },
+      // REQ-11863: un circuito sin fecha fin que empezó hace semanas todavía puede deber su reseña (hasta 45 días).
+      const largo = sumarDias(desde, -45) ?? desde;
+      const todas = await prisma.tripRequest.findMany({
+        where: { status: { in: ["paid", "confirmed"] }, OR: [{ date: { gte: largo, lte: hasta } }, { endDate: { gte: desde, lte: hasta } }] },
+        select: REQ_SELECT, take: 500, orderBy: { date: "desc" },
       });
+      const ids = [...new Set(todas.filter((r) => !r.endDate).map((r) => r.tripId).filter(Boolean))];
+      const dias = new Map<string, number>();
+      for (let i = 0; i < ids.length; i += 90) {
+        const t = await prisma.trip.findMany({ where: { id: { in: ids.slice(i, i + 90) } }, select: { id: true, durationDays: true } }).catch(() => []);
+        for (const x of t) if (x.durationDays) dias.set(x.id, x.durationDays);
+      }
+      const diasDe = (r: { tripId: string; endDate: string | null }) => (r.endDate ? null : dias.get(r.tripId) ?? null);
+      const rows = todas.filter((r) => r.date >= desde || (r.endDate ?? sumarDias(r.date, (diasDe(r) ?? 1) - 1) ?? r.date) >= desde).reverse();
       const res = await reservasDe(rows.map((r) => r.id)).catch(() => new Map<string, Reserva>());
       const sol = await solicitudesConfirmadasDe(rows.map((r) => r.ref)).catch(() => new Map<string, NonNullable<ViajeCandidato["solicitud"]>>()); // REQ-11789
       return rows.map((r): ViajeCandidato => {
         optionOf.set(r.ref, r.optionId);
         const b = res.get(r.id);
         return {
-          id: r.id, ref: r.ref, tripId: r.tripId, tripTitle: r.tripTitle, optionName: r.optionName, date: r.date, endDate: r.endDate, time: r.time, hotel: r.hotel,
+          id: r.id, ref: r.ref, tripId: r.tripId, tripTitle: r.tripTitle, optionName: r.optionName, date: r.date, endDate: r.endDate, dias: diasDe(r) /* REQ-11863 */, time: r.time, hotel: r.hotel,
           firstName: r.firstName, lastName: r.lastName, email: r.email, language: r.language, consent: r.consent, status: r.status, phone: r.phone,
           reserva: b ? { provider: b.provider, status: b.status, supplierReference: b.supplierReference, uuid: b.uuid } : null,
           solicitud: sol.get(r.ref) ?? null,

@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { clientesEncendido, verificarTitular, resumenReserva, datosServicio, type PagoCliente, type SolicitudCliente, type ReservaOperador, type PuntoEncuentro, puntoDeTour } from '@/agente/lib/cliente';
 import { puerta, sinCache } from '../respuesta';
 import { cancellationSchema } from '@/trips/schemas/trip';
+import { politicaConRespaldo } from '@/trips/lib/cancel-policy';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,8 +43,8 @@ async function respuestaBase(req: NextRequest) {
         const ahora = new Date();
         const mias = candidatas.filter((s) => v.ids.includes(s.id));
         // REQ-11181: la política de cancelación de la ficha de cada reserva (la que aceptó al reservar).
-        const trips = await prisma.trip.findMany({ where: { id: { in: [...new Set(mias.map((s) => s.tripId).filter((x): x is string => Boolean(x)))] } }, select: { id: true, cancellation: true, meetingPoints: true, hotelPickup: true } }).catch(() => []);
-        const politicaDe = (id?: string) => { const c = trips.find((t: { id: string; cancellation: unknown }) => t.id === id)?.cancellation; const p = cancellationSchema.safeParse(c); return p.success ? p.data : null; };
+        const trips = await prisma.trip.findMany({ where: { id: { in: [...new Set(mias.map((s) => s.tripId).filter((x): x is string => Boolean(x)))] } }, select: { id: true, agencyId: true, cancellation: true, meetingPoints: true, hotelPickup: true } }).catch(() => []);
+        const politicaDe = (id?: string) => { const t = trips.find((x: { id: string }) => x.id === id) as { id: string; agencyId?: string | null; cancellation: unknown } | undefined; const p = cancellationSchema.safeParse(t?.cancellation); return t && p.success ? politicaConRespaldo(p.data, { tripId: t.id, agencyId: t.agencyId ?? null }) : null; }; // REQ-11861
         // REQ-11214: la etapa del dinero del lado del proveedor; si no se puede leer, no se inventa (sin `dinero`).
         const liqs = await (async () => {
             try { const { getD1 } = await import('@/lib/prisma'); return await leerLiquidaciones(getD1() as unknown as D1Devolucion, mias.map((s) => s.id)); }

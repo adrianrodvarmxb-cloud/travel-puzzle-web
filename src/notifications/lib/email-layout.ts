@@ -104,15 +104,17 @@ export function mensajeMila(o: MensajeMila): string {
  * línea para el texto plano. Sin número de WhatsApp no se pinta nada (html y text vacíos).
  */
 // REQ-11178 REQ-11389
-export function botonMila(o: MensajeMila & { whatsapp?: string | null }): { url: string | null; html: string; text: string } {
+export function botonMila(o: MensajeMila & { whatsapp?: string | null; secundario?: boolean }): { url: string | null; html: string; text: string } {
   const url = whatsappUrl(o.whatsapp ?? undefined, mensajeMila(o));
   if (!url) return { url: null, html: "", text: "" };
   const l = idiomaMila(o.lang); // REQ-11476
   const label = BOTON_MILA[l];
   const folio = recorta(o.folio, 40);
   const nota = folio ? MILA_TXT[l].notaFolio(folio) : MILA_TXT[l].notaSin;
+  // REQ-11862: blanco sobre el verde no llega a 4.5:1 (UX-70); con otro botón principal, este va de contorno (UX-02).
+  const estilo = o.secundario ? `border:2px solid #25D366;background:#ffffff;color:${UI.N9}` : `background:#25D366;color:${UI.N9}`;
   const html = `<tr><td data-boton-mila style="padding:22px 26px 0">
-<a href="${esc(url)}" style="display:block;background:#25D366;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:16px 20px;border-radius:12px;text-align:center">${esc(label)} &nbsp;→</a>
+<a href="${esc(url)}" style="display:block;${estilo};text-decoration:none;font-weight:700;font-size:16px;padding:16px 20px;border-radius:12px;text-align:center">${esc(label)} &nbsp;→</a>
 <div style="font-size:12px;line-height:1.5;color:${B.muted};text-align:center;margin-top:8px">${esc(nota)}</div>
 </td></tr>`;
   return { url, html, text: `${label}: ${url}` };
@@ -160,7 +162,7 @@ export function supportCard(o: {
     ? `<a href="${esc(o.waUrl)}" title="${esc(o.waLabel)}" style="display:inline-block;text-decoration:none">${
         icons
           ? `<img src="${esc(`${icons}/whatsapp.png`)}" width="60" height="60" alt="${esc(o.waLabel)}" style="display:block;width:60px;height:60px;border:0;border-radius:50%;box-shadow:0 6px 18px rgba(37,211,102,0.45)">`
-          : `<span style="display:block;width:60px;height:60px;line-height:60px;border-radius:50%;background:#25D366;color:#ffffff;text-align:center;font-weight:700;font-size:13px">WA</span>`
+          : `<span style="display:block;width:60px;height:60px;line-height:60px;border-radius:50%;background:#25D366;color:${UI.N9};text-align:center;font-weight:700;font-size:13px">WA</span>`
       }</a>`
     : "";
   return `<tr><td style="padding:26px 22px 0">
@@ -168,7 +170,7 @@ export function supportCard(o: {
 <td valign="middle" style="padding:22px 8px 22px 22px">
 ${o.eyebrow}<div style="font-size:19px;line-height:1.25;font-weight:700;color:#ffffff;letter-spacing:-0.3px">${esc(o.title)}</div>
 <div style="font-size:13px;line-height:1.5;color:${DIM};margin-top:6px">${esc(o.subtitle)}</div>
-${o.waUrl ? `<a data-boton-mila href="${esc(o.waUrl)}" style="display:inline-block;margin-top:12px;background:#25D366;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px">${esc(o.waLabel)} →</a><br>` : ""}
+${o.waUrl ? `<a data-boton-mila href="${esc(o.waUrl)}" style="display:inline-block;margin-top:12px;background:#25D366;color:${UI.N9};text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px">${esc(o.waLabel)} →</a><br>` : ""}
 ${o.assistant ? `<a href="${esc(o.assistant.url)}" style="display:inline-block;margin-top:12px;color:#ffffff;text-decoration:none;font-weight:600;font-size:13px;border-bottom:1px solid ${B.lightBlue}">✦ ${esc(o.assistant.label)} →</a>` : ""}
 </td>
 ${bubble ? `<td width="92" align="center" valign="middle" style="padding:22px 22px 22px 8px">${bubble}</td>` : ""}
