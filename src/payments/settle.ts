@@ -8,7 +8,7 @@ type Mail = { to: string; subject: string; html: string; text: string };
 
 export interface HeldPayment {
   payment: { id: string; paymentIntent: string | null; amountCentavos: number; originalAmount: number; originalCurrency: string; kind: PaymentKind };
-  request: { id: string; ref: string; tripTitle: string; email: string; firstName: string; date: string; adults: number; children: number; infants: number;
+  request: { id: string; ref: string; tripTitle: string; email: string; firstName: string; language?: string; date: string; adults: number; children: number; infants: number;
     /** REQ-10794: operador en destino de la reserva, si consta. */
     operador?: string | null;
     /** REQ-11553: el viaje trae vuelo interno. */
@@ -71,7 +71,7 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   if (!h) return { ok: false, code: "not_held" };
   const { payment: p, request: r } = h;
   if (!p.paymentIntent) return { ok: false, code: "invalid" };
-  const info = (centavos: number) => ({ ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, operador: r.operador ?? null /* REQ-10794 */, vueloInterno: r.vueloInterno /* REQ-11553 */,
+  const info = (centavos: number) => ({ ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, operador: r.operador ?? null /* REQ-10794 */, vueloInterno: r.vueloInterno /* REQ-11553 */, idioma: r.language /* REQ-11862 */,
     // REQ-11458: «Equivale a …» solo si se cobra el monto completo (en un cobro parcial no hay equivalente exacto).
     original: centavos === p.amountCentavos && p.originalCurrency ? { amount: p.originalAmount, currency: p.originalCurrency } : null });
   const adminUrl = `${d.siteUrl}/admin/solicitudes`;
@@ -119,7 +119,7 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   }
   // REQ-11346: needs_po cobrado por el PO con la reserva confirmada por el proveedor → el voucher, no el correo genérico.
   const voucher = poApproved && d.voucherCliente ? await d.voucherCliente(r.ref, centavos).catch((e) => { console.error(`[pagos] voucher ${r.ref}:`, (e as Error).message); return null; }) : null;
-  if (!input.silenciarCliente) await d.sendCustomer({ to: r.email, ...(voucher ?? buildPaidCustomerEmail(info(centavos))) }).catch((e) => console.error(`[pagos] correo cobrada ${r.ref}:`, (e as Error).message)); // REQ-11336
+  if (!input.silenciarCliente) await d.sendCustomer({ to: r.email, ...(voucher ?? buildPaidCustomerEmail(info(centavos), { confirmada: true }) /* REQ-11862 */) }).catch((e) => console.error(`[pagos] correo cobrada ${r.ref}:`, (e as Error).message)); // REQ-11336
   await d.sendTeam(buildPaidTeamEmail(info(centavos), adminUrl)).catch((e) => console.error(`[pagos] aviso cobrada ${r.ref}:`, (e as Error).message));
   const original = info(centavos).original; // REQ-11458: solo si el proveedor cobra en otra moneda
   return { ok: true, result: "captured", centavos, ...(sinAnotar ? { sinAnotar: true as const } : {}), ...(original && original.currency !== "MXN" ? { original } : {}) };

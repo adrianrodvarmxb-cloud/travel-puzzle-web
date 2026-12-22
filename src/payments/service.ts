@@ -84,7 +84,7 @@ export async function createPaymentLink(
   // REQ-3482: la retención redirige al cliente al checkout al enviar la solicitud: ni correo de enlace ni estado «Cotizada».
   if (input.hold) return { ok: true, url: session.url, centavos: charge.centavos };
   await d.setRequestStatus(req.id, "quoted");
-  const mail = buildPaymentLinkEmail({ ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: input.kind, centavos: charge.centavos, original: { amount: input.amount, currency: input.currency } /* REQ-11458 */, logoUrl: d.logoUrl, avisos: req.avisos /* REQ-11331 */, whatsapp: d.whatsapp /* REQ-11178 */ }, session.url);
+  const mail = buildPaymentLinkEmail({ ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: input.kind, centavos: charge.centavos, original: { amount: input.amount, currency: input.currency } /* REQ-11458 */, logoUrl: d.logoUrl, avisos: req.avisos /* REQ-11331 */, whatsapp: d.whatsapp /* REQ-11178 */, idioma: req.language /* REQ-11862 */ }, session.url);
   // REQ-11766: si el correo falla, quien lo pidió se entera (antes el gestor decía «Enlace enviado al cliente»).
   const enviado = await d.sendCustomer({ to: req.email, ...mail }).then(() => true, (e) => { console.error(`[pagos] correo de enlace ${req.ref}:`, (e as Error).message); return false; });
   return { ok: true, url: session.url, centavos: charge.centavos, ...(enviado ? {} : { sinCorreo: true as const }) };
@@ -228,7 +228,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
   if (req) {
     // REQ-3523 (REQ-3388): constancia de contratación con los datos vigentes de la agencia (términos publicados).
     const personas = [req.adults && `${req.adults} adulto${req.adults === 1 ? "" : "s"}`, req.children && `${req.children} niño${req.children === 1 ? "" : "s"}`, req.infants && `${req.infants} infante${req.infants === 1 ? "" : "s"}`].filter(Boolean).join(", ");
-    const info = { ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: changed.kind, centavos: changed.amountCentavos, original: origen(changed) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */,
+    const info = { ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: changed.kind, centavos: changed.amountCentavos, original: origen(changed) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, idioma: req.language /* REQ-11862 */,
       fecha: req.date ?? null, personas: personas || undefined, empresa: datosEmpresa(TERMINOS), siteUrl: d.siteUrl, avisos: req.avisos /* REQ-11331 */, operador: req.operador ?? null /* REQ-10794 */, vueloInterno: req.vueloInterno /* REQ-11553 */ };
     if (!handled) await d.sendCustomer({ to: req.email, ...buildPaidCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo pagado ${req.ref}:`, (e as Error).message));
     await d.sendTeam(buildPaidTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo ${req.ref}:`, (e as Error).message));

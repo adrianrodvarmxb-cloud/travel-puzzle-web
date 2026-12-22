@@ -9,7 +9,7 @@ type Mail = { to: string; subject: string; html: string; text: string };
 
 export interface HeldRow {
   payment: { id: string; paymentIntent: string | null; amountCentavos: number; kind: PaymentKind };
-  request: { id: string; ref: string; tripTitle: string; email: string; firstName: string };
+  request: { id: string; ref: string; tripTitle: string; email: string; firstName: string; language?: string };
   /** Cuándo quedó retenida (el pago pasa a «held» una sola vez). */
   heldAt: Date;
 }
@@ -49,7 +49,7 @@ export async function runHoldSweep(d: SweepDeps): Promise<SweepResult> {
   let noticed = 0, expired = 0, failed = 0, protegidas = 0;
   for (const h of await d.listHeld()) {
     const { payment: p, request: r } = h;
-    const info = { ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos: p.amountCentavos, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */ };
+    const info = { ref: r.ref, tripTitle: r.tripTitle, firstName: r.firstName, kind: p.kind, centavos: p.amountCentavos, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, idioma: r.language /* REQ-11862 */ };
     try {
       // REQ-11344: con la reserva viva con el proveedor, ni se libera ni se cobra: aviso urgente al PO (días 5, 6 y al vencer).
       const viva = d.confirmadaConProveedor ? await d.confirmadaConProveedor(h) : null;

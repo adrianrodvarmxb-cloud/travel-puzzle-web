@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildHeldCustomerEmail, IDIOMAS_RETENCION, idiomaRetencion, type PayMailInput } from "./lib/email";
+import { buildHeldCustomerEmail, buildPaidCustomerEmail, buildPaymentLinkEmail, buildReleasedCustomerEmail, IDIOMAS_RETENCION, idiomaRetencion, type PayMailInput } from "./lib/email";
 import { handleStripeWebhook, type WebhookDeps } from "./service";
 
 const base: PayMailInput = { ref: "SOL-20261216-ABCD", tripTitle: "Petra 8 días", firstName: "Ana", kind: "total", centavos: 4_500_000, logoUrl: "https://travelpuzzle.com.mx/brand/logo-tp-oscuro.png", whatsapp: "525550000002", operador: "Jordan Experience" };
@@ -79,5 +79,21 @@ describe("REQ-11475: el correo de la retención sale en los 6 idiomas del sitio"
     expect(correos).toHaveLength(1);
     expect(correos[0].html).toContain("Auf Ihrer Karte ist ein Betrag reserviert");
     expect(correos[0].text).toContain("bestätigen vor Donnerstag, 17. Dezember");
+  });
+});
+
+describe("REQ-11862: enlace, pago y liberación en el idioma de la compra y sin «asesor»", () => {
+  const pago = { ref: "SOL-20261222-AAAA", tripTitle: "Tour", firstName: "Ann", kind: "total" as const, centavos: 100_000, logoUrl: "https://x/l.png", empresa: "Travel Puzzle", whatsapp: "525536490320" };
+  it("REQ-11862: en inglés no queda español en asunto ni cuerpo", () => {
+    for (const m of [buildPaymentLinkEmail({ ...pago, idioma: "en" }, "https://checkout.stripe.com/x"), buildPaidCustomerEmail({ ...pago, idioma: "en" }), buildPaidCustomerEmail({ ...pago, idioma: "en" }, { confirmada: true }), buildReleasedCustomerEmail({ ...pago, idioma: "en" })]) {
+      expect(m.text).not.toMatch(/Hola|Recibimos|tarjeta|Folio|Viaje|asesor|Constancia|Agencia:|Servicio:/);
+      expect(m.text).toContain("SOL-20261222-AAAA");
+    }
+  });
+  it("REQ-11862: tras confirmar dice que la reserva ya está confirmada y no promete otra confirmación", () => {
+    const m = buildPaidCustomerEmail(pago, { confirmada: true });
+    expect(m.text).toContain("tu reserva ya está confirmada");
+    expect(m.text).not.toMatch(/asesor|La confirmación del prestador/);
+    for (const idioma of ["es", "en", "pt", "fr", "de", "it"]) expect(buildPaidCustomerEmail({ ...pago, idioma }).text).not.toMatch(/asesor|advisor|assessor|conseiller|Berater|consulente/i);
   });
 });
