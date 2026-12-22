@@ -3,12 +3,12 @@ import type { AdvisorLinkView } from '@/ficha/lib/panel-view';
 
 // REQ-11760: solo lo que Mila hace hoy: dudas del tour (ver_viaje) y atención con folio (consultar_reserva, gestionar_reserva).
 const COPY: Record<FichaLang, { title: string; text: string; ready: string }> = {
-    es: { title: 'Mila te acompaña en esta reserva', text: 'Asistente con IA en WhatsApp: resuelve tus dudas y te atiende también después de reservar.', ready: 'Tu mensaje ya lleva lo que elegiste aquí.' },
-    en: { title: 'Mila is with you on this booking', text: 'AI assistant on WhatsApp: she answers your questions and keeps helping after you book.', ready: 'Your message already includes what you chose here.' },
-    pt: { title: 'A Mila acompanha você nesta reserva', text: 'Assistente com IA no WhatsApp: tira suas dúvidas e atende você também depois de reservar.', ready: 'Sua mensagem já leva o que você escolheu aqui.' },
-    fr: { title: 'Mila vous accompagne pour cette réservation', text: 'Assistante IA sur WhatsApp : elle répond à vos questions et vous aide aussi après la réservation.', ready: 'Votre message contient déjà ce que vous avez choisi ici.' },
-    de: { title: 'Mila begleitet Sie bei dieser Buchung', text: 'KI-Assistentin auf WhatsApp: beantwortet Ihre Fragen und hilft auch nach der Buchung.', ready: 'Ihre Nachricht enthält bereits Ihre Auswahl.' },
-    it: { title: 'Mila ti accompagna in questa prenotazione', text: 'Assistente con IA su WhatsApp: risponde ai tuoi dubbi e ti segue anche dopo la prenotazione.', ready: 'Il tuo messaggio contiene già ciò che hai scelto qui.' },
+    es: { title: 'Mila te acompaña en esta reserva', text: 'Asistente con IA en WhatsApp: resuelve tus dudas antes y después de reservar.', ready: 'Tu compra sigue abierta aquí.' },
+    en: { title: 'Mila is with you on this booking', text: 'AI assistant on WhatsApp: she answers your questions before and after you book.', ready: 'Your booking stays open here.' },
+    pt: { title: 'A Mila acompanha você nesta reserva', text: 'Assistente com IA no WhatsApp: tira suas dúvidas antes e depois de reservar.', ready: 'Sua compra continua aberta aqui.' },
+    fr: { title: 'Mila vous accompagne pour cette réservation', text: 'Assistante IA sur WhatsApp : elle répond à vos questions avant et après la réservation.', ready: 'Votre réservation reste ouverte ici.' },
+    de: { title: 'Mila begleitet Sie bei dieser Buchung', text: 'KI-Assistentin auf WhatsApp: beantwortet Ihre Fragen vor und nach der Buchung.', ready: 'Ihre Buchung bleibt hier geöffnet.' },
+    it: { title: 'Mila ti accompagna in questa prenotazione', text: 'Assistente con IA su WhatsApp: risponde ai tuoi dubbi prima e dopo la prenotazione.', ready: 'Il tuo acquisto resta aperto qui.' },
 };
 
 /** REQ-11760 · Mila arriba de cada paso de la reserva. Toda la tarjeta es la liga; recibe solo la vista (ISP) y no pinta nada si la ayuda no es Mila. */
@@ -23,7 +23,7 @@ export function MilaAcompana({ view, lang }: { view: AdvisorLinkView | null; lan
             <span className="min-w-0">
                 <span className="block font-display font-bold leading-tight">{c.title}</span>
                 <span className="mt-1 block text-sm text-white/85">{c.text}</span>
-                <span className="mt-1 hidden text-sm text-white/85 md:block">{c.ready}</span>
+                <span className="block text-sm font-semibold">{c.ready}</span>
                 <span className="mt-2 block text-sm font-semibold text-[#EAF54F] underline underline-offset-4">{view.cta} <span aria-hidden="true">→</span></span>
             </span>
         </a>
