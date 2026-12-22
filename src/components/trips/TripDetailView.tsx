@@ -64,7 +64,7 @@ export async function tripMetadata(data: TripData, path: string): Promise<Metada
     };
 }
 
-export async function TripDetailView({ data, path, breadcrumbs, prellenado }: { data: TripData; path: string; breadcrumbs?: React.ReactNode; prellenado?: { fecha?: string; adultos?: number; ninos?: number } }) {
+export async function TripDetailView({ data, path, breadcrumbs, nav, prellenado }: { data: TripData; path: string; breadcrumbs?: React.ReactNode; nav?: React.ReactNode /* REQ-11731 */; prellenado?: { fecha?: string; adultos?: number; ninos?: number } }) {
     const { trip, translations: tr, fx } = data;
     const lang = await getRouteLanguage();
     const c = tripCopy(lang);
@@ -222,6 +222,7 @@ export async function TripDetailView({ data, path, breadcrumbs, prellenado }: { 
                     </div>
                 </div>
             </main>
+            {nav}
             <SiteFooter contact={{ whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials }} helpEnabled={isHelpVisible(env.BOOKINGS_ENABLED)} />
             <WhatsAppBubble whatsapp={contact.whatsapp} revealAfter={600} />
         </div>
