@@ -160,3 +160,38 @@ describe("REQ-11419: solicitudes o reservas canceladas no reciben recordatorio n
     expect(await runTripEmails(c.d)).toMatchObject({ sent: 1 });
   });
 });
+
+describe("REQ-11789: viajes bajo solicitud confirmados y pagados reciben el correo de la mañana del viaje", () => {
+  const sol = { proveedorId: "fantastica-china", proveedor: "Fantástica China", confirmacion: "FC-123", zona: "Asia/Shanghai" };
+  // Varios días y sin hora: 7:00 de Shanghái = 23:00 UTC del día anterior.
+  const viaje = (o: Partial<ViajeCandidato> = {}) => v({ status: "paid", reserva: null, solicitud: sol, time: "", endDate: "2026-12-27", ...o });
+  const sinZona = { zona: null, detalle: { ...ctx.detalle, horasCancelacion: 48 } };
+
+  it("REQ-11789: sale el día que empieza, con punto, confirmación y teléfono, sin «todo el día» ni plazo de cancelación; una sola vez", async () => {
+    const t = deps("2026-12-19T23:05:00Z", [viaje()], { contexto: vi.fn(async () => sinZona) });
+    expect(await runTripEmails(t.d)).toMatchObject({ sent: 1 });
+    const { text } = t.send.mock.calls[0][0];
+    expect(t.marks.has("SOL-1|viaje_dayOf")).toBe(true);
+    expect(text).toContain("Florida 165");
+    expect(text).toContain("FC-123");
+    expect(text).toContain("hoy empieza tu viaje");
+    expect(text).not.toContain("Válido todo el día");
+    expect(text).not.toContain("48 horas");
+    expect(await runTripEmails(t.d)).toMatchObject({ sent: 0 });
+  });
+
+  it("REQ-11789: ni 48 h antes (ya está el de 30/7/2), ni sin pagar, ni sin confirmación del operador", async () => {
+    for (const [ahora, o] of [["2026-12-18T12:00:00Z", {}], ["2026-12-19T23:05:00Z", { status: "confirmed" }], ["2026-12-19T23:05:00Z", { solicitud: null }]] as const) {
+      expect(await runTripEmails(deps(ahora, [viaje(o)]).d)).toMatchObject({ sent: 0 });
+    }
+  });
+
+  it("REQ-11789: la línea para escribirle al operador por Mila solo sale con el puente encendido", async () => {
+    const off = deps("2026-12-19T23:05:00Z", [viaje()], { contexto: vi.fn(async () => sinZona) });
+    await runTripEmails(off.d);
+    expect(off.send.mock.calls[0][0].text).not.toContain("escribirle a tu operador");
+    const on = deps("2026-12-19T23:05:00Z", [viaje()], { puenteOn: true, contexto: vi.fn(async () => sinZona) });
+    await runTripEmails(on.d);
+    expect(on.send.mock.calls[0][0].text).toContain("escribirle a tu operador");
+  });
+});
