@@ -149,7 +149,7 @@ export function primeraPiezaPage(tree: CountryNode[], siteUrl: string, perCountr
   return {
     meta: {
       title: hubTitle(PRIMERA_PIEZA_LABEL),
-      description: clip(`Free tours con guías locales en ${plural(countries, "país", "países")}: reservar es gratis y al final le das al guía lo que consideres justo.`),
+      description: clip(`Free tours con guías locales en ${plural(countries, "país", "países")}: reservas sin pagar y al final le das al guía lo que consideres justo.`),
       canonical: canonicalUrl(siteUrl, ROUTES.primeraPieza),
       index: groups.some((g) => g.indexable) && !showsNonIndexable,
     } satisfies PageMeta,
@@ -172,16 +172,19 @@ export function destinosPage(tree: CountryNode[], siteUrl: string, lang: Support
   const shown = tree.filter((x) => x.indexable);
   const crumbs = [homeCrumb(lang), destinosCrumb(lang)];
   const tours = shown.flatMap((x) => x.cities.flatMap(allTours));
+  // REQ-11758: en Google se nombran los países con más tours, no los primeros del alfabeto.
+  const activos = (x: CountryNode) => x.cities.reduce((n, ci) => n + ci.activeTours, 0);
+  const populares = [...shown].sort((a, b) => activos(b) - activos(a)).slice(0, 5);
   return {
     meta: localeMeta({
-      title: hubTitle(c.destinos),
-      description: clip(c.destinosDescription(shown.length ? list(shown.slice(0, 5).map((x) => x.name), c.and) : null)),
+      title: hubTitle(c.destinosTitle),
+      description: clip(c.destinosDescription(shown.length ? list(populares.map((x) => x.name), c.and) : null)),
       index: shown.length > 0,
     }, siteUrl, ROUTES.destinos, lang, HUB_LANGS) satisfies PageMeta,
     h1: c.destinos,
     crumbs,
     featured: featuredCostoPrimeroDe(tours, lang), // REQ-11218
-    countries: shown.map((x) => ({ name: x.name, href: x.href, cities: x.cities.length, tours: x.cities.reduce((n, ci) => n + ci.activeTours, 0) })),
+    countries: shown.map((x) => ({ name: x.name, href: x.href, cities: x.cities.length, tours: activos(x) })),
     jsonLd: present([crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, c.destinos, shown, lang)]),
   };
 }
