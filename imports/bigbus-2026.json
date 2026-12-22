@@ -1222,7 +1222,7 @@
           "zh"
         ],
         "currency": "USD",
-        "priceNote": "Precio por persona, desde. Edad de niño: se confirma al reservar.",
+        "priceNote": "Precio por persona, desde. Menores de 4 años, sin costo.",
         "options": [
           {
             "id": "o1",
@@ -1231,8 +1231,8 @@
             "adult": 52.0,
             "child": 25.0,
             "infant": null,
-            "childAgeMin": 3,
-            "childAgeMax": 11
+            "childAgeMin": 4,
+            "childAgeMax": 15
           },
           {
             "id": "o2",
@@ -1241,8 +1241,8 @@
             "adult": 60.0,
             "child": 24.0,
             "infant": null,
-            "childAgeMin": 3,
-            "childAgeMax": 11
+            "childAgeMin": 4,
+            "childAgeMax": 15
           },
           {
             "id": "o3",
@@ -1251,8 +1251,8 @@
             "adult": 73.0,
             "child": 30.0,
             "infant": null,
-            "childAgeMin": 3,
-            "childAgeMax": 11
+            "childAgeMin": 4,
+            "childAgeMax": 15
           },
           {
             "id": "o4",
@@ -1261,8 +1261,8 @@
             "adult": 87.0,
             "child": 37.0,
             "infant": null,
-            "childAgeMin": 3,
-            "childAgeMax": 11
+            "childAgeMin": 4,
+            "childAgeMax": 15
           }
         ],
         "availability": {
@@ -3304,7 +3304,7 @@
           "en"
         ],
         "currency": "USD",
-        "priceNote": "Precio por persona, desde. Edad de niño: se confirma al reservar.",
+        "priceNote": "Precio por persona, desde. Menores de 3 años, sin costo.",
         "options": [
           {
             "id": "o1",

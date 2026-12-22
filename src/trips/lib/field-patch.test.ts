@@ -64,3 +64,17 @@ describe("REQ-11106 cambio del «desde» de un viaje ya publicado (R2 de Fantás
   });
 });
 
+
+describe("REQ-11836 edad de niño de Big Bus Londres y Mascate (bigbustours.com/en/london/help y /muscat/help, 22-12-2026)", () => {
+  const b = JSON.parse(readFileSync("imports/bigbus-2026.json", "utf8")) as { agency: { id: string; initials: string }; trips: { ref: string; trip: { priceNote: string; options: { childAgeMin: number; childAgeMax: number }[] } }[] };
+  it.each([["LON", 4, 15], ["MCT", 3, 11]])("REQ-11836: %s es de %i a %i años en todas sus opciones y ya no dice «se confirma»", (ref, min, max) => {
+    const t = b.trips.find((x) => x.ref === ref)!.trip;
+    expect(t.options.every((o) => o.childAgeMin === min && o.childAgeMax === max)).toBe(true);
+    expect(t.priceNote).toBe(`Precio por persona, desde. Menores de ${min} años, sin costo.`);
+  });
+  it("REQ-11836: «priceNote» se puede corregir en fichas ya cargadas, solo como texto", () => {
+    const r = buildFieldPatchSql(filterRefs(b.trips as never, "LON"), b.agency.initials, ["options", "priceNote"], b.agency.id);
+    expect(r.sql[0]).toContain(`"priceNote"='Precio por persona, desde. Menores de 4 años, sin costo.'`);
+    expect(() => buildFieldPatchSql([{ ref: "X", trip: { priceNote: 3 } }], "BBT", ["priceNote"], "ag")).toThrow(/texto/);
+  });
+});
