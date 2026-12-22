@@ -41,3 +41,15 @@ describe("REQ-11359: correo post-tour de viajes con API y bajo solicitud", () =>
     expect(correosDeViaje(v, new Date("2026-12-18T15:30:00Z"))).toEqual([]);
   });
 });
+
+describe("REQ-11863: la reseña de un circuito sale al terminar", () => {
+  const v = { fecha: "2027-03-01", fechaFin: null, hora: null, zona: null, duracionMin: null, recordatorios: true, dias: 8 };
+  it("REQ-11863: 8 días: nada de reseña al día 2; sí al día siguiente del último", () => {
+    expect(correosDeViaje(v, new Date("2027-03-02T18:00:00Z"))).not.toContain("review");
+    expect(correosDeViaje(v, new Date("2027-03-09T18:00:00Z"))).toContain("review");
+    expect(correosDeViaje({ ...v, hora: "09:00" }, new Date("2027-03-02T18:00:00Z"))).not.toContain("review");
+  });
+  it("REQ-11863: el recordatorio de 48 h no cambia", () => {
+    expect(correosDeViaje(v, new Date("2027-02-27T12:00:00Z"))).toContain("reminder48");
+  });
+});
