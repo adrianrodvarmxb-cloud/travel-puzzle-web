@@ -16,6 +16,8 @@ function leer(): Platica {
     return { sesion: crypto.randomUUID(), mensajes: [] };
 }
 
+export interface MilaChatProps { copy: MilaChatCopy; compra: Pick<MilaMensaje, 'contexto' | 'firma'>; resumen: string; whatsappHref: string }
+
 function ConLigas({ t }: { t: string }) {
     return <>{t.split(/(https:\/\/[^\s<>"]+[^\s<>".,;:!?)])/).map((x, i) => (i % 2 ? <a key={i} href={x} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{x}</a> : x))}</>;
 }
@@ -23,13 +25,17 @@ function ConLigas({ t }: { t: string }) {
 /**
  * REQ-11767 · Mila contesta en una ventana dentro de la compra: hoja inferior en celular (modal) y panel lateral en escritorio
  * (la página sigue usable). Solo se abre al tocar la tarjeta; cerrar regresa el foco al mismo paso. `<dialog>` nativo.
+ * REQ-11807: `boton` la abre desde un botón con contorno (el relleno es «Lo quiero», UX-02). REQ-11808: `soloSinPlatica` no la ofrece a quien ya platicó (UX-40).
  */
-export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: MilaChatCopy; compra: Pick<MilaMensaje, 'contexto' | 'firma'>; resumen: string; whatsappHref: string }) {
+export function MilaChat({ copy: c, compra, resumen, whatsappHref, boton = false, soloSinPlatica = false }: MilaChatProps & { boton?: boolean; soloSinPlatica?: boolean }) {
     const dialogo = useRef<HTMLDialogElement>(null);
     const lista = useRef<HTMLDivElement>(null);
     const [platica, setPlatica] = useState<Platica | null>(null);
     const [texto, setTexto] = useState('');
     const [estado, setEstado] = useState<'listo' | 'escribiendo' | 'fallo'>('listo');
+
+    const [visible, setVisible] = useState(!soloSinPlatica);
+    useEffect(() => { if (soloSinPlatica && !leer().mensajes.length) setVisible(true); }, [soloSinPlatica]); // solo al llegar: si platica aquí, no desaparece
 
     // Al contestar se ve desde la pregunta: así la respuesta se lee desde su primera línea.
     useEffect(() => {
@@ -69,11 +75,19 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
 
     const mensajes = platica?.mensajes ?? [];
     const burbuja = 'max-w-[86%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[15px] leading-snug';
+    if (!visible) return null;
     return (
         <>
-            <button type="button" data-ayuda="mila" aria-haspopup="dialog" onClick={abrir} className={MILA_TARJETA}>
-                <MilaTarjeta title={c.title} text={c.text} cta={c.cta} />
-            </button>
+            {boton ? (
+                <div data-mila-arma>
+                    <button type="button" data-ayuda="mila" aria-haspopup="dialog" onClick={abrir} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-white/40 px-5 py-3 font-semibold text-white transition-colors hover:bg-white/10">{c.cta}</button>
+                    <p className="mt-2 text-center text-sm text-white/80">{c.text}</p>
+                </div>
+            ) : (
+                <button type="button" data-ayuda="mila" aria-haspopup="dialog" onClick={abrir} className={MILA_TARJETA}>
+                    <MilaTarjeta title={c.title} text={c.text} cta={c.cta} />
+                </button>
+            )}
             <dialog
                 ref={dialogo} data-mila-chat aria-label={`Mila · ${c.role}`}
                 onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); dialogo.current?.close(); } }}
