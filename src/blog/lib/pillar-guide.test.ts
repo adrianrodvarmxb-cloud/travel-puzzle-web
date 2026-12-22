@@ -2,7 +2,9 @@
 import { describe, expect, it } from "vitest";
 import { guidesIndexFor } from "@/destinations/guias";
 import { GUIAS_PILAR } from "../content/pilares";
-import { guiaDelPilar, guiasDelPilar } from "./pillar-guide";
+import { existsSync } from "node:fs";
+import { loadPosts } from "../load";
+import { fotoDelBlog, guiaDelPilar, guiasDelPilar } from "./pillar-guide";
 import { PILLARS, pillarBySlug } from "./pillars";
 import { tocFor } from "./toc";
 
@@ -20,10 +22,24 @@ describe("REQ-11761: guía propia de cada pilar", () => {
   });
   it("REQ-11761: cada guía enlaza a páginas del sitio y todo precio en pesos del catálogo lleva su fecha", () => {
     for (const [slug] of guias) {
-      const ts = texto(slug);
-      expect(ts.join(" "), slug).toMatch(/\]\(\/destinos\//);
-      for (const t of ts) if (t.includes("MXN $")) expect(t, t).toMatch(/En diciembre de 2026/);
+      expect(texto(slug).join(" "), slug).toMatch(/\]\(\/destinos\//);
+      const g = GUIAS_PILAR[slug];
+      for (const t of [g.respuesta, ...g.sections.map((s) => [s.answer, ...(s.list ?? [])].join(" "))]) if (/\$\d/.test(t)) expect(t, t).toMatch(/en diciembre de 2026/i);
     }
+  });
+  it("REQ-11761: portada y fotos salen de artículos publicados, con archivo, texto alternativo, crédito y licencia", () => {
+    const posts = loadPosts().filter((p) => !p.draft);
+    for (const [slug, g] of guias) {
+      const refs = [g.portada, ...g.sections.flatMap((s) => s.foto ?? [])];
+      expect(refs.length, slug).toBeGreaterThanOrEqual(4);
+      expect(new Set(refs).size, slug).toBe(refs.length);
+      for (const r of refs) {
+        const f = fotoDelBlog(r, posts);
+        expect(f?.alt && f.credit && f.license?.url, r).toBeTruthy();
+        expect(existsSync(`public/blog/img/${r}-1600.jpg`), r).toBe(true);
+      }
+    }
+    expect(fotoDelBlog("no/existe", posts)).toBeNull();
   });
   it("REQ-11761: sin el OK de Adri y Claudia el texto solo se ve con borradores, y solo en español", () => {
     for (const [slug, g] of guias) {

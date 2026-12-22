@@ -3,11 +3,18 @@ import { continentOf } from "@/home/lib/continents";
 import type { GuideCityLink, GuideCountry } from "@/destinations/lib/guias-index";
 import { GUIAS_PILAR, type GuiaPilar } from "../content/pilares";
 import type { Pillar } from "./pillars";
+import type { BlogImage, Post } from "./schema";
 
 /** El texto solo existe en español; sin aprobar, solo se ve en el preview con borradores. */
 export function guiaDelPilar(slug: string, lang: string, borradores: boolean): GuiaPilar | null {
   const g = lang === "es" ? GUIAS_PILAR[slug] : undefined;
   return g && (g.aprobado || borradores) ? g : null;
+}
+
+/** La foto con su texto alternativo, crédito y licencia, tal como la registró su artículo. */
+export function fotoDelBlog(ref: string, posts: Post[]): BlogImage | null {
+  const src = `/blog/img/${ref}`;
+  return posts.flatMap((p) => [...(p.cover ? [p.cover] : []), ...(p.imagenes ?? []).flatMap((b) => b.fotos)]).find((f) => f.src === src) ?? null;
 }
 
 const CARIBE = new Set(["cancun", "tulum", "playa-del-carmen", "cozumel", "isla-mujeres", "bacalar"]);

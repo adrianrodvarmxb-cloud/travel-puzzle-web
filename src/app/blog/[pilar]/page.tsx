@@ -17,7 +17,8 @@ import { consejoDelPilar } from '@/blog/lib/eeat';
 import { AUTHORS } from '@/blog/content/authors';
 import { PillarTip } from '@/components/blog/PillarTip';
 import { PillarGuide } from '@/components/blog/PillarGuide';
-import { guiaDelPilar, guiasDelPilar } from '@/blog/lib/pillar-guide';
+import { BlogHero } from '@/components/blog/BlogImages';
+import { fotoDelBlog, guiaDelPilar, guiasDelPilar } from '@/blog/lib/pillar-guide';
 import { guidesIndexFor } from '@/destinations/guias';
 
 export const dynamic = 'force-dynamic';
@@ -60,6 +61,7 @@ export default async function PillarPage({ params }: { params: Params }) {
   const crumbs = [{ name: L.home, href: '/' }, { name: 'Blog', href: '/blog' }, { name: d.pillar.name, href }]; // REQ-11274
   const consejo = consejoDelPilar(d.pillar.slug, d.lang); // REQ-11508
   const guia = guiaDelPilar(d.pillar.slug, d.lang, d.flags.showDrafts); // REQ-11761
+  const portada = guia && fotoDelBlog(guia.portada, d.visible);
   const ciudades = guiasDelPilar(d.pillar, guidesIndexFor(d.lang)); // REQ-11761
   return (
     <BlogShell>
@@ -68,7 +70,8 @@ export default async function PillarPage({ params }: { params: Params }) {
       <PageHeader crumbs={crumbs} eyebrow={d.pillar.name} title={d.pillar.h1} lead={d.pillar.intro}>
         <Link href={commercialHref(d.pillar, d.flags.primeraPieza)} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#008DFF] px-5 text-sm font-semibold text-white hover:bg-[#2EA0FF]">{d.pillar.commercial.label} →</Link>
       </PageHeader>
-      {guia && <PillarGuide guia={guia} toc={L.toc} />}
+      {portada && <BlogHero img={portada} />}
+      {guia && <PillarGuide guia={guia} toc={L.toc} posts={d.visible} />}
       {consejo && <PillarTip consejo={consejo} author={AUTHORS[consejo.autor]} />}
       <section className="mx-auto max-w-5xl px-4 pb-16">
         <h2 className="font-display text-2xl font-bold text-white">{L.pillarPosts}</h2>
