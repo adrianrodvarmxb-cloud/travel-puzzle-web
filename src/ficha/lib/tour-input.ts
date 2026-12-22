@@ -164,7 +164,8 @@ export function freetourFichaInput(s: TourFichaSource, o: TourFichaOptions): Fre
     availabilityRules: json(p.availabilityRules) ?? t.availabilityRules ?? null, // REQ-10925
   };
   const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;
-  return { row, ...commonInput(s, o, providerId, languages) };
+  const textosEs = [(t.translations ?? []).find((x) => x.language === "es")?.description ?? null, row.providerNotes ?? null, row.physicalRequirements ?? null]; // REQ-11836
+  return { row, ...commonInput(s, o, providerId, languages), textosEs };
 }
 
 /**

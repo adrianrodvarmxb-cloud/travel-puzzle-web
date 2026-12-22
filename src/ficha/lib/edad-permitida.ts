@@ -10,13 +10,20 @@ import type { FichaKeyFacts, FichaLang } from "./model";
 
 export interface EdadPermitida { min: number | null; max: number | null }
 
-const NO_ES_REGLA = /recom|aconsej|ideal|alcohol|degustacion|consum|gratis|no (?:pagan|abonan)|descuento|tarifa|tirolesa|canoas|(?:tomar|realizar) la cabalgata|snorkel/;
+const NO_ES_REGLA = /recom|aconsej|ideal|alcohol|degustacion|consum|gratis|no (?:pagan|abonan)|descuento|tarifa|tirolesa|canoas|(?:tomar|realizar) la cabalgata|snorkel|segway|entradas? de adulto|audioguia/;
 const MIN = [
   /edad minima[^0-9]{0,60}(\d{1,2})\b/g,
   /minimo de edad[^0-9]{0,60}(\d{1,2})\b/g,
   /minimo (\d{1,2}) anos de edad/g,
+  /minimo de (\d{1,2}) anos/g, // REQ-11836: «Se requiere un mínimo de 16 años»
+  /^ser mayor de (\d{1,2}) anos/g, // REQ-11836
+  /no (?:esta |es )?(?:permitid[oa]|apt[oa]) para: (?:ninos )?menores (?:desde|de) (\d{1,2})\b/g, // REQ-11836: Gran Aventura escribe «Menores desde 12 años»
+  // REQ-11836: frases de FREETOUR (D1 de producción, 22-12-2026).
+  /(?:\bsolo (?:para |se admiten |es para )?(?:adultos \()?|obligatorio ser |(?:tour|recorrido|actividad) es (?:solo )?para (?:adultos )?)mayor(?:es)? de (\d{1,2}) anos/g,
+  /^(?:para )?mayores de (\d{1,2}) anos$/g,
+  /no (?:es |esta )?(?:adecuad[oa]|permitid[oa]) para(?: ninos)? menores de (\d{1,2})\b/g,
   /menores de (\d{1,2}) anos,? no pueden (?!viajar)/g,
-  /no (?:se permiten?|se aceptan?|aceptamos|(?:es |son )?(?:apt[oa]s?|accesibles?))(?: para)?(?: ninos)? menores de (\d{1,2})\b/g,
+  /no (?:se permiten?|se aceptan?|aceptamos|(?:es |son )?(?:apt[oa]s?|accesibles?))(?: para)?(?: ninos)? (?:[a-z]+ )?menores de (\d{1,2})\b/g,
   /(?:exclusiv[oa]|apt[oa]|permitid[oa]|deben ser)(?: para)? mayores de (\d{1,2})\b/g,
   /prohibido el (?:ingreso|acceso)[^0-9]{0,40} menores de (\d{1,2}) anos/g,
   /(?:debe tener al menos|^tener mas de) (\d{1,2}) anos/g,
@@ -29,7 +36,7 @@ const RANGO = /(?:apt[oa] para personas|pueden realizarla personas|disponible pa
 const plano = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 
 function frases(html: string | null | undefined): string[] {
-  const texto = htmlToLines(html).join("\n").replace(/:\s*\n\s*/g, ": ");
+  const texto = htmlToLines(html).join("\n").replace(/:\s*(?:\n\s*|(?=-))(?:-\s?)?/g, ": ");
   return texto.split(/[\n.;*•|]|\s\/\s|(?:^|\s)-\s?(?=\S)|-\s/).map((f) => plano(f).replace(/^[^a-z0-9]+/, "")).filter(Boolean);
 }
 

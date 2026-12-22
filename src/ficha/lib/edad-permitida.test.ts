@@ -25,6 +25,11 @@ describe("REQ-11775: edad permitida en el texto del proveedor", () => {
     ["- No aceptamos menores de 10 años", 10, null],
     ["No apto para niños menores de 9 años / Debido a la altura", 9, null],
     ["- PROHIBIDO EL INGRESO AL PARQUE TERMAL DE MENORES DE 14 AÑOS", 14, null],
+    // REQ-11836: redacciones que faltaban (e-scooter en Rapa Nui, rafting Maipo, Gran Aventura, Ecocamp, Yacutinga).
+    ["Se requiere un mínimo de 16 años para realizar el tour", 16, null],
+    ["<p>Ser mayor de 14 años (con autorización de los padres), no tener impedimentos físicos y saber nadar</p>", 14, null],
+    ["<p>El paseo Gran Aventura no está permitido para:</p><ul><li>Menores desde 12 años.</li><li>Mujeres embarazadas.</li></ul>", 12, null],
+    ["- Los niños menores de 10 años no pueden participar en este programa", 10, null],
     // Dos opciones con edades distintas: el límite que cumplen todas.
     ["* Edad mínima requerida para excursión FULL DAY: 15 años * Edad mínima requerida para excursión HALF DAY: 9 años", 9, null],
   ])("REQ-11775: «%s» → desde %s hasta %s", (texto, min, max) => {
@@ -48,6 +53,26 @@ describe("REQ-11775: edad permitida en el texto del proveedor", () => {
   ])("REQ-11775: «%s» no limita la edad", (texto) => {
     expect(edadPermitida([texto])).toBeNull();
   });
+});
+
+describe("REQ-11836: edad permitida en los textos de FREETOUR (D1, 22-12-2026)", () => {
+  it.each([
+    ["Edad mínima: 8 años.", 8], ["Es importante que la edad mínima para conducir una bicicleta sea de 16 años.", 16], ["- Edad mínima de 14 años.", 14],
+    ["Este recorrido no es apto para niños menores de 12 años.", 12], ["- La visita no es apta para menores de 14 años (según normativa y reglamento del memorial)", 14],
+    ["mi visita no es adecuada para niños menores de 8 años ni para personas con problemas físicos", 8], ["NOTA: Este tour NO está permitido para menores de 16 años, según la Ley del Gobierno.", 16],
+    ["** El recorrido no es apto para senderistas menores de 14 años.", 14], ["No apto para: -Niños menores de 12 años. -Mujeres embarazadas.", 12],
+    ["- Solo mayores de 18 años  ¿Sales entre semana?", 18], ["Niños: Sólo se admiten mayores de 10 años.", 10], ["¡Este recorrido es solo para mayores de 18 años!", 18],
+    ["Nota: Este tour es solo para adultos (mayores de 18 años).", 18], ["IMPORTANTE: Este tour es para mayores de 18 años.", 18], ["Esta actividad es para adultos mayores de 18 años.", 18],
+    ["Para mayores de 18 años. Trae un documento", 18], ["- Obligatorio ser mayor de 18 años y presentar identificación.", 18], ["Edad mínima: 20 años. Los participantes deben tener 21 años", 20],
+    ["Mayores de 18 años. No se ofrecen servicios", 18], ["Tour exclusivo para mayores de 18 años.", 18],
+  ])("REQ-11836: «%s» → desde %s", (texto, min) => { expect(edadPermitida([texto])).toEqual({ min, max: null }); });
+  it.each([
+    "este tour está recomendado para participantes mayores de 18 años.", "IMPORTANTE: Los niños menores de 15 años no necesitan reserva.", "**menores de 18 años, no es necesario reservar**",
+    "Nota: La edad mínima para montar en Segway es de 16 años; para los menores, ofrecemos e-bikes.", "mayores de 65 años, 8 € por persona; menores de 6 años, gratuito.",
+    "Los niños menores de 7 años no pintarán el sombrero cónico.", "Los niños menores de 2 años entran gratis y los mayores de 2 años pagan.", "- Las entradas de adulto son para mayores de 12 años;",
+    "Los visitantes menores de 16 años deben ir acompañados de una persona mayor de 16 años para poder acceder al parque", "Edad mínima aconsejada: 12 años.", "(No recomendado a menores de 12 años).",
+    "aunque se prefiere que los participantes sean mayores de 18 años", "En esta visita, los menores de 14 años no necesitan reserva.", "Menores de 16 años - gratis",
+  ])("REQ-11836: «%s» no limita la edad", (texto) => { expect(edadPermitida([texto])).toBeNull(); });
 });
 
 describe("REQ-11775: la tarifa de niño se recorta a la edad permitida", () => {

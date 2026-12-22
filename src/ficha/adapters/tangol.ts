@@ -93,7 +93,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
   const gallery = strs(r.images).filter((u) => /^https?:\/\//.test(u));
   const inf = r.infantAgeFrom != null && r.infantAgeTo != null && r.infantAgeTo >= r.infantAgeFrom ? { infantFrom: r.infantAgeFrom, infantTo: r.infantAgeTo } : {}; // REQ-10646
   const allowedAge = edadPermitida([r.physicalRequirements, r.difficulty, r.providerNotes, ...(i.textosEs ?? [])]); // REQ-11775
-  const ages = edadesConLimite(r.childAgeFrom !== null && r.childAgeTo !== null && r.childAgeTo >= r.childAgeFrom ? { childFrom: r.childAgeFrom, childTo: r.childAgeTo, ...inf } : null, allowedAge);
+  const ages = edadesConLimite(r.childAgeFrom !== null && r.childAgeTo !== null && r.childAgeTo >= r.childAgeFrom && r.childAgeTo <= 18 /* REQ-11836: Tangol manda 99 cuando el tour no tiene tarifa de niño */ ? { childFrom: r.childAgeFrom, childTo: r.childAgeTo, ...inf } : null, allowedAge);
 
   return {
     id: r.id, provider: partido ? TANGOL_PARTIDOS : TANGOL, externalRef: String(r.externalId), code: null, slug: r.slug, lang: i.lang, section: "experiencias",

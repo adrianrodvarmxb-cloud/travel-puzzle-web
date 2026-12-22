@@ -127,7 +127,9 @@ export function tripToFicha(i: TripInput): FichaModel {
     .filter(Boolean).join("\n\n"));
   // REQ-11166: la edad de niño solo sale de una opción con tarifa de niño del proveedor (sin ella no se inventa el 3–11).
   const endText = htmlToText(i.texts.endPoint ?? r.endPoint ?? "").trim(); // REQ-10901
-  const ages = options.length ? (r.options as RawOption[]).map((o) => childRange({ child: typeof o.child === "number" ? o.child : null, infant: null, childAgeMin: o.childAgeMin as number, childAgeMax: o.childAgeMax as number })).find((x) => x !== null) ?? null : null;
+  // REQ-11836: Big Bus Londres y Mascate dicen «Edad de niño: se confirma al reservar»; el 3–11 es el relleno del esquema.
+  const edadPorConfirmar = /edad de niño: se confirma/i.test(r.priceNote ?? "");
+  const ages = options.length && !edadPorConfirmar ? (r.options as RawOption[]).map((o) => childRange({ child: typeof o.child === "number" ? o.child : null, infant: null, childAgeMin: o.childAgeMin as number, childAgeMax: o.childAgeMax as number })).find((x) => x !== null) ?? null : null;
 
   return {
     id: r.id, provider: TRIP_PROVIDER, externalRef: r.code, code: r.code, slug: r.slug, lang: i.lang, section,

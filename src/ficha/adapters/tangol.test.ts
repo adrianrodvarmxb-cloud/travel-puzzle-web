@@ -131,4 +131,9 @@ describe("REQ-11775: la ficha no contradice la edad que el proveedor permite", (
     expect(tangolToFicha({ ...base(), lang: "en", textosEs: ["<p>Edad mínima: 14 años</p>"] }).facts).toMatchObject({ ages: null, allowedAge: { min: 14, max: null } });
     expect(tangolToFicha(base()).facts.allowedAge).toBeUndefined();
   });
+  it("REQ-11836: el 99 que manda Tangol no es una edad de niño: no se dice «3 a 99 años»", () => {
+    const con = (childAgeTo: number) => tangolToFicha({ ...base(), row: { ...base().row, childAgeFrom: 3, childAgeTo, physicalRequirements: null, difficulty: null, providerNotes: null } }).facts.ages;
+    expect(con(99)).toBeNull();
+    expect(con(18)).toMatchObject({ childFrom: 3, childTo: 18 });
+  });
 });
