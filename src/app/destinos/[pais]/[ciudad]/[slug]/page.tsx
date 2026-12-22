@@ -178,7 +178,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
             .catch((e) => { console.error('[ficha] atracciones:', e); return []; });
         const footer = (
             <>
-                {lugares.length > 0 && <div className="tp-dark"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} /></div></div>}
+                {lugares.length > 0 && <div className="tp-dark flow-root"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} /></div></div>}
                 <SiteFooter {...siteFooterFromEnv(envUnica)} />
             </>
         );
