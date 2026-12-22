@@ -2,7 +2,7 @@
 import type { OpcionPO } from "./lib/decision-po"; // REQ-11593
 import { marcarRecibidos, puntosDeDocumento } from "./lib/checklist";
 import { aplicarEvento } from "./lib/etapas";
-import { proveedorDeCorreo } from "./lib/identificar";
+import { BLOQUEADOS, proveedorDeCorreo } from "./lib/identificar";
 import { rutaDocumento } from "./lib/documentos";
 import { tipoEntrante, direccionesRebotadas, autenticacionFallida, respondeA } from "./lib/clasificar";
 import { abiertas, proponerCierres, textoPropuestaCierre } from "./lib/preguntas"; // REQ-10811
@@ -56,6 +56,16 @@ export const LEGACY_AVISO_PROPUESTA_CIERRE = false;
 // REQ-11295: el texto que se guarda como resumen (los de Gmail, con su marca de origen).
 const resumenDe = (c: CorreoEntrante) => (c.origen === "gmail" ? `${MARCA_GMAIL} ${c.texto}` : c.texto);
 
+// REQ-11840: un remitente nuevo que contesta un hilo ya registrado (p. ej. otro contacto del proveedor) es de ese proveedor.
+async function proveedorDelHilo(c: CorreoEntrante, proveedores: ProveedorFila[], repo: ProveedoresRepo): Promise<string | null> {
+  if (!repo.proveedorDeMensaje || c.de.toLowerCase().split("@").some((x) => BLOQUEADOS.test(x.replace(/>$/, "")))) return null;
+  for (const r of referenciasDe(c.encabezados).slice(-10).reverse()) {
+    const id = await repo.proveedorDeMensaje(r);
+    if (id && proveedores.some((p) => p.id === id && !p.bloqueado)) return id;
+  }
+  return null;
+}
+
 export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): Promise<ResultadoEntrante> {
   if (await deps.repo.yaRegistrado(c.messageId)) return { estado: "duplicado" };
   const proveedores = await deps.repo.todos();
@@ -82,7 +92,7 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
     await deps.reserva({ asunto: c.asunto, texto: c.texto, inReplyTo: respondeA(c.encabezados), references: (enc.references ?? "").split(/\s+/).filter(Boolean) })
       .catch((e) => deps.log?.(`[reserva-proveedor] respuesta por correo: ${(e as Error).message}`));
   }
-  const id = proveedorDeCorreo([c.de, ...c.para, ...c.cc], proveedores);
+  const id = proveedorDeCorreo([c.de, ...c.para, ...c.cc], proveedores) ?? (await proveedorDelHilo(c, proveedores, deps.repo));
   if (!id) return { estado: "sin_proveedor" };
   const p = proveedores.find((x) => x.id === id)!;
   const deNosotros = c.deNosotros ?? INTERNO.test(c.de); // REQ-11295
@@ -144,14 +154,15 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
   // REQ-11287: la propuesta usa la matriz «ya respondido» (conservadora) y lleva lo que dijo el proveedor (regla A6).
   // REQ-10811 (plan REQ-3457, G3-A): con preguntas abiertas, Mila le propone al PO cuáles parecen contestadas. No cierra ninguna;
   // un fallo del aviso no tumba el registro del correo. Sin avisarPO o sin preguntas, el resultado es el de hoy (LSP).
-  if (deps.avisarPO && abiertas(p.preguntas ?? []).length > 0) {
+  // REQ-11839 (PO 22-12-2026): se avisa toda respuesta de un proveedor, tenga o no preguntas abiertas.
+  if (deps.avisarPO) {
     const propuesta = proponerCierres(p.preguntas ?? [], c.texto);
     // REQ-11421: aviso corto («<Proveedor> respondió: …» + «Qué hacer: …»); si no hay nada que hacer, no se avisa.
     const aviso = LEGACY_AVISO_PROPUESTA_CIERRE
       ? { asunto: `Respondió ${p.nombre}: preguntas de alta`, texto: textoPropuestaCierre({ proveedor: p.nombre, asunto: c.asunto, propuesta, loQueDijo: c.texto /* REQ-11287 (A6) */ }) }
       : avisoRespuesta({ proveedor: p.nombre, texto: c.texto, propuesta, proveedorId: p.id /* REQ-11593 */ });
     if (aviso) await deps.avisarPO(aviso.asunto, aviso.texto, aviso.opciones, aviso.whatsapp).catch((e) => deps.log?.(`[preguntas] no se avisó al PO: ${(e as Error).message}`));
-    return { estado: "registrado", proveedorId: id, documentos, fallidos, propuestas: propuesta.contestadas.length };
+    if (abiertas(p.preguntas ?? []).length > 0) return { estado: "registrado", proveedorId: id, documentos, fallidos, propuestas: propuesta.contestadas.length };
   }
   return { estado: "registrado", proveedorId: id, documentos, fallidos };
 }
