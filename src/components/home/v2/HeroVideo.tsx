@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { heroVideoSrc } from '@/home/lib/hero-video';
+import { esperaToque, heroVideoSrc } from '@/home/lib/hero-video';
 import { whenIdle } from '@/perf/lib/idle';
 
 /**
@@ -16,15 +16,22 @@ export function HeroVideo({ onPlaying, pauseLabel, playLabel }: { onPlaying: () 
 
   useEffect(() => {
     let alive = true;
-    void whenIdle().then(() => {
-      if (!alive) return;
-      setSrc(heroVideoSrc({
-        width: window.innerWidth,
-        reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        saveData: !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
-      }));
-    });
-    return () => { alive = false; };
+    const inputs = ['pointerdown', 'touchstart', 'scroll', 'keydown'] as const;
+    const stopWaiting = () => inputs.forEach((e) => window.removeEventListener(e, load));
+    function load() {
+      stopWaiting();
+      void whenIdle().then(() => {
+        if (!alive) return;
+        setSrc(heroVideoSrc({
+          width: window.innerWidth,
+          reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+          saveData: !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
+        }));
+      });
+    }
+    if (esperaToque(window.innerWidth)) inputs.forEach((e) => window.addEventListener(e, load, { passive: true }));
+    else load();
+    return () => { alive = false; stopWaiting(); };
   }, []);
 
   if (!src) return null;

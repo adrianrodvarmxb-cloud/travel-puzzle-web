@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, statSync } from "node:fs";
-import { HERO_VIDEO, heroVideoSrc } from "./hero-video";
+import { HERO_VIDEO, esperaToque, heroVideoSrc } from "./hero-video";
 
 const base = { width: 1366, reducedMotion: false, saveData: false };
 
@@ -12,6 +12,10 @@ describe("REQ-11772: portada del inicio con video, como la de wtm.com", () => {
   it("REQ-11772: con «reducir movimiento» o ahorro de datos no hay video (queda la foto)", () => {
     expect(heroVideoSrc({ ...base, reducedMotion: true })).toBeNull();
     expect(heroVideoSrc({ ...base, saveData: true })).toBeNull();
+  });
+  it("REQ-11772: en celular el video espera el primer toque o desplazamiento (si no, se vuelve el LCP)", () => {
+    expect(esperaToque(390)).toBe(true);
+    expect(esperaToque(1366)).toBe(false);
   });
   it("REQ-11772: los dos videos existen y pesan poco (≤ 3 MB y ≤ 1.5 MB)", () => {
     expect(statSync(`public${HERO_VIDEO.wide}`).size).toBeLessThanOrEqual(3_000_000);
