@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avisoDatosEnviados, campoConCasillaSensible, correoDatos, faltantesParaViajero, validarDatos } from "./datos-operador";
+import { avisoDatosEnviados, campoConCasillaSensible, correoDatos, faltantesParaViajero, porViajero, validarDatos } from "./datos-operador";
 import { datosCopy } from "./datos-copy";
 import { CONFIG_RESERVA_INICIAL } from "./config-inicial";
 
@@ -18,10 +18,10 @@ describe("REQ-11667: datos del viajero para el operador", () => {
   });
 
   it("REQ-11667: cada dato que falta es obligatorio y con tope de largo", () => {
-    expect(validarDatos(["pasaporte", "vuelos"], { consiento: "si", pasaporte: "G1234567", vuelos: "" })).toEqual({ ok: false, campo: "vuelos" });
-    expect(validarDatos(["pasaporte"], { consiento: "si", pasaporte: "x".repeat(601) })).toEqual({ ok: false, campo: "pasaporte" });
-    expect(validarDatos(["pasaporte"], { consiento: "si", pasaporte: " G1234567\u0007 ", otro: "ignorado" })).toEqual({ ok: true, datos: { pasaporte: "G1234567" } });
-    expect(validarDatos(["pasaporte"], { pasaporte: "G1234567" })).toEqual({ ok: false, campo: "consentimiento" }); // sin consentimiento expreso, nada
+    expect(validarDatos(["habitaciones", "vuelos"], { consiento: "si", habitaciones: "1 doble", vuelos: "" })).toEqual({ ok: false, campo: "vuelos" });
+    expect(validarDatos(["habitaciones"], { consiento: "si", habitaciones: "x".repeat(601) })).toEqual({ ok: false, campo: "habitaciones" });
+    expect(validarDatos(["vuelos"], { consiento: "si", vuelos: " AM98\u0007 ", otro: "ignorado" })).toEqual({ ok: true, datos: { vuelos: "AM98" } });
+    expect(validarDatos(["vuelos"], { vuelos: "AM98" })).toEqual({ ok: false, campo: "consentimiento" }); // sin consentimiento expreso, nada
   });
 
   it("REQ-11667: el correo responde en el hilo con el saludo del operador, sus copias y los datos tal cual", () => {
@@ -53,5 +53,28 @@ describe("REQ-11667: datos del viajero para el operador", () => {
   it("REQ-10793: la casilla lleva el texto literal del dictamen y existe en los 6 idiomas", () => {
     expect(datosCopy("es").permisoSensibles).toBe("Consiento expresamente que Travel Puzzle trate y transfiera al operador turístico responsable los datos sobre alergias, condiciones médicas, movilidad o necesidades especiales que aquí proporciono, exclusivamente para gestionar las adecuaciones solicitadas en mi servicio.");
     expect(new Set((["es", "en", "pt", "fr", "it", "de"] as const).map((l) => datosCopy(l).permisoSensibles)).size).toBe(6);
+  });
+});
+
+describe("REQ-11770: nombre y documento por cada viajero", () => {
+  const uno = (i: number, extra: Record<string, string> = {}) => ({ [`pasaporte_${i}_nombre`]: `Viajero ${i}`, [`pasaporte_${i}_numero`]: `G000000${i}`, [`pasaporte_${i}_nacionalidad`]: "Mexicana", [`pasaporte_${i}_vence`]: "2031-05-01", ...extra });
+
+  it("REQ-11770: con 2 viajeros exige los dos, con nombre, número, nacionalidad y vencimiento, y los manda uno por línea", () => {
+    expect(validarDatos(["pasaporte"], { consiento: "si", ...uno(1) }, { viajeros: 2 })).toEqual({ ok: false, campo: "pasaporte" });
+    expect(validarDatos(["pasaporte"], { consiento: "si", ...uno(1), ...uno(2) }, { viajeros: 2 })).toEqual({ ok: true,
+      datos: { pasaporte: "\n1. Viajero 1 · G0000001 · Mexicana · vence 2031-05-01\n2. Viajero 2 · G0000002 · Mexicana · vence 2031-05-01" } });
+    expect(validarDatos(["pasaporte"], { consiento: "si", ...uno(1) }, { viajeros: 1, idioma: "en" })).toEqual({ ok: true, datos: { pasaporte: "\n1. Viajero 1 · G0000001 · Mexicana · expires 2031-05-01" } });
+  });
+
+  it("REQ-11770: con «documento» (Destino Colombia) pide nombre y documento; una fecha mal escrita o un salto de línea no pasan", () => {
+    expect(validarDatos(["documento"], { consiento: "si", documento_1_nombre: "Ana\nPérez", documento_1_numero: "INE 123" }, { viajeros: 1 })).toEqual({ ok: true, datos: { documento: "\n1. Ana Pérez · INE 123" } });
+    expect(validarDatos(["pasaporte"], { consiento: "si", ...uno(1, { pasaporte_1_vence: "mañana" }) }, { viajeros: 1 })).toEqual({ ok: false, campo: "pasaporte" });
+    expect(validarDatos(["pasaporte"], { consiento: "si", ...uno(1, { pasaporte_1_nombre: "x".repeat(101) }) }, { viajeros: 1 })).toEqual({ ok: false, campo: "pasaporte" });
+  });
+
+  it("REQ-11770: solo Big Bus y Extime (no piden documento) se quedan con los datos del titular", () => {
+    for (const c of CONFIG_RESERVA_INICIAL.filter((x) => ["big-bus-tours", "extime-travel"].includes(x.proveedorId))) {
+      expect(c.datosObligatorios.filter(porViajero)).toEqual([]);
+    }
   });
 });

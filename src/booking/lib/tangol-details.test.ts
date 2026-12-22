@@ -24,9 +24,9 @@ const pasos = (query: Record<string, string>) => tangolSteps({ rates, today: "20
 const formaBase = {
   slug: "tour-ejemplo", fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "1", bebes: "0", idioma: "es",
   nombre: "Ana", apellido: "Pérez", correo: "ana@example.com", telefono: "+52 55 1234 5678",
-  viajero_0_tipo: "adult", viajero_0_nombre: "Ana", viajero_0_apellido: "Pérez",
-  viajero_1_tipo: "adult", viajero_1_nombre: "Luis", viajero_1_apellido: "Pérez",
-  viajero_2_tipo: "child", viajero_2_nombre: "Sofía", viajero_2_apellido: "Pérez", viajero_2_edad: "7",
+  viajero_0_tipo: "adult", viajero_0_nombre: "Ana", viajero_0_apellido: "Pérez", viajero_0_nacimiento: "1988-03-04",
+  viajero_1_tipo: "adult", viajero_1_nombre: "Luis", viajero_1_apellido: "Pérez", viajero_1_nacimiento: "1985-11-20",
+  viajero_2_tipo: "child", viajero_2_nombre: "Sofía", viajero_2_apellido: "Pérez", viajero_2_nacimiento: "2019-06-15", viajero_2_edad: "7",
   hotel: "", comentarios: "", tutor: "on", // REQ-11410: hay una niña, la casilla del tutor va marcada
 };
 
@@ -41,9 +41,9 @@ describe("REQ-10962: «tus datos» de Tangol: lectura del formulario (G8 = B: ti
     expect(r.value.people).toEqual({ adults: 2, children: 1, infants: 0 });
     expect(r.value.holder).toEqual({ firstName: "Ana", lastName: "Pérez", email: "ana@example.com", phone: "+52 55 1234 5678" });
     expect(r.value.travellers).toEqual([
-      { kind: "adult", firstName: "Ana", lastName: "Pérez", age: null },
-      { kind: "adult", firstName: "Luis", lastName: "Pérez", age: null },
-      { kind: "child", firstName: "Sofía", lastName: "Pérez", age: 7 },
+      { kind: "adult", firstName: "Ana", lastName: "Pérez", age: null, birthDate: "1988-03-04" },
+      { kind: "adult", firstName: "Luis", lastName: "Pérez", age: null, birthDate: "1985-11-20" },
+      { kind: "child", firstName: "Sofía", lastName: "Pérez", age: 7, birthDate: "2019-06-15" },
     ]);
     expect(r.value.hotel).toBe("");
     expect(r.value.language).toBe("es");
@@ -199,5 +199,13 @@ describe("REQ-11410: confirmación del padre, madre o tutor en /reservar (REQ-10
     expect(con?.guardian).toEqual({ required: true, text: "Confirmo que soy padre, madre o tutor del menor, o que tengo su autorización, y que lo acompañará un adulto." });
     const sin = tangolDetailsModel({ tangol: pasos({ paso: "details", fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "0", bebes: "0" }), lang: "en", slug: "tour-ejemplo", query: {} });
     expect(sin?.guardian.required).toBe(false);
+  });
+});
+
+describe("REQ-11769: fecha de nacimiento real de cada viajero de Tangol (PO, 22-12-2026: «ok pídelo»)", () => {
+  it("REQ-11769: sin fecha, con fecha futura o imposible no pasa («datos»)", () => {
+    for (const mala of [undefined, "", "2999-01-01", "1899-12-31", "2020-02-31", "15/06/2019"]) {
+      expect(tangolDetailsFromForm({ ...formaBase, viajero_1_nacimiento: mala })).toEqual({ ok: false, code: "datos" });
+    }
   });
 });
