@@ -3,6 +3,7 @@
  * ARMA_TU_VIAJE_ENABLED: página /arma-tu-viaje y carrusel (apagada = 404, no se pinta nada).
  * CART_PAYMENTS_ENABLED: cobros por adaptador (candado Stripe/pagos, solo con OK del PO).
  * CART_CHECKOUT_ON: pago por pieza del carrito con tarjeta guardada (REQ-11701; nace en "false", Gate B del PO).
+ *   "preview" = solo se ve la pantalla en versiones sin tráfico, para el OK visual; el botón no autoriza nada.
  * VISA_ENABLED / ETIAS_ENABLED: tarjetas de asesoría de visa y ETIAS (REQ-109).
  */
 import { isPreviewHost } from "@/ficha/lib/flags";
@@ -18,6 +19,11 @@ export function cartFlags(env: Record<string, string | undefined>): CartFlags {
     etias: env.ETIAS_ENABLED === "true",
   };
 }
+
+/** La pantalla de «Autorizar y pagar mi viaje». Autorizar de verdad pide `cartFlags().checkout`. */
+// REQ-11701
+export const pagoVisible = (env: Record<string, string | undefined>, host: string | null | undefined): boolean =>
+  cartFlags(env).checkout || (env.CART_CHECKOUT_ON === "preview" && isPreviewHost(host));
 
 /**
  * REQ-11163: «Agregar a mi viaje» y «Tu viaje por día» (carrito en servidor). "true" = en producción; "preview" = solo

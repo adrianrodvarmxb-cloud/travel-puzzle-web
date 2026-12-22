@@ -88,4 +88,28 @@ describe("REQ-11701: tarjetas guardadas del cliente (botón de un toque del carr
     await expect(createStripeClient({ secretKey: "k", fetch }).listCustomerCards("../x")).rejects.toThrow();
     expect(fetch).not.toHaveBeenCalled();
   });
+  const cargo = { customer: "cus_A1", paymentMethod: "pm_A1", montoMxn: 48500, folio: "TPV-1", itemId: "raj8|2027-03-10" };
+  it("REQ-11701: el cargo sin el cliente va por el monto exacto, con off_session y la llave folio+pieza", async () => {
+    const { fetch, stripe } = client();
+    expect(await stripe.chargeOffSession(cargo)).toEqual({ ok: true, paymentIntent: "pi_1" });
+    const [, init] = fetch.mock.calls[0];
+    expect(String(init.body)).toContain("amount=4850000&currency=mxn&customer=cus_A1&payment_method=pm_A1&off_session=true&confirm=true");
+    expect((init.headers as Record<string, string>)["Idempotency-Key"]).toBe("cargo-TPV-1-raj8|2027-03-10");
+  });
+  it("REQ-11701: el «no» del banco (402) es rechazo; un 500, un 429 o la red caída suben: el cargo pudo haber pasado", async () => {
+    expect(await client({ ok: false, status: 402, json: { error: { message: "card_declined" } } }).stripe.chargeOffSession(cargo)).toEqual({ ok: false });
+    for (const status of [409, 429, 500, 503]) await expect(client({ ok: false, status }).stripe.chargeOffSession(cargo)).rejects.toThrow(`Stripe ${status}`);
+    const caida = createStripeClient({ secretKey: "sk_test_x", fetch: async () => { throw new Error("timeout"); } });
+    await expect(caida.chargeOffSession(cargo)).rejects.toThrow("timeout");
+  });
+  it("REQ-11701: lista todas las tarjetas del cliente y desvincula una; un id mal formado no llega a Stripe", async () => {
+    const { fetch, stripe } = client({ json: { data: [{ id: "pm_1" }, { id: "x" }, {}, { id: "pm_2" }] } });
+    expect(await stripe.listCardIds("cus_A1")).toEqual(["pm_1", "pm_2"]);
+    expect(fetch.mock.calls[0][0]).toBe("https://api.stripe.com/v1/customers/cus_A1/payment_methods?type=card&limit=100");
+    await stripe.detachPaymentMethod("pm_1");
+    expect(fetch.mock.calls[1][0]).toBe("https://api.stripe.com/v1/payment_methods/pm_1/detach");
+    await expect(stripe.listCardIds("otro")).rejects.toThrow();
+    await expect(stripe.detachPaymentMethod("card/../x")).rejects.toThrow();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
 });

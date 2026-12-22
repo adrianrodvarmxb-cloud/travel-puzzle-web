@@ -7,7 +7,7 @@ import type { ViajeSolicitado } from "@/reservas-proveedor/lib/viaje";
 import type { LineaAutorizada } from "./autorizacion-viaje";
 
 export interface Personas { adults: number; children: number }
-export interface PiezasAutorizadas { lineas: LineaAutorizada[]; servicios: Record<string, string>; personas?: Record<string, Personas> }
+export interface PiezasAutorizadas { lineas: LineaAutorizada[]; servicios: Record<string, string>; personas?: Record<string, Personas>; titular?: { nombre: string; apellidos: string } }
 
 // REQ-11701
 export const refDePieza = (folio: string, n: number) => `${folio}-${n}`;
@@ -26,6 +26,6 @@ export function viajeDePieza(ref: string, a: PiezasAutorizadas): { linea: LineaA
   if (!r || !linea || !p || !(p.adults > 0)) return null;
   return { linea, viaje: {
     ref: refDePieza(r.folio, r.n), tripTitle: a.servicios[linea.itemId] ?? linea.itemId, optionName: null, date: linea.fecha, endDate: null, time: "",
-    adults: p.adults, children: p.children || 0, infants: 0, firstName: "", lastName: "", hotel: "",
+    adults: p.adults, children: p.children || 0, infants: 0, firstName: a.titular?.nombre ?? "", lastName: a.titular?.apellidos ?? "", hotel: "",
   } };
 }
