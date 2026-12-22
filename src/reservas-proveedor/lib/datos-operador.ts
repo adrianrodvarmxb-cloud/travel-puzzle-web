@@ -21,18 +21,39 @@ export function faltantesParaViajero(datosObligatorios: readonly DatoReserva[], 
 // Control y saltos raros fuera; el texto del viajero va tal cual al operador.
 const limpio = (v: unknown) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").trim() : "");
 
+/** REQ-11770: los datos que identifican a CADA viajero; lo demás (vuelos, dieta, contacto…) va una vez por reserva. */
+export const porViajero = (k: DatoReserva): boolean => k === "pasaporte" || k === "documento";
+export const CAMPOS_VIAJERO = { pasaporte: ["nombre", "numero", "nacionalidad", "vence"], documento: ["nombre", "numero"] } as const;
+/** shortcut: tope de 40 viajeros por reserva; un grupo mayor manda la lista por el chat con Mila. */
+export const viajerosDe = (c: { adultos?: number; menores?: number; infantes?: number } | null) => Math.min(40, Math.max(1, (c?.adultos ?? 0) + (c?.menores ?? 0) + (c?.infantes ?? 0)));
+
+// REQ-11770: una línea por viajero; null si a alguno le falta algo.
+function filasDeViajeros(k: "pasaporte" | "documento", form: Record<string, unknown>, viajeros: number, idioma: "es" | "en"): string | null {
+  const filas: string[] = [];
+  for (let i = 1; i <= viajeros; i++) {
+    const partes: string[] = [];
+    for (const campo of CAMPOS_VIAJERO[k]) {
+      const v = limpio(form[`${k}_${i}_${campo}`]).replace(/\s+/g, " ");
+      if (v.length < 2 || v.length > 100 || (campo === "vence" && !/^\d{4}-\d{2}-\d{2}$/.test(v))) return null;
+      partes.push(campo === "vence" ? `${idioma === "en" ? "expires" : "vence"} ${v}` : v);
+    }
+    filas.push(`${i}. ${partes.join(" · ")}`);
+  }
+  return `\n${filas.join("\n")}`;
+}
+
 // REQ-10793: estos campos pueden traer datos de salud (sensibles); llevan su propia casilla expresa, no premarcada (dictamen §E).
 const SENSIBLES: readonly DatoReserva[] = ["dieta", "necesidades"];
 /** El campo que lleva la casilla debajo: el último sensible que se pide; null si no se pide ninguno. */
 export const campoConCasillaSensible = (faltantes: readonly DatoReserva[]): DatoReserva | null => faltantes.filter((k) => SENSIBLES.includes(k)).at(-1) ?? null;
 
-// REQ-11667 REQ-10793: sin consentimiento (y sin el expreso, si se piden datos sensibles) no sale nada.
-export function validarDatos(faltantes: readonly DatoReserva[], form: Record<string, unknown>): { ok: true; datos: Partial<Record<DatoReserva, string>> } | { ok: false; campo: DatoReserva | "consentimiento" } {
+// REQ-11667 REQ-10793 REQ-11770: sin consentimiento (y sin el expreso, si se piden datos sensibles) no sale nada.
+export function validarDatos(faltantes: readonly DatoReserva[], form: Record<string, unknown>, { viajeros = 1, idioma = "es" }: { viajeros?: number; idioma?: "es" | "en" } = {}): { ok: true; datos: Partial<Record<DatoReserva, string>> } | { ok: false; campo: DatoReserva | "consentimiento" } {
   if (form.consiento !== "si" || (campoConCasillaSensible(faltantes) && form.consiento_sensibles !== "si")) return { ok: false, campo: "consentimiento" };
   const datos: Partial<Record<DatoReserva, string>> = {};
   for (const k of faltantes) {
-    const v = limpio(form[k]);
-    if (v.length < 2 || v.length > 600) return { ok: false, campo: k };
+    const v = porViajero(k) ? filasDeViajeros(k as "pasaporte" | "documento", form, viajeros, idioma) : limpio(form[k]);
+    if (!v || v.length < 2 || (!porViajero(k) && v.length > 600)) return { ok: false, campo: k };
     datos[k] = v;
   }
   return { ok: true, datos };

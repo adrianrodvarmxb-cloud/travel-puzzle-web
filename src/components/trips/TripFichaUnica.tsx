@@ -78,11 +78,13 @@ export interface TripFichaUnicaProps {
     crumbs?: { name: string; href: string }[];
     /** REQ-11756: cambia /viajes/… por su ficha de /destinos, sin 301. */
     finTrip?: <T extends { path: string }>(t: T) => T;
+    /** REQ-11731: enlaces a las atracciones que visita, antes del pie. */
+    nav?: React.ReactNode;
 }
 
 /** La ficha con la plantilla única, o null para que la ruta pinte la de hoy. */
 // REQ-10870
-export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTrip = (t) => t }: TripFichaUnicaProps): Promise<React.ReactElement | null> {
+export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTrip = (t) => t, nav }: TripFichaUnicaProps): Promise<React.ReactElement | null> {
     const { trip, translations: tr, fx } = data;
     const lang = await getRouteLanguage();
     const fichaLang = (['es', 'en', 'pt', 'fr', 'de', 'it'].includes(lang) ? lang : 'es') as FichaLang;
@@ -199,6 +201,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
                     mobileBar={<MobileBar view={mobileBarView(unica.page.panel, unica.ficha.lang)} />}
                 />
             </div>
+            {nav}
             <SiteFooter contact={{ whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials }} helpEnabled={isHelpVisible(env.BOOKINGS_ENABLED)} />
         </div>
     );

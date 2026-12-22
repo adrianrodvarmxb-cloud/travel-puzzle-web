@@ -1,6 +1,6 @@
 // REQ-11236: búsqueda del agente en un solo lugar (la usan /api/agente/buscar y el chequeo /api/agente/salud).
 // Orquesta: lee tarjetas, tours y tipo de cambio en paralelo (con sus cachés) y mide cuánto tardó cada parte.
-import { buscarViajes, enlacePrellenado, proveedorDe } from './lib/catalogo';
+import { buscarViajes, enlacePrellenado, precioTour, proveedorDe } from './lib/catalogo';
 import { catalogoDeps, toursParaAgente, viajesParaAgente, type CatalogoDeps } from './catalogo';
 import type { FxRates } from '@/trips/lib/money';
 import { freetourPromoFlags } from '@/freetour/lib/promo-policy';
@@ -25,9 +25,21 @@ export async function buscarAgente(q: string, proveedores: string[], env: Record
      .then(([, rates]) => toursParaAgente(deps, 'es', undefined, { freetour, rates, q })) : Promise.resolve([]),
   ]);
   const base = env.SITE_URL ?? 'https://travelpuzzle.com.mx';
-  const resultados = buscarViajes([...viajes, ...tours], { q, proveedores, freetour }).map((v) => ({
+  const elegidos = buscarViajes([...viajes, ...tours], { q, proveedores, freetour });
+  // REQ-11776: la lista guardada puede ser de ayer; el precio de los elegidos se lee al momento. Si D1 falla, el guardado.
+  const slugs = elegidos.filter((v) => v.proveedor).map((v) => v.slug);
+  const vivos = slugs.length && deps.preciosVivos
+    ? await deps.preciosVivos(slugs).catch((e: Error) => { console.warn('[agente] precios:', e.message); return null; }) : null;
+  const rates = await fx;
+  const precio = (v: (typeof elegidos)[number]) => {
+    if (!v.proveedor) return v.price;
+    const vivo = vivos?.get(v.slug);
+    const p = vivo ? precioTour(v.proveedor, vivo.priceValue, vivo.priceCurrency, 'es', rates) : v.price;
+    return p && !p.startsWith('Free tour') ? `Desde ${p}` : p;
+  };
+  const resultados = elegidos.filter((v) => !v.proveedor || !vivos || vivos.has(v.slug)).map((v) => ({
     slug: v.slug, titulo: v.title, resumen: v.summary.slice(0, 280), lugares: v.places, ciudades: v.cities, tipo: v.kind,
-    proveedor: proveedorDe(v), precio: v.price, duracionDias: v.durationDays, proximasFechas: v.dates.slice(0, 5),
+    proveedor: proveedorDe(v), precio: precio(v), duracionDias: v.durationDays, proximasFechas: v.dates.slice(0, 5),
     enlace: enlacePrellenado(base, v.path, {}),
   }));
   return { resultados, ms: Date.now() - t0 };
