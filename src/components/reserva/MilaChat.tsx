@@ -51,7 +51,8 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref, boton = false
     const abrir = () => {
         const d = dialogo.current;
         if (!d || d.open) return;
-        if (!platica) setPlatica(leer());
+        const guardada = leer(); // en celular la ficha tiene dos botones: el otro pudo seguir la plática
+        if (estado !== 'escribiendo' && (!platica || guardada.mensajes.length)) setPlatica(guardada);
         if (window.matchMedia('(min-width: 1280px)').matches) return d.show();
         d.showModal();
         // UX-31: en celular, el gesto de atrás cierra la hoja y deja a la persona en el mismo paso.

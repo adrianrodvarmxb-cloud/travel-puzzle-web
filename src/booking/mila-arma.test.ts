@@ -73,6 +73,26 @@ describe("REQ-11807: segundo botón en la ficha", () => {
   });
 });
 
+describe("REQ-11807: el botón en celular", () => {
+  it("REQ-11807: sale bajo el título aunque el panel quede al fondo, en las dos plantillas de ficha", () => {
+    expect(readFileSync("src/app/destinos/[pais]/[ciudad]/[slug]/page.tsx", "utf8")).toContain("mobileAdd={movil.panelOnMobile ? mila ");
+    expect(readFileSync("src/components/trips/TripFichaUnica.tsx", "utf8")).toContain("mobileAdd={mila}");
+  });
+
+  it("REQ-11807: los dos botones siguen la misma plática", async () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    sessionStorage.clear();
+    const caja = document.body.appendChild(document.createElement("div"));
+    await act(async () => createRoot(caja).render(createElement(MilaChat, { boton: true, ...(await pide())! })));
+    const boton = caja.querySelector("button")!, ventana = caja.querySelector("dialog")!;
+    await act(async () => boton.click());
+    await act(async () => ventana.close());
+    sessionStorage.setItem("tp-mila-platica", JSON.stringify({ sesion: "s", mensajes: [{ yo: true, t: "tengo cuatro días" }] }));
+    await act(async () => boton.click());
+    expect(caja.textContent).toContain("tengo cuatro días");
+  });
+});
+
 describe("REQ-11808: al terminar la reserva", () => {
   beforeEach(() => { (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true; sessionStorage.clear(); document.body.innerHTML = ""; });
 

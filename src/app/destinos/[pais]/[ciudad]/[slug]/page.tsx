@@ -233,7 +233,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                                 views={views}
                                 enrichment={full.enrichment}
                                 panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls /* REQ-10925: calendario en vivo solo en FREETOUR */} cart={cart} mila={mila ?? undefined} />}
-                                mobileAdd={movil.panelOnMobile ? undefined : <div className="space-y-4"><FichaMobileAdd panel={unica.page.panel} cart={cart} />{mila}</div>}
+                                mobileAdd={movil.panelOnMobile ? mila /* REQ-11807: el panel queda al fondo; Mila se ve junto a la barra «Lo quiero» */ : <div className="space-y-4"><FichaMobileAdd panel={unica.page.panel} cart={cart} />{mila}</div>}
                                 // REQ-11159: con el calendario de FREETOUR, el panel se pinta también en celular y la barra salta a
                                 // `#disponibilidad`, como la plantilla vieja; sin calendario, el asesor (Tangol, REQ-10573; REQ-10860).
                                 panelOnMobile={movil.panelOnMobile}
