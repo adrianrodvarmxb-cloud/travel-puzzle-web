@@ -86,7 +86,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
     ],
   },
   mexico: {
-    aprobado: false,
+    aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:33 UTC
     respuesta: "En un fin de semana te alcanza para una zona por día: Chapultepec el sábado y Teotihuacán o Coyoacán el domingo. El museo y el castillo cuestan 105 pesos cada uno para visitantes nacionales y 210 para extranjeros, según el INAH ([museo](https://lugares.inah.gob.mx/en/node/4955), [castillo](https://lugares.inah.gob.mx/en/node/4961)).",
     portada: "que-hacer-en-la-ciudad-de-mexico-en-un-fin-de-semana/portada-angel-independencia",
     sections: [
