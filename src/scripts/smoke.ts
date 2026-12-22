@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { chromium, devices, type BrowserContext, type Page } from "playwright";
 import { discoverPages, edgeTrace, flaggedDiscoverRules, isErrorScreen, isHydrationError, legacyFailures, localeContractPages, parseSmokeConfig, rawWithRetry, smokeVerdict, withOptionalPages, type SmokeResult } from "../ops/lib/smoke";
 import { hreflangContractFailures, parseLocaleHead } from "../i18n/lib/contract";
-import { evidenceSlug, firstDifference, loadFailed } from "../ops/lib/smoke-evidence";
+import { evidenceSlug, firstDifference, loadFailed, peticionesAbiertas } from "../ops/lib/smoke-evidence";
 import { flaggedSmokePages, wranglerVars } from "../site/lib/pages";
 import { isPreviewHost } from "../ficha/lib/flags";
 import { fichaContractFailures, isFichaPath } from "../seo/lib/ficha-contract";
@@ -215,6 +215,8 @@ type Loaded = {
   raw: string | null;
   consoleErrors: string[];
   pageErrorStacks: { message: string; stack: string | null }[];
+  /** REQ-10665 */
+  carga: { principal: { status: number; ms: number } | "sin respuesta principal"; abiertas: { url: string; ms: number }[] };
 };
 
 /** Carga una página con los mismos criterios de siempre (REQ-003, REQ-001) y guarda lo necesario por si falla. */
@@ -230,16 +232,23 @@ async function loadPage(ctx: BrowserContext, path: string): Promise<Loaded> {
     consoleErrors.push(m.text());
     if (isHydrationError(m.text())) pageErrors.push(m.text());
   });
+  const enCurso = new Map<unknown, { url: string; at: number }>(); // REQ-10665
+  page.on("request", (r) => enCurso.set(r, { url: r.url(), at: Date.now() }));
+  page.on("requestfinished", (r) => enCurso.delete(r));
+  page.on("requestfailed", (r) => enCurso.delete(r));
+  const inicio = Date.now();
   // REQ-10868 (INC-028, corrección A): el HTML se mide aparte (domcontentloaded, 90 s) y los recursos se esperan poco y
   // con tope propio (networkidle, RESOURCE_WAIT_MS): un mapa o una fuente lentos ya no cuentan como «sin respuesta».
   // Un 5xx o una página en blanco siguen tumbando el deploy (status y pantalla de error, abajo).
   const res = await page.goto(`${base}${path}${path.includes("?") ? "&" : "?"}smoke=${Date.now()}`, { waitUntil: "domcontentloaded", timeout: HTML_TIMEOUT_MS }).catch(() => null);
+  const msPrincipal = Date.now() - inicio;
   const quiet = await page.waitForLoadState("networkidle", { timeout: RESOURCE_WAIT_MS }).then(() => true).catch(() => false);
   if (res && !quiet) console.log(`recursos lentos (sin networkidle en ${RESOURCE_WAIT_MS / 1000} s): ${path}`);
+  const carga: Loaded["carga"] = { principal: res ? { status: res.status(), ms: msPrincipal } : "sin respuesta principal", abiertas: quiet ? [] : peticionesAbiertas(enCurso, Date.now()) };
   await page.waitForTimeout(1500);
   const appError = isErrorScreen(await page.evaluate(() => document.body?.innerText ?? "").catch(() => ""));
   const raw = res ? await res.text().catch(() => null) : null;
-  return { page, outcome: { status: res?.status() ?? null, pageErrors, appError }, raw, consoleErrors, pageErrorStacks };
+  return { page, outcome: { status: res?.status() ?? null, pageErrors, appError }, raw, consoleErrors, pageErrorStacks, carga };
 }
 
 /** Guarda HTML crudo, DOM tras hidratar (y en el momento del error), errores con stack y captura. Nunca tumba la prueba. */
@@ -260,6 +269,7 @@ async function saveEvidence(path: string, viewport: number, l: Loaded, attempt: 
     const summary = {
       url: `${base}${path}`, viewport, attempt, at: new Date().toISOString(),
       ...l.outcome,
+      carga: l.carga,
       falla: loadFailed(l.outcome),
       pageErrors: l.pageErrorStacks,
       consola: l.consoleErrors,
