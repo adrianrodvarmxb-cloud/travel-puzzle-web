@@ -5,7 +5,7 @@
  * Máx. 10 en escritorio y 6 en celular. Render determinista: sin Intl, fechas ni azar al pintar (INC-001).
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { DEBOUNCE_MS, MAX_ITEMS_MOBILE, cleanQuery, highlight, nextActive } from '@/search/lib/suggest';
+import { DEBOUNCE_MS, MAX_ITEMS_MOBILE, cleanQuery, highlight, nextActive, repartir } from '@/search/lib/suggest';
 import { suggestCopy } from '@/search/lib/suggest-copy';
 import type { SuggestGroup, SuggestItem, SuggestResponse } from '@/search/suggest';
 
@@ -56,29 +56,41 @@ export function useSearchSuggest(q: string, language: string, enabled: boolean, 
   return { items, open: enabled && open, active, onKeyDown, onInput: () => { typed.current = true; }, close, listId, activeId: active >= 0 ? `${listId}-${active}` : undefined };
 }
 
+/** Oscurece la página mientras hay sugerencias (UX-86). Va junto al formulario, no dentro: su desenfoque atraparía el `fixed`. */
+// REQ-11820
+export const SuggestBackdrop = ({ open }: { open: boolean }) => (open ? <div aria-hidden="true" className="fixed inset-0 z-20 bg-[#050A1C]/60" /> : null);
+
 /** Lista desplegable agrupada. Resalta lo que falta por escribir. */
 export function SearchSuggestList({ state, q, language, onPick }: { state: SuggestState; q: string; language: string; onPick: (item: SuggestItem) => void }) {
   const c = suggestCopy(language);
+  const ref = useRef<HTMLUListElement>(null);
+  // REQ-11820 (UX-87): si la lista no cabe (inicio, teclado del celular), sube el buscador bajo el menú.
+  useEffect(() => {
+    const box = ref.current?.getBoundingClientRect(), campo = ref.current?.parentElement?.getBoundingClientRect();
+    if (!box || !campo || box.bottom <= (window.visualViewport?.height ?? window.innerHeight)) return;
+    window.scrollBy({ top: campo.top - 96, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [state.open]);
   if (!state.open) return null;
-  const heading: Record<SuggestGroup, string> = { didYouMean: c.didYouMean, destination: c.destinations, attraction: c.attractions, tour: c.tours, trip: c.trips, category: c.categories };
+  const heading: Record<SuggestGroup, string> = { didYouMean: c.didYouMean, destination: c.destinations, attraction: c.attractions, activity: c.activities, tour: c.tours, category: c.categories, guide: c.guides };
+  const enCelular = new Set(repartir(state.items, MAX_ITEMS_MOBILE)); // REQ-11820: 6 en celular, con todos los grupos
   let last: SuggestGroup | null = null;
   return (
-    <ul id={state.listId} role="listbox" aria-label={c.listLabel}
-      className="absolute left-0 right-0 top-full z-40 mt-2 max-h-[70vh] overflow-auto rounded-2xl border border-white/15 bg-[#0F1A3D] py-2 text-left shadow-2xl">
+    <ul ref={ref} id={state.listId} role="listbox" aria-label={c.listLabel}
+      className="absolute left-0 right-0 top-full z-40 mt-2 rounded-2xl max-sm:rounded-t-none border border-white/15 bg-[#0F1A3D] py-2 text-left shadow-2xl">
       {state.items.map((item, i) => {
         const showHeading = item.group !== last;
         last = item.group;
-        const mobileHidden = i >= MAX_ITEMS_MOBILE ? 'hidden md:block' : '';
+        const mobileHidden = enCelular.has(item) ? '' : 'hidden md:block';
         return (
           <li key={`${item.group}-${item.href}`} className={mobileHidden} role="presentation">
-            {showHeading && <p className="font-data px-4 pb-1 pt-3 text-[10px] uppercase tracking-[0.2em] text-[#7C8DBA]">{heading[item.group]}</p>}
+            {showHeading && <p className="px-4 pb-1 pt-2.5 text-xs font-semibold text-[#A9B6D6]">{heading[item.group]}</p>}
             <a id={`${state.listId}-${i}`} role="option" aria-selected={state.active === i} href={item.href}
               onMouseDown={(e) => { e.preventDefault(); onPick(item); state.close(); }}
-              className={`flex items-baseline justify-between gap-3 px-4 py-2.5 text-sm text-white ${state.active === i ? 'bg-white/10' : 'hover:bg-white/5'}`}>
+              className={`flex items-baseline justify-between gap-3 px-4 py-3 text-sm text-white md:py-2 ${state.active === i ? 'bg-white/10' : 'hover:bg-white/5'}`}>
               <span className="min-w-0 truncate">
                 {highlight(item.label, item.group === 'didYouMean' ? '' : q).map((s, k) => (s.strong ? <strong key={k} className="font-semibold">{s.text}</strong> : <span key={k} className="text-[#C9D6F5]">{s.text}</span>))}
               </span>
-              {item.hint && <span className="font-data shrink-0 text-[11px] text-[#7C8DBA]">{item.hint}</span>}
+              {item.hint && <span className="shrink-0 text-xs text-[#A9B6D6]">{item.hint}</span>}
             </a>
           </li>
         );

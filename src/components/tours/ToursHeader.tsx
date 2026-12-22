@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '@/lib/language-context';
 import { sortOptions, type TourSort } from '@/tours/lib/sort';
-import { SearchSuggestList, useSearchSuggest } from '@/components/search/SearchSuggest';
+import { SearchSuggestList, SuggestBackdrop, useSearchSuggest } from '@/components/search/SearchSuggest';
 import type { SuggestItem } from '@/search/suggest';
 import { formatCount } from '@/home/lib/format';
 import { Breadcrumbs } from '@/components/destinations/Breadcrumbs';
@@ -42,6 +42,7 @@ export function ToursHeader({ total, lastUpdated, search, onSearch, sort, onSort
         {crumbs?.length ? <div className="mb-6"><Breadcrumbs items={crumbs} /></div> : null}
         <p className="font-data mb-3 text-xs uppercase tracking-[0.3em] text-[#EAF54F]">{t('tours.eyebrow', '{count} EXPERIENCES AVAILABLE').replace('{count}', count)}</p>
         <h1 className="font-display mb-6 text-4xl font-bold leading-[1.05] text-white md:text-6xl">{t('tours.headline', 'Experiences')}</h1>
+        <SuggestBackdrop open={s.open} />
         <form
           role="search"
           onSubmit={(e) => { e.preventDefault(); s.close(); onSearch(q.trim()); }}

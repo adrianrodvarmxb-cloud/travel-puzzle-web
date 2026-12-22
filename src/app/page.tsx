@@ -119,7 +119,7 @@ export default async function Home() {
       {/* Header y footer se conservan como están (decisión del PO) */}
       <Navbar overHero />
       <main className="tp-dark">
-        <HeroSearch slides={hero} quickCities={destinations.slice(0, 5)} />
+        <HeroSearch slides={hero} quickCities={destinations.slice(0, 5)} suggest={env.SEARCH_SUGGEST_ENABLED === "true"} />
         <ProofStrip stats={stats} counts={counts} />
         <PopularDestinations destinations={destinations} totalCities={data.stats.cities} />
         <FeaturedTours tours={featured.map((t) => slimHomeTour(t, lang)) /* REQ-857; REQ-668 conserva href */} priceLabels={priceLabels} hasMore={data.carouselMore?.elegidos ?? false} />

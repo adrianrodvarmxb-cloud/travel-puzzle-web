@@ -49,8 +49,8 @@ export function atracciones(tree: CountryNode[], en?: { pais: string; ciudad: st
 }
 
 // REQ-11759: solo arma las que pasan por nombre (es, en); el buscador no recorre la lista entera.
-export function atraccionesPorNombre(tree: CountryNode[], pasa: (nombres: string[]) => boolean): AtraccionPagina[] {
-  return PAGINAS.filter((a) => pasa([a.es, a.en])).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
+export function atraccionesPorNombre(tree: CountryNode[], pasa: (nombres: string[], a: Atraccion) => boolean): AtraccionPagina[] {
+  return PAGINAS.filter((a) => pasa([a.es, a.en], a)).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
 }
 // REQ-11731: las que visita un tour o viaje. Un viaje y un tour pueden repetir id: se compara también el tipo.
 export const atraccionesDelTour = (tree: CountryNode[], en: { pais: string; ciudad: string }, tour: { id: TourCardModel["id"]; kind: TourCardModel["kind"] }): AtraccionPagina[] =>

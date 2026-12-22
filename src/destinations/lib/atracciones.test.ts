@@ -105,9 +105,9 @@ describe("REQ-11579: página por atracción", () => {
 describe("REQ-11759: buscar un destino o una atracción abre su página", () => {
   const t = arbol([...tres, tour(10, 1, { title: "Coyoacán 1" }), tour(10, 1, { title: "Coyoacán 2" }), tour(10, 1, { title: "Coyoacán 3" })]);
   it("REQ-11759: sugiere la atracción por su nombre, a medias, sin acentos y en inglés", () => {
-    for (const q of ["piramides teoti", "Teotihuacan Pyramids", "TEOTIHUACÁN"]) expect(sugerirAtracciones(t, q)[0]?.href, q).toBe("/destinos/mx/san-juan-teotihuacan/piramides-de-teotihuacan");
-    expect(sugerirAtracciones(t, "louvre")).toEqual([]);
-    expect(sugerirAtracciones(t, "  ")).toEqual([]);
+    for (const q of ["piramides teoti", "Teotihuacan Pyramids", "TEOTIHUACÁN"]) expect(sugerirAtracciones([t], q)[0]?.href, q).toBe("/destinos/mx/san-juan-teotihuacan/piramides-de-teotihuacan");
+    expect(sugerirAtracciones([t], "louvre")).toEqual([]);
+    expect(sugerirAtracciones([t], "  ")).toEqual([]);
   });
   it("REQ-11759: el nombre exacto de ciudad, país o atracción da su página; otro texto o dos ciudades iguales, la lista", () => {
     expect(paginaExacta([t], "ciudad de mexico")).toBe("/destinos/mx/ciudad-de-mexico");

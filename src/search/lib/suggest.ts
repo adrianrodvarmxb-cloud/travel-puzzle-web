@@ -188,6 +188,18 @@ export function planRecovery(entries: CatalogEntry[], resolved: FuzzyResult, sea
   return { alternatives, autoApply: alternatives.length === 1 ? alternatives[0].query : null, didYouMean: didYouMean(entries, resolved), popular, categories };
 }
 
+/**
+ * Recorta a `max` sin dejar fuera ningún grupo: una de cada grupo por vuelta, en el orden en que llegan (UX-81, UX-83).
+ */
+// REQ-11820
+export function repartir<T extends { group: string }>(items: T[], max: number): T[] {
+  const porGrupo = new Map<string, T[]>();
+  for (const it of items) porGrupo.set(it.group, [...(porGrupo.get(it.group) ?? []), it]);
+  const vueltas = items.map((it) => ({ it, vuelta: porGrupo.get(it.group)!.indexOf(it) })).sort((a, b) => a.vuelta - b.vuelta);
+  const elegidas = new Set(vueltas.slice(0, max).map((x) => x.it));
+  return items.filter((it) => elegidas.has(it));
+}
+
 // ── Presentación (puro, para el cliente) ──────────────────────────────────────────────────────────────────────
 
 export interface Segment { text: string; strong: boolean }

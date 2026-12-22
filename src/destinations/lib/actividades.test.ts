@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isFichaPath } from "@/seo/lib/ficha-contract";
-import { atraccionesDestacadas, sugerirAtracciones } from "@/search/lib/pagina-destino";
+import { atraccionesDestacadas, paginaExacta, sugerirAtracciones } from "@/search/lib/pagina-destino";
 import { fx, tour, words } from "../fixtures/destinos";
 import { ACTIVIDADES } from "./actividades-lista";
 import { atraccionCopy, atraccionEn, atracciones } from "./atracciones";
@@ -39,7 +39,7 @@ describe("REQ-11799: página por tipo de actividad y ciudad", () => {
     const t = arbol(tres);
     expect(sitemapInput(t, "https://travelpuzzle.com.mx").atracciones?.map((a) => a.path)).toEqual(["/destinos/tz/arusha/safaris"]);
     expect(atracciones(t, { pais: "tz", ciudad: "arusha" }).map((a) => a.href)).toEqual(["/destinos/tz/arusha/safaris"]);
-    expect(sugerirAtracciones(t, "safari").map((a) => a.href)).toEqual(["/destinos/tz/arusha/safaris"]);
+    expect(sugerirAtracciones([t], "safari").map((a) => a.href)).toEqual(["/destinos/tz/arusha/safaris"]);
     expect(atraccionesDestacadas(t)).toEqual([]);
     expect(isFichaPath("/destinos/tz/arusha/safaris")).toBe(false);
   });
@@ -49,5 +49,11 @@ describe("REQ-11799: página por tipo de actividad y ciudad", () => {
     expect(new Set(todas).size).toBe(todas.length);
     expect(ACTIVIDADES).toHaveLength(129); // REQ-11813: 33 + 96 de la primera tanda
     for (const a of ACTIVIDADES) for (const n of [a.es, a.en]) expect(a.titulo.test(n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()), n).toBe(true);
+  });
+  it("REQ-11820: el buscador encuentra la actividad por ciudad, por país o por otra palabra del mismo tipo; Enter abre su página", () => {
+    const t = arbol(tres), href = "/destinos/tz/arusha/safaris";
+    for (const q of ["safaris en arusha", "safari tanzania", "tour de safari en Arusha", "game drive arusha", "safaricos arusha", "arusha", "safar"]) expect(sugerirAtracciones([t], q).map((a) => a.href), q).toEqual([href]);
+    for (const q of ["safari paris", "tanzania", "tours", "museo arusha"]) expect(sugerirAtracciones([t], q), q).toEqual([]);
+    expect(paginaExacta([t], "Safaris en Arusha")).toBe(href);
   });
 });

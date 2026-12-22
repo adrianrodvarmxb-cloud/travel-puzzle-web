@@ -10,6 +10,7 @@ import { destinationHref, nameIn, type DestinationCard } from '@/home/lib/destin
 import { heroFocusStyle, type HeroSlide } from '@/home/lib/hero';
 import { partirTitular } from '@/home/lib/titular';
 import { PlatformTextLogo } from '@/components/layout/PlatformTextLogo';
+import { SearchSuggestList, SuggestBackdrop, useSearchSuggest } from '@/components/search/SearchSuggest';
 import { HeroVideo } from './HeroVideo';
 import { heroSlidesToMount, imgLoading, transformedSrc, transformedSrcSet } from '@/perf/lib/image';
 
@@ -22,13 +23,15 @@ const SHOW_HERO_EYEBROW = false;
 // REQ-11772: la portada va centrada como la de wtm.com; la tarjeta «En pantalla» y sus puntos quedan ocultos (reversible).
 const SHOW_HERO_CITY_CARD = false;
 
-export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quickCities: DestinationCard[] }) {
+export function HeroSearch({ slides, quickCities, suggest = false }: { slides: HeroSlide[]; quickCities: DestinationCard[]; /** REQ-11820: las mismas sugerencias que /tours (SEARCH_SUGGEST_ENABLED). */ suggest?: boolean }) {
   const { language } = useLanguage();
   const localize = useLocalizedHref();
   const c = homeCopy(language);
   const titular = partirTitular(c.heroHeadline); // REQ-11604
   const router = useRouter();
   const [q, setQ] = useState('');
+  const pick = (item: { href: string }) => router.push(item.href);
+  const s = useSearchSuggest(q, language, suggest, pick);
   const [i, setI] = useState(0);
   const [want, setWant] = useState(0); // REQ-1564: la foto siguiente se pide al llegar su turno
   const [videoOn, setVideoOn] = useState(false); // REQ-11772: con el video a la vista no se piden más fotos
@@ -45,12 +48,13 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    s.close();
     const v = q.trim();
     router.push(localize(v ? `/tours?search=${encodeURIComponent(v)}` : '/tours')); // REQ-655
   };
 
   return (
-    <section className="relative -mt-16 flex min-h-[640px] items-center overflow-hidden bg-[#0A1330] md:-mt-20 md:min-h-[max(720px,92svh)]">{/* REQ-11772: el menú va encima */}
+    <section className={`relative -mt-16 flex min-h-[640px] items-center ${s.open ? 'z-10' : 'overflow-hidden'} bg-[#0A1330] md:-mt-20 md:min-h-[max(720px,92svh)]`}>{/* REQ-11772: el menú va encima */}
       {/* REQ-1564: solo se monta la foto visible y la que se pide; cambia cuando la nueva ya cargó (sin hueco). */}
       {heroSlidesToMount(list.length, n, want).map((k) => {
         const s = list[k];
@@ -92,13 +96,15 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
             {titular.ligera && <span className="font-extralight">{titular.ligera}</span>}<span className="font-semibold">{titular.fuerte}</span>
           </h1>
           <p className="font-slogan mb-7 mt-2 text-3xl text-[#EAF54F] md:text-4xl">{c.heroSlogan}</p>
-          <form onSubmit={submit} role="search" className="mx-auto flex max-w-2xl flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl sm:flex-row">
+          <SuggestBackdrop open={s.open} />
+          <form onSubmit={submit} role="search" className="relative z-30 mx-auto flex max-w-2xl flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl sm:flex-row">
             <label htmlFor="home-search" className="sr-only">{c.searchPlaceholder}</label>
             <div className="relative flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white px-4 text-left">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#304A9F" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-              <input id="home-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={c.searchPlaceholder} className="peer min-w-0 flex-1 bg-transparent py-4 text-base text-[#0A1330] outline-none placeholder:text-transparent sm:placeholder:text-gray-500" />
+              <input id="home-search" value={q} onChange={(e) => { s.onInput(); setQ(e.target.value); }} onKeyDown={s.onKeyDown} onBlur={s.close} {...(suggest ? { role: 'combobox', 'aria-expanded': s.open, 'aria-controls': s.listId, 'aria-autocomplete': 'list' as const, 'aria-activedescendant': s.activeId, autoComplete: 'off' } : {})} placeholder={c.searchPlaceholder} className="peer min-w-0 flex-1 bg-transparent py-4 text-base text-[#0A1330] outline-none placeholder:text-transparent sm:placeholder:text-gray-500" />
               {/* REQ-173: en celular, frase corta para que no se corte; solo CSS, mismo HTML en servidor y navegador (INC-001). */}
               <span aria-hidden="true" data-testid="home-search-short" className="pointer-events-none absolute left-[48px] hidden text-base text-gray-500 peer-placeholder-shown:block sm:peer-placeholder-shown:hidden">{c.searchPlaceholderShort}</span>
+              {suggest && <SearchSuggestList state={s} q={q} language={language} onPick={pick} />}
             </div>
             <button type="submit" className="rounded-xl bg-[#C12909] px-7 py-4 font-semibold text-white transition-opacity hover:opacity-90">{c.searchCta}</button>
           </form>
