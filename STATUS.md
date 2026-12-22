@@ -660,6 +660,8 @@ Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación
 | REQ-11728 | Big Bus entra al carrito con el boleto, la fecha y las personas elegidas | NUEVO (PO 22-12) | `src/trips/eleccion.ts`, `src/cart/lib/add-form.ts`, `src/components/trips/TripRequestForm.tsx`, `src/components/ficha/panel/AddToTripForm.tsx` | `src/cart/eleccion-ficha.test.ts` | CUMPLIDO en código |
 | REQ-11737 | Pantalla del carrito: una lista, un resumen, un total y un botón | NUEVO (PO 22-12) | `src/components/cart/TripByDay.tsx`, `src/cart/lib/resumen.ts`, `src/cart/lib/itinerary-view.ts`, `src/cart/lib/server-store.ts`, `src/cart/carrito.ts`, `src/app/arma-tu-viaje/page.tsx` | `src/components/cart/TripByDay.test.ts`, `src/cart/carrito.test.ts` | EN CURSO |
 | REQ-11738 | Gran total con un tour que cobra su operador y segundo pago seguido | NUEVO (PO 22-12) | `src/cart/lib/evento.ts`, `src/cart/segundo-pago.ts`, `src/cart/carrito.ts`, `src/cart/lib/resumen.ts`, `src/cart/lib/itinerary-view.ts`, `src/components/cart/TripByDay.tsx`, `src/components/cart/ViajeAutorizado.tsx`, `src/components/events/AgregarEvento.tsx`, `src/app/events/[id]/page.tsx`, `src/app/arma-tu-viaje/page.tsx` | `src/cart/segundo-pago.test.ts` | EN CURSO |
+| REQ-11765 | Una retención vencida solo se da por liberada si Stripe lo confirma | NUEVO (auditoría REQ-11487) | `src/payments/hold-sweep.ts`, `src/payments/stripe-client.ts`, `src/payments/deps.ts` | `src/payments/hold-sweep.test.ts` | CUMPLIDO en código |
+| REQ-11766 | El gestor dice si el correo del enlace de pago no salió y da el enlace | NUEVO (auditoría REQ-11487) | `src/payments/service.ts`, `src/components/admin/PaymentLinkControl.tsx` | `src/payments/service.test.ts` | CUMPLIDO en código |
 | REQ-11746 | Un aviso de retraso de correo no cuenta como rebote del proveedor | NUEVO (PO 22-12) | `src/proveedores/lib/clasificar.ts` | `src/proveedores/proveedores-io.test.ts` | CUMPLIDO en código |
 | REQ-11721 | Slug de las 47 ciudades que ya tenían tours sin página | NUEVO (PO 21-12) | datos en D1 (respaldo en el Proyecto, `respaldos/ciudades-slug-2026-12-21/`) | consulta en D1 y curl | CUMPLIDO |
 | REQ-11729 | Aviso de paradas en talleres con venta en las 35 fichas de Tour Regular de Fantástica China | NUEVO (PO 22-12) | `imports/fantasticachina-2027.json` | `src/ingest/fantasticachina-ficha.test.ts` | CUMPLIDO (corrida 50952212834, 35 verificados, 0 diferencias) |
@@ -3045,14 +3047,14 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11481 | Folios ya para los hallazgos del libro | NUEVO (PO, 17-12-2026; libro —) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | CUMPLIDO |
-| REQ-11482 | Todo acuerdo pasa por Consulta Legal desde la v1 | NUEVO (PO, 17-12-2026; libro H-30) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | NO CUMPLIDO |
+| REQ-11482 | Todo acuerdo pasa por Consulta Legal desde la v1 | NUEVO (PO, 17-12-2026; libro H-30) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | CUMPLIDO |
 | REQ-11483 | Candado proveedor: 8 pasos con evidencia antes de cada correo | NUEVO (PO, 17-12-2026; libro H-34) | `docs/requisitos.md` | sin prueba unitaria (CÓDIGO) | EN CURSO |
 | REQ-11484 | ALTO TOTAL a proveedores hasta firmar el flujo | NUEVO (PO, 17-12-2026; libro —) | `docs/requisitos.md` | sin prueba unitaria (VALIDACIÓN) | CUMPLIDO |
 | REQ-11485 | Mila envía todo correo a proveedor con firma y copia | NUEVO (PO, 17-12-2026; libro H-20) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | EN CURSO |
 | REQ-11486 | Plugin code-review en cada PR | NUEVO (PO, 17-12-2026; libro H-19a) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
-| REQ-11487 | Plugin dishonest-code-audit sobre sync y cobro | NUEVO (PO, 17-12-2026; libro H-19b) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
+| REQ-11487 | Plugin dishonest-code-audit sobre sync y cobro | NUEVO (PO, 17-12-2026; libro H-19b) | `docs/requisitos.md` | sin prueba unitaria (TAREA): informe auditorias/dishonest-code-2026-12-22 en el Proyecto | CUMPLIDO |
 | REQ-11488 | Plugin spec-security-review con Claude Security | NUEVO (PO, 17-12-2026; libro H-19c) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
-| REQ-11489 | Enviar convenio v1 a Inca World y borrador a Turismo Asiático | NUEVO (PO, 17-12-2026; libro H-25) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | NO CUMPLIDO |
+| REQ-11489 | Enviar convenio v1 a Inca World y borrador a Turismo Asiático | NUEVO (PO, 17-12-2026; libro H-25) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | CUMPLIDO |
 | REQ-11490 | Seguimiento a Multitravel | NUEVO (PO, 17-12-2026; libro H-26) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11491 | Correo a Eurowelcome: API de producción + acuerdo | NUEVO (PO, 17-12-2026; libro H-27) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11492 | Rotar la contraseña del portal de agentes de Eurowelcome | NUEVO (PO, 17-12-2026; libro H-28) | `docs/requisitos.md` | sin prueba unitaria (TAREA-PO) | PENDIENTE |
