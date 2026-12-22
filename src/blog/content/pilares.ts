@@ -12,7 +12,7 @@ export interface GuiaPilar {
 
 export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   peru: {
-    aprobado: false,
+    aprobado: true, // OK de Adri y Claudia, 22-12-2026 07:57 UTC
     respuesta: "Para tu primer viaje a Perú, deja Cusco como base, compra Machu Picchu antes que nada y guarda los primeros días para acostumbrarte a la altura. En diciembre de 2026, la excursión de un día a Machu Picchu desde Cusco está desde MXN $10,724 por persona, con tren, bus, entrada y guía, según [su ficha](/destinos/pe/cusco/machu-picchu-full-day-desde-cusco-iwp-pe-t01-023).",
     portada: "boletos-para-machu-picchu-2027/machu-picchu-entre-nubes",
     sections: [
