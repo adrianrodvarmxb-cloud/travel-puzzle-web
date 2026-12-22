@@ -44,8 +44,8 @@ describe("REQ-11690: código oculto del lead", () => {
 });
 
 describe("REQ-11691: el único recordatorio a las 48 h", () => {
-  it("REQ-11691: nace apagado (encenderlo manda correos a clientes: OK visual del PO, REQ-11693)", () => {
-    expect(RECORDATORIO_CONTACTO_ON).toBe(false);
+  it("REQ-11693: encendido con el OK del PO (22-12-2026, «Publicar y encender todo»)", () => {
+    expect(RECORDATORIO_CONTACTO_ON).toBe(true);
     expect(RECORDATORIO_HORAS).toBe(48);
   });
 

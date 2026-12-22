@@ -3196,6 +3196,9 @@ Lo dejó el hilo «Construir el agente Reservas sin API» (19-12-2026 05:30 UTC)
 ## 22-12-2026: cierre de 12 folios viejos (OK del PO en tarjeta)
 Definiciones cumplidas: REQ-1384, 1387, 3426, 3439, 3455, 3456, 10727. Cancelados: REQ-10984, 11492. Reemplazados: REQ-11488 (por 11709), 11505 (por 10743). Bloqueado: REQ-11493. Solo documentos.
 
+## Correos de Mila al cliente del formulario, encendidos (22-12-2026, REQ-11693)
+- `RECORDATORIO_CONTACTO_ON` y `CORREO_CLIENTE_ON` en true; requiere la migración 0055. Regreso: false.
+- Falta la prueba con un correo de prueba.
 ## Cierre de 2 folios verificados (22-12-2026)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
