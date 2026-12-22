@@ -5,6 +5,7 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11792 | Misión y visión en /nosotros en 6 idiomas | NUEVO (PO 22-12) | `src/about/lib/content.ts` | `src/about/lib/content.test.ts` | EN CURSO (falta OK visual del PO) |
 | REQ-11689 | Acuse desde comercial@ firmado por Mila, con código oculto y sin «no te volveremos a escribir» | NUEVO (reemplaza parte de REQ-11246) | `src/contact/lib/acuse.ts`, `src/contact/correo-mila.ts`, `src/contact/send.ts`, `src/notifications/lib/remitente-mila.ts` | `src/contact/acuse.test.ts` | CUMPLIDO en código (sin fusionar) |
 | REQ-11690 | Guardar el lead con código oculto; borrar a los 30 días | NUEVO (reemplaza parte de REQ-248) | `src/contact/lib/seguimiento.ts`, `src/contact/seguimiento.ts`, `src/contact/deps.ts`, `migrations/0055_contacto_seguimiento.sql` | `src/contact/lib/seguimiento.test.ts`, `src/contact/seguimiento.test.ts` | CUMPLIDO en código (apagado) |
 | REQ-11691 | Un solo recordatorio a las 48 h si no inició, tras `RECORDATORIO_CONTACTO_ON` | NUEVO | `src/contact/lib/recordatorio.ts`, `src/app/api/cron/contacto/route.ts`, `worker.ts` | `src/contact/lib/recordatorio.test.ts`, `src/contact/seguimiento.test.ts` | CUMPLIDO en código (apagado) |
