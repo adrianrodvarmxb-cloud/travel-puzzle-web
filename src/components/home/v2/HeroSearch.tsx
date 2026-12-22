@@ -21,6 +21,8 @@ const FALLBACK: HeroSlide = { image: '/home/hero/venecia.webp', focus: '66% 50%'
 const SHOW_HERO_EYEBROW = false;
 // REQ-11772: la portada va centrada como la de wtm.com; la tarjeta «En pantalla» y sus puntos quedan ocultos (reversible).
 const SHOW_HERO_CITY_CARD = false;
+// REQ-11785: «que sean solo los videos» (PO, 22-12-2026): las fotos de destinos quedan ocultas (reversible).
+const SHOW_HERO_PHOTOS = false;
 
 export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quickCities: DestinationCard[] }) {
   const { language } = useLanguage();
@@ -31,17 +33,16 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
   const [q, setQ] = useState('');
   const [i, setI] = useState(0);
   const [want, setWant] = useState(0); // REQ-1564: la foto siguiente se pide al llegar su turno
-  const [videoOn, setVideoOn] = useState(false); // REQ-11772: con el video a la vista no se piden más fotos
   const list = slides.length ? slides : [FALLBACK];
   const n = i % list.length;
   const current = list[n];
   const city = nameIn(current.names, language);
 
   useEffect(() => {
-    if (list.length < 2 || videoOn) return;
+    if (!SHOW_HERO_PHOTOS || list.length < 2) return;
     const id = setInterval(() => setWant((x) => (x + 1) % list.length), 6000);
     return () => clearInterval(id);
-  }, [list.length, videoOn]);
+  }, [list.length]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,7 +53,7 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
   return (
     <section className="relative -mt-16 flex min-h-[640px] items-center overflow-hidden bg-[#0A1330] md:-mt-20 md:min-h-[max(720px,92svh)]">{/* REQ-11772: el menú va encima */}
       {/* REQ-1564: solo se monta la foto visible y la que se pide; cambia cuando la nueva ya cargó (sin hueco). */}
-      {heroSlidesToMount(list.length, n, want).map((k) => {
+      {SHOW_HERO_PHOTOS && heroSlidesToMount(list.length, n, want).map((k) => {
         const s = list[k];
         return (
           // Foto vertical solo en celular cuando la ciudad tiene una (PO, 17-12-2026: Santorini).
@@ -73,10 +74,14 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
         );
       })}
       {/* En celular la foto ocupa la franja de arriba (55 %), con menos zoom y su motivo a la vista; el texto y la tarjeta van sobre azul (PO, 17-12-2026). */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.15)_0%,rgba(10,19,48,0.25)_30%,rgba(10,19,48,0.75)_50%,#0A1330_55%,#0A1330_100%)] md:hidden" />
-      <div className="absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(10,19,48,0.25)_0%,rgba(10,19,48,0.6)_55%,#0A1330_100%)] md:block" />
+      {SHOW_HERO_PHOTOS && (
+        <>
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.15)_0%,rgba(10,19,48,0.25)_30%,rgba(10,19,48,0.75)_50%,#0A1330_55%,#0A1330_100%)] md:hidden" />
+          <div className="absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(10,19,48,0.25)_0%,rgba(10,19,48,0.6)_55%,#0A1330_100%)] md:block" />
+        </>
+      )}
 
-      <HeroVideo onPlaying={() => setVideoOn(true)} pauseLabel={c.heroPause} playLabel={c.heroPlay} />
+      <HeroVideo pauseLabel={c.heroPause} playLabel={c.heroPlay} />
 
       <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-20 pt-24 text-center md:px-8 md:pt-28">
         <div className="min-w-0">

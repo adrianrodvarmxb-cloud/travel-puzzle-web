@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { heroVideoSrc } from '@/home/lib/hero-video';
+import { HERO_POSTER, heroVideoSrc } from '@/home/lib/hero-video';
 import { whenIdle } from '@/perf/lib/idle';
 
 /**
- * REQ-11772: video de fondo de la portada, encima de la foto (que sigue siendo lo primero que se pinta y el respaldo).
- * Se pide cuando la página ya cargó; si no puede reproducirse, no se ve nada y queda la foto.
+ * REQ-11772: video de fondo de la portada. REQ-11785: debajo va su primer cuadro (lo primero que se pinta y el respaldo).
+ * El video se pide cuando la página ya cargó; si no puede reproducirse, queda la imagen.
  */
-export function HeroVideo({ onPlaying, pauseLabel, playLabel }: { onPlaying: () => void; pauseLabel: string; playLabel: string }) {
+export function HeroVideo({ pauseLabel, playLabel }: { pauseLabel: string; playLabel: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -16,7 +16,7 @@ export function HeroVideo({ onPlaying, pauseLabel, playLabel }: { onPlaying: () 
 
   useEffect(() => {
     let alive = true;
-    // Arranca solo, sin esperar toque (PO, 22-12-2026), pero hasta que la página ya cargó: no compite con la foto.
+    // Arranca solo, sin esperar toque (PO, 22-12-2026), pero hasta que la página ya cargó: no compite con la imagen.
     function load() {
       void whenIdle().then(() => {
         if (!alive) return;
@@ -32,7 +32,6 @@ export function HeroVideo({ onPlaying, pauseLabel, playLabel }: { onPlaying: () 
     return () => { alive = false; window.removeEventListener('load', load); };
   }, []);
 
-  if (!src) return null;
   const toggle = () => {
     const v = ref.current;
     if (!v) return;
@@ -41,19 +40,25 @@ export function HeroVideo({ onPlaying, pauseLabel, playLabel }: { onPlaying: () 
   };
   return (
     <>
-      {/* En celular, un punto menos alto que la foto (55 %): así nunca es el elemento más grande (LCP). */}
-      <div aria-hidden="true" className={`absolute inset-x-0 top-0 h-[54%] md:inset-0 md:h-full transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-        <video
-          ref={ref}
-          src={src}
-          autoPlay
-          muted
-          loop
-          playsInline
-          onPlaying={() => { setReady(true); setPaused(false); onPlaying(); }}
-          onPause={() => setPaused(true)}
-          className="h-full w-full object-cover"
-        />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[55%] md:inset-0 md:h-full">
+        <picture>
+          <source media="(max-width: 767px)" srcSet={HERO_POSTER.narrow} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={HERO_POSTER.wide} alt="" fetchPriority="high" className="h-full w-full object-cover" />
+        </picture>
+        {src && (
+          <video
+            ref={ref}
+            src={src}
+            autoPlay
+            muted
+            loop
+            playsInline
+            onPlaying={() => { setReady(true); setPaused(false); }}
+            onPause={() => setPaused(true)}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`}
+          />
+        )}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.55)_0%,rgba(10,19,48,0.4)_45%,rgba(10,19,48,0.6)_80%,#0A1330_100%)]" />
       </div>
       {/* WCAG 2.2.2: lo que se mueve solo más de 5 s se puede pausar. */}
