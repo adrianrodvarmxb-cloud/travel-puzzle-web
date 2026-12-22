@@ -38,6 +38,10 @@ export interface RecordatorioInput {
   /** Horas para cancelar sin cargo; null = no se afirma plazo. */
   horasCancelacion: number | null;
   calendario?: { google: string; outlook: string } | null;
+  /** REQ-11789: viaje bajo solicitud: sin «todo el día» ni «tour», y sin afirmar un plazo de cancelación. */
+  bajoSolicitud?: boolean;
+  /** REQ-11789: el puente con el proveedor está encendido: se invita a escribirle por Mila. */
+  puente?: boolean;
   logoUrl: string;
   whatsapp?: string;
 }
@@ -142,6 +146,16 @@ const T = {
   },
 } as const;
 
+// REQ-11789
+const EXTRA: Record<RecordatorioLang, { intro: (n: string) => string; puenteTitulo: string; puente: string }> = {
+  es: { intro: (n) => `Hola ${n}, hoy empieza tu viaje. Aquí tienes lo que necesitas.`, puenteTitulo: "Tu operador", puente: "Para escribirle a tu operador, mándale tu mensaje a Mila por WhatsApp y ella se lo pasa." },
+  en: { intro: (n) => `Hi ${n}, your trip starts today. Here is what you need.`, puenteTitulo: "Your operator", puente: "To write to your operator, send your message to Mila on WhatsApp and she will pass it on." },
+  pt: { intro: (n) => `Olá ${n}, sua viagem começa hoje. Aqui está o que você precisa.`, puenteTitulo: "Seu operador", puente: "Para escrever ao seu operador, envie sua mensagem à Mila pelo WhatsApp e ela a repassa." },
+  fr: { intro: (n) => `Bonjour ${n}, votre voyage commence aujourd'hui. Voici l'essentiel.`, puenteTitulo: "Votre opérateur", puente: "Pour écrire à votre opérateur, envoyez votre message à Mila sur WhatsApp et elle le lui transmet." },
+  de: { intro: (n) => `Hallo ${n}, heute beginnt Ihre Reise. Hier ist alles Wichtige.`, puenteTitulo: "Ihr Veranstalter", puente: "Um Ihrem Veranstalter zu schreiben, senden Sie Mila Ihre Nachricht per WhatsApp; sie leitet sie weiter." },
+  it: { intro: (n) => `Ciao ${n}, oggi inizia il tuo viaggio. Ecco cosa ti serve.`, puenteTitulo: "Il tuo operatore", puente: "Per scrivere al tuo operatore, manda il messaggio a Mila su WhatsApp e lei glielo inoltra." },
+};
+
 /** Asunto, HTML y texto del recordatorio. */
 // REQ-11356
 export function correoRecordatorio(i: RecordatorioInput): { subject: string; html: string; text: string } {
@@ -155,7 +169,7 @@ export function correoRecordatorio(i: RecordatorioInput): { subject: string; htm
     [t.tour, i.tourTitle],
     ...(i.optionName ? [[t.option, i.optionName] as [string, string]] : []),
     [t.when, fechaLarga(i.fecha, i.lang)],
-    [t.time, i.hora ?? t.allDay],
+    ...(i.hora || !i.bajoSolicitud ? [[t.time, i.hora ?? t.allDay] as [string, string]] : []),
     ...(i.recogida ? [[t.pickup, i.recogida] as [string, string]] : i.puntoEncuentro ? [[t.meeting, i.puntoEncuentro] as [string, string]] : []),
     ...(i.duracion ? [[t.duration, i.duracion] as [string, string]] : []),
     ...(i.confirmacion ? [[t.conf, i.confirmacion] as [string, string]] : []),
@@ -168,6 +182,8 @@ export function correoRecordatorio(i: RecordatorioInput): { subject: string; htm
   const llevar = i.queLlevar.filter(Boolean);
   const policy = i.horasCancelacion != null && i.horasCancelacion > 0 ? t.policyHours(i.horasCancelacion) : t.policyNone;
   const pasos = t.lostSteps(tel);
+  const x = EXTRA[i.lang];
+  const intro = i.bajoSolicitud ? x.intro(i.firstName) : t.intro(i.firstName);
   const cal = i.calendario && /^https:\/\//.test(i.calendario.google) ? i.calendario : null;
   const waUrl = whatsappUrl(i.whatsapp, t.waText(i.ref, i.tourTitle));
   const k = kit();
@@ -177,23 +193,24 @@ export function correoRecordatorio(i: RecordatorioInput): { subject: string; htm
   const body = `<tr><td style="padding:26px 26px 0">
 ${k.status(t.status[i.variante], UI.GREEN, B.muted)}
 <h1 style="margin:8px 0;font-size:24px;line-height:1.2;color:${N9}">${esc(t.hero[i.variante])}</h1>
-<p style="font-size:15px;line-height:1.55;color:${N9};margin:0">${esc(t.intro(i.firstName))}</p>
+<p style="font-size:15px;line-height:1.55;color:${N9};margin:0">${esc(intro)}</p>
 <table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${rows
     .map(([x, y]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:150px;vertical-align:top">${esc(x)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(y)}</td></tr>`).join("")}</table>
 ${maps ? `<p style="margin:12px 0 0"><a href="${esc(maps)}" style="font-size:14px;font-weight:700;color:${B.lightBlue};text-decoration:none">${esc(t.maps)} →</a></p>` : ""}
 ${llevar.length ? caja(t.bring, llevar.map((x) => `· ${x}`)) : ""}
-${caja(t.policyTitle, [policy])}
+${i.bajoSolicitud ? "" : caja(t.policyTitle, [policy])}
 ${contactosHtml(contactos)}
+${i.puente ? caja(x.puenteTitulo, [x.puente]) : ""}
 ${caja(t.lost, pasos.map((p, n) => `${n + 1}. ${p}`))}
 ${cal ? `<div style="margin-top:14px">${k.ghost(cal.google, "Google Calendar +")} ${k.ghost(cal.outlook, "Outlook +")}<div style="font-size:12px;color:${B.muted};margin-top:6px">${esc(t.calendar)}</div></div>` : ""}
 </td></tr>
 ${supportCard({ eyebrow: k.eyebrow(t.support), title: t.help, subtitle: t.waSub, waUrl, waLabel: t.whatsapp })}`;
   const html = renderShell({ lang: i.lang, subject, preheader: `${t.hero[i.variante]} · ${i.tourTitle}`, logoUrl: i.logoUrl, waUrl, labels: t.labels, body });
   const text = [
-    subject, "", t.intro(i.firstName), "", ...rows.map(([x, y]) => `${x}: ${y}`),
+    subject, "", intro, "", ...rows.map(([x, y]) => `${x}: ${y}`),
     ...(maps ? [`${t.maps}: ${maps}`] : []),
     ...(llevar.length ? ["", `${t.bring}:`, ...llevar.map((x) => `- ${x}`)] : []),
-    "", t.policyTitle, policy, "", ...contactosTexto(contactos), "", t.lost, ...pasos.map((p, n) => `${n + 1}. ${p}`),
+    ...(i.bajoSolicitud ? [] : ["", t.policyTitle, policy]), "", ...contactosTexto(contactos), ...(i.puente ? ["", x.puente] : []), "", t.lost, ...pasos.map((p, n) => `${n + 1}. ${p}`),
     ...(cal ? ["", `${t.calendar}: ${cal.google}`] : []),
     ...(waUrl ? ["", `${t.whatsapp}: ${waUrl}`] : []),
   ].join("\n");
