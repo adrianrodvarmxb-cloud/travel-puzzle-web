@@ -21,10 +21,10 @@ describe("Bloques 13, 14 y 15 de la ficha única", () => {
     expect(r(createElement(AntesDeIrBlock, { view: beforeYouGoView([], []), text: T13 }))).toBe("");
   });
 
-  it("REQ-10915: con tramos, «Condiciones» los lista bajo la política; sin tramos no hay lista", () => {
+  it("REQ-10915: con tramos, «Condiciones» los pone en una tabla con encabezados bajo la política; sin tramos no hay tabla", () => {
     const how = { title: "", steps: [] };
-    const out = r(createElement(CondicionesBlock, { view: conditionsView({ hours: 1104, text: null, tiers: ["Hasta 30 días antes: 90% de reembolso.", "Después, sin reembolso."] }, "es", how), text: T14 }));
-    expect(out).toMatch(/hasta 46 días antes de la salida\..*<ul data-tramos-cancelacion.*<li>Hasta 30 días antes: 90% de reembolso\.<\/li><li>Después, sin reembolso\.<\/li><\/ul>/);
+    const out = r(createElement(CondicionesBlock, { view: conditionsView({ hours: 1104, text: null, tiers: [{ plazo: "46 días antes o más", reembolso: "100 %" }, { plazo: "Menos de 46 días antes", reembolso: "Sin reembolso" }] }, "es", how), text: T14 }));
+    expect(out).toMatch(/hasta 46 días antes de la salida\..*<table data-tramos-cancelacion.*<th scope="col"[^>]*>Si cancelas<\/th><th scope="col"[^>]*>Te reembolsamos<\/th>.*<th scope="row"[^>]*>46 días antes o más<\/th><td[^>]*>100 %<\/td>.*Menos de 46 días antes<\/th><td[^>]*>Sin reembolso<\/td>/);
     expect(r(createElement(CondicionesBlock, { view: conditionsView(f.cancellation, "es", how), text: T14 }))).not.toContain("data-tramos-cancelacion");
   });
 

@@ -72,14 +72,14 @@ describe("REQ-11372: la política aceptada en texto", () => {
   it("REQ-10915: el comprobante lleva la política que vio en la ficha (Big Bus gratis hasta 24 h, Exotic con su día de colchón), no la fila del import", () => {
     const texto = (raw: unknown, agencyId: string) => politicaEnTexto(politicaAceptada(raw, { tripId: "x", agencyId }), "es");
     expect(texto('{"type":"none","tiers":[]}', "cmw1i6ny60000psp7qpewtc21")).toEqual(["Cancelación gratuita hasta 24 h antes."]);
-    expect(texto('{"type":"custom","tiers":[{"daysBefore":29,"refundPct":100},{"daysBefore":0,"refundPct":0}]}', "ag-exe")).toEqual(["Hasta 30 días antes: 100% de reembolso.", "Después, sin reembolso."]);
+    expect(texto('{"type":"custom","tiers":[{"daysBefore":29,"refundPct":100},{"daysBefore":0,"refundPct":0}]}', "ag-exe")).toEqual(["30 días antes o más: 100 % de reembolso.", "Menos de 30 días antes: sin reembolso."]);
     expect(texto(null, "ag-exe")).toEqual([]);
   });
   it("REQ-11372: estándar, sin reembolso, tramos y nota", () => {
     expect(politicaEnTexto('{"type":"standard"}', "es")).toEqual(["Cancelación gratuita hasta 24 h antes."]);
     expect(politicaEnTexto({ type: "none" }, "en")).toEqual(["Non-refundable."]);
     expect(politicaEnTexto({ type: "tiers", tiers: [{ daysBefore: 30, refundPct: 90 }], note: "Hoteles según cada hotel." }, "es"))
-      .toEqual(["Hasta 30 días antes: 90% de reembolso.", "Hoteles según cada hotel."]);
+      .toEqual(["30 días antes o más: 90 % de reembolso.", "Hoteles según cada hotel."]);
     expect(politicaEnTexto("x", "es")).toEqual([]);
   });
 });

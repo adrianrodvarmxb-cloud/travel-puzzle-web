@@ -8,7 +8,8 @@ import { esc, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { CONTRATO_PROFECO_PATH, CREDENCIALES_VIGENTES } from "@/legal/lib/credenciales-vista";
 import { tripCopy } from "@/trips/lib/copy";
-import { politicaConRespaldo, tierLine, type CancellationPolicy } from "@/trips/lib/cancel-policy"; // REQ-10915
+import { politicaConRespaldo, type CancellationPolicy } from "@/trips/lib/cancel-policy"; // REQ-10915
+import { tramosReembolso } from "@/trips/lib/tramos-reembolso"; // REQ-10915
 import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telOperadorDe } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 
 /** REQ-11191: `oficina`, el teléfono de oficina del operador si su fuente lo da aparte (Fantástica China). */
@@ -113,8 +114,9 @@ export function politicaEnTexto(raw: unknown, idioma: "es" | "en" | "pt" | "fr" 
   const lineas: string[] = [];
   if (c.type === "standard") lineas.push(t.cancelStandard);
   else if (c.type === "none") lineas.push(t.cancelNone);
-  else if (Array.isArray(c.tiers)) for (const x of c.tiers as { daysBefore?: unknown; refundPct?: unknown }[]) {
-    if (Number.isFinite(Number(x?.daysBefore)) && Number.isFinite(Number(x?.refundPct))) lineas.push(tierLine({ daysBefore: Number(x.daysBefore), refundPct: Number(x.refundPct) }, t));
+  else if (Array.isArray(c.tiers)) {
+    const tramos = (c.tiers as { daysBefore?: unknown; refundPct?: unknown }[]).map((x) => ({ daysBefore: Number(x?.daysBefore), refundPct: Number(x?.refundPct) }));
+    lineas.push(...tramosReembolso(tramos.filter((x) => Number.isFinite(x.daysBefore) && Number.isFinite(x.refundPct)), idioma).map((x) => x.linea));
   }
   const nota = typeof c.note === "string" ? c.note : typeof c.nota === "string" ? c.nota : "";
   if (nota.trim()) lineas.push(nota.trim());
