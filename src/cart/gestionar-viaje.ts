@@ -5,9 +5,10 @@
  */
 import type { CargoRepo } from "./cargo-repo";
 import { firmaValida } from "./lib/enlace-viaje";
+import { leerRefPieza } from "./lib/ref-pieza";
 
 export type EstadoPieza = "pendiente" | "cobrando" | "cobrado" | "rechazado" | "no_confirmada" | "no_pagada" | "quitada" | "revisar";
-export interface PiezaVista { itemId: string; servicio: string; opera: string; fecha: string; montoMxn: number; politica: string; estado: EstadoPieza; quitable: boolean }
+export interface PiezaVista { itemId: string; servicio: string; opera: string; fecha: string; montoMxn: number; politica: string; estado: EstadoPieza; quitable: boolean; /** REQ-11732: el prestador espera datos de los viajeros. */ datosHref?: string }
 export interface ViajeVista { folio: string; estado: "verificando" | "autorizado" | "tarjeta_quitada" | "cerrado"; ultimos4: string | null; totalMxn: number; piezas: PiezaVista[] }
 
 export interface GestionDeps {
@@ -37,6 +38,14 @@ export async function verViaje(folio: unknown, firma: unknown, d: Pick<GestionDe
       return { itemId: l.itemId, servicio: a.servicios[l.itemId] ?? l.itemId, opera: l.opera, fecha: l.fecha, montoMxn: l.montoMxn, politica: l.politica, estado, quitable: abierta && estado === "pendiente" };
     }),
   };
+}
+
+/** El enlace firmado abre esa pieza y la pieza sigue en pie: lo que ya no va no le manda datos personales a nadie. */
+// REQ-11732
+export async function piezaAbierta(ref: string, firma: unknown, d: Pick<GestionDeps, "repo" | "secreto">): Promise<boolean> {
+  const r = leerRefPieza(ref);
+  const p = r ? (await verViaje(r.folio, firma, d))?.piezas[r.n - 1] : undefined;
+  return !!p && !SIN_CARGO.includes(p.estado);
 }
 
 export type ResultadoGestion = { status: 200 | 404 | 409 | 502; ok: boolean };
