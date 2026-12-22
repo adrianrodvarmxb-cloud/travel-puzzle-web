@@ -124,6 +124,12 @@ describe("REQ-11115: el validador de guías exige primero las ciudades con prove
     const sola = await validateGuidesAgainstSite([ros], { siteUrl: SITE, fetch: fp, now, existing: [] });
     expect(sola.ok ? [] : sola.problems).toEqual([]);
   });
+  it("REQ-11714: una ciudad con proveedor que ya está escrita en la reserva no frena a las demás; una que no está, sí", async () => {
+    const enReserva = await validateGuidesAgainstSite([bcn], { siteUrl: SITE, fetch: fp, now, existing: [], reservadas: ["ar/rosario"] });
+    expect(enReserva.ok ? [] : enReserva.problems).toEqual([]);
+    const otra = await validateGuidesAgainstSite([bcn], { siteUrl: SITE, fetch: fp, now, existing: [], reservadas: ["pt/lisboa"] });
+    expect(otra.ok ? "" : otra.problems.join(" ")).toMatch(/ar\/rosario/);
+  });
   it("REQ-11115: sin catálogo (o sin proveedores distintos de FREETOUR) no se aplica, como antes", async () => {
     const ok = await validateGuidesAgainstSite([bcn], { siteUrl: SITE, fetch: fc, now, existing: [] });
     expect(ok.ok ? [] : ok.problems).toEqual([]);

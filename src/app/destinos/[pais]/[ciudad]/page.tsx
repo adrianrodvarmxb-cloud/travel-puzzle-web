@@ -13,7 +13,7 @@ import { TourGrid } from '@/components/destinations/DestinationTourCard';
 import { findCity } from '@/destinations/lib/catalog';
 import { cityPage, cityTransportCards } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
-import { destinosLanguage, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
+import { destinosLanguage, getDestinations, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import { hubCopy } from '@/destinations/lib/hub-copy';
 import { DEFAULT_REGISTRY, hubModel } from '@/companions/lib/registry';
 import { contactFromEnv } from '@/booking/tour-summary';
@@ -31,6 +31,8 @@ import { guideIn } from '@/destinations/lib/guia';
 import { CityGuideView } from '@/components/destinations/CityGuideView';
 import { cityGuideArticleLd } from '@/seo/lib/guia-ld';
 import { localizedUrl } from '@/i18n/lib/alternates';
+import { atraccionCopy, atraccionNombre, atracciones } from '@/destinations/lib/atracciones'; // REQ-11579
+import { unaTarjetaPorMarca } from '@/trips/lib/equivalentes'; // REQ-11715
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ pais: string; ciudad: string }> };
@@ -64,7 +66,7 @@ export default async function CityPage({ params }: Props) {
     const db: TripCitiesDb = { trip: { findMany: (args) => (getPrisma() as unknown as TripCitiesDb).trip.findMany(args) } };
     const requestCities = await Promise.all(DEFAULT_REGISTRY.filter((e) => e.adapter === 'request').map(async (e) => [e.id, await providerCities(db, e.provider, providerCitiesMemo) /* REQ-11454 */] as const));
     const groups = hubModel(DEFAULT_REGISTRY, { whatsapp: contactFromEnv(env).whatsapp, citiesByEntry: Object.fromEntries(requestCities) });
-    const transport = cityTransportCards(groups, city.name, trasladosMode(env) !== 'hidden').map((c) => transportCardIn(c, lang)); // REQ-11427 REQ-11528
+    const transport = cityTransportCards(groups, city.name, trasladosMode(env) !== 'hidden', city.transportTrips.length > 0).map((c) => transportCardIn(c, lang)); // REQ-11427 REQ-11528
     // REQ-172: el transporte (Big Bus…) no es un tour: city.ownTrips ya no lo trae; va en Traslados.
     // REQ-11116 (Regla A): con ORDEN_NO_FREETOUR_PRIMERO, en esta sección lo no FREETOUR primero (viajes incluidos).
     const tours = cityToursSection(city, isOrdenNoFreetourPrimero(env));
@@ -77,6 +79,7 @@ export default async function CityPage({ params }: Props) {
     const guiaRepo = guideFor(pais, ciudad); // REQ-1230
     // REQ-3336: la guía en el idioma de la página; en otro idioma nunca se muestra el texto en español.
     const guia = guiaRepo ? guideIn(guiaRepo, lang) : null;
+    const lugares = atracciones(await getDestinations(), { pais, ciudad }); // REQ-11579: mismo árbol en caché, en español
     const blog = fromBlog({ pais, ciudad }, lang); // REQ-11268
     // REQ-11271: con guía publicada, un Article (author/publisher → #organization, about → el TouristDestination); sin guía, nada.
     const cityUrl = localizedUrl(siteUrl(), city.href, lang);
@@ -84,6 +87,15 @@ export default async function CityPage({ params }: Props) {
     return (
         <DestinationsLayout eyebrow={country.name} h1={p.h1} crumbs={p.crumbs} featured={p.featured} jsonLd={guiaLd ? [...p.jsonLd, guiaLd] : p.jsonLd}
             intro={labels ? cityIntro(city.name, city.freeTours.length, tours) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length)}>
+            {/* REQ-11579: atracciones de la ciudad con 3 o más tours */}
+            {lugares.length > 0 && (
+                <nav aria-label={atraccionCopy(lugares[0], lang, city.name).seccion} className="mt-6 flex flex-wrap items-center gap-2">
+                    <span className="mr-1 text-sm font-semibold text-white">{atraccionCopy(lugares[0], lang, city.name).seccion}:</span>
+                    {lugares.map((a) => (
+                        <Link key={a.href} href={a.href} className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm font-medium text-white hover:border-white/50">{atraccionNombre(a.atraccion, lang)}</Link>
+                    ))}
+                </nav>
+            )}
             {/* REQ-11218: lo que tiene costo va antes que Pieza libre (revisión de diseño, 17-12-2026). */}
             {tours.length > 0 && (
                 <Section id="tours" title={k.toursSection} subtitle={k.toursSubtitle}>
@@ -106,7 +118,7 @@ export default async function CityPage({ params }: Props) {
             )}
             {(transport.length > 0 || city.transportTrips.length > 0) && (
                 <Section id="traslados" title={k.transfersSection} subtitle={k.transfersSubtitle}>
-                    {city.transportTrips.length > 0 && <TourGrid tours={city.transportTrips} lang={lang} />}
+                    {city.transportTrips.length > 0 && <TourGrid tours={unaTarjetaPorMarca(city.transportTrips, (t) => ({ ciudad: t.city, precio: t.ownPrice?.amount, moneda: t.ownPrice?.currency })) /* REQ-11715 */} lang={lang} />}
                     {transport.length > 0 && <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {transport.map((c) => (
                             <li key={c.id} className="flex flex-col rounded-2xl border border-white/10 bg-[#121D45] p-5 text-white">

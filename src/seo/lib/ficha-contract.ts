@@ -8,6 +8,7 @@
  * operador del marcado visibles en el texto; y, con el interruptor apagado, sin «En breve», descripción ni keywords.
  * REQ-820: `image` con 1 a 4 URL absolutas https (sin ella, Google marca «Fichas de comerciantes» como no válido).
  */
+import { esAtraccionPath } from "@/destinations/lib/atracciones"; // REQ-11579
 
 export interface ContractOptions {
   /** Valor de `indexableEnrichment` del proveedor de la ficha. */
@@ -124,5 +125,6 @@ export function fichaContractFailures(html: string, o: ContractOptions): string[
 
 /** Fichas que revisa la prueba de humo (las de producto, no los hubs). */
 export function isFichaPath(path: string): boolean {
+  if (esAtraccionPath(path)) return false; // REQ-11579
   return /^\/viajes\/[^/]+\/[^/?#]+$/.test(path) || /^\/destinos\/[^/]+\/[^/]+\/[^/?#]+$/.test(path);
 }

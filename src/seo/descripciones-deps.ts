@@ -21,13 +21,14 @@ export async function descripcionesDeps(env: Record<string, string | undefined>)
     encendido: descripcionesEncendidas(env),
     reloj: () => Date.now(),
     ahora: () => new Date().toISOString(),
-    tablaExiste: async () => Number((await todas(SQL_TABLA_EXISTE))[0]?.n ?? 0) > 0,
-    // REQ-11454: lote por hora (caché del centro de datos) y, en cada corrida, descarte por llave de los ya hechos.
+    // REQ-11454: la tabla existe desde la 0050; se confirma una vez al día, no en cada corrida (198 filas × 725).
+    tablaExiste: () => cached(cacheKey("tablaDescripciones", { v: 1 }), { ttlSec: 86400, staleSec: 0 }, async () => Number((await todas(SQL_TABLA_EXISTE))[0]?.n ?? 0) > 0),
+    // REQ-11454: lote cada 3 horas (caché del centro de datos) y, en cada corrida, descarte por llave de los ya hechos.
     async pendientes(limit) {
-      const lista = await cached(cacheKey("descripcionesPendientes", { v: 1 }), { ttlSec: 3600, staleSec: 0 },
+      const lista = await cached(cacheKey("descripcionesPendientes", { v: 2 }), { ttlSec: 3 * 3600, staleSec: 0 },
         async () => (await todas(SQL_PENDIENTES, LOTE_PENDIENTES)).map((r) => String(r.id)));
       if (!lista.length) return [];
-      const hechas = new Set((await todas(SQL_HECHAS(lista.length), ...lista)).map((r) => String(r.id)));
+      const hechas = new Set((await todas(SQL_HECHAS, JSON.stringify(lista))).map((r) => String(r.id)));
       return siguientesPendientes(lista, hechas, limit);
     },
     fuente: async (id) => (await todas(SQL_FUENTE, id))[0] ?? null,

@@ -103,4 +103,15 @@ describe("REQ-10669 / REQ-10676: recálculo de la clasificación guardada (migra
     expect(code).not.toMatch(/\b(DROP|UPDATE|DELETE|INSERT|ALTER)\b/i);
     expect([...code.matchAll(/CREATE TABLE IF NOT EXISTS "([^"]+)"/g)].map((m) => m[1])).toEqual(["ExperienceClass", "ExperienceClassPass"]);
   });
+
+  it("REQ-11454: cada tanda recorre la llave primaria desde el cursor, sin leer y ordenar todos los activos", async () => {
+    const d = db();
+    d.exec(`CREATE INDEX "Tour_isActive_idx" ON "Tour"("isActive")`);
+    let sql = "";
+    const repo = createStoreRepo({ prepare: (s: string) => { sql = s; return asD1(d).prepare(s); } } as unknown as StoreD1);
+    expect((await repo.toursAfter("a", 2)).map((t) => t.id)).toEqual(["b", "c"]);
+    const plan = (d.prepare(`EXPLAIN QUERY PLAN ${sql}`).all("a", 2) as { detail: string }[]).map((r) => r.detail).join(" | ");
+    expect(plan).toMatch(/SEARCH t USING INDEX sqlite_autoindex_Tour_1 \(id>\?\)/);
+    expect(plan).not.toMatch(/TEMP B-TREE/);
+  });
 });

@@ -4,9 +4,10 @@ import { createCatalogRepo } from "./repository";
 import type { GuardedRepo, CityIndexRepo } from "./guarded-sync";
 import type { RunState, RunStatus } from "./lib/guard-plan";
 import type { StageKind } from "./lib/content-hash";
-import { stageStatements, publishBatch, cityIndexStatements, type StagedRow } from "./lib/sql";
+import { stageStatements, publishBatch, cityIndexStatements, citySlugStatements, type StagedRow } from "./lib/sql";
 import { cityIndexInputsSql, overlayRepoGuides } from "@/destinations/lib/indexing";
 import { hiddenProviders, visibleProviders, type ProviderVisibilityEnv } from "./lib/provider-visibility"; // REQ-3311, REQ-11437
+import { cityName } from "@/destinations/lib/dry-run";
 import { loadGuides } from "@/destinations/guias";
 import { guideKey, guidePlain } from "@/destinations/lib/guia";
 import { nonIndexableProviders } from "@/seo/lib/enrichment";
@@ -187,6 +188,19 @@ export function createCityIndexRepo(db: D1Read, guides: () => ReadonlyMap<string
     },
     async saveCityIndex(updates) {
       await runBatch(db as D1Like, cityIndexStatements(updates));
+    },
+    // REQ-11720
+    async citySlugInputs() {
+      const { results } = await db.prepare(
+        'SELECT "id", "countryId", "translations", "slug", "stateCode" FROM "City" WHERE "countryId" IN (SELECT "countryId" FROM "City" WHERE "slug" IS NULL)'
+      ).bind().all();
+      return results.map((r) => ({
+        id: Number(r.id), countryId: Number(r.countryId), name: cityName(r.translations),
+        slug: (r.slug as string | null) ?? null, stateCode: (r.stateCode as string | null) ?? null,
+      }));
+    },
+    async saveCitySlugs(slugs) {
+      await runBatch(db as D1Like, citySlugStatements(slugs));
     },
   };
 }

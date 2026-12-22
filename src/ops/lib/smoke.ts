@@ -1,3 +1,4 @@
+import { esAtraccionPath } from "../../destinations/lib/atracciones"; // REQ-11579
 import { z } from "zod";
 import { retryNote } from "./smoke-evidence";
 import { valorEncendido } from "../../traducciones/lib/modo"; // REQ-11427 REQ-11529
@@ -99,7 +100,7 @@ export function discoverPages(rules: DiscoverRule[], linksByPage: Record<string,
   const failures: string[] = [];
   for (const r of rules) {
     const re = new RegExp(r.pattern);
-    const found = [...new Set((linksByPage[r.from] ?? []).filter((h) => re.test(h)))].slice(0, r.take);
+    const found = [...new Set((linksByPage[r.from] ?? []).filter((h) => re.test(h) && !esAtraccionPath(h) /* REQ-11579: se buscan fichas */))].slice(0, r.take);
     if (r.required && found.length === 0) failures.push(`${r.from}: no se encontró ninguna ficha (se esperaban ${r.take})`);
     pages.push(...found);
   }

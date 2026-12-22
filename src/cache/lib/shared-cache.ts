@@ -19,6 +19,11 @@ export interface L2Store {
    * otro la está rearmando. Opcional: sin él, todo igual que antes.
    */
   lease?(key: string, ttlSec: number): Promise<boolean>;
+  /**
+   * REQ-11454: la copia global sin pasar por la local del centro de datos (que puede tener hasta 5 min). null si no hay o
+   * si la llave no es global. Opcional: sin él, todo igual que antes.
+   */
+  getGlobal?(key: string): Promise<{ at: number; body: string } | null>;
 }
 /** REQ-10987: cuánto dura el candado global (KV pide 60 s como mínimo). */
 const LEASE_SEC = 60;
@@ -113,6 +118,14 @@ export function createSharedCache(deps: {
       try {
         // REQ-10987: si otro isolate ya rearma esta llave, no se toca la base; se sigue sirviendo la copia.
         if (!(await leaseFree(key))) { log('lease-held', key); return; }
+        // REQ-11454: el candado dura 60 s y la copia local 5 min: sin esta lectura, cada centro de datos con la copia
+        // vieja volvía a armar de D1 lo que otro acababa de guardar (árbol de destinos: 30 armados al día en vez de 8).
+        const newer = await deps.l2.getGlobal?.(key).catch((e) => { log("l2.getGlobal", e); return null; });
+        if (newer && now() - newer.at < policy.ttlSec * 1000) {
+          l1set(key, { at: newer.at, value: JSON.parse(newer.body) as T });
+          log('refresh-from-global', key);
+          return;
+        }
         const value = await load();
         const at = now();
         l1set(key, { at, value });

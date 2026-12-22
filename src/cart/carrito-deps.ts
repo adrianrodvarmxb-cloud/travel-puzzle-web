@@ -26,8 +26,21 @@ export async function carritoDeps(host: string | null = null): Promise<CarritoDe
                 return load.ok ? { ficha: load.ficha, plan: panelPlan(load.ficha, planFlags) } : null;
             }
             const { loadTripFicha, tripFichaDeps } = await import('@/ficha/source');
-            const { load } = await loadTripFicha(await tripFichaDeps(), slug, lang);
-            return load.ok ? { ficha: load.ficha, plan: panelPlan(load.ficha, planFlags) } : null;
+            const td = await tripFichaDeps();
+            const { load } = await loadTripFicha(td, slug, lang);
+            const s = load.ok ? await td.tripBySlug(slug) : null; // misma lectura (caché de la petición)
+            if (!load.ok || !s) return null;
+            const { localized } = await import('@/trips/lib/translation');
+            const t = s.trip;
+            const L = (k: string, es: string) => localized(s.translations ?? {}, lang, k, es);
+            return {
+                ficha: load.ficha, plan: panelPlan(load.ficha, planFlags),
+                // REQ-11723: un viaje personalizado no tiene salidas ni opciones; sigue por cotizar.
+                ...(t.kind === 'personalizado' ? {} : { viaje: {
+                    options: t.options, availability: t.availability, minNoticeHours: t.minNoticeHours, extras: t.extras,
+                    textos: { opciones: t.options.map((o) => L(`options.${o.id}.name`, o.name)), extras: t.extras.map((x, i) => ({ name: L(`extras.${i}.name`, x.name) })) },
+                } }),
+            };
         },
         proveedorDeAgencia: async (agencyId) => {
             const { results } = await db().prepare('SELECT "id" FROM "Proveedor" WHERE "agencyId" = ?1').bind(agencyId).all();
