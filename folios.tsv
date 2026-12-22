@@ -10220,3 +10220,4 @@ REQ-11814	claude/mila-arma-viaje-1797966000	2026-12-22 20:18	textos del recorrid
 REQ-11815	claude/mila-arma-viaje-1797966000	2026-12-22 20:18	textos del recorrido 22-12
 REQ-11816	claude/mila-arma-viaje-1797966000	2026-12-22 20:19	textos del recorrido 22-12
 REQ-11822	local/cobro	2026-12-22 20:21	frase de cancelacion en Garantias
+REQ-11823	local/d1-reintento	2026-12-22 20:22	Reintento de D1 durante un import largo (500 en fichas)
