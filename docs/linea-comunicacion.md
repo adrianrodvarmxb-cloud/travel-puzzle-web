@@ -34,3 +34,16 @@ Aplica al sitio, a los correos y a cualquier texto que vea el cliente.
 6. Vista previa al compartir: título "Travel Puzzle · Te armamos tu viaje", descripción con el asesor por WhatsApp, imagen `og-2.jpg` sin el lema repetido.
 - Footer: se oculta el lema en texto porque el logo animado ya lo trae.
 - Pendiente de diseño: el logo dice "Armamos tu viaje"; el lema registrado es "Te armamos tu viaje".
+
+## Textos que leen Google y las IA (REQ-11757, petición del PO, 22 dic 2026)
+Vale para descripciones de ficha, títulos, meta descripciones, FAQ, `llms.txt`, `llms-full.txt`, guías y blog. Fuentes: los documentos del PO «ADN de Mila · Neuroventa con ética», «Vender sin vender» y «Estrategias de venta y neurociencia».
+
+1. **El viajero es el héroe:** se escribe de lo que él vive («Camina sobre el glaciar»), no de nosotros.
+2. **Primero el valor:** la primera frase dice qué obtiene; lo que se pide va al final.
+3. **Resultados antes que funciones:** «sin armar la logística», no «incluye módulo de traslado».
+4. **Lo incómodo también:** un apartado honesto de lo que conviene saber (filas, clima, lo que no incluye).
+5. **Claridad:** se entiende en 5 segundos; frases cortas; la respuesta antes que el adorno.
+6. **Un solo llamado a la acción** por texto, con beneficio, y sin prometer funciones apagadas.
+7. **Nunca:** urgencia o escasez inventada, descuentos o precios tachados, testimonios o cifras sin respaldo, «tour gratis» (sí «cancelación gratis» y «reservar es gratis»), nombres de proveedores, texto copiado de reseñas.
+
+Revisión automática: `src/seo/lib/guia-redaccion.ts` (la usan las meta descripciones generadas con IA).

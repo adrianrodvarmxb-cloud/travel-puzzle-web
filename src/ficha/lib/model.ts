@@ -114,6 +114,8 @@ export interface FichaCancellation {
   text: string | null;
   /** REQ-11331: etiqueta corta junto al precio cuando `text` es una nota larga del proveedor; opcional. */
   tag?: string | null;
+  /** REQ-10915: los tramos de reembolso del producto, ya en el idioma de la ficha. Opcional. */
+  tiers?: { plazo: string; reembolso: string }[];
 }
 
 export interface FichaItineraryDay { day: number; title: string | null; text: string }

@@ -52,16 +52,16 @@ Derivado del catálogo publicado el 6 nov 2026 (sitemaps y páginas de ciudad de
 | 39 | EU-13 | europa | pago | excursiones de un dia desde atenas | /destinos/gr/atenas |
 | 40 | FT-EU-05 | europa | free | free tour en barcelona | /destinos/es/barcelona |
 | 41 | AR-01 | argentina | pago | requisitos para viajar a argentina desde mexico 2026 | /destinos/ar |
-| 42 | EU-14 | europa | pago | visita a la mezquita de cordoba | /destinos/es/cordoba |
-| 43 | CM-01 | caribe-mexicano | pago | que hacer en cancun en 4 dias | /destinos/mx/cancun |
-| 44 | PE-05 | peru | pago | visitas guiadas en lima | /destinos/pe/lima |
+| 42 | CM-01 | caribe-mexicano | pago | que hacer en cancun en 4 dias | /destinos/mx/cancun |
+| 43 | CL-01 | chile | pago | requisitos de entrada a chile 2026 | /destinos/cl |
+| 44 | BR-01 | brasil | pago | requisitos de entrada a brasil 2026 | /destinos/br |
 | 45 | FT-CN-01 | china | free | free tour en pekin | /destinos/cn/pekin |
-| 46 | CL-01 | chile | pago | requisitos de entrada a chile 2026 | /destinos/cl |
-| 47 | CN-08 | china | pago | cuando viajar a china | /tours?search=China |
-| 48 | BR-01 | brasil | pago | requisitos de entrada a brasil 2026 | /destinos/br |
-| 49 | CO-06 | colombia | pago | excursiones desde medellin | /destinos/co/medellin |
+| 46 | EC-01 | ecuador | pago | requisitos para viajar a ecuador desde mexico 2026 | /destinos/ec |
+| 47 | EU-14 | europa | pago | visita a la mezquita de cordoba | /destinos/es/cordoba |
+| 48 | PE-05 | peru | pago | visitas guiadas en lima | /destinos/pe/lima |
+| 49 | CN-08 | china | pago | cuando viajar a china | /tours?search=China |
 | 50 | FT-EU-06 | europa | free | free tour en londres | /destinos/gb/londres |
-| 51 | EC-01 | ecuador | pago | requisitos para viajar a ecuador desde mexico 2026 | /destinos/ec |
+| 51 | CO-06 | colombia | pago | excursiones desde medellin | /destinos/co/medellin |
 | 52 | MX-05 | mexico | pago | museos de la ciudad de mexico con guia | /destinos/mx/ciudad-de-mexico |
 | 53 | AR-02 | argentina | pago | cuanto cuesta un viaje a argentina | /destinos/ar |
 | 54 | EU-15 | europa | pago | visita a la alhambra de granada | /destinos/es/granada |
@@ -171,5 +171,25 @@ Derivado del catálogo publicado el 6 nov 2026 (sitemaps y páginas de ciudad de
 | 158 | EC-15 | ecuador | pago | itinerario ecuador 7 dias | /destinos/ec |
 | 159 | AR-12 | argentina | pago | cuando viajar a argentina | /destinos/ar |
 | 160 | FT-EU-15 | europa | free | free tour en berlin | /tours?search=Berlin |
+| 161 | AR-15 | argentina | pago | que hacer en ushuaia | /destinos/ar/ushuaia |
+| 162 | CM-10 | caribe-mexicano | pago | cenotes cerca de tulum | /destinos/mx/tulum |
+| 163 | CL-07 | chile | pago | tour de vinos cerca de santiago | /destinos/cl/santiago-de-chile |
+| 164 | BR-06 | brasil | pago | teleferico del pan de azucar | /destinos/br/rio-de-janeiro |
+| 165 | FT-CL-02 | chile | free | free tour en valparaiso | /destinos/cl/valparaiso |
+| 166 | EC-08 | ecuador | pago | mindo desde quito | /destinos/ec/quito |
+| 167 | CM-12 | caribe-mexicano | pago | vida nocturna en cancun | /destinos/mx/cancun |
+| 168 | CL-09 | chile | pago | tour al cajon del maipo | /destinos/cl/santiago-de-chile |
+| 169 | BR-12 | brasil | pago | que hacer en salvador de bahia | /destinos/br/salvador |
+| 170 | FT-EC-02 | ecuador | free | free tour en cuenca ecuador | /destinos/ec/cuenca |
+| 171 | AR-10 | argentina | pago | tour de tango en buenos aires | /destinos/ar/buenos-aires |
+| 172 | EC-09 | ecuador | pago | cotopaxi desde quito | /destinos/ec/quito |
+| 173 | CM-14 | caribe-mexicano | pago | temporada de sargazo en cancun | /destinos/mx/cancun |
+| 174 | CL-13 | chile | pago | que hacer en viña del mar | /destinos/cl/vina-del-mar |
+| 175 | FT-BR-03 | brasil | free | free tour en salvador de bahia | /destinos/br/salvador |
+| 176 | BR-14 | brasil | pago | rio de janeiro con niños | /destinos/br/rio-de-janeiro |
+| 177 | EC-10 | ecuador | pago | mercado de otavalo desde quito | /destinos/ec/quito |
+| 178 | CL-12 | chile | pago | isla de pascua desde santiago | /destinos/cl/isla-de-pascua |
+| 179 | EC-14 | ecuador | pago | mal de altura en quito | /destinos/ec/quito |
+| 180 | FT-CM-02 | caribe-mexicano | free | free tour en cozumel | /destinos/mx/cozumel |
 
-Cobertura: 160 entradas (128 pago, 32 free = 80/20). europa 38, china 16, colombia 17, mexico 15, peru 16, argentina 13, caribe-mexicano 11, chile 11, brasil 12, ecuador 11. Filas 1 a 40 = v1 sin cambios; de la 41 en adelante, los pendientes del v1 y los nuevos del mapa (`docs/seo/mapa-clusteres.md`), alternando pilares para que los nuevos arranquen pronto. En reserva (fuera del calendario): EU-24, EU-25, EU-26, AR-13, AR-15, AR-16, CM-13. El término `visa china para mexicanos` lo tiene el borrador escrito a mano CN-01 y no entra al calendario.
+Cobertura: 180 entradas (144 pago, 36 free = 80/20). europa 38, china 16, colombia 17, mexico 15, peru 16, argentina 15, caribe-mexicano 15, chile 16, brasil 16, ecuador 16. Filas 1 a 40 = v1 sin cambios; de la 41 en adelante, los pendientes del v1 y los nuevos del mapa (`docs/seo/mapa-clusteres.md`), alternando pilares para que los nuevos arranquen pronto. En reserva (fuera del calendario): EU-24, EU-25, EU-26, AR-13, AR-16, CM-13. Filas 161 a 180 (22 dic 2026, REQ-11752): completan 15 temas por pilar, solo con inventario publicado. El término `visa china para mexicanos` lo tiene el borrador escrito a mano CN-01 y no entra al calendario.

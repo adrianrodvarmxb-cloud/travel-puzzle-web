@@ -38,9 +38,14 @@ function entorno(acciones: (string | { codigo: number })[], o: { reloj?: Date[];
 }
 
 describe("REQ-10878: ciclo diario de Tangol (D2)", () => {
-  it("REQ-10878: el export de solo lectura es el mismo del workflow a mano (6 consultas SELECT, con la presencia y, REQ-11433, las columnas de la 0047)", () => {
-    expect(EXPORT_QUERIES.map((q) => q.archivo)).toEqual(["countries.json", "cities.json", "sync.json", "provider-record.json", "tangol-tours.json", "tour-columns.json"]);
+  it("REQ-10878: el export de solo lectura es el mismo del workflow a mano (7 consultas SELECT, con la presencia y, REQ-11433, las columnas de la 0047)", () => {
+    expect(EXPORT_QUERIES.map((q) => q.archivo)).toEqual(["countries.json", "cities.json", "sync.json", "provider-record.json", "tangol-tours.json", "tour-columns.json", "taxonomia-pares.json"]);
     for (const q of EXPORT_QUERIES) expect(q.sql).toMatch(/^SELECT /);
+  });
+  it("REQ-11594: el ciclo diario exporta los tipos que decidió el PO con la misma consulta del workflow a mano", () => {
+    const sql = EXPORT_QUERIES.find((q) => q.archivo === "taxonomia-pares.json")?.sql;
+    expect(sql).toBeDefined();
+    expect(readFileSync(".github/workflows/tangol-sync.yml", "utf8").replaceAll(`'"'"'`, "'")).toContain(sql);
   });
   it("REQ-11454: el export de ProviderRecord trae la última huella por producto, solo por índice, y el workflow a mano usa la misma consulta", () => {
     const sql = EXPORT_QUERIES.find((q) => q.archivo === "provider-record.json")!.sql;
