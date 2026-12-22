@@ -160,6 +160,8 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
         'request-form': () => (
             <div className="space-y-5" data-control-viaje="cotizacion">
                 {marca && <OpcionesDeMarca marca={marca.marca} opciones={marca.opciones} actual={trip.id} lang={lang} />}
+                {/* REQ-3423: el viaje en modo cotización lleva la caja de Big Bus encima de la solicitud (solo si la API la ofrece). */}
+                {bigBusRef && <SectionBoundary name="compra-bigbus"><BigBusBuyBox cityRef={bigBusRef} lang={lang === 'en' ? 'en' : 'es'} today={new Date().toISOString().slice(0, 10)} /></SectionBoundary>}
                 {calendario && trip.kind !== 'personalizado' ? (
                     // REQ-11147: un clic en el calendario llena la fecha de la solicitud.
                     <SectionBoundary name="calendario-viaje">
