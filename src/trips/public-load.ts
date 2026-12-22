@@ -47,7 +47,7 @@ function fxCache() {
 }
 
 export function loadFx(): Promise<FxRates | null> {
-  return getFxRates({ token: process.env.BANXICO_TOKEN ?? "", fetch, cache: fxCache() });
+  return getFxRates({ token: process.env.BANXICO_TOKEN ?? "", fetch, cache: fxCache(), base: process.env.BANXICO_API_BASE });
 }
 
 export interface TripCard {

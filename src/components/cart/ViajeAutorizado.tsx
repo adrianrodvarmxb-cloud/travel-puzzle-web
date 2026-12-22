@@ -60,6 +60,7 @@ export function ViajeAutorizado({ viaje, t, lang }: { viaje: ViajeVista; t: stri
                             <p className="font-semibold text-white">{p.servicio}</p>
                             <p className="text-sm text-slate-200">{c.opera(p.opera)} · {shortDateIn(p.fecha, lang)} · {mxnTexto(p.montoMxn)} · {p.politica}</p>
                             {!verificando && <p className="text-sm font-semibold text-emerald-200">{c.pieza[p.estado]}</p>}
+                            {p.datosHref && <a href={p.datosHref} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-white underline">{c.datos}</a>}
                         </div>
                         {p.quitable && porQuitar !== p.itemId && <button type="button" aria-label={`${c.quitarServicio}: ${p.servicio}`} onClick={() => setPorQuitar(p.itemId)} className={btn}>{c.quitarServicio}</button>}
                         {porQuitar === p.itemId && confirmar(p.itemId, c.seguroServicio)}

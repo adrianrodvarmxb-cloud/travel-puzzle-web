@@ -1,5 +1,5 @@
 /** Solicitudes de cotización (gate M): validar contra el viaje, guardar y avisar. Dependencias por parámetro. */
-import { isDateOpen, availableTimes, estimateFor, requestRef } from "./lib/request";
+import { isDateOpen, availableTimes, estimateFor, requestRef, guardarConFolioUnico } from "./lib/request";
 import { hasChildRule } from "./lib/minors";
 import { guardianRecord } from "./lib/guardian";
 import type { DayAvailability } from "./lib/day-price";
@@ -69,12 +69,13 @@ export async function submitRequest(r: RequestInput, d: RequestDeps): Promise<{ 
     when = `${r.startDate} → ${r.endDate} · ${r.serviceType === "private" ? "Privado" : "En grupo"}`;
   }
 
-  const ref = requestRef(d.now, d.random());
+
   // REQ-11410: con un menor, la confirmación del padre, madre o tutor va con la solicitud (texto, idioma, canal y hora).
   const guardian = guardianRecord(r, { confirmed: r.guardian, lang: r.language, channel: "solicitud", at: d.now });
   // REQ-11225: la línea de adicionales va a las notas internas (el equipo la ve en el panel; Mila lee solo esa línea).
   const addons = picked.length ? addonsLine(picked, (n) => formatMoney(n, trip.currency, "es")) : null;
-  await d.save({
+  // REQ-11654: con folio repetido se guarda con otro.
+  const ref = await guardarConFolioUnico(() => requestRef(d.now, d.random()), (ref) => d.save({
     ref, tripId: trip.id, tripCode: trip.code, tripTitle: trip.titleEs, kind: r.kind, status: "new",
     date: r.kind === "reserva" ? r.date : r.startDate, endDate: r.kind === "personalizado" ? r.endDate : null, time: r.kind === "reserva" ? r.time : "",
     serviceType: r.kind === "personalizado" ? r.serviceType : option?.mode ?? null, optionId: option?.id ?? null, optionName: option?.name ?? null,
@@ -83,7 +84,7 @@ export async function submitRequest(r: RequestInput, d: RequestDeps): Promise<{ 
     estimate: est, currency: trip.currency, consent: true,
     ...(addons ? { notes: `${ADDONS_NOTE_PREFIX}${addons}` } : {}),
     ...(guardian ? { minorGuardian: guardian } : {}),
-  });
+  }));
 
   const site = d.siteUrl.replace(/\/+$/, "");
   const summary = {

@@ -3,7 +3,8 @@ import { discoverPages } from "@/ops/lib/smoke";
 import { isFichaPath } from "@/seo/lib/ficha-contract";
 import { buildSitemaps } from "@/seo/lib/sitemaps";
 import { fx, tour, words } from "../fixtures/destinos";
-import { ATRACCIONES, atraccionCopy, atraccionEn, atraccionLangs, atracciones, esAtraccionPath } from "./atracciones";
+import { atraccionCopy, atraccionEn, atraccionLangs, atracciones, esAtraccionPath } from "./atracciones";
+import { ATRACCIONES } from "./atracciones-lista";
 import { destinationTree } from "./catalog";
 import { atraccionPage, sitemapInput } from "./page-model";
 
@@ -62,6 +63,20 @@ describe("REQ-11579: página por atracción", () => {
   it("REQ-11579: la lista no repite direcciones y cada nombre coincide con su propia regla", () => {
     expect(new Set(ATRACCIONES.map((a) => `${a.pais}/${a.ciudad}/${a.slug}`)).size).toBe(ATRACCIONES.length);
     for (const a of ATRACCIONES) for (const n of [a.es, a.en]) expect(a.titulo.test(n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()), n).toBe(true);
+  });
+
+  it("REQ-11730: la lista cubre las 306 atracciones que firmó Adri", () => {
+    expect(ATRACCIONES.length).toBeGreaterThanOrEqual(306);
+  });
+
+  it("REQ-11730: un traslado no cuenta como tour de la atracción", () => {
+    expect(ver([...tres.slice(0, 2), teo({ title: "Traslado del aeropuerto a Teotihuacán" })])).toBeNull();
+    expect(ver([...tres.slice(0, 2), teo({ title: "Teotihuacán con entradas y traslado" })])!.tours).toHaveLength(3);
+  });
+
+  it("REQ-11730: la ciudad enlaza primero la atracción con más tours", () => {
+    const t = [1, 2, 3].map(() => tour(10, 1, { title: "Chapultepec" })).concat([1, 2, 3, 4].map(() => tour(10, 1, { title: "Coyoacán" })), [1, 2, 3, 4, 5].map(() => tour(10, 1, { title: "Basílica de Guadalupe" })));
+    expect(atracciones(arbol(t), { pais: "mx", ciudad: "ciudad-de-mexico" }).map((a) => a.atraccion.slug)).toEqual(["basilica-de-guadalupe", "coyoacan", "chapultepec"]);
   });
 
   it("REQ-11579: la enlazan su ciudad y las cercanas de donde salen sus tours; las demás ciudades no", () => {
