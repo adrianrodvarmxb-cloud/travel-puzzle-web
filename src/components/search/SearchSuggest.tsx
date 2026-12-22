@@ -9,8 +9,6 @@ import { DEBOUNCE_MS, MAX_ITEMS_MOBILE, cleanQuery, highlight, nextActive } from
 import { suggestCopy } from '@/search/lib/suggest-copy';
 import type { SuggestGroup, SuggestItem, SuggestResponse } from '@/search/suggest';
 
-const ORDER: SuggestGroup[] = ['didYouMean', 'destination', 'tour', 'trip', 'category']; // REQ-1615
-
 export interface SuggestState {
   items: SuggestItem[];
   open: boolean;
@@ -40,7 +38,7 @@ export function useSearchSuggest(q: string, language: string, enabled: boolean, 
       fetch(`/api/search/suggest?q=${encodeURIComponent(clean)}&language=${encodeURIComponent(language)}`, { signal: ctrl.signal })
         .then((r) => (r.ok ? (r.json() as Promise<SuggestResponse>) : null))
         .then((body) => {
-          const list = (body?.items ?? []).slice().sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group));
+          const list = body?.items ?? []; // el orden lo decide suggestFor (REQ-11218)
           setItems(list); setActive(-1); setOpen(list.length > 0);
         })
         .catch(() => { /* sin sugerencias: el buscador sigue igual */ });
