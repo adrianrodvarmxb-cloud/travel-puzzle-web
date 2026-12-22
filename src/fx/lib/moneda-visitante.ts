@@ -7,7 +7,7 @@
  * Sin `Intl` (INC-001). Puro.
  */
 import type { FxTable } from "@/ficha/lib/local-price";
-import { formatAmount, masCambioTexto, visitorCurrency } from "@/ficha/lib/local-price";
+import { cobroPesosTexto, formatAmount, masCambioTexto, visitorCurrency } from "@/ficha/lib/local-price";
 import { isProviderCurrencyText } from "@/trips/lib/money";
 
 export interface MonedaVisitante { code: string; perMxn: number }
@@ -27,6 +27,16 @@ const MXN_AMOUNT = /MXN \$(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?)/g;
 export function textoEnMonedaVisitante(text: string, m: MonedaVisitante | null): string {
   if (!m || !text) return text;
   return text.replace(MXN_AMOUNT, (_all, n: string) => formatAmount(Math.ceil(Number((Number(n.replace(/,/g, "")) * m.perMxn).toFixed(6))), m.code, "es"));
+}
+
+/**
+ * Bajo un total que pasó a la moneda del visitante, los pesos que de verdad se cobran: «Se cobra en pesos: MXN $1,817»
+ * (como la ficha). Con `aprox` (parte la cobra su operador en euros) son solo los pesos aproximados. Sin conversión, "".
+ */
+// REQ-11837
+export function cobroEnPesos(text: string, m: MonedaVisitante | null, lang: string, aprox?: string): string {
+  const mxn = m ? text.match(MXN_AMOUNT)?.[0] : undefined;
+  return !mxn ? "" : aprox ? `${mxn} ${aprox}` : `${cobroPesosTexto(lang)}: ${mxn}`;
 }
 
 /**

@@ -3248,6 +3248,7 @@ Definiciones cumplidas: REQ-1384, 1387, 3426, 3439, 3455, 3456, 10727. Cancelado
 | REQ-11814 | ayuda y carrito nombran a Mila | Recorrido 22-12-2026 | `src/help/lib/faq.ts`, `src/cart/lib/copy.ts`, `src/cart/lib/switch.ts`, `src/companions/lib/carousel.ts` | `src/cart/lib/textos-recorrido.test.ts` | EN CURSO |
 | REQ-11815 | carrito vacío explica cómo agregar | Recorrido 22-12-2026 | `src/cart/lib/copy.ts` | `src/cart/lib/textos-recorrido.test.ts` | EN CURSO |
 | REQ-11816 | ayuda sin número de paso | Recorrido 22-12-2026 | `src/components/booking/email-ui.tsx`, `src/components/events/EventBookingFormClient.tsx` | `src/cart/lib/textos-recorrido.test.ts` | EN CURSO |
+| REQ-11837 | total del carrito con los pesos que se cobran | Adri 22-12-2026 | `src/fx/lib/moneda-visitante.ts`, `src/components/precio/MonedaVisitante.tsx`, `src/components/cart/TripByDay.tsx` | `src/fx/lib/moneda-visitante.test.ts` | EN CURSO |
 ## 22-12-2026: verificación de velocidad y ficha (paquete 08)
 CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 11395, 11396 (metas LCP/TBT), 11399 y 10990 (2 `exceededMemory` en `/tours`, 22-12 04:51–04:52 UTC). Falta OK visual del PO: REQ-11017.
 
