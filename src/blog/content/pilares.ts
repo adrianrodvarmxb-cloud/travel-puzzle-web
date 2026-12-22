@@ -98,7 +98,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
     ],
   },
   europa: {
-    aprobado: false,
+    aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:33 UTC
     respuesta: "Para tu primer viaje, elige dos o tres ciudades y reserva los museos antes de volar. No necesitas visa para turismo de hasta 90 días en el espacio Schengen. En diciembre de 2026, una visita al Louvre con guía en español está desde MXN $1,958, según [su ficha](/destinos/fr/paris/louvre-con-guia-en-espanol-y-acceso-reservado-ext-fr-t01-027).",
     portada: "requisitos-para-entrar-a-europa-2026/paris",
     sections: [
