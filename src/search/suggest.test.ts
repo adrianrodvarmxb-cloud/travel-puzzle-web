@@ -107,3 +107,18 @@ describe("REQ-1615: los viajes de agencia salen en el autocompletado", () => {
     expect(r.items.some((x) => x.group === "trip")).toBe(false);
   });
 });
+
+describe("REQ-11759: el buscador lleva a la página del destino y de la atracción", () => {
+  const pages = { hrefs: new Map([["ciudad:1", "/destinos/es/barcelona"]]), attractions: [{ label: "Sagrada Familia, Barcelona", href: "/destinos/es/barcelona/sagrada-familia", count: 9 }] };
+  it("REQ-11759: la ciudad abre su página y la atracción sale enseguida con su conteo", async () => {
+    const r = (await suggestFor(deps(ON, { loadPages: async () => pages }), "barc", "es"))!;
+    expect(r.items[0]).toMatchObject({ group: "destination", href: "/destinos/es/barcelona" });
+    expect(r.items[1]).toEqual({ group: "attraction", label: "Sagrada Familia, Barcelona", href: "/destinos/es/barcelona/sagrada-familia", hint: "9 tours" });
+  });
+  it("REQ-11759: si las páginas fallan, el destino sigue abriendo el listado filtrado", async () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const r = (await suggestFor(deps(ON, { loadPages: async () => { throw new Error("D1"); } }), "barc", "es"))!;
+    expect(r.items[0].href).toBe("/tours?search=Barcelona");
+    err.mockRestore();
+  });
+});

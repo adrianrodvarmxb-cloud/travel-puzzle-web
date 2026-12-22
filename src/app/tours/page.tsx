@@ -27,7 +27,10 @@ import { catalogCrumbs, crumbsBreadcrumb, toursItemList } from '@/seo/lib/listin
 import { hubCopy } from '@/destinations/lib/hub-copy';
 import { canonicalHrefs } from '@/seo/lib/itemlist';
 import { withFinalTripPath } from '@/tours/lib/card-sources';
-import { getDestinations, primeraPiezaOn, siteUrl } from '@/destinations/server';
+import { getDestinations, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
+import { redirect } from 'next/navigation';
+import { localizePath } from '@/i18n/lib/path';
+import { paginaExacta } from '@/search/lib/pagina-destino'; // REQ-11759
 import { transformDBToursToUITours } from '@/lib/db/tour-transformer';
 import type { TourWithRelations } from '@/lib/db/repositories/tour-repository';
 
@@ -69,6 +72,13 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
   // Parse URL search params
   const params = await searchParams;
   
+  // REQ-11759: buscar solo «París» o «Torre Eiffel» abre su página, desde cualquier buscador del sitio; con filtros, la lista de siempre.
+  if (params.search && Object.keys(params).length === 1) {
+    const { locked } = await routeLanguageState();
+    const destino = await Promise.all([getDestinations(), getDestinationsIn(language)]).then((t) => paginaExacta(t, params.search!)).catch((e) => { console.error('[tours] página del destino:', (e as Error).message); return null; });
+    if (destino) redirect(locked ? localizePath(destino, language) : destino);
+  }
+
   // REQ-049..056: "hoy" se calcula en el servidor (render determinista, INC-001)
   const today = new Date().toISOString().slice(0, 10);
   const taxonomy = taxonomyOn();

@@ -45,6 +45,11 @@ export function atracciones(tree: CountryNode[], en?: { pais: string; ciudad: st
   return ATRACCIONES.filter((a) => !en || (a.pais === en.pais && (a.ciudad === en.ciudad || a.cerca?.includes(en.ciudad)))).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
 }
 
+// REQ-11759: solo arma las que pasan por nombre (es, en); el buscador no recorre la lista entera.
+export function atraccionesPorNombre(tree: CountryNode[], pasa: (nombres: string[]) => boolean): AtraccionPagina[] {
+  return ATRACCIONES.filter((a) => pasa([a.es, a.en])).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
+}
+
 export const atraccionNombre = (a: Atraccion, lang: string) => (lang === "es" ? a.es : a.en);
 
 // REQ-11579: español siempre; inglés solo si la ciudad se indexa en inglés y 3 o más tours tienen título en inglés.
@@ -56,7 +61,7 @@ export function atraccionLangs(p: AtraccionPagina): SupportedLanguage[] {
 
 type Copy = { seccion: string; h1: string; titulo: string; intro: string };
 const COPY: Record<SupportedLanguage, Copy> = {
-  es: { seccion: "Atracciones", h1: "{n}: tours y excursiones", titulo: "{n}: tours en {c}", intro: "{n}: compara {t} tours y excursiones. Un asesor te ayuda en español por WhatsApp." },
+  es: { seccion: "Atracciones", h1: "{n}: tours y excursiones", titulo: "{n}: tours en {c}", intro: "¿Quieres conocer {n}? Compara {t} tours y excursiones por precio, duración y lo que incluyen, y elige el que va con tu viaje. Si dudas, un asesor te ayuda en español por WhatsApp." },
   en: { seccion: "Attractions", h1: "{n}: tours and day trips", titulo: "{n}: tours in {c}", intro: "{n}: compare {t} tours and day trips. An advisor helps you on WhatsApp." },
   pt: { seccion: "Atrações", h1: "{n}: passeios e excursões", titulo: "{n}: passeios em {c}", intro: "{n}: compare {t} passeios e excursões. Um assessor ajuda você pelo WhatsApp." },
   fr: { seccion: "Attractions", h1: "{n} : visites et excursions", titulo: "{n} : visites à {c}", intro: "{n} : comparez {t} visites et excursions. Un conseiller vous aide sur WhatsApp." },

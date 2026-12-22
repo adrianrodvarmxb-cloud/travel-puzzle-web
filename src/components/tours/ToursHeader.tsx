@@ -26,9 +26,9 @@ export function ToursHeader({ total, lastUpdated, search, onSearch, sort, onSort
   const { t, language } = useLanguage();
   const [q, setQ] = useState(search);
   useEffect(() => setQ(search), [search]);
-  // REQ-290/293: destino → se busca aquí mismo (REQ-122 lo filtra); tour o tipo de actividad → su página
+  // REQ-11759: destino, atracción, tour o tipo de actividad → su página; un destino sin página se busca aquí mismo (REQ-122).
   const pick = (item: SuggestItem) => {
-    if (item.group === 'destination' || item.group === 'didYouMean') { setQ(item.label); onSearch(item.label); }
+    if ((item.group === 'destination' || item.group === 'didYouMean') && item.href.includes('search=')) { setQ(item.label); onSearch(item.label); }
     else window.location.assign(item.href);
   };
   const s = useSearchSuggest(q, language, suggest, pick);
