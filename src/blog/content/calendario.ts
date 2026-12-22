@@ -1,5 +1,5 @@
 /**
- * REQ-961: calendario del blog diario (v1, 6 nov 2026; v2, 11 dic 2026, REQ-11268: 5 pilares nuevos y 100 temas más; filas 1 a 40 sin cambios). Debe coincidir con docs/blog/calendario.md (lo revisa un test).
+ * REQ-961: calendario del blog diario (v1, 6 nov 2026; v2, 11 dic 2026, REQ-11268: 5 pilares nuevos y 100 temas más; filas 1 a 40 sin cambios; v2.1, 22 dic 2026, REQ-11752: 20 temas más, 15 por pilar). Debe coincidir con docs/blog/calendario.md (lo revisa un test).
  * Derivado del catálogo publicado: ciudades con más experiencias y tipos principales. Datos; sin lógica.
  */
 export interface CalendarItem { id: string; pillar: string; mix: "pago" | "free"; term: string; catalog: string }
@@ -165,4 +165,24 @@ export const CALENDARIO: CalendarItem[] = [
   { id: "EC-15", pillar: "ecuador", mix: "pago", term: "itinerario ecuador 7 dias", catalog: "/destinos/ec" },
   { id: "AR-12", pillar: "argentina", mix: "pago", term: "cuando viajar a argentina", catalog: "/destinos/ar" },
   { id: "FT-EU-15", pillar: "europa", mix: "free", term: "free tour en berlin", catalog: "/tours?search=Berlin" },
+  { id: "AR-15", pillar: "argentina", mix: "pago", term: "que hacer en ushuaia", catalog: "/destinos/ar/ushuaia" },
+  { id: "CM-10", pillar: "caribe-mexicano", mix: "pago", term: "cenotes cerca de tulum", catalog: "/destinos/mx/tulum" },
+  { id: "CL-07", pillar: "chile", mix: "pago", term: "tour de vinos cerca de santiago", catalog: "/destinos/cl/santiago-de-chile" },
+  { id: "BR-06", pillar: "brasil", mix: "pago", term: "teleferico del pan de azucar", catalog: "/destinos/br/rio-de-janeiro" },
+  { id: "FT-CL-02", pillar: "chile", mix: "free", term: "free tour en valparaiso", catalog: "/destinos/cl/valparaiso" },
+  { id: "EC-08", pillar: "ecuador", mix: "pago", term: "mindo desde quito", catalog: "/destinos/ec/quito" },
+  { id: "CM-12", pillar: "caribe-mexicano", mix: "pago", term: "vida nocturna en cancun", catalog: "/destinos/mx/cancun" },
+  { id: "CL-09", pillar: "chile", mix: "pago", term: "tour al cajon del maipo", catalog: "/destinos/cl/santiago-de-chile" },
+  { id: "BR-12", pillar: "brasil", mix: "pago", term: "que hacer en salvador de bahia", catalog: "/destinos/br/salvador" },
+  { id: "FT-EC-02", pillar: "ecuador", mix: "free", term: "free tour en cuenca ecuador", catalog: "/destinos/ec/cuenca" },
+  { id: "AR-10", pillar: "argentina", mix: "pago", term: "tour de tango en buenos aires", catalog: "/destinos/ar/buenos-aires" },
+  { id: "EC-09", pillar: "ecuador", mix: "pago", term: "cotopaxi desde quito", catalog: "/destinos/ec/quito" },
+  { id: "CM-14", pillar: "caribe-mexicano", mix: "pago", term: "temporada de sargazo en cancun", catalog: "/destinos/mx/cancun" },
+  { id: "CL-13", pillar: "chile", mix: "pago", term: "que hacer en viña del mar", catalog: "/destinos/cl/vina-del-mar" },
+  { id: "FT-BR-03", pillar: "brasil", mix: "free", term: "free tour en salvador de bahia", catalog: "/destinos/br/salvador" },
+  { id: "BR-14", pillar: "brasil", mix: "pago", term: "rio de janeiro con niños", catalog: "/destinos/br/rio-de-janeiro" },
+  { id: "EC-10", pillar: "ecuador", mix: "pago", term: "mercado de otavalo desde quito", catalog: "/destinos/ec/quito" },
+  { id: "CL-12", pillar: "chile", mix: "pago", term: "isla de pascua desde santiago", catalog: "/destinos/cl/isla-de-pascua" },
+  { id: "EC-14", pillar: "ecuador", mix: "pago", term: "mal de altura en quito", catalog: "/destinos/ec/quito" },
+  { id: "FT-CM-02", pillar: "caribe-mexicano", mix: "free", term: "free tour en cozumel", catalog: "/destinos/mx/cozumel" },
 ];

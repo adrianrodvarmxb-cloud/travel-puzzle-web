@@ -3082,6 +3082,10 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11734 | http responde 301 a https (GET/HEAD) | NUEVO | `src/seo/lib/host-canonico.ts`, `src/middleware.ts` | `src/seo/lib/host-canonico.test.ts` | EN CURSO (falta comprobarlo en producción) |
 | REQ-11740 | Plan para que buscadores y asistentes de IA recomienden el sitio | NUEVO | Documento del proyecto | (definición) | EN CURSO |
 | REQ-11741 | ChatGPT-User y Claude-User leen enlaces con seguimiento | NUEVO | `src/seo/lib/robots.ts` | `src/seo/lib/robots.test.ts` | EN CURSO (falta comprobarlo en producción) |
+| REQ-11742 | Conector público de búsqueda para ChatGPT y Claude | NUEVO | `src/agente/lib/mcp.ts`, `src/agente/detalle.ts`, `src/app/api/mcp/route.ts` | `src/agente/lib/mcp.test.ts` | EN CURSO (falta comprobarlo en producción y el OK para los directorios) |
+| REQ-11750 | Medir el blog por pilar y compartir en LinkedIn | NUEVO | src/analitica/lib/ga.ts, src/analitica/ga-cliente.ts | src/analitica/lib/ga.test.ts | EN CURSO (falta publicarlo) |
+| REQ-11751 | Todo artículo enlaza a un hermano de su pilar | NUEVO | src/blog/content/diario.json | src/blog/lib/calendario.test.ts | EN CURSO (falta publicarlo) |
+| REQ-11752 | 15 temas o más por pilar | NUEVO | src/blog/content/calendario.ts, docs/blog/calendario.md, docs/seo/mapa-clusteres.md | src/blog/lib/calendario.test.ts | EN CURSO (falta publicarlo) |
 | REQ-11580 | Mantener «entradas» en español (G-MX4) | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — | CUMPLIDO (definición) |
 | REQ-11581 | Título y descripción del inicio como Mega Travel, superándolo | NUEVO | src/seo/lib/meta.ts, src/i18n/lib/copy.ts, src/app/layout.tsx | src/seo/lib/meta.test.ts | CUMPLIDO |
 | REQ-11582 | Secciones claras para sitelinks (p. ej. por región) | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — | PENDIENTE |

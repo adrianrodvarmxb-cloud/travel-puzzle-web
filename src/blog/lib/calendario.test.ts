@@ -61,3 +61,18 @@ describe("calendario v2 (REQ-11268)", () => {
     for (const c of CALENDARIO) expect(c.term, c.id).not.toMatch(/gratis/i);
   });
 });
+
+describe("topic cluster completo (REQ-11752)", () => {
+  it("REQ-11752: cada pilar activo tiene al menos 15 temas", () => {
+    for (const p of PILLARS.filter((x) => x.status === "activo")) expect(CALENDARIO.filter((c) => c.pillar === p.slug).length, p.slug).toBeGreaterThanOrEqual(15);
+  });
+  it("REQ-11751: todo artículo publicado enlaza a un hermano de su pilar, en cada idioma que tiene", () => {
+    const pub = POSTS.filter((p) => !p.draft);
+    for (const p of pub) {
+      const hermanos = pub.filter((q) => q !== p && q.pillar === p.pillar).map((q) => `/blog/${q.pillar}/${q.slug})`);
+      if (!hermanos.length) continue;
+      const { en, pt, fr, it: ita, de, ...es } = p as unknown as Record<string, unknown>;
+      for (const [l, v] of Object.entries({ es, en, pt, fr, it: ita, de })) if (v) expect(hermanos.some((h) => JSON.stringify(v).includes(h)), `${p.slug} ${l}`).toBe(true);
+    }
+  });
+});

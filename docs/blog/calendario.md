@@ -171,5 +171,25 @@ Derivado del catálogo publicado el 6 nov 2026 (sitemaps y páginas de ciudad de
 | 158 | EC-15 | ecuador | pago | itinerario ecuador 7 dias | /destinos/ec |
 | 159 | AR-12 | argentina | pago | cuando viajar a argentina | /destinos/ar |
 | 160 | FT-EU-15 | europa | free | free tour en berlin | /tours?search=Berlin |
+| 161 | AR-15 | argentina | pago | que hacer en ushuaia | /destinos/ar/ushuaia |
+| 162 | CM-10 | caribe-mexicano | pago | cenotes cerca de tulum | /destinos/mx/tulum |
+| 163 | CL-07 | chile | pago | tour de vinos cerca de santiago | /destinos/cl/santiago-de-chile |
+| 164 | BR-06 | brasil | pago | teleferico del pan de azucar | /destinos/br/rio-de-janeiro |
+| 165 | FT-CL-02 | chile | free | free tour en valparaiso | /destinos/cl/valparaiso |
+| 166 | EC-08 | ecuador | pago | mindo desde quito | /destinos/ec/quito |
+| 167 | CM-12 | caribe-mexicano | pago | vida nocturna en cancun | /destinos/mx/cancun |
+| 168 | CL-09 | chile | pago | tour al cajon del maipo | /destinos/cl/santiago-de-chile |
+| 169 | BR-12 | brasil | pago | que hacer en salvador de bahia | /destinos/br/salvador |
+| 170 | FT-EC-02 | ecuador | free | free tour en cuenca ecuador | /destinos/ec/cuenca |
+| 171 | AR-10 | argentina | pago | tour de tango en buenos aires | /destinos/ar/buenos-aires |
+| 172 | EC-09 | ecuador | pago | cotopaxi desde quito | /destinos/ec/quito |
+| 173 | CM-14 | caribe-mexicano | pago | temporada de sargazo en cancun | /destinos/mx/cancun |
+| 174 | CL-13 | chile | pago | que hacer en viña del mar | /destinos/cl/vina-del-mar |
+| 175 | FT-BR-03 | brasil | free | free tour en salvador de bahia | /destinos/br/salvador |
+| 176 | BR-14 | brasil | pago | rio de janeiro con niños | /destinos/br/rio-de-janeiro |
+| 177 | EC-10 | ecuador | pago | mercado de otavalo desde quito | /destinos/ec/quito |
+| 178 | CL-12 | chile | pago | isla de pascua desde santiago | /destinos/cl/isla-de-pascua |
+| 179 | EC-14 | ecuador | pago | mal de altura en quito | /destinos/ec/quito |
+| 180 | FT-CM-02 | caribe-mexicano | free | free tour en cozumel | /destinos/mx/cozumel |
 
-Cobertura: 160 entradas (128 pago, 32 free = 80/20). europa 38, china 16, colombia 17, mexico 15, peru 16, argentina 13, caribe-mexicano 11, chile 11, brasil 12, ecuador 11. Filas 1 a 40 = v1 sin cambios; de la 41 en adelante, los pendientes del v1 y los nuevos del mapa (`docs/seo/mapa-clusteres.md`), alternando pilares para que los nuevos arranquen pronto. En reserva (fuera del calendario): EU-24, EU-25, EU-26, AR-13, AR-15, AR-16, CM-13. El término `visa china para mexicanos` lo tiene el borrador escrito a mano CN-01 y no entra al calendario.
+Cobertura: 180 entradas (144 pago, 36 free = 80/20). europa 38, china 16, colombia 17, mexico 15, peru 16, argentina 15, caribe-mexicano 15, chile 16, brasil 16, ecuador 16. Filas 1 a 40 = v1 sin cambios; de la 41 en adelante, los pendientes del v1 y los nuevos del mapa (`docs/seo/mapa-clusteres.md`), alternando pilares para que los nuevos arranquen pronto. En reserva (fuera del calendario): EU-24, EU-25, EU-26, AR-13, AR-16, CM-13. Filas 161 a 180 (22 dic 2026, REQ-11752): completan 15 temas por pilar, solo con inventario publicado. El término `visa china para mexicanos` lo tiene el borrador escrito a mano CN-01 y no entra al calendario.
