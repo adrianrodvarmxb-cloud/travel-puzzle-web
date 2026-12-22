@@ -85,6 +85,13 @@ describe("REQ-11579: página por atracción", () => {
     expect(atracciones(arbol(tres), { pais: "mx", ciudad: "cancun" })).toEqual([]);
   });
 
+  it("REQ-11759: la introducción nombra a Mila, no a un asesor, en los 6 idiomas", () => {
+    for (const l of ["es", "en", "pt", "fr", "de", "it"] as const) {
+      const { intro } = atraccionCopy(ver(tres)!, l, "X");
+      expect(intro).toContain("Mila");
+      expect(intro).not.toMatch(/asesor|advisor|assessor|conseiller|berat|consulente/i);
+    }
+  });
   it("REQ-11579: con tours de otras ciudades, la introducción no dice que todos salen de la ciudad", () => {
     expect(atraccionPage(ver(tres)!, { country: "México", city: "San Juan Teotihuacán" }, site).intro).not.toContain("San Juan");
   });
