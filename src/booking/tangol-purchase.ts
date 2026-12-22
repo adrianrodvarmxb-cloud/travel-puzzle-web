@@ -65,7 +65,7 @@ export async function startTangolPurchase(input: TangolDetailsInput, seen: numbe
   const quote = tangolPeopleQuote(rates, { date: input.date, option: input.option, ...input.people, menores: menoresPermitidos(tour.ages, tour.allowedAge) /* REQ-11775 */ });
   if (!quote.ok || quote.total === null) return falla("not-offered");
 
-  const check = checkTravellers(input, { ages: tour.ages, pickup: transferFromDescription(option.name) === true });
+  const check = checkTravellers(input, { ages: tour.ages, allowedAge: tour.allowedAge /* REQ-11775 */, pickup: transferFromDescription(option.name) === true });
   if (!check.ok) return falla(check.code);
   if (priceChanged(seen, quote.total)) return falla("price-changed");
   const currency = payCurrency(quote.currency);

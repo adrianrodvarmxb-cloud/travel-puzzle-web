@@ -107,7 +107,7 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
         {cancellationSummary(m.summary.cancelHours, lang) && <p className="text-xs text-white/70">{cancellationSummary(m.summary.cancelHours, lang)}</p>}{/* REQ-11725: la misma frase que la ficha */}
       </div>
 
-      {m.error && <p data-error={m.error} role="alert" className="rounded-xl bg-white/20 p-3 text-sm">{tangolDetailsErrorText(m.error, lang)}</p>}
+      {m.error && <p data-error={m.error} role="alert" className="rounded-xl bg-white/20 p-3 text-sm">{tangolDetailsErrorText(m.error, lang)}{m.error === 'age' && m.ageNotice ? ` ${m.ageNotice}` : ''}</p>}
 
       {/* REQ-11075: sin sesión, «Entra para reservar» en lugar del formulario. */}
       <LoginToBook lang={lang}>

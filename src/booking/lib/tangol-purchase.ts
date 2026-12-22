@@ -24,7 +24,7 @@ export interface TangolTourInfo {
 }
 
 /** Por qué no se abrió el cobro; cada código se traduce a un `?error=` del paso «tus datos». */
-export type PurchaseCode = "disabled" | "not-found" | "unavailable" | "not-offered" | "price-changed" | "child-age" | "hotel" | "stripe-error";
+export type PurchaseCode = "disabled" | "not-found" | "unavailable" | "not-offered" | "price-changed" | "child-age" | "age" | "hotel" | "stripe-error";
 
 /** El total que vio el cliente, tal como lo manda el formulario (campo oculto). Ilegible o negativo → null. */
 // REQ-10964

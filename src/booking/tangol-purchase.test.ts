@@ -165,4 +165,14 @@ describe("REQ-11775: el servidor tampoco cobra a un menor fuera de la edad permi
     const { d } = deps({ findTour: async () => ({ ...tour, ages: { childFrom: 9, childTo: 11 }, allowedAge: { min: 9, max: null } }) });
     expect(await startTangolPurchase(input, 150, d)).toEqual({ ok: false, code: "child-age" });
   });
+  it("REQ-11775: de 18 a 50 años, un adulto con 51 (o 17) cumplidos el día del tour no se guarda ni se retiene; con 50, sí", async () => {
+    const con = async (birthDate: string) => {
+      const { d } = deps({ findTour: async () => ({ ...tour, ages: null, allowedAge: { min: 18, max: 50 } }) });
+      return startTangolPurchase({ ...input, people: { adults: 1, children: 0, infants: 0 }, travellers: [{ kind: "adult", firstName: "Ana", lastName: "Pérez", age: null, birthDate }] }, 100, d);
+    };
+    expect(await con("1975-12-02")).toEqual({ ok: false, code: "age" }); // cumple 51 ese día
+    expect(await con("1975-12-03")).toMatchObject({ ok: true }); // todavía 50
+    expect(await con("2008-12-03")).toEqual({ ok: false, code: "age" }); // todavía 17
+    expect(await con("2008-12-02")).toMatchObject({ ok: true }); // cumple 18 ese día
+  });
 });
