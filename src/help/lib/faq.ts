@@ -36,7 +36,7 @@ const ES: FaqTopic[] = [
         id: "como-reservar",
         tags: "reserva reservacion booking",
         q: "¿Cómo reservo un tour?",
-        a: "En la ficha del tour eliges la fecha, el horario y el número de personas, y llenas tus datos. La confirmación te llega por correo con un enlace para consultar, modificar o cancelar tu reserva. Si prefieres, tu asesor te ayuda por WhatsApp.",
+        a: "En la ficha del tour eliges la fecha, el horario y el número de personas, y llenas tus datos. La confirmación te llega por correo con un enlace para consultar, modificar o cancelar tu reserva. Si prefieres, Mila, nuestra asistente con IA, te ayuda por WhatsApp.",
       },
       {
         id: "gratis",
@@ -84,7 +84,7 @@ const ES: FaqTopic[] = [
         id: "que-llevar",
         tags: "llevar requisitos bring",
         q: "¿Qué tengo que llevar?",
-        a: "Lo que indique cada tour, como identificación, vestimenta adecuada o edad mínima. Si tienes dudas, tu asesor te lo confirma por WhatsApp.",
+        a: "Lo que indique cada tour, como identificación, vestimenta adecuada o edad mínima. Si tienes dudas, pregúntale a Mila por WhatsApp.",
       },
     ],
   },
@@ -118,7 +118,7 @@ const EN: FaqTopic[] = [
         id: "como-reservar",
         tags: "reserva reservacion booking",
         q: "How do I book a tour?",
-        a: "On the tour page choose the date, time and number of people, and fill in your details. Your confirmation arrives by email with a link to view, change or cancel your booking. If you prefer, your advisor can help you on WhatsApp.",
+        a: "On the tour page choose the date, time and number of people, and fill in your details. Your confirmation arrives by email with a link to view, change or cancel your booking. If you prefer, Mila, our AI assistant, can help you on WhatsApp.",
       },
       {
         id: "gratis",
@@ -166,7 +166,7 @@ const EN: FaqTopic[] = [
         id: "que-llevar",
         tags: "llevar requisitos bring",
         q: "What should I bring?",
-        a: "Whatever each tour asks for, such as ID, suitable clothing or a minimum age. If in doubt, your advisor will confirm it on WhatsApp.",
+        a: "Whatever each tour asks for, such as ID, suitable clothing or a minimum age. If in doubt, ask Mila on WhatsApp.",
       },
     ],
   },
@@ -198,13 +198,13 @@ const T: Record<"pt" | "fr" | "it" | "de", Traduccion> = {
   pt: {
     titles: { reservar: "Reservar", cambios: "Cancelamentos e alterações", "dia-del-tour": "No dia do tour", contacto: "Contato e dados" },
     items: {
-      "como-reservar": { q: "Como reservo um tour?", a: "Na página do tour, escolha a data, o horário e o número de pessoas e preencha seus dados. A confirmação chega por e-mail com um link para consultar, alterar ou cancelar sua reserva. Se preferir, seu assessor ajuda você pelo WhatsApp." },
+      "como-reservar": { q: "Como reservo um tour?", a: "Na página do tour, escolha a data, o horário e o número de pessoas e preencha seus dados. A confirmação chega por e-mail com um link para consultar, alterar ou cancelar sua reserva. Se preferir, a Mila, nossa assistente com IA, ajuda você pelo WhatsApp." },
       gratis: { q: "Como funciona um free tour?", a: "Reservar não custa nada. No final, você dá ao guia o que achar justo pela experiência; é voluntário e vai diretamente para o guia, em dinheiro. Como referência: na Europa, €10 a €15 por pessoa (€20 ou mais se foi excepcional); nos Estados Unidos e no Canadá, US$10 a US$20; na América Latina, o equivalente a US$5 a US$10 em moeda local. Leve notas pequenas ou trocado." },
       pago: { q: "Como se pagam os tours pagos?", a: "O preço, a forma de pagamento e a política de cancelamento aparecem em cada tour antes de reservar e também vêm na sua confirmação." },
       cancelar: { q: "Posso cancelar ou alterar minha reserva?", a: "Sim, pelo link do seu e-mail de confirmação. Os tours gratuitos podem ser cancelados sem custo a qualquer momento antes do tour. Os tours pagos, salvo indicação diferente no tour, podem ser cancelados com reembolso até 24 h antes do início; com menos de 24 h não há reembolso." },
       "no-llego": { q: "O que acontece se eu chegar atrasado ou não comparecer?", a: "Chegue pontualmente ao ponto de encontro: caso contrário, o prestador pode negar o acesso sem reembolso. Nos tours pagos, não comparecer pode gerar a cobrança que o tour indica antes de reservar." },
       reventa: { q: "Posso revender minha reserva?", a: "Não. As reservas são para uso pessoal seu e dos seus acompanhantes; reservas revendidas podem ser canceladas." },
-      "que-llevar": { q: "O que devo levar?", a: "O que cada tour indicar, como documento de identidade, roupa adequada ou idade mínima. Em caso de dúvida, seu assessor confirma pelo WhatsApp." },
+      "que-llevar": { q: "O que devo levar?", a: "O que cada tour indicar, como documento de identidade, roupa adequada ou idade mínima. Em caso de dúvida, pergunte à Mila pelo WhatsApp." },
       contacto: { q: "Como entro em contato com vocês?", a: "Pelo WhatsApp ou em info@travelpuzzle.com.mx, das 10:00 às 14:00 e das 16:00 às 20:00 (horário da Cidade do México). Toda a comunicação sobre suas reservas é com a Travel Puzzle." },
       datos: { q: "O que vocês fazem com meus dados?", a: "Usamos seus dados para gerenciar sua reserva e atender você. Para exercer seus direitos ARCO, escreva para info@travelpuzzle.com.mx." },
     },
@@ -213,13 +213,13 @@ const T: Record<"pt" | "fr" | "it" | "de", Traduccion> = {
   fr: {
     titles: { reservar: "Réserver", cambios: "Annulations et modifications", "dia-del-tour": "Le jour du tour", contacto: "Contact et données" },
     items: {
-      "como-reservar": { q: "Comment réserver un tour ?", a: "Sur la page du tour, choisissez la date, l'horaire et le nombre de personnes, puis renseignez vos coordonnées. La confirmation arrive par e-mail avec un lien pour consulter, modifier ou annuler votre réservation. Si vous préférez, votre conseiller vous aide sur WhatsApp." },
+      "como-reservar": { q: "Comment réserver un tour ?", a: "Sur la page du tour, choisissez la date, l'horaire et le nombre de personnes, puis renseignez vos coordonnées. La confirmation arrive par e-mail avec un lien pour consulter, modifier ou annuler votre réservation. Si vous préférez, Mila, notre assistante IA, vous aide sur WhatsApp." },
       gratis: { q: "Comment fonctionne un free tour ?", a: "Réserver ne coûte rien. À la fin, vous donnez au guide ce qui vous semble juste pour l'expérience ; c'est volontaire et remis directement au guide, en espèces. À titre indicatif : en Europe, 10 à 15 € par personne (20 € ou plus si c'était exceptionnel) ; aux États-Unis et au Canada, 10 à 20 USD ; en Amérique latine, l'équivalent de 5 à 10 USD en monnaie locale. Prévoyez des petites coupures ou de la monnaie." },
       pago: { q: "Comment payer les tours payants ?", a: "Le prix, le mode de paiement et la politique d'annulation sont indiqués sur chaque tour avant la réservation et figurent aussi dans votre confirmation." },
       cancelar: { q: "Puis-je annuler ou modifier ma réservation ?", a: "Oui, depuis le lien de votre e-mail de confirmation. Les tours gratuits s'annulent sans frais à tout moment avant le tour. Les tours payants, sauf indication contraire du tour, s'annulent avec remboursement jusqu'à 24 h avant le début ; à moins de 24 h, il n'y a pas de remboursement." },
       "no-llego": { q: "Que se passe-t-il si j'arrive en retard ou si je ne me présente pas ?", a: "Soyez ponctuel au point de rendez-vous : sinon, le prestataire peut vous refuser l'accès sans remboursement. Pour les tours payants, ne pas vous présenter peut entraîner les frais que le tour indique avant la réservation." },
       reventa: { q: "Puis-je revendre ma réservation ?", a: "Non. Les réservations sont destinées à votre usage personnel et à celui de vos accompagnants ; les réservations revendues peuvent être annulées." },
-      "que-llevar": { q: "Que dois-je apporter ?", a: "Ce que chaque tour indique, comme une pièce d'identité, une tenue adaptée ou un âge minimum. En cas de doute, votre conseiller vous le confirme sur WhatsApp." },
+      "que-llevar": { q: "Que dois-je apporter ?", a: "Ce que chaque tour indique, comme une pièce d'identité, une tenue adaptée ou un âge minimum. En cas de doute, demandez à Mila sur WhatsApp." },
       contacto: { q: "Comment vous contacter ?", a: "Sur WhatsApp ou à info@travelpuzzle.com.mx, de 10 h à 14 h et de 16 h à 20 h (heure de Mexico). Toute la communication concernant vos réservations se fait avec Travel Puzzle." },
       datos: { q: "Que faites-vous de mes données ?", a: "Nous les utilisons pour gérer votre réservation et vous assister. Pour exercer vos droits ARCO, écrivez à info@travelpuzzle.com.mx." },
     },
@@ -228,13 +228,13 @@ const T: Record<"pt" | "fr" | "it" | "de", Traduccion> = {
   it: {
     titles: { reservar: "Prenotare", cambios: "Cancellazioni e modifiche", "dia-del-tour": "Il giorno del tour", contacto: "Contatti e dati" },
     items: {
-      "como-reservar": { q: "Come prenoto un tour?", a: "Nella pagina del tour scegli la data, l'orario e il numero di persone e inserisci i tuoi dati. La conferma arriva via e-mail con un link per consultare, modificare o cancellare la prenotazione. Se preferisci, il tuo consulente ti aiuta su WhatsApp." },
+      "como-reservar": { q: "Come prenoto un tour?", a: "Nella pagina del tour scegli la data, l'orario e il numero di persone e inserisci i tuoi dati. La conferma arriva via e-mail con un link per consultare, modificare o cancellare la prenotazione. Se preferisci, Mila, la nostra assistente con IA, ti aiuta su WhatsApp." },
       gratis: { q: "Come funziona un free tour?", a: "Prenotare non costa nulla. Alla fine dai alla guida quello che ritieni giusto per l'esperienza; è volontario e va direttamente alla guida, in contanti. Come riferimento: in Europa da 10 a 15 € a persona (20 € o più se è stato eccezionale); negli Stati Uniti e in Canada da 10 a 20 USD; in America Latina l'equivalente di 5-10 USD in valuta locale. Porta banconote di piccolo taglio o monete." },
       pago: { q: "Come si pagano i tour a pagamento?", a: "Il prezzo, il metodo di pagamento e la politica di cancellazione sono indicati in ogni tour prima della prenotazione e si trovano anche nella tua conferma." },
       cancelar: { q: "Posso cancellare o modificare la prenotazione?", a: "Sì, dal link nell'e-mail di conferma. I tour gratuiti si cancellano senza costi in qualsiasi momento prima del tour. I tour a pagamento, salvo diversa indicazione del tour, si cancellano con rimborso fino a 24 ore prima dell'inizio; con meno di 24 ore non è previsto alcun rimborso." },
       "no-llego": { q: "Cosa succede se arrivo in ritardo o non mi presento?", a: "Presentati puntuale al punto d'incontro: altrimenti il fornitore può negarti l'accesso senza rimborso. Nei tour a pagamento, la mancata presentazione può comportare l'addebito che il tour indica prima della prenotazione." },
       reventa: { q: "Posso rivendere la mia prenotazione?", a: "No. Le prenotazioni sono per uso personale tuo e dei tuoi accompagnatori; le prenotazioni rivendute possono essere cancellate." },
-      "que-llevar": { q: "Cosa devo portare?", a: "Quello che indica ogni tour, come un documento d'identità, un abbigliamento adeguato o un'età minima. In caso di dubbi, il tuo consulente te lo conferma su WhatsApp." },
+      "que-llevar": { q: "Cosa devo portare?", a: "Quello che indica ogni tour, come un documento d'identità, un abbigliamento adeguato o un'età minima. In caso di dubbi, chiedi a Mila su WhatsApp." },
       contacto: { q: "Come posso contattarvi?", a: "Su WhatsApp o all'indirizzo info@travelpuzzle.com.mx, dalle 10:00 alle 14:00 e dalle 16:00 alle 20:00 (ora di Città del Messico). Tutta la comunicazione sulle tue prenotazioni avviene con Travel Puzzle." },
       datos: { q: "Cosa fate con i miei dati?", a: "Li usiamo per gestire la tua prenotazione e assisterti. Per esercitare i tuoi diritti ARCO scrivi a info@travelpuzzle.com.mx." },
     },
@@ -243,13 +243,13 @@ const T: Record<"pt" | "fr" | "it" | "de", Traduccion> = {
   de: {
     titles: { reservar: "Buchen", cambios: "Stornierungen und Änderungen", "dia-del-tour": "Am Tag der Tour", contacto: "Kontakt und Daten" },
     items: {
-      "como-reservar": { q: "Wie buche ich eine Tour?", a: "Wählen Sie auf der Seite der Tour Datum, Uhrzeit und Personenzahl und geben Sie Ihre Daten ein. Die Bestätigung kommt per E-Mail mit einem Link, über den Sie Ihre Buchung ansehen, ändern oder stornieren können. Wenn Sie möchten, hilft Ihnen Ihr Berater über WhatsApp." },
+      "como-reservar": { q: "Wie buche ich eine Tour?", a: "Wählen Sie auf der Seite der Tour Datum, Uhrzeit und Personenzahl und geben Sie Ihre Daten ein. Die Bestätigung kommt per E-Mail mit einem Link, über den Sie Ihre Buchung ansehen, ändern oder stornieren können. Wenn Sie möchten, hilft Ihnen Mila, unsere KI-Assistentin, über WhatsApp." },
       gratis: { q: "Wie funktioniert ein Free tour?", a: "Die Buchung kostet nichts. Am Ende geben Sie dem Guide, was Ihnen für das Erlebnis angemessen erscheint; das ist freiwillig und geht direkt an den Guide, in bar. Als Richtwert: in Europa 10 bis 15 € pro Person (20 € oder mehr, wenn es außergewöhnlich war); in den USA und Kanada 10 bis 20 USD; in Lateinamerika umgerechnet 5 bis 10 USD in Landeswährung. Nehmen Sie kleine Scheine oder Kleingeld mit." },
       pago: { q: "Wie bezahle ich kostenpflichtige Touren?", a: "Preis, Zahlungsart und Stornobedingungen stehen vor der Buchung bei jeder Tour und auch in Ihrer Bestätigung." },
       cancelar: { q: "Kann ich meine Buchung stornieren oder ändern?", a: "Ja, über den Link in Ihrer Bestätigungs-E-Mail. Kostenlose Touren können jederzeit vor der Tour kostenfrei storniert werden. Kostenpflichtige Touren können, sofern bei der Tour nichts anderes angegeben ist, bis 24 Stunden vor Beginn mit Erstattung storniert werden; bei weniger als 24 Stunden gibt es keine Erstattung." },
       "no-llego": { q: "Was passiert, wenn ich zu spät komme oder nicht erscheine?", a: "Seien Sie pünktlich am Treffpunkt: Andernfalls kann der Anbieter Ihnen den Zutritt ohne Erstattung verweigern. Bei kostenpflichtigen Touren kann ein Nichterscheinen die Gebühr auslösen, die die Tour vor der Buchung angibt." },
       reventa: { q: "Kann ich meine Buchung weiterverkaufen?", a: "Nein. Buchungen sind für Ihren persönlichen Gebrauch und den Ihrer Begleitpersonen bestimmt; weiterverkaufte Buchungen können storniert werden." },
-      "que-llevar": { q: "Was muss ich mitbringen?", a: "Was die jeweilige Tour angibt, zum Beispiel einen Ausweis, passende Kleidung oder ein Mindestalter. Im Zweifel bestätigt es Ihnen Ihr Berater über WhatsApp." },
+      "que-llevar": { q: "Was muss ich mitbringen?", a: "Was die jeweilige Tour angibt, zum Beispiel einen Ausweis, passende Kleidung oder ein Mindestalter. Fragen Sie im Zweifel Mila über WhatsApp." },
       contacto: { q: "Wie erreiche ich Sie?", a: "Über WhatsApp oder unter info@travelpuzzle.com.mx, von 10:00 bis 14:00 und von 16:00 bis 20:00 Uhr (Ortszeit Mexiko-Stadt). Die gesamte Kommunikation zu Ihren Buchungen läuft über Travel Puzzle." },
       datos: { q: "Was machen Sie mit meinen Daten?", a: "Wir verwenden sie, um Ihre Buchung zu verwalten und Sie zu betreuen. Um Ihre ARCO-Rechte auszuüben, schreiben Sie an info@travelpuzzle.com.mx." },
     },
@@ -314,8 +314,8 @@ const COPY_ES: HelpCopy = {
   search: "Buscar en la ayuda",
   empty: "No encontramos esa pregunta. Escríbenos y te ayudamos.",
   stillTitle: "¿No encontraste tu respuesta?",
-  stillSub: "Un asesor en español te atiende por WhatsApp.",
-  stillCta: "Hablar con un asesor",
+  stillSub: "Mila, nuestra asistente con IA, te contesta por WhatsApp.",
+  stillCta: "Escribir a Mila",
   waText: "Hola Travel Puzzle, tengo una duda: ",
   footerLink: "Centro de ayuda",
 };
@@ -327,18 +327,18 @@ const COPY_EN: HelpCopy = {
   search: "Search help",
   empty: "We couldn't find that question. Message us and we'll help.",
   stillTitle: "Didn't find your answer?",
-  stillSub: "An advisor will help you on WhatsApp.",
-  stillCta: "Talk to an advisor",
+  stillSub: "Mila, our AI assistant, will answer you on WhatsApp.",
+  stillCta: "Message Mila",
   waText: "Hi Travel Puzzle, I have a question: ",
   footerLink: "Help center",
 };
 
 // REQ-11427: el centro de ayuda en pt, fr, it y de.
 const COPY_OTROS: Record<"pt" | "fr" | "it" | "de", HelpCopy> = {
-  pt: { eyebrow: "TRAVEL PUZZLE · AJUDA", title: "Central de ajuda", sub: "Respostas rápidas sobre reservas, cancelamentos e o dia do seu tour.", search: "Buscar na ajuda", empty: "Não encontramos essa pergunta. Escreva para nós e ajudamos você.", stillTitle: "Não encontrou sua resposta?", stillSub: "Um assessor atende você pelo WhatsApp.", stillCta: "Falar com um assessor", waText: "Olá, Travel Puzzle, tenho uma dúvida: ", footerLink: "Central de ajuda" },
-  fr: { eyebrow: "TRAVEL PUZZLE · AIDE", title: "Centre d'aide", sub: "Des réponses rapides sur les réservations, les annulations et le jour de votre tour.", search: "Rechercher dans l'aide", empty: "Nous n'avons pas trouvé cette question. Écrivez-nous et nous vous aiderons.", stillTitle: "Vous n'avez pas trouvé votre réponse ?", stillSub: "Un conseiller vous répond sur WhatsApp.", stillCta: "Parler à un conseiller", waText: "Bonjour Travel Puzzle, j'ai une question : ", footerLink: "Centre d'aide" },
-  it: { eyebrow: "TRAVEL PUZZLE · AIUTO", title: "Centro assistenza", sub: "Risposte rapide su prenotazioni, cancellazioni e il giorno del tuo tour.", search: "Cerca nell'assistenza", empty: "Non abbiamo trovato questa domanda. Scrivici e ti aiutiamo.", stillTitle: "Non hai trovato la risposta?", stillSub: "Un consulente ti assiste su WhatsApp.", stillCta: "Parla con un consulente", waText: "Ciao Travel Puzzle, ho una domanda: ", footerLink: "Centro assistenza" },
-  de: { eyebrow: "TRAVEL PUZZLE · HILFE", title: "Hilfe-Center", sub: "Schnelle Antworten zu Buchungen, Stornierungen und dem Tag Ihrer Tour.", search: "Hilfe durchsuchen", empty: "Diese Frage haben wir nicht gefunden. Schreiben Sie uns, wir helfen Ihnen.", stillTitle: "Keine Antwort gefunden?", stillSub: "Ein Berater hilft Ihnen über WhatsApp.", stillCta: "Mit einem Berater sprechen", waText: "Hallo Travel Puzzle, ich habe eine Frage: ", footerLink: "Hilfe-Center" },
+  pt: { eyebrow: "TRAVEL PUZZLE · AJUDA", title: "Central de ajuda", sub: "Respostas rápidas sobre reservas, cancelamentos e o dia do seu tour.", search: "Buscar na ajuda", empty: "Não encontramos essa pergunta. Escreva para nós e ajudamos você.", stillTitle: "Não encontrou sua resposta?", stillSub: "A Mila, nossa assistente com IA, responde pelo WhatsApp.", stillCta: "Escrever para a Mila", waText: "Olá, Travel Puzzle, tenho uma dúvida: ", footerLink: "Central de ajuda" },
+  fr: { eyebrow: "TRAVEL PUZZLE · AIDE", title: "Centre d'aide", sub: "Des réponses rapides sur les réservations, les annulations et le jour de votre tour.", search: "Rechercher dans l'aide", empty: "Nous n'avons pas trouvé cette question. Écrivez-nous et nous vous aiderons.", stillTitle: "Vous n'avez pas trouvé votre réponse ?", stillSub: "Mila, notre assistante IA, vous répond sur WhatsApp.", stillCta: "Écrire à Mila", waText: "Bonjour Travel Puzzle, j'ai une question : ", footerLink: "Centre d'aide" },
+  it: { eyebrow: "TRAVEL PUZZLE · AIUTO", title: "Centro assistenza", sub: "Risposte rapide su prenotazioni, cancellazioni e il giorno del tuo tour.", search: "Cerca nell'assistenza", empty: "Non abbiamo trovato questa domanda. Scrivici e ti aiutiamo.", stillTitle: "Non hai trovato la risposta?", stillSub: "Mila, la nostra assistente con IA, ti risponde su WhatsApp.", stillCta: "Scrivi a Mila", waText: "Ciao Travel Puzzle, ho una domanda: ", footerLink: "Centro assistenza" },
+  de: { eyebrow: "TRAVEL PUZZLE · HILFE", title: "Hilfe-Center", sub: "Schnelle Antworten zu Buchungen, Stornierungen und dem Tag Ihrer Tour.", search: "Hilfe durchsuchen", empty: "Diese Frage haben wir nicht gefunden. Schreiben Sie uns, wir helfen Ihnen.", stillTitle: "Keine Antwort gefunden?", stillSub: "Mila, unsere KI-Assistentin, antwortet Ihnen über WhatsApp.", stillCta: "Mila schreiben", waText: "Hallo Travel Puzzle, ich habe eine Frage: ", footerLink: "Hilfe-Center" },
 };
 
 // REQ-11427
