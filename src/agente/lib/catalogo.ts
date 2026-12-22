@@ -45,6 +45,12 @@ const precioPublico = (amount: number, currency: string, lang: string): string |
   return lang === "en" ? `${currency} ${n} per person` : `${currency} ${n} por persona`;
 };
 
+// REQ-11179: un free tour (precio 0) se dice como en su ficha: sin costo, con propina al guía al final.
+export function precioTour(providerId: string, amount: number, currency: string, lang: string, rates?: FxRates | null): string | null {
+  if (providerId === FREETOUR && !(amount > 0)) return lang === "en" ? "Free tour: at the end, tip the guide what you think is fair" : "Free tour: al final, deja al guía la propina que consideres justa";
+  return rates !== undefined ? precioAgente(amount, currency, rates, lang, { providerId }) : precioPublico(amount, currency, lang); // REQ-11206
+}
+
 /**
  * REQ-10849 (decisión 40): un tour del índice entra a `buscarViajes` como un `ViajeAgente` más, con la ruta pública de
  * su ficha (`/destinos/<iso2>/<ciudad>/<slug>`) y su proveedor; FREETOUR nunca (decisión 42). Sin slug, ciudad o país → null.
@@ -57,10 +63,7 @@ export function aTourAgente(r: TourIndiceRow, lang: string, o: { freetour?: bool
   try { path = tourPath(iso2, r.citySlug, r.slug); } catch { return null; }
   const city = etiqueta(r.cityTranslations, lang);
   const country = etiqueta(r.countryTranslations, lang);
-  // REQ-11179: un free tour (precio 0) se dice como en su ficha: sin costo, con propina al guía al final.
-  const calcula = (): string | null => providerId === FREETOUR && !(Number(r.priceValue) > 0)
-    ? (lang === "en" ? "Free tour: at the end, tip the guide what you think is fair" : "Free tour: al final, deja al guía la propina que consideres justa")
-    : o.rates !== undefined ? precioAgente(Number(r.priceValue), r.priceCurrency, o.rates, lang, { providerId }) : precioPublico(Number(r.priceValue), r.priceCurrency, lang); // REQ-11206
+  const calcula = () => precioTour(providerId, Number(r.priceValue), r.priceCurrency, lang, o.rates);
   const v = {
     slug: r.slug, path, title: sinHtml(r.title), summary: sinHtml(r.brief),
     places: country ?? "", cities: city ? [city] : [], kind: "tour", agencyId: null, proveedor: providerId,

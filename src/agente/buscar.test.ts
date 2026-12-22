@@ -30,13 +30,13 @@ describe("REQ-11236: búsqueda de Mila confiable y a tiempo", () => {
   });
   it("REQ-11236: buscarAgente da el tour con su precio final en pesos y mide el tiempo", async () => {
     const r = await buscarAgente("El Calafate", ["propios", "tangol", "freetour"], env, { deps: async () => deps(), fx: async () => rates });
-    expect(r.resultados.map((x) => [x.slug, x.precio])).toEqual([["tour-9001", "MXN $1,817 por persona · Equivale a $98 USD"]]);
+    expect(r.resultados.map((x) => [x.slug, x.precio])).toEqual([["tour-9001", "Desde MXN $1,817 por persona · Equivale a $98 USD"]]);
     expect(r.resultados[0].enlace).toBe("https://travelpuzzle.com.mx/destinos/ar/c-9001/tour-9001#solicitar");
     expect(typeof r.ms).toBe("number");
   });
   it("REQ-11236: sin tipo de cambio sigue respondiendo (moneda original)", async () => {
     const r = await buscarAgente("glaciar", ["tangol"], env, { deps: async () => deps(), fx: async () => { throw new Error("banxico"); } });
-    expect(r.resultados[0].precio).toBe("USD $98 por persona");
+    expect(r.resultados[0].precio).toBe("Desde USD $98 por persona");
   });
   it("REQ-11236: si el índice de tours falla, la búsqueda responde con los viajes (no se cae)", async () => {
     const r = await buscarAgente("glaciar", ["tangol"], env, { deps: async () => deps(vi.fn(async () => { throw new Error("D1"); })), fx: async () => rates });
@@ -86,5 +86,18 @@ describe("REQ-11776: la búsqueda de Mila no arma el índice mientras el cliente
     const fechas = Array.from({ length: 30 }, (_, i) => `2027-01-${String(i + 1).padStart(2, "0")}`);
     mem.filas = [{ id: "t1", priceValue: "98", departureDates: JSON.stringify(fechas) }];
     expect(await indiceToursAgente("es")).toEqual([{ id: "t1", priceValue: 98, departureDates: fechas.slice(0, 5) }]);
+  });
+  it("REQ-11776: el precio sale al momento de D1, con «Desde», aunque la lista guardada traiga el de ayer; lo retirado no se ofrece", async () => {
+    const filas = [fila(1, "Glaciar A", "El Calafate"), fila(2, "Glaciar B", "El Calafate")];
+    const preciosVivos = vi.fn(async () => new Map([["tour-1", { priceValue: 200, priceCurrency: "USD" }]]));
+    const r = await buscarAgente("glaciar", ["tangol"], env, { deps: async () => ({ ...deps(vi.fn(async () => filas)), preciosVivos }), fx: async () => rates });
+    expect(preciosVivos).toHaveBeenCalledWith(["tour-1", "tour-2"]);
+    expect(r.resultados.map((x) => [x.slug, x.precio])).toEqual([["tour-1", "Desde MXN $3,708 por persona · Equivale a $200 USD"]]);
+  });
+  it("REQ-11776: si D1 no da los precios, responde con los guardados; un free tour no lleva «Desde»", async () => {
+    const filas = [fila(1, "Glaciar A", "El Calafate"), fila(2, "Glaciar B", "El Calafate", "freetour", 0, "EUR")];
+    const preciosVivos = async () => { throw new Error("D1"); };
+    const r = await buscarAgente("glaciar", ["tangol", "freetour"], env, { deps: async () => ({ ...deps(vi.fn(async () => filas)), preciosVivos }), fx: async () => rates });
+    expect(r.resultados.map((x) => x.precio)).toEqual(["Desde MXN $1,817 por persona · Equivale a $98 USD", expect.stringMatching(/^Free tour/)]);
   });
 });
