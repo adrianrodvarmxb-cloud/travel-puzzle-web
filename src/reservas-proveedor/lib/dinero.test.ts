@@ -57,7 +57,9 @@ describe("resultado del cobro o la liberación", () => {
     expect(lineaDinero({ tipo: "manual", accion: "cobrar" })).toContain("El proveedor confirmó, cobra desde el panel");
     expect(asuntoDinero(R, { tipo: "manual", accion: "cobrar" })).toBeNull();
     const e = { tipo: "error" as const, accion: "cobrar" as const, motivo: "Stripe rechazó la captura" };
-    expect(lineaDinero(e)).toBe("No se pudo cobrar: Stripe rechazó la captura. No se reintentó; hazlo desde el panel (/admin/solicitudes).");
+    // REQ-11658: el cobro ya se reintentó 3 veces (settleHold); el aviso no puede decir que no.
+    expect(lineaDinero(e)).toBe("No se pudo cobrar: Stripe rechazó la captura. Se reintentó 3 veces; hazlo desde el panel (/admin/solicitudes).");
+    expect(lineaDinero({ ...e, accion: "liberar" })).toBe("No se pudo liberar: Stripe rechazó la captura. No se reintentó; hazlo desde el panel (/admin/solicitudes).");
     expect(asuntoDinero(R, e)).toBe("Falló el cobro automático TP-SOL-20261211-ABCD: Exotic Escapes");
   });
 

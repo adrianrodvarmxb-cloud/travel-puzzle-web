@@ -8,6 +8,8 @@ import { contactFromEnv } from '@/booking/tour-summary';
 import { siteFooterFromEnv } from '@/layout/lib/site-footer';
 import { whatsappUrl } from '@/notifications/lib/email-layout';
 import { headers } from 'next/headers';
+import { cartAddOn } from '@/cart/lib/flags';
+import { cartCopy } from '@/cart/lib/copy';
 import { waitlistOn, waitlistWhatsappOn } from '@/waitlist/lib/flag';
 
 interface EventDetailPageProps {
@@ -18,6 +20,9 @@ interface EventDetailPageProps {
         time?: string;
         /** REQ-11408: Tour.id del catálogo (lo pone el calendario de la ficha). */
         tour?: string;
+        /** REQ-11738: personas ya elegidas en el carrito y segundo pago del viaje. */
+        adultos?: string;
+        segundo?: string;
     }>;
 }
 
@@ -42,8 +47,12 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
     const eventTime = resolvedSearchParams.time || '';
     // REQ-11408: lista de espera tras el segundo valor de ADULT_CONTACT_CHECK_ENABLED (sin variable nueva).
     const flag = process.env.ADULT_CONTACT_CHECK_ENABLED;
-    const waitlist = waitlistOn(flag, (await headers()).get('host')) ? { whatsapp: waitlistWhatsappOn(flag) } : null;
+    const host = (await headers()).get('host');
+    const waitlist = waitlistOn(flag, host) ? { whatsapp: waitlistWhatsappOn(flag) } : null;
     const tourId = /^[A-Za-z0-9_-]{1,40}$/.test(resolvedSearchParams.tour ?? '') ? resolvedSearchParams.tour! : null;
+
+    const adults = Number(resolvedSearchParams.adultos);
+    const segundo = resolvedSearchParams.segundo === '1';
 
     return (
         <EventDetailClient
@@ -60,6 +69,9 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
             marketingConsentEnabled={isMarketingConsentEnabled(process.env.MARKETING_CONSENT_ENABLED)}
             waitlist={waitlist}
             tourId={tourId}
+            adults={Number.isInteger(adults) && adults >= 1 && adults <= 20 ? adults : undefined}
+            segundoPago={segundo ? cartCopy(language).lastPay : null}
+            cartAdd={!segundo && cartAddOn(process.env as Record<string, string | undefined>, host)}
         />
     );
 }

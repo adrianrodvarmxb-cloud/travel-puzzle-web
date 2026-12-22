@@ -138,6 +138,10 @@ export interface CartCopy {
   carouselTitle: string; addTransfer: string; transferPanel: string; close: string; usdPrices: string; byDay: string; remove: string; total: string;
   quotes: (n: number) => string; toQuote: string; quotePrice: string; cost0: string; fixedGroup: (label: string) => string; priceTbc: string;
   advisorQuotes: string; bookWith: (who: string) => string;
+  /** REQ-11737: pantalla del carrito. */
+  edit: string; summary: string; goOn: string; next: string; notInPay: string;
+  /** REQ-11738: gran total y segundo pago, con el operador. */
+  approx: string; firstPay: string; twoPays: string; toUs: string; toOperator: string; secondNote: string; secondPay: string; unpaid: string; pay: string; lastPay: string;
 }
 
 const COPY: Record<CartLang, CartCopy> = {
@@ -152,6 +156,8 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 pieza por cotizar" : `${n} piezas por cotizar`}: Mila te confirma precio y disponibilidad.`,
     toQuote: "Por cotizar", quotePrice: "A cotizar", cost0: "Costo 0", fixedGroup: (l) => `Tarifa fija del grupo: ${l}`, priceTbc: "Precio por confirmar",
     advisorQuotes: "Te lo cotiza tu asesor de Travel Puzzle", bookWith: (w) => `Lo reservas con ${w}`,
+    edit: "Editar", summary: "Resumen", goOn: "Continuar", next: "Sigue: tus datos y tu tarjeta", notInPay: "No entra en este pago",
+    approx: "aprox.", firstPay: "Primer pago: a Travel Puzzle", twoPays: "Son dos pagos seguidos", toUs: "A Travel Puzzle", toOperator: "Al operador del tour, en euros", secondNote: "Al terminar el primero se abre el segundo, en la página del operador: se cobra en ese momento y vuelves a escribir tu tarjeta.", secondPay: "Segundo pago, con el operador", unpaid: "Falta pagar", pay: "Pagar", lastPay: "Falta un pago de tu viaje: es al operador del tour, en euros, y se cobra en este momento en su página.",
   },
   en: {
     eyebrow: "Build your trip", tripTo: (c) => `Your trip to ${c}`, firstPiece: "Your first piece", status: { Confirmada: "Confirmed", Solicitada: "Requested" },
@@ -164,6 +170,8 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 piece to be quoted" : `${n} pieces to be quoted`}: Mila will confirm price and availability.`,
     toQuote: "To be quoted", quotePrice: "Quote on request", cost0: "Free", fixedGroup: (l) => `Fixed group rate: ${l}`, priceTbc: "Price to be confirmed",
     advisorQuotes: "Your Travel Puzzle advisor will quote it", bookWith: (w) => `You book it with ${w}`,
+    edit: "Edit", summary: "Summary", goOn: "Continue", next: "Next: your details and your card", notInPay: "Not part of this payment",
+    approx: "approx.", firstPay: "First payment: to Travel Puzzle", twoPays: "Two payments, one after the other", toUs: "To Travel Puzzle", toOperator: "To the tour operator, in euros", secondNote: "When the first one is done, the second opens on the operator's page: it is charged right then and you enter your card again.", secondPay: "Second payment, to the operator", unpaid: "Payment pending", pay: "Pay", lastPay: "One payment left for your trip: it goes to the tour operator, in euros, and is charged right now on their page.",
   },
   pt: {
     eyebrow: "Monte sua viagem", tripTo: (c) => `Sua viagem a ${c}`, firstPiece: "Sua primeira peça", status: { Confirmada: "Confirmada", Solicitada: "Solicitada" },
@@ -176,6 +184,8 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 peça a orçar" : `${n} peças a orçar`}: a Mila confirma preço e disponibilidade.`,
     toQuote: "A orçar", quotePrice: "Sob orçamento", cost0: "Grátis", fixedGroup: (l) => `Tarifa fixa do grupo: ${l}`, priceTbc: "Preço a confirmar",
     advisorQuotes: "Seu assessor da Travel Puzzle faz o orçamento", bookWith: (w) => `Você reserva com ${w}`,
+    edit: "Editar", summary: "Resumo", goOn: "Continuar", next: "A seguir: seus dados e seu cartão", notInPay: "Não entra neste pagamento",
+    approx: "aprox.", firstPay: "Primeiro pagamento: à Travel Puzzle", twoPays: "São dois pagamentos seguidos", toUs: "À Travel Puzzle", toOperator: "Ao operador do tour, em euros", secondNote: "Ao terminar o primeiro, o segundo abre na página do operador: é cobrado na hora e você digita seu cartão de novo.", secondPay: "Segundo pagamento, com o operador", unpaid: "Falta pagar", pay: "Pagar", lastPay: "Falta um pagamento da sua viagem: é ao operador do tour, em euros, e é cobrado agora na página dele.",
   },
   fr: {
     eyebrow: "Composez votre voyage", tripTo: (c) => `Votre voyage à ${c}`, firstPiece: "Votre première pièce", status: { Confirmada: "Confirmée", Solicitada: "Demandée" },
@@ -188,6 +198,8 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 pièce à chiffrer" : `${n} pièces à chiffrer`} : Mila vous confirme le prix et la disponibilité.`,
     toQuote: "À chiffrer", quotePrice: "Sur devis", cost0: "Gratuit", fixedGroup: (l) => `Tarif fixe du groupe : ${l}`, priceTbc: "Prix à confirmer",
     advisorQuotes: "Votre conseiller Travel Puzzle vous fait un devis", bookWith: (w) => `Vous réservez avec ${w}`,
+    edit: "Modifier", summary: "Récapitulatif", goOn: "Continuer", next: "Ensuite : vos coordonnées et votre carte", notInPay: "Hors de ce paiement",
+    approx: "env.", firstPay: "Premier paiement : à Travel Puzzle", twoPays: "Deux paiements à la suite", toUs: "À Travel Puzzle", toOperator: "À l’opérateur de la visite, en euros", secondNote: "Une fois le premier terminé, le second s’ouvre sur la page de l’opérateur : il est débité à ce moment-là et vous saisissez à nouveau votre carte.", secondPay: "Second paiement, à l’opérateur", unpaid: "Reste à payer", pay: "Payer", lastPay: "Il reste un paiement pour votre voyage : il va à l’opérateur de la visite, en euros, et est débité maintenant sur sa page.",
   },
   it: {
     eyebrow: "Componi il tuo viaggio", tripTo: (c) => `Il tuo viaggio a ${c}`, firstPiece: "Il tuo primo pezzo", status: { Confirmada: "Confermata", Solicitada: "Richiesta" },
@@ -200,6 +212,8 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 pezzo da quotare" : `${n} pezzi da quotare`}: Mila ti conferma prezzo e disponibilità.`,
     toQuote: "Da quotare", quotePrice: "Su preventivo", cost0: "Gratis", fixedGroup: (l) => `Tariffa fissa del gruppo: ${l}`, priceTbc: "Prezzo da confermare",
     advisorQuotes: "Il tuo consulente Travel Puzzle ti fa un preventivo", bookWith: (w) => `Lo prenoti con ${w}`,
+    edit: "Modifica", summary: "Riepilogo", goOn: "Continua", next: "Poi: i tuoi dati e la tua carta", notInPay: "Non incluso in questo pagamento",
+    approx: "circa", firstPay: "Primo pagamento: a Travel Puzzle", twoPays: "Due pagamenti di seguito", toUs: "A Travel Puzzle", toOperator: "All’operatore del tour, in euro", secondNote: "Finito il primo, il secondo si apre nella pagina dell’operatore: viene addebitato subito e inserisci di nuovo la carta.", secondPay: "Secondo pagamento, all’operatore", unpaid: "Da pagare", pay: "Paga", lastPay: "Manca un pagamento del tuo viaggio: va all’operatore del tour, in euro, e viene addebitato ora sulla sua pagina.",
   },
   de: {
     eyebrow: "Stellen Sie Ihre Reise zusammen", tripTo: (c) => `Ihre Reise nach ${c}`, firstPiece: "Ihr erstes Puzzleteil", status: { Confirmada: "Bestätigt", Solicitada: "Angefragt" },
@@ -212,6 +226,8 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 Teil noch anzufragen" : `${n} Teile noch anzufragen`}: Mila bestätigt Preis und Verfügbarkeit.`,
     toQuote: "Preis auf Anfrage", quotePrice: "Auf Anfrage", cost0: "Kostenlos", fixedGroup: (l) => `Festpreis für die Gruppe: ${l}`, priceTbc: "Preis wird bestätigt",
     advisorQuotes: "Ihr Travel-Puzzle-Berater erstellt ein Angebot", bookWith: (w) => `Sie buchen bei ${w}`,
+    edit: "Bearbeiten", summary: "Übersicht", goOn: "Weiter", next: "Danach: Ihre Daten und Ihre Karte", notInPay: "Nicht Teil dieser Zahlung",
+    approx: "ca.", firstPay: "Erste Zahlung: an Travel Puzzle", twoPays: "Zwei Zahlungen nacheinander", toUs: "An Travel Puzzle", toOperator: "An den Touranbieter, in Euro", secondNote: "Nach der ersten öffnet sich die zweite auf der Seite des Anbieters: Sie wird sofort abgebucht, und Sie geben Ihre Karte erneut ein.", secondPay: "Zweite Zahlung, an den Anbieter", unpaid: "Noch zu zahlen", pay: "Bezahlen", lastPay: "Eine Zahlung für Ihre Reise fehlt noch: Sie geht an den Touranbieter, in Euro, und wird jetzt auf dessen Seite abgebucht.",
   },
 };
 // REQ-11428

@@ -90,7 +90,7 @@ export default async function ReservarPage({ params, searchParams }: Props) {
         <div className="min-h-screen bg-background">
             <Navbar />
             <main className="tp-dark py-8">
-                <FlowStepper page={page} lang={lang} bodies={bodies} fallback={<AdvisorLink view={advisor} />} backLabel={BACK[lang]} />
+                <FlowStepper page={page} lang={lang} bodies={bodies} fallback={<AdvisorLink view={advisor} />} help={<AdvisorLink view={advisor} outline />} backLabel={BACK[lang]} />
             </main>
             <SiteFooter {...siteFooterFromEnv(env)} />
         </div>

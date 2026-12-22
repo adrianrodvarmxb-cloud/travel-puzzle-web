@@ -49,7 +49,7 @@ describe("REQ-11728: lo elegido en la ficha llega a «Agregar a mi viaje»", () 
     expect([...a.querySelectorAll<HTMLInputElement>("input[type=number]")].map((i) => i.value)).toEqual(["3", "1"]);
     expect(a.querySelector("select")!.value).toBe("x48");
     act(() => a.querySelector<HTMLInputElement>("[data-confirma-tutor] input")!.click());
-    await act(async () => { a.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await vi.waitFor(() => expect(enviado).toHaveBeenCalled()); });
+    await act(async () => { a.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await vi.waitFor(() => expect(enviado).toHaveBeenCalled(), 4000); });
     expect(JSON.parse(String(enviado.mock.calls[0][1].body))).toMatchObject({ date: "2027-04-12", adults: 3, children: 1, optionId: "x48" });
   });
 

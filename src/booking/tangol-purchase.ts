@@ -12,6 +12,7 @@
  * `MakeBooking` por la pasarela (tras el aviso «held» del webhook) es el PR 4a. Todas las dependencias entran por
  * parámetro (DIP, como `src/octo/purchase.ts`); `tangol-purchase-deps.ts` arma las reales.
  */
+import { guardarConFolioUnico } from "@/trips/lib/request";
 import type { TangolRates } from "@/tangol/lib/schemas";
 import { transferFromDescription } from "@/tangol/lib/option-transfer";
 import { holdApplies, safeCheckoutUrl } from "@/payments/lib/hold";
@@ -78,11 +79,13 @@ export async function startTangolPurchase(input: TangolDetailsInput, seen: numbe
   if (!(d.permiteCobrar ?? (() => permite("tangol", "cobrar")))()) return falla("disabled");
 
   const id = d.newId();
-  const ref = d.newRef();
+  const total = quote.total;
+  let ref: string;
   try {
-    await d.saveRequest(tangolRequestRow({ input, tour, option: { code: option.code, name: option.name, startTime: option.startTime }, quote: { total: quote.total, currency }, id, ref, at: d.now }));
+    // REQ-11654: un folio repetido se cambia por otro en vez de dejar al cliente sin compra.
+    ref = await guardarConFolioUnico(d.newRef, (r) => d.saveRequest(tangolRequestRow({ input, tour, option: { code: option.code, name: option.name, startTime: option.startTime }, quote: { total, currency }, id, ref: r, at: d.now })));
   } catch (e) {
-    d.log(`[reserva tangol] alta ${ref}`, e);
+    d.log(`[reserva tangol] alta ${input.slug}`, e);
     return falla("unavailable");
   }
   try {

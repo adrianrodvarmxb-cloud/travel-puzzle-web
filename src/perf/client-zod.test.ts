@@ -66,3 +66,10 @@ describe("REQ-10865: el cliente del layout no carga zod", () => {
     expect(JSON.parse(ce.clientErrorPayload(new Error("x"), "s", "/p", "d"))).toMatchObject({ message: "x", path: "/p", source: "s", digest: "d" });
   });
 });
+
+// REQ-11739: el comprador Big Bus de la ficha (cliente) volvió a traer zod por un import de valor.
+describe("REQ-11739: el comprador de la ficha no carga zod", () => {
+  it("REQ-11739: BigBusBuyBox no llega a zod", () => {
+    expect(cadenaAZod("src/components/trips/BigBusBuyBox.tsx")).toBeNull();
+  });
+});
