@@ -46,4 +46,9 @@ describe("REQ-11758: textos con la guía de venta ética", () => {
       expect(t.startsWith(hubCopy(l).destinos) || t.startsWith(catalogName(l)), t).toBe(true);
     }
   });
+  it("REQ-11758: las fichas de FREETOUR conservan su título y su descripción (PO, 22-12-2026 08:26 UTC: «pero para fretour no»)", () => {
+    expect(es.tourTitle("Centro de Lima", "Lima", true)).toBe("Centro de Lima – Free tour en Lima | Travel Puzzle");
+    expect(es.tourDescription(true, "Lima", null).trim()).toBe("Free tour en Lima con un guía local.");
+    expect(es.freeToursCityTitle("Lima")).toBe("Free tours en Lima: tú decides cuánto vale | Travel Puzzle");
+  });
 });
