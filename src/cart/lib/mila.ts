@@ -6,6 +6,8 @@
  * Con la huella no se puede escribir (escribir pide el secreto, que nunca sale del navegador del dueño).
  */
 
+import { cartLang, type CartLang } from "./copy";
+
 // Mismo juego de caracteres que la atribución de zoefel-mila (src/pages/lib/attribution.js), probado en WhatsApp:
 // U+2060 de marca, U+200B = 0 y U+200C = 1. El carrito abre con DOS marcas para no confundirse con el origen.
 const MARCA = "⁠";
@@ -17,6 +19,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** Texto del mensaje que se llena solo (sin emojis ni códigos visibles). */
 export const MENSAJE_MILA = "Hola, quiero revisar mi viaje con Mila.";
+// REQ-11763: en el idioma de la página, para que Mila conteste en ese idioma.
+const MENSAJES: Record<CartLang, string> = {
+  es: MENSAJE_MILA,
+  en: "Hi, I'd like to review my trip with Mila.",
+  pt: "Olá, quero revisar minha viagem com a Mila.",
+  fr: "Bonjour, je voudrais revoir mon voyage avec Mila.",
+  it: "Ciao, vorrei rivedere il mio viaggio con Mila.",
+  de: "Hallo, ich möchte meine Reise mit Mila prüfen.",
+};
 
 /**
  * REQ-11429 · bandera sin variable nueva (el Worker está en el tope de 128): valores nuevos de CART_ADD_ENABLED.
@@ -64,10 +75,10 @@ export function leerEtiquetaOculta(texto: string): string | null {
 
 /** Enlace de WhatsApp a Mila con el código oculto; null sin número o sin código. */
 // REQ-11429
-export function enlaceMila(whatsapp: string | null | undefined, codigo: string | null): string | null {
+export function enlaceMila(whatsapp: string | null | undefined, codigo: string | null, lang?: string | null): string | null {
   const n = String(whatsapp ?? "").replace(/\D/g, "");
   if (!n || !codigo) return null;
-  return `https://wa.me/${n}?text=${encodeURIComponent(MENSAJE_MILA + etiquetaOculta(codigo))}`;
+  return `https://wa.me/${n}?text=${encodeURIComponent(MENSAJES[cartLang(lang)] + etiquetaOculta(codigo))}`;
 }
 
 /** Comparación de la huella guardada con el prefijo del código, sin salida temprana. */
