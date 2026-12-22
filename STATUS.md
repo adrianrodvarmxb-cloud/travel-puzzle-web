@@ -126,7 +126,7 @@ Pedido de Adri (20-12-2026 00:10 UTC, hilo «Quitar Tootbus de la ficha de Big B
 - `RAW_ARCHIVE_ENABLED` ya está en "true": REQ-774 se verifica y se cierra.
 - **Sigue:** el backfill (REQ-775), con respaldo y nunca a la par de un deploy o de otra importación (REQ-307: que el workflow lo haga solo). Después, la vinculación con ProviderRecord (REQ-10534) y la subida de los 371 viajes y originales (REQ-10576).
 - **Candado:** escribir en R2 o D1 de producción pide el OK de Adri, con las cifras del ensayo (REQ-1342). REQ-1352 (subir los 33 PDF) quedó REEMPLAZADO por REQ-11791: basta el Archivo de proveedores (PO, 22-12-2026).
-- **REQ-11791** | Los 33 PDF originales viven en el Archivo de proveedores | sin código ni test | NO CUMPLIDO: 32 de 33; falta subir el tarifario de Inca World (está en Drive).
+- **REQ-11791** | Los 33 PDF originales viven en el Archivo de proveedores | sin código ni test | SIN VERIFICAR: 33 de 33 en el Archivo (22-12-2026).
 
 ### R3-6 — FREETOUR: indexación y sync
 - **Libro H-06, «Indexar todo FREETOUR», en rojo y sin ronda.** REQ-11062 (página editorial propia) y REQ-11063 (hubs por ciudad) están EN CURSO. FREETOUR autorizó indexar por escrito (REQ-11197).
@@ -1417,7 +1417,7 @@ Cliente OCTO tras `BIGBUS_OCTO_ENABLED="false"` (nadie lo llama aún). Plan y ol
 | REQ-3327 | Cliente paga retail; net oculto; sin precio no se vende | NUEVO | `src/octo/lib/pricing.ts` | `src/octo/lib/pricing.test.ts` | CUMPLIDO |
 | REQ-3328 | Apartado vigente, liberar sin pago, voucher/tickets con referencia | NUEVO | `src/octo/lib/booking-flow.ts` | `src/octo/lib/booking-flow.test.ts` | CUMPLIDO |
 | REQ-3329 | Encender BIGBUS_OCTO_ENABLED | NUEVO | `wrangler.jsonc` | — | PENDIENTE (REQ-3330, REQ-3331) |
-| REQ-3330 | Cuenta Ventrata y secreto BIGBUS_OCTO_API_KEY | NUEVO | — | — | PENDIENTE (PO) |
+| REQ-3330 | Cuenta Ventrata y secreto BIGBUS_OCTO_API_KEY | NUEVO | `src/ops/lib/worker-secrets.ts`, `.github/workflows/deploy-cloudflare.yml` | `src/ops/bigbus-secreto-deploy.test.ts` | EN CURSO (falta ver el deploy) |
 | REQ-3331 | Certificación Ventrata y llave de Big Bus | NUEVO | — | — | PENDIENTE (PO + tercero) |
 | REQ-3332 | 29 ciudades en modo solicitud | NUEVO | `imports/bigbus-2026.json` (D1) | — | BLOQUEADO (REQ-1607) |
 | REQ-1529 | Autorización de Rositsa guardada y decisión de integrar por OCTO | NUEVO | `docs/bigbus/autorizaciones.md` | — | CUMPLIDO |
@@ -3241,6 +3241,8 @@ Definiciones cumplidas: REQ-1384, 1387, 3426, 3439, 3455, 3456, 10727. Cancelado
 | REQ-11623 | Márgenes de Fantástica China fuera de main | NUEVO | STATUS.md | verificación con grep (sin código) | CUMPLIDO |
 | REQ-11627 | Etapas de Tangol y Fantástica China en D1 | NUEVO | D1 producción | consulta de solo lectura (sin código) | CUMPLIDO |
 
+| REQ-11763 | Mensaje a Mila en el idioma de la página | NUEVO | src/cart/lib/mila.ts | src/cart/lib/mila.test.ts | EN CURSO |
+| REQ-11768 | Visa en pt, fr, it y de | NUEVO | src/ficha/lib/visa-pais.ts, visa-pais-datos.json | src/ficha/lib/visa-pais.test.ts | EN CURSO |
 ## 22-12-2026: verificación de velocidad y ficha (paquete 08)
 CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 11395, 11396 (metas LCP/TBT), 11399 y 10990 (2 `exceededMemory` en `/tours`, 22-12 04:51–04:52 UTC). Falta OK visual del PO: REQ-11017.
 
