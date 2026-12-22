@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { fichaUnicaMode, isPreviewHost } from "@/ficha/lib/flags";
 import type { FichaLang } from "@/ficha/lib/model";
+import type { FlowStep } from "@/booking/lib/flow";
 
 /** `MILA_CHAT_WEB_ON` (dentro de FLAGS): "true" en producción; "preview" solo en versiones sin tráfico; lo demás, apagada. */
 // REQ-11767
@@ -14,29 +15,27 @@ export function milaChatOn(env: Record<string, string | undefined>, host: string
   return m === "true" || (m === "preview" && isPreviewHost(host));
 }
 
-const personas = z.number().int().min(0).max(50);
-/** Lo que se está comprando. Solo campos cerrados: entra a las instrucciones de Mila, así que no admite texto libre. */
-export const milaCompraSchema = z.object({
-  slug: z.string().regex(/^[a-z0-9-]{1,160}$/),
-  paso: z.enum(["date-time", "people", "details", "payment", "confirmation", "my-booking"]),
-  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
-  opcion: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/).nullable(),
-  adultos: personas, ninos: personas, bebes: personas,
-});
-export type MilaCompra = z.infer<typeof milaCompraSchema>;
-
+/** Mensaje del navegador. `contexto` lo escribió la página en el servidor y viaja firmado: nadie lo cambia desde el navegador. */
 export const milaMensajeSchema = z.object({
-  sesion: z.string().uuid(), messageId: z.string().uuid(), texto: z.string().trim().min(1).max(1000), compra: milaCompraSchema,
+  sesion: z.string().uuid(), messageId: z.string().uuid(), texto: z.string().trim().min(1).max(1000),
+  contexto: z.string().min(1).max(600), firma: z.string().regex(/^[0-9a-f]{64}$/),
 });
 export type MilaMensaje = z.infer<typeof milaMensajeSchema>;
 
-const PASO: Record<MilaCompra["paso"], string> = { "date-time": "fecha y horario", people: "personas", details: "sus datos", payment: "pago", confirmation: "confirmación", "my-booking": "mi reserva" };
+/** Lo que se está comprando, como lo ve la persona en la página. */
+export interface MilaCompra {
+  slug: string; paso: FlowStep; fecha: string | null; opcion: { name: string; startTime: string | null; hoursCancelation: number | null } | null;
+  total: string | null; personas: { adults: number; children: number; infants: number } | null;
+}
 
-// REQ-11767
+const PASO: Record<FlowStep, string> = { "date-time": "fecha y horario", people: "personas", details: "sus datos", payment: "pago", confirmation: "confirmación", "my-booking": "mi reserva", advisor: "fecha y horario" };
+
+// REQ-11767: la opción va con su nombre: sin él, Mila dijo que incluía traslados a quien eligió «Sin Traslados».
 export function milaContexto(c: MilaCompra): string {
-  return [`viaje con slug «${c.slug}» (su ficha completa sale con ver_viaje)`, `va en el paso «${PASO[c.paso]}»`,
-    c.fecha && `fecha elegida ${c.fecha}`, c.opcion && `opción ${c.opcion}`,
-    `${c.adultos} adultos, ${c.ninos} niños, ${c.bebes} bebés`].filter(Boolean).join("; ");
+  const o = c.opcion, p = c.personas;
+  return [`viaje con slug «${c.slug}» (su ficha completa sale con ver_viaje)`, `va en el paso «${PASO[c.paso]}»`, o && `opción elegida «${o.name.slice(0, 120)}»`, o?.startTime && `salida ${o.startTime}`,
+    o?.hoursCancelation && `esta opción se cancela sin cargo hasta ${o.hoursCancelation} horas antes de la salida`,
+    c.fecha && `fecha elegida ${c.fecha}`, p && `${p.adults} adultos, ${p.children} niños, ${p.infants} bebés`, c.total && `total ${c.total}`].filter(Boolean).join("; ").slice(0, 600);
 }
 
 export interface MilaChatCopy {

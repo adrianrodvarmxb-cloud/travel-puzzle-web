@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import type { MilaChatCopy, MilaCompra } from '@/booking/lib/mila-chat';
+import type { MilaChatCopy, MilaMensaje } from '@/booking/lib/mila-chat';
 import { MILA_TARJETA, MilaIcono, MilaTarjeta } from './MilaAcompana';
 
 interface Mensaje { yo: boolean; t: string }
@@ -24,7 +24,7 @@ function ConLigas({ t }: { t: string }) {
  * REQ-11767 · Mila contesta en una ventana dentro de la compra: hoja inferior en celular (modal) y panel lateral en escritorio
  * (la página sigue usable). Solo se abre al tocar la tarjeta; cerrar regresa el foco al mismo paso. `<dialog>` nativo.
  */
-export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: MilaChatCopy; compra: MilaCompra; resumen: string; whatsappHref: string }) {
+export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: MilaChatCopy; compra: Pick<MilaMensaje, 'contexto' | 'firma'>; resumen: string; whatsappHref: string }) {
     const dialogo = useRef<HTMLDialogElement>(null);
     const lista = useRef<HTMLDivElement>(null);
     const [platica, setPlatica] = useState<Platica | null>(null);
@@ -51,7 +51,7 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
         setTexto('');
         setEstado('escribiendo');
         try {
-            const r = await fetch('/api/reserva/mila', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sesion: platica.sesion, messageId: crypto.randomUUID(), texto: limpio, compra }) });
+            const r = await fetch('/api/reserva/mila', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sesion: platica.sesion, messageId: crypto.randomUUID(), texto: limpio, ...compra }) });
             const j = r.ok ? ((await r.json()) as { burbujas: string[] }) : null;
             if (!j?.burbujas.length) throw new Error('sin respuesta');
             guardar({ ...conMio, mensajes: [...conMio.mensajes, ...j.burbujas.map((b) => ({ yo: false, t: b }))] });

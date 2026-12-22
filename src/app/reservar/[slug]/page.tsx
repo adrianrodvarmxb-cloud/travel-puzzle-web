@@ -7,8 +7,9 @@ import { siteFooterFromEnv } from '@/layout/lib/site-footer';
 import { AdvisorLink } from '@/components/ficha/panel/AdvisorLink';
 import { MilaAcompana } from '@/components/reserva/MilaAcompana'; // REQ-11760
 import { MilaChat } from '@/components/reserva/MilaChat'; // REQ-11767
-import { MILA_CHAT_COPY, milaChatOn } from '@/booking/lib/mila-chat';
-import { longDayIn } from '@/cart/lib/copy';
+import { MILA_CHAT_COPY, milaChatOn, milaContexto } from '@/booking/lib/mila-chat';
+import { firmaContexto } from '@/booking/mila-chat';
+import { longDayIn, peopleIn } from '@/cart/lib/copy';
 import { FlowStepper, type FlowStepBodies } from '@/components/reserva/FlowStepper';
 import { TangolDateTimeBody, TangolPeopleBody } from '@/components/reserva/TangolSteps';
 import { TangolDetailsBody } from '@/components/reserva/TangolDetails';
@@ -97,9 +98,11 @@ export default async function ReservarPage({ params, searchParams }: Props) {
     const mila = advisor && vuelta ? { ...advisor, href: conVuelta(advisor.href, vuelta, lang) } : advisor;
 
     // REQ-11767: con la plática encendida, la tarjeta abre a Mila aquí mismo; WhatsApp queda como segunda salida.
-    const compra = { slug, paso: base.current === 'advisor' ? 'date-time' as const : base.current, fecha: tangol?.date ?? null, opcion: tangol?.option?.code ?? null, adultos: tangol?.people.adults ?? 0, ninos: tangol?.people.children ?? 0, bebes: tangol?.people.infants ?? 0 };
-    const ayuda = mila?.kind === 'mila' && milaChatOn(env, h.get('host'))
-        ? <MilaChat copy={MILA_CHAT_COPY[lang]} whatsappHref={mila.href} compra={compra} resumen={[f.title, compra.fecha && longDayIn(compra.fecha, lang)].filter(Boolean).join(' · ')} />
+    const secreto = env.MILA_AVISOS_SECRET;
+    const contexto = milaContexto({ slug, paso: base.current, fecha: tangol?.date ?? null, opcion: tangol?.option ?? null, total: tangol?.quoteView?.total ?? null, personas: tangol?.people ?? null });
+    const personas = tangol && base.current !== 'date-time' ? peopleIn(tangol.people.adults, tangol.people.children + tangol.people.infants, lang) : null;
+    const ayuda = mila?.kind === 'mila' && secreto && milaChatOn(env, h.get('host'))
+        ? <MilaChat copy={MILA_CHAT_COPY[lang]} whatsappHref={mila.href} compra={{ contexto, firma: await firmaContexto(secreto, contexto) }} resumen={[f.title, tangol?.date && longDayIn(tangol.date, lang), personas].filter(Boolean).join(' · ')} />
         : <MilaAcompana view={mila} lang={lang} />;
 
     return (

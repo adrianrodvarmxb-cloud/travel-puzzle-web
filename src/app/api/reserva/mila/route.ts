@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { milaChatOn, milaMensajeSchema } from '@/booking/lib/mila-chat';
-import { pedirAMilaWeb } from '@/booking/mila-chat';
+import { contextoFirmado, pedirAMilaWeb } from '@/booking/mila-chat';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     const env = process.env as Record<string, string | undefined>;
     if (!milaChatOn(env, request.headers.get('host'))) return NextResponse.json({ error: 'No disponible' }, { status: 404 });
     const m = milaMensajeSchema.safeParse(await request.json().catch(() => null));
-    if (!m.success) return NextResponse.json({ error: 'Mensaje inválido' }, { status: 400 });
+    if (!m.success || !(await contextoFirmado(m.data, env.MILA_AVISOS_SECRET))) return NextResponse.json({ error: 'Mensaje inválido' }, { status: 400 });
     try {
         return NextResponse.json({ burbujas: await pedirAMilaWeb(m.data, env) });
     } catch (e) {
