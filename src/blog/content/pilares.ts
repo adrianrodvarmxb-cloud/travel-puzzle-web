@@ -30,7 +30,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
     ],
   },
   china: {
-    aprobado: false,
+    aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:28 UTC
     respuesta: "Para viajar a China como turista necesitas visa, una forma de pago probada y las apps instaladas antes de volar. En diciembre de 2026, un circuito de 8 días por Pekín, Xi'an y Shanghái está desde MXN $31,802 por persona, según [su ficha](/destinos/cn/pekin/china-beijing-xi-an-shanghai-8-dias-fch-cn-c08-002).",
     portada: "excursion-a-la-gran-muralla-desde-pekin/portada-gran-muralla",
     sections: [
