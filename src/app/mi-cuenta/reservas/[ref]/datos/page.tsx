@@ -33,7 +33,7 @@ export default async function OperatorDataPage({ params, searchParams }: { param
         <>
             <Navbar />
             <main lang={lang} className="tp-dark min-h-screen">
-                <section className="mx-auto w-full max-w-2xl px-4 py-16">
+                <section className="mx-auto w-full max-w-2xl px-4 pb-16 pt-28">
                     <nav className="font-data mb-2.5 flex gap-4 text-xs uppercase tracking-[0.3em] text-[#008DFF]">
                         <Link href={volver.href}>{volver.texto}</Link><span className="text-white">{c.titulo}</span>
                     </nav>
