@@ -6,7 +6,7 @@ import { Inline } from './Inline';
 export function PillarGuide({ guia, toc }: { guia: GuiaPilar; toc: string }) {
   const indice = tocFor(guia.sections.map((s) => s.h2));
   return (
-    <article className="mx-auto max-w-3xl px-4 pb-12 leading-relaxed text-white/90">
+    <article className="mx-auto max-w-5xl px-4 pb-12 leading-relaxed text-white/90 [&>*]:max-w-3xl">
       <p className="text-lg text-white"><Inline text={guia.respuesta} /></p>
       {indice.length > 0 && (
         <nav aria-label={toc} className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-5">
