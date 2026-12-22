@@ -14,6 +14,7 @@ import { estimadoFormulario, priceDisplay, type FxRates } from '@/trips/lib/mone
 import { LEGAL_PATHS } from '@/legal/lib/labels';
 import { carriesMinor, guardianText } from '@/trips/lib/guardian';
 import { ConfirmaTutor } from '@/components/reserva/ConfirmaTutor';
+import { guardarEleccion } from '@/trips/eleccion';
 import { credencialesView } from '@/legal/lib/credenciales-vista'; // REQ-11308: sin el texto de /terminos
 import type { TripOption } from '@/trips/lib/pricing';
 import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
@@ -87,6 +88,12 @@ export function TripRequestForm(p: Props) {
     const recargo = p.addons && date && option ? daySupplement(date, p.availability, option.id) : 0;
     const enTuFecha = p.addons && date ? datedExtrasOn(date, p.addons.extras, p.addons.durationDays).filter((x) => x.required).map((x) => x.name) : [];
     const est = base !== null ? base + addonsTotal(picked, pax) : null;
+    // REQ-11728: «Agregar a mi viaje» parte de lo elegido aquí; al salir de la ficha se olvida.
+    useEffect(() => {
+        if (p.custom) return;
+        guardarEleccion({ date, optionId, adults: pax.adults, children: pax.children + pax.infants, addonIds }); // el carrito solo pregunta «Menores»: un bebé cuenta
+        return () => guardarEleccion(null);
+    }, [p.custom, date, optionId, pax, addonIds]);
     const toggleAddon = (id: string) => setAddonIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
     const setChildren = (n: number) => { setPax({ ...pax, children: n }); setAges((a) => Array.from({ length: n }, (_, i) => a[i] ?? 7)); };
 

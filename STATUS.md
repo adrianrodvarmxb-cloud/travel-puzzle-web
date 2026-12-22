@@ -639,7 +639,7 @@ Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación
 | REQ-11725 | Un solo plazo de cancelación en ficha, reserva y comprobante de Tangol | NUEVO (PO 22-12) | `src/ficha/lib/cancellation.ts`, `src/booking/lib/tangol-steps.ts`, `src/app/reservar/[slug]/page.tsx`, `src/components/reserva/TangolSteps.tsx`, `src/components/reserva/TangolDetails.tsx`, `src/tangol/lib/voucher.ts` | `src/booking/lib/tangol-cancelacion.test.ts` | CUMPLIDO en código |
 | REQ-11726 | Sin «Agregar a mi viaje» en FREETOUR (el carrito lo rechaza y daba 404) | NUEVO (PO 22-12) | `src/ficha/lib/panel-view.ts` | `src/ficha/lib/panel-view.test.ts`, `src/ficha/lib/decisiones-ficha.req11008.test.ts` | CUMPLIDO en código |
 | REQ-11727 | El aviso de Extime en el carrito manda a reservar desde su página | NUEVO (PO 22-12) | `src/cart/lib/combinable.ts` | `src/cart/lib/combinable.test.ts` | CUMPLIDO en código |
-| REQ-11728 | Big Bus entra al carrito con el boleto, la fecha y las personas elegidas | NUEVO (PO 22-12) | — | — | PENDIENTE |
+| REQ-11728 | Big Bus entra al carrito con el boleto, la fecha y las personas elegidas | NUEVO (PO 22-12) | `src/trips/eleccion.ts`, `src/cart/lib/add-form.ts`, `src/components/trips/TripRequestForm.tsx`, `src/components/ficha/panel/AddToTripForm.tsx` | `src/cart/eleccion-ficha.test.ts` | CUMPLIDO en código |
 | REQ-11721 | Slug de las 47 ciudades que ya tenían tours sin página | NUEVO (PO 21-12) | datos en D1 (respaldo en el Proyecto, `respaldos/ciudades-slug-2026-12-21/`) | consulta en D1 y curl | EN CURSO |
 | REQ-11729 | Aviso de paradas en talleres con venta en las 35 fichas de Tour Regular de Fantástica China | NUEVO (PO 22-12) | `imports/fantasticachina-2027.json` | `src/ingest/fantasticachina-ficha.test.ts` | CUMPLIDO (corrida 50952212834, 35 verificados, 0 diferencias) |
 | REQ-11733 | El cron de traducciones recorre todas las páginas de viajes y tours | NUEVO (hallazgo 22-12) | `src/traducciones/cron.ts`, `src/traducciones/lib/plan.ts` | `src/traducciones/cron.test.ts` | EN CURSO (falta publicar) |
@@ -3048,6 +3048,8 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11549 | Estrategia de posicionamiento internacional (países por ola, complicaciones C1–C12, gates G1–G4) | NUEVO | docs/seo/estrategia-internacional-2026-12-18.md | — (DEFINICIÓN, sin código) | CUMPLIDO (definición; G1–G4 firmados 18-12) |
 | REQ-11574 | Estrategia de posicionamiento orgánico en México (referentes, M1–M7, gates G-MX1…G-MX4) | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — (DEFINICIÓN, sin código) | PENDIENTE |
 | REQ-11579 | Páginas por atracción con 3 o más tours (G-MX3) | NUEVO | src/destinations/lib/atracciones.ts, src/destinations/lib/page-model.ts, src/components/destinations/AtraccionView.tsx, src/app/destinos/[pais]/[ciudad]/[slug]/page.tsx, src/seo/lib/sitemaps.ts | src/destinations/lib/atracciones.test.ts | EN CURSO |
+| REQ-11730 | Ampliar las páginas por atracción a 306 con todo el catálogo | NUEVO | src/destinations/lib/atracciones-lista.ts, src/destinations/lib/atracciones.ts, src/app/destinos/[pais]/[ciudad]/page.tsx | src/destinations/lib/atracciones.test.ts | EN CURSO (falta humo y OK visual) |
+| REQ-11731 | Atracciones, guías, blog y tours enlazados entre sí (estrategia SEO por capas) | NUEVO | src/components/destinations/AtraccionesNav.tsx, src/components/destinations/AtraccionView.tsx, docs/seo/mapa-clusteres.md | src/components/destinations/AtraccionesNav.test.ts | EN CURSO (faltan los enlaces del blog y del tour a la atracción) |
 | REQ-11580 | Mantener «entradas» en español (G-MX4) | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — | CUMPLIDO (definición) |
 | REQ-11581 | Título y descripción del inicio como Mega Travel, superándolo | NUEVO | src/seo/lib/meta.ts, src/i18n/lib/copy.ts, src/app/layout.tsx | src/seo/lib/meta.test.ts | CUMPLIDO |
 | REQ-11582 | Secciones claras para sitelinks (p. ej. por región) | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — | REEMPLAZADO (REQ-11609) |
@@ -3157,3 +3159,6 @@ Lo dejó el hilo «Construir el agente Reservas sin API» (19-12-2026 05:30 UTC)
 - Los datos del viajero nunca pasan por la bandeja de borradores, que guardaría el texto: se envían directo con `pv.enviar`.
 - Typecheck: crear `data/countries.json` con `[]`. No se commitea.
 - Todo PR que no sea solo de docs/STATUS.md necesita humo 390/1366 en verde antes de fusionarse.
+
+## 22-12-2026: cierre de 12 folios viejos (OK del PO en tarjeta)
+Definiciones cumplidas: REQ-1384, 1387, 3426, 3439, 3455, 3456, 10727. Cancelados: REQ-10984, 11492. Reemplazados: REQ-11488 (por 11709), 11505 (por 10743). Bloqueado: REQ-11493. Solo documentos.
