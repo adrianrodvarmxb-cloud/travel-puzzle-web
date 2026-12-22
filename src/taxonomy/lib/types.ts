@@ -41,6 +41,8 @@ export interface ClassifyInput {
   proveedor: string;
   /** Categoría del proveedor (FREETOUR: categoryId) o `kind` del viaje propio. */
   categoriaId: string | number | null;
+  /** REQ-11812: `Tour.id`, para aplicar el formato firmado tour por tour. */
+  id?: string | null;
   /** Fuentes de tema secundarias del proveedor (viajes propios: `Trip.category`). */
   fuentesTema?: string[];
   /** Precio por persona en la moneda del proveedor; null = sin dato. */

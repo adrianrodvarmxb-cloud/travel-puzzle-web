@@ -59,6 +59,7 @@ const num = (v: unknown): number | null => { if (v === null || v === undefined |
 export function canonicalTour(r: StoreTourRow): CatalogTour {
   const langs = [...new Set(jsonList(r.guideLanguages).map((l) => ISO_LANG[l.toLowerCase()] ?? l.toLowerCase()))].sort();
   return {
+    id: r.id, // REQ-11812
     providerId: r.providerId ?? null,
     categoryId: num(r.categoryId),
     price: num(r.priceValue),

@@ -335,7 +335,7 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
   // REQ-588 (auditoría FREETOUR #212 y PO 22:29): sin enriquecimiento, ni idiomas ni punto de encuentro en el marcado,
   // y el idioma del guía no sale del servidor (la ficha lo pinta en el cliente con data-nosnippet).
   const langs = enrichment ? guideLanguagesLabel(detail?.guideLanguages, lang) : [];
-  const clasificable = { proveedor: provider, categoriaId: detail?.categoryId ?? null, precio: tour.isFreeTour ? 0 : tour.price, durationMinutes: detail?.durationMinutes ?? null, titulo: tour.title };
+  const clasificable = { id: tour.id, proveedor: provider, categoriaId: detail?.categoryId ?? null, precio: tour.isFreeTour ? 0 : tour.price, durationMinutes: detail?.durationMinutes ?? null, titulo: tour.title };
   // REQ-10686 (bloque único, tras TAXONOMY_BLOCK_ENABLED): un solo bloque para chips y marcado. Con enriquecimiento se
   // clasifica en vivo (como fichaFacets); sin él (FREETOUR), el bloque sale del formato y los atributos publicados y la
   // decisión 10 lo deja en tipo + dos facetas. Apagado: fichaFacets y tourLabels, como hoy.
