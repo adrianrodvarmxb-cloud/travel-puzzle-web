@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { escenaEn } from '@/home/lib/escenas';
 import { HERO_POSTER, heroVideoHtml } from '@/home/lib/hero-video';
 
 // Fuera del componente: con un objeto nuevo en cada pintado, React 19 reescribe el HTML y el video vuelve a empezar.
@@ -10,7 +11,7 @@ const VIDEO_HTML = { __html: heroVideoHtml() };
  * REQ-11772 / REQ-11785: portada solo con video. Debajo va su primer cuadro (se pinta al instante y es el respaldo);
  * el video arranca desde el HTML, sin esperar a JavaScript.
  */
-export function HeroVideo({ pauseLabel, playLabel }: { pauseLabel: string; playLabel: string }) {
+export function HeroVideo({ onScene, pauseLabel, playLabel }: { onScene: (i: number) => void; pauseLabel: string; playLabel: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -28,9 +29,11 @@ export function HeroVideo({ pauseLabel, playLabel }: { pauseLabel: string; playL
     const pause = () => setPaused(true);
     v.addEventListener('playing', playing);
     v.addEventListener('pause', pause);
+    const time = () => onScene(escenaEn(v.currentTime)); // REQ-11806
+    v.addEventListener('timeupdate', time);
     if (!v.paused && v.readyState > 2) playing(); // ya arrancó antes de hidratar
-    return () => { v.removeEventListener('playing', playing); v.removeEventListener('pause', pause); };
-  }, []);
+    return () => { v.removeEventListener('playing', playing); v.removeEventListener('pause', pause); v.removeEventListener('timeupdate', time); };
+  }, [onScene]);
 
   const toggle = () => {
     const v = video();

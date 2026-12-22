@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/lib/language-context';
 import { useLocalizedHref } from '@/components/i18n/useLocalizedHref';
 import { homeCopy } from '@/home/lib/copy';
+import { ESCENAS } from '@/home/lib/escenas';
 import { destinationHref, nameIn, type DestinationCard } from '@/home/lib/destinations';
 import { heroFocusStyle, type HeroSlide } from '@/home/lib/hero';
 import { partirTitular } from '@/home/lib/titular';
@@ -23,8 +24,10 @@ const SHOW_HERO_EYEBROW = false;
 const SHOW_HERO_CITY_CARD = false;
 // REQ-11785: «que sean solo los videos» (PO, 22-12-2026): las fotos de destinos quedan ocultas (reversible).
 const SHOW_HERO_PHOTOS = false;
+// REQ-11806: en lugar de la fila fija de ciudades va el lugar que se ve en el video (reversible).
+const SHOW_QUICK_CITIES = false;
 
-export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quickCities: DestinationCard[] }) {
+export function HeroSearch({ slides, quickCities, sceneHrefs }: { slides: HeroSlide[]; quickCities: DestinationCard[]; sceneHrefs: string[] }) {
   const { language } = useLanguage();
   const localize = useLocalizedHref();
   const c = homeCopy(language);
@@ -32,6 +35,7 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
   const router = useRouter();
   const [q, setQ] = useState('');
   const [i, setI] = useState(0);
+  const [escena, setEscena] = useState(0); // REQ-11806
   const [want, setWant] = useState(0); // REQ-1564: la foto siguiente se pide al llegar su turno
   const list = slides.length ? slides : [FALLBACK];
   const n = i % list.length;
@@ -81,7 +85,7 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
         </>
       )}
 
-      <HeroVideo pauseLabel={c.heroPause} playLabel={c.heroPlay} />
+      <HeroVideo onScene={setEscena} pauseLabel={c.heroPause} playLabel={c.heroPlay} />
 
       <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-20 pt-24 text-center md:px-8 md:pt-28">
         <div className="min-w-0">
@@ -107,7 +111,15 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
             </div>
             <button type="submit" className="rounded-xl bg-[#C12909] px-7 py-4 font-semibold text-white transition-opacity hover:opacity-90">{c.searchCta}</button>
           </form>
-          {quickCities.length > 0 && (
+          {/* REQ-11806: el lugar que se ve en el video, con su enlace. */}
+          <div className="mt-4 flex justify-center">
+            <Link href={sceneHrefs[escena]} prefetch={false} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-[#0A1330]/60 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-[#008DFF]">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EAF54F" strokeWidth="2"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+              {ESCENAS[escena].lugar[language] ?? ESCENAS[escena].lugar.en}
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          {SHOW_QUICK_CITIES && quickCities.length > 0 && (
             <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
               {quickCities.map((d) => (
                 <Link key={d.cityId} href={destinationHref(d)} className="shrink-0 whitespace-nowrap rounded-full border border-white/25 px-3.5 py-2 text-sm text-[#DCE4F5] transition-colors hover:border-[#008DFF] hover:text-white">
