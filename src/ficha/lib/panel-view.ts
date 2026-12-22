@@ -9,7 +9,7 @@
  * - Texto de pago: uno por clave del plan; ningún texto depende del proveedor (INC-020). Reusa los textos ya firmados:
  *   propina (`tours.tipNote`), pago al reservar y en el punto de encuentro (REQ-097) y el plazo único (REQ-10653).
  * - Guía de propina (REQ-10921, paridad REQ-10911): solo en una ficha sin precio y si la ficha la trae, con cualquier control.
- * - «Agregar a mi viaje» en toda ficha (decisión 23); sin cobro en línea la pieza entra «por cotizar», sin monto.
+ * - «Agregar a mi viaje» en toda ficha (decisión 23), menos FREETOUR mientras el carrito no lo reciba (REQ-11726); sin cobro en línea la pieza entra «por cotizar», sin monto.
  * - Ayuda: «Mila» en todas las fichas y el asesor por WhatsApp en FREETOUR (decisiones 42 y 43).
  * Si falta el dato, la pieza es null y no se pinta; nunca «N/D».
  */
@@ -108,6 +108,8 @@ export const PRECIO_SIN_COBRO_EN_LINEA = true;
 // REQ-10855
 export function addToTripView(f: FichaModel, plan: PanelPlan, cartEnabled: boolean): AddToTripView | null {
   if (!cartEnabled) return null;
+  // REQ-11726: el carrito no acepta FREETOUR (REQ-11163, REQ-11660); sin esto el botón siempre fallaba. Se quita esta línea cuando el carrito lo reciba.
+  if (f.provider === FREETOUR_PROVIDER) return null;
   const quote = !f.price || (!PRECIO_SIN_COBRO_EN_LINEA && f.price.amount > 0 && plan.chargeCurrency === null); // REQ-11458 (opción 1)
   const c = add(f.lang);
   return { label: c.label, quote, note: quote ? c.quote : null, ref: referenciaFicha(f) };

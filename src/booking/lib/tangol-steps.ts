@@ -20,6 +20,7 @@ import { isDateBookable, rangeRatesFromTangol, summarizeRates, type OptionSummar
 import { availabilityFromRanges, buildCalendar, minAdvanceDays, type ProviderCalendar } from "@/tours/lib/provider-availability";
 import type { CalendarViewModel } from "@/tours/lib/calendar-view";
 import type { FichaLang } from "@/ficha/lib/model";
+import { strictestHours } from "@/ficha/lib/cancellation"; // REQ-11725
 import type { Query } from "@/ficha/lib/prefill";
 import { bookingPagePath } from "./flow-page";
 import type { FlowStep } from "./flow";
@@ -228,6 +229,8 @@ export function tangolSteps(i: {
   prefill?: Partial<TangolPeople>;
   /** REQ-11324: FIX de Banxico para mostrar pesos finales; null = sin tipo de cambio, se queda la moneda del proveedor. */
   fx: FxRates | null;
+  /** REQ-11725: plazo de cancelación de la ficha (horas); la opción nunca promete menos anticipación que ella (REQ-10654). */
+  cancelHours?: number | null;
 }): TangolStepsModel {
   const base = bookingPagePath(i.slug);
   const people = tangolPeopleFromQuery(i.query, i.prefill);
@@ -238,7 +241,7 @@ export function tangolSteps(i: {
   const pedida = uno(i.query, "fecha");
   const fecha = pedida && FECHA.test(pedida) ? pedida : null;
   const options = fecha
-    ? tangolDateOptions(i.rates, fecha, { now: i.now, hrefFor: (code) => `${base}?${tangolQuery({ paso: "people", date: fecha, option: code, people })}` }).map((o) => ({ ...o, priceText: tangolPriceText(o.adult, o.currency, i.fx, i.lang) })) // REQ-11324
+    ? tangolDateOptions(i.rates, fecha, { now: i.now, hrefFor: (code) => `${base}?${tangolQuery({ paso: "people", date: fecha, option: code, people })}` }).map((o) => ({ ...o, priceText: tangolPriceText(o.adult, o.currency, i.fx, i.lang), hoursCancelation: strictestHours(o.hoursCancelation, i.cancelHours) })) // REQ-11324, REQ-11725
     : [];
   const date = options.length ? fecha : null;
   const codigo = uno(i.query, "opcion");
