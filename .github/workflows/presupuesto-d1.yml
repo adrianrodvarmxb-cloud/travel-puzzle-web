@@ -54,3 +54,16 @@ jobs:
           jq -n --arg acc "$CLOUDFLARE_ACCOUNT_ID" --arg db "31470fbd-6df6-4f4d-9f45-0f696395d27b" --arg ini "$(date -u -d '40 hours ago' +%FT%H:00:00Z)" \
             '{query: "query($acc: string!, $db: string, $ini: Time) { viewer { accounts(filter: {accountTag: $acc}) { d1QueriesAdaptiveGroups(limit: 5000, filter: {databaseId: $db, datetimeHour_geq: $ini}, orderBy: [sum_rowsRead_DESC]) { sum { rowsRead rowsWritten } count dimensions { datetimeHour query } } } } }", variables: {acc: $acc, db: $db, ini: $ini}}' | Q > hq.json
           jq -c '.errors // "ok"' hq.json; jq -r '.data.viewer.accounts[0].d1QueriesAdaptiveGroups[]? | "\(.dimensions.datetimeHour) \(.sum.rowsRead) \(.sum.rowsWritten) \(.count) \(.dimensions.query | gsub("\\s+"; " ") | .[0:110])"' hq.json
+      # REQ-11454: diagnóstico por minuto del pico del 22-12-2026.
+      - name: Diagnóstico por minuto
+        if: always()
+        continue-on-error: true
+        run: |
+          Q() { curl -sS -X POST https://api.cloudflare.com/client/v4/graphql -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data @-; }
+          for t in AccountD1AnalyticsAdaptiveGroups AccountD1QueriesAdaptiveGroups AccountD1AnalyticsAdaptiveGroupsDimensions AccountD1QueriesAdaptiveGroupsDimensions; do
+            jq -n --arg t "$t" '{query: "query($t: String!) { __type(name: $t) { name fields { name } } }", variables: {t: $t}}' | Q | jq -c '[.data.__type.name, [.data.__type.fields[]?.name]]'; done
+          V=$(jq -n --arg acc "$CLOUDFLARE_ACCOUNT_ID" '{acc: $acc, db: "31470fbd-6df6-4f4d-9f45-0f696395d27b", ini: "2026-12-22T09:00:00Z", fin: "2026-12-22T11:00:00Z"}')
+          jq -n --argjson v "$V" '{query: "query($acc: string!, $db: string, $ini: Time, $fin: Time) { viewer { accounts(filter: {accountTag: $acc}) { d1AnalyticsAdaptiveGroups(limit: 500, filter: {databaseId: $db, datetimeMinute_geq: $ini, datetimeMinute_lt: $fin}, orderBy: [datetimeMinute_ASC]) { count sum { rowsRead rowsWritten readQueries writeQueries } dimensions { datetimeMinute } } } } }", variables: $v}' | Q > m.json
+          jq -c '.errors // "ok"' m.json; jq -r '.data.viewer.accounts[0].d1AnalyticsAdaptiveGroups[]? | "MIN \(.dimensions.datetimeMinute) \(.sum.rowsRead) \(.sum.rowsWritten) \(.sum.readQueries) \(.sum.writeQueries) \(.count)"' m.json
+          jq -n --argjson v "$V" '{query: "query($acc: string!, $db: string, $ini: Time, $fin: Time) { viewer { accounts(filter: {accountTag: $acc}) { d1QueriesAdaptiveGroups(limit: 300, filter: {databaseId: $db, datetimeMinute_geq: $ini, datetimeMinute_lt: $fin}, orderBy: [sum_rowsRead_DESC]) { sum { rowsRead rowsWritten } count dimensions { datetimeMinute query } } } } }", variables: $v}' | Q > mq.json
+          jq -c '.errors // "ok"' mq.json; jq -r '.data.viewer.accounts[0].d1QueriesAdaptiveGroups[]? | "MQ \(.dimensions.datetimeMinute) \(.sum.rowsRead) \(.sum.rowsWritten) \(.count) \(.dimensions.query | gsub("\\s+"; " ") | .[0:600])"' mq.json
