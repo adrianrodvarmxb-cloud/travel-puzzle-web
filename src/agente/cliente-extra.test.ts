@@ -26,13 +26,14 @@ describe("enriquecerCliente (frente #1206)", () => {
     const out = await enriquecerCliente({ ok: true, reservas: [{ folio: "SOL-1" }] }, {}, deps({ tours: async () => new Map([["trip-1", { availabilityRules: { options: [{ hoursCancelation: 48 }] }, cancellationPolicy: null }]]) }));
     expect(out.reservas![0].cancelacionYCambios).toMatchObject({ fuente: "tour", cancelar: { procede: true, reembolsoPct: 100 } });
   });
-  it("REQ-11351: con tramos del convenio se decide con ellos; sin tramos, el texto del convenio reemplaza al de la ficha", async () => {
+  it("REQ-11861: si la reserva trae la política publicada, Mila no recibe otra ni el texto del operador; sin ella, el convenio", async () => {
     const conv = { cancelacion: "Sin cargo hasta 15 días antes.", cambios: "Sin gastos.", politica: { type: "custom" as const, tiers: [{ daysBefore: 15, refundPct: 100 }] } };
-    const a = await enriquecerCliente({ ok: true, reservas: [{ folio: "SOL-1", cancelacionYCambios: { politica: "ficha", cancelar: { procede: true, reembolsoPct: 100 } } }] }, {}, deps({ terminos: async () => new Map([["trip-1", conv]]) }));
-    expect(a.reservas![0].cancelacionYCambios).toMatchObject({ fuente: "convenio", cancelar: { procede: false }, politica: "Sin cargo hasta 15 días antes. Cambios: Sin gastos." });
-    const { politica: _p, ...soloTexto } = conv;
-    const b = await enriquecerCliente({ ok: true, reservas: [{ folio: "SOL-1", cancelacionYCambios: { politica: "ficha" } }] }, {}, deps({ terminos: async () => new Map([["trip-1", soloTexto]]) }));
-    expect(b.reservas![0]).toMatchObject({ terminosDelOperador: { cancelacion: "Sin cargo hasta 15 días antes." }, cancelacionYCambios: { fuente: "ficha", politica: "Sin cargo hasta 15 días antes. Cambios: Sin gastos." } });
+    const publicada = { politica: "ficha", cancelar: { procede: true, reembolsoPct: 100 } };
+    const a = await enriquecerCliente({ ok: true, reservas: [{ folio: "SOL-1", cancelacionYCambios: publicada }] }, {}, deps({ terminos: async () => new Map([["trip-1", conv]]) }));
+    expect(a.reservas![0].cancelacionYCambios).toEqual(publicada);
+    expect(a.reservas![0]).not.toHaveProperty("terminosDelOperador");
+    const b = await enriquecerCliente({ ok: true, reservas: [{ folio: "SOL-1" }] }, {}, deps({ terminos: async () => new Map([["trip-1", conv]]) }));
+    expect(b.reservas![0]).toMatchObject({ terminosDelOperador: { cancelacion: "Sin cargo hasta 15 días antes." }, cancelacionYCambios: { fuente: "convenio", cancelar: { procede: false } } });
   });
   it("REQ-11354: FREETOUR del titular con su liga; también si solo tiene FREETOUR; apagada la bandera, nada", async () => {
     const fila = { refNumber: "FT-1", email: "ana@example.com", phone: "+52 555 000 0000", eventDate: "2026-12-20", adults: 1, children: 0, status: "active", manageToken: "tk", paymentStatus: null, title: "Free tour", puntoDeEncuentro: null };

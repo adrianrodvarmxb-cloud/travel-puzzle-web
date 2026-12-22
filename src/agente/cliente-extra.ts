@@ -6,7 +6,7 @@
  *   del operador, fecha límite de respuesta y punto de encuentro, dentro del bloque `servicio` (el mismo de #1202).
  * - REQ-11355: los boletos de OctoBooking.delivery (Big Bus/OCTO) en `boletos`.
  * - REQ-11350: política de los tours de catálogo (Tangol) cuando la reserva no viene de un Trip.
- * - REQ-11351: términos del convenio del proveedor; si traen tramos, mandan sobre la ficha.
+ * - REQ-11861 (antes REQ-11351): términos del convenio del proveedor, solo cuando la reserva no trae política publicada.
  * - REQ-11354: reservas de FREETOUR del titular con su liga de autogestión (detrás de FREETOUR_CHATBOT_ENABLED).
  */
 import { evaluarPolitica } from "./lib/politica";
@@ -62,16 +62,12 @@ export async function enriquecerCliente(body: Cuerpo, q: { telefono?: string; fo
     if (est) extra.servicio = { ...(r.servicio ?? {}), solicitudConOperador: est };
     // REQ-11355
     if (!extra.boletos) { const p = pasesDeReservaApi(api.get(v.id), v.tripTitle); if (p) extra.boletos = textoPases(p); }
-    // REQ-11351: convenio (con tramos) > ficha; sin tramos, Mila repite el texto del convenio.
     const conv = v.tripId ? terminos.get(v.tripId) : undefined;
     const abierta = v.status !== "closed";
-    if (conv) {
+    // REQ-11861: con política publicada (la de la ficha, ya en la respuesta base) Mila no recibe el texto del operador.
+    if (conv && !extra.cancelacionYCambios) {
       extra.terminosDelOperador = { cancelacion: conv.cancelacion, cambios: conv.cambios };
       if (conv.politica && abierta) extra.cancelacionYCambios = { ...evaluarPolitica(conv.politica, { date: v.date, time: v.time }, d.ahora), politica: `${conv.cancelacion} Cambios: ${conv.cambios}`, fuente: "convenio" };
-      else if (extra.cancelacionYCambios && typeof extra.cancelacionYCambios === "object") {
-        extra.cancelacionYCambios = { ...(extra.cancelacionYCambios as object), politica: `${conv.cancelacion} Cambios: ${conv.cambios}`, fuente: "ficha",
-          nota: "Los porcentajes salen de la ficha; ante una diferencia, manda lo que dicen los términos del operador. El reembolso sale solo por lo que el operador devuelva." };
-      }
     }
     // REQ-11350: Tangol y demás tours de catálogo: la política del Tour.
     const t = v.tripId ? tours.get(v.tripId) : undefined;

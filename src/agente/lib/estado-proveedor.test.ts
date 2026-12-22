@@ -14,12 +14,12 @@ describe("REQ-11350: política de los tours de catálogo (Tangol vive en Tour)",
   });
 });
 
-describe("REQ-11351: la política del convenio manda sobre la ficha", () => {
+describe("REQ-11861: Mila dice la política publicada (antes REQ-11351: convenio sobre ficha)", () => {
   const ficha = { type: "standard" as const, tiers: [] };
-  it("REQ-11351: convenio con tramos > ficha > tour; los términos en texto viajan siempre", () => {
-    const conv = { cancelacion: "Sin cargo hasta 15 días", cambios: "Sin gastos", politica: { type: "custom" as const, tiers: [{ daysBefore: 15, refundPct: 100 }] } };
-    expect(politicaVigente({ convenio: conv, ficha })).toMatchObject({ fuente: "convenio", politica: conv.politica, terminosConvenio: { cancelacion: "Sin cargo hasta 15 días" } });
-    expect(politicaVigente({ convenio: { cancelacion: "x x x", cambios: "y y y" }, ficha })).toMatchObject({ fuente: "ficha", politica: ficha, terminosConvenio: { cancelacion: "x x x" } });
+  it("REQ-11861: con política publicada manda la ficha y no viaja el texto del operador; sin ficha, convenio y luego tour", () => {
+    const conv = { cancelacion: "Sin cargo hasta 48 h", cambios: "Sin gastos", politica: { type: "custom" as const, tiers: [{ daysBefore: 2, refundPct: 100 }] } };
+    expect(politicaVigente({ convenio: conv, ficha })).toEqual({ fuente: "ficha", politica: ficha, terminosConvenio: null });
+    expect(politicaVigente({ convenio: conv })).toMatchObject({ fuente: "convenio", politica: conv.politica, terminosConvenio: { cancelacion: "Sin cargo hasta 48 h" } });
     expect(politicaVigente({ tour: ficha })).toMatchObject({ fuente: "tour", terminosConvenio: null });
     expect(politicaVigente({})).toMatchObject({ politica: null, fuente: null });
   });
