@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { octoApiFromEnv, planStoreFromEnv } from '@/octo/deps';
+import { BIGBUS_CITY_KEYWORDS, BIGBUS_CITY_REFS, octoApiFromEnv, planStoreFromEnv } from '@/octo/deps';
+import { buildCatalogPlan } from '@/octo/lib/catalog';
 import { cached, cacheKey, POLICY } from '@/cache/edge';
 import { publicCalendar, publicCity } from '@/octo/lib/public-view';
 
@@ -15,7 +16,12 @@ export async function GET(request: Request) {
     const api = octoApiFromEnv(request.headers.get('host'));
     if (!api) return NextResponse.json({ error: 'not_found' }, { status: 404 });
     const q = new URL(request.url).searchParams;
-    const city = publicCity(await planStoreFromEnv().load().catch(() => null), q.get('ref') ?? '');
+    let plan = await planStoreFromEnv().load().catch(() => null);
+    // REQ-3329: en «preview» el cron no corre y no hay plan guardado; se arma al vuelo con la API de prueba, sin escribir.
+    if (!plan && process.env.BIGBUS_OCTO_ENABLED === 'preview') {
+        plan = await api.getProducts().then((r) => buildCatalogPlan(r.items, BIGBUS_CITY_REFS, BIGBUS_CITY_KEYWORDS, new Date())).catch(() => null);
+    }
+    const city = publicCity(plan, q.get('ref') ?? '');
     if (!city) return NextResponse.json({ city: null }, { status: 404 });
     const productId = q.get('productId');
     const optionId = q.get('optionId');
