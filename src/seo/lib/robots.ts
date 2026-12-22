@@ -45,13 +45,13 @@ export function robotsTxt({ sitemapUrl }: { sitemapUrl?: string }): string {
 // REQ-973: «## Blog» con las entradas publicadas más recientes (solo si hay).
 // REQ-11282: «## English» con las páginas en inglés que el sitio ya indexa (solo si hay).
 // REQ-11611: «## Sobre Travel Puzzle» con las preguntas de marca de /nosotros (qué es, que no es un juego, registro, contacto).
-export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english = [], marca = [] }: { siteUrl: string; destinations: { name: string; url: string }[]; pages?: { name: string; url: string }[]; blog?: { name: string; url: string }[]; english?: { name: string; url: string }[]; marca?: { q: string; a: string }[] }): string {
+export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english = [], marca = [], regions = [] }: { siteUrl: string; destinations: { name: string; url: string }[]; pages?: { name: string; url: string }[]; blog?: { name: string; url: string }[]; english?: { name: string; url: string }[]; marca?: { q: string; a: string }[]; regions?: { name: string; url: string }[] }): string {
   const site = siteUrl.replace(/\/+$/, "");
   return [
     "# Travel Puzzle",
     "",
     // REQ-11218: con costo primero (hallazgo de la revisión SEO del 17-12-2026, frente #1122).
-    "> Agencia de viajes en línea: tours, traslados y free tours con guías locales, y un asesor en español por WhatsApp.",
+    "> Agencia de viajes mexicana para quien quiere viajar sin armar todo por su cuenta: compara tours, circuitos, traslados y free tours en todo el mundo con el precio en pesos a la vista, y un asesor en español ayuda por WhatsApp a unir las piezas del viaje.",
     "",
     ...(marca.length ? ["## Sobre Travel Puzzle", "", ...marca.map((m) => `- ${m.q} ${m.a}`), ""] : []),
     "## Secciones",
@@ -60,10 +60,12 @@ export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english 
     // REQ-173 + REQ-174: misma etiqueta que el menú; la URL sigue siendo /tours.
     `- [${catalogName("es")}](${site}/tours): buscador de experiencias.`,
     // REQ-11218: los free tours van después de lo con costo; REQ-11250: con la explicación definida.
-    `- [${PRIMERA_PIEZA_LABEL}](${site}${ROUTES.primeraPieza}): colección de free tours; reservar es gratis y al final le das al guía lo que consideres justo.`,
+    `- [${PRIMERA_PIEZA_LABEL}](${site}${ROUTES.primeraPieza}): colección de free tours; reservas sin pagar y al final le das al guía lo que consideres justo.`,
     // REQ-11162: catálogo completo para asistentes de IA.
-    `- [Catálogo completo](${site}/llms-full.txt): todas las experiencias por país y ciudad, con el enlace a su ficha.`,
+    `- [Catálogo completo](${site}/llms-full.txt): todas las experiencias por país y ciudad, con tipo, duración, precio «Desde» y el enlace a su ficha.`,
+    `- [Mapa del sitio](${site}/sitemap.xml): todas las páginas, con su fecha de actualización.`, // REQ-11754
     "",
+    ...(regions.length ? ["## Regiones", "", ...regions.map((r) => `- [${r.name}](${r.url})`), ""] : []), // REQ-11754
     ...(destinations.length ? ["## Destinos", "", ...destinations.map((d) => `- [${d.name}](${d.url})`), ""] : []),
     // REQ-276: páginas institucionales y blog encendidos.
     ...(pages.length ? ["## Páginas", "", ...pages.map((p) => `- [${p.name}](${p.url})`), ""] : []),

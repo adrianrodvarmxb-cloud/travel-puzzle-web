@@ -45,6 +45,10 @@ export function atracciones(tree: CountryNode[], en?: { pais: string; ciudad: st
   return ATRACCIONES.filter((a) => !en || (a.pais === en.pais && (a.ciudad === en.ciudad || a.cerca?.includes(en.ciudad)))).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
 }
 
+// REQ-11731: las que visita un tour o viaje. Un viaje y un tour pueden repetir id: se compara también el tipo.
+export const atraccionesDelTour = (tree: CountryNode[], en: { pais: string; ciudad: string }, tour: { id: TourCardModel["id"]; kind: TourCardModel["kind"] }): AtraccionPagina[] =>
+  atracciones(tree, en).filter((a) => a.tours.some((t) => t.id === tour.id && t.kind === tour.kind));
+
 export const atraccionNombre = (a: Atraccion, lang: string) => (lang === "es" ? a.es : a.en);
 
 // REQ-11579: español siempre; inglés solo si la ciudad se indexa en inglés y 3 o más tours tienen título en inglés.

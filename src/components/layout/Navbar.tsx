@@ -3,7 +3,7 @@ import { useFeatureFlags } from '@/components/providers/FeatureFlags';
 import { headerLinks, mobileSectionLinks, sessionNavLinks, adminPanelLinks, ACCOUNT_PAGES_READY, LEGACY_DASHBOARD_LINKS, ACCOUNT_ROUTES } from '@/layout/lib/nav-model';
 import { PASSWORD_SIGNUP_ENABLED } from '@/accounts/lib/password';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from '@/components/i18n/LocalizedLink';
 import { usePathname, useRouter } from 'next/navigation';
 import { splitLocale } from '@/i18n/lib/path';
@@ -24,7 +24,8 @@ import {
   CloseIcon,
 } from '@/assets/svg';
 
-export const Navbar = () => {
+// REQ-11772: `overHero` = transparente sobre la portada (inicio) hasta que se baja.
+export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
   const { data: session } = useSession();
   const user = session?.user;
   const { t, language } = useLanguage();
@@ -32,6 +33,15 @@ export const Navbar = () => {
   const router = useRouter();
   const localize = useLocalizedHref();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!overHero) return;
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [overHero]);
+  const clear = overHero && !scrolled && !mobileMenuOpen;
 
   // REQ-068; REQ-655: se compara sin el prefijo de idioma.
   // REQ-11609: en una región se marca la región, no también «Destinos».
@@ -75,7 +85,7 @@ export const Navbar = () => {
   const navLinks = sessionNavLinks(publicLinks, { loggedIn: !!user, accountPagesReady: ACCOUNT_PAGES_READY, myBookingsLabel: t('nav.myBookings') });
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#070D24]/95 backdrop-blur-xl supports-[backdrop-filter]:bg-[#070D24]/95">{/* REQ-11603: menú de cristal */}
+    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#070D24]/95 backdrop-blur-xl transition-colors data-[clear=true]:border-white/30 data-[clear=true]:bg-[#070D24]/50 data-[clear=true]:backdrop-blur-none" data-clear={clear}>{/* REQ-11603: menú de cristal */}
       {/* REQ-11142: 64 px en celular (sin el py-2); escritorio igual. */}
       <div className="container mx-auto px-4 md:py-2">
         <div className="flex items-center justify-between h-16">
@@ -84,7 +94,7 @@ export const Navbar = () => {
           <div className="flex items-center gap-2">
             <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
               <Logo size="lg" shape="circle" />
-              <PlatformTextLogo size="md" color="text-white" layout="brand" className="hidden sm:block" />
+              <PlatformTextLogo size="md" color="text-white" layout="brand" onPhoto={clear} className="hidden sm:block" />
             </Link>
           </div>
 
@@ -189,7 +199,7 @@ export const Navbar = () => {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-white hover:bg-white/10 rounded-md transition-colors"
+              className="md:hidden -m-0.5 p-2.5 text-white hover:bg-white/10 rounded-md transition-colors" // REQ-10933: 44 px
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <CloseIcon /> : <MenuIcon />}

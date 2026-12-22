@@ -24,6 +24,15 @@ describe("REQ-10870: JSON-LD del viaje igual con cualquiera de las dos plantilla
     expect(ld.agencyId).toBe(fixture.agencyId);
     expect(JSON.stringify(n)).not.toMatch(/neto|margen/i);
   });
+  it("REQ-11755: el Offer dice InStock solo si el calendario del viaje tiene salidas en los próximos 6 meses", () => {
+    const con = (availability: unknown) => {
+      const d = data();
+      return fichaJsonLd(tripFichaLd({ data: { ...d, trip: { ...d.trip, availability } } as unknown as TripLdData, path, lang: "es", env: {}, today: "2027-01-10" }).ficha).offers as Record<string, unknown>;
+    };
+    const base = { validFrom: "2027-01-01", validTo: "2027-12-31", weekdays: [0, 1, 2, 3, 4, 5, 6], closedDates: [], seasons: [] };
+    expect(con(base).availability).toBe("https://schema.org/InStock");
+    expect(con({ ...base, validFrom: "2025-01-01", validTo: "2025-12-31" })).not.toHaveProperty("availability");
+  });
   it("REQ-10870: en inglés usa los nombres de idioma y el título de audioguía en inglés; un viaje propio sin agencia dice Travel Puzzle", () => {
     const en = tripFichaLd({ data: data(), path, lang: "en", env: {} });
     expect(en.languageNames).toEqual(["Spanish"]);

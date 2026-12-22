@@ -41,7 +41,7 @@ async function comprar(): Promise<{ compra: CompraTangol; muestras: Muestra[] }>
   const i = ++k, email = `carga-${CORRIDA}-${i}@example.com`, abandono = i % 7 === 0, repetido = !abandono && i % 4 === 0;
   const muestras: Muestra[] = [];
   const form = new URLSearchParams({ slug: "cementerio-de-la-recoleta-walking-tour", fecha: FECHA, opcion: "59269", adultos: "2", ninos: "0", bebes: "0", total: "30", nombre: "Carga", apellido: `Prueba ${i}`, correo: email, telefono: "5512345678", idioma: "es" });
-  for (const n of [0, 1]) { form.set(`viajero_${n}_tipo`, "adult"); form.set(`viajero_${n}_nombre`, "Carga"); form.set(`viajero_${n}_apellido`, `Prueba ${i}-${n}`); }
+  for (const n of [0, 1]) { form.set(`viajero_${n}_tipo`, "adult"); form.set(`viajero_${n}_nombre`, "Carga"); form.set(`viajero_${n}_apellido`, `Prueba ${i}-${n}`); form.set(`viajero_${n}_nacimiento`, "1990-01-01"); }
   let t0 = Date.now();
   try {
     const res = await fetch(`${sitio}/api/tangol/compra`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", cookie: await cookie(email) }, body: form, redirect: "manual", signal: AbortSignal.timeout(60000) });

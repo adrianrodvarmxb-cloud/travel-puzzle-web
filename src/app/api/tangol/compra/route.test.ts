@@ -37,7 +37,7 @@ const forma = (over: Record<string, string> = {}) => {
   const f = new URLSearchParams({
     slug: "tour-ejemplo", fecha: "2026-12-02", opcion: "A", adultos: "1", ninos: "0", bebes: "0", idioma: "es", total: "100",
     nombre: "Ana", apellido: "Pérez", correo: "ana@example.com", telefono: "+52 55 1234 5678",
-    viajero_0_tipo: "adult", viajero_0_nombre: "Ana", viajero_0_apellido: "Pérez",
+    viajero_0_tipo: "adult", viajero_0_nombre: "Ana", viajero_0_apellido: "Pérez", viajero_0_nacimiento: "1988-03-04",
     ...over,
   });
   return new Request("https://preview.workers.dev/api/tangol/compra", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", host: "preview.workers.dev" }, body: f.toString() });
@@ -118,14 +118,14 @@ describe("REQ-10964: PR 4, re-cotizar y retener en Stripe (G1 = B, G10 = A, G11 
 
   it("REQ-10964: la edad de un niño fuera de la ficha vuelve con `error=child-age` antes de cobrar", async () => {
     const f = fake({ holdFlag: "true" });
-    const r = await compra(forma({ ninos: "1", total: "150", viajero_1_tipo: "child", viajero_1_nombre: "Luis", viajero_1_apellido: "Pérez", viajero_1_edad: "16", tutor: "on" /* REQ-11410 */ }), f.loader);
+    const r = await compra(forma({ ninos: "1", total: "150", viajero_1_tipo: "child", viajero_1_nombre: "Luis", viajero_1_apellido: "Pérez", viajero_1_nacimiento: "1988-03-04", viajero_1_edad: "16", tutor: "on" /* REQ-11410 */ }), f.loader);
     expect(r.headers.get("location")).toContain("error=child-age");
     expect(f.saved).toHaveLength(0);
   });
 
   it("REQ-11410: con un niño y sin la casilla del tutor vuelve con `error=guardian` y no guarda ni retiene", async () => {
     const f = fake({ holdFlag: "true" });
-    const r = await compra(forma({ ninos: "1", total: "150", viajero_1_tipo: "child", viajero_1_nombre: "Luis", viajero_1_apellido: "Pérez", viajero_1_edad: "8" }), f.loader);
+    const r = await compra(forma({ ninos: "1", total: "150", viajero_1_tipo: "child", viajero_1_nombre: "Luis", viajero_1_apellido: "Pérez", viajero_1_nacimiento: "1988-03-04", viajero_1_edad: "8" }), f.loader);
     expect(r.headers.get("location")).toContain("error=guardian");
     expect(f.saved).toHaveLength(0);
     expect(f.d.createHold).not.toHaveBeenCalled();
