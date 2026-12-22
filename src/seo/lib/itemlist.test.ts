@@ -30,3 +30,14 @@ describe("REQ-582: ItemList de los listados", () => {
     expect(itemListJsonLd({ siteUrl: site, name: "X", items: [{ name: " ", href: "/a" }, { name: "B", href: "" }] })).toBeNull();
   });
 });
+
+describe("REQ-11756: país y ciudad por id para enlazar sin 301", () => {
+  it("REQ-11756: canonicalHrefs trae la página de cada país y ciudad, y el inicio la usa", async () => {
+    const { destinationHref } = await import("@/home/lib/destinations");
+    const m = canonicalHrefs([{ id: 7, href: "/destinos/fr", cities: [{ id: 9, href: "/destinos/fr/paris", freeTours: [], paidTours: [], ownTrips: [], transportTrips: [] }] }] as never);
+    expect(m.get("pais:7")).toBe("/destinos/fr");
+    expect(m.get("ciudad:9")).toBe("/destinos/fr/paris");
+    expect(destinationHref({ countryId: 7, cityId: 9, href: m.get("ciudad:9") })).toBe("/destinos/fr/paris");
+    expect(destinationHref({ countryId: 7, cityId: 9 })).toBe("/tours?countryId=7&cityId=9");
+  });
+});

@@ -1,4 +1,4 @@
-// REQ-11162: catálogo completo para asistentes de IA (/llms-full.txt), sin FREETOUR.
+// REQ-11162 REQ-11754: catálogo completo para asistentes de IA (/llms-full.txt), sin FREETOUR.
 import { describe, expect, it } from "vitest";
 import { llmsFullTxt } from "./llms-full";
 import type { CountryNode, TourCardModel } from "@/destinations/lib/catalog";
@@ -9,12 +9,12 @@ const tree = (cities: unknown[], indexable = true) => [{ id: 1, iso2: "AR", slug
 
 describe("REQ-11162: catálogo para asistentes de IA", () => {
   it("REQ-11162: lista por país y ciudad cada ficha indexable con su URL absoluta, duración y formato", () => {
-    const t = tree([city({ paidTours: [card({ title: "Circuito Chico", href: "/destinos/ar/bariloche/circuito-chico", duration: "4 horas", formato: "Tour guiado", providerId: "tangol" })] })]);
+    const t = tree([city({ paidTours: [card({ title: "Circuito Chico", href: "/destinos/ar/bariloche/circuito-chico", duration: "4 horas", formato: "excursion-dia", providerId: "tangol" })] })]);
     const out = llmsFullTxt({ siteUrl: "https://travelpuzzle.com.mx/", tree: t });
     expect(out).toContain("# Travel Puzzle · catálogo completo");
     expect(out).toContain("## Argentina");
     expect(out).toContain("### Bariloche");
-    expect(out).toContain("- [Circuito Chico](https://travelpuzzle.com.mx/destinos/ar/bariloche/circuito-chico): Tour guiado · 4 horas");
+    expect(out).toContain("- [Circuito Chico](https://travelpuzzle.com.mx/destinos/ar/bariloche/circuito-chico): Excursión de un día · 4 horas");
   });
   // REQ-11197 reemplaza la exclusión de FREETOUR (Elías, 7-12-2026: los buscadores de IA pueden consultar sus fichas).
   it("REQ-11197: lista las fichas de FREETOUR como las demás y nunca nombra a FREETOUR; sin fichas, la ciudad no sale", () => {
@@ -24,11 +24,25 @@ describe("REQ-11162: catálogo para asistentes de IA", () => {
     expect(out).not.toMatch(/freetour/i);
     expect(llmsFullTxt({ siteUrl: "https://travelpuzzle.com.mx", tree: tree([city({})]) })).not.toContain("### Bariloche");
   });
-  it("REQ-11162: no lista países ni ciudades no indexables, ni precios (el precio vive en la ficha y su JSON-LD)", () => {
-    const paid = [card({ title: "Kayak", price: 99, priceLabel: "Desde USD 99", providerId: "tangol" })];
-    expect(llmsFullTxt({ siteUrl: "https://a.mx", tree: tree([city({ paidTours: paid })], false) })).not.toContain("Kayak");
-    expect(llmsFullTxt({ siteUrl: "https://a.mx", tree: tree([city({ indexed: false, paidTours: paid })]) })).not.toContain("Kayak");
-    expect(llmsFullTxt({ siteUrl: "https://a.mx", tree: tree([city({ paidTours: paid })]) })).not.toMatch(/99|USD/);
+  // REQ-11754 reemplaza «solo indexables» y «sin precios» de REQ-11162 (PO, 22-12-2026: «todo el catálogo de todos los proveedores»).
+  it("REQ-11754: lista también las fichas de países y ciudades chicos, con el total en el encabezado", () => {
+    const paid = [card({ title: "Kayak", price: 99, providerId: "tangol" })];
+    const out = llmsFullTxt({ siteUrl: "https://a.mx", tree: tree([city({ indexed: false, paidTours: paid })], false) });
+    expect(out).toContain("Kayak");
+    expect(out).toContain("Las 1 experiencias");
+    expect(out).toContain("en 1 ciudades de 1 países");
+  });
+  it("REQ-11754: tipo y duración legibles y el precio «Desde» en pesos; el free tour, sin precio", () => {
+    const rates = { USD: 20, EUR: 22, date: "2026-12-22" };
+    const out = llmsFullTxt({ siteUrl: "https://a.mx", rates, tree: tree([city({
+      paidTours: [card({ title: "Kayak", price: 100, currency: "USD", providerId: "tangol", duration: "10:00", formato: "tour" })],
+      freeTours: [card({ title: "Centro a pie", href: "/destinos/ar/bariloche/centro", kind: "free", isFreeTour: true, formato: "pieza-libre", providerId: "freetour" })],
+      ownTrips: [card({ title: "Ruta", href: "/destinos/ar/bariloche/ruta", kind: "own", ownPrice: { amount: 1000, currency: "USD" }, priceLabel: "x", durationDays: 3 })],
+    })]) });
+    expect(out).toMatch(/Kayak\]\([^)]+\): .+ · 10 h · Desde .*2,060/);
+    expect(out).toMatch(/Centro a pie\]\([^)]+\): Free tour\n/);
+    expect(out).toMatch(/Ruta\]\([^)]+\): 3 días · Desde .*20,600/);
+    expect(out).not.toMatch(/pieza-libre|10:00|gratis/i);
   });
   it("REQ-11162: un viaje propio sale una sola vez, en su ciudad canónica", () => {
     const own = card({ title: "Ruta del vino", kind: "own", href: "/destinos/ar/mendoza/ruta-del-vino" });

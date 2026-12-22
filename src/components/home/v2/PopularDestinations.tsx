@@ -3,7 +3,7 @@
 import Link from '@/components/i18n/LocalizedLink';
 import { useLanguage } from '@/lib/language-context';
 import { homeCopy } from '@/home/lib/copy';
-import { nameIn, type DestinationCard } from '@/home/lib/destinations';
+import { destinationHref, nameIn, type DestinationCard } from '@/home/lib/destinations';
 import { formatCount } from '@/home/lib/format';
 import { SectionHeading } from './SectionHeading';
 import { CardImage } from '@/components/ui/CardImage'; // REQ-11013
@@ -29,7 +29,7 @@ export function PopularDestinations({ destinations, totalCities }: { destination
           return (
             <Link
               key={d.cityId}
-              href={`/tours?countryId=${d.countryId}&cityId=${d.cityId}`}
+              href={destinationHref(d)}
               className={`group relative block overflow-hidden rounded-2xl bg-[#121D45] transition-transform duration-300 hover:-translate-y-1 ${big ? 'col-span-2 aspect-[4/3] md:row-span-2 md:aspect-auto' : 'aspect-square md:aspect-auto'}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}

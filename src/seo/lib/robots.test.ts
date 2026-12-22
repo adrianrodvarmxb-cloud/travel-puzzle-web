@@ -94,3 +94,12 @@ describe("REQ-11467: los lectores de vista previa sí leen enlaces con utm, gcli
     }
   });
 });
+
+describe("REQ-11754: llms.txt completo", () => {
+  it("REQ-11754: enlaza las regiones y el mapa del sitio", () => {
+    const l = llmsTxt({ siteUrl: "https://t.mx", destinations: [], regions: [{ name: "Viajes a Europa", url: "https://t.mx/destinos/europa" }] });
+    expect(l).toContain("## Regiones");
+    expect(l).toContain("(https://t.mx/destinos/europa)");
+    expect(l).toContain("(https://t.mx/sitemap.xml)");
+  });
+});
