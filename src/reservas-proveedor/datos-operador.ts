@@ -2,7 +2,7 @@
 // sesión = correo de la solicitud) ve y manda los datos; se reenvían por el hilo de la reserva y solo se marca la fecha.
 import type { Correo } from "@/proveedores/lib/correo";
 import type { DatoReserva } from "./lib/config";
-import { avisoDatosEnviados, correoDatos, faltantesParaViajero, validarDatos } from "./lib/datos-operador";
+import { avisoDatosEnviados, correoDatos, faltantesParaViajero, validarDatos, viajerosDe } from "./lib/datos-operador";
 import { folioReserva } from "./lib/solicitud";
 import type { ReservasRepo, Solicitud } from "./repo";
 
@@ -19,7 +19,7 @@ export interface DepsDatosOperador {
   log?: (m: string) => void;
 }
 
-export interface Pendiente { solicitud: Solicitud; faltantes: DatoReserva[] }
+export interface Pendiente { solicitud: Solicitud; faltantes: DatoReserva[]; viajeros: number }
 
 async function esTitular(ref: string, quien: Quien, d: Pick<DepsDatosOperador, "repo" | "piezaAbierta">): Promise<boolean> {
   if (typeof quien !== "string") return d.piezaAbierta(ref, quien.t); // REQ-11732
@@ -27,12 +27,12 @@ async function esTitular(ref: string, quien: Quien, d: Pick<DepsDatosOperador, "
   return !!email && (await d.repo.cliente(ref))?.email.trim().toLowerCase() === email;
 }
 
-// REQ-11667 REQ-11732
+// REQ-11667 REQ-11732 REQ-11770
 export async function datosPendientes(ref: string, quien: Quien, d: Pick<DepsDatosOperador, "repo" | "piezaAbierta">): Promise<Pendiente | null> {
   if (!(await esTitular(ref, quien, d))) return null;
   for (const s of await d.repo.todasDe(ref)) {
     const faltantes = faltantesParaViajero(await d.repo.datosObligatorios(s.proveedorId), s);
-    if (faltantes.length) return { solicitud: s, faltantes };
+    if (faltantes.length) return { solicitud: s, faltantes, viajeros: viajerosDe(await d.repo.cliente(ref)) };
   }
   return null;
 }
@@ -43,9 +43,9 @@ export type ResultadoDatos = "ok" | "no_encontrada" | "invalido" | "error";
 export async function enviarDatosOperador(ref: string, quien: Quien, form: Record<string, unknown>, d: DepsDatosOperador): Promise<{ r: ResultadoDatos; campo?: DatoReserva | "consentimiento" }> {
   const p = await datosPendientes(ref, quien, d);
   if (!p) return { r: "no_encontrada" };
-  const v = validarDatos(p.faltantes, form);
-  if (!v.ok) return { r: "invalido", campo: v.campo };
   const s = p.solicitud;
+  const v = validarDatos(p.faltantes, form, { viajeros: p.viajeros, idioma: s.detalle.idioma === "en" ? "en" : "es" });
+  if (!v.ok) return { r: "invalido", campo: v.campo };
   const folio = folioReserva(s.ref);
   const c = correoDatos({ proveedorId: s.proveedorId, saludo: s.detalle.saludo ?? null, trato: s.detalle.trato === "tu" ? "tu" : "usted", para: s.detalle.para ?? [], cc: s.detalle.cc ?? [],
     folio, viaje: s.detalle.viaje ?? "", idioma: s.detalle.idioma === "en" ? "en" : "es", messageId: s.messageId, datos: v.datos });

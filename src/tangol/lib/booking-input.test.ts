@@ -110,3 +110,14 @@ describe("REQ-11320: viajero como el ejemplo de Hernán, lo único que Tangol ac
     expect(con.travellers[0]).toMatchObject({ birthDate: "1980-02-02T00:00:00", email: "a@b.mx" });
   });
 });
+
+describe("REQ-11769: la fecha de nacimiento real llega a MakeBooking", () => {
+  it("REQ-11769: con fecha en la solicitud va esa, no la de referencia", () => {
+    const notes = `Reserva de Tangol por API (tour 1234, opción 68). Viajeros: …\n${travellersMachineLine([{ ...travellers[0], birthDate: "1988-03-04" }, travellers[1], travellers[2]])}`;
+    const i = tangolBookingInput(row({ notes }))!;
+    expect(i.travellers[0].birthDate).toBe("1988-03-04T00:00:00");
+    const real = conFormatoTangol(i, { serviceId: 9, startTime: null, now: new Date("2026-12-22T12:00:00Z") });
+    expect(real.travellers[0].birthDate).toBe("1988-03-04T00:00:00");
+    expect(real.travellers[1].birthDate).toBe("2018-01-01T00:00:00");
+  });
+});
