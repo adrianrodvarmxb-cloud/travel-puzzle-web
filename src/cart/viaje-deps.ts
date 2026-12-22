@@ -12,6 +12,7 @@ import type { CartLang } from "./lib/copy";
 import { firmaViaje, urlViaje } from "./lib/enlace-viaje";
 import { pagoVisible } from "./lib/flags";
 import { parseCartCookie } from "./lib/priced-piece";
+import { refDePieza } from "./lib/ref-pieza";
 
 type Env = Record<string, string | undefined>;
 
@@ -43,8 +44,20 @@ export async function pagoDelViaje(env: Env, i: { host: string | null; cookie: s
   if (!secreto || (!enabled && typeof i.folio !== "string")) return NADA;
   const repo = createCargoRepo(await base());
   const viajes: PagoDelViaje["viajes"] = [];
+  // REQ-11732: en cada pieza cuyo prestador espera datos de los viajeros, el enlace a su formulario. Si falla, solo no sale el enlace.
+  const conDatos = async (v: ViajeVista, t: string) => {
+    if (v.estado !== "autorizado" && v.estado !== "cerrado") return { ...v, t };
+    const [{ datosPendientes }, { datosOperadorDeps }] = await Promise.all([import("@/reservas-proveedor/datos-operador"), import("@/reservas-proveedor/deps")]);
+    const d = datosOperadorDeps(env);
+    const piezas = await Promise.all(v.piezas.map(async (p, n) => {
+      const ref = refDePieza(v.folio, n + 1);
+      const falta = await datosPendientes(ref, { t }, d).catch((e) => { console.error("[carrito] datos del viajero:", (e as Error).message); return null; });
+      return falta ? { ...p, datosHref: `/mi-cuenta/reservas/${ref}/datos?${new URLSearchParams({ t, idioma: i.idioma })}` } : p;
+    }));
+    return { ...v, piezas, t };
+  };
   const delEnlace = await verViaje(i.folio, i.t, { repo, secreto });
-  if (delEnlace) viajes.push({ ...delEnlace, t: i.t as string });
+  if (delEnlace) viajes.push(await conDatos(delEnlace, i.t as string));
   if (!enabled) return { ...NADA, viajes };
 
   const { autorizarDeps } = await import("./autorizar-deps");
@@ -56,7 +69,7 @@ export async function pagoDelViaje(env: Env, i: { host: string | null; cookie: s
     if (viajes.some((v) => v.folio === folio)) continue;
     const t = await firmaViaje(secreto, folio);
     const v = await verViaje(folio, t, { repo, secreto });
-    if (v) viajes.push({ ...v, t });
+    if (v) viajes.push(await conDatos(v, t));
   }
   return { resumen: await resumenAutorizacion(deps, i.cookie, i.idioma), viajes, autorizadas: await repo.vivasDelCarrito(cart.id) };
 }

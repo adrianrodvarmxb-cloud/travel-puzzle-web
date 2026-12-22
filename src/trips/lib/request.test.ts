@@ -62,3 +62,21 @@ describe("requestRef y estados", () => {
     expect(REQUEST_STATUSES).toEqual(["new", "contacted", "quoted", "held", "paid", "closed"]); // REQ-117: "paid" del webhook; REQ-3482: "held" = tarjeta retenida
   });
 });
+
+describe("folio único al guardar (REQ-11654)", () => {
+  it("REQ-11654: si el folio ya existe se guarda con uno nuevo; otro error o el último intento suben", async () => {
+    const { guardarConFolioUnico } = await import("./request");
+    const folios = ["SOL-20261218-AAAA", "SOL-20261218-BBBB"];
+    const vistos: string[] = [];
+    const r = await guardarConFolioUnico(() => folios.shift()!, async (ref) => {
+      vistos.push(ref);
+      if (ref.endsWith("AAAA")) throw new Error("Invalid `prisma.tripRequest.create()` invocation: Unique constraint failed on the fields: (`ref`)");
+    });
+    expect(r).toBe("SOL-20261218-BBBB");
+    expect(vistos).toEqual(["SOL-20261218-AAAA", "SOL-20261218-BBBB"]);
+    await expect(guardarConFolioUnico(() => "SOL-1", async () => { throw new Error("D1 caída"); })).rejects.toThrow("D1 caída");
+    let n = 0;
+    await expect(guardarConFolioUnico(() => `SOL-${++n}`, async () => { throw new Error("D1_ERROR: UNIQUE constraint failed: TripRequest.ref"); })).rejects.toThrow(/UNIQUE/);
+    expect(n).toBe(4);
+  });
+});

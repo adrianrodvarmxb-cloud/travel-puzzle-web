@@ -9,7 +9,7 @@
  */
 import { chunk, parseModelOutput, protectTerms, restoreTerms, type TargetLang } from "@/trips/lib/translation";
 import { translateTripLang } from "@/trips/translate";
-import { corridaN, elegirViajes, LOTE_SIN_INGLES, MAX_LLAMADAS_IA, offsetPorReloj, ordenDeLados, PAGINA_TOURS, PAGINA_VIAJES, PLAZO_MS, VENTANA_SIN_INGLES, ventanaPorReloj, type ViajeFuente } from "./lib/plan";
+import { corridaN, elegirViajes, LOTE_SIN_INGLES, MAX_LLAMADAS_IA, offsetPorReloj, ordenDeLados, PAGINA_TOURS, PAGINA_VIAJES, PAGINAS_VIAJES_POR_CORRIDA, PLAZO_MS, turnoN, VENTANA_SIN_INGLES, ventanaPorReloj, type ViajeFuente } from "./lib/plan";
 import { armarPractica, fuentePractica, huellaPractica, type PracticaEs, type PracticaTraducida } from "./lib/practica"; // REQ-11704
 import { armarTraduccion, fuenteTour, huellaTour, idiomasPendientes, MAX_CARACTERES_TOUR, promptTour, type FilaTraducida, type TourEs } from "./lib/tangol";
 
@@ -71,24 +71,28 @@ export async function correrTraducciones(d: CronTraduccionesDeps): Promise<Repor
   if (!d.modo.viajes && !d.modo.tours) return { ...rep, skipped: true };
 
   const n = corridaN(d.now);
+  const turno = turnoN(n); // REQ-11733
   const limite = d.reloj() + PLAZO_MS;
   const quedan = () => MAX_LLAMADAS_IA - rep.llamadas;
   const hayTiempo = () => quedan() > 0 && d.reloj() < limite;
   const ai = async (m: Messages) => { rep.llamadas++; return d.ai(m); };
 
-  // REQ-11427 REQ-11529: viajes publicados de la página que toca.
+  // REQ-11427 REQ-11529 REQ-11733: viajes publicados de la página que toca; si no tiene pendientes, las siguientes.
   async function viajes() {
     const total = await d.viajes.contar();
-    const rows = await d.viajes.pagina(offsetPorReloj(n, total, PAGINA_VIAJES), PAGINA_VIAJES);
-    for (const { id, langs } of elegirViajes(rows)) {
-      for (const lang of langs) {
-        if (!hayTiempo()) return;
-        try {
-          const r = await translateTripLang(id, lang, { load: d.viajes.load, save: d.viajes.save, ai }, { maxLotes: quedan() });
-          rep.viajes.push({ id, lang, translated: r.translated, pending: r.pending });
-        } catch (e) {
-          rep.errores.push(`viaje ${id} ${lang}: ${msg(e)}`);
-          break; // sigue con el siguiente viaje
+    const paginas = Math.min(PAGINAS_VIAJES_POR_CORRIDA, Math.ceil(total / PAGINA_VIAJES));
+    for (let k = 0; k < paginas && hayTiempo(); k++) {
+      const rows = await d.viajes.pagina(offsetPorReloj(turno + k, total, PAGINA_VIAJES), PAGINA_VIAJES);
+      for (const { id, langs } of elegirViajes(rows)) {
+        for (const lang of langs) {
+          if (!hayTiempo()) return;
+          try {
+            const r = await translateTripLang(id, lang, { load: d.viajes.load, save: d.viajes.save, ai }, { maxLotes: quedan() });
+            rep.viajes.push({ id, lang, translated: r.translated, pending: r.pending });
+          } catch (e) {
+            rep.errores.push(`viaje ${id} ${lang}: ${msg(e)}`);
+            break; // sigue con el siguiente viaje
+          }
         }
       }
     }
@@ -153,10 +157,10 @@ export async function correrTraducciones(d: CronTraduccionesDeps): Promise<Repor
     const conPractica = d.tours.practica ? await d.tours.practica.tablaExiste().catch(() => false) : false; // REQ-11704
     // REQ-11694: el inglés primero; mientras haya tours sin inglés, cada tour recibe solo el inglés y se pasa al siguiente.
     // REQ-11694: ventana que avanza con el reloj sobre un lote, para no atorarse en tours que la IA no termina.
-    const sinIngles = d.tours.sinIngles ? ventanaPorReloj(await d.tours.sinIngles(LOTE_SIN_INGLES), n, VENTANA_SIN_INGLES) : [];
+    const sinIngles = d.tours.sinIngles ? ventanaPorReloj(await d.tours.sinIngles(LOTE_SIN_INGLES), turno, VENTANA_SIN_INGLES) : [];
     const soloIngles = sinIngles.length > 0;
-    let lista = soloIngles ? sinIngles : ventanaPorReloj(await d.tours.faltantes(LOTE_SIN_INGLES), n, VENTANA_SIN_INGLES); // REQ-11454: misma ventana
-    if (!lista.length) lista = await d.tours.pagina(offsetPorReloj(n, await d.tours.contar(), PAGINA_TOURS), PAGINA_TOURS);
+    let lista = soloIngles ? sinIngles : ventanaPorReloj(await d.tours.faltantes(LOTE_SIN_INGLES), turno, VENTANA_SIN_INGLES); // REQ-11454: misma ventana
+    if (!lista.length) lista = await d.tours.pagina(offsetPorReloj(turno, await d.tours.contar(), PAGINA_TOURS), PAGINA_TOURS);
     for (const t of lista) {
       const huella = huellaTour(t.es);
       const pendientes = idiomasPendientes(huella, t.otras).filter((l) => !soloIngles || l === "en");

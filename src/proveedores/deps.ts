@@ -21,6 +21,7 @@ import { createExpedientes } from "./expediente"; // REQ-11296
 import { expedientesR2 } from "./expediente-r2"; // REQ-11296
 import { createRecordatoriosRepo } from "./recordatorio-repo"; // REQ-11286
 import type { DepsTarifa } from "./tarifa";
+import type { ViajePrecios } from "./lib/tarifas"; // REQ-11695
 import type { MarkupRates } from "../trips/lib/markup";
 import { priceFrom } from "../trips/lib/pricing";
 
@@ -103,6 +104,18 @@ export function tarifaDeps(env: Record<string, string | undefined>, hoy = new Da
       const t = await prisma.trip.findUnique({ where: { id: tripId }, select: { currency: true, options: true } });
       const o = ((t?.options ?? []) as OpcionGuardada[]).find((x) => x.id === optionId);
       return t && o ? { moneda: t.currency, adult: o.adult } : null;
+    },
+    // REQ-11695: precios públicos del viaje (opciones, extras y temporadas) para el cambio de tarifa por precio nombrado.
+    async viaje(tripId) {
+      const t = await prisma.trip.findUnique({ where: { id: tripId }, select: { titleEs: true, currency: true, options: true, extras: true, availability: true } });
+      if (!t) return null;
+      const disp = (t.availability ?? {}) as { seasons?: ViajePrecios["seasons"] };
+      return { titulo: t.titleEs, moneda: t.currency, options: (t.options ?? []) as unknown as ViajePrecios["options"], extras: (t.extras ?? []) as unknown as ViajePrecios["extras"], seasons: Array.isArray(disp.seasons) ? disp.seasons : [] };
+    },
+    async guardarViaje(tripId, v) {
+      const t = await prisma.trip.findUnique({ where: { id: tripId }, select: { availability: true } });
+      const availability = { ...((t?.availability ?? {}) as Record<string, unknown>), seasons: v.seasons };
+      await prisma.trip.update({ where: { id: tripId }, data: { options: v.options as never, extras: v.extras as never, availability: availability as never, priceFrom: priceFrom(v.options) } });
     },
     async guardarPrecio(tripId, optionId, adult) {
       const t = await prisma.trip.findUnique({ where: { id: tripId }, select: { options: true } });

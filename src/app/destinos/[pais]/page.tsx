@@ -13,6 +13,12 @@ import { toMetadata } from '@/destinations/metadata';
 import { FromBlog } from '@/components/blog/FromBlog';
 import { destinosLanguage, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import { hubCopy } from '@/destinations/lib/hub-copy';
+import { TourGrid } from '@/components/destinations/DestinationTourCard';
+import { ciudadesPais, destacadasPais } from '@/destinations/lib/secciones'; // REQ-11736
+import { seccionesCopy } from '@/destinations/lib/secciones-copy';
+import { experiencesCount } from '@/tours/lib/catalog-name';
+import { formatCount } from '@/home/lib/format';
+import { loadFx } from '@/trips/public-load';
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ pais: string }> };
@@ -36,19 +42,34 @@ export default async function CountryPage({ params }: Props) {
     const country = findCountry(await getDestinationsIn(lang), (await params).pais);
     if (!country) notFound();
     const p = countryPage(country, siteUrl(), lang);
+    const c = seccionesCopy(lang);
+    const { principales, resto } = ciudadesPais(country, lang);
+    const destacadas = destacadasPais(country);
+    const rates = await loadFx().catch(() => null); // como en la ciudad: sin tipo de cambio, el precio sale en la moneda del proveedor
     const blog = fromBlog({ pais: (await params).pais }, lang); // REQ-11268
     return (
         <DestinationsLayout eyebrow={k.countryEyebrow} h1={p.h1} intro={k.countryIntro(country.name)} crumbs={p.crumbs} featured={p.featured} jsonLd={p.jsonLd}>
-            <ul className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {p.cities.map((c) => (
-                    <li key={c.href}>
-                        <Link href={c.href} className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#121D45] px-5 py-4 text-white hover:border-[#008DFF]/60">
-                            <span className="font-display text-lg font-semibold">{c.name}</span>
-                            <span className="text-right text-xs text-[#A9B6D6]">{k.countryCityTours(c.free, c.tours)}</span>
-                        </Link>
-                    </li>
-                ))}
-            </ul>
+            {/* REQ-11736: ciudades con foto, experiencias y el resto de las ciudades como lista. */}
+            <TopDestinations lang={lang} cities={principales} title={c.ciudades(country.name)} id="ciudades" />
+            {destacadas.length > 0 && (
+                <Section id="experiencias" title={c.destacadas(country.name)}>
+                    <TourGrid tours={destacadas} rates={rates} lang={lang} />
+                </Section>
+            )}
+            {resto.length > 0 && (
+                <Section id="mas-ciudades" title={c.masCiudades(country.name)}>
+                    <ul className="mt-4 grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-4">
+                        {resto.map((x) => (
+                            <li key={x.href} className="border-b border-white/10">
+                                <Link href={x.href} className="flex min-h-14 flex-col justify-center py-2 text-white hover:text-[#7CC4FF]">
+                                    <span className="font-semibold leading-snug">{x.name}</span>
+                                    <span className="text-xs text-[#A9B6D6]">{experiencesCount(formatCount(x.tours, lang), lang)}</span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </Section>
+            )}
             <FromBlog cards={blog.cards} guide={blog.guide} lang={lang} />
             {p.faq.length > 0 && ( // REQ-11577
                 <Section id="preguntas" title={k.faqTitle}>

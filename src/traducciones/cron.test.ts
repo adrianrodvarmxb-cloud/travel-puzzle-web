@@ -99,6 +99,38 @@ describe("REQ-11427: corrida del cron de traducciones", () => {
   });
 });
 
+describe("REQ-11733: ninguna página se queda sin turno", () => {
+  // 14 páginas de viajes y el turno de viajes solo en corridas pares: antes las páginas nones nunca salían primero.
+  const total = 279;
+  const corridas = Array.from({ length: 28 }, (_, i) => new Date(Date.UTC(2026, 11, 22, 0, 1) + i * 180_000));
+
+  it("REQ-11733: los tours ocupan sus corridas y aun así se revisan las 14 páginas de viajes", async () => {
+    const vistas = new Set<number>();
+    for (const now of corridas) {
+      const pagina = vi.fn(async (offset: number) => { vistas.add(offset / 20); return [{ id: `v${offset}`, source, translations: {} }]; });
+      await correrTraducciones(deps({ now, viajes: viajes({}, { contar: async () => total, pagina, load: async () => ({ trip, translations: {} }) }), tours: tours([{ tourId: "t1", otras: [] }], []) }));
+    }
+    expect(vistas.size).toBe(14);
+  });
+
+  it("REQ-11733: si una página ya está traducida pasa a las siguientes, con tope de 4 por corrida", async () => {
+    const pagina = vi.fn(async () => []);
+    await correrTraducciones(deps({ modo: { viajes: true, tours: false }, viajes: viajes({}, { contar: async () => total, pagina }) }));
+    expect(pagina).toHaveBeenCalledTimes(4);
+    expect(new Set((pagina.mock.calls as unknown as number[][]).map((c) => c[0])).size).toBe(4);
+  });
+
+  it("REQ-11733: la ventana de tours sin inglés también recorre toda la lista", async () => {
+    const lista = Array.from({ length: 60 }, (_, i) => ({ tourId: `t${i}`, es: esTour, otras: [] }));
+    const vistos = new Set<string>();
+    for (const now of corridas) {
+      const guardar = vi.fn(async (g: { tourId: string }) => { vistos.add(String(Math.floor(Number(g.tourId.slice(1)) / 5))); });
+      await correrTraducciones(deps({ now, viajes: viajes({ a: {}, b: {} }), tours: tours([], [], { sinIngles: async () => lista, guardar }) }));
+    }
+    expect(vistos.size).toBe(12);
+  });
+});
+
 describe("REQ-11033: tours de Tangol en el mismo cron", () => {
   it("REQ-11529 REQ-11033: crea la fila del idioma con la huella del español y la url de la fila 'es'; nunca escribe 'es'", async () => {
     const guardadas: { tourId: string; language: string; srcHash: string; url: string; fila: unknown }[] = [];

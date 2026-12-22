@@ -3,7 +3,7 @@ import { destinationTree } from "./catalog";
 import type { CountryNode, TourCardModel } from "./catalog";
 import { fx, tour } from "../fixtures/destinos";
 import { countryPage } from "./page-model";
-import { tituloPais } from "./titulo-pais";
+import { descripcionPais, tituloPais } from "./titulo-pais";
 
 const site = "https://travelpuzzle.com.mx";
 const tree = destinationTree({ ...fx, tours: [tour(20, 2, { title: "Cusco colonial", reviews: 700 }), tour(10, 1, { title: "Centro Histórico", reviews: 900 })].map((t) => ({ ...t, providerId: "bemyguest" })), trips: [], now: new Date("2026-11-05T12:00:00Z") });
@@ -29,5 +29,9 @@ describe("REQ-11576: título de país «desde México» (G-MX1, Adri 18-12-2026)
     const d = countryPage(conCircuito, site).meta.description!;
     expect(d).toMatch(/desde México/);
     expect(d.length).toBeLessThanOrEqual(160);
+  });
+  it("REQ-11576: con más ciudades la lista cierra con un solo «y»: «París, Niza, Lyon y más»", () => {
+    expect(descripcionPais(peru, "es", "París, Niza y Lyon", true)).toContain("en París, Niza, Lyon y más desde México");
+    expect(descripcionPais(peru, "es", "París, Niza y Lyon", false)).toContain("en París, Niza y Lyon desde México");
   });
 });

@@ -38,8 +38,9 @@ describe("REQ-10995 (pedido de ficha D1): el título de Tangol se normaliza sin 
     expect(f.price).toEqual({ amount: 98, currency: "USD", per: "person" });
     expect(f.options.map((o) => o.id)).toEqual(["38", "53673"]);
     expect(f.highlights).toEqual([]); expect(f.itinerary).toEqual([]); expect(f.brief).toMatch(/^La excursión al Glaciar/);
-    expect(f.descriptionHtml).toContain("<strong>Parque Nacional Los Glaciares.</strong>");
-    expect(f.descriptionHtml).not.toMatch(/style=/);
+    const delProveedor = tangolToFicha({ ...base(), row: { ...base().row, externalId: 999999 } }).descriptionHtml; // REQ-11744: sin texto propio
+    expect(delProveedor).toContain("<strong>Parque Nacional Los Glaciares.</strong>");
+    expect(delProveedor).not.toMatch(/style=/);
   });
   it("REQ-10777: decisiones firmadas: nota de Tangol oculta (18), operador discreto (38), cancelación única la más estricta (34)", () => {
     const f = tangolToFicha(base());
@@ -101,5 +102,13 @@ describe("REQ-11473: Tangol muestra «Visa y requisitos» por país", () => {
     expect((es.visa ?? []).at(-1)).toMatch(/verifícalos con la embajada/);
     const en = tangolToFicha({ ...base(), country: { code: "AR", name: "Argentina" }, lang: "en" });
     expect((en.visa ?? []).at(-1)).toMatch(/^Source: /);
+  });
+});
+
+describe("descripción propia", () => {
+  it("REQ-11744: un tour con texto propio lo muestra; otro conserva la del proveedor", () => {
+    expect(tangolToFicha(base()).descriptionHtml).toContain("Lo que más destacan los viajeros");
+    const otro = { ...base(), row: { ...base().row, externalId: 999999 }, translation: { ...base().translation, description: "<p>Texto del proveedor</p>" } };
+    expect(tangolToFicha(otro).descriptionHtml).toContain("Texto del proveedor");
   });
 });

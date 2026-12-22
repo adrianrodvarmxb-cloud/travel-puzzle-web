@@ -29,4 +29,13 @@ describe("Banxico FIX", () => {
     expect(await getFxRates({ token: "", fetch: vi.fn(), cache })).toBeNull();
     expect(await getFxRates({ token: "t", fetch: vi.fn(async () => { throw new Error("x"); }), cache })).toBeNull();
   });
+  it("REQ-11652: el staging de carga consulta el simulador local; una base que no es local se ignora y va a Banxico", async () => {
+    const urls: string[] = [];
+    const fetch = vi.fn(async (u: string) => (urls.push(u), new Response(JSON.stringify(body))));
+    const cache = { get: async () => null, put: async () => {} };
+    await getFxRates({ token: "t", fetch, cache, base: "http://127.0.0.1:3900" });
+    await getFxRates({ token: "t", fetch, cache, base: "https://otro.example.com" });
+    expect(urls[0]).toBe("http://127.0.0.1:3900/SieAPIRest/service/v1/series/SF43718,SF46410/datos/oportuno");
+    expect(urls[1]).toMatch(/^https:\/\/www\.banxico\.org\.mx\/SieAPIRest\//);
+  });
 });

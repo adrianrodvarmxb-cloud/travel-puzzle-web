@@ -31,10 +31,11 @@ import type { CarritoResponse } from '@/cart/carrito';
 import { itineraryByDay, totalsByCurrency, type ServerCartLine } from '@/cart/lib/server-store';
 import { TripByDay } from '@/components/cart/TripByDay';
 import { pagoDelViaje } from '@/cart/viaje-deps'; // REQ-11701
-import { idDeLinea } from '@/cart/autorizar';
+import { idDeLinea, type ResumenAutorizacion } from '@/cart/autorizar';
 import { AutorizarViaje } from '@/components/cart/AutorizarViaje';
 import { ViajeAutorizado } from '@/components/cart/ViajeAutorizado';
 import { auth } from '@/lib/auth';
+import { createBookingRepo } from '@/booking/repository';
 import { addonsPickOn } from '@/trips/lib/addon-pick';
 import { isKindVisible } from '@/trips/lib/visibility';
 import { formatMoney } from '@/trips/lib/money';
@@ -61,10 +62,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** REQ-11701: lo ya autorizado sale en su propia sección; aquí no se repite ni se puede «Quitar» sin quitar su cobro. */
-const sinAutorizadas = (r: CarritoResponse, ids: string[]): CarritoResponse => {
+const sinAutorizadas = (r: CarritoResponse, ids: string[], precios: ResumenAutorizacion['precios'] = {}, continuar: Record<string, string> = {}): CarritoResponse => {
     const b = r.body as { lines?: ServerCartLine[] } | null;
-    if (ids.length === 0 || !b?.lines) return r;
-    const lines = b.lines.filter((l) => !ids.includes(idDeLinea(l)));
+    if (!b?.lines) return r;
+    const lines = b.lines.filter((l) => !ids.includes(idDeLinea(l))).map((l) => ({ ...l, ...precios[idDeLinea(l)] /* REQ-11724 */, continuar: continuar[idDeLinea(l)] /* REQ-11738 */ }));
     return { ...r, body: { ok: true, lines, days: itineraryByDay(lines), ...totalsByCurrency(lines) } };
 };
 
@@ -120,9 +121,10 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
         return getCarrito(await carritoDeps(host), cookieCarrito);
     })());
     // REQ-11723: sin reserva ni solicitud, los complementos salen de lo agregado desde las fichas.
-    const lineas = !piece && !viaje && cookieCarrito && cartAddOn(env, host)
+    const enCarrito = cookieCarrito && cartAddOn(env, host)
         ? ((await leerCarrito().catch(() => null))?.body as { lines?: ServerCartLine[] } | null)?.lines ?? []
         : [];
+    const lineas = !piece && !viaje ? enCarrito : [];
     const delCarrito = origenDelCarrito(lineas);
     const pieza = piece ?? viaje?.piece ?? delCarrito;
     const contact = contactFromEnv(env);
@@ -182,16 +184,30 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     // firmado aunque la bandera esté apagada. Si algo falla, no sale y la página sigue (regla 7).
     const pago = await pagoDelViaje(env, { host, cookie: cookieCarrito, idioma: lang, folio: sp.autorizado, t: sp.t })
         .catch((e) => { console.error('[arma-tu-viaje] pago:', (e as Error).message); return { resumen: null, viajes: [], autorizadas: [] }; });
-    const correo = pago.resumen ? (await auth().catch(() => null))?.user?.email ?? null : null;
+    const eventos = enCarrito.some((l) => l.evento);
+    const correo = pago.resumen || eventos ? (await auth().catch(() => null))?.user?.email ?? null : null;
+    // REQ-11738: en qué va el segundo pago de cada tour que cobra su operador; lo ya pagado sale del carrito.
+    const segundos = eventos ? await (async () => {
+        const { segundosPagos } = await import('@/cart/segundo-pago');
+        const repo = createBookingRepo(getPrisma());
+        const s = await segundosPagos(enCarrito, correo, (id, email) => repo.findByEventAndEmail(id, email));
+        if (s.pagadas.length > 0) {
+            const [{ deleteCarritoLine }, { carritoDeps }] = await Promise.all([import('@/cart/carrito'), import('@/cart/carrito-deps')]);
+            const deps = await carritoDeps(host);
+            for (const l of s.pagadas) await deleteCarritoLine(deps, cookieCarrito, { ref: l.ref, date: l.date });
+        }
+        return s;
+    })().catch((e) => { console.error('[arma-tu-viaje] segundo pago:', (e as Error).message); return null; }) : null;
+    const porDia = await loadTripByDay(cartAddOn(env, host), async () => {
+        return sinAutorizadas(await leerCarrito(), [...pago.autorizadas, ...(segundos?.pagadas ?? []).map(idDeLinea)], pago.resumen?.precios, segundos?.continuar);
+    }, (m) => console.error('[arma-tu-viaje] carrito:', m), lang, await loadFx().catch(() => null) /* REQ-11458 */);
+    const siguiente = porDia.days.flatMap((d) => d.items).find((i) => i.segundo)?.segundo?.href ?? null; // REQ-11738
     const seccionPago = (
         <SectionBoundary name="pago-del-viaje">
-            {pago.viajes.map((v) => <ViajeAutorizado key={v.folio} viaje={v} t={v.t} lang={lang} />)}
-            {pago.resumen && <AutorizarViaje resumen={pago.resumen} lang={lang} email={correo} />}
+            {pago.viajes.map((v) => <ViajeAutorizado key={v.folio} viaje={v} t={v.t} lang={lang} siguiente={siguiente} />)}
+            {pago.resumen && <AutorizarViaje resumen={pago.resumen} lang={lang} email={correo} segundoPago={!!siguiente} />}
         </SectionBoundary>
     );
-    const porDia = await loadTripByDay(cartAddOn(env, host), async () => {
-        return sinAutorizadas(await leerCarrito(), pago.autorizadas);
-    }, (m) => console.error('[arma-tu-viaje] carrito:', m), lang, await loadFx().catch(() => null) /* REQ-11458 */);
     // REQ-11431 (decisión 44): botón «Revisar mi viaje con Mila» con el código de lectura oculto. Si algo falla, no sale.
     const milaHref = porDia.empty || !carritoMilaOn(env, isPreviewHost(host)) ? null : await (async () => {
         try {
@@ -201,7 +217,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     })();
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className={`min-h-screen bg-background ${porDia.empty ? '' : 'pb-24 lg:pb-0'}`}>
             <Navbar />
             <main className="tp-dark">
                 <section className="mx-auto max-w-5xl px-4 py-12 md:py-16">
@@ -215,7 +231,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 <p className="text-sm text-slate-300">{model.piece.when} · {model.piece.cost}</p>
                             </div>
                             <SectionBoundary name="viaje-por-dia">{/* REQ-11163 */}
-                                <TripByDay view={porDia} lang={lang} milaHref={milaHref} sinTotal={!!pago.resumen && !pago.resumen.hayAparte} />
+                                <TripByDay view={porDia} lang={lang} milaHref={milaHref} pago={pago.resumen} />
                             </SectionBoundary>
                             {seccionPago}
                             {viaje && viaje.addons.length > 0 && (
@@ -258,8 +274,8 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                             ) : (
                                 // REQ-11163: lo agregado desde las fichas, por día.
                                 <>
-                                    <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{t.tripTitle}</h1>
-                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} sinTotal={!!pago.resumen && !pago.resumen.hayAparte} /></SectionBoundary>
+                                    <h1 className="mt-2 text-4xl font-bold text-white md:text-5xl">{t.tripTitle}</h1>
+                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} pago={pago.resumen} /></SectionBoundary>
                                 </>
                             )}
                             {seccionPago}
@@ -268,9 +284,11 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                     <CompanionCarousel cards={model.cards} cityCode={model.cityCode ?? ''} transferWidgetSrc={transfersWidgetUrl(lang)} lang={lang} />
                                 </SectionBoundary>
                             )}
-                            <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">
-                                {porDia.empty ? t.seeExperiences : t.addMore} {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
-                            </Link>
+                            {porDia.empty && ( // REQ-11737: con piezas, «Agregar más experiencias» va bajo la lista
+                                <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">
+                                    {t.seeExperiences} {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
+                                </Link>
+                            )}
                         </>
                     )}
                     {cartAddOn(env, host) && ( // REQ-11649: solo con «Agregar a mi viaje» encendido
@@ -289,7 +307,8 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                 </section>
             </main>
             <SiteFooter contact={footer} />
-            <WhatsAppBubble whatsapp={contact.whatsapp} />
+            {/* REQ-11737: en celular la burbuja taparía la barra con el total y el botón */}
+            <div className={porDia.empty ? undefined : 'hidden lg:block'}><WhatsAppBubble whatsapp={contact.whatsapp} /></div>
         </div>
     );
 }

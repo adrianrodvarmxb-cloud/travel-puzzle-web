@@ -6,51 +6,15 @@
 import type { SupportedLanguage } from "@/types";
 import { conCostoPrimero } from "@/tours/lib/orden-origen";
 import { indexableProvider } from "@/seo/lib/enrichment";
+import { ATRACCIONES, type Atraccion } from "./atracciones-lista";
 import { allTours, type CityNode, type CountryNode, type TourCardModel } from "./catalog";
 import { cityLangs } from "./locale";
 
 export const ATRACCION_MIN_TOURS = 3;
 
-/** `cerca`: otras ciudades del mismo país cuyos tours también van a la atracción. */
-export interface Atraccion { pais: string; ciudad: string; cerca?: readonly string[]; slug: string; es: string; en: string; titulo: RegExp }
-
-export const ATRACCIONES: readonly Atraccion[] = [
-  { pais: "mx", ciudad: "san-juan-teotihuacan", cerca: ["ciudad-de-mexico"], slug: "piramides-de-teotihuacan", es: "Pirámides de Teotihuacán", en: "Teotihuacan Pyramids", titulo: /teotihuacan/ },
-  { pais: "mx", ciudad: "ciudad-de-mexico", slug: "coyoacan", es: "Coyoacán", en: "Coyoacán", titulo: /coyoacan/ },
-  { pais: "mx", ciudad: "ciudad-de-mexico", slug: "chapultepec", es: "Chapultepec", en: "Chapultepec", titulo: /chapultepec/ },
-  { pais: "pe", ciudad: "cusco", cerca: ["machu-picchu", "aguas-calientes", "lima"], slug: "machu-picchu", es: "Machu Picchu", en: "Machu Picchu", titulo: /machu ?picchu/ },
-  { pais: "co", ciudad: "medellin", slug: "comuna-13", es: "Comuna 13", en: "Comuna 13", titulo: /comuna (13|trece)/ },
-  { pais: "co", ciudad: "bogota", slug: "catedral-de-sal-de-zipaquira", es: "Catedral de Sal de Zipaquirá", en: "Zipaquirá Salt Cathedral", titulo: /zipaquira/ },
-  { pais: "co", ciudad: "bogota", slug: "monserrate", es: "Monserrate", en: "Monserrate", titulo: /monserrate/ },
-  { pais: "ar", ciudad: "iguazu", slug: "cataratas-del-iguazu", es: "Cataratas del Iguazú", en: "Iguazu Falls", titulo: /(cataratas|iguazu falls|iguassu falls)/ },
-  { pais: "ar", ciudad: "el-calafate", slug: "perito-moreno", es: "Glaciar Perito Moreno", en: "Perito Moreno Glacier", titulo: /perito moreno/ },
-  { pais: "ar", ciudad: "ushuaia", slug: "canal-beagle", es: "Canal Beagle", en: "Beagle Channel", titulo: /beagle/ },
-  { pais: "ar", ciudad: "buenos-aires", slug: "la-boca", es: "La Boca", en: "La Boca", titulo: /\bla boca\b/ },
-  { pais: "ar", ciudad: "buenos-aires", slug: "recoleta", es: "Recoleta", en: "Recoleta", titulo: /recoleta/ },
-  { pais: "br", ciudad: "rio-de-janeiro", slug: "cristo-redentor", es: "Cristo Redentor", en: "Christ the Redeemer", titulo: /(cristo redentor|corcovado|christ the redeemer)/ },
-  { pais: "es", ciudad: "granada", slug: "alhambra", es: "Alhambra de Granada", en: "Alhambra", titulo: /alhambra/ },
-  { pais: "es", ciudad: "granada", slug: "albaicin", es: "Albaicín", en: "Albaicín", titulo: /alba(icin|yzin)/ },
-  { pais: "es", ciudad: "barcelona", slug: "sagrada-familia", es: "Sagrada Familia", en: "Sagrada Família", titulo: /sagrada familia/ },
-  { pais: "es", ciudad: "barcelona", slug: "barrio-gotico", es: "Barrio Gótico", en: "Gothic Quarter", titulo: /(barrio gotico|gothic quarter)/ },
-  { pais: "es", ciudad: "cordoba", slug: "mezquita-de-cordoba", es: "Mezquita de Córdoba", en: "Mosque-Cathedral of Córdoba", titulo: /(mezquita|mosque)/ },
-  { pais: "fr", ciudad: "paris", slug: "montmartre", es: "Montmartre", en: "Montmartre", titulo: /montmartre/ },
-  { pais: "fr", ciudad: "paris", slug: "torre-eiffel", es: "Torre Eiffel", en: "Eiffel Tower", titulo: /eiffel/ },
-  { pais: "it", ciudad: "roma", slug: "coliseo", es: "Coliseo de Roma", en: "Colosseum", titulo: /(coliseo|colosseum)/ },
-  { pais: "it", ciudad: "roma", slug: "trastevere", es: "Trastevere", en: "Trastevere", titulo: /trastevere/ },
-  { pais: "it", ciudad: "napoles", cerca: ["pompeya", "sorrento", "roma"], slug: "pompeya", es: "Pompeya", en: "Pompeii", titulo: /(pompeya|pompeii)/ },
-  { pais: "pt", ciudad: "lisboa", slug: "alfama", es: "Alfama", en: "Alfama", titulo: /\balfama\b/ },
-  { pais: "pt", ciudad: "lisboa", slug: "belem", es: "Belém", en: "Belém", titulo: /\bbelem\b/ },
-  { pais: "cz", ciudad: "praga", slug: "castillo-de-praga", es: "Castillo de Praga", en: "Prague Castle", titulo: /(castillo de praga|prague castle)/ },
-  { pais: "gr", ciudad: "atenas", slug: "acropolis", es: "Acrópolis de Atenas", en: "Acropolis of Athens", titulo: /acropolis/ },
-  { pais: "eg", ciudad: "el-cairo", cerca: ["giza"], slug: "piramides-de-giza", es: "Pirámides de Giza", en: "Pyramids of Giza", titulo: /(piramides|pyramids)/ },
-  { pais: "in", ciudad: "agra", cerca: ["nueva-delhi"], slug: "taj-mahal", es: "Taj Mahal", en: "Taj Mahal", titulo: /taj mahal/ },
-  { pais: "cn", ciudad: "pekin", slug: "gran-muralla-china", es: "Gran Muralla China", en: "Great Wall of China", titulo: /(muralla china|gran muralla|great wall)/ },
-  { pais: "cn", ciudad: "pekin", slug: "ciudad-prohibida", es: "Ciudad Prohibida", en: "Forbidden City", titulo: /(ciudad prohibida|forbidden city)/ },
-  { pais: "cn", ciudad: "xian", slug: "guerreros-de-terracota", es: "Guerreros de Terracota", en: "Terracotta Warriors", titulo: /terracot?ta/ },
-];
-
 export interface AtraccionPagina { atraccion: Atraccion; country: CountryNode; city: CityNode; href: string; tours: TourCardModel[]; indexed: boolean }
 
+const TRASLADO = /^(traslado|transfer|transporte)/; // REQ-11730: un traslado no es una visita a la atracción
 const plano = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const costo = (t: TourCardModel) => ({ providerId: t.providerId, kind: t.kind, price: t.price, free: t.isFreeTour });
 
@@ -63,7 +27,7 @@ function armar(tree: CountryNode[], a: Atraccion): AtraccionPagina | null {
   const vistos = new Set<string>();
   const tours = [city, ...country.cities.filter((c) => a.cerca?.includes(c.slug))]
     .flatMap((c) => [...c.freeTours, ...c.paidTours, ...c.ownTrips])
-    .filter((t) => a.titulo.test(plano(`${t.title} · ${t.titleEn ?? ""}`)) && !vistos.has(t.id) && !!vistos.add(t.id));
+    .filter((t) => !TRASLADO.test(plano(t.title)) && a.titulo.test(plano(`${t.title} · ${t.titleEn ?? ""}`)) && !vistos.has(t.id) && !!vistos.add(t.id));
   if (tours.length < ATRACCION_MIN_TOURS) return null;
   // Mismo criterio que la ciudad: se indexa con 3 o más tours de proveedores con permiso (REQ-830) y si su ciudad se indexa.
   const conPermiso = tours.filter((t) => t.kind === "own" || indexableProvider(t.providerId ?? "freetour")).length;
@@ -76,9 +40,9 @@ export function atraccionEn(tree: CountryNode[], pais: string, ciudad: string, s
   return a ? armar(tree, a) : null;
 }
 
-// REQ-11579: las que existen hoy (sitemap); con `ciudad`, las de esa ciudad y las que se visitan desde ella (enlaces).
+// REQ-11579: las que existen hoy, primero la de más tours (sitemap); con `ciudad`, las de esa ciudad y las que se visitan desde ella (enlaces).
 export function atracciones(tree: CountryNode[], en?: { pais: string; ciudad: string }): AtraccionPagina[] {
-  return ATRACCIONES.filter((a) => !en || (a.pais === en.pais && (a.ciudad === en.ciudad || a.cerca?.includes(en.ciudad)))).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null);
+  return ATRACCIONES.filter((a) => !en || (a.pais === en.pais && (a.ciudad === en.ciudad || a.cerca?.includes(en.ciudad)))).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
 }
 
 export const atraccionNombre = (a: Atraccion, lang: string) => (lang === "es" ? a.es : a.en);

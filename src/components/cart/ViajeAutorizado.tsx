@@ -5,13 +5,16 @@ import type { ViajeVista } from '@/cart/gestionar-viaje';
 import { shortDateIn, type CartLang } from '@/cart/lib/copy';
 import { mxnTexto, pagoCopy } from '@/cart/lib/pago-copy';
 
+/** Marca de esta pestaña: folio del viaje que se está autorizando y que tiene un segundo pago. */
+export const SEGUNDO_PAGO = 'tp-segundo-pago';
+
 const btn = 'min-h-11 rounded-full border border-white/25 px-4 text-sm font-semibold text-white hover:bg-white/10 disabled:opacity-60';
 
 /**
  * REQ-11701 (dictamen 21-12-2026, condición 7): «Tu viaje autorizado», con el estado de cada servicio, «Quitar servicio» y
  * «Quitar tarjeta». Se confirma en la página (sin diálogos del navegador). `t` es la firma del enlace: sirve sin cuenta.
  */
-export function ViajeAutorizado({ viaje, t, lang }: { viaje: ViajeVista; t: string; lang: CartLang }) {
+export function ViajeAutorizado({ viaje, t, lang, siguiente = null }: { viaje: ViajeVista; t: string; lang: CartLang; /** REQ-11738: el pago que sigue, con el operador. */ siguiente?: string | null }) {
     const c = pagoCopy(lang);
     const router = useRouter();
     const [porQuitar, setPorQuitar] = useState<string | null>(null); // itemId, o 'tarjeta'
@@ -26,6 +29,13 @@ export function ViajeAutorizado({ viaje, t, lang }: { viaje: ViajeVista; t: stri
         const id = setInterval(() => { if (++n > 5) clearInterval(id); else router.refresh(); }, 3000);
         return () => clearInterval(id);
     }, [verificando, router]);
+
+    // REQ-11738 (PO, 22-12-2026: «Total y pagos seguidos»): solo al volver de autorizar, no al abrir el enlace otro día.
+    useEffect(() => {
+        if (viaje.estado !== 'autorizado' || !siguiente || sessionStorage.getItem(SEGUNDO_PAGO) !== viaje.folio) return;
+        sessionStorage.removeItem(SEGUNDO_PAGO);
+        window.location.assign(siguiente);
+    }, [viaje.estado, viaje.folio, siguiente]);
 
     async function quitar(que: string) {
         setBusy(true);
@@ -60,6 +70,7 @@ export function ViajeAutorizado({ viaje, t, lang }: { viaje: ViajeVista; t: stri
                             <p className="font-semibold text-white">{p.servicio}</p>
                             <p className="text-sm text-slate-200">{c.opera(p.opera)} · {shortDateIn(p.fecha, lang)} · {mxnTexto(p.montoMxn)} · {p.politica}</p>
                             {!verificando && <p className="text-sm font-semibold text-emerald-200">{c.pieza[p.estado]}</p>}
+                            {p.datosHref && <a href={p.datosHref} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-white underline">{c.datos}</a>}
                         </div>
                         {p.quitable && porQuitar !== p.itemId && <button type="button" aria-label={`${c.quitarServicio}: ${p.servicio}`} onClick={() => setPorQuitar(p.itemId)} className={btn}>{c.quitarServicio}</button>}
                         {porQuitar === p.itemId && confirmar(p.itemId, c.seguroServicio)}

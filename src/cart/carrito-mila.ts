@@ -5,7 +5,7 @@
  * Mila ve lo mismo que el viajero en «Tu viaje por día» (título, día, personas, precio del servidor o «por cotizar» y
  * total por moneda); nunca el proveedor (id interno), netos ni márgenes.
  */
-import { itineraryByDay, totalsByCurrency, type ServerCart } from "./lib/server-store";
+import { itineraryByDay, totalsByCurrency, type ServerCart, type ServerCartLine } from "./lib/server-store";
 import { itineraryView } from "./lib/itinerary-view";
 import { codigoLectura, leerCodigoLectura } from "./lib/mila";
 import { parseCartCookie } from "./lib/priced-piece";
@@ -19,14 +19,18 @@ export interface CarritoMilaDeps {
   fx?: () => Promise<FxRates | null>;
 }
 
+/** REQ-11738: Mila no vende los tours que cobra su operador (sin autorización escrita para chatbots): no los ve. */
+const paraMila = (l: ServerCartLine) => !l.evento;
+
 // REQ-11430
 export async function carritoParaMila(deps: CarritoMilaDeps, codigo: string | null): Promise<{ status: number; body: unknown }> {
   if (!deps.enabled) return { status: 404, body: { error: "not_found" } };
   const c = leerCodigoLectura(codigo);
   if (!c) return { status: 200, body: { ok: false, motivo: "sin_codigo" } };
   const cart = await deps.repo.loadForReader(c.id, c.prefijo);
-  if (!cart || cart.lines.length === 0) return { status: 200, body: { ok: false, motivo: "vacio" } };
-  const v = itineraryView({ ok: true, lines: cart.lines, days: itineraryByDay(cart.lines), ...totalsByCurrency(cart.lines) }, "es", deps.fx ? await deps.fx().catch(() => null) : null); // REQ-11458
+  const lines = (cart?.lines ?? []).filter(paraMila);
+  if (lines.length === 0) return { status: 200, body: { ok: false, motivo: "vacio" } };
+  const v = itineraryView({ ok: true, lines, days: itineraryByDay(lines), ...totalsByCurrency(lines) }, "es", deps.fx ? await deps.fx().catch(() => null) : null); // REQ-11458
   return {
     status: 200,
     body: {
@@ -45,5 +49,5 @@ export async function codigoDelDueno(deps: CarritoMilaDeps, cookie: string | nul
   if (!c) return null;
   const hash = await deps.sha256(c.secret);
   const cart = await deps.repo.load(c.id, hash);
-  return cart && cart.lines.length > 0 ? codigoLectura(c.id, hash) : null;
+  return cart?.lines.some(paraMila) ? codigoLectura(c.id, hash) : null;
 }

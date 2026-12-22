@@ -17,7 +17,7 @@ export function RemoveCartLine({ refId, date, label }: { refId: string; date: st
                 await fetch('/api/arma-tu-viaje/carrito', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: refId, date }), credentials: 'same-origin' }).catch(() => null);
                 window.location.reload();
             }}
-            className="min-h-11 rounded-full border border-white/20 px-4 text-sm text-white/80 hover:bg-white/10 disabled:opacity-60"
+            className="min-h-11 text-sm text-sky-300 underline underline-offset-4 hover:text-white disabled:opacity-60"
         >
             {label}
         </button>

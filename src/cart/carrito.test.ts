@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { fichaEjemplo } from "@/ficha/lib/fixtures";
 import type { FichaModel } from "@/ficha/lib/model";
 import type { PanelPlan } from "@/ficha/lib/panel-plan";
-import type { ServerCart } from "./lib/server-store";
-import { deleteCarritoLine, getCarrito, postCarrito, type CarritoDeps } from "./carrito";
+import { parseStoredLines, type ServerCart } from "./lib/server-store";
+import { deleteCarritoLine, getCarrito, piezaVigente, postCarrito, type CarritoDeps } from "./carrito";
 
 const plan = { control: "request-form", chargedBy: "travelpuzzle", chargeCurrency: "USD", paymentNote: "pay-now", fellBackToAdvisor: false, leadHours: null } as PanelPlan;
 const ID = "123e4567-e89b-42d3-a456-426614174000";
@@ -25,6 +25,7 @@ function deps(over: Partial<CarritoDeps> = {}, fichas: Record<string, FichaModel
       },
     },
     ficha: async (_s, slug) => (fichas[slug] ? { ficha: fichas[slug], plan } : null),
+    evento: async () => null,
     proveedorDeAgencia: async (a) => (a === "ag-ext" ? "extime-travel" : null),
     sha256: async (t) => createHash("sha256").update(t).digest("hex"),
     randomId: () => ID,
@@ -132,13 +133,40 @@ describe("REQ-11723: adicionales de un viaje de agencia en el carrito", () => {
     const r = await postCarrito(d, null, { ...add, addonIds: ["acro"] });
     expect(r.status).toBe(200);
     expect(lineas(r.body)).toMatchObject([{ title: `${tour.title} + Acrobacia`, amount: 2 * 1060, quote: false, city: tour.city.name }]);
-    expect(store.get(ID)!.lines[0]).not.toHaveProperty("addonIds");
+    expect(store.get(ID)!.lines[0].addonIds).toEqual(["acro"]); // REQ-11724: para volver a calcularlo al autorizar
   });
   it("REQ-11723: con un adicional «desde» la pieza queda por cotizar", async () => {
     const r = await postCarrito(con().d, null, { ...add, addonIds: ["ind"] });
     expect(lineas(r.body)).toMatchObject([{ title: `${tour.title} + Individual`, amount: null, quote: true }]);
   });
+  it("REQ-11724: al autorizar, la línea guardada se recalcula con el precio de hoy de su opción y adicionales", async () => {
+    const { d, store } = con();
+    await postCarrito(d, null, { ...add, addonIds: ["acro"] });
+    const linea = store.get(ID)!.lines[0];
+    const hoy = { ...viaje, options: [{ ...viaje.options[0], adult: 1100 }] };
+    const p = (v: typeof viaje) => piezaVigente({ ...d, ficha: async () => ({ ficha: tour, plan, viaje: v }) }, { source: "viaje", slug: "x", lang: "es", input: linea }, d.now());
+    expect(await p(hoy)).toMatchObject({ amount: 2 * 1160, quote: false });
+    expect(await p({ ...hoy, extras: [] })).toBe("cambio");
+    expect(await p({ ...hoy, availability: { ...viaje.availability, closedDates: [linea.date] as never[] } })).toBe("fecha");
+  });
   it("REQ-11723: un adicional que ya no existe pide recargar, no se ignora", async () => {
     expect((await postCarrito(con().d, null, { ...add, addonIds: ["zz"] })).status).toBe(409);
+  });
+});
+
+describe("REQ-11737: la pieza guarda la foto, el enlace y el operador de su ficha", () => {
+  it("REQ-11737: tour y viaje, con la ruta de su ficha; un dato raro guardado se descarta y la línea sigue", async () => {
+    const f = { ...tour, gallery: [{ url: "https://images.test/a.jpg", alt: null }], operator: "Tangol" };
+    const { d, store } = deps({}, { "tour-ejemplo": f });
+    expect((await postCarrito(d, null, add)).status).toBe(200);
+    const linea = store.get(ID)!.lines[0];
+    expect(linea.ficha).toEqual({ path: "/tours/tour-ejemplo", image: "https://images.test/a.jpg", operator: "Tangol" });
+    const { d: dv } = deps({}, { versalles: extime });
+    const p = await piezaVigente(dv, { source: "viaje", slug: "versalles", lang: "es", input: { ref: "ext-fr-01", date: "2027-01-15", adults: 1, children: 0 } }, dv.now());
+    expect(typeof p === "object" && p.ficha?.path).toMatch(/^\/viajes\/[a-z]+\/versalles$/);
+    const leida = (ficha: unknown) => parseStoredLines(JSON.stringify([{ ...linea, ficha }])).lines[0];
+    expect(leida({ path: "https://otro.test/x" })).toBeTruthy();
+    expect(leida({ path: "https://otro.test/x" }).ficha).toBeUndefined();
+    expect(leida({ path: "/tours/x", image: "javascript:alert(1)" }).ficha).toEqual({ path: "/tours/x" });
   });
 });
