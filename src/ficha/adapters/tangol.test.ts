@@ -111,4 +111,16 @@ describe("descripción propia", () => {
     const otro = { ...base(), row: { ...base().row, externalId: 999999 }, translation: { ...base().translation, description: "<p>Texto del proveedor</p>" } };
     expect(tangolToFicha(otro).descriptionHtml).toContain("Texto del proveedor");
   });
+
+  it("REQ-11835: la nota del proveedor manda en la ficha, en el idioma del visitante; sin nota, nunca menos de 24 h", () => {
+    const con = (externalId: number, lang: "es" | "it", horas: number) => {
+      const b = base();
+      return tangolToFicha({ ...b, lang, row: { ...b.row, externalId, cancellationPolicy: null, availabilityRules: { options: [{ code: "1", hoursCancelation: horas }] } } }).cancellation;
+    };
+    expect(con(48, "es", 99)!.hours).toBeNull();
+    expect(con(48, "es", 99)!.text).not.toMatch(/gratis|gratuita|sin cargo/i);
+    expect(con(1679, "es", 48)).toMatchObject({ hours: 360, tiers: [{ plazo: "15 días antes o más", reembolso: "100 %" }, { plazo: "De 14 a 7 días antes", reembolso: "50 %" }, { plazo: "Menos de 7 días antes", reembolso: "Sin reembolso" }] });
+    expect(con(1679, "it", 48)!.tiers![0].plazo).toBe("15 giorni prima o più");
+    expect(con(1, "es", 0)).toEqual({ hours: 24, text: null });
+  });
 });

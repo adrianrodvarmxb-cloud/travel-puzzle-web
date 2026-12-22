@@ -86,6 +86,7 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
     );
   }
   const v = m.summary.view; // REQ-11324
+  const politica = cancellationSummary(m.summary.cancelHours, lang) ?? m.summary.cancelText; // REQ-11725, REQ-11835
   return (
     <div data-tangol="details" className="mx-auto max-w-xl space-y-6 text-white">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -104,7 +105,7 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
         <p className="mt-3 flex justify-between text-lg font-bold"><span>{c.total}</span><span>{v?.total ?? `${m.summary.currency ?? ''} ${m.summary.total}`.trim()}</span></p>
         {v?.note && <p className="mt-1 text-xs text-white/70">{v.note}</p>}
         <p className="mt-2 text-xs text-white/70">{c.operator}</p>
-        {cancellationSummary(m.summary.cancelHours, lang) && <p className="text-xs text-white/70">{cancellationSummary(m.summary.cancelHours, lang)}</p>}{/* REQ-11725: la misma frase que la ficha */}
+        {politica && <p data-cancelacion className="text-xs text-white/70">{politica}</p>}{/* REQ-11725: la misma frase que la ficha */}
       </div>
 
       {m.error && <p data-error={m.error} role="alert" className="rounded-xl bg-white/20 p-3 text-sm">{tangolDetailsErrorText(m.error, lang)}</p>}
