@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import sharp from "sharp";
 import { HERO_VIDEO, esperaToque, heroVideoSrc } from "./hero-video";
 
 const base = { width: 1366, reducedMotion: false, saveData: false };
@@ -20,6 +21,19 @@ describe("REQ-11772: portada del inicio con video, como la de wtm.com", () => {
   it("REQ-11772: los dos videos existen y pesan poco (≤ 3 MB y ≤ 1.5 MB)", () => {
     expect(statSync(`public${HERO_VIDEO.wide}`).size).toBeLessThanOrEqual(3_000_000);
     expect(statSync(`public${HERO_VIDEO.narrow}`).size).toBeLessThanOrEqual(1_500_000);
+  });
+  it("REQ-11772: el video de escritorio es más chico que cualquier foto de la portada (si no, se vuelve el LCP)", async () => {
+    const mp4 = readFileSync(`public${HERO_VIDEO.wide}`);
+    const tkhd = mp4.indexOf("tkhd") - 4; // ancho y alto: los últimos 8 bytes de la caja, en punto fijo 16.16
+    const end = tkhd + mp4.readUInt32BE(tkhd);
+    const video = mp4.readUInt16BE(end - 8) * mp4.readUInt16BE(end - 4);
+    const fotos = readdirSync("public/home/hero").filter((f) => f.endsWith(".webp") && !f.includes("vertical"));
+    const areas = await Promise.all(fotos.map(async (f) => {
+      const { width, height } = await sharp(`public/home/hero/${f}`).metadata();
+      return width! * height!;
+    }));
+    expect(video).toBeGreaterThan(0);
+    expect(video).toBeLessThan(Math.min(...areas));
   });
   it("REQ-11772: se monta con el navegador libre (no compite por el LCP), sin sonido y con botón de pausa", () => {
     const s = readFileSync("src/components/home/v2/HeroVideo.tsx", "utf8");
