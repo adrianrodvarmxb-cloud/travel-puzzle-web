@@ -56,3 +56,14 @@ describe("Código de lectura del carrito para Mila (REQ-11429)", () => {
     expect(cartAddOn({ CART_ADD_ENABLED: "mila-preview" }, "www.travelpuzzle.com.mx")).toBe(true);
   });
 });
+
+describe("REQ-11763: el mensaje a Mila sale en el idioma de la página", () => {
+  it("REQ-11763: seis idiomas distintos, con el código oculto intacto; otro idioma cae en español", () => {
+    const c = "a".repeat(48);
+    const textos = ["es", "en", "pt", "fr", "it", "de"].map((l) => new URL(enlaceMila("521", c, l)!).searchParams.get("text")!);
+    expect(new Set(textos.map((t) => t.replace(/[⁠​‌]/g, ""))).size).toBe(6);
+    for (const t of textos) expect(leerEtiquetaOculta(t)).toBe(c);
+    expect(new URL(enlaceMila("521", c, "en")!).searchParams.get("text")).toContain("Hi, I'd like to review my trip with Mila.");
+    expect(enlaceMila("521", c, "ja")).toBe(enlaceMila("521", c));
+  });
+});

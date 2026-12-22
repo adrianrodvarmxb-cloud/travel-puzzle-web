@@ -42,7 +42,7 @@ export interface LinkDeps {
 }
 
 export type LinkResult =
-  | { ok: true; url: string; centavos: number }
+  | { ok: true; url: string; centavos: number; /** REQ-11766: el enlace existe, pero su correo no salió. */ sinCorreo?: true }
   | { ok: false; code: "disabled" | "not_found" | "no_fx" | "invalid_amount" | "stripe_error" };
 
 // REQ-159, REQ-115, REQ-116, REQ-118
@@ -85,8 +85,9 @@ export async function createPaymentLink(
   if (input.hold) return { ok: true, url: session.url, centavos: charge.centavos };
   await d.setRequestStatus(req.id, "quoted");
   const mail = buildPaymentLinkEmail({ ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: input.kind, centavos: charge.centavos, original: { amount: input.amount, currency: input.currency } /* REQ-11458 */, logoUrl: d.logoUrl, avisos: req.avisos /* REQ-11331 */, whatsapp: d.whatsapp /* REQ-11178 */ }, session.url);
-  await d.sendCustomer({ to: req.email, ...mail }).catch((e) => console.error(`[pagos] correo de enlace ${req.ref}:`, (e as Error).message));
-  return { ok: true, url: session.url, centavos: charge.centavos };
+  // REQ-11766: si el correo falla, quien lo pidió se entera (antes el gestor decía «Enlace enviado al cliente»).
+  const enviado = await d.sendCustomer({ to: req.email, ...mail }).then(() => true, (e) => { console.error(`[pagos] correo de enlace ${req.ref}:`, (e as Error).message); return false; });
+  return { ok: true, url: session.url, centavos: charge.centavos, ...(enviado ? {} : { sinCorreo: true as const }) };
 }
 
 /** REQ-11458: monto y moneda del proveedor guardados con el pago (si los hay) para el «Equivale a …» del correo. */

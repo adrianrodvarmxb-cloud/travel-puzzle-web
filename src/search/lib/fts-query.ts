@@ -76,9 +76,9 @@ export const INDEX_INCOMPLETE_SQL = `SELECT f.r FROM (SELECT tr.rowid AS r FROM 
 
 /**
  * REQ-11454: coincidencias que se agrupan. «tour» está en casi todas las filas: agruparlas todas leía 57,989 filas por
- * búsqueda; con las 6,000 más relevantes, 15,488. Hasta 6 filas por tour alcanzan para los 1,000 de `SEARCH_LIMIT`.
+ * búsqueda; con las 2,000 más relevantes, 5,256. Alcanzan para los 1,000 de `SEARCH_LIMIT` (medido: «tour», «city» y «free» lo llenan).
  */
-export const MAX_MATCHES = 6000;
+export const MAX_MATCHES = 2000;
 
 /** Ids por relevancia; busca en todos los idiomas y pone primero lo que coincide en el idioma del visitante. */
 export const SEARCH_SQL = `SELECT "tourId" FROM (SELECT "tourId", "language", rank AS "score" FROM "TourSearch" WHERE "TourSearch" MATCH ?1 ORDER BY rank LIMIT ${MAX_MATCHES})

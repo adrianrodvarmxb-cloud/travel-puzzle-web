@@ -12,7 +12,7 @@ import { ROUTES } from "./routes";
 import { itemListJsonLd } from "@/seo/lib/itemlist";
 import { canonicalUrl, featuredActivities } from "@/seo/lib/hub";
 import { freeToursCityTitle, hubTitle, tourTitle, fichaDescription, fichaHighlight, capFichaTitle } from "@/seo/lib/titles";
-import { breadcrumbJsonLd, faqJsonLd, touristDestinationJsonLd } from "@/seo/lib/jsonld";
+import { breadcrumbJsonLd, faqJsonLd, touristAttractionJsonLd, touristDestinationJsonLd } from "@/seo/lib/jsonld";
 import { clip } from "@/seo/lib/meta";
 import { PRIMERA_PIEZA_LABEL } from "@/tours/lib/menu";
 import { tourHeading, type TourHeading } from "@/tours/lib/title";
@@ -41,7 +41,7 @@ import { hubCopy } from "./hub-copy";
 import { conCostoPrimero, prioridadCosto } from "@/tours/lib/orden-origen"; // REQ-11218
 import { PRIMERA_PIEZA_EDITORIAL } from "./primera-pieza-copy"; // REQ-11062
 import { cityLangs, countryLangs, HUB_LANGS, tourLangs } from "./locale";
-import { tourStandsAlone } from "./indexing"; // REQ-11687
+import { fichaIndexable } from "./indexing"; // REQ-11687 REQ-11753
 import { atraccionCopy, atraccionLangs, atraccionNombre, atracciones, type AtraccionPagina } from "./atracciones"; // REQ-11579
 
 /** REQ-571: el resumen de salidas solo cuenta si es reciente (misma regla que los filtros, freshSummary). */
@@ -65,7 +65,7 @@ export function sitemapInput(tree: CountryNode[], siteUrl: string, o: { locales?
       // REQ-832: las fichas de un proveedor sin permiso de indexar (FREETOUR) no van al sitemap en ningún idioma; la ciudad sí.
       // REQ-663: las que quedan llevan sus idiomas indexables.
       // REQ-1349: un viaje listado en varias ciudades entra una sola vez, en su ciudad canónica (la de su href).
-      c.cities.flatMap((ci) => allTours(ci).filter((t) => (t.kind === "own" ? t.href.startsWith(`${ci.href}/`) : indexableProvider(t.providerId ?? "freetour"))).map((t) => ({ countrySlug: c.slug, citySlug: ci.slug, slug: t.href.split("/").pop() ?? null, status: "active" as const, contentUpdatedAt: t.updatedAt, ...(!ci.indexed && t.kind !== "own" && tourStandsAlone(t.reviews) ? { standalone: true } : {}) /* REQ-11687 */, ...L(() => tourLangs(t, ci, c)) })))
+      c.cities.flatMap((ci) => allTours(ci).filter((t) => (t.kind === "own" ? t.href.startsWith(`${ci.href}/`) : indexableProvider(t.providerId ?? "freetour"))).map((t) => ({ countrySlug: c.slug, citySlug: ci.slug, slug: t.href.split("/").pop() ?? null, status: "active" as const, contentUpdatedAt: t.updatedAt, ...(!(ci.indexed && c.indexable) && fichaIndexable(t, ci, c) ? { standalone: true } : {}) /* REQ-11687 REQ-11753 */, ...L(() => tourLangs(t, ci, c)) })))
     ),
   };
 }
@@ -149,7 +149,7 @@ export function primeraPiezaPage(tree: CountryNode[], siteUrl: string, perCountr
   return {
     meta: {
       title: hubTitle(PRIMERA_PIEZA_LABEL),
-      description: clip(`Free tours con guías locales en ${plural(countries, "país", "países")}: reservar es gratis y al final le das al guía lo que consideres justo.`),
+      description: clip(`Free tours con guías locales en ${plural(countries, "país", "países")}: reservas sin pagar y al final le das al guía lo que consideres justo.`),
       canonical: canonicalUrl(siteUrl, ROUTES.primeraPieza),
       index: groups.some((g) => g.indexable) && !showsNonIndexable,
     } satisfies PageMeta,
@@ -172,16 +172,19 @@ export function destinosPage(tree: CountryNode[], siteUrl: string, lang: Support
   const shown = tree.filter((x) => x.indexable);
   const crumbs = [homeCrumb(lang), destinosCrumb(lang)];
   const tours = shown.flatMap((x) => x.cities.flatMap(allTours));
+  // REQ-11758: en Google se nombran los países con más tours, no los primeros del alfabeto.
+  const activos = (x: CountryNode) => x.cities.reduce((n, ci) => n + ci.activeTours, 0);
+  const populares = [...shown].sort((a, b) => activos(b) - activos(a)).slice(0, 5);
   return {
     meta: localeMeta({
-      title: hubTitle(c.destinos),
-      description: clip(c.destinosDescription(shown.length ? list(shown.slice(0, 5).map((x) => x.name), c.and) : null)),
+      title: hubTitle(c.destinosTitle),
+      description: clip(c.destinosDescription(shown.length ? list(populares.map((x) => x.name), c.and) : null)),
       index: shown.length > 0,
     }, siteUrl, ROUTES.destinos, lang, HUB_LANGS) satisfies PageMeta,
     h1: c.destinos,
     crumbs,
     featured: featuredCostoPrimeroDe(tours, lang), // REQ-11218
-    countries: shown.map((x) => ({ name: x.name, href: x.href, cities: x.cities.length, tours: x.cities.reduce((n, ci) => n + ci.activeTours, 0) })),
+    countries: shown.map((x) => ({ name: x.name, href: x.href, cities: x.cities.length, tours: activos(x) })),
     jsonLd: present([crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, c.destinos, shown, lang)]),
   };
 }
@@ -220,8 +223,9 @@ export function cityPage(country: CountryNode, city: CityNode, siteUrl: string, 
   const faq = cityFaq(city, lang);
   const sameAsCountry = fold(city.name) === fold(country.name);
   // REQ-11015 (gate 4 del PO): sin free tours, «Qué hacer en {ciudad}: tours y excursiones | Travel Puzzle».
-  const title = city.freeTours.length ? k.freeToursCityTitle(city.name) : k.cityToursTitle(sameAsCountry ? `${city.name}, ${country.name}` : city.name);
   const tours = city.paidTours.length + city.ownTrips.length;
+  // REQ-11758: con los dos tipos va primero lo que tiene costo; solo con free tours no se prometen excursiones.
+  const title = !city.freeTours.length ? k.cityToursTitle(sameAsCountry ? `${city.name}, ${country.name}` : city.name) : tours ? k.mixedCityTitle(city.name) : k.freeToursCityTitle(city.name);
   return {
     meta: localeMeta({
       title,
@@ -356,23 +360,24 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
     meetingPoint: mp && enrichment ? { name: mp.title!.trim(), address: mp.address ?? null, lat: mp.lat ?? null, lng: mp.lng ?? null } : null,
     tipo: facets.tipo, etiquetas: facets.etiquetas,
   };
+  // REQ-665/REQ-667: title y description en el idioma de la ruta. Con TAXONOMY_LABELS_ENABLED (solo español hoy) aplica solo en es.
+  const meta = localeMeta({
+    // REQ-11141: tope de 60 en todo idioma y proveedor.
+    title: capFichaTitle((tax && L === "es" && tourTitleByFormat({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour, formato: tax.formato })) || (L === "es" ? tourTitle({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour }) : k.tourTitle(shownTitle, city.name, tour.isFreeTour))),
+    // REQ-11032: con duración y precio (el precio en texto fijo del servidor, sin Intl).
+    // REQ-11032 (hallazgo SEO 17-12): punto destacado propio y precio con el formato que se ve en la ficha.
+    description: fichaDescription(tax && L === "es" ? tourDescription({ formato: tax.formato, guiaEnPersona: tax.guia, isFreeTour: tour.isFreeTour, city: city.name, notice: notice[0] ?? null }) : k.tourDescription(tour.isFreeTour, city.name, notice[0] ?? null), { duration, highlight: highlightFor(detail, provider, tour.provider, L), price: !tour.isFreeTour && tour.price > 0 && tour.currency ? `${L === "es" ? "Desde" : "From"} ${finMxn !== null ? formatMoney(finMxn, "MXN", L) : tour.currency === "MXN" ? formatMoney(tour.price, "MXN", L) : `${tour.currency} ${Math.round(tour.price)}`}` : tour.priceLabel ?? null }, L),
+    // REQ-831; noindex = sin hreflang (REQ-662). REQ-11034: un viaje (kind own) no tiene proveedor de catálogo y se
+    // indexa siempre, como en sitemapInput; antes caía en «freetour» y salía noindex con hreflang.
+    // REQ-11687: también la ficha con ≥10 reseñas en una ciudad noindex (país indexable, proveedor con permiso).
+    index: fichaIndexable(tour, city, country) && (tour.kind === "own" || indexableProvider(provider)), // REQ-11753
+  }, siteUrl, tour.href, L, tourLangs(tour, city, country));
   return {
     facts: { duration, guideLanguages: langs.length ? langs.join(", ") : null },
     enrichment,
     enBreve: enBreve(ficha),
     facets,
-    // REQ-665/REQ-667: title y description en el idioma de la ruta. Con TAXONOMY_LABELS_ENABLED (solo español hoy) aplica solo en es.
-    meta: localeMeta({
-      // REQ-11141: tope de 60 en todo idioma y proveedor.
-      title: capFichaTitle((tax && L === "es" && tourTitleByFormat({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour, formato: tax.formato })) || (L === "es" ? tourTitle({ title: shownTitle, city: city.name, isFreeTour: tour.isFreeTour }) : k.tourTitle(shownTitle, city.name, tour.isFreeTour))),
-      // REQ-11032: con duración y precio (el precio en texto fijo del servidor, sin Intl).
-      // REQ-11032 (hallazgo SEO 17-12): punto destacado propio y precio con el formato que se ve en la ficha.
-      description: fichaDescription(tax && L === "es" ? tourDescription({ formato: tax.formato, guiaEnPersona: tax.guia, isFreeTour: tour.isFreeTour, city: city.name, notice: notice[0] ?? null }) : k.tourDescription(tour.isFreeTour, city.name, notice[0] ?? null), { duration, highlight: highlightFor(detail, provider, tour.provider, L), price: !tour.isFreeTour && tour.price > 0 && tour.currency ? `${L === "es" ? "Desde" : "From"} ${finMxn !== null ? formatMoney(finMxn, "MXN", L) : tour.currency === "MXN" ? formatMoney(tour.price, "MXN", L) : `${tour.currency} ${Math.round(tour.price)}`}` : tour.priceLabel ?? null }, L),
-      // REQ-831; noindex = sin hreflang (REQ-662). REQ-11034: un viaje (kind own) no tiene proveedor de catálogo y se
-      // indexa siempre, como en sitemapInput; antes caía en «freetour» y salía noindex con hreflang.
-      // REQ-11687: también la ficha con ≥10 reseñas en una ciudad noindex (país indexable, proveedor con permiso).
-      index: country.indexable && (city.indexed || (tour.kind !== "own" && tourStandsAlone(tour.reviews))) && (tour.kind === "own" || indexableProvider(provider)),
-    }, siteUrl, tour.href, L, tourLangs(tour, city, country)),
+    meta,
     crumbs,
     heading: tourHeading({ title: tour.title, provider: tour.provider, isFreeTour: tour.isFreeTour }),
     badge: primeraPiezaBadge({ isFreeTour: tour.isFreeTour, fullPricePerGroup: {}, groupSize: 1 }),
@@ -381,7 +386,7 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
     labels: tax ? (bloque ? blockLabels(bloque) : tourLabels(tax.formato, lang, tour.atributos ?? [])) : [], // REQ-544: chips de atributos fuera de la foto; REQ-10686: del bloque único
     jsonLd: [
       // REQ-571…574: reemplaza a productJsonLd (EUR fijo y AggregateRating del proveedor); productJsonLd queda sin uso, no se borra.
-      fichaJsonLd(ficha),
+      fichaJsonLd(provider === "freetour" ? ficha : { ...ficha, description: meta.description }), // REQ-11755: el texto propio de la página; FREETOUR sigue sin description (REQ-805, Gate 2)
       crumbsLd(siteUrl, crumbs, L),
     ],
   };
@@ -489,6 +494,6 @@ export function atraccionPage(p: AtraccionPagina, lugar: { country: string; city
     crumbs,
     conCosto: tours.filter((t) => !t.isFreeTour),
     libres: tours.filter((t) => t.isFreeTour),
-    jsonLd: present([crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, copy.h1, tours, lang)]),
+    jsonLd: present([touristAttractionJsonLd({ name: nombre, url: urlIn(siteUrl, p.href, lang), description: copy.intro, city: lugar.city, countryCode: p.country.iso2 }) /* REQ-11755 */, crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, copy.h1, tours, lang)]),
   };
 }

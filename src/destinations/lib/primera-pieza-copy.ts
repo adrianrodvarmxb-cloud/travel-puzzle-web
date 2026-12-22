@@ -1,7 +1,7 @@
 /**
  * REQ-11062 (Fase 2, ola 4; PO 4-12-2026: «Página editorial propia»): texto propio de Travel Puzzle para `/la-primera-pieza`.
  * Solo dice lo que el sitio hace hoy (CLAUDE.md: el copy solo promete lo que hay en producción):
- * reservar un free tour es gratis, al final le das al guía lo que consideres justo, cancelas sin costo y el tour lo opera un
+ * un free tour se reserva sin pagar, al final le das al guía lo que consideres justo, cancelas sin costo y el tour lo opera un
  * guía local (FREETOUR, cumplimiento C2/C6: no se copia su texto ni se presenta a nadie más como operador).
  * Sin montos de propina: FREETOUR no publica cifras por región y no se inventan (regla de Mila: nunca inventa precios).
  * Sin «miles», «reales» ni «mejores» (línea de Mila).
@@ -35,7 +35,7 @@ export const PRIMERA_PIEZA_EDITORIAL: { blocks: EditorialBlock[]; faqTitle: stri
   ],
   faqTitle: "Preguntas frecuentes",
   faq: [
-    { q: "¿Cuánto cuesta reservar un free tour?", a: "Reservar es gratis. Al final del recorrido le das al guía lo que consideres justo." },
+    { q: "¿Cuánto cuesta reservar un free tour?", a: "Reservas sin pagar. Al final del recorrido le das al guía lo que consideres justo." },
     { q: "¿Puedo cancelar mi reserva?", a: "Sí. La cancelación de un free tour no tiene costo." },
     { q: "¿Quién da el recorrido?", a: "Un guía local de la ciudad. En cada tarjeta ves el nombre de quien opera el tour." },
     { q: "¿Tengo que pagar algo en el sitio?", a: "No para los free tours. Algunos grupos grandes pueden tener tarifa fija; en ese caso lo ves en la ficha antes de reservar." },

@@ -117,14 +117,14 @@ describe("REQ-11722 el índice se rehace por tramos y nunca se queda vacío", ()
     expect(await assertRealEmpty(asD1(d), ["mp"])).toEqual(["mp"]);
     expect(readFileSync("src/search/ranked.ts", "utf8")).toMatch(/return assertRealEmpty\(db, ids\)/);
   });
-  it("REQ-11454: una palabra que sale en todo agrupa solo las 6,000 coincidencias más relevantes", async () => {
+  it("REQ-11454: una palabra que sale en todo agrupa solo las 2,000 coincidencias más relevantes", async () => {
     const d = seed(); await rebuildTourSearch(asD1(d));
     // 7,000 tours que solo la traen en el resumen y uno que la trae en el título, el último en entrar
     d.exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 7000)
       INSERT INTO TourSearch(tourId, language, title, brief, place) SELECT 'x' || i, 'es', 'Paseo largo por la ciudad vieja', 'un kayak entre muchas otras palabras del resumen', '' FROM n;
       INSERT INTO TourSearch(tourId, language, title, brief, place) VALUES ('mejor', 'es', 'Kayak', '', '')`);
     const ids = await searchTourIds(asD1(d), "es", "kayak", 10_000);
-    expect(ids).toHaveLength(6000);
+    expect(ids).toHaveLength(2000);
     expect(ids![0]).toBe("mejor");
   });
   it("REQ-11722: la revisión corre una vez por hora, rellena si falta y respeta el interruptor", async () => {

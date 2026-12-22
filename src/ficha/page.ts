@@ -15,6 +15,7 @@ import type { FxRates } from "@/trips/lib/money";
 import { addonsOn, fichaUnicaOn, fichaUnicaProviderFor, localCurrencyOn, providerGuaranteesOn } from "./lib/flags";
 import { fxTableFromMxn } from "./lib/local-price";
 import type { FichaLang, FichaModel } from "./lib/model";
+import { freetourPromoFlags } from "@/freetour/lib/promo-policy";
 import type { TransferCardView } from "@/trips/lib/transfer-card";
 import { fichaPageViews, transportCardsFrom, type FichaPageViews, type PageViewFlags, type PageViewsInput } from "./lib/page-views";
 import { leerPrefill, type Query } from "./lib/prefill";
@@ -34,6 +35,7 @@ export function pageFlags(env: Env, host: string | null = null): PageViewFlags {
     paidTours: on("PAID_TOURS_ENABLED"),
     directPurchase: env.BIGBUS_OCTO_ENABLED === "true" || env.BIGBUS_OCTO_ENABLED === "live",
     milaEnabled: on("FICHA_MILA_ENABLED"),
+    milaFreetour: freetourPromoFlags(env).chatbot, // REQ-11788
     freetourFaqEnabled: on("FICHA_UNICA_FREETOUR_ENABLED"),
     cartEnabled: cartAddOn(env, host), // REQ-11163
     cardHold: on("STRIPE_HOLD_ENABLED"),
@@ -72,6 +74,8 @@ export interface TourFichaPageExtras {
    * "true", o "preview" solo en versiones sin tráfico); sin host, FREETOUR solo con "true". Tangol no lo necesita.
    */
   host?: string | null;
+  /** REQ-11702: descripción larga propia ya en HTML (escapado); con ella, reemplaza la del proveedor en el bloque «Descripción». */
+  descripcionHtml?: string | null;
 }
 
 export interface TourFichaPage { ficha: FichaModel; path: string; page: FichaPageViews }
@@ -80,7 +84,7 @@ export interface TourFichaPage { ficha: FichaModel; path: string; page: FichaPag
 export async function loadTourFichaPage(deps: TourFichaDeps, slug: string, lang: FichaLang, x: TourFichaPageExtras): Promise<TourFichaPage | null> {
   const { load, path } = await loadTourFicha(deps, slug, lang, { freetour: fichaUnicaOn(deps.env, "freetour", x.host ?? null) }); // REQ-10973
   if (!load.ok || !path) return null;
-  const f = load.ficha;
+  const f = x.descripcionHtml ? { ...load.ficha, descriptionHtml: x.descripcionHtml } : load.ficha; // REQ-11702
   const page = fichaPageViews({
     f,
     prefill: leerPrefill(x.query, f),

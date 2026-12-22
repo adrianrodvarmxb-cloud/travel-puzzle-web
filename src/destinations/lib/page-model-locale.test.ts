@@ -37,11 +37,11 @@ describe("páginas de /destinos por idioma (Gate 3, Ola 2)", () => {
   it("REQ-665: title, description y H1 en el idioma de la URL (mismas plantillas)", () => {
     const p = cityPage(cdmx.country, cdmx.city, site, "en");
     expect(p.h1).toBe("Mexico City");
-    expect(p.meta.title).toBe("Free tours in Mexico City: you decide what it's worth | Travel Puzzle");
+    expect(p.meta.title).toBe("Tours in Mexico City: day trips and free tours | Travel Puzzle"); // REQ-11758
     expect(p.meta.lang).toBe("en");
     expect(p.crumbs.map((c) => c.name)).toEqual(["Home", "Destinations", "Mexico", "Mexico City"]);
     expect(p.featured?.label).toBe("Featured activities");
-    expect(cityPage(es.country, es.city, site, "es").meta.title).toBe("Free tours en Ciudad de México: tú decides cuánto vale | Travel Puzzle");
+    expect(cityPage(es.country, es.city, site, "es").meta.title).toBe("Tours en Ciudad de México: excursiones y free tours | Travel Puzzle");
     const t = tourPage({ country: cdmx.country, city: cdmx.city, tour: pick(cdmx, "Historic Centre"), siteUrl: site, lang: "en" });
     expect(t.meta.title).toBe("Historic Centre – Free tour in Mexico City | Travel Puzzle");
     expect(t.heading.h1).toBe("Historic Centre");

@@ -11,7 +11,7 @@ export function tituloPais(country: CountryNode, lang: SupportedLanguage): strin
   if (lang !== "es" || country.iso2 === "MX") return null;
   return tieneCircuitos(country)
     ? `Viajes a ${country.name} desde México: circuitos y tours | ${SITE_META.name}`
-    : `Tours en ${country.name} desde México: free tours y excursiones | ${SITE_META.name}`;
+    : `Tours en ${country.name} desde México: excursiones y free tours | ${SITE_META.name}`;
 }
 
 // REQ-11576: descripción con la misma intención; ciudades = «Cusco, Lima y Chiclayo».
@@ -19,5 +19,5 @@ export function descripcionPais(country: CountryNode, lang: SupportedLanguage, c
   if (lang !== "es" || country.iso2 === "MX") return null;
   const que = tieneCircuitos(country) ? "Circuitos, tours y free tours" : "Tours y free tours";
   const donde = mas ? `${ciudades.replace(/ y (?!.* y )/, ", ")} y más` : ciudades; // un solo «y»: «París, Niza, Lyon y más»
-  return `${que} en ${donde} desde México: guía local, precio final en pesos y asesor en español por WhatsApp.`;
+  return `${que} en ${donde}. Compara con el precio en pesos a la vista y arma tu viaje desde México con un asesor por WhatsApp.`;
 }
