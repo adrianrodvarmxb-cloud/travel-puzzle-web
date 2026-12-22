@@ -13,6 +13,7 @@ import { serveWithCache, type PageCache } from "./src/perf/worker-cache";
 import { enVentanaBigBus } from "./src/octo/lib/sync-window";
 import { tocaCorrer as tocaTraducciones } from "./src/traducciones/lib/plan";
 import { tocaCorrerDescripciones } from "./src/seo/lib/descripcion-propia";
+import { tocaCorrerLargas } from "./src/seo/lib/descripcion-larga"; // REQ-11702
 import { tocaResumenDiarioCron } from "./src/proveedores/lib/resumen-diario";
 import { conBanderas } from "./src/site/lib/banderas";
 import { limitPost, type RateLimiter } from "./src/ops/lib/limite-post";
@@ -131,6 +132,12 @@ export default {
     if (tocaCorrerDescripciones(now)) {
       const descripciones = new Request("https://internal/api/cron/descripciones", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
       ctx.waitUntil(handler.fetch(descripciones, env, ctx).then(async (res: Response) => console.log(`[cron] descripciones → ${res.status} ${await res.text()}`)));
+    }
+    // REQ-11702: minutos 3, 6, 9… (sin el 0 ni el 30), descripciones largas de las fichas con reseñas, con Workers AI.
+    // La ruta no hace nada mientras LOCALE_URLS_ENABLED no traiga «descripciones-largas».
+    if (tocaCorrerLargas(now)) {
+      const largas = new Request("https://internal/api/cron/descripciones-largas", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+      ctx.waitUntil(handler.fetch(largas, env, ctx).then(async (res: Response) => console.log(`[cron] descripciones-largas → ${res.status} ${await res.text()}`)));
     }
     // Cada 5 minutos: recordatorios y reseña post-tour.
     if (new Date().getUTCMinutes() % 5 === 0) {

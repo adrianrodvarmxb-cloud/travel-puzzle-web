@@ -1,5 +1,5 @@
 /** REQ-048: búsqueda FTS5 en D1. Recibe la base por parámetro (DIP); la ruta arma las dependencias. */
-import { ftsQueries, INDEX_INCOMPLETE_SQL, placeNamesSql, RANGE_DELETE_SQL, RANGE_ROWS, rangeInsertSql, SEARCH_SQL } from "./lib/fts-query";
+import { ftsQueries, INDEX_INCOMPLETE_SQL, placeNamesSql, RANGE_ROWS, rangeChangedSql, ROWS_DELETE_SQL, rowsInsertSql, SEARCH_SQL } from "./lib/fts-query";
 import { ftsStemQueries, SEARCH_STEM_SQL, STEM_SOURCE_SQL, stemText } from "./lib/fts-stem";
 import type { SynonymMap } from "./lib/synonyms";
 
@@ -31,10 +31,10 @@ export interface D1Batch extends D1Like {
 }
 
 /**
- * Rehace el índice (después del sync diario). Cada tramo se cambia en una transacción: si uno falla, ese tramo conserva
- * lo anterior y el buscador nunca se queda vacío. Con `stem` guarda las raíces en español (columna de la 0025).
+ * Pone al día el índice (después del sync diario): solo escribe las filas que faltan, sobran o cambiaron. Cada tramo
+ * se cambia en una transacción: si uno falla, ese tramo conserva lo anterior y el buscador nunca se queda vacío. Con `stem` guarda las raíces en español (columna de la 0025).
  */
-// REQ-048 REQ-365 REQ-11722
+// REQ-048 REQ-365 REQ-11722 REQ-11454
 export async function rebuildTourSearch(db: D1Batch, { stem = false, size = RANGE_ROWS } = {}): Promise<{ stems: number }> {
   const { results } = await db.prepare(`SELECT MAX(rowid) AS "max" FROM "TourTranslation"`).bind().all();
   const max = Number(results[0]?.max ?? 0);
@@ -46,13 +46,16 @@ export async function rebuildTourSearch(db: D1Batch, { stem = false, size = RANG
   await db.prepare(`DELETE FROM "TourSearch" WHERE rowid > ?1`).bind(max).run();
   for (let from = Math.floor(max / size) * size; from >= 0; from -= size) {
     const range = [from, from + size - 1];
-    const args: unknown[] = [...range, ...places];
+    const source: unknown[] = [...places];
     if (stem) {
       const { results: es } = await db.prepare(STEM_SOURCE_SQL).bind(...range).all();
       stems += es.length;
-      args.push(JSON.stringify(Object.fromEntries(es.map((r) => [String(r.rid), stemText(`${r.title ?? ""} ${r.brief ?? ""}`)]))));
+      source.push(JSON.stringify(Object.fromEntries(es.map((r) => [String(r.rid), stemText(`${r.title ?? ""} ${r.brief ?? ""}`)]))));
     }
-    await db.batch([db.prepare(RANGE_DELETE_SQL).bind(...range), db.prepare(rangeInsertSql(stem)).bind(...args)]);
+    const { results: changed } = await db.prepare(rangeChangedSql(stem)).bind(...source, ...range).all();
+    if (!changed.length) continue;
+    const rows = JSON.stringify(changed.map((r) => Number(r.rid)));
+    await db.batch([db.prepare(ROWS_DELETE_SQL).bind(rows), db.prepare(rowsInsertSql(stem)).bind(...source, rows)]);
   }
   return { stems };
 }

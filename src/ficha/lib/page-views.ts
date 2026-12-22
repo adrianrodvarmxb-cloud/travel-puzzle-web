@@ -40,6 +40,8 @@ import { withoutOperatorInMeeting, withoutOperatorName, withoutPriceDisclaimerNo
 
 /** Banderas ya resueltas por el servidor (ningún bloque lee `process.env`). */
 export interface PageViewFlags extends PanelFlags, Pick<BlockContext, "milaEnabled" | "freetourFaqEnabled"> {
+  /** REQ-11788: FREETOUR_CHATBOT_ENABLED; encendida, la ayuda del panel de FREETOUR también es Mila. */
+  milaFreetour?: boolean;
   /** CART_ADD_ENABLED: botón «Agregar a mi viaje» (decisión 23). */
   cartEnabled: boolean;
   /** STRIPE_HOLD_ENABLED: «Cómo funciona tu reserva» con retención en tarjeta o con liga de pago (REQ-059). */
@@ -224,7 +226,7 @@ export function fichaPageViews(input: PageViewsInput): FichaPageViews {
   });
   const plan = panelPlan(f, flags);
   const panel = panelView(f, plan, {
-    visitorCountry: i.visitorCountry, fx: i.fx, whatsapp: i.whatsapp, prefill: i.prefill, milaEnabled: flags.milaEnabled, cartEnabled: flags.cartEnabled,
+    visitorCountry: i.visitorCountry, fx: i.fx, whatsapp: i.whatsapp, prefill: i.prefill, milaEnabled: flags.milaEnabled, milaFreetour: flags.milaFreetour === true, cartEnabled: flags.cartEnabled,
     localCurrency: flags.localCurrency === true, // REQ-10874
   });
   return { order, views, plan, panel, faq };
