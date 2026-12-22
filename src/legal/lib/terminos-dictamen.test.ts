@@ -65,3 +65,15 @@ describe("/terminos · §C «Prestadores de servicios»", () => {
     expect(TERMINOS_TOURS_OFRECIDOS_ANTERIOR).toContain("intermedia cuatro tipos de servicios");
   });
 });
+
+describe("REQ-11790: cláusulas §O del chat con el operador, junto con el puente encendido", () => {
+  it("REQ-11790: /terminos dice registro temporal, fin solo logístico y prohibición de pagos, antes de prometer el canal", async () => {
+    const { PUENTE_PROVEEDOR_ON } = await import("@/agente/lib/puente-proveedor");
+    const { TERMINOS } = await import("./terminos");
+    expect(PUENTE_PROVEEDOR_ON).toBe(true);
+    expect(TERMINOS).toContain("## Chat con tu operador por WhatsApp");
+    expect(TERMINOS).toContain("quedan registrados temporalmente, hasta 90 días");
+    expect(TERMINOS).toContain("no convierte al guía independiente en empleado ni subordinado");
+    expect(TERMINOS).toContain("pagos adicionales, depósitos ni cambios de tarifa");
+  });
+});
