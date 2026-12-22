@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { robotsTxt, llmsTxt, AI_SEARCH_BOTS, LINK_PREVIEW_BOTS } from "./robots";
+import { robotsTxt, llmsTxt, AI_SEARCH_BOTS, LINK_PREVIEW_BOTS, PERSONA_BOTS } from "./robots";
 
 describe("REQ-103: robots.txt para buscadores con IA", () => {
   it("REQ-103: permite OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot y Claude-User", () => {
@@ -82,6 +82,15 @@ describe("REQ-11467: los lectores de vista previa sí leen enlaces con utm, gcli
     expect(previa).toContain("Allow: /");
   });
   it("REQ-11467: Google y los buscadores de IA siguen sin indexar URL con utm (REQ-11030 intacto)", () => {
-    for (const g of groups.filter((g) => g !== previa && g.startsWith("User-agent"))) expect(g).toContain("Disallow: /*?*utm_");
+    const indexan = groups.filter((g) => g !== previa && g.startsWith("User-agent") && !PERSONA_BOTS.some((b) => g.includes(`User-agent: ${b}\n`)));
+    expect(indexan.length).toBe(4);
+    for (const g of indexan) expect(g).toContain("Disallow: /*?*utm_");
+  });
+  it("REQ-11741: ChatGPT-User y Claude-User leen enlaces con utm, sin abrir la cuenta ni la API", () => {
+    for (const b of PERSONA_BOTS) {
+      const g = groups.find((x) => x.startsWith(`User-agent: ${b}\n`))!;
+      expect(g).not.toMatch(/utm_|gclid|fbclid/);
+      for (const p of ["/api/", "/admin/", "/mi-cuenta", "/reservar"]) expect(g).toContain(`Disallow: ${p}`);
+    }
   });
 });

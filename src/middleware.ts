@@ -5,11 +5,12 @@ import { destinationsMiddleware } from '@/destinations/middleware';
 import { toursKindRedirect } from '@/trips/lib/public';
 import { localeStep } from '@/i18n/middleware';
 import { withEdgeCache } from '@/perf/edge-cache';
-import { wwwToApex } from '@/seo/lib/host-canonico';
+import { httpToHttps, wwwToApex } from '@/seo/lib/host-canonico';
 
 export async function middleware(request: NextRequest) {
   // REQ-11526: www → dominio sin www (301), antes que cualquier otra regla.
-  const apex = wwwToApex(request.nextUrl, request.method);
+  // REQ-11734: http → https (301); www ya va directo a https.
+  const apex = wwwToApex(request.nextUrl, request.method) ?? httpToHttps(request.nextUrl, request.method, request.headers.get('cf-visitor'));
   if (apex) return NextResponse.redirect(apex, 301);
 
   // REQ-650…653 (Gate 3): con LOCALE_URLS_ENABLED, /en/... se reescribe a la ruta sin prefijo con el idioma en x-tp-lang.

@@ -94,7 +94,7 @@ export default async function CityPage({ params }: Props) {
         <DestinationsLayout eyebrow={country.name} h1={p.h1} crumbs={p.crumbs} featured={p.featured} jsonLd={guiaLd ? [...p.jsonLd, guiaLd] : p.jsonLd}
             intro={labels ? cityIntro(city.name, city.freeTours.length, tours) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length)}>
             {/* REQ-11579: atracciones de la ciudad con 3 o más tours */}
-            <AtraccionesNav lugares={lugares} lang={lang} ciudad={city.name} />
+            <AtraccionesNav lugares={lugares} lang={lang} />
             {/* REQ-11218: lo que tiene costo va antes que Pieza libre (revisión de diseño, 17-12-2026). */}
             {enCiudad.length > 0 && (
                 <Section id="tours" title={k.toursSection} subtitle={k.toursSubtitle}>

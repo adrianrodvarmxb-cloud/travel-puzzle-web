@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { relatedPosts, pillarForPath } from "./related";
+import { ciudadDe, relatedPosts, pillarForPath } from "./related";
 import type { Post } from "./schema";
 import type { CalendarItem } from "../content/calendario";
 
@@ -22,6 +22,11 @@ const posts = [
 ];
 
 describe("artículos del blog en las páginas del sitio (REQ-11268)", () => {
+  it("REQ-11731: dice la ciudad del artículo; null si es de un país o no está en el calendario", () => {
+    expect(posts.slice(0, 2).map((p) => ciudadDe(p, cal))).toEqual([{ pais: "co", ciudad: "bogota" }, null]);
+    expect(ciudadDe(posts[5], cal)).toBeNull();
+  });
+
   it("REQ-11268: la ciudad muestra solo los artículos cuya página del catálogo es esa ciudad, sin borradores", () => {
     expect(relatedPosts(posts, cal, { pais: "co", ciudad: "bogota" }).map((p) => p.slug)).toEqual(["bogota"]);
     expect(relatedPosts(posts, cal, { pais: "es", ciudad: "sevilla" }).map((p) => p.slug)).toEqual(["sevilla"]);

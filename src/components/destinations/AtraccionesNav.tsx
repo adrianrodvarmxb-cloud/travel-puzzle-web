@@ -5,9 +5,9 @@ import type { SupportedLanguage } from '@/types';
 const CHIP = 'inline-flex min-h-11 shrink-0 items-center rounded-full border border-white/20 px-4 text-sm font-medium text-white hover:border-white/50';
 
 /** REQ-11579: atracciones de una ciudad con 3 o más tours. REQ-11731: en la página de una atracción enlaza a las demás y a la guía de la ciudad. */
-export function AtraccionesNav({ lugares, lang, ciudad, guia }: { lugares: AtraccionPagina[]; lang: SupportedLanguage; ciudad: string; guia?: { href: string; label: string } | null }) {
+export function AtraccionesNav({ lugares, lang, guia }: { lugares: AtraccionPagina[]; lang: SupportedLanguage; guia?: { href: string; label: string } | null }) {
     if (!lugares.length && !guia) return null;
-    const titulo = lugares.length ? atraccionCopy(lugares[0], lang, ciudad).seccion : '';
+    const titulo = lugares.length ? atraccionCopy(lugares[0], lang, '').seccion : '';
     return (
         <nav aria-label={titulo || guia?.label} className="mt-6 flex items-center gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {guia && <Link href={guia.href} className={CHIP}>{guia.label}</Link>}
