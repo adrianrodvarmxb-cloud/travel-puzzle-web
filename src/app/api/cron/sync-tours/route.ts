@@ -14,7 +14,7 @@ import { createReviewRepo } from '@/reviews/repository';
 import { runDeparturesStep } from '@/departures/sync';
 import { createDeparturesRepo } from '@/departures/repository';
 import { freetourSource } from '@/departures/sources/freetour';
-import { searchRebuilder } from '@/search/rebuild';
+import { repairSearchIndex, searchRebuilder } from '@/search/rebuild';
 import { runTaxonomyStep } from '@/taxonomy/recompute';
 import { createTaxonomyRepo } from '@/taxonomy/repository';
 import { taxonomySyncEnabled } from '@/taxonomy/lib/run-plan';
@@ -115,10 +115,12 @@ export async function GET(request: Request) {
               now,
             }).catch((e) => ({ error: (e as Error).message }))
           : 'off';
+        // REQ-11722: si el índice del buscador quedó vacío o a medias, se rellena aquí (una revisión por hora).
+        const searchIndex = await repairSearchIndex(process.env, getD1, now).catch((e) => ({ error: (e as Error).message }));
         // REQ-11517: un paso secundario con error no se reporta como éxito (queda en los logs del Worker).
-        const fallas = fallasSecundarias({ departures, taxonomy, taxonomyStored });
+        const fallas = fallasSecundarias({ departures, taxonomy, taxonomyStored, searchIndex });
         if (fallas.length > 0) console.error('[sync-tours] pasos secundarios con error:', fallas.join(' | '));
-        return NextResponse.json({ success: fallas.length === 0, fallas, ...guarded, reviews, departures, taxonomy, taxonomyStored });
+        return NextResponse.json({ success: fallas.length === 0, fallas, ...guarded, reviews, departures, taxonomy, taxonomyStored, searchIndex });
       }
       return NextResponse.json({ success: guarded.action !== 'abort', ...guarded });
     }
