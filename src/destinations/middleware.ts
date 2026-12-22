@@ -19,10 +19,10 @@ import { cached, POLICY } from '@/cache/edge';
 export interface DestinationsMiddlewareOptions { pathname?: string; localize?: (path: string) => string; headers?: Headers | null }
 
 /**
- * REQ-11310: las ciudades de un viaje propio salen de la caché compartida (1 h, y hasta 24 h si D1 falla, con
- * stale-while-revalidate); antes eran una consulta a D1 por cada visita a /viajes/… o /destinos/…/{viaje}.
+ * REQ-11310: las ciudades de un viaje propio salen de la caché compartida (REQ-11454: 3 h, como el
+ * árbol de destinos, con stale-while-revalidate); antes eran una consulta a D1 por cada visita a /viajes/… o /destinos/…/{viaje}.
  */
-const citiesRepo = (db: D1Read) => withCachedCitiesOf(destinationsRepo(db), (key, load) => cached(key, POLICY.countries, load, { swr: true }));
+const citiesRepo = (db: D1Read) => withCachedCitiesOf(destinationsRepo(db), (key, load) => cached(key, POLICY.destinos, load, { swr: true }));
 
 // REQ-092 REQ-102 REQ-658
 export async function destinationsMiddleware(request: NextRequest, opts: DestinationsMiddlewareOptions = {}): Promise<NextResponse | null> {

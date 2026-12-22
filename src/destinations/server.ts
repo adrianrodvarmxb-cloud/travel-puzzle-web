@@ -69,8 +69,8 @@ export async function getGonePlace(id: string): Promise<TourPlaceRow | null> {
 /** REQ-584: viajes publicados (para sitemap-viajes.xml). Caché como el árbol; si D1 falla, lista vacía (el sitemap sigue). */
 export async function getPublishedTripRows() {
   try {
-    return await cached(cacheKey("viajes-sitemap", { v: "1" }), POLICY.toursList, () =>
-      withRetry(() => destinationsRepo(getD1() as unknown as D1Read).trips()));
+    return await cached(cacheKey("viajes-sitemap", { v: "1" }), POLICY.sitemapViajes /* REQ-11454 */, () =>
+      withRetry(() => destinationsRepo(getD1() as unknown as D1Read).trips()), { swr: true });
   } catch (error) {
     console.error("[sitemap] viajes sin datos:", (error as Error).message);
     return [];

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { createTieredL2, KV_FAMILIES, encodeKv, decodeKv, type KvLike } from "./tiered-l2";
-import type { L2Store } from "./shared-cache";
+import { createSharedCache, type L2Store } from "./shared-cache";
 
 function mem(): L2Store & { data: Map<string, { at: number; body: string }>; puts: number[] } {
   const data = new Map<string, { at: number; body: string }>(); const puts: number[] = [];
@@ -13,7 +13,7 @@ function kv(): KvLike & { data: Map<string, string>; ttls: number[] } {
 
 describe("REQ-11002: caché L2 en dos niveles (Cache API local + KV global)", () => {
   it("REQ-11002: las familias pesadas van a KV (gate A: solo datos pesados)", () => {
-    expect(KV_FAMILIES).toEqual(["catalog", "destinos", "home", "homeCarouselOrder", "homeCarouselPage", "catalogTotal", "homeTourCandidates", "homeStats", "homeGeo", "tours-metadata", "countries", "tripCardSources"]); // REQ-11249; REQ-11412; REQ-11454
+    expect(KV_FAMILIES).toEqual(["catalog", "destinos", "home", "homeCarouselOrder", "homeCarouselPage", "catalogTotal", "homeTourCandidates", "homeStats", "homeGeo", "tours-metadata", "countries", "tripCardSources", "fichaOtros"]); // REQ-11249; REQ-11412; REQ-11454
   });
   it("REQ-11002: sin copia local, la de KV se devuelve y llena la local", async () => {
     const local = mem(), global = kv();
@@ -137,6 +137,30 @@ describe("REQ-10987: candado global en KV para las llaves pesadas", () => {
   });
   // REQ-11454 (reporte de D1 del 20-12-2026, run 50585884965): las candidatas del inicio (77,254 filas por armado) se
   // rearmaban 56 veces al día: sin candado, al vencer las rearma cada centro de datos.
+  it("REQ-11454: un centro de datos con la copia local vieja toma la que otro acaba de guardar en KV y no vuelve a leer D1", async () => {
+    const T = 1_000_000_000_000, global = kv();
+    let now = T, loads = 0;
+    const load = async () => { loads++; return { at: now }; };
+    const policy = { ttlSec: 3600, staleSec: 3600 };
+    const colo = () => {
+      const bg: Promise<unknown>[] = [];
+      const c = createSharedCache({ l2: createTieredL2({ local: mem(), global }), now: () => now });
+      return { get: () => c.get("destinos?v=1", policy, load, { swr: true, background: (p) => bg.push(p) }), done: () => Promise.all(bg) };
+    };
+    const a = colo(), b = colo();
+    await a.get(); await b.get();
+    expect(loads).toBe(1);
+    now = T + 3601_000; // vence en los dos
+    global.data.delete("lease:destinos?v=1"); // el candado dura 60 s
+    await a.get(); await a.done();
+    expect(loads).toBe(2);
+    global.data.delete("lease:destinos?v=1");
+    now += 90_000; // pasó el minuto del candado
+    expect(await b.get()).toEqual({ at: T }); // su copia vencida, sin esperar
+    await b.done();
+    expect(loads).toBe(2);
+    expect(await b.get()).toEqual({ at: T + 3601_000 });
+  });
   it("REQ-11454: candidatas, cifras y geo del inicio llevan candado global", async () => {
     const l2 = createTieredL2({ local: mem(), global: kv() });
     for (const k of ["homeTourCandidates?includePaid=true&tax=true&v=1", "homeStats?v=1", "homeGeo?part=hero&v=1"]) {
