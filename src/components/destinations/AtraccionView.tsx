@@ -1,7 +1,12 @@
+import { FromBlog } from '@/components/blog/FromBlog';
+import { fromBlog } from '@/blog/related-server';
+import { guideFor } from '@/destinations/guias';
+import { guideIn } from '@/destinations/lib/guia';
+import { AtraccionesNav } from './AtraccionesNav';
 import { DestinationsLayout, Section } from './DestinationsLayout';
 import { TourGrid } from './DestinationTourCard';
 import { findCity } from '@/destinations/lib/catalog';
-import { atraccionEn, type AtraccionPagina } from '@/destinations/lib/atracciones';
+import { atraccionEn, atracciones, type AtraccionPagina } from '@/destinations/lib/atracciones';
 import { atraccionPage } from '@/destinations/lib/page-model';
 import { hubCopy } from '@/destinations/lib/hub-copy';
 import { getDestinations, getDestinationsIn, siteUrl } from '@/destinations/server';
@@ -23,8 +28,16 @@ export async function AtraccionView({ pagina, lugar, lang }: { pagina: Atraccion
     const p = atraccionPage(pagina, lugar, siteUrl(), lang);
     const k = hubCopy(lang);
     const rates = await loadFx().catch(() => null);
+    // REQ-11731: la atracción enlaza a la guía de su ciudad, a las demás atracciones y al blog.
+    const { pais, ciudad } = pagina.atraccion;
+    const guiaRepo = guideFor(pais, ciudad);
+    const guia = guiaRepo && guideIn(guiaRepo, lang) ? { href: `${pagina.city.href}#guia`, label: k.guide(lugar.city) } : null;
+    const otras = atracciones(await getDestinations(), { pais, ciudad }).filter((a) => a.href !== pagina.href);
+    const deCiudad = fromBlog({ pais, ciudad }, lang);
+    const blog = deCiudad.cards.length ? deCiudad : fromBlog({ pais }, lang);
     return (
         <DestinationsLayout eyebrow={`${lugar.city}, ${lugar.country}`} h1={p.h1} intro={p.intro} crumbs={p.crumbs} featured={null} jsonLd={p.jsonLd}>
+            <AtraccionesNav lugares={otras} lang={lang} ciudad={lugar.city} guia={guia} />
             {p.conCosto.length > 0 && (
                 <Section id="tours" title={k.toursSection}>
                     <TourGrid tours={p.conCosto} rates={rates} lang={lang} />
@@ -37,6 +50,7 @@ export async function AtraccionView({ pagina, lugar, lang }: { pagina: Atraccion
                     </div>
                 </Section>
             )}
+            <FromBlog cards={blog.cards} guide={blog.guide} lang={lang} />
         </DestinationsLayout>
     );
 }
