@@ -32,7 +32,6 @@ export function AutorizarViaje({ resumen, lang, email }: { resumen: ResumenAutor
     return (
         <section data-autorizar-viaje aria-labelledby="autorizar-viaje" className="mt-8 rounded-2xl border border-[#008DFF]/40 bg-[#008DFF]/10 p-5 md:p-6">
             <h2 id="autorizar-viaje" className="text-xl font-bold text-white">{c.titulo}</h2>
-            <p data-hoy className="mt-2 text-lg font-bold text-[#EAF54F]">{c.hoy}</p>{/* REQ-11723 */}
             <ul className="mt-4 divide-y divide-white/10">
                 {resumen.piezas.map((p) => (
                     <li key={p.itemId} data-pieza-pago={p.itemId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">

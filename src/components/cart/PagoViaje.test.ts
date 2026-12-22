@@ -19,10 +19,10 @@ describe("pantalla de pago del viaje (dictamen 21-12-2026)", () => {
     expect(html).not.toContain("<details");
   });
 
-  it("REQ-11723: dice que hoy no se cobra y pone cada plazo de cancelación en su renglón", () => {
+  it("REQ-11723: cada plazo de cancelación en su renglón y sin anunciar «Hoy pagas $0» (Adri, 22-12-2026)", () => {
     const p = { ...pieza, politica: "Hasta 46 días antes: 100% de reembolso. Hasta 30 días antes: 90% de reembolso" };
     const html = renderToStaticMarkup(createElement(AutorizarViaje, { resumen: { piezas: [p], totalMxn: 48500, huella: "h", hayAparte: false }, lang: "es" }));
-    expect(html.indexOf("Hoy pagas $0")).toBeLessThan(html.indexOf("Pekín 5 días"));
+    expect(html).not.toContain("Hoy pagas");
     expect(html).toContain("<li>Hasta 46 días antes: 100% de reembolso</li><li>Hasta 30 días antes: 90% de reembolso</li>");
   });
 
