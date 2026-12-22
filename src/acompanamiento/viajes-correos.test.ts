@@ -187,7 +187,7 @@ describe("REQ-11789: viajes bajo solicitud confirmados y pagados reciben el corr
   });
 
   it("REQ-11789: la línea para escribirle al operador por Mila solo sale con el puente encendido", async () => {
-    const off = deps("2026-12-19T23:05:00Z", [viaje()], { contexto: vi.fn(async () => sinZona) });
+    const off = deps("2026-12-19T23:05:00Z", [viaje()], { puenteOn: false, contexto: vi.fn(async () => sinZona) });
     await runTripEmails(off.d);
     expect(off.send.mock.calls[0][0].text).not.toContain("escribirle a tu operador");
     const on = deps("2026-12-19T23:05:00Z", [viaje()], { puenteOn: true, contexto: vi.fn(async () => sinZona) });
