@@ -16,6 +16,9 @@ import { crumbsBreadcrumb } from '@/seo/lib/listing-ld';
 import { consejoDelPilar } from '@/blog/lib/eeat';
 import { AUTHORS } from '@/blog/content/authors';
 import { PillarTip } from '@/components/blog/PillarTip';
+import { PillarGuide } from '@/components/blog/PillarGuide';
+import { guiaDelPilar, guiasDelPilar } from '@/blog/lib/pillar-guide';
+import { guidesIndexFor } from '@/destinations/guias';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,6 +59,8 @@ export default async function PillarPage({ params }: { params: Params }) {
   const href = pillarPath(d.pillar.slug);
   const crumbs = [{ name: L.home, href: '/' }, { name: 'Blog', href: '/blog' }, { name: d.pillar.name, href }]; // REQ-11274
   const consejo = consejoDelPilar(d.pillar.slug, d.lang); // REQ-11508
+  const guia = guiaDelPilar(d.pillar.slug, d.lang, d.flags.showDrafts); // REQ-11761
+  const ciudades = guiasDelPilar(d.pillar, guidesIndexFor(d.lang)); // REQ-11761
   return (
     <BlogShell>
       {/* REQ-11274: un solo arreglo para las migas visibles y el BreadcrumbList */}
@@ -63,11 +68,20 @@ export default async function PillarPage({ params }: { params: Params }) {
       <PageHeader crumbs={crumbs} eyebrow={d.pillar.name} title={d.pillar.h1} lead={d.pillar.intro}>
         <Link href={commercialHref(d.pillar, d.flags.primeraPieza)} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#008DFF] px-5 text-sm font-semibold text-white hover:bg-[#2EA0FF]">{d.pillar.commercial.label} →</Link>
       </PageHeader>
+      {guia && <PillarGuide guia={guia} toc={L.toc} />}
       {consejo && <PillarTip consejo={consejo} author={AUTHORS[consejo.autor]} />}
       <section className="mx-auto max-w-5xl px-4 pb-16">
         <h2 className="font-display text-2xl font-bold text-white">{L.pillarPosts}</h2>
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{d.posts.map((p) => <PostCard key={p.slug} p={cardModel(p, d.lang)} />)}</div>
       </section>
+      {ciudades.length > 0 && (
+        <section className="mx-auto max-w-5xl px-4 pb-16">
+          <h2 className="font-display text-2xl font-bold text-white">{L.cityGuides}</h2>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {ciudades.map((c) => <li key={c.href}><Link href={c.href} className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 text-sm text-white hover:border-[#2EA0FF]">{c.nombre}</Link></li>)}
+          </ul>
+        </section>
+      )}
     </BlogShell>
   );
 }

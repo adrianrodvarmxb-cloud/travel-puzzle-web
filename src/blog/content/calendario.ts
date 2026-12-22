@@ -1,5 +1,5 @@
 /**
- * REQ-961: calendario del blog diario (v1, 6 nov 2026; v2, 11 dic 2026, REQ-11268: 5 pilares nuevos y 100 temas más; filas 1 a 40 sin cambios; v2.1, 22 dic 2026, REQ-11752: 20 temas más, 15 por pilar). Debe coincidir con docs/blog/calendario.md (lo revisa un test).
+ * REQ-961: calendario del blog diario (v1, 6 nov 2026; v2, 11 dic 2026, REQ-11268: 5 pilares nuevos y 100 temas más; filas 1 a 40 sin cambios; v2.1, 22 dic 2026, REQ-11752: 20 temas más, 15 por pilar; v2.2, REQ-11762: primero los 4 pilares sin artículos). Debe coincidir con docs/blog/calendario.md (lo revisa un test).
  * Derivado del catálogo publicado: ciudades con más experiencias y tipos principales. Datos; sin lógica.
  */
 export interface CalendarItem { id: string; pillar: string; mix: "pago" | "free"; term: string; catalog: string }
@@ -46,16 +46,16 @@ export const CALENDARIO: CalendarItem[] = [
   { id: "EU-13", pillar: "europa", mix: "pago", term: "excursiones de un dia desde atenas", catalog: "/destinos/gr/atenas" },
   { id: "FT-EU-05", pillar: "europa", mix: "free", term: "free tour en barcelona", catalog: "/destinos/es/barcelona" },
   { id: "AR-01", pillar: "argentina", mix: "pago", term: "requisitos para viajar a argentina desde mexico 2026", catalog: "/destinos/ar" },
-  { id: "EU-14", pillar: "europa", mix: "pago", term: "visita a la mezquita de cordoba", catalog: "/destinos/es/cordoba" },
   { id: "CM-01", pillar: "caribe-mexicano", mix: "pago", term: "que hacer en cancun en 4 dias", catalog: "/destinos/mx/cancun" },
-  { id: "PE-05", pillar: "peru", mix: "pago", term: "visitas guiadas en lima", catalog: "/destinos/pe/lima" },
-  { id: "FT-CN-01", pillar: "china", mix: "free", term: "free tour en pekin", catalog: "/destinos/cn/pekin" },
   { id: "CL-01", pillar: "chile", mix: "pago", term: "requisitos de entrada a chile 2026", catalog: "/destinos/cl" },
-  { id: "CN-08", pillar: "china", mix: "pago", term: "cuando viajar a china", catalog: "/tours?search=China" },
   { id: "BR-01", pillar: "brasil", mix: "pago", term: "requisitos de entrada a brasil 2026", catalog: "/destinos/br" },
-  { id: "CO-06", pillar: "colombia", mix: "pago", term: "excursiones desde medellin", catalog: "/destinos/co/medellin" },
-  { id: "FT-EU-06", pillar: "europa", mix: "free", term: "free tour en londres", catalog: "/destinos/gb/londres" },
+  { id: "FT-CN-01", pillar: "china", mix: "free", term: "free tour en pekin", catalog: "/destinos/cn/pekin" },
   { id: "EC-01", pillar: "ecuador", mix: "pago", term: "requisitos para viajar a ecuador desde mexico 2026", catalog: "/destinos/ec" },
+  { id: "EU-14", pillar: "europa", mix: "pago", term: "visita a la mezquita de cordoba", catalog: "/destinos/es/cordoba" },
+  { id: "PE-05", pillar: "peru", mix: "pago", term: "visitas guiadas en lima", catalog: "/destinos/pe/lima" },
+  { id: "CN-08", pillar: "china", mix: "pago", term: "cuando viajar a china", catalog: "/tours?search=China" },
+  { id: "FT-EU-06", pillar: "europa", mix: "free", term: "free tour en londres", catalog: "/destinos/gb/londres" },
+  { id: "CO-06", pillar: "colombia", mix: "pago", term: "excursiones desde medellin", catalog: "/destinos/co/medellin" },
   { id: "MX-05", pillar: "mexico", mix: "pago", term: "museos de la ciudad de mexico con guia", catalog: "/destinos/mx/ciudad-de-mexico" },
   { id: "AR-02", pillar: "argentina", mix: "pago", term: "cuanto cuesta un viaje a argentina", catalog: "/destinos/ar" },
   { id: "EU-15", pillar: "europa", mix: "pago", term: "visita a la alhambra de granada", catalog: "/destinos/es/granada" },

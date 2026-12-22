@@ -52,16 +52,16 @@ Derivado del catálogo publicado el 6 nov 2026 (sitemaps y páginas de ciudad de
 | 39 | EU-13 | europa | pago | excursiones de un dia desde atenas | /destinos/gr/atenas |
 | 40 | FT-EU-05 | europa | free | free tour en barcelona | /destinos/es/barcelona |
 | 41 | AR-01 | argentina | pago | requisitos para viajar a argentina desde mexico 2026 | /destinos/ar |
-| 42 | EU-14 | europa | pago | visita a la mezquita de cordoba | /destinos/es/cordoba |
-| 43 | CM-01 | caribe-mexicano | pago | que hacer en cancun en 4 dias | /destinos/mx/cancun |
-| 44 | PE-05 | peru | pago | visitas guiadas en lima | /destinos/pe/lima |
+| 42 | CM-01 | caribe-mexicano | pago | que hacer en cancun en 4 dias | /destinos/mx/cancun |
+| 43 | CL-01 | chile | pago | requisitos de entrada a chile 2026 | /destinos/cl |
+| 44 | BR-01 | brasil | pago | requisitos de entrada a brasil 2026 | /destinos/br |
 | 45 | FT-CN-01 | china | free | free tour en pekin | /destinos/cn/pekin |
-| 46 | CL-01 | chile | pago | requisitos de entrada a chile 2026 | /destinos/cl |
-| 47 | CN-08 | china | pago | cuando viajar a china | /tours?search=China |
-| 48 | BR-01 | brasil | pago | requisitos de entrada a brasil 2026 | /destinos/br |
-| 49 | CO-06 | colombia | pago | excursiones desde medellin | /destinos/co/medellin |
+| 46 | EC-01 | ecuador | pago | requisitos para viajar a ecuador desde mexico 2026 | /destinos/ec |
+| 47 | EU-14 | europa | pago | visita a la mezquita de cordoba | /destinos/es/cordoba |
+| 48 | PE-05 | peru | pago | visitas guiadas en lima | /destinos/pe/lima |
+| 49 | CN-08 | china | pago | cuando viajar a china | /tours?search=China |
 | 50 | FT-EU-06 | europa | free | free tour en londres | /destinos/gb/londres |
-| 51 | EC-01 | ecuador | pago | requisitos para viajar a ecuador desde mexico 2026 | /destinos/ec |
+| 51 | CO-06 | colombia | pago | excursiones desde medellin | /destinos/co/medellin |
 | 52 | MX-05 | mexico | pago | museos de la ciudad de mexico con guia | /destinos/mx/ciudad-de-mexico |
 | 53 | AR-02 | argentina | pago | cuanto cuesta un viaje a argentina | /destinos/ar |
 | 54 | EU-15 | europa | pago | visita a la alhambra de granada | /destinos/es/granada |
