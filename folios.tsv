@@ -10222,3 +10222,4 @@ REQ-11816	claude/mila-arma-viaje-1797966000	2026-12-22 20:19	textos del recorrid
 REQ-11822	local/cobro	2026-12-22 20:21	frase de cancelacion en Garantias
 REQ-11823	local/d1-reintento	2026-12-22 20:22	Reintento de D1 durante un import largo (500 en fichas)
 REQ-11824	claude/inicio-solo-video-1797956996	2026-12-22 20:27	
+REQ-11821	local/actividades-3	2026-12-22 20:30	Actividades por ciudad, segunda tanda
