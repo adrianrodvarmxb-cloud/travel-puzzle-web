@@ -23,7 +23,11 @@ import { TRANSPORT_SECTION_ID, transportTrips } from '@/trips/lib/public';
 import { leerTripCard, unaTarjetaPorMarca } from '@/trips/lib/equivalentes';
 import { tripCopy } from '@/trips/lib/copy';
 import { ExperienceCard } from '@/components/tours/ExperienceCard';
-import { fromTripCard } from '@/tours/lib/card-sources';
+import { fromTripCard, withFinalTripPath } from '@/tours/lib/card-sources';
+import { canonicalHrefs, itemListJsonLd } from '@/seo/lib/itemlist'; // REQ-11755
+import { breadcrumbJsonLd } from '@/seo/lib/jsonld';
+import { getDestinations, siteUrl } from '@/destinations/server';
+import { JsonLd } from '@/components/destinations/JsonLd';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,14 +62,23 @@ export default async function TrasladosPage() {
   const hub = mode === 'cart-entry' ? await loadHub(env) : null;
   // REQ-172: viajes de tipo transporte publicados (Big Bus…), con TRANSPORT_ENABLED y sin depender de ARMA_TU_VIAJE_ENABLED.
   // loadTripCards ya respeta el interruptor y, si la base falla, devuelve [] (la sección no sale y el resto sigue).
-  const transportList = transport ? unaTarjetaPorMarca(transportTrips(await loadTripCards(lang)), leerTripCard) /* REQ-11715 */ : [];
+  // REQ-11756: cada tarjeta enlaza su ficha de /destinos, sin el 301 de /viajes; sin árbol, el enlace de siempre.
+  const finTrip = withFinalTripPath(transport ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined);
+  const transportList = transport ? unaTarjetaPorMarca(transportTrips(await loadTripCards(lang)), leerTripCard).map(finTrip) /* REQ-11715 */ : [];
   if (mode === 'hidden' && !transportList.length) notFound();
   const tc = tripCopy(lang);
   const contact = contactFromEnv(env);
   const footer = { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials };
 
+  const site = siteUrl().replace(/\/+$/, '');
+  const jsonLd = [
+    breadcrumbJsonLd([{ name: 'Inicio', url: site }, { name: c.eyebrow, url: `${site}/traslados` }]),
+    itemListJsonLd({ siteUrl: site, name: c.busTitle, items: transportList.map((t) => ({ name: t.title, href: t.path })) }),
+  ].filter(Boolean);
+
   return (
     <div className="min-h-screen bg-background">
+      <JsonLd data={jsonLd} />
       <Navbar />
       <main className="tp-dark">
         <section className="mx-auto max-w-5xl px-4 pb-12 pt-28 md:pb-16">
