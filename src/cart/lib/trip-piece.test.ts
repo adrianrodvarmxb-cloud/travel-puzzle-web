@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ServerCartLine } from "./server-store";
-import { origenDelCarrito, addonRequestText, parseTripPieceQuery, tripPieceFrom, tripPieceHref } from "./trip-piece";
+import { origenDelCarrito, sinLoAgregado, addonRequestText, parseTripPieceQuery, tripPieceFrom, tripPieceHref } from "./trip-piece";
 
 const trip = {
   id: "trp_1", titleEs: "Triángulo de Oro", status: "published", cities: ["Delhi"], countries: ["in"], agencyId: "ag-exe",
@@ -54,5 +54,10 @@ describe("REQ-11723: complementos con el viaje armado desde las fichas", () => {
   it("REQ-11723: sin ciudad o con un proveedor no combinable, sin sugerencias", () => {
     expect(origenDelCarrito([l({})])).toBeNull();
     expect(origenDelCarrito([l({ city: "París", provider: "extime-travel" })])).toBeNull();
+  });
+  it("REQ-11723: lo que ya está en el carrito no se vuelve a sugerir", () => {
+    const c = [{ path: "/viajes/china/tour-basico-fch-cn-c10-001" }, { path: "/viajes/china/tour-largo-fch-cn-c10-0010" }, { path: "/tours/beijing/free" }];
+    expect(sinLoAgregado(c, [l({ ref: "fch-cn-c10-001" })])).toEqual([c[1], c[2]]);
+    expect(sinLoAgregado(c, [])).toEqual(c);
   });
 });

@@ -39,7 +39,7 @@ import { addonsPickOn } from '@/trips/lib/addon-pick';
 import { isKindVisible } from '@/trips/lib/visibility';
 import { formatMoney } from '@/trips/lib/money';
 import { createTripRepo } from '@/trips/repository';
-import { addonRequestText, origenDelCarrito, parseTripPieceQuery, tripPieceFrom, type TripPieceResult } from '@/cart/lib/trip-piece';
+import { addonRequestText, origenDelCarrito, sinLoAgregado, parseTripPieceQuery, tripPieceFrom, type TripPieceResult } from '@/cart/lib/trip-piece';
 import { loadCarouselPageCards } from '@/home/carousel-load'; // REQ-11142
 import { emptyStateCarousel } from '@/cart/lib/empty-carousel';
 import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen';
@@ -120,9 +120,10 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
         return getCarrito(await carritoDeps(host), cookieCarrito);
     })());
     // REQ-11723: sin reserva ni solicitud, los complementos salen de lo agregado desde las fichas.
-    const delCarrito = !piece && !viaje && cookieCarrito && cartAddOn(env, host)
-        ? origenDelCarrito(((await leerCarrito().catch(() => null))?.body as { lines?: ServerCartLine[] } | null)?.lines ?? [])
-        : null;
+    const lineas = !piece && !viaje && cookieCarrito && cartAddOn(env, host)
+        ? ((await leerCarrito().catch(() => null))?.body as { lines?: ServerCartLine[] } | null)?.lines ?? []
+        : [];
+    const delCarrito = origenDelCarrito(lineas);
     const pieza = piece ?? viaje?.piece ?? delCarrito;
     const contact = contactFromEnv(env);
     const query = parseTripQuery(sp);
@@ -146,7 +147,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     const nearby = pieza && carrusel
         ? nearbyExperiences({
             origin: { cityName: pieza.cityName, country: pieza.country ?? null, point: await loadOriginPoint(nearDb, tourExternalId) },
-            candidates: await loadNearbyCandidates(nearDb, siteVisibility()),
+            candidates: sinLoAgregado(await loadNearbyCandidates(nearDb, siteVisibility()), lineas),
             fx,
             lang, // REQ-11428
         })
@@ -165,6 +166,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
         coveredAdapterIds: coveredRequestEntries(DEFAULT_REGISTRY, nearby.items),
         // T7 (REQ-429): primera tarjeta por formato, tras TAXONOMY_CART_ENABLED.
         firstByFormat: taxonomyCartEnabled(env),
+        requireTour: !delCarrito, // REQ-11723: con el tour ya en el carrito, los complementos salen sin exigir otro
         lang, // REQ-11428
     });
     const conTarjetas = carrusel ? { ...built, cards: localizeCards(built.cards, lang, pieza?.cityName ?? '') } : { ...built, cards: [] }; // REQ-11428
@@ -213,7 +215,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 <p className="text-sm text-slate-300">{model.piece.when} · {model.piece.cost}</p>
                             </div>
                             <SectionBoundary name="viaje-por-dia">{/* REQ-11163 */}
-                                <TripByDay view={porDia} lang={lang} milaHref={milaHref} />
+                                <TripByDay view={porDia} lang={lang} milaHref={milaHref} sinTotal={!!pago.resumen && !pago.resumen.hayAparte} />
                             </SectionBoundary>
                             {seccionPago}
                             {viaje && viaje.addons.length > 0 && (
@@ -257,7 +259,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 // REQ-11163: lo agregado desde las fichas, por día.
                                 <>
                                     <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{t.tripTitle}</h1>
-                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} /></SectionBoundary>
+                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} sinTotal={!!pago.resumen && !pago.resumen.hayAparte} /></SectionBoundary>
                                 </>
                             )}
                             {seccionPago}

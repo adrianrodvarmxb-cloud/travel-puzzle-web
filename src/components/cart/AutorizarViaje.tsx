@@ -32,12 +32,15 @@ export function AutorizarViaje({ resumen, lang, email }: { resumen: ResumenAutor
     return (
         <section data-autorizar-viaje aria-labelledby="autorizar-viaje" className="mt-8 rounded-2xl border border-[#008DFF]/40 bg-[#008DFF]/10 p-5 md:p-6">
             <h2 id="autorizar-viaje" className="text-xl font-bold text-white">{c.titulo}</h2>
+            <p data-hoy className="mt-2 text-lg font-bold text-[#EAF54F]">{c.hoy}</p>{/* REQ-11723 */}
             <ul className="mt-4 divide-y divide-white/10">
                 {resumen.piezas.map((p) => (
                     <li key={p.itemId} data-pieza-pago={p.itemId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
                         <p className="font-semibold text-white">{p.servicio}</p>
                         <p className="font-semibold text-[#EAF54F]">{mxnTexto(p.montoMxn)}</p>
-                        <p className="w-full text-sm text-slate-200">{c.opera(p.opera)} · {shortDateIn(p.fecha, lang)} · {p.politica}</p>
+                        <p className="w-full text-sm text-slate-200">{c.opera(p.opera)} · {shortDateIn(p.fecha, lang)}</p>
+                        {/* REQ-11723: cada plazo de cancelación en su renglón */}
+                        <ul data-politica className="w-full space-y-0.5 text-sm text-slate-200">{p.politica.split('. ').map((r) => <li key={r}>{r}</li>)}</ul>
                     </li>
                 ))}
             </ul>

@@ -82,3 +82,9 @@ export function origenDelCarrito(lines: readonly ServerCartLine[]): TripPiece | 
   const l = lines.filter((x) => x.city).sort((a, b) => a.date.localeCompare(b.date))[0];
   return l ? { title: l.title, date: l.date, cityName: l.city!, country: l.country ?? null, people: { adults: l.adults, children: l.children } } : null;
 }
+
+/** REQ-11723: no se sugiere lo que ya está en el carrito; la ruta de un viaje termina en su clave (`…-fch-cn-c10-001`). */
+// REQ-11723
+export function sinLoAgregado<T extends { path: string }>(candidates: readonly T[], lines: readonly Pick<ServerCartLine, "ref">[]): T[] {
+  return candidates.filter((c) => !lines.some((l) => c.path.endsWith(`-${l.ref}`)));
+}

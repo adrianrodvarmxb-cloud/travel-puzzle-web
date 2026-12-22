@@ -10,7 +10,7 @@ export const mxnTexto = (n: number) => `$${n.toFixed(2).replace(/\B(?=(\d{3})+(?
 
 export type CodigoError = "datos" | "cambio" | "sin_piezas" | "error";
 export interface PagoCopy {
-  titulo: string; opera: (p: string) => string; total: string; autoriza: string; rige: string | null; aparte: string; nombre: string; apellidos: string; correo: string; boton: string; enviando: string;
+  titulo: string; /** REQ-11723: lo primero que se lee; autorizar no cobra. */ hoy: string; opera: (p: string) => string; total: string; autoriza: string; rige: string | null; aparte: string; nombre: string; apellidos: string; correo: string; boton: string; enviando: string;
   errores: Record<CodigoError, string>;
   stripe: (folio: string, total: string) => string;
   tuViaje: string; folio: string; tarjeta: (u4: string) => string; ver: string;
@@ -20,7 +20,7 @@ export interface PagoCopy {
 
 const COPY: Record<CartLang, PagoCopy> = {
   es: {
-    titulo: "Pagas una vez y cobramos cada servicio cuando se confirma", opera: (p) => `opera ${p}`, total: "Total máximo",
+    titulo: "Pagas una vez y cobramos cada servicio cuando se confirma", hoy: "Hoy pagas $0", opera: (p) => `opera ${p}`, total: "Total máximo",
     autoriza: "Al pulsar el botón autorizas a Travel Puzzle a cobrar en tu tarjeta cada servicio de esta lista, por el monto que ves, una sola vez y solo cuando su prestador lo confirme. Te escribimos antes de cada cobro. Si un prestador no confirma, ese servicio no se cobra. Puedes quitar un servicio sin confirmar, o tu tarjeta, cuando quieras desde el enlace de tu reserva o en Mi cuenta. No usaremos tu tarjeta para nada más: la borramos cuando se resuelva el último servicio.",
     rige: null, aparte: "Los demás servicios de tu viaje no entran en este pago; los vemos contigo aparte.",
     nombre: "Tu nombre", apellidos: "Tus apellidos", correo: "Tu correo", boton: "Autorizar y pagar mi viaje", enviando: "Abriendo la página segura de pago…",
@@ -33,7 +33,7 @@ const COPY: Record<CartLang, PagoCopy> = {
     errorQuitar: "No pudimos hacer el cambio: puede que ya se haya confirmado. Actualiza la página o escríbenos por WhatsApp.", actualizar: "Actualizar",
   },
   en: {
-    titulo: "Pay once and we charge each service when it is confirmed", opera: (p) => `operated by ${p}`, total: "Maximum total",
+    titulo: "Pay once and we charge each service when it is confirmed", hoy: "You pay $0 today", opera: (p) => `operated by ${p}`, total: "Maximum total",
     autoriza: "By pressing the button you authorize Travel Puzzle to charge your card for each service on this list, for the amount you see, once only and only when its provider confirms it. We email you before each charge. If a provider does not confirm, that service is not charged. You can remove an unconfirmed service, or your card, at any time from your booking link or in My account. We will not use your card for anything else: we delete it once the last service is resolved.",
     rige: "The Spanish text governs.", aparte: "The other services of your trip are not part of this payment; we will arrange them with you separately.",
     nombre: "Your first name", apellidos: "Your last name", correo: "Your email", boton: "Authorize and pay for my trip", enviando: "Opening the secure payment page…",
@@ -46,7 +46,7 @@ const COPY: Record<CartLang, PagoCopy> = {
     errorQuitar: "We could not make the change: it may already be confirmed. Refresh the page or message us on WhatsApp.", actualizar: "Refresh",
   },
   pt: {
-    titulo: "Você paga uma vez e cobramos cada serviço quando for confirmado", opera: (p) => `operado por ${p}`, total: "Total máximo",
+    titulo: "Você paga uma vez e cobramos cada serviço quando for confirmado", hoy: "Hoje você paga $0", opera: (p) => `operado por ${p}`, total: "Total máximo",
     autoriza: "Ao pressionar o botão você autoriza a Travel Puzzle a cobrar no seu cartão cada serviço desta lista, pelo valor que você vê, uma única vez e somente quando o prestador confirmar. Escrevemos antes de cada cobrança. Se um prestador não confirmar, esse serviço não é cobrado. Você pode remover um serviço não confirmado, ou o seu cartão, quando quiser pelo link da sua reserva ou em Minha conta. Não usaremos o seu cartão para mais nada: nós o apagamos quando o último serviço for resolvido.",
     rige: "Vale o texto em espanhol.", aparte: "Os outros serviços da sua viagem não entram neste pagamento; combinamos com você à parte.",
     nombre: "Seu nome", apellidos: "Seu sobrenome", correo: "Seu e-mail", boton: "Autorizar e pagar minha viagem", enviando: "Abrindo a página segura de pagamento…",
@@ -59,7 +59,7 @@ const COPY: Record<CartLang, PagoCopy> = {
     errorQuitar: "Não conseguimos fazer a mudança: talvez já tenha sido confirmado. Atualize a página ou escreva para nós pelo WhatsApp.", actualizar: "Atualizar",
   },
   fr: {
-    titulo: "Vous payez une fois et nous débitons chaque service à sa confirmation", opera: (p) => `opéré par ${p}`, total: "Total maximum",
+    titulo: "Vous payez une fois et nous débitons chaque service à sa confirmation", hoy: "Aujourd'hui, vous payez 0 $", opera: (p) => `opéré par ${p}`, total: "Total maximum",
     autoriza: "En appuyant sur le bouton, vous autorisez Travel Puzzle à débiter votre carte pour chaque service de cette liste, du montant affiché, une seule fois et uniquement lorsque son prestataire le confirme. Nous vous écrivons avant chaque débit. Si un prestataire ne confirme pas, ce service n'est pas débité. Vous pouvez retirer un service non confirmé, ou votre carte, à tout moment depuis le lien de votre réservation ou dans Mon compte. Nous n'utiliserons votre carte pour rien d'autre : nous la supprimons lorsque le dernier service est réglé.",
     rige: "Le texte espagnol fait foi.", aparte: "Les autres services de votre voyage ne font pas partie de ce paiement ; nous les organisons avec vous séparément.",
     nombre: "Votre prénom", apellidos: "Votre nom", correo: "Votre e-mail", boton: "Autoriser et payer mon voyage", enviando: "Ouverture de la page de paiement sécurisée…",
@@ -72,7 +72,7 @@ const COPY: Record<CartLang, PagoCopy> = {
     errorQuitar: "Nous n'avons pas pu faire la modification : le service est peut-être déjà confirmé. Actualisez la page ou écrivez-nous sur WhatsApp.", actualizar: "Actualiser",
   },
   it: {
-    titulo: "Paghi una volta e addebitiamo ogni servizio quando viene confermato", opera: (p) => `operato da ${p}`, total: "Totale massimo",
+    titulo: "Paghi una volta e addebitiamo ogni servizio quando viene confermato", hoy: "Oggi paghi $0", opera: (p) => `operato da ${p}`, total: "Totale massimo",
     autoriza: "Premendo il pulsante autorizzi Travel Puzzle ad addebitare sulla tua carta ogni servizio di questo elenco, per l'importo che vedi, una sola volta e solo quando il fornitore lo conferma. Ti scriviamo prima di ogni addebito. Se un fornitore non conferma, quel servizio non viene addebitato. Puoi rimuovere un servizio non confermato, o la tua carta, quando vuoi dal link della tua prenotazione o in Il mio account. Non useremo la tua carta per nient'altro: la eliminiamo quando l'ultimo servizio è definito.",
     rige: "Fa fede il testo in spagnolo.", aparte: "Gli altri servizi del tuo viaggio non rientrano in questo pagamento; li organizziamo con te a parte.",
     nombre: "Il tuo nome", apellidos: "Il tuo cognome", correo: "La tua email", boton: "Autorizza e paga il mio viaggio", enviando: "Apertura della pagina di pagamento sicura…",
@@ -85,7 +85,7 @@ const COPY: Record<CartLang, PagoCopy> = {
     errorQuitar: "Non siamo riusciti a fare la modifica: potrebbe essere già confermato. Aggiorna la pagina o scrivici su WhatsApp.", actualizar: "Aggiorna",
   },
   de: {
-    titulo: "Du zahlst einmal und wir buchen jede Leistung bei Bestätigung ab", opera: (p) => `durchgeführt von ${p}`, total: "Höchstbetrag gesamt",
+    titulo: "Du zahlst einmal und wir buchen jede Leistung bei Bestätigung ab", hoy: "Heute zahlst du 0 $", opera: (p) => `durchgeführt von ${p}`, total: "Höchstbetrag gesamt",
     autoriza: "Mit dem Klick auf den Button autorisierst du Travel Puzzle, deine Karte für jede Leistung dieser Liste mit dem angezeigten Betrag zu belasten, nur einmal und erst, wenn der Anbieter sie bestätigt. Wir schreiben dir vor jeder Abbuchung. Bestätigt ein Anbieter nicht, wird diese Leistung nicht abgebucht. Du kannst eine unbestätigte Leistung oder deine Karte jederzeit über den Link deiner Buchung oder in Mein Konto entfernen. Wir verwenden deine Karte für nichts anderes: Wir löschen sie, sobald die letzte Leistung geklärt ist.",
     rige: "Maßgeblich ist der spanische Text.", aparte: "Die anderen Leistungen deiner Reise sind nicht Teil dieser Zahlung; wir klären sie separat mit dir.",
     nombre: "Dein Vorname", apellidos: "Dein Nachname", correo: "Deine E-Mail", boton: "Autorisieren und meine Reise bezahlen", enviando: "Die sichere Zahlungsseite wird geöffnet…",
