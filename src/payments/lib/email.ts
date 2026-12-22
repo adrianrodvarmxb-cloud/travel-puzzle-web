@@ -42,9 +42,10 @@ function reclamoBlock(i: PayMailInput, lang: string): { html: string; text: stri
 function avisosBlock(i: PayMailInput): { html: string; text: string[] } {
   const a = (i.avisos ?? []).map((x) => x.trim()).filter(Boolean);
   if (!a.length) return { html: "", text: [] };
-  const html = `<div data-avisos style="margin-top:16px;padding:12px 16px;border:1px solid ${UI.LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${UI.N9}">Importante</p>${a
+  const titulo = { es: "Importante", en: "Important", pt: "Importante", fr: "Important", de: "Wichtig", it: "Importante" }[idiomaRetencion(i.idioma)]; // REQ-11862
+  const html = `<div data-avisos style="margin-top:16px;padding:12px 16px;border:1px solid ${UI.LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${UI.N9}">${titulo}</p>${a
     .map((l) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${UI.N9}">${esc(l)}</p>`).join("")}</div>`;
-  return { html, text: ["", "Importante:", ...a] };
+  return { html, text: ["", `${titulo}:`, ...a] };
 }
 
 // REQ-3523: constancia con membrete (el correo ya va con la marca) y los datos de la agencia.
@@ -73,8 +74,10 @@ function constancia(i: PayMailInput, opts: { confirmada?: boolean } = {}): { htm
     ...(credenciales().profeco ? [`${t.profeco} ${credenciales().profeco}: ${site}${CONTRATO_PROFECO_PATH}`] : []),
     ...(opts.confirmada ? [] : [t.llega]),
   ];
-  const html = `<div style="margin-top:18px;padding:14px 16px;border:1px solid ${UI.LINE};border-radius:12px"><p style="margin:0 0 6px;font-weight:700;color:${UI.N9}">${esc(lineas[0])}</p>${lineas
-    .slice(1).map((l) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${UI.N9}">${esc(l)}</p>`).join("")}</div>`;
+  // REQ-11862 (UX-71, UX-81): el título es encabezado y en el HTML el enlace lleva su nombre, no la dirección; el texto plano la conserva.
+  const enlazada = (l: string) => esc(l).replace(/([^·:]+?): (https?:\/\/[^\s·]+)/g, (_, nombre: string, url: string) => `${/^\s/.test(nombre) ? " " : ""}<a href="${url}" style="color:${UI.N9};text-decoration:underline">${nombre.trim()}</a>`);
+  const html = `<div style="margin-top:18px;padding:14px 16px;border:1px solid ${UI.LINE};border-radius:12px"><h2 style="margin:0 0 6px;font-size:16px;color:${UI.N9}">${esc(lineas[0])}</h2>${lineas
+    .slice(1).map((l) => `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:${UI.N9}">${enlazada(l)}</p>`).join("")}</div>`;
   return { html, text: lineas };
 }
 
@@ -134,49 +137,49 @@ function summary(i: PayMailInput, conOperador = false) {
  */
 const PAGOS: Record<IdiomaRetencion, {
   linkAsunto: string; linkLead: (n: string) => string; linkNota: string; pagar: string; dudaPago: string;
-  paidAsunto: string; paidTitulo: string; paidLead: (n: string) => string; paidConfirmada: (n: string) => string; duda: string;
+  paidAsunto: string; paidTitulo: string; titConfirmada: string; paidLead: (n: string) => string; paidConfirmada: (n: string) => string; duda: string;
   libreAsunto: string; libreTitulo: string; libreLead: (n: string, m: string) => string; conAlt: string; sinAlt: string; otraFecha: string;
   anticipo: string; saldo: string;
   constancia: string; agencia: string; servicio: string; fecha: string; personas: string; pagado: string; por: string; profeco: string; llega: string;
 }> = {
   es: {
     linkAsunto: "Tu enlace de pago", linkLead: (n) => `Hola ${n}, confirmamos lugar para tu viaje. Puedes pagar con tarjeta en el enlace seguro de Stripe.`, linkNota: "El enlace es válido por 24 horas. Si vence, escríbenos y te mandamos uno nuevo.", pagar: "Pagar con tarjeta", dudaPago: "tengo una duda sobre mi pago",
-    paidAsunto: "Recibimos tu pago", paidTitulo: "Pago recibido", paidLead: (n) => `Gracias, ${n}. Recibimos tu pago; te escribimos con la confirmación de tu viaje.`, paidConfirmada: (n) => `Gracias, ${n}. Hicimos el cargo: tu reserva ya está confirmada por el operador.`, duda: "tengo una duda",
+    paidAsunto: "Recibimos tu pago", paidTitulo: "Pago recibido", titConfirmada: "Reserva confirmada", paidLead: (n) => `Gracias, ${n}. Recibimos tu pago; te escribimos con la confirmación de tu viaje.`, paidConfirmada: (n) => `Gracias, ${n}. Hicimos el cargo: tu reserva ya está confirmada por el operador.`, duda: "tengo una duda",
     libreAsunto: "Liberamos tu tarjeta", libreTitulo: "Tu tarjeta quedó libre", libreLead: (n, m) => `Hola ${n}, no pudimos confirmar tu viaje y liberamos la retención de ${m} en tu tarjeta, sin cargo. Tu banco puede tardar unos días en mostrarlo.`,
     conAlt: "Puedes elegir otra fecha del mismo tour u otra opción en la misma ciudad aquí abajo; si prefieres, escríbenos y te ayudamos.", sinAlt: "Si quieres, escríbenos y te ayudamos a elegir otra fecha u otra opción.", otraFecha: "quiero elegir otra fecha u otra opción",
     anticipo: "Anticipo", saldo: "Saldo", constancia: "Constancia de contratación", agencia: "Agencia", servicio: "Servicio", fecha: "Fecha", personas: "Personas", pagado: "Pago recibido", por: "por", profeco: "Contrato de adhesión registrado ante Profeco No.", llega: "La confirmación del prestador final te la enviamos en cuanto la emita.",
   },
   en: {
     linkAsunto: "Your payment link", linkLead: (n) => `Hi ${n}, we have a place for your trip. You can pay by card through Stripe's secure link.`, linkNota: "The link is valid for 24 hours. If it expires, write to us and we'll send a new one.", pagar: "Pay by card", dudaPago: "I have a question about my payment",
-    paidAsunto: "We received your payment", paidTitulo: "Payment received", paidLead: (n) => `Thank you, ${n}. We received your payment and will write to you with your trip confirmation.`, paidConfirmada: (n) => `Thank you, ${n}. Your card has been charged: your booking is already confirmed by the operator.`, duda: "I have a question",
+    paidAsunto: "We received your payment", paidTitulo: "Payment received", titConfirmada: "Booking confirmed", paidLead: (n) => `Thank you, ${n}. We received your payment and will write to you with your trip confirmation.`, paidConfirmada: (n) => `Thank you, ${n}. Your card has been charged: your booking is already confirmed by the operator.`, duda: "I have a question",
     libreAsunto: "We released your card", libreTitulo: "Your card is free", libreLead: (n, m) => `Hi ${n}, we couldn't confirm your trip, so we released the ${m} hold on your card. You were not charged. Your bank may take a few days to show it.`,
     conAlt: "You can pick another date for the same tour or another option in the same city below, or write to us and we'll help.", sinAlt: "Write to us and we'll help you pick another date or option.", otraFecha: "I'd like to pick another date or option",
     anticipo: "Deposit", saldo: "Balance", constancia: "Proof of booking", agencia: "Agency", servicio: "Service", fecha: "Date", personas: "Travelers", pagado: "Payment received", por: "of", profeco: "Consumer contract registered with Profeco No.", llega: "We'll send you the provider's confirmation as soon as it is issued.",
   },
   pt: {
     linkAsunto: "Seu link de pagamento", linkLead: (n) => `Olá ${n}, temos vaga para sua viagem. Você pode pagar com cartão pelo link seguro da Stripe.`, linkNota: "O link vale por 24 horas. Se vencer, escreva para nós e enviamos outro.", pagar: "Pagar com cartão", dudaPago: "tenho uma dúvida sobre meu pagamento",
-    paidAsunto: "Recebemos seu pagamento", paidTitulo: "Pagamento recebido", paidLead: (n) => `Obrigado, ${n}. Recebemos seu pagamento e vamos enviar a confirmação da sua viagem.`, paidConfirmada: (n) => `Obrigado, ${n}. A cobrança foi feita: sua reserva já está confirmada pelo operador.`, duda: "tenho uma dúvida",
+    paidAsunto: "Recebemos seu pagamento", paidTitulo: "Pagamento recebido", titConfirmada: "Reserva confirmada", paidLead: (n) => `Obrigado, ${n}. Recebemos seu pagamento e vamos enviar a confirmação da sua viagem.`, paidConfirmada: (n) => `Obrigado, ${n}. A cobrança foi feita: sua reserva já está confirmada pelo operador.`, duda: "tenho uma dúvida",
     libreAsunto: "Liberamos seu cartão", libreTitulo: "Seu cartão está livre", libreLead: (n, m) => `Olá ${n}, não conseguimos confirmar sua viagem e liberamos a retenção de ${m} no seu cartão, sem cobrança. Seu banco pode levar alguns dias para mostrar.`,
     conAlt: "Você pode escolher outra data do mesmo passeio ou outra opção na mesma cidade abaixo; se preferir, escreva para nós.", sinAlt: "Escreva para nós e ajudamos você a escolher outra data ou opção.", otraFecha: "quero escolher outra data ou opção",
     anticipo: "Sinal", saldo: "Saldo", constancia: "Comprovante de contratação", agencia: "Agência", servicio: "Serviço", fecha: "Data", personas: "Viajantes", pagado: "Pagamento recebido", por: "de", profeco: "Contrato de adesão registrado na Profeco nº", llega: "Enviaremos a confirmação do prestador assim que for emitida.",
   },
   fr: {
     linkAsunto: "Votre lien de paiement", linkLead: (n) => `Bonjour ${n}, nous avons de la place pour votre voyage. Vous pouvez payer par carte via le lien sécurisé Stripe.`, linkNota: "Le lien est valable 24 heures. S'il expire, écrivez-nous et nous vous en enverrons un autre.", pagar: "Payer par carte", dudaPago: "j'ai une question sur mon paiement",
-    paidAsunto: "Nous avons reçu votre paiement", paidTitulo: "Paiement reçu", paidLead: (n) => `Merci, ${n}. Nous avons reçu votre paiement et vous écrirons avec la confirmation de votre voyage.`, paidConfirmada: (n) => `Merci, ${n}. Votre carte a été débitée : votre réservation est déjà confirmée par l'opérateur.`, duda: "j'ai une question",
+    paidAsunto: "Nous avons reçu votre paiement", paidTitulo: "Paiement reçu", titConfirmada: "Réservation confirmée", paidLead: (n) => `Merci, ${n}. Nous avons reçu votre paiement et vous écrirons avec la confirmation de votre voyage.`, paidConfirmada: (n) => `Merci, ${n}. Votre carte a été débitée : votre réservation est déjà confirmée par l'opérateur.`, duda: "j'ai une question",
     libreAsunto: "Nous avons libéré votre carte", libreTitulo: "Votre carte est libérée", libreLead: (n, m) => `Bonjour ${n}, nous n'avons pas pu confirmer votre voyage et avons libéré le blocage de ${m} sur votre carte, sans débit. Votre banque peut mettre quelques jours à l'afficher.`,
     conAlt: "Vous pouvez choisir ci-dessous une autre date pour la même visite ou une autre option dans la même ville, ou nous écrire.", sinAlt: "Écrivez-nous et nous vous aiderons à choisir une autre date ou option.", otraFecha: "je voudrais choisir une autre date ou option",
     anticipo: "Acompte", saldo: "Solde", constancia: "Attestation de réservation", agencia: "Agence", servicio: "Service", fecha: "Date", personas: "Voyageurs", pagado: "Paiement reçu", por: "de", profeco: "Contrat d'adhésion enregistré auprès de la Profeco n°", llega: "Nous vous enverrons la confirmation du prestataire dès qu'elle sera émise.",
   },
   de: {
     linkAsunto: "Ihr Zahlungslink", linkLead: (n) => `Hallo ${n}, wir haben einen Platz für Ihre Reise. Sie können per Karte über den sicheren Stripe-Link bezahlen.`, linkNota: "Der Link gilt 24 Stunden. Läuft er ab, schreiben Sie uns und wir senden einen neuen.", pagar: "Mit Karte bezahlen", dudaPago: "ich habe eine Frage zu meiner Zahlung",
-    paidAsunto: "Wir haben Ihre Zahlung erhalten", paidTitulo: "Zahlung erhalten", paidLead: (n) => `Danke, ${n}. Wir haben Ihre Zahlung erhalten und schreiben Ihnen mit der Bestätigung Ihrer Reise.`, paidConfirmada: (n) => `Danke, ${n}. Ihre Karte wurde belastet: Ihre Buchung ist bereits vom Veranstalter bestätigt.`, duda: "ich habe eine Frage",
+    paidAsunto: "Wir haben Ihre Zahlung erhalten", paidTitulo: "Zahlung erhalten", titConfirmada: "Buchung bestätigt", paidLead: (n) => `Danke, ${n}. Wir haben Ihre Zahlung erhalten und schreiben Ihnen mit der Bestätigung Ihrer Reise.`, paidConfirmada: (n) => `Danke, ${n}. Ihre Karte wurde belastet: Ihre Buchung ist bereits vom Veranstalter bestätigt.`, duda: "ich habe eine Frage",
     libreAsunto: "Wir haben Ihre Karte freigegeben", libreTitulo: "Ihre Karte ist wieder frei", libreLead: (n, m) => `Hallo ${n}, wir konnten Ihre Reise nicht bestätigen und haben die Reservierung von ${m} auf Ihrer Karte aufgehoben, ohne Abbuchung. Ihre Bank zeigt das eventuell erst in einigen Tagen an.`,
     conAlt: "Unten können Sie einen anderen Termin derselben Tour oder eine andere Option in derselben Stadt wählen, oder schreiben Sie uns.", sinAlt: "Schreiben Sie uns, wir helfen Ihnen bei einem anderen Termin oder Angebot.", otraFecha: "ich möchte einen anderen Termin oder ein anderes Angebot",
     anticipo: "Anzahlung", saldo: "Restbetrag", constancia: "Buchungsnachweis", agencia: "Agentur", servicio: "Leistung", fecha: "Datum", personas: "Reisende", pagado: "Zahlung erhalten", por: "über", profeco: "Verbrauchervertrag, registriert bei Profeco Nr.", llega: "Die Bestätigung des Leistungsträgers senden wir Ihnen, sobald sie vorliegt.",
   },
   it: {
     linkAsunto: "Il tuo link di pagamento", linkLead: (n) => `Ciao ${n}, abbiamo posto per il tuo viaggio. Puoi pagare con carta tramite il link sicuro di Stripe.`, linkNota: "Il link vale 24 ore. Se scade, scrivici e te ne inviamo un altro.", pagar: "Paga con carta", dudaPago: "ho una domanda sul mio pagamento",
-    paidAsunto: "Abbiamo ricevuto il tuo pagamento", paidTitulo: "Pagamento ricevuto", paidLead: (n) => `Grazie, ${n}. Abbiamo ricevuto il tuo pagamento e ti scriveremo con la conferma del viaggio.`, paidConfirmada: (n) => `Grazie, ${n}. L'addebito è stato effettuato: la tua prenotazione è già confermata dall'operatore.`, duda: "ho una domanda",
+    paidAsunto: "Abbiamo ricevuto il tuo pagamento", paidTitulo: "Pagamento ricevuto", titConfirmada: "Prenotazione confermata", paidLead: (n) => `Grazie, ${n}. Abbiamo ricevuto il tuo pagamento e ti scriveremo con la conferma del viaggio.`, paidConfirmada: (n) => `Grazie, ${n}. L'addebito è stato effettuato: la tua prenotazione è già confermata dall'operatore.`, duda: "ho una domanda",
     libreAsunto: "Abbiamo sbloccato la tua carta", libreTitulo: "La tua carta è libera", libreLead: (n, m) => `Ciao ${n}, non siamo riusciti a confermare il viaggio e abbiamo sbloccato l'importo di ${m} sulla tua carta, senza addebito. La banca può impiegare qualche giorno a mostrarlo.`,
     conAlt: "Qui sotto puoi scegliere un'altra data dello stesso tour o un'altra opzione nella stessa città, oppure scrivici.", sinAlt: "Scrivici e ti aiutiamo a scegliere un'altra data o opzione.", otraFecha: "vorrei scegliere un'altra data o opzione",
     anticipo: "Acconto", saldo: "Saldo", constancia: "Attestazione di prenotazione", agencia: "Agenzia", servicio: "Servizio", fecha: "Data", personas: "Viaggiatori", pagado: "Pagamento ricevuto", por: "di", profeco: "Contratto di adesione registrato presso Profeco n.", llega: "Ti invieremo la conferma del fornitore appena sarà emessa.",
@@ -215,7 +218,7 @@ export function buildPaidCustomerEmail(i: PayMailInput, opts: { confirmada?: boo
   const s = summary(i, !c); // REQ-10794: el operador va en la constancia; sin constancia, en el resumen
   const m = mila(i, t.duda);
   const body = `<tr><td style="padding:26px 26px 0">
-<h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">${esc(t.paidTitulo)}</h1>
+<h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${UI.N9}">${esc(opts.confirmada ? t.titConfirmada : t.paidTitulo) /* UX-80 */}</h1>
 <p style="font-size:15px;line-height:1.55;color:${UI.N9};margin:0">${esc(lead)}</p>
 ${s.html}${avisosBlock(i).html}${reclamoBlock(i, lang).html}${c ? c.html : ""}
 </td></tr>

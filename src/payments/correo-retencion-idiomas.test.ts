@@ -101,3 +101,14 @@ describe("REQ-11862: enlace, pago y liberación en el idioma de la compra y sin 
 it("REQ-11862: el concepto del anticipo sale traducido", () => {
   expect(buildPaidCustomerEmail({ ref: "SOL-1", tripTitle: "Tour", firstName: "Ann", kind: "anticipo", centavos: 1000, logoUrl: "https://x/l.png", idioma: "en" }).text).toContain("Item: Deposit");
 });
+
+it("REQ-11862: mejoras de la guía (UX-71, UX-80, UX-81): título con el estado, enlaces con nombre y «Importante» en el idioma", () => {
+  const m = buildPaidCustomerEmail({ ref: "SOL-1", tripTitle: "Tour", firstName: "Ann", kind: "total", centavos: 1000, logoUrl: "https://x/l.png", idioma: "en", empresa: "Travel Puzzle", siteUrl: "https://tp.mx", avisos: ["VAT"] }, { confirmada: true });
+  expect(m.html).toContain(">Booking confirmed</h1>");
+  expect(m.html).toContain(">Proof of booking</h2>");
+  expect(m.html).toMatch(/<a href="https:\/\/tp\.mx\/terminos"[^>]*>Terms and conditions<\/a>/);
+  expect(m.html).not.toContain(">https://tp.mx");
+  expect(m.text).toContain("Terms and conditions: https://tp.mx/terminos");
+  expect(m.html).toContain("Important");
+  expect(m.html).not.toContain("Importante");
+});
