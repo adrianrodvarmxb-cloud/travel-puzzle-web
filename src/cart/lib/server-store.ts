@@ -6,6 +6,7 @@
  */
 import { z } from "zod";
 import { motivoCarrito } from "./combinable";
+import { eventoDeLinea, type EventoDeLinea } from "./evento";
 import { carriesMinor, guardianMissingText, guardianRecord, parseGuardianRecord, type GuardianRecord } from "@/trips/lib/guardian";
 
 export const MAX_LINES = 30;
@@ -16,9 +17,17 @@ export type LineKind = "experiencia" | "traslado";
 /** `guardian`: REQ-11410, casilla del padre, madre o tutor (obligatoria con menores; no se guarda tal cual, ver `minorGuardian`). */
 export interface AddInput { ref: string; date: string; adults: number; children: number; kind: LineKind; guardian?: boolean; /** REQ-11723: opción y adicionales del viaje, por id (el precio lo pone el servidor). */ optionId?: string; addonIds?: string[] }
 
+/** REQ-11737: foto, enlace y operador de la ficha para la pantalla del carrito. Un dato raro se descarta; las líneas viejas no lo traen. */
+export const fichaDeLinea = z.object({
+  path: z.string().regex(/^\/(?:tours|viajes)(?:\/[a-z0-9-]+){1,2}$/).max(240),
+  image: z.string().regex(/^(?:https:\/\/|\/(?!\/))\S+$/).max(600).optional().catch(undefined),
+  operator: z.string().min(1).max(120).optional().catch(undefined),
+});
+export type FichaDeLinea = z.infer<typeof fichaDeLinea>;
+
 /** Lo que el servidor resuelve del catálogo para una referencia. */
 /** `amount` = total de la línea para las personas pedidas (lo calcula el servidor). */
-export interface PricedPiece { provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; /** REQ-11650: ISO-2 del país de la ficha */ country?: string; /** REQ-11723 */ city?: string }
+export interface PricedPiece { provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; /** REQ-11650: ISO-2 del país de la ficha */ country?: string; /** REQ-11723 */ city?: string; /** REQ-11737 */ ficha?: FichaDeLinea; /** REQ-11738: horario que cobra su operador en su página (segundo pago). */ evento?: EventoDeLinea }
 
 export interface ServerCartLine extends Omit<AddInput, "guardian"> {
   provider: string; title: string; quote: boolean; amount: number | null; currency: string | null; addedAt: string;
@@ -30,6 +39,9 @@ export interface ServerCartLine extends Omit<AddInput, "guardian"> {
   country?: string;
   /** REQ-11723: ciudad de la pieza, para los complementos de «Arma tu viaje»; las líneas viejas no la traen. */
   city?: string;
+  ficha?: FichaDeLinea;
+  /** REQ-11738 */
+  evento?: EventoDeLinea;
 }
 
 /**
@@ -82,11 +94,11 @@ export function addLine(cart: ServerCart, addInput: AddInput, piece: PricedPiece
   const { guardian: confirmed, ...input } = addInput;
   // REQ-11410: con menores, la confirmación queda en la línea con la hora del alta.
   const minorGuardian = guardianRecord(input, { confirmed: confirmed === true, lang, channel: "arma-tu-viaje", at: new Date(addedAt) });
-  if (piece.provider === FREETOUR) throw new ServerCartError("Esta pieza no se agrega desde la ficha.");
+  if (piece.provider === FREETOUR && !piece.evento) throw new ServerCartError("Esta pieza no se agrega desde la ficha.");
   const priced = piece.quote || piece.amount === null || piece.currency === null
     ? { quote: true, amount: null, currency: null }
     : { quote: false, amount: piece.amount, currency: piece.currency };
-  const line: ServerCartLine = { ...input, addonIds: input.addonIds ?? [] /* REQ-11724 */, provider: piece.provider, title: piece.title, ...priced, addedAt, ...(minorGuardian ? { minorGuardian } : {}), ...(piece.country ? { country: piece.country } : {}), ...(piece.city ? { city: piece.city } : {}) }; // REQ-11650 REQ-11723
+  const line: ServerCartLine = { ...input, addonIds: input.addonIds ?? [] /* REQ-11724 */, provider: piece.provider, title: piece.title, ...priced, addedAt, ...(minorGuardian ? { minorGuardian } : {}), ...(piece.country ? { country: piece.country } : {}), ...(piece.city ? { city: piece.city } : {}), ...(piece.ficha ? { ficha: piece.ficha } : {}), ...(piece.evento ? { evento: piece.evento } : {}) }; // REQ-11650 REQ-11723 REQ-11737 REQ-11738
   const i = cart.lines.findIndex((l) => l.ref === input.ref && l.date === input.date);
   if (i >= 0) {
     const lines = cart.lines.slice();
@@ -154,13 +166,15 @@ const storedLine = z.object({
   minorGuardian: z.unknown().optional().transform((v) => parseGuardianRecord(v) ?? undefined),
   country: z.string().regex(/^[A-Z]{2}$/).optional().catch(undefined), // REQ-11650: un país raro se descarta (la línea sigue)
   city: z.string().min(1).max(120).optional().catch(undefined), // REQ-11723
+  ficha: fichaDeLinea.optional().catch(undefined), // REQ-11737
+  evento: eventoDeLinea.optional().catch(undefined), // REQ-11738
   optionId: z.string().min(1).max(80).optional(), // REQ-11724: si no cuadra, la línea se descarta (nunca se cobra otra opción)
   addonIds: z.array(z.string().min(1).max(80)).max(20).optional(),
 });
 
 /**
- * Lee las líneas guardadas en base (columna JSON de `ServerCart`). Una línea que no pasa el esquema, de FREETOUR o
- * repetida se descarta y se cuenta (regla 8 del blindaje: un registro malo no tumba la página); nunca más de `MAX_LINES`.
+ * Lee las líneas guardadas en base (columna JSON de `ServerCart`). Una línea que no pasa el esquema, de FREETOUR sin
+ * su horario o repetida se descarta y se cuenta (regla 8 del blindaje: un registro malo no tumba la página); nunca más de `MAX_LINES`.
  */
 // REQ-11163
 export function parseStoredLines(raw: string | null | undefined): { lines: ServerCartLine[]; dropped: number } {
@@ -171,7 +185,7 @@ export function parseStoredLines(raw: string | null | undefined): { lines: Serve
   let dropped = 0;
   for (const item of data) {
     const r = storedLine.safeParse(item);
-    if (!r.success || r.data.provider === FREETOUR || lines.length >= MAX_LINES
+    if (!r.success || (r.data.provider === FREETOUR && !r.data.evento) || lines.length >= MAX_LINES
       || lines.some((l) => l.ref === r.data.ref && l.date === r.data.date)) { dropped++; continue; }
     const { minorGuardian, ...rest } = r.data;
     const l: ServerCartLine = minorGuardian ? { ...rest, minorGuardian } : rest;
