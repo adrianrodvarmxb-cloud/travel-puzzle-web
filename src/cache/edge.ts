@@ -47,6 +47,11 @@ export const POLICY = {
    * una por visitante. Sin copia vencida: la reserva vuelve a confirmar con el proveedor, como en los referentes.
    */
   disponibilidad: { ttlSec: 60, staleSec: 0 },
+  /**
+   * REQ-11776 (issue #1648): índice de tours de la búsqueda de Mila. Con 5 min y por centro de datos, la primera búsqueda lo
+   * armaba de D1 (~39 mil filas, 2–5 s) y Mila corta a los 3.5 s. 3 h en KV y la vencida se sirve hasta cumplir 1 día.
+   */
+  agenteTours: { ttlSec: 3 * 3600, staleSec: 21 * 3600 },
   tourDetail: { ttlSec: 600, staleSec: 6 * 3600 },
   countries: { ttlSec: 3600, staleSec: 24 * 3600 },
   /**

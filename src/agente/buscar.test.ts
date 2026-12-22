@@ -3,7 +3,12 @@ import { describe, it, expect, vi } from "vitest";
 import { buscarAgente } from "./buscar";
 import { indiceTours, prefiltroTours, type TourIndiceRow } from "./lib/catalogo";
 import { evaluarSaludAgente, UMBRAL_AVISO_MS } from "./lib/salud";
-import type { CatalogoDeps } from "./catalogo";
+import { indiceToursAgente, type CatalogoDeps } from "./catalogo";
+import { KV_FAMILIES, LEASE_FAMILIES } from "@/cache/lib/tiered-l2";
+
+const mem = vi.hoisted(() => ({ llaves: [] as { key: string; policy: unknown; opts: unknown }[], filas: [] as Record<string, unknown>[] }));
+vi.mock("@/lib/prisma", () => ({ getD1: () => ({ prepare: () => ({ bind: () => ({ all: async () => ({ results: mem.filas }) }) }) }) }));
+vi.mock("@/cache/edge", async (real) => ({ ...(await real<typeof import("@/cache/edge")>()), cached: (key: string, policy: unknown, load: () => unknown, opts: unknown) => { mem.llaves.push({ key, policy, opts }); return load(); } }));
 
 const rates = { USD: 18, EUR: 20.5, date: "10/12/2026" };
 const fila = (i: number, title: string, ciudad: string, providerId = "tangol", priceValue = 98, priceCurrency = "USD") => ({
@@ -52,5 +57,34 @@ describe("REQ-11236: búsqueda de Mila confiable y a tiempo", () => {
     expect(evaluarSaludAgente(200, [{ q: "Barcelona", ms: UMBRAL_AVISO_MS + 1, resultados: 2 }])).toContain("tarda 1501 ms en «Barcelona»");
     expect(evaluarSaludAgente(200, [{ q: "Barcelona", ms: 10, resultados: 0, error: "D1" }])).toContain("falla en «Barcelona» (D1)");
     expect(evaluarSaludAgente(200, [{ q: "a", ms: 10, resultados: 0 }, { q: "b", ms: 10, resultados: 0 }])).toContain("no encuentra nada");
+  });
+});
+
+// #1648: la primera búsqueda armaba el índice de D1 (~39 mil filas) cada 5 min en cada centro de datos: 2.0 → 5.4 s.
+describe("REQ-11776: la búsqueda de Mila no arma el índice mientras el cliente espera", () => {
+  it("REQ-11776: el índice vive en KV con candado y la copia vencida se sirve mientras se rearma; dura a lo más un día", async () => {
+    mem.llaves = [];
+    await indiceToursAgente("es", { freetour: true });
+    const [{ key, policy, opts }] = mem.llaves;
+    expect(key.split("?")[0]).toBe("agenteTours");
+    expect(KV_FAMILIES).toContain("agenteTours");
+    expect(LEASE_FAMILIES).toContain("agenteTours");
+    expect(opts).toEqual({ swr: true });
+    const { ttlSec, staleSec } = policy as { ttlSec: number; staleSec: number };
+    expect(ttlSec).toBe(3 * 3600);
+    expect(ttlSec + staleSec).toBe(86400);
+  });
+  it("REQ-11776: apagar un proveedor cambia la llave: no se sirve su copia guardada", async () => {
+    mem.llaves = [];
+    await indiceToursAgente("es");
+    vi.stubEnv("TANGOL_ENABLED", process.env.TANGOL_ENABLED === "true" ? "false" : "true");
+    await indiceToursAgente("es");
+    vi.unstubAllEnvs();
+    expect(mem.llaves[0].key).not.toBe(mem.llaves[1].key);
+  });
+  it("REQ-11776: guarda solo las 5 fechas que la búsqueda muestra", async () => {
+    const fechas = Array.from({ length: 30 }, (_, i) => `2027-01-${String(i + 1).padStart(2, "0")}`);
+    mem.filas = [{ id: "t1", priceValue: "98", departureDates: JSON.stringify(fechas) }];
+    expect(await indiceToursAgente("es")).toEqual([{ id: "t1", priceValue: 98, departureDates: fechas.slice(0, 5) }]);
   });
 });

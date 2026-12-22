@@ -1,7 +1,7 @@
 // Catálogo para el agente de WhatsApp (REQ-148..152). Orquesta: lee las tarjetas publicadas (con su caché) y las
 // agencias; la lógica pura vive en ./lib/catalogo. Las dependencias llegan por parámetro.
 import type { TripCard } from "@/trips/public-load";
-import { aTourAgente, FREETOUR, indiceTours, type IndiceTours, type TourIndiceRow, type ViajeAgente } from "./lib/catalogo";
+import { aTourAgente, fechas, FREETOUR, indiceTours, type IndiceTours, type TourIndiceRow, type ViajeAgente } from "./lib/catalogo";
 import type { FxRates } from "@/trips/lib/money";
 
 export interface CatalogoDeps {
@@ -18,7 +18,7 @@ export const toursProveedoresAgente = (o: { freetour?: boolean } = {}): string[]
 
 /**
  * REQ-11236: índice de búsqueda precalculado por isolate, como hacen los buscadores de los referentes (índice listo,
- * consulta barata). Se rehace solo cuando cambia el arreglo de filas (la caché del catálogo lo renueva cada 5 min).
+ * consulta barata). Se rehace solo cuando cambia el arreglo de filas (la caché del catálogo lo renueva cada 3 h).
  */
 let indiceMemo: { filas: TourIndiceRow[]; indice: IndiceTours<TourIndiceRow> } | null = null;
 function indiceDe(filas: TourIndiceRow[]): IndiceTours<TourIndiceRow> {
@@ -69,7 +69,7 @@ export async function catalogoDeps(): Promise<CatalogoDeps> {
  */
 export async function indiceToursAgente(lang: string, o: { freetour?: boolean } = {}): Promise<TourIndiceRow[]> {
   const { getD1 } = await import("@/lib/prisma");
-  const { providerSql } = await import("@/catalog/lib/provider-visibility");
+  const { providerSql, visibleProviders } = await import("@/catalog/lib/provider-visibility");
   const { cached, cacheKey, POLICY } = await import("@/cache/edge");
   const { withRetry } = await import("@/tours/lib/d1-load");
   const env = process.env as Record<string, string | undefined>;
@@ -83,10 +83,11 @@ export async function indiceToursAgente(lang: string, o: { freetour?: boolean } 
     JOIN "Country" co ON co."id" = t."countryId"
     WHERE t."isActive" = 1 AND t."providerId" IN (${proveedores}) AND COALESCE(t."syncStatus", 'active') <> 'removed'${providerSql(env, "t")}`;
   type D1 = { prepare(sql: string): { bind(...v: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }> } } };
-  return cached(cacheKey("agenteTours", { lang: idioma, v: "1", ft: o.freetour === true ? "1" : "0" }), POLICY.toursList, () => withRetry(async () => {
+  // REQ-11776: la llave lleva los proveedores visibles; apagar uno no sirve su copia guardada.
+  return cached(cacheKey("agenteTours", { lang: idioma, v: "2", ft: o.freetour === true ? "1" : "0", vis: visibleProviders(env).join(",") }), POLICY.agenteTours, () => withRetry(async () => {
     const { results } = await (getD1() as unknown as D1).prepare(sql).bind(idioma).all();
-    return results.map((r) => ({ ...r, priceValue: Number(r.priceValue) })) as unknown as TourIndiceRow[];
-  }));
+    return results.map((r) => ({ ...r, priceValue: Number(r.priceValue), departureDates: fechas(r.departureDates).slice(0, 5) })) as unknown as TourIndiceRow[]; // la búsqueda muestra 5
+  }), { swr: true });
 }
 
 /** REQ-152: la ventana del agente solo existe con la bandera encendida y la llave cargada. */

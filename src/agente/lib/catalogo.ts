@@ -35,7 +35,7 @@ const etiqueta = (translations: unknown, lang: string): string | null => {
   return t[lang] ?? t.es ?? t.en ?? null;
 };
 const sinHtml = (html: string | null | undefined): string => (html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
-const fechas = (raw: unknown): string[] => {
+export const fechas = (raw: unknown): string[] => {
   const arr = typeof raw === "string" ? (() => { try { return JSON.parse(raw); } catch { return []; } })() : raw;
   return Array.isArray(arr) ? arr.filter((d): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}/.test(d)).map((d) => d.slice(0, 10)) : [];
 };
