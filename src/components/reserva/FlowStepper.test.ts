@@ -6,7 +6,7 @@ import { fichaEjemplo } from "@/ficha/lib/fixtures";
 import { readBooking } from "@/ficha/lib/readers/booking";
 import { flowPage } from "@/booking/lib/flow-page";
 import type { FlowPlan } from "@/booking/lib/flow";
-import { AdvisorLink } from "@/components/ficha/panel/AdvisorLink";
+import { MilaAcompana } from "./MilaAcompana";
 import { FlowStepper, FlowSteps, type FlowStepBodyProps } from "./FlowStepper";
 
 const r = renderToStaticMarkup;
@@ -60,7 +60,7 @@ describe("REQ-10958: página del paso de reserva único (componentes)", () => {
   });
 
   it("REQ-11747: Mila sale en cada paso con cuerpo; si el paso ya cae al asesor, no se repite", () => {
-    const mila = createElement(AdvisorLink, { view: { kind: "mila", title: "¿Tienes dudas?", cta: "Escribir a Mila", href: "https://wa.me/1?text=hola" }, outline: true });
+    const mila = createElement(MilaAcompana, { lang: "es", view: { kind: "mila", title: "¿Tienes dudas?", cta: "Escribir a Mila", href: "https://wa.me/1?text=hola" } });
     for (const paso of ["date-time", "people", "details"] as const) {
       const page = flowPage({ read, flow, lang: "es", slug: "tour-ejemplo", query: { paso } });
       const out = r(createElement(FlowStepper, { page, lang: "es", bodies: { [page.current]: Fecha }, fallback: asesor, help: mila, backLabel: "Volver a la ficha" }));
@@ -70,5 +70,17 @@ describe("REQ-10958: página del paso de reserva único (componentes)", () => {
     }
     const sin = flowPage({ read, flow, lang: "es", slug: "tour-ejemplo", query: {} });
     expect(r(createElement(FlowStepper, { page: sin, lang: "es", bodies: {}, fallback: asesor, help: mila, backLabel: "Volver a la ficha" }))).not.toContain('data-ayuda="mila"');
+  });
+
+  it("REQ-11760: Mila va entre los pasos y el cuerpo, en los 6 idiomas, y solo si la ayuda es Mila", () => {
+    const vista = { kind: "mila" as const, title: "t", cta: "Escribir a Mila", href: "https://wa.me/1?text=hola" };
+    const page = flowPage({ read, flow, lang: "es", slug: "tour-ejemplo", query: {} });
+    const out = r(createElement(FlowStepper, { page, lang: "es", bodies: { "date-time": Fecha }, fallback: asesor, help: createElement(MilaAcompana, { view: vista, lang: "es" }), backLabel: "Volver" }));
+    expect(out.indexOf("data-pasos")).toBeLessThan(out.indexOf('data-ayuda="mila"'));
+    expect(out.indexOf('data-ayuda="mila"')).toBeLessThan(out.indexOf("data-cuerpo"));
+    const textos = (["es", "en", "pt", "fr", "de", "it"] as const).map((lang) => r(createElement(MilaAcompana, { view: vista, lang })));
+    expect(new Set(textos).size).toBe(6);
+    for (const t of textos) expect(t).toMatch(/IA|AI|KI/); // siempre dice que es una asistente con IA
+    expect(r(createElement(MilaAcompana, { view: { ...vista, kind: "asesor" }, lang: "es" }))).toBe("");
   });
 });

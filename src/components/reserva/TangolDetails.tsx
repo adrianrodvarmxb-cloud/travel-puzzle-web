@@ -3,6 +3,7 @@ import type { FichaLang } from '@/ficha/lib/model';
 import type { QuoteLineKind } from '@/booking/lib/tangol-steps';
 import { tangolDetailsErrorText, type TravellerKind } from '@/booking/lib/tangol-details';
 import type { FlowStepBodyProps } from './FlowStepper';
+import { longDayIn } from '@/cart/lib/copy'; // REQ-11749
 import { LoginToBook } from '@/components/account/LoginToBook';
 import { SessionEmailInput } from '@/components/account/SessionEmailInput';
 import { ConfirmaTutor } from './ConfirmaTutor';
@@ -57,7 +58,7 @@ const COPY: Record<FichaLang, Copy> = {
 const copy = (lang: FichaLang): Copy => COPY[lang] ?? COPY.es;
 const campo = 'w-full rounded-lg bg-white px-3 py-2 text-[#1A1A1A]';
 const etiqueta = 'block text-sm';
-const boton = 'inline-block rounded-full bg-[#C12909] px-5 py-2 text-sm font-semibold text-white hover:bg-[#a52208]';
+const boton = 'inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#C12909] px-8 text-base font-semibold text-white hover:bg-[#a52208] sm:w-auto'; // REQ-11749
 const enlace = 'text-sm text-white underline-offset-2 hover:underline';
 
 function Texto({ name, label, type = 'text', required = true, autoComplete }: { name: string; label: string; type?: string; required?: boolean; autoComplete?: string }) {
@@ -92,7 +93,7 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
 
       <div data-resumen-reserva="" data-total={m.summary.total} className="rounded-2xl bg-white/10 p-4">
         <p className="font-semibold">{c.summary}</p>
-        <p className="text-sm text-white/80">{m.date}{m.option.startTime ? ` · ${m.option.startTime}` : ''} · {m.option.name}</p>
+        <p className="text-sm text-white/80">{longDayIn(m.date, lang)}{m.option.startTime ? ` · ${m.option.startTime}` : ''} · {m.option.name}</p>
         <ul className="mt-2 space-y-1 text-sm text-white/90">
           {(v?.lines ?? m.summary.lines.map((l) => ({ kind: l.kind, count: l.count, text: `${m.summary.currency ?? ''} ${l.subtotal}`.trim() }))).map((l) => (
             <li key={l.kind} className="flex justify-between"><span>{c.line[l.kind]} × {l.count}</span><span>{l.text}</span></li>

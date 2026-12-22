@@ -5,6 +5,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { SiteFooter } from '@/components/home/v2/SiteFooter';
 import { siteFooterFromEnv } from '@/layout/lib/site-footer';
 import { AdvisorLink } from '@/components/ficha/panel/AdvisorLink';
+import { MilaAcompana } from '@/components/reserva/MilaAcompana'; // REQ-11760
 import { FlowStepper, type FlowStepBodies } from '@/components/reserva/FlowStepper';
 import { TangolDateTimeBody, TangolPeopleBody } from '@/components/reserva/TangolSteps';
 import { TangolDetailsBody } from '@/components/reserva/TangolDetails';
@@ -90,7 +91,7 @@ export default async function ReservarPage({ params, searchParams }: Props) {
         <div className="min-h-screen bg-background">
             <Navbar />
             <main className="tp-dark py-8">
-                <FlowStepper page={page} lang={lang} bodies={bodies} fallback={<AdvisorLink view={advisor} />} help={<AdvisorLink view={advisor} compact outline />} backLabel={BACK[lang]} />
+                <FlowStepper page={page} lang={lang} bodies={bodies} fallback={<AdvisorLink view={advisor} />} help={<MilaAcompana view={advisor} lang={lang} />} backLabel={BACK[lang]} />
             </main>
             <SiteFooter {...siteFooterFromEnv(env)} />
         </div>
