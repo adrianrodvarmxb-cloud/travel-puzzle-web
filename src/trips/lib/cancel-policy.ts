@@ -42,12 +42,18 @@ export function policyNote(p: Pick<CancellationPolicy, "note" | "noteEn">, lang:
   return lang === "es" ? es : (p.noteEn?.trim() || es);
 }
 
+/** REQ-10915: el renglón de un tramo; el que no devuelve nada se dice con palabras («Después, sin reembolso.»), no «Hasta 0 días antes: 0%». */
+// REQ-10915
+export function tierLine(t: { daysBefore: number; refundPct: number }, c: { cancelAfter: string; cancelTier: (d: number, p: number) => string }): string {
+  return t.refundPct > 0 ? c.cancelTier(t.daysBefore, t.refundPct) : c.cancelAfter;
+}
+
 /** REQ-11331: los renglones de la política en la ficha: con nota, la nota; si no, estándar, sin reembolso o los tramos (como antes). */
 // REQ-11331
-export function policyLines(p: CancellationPolicy, c: { cancelStandard: string; cancelNone: string; cancelTier: (d: number, p: number) => string }, lang: string): string[] {
+export function policyLines(p: CancellationPolicy, c: { cancelStandard: string; cancelNone: string; cancelAfter: string; cancelTier: (d: number, p: number) => string }, lang: string): string[] {
   const note = policyNote(p, lang);
   if (note) return [note];
-  return p.type === "standard" ? [c.cancelStandard] : p.type === "none" ? [c.cancelNone] : p.tiers.map((t) => c.cancelTier(t.daysBefore, t.refundPct));
+  return p.type === "standard" ? [c.cancelStandard] : p.type === "none" ? [c.cancelNone] : p.tiers.map((t) => tierLine(t, c));
 }
 
 /**

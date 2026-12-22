@@ -6,7 +6,7 @@ const ES = {
   includes: "Incluye", excludes: "No incluye", important: "Información importante", bring: "Qué llevar", accessibility: "Accesibilidad",
   visa: "Visa y requisitos", meeting: "Punto de encuentro", hotel: "También te recogemos en tu hotel.", endPoint: "Termina en",
   options: "Opciones y precios", adult: "Adulto", child: (a: number, b: number) => `Niño (${a}–${b} años)`, infant: "Infante", group: "En grupo", private: "Privado",
-  extras: "Extras opcionales", cancellation: "Cancelación", cancelStandard: "Cancelación gratuita hasta 24 h antes.", cancelNone: "Sin reembolso.",
+  extras: "Extras opcionales", cancellation: "Cancelación", cancelStandard: "Cancelación gratuita hasta 24 h antes.", cancelNone: "Sin reembolso.", cancelAfter: "Después, sin reembolso." /* REQ-10915 */,
   cancelTier: (d: number, p: number) => `Hasta ${d} días antes: ${p}% de reembolso.`, policyFreeHours: (h: number) => `Cancelación gratuita hasta ${h} h antes`, policyFreeDays: (d: number) => `Cancelación gratuita hasta ${d} días antes`, policyPartial: "Reembolso parcial según anticipación", policyNone: "No reembolsable", policySee: "Ver política de cancelación", policyAccept: "la política de cancelación de este viaje", languages: "Idiomas del guía", audioGuide: "Audioguía en", group_size: (a: number | null, b: number | null) => `Grupo de ${a ?? 1} a ${b ?? "∞"} personas`,
   flights: "Incluye vuelos", noFlights: "No incluye vuelos", cta: "Cotizar por WhatsApp", ctaHelp: "Un asesor en español te responde y arma tu reserva.",
   guarantees: "Garantías Travel Puzzle", g1: "Guía en español", g2: "Asesores con experiencia", g3: "Itinerarios a tu medida", g4: "Opciones de pago",
@@ -28,7 +28,7 @@ const EN: Copy = {
   important: "Important information", bring: "What to bring", accessibility: "Accessibility", visa: "Visa & requirements", meeting: "Meeting point",
   hotel: "Hotel pickup also available.", endPoint: "Ends at", options: "Options & prices", adult: "Adult", child: (a, b) => `Child (${a}–${b} yrs)`, infant: "Infant",
   group: "Group", private: "Private", extras: "Optional extras", cancellation: "Cancellation", cancelStandard: "Free cancellation up to 24 h before.",
-  cancelNone: "Non-refundable.", cancelTier: (d, p) => `Up to ${d} days before: ${p}% refund.`, policyFreeHours: (h) => `Free cancellation up to ${h} h before`, policyFreeDays: (d) => `Free cancellation up to ${d} days before`, policyPartial: "Partial refund depending on notice", policyNone: "Non-refundable", policySee: "See cancellation policy", policyAccept: "this trip's cancellation policy", languages: "Guide languages", audioGuide: "Audio guide in",
+  cancelNone: "Non-refundable.", cancelAfter: "After that, no refund.", cancelTier: (d, p) => `Up to ${d} days before: ${p}% refund.`, policyFreeHours: (h) => `Free cancellation up to ${h} h before`, policyFreeDays: (d) => `Free cancellation up to ${d} days before`, policyPartial: "Partial refund depending on notice", policyNone: "Non-refundable", policySee: "See cancellation policy", policyAccept: "this trip's cancellation policy", languages: "Guide languages", audioGuide: "Audio guide in",
   group_size: (a, b) => `Group of ${a ?? 1} to ${b ?? "∞"} people`, flights: "Flights included", noFlights: "Flights not included",
   cta: "Get a quote on WhatsApp", ctaHelp: "An advisor replies and puts your booking together.", guarantees: "Travel Puzzle guarantees",
   g1: "Spanish-speaking guide", g2: "Experienced advisors", g3: "Tailor-made itineraries", g4: "Payment options", video: "Video", seeMap: "See on map",
@@ -48,7 +48,7 @@ const IT: Copy = { ...EN, halfDay: "Mezza giornata", showMore: "Mostra altre esp
 
 /** REQ-11428: formulario de solicitud y página de gracias en pt/fr/it/de (antes salían en inglés). */
 const FORM_PT: Partial<Copy> = {
-  hotel: "Também com busca no hotel.", endPoint: "Termina em", extras: "Extras opcionais", cancelStandard: "Cancelamento grátis até 24 h antes.", cancelNone: "Não reembolsável.",
+  hotel: "Também com busca no hotel.", endPoint: "Termina em", extras: "Extras opcionais", cancelStandard: "Cancelamento grátis até 24 h antes.", cancelNone: "Não reembolsável.", cancelAfter: "Depois disso, sem reembolso.",
   cancelTier: (d, p) => `Até ${d} dias antes: reembolso de ${p}%.`, languages: "Idiomas do guia", group_size: (a, b) => `Grupo de ${a ?? 1} a ${b ?? "∞"} pessoas`, flights: "Voos incluídos", noFlights: "Voos não incluídos",
   ctaHelp: "Um consultor responde e monta sua reserva.", video: "Vídeo", seeMap: "Ver no mapa", filterTour: "Tours",
   formTitle: "Solicitar orçamento", formTitleCustom: "Planeje sua viagem sob medida", date: "Data", time: "Horário", chooseDate: "Escolha uma data disponível", noTimes: "Sem disponibilidade nesse dia; escolha outra data.",
@@ -59,7 +59,7 @@ const FORM_PT: Partial<Copy> = {
   cardMissing: "Sua solicitação não foi enviada: falta o cartão. Revise seus dados e envie novamente; só fazemos uma retenção no cartão, não é uma cobrança.",
 };
 const FORM_FR: Partial<Copy> = {
-  hotel: "Prise en charge à l'hôtel également disponible.", endPoint: "Se termine à", extras: "Options supplémentaires", cancelStandard: "Annulation gratuite jusqu'à 24 h avant.", cancelNone: "Non remboursable.",
+  hotel: "Prise en charge à l'hôtel également disponible.", endPoint: "Se termine à", extras: "Options supplémentaires", cancelStandard: "Annulation gratuite jusqu'à 24 h avant.", cancelNone: "Non remboursable.", cancelAfter: "Passé ce délai, aucun remboursement.",
   cancelTier: (d, p) => `Jusqu'à ${d} jours avant : remboursement de ${p} %.`, languages: "Langues du guide", group_size: (a, b) => `Groupe de ${a ?? 1} à ${b ?? "∞"} personnes`, flights: "Vols inclus", noFlights: "Vols non inclus",
   ctaHelp: "Un conseiller vous répond et prépare votre réservation.", video: "Vidéo", seeMap: "Voir sur la carte", filterTour: "Visites",
   formTitle: "Demander un devis", formTitleCustom: "Planifiez votre voyage sur mesure", date: "Date", time: "Heure", chooseDate: "Choisissez une date disponible", noTimes: "Pas de disponibilité ce jour-là ; choisissez une autre date.",
@@ -70,7 +70,7 @@ const FORM_FR: Partial<Copy> = {
   cardMissing: "Votre demande n'a pas été envoyée : il manque votre carte. Vérifiez vos données et renvoyez-la ; nous faisons seulement une pré-autorisation sur votre carte, ce n'est pas un débit.",
 };
 const FORM_IT: Partial<Copy> = {
-  hotel: "Disponibile anche il ritiro in hotel.", endPoint: "Termina a", extras: "Extra facoltativi", cancelStandard: "Cancellazione gratuita fino a 24 h prima.", cancelNone: "Non rimborsabile.",
+  hotel: "Disponibile anche il ritiro in hotel.", endPoint: "Termina a", extras: "Extra facoltativi", cancelStandard: "Cancellazione gratuita fino a 24 h prima.", cancelNone: "Non rimborsabile.", cancelAfter: "Dopo tale termine, nessun rimborso.",
   cancelTier: (d, p) => `Fino a ${d} giorni prima: rimborso del ${p}%.`, languages: "Lingue della guida", group_size: (a, b) => `Gruppo da ${a ?? 1} a ${b ?? "∞"} persone`, flights: "Voli inclusi", noFlights: "Voli non inclusi",
   ctaHelp: "Un consulente ti risponde e prepara la tua prenotazione.", video: "Video", seeMap: "Vedi sulla mappa", filterTour: "Tour",
   formTitle: "Richiedi un preventivo", formTitleCustom: "Pianifica il tuo viaggio su misura", date: "Data", time: "Orario", chooseDate: "Scegli una data disponibile", noTimes: "Nessuna disponibilità quel giorno; scegli un'altra data.",
@@ -81,7 +81,7 @@ const FORM_IT: Partial<Copy> = {
   cardMissing: "La tua richiesta non è stata inviata: manca la carta. Controlla i tuoi dati e inviala di nuovo; facciamo solo una pre-autorizzazione sulla carta, non è un addebito.",
 };
 const FORM_DE: Partial<Copy> = {
-  hotel: "Abholung vom Hotel ebenfalls möglich.", endPoint: "Endet in", extras: "Optionale Extras", cancelStandard: "Kostenlose Stornierung bis 24 Std. vorher.", cancelNone: "Nicht erstattungsfähig.",
+  hotel: "Abholung vom Hotel ebenfalls möglich.", endPoint: "Endet in", extras: "Optionale Extras", cancelStandard: "Kostenlose Stornierung bis 24 Std. vorher.", cancelNone: "Nicht erstattungsfähig.", cancelAfter: "Danach keine Erstattung.",
   cancelTier: (d, p) => `Bis ${d} Tage vorher: ${p} % Erstattung.`, languages: "Sprachen des Guides", group_size: (a, b) => `Gruppe von ${a ?? 1} bis ${b ?? "∞"} Personen`, flights: "Flüge inklusive", noFlights: "Flüge nicht inklusive",
   ctaHelp: "Ein Berater antwortet dir und stellt deine Buchung zusammen.", video: "Video", seeMap: "Auf der Karte ansehen", filterTour: "Touren",
   formTitle: "Angebot anfragen", formTitleCustom: "Plane deine maßgeschneiderte Reise", date: "Datum", time: "Uhrzeit", chooseDate: "Wähle ein verfügbares Datum", noTimes: "An diesem Tag nicht verfügbar; wähle ein anderes Datum.",

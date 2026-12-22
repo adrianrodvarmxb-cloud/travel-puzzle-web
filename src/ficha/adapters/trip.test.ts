@@ -18,6 +18,14 @@ const base = (): TripInput => ({
 });
 
 describe("REQ-10779: viaje de agencia → modelo de la ficha", () => {
+  it("REQ-10915: los tramos de reembolso del viaje llegan a la ficha con el colchón del acuerdo; el tramo sin cargo no se repite y donde depende de la reserva no salen", () => {
+    const con = (tiers: { daysBefore: number; refundPct: number }[], row = {}, lang: "es" | "en" = "es") => tripToFicha({ ...base(), lang, row: { ...base().row, cancellation: { type: "custom", tiers }, ...row } }).cancellation;
+    const FCH = [{ daysBefore: 46, refundPct: 100 }, { daysBefore: 30, refundPct: 90 }, { daysBefore: 3, refundPct: 50 }, { daysBefore: 0, refundPct: 0 }];
+    expect(con(FCH, { agencyId: "ag-fch" })).toEqual({ hours: 46 * 24, text: null, tiers: ["Hasta 30 días antes: 90% de reembolso.", "Hasta 3 días antes: 50% de reembolso.", "Después, sin reembolso."] });
+    expect(con(FCH, { agencyId: "ag-exe" }, "en")).toEqual({ hours: 47 * 24, text: null, tiers: ["Up to 31 days before: 90% refund.", "Up to 4 days before: 50% refund.", "After that, no refund."] });
+    expect(con(FCH, { agencyId: "ag-fch", id: "fch-fch-l01" })).not.toHaveProperty("tiers");
+    expect(tripToFicha({ ...base(), row: { ...base().row, cancellation: { type: "none", tiers: [] } } }).cancellation).not.toHaveProperty("tiers");
+  });
   it("REQ-10779: el fixture real pasa el esquema con código Travel Puzzle, itinerario por día, destacados, opciones y precio desde", () => {
     const f = tripToFicha(base());
     expect(checkFicha(f).ok).toBe(true);
@@ -34,7 +42,7 @@ describe("REQ-10779: viaje de agencia → modelo de la ficha", () => {
     expect(f.notes[0]).toMatch(/^Salidas regulares/);
   });
   it("REQ-10779: una sola cancelación (decisión 34): sin tramo con reembolso íntegro queda «parcial»; estándar = 24 h; con 100 % a N días, N×24 h", () => {
-    expect(tripToFicha(base()).cancellation).toEqual({ hours: null, text: "Reembolso parcial según anticipación" }); // REQ-10890
+    expect(tripToFicha(base()).cancellation).toEqual({ hours: null, text: "Reembolso parcial según anticipación", tiers: ["Hasta 47 días antes: 85% de reembolso.", "Hasta 31 días antes: 70% de reembolso.", "Hasta 16 días antes: 30% de reembolso.", "Después, sin reembolso."] }); // REQ-10890, REQ-10915
     expect(tripToFicha({ ...base(), row: { ...base().row, cancellation: { type: "standard", tiers: [] } } }).cancellation).toEqual({ hours: 24, text: null });
     expect(tripToFicha({ ...base(), row: { ...base().row, cancellation: { type: "custom", tiers: [{ daysBefore: 10, refundPct: 100 }, { daysBefore: 0, refundPct: 0 }] } } }).cancellation).toEqual({ hours: 264, text: null }); // REQ-11465: Turismo Asiático (fixture) suma el colchón de 24 h de su acuerdo
     expect(tripToFicha({ ...base(), row: { ...base().row, cancellation: null } }).cancellation).toBeNull();
@@ -61,7 +69,7 @@ describe("REQ-10890: la cancelación de un viaje sale con su texto real, nunca l
     const none = { ...base(), row: { ...base().row, cancellation: { type: "none", tiers: [] } } };
     expect(tripToFicha(none).cancellation).toEqual({ hours: null, text: "No reembolsable" });
     expect(tripToFicha({ ...none, lang: "en" }).cancellation).toEqual({ hours: null, text: "Non-refundable" });
-    expect(tripToFicha({ ...base(), lang: "en" }).cancellation).toEqual({ hours: null, text: "Partial refund depending on notice" });
+    expect(tripToFicha({ ...base(), lang: "en" }).cancellation).toEqual({ hours: null, text: "Partial refund depending on notice", tiers: ["Up to 47 days before: 85% refund.", "Up to 31 days before: 70% refund.", "Up to 16 days before: 30% refund.", "After that, no refund."] });
     expect(tripToFicha({ ...base(), row: { ...base().row, cancellation: null } }).cancellation).toBeNull();
     for (const f of [tripToFicha(none), tripToFicha(base())]) expect(f.cancellation?.text).not.toMatch(/^(none|partial)$/);
   });

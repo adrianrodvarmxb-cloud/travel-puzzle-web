@@ -8,6 +8,7 @@ import { esc, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { CONTRATO_PROFECO_PATH, CREDENCIALES_VIGENTES } from "@/legal/lib/credenciales-vista";
 import { tripCopy } from "@/trips/lib/copy";
+import { politicaConRespaldo, tierLine, type CancellationPolicy } from "@/trips/lib/cancel-policy"; // REQ-10915
 import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telOperadorDe } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 
 /** REQ-11191: `oficina`, el teléfono de oficina del operador si su fuente lo da aparte (Fantástica China). */
@@ -93,6 +94,16 @@ const T = {
 
 type Cancelacion = { type?: unknown; tiers?: unknown; note?: unknown; nota?: unknown } | null;
 
+/** REQ-10915: la política que el cliente vio en la ficha (con el colchón y los ajustes del acuerdo), no la fila cruda del import. */
+// REQ-10915
+export function politicaAceptada(raw: unknown, ids: { tripId: string; agencyId: string | null }): unknown {
+  let c: unknown;
+  try { c = typeof raw === "string" ? JSON.parse(raw) : raw; } catch { return null; }
+  if (!c || typeof c !== "object") return null;
+  const p = c as Partial<CancellationPolicy>;
+  return politicaConRespaldo({ ...p, type: p.type ?? "custom", tiers: Array.isArray(p.tiers) ? p.tiers : [] }, ids);
+}
+
 /** REQ-11372: la política de Trip.cancellation en texto, con los mismos textos de la ficha (lo que el cliente aceptó). */
 export function politicaEnTexto(raw: unknown, idioma: "es" | "en" | "pt" | "fr" | "de" | "it"): string[] {
   let c: Cancelacion = null;
@@ -103,7 +114,7 @@ export function politicaEnTexto(raw: unknown, idioma: "es" | "en" | "pt" | "fr" 
   if (c.type === "standard") lineas.push(t.cancelStandard);
   else if (c.type === "none") lineas.push(t.cancelNone);
   else if (Array.isArray(c.tiers)) for (const x of c.tiers as { daysBefore?: unknown; refundPct?: unknown }[]) {
-    if (Number.isFinite(Number(x?.daysBefore)) && Number.isFinite(Number(x?.refundPct))) lineas.push(t.cancelTier(Number(x.daysBefore), Number(x.refundPct)));
+    if (Number.isFinite(Number(x?.daysBefore)) && Number.isFinite(Number(x?.refundPct))) lineas.push(tierLine({ daysBefore: Number(x.daysBefore), refundPct: Number(x.refundPct) }, t));
   }
   const nota = typeof c.note === "string" ? c.note : typeof c.nota === "string" ? c.nota : "";
   if (nota.trim()) lineas.push(nota.trim());

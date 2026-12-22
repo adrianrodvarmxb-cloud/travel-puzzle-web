@@ -12,6 +12,11 @@ export function CondicionesBlock({ view, text }: { view: ConditionsView; text: {
             {view.cancellation && (
                 <p data-cancelacion className="mb-4 text-[#E3E9F7]"><span className="font-semibold text-white">{text.cancellation}:</span> {view.cancellation}</p>
             )}
+            {view.tiers && (
+                <ul data-tramos-cancelacion className="mb-4 list-disc space-y-1 pl-5 text-sm text-[#E3E9F7]">{/* REQ-10915 */}
+                    {view.tiers.map((t) => <li key={t}>{t}</li>)}
+                </ul>
+            )}
             {view.howSteps.length > 0 && (
                 <div>
                     <h3 className="mb-2 font-semibold text-white">{view.howTitle}</h3>

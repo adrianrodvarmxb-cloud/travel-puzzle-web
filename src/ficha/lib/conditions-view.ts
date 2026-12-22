@@ -24,7 +24,7 @@ export function beforeYouGoView(whatToBring: string[], requirements: string[], v
   return v.length ? { bring, requirements: req, visa: v } : { bring, requirements: req };
 }
 
-export interface ConditionsView { cancellation: string | null; howTitle: string; howSteps: string[] }
+export interface ConditionsView { cancellation: string | null; /** REQ-10915: tramos de reembolso, solo si hay. */ tiers?: string[]; howTitle: string; howSteps: string[] }
 
 /**
  * Bloque 14: la única política (en horas, resumida; si no hay plazo, el texto del proveedor) y «Cómo funciona tu
@@ -34,7 +34,7 @@ export interface ConditionsView { cancellation: string | null; howTitle: string;
 export function conditionsView(c: FichaCancellation | null, lang: FichaLang, how: { title: string; steps: string[] }, o: { reembolsoTotal?: boolean } = {}): ConditionsView {
   const resumen = cancellationSummary(c?.hours, lang);
   const cancellation = resumen ? (o.reembolsoTotal ? `${resumen} ${reembolsoTotal("enPlazo", lang)}` : resumen) : (c?.text?.trim() || null);
-  return { cancellation, howTitle: how.title, howSteps: clean(how.steps) };
+  return { cancellation, ...(c?.tiers?.length ? { tiers: c.tiers } : {}), howTitle: how.title, howSteps: clean(how.steps) };
 }
 
 export interface ImportantInfoView {

@@ -21,6 +21,13 @@ describe("Bloques 13, 14 y 15 de la ficha única", () => {
     expect(r(createElement(AntesDeIrBlock, { view: beforeYouGoView([], []), text: T13 }))).toBe("");
   });
 
+  it("REQ-10915: con tramos, «Condiciones» los lista bajo la política; sin tramos no hay lista", () => {
+    const how = { title: "", steps: [] };
+    const out = r(createElement(CondicionesBlock, { view: conditionsView({ hours: 1104, text: null, tiers: ["Hasta 30 días antes: 90% de reembolso.", "Después, sin reembolso."] }, "es", how), text: T14 }));
+    expect(out).toMatch(/hasta 46 días antes de la salida\..*<ul data-tramos-cancelacion.*<li>Hasta 30 días antes: 90% de reembolso\.<\/li><li>Después, sin reembolso\.<\/li><\/ul>/);
+    expect(r(createElement(CondicionesBlock, { view: conditionsView(f.cancellation, "es", how), text: T14 }))).not.toContain("data-tramos-cancelacion");
+  });
+
   it("REQ-10832: una sola cancelación y los pasos con 48 horas hábiles; sin política, solo los pasos", () => {
     const how = bookingSteps("es", { cardHold: false });
     const out = r(createElement(CondicionesBlock, { view: conditionsView(f.cancellation, f.lang, how), text: T14 }));
