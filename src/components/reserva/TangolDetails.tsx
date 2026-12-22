@@ -1,3 +1,4 @@
+import { longDayIn } from '@/cart/lib/copy'; // REQ-11748
 import { cancellationSummary } from '@/ficha/lib/cancellation';
 import type { FichaLang } from '@/ficha/lib/model';
 import type { QuoteLineKind } from '@/booking/lib/tangol-steps';
@@ -94,7 +95,7 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
 
       <div data-resumen-reserva="" data-total={m.summary.total} className="rounded-2xl bg-white/10 p-4">
         <p className="font-semibold">{c.summary}</p>
-        <p className="text-sm text-white/80">{m.date}{m.option.startTime ? ` · ${m.option.startTime}` : ''} · {m.option.name}</p>
+        <p className="text-sm text-white/80">{longDayIn(m.date, lang)}{m.option.startTime ? ` · ${m.option.startTime}` : ''} · {m.option.name}</p>
         <ul className="mt-2 space-y-1 text-sm text-white/90">
           {(v?.lines ?? m.summary.lines.map((l) => ({ kind: l.kind, count: l.count, text: `${m.summary.currency ?? ''} ${l.subtotal}`.trim() }))).map((l) => (
             <li key={l.kind} className="flex justify-between"><span>{c.line[l.kind]} × {l.count}</span><span>{l.text}</span></li>
