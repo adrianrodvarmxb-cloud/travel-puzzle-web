@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { CatalogPlan, PlanOption, PlanProduct } from "./catalog";
 import type { OctoAvailability } from "./schemas";
 import { guestPrice } from "./pricing";
+export { paxCounts } from "./units"; // REQ-11739
 
 /**
  * Ola 3: compra directa de Big Bus. Lógica pura: validar lo que pide el cliente contra el plan del catálogo,
@@ -84,18 +85,4 @@ export function stripeSessionExpiry(now: Date): number {
 /** Texto de personas para correo y panel (p. ej. «2 Adult, 1 Child»). */
 export function unitsText(option: PlanOption, units: { id: string; quantity: number }[]): string {
   return units.map((u) => `${u.quantity} ${option.units.find((x) => x.id === u.id)?.name ?? u.id}`).join(", ");
-}
-
-/** Conteo de adultos y niños para la solicitud (TripRequest). */
-export function paxCounts(option: PlanOption, units: { id: string; quantity: number }[]) {
-  let adults = 0;
-  let children = 0;
-  let infants = 0;
-  for (const u of units) {
-    const t = option.units.find((x) => x.id === u.id)?.type ?? "ADULT";
-    if (t === "CHILD" || t === "YOUTH") children += u.quantity;
-    else if (t === "INFANT") infants += u.quantity;
-    else adults += u.quantity;
-  }
-  return { adults, children, infants };
 }

@@ -98,7 +98,7 @@ describe("gate C: «Confirmo» válido por el enlace (REQ-11317)", () => {
     expect(t.pago()).toBe("held");
     expect(t.avisos).toHaveLength(1);
     expect(t.avisos[0]).toContain("Falló el cobro automático TP-SOL-20261211-ABCD");
-    expect(t.avisos[0]).toContain("No se pudo cobrar: Stripe rechazó la captura. No se reintentó");
+    expect(t.avisos[0]).toContain("No se pudo cobrar: Stripe rechazó la captura. Se reintentó 3 veces");
   });
 
   it("REQ-11317: un «Confirmo» con diferencias queda 'revision' y nunca cobra, aunque cobroAuto=1", async () => {

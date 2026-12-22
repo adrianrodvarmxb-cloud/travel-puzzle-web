@@ -7,6 +7,9 @@ import { tarifaDeps } from '@/proveedores/deps';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
 import { procesarRespuestaCorreo } from '@/reservas-proveedor/responder';
 import { responderDeps } from '@/reservas-proveedor/deps';
+import { tipoEntrante, autenticacionFallida } from '@/proveedores/lib/clasificar';
+import { referenciasDe } from '@/proveedores/lib/boletin';
+import { CORREO_CLIENTE_ON } from '@/contact/lib/correo-cliente';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +25,19 @@ export async function POST(request: Request) {
     if (!proveedoresEncendido(env)) return NextResponse.json({ success: true, skipped: 'proveedores_off' });
     const m = await PostalMime.parse(await request.arrayBuffer());
     const { repo, subir, avisarPO, expedientes } = proveedoresDeps(env); // REQ-11296
+    // REQ-11697: si escribe un cliente del formulario, Mila le contesta en el hilo y no pasa a proveedores.
+    if (CORREO_CLIENTE_ON) {
+        const encabezados = Object.fromEntries((m.headers ?? []).map((h) => [h.key, h.value]));
+        const c = { de: m.from?.address ?? '', asunto: m.subject ?? '', encabezados };
+        try {
+            const [{ atenderCorreoCliente }, { correoClienteDeps }] = await Promise.all([import('@/contact/correo-cliente'), import('@/contact/correo-cliente-deps')]);
+            const r = await atenderCorreoCliente({ ...c, texto: m.text ?? '', messageId: m.messageId ?? '', referencias: referenciasDe(encabezados),
+                tipo: tipoEntrante(c), autenticacionFallida: autenticacionFallida(encabezados) }, await correoClienteDeps(env, avisarPO));
+            if (r.estado !== 'no_es_lead' && r.estado !== 'apagado') return NextResponse.json({ success: true, cliente: r.estado });
+        } catch (e) {
+            console.error('[correo-cliente]', (e as Error).message);
+        }
+    }
     const r = await procesarEntrante({
         messageId: m.messageId ?? `sin-id-${Date.now()}`,
         fecha: m.date ? new Date(m.date).toISOString() : new Date().toISOString(),

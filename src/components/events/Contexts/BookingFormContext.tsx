@@ -48,9 +48,11 @@ interface BookingFormProviderProps {
     bookingsEnabled: boolean;
     adultContactCheck?: boolean;
     marketingConsentEnabled?: boolean;
+    /** REQ-11738: personas ya elegidas en el carrito. */
+    adults?: number;
 }
 
-export function BookingFormProvider({ children, eventId, bookingsEnabled, adultContactCheck = false, marketingConsentEnabled = false }: BookingFormProviderProps) {
+export function BookingFormProvider({ children, eventId, bookingsEnabled, adultContactCheck = false, marketingConsentEnabled = false, adults }: BookingFormProviderProps) {
     const { data: session } = useSession();
     const builderService = buildFTBookingDTO();
     const {
@@ -99,6 +101,11 @@ export function BookingFormProvider({ children, eventId, bookingsEnabled, adultC
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [session?.user?.email, session?.user?.name, eventId]);
+
+    useEffect(() => {
+        if (adults) handlers.adults(adults); // REQ-11738
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [adults]);
 
     const submitBooking = async () => {
         setSubmitError(null);

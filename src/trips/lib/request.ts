@@ -59,3 +59,28 @@ export function requestRef(now: Date, random: string): string {
   const d = now.toISOString().slice(0, 10).replace(/-/g, "");
   return `SOL-${d}-${random.replace(/[^a-z0-9]/gi, "").slice(0, 4).toUpperCase()}`;
 }
+
+/** REQ-11654: el folio solo choca por su sufijo de 4 caracteres; cualquier otro error único (u otra falla) no se reintenta. */
+const esChoqueDeFolio = (e: unknown) => {
+  const m = e instanceof Error ? e.message : String(e);
+  return /unique constraint failed/i.test(m) && /\(`ref`\)|TripRequest\.ref\b/.test(m);
+};
+
+/**
+ * REQ-11654: guarda la solicitud con un folio nuevo si el que tocó ya existe. El folio SOL-AAAAMMDD-XXXX deja 65 536
+ * por día: con el volumen de una nota en medios un choque es probable (la carga de staging lo encontró a 210 por día).
+ * Devuelve el folio con que se guardó; a los `intentos` choques, o ante otro error, el error sube.
+ */
+// REQ-11654
+export async function guardarConFolioUnico(nuevo: () => string, guardar: (ref: string) => Promise<unknown>, intentos = 4): Promise<string> {
+  for (let i = 1; ; i++) {
+    const ref = nuevo();
+    try {
+      await guardar(ref);
+      return ref;
+    } catch (e) {
+      if (i >= intentos || !esChoqueDeFolio(e)) throw e;
+      console.warn(`[solicitudes] folio repetido ${ref}; se usa otro (intento ${i + 1})`);
+    }
+  }
+}

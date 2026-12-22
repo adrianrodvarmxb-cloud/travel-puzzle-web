@@ -21,7 +21,7 @@ export function createBookingRepo(prisma: PrismaClient) {
     },
     /** Reservas del horario con ese correo (el correo se guarda en minúsculas). */
     async findByEventAndEmail(eventId: number, email: string) {
-      return prisma.freetourBooking.findMany({ where: { eventId, email }, select: { eventId: true, email: true, status: true }, take: 20 });
+      return prisma.freetourBooking.findMany({ where: { eventId, email }, select: { eventId: true, email: true, status: true, paymentStatus: true, manageToken: true }, take: 20 });
     },
     /** Nueva fecha/personas tras modificar la reserva. */
     async update(refNumber: string, data: Pick<BookingRecord, "eventId" | "adults" | "children" | "eventDate" | "eventUtcDate" | "language">) {
