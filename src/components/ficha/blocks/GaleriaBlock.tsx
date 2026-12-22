@@ -1,5 +1,6 @@
 import { imgLoading, transformedSrc, transformedSrcSet, HERO_WIDTHS } from '@/perf/lib/image';
 import type { GalleryCell, GalleryLayout } from '@/ficha/lib/gallery';
+import { GaleriaVisor } from './GaleriaVisor';
 
 /** REQ-10896: clases literales por celda (Tailwind no compone nombres en tiempo de ejecución). */
 const CELL: Record<`${GalleryCell['colSpan']}x${GalleryCell['rowSpan']}`, string> = {
@@ -13,6 +14,7 @@ const CELL: Record<`${GalleryCell['colSpan']}x${GalleryCell['rowSpan']}`, string
  * REQ-10809 · Bloque 2 «Galería» de la ficha única: 1 grande + 4; con una foto, foto única. Solo pinta el
  * (REQ-10896: con 2, 3, 4 o 5 fotos la rejilla no deja huecos; cada celda lateral trae su tamaño en `cells`)
  * `galleryLayout` ya calculado y el título para el texto alternativo (ISP). Sin hooks: sirve en servidor (DIP).
+ * REQ-10927: cada foto es un botón `data-foto`; el visor lo pone `GaleriaVisor` (cliente).
  */
 export function GaleriaBlock({ layout, title }: { layout: GalleryLayout; title: string }) {
     if (layout.kind === 'none') return null;
@@ -25,24 +27,42 @@ export function GaleriaBlock({ layout, title }: { layout: GalleryLayout; title: 
             sizes={layout.kind === 'single' ? '100vw' : '(max-width: 768px) 100vw, 50vw'}
             alt={main.alt ?? title}
             {...imgLoading(true)}
-            className={layout.kind === 'single' ? 'h-72 w-full object-cover md:h-[450px]' : 'h-72 w-full object-cover md:col-span-2 md:row-span-2 md:h-full'}
+            className={layout.kind === 'single' ? 'h-72 w-full object-cover md:h-[450px]' : 'h-72 w-full object-cover md:h-full'}
         />
     );
+    // El nombre del botón incluye el texto que se ve en él (WCAG 2.5.3; el humo lo revisa con axe).
+    const abre = (i: number, className: string, children: React.ReactNode, visto = '') => (
+        <button type="button" data-foto={i} aria-label={`Ver foto ${i + 1}${visto && `, ${visto}`}`} className={`relative cursor-zoom-in ${className}`}>{children}</button>
+    );
+    const fotos = (layout.kind === 'single' ? [main] : layout.all).map((m) => ({ url: m.url, alt: m.alt ?? '' }));
     if (layout.kind === 'single') {
-        return <section data-bloque="galeria" className="mb-10 overflow-hidden rounded-3xl">{mainImg}</section>;
+        return (
+            <GaleriaVisor images={fotos} title={title}>
+                <section data-bloque="galeria" className="mb-10 overflow-hidden rounded-3xl">{abre(0, 'block w-full', mainImg)}</section>
+            </GaleriaVisor>
+        );
     }
     return (
-        <section data-bloque="galeria" className="mb-10 grid grid-cols-1 gap-2.5 overflow-hidden rounded-3xl md:grid-cols-4 md:grid-rows-[220px_220px]">
-            {mainImg}
-            {layout.side.map((m, k) => (
-                <div key={m.url} data-celda={`${layout.cells[k]?.colSpan ?? 1}x${layout.cells[k]?.rowSpan ?? 1}`} className={`relative hidden md:block ${CELL[`${layout.cells[k]?.colSpan ?? 1}x${layout.cells[k]?.rowSpan ?? 1}`]}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={transformedSrc(m.url, 640)} alt={m.alt ?? ''} {...imgLoading(false)} className="h-full w-full object-cover" />
-                    {k === layout.side.length - 1 && layout.more > 0 && (
-                        <span className="absolute inset-0 flex items-center justify-center bg-[#0A1330]/55 text-sm font-semibold text-white">+{layout.more}</span>
-                    )}
-                </div>
-            ))}
-        </section>
+        <GaleriaVisor images={fotos} title={title}>
+            <section data-bloque="galeria" className="mb-10 grid grid-cols-1 gap-2.5 overflow-hidden rounded-3xl md:grid-cols-4 md:grid-rows-[220px_220px]">
+                {abre(0, 'block md:col-span-2 md:row-span-2', <>
+                    {mainImg}
+                    <span className="absolute bottom-3 right-3 rounded-full bg-[#0A1330]/75 px-3 py-1.5 text-sm font-semibold text-white md:hidden">{`1 / ${fotos.length}`}</span>
+                </>, `1 / ${fotos.length}`)}
+                {layout.side.map((m, k) => {
+                    const celda = `${layout.cells[k]?.colSpan ?? 1}x${layout.cells[k]?.rowSpan ?? 1}` as const;
+                    const mas = k === layout.side.length - 1 && layout.more > 0 ? `+${layout.more}` : '';
+                    return (
+                        <button type="button" key={m.url} data-foto={k + 1} data-celda={celda} aria-label={`Ver foto ${k + 2}${mas && `, ${mas}`}`} className={`relative hidden cursor-zoom-in md:block ${CELL[celda as keyof typeof CELL]}`}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={transformedSrc(m.url, 640)} alt={m.alt ?? ''} {...imgLoading(false)} className="h-full w-full object-cover" />
+                            {mas && (
+                                <span className="absolute inset-0 flex items-center justify-center bg-[#0A1330]/55 text-sm font-semibold text-white">{mas}</span>
+                            )}
+                        </button>
+                    );
+                })}
+            </section>
+        </GaleriaVisor>
     );
 }

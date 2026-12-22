@@ -101,6 +101,10 @@ export function createStripeClient({ secretKey, fetch, apiBase }: { secretKey: s
     async cancelPaymentIntent(id: string, idempotencyKey: string): Promise<void> {
       await post(`/payment_intents/${encodeURIComponent(id)}/cancel`, {}, idempotencyKey);
     },
+    // REQ-11765: en qué quedó una retención que no se pudo liberar («canceled», «succeeded», «requires_capture»…).
+    async paymentIntentStatus(id: string): Promise<string> {
+      return String((await call("GET", `/payment_intents/${encodeURIComponent(id)}`)).status ?? "");
+    },
     // REQ-11081: reembolso total de un cobro (la prueba automática reembolsa lo que ella misma pagó).
     async refundPaymentIntent(paymentIntent: string, idempotencyKey: string): Promise<{ id: string }> {
       const r = await post("/refunds", { payment_intent: paymentIntent }, idempotencyKey);
