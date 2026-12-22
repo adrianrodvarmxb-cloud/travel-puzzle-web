@@ -31,7 +31,8 @@ import { guideIn } from '@/destinations/lib/guia';
 import { CityGuideView } from '@/components/destinations/CityGuideView';
 import { cityGuideArticleLd } from '@/seo/lib/guia-ld';
 import { localizedUrl } from '@/i18n/lib/alternates';
-import { atraccionCopy, atraccionNombre, atracciones } from '@/destinations/lib/atracciones'; // REQ-11579
+import { AtraccionesNav } from '@/components/destinations/AtraccionesNav';
+import { atracciones } from '@/destinations/lib/atracciones'; // REQ-11579
 import { unaTarjetaPorMarca } from '@/trips/lib/equivalentes'; // REQ-11715
 
 export const dynamic = 'force-dynamic';
@@ -88,14 +89,7 @@ export default async function CityPage({ params }: Props) {
         <DestinationsLayout eyebrow={country.name} h1={p.h1} crumbs={p.crumbs} featured={p.featured} jsonLd={guiaLd ? [...p.jsonLd, guiaLd] : p.jsonLd}
             intro={labels ? cityIntro(city.name, city.freeTours.length, tours) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length)}>
             {/* REQ-11579: atracciones de la ciudad con 3 o más tours */}
-            {lugares.length > 0 && (
-                <nav aria-label={atraccionCopy(lugares[0], lang, city.name).seccion} className="mt-6 flex items-center gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0">
-                    <span className="mr-1 shrink-0 text-sm font-semibold text-white">{atraccionCopy(lugares[0], lang, city.name).seccion}:</span>
-                    {lugares.map((a) => (
-                        <Link key={a.href} href={a.href} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-white/20 px-4 text-sm font-medium text-white hover:border-white/50">{atraccionNombre(a.atraccion, lang)}</Link>
-                    ))}
-                </nav>
-            )}
+            <AtraccionesNav lugares={lugares} lang={lang} ciudad={city.name} />
             {/* REQ-11218: lo que tiene costo va antes que Pieza libre (revisión de diseño, 17-12-2026). */}
             {tours.length > 0 && (
                 <Section id="tours" title={k.toursSection} subtitle={k.toursSubtitle}>
