@@ -85,7 +85,7 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
                 <div ref={lista} role="log" aria-live="polite" tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 py-3">
                     <p className={`${burbuja} self-start bg-[#1B2A5E]`}>{c.hello}</p>
                     {mensajes.map((m, i) => <p key={i} className={`${burbuja} ${m.yo ? 'self-end bg-[#1D3FB8]' : 'self-start bg-[#1B2A5E]'}`}><ConLigas t={m.t} /></p>)}
-                    {estado === 'escribiendo' && <p className="text-sm text-white/80">{c.typing}</p>}
+                    {estado === 'escribiendo' && <p className="animate-pulse text-sm text-white/80 motion-reduce:animate-none">{c.typing}</p>}
                     {estado === 'fallo' && <p role="alert" className="text-sm font-semibold text-[#FFB4A3]">{c.fail}</p>}
                     {!mensajes.length && (
                         <div className="mt-auto flex flex-wrap gap-2 pt-3">
