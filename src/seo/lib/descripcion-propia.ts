@@ -141,6 +141,12 @@ function nGramas(s: string, n: number): Set<string> {
   for (let i = 0; i + n <= w.length; i++) out.add(w.slice(i, i + n).join(" "));
   return out;
 }
+// REQ-11744: tramos de `n` palabras seguidas del texto propio que también están en el del proveedor.
+export function frasesCopiadas(propio: string, original: string, n = 6): string[] {
+  const g = nGramas(texto(original), n);
+  return [...nGramas(texto(propio), n)].filter((x) => g.has(x));
+}
+
 const numeros = (s: string) => (s.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", "."));
 
 // REQ-11519: limpia la salida de la IA (comillas, espacios) sin cambiar el texto.
