@@ -89,7 +89,7 @@ export const ConfigReservaSchema = z
      * en D1: vive en la config inicial (emergenciaDe en config-inicial.ts).
      * REQ-11191: `oficina` = teléfono de oficina del operador, si su fuente lo da aparte del de emergencias (Fantástica China).
      */
-    emergencia: z.object({
+    emergencia: z.object({ soloVoz: z.boolean().optional(),
       telefono: z.string().trim().regex(/^\+\d[\d ]{6,20}$/), fuente: texto(300),
       oficina: z.string().trim().regex(/^\+\d[\d ]{6,20}$/).optional(),
     }).nullable().default(null),

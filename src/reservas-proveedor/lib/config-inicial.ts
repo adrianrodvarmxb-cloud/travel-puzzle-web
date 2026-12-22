@@ -41,7 +41,7 @@ const ENTRADAS: Entrada[] = [
       pago: "Pago total por transferencia en la fecha límite de la factura de cada confirmación (referencia: 30 a 45 días antes; Gran Lujo 35). No aceptan tarjeta.",
       // REQ-11303 REQ-11351: tramos de la cl. 4 del v6 (Tour Regular): % que se devuelve si se cancela con al menos N días.
       politica: { type: "custom", tiers: [{ daysBefore: 46, refundPct: 100 }, { daysBefore: 30, refundPct: 90 }, { daysBefore: 17, refundPct: 80 }, { daysBefore: 11, refundPct: 70 }, { daysBefore: 3, refundPct: 50 }, { daysBefore: 0, refundPct: 0 }] } } },
-  { proveedorId: "exotic-escapes", emergencia: { telefono: "+91 99993 97708", fuente: "Condiciones generales de Exotic Escapes (emergencias 24 h en español), cl. 1.6 del acuerdo; firma de Priya Chauhan" }, // REQ-11864
+  { proveedorId: "exotic-escapes", emergencia: { telefono: "+91 99993 97708", soloVoz: true, fuente: "Condiciones generales de Exotic Escapes (emergencias 24 h en español), cl. 1.6 del acuerdo; firma de Priya Chauhan" }, // REQ-11864
     canalReserva: "correo", correoReservas: "spain@exoticescapes.co.in", plazoHoras: 48,
     datosObligatorios: ["nombres", "pasaporte", "habitaciones", "regimen", "vuelos"], zonaHoraria: "Asia/Kolkata",
     // §3.4: «Estimada Priya:», en español (§3.3; el cambio a inglés es una decisión pendiente del PO); copia a Priya y Angela.
@@ -81,7 +81,7 @@ const ENTRADAS: Entrada[] = [
     terminos: { cancelacion: "Sin cargo hasta 15 días antes de la llegada; 7 días antes 50 %; menos de 7 días o no show 100 %; de 8 a 14 días, «por lo general» sin gastos en reservas individuales (falta confirmarlo por escrito).",
       cambios: "Cambio de fecha sin gastos mientras no sea de último momento. Copia del pasaporte al menos 1 semana antes (visado).",
       pago: "Al menos una semana antes de la llegada, en USD, contra la factura que llega con la confirmación; con tarjeta, por enlace con suplemento." } },
-  { proveedorId: "turismo-asiatico", emergencia: { telefono: "+60 17 394 0800", fuente: "Correo de Ricardo Cruz (Turismo Asiático) del 18 dic 2026, punto 4: asistencia en destino en español, solo para clientes en destino" }, // REQ-11864
+  { proveedorId: "turismo-asiatico", emergencia: { telefono: "+60 17 394 0800", soloVoz: true, fuente: "Correo de Ricardo Cruz (Turismo Asiático) del 18 dic 2026, punto 4: asistencia en destino en español, solo para clientes en destino" }, // REQ-11864
     canalReserva: "correo", correoReservas: "reservas@turismoasiatico.com",
     // REQ-11303: sus T&C piden también un teléfono de contacto.
     // REQ-11384: oficina en Petaling Jaya, Selangor, Malasia (expediente turismo-asiatico-expediente-2026-11-18.md l.8).

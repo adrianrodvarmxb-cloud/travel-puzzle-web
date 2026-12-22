@@ -15,7 +15,7 @@ export function ventanaPuente(salida: Date, fin: Date | null, ahora: Date): bool
 }
 
 export type ContactoPuente = { canal: "whatsapp"; telefono: string } | { canal: "correo"; correo: string };
-type ConfigContacto = { proveedorId: string; correoReservas?: string | null; emergencia?: { telefono: string } | null };
+type ConfigContacto = { proveedorId: string; correoReservas?: string | null; emergencia?: { telefono: string; soloVoz?: boolean } | null };
 type Opciones = { config?: ConfigContacto[]; permisoFreetour?: boolean; encendido?: boolean };
 
 const telefono = (s?: string | null) => { const d = String(s ?? "").replace(/\D/g, ""); return d.length >= 8 ? `+${d}` : null; };
@@ -28,7 +28,7 @@ export function contactoProveedor(t: { proveedorId: string; providerPhone?: stri
     return tel ? { canal: "whatsapp", telefono: tel } : null;
   }
   const c = (o.config ?? CONFIG_RESERVA_INICIAL).find((x) => x.proveedorId === t.proveedorId);
-  const tel = telefono(c?.emergencia?.telefono);
+  const tel = c?.emergencia?.soloVoz ? null : telefono(c?.emergencia?.telefono); // REQ-11864: sin WhatsApp documentado, el puente va por correo
   if (tel) return { canal: "whatsapp", telefono: tel };
   return c?.correoReservas ? { canal: "correo", correo: c.correoReservas } : null;
 }
