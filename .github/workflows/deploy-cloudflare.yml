@@ -106,6 +106,7 @@ jobs:
           MILA_AVISOS_SECRET: ${{ secrets.MILA_AVISOS_SECRET }} # REQ-10758: puente de avisos (Mila)
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }} # REQ-11146: llave de Stripe con cada versión
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }} # REQ-11146
+          BIGBUS_OCTO_API_KEY: ${{ secrets.BIGBUS_OCTO_TEST_KEY }} # REQ-3330: llave de PRUEBA (PO, 22-12-2026); cambiar al llegar la de producción
         run: npx tsx src/scripts/worker-secrets.ts "$SECRETOS_FILE"
 
       # REQ-003 (INC-001): ningún deploy llega a producción si la prueba de humo falla.
