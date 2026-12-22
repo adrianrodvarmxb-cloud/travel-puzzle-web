@@ -10,6 +10,7 @@
 import { addonChoices, type AddonChoice, type AddonTexts } from "@/trips/lib/addon-pick";
 import { esCombinable } from "./combinable";
 import type { TripPiece } from "./page-model";
+import type { ServerCartLine } from "./server-store";
 
 export interface TripPieceQuery { tripId: string; date: string; adults: number; children: number; folio: string | null }
 
@@ -69,4 +70,15 @@ export function addonRequestText(a: AddonChoice, tripTitle: string, folio: strin
   return folio
     ? `Hola, mi folio es ${folio}. Quiero agregar a mi viaje: ${a.name}.`
     : `Hola, quiero agregar a mi viaje «${tripTitle}»: ${a.name}.`;
+}
+
+/**
+ * REQ-11723: con el viaje armado desde las fichas, la primera pieza (por fecha) da la ciudad, el día y las personas de los
+ * complementos sugeridos. Sin ciudad (líneas viejas) o con un proveedor no combinable (REQ-11186), no hay sugerencias.
+ */
+// REQ-11723
+export function origenDelCarrito(lines: readonly ServerCartLine[]): TripPiece | null {
+  if (lines.some((l) => !esCombinable(l.provider))) return null;
+  const l = lines.filter((x) => x.city).sort((a, b) => a.date.localeCompare(b.date))[0];
+  return l ? { title: l.title, date: l.date, cityName: l.city!, country: l.country ?? null, people: { adults: l.adults, children: l.children } } : null;
 }

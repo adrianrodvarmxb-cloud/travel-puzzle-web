@@ -4,6 +4,7 @@ import { PhoneField } from '@/components/forms/PhoneField';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { addonCopy, tripCopy } from '@/trips/lib/copy';
+import { AdicionalesOpcionales } from './AdicionalesOpcionales';
 import { addonChoices, addonsTotal, pickedAddons, type AddonTexts } from '@/trips/lib/addon-pick';
 import { datedExtrasOn } from '@/trips/lib/special-days';
 import { daySupplement } from '@/trips/lib/day-price';
@@ -156,18 +157,7 @@ export function TripRequestForm(p: Props) {
                 // REQ-11223: los opcionales se marcan (como GetYourGuide y Viator); los obligatorios con condición, como aviso.
                 <fieldset data-adicionales-panel className="space-y-2 rounded-xl border border-white/10 p-3">
                     <legend className="px-1 text-xs font-semibold text-[#C9D6F5]">{ac.title}</legend>
-                    {offer.choices.map((a) => (
-                        <label key={a.id} data-adicional-panel={a.id} className="flex items-start gap-2 text-sm text-white">
-                            <input type="checkbox" className="mt-1" checked={addonIds.includes(a.id)} onChange={() => toggleAddon(a.id)} />
-                            <span>
-                                {a.name}
-                                <span className="block text-xs text-[#C9D6F5]">
-                                    {a.price === null ? ac.quote : `${a.from ? `${ac.from} ` : ''}${money(a.price)} ${a.perPerson ? ac.perPerson : ac.perGroup}`}
-                                    {a.condition ? ` · ${a.condition}` : ''}
-                                </span>
-                            </span>
-                        </label>
-                    ))}
+                    <AdicionalesOpcionales choices={offer.choices} picked={addonIds} onToggle={toggleAddon} money={money} lang={p.lang} />
                     {recargo > 0 && <p data-recargo-fecha className="text-xs text-[#EAF54F]">{ac.surchargeIncluded}: {money(recargo)} {ac.perPerson}</p>}
                     {enTuFecha.length > 0 && <p data-aplica-fecha className="text-xs text-[#EAF54F]">{ac.onYourDate}: {enTuFecha.join('; ')}</p>}
                     {offer.notices.some((n) => !enTuFecha.includes(n.name)) && (

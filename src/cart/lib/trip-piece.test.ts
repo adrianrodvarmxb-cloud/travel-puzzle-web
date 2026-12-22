@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addonRequestText, parseTripPieceQuery, tripPieceFrom, tripPieceHref } from "./trip-piece";
+import type { ServerCartLine } from "./server-store";
+import { origenDelCarrito, addonRequestText, parseTripPieceQuery, tripPieceFrom, tripPieceHref } from "./trip-piece";
 
 const trip = {
   id: "trp_1", titleEs: "Triángulo de Oro", status: "published", cities: ["Delhi"], countries: ["in"], agencyId: "ag-exe",
@@ -41,5 +42,17 @@ describe("trip-piece (Arma tu viaje tras solicitar un viaje de agencia)", () => 
     const a = { id: "individual", name: "Habitación individual", price: 372, perPerson: true, from: false, condition: null };
     expect(addonRequestText(a, "Triángulo de Oro", "SOL-20270301-AB12")).toBe("Hola, mi folio es SOL-20270301-AB12. Quiero agregar a mi viaje: Habitación individual.");
     expect(addonRequestText(a, "Triángulo de Oro", null)).toBe("Hola, quiero agregar a mi viaje «Triángulo de Oro»: Habitación individual.");
+  });
+});
+
+describe("REQ-11723: complementos con el viaje armado desde las fichas", () => {
+  const l = (o: Partial<ServerCartLine>): ServerCartLine => ({ ref: "a", date: "2027-03-05", adults: 2, children: 1, kind: "experiencia", provider: "fantastica-china", title: "Beijing", quote: false, amount: 1, currency: "USD", addedAt: "2026-12-22", ...o });
+  it("REQ-11723: la primera pieza por fecha con ciudad da el destino, el día y las personas", () => {
+    expect(origenDelCarrito([l({ date: "2027-04-01", city: "Xi'an" }), l({ date: "2027-03-01" }), l({ city: "Beijing", country: "CN" })]))
+      .toEqual({ title: "Beijing", date: "2027-03-05", cityName: "Beijing", country: "CN", people: { adults: 2, children: 1 } });
+  });
+  it("REQ-11723: sin ciudad o con un proveedor no combinable, sin sugerencias", () => {
+    expect(origenDelCarrito([l({})])).toBeNull();
+    expect(origenDelCarrito([l({ city: "París", provider: "extime-travel" })])).toBeNull();
   });
 });
