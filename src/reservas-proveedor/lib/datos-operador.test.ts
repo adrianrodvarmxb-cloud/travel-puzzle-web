@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { avisoDatosEnviados, correoDatos, faltantesParaViajero, porViajero, validarDatos } from "./datos-operador";
+import { avisoDatosEnviados, campoConCasillaSensible, correoDatos, faltantesParaViajero, porViajero, validarDatos } from "./datos-operador";
+import { datosCopy } from "./datos-copy";
 import { CONFIG_RESERVA_INICIAL } from "./config-inicial";
 
 const fc = CONFIG_RESERVA_INICIAL.find((c) => c.proveedorId === "fantastica-china")!;
@@ -17,8 +18,8 @@ describe("REQ-11667: datos del viajero para el operador", () => {
   });
 
   it("REQ-11667: cada dato que falta es obligatorio y con tope de largo", () => {
-    expect(validarDatos(["dieta", "vuelos"], { consiento: "si", dieta: "Ninguna", vuelos: "" })).toEqual({ ok: false, campo: "vuelos" });
-    expect(validarDatos(["dieta"], { consiento: "si", dieta: "x".repeat(601) })).toEqual({ ok: false, campo: "dieta" });
+    expect(validarDatos(["habitaciones", "vuelos"], { consiento: "si", habitaciones: "1 doble", vuelos: "" })).toEqual({ ok: false, campo: "vuelos" });
+    expect(validarDatos(["habitaciones"], { consiento: "si", habitaciones: "x".repeat(601) })).toEqual({ ok: false, campo: "habitaciones" });
     expect(validarDatos(["vuelos"], { consiento: "si", vuelos: " AM98\u0007 ", otro: "ignorado" })).toEqual({ ok: true, datos: { vuelos: "AM98" } });
     expect(validarDatos(["vuelos"], { vuelos: "AM98" })).toEqual({ ok: false, campo: "consentimiento" }); // sin consentimiento expreso, nada
   });
@@ -38,6 +39,20 @@ describe("REQ-11667: datos del viajero para el operador", () => {
     const a = avisoDatosEnviados({ folio: "TP-SOL-1", proveedor: "Fantástica China", viaje: "China" }, ["pasaporte", "vuelos"]);
     expect(a.texto).toMatch(/pasaportes, vuelos/);
     expect(a.texto).toMatch(/No se guardaron/);
+  });
+
+  it("REQ-10793: dieta o necesidades sin la casilla expresa (§E) → no sale nada; con ella, sí; sin datos sensibles no se pide", () => {
+    const form = { consiento: "si", vuelos: "AM98", dieta: "Alergia a nueces", necesidades: "Silla de ruedas" };
+    expect(validarDatos(["vuelos", "dieta", "necesidades"], form)).toEqual({ ok: false, campo: "consentimiento" });
+    expect(validarDatos(["vuelos", "dieta", "necesidades"], { ...form, consiento_sensibles: "si" }).ok).toBe(true);
+    expect(validarDatos(["vuelos"], form)).toEqual({ ok: true, datos: { vuelos: "AM98" } });
+    expect(campoConCasillaSensible(["pasaporte", "vuelos", "dieta", "necesidades"])).toBe("necesidades");
+    expect(campoConCasillaSensible(["pasaporte"])).toBeNull();
+  });
+
+  it("REQ-10793: la casilla lleva el texto literal del dictamen y existe en los 6 idiomas", () => {
+    expect(datosCopy("es").permisoSensibles).toBe("Consiento expresamente que Travel Puzzle trate y transfiera al operador turístico responsable los datos sobre alergias, condiciones médicas, movilidad o necesidades especiales que aquí proporciono, exclusivamente para gestionar las adecuaciones solicitadas en mi servicio.");
+    expect(new Set((["es", "en", "pt", "fr", "it", "de"] as const).map((l) => datosCopy(l).permisoSensibles)).size).toBe(6);
   });
 });
 

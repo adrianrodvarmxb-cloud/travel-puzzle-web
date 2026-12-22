@@ -42,10 +42,14 @@ function filasDeViajeros(k: "pasaporte" | "documento", form: Record<string, unkn
   return `\n${filas.join("\n")}`;
 }
 
-// REQ-11667
-// Alergias o movilidad pueden ser datos de salud (sensibles, LFPDPPP art. 9): sin consentimiento expreso no sale nada.
+// REQ-10793: estos campos pueden traer datos de salud (sensibles); llevan su propia casilla expresa, no premarcada (dictamen §E).
+const SENSIBLES: readonly DatoReserva[] = ["dieta", "necesidades"];
+/** El campo que lleva la casilla debajo: el último sensible que se pide; null si no se pide ninguno. */
+export const campoConCasillaSensible = (faltantes: readonly DatoReserva[]): DatoReserva | null => faltantes.filter((k) => SENSIBLES.includes(k)).at(-1) ?? null;
+
+// REQ-11667 REQ-10793 REQ-11770: sin consentimiento (y sin el expreso, si se piden datos sensibles) no sale nada.
 export function validarDatos(faltantes: readonly DatoReserva[], form: Record<string, unknown>, { viajeros = 1, idioma = "es" }: { viajeros?: number; idioma?: "es" | "en" } = {}): { ok: true; datos: Partial<Record<DatoReserva, string>> } | { ok: false; campo: DatoReserva | "consentimiento" } {
-  if (form.consiento !== "si") return { ok: false, campo: "consentimiento" };
+  if (form.consiento !== "si" || (campoConCasillaSensible(faltantes) && form.consiento_sensibles !== "si")) return { ok: false, campo: "consentimiento" };
   const datos: Partial<Record<DatoReserva, string>> = {};
   for (const k of faltantes) {
     const v = porViajero(k) ? filasDeViajeros(k as "pasaporte" | "documento", form, viajeros, idioma) : limpio(form[k]);
