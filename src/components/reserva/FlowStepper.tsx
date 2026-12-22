@@ -10,7 +10,7 @@ export type FlowStepBodies = Partial<Record<FlowStep, React.ComponentType<FlowSt
 /** REQ-10958 · Barra de pasos: estado por paso; los hechos enlazan, el actual se marca, los pendientes no enlazan. */
 export function FlowSteps({ steps }: { steps: FlowStepView[] }) {
     return (
-        <ol data-pasos={steps.length} className="flex flex-wrap items-center gap-x-2 text-sm">
+        <ol data-pasos={steps.length} className="flex flex-wrap items-center text-sm sm:gap-x-2">
             {steps.map((s, k) => {
                 // REQ-11749: en celular solo se lee el nombre del paso actual (los demás quedan para lector de pantalla) y todo cabe en una línea.
                 const contenido = (
@@ -19,7 +19,7 @@ export function FlowSteps({ steps }: { steps: FlowStepView[] }) {
                         <span className={s.state === 'current' ? 'font-semibold text-white' : `max-sm:sr-only ${s.state === 'done' ? 'text-white' : 'text-white/70'}`}>{s.label}</span>
                     </>
                 );
-                const clase = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 sm:min-w-0';
+                const clase = 'inline-flex min-h-11 min-w-10 items-center justify-center gap-2 sm:min-w-0';
                 return (
                     <li key={s.id} data-paso={s.id} data-estado={s.state} aria-current={s.state === 'current' ? 'step' : undefined}>
                         {s.state === 'done' ? <a href={s.href} className={`${clase} underline-offset-2 hover:underline`}>{contenido}</a> : <span className={clase}>{contenido}</span>}
@@ -55,7 +55,7 @@ export function FlowSummaryCard({ page, backLabel }: { page: FlowPageModel; back
 export function FlowStepper({ page, lang, bodies, fallback, help, backLabel }: { page: FlowPageModel; lang: FichaLang; bodies: FlowStepBodies; fallback: React.ReactNode; help?: React.ReactNode; backLabel: string }) {
     const Body = page.current === 'advisor' ? undefined : bodies[page.current];
     return (
-        <section data-flujo={page.unified ? 'unico' : 'hoy'} data-canal={page.channel} data-cobro={page.payment} className="mx-auto grid max-w-5xl gap-6 px-4 md:grid-cols-[1fr_320px] md:grid-rows-[auto_auto_1fr]">
+        <section data-flujo={page.unified ? 'unico' : 'hoy'} data-canal={page.channel} data-cobro={page.payment} className="mx-auto grid max-w-5xl gap-4 px-4 md:gap-6 md:grid-cols-[1fr_320px] md:grid-rows-[auto_auto_1fr]">
             <div className="md:col-span-2"><FlowSteps steps={page.steps} /></div>
             {Body && help && <div className="md:col-start-2 md:row-start-2">{help}</div>}
             <div data-cuerpo={Body ? page.current : 'advisor'} className="min-w-0 md:col-start-1 md:row-span-2 md:row-start-2">
