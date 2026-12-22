@@ -3,13 +3,14 @@ import { useState } from 'react';
 import type { ResumenAutorizacion } from '@/cart/autorizar';
 import { shortDateIn, type CartLang } from '@/cart/lib/copy';
 import { mxnTexto, pagoCopy, type CodigoError } from '@/cart/lib/pago-copy';
+import { SEGUNDO_PAGO } from './ViajeAutorizado';
 import { inputCls } from '@/components/account/styles';
 
 /**
  * REQ-11701 (dictamen 21-12-2026, condición 1): «Autorizar y pagar mi viaje». La lista de servicios, quién opera, montos en
  * pesos, política y total máximo a la vista, y el botón que autoriza. Lleva a Stripe, que solo verifica la tarjeta.
  */
-export function AutorizarViaje({ resumen, lang, email }: { resumen: ResumenAutorizacion; lang: CartLang; email?: string | null }) {
+export function AutorizarViaje({ resumen, lang, email, segundoPago = false }: { resumen: ResumenAutorizacion; lang: CartLang; email?: string | null; segundoPago?: boolean }) {
     const c = pagoCopy(lang);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<CodigoError | null>(null);
@@ -24,7 +25,10 @@ export function AutorizarViaje({ resumen, lang, email }: { resumen: ResumenAutor
             body: JSON.stringify({ nombre: f.get('nombre'), apellidos: f.get('apellidos'), email: f.get('email'), idioma: lang, huella: resumen.huella }),
         }).catch(() => null);
         const b = (await res?.json().catch(() => null)) as { url?: string; codigo?: string } | null | undefined;
-        if (res?.ok && b?.url) return window.location.assign(b.url);
+        if (res?.ok && b?.url) {
+            if (segundoPago) sessionStorage.setItem(SEGUNDO_PAGO, '1'); // REQ-11738: al volver autorizado se abre el segundo pago
+            return window.location.assign(b.url);
+        }
         setBusy(false);
         setError(b?.codigo && b.codigo in c.errores ? (b.codigo as CodigoError) : 'error');
     }

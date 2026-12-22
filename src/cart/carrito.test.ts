@@ -25,6 +25,7 @@ function deps(over: Partial<CarritoDeps> = {}, fichas: Record<string, FichaModel
       },
     },
     ficha: async (_s, slug) => (fichas[slug] ? { ficha: fichas[slug], plan } : null),
+    evento: async () => null,
     proveedorDeAgencia: async (a) => (a === "ag-ext" ? "extime-travel" : null),
     sha256: async (t) => createHash("sha256").update(t).digest("hex"),
     randomId: () => ID,
