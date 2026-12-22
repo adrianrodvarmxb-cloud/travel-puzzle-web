@@ -36,6 +36,11 @@ describe("settleHold: cobrar", () => {
     await settleHold({ ref: held.request.ref, action: "capture", confirmation: same }, d);
     expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].text).toContain("Servicio operado en destino por: Destino Colombia");
   });
+  it("REQ-11553: al cobrar la retención de un viaje con vuelo interno, «Recibimos tu pago» trae la liga de AirHelp", async () => {
+    const d = deps({ findHeld: vi.fn(async () => ({ ...held, request: { ...held.request, vueloInterno: true } })) });
+    await settleHold({ ref: held.request.ref, action: "capture", confirmation: same }, d);
+    expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].html).toContain("data-reclamo");
+  });
   it("REQ-11336: con silenciarCliente captura igual pero no manda «Recibimos tu pago» al cliente (el voucher ya lo cubre); el equipo sí", async () => {
     const d = deps();
     const r = await settleHold({ ref: held.request.ref, action: "capture", confirmation: same, silenciarCliente: true }, d);

@@ -8,12 +8,13 @@ import { createCatalogRepo } from '@/catalog/repository';
 import { runGuardedSyncStep } from '@/catalog/guarded-sync';
 import { createGuardedRepo, createCityIndexRepo } from '@/catalog/guarded-repository';
 import { isSyncGuardEnabled } from '@/catalog/lib/guard-plan';
-import { refreshStaleReviews } from '@/reviews/service';
+import { refreshStaleReviews, withHourlyStaleList } from '@/reviews/service'; // REQ-11454
+import { cached } from '@/cache/edge'; // REQ-11454
 import { createReviewRepo } from '@/reviews/repository';
 import { runDeparturesStep } from '@/departures/sync';
 import { createDeparturesRepo } from '@/departures/repository';
 import { freetourSource } from '@/departures/sources/freetour';
-import { searchRebuilder } from '@/search/rebuild';
+import { repairSearchIndex, searchRebuilder } from '@/search/rebuild';
 import { runTaxonomyStep } from '@/taxonomy/recompute';
 import { createTaxonomyRepo } from '@/taxonomy/repository';
 import { taxonomySyncEnabled } from '@/taxonomy/lib/run-plan';
@@ -84,7 +85,7 @@ export async function GET(request: Request) {
       }
       // Con el login bloqueado hoy, reseñas y salidas no intentan entrar (la API bloquea la cuenta).
       if (guarded.action === 'idle' && !guarded.loginBlocked) {
-        const reviews = await refreshStaleReviews({ batch: REVIEWS_PER_TICK }, { api, repo: createReviewRepo(prisma, getD1()), now });
+        const reviews = await refreshStaleReviews({ batch: REVIEWS_PER_TICK }, { api, repo: withHourlyStaleList(createReviewRepo(prisma, getD1()), (k, load) => cached(k, { ttlSec: 3600, staleSec: 0 }, load)) /* REQ-11454 */, now });
         const departures = process.env.DEPARTURES_SYNC_ENABLED === 'true'
           ? await runDeparturesStep({ source: freetourSource(api), repo: createDeparturesRepo(getD1() as never), now, batch: DEPARTURES_PER_TICK }).catch((e) => ({ error: (e as Error).message }))
           : 'off';
@@ -114,10 +115,12 @@ export async function GET(request: Request) {
               now,
             }).catch((e) => ({ error: (e as Error).message }))
           : 'off';
+        // REQ-11722: si el índice del buscador quedó vacío o a medias, se rellena aquí (una revisión por hora).
+        const searchIndex = await repairSearchIndex(process.env, getD1, now).catch((e) => ({ error: (e as Error).message }));
         // REQ-11517: un paso secundario con error no se reporta como éxito (queda en los logs del Worker).
-        const fallas = fallasSecundarias({ departures, taxonomy, taxonomyStored });
+        const fallas = fallasSecundarias({ departures, taxonomy, taxonomyStored, searchIndex });
         if (fallas.length > 0) console.error('[sync-tours] pasos secundarios con error:', fallas.join(' | '));
-        return NextResponse.json({ success: fallas.length === 0, fallas, ...guarded, reviews, departures, taxonomy, taxonomyStored });
+        return NextResponse.json({ success: fallas.length === 0, fallas, ...guarded, reviews, departures, taxonomy, taxonomyStored, searchIndex });
       }
       return NextResponse.json({ success: guarded.action !== 'abort', ...guarded });
     }
@@ -130,7 +133,7 @@ export async function GET(request: Request) {
       rebuildSearch: searchRebuilder(process.env, getD1), // REQ-048/365
     });
     if (result.action === 'idle') {
-      const reviews = await refreshStaleReviews({ batch: REVIEWS_PER_TICK }, { api, repo: createReviewRepo(prisma, getD1()), now });
+      const reviews = await refreshStaleReviews({ batch: REVIEWS_PER_TICK }, { api, repo: withHourlyStaleList(createReviewRepo(prisma, getD1()), (k, load) => cached(k, { ttlSec: 3600, staleSec: 0 }, load)) /* REQ-11454 */, now });
       // REQ-049: salidas (idiomas y fechas) escalonadas; Freetour pide leer /tours/{id}/events de forma periódica.
       const departures = process.env.DEPARTURES_SYNC_ENABLED === 'true'
         ? await runDeparturesStep({ source: freetourSource(api), repo: createDeparturesRepo(getD1() as never), now, batch: DEPARTURES_PER_TICK }).catch((e) => ({ error: (e as Error).message }))

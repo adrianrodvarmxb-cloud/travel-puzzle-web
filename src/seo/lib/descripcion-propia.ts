@@ -180,6 +180,18 @@ export const SQL_TABLA_EXISTE = `SELECT COUNT(*) AS n FROM sqlite_master WHERE t
 export const SQL_PENDIENTES = `SELECT t."id" AS id FROM "Tour" t
   WHERE t."isActive" = 1 AND NOT EXISTS (SELECT 1 FROM "TourDescripcionPropia" d WHERE d."tourId" = t."id" AND d."language" = 'es')
   ORDER BY t."reviewsNumber" DESC, t."id" LIMIT ?`;
+/**
+ * REQ-11454 (reporte de D1 del 20-12-2026, run 50585884965): SQL_PENDIENTES recorre los tours activos y crece con cada tour
+ * hecho (3,864 filas por corrida cada 3 min; ~20 mil al terminar). Se lee un lote cada 3 horas (60 corridas × MAX_TOURS) y
+ * cada corrida descarta por llave primaria los que ya tienen fila.
+ */
+export const LOTE_PENDIENTES = 180;
+// REQ-11454
+export const SQL_HECHAS = `SELECT "tourId" AS id FROM "TourDescripcionPropia" WHERE "language" = 'es' AND "tourId" IN (SELECT value FROM json_each(?))`;
+// REQ-11454
+export function siguientesPendientes(lista: string[], hechas: Set<string>, limit: number): string[] {
+  return lista.filter((id) => !hechas.has(id)).slice(0, limit);
+}
 export const SQL_FUENTE = `SELECT t."id" AS id, t."providerId" AS proveedor, t."externalId" AS externalId, t."providerTitle" AS operador,
   t."duration" AS duracion, t."rating" AS calificacion, t."reviewsNumber" AS numResenas,
   json_extract(c."translations", '$.es') AS ciudad, json_extract(p."translations", '$.es') AS pais,

@@ -11,8 +11,9 @@ export interface DepsAvisoPO {
 }
 
 // REQ-11593: con `opciones` el WhatsApp sale con botones (decisión); el correo lleva el mismo texto.
-export async function avisarAlPO(asunto: string, texto: string, d: DepsAvisoPO, opciones?: OpcionPO[]): Promise<{ whatsapp: number; correo: boolean }> {
-  const wa = d.whatsapp ? await Promise.allSettled(d.numeros.map((n) => d.whatsapp!(n, texto, opciones))) : [];
+// REQ-11671: `textoWa` = resumen corto para WhatsApp (el correo lleva el detalle).
+export async function avisarAlPO(asunto: string, texto: string, d: DepsAvisoPO, opciones?: OpcionPO[], textoWa?: string): Promise<{ whatsapp: number; correo: boolean }> {
+  const wa = d.whatsapp ? await Promise.allSettled(d.numeros.map((n) => d.whatsapp!(n, textoWa ?? texto, opciones))) : [];
   const okWa = wa.filter((r) => r.status === "fulfilled").length;
   if (wa.length > okWa) d.log?.(`[aviso-po] WhatsApp: ${wa.length - okWa} de ${wa.length} números fallaron`);
   const correo = await d.correo(asunto, texto).then(() => true, (e) => { d.log?.(`[aviso-po] correo: ${(e as Error).message}`); return false; });

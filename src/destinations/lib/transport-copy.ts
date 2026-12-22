@@ -33,6 +33,17 @@ const ENTRY: Record<string, { title: (lang: keyof L6) => string; description: L6
       de: "Fragen Sie Ihren Transfer an und wählen Sie unter Angeboten lokaler Fahrer und Firmen. Sie buchen und bezahlen bei GetTransfer.",
     },
   },
+  welcomepickups: {
+    title: (l) => ({ es: "Traslados desde aeropuertos y puertos", en: "Airport and port transfers", pt: "Traslados de aeroportos e portos", fr: "Transferts depuis aéroports et ports", it: "Transfer da aeroporti e porti", de: "Transfers ab Flughäfen und Häfen" } as L6)[l],
+    description: {
+      es: "Un chofer te recibe en el aeropuerto o el puerto de crucero y te lleva a tu hotel; también viajes por la ciudad. Lo reservas y lo pagas con Welcome Pickups.",
+      en: "A driver meets you at the airport or cruise port and takes you to your hotel; city rides too. You book and pay with Welcome Pickups.",
+      pt: "Um motorista recebe você no aeroporto ou no porto de cruzeiros e leva você ao hotel; também viagens pela cidade. Você reserva e paga com a Welcome Pickups.",
+      fr: "Un chauffeur vous accueille à l’aéroport ou au port de croisière et vous conduit à votre hôtel ; aussi des trajets en ville. Vous réservez et payez avec Welcome Pickups.",
+      it: "Un autista ti accoglie in aeroporto o al porto crociere e ti porta in hotel; anche corse in città. Prenoti e paghi con Welcome Pickups.",
+      de: "Ein Fahrer empfängt Sie am Flughafen oder Kreuzfahrthafen und bringt Sie zu Ihrem Hotel; auch Fahrten in der Stadt. Sie buchen und bezahlen bei Welcome Pickups.",
+    },
+  },
   bigbus: {
     title: (l) => ({ es: "Bus turístico hop-on hop-off", en: "Hop-on hop-off sightseeing bus", pt: "Ônibus turístico hop-on hop-off", fr: "Bus touristique hop-on hop-off", it: "Bus turistico hop-on hop-off", de: "Hop-on-Hop-off-Stadtrundfahrt" } as L6)[l],
     description: {

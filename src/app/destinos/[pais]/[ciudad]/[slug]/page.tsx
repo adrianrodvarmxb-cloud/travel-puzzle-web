@@ -47,9 +47,11 @@ import { TourMobileBar } from '@/components/tours/one/TourMobileBar';
 import { loadTourFichaPage, tourUsesFichaUnica, tripUsesFichaUnica } from '@/ficha/page';
 import { TripFichaUnica } from '@/components/trips/TripFichaUnica'; // REQ-10870
 import { tourFichaDeps } from '@/ficha/source-tour';
-import { loadOtherExperiences, otherExperiencesDeps } from '@/ficha/others'; // REQ-10862
+import { loadOtherExperiences, cachedOtherExperiencesDeps } from '@/ficha/others'; // REQ-10862
 import { paidInRecommendations } from '@/booking/lib/flags'; // REQ-014
 import { localCurrencyOn } from '@/ficha/lib/flags'; // REQ-10893
+import { AtraccionView, atraccionDe } from '@/components/destinations/AtraccionView'; // REQ-11579
+import { atraccionPage } from '@/destinations/lib/page-model';
 import type { FichaLang } from '@/ficha/lib/model';
 
 export const dynamic = 'force-dynamic';
@@ -79,7 +81,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // REQ-667 (Gate 3): tourPage recibe el idioma de la URL (con la bandera apagada, español como hoy).
     const { lang, hreflang } = await destinosLanguage();
     const r = await resolve(params, lang);
-    if (!r) return {};
+    if (!r) {
+        const a = await atraccionDe(await params, lang); // REQ-11579
+        return a ? toMetadata(atraccionPage(a.pagina, a.lugar, siteUrl(), lang).meta, null, { hreflang }) : {};
+    }
     // REQ-11032: resumen y punto de encuentro de la fila (lectura en caché) para el punto destacado de la description.
     const detail = r.tour.kind === 'own' ? null : await metaDetailFor(r.tour.id, lang);
     const meta = tourPage({ country: r.country, city: r.city, tour: r.tour, siteUrl: siteUrl(), lang, detail, labels: taxonomyLabelsEnabled(process.env as Record<string, string | undefined>), rates: r.tour.kind === 'own' ? null : await loadFx().catch(() => null) /* REQ-11211 */ }).meta;
@@ -108,7 +113,11 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
     if (!primeraPiezaOn()) notFound();
     const { lang } = await destinosLanguage();
     const r = await resolve(params, lang);
-    if (!r) notFound();
+    if (!r) {
+        const a = await atraccionDe(await params, lang); // REQ-11579
+        if (!a) notFound();
+        return <AtraccionView {...a} lang={lang} />;
+    }
     const { country, city, tour } = r;
     // T5 (REQ-415, REQ-416, G-T9): etiqueta de formato y copy por formato, tras TAXONOMY_LABELS_ENABLED.
     const labels = taxonomyLabelsEnabled(process.env as Record<string, string | undefined>);
@@ -166,7 +175,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         if (tourUsesFichaUnica(envUnica, row?.providerId, h.get('host'))) {
             const fichaLang = (['es', 'en', 'pt', 'fr', 'de', 'it'].includes(language) ? language : 'es') as FichaLang;
             // REQ-10862: «Otras experiencias en la ciudad» (bloque 20) desde la base; si falla, el bloque no sale y la ficha sigue (regla 7).
-            const others = await loadOtherExperiences(await otherExperiencesDeps(), { cityId: city.id, excludeId: tour.id, lang: fichaLang, includePaid: paidInRecommendations(envUnica), rates, localCurrency: localCurrencyOn(envUnica) }) // REQ-10893
+            const others = await loadOtherExperiences(await cachedOtherExperiencesDeps(), { cityId: city.id, excludeId: tour.id, lang: fichaLang, includePaid: paidInRecommendations(envUnica), rates, localCurrency: localCurrencyOn(envUnica) }) // REQ-10893
                 .catch((e) => { console.error('[destinos] otras experiencias:', (e as Error).message); return null; });
             const unica = await loadTourFichaPage(await tourFichaDeps(), (await params).slug, fichaLang, {
                 query: (await searchParams) ?? {},

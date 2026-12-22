@@ -5,9 +5,16 @@
  * Marker 800669 (REQ-1639) y proyecto 595791: no son secretos. SubID por pieza como en Kiwitaxi y Airalo.
  */
 import type { ProviderAdapter } from "../lib/adapter";
+import tiqetsCities from "../data/tiqets-ciudades.json";
 
 export const TP = { marker: "800669", trs: "595791" } as const;
-export const PROGRAMS = { gocity: { p: "1942", campaignId: "62" }, gettransfer: { p: "4439", campaignId: "147" } } as const;
+// REQ-11550…11555: el resto de la cola, del mismo generador (19-12-2026).
+export const PROGRAMS = {
+  gocity: { p: "1942", campaignId: "62" }, gettransfer: { p: "4439", campaignId: "147" },
+  tiqets: { p: "2074", campaignId: "89" }, klook: { p: "4110", campaignId: "137" }, welcomepickups: { p: "8919", campaignId: "627" },
+  yesim: { p: "5998", campaignId: "224" }, radicalstorage: { p: "5867", campaignId: "209" }, compensair: { p: "4129", campaignId: "86" },
+  airhelp: { p: "9139", campaignId: "120" },
+} as const;
 
 const safe = (s: string) => s.replace(/[^A-Za-z0-9_]/g, "");
 
@@ -75,3 +82,73 @@ export function createGoCityAdapter(): ProviderAdapter {
 
 /** REQ-11546: GetTransfer en la sección Traslados (sin búsqueda prellenada: no la documentan). */
 export const GETTRANSFER_HUB_URL = tpLink("gettransfer", "https://gettransfer.com/es");
+
+/** REQ-11550: página de ciudad de Tiqets por país y ciudad («es-granada»); solo las 146 de nuestro catálogo que Tiqets tiene (19-12-2026). */
+const TIQETS: Record<string, string> = tiqetsCities;
+export function tiqetsPath(country: string | undefined, cityName: string | undefined): string | null {
+  const key = `${(country ?? "").toLowerCase()}-${norm(cityName ?? "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+  return TIQETS[key] ?? null;
+}
+
+// REQ-11550
+export const tiqetsLink = (path: string, sub: { cartId: string; itemId: string }) => tpLink("tiqets", `https://www.tiqets.com/es/${path}/`, sub);
+
+/** REQ-11550: entradas de Tiqets en el carrusel (tickets). Va después de Go City en el registro: donde hay pase, gana el pase. Cobra Tiqets. */
+export function createTiqetsAdapter(): ProviderAdapter {
+  const path = (externalId: string) => externalId.replace(/^tiqets-/, "");
+  const link = (externalId: string, cartId: string | undefined, itemId: string) => tiqetsLink(path(externalId), { cartId: cartId ?? "nocart", itemId });
+  return {
+    id: "tiqets",
+    mode: "deeplink",
+    types: ["tickets"],
+    chargedBy: "Tiqets",
+    async search(q) {
+      const p = q.type === "tickets" ? tiqetsPath(q.country, q.cityName) : null;
+      return p ? [{ externalId: `tiqets-${p}`, title: "Entradas a atracciones", url: link(p, q.cartId, q.itemId ?? "tickets") }] : [];
+    },
+    async availability(_id, q) {
+      return { available: q.type === "tickets" && !!tiqetsPath(q.country, q.cityName) };
+    },
+    async reserve(item) {
+      return { kind: "redirect", url: link(item.externalId, item.cartId, item.id) };
+    },
+    async cancel() {
+      return { ok: false };
+    },
+    async charge(item) {
+      return { kind: "redirect", url: link(item.externalId, item.cartId, item.id) };
+    },
+  };
+}
+
+/** REQ-11555: eSIM de Yesim solo donde Airalo no vende y Yesim sí (verificado en yesim.app/es/country/<país>/, 19-12-2026). */
+const YESIM: Record<string, string> = { CU: "cuba" };
+export const yesimCountry = (country: string | undefined) => YESIM[(country ?? "").toUpperCase()] ?? null;
+
+// REQ-11555
+export function createYesimAdapter(): ProviderAdapter {
+  const link = (c: string, cartId: string | undefined, itemId: string) => tpLink("yesim", `https://yesim.app/es/country/${YESIM[c]}/`, { cartId: cartId ?? "nocart", itemId });
+  const countryOf = (externalId: string) => externalId.replace(/^yesim-/, "");
+  return {
+    id: "yesim",
+    mode: "deeplink",
+    types: ["esim"],
+    chargedBy: "Yesim",
+    async search(q) {
+      const c = q.type === "esim" && yesimCountry(q.country) ? q.country.toUpperCase() : null;
+      return c ? [{ externalId: `yesim-${c}`, title: "eSIM", url: link(c, q.cartId, q.itemId ?? "esim") }] : [];
+    },
+    async availability(_id, q) {
+      return { available: q.type === "esim" && !!yesimCountry(q.country) };
+    },
+    async reserve(item) {
+      return { kind: "redirect", url: link(countryOf(item.externalId), item.cartId, item.id) };
+    },
+    async cancel() {
+      return { ok: false };
+    },
+    async charge(item) {
+      return { kind: "redirect", url: link(countryOf(item.externalId), item.cartId, item.id) };
+    },
+  };
+}

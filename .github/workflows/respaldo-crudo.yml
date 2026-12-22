@@ -45,7 +45,8 @@ jobs:
       - name: Bandera de la copia exacta
         id: crudo
         run: |
-          if grep -Eq '"RAW_ARCHIVE_ENABLED":[[:space:]]*"true"' wrangler.jsonc; then echo "on=true" >> "$GITHUB_OUTPUT"; else echo "on=false" >> "$GITHUB_OUTPUT"; echo "RAW_ARCHIVE_ENABLED apagada: solo ensayo"; fi
+          # REQ-11684: la bandera vive dentro de FLAGS (REQ-11663); grep sobre el texto ya no la encuentra.
+          if [ "$(npx tsx src/scripts/bandera-wrangler.ts leer RAW_ARCHIVE_ENABLED)" = "true" ]; then echo "on=true" >> "$GITHUB_OUTPUT"; else echo "on=false" >> "$GITHUB_OUTPUT"; echo "RAW_ARCHIVE_ENABLED apagada: solo ensayo"; fi
       - name: Sin publicación ni importación en curso
         if: ${{ inputs.escribir && steps.crudo.outputs.on == 'true' }}
         env:

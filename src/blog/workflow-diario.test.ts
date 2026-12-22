@@ -24,8 +24,10 @@ describe("workflow blog-diario.yml", () => {
   it("REQ-975: suite, tsc, build y humo con BLOG_ENABLED encendida SOLO en el preview, antes del merge", () => {
     const merge = step("Merge squash (publicación)");
     for (const s of ["Pruebas", "Tipos (tsc)", "Blog encendido solo para el preview", "Construir", "Prueba de humo (preview con el blog encendido)"]) expect(step(s)).toBeLessThan(merge);
-    expect(wf).toContain(`sed -i 's/"BLOG_ENABLED": "false"/"BLOG_ENABLED": "true"/' wrangler.jsonc`);
-    expect(wf).toContain(`grep -q '"BLOG_SHOW_DRAFTS": "false"' wrangler.jsonc`);
+    // REQ-11684: la bandera vive en FLAGS (REQ-11663); se enciende y se comprueba con bandera-wrangler.ts.
+    expect(wf).toContain("npx tsx src/scripts/bandera-wrangler.ts poner BLOG_ENABLED true");
+    expect(wf).toContain(`[ "$(npx tsx src/scripts/bandera-wrangler.ts leer BLOG_ENABLED)" = "true" ]`);
+    expect(wf).toContain(`[ "$(npx tsx src/scripts/bandera-wrangler.ts leer BLOG_SHOW_DRAFTS)" = "false" ]`);
     expect(wf.slice(merge)).toMatch(/git checkout -- wrangler\.jsonc[\s\S]*merge_method=squash -f sha=/);
   });
 

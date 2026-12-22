@@ -12,6 +12,8 @@ export interface TripRequestRow {
   ref: string; tripTitle: string; date: string; status: string; createdAt: Date;
   /** REQ-11365: lo que Mi cuenta muestra de una reserva con proveedor (opcional: las filas viejas siguen igual). */
   time?: string | null; hotel?: string | null; booking?: ProviderBookingRow | null;
+  /** REQ-11667: el operador espera datos del viajero (pasaporte, vuelos…) que la compra no trajo. */
+  datosPendientes?: boolean;
 }
 
 export interface AccountBooking {
@@ -22,6 +24,8 @@ export interface AccountBooking {
   tickets?: { label: string; url: string }[];
   /** REQ-11398: «Cancelar mi reserva» (solo Tangol confirmada y próxima, con la cancelación encendida). */
   cancelHref?: string | null;
+  /** REQ-11667: «Datos para el operador» (solo si el operador los espera). */
+  datosHref?: string | null;
 }
 
 const REQUEST_STATUS: Record<string, string> = {
@@ -51,7 +55,8 @@ function ticketsFrom(delivery: string | null): { label: string; url: string }[] 
  */
 // REQ-11365
 function requestView(r: TripRequestRow, date: string | null, whatsapp: string | null | undefined, selfCancel = false): AccountBooking {
-  const base: AccountBooking = { kind: "request", ref: r.ref, title: r.tripTitle, date, upcoming: false, statusLabel: REQUEST_STATUS[r.status] ?? "En revisión", href: null };
+  const base: AccountBooking = { kind: "request", ref: r.ref, title: r.tripTitle, date, upcoming: false, statusLabel: REQUEST_STATUS[r.status] ?? "En revisión", href: null,
+    ...(r.datosPendientes ? { datosHref: `/mi-cuenta/reservas/${encodeURIComponent(r.ref)}/datos` } : {}) }; // REQ-11667
   const b = r.booking;
   const name = b ? PROVIDER_NAME[b.provider] : undefined;
   if (!b || !name) return base;

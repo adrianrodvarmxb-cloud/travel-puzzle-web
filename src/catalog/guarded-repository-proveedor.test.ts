@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { createRequire } from "node:module";
-import { createGuardedRepo } from "./guarded-repository";
+import { createCityIndexRepo, createGuardedRepo } from "./guarded-repository";
 import { TANGOL_PROVIDER_ID } from "@/tangol/lib/tour-rows";
 
 // REQ-11184: el sync blindado de Freetour solo lee filas de Freetour. El número de tour (externalId) se repite entre
@@ -92,5 +92,21 @@ describe("REQ-11184: el sync de Freetour no lee tours de otros proveedores", () 
     expect(previo.tour.id).toBe("ft-16");
     expect(previo.translations.map((t: { title: string }) => t.title)).toEqual(["Free tour 16"]);
     for (const p of OTROS) expect(JSON.stringify(previo)).not.toContain(`${p}-16`);
+  });
+});
+
+describe("REQ-11720: slug de ciudades nuevas en la base", () => {
+  it("REQ-11720: lee las ciudades de los países con alguna sin slug y solo llena el vacío", async () => {
+    const db = new DatabaseSync(":memory:");
+    db.exec(`CREATE TABLE "City" ("id" INTEGER PRIMARY KEY, "countryId" INTEGER, "translations" TEXT, "slug" TEXT, "stateCode" TEXT);
+      INSERT INTO "City" VALUES (1, 10, '{"es":"Hualien"}', 'hualien', NULL), (2, 10, '{"en":"Seattle","es":"Seattle"}', NULL, NULL), (3, 20, '{"es":"Roma"}', 'roma', NULL);`);
+    const conn = { ...d1(db), batch: async (ss: { sql: string; params: unknown[] }[]) => ss.map((s) => db.prepare(s.sql).run(...s.params)) };
+    const repo = createCityIndexRepo(conn as never, () => new Map());
+    expect(await repo.citySlugInputs()).toEqual([
+      { id: 1, countryId: 10, name: "Hualien", slug: "hualien", stateCode: null },
+      { id: 2, countryId: 10, name: "Seattle", slug: null, stateCode: null },
+    ]);
+    await repo.saveCitySlugs([{ id: 2, slug: "seattle" }, { id: 1, slug: "otro" }]);
+    expect(db.prepare('SELECT "slug" FROM "City" ORDER BY "id"').all().map((r) => (r as { slug: string }).slug)).toEqual(["hualien", "seattle", "roma"]);
   });
 });

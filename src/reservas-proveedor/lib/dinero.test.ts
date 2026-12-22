@@ -68,4 +68,10 @@ describe("resultado del cobro o la liberación", () => {
     expect(asuntoDinero(R, { tipo: "liberado", centavos: 250_000 })).toBe("Retención liberada TP-SOL-20261211-ABCD: Exotic Escapes · MXN $2,500");
     expect(lineaDinero({ tipo: "manual", accion: "liberar" })).toContain("libera la retención desde el panel");
   });
+
+  it("REQ-11701: una pieza del carrito (sin retención) lleva su propia línea y el asunto normal", () => {
+    const d = { tipo: "pieza", texto: "Pieza del carrito (viaje TPV-20261221-9F3A1C2B, sin retención): el prestador no confirmó; la pieza quedó sin cobro." } as const;
+    expect(lineaDinero(d)).toBe(d.texto);
+    expect(asuntoDinero(R, d)).toBeNull();
+  });
 });

@@ -22,6 +22,8 @@ export interface BookingRecord {
   eventDate: string | null;
   eventUtcDate: string | null;
   language: string | null;
+  /** REQ-11540: idioma en que se compró (los correos salen en ese idioma); null en las reservas de antes. */
+  purchaseLanguage?: string | null;
   status: string;
   manageToken: string;
   createdAt: Date;

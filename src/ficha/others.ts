@@ -6,6 +6,7 @@
  * lo que no se puede reservar). Recibe la base por parámetro (DIP); nunca importa Prisma ni lee `process.env` aquí.
  * Si la base falla, el error sube: la página deja el bloque fuera y sigue (regla 7).
  */
+import { LANGUAGES } from "@/catalog/lib/tour-rows";
 import type { FxRates } from "@/trips/lib/money";
 import type { OtherCard } from "./lib/cross-sell-view";
 import type { FichaLang } from "./lib/model";
@@ -47,6 +48,27 @@ export async function loadOtherExperiences(deps: OthersDeps, q: OthersQuery): Pr
   const paid = otherCardsFrom(paidRows, opts).paid;
   const free = otherCardsFrom(freeRows, opts).free;
   return { paid, free, includePaid: q.includePaid };
+}
+
+/**
+ * REQ-11454 (reporte de D1 del 19-12-2026, run 50515742014): la lectura se comparte por ciudad (y pago) en vez de
+ * una por ficha: se pide un tour de más sin excluir nada y cada ficha quita el suyo en memoria. La caché llega por parámetro.
+ */
+export function withCityCache(deps: OthersDeps, cache: <T>(key: string, load: () => Promise<T>) => Promise<T>): OthersDeps {
+  return {
+    toursInCity: async (q) => {
+      // Una copia por ciudad para los 6 idiomas; `pickTitle` escoge el título al pintar.
+      const key = `fichaOtros?city=${q.cityId}&paid=${q.paid}&take=${q.take}`;
+      const rows = await cache(key, () => deps.toursInCity({ ...q, excludeId: "", take: q.take + 1, langs: [...LANGUAGES] }));
+      return rows.filter((r) => r.id !== q.excludeId).slice(0, q.take);
+    },
+  };
+}
+
+/** REQ-11454: la dependencia real con la caché compartida (KV global, 1 día, como el índice del catálogo: el catálogo se sincroniza una vez al día). */
+export async function cachedOtherExperiencesDeps(): Promise<OthersDeps> {
+  const { cached, POLICY } = await import("@/cache/edge");
+  return withCityCache(await otherExperiencesDeps(), (key, load) => cached(key, POLICY.catalogo, load));
 }
 
 /** Dependencia real: D1 por el Prisma público (el filtro de proveedores tras bandera ya viene puesto, REQ-3311). */

@@ -24,7 +24,7 @@ export const zSignup = z.object({
   fecha: z.string().regex(FECHA),
   hora: z.string().regex(HORA).optional().nullable(),
   lenguaTour: z.string().trim().max(40).optional().nullable(),
-  idioma: z.enum(["es", "en"]).default("es"),
+  idioma: z.enum(["es", "en", "pt", "fr", "de", "it"]).default("es"), // REQ-11673
   adultos: z.number().int().min(1).max(20),
   menores: z.number().int().min(0).max(20).default(0),
   nombre: z.string().trim().min(2).max(80),

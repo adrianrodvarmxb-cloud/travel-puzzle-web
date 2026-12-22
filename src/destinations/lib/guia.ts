@@ -220,6 +220,12 @@ export function reserveCityKeys(names: string[]): string[] {
   return names.flatMap((n) => { const m = /^\d{4}-\d{2}-\d{2}-([a-z]{2})-([a-z0-9-]+)\.json$/.exec(n); return m ? [`${m[1]}/${m[2]}`] : []; });
 }
 
+// REQ-11714: ciudades de la reserva que todavía se pueden publicar: sin repetir y sin guía ya publicada.
+export function usefulReserveKeys(keys: readonly string[], published: readonly Pick<CityGuide, "pais" | "ciudad">[]): string[] {
+  const done = new Set(published.map(guideKey));
+  return [...new Set(keys)].filter((k) => !done.has(k));
+}
+
 // REQ-1231 + REQ-1236: páginas de ciudad de las guías más recientes, hasta las de un día (para la prueba de humo).
 export function guideSmokePaths(guides: CityGuide[]): string[] {
   return [...guides].sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1)).slice(0, GUIDES_PER_DAY).map(guideCityPath);

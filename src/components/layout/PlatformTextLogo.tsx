@@ -3,7 +3,7 @@
 import React from 'react';
 
 type LogoSize = 'sm' | 'md' | 'lg' | 'xl';
-type LogoLayout = 'inline' | 'stacked';
+type LogoLayout = 'inline' | 'stacked' | 'brand'; // REQ-11603
 
 interface PlatformTextLogoProps {
   size?: LogoSize;
@@ -29,6 +29,15 @@ export const PlatformTextLogo = ({
   const baseClasses = `font-bold uppercase ${sizeClass} ${color}`;
   const fontStyle = { fontFamily: 'var(--tp-font-primary)' };
   
+  // REQ-11603: como el logotipo de marca: TRAVEL ligera en azul + PUZZLE seminegrita.
+  if (layout === 'brand') {
+    return (
+      <span className={`uppercase tracking-[0.02em] ${sizeClass} ${className}`} style={fontStyle}>
+        <span className="font-extralight text-[#008DFF]">TRAVEL</span><span className={`font-semibold ${color}`}>PUZZLE</span>
+      </span>
+    );
+  }
+
   // Inline layout - single line
   if (layout === 'inline') {
     return (

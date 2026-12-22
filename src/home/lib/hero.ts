@@ -22,6 +22,7 @@ export const HERO_CITIES: { image: string; imageMobile?: string; aliases: string
 ];
 
 /** Variables CSS del encuadre: el componente usa `--hero-focus-m` en celular y `--hero-focus` desde md (solo CSS, sin diferencias servidor/navegador). */
+// REQ-11681: encuadre propio en celular (focusMobile) y foto vertical opcional (PR #1358)
 export function heroFocusStyle(focus: string, focusMobile: string): Record<"--hero-focus" | "--hero-focus-m", string> {
   return { "--hero-focus": focus, "--hero-focus-m": focusMobile };
 }

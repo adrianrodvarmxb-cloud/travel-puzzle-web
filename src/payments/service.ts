@@ -14,7 +14,9 @@ export interface PayRequest { id: string; ref: string; tripTitle: string; email:
   /** REQ-11331: notas de impuestos de la ficha (taxNotes), para la confirmación al cliente; opcionales. */
   avisos?: string[];
   /** REQ-10794: operador en destino de la reserva, si consta; sale «Servicio operado en destino por: X» en el comprobante. */
-  operador?: string | null }
+  operador?: string | null;
+  /** REQ-11553: el viaje trae vuelo interno (liga de AirHelp en los correos del pago). */
+  vueloInterno?: boolean }
 type Mail = { to: string; subject: string; html: string; text: string };
 
 export interface PaymentRow {
@@ -45,7 +47,7 @@ export type LinkResult =
 
 // REQ-159, REQ-115, REQ-116, REQ-118
 export async function createPaymentLink(
-  input: { requestId: string; amount: number; currency: PayCurrency; kind: PaymentKind; /** REQ-3482: retiene sin cobrar. */ hold?: boolean; /** REQ-11382 */ cancelPath?: string | null },
+  input: { requestId: string; amount: number; currency: PayCurrency; kind: PaymentKind; /** REQ-3482: retiene sin cobrar. */ hold?: boolean; /** REQ-11382 */ cancelPath?: string | null; /** REQ-11701 */ guardarTarjeta?: { customer: string | null; userId?: string | null } },
   d: LinkDeps
 ): Promise<LinkResult> {
   if (!d.enabled) return { ok: false, code: "disabled" };
@@ -67,7 +69,7 @@ export async function createPaymentLink(
   let session: { id: string; url: string };
   try {
     session = await d.createSession(
-      buildCheckoutParams({ paymentId, requestId: req.id, ref: req.ref, tripTitle: req.tripTitle, kind: input.kind, centavos: charge.centavos, email: req.email, siteUrl: d.siteUrl, expiresAt, manualCapture: input.hold, cancelPath: input.cancelPath })
+      buildCheckoutParams({ paymentId, requestId: req.id, ref: req.ref, tripTitle: req.tripTitle, kind: input.kind, centavos: charge.centavos, email: req.email, siteUrl: d.siteUrl, expiresAt, manualCapture: input.hold, cancelPath: input.cancelPath, guardarTarjeta: input.guardarTarjeta })
     );
   } catch (e) {
     console.error(`[pagos] Stripe no creó la sesión de ${req.ref}:`, (e as Error).message);
@@ -121,6 +123,12 @@ export interface WebhookDeps {
    * REQ-11252: aviso al PO por WhatsApp (y correo) con los datos para pedir la reserva al proveedor, mientras no exista la
    * solicitud automática (REQ-11153). Sin él, todo sigue igual; si falla, la retención y los demás avisos no se caen.
    */
+  /** REQ-11701 (PR 3b): liga el cliente de Stripe a la cuenta solo si aún no tiene uno. */
+  guardarClienteStripe?(userId: string, customer: string): Promise<unknown>;
+  /** REQ-11701 (dictamen 21-12-2026): el cliente autorizó su viaje; true si se registró ahora, false si ya estaba. Sin él, se ignora. */
+  autorizoViaje?(ev: { folio: string; sessionId: string; setupIntent: string }): Promise<boolean>;
+  /** REQ-11701 (condición 4): pago del enlace de 24 h de una pieza; true si cerró el cargo ahora, false si ya estaba. Sin él, se ignora. */
+  piezaPagada?(ev: { folio: string; itemId: string; paymentIntent: string | null }): Promise<boolean>;
   avisoPOHeld?(held: { requestId: string; amountCentavos: number; heldAt: Date }): Promise<unknown>;
   /** REQ-11383: «te confirmamos antes del …» para el correo de la retención (tras afterHeld). Sin él o si falla, el texto de siempre. */
   plazoRetencion?(ref: string, heldAt: Date, idioma?: string | null): Promise<string | null>;
@@ -134,7 +142,7 @@ export interface WebhookDeps {
   markReleasedByStripe?(ref: { paymentId: string | null; paymentIntent: string }): Promise<{ id: string; requestId: string } | null>;
 }
 
-export type WebhookResult = "disabled" | "invalid" | "ignored" | "paid" | "held" | "duplicate" | "expired" | "refunded" | "refund_partial" | "released";
+export type WebhookResult = "disabled" | "invalid" | "ignored" | "paid" | "held" | "authorized" | "duplicate" | "expired" | "refunded" | "refund_partial" | "released";
 
 // REQ-117, REQ-118
 export async function handleStripeWebhook(payload: string, signature: string | null, d: WebhookDeps): Promise<WebhookResult> {
@@ -163,6 +171,14 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     console.log(`[pagos] liberación registrada por aviso de Stripe (${ev.reason ?? "sin motivo"}): pago ${r.id} (solicitud ${r.requestId})`);
     return "released";
   }
+  if (ev.type === "autorizado") {
+    if (!d.autorizoViaje) return "ignored";
+    return (await d.autorizoViaje(ev)) ? "authorized" : "duplicate"; // si falla, el error sube y Stripe reintenta
+  }
+  if (ev.type === "pieza_pagada") {
+    if (!d.piezaPagada) return "ignored";
+    return (await d.piezaPagada(ev)) ? "paid" : "duplicate"; // si falla, el error sube y Stripe reintenta
+  }
   if (ev.type === "expired") {
     await d.markExpired(ev.paymentId);
     // REQ-3419
@@ -175,9 +191,13 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     const heldNow = await d.markHeld(ev.paymentId, { sessionId: ev.sessionId, paymentIntent: ev.paymentIntent, amountCentavos: ev.amountCentavos, heldAt: d.now });
     if (!heldNow) return "duplicate";
     await d.setRequestStatus(heldNow.requestId, "held");
+    // REQ-11701 (PR 3b): solo si el pago salió de una cuenta con sesión (metadata user_id que pone el sitio).
+    if (ev.customer && ev.userId && d.guardarClienteStripe) {
+      await d.guardarClienteStripe(ev.userId, ev.customer).catch((e) => console.error(`[pagos] guardar cliente de Stripe:`, (e as Error).message));
+    }
     const hreq = await d.findRequest(heldNow.requestId);
     if (hreq) {
-      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, original: origen(heldNow) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, avisos: hreq.avisos /* REQ-11331 */, operador: hreq.operador ?? null /* REQ-10794 */, idioma: hreq.language /* REQ-11475 */ };
+      const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, original: origen(heldNow) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, avisos: hreq.avisos /* REQ-11331 */, operador: hreq.operador ?? null /* REQ-10794 */, idioma: hreq.language /* REQ-11475 */, vueloInterno: hreq.vueloInterno /* REQ-11553 */ };
       // REQ-10566; REQ-11336: la reserva en línea va PRIMERO. Si Tangol confirmó y se cobró, el voucher (REQ-11325) es el único
       // correo al cliente (como los referentes): no sale el «retuvimos tu tarjeta». REQ-11340: si la reserva en línea tomó la
       // solicitud, tampoco el aviso «pídela al proveedor» (REQ-11252); el equipo recibe su aviso de siempre.
@@ -208,7 +228,7 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     // REQ-3523 (REQ-3388): constancia de contratación con los datos vigentes de la agencia (términos publicados).
     const personas = [req.adults && `${req.adults} adulto${req.adults === 1 ? "" : "s"}`, req.children && `${req.children} niño${req.children === 1 ? "" : "s"}`, req.infants && `${req.infants} infante${req.infants === 1 ? "" : "s"}`].filter(Boolean).join(", ");
     const info = { ref: req.ref, tripTitle: req.tripTitle, firstName: req.firstName, kind: changed.kind, centavos: changed.amountCentavos, original: origen(changed) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */,
-      fecha: req.date ?? null, personas: personas || undefined, empresa: datosEmpresa(TERMINOS), siteUrl: d.siteUrl, avisos: req.avisos /* REQ-11331 */, operador: req.operador ?? null /* REQ-10794 */ };
+      fecha: req.date ?? null, personas: personas || undefined, empresa: datosEmpresa(TERMINOS), siteUrl: d.siteUrl, avisos: req.avisos /* REQ-11331 */, operador: req.operador ?? null /* REQ-10794 */, vueloInterno: req.vueloInterno /* REQ-11553 */ };
     if (!handled) await d.sendCustomer({ to: req.email, ...buildPaidCustomerEmail(info) }).catch((e) => console.error(`[pagos] correo pagado ${req.ref}:`, (e as Error).message));
     await d.sendTeam(buildPaidTeamEmail(info, `${d.siteUrl}/admin/solicitudes`)).catch((e) => console.error(`[pagos] aviso equipo ${req.ref}:`, (e as Error).message));
   }

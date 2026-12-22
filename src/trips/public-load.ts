@@ -8,7 +8,7 @@ import { getPrisma } from "@/lib/prisma";
 import { withRetry } from "@/tours/lib/d1-load";
 import { createTripBySlugLoader, loadPublishedTripBySlug } from "./lib/trip-by-slug";
 import { createTripRepo, toTrip } from "./repository";
-import { readAllPages, rowsToTrips } from "./lib/published-pages";
+import { PUBLISHED_ROWS_PAGE, readAllPages, rowsToTrips } from "./lib/published-pages"; // REQ-11454
 import { localized, type Translations } from "./lib/translation";
 import { tripPath } from "./lib/public";
 import { cardPlaces } from "./lib/geo";
@@ -28,6 +28,7 @@ import { ownTripGroup } from "@/tours/lib/extra-filters";
 import { isDayTripTrip } from "@/home/lib/experience-format";
 import { tripFormat } from "@/tours/lib/card-format";
 import { tripCardSourcesMemo } from "./card-sources-cache"; // REQ-11454
+import { esHopOn } from "./lib/equivalentes"; // REQ-11674
 
 export const isOwnToursEnabled = (v: string | undefined) => v === "true";
 /** Interruptores leídos del entorno (viajes propios y transporte por separado). */
@@ -73,6 +74,8 @@ export interface TripCard {
   provider?: string | null;
   /** REQ-3527: moneda del precio «Desde» (`priceFrom`), para el pin del mapa de /tours. */
   currency?: string;
+  /** REQ-11674: bus hop-on hop-off (título o resumen en español); lo usa la venta cruzada para no ofrecer el equivalente. */
+  hopOn?: boolean;
   /** REQ-3526: primer punto de encuentro con coordenadas válidas (mapa de /tours); null si el viaje no tiene. */
   mapPoint?: LatLng | null;
 }
@@ -80,14 +83,14 @@ export interface TripCard {
 /** REQ-524: viaje sin agencia = de Travel Puzzle (REQ-148). */
 export const OWN_PROVIDER = "Travel Puzzle";
 
-// REQ-1344 (INC-008): todos los publicados, en páginas de 100 con cursor (antes un tope fijo de 200 dejaba fuera 69 de 269).
+// REQ-1344 (INC-008): todos los publicados, por páginas con cursor (REQ-11454: de 500) (antes un tope fijo de 200 dejaba fuera 69 de 269).
 async function publishedRows() {
   const prisma = getPrisma();
   return readAllPages((cursor, size) => prisma.trip.findMany({
     where: { status: "published" }, orderBy: [{ updatedAt: "desc" }, { id: "asc" }], take: size,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     include: { agency: { select: { name: true } } }, // REQ-524
-  }));
+  }), PUBLISHED_ROWS_PAGE); // REQ-11454
 }
 
 export function toCard(t: StoredTrip & { translations?: unknown; createdAt?: Date | string; agencyName?: string | null }, lang: string, fx: FxRates | null, now: Date = new Date()): TripCard {
@@ -108,6 +111,7 @@ export function toCard(t: StoredTrip & { translations?: unknown; createdAt?: Dat
     durationMinutes: t.durationDays ? t.durationDays * 1440 : null,
     agencyId: (t as { agencyId?: string | null }).agencyId ?? null, // REQ-148
     dayTrip, // REQ-453
+    hopOn: esHopOn([t.titleEs, t.summaryEs]), // REQ-11674
     mapPoint: firstPoint(t.meetingPoints), // REQ-3526
     currency: t.currency, // REQ-3527
     provider: (t as { agencyId?: string | null }).agencyId ? (t.agencyName?.trim() || null) : OWN_PROVIDER, // REQ-524

@@ -9,7 +9,8 @@ import { addonCards } from "@/ficha/lib/addons";
 import { tripAddons } from "@/ficha/lib/trip-addons";
 import { bookingFlowUnicoOn } from "@/booking/lib/flow";
 
-const vars = wranglerVars(readFileSync("wrangler.jsonc", "utf8"));
+import { expandirWrangler } from "@/site/lib/banderas";
+const vars = wranglerVars(expandirWrangler(readFileSync("wrangler.jsonc", "utf8")));
 const PROD = "travelpuzzle.com.mx";
 
 // REQ-10951

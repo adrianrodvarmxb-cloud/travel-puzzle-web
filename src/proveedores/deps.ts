@@ -53,9 +53,9 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   const avisoCorreo = (env.PROVEEDORES_AVISO_EMAIL ?? "adrianrodvar@travelpuzzle.com.mx").split(",").map((x) => x.trim()).filter((x) => x.includes("@"));
   // REQ-11234 (PO, 11-12-2026): cada aviso al PO va por WhatsApp a todos sus números (antes de «|» en RESUMEN_DESTINOS; o
   // TARIFAS_AVISO_A) y además por correo a adrianrodvar@ con copia a Claudia. Antes el correo era solo respaldo.
-  const avisarPO = async (asunto: string, texto: string, opciones?: OpcionPO[]) => {
+  const avisarPO = async (asunto: string, texto: string, opciones?: OpcionPO[], textoWa?: string) => {
     await avisarAlPO(asunto, texto, { numeros: env.TARIFAS_AVISO_A ? [env.TARIFAS_AVISO_A] : numerosPO, whatsapp: env.MILA_AVISOS_URL ? avisar : undefined, log: console.log,
-      correo: async (a, t) => { await enviar({ from: REMITENTE, to: [avisoCorreo[0] ?? COPIAS[1]], cc: COPIAS.filter((c) => c !== (avisoCorreo[0] ?? COPIAS[1])), subject: a, text: t }); } }, opciones); // REQ-11593
+      correo: async (a, t) => { await enviar({ from: REMITENTE, to: [avisoCorreo[0] ?? COPIAS[1]], cc: COPIAS.filter((c) => c !== (avisoCorreo[0] ?? COPIAS[1])), subject: a, text: t }); } }, opciones, textoWa); // REQ-11593, REQ-11671
   };
   const borradores = createBorradoresRepo(db);
   const borrador = borradoresEncendido(env)

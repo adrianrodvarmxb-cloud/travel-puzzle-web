@@ -15,7 +15,7 @@ import type { SweepDeps } from "./hold-sweep";
 import { purchaseHooksFromEnv } from "@/octo/deps";
 import { tangolHeldHookFromEnv } from "@/tangol/booking-deps";
 import { extimeHeldHookFromEnv } from "@/tourcms/reserva-deps"; // REQ-11174
-import { avisoPOReservaDeps, plazoRetencionDeps, reservaHeldHook } from "@/reservas-proveedor/deps";
+import { avisoPOReservaDeps, plazoRetencionDeps, reservaHeldHook, reservaPiezasHook } from "@/reservas-proveedor/deps";
 import { componerAfterHeld } from "./lib/after-held";
 import { avisarAlPO } from "@/proveedores/aviso-po";
 import { leerDestinos } from "@/proveedores/lib/destinos-po";
@@ -25,6 +25,7 @@ import { voucherCobroPO } from "@/tangol/lib/voucher-po";
 import { avisoMilaPostcompra } from "@/acompanamiento/aviso-mila"; // REQ-11415
 import { reservaVivaConProveedor, type ReservaOcto, type SolicitudProveedor } from "./lib/hold-confirmada";
 import { operadorDeFuentes } from "@/booking/lib/operado-en-destino"; // REQ-10794
+import { tieneVueloInterno } from "./lib/reclamo-vuelo"; // REQ-11553
 
 const env = () => process.env as Record<string, string | undefined>;
 
@@ -64,10 +65,10 @@ async function findRequest(id: string): Promise<PayRequest | null> {
   const r = await getPrisma().tripRequest.findUnique({ where: { id }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, language: true, date: true, adults: true, children: true, infants: true, tripId: true } }); // REQ-3523
   if (!r) return null;
   // REQ-11331: las notas de impuestos de la ficha (p. ej. IVA de hotel) van en la confirmación; si la lectura falla, sin ellas.
-  const trip = r.tripId ? await getPrisma().trip.findUnique({ where: { id: r.tripId }, select: { importantInfo: true } }).catch(() => null) : null;
+  const trip = r.tripId ? await getPrisma().trip.findUnique({ where: { id: r.tripId }, select: { importantInfo: true, extras: true } }).catch(() => null) : null; // REQ-11553: extras
   const avisos = taxNotes(trip?.importantInfo);
   const operador = await operadorDeSolicitud(r.tripId); // REQ-10794
-  const base: PayRequest = { id: r.id, ref: r.ref, tripTitle: r.tripTitle, email: r.email, firstName: r.firstName, language: r.language, date: r.date, adults: r.adults, children: r.children, infants: r.infants, ...(operador ? { operador } : {}) };
+  const base: PayRequest = { id: r.id, ref: r.ref, tripTitle: r.tripTitle, email: r.email, firstName: r.firstName, language: r.language, date: r.date, adults: r.adults, children: r.children, infants: r.infants, ...(operador ? { operador } : {}), ...(tieneVueloInterno(trip?.extras) ? { vueloInterno: true } : {}) }; // REQ-11553
   return avisos.length ? { ...base, avisos } : base;
 }
 
@@ -146,6 +147,58 @@ export function webhookDeps(): WebhookDeps {
     ...componerAfterHeld([tangolHeldHookFromEnv(e).afterHeld, extimeHeldHookFromEnv(e).afterHeld, reservaHeldHook(e)]),
     // REQ-11252 (PO, 11-12-2026): cada retención le llega al PO por WhatsApp y correo con los datos para pedirla al proveedor.
     avisoPOHeld: (held) => avisarPORetencion(held, heldPODeps(e)),
+    // REQ-11701 (PR 3b): solo si la cuenta aún no tiene cliente de Stripe; un aviso repetido no lo cambia.
+    guardarClienteStripe: (userId, customer) => getPrisma().user.updateMany({ where: { id: userId, stripeCustomerId: null }, data: { stripeCustomerId: customer } }),
+    // REQ-11701 (dictamen 21-12-2026): autorización del viaje del carrito; solo desde «pendiente» (idempotente).
+    autorizoViaje: async (ev) => {
+      const [{ registrarAutorizacion }, { htmlDeTexto, secretoViaje }, { urlViaje }, { createCargoRepo }] = await Promise.all([import("@/cart/autorizado"), import("@/cart/cobrar-pieza-deps"), import("@/cart/lib/enlace-viaje"), import("@/cart/cargo-repo")]);
+      const p = prisma as unknown as { $queryRawUnsafe<T>(q: string, ...v: unknown[]): Promise<T>; $executeRawUnsafe(q: string, ...v: unknown[]): Promise<number> };
+      const sql = { all: <T,>(q: string, ...v: unknown[]) => p.$queryRawUnsafe<T[]>(q, ...v), run: (q: string, ...v: unknown[]) => p.$executeRawUnsafe(q, ...v) };
+      const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch, apiBase: e.STRIPE_API_BASE });
+      const nueva = await registrarAutorizacion(ev, {
+        leer: async (folio) => {
+          const r = await prisma.carritoAutorizacion.findUnique({ where: { folio } });
+          if (!r) return null;
+          const j = JSON.parse(r.lineas) as { lineas: import("@/cart/lib/autorizacion-viaje").LineaAutorizada[]; servicios: Record<string, string> };
+          return { folio: r.folio, cartId: r.cartId, customer: r.stripeCustomerId, email: r.email, setupSessionId: r.setupSessionId, estado: r.estado, idioma: r.idioma, textoVersion: r.textoVersion, lineas: j.lineas, servicios: j.servicios, totalMxn: r.totalMxn };
+        },
+        tarjeta: (si) => stripe.retrieveSetupIntentCard(si),
+        marcar: (folio, t, at, cargos) => createCargoRepo(sql).autorizar(folio, t, at, cargos),
+        repetidas: (cartId, folio) => createCargoRepo(sql).vivasDelCarrito(cartId, folio),
+        descartar: async (folio, customer) => {
+          await prisma.carritoAutorizacion.updateMany({ where: { folio, estado: "pendiente" }, data: { estado: "cerrada" } });
+          for (const id of await stripe.listCardIds(customer)) await stripe.detachPaymentMethod(id);
+        },
+        enviar: (mm) => m.send({ ...mm, html: htmlDeTexto(mm.text) }),
+        urlReserva: (folio) => urlViaje(e.NEXT_PUBLIC_SITE_URL ?? e.SITE_URL ?? "https://travelpuzzle.com.mx", secretoViaje(e), folio),
+        now: new Date(),
+      });
+      // REQ-11701: ya autorizado, cada pieza se le pide a su prestador por el flujo de reservas-proveedor (gate B y bandeja).
+      // Si falla, la autorización queda firme (Stripe no debe reintentar el aviso) y el PO se entera.
+      if (nueva) await reservaPiezasHook(e)(ev.folio).then(async (rs) => {
+        const sinPedir = rs.filter((r) => !["enviada", "borrador", "duplicada"].includes(r.resultado));
+        if (sinPedir.length) await m.team({ subject: `Viaje ${ev.folio}: hay piezas que no se pidieron solas`, text: `No salieron al prestador: ${sinPedir.map((r) => `${r.ref} (${r.resultado})`).join(", ")}. No se cobró nada. Pídelas a mano o avísale al cliente.`, html: `<p>No salieron al prestador: ${sinPedir.map((r) => `${r.ref} (${r.resultado})`).join(", ")}. No se cobró nada. Pídelas a mano o avísale al cliente.</p>` });
+      }).catch((x) => {
+        console.error(`[carrito] solicitudes ${ev.folio}:`, (x as Error).message);
+        return m.team({ subject: `Viaje ${ev.folio}: no se pidieron sus piezas a los prestadores`, text: `El cliente autorizó su viaje ${ev.folio}, pero falló el paso que pide cada pieza a su prestador (${(x as Error).message.slice(0, 200)}). No se cobró nada. Pídelas a mano o avisa para reintentar.`, html: `<p>El cliente autorizó su viaje ${ev.folio}, pero falló el paso que pide cada pieza a su prestador. No se cobró nada.</p>` }).catch(() => {});
+      });
+      return nueva;
+    },
+    // REQ-11701 (condición 4): el cliente pagó el enlace de 24 h; solo cierra un cargo que su banco había rechazado.
+    piezaPagada: async (ev) => {
+      const [{ piezaDepsDeEntorno }, { enviarComprobante }] = await Promise.all([import("@/cart/cobrar-pieza-deps"), import("@/cart/cobrar-pieza")]);
+      const p = prisma as unknown as { $queryRawUnsafe<T>(q: string, ...v: unknown[]): Promise<T>; $executeRawUnsafe(q: string, ...v: unknown[]): Promise<number> };
+      const { repo, cobro, avisarEquipo } = await piezaDepsDeEntorno(e, { all: (q, ...v) => p.$queryRawUnsafe(q, ...v), run: (q, ...v) => p.$executeRawUnsafe(q, ...v) });
+      const antes = await repo.leer(ev.folio);
+      const ok = await repo.pagadaPorEnlace(ev.folio, ev.itemId, ev.paymentIntent, new Date());
+      const linea = antes?.lineas.find((l) => l.itemId === ev.itemId);
+      if (ok && antes && linea) {
+        await enviarComprobante(cobro, antes, linea, antes.cargos[ev.itemId].montoMxn);
+        const tarde = antes.cargos[ev.itemId].estado === "no_pagada" ? " OJO: ya se había cancelado por falta de pago; confirma con el prestador que el lugar sigue o reembolsa." : " Confírmale su lugar con el prestador.";
+        await avisarEquipo(`Viaje ${ev.folio}: el cliente pagó una pieza por su enlace`, `El cliente pagó con su clic ${antes.servicios[ev.itemId] ?? ev.itemId} (${linea.opera}, ${linea.fecha}) del viaje ${ev.folio}; su banco había rechazado el cargo automático.${tarde}`).catch(() => {});
+      }
+      return ok;
+    },
     plazoRetencion: plazoRetencionDeps(), // REQ-11383
     // REQ-11425 (REQ-10613): solo registran; la actualización condicional los hace idempotentes ante avisos repetidos.
     markRefundedByStripe: (ref) => marcarPorStripe(prisma, ref, "paid", "refunded"),
@@ -240,7 +293,9 @@ export function settleDeps(): SettleDeps {
       const row = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, tripTitle: true, email: true, firstName: true, date: true, adults: true, children: true, infants: true, tripId: true } });
       if (!row) return null;
       const { tripId, ...base } = row;
-      const r = { ...base, operador: await operadorDeSolicitud(tripId) }; // REQ-10794
+      // REQ-11553: el viaje trae vuelo interno → liga de AirHelp en el correo del cobro; si la lectura falla, sin ella.
+      const vuelo = tripId ? await prisma.trip.findUnique({ where: { id: tripId }, select: { extras: true } }).catch(() => null) : null;
+      const r = { ...base, operador: await operadorDeSolicitud(tripId), ...(tieneVueloInterno(vuelo?.extras) ? { vueloInterno: true } : {}) }; // REQ-10794
       const p = await prisma.payment.findFirst({
         where: { requestId: r.id, status: "held" }, orderBy: { createdAt: "desc" },
         select: { id: true, paymentIntent: true, amountCentavos: true, originalAmount: true, originalCurrency: true, kind: true },

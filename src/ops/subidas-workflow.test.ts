@@ -17,8 +17,17 @@ describe("REQ-226: los PR no suben versiones mientras main publica", () => {
     expect(espera).toBeLessThan(subir);
     const paso = pr.slice(espera, subir);
     expect(paso).toMatch(/deploy-cloudflare\.yml\/runs\?status=\$st/);
-    expect(paso).toMatch(/for st in in_progress queued; do/); // en curso y en fila
+    expect(paso).toMatch(/for st in \$estados; do/);
+    expect(paso).toMatch(/estados="in_progress queued"/); // runners de GitHub: en curso y en fila
     expect(paso).toMatch(/for i in \$\(seq 1 \d+\)/); // tiene tope: no espera para siempre
+  });
+  // REQ-11672: con varias instancias del runner propio, un PR y el deploy sí pueden correr a la vez; la espera corre
+  // también ahí, pero solo por publicaciones en curso (una en fila espera un hueco que el PR ocuparía: se trabarían).
+  it("REQ-11672: en el runner propio la espera también corre y solo cuenta publicaciones en curso", () => {
+    const espera = pr.indexOf("name: Esperar a que main termine de publicar");
+    const paso = pr.slice(espera, pr.indexOf("name: Subir versión (sin tráfico)"));
+    expect(paso).not.toMatch(/runner\.environment == 'github-hosted'/);
+    expect(paso).toMatch(/\[ "\$RUNNER_ENVIRONMENT" = "self-hosted" \] && estados="in_progress"/);
   });
   it("REQ-226: el PR solo pide permiso de lectura de Actions para consultar", () => {
     expect(pr).toMatch(/\npermissions:\n(?: {2}\w+: \w+\n)* {2}actions: read\n/);

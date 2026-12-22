@@ -4,7 +4,8 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { freetourPromoFlags } from "@/freetour/lib/promo-policy";
 
-const w = readFileSync("wrangler.jsonc", "utf8");
+import { expandirWrangler } from "@/site/lib/banderas";
+const w = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 const valor = (k: string) => w.match(new RegExp(`"${k}": "([^"]*)"`))?.[1];
 
 describe("REQ-11205: FREETOUR para Mila encendido", () => {

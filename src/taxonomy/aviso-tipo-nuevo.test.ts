@@ -110,3 +110,25 @@ describe("REQ-11234: sin AVISO_PO_EMAIL el correo va a Adri y Claudia", () => {
   });
 });
 
+
+describe("REQ-11594: cada tipo nuevo llega a WhatsApp como decisión con lista", () => {
+  it("REQ-11594: con opciones, un mensaje por tipo con su lista; desde el entorno se arman con el mapeo del proveedor", async () => {
+    const envios: { texto: string; opciones?: { titulo: string; comando: string }[] }[] = [];
+    const whatsapp = vi.fn(async (texto: string, opciones?: { titulo: string; comando: string }[]) => { envios.push({ texto, opciones }); });
+    const env = { AVISO_TIPO_NUEVO_ENABLED: "true", MILA_AVISOS_URL: "https://m/api/avisos", RESUMEN_DESTINOS: "5215550000001|" };
+    const deps = avisoTipoNuevoDeps(env, { fetch: vi.fn() as never, sendEmail: vi.fn() as never });
+    const show: TipoNuevo = { proveedor: "tangol", clave: "SHOW|CENA FIN DE AÑO", tours: 9, ejemplos: ["Cena Show"] };
+    await avisarTipoNuevo([show], { ...deps, whatsapp, correo: undefined });
+    expect(envios).toHaveLength(1);
+    expect(envios[0].texto).toMatch(/^Tipo nuevo de Tangol: SHOW\|CENA FIN DE AÑO/);
+    expect(envios[0].opciones?.[0]).toEqual({ titulo: "Espectáculos", comando: "tipo tangol 9000028 SHOW|CENA FIN DE AÑO" });
+    expect(envios[0].opciones?.at(-1)?.titulo).toBe("Nueva categoría");
+  });
+  it("REQ-11594: más de 5 tipos → 5 decisiones y una línea que remite al correo", async () => {
+    const whatsapp = vi.fn(async () => {});
+    const muchos = Array.from({ length: 7 }, (_, i) => ({ proveedor: "tangol", clave: `SHOW|X${i}`, tours: 1, ejemplos: [] }));
+    await avisarTipoNuevo(muchos, { encendido: true, hoy: "2026-12-18", whatsapp, opciones: () => [{ titulo: "A", comando: "tipo tangol 1 SHOW|X" }] });
+    expect(whatsapp).toHaveBeenCalledTimes(6);
+    expect((whatsapp.mock.calls as unknown as [string][])[5][0]).toMatch(/^Hay 2 tipos nuevos más/);
+  });
+});

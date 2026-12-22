@@ -19,7 +19,7 @@ export async function rankedTourIds(language: string, text: string | undefined, 
   const q = stem ? ftsStemQueries(text, place, searchSynonyms())[0] : ftsQueries(text, place)[0];
   if (!q) return null;
   try {
-    const ids = await cached(cacheKey("fts", stem ? { language, q, v: `3.${STEM_VERSION}` } : { language, q, v: "2" }), POLICY.toursList, () =>
+    const ids = await cached(cacheKey("fts", stem ? { language, q, v: `4.${STEM_VERSION}` } : { language, q, v: "3" }), POLICY.busqueda, () =>
       withRetry(async () => (stem
         ? await searchTourIdsStem(getD1() as unknown as D1Like, language, text, searchSynonyms(), undefined, place)
         : await searchTourIds(getD1() as unknown as D1Like, language, text, undefined, place)) ?? []));

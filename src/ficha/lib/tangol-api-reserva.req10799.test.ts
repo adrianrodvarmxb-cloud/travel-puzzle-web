@@ -15,7 +15,8 @@ import { operatorLine, sellerFor } from "./operator";
 import { bookingFlow, bookingFlowUnicoOn } from "@/booking/lib/flow";
 import { isTangolReserveOn } from "@/tangol/lib/reserve-flag";
 
-const wrangler = readFileSync("wrangler.jsonc", "utf8");
+import { expandirWrangler } from "@/site/lib/banderas";
+const wrangler = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
 const valor = (k: string) => wrangler.match(new RegExp(`"${k}":\\s*"([^"]*)"`))?.[1];
 
 const fichaTangol = () =>

@@ -41,6 +41,8 @@ export interface DepsSolicitar {
   cliente?: DepsAvisoCliente;
   /** REQ-11438: candado de publicación (por omisión, el registro real de altas). */
   candado?: (proveedorId: string, capacidad: Capacidad) => boolean;
+  /** REQ-11701: de dónde viene la solicitud, para el contexto del borrador (por omisión, la retención de tarjeta). */
+  origen?: string;
 }
 
 export type ResultadoSolicitar =
@@ -113,7 +115,7 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar, cambio?: C
 
   if (estado === "pendiente_aprobacion") {
     const b = await d.dejarBorrador!(sol.correo, { proveedorId: config.proveedorId, proveedor: nombre, tipo: "reserva", enviarEn: ahora, zonaHoraria: config.zonaHoraria,
-      aprobacion: { contexto: `Solicitud de reserva ${folio} (retención de tarjeta). Gate B: una de las 3 primeras de ${nombre}.`, idioma: config.idioma } });
+      aprobacion: { contexto: `Solicitud de reserva ${folio} (${d.origen ?? "retención de tarjeta"}). Gate B: una de las 3 primeras de ${nombre}.`, idioma: config.idioma } });
     await d.repo.cambiar(id, "pendiente_aprobacion", { detalle: { ...detalle, borradorId: b.id } }, ahora);
     await avisar(avisoPendiente(r, sol.faltantes));
     if (sol.comentariosOmitidos) await avisar(avisoComentarios(r)); // REQ-11370

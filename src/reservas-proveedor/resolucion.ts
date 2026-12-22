@@ -52,6 +52,11 @@ export interface DepsResolucion {
   /** Gate D: por omisión la constante pura LIBERAR_AL_INSTANTE. */
   liberarAlInstante?: boolean;
   log?: (m: string) => void;
+  /**
+   * REQ-11701: una pieza del carrito no tiene retención que cobrar o liberar; si la solicitud es de una, aquí se resuelve
+   * (cobro al confirmar, o «no confirmada» sin cobro). null = no es una pieza: sigue el flujo de la retención.
+   */
+  pieza?(s: Solicitud, e: Evento, cobroAuto: boolean): Promise<ResultadoDinero | null>;
 }
 
 const MOTIVO_LIBERAR = { rechazada: "El proveedor no tiene lugar («No hay lugar» en su enlace)", vencida: "Venció sin confirmación válida del proveedor" } as const;
@@ -60,6 +65,10 @@ const MOTIVO_LIBERAR = { rechazada: "El proveedor no tiene lugar («No hay lugar
 export async function resolverDinero(s: Solicitud, e: Evento, d: DepsResolucion): Promise<ResultadoDinero> {
   let auto = false;
   try { auto = await d.cobroAuto(s.proveedorId); } catch (x) { d.log?.(`[reserva-proveedor] cobroAuto ${s.ref}: ${(x as Error).message}`); }
+  if (d.pieza) { // REQ-11701
+    try { const r = await d.pieza(s, e, auto); if (r) return r; }
+    catch (x) { return { tipo: "error", accion: e.estado === "confirmada" ? "cobrar" : "liberar", motivo: (x as Error).message.slice(0, 200) }; }
+  }
   const accion = decidirDinero(e, auto, d.liberarAlInstante ?? LIBERAR_AL_INSTANTE);
   if (accion === "manual_cobrar") return { tipo: "manual", accion: "cobrar" };
   if (accion === "manual_liberar") return { tipo: "manual", accion: "liberar" };

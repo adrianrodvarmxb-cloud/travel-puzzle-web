@@ -3,6 +3,8 @@
  * viaje desde la fila ya leída (sin releerlo: antes eran 1 + N consultas). Puro: la consulta llega por parámetro.
  */
 export const PUBLISHED_PAGE_SIZE = 100;
+/** REQ-11454: página de los viajes publicados (279 hoy): una consulta de 558 filas en vez de 3 páginas de ~1,384 (cada una ordena la tabla). */
+export const PUBLISHED_ROWS_PAGE = 500;
 
 // REQ-1344
 export async function readAllPages<T extends { id: string }>(fetchPage: (cursor: string | null, size: number) => Promise<T[]>, size = PUBLISHED_PAGE_SIZE): Promise<T[]> {

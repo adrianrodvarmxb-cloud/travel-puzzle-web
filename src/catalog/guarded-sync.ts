@@ -7,7 +7,7 @@ import { presenceTransitions, type PresenceInput } from "./lib/presence";
 import { planRetry } from "./lib/retry";
 import { toTourRows, countryRows, type TourRow, type TranslationRow } from "./lib/tour-rows";
 import type { PublishInput, StagedRow } from "./lib/sql";
-import { assignTourSlugs, type ExistingTour } from "@/destinations/lib/assign-slugs";
+import { assignCitySlugs, assignTourSlugs, type CityInput, type ExistingTour } from "@/destinations/lib/assign-slugs";
 import { DEFAULT_PROVIDER, naturalKey } from "@/destinations/lib/ids";
 import { planCityIndexing, type CityIndexRow, type CityIndexUpdate } from "@/destinations/lib/indexing";
 import { archiveRawItems, type ArchiveReport, type RawArchive } from "@/ingest/raw-archive";
@@ -18,6 +18,9 @@ export interface CityIndexRepo {
   /** Ciudades con slug, con sus tours publicados (slug, activos y no removed) y lo guardado. */
   cityIndexInputs(): Promise<CityIndexRow[]>;
   saveCityIndex(updates: CityIndexUpdate[]): Promise<void>;
+  /** REQ-11720: todas las ciudades de los países que tienen alguna sin slug (las demás hacen falta para no repetirlo). */
+  citySlugInputs(): Promise<CityInput[]>;
+  saveCitySlugs(slugs: { id: number; slug: string }[]): Promise<void>;
 }
 
 /**
@@ -270,6 +273,19 @@ async function publish(repo: GuardedRepo, run: RunState, now: Date, chunkSize: n
   if (rebuildSearch) {
     try { await rebuildSearch(); searchIndex = "ok"; } catch (e) { console.error("[busqueda] no se rehízo el índice:", (e as Error).message); searchIndex = "error"; }
   }
+  // REQ-11720: una ciudad nueva sin slug no tiene página ni sus tours salen en el sitemap. Va antes de la indexación,
+  // que solo mira ciudades con slug. Las homónimas sin estado (REQ-087) no se inventan: se avisan en el log.
+  let citySlugs: number | "error" | "skipped" = "skipped";
+  if (indexing) {
+    try {
+      const plan = assignCitySlugs(await indexing.citySlugInputs());
+      const nuevas = plan.flatMap((c) => (c.source === "new" && c.slug ? [{ id: c.id, slug: c.slug }] : []));
+      if (nuevas.length) await indexing.saveCitySlugs(nuevas);
+      citySlugs = nuevas.length;
+      const pendientes = plan.filter((c) => c.source === "pending");
+      if (pendientes.length) console.warn(`[slugs] ciudades sin página, por revisar: ${pendientes.map((c) => `${c.id} (${c.reason})`).join(", ")}`);
+    } catch (e) { console.error("[slugs] no se asignó el slug de las ciudades nuevas:", (e as Error).message); citySlugs = "error"; }
+  }
   // REQ-090: solo tras una corrida exitosa (el render lee este estado). Si falla, la corrida sigue exitosa
   // y la siguiente lo recalcula con la misma regla.
   let cityIndex: "ok" | "error" | "skipped" = "skipped";
@@ -278,5 +294,5 @@ async function publish(repo: GuardedRepo, run: RunState, now: Date, chunkSize: n
     catch (e) { console.error("[indexacion] no se guardó el estado de las ciudades:", (e as Error).message); cityIndex = "error"; }
   }
   console.log(`[sync] corrida ${run.id} publicada: ${JSON.stringify(finalize!.counts)}`);
-  return { action: "finish" as const, runId: run.id, published: chunk.length, ...finalize!.counts, searchIndex, cityIndex };
+  return { action: "finish" as const, runId: run.id, published: chunk.length, ...finalize!.counts, searchIndex, citySlugs, cityIndex };
 }
