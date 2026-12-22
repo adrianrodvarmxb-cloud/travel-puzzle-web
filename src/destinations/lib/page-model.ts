@@ -220,8 +220,9 @@ export function cityPage(country: CountryNode, city: CityNode, siteUrl: string, 
   const faq = cityFaq(city, lang);
   const sameAsCountry = fold(city.name) === fold(country.name);
   // REQ-11015 (gate 4 del PO): sin free tours, «Qué hacer en {ciudad}: tours y excursiones | Travel Puzzle».
-  const title = city.freeTours.length ? k.freeToursCityTitle(city.name) : k.cityToursTitle(sameAsCountry ? `${city.name}, ${country.name}` : city.name);
   const tours = city.paidTours.length + city.ownTrips.length;
+  // REQ-11758: con los dos tipos va primero lo que tiene costo; solo con free tours no se prometen excursiones.
+  const title = !city.freeTours.length ? k.cityToursTitle(sameAsCountry ? `${city.name}, ${country.name}` : city.name) : tours ? k.mixedCityTitle(city.name) : k.freeToursCityTitle(city.name);
   return {
     meta: localeMeta({
       title,
