@@ -5,6 +5,7 @@ import { AvisoTraduccion } from '@/components/legal/AvisoTraduccion';
  * REQ-10839 · Bloque 16 «Preguntas frecuentes» de la ficha única. Recibe solo la vista ya armada (ISP): preguntas con
  * datos reales de la ficha y la leyenda §K del abogado al cierre (REQ-10803). Sin vista no pinta nada; no lee banderas
  * ni base (DIP): FREETOUR y el mínimo de tres los decide `blocks.ts`.
+ * REQ-10933: la pregunta entera (48 px) se toca, no solo el renglón.
  */
 export function PreguntasBlock({ view }: { view: FaqBlockView | null }) {
     if (!view) return null;
@@ -14,7 +15,7 @@ export function PreguntasBlock({ view }: { view: FaqBlockView | null }) {
             <div className="divide-y divide-white/10 rounded-xl border border-white/10">
                 {view.items.map((it) => (
                     <details key={it.id} data-pregunta={it.id} className="group px-4 py-3">
-                        <summary className="cursor-pointer list-none font-semibold text-white">{it.q}</summary>
+                        <summary className="-mx-4 -my-3 cursor-pointer list-none px-4 py-3 font-semibold text-white">{it.q}</summary>
                         <p className="mt-2 text-sm text-[#E3E9F7]">{it.a}</p>
                     </details>
                 ))}

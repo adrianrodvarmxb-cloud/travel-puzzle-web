@@ -16,6 +16,7 @@ function mk(rows: HeldRow[], over: Partial<SweepDeps> = {}) {
     wasNoticed: vi.fn(async (id) => sent.has(id)),
     markNoticed: vi.fn(async (id) => { sent.add(id); }),
     cancel: vi.fn(async () => undefined),
+    estadoRetencion: vi.fn(async () => "canceled"),
     markReleased: vi.fn(async () => true),
     setRequestStatus: vi.fn(async () => undefined),
     sendCustomer: vi.fn(async () => undefined),
@@ -125,5 +126,25 @@ describe("runHoldSweep", () => {
     const d = mk([row("a", 7.1)], { confirmadaConProveedor: vi.fn(async () => null), avisarPO: vi.fn() });
     expect(await runHoldSweep(d)).toMatchObject({ expired: 1, protegidas: 0 });
     expect(d.cancel).toHaveBeenCalled();
+  });
+
+  const noLibera = vi.fn(async () => { throw new Error("Stripe 400: status of succeeded"); });
+  it("REQ-11765: si Stripe ya la cobró, no le dice al cliente «sin cargo»: avisa al PO una sola vez", async () => {
+    const avisarPO = vi.fn(async (_a: string, _t: string) => undefined);
+    const d = mk([row("a", 8)], { cancel: noLibera, estadoRetencion: vi.fn(async () => "succeeded"), avisarPO });
+    expect(await runHoldSweep(d)).toMatchObject({ expired: 0, failed: 1 });
+    await runHoldSweep(d);
+    expect(d.markReleased).not.toHaveBeenCalled();
+    expect(d.sendCustomer).not.toHaveBeenCalled();
+    expect(avisarPO).toHaveBeenCalledTimes(1);
+    expect(avisarPO.mock.calls[0][1]).toContain("pi_a");
+  });
+  it("REQ-11765: si no se sabe en qué quedó (Stripe caída o aún retenida), no la cierra y reintenta", async () => {
+    for (const estadoRetencion of [vi.fn(async () => "requires_capture"), vi.fn(async () => { throw new Error("timeout"); })]) {
+      const d = mk([row("a", 8)], { cancel: noLibera, estadoRetencion });
+      expect(await runHoldSweep(d)).toMatchObject({ expired: 0, failed: 1 });
+      expect(d.markReleased).not.toHaveBeenCalled();
+      expect(d.sendCustomer).not.toHaveBeenCalled();
+    }
   });
 });
