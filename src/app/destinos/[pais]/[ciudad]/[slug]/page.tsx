@@ -14,6 +14,8 @@ import { JsonLd } from '@/components/destinations/JsonLd';
 import { TripDetailView, tripMetadata } from '@/components/trips/TripDetailView';
 import { descripcionPropia, leerD1 } from '@/seo/descripcion-ficha';
 import { allTours, fichaTours, findCity, type CityNode, type CountryNode } from '@/destinations/lib/catalog';
+import { canonicalHrefs } from '@/seo/lib/itemlist'; // REQ-11756
+import { withFinalTripPath } from '@/tours/lib/card-sources';
 import { tourPage } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
 import { destinosLanguage, getDestinations, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
@@ -61,13 +63,14 @@ type Props = { params: Promise<{ pais: string; ciudad: string; slug: string }>; 
 
 /** El tour (o viaje propio) de esta ciudad con ese slug. Un tour de FREETOUR gana si un viaje propio usa el mismo slug. */
 // REQ-665: el árbol en el idioma de la página (mismos slugs y href en todos los idiomas).
-async function resolve(params: Props['params'], lang: SupportedLanguage): Promise<{ country: CountryNode; city: CityNode; tour: ReturnType<typeof allTours>[number] } | null> {
+async function resolve(params: Props['params'], lang: SupportedLanguage): Promise<{ country: CountryNode; city: CityNode; tour: ReturnType<typeof allTours>[number]; tree: CountryNode[] } | null> {
     const { pais, ciudad, slug } = await params;
-    const hit = findCity(await getDestinationsIn(lang), pais, ciudad);
+    const tree = await getDestinationsIn(lang);
+    const hit = findCity(tree, pais, ciudad);
     if (!hit) return null;
     const href = `/destinos/${pais}/${ciudad}/${slug}`;
     const tour = fichaTours(hit.city).find((t) => t.href === href); // REQ-1262: también las experiencias en línea
-    if (tour) return { ...hit, tour };
+    if (tour) return { ...hit, tour, tree };
     // REQ-1349: el viaje se lista aquí pero su URL canónica es la de su ciudad de inicio. Si el middleware no decidió
     // (D1 lenta, bandera), la ficha también manda ahí con 301; nunca se pinta una copia en otra URL.
     const canonical = hit.city.ownTrips.find((t) => t.href.endsWith(`/${slug}`));
@@ -95,7 +98,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         if (!data) return {};
         const base = await tripMetadata(data, r.tour.href);
         // REQ-660…662: canonical del idioma y hreflang solo con la bandera; sin ella, como antes.
-        if (!hreflang) return { ...base, ...(r.city.indexed && r.country.indexable ? {} : { robots: { index: false, follow: true } }) };
+        if (!hreflang) return { ...base, ...(meta.index ? {} : { robots: { index: false, follow: true } }) /* REQ-11753 */ };
         const m = toMetadata(meta, null, { hreflang });
         return { ...base, alternates: m.alternates, openGraph: { ...base.openGraph, url: meta.canonical, locale: m.openGraph?.locale }, ...(meta.index ? {} : { robots: { index: false, follow: true } }) };
     }
@@ -121,6 +124,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         return <AtraccionView {...a} lang={lang} />;
     }
     const { country, city, tour } = r;
+    const finTrip = withFinalTripPath(canonicalHrefs(r.tree)); // REQ-11756: el transporte enlaza su ficha de /destinos, sin 301
     // T5 (REQ-415, REQ-416, G-T9): etiqueta de formato y copy por formato, tras TAXONOMY_LABELS_ENABLED.
     const labels = taxonomyLabelsEnabled(process.env as Record<string, string | undefined>);
     // REQ-10686: bloque único de taxonomía (chips y marcado), tras TAXONOMY_BLOCK_ENABLED.
@@ -135,7 +139,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         // bandera devuelve la plantilla de hoy.
         if (tripUsesFichaUnica(process.env as Record<string, string | undefined>, (await headers()).get('host'))) {
             // REQ-10872: la ciudad de la URL es la del catálogo (la de inicio, REQ-1349): el bloque 20 la usa sin otra consulta.
-            const unica = await TripFichaUnica({ data, path: tour.href, query: (await searchParams) ?? {}, cityId: city.id });
+            const unica = await TripFichaUnica({ data, path: tour.href, query: (await searchParams) ?? {}, cityId: city.id, crumbs: model.crumbs, finTrip });
             if (unica) return <>{/* REQ-576: migas de /destinos en el marcado; la plantilla única trae las suyas en el bloque 1. */}<JsonLd data={model.jsonLd.slice(1)} />{unica}</>;
         }
         return (
@@ -193,7 +197,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 reviews: { items: tagProviderReviews(props.reviews ?? [], row?.providerId ?? tour.providerId), total: props.reviewsTotal ?? 0 }, // REQ-11080
                 fx: rates,
                 visitorCountry: paisDirigido(h.get('cf-ipcountry')) /* REQ-11566 */,
-                transport: props.crossSell?.items ?? [], // REQ-10860: la franja de hoy (`transportForPlace`) alimenta el bloque 19
+                transport: (props.crossSell?.items ?? []).map(finTrip), // REQ-10860: la franja de hoy (`transportForPlace`) alimenta el bloque 19
                 kiwitaxi: props.transfer ?? null,
                 others, // REQ-10862
                 host: h.get('host'), // REQ-10973: con FICHA_UNICA_FREETOUR_ENABLED para este host se monta el adaptador de FREETOUR
