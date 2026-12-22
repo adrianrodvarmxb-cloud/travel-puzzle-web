@@ -47,6 +47,19 @@ export function touristDestinationJsonLd({ name, url, countryCode, id }: { name:
   };
 }
 
+/** REQ-11755: la atracción de su página, dentro de su ciudad. Sin calificación ni horario: no son datos nuestros. */
+export function touristAttractionJsonLd({ name, url, description, city, countryCode }: { name: string; url: string; description: string; city: string; countryCode: string | null }) {
+  const iso2 = (countryCode ?? "").trim().toUpperCase();
+  return {
+    "@context": CTX,
+    "@type": "TouristAttraction",
+    name,
+    url,
+    description,
+    address: { "@type": "PostalAddress", addressLocality: city, ...(/^[A-Z]{2}$/.test(iso2) ? { addressCountry: iso2 } : {}) },
+  };
+}
+
 export interface ProductInput {
   name: string;
   url: string;
