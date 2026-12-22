@@ -63,6 +63,13 @@ export async function searchIndexIncomplete(db: D1Like): Promise<boolean> {
   return (await db.prepare(INDEX_INCOMPLETE_SQL).bind().all()).results.length > 0;
 }
 
+/** Una lista vacía con el índice vacío o a medias es una falla: si se guardara en la caché, esa búsqueda quedaría sin relevancia un día. */
+// REQ-11722
+export async function assertRealEmpty(db: D1Like, ids: string[]): Promise<string[]> {
+  if (!ids.length && (await searchIndexIncomplete(db))) throw new Error("índice de búsqueda vacío o a medias");
+  return ids;
+}
+
 // ── S6 (REQ-363…365): raíz y sinónimos, tras SEARCH_STEM_ENABLED ─────────────────────────────────────────────
 
 /** Como searchTourIds, con raíz y sinónimos (requiere la columna stem). */
