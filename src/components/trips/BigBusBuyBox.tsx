@@ -7,7 +7,7 @@ import type { CityPlan } from '@/octo/lib/catalog';
 import { LoginToBook, useSessionEmail } from '@/components/account/LoginToBook';
 import { AceptaTerminos } from '@/components/reserva/AceptaTerminos';
 import { carriesMinor, guardianText } from '@/trips/lib/guardian';
-import { paxCounts } from '@/octo/lib/purchase';
+import { paxCounts } from '@/octo/lib/units';
 
 const COPY = {
     es: {
