@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { fichaEjemplo } from "@/ficha/lib/fixtures";
 import type { FichaModel } from "@/ficha/lib/model";
 import type { PanelPlan } from "@/ficha/lib/panel-plan";
-import type { ServerCart } from "./lib/server-store";
+import { parseStoredLines, type ServerCart } from "./lib/server-store";
 import { deleteCarritoLine, getCarrito, piezaVigente, postCarrito, type CarritoDeps } from "./carrito";
 
 const plan = { control: "request-form", chargedBy: "travelpuzzle", chargeCurrency: "USD", paymentNote: "pay-now", fellBackToAdvisor: false, leadHours: null } as PanelPlan;
@@ -25,6 +25,7 @@ function deps(over: Partial<CarritoDeps> = {}, fichas: Record<string, FichaModel
       },
     },
     ficha: async (_s, slug) => (fichas[slug] ? { ficha: fichas[slug], plan } : null),
+    evento: async () => null,
     proveedorDeAgencia: async (a) => (a === "ag-ext" ? "extime-travel" : null),
     sha256: async (t) => createHash("sha256").update(t).digest("hex"),
     randomId: () => ID,
@@ -150,5 +151,22 @@ describe("REQ-11723: adicionales de un viaje de agencia en el carrito", () => {
   });
   it("REQ-11723: un adicional que ya no existe pide recargar, no se ignora", async () => {
     expect((await postCarrito(con().d, null, { ...add, addonIds: ["zz"] })).status).toBe(409);
+  });
+});
+
+describe("REQ-11737: la pieza guarda la foto, el enlace y el operador de su ficha", () => {
+  it("REQ-11737: tour y viaje, con la ruta de su ficha; un dato raro guardado se descarta y la línea sigue", async () => {
+    const f = { ...tour, gallery: [{ url: "https://images.test/a.jpg", alt: null }], operator: "Tangol" };
+    const { d, store } = deps({}, { "tour-ejemplo": f });
+    expect((await postCarrito(d, null, add)).status).toBe(200);
+    const linea = store.get(ID)!.lines[0];
+    expect(linea.ficha).toEqual({ path: "/tours/tour-ejemplo", image: "https://images.test/a.jpg", operator: "Tangol" });
+    const { d: dv } = deps({}, { versalles: extime });
+    const p = await piezaVigente(dv, { source: "viaje", slug: "versalles", lang: "es", input: { ref: "ext-fr-01", date: "2027-01-15", adults: 1, children: 0 } }, dv.now());
+    expect(typeof p === "object" && p.ficha?.path).toMatch(/^\/viajes\/[a-z]+\/versalles$/);
+    const leida = (ficha: unknown) => parseStoredLines(JSON.stringify([{ ...linea, ficha }])).lines[0];
+    expect(leida({ path: "https://otro.test/x" })).toBeTruthy();
+    expect(leida({ path: "https://otro.test/x" }).ficha).toBeUndefined();
+    expect(leida({ path: "/tours/x", image: "javascript:alert(1)" }).ficha).toEqual({ path: "/tours/x" });
   });
 });
