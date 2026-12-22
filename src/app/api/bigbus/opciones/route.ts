@@ -12,7 +12,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
  * from y to trae el calendario en vivo). Sin BIGBUS_OCTO_ENABLED responde 404. Nunca devuelve el net.
  */
 export async function GET(request: Request) {
-    const api = octoApiFromEnv();
+    const api = octoApiFromEnv(request.headers.get('host'));
     if (!api) return NextResponse.json({ error: 'not_found' }, { status: 404 });
     const q = new URL(request.url).searchParams;
     const city = publicCity(await planStoreFromEnv().load().catch(() => null), q.get('ref') ?? '');
