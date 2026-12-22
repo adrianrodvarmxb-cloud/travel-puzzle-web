@@ -16,9 +16,10 @@ export function PaymentLinkControl({ id, hasPending, defaultAmount, defaultCurre
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ amount: Number(form.get('amount')), currency: form.get('currency'), kind: form.get('kind') }),
         });
-        const json = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+        const json = (await res.json().catch(() => ({}))) as { message?: string; error?: string; sinCorreo?: boolean; url?: string };
         setBusy(false);
-        setMsg(res.ok ? 'Enlace enviado al cliente (vence en 24 h).' : json.message ?? json.error ?? 'No se pudo enviar.');
+        // REQ-11766
+        setMsg(res.ok && json.sinCorreo ? `El enlace se creó, pero el correo al cliente no salió. Mándaselo tú (vence en 24 h): ${json.url}` : res.ok ? 'Enlace enviado al cliente (vence en 24 h).' : json.message ?? json.error ?? 'No se pudo enviar.');
         router.refresh();
     }
     return (
@@ -38,12 +39,12 @@ export function PaymentLinkControl({ id, hasPending, defaultAmount, defaultCurre
             </label>
             <button type="submit" disabled={busy} className={smallBtn}>{hasPending ? 'Reenviar enlace' : 'Enviar enlace de pago'}</button>
             <p className="w-full text-[11px] text-[#7F8DB0]">Se cobra en pesos con tarjeta. USD/EUR: FIX Banxico + colchón.</p>
-            {msg && <p className="w-full text-xs text-white">{msg}</p>}
+            {msg && <p className="w-full break-all text-xs text-white">{msg}</p>}
         </form>
     );
 }
 
-const STATUS_LABEL: Record<string, string> = { pending: 'Pendiente', held: 'Retenido', paid: 'Pagado', released: 'Liberado', expired: 'Vencido', replaced: 'Reemplazado' };
+const STATUS_LABEL: Record<string, string> = { pending: 'Pendiente', held: 'Retenido', paid: 'Pagado', released: 'Liberado', refunded: 'Reembolsado', expired: 'Vencido', replaced: 'Reemplazado' };
 const KIND_LABEL: Record<string, string> = { anticipo: 'Anticipo', liquidacion: 'Liquidación', total: 'Pago total' };
 
 export interface PaymentItem { id: string; kind: string; amountCentavos: number; originalAmount: number; originalCurrency: string; status: string; paidAt: string | null }

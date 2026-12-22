@@ -105,7 +105,7 @@ describe("REQ-11371, REQ-11372: al confirmar, un solo correo con el número del 
     const x = t.correosCliente[0].text;
     for (const s of ["Tu comprobante", "Confirmación del operador: EX-4471", "Servicio operado en destino por: Exotic Escapes" /* REQ-11133 */, "Fecha: 2027-03-10", "Hora (local): 09:00",
       "Punto de encuentro: Lobby Hotel Taj (https://www.google.com/maps/search/?api=1&query=Lobby%20Hotel%20Taj)", "Viajeros: Ana Pérez · 2 adultos, 1 menor",
-      "Incluye: Guía en español; Hoteles 4*", "No incluye: Vuelos internacionales", "Hasta 29 días antes: 75% de reembolso.",
+      "Incluye: Guía en español; Hoteles 4*", "No incluye: Vuelos internacionales", "29 días antes o más: 75 % de reembolso.",
       "/contrato-de-adhesion", "/terminos", "/privacidad", "RNT 0410005dffc63"]) expect(x, s).toContain(s);
     expect(t.correosCliente[0].html).toContain("data-voucher");
   });

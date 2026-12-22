@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { CONSENTIMIENTO_GOOGLE, GA_MEASUREMENT_ID, configGa, cookiesGaABorrar, debeCargarGa, grupoContenido } from "./ga";
 import { cargarGa, type VentanaGa } from "../ga-cliente";
+import { shareLinks } from "@/blog/lib/seo"; // REQ-11750
 import { SECURITY_HEADERS } from "@/ops/lib/security-headers";
 
 describe("REQ-11313: Google Analytics 4 con consentimiento", () => {
@@ -23,6 +24,12 @@ describe("REQ-11313: Google Analytics 4 con consentimiento", () => {
     expect(grupoContenido("/destinos/mx/ciudad-de-mexico")).toBe("mexico");
     expect(grupoContenido("/destinos/zz")).toBe("otros");
     expect(grupoContenido("/blog/algo")).toBe("blog");
+    expect(grupoContenido("/blog")).toBe("blog");
+    // REQ-11750: el pilar del blog mide junto con su destino, también en otros idiomas.
+    expect(grupoContenido("/blog/peru")).toBe("peru");
+    expect(grupoContenido("/blog/peru/laguna-humantay-desde-cusco")).toBe("peru");
+    expect(grupoContenido("/en/blog/peru/laguna-humantay-desde-cusco")).toBe("peru");
+    expect(grupoContenido("/en/destinos/pe")).toBe("peru");
     expect(grupoContenido("/")).toBe("otros");
   });
 
@@ -37,7 +44,7 @@ describe("REQ-11313: Google Analytics 4 con consentimiento", () => {
 
   it("REQ-11313: cargarGa mete gtag.js una sola vez con consentimiento y config", () => {
     const head: { src: string }[] = [];
-    const doc = { createElement: () => ({ async: false, src: "" }), head: { appendChild: (s: { src: string }) => head.push(s) } } as unknown as Document;
+    const doc = { createElement: () => ({ async: false, src: "" }), head: { appendChild: (s: { src: string }) => head.push(s) }, addEventListener: () => {} } as unknown as Document;
     const w = {} as VentanaGa;
     cargarGa(w, doc, "/destinos/pe");
     cargarGa(w, doc, "/destinos/pe");
@@ -46,6 +53,21 @@ describe("REQ-11313: Google Analytics 4 con consentimiento", () => {
     const llamadas = (w.dataLayer as IArguments[]).map((a) => Array.from(a));
     expect(llamadas[0]).toEqual(["consent", "default", CONSENTIMIENTO_GOOGLE]);
     expect(llamadas[2]).toEqual(["config", "G-S37E5NNXWQ", expect.objectContaining({ content_group: "peru" })]);
+  });
+
+  it("REQ-11750: compartir en LinkedIn manda share_linkedin con el pilar; otro enlace no manda nada", () => {
+    let clic: (e: unknown) => void = () => {};
+    const doc = { createElement: () => ({}), head: { appendChild: () => {} }, addEventListener: (_: string, f: typeof clic) => { clic = f; } } as unknown as Document;
+    const w = { location: { pathname: "/blog/peru/laguna-humantay-desde-cusco" } } as unknown as VentanaGa;
+    cargarGa(w, doc, "/");
+    const eventos = () => (w.dataLayer as IArguments[]).map((a) => Array.from(a)).filter((a) => a[0] === "event");
+    clic({ target: { closest: () => null } });
+    expect(eventos()).toEqual([]);
+    const buscados: string[] = [];
+    clic({ target: { closest: (q: string) => { buscados.push(q); return {}; } } });
+    expect(eventos()).toEqual([["event", "share_linkedin", { content_group: "peru", page_path: "/blog/peru/laguna-humantay-desde-cusco" }]]);
+    const linkedin = shareLinks("https://x.mx/blog/peru/a", "t").find((l) => l.name === "LinkedIn")!.href;
+    expect(linkedin.startsWith(/"(.+)"/.exec(buscados[0])![1])).toBe(true);
   });
 
   it("REQ-11313: la CSP (solo reporte) permite gtag.js", () => {
