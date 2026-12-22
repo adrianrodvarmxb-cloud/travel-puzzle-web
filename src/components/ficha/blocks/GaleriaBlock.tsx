@@ -30,8 +30,9 @@ export function GaleriaBlock({ layout, title }: { layout: GalleryLayout; title: 
             className={layout.kind === 'single' ? 'h-72 w-full object-cover md:h-[450px]' : 'h-72 w-full object-cover md:h-full'}
         />
     );
-    const abre = (i: number, className: string, children: React.ReactNode) => (
-        <button type="button" data-foto={i} aria-label={`Ver foto ${i + 1}`} className={`relative cursor-zoom-in ${className}`}>{children}</button>
+    // El nombre del botón incluye el texto que se ve en él (WCAG 2.5.3; el humo lo revisa con axe).
+    const abre = (i: number, className: string, children: React.ReactNode, visto = '') => (
+        <button type="button" data-foto={i} aria-label={`Ver foto ${i + 1}${visto && `, ${visto}`}`} className={`relative cursor-zoom-in ${className}`}>{children}</button>
     );
     const fotos = (layout.kind === 'single' ? [main] : layout.all).map((m) => ({ url: m.url, alt: m.alt ?? '' }));
     if (layout.kind === 'single') {
@@ -47,15 +48,16 @@ export function GaleriaBlock({ layout, title }: { layout: GalleryLayout; title: 
                 {abre(0, 'block md:col-span-2 md:row-span-2', <>
                     {mainImg}
                     <span className="absolute bottom-3 right-3 rounded-full bg-[#0A1330]/75 px-3 py-1.5 text-sm font-semibold text-white md:hidden">{`1 / ${fotos.length}`}</span>
-                </>)}
+                </>, `1 / ${fotos.length}`)}
                 {layout.side.map((m, k) => {
                     const celda = `${layout.cells[k]?.colSpan ?? 1}x${layout.cells[k]?.rowSpan ?? 1}` as const;
+                    const mas = k === layout.side.length - 1 && layout.more > 0 ? `+${layout.more}` : '';
                     return (
-                        <button type="button" key={m.url} data-foto={k + 1} data-celda={celda} aria-label={`Ver foto ${k + 2}`} className={`relative hidden cursor-zoom-in md:block ${CELL[celda as keyof typeof CELL]}`}>
+                        <button type="button" key={m.url} data-foto={k + 1} data-celda={celda} aria-label={`Ver foto ${k + 2}${mas && `, ${mas}`}`} className={`relative hidden cursor-zoom-in md:block ${CELL[celda as keyof typeof CELL]}`}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={transformedSrc(m.url, 640)} alt={m.alt ?? ''} {...imgLoading(false)} className="h-full w-full object-cover" />
-                            {k === layout.side.length - 1 && layout.more > 0 && (
-                                <span className="absolute inset-0 flex items-center justify-center bg-[#0A1330]/55 text-sm font-semibold text-white">+{layout.more}</span>
+                            {mas && (
+                                <span className="absolute inset-0 flex items-center justify-center bg-[#0A1330]/55 text-sm font-semibold text-white">{mas}</span>
                             )}
                         </button>
                     );

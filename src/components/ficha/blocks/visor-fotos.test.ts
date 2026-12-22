@@ -23,4 +23,11 @@ describe("REQ-10927: visor de fotos en la ficha única", () => {
     const h = renderToStaticMarkup(createElement(TripGallerySlider, { images: fotos(7).map((f) => ({ ...f, alt: "" })), title: "Tour", start: 5 }));
     expect(h).toContain("6 / 7");
   });
+  it("REQ-10927: el nombre accesible de cada botón incluye lo que se lee en él (WCAG 2.5.3)", () => {
+    const botones = [...galeria(23).matchAll(/<button[^>]*aria-label="([^"]*)"[^>]*>([\s\S]*?)<\/button>/g)];
+    expect(botones).toHaveLength(5);
+    for (const [, nombre, dentro] of botones) expect(nombre).toContain(dentro.replace(/<[^>]*>/g, ""));
+    expect(botones[0][1]).toContain("1 / 23");
+    expect(botones[4][1]).toContain("+18");
+  });
 });
