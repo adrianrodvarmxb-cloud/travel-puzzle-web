@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/trips/deps';
+import { AdminNav } from '@/components/admin/AdminNav'; // REQ-11703
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Borradores a proveedores', robots: { index: false, follow: false } };
@@ -13,9 +13,7 @@ export default async function BorradoresLayout({ children }: { children: ReactNo
     return (
         <main className="tp-dark min-h-screen">
             <section className="mx-auto w-full max-w-4xl px-4 py-12">
-                <nav className="font-data mb-2.5 flex gap-4 text-xs uppercase tracking-[0.3em] text-[#008DFF]">
-                    <Link href="/admin/viajes">Viajes</Link><Link href="/admin/solicitudes">Solicitudes</Link><Link href="/admin/tarifas">Tarifas</Link><Link href="/admin/borradores" className="text-white">Borradores</Link>
-                </nav>
+                <AdminNav actual="/admin/borradores" />
                 {children}
             </section>
         </main>
