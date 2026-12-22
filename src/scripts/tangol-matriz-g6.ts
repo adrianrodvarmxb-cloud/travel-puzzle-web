@@ -5,7 +5,7 @@
 import { createTangolApi } from "@/tangol/api";
 import { tangolRatesRequest } from "@/tangol/lib/rates-request";
 import { tangolCalendar, tangolDateOptions } from "@/booking/lib/tangol-steps";
-import { evaluarCaso, planMatriz, primerDiaOfrecido } from "@/tangol/lib/matriz-g6";
+import { evaluarCaso, planMatriz, primerDiaOfrecido, rechazoDeTangol } from "@/tangol/lib/matriz-g6";
 
 const tourId = Number(process.argv[2]);
 const { GATEWAY_URL, GATEWAY_SECRET } = process.env;
@@ -91,7 +91,9 @@ async function main(): Promise<never> {
   let fallas = 0;
   for (const c of planMatriz({ tourId: idServicio ?? tourId, date, optionCode: option.code, fechaNoOfrecida, ref, tipo, opcion: opcion === "tour" ? "descripcion" : opcion, descripcion: opcion === "tour" ? String(tourId) : option.name, idReserva: idReserva === "opcion" ? "opcion" : "tour", hora: conHora && option.startTime ? option.startTime.slice(0, 5) : undefined, idioma, moneda, idiomaTour, paxIn, monedaTour, viajerosCompletos, recogida, formatoTangol: formatoTangol ? { offset: "-03:00", resellerId: resellerArg, supplierId: "0", externalReference: ref, timestamp: `${new Date(now.getTime() - 3 * 3600e3).toISOString().slice(0, 19)}-03:00` } : undefined, cotizacion: cotizacionArg === "ahora" ? new Date(now.getTime() - 3 * 3600e3).toISOString().slice(0, 19) + (formatoTangol ? "-03:00" : "") : cotizacionArg === "hoy" ? now.toISOString().slice(0, 10) : cotizacionArg === "fecha" ? date : undefined })) {
     let r;
-    try { r = await api.makeBooking(c.input); } catch (e) { console.log(`[ROJO] ${c.nombre}: error de la pasarela (${e instanceof Error ? e.message : "?"})`); fallas++; continue; }
+    try { r = await api.makeBooking(c.input); } catch (e) {
+      if (c.espera === "rejected" && e instanceof Error && rechazoDeTangol(e.message)) { console.log(`[VERDE] ${c.nombre}: Tangol la rechazó (${e.message})`); continue; }
+      console.log(`[ROJO] ${c.nombre}: error de la pasarela (${e instanceof Error ? e.message : "?"})`); fallas++; continue; }
     const v = evaluarCaso(c.espera, r);
     if (r.outcome === "confirmed" && r.bookingConfirmation) {
       const k = await api.cancelBooking({ bookingReference: c.input.bookingReference, bookingConfirmation: r.bookingConfirmation, currency: "USD", modoTest: true }).catch(() => null);

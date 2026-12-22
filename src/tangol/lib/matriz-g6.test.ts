@@ -2,7 +2,7 @@
 // sin tarifa y cancelación), para probar el flujo antes de encender la reserva automática en producción.
 import { makeBookingPayload } from "./booking";
 import { describe, expect, it } from "vitest";
-import { planMatriz, evaluarCaso, primerDiaOfrecido, SERVICIO_INEXISTENTE } from "./matriz-g6";
+import { planMatriz, evaluarCaso, primerDiaOfrecido, rechazoDeTangol, SERVICIO_INEXISTENTE } from "./matriz-g6";
 
 const base = { tourId: 123, date: "2027-01-15", optionCode: "OPT1", fechaNoOfrecida: "2028-06-01", ref: "MATRIZ-1" };
 
@@ -251,5 +251,11 @@ describe("REQ-11301: «opción sin tarifa» con formato Tangol", () => {
   it("REQ-11301: sin formato Tangol sigue falseando el código de opción", () => {
     const c = planMatriz({ tourId: 58, date: "2026-12-14", optionCode: "82", fechaNoOfrecida: "2028-08-01", ref: "M" }).find((x) => x.nombre === "opción sin tarifa")!;
     expect(c.input.tour).toMatchObject({ tourId: 58, optionCode: "82-NO-EXISTE" });
+  });
+});
+describe("REQ-11150: rechazo de Tangol entregado como error", () => {
+  it("REQ-11150: «Tour Id not found» es un rechazo; un corte de red u otro error de Tangol, no", () => {
+    expect(rechazoDeTangol("Pasarela respondió 400 (Tangol: Error code 02 - Tour Id not found)")).toBe(true);
+    for (const m of ["fetch failed", "Pasarela respondió 502", "404 not found", "Pasarela respondió 400 (Tangol: Error code 01 - invalid date)"]) expect(rechazoDeTangol(m), m).toBe(false);
   });
 });
