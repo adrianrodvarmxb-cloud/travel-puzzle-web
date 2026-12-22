@@ -127,4 +127,12 @@ describe("REQ-11775: edad permitida en el paso «personas»", () => {
     expect(out).not.toContain("data-siguiente");
     expect(out).toContain("Continuar solo con adultos");
   });
+  it("REQ-11775: de 8 a 65 años con niños: «8 a 11 años» en Niños y solo el tope en Adultos; nunca «desde 8 años» como adulto", () => {
+    const query = { fecha: "2026-12-02", opcion: "A", adultos: "1", ninos: "0", bebes: "0" };
+    const p = pagina(query);
+    const con = (max: number | null) => r(createElement(TangolPeopleBody, { page: { ...p, tangol: tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang: "es", slug: "tour-ejemplo", query, ages: { childFrom: 8, childTo: 11 }, allowedAge: { min: 8, max }, fx: null }) }, lang: "es" }));
+    expect(con(65)).toContain("8 a 11 años");
+    expect(con(65)).toContain("Edad permitida: hasta 65 años");
+    expect(con(null)).not.toContain("Edad permitida");
+  });
 });

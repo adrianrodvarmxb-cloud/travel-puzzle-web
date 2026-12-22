@@ -121,7 +121,8 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
     );
   }
   const q = t.quote;
-  const permitida = edadPermitidaTexto(t.allowedAge, lang); // REQ-11775
+  // REQ-11775: con selector de niños, su edad ya va ahí; junto a «Adultos» solo queda el tope.
+  const permitida = edadPermitidaTexto(t.childrenOffered && t.allowedAge ? { min: null, max: t.allowedAge.max } : t.allowedAge, lang);
   const v = t.quoteView; // REQ-11324
   return (
     <div data-tangol="people" className="space-y-6 text-white">
