@@ -3027,7 +3027,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 |---|---|---|---|---|---|
 | REQ-11481 | Folios ya para los hallazgos del libro | NUEVO (PO, 17-12-2026; libro —) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | CUMPLIDO |
 | REQ-11482 | Todo acuerdo pasa por Consulta Legal desde la v1 | NUEVO (PO, 17-12-2026; libro H-30) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | NO CUMPLIDO |
-| REQ-11483 | Candado proveedor: 8 pasos con evidencia antes de cada correo | NUEVO (PO, 17-12-2026; libro H-34) | `docs/requisitos.md` | `src/proveedores/lib/candado-proveedor.test.ts` | CUMPLIDO (22-12-2026: PR #1382 fusionado el 18-12; el workflow de correo de Mila corre el candado; prueba en `src/proveedores/lib/candado-proveedor.test.ts`) |
+| REQ-11483 | Candado proveedor: 8 pasos con evidencia antes de cada correo | NUEVO (PO, 17-12-2026; libro H-34) | `docs/requisitos.md` | sin prueba unitaria (CÓDIGO) | EN CURSO |
 | REQ-11484 | ALTO TOTAL a proveedores hasta firmar el flujo | NUEVO (PO, 17-12-2026; libro —) | `docs/requisitos.md` | sin prueba unitaria (VALIDACIÓN) | CUMPLIDO |
 | REQ-11485 | Mila envía todo correo a proveedor con firma y copia | NUEVO (PO, 17-12-2026; libro H-20) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | EN CURSO |
 | REQ-11486 | Plugin code-review en cada PR | NUEVO (PO, 17-12-2026; libro H-19a) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
@@ -3043,13 +3043,9 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11496 | Repo del sitio privado con runner en VPS Namecheap | NUEVO (PO, 17-12-2026; libro E-02) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | EN CURSO |
 | REQ-11497 | Invitaciones de calendario desde comercial@ | NUEVO (PO, 17-12-2026; libro E-07) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11498 | Destino Colombia: ¿Adri toma la llamada? (AUCO) | NUEVO (PO, 17-12-2026; libro E-08) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | CUMPLIDO (22-12-2026, sin prueba unitaria: se le contestó el 18-12: firma por Auco y, si prefieren una llamada, que propongan horarios) |
-| REQ-11499 | Solo «Desde» y precio en moneda del visitante con 3 % | NUEVO (PO, 17-12-2026; libro E-10) | `docs/requisitos.md` | sin prueba unitaria (CÓDIGO) | EN CURSO |
 | REQ-11500 | Fantástica China: faltó la firma de la p. 9 | NUEVO (PO, 17-12-2026; libro H-02) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | CUMPLIDO (22-12-2026, sin prueba unitaria: página 9 firmada por el proveedor el 21-12; ejemplar firmado por ambas partes en el Proyecto) |
 | REQ-11501 | Orden ponderado de proveedores | NUEVO (PO, 17-12-2026; libro H-03) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | CUMPLIDO |
-| REQ-11498 | Destino Colombia: ¿Adri toma la llamada? (AUCO) | NUEVO (PO, 17-12-2026; libro E-08) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | PENDIENTE |
 | REQ-11499 | Solo «Desde» y precio en moneda del visitante con 3 % | NUEVO (PO, 17-12-2026; libro E-10) | `docs/requisitos.md` | tres-por-ciento-en-todo.test.ts, precio.test.ts | CUMPLIDO |
-| REQ-11500 | Fantástica China: faltó la firma de la p. 9 | NUEVO (PO, 17-12-2026; libro H-02) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
-| REQ-11501 | Orden ponderado de proveedores | NUEVO (PO, 17-12-2026; libro H-03) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11502 | Agente de Reservas entrenado con lo firmado | NUEVO (PO, 17-12-2026; libro H-04) | `docs/requisitos.md` | sin prueba unitaria (CÓDIGO) | EN CURSO |
 | REQ-11503 | Fila de revisiones UX/UI → seguridad → SEO → impecable | NUEVO (PO, 17-12-2026; libro H-07) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | EN CURSO |
 | REQ-11504 | Un solo agente pesado a la vez, rígido | NUEVO (PO, 17-12-2026; libro H-10) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | CUMPLIDO |
