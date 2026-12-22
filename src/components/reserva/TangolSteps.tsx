@@ -1,10 +1,10 @@
 import { cancellationSummary } from '@/ficha/lib/cancellation';
 import type { FichaLang } from '@/ficha/lib/model';
 import type { QuoteLineKind, QuoteReason, TangolStepsModel } from '@/booking/lib/tangol-steps';
-import { longDayIn } from '@/cart/lib/copy'; // REQ-11749
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
 import type { FlowStepBodyProps } from './FlowStepper';
 import { AutoSubmitForm } from './AutoSubmitForm';
+import { longDayIn } from '@/cart/lib/copy';
 
 /**
  * REQ-10959 · Ola 8, PR 3: cuerpos «fecha y horario» y «personas» de un tour de Tangol en la página del paso de
@@ -58,13 +58,13 @@ export function TangolDateTimeBody({ page, lang }: FlowStepBodyProps) {
     <div data-tangol="date-time" className="space-y-6">
       <h2 className="font-display text-xl font-bold text-white">{c.pickDate}</h2>
       {t.calendar && (
-        <div className="rounded-2xl bg-white p-4 text-[#1A1A1A] [--foreground:#1A1A1A] [--muted:#EEF2F8] [--muted-foreground:#4A5878]">
+        <div data-calendario className="rounded-2xl border border-white/10 bg-[#121D45] p-4 text-white">{/* REQ-11748: el calendario usa los colores del tema oscuro; sobre blanco no se leía */}
           <ProviderDateCalendar view={t.calendar} selectHref={t.dateHrefBase} selected={t.date} />
         </div>
       )}
       {t.date && (
         <div className="space-y-3">
-          <h3 className="font-semibold text-white">{c.optionsOf} {longDayIn(t.date, lang)}</h3>
+          <h3 className="font-semibold text-white">{c.optionsOf} {longDayIn(t.date, lang)}</h3>{/* REQ-11748 */}
           {t.options.length === 0 && <p className="text-sm text-white/80">{c.noOptions}</p>}
           <ul className="space-y-2">
             {t.options.map((o) => (

@@ -1,9 +1,9 @@
+import { longDayIn } from '@/cart/lib/copy'; // REQ-11748
 import { cancellationSummary } from '@/ficha/lib/cancellation';
 import type { FichaLang } from '@/ficha/lib/model';
 import type { QuoteLineKind } from '@/booking/lib/tangol-steps';
 import { tangolDetailsErrorText, type TravellerKind } from '@/booking/lib/tangol-details';
 import type { FlowStepBodyProps } from './FlowStepper';
-import { longDayIn } from '@/cart/lib/copy'; // REQ-11749
 import { LoginToBook } from '@/components/account/LoginToBook';
 import { SessionEmailInput } from '@/components/account/SessionEmailInput';
 import { ConfirmaTutor } from './ConfirmaTutor';
