@@ -6,8 +6,8 @@ import { urlCorreoCliente } from "../correo-cliente-deps";
 const COD = "0123456789abcdef0123456789abcdef";
 
 describe("REQ-11697: reglas del correo del cliente del formulario", () => {
-  it("REQ-11697: nace apagado y el tope es de 5 respuestas al día", () => {
-    expect(CORREO_CLIENTE_ON).toBe(false);
+  it("REQ-11697: encendido (REQ-11693, PO 22-12-2026) y el tope es de 5 respuestas al día", () => {
+    expect(CORREO_CLIENTE_ON).toBe(true);
     expect(TOPE_DIARIO).toBe(5);
   });
 

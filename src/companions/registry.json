@@ -139,5 +139,16 @@
     "title": "Entradas a museos y atracciones",
     "description": "Entradas oficiales a museos, monumentos y atracciones de la ciudad, con acceso móvil. Las compras con Tiqets.",
     "hubAction": "deeplink"
+  },
+  {
+    "id": "klook",
+    "adapter": "klook",
+    "provider": "Klook",
+    "product": "entradas y actividades",
+    "category": "tickets",
+    "group": "tours",
+    "title": "Entradas y actividades",
+    "description": "Entradas y actividades de la ciudad donde no hay Tiqets ni pase de atracciones. Las compras con Klook.",
+    "hubAction": "deeplink"
   }
 ]
