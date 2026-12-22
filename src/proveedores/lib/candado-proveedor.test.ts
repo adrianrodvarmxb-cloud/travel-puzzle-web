@@ -58,4 +58,13 @@ describe("REQ-11457 (hallazgo H-34, candado proveedor del PO 17-12): ningún cor
     const conExp = lleno.replace(/^1\..*$/m, "1. sí — exploración inicial en agente-convenios/exploracion/inca-world.md (3 cuentas, 21 correos)");
     expect(revisarCandadoProveedor(conExp, o)).toEqual([]);
   });
+
+  it("REQ-11483: basta un paso sin evidencia para detener el correo, y dice cuál", () => {
+    for (const paso of PASOS_CANDADO.map((_, i) => i + 1).filter((n) => n !== 4)) {
+      const texto = lleno.replace(new RegExp(`^${paso}\\. sí — .*$`, "m"), `${paso}. sí`);
+      const faltantes = revisarCandadoProveedor(texto, { llevaAcuerdo: false });
+      expect(faltantes).toHaveLength(1);
+      expect(faltantes[0]).toContain(String(paso));
+    }
+  });
 });
