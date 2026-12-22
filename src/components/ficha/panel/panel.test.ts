@@ -89,6 +89,9 @@ describe("Panel de reserva de la ficha única (componentes)", () => {
     expect(ft).toContain('data-ayuda="asesor"');
     expect(ft).not.toContain("Mila");
     expect(ft).not.toContain("Apártalo");
+    // REQ-11788: bajo otro control la ayuda va con contorno; el rojo es solo de «Reservar» (UX-02).
+    expect(ft).not.toContain("bg-[#C12909]");
+    expect(mila).toContain("bg-[#C12909]");
     expect(r(createElement(AdvisorLink, { view: null }))).toBe("");
   });
 

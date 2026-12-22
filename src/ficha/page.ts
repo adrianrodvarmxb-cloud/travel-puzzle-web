@@ -15,6 +15,7 @@ import type { FxRates } from "@/trips/lib/money";
 import { addonsOn, fichaUnicaOn, fichaUnicaProviderFor, localCurrencyOn, providerGuaranteesOn } from "./lib/flags";
 import { fxTableFromMxn } from "./lib/local-price";
 import type { FichaLang, FichaModel } from "./lib/model";
+import { freetourPromoFlags } from "@/freetour/lib/promo-policy";
 import type { TransferCardView } from "@/trips/lib/transfer-card";
 import { fichaPageViews, transportCardsFrom, type FichaPageViews, type PageViewFlags, type PageViewsInput } from "./lib/page-views";
 import { leerPrefill, type Query } from "./lib/prefill";
@@ -34,6 +35,7 @@ export function pageFlags(env: Env, host: string | null = null): PageViewFlags {
     paidTours: on("PAID_TOURS_ENABLED"),
     directPurchase: env.BIGBUS_OCTO_ENABLED === "true" || env.BIGBUS_OCTO_ENABLED === "live",
     milaEnabled: on("FICHA_MILA_ENABLED"),
+    milaFreetour: freetourPromoFlags(env).chatbot, // REQ-11788
     freetourFaqEnabled: on("FICHA_UNICA_FREETOUR_ENABLED"),
     cartEnabled: cartAddOn(env, host), // REQ-11163
     cardHold: on("STRIPE_HOLD_ENABLED"),

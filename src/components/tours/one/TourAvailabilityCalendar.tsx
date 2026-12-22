@@ -3,6 +3,7 @@
 import { upcomingEvents } from '@/tours/lib/upcoming';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { eligeSlot, slotCopy, slotHref } from '@/tours/lib/calendar-slot';
 import { useLanguage } from '@/lib/language-context';
 import { ChevronLeftIcon, ChevronRightIcon, ClockIcon } from '@/assets/svg';
 import { TourAvailabilityCalendarProps } from '@/types/ICalendarTypes';
@@ -72,10 +73,20 @@ export function TourAvailabilityCalendar({ events, tourId }: TourAvailabilityCal
     }, [selectedDate, currentMonth, setMonthFromDate]);
 
     // Get events grouped by language for selected date
-    const { eventsByLanguage } = useEventsByLanguage({
+    const { selectedDateEvents, eventsByLanguage } = useEventsByLanguage({
         selectedDate,
         eventsByDate,
     });
+
+    // REQ-11788: el horario se elige y «Reservar» continúa (antes la hora saltaba sola y no había botón).
+    const [slotId, setSlotId] = useState<number | null>(null);
+    const [falta, setFalta] = useState(false);
+    const slot = eligeSlot(selectedDateEvents, slotId);
+    const copy = slotCopy(language);
+    const reservar = () => {
+        if (!slot || !selectedDate) return setFalta(true);
+        router.push(slotHref(slot, { date: selectedDate, time: formatTime(slot.date), tourId }));
+    };
 
     // Format time helper
     const formatTime = (dateStr: string): string => {
@@ -139,6 +150,7 @@ export function TourAvailabilityCalendar({ events, tourId }: TourAvailabilityCal
                     const handleDateClick = () => {
                         if (hasEvents) {
                             setSelectedDate(dateInfo.fullDate);
+                            setFalta(false);
                         }
                     };
 
@@ -190,8 +202,11 @@ export function TourAvailabilityCalendar({ events, tourId }: TourAvailabilityCal
                                     {langEvents.map((event) => (
                                         <button
                                             key={event.id}
-                                            onClick={() => router.push(`/events/${event.id}?language=${encodeURIComponent(lang)}&date=${encodeURIComponent(selectedDate)}&time=${encodeURIComponent(formatTime(event.date))}&tour=${encodeURIComponent(tourId)}`)}
-                                            className="px-3 py-1.5 bg-muted rounded-full text-sm font-medium hover:bg-tp-blue-primary/10 transition-colors cursor-pointer"
+                                            type="button"
+                                            aria-pressed={slot?.id === event.id}
+                                            aria-label={`${CalendarAvailabilityService.LANGUAGE_NAMES[lang] || lang}, ${formatTime(event.date)}`}
+                                            onClick={() => { setSlotId(event.id); setFalta(false); }}
+                                            className={`min-h-11 rounded-full px-4 text-sm font-medium transition-colors cursor-pointer ${slot?.id === event.id ? 'bg-tp-blue-primary text-white ring-2 ring-white' : 'bg-muted hover:bg-tp-blue-primary/10'}`}
                                         >
                                             {formatTime(event.date)}
                                         </button>
@@ -200,11 +215,12 @@ export function TourAvailabilityCalendar({ events, tourId }: TourAvailabilityCal
                             </div>
                         ))}
                     </div>
+                    <p role="alert" className="text-sm font-medium text-amber-300 empty:hidden">{falta ? copy.falta : ''}</p>
+                    <button type="button" data-reservar-horario onClick={reservar} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[#C12909] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#A32207]">
+                        {copy.cta}
+                    </button>
                 </>
             )}
-
-            {/* Divider */}
-            <div className="border-t my-4" />
         </div>
     );
 }
