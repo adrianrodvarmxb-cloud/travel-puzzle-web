@@ -7,7 +7,7 @@ import { getD1 } from "@/lib/prisma";
 import { cached, cacheKey, POLICY } from "@/cache/edge";
 import { withRetry } from "@/tours/lib/d1-load";
 import { ftsQueries, isSearchV2, rankedOrFallback } from "./lib/fts-query";
-import { searchTourIds, searchTourIdsStem, type D1Like } from "./fts-search";
+import { assertRealEmpty, searchTourIds, searchTourIdsStem, type D1Like } from "./fts-search";
 import { ftsStemQueries, isSearchStem, STEM_VERSION } from "./lib/fts-stem";
 import { searchSynonyms } from "./synonyms";
 
@@ -19,10 +19,12 @@ export async function rankedTourIds(language: string, text: string | undefined, 
   const q = stem ? ftsStemQueries(text, place, searchSynonyms())[0] : ftsQueries(text, place)[0];
   if (!q) return null;
   try {
-    const ids = await cached(cacheKey("fts", stem ? { language, q, v: `3.${STEM_VERSION}` } : { language, q, v: "2" }), POLICY.busqueda, () =>
-      withRetry(async () => (stem
-        ? await searchTourIdsStem(getD1() as unknown as D1Like, language, text, searchSynonyms(), undefined, place)
-        : await searchTourIds(getD1() as unknown as D1Like, language, text, undefined, place)) ?? []));
+    const ids = await cached(cacheKey("fts", stem ? { language, q, v: `5.${STEM_VERSION}` } : { language, q, v: "4" }), POLICY.busqueda, () =>
+      withRetry(async () => {
+        const db = getD1() as unknown as D1Like;
+        const ids = (stem ? await searchTourIdsStem(db, language, text, searchSynonyms(), undefined, place) : await searchTourIds(db, language, text, undefined, place)) ?? [];
+        return assertRealEmpty(db, ids);
+      }));
     return rankedOrFallback(ids);
   } catch (error) {
     console.error("[busqueda] FTS no disponible, se usa la búsqueda por palabras:", (error as Error).message);

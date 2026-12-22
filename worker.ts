@@ -97,6 +97,13 @@ export default {
       ctx.waitUntil(handler.fetch(resumen, env, ctx).then(async (res: Response) => console.log(`[cron] resumen-diario → ${res.status} ${await res.text()}`)));
     }
 
+    // REQ-11691: cada hora (minuto 15), el único recordatorio de Mila a quien mandó el formulario y no abrió el WhatsApp.
+    // La ruta no hace nada mientras RECORDATORIO_CONTACTO_ON sea false.
+    if (ahora.getUTCMinutes() === 15) {
+      const contacto = new Request("https://internal/api/cron/contacto", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+      ctx.waitUntil(handler.fetch(contacto, env, ctx).then(async (res: Response) => console.log(`[cron] contacto → ${res.status} ${await res.text()}`)));
+    }
+
     // REQ-3484: cada hora (minuto 30), aviso del día 5 y liberación de retenciones de tarjeta vencidas.
     // La ruta no hace nada mientras STRIPE_HOLD_ENABLED no sea "true".
     if (ahora.getUTCMinutes() === 30) {

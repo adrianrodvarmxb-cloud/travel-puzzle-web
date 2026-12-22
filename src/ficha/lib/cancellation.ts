@@ -42,6 +42,10 @@ export function singleCancellation(i: { structuredHours: (number | null | undefi
   return { hours: null, text: i.text?.trim() || null };
 }
 
+/** El plazo más estricto entre los que se conocen (gate REQ-10654): la reserva y el comprobante dicen el mismo que la ficha. */
+// REQ-11725
+export const strictestHours = (...hours: (number | null | undefined)[]): number | null => singleCancellation({ structuredHours: hours, text: null }).hours;
+
 const SUMMARY = {
   es: { h: (n: number) => `Cancelación sin cargo hasta ${n} h antes de la salida.`, d: (n: number) => `Cancelación sin cargo hasta ${n} días antes de la salida.` },
   en: { h: (n: number) => `Free cancellation up to ${n} h before departure.`, d: (n: number) => `Free cancellation up to ${n} days before departure.` },

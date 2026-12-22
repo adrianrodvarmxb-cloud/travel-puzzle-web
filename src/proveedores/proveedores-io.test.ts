@@ -2,6 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { procesarEntrante } from "./entrante";
 import { revisionDiaria } from "./diario";
+import { tipoEntrante } from "./lib/clasificar";
 import { guardarHiloProveedor, type ProveedorFila, type ProveedoresRepo } from "./repository"; // REQ-11291
 import type { Correo } from "./lib/correo";
 
@@ -109,6 +110,21 @@ describe("REQ-1565: respuestas automáticas y rebotes", () => {
     await revisionDiaria({ repo: m.repo, hoy: "2026-11-16T15:00:00Z", borrador: buzon(enviados) });
     expect(enviados[0].to).toEqual(["centralincaworldtravel@gmail.com"]);
   });
+  it("REQ-11746: un aviso de retraso no invalida la dirección ni saca al proveedor de la revisión diaria", async () => {
+    const m = memoria([base({ id: "ejemplo", correos: ["reservas@ejemplo-dmc.test", "ventas@ejemplo-dmc.test"], dominios: ["ejemplo-dmc.test"], ...enviado })]);
+    // Texto real de un aviso del 17-12-2026, con la dirección cambiada.
+    const r = await procesarEntrante({ messageId: "<E1xeKRo@server>", fecha: "2026-11-09T11:00:00Z", de: "mailer-daemon@server350.web-hosting.com", para: ["comercial@travelpuzzle.com.mx"], cc: [],
+      asunto: "Mail delivery deferred: returning message to sender", adjuntos: [],
+      texto: "This message was created automatically by mail delivery software.\n\nA message that you sent could not be delivered to one or more of its\nrecipients. This is a temporary error. The following address(es) deferred:\n\n  reservas@ejemplo-dmc.test\n    Domain travelpuzzle.com.mx has exceeded the max emails per hour (54/50 (108%)) allowed.  Message will be reattempted later" }, { repo: m.repo, subir: async () => {} });
+    expect(r.estado).not.toBe("rebote");
+    expect(m.lista[0]).toMatchObject({ etapa: "contactado", correosInvalidos: [] });
+    const enviados: Correo[] = [];
+    await revisionDiaria({ repo: m.repo, hoy: "2026-11-16T15:00:00Z", borrador: buzon(enviados) });
+    expect(enviados[0].to).toContain("reservas@ejemplo-dmc.test");
+  });
+  it.each(["Delivery Status Notification (Delay)", "Warning: message 1xeKRo delayed 24 hours", "Delayed Mail (still being retried)"])("REQ-11746: «%s» es un retraso, no un rebote", (asunto) => {
+    expect(tipoEntrante({ de: "mailer-daemon@googlemail.com", asunto })).toBe("automatica");
+  });
   it("REQ-1565: una respuesta escrita por una persona sigue contando", async () => {
     const m = memoria([base({ id: "tangol", dominios: ["tangol.com"], ...enviado })]);
     await procesarEntrante({ messageId: "<p@x>", fecha: "2026-11-09T12:00:00Z", de: "erika@tangol.com", para: [], cc: [], asunto: "Re: Travel Puzzle", texto: "Con gusto", adjuntos: [] },
@@ -150,10 +166,10 @@ describe("REQ-1568: envío del resumen", () => {
   it("REQ-1568: lo manda a cada número de la lista y anota los que fallan sin detener a los demás", async () => {
     const m = memoria([base({ id: "a", nombre: "Tangol", correos: ["x@tangol.com"] })]);
     const llegaron: string[] = [];
-    const r = await mandarResumen({ repo: m.repo, hoy: "2026-11-09T15:00:00Z", destinos: ["5215548538822", "falla", "5216181129459"],
+    const r = await mandarResumen({ repo: m.repo, hoy: "2026-11-09T15:00:00Z", destinos: ["5215548538822", "falla", "5215550000002"],
       avisar: async (n, t) => { if (n === "falla") throw new Error("403"); llegaron.push(n); expect(t).toContain("Esperan tu primer correo: 1"); } });
     expect(r).toEqual({ enviados: 2, errores: ["falla: 403"] });
-    expect(llegaron).toEqual(["5215548538822", "5216181129459"]);
+    expect(llegaron).toEqual(["5215548538822", "5215550000002"]);
   });
 });
 

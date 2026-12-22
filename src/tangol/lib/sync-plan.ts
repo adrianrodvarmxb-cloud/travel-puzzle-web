@@ -103,7 +103,10 @@ export function tangolDestinationOrder(destinos: readonly TangolDestination[]): 
 /** REQ-10878 (G-D1, REQ-10673 «1:00 a. m.»): hora de CDMX desde la que arranca la corrida diaria de Tangol, dos horas antes de la de FREETOUR. */
 export const TANGOL_DAILY_START_HOUR = 1;
 
-// REQ-3463, REQ-10878 (`startHour`)
+/** REQ-11515: una corrida más vieja que esto se reinicia; sus primeros tours ya se vieron hace demasiado. */
+const MAX_CORRIDA_MS = 48 * 3_600_000;
+
+// REQ-3463, REQ-10878 (`startHour`), REQ-11515
 export function planTangolStep(
   state: TangolSyncState | null,
   { total, now, batch = DESTINATIONS_PER_STEP, startHour = DAILY_START_HOUR }: { total: number; now: Date; batch?: number; startHour?: number },
@@ -115,7 +118,10 @@ export function planTangolStep(
   if (!state || !state.runStartedAt) return { action: "start", ...lote(1) };
 
   const mismoDia = mexicoDay(state.runStartedAt) === mexicoDay(now);
-  if (!mismoDia && mexicoHour(now) >= startHour) return { action: "start", ...lote(1) };
+  // REQ-11515: la corrida de ayer sin terminar continúa (reiniciarla cada día dejaba el cierre sin correr). Solo si la lista
+  // de destinos mide lo mismo: `nextPage` es un índice y, si cambió, se saltaría destinos y el cierre ocultaría sus tours.
+  const retomable = state.status !== "completed" && state.totalPages === total && now.getTime() - state.runStartedAt.getTime() <= MAX_CORRIDA_MS;
+  if (!mismoDia && !retomable && mexicoHour(now) >= startHour) return { action: "start", ...lote(1) };
   if (state.status === "completed") return { action: "idle" };
   if (state.nextPage > total) return { action: "finish" };
   return { action: "continue", ...lote(Math.max(1, state.nextPage)) };

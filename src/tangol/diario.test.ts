@@ -1,5 +1,7 @@
 // REQ-10878: el ciclo diario repite export → plan → copia → SQL hasta cerrar, y nunca escribe tras un fallo. npx vitest run src/tangol/diario.test.ts
 import { describe, expect, it } from "vitest";
+import { baseConMigraciones, planDe } from "@/lib/d1/prisma-en-memoria";
+import { readFileSync } from "node:fs";
 import { correrCicloDiario, EXPORT_QUERIES, type DiarioDeps } from "./diario";
 
 /** Entorno falso: `acciones` es lo que devolverá cada corrida del script, en orden. */
@@ -39,6 +41,18 @@ describe("REQ-10878: ciclo diario de Tangol (D2)", () => {
   it("REQ-10878: el export de solo lectura es el mismo del workflow a mano (6 consultas SELECT, con la presencia y, REQ-11433, las columnas de la 0047)", () => {
     expect(EXPORT_QUERIES.map((q) => q.archivo)).toEqual(["countries.json", "cities.json", "sync.json", "provider-record.json", "tangol-tours.json", "tour-columns.json"]);
     for (const q of EXPORT_QUERIES) expect(q.sql).toMatch(/^SELECT /);
+  });
+  it("REQ-11454: el export de ProviderRecord trae la última huella por producto, solo por índice, y el workflow a mano usa la misma consulta", () => {
+    const sql = EXPORT_QUERIES.find((q) => q.archivo === "provider-record.json")!.sql;
+    const d = baseConMigraciones();
+    const fila = d.prepare(`INSERT INTO "ProviderRecord" ("id","provider","externalId","rawHash","r2Key","bytes","fetchedAt","lastSeenAt","runId") VALUES (?,?,?,?,'k',1,?,?,'r')`);
+    for (const [prov, ext, hash, visto] of [["tangol", "1", "a", "2026-01-01"], ["tangol", "1", "b", "2026-01-02"], ["tangol", "2", "c", "2026-01-01"], ["otro", "3", "z", "2026-01-01"]])
+      fila.run(`${prov}/${ext}/${hash}`, prov, ext, hash, visto, visto);
+    expect(d.prepare(sql).all().map((r) => ({ ...r }))).toEqual([{ externalId: "1", rawHash: "b" }, { externalId: "2", rawHash: "c" }]);
+    const plan = planDe(d, { text: sql, args: [] }).filter((l) => /"?ProviderRecord"?/.test(l));
+    expect(plan.length).toBeGreaterThan(0);
+    for (const l of plan) expect(l).toMatch(/^SEARCH .*provider=\?/);
+    expect(readFileSync(".github/workflows/tangol-sync.yml", "utf8").replaceAll(`'"'"'`, "'")).toContain(sql);
   });
 
   it("REQ-10878: start → continue → finish: tres lotes, cada uno con export, plan con --escribir --copia, copia a R2, índice y SQL en D1; termina en finish", async () => {

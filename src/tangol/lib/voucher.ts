@@ -17,6 +17,7 @@ import { transferFromDescription } from "./option-transfer";
 import type { DetalleTour } from "@/acompanamiento/lib/detalle";
 import { longDayIn } from "@/cart/lib/copy"; // REQ-11538
 import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
+import { strictestHours } from "@/ficha/lib/cancellation"; // REQ-11725
 
 export type VoucherLang = "es" | "en" | "pt" | "fr" | "de" | "it"; // REQ-11538
 
@@ -355,7 +356,7 @@ export function voucherDesdeReserva(p: {
     pickUpTime: hhmm(tour?.pickUpTime),
     centavos: p.centavos,
     ...(p.original ? { original: p.original } : {}), // REQ-11458
-    hoursCancelation: p.tarifa?.hoursCancelation ?? null,
+    hoursCancelation: strictestHours(p.tarifa?.hoursCancelation, p.detalle?.horasCancelacion), // REQ-11725
     logoUrl: p.marca.logoUrl,
     siteUrl: p.marca.siteUrl,
     ...(p.marca.whatsapp ? { whatsapp: p.marca.whatsapp } : {}),

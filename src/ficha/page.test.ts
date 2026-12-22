@@ -229,3 +229,27 @@ describe("REQ-11702: descripción larga propia en la plantilla única", () => {
     expect(deSiempre?.page.views.descripcion?.html).toBeTruthy();
   });
 });
+
+describe("REQ-11704: Tangol en otro idioma con sus piezas prácticas traducidas", () => {
+  const en = { includes: ["Hotel pick-up"], excludes: ["Lunch"], meetingPoint: "<p>Your hotel in El Calafate</p>", providerNotes: "<p>Pick-up only from downtown hotels.</p>" };
+  it("REQ-11704: en inglés pinta «Incluye», «No incluye», punto de encuentro e información importante traducidos", async () => {
+    let pedido: [string, string] | null = null;
+    const p = await loadTourFichaPage(deps({ practicaRow: async (id, lang) => { pedido = [id, lang]; return en; } }), fixture.slug, "en", extras);
+    expect(pedido?.[1]).toBe("en");
+    expect(p?.ficha.includes).toEqual(["Hotel pick-up"]);
+    expect(p?.ficha.excludes).toEqual(["Lunch"]);
+    expect(p?.ficha.meetingText).toContain("Your hotel in El Calafate");
+    expect(p?.ficha.notes.join(" ")).toContain("Pick-up only from downtown hotels.");
+  });
+
+  it("REQ-11704: en español no la pide; sin traducción o si la lectura falla, sale el español de siempre", async () => {
+    let pedidos = 0;
+    const es = await loadTourFichaPage(deps({ practicaRow: async () => { pedidos++; return en; } }), fixture.slug, "es", extras);
+    expect(pedidos).toBe(0);
+    const sin = await loadTourFichaPage(deps({ practicaRow: async () => null }), fixture.slug, "en", extras);
+    const falla = await loadTourFichaPage(deps({ practicaRow: async () => { throw new Error("no such table"); } }), fixture.slug, "en", extras);
+    expect(sin?.ficha.includes).toEqual(es?.ficha.includes);
+    expect(falla?.ficha.includes).toEqual(es?.ficha.includes);
+    expect(falla?.ficha.includes).not.toEqual(["Hotel pick-up"]);
+  });
+});

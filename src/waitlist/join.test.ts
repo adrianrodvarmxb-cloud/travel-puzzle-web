@@ -40,7 +40,7 @@ describe("REQ-11408: anotarse en la lista de espera", () => {
   });
   it("REQ-11408: sin título en el catálogo usa uno genérico; con WhatsApp aceptado guarda el número normalizado", async () => {
     const { d, db } = deps({ title: async () => null });
-    await joinWaitlist({ ...body, aceptaWhatsapp: true, whatsapp: "618 448 6729" }, d);
-    expect(rows(db)[0]).toMatchObject({ titulo: "Tu tour", whatsapp: "526184486729" });
+    await joinWaitlist({ ...body, aceptaWhatsapp: true, whatsapp: "555 000 0001" }, d);
+    expect(rows(db)[0]).toMatchObject({ titulo: "Tu tour", whatsapp: "525550000001" });
   });
 });

@@ -1,7 +1,9 @@
 /** Tipo de cambio FIX de Banxico (SIE API): USD SF43718, EUR SF46410. Una consulta al día (caché). */
 import type { FxRates } from "./lib/money";
+import { baseLocal } from "@/ops/lib/base-local";
 
-const URL = "https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF43718,SF46410/datos/oportuno";
+const HOST = "https://www.banxico.org.mx";
+const PATH = "/SieAPIRest/service/v1/series/SF43718,SF46410/datos/oportuno";
 
 export function parseBanxico(json: unknown): FxRates | null {
   const series = (json as { bmx?: { series?: { idSerie: string; datos?: { fecha: string; dato: string }[] }[] } })?.bmx?.series ?? [];
@@ -18,14 +20,17 @@ interface Deps {
   token: string;
   fetch: (url: string, init: RequestInit) => Promise<Response>;
   cache: { get(): Promise<FxRates | null>; put(r: FxRates): Promise<unknown> };
+  /** REQ-11652: simulador del staging de carga (solo http a 127.0.0.1/localhost; otra base se ignora). Producción no la define. */
+  base?: string;
 }
 
+// REQ-11652
 export async function getFxRates(d: Deps): Promise<FxRates | null> {
   const cached = await d.cache.get().catch(() => null);
   if (cached) return cached;
   if (!d.token) return null;
   try {
-    const res = await d.fetch(URL, { headers: { "Bmx-Token": d.token, Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+    const res = await d.fetch(`${baseLocal(d.base, HOST)}${PATH}`, { headers: { "Bmx-Token": d.token, Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
     if (!res.ok) return null;
     const rates = parseBanxico(await res.json());
     if (rates) await d.cache.put(rates).catch(() => {});

@@ -12,24 +12,77 @@ const API = "https://api.stripe.com/v1";
  */
 export const stripeApiBase = (base: string | undefined): string => baseLocal(base, API);
 
+/** REQ-11701: el error de Stripe con su código HTTP, para distinguir un «no» del banco de un «no se sabe». */
+export class StripeError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
+
 export function createStripeClient({ secretKey, fetch, apiBase }: { secretKey: string; fetch: Fetch; apiBase?: string }) {
   const api = stripeApiBase(apiBase);
-  async function post(path: string, form: Record<string, string> = {}, idempotencyKey?: string) {
+  async function call(method: "GET" | "POST", path: string, form?: Record<string, string>, idempotencyKey?: string) {
     if (!secretKey) throw new Error("Falta STRIPE_SECRET_KEY");
     const res = await fetch(`${api}${path}`, {
-      method: "POST",
+      method,
       headers: {
-        Authorization: `Bearer ${secretKey}`, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": "2024-06-20",
+        Authorization: `Bearer ${secretKey}`, "Stripe-Version": "2024-06-20",
+        ...(form ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
         ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}), // REQ-3483: un reintento nunca cobra ni libera dos veces
       },
-      body: new URLSearchParams(form).toString(),
+      ...(form ? { body: new URLSearchParams(form).toString() } : {}),
       signal: AbortSignal.timeout(15000),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: { message?: string } } & Record<string, unknown>;
-    if (!res.ok) throw new Error(`Stripe ${res.status}: ${json.error?.message ?? "sin detalle"}`);
+    if (!res.ok) throw new StripeError(res.status, `Stripe ${res.status}: ${json.error?.message ?? "sin detalle"}`);
     return json;
   }
+  const post = (path: string, form: Record<string, string> = {}, idempotencyKey?: string) => call("POST", path, form, idempotencyKey);
   return {
+    // REQ-11701: tarjetas que el cliente aceptó guardar (casilla de Stripe); la respuesta la lee tarjetaMasNueva.
+    async listCustomerCards(customerId: string): Promise<unknown> {
+      if (!/^cus_[A-Za-z0-9]+$/.test(customerId)) throw new Error("Stripe: cliente inválido");
+      return call("GET", `/customers/${customerId}/payment_methods?type=card&allow_redisplay=always&limit=10`);
+    },
+    // REQ-11701: cliente de Stripe propio de cada autorización de viaje (la tarjeta no se mezcla con otras compras).
+    async createCustomer(email: string, metadata: Record<string, string> = {}): Promise<string> {
+      const form: Record<string, string> = { email };
+      for (const [k, v] of Object.entries(metadata)) form[`metadata[${k}]`] = v;
+      const c = await post("/customers", form);
+      if (typeof c.id !== "string" || !/^cus_[A-Za-z0-9]+$/.test(c.id)) throw new Error("Stripe: cliente sin id");
+      return c.id;
+    },
+    // REQ-11701: la tarjeta que verificó la sesión de autorización del viaje.
+    async retrieveSetupIntentCard(id: string): Promise<{ paymentMethod: string; ultimos4: string } | null> {
+      if (!/^seti_[A-Za-z0-9]+$/.test(id)) throw new Error("Stripe: SetupIntent inválido");
+      const si = (await call("GET", `/setup_intents/${id}?expand[]=payment_method`)) as { payment_method?: { id?: string; card?: { last4?: string } } };
+      const pm = si.payment_method;
+      return pm?.id && /^\d{4}$/.test(pm.card?.last4 ?? "") ? { paymentMethod: pm.id, ultimos4: pm.card!.last4! } : null;
+    },
+    // REQ-11701 (condiciones 6 y 7): ids de todas las tarjetas del cliente, con o sin permiso de mostrarse.
+    async listCardIds(customerId: string): Promise<string[]> {
+      if (!/^cus_[A-Za-z0-9]+$/.test(customerId)) throw new Error("Stripe: cliente inválido");
+      const r = await call("GET", `/customers/${customerId}/payment_methods?type=card&limit=100`);
+      return Array.isArray(r.data) ? (r.data as { id?: unknown }[]).map((m) => m?.id).filter((id): id is string => typeof id === "string" && /^pm_[A-Za-z0-9]+$/.test(id)) : [];
+    },
+    // REQ-11701
+    async detachPaymentMethod(id: string): Promise<void> {
+      if (!/^pm_[A-Za-z0-9]+$/.test(id)) throw new Error("Stripe: tarjeta inválida");
+      await post(`/payment_methods/${id}/detach`);
+    },
+    // REQ-11701: cargo de una pieza autorizada, sin el cliente presente; un solo intento por pieza (llave folio+pieza). Un «no»
+    // de Stripe (4xx) es rechazo; si no contesta o falla (red, 5xx, 409, 429) el error sube: el cargo pudo haber pasado.
+    async chargeOffSession(p: { customer: string; paymentMethod: string; montoMxn: number; folio: string; itemId: string }): Promise<{ ok: boolean; paymentIntent?: string }> {
+      if (!/^cus_[A-Za-z0-9]+$/.test(p.customer) || !/^pm_[A-Za-z0-9]+$/.test(p.paymentMethod)) throw new Error("Stripe: cliente o tarjeta inválidos");
+      try {
+        const pi = await post("/payment_intents", {
+          amount: String(Math.round(p.montoMxn * 100)), currency: "mxn", customer: p.customer, payment_method: p.paymentMethod,
+          off_session: "true", confirm: "true", "metadata[folio]": p.folio, "metadata[pieza]": p.itemId,
+        }, `cargo-${p.folio}-${p.itemId}`);
+        return { ok: pi.status === "succeeded", paymentIntent: typeof pi.id === "string" ? pi.id : undefined };
+      } catch (e) {
+        if (e instanceof StripeError && e.status >= 400 && e.status < 500 && e.status !== 409 && e.status !== 429) return { ok: false }; // rechazo o 3DS
+        throw e;
+      }
+    },
     // REQ-159
     async createCheckoutSession(params: Record<string, string>): Promise<{ id: string; url: string }> {
       const s = await post("/checkout/sessions", params);

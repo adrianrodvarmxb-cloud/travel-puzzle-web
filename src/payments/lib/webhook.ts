@@ -33,12 +33,17 @@ export async function verifyStripeSignature(payload: string, header: string | nu
 
 export type PaymentEvent =
   | { type: "paid"; paymentId: string; sessionId: string; amountCentavos: number; paymentIntent: string | null }
-  | { type: "held"; paymentId: string; sessionId: string; amountCentavos: number; paymentIntent: string | null }
+  /** REQ-11701: `customer`, el cliente de Stripe cuando la sesión ofreció guardar la tarjeta. */
+  | { type: "held"; paymentId: string; sessionId: string; amountCentavos: number; paymentIntent: string | null; customer?: string; /** REQ-11701 (PR 3b) */ userId?: string }
   | { type: "expired"; paymentId: string; sessionId: string }
   /** REQ-11425: Stripe reembolsó un cargo (desde el sitio, Mila o el panel de Stripe). `full`: ya no queda nada por reembolsar. */
   | { type: "refunded"; paymentId: string | null; paymentIntent: string; refundedCentavos: number; amountCentavos: number; full: boolean }
   /** REQ-11425: Stripe canceló la intención de pago (retención liberada a mano o vencida a los 7 días). */
   | { type: "released"; paymentId: string | null; paymentIntent: string; reason: string | null }
+  /** REQ-11701 (dictamen 21-12-2026): el cliente autorizó su viaje (sesión mode=setup); el folio está en la metadata. */
+  | { type: "autorizado"; folio: string; sessionId: string; setupIntent: string }
+  /** REQ-11701 (condición 4): el cliente pagó con su clic el enlace de 24 h de una pieza que su banco había rechazado. */
+  | { type: "pieza_pagada"; folio: string; itemId: string; paymentIntent: string | null }
   | { type: "ignore" };
 
 const str = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
@@ -68,7 +73,19 @@ export function parsePaymentEvent(event: unknown): PaymentEvent {
   if (!e || !o) return { type: "ignore" };
   const back = parseMoneyBack(String(e.type ?? ""), o); // REQ-11425
   if (back) return back;
-  const paymentId = (o.metadata as Record<string, unknown> | undefined)?.payment_id;
+  const m0 = (o.metadata as Record<string, unknown> | undefined) ?? {};
+  // REQ-11701: autorización del viaje del carrito (solo verifica la tarjeta; no cobra).
+  if (e.type === "checkout.session.completed" && o.mode === "setup" && m0.uso === "mismo_viaje") {
+    const folio = str(m0.folio), sessionId = str(o.id), setupIntent = str(o.setup_intent);
+    return folio && sessionId && setupIntent ? { type: "autorizado", folio, sessionId, setupIntent } : { type: "ignore" };
+  }
+  // REQ-11701: pago de una pieza del carrito por su enlace de 24 h (no tiene Payment: se registra en CarritoCargo).
+  if (m0.uso === "pieza_carrito") {
+    const folio = str(m0.folio), itemId = str(m0.pieza);
+    const pagada = (e.type === "checkout.session.completed" || e.type === "checkout.session.async_payment_succeeded") && o.payment_status === "paid";
+    return pagada && folio && itemId ? { type: "pieza_pagada", folio, itemId, paymentIntent: str(o.payment_intent) ?? null } : { type: "ignore" };
+  }
+  const paymentId = m0.payment_id;
   const sessionId = o.id;
   if (typeof paymentId !== "string" || !paymentId || typeof sessionId !== "string") return { type: "ignore" };
   const meta = o.metadata as Record<string, unknown>;
@@ -78,6 +95,8 @@ export function parsePaymentEvent(event: unknown): PaymentEvent {
       type: "held", paymentId, sessionId,
       amountCentavos: typeof o.amount_total === "number" ? o.amount_total : 0,
       paymentIntent: typeof o.payment_intent === "string" ? o.payment_intent : null,
+      ...(str(o.customer) ? { customer: str(o.customer) as string } : {}), // REQ-11701
+      ...(str(meta.user_id) ? { userId: str(meta.user_id) as string } : {}), // REQ-11701 (PR 3b)
     };
   }
   if (e.type === "checkout.session.completed" || e.type === "checkout.session.async_payment_succeeded") {

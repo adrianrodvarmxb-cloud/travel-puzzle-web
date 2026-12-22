@@ -2,8 +2,16 @@
 import { useState } from 'react';
 import type { AddToTripView } from '@/ficha/lib/panel-view';
 // REQ-11396: textos y aviso sin zod; la validación de la ruta (add-request → zod) se pide al enviar, no al abrir la ficha.
-import { addFormCopy, addResultMessage, type AddLocator } from '@/cart/lib/add-form';
+import { addFormCopy, addFormFromFicha, addResultMessage, type AddLocator } from '@/cart/lib/add-form';
+import { leerEleccion } from '@/trips/eleccion';
 import { guardianText } from '@/trips/lib/guardian';
+import { addonChoices, pickedAddons, type AddonTexts } from '@/trips/lib/addon-pick';
+import { addonCopy, tripCopy } from '@/trips/lib/copy';
+import { priceDisplay, type FxRates } from '@/trips/lib/money';
+import { AdicionalesOpcionales } from '@/components/trips/AdicionalesOpcionales';
+
+/** REQ-11723: lo que se elige de un viaje de agencia al agregarlo: su opción (si hay varias) y sus adicionales. */
+export interface ViajeParaAgregar { options: { id: string; name: string }[]; currency: 'MXN' | 'USD' | 'EUR'; rates?: FxRates | null; lang: string; addons?: { extras: unknown; texts: AddonTexts[] } }
 
 /**
  * REQ-11163 (ola 10) · «Agregar a mi viaje» conectado al carrito en servidor. Como en los referentes (GetYourGuide,
@@ -11,13 +19,31 @@ import { guardianText } from '@/trips/lib/guardian';
  * petición y aviso) vive en `src/cart/lib/add-request.ts`; aquí solo el estado del formulario y el `fetch`. Solo se
  * monta cuando `panel.addToTrip` existe, es decir, con CART_ADD_ENABLED encendida. Sin reloj ni `Intl` al pintar (INC-001).
  */
-export function AddToTripForm({ view, locator }: { view: AddToTripView | null; locator: AddLocator }) {
+export function AddToTripForm({ view, locator, viaje }: { view: AddToTripView | null; locator: AddLocator; viaje?: ViajeParaAgregar }) {
     const [open, setOpen] = useState(false);
     const [form, setForm] = useState({ date: '', adults: '2', children: '0', guardian: false });
+    const [optionId, setOptionId] = useState(viaje?.options[0]?.id ?? '');
+    const [addonIds, setAddonIds] = useState<string[]>([]);
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
     if (!view) return null;
     const c = addFormCopy(locator.lang);
+    // REQ-11723: solo los adicionales de la fecha elegida; el total lo pone el servidor.
+    const { choices, notices } = addonChoices(viaje?.addons?.extras, { texts: viaje?.addons?.texts, date: form.date || null });
+    const picked = pickedAddons(choices, addonIds);
+    const money = (n: number) => (viaje ? priceDisplay(n, viaje.currency, viaje.rates ?? null, viaje.lang)?.main ?? '' : '');
+
+    /** REQ-11728: abre con el boleto, la fecha, las personas y los adicionales ya elegidos en la ficha. */
+    function abrir() {
+        const e = leerEleccion();
+        if (e) {
+            const f = addFormFromFicha(e, viaje?.options.map((o) => o.id) ?? []);
+            setForm({ date: f.date, adults: f.adults, children: f.children, guardian: false });
+            if (f.optionId) setOptionId(f.optionId);
+            setAddonIds(f.addonIds);
+        }
+        setOpen(true);
+    }
 
     async function submit() {
         let addRequestBody: typeof import('@/cart/lib/add-request').addRequestBody;
@@ -27,7 +53,7 @@ export function AddToTripForm({ view, locator }: { view: AddToTripView | null; l
             setMsg(addResultMessage(0, null, locator.lang));
             return;
         }
-        const req = addRequestBody(locator, view!.ref, form);
+        const req = addRequestBody(locator, view!.ref, { ...form, ...(viaje && viaje.options.length > 1 ? { optionId } : {}), addonIds: picked.map((a) => a.id) });
         if (!req.ok) { setMsg({ ok: false, text: req.error }); return; }
         setBusy(true);
         setMsg(null);
@@ -46,7 +72,7 @@ export function AddToTripForm({ view, locator }: { view: AddToTripView | null; l
     return (
         <div data-agregar={view.quote ? 'por-cotizar' : 'con-precio'} data-carrito="servidor">
             {!open ? (
-                <button type="button" data-ref={view.ref} onClick={() => setOpen(true)} className="inline-flex w-full items-center justify-center rounded-xl border border-[#008DFF] px-5 py-3 font-semibold text-white hover:bg-[#008DFF]/20">
+                <button type="button" data-ref={view.ref} onClick={abrir} className="inline-flex w-full items-center justify-center rounded-xl border border-[#008DFF] px-5 py-3 font-semibold text-white hover:bg-[#008DFF]/20">
                     {view.label}
                 </button>
             ) : (
@@ -62,6 +88,19 @@ export function AddToTripForm({ view, locator }: { view: AddToTripView | null; l
                             <input type="number" min={0} max={20} inputMode="numeric" value={form.children} onChange={(e) => setForm({ ...form, children: e.target.value })} className={field} />
                         </label>
                     </div>
+                    {viaje && viaje.options.length > 1 && (
+                        <label className="block text-sm text-white/80">{tripCopy(viaje.lang).option}
+                            <select value={optionId} onChange={(e) => setOptionId(e.target.value)} className={`${field} bg-[#121D45]`}>{viaje.options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
+                        </label>
+                    )}
+                    {viaje && choices.length + notices.length > 0 && (
+                        <fieldset data-adicionales-carrito className="space-y-2 rounded-xl border border-white/10 p-3">
+                            <legend className="px-1 text-xs font-semibold text-[#C9D6F5]">{addonCopy(viaje.lang).title}</legend>
+                            <AdicionalesOpcionales choices={choices} picked={addonIds} onToggle={(id) => setAddonIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))} money={money} lang={viaje.lang} />
+                            {picked.some((a) => a.price === null || a.from) && <p role="status" className="text-xs text-[#EAF54F]">{addonCopy(viaje.lang).toQuote}</p>}
+                            {notices.length > 0 && <p data-puede-aplicar className="text-xs text-[#C9D6F5]">{addonCopy(viaje.lang).mayApply}: {notices.map((n) => `${n.name}${n.condition ? ` (${n.condition})` : ''}`).join('; ')}</p>}
+                        </fieldset>
+                    )}
                     {/* REQ-11410: con menores, la confirmación del padre, madre o tutor (obligatoria). */}
                     {Number(form.children) > 0 && (
                         <label data-confirma-tutor="" className="flex items-start gap-2 text-sm text-white/80">

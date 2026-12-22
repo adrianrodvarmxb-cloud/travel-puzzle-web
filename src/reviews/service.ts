@@ -69,3 +69,28 @@ export async function refreshStaleReviews({ batch }: { batch: number }, { api, r
   }
   return { refreshed, failed };
 }
+
+/** REQ-11454: tours que revisa la lista grande (los 300 más reseñados, el tope de `listStaleTours`): una hora de corridas de 5. */
+export const STALE_POOL = 300;
+
+/**
+ * REQ-11454 (20-12-2026, run 50587607436: ~1.04 M filas al día): la lista de vencidos se calcula una vez por hora (caché por
+ * parámetro) y cada corrida confirma por llave primaria (`getCache`) solo los que va a refrescar. Una reseña vencida espera
+ * como máximo una hora más (la caché dura 7 días).
+ */
+// REQ-11454
+export function withHourlyStaleList(repo: ReviewRepo, cache: <T>(key: string, load: () => Promise<T>) => Promise<T>): ReviewRepo {
+  return {
+    ...repo,
+    async listStaleTours(limit, staleBefore) {
+      const pool = await cache("reviewsStale?v=1", () => repo.listStaleTours(STALE_POOL, staleBefore));
+      const out: number[] = [];
+      for (const id of pool) {
+        if (out.length >= limit) break;
+        const c = await repo.getCache(id);
+        if (!c || c.fetchedAt < staleBefore) out.push(id);
+      }
+      return out;
+    },
+  };
+}

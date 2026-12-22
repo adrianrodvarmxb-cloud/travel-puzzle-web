@@ -15,6 +15,7 @@ import { buildPrompt, fingerprint, TARGET_LANGS, type TargetLang } from "@/trips
 import { htmlToText, sanitizeHtml } from "@/ficha/lib/text";
 import { normalizeProviderTitle } from "@/ficha/lib/title-normalize";
 import { mentionsProvider, scrubProviderDescription, scrubProviderName } from "@/tangol/lib/text";
+import { practicaDeFila, type PracticaEs } from "./practica"; // REQ-11704
 
 export const TANGOL_PROVIDER = "tangol";
 /** Pieza máxima de la descripción por llave (los lotes de la IA van de hasta 5,000 caracteres). */
@@ -126,7 +127,9 @@ export const SQL_GUARDAR =
   ' "url" = excluded."url", "srcHash" = excluded."srcHash"' +
   ' WHERE "TourTranslation"."srcHash" IS NOT NULL AND excluded."language" <> \'es\'';
 
+// REQ-11704: también las cuatro piezas prácticas en español (columnas de "Tour"), para traducirlas en la misma llamada.
 const SELECT_TOUR = `SELECT t."id" AS "tourId", es."title" AS "title", es."brief" AS "brief", es."description" AS "description", es."url" AS "url",
+  t."includes" AS "includes", t."excludes" AS "excludes", json_extract(t."meetingPoint", '$.title') AS "meetingPoint", t."providerNotes" AS "providerNotes",
   (SELECT json_group_array(json_object('language', x."language", 'srcHash', x."srcHash")) FROM "TourTranslation" x WHERE x."tourId" = t."id" AND x."language" <> 'es') AS "otras"
 FROM "Tour" t JOIN "TourTranslation" es ON es."tourId" = t."id" AND es."language" = 'es'`;
 // REQ-11454: «+» en isActive para que D1 (sin estadísticas) busque por el índice de proveedor y no recorra todos los activos.
@@ -138,6 +141,28 @@ const IDIOMAS_SQL = TARGET_LANGS.map((l) => `'${l}'`).join(", ");
 export const SQL_TOURS_FALTANTES = `${SELECT_TOUR}
 WHERE ${VISIBLES} AND (SELECT COUNT(*) FROM "TourTranslation" y WHERE y."tourId" = t."id" AND y."language" IN (${IDIOMAS_SQL})) < ${TARGET_LANGS.length}
 ORDER BY t."id" LIMIT ?1`;
+/**
+ * REQ-11694: tours activos de Tangol sin fila en inglés (el inglés primero: es la única versión que se indexa fuera del español,
+ * REQ-662). ?1 = límite.
+ */
+// REQ-11694
+export const SQL_TOURS_SIN_INGLES = `${SELECT_TOUR}
+WHERE ${VISIBLES} AND NOT EXISTS (SELECT 1 FROM "TourTranslation" y WHERE y."tourId" = t."id" AND y."language" = 'en')
+ORDER BY t."id" LIMIT ?1`;
+/**
+ * REQ-11454 (reporte de D1 del 21-12-2026, run 50923894141): las dos búsquedas de arriba recorrían todos los tours de Tangol
+ * cada 3 min (4,143 a 11,557 filas). Ahora se lee una lista de ids por hora y cada corrida lee por llave solo los de la lista
+ * que siguen pendientes. ?1 = límite.
+ */
+export const SQL_IDS_SIN_INGLES = `SELECT t."id" AS "id" ${SQL_TOURS_SIN_INGLES.slice(SQL_TOURS_SIN_INGLES.indexOf('FROM "Tour" t'))}`;
+// REQ-11454
+export const SQL_IDS_FALTANTES = `SELECT t."id" AS "id" ${SQL_TOURS_FALTANTES.slice(SQL_TOURS_FALTANTES.indexOf('FROM "Tour" t'))}`;
+/** ?1 = ids en JSON; ?2 = 1: solo falta el inglés cuenta; 0: cualquier idioma. */
+// REQ-11454
+export const SQL_TOURS_DE_LISTA = `${SELECT_TOUR}
+WHERE t."id" IN (SELECT value FROM json_each(?1)) AND +t."isActive" = 1 AND t."slug" IS NOT NULL
+  AND (SELECT COUNT(*) FROM "TourTranslation" y WHERE y."tourId" = t."id" AND (y."language" = 'en' OR (?2 = 0 AND y."language" IN (${IDIOMAS_SQL})))) < CASE WHEN ?2 = 1 THEN 1 ELSE ${TARGET_LANGS.length} END
+ORDER BY t."id"`;
 /** Página de revisión (para detectar español cambiado). ?1 = límite, ?2 = desplazamiento. */
 // REQ-11033 REQ-11529
 export const SQL_PAGINA_TOURS = `${SELECT_TOUR}
@@ -150,12 +175,13 @@ export const SQL_COLUMNA_HUELLA = `SELECT COUNT(*) AS "n" FROM pragma_table_info
 
 /** Fila leída de D1 → tour con su español y sus otros idiomas (la lista llega como JSON en texto). */
 // REQ-11033 REQ-11529
-export function tourDeFila(r: Record<string, unknown>): { tourId: string; es: TourEs & { url: string }; otras: { language: string; srcHash: string | null }[] } {
+export function tourDeFila(r: Record<string, unknown>): { tourId: string; es: TourEs & { url: string }; otras: { language: string; srcHash: string | null }[]; practica: PracticaEs } {
   let otras: { language: string; srcHash: string | null }[] = [];
   try {
     const v = typeof r.otras === "string" ? JSON.parse(r.otras) : r.otras;
     if (Array.isArray(v)) otras = v.filter((o) => o && typeof o.language === "string").map((o) => ({ language: String(o.language), srcHash: o.srcHash == null ? null : String(o.srcHash) }));
   } catch { otras = []; }
   const s = (x: unknown) => (x == null ? null : String(x));
-  return { tourId: String(r.tourId), es: { title: s(r.title), brief: s(r.brief), description: s(r.description), url: s(r.url) ?? "" }, otras };
+  const practica = practicaDeFila(r) ?? { includes: [], excludes: [], meetingPoint: null, providerNotes: null }; // REQ-11704
+  return { tourId: String(r.tourId), es: { title: s(r.title), brief: s(r.brief), description: s(r.description), url: s(r.url) ?? "" }, otras, practica };
 }
