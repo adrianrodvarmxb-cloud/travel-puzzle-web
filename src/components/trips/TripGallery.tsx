@@ -6,6 +6,10 @@ import { imgLoading, transformedSrc, transformedSrcSet, HERO_WIDTHS } from '@/pe
 
 type Img = { url: string; alt: string };
 
+// REQ-10927
+export const nextPhoto = (i: number, key: string, n: number) =>
+    key === 'ArrowRight' ? (i + 1) % n : key === 'ArrowLeft' ? (i - 1 + n) % n : i;
+
 /** REQ-042: mosaico que se acomoda al número de fotos (como "Destinos" del home); al tocar una foto se abre el visor. */
 export function TripGallery({ images, title }: { images: Img[]; title: string }) {
     const [open, setOpen] = useState<number | null>(null);
@@ -30,7 +34,7 @@ export function TripGallery({ images, title }: { images: Img[]; title: string })
 }
 
 /** Visor a pantalla completa: la galería anterior (foto grande + flechas + miniaturas), ahora dentro de un modal. */
-function GalleryViewer({ images, title, start, onClose }: { images: Img[]; title: string; start: number; onClose: () => void }) {
+export function GalleryViewer({ images, title, start, onClose }: { images: Img[]; title: string; start: number; onClose: () => void }) {
     useEffect(() => {
         const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
         window.addEventListener('keydown', k);
@@ -40,7 +44,7 @@ function GalleryViewer({ images, title, start, onClose }: { images: Img[]; title
         <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0A1330]/95 p-4" onClick={onClose}>
             <div className="w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
                 <div className="mb-2 flex justify-end">
-                    <button type="button" onClick={onClose} aria-label="Cerrar" className="rounded-full bg-white/10 px-3 py-1.5 text-white hover:bg-white/20">✕</button>
+                    <button type="button" onClick={onClose} aria-label="Cerrar" className="h-11 w-11 rounded-full bg-white/10 text-white hover:bg-white/20">✕</button>
                 </div>
                 <TripGallerySlider images={images} title={title} start={start} />
             </div>
@@ -51,6 +55,11 @@ function GalleryViewer({ images, title, start, onClose }: { images: Img[]; title
 /** Galería: foto grande + miniaturas desplazables (se puede mover a mano en escritorio y celular). */
 export function TripGallerySlider({ images, title, start = 0 }: { images: Img[]; title: string; start?: number }) {
     const [i, setI] = useState(start);
+    useEffect(() => {
+        const k = (e: KeyboardEvent) => setI((v) => nextPhoto(v, e.key, images.length));
+        window.addEventListener('keydown', k);
+        return () => window.removeEventListener('keydown', k);
+    }, [images.length]);
     if (!images.length) return null;
     const cur = images[i];
     return (
@@ -59,10 +68,11 @@ export function TripGallerySlider({ images, title, start = 0 }: { images: Img[];
                 <img src={cur.url} alt={cur.alt || title} className="h-full w-full object-cover" />
                 {images.length > 1 && (
                     <>
-                        <button type="button" aria-label="Anterior" onClick={() => setI((i - 1 + images.length) % images.length)} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-[#0A1330]/70 px-3 py-2 text-white">←</button>
-                        <button type="button" aria-label="Siguiente" onClick={() => setI((i + 1) % images.length)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-[#0A1330]/70 px-3 py-2 text-white">→</button>
+                        <button type="button" aria-label="Anterior" onClick={() => setI((i - 1 + images.length) % images.length)} className="absolute left-3 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-[#0A1330]/70 text-white">←</button>
+                        <button type="button" aria-label="Siguiente" onClick={() => setI((i + 1) % images.length)} className="absolute right-3 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-[#0A1330]/70 text-white">→</button>
                     </>
                 )}
+                {images.length > 1 && <p className="absolute right-3 top-3 rounded-full bg-[#0A1330]/70 px-3 py-1 text-sm text-white">{`${i + 1} / ${images.length}`}</p>}
                 {cur.alt && <p className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#0A1330]/90 to-transparent px-4 pb-3 pt-8 text-sm text-white">{cur.alt}</p>}
             </div>
             {images.length > 1 && (

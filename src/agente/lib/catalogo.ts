@@ -35,7 +35,7 @@ const etiqueta = (translations: unknown, lang: string): string | null => {
   return t[lang] ?? t.es ?? t.en ?? null;
 };
 const sinHtml = (html: string | null | undefined): string => (html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
-const fechas = (raw: unknown): string[] => {
+export const fechas = (raw: unknown): string[] => {
   const arr = typeof raw === "string" ? (() => { try { return JSON.parse(raw); } catch { return []; } })() : raw;
   return Array.isArray(arr) ? arr.filter((d): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}/.test(d)).map((d) => d.slice(0, 10)) : [];
 };
@@ -44,6 +44,12 @@ const precioPublico = (amount: number, currency: string, lang: string): string |
   const n = new Intl.NumberFormat(lang === "en" ? "en-US" : "es-MX", { maximumFractionDigits: 2 }).format(amount);
   return lang === "en" ? `${currency} ${n} per person` : `${currency} ${n} por persona`;
 };
+
+// REQ-11179: un free tour (precio 0) se dice como en su ficha: sin costo, con propina al guía al final.
+export function precioTour(providerId: string, amount: number, currency: string, lang: string, rates?: FxRates | null): string | null {
+  if (providerId === FREETOUR && !(amount > 0)) return lang === "en" ? "Free tour: at the end, tip the guide what you think is fair" : "Free tour: al final, deja al guía la propina que consideres justa";
+  return rates !== undefined ? precioAgente(amount, currency, rates, lang, { providerId }) : precioPublico(amount, currency, lang); // REQ-11206
+}
 
 /**
  * REQ-10849 (decisión 40): un tour del índice entra a `buscarViajes` como un `ViajeAgente` más, con la ruta pública de
@@ -57,10 +63,7 @@ export function aTourAgente(r: TourIndiceRow, lang: string, o: { freetour?: bool
   try { path = tourPath(iso2, r.citySlug, r.slug); } catch { return null; }
   const city = etiqueta(r.cityTranslations, lang);
   const country = etiqueta(r.countryTranslations, lang);
-  // REQ-11179: un free tour (precio 0) se dice como en su ficha: sin costo, con propina al guía al final.
-  const calcula = (): string | null => providerId === FREETOUR && !(Number(r.priceValue) > 0)
-    ? (lang === "en" ? "Free tour: at the end, tip the guide what you think is fair" : "Free tour: al final, deja al guía la propina que consideres justa")
-    : o.rates !== undefined ? precioAgente(Number(r.priceValue), r.priceCurrency, o.rates, lang, { providerId }) : precioPublico(Number(r.priceValue), r.priceCurrency, lang); // REQ-11206
+  const calcula = () => precioTour(providerId, Number(r.priceValue), r.priceCurrency, lang, o.rates);
   const v = {
     slug: r.slug, path, title: sinHtml(r.title), summary: sinHtml(r.brief),
     places: country ?? "", cities: city ? [city] : [], kind: "tour", agencyId: null, proveedor: providerId,
