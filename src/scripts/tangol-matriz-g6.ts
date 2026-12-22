@@ -5,7 +5,7 @@
 import { createTangolApi } from "@/tangol/api";
 import { tangolRatesRequest } from "@/tangol/lib/rates-request";
 import { tangolCalendar, tangolDateOptions } from "@/booking/lib/tangol-steps";
-import { evaluarCaso, planMatriz, primerDiaOfrecido } from "@/tangol/lib/matriz-g6";
+import { evaluarCaso, planMatriz, primerDiaOfrecido, rechazoDeTangol } from "@/tangol/lib/matriz-g6";
 
 const tourId = Number(process.argv[2]);
 const { GATEWAY_URL, GATEWAY_SECRET } = process.env;
@@ -91,12 +91,16 @@ async function main(): Promise<never> {
   let fallas = 0;
   for (const c of planMatriz({ tourId: idServicio ?? tourId, date, optionCode: option.code, fechaNoOfrecida, ref, tipo, opcion: opcion === "tour" ? "descripcion" : opcion, descripcion: opcion === "tour" ? String(tourId) : option.name, idReserva: idReserva === "opcion" ? "opcion" : "tour", hora: conHora && option.startTime ? option.startTime.slice(0, 5) : undefined, idioma, moneda, idiomaTour, paxIn, monedaTour, viajerosCompletos, recogida, formatoTangol: formatoTangol ? { offset: "-03:00", resellerId: resellerArg, supplierId: "0", externalReference: ref, timestamp: `${new Date(now.getTime() - 3 * 3600e3).toISOString().slice(0, 19)}-03:00` } : undefined, cotizacion: cotizacionArg === "ahora" ? new Date(now.getTime() - 3 * 3600e3).toISOString().slice(0, 19) + (formatoTangol ? "-03:00" : "") : cotizacionArg === "hoy" ? now.toISOString().slice(0, 10) : cotizacionArg === "fecha" ? date : undefined })) {
     let r;
-    try { r = await api.makeBooking(c.input); } catch (e) { console.log(`[ROJO] ${c.nombre}: error de la pasarela (${e instanceof Error ? e.message : "?"})`); fallas++; continue; }
+    try { r = await api.makeBooking(c.input); } catch (e) {
+      if (c.espera === "rejected" && e instanceof Error && rechazoDeTangol(e.message)) { console.log(`[VERDE] ${c.nombre}: Tangol la rechazó (${e.message})`); continue; }
+      console.log(`[ROJO] ${c.nombre}: error de la pasarela (${e instanceof Error ? e.message : "?"})`); fallas++; continue; }
     const v = evaluarCaso(c.espera, r);
     if (r.outcome === "confirmed" && r.bookingConfirmation) {
       const k = await api.cancelBooking({ bookingReference: c.input.bookingReference, bookingConfirmation: r.bookingConfirmation, currency: "USD", modoTest: true }).catch(() => null);
       console.log(`   cancelación de ${c.nombre} (${r.bookingConfirmation}): ${k?.outcome ?? "sin respuesta"}${k?.error ? ` (${k.error.code ?? ""} ${k.error.message ?? ""})` : ""}${k?.modoTest === false ? " (NO fue ModoTest)" : ""}`); // REQ-11301
-      if (k?.outcome !== "canceled") fallas++;
+      // REQ-11150: en ModoTest Tangol devuelve un código fijo que no se puede cancelar (08); la cancelación se verificó en real (OX2517, OX2518).
+      if (k?.outcome === "rejected" && r.modoTest === true && Number(k.error?.code) === 8) console.log("   [AVISO] ModoTest no cancela: no quedó ninguna reserva que cancelar");
+      else if (k?.outcome !== "canceled") fallas++;
     }
     console.log(`${v.ok ? "[VERDE]" : "[ROJO]"} ${c.nombre}: esperaba ${c.espera}, salió ${r.outcome}${r.bookingConfirmation ? ` ${r.bookingConfirmation}` : ""}${r.error ? ` (${r.error.code ?? ""} ${r.error.message ?? ""})` : ""} · ModoTest=${r.modoTest}`);
     if (v.fatal) { console.log("[ROJO] Tangol respondió que NO fue ModoTest: se detiene la matriz."); process.exit(2); }
