@@ -126,7 +126,8 @@ Pedido de Adri (20-12-2026 00:10 UTC, hilo «Quitar Tootbus de la ficha de Big B
 ### R3-5 — Copia exacta del catálogo (archivo privado)
 - `RAW_ARCHIVE_ENABLED` ya está en "true": REQ-774 se verifica y se cierra.
 - **Sigue:** el backfill (REQ-775), con respaldo y nunca a la par de un deploy o de otra importación (REQ-307: que el workflow lo haga solo). Después, la vinculación con ProviderRecord (REQ-10534) y la subida de los 371 viajes y originales (REQ-10576).
-- **Candado:** escribir en R2 o D1 de producción pide el OK de Adri, con las cifras del ensayo (REQ-1342). REQ-1352 (subir los 33 PDF) es tarea de Adri.
+- **Candado:** escribir en R2 o D1 de producción pide el OK de Adri, con las cifras del ensayo (REQ-1342). REQ-1352 (subir los 33 PDF) quedó REEMPLAZADO por REQ-11791: basta el Archivo de proveedores (PO, 22-12-2026).
+- **REQ-11791** | Los 33 PDF originales viven en el Archivo de proveedores | sin código ni test | NO CUMPLIDO: 32 de 33; falta subir el tarifario de Inca World (está en Drive).
 
 ### R3-6 — FREETOUR: indexación y sync
 - **Libro H-06, «Indexar todo FREETOUR», en rojo y sin ronda.** REQ-11062 (página editorial propia) y REQ-11063 (hubs por ciudad) están EN CURSO. FREETOUR autorizó indexar por escrito (REQ-11197).
