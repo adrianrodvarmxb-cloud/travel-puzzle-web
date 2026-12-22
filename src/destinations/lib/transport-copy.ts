@@ -55,6 +55,29 @@ const ENTRY: Record<string, { title: (lang: keyof L6) => string; description: L6
       de: "Erkunden Sie die Stadt und steigen Sie an jeder Haltestelle ein und aus. Fällt Ihr Mehrtagesticket auf einen Schließtag, gilt es am nächsten Öffnungstag weiter.",
     },
   },
+  // REQ-11784
+  holafly: {
+    title: (l) => ({ es: "Internet en tu viaje con eSIM", en: "Internet on your trip with an eSIM", pt: "Internet na sua viagem com eSIM", fr: "Internet en voyage avec une eSIM", it: "Internet in viaggio con la eSIM", de: "Internet auf Reisen mit eSIM" } as L6)[l],
+    description: {
+      es: "Llega con internet en tu celular, sin cambiar de chip. La compras y la activas con Holafly; con el código TRAVELPUZZLE tienes 5 % de descuento.",
+      en: "Arrive with internet on your phone, without swapping your SIM. You buy and activate it with Holafly; the code TRAVELPUZZLE gives you 5% off.",
+      pt: "Chegue com internet no celular, sem trocar de chip. Você compra e ativa com a Holafly; com o código TRAVELPUZZLE você tem 5% de desconto.",
+      fr: "Arrivez avec internet sur votre téléphone, sans changer de carte SIM. Vous l’achetez et l’activez avec Holafly ; le code TRAVELPUZZLE vous donne 5 % de réduction.",
+      it: "Arrivi con internet sul telefono, senza cambiare SIM. La acquisti e la attivi con Holafly; con il codice TRAVELPUZZLE hai il 5% di sconto.",
+      de: "Kommen Sie mit Internet auf dem Handy an, ohne die SIM zu wechseln. Sie kaufen und aktivieren sie bei Holafly; mit dem Code TRAVELPUZZLE erhalten Sie 5 % Rabatt.",
+    },
+  },
+  radicalstorage: {
+    title: (l) => ({ es: "Guarda tu equipaje en la ciudad", en: "Store your luggage in the city", pt: "Guarde sua bagagem na cidade", fr: "Déposez vos bagages en ville", it: "Lascia i bagagli in città", de: "Gepäck in der Stadt aufbewahren" } as L6)[l],
+    description: {
+      es: "Deja tus maletas el día de llegada o de salida y recorre la ciudad sin cargarlas. Lo reservas y lo pagas con Radical Storage.",
+      en: "Leave your bags on arrival or departure day and explore the city without carrying them. You book and pay with Radical Storage.",
+      pt: "Deixe suas malas no dia da chegada ou da partida e percorra a cidade sem carregá-las. Você reserva e paga com a Radical Storage.",
+      fr: "Laissez vos valises le jour de l’arrivée ou du départ et visitez la ville sans les porter. Vous réservez et payez avec Radical Storage.",
+      it: "Lascia le valigie il giorno di arrivo o di partenza e gira la città senza portarle. Prenoti e paghi con Radical Storage.",
+      de: "Geben Sie Ihre Koffer am An- oder Abreisetag ab und erkunden Sie die Stadt ohne Gepäck. Sie buchen und bezahlen bei Radical Storage.",
+    },
+  },
 };
 
 const ACTION_BY_LABEL: Record<string, "widget" | "request" | "deeplink" | "catalog"> = { "Buscar traslado": "widget", "Pedir a Travel Puzzle": "request", "Ver opciones": "deeplink", "Ver experiencia": "catalog" }; // catalog: REQ-11595
