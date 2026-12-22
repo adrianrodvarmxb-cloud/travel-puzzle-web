@@ -7,7 +7,9 @@ import { translationDeps } from "@/trips/deps";
 import { toTrip } from "@/trips/repository";
 import { sourceStrings, type Translations } from "@/trips/lib/translation";
 import { traduccionesModo } from "./lib/modo";
-import { SQL_COLUMNA_HUELLA, SQL_CONTAR_TOURS, SQL_GUARDAR, SQL_PAGINA_TOURS, SQL_TOURS_FALTANTES, SQL_TOURS_SIN_INGLES, tourDeFila } from "./lib/tangol";
+import { cached, cacheKey } from "@/cache/edge";
+import { LOTE_SIN_INGLES } from "./lib/plan";
+import { SQL_COLUMNA_HUELLA, SQL_CONTAR_TOURS, SQL_GUARDAR, SQL_IDS_FALTANTES, SQL_IDS_SIN_INGLES, SQL_PAGINA_TOURS, SQL_TOURS_DE_LISTA, tourDeFila } from "./lib/tangol";
 import type { CronTraduccionesDeps } from "./cron";
 
 type D1 = { prepare(sql: string): { bind(...v: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }>; run(): Promise<unknown> } } };
@@ -18,6 +20,12 @@ export async function traduccionesDeps(env: Record<string, string | undefined>, 
   const db = getD1() as unknown as D1;
   const tdeps = await translationDeps();
   const todas = async (sql: string, ...v: unknown[]) => (await db.prepare(sql).bind(...v).all()).results ?? [];
+  // REQ-11454: lista por hora (caché del centro de datos) y, en cada corrida, lectura por llave de los que siguen pendientes.
+  const deLista = async (sql: string, soloIngles: 0 | 1, limit: number) => {
+    const ids = await cached(cacheKey("traduccionesPendientes", { v: 1, soloIngles }), { ttlSec: 3600, staleSec: 0 },
+      async () => (await todas(sql, LOTE_SIN_INGLES)).map((r) => String(r.id)));
+    return ids.length ? (await todas(SQL_TOURS_DE_LISTA, JSON.stringify(ids), soloIngles)).slice(0, limit).map(tourDeFila) : [];
+  };
   return {
     now,
     modo: traduccionesModo(env),
@@ -34,8 +42,8 @@ export async function traduccionesDeps(env: Record<string, string | undefined>, 
     },
     tours: {
       columnaHuella: async () => Number((await todas(SQL_COLUMNA_HUELLA))[0]?.n ?? 0) > 0,
-      faltantes: async (limit) => (await todas(SQL_TOURS_FALTANTES, limit)).map(tourDeFila),
-      sinIngles: async (limit) => (await todas(SQL_TOURS_SIN_INGLES, limit)).map(tourDeFila), // REQ-11694
+      faltantes: (limit) => deLista(SQL_IDS_FALTANTES, 0, limit),
+      sinIngles: (limit) => deLista(SQL_IDS_SIN_INGLES, 1, limit), // REQ-11694
       contar: async () => Number((await todas(SQL_CONTAR_TOURS))[0]?.n ?? 0),
       pagina: async (offset, limit) => (await todas(SQL_PAGINA_TOURS, limit, offset)).map(tourDeFila),
       async guardar(g) {

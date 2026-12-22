@@ -106,7 +106,7 @@ export async function correrTraducciones(d: CronTraduccionesDeps): Promise<Repor
     // REQ-11694: ventana que avanza con el reloj sobre un lote, para no atorarse en tours que la IA no termina.
     const sinIngles = d.tours.sinIngles ? ventanaPorReloj(await d.tours.sinIngles(LOTE_SIN_INGLES), n, VENTANA_SIN_INGLES) : [];
     const soloIngles = sinIngles.length > 0;
-    let lista = soloIngles ? sinIngles : await d.tours.faltantes(5);
+    let lista = soloIngles ? sinIngles : ventanaPorReloj(await d.tours.faltantes(LOTE_SIN_INGLES), n, VENTANA_SIN_INGLES); // REQ-11454: misma ventana
     if (!lista.length) lista = await d.tours.pagina(offsetPorReloj(n, await d.tours.contar(), PAGINA_TOURS), PAGINA_TOURS);
     for (const t of lista) {
       const huella = huellaTour(t.es);
