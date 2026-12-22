@@ -45,7 +45,7 @@ describe("REQ-1329: Free Puzzle en inglés", () => {
 describe("REQ-1329: en español el patrón sigue igual", () => {
   it("REQ-1329: «Pieza libre» en la sección y «Free tour en {Ciudad}» en el título", () => {
     expect(hubCopy("es").freeHeading("París")).toBe("Pieza libre (La Primera Pieza)");
-    expect(hubCopy("es").freeLead).toBe("Reservar es gratis; al final le das al guía lo que consideres justo.");
+    expect(hubCopy("es").freeLead).toBe("Reservas sin pagar; al final le das al guía lo que consideres justo.");
     expect(hubCopy("es").tourTitle("Free tour por el centro", "París", true)).toBe("Free tour por el centro – Free tour en París | Travel Puzzle");
     expect(FILTER_LABELS_FOR_TEST.es).toBe("Pieza libre");
   });

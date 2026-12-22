@@ -26,7 +26,7 @@ export interface ContinentSummary {
   tours: number;
   countries: number;
   /** Países con más tours primero (máx. 4), para mostrar como accesos. */
-  top: { countryId: number; code: string; tours: number }[];
+  top: { countryId: number; code: string; tours: number; /** REQ-11756 */ href?: string }[];
 }
 
 /** Agrupa el conteo de tours por país en continentes; solo devuelve continentes con tours. */

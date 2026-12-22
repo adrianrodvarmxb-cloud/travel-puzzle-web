@@ -40,9 +40,9 @@ const pasos = () => tangolSteps({ rates, today: "2026-11-28", now: new Date("202
 const forma = {
   slug: "tour-ejemplo", fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "1", bebes: "0", idioma: "es",
   nombre: "Ana", apellido: "Pérez", correo: "ana@example.com", telefono: "+52 55 1234 5678",
-  viajero_0_tipo: "adult", viajero_0_nombre: "Ana", viajero_0_apellido: "Pérez",
-  viajero_1_tipo: "adult", viajero_1_nombre: "Luis", viajero_1_apellido: "Pérez",
-  viajero_2_tipo: "child", viajero_2_nombre: "Sofía", viajero_2_apellido: "Pérez", viajero_2_edad: "7",
+  viajero_0_tipo: "adult", viajero_0_nombre: "Ana", viajero_0_apellido: "Pérez", viajero_0_nacimiento: "1988-03-04",
+  viajero_1_tipo: "adult", viajero_1_nombre: "Luis", viajero_1_apellido: "Pérez", viajero_1_nacimiento: "1988-03-04",
+  viajero_2_tipo: "child", viajero_2_nombre: "Sofía", viajero_2_apellido: "Pérez", viajero_2_nacimiento: "1988-03-04", viajero_2_edad: "7",
   hotel: "", comentarios: "",
   tutor: "on", // REQ-11410: con un menor, la confirmación del tutor es obligatoria
 };

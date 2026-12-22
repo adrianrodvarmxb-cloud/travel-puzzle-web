@@ -10,6 +10,8 @@ interface PlatformTextLogoProps {
   color?: string;
   className?: string;
   layout?: LogoLayout;
+  /** REQ-11772: sobre foto o video, TRAVEL va en blanco para que se lea. */
+  onPhoto?: boolean;
 }
 
 const sizeStyles: Record<LogoSize, string> = {
@@ -23,7 +25,8 @@ export const PlatformTextLogo = ({
   size = 'md', 
   color = 'text-white',
   className = '',
-  layout = 'stacked'
+  layout = 'stacked',
+  onPhoto = false,
 }: PlatformTextLogoProps) => {
   const sizeClass = sizeStyles[size];
   const baseClasses = `font-bold uppercase ${sizeClass} ${color}`;
@@ -33,7 +36,7 @@ export const PlatformTextLogo = ({
   if (layout === 'brand') {
     return (
       <span className={`uppercase tracking-[0.02em] ${sizeClass} ${className}`} style={fontStyle}>
-        <span className="font-extralight text-[#008DFF]">TRAVEL</span><span className={`font-semibold ${color}`}>PUZZLE</span>
+        {onPhoto ? <span className={`font-extralight ${color}`}>TRAVEL</span> : <span className="font-extralight text-[#008DFF]">TRAVEL</span>}<span className={`font-semibold ${color}`}>PUZZLE</span>
       </span>
     );
   }

@@ -10,12 +10,18 @@ export const ITEMLIST_MAX = 50;
 const LEGACY = /^\/tours\/([^/?#]+)$/;
 const VIAJE = /^\/viajes\/[^/]+\/([^/?#]+)$/;
 
-/** id de tour → href de /destinos, y slug de viaje → href de /destinos (los que el middleware redirige con 301). */
+/** id de tour → href de /destinos, slug de viaje → href de /destinos (los que el middleware redirige con 301), y país y ciudad por id → su página. */
 export function canonicalHrefs(tree: CountryNode[] | null): Map<string, string> {
   const m = new Map<string, string>();
-  for (const c of tree ?? []) for (const ci of c.cities) for (const t of allTours(ci)) {
-    if (t.kind === "own") m.set(`viaje:${t.href.split("/").pop()}`, t.href);
-    else m.set(`tour:${t.id}`, t.href);
+  for (const c of tree ?? []) {
+    m.set(`pais:${c.id}`, c.href); // REQ-11756
+    for (const ci of c.cities) {
+      m.set(`ciudad:${ci.id}`, ci.href);
+      for (const t of allTours(ci)) {
+        if (t.kind === "own") m.set(`viaje:${t.href.split("/").pop()}`, t.href);
+        else m.set(`tour:${t.id}`, t.href);
+      }
+    }
   }
   return m;
 }

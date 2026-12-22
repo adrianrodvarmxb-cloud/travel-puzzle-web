@@ -95,13 +95,23 @@ describe("REQ-1530/REQ-1531: header con sesión y Panel de admin", () => {
     const out = sessionNavLinks(headerLinks(base), { loggedIn: true, accountPagesReady: true, myBookingsLabel: "Mis Reservas" });
     expect(out.map((l) => l.href)).toEqual(["/destinos", "/tours", "/traslados", "/mi-cuenta/reservas"]);
   });
-  it("REQ-1531: el Panel solo enlaza páginas que existen (gestor y solicitudes), nunca /dashboard", async () => {
+  it("REQ-1531, REQ-11703: el Panel enlaza el gestor, solicitudes, tarifas, borradores y reseñas, nunca /dashboard", async () => {
     const { adminPanelLinks, LEGACY_DASHBOARD_LINKS } = await import("./nav-model");
     expect(LEGACY_DASHBOARD_LINKS).toBe(false);
     const hrefs = adminPanelLinks("es").map((l) => l.href);
-    expect(hrefs).toEqual(["/admin/viajes", "/admin/solicitudes"]);
+    expect(hrefs).toEqual(["/admin/viajes", "/admin/solicitudes", "/admin/tarifas", "/admin/borradores", "/admin/resenas"]); // REQ-11703
     expect(hrefs.some((h) => h.startsWith("/dashboard"))).toBe(false);
-    expect(adminPanelLinks("en").map((l) => l.label)).toEqual(["Trip manager", "Requests"]);
+    expect(adminPanelLinks("en").map((l) => l.label)).toEqual(["Trip manager", "Requests", "Supplier rates", "Supplier drafts", "Reviews"]);
+  });
+  it("REQ-11703: la barra de cada pantalla del gestor lleva las mismas 5 secciones y marca la actual", async () => {
+    const { adminSecciones } = await import("./nav-model");
+    expect(adminSecciones("/admin/tarifas")).toEqual([
+      { href: "/admin/viajes", label: "Viajes", actual: false },
+      { href: "/admin/solicitudes", label: "Solicitudes", actual: false },
+      { href: "/admin/tarifas", label: "Tarifas", actual: true },
+      { href: "/admin/borradores", label: "Borradores", actual: false },
+      { href: "/admin/resenas", label: "Reseñas", actual: false },
+    ]);
   });
   it("REQ-1531: cada enlace del Panel tiene página en src/app", async () => {
     const { existsSync } = await import("node:fs");

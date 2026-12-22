@@ -60,6 +60,8 @@ describe("REQ-10859: tour de Tangol → plantilla única", () => {
   it("REQ-10859: las banderas se resuelven una vez desde el entorno; apagadas por omisión", () => {
     expect(pageFlags({})).toMatchObject({ bookings: false, paidTours: false, directPurchase: false, milaEnabled: false, cartEnabled: false, cardHold: false, freetourFaqEnabled: false });
     expect(pageFlags({ BIGBUS_OCTO_ENABLED: "live", STRIPE_HOLD_ENABLED: "true" })).toMatchObject({ directPurchase: true, cardHold: true });
+    expect(pageFlags({}).milaFreetour).toBe(false); // REQ-11788
+    expect(pageFlags({ FREETOUR_CHATBOT_ENABLED: "true" }).milaFreetour).toBe(true); // REQ-11788
   });
 
   it("REQ-10874: el HTML en caché no depende del visitante: aun con país MX el panel va en la moneda del proveedor; con LOCAL_CURRENCY_ENABLED lleva la ruta del precio local", async () => {
@@ -217,5 +219,39 @@ describe("REQ-10870: viaje de agencia o Big Bus → plantilla única", () => {
     expect(html).toContain('data-panel="reserva"');
     expect(html).not.toContain("N/D");
     expect(html).not.toMatch(/neto|margen/i);
+  });
+});
+
+describe("REQ-11702: descripción larga propia en la plantilla única", () => {
+  it("REQ-11702: con descripción propia reemplaza la del proveedor en el bloque «Descripción»; sin ella, queda la de siempre", async () => {
+    const propia = await loadTourFichaPage(deps(), fixture.slug, "es", { ...extras, descripcionHtml: "<p>Texto propio de Travel Puzzle.</p>" });
+    expect(propia?.page.views.descripcion?.html).toContain("Texto propio de Travel Puzzle.");
+    const deSiempre = await loadTourFichaPage(deps(), fixture.slug, "es", extras);
+    expect(deSiempre?.page.views.descripcion?.html).not.toContain("Texto propio de Travel Puzzle.");
+    expect(deSiempre?.page.views.descripcion?.html).toBeTruthy();
+  });
+});
+
+describe("REQ-11704: Tangol en otro idioma con sus piezas prácticas traducidas", () => {
+  const en = { includes: ["Hotel pick-up"], excludes: ["Lunch"], meetingPoint: "<p>Your hotel in El Calafate</p>", providerNotes: "<p>Pick-up only from downtown hotels.</p>" };
+  it("REQ-11704: en inglés pinta «Incluye», «No incluye», punto de encuentro e información importante traducidos", async () => {
+    let pedido: [string, string] | null = null;
+    const p = await loadTourFichaPage(deps({ practicaRow: async (id, lang) => { pedido = [id, lang]; return en; } }), fixture.slug, "en", extras);
+    expect(pedido?.[1]).toBe("en");
+    expect(p?.ficha.includes).toEqual(["Hotel pick-up"]);
+    expect(p?.ficha.excludes).toEqual(["Lunch"]);
+    expect(p?.ficha.meetingText).toContain("Your hotel in El Calafate");
+    expect(p?.ficha.notes.join(" ")).toContain("Pick-up only from downtown hotels.");
+  });
+
+  it("REQ-11704: en español no la pide; sin traducción o si la lectura falla, sale el español de siempre", async () => {
+    let pedidos = 0;
+    const es = await loadTourFichaPage(deps({ practicaRow: async () => { pedidos++; return en; } }), fixture.slug, "es", extras);
+    expect(pedidos).toBe(0);
+    const sin = await loadTourFichaPage(deps({ practicaRow: async () => null }), fixture.slug, "en", extras);
+    const falla = await loadTourFichaPage(deps({ practicaRow: async () => { throw new Error("no such table"); } }), fixture.slug, "en", extras);
+    expect(sin?.ficha.includes).toEqual(es?.ficha.includes);
+    expect(falla?.ficha.includes).toEqual(es?.ficha.includes);
+    expect(falla?.ficha.includes).not.toEqual(["Hotel pick-up"]);
   });
 });

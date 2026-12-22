@@ -126,6 +126,6 @@ export function resumenFreetour(f: FilaFreetour, siteUrl: string) {
     ...(f.puntoDeEncuentro && { puntoDeEncuentro: f.puntoDeEncuentro }),
     ...(f.paymentStatus && { pago: f.paymentStatus === "paid" ? "pagado" : f.paymentStatus === "pending" ? "pendiente de pago" : f.paymentStatus }),
     ligaDeAutogestion: `${siteUrl.replace(/\/+$/, "")}/reserva/${encodeURIComponent(f.manageToken)}`,
-    comoCambiarOCancelar: "El titular lo hace en su liga de autogestión (ver, modificar o cancelar). Cancelación: free tour gratis hasta el último momento; tour de pago, gratis con reembolso hasta 24 h antes.",
+    comoCambiarOCancelar: "El titular lo hace en su liga de autogestión (ver, modificar o cancelar). Cancelación: free tour sin costo hasta el último momento; tour de pago, gratis con reembolso hasta 24 h antes.",
   };
 }
