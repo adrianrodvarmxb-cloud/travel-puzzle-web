@@ -68,7 +68,7 @@ export function withCityCache(deps: OthersDeps, cache: <T>(key: string, load: ()
 /** REQ-11454: la dependencia real con la caché compartida (KV global, 1 día, como el índice del catálogo: el catálogo se sincroniza una vez al día). */
 export async function cachedOtherExperiencesDeps(): Promise<OthersDeps> {
   const { cached, POLICY } = await import("@/cache/edge");
-  return withCityCache(await otherExperiencesDeps(), (key, load) => cached(key, POLICY.catalogo, load, { swr: true }));
+  return withCityCache(await otherExperiencesDeps(), (key, load) => cached(key, POLICY.catalogo, load));
 }
 
 /** Dependencia real: D1 por el Prisma público (el filtro de proveedores tras bandera ya viene puesto, REQ-3311). */
