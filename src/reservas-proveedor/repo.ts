@@ -3,6 +3,7 @@ import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 // Recibe la base por parámetro. `run` devuelve las filas tocadas: el «un solo uso» del enlace es un UPDATE condicional.
 import type { EstadoSolicitud, Pedido } from "./lib/estado";
 import type { ViajeSolicitado } from "./lib/viaje";
+import { politicaAceptada } from "./lib/voucher"; // REQ-10915
 import { leerConfigReserva, type DatoReserva } from "./lib/config";
 import { listoParaCobroAuto } from "./lib/ficha-reserva";
 import { permite, type Capacidad } from "@/proveedores/lib/publicacion";
@@ -134,9 +135,9 @@ export function createReservasRepo(db: DbReservas, { candado = permite }: Opcion
     async cliente(ref: string): Promise<Cliente | null> {
       const r = (await db.all<{ email: string; phone: string; firstName: string; language: string | null; slug: string | null; cities: string | null;
         lastName: string | null; adults: number | null; children: number | null; infants: number | null; status: string | null; centavos: number | null;
-        includes: unknown; excludes: unknown; cancellation: unknown; visaInfo: string | null }>(
+        includes: unknown; excludes: unknown; cancellation: unknown; visaInfo: string | null; tripId: string | null; agencyId: string | null }>(
         `SELECT r."email", r."phone", r."firstName", r."language", t."slug", t."cities", r."lastName", r."adults", r."children", r."infants", r."status",
-          t."includes", t."excludes", t."cancellation", t."visaInfo",
+          t."includes", t."excludes", t."cancellation", t."visaInfo", r."tripId", t."agencyId",
           (SELECT p."amountCentavos" FROM "Payment" p WHERE p."requestId" = r."id" AND p."status" IN ('held','paid') ORDER BY p."createdAt" DESC LIMIT 1) AS "centavos"
          FROM "TripRequest" r LEFT JOIN "Trip" t ON t."id" = r."tripId" WHERE r."ref"=? LIMIT 1`, ref))[0];
       if (!r) return null;
@@ -144,7 +145,7 @@ export function createReservasRepo(db: DbReservas, { candado = permite }: Opcion
       try { const c = JSON.parse(r.cities ?? "[]"); destino = Array.isArray(c) && typeof c[0] === "string" ? c[0] : null; } catch { /* sin ciudades */ }
       return { email: r.email ?? "", telefono: r.phone ?? "", nombre: r.firstName ?? "", idioma: idiomaCompra(r.language) /* REQ-11539 */, slug: r.slug ?? null, destino,
         apellido: r.lastName ?? "", adultos: Number(r.adults) || 0, menores: Number(r.children) || 0, infantes: Number(r.infants) || 0, estadoSolicitud: r.status ?? null,
-        centavos: Number(r.centavos) || null, incluye: r.includes, excluye: r.excludes, cancelacion: r.cancellation, visa: r.visaInfo ?? null }; // REQ-11371, REQ-11372, REQ-11385
+        centavos: Number(r.centavos) || null, incluye: r.includes, excluye: r.excludes, cancelacion: politicaAceptada(r.cancellation, { tripId: r.tripId ?? "", agencyId: r.agencyId ?? null }) /* REQ-10915 */, visa: r.visaInfo ?? null }; // REQ-11371, REQ-11372, REQ-11385
     },
     /**
      * REQ-11378: para el aviso al PO de la retención: la última solicitud al proveedor de ese folio (si la hubo) y el buzón
