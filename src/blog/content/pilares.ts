@@ -48,7 +48,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
     ],
   },
   colombia: {
-    aprobado: false,
+    aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:31 UTC
     respuesta: "Entras sin visa como turista y con una semana alcanza para combinar dos o tres regiones, si las unes en avión. En diciembre de 2026, un circuito de 8 días por el Caribe colombiano está desde MXN $20,318 por persona, según [su ficha](/destinos/co/cartagena/colombia-tres-perlas-del-caribe-8-dias-dco-co-c08-004).",
     portada: "visita-guiada-ciudad-amurallada-cartagena/portada-cartagena",
     sections: [
