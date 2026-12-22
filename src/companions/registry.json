@@ -91,6 +91,20 @@
     "hubAction": "deeplink"
   },
   {
+    "id": "holafly",
+    "adapter": "deeplink",
+    "provider": "Holafly",
+    "product": "una eSIM",
+    "category": "esim",
+    "group": "conectividad",
+    "title": "Internet en tu viaje con eSIM",
+    "description": "Llega con internet en tu celular, sin cambiar de chip. La compras y la activas con Holafly; con el código TRAVELPUZZLE tienes 5 % de descuento.",
+    "hubAction": "deeplink",
+    "hubUrl": "https://holafly.sjv.io/yZ70B3",
+    "image": "/traslados/conexion",
+    "highlights": ["Sin cambiar de chip", "5 % con el código TRAVELPUZZLE", "Pagas en Holafly"]
+  },
+  {
     "id": "radicalstorage",
     "adapter": "deeplink",
     "provider": "Radical Storage",
