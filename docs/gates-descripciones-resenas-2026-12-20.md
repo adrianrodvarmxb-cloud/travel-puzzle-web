@@ -57,3 +57,6 @@ Meta: 4,293 fichas de FREETOUR con descripción propia en español (ola 1); 0 te
 1. Dónde se muestra el texto nuevo en la ficha. **DECIDIDO (Adri, 20-12-2026 18:54 UTC): «Reemplazar la del proveedor».** El texto propio ocupa la sección «Descripción»; el del proveedor queda guardado en la base para regresar si hace falta.
 2. Si se pide permiso a Tangol y a las agencias (correo de Mila) para usar sus testimonios. **DECIDIDO (Adri, 20-12-2026 18:55 UTC): «1», pedir a todos.** Mila escribe desde comercial@ a Tangol y a las 8 agencias (que manden sus reseñas o autoricen usar las de su sitio y Facebook), con los pasos del candado de proveedor; Adri ve los borradores antes de que salgan.
 3. Si se usa alguna plataforma de terceros con su API oficial (por ejemplo, Google). **DECIDIDO (Adri, 20-12-2026 18:56 UTC): «1», no por ahora.** Solo FREETOUR, reseñas propias y lo que autoricen los proveedores.
+
+## 10. Ampliación del PO (22-12-2026 04:04 UTC, REQ-11744)
+Adri: leer foros y reseñas solo para saber qué destacan los viajeros; no se cita nada textual, así que no hace falta permiso. Los textos se escriben a mano y viven en `src/ficha/lib/descripciones-propias.ts` (sin migración ni cron). No dicen «Según N reseñas».
