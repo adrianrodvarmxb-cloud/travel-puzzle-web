@@ -665,6 +665,7 @@ Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación
 | REQ-11733 | El cron de traducciones recorre todas las páginas de viajes y tours | NUEVO (hallazgo 22-12) | `src/traducciones/cron.ts`, `src/traducciones/lib/plan.ts` | `src/traducciones/cron.test.ts` | CUMPLIDO (PR 1655) |
 | REQ-11739 | La ficha ya no descarga zod (comprador Big Bus) | NUEVO (PO 22-12) | `src/octo/lib/units.ts`, `src/octo/lib/purchase.ts`, `src/components/trips/BigBusBuyBox.tsx` | `src/perf/client-zod.test.ts` | CUMPLIDO (pruebas; medición en producción pendiente, REQ-1560 sigue NO CUMPLIDO) |
 | REQ-11745 | Urbanist en un solo archivo variable | NUEVO (PO 22-12) | `src/app/layout.tsx`, `src/app/fonts/urbanist/` | `src/perf/fonts.test.ts` | CUMPLIDO (pruebas; medición en producción pendiente, REQ-1560 sigue NO CUMPLIDO) |
+| REQ-11748 | Calendario legible y fecha completa en la compra de Tangol | NUEVO (PO 22-12) | `src/components/reserva/TangolSteps.tsx`, `src/components/reserva/TangolDetails.tsx` | `src/components/reserva/TangolSteps.test.ts`, `src/components/reserva/TangolDetails.test.ts` | CUMPLIDO (pruebas; por publicarse) |
 | REQ-11400 | La guardia no publica de la reserva si GitHub entrega su turno fuera de 18:00–23:59 CDMX | NUEVO (coordinador 13-12) | `src/ops/lib/guardia-publicacion.ts`, `src/scripts/guardia-publicacion.ts`, `.github/workflows/guardia-publicacion.yml` | `src/ops/lib/guardia-publicacion.test.ts`, `src/ops/guardia-workflows.test.ts` | CUMPLIDO en código |
 Actualizado: 11 dic 2026, 19:15 UTC (13:15 CDMX): hilo «Enriquecer calendario y Arma tu viaje con adicionales». **REQ-11223…11228 (REQ-10936, opción B del PO):** los adicionales del proveedor se eligen en el panel de reserva con el total recalculado, llegan a la solicitud, a los correos y a Mila; el calendario marca con un puntito los días con recargo o adicional especial; Arma tu viaje se abre tras solicitar un viaje de agencia con sus adicionales. Todo tras `FICHA_ADDONS_ENABLED "panel"` ("preview"). `npx vitest run` 862 archivos, 5,897 pruebas verdes; `npx tsc --noEmit` 0 errores.
 
@@ -3145,6 +3146,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 - REQ-11542 (plantillas postcompra en 5 idiomas, zoefel-mila #283): siguen esperando la aprobación de Meta.
 | REQ-11662 | Banderas consolidadas en `FLAGS` (lector único, la variable vieja manda) | NUEVO | `src/site/lib/banderas.ts`, `worker.ts` | `src/site/lib/banderas.test.ts` | CUMPLIDO (PR 1 #1500 y PR 2) |
 | REQ-11663 | Consolidar las banderas actuales sin cambiar valores | NUEVO | `src/site/lib/banderas.ts` | `src/site/lib/banderas.test.ts` | CUMPLIDO (PR 2: wrangler 104 → 24 variables, FLAGS) |
+| REQ-11704 | «Incluye», punto de encuentro e información importante de Tangol traducidos | NUEVO (PO, 20-12-2026) | `src/traducciones/lib/practica.ts`, `src/traducciones/lib/tangol.ts`, `src/traducciones/cron.ts`, `src/traducciones/deps.ts`, `src/ficha/lib/tour-input.ts`, `src/ficha/source-tour.ts` | `src/traducciones/lib/practica.test.ts`, `src/traducciones/cron.test.ts`, `src/ficha/page.test.ts` | EN CURSO (falta aplicar la migración 0057 con OK del PO) |
 | REQ-11694 | Traducciones de Tangol: el inglés primero | NUEVO | src/traducciones/cron.ts, deps.ts, lib/tangol.ts | src/traducciones/cron.test.ts, lecturas-d1.test.ts Revisión en producción (20-12-2026, 21:31-21:58 UTC): el inglés se quedó en 98 tours porque la lista empezaba siempre por tours largos que la IA no termina; la ventana de 5 tours ahora avanza con el reloj sobre un lote de 60 (prueba «un tour que siempre falla no atora el inglés de los demás»). | EN CURSO |
 
 ## TRASPASO 19 dic — Complementos Travelpayouts
@@ -3197,6 +3199,9 @@ Lo dejó el hilo «Construir el agente Reservas sin API» (19-12-2026 05:30 UTC)
 ## 22-12-2026: cierre de 12 folios viejos (OK del PO en tarjeta)
 Definiciones cumplidas: REQ-1384, 1387, 3426, 3439, 3455, 3456, 10727. Cancelados: REQ-10984, 11492. Reemplazados: REQ-11488 (por 11709), 11505 (por 10743). Bloqueado: REQ-11493. Solo documentos.
 
+## Correos de Mila al cliente del formulario, encendidos (22-12-2026, REQ-11693)
+- `RECORDATORIO_CONTACTO_ON` y `CORREO_CLIENTE_ON` en true; requiere la migración 0055. Regreso: false.
+- Falta la prueba con un correo de prueba.
 ## Cierre de 2 folios verificados (22-12-2026)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
