@@ -120,6 +120,12 @@ describe("Tarjeta de tour con experiencias cercanas y eSIM (REQ-320…324)", () 
     expect(tour.mobile && tour.desktop).toBe(true);
   });
 
+  it("REQ-11723: sin otro tour que sugerir, los complementos del carrito salen con requireTour en false", () => {
+    const sinTour = { ...base, advisor: { whatsapp: null }, piece: cusco, probes: { transfer: [{ adapterId: "kiwitaxi", mode: "deeplink" as const, chargedBy: "Kiwitaxi", result: "inventory", url: "https://kiwitaxi.example" }] } } as unknown as Parameters<typeof buildArmaTuViajeModel>[0];
+    expect(buildArmaTuViajeModel(sinTour).cards).toEqual([]);
+    expect(buildArmaTuViajeModel({ ...sinTour, requireTour: false }).cards.map((c) => c.type)).toEqual(["transfer"]);
+  });
+
   it("REQ-320: si todas las experiencias son de varios días, la tarjeta no promete «un tour para completar el día»", () => {
     const multi = exp.map((e) => ({ ...e, multiDay: true }));
     const m = buildArmaTuViajeModel({ ...base, piece: { ...cusco, cityName: "Shanghái", country: "CN" }, experiences: multi });

@@ -37,7 +37,9 @@ export function AutorizarViaje({ resumen, lang, email }: { resumen: ResumenAutor
                     <li key={p.itemId} data-pieza-pago={p.itemId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
                         <p className="font-semibold text-white">{p.servicio}</p>
                         <p className="font-semibold text-[#EAF54F]">{mxnTexto(p.montoMxn)}</p>
-                        <p className="w-full text-sm text-slate-200">{c.opera(p.opera)} · {shortDateIn(p.fecha, lang)} · {p.politica}</p>
+                        <p className="w-full text-sm text-slate-200">{c.opera(p.opera)} · {shortDateIn(p.fecha, lang)}</p>
+                        {/* REQ-11723: cada plazo de cancelación en su renglón */}
+                        <ul data-politica className="w-full space-y-0.5 text-sm text-slate-200">{p.politica.split('. ').map((r) => <li key={r}>{r}</li>)}</ul>
                     </li>
                 ))}
             </ul>
