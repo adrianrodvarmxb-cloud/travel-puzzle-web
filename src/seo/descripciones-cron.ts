@@ -5,7 +5,7 @@
  * pasa, guarda la marca vacía para no gastar IA en ese tour en cada corrida (la ficha sigue con la de siempre).
  * Dependencias por parámetro (D1, Workers AI, reloj). Tope por corrida: MAX_TOURS llamadas y PLAZO_MS.
  */
-import { descripcionesValidas, fuenteDeFila, huellaDescripcion, IDIOMAS_DESCRIPCION, MARCA_SIN_PROPIA, promptDescripcion, type IdiomaDescripcion, type ResenaFuente } from "./lib/descripcion-propia";
+import { descripcionesValidas, marcaRechazo, promptCorreccion, fuenteDeFila, huellaDescripcion, IDIOMAS_DESCRIPCION, MARCA_SIN_PROPIA, promptDescripcion, type IdiomaDescripcion, type ResenaFuente } from "./lib/descripcion-propia";
 
 export const MAX_TOURS = 3;
 export const PLAZO_MS = 90_000;
@@ -43,9 +43,12 @@ export async function correrDescripciones(d: CronDescripcionesDeps): Promise<Rep
         continue;
       }
       const huella = huellaDescripcion(f);
-      const { validas, rechazos } = descripcionesValidas(await d.ai(promptDescripcion(f)), f);
+      const primera = await d.ai(promptDescripcion(f));
+      let { validas, rechazos } = descripcionesValidas(primera, f);
+      // REQ-11590: si el español no pasa, una sola corrección con los motivos (las reglas no cambian).
+      if (!validas.es) ({ validas, rechazos } = descripcionesValidas(await d.ai(promptCorreccion(f, primera, rechazos)), f));
       if (!validas.es) {
-        await d.guardar(tourId, "es", MARCA_SIN_PROPIA, huella, d.ahora());
+        await d.guardar(tourId, "es", MARCA_SIN_PROPIA, marcaRechazo(rechazos.join(" | ")), d.ahora());
         rep.sinPropia.push({ tourId, motivo: rechazos.join(" | ") });
         continue;
       }

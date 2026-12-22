@@ -64,7 +64,7 @@ async function piezasPorAutorizar(deps: AutorizarDeps, cart: { id: string; lines
   const precios: Precios = {};
   for (const l of cart.lines) {
     const id = idDeLinea(l);
-    if (ya.has(id) || l.quote || l.amount == null || !l.currency || !(await deps.puedeCobrar(l.provider))) continue;
+    if (ya.has(id) || l.evento /* REQ-11738: la cobra su operador */ || l.quote || l.amount == null || !l.currency || !(await deps.puedeCobrar(l.provider))) continue;
     const politica = (await deps.politica(l, idioma))?.trim().replace(/\.$/, ""); // los correos ya cierran la frase
     const price = politica ? await deps.montoVigente(l) : null; // REQ-11724: nunca el monto guardado al agregar
     if (!politica || !price) continue;
@@ -102,7 +102,7 @@ export async function resumenAutorizacion(deps: AutorizarDeps, cookie: string | 
   return {
     piezas: p.autorizacion.lineas.map((l) => ({ itemId: l.itemId, servicio: p.servicios[l.itemId], opera: l.opera, fecha: l.fecha, montoMxn: l.montoMxn, politica: l.politica })),
     totalMxn: p.autorizacion.totalMxn, huella: await huellaDe(p),
-    hayAparte: cart.lines.filter((l) => !ya.has(idDeLinea(l))).length > p.autorizacion.lineas.length,
+    hayAparte: cart.lines.filter((l) => !l.evento && !ya.has(idDeLinea(l))).length > p.autorizacion.lineas.length,
     precios,
   };
 }

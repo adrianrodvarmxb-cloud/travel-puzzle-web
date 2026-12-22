@@ -14,7 +14,7 @@ export const ATRACCION_MIN_TOURS = 3;
 
 export interface AtraccionPagina { atraccion: Atraccion; country: CountryNode; city: CityNode; href: string; tours: TourCardModel[]; indexed: boolean }
 
-const TRASLADO = /^(traslado|transfer)/; // REQ-11730: un traslado no es una visita a la atracción
+const TRASLADO = /^(traslado|transfer|transporte)/; // REQ-11730: un traslado no es una visita a la atracción
 const plano = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const costo = (t: TourCardModel) => ({ providerId: t.providerId, kind: t.kind, price: t.price, free: t.isFreeTour });
 

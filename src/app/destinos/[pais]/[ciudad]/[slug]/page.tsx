@@ -16,7 +16,7 @@ import { descripcionPropia, leerD1 } from '@/seo/descripcion-ficha';
 import { allTours, fichaTours, findCity, type CityNode, type CountryNode } from '@/destinations/lib/catalog';
 import { tourPage } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
-import { destinosLanguage, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
+import { destinosLanguage, getDestinations, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import type { SupportedLanguage } from '@/types';
 import { tagProviderReviews } from '@/ficha/lib/closing-view';
 import { loadTourDetailProps } from '@/tours/detail-props';
@@ -50,6 +50,8 @@ import { tourFichaDeps } from '@/ficha/source-tour';
 import { loadOtherExperiences, cachedOtherExperiencesDeps } from '@/ficha/others'; // REQ-10862
 import { paidInRecommendations } from '@/booking/lib/flags'; // REQ-014
 import { localCurrencyOn } from '@/ficha/lib/flags'; // REQ-10893
+import { AtraccionesNav } from '@/components/destinations/AtraccionesNav'; // REQ-11731
+import { atracciones } from '@/destinations/lib/atracciones';
 import { AtraccionView, atraccionDe } from '@/components/destinations/AtraccionView'; // REQ-11579
 import { atraccionPage } from '@/destinations/lib/page-model';
 import type { FichaLang } from '@/ficha/lib/model';
@@ -170,7 +172,16 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         // Si el modelo no se arma, sigue la plantilla de hoy. Apagar la bandera devuelve la plantilla de hoy.
         const envUnica = process.env as Record<string, string | undefined>;
         // REQ-1101 (D07): el mismo pie del home, una sola vez por ficha, en cualquiera de las dos plantillas.
-        const footer = <SiteFooter {...siteFooterFromEnv(envUnica)} />;
+        // REQ-11731: la ficha enlaza a las atracciones que visita (mismo árbol en caché).
+        const lugares = await getDestinations()
+            .then((arbol) => atracciones(arbol, { pais: country.slug, ciudad: city.slug }).filter((a) => a.tours.some((t) => t.id === tour.id)))
+            .catch((e) => { console.error('[ficha] atracciones:', e); return []; });
+        const footer = (
+            <>
+                {lugares.length > 0 && <div className="tp-dark flow-root"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} /></div></div>}
+                <SiteFooter {...siteFooterFromEnv(envUnica)} />
+            </>
+        );
         const h = await headers();
         if (tourUsesFichaUnica(envUnica, row?.providerId, h.get('host'))) {
             const fichaLang = (['es', 'en', 'pt', 'fr', 'de', 'it'].includes(language) ? language : 'es') as FichaLang;

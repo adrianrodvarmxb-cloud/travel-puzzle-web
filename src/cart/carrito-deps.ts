@@ -42,6 +42,28 @@ export async function carritoDeps(host: string | null = null): Promise<CarritoDe
                 } }),
             };
         },
+        // REQ-11738: con los tours de pago apagados no se consulta nada.
+        evento: async (p) => {
+            if (!flags.bookings || !flags.paidTours) return null;
+            const [{ getPrisma }, { getTourSummary }, { createFreetourApi }, { resolveFreetourConfig }, { eventDetailPath }, { zFTEventDetail }, { findEventInfo }, { cacheKvText }, { kvTokenStore }] = await Promise.all([
+                import('@/lib/prisma'), import('@/booking/tour-summary'), import('@/freetour/api'), import('@/freetour/lib/hosts'), import('@/freetour/lib/event-path'),
+                import('@/lib/api/schemas/FTEvent.Schema'), import('@/booking/lib/event-info'), import('@/cache/kv-binding'), import('@/freetour/lib/token-store'),
+            ]);
+            const prisma = getPrisma();
+            const t = await prisma.tour.findUnique({ where: { id: p.tour }, select: { externalId: true, providerId: true, isActive: true, country: { select: { iso2: true } } } });
+            if (!t?.isActive || t.providerId !== 'freetour') return null;
+            const cfg = resolveFreetourConfig(env);
+            const kv = cacheKvText();
+            const api = createFreetourApi({ config: cfg, fetch, tokenStore: kv ? kvTokenStore(kv) : undefined });
+            const [s, eventos, detalle] = await Promise.all([
+                getTourSummary(prisma, t.externalId, p.lang), api.get(`/tours/${t.externalId}/events`), api.get(eventDetailPath(cfg.apiVersion, p.evento)),
+            ]).catch((e) => { console.error('[carrito] horario del operador:', (e as Error).message); return []; });
+            const info = findEventInfo(eventos, p.evento); // el horario tiene que ser de ese tour
+            const d = zFTEventDetail.safeParse((detalle as { data?: unknown } | undefined)?.data);
+            return s && info && d.success
+                ? { detalle: d.data, info, tour: { externalId: t.externalId, title: s.title, image: s.imageUrl ?? null, operator: s.provider ?? null, country: t.country?.iso2 ?? null, city: s.cityName ?? null } }
+                : null;
+        },
         proveedorDeAgencia: async (agencyId) => {
             const { results } = await db().prepare('SELECT "id" FROM "Proveedor" WHERE "agencyId" = ?1').bind(agencyId).all();
             return results.length === 1 ? String((results[0] as { id: unknown }).id) : null;
