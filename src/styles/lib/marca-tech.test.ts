@@ -37,12 +37,21 @@ describe("REQ-11603: marca + look tech, ola 1", () => {
   });
   it("REQ-11603: TRAVEL en #008DFF pasa AA sobre el cristal del menú aun con fondo blanco detrás (smoke @1366)", () => {
     const nav = read("src/components/layout/Navbar.tsx");
-    const alphas = [...nav.matchAll(/bg-\[#070D24\]\/(\d+)/g)].map((m) => Number(m[1]) / 100);
+    // REQ-11772: el estado transparente (sobre la portada) no usa el azul; lo revisa el caso de abajo.
+    const alphas = [...nav.replace(/data-\[clear=true\]:\S+/g, "").matchAll(/bg-\[#070D24\]\/(\d+)/g)].map((m) => Number(m[1]) / 100);
     expect(alphas.length).toBeGreaterThan(0);
     for (const a of alphas) {
       const hex = "#" + [7, 13, 36].map((v) => Math.round(v * a + 255 * (1 - a)).toString(16).padStart(2, "0")).join("");
       expect(contrastRatio("#008DFF", hex), `opacidad ${a}`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+  it("REQ-11772: transparente sobre la portada, TRAVEL va en blanco y pasa AA aun con foto blanca detrás", () => {
+    const nav = read("src/components/layout/Navbar.tsx");
+    expect(nav).toMatch(/onPhoto=\{clear\}/);
+    const a = Number(nav.match(/data-\[clear=true\]:bg-\[#070D24\]\/(\d+)/)?.[1]) / 100;
+    // Peor caso: píxel blanco, bajo el velo más claro de la portada (25 % de #0A1330) y el fondo del menú.
+    const hex = "#" + [[10, 7], [19, 13], [48, 36]].map(([velo, menu]) => Math.round(menu * a + (velo * 0.25 + 255 * 0.75) * (1 - a)).toString(16).padStart(2, "0")).join("");
+    expect(contrastRatio("#FFFFFF", hex)).toBeGreaterThanOrEqual(4.5);
   });
   it("REQ-11603: menú de cristal y tarjetas con borde fino y luz azul de marca al pasar", () => {
     expect(read("src/components/layout/Navbar.tsx")).toMatch(/<nav className="[^"]*backdrop-blur/);

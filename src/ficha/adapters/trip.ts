@@ -12,6 +12,7 @@ import type { FichaLang, FichaModel, FichaOption, FichaSection } from "../lib/mo
 import type { TaxonomyBlock } from "@/taxonomy/lib/block";
 import type { FichaMapView } from "@/map/lib/city-pin";
 import { operatorLine } from "../lib/operator";
+import { tramosReembolso } from "@/trips/lib/tramos-reembolso"; // REQ-10915
 import { policyNote, policySummary, policyText, politicaConRespaldo, type CancellationPolicy } from "@/trips/lib/cancel-policy";
 import { tripCopy } from "@/trips/lib/copy";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
@@ -95,9 +96,12 @@ function cancellation(v: unknown, lang: FichaLang, ids: { tripId: string; agency
   // REQ-11331: con nota del proveedor, la nota completa va en Condiciones y junto al precio la etiqueta corta («Reembolso parcial…»).
   const note = policyNote(pol, lang);
   if (note) return { hours: null, text: note, tag: policyText(s, tripCopy(lang)) };
-  if (s.kind === "free") return { hours: "hours" in s ? s.hours : s.days * 24, text: null };
+  // REQ-10915: con más de un tramo, todos salen a la vista en «Condiciones», incluido el «sin cargo».
+  const tramos = pol.type === "custom" ? tramosReembolso(pol.tiers, lang).map(({ plazo, reembolso }) => ({ plazo, reembolso })) : [];
+  const tiers = tramos.length > 1 ? { tiers: tramos } : {};
+  if (s.kind === "free") return { hours: "hours" in s ? s.hours : s.days * 24, text: null, ...tiers };
   if (s.kind === "see") return { hours: null, text: CONDICIONES_ESPECIALES[lang] ?? CONDICIONES_ESPECIALES.en, tag: policyText(s, tripCopy(lang)) }; // REQ-11465
-  return { hours: null, text: policyText(s, tripCopy(lang)) };
+  return { hours: null, text: policyText(s, tripCopy(lang)), ...tiers };
 }
 
 // REQ-10779
