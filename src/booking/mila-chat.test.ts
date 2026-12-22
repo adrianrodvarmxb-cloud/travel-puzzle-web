@@ -81,6 +81,8 @@ describe("REQ-11767: plática con Mila en la compra", () => {
       const h = renderToStaticMarkup(createElement(MilaChat, { copy, compra: mensaje, resumen: "Big Ice", whatsappHref: "https://wa.me/1" }));
       expect(h).toMatch(/^<button type="button" data-ayuda="mila"/);
       expect(h).not.toContain(" open=");
+      expect(h).toContain(`>${copy.placeholder}</label>`); // UX-22: etiqueta visible, no solo texto gris
+      expect(h).not.toContain("placeholder=");
       expect(h.indexOf("https://wa.me/1")).toBeGreaterThan(h.indexOf("<dialog"));
     }
   });
