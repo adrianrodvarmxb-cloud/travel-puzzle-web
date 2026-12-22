@@ -1,39 +1,36 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { HERO_POSTER, heroVideoSrc } from '@/home/lib/hero-video';
-import { whenIdle } from '@/perf/lib/idle';
+import { HERO_POSTER, heroVideoHtml } from '@/home/lib/hero-video';
 
 /**
- * REQ-11772: video de fondo de la portada. REQ-11785: debajo va su primer cuadro (lo primero que se pinta y el respaldo).
- * El video se pide cuando la página ya cargó; si no puede reproducirse, queda la imagen.
+ * REQ-11772 / REQ-11785: portada solo con video. Debajo va su primer cuadro (se pinta al instante y es el respaldo);
+ * el video arranca desde el HTML, sin esperar a JavaScript.
  */
 export function HeroVideo({ pauseLabel, playLabel }: { pauseLabel: string; playLabel: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [src, setSrc] = useState<string | null>(null);
+  const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
+  const video = () => box.current?.querySelector('video') ?? null;
 
   useEffect(() => {
-    let alive = true;
-    // Arranca solo, sin esperar toque (PO, 22-12-2026), pero hasta que la página ya cargó: no compite con la imagen.
-    function load() {
-      void whenIdle().then(() => {
-        if (!alive) return;
-        setSrc(heroVideoSrc({
-          width: window.innerWidth,
-          reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-          saveData: !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
-        }));
-      });
+    const v = video();
+    if (!v) return;
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) {
+      v.replaceChildren(); // ahorro de datos: se corta la descarga y queda la imagen
+      v.load();
+      return;
     }
-    if (document.readyState === 'complete') load();
-    else window.addEventListener('load', load, { once: true });
-    return () => { alive = false; window.removeEventListener('load', load); };
+    const playing = () => { setReady(true); setPaused(false); };
+    const pause = () => setPaused(true);
+    v.addEventListener('playing', playing);
+    v.addEventListener('pause', pause);
+    if (!v.paused && v.readyState > 2) playing(); // ya arrancó antes de hidratar
+    return () => { v.removeEventListener('playing', playing); v.removeEventListener('pause', pause); };
   }, []);
 
   const toggle = () => {
-    const v = ref.current;
+    const v = video();
     if (!v) return;
     if (v.paused) void v.play();
     else v.pause();
@@ -46,19 +43,7 @@ export function HeroVideo({ pauseLabel, playLabel }: { pauseLabel: string; playL
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={HERO_POSTER.wide} alt="" fetchPriority="high" className="h-full w-full object-cover" />
         </picture>
-        {src && (
-          <video
-            ref={ref}
-            src={src}
-            autoPlay
-            muted
-            loop
-            playsInline
-            onPlaying={() => { setReady(true); setPaused(false); }}
-            onPause={() => setPaused(true)}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`}
-          />
-        )}
+        <div ref={box} className="absolute inset-0" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: heroVideoHtml() }} />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.55)_0%,rgba(10,19,48,0.4)_45%,rgba(10,19,48,0.6)_80%,#0A1330_100%)]" />
       </div>
       {/* WCAG 2.2.2: lo que se mueve solo más de 5 s se puede pausar. */}
