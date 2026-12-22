@@ -57,7 +57,7 @@ export function EventBookingConfirm({ onBack, policy, isPaid: paidGroup = false,
             {/* REQ-935 (D6): el pago de FREETOUR va siempre aparte, en su página segura; no se suma a otras compras. */}
             {mode === 'pay' && <p className="mb-3 text-xs text-gray-600">El pago de este tour se hace aparte, en una página segura de pago; no se suma a otras compras de tu viaje.</p>}
             <button type="button" onClick={submitBooking} disabled={isSubmitting} className="block w-full rounded-xl bg-[#C12909] px-5 py-4 text-center text-base font-bold text-white hover:opacity-90 disabled:opacity-50">
-              {isSubmitting ? 'Confirmando…' : mode === 'pay' ? 'Reservar e ir a pagar  →' : 'Confirmar reserva  →'}
+              {isSubmitting ? 'Confirmando…' : mode === 'pay' ? 'Ir a pagar  →' : 'Confirmar reserva  →'}
             </button>
           </>
         )}

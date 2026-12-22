@@ -78,7 +78,7 @@ export function TourAvailabilityCalendar({ events, tourId }: TourAvailabilityCal
         eventsByDate,
     });
 
-    // REQ-11788: el horario se elige y «Reservar» continúa (antes la hora saltaba sola y no había botón).
+    // REQ-11788: el horario se elige y «Lo quiero» continúa (antes la hora saltaba sola y no había botón).
     const [slotId, setSlotId] = useState<number | null>(null);
     const [falta, setFalta] = useState(false);
     const slot = eligeSlot(selectedDateEvents, slotId);
@@ -219,6 +219,7 @@ export function TourAvailabilityCalendar({ events, tourId }: TourAvailabilityCal
                     <button type="button" data-reservar-horario onClick={reservar} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[#C12909] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#A32207]">
                         {copy.cta}
                     </button>
+                    <p className="text-center text-sm text-muted-foreground">{copy.sigue}</p>
                 </>
             )}
         </div>

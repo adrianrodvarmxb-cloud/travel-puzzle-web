@@ -6,9 +6,9 @@ const tangol = () => ({ ...fichaEjemplo(), provider: "tangol", externalRef: "480
 
 describe("REQ-11326: botón «Reservar» de la ficha de Tangol hacia /reservar", () => {
   it("REQ-11326: Tangol con id numérico, slug y flujo encendido → enlace a /reservar/<slug> con el texto del idioma", () => {
-    expect(tangolReserveLink(tangol(), true)).toEqual({ href: "/reservar/cementerio-de-la-recoleta-walking-tour", label: "Reservar" });
-    expect(tangolReserveLink({ ...tangol(), lang: "en" }, true)?.label).toBe("Book now");
-    expect(tangolReserveLink({ ...tangol(), lang: "fr" }, true)?.label).toBe("Réserver");
+    expect(tangolReserveLink(tangol(), true)).toEqual({ href: "/reservar/cementerio-de-la-recoleta-walking-tour", label: "Lo quiero", sigue: "Eliges fecha y personas en el siguiente paso." });
+    expect(tangolReserveLink({ ...tangol(), lang: "en" }, true)?.label).toBe("I want it");
+    expect(tangolReserveLink({ ...tangol(), lang: "fr" }, true)?.label).toBe("Je le veux");
   });
 
   it("REQ-11326: sin flujo encendido, otro proveedor, partido (asesor), id no numérico o sin slug → null (asesor, INC-020)", () => {

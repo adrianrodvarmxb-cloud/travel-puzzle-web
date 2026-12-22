@@ -18,7 +18,7 @@ describe("REQ-11788: el calendario se reserva con un botón «Reservar»", () =>
     expect(slotHref(b, { date: "2027-03-28", time: "2:00 PM", tourId: "cl1" })).toBe("/events/2?language=es&date=2027-03-28&time=2%3A00%20PM&tour=cl1");
   });
   it("REQ-11788: textos en los 6 idiomas; otro idioma cae al inglés", () => {
-    expect(slotCopy("es")).toEqual({ cta: "Reservar", falta: "Elige un horario para continuar." });
+    expect(slotCopy("es")).toEqual({ cta: "Lo quiero", sigue: "Eliges personas y datos en el siguiente paso.", falta: "Elige un horario para continuar." });
     for (const l of ["en", "pt", "fr", "de", "it"]) expect(slotCopy(l).falta).not.toBe(slotCopy("es").falta);
     expect(slotCopy("xx")).toEqual(slotCopy("en"));
   });

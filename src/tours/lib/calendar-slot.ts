@@ -1,4 +1,7 @@
 /** REQ-11788 · Elegir horario y reservar con un botón en el calendario de la ficha (UX-02; Civitatis: hora y «Reservar»). Puro. */
+import { LO_QUIERO, SIGUE_PERSONAS } from "@/ficha/lib/lo-quiero";
+import type { FichaLang } from "@/ficha/lib/model";
+
 export interface CalendarSlot { id: number; language: string; date: string }
 
 /** El horario elegido del día a la vista; si el día tiene uno solo, ese. */
@@ -13,12 +16,16 @@ export function slotHref(slot: CalendarSlot, { date, time, tourId }: { date: str
   return `/events/${slot.id}?language=${q(slot.language)}&date=${q(date)}&time=${q(time)}&tour=${q(tourId)}`;
 }
 
-const COPY: Record<string, { cta: string; falta: string }> = {
-  es: { cta: "Reservar", falta: "Elige un horario para continuar." },
-  en: { cta: "Book", falta: "Choose a time to continue." },
-  pt: { cta: "Reservar", falta: "Escolha um horário para continuar." },
-  fr: { cta: "Réserver", falta: "Choisissez un horaire pour continuer." },
-  de: { cta: "Buchen", falta: "Wählen Sie eine Uhrzeit, um fortzufahren." },
-  it: { cta: "Prenota", falta: "Scegli un orario per continuare." },
+const FALTA: Record<FichaLang, string> = {
+  es: "Elige un horario para continuar.",
+  en: "Choose a time to continue.",
+  pt: "Escolha um horário para continuar.",
+  fr: "Choisissez un horaire pour continuer.",
+  de: "Wählen Sie eine Uhrzeit, um fortzufahren.",
+  it: "Scegli un orario per continuare.",
 };
-export const slotCopy = (lang: string) => COPY[lang] ?? COPY.en;
+// REQ-11788
+export function slotCopy(lang: string) {
+  const l = (lang in FALTA ? lang : "en") as FichaLang;
+  return { cta: LO_QUIERO[l], sigue: SIGUE_PERSONAS[l], falta: FALTA[l] };
+}

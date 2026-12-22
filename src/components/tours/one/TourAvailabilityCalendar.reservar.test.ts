@@ -18,11 +18,11 @@ async function pinta(events: unknown[]) {
 }
 const toca = (b: Element | null | undefined) => act(async () => { (b as HTMLElement).click(); });
 
-describe('REQ-11788: el calendario lleva un botón «Reservar»', () => {
-  it('REQ-11788: elegir la hora no navega; sin hora, «Reservar» avisa; con hora, lleva a la reserva', async () => {
+describe('REQ-11788: el calendario lleva un botón «Lo quiero»', () => {
+  it('REQ-11788: elegir la hora no navega; sin hora, «Lo quiero» avisa; con hora, lleva a la reserva', async () => {
     const el = await pinta([ev(1, 'en', '09:40'), ev(2, 'es', '14:00')]);
     const reservar = el.querySelector('[data-reservar-horario]');
-    expect(reservar?.textContent).toBe('Reservar');
+    expect(reservar?.textContent).toBe('Lo quiero');
     await toca(reservar);
     expect(push).not.toHaveBeenCalled();
     expect(el.querySelector('[role=alert]')?.textContent).toBe('Elige un horario para continuar.');
@@ -34,7 +34,7 @@ describe('REQ-11788: el calendario lleva un botón «Reservar»', () => {
     await toca(reservar);
     expect(push.mock.calls[0][0]).toMatch(/^\/events\/2\?language=es&date=2030-01-10&time=.*&tour=cl1$/);
   });
-  it('REQ-11788: con un solo horario ya va elegido y «Reservar» continúa directo', async () => {
+  it('REQ-11788: con un solo horario ya va elegido y «Lo quiero» continúa directo', async () => {
     const el = await pinta([ev(5, 'es', '10:00')]);
     await toca(el.querySelector('[data-reservar-horario]'));
     expect(push.mock.calls[0][0]).toContain('/events/5?');
