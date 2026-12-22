@@ -32,6 +32,11 @@ export function addFormCopy(lang: Lang): AddFormCopy {
   return lang === "en" ? COPY.en : COPY.es;
 }
 
+/** REQ-11728: lo elegido en la ficha pasa al formulario; un boleto que ya no se ofrece no cambia el que está puesto. */
+export function addFormFromFicha(e: { date: string; optionId: string; adults: number; children: number; addonIds: string[] }, optionIds: string[]): { date: string; adults: string; children: string; optionId: string | null; addonIds: string[] } {
+  return { date: e.date, adults: String(e.adults), children: String(e.children), optionId: optionIds.includes(e.optionId) ? e.optionId : null, addonIds: e.addonIds };
+}
+
 const isDay = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 const int = (s: string) => (/^-?\d+$/.test(s.trim()) ? Number(s.trim()) : NaN);
 

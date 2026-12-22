@@ -31,7 +31,7 @@ import type { CarritoResponse } from '@/cart/carrito';
 import { itineraryByDay, totalsByCurrency, type ServerCartLine } from '@/cart/lib/server-store';
 import { TripByDay } from '@/components/cart/TripByDay';
 import { pagoDelViaje } from '@/cart/viaje-deps'; // REQ-11701
-import { idDeLinea } from '@/cart/autorizar';
+import { idDeLinea, type ResumenAutorizacion } from '@/cart/autorizar';
 import { AutorizarViaje } from '@/components/cart/AutorizarViaje';
 import { ViajeAutorizado } from '@/components/cart/ViajeAutorizado';
 import { auth } from '@/lib/auth';
@@ -61,10 +61,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** REQ-11701: lo ya autorizado sale en su propia sección; aquí no se repite ni se puede «Quitar» sin quitar su cobro. */
-const sinAutorizadas = (r: CarritoResponse, ids: string[]): CarritoResponse => {
+const sinAutorizadas = (r: CarritoResponse, ids: string[], precios: ResumenAutorizacion['precios'] = {}): CarritoResponse => {
     const b = r.body as { lines?: ServerCartLine[] } | null;
-    if (ids.length === 0 || !b?.lines) return r;
-    const lines = b.lines.filter((l) => !ids.includes(idDeLinea(l)));
+    if (!b?.lines) return r;
+    const lines = b.lines.filter((l) => !ids.includes(idDeLinea(l))).map((l) => ({ ...l, ...precios[idDeLinea(l)] })); // REQ-11724
     return { ...r, body: { ok: true, lines, days: itineraryByDay(lines), ...totalsByCurrency(lines) } };
 };
 
@@ -190,7 +190,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
         </SectionBoundary>
     );
     const porDia = await loadTripByDay(cartAddOn(env, host), async () => {
-        return sinAutorizadas(await leerCarrito(), pago.autorizadas);
+        return sinAutorizadas(await leerCarrito(), pago.autorizadas, pago.resumen?.precios);
     }, (m) => console.error('[arma-tu-viaje] carrito:', m), lang, await loadFx().catch(() => null) /* REQ-11458 */);
     // REQ-11431 (decisión 44): botón «Revisar mi viaje con Mila» con el código de lectura oculto. Si algo falla, no sale.
     const milaHref = porDia.empty || !carritoMilaOn(env, isPreviewHost(host)) ? null : await (async () => {

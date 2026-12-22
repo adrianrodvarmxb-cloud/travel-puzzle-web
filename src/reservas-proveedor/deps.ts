@@ -138,7 +138,11 @@ export function gestionProveedorDeps(env: Env): DepsGestionProveedor {
 /** REQ-11667: «Datos para el operador» en Mi cuenta: reenvío por el hilo de la reserva (enviar real) y aviso al PO. */
 export function datosOperadorDeps(env: Env): DepsDatosOperador {
   const b = base(env);
-  return { repo: b.repo, enviar: b.pv.enviar, avisarPO: b.pv.avisarPO, ahora: b.ahora, log: b.log };
+  return { repo: b.repo, enviar: b.pv.enviar, avisarPO: b.pv.avisarPO, ahora: b.ahora, log: b.log,
+    piezaAbierta: async (ref, t) => { // REQ-11732
+      const [{ piezaAbierta }, { createCargoRepo }, { secretoViaje }] = await Promise.all([import("@/cart/gestionar-viaje"), import("@/cart/cargo-repo"), import("@/cart/cobrar-pieza-deps")]);
+      return piezaAbierta(ref, t, { repo: createCargoRepo(db()), secreto: secretoViaje(env) });
+    } };
 }
 
 /** REQ-11353: lectura de las solicitudes de un folio para /api/agente/cliente. */

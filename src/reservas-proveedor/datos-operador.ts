@@ -6,9 +6,14 @@ import { avisoDatosEnviados, correoDatos, faltantesParaViajero, validarDatos } f
 import { folioReserva } from "./lib/solicitud";
 import type { ReservasRepo, Solicitud } from "./repo";
 
+/** Quién pide el formulario: el correo de su sesión o, en una pieza del carrito, la firma del enlace de su viaje (sin cuenta). */
+export type Quien = string | { t: unknown };
+
 export interface DepsDatosOperador {
   repo: Pick<ReservasRepo, "todasDe" | "cambiar" | "cliente" | "datosObligatorios">;
   enviar: (c: Correo) => Promise<string>;
+  /** REQ-11732: la firma abre el viaje de esa pieza del carrito y la pieza sigue viva (ni quitada ni sin confirmar). */
+  piezaAbierta(ref: string, t: unknown): Promise<boolean>;
   avisarPO: (asunto: string, texto: string) => Promise<unknown>;
   ahora: Date;
   log?: (m: string) => void;
@@ -16,10 +21,15 @@ export interface DepsDatosOperador {
 
 export interface Pendiente { solicitud: Solicitud; faltantes: DatoReserva[] }
 
-// REQ-11667
-export async function datosPendientes(ref: string, email: string, d: Pick<DepsDatosOperador, "repo">): Promise<Pendiente | null> {
-  const c = await d.repo.cliente(ref);
-  if (!c || !email.trim() || c.email.trim().toLowerCase() !== email.trim().toLowerCase()) return null;
+async function esTitular(ref: string, quien: Quien, d: Pick<DepsDatosOperador, "repo" | "piezaAbierta">): Promise<boolean> {
+  if (typeof quien !== "string") return d.piezaAbierta(ref, quien.t); // REQ-11732
+  const email = quien.trim().toLowerCase();
+  return !!email && (await d.repo.cliente(ref))?.email.trim().toLowerCase() === email;
+}
+
+// REQ-11667 REQ-11732
+export async function datosPendientes(ref: string, quien: Quien, d: Pick<DepsDatosOperador, "repo" | "piezaAbierta">): Promise<Pendiente | null> {
+  if (!(await esTitular(ref, quien, d))) return null;
   for (const s of await d.repo.todasDe(ref)) {
     const faltantes = faltantesParaViajero(await d.repo.datosObligatorios(s.proveedorId), s);
     if (faltantes.length) return { solicitud: s, faltantes };
@@ -30,8 +40,8 @@ export async function datosPendientes(ref: string, email: string, d: Pick<DepsDa
 export type ResultadoDatos = "ok" | "no_encontrada" | "invalido" | "error";
 
 // REQ-11667
-export async function enviarDatosOperador(ref: string, email: string, form: Record<string, unknown>, d: DepsDatosOperador): Promise<{ r: ResultadoDatos; campo?: DatoReserva | "consentimiento" }> {
-  const p = await datosPendientes(ref, email, d);
+export async function enviarDatosOperador(ref: string, quien: Quien, form: Record<string, unknown>, d: DepsDatosOperador): Promise<{ r: ResultadoDatos; campo?: DatoReserva | "consentimiento" }> {
+  const p = await datosPendientes(ref, quien, d);
   if (!p) return { r: "no_encontrada" };
   const v = validarDatos(p.faltantes, form);
   if (!v.ok) return { r: "invalido", campo: v.campo };
