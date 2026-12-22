@@ -58,6 +58,7 @@ describe("REQ-10962: cuerpo «tus datos» de Tangol", () => {
     expect(out).toContain('name="viajero_1_tipo" value="adult"');
     expect(out).toContain('name="viajero_2_tipo" value="child"');
     expect(out).toContain('name="viajero_2_edad"');
+    expect(out).toContain('name="viajero_1_nacimiento"'); // REQ-11769
     expect(out).toContain("3 a 11");
     expect(out).not.toContain('name="viajero_0_edad"');
     expect(out).toContain('name="hotel"');
