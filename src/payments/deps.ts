@@ -163,12 +163,7 @@ export function webhookDeps(): WebhookDeps {
           return { folio: r.folio, cartId: r.cartId, customer: r.stripeCustomerId, email: r.email, setupSessionId: r.setupSessionId, estado: r.estado, idioma: r.idioma, textoVersion: r.textoVersion, lineas: j.lineas, servicios: j.servicios, totalMxn: r.totalMxn };
         },
         tarjeta: (si) => stripe.retrieveSetupIntentCard(si),
-        marcar: async (folio, t, at, cargos) => {
-          const { count } = await prisma.carritoAutorizacion.updateMany({ where: { folio, estado: "pendiente" }, data: { estado: "autorizada", paymentMethod: t.paymentMethod, ultimos4: t.ultimos4, autorizadaAt: at } });
-          if (count === 0) return false;
-          for (const c of cargos) await prisma.carritoCargo.upsert({ where: { folio_itemId: { folio, itemId: c.itemId } }, create: { folio, itemId: c.itemId, montoMxn: c.montoMxn, ...(c.quitada ? { estado: "quitada" } : {}) }, update: {} });
-          return true;
-        },
+        marcar: (folio, t, at, cargos) => createCargoRepo(sql).autorizar(folio, t, at, cargos),
         repetidas: (cartId, folio) => createCargoRepo(sql).vivasDelCarrito(cartId, folio),
         descartar: async (folio, customer) => {
           await prisma.carritoAutorizacion.updateMany({ where: { folio, estado: "pendiente" }, data: { estado: "cerrada" } });

@@ -34,6 +34,14 @@ export function createCargoRepo(db: DbReservas) {
         lineas: Array.isArray(j.lineas) ? j.lineas : [], servicios: j.servicios ?? {}, personas: j.personas, titular: j.titular, cargos,
       };
     },
+    /**
+     * Stripe verificó la tarjeta: crea un cargo por pieza y al final pasa a «autorizada» (solo si seguía «pendiente»). En ese
+     * orden, si algo falla a la mitad el aviso repetido de Stripe lo completa; nunca queda autorizado un viaje sin sus cargos.
+     */
+    async autorizar(folio: string, t: { paymentMethod: string; ultimos4: string }, at: Date, cargos: { itemId: string; montoMxn: number; quitada?: boolean }[]): Promise<boolean> {
+      for (const c of cargos) await db.run(`INSERT OR IGNORE INTO "CarritoCargo" ("folio","itemId","estado","montoMxn","updatedAt") VALUES (?,?,?,?,?)`, folio, c.itemId, c.quitada ? "quitada" : "pendiente", c.montoMxn, at.toISOString());
+      return (await db.run(`UPDATE "CarritoAutorizacion" SET "estado"='autorizada', "paymentMethod"=?, "ultimos4"=?, "autorizadaAt"=? WHERE "folio"=? AND "estado"='pendiente'`, t.paymentMethod, t.ultimos4, at.toISOString(), folio)) > 0;
+    },
     /** El correo de aviso ya salió (condición 3). Solo en un cargo pendiente y sin intento. */
     async marcarCorreo(folio: string, itemId: string, at: Date): Promise<boolean> {
       return (await db.run(`UPDATE "CarritoCargo" SET "correoEnviadoAt"=COALESCE("correoEnviadoAt", ?), "updatedAt"=? WHERE "folio"=? AND "itemId"=? AND "estado"='pendiente' AND "intentos"=0`, at.toISOString(), at.toISOString(), folio, itemId)) > 0;
@@ -103,7 +111,7 @@ export function createCargoRepo(db: DbReservas) {
     },
     /** Piezas del carrito que ya están vivas en un viaje autorizado (`salvo` = el que se está registrando): no se autorizan ni se piden dos veces. */
     async vivasDelCarrito(cartId: string, salvo = ""): Promise<string[]> {
-      return (await db.all<{ itemId: string }>(`SELECT DISTINCT c."itemId" AS "itemId" FROM "CarritoAutorizacion" a JOIN "CarritoCargo" c ON c."folio"=a."folio" WHERE a."cartId"=? AND a."folio"<>? AND c."estado" IN ('pendiente','cobrando','cobrado','rechazado','revisar')`, cartId, salvo)).map((r) => r.itemId);
+      return (await db.all<{ itemId: string }>(`SELECT DISTINCT c."itemId" AS "itemId" FROM "CarritoAutorizacion" a JOIN "CarritoCargo" c ON c."folio"=a."folio" WHERE a."cartId"=? AND a."folio"<>? AND a."estado"<>'pendiente' AND c."estado" IN ('pendiente','cobrando','cobrado','rechazado','revisar')`, cartId, salvo)).map((r) => r.itemId);
     },
     /** Viajes de una cuenta con tarjeta por usar, para Mi cuenta. */
     async deUsuario(userId: string): Promise<string[]> {

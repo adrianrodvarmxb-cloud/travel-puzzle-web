@@ -17,6 +17,20 @@ describe("CarritoAutorizacion y CarritoCargo en D1 (migración 0059)", () => {
     expect(await createCargoRepo(t.db).leer("TPV-20261221-00000000")).toBeNull();
   });
 
+  it("REQ-11701: si la base falla a media autorización, el viaje sigue «pendiente» y el aviso repetido lo completa una sola vez", async () => {
+    const t = carritoDePrueba();
+    t.sql.prepare(`DELETE FROM "CarritoCargo"`).run();
+    t.sql.prepare(`UPDATE "CarritoAutorizacion" SET "estado"='pendiente', "paymentMethod"=NULL`).run();
+    const tarjeta = { paymentMethod: "pm_1QabcDEF", ultimos4: "4242" }, cargos = [{ itemId: PIEZA, montoMxn: 48500 }, { itemId: PIEZA_API, montoMxn: 900, quitada: true }];
+    let n = 0;
+    const falla = createCargoRepo({ ...t.db, run: async (q, ...v) => { if (++n === 2) throw new Error("D1 caída"); return t.db.run(q, ...v); } });
+    await expect(falla.autorizar(FOLIO, tarjeta, AT, cargos)).rejects.toThrow("D1 caída");
+    const r = createCargoRepo(t.db);
+    expect((await r.leer(FOLIO))!.estado).toBe("pendiente");
+    expect([await r.autorizar(FOLIO, tarjeta, AT, cargos), await r.autorizar(FOLIO, tarjeta, AT, cargos)]).toEqual([true, false]);
+    expect(await r.leer(FOLIO)).toMatchObject({ estado: "autorizada", paymentMethod: "pm_1QabcDEF", cargos: { [PIEZA]: { estado: "pendiente", montoMxn: 48500 }, [PIEZA_API]: { estado: "quitada" } } });
+  });
+
   it("REQ-11701: una tarjeta quitada deja la autorización sin tarjeta para cobrar", async () => {
     const t = carritoDePrueba();
     t.sql.prepare(`UPDATE "CarritoAutorizacion" SET "tarjetaQuitadaAt"='2026-12-22T10:00:00.000Z'`).run();
