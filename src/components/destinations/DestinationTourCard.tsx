@@ -13,6 +13,7 @@ import { ExperienceCard } from '@/components/tours/ExperienceCard';
 import { fromDestinationTour } from '@/tours/lib/card-sources';
 import { tourPriceLabel } from '@/tours/lib/price-label';
 import { CardImage } from '@/components/ui/CardImage'; // REQ-11013
+import { seccionesCopy } from '@/destinations/lib/secciones-copy';
 
 /** Oculto desde REQ-170 (la tarjeta usa cardPrice, con MXN aproximado). Se conserva por la regla de no borrar código. */
 export const price = (t: TourCardModel) =>
@@ -73,14 +74,28 @@ function ownTripLabel(t: TourCardModel, rates: FxRates | null, lang: string) {
     return tourPriceLabel(p.amount, p.currency, rates, lang, { providerId: 'agencia' });
 }
 
-export function TourGrid({ tours, rates = null, lang = 'es' }: { tours: TourCardModel[]; rates?: FxRates | null; /** REQ-665 (Gate 3): idioma de la página (servidor). */ lang?: string; /** T5 (REQ-416): la tarjeta única no dice «guía local»; se acepta para no romper ToursByFormat. */ guideCopy?: boolean }) {
+const GRID = 'mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3';
+
+export function TourGrid({ tours, rates = null, lang = 'es', limit = Infinity }: { tours: TourCardModel[]; rates?: FxRates | null; /** REQ-665 (Gate 3): idioma de la página (servidor). */ lang?: string; /** T5 (REQ-416): la tarjeta única no dice «guía local»; se acepta para no romper ToursByFormat. */ guideCopy?: boolean; /** REQ-11735: tarjetas a la vista; las demás van en el HTML, con su enlace, tras «Ver más». */ limit?: number }) {
+    /* REQ-520: tarjeta única (guideCopy de T5 no aplica: la tarjeta nombra al operador sin «guía local»); el precio de pago (REQ-170, D4) se arma aquí en el servidor con idioma fijo. */
+    const item = (t: TourCardModel) => {
+        const label = t.isFreeTour ? null : t.kind === 'own' ? ownTripLabel(t, rates, lang) : tourPriceLabel(t.price, t.currency, rates, lang, { providerId: t.providerId }); // REQ-11211, REQ-11458
+        return <li key={t.id}><ExperienceCard card={fromDestinationTour(t, { price: label ? { main: label.main, approx: label.approx } : null, lang })} /></li>;
+    };
+    const rest = tours.slice(limit);
+    const c = seccionesCopy(lang);
     return (
-        <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {/* REQ-520: tarjeta única (guideCopy de T5 no aplica: la tarjeta nombra al operador sin «guía local»); el precio de pago (REQ-170, D4) se arma aquí en el servidor con idioma fijo. */}
-            {tours.map((t) => {
-                const label = t.isFreeTour ? null : t.kind === 'own' ? ownTripLabel(t, rates, lang) : tourPriceLabel(t.price, t.currency, rates, lang, { providerId: t.providerId }); // REQ-11211, REQ-11458
-                return <li key={t.id}><ExperienceCard card={fromDestinationTour(t, { price: label ? { main: label.main, approx: label.approx } : null, lang })} /></li>;
-            })}
-        </ul>
+        <>
+            <ul className={GRID}>{tours.slice(0, limit).map(item)}</ul>
+            {rest.length > 0 && (
+                <details className="group/mas mt-5">
+                    <summary className="mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center rounded-full border border-white/30 px-6 text-sm font-semibold text-white hover:border-white/60 [&::-webkit-details-marker]:hidden">
+                        <span className="group-open/mas:hidden">{c.verMas(rest.length)}</span>
+                        <span className="hidden group-open/mas:inline">{c.verMenos}</span>
+                    </summary>
+                    <ul className={GRID}>{rest.map(item)}</ul>
+                </details>
+            )}
+        </>
     );
 }
