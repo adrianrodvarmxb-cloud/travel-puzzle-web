@@ -1,3 +1,4 @@
+import type React from 'react';
 import type { FichaLang } from '@/ficha/lib/model';
 import type { AdvisorLinkView } from '@/ficha/lib/panel-view';
 
@@ -11,21 +12,37 @@ const COPY: Record<FichaLang, { title: string; text: string; ready: string }> = 
     it: { title: 'Mila ti accompagna in questa prenotazione', text: 'Assistente con IA su WhatsApp: risponde ai tuoi dubbi prima e dopo la prenotazione.', ready: 'Il tuo acquisto resta aperto qui.' },
 };
 
+export const MILA_TARJETA = 'flex w-full items-start gap-3 rounded-2xl border border-[#EAF54F]/60 bg-[#EAF54F]/10 p-3 md:p-4 text-left text-white transition-colors hover:bg-[#EAF54F]/20';
+
+export function MilaIcono() {
+    return (
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EAF54F] text-[#0A1330]">
+            <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6"><path d="M10 3.5 11.6 8.4 16.5 10 11.6 11.6 10 16.5 8.4 11.6 3.5 10 8.4 8.4Z" /><path d="M18 14.5 18.8 16.7 21 17.5 18.8 18.3 18 20.5 17.2 18.3 15 17.5 17.2 16.7Z" /></svg>
+        </span>
+    );
+}
+
+/** Contenido de la tarjeta; quien la usa pone la liga (WhatsApp) o el botón (plática en la página). */
+export function MilaTarjeta({ title, text, ready, cta }: { title: string; text: string; ready?: string; cta: React.ReactNode }) {
+    return (
+        <>
+            <MilaIcono />
+            <span className="min-w-0">
+                <span className="block font-display font-bold leading-tight">{title}</span>
+                <span className="mt-1 block text-sm text-white/85">{text}</span>
+                {ready && <span className="block text-sm font-semibold">{ready}</span>}
+                <span className="mt-2 block text-sm font-semibold text-[#EAF54F] underline underline-offset-4">{cta}</span>
+            </span>
+        </>
+    );
+}
+
 /** REQ-11760 · Mila arriba de cada paso de la reserva. Toda la tarjeta es la liga; recibe solo la vista (ISP) y no pinta nada si la ayuda no es Mila. */
 export function MilaAcompana({ view, lang }: { view: AdvisorLinkView | null; lang: FichaLang }) {
     if (view?.kind !== 'mila') return null;
-    const c = COPY[lang] ?? COPY.es;
     return (
-        <a data-ayuda="mila" href={view.href} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 rounded-2xl border border-[#EAF54F]/60 bg-[#EAF54F]/10 p-3 md:p-4 text-white transition-colors hover:bg-[#EAF54F]/20">
-            <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EAF54F] text-[#0A1330]">
-                <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6"><path d="M10 3.5 11.6 8.4 16.5 10 11.6 11.6 10 16.5 8.4 11.6 3.5 10 8.4 8.4Z" /><path d="M18 14.5 18.8 16.7 21 17.5 18.8 18.3 18 20.5 17.2 18.3 15 17.5 17.2 16.7Z" /></svg>
-            </span>
-            <span className="min-w-0">
-                <span className="block font-display font-bold leading-tight">{c.title}</span>
-                <span className="mt-1 block text-sm text-white/85">{c.text}</span>
-                <span className="block text-sm font-semibold">{c.ready}</span>
-                <span className="mt-2 block text-sm font-semibold text-[#EAF54F] underline underline-offset-4">{view.cta} <span aria-hidden="true">→</span></span>
-            </span>
+        <a data-ayuda="mila" href={view.href} target="_blank" rel="noopener noreferrer" className={MILA_TARJETA}>
+            <MilaTarjeta {...(COPY[lang] ?? COPY.es)} cta={<>{view.cta} <span aria-hidden="true">→</span></>} />
         </a>
     );
 }

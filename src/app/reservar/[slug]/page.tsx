@@ -6,6 +6,9 @@ import { SiteFooter } from '@/components/home/v2/SiteFooter';
 import { siteFooterFromEnv } from '@/layout/lib/site-footer';
 import { AdvisorLink } from '@/components/ficha/panel/AdvisorLink';
 import { MilaAcompana } from '@/components/reserva/MilaAcompana'; // REQ-11760
+import { MilaChat } from '@/components/reserva/MilaChat'; // REQ-11767
+import { MILA_CHAT_COPY, milaChatOn } from '@/booking/lib/mila-chat';
+import { longDayIn } from '@/cart/lib/copy';
 import { FlowStepper, type FlowStepBodies } from '@/components/reserva/FlowStepper';
 import { TangolDateTimeBody, TangolPeopleBody } from '@/components/reserva/TangolSteps';
 import { TangolDetailsBody } from '@/components/reserva/TangolDetails';
@@ -93,11 +96,17 @@ export default async function ReservarPage({ params, searchParams }: Props) {
     const vuelta = tangol && absoluteUrl(env.SITE_URL ?? 'https://travelpuzzle.com.mx', `${base.steps[0].href.split('?')[0]}?${tangolQuery({ paso: base.current, date: tangol.date, option: tangol.option?.code ?? null, people: tangol.people })}`);
     const mila = advisor && vuelta ? { ...advisor, href: conVuelta(advisor.href, vuelta, lang) } : advisor;
 
+    // REQ-11767: con la plática encendida, la tarjeta abre a Mila aquí mismo; WhatsApp queda como segunda salida.
+    const compra = { slug, paso: base.current === 'advisor' ? 'date-time' as const : base.current, fecha: tangol?.date ?? null, opcion: tangol?.option?.code ?? null, adultos: tangol?.people.adults ?? 0, ninos: tangol?.people.children ?? 0, bebes: tangol?.people.infants ?? 0 };
+    const ayuda = mila?.kind === 'mila' && milaChatOn(env, h.get('host'))
+        ? <MilaChat copy={MILA_CHAT_COPY[lang]} whatsappHref={mila.href} compra={compra} resumen={[f.title, compra.fecha && longDayIn(compra.fecha, lang)].filter(Boolean).join(' · ')} />
+        : <MilaAcompana view={mila} lang={lang} />;
+
     return (
         <div className="min-h-screen bg-background">
             <Navbar />
             <main className="tp-dark py-8">
-                <FlowStepper page={page} lang={lang} bodies={bodies} fallback={<AdvisorLink view={advisor} />} help={<MilaAcompana view={mila} lang={lang} />} backLabel={BACK[lang]} />
+                <FlowStepper page={page} lang={lang} bodies={bodies} fallback={<AdvisorLink view={advisor} />} help={ayuda} backLabel={BACK[lang]} />
             </main>
             <SiteFooter {...siteFooterFromEnv(env)} />
         </div>
