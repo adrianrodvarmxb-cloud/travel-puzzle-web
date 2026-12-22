@@ -39,6 +39,8 @@ const shared = createSharedCache({
 /** Políticas (segundos). El catálogo se sincroniza una vez al día; 5–60 min es seguro. */
 export const POLICY = {
   toursList: { ttlSec: 300, staleSec: 3600 },
+  /** REQ-11454: viajes del sitemap (558 filas × 458 al día con 5 min). */
+  sitemapViajes: { ttlSec: 3600, staleSec: 6 * 3600 },
   /**
    * REQ-11531 (prueba de carga de la nota en Milenio, 18-12-2026): la disponibilidad en vivo de los proveedores (FREETOUR,
    * Big Bus) iba al proveedor en cada visita a la ficha. 1 minuto compartido: en un pico, una llamada por ficha y minuto, no
@@ -69,9 +71,10 @@ export const POLICY = {
   homeCatalogo: { ttlSec: 86400, staleSec: 86400 },
   /**
    * REQ-11454 (reporte de D1 del 17-12-2026, run 50067639290): ciudades de los complementos en modo solicitud (Big Bus…),
-   * sin caché: 6,042 lecturas al día de Trip + Agency (3.4 M filas). 30 min; la copia vencida sirve 6 h.
+   * sin caché: 6,042 lecturas al día de Trip + Agency (3.4 M filas). La copia vencida sirve 6 h.
+   * 3 h y no 30 min (reporte del 21-12-2026: 762 lecturas = 0.43 M), igual que el árbol de destinos donde se anuncian.
    */
-  companionCities: { ttlSec: 1800, staleSec: 6 * 3600 },
+  companionCities: { ttlSec: 3 * 3600, staleSec: 6 * 3600 },
   /**
    * REQ-11412: árbol de destinos (`getDestinations`): cada armado lee ~37 mil filas (todos los tours listados con sus
    * títulos) y con 5 min corría ~1,470 veces al día (~55 M filas). 30 min; la copia vencida sirve 1 h como antes.
