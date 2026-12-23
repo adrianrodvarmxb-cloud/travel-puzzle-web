@@ -3347,7 +3347,8 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-10933 | Controles de la ficha ≥ 44 px y foco visible | Anexo 4.8 | `Breadcrumbs.tsx`, `EnBreveBlock.tsx`, `PreguntasBlock.tsx`, `Navbar.tsx`, `src/scripts/toque-ficha.ts` | `ficha/blocks/toque-ficha.test.ts` | EN CURSO (falta medir en producción) |
-| REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |
+| REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | CUMPLIDO |
+| REQ-11622 | El boleto de Big Bus en Mi cuenta nombra al operador | NUEVO (libro H-93) | `src/accounts/lib/voucher-view.ts`, `src/accounts/deps.ts` | `src/accounts/lib/voucher-view.test.ts` | EN CURSO |
 | REQ-12231 | Cada pantalla de /admin exige sesión vigente | NUEVO (escaneo 23-12) | `src/trips/lib/admin-routes.ts`, `src/middleware.ts`, `src/app/admin/**/page.tsx` | `src/trips/lib/admin-routes.test.ts` | CUMPLIDO |
 | REQ-12232 | El HTML del proveedor no deja etiquetas a medias | NUEVO (escaneo 23-12) | `src/ficha/lib/text.ts` | `src/ficha/lib/text.sec.test.ts` | CUMPLIDO |
 | REQ-12233 | Un idioma inventado no rearma el catálogo | NUEVO (escaneo 23-12) | `src/catalog/lib/idioma.ts`, `snapshot.ts` | `src/catalog/lib/idioma.test.ts` | CUMPLIDO |
