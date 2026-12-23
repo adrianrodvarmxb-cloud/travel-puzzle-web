@@ -1,4 +1,5 @@
 /** Dependencias reales de las cuentas de cliente (D1 y Resend). REQ-1591…1594 y REQ-1599. */
+import { AGENCY_NAME } from '@/octo/deps';
 import { getD1, getPrisma } from "@/lib/prisma";
 import { ACCOUNTS_ENABLED } from "@/lib/features";
 import { getTourSummary } from "@/booking/tour-summary";
@@ -102,7 +103,7 @@ export function accountVoucherDeps(): AccountVoucherDeps {
       const r = await prisma.payment.aggregate({ where: { requestId, status: "paid" }, _sum: { amountCentavos: true } });
       return r._sum.amountCentavos ?? null;
     },
-    marca: { logoUrl: `${site}/brand/logo-tp-oscuro.png`, siteUrl: site, ...(wa ? { whatsapp: wa } : {}) },
+    marca: { logoUrl: `${site}/brand/logo-tp-oscuro.png`, siteUrl: site, operador: AGENCY_NAME /* REQ-11622 */, ...(wa ? { whatsapp: wa } : {}) },
   };
 }
 
