@@ -139,6 +139,11 @@ export default {
       const largas = new Request("https://internal/api/cron/descripciones-largas", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
       ctx.waitUntil(handler.fetch(largas, env, ctx).then(async (res: Response) => console.log(`[cron] descripciones-largas → ${res.status} ${await res.text()}`)));
     }
+    // REQ-12275: cada 10 minutos (5, 15, 25…), lo que escribió el guía en la conversación de las reservas en curso.
+    if (ahora.getUTCMinutes() % 10 === 5) {
+      const chat = new Request("https://internal/api/cron/conversaciones", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+      ctx.waitUntil(handler.fetch(chat, env, ctx).then(async (res: Response) => console.log(`[cron] conversaciones → ${res.status} ${await res.text()}`)));
+    }
     // Cada 5 minutos: recordatorios y reseña post-tour.
     if (new Date().getUTCMinutes() % 5 === 0) {
       const emails = new Request("https://internal/api/cron/booking-emails", {

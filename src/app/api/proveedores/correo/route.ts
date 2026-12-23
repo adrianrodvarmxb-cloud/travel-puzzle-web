@@ -25,6 +25,16 @@ export async function POST(request: Request) {
     if (!proveedoresEncendido(env)) return NextResponse.json({ success: true, skipped: 'proveedores_off' });
     const m = await PostalMime.parse(await request.arrayBuffer());
     const { repo, subir, avisarPO, expedientes } = proveedoresDeps(env); // REQ-11296
+    // REQ-12277: el viajero contesta el correo de su reserva → entra a la conversación con su guía.
+    if (!autenticacionFallida(Object.fromEntries((m.headers ?? []).map((h) => [h.key, h.value])))) {
+        try {
+            const [{ viajeroPorCorreo }, { conversacionDeps }] = await Promise.all([import('@/agente/conversacion'), import('@/agente/conversacion-deps')]);
+            const r = await viajeroPorCorreo({ de: m.from?.address ?? '', asunto: m.subject ?? '', texto: m.text ?? '' }, conversacionDeps(env));
+            if (r.estado === 'enviado') return NextResponse.json({ success: true, guia: r.ref });
+        } catch (e) {
+            console.error('[conversaciones]', (e as Error).message);
+        }
+    }
     // REQ-11697: si escribe un cliente del formulario, Mila le contesta en el hilo y no pasa a proveedores.
     if (CORREO_CLIENTE_ON) {
         const encabezados = Object.fromEntries((m.headers ?? []).map((h) => [h.key, h.value]));
