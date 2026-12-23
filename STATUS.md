@@ -5,6 +5,11 @@
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-10935 | Máximo de personas y tipo de grupo en Datos clave, solo con dato | NUEVO | `src/ficha/lib/key-facts.ts`, `src/ficha/adapters/trip.ts` | `key-facts.test.ts`, `adapters/trip.test.ts` | EN CURSO (falta OK visual y publicar) |
+## Al 23-12-2026 (REQ-10940: insignia de guía en español)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-10940 | Insignia de guía en español solo con el dato | RETRO | `src/ficha/lib/taxonomy-view.ts`, `src/taxonomy/lib/attributes.ts` | `src/ficha/lib/taxonomy-view.test.ts` | CUMPLIDO |
 
 ## Al 23-12-2026: auditorías de accesibilidad, promesas de ficha, SEO de código y código engañoso (solo foliado)
 
