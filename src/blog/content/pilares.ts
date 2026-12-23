@@ -130,7 +130,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
     ],
   },
   "free-tours": {
-    aprobado: false, // REQ-12050: falta el OK de Adri
+    aprobado: true, // REQ-12050: OK de Adri, 23-12-2026
     respuesta: "Un free tour es un recorrido a pie con guía local que reservas sin pagar; al terminar, le das al guía lo que consideres justo. Sirve para ubicarte al llegar. Para entrar a museos, ir en grupo chico o salir de la ciudad, te conviene una [visita guiada con costo](/tours?search=visita%20guiada).",
     portada: "tours-a-pie-en-londres-huelga-metro-diciembre-2026/puente",
     sections: [
