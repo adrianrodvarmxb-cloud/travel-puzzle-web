@@ -25,7 +25,7 @@ Ninguna sesión, agente ni tarea programada le manda una tarjeta o pregunta al P
 2. Lo escrito: el hilo de correo completo con el proveedor (cuerpo y adjuntos) y su expediente.
 3. Lo decidido: la memoria del proyecto (`MEMORY.md` y sus documentos), `docs/` (gates firmados), `docs/requisitos.md` y este archivo.
 4. La regla de decisión del PO (10-12-2026): decidir como los referentes (Viator, GetYourGuide, Civitatis) + lo que define cada proveedor.
-- Decisiones de UX/UI (PO, 22-12-2026; REQ-11771): se resuelven con `docs/guia-ux-ui-referentes.md` (Nielsen Norman, Apple, Google y Baymard) sin preguntar. Solo se pregunta lo que la guía no resuelva, y las opciones salen de ahí, con su fuente. No sustituye el OK visual antes de publicar.
+- Decisiones de UX/UI (PO, 22-12-2026; REQ-11771): se resuelven con `docs/guia-ux-ui-referentes.md` (Nielsen Norman, Apple, Google y Baymard) sin preguntar. Solo se pregunta lo que la guía no resuelva, y las opciones salen de ahí, con su fuente. Antes de publicar algo visible siempre se revisan mejoras con la guía, no solo incumplimientos (PO, 22-12-2026; REQ-11823). No sustituye el OK visual antes de publicar.
 Si una de las cuatro lo resuelve, NO se pregunta: se aplica y se le avisa en una línea con la fuente (cláusula y página, correo, fecha de la decisión). Solo se pregunta lo que ninguna resuelve, o lo que mueve dinero, es legal/firma, público o irreversible, y la tarjeta dice por qué no lo resolvieron las cuatro. Una pregunta del PO en el chat («quiero X») ya es la decisión: no se le pregunta de nuevo con otra opción recomendada.
 
 ## Lecciones que se repiten (PO, 18-12-2026, tarjeta «Sí, todas»; fuente en el repo privado: `travel-puzzle-privado/docs/lecciones.md`)

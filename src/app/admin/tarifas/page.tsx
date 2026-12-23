@@ -7,8 +7,8 @@ import { vistaPrevia } from '@/proveedores/tarifa';
 import { TarifaAvisoControl } from '@/components/admin/TarifaAvisoControl';
 import { TarifaViajeSelector, type ViajeElegible } from '@/components/admin/TarifaViajeSelector';
 
-const ETIQUETA: Record<string, string> = { por_confirmar: 'Por confirmar', falta_fecha: 'Mila pidió la fecha', falta_monto: 'Sin monto claro', confirmado: 'Confirmado (cambia el día que rige)' };
-const SIN_CONCEPTO = 'Mila preguntó a qué precio aplica'; // REQ-11695
+const ETIQUETA: Record<string, string> = { por_confirmar: 'Por confirmar', falta_fecha: 'Falta la fecha: pregunta en borradores', falta_monto: 'Sin monto claro', confirmado: 'Confirmado (cambia el día que rige)' };
+const SIN_CONCEPTO = 'Falta a qué precio aplica: pregunta en borradores'; // REQ-11695, REQ-11156
 
 const conceptos = (s?: string | null): CambioConcepto[] => { try { const v = JSON.parse(s ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 

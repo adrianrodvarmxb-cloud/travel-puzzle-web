@@ -78,11 +78,13 @@ export interface TripFichaUnicaProps {
     crumbs?: { name: string; href: string }[];
     /** REQ-11756: cambia /viajes/… por su ficha de /destinos, sin 301. */
     finTrip?: <T extends { path: string }>(t: T) => T;
+    /** REQ-11731: enlaces a las atracciones que visita, antes del pie. */
+    nav?: React.ReactNode;
 }
 
 /** La ficha con la plantilla única, o null para que la ruta pinte la de hoy. */
 // REQ-10870
-export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTrip = (t) => t }: TripFichaUnicaProps): Promise<React.ReactElement | null> {
+export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTrip = (t) => t, nav }: TripFichaUnicaProps): Promise<React.ReactElement | null> {
     const { trip, translations: tr, fx } = data;
     const lang = await getRouteLanguage();
     const fichaLang = (['es', 'en', 'pt', 'fr', 'de', 'it'].includes(lang) ? lang : 'es') as FichaLang;
@@ -142,7 +144,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
     // REQ-10820: lo que la URL trae y es válido para esta ficha (fecha, personas, opción).
     const prellenado = leerPrefill(query, unica.ficha);
     // REQ-3423: compra directa de Big Bus solo con BIGBUS_OCTO_ENABLED y ciudad OCTO; sin ella, el panel cae al asesor (INC-020).
-    const bigBusRef = bigBusOctoConfig(env) ? bigBusRefForTrip(trip.id, Object.keys(bigBusCities).filter((k) => !k.startsWith('_')), trip.code, bigBusCities._codigos) : null;
+    const bigBusRef = bigBusOctoConfig(env, h.get('host')) ? bigBusRefForTrip(trip.id, Object.keys(bigBusCities).filter((k) => !k.startsWith('_')), trip.code, bigBusCities._codigos) : null;
     const form = {
         tripId: trip.id, custom: trip.kind === 'personalizado', currency: trip.currency, lang, returnPath: path,
         options: trip.options.map((o) => ({ ...o, name: L(`options.${o.id}.name`, o.name) })), availability: trip.availability,
@@ -158,6 +160,8 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
         'request-form': () => (
             <div className="space-y-5" data-control-viaje="cotizacion">
                 {marca && <OpcionesDeMarca marca={marca.marca} opciones={marca.opciones} actual={trip.id} lang={lang} />}
+                {/* REQ-3423: el viaje en modo cotización lleva la caja de Big Bus encima de la solicitud (solo si la API la ofrece). */}
+                {bigBusRef && <SectionBoundary name="compra-bigbus"><BigBusBuyBox cityRef={bigBusRef} lang={lang === 'en' ? 'en' : 'es'} today={new Date().toISOString().slice(0, 10)} /></SectionBoundary>}
                 {calendario && trip.kind !== 'personalizado' ? (
                     // REQ-11147: un clic en el calendario llena la fecha de la solicitud.
                     <SectionBoundary name="calendario-viaje">
@@ -199,6 +203,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
                     mobileBar={<MobileBar view={mobileBarView(unica.page.panel, unica.ficha.lang)} />}
                 />
             </div>
+            {nav}
             <SiteFooter contact={{ whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials }} helpEnabled={isHelpVisible(env.BOOKINGS_ENABLED)} />
         </div>
     );

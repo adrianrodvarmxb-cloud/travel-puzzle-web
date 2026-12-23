@@ -6,14 +6,14 @@ const idiomaCliente = (l: string): IdiomaCliente => (["es", "en", "pt", "fr", "i
 import type { EstadoFolio } from "./lib/gracias";
 
 export interface GraciasIo {
-  pago(ref: string): Promise<{ estado: string; centavos: number; checkoutUrl: string | null; expira: Date | null; actualizado: Date | null } | null>;
+  pago(ref: string): Promise<{ estado: string; centavos: number; checkoutUrl: string | null; expira: Date | null; actualizado: Date | null; /** REQ-11154: pago con enlace (cobro directo), sin retención. */ conEnlace?: boolean } | null>;
   corteEnviada(ref: string): Promise<string | null>;
 }
 
-// REQ-11373
+// REQ-11373; REQ-11154: un pago con enlace nunca habla de retención
 export async function cargarEstadoFolio(ref: string, lang: string, io: GraciasIo): Promise<EstadoFolio> {
   const p = await io.pago(ref);
-  if (!p) return { pago: null, confirmarAntesDe: null };
+  if (!p || p.conEnlace) return { pago: null, confirmarAntesDe: null };
   const corteAt = p.estado === "held" ? await io.corteEnviada(ref).catch(() => null) : null;
   const iso = p.estado === "held" ? confirmarAntesDeIso({ corteAt, heldAt: p.actualizado }) : null;
   return {
@@ -30,11 +30,11 @@ export async function graciasIo(): Promise<GraciasIo> {
   const repo = createReservasRepo({ all: <T,>(sql: string, ...v: unknown[]) => p.$queryRawUnsafe<T[]>(sql, ...v), run: (sql: string, ...v: unknown[]) => p.$executeRawUnsafe(sql, ...v) });
   return {
     async pago(ref) {
-      const r = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true } });
+      const r = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, status: true } });
       if (!r) return null;
       const x = await prisma.payment.findFirst({ where: { requestId: r.id }, orderBy: { createdAt: "desc" },
         select: { status: true, amountCentavos: true, checkoutUrl: true, expiresAt: true, updatedAt: true } });
-      return x ? { estado: x.status, centavos: x.amountCentavos, checkoutUrl: x.checkoutUrl ?? null, expira: x.expiresAt ?? null, actualizado: x.updatedAt ?? null } : null;
+      return x ? { estado: x.status, centavos: x.amountCentavos, checkoutUrl: x.checkoutUrl ?? null, expira: x.expiresAt ?? null, actualizado: x.updatedAt ?? null, conEnlace: r.status === "quoted" } : null;
     },
     corteEnviada: (ref) => repo.corteEnviada(ref),
   };

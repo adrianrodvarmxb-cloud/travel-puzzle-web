@@ -16,8 +16,8 @@ describe("REQ-11576: título de país «desde México» (G-MX1, Adri 18-12-2026)
     expect(tituloPais(conCircuito, "es")).toBe(`Viajes a ${peru.name} desde México: circuitos y tours | Travel Puzzle`);
     expect(countryPage(conCircuito, site).meta.title).toBe(`Viajes a ${peru.name} desde México: circuitos y tours | Travel Puzzle`);
   });
-  it("REQ-11576: sin circuitos no promete circuitos: «Tours en {país} desde México: free tours y excursiones»", () => {
-    expect(countryPage(peru, site).meta.title).toBe(`Tours en ${peru.name} desde México: free tours y excursiones | Travel Puzzle`);
+  it("REQ-11576: sin circuitos no promete circuitos: «Tours en {país} desde México: excursiones y free tours»", () => {
+    expect(countryPage(peru, site).meta.title).toBe(`Tours en ${peru.name} desde México: excursiones y free tours | Travel Puzzle`);
   });
   it("REQ-11576: México y los demás idiomas conservan el título de antes", () => {
     const mx = tree.find((c) => c.iso2 === "MX")!;
@@ -31,7 +31,7 @@ describe("REQ-11576: título de país «desde México» (G-MX1, Adri 18-12-2026)
     expect(d.length).toBeLessThanOrEqual(160);
   });
   it("REQ-11576: con más ciudades la lista cierra con un solo «y»: «París, Niza, Lyon y más»", () => {
-    expect(descripcionPais(peru, "es", "París, Niza y Lyon", true)).toContain("en París, Niza, Lyon y más desde México");
-    expect(descripcionPais(peru, "es", "París, Niza y Lyon", false)).toContain("en París, Niza y Lyon desde México");
+    expect(descripcionPais(peru, "es", "París, Niza y Lyon", true)).toContain("en París, Niza, Lyon y más.");
+    expect(descripcionPais(peru, "es", "París, Niza y Lyon", false)).toContain("en París, Niza y Lyon.");
   });
 });

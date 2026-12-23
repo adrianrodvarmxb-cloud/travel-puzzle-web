@@ -3,9 +3,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ComplementsHub } from "./ComplementsHub";
 import { DEFAULT_REGISTRY, hubModel } from "@/companions/lib/registry";
+import { trasladosCopy } from "@/transfers/lib/hub-copy";
 
 const groups = hubModel(DEFAULT_REGISTRY, { whatsapp: "525536490320", citiesByEntry: { bigbus: ["Londres"] } });
-const html = renderToStaticMarkup(createElement(ComplementsHub, { groups, transferWidgetSrc: "https://tpwgts.com/content?x=1" }));
+const html = renderToStaticMarkup(createElement(ComplementsHub, { groups, transferWidgetSrc: "https://tpwgts.com/content?x=1", labels: trasladosCopy("es").labels }));
 
 describe("Sección independiente de complementos", () => {
   it("REQ-121: lista Transporte con traslados y bus turístico, cada uno con quién cobra", () => {

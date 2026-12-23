@@ -369,6 +369,7 @@ export function sweepDeps(): SweepDeps {
     async markNoticed(id) {
       await prisma.freetourBookingEmail.upsert({ where: { refNumber_kind: { refNumber: id, kind: KIND } }, create: { refNumber: id, kind: KIND }, update: {} });
     },
+    estadoRetencion: (pi) => createStripeClient({ secretKey: env().STRIPE_SECRET_KEY ?? "", fetch, apiBase: env().STRIPE_API_BASE }).paymentIntentStatus(pi), // REQ-11765
     cancel: base.cancel, markReleased: base.markReleased, setRequestStatus: base.setRequestStatus,
     sendCustomer: base.sendCustomer, sendTeam: base.sendTeam,
     ...(base.alternativas ? { alternativas: base.alternativas } : {}), // REQ-11360

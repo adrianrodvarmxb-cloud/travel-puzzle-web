@@ -22,7 +22,7 @@ describe("REQ-11360: settleHold y el barrido mandan las alternativas al liberar"
     const sendCustomer = vi.fn(async (_m: { to: string; text: string }) => "m");
     const d: SweepDeps = { enabled: true, now: new Date("2026-12-12T00:00:00Z"), siteUrl: "https://tp.test", logoUrl: "l",
       listHeld: vi.fn(async () => [{ payment: { id: "p", paymentIntent: null, amountCentavos: 1000, kind: "total" as const }, request: { id: "r", ref: "SOL-2", tripTitle: "T", email: "a@b.c", firstName: "A" }, heldAt: new Date("2026-12-01T00:00:00Z") }]),
-      wasNoticed: vi.fn(async () => true), markNoticed: vi.fn(), cancel: vi.fn(), markReleased: vi.fn(async () => true), setRequestStatus: vi.fn(async () => undefined),
+      wasNoticed: vi.fn(async () => true), markNoticed: vi.fn(), estadoRetencion: async () => "canceled", cancel: vi.fn(), markReleased: vi.fn(async () => true), setRequestStatus: vi.fn(async () => undefined),
       sendCustomer, sendTeam: vi.fn(async () => "m"), alternativas: vi.fn(async () => { throw new Error("D1"); }) };
     expect(await runHoldSweep(d)).toMatchObject({ expired: 1 });
     expect(sendCustomer.mock.calls[0][0].text).toContain("No se te cobró nada.");

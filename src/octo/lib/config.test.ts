@@ -40,3 +40,12 @@ describe("octoHeaders", () => {
     expect(octoHeaders({ baseUrl: VENTRATA_OCTO_BASE_URL, apiKey: "abc", env: "live" })["Content-Type"]).toBeUndefined();
   });
 });
+
+describe("REQ-3329: Big Bus en «preview»", () => {
+  const env = { BIGBUS_OCTO_ENABLED: "preview", BIGBUS_OCTO_API_KEY: "k" };
+  it("REQ-3329: solo en versiones sin tráfico; en producción y sin host, apagada", () => {
+    expect(bigBusOctoConfig(env, "pr-1-travel-puzzle-web.x.workers.dev")?.env).toBe("test");
+    expect(bigBusOctoConfig(env, "www.travelpuzzle.com.mx")).toBeNull();
+    expect(bigBusOctoConfig(env)).toBeNull();
+  });
+});

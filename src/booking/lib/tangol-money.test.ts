@@ -67,11 +67,16 @@ describe("REQ-11324: precio por persona y total en pesos finales, la misma cifra
 
   it("REQ-11324: el encabezado del paso de reserva va en pesos finales por persona, no en USD; sin tipo de cambio queda el texto del proveedor", () => {
     const price = { amount: 172, currency: "USD", per: "person" as const };
-    expect(summaryPriceText(price, "USD $172 por persona", fx, "es")).toBe(`${formatAmount(pesosFinales(172, "USD", fx)!, "MXN", "es")} por persona`);
+    expect(summaryPriceText(price, "USD $172 por persona", fx, "es")).toBe(`Desde ${formatAmount(pesosFinales(172, "USD", fx)!, "MXN", "es")} por persona`);
     expect(summaryPriceText(price, "USD $172 por persona", fx, "es")).not.toContain("USD");
     expect(summaryPriceText(price, "USD $172 por persona", null, "es")).toBe("USD $172 por persona");
     expect(summaryPriceText({ ...price, amount: 0 }, "Gratis", fx, "es")).toBe("Gratis");
     expect(summaryPriceText(null, null, fx, "es")).toBeNull();
+  });
+
+  it("REQ-11783: el encabezado dice «Desde» en los 6 idiomas: la opción elegida puede costar más que la más barata", () => {
+    const price = { amount: 569, currency: "USD", per: "person" as const };
+    expect((["es", "en", "pt", "de", "fr", "it"] as const).map((l) => summaryPriceText(price, null, fx, l)!.split(" MXN")[0])).toEqual(["Desde", "From", "A partir de", "Ab", "À partir de", "Da"]);
   });
 
   it("REQ-11458: en /reservar, junto a los pesos va «Equivale a $X USD» en el encabezado y en el total (regla del PO del 17-12-2026 en todos los lugares)", () => {

@@ -1,4 +1,5 @@
 /** Cómo se aparta un tour desde su ficha. Funciones puras (gate 3 y 4 de la auditoría de diseño, nov 2026). */
+import { LO_QUIERO } from "@/ficha/lib/lo-quiero"; // REQ-11788
 import { advisorConfirmation } from "@/ficha/lib/payment-copy";
 export type BookingMode = "advisor" | "calendar";
 
@@ -35,22 +36,22 @@ const ES: BookingCopy = {
   advisorTitle: "Apártalo con un asesor",
   advisorSub: advisorConfirmation("es"), // REQ-10653: plazo único de confirmación
   advisorCta: "Hablar con un asesor",
-  barCta: (m: BookingMode) => (m === "advisor" ? "Apartar con un asesor" : "Reservar"),
+  barCta: (m: BookingMode) => (m === "advisor" ? "Apartar con un asesor" : LO_QUIERO.es),
 };
 
 const EN: BookingCopy = {
   advisorTitle: "Book it with an advisor",
   advisorSub: advisorConfirmation("en"), // REQ-10653
   advisorCta: "Talk to an advisor",
-  barCta: (m) => (m === "advisor" ? "Book with an advisor" : "Book now"),
+  barCta: (m) => (m === "advisor" ? "Book with an advisor" : LO_QUIERO.en),
 };
 
 // REQ-11427 REQ-11527: pt/fr/de/it (antes caían al inglés).
 const OTROS: Record<string, BookingCopy> = {
-  pt: { advisorTitle: "Reserve com um consultor", advisorSub: advisorConfirmation("pt"), advisorCta: "Falar com um consultor", barCta: (m) => (m === "advisor" ? "Reservar com um consultor" : "Reservar") },
-  fr: { advisorTitle: "Réservez avec un conseiller", advisorSub: advisorConfirmation("fr"), advisorCta: "Parler à un conseiller", barCta: (m) => (m === "advisor" ? "Réserver avec un conseiller" : "Réserver") },
-  de: { advisorTitle: "Mit einem Berater buchen", advisorSub: advisorConfirmation("de"), advisorCta: "Mit einem Berater sprechen", barCta: (m) => (m === "advisor" ? "Mit einem Berater buchen" : "Jetzt buchen") },
-  it: { advisorTitle: "Prenota con un consulente", advisorSub: advisorConfirmation("it"), advisorCta: "Parla con un consulente", barCta: (m) => (m === "advisor" ? "Prenota con un consulente" : "Prenota") },
+  pt: { advisorTitle: "Reserve com um consultor", advisorSub: advisorConfirmation("pt"), advisorCta: "Falar com um consultor", barCta: (m) => (m === "advisor" ? "Reservar com um consultor" : LO_QUIERO.pt) },
+  fr: { advisorTitle: "Réservez avec un conseiller", advisorSub: advisorConfirmation("fr"), advisorCta: "Parler à un conseiller", barCta: (m) => (m === "advisor" ? "Réserver avec un conseiller" : LO_QUIERO.fr) },
+  de: { advisorTitle: "Mit einem Berater buchen", advisorSub: advisorConfirmation("de"), advisorCta: "Mit einem Berater sprechen", barCta: (m) => (m === "advisor" ? "Mit einem Berater buchen" : LO_QUIERO.de) },
+  it: { advisorTitle: "Prenota con un consulente", advisorSub: advisorConfirmation("it"), advisorCta: "Parla con un consulente", barCta: (m) => (m === "advisor" ? "Prenota con un consulente" : LO_QUIERO.it) },
 };
 
 export function bookingCopy(lang: string): BookingCopy {

@@ -1,4 +1,4 @@
-import { CONSENTIMIENTO_GOOGLE, GA_MEASUREMENT_ID, configGa } from "./lib/ga";
+import { CONSENTIMIENTO_GOOGLE, GA_MEASUREMENT_ID, configGa, grupoContenido } from "./lib/ga";
 
 type Gtag = (...args: unknown[]) => void;
 export type VentanaGa = Window & { dataLayer?: unknown[]; gtag?: Gtag };
@@ -20,6 +20,12 @@ export function cargarGa(w: VentanaGa, doc: Document, path: string): void {
   s.async = true;
   s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
   doc.head.appendChild(s);
+  // REQ-11750: el botón vive en un componente de servidor; un solo oyente aquí mide solo a quien ya aceptó cookies.
+  doc.addEventListener("click", (e) => {
+    if (!(e.target as Element).closest('a[href^="https://www.linkedin.com/sharing/"]')) return;
+    const { pathname } = w.location;
+    w.gtag?.("event", "share_linkedin", { content_group: grupoContenido(pathname), page_path: pathname });
+  });
 }
 
 // REQ-11313: al cambiar de página dentro del sitio, actualiza el pilar (content_group) de lo que se mide.

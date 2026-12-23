@@ -23,6 +23,8 @@ export interface SweepDeps {
   wasNoticed(paymentId: string): Promise<boolean>;
   markNoticed(paymentId: string): Promise<void>;
   cancel(paymentIntent: string, idempotencyKey: string): Promise<unknown>;
+  /** REQ-11765: estado real en Stripe; se consulta solo si liberar falla. */
+  estadoRetencion(paymentIntent: string): Promise<string>;
   markReleased(paymentId: string): Promise<boolean>;
   setRequestStatus(id: string, status: string): Promise<unknown>;
   sendCustomer(m: Mail): Promise<unknown>;
@@ -70,8 +72,9 @@ export async function runHoldSweep(d: SweepDeps): Promise<SweepResult> {
         await d.markNoticed(p.id);
         noticed++;
       } else if (c.stage === "expired") {
-        // Stripe suele haberla soltado ya: si cancelar falla, igual se cierra en la base.
-        if (p.paymentIntent) await d.cancel(p.paymentIntent, `release_${p.id}`).catch((e) => console.warn(`[retenciones] ${r.ref}: Stripe ya no la tenía (${(e as Error).message})`));
+        // REQ-11765: Stripe suele haberla soltado ya. Si liberar falla, solo se cierra y se le dice «sin cargo» al cliente
+        // cuando Stripe dice que quedó cancelada; si se cobró, lo ve una persona, y ante la duda se reintenta en una hora.
+        if (p.paymentIntent && !(await liberadaEnStripe(d, h))) { failed++; continue; }
         if (!(await d.markReleased(p.id))) continue;
         await d.setRequestStatus(r.id, "closed");
         await d.sendCustomer({ to: r.email, ...buildReleasedCustomerEmail(info, await d.alternativas?.(r.ref).catch(() => null)) }) /* REQ-11360 */.catch((e) => console.error(`[retenciones] correo ${r.ref}:`, (e as Error).message));
@@ -84,4 +87,20 @@ export async function runHoldSweep(d: SweepDeps): Promise<SweepResult> {
     }
   }
   return { noticed, expired, failed, protegidas };
+}
+
+// REQ-11765
+async function liberadaEnStripe(d: SweepDeps, { payment: p, request: r }: HeldRow): Promise<boolean> {
+  try { await d.cancel(p.paymentIntent!, `release_${p.id}`); return true; }
+  catch (e) { console.warn(`[retenciones] ${r.ref}: Stripe no la liberó (${(e as Error).message})`); }
+  const estado = await d.estadoRetencion(p.paymentIntent!);
+  if (estado === "canceled") return true;
+  const marca = `${p.id}:cobrada`;
+  if (estado === "succeeded" && !(await d.wasNoticed(marca))) {
+    const asunto = `Revisa ${r.ref}: Stripe la cobró y el sitio la tenía como retenida`;
+    const texto = `La retención de ${r.ref} (${r.tripTitle}) venció en el sitio, pero en Stripe aparece cobrada (${p.paymentIntent}). No se liberó ni se le escribió al cliente. Anótala como pagada o reembólsala desde ${d.siteUrl}/admin/solicitudes.`;
+    await (d.avisarPO ? d.avisarPO(asunto, texto) : d.sendTeam({ subject: asunto, text: texto, html: `<p>${texto.replace(/[&<>]/g, (x) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[x]!))}</p>` }));
+    await d.markNoticed(marca);
+  }
+  return false;
 }
