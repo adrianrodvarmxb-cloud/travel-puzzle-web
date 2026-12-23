@@ -30,18 +30,20 @@ export type ContactResult = { ok: true } | { ok: false; error: "no-disponible" |
 export async function submitContact(m: InboundMessage, d: ContactDeps): Promise<ContactResult> {
   if (!d.enabled || !d.teamInbox) return { ok: false, error: "no-disponible" };
   const spam = spamReason(m);
-  if (spam) {
+  // REQ-11997: la regla de enlaces puede atrapar a una persona; esos llegan marcados para revisión, sin acuse.
+  if (spam && spam !== "enlaces") {
     d.log(`[${m.kind}] descartado (${spam})`);
     return { ok: true };
   }
   try {
-    await d.send({ to: d.teamInbox, replyTo: m.email, ...buildContactEmail(m) });
+    const mail = buildContactEmail(m);
+    await d.send({ to: d.teamInbox, replyTo: m.email, ...mail, ...(spam && { subject: `[Revisar: enlaces] ${mail.subject}` }) });
   } catch (e) {
     d.log(`[contacto] no se envió: ${(e as Error).message}`);
     return { ok: false, error: "envio" };
   }
   // REQ-11246: el acuse va después del aviso al equipo; si falla, el mensaje ya llegó y la persona ve «enviado».
-  if (d.acuse) {
+  if (d.acuse && !spam) {
     const codigo = d.seguimiento?.nuevoCodigo();
     const lang = m.language === "es" ? "es" : "en";
     try {

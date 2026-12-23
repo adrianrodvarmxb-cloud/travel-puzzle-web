@@ -140,7 +140,7 @@ export async function getToursFromCatalog(
     const dbAliases = fuzzyOn ? await loadDbAliases(() => getD1() as unknown as D1Read) : undefined;
     search = fuzzySearch(entries, search, fuzzyOn, dbAliases)?.text ?? search;
     const split = splitDestination(entries, search);
-    ranked = split ? (split.rest ? await rankedTourIds(language, split.rest, split.name) : null) : await rankedTourIds(language, search);
+    ranked = split ? (split.rest ? await rankedTourIds(language, split.rest, split.kind === 'continent' ? undefined : split.name) : null) : await rankedTourIds(language, search);
   } else {
     [entries, ranked] = await Promise.all([loadCatalog(language), rankedTourIds(language, pagination.searchValue)]);
   }

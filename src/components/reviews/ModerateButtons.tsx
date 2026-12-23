@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { pedir, FALLO_GENERICO } from '@/lib/pedir';
 
 type Action = 'publish' | 'hide';
 const DONE: Record<string, string> = { published: 'Publicada ✓', hidden: 'Oculta ✓', no_consent: 'El cliente no aceptó publicarla', invalid: 'Enlace vencido o no válido', not_found: 'No existe' };
@@ -9,16 +10,19 @@ const DONE: Record<string, string> = { published: 'Publicada ✓', hidden: 'Ocul
 export function ModerateButtons({ id, exp, sig, actions, canPublish }: { id: string; exp: number; sig: string; actions: Action[]; canPublish: boolean }) {
   const [result, setResult] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
+  // REQ-11990: un fallo del servidor o de red no es un enlace vencido; los botones siguen ahí.
   const run = async (action: Action) => {
     setBusy(true);
-    const res = await fetch('/api/reviews/moderate', {
+    setFailed(false);
+    const res = await pedir<{ result: string }>('/api/reviews/moderate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, action, exp, sig }),
-    }).catch(() => null);
-    const data = res ? ((await res.json().catch(() => ({}))) as { result?: string }) : {};
-    setResult(data.result ?? 'invalid');
+    });
+    if (res.data.result) setResult(res.data.result);
+    else setFailed(true);
     setBusy(false);
   };
 
@@ -31,6 +35,7 @@ export function ModerateButtons({ id, exp, sig, actions, canPublish }: { id: str
       {actions.includes('hide') && (
         <button type="button" disabled={busy} onClick={() => run('hide')} className="rounded-xl border border-white/25 px-5 py-2.5 font-semibold text-white hover:border-white/60 disabled:opacity-50">Ocultar</button>
       )}
+      {failed && <p role="alert" className="w-full text-sm text-[#FF8A73]">{FALLO_GENERICO}</p>}
     </div>
   );
 }

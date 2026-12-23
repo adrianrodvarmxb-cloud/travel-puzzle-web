@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { pedir } from '@/lib/pedir';
 import { useRouter } from 'next/navigation';
 
 /** REQ-10693: el PO edita asunto, texto u hora, cancela o manda ya un borrador programado. */
@@ -12,9 +13,8 @@ export function BorradorControl({ id, asunto, texto, enviarEn }: { id: string; a
     const [error, setError] = useState('');
     async function mandar(body: Record<string, unknown>) {
         setBusy(true); setError('');
-        const res = await fetch(`/api/admin/borradores/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-        const r = (await res.json().catch(() => ({}))) as { motivo?: string; error?: string };
-        if (!res.ok) setError(r.motivo ?? r.error ?? 'No se pudo');
+        const res = await pedir<{ motivo: string; error: string }>(`/api/admin/borradores/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!res.ok) setError(res.data.motivo ?? res.data.error ?? 'No se pudo');
         setBusy(false);
         router.refresh();
     }

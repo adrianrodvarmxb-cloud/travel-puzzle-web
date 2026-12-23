@@ -45,6 +45,7 @@ export function pageFlags(env: Env, host: string | null = null): PageViewFlags {
     addons: addonsOn(env), // REQ-10882
     providerGuarantees: providerGuaranteesOn(env), // REQ-10889
     onlineRequest: bookingFlowUnicoOn(env, host), // REQ-11332
+    confort: on("TAXONOMY_CIRCUIT_EXTRA_ENABLED"), // REQ-12302
   };
 }
 

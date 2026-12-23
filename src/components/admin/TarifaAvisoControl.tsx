@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { pedir } from '@/lib/pedir';
 import { useRouter } from 'next/navigation';
 
 /** REQ-1580: botones Confirmar y Descartar de un cambio de tarifa; si falta, elegir el producto del anexo. */
@@ -10,9 +11,8 @@ export function TarifaAvisoControl({ id, puedeConfirmar, renglones }: { id: stri
     const [tarifaId, setTarifaId] = useState('');
     async function enviar(accion: 'confirmar' | 'descartar') {
         setBusy(true); setError('');
-        const res = await fetch(`/api/admin/tarifas/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion, ...(tarifaId && { tarifaId }) }) });
-        const r = (await res.json().catch(() => ({}))) as { motivo?: string; error?: string };
-        if (!res.ok) setError(r.motivo ?? r.error ?? 'No se pudo');
+        const res = await pedir<{ motivo: string; error: string }>(`/api/admin/tarifas/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion, ...(tarifaId && { tarifaId }) }) });
+        if (!res.ok) setError(res.data.motivo ?? res.data.error ?? 'No se pudo');
         setBusy(false);
         router.refresh();
     }

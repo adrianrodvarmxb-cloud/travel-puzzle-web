@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { pedir, errorDeFormulario, FALLO_GENERICO } from '@/lib/pedir';
 import { signIn } from 'next-auth/react';
 import { inputCls } from './trips/fields';
 import { PasswordInput } from './PasswordInput';
@@ -17,9 +18,10 @@ export function AdminSignIn({ callbackUrl }: { callbackUrl: string }) {
         setError(null);
         const f = new FormData(e.currentTarget);
         const email = String(f.get('email') ?? '').trim().toLowerCase();
-        const res = await signIn('credentials', { email, password: f.get('password'), redirect: false });
+        const res = await signIn('credentials', { email, password: f.get('password'), redirect: false }).catch(() => null);
         setBusy(false);
-        if (res?.error) return setError('Correo o contraseña incorrectos. Tras 5 intentos fallidos la cuenta se bloquea 15 minutos.');
+        if (!res) return setError(FALLO_GENERICO);
+        if (res.error) return setError('Correo o contraseña incorrectos. Tras 5 intentos fallidos la cuenta se bloquea 15 minutos.');
         window.location.href = callbackUrl;
     }
 
@@ -28,9 +30,9 @@ export function AdminSignIn({ callbackUrl }: { callbackUrl: string }) {
         setBusy(true);
         setError(null);
         const email = String(new FormData(e.currentTarget).get('email') ?? '');
-        const res = await fetch('/api/admin/contrasena/enlace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+        const res = await pedir('/api/admin/contrasena/enlace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
         setBusy(false);
-        if (!res.ok) return setError(res.status === 429 ? 'Demasiados intentos. Espera un minuto.' : 'Escribe un correo válido.');
+        if (!res.ok) return setError(errorDeFormulario(res.status, 'Escribe un correo válido.'));
         setLinkSent(true);
     }
 
@@ -38,7 +40,7 @@ export function AdminSignIn({ callbackUrl }: { callbackUrl: string }) {
         return (
             <div className="mt-8 space-y-4">
                 {linkSent ? (
-                    <p className="text-sm text-[#7CE3A1]">Si tu correo tiene acceso al gestor, te llegó un enlace para crear tu contraseña. Vence en 1 hora.</p>
+                    <p className="text-sm text-[#7CE3A1]">Si tu correo tiene acceso al gestor, te llegó un enlace para crear tu contraseña. Vence en 1 hora. Si no llega en unos minutos, vuelve a pedirlo.</p>
                 ) : (
                     <form onSubmit={onRequestLink} className="space-y-3">
                         <p className="text-sm text-[#A9B6D6]">Te mandamos un enlace a tu correo para crear o cambiar tu contraseña.</p>

@@ -23,7 +23,7 @@ export interface LoginDeps {
 const fp = (u: AccountUser | null) => accountFingerprint(u ? u.updatedAt.toISOString() : null);
 
 // REQ-1599
-export async function requestLoginLink(rawEmail: string, d: LoginDeps, returnTo?: string): Promise<"sent"> {
+export async function requestLoginLink(rawEmail: string, d: LoginDeps, returnTo?: string): Promise<"sent" | "error"> {
   if (!d.accountsEnabled) return "sent";
   const email = normEmail(rawEmail);
   try {
@@ -36,6 +36,7 @@ export async function requestLoginLink(rawEmail: string, d: LoginDeps, returnTo?
     await d.send({ to: email, ...buildLoginLinkEmail({ url, logoUrl: `${base}/brand/logo-tp-320.png` }) });
   } catch (error) {
     console.error("[cuenta] no se envió el enlace para entrar:", (error as Error).message);
+    return "error"; // REQ-11986: no revela si la cuenta existe (el enlace se manda a cualquier correo)
   }
   return "sent";
 }

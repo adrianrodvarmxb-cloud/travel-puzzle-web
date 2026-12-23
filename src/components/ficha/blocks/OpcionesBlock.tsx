@@ -19,6 +19,7 @@ export function OpcionesBlock({ cards, heading, addons = [] }: { cards: OptionCa
                 {cards.map((c) => (
                     <li key={c.id} data-opcion={c.id} className="rounded-xl border border-white/15 p-4">
                         <h3 className="font-semibold text-white">{c.name}</h3>
+                        {c.level && <p data-faceta="confort" className="mt-2 inline-block rounded-full border border-white/20 px-3 py-1 text-sm text-white/90">{c.level}</p> /* REQ-12302 */}
                         {/* REQ-10997 (pedido de ficha D2/F7): varias salidas → etiquetas, una sola vez; sin repetir la hora del nombre */}
                         {c.startTimes.length > 1 ? (
                             <ul data-salidas className="mt-2 flex flex-wrap gap-2">

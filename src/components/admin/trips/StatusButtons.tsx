@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { pedir } from '@/lib/pedir';
 import { useRouter } from 'next/navigation';
 import { STATUS_LABEL, type TripStatus } from '@/trips/lib/trip';
 import { smallBtn } from './fields';
@@ -16,9 +17,8 @@ export function StatusButtons({ id, status }: { id: string; status: string }) {
     const [error, setError] = useState<string | null>(null);
     async function go(to: TripStatus) {
         setError(null);
-        const res = await fetch(`/api/admin/viajes/${id}/estado`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: to }) });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok) return setError(json.error ?? 'No se pudo cambiar');
+        const res = await pedir<{ error: string }>(`/api/admin/viajes/${id}/estado`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: to }) });
+        if (!res.ok) return setError(res.data.error ?? 'No se pudo cambiar');
         router.refresh();
     }
     return (
