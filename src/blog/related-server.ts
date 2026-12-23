@@ -14,8 +14,9 @@ export interface Enlace { href: string; label: string }
 export interface FromBlogModel { cards: PostCardModel[]; guides: Enlace[]; propio: Enlace | null }
 const EMPTY: FromBlogModel = { cards: [], guides: [], propio: null };
 
+const GUIA: Record<string, string> = { es: "Guía", en: "Guide", pt: "Guia", fr: "Guide", de: "Ratgeber", it: "Guida" };
 const conArticulos = (pilares: (Pillar | null)[], posts: Post[], lang: string): Enlace[] =>
-  pilares.flatMap((p) => (p && posts.some((x) => x.pillar === p.slug) ? [{ href: pillarPath(p.slug), label: pillarIn(p, lang).h1 }] : []));
+  pilares.flatMap((p) => (p && posts.some((x) => x.pillar === p.slug) ? [{ href: pillarPath(p.slug), label: `${GUIA[lang] ?? GUIA.es}: ${pillarIn(p, lang).h1}` }] : []));
 
 // REQ-11268
 export function fromBlog(destino: Destino | null, lang: string, limit = 3): FromBlogModel {
