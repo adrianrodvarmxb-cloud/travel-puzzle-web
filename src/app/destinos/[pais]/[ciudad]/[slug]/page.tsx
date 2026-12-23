@@ -42,6 +42,8 @@ import { headers } from 'next/headers';
 import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView'; // REQ-10859
 import { Navbar } from '@/components/layout/Navbar';
 import { FichaMobileAdd, FichaPanel } from '@/components/ficha/FichaPanel';
+import { MilaChat } from '@/components/reserva/MilaChat';
+import { milaArmaFicha } from '@/booking/mila-arma'; // REQ-11807
 import { addLocator } from '@/cart/lib/add-request'; // REQ-11163
 import { fichaControls } from '@/components/ficha/panel/controls'; // REQ-10925
 import { bookingFlowUnicoOn } from '@/booking/lib/flow'; // REQ-11326
@@ -218,6 +220,8 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 const controls = fichaControls(unica.ficha, { reserveFlowOn: bookingFlowUnicoOn(process.env as Record<string, string | undefined>, h.get('host')) }); // REQ-11326: botón «Reservar» de Tangol hacia /reservar
                 const movil = mobileBooking(unica.page.panel.plan, controls); // REQ-11159
                 const cart = addLocator('tour', (await params).slug, unica.ficha.lang) ?? undefined; // REQ-11163: «Agregar a mi viaje» al carrito en servidor
+                const arma = await milaArmaFicha({ ficha: unica.ficha, slug: (await params).slug, query: (await searchParams) ?? {}, ayuda: unica.page.panel.advisor, env: envUnica, host: h.get('host') });
+                const mila = arma && <MilaChat boton {...arma} />;
                 // Mismo marco que la ficha de hoy: barra de navegación y fondo oscuro (`tp-dark`), pie una sola vez.
                 return (
                     <div className="min-h-screen bg-background">
@@ -228,8 +232,8 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                                 order={unica.page.order}
                                 views={views}
                                 enrichment={full.enrichment}
-                                panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls /* REQ-10925: calendario en vivo solo en FREETOUR */} cart={cart} />}
-                                mobileAdd={movil.panelOnMobile ? undefined : <FichaMobileAdd panel={unica.page.panel} cart={cart} />}
+                                panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls /* REQ-10925: calendario en vivo solo en FREETOUR */} cart={cart} mila={mila ?? undefined} />}
+                                mobileAdd={movil.panelOnMobile ? mila /* REQ-11807: el panel queda al fondo; Mila se ve junto a la barra «Lo quiero» */ : <div className="space-y-4"><FichaMobileAdd panel={unica.page.panel} cart={cart} />{mila}</div>}
                                 // REQ-11159: con el calendario de FREETOUR, el panel se pinta también en celular y la barra salta a
                                 // `#disponibilidad`, como la plantilla vieja; sin calendario, el asesor (Tangol, REQ-10573; REQ-10860).
                                 panelOnMobile={movil.panelOnMobile}

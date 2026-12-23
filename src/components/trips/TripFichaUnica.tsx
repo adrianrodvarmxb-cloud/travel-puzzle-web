@@ -27,6 +27,8 @@ import { JsonLd } from '@/components/destinations/JsonLd';
 import { SectionBoundary } from '@/components/common/SectionBoundary';
 import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView';
 import { FichaPanel } from '@/components/ficha/FichaPanel';
+import { MilaChat } from '@/components/reserva/MilaChat';
+import { milaArmaFicha } from '@/booking/mila-arma'; // REQ-11807
 import { addLocator } from '@/cart/lib/add-request'; // REQ-11163
 import { FichaMeetingMap } from '@/components/ficha/blocks/FichaMeetingMap';
 import type { BookingControls } from '@/components/ficha/panel/BookingControl';
@@ -189,6 +191,8 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
         ...(crumbs ? { migas: { items: crumbs } } : {}), // REQ-11756
     };
     const contact = contactFromEnv(env);
+    const arma = await milaArmaFicha({ ficha: unica.ficha, slug: trip.slug, query, ayuda: unica.page.panel.advisor, env, host: h.get('host') });
+    const mila = arma ? <MilaChat boton {...arma} /> : undefined;
     return (
         <div className="min-h-screen bg-background">
             <Navbar />
@@ -198,7 +202,8 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
                     order={unica.page.order}
                     views={views}
                     enrichment={true}
-                    panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls} cart={addLocator('viaje', trip.slug, unica.ficha.lang) ?? undefined /* REQ-11163 */} viaje={form.custom ? undefined : form /* REQ-11723 */} />}
+                    panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls} cart={addLocator('viaje', trip.slug, unica.ficha.lang) ?? undefined /* REQ-11163 */} viaje={form.custom ? undefined : form /* REQ-11723 */} mila={mila} />}
+                    mobileAdd={mila} // REQ-11807: en celular el panel queda al fondo
                     panelOnMobile // el panel va debajo del contenido en celular; la barra fija (REQ-10910) lleva a él
                     mobileBar={<MobileBar view={mobileBarView(unica.page.panel, unica.ficha.lang)} />}
                 />

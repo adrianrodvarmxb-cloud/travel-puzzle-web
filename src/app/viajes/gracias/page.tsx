@@ -15,6 +15,8 @@ import { addonsPickOn } from '@/trips/lib/addon-pick';
 import { cartFlags } from '@/cart/lib/flags';
 import { parseTripPieceQuery, tripPieceHref } from '@/cart/lib/trip-piece';
 import { intentoDeQuery, reservaConfirmadaView } from '@/booking/lib/reserva-confirmada';
+import { MilaChat } from '@/components/reserva/MilaChat';
+import { milaArmaGracias } from '@/booking/mila-arma'; // REQ-11808
 import { loadReservaEnLinea, reservaConfirmadaIo } from '@/booking/reserva-confirmada-load';
 
 export const metadata: Metadata = { title: 'Gracias' /* REQ-11273: el template pone la marca */, robots: { index: false, follow: false } };
@@ -41,6 +43,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
     const enLinea = folio ? await loadReservaEnLinea(folio, await reservaConfirmadaIo()).catch((e) => { console.error(`[gracias] reserva en línea ${folio}:`, (e as Error).message); return null; }) : null;
     if (enLinea) {
         const v = reservaConfirmadaView(enLinea, { lang: await getRouteLanguage(), intento: intentoDeQuery(q.n), thanksPath: '/viajes/gracias', backHref: '/' });
+        const resto = v.kind === 'confirmada' ? await milaArmaGracias({ reserva: enLinea, lang: lang0, whatsappHref: wa, env, host: (await headers()).get('host') }) : null;
         return (
             <div className="min-h-screen bg-background">
                 {v.kind === 'confirmando' && <meta httpEquiv="refresh" content={`${v.refreshSeconds};url=${v.nextHref}`} />}
@@ -61,6 +64,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
                                     ))}
                                 </dl>
                                 <p className="mt-4 text-sm text-[#A9B6D6]">{v.mail}</p>
+                                {resto && <div className="mt-8"><MilaChat soloSinPlatica {...resto} /></div>}
                             </>
                         ) : (
                             <p className="font-data mt-6 text-sm uppercase tracking-[0.2em] text-[#A9B6D6]">{v.folio}</p>

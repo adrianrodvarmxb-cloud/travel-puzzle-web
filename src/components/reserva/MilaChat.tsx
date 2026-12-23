@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { partesDeRespuesta, type MilaChatCopy, type MilaMensaje } from '@/booking/lib/mila-chat';
 import { MILA_TARJETA, MilaIcono, MilaTarjeta } from './MilaAcompana';
 
@@ -17,6 +17,8 @@ function leer(): Platica {
     return { sesion: crypto.randomUUID(), mensajes: [] };
 }
 
+export interface MilaChatProps { copy: MilaChatCopy; compra: Pick<MilaMensaje, 'contexto' | 'firma'>; resumen: string; whatsappHref: string }
+
 function ConLigas({ t }: { t: string }) {
     return <>{t.split(/(https:\/\/[^\s<>"]+[^\s<>".,;:!?)])/).map((x, i) => (i % 2 ? <a key={i} href={x} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{x}</a> : x))}</>;
 }
@@ -31,15 +33,20 @@ function Respuesta({ t }: { t: string }) {
 /**
  * REQ-11767 · Mila contesta en una ventana dentro de la compra: hoja inferior en celular y tableta (modal) y panel lateral en
  * escritorio, donde la página se recorre para no quedar tapada (globals.css; UX-30, UX-53). Solo se abre al tocar la tarjeta; cerrar regresa el foco al mismo paso. `<dialog>` nativo.
+ * REQ-11807: `boton` la abre desde un botón con contorno (el relleno es «Lo quiero», UX-02). REQ-11808: `soloSinPlatica` no la ofrece a quien ya platicó (UX-40).
  */
-export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: MilaChatCopy; compra: Pick<MilaMensaje, 'contexto' | 'firma'>; resumen: string; whatsappHref: string }) {
+export function MilaChat({ copy: c, compra, resumen, whatsappHref, boton = false, soloSinPlatica = false }: MilaChatProps & { boton?: boolean; soloSinPlatica?: boolean }) {
     const dialogo = useRef<HTMLDialogElement>(null);
+    const idDuda = useId(); // en la ficha hay dos: el panel de escritorio y el de celular
     const lista = useRef<HTMLDivElement>(null);
     const caja = useRef<HTMLInputElement>(null);
     const [platica, setPlatica] = useState<Platica | null>(null);
     const [tarda, setTarda] = useState(false);
     const [texto, setTexto] = useState('');
     const [estado, setEstado] = useState<'listo' | 'escribiendo' | 'fallo'>('listo');
+
+    const [visible, setVisible] = useState(!soloSinPlatica);
+    useEffect(() => { if (soloSinPlatica && !leer().mensajes.length) setVisible(true); }, [soloSinPlatica]); // solo al llegar: si platica aquí, no desaparece
 
     // Al contestar se ve desde la pregunta: así la respuesta se lee desde su primera línea.
     useEffect(() => {
@@ -61,7 +68,8 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
         const d = dialogo.current;
         if (!d) return;
         if (d.open) return caja.current?.focus(); // REQ-11823: con la ventana ya abierta, el botón lleva a escribir (UX-05)
-        if (!platica) setPlatica(leer());
+        const guardada = leer(); // en celular la ficha tiene dos botones: el otro pudo seguir la plática
+        if (estado !== 'escribiendo' && (!platica || guardada.mensajes.length)) setPlatica(guardada);
         if (window.matchMedia('(min-width: 1280px)').matches) return d.show();
         d.showModal();
         // UX-31: en celular, el gesto de atrás cierra la hoja y deja a la persona en el mismo paso.
@@ -97,11 +105,19 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
     const mensajes = platica?.mensajes ?? [];
     const porPreguntar = c.asks.filter((q) => !mensajes.some((m) => m.yo && m.t === q)); // REQ-11823 (UX-49): siguen a la mano tras cada respuesta
     const burbuja = 'max-w-[86%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[15px] leading-snug';
+    if (!visible) return null;
     return (
         <>
-            <button type="button" data-ayuda="mila" aria-haspopup="dialog" onClick={abrir} className={MILA_TARJETA}>
-                <MilaTarjeta title={c.title} text={c.text} cta={c.cta} />
-            </button>
+            {boton ? (
+                <div data-mila-arma>
+                    <button type="button" data-ayuda="mila" aria-haspopup="dialog" onClick={abrir} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-white/40 px-5 py-3 font-semibold text-white transition-colors hover:bg-white/10">{c.cta}</button>
+                    <p className="mt-2 text-center text-sm text-white/80">{c.text}</p>
+                </div>
+            ) : (
+                <button type="button" data-ayuda="mila" aria-haspopup="dialog" onClick={abrir} className={MILA_TARJETA}>
+                    <MilaTarjeta title={c.title} text={c.text} cta={c.cta} />
+                </button>
+            )}
             <dialog
                 ref={dialogo} data-mila-chat aria-label={`Mila · ${c.role}`}
                 onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); dialogo.current?.close(); } }}
@@ -126,9 +142,9 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref }: { copy: Mil
                     )}
                 </div>
                 <form onSubmit={(e) => { e.preventDefault(); void enviar(texto); }} className="border-t border-white/15 px-4 pb-3 pt-2.5">
-                    <label htmlFor="mila-duda" className="mb-1.5 block text-sm font-semibold">{c.placeholder}</label>
+                    <label htmlFor={idDuda} className="mb-1.5 block text-sm font-semibold">{c.placeholder}</label>
                     <div className="flex gap-2">
-                        <input ref={caja} id="mila-duda" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={1000} autoComplete="off" enterKeyHint="send" className="min-h-12 min-w-0 flex-1 rounded-full bg-white px-4 text-base text-[#0A1330]" />
+                        <input ref={caja} id={idDuda} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={1000} autoComplete="off" enterKeyHint="send" className="min-h-12 min-w-0 flex-1 rounded-full bg-white px-4 text-base text-[#0A1330]" />
                         <button type="submit" aria-label={c.send} disabled={!texto.trim() || estado === 'escribiendo'} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#EAF54F] text-xl font-bold text-[#EAF54F] hover:bg-[#EAF54F]/10 disabled:border-white/45 disabled:text-white/45"><span aria-hidden="true">↑</span></button>
                     </div>
                     <p className="mt-2 text-center text-xs text-white/80">{c.notice} <a href="/privacidad" target="_blank" rel="noopener" className="underline underline-offset-2">{c.privacy}</a></p>
