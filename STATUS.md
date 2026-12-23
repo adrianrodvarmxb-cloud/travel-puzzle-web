@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026 (REQ-12298: lista de espera en 6 idiomas)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12298 | Formulario y mensajes de la lista de espera en 6 idiomas | NUEVO | `src/waitlist/lib/messages.ts`, `src/components/waitlist/WaitlistForm.tsx` | `src/waitlist/lib/messages.test.ts` | EN CURSO (falta publicar y encender) |
+
 ## Al 23-12-2026 (REQ-12297: fecha llena sin invitar a reservar)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

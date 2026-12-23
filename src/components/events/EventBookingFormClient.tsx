@@ -12,6 +12,7 @@ import { BookingFormProvider, useBookingForm } from './Contexts';
 import { paidPolicyConfirmed } from '@/tours/lib/paid-policy';
 import { groupIsPaid } from '@/booking/lib/paid-price';
 import { WaitlistForm } from '@/components/waitlist/WaitlistForm';
+import { waitlistCopy } from '@/waitlist/lib/messages';
 import { eventIsFull } from '@/waitlist/lib/messages';
 
 interface EventDetailData {
@@ -70,16 +71,17 @@ function Steps({ language, languageDisplayName, languageFlag, date, time, eventI
         ? paidPolicyConfirmed({ fullPrice: full, payNow: now ?? full, isPartiallyPaid: !!eventDetailData?.isPartiallyPaid, currency: 'EUR' }, uiLanguage)
         : null;
     // REQ-935: el formulario no guarda el precio (form.price queda en 0); se decide con la tabla del evento.
+    const espera = waitlist && eventIsFull(eventDetailData) ? waitlistCopy(uiLanguage) : null; // REQ-12297, REQ-12298
     const isPaid = groupIsPaid(eventDetailData?.fullPricePerGroup, form.adults, form.children);
 
     return (
         <>
             <div className="px-5 pt-4">
                 <BookingPass
-                    label="Fecha de la experiencia"
+                    label={espera?.date ?? 'Fecha de la experiencia'}
                     value={CalendarAvailabilityService.formatDateDisplay(date, uiLanguage)}
                     /* REQ-12297: con la fecha llena aún no hay personas elegidas; las pide la lista de espera. */
-                    cells={[['Hora', time], ['Idioma', `${languageFlag} ${languageDisplayName}`], ...(waitlist && eventIsFull(eventDetailData) ? [] : [['Quiénes', `${people} ${people === 1 ? 'persona' : 'personas'}`] as [string, string]])]}
+                    cells={[[espera?.time ?? 'Hora', time], [espera?.lang ?? 'Idioma', `${languageFlag} ${languageDisplayName}`], ...(espera ? [] : [['Quiénes', `${people} ${people === 1 ? 'persona' : 'personas'}`] as [string, string]])]}
                 />
             </div>
             {segundoPago && <p data-segundo-pago className="mx-5 mt-4 rounded-xl border border-[#E6EBF5] bg-[#F4F7FD] px-4 py-3 text-sm font-semibold text-[#0A1330]">{segundoPago}</p>}

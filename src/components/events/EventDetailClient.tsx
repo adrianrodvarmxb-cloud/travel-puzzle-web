@@ -56,10 +56,10 @@ export function EventDetailClient({
     segundoPago = null,
     cartAdd = false,
 }: EventDetailClientProps) {
-    const { t } = useLanguage();
+    const { t, language: uiLanguage } = useLanguage();
     const { data } = useEventDetailFTData(eventId); // misma consulta que el formulario (react-query la comparte)
     const llena = !!waitlist && !!eventDate && !!eventTime && eventIsFull(data?.data); // REQ-12297
-    const encabezado = encabezadoReserva(llena, bookingsEnabled);
+    const encabezado = encabezadoReserva(llena, bookingsEnabled, uiLanguage);
     const languageDisplayName = CalendarAvailabilityService.LANGUAGE_NAMES[eventLanguage] || eventLanguage;
     const languageFlag = CalendarAvailabilityService.LANGUAGE_FLAGS[eventLanguage] || '🌐';
 
