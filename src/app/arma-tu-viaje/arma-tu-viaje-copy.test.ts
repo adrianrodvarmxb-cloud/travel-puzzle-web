@@ -24,6 +24,7 @@ describe('REQ-11043: header de 64 px en celular y alt en /arma-tu-viaje', () => 
     const barra = nav.slice(nav.indexOf('<nav'), nav.indexOf('{/* Left: Logo + Brand */}'));
     expect(barra).toContain('className="flex items-center justify-between h-16"');
     expect(barra).toContain('className="container mx-auto px-4 md:py-2"');
+    expect(barra).not.toMatch(/(?<![\w-])border-b(?![\w-])/); // un borde sumaba 1 px (65 en producción)
     expect(barra.match(/className="[^"]*"/g)!.join(' ')).not.toMatch(/(?<![:\w-])(py|pt|pb|h|min-h)-(?!16\b)\d+/); // sin padding ni alto extra en celular
     expect(nav).toContain('<Logo size="lg" shape="circle" />');
     expect(readFileSync('src/components/layout/Logo.tsx', 'utf8')).toMatch(/\blg: 64,/);

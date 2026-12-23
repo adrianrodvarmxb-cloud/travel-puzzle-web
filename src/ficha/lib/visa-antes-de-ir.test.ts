@@ -12,6 +12,8 @@ import { fichaViews } from "./page-views";
 import { tripFichaInput } from "./trip-input";
 import { AntesDeIrBlock } from "@/components/ficha/blocks/AntesDeIrBlock";
 
+/** REQ-11565: el texto propio va igual, más la frase de pasaporte mexicano. */
+const MX = expect.stringMatching(/pasaporte mexicano/);
 const VISA = "Mexicanos: sin visa hasta 90 días.\nPasaporte con 6 meses de vigencia.";
 const base = (row: Partial<TripInput["row"]> = {}, visaInfo?: string | null): TripInput => ({
   row: { ...(fixture as unknown as TripInput["row"]), ...row },
@@ -26,12 +28,12 @@ const ctx = { faq: 0, reviews: 0, crossSell: 0, others: 0, milaEnabled: false, f
 describe("REQ-10907: «Visa y requisitos» en el bloque 13", () => {
   it("REQ-10907: el adaptador de viajes pasa `visaInfo` al modelo, renglón por renglón y sin cambiar el texto; sin dato, []", () => {
     const f = tripToFicha(base({}, VISA));
-    expect(f.visa).toEqual(["Mexicanos: sin visa hasta 90 días.", "Pasaporte con 6 meses de vigencia."]);
+    expect(f.visa).toEqual(["Mexicanos: sin visa hasta 90 días.", "Pasaporte con 6 meses de vigencia.", MX]);
     expect(checkFicha(f).ok).toBe(true);
-    expect(tripToFicha(base({ visaInfo: "Sin visa." } as never)).visa).toEqual(["Sin visa."]);
+    expect(tripToFicha(base({ visaInfo: "Sin visa." } as never)).visa).toEqual(["Sin visa.", MX]);
     // Petición del PO (16-12-2026): sin texto del gestor ya no queda vacío, sale por país; solo un país sin datos da [].
     expect(tripToFicha({ ...base({ visaInfo: "" } as never), country: { code: "ZZ", name: "" } }).visa).toEqual([]);
-    expect(tripToFicha(base({ visaInfo: "Sin visa." } as never, "  ")).visa).toEqual(["Sin visa."]);
+    expect(tripToFicha(base({ visaInfo: "Sin visa." } as never, "  ")).visa).toEqual(["Sin visa.", MX]);
   });
 
   it("REQ-10907: la entrada del adaptador toma `visaInfo` de las traducciones con respaldo en español", () => {
@@ -74,7 +76,7 @@ describe("REQ-11473: sin texto del gestor, la visa sale por país (todos los via
     expect((sin.visa ?? []).length).toBeGreaterThan(1);
     expect((sin.visa ?? []).at(-1)).toMatch(/^Fuente: /);
     expect(blocksFor(sin, ctx).includes("antes-de-ir")).toBe(true);
-    expect(tripToFicha({ ...base({}, VISA), countries: ["MY"] }).visa).toEqual(["Mexicanos: sin visa hasta 90 días.", "Pasaporte con 6 meses de vigencia."]);
+    expect(tripToFicha({ ...base({}, VISA), countries: ["MY"] }).visa).toEqual(["Mexicanos: sin visa hasta 90 días.", "Pasaporte con 6 meses de vigencia.", MX]);
   });
 
   it("REQ-11473: sin `countries` usa el país principal", () => {
