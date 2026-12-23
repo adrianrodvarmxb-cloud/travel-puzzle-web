@@ -10,7 +10,7 @@ export interface AccountVoucherDeps {
   findBooking(requestId: string): Promise<ProviderBookingRow | null>;
   /** Lo cobrado (pagos «paid») en centavos de MXN; null si nada. */
   paidCentavos(requestId: string): Promise<number | null>;
-  marca: { logoUrl: string; siteUrl: string; whatsapp?: string };
+  marca: { logoUrl: string; siteUrl: string; whatsapp?: string; operador?: string };
 }
 
 // REQ-11365

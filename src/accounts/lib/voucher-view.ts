@@ -27,7 +27,7 @@ export function accountVoucher(p: {
   request: AccountVoucherRequest;
   booking: ProviderBookingRow;
   centavos: number | null;
-  marca: { logoUrl: string; siteUrl: string; whatsapp?: string };
+  marca: { logoUrl: string; siteUrl: string; whatsapp?: string; operador?: string };
 }): { subject: string; html: string } | null {
   const { request: r, booking: b } = p;
   if (b.status !== "CONFIRMED") return null;
@@ -51,7 +51,7 @@ export function accountVoucher(p: {
     if (!d || !Array.isArray(d.items) || d.items.length === 0) return null;
     const lang = idiomaCompra(r.language); // REQ-11538
     const pax = [r.optionName, personasEn(lang, r.adults, r.children, r.infants)].filter(Boolean).join(" · ");
-    const v = buildTicketEmail({ ref: r.ref, title: r.tripTitle, date: r.date, pax, firstName: r.firstName, logoUrl: p.marca.logoUrl, lang, ...(p.marca.whatsapp ? { whatsapp: p.marca.whatsapp } : {}) }, d); // REQ-11191: el mismo WhatsApp del sitio en sus contactos
+    const v = buildTicketEmail({ ref: r.ref, title: r.tripTitle, date: r.date, pax, firstName: r.firstName, logoUrl: p.marca.logoUrl, lang, ...(p.marca.whatsapp ? { whatsapp: p.marca.whatsapp } : {}), operador: p.marca.operador ?? null /* REQ-11622 */ }, d); // REQ-11191: el mismo WhatsApp del sitio en sus contactos
     return { subject: v.subject, html: v.html };
   }
   return null;
