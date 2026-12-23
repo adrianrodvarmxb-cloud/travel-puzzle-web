@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026 (REQ-11063: «Pieza libre en {ciudad}» en 6 idiomas)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11063 | Texto propio de la ciudad también en en, pt, fr, de, it | NUEVO | `src/destinations/lib/pieza-libre-copy.ts`, `src/app/destinos/[pais]/[ciudad]/page.tsx` | `src/destinations/lib/pieza-libre-ciudad.test.ts` | EN CURSO (falta OK visual y publicar) |
+
 ## Al 23-12-2026 (REQ-12293: visa en fichas de traslados)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
