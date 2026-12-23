@@ -61,7 +61,7 @@ const copy = (lang: FichaLang): Copy => COPY[lang] ?? COPY.es;
 const campo = 'h-12 w-full rounded-lg bg-white px-3 text-base text-[#1A1A1A]';
 const etiqueta = 'block text-sm';
 const rotulo = 'mb-2 block text-white/90';
-const boton = 'inline-block min-h-12 rounded-full bg-[#C12909] px-6 py-3 text-sm font-semibold text-white hover:bg-[#a52208]';
+const boton = 'inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#C12909] px-8 text-base font-semibold text-white hover:bg-[#a52208] sm:w-auto'; // REQ-11749
 const enlace = 'text-sm text-white underline-offset-2 hover:underline';
 
 function Texto({ name, label, type = 'text', required = true, autoComplete }: { name: string; label: string; type?: string; required?: boolean; autoComplete?: string }) {
