@@ -45,7 +45,7 @@ export function loadCatalog(language: string): Promise<CatalogEntry[]> {
       const fetchPage = async (afterId: string, limit: number) => (await db.prepare(SQL).bind(language, afterId, limit).all()).results;
       return readPaged(fetchPage, (page) => withPlaceNames(page, cities, countries).map((r) => {
         const entry = toEntry(r, language);
-        const c = classify({ providerId: r.providerId == null ? null : String(r.providerId) /* REQ-3502 */, categoryId: r.categoryId === null ? null : Number(r.categoryId), price: r.priceValue === null ? null : Number(r.priceValue), durationMinutes: r.durationMinutes === null ? null : Number(r.durationMinutes), title: String(r.title ?? ''), cities: cityNamesOf(r.cityTr), languages: entry.languages, ...(storedVersion ? { stored: storedFromRow(r), updatedAt: r.updatedAt == null ? null : String(r.updatedAt) } : {}) }); // REQ-1253; REQ-11445
+        const c = classify({ id: String(r.id), providerId: r.providerId == null ? null : String(r.providerId) /* REQ-3502 */, categoryId: r.categoryId === null ? null : Number(r.categoryId), price: r.priceValue === null ? null : Number(r.priceValue), durationMinutes: r.durationMinutes === null ? null : Number(r.durationMinutes), title: String(r.title ?? ''), cities: cityNamesOf(r.cityTr), languages: entry.languages, ...(storedVersion ? { stored: storedFromRow(r), updatedAt: r.updatedAt == null ? null : String(r.updatedAt) } : {}) }); // REQ-1253; REQ-11445
         return { ...entry, formato: c.formato, ...catalogFacets(c) }; // REQ-1421 / REQ-1422
       }));
     }),

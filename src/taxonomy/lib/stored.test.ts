@@ -31,7 +31,7 @@ describe("REQ-10676: la versión cambia al publicar reglas nuevas", () => {
 
 describe("REQ-10669: dato canónico, huella y fila guardada", () => {
   it("REQ-11444 / REQ-10669: el dato canónico une título en español e inglés, ciudad e idiomas normalizados", () => {
-    expect(canonicalTour(row)).toEqual({ providerId: "freetour", categoryId: 12, price: 0, durationMinutes: 120, title: "Free tour por el casco antiguo | Old town free tour", cities: ["Madrid"], languages: ["en", "es"] });
+    expect(canonicalTour(row)).toEqual({ id: "t1", providerId: "freetour", categoryId: 12, price: 0, durationMinutes: 120, title: "Free tour por el casco antiguo | Old town free tour", cities: ["Madrid"], languages: ["en", "es"] });
     expect(canonicalTour({ ...row, titleEn: null, priceValue: null }).title).toBe("Free tour por el casco antiguo");
   });
   it("REQ-11444 / REQ-10669: la huella cambia si cambia el dato que clasifica y no si cambia otra cosa", () => {

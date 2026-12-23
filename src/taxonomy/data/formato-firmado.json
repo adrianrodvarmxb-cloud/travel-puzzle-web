@@ -208,6 +208,78 @@
       "antes": "autoguiado",
       "formato": "entradas",
       "firma": "PO, 17-11-2026 (punto 2 de la ola 3, Extime por bloques, REQ-10757), bloque 8, respuesta literal «Pasa a Boletos y entradas»"
+    },
+    "iwp-lim-06": {
+      "proveedor": "incaworld",
+      "ref": "LIM-06",
+      "titulo": "Nado con lobos marinos en el Callao",
+      "antes": "visita-guiada",
+      "formato": "experiencia-unica",
+      "firma": "PO, 22-12-2026 (REQ-11812), respuesta literal «Sí, a Momentos de autor» (hoy «Actividades»)"
+    },
+    "iwp-cus-03": {
+      "proveedor": "incaworld",
+      "ref": "CUS-03",
+      "titulo": "Maras y Moray en cuatrimoto",
+      "antes": "visita-guiada",
+      "formato": "experiencia-unica",
+      "firma": "PO, 22-12-2026 (REQ-11812), respuesta literal «Sí, a Momentos de autor» (hoy «Actividades»)"
+    },
+    "iwp-cus-04": {
+      "proveedor": "incaworld",
+      "ref": "CUS-04",
+      "titulo": "Rafting en el río Urubamba",
+      "antes": "visita-guiada",
+      "formato": "experiencia-unica",
+      "firma": "PO, 22-12-2026 (REQ-11812), respuesta literal «Sí, a Momentos de autor» (hoy «Actividades»)"
+    },
+    "iwp-cus-05": {
+      "proveedor": "incaworld",
+      "ref": "CUS-05",
+      "titulo": "Bungee en Action Valley, Cusco",
+      "antes": "visita-guiada",
+      "formato": "experiencia-unica",
+      "firma": "PO, 22-12-2026 (REQ-11812), respuesta literal «Sí, a Momentos de autor» (hoy «Actividades»)"
+    },
+    "iwp-cus-06": {
+      "proveedor": "incaworld",
+      "ref": "CUS-06",
+      "titulo": "Slingshot en Action Valley, Cusco",
+      "antes": "visita-guiada",
+      "formato": "experiencia-unica",
+      "firma": "PO, 22-12-2026 (REQ-11812), respuesta literal «Sí, a Momentos de autor» (hoy «Actividades»)"
+    },
+    "iwp-aqp-01": {
+      "proveedor": "incaworld",
+      "ref": "AQP-01",
+      "titulo": "Rafting en el río Chili, Arequipa",
+      "antes": "visita-guiada",
+      "formato": "experiencia-unica",
+      "firma": "PO, 22-12-2026 (REQ-11812), respuesta literal «Sí, a Momentos de autor» (hoy «Actividades»)"
+    },
+    "iwp-naz-01": {
+      "proveedor": "incaworld",
+      "ref": "NAZ-01",
+      "titulo": "Sobrevuelo de las Líneas de Nazca 30 min",
+      "antes": "visita-guiada",
+      "formato": "experiencia-unica",
+      "firma": "PO, 22-12-2026 (REQ-11812), respuesta literal «Sí, a Momentos de autor» (hoy «Actividades»)"
+    },
+    "iwp-naz-02": {
+      "proveedor": "incaworld",
+      "ref": "NAZ-02",
+      "titulo": "Sobrevuelo de las Líneas de Nazca 60 min",
+      "antes": "visita-guiada",
+      "formato": "experiencia-unica",
+      "firma": "PO, 22-12-2026 (REQ-11812), respuesta literal «Sí, a Momentos de autor» (hoy «Actividades»)"
+    },
+    "iwp-naz-05": {
+      "proveedor": "incaworld",
+      "ref": "NAZ-05",
+      "titulo": "Sandboarding en el Cerro Blanco, Nazca",
+      "antes": "visita-guiada",
+      "formato": "experiencia-unica",
+      "firma": "PO, 22-12-2026 (REQ-11812), respuesta literal «Sí, a Momentos de autor» (hoy «Actividades»)"
     }
   },
   "seQuedanComoHoy": {

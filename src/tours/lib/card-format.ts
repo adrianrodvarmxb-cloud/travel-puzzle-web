@@ -10,6 +10,8 @@ import { DEFAULT_GATES } from "@/taxonomy/lib/gates";
 import type { FormatoOEstado } from "@/taxonomy/lib/types";
 
 export interface CatalogTourFormatInput {
+  /** REQ-11812: `Tour.id`. */
+  id?: string | null;
   categoryId: number | null | undefined;
   price: number | string | null | undefined;
   durationMinutes: number | null | undefined;
@@ -32,7 +34,7 @@ export function catalogTourFormat(t: CatalogTourFormatInput, provider: string | 
   const price = t.price === null || t.price === undefined ? null : Number(t.price);
   const p = mappedProvider(provider);
   return classifyFormato(
-    { proveedor: p, categoriaId: t.categoryId ?? null, precio: Number.isFinite(price) ? price : null, durationMinutes: t.durationMinutes ?? null, titulo: joinTitles(t.titles), ciudades: t.cities },
+    { proveedor: p, id: t.id, categoriaId: t.categoryId ?? null, precio: Number.isFinite(price) ? price : null, durationMinutes: t.durationMinutes ?? null, titulo: joinTitles(t.titles), ciudades: t.cities },
     DEFAULT_DICTIONARY, DEFAULT_MAPPINGS[p], DEFAULT_GATES,
   ).valor;
 }

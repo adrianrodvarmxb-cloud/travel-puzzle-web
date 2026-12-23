@@ -1,6 +1,7 @@
 // REQ-10843: entrada del adaptador de Tangol desde la fila de `Tour` tal como la guarda el sitio (fixture real, 17-11-2026).
 import { describe, expect, it } from "vitest";
 import fixture from "../../../tests/fixtures/tangol/tour-43-glaciar-perito-moreno.json";
+import { FIRMA_TOURS } from "@/taxonomy/lib/clasificacion-firmada";
 import { tourFichaInput, tourFichaModel, tourFichaPath, tourFichaSource, type TourFichaSource } from "./tour-input";
 import { checkFicha } from "../schemas/ficha";
 
@@ -65,6 +66,12 @@ describe("REQ-10843: fila de Tour (Tangol) → entrada del adaptador → modelo"
     // Con punto exacto, el mapa de hoy.
     const s = source(); (s.tour as { meetingPoint: unknown }).meetingPoint = { title: "Plaza", coordinates: "-50.3,-72.2" };
     expect(tourFichaInput(s, { lang: "es", env })!.map).toMatchObject({ kind: "exact", lat: -50.3, lng: -72.2 });
+  });
+
+  it("REQ-11812: la ficha respeta el tipo firmado por el PO para ese tour, igual que la tarjeta", () => {
+    const id = Object.values(FIRMA_TOURS.tours.caminata)[0];
+    const s = source(); (s.tour as { id: string }).id = id;
+    expect(tourFichaInput(s, { lang: "es", env })!.taxonomy.tipo?.slug).toBe("caminata");
   });
 
   it("REQ-10843: solo Tangol tiene adaptador; FREETOUR y otros proveedores devuelven null (nunca se arma a medias)", () => {
