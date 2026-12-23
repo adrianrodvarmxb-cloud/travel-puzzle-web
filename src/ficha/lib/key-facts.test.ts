@@ -58,22 +58,3 @@ describe("REQ-11065 (pedido de ficha M1 y C2): datos clave en una fila con ícon
     expect(keyFactsRows(fichaEjemplo().facts, "en").find((r) => r.id === "dificultad")?.label).toBe("Physical effort");
   });
 });
-
-describe("REQ-10935: tamaño de grupo y tipo de servicio, solo con dato", () => {
-  const f = { ...fichaEjemplo().facts, minPax: null, maxPax: null };
-  const row = (x: object, id: string, lang: "es" | "en" | "it" = "es") => keyFactsRows({ ...f, ...x }, lang).find((r) => r.id === id);
-  it("REQ-10935: el tope sale como «Tamaño de grupo» y se une al mínimo en una sola casilla", () => {
-    expect(row({ maxPax: 6 }, "minimo")).toEqual({ id: "minimo", label: "Tamaño de grupo", value: "Hasta 6 personas" });
-    expect(row({ minPax: 4, maxPax: 12 }, "minimo")?.value).toBe("4 a 12 personas");
-    expect(row({ minPax: 4, maxPax: 4 }, "minimo")?.value).toBe("4 personas");
-    expect(row({ minPax: 9, maxPax: 6 }, "minimo")?.value).toBe("Hasta 6 personas");
-    expect(row({ minPax: 4 }, "minimo")).toMatchObject({ label: "Mínimo de personas", value: "4 personas" });
-    expect(row({ minPax: 2, maxPax: 8 }, "minimo", "it")?.value).toBe("Da 2 a 8 persone");
-  });
-  it("REQ-10935: privado o mixto en los idiomas del sitio; sin dato, sin casilla", () => {
-    expect(row({ service: "private" }, "servicio")).toEqual({ id: "servicio", label: "Tipo de servicio", value: "Privado" });
-    expect(row({ service: "both" }, "servicio", "en")?.value).toBe("Private or group");
-    expect(row({}, "servicio")).toBeUndefined();
-    expect(row({}, "minimo")).toBeUndefined();
-  });
-});

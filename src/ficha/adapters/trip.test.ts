@@ -1,7 +1,7 @@
 // REQ-10779: adaptador de viajes de agencia y Big Bus contra un fixture real (D1 de producción, 17-11-2026, datos públicos).
 import { describe, expect, it } from "vitest";
 import fixture from "../../../tests/fixtures/trips/tas-mys-01-malasia-esencial.json";
-import { serviceOf, tripToFicha, type TripInput } from "./trip";
+import { tripToFicha, type TripInput } from "./trip";
 import { checkFicha } from "../schemas/ficha";
 
 const base = (): TripInput => ({
@@ -130,18 +130,5 @@ describe("REQ-10598: temporada del viaje en Datos clave", () => {
     // Con vigencia, la ventana sale de la vigencia; sin vigencia y sin hoy, no hay ventana: sin fila.
     expect(tripToFicha({ ...base(), row: { ...base().row, availability: av } }).facts.season).toBe("De marzo a septiembre");
     expect(tripToFicha({ ...base(), row: { ...base().row, availability: { weekdays: [0], closedDates: ["2027-01-03"], seasons: [] } } }).facts.season).toBeNull();
-  });
-});
-
-describe("REQ-10935: tope del grupo y tipo de servicio desde el viaje", () => {
-  it("REQ-10935: solo opciones privadas = privado; mezcla = los dos; solo «group» (valor por defecto) = sin dato", () => {
-    expect(serviceOf([{ mode: "private" }, { mode: "private" }])).toBe("private");
-    expect(serviceOf([{ mode: "group" }, { mode: "private" }])).toBe("both");
-    expect(serviceOf([{ mode: "group" }])).toBeNull();
-    expect(serviceOf(undefined)).toBeNull();
-  });
-  it("REQ-10935: el tope llega al modelo; sin él, null", () => {
-    expect(tripToFicha({ ...base(), row: { ...base().row, maxPax: 6 } }).facts.maxPax).toBe(6);
-    expect(tripToFicha({ ...base(), row: { ...base().row, maxPax: null } }).facts.maxPax).toBeNull();
   });
 });

@@ -3,7 +3,6 @@ import { SectionBoundary } from '@/components/common/SectionBoundary';
 
 import { useState, useEffect, useCallback, useRef, useMemo, startTransition } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { PageLink } from './PageLink';
 import { useLocalizedHref } from '@/components/i18n/useLocalizedHref';
 import { useLanguage } from '@/lib/language-context';
 import { Navbar } from '@/components/layout/Navbar';
@@ -458,12 +457,6 @@ export function ToursPageClient({
     };
 
     const pageInfo = currentToursData?.pagination;
-    // REQ-12001: cada página de resultados tiene URL propia, con los mismos filtros.
-    const pageHref = (n: number) => {
-        const q = new URLSearchParams(searchParams.toString());
-        if (n > 1) q.set('page', String(n)); else q.delete('page');
-        return localize(`${pathname}${q.toString() ? `?${q}` : ''}`);
-    };
     // REQ-340/342: una búsqueda y sus clics, sin datos personales (apagado: no manda nada)
     const logClick = useSearchLog(logSearches, uiFilters.search, language, pageInfo?.total, isLoadingTours);
     // REQ-170 / REQ-522: etiquetas de precio y formato armadas en el servidor (fetchTours).
@@ -545,11 +538,23 @@ export function ToursPageClient({
 
                                 {pageInfo && pageInfo.totalPages > 1 && (
                                     <nav aria-label="Paginación" className="mt-10 flex items-center justify-center gap-3">
-                                        <PageLink page={pageInfo.currentPage - 1} total={pageInfo.totalPages} href={pageHref} onGo={handlePaginationChange}>← {t('pagination.previous')}</PageLink>
+                                        <button
+                                            onClick={() => handlePaginationChange(Math.max(1, (pagination.page || 1) - 1))}
+                                            disabled={pagination.page === 1}
+                                            className="rounded-xl border border-white/20 px-5 py-3 font-semibold text-white hover:border-[#008DFF] disabled:cursor-not-allowed disabled:opacity-40"
+                                        >
+                                            ← {t('pagination.previous')}
+                                        </button>
                                         <span className="font-data px-2 text-xs uppercase tracking-[0.2em] text-[#A9B6D6]">
                                             {t('pagination.pageOf', 'Page {current} of {total}').replace('{current}', String(pageInfo.currentPage)).replace('{total}', String(pageInfo.totalPages))}
                                         </span>
-                                        <PageLink page={pageInfo.currentPage + 1} total={pageInfo.totalPages} href={pageHref} onGo={handlePaginationChange}>{t('pagination.next')} →</PageLink>
+                                        <button
+                                            onClick={() => handlePaginationChange((pagination.page || 1) + 1)}
+                                            disabled={pagination.page === pageInfo.totalPages}
+                                            className="rounded-xl border border-white/20 px-5 py-3 font-semibold text-white hover:border-[#008DFF] disabled:cursor-not-allowed disabled:opacity-40"
+                                        >
+                                            {t('pagination.next')} →
+                                        </button>
                                     </nav>
                                 )}
                             </>

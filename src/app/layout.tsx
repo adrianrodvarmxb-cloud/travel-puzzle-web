@@ -125,7 +125,8 @@ export const metadata: Metadata = {
     locale: "es_MX",
     title: SITE_META.title,
     description: SITE_META.description,
-    images: OG_IMAGES, // REQ-11999: sin `url`: las páginas sin openGraph propio heredaban la de la portada
+    url: "/",
+    images: OG_IMAGES,
   },
   twitter: { card: "summary_large_image", title: SITE_META.title, description: SITE_META.description, images: [SITE_META.image] },
 };

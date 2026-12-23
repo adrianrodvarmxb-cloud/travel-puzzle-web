@@ -7,7 +7,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { chromium, devices, type BrowserContext, type Page } from "playwright";
+import { chromium, devices, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from "playwright";
 import { discoverPages, edgeTrace, flaggedDiscoverRules, isErrorScreen, isHydrationError, legacyFailures, localeContractPages, parseSmokeConfig, rawWithRetry, smokeVerdict, withOptionalPages, type SmokeResult } from "../ops/lib/smoke";
 import { hreflangContractFailures, parseLocaleHead } from "../i18n/lib/contract";
 import { evidenceSlug, firstDifference, loadFailed, peticionesAbiertas } from "../ops/lib/smoke-evidence";
@@ -23,6 +23,7 @@ import { createRequire } from "node:module";
 import { A11Y_TAGS, a11yVerdict, type AxeViolation } from "../ops/lib/a11y";
 
 import { expandirWrangler } from "@/site/lib/banderas";
+import { CABECERA_VERSION, cabeceraDeVersion } from "../ops/lib/version-humo";
 // REQ-10641: axe-core (WCAG 2.1 AA) se inyecta en cada ficha que respondió 200.
 const AXE_SOURCE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -67,6 +68,14 @@ const discoverRules = [...config.discover, ...flaggedDiscoverRules(config, vars,
 // REQ-676: el contrato de idioma lee el HTML como lo recibe un buscador.
 const BOT_UA = "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)";
 
+// REQ-12236: en el deploy, la versión a probar está al 0 % y se pide con la cabecera; solo a este sitio.
+const VERSION = process.env.SMOKE_VERSION ?? "";
+async function contexto(browser: Browser, opts: BrowserContextOptions = {}): Promise<BrowserContext> {
+  const ctx = await browser.newContext(opts);
+  if (VERSION) await ctx.route((u) => u.origin === new URL(base).origin, (r) => r.continue({ headers: { ...r.request().headers(), ...cabeceraDeVersion(VERSION) } }));
+  return ctx;
+}
+
 (async () => {
   const browser = await chromium.launch();
   // REQ-305: cada página de origen se reintenta (recién publicada puede tardar en traer el catálogo).
@@ -74,10 +83,11 @@ const BOT_UA = "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingb
   for (const rule of discoverRules) {
     const re = new RegExp(rule.pattern);
     for (let attempt = 1; attempt <= 3; attempt++) {
-      const discover = await browser.newPage();
+      const ctxDiscover = await contexto(browser);
+      const discover = await ctxDiscover.newPage();
       await discover.goto(`${base}${rule.from}`, { waitUntil: "networkidle", timeout: 90_000 }).catch(() => null);
       const links = await discover.$$eval("a[href^='/']", (as) => as.map((a) => a.getAttribute("href") ?? "")).catch(() => [] as string[]);
-      await discover.close();
+      await ctxDiscover.close();
       linksByPage[rule.from] = [...(linksByPage[rule.from] ?? []), ...links];
       const n = links.filter((h) => re.test(h)).length;
       if (n >= rule.take) break;
@@ -90,7 +100,8 @@ const BOT_UA = "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingb
 
   // REQ-305: URL viejas sin seguir la redirección (301/410 esperados; 5xx nunca).
   const legacyStatus: Record<string, number | null> = {};
-  const req = await browser.newContext();
+  // El contexto de peticiones no pasa por route: la cabecera va como fija.
+  const req = await browser.newContext(VERSION ? { extraHTTPHeaders: cabeceraDeVersion(VERSION) } : {});
   for (const l of config.legacy) {
     const r = await req.request.get(`${base}${l.path}`, { maxRedirects: 0, timeout: 60_000 }).catch(() => null);
     legacyStatus[l.path] = r?.status() ?? null;
@@ -148,7 +159,7 @@ const BOT_UA = "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingb
   const a11yFailures: string[] = [];
   const a11yWarnings: string[] = [];
   for (const [viewport, opts] of [[390, { ...devices["Pixel 7"] }], [1366, { viewport: { width: 1366, height: 900 } }]] as const) {
-    const ctx = await browser.newContext({ ...opts, locale: "es-MX" });
+    const ctx = await contexto(browser, { ...opts, locale: "es-MX" });
     // INC-001: el navegador del cliente puede traducir países distinto que el servidor.
     // Se altera Intl.DisplayNames en el navegador: si algún componente lo usa al hidratar, aparece el error.
     await ctx.addInitScript({ content: `(() => { const O = Intl.DisplayNames; const P = function (l, o) { const d = new O(l, o); return { of: (c) => { const v = d.of(c); return v ? v + "\\u200b" : v; }, resolvedOptions: () => d.resolvedOptions() }; }; Object.defineProperty(Intl, "DisplayNames", { value: P }); })();` });
@@ -248,6 +259,8 @@ async function loadPage(ctx: BrowserContext, path: string): Promise<Loaded> {
   await page.waitForTimeout(1500);
   const appError = isErrorScreen(await page.evaluate(() => document.body?.innerText ?? "").catch(() => ""));
   const raw = res ? await res.text().catch(() => null) : null;
+  // REQ-12236: si contestó otra versión, el humo no probó la que se va a publicar.
+  if (VERSION && res && res.headers()[CABECERA_VERSION] !== VERSION) pageErrors.push(`contestó otra versión (${res.headers()[CABECERA_VERSION] ?? "sin cabecera"})`);
   return { page, outcome: { status: res?.status() ?? null, pageErrors, appError }, raw, consoleErrors, pageErrorStacks, carga };
 }
 
