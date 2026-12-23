@@ -5,6 +5,9 @@
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11874 | Tope de 240 min y 120 de espera al deploy; aviso aunque se cancele | NUEVO | `.github/workflows/blog-diario.yml`, `.github/workflows/guias-ciudad.yml` | `src/ops/tope-publicacion.test.ts` | CUMPLIDO en código (falta corrida real) |
+## Al 23-12-2026: auditoría UX/UI, segunda vuelta (solo foliado)
+
+19 hallazgos nuevos, REQ-11925 a REQ-11943, todos PENDIENTE (5 P1: REQ-11925 a 11929). Detalle y capturas en el Proyecto: `auditorias/ux-ui-2026-12-23/`. No se cambió código.
 
 ## Al 20-12-2026 (frente #1560: el cliente del formulario inicia el WhatsApp con Mila)
 - Plan `docs/plan-cliente-inicia-whatsapp-2026-12-20.md`, firmado por el PO el 20-12-2026 05:05 UTC. Código listo en el PR del frente: acuse de Mila desde comercial@ (cambia al fusionar, por eso espera el OK visual del PO), tabla `ContactoSeguimiento` (migración 0055, sin aplicar), recordatorio único a las 48 h y `POST /api/agente/contacto-inicio`, apagados con `RECORDATORIO_CONTACTO_ON = false`. Mila: zoefel-mila REQ-112. Al encender (REQ-11693): aplicar la migración 0055 primero. REQ-11697 (plan `docs/plan-mila-contesta-correos-2026-12-20.md`, firmado 20-12-2026 19:04 UTC): Mila contesta sola el correo del cliente, apagado con `CORREO_CLIENTE_ON` (sitio) y `CORREO_CLIENTE_ON` (zoefel-mila). Adri eligió publicar todo junto.
@@ -3274,3 +3277,4 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-10933 | Controles de la ficha ≥ 44 px y foco visible | Anexo 4.8 | `Breadcrumbs.tsx`, `EnBreveBlock.tsx`, `PreguntasBlock.tsx`, `Navbar.tsx`, `src/scripts/toque-ficha.ts` | `ficha/blocks/toque-ficha.test.ts` | EN CURSO (falta medir en producción) |
+| REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |
