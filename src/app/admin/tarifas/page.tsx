@@ -1,3 +1,5 @@
+import { requireAdmin } from '@/trips/deps';
+import { redirect } from 'next/navigation';
 import { getPrisma } from '@/lib/prisma';
 import { createTarifasRepo } from '@/proveedores/tarifa-repo';
 import { dbDePrisma } from '@/proveedores/repository';
@@ -15,6 +17,7 @@ const conceptos = (s?: string | null): CambioConcepto[] => { try { const v = JSO
 /** REQ-1672, REQ-1580: cambios de tarifa avisados por proveedores. Nada cambia hasta que el PO confirma.
  *  REQ-11695: sin anexo de netos, el PO liga el aviso al viaje y la opción y ve el precio antes → después. */
 export default async function TarifasPage() {
+    if (!(await requireAdmin())) redirect('/admin/entrar?callbackUrl=/admin/tarifas'); // REQ-12231
     if (!proveedoresEncendido(process.env as Record<string, string | undefined>)) {
         return <p className="text-[#A9B6D6]">Proveedores de Mila está apagado (PROVEEDORES_MILA_ON).</p>;
     }
