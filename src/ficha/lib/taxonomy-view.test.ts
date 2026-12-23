@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { taxonomyChips, TEMAS_MAX, FREETOUR_ATRIBUTOS_MAX } from "./taxonomy-view";
+import { DEFAULT_DICTIONARY, DEFAULT_MAPPINGS } from "@/taxonomy/data/index";
+import { classify } from "@/taxonomy/lib/classify";
+import { DEFAULT_GATES } from "@/taxonomy/lib/gates";
 
 const t = (slug: string) => ({ slug, label: slug.toUpperCase() });
 const tax = { tipo: t("excursion"), temas: [t("naturaleza"), t("glaciares"), t("fotografia"), t("aventura")], atributos: [t("traslado"), t("guia"), t("almuerzo")] };
@@ -17,5 +20,17 @@ describe("taxonomía de la ficha única", () => {
     expect(FREETOUR_ATRIBUTOS_MAX).toBe(2);
     expect(taxonomyChips(tax, "freetour").map((c) => c.slug)).toEqual(["excursion", "traslado", "guia"]);
     expect(taxonomyChips({ tipo: null, temas: [], atributos: [] }, "ejemplo")).toEqual([]);
+  });
+});
+
+// REQ-10940: la insignia es el chip «En español»; sin el dato no sale.
+describe("REQ-10940: insignia de guía en español en la ficha", () => {
+  const chipsDe = (idiomas: string[]) => {
+    const { atributos } = classify({ proveedor: "propios", categoriaId: "tour", precio: 100, durationDays: 1, titulo: "Lima", idiomas }, DEFAULT_DICTIONARY, DEFAULT_MAPPINGS, DEFAULT_GATES);
+    return taxonomyChips({ tipo: null, temas: [], atributos: atributos.map(t) }, "propios").map((c) => c.slug);
+  };
+  it("REQ-10940: con español en los idiomas del guía lleva la insignia; sin él, nada", () => {
+    expect(chipsDe(["es", "en"])).toContain("idioma-es");
+    expect(chipsDe(["en"])).not.toContain("idioma-es");
   });
 });

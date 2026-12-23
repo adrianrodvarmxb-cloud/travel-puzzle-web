@@ -1,5 +1,40 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026 (REQ-12298: lista de espera en 6 idiomas)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12298 | Formulario y mensajes de la lista de espera en 6 idiomas | NUEVO | `src/waitlist/lib/messages.ts`, `src/components/waitlist/WaitlistForm.tsx` | `src/waitlist/lib/messages.test.ts` | EN CURSO (falta publicar y encender) |
+
+## Al 23-12-2026 (REQ-12297: fecha llena sin invitar a reservar)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12297 | Encabezado y datos del paso de reserva con la fecha llena | NUEVO | `src/waitlist/lib/messages.ts`, `src/components/events/` | `src/waitlist/lib/messages.test.ts` | EN CURSO (falta OK visual y publicar) |
+
+## Al 23-12-2026 (REQ-11063: «Pieza libre en {ciudad}» en 6 idiomas)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11063 | Texto propio de la ciudad también en en, pt, fr, de, it | NUEVO | `src/destinations/lib/pieza-libre-copy.ts`, `src/app/destinos/[pais]/[ciudad]/page.tsx` | `src/destinations/lib/pieza-libre-ciudad.test.ts` | EN CURSO (falta OK visual y publicar) |
+
+## Al 23-12-2026 (REQ-12293: visa en fichas de traslados)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12293 | La ficha de Big Bus y demás traslados muestra «Visa y requisitos» | NUEVO | `src/ficha/lib/blocks.ts` | `src/ficha/lib/blocks.test.ts` | EN CURSO (falta OK visual y publicar) |
+
+## Al 23-12-2026 (REQ-10935: datos clave de la ficha)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-10935 | Máximo de personas y tipo de grupo en Datos clave, solo con dato | NUEVO | `src/ficha/lib/key-facts.ts`, `src/ficha/adapters/trip.ts` | `key-facts.test.ts`, `adapters/trip.test.ts` | EN CURSO (falta OK visual y publicar) |
+## Al 23-12-2026 (REQ-10940: insignia de guía en español)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-10940 | Insignia de guía en español solo con el dato | RETRO | `src/ficha/lib/taxonomy-view.ts`, `src/taxonomy/lib/attributes.ts` | `src/ficha/lib/taxonomy-view.test.ts` | CUMPLIDO |
+
 ## Al 23-12-2026: auditorías de accesibilidad, promesas de ficha, SEO de código y código engañoso (solo foliado)
 
 REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesibilidad-y-promesas-2026-12-23/` y `auditorias/seo-codigo-y-deshonesto-2026-12-23/`. No se cambió código.

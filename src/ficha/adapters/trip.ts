@@ -38,6 +38,8 @@ export interface TripRow {
   languages: unknown; options: unknown; minNoticeHours: number; cancellation: unknown; endPoint: string;
   /** REQ-10898: mínimo de personas (dato del proveedor); opcional. */
   minPax?: number | null;
+  /** REQ-10935: máximo de personas; opcional. */
+  maxPax?: number | null;
   /** REQ-10907: texto de visa del gestor (en español); opcional. */
   visaInfo?: string | null;
   /** REQ-11169: adicionales del viaje (precio público); opcional. */
@@ -79,7 +81,7 @@ function tripVisa(i: TripInput): string[] {
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => htmlToText(String(x ?? ""))).filter(Boolean) : []);
 const level = (n: number | null): FichaModel["facts"]["difficulty"] => (n === 1 || n === 2 || n === 3 || n === 4 || n === 5 ? n : null);
 
-interface RawOption { id?: unknown; name?: unknown; adult?: unknown; child?: unknown; childAgeMin?: unknown; childAgeMax?: unknown }
+interface RawOption { id?: unknown; name?: unknown; mode?: unknown; adult?: unknown; child?: unknown; childAgeMin?: unknown; childAgeMax?: unknown }
 interface RawDay { title?: unknown; text?: unknown }
 interface RawMeeting { name?: unknown; instructions?: unknown }
 
@@ -105,6 +107,14 @@ function cancellation(v: unknown, lang: FichaLang, ids: { tripId: string; agency
   if (s.kind === "free") return { hours: "hours" in s ? s.hours : s.days * 24, text: null, ...tiers };
   if (s.kind === "see") return { hours: null, text: CONDICIONES_ESPECIALES[lang] ?? CONDICIONES_ESPECIALES.en, tag: policyText(s, tripCopy(lang)) }; // REQ-11465
   return { hours: null, text: policyText(s, tripCopy(lang)), ...tiers };
+}
+
+/** «group» es el valor por omisión del gestor: sin ninguna opción privada no se promete tipo de grupo. */
+// REQ-10935
+function tipoDeGrupo(v: unknown): "private" | "mixed" | null {
+  const modes = (Array.isArray(v) ? (v as RawOption[]) : []).map((o) => o.mode);
+  if (!modes.includes("private")) return null;
+  return modes.every((m) => m === "private") ? "private" : "mixed";
 }
 
 // REQ-10779
@@ -153,6 +163,8 @@ export function tripToFicha(i: TripInput): FichaModel {
       difficulty: level(r.difficultyLevel),
       ages,
       minPax: typeof r.minPax === "number" && r.minPax > 0 ? r.minPax : null, // REQ-10898
+      maxPax: typeof r.maxPax === "number" && r.maxPax > 0 ? r.maxPax : null, // REQ-10935
+      group: tipoDeGrupo(r.options), // REQ-10935
     },
     brief: htmlToText(i.texts.summary) || null,
     highlights: deLaCiudad(r.highlights),

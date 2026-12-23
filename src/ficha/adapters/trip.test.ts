@@ -76,6 +76,13 @@ describe("REQ-10890: la cancelación de un viaje sale con su texto real, nunca l
 });
 
 describe("REQ-10898: hora de salida y mínimo de personas del viaje llegan a los datos clave", () => {
+  it("REQ-10935: máximo de `maxPax`; el grupo solo se dice si alguna opción es privada («group» es el valor por omisión)", () => {
+    const opt = (mode: string, id: string) => ({ id, name: id, mode, adult: 100 });
+    const facts = (row: object) => tripToFicha({ ...base(), row: { ...base().row, ...row } }).facts;
+    expect(facts({ maxPax: 15, options: [opt("private", "a")] })).toMatchObject({ maxPax: 15, group: "private" });
+    expect(facts({ options: [opt("private", "a"), opt("group", "b")] }).group).toBe("mixed");
+    expect(facts({ maxPax: null, options: [opt("group", "a")] })).toMatchObject({ maxPax: null, group: null });
+  });
   it("REQ-10898: la hora sale de «Salida … a las HH:MM» de la información importante y el mínimo de `minPax`; sin dato, null", () => {
     const row = { ...base().row, importantInfo: "Salida diaria a las 08:45 desde el mostrador de tours; se confirma con un mínimo de 4 personas.", minPax: 4 };
     const f = tripToFicha({ ...base(), row });
