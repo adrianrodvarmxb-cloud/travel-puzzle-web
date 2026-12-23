@@ -86,6 +86,11 @@ Excepción de Adri a la compra como invitado que recomienda Baymard: se compra c
 | UX-60 | Hasta 1 segundo, sin aviso especial. De 2 a 10 segundos, animación con texto de lo que pasa. Más de 10, avance o tiempo estimado y forma de salir. | [NN tiempos](https://www.nngroup.com/articles/response-times-3-important-limits/), [NN avance](https://www.nngroup.com/articles/progress-indicators/) |
 | UX-61 | Un «Cargando…» quieto no basta, y tampoco pedir que no se vuelva a tocar: el botón muestra que ya se recibió. | [NN avance](https://www.nngroup.com/articles/progress-indicators/) |
 
+## Ficha de producto
+| Clave | Regla | Fuente |
+|---|---|---|
+| UX-103 | El texto propio que complementa al del proveedor va en su sección, con título, debajo de la descripción: ni mezclado en ella ni escondido en otra página. | [BAY descripciones](https://baymard.com/research-articles/product-descriptions), [BAY subpáginas](https://baymard.com/blog/avoid-using-subpages) |
+
 ## Lectura y contraste
 | Clave | Regla | Fuente |
 |---|---|---|
