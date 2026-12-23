@@ -110,7 +110,7 @@ jobs:
         run: npx tsx src/scripts/worker-secrets.ts "$SECRETOS_FILE"
 
       # REQ-003 (INC-001): ningún deploy llega a producción si la prueba de humo falla.
-      # 1) Se sube una VERSIÓN sin tráfico (con los datos, banderas y secretos reales) y se obtiene su URL de preview.
+      # 1) Se sube una VERSIÓN sin tráfico (con los datos, banderas y secretos reales) y entra al 0 % para poder probarla.
       #    REQ-155: hasta 3 intentos ante fallas pasajeras de la API de Cloudflare (503 / 10013 del 6 nov 2026).
       - name: Subir versión (sin tráfico)
         id: version
@@ -120,12 +120,12 @@ jobs:
           for intento in 1 2 3; do
             npx opennextjs-cloudflare upload --secrets-file="$SECRETOS_FILE" 2>&1 | tee upload.log || true
             vid=$(grep -oE "Worker Version ID: [0-9a-f-]+" upload.log | awk '{print $4}' | tail -1)
-            url=$(grep -oE "https://[a-z0-9-]+-travel-puzzle-web\.[a-z0-9-]+\.workers\.dev" upload.log | tail -1)
-            if [ -n "$vid" ] && [ -n "$url" ]; then break; fi
+            if [ -n "$vid" ]; then break; fi
             if [ "$intento" -lt 3 ]; then echo "::warning::Intento $intento de subir la versión falló; reintento en $((intento * 30)) s."; sleep $((intento * 30)); fi
           done
-          if [ -z "$vid" ] || [ -z "$url" ]; then echo "::error::No se obtuvo la versión o su URL de preview. NO SE PUBLICA."; exit 1; fi
-          echo "id=$vid" >> "$GITHUB_OUTPUT"; echo "url=$url" >> "$GITHUB_OUTPUT"
+          if [ -z "$vid" ]; then echo "::error::No se obtuvo la versión. NO SE PUBLICA."; exit 1; fi
+          # REQ-12236: sin Preview URLs, la versión se prueba en la dirección workers.dev con la cabecera de versión.
+          echo "id=$vid" >> "$GITHUB_OUTPUT"; echo "url=https://travel-puzzle-web.adrianrodvarmxb.workers.dev" >> "$GITHUB_OUTPUT"
 
       - name: Borrar archivo de secretos
         if: always()
@@ -139,6 +139,23 @@ jobs:
         run: |
           npx wrangler versions view "${{ steps.version.outputs.id }}" --json > version.json
           node -e 'const v=JSON.parse(require("fs").readFileSync("version.json","utf8"));const b=(v.resources?.bindings??[]).filter(x=>x.type==="secret_text").map(x=>x.name);console.log("Secretos en la versión:",b.join(", ")||"(ninguno)");'
+
+      # REQ-12236: la versión nueva entra a la publicación con 0 % del tráfico; solo la ve quien manda la cabecera.
+      - name: Poner la versión subida al 0 %
+        id: cero
+        run: |
+          vid="${{ steps.version.outputs.id }}"
+          prev=$(npx wrangler deployments status --json | npx tsx src/scripts/version-humo.ts actual)
+          echo "prev=$prev" >> "$GITHUB_OUTPUT"
+          npx wrangler versions deploy "$prev@100%" "$vid@0%" --yes --message "humo ${{ github.sha }}"
+          # El cambio tarda unos segundos en propagarse: se exige la versión nueva 3 veces seguidas.
+          seguidas=0
+          for i in $(seq 1 40); do
+            if curl -s -D - -o /dev/null --max-time 60 -H "Cloudflare-Workers-Version-Overrides: travel-puzzle-web=\"$vid\"" "${{ steps.version.outputs.url }}/?v=$i" | grep -qi "^x-tp-version: $vid"; then
+              seguidas=$((seguidas + 1)); [ "$seguidas" -ge 3 ] && exit 0
+            else seguidas=0; sleep 5; fi
+          done
+          echo "::error::La versión subida no respondió. NO SE PUBLICA."; exit 1
 
       - name: Navegador para la prueba de humo
         run: npx playwright install $([ "$RUNNER_ENVIRONMENT" = "github-hosted" ] && echo --with-deps) chromium
@@ -168,7 +185,7 @@ jobs:
         run: |
           for p in / /en; do
             for intento in 1 2 3; do
-              r=$(curl -s -o /dev/null -A "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)" -w "%{http_code} %{time_total}" --max-time 60 "${{ steps.version.outputs.url }}$p" || echo "000 60")
+              r=$(curl -s -o /dev/null -A "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)" -w "%{http_code} %{time_total}" --max-time 60 -H 'Cloudflare-Workers-Version-Overrides: travel-puzzle-web="${{ steps.version.outputs.id }}"' "${{ steps.version.outputs.url }}$p" || echo "000 60")
               echo "calentar versión $p intento $intento: $r"
               case "${r%% *}" in 2*|3*) break ;; esac
               sleep 10
@@ -181,6 +198,7 @@ jobs:
         timeout-minutes: 25 # REQ-11134: sin tope, un humo colgado frena la cola de publicación; 25 porque el humo ya tarda hasta 17.3 min (INC-037)
         env:
           SMOKE_EVIDENCE_DIR: smoke-evidencia/antes-de-publicar
+          SMOKE_VERSION: ${{ steps.version.outputs.id }}
         run: npx tsx src/scripts/smoke.ts "${{ steps.version.outputs.url }}"
 
       # 3) Solo si pasó: se le da el 100% del tráfico (nunca en ensayo).
@@ -188,6 +206,12 @@ jobs:
         id: publicar
         if: ${{ !inputs.ensayo }}
         run: npx wrangler versions deploy "${{ steps.version.outputs.id }}@100%" --yes --message "deploy ${{ github.sha }}"
+
+      - name: Quitar la versión de prueba si no se publicó
+        if: always() && steps.cero.outputs.prev != '' && steps.publicar.outcome != 'success'
+        env:
+          PREV: ${{ steps.cero.outputs.prev }}
+        run: npx wrangler versions deploy "$PREV@100%" --yes --message "humo sin publicar ${{ github.sha }}"
 
       # OCULTO (REQ-155, INC-006): reemplazado por «Secretos de la versión» + --secrets-file. Se conserva apagado
       # para regresar rápido: quitar el `if: false` (y el --secrets-file) restaura el flujo anterior.
@@ -269,8 +293,10 @@ jobs:
 
       - name: Regresar a la versión anterior si falló
         if: always() && steps.smoke_prod.outcome == 'failure'
+        env:
+          PREV: ${{ steps.cero.outputs.prev }}
         run: |
-          yes | npx wrangler rollback --message "rollback automatico: prueba de humo fallida ${{ github.sha }}"
+          npx wrangler versions deploy "$PREV@100%" --yes --message "rollback automatico: prueba de humo fallida ${{ github.sha }}"
           echo "::error::La prueba de humo en producción falló; se regresó a la versión anterior."
           exit 1
 
