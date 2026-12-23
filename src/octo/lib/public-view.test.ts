@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { bigBusRefForTrip, buildPurchaseBody, plainPrice, publicCalendar, publicCity, purchaseErrorMessage } from "./public-view";
+import { bigBusRefForTrip, buildPurchaseBody, defaultQty, optionLabel, plainPrice, unitLabel, publicCalendar, publicCity, purchaseErrorMessage } from "./public-view";
 import { buildCatalogPlan } from "./catalog";
 import { calendarDaySchema, productSchema } from "./schemas";
 import { sampleProduct } from "./fixtures";
@@ -74,5 +74,28 @@ describe("bigBusRefForTrip con los ids reales de producción", () => {
     const esperado = Object.fromEntries((bundle.trips as unknown as { ref: string; trip: { countries: string[]; kind: Parameters<typeof tripCode>[0]["kind"]; durationDays: number | null } }[]).map((e, i) => [
       tripCode({ initials: bundle.agency.initials, countries: e.trip.countries, kind: e.trip.kind, durationDays: e.trip.durationDays, seq: (bundle.seqStart ?? 1) + i }), e.ref]));
     expect((ciudades as { _codigos: Record<string, string> })._codigos).toEqual(esperado);
+  });
+});
+
+describe("caja de compra: lo que se ve al abrirla", () => {
+  const units = [
+    { id: "s", type: "SENIOR", name: "Senior", minAge: 65, maxAge: 100 },
+    { id: "a", type: "ADULT", name: "Adult", minAge: 18, maxAge: 64 },
+  ];
+  it("REQ-3423: abre con 2 adultos, no con 2 de la primera unidad", () => {
+    expect(defaultQty(units)).toEqual({ s: 0, a: 2 });
+    expect(defaultQty(units.slice(0, 1))).toEqual({ s: 2 });
+  });
+  it("REQ-3423: las personas salen en el idioma de la página", () => {
+    expect(unitLabel(units[1], "es")).toBe("Adulto (18–64)");
+    expect(unitLabel({ id: "x", type: "OTHER", name: "Grupo", minAge: null, maxAge: null }, "en")).toBe("Grupo");
+  });
+  it("REQ-3423: la opción lleva el nombre del producto y nunca «DEFAULT»", () => {
+    expect(optionLabel("24-Hour Tour", "DEFAULT")).toBe("24-Hour Tour");
+    expect(optionLabel("Loch Lomond", "Regular Bus")).toBe("Loch Lomond · Regular Bus");
+  });
+  it("REQ-3423: una fecha con retail 0 no anuncia «USD 0»", () => {
+    const day = calendarDaySchema.parse({ localDate: "2026-12-23", available: true, status: "FREESALE", vacancies: null, capacity: null, pricingFrom: { original: 0, retail: 0, net: 0, currency: "USD", currencyPrecision: 2 } });
+    expect(publicCalendar([day])[0].from).toBeNull();
   });
 });
