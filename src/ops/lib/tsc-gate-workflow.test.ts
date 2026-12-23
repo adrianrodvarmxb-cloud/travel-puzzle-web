@@ -24,7 +24,7 @@ describe.each([
     expect(tsc).toBeGreaterThan(idx(steps, /countries:generate/));
     expect(tsc).toBeGreaterThan(idx(steps, /prisma generate/));
     expect(tsc).toBeLessThan(idx(steps, /opennextjs-cloudflare build/));
-    expect(tsc).toBeLessThan(idx(steps, /opennextjs-cloudflare upload/));
+    expect(tsc).toBeLessThan(idx(steps, /opennextjs-cloudflare upload|wrangler dev/)); // REQ-12236: el PR ya no sube
   });
 });
 
