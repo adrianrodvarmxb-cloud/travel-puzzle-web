@@ -11,7 +11,7 @@ export interface GmailCredencial { client_id: string; client_secret: string; ref
 /** REQ-11295: el scope es solo lectura. */
 export const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
 /** REQ-11295: topes por corrida (el workflow corre cada hora en horario de oficina). */
-export const TOPES = { hilosPorProveedor: 5, hilos: 15, mensajes: 40, bytesAdjunto: 15 * 1024 * 1024, enviados: 30 } as const;
+export const TOPES = { hilosPorProveedor: 5, hilos: 15, mensajes: 40, recibidos: 50, bytesAdjunto: 15 * 1024 * 1024, enviados: 30 } as const;
 /** REQ-11295: sin lectura previa del proveedor, se leen los últimos 30 días; nunca más de 90. */
 export const DIAS = { porOmision: 30, maximo: 90, margen: 1 } as const;
 /** REQ-11295: marca del origen en `ProveedorMensaje.resumen` (sin migración; igual que «[borrador programado …]»). */
