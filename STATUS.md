@@ -3283,3 +3283,7 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | REQ-10933 | Controles de la ficha ≥ 44 px y foco visible | Anexo 4.8 | `Breadcrumbs.tsx`, `EnBreveBlock.tsx`, `PreguntasBlock.tsx`, `Navbar.tsx`, `src/scripts/toque-ficha.ts` | `ficha/blocks/toque-ficha.test.ts` | EN CURSO (falta medir en producción) |
 | REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |
 | REQ-12231 | Cada pantalla de /admin exige sesión vigente | NUEVO (escaneo 23-12) | `src/trips/lib/admin-routes.ts`, `src/middleware.ts`, `src/app/admin/**/page.tsx` | `src/trips/lib/admin-routes.test.ts` | CUMPLIDO |
+| REQ-12232 | El HTML del proveedor no deja etiquetas a medias | NUEVO (escaneo 23-12) | `src/ficha/lib/text.ts` | `src/ficha/lib/text.sec.test.ts` | CUMPLIDO |
+| REQ-12233 | Un idioma inventado no rearma el catálogo | NUEVO (escaneo 23-12) | `src/catalog/lib/idioma.ts`, `snapshot.ts` | `src/catalog/lib/idioma.test.ts` | CUMPLIDO |
+| REQ-12234 | Encabezados internos no escriben en la caché | NUEVO (escaneo 23-12) | `src/perf/lib/worker-cache.ts` | `src/perf/lib/worker-cache.test.ts` | CUMPLIDO |
+| REQ-12235 | Una ruta rara no tumba la pasarela | NUEVO (escaneo 23-12) | `gateway/lib/ruta.js`, `server.js` | `gateway/lib/ruta.test.js` | CUMPLIDO |
