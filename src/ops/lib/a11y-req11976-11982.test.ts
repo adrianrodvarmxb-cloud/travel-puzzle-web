@@ -29,7 +29,9 @@ describe('accesibilidad, auditoría 23-12', () => {
     expect(f('src/components/layout/Logo.tsx')).toContain('const LOGO_ANIMADO: boolean = false;');
   });
   it('REQ-11982: los días del calendario llevan mes y «Entrar» es un solo control', () => {
-    expect(f('src/components/tours/one/ProviderDateCalendar.tsx')).toContain('`${c.day} ${mes.label}`');
+    const cal = f('src/components/tours/one/ProviderDateCalendar.tsx');
+    expect(cal).toContain('<span className="sr-only"> {mes.label}</span>');
+    expect(cal).not.toContain("'aria-label': c.bookable");
     expect(navbar()).not.toMatch(/signIn\}[^\n]*>\s*<Button/);
   });
 });
