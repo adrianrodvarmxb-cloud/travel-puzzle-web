@@ -9,6 +9,7 @@
 | REQ-12228 | Proceso único de alta, actualización y seguimiento | NUEVO | Proyecto: `agente-convenios/` | (definición) | EN CURSO |
 | REQ-12229 | Reglas permanentes con prueba | NUEVO | `docs/reglas-permanentes.md`, `CLAUDE.md` | `src/ops/reglas-permanentes.test.ts` | CUMPLIDO |
 | REQ-12230 | happy-dom 21 (cierra 1 falla crítica) | NUEVO | `package.json`, `package-lock.json` | `src/ops/deps-happy-dom.test.ts` | CUMPLIDO |
+| REQ-12249 | Aviso de privacidad según art. 15, 6 idiomas | NUEVO | `src/legal/lib/privacidad.ts`, `src/legal/lib/traducciones/` | `src/legal/lib/privacidad-art15.test.ts` | CUMPLIDO |
 
 ## Al 22-12-2026 (REQ-11874: la publicación diaria se cancelaba por el tope de la corrida)
 
