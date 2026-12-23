@@ -290,6 +290,11 @@ jobs:
           { echo "### Registro del Worker (INC-030)"; echo '```'; head -200 smoke-evidencia/worker-tail-resumen.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
           { echo "### Errores de la versión subida (REQ-10956)"; echo '```'; head -200 smoke-evidencia/worker-tail-version-resumen.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # REQ-12265: aunque falle el resumen, el registro crudo (datos de visitantes) nunca llega al artefacto.
+      - name: Borrar el registro crudo (REQ-12265)
+        if: always()
+        run: rm -f smoke-evidencia/*.jsonl smoke-evidencia/*.err
+
       # REQ-500 (INC-007): la evidencia de cualquier falla de humo queda como artefacto del job (solo páginas públicas).
       - name: Evidencia de la prueba de humo
         if: always()
