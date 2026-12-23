@@ -110,3 +110,8 @@ Excepción de Adri a la compra como invitado que recomienda Baymard: se compra c
 | UX-94 | En celular las sugerencias son solo texto, y un título largo ocupa dos renglones en vez de cortarse. | [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/), [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
 | UX-95 | El lector de pantalla anuncia cuántas sugerencias hay y a qué grupo pertenece cada una. | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (4.1.3, 1.3.1) |
 | UX-96 | Un error de dedo no deja la búsqueda en cero: se corrige a la palabra más cercana del catálogo y se dice qué se buscó. | [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/), [BAY sin resultados](https://baymard.com/research-articles/no-results-page) |
+
+## Páginas de lista (REQ-11799)
+| Clave | Regla | Fuente |
+|---|---|---|
+| UX-103 | Lo que el cliente vino a ver (los tours) va primero; los enlaces a otras páginas van después. La primera pantalla se lleva cerca del 57 % del tiempo de lectura. | [NN atención y desplazamiento](https://www.nngroup.com/articles/scrolling-and-attention/) |
