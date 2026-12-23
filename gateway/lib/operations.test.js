@@ -61,5 +61,6 @@ describe("REQ-12273: conversación de la reserva con el operador", () => {
     expect(toFreetourRequest("sendMessage", { refNumber: "R1", message: "Vamos tarde", extra: 1 })).toEqual({ ok: true, method: "POST", path: "/booking/messages", body: { refNumber: "R1", message: "Vamos tarde" } });
     expect(toFreetourRequest("sendMessage", { refNumber: "R1", message: "  " }).ok).toBe(false);
     expect(toFreetourRequest("sendMessage", { refNumber: "R1", message: "x".repeat(5001) }).ok).toBe(false);
+    for (const message of ["ver https://x.io", "www.ejemplo", "travelpuzzle.com.mx"]) expect(toFreetourRequest("sendMessage", { refNumber: "R1", message }).ok, message).toBe(false);
   });
 });
