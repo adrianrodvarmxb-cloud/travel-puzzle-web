@@ -49,7 +49,7 @@ export async function datosResumenDiario(deps: Omit<DepsResumenDiario, "avisar" 
   // REQ-12201: lo leído de Gmail lleva «[gmail]» y no por eso es boletín; el tipo ya viene clasificado al entrar.
   for (const m of mensajes) {
     const texto = m.resumen.replace(/^\[gmail\]\s*/, "");
-    if (m.direccion !== "entrada" || m.tipo === "boletin" || esBoletin({ asunto: "", resumen: texto })) continue;
+    if (m.direccion !== "entrada" || m.tipo === "boletin" || m.tipo === "sospechoso" /* REQ-12267 */ || esBoletin({ asunto: "", resumen: texto })) continue;
     ultimo.set(m.proveedor, m.tipo === "automatica" || AUTOMATICA.test(texto) ? "respuesta automática, está fuera de la oficina" : loQuePide(texto));
   }
   const respondieron = [...ultimo].map(([proveedor, resumen]) => ({ proveedor, resumen }));

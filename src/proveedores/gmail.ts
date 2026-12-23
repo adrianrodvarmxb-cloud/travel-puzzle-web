@@ -168,7 +168,7 @@ export async function leerGmail(deps: DepsGmail): Promise<ReporteGmail> {
       for (const a of adjuntosABajar(m, pid ?? "nuevo-contacto")) {
         try {
           adjuntos.push({ nombre: a.nombre, tipo: a.mime, base64: a.datos ?? await bajarAdjunto(deps.fetch, token, m.gmailId, a.attachmentId!) });
-        } catch (e) { r.errores.push(`adjunto ${a.nombre}: ${(e as Error).message}`); }
+        } catch (e) { r.errores.push(`adjunto de ${m.gmailId}: ${(e as Error).name}`); } // REQ-12267: el registro es público
       }
       enviadosAlSitio++;
       const res = await deps.sitio.registrar({

@@ -16,8 +16,7 @@ import { listaDeBandera } from "@/traducciones/lib/modo";
 import { puedeUsarResenas } from "@/proveedores/lib/fuentes-resenas";
 import {
   calificacion1, corto, duracionLegible, GRATIS, IDIOMAS_DESCRIPCION, nGramas, NOMBRE, numeros, PLATAFORMAS, PRECIO, texto, VOSEO,
-  type FuenteDescripcion, type IdiomaDescripcion, type ResenaFuente,
-} from "./descripcion-propia";
+  type FuenteDescripcion, type IdiomaDescripcion, type ResenaFuente, CONTACTO } from "./descripcion-propia";
 
 /** REQ-11702: interruptor sin variable nueva: palabra «descripciones-largas» en LOCALE_URLS_ENABLED (entra APAGADO). */
 export const TOKEN_LARGAS = "descripciones-largas";
@@ -121,6 +120,7 @@ export function problemasLarga(t: string, lang: IdiomaDescripcion, f: FuenteDesc
   if (parrafos.length < 2 || parrafos.length > 4) out.push(`${parrafos.length} párrafos (de 2 a 4)`);
   if (/^\s*([-*•#>]|\d+[.)])\s/m.test(t) || /\*\*|__|<\/?[a-z]/i.test(t) || parrafos.some((p) => p.includes("\n"))) out.push("viñetas, títulos o formato");
   if (/!|\p{Extended_Pictographic}/u.test(t)) out.push("exclamación o emoji");
+  if (CONTACTO.test(t)) out.push("trae enlace, correo o teléfono"); // REQ-12267
   if (!sinAcentosNiComillas(t).includes(sinAcentosNiComillas(atribucion(lang, resenas.length)))) out.push(`falta «${atribucion(lang, resenas.length)}»`);
   if (GRATIS[lang].test(t)) out.push("dice gratis");
   if (PRECIO.test(t)) out.push("menciona precio o moneda");

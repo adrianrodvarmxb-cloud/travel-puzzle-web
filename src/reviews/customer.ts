@@ -50,7 +50,7 @@ export async function reviewPageState(token: string, d: CustomerReviewDeps): Pro
   if (!TOKEN_PATTERN.test(token)) return { kind: "not_found" };
   const record = await d.findBooking(token);
   if (!record) return { kind: "not_found" };
-  if (record.status === "canceled" || record.status === "rejected") return { kind: "not_allowed" };
+  if (["canceled", "rejected", "cancel_requested"].includes(record.status)) return { kind: "not_allowed" }; // REQ-12267
   if (!canReview(record, d.now)) return { kind: "too_early", record };
   return { kind: "ready", record, existing: await d.findReviewByRef(record.refNumber) };
 }
