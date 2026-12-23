@@ -51,3 +51,15 @@ describe("operaciones permitidas", () => {
     expect(toFreetourRequest("createBooking", { ...base, idempotencyKey: "x".repeat(20) + " ;" }).ok).toBe(false);
   });
 });
+
+describe("REQ-12273: conversación de la reserva con el operador", () => {
+  it("REQ-12273: getMessages → GET /booking/{ref}/messages (ref escapado)", () => {
+    expect(toFreetourRequest("getMessages", { refNumber: "AB/1" })).toEqual({ ok: true, method: "GET", path: "/booking/AB%2F1/messages" });
+    expect(toFreetourRequest("getMessages", {}).ok).toBe(false);
+  });
+  it("REQ-12273: sendMessage → POST /booking/messages solo con refNumber y message (máx. 5000)", () => {
+    expect(toFreetourRequest("sendMessage", { refNumber: "R1", message: "Vamos tarde", extra: 1 })).toEqual({ ok: true, method: "POST", path: "/booking/messages", body: { refNumber: "R1", message: "Vamos tarde" } });
+    expect(toFreetourRequest("sendMessage", { refNumber: "R1", message: "  " }).ok).toBe(false);
+    expect(toFreetourRequest("sendMessage", { refNumber: "R1", message: "x".repeat(5001) }).ok).toBe(false);
+  });
+});

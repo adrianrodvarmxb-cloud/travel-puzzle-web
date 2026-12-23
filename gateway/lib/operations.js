@@ -40,6 +40,15 @@ const OPERATIONS = {
       ? { ok: true, method: "GET", path: `/event/${p.eventId}/${seg(p.refNumber)}` }
       : bad("evento");
   },
+  // REQ-12273: conversación de la reserva con el operador (solo existe en la API v.2.2).
+  getMessages(p) {
+    return isStr(p.refNumber, 64) ? { ok: true, method: "GET", path: `/booking/${seg(p.refNumber)}/messages` } : bad("refNumber");
+  },
+  sendMessage(p) {
+    return isStr(p.refNumber, 64) && isStr(p.message, 5000)
+      ? { ok: true, method: "POST", path: "/booking/messages", body: { refNumber: p.refNumber, message: p.message } }
+      : bad("mensaje");
+  },
   createPayment(p) {
     if (!isStr(p.refNumber, 64) || !isHttpsUrl(p.successUrl) || !isHttpsUrl(p.cancelUrl)) return bad("datos del pago");
     return { ok: true, method: "POST", path: "/payment", body: { refNumber: p.refNumber, successUrl: p.successUrl, cancelUrl: p.cancelUrl } };
