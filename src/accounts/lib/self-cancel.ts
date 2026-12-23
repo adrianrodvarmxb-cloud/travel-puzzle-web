@@ -32,7 +32,7 @@ export function selfCancelCode(r: CancelResult | null): SelfCancelCode {
 
 // REQ-11398
 export function selfCancelMessage(code: string | null | undefined): string | null {
-  return code && code in MENSAJE ? MENSAJE[code as SelfCancelCode] : null;
+  return code && Object.hasOwn(MENSAJE, code) ? MENSAJE[code as SelfCancelCode] : null;
 }
 
 const RAZON: Record<AdvisorReason, string> = {

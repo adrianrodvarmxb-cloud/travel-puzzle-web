@@ -161,7 +161,7 @@ export const MAX_POPULAR = 6;
 // REQ-292
 export function dropOneWord(text: string): string[] {
   const words = (text ?? "").trim().split(/\s+/).filter(Boolean);
-  const content = words.filter((w) => !STOPWORDS.has(fold(w)));
+  const content = words.filter((w) => !STOPWORDS.has(fold(w))).slice(0, 8); // REQ-12267: tope de vueltas al catálogo
   if (content.length < 2) return [];
   const out = new Set<string>();
   for (const w of content) {

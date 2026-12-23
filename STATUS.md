@@ -3353,3 +3353,4 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | REQ-12233 | Un idioma inventado no rearma el catálogo | NUEVO (escaneo 23-12) | `src/catalog/lib/idioma.ts`, `snapshot.ts` | `src/catalog/lib/idioma.test.ts` | CUMPLIDO |
 | REQ-12234 | Encabezados internos no escriben en la caché | NUEVO (escaneo 23-12) | `src/perf/lib/worker-cache.ts` | `src/perf/lib/worker-cache.test.ts` | CUMPLIDO |
 | REQ-12235 | Una ruta rara no tumba la pasarela | NUEVO (escaneo 23-12) | `gateway/lib/ruta.js`, `server.js` | `gateway/lib/ruta.test.js` | CUMPLIDO |
+| REQ-12267 | Hallazgos bajos del escaneo (tanda 1: entradas hostiles, caché de búsqueda e idioma, páginas de cuenta) | NUEVO (escaneo 23-12) | `src/search/`, `src/app/api/search/`, `src/perf/lib/worker-cache.ts`, `src/ficha/lib/text.ts`, `src/ops/lib/`, `src/proveedores/lib/gmail.ts`, `src/accounts/`, `src/app/mi-cuenta/` | `src/ops/bajos.seguridad.test.ts` | EN CURSO |

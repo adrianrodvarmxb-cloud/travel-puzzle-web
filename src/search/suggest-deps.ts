@@ -2,6 +2,7 @@
 import { getD1, getPrisma } from "@/lib/prisma";
 import { loadDbAliases, type D1Read } from "./db-aliases";
 import { loadCatalog } from "@/catalog/snapshot";
+import { soloProveedoresVisibles } from "@/catalog/lib/provider-visibility";
 import { loadTripCards } from "@/trips/public-load";
 import { toursTrips } from "@/trips/lib/public";
 import type { SuggestDeps } from "./suggest";
@@ -17,7 +18,8 @@ export const pickLanguage = (v: string | null | undefined) => (v && LANGUAGES.ha
 export function suggestDeps(): SuggestDeps {
   const db = getPrisma();
   return {
-    loadCatalog,
+    // REQ-12267: el candado de proveedor también vale en sugerencias y cero resultados.
+    loadCatalog: async (language) => (await loadCatalog(language)).filter(soloProveedoresVisibles(process.env as Record<string, string | undefined>)),
     // REQ-1615: viajes propios y de agencia publicados (sin transporte, REQ-172); vacío con OWN_TOURS_ENABLED apagado.
     loadTrips: async (language) => toursTrips(await loadTripCards(language)).map((t) => ({ id: t.id, title: t.title, path: t.path, countries: t.countries, cities: t.cities, places: t.places })),
     // REQ-11759: el árbol de destinos ya está en caché; no suma consultas por tecla.

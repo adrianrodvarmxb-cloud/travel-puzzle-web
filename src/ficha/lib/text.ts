@@ -3,7 +3,7 @@ const ENTITIES: Record<string, string> = { "&nbsp;": " ", "&amp;": "&", "&lt;": 
 
 // REQ-10777
 export function decodeEntities(s: string): string {
-  return s.replace(/&(?:nbsp|amp|lt|gt|quot|#39|aacute|eacute|iacute|oacute|uacute|ntilde);/g, (m) => ENTITIES[m] ?? m).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
+  return s.replace(/&(?:nbsp|amp|lt|gt|quot|#39|aacute|eacute|iacute|oacute|uacute|ntilde);/g, (m) => ENTITIES[m] ?? m).replace(/&#(\d+);/g, (_m, n) => (Number(n) > 0 && Number(n) < 0x110000 ? String.fromCodePoint(Number(n)) : "")); // REQ-12267: un número fuera de rango no tumba la página
 }
 
 // REQ-10996 (pedido de ficha D5): una etiqueta en línea (negrita, cursiva, span…) no separa palabras; el proveedor

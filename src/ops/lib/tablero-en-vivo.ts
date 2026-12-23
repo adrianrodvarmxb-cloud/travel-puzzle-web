@@ -51,7 +51,8 @@ export function horaMx(iso: string): string {
 }
 
 function fila(p: PR, campo: "updated_at" | "merged_at"): string {
-  const t = p.title.replace(/\|/g, "/").slice(0, 110);
+  // REQ-12267: un título ajeno no puede meter enlaces ni menciones en el issue.
+  const t = p.title.replace(/\|/g, "/").slice(0, 110).replace(/[\[\]`<>]/g, "\\$&").replace(/@/g, "@\u200b").replace(/:\/\//g, ":\u200b//");
   return `| [#${p.number}](${p.html_url}) | ${t}${p.draft && !/borrador/i.test(t) ? " (borrador)" : ""} | ${horaMx((p[campo] ?? p.updated_at) as string)} |`;
 }
 
