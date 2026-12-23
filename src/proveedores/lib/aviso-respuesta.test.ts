@@ -35,8 +35,12 @@ describe("REQ-11421: aviso al PO", () => {
     const a = avisoRespuesta({ proveedor: "X", texto: "Los términos los mandamos la otra semana.", propuesta: { contestadas: [], abiertas: [terminos], aMedias: [terminos] } });
     expect(a!.texto).toContain("Qué hacer: revisa en la ficha del proveedor; contestó a medias: Sus términos y condiciones vigentes");
   });
-  it("REQ-11421: si no contesta nada ni pregunta nada, no se avisa (nada que hacer)", () => {
-    expect(avisoRespuesta({ proveedor: "X", texto: "Gracias, quedamos atentos.", propuesta: { contestadas: [], abiertas: [acuerdo], aMedias: [] } })).toBeNull();
+  it("REQ-11839: sin pregunta abierta ni contestada, igual se avisa con resumen, lo que pide y botones para decidir", () => {
+    const texto = "Hola Mila, buenos dias\n\nEspero estes bien!\n\nMi nombre es Ana, de producto.\n\nDe momento no contamos con sistema B2B, todo lo hacemos\nvia correo.\n\nMe gustaría coordinar una videollamada la primera\nsemana de enero.";
+    const a = avisoRespuesta({ proveedor: "Asian Spirit", texto, propuesta: { contestadas: [], abiertas: [], aMedias: [] }, proveedorId: "asian-spirit" });
+    expect(a.whatsapp).toBe("Asian Spirit respondió: De momento no contamos con sistema B2B, todo lo hacemos via correo.\nte pide: «Me gustaría coordinar una videollamada la primera semana de enero.». ¿Qué hago?");
+    expect(a.opciones!.map((o) => o.comando)).toEqual(["dejar asian-spirit", "estado Asian Spirit"]);
+    expect(a.texto).toContain("Qué hacer: dime si le contesto o lo dejas así.");
   });
 });
 
@@ -53,7 +57,7 @@ describe("REQ-11671: con botones, el WhatsApp lleva un resumen de 2 líneas", ()
   it("REQ-11671: resumen corto + conteo + «¿Qué hago?»; el correo conserva el detalle", () => {
     const propuesta = { contestadas: [terminos], abiertas: [terminos, acuerdo], aMedias: [] };
     const a = avisoRespuesta({ proveedor: "Destino Colombia", texto: "Hola,\nLes mando los términos. ¿Nos confirman la fecha?", propuesta, proveedorId: "prov_dc" })!;
-    expect(a.whatsapp).toBe("Destino Colombia respondió: Les mando los términos.\ncontestó 1 pregunta, 1 sigue abierta, te hace una pregunta. ¿Qué hago?");
+    expect(a.whatsapp).toBe("Destino Colombia respondió: Les mando los términos.\ncontestó 1 pregunta, 1 sigue abierta, te pregunta: «¿Nos confirman la fecha?». ¿Qué hago?");
     expect(a.whatsapp!.split("\n")).toHaveLength(2);
     expect(a.texto).toMatch(/Qué hacer: revisa y cierra en la ficha/);
     expect(avisoRespuesta({ proveedor: "Destino Colombia", texto: "Les mando los términos.", propuesta })!.whatsapp).toBeUndefined();

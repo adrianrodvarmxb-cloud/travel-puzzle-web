@@ -17,6 +17,7 @@ function memoria(lista: ProveedorFila[]) {
   const mensajes: { id: string; tipo: string }[] = [];
   let estados = 0;
   const repo: ProveedoresRepo = {
+    proveedorDeMensaje: async () => null, // REQ-11840
     todos: async () => lista.map((p) => ({ ...p })),
     guardarEstado: async (id, s) => { estados++; Object.assign(lista.find((x) => x.id === id)!, s); },
     registrarMensaje: async (m) => { mensajes.push(m); },
@@ -78,14 +79,14 @@ describe("REQ-11421: boletines de proveedores", () => {
     expect(avisos[0].texto).toContain("Qué hacer:");
   });
 
-  it("REQ-11421: una respuesta real sin nada que hacer para Adri queda registrada y no avisa", async () => {
+  it("REQ-11839: una respuesta real sin preguntas queda registrada y también avisa (reemplaza el silencio de REQ-11421)", async () => {
     const m = memoria([fila({ hiloId: "<borrador-1.abcd1234@travelpuzzle.com.mx>", etapa: "contactado" })]);
     const avisos: string[] = [];
     const r = await procesarEntrante({ messageId: "<g@x>", fecha: "2026-12-12T15:00:00.000Z", de: "reservas5@destinocolombia.com", para: [], cc: [], asunto: "RE: alta",
       texto: "Gracias, quedamos atentos.", adjuntos: [], encabezados: { "In-Reply-To": "<borrador-1.abcd1234@travelpuzzle.com.mx>" } },
       { repo: m.repo, subir: async () => {}, avisarPO: async (a) => { avisos.push(a); } });
-    expect(r).toMatchObject({ estado: "registrado", propuestas: 0 });
+    expect(r).toMatchObject({ estado: "registrado" });
     expect(m.lista[0].etapa).toBe("respondio");
-    expect(avisos).toEqual([]);
+    expect(avisos).toEqual(["Destino Colombia respondió"]);
   });
 });

@@ -1,4 +1,5 @@
 import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
+import { contactoProveedor, PUENTE_PROVEEDOR_ON } from "@/agente/lib/puente-proveedor"; // REQ-11789
 /**
  * REQ-11356 · REQ-11359 (frente #1206): correos automáticos de las reservas que viven en `TripRequest` (Tangol y Big
  * Bus por API, y los viajes bajo solicitud): recordatorio 48 h y de la mañana del tour (solo reservas confirmadas con
@@ -51,6 +52,8 @@ export interface ViajeCandidato {
   status?: string;
   /** Reserva con el operador (OctoBooking), si la hay. `uuid` = la fila (en Big Bus, el uuid OCTO). */
   reserva: { provider: string; status: string; supplierReference: string | null; uuid?: string } | null;
+  /** REQ-11789: solicitud bajo pedido ya confirmada por el operador (ReservaSolicitud), si la hay. */
+  solicitud?: { proveedorId: string; proveedor: string | null; confirmacion: string | null; zona: string | null } | null;
 }
 
 export interface ContextoViaje {
@@ -82,6 +85,8 @@ export interface TripEmailDeps {
    * false) nada cambia. Nunca debe lanzar; lo que responda Mila no cambia el correo.
    */
   avisarMila?(c: CuerpoAvisoMila): Promise<unknown>;
+  /** REQ-11789: solo para pruebas; sin él manda PUENTE_PROVEEDOR_ON. */
+  puenteOn?: boolean;
   /** REQ-11418: estado en vivo con el operador (Tangol por su número OX; Big Bus por el uuid OCTO). Sin esto no hay candado. */
   estadoOperador?(v: ViajeCandidato): Promise<EstadoOperador>;
   /** REQ-11418: OctoBooking CONFIRMED → CANCELLED (sin mover dinero ni tocar la solicitud). true si cambió. */
@@ -101,6 +106,16 @@ export function confirmadaConOperador(v: Pick<ViajeCandidato, "reserva">): boole
   return v.reserva?.status === "CONFIRMED";
 }
 
+/**
+ * REQ-11789: bajo solicitud confirmada y pagada: solo «la mañana del viaje» (antes ya van los de 30, 7 y 2 días). Sin hora
+ * se toma las 9:00 locales, así sale a las 7:00 del primer día.
+ */
+function mananaDelViaje(v: ViajeCandidato, zona: string | null, now: Date): AutoEmail[] {
+  if (!v.solicitud || v.status !== "paid" || confirmadaConOperador(v)) return [];
+  return correosDeViaje({ fecha: v.date, hora: v.time || "09:00", zona: zona ?? v.solicitud.zona, duracionMin: null, recordatorios: true }, now)
+    .filter((k) => k === "dayOf");
+}
+
 // REQ-11356 REQ-11359
 export async function runTripEmails(d: TripEmailDeps) {
   const summary = { checked: 0, sent: 0, failed: 0, skipped: 0, mila: 0, frenados: 0, sinVerificar: 0 };
@@ -114,10 +129,10 @@ export async function runTripEmails(d: TripEmailDeps) {
     // REQ-11419: solicitud cancelada/reembolsada o reserva cancelada con el operador: ni recordatorio ni reseña.
     if (!solicitudVigente(v.status) || reservaCancelada(v.reserva)) { summary.skipped++; continue; }
     const ctx = await d.contexto(v).catch(() => null);
-    const toca = correosDeViaje({
+    const toca = [...correosDeViaje({
       fecha: v.date, fechaFin: v.endDate, hora: v.time || null, zona: ctx?.zona ?? null,
       duracionMin: ctx?.detalle?.duracionMin ?? null, recordatorios: confirmadaConOperador(v),
-    }, d.now);
+    }, d.now), ...mananaDelViaje(v, ctx?.zona ?? null, d.now)];
     const due = toca.filter((k) => !sent.has(`${v.ref}|${KIND(k)}`));
     // REQ-11418 (INC-036): antes de un recordatorio, ¿el operador todavía tiene la reserva?
     // REQ-11416: el aviso a Mila del recordatorio pasa por el mismo candado aunque el correo ya haya salido.
@@ -210,6 +225,8 @@ function armar(kind: AutoEmail, v: ViajeCandidato, ctx: ContextoViaje | null, d:
   if (kind === "review") return correoResenaViaje({ lang: l, ref: v.ref, firstName: v.firstName, tourTitle: v.tripTitle, logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}), ...(resenaUrls ? { resenaUrls } : {}) });
   const det = ctx?.detalle ?? null;
   const recogida = recogidaDelVoucher(null, v.hotel, v.optionName, det?.recogida ?? null); // REQ-11357: misma regla que el voucher
+  const bajoSolicitud = !confirmadaConOperador(v) && v.solicitud ? v.solicitud : null; // REQ-11789
+  const proveedor = bajoSolicitud?.proveedorId ?? v.reserva?.provider ?? det?.proveedor ?? "";
   const cal = calendarioDeViaje({
     ref: v.ref, titulo: v.tripTitle, fecha: v.date, hora: v.time || null, duracionMin: det?.duracionMin ?? null, zona: ctx?.zona ?? null,
     lugar: recogida ?? det?.puntoEncuentro ?? null, descripcion: `Travel Puzzle · ${v.ref}`, organizador: d.organizerEmail ?? "reservas@travelpuzzle.com.mx",
@@ -217,7 +234,10 @@ function armar(kind: AutoEmail, v: ViajeCandidato, ctx: ContextoViaje | null, d:
   });
   return correoRecordatorio({
     lang: l, variante: kind, ref: v.ref, firstName: v.firstName, tourTitle: v.tripTitle, optionName: v.optionName, fecha: v.date, hora: v.time || null,
-    proveedor: v.reserva?.provider ?? det?.proveedor ?? "", operador: ctx?.operador ?? null, confirmacion: v.reserva?.supplierReference ?? null,
+    proveedor, operador: ctx?.operador ?? bajoSolicitud?.proveedor ?? null, confirmacion: bajoSolicitud ? bajoSolicitud.confirmacion : v.reserva?.supplierReference ?? null,
+    bajoSolicitud: !!bajoSolicitud,
+    // REQ-11789: la línea del puente solo existe si el puente está encendido y ese proveedor tiene a dónde reenviar.
+    puente: kind === "dayOf" && (d.puenteOn ?? PUENTE_PROVEEDOR_ON) && contactoProveedor({ proveedorId: proveedor }) !== null,
     puntoEncuentro: det?.puntoEncuentro ?? null, mapsUrl: det?.mapsUrl ?? null, recogida, duracion: det?.duracion ?? null, queLlevar: det?.queLlevar ?? [],
     horasCancelacion: det?.horasCancelacion ?? null, calendario: cal.enlaces, logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}),
   });

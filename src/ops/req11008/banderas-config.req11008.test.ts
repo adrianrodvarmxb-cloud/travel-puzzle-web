@@ -25,8 +25,9 @@ describe("REQ-10951: CART_ADD_ENABLED encendida en producción tras el OK visual
 
 // REQ-10953
 describe("REQ-10953: «SIN CAMBIO» del PO (26-11-2026): Big Bus queda pendiente", () => {
-  it("REQ-10953: BIGBUS_OCTO_ENABLED sigue en \"false\" y su entorno en \"test\" (sin firma nueva que lo encienda)", () => {
-    expect(vars.BIGBUS_OCTO_ENABLED).toBe("false");
+  // Firma nueva (PO, tarjeta 22-12-2026 06:58 UTC: compra de prueba en preview, producción apagada): REQ-3329.
+  it("REQ-10953: BIGBUS_OCTO_ENABLED solo en \"preview\" (producción apagada) y su entorno en \"test\"", () => {
+    expect(vars.BIGBUS_OCTO_ENABLED).toBe("preview");
     expect(vars.BIGBUS_OCTO_ENV).toBe("test");
   });
 });
