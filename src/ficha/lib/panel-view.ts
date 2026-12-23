@@ -50,7 +50,7 @@ export interface PanelContext {
 }
 
 /** `text`: lo que va en el HTML (igual para todos). `localUrl` (REQ-10874): ruta para pedir el precio en la moneda del visitante; null = no se pide. */
-export interface PriceView { text: string; localUrl?: string | null; /** REQ-11148: nota chica del tipo de cambio. */ note?: string | null }
+export interface PriceView { /** REQ-11967, REQ-11968 */ desde?: string; text: string; localUrl?: string | null; /** REQ-11148: nota chica del tipo de cambio. */ note?: string | null }
 export interface PaymentNoteView { key: PanelPlan["paymentNote"]; text: string }
 export interface AddToTripView { label: string; quote: boolean; note: string | null; ref: string }
 export interface AdvisorLinkView { kind: "mila" | "asesor"; title: string; cta: string; href: string }
@@ -160,6 +160,7 @@ export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): Pane
     price: f.price && lp
       ? {
           text: lp.text, note: lp.note ?? null, // REQ-11148
+          ...(f.priceFor ? { desde: f.priceFor } : {}), // REQ-11967, REQ-11968
           localUrl: c.localCurrency && f.price.amount > 0 ? localPriceUrl(f.price, f.lang, { cobroStripe }) : null, // REQ-10874, REQ-11211
         }
       : null,
