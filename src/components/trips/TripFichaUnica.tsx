@@ -26,6 +26,8 @@ import { SiteFooter } from '@/components/home/v2/SiteFooter';
 import { JsonLd } from '@/components/destinations/JsonLd';
 import { SectionBoundary } from '@/components/common/SectionBoundary';
 import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView';
+import { GuiaCiudadNota } from '@/components/ficha/blocks/GuiaCiudadNota'; // REQ-11913
+import { guideNoteFor } from '@/destinations/guias';
 import { FichaPanel } from '@/components/ficha/FichaPanel';
 import { addLocator } from '@/cart/lib/add-request'; // REQ-11163
 import { FichaMeetingMap } from '@/components/ficha/blocks/FichaMeetingMap';
@@ -88,6 +90,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
     const { trip, translations: tr, fx } = data;
     const lang = await getRouteLanguage();
     const fichaLang = (['es', 'en', 'pt', 'fr', 'de', 'it'].includes(lang) ? lang : 'es') as FichaLang;
+    const guiaNota = guideNoteFor(path, lang); // REQ-11913
     const env = process.env as Record<string, string | undefined>;
     const h = await headers();
     const c = tripCopy(lang);
@@ -195,6 +198,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
             <JsonLd data={[fichaJsonLd(ld.ficha)]} />
             <div className="tp-dark pt-8" data-plantilla="unica" data-viaje={trip.code}>
                 <FichaView
+                    trasDescripcion={guiaNota && <GuiaCiudadNota {...guiaNota} />}
                     order={unica.page.order}
                     views={views}
                     enrichment={true}
