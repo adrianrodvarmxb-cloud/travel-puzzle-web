@@ -1,13 +1,14 @@
 /**
  * Copy de /nosotros (es/en). Puro.
  * REQ-243: cada sección tiene estado. Solo se pinta la «aprobada» y sin huecos `[PO: …]`. Lo que falta del cliente
- * (historia, misión y visión, frase de marca, equipo) queda aquí como borrador marcado y no sale en el sitio.
+ * (frase de marca) queda aquí como borrador marcado y no sale en el sitio.
  * REQ-244: solo promete lo que hay en producción. Los tours los operan guías y agencias de cada destino; Travel Puzzle
  * es la agencia que ayuda a elegirlos y reservarlos (nunca se dice que los arman expertos, nunca un proveedor como operador).
  * Fuentes del borrador: plan del 6 nov 2026 (scratchpad paginas-nuevas/nosotros-contacto.md) y Drive 2023.
  */
 import { TERMINOS } from "@/legal/lib/terminos";
 import { textsOf } from "@/site/lib/vocab";
+import type { SupportedLanguage } from "@/types";
 
 export type SectionStatus = "aprobado" | "pendiente";
 export interface Card { title: string; text: string; link?: { label: string; href: string } }
@@ -70,6 +71,21 @@ function factRows(lang: string): { label: string; value: string }[] {
   ].filter((r): r is { label: string; value: string } => !!r);
 }
 
+// REQ-11792 (PO, 22-12-2026, «Sí, los dos»): misión y visión aprobadas, en los 6 idiomas del sitio.
+const PROPOSITO: Record<SupportedLanguage, [eyebrow: string, title: string, mision: string, texto: string, vision: string, texto: string]> = {
+  es: ["Propósito", "Misión y visión", "Misión", "Armar la experiencia de tus sueños en los destinos que elijas, con buenos itinerarios y guías locales.", "Visión", "Ser la agencia mexicana a la que vuelves porque cada viaje queda armado a tu medida."],
+  en: ["Purpose", "Mission and vision", "Mission", "To put together the experience of your dreams in the destinations you choose, with good itineraries and local guides.", "Vision", "To be the Mexican agency you come back to because every trip is built to fit you."],
+  pt: ["Propósito", "Missão e visão", "Missão", "Montar a experiência dos seus sonhos nos destinos que você escolher, com bons roteiros e guias locais.", "Visão", "Ser a agência mexicana à qual você volta porque cada viagem é montada sob medida para você."],
+  fr: ["Raison d’être", "Mission et vision", "Mission", "Composer l’expérience de vos rêves dans les destinations de votre choix, avec de bons itinéraires et des guides locaux.", "Vision", "Être l’agence mexicaine vers laquelle vous revenez parce que chaque voyage est composé à votre mesure."],
+  de: ["Unser Antrieb", "Mission und Vision", "Mission", "Das Erlebnis deiner Träume an den Reisezielen deiner Wahl zusammenstellen, mit guten Reiserouten und lokalen Guides.", "Vision", "Die mexikanische Agentur zu sein, zu der du zurückkommst, weil jede Reise auf dich zugeschnitten ist."],
+  it: ["Il nostro scopo", "Missione e visione", "Missione", "Comporre l’esperienza dei tuoi sogni nelle destinazioni che scegli, con buoni itinerari e guide locali.", "Visione", "Essere l’agenzia messicana da cui torni perché ogni viaggio è costruito su misura per te."],
+};
+
+function proposito(lang: SupportedLanguage): AboutSection {
+  const [eyebrow, title, mision, textoMision, vision, textoVision] = PROPOSITO[lang];
+  return { id: "proposito", kind: "cards", status: "aprobado", eyebrow, title, cards: [{ title: mision, text: textoMision }, { title: vision, text: textoVision }] };
+}
+
 const ES = (): AboutContent => ({
   eyebrow: "Nosotros",
   h1: "Nosotros",
@@ -91,13 +107,7 @@ const ES = (): AboutContent => ({
       photo: null,
       caption: "", // las fotos de los socios van en «Equipo» (REQ-11262)
     },
-    {
-      id: "proposito", kind: "cards", status: "pendiente", eyebrow: "Propósito", title: "Misión y visión",
-      cards: [
-        { title: "Misión", text: "Armar la experiencia de tus sueños en los destinos que elijas, con buenos itinerarios y guías locales. [PO: confirmar redacción de 2023]" },
-        { title: "Visión", text: "[PO: confirmar visión; la de 2023 dice «líder… al mejor precio», que no se puede respaldar]" },
-      ],
-    },
+    proposito("es"),
     {
       id: "como-trabajamos", kind: "cards", status: "aprobado", eyebrow: "Cómo trabajamos", title: "Así te ayudamos",
       cards: [
@@ -147,10 +157,7 @@ const EN = (): AboutContent => ({
       ],
       photo: null, caption: "",
     },
-    {
-      id: "proposito", kind: "cards", status: "pendiente", eyebrow: "Purpose", title: "Mission and vision",
-      cards: [{ title: "Mission", text: "[PO: traducción cuando se apruebe la misión]" }],
-    },
+    proposito("en"),
     {
       id: "como-trabajamos", kind: "cards", status: "aprobado", eyebrow: "How we work", title: "How we help you",
       cards: [
@@ -179,8 +186,12 @@ const EN = (): AboutContent => ({
   ],
 });
 
+// REQ-11792: el resto de la página sigue en es/en; pt, fr, de e it llevan su misión y visión.
 export function aboutContent(lang: string): AboutContent {
-  return lang === "es" ? ES() : EN();
+  if (lang === "es") return ES();
+  const c = EN();
+  if (!Object.hasOwn(PROPOSITO, lang)) return c;
+  return { ...c, sections: c.sections.map((s) => (s.id === "proposito" ? proposito(lang as SupportedLanguage) : s)) };
 }
 
 /** D8: hay cifras que mostrar (si no, la sección «Hoy en el sitio» no sale ni siquiera con su título). */

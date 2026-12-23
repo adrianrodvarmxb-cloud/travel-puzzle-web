@@ -66,6 +66,10 @@ export function createProveedoresRepo(db: Db) {
       return (await db.all<{ direccion: "entrada" | "salida"; tipo: string; resumen: string; fecha: string }>(
         `SELECT "direccion", "tipo", "resumen", "fecha" FROM "ProveedorMensaje" WHERE "proveedorId"=? ORDER BY "fecha" DESC LIMIT 1`, proveedorId))[0] ?? null;
     },
+    // REQ-11840: de qué proveedor es un mensaje ya registrado.
+    async proveedorDeMensaje(id: string): Promise<string | null> {
+      return (await db.all<{ proveedorId: string }>(`SELECT "proveedorId" FROM "ProveedorMensaje" WHERE "id"=? LIMIT 1`, id))[0]?.proveedorId ?? null;
+    },
     async yaRegistrado(id: string): Promise<boolean> {
       return (await db.all(`SELECT 1 FROM "ProveedorMensaje" WHERE "id"=? LIMIT 1`, id)).length > 0;
     },

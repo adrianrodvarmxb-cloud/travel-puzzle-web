@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fichaEjemplo } from "./fixtures";
-import { whatsappContext, whatsappLink } from "./whatsapp-context";
+import { conVuelta, whatsappContext, whatsappLink } from "./whatsapp-context";
 
 const ficha = () => {
   const f = fichaEjemplo();
@@ -48,4 +48,11 @@ describe("REQ-10821: mensaje de WhatsApp desde la ficha (decisión 41: código, 
     expect(l).toBe(`https://wa.me/5215536490320?text=${encodeURIComponent("Hola Travel Puzzle, me interesa «Tour de ejemplo» (código TP-AR-043). Personas: 2 adultos.")}`);
     expect(whatsappLink(undefined, ficha(), {})).toBeNull();
   });
+});
+
+it("REQ-11764: el mensaje a Mila lleva al final la liga completa para volver al paso de la compra", () => {
+  const url = "https://travelpuzzle.com.mx/reservar/tour-ejemplo?paso=people&fecha=2026-12-20&opcion=A&adultos=2&ninos=0&bebes=0";
+  const base = whatsappLink("5215512345678", ficha(), { fecha: "2026-12-20", adultos: 2 })!;
+  expect(new URL(conVuelta(base, url, "es")).searchParams.get("text")).toBe(`${whatsappContext(ficha(), { fecha: "2026-12-20", adultos: 2 })} Para seguir mi compra: ${url}`);
+  expect(new URL(conVuelta(base, url, "de")).searchParams.get("text")).toContain(`To continue my booking: ${url}`);
 });

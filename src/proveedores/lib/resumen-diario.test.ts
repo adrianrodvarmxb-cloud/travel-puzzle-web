@@ -29,7 +29,7 @@ describe("REQ-10677: texto del resumen diario", () => {
       incidencias: ["Gmail de proveedores sin leer desde hace 4 h"],
       hoy: ["Recordatorio a Big Bus"],
     });
-    const orden = ["Resumen diario", "1. Proveedores", "2. Tus decisiones", "3. Ventas y reservas", "4. Incidencias", "5. Hoy sale"].map((s) => t.indexOf(s));
+    const orden = ["Resumen diario", "Proveedores", "Tus decisiones", "Ventas y reservas", "Incidencias", "Toca dar seguimiento"].map((s) => t.indexOf(s));
     expect(orden.every((i) => i >= 0)).toBe(true);
     expect([...orden].sort((a, b) => a - b)).toEqual(orden);
     expect(t).toContain("Tangol: Confirma tarifas 2027");
@@ -39,10 +39,10 @@ describe("REQ-10677: texto del resumen diario", () => {
 
   it("REQ-10677: un bloque vacío no sale; ventas y reservas siempre salen (aunque sean 0)", () => {
     const t = textoResumenDiario(base);
-    expect(t).not.toContain("1. Proveedores");
-    expect(t).not.toContain("2. Tus decisiones");
-    expect(t).not.toContain("4. Incidencias");
-    expect(t).toContain("3. Ventas y reservas");
+    expect(t).not.toContain("Proveedores que escribieron");
+    expect(t).not.toContain("Tus decisiones");
+    expect(t).not.toContain("Incidencias");
+    expect(t).toContain("Ventas y reservas");
     expect(t).toContain("Cobros pagados: 0");
   });
 
