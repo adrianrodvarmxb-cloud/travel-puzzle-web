@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { textoBanner, textoBannerConsentimiento } from '@/legal/lib/cookies-banner';
+import { LEER_MAS, textoBanner, textoBannerConsentimiento } from '@/legal/lib/cookies-banner';
 import { CLAVE_ENTENDIDO } from '@/legal/lib/cookies-estado';
 import { CLAVE_CONSENTIMIENTO, EVENTO_CONSENTIMIENTO, valorConsentimiento, type Consentimiento } from '@/legal/lib/consentimiento';
 import { clasesAvisoCookies, TEXT_CLASSES, TEXT_OPEN_CLASSES } from '@/legal/lib/cookies-banner-layout';
@@ -23,13 +23,13 @@ export function CookiesAviso({ lang, conConsentimiento, onCerrado }: { lang: str
     onCerrado();
   };
   return (
-    <div role="region" aria-label={t.verPolitica} lang={lang === 'en' ? 'en' : 'es'} data-aviso="cookies" className={clasesAvisoCookies(ruta)}>
+    <div role="region" aria-label={t.verPolitica} lang={lang ?? 'es'} data-aviso="cookies" className={clasesAvisoCookies(ruta)}>
       {/* REQ-11164: barra compacta en celular (2 líneas); «Leer más» abre el texto completo del dictamen. */}
       <span className="flex min-w-0 flex-1 flex-col items-start">
         <span id="aviso-cookies-texto" className={abierto ? TEXT_OPEN_CLASSES : TEXT_CLASSES}>{t.texto}</span>
         {!abierto && (
           <button type="button" aria-expanded={abierto} aria-controls="aviso-cookies-texto" onClick={() => setAbierto(true)} className="font-semibold text-primary underline-offset-2 hover:underline sm:hidden">
-            {lang === 'en' ? 'Read more' : 'Leer más'}
+            {LEER_MAS[lang ?? 'es']}
           </button>
         )}
       </span>
@@ -57,13 +57,13 @@ function AvisoConsentimiento({ lang, onElegido }: { lang: string | undefined; on
   };
   const boton = "rounded-lg border border-primary px-3 py-1.5 font-semibold";
   return (
-    <div role="region" aria-label={t.verPolitica} lang={lang === 'en' ? 'en' : 'es'} data-aviso="cookies" className={clasesAvisoCookies(ruta)}>
+    <div role="region" aria-label={t.verPolitica} lang={lang ?? 'es'} data-aviso="cookies" className={clasesAvisoCookies(ruta)}>
       <span className="flex min-w-0 flex-1 flex-col items-start">
         <span id="aviso-cookies-texto" className={abierto ? TEXT_OPEN_CLASSES : TEXT_CLASSES}>{t.texto}</span>
         <span className="flex gap-3">
           {!abierto && (
             <button type="button" aria-expanded={abierto} aria-controls="aviso-cookies-texto" onClick={() => setAbierto(true)} className="font-semibold text-primary underline-offset-2 hover:underline sm:hidden">
-              {lang === 'en' ? 'Read more' : 'Leer más'}
+              {LEER_MAS[lang ?? 'es']}
             </button>
           )}
           <a href="/cookies" className="font-semibold text-primary underline-offset-2 hover:underline">{t.verPolitica}</a>
