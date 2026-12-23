@@ -18,6 +18,15 @@ export const RESPONSABLES = [
 
 export type Area = (typeof RESPONSABLES)[number]["area"];
 
+// REQ-12291: agentes de apoyo y su jefe (PO 23-12: «debe existir estructura real»). Sus folios cuentan para el jefe.
+export const APOYOS: ReadonlyArray<{ nombre: string; jefe: Area }> = [
+  { nombre: "Onix A", jefe: "construccion" },
+  { nombre: "Onix B", jefe: "construccion" },
+  { nombre: "Mila Construcción", jefe: "atencion" },
+  { nombre: "Verificación", jefe: "control" },
+  { nombre: "Amatista Código", jefe: "proveedores" },
+];
+
 // REQ-10677
 export function responsableDe(area: Area): string {
   return RESPONSABLES.find((r) => r.area === area)!.nombre;
@@ -25,5 +34,8 @@ export function responsableDe(area: Area): string {
 
 // REQ-10677: una sola línea para el cierre del resumen de Mila.
 export function lineaResponsables(): string {
-  return RESPONSABLES.map((r) => `${r.nombre} (${r.etiqueta})`).join(" · ");
+  return RESPONSABLES.map((r) => {
+    const apoyo = APOYOS.filter((a) => a.jefe === r.area).map((a) => a.nombre); // REQ-12291
+    return `${r.nombre} (${r.etiqueta}${apoyo.length ? `; apoyo: ${apoyo.join(", ")}` : ""})`;
+  }).join(" · ");
 }
