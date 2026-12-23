@@ -39,6 +39,7 @@ import { isHelpVisible } from "@/help/lib/faq";
 import { getRouteLanguage } from '@/i18n/server';
 import { hubLocaleMetadata } from '@/i18n/metadata';
 import { pageCopy } from '@/i18n/lib/copy';
+import { isSearchSuggest } from '@/search/suggest';
 import type { Metadata } from "next";
 import { formatCount } from "@/home/lib/format";
 import { loadCatalogTotal } from "@/catalog/snapshot";
@@ -121,7 +122,7 @@ export default async function Home() {
       {/* Header y footer se conservan como están (decisión del PO) */}
       <Navbar overHero />
       <main className="tp-dark">
-        <HeroSearch slides={hero} quickCities={destinations.slice(0, 5)} sceneHrefs={escenaHrefs(tree, lang)} />
+        <HeroSearch slides={hero} quickCities={destinations.slice(0, 5)} sceneHrefs={escenaHrefs(tree, lang)} suggest={isSearchSuggest(env.SEARCH_SUGGEST_ENABLED)} />
         <ProofStrip stats={stats} counts={counts} />
         <PopularDestinations destinations={destinations} totalCities={data.stats.cities} />
         <FeaturedTours tours={featured.map((t) => slimHomeTour(t, lang)) /* REQ-857; REQ-668 conserva href */} priceLabels={priceLabels} hasMore={data.carouselMore?.elegidos ?? false} />

@@ -47,6 +47,13 @@ import { loadTourFicha, tourFichaDeps } from '@/ficha/source-tour';
  */
 export const dynamic = 'force-dynamic';
 
+// REQ-11937
+const TITLE: Record<FichaLang, string> = { es: 'Reservar', en: 'Book', pt: 'Reservar', fr: 'Réserver', de: 'Buchen', it: 'Prenota' };
+export async function generateMetadata() {
+    const lang = await getRouteLanguage();
+    return { title: (TITLE as Record<string, string>)[lang] ?? TITLE.es, robots: { index: false, follow: true } };
+}
+
 const BACK: Record<FichaLang, string> = { es: 'Volver a la ficha', en: 'Back to the experience', pt: 'Voltar à ficha', fr: 'Retour à la fiche', de: 'Zurück zur Übersicht', it: 'Torna alla scheda' };
 const LANGS: readonly FichaLang[] = ['es', 'en', 'pt', 'fr', 'de', 'it'];
 

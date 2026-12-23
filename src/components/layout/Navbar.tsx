@@ -209,7 +209,7 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-tp-blue-dark">
+          <div data-menu-open="" /* REQ-11939 */ className="md:hidden py-4 border-t border-tp-blue-dark">
             {/* Mobile Nav Links */}
             <div className="flex flex-col gap-2 mb-4">
               {navLinks.map((link) => (
