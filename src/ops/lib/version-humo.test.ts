@@ -34,7 +34,21 @@ describe("REQ-12236: humo sin Preview URLs", () => {
   it("REQ-12236: el PR no sube versiones: levanta el Worker en el runner", () => {
     const run = pasos(".github/workflows/prueba-humo.yml", "smoke").map((s) => s.run ?? "").join("\n");
     expect(run).not.toMatch(/opennextjs-cloudflare (upload|deploy)|wrangler (versions|deploy)/);
-    expect(run).toMatch(/wrangler dev -c wrangler\.ci\.jsonc/);
+    expect(run).toMatch(/levantar-sitio\.sh/);
+    expect(readFileSync("src/scripts/levantar-sitio.sh", "utf8")).toMatch(/wrangler dev -c wrangler\.ci\.jsonc/);
+  });
+
+  it("REQ-12239: blog y guías tampoco suben versiones: levantan el Worker en el runner antes del humo y lo cierran", () => {
+    for (const [f, job, humo] of [["blog-diario", "publicar", "Prueba de humo (preview con el blog encendido)"], ["guias-ciudad", "publicar", "Prueba de humo (preview con las guías)"]]) {
+      const jobs = (parse(readFileSync(`.github/workflows/${f}.yml`, "utf8")) as { jobs: Record<string, { steps: Step[] }> }).jobs;
+      const d = jobs[job]?.steps ?? Object.values(jobs)[0].steps;
+      const at = (n: string) => d.findIndex((s) => s.name === n);
+      const run = d.map((s) => s.run ?? "").join("\n");
+      expect(run, f).not.toMatch(/opennextjs-cloudflare (upload|deploy)|wrangler (versions|deploy)|preview-alias/);
+      expect(at("Levantar el sitio (sin subir versión)"), f).toBeGreaterThan(at("Construir"));
+      expect(at("Levantar el sitio (sin subir versión)"), f).toBeLessThan(at(humo));
+      expect(d[at("Cerrar el sitio local")].if, f).toBe("always()");
+    }
   });
 
   it("REQ-12236: el deploy prueba la versión al 0 % y regresa a la anterior si no publica o si falla", () => {
