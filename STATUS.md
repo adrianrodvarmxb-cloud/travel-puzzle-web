@@ -9,6 +9,9 @@ ITINERARIO_ON=false. Falta el OK visual de Adri para encenderlo.
 | REQ-12279 | Itinerario digital del viajero, por día y al momento | NUEVO | src/itinerario/{lib/view,load,ItinerarioView}, src/app/itinerario/[ref] | src/itinerario/lib/view.test.ts | EN CURSO |
 | REQ-12280 | Reglas de contenido por proveedor en el itinerario | NUEVO | src/itinerario/lib/view.ts | src/itinerario/lib/view.test.ts | EN CURSO |
 | REQ-12281 | Enlace privado del itinerario, apagado, y primero en los avisos de Mila | NUEVO | src/itinerario/lib/link.ts, src/acompanamiento, src/analitica/lib/decision.ts, src/seo/lib/robots.ts | src/itinerario/lib/link.test.ts, src/analitica/lib/ga.test.ts, src/seo/lib/robots.test.ts | EN CURSO |
+| REQ-12282 | El itinerario solo abre con el correo de la compra | NUEVO | src/app/itinerario/[ref]/page.tsx, src/itinerario/load.ts | src/itinerario/dueno.test.ts | EN CURSO |
+| REQ-12283 | Free tour solo, mensajes del guía y todo el catálogo en el itinerario | NUEVO | src/itinerario, src/booking/confirmation-send.ts, zoefel-mila schema | src/itinerario/lib/aviso-freetour.test.ts, src/itinerario/lib/view.test.ts | EN CURSO |
+| REQ-12287 | Complementos con liga para Mila y el chat de reserva | NUEVO | src/agente/lib/adicionales.ts, detalle.ts | src/agente/lib/adicionales.test.ts | EN CURSO |
 
 ## Al 23-12-2026: auditorías de accesibilidad, promesas de ficha, SEO de código y código engañoso (solo foliado)
 

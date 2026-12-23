@@ -7,6 +7,7 @@
  */
 import type { FichaModel } from "@/ficha/lib/model";
 import type { MilaRead } from "@/ficha/lib/readers/mila";
+import { ADICIONALES, type Adicionales } from "./adicionales";
 import { enlacePrellenado } from "./catalogo";
 import { precioAgente } from "./precio";
 import type { FxRates } from "@/trips/lib/money";
@@ -34,6 +35,8 @@ export interface DetalleAgente {
   reserva: { modo: string; enlace: string };
   fotos: { url: string; alt: string | null }[];
   enlace: string;
+  /** REQ-12287: complementos de aliados con su liga (Mila por WhatsApp y el chat de la reserva). */
+  adicionales: Adicionales;
   /** Texto corto para el prompt (mismo dato que la ficha pública). */
   texto: string;
 }
@@ -73,6 +76,7 @@ export function detalleAgente(f: FichaModel, read: MilaRead, o: { base: string; 
     reserva: { modo: v.booking.mode, enlace },
     fotos: f.gallery.filter((g) => /^https:\/\//.test(g.url)).map((g) => ({ url: g.url, alt: g.alt })),
     enlace,
+    adicionales: ADICIONALES, // REQ-12287
     texto: enPesos ? `${read.text}\n${f.lang === "en" ? "Price (say it exactly like this)" : "Precio (dalo así al cliente)"}: ${enPesos}` : read.text, // REQ-11206
   };
 }

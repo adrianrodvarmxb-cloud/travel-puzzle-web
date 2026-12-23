@@ -69,7 +69,7 @@ export function extrasDesdeD1(env: Env): Extras {
       resenaUrl = rd.secret && rd.siteUrl ? await signTripReviewLink(c.folio, rd).catch(() => null) : null;
     }
     let itinerario: string | null = null;
-    if (ITINERARIO_ON && req) { // REQ-12281
+    if (ITINERARIO_ON && (req || /^\d/.test(c.folio))) { // REQ-12281 REQ-12283 (folio de free tour)
       const secret = linkSecret(env, "itinerary-link");
       itinerario = secret ? await rutaItinerario(c.folio, secret, new Date()) : null;
     }

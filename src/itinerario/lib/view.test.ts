@@ -33,3 +33,10 @@ describe("itinerario", () => {
     expect(JSON.stringify(d)).not.toMatch(/freetour/i);
   });
 });
+
+describe("catálogo", () => {
+  it("REQ-12283: una compra de un proveedor nuevo aparece en el itinerario, sin foto mientras no haya permiso", () => {
+    const [d] = itinerario([{ ref: "SOL-1", titulo: "Nuevo", opcion: null, fecha: "2027-01-02", fechaFin: null, hora: null, estado: "confirmada", hotel: null, proveedor: "proveedor-nuevo", operador: null, ficha: null, avisos: [] }], "es");
+    expect(d.piezas[0]).toMatchObject({ titulo: "Nuevo", foto: null });
+  });
+});
