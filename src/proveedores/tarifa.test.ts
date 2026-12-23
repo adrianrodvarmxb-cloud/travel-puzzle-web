@@ -12,7 +12,7 @@ function mundo(hoy = "2026-11-11T18:00:00Z", conRates = true) {
   const anexo: Renglon[] = [{ id: "a1", proveedorId: "exotic", producto: "Triángulo de Oro", neto: 1000, moneda: "USD", kind: "programa", publicado: null, tripId: "t1", optionId: "o1", desde: "2026-01-01" }];
   const avisos: Aviso[] = [];
   const precios: Record<string, { moneda: string; adult: number | null }> = { "t1/o1": { moneda: "USD", adult: 1300 } };
-  const enviados: Correo[] = []; const whatsapp: string[] = [];
+  const enviados: Correo[] = []; const preguntas: Correo[] = []; const whatsapp: string[] = [];
   let n = 0;
   const repo: TarifasRepo = {
     anexo: async (id) => anexo.filter((r) => r.proveedorId === id),
@@ -26,12 +26,13 @@ function mundo(hoy = "2026-11-11T18:00:00Z", conRates = true) {
   const deps: DepsTarifa & { proveedor: (id: string) => Promise<ProveedorFila | null> } = {
     repo, hoy, rates: conRates ? rates : null, nuevoId: () => `av${n + 1}`,
     enviar: async (c) => { enviados.push(c); return `<${enviados.length}@r>`; },
+    preguntar: async (c) => { preguntas.push(c); },
     avisarPO: async (t) => { whatsapp.push(t); },
     precioOpcion: async (t, o) => precios[`${t}/${o}`] ?? null,
     guardarPrecio: async (t, o, adult) => { precios[`${t}/${o}`].adult = adult; },
     proveedor: async () => exotic,
   };
-  return { deps, anexo, avisos, precios, enviados, whatsapp };
+  return { deps, anexo, avisos, precios, enviados, preguntas, whatsapp };
 }
 const msg = (texto: string, id = "<m1@x>") => ({ messageId: id, asunto: "Tarifas 2027", texto });
 
@@ -45,16 +46,17 @@ describe("REQ-1672: aviso de cambio de tarifa", () => {
     expect(w.anexo[0].neto).toBe(1000);
     expect(w.precios["t1/o1"].adult).toBe(1300);
   });
-  it("REQ-1582: sin fecha, Mila la pide en el mismo hilo y no avisa al PO; con la fecha en la respuesta, ya avisa", async () => {
+  it("REQ-1582 REQ-11156: sin fecha, Mila deja la pregunta como borrador en el mismo hilo, no la envía y no avisa al PO; con la fecha en la respuesta, ya avisa", async () => {
     const w = mundo();
     const a = await revisarTarifa(exotic, msg("El Triángulo de Oro ahora cuesta 1,080 USD."), w.deps);
     expect(a?.estado).toBe("falta_fecha");
-    expect(w.enviados[0]).toMatchObject({ subject: "Re: Tarifas 2027", inReplyTo: "<m1@x>" });
-    expect(w.enviados[0].text).toMatch(/a partir de qué fecha/);
+    expect(w.preguntas[0]).toMatchObject({ subject: "Re: Tarifas 2027", inReplyTo: "<m1@x>" });
+    expect(w.preguntas[0].text).toMatch(/a partir de qué fecha/);
     expect(w.whatsapp).toEqual([]);
     const b = await revisarTarifa(exotic, msg("Aplica desde el 15 de enero.", "<m2@x>"), w.deps);
     expect(b).toMatchObject({ estado: "por_confirmar", desde: "2027-01-15" });
     expect(w.whatsapp).toHaveLength(1);
+    expect(w.enviados).toEqual([]);
   });
   it("REQ-1672: un correo que no habla de tarifas no crea aviso", async () => {
     const w = mundo();
@@ -64,6 +66,13 @@ describe("REQ-1672: aviso de cambio de tarifa", () => {
 });
 
 describe("REQ-1672/REQ-1580/REQ-1581: la confirmación del PO detona el comando", () => {
+  it("REQ-1672: lo citado de nuestro correo no cuenta como aviso del proveedor", async () => {
+    const w = mundo();
+    const citado = "\n\nEl vie, 18 dic 2026 a las 3:23, Travel Puzzle <c@tp.test>\nescribió:\n\n> La tarifa sube de 1,000 a 1,080 USD desde el 1 de abril de 2027.";
+    expect(await revisarTarifa(exotic, msg(`Hola, Mila: agendemos una llamada la primera semana de enero.${citado}`), w.deps)).toBeNull();
+    expect(w.avisos).toEqual([]);
+    expect([...w.enviados, ...w.preguntas]).toEqual([]);
+  });
   it("REQ-1672: si ya rige, confirmar responde «quedamos enterados», actualiza el anexo y el precio", async () => {
     const w = mundo("2027-04-02T18:00:00Z");
     await revisarTarifa(exotic, msg("Desde el 1 de abril de 2027 el Triángulo de Oro sube de 1,000 a 1,080 USD."), w.deps);
@@ -192,18 +201,19 @@ describe("REQ-11695: cambio de tarifa con el mismo margen, por precio nombrado",
     expect(w.viajes.t9.options[0].adult).toBe(1300);
     expect(w.avisos[0]).toMatchObject({ estado: "por_confirmar", nota: expect.stringMatching(/EUR/) });
   });
-  it("REQ-11695: un monto sin decir a qué precio aplica no cambia nada y Mila pregunta; la respuesta completa el aviso", async () => {
+  it("REQ-11695 REQ-11156: un monto sin decir a qué precio aplica no cambia nada y Mila deja la pregunta como borrador, sin enviarla; la respuesta completa el aviso", async () => {
     const w = mundoViaje();
     const a = await revisarTarifa(exotic, msg("Desde el 1 de abril de 2027 el circuito sube de 1,000 a 1,080 USD."), w.deps);
     expect(a).toMatchObject({ estado: "falta_monto" });
     expect(a!.pidioConcepto).toBeTruthy();
-    expect(w.enviados[0]).toMatchObject({ inReplyTo: "<m1@x>", subject: "Re: Tarifas 2027" });
-    expect(w.enviados[0].text).toMatch(/a qué precio aplica/);
+    expect(w.preguntas[0]).toMatchObject({ inReplyTo: "<m1@x>", subject: "Re: Tarifas 2027" });
+    expect(w.preguntas[0].text).toMatch(/a qué precio aplica/);
     expect(await confirmarTarifa(1, "PO", w.deps)).toMatchObject({ ok: false });
     const b = await revisarTarifa(exotic, msg("Es la tarifa por adulto: de 1,000 a 1,080 USD.", "<m2@x>"), w.deps);
     expect(b).toMatchObject({ estado: "por_confirmar", desde: "2027-04-01" });
     expect(JSON.parse(b!.conceptos!)).toEqual([{ concepto: "adulto", netoAntes: 1000, netoNuevo: 1080 }]);
     expect(w.avisos).toHaveLength(1);
     expect(w.guardados).toEqual([]);
+    expect(w.enviados).toEqual([]);
   });
 });
