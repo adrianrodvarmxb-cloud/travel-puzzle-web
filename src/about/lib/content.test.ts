@@ -12,8 +12,7 @@ describe("contenido de /nosotros", () => {
   it("REQ-243: un bloque pendiente o con hueco [PO: …] no se pinta", () => {
     const c = aboutContent("es");
     const visible = visibleAboutSections(c).map((s) => s.id);
-    // Lo que falta del cliente (misión y visión, frase) sigue en borrador; historia y equipo los aprobó el PO (REQ-11262).
-    expect(visible).not.toContain("proposito");
+    // Lo que falta del cliente (frase) sigue en borrador; historia y equipo (REQ-11262) y misión y visión (REQ-11792) los aprobó el PO.
     expect(visible).not.toContain("frase");
     expect(visible).toContain("como-trabajamos");
     for (const s of visibleAboutSections(c)) expect(hasPendingGap(s), s.id).toBe(false);
@@ -23,13 +22,12 @@ describe("contenido de /nosotros", () => {
     const c = aboutContent("es");
     const forced = { ...c, sections: c.sections.map((s) => ({ ...s, status: "aprobado" as const })) };
     const ids = visibleAboutSections(forced).map((s) => s.id);
-    expect(ids).not.toContain("proposito");
     expect(ids).not.toContain("frase");
   });
 
   it("REQ-243: los huecos del borrador están marcados [PO: …] (nada se rellena)", () => {
-    const proposito = aboutContent("es").sections.find((s) => s.id === "proposito")!;
-    expect(hasPendingGap(proposito)).toBe(true);
+    const frase = aboutContent("es").sections.find((s) => s.id === "frase")!;
+    expect(hasPendingGap(frase)).toBe(true);
   });
 
   it("REQ-3497: /nosotros no muestra la sección de cifras (oculta, reversible) en es ni en en", () => {
@@ -103,5 +101,26 @@ describe("REQ-11262: Claudia y Adrián salen como socios fundadores, con foto, y
       expect(visibleAboutSections(c).some((s) => s.id === "equipo")).toBe(true);
       expect(visibleAboutSections(c).some((s) => s.id === "historia")).toBe(true);
     }
+  });
+});
+
+describe("REQ-11792: misión y visión en /nosotros", () => {
+  const de = (lang: string) => {
+    const s = visibleAboutSections(aboutContent(lang)).find((x) => x.id === "proposito");
+    return s && s.kind === "cards" ? s.cards : [];
+  };
+  it("REQ-11792: en español salen los textos literales que aprobó el PO", () => {
+    expect(de("es")).toEqual([
+      { title: "Misión", text: "Armar la experiencia de tus sueños en los destinos que elijas, con buenos itinerarios y guías locales." },
+      { title: "Visión", text: "Ser la agencia mexicana a la que vuelves porque cada viaje queda armado a tu medida." },
+    ]);
+  });
+  it("REQ-11792: los 6 idiomas muestran las dos tarjetas, cada uno con su texto y sin vocabulario prohibido", () => {
+    const langs = ["es", "en", "pt", "fr", "de", "it"];
+    for (const lang of langs) {
+      expect(de(lang), lang).toHaveLength(2);
+      expect(textsOf(de(lang)).filter((t) => PROHIBIDAS_SITIO.test(t)), lang).toEqual([]);
+    }
+    expect(new Set(langs.map((l) => de(l)[0].text)).size).toBe(langs.length);
   });
 });
