@@ -9,6 +9,7 @@
  * bloque fuera: nunca «N/D». Las otras experiencias de la ciudad las lee la ruta con `loadOtherExperiences` (REQ-10862)
  * y llegan en `others`. Si el modelo no se arma, devuelve null y la página pinta la plantilla de hoy.
  */
+import { bigBusOn } from "@/octo/lib/config";
 import { bookingFlowUnicoOn } from "@/booking/lib/flow";
 import { cartAddOn } from "@/cart/lib/flags"; // REQ-11163
 import type { FxRates } from "@/trips/lib/money";
@@ -33,7 +34,7 @@ export function pageFlags(env: Env, host: string | null = null): PageViewFlags {
   return {
     bookings: on("BOOKINGS_ENABLED"),
     paidTours: on("PAID_TOURS_ENABLED"),
-    directPurchase: env.BIGBUS_OCTO_ENABLED === "true" || env.BIGBUS_OCTO_ENABLED === "live",
+    directPurchase: bigBusOn(env, host) || env.BIGBUS_OCTO_ENABLED === "live", // REQ-3329
     milaEnabled: on("FICHA_MILA_ENABLED"),
     milaFreetour: freetourPromoFlags(env).chatbot, // REQ-11788
     freetourFaqEnabled: on("FICHA_UNICA_FREETOUR_ENABLED"),

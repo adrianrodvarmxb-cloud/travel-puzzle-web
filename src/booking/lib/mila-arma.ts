@@ -14,7 +14,7 @@ export function milaArmaOn(env: Record<string, string | undefined>, host: string
   return milaChatOn(env, host) && (m === "true" || (m === "preview" && isPreviewHost(host)));
 }
 
-/** zoefel-mila (REQ-193) reconoce este inicio para proponer un plan en vez de resolver una duda de compra. No cambiarlo solo aquí. */
+/** zoefel-mila (REQ-194) reconoce este inicio para proponer un plan en vez de resolver una duda de compra. No cambiarlo solo aquí. */
 export const MODO_ARMAR = "ARMAR VIAJE";
 
 export interface MilaArma {

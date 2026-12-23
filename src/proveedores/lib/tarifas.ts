@@ -8,13 +8,14 @@ export interface CambioLeido { netoAntes?: number; netoNuevo?: number; moneda?: 
 export type EstadoAviso = "falta_fecha" | "falta_monto" | "por_confirmar" | "confirmado" | "aplicado" | "descartado";
 
 const PALABRA_TARIFA = /\b(tarifa|tarifas|precio|precios|rate|rates|price|prices|tariff|tarifario)\b/i;
-const PALABRA_CAMBIO = /\b(ahora|now|cambi|sub|baj|aument|ajust|actualiz|nuev|increas|decreas|updat|chang|adjust|new)\w*/i;
+const CAMBIO = /\b(sub(?:e|en|ir\w*|ieron|ida)|baj(?:a|an|ar\w*|aron)|aument\w*|increment\w*|reajust\w*|ajust(?:e|a|an|amos|ar\w*|aron)|actualiza\w*|modific\w*|cambi\w*|increas\w*|decreas\w*|chang\w*|updat\w*|adjust\w*|(?:ahora|now) (?:cuesta|vale|es|costs?|is)|nuev[oa]s? (?:tarifas?|precios?|tarifario)|new (?:rates?|prices?|tariff))(?![\p{L}])/iu;
+const MONTO = /(?:USD|US\$|EUR|€|MXN|\$)\s*\d|\d\s*(?:USD|US\$|EUR|€|MXN|\$)/i;
 
-// REQ-1672: ¿el correo avisa un cambio de tarifa?
-export const pareceCambioTarifa = (asunto: string, texto: string) => {
-  const t = `${asunto}\n${texto}`;
-  return PALABRA_TARIFA.test(t) && PALABRA_CAMBIO.test(t) && /\d/.test(t);
-};
+// REQ-1672: ¿el correo avisa un cambio de tarifa? Una misma frase dice que cambia y trae el monto o desde cuándo; la
+// palabra «tarifa» va en la frase o en el asunto. Hablar de tarifas o del tipo de cambio no es un aviso.
+export const pareceCambioTarifa = (asunto: string, texto: string) =>
+  texto.replace(/tipos? de cambio|exchange rates?/gi, "").split(/(?<=[.!?;])\s+|\n\s*\n/).some((f) =>
+    CAMBIO.test(f) && PALABRA_TARIFA.test(`${asunto}\n${f}`) && (MONTO.test(f) || !!leerFecha(f, "2000-01-01")));
 
 const num = (s: string) => Number(s.replace(/[.,](?=\d{3}\b)/g, "").replace(",", "."));
 const MONEDA = /(USD|US\$|EUR|€|MXN|\$)/i;
