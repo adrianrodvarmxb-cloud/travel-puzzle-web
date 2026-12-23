@@ -31,6 +31,18 @@ describe("settleHold: cobrar", () => {
     expect((d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].subject).toContain("Recibimos tu pago");
     expect(d.sendTeam).toHaveBeenCalledTimes(1);
   });
+  it("REQ-11862: solo dice «confirmada por el operador» si hubo confirmación; el cobro a mano del gestor no", async () => {
+    const texto = async (i: Partial<Parameters<typeof settleHold>[0]>) => {
+      const d = deps();
+      await settleHold({ ref: held.request.ref, action: "capture", ...i }, d);
+      return (d.sendCustomer as ReturnType<typeof vi.fn>).mock.calls[0][0].text as string;
+    };
+    expect(await texto({ confirmation: same })).toContain("confirmada por el operador");
+    expect(await texto({ confirmadoPorEnlace: { numero: "OP-1" } })).toContain("confirmada por el operador");
+    const aMano = await texto({ poApproved: true, poNote: "gestor (ADMIN)" });
+    expect(aMano).not.toContain("confirmada por el operador");
+    expect(aMano).toContain("te escribimos con la confirmación");
+  });
   it("REQ-10794: al cobrar, «Recibimos tu pago» nombra al operador de la reserva si consta", async () => {
     const d = deps({ findHeld: vi.fn(async () => ({ ...held, request: { ...held.request, operador: "Destino Colombia" } })) });
     await settleHold({ ref: held.request.ref, action: "capture", confirmation: same }, d);

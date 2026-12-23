@@ -31,15 +31,11 @@ export function politicaDeTour(row: { availabilityRules?: unknown; cancellationP
 
 export interface TerminosProveedor { cancelacion: string; cambios: string; politica?: CancellationPolicy }
 
-/**
- * REQ-11861 (reemplaza la prioridad de REQ-11351): Mila le dice al cliente la misma política que vio en la ficha y en su
- * comprobante. Los términos del operador (convenio o lo acordado) solo entran cuando la reserva no tiene política publicada.
- */
-// REQ-11861
+// REQ-11351
 export function politicaVigente(p: { convenio?: TerminosProveedor | null; ficha?: CancellationPolicy | null; tour?: CancellationPolicy | null }): { politica: CancellationPolicy | null; fuente: FuentePolitica | null; terminosConvenio: { cancelacion: string; cambios: string } | null } {
-  if (p.ficha) return { politica: p.ficha, fuente: "ficha", terminosConvenio: null };
   const terminosConvenio = p.convenio ? { cancelacion: p.convenio.cancelacion, cambios: p.convenio.cambios } : null;
   if (p.convenio?.politica) return { politica: p.convenio.politica, fuente: "convenio", terminosConvenio };
+  if (p.ficha) return { politica: p.ficha, fuente: "ficha", terminosConvenio };
   if (p.tour) return { politica: p.tour, fuente: "tour", terminosConvenio };
   return { politica: null, fuente: null, terminosConvenio };
 }

@@ -3260,7 +3260,7 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11861 | Mila cancela y cambia con la política que vio el cliente: ficha del tour, luego términos del proveedor; Lujo de Fantástica caso por caso | NUEVO | `src/agente/lib/estado-proveedor.ts`, `gestion-deps.ts`, `cliente-extra.ts`, `src/proveedores/lib/cancelacion-respaldo.ts`, `src/trips/lib/cancel-policy.ts` | `estado-proveedor.test.ts`, `cliente-extra.test.ts`, `cancel-policy.test.ts` | CUMPLIDO |
+| REQ-11861 | (retirado) Mila usaría la política de la ficha antes que la del convenio | NUEVO | sin cambios de código | n/a | NO CUMPLIDO: necesita firma del PO; sigue REQ-11351 |
 | REQ-11862 | Correos de pago, cambio y cancelación en el idioma de la compra y sin «tu asesor»; un solo aviso al confirmar | NUEVO | `src/payments/lib/email.ts`, `settle.ts`, `service.ts`, `hold-sweep.ts`, `deps.ts`, `src/agente/gestion.ts`, `src/trips/lib/request-email.ts` | `correo-retencion-idiomas.test.ts`, `gestion.test.ts` | CUMPLIDO |
 | REQ-11863 | La reseña se pide cuando el viaje termina, no al día siguiente de empezar | NUEVO | `src/acompanamiento/lib/agenda.ts`, `viajes-correos.ts`, `deps.ts` | `agenda.test.ts` | CUMPLIDO |
 | REQ-11864 | Teléfonos de emergencia de Exotic Escapes, Inca World, Turismo Asiático y Extime | NUEVO | `src/reservas-proveedor/lib/config-inicial.ts` | `config-inicial.test.ts`, `lote-d.test.ts` | CUMPLIDO |

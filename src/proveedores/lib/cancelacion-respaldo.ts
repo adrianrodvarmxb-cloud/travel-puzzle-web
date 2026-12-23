@@ -57,15 +57,6 @@ export const POLITICA_POR_AGENCIA: Readonly<Record<string, { type: "standard"; f
   cmw1i6ny60000psp7qpewtc21: { type: "standard", fuente: "Expediente Big Bus §4 (Tony, 4 dic 2026): «reembolso total hasta 24 horas»; acuerdo v3, cl. 4.1; PO 16-12-2026" },
 };
 
-/**
- * REQ-11861 (Fantástica China v6, cl. 4.1): Gran Lujo no tiene porcentajes; la nota sustituye a los tramos de Tour Regular
- * del import en la ficha, el comprobante y Mila.
- */
-// REQ-11861
-export const casoPorCaso = (tripId: string): { note: string; noteEn: string } | null => CANCELACION_VER_POLITICA[tripId] === GRAN_LUJO
-  ? { note: "La cancelación se define caso por caso y te la damos por escrito en la confirmación de tu reserva.", noteEn: "Cancellation is set case by case and we give it to you in writing with your booking confirmation." }
-  : null;
-
 // REQ-11465
 export const colchonHoras = (agencyId: string | null | undefined): number => (agencyId ? COLCHON_CANCELACION_HORAS[agencyId]?.horas ?? 0 : 0);
 // REQ-11465

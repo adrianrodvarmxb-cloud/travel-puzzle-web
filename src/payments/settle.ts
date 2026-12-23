@@ -119,7 +119,7 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   }
   // REQ-11346: needs_po cobrado por el PO con la reserva confirmada por el proveedor → el voucher, no el correo genérico.
   const voucher = poApproved && d.voucherCliente ? await d.voucherCliente(r.ref, centavos).catch((e) => { console.error(`[pagos] voucher ${r.ref}:`, (e as Error).message); return null; }) : null;
-  if (!input.silenciarCliente) await d.sendCustomer({ to: r.email, ...(voucher ?? buildPaidCustomerEmail(info(centavos), { confirmada: true }) /* REQ-11862 */) }).catch((e) => console.error(`[pagos] correo cobrada ${r.ref}:`, (e as Error).message)); // REQ-11336
+  if (!input.silenciarCliente) await d.sendCustomer({ to: r.email, ...(voucher ?? buildPaidCustomerEmail(info(centavos), { confirmada: !poApproved }) /* REQ-11862: sin OK del PO siempre hubo confirmación del proveedor */) }).catch((e) => console.error(`[pagos] correo cobrada ${r.ref}:`, (e as Error).message)); // REQ-11336
   await d.sendTeam(buildPaidTeamEmail(info(centavos), adminUrl)).catch((e) => console.error(`[pagos] aviso cobrada ${r.ref}:`, (e as Error).message));
   const original = info(centavos).original; // REQ-11458: solo si el proveedor cobra en otra moneda
   return { ok: true, result: "captured", centavos, ...(sinAnotar ? { sinAnotar: true as const } : {}), ...(original && original.currency !== "MXN" ? { original } : {}) };

@@ -10,7 +10,6 @@ import { apiSuelta, decidirGestion, type AccionGestion, type PagoGestion, type P
 import { ejecutarGestion, type GestionDeps, type ResultadoGestion } from './gestion';
 import { dineroEncendido, verificarTitular, type SolicitudCliente, type Verificacion } from './lib/cliente';
 import { cancellationSchema } from '@/trips/schemas/trip';
-import { politicaConRespaldo } from '@/trips/lib/cancel-policy';
 import { registrarDevolucion, type D1Devolucion } from './devolucion-store';
 import { politicaDeTour, politicaVigente } from './lib/estado-proveedor';
 import { diagnosticoConfigReserva } from '@/reservas-proveedor/lib/config';
@@ -80,7 +79,7 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
   const tour = !trip && r.tripId ? politicaDeTour(await d1.prepare('SELECT "availabilityRules", "cancellationPolicy" FROM "Tour" WHERE "id" = ? LIMIT 1').bind(r.tripId).first<Record<string, unknown>>().catch(() => null)) : null;
   // REQ-11351: los términos del convenio del proveedor (ProveedorConfig.terminos) mandan sobre la ficha cuando existen.
   const filaProveedor = trip?.agencyId ? await d1.prepare('SELECT * FROM "Proveedor" WHERE "agencyId" = ? LIMIT 1').bind(trip.agencyId).first<Record<string, unknown>>().catch(() => null) : null;
-  const vigente = politicaVigente({ convenio: diagnosticoConfigReserva(filaProveedor).terminos, ficha: pol.success ? politicaConRespaldo(pol.data, { tripId: r.tripId, agencyId: trip?.agencyId }) : null /* REQ-11861 */, tour: tour?.politica ?? null });
+  const vigente = politicaVigente({ convenio: diagnosticoConfigReserva(filaProveedor).terminos, ficha: pol.success ? pol.data : null, tour: tour?.politica ?? null });
 
   const solicitud = { id: r.id, ref: r.ref, status: r.status, date: r.date, endDate: r.endDate, time: r.time, tripTitle: r.tripTitle };
   const ahora = new Date();

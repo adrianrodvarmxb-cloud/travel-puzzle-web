@@ -1,5 +1,5 @@
 import { tramosReembolso } from "./tramos-reembolso"; // REQ-10915
-import { CANCELACION_TRAMOS_CORREGIDOS, POLITICA_POR_AGENCIA, casoPorCaso, colchonHoras, verPolitica } from "@/proveedores/lib/cancelacion-respaldo"; // REQ-11465
+import { CANCELACION_TRAMOS_CORREGIDOS, POLITICA_POR_AGENCIA, colchonHoras, verPolitica } from "@/proveedores/lib/cancelacion-respaldo"; // REQ-11465
 
 /**
  * REQ-040: resumen de la política de cancelación de una ficha, para mostrarla antes de reservar
@@ -58,8 +58,6 @@ export function policyLines(p: CancellationPolicy, c: { cancelStandard: string; 
  */
 // REQ-11465
 export function politicaConRespaldo(p: CancellationPolicy, o: { tripId: string; agencyId: string | null | undefined }): CancellationPolicy {
-  const caso = casoPorCaso(o.tripId); // REQ-11861
-  if (caso) return { ...p, type: "custom", tiers: [], ...caso, conditional: true };
   const porAgencia = o.agencyId ? POLITICA_POR_AGENCIA[o.agencyId] : undefined;
   if (porAgencia) p = { ...p, type: porAgencia.type, tiers: [] }; // REQ-11465 (Big Bus: 24 h)
   const fix = CANCELACION_TRAMOS_CORREGIDOS[o.tripId];
