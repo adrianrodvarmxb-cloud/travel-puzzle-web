@@ -70,8 +70,8 @@ async function montar(p: { cobroAuto?: boolean; mila?: Mila; telefono?: string; 
   return { res, correo, confirmar: () => tok(correo.text, 0), rechazar: () => tok(correo.text, 1), deps, barrer, avisos, stripe, correosCliente, mila, fila, pago: () => estadoPago };
 }
 
-describe("gate C: «Confirmo» válido por el enlace (REQ-11317)", () => {
-  it("REQ-11317: con cobroAuto=1 cobra lo retenido SIN tope ($45,000) y al PO le llega el aviso con folio, proveedor, número y monto", async () => {
+describe("gate C: «Confirmo» válido por el enlace (REQ-11317, parte de REQ-11153)", () => {
+  it("REQ-11153 REQ-11317: con cobroAuto=1 cobra lo retenido SIN tope ($45,000) y al PO le llega el aviso con folio, proveedor, número y monto", async () => {
     const t = await montar({ cobroAuto: true });
     await responderEnlace(t.confirmar(), FORM, t.deps());
     expect(t.fila().estado).toBe("confirmada");
@@ -110,8 +110,8 @@ describe("gate C: «Confirmo» válido por el enlace (REQ-11317)", () => {
   });
 });
 
-describe("gate D firmado «B y luego A» (hoy B; A con liberarAlInstante): rechazo y vencimiento (REQ-11318)", () => {
-  it("REQ-11318: «No hay lugar» por el enlace con cobroAuto=1 → libera al instante y avisa al PO", async () => {
+describe("gate D firmado «B y luego A» (hoy B; A con liberarAlInstante): rechazo y vencimiento (REQ-11318, parte de REQ-11153)", () => {
+  it("REQ-11153 REQ-11318: «No hay lugar» por el enlace con cobroAuto=1 → libera al instante y avisa al PO", async () => {
     const t = await montar({ cobroAuto: true, liberarAlInstante: true });
     await responderEnlace(t.rechazar(), { nombre: "Raj" }, t.deps());
     expect(t.fila().estado).toBe("rechazada");
