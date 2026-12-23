@@ -132,12 +132,14 @@ export async function clienteExtraDeps(env: Record<string, string | undefined>):
     },
     freetourCandidatas: async (q) => {
       const ult4 = (q.telefono ?? "").replace(/\D/g, "").slice(-4);
-      const conds = [q.correos.length ? `LOWER(b."email") IN (${q.correos.map(() => "?").join(", ")})` : "", q.folio ? `UPPER(b."refNumber") = ?` : "", ult4.length === 4 ? `b."phone" LIKE ?` : ""].filter(Boolean);
+      const propias = [q.correos.length ? `LOWER(b."email") IN (${q.correos.map(() => "?").join(", ")})` : "", q.folio ? `UPPER(b."refNumber") = ?` : ""].filter(Boolean);
+      const conds = [...propias, ult4.length === 4 ? `b."phone" LIKE ?` : ""].filter(Boolean);
       if (!conds.length) return [];
-      const vals = [...q.correos.map((c) => c.trim().toLowerCase()), ...(q.folio ? [q.folio.trim().toUpperCase()] : []), ...(ult4.length === 4 ? [`%${ult4}`] : [])];
+      const fuertes = [...q.correos.map((c) => c.trim().toLowerCase()), ...(q.folio ? [q.folio.trim().toUpperCase()] : [])];
+      const vals = [...fuertes, ...(ult4.length === 4 ? [`%${ult4}`] : []), ...fuertes];
       const r = await db.prepare(`SELECT b."refNumber", b."email", b."phone", b."eventDate", b."adults", b."children", b."status", b."manageToken", b."paymentStatus", tt."title", t."meetingPoint"
         FROM "FreetourBooking" b LEFT JOIN "Tour" t ON t."externalId" = b."tourExternalId" AND t."providerId" = 'freetour' LEFT JOIN "TourTranslation" tt ON tt."tourId" = t."id" AND tt."language" = 'es'
-        WHERE ${conds.join(" OR ")} ORDER BY b."createdAt" DESC LIMIT 200`).bind(...vals).all<Omit<FilaFreetour, "puntoDeEncuentro"> & { meetingPoint: unknown }>();
+        WHERE ${conds.join(" OR ")} ORDER BY ${propias.length ? `(${propias.join(" OR ")}) DESC, ` : ""}b."createdAt" DESC LIMIT 200` /* REQ-12267: coincidencias por teléfono no desplazan correo o folio */).bind(...vals).all<Omit<FilaFreetour, "puntoDeEncuentro"> & { meetingPoint: unknown }>();
       return (r.results ?? []).map(({ meetingPoint, ...f }) => {
         let mp: unknown = meetingPoint; if (typeof mp === "string") { try { mp = JSON.parse(mp); } catch { mp = null; } }
         return { ...f, puntoDeEncuentro: meetingPointText(mp, "es") };
