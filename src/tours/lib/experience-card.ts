@@ -91,7 +91,7 @@ export function cardDuration(d: { minutes?: number | null; days?: number | null;
 
 /** `sub` (PO 16 dic 2026): línea chica bajo el precio con la moneda del proveedor. */
 export interface CardPrice { text: string; free: boolean; sub?: string | null }
-export interface PriceParts { main: string; approx: string | null }
+export interface PriceParts { main: string; approx: string | null; /** REQ-11904: «con 2 o más personas». */ grupo?: string | null }
 
 /**
  * REQ-525 (PO, 6 nov 2026): línea propia arriba de la fila inferior.
@@ -102,6 +102,13 @@ export interface PriceParts { main: string; approx: string | null }
 const APPROX_PREFIX = /^(aprox\.|approx\.|ca\.|env\.|circa)\s/i;
 
 export function cardPrice(p: { free: boolean; label?: PriceParts | null; price?: number | null; currency?: string | null }, lang: string): CardPrice | null {
+  const base = precioBase(p, lang);
+  // REQ-11904: la línea chica dice desde cuántas personas vale ese «Desde».
+  const grupo = base && !base.free ? p.label?.grupo : null;
+  return base && grupo ? { ...base, sub: [grupo, base.sub].filter(Boolean).join(" · ") } : base;
+}
+
+function precioBase(p: { free: boolean; label?: PriceParts | null; price?: number | null; currency?: string | null }, lang: string): CardPrice | null {
   const c = CARD_COPY[cardLang(lang)];
   if (p.free) return { text: c.free, free: true };
   // PO 16 dic 2026: si `approx` es la moneda del proveedor (no «aprox. …»), va abajo en chico y los pesos finales arriba.

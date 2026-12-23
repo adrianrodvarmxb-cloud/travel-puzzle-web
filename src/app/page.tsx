@@ -32,6 +32,7 @@ import { DayTripsCarousel } from "@/components/home/v2/DayTripsCarousel";
 import { isHomeCarouselsEnabled } from "@/home/lib/flags";
 import { loadFx, loadTripCards } from "@/trips/public-load";
 import { priceLabelsFor } from "@/tours/lib/price-label";
+import { conGrupo, loadGrupos } from "@/tours/grupo-load"; // REQ-11904
 import { isPrimeraPiezaEnabled } from "@/tours/lib/menu";
 import { contactFromEnv } from "@/booking/tour-summary";
 import { getPrisma } from "@/lib/prisma";
@@ -95,7 +96,7 @@ export default async function Home() {
   const homeTours = [...data.featured, ...data.dayTrips.flatMap((d) => (d.type === "tour" ? [d.tour] : []))];
   const paid = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? homeTours.filter((t) => !t.isFree && t.price > 0) : [];
   const rates = paid.length ? await loadFx().catch(() => null) : null;
-  const priceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.price, currency: t.currency })), rates, lang); // REQ-11427 REQ-11528: textos del precio en el idioma de la página
+  const priceLabels = priceLabelsFor(conGrupo(paid, paid.length ? await loadGrupos() : {}).map((t) => ({ id: t.id, price: t.price, currency: t.currency, grupoMin: t.grupoMin })), rates, lang); // REQ-11904 // REQ-11427 REQ-11528: textos del precio en el idioma de la página
   const contact = contactFromEnv(env);
   // REQ-582: ItemList de los carruseles con la URL canónica de cada tarjeta. Si el árbol falla, sin resolver (nunca tumba el inicio).
   const tree = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? await getDestinations().catch(() => null) : null;

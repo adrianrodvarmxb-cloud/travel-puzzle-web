@@ -20,7 +20,7 @@ export default async function PaymentSuccessPage({ params }: { params: Promise<{
     return (
         <div className="min-h-screen bg-background">
             <Navbar />
-            <main className="tp-dark min-h-[70vh]">
+            <main className="tp-dark min-h-[70vh]" data-embudo={outcome === 'paid' ? 'pago_completado' : undefined}>{/* REQ-11896 */}
                 <section className="mx-auto max-w-xl px-4 py-20 text-center">
                     <p className="text-5xl" aria-hidden>{outcome === 'paid' ? '🎉' : '⏳'}</p>
                     <h1 className="font-display mt-4 text-3xl font-bold text-white">{title}</h1>

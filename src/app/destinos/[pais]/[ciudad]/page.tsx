@@ -9,6 +9,7 @@ import type { Metadata } from 'next';
 import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { DestinationsLayout, Section } from '@/components/destinations/DestinationsLayout';
+import { conGrupo, loadGrupos } from '@/tours/grupo-load'; // REQ-11904
 import { TourGrid } from '@/components/destinations/DestinationTourCard';
 import { findCity } from '@/destinations/lib/catalog';
 import { cityPage, cityTransportCards } from '@/destinations/lib/page-model';
@@ -73,7 +74,7 @@ export default async function CityPage({ params }: Props) {
     // REQ-172: el transporte (Big Bus…) no es un tour: city.ownTrips ya no lo trae; va en Traslados.
     // REQ-11116 (Regla A): con ORDEN_NO_FREETOUR_PRIMERO, en esta sección lo no FREETOUR primero (viajes incluidos).
     const tours = cityToursSection(city, isOrdenNoFreetourPrimero(env));
-    const partes = separarCircuitos(tours); // REQ-11735: primero lo que se hace en la ciudad; los circuitos, en su sección
+    const partes = separarCircuitos(conGrupo(tours, await loadGrupos())); /* REQ-11904 */ // REQ-11735: primero lo que se hace en la ciudad; los circuitos, en su sección
     const enCiudad = variadas(partes.tours);
     const s = seccionesCopy(lang);
     // REQ-170: tipo de cambio para el «aprox. MXN» de las tarjetas de pago; si falla, solo EUR.

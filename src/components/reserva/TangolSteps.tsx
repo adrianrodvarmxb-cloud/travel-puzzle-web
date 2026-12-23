@@ -76,7 +76,7 @@ export function TangolDateTimeBody({ page, lang }: FlowStepBodyProps) {
                     <span className="block text-sm text-white/80">
                       {o.startTime && <span>{o.startTime}</span>}
                       {o.startTime && o.priceText !== null && <span> · </span>}
-                      {o.priceText !== null && <span>{o.priceText} {c.perAdult}</span>}
+                      {o.priceText !== null && <span>{o.priceText} {c.perAdult}{o.grupo ? ` ${o.grupo}` : ''}</span>}
                     </span>
                     {cancellationSummary(o.hoursCancelation, lang) && <span className="block text-xs text-white/70">{cancellationSummary(o.hoursCancelation, lang)}</span>}{/* REQ-11725: la misma frase que la ficha */}
                   </span>

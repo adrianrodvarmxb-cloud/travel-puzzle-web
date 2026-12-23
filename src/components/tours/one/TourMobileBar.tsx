@@ -10,7 +10,7 @@ import type { Tour } from '@/types';
 import type { TourPriceLabel } from '@/tours/lib/price-label';
 
 /** Barra fija abajo en celular: precio, calificación y el botón para apartar (gate 3 de la auditoría de diseño). */
-export function TourMobileBar({ tour, mode, whatsapp, onAdvisorClick, priceLabel = null }: { tour: Tour; priceLabel?: TourPriceLabel | null; mode: BookingMode; whatsapp?: string; onAdvisorClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void }) {
+export function TourMobileBar({ tour, mode, whatsapp, onAdvisorClick, priceLabel = null, grupo = null }: { tour: Tour; priceLabel?: TourPriceLabel | null; /** REQ-11904 */ grupo?: string | null; mode: BookingMode; whatsapp?: string; onAdvisorClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void }) {
   const { t, language } = useLanguage();
   const copy = bookingCopy(language);
   const rating = formatRating(tour.rating);
@@ -26,6 +26,7 @@ export function TourMobileBar({ tour, mode, whatsapp, onAdvisorClick, priceLabel
         <div className="min-w-0">
           <p className={`font-display truncate text-lg font-bold leading-tight ${tour.price === 0 ? 'text-free' : 'text-white'}`}>{label ? <MontoVisitante text={label.main} /> : priceText(tour.price, tour.currency, t('tours.free'))}</p>
           {label?.approx && <p className="text-xs text-[#C9D6F5]"><LineaVisitante text={label.approx} main={label.main} /></p>}
+          {grupo && <p className="text-xs text-[#E3E9F7]">{grupo}</p> /* REQ-11904 */}
           {rating && <p className="text-xs text-[#A9B6D6]"><span className="text-[#F5B301]">★</span> {rating} · {t('reviews.count', '{count} reviews').replace('{count}', tour.reviewsNumber.toLocaleString('es-MX'))}</p>}
         </div>
         <a
