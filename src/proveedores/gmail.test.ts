@@ -192,6 +192,16 @@ describe("REQ-11295 leerGmail", () => {
     expect(llamadas.some((l) => l.url.includes("/attachments/"))).toBe(false);
     expect(consultas.map((c) => c.proveedorId)).toEqual(["ejemplo"]);
   });
+
+  it("REQ-11840: la respuesta de un contacto nuevo a un hilo registrado sí llega al sitio", async () => {
+    const m = memoria([base({})], ["<nuestro@tp>"]);
+    m.repo.proveedorDeMensaje = async (id) => (id === "<nuestro@tp>" ? "ejemplo" : null);
+    const nuevo = mensaje({ id: "g9", messageId: "<r@otro>", de: "nueva@otrodominio.test", para: "comercial@travelpuzzle.com.mx", fechaMs: T, texto: "Please complete the form." });
+    nuevo.payload!.headers!.push({ name: "In-Reply-To", value: "<nuestro@tp>" });
+    const { f } = google([hilo("h9", [nuevo])]);
+    expect(await leerGmail({ credencial: CRED, fetch: f, sitio: m.sitio, hoy: HOY })).toMatchObject({ registrados: 1 });
+    expect(m.mensajes.at(-1)).toMatchObject({ id: "<r@otro>", proveedorId: "ejemplo" });
+  });
 });
 
 type Sqlite = { exec: (s: string) => void; prepare: (s: string) => { all: (...v: unknown[]) => unknown[]; run: (...v: unknown[]) => unknown } };

@@ -151,9 +151,11 @@ export async function leerGmail(deps: DepsGmail): Promise<ReporteGmail> {
   for (const m of mensajes) {
     try {
       const pid = proveedorDeCorreo([m.de, ...m.para, ...m.cc], plan);
-      if (!pid) continue;
+      // REQ-11840: un contacto nuevo que contesta un hilo ya registrado también va al sitio, que sabe de quién es.
+      const refs = [m.inReplyTo, ...m.references].filter((x): x is string => !!x).slice(-10);
+      if (!pid && (m.enviadoPorNosotros || !refs.length || !(await deps.sitio.registrados(refs)).length)) continue;
       const adjuntos: MensajeGmailEntrante["adjuntos"] = [];
-      for (const a of adjuntosABajar(m, pid)) {
+      for (const a of adjuntosABajar(m, pid ?? "nuevo-contacto")) {
         try {
           adjuntos.push({ nombre: a.nombre, tipo: a.mime, base64: a.datos ?? await bajarAdjunto(deps.fetch, token, m.gmailId, a.attachmentId!) });
         } catch (e) { r.errores.push(`adjunto ${a.nombre}: ${(e as Error).message}`); }

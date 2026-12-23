@@ -40,6 +40,9 @@ export function sanitizeHtml(html: string | null | undefined): string | null {
     .replace(/<\/?(?!\/?(p|br|strong|em|b|i|ul|ol|li)\b)[^>]*>/gi, "")
     .replace(/<(p|strong|em|b|i|ul|ol|li)\b[^>]*>/gi, "<$1>")
     .replace(/<br\b[^>]*>/gi, "<br>")
+    .replace(/<\/(p|strong|em|b|i|ul|ol|li)\b[^>]*>/gi, "</$1>")
+    // REQ-12232: lo que no quedó como etiqueta permitida exacta (p. ej. una imagen sin cerrar) se escapa.
+    .replace(/<(?!\/?(?:p|br|strong|em|b|i|ul|ol|li)>)/gi, "&lt;")
     .replace(/<p>\s*(?:&nbsp;|\s)*<\/p>/gi, "")
     .trim();
   return htmlToText(out) ? out : null;
