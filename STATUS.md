@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026 (constructora 14:38: REQ-11838, guarda de dependencias)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11838 | `vite` 7.3.8 y `semver` 7.8.6 o posteriores (versiones en main desde #1822) | NUEVO | `package-lock.json` | `src/ops/deps-seguras.test.ts` | CUMPLIDO |
+
 ## Al 23-12-2026: auditorías de accesibilidad, promesas de ficha, SEO de código y código engañoso (solo foliado)
 
 REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesibilidad-y-promesas-2026-12-23/` y `auditorias/seo-codigo-y-deshonesto-2026-12-23/`. No se cambió código.
