@@ -170,7 +170,7 @@ export function TourDetailClient({
         <div className="min-h-screen bg-background">
             <Navbar />
 
-            <div className="tp-dark">
+            <main className="tp-dark">
             {/* .container del sitio no trae padding: el margen lateral va explícito */}
             <div className="mx-auto w-full max-w-7xl px-4 pb-28 pt-8 lg:pb-8">
                 {/* REQ-100: en /destinos, migas visibles en lugar del botón de regreso */}
@@ -251,7 +251,7 @@ export function TourDetailClient({
                     <CompleteTripSheet city={crossSell.city} items={csItems} copy={csCopy} onDone={onSheetDone} />
                 </SectionBoundary>
             )}
-            </div>
+            </main>
         </div>
     );
 }

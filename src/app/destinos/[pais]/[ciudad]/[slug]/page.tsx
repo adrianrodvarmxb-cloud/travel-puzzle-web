@@ -223,7 +223,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                     <div className="min-h-screen bg-background">
                         <JsonLd data={full.jsonLd} />
                         <Navbar />
-                        <div className="tp-dark pt-8">
+                        <main className="tp-dark pt-8">
                             <FichaView
                                 order={unica.page.order}
                                 views={views}
@@ -235,7 +235,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                                 panelOnMobile={movil.panelOnMobile}
                                 mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language, { providerId: row?.providerId }) : null} mode={movil.barMode} whatsapp={props.whatsapp} /> : undefined}
                             />
-                        </div>
+                        </main>
                         {footer}
                     </div>
                 );

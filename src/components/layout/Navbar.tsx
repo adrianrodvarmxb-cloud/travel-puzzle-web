@@ -25,6 +25,8 @@ import {
 } from '@/assets/svg';
 
 // REQ-11772: `overHero` = transparente sobre la portada (inicio) hasta que se baja.
+const SKIP: Record<string, string> = { es: 'Saltar al contenido', en: 'Skip to content', pt: 'Ir para o conteúdo', fr: 'Aller au contenu', de: 'Zum Inhalt springen', it: 'Vai al contenuto' };
+
 export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
   const { data: session } = useSession();
   const user = session?.user;
@@ -85,7 +87,10 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
   const navLinks = sessionNavLinks(publicLinks, { loggedIn: !!user, accountPagesReady: ACCOUNT_PAGES_READY, myBookingsLabel: t('nav.myBookings') });
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#070D24]/95 backdrop-blur-xl transition-colors data-[clear=true]:border-white/30 data-[clear=true]:bg-[#070D24]/50 data-[clear=true]:backdrop-blur-none" data-clear={clear}>{/* REQ-11603: menú de cristal */}
+    <>
+    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#070D24]/95 backdrop-blur-xl transition-colors data-[clear=true]:border-white/30 data-[clear=true]:bg-[#070D24]/50 data-[clear=true]:backdrop-blur-none" data-clear={clear} onBlur={(e) => { if (mobileMenuOpen && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMobileMenuOpen(false); }} /* REQ-11978 */>{/* REQ-11603: menú de cristal */}
+      {/* REQ-11977 */}
+      <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-[#0A1330]">{SKIP[language] ?? SKIP.es}</a>
       {/* REQ-11142: 64 px en celular (sin el py-2); escritorio igual. */}
       <div className="container mx-auto px-4 md:py-2">
         <div className="flex items-center justify-between h-16">
@@ -125,11 +130,7 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
               // Public: Login + Sign Up (solo con cuentas activas)
               // REQ-1595: un solo «Entrar» (enlace al correo o Google); el registro con contraseña queda oculto (REQ-1592).
               ACCOUNTS_ENABLED && <>
-                <Link href={ACCOUNT_ROUTES.signIn} className="hidden md:block">
-                  <Button variant="ghost" size="sm" className='text-white'>
-                    {t('nav.signin')}
-                  </Button>
-                </Link>
+                <Link href={ACCOUNT_ROUTES.signIn} className="hidden md:inline-flex items-center rounded-md h-9 px-4 text-sm font-medium text-white hover:bg-white/10">{t('nav.signin')}</Link>
                 {PASSWORD_SIGNUP_ENABLED && <Link href="/signup" className="hidden md:block">
                   <Button variant="primary" size="sm">
                     {t('nav.signup')}
@@ -250,11 +251,7 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
             {/* Mobile Auth Buttons or User Menu */}
             {!user ? (
               ACCOUNTS_ENABLED && <div className="flex flex-col gap-2 px-4">
-                <Link href={ACCOUNT_ROUTES.signIn} onClick={() => setMobileMenuOpen(false)}>
-                  <Button variant="ghost" size="sm" className="w-full">
-                    {t('nav.signin')}
-                  </Button>
-                </Link>
+                <Link href={ACCOUNT_ROUTES.signIn} onClick={() => setMobileMenuOpen(false)} className="inline-flex items-center justify-center rounded-md font-medium text-white hover:bg-white/10 h-9 px-4 text-sm w-full">{t('nav.signin')}</Link>
                 {PASSWORD_SIGNUP_ENABLED && <Link href="/signup" onClick={() => setMobileMenuOpen(false)}>
                   <Button variant="primary" size="sm" className="w-full">
                     {t('nav.signup')}
@@ -313,6 +310,8 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
         )}
       </div>
     </nav>
+    <span id="contenido" tabIndex={-1} />
+    </>
   );
 };
 

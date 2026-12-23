@@ -76,6 +76,7 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                             const contenido = (
                                 <>
                                     <span className="text-sm font-medium leading-none">{c.day}</span>
+                                    <span className="sr-only"> {mes.label}</span>{/* REQ-11982: el nombre del día lleva el mes; sin aria-label, que axe rechaza */}
                                     {c.price && <span className={`mt-1 block text-[11px] leading-none ${elegido ? 'text-white/90' : 'text-muted-foreground'}`}>{c.price}</span>}
                                     {/* REQ-11458: la moneda del proveedor bajo los pesos finales; REQ-11599: a 11 px. */}
                                     {c.price && c.sub && <span data-precio-proveedor className={`mt-0.5 block text-[11px] leading-none ${elegido ? 'text-white/80' : 'text-muted-foreground/80'}`}>{c.sub}</span>}

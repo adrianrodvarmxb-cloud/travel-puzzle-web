@@ -1,4 +1,5 @@
 import type React from 'react';
+import { FocoAlPaso } from './FocoAlPaso';
 import type { FichaLang } from '@/ficha/lib/model';
 import type { FlowStep } from '@/booking/lib/flow';
 import type { FlowPageModel, FlowStepView } from '@/booking/lib/flow-page';
@@ -57,8 +58,9 @@ export function FlowStepper({ page, lang, bodies, fallback, help, backLabel }: {
     return (
         <section data-flujo={page.unified ? 'unico' : 'hoy'} data-canal={page.channel} data-cobro={page.payment} className="mx-auto grid max-w-5xl gap-4 px-4 md:gap-6 md:grid-cols-[1fr_320px] md:grid-rows-[auto_auto_1fr]">
             <div className="md:col-span-2"><FlowSteps steps={page.steps} /></div>
+            <FocoAlPaso />
             {Body && help && <div className="md:col-start-2 md:row-start-2">{help}</div>}
-            <div data-cuerpo={Body ? page.current : 'advisor'} className="min-w-0 md:col-start-1 md:row-span-2 md:row-start-2">
+            <div data-cuerpo={Body ? page.current : 'advisor'} tabIndex={-1} className="focus:outline-none min-w-0 md:col-start-1 md:row-span-2 md:row-start-2">
                 {Body ? <Body page={page} lang={lang} /> : fallback}
             </div>
             <div className="md:col-start-2"><FlowSummaryCard page={page} backLabel={backLabel} /></div>
