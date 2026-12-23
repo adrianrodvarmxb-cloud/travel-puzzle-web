@@ -238,6 +238,16 @@ jobs:
           done
           echo "- no se pudo fusionar el PR tras 6 intentos: $(tr '\n' ' ' < "$B/merge-error.log" | head -c 400)" > "$B/motivo"; exit 1
 
+      # REQ-1603: el PR abierto con GITHUB_TOKEN deja una corrida de «Prueba de humo (PR)» sin jobs, que GitHub pinta en rojo
+      # aunque el humo ya corrió aquí. Ya fusionado, se borra solo esa: si tiene algún job, se queda.
+      - name: Quitar la corrida de humo sin jobs
+        continue-on-error: true
+        run: |
+          for id in $(gh api "repos/$REPO/actions/runs?event=pull_request&head_sha=${{ steps.pr.outputs.sha }}" --jq '.workflow_runs[].id'); do
+            [ "$(gh api "repos/$REPO/actions/runs/$id/jobs" --jq .total_count)" = "0" ] || continue
+            gh api -X DELETE "repos/$REPO/actions/runs/$id" && echo "Corrida $id sin jobs: borrada (el humo de este PR corrió en esta corrida)"
+          done
+
       - name: Publicar en Cloudflare (deploy con su humo y regreso automático)
         run: |
           echo "Deploy de producción" > "$RUNNER_TEMP/blog/paso"

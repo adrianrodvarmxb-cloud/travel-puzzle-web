@@ -31,7 +31,16 @@ export function fallbackTourTitle(externalId: number | null | undefined, lang: s
  * insignia («Tú decides…», REQ-804). Solo dice lo que el sitio hace hoy.
  */
 // REQ-11063
-export function cityFreeExplainer(city: string): { title: string; body: string[] } {
+export function cityFreeExplainer(city: string, lang = "es"): { title: string; body: string[] } | null {
+  if (lang === "en") return {
+    title: `${FREE_PUZZLE_LABEL} in ${city}`,
+    body: [
+      `A free tour in ${city} is a walk with a local guide who charges no fee up front: you book your place at no cost and, at the end, you give the guide what you feel is fair.`,
+      `It is a good way to start getting to know ${city}: in a few hours you get your bearings and decide what you want to see at a slower pace. If your plans change, you cancel at no cost.`,
+      `Tipping customs vary by country. If you are unsure how much to give in ${city}, ask us before your trip.`,
+    ],
+  };
+  if (lang !== "es") return null; // pt/fr/de/it no se indexan
   return {
     title: `${PIEZA_LIBRE} en ${city}`,
     body: [

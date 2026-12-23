@@ -65,3 +65,12 @@ describe("REQ-11084: título homologado en viajes de agencia", () => {
     expect(tripFichaInput(en, { lang: "en", env, siteUrl }).texts.title).toBe("Full Day Excursion To Paracas");
   });
 });
+
+describe("REQ-10940: insignia «En español» solo con el dato", () => {
+  const con = (languages: string[], kind = fixture.kind) => tripFichaInput({ ...source(), trip: { ...(fixture as unknown as StoredTrip), languages, kind } as StoredTrip }, { lang: "es", env, siteUrl }).taxonomy.atributos;
+  it("REQ-10940: el viaje declara español y lleva guía: insignia; sin español o en un transporte, nada", () => {
+    expect(con(["es", "en"])).toEqual([{ slug: "idioma-es", label: "En español" }]);
+    expect(con(["en"])).toEqual([]);
+    expect(con(["es"], "transporte")).toEqual([]);
+  });
+});

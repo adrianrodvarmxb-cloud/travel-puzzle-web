@@ -7,6 +7,7 @@ const ICON: Record<KeyFactId, ReactNode> = {
     horarios: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>,
     idiomas: <><path d="M4 6h16v10H9l-5 4z" /></>,
     cancelacion: <><path d="M5 12l4 4 10-10" /></>,
+    servicio: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
     minimo: <><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 1 0 0-6M21 20c0-2-1.5-4-4-4.7" /></>,
     temporada: <><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" /></>,
     dificultad: <><path d="M3 20l6-10 4 6 3-4 5 8z" /></>,
