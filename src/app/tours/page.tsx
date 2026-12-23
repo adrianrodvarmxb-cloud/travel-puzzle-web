@@ -7,6 +7,7 @@ import { hubLocaleMetadata } from '@/i18n/metadata';
 import { OG_IMAGES } from '@/seo/lib/meta';
 import type { TourFilters } from '@/lib/db/repositories/tour-repository';
 import type { PaginationParams } from '@/lib/db/pagination';
+import { paginaCanonica } from '@/tours/lib/pagina-canonica';
 import { parseSort, sortToPagination } from '@/tours/lib/sort';
 import { parseExtraFilters } from '@/tours/lib/extra-filters';
 import { parseDurationRange } from '@/tours/lib/duration';
@@ -45,9 +46,16 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const lang = await getRouteLanguage();
   const title = catalogTitle(lang);
   const description = catalogDescription(lang); // REQ-11563
-  const r = toursRobots(toQuery(await searchParams), taxonomyOn());
+  const q = toQuery(await searchParams);
+  const r = toursRobots(q, taxonomyOn());
   // REQ-660 REQ-661 REQ-670 (Gate 3): con LOCALE_URLS_ENABLED, canonical del idioma y hreflang; con filtro, noindex y sin hreflang.
   const loc = await hubLocaleMetadata('/tours', { filtered: !!r.robots });
+  // REQ-12001: la página 2 en adelante se canoniza a sí misma (Google: no usar la primera como canonical de las demás).
+  const pagina = r.robots ? null : paginaCanonica(q);
+  if (loc && pagina) {
+    const url = `${loc.meta.alternates?.canonical}?page=${pagina}`;
+    return { title: { absolute: title }, description, ...loc.meta, alternates: { canonical: url }, openGraph: { title, description, ...loc.meta.openGraph, url } };
+  }
   if (loc) return { title: { absolute: title }, description, ...loc.meta, openGraph: { title, description, ...loc.meta.openGraph } };
   return { title: { absolute: title }, description, openGraph: { title, description, images: OG_IMAGES /* REQ-11014 */ }, ...(r.robots ? { robots: r.robots, alternates: { canonical: r.canonical } } : {}) };
 }

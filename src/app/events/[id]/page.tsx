@@ -1,4 +1,6 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { publicTourId } from '@/lib/api/lib/public-proxy';
 import { isMarketingConsentEnabled } from '@/legal/lib/marketing-consent';
 import { EventDetailClient } from '@/components/events/EventDetailClient';
 import { getRouteLanguage } from '@/i18n/server';
@@ -27,18 +29,12 @@ interface EventDetailPageProps {
 }
 
 export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { robots: { index: false, follow: false } }; // REQ-12002
 
 export default async function EventDetailPage({ params, searchParams }: EventDetailPageProps) {
-    // Get language from cookies, default to 'en'
+    const { id: eventId } = await params;
+    if (!publicTourId(eventId)) notFound(); // REQ-12002: un id que no es de un evento responde 404
     const language = await getRouteLanguage();
-
-    // Get event ID from params
-    const { id } = await params;
-    const eventId = id;
-
-    if (!eventId) {
-        notFound();
-    }
 
     // Extract search params
     const resolvedSearchParams = await searchParams;

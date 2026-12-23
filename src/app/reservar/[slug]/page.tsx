@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { getRouteLanguage } from '@/i18n/server';
@@ -46,6 +47,7 @@ import { loadTourFicha, tourFichaDeps } from '@/ficha/source-tour';
  * Solo tours (`Tour`); los viajes de agencia y Big Bus (`Trip`) entran cuando su cuerpo exista.
  */
 export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { robots: { index: false, follow: false } }; // REQ-12003
 
 const BACK: Record<FichaLang, string> = { es: 'Volver a la ficha', en: 'Back to the experience', pt: 'Voltar à ficha', fr: 'Retour à la fiche', de: 'Zurück zur Übersicht', it: 'Torna alla scheda' };
 const LANGS: readonly FichaLang[] = ['es', 'en', 'pt', 'fr', 'de', 'it'];
