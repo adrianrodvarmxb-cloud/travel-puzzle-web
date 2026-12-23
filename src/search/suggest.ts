@@ -3,6 +3,7 @@
  * Recibe sus dependencias por parámetro (DIP): las rutas /api/search/* le pasan el catálogo y los nombres reales.
  * Nombres y títulos se validan con Zod; un registro malo se descarta y se registra, no tumba la respuesta.
  */
+import { tituloSinGratuito } from "@/tours/lib/titulo-free-tour";
 import { isOrdenNoFreetourPrimero } from "@/tours/lib/orden-origen"; // REQ-11116
 import { z } from "zod";
 import type { CatalogEntry } from "@/catalog/lib/query";
@@ -22,6 +23,8 @@ export interface SuggestDeps {
   loadCatalog(language: string): Promise<CatalogEntry[]>;
   /** REQ-1615: viajes propios y de agencia publicados (opcional; sin él, el autocompletado no los sugiere). */
   loadTrips?(language: string): Promise<TripSuggestEntry[]>;
+  /** REQ-11759: página de cada ciudad y país (`ciudad:id`, `pais:id`) y atracciones que coinciden; opcional: sin él, el listado filtrado. */
+  loadPages?(language: string, q: string): Promise<SuggestPages>;
   /** traducciones crudas (JSON de City/Country/TourTranslation), por id */
   cityTranslations(ids: number[]): Promise<{ id: number; translations: unknown }[]>;
   countryTranslations(ids: number[]): Promise<{ id: number; translations: unknown }[]>;
@@ -31,7 +34,8 @@ export interface SuggestDeps {
   env: SuggestEnv;
 }
 
-export type SuggestGroup = "didYouMean" | "destination" | "tour" | "trip" | "category";
+export interface SuggestPages { hrefs: Map<string, { href: string; count: number }>; attractions: { label: string; href: string; count: number }[] }
+export type SuggestGroup = "didYouMean" | "destination" | "attraction" | "tour" | "trip" | "category";
 export interface SuggestItem { group: SuggestGroup; label: string; href: string; hint?: string }
 export interface SuggestResponse { q: string; corrected: boolean; correctedLabel: string | null; items: SuggestItem[] }
 export interface RecoverResponse {
@@ -70,7 +74,7 @@ async function titlesFor(deps: SuggestDeps, ids: string[], language: string): Pr
   for (const r of rows) {
     const t = z.string().min(1).max(300).safeParse(r.title);
     if (!t.success) continue;
-    if (r.language === language || !out.has(r.tourId)) out.set(r.tourId, t.data);
+    if (r.language === language || !out.has(r.tourId)) out.set(r.tourId, tituloSinGratuito(t.data)); // REQ-11573
   }
   return out;
 }
@@ -81,9 +85,10 @@ async function resolve(deps: SuggestDeps, entries: CatalogEntry[], q: string): P
   return fuzzySearch(entries, q, on, rows) ?? { text: q, changes: [], suggestions: [] };
 }
 
-const destItem = (group: SuggestGroup, h: DestinationHit, labels: Map<string, string>, language: string): SuggestItem | null => {
+const destItem = (group: SuggestGroup, h: DestinationHit, labels: Map<string, string>, language: string, pages?: SuggestPages): SuggestItem | null => {
   const label = labels.get(`${h.kind}:${h.id}`);
-  return label ? { group, label, href: searchHref(label), hint: tourCount(suggestCopy(language), h.count) } : null;
+  const page = pages?.hrefs.get(`${h.kind === "city" ? "ciudad" : "pais"}:${h.id}`); // REQ-11759: enlace y conteo de su página (tours y viajes)
+  return label ? { group, label, href: page?.href ?? searchHref(label), hint: tourCount(suggestCopy(language), page?.count ?? h.count) } : null;
 };
 
 // REQ-290 REQ-291
@@ -95,16 +100,18 @@ export async function suggestFor(deps: SuggestDeps, rawQ: string | null, languag
   const resolved = await resolve(deps, entries, q);
   const plan = planSuggestions(entries, resolved, isSearchV2(deps.env.SEARCH_V2_ENABLED), isOrdenNoFreetourPrimero(deps.env)); // REQ-11116
   // REQ-1615: los viajes de agencia también se sugieren (catálogo único, REQ-1605); si fallan, no tumban el resto.
-  const [labels, titles, trips] = await Promise.all([
+  const [labels, titles, trips, pages] = await Promise.all([
     labelsFor(deps, [...plan.didYouMean, ...plan.destinations], language),
     titlesFor(deps, plan.tourIds, language),
     deps.loadTrips ? deps.loadTrips(language).catch((error) => { console.error("[suggest] sin viajes:", error); return [] as TripSuggestEntry[]; }) : Promise.resolve([] as TripSuggestEntry[]),
+    deps.loadPages ? deps.loadPages(language, plan.text).catch((error) => { console.error("[suggest] sin páginas de destino:", error); return undefined; }) : undefined, // REQ-11759
   ]);
   const items: SuggestItem[] = [
-    ...plan.didYouMean.map((h) => destItem("didYouMean", h, labels, language)),
-    ...plan.destinations.map((h) => destItem("destination", h, labels, language)),
+    ...plan.didYouMean.map((h) => destItem("didYouMean", h, labels, language, pages)),
+    ...plan.destinations.map((h) => destItem("destination", h, labels, language, pages)),
+    ...(pages?.attractions ?? []).map((a): SuggestItem => ({ group: "attraction", label: a.label, href: a.href, hint: tourCount(suggestCopy(language), a.count) })), // REQ-11759
+    ...suggestTrips(trips, q).map((t): SuggestItem => ({ group: "trip", label: t.title, href: t.path })), // REQ-1615; REQ-11218: con costo primero
     ...plan.tourIds.map((id): SuggestItem | null => (titles.has(id) ? { group: "tour", label: titles.get(id)!, href: tourHref(id) } : null)),
-    ...suggestTrips(trips, q).map((t): SuggestItem => ({ group: "trip", label: t.title, href: t.path })), // REQ-1615
     ...plan.categories.map((c): SuggestItem => ({ group: "category", label: groupLabel(c.id, language), href: categoryHref(c.id), hint: tourCount(suggestCopy(language), c.count) })),
   ].filter((x): x is SuggestItem => !!x);
   const first = plan.destinations.find((d) => d.corrected);

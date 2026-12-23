@@ -49,3 +49,10 @@ export function codigosConDecisiones(codigos: Readonly<Record<string, number>>, 
   for (const d of decisiones) if (d.categoriaId != null && Number.isFinite(Number(d.categoriaId))) out[d.clave.trim().toUpperCase()] = Number(d.categoriaId);
   return out;
 }
+
+// REQ-11794 (PO 22-12-2026: «mira cuantas veces me has preguntado lo mismo»): lo ya preguntado queda en "TaxonomiaPar" sin
+// categoría (nueva = 0). No pisa una decisión; al tocar el botón, el sitio la escribe encima.
+export function sqlPreguntados(tipos: readonly TipoNuevo[], ahora: string): string {
+  const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
+  return tipos.map((t) => `INSERT OR IGNORE INTO "TaxonomiaPar" ("proveedor","clave","categoriaId","nueva","decididoAt") VALUES (${q(t.proveedor)},${q(t.clave.toUpperCase())},NULL,0,${q(ahora)});\n`).join("");
+}
