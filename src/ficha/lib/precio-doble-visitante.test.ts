@@ -23,14 +23,19 @@ describe("REQ-11458: todo visitante ve la moneda del proveedor y la suya con el 
     // 1,817 MXN / 20.5 = 88.63 → 89; sin el 3 % sería 98 × 18 / 20.5 = 86.05 → 87
     expect(p.shown.amount).toBe(89);
   });
-  it("REQ-11458: visitante de EE. UU. con proveedor en USD → desglose «$98 USD + 3 % de tipo de cambio»", () => {
+  it("REQ-11906: con la misma moneda del proveedor solo se dicen los pesos del cargo, sin su monto ni el 3 %", () => {
     const p = localPrice(usd, { visitorCountry: "US", fx: t, lang: "es", cobroStripe: true });
     expect(p.text).toBe("USD $101 por persona");
-    expect(p.note).toBe("$98 USD + 3 % de tipo de cambio · Se cobra en pesos: MXN $1,817");
+    expect(p.note).toBe("Se cobra en pesos: MXN $1,817");
+    expect(localPrice(eur, { visitorCountry: "DE", fx: t, lang: "de", cobroStripe: true }).note).not.toContain("€84");
   });
-  it("REQ-11458: visitante de Alemania con proveedor en EUR → mismo desglose en alemán", () => {
-    const p = localPrice(eur, { visitorCountry: "DE", fx: t, lang: "de", cobroStripe: true });
-    expect(p.note).toMatch(/^€84 EUR \+ 3 % /);
+  it("REQ-11906: en ningún idioma ni país se menciona el 3 %", () => {
+    for (const lang of ["es", "en", "pt", "fr", "de", "it"] as const) {
+      for (const visitorCountry of ["US", "ES", "DE", "MX", null]) {
+        const p = localPrice(usd, { visitorCountry, fx: t, lang, cobroStripe: true });
+        expect(`${p.text} ${p.note}`).not.toContain("%");
+      }
+    }
   });
   it("REQ-11458: México o país desconocido no cambia (pesos grandes y «Equivale a»)", () => {
     for (const visitorCountry of ["MX", null]) {
@@ -53,7 +58,7 @@ describe("REQ-11458: todo visitante ve la moneda del proveedor y la suya con el 
   });
   it("REQ-11458: la barra del celular deja solo la primera parte de la nota", () => {
     expect(notaBarra("Equivale a $98 USD · Se cobra en pesos: MXN $1,817")).toBe("Equivale a $98 USD");
-    expect(notaBarra("$98 USD + 3 % de tipo de cambio · Se cobra en pesos: MXN $1,817")).toBe("$98 USD + 3 % de tipo de cambio");
+    expect(notaBarra("Se cobra en pesos: MXN $1,817")).toBe("Se cobra en pesos: MXN $1,817");
   });
 });
 
