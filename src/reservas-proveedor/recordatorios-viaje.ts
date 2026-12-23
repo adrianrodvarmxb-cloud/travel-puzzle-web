@@ -4,6 +4,8 @@
 import type { Cliente, ReservasRepo } from "./repo";
 import { correoRecordatorioViaje, recordatorioDebido } from "./lib/recordatorio-viaje";
 import { CONFIG_RESERVA_INICIAL, emergenciaDe } from "./lib/config-inicial";
+import { PAGO_PROVEEDOR } from "./lib/pago-proveedor"; // REQ-11917
+import { altaDe } from "@/proveedores/lib/publicacion";
 import { avisoPagoOperador, correoGuia, tareasDebidas, type TareaOperador } from "./lib/antes-del-viaje";
 import { folioReserva } from "./lib/solicitud";
 import type { Correo } from "@/proveedores/lib/correo";
@@ -24,6 +26,8 @@ export interface DepsRecordatoriosViaje {
    * guía se pide por el hilo de la reserva como borrador con «sí B-…» (sin bandeja, el aviso al PO lleva el texto).
    */
   operador?: {
+    /** REQ-11917: PAGO_PROVEEDOR_ON; recordatorios de pago de los proveedores que aún no firman. */
+    pagoProveedor?: boolean;
     avisarPO: (asunto: string, texto: string) => Promise<unknown>;
     dejarBorrador?: (c: Correo, p: { proveedorId: string; proveedor: string; tipo: string; enviarEn: string; zonaHoraria?: string; aprobacion?: { contexto: string; idioma: string } }) => Promise<{ id: string }>;
   };
@@ -34,8 +38,10 @@ async function tareaOperador(s: Solicitud, t: TareaOperador, d: DepsRecordatorio
   const cfg = CONFIG_RESERVA_INICIAL.find((x) => x.proveedorId === s.proveedorId)!;
   const ref = { folio: folioReserva(s.ref), proveedor: s.detalle.proveedor ?? s.proveedorId, viaje: s.detalle.viaje ?? "" };
   const fecha = s.detalle.fecha ?? "";
-  if (t === "pago") {
-    const a = avisoPagoOperador(ref, { fecha, pagoDias: cfg.antesDelViaje!.pagoDias!, pago: cfg.terminos?.pago ?? "según la factura del proveedor", confirmacion: s.confirmacionProveedor, fuente: cfg.antesDelViaje!.fuente });
+  const antes = cfg.antesDelViaje ?? PAGO_PROVEEDOR[s.proveedorId];
+  if (t !== "guia") {
+    const a = avisoPagoOperador(ref, { fecha, pagoDias: t === "pago" ? antes.pagoDias! : null, pago: cfg.terminos?.pago ?? "según la factura del proveedor",
+      confirmacion: s.confirmacionProveedor, fuente: antes.fuente, sinFirma: !altaDe(s.proveedorId)?.reservarYCobrar.convenioFirmado });
     await op.avisarPO(a.asunto, a.texto);
     return;
   }
@@ -44,7 +50,7 @@ async function tareaOperador(s: Solicitud, t: TareaOperador, d: DepsRecordatorio
   if (c && op.dejarBorrador) {
     await op.dejarBorrador(c, { proveedorId: s.proveedorId, proveedor: ref.proveedor, tipo: "reserva", enviarEn: d.ahora.toISOString(), zonaHoraria: s.detalle.zonaHoraria || undefined,
       aprobacion: { contexto: `Pedir el guía en destino de ${ref.folio} (llegada ${fecha}).`, idioma: s.detalle.idioma === "en" ? "en" : "es" } });
-    await op.avisarPO(`${ref.folio}: pedir el guía a ${ref.proveedor}`, `Dejé el correo en la bandeja para tu «sí B-…». Cuando conteste, pásale el nombre y teléfono del guía a Mila para el viajero.\nFuente: ${cfg.antesDelViaje!.fuente}`);
+    await op.avisarPO(`${ref.folio}: pedir el guía a ${ref.proveedor}`, `Dejé el correo en la bandeja para tu «sí B-…». Cuando conteste, pásale el nombre y teléfono del guía a Mila para el viajero.\nFuente: ${antes.fuente}`);
   } else {
     await op.avisarPO(`${ref.folio}: pedir el guía a ${ref.proveedor}`, c ? `No hay bandeja de borradores: pídeselo tú por el hilo de la reserva.\n\n${c.text}` : `Pídele a ${ref.proveedor} el nombre y teléfono del guía en destino (llegada ${fecha}).`);
   }
@@ -59,7 +65,8 @@ export async function recordarViajes(d: DepsRecordatoriosViaje): Promise<{ envia
       const enviados = s.detalle.recordatoriosViaje ?? [];
       const toca = recordatorioDebido(s.detalle.fecha ?? "", d.ahora, enviados);
       const hechas = s.detalle.tareasOperador ?? [];
-      const antes = d.operador ? CONFIG_RESERVA_INICIAL.find((x) => x.proveedorId === s.proveedorId)?.antesDelViaje : null;
+      const antes = d.operador ? CONFIG_RESERVA_INICIAL.find((x) => x.proveedorId === s.proveedorId)?.antesDelViaje
+        ?? (d.operador.pagoProveedor ? PAGO_PROVEEDOR[s.proveedorId] : null) : null; // REQ-11917
       const tareas = tareasDebidas(s.detalle.fecha ?? "", d.ahora, antes, hechas); // REQ-11665 REQ-11666
       if (!toca && !tareas.length) continue;
       const c: Cliente | null = await d.repo.cliente(s.ref);

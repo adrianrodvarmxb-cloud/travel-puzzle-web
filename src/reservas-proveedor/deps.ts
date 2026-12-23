@@ -189,7 +189,7 @@ export function recordatoriosViajeDeps(env: Env): DepsRecordatoriosViaje {
   const site = (env.SITE_URL ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "");
   const conBandeja = borradoresEncendido(env) && modoBorradores(env) !== "auto" && b.pv.borrador; // gate B: el guía sale con «sí B-…»
   return { repo: b.repo, ahora: b.ahora, log: b.log, logoUrl: `${site}/brand/logo-tp-oscuro.png`,
-    operador: { avisarPO: b.pv.avisarPO, dejarBorrador: conBandeja ? (c, p) => b.pv.borrador!(c, p) : undefined }, // REQ-11665 REQ-11666
+    operador: { pagoProveedor: env.PAGO_PROVEEDOR_ON === "true", /* REQ-11917 */ avisarPO: b.pv.avisarPO, dejarBorrador: conBandeja ? (c, p) => b.pv.borrador!(c, p) : undefined }, // REQ-11665 REQ-11666
     ...(env.WHATSAPP_NUMBER?.trim() ? { whatsapp: env.WHATSAPP_NUMBER.trim() } : {}), // REQ-11178 REQ-11389
     correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); } };
 }
