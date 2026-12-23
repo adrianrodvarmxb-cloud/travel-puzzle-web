@@ -35,7 +35,7 @@ export function CookiesAviso({ lang, conConsentimiento, onCerrado }: { lang: str
       </span>
       <span className="flex shrink-0 items-center gap-3 sm:justify-end">
         <a href="/cookies" className="font-semibold text-primary underline-offset-2 hover:underline">{t.verPolitica}</a>
-        <button type="button" onClick={cerrar} className="rounded-lg bg-primary px-3 py-1.5 font-semibold text-primary-foreground hover:opacity-90">{t.entendido}</button>
+        <button type="button" onClick={cerrar} className="rounded-lg border border-primary px-3 py-1.5 font-semibold text-primary hover:bg-muted">{t.entendido}</button>
       </span>
     </div>
   );
@@ -71,7 +71,7 @@ function AvisoConsentimiento({ lang, onElegido }: { lang: string | undefined; on
       </span>
       <span className="flex shrink-0 flex-col items-stretch gap-1.5 sm:flex-row sm:justify-end sm:gap-3">
         <button type="button" onClick={() => elegir('necesarias')} className={`${boton} text-primary hover:bg-muted`}>{t.soloNecesarias}</button>
-        <button type="button" onClick={() => elegir('aceptadas')} className={`${boton} bg-primary text-primary-foreground hover:opacity-90`}>{t.aceptar}</button>
+        <button type="button" onClick={() => elegir('aceptadas')} className={`${boton} text-primary hover:bg-muted`}>{t.aceptar}</button>
       </span>
     </div>
   );

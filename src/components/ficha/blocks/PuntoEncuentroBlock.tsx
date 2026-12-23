@@ -59,7 +59,7 @@ export function PuntoEncuentroBlock({ view, pickup, end, text, children }: {
             )}
             {pickup && <p data-recogida-hotel className="mt-3 font-medium text-[#E3E9F7]">{pickup}</p>}
             {view.kind === 'exact' && (
-                <a href={view.directionsUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#008DFF] px-5 py-3 font-semibold text-[#7CC4FF] hover:bg-tp-cta hover:text-white">
+                <a href={view.directionsUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#008DFF] px-5 py-3 font-semibold text-[#7CC4FF] hover:bg-white/10 hover:text-white">
                     {text.directions} →
                 </a>
             )}

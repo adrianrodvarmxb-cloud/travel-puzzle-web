@@ -68,7 +68,7 @@ export default async function PillarPage({ params }: { params: Params }) {
       {/* REQ-11274: un solo arreglo para las migas visibles y el BreadcrumbList */}
       <JsonLd data={[crumbsBreadcrumb(d.siteUrl, crumbs)]} />
       <PageHeader crumbs={crumbs} eyebrow={d.pillar.name} title={d.pillar.h1} lead={d.pillar.intro}>
-        <Link href={commercialHref(d.pillar, d.flags.primeraPieza)} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#008DFF] px-5 text-sm font-semibold text-white hover:bg-[#2EA0FF]">{d.pillar.commercial.label} →</Link>
+        <Link href={commercialHref(d.pillar, d.flags.primeraPieza)} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-[#2EA0FF]">{d.pillar.commercial.label} →</Link>
       </PageHeader>
       {portada && <BlogHero img={portada} />}
       {guia && <PillarGuide guia={guia} toc={L.toc} posts={d.visible} />}

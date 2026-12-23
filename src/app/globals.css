@@ -66,8 +66,8 @@
   --color-tp-orange-primary: var(--tp-orange-primary);
   --color-tp-orange-cta: var(--tp-orange-cta);
   --color-tp-orange-cta-hover: var(--tp-orange-cta-hover);
-  --color-tp-cta: var(--tp-cta-blue);
-  --color-tp-cta-hover: var(--tp-cta-blue-hover);
+  --color-tp-cta: var(--tp-cta);
+  --color-tp-cta-hover: var(--tp-cta-hover);
   --color-tp-orange-light: var(--tp-orange-light);
   --color-tp-purple: var(--tp-purple-primary);
   --color-tp-green: var(--tp-green-primary);
@@ -123,7 +123,7 @@ body {
 
 @layer utilities {
   /* REQ-11603: botón azul con luz de marca (#008DFF) sin cambiar su color de fondo AA. */
-  .bg-tp-cta { box-shadow: 0 10px 28px -12px rgba(0, 141, 255, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+  .bg-tp-cta { box-shadow: 0 10px 28px -12px rgba(193, 41, 9, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
   .text-balance {
     text-wrap: balance;
   }

@@ -86,7 +86,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
                     {ret ? (
                         <div data-retencion={ret.kind} className="mt-3 space-y-2 text-lg text-[#D5DCEE]">
                             {ret.lineas.map((l) => <p key={l}>{l}</p>)}
-                            {ret.kind === 'sin_tarjeta' && <a href={ret.boton.href} className="mt-4 inline-block rounded-full bg-[#008DFF] px-6 py-3 text-sm font-bold text-white">{ret.boton.label}</a>}
+                            {ret.kind === 'sin_tarjeta' && <a href={ret.boton.href} className="mt-4 inline-block rounded-full bg-tp-cta px-6 py-3 text-sm font-bold text-white">{ret.boton.label}</a>}
                         </div>
                     ) : <p className="mt-3 text-lg text-[#D5DCEE]">{c.thanksLead}</p>}
                     {folio && <p className="font-data mt-6 text-sm uppercase tracking-[0.2em] text-[#A9B6D6]">{c.thanksFolio}: <span className="text-white">{folio}</span></p>}
