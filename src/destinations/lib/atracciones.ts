@@ -8,6 +8,7 @@ import { conCostoPrimero } from "@/tours/lib/orden-origen";
 import { indexableProvider } from "@/seo/lib/enrichment";
 import { ACTIVIDADES } from "./actividades-lista";
 import { ATRACCIONES, type Atraccion } from "./atracciones-lista";
+import { NOMBRES_ATRACCION } from "./atracciones-nombres";
 import { allTours, type CityNode, type CountryNode, type TourCardModel } from "./catalog";
 import { cityLangs } from "./locale";
 
@@ -60,7 +61,10 @@ export function atraccionesPorNombre(tree: CountryNode[], pasa: (nombres: string
 export const atraccionesDelTour = (tree: CountryNode[], en: { pais: string; ciudad: string }, tour: { id: TourCardModel["id"]; kind: TourCardModel["kind"] }): AtraccionPagina[] =>
   atracciones(tree, en).filter((a) => a.tours.some((t) => t.id === tour.id && t.kind === tour.kind));
 
-export const atraccionNombre = (a: Atraccion, lang: string) => (lang === "es" ? a.es : a.en);
+// REQ-12246: pt, fr, it y de con su nombre; sin él, el nombre propio.
+const ORDEN = ["pt", "fr", "it", "de"];
+export const atraccionNombre = (a: Atraccion, lang: string) =>
+  lang === "es" ? a.es : lang === "en" ? a.en : (NOMBRES_ATRACCION[a.slug]?.[ORDEN.indexOf(lang)] ?? (ORDEN.includes(lang) ? a.es : a.en));
 
 // REQ-11579: español siempre; inglés solo si la ciudad se indexa en inglés y 3 o más tours tienen título en inglés.
 export function atraccionLangs(p: AtraccionPagina): SupportedLanguage[] {
@@ -71,11 +75,11 @@ export function atraccionLangs(p: AtraccionPagina): SupportedLanguage[] {
 
 type Copy = { seccion: string; h1: string; titulo: string; intro: string };
 const COPY: Record<SupportedLanguage, Copy> = {
-  es: { seccion: "Atracciones", h1: "{n}: tours y excursiones", titulo: "{n}: tours en {c}", intro: "¿Quieres conocer {n}? Compara {t} tours y excursiones por precio, duración y lo que incluyen, y elige el que va con tu viaje. Si dudas, Mila, nuestra asistente con IA, te ayuda en español por WhatsApp." },
+  es: { seccion: "Atracciones", h1: "{n}: tours y excursiones", titulo: "{n}: tours en {c}", intro: "{n}: compara {t} tours y excursiones por precio, duración y lo que incluyen, y elige el que va con tu viaje. Si dudas, Mila, nuestra asistente con IA, te ayuda en español por WhatsApp." },
   en: { seccion: "Attractions", h1: "{n}: tours and day trips", titulo: "{n}: tours in {c}", intro: "{n}: compare {t} tours and day trips. Mila, our AI assistant, helps you on WhatsApp." },
   pt: { seccion: "Atrações", h1: "{n}: passeios e excursões", titulo: "{n}: passeios em {c}", intro: "{n}: compare {t} passeios e excursões. A Mila, nossa assistente de IA, ajuda você pelo WhatsApp." },
   fr: { seccion: "Attractions", h1: "{n} : visites et excursions", titulo: "{n} : visites à {c}", intro: "{n} : comparez {t} visites et excursions. Mila, notre assistante IA, vous aide sur WhatsApp." },
-  de: { seccion: "Sehenswürdigkeiten", h1: "{n}: Touren und Ausflüge", titulo: "{n}: Touren in {c}", intro: "{n}: {t} Touren und Ausflüge im Vergleich. Mila, unsere KI-Assistentin, hilft dir über WhatsApp." },
+  de: { seccion: "Sehenswürdigkeiten", h1: "{n}: Touren und Ausflüge", titulo: "{n}: Touren in {c}", intro: "{n}: {t} Touren und Ausflüge im Vergleich. Mila, unsere KI-Assistentin, hilft Ihnen über WhatsApp." },
   it: { seccion: "Attrazioni", h1: "{n}: tour ed escursioni", titulo: "{n}: tour a {c}", intro: "{n}: confronta {t} tour ed escursioni. Mila, la nostra assistente IA, ti aiuta su WhatsApp." },
 };
 // REQ-11799: «Safaris en Arusha»; la ciudad va en el nombre porque la actividad sola no es un lugar.

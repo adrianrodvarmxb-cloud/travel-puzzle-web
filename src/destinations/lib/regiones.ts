@@ -59,7 +59,9 @@ const DESC: Txt = {
   it: "{h1}: tour, circuiti, free tour e trasferimenti in {paises}, con Mila, assistente con IA, su WhatsApp.",
 };
 // REQ-11609
-export const regionDescription = (r: Region, lang: string, paises: string) => L(DESC, lang).replace("{h1}", L(r.h1, lang)).replace("{paises}", paises);
+// REQ-12247: fuera del español, los países van entre paréntesis («en Japon», «in Vereinigte Staaten» no concuerdan).
+export const regionDescription = (r: Region, lang: string, paises: string) =>
+  (lang === "es" ? L(DESC, lang) : L(DESC, lang).replace(/ (?:em|en|in) \{paises\}/, " ({paises})")).replace("{h1}", L(r.h1, lang)).replace("{paises}", paises);
 export const regionNav = (r: Region, lang: string) => L(r.nav, lang);
 export const regionH1 = (r: Region, lang: string) => L(r.h1, lang);
 

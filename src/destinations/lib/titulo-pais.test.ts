@@ -19,10 +19,10 @@ describe("REQ-11576: título de país «desde México» (G-MX1, Adri 18-12-2026)
   it("REQ-11576: sin circuitos no promete circuitos: «Tours en {país} desde México: excursiones y free tours»", () => {
     expect(countryPage(peru, site).meta.title).toBe(`Tours en ${peru.name} desde México: excursiones y free tours | Travel Puzzle`);
   });
-  it("REQ-11576: México y los demás idiomas conservan el título de antes", () => {
+  it("REQ-11576 y REQ-12247: México sin «desde México»; los demás idiomas conservan el título de antes", () => {
     const mx = tree.find((c) => c.iso2 === "MX")!;
-    expect(tituloPais(mx, "es")).toBeNull();
-    expect(countryPage(mx, site).meta.title).toBe("México | Travel Puzzle");
+    expect(tituloPais(mx, "es")).toContain("excursiones y free tours"); // REQ-12247: México ya no queda solo con el nombre
+    expect(countryPage(mx, site).meta.title).toBe("Tours en México: excursiones y free tours | Travel Puzzle"); // REQ-12247
     expect(tituloPais(conCircuito, "en")).toBeNull();
   });
   it("REQ-11576: la descripción en español dice «desde México» y no pasa de 160 caracteres", () => {
