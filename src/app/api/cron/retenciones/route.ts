@@ -3,7 +3,8 @@ import { runHoldSweep } from '@/payments/hold-sweep';
 import { sweepDeps } from '@/payments/deps';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
 import { barrerSolicitudes } from '@/reservas-proveedor/barrido';
-import { barridoDeps, recordatoriosViajeDeps } from '@/reservas-proveedor/deps';
+import { barridoDeps, pagoApiDeps, recordatoriosViajeDeps } from '@/reservas-proveedor/deps';
+import { recordarPagosApi } from '@/reservas-proveedor/pago-api'; // REQ-11923
 import { recordarViajes } from '@/reservas-proveedor/recordatorios-viaje';
 import { revisarColgadas } from '@/tangol/colgadas';
 import { barrerCarrito } from '@/cart/viaje-deps';
@@ -33,6 +34,10 @@ export async function GET(request: Request) {
     const viajes = await recordarViajes(recordatoriosViajeDeps(process.env as Record<string, string | undefined>))
         .catch((e) => { console.error('[reserva-proveedor] recordatorios de viaje:', (e as Error).message); return { error: 'recordatorios' as const }; });
     console.log('[reserva-proveedor] viajes', JSON.stringify(viajes));
+    // REQ-11923: pago a Extime y Big Bus (apagado sin PAGO_EXTIME_MODO / PAGO_BIGBUS_MODO).
+    const pagos = await recordarPagosApi(pagoApiDeps(process.env as Record<string, string | undefined>))
+        .catch((e) => { console.error('[pago-api]', (e as Error).message); return { error: 'pago-api' as const }; });
+    console.log('[pago-api]', JSON.stringify(pagos));
     // REQ-11701 (dictamen 21-12-2026): viajes del carrito: cargos sin respuesta, enlaces vencidos y tarjetas por borrar. Corre aun con
     // CART_CHECKOUT_ON apagada: borrar una tarjeta no depende de la bandera. Sin viajes autorizados son 3 lecturas de tablas vacías.
     const carrito = await barrerCarrito(process.env as Record<string, string | undefined>)
