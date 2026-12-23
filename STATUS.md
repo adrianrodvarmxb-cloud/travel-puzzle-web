@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026 (REQ-12293: visa en fichas de traslados)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12293 | La ficha de Big Bus y demás traslados muestra «Visa y requisitos» | NUEVO | `src/ficha/lib/blocks.ts` | `src/ficha/lib/blocks.test.ts` | EN CURSO (falta OK visual y publicar) |
+
 ## Al 23-12-2026 (REQ-10935: datos clave de la ficha)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
