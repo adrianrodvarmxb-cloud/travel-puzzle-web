@@ -24,6 +24,7 @@ describe("descripciones propias por proveedor", () => {
   it("REQ-11744: hay texto para FREETOUR y para los viajes de agencia", () => {
     expect(descripcionPropiaHtml("freetour", "4032", "es")).toContain("Sachsenhausen");
     expect(descripcionPropiaHtml("propios", "FCH-CN-C10-001", "es")).toContain("Beijing");
+    expect(descripcionPropiaHtml("tangol", "168", "es")).toContain("Purmamarca");
   });
 });
 
