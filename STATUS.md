@@ -3353,3 +3353,7 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | REQ-12233 | Un idioma inventado no rearma el catálogo | NUEVO (escaneo 23-12) | `src/catalog/lib/idioma.ts`, `snapshot.ts` | `src/catalog/lib/idioma.test.ts` | CUMPLIDO |
 | REQ-12234 | Encabezados internos no escriben en la caché | NUEVO (escaneo 23-12) | `src/perf/lib/worker-cache.ts` | `src/perf/lib/worker-cache.test.ts` | CUMPLIDO |
 | REQ-12235 | Una ruta rara no tumba la pasarela | NUEVO (escaneo 23-12) | `gateway/lib/ruta.js`, `server.js` | `gateway/lib/ruta.test.js` | CUMPLIDO |
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12273 | Enviar y leer la conversación de la reserva de FREETOUR | NUEVO (Adri 23-12) | `gateway/lib/operations.js`, `src/booking/gateway-client.ts`, `src/booking/lib/prueba-mensajes.ts`, `src/scripts/freetour-mensajes-prueba.ts` | `gateway/lib/operations.test.js`, `src/booking/lib/prueba-mensajes.test.ts` | EN CURSO (falta la prueba en vivo) |
