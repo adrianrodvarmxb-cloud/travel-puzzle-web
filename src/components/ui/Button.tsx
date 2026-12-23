@@ -14,8 +14,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const baseStyles = "inline-flex items-center justify-center font-medium tp-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer";
 
     const variants = {
-      // Primary Blue Button (Main CTAs)
-      primary: "bg-tp-blue-primary text-white hover:bg-[var(--tp-blue-primary-hover)] active:bg-[var(--tp-blue-primary-active)] shadow-[var(--tp-shadow-blue)] hover:shadow-lg hover:-translate-y-0.5",
+      // REQ-11940 · rojo de marca (Main CTAs)
+      primary: "bg-tp-cta text-white hover:bg-tp-cta-hover active:bg-tp-cta-hover shadow-[var(--tp-shadow-red)] hover:shadow-lg hover:-translate-y-0.5",
       // Orange Accent Button (Search, Book Now)
       accent: "bg-tp-orange-cta text-white hover:bg-tp-orange-cta-hover shadow-[var(--tp-shadow-orange)] hover:shadow-lg hover:-translate-y-0.5",
       // Secondary Gray Button

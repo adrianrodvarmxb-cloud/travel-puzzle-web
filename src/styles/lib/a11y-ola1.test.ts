@@ -25,8 +25,8 @@ describe("REQ-11596: botones de texto blanco con contraste AA", () => {
   });
   it("REQ-11596: blanco sobre el token y sobre su hover pasa 4.5:1", () => {
     expect(contrastRatio("#FFFFFF", "#00A6F4")).toBeLessThan(4.5); // el de antes
-    expect(contrastRatio("#FFFFFF", TOKEN("tp-cta-blue"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio("#FFFFFF", TOKEN("tp-cta-blue-hover"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#FFFFFF", TOKEN("tp-cta"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#FFFFFF", TOKEN("tp-cta-hover"))).toBeGreaterThanOrEqual(4.5);
   });
 });
 
