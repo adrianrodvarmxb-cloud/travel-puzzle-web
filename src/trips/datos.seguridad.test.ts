@@ -10,7 +10,7 @@ const valor = (c: string) => c.split(";")[0].split("=")[1];
 
 describe("REQ-12263: datos expuestos", () => {
   it("REQ-12263: la fila de un tour sale sin el teléfono del guía", () => {
-    const fila = { id: "1", providerPhone: "+52 55 5555 0000" };
+    const fila: { id: string; providerPhone: string | null; includes?: unknown } = { id: "1", providerPhone: "+52 55 5555 0000" };
     expect(scrubTourRow(fila)).toEqual({ id: "1", providerPhone: null });
   });
   it("REQ-12263: un folio solo lo abre el navegador que lo creó", async () => {
