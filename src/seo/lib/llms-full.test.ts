@@ -49,6 +49,12 @@ describe("REQ-11162: catálogo para asistentes de IA", () => {
     const t = tree([city({ ownTrips: [own] }), city({ id: 2, slug: "mendoza", name: "Mendoza", href: "/destinos/ar/mendoza", ownTrips: [own] })]);
     expect(llmsFullTxt({ siteUrl: "https://a.mx", tree: t }).match(/Ruta del vino/g)).toHaveLength(1);
   });
+  it("REQ-11919: las páginas de atracción indexadas salen en su ciudad, con su enlace y cuántos tours comparan; con menos de 3 tours, no", () => {
+    const glaciar = (n: number) => Array.from({ length: n }, (_, i) => card({ id: String(i), title: `Perito Moreno ${i}`, href: `/destinos/ar/el-calafate/t${i}`, providerId: "tangol", price: 50 }));
+    const de = (n: number) => llmsFullTxt({ siteUrl: "https://a.mx", tree: tree([city({ slug: "el-calafate", name: "El Calafate", href: "/destinos/ar/el-calafate", paidTours: glaciar(n) })]) });
+    expect(de(3)).toMatch(/### El Calafate\n\n- \[[^\]]+\]\(https:\/\/a\.mx\/destinos\/ar\/el-calafate\/perito-moreno\): compara 3 opciones/);
+    expect(de(2)).not.toContain("/perito-moreno)");
+  });
   it("REQ-11162: llms.txt enlaza el catálogo completo", async () => {
     const { llmsTxt } = await import("./robots");
     expect(llmsTxt({ siteUrl: "https://a.mx", destinations: [] })).toContain("(https://a.mx/llms-full.txt)");

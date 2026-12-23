@@ -42,10 +42,10 @@ describe("marcado e indexación del blog diario", () => {
     expect(blogIndexNowUrls(post(), site)).toEqual([`${site}/blog/europa/entrada-diaria-de-prueba`, `${site}/blog`, `${site}/blog/europa`, ...["en", "pt", "fr", "de", "it"].map((l) => `${site}/${l}/blog/europa/entrada-diaria-de-prueba`)]);
   });
 
-  it("REQ-973: llms.txt trae «## Blog» con las 20 entradas más recientes; sin publicados no aparece", () => {
+  it("REQ-973 REQ-11918: llms.txt trae «## Blog» con todas las entradas publicadas, la más reciente primero; sin publicados no aparece", () => {
     const many = Array.from({ length: 22 }, (_, i) => post({ slug: `e${i}`, targetTerm: `t${i}`, publishedAt: `2026-12-${String(i + 1).padStart(2, "0")}` }));
     const entries = blogLlmsEntries([...many, post({ slug: "b", targetTerm: "b", draft: true })], site);
-    expect(entries.length).toBe(20);
+    expect(entries.length).toBe(22);
     expect(entries[0]).toEqual({ name: many[21].title, url: `${site}/blog/europa/e21` });
     const txt = llmsTxt({ siteUrl: site, destinations: [], blog: entries.slice(0, 1) });
     expect(txt).toContain(`## Blog\n\n- [${many[21].title}](${site}/blog/europa/e21)`);

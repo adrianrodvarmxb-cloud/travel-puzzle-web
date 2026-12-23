@@ -3136,6 +3136,10 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11901 | Informe de tendencias con encuesta propia | NUEVO (PO 23-12) | — | — | EN CURSO (preguntas y plan) |
 | REQ-11902 | Programa de creadores | NUEVO (PO 23-12) | — | — | EN CURSO (propuesta) |
 | REQ-11903 | Estrellas en Google con reseñas propias | NUEVO (PO 23-12) | src/seo/lib/ficha-ld.ts | src/seo/lib/ficha-ld.test.ts | PENDIENTE (0 reseñas propias) |
+| REQ-11918 | llms.txt enlaza traslados, guías, ayuda, guías por destino y todo el blog | NUEVO (PO 23-12) | `src/seo/lib/robots.ts`, `src/site/server.ts`, `src/blog/lib/seo.ts` | `src/seo/lib/robots.test.ts`, `src/site/lib/llms-secciones.test.ts`, `src/blog/lib/indexacion.test.ts` | EN CURSO (prueba verde; falta publicar) |
+| REQ-11919 | llms-full.txt enlaza cada atracción y actividad indexada | NUEVO (PO 23-12) | `src/seo/lib/llms-full.ts` | `src/seo/lib/llms-full.test.ts` | EN CURSO (prueba verde; falta publicar) |
+| REQ-11920 | Encabezados en orden en /blog | NUEVO (PO 23-12) | `src/app/blog/page.tsx` | `src/site/lib/llms-secciones.test.ts` | EN CURSO (prueba verde; falta publicar) |
+| REQ-11922 | Las fichas marcan su contenido con <main> | NUEVO (PO 23-12) | `src/app/destinos/[pais]/[ciudad]/[slug]/page.tsx`, `src/components/trips/TripFichaUnica.tsx` | `src/site/lib/llms-secciones.test.ts` | EN CURSO (prueba verde; falta publicar) |
 | REQ-11762 | Primeros artículos de Caribe, Chile, Brasil y Ecuador | NUEVO | src/blog/content/calendario.ts, docs/blog/calendario.md | src/blog/lib/calendario.test.ts | CUMPLIDO (en producción, 22-12-2026) |
 | REQ-11580 | Mantener «entradas» en español (G-MX4) | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — | CUMPLIDO (definición) |
 | REQ-11581 | Título y descripción del inicio como Mega Travel, superándolo | NUEVO | src/seo/lib/meta.ts, src/i18n/lib/copy.ts, src/app/layout.tsx | src/seo/lib/meta.test.ts | CUMPLIDO |

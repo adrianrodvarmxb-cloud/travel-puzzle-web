@@ -100,8 +100,8 @@ export function blogIndexNowUrls(p: Post, siteUrl: string): string[] {
   return [`${site}${postPath(p)}`, `${site}/blog`, `${site}${pillarPath(p.pillar)}`, ...otros];
 }
 
-// REQ-973: las 20 entradas publicadas más recientes para llms.txt.
-export const LLMS_BLOG_MAX = 20;
+// REQ-973 REQ-11918: entradas publicadas para llms.txt, de la más reciente a la más vieja (el tope de 20 dejaba fuera la mitad).
+export const LLMS_BLOG_MAX = 200;
 export function blogLlmsEntries(posts: Post[], siteUrl: string): { name: string; url: string }[] {
   const site = base(siteUrl);
   return live(posts).slice(0, LLMS_BLOG_MAX).map((p) => ({ name: p.title, url: `${site}${postPath(p)}` }));
