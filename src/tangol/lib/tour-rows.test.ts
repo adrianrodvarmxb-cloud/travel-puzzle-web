@@ -343,3 +343,15 @@ describe("REQ-11432 / REQ-11435: la fila lleva temporada, popularidad y categorÃ
     expect(r3.ok && r3.tour).toMatchObject({ seasonMonths: null, providerPopularity: null, providerTypeDesc: null, providerSubTypeDesc: null });
   });
 });
+
+describe("REQ-11866: precio mal cargado por Tangol", () => {
+  const con = (tourId: number, rackAdult: number) =>
+    toTangolTourRow({ ...tour, tourId }, deps({ rates: () => ({ ...rates, rates: rates.rates.map((r) => ({ ...r, rackAdult })) }) }));
+  it("REQ-11866: el 49164 sobre su tope no se publica", () => {
+    expect(con(49164, 4967)).toMatchObject({ ok: false, reason: "precio-por-confirmar" });
+  });
+  it("REQ-11866: corregido por Tangol vuelve; otros tours caros no se tocan", () => {
+    expect(con(49164, 219).ok).toBe(true);
+    expect(con(48011, 9803).ok).toBe(true);
+  });
+});
