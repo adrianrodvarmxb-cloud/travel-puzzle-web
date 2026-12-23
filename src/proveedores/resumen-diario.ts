@@ -5,7 +5,7 @@
 import { textoResumenDiario, type DatosResumenDiario, type Pendiente } from "./lib/resumen-diario";
 import { codigoBorrador } from "./lib/aprobacion-whatsapp";
 import { esBoletin } from "./lib/convenios-tablero";
-import { resumenUnaLinea } from "./lib/aviso-respuesta";
+import { loQuePide } from "./lib/aviso-respuesta";
 import { siguienteAccion } from "./lib/seguimiento";
 import type { Borrador, EstadoBorrador } from "./lib/borradores";
 import type { Db, ProveedoresRepo } from "./repository";
@@ -46,7 +46,12 @@ export async function datosResumenDiario(deps: Omit<DepsResumenDiario, "avisar" 
   for (const m of historial) if (m.direccion === "salida") salio.set(m.proveedor, isoTexto(m.fecha)); // vienen en orden de fecha
   // 1. Proveedores que escribieron (el último mensaje de cada uno; sin boletines).
   const ultimo = new Map<string, string>();
-  for (const m of mensajes) if (m.direccion === "entrada" && !esBoletin({ asunto: "", resumen: m.resumen })) ultimo.set(m.proveedor, AUTOMATICA.test(m.resumen) ? "respuesta automática, está fuera de la oficina" : resumenUnaLinea(m.resumen));
+  // REQ-12201: lo leído de Gmail lleva «[gmail]» y no por eso es boletín; el tipo ya viene clasificado al entrar.
+  for (const m of mensajes) {
+    const texto = m.resumen.replace(/^\[gmail\]\s*/, "");
+    if (m.direccion !== "entrada" || m.tipo === "boletin" || esBoletin({ asunto: "", resumen: texto })) continue;
+    ultimo.set(m.proveedor, m.tipo === "automatica" || AUTOMATICA.test(texto) ? "respuesta automática, está fuera de la oficina" : loQuePide(texto));
+  }
   const respondieron = [...ultimo].map(([proveedor, resumen]) => ({ proveedor, resumen }));
   // 2. Decisiones: borradores que esperan su «sí B-…».
   const decisiones = programados.map((b) => ({ codigo: codigoBorrador(b.id), proveedor: nombre.get(b.proveedorId) ?? b.proveedorId, asunto: b.asunto }));
@@ -57,6 +62,7 @@ export async function datosResumenDiario(deps: Omit<DepsResumenDiario, "avisar" 
   // 5. Lo que sale hoy: recordatorios y reintentos.
   const hoyLista: Pendiente[] = [];
   for (const p of proveedores) {
+    if (p.recordarEl && p.recordarEl.slice(0, 10) > hasta.slice(0, 10)) continue; // REQ-12201: fecha de seguimiento ya decidida
     const real = salio.get(p.nombre);
     const ultimoNuestro = p.ultimoNuestro && isoTexto(p.ultimoNuestro);
     const a = siguienteAccion({ ...p, ultimoNuestro: real && (!ultimoNuestro || real > ultimoNuestro) ? real : ultimoNuestro }, hasta);

@@ -66,3 +66,15 @@ describe("REQ-745 imports: la copia exacta guarda el item completo (source, hold
     await expect(planImportArchive({ ...bundle, agency: { ...bundle.agency, id: "ag-x" } }, ctx)).rejects.toThrow(/proveedor/);
   });
 });
+
+describe("REQ-10576: los viajes de Big Bus se ligan a su viaje real", () => {
+  it("REQ-10576: por código, porque su id en la base no sale de la referencia; sin ese viaje, la liga no se borra", async () => {
+    const b = { agency: { id: "ag-bbt", initials: "BBT" }, trips: [{ ref: "NYC", trip: {} }, { ref: "LON", trip: {} }] };
+    const p = await planImportArchive(b, ctx);
+    const db = sqlite(MIGRATION_0022);
+    db.exec(`CREATE TABLE "Trip" ("id" TEXT PRIMARY KEY, "code" TEXT); INSERT INTO "Trip" VALUES ('cmwNYC','BBT-US-M01-001');`);
+    for (let i = 0; i < 2; i++) db.exec(recordSql(p.writes.map((w) => w.row)).join("\n")); // repetir la corrida no cambia nada
+    expect(db.prepare('SELECT "externalId","experienceId" FROM "ProviderRecord" ORDER BY 1 DESC').all().map((r) => ({ ...(r as object) })))
+      .toEqual([{ externalId: "NYC", experienceId: "cmwNYC" }, { externalId: "LON", experienceId: "bbt-lon" }]);
+  });
+});
