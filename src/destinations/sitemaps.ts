@@ -19,6 +19,16 @@ const notFound = () => new Response('Not found', { status: 404 });
 export async function sitemapResponse(file: string): Promise<Response> {
     if (!primeraPiezaOn()) return notFound();
     const [tree, tripRows] = await Promise.all([getDestinations(), getPublishedTripRows()]);
+    const { index, files } = built(tree, tripRows);
+    const body = file === 'sitemap-index.xml' ? index : files[file];
+    return body ? new Response(body, { headers: XML }) : notFound();
+}
+
+// REQ-12264: el XML de todo el catálogo se arma una vez por copia de datos, no en cada petición (ni por nombre inventado).
+let last: { tree: unknown; tripRows: unknown; env: string; out: ReturnType<typeof buildSitemaps> } | null = null;
+function built(tree: Awaited<ReturnType<typeof getDestinations>>, tripRows: Awaited<ReturnType<typeof getPublishedTripRows>>) {
+    const env = JSON.stringify([siteUrl(), visibilityFromEnv(process.env as Record<string, string | undefined>), localeUrlsEnabled(process.env as Record<string, string | undefined>)]);
+    if (last && last.tree === tree && last.tripRows === tripRows && last.env === env) return last.out;
     // REQ-584: viajes con ficha canónica en /viajes (los que no viven bajo /destinos), con su interruptor.
     const placed = new Set(tree.flatMap((c) => c.cities.flatMap((ci) => allTours(ci).filter((t) => t.kind === 'own').map((t) => t.id))));
     const vis = visibilityFromEnv(process.env as Record<string, string | undefined>);
@@ -29,9 +39,9 @@ export async function sitemapResponse(file: string): Promise<Response> {
     // REQ-276 REQ-1341 REQ-11272: sitemap-paginas.xml (con la home y /tours) se arma junto con los demás, sin repetir
     // URLs, y el índice lo lista con el lastmod real de sus URLs.
     const pages = sitePagesSitemapEntries({ catalogLastmod: catalogLastmod(input) });
-    const { index, files } = buildSitemaps({ ...input, trips, pages });
-    const body = file === 'sitemap-index.xml' ? index : files[file];
-    return body ? new Response(body, { headers: XML }) : notFound();
+    const out = buildSitemaps({ ...input, trips, pages });
+    last = { tree, tripRows, env, out };
+    return out;
 }
 
 /** REQ-586: los archivos de sitemap que lista el índice, ya armados (para IndexNow). Apagada PRIMERA_PIEZA: ninguno. */
