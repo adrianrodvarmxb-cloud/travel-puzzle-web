@@ -3380,3 +3380,9 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12292 | Revisar uno a uno los respaldos de mensajería de los viajes 2024 y anotar el resultado fuera del repo | NUEVO | (tarea a mano, sin código) | (sin test: tarea del PO) | EN CURSO |
+
+## Sync legado apagado (23-12-2026)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11009 | Sync legado oculto y cliente FREETOUR con un solo reintento | NUEVO | `src/lib/db/sync/tour-sync.ts`, `src/lib/api/freetour-client.ts` | `tour-sync.test.ts`, `freetour-client.test.ts` | CUMPLIDO |
