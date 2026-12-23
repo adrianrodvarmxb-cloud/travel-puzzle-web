@@ -8,18 +8,18 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 |---|---|---|---|---|---|
 | REQ-11962 | P1 · El precio es por grupo y la ficha dice «por persona» | NUEVO | — | — | PENDIENTE |
 | REQ-11963 | P1 · Precio publicado con la compra vencida | NUEVO | — | — | PENDIENTE |
-| REQ-11964 | P2 · Promete vuelos domésticos en un viaje de una sola ciudad | NUEVO | — | — | PENDIENTE |
-| REQ-11965 | P2 · Tres versiones de la cancelación | NUEVO | — | — | PENDIENTE |
-| REQ-11966 | P2 · «No reembolsable» junto a una tabla de cargos por cancelar | NUEVO | — | — | PENDIENTE |
+| REQ-11964 | P2 · Promete vuelos domésticos en un viaje de una sola ciudad | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
+| REQ-11965 | P2 · Tres versiones de la cancelación | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
+| REQ-11966 | P2 · «No reembolsable» junto a una tabla de cargos por cancelar | NUEVO | — | — | BLOQUEADO |
 | REQ-11967 | P2 · El precio grande es el del grupo más numeroso y no dice «desde» ni para cuántos | NUEVO | — | — | PENDIENTE |
 | REQ-11968 | P2 · El precio grande es de verano 2027, más barato que cualquier fecha de este invierno | NUEVO | — | — | PENDIENTE |
-| REQ-11969 | P2 · Anuncia guía en español y lo incluido es guía en portugués | NUEVO | — | — | PENDIENTE |
-| REQ-11970 | P2 · No recoge en el hotel y da dos horarios distintos | NUEVO | — | — | PENDIENTE |
-| REQ-11971 | P2 · Dos opciones con el mismo nombre y hora y precios distintos | NUEVO | — | — | PENDIENTE |
-| REQ-11972 | P2 · No se sabe qué se paga de más | NUEVO | — | — | PENDIENTE |
+| REQ-11969 | P2 · Anuncia guía en español y lo incluido es guía en portugués | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
+| REQ-11970 | P2 · No recoge en el hotel y da dos horarios distintos | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | BLOQUEADO |
+| REQ-11971 | P2 · Dos opciones con el mismo nombre y hora y precios distintos | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
+| REQ-11972 | P2 · No se sabe qué se paga de más | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | BLOQUEADO |
 | REQ-11973 | P3 · Precio distinto en ficha y en el horario | NUEVO | — | — | PENDIENTE |
-| REQ-11974 | P3 · «Entrada incluida» y «a Monumentos», solo dice claro una | NUEVO | — | — | PENDIENTE |
-| REQ-11975 | P3 · «Incluye» es la lista de lugares, con frases en inglés en la página en español | NUEVO | — | — | PENDIENTE |
+| REQ-11974 | P3 · «Entrada incluida» y «a Monumentos», solo dice claro una | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
+| REQ-11975 | P3 · «Incluye» es la lista de lugares, con frases en inglés en la página en español | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
 | REQ-11976 | P2 · El buscador no muestra foco (2.4.7) | NUEVO | — | — | PENDIENTE |
 | REQ-11977 | P2 · Cada paso recarga y el foco vuelve al inicio, sin enlace para saltar (2.4.1, 2.4.3) | NUEVO | — | — | PENDIENTE |
 | REQ-11978 | P2 · El foco sigue a la página que queda detrás del menú abierto (2.4.3, 2.4.7) | NUEVO | — | — | PENDIENTE |
