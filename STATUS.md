@@ -47,6 +47,7 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-12000 | P3 · Canonical y og:url siempre en español, sin hreflang | NUEVO | — | — | PENDIENTE |
 | REQ-12001 | P3 · Paginación con <button> | NUEVO | `ToursPageClient.tsx` | `components/tours/paginacion-enlaces.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
 | REQ-12002 | P3 · Sin metadata ni noindex; un id inexistente responde 200 | NUEVO | `app/events/[id]/page.tsx` | `components/tours/paginacion-enlaces.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
+| REQ-12302 | Nivel de confort por opción de hotel (tras `TAXONOMY_CIRCUIT_EXTRA_ENABLED="false"`) | NUEVO | `ficha/lib/confort.ts` · `ficha/lib/practical-view.ts` · `components/trips/TripDetailView.tsx` | `ficha/lib/confort.test.ts` | EN CURSO (23-12: código y prueba en verde; apagado; falta OK visual) |
 | REQ-12003 | P3 · Sin meta noindex; solo robots | NUEVO | — | — | PENDIENTE |
 
 ## Al 23-12-2026: revisión integral (solo foliado)

@@ -4,6 +4,7 @@
  * `path` es la URL canónica de la ficha (la de /viajes hoy, o la de /destinos con PRIMERA_PIEZA_ENABLED).
  */
 import { circuitFacts, taxonomyCircuitsEnabled } from '@/taxonomy/lib/circuit-facts';
+import { etiquetaConfort } from '@/ficha/lib/confort';
 import { displayTitle } from '@/ficha/lib/title-normalize';
 import { hubTitle } from '@/seo/lib/titles'; // REQ-11273
 import { DEFAULT_DICTIONARY } from '@/taxonomy/data';
@@ -142,7 +143,7 @@ export async function TripDetailView({ data, path, breadcrumbs, nav, prellenado 
                                     <div className="space-y-3">
                                         {trip.options.map((o) => (
                                             <div key={o.id} className="rounded-xl border border-white/10 p-4">
-                                                <p className="font-semibold text-white">{L(`options.${o.id}.name`, o.name)}{(() => { const m = o.mode === 'private' ? c.private : c.group; return L(`options.${o.id}.name`, o.name).toLowerCase() === m.toLowerCase() ? null : <span className="text-xs text-[#A9B6D6]"> · {m}</span>; })()}</p>
+                                                <p className="font-semibold text-white">{L(`options.${o.id}.name`, o.name)}{(() => { const m = o.mode === 'private' ? c.private : c.group; return L(`options.${o.id}.name`, o.name).toLowerCase() === m.toLowerCase() ? null : <span className="text-xs text-[#A9B6D6]"> · {m}</span>; })()}{(() => { const n = env.TAXONOMY_CIRCUIT_EXTRA_ENABLED === 'true' ? etiquetaConfort(o.name, lang) : null; return n && <span className="text-xs text-[#A9B6D6]" data-faceta="confort"> · {n}</span>; })() /* REQ-12302 */}</p>
                                                 <p className="mt-1 text-sm">{c.adult}: {opt(o.adult)}{o.child !== null ? ` · ${c.child(o.childAgeMin, o.childAgeMax)}: ${opt(o.child)}` : ''}{o.infant !== null ? ` · ${c.infant}: ${opt(o.infant)}` : ''}</p>
                                             </div>
                                         ))}
