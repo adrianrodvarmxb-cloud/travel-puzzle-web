@@ -2,7 +2,7 @@
 // visibles en el tablero y en el resumen diario de Mila. PO 17-12: «asigna responsables con nombres que pueda ver en dash y reporte de mila».
 // npx vitest run src/proveedores/lib/responsables.test.ts
 import { describe, expect, it } from "vitest";
-import { RESPONSABLES, responsableDe, lineaResponsables } from "./responsables";
+import { RESPONSABLES, APOYOS, responsableDe, lineaResponsables } from "./responsables";
 import { textoResumenDiario, type DatosResumenDiario } from "./resumen-diario";
 import { bloquesParaResumen } from "./convenios-tablero";
 
@@ -51,5 +51,17 @@ describe("REQ-10677: responsables con nombre por área", () => {
       quien: "proveedor", puntosSinPropuesta: 0, novedad: "Confirmó tarifas 2027.",
     }], 0);
     expect(r.texto).toContain("Responsable: Amatista");
+  });
+});
+
+describe("REQ-12291: cada agente de apoyo tiene un jefe entre los responsables", () => {
+  it("REQ-12291: los 5 apoyos cuelgan del jefe correcto y salen en la línea de responsables", () => {
+    expect(APOYOS.map((a) => [a.nombre, responsableDe(a.jefe)])).toEqual([
+      ["Onix A", "Onix"], ["Onix B", "Onix"], ["Mila Construcción", "Mila"], ["Verificación", "Ópalus"], ["Amatista Código", "Amatista"],
+    ]);
+    const linea = lineaResponsables();
+    expect(linea).toContain("Onix (Construcción; apoyo: Onix A, Onix B)");
+    expect(linea).toContain("Ópalus (Control; apoyo: Verificación)");
+    expect(linea).toContain("Rubí (Contenido)");
   });
 });
