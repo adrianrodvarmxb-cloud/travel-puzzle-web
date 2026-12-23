@@ -93,10 +93,10 @@ describe("REQ-1615: los viajes de agencia salen en el autocompletado", () => {
     expect(t).toEqual([{ group: "trip", label: "Fortaleza de Kuélap", href: "/viajes/peru/kuelap" }]);
   });
 
-  it("REQ-1615: los viajes van después de los tours y antes de los tipos de actividad; sin loadTrips todo sigue igual", async () => {
+  it("REQ-1615, REQ-11218: los viajes (con costo) van antes de los tours y de los tipos de actividad; sin loadTrips todo sigue igual", async () => {
     const con = (await suggestFor(deps(ON, { loadTrips: async () => trips }), "barcelona", "es"))!;
     const groups = con.items.map((x) => x.group);
-    expect(groups.indexOf("trip")).toBeGreaterThan(groups.lastIndexOf("tour"));
+    expect(groups.lastIndexOf("trip")).toBeLessThan(groups.indexOf("tour"));
     const sin = (await suggestFor(deps(ON), "barcelona", "es"))!;
     expect(sin.items.some((x) => x.group === "trip")).toBe(false);
   });
@@ -105,5 +105,24 @@ describe("REQ-1615: los viajes de agencia salen en el autocompletado", () => {
     const r = (await suggestFor(deps(ON, { loadTrips: async () => { throw new Error("D1 caída"); } }), "barcelona", "es"))!;
     expect(r.items.some((x) => x.group === "tour" || x.group === "destination")).toBe(true);
     expect(r.items.some((x) => x.group === "trip")).toBe(false);
+  });
+});
+
+describe("REQ-11759: el buscador lleva a la página del destino y de la atracción", () => {
+  const pages = { hrefs: new Map([["ciudad:1", { href: "/destinos/es/barcelona", count: 40 }]]), attractions: [{ label: "Sagrada Familia, Barcelona", href: "/destinos/es/barcelona/sagrada-familia", count: 9 }] };
+  it("REQ-11759: la ciudad abre su página y la atracción sale enseguida con su conteo", async () => {
+    const r = (await suggestFor(deps(ON, { loadPages: async () => pages }), "barc", "es"))!;
+    expect(r.items[0]).toMatchObject({ group: "destination", href: "/destinos/es/barcelona", hint: "40 tours" });
+    expect(r.items[1]).toEqual({ group: "attraction", label: "Sagrada Familia, Barcelona", href: "/destinos/es/barcelona/sagrada-familia", hint: "9 tours" });
+  });
+  it("REQ-11573: las sugerencias tampoco dicen «gratuito»", async () => {
+    const r = (await suggestFor(deps(ON, { tourTitles: async (ids, language) => ids.map((tourId) => ({ tourId, language, title: "Visita gratuita a Montmartre" })) }), "barcelona", "es"))!;
+    expect(r.items.find((x) => x.group === "tour")!.label).toBe("Free tour a Montmartre");
+  });
+  it("REQ-11759: si las páginas fallan, el destino sigue abriendo el listado filtrado", async () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const r = (await suggestFor(deps(ON, { loadPages: async () => { throw new Error("D1"); } }), "barc", "es"))!;
+    expect(r.items[0].href).toBe("/tours?search=Barcelona");
+    err.mockRestore();
   });
 });

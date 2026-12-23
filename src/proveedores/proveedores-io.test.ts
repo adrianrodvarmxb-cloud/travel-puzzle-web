@@ -18,6 +18,7 @@ function memoria(lista: ProveedorFila[]) {
   const mensajes: { id: string; proveedorId: string; direccion: string; tipo: string }[] = [];
   const documentos: { id: string }[] = [];
   const repo: ProveedoresRepo = {
+    proveedorDeMensaje: async () => null, // REQ-11840
     todos: async () => lista.map((p) => ({ ...p })),
     guardarEstado: async (id, s) => { const p = lista.find((x) => x.id === id)!; Object.assign(p, s); },
     registrarMensaje: async (m) => { mensajes.push(m); },
@@ -304,7 +305,7 @@ describe("REQ-10811: respuesta del proveedor → propuesta de cierre al PO", () 
     expect(m.lista[0].preguntas?.every((q) => q.cerrada === null)).toBe(true);
   });
 
-  it("REQ-10811 (LSP): sin avisarPO o sin preguntas abiertas, el resultado es el de hoy y no se avisa nada", async () => {
+  it("REQ-10811 (LSP), REQ-11839: sin avisarPO no se avisa; sin preguntas abiertas el resultado es el de hoy y sí se avisa", async () => {
     const m = memoria([fila()]);
     const r = await procesarEntrante(correo("Child price is 50 %."), { repo: m.repo, subir: async () => {} });
     expect(r).toEqual({ estado: "registrado", proveedorId: "jordan", documentos: 0, fallidos: 0 });
@@ -312,7 +313,7 @@ describe("REQ-10811: respuesta del proveedor → propuesta de cierre al PO", () 
     const avisos: string[] = [];
     const r2 = await procesarEntrante({ ...correo("Hola"), de: "x@a.com" }, { repo: sin.repo, subir: async () => {}, avisarPO: async (_a, t) => { avisos.push(t); } });
     expect(r2).toEqual({ estado: "registrado", proveedorId: "a", documentos: 0, fallidos: 0 });
-    expect(avisos).toEqual([]);
+    expect(avisos).toHaveLength(1);
   });
 
   it("REQ-10811: si el aviso al PO falla, el correo queda registrado igual", async () => {

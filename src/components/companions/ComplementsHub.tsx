@@ -1,13 +1,14 @@
 'use client';
 import { useState } from 'react';
 import type { HubGroup } from '@/companions/lib/registry';
+import type { HubLabels } from '@/transfers/lib/hub-copy';
 import { TransferPanel } from './TransferPanel';
 
 /**
  * REQ-121: sección independiente de complementos (p. ej. «Transporte»), armada desde el registro.
  * Mismas tarjetas que el carrusel; el buscador de traslados solo se abre en un panel al tocar el botón.
  */
-export function ComplementsHub({ groups, transferWidgetSrc }: { groups: HubGroup[]; transferWidgetSrc: string }) {
+export function ComplementsHub({ groups, transferWidgetSrc, labels, lang = 'es' }: { groups: HubGroup[]; transferWidgetSrc: string; /** REQ-11784 */ labels: HubLabels; lang?: string }) {
     const [panel, setPanel] = useState<string | null>(null);
     return (
         <>
@@ -39,7 +40,7 @@ export function ComplementsHub({ groups, transferWidgetSrc }: { groups: HubGroup
                                 </div>
                                 <div className="flex flex-1 flex-col p-4">
                                     {c.highlights.length > 0 ? (
-                                        <ul className="flex flex-wrap gap-2" aria-label="Incluye">
+                                        <ul className="flex flex-wrap gap-2" aria-label={labels.includes}>
                                             {c.highlights.map((h) => (
                                                 <li key={h} className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs text-slate-200">
                                                     <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5 text-sky-400" aria-hidden="true"><path fillRule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z" clipRule="evenodd" /></svg>
@@ -52,7 +53,7 @@ export function ComplementsHub({ groups, transferWidgetSrc }: { groups: HubGroup
                                     )}
                                     {c.cities.length > 0 ? (
                                         <details className="mt-3 text-xs text-slate-400">
-                                            <summary className="cursor-pointer select-none text-sky-300 hover:text-sky-200">Disponible en {c.cities.length} {c.cities.length === 1 ? 'ciudad' : 'ciudades'}</summary>
+                                            <summary className="cursor-pointer select-none text-sky-300 hover:text-sky-200">{c.cities.length === 1 ? labels.cityOne : labels.cityMany.replace('{n}', String(c.cities.length))}</summary>
                                             <p className="mt-2 leading-relaxed">{c.cities.join(' · ')}</p>
                                         </details>
                                     ) : null}
@@ -83,7 +84,7 @@ export function ComplementsHub({ groups, transferWidgetSrc }: { groups: HubGroup
                     </ul>
                 </section>
             ))}
-            {panel ? <TransferPanel src={transferWidgetSrc} chargedBy={panel} onClose={() => setPanel(null)} /> : null}
+            {panel ? <TransferPanel src={transferWidgetSrc} chargedBy={panel} lang={lang} onClose={() => setPanel(null)} /> : null}
         </>
     );
 }
