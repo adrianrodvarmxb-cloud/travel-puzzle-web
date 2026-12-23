@@ -28,6 +28,8 @@ import { SectionBoundary } from '@/components/common/SectionBoundary';
 import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView';
 import { GuiaCiudadNota } from '@/components/ficha/blocks/GuiaCiudadNota'; // REQ-11913
 import { guideNoteFor } from '@/destinations/guias';
+import { PracticosMxNota } from '@/components/ficha/blocks/PracticosMxNota'; // REQ-11944
+import { practicosMx } from '@/ficha/lib/practicos-mx';
 import { FichaPanel } from '@/components/ficha/FichaPanel';
 import { addLocator } from '@/cart/lib/add-request'; // REQ-11163
 import { FichaMeetingMap } from '@/components/ficha/blocks/FichaMeetingMap';
@@ -97,6 +99,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
     const L = (key: string, es: string) => localized(tr, lang, key, es);
     // REQ-005/006, REQ-10752: la franja de transporte de hoy (misma regla que la ficha de tours); si falla, el bloque no sale.
     const place = { city: trip.cities[0] ?? null, country: trip.countries[0] ?? null };
+    const practicos = trip.countries.length === 1 ? practicosMx(trip.countries[0], place.city, lang) : null; // REQ-11944: con varios países no hay un solo dato
     const point = trip.meetingPoints.find((p) => typeof p.lat === 'number' && typeof p.lng === 'number');
     // REQ-11715: las demás opciones de la misma marca (Big Bus, Tootbus) en la ciudad; van en el panel y no como complemento.
     const marca = trip.kind === 'transporte'
@@ -198,7 +201,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
             <JsonLd data={[fichaJsonLd(ld.ficha)]} />
             <div className="tp-dark pt-8" data-plantilla="unica" data-viaje={trip.code}>
                 <FichaView
-                    trasDescripcion={guiaNota && <GuiaCiudadNota {...guiaNota} />}
+                    trasDescripcion={<>{guiaNota && <GuiaCiudadNota {...guiaNota} />}{practicos && <PracticosMxNota {...practicos} />}</>}
                     order={unica.page.order}
                     views={views}
                     enrichment={true}

@@ -42,6 +42,8 @@ import { headers } from 'next/headers';
 import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView'; // REQ-10859
 import { GuiaCiudadNota } from '@/components/ficha/blocks/GuiaCiudadNota'; // REQ-11913
 import { guideNoteFor } from '@/destinations/guias';
+import { PracticosMxNota } from '@/components/ficha/blocks/PracticosMxNota'; // REQ-11944
+import { practicosMx } from '@/ficha/lib/practicos-mx';
 import { Navbar } from '@/components/layout/Navbar';
 import { FichaMobileAdd, FichaPanel } from '@/components/ficha/FichaPanel';
 import { addLocator } from '@/cart/lib/add-request'; // REQ-11163
@@ -221,6 +223,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 const movil = mobileBooking(unica.page.panel.plan, controls); // REQ-11159
                 const cart = addLocator('tour', (await params).slug, unica.ficha.lang) ?? undefined; // REQ-11163: «Agregar a mi viaje» al carrito en servidor
                 const guiaNota = guideNoteFor(tour.href, language); // REQ-11913
+                const practicos = practicosMx(country.iso2, city.name, language); // REQ-11944
                 // Mismo marco que la ficha de hoy: barra de navegación y fondo oscuro (`tp-dark`), pie una sola vez.
                 return (
                     <div className="min-h-screen bg-background">
@@ -231,7 +234,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                                 order={unica.page.order}
                                 views={views}
                                 enrichment={full.enrichment}
-                                trasDescripcion={guiaNota && <GuiaCiudadNota {...guiaNota} />}
+                                trasDescripcion={<>{guiaNota && <GuiaCiudadNota {...guiaNota} />}{practicos && <PracticosMxNota {...practicos} />}</>}
                                 panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls /* REQ-10925: calendario en vivo solo en FREETOUR */} cart={cart} />}
                                 mobileAdd={movil.panelOnMobile ? undefined : <FichaMobileAdd panel={unica.page.panel} cart={cart} />}
                                 // REQ-11159: con el calendario de FREETOUR, el panel se pinta también en celular y la barra salta a
