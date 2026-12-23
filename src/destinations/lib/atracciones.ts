@@ -99,3 +99,10 @@ export const esAtraccionPath = (path: string) => {
   const limpio = path.replace(/[?#].*$/, "").replace(/^\/[a-z]{2}(?=\/destinos\/)/, "");
   return PAGINAS.some((a) => limpio === `/destinos/${a.pais}/${a.ciudad}/${a.slug}`);
 };
+
+// REQ-11961: en la ficha, primero los lugares que visita y después los demás de su ciudad (como Civitatis y Viator).
+export function lugaresDeLaFicha(tree: CountryNode[], donde: { pais: string; ciudad: string }, tour: Parameters<typeof atraccionesDelTour>[2], n = 8): AtraccionPagina[] {
+  const suyos = atraccionesDelTour(tree, donde, tour);
+  const ya = new Set(suyos.map((a) => a.href));
+  return [...suyos, ...atracciones(tree, donde).filter((a) => !ya.has(a.href)).slice(0, Math.max(0, n - suyos.length))];
+}

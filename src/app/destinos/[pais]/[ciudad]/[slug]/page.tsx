@@ -57,7 +57,7 @@ import { loadOtherExperiences, cachedOtherExperiencesDeps } from '@/ficha/others
 import { paidInRecommendations } from '@/booking/lib/flags'; // REQ-014
 import { localCurrencyOn } from '@/ficha/lib/flags'; // REQ-10893
 import { AtraccionesNav } from '@/components/destinations/AtraccionesNav'; // REQ-11731
-import { atraccionesDelTour } from '@/destinations/lib/atracciones';
+import { lugaresDeLaFicha } from '@/destinations/lib/atracciones';
 import { AtraccionView, atraccionDe } from '@/components/destinations/AtraccionView'; // REQ-11579
 import { atraccionPage } from '@/destinations/lib/page-model';
 import type { FichaLang } from '@/ficha/lib/model';
@@ -135,9 +135,9 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
     const block = taxonomyBlockEnabled(process.env as Record<string, string | undefined>);
     const model = tourPage({ country, city, tour, siteUrl: siteUrl(), lang, labels, block }); // REQ-667
 
-    // REQ-11731: la ficha enlaza a las atracciones que visita (mismo árbol en caché), sea viaje o tour.
+    // REQ-11731 REQ-11961: la ficha enlaza a las atracciones que visita y a las demás de su ciudad (mismo árbol en caché), sea viaje o tour.
     const lugares = await getDestinations()
-        .then((arbol) => atraccionesDelTour(arbol, { pais: country.slug, ciudad: city.slug }, tour))
+        .then((arbol) => lugaresDeLaFicha(arbol, { pais: country.slug, ciudad: city.slug }, tour))
         .catch((e) => { console.error('[ficha] atracciones:', e); return []; });
     // REQ-11956: y a la guía pilar y al artículo de su ciudad. REQ-11958: un free tour, además a cómo funciona.
     const blog = fromBlog({ pais: country.slug, ciudad: city.slug }, lang);

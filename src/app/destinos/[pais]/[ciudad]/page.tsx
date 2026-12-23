@@ -33,7 +33,7 @@ import { cityGuideArticleLd } from '@/seo/lib/guia-ld';
 import { localizedUrl } from '@/i18n/lib/alternates';
 import { AtraccionesNav } from '@/components/destinations/AtraccionesNav';
 import { atracciones } from '@/destinations/lib/atracciones'; // REQ-11579
-import { OTROS_VISIBLES, separarCircuitos, TOURS_VISIBLES, variadas } from '@/destinations/lib/secciones'; // REQ-11735
+import { otrasCiudades, OTROS_VISIBLES, separarCircuitos, TOURS_VISIBLES, variadas } from '@/destinations/lib/secciones'; // REQ-11735
 import { seccionesCopy } from '@/destinations/lib/secciones-copy';
 import { unaTarjetaPorMarca } from '@/trips/lib/equivalentes'; // REQ-11715
 
@@ -88,6 +88,7 @@ export default async function CityPage({ params }: Props) {
     const lugares = atracciones(await getDestinations(), { pais, ciudad }); // REQ-11579: mismo árbol en caché, en español
     const blog = fromBlog({ pais, ciudad }, lang); // REQ-11268
     const freeTours = enlaceFreeTours(lang);
+    const ciudades = otrasCiudades(country, city.id); // REQ-11960
     // REQ-11271: con guía publicada, un Article (author/publisher → #organization, about → el TouristDestination); sin guía, nada.
     const cityUrl = localizedUrl(siteUrl(), city.href, lang);
     const guiaLd = cityGuideArticleLd({ siteUrl: siteUrl(), cityUrl, destinationId: `${cityUrl}#destino`, guide: guia });
@@ -152,6 +153,11 @@ export default async function CityPage({ params }: Props) {
                 </Section>
             )}
             <FromBlog cards={blog.cards} guides={blog.guides} lang={lang} />
+            {ciudades.length > 0 && (
+                <Section id="mas-ciudades" title={s.masCiudades(country.name)}>{/* REQ-11960 */}
+                    <AtraccionesNav lugares={[]} lang={lang} guias={ciudades} />
+                </Section>
+            )}
             <Section id="preguntas" title={k.faqTitle}>
                 <dl className="mt-4 max-w-3xl space-y-5">
                     {p.faq.map((f) => (

@@ -42,6 +42,11 @@ export function ciudadesPais(country: CountryNode, lang: string): { principales:
   };
 }
 
+// REQ-11960: las ciudades con más experiencias del mismo país, para enlazarlas desde cada ciudad (como Viator).
+export function otrasCiudades(country: CountryNode, cityId: number, n = 8): { href: string; label: string }[] {
+  return country.cities.filter((c) => c.id !== cityId && c.indexed).sort((a, b) => b.activeTours - a.activeTours).slice(0, n).map((c) => ({ href: c.href, label: c.name }));
+}
+
 /** REQ-11736: experiencias del país repartidas entre sus ciudades, con costo primero (REQ-11218). Un viaje que pasa por varias ciudades sale una vez. */
 export function destacadasPais(country: CountryNode, n = OTROS_VISIBLES): TourCardModel[] {
   const all = alternar(country.cities.map((c) => [...variadas(cityToursSection(c, true)), ...c.freeTours]));

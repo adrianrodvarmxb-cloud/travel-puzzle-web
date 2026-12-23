@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { fx, tour } from "@/destinations/fixtures/destinos";
-import { atracciones, atraccionesDelTour } from "@/destinations/lib/atracciones";
+import { atracciones, atraccionesDelTour, lugaresDeLaFicha } from "@/destinations/lib/atracciones";
 import { destinationTree } from "@/destinations/lib/catalog";
 import { AtraccionesNav } from "./AtraccionesNav";
 
@@ -29,5 +29,13 @@ describe("REQ-11731: enlaces entre atracciones, guía y ciudad", () => {
     const slugs = (t: Parameters<typeof atraccionesDelTour>[2]) => atraccionesDelTour(arbol, CDMX, t).map((a) => a.atraccion.slug);
     expect(slugs({ id: "v1", kind: "own" })).toEqual(["coyoacan"]);
     expect(slugs({ id: "otro", kind: "own" })).toEqual([]);
+  });
+
+  it("REQ-11961: la ficha enlaza primero los lugares que visita y después los demás de su ciudad, sin repetir", () => {
+    const slugs = (id: string, n?: number) => lugaresDeLaFicha(arbol, CDMX, { id, kind: "own" }, n).map((a) => a.atraccion.slug);
+    const todas = lugares.map((a) => a.atraccion.slug);
+    expect(slugs("v1")[0]).toBe("coyoacan");
+    expect([...slugs("v1")].sort()).toEqual([...todas].sort());
+    expect(slugs("otro", 1)).toHaveLength(1);
   });
 });
