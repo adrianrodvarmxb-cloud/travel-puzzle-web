@@ -8,8 +8,9 @@ import { mandarResumen } from '@/proveedores/resumen';
 import { esHoraResumen } from '@/proveedores/lib/resumen';
 import { mandarResumenDiario } from '@/proveedores/resumen-diario';
 import { esHoraResumenDiario, esLlamadaResumenDiario } from '@/proveedores/lib/resumen-diario';
-import { tarifaDeps } from '@/proveedores/deps';
+import { tarifaDeps, cambiosAplicar, cambiosDeps } from '@/proveedores/deps';
 import { aplicarVigentes } from '@/proveedores/tarifa';
+import { aplicarCambios } from '@/proveedores/cambios';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
 import { correrEtapa } from '@/ops/lib/etapas';
 
@@ -46,5 +47,7 @@ export async function GET(request: Request) {
     const resumenDiario = null;
     // REQ-1672: los cambios de tarifa confirmados cuya fecha ya llegó pasan al precio de la página.
     const tarifas = await correrEtapa("tarifas", () => aplicarVigentes(tarifaDeps(env, hoy)), errores);
-    return NextResponse.json({ success: errores.length === 0, ...(reporte ?? {}), salidas, resumen, resumenDiario, tarifas, errores });
+    // REQ-10684: cambios de proveedores sin API que ya rigen, y los avisos que faltan.
+    const cambios = cambiosAplicar(env) ? await correrEtapa("cambios", () => aplicarCambios(cambiosDeps(env, hoy)), errores) : null;
+    return NextResponse.json({ success: errores.length === 0, ...(reporte ?? {}), salidas, resumen, resumenDiario, tarifas, cambios, errores });
 }

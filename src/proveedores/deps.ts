@@ -15,6 +15,8 @@ import { leerDestinos } from "./lib/destinos-po"; // REQ-11234
 import { consultasDeD1 } from "./resumen-diario"; // REQ-10677
 import { avisarAlPO } from "./aviso-po"; // REQ-11234
 import { firmaSeguimiento } from "./lib/metodo-seguimiento"; // REQ-11251
+import { createCambiosRepo } from "./cambios-repo";
+import type { DepsCambios } from "./cambios";
 import { createTarifasRepo } from "./tarifa-repo";
 import { createContactoRepo } from "./contacto-repo";
 import { createExpedientes } from "./expediente"; // REQ-11296
@@ -24,6 +26,18 @@ import type { DepsTarifa } from "./tarifa";
 import type { ViajePrecios } from "./lib/tarifas"; // REQ-11695
 import type { MarkupRates } from "../trips/lib/markup";
 import { priceFrom } from "../trips/lib/pricing";
+
+// REQ-10885: la entrada de la lista diaria solo registra; aplicar y avisar va tras su propia bandera (REQ-10684).
+export const cambiosEncendido = (env: Record<string, string | undefined>) => proveedoresEncendido(env) && env.PROVEEDORES_CAMBIOS_ON === "true";
+export const cambiosAplicar = (env: Record<string, string | undefined>) => cambiosEncendido(env) && env.PROVEEDORES_CAMBIOS_APLICAR_ON === "true";
+export function cambiosDeps(env: Record<string, string | undefined>, hoy = new Date().toISOString()): DepsCambios {
+  const t = tarifaDeps(env, hoy);
+  return {
+    repo: createCambiosRepo(dbDePrisma(getPrisma() as never)), hoy, log: console.log, proveedor: t.proveedor, viaje: t.viaje!, guardarViaje: t.guardarViaje!,
+    avisar: (texto) => proveedoresDeps(env).avisarPO("Cambio de precio de un proveedor", texto),
+    hash: async (s) => Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))).toString("hex"),
+  };
+}
 
 // REQ-1291: todo detrás de PROVEEDORES_MILA_ON (apagada hasta que el PO apruebe las plantillas).
 export const proveedoresEncendido = (env: Record<string, string | undefined>) => env.PROVEEDORES_MILA_ON === "true";
