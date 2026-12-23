@@ -38,9 +38,9 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-11991 | P3 · Cualquier fallo (500, red) se muestra como dato mal escrito | NUEVO | — | — | PENDIENTE |
 | REQ-11992 | P3 · fetch sin catch | NUEVO | — | — | PENDIENTE |
 | REQ-11993 | P3 · Un 4xx o 5xx cuenta como «enviado» | NUEVO | — | — | PENDIENTE |
-| REQ-11994 | P3 · Un adjunto que no se sube solo se registra en el log; fallidos no lo lee nadie y el mensaje queda como procesado | NUEVO | — | — | PENDIENTE |
+| REQ-11994 | P3 · Un adjunto que no se sube solo se registra en el log; fallidos no lo lee nadie y el mensaje queda como procesado | NUEVO | src/proveedores/entrante.ts | src/proveedores/entrante-aviso.test.ts | EN CURSO (prueba verde 23-12; falta publicar) |
 | REQ-11995 | P3 · Publicación correcta y fallo de registrar se reportan como «fallo» | NUEVO | — | — | PENDIENTE |
-| REQ-11996 | P3 · Corridas con errores parciales terminan en verde (los errores internos del resumen no cuentan; Gmail solo pone ::warning::) | NUEVO | — | — | PENDIENTE |
+| REQ-11996 | P3 · Corridas con errores parciales terminan en verde (los errores internos del resumen no cuentan; Gmail solo pone ::warning::) | NUEVO | api/cron/proveedores, scripts/gmail-proveedores.ts, src/ops/lib/fallo-total.ts | src/ops/lib/fallo-total.test.ts | EN CURSO (prueba verde 23-12; falta publicar) |
 | REQ-11997 | P3 · Lo marcado como spam responde éxito. Es antispam deliberado, pero la regla de más de 2 enlaces puede atrapar a una persona | NUEVO | — | — | PENDIENTE |
 | REQ-11998 | P3 · Un error después de marcar el mensaje como procesado solo va al log | NUEVO | — | — | PENDIENTE |
 | REQ-11999 | P3 · openGraph.url: "/" se hereda | NUEVO | — | — | PENDIENTE |
@@ -56,7 +56,7 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11945 | Reservar muestra la cancelación en inglés en pt, fr, de e it | NUEVO | — | — | PENDIENTE |
-| REQ-11946 | El enlace de Kiwitaxi busca «Beijing Solo» | NUEVO | — | — | PENDIENTE |
+| REQ-11946 | El enlace de Kiwitaxi busca «Beijing Solo» | NUEVO | src/cart/adapters/kiwitaxi.ts | src/cart/adapters/kiwitaxi.test.ts | EN CURSO (prueba verde 23-12; falta publicar) |
 | REQ-11947 | «Solo Pekín» se traduce como persona sola («Pequim Sozinho») | NUEVO | — | — | PENDIENTE |
 | REQ-11948 | La caja de compra de Big Bus solo tiene es y en (hoy en preview) | NUEVO | — | — | PENDIENTE |
 | REQ-11949 | Hay filas de requisitos cuyo estado no se lee por barras sin escapar o celdas de menos | NUEVO | — | — | PENDIENTE |
