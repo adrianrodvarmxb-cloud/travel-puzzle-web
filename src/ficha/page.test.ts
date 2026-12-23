@@ -93,7 +93,8 @@ describe("REQ-10859: tour de Tangol → plantilla única", () => {
     expect(con?.page.views["completa-tu-viaje"]?.view?.transport[0]?.href).toBe("/destinos/ar/el-calafate/traslado-aeropuerto");
     expect(con?.page.views["completa-tu-viaje"]?.view?.affiliate?.by).toBe("Kiwitaxi");
     const sin = await loadTourFichaPage(deps(), fixture.slug, "es", extras);
-    expect(sin?.page.order).not.toContain("completa-tu-viaje");
+    // REQ-12289: sin transporte, el bloque queda solo con la eSIM de Holafly.
+    expect(sin?.page.views["completa-tu-viaje"]?.view).toMatchObject({ transport: [], affiliate: null, esim: { url: "https://holafly.sjv.io/yZ70B3" } });
   });
 
   it("REQ-10862: las experiencias de la ciudad alimentan «Otras experiencias» con 60/40 y tope por proveedor; sin ellas el bloque no sale", async () => {

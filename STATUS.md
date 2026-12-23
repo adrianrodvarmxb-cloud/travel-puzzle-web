@@ -12,6 +12,9 @@ ITINERARIO_ON=false. Falta el OK visual de Adri para encenderlo.
 | REQ-12282 | El itinerario solo abre con el correo de la compra | NUEVO | src/app/itinerario/[ref]/page.tsx, src/itinerario/load.ts | src/itinerario/dueno.test.ts | EN CURSO |
 | REQ-12283 | Free tour solo, mensajes del guía y todo el catálogo en el itinerario | NUEVO | src/itinerario, src/booking/confirmation-send.ts, zoefel-mila schema | src/itinerario/lib/aviso-freetour.test.ts, src/itinerario/lib/view.test.ts | EN CURSO |
 | REQ-12287 | Complementos con liga para Mila y el chat de reserva | NUEVO | src/agente/lib/adicionales.ts, detalle.ts | src/agente/lib/adicionales.test.ts | EN CURSO |
+| REQ-12289 | Holafly en carrito, ficha, correos y Mi reserva | NUEVO | src/companions, src/ficha/lib/cross-sell-view.ts, src/notifications/cross-sell.ts | src/companions/lib/holafly.test.ts | EN CURSO |
+| REQ-12290 | Mila ofrece lo mismo que el sitio | NUEVO | src/agente | src/agente/lib/adicionales.test.ts | EN CURSO |
+| REQ-12288 | Enlace de acompañante | NUEVO | src/itinerario, src/app/itinerario/compartido | src/itinerario/lib/acompanante.test.ts | EN CURSO |
 
 ## Al 23-12-2026: auditorías de accesibilidad, promesas de ficha, SEO de código y código engañoso (solo foliado)
 

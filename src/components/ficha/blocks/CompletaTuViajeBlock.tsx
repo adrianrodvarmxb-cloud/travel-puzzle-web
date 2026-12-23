@@ -1,3 +1,4 @@
+import { HolaflyCard } from '@/components/companions/HolaflyCard';
 import type { CompleteTripBlockView } from '@/ficha/lib/cross-sell-view';
 import { AvisoTraduccion } from '@/components/legal/AvisoTraduccion';
 
@@ -28,6 +29,7 @@ export function CompletaTuViajeBlock({ view }: { view: CompleteTripBlockView | n
                         {view.affiliate.aviso && <AvisoTraduccion lang={view.affiliate.aviso.lang} aviso={view.affiliate.aviso.text} enlaceEspanol={view.affiliate.aviso.enlace} hrefEspanol={view.affiliate.aviso.href} lugar="inicio" />}
                     </li>
                 )}
+                {view.esim && <li><HolaflyCard esim={view.esim} /></li>}
             </ul>
         </section>
     );

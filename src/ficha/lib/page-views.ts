@@ -220,7 +220,7 @@ export function fichaPageViews(input: PageViewsInput): FichaPageViews {
   const order = blocksFor(f, {
     reviews: views.resenas?.view?.items.length ?? 0,
     faq: faq.length,
-    crossSell: views["completa-tu-viaje"]?.view ? views["completa-tu-viaje"].view.transport.length + (views["completa-tu-viaje"].view.affiliate ? 1 : 0) : 0,
+    crossSell: views["completa-tu-viaje"]?.view ? views["completa-tu-viaje"].view.transport.length + (views["completa-tu-viaje"].view.affiliate ? 1 : 0) + (views["completa-tu-viaje"].view.esim ? 1 : 0) : 0,
     others: views["otras-experiencias"]?.view?.items.length ?? 0,
     milaEnabled: flags.milaEnabled,
     freetourFaqEnabled: flags.freetourFaqEnabled,

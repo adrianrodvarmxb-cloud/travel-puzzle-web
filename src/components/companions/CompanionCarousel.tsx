@@ -1,4 +1,6 @@
 'use client';
+import { holaflyPara } from '@/companions/lib/holafly';
+import { HolaflyCard } from './HolaflyCard';
 import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import { useEffect, useState } from 'react';
 import type { CarouselCard } from '@/companions/lib/carousel';
@@ -87,6 +89,10 @@ export function CompanionCarousel({ cards, cityCode, transferWidgetSrc, lang = '
                                 {a.label}
                             </a>
                             )}
+                            {/* REQ-12289: junto a la eSIM, la de Holafly (no vende Cuba). */}
+                            {card.category === 'esim' && card.chargedBy !== 'Holafly' && holaflyPara(cityCode, lang) ? (
+                                <div className="mt-3"><HolaflyCard esim={holaflyPara(cityCode, lang)} /></div>
+                            ) : null}
                             {/* REQ-120: el buscador de traslados vive dentro del carrito, en un panel; nunca como sección suelta. */}
                             {card.type === 'transfer' && a.kind === 'deeplink' && transferWidgetSrc ? (
                                 <button

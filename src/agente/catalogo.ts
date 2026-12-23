@@ -79,7 +79,7 @@ export async function indiceToursAgente(lang: string, o: { freetour?: boolean } 
   const { withRetry } = await import("@/tours/lib/d1-load");
   const env = process.env as Record<string, string | undefined>;
   const idioma = lang === "en" ? "en" : "es";
-  const proveedores = toursProveedoresAgente(o).map((p) => `'${p}'`).join(", "); // REQ-11179
+  const proveedores = toursProveedoresAgente(o).flatMap((p) => (p === "tangol" ? ["tangol", "tangol-partidos"] : [p])).map((p) => `'${p}'`).join(", "); // REQ-11179, REQ-12290 (partidos)
   const sql = `SELECT t."id", t."slug", t."providerId", t."priceValue", t."priceCurrency", t."durationMinutes", t."departureDates",
       tr."title", tr."brief", c."slug" AS "citySlug", c."translations" AS "cityTranslations", co."iso2" AS "countryIso2", co."translations" AS "countryTranslations"
     FROM "Tour" t

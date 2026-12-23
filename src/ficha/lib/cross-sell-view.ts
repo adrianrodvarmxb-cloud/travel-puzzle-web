@@ -10,6 +10,7 @@
  *   la primera vuelta ningún proveedor pasa de `OTHERS_PROVIDER_CAP`; si no alcanza para llenar, se completa con lo que
  *   quede (la regla de la página del home, REQ-10516). Nunca la propia ficha.
  */
+import { holaflyPara } from "@/companions/lib/holafly"; // REQ-12289
 import { conCostoPrimero } from "@/tours/lib/orden-origen"; // REQ-11218
 import { mixRecommendations } from "@/booking/lib/recommendations";
 import { NEAR_EXCLUDED_PROVIDERS, NEAR_MAX, transportAllowedFor } from "@/geo/lib/near";
@@ -37,11 +38,11 @@ export interface TransportCard { id: string; title: string; href: string; provid
 /** `noteLang`: idioma real de la nota §L; `aviso`: leyenda §J cuando la nota va traducida (REQ-11427 REQ-11527). */
 export interface AffiliateCard extends TransferCardView { note: string; noteLang?: string; aviso?: AvisoJView | null }
 
-export interface CompleteTripBlockView { heading: string; transport: TransportCard[]; affiliate: AffiliateCard | null }
+export interface CompleteTripBlockView { heading: string; transport: TransportCard[]; affiliate: AffiliateCard | null; esim: ReturnType<typeof holaflyPara> }
 
 /** Bloque 19: transporte por ubicación y, fuera de FREETOUR, la tarjeta de Kiwitaxi con su nota §L; null si no hay nada. */
 // REQ-10846
-export function completeTripBlockView(f: Pick<FichaModel, "id" | "provider" | "lang">, transport: TransportCard[], kiwitaxi: TransferCardView | null): CompleteTripBlockView | null {
+export function completeTripBlockView(f: Pick<FichaModel, "id" | "provider" | "lang" | "country">, transport: TransportCard[], kiwitaxi: TransferCardView | null): CompleteTripBlockView | null {
   const cards = transport
     .filter((t) => t.id !== f.id && !NEAR_EXCLUDED_PROVIDERS.includes(norm(t.provider)))
     .slice(0, NEAR_MAX);
@@ -51,8 +52,10 @@ export function completeTripBlockView(f: Pick<FichaModel, "id" | "provider" | "l
   const affiliate = kiwitaxi && transportAllowedFor(f.provider, { affiliate: true })
     ? { ...kiwitaxi, note: nota.text, noteLang: nota.lang, aviso: nota.traducido ? avisoJ(f.lang, LEGAL_PATHS.terms) : null }
     : null;
-  if (!cards.length && !affiliate) return null;
-  return { heading: copy(f.lang).completa, transport: cards, affiliate };
+  // REQ-12289: la eSIM es de afiliado: como Kiwitaxi, nunca en una ficha de FREETOUR.
+  const esim = transportAllowedFor(f.provider, { affiliate: true }) ? holaflyPara(f.country?.code, f.lang) : null;
+  if (!cards.length && !affiliate && !esim) return null;
+  return { heading: copy(f.lang).completa, transport: cards, affiliate, esim };
 }
 
 /** Tarjeta de otra experiencia de la ciudad. `paid`: con precio (va en el 60 %). */

@@ -46,7 +46,7 @@ export interface DetalleAgente {
 export const proveedorDeViaje = (agencyId: string | null): string => (agencyId ? `agencia:${agencyId}` : "propios");
 
 // REQ-10837
-export function detalleAgente(f: FichaModel, read: MilaRead, o: { base: string; agencyId: string | null; /** REQ-10845: id del proveedor de un tour (`tangol`); sin él, el de viajes. */ proveedor?: string; /** REQ-11206: tipo de cambio para dar el precio en pesos. */ rates?: FxRates | null }): DetalleAgente {
+export function detalleAgente(f: FichaModel, read: MilaRead, o: { base: string; agencyId: string | null; /** REQ-10845: id del proveedor de un tour (`tangol`); sin él, el de viajes. */ proveedor?: string; /** REQ-11206: tipo de cambio para dar el precio en pesos. */ rates?: FxRates | null; /** REQ-12290: los del destino. */ adicionales?: Adicionales }): DetalleAgente {
   const v = read.view;
   const enlace = enlacePrellenado(o.base, v.booking.path, {});
   const precio = (p: FichaModel["price"]) => (p ? { monto: p.amount, moneda: p.currency, por: p.per } : null);
@@ -76,7 +76,7 @@ export function detalleAgente(f: FichaModel, read: MilaRead, o: { base: string; 
     reserva: { modo: v.booking.mode, enlace },
     fotos: f.gallery.filter((g) => /^https:\/\//.test(g.url)).map((g) => ({ url: g.url, alt: g.alt })),
     enlace,
-    adicionales: ADICIONALES, // REQ-12287
+    adicionales: o.adicionales ?? ADICIONALES, // REQ-12287
     texto: enPesos ? `${read.text}\n${f.lang === "en" ? "Price (say it exactly like this)" : "Precio (dalo así al cliente)"}: ${enPesos}` : read.text, // REQ-11206
   };
 }

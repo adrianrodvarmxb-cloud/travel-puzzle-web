@@ -30,7 +30,7 @@ describe("REQ-263 candidatos del correo", () => {
   it("REQ-263 viajes propios de la ciudad (tour, única y transporte; sin circuitos) más el traslado", async () => {
     const c = candidatesFor({ cityName: "Lima", country: "PE", cityCode: "lima" }, await deps().tripCards("es"), true, "es");
     expect(c.map((x) => [x.source, x.category, x.url])).toEqual([
-      ["own", "tour", "/viajes/city-tour-lima"], ["own", "transport", "/viajes/bus-lima"], ["affiliate", "transfer", "/traslados"],
+      ["own", "tour", "/viajes/city-tour-lima"], ["own", "transport", "/viajes/bus-lima"], ["affiliate", "transfer", "/traslados"], ["affiliate", "esim", "/traslados"], // REQ-12289
     ]);
     expect(c.find((x) => x.category === "transport")?.priceLabel).toBe("Desde $450 MXN");
   });
@@ -39,7 +39,7 @@ describe("REQ-263 candidatos del correo", () => {
     expect(c[0].priceLabel).toBeNull();
   });
   it("REQ-263 sin TRANSFERS_ENABLED no hay traslado", () => {
-    expect(candidatesFor({ cityName: "Lima", country: "PE", cityCode: null }, [], false, "es")).toEqual([]);
+    expect(candidatesFor({ cityName: "Lima", country: "PE", cityCode: null }, [], false, "es").map((x) => x.category)).toEqual(["esim"]); // REQ-12289: solo la eSIM
   });
 });
 

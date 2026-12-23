@@ -3,7 +3,8 @@ import { notFound, redirect } from 'next/navigation';
 import { loginUrlFor } from '@/accounts/lib/booking-identity';
 import { Navbar } from '@/components/layout/Navbar';
 import { ItinerarioView } from '@/itinerario/ItinerarioView';
-import { ITINERARIO_ON, enlaceValido } from '@/itinerario/lib/link';
+import { ITINERARIO_ON, enlaceValido, tokenAcompanante, venceAcompanante } from '@/itinerario/lib/link';
+import { ultimaFecha } from '@/itinerario/lib/acompanante';
 import { cargarItinerario, duenoDeFolio, esDueno } from '@/itinerario/load';
 import { auth } from '@/lib/auth';
 import { linkSecret } from '@/ops/lib/purpose-key';
@@ -29,5 +30,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     if (!esDueno(sesion, dueno.email)) return <><Navbar /><p style={{ padding: 32 }}>Este itinerario es de otro correo. Entra a <a href="/mi-cuenta">Mi cuenta</a> con el correo de la compra.</p></>;
     const data = await cargarItinerario(ref, env, now);
     if (!data) notFound();
-    return <><Navbar /><ItinerarioView data={data} whatsapp={env.WHATSAPP_NUMBER ?? null} /></>;
+    // REQ-12288: el comprador comparte la vista de acompañante.
+    const fin = ultimaFecha(data.dias);
+    const site = (env.SITE_URL ?? 'https://travelpuzzle.com.mx').replace(/\/+$/, '');
+    const compartir = fin ? { url: `${site}/itinerario/compartido?t=${await tokenAcompanante(ref, venceAcompanante(fin), linkSecret(env, 'itinerary-link'))}`, vence: venceAcompanante(fin) } : null;
+    return <><Navbar /><ItinerarioView data={data} whatsapp={env.WHATSAPP_NUMBER ?? null} compartir={compartir} /></>;
 }

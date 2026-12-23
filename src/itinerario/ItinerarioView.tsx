@@ -3,12 +3,12 @@ import { longDayIn } from "@/cart/lib/copy";
 import type { Itinerario } from "./load";
 
 const T = {
-  es: ["Itinerario", "Tu viaje", "Confirmada", "Por confirmar", "Cancelada", "Cómo llegar", "Punto de encuentro", "Incluye", "Qué llevar", "Tu hotel", "Mensaje de tu guía", "¿Dudas sobre tu viaje?", "Escribir a Mila", "Aún no hay actividades próximas.", "Se actualiza solo con cada cambio.", "hasta el", "Información al"],
-  en: ["Itinerary", "Your trip", "Confirmed", "Pending", "Cancelled", "Get directions", "Meeting point", "Includes", "What to bring", "Your hotel", "Message from your guide", "Questions about your trip?", "Message Mila", "No upcoming activities yet.", "Updates itself with every change.", "until", "Information as of"],
-  pt: ["Roteiro", "Sua viagem", "Confirmada", "A confirmar", "Cancelada", "Como chegar", "Ponto de encontro", "Inclui", "O que levar", "Seu hotel", "Mensagem do seu guia", "Dúvidas sobre sua viagem?", "Falar com a Mila", "Ainda não há atividades próximas.", "Atualiza sozinho a cada mudança.", "até", "Informações de"],
-  fr: ["Itinéraire", "Votre voyage", "Confirmée", "À confirmer", "Annulée", "Itinéraire vers le lieu", "Point de rendez-vous", "Inclus", "À emporter", "Votre hôtel", "Message de votre guide", "Des questions sur votre voyage ?", "Écrire à Mila", "Pas encore d’activités à venir.", "Mis à jour à chaque changement.", "jusqu’au", "Informations au"],
-  de: ["Reiseplan", "Deine Reise", "Bestätigt", "Noch offen", "Storniert", "Route anzeigen", "Treffpunkt", "Inklusive", "Mitbringen", "Dein Hotel", "Nachricht von deinem Guide", "Fragen zu deiner Reise?", "Mila schreiben", "Noch keine kommenden Aktivitäten.", "Aktualisiert sich bei jeder Änderung.", "bis", "Stand"],
-  it: ["Itinerario", "Il tuo viaggio", "Confermata", "Da confermare", "Annullata", "Come arrivare", "Punto d’incontro", "Include", "Cosa portare", "Il tuo hotel", "Messaggio della tua guida", "Domande sul viaggio?", "Scrivi a Mila", "Ancora nessuna attività in programma.", "Si aggiorna a ogni modifica.", "fino al", "Informazioni al"],
+  es: ["Itinerario", "Tu viaje", "Confirmada", "Por confirmar", "Cancelada", "Cómo llegar", "Punto de encuentro", "Incluye", "Qué llevar", "Tu hotel", "Mensaje de tu guía", "¿Dudas sobre tu viaje?", "Escribir a Mila", "Aún no hay actividades próximas.", "Se actualiza solo con cada cambio.", "hasta el", "Información al", "Compartir con acompañante", "Ve días, horarios y mapas, sin folios ni hotel. Vence el", "Enviar por WhatsApp"],
+  en: ["Itinerary", "Your trip", "Confirmed", "Pending", "Cancelled", "Get directions", "Meeting point", "Includes", "What to bring", "Your hotel", "Message from your guide", "Questions about your trip?", "Message Mila", "No upcoming activities yet.", "Updates itself with every change.", "until", "Information as of", "Share with a companion", "They see days, times and maps, without booking numbers or hotel. Expires on", "Send by WhatsApp"],
+  pt: ["Roteiro", "Sua viagem", "Confirmada", "A confirmar", "Cancelada", "Como chegar", "Ponto de encontro", "Inclui", "O que levar", "Seu hotel", "Mensagem do seu guia", "Dúvidas sobre sua viagem?", "Falar com a Mila", "Ainda não há atividades próximas.", "Atualiza sozinho a cada mudança.", "até", "Informações de", "Compartilhar com acompanhante", "Vê dias, horários e mapas, sem códigos nem hotel. Expira em", "Enviar por WhatsApp"],
+  fr: ["Itinéraire", "Votre voyage", "Confirmée", "À confirmer", "Annulée", "Itinéraire vers le lieu", "Point de rendez-vous", "Inclus", "À emporter", "Votre hôtel", "Message de votre guide", "Des questions sur votre voyage ?", "Écrire à Mila", "Pas encore d’activités à venir.", "Mis à jour à chaque changement.", "jusqu’au", "Informations au", "Partager avec un accompagnant", "Il voit les jours, horaires et cartes, sans références ni hôtel. Expire le", "Envoyer par WhatsApp"],
+  de: ["Reiseplan", "Deine Reise", "Bestätigt", "Noch offen", "Storniert", "Route anzeigen", "Treffpunkt", "Inklusive", "Mitbringen", "Dein Hotel", "Nachricht von deinem Guide", "Fragen zu deiner Reise?", "Mila schreiben", "Noch keine kommenden Aktivitäten.", "Aktualisiert sich bei jeder Änderung.", "bis", "Stand", "Mit Begleitung teilen", "Sie sieht Tage, Zeiten und Karten, ohne Buchungsnummern und Hotel. Gültig bis", "Per WhatsApp senden"],
+  it: ["Itinerario", "Il tuo viaggio", "Confermata", "Da confermare", "Annullata", "Come arrivare", "Punto d’incontro", "Include", "Cosa portare", "Il tuo hotel", "Messaggio della tua guida", "Domande sul viaggio?", "Scrivi a Mila", "Ancora nessuna attività in programma.", "Si aggiorna a ogni modifica.", "fino al", "Informazioni al", "Condividi con un accompagnatore", "Vede giorni, orari e mappe, senza codici né hotel. Scade il", "Invia su WhatsApp"],
 } as const;
 
 const CSS = `
@@ -35,12 +35,13 @@ const CSS = `
 .it-ghost,.it-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:30px;font-weight:700}
 .it-ghost{border:1.5px solid var(--navy);color:var(--navy)}.it-cta{background:var(--red);color:#fff}
 .it a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.it-enlace{display:block;width:100%;max-width:520px;min-height:48px;margin:0 auto 12px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:14px}
 .it-help{text-align:center;padding:36px 20px;background:var(--soft)}
 .it footer{text-align:center;padding:24px 20px 32px;font-size:12px;color:var(--gray);border-top:3px solid var(--lime)}
 @media(max-width:600px){.it article{grid-template-columns:1fr}.it figure{order:-1;text-align:left}.it figure img{width:100%;height:170px;border-radius:18px}.it-ghost{width:100%}}
 `;
 
-export function ItinerarioView({ data, whatsapp }: { data: Itinerario; whatsapp: string | null }) {
+export function ItinerarioView({ data, whatsapp, compartir }: { data: Itinerario; whatsapp: string | null; /** REQ-12288: solo para el comprador. */ compartir?: { url: string; vence: string } | null }) {
   const t = T[data.lang];
   const hero = data.dias.flatMap((d) => d.piezas).find((p) => p.foto && !p.credito)?.foto;
   const wa = (whatsapp ?? "").replace(/\D/g, "");
@@ -59,7 +60,7 @@ export function ItinerarioView({ data, whatsapp }: { data: Itinerario; whatsapp:
             <section key={d.fecha}>
               <h2>{longDayIn(d.fecha, data.lang)}</h2>
               {d.piezas.map((p) => (
-                <article key={p.ref} className={`${p.estado}${p.foto ? "" : " solo"}`}>
+                <article key={p.ref || `${p.titulo}-${p.hora}`} className={`${p.estado}${p.foto ? "" : " solo"}`}>
                   <div>
                     <span className={`it-pill ${p.estado}`}>{t[p.estado === "confirmada" ? 2 : p.estado === "pendiente" ? 3 : 4]}</span>
                     <h3>{p.hora ? `${p.hora} · ` : ""}{p.titulo}</h3>
@@ -78,6 +79,14 @@ export function ItinerarioView({ data, whatsapp }: { data: Itinerario; whatsapp:
             </section>
           ))}
         </main>
+        {compartir && (
+          <div className="it-help">
+            <p><b>{t[17]}</b></p>
+            <p className="it-gray">{t[18]} {longDayIn(compartir.vence, data.lang)}.</p>
+            <input readOnly value={compartir.url} aria-label={t[17]} className="it-enlace" />
+            <a className="it-ghost" href={`https://wa.me/?text=${encodeURIComponent(compartir.url)}`} target="_blank" rel="noopener noreferrer">{t[19]}</a>
+          </div>
+        )}
         {wa && <div className="it-help"><p>{t[11]}</p><a className="it-cta" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">{t[12]}</a></div>}
         <footer><b>TRAVELPUZZLE · Armamos tu viaje</b><br />RNT 0410005dffc63 · travelpuzzle.com.mx<br />{t[16]} {longDayIn(data.al, data.lang)}</footer>
       </div>
