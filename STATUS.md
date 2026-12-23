@@ -5,7 +5,7 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11792 | Misión y visión en /nosotros en 6 idiomas | NUEVO (PO 22-12) | `src/about/lib/content.ts` | `src/about/lib/content.test.ts` | EN CURSO (falta OK visual del PO) |
+| REQ-11792 | Misión y visión en /nosotros en 6 idiomas | NUEVO (PO 22-12) | `src/about/lib/content.ts` | `src/about/lib/content.test.ts` | CUMPLIDO |
 | REQ-11794 | Preguntar cada tipo nuevo una sola vez y sin basura del proveedor | NUEVO | src/proveedores/lib/decision-tipo.ts, src/taxonomy/lib/tipo-nuevo.ts, src/scripts/tangol-sync.ts | src/proveedores/lib/decision-tipo.test.ts | EN CURSO |
 | REQ-11839 | Toda respuesta de proveedor llega a Adri por WhatsApp con resumen y decisión | NUEVO | src/proveedores/entrante.ts, src/proveedores/lib/aviso-respuesta.ts, src/proveedores/lib/decision-po.ts, src/proveedores/decision-po.ts | src/proveedores/entrante-aviso.test.ts, src/proveedores/lib/aviso-respuesta.test.ts | EN CURSO |
 | REQ-11840 | Un contacto nuevo que contesta un hilo conocido cuenta como ese proveedor | NUEVO | src/proveedores/entrante.ts, src/proveedores/repository.ts | src/proveedores/entrante-aviso.test.ts | EN CURSO |
