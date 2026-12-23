@@ -3,7 +3,7 @@
 // npx vitest run src/ops/requisitos-tabla.test.ts
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { celdas, filasConCeldasDeMas, filasDeRequisitos } from "./lib/requisitos-evidencia";
+import { celdas, filasConCeldasDeMas, filasDeRequisitos, filasSinEstadoValido } from "./lib/requisitos-evidencia";
 import { filas } from "../scripts/dependencias-detenidas";
 
 const tabla = (filas: string[]) => ["| ID | Tipo | Estado |", "|---|---|---|", ...filas].join("\n");
@@ -32,5 +32,16 @@ describe("REQ-11122: celdas con «|» escapado en la tabla de requisitos", () =>
 
   it("REQ-11122: en este repo, ninguna fila de docs/requisitos.md tiene más celdas que su encabezado", () => {
     expect(filasConCeldasDeMas(readFileSync("docs/requisitos.md", "utf8"))).toEqual([]);
+  });
+});
+
+describe("REQ-11949: estado legible en cada fila", () => {
+  it("REQ-11949: falla con un estado que no está en la lista y acepta los válidos", () => {
+    const md = tabla(["| REQ-1 | CÓDIGO | CUMPLIDO (PR 1) |", "| REQ-2 | CÓDIGO | Hallazgo suelto |", "| REQ-3 | CÓDIGO | ver A|B |"]);
+    expect(filasSinEstadoValido(md)).toEqual(["REQ-2", "REQ-3"]);
+  });
+
+  it("REQ-11949: en este repo todas las filas tienen un estado válido", () => {
+    expect(filasSinEstadoValido(readFileSync("docs/requisitos.md", "utf8"))).toEqual([]);
   });
 });
