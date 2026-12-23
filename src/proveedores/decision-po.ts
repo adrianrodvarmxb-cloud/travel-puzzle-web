@@ -15,7 +15,8 @@ export async function decidirPorWhatsApp(texto: string, deps: DepsDecision): Pro
   if (!c) return { ok: false, respuesta: "No reconocí esa decisión. Revísala en el panel de proveedores." };
   const p = (await deps.repo.todos()).find((x) => x.id === c.proveedorId);
   if (!p) return { ok: false, respuesta: "No encontré ese proveedor. Revísalo en el panel de proveedores." };
-  if (c.tipo === "dejar") return { ok: true, respuesta: `Ok, las preguntas de ${p.nombre} siguen abiertas en la ficha.` };
+  // REQ-11839: sin preguntas abiertas no se habla de ellas.
+  if (c.tipo === "dejar") return { ok: true, respuesta: abiertas(p.preguntas ?? []).length ? `Ok, las preguntas de ${p.nombre} siguen abiertas en la ficha.` : `Ok, no hago nada con ${p.nombre}; su correo queda en la ficha.` };
   const antes = p.preguntas ?? [];
   const cerrables = abiertas(antes).filter((q) => c.ids.includes(q.id));
   if (!cerrables.length) return { ok: false, respuesta: `No encontré esas preguntas abiertas de ${p.nombre}; ya estaban cerradas o cambiaron.` };

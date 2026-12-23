@@ -4,6 +4,7 @@ import { isFichaPath } from "@/seo/lib/ficha-contract";
 import { buildSitemaps } from "@/seo/lib/sitemaps";
 import { fx, tour, words } from "../fixtures/destinos";
 import { atraccionCopy, atraccionEn, atraccionLangs, atracciones, esAtraccionPath } from "./atracciones";
+import { atraccionesDestacadas, etiquetaAtraccion, paginaExacta, sugerirAtracciones } from "@/search/lib/pagina-destino";
 import { ATRACCIONES } from "./atracciones-lista";
 import { destinationTree } from "./catalog";
 import { atraccionPage, sitemapInput } from "./page-model";
@@ -39,7 +40,7 @@ describe("REQ-11579: página por atracción", () => {
     expect(m.meta.title).toBe("Pirámides de Teotihuacán: tours | Travel Puzzle");
     expect(m.meta.index).toBe(true);
     expect(m.h1).toBe("Pirámides de Teotihuacán: tours y excursiones");
-    expect(m.intro).toContain("compara 3 tours y excursiones");
+    expect(m.intro).toContain("Compara 3 tours y excursiones");
     expect(m.crumbs.map((c) => c.href)).toEqual(["/", "/destinos", "/destinos/mx", "/destinos/mx/san-juan-teotihuacan", "/destinos/mx/san-juan-teotihuacan/piramides-de-teotihuacan"]);
     const lista = (m.jsonLd as { "@type": string; itemListElement: unknown[] }[]).find((x) => x["@type"] === "ItemList")!;
     expect(lista.itemListElement).toHaveLength(3);
@@ -84,6 +85,13 @@ describe("REQ-11579: página por atracción", () => {
     expect(atracciones(arbol(tres), { pais: "mx", ciudad: "cancun" })).toEqual([]);
   });
 
+  it("REQ-11759: la introducción nombra a Mila, no a un asesor, en los 6 idiomas", () => {
+    for (const l of ["es", "en", "pt", "fr", "de", "it"] as const) {
+      const { intro } = atraccionCopy(ver(tres)!, l, "X");
+      expect(intro).toContain("Mila");
+      expect(intro).not.toMatch(/asesor|advisor|assessor|conseiller|berat|consulente/i);
+    }
+  });
   it("REQ-11579: con tours de otras ciudades, la introducción no dice que todos salen de la ciudad", () => {
     expect(atraccionPage(ver(tres)!, { country: "México", city: "San Juan Teotihuacán" }, site).intro).not.toContain("San Juan");
   });
@@ -98,5 +106,29 @@ describe("REQ-11579: página por atracción", () => {
     expect(isFichaPath("/destinos/ar/el-calafate/perito-moreno")).toBe(false);
     const from = "/destinos/ar/el-calafate";
     expect(discoverPages([{ from, pattern: "^/destinos/ar/el-calafate/[^/?#]+$", take: 1, required: true }], { [from]: [`${from}/perito-moreno`, `${from}/minitrekking`] }).pages).toEqual([`${from}/minitrekking`]);
+  });
+});
+
+describe("REQ-11759: buscar un destino o una atracción abre su página", () => {
+  const t = arbol([...tres, tour(10, 1, { title: "Coyoacán 1" }), tour(10, 1, { title: "Coyoacán 2" }), tour(10, 1, { title: "Coyoacán 3" })]);
+  it("REQ-11759: sugiere la atracción por su nombre, a medias, sin acentos y en inglés", () => {
+    for (const q of ["piramides teoti", "Teotihuacan Pyramids", "TEOTIHUACÁN"]) expect(sugerirAtracciones(t, q)[0]?.href, q).toBe("/destinos/mx/san-juan-teotihuacan/piramides-de-teotihuacan");
+    expect(sugerirAtracciones(t, "louvre")).toEqual([]);
+    expect(sugerirAtracciones(t, "  ")).toEqual([]);
+  });
+  it("REQ-11759: el nombre exacto de ciudad, país o atracción da su página; otro texto o dos ciudades iguales, la lista", () => {
+    expect(paginaExacta([t], "ciudad de mexico")).toBe("/destinos/mx/ciudad-de-mexico");
+    expect(paginaExacta([t], "México")).toBe("/destinos/mx");
+    expect(paginaExacta([t], "coyoacan")).toBe("/destinos/mx/ciudad-de-mexico/coyoacan");
+    expect(paginaExacta([t], "tour en coyoacan")).toBeNull();
+    const doble = [{ ...t[0], cities: t[0].cities.map((c) => ({ ...c, name: "Igual" })) }];
+    expect(paginaExacta([doble], "igual")).toBeNull();
+  });
+  it("REQ-11759: el bloque de /destinos no repite una ciudad más de lo permitido", () => {
+    expect(atraccionesDestacadas(t, 24, 1).length).toBeLessThanOrEqual(new Set(t.flatMap((c) => c.cities)).size);
+    expect(atraccionesDestacadas(t, 1)).toHaveLength(1);
+    const con = (es: string) => ({ atraccion: { es, en: es } }) as Parameters<typeof etiquetaAtraccion>[0];
+    expect(etiquetaAtraccion(con("Casco Antiguo"), "es", "Panamá")).toBe("Casco Antiguo, Panamá");
+    expect(etiquetaAtraccion(con("Castillo de Praga"), "es", "Praga")).toBe("Castillo de Praga");
   });
 });
