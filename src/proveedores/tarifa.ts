@@ -2,6 +2,7 @@
 // Sin la confirmación del PO no cambia nada: ni anexo, ni precio, ni respuesta al proveedor.
 import { armarCorreo, type Correo } from "./lib/correo";
 import { asuntoRespuesta } from "./lib/borrador";
+import { quitarCitado } from "./lib/gmail";
 import { codigoAviso, correoEnterados, correoPideFecha, estadoInicial, leerCambio, leerFecha, pareceCambioTarifa, precioNuevo, puedeConfirmar, renglonDelAviso, textoAvisoPO, yaRige, type Moneda } from "./lib/tarifas";
 import { aplicarPlan, correoEnteradosDetalle, correoPideConcepto, leerConceptos, lineaConcepto, planPrecios, type CambioConcepto, type CambioPrecio, type ViajePrecios } from "./lib/tarifas";
 import type { MarkupRates } from "../trips/lib/markup";
@@ -12,6 +13,8 @@ export interface PrecioViaje { moneda: string; adult: number | null }
 export interface DepsTarifa {
   repo: TarifasRepo;
   enviar: (c: Correo) => Promise<string>;
+  /** REQ-11156: lo que Mila le pregunta al proveedor queda como borrador; sale solo con el sí del PO. */
+  preguntar: (c: Correo, p: ProveedorFila) => Promise<unknown>;
   hoy: string;
   /** REQ-1580: WhatsApp al PO por el puente de Mila (REQ-1663); sin puente, el aviso solo queda en /admin/tarifas. */
   avisarPO?: (texto: string) => Promise<void>;
@@ -51,7 +54,8 @@ async function notificar(p: ProveedorFila, a: Aviso, deps: DepsTarifa) {
 }
 
 // REQ-1672, REQ-1582: revisa cada respuesta de un proveedor. Devuelve el aviso creado o completado.
-export async function revisarTarifa(p: ProveedorFila, m: MensajeProveedor, deps: DepsTarifa): Promise<Aviso | null> {
+export async function revisarTarifa(p: ProveedorFila, mensaje: MensajeProveedor, deps: DepsTarifa): Promise<Aviso | null> {
+  const m = { ...mensaje, texto: quitarCitado(mensaje.texto) }; // lo citado es nuestro correo, no un aviso del proveedor
   const ahora = deps.hoy;
   // REQ-1582: si esperábamos la fecha, la toma de esta respuesta.
   const esperando = (await deps.repo.avisos(["falta_fecha"])).find((a) => a.proveedorId === p.id);
@@ -85,17 +89,14 @@ export async function revisarTarifa(p: ProveedorFila, m: MensajeProveedor, deps:
   if (!r && !anexo.length) return avisoPorConcepto(p, m, c, deps); // REQ-11695: sin anexo de netos (REQ-10533)
   const a = await deps.repo.crearAviso({ id: deps.nuevoId(), proveedorId: p.id, mensajeId: m.messageId, asunto: m.asunto, texto: m.texto, tarifaId: r?.id ?? null,
     netoAntes: c.netoAntes ?? r?.neto ?? null, netoNuevo: c.netoNuevo ?? null, moneda: c.moneda ?? r?.moneda ?? null, desde: c.desde ?? null, estado: estadoInicial(c), createdAt: ahora }, ahora);
-  if (a.estado === "falta_fecha") {
-    const correo = armarCorreo({ para: p.correos.filter((x) => !p.correosInvalidos.includes(x)), asunto: asuntoRespuesta(m.asunto || `Travel Puzzle · ${p.nombre}`), cuerpo: correoPideFecha(p.idioma, p.contacto || undefined), idioma: p.idioma, inReplyTo: m.messageId });
-    if (correo) await deps.enviar(correo);
-  }
+  if (a.estado === "falta_fecha") await pedirFecha(p, m, deps);
   await notificar(p, a, deps);
   return a;
 }
 
 async function pedirFecha(p: ProveedorFila, m: MensajeProveedor, deps: DepsTarifa, cuerpo?: string) {
   const correo = armarCorreo({ para: p.correos.filter((x) => !p.correosInvalidos.includes(x)), asunto: asuntoRespuesta(m.asunto || `Travel Puzzle · ${p.nombre}`), cuerpo: cuerpo ?? correoPideFecha(p.idioma, p.contacto || undefined), idioma: p.idioma, inReplyTo: m.messageId });
-  if (correo) await deps.enviar(correo);
+  if (correo) await deps.preguntar(correo, p); // REQ-11156
 }
 
 // REQ-11695: aviso sin anexo. Guarda los precios que nombra; si trae un monto sin decir a qué precio aplica, no cambia

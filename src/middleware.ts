@@ -6,6 +6,7 @@ import { toursKindRedirect } from '@/trips/lib/public';
 import { localeStep } from '@/i18n/middleware';
 import { withEdgeCache } from '@/perf/edge-cache';
 import { httpToHttps, wwwToApex } from '@/seo/lib/host-canonico';
+import { esRutaAdmin } from '@/trips/lib/admin-routes';
 
 export async function middleware(request: NextRequest) {
   // REQ-11526: www → dominio sin www (301), antes que cualquier otra regla.
@@ -77,8 +78,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Admin-only routes
-  const adminRoutes = ['/dashboard', '/admin/viajes', '/admin/solicitudes', '/admin/resenas']; // REQ-11021
-  const isAdminRoute = adminRoutes.some(route => pathname.startsWith(route));
+  const isAdminRoute = esRutaAdmin(pathname); // REQ-11021, REQ-12231
   
   if (isAdminRoute) {
     if (!session?.user) {
