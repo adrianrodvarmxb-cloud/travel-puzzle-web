@@ -91,7 +91,7 @@ export default async function ReservarPage({ params, searchParams }: Props) {
         }
     }
     // REQ-11324: el encabezado también en pesos finales («MXN $3,531 por persona»), como la ficha.
-    const page = { ...base, summary: { ...base.summary, priceText: summaryPriceText(f.price, base.summary.priceText, fx, lang), priceNote: summaryEquivalentText(f.price, fx, lang) }, tangol, tangolDetails };
+    const page = { ...base, summary: { ...base.summary, priceText: [summaryPriceText(f.price, base.summary.priceText, fx, lang), tangol?.desdeNota].filter(Boolean).join(' ') || null /* REQ-11904 */, priceNote: summaryEquivalentText(f.price, fx, lang) }, tangol, tangolDetails };
 
     // REQ-11764: la liga para volver a este paso, con lo elegido, viaja en el mensaje a Mila.
     const vuelta = tangol && absoluteUrl(env.SITE_URL ?? 'https://travelpuzzle.com.mx', `${base.steps[0].href.split('?')[0]}?${tangolQuery({ paso: base.current, date: tangol.date, option: tangol.option?.code ?? null, people: tangol.people })}`);

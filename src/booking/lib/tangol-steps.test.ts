@@ -217,3 +217,27 @@ describe("REQ-11324: los pasos de /reservar muestran pesos finales (REQ-11211, o
     expect(m.quoteView?.total).toBe("MXN $2,287");
   });
 });
+
+describe("REQ-11904: el «Desde» dice desde cuántas personas aplica", () => {
+  const grupo: TangolRates = { ...rates, blackouts: [], rates: [
+    { option: "B", currency: "USD", paxFrom: 1, paxTo: 1, rackAdult: 200, rackChild: null, rackInfant: null, validFrom: "2026-12-01", validTo: "2027-03-31" },
+    { option: "B", currency: "USD", paxFrom: 2, paxTo: 10, rackAdult: 100, rackChild: null, rackInfant: null, validFrom: "2026-12-01", validTo: "2027-03-31" },
+  ] };
+  const paso = { ...base, rates: grupo, query: { paso: "people", fecha: "2026-12-01", opcion: "B" } };
+
+  it("REQ-11904: con precio de grupo lo dice en el encabezado, en el calendario y en el horario", () => {
+    const m = tangolSteps(paso);
+    expect(m.desdeNota).toBe("con 2 o más personas");
+    expect(m.calendar?.copy.note).toContain("con 2 o más personas");
+    expect(m.options[0].grupo).toBe("con 2 o más personas");
+    expect(tangolSteps({ ...paso, lang: "en" }).desdeNota).toBe("for 2 or more people");
+  });
+
+  it("REQ-11904: si el precio vale para una persona, no dice nada", () => {
+    const solo = { ...rates, rates: rates.rates.filter((r) => r.option === "B") }; // B vale de 1 a 10
+    const m = tangolSteps({ ...base, rates: solo, query: { paso: "people", fecha: "2026-12-01", opcion: "B" } });
+    expect(m.desdeNota).toBeNull();
+    expect(m.options[0].grupo).toBeNull();
+    expect(m.calendar?.copy.note).not.toContain("o más");
+  });
+});
