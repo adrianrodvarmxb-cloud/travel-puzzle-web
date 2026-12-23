@@ -44,8 +44,8 @@ describe("REQ-11313: Google Analytics 4 con consentimiento", () => {
 
   it("REQ-11313: cargarGa mete gtag.js una sola vez con consentimiento y config", () => {
     const head: { src: string }[] = [];
-    const doc = { createElement: () => ({ async: false, src: "" }), head: { appendChild: (s: { src: string }) => head.push(s) }, addEventListener: () => {} } as unknown as Document;
-    const w = {} as VentanaGa;
+    const doc = { createElement: () => ({ async: false, src: "" }), head: { appendChild: (s: { src: string }) => head.push(s) }, addEventListener: () => {}, querySelector: () => null } as unknown as Document;
+    const w = { location: new URL("https://travelpuzzle.com.mx/destinos/pe"), history: { pushState() {}, replaceState() {} }, addEventListener() {} } as unknown as VentanaGa;
     cargarGa(w, doc, "/destinos/pe");
     cargarGa(w, doc, "/destinos/pe");
     expect(head).toHaveLength(1);
@@ -57,8 +57,8 @@ describe("REQ-11313: Google Analytics 4 con consentimiento", () => {
 
   it("REQ-11750: compartir en LinkedIn manda share_linkedin con el pilar; otro enlace no manda nada", () => {
     let clic: (e: unknown) => void = () => {};
-    const doc = { createElement: () => ({}), head: { appendChild: () => {} }, addEventListener: (_: string, f: typeof clic) => { clic = f; } } as unknown as Document;
-    const w = { location: { pathname: "/blog/peru/laguna-humantay-desde-cusco" } } as unknown as VentanaGa;
+    const doc = { createElement: () => ({}), head: { appendChild: () => {} }, addEventListener: (_: string, f: typeof clic) => { clic = f; }, querySelector: () => null } as unknown as Document;
+    const w = { location: new URL("https://travelpuzzle.com.mx/blog/peru/laguna-humantay-desde-cusco"), history: { pushState() {}, replaceState() {} }, addEventListener() {} } as unknown as VentanaGa;
     cargarGa(w, doc, "/");
     const eventos = () => (w.dataLayer as IArguments[]).map((a) => Array.from(a)).filter((a) => a[0] === "event");
     clic({ target: { closest: () => null } });
