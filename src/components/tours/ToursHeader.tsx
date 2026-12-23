@@ -26,9 +26,9 @@ export function ToursHeader({ total, lastUpdated, search, onSearch, sort, onSort
   const { t, language } = useLanguage();
   const [q, setQ] = useState(search);
   useEffect(() => setQ(search), [search]);
-  // REQ-290/293: destino → se busca aquí mismo (REQ-122 lo filtra); tour o tipo de actividad → su página
+  // REQ-11759: destino, atracción, tour o tipo de actividad → su página; un destino sin página se busca aquí mismo (REQ-122).
   const pick = (item: SuggestItem) => {
-    if (item.group === 'destination' || item.group === 'didYouMean') { setQ(item.label); onSearch(item.label); }
+    if ((item.group === 'destination' || item.group === 'didYouMean') && item.href.includes('search=')) { setQ(item.label); onSearch(item.label); }
     else window.location.assign(item.href);
   };
   const s = useSearchSuggest(q, language, suggest, pick);
@@ -45,7 +45,7 @@ export function ToursHeader({ total, lastUpdated, search, onSearch, sort, onSort
         <form
           role="search"
           onSubmit={(e) => { e.preventDefault(); s.close(); onSearch(q.trim()); }}
-          className="flex max-w-3xl flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl sm:flex-row"
+          className="relative z-30 flex max-w-3xl flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl sm:flex-row"
         >
           <label htmlFor="tours-search" className="sr-only">{t('tours.filters.search')}</label>
           <div className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white px-4 ${suggest ? 'relative' : ''}`}>

@@ -48,7 +48,7 @@ describe("REQ-103: llms.txt", () => {
   });
   // REQ-11250: la explicación definida del free tour se conserva.
   it("REQ-11250: La Primera Pieza conserva la explicación definida del free tour", () => {
-    expect(llmsTxt({ siteUrl: "https://t.mx", destinations })).toContain("reservar es gratis y al final");
+    expect(llmsTxt({ siteUrl: "https://t.mx", destinations })).toContain("reservas sin pagar y al final");
   });
 });
 
@@ -92,5 +92,14 @@ describe("REQ-11467: los lectores de vista previa sí leen enlaces con utm, gcli
       expect(g).not.toMatch(/utm_|gclid|fbclid/);
       for (const p of ["/api/", "/admin/", "/mi-cuenta", "/reservar"]) expect(g).toContain(`Disallow: ${p}`);
     }
+  });
+});
+
+describe("REQ-11754: llms.txt completo", () => {
+  it("REQ-11754: enlaza las regiones y el mapa del sitio", () => {
+    const l = llmsTxt({ siteUrl: "https://t.mx", destinations: [], regions: [{ name: "Viajes a Europa", url: "https://t.mx/destinos/europa" }] });
+    expect(l).toContain("## Regiones");
+    expect(l).toContain("(https://t.mx/destinos/europa)");
+    expect(l).toContain("(https://t.mx/sitemap.xml)");
   });
 });

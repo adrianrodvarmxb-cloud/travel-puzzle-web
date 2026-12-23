@@ -45,6 +45,14 @@ export function atracciones(tree: CountryNode[], en?: { pais: string; ciudad: st
   return ATRACCIONES.filter((a) => !en || (a.pais === en.pais && (a.ciudad === en.ciudad || a.cerca?.includes(en.ciudad)))).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
 }
 
+// REQ-11759: solo arma las que pasan por nombre (es, en); el buscador no recorre la lista entera.
+export function atraccionesPorNombre(tree: CountryNode[], pasa: (nombres: string[]) => boolean): AtraccionPagina[] {
+  return ATRACCIONES.filter((a) => pasa([a.es, a.en])).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
+}
+// REQ-11731: las que visita un tour o viaje. Un viaje y un tour pueden repetir id: se compara también el tipo.
+export const atraccionesDelTour = (tree: CountryNode[], en: { pais: string; ciudad: string }, tour: { id: TourCardModel["id"]; kind: TourCardModel["kind"] }): AtraccionPagina[] =>
+  atracciones(tree, en).filter((a) => a.tours.some((t) => t.id === tour.id && t.kind === tour.kind));
+
 export const atraccionNombre = (a: Atraccion, lang: string) => (lang === "es" ? a.es : a.en);
 
 // REQ-11579: español siempre; inglés solo si la ciudad se indexa en inglés y 3 o más tours tienen título en inglés.
@@ -56,12 +64,12 @@ export function atraccionLangs(p: AtraccionPagina): SupportedLanguage[] {
 
 type Copy = { seccion: string; h1: string; titulo: string; intro: string };
 const COPY: Record<SupportedLanguage, Copy> = {
-  es: { seccion: "Atracciones", h1: "{n}: tours y excursiones", titulo: "{n}: tours en {c}", intro: "{n}: compara {t} tours y excursiones. Un asesor te ayuda en español por WhatsApp." },
-  en: { seccion: "Attractions", h1: "{n}: tours and day trips", titulo: "{n}: tours in {c}", intro: "{n}: compare {t} tours and day trips. An advisor helps you on WhatsApp." },
-  pt: { seccion: "Atrações", h1: "{n}: passeios e excursões", titulo: "{n}: passeios em {c}", intro: "{n}: compare {t} passeios e excursões. Um assessor ajuda você pelo WhatsApp." },
-  fr: { seccion: "Attractions", h1: "{n} : visites et excursions", titulo: "{n} : visites à {c}", intro: "{n} : comparez {t} visites et excursions. Un conseiller vous aide sur WhatsApp." },
-  de: { seccion: "Sehenswürdigkeiten", h1: "{n}: Touren und Ausflüge", titulo: "{n}: Touren in {c}", intro: "{n}: {t} Touren und Ausflüge im Vergleich. Beratung über WhatsApp." },
-  it: { seccion: "Attrazioni", h1: "{n}: tour ed escursioni", titulo: "{n}: tour a {c}", intro: "{n}: confronta {t} tour ed escursioni. Un consulente ti aiuta su WhatsApp." },
+  es: { seccion: "Atracciones", h1: "{n}: tours y excursiones", titulo: "{n}: tours en {c}", intro: "¿Quieres conocer {n}? Compara {t} tours y excursiones por precio, duración y lo que incluyen, y elige el que va con tu viaje. Si dudas, Mila, nuestra asistente con IA, te ayuda en español por WhatsApp." },
+  en: { seccion: "Attractions", h1: "{n}: tours and day trips", titulo: "{n}: tours in {c}", intro: "{n}: compare {t} tours and day trips. Mila, our AI assistant, helps you on WhatsApp." },
+  pt: { seccion: "Atrações", h1: "{n}: passeios e excursões", titulo: "{n}: passeios em {c}", intro: "{n}: compare {t} passeios e excursões. A Mila, nossa assistente de IA, ajuda você pelo WhatsApp." },
+  fr: { seccion: "Attractions", h1: "{n} : visites et excursions", titulo: "{n} : visites à {c}", intro: "{n} : comparez {t} visites et excursions. Mila, notre assistante IA, vous aide sur WhatsApp." },
+  de: { seccion: "Sehenswürdigkeiten", h1: "{n}: Touren und Ausflüge", titulo: "{n}: Touren in {c}", intro: "{n}: {t} Touren und Ausflüge im Vergleich. Mila, unsere KI-Assistentin, hilft dir über WhatsApp." },
+  it: { seccion: "Attrazioni", h1: "{n}: tour ed escursioni", titulo: "{n}: tour a {c}", intro: "{n}: confronta {t} tour ed escursioni. Mila, la nostra assistente IA, ti aiuta su WhatsApp." },
 };
 // REQ-11579: textos con datos reales (conteo y ciudad), sin afirmar nada de la atracción.
 export function atraccionCopy(p: AtraccionPagina, lang: SupportedLanguage, ciudad: string): Copy {
