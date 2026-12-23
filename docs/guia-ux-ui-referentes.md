@@ -12,6 +12,8 @@ Adri, 22-12-2026: «guías de Nielsen Norman, Apple, Google y Baymard, esto mét
 
 Fuentes leídas en su página el 22-12-2026. Clave: NN = Nielsen Norman Group, HIG = Apple, M3 = Material 3 de Google, BAY = Baymard.
 
+6. Antes de publicar cualquier cambio visible se pasa la pantalla por esta guía, se aplican las mejoras que salgan y se citan sus claves en la tarjeta del OK visual (REQ-11824; Adri, 22-12-2026).
+
 ## Botones
 | Clave | Regla | Fuente |
 |---|---|---|

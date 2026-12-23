@@ -26,6 +26,7 @@ import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { hoursFromPolicyText, singleCancellation } from "../lib/cancellation";
 import { dificultadDesdeTexto } from "@/taxonomy/lib/difficulty";
 import { departureTimes, whiteLabelList, whiteLabelText } from "@/tours/lib/practical-info";
+import { notaEntradas } from "../lib/promesas"; // REQ-11974
 import { tipGuide } from "@/tours/lib/tip-guide";
 import { visaPorPaises } from "@/ficha/lib/visa-pais";
 
@@ -157,7 +158,7 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
     visa: visaPorPaises([i.country.code], i.lang), // REQ-11473: requisitos por país (pasaporte mexicano), con fuente
     requirements: providerLines(r.physicalRequirements), // REQ-10924, REQ-10974
     cancellation: free ? freeTourCancellation(i.lang) : paidTourCancellation(r.cancellationPolicy), // REQ-10923, REQ-10924
-    notes: providerLines(r.providerNotes), // REQ-10974
+    notes: [...providerLines(r.providerNotes) /* REQ-10974 */, ...[free ? null : notaEntradas(strs(r.includes), i.lang)].filter((n): n is string => n !== null) /* REQ-11974 */],
     tipGuide: free ? tipGuide(i.country.code, i.lang) : null, // REQ-10921
     operator: underTitleOperator(providerId, r.providerTitle),
     booking: { mode: "calendar", chargedBy: free ? "none" : "provider", leadHours: null },
