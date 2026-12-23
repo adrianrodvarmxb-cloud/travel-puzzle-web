@@ -1,0 +1,276 @@
+{
+ "_nota": "Forma de tarifarios y avisos reales de proveedores sin API; nombres, montos y textos inventados. «esperado» lo lee la prueba, no va en la lista.",
+ "lista": {
+  "version": 1,
+  "generadoEn": "2026-12-13",
+  "origen": "proveedores/cambios-para-la-pagina.md",
+  "alcance": {
+   "fuera": [
+    "tangol"
+   ],
+   "dentro": [
+    "exotic-escapes",
+    "fantastica-china"
+   ]
+  },
+  "cambios": [
+   {
+    "id": "m-1",
+    "proveedor": "exotic-escapes",
+    "tipo": "precio",
+    "producto": "Ruta ejemplo de 7 días",
+    "neto": {
+     "monto": 420,
+     "moneda": "USD",
+     "anterior": 400,
+     "montoVerificado": 420
+    },
+    "desde": "2027-04-01",
+    "fuente": {
+     "mensajeId": "<ejemplo-1@proveedor.test>",
+     "fecha": "2026-12-11",
+     "adjunto": "tarifario-ejemplo.pdf",
+     "pagina": 8
+    },
+    "concepto": "temporada",
+    "nombre": "abr-sep, 3 estrellas"
+   },
+   {
+    "id": "m-2",
+    "proveedor": "exotic-escapes",
+    "tipo": "precio",
+    "producto": "Ruta ejemplo de 7 días",
+    "neto": {
+     "monto": 470,
+     "moneda": "USD",
+     "anterior": 450,
+     "montoVerificado": 470
+    },
+    "desde": "2027-04-01",
+    "fuente": {
+     "mensajeId": "<ejemplo-1@proveedor.test>",
+     "fecha": "2026-12-11",
+     "adjunto": "tarifario-ejemplo.pdf",
+     "pagina": 8
+    },
+    "concepto": "temporada",
+    "nombre": "abr-sep, 4 estrellas"
+   },
+   {
+    "id": "m-3",
+    "proveedor": "exotic-escapes",
+    "tipo": "precio",
+    "producto": "Ruta ejemplo de 7 días",
+    "neto": {
+     "monto": 660,
+     "moneda": "USD",
+     "anterior": 540,
+     "montoVerificado": 660
+    },
+    "desde": "2027-04-01",
+    "fuente": {
+     "mensajeId": "<ejemplo-1@proveedor.test>",
+     "fecha": "2026-12-11",
+     "adjunto": "tarifario-ejemplo.pdf",
+     "pagina": 8
+    },
+    "concepto": "temporada",
+    "nombre": "abr-sep, 5 estrellas"
+   },
+   {
+    "id": "m-4",
+    "proveedor": "exotic-escapes",
+    "tipo": "precio",
+    "producto": "Ruta ejemplo de 7 días",
+    "neto": {
+     "monto": 500,
+     "moneda": "USD",
+     "anterior": 500,
+     "montoVerificado": 500
+    },
+    "desde": "2027-04-01",
+    "fuente": {
+     "mensajeId": "<ejemplo-1@proveedor.test>",
+     "fecha": "2026-12-11",
+     "adjunto": "tarifario-ejemplo.pdf",
+     "pagina": 8
+    },
+    "concepto": "temporada",
+    "nombre": "oct-mar, 3 estrellas"
+   },
+   {
+    "id": "s-1",
+    "proveedor": "exotic-escapes",
+    "tipo": "precio",
+    "producto": "Ruta ejemplo de 7 días",
+    "neto": {
+     "monto": 230,
+     "moneda": "USD",
+     "anterior": 250,
+     "montoVerificado": 230
+    },
+    "desde": "2027-04-01",
+    "fuente": {
+     "mensajeId": "<ejemplo-1@proveedor.test>",
+     "fecha": "2026-12-11",
+     "adjunto": "tarifario-ejemplo.pdf",
+     "pagina": 8
+    },
+    "concepto": "extra",
+    "nombre": "suplemento individual abr-sep"
+   },
+   {
+    "id": "a-1",
+    "proveedor": "exotic-escapes",
+    "tipo": "precio",
+    "producto": "Ruta ejemplo de 7 días",
+    "neto": {
+     "monto": 590,
+     "moneda": "USD",
+     "anterior": 560
+    },
+    "desde": "2027-04-01",
+    "fuente": {
+     "mensajeId": "<ejemplo-1@proveedor.test>",
+     "fecha": "2026-12-11",
+     "adjunto": "tarifario-ejemplo.pdf",
+     "pagina": 8
+    },
+    "concepto": "temporada",
+    "nombre": "salidas con asterisco"
+   },
+   {
+    "id": "a-2",
+    "proveedor": "exotic-escapes",
+    "tipo": "precio",
+    "producto": "Ruta ejemplo de 7 días",
+    "neto": {
+     "monto": 610,
+     "moneda": "USD",
+     "anterior": 580,
+     "montoVerificado": 616
+    },
+    "desde": "2027-04-01",
+    "fuente": {
+     "mensajeId": "<ejemplo-1@proveedor.test>",
+     "fecha": "2026-12-11",
+     "adjunto": "tarifario-ejemplo.pdf",
+     "pagina": 8
+    },
+    "concepto": "temporada",
+    "nombre": "oct-mar, 4 estrellas"
+   },
+   {
+    "id": "a-3",
+    "proveedor": "exotic-escapes",
+    "tipo": "precio",
+    "producto": "Ruta ejemplo de 7 días",
+    "neto": {
+     "monto": 480,
+     "moneda": "USD",
+     "anterior": 460,
+     "montoVerificado": 480
+    },
+    "desde": "2027-04-01",
+    "fuente": {
+     "mensajeId": "<ejemplo-1@proveedor.test>",
+     "fecha": "2026-12-11",
+     "adjunto": "tarifario-ejemplo.pdf",
+     "pagina": 8
+    }
+   },
+   {
+    "id": "a-4",
+    "proveedor": "exotic-escapes",
+    "tipo": "precio",
+    "producto": "Ruta ejemplo de 7 días",
+    "neto": {
+     "monto": 700,
+     "moneda": "USD",
+     "montoVerificado": 700
+    },
+    "desde": "2027-04-01",
+    "fuente": {
+     "mensajeId": "<ejemplo-1@proveedor.test>",
+     "fecha": "2026-12-11",
+     "adjunto": "tarifario-ejemplo.pdf",
+     "pagina": 8
+    },
+    "concepto": "temporada",
+    "nombre": "categoría nueva"
+   },
+   {
+    "id": "c-1",
+    "proveedor": "fantastica-china",
+    "tipo": "condiciones",
+    "producto": "Ruta ejemplo de 7 días",
+    "texto": "Los gastos de cancelación se fijan caso por caso en la confirmación.",
+    "fuente": {
+     "mensajeId": "<ejemplo-2@proveedor.test>",
+     "fecha": "2026-12-11"
+    }
+   },
+   {
+    "id": "d-1",
+    "proveedor": "exotic-escapes",
+    "tipo": "disponibilidad",
+    "producto": "Ruta ejemplo de 7 días",
+    "texto": "Solo salen los sábados de la lista; los demás se cierran.",
+    "fuente": {
+     "mensajeId": "<ejemplo-2@proveedor.test>",
+     "fecha": "2026-12-11"
+    }
+   },
+   {
+    "id": "v-1",
+    "proveedor": "exotic-escapes",
+    "tipo": "vigencia",
+    "producto": "Ruta ejemplo de 7 días",
+    "temporada": {
+     "desde": "2027-10-01",
+     "hasta": "2028-03-31"
+    },
+    "texto": "El 30 de septiembre pasa a la temporada siguiente.",
+    "fuente": {
+     "mensajeId": "<ejemplo-3@proveedor.test>",
+     "fecha": "2026-12-11"
+    }
+   },
+   {
+    "id": "f-1",
+    "proveedor": "tangol",
+    "tipo": "precio",
+    "producto": "Ruta ejemplo de 7 días",
+    "neto": {
+     "monto": 100,
+     "moneda": "USD",
+     "anterior": 90,
+     "montoVerificado": 100
+    },
+    "desde": "2027-04-01",
+    "fuente": {
+     "mensajeId": "<ejemplo-1@proveedor.test>",
+     "fecha": "2026-12-11",
+     "adjunto": "tarifario-ejemplo.pdf",
+     "pagina": 8
+    },
+    "concepto": "adulto"
+   }
+  ]
+ },
+ "esperado": {
+  "m-1": "por_aplicar",
+  "m-2": "por_aplicar",
+  "m-3": "por_autorizar",
+  "m-4": "descartado",
+  "s-1": "por_aplicar",
+  "a-1": "propuesta",
+  "a-2": "propuesta",
+  "a-3": "propuesta",
+  "a-4": "propuesta",
+  "c-1": "propuesta",
+  "d-1": "propuesta",
+  "v-1": "propuesta",
+  "f-1": "ignorado"
+ }
+}

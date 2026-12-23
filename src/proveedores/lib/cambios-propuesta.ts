@@ -5,7 +5,7 @@ import type { TipoCambio } from "./cambios-lista";
 import { codigoCambio, NO_COINCIDE, type CambioPrevio } from "./cambios-regla";
 
 export type AccionPanel = "ligar" | "autorizar" | "cargado" | "revertir" | "descartar";
-export const ETIQUETA_TIPO: Record<TipoCambio, string> = { precio: "Precio", descripcion: "Descripción", programa: "Programa", vigencia: "Vigencia", condiciones: "Condiciones" };
+export const ETIQUETA_TIPO: Record<TipoCambio, string> = { precio: "Precio", descripcion: "Descripción", programa: "Programa", vigencia: "Vigencia", condiciones: "Condiciones", disponibilidad: "Disponibilidad" };
 
 // REQ-10670, REQ-10684
 export function accionesDe(f: Pick<CambioPrevio, "tipo" | "estado" | "concepto" | "netoNuevo" | "tripId" | "optionId"> & { netoAntes: number | null; motivo: string }): AccionPanel[] {

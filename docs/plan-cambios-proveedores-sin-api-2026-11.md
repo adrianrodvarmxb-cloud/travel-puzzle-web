@@ -55,7 +55,7 @@ Alternativas anotadas (no elegidas):
   ]
 }
 ```
-- `tipo` ∈ precio · descripcion · programa · vigencia · condiciones. Un cambio por producto y tipo.
+- `tipo` ∈ precio · descripcion · programa · vigencia · condiciones · disponibilidad. Un cambio por producto y tipo.
 - `neto.montoVerificado` es la **doble lectura** (REQ-10678): la tarea lo lee dos veces (adjunto y cuerpo, o dos pasadas); si no coincide o falta, el cambio no se aplica solo.
 - Ids de proveedor = los del directorio (`src/proveedores/lib/directorio.ts`). Un id desconocido se registra y se ignora.
 - El código lee `alcance` de la lista; mover un proveedor de grupo es decisión del PO (se cambia en la tarea diaria, no en el código). Prueba con el folio en el nombre, con uno «fuera» y uno «dentro».
@@ -84,7 +84,7 @@ src/app/api/proveedores/cambios/route.ts    PR 2 · POST con bearer PROVEEDORES_
 src/proveedores/lib/cambios-propuesta.ts    PR 3 · puro: propuesta de descripción / programa / vigencia / condiciones y su texto para el PO
 src/app/admin/tarifas/…                     PR 3 · sección «Propuestas» y botón Autorizar / Revertir (reutiliza TarifaAvisoControl)
 src/proveedores/lib/cambios-correo.ts       PR 4 · puro: correo de aplicación al proveedor (es/en) con copia al PO y a Claudia, sin margen ni precio final
-tests/proveedores/fixtures/tarifarios/      PR 5 · tarifarios reales anonimizados (sin nombres de proveedor ni netos reales)
+tests/fixtures/proveedores/tarifarios/      PR 5 · lista con la forma de los tarifarios reales, con nombres y montos inventados
 ```
 Se modifican: `wrangler.jsonc` (banderas), `src/proveedores/deps.ts` (dependencias nuevas), `docs/requisitos.md`, `STATUS.md`.
 
@@ -98,7 +98,7 @@ Se modifican: `wrangler.jsonc` (banderas), `src/proveedores/deps.ts` (dependenci
 | Entrada HTTP | Sin bearer 401; bandera apagada 200 con `skipped`; JSON inválido 400 con los motivos; nunca devuelve netos | `npx vitest run src/proveedores/cambios-route.test.ts` |
 | Propuestas | Una por cambio; el texto al PO no trae netos ni margen | `npx vitest run src/proveedores/lib/cambios-propuesta.test.ts` |
 | Correo al proveedor | es/en; copia a las dos direcciones de Travel Puzzle; detalle de cada cambio «como quedó leído»; nunca margen ni precio final; sale solo como borrador | `npx vitest run src/proveedores/lib/cambios-correo.test.ts` |
-| Tarifarios reales anonimizados | Lectura doble coincide en los casos conocidos; los casos ambiguos quedan en propuesta | `npx vitest run tests/proveedores/tarifarios.test.ts` |
+| Tarifarios reales anonimizados | Lectura doble coincide en los casos conocidos; los casos ambiguos quedan en propuesta | `npx vitest run src/proveedores/lib/cambios-tarifarios.test.ts` |
 
 ## 7. SOLID
 - SRP: leer (lista) / decidir (regla) / aplicar (I/O) / avisar (textos) en archivos distintos; el I/O no calcula.

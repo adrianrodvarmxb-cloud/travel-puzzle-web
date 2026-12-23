@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS "ProveedorCambio" (
   "id"            TEXT PRIMARY KEY,                -- id del cambio en la lista (un cambio entra una sola vez)
   "numero"        INTEGER NOT NULL UNIQUE,         -- código C-<numero>
   "proveedorId"   TEXT NOT NULL REFERENCES "Proveedor"("id"),
-  "tipo"          TEXT NOT NULL CHECK ("tipo" IN ('precio','descripcion','programa','vigencia','condiciones')),
+  "tipo"          TEXT NOT NULL CHECK ("tipo" IN ('precio','descripcion','programa','vigencia','condiciones','disponibilidad')),
   "producto"      TEXT NOT NULL,                   -- como lo nombra el proveedor
   "texto"         TEXT NOT NULL DEFAULT '',        -- lo que cambia, si no es precio
   "concepto"      TEXT,                            -- adulto | nino | infante | temporada | extra

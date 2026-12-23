@@ -42,6 +42,7 @@ const cambioSchema = z.discriminatedUnion("tipo", [
   z.object({ ...base, tipo: z.literal("descripcion"), texto }),
   z.object({ ...base, tipo: z.literal("programa"), texto }),
   z.object({ ...base, tipo: z.literal("condiciones"), texto }),
+  z.object({ ...base, tipo: z.literal("disponibilidad"), texto }), // REQ-10885: cierres y fechas que dejan de salir
   z.object({
     ...base,
     tipo: z.literal("vigencia"),
@@ -83,7 +84,7 @@ export function leerLista(raw: unknown): LecturaLista {
   if (r.success) return { ok: true, lista: r.data };
   const motivos = r.error.issues.map((i) => {
     const ruta = i.path.join(".");
-    if (i.code === "invalid_union" || ruta.endsWith(".tipo")) return `${ruta}: tipo de cambio desconocido (precio, descripcion, programa, vigencia, condiciones)`;
+    if (i.code === "invalid_union" || ruta.endsWith(".tipo")) return `${ruta}: tipo de cambio desconocido (precio, descripcion, programa, vigencia, condiciones, disponibilidad)`;
     return `${ruta || "lista"}: ${i.message}`;
   });
   return { ok: false, motivos: [...new Set(motivos)] };
