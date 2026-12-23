@@ -22,6 +22,10 @@ describe("REQ-11897: GA nunca recibe el enlace privado", () => {
     expect(ubicacionSegura("https://travelpuzzle.com.mx/reserva/0PNpZ6rf9rd/pago/exito?x=1")).toBe("https://travelpuzzle.com.mx/reserva/privado/pago/exito");
     expect(ubicacionSegura("https://travelpuzzle.com.mx/en/reserva/abc")).toBe("https://travelpuzzle.com.mx/en/reserva/privado");
     expect(ubicacionSegura("https://travelpuzzle.com.mx/arma-tu-viaje?pagado=TP-1")).toBe("https://travelpuzzle.com.mx/arma-tu-viaje");
+    expect(ubicacionSegura("https://travelpuzzle.com.mx/baja/SECRETO")).toBe("https://travelpuzzle.com.mx/baja/privado");
+    expect(ubicacionSegura("https://travelpuzzle.com.mx/en/lista-de-espera/SECRETO?baja=1")).toBe("https://travelpuzzle.com.mx/en/lista-de-espera/privado");
+    expect(ubicacionSegura("https://travelpuzzle.com.mx/resenas/moderar?id=1&sig=SECRETO")).toBe("https://travelpuzzle.com.mx/resenas/moderar");
+    expect(ubicacionSegura("https://travelpuzzle.com.mx/resenas/viaje?sig=SECRETO")).toBe("https://travelpuzzle.com.mx/resenas/viaje");
     expect(ubicacionSegura("https://travelpuzzle.com.mx/tours?search=cusco&utm_source=ig")).toBe("https://travelpuzzle.com.mx/tours?search=cusco&utm_source=ig");
   });
 });
@@ -39,5 +43,17 @@ describe("REQ-11896, REQ-11897: en el navegador", () => {
     const llamadas = (w.dataLayer as IArguments[]).map((a) => Array.from(a));
     expect(llamadas.filter((a) => a[0] === "event")).toEqual([["event", "buscar"]]);
     expect(JSON.stringify(llamadas)).not.toContain("SECRETO");
+  });
+
+  it("REQ-11896: al salir del éxito de pago no se cuenta otro pago", () => {
+    const location = new URL("https://travelpuzzle.com.mx/reserva/SECRETO/pago/exito");
+    const ir = (_s: unknown, _t: string, u?: string | URL | null) => { if (u) location.href = new URL(u, location).href; };
+    const w = { location, history: { pushState: ir, replaceState: ir }, addEventListener() {} } as unknown as VentanaGa;
+    const marca = { getAttribute: () => "pago_completado" }; // el DOM anterior sigue presente al cambiar la ruta
+    const doc = { referrer: "", createElement: () => ({}), head: { appendChild() {} }, addEventListener() {}, querySelector: () => marca } as unknown as Document;
+    cargarGa(w, doc, "/reserva/SECRETO/pago/exito");
+    w.history.pushState(null, "", "/reserva/SECRETO");
+    const eventos = (w.dataLayer as IArguments[]).map((a) => Array.from(a)).filter((a) => a[0] === "event");
+    expect(eventos).toEqual([["event", "pago_completado"]]);
   });
 });

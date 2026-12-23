@@ -43,7 +43,8 @@ function medirNavegacion(w: VentanaGa, doc: Document): void {
   const medir = () => {
     const { href, pathname, search } = w.location;
     w.gtag?.("set", { page_location: ubicacionSegura(href) });
-    const paso = eventoEmbudo(pathname, search) ?? doc.querySelector("[data-embudo]")?.getAttribute("data-embudo");
+    // Solo en la página de éxito: al salir, el DOM puede ser todavía el anterior y contaría otro pago.
+    const paso = eventoEmbudo(pathname, search) ?? (pathname.endsWith("/pago/exito") ? doc.querySelector("[data-embudo]")?.getAttribute("data-embudo") : null);
     const clave = `${paso} ${pathname} ${new URLSearchParams(search).get("search")}`;
     if (paso && clave !== ultimo) w.gtag?.("event", paso);
     ultimo = clave;

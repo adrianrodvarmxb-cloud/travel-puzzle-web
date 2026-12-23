@@ -11,10 +11,10 @@ export function eventoEmbudo(path: string, search: string): PasoEmbudo | null {
   return seccion === "reservar" && a ? "reserva_iniciada" : null;
 }
 
-// REQ-PRIV: GA nunca recibe el token de «Mi reserva» ni el folio del carrito.
+// REQ-11897: GA nunca recibe el token de «Mi reserva», baja o lista de espera, ni las firmas de reseñas, ni el folio del carrito.
 export function ubicacionSegura(href: string): string {
   const u = new URL(href);
-  u.pathname = u.pathname.replace(/\/reserva\/[^/]+/, "/reserva/privado");
-  if (/\/(reserva\/privado|arma-tu-viaje|mi-cuenta)/.test(u.pathname)) u.search = "";
+  u.pathname = u.pathname.replace(/\/(reserva|baja|lista-de-espera)\/[^/]+/, "/$1/privado");
+  if (/\/((reserva|baja|lista-de-espera)\/privado|resenas\/(viaje|moderar)|arma-tu-viaje|mi-cuenta)/.test(u.pathname)) u.search = "";
   return u.toString();
 }
