@@ -1,9 +1,12 @@
+import { requireAdmin } from '@/trips/deps';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { tripRepo } from '@/trips/deps';
 import { KIND_LABEL, STATUS_LABEL, type TripKind, type TripStatus } from '@/trips/lib/trip';
 
 /** Lista de viajes (los ocultos también: nunca se borran). */
 export default async function TripsAdminPage() {
+    if (!(await requireAdmin())) redirect('/admin/entrar?callbackUrl=/admin/viajes'); // REQ-12231
     const trips = await tripRepo().list();
     return (
         <>
