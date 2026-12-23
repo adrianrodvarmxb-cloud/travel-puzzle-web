@@ -7,11 +7,11 @@ import { PostCard } from '@/components/blog/PostCard';
 import { PageHeader } from '@/components/site/PageHeader';
 import { JsonLd } from '@/components/destinations/JsonLd';
 import { blogLanguage, blogState } from '@/blog/server';
-import { blogLabels, blogLangs, pillarIn, postsIn } from '@/blog/lib/i18n';
+import { blogLabels, pilarLangs, pillarIn, postsIn } from '@/blog/lib/i18n';
 import { localeAlternates } from '@/i18n/lib/alternates';
 import { cardModel } from '@/blog/lib/view';
 import { pillarBySlug, commercialHref } from '@/blog/lib/pillars';
-import { pillarPath } from '@/blog/lib/registry';
+import { pillarPath, postsDelPilar } from '@/blog/lib/registry';
 import { crumbsBreadcrumb } from '@/seo/lib/listing-ld';
 import { consejoDelPilar } from '@/blog/lib/eeat';
 import { AUTHORS } from '@/blog/content/authors';
@@ -32,9 +32,10 @@ async function load(slug: string) {
   const l = await blogLanguage();
   const base = pillarBySlug(slug);
   if (!s.flags.enabled || !l || !base || base.status !== 'activo') return null;
-  const mine = s.visible.filter((p) => p.pillar === base.slug);
+  const mine = postsDelPilar(base.slug, s.visible);
   const posts = postsIn(mine, l.lang);
-  return posts.length ? { ...s, pillar: pillarIn(base, l.lang), posts, lang: l.lang, hreflang: l.hreflang, langs: blogLangs(mine) } : null;
+  const guia = guiaDelPilar(base.slug, l.lang, s.flags.showDrafts); // REQ-11761; REQ-12050: con guía hay página aunque falten artículos
+  return posts.length || guia ? { ...s, guia, pillar: pillarIn(base, l.lang), posts, lang: l.lang, hreflang: l.hreflang, langs: pilarLangs(mine) } : null;
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -49,7 +50,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description,
     alternates: { canonical, ...(d.hreflang && a.languages ? { languages: a.languages } : {}) },
     openGraph: pageOpenGraph({ title, description, url: canonical, lang: d.lang }), // REQ-11280
-    ...(d.posts.every((p) => p.draft) ? { robots: { index: false, follow: true } } : {}),
+    ...(d.posts.every((p) => p.draft) && !d.guia?.aprobado ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -61,7 +62,7 @@ export default async function PillarPage({ params }: { params: Params }) {
   const href = pillarPath(d.pillar.slug);
   const crumbs = [{ name: L.home, href: '/' }, { name: 'Blog', href: '/blog' }, { name: d.pillar.name, href }]; // REQ-11274
   const consejo = consejoDelPilar(d.pillar.slug, d.lang); // REQ-11508
-  const guia = guiaDelPilar(d.pillar.slug, d.lang, d.flags.showDrafts); // REQ-11761
+  const { guia } = d;
   const portada = guia && fotoDelBlog(guia.portada, d.visible);
   const ciudades = guiasDelPilar(d.pillar, guidesIndexFor(d.lang)); // REQ-11761
   const region = d.flags.primeraPieza ? regionDePilar(d.pillar.slug) : null; // REQ-11955
@@ -78,10 +79,10 @@ export default async function PillarPage({ params }: { params: Params }) {
       {portada && <BlogHero img={portada} />}
       {guia && <PillarGuide guia={guia} toc={L.toc} posts={d.visible} />}
       {consejo && <PillarTip consejo={consejo} author={AUTHORS[consejo.autor]} authorHref={d.nosotros ? '/nosotros#equipo' : null} />}
-      <section className="mx-auto max-w-5xl px-4 pb-16">
+      {d.posts.length > 0 && <section className="mx-auto max-w-5xl px-4 pb-16">
         <h2 className="font-display text-2xl font-bold text-white">{L.pillarPosts}</h2>
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{d.posts.map((p) => <PostCard key={p.slug} p={cardModel(p, d.lang)} />)}</div>
-      </section>
+      </section>}
       {ciudades.length > 0 && (
         <section className="mx-auto max-w-5xl px-4 pb-16">
           <h2 className="font-display text-2xl font-bold text-white">{L.cityGuides}</h2>

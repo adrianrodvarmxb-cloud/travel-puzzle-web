@@ -1,7 +1,7 @@
 /** REQ-11735 REQ-11736: qué se ve primero en las páginas de ciudad y de país. Puro: solo ordena y reparte, no quita nada. */
 import { pickDestinations } from "@/home/lib/destinations";
 import { conCostoPrimero, nonFreetourFirst } from "@/tours/lib/orden-origen";
-import { cityToursSection, type CountryNode, type TourCardModel } from "./catalog";
+import { cityToursSection, type CityNode, type CountryNode, type TourCardModel } from "./catalog";
 import { cityImage, type HubCity } from "./destinos-hub";
 
 /** Tarjetas a la vista antes de «Ver más»: tours de la ciudad, y circuitos o free tours. */
@@ -42,9 +42,10 @@ export function ciudadesPais(country: CountryNode, lang: string): { principales:
   };
 }
 
-// REQ-11960: las ciudades con más experiencias del mismo país, para enlazarlas desde cada ciudad (como Viator).
+const conCosto = (c: CityNode) => c.paidTours.length + c.ownTrips.length;
+// REQ-11960, REQ-12200: las ciudades con más experiencias con costo del mismo país, para enlazarlas desde cada ciudad (como Viator).
 export function otrasCiudades(country: CountryNode, cityId: number, n = 8): { href: string; label: string }[] {
-  return country.cities.filter((c) => c.id !== cityId && c.indexed).sort((a, b) => b.activeTours - a.activeTours).slice(0, n).map((c) => ({ href: c.href, label: c.name }));
+  return country.cities.filter((c) => c.id !== cityId && c.indexed).sort((a, b) => conCosto(b) - conCosto(a) || b.activeTours - a.activeTours).slice(0, n).map((c) => ({ href: c.href, label: c.name }));
 }
 
 /** REQ-11736: experiencias del país repartidas entre sus ciudades, con costo primero (REQ-11218). Un viaje que pasa por varias ciudades sale una vez. */

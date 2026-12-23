@@ -74,6 +74,9 @@ describe("REQ-11736: el país con ciudades en foto y experiencias", () => {
     const pais = { ...country, cities: [["A", 1, true], ["B", 9, true], ["C", 5, true], ["D", 7, false]].map(([name, activeTours, indexed], id) => ({ ...country.cities[0], id, name, href: `/${name}`, activeTours, indexed })) } as typeof country;
     expect(otrasCiudades(pais, 0)).toEqual([{ href: "/B", label: "B" }, { href: "/C", label: "C" }]);
     expect(otrasCiudades(pais, 0, 1)).toHaveLength(1);
+    // REQ-12200: gana la que tiene más experiencias con costo, aunque otra tenga más free tours.
+    const conCosto = { ...pais, cities: pais.cities.map((c) => (c.name === "C" ? { ...c, paidTours: [...c.paidTours, card("x"), card("y")] } : c)) } as typeof country;
+    expect(otrasCiudades(conCosto, 0)[0].label).toBe("C");
     expect(readFileSync("src/app/destinos/[pais]/[ciudad]/page.tsx", "utf8")).toContain("otrasCiudades(country, city.id)");
   });
   it("REQ-11736: las destacadas reparten entre ciudades, con costo primero y sin repetir", () => {

@@ -18,7 +18,7 @@ export function guiasDe(lang: string): GuiaSugerida[] {
   const { visible, flags } = blogState();
   const posts = postsIn(visible, lang);
   const lista: GuiaSugerida[] = [
-    ...pillarsWithPosts(posts).map((p) => { const t = pillarIn(p, lang); return { label: t.h1, href: pillarPath(p.slug), terminos: `${t.name} ${preguntas(p.slug, lang)}` }; }),
+    ...pillarsWithPosts(posts, lang).map((p) => { const t = pillarIn(p, lang); return { label: t.h1, href: pillarPath(p.slug), terminos: `${t.name} ${preguntas(p.slug, lang)}` }; }),
     ...(flags.primeraPieza ? guidesIndexFor(lang).flatMap((c) => c.cities.map((ci) => ({ label: ci.titulo, href: ci.href, terminos: ci.nombre }))) : []),
     ...[...posts].sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1)).map((p) => ({ label: p.title, href: postPath(p), terminos: p.targetTerm })),
   ];

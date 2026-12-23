@@ -6,7 +6,7 @@ import { PILLARS, type Pillar } from "./lib/pillars";
 import type { Post } from "./lib/schema";
 import { postsIn, pillarIn } from "./lib/i18n";
 import { cardModel } from "./lib/view";
-import { pillarPath } from "./lib/registry";
+import { pillarPath, pillarsWithPosts, postsDelPilar } from "./lib/registry";
 import type { PostCardModel } from "@/components/blog/PostCard";
 
 export interface Enlace { href: string; label: string }
@@ -16,7 +16,7 @@ const EMPTY: FromBlogModel = { cards: [], guides: [], propio: null };
 
 const GUIA: Record<string, string> = { es: "Guía", en: "Guide", pt: "Guia", fr: "Guide", de: "Ratgeber", it: "Guida" };
 const conArticulos = (pilares: (Pillar | null)[], posts: Post[], lang: string): Enlace[] =>
-  pilares.flatMap((p) => (p && posts.some((x) => x.pillar === p.slug) ? [{ href: pillarPath(p.slug), label: `${GUIA[lang] ?? GUIA.es}: ${pillarIn(p, lang).h1}` }] : []));
+  pilares.flatMap((p) => (p && pillarsWithPosts(posts, lang).includes(p) ? [{ href: pillarPath(p.slug), label: `${GUIA[lang] ?? GUIA.es}: ${pillarIn(p, lang).h1}` }] : []));
 
 // REQ-11268
 export function fromBlog(destino: Destino | null, lang: string, limit = 3): FromBlogModel {
@@ -40,7 +40,7 @@ export function fromBlogPilares(pilares: readonly string[], lang: string, limit 
   try {
     const s = blogState();
     if (!s.flags.enabled) return EMPTY;
-    const posts = postsIn(s.visible.filter((p) => !p.draft && pilares.includes(p.pillar)), lang);
+    const posts = postsIn(pilares.flatMap((x) => postsDelPilar(x, s.visible)).filter((p) => !p.draft), lang);
     const cards = relatedPosts(posts, CALENDARIO, null, limit).map((p) => cardModel(p, lang));
     return { ...EMPTY, cards, guides: conArticulos(PILLARS.filter((p) => pilares.includes(p.slug)), posts, lang) }; // REQ-11954
   } catch (e) {

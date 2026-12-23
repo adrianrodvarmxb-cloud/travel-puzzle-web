@@ -6,11 +6,12 @@
  * (reemplaza «solo indexables» y «sin precios» de REQ-11162). Sigue: nunca un proveedor sin permiso ni el nombre de
  * FREETOUR, y cada viaje propio una sola vez, en su ciudad canónica.
  */
-import { atracciones, atraccionCopy } from "@/destinations/lib/atracciones";
+import { atracciones, atraccionCopy, costoDeTarjeta } from "@/destinations/lib/atracciones";
 import { allTours, type CountryNode, type TourCardModel } from "@/destinations/lib/catalog";
 import { indexableProvider } from "./enrichment";
 import { scrubName } from "@/tours/lib/provider-text";
 import { cardDuration } from "@/tours/lib/experience-card";
+import { conCostoPrimero } from "@/tours/lib/orden-origen";
 import { cardPrice, tourPriceLabel } from "@/tours/lib/price-label";
 import { formatoCardLabel, FORMATOS_FILTRO, type FormatoFiltro } from "@/taxonomy/lib/filters";
 import type { FxRates } from "@/trips/lib/money";
@@ -43,7 +44,8 @@ export function llmsFullTxt({ siteUrl, tree, rates = null }: { siteUrl: string; 
   for (const c of tree) {
     const cities: string[] = [];
     for (const ci of c.cities) {
-      const tours = allTours(ci).filter((t) => (t.kind === "own" ? t.href.startsWith(`${ci.href}/`) : indexableProvider(t.providerId ?? "freetour")));
+      // REQ-12200: con costo primero; los free tours, al final de su ciudad
+      const tours = conCostoPrimero(allTours(ci).filter((t) => (t.kind === "own" ? t.href.startsWith(`${ci.href}/`) : indexableProvider(t.providerId ?? "freetour"))), costoDeTarjeta);
       if (!tours.length) continue;
       total += tours.length; ciudades++;
       cities.push(`### ${clean(ci.name)}`, "", ...(paginas.get(ci.href) ?? []), ...tours.map((t) => line(site, t, rates)), "");

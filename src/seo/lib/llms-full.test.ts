@@ -44,6 +44,14 @@ describe("REQ-11162: catálogo para asistentes de IA", () => {
     expect(out).toMatch(/Ruta\]\([^)]+\): 3 días · Desde .*20,600/);
     expect(out).not.toMatch(/pieza-libre|10:00|gratis/i);
   });
+  it("REQ-12200: en cada ciudad, primero lo que tiene costo y al final los free tours", () => {
+    const out = llmsFullTxt({ siteUrl: "https://a.mx", tree: tree([city({
+      freeTours: [card({ title: "Centro a pie", isFreeTour: true, kind: "free", providerId: "freetour" })],
+      paidTours: [card({ title: "Kayak", price: 100, providerId: "tangol" })],
+      ownTrips: [card({ title: "Ruta", kind: "own" })],
+    })]) });
+    expect(out.indexOf("Centro a pie")).toBeGreaterThan(Math.max(out.indexOf("Kayak"), out.indexOf("Ruta")));
+  });
   it("REQ-11162: un viaje propio sale una sola vez, en su ciudad canónica", () => {
     const own = card({ title: "Ruta del vino", kind: "own", href: "/destinos/ar/mendoza/ruta-del-vino" });
     const t = tree([city({ ownTrips: [own] }), city({ id: 2, slug: "mendoza", name: "Mendoza", href: "/destinos/ar/mendoza", ownTrips: [own] })]);

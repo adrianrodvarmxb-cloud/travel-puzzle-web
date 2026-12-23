@@ -47,7 +47,7 @@ export default async function BlogIndex() {
   if (!flags.enabled || !l || !visible.length) notFound();
   const L = blogLabels(l.lang);
   const [first, ...rest] = visible.map((p) => cardModel(p, l.lang));
-  const pillars = pillarsWithPosts(visible).map((p) => pillarIn(p, l.lang));
+  const pillars = pillarsWithPosts(visible, l.lang).map((p) => pillarIn(p, l.lang));
   const crumbs = [{ name: L.home, href: '/' }, { name: 'Blog', href: '/blog' }]; // REQ-11274
   return (
     <BlogShell>

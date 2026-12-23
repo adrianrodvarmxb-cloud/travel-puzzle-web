@@ -19,7 +19,11 @@ export interface AtraccionPagina { atraccion: Atraccion; country: CountryNode; c
 
 const TRASLADO = /^(traslado|transfer|transporte)/; // REQ-11730: un traslado no es una visita a la atracción
 const plano = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const costo = (t: TourCardModel) => ({ providerId: t.providerId, kind: t.kind, price: t.price, free: t.isFreeTour });
+export const costoDeTarjeta = (t: TourCardModel) => ({ providerId: t.providerId, kind: t.kind, price: t.price, free: t.isFreeTour });
+
+// REQ-12200: primero la página con más tours con costo; a igualdad, la de más tours.
+const conCosto = (p: AtraccionPagina) => p.tours.filter((t) => !t.isFreeTour).length;
+const masConCosto = (a: AtraccionPagina, b: AtraccionPagina) => conCosto(b) - conCosto(a) || b.tours.length - a.tours.length;
 
 function armar(tree: CountryNode[], a: Atraccion): AtraccionPagina | null {
   const country = tree.find((c) => c.slug === a.pais);
@@ -34,7 +38,7 @@ function armar(tree: CountryNode[], a: Atraccion): AtraccionPagina | null {
   if (tours.length < ATRACCION_MIN_TOURS) return null;
   // Mismo criterio que la ciudad: se indexa con 3 o más tours de proveedores con permiso (REQ-830) y si su ciudad se indexa.
   const conPermiso = tours.filter((t) => t.kind === "own" || indexableProvider(t.providerId ?? "freetour")).length;
-  return { atraccion: a, country, city, href, tours: conCostoPrimero(tours, costo), indexed: city.indexed && country.indexable && conPermiso >= ATRACCION_MIN_TOURS };
+  return { atraccion: a, country, city, href, tours: conCostoPrimero(tours, costoDeTarjeta), indexed: city.indexed && country.indexable && conPermiso >= ATRACCION_MIN_TOURS };
 }
 
 // REQ-11579: `tree` siempre en español (los títulos se comparan ahí); null = la página no existe.
@@ -43,14 +47,14 @@ export function atraccionEn(tree: CountryNode[], pais: string, ciudad: string, s
   return a ? armar(tree, a) : null;
 }
 
-// REQ-11579: las que existen hoy, primero la de más tours (sitemap); con `ciudad`, las de esa ciudad y las que se visitan desde ella (enlaces).
+// REQ-11579: las que existen hoy, primero la de más tours con costo (REQ-12200; sitemap); con `ciudad`, las de esa ciudad y las que se visitan desde ella (enlaces).
 export function atracciones(tree: CountryNode[], en?: { pais: string; ciudad: string }): AtraccionPagina[] {
-  return PAGINAS.filter((a) => !en || (a.pais === en.pais && (a.ciudad === en.ciudad || a.cerca?.includes(en.ciudad)))).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
+  return PAGINAS.filter((a) => !en || (a.pais === en.pais && (a.ciudad === en.ciudad || a.cerca?.includes(en.ciudad)))).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort(masConCosto);
 }
 
 // REQ-11759: solo arma las que pasan por nombre (es, en); el buscador no recorre la lista entera.
 export function atraccionesPorNombre(tree: CountryNode[], pasa: (nombres: string[], a: Atraccion) => boolean): AtraccionPagina[] {
-  return PAGINAS.filter((a) => pasa([a.es, a.en], a)).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort((a, b) => b.tours.length - a.tours.length);
+  return PAGINAS.filter((a) => pasa([a.es, a.en], a)).map((a) => armar(tree, a)).filter((x): x is AtraccionPagina => x !== null).sort(masConCosto);
 }
 // REQ-11731: las que visita un tour o viaje. Un viaje y un tour pueden repetir id: se compara también el tipo.
 export const atraccionesDelTour = (tree: CountryNode[], en: { pais: string; ciudad: string }, tour: { id: TourCardModel["id"]; kind: TourCardModel["kind"] }): AtraccionPagina[] =>
