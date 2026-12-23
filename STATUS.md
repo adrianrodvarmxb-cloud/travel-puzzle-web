@@ -41,6 +41,8 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-11994 | P3 · Un adjunto que no se sube solo se registra en el log; fallidos no lo lee nadie y el mensaje queda como procesado | NUEVO | src/proveedores/entrante.ts | src/proveedores/entrante-aviso.test.ts | EN CURSO (prueba verde 23-12; falta publicar) |
 | REQ-11995 | P3 · Publicación correcta y fallo de registrar se reportan como «fallo» | NUEVO | — | — | PENDIENTE |
 | REQ-11996 | P3 · Corridas con errores parciales terminan en verde (los errores internos del resumen no cuentan; Gmail solo pone ::warning::) | NUEVO | api/cron/proveedores, scripts/gmail-proveedores.ts, src/ops/lib/fallo-total.ts | src/ops/lib/fallo-total.test.ts | EN CURSO (prueba verde 23-12; falta publicar) |
+| REQ-10916 | Cupo máximo y reglas de niños en la ficha | RETRO | `src/ficha/adapters/trip.ts`, `src/ficha/lib/key-facts.ts` | `src/ficha/adapters/trip.test.ts` | EN CURSO (solo cupo máximo; falta publicar) |
+| REQ-10917 | Fila «Se paga en destino» | RETRO | `src/ficha/lib/trip-addons.ts`, `src/trips/lib/addon-pick.ts`, `src/trips/schemas/trip.ts` | `src/ficha/adapters/trip.test.ts`, `src/trips/lib/addon-pick.test.ts` | EN CURSO (falta cargar datos y publicar) |
 | REQ-11997 | P3 · Lo marcado como spam responde éxito. Es antispam deliberado, pero la regla de más de 2 enlaces puede atrapar a una persona | NUEVO | — | — | PENDIENTE |
 | REQ-11998 | P3 · Un error después de marcar el mensaje como procesado solo va al log | NUEVO | — | — | PENDIENTE |
 | REQ-11999 | P3 · openGraph.url: "/" se hereda | NUEVO | — | — | PENDIENTE |

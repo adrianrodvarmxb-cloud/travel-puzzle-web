@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../../../tests/fixtures/trips/tas-mys-01-malasia-esencial.json";
 import { tripToFicha, type TripInput } from "./trip";
+import { keyFactsRows } from "../lib/key-facts";
 import { checkFicha } from "../schemas/ficha";
 
 const base = (): TripInput => ({
@@ -130,5 +131,19 @@ describe("REQ-10598: temporada del viaje en Datos clave", () => {
     // Con vigencia, la ventana sale de la vigencia; sin vigencia y sin hoy, no hay ventana: sin fila.
     expect(tripToFicha({ ...base(), row: { ...base().row, availability: av } }).facts.season).toBe("De marzo a septiembre");
     expect(tripToFicha({ ...base(), row: { ...base().row, availability: { weekdays: [0], closedDates: ["2027-01-03"], seasons: [] } } }).facts.season).toBeNull();
+  });
+});
+
+describe("ficha de viaje: cupo máximo y pagos en destino", () => {
+  it("REQ-10916: el cupo máximo del viaje sale en los datos clave; sin dato, nada", () => {
+    expect(keyFactsRows(tripToFicha({ ...base(), row: { ...base().row, maxPax: 9 } }).facts, "es")).toContainEqual({ id: "maximo", label: "Máximo de personas", value: "9 personas" });
+    expect(keyFactsRows(tripToFicha({ ...base(), row: { ...base().row, maxPax: null } }).facts, "es").map((r) => r.id)).not.toContain("maximo");
+  });
+  it("REQ-10917: «Se paga en destino» sale en «No incluye» con su monto, y no se vende como adicional", () => {
+    const extras = [{ kind: "pay-on-site", name: "Impuesto de muelle", price: 8 }, { kind: "pay-on-site", name: "Propinas", price: 0 }, { kind: "optional", name: "Cena", price: 30 }];
+    const f = tripToFicha({ ...base(), row: { ...base().row, extras, excludes: ["Vuelos"] } });
+    expect(f.excludes).toEqual(["Vuelos", "Se paga en destino: Impuesto de muelle (USD 8)", "Se paga en destino: Propinas"]);
+    expect(f.addons?.map((a) => a.name)).toEqual(["Cena"]);
+    expect(checkFicha(f).ok).toBe(true);
   });
 });

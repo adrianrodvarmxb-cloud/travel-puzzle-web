@@ -146,8 +146,8 @@ export async function TripDetailView({ data, path, breadcrumbs, nav, prellenado 
                                                 <p className="mt-1 text-sm">{c.adult}: {opt(o.adult)}{o.child !== null ? ` · ${c.child(o.childAgeMin, o.childAgeMax)}: ${opt(o.child)}` : ''}{o.infant !== null ? ` · ${c.infant}: ${opt(o.infant)}` : ''}</p>
                                             </div>
                                         ))}
-                                        {trip.extras.length > 0 && (
-                                            <p className="text-sm text-[#A9B6D6]">{c.extras}: {trip.extras.map((x, i) => `${L(`extras.${i}.name`, x.name)} (${opt(x.price) /* REQ-11458 */})`).join(' · ')}</p>
+                                        {trip.extras.some((x) => x.kind !== "pay-on-site") && (
+                                            <p className="text-sm text-[#A9B6D6]">{c.extras}: {trip.extras.flatMap((x, i) => (x.kind === "pay-on-site" ? [] : [`${L(`extras.${i}.name`, x.name)} (${opt(x.price) /* REQ-11458 */})`])).join(' · ')}</p>
                                         )}
                                         {trip.priceNote && <p className="text-sm text-[#A9B6D6]">{L('priceNote', trip.priceNote)}</p>}
                                     </div>

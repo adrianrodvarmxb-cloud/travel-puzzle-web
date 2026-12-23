@@ -8,6 +8,7 @@ const ICON: Record<KeyFactId, ReactNode> = {
     idiomas: <><path d="M4 6h16v10H9l-5 4z" /></>,
     cancelacion: <><path d="M5 12l4 4 10-10" /></>,
     minimo: <><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 1 0 0-6M21 20c0-2-1.5-4-4-4.7" /></>,
+    maximo: <><circle cx="12" cy="8" r="3" /><path d="M6 20c0-3 3-5 6-5s6 2 6 5M4 14a3 3 0 0 1 1-5M20 14a3 3 0 0 0-1-5" /></>,
     temporada: <><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" /></>,
     dificultad: <><path d="M3 20l6-10 4 6 3-4 5 8z" /></>,
     edades: <><circle cx="12" cy="7" r="3" /><path d="M7 21v-5a5 5 0 0 1 10 0v5" /></>,
