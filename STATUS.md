@@ -3353,3 +3353,4 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | REQ-12233 | Un idioma inventado no rearma el catálogo | NUEVO (escaneo 23-12) | `src/catalog/lib/idioma.ts`, `snapshot.ts` | `src/catalog/lib/idioma.test.ts` | CUMPLIDO |
 | REQ-12234 | Encabezados internos no escriben en la caché | NUEVO (escaneo 23-12) | `src/perf/lib/worker-cache.ts` | `src/perf/lib/worker-cache.test.ts` | CUMPLIDO |
 | REQ-12235 | Una ruta rara no tumba la pasarela | NUEVO (escaneo 23-12) | `gateway/lib/ruta.js`, `server.js` | `gateway/lib/ruta.test.js` | CUMPLIDO |
+| REQ-12263 | Teléfono del guía fuera de respuestas públicas, datos de un folio solo para quien lo creó, sin analítica en enlaces privados | NUEVO (escaneo 23-12) | `src/tours/lib/provider-text.ts`, `src/trips/lib/folio-cookie.ts`, `src/app/viajes/gracias/page.tsx`, `src/analitica/` | `src/trips/datos.seguridad.test.ts`, `src/trips/lib/admin-routes.test.ts` | CUMPLIDO |
