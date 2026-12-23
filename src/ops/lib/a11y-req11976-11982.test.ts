@@ -35,4 +35,7 @@ describe('accesibilidad, auditoría 23-12', () => {
     expect(cal).not.toContain("'aria-label': c.bookable");
     expect(navbar()).not.toMatch(/signIn\}[^\n]*>\s*<Button/);
   });
+  it('REQ-11941: el logotipo del encabezado queda fijo, sin cuadros a medio animar', () => {
+    expect(f('src/components/layout/Logo.tsx')).toContain('if (!LOGO_ANIMADO) return;');
+  });
 });

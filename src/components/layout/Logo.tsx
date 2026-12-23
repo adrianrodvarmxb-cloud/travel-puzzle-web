@@ -33,7 +33,7 @@ const LOGO_ANIMADO: boolean = false;
 function useLogoAnimado(): boolean {
   const [animado, setAnimado] = useState(false);
   useEffect(() => {
-    if (!LOGO_ANIMADO) return; // REQ-11981: bucle sin pausa (WCAG 2.2.2)
+    if (!LOGO_ANIMADO) return; // REQ-11981, REQ-11941: bucle sin pausa (WCAG 2.2.2) y logo cortado
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     let vivo = true;
     void whenIdle().then(() => { if (vivo) setAnimado(true); });
