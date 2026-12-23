@@ -37,7 +37,7 @@ export async function AtraccionView({ pagina, lugar, lang }: { pagina: Atraccion
     const blog = deCiudad.cards.length ? deCiudad : fromBlog({ pais }, lang);
     // REQ-11799 UX-103: en una actividad los tours van primero y los enlaces a otras páginas después.
     const deActividad = !!pagina.atraccion.actividad;
-    const enlaces = <AtraccionesNav lugares={otras} lang={lang} guia={guia} />;
+    const enlaces = <AtraccionesNav lugares={otras} lang={lang} guias={guia ? [guia] : []} />;
     return (
         <DestinationsLayout eyebrow={`${lugar.city}, ${lugar.country}`} h1={p.h1} intro={p.intro} crumbs={p.crumbs} featured={null} jsonLd={p.jsonLd}>
             {!deActividad && enlaces}
@@ -54,7 +54,7 @@ export async function AtraccionView({ pagina, lugar, lang }: { pagina: Atraccion
                 </Section>
             )}
             {deActividad && enlaces}
-            <FromBlog cards={blog.cards} guide={blog.guide} lang={lang} />
+            <FromBlog cards={blog.cards} guides={blog.guides} lang={lang} />
         </DestinationsLayout>
     );
 }

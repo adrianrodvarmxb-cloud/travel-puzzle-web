@@ -20,6 +20,7 @@ import { PillarGuide } from '@/components/blog/PillarGuide';
 import { BlogHero } from '@/components/blog/BlogImages';
 import { fotoDelBlog, guiaDelPilar, guiasDelPilar } from '@/blog/lib/pillar-guide';
 import { guidesIndexFor } from '@/destinations/guias';
+import { regionDePilar, regionH1, regionPath } from '@/destinations/lib/regiones';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,12 +64,14 @@ export default async function PillarPage({ params }: { params: Params }) {
   const guia = guiaDelPilar(d.pillar.slug, d.lang, d.flags.showDrafts); // REQ-11761
   const portada = guia && fotoDelBlog(guia.portada, d.visible);
   const ciudades = guiasDelPilar(d.pillar, guidesIndexFor(d.lang)); // REQ-11761
+  const region = d.flags.primeraPieza ? regionDePilar(d.pillar.slug) : null; // REQ-11955
   return (
     <BlogShell>
       {/* REQ-11274: un solo arreglo para las migas visibles y el BreadcrumbList */}
       <JsonLd data={[crumbsBreadcrumb(d.siteUrl, crumbs)]} />
       <PageHeader crumbs={crumbs} eyebrow={d.pillar.name} title={d.pillar.h1} lead={d.pillar.intro}>
         <Link href={commercialHref(d.pillar, d.flags.primeraPieza)} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#008DFF] px-5 text-sm font-semibold text-white hover:bg-[#2EA0FF]">{d.pillar.commercial.label} →</Link>
+        {region && <Link href={regionPath(region)} className="ml-3 mt-3 inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white hover:bg-white/10">{regionH1(region, d.lang)}</Link>}
       </PageHeader>
       {portada && <BlogHero img={portada} />}
       {guia && <PillarGuide guia={guia} toc={L.toc} posts={d.visible} />}

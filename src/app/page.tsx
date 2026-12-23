@@ -130,7 +130,7 @@ export default async function Home() {
         <ContinentExplorer continents={continents} />
         <MapSection />
         <HomeReviews reviews={reviews} average={data.stats.rating} />
-        <SectionBoundary name="del-blog"><FromBlog cards={blog.cards} guide={null} lang={lang} className="mx-auto max-w-[1280px] scroll-mt-24 px-4 pt-24 md:px-8 md:pt-28" /></SectionBoundary>
+        <SectionBoundary name="del-blog"><FromBlog cards={blog.cards} guides={blog.guides} lang={lang} className="mx-auto max-w-[1280px] scroll-mt-24 px-4 pt-24 md:px-8 md:pt-28" /></SectionBoundary>
         <ExpertCta whatsapp={contact.whatsapp} />
       </main>
       <SiteFooter contact={footer} helpEnabled={isHelpVisible(env.BOOKINGS_ENABLED)} />

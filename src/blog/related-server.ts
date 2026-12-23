@@ -1,14 +1,21 @@
 /** REQ-11268: I/O del bloque «Del blog» de las páginas del sitio. Si algo falla, sin bloque (nunca tumba la página). */
 import { blogState } from "./server";
 import { CALENDARIO } from "./content/calendario";
-import { relatedPosts, pillarForPath, type Destino } from "./lib/related";
+import { ciudadDe, pilarDelDestino, postsDelDestino, relatedPosts, type Destino } from "./lib/related";
+import { PILLARS, type Pillar } from "./lib/pillars";
+import type { Post } from "./lib/schema";
 import { postsIn, pillarIn } from "./lib/i18n";
 import { cardModel } from "./lib/view";
 import { pillarPath } from "./lib/registry";
 import type { PostCardModel } from "@/components/blog/PostCard";
 
-export interface FromBlogModel { cards: PostCardModel[]; guide: { href: string; label: string } | null }
-const EMPTY: FromBlogModel = { cards: [], guide: null };
+export interface Enlace { href: string; label: string }
+/** `guides`: las guías pilar que cubren la página (REQ-11954). `propio`: el artículo de esa misma ciudad, si lo hay. */
+export interface FromBlogModel { cards: PostCardModel[]; guides: Enlace[]; propio: Enlace | null }
+const EMPTY: FromBlogModel = { cards: [], guides: [], propio: null };
+
+const conArticulos = (pilares: (Pillar | null)[], posts: Post[], lang: string): Enlace[] =>
+  pilares.flatMap((p) => (p && posts.some((x) => x.pillar === p.slug) ? [{ href: pillarPath(p.slug), label: pillarIn(p, lang).h1 }] : []));
 
 // REQ-11268
 export function fromBlog(destino: Destino | null, lang: string, limit = 3): FromBlogModel {
@@ -16,11 +23,11 @@ export function fromBlog(destino: Destino | null, lang: string, limit = 3): From
     const s = blogState();
     if (!s.flags.enabled) return EMPTY;
     const posts = postsIn(s.visible.filter((p) => !p.draft), lang);
-    const cards = relatedPosts(posts, CALENDARIO, destino, limit).map((p) => cardModel(p, lang));
-    const path = destino ? `/destinos/${destino.pais}${destino.ciudad ? `/${destino.ciudad}` : ""}` : null;
-    const pl = path ? pillarForPath(path) : null;
-    const guide = pl && posts.some((p) => p.pillar === pl.slug) ? { href: pillarPath(pl.slug), label: pillarIn(pl, lang).h1 } : null;
-    return { cards, guide };
+    if (!destino) return { ...EMPTY, cards: relatedPosts(posts, CALENDARIO, null, limit).map((p) => cardModel(p, lang)) };
+    const elegidos = postsDelDestino(posts, CALENDARIO, destino, limit); // REQ-11954
+    const cards = elegidos.map((p) => cardModel(p, lang));
+    const suyo = elegidos.findIndex((p) => { const c = ciudadDe(p, CALENDARIO); return c?.pais === destino.pais && c.ciudad === destino.ciudad; });
+    return { cards, guides: conArticulos([pilarDelDestino(destino)], posts, lang), propio: suyo < 0 ? null : { href: cards[suyo].href, label: cards[suyo].title } };
   } catch (e) {
     console.error("fromBlog", e);
     return EMPTY;
@@ -34,7 +41,7 @@ export function fromBlogPilares(pilares: readonly string[], lang: string, limit 
     if (!s.flags.enabled) return EMPTY;
     const posts = postsIn(s.visible.filter((p) => !p.draft && pilares.includes(p.pillar)), lang);
     const cards = relatedPosts(posts, CALENDARIO, null, limit).map((p) => cardModel(p, lang));
-    return { cards, guide: null };
+    return { ...EMPTY, cards, guides: conArticulos(PILLARS.filter((p) => pilares.includes(p.slug)), posts, lang) }; // REQ-11954
   } catch (e) {
     console.error("fromBlogPilares", e);
     return EMPTY;

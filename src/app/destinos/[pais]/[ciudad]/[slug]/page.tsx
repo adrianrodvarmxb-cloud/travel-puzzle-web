@@ -4,6 +4,8 @@ import { publicRating } from "@/ficha/lib/rating-visibility"; // REQ-10652
 import { taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
 import { taxonomyBlockEnabled } from '@/taxonomy/lib/block';
 import type { Metadata } from 'next';
+import { fromBlog } from '@/blog/related-server';
+import { enlaceFreeTours } from '@/destinations/lib/pieza-libre-copy';
 import { notFound, permanentRedirect, unstable_rethrow } from 'next/navigation';
 // REQ-11396: la ficha vieja se pide solo cuando se pinta (antes bajaba en toda ficha de /destinos).
 import { TourDetailClientLazy as TourDetailClient } from '@/components/tours/one/TourDetailClientLazy';
@@ -137,7 +139,10 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
     const lugares = await getDestinations()
         .then((arbol) => atraccionesDelTour(arbol, { pais: country.slug, ciudad: city.slug }, tour))
         .catch((e) => { console.error('[ficha] atracciones:', e); return []; });
-    const nav = lugares.length > 0 && <div className="tp-dark flow-root"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} /></div></div>;
+    // REQ-11956: y a la guía pilar y al artículo de su ciudad. REQ-11958: un free tour, además a cómo funciona.
+    const blog = fromBlog({ pais: country.slug, ciudad: city.slug }, lang);
+    const guias = [...blog.guides, blog.propio, tour.isFreeTour ? enlaceFreeTours(lang) : null].filter((g) => g !== null);
+    const nav = (lugares.length > 0 || guias.length > 0) && <div className="tp-dark flow-root"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} guias={guias} /></div></div>;
 
     if (tour.kind === 'own') {
         const data = await loadTripBySlug((await params).slug);

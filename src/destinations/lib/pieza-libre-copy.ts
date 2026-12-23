@@ -3,6 +3,7 @@
  * Única excepción: el precio verde «Free tour» de las tarjetas (tours.free). EN «Free Puzzle» (REQ-1103, reemplaza «Free tour»).
  * No reemplaza el título real del tour (FREETOUR C4) ni la colección «La Primera Pieza». Puro.
  */
+import { ROUTES } from "./routes";
 import { PRIMERA_PIEZA_LABEL } from "@/tours/lib/menu";
 import { FREE_PUZZLE_LABEL } from "@/tours/lib/pieza-libre";
 
@@ -41,3 +42,6 @@ export function cityFreeExplainer(city: string): { title: string; body: string[]
     ],
   };
 }
+
+// REQ-11958: enlace al hub de free tours; solo en español, su único idioma.
+export const enlaceFreeTours = (lang: string) => (lang === "es" ? { href: ROUTES.primeraPieza, label: "Cómo funciona un free tour" } : null);

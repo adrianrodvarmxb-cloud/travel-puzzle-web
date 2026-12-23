@@ -15,7 +15,7 @@ const pinta = (p: Partial<Parameters<typeof AtraccionesNav>[0]> = {}) => renderT
 
 describe("REQ-11731: enlaces entre atracciones, guía y ciudad", () => {
   it("REQ-11731: enlaza cada atracción y la guía de la ciudad", () => {
-    const html = pinta({ guia: { href: "/destinos/mx/ciudad-de-mexico#guia", label: "Guía de Ciudad de México" } });
+    const html = pinta({ guias: [{ href: "/destinos/mx/ciudad-de-mexico#guia", label: "Guía de Ciudad de México" }] });
     for (const h of ["/coyoacan", "/chapultepec", "#guia"]) expect(html).toContain(`href="/destinos/mx/ciudad-de-mexico${h}"`);
     expect(html).toContain("Guía de Ciudad de México");
   });

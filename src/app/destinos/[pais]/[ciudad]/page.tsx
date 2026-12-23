@@ -4,7 +4,7 @@ import { cityToursSection } from '@/destinations/lib/catalog'; // REQ-11116
 import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
 import { ToursByFormat } from '@/components/destinations/ToursByFormat';
 import { cityFormatChips, cityIntro, taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
-import { cityFreeExplainer, cityFreeIntro, freeSectionTitle } from '@/destinations/lib/pieza-libre-copy';
+import { cityFreeExplainer, cityFreeIntro, enlaceFreeTours, freeSectionTitle } from '@/destinations/lib/pieza-libre-copy';
 import type { Metadata } from 'next';
 import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
@@ -87,6 +87,7 @@ export default async function CityPage({ params }: Props) {
     const guia = guiaRepo ? guideIn(guiaRepo, lang) : null;
     const lugares = atracciones(await getDestinations(), { pais, ciudad }); // REQ-11579: mismo árbol en caché, en español
     const blog = fromBlog({ pais, ciudad }, lang); // REQ-11268
+    const freeTours = enlaceFreeTours(lang);
     // REQ-11271: con guía publicada, un Article (author/publisher → #organization, about → el TouristDestination); sin guía, nada.
     const cityUrl = localizedUrl(siteUrl(), city.href, lang);
     const guiaLd = cityGuideArticleLd({ siteUrl: siteUrl(), cityUrl, destinationId: `${cityUrl}#destino`, guide: guia });
@@ -118,6 +119,7 @@ export default async function CityPage({ params }: Props) {
                     <div data-nosnippet="">
                     <TourGrid tours={city.freeTours} lang={lang} limit={OTROS_VISIBLES} />
                     </div>
+                    {freeTours && <Link href={freeTours.href} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[#7CC4FF] hover:underline">{freeTours.label} →</Link>}{/* REQ-11958 */}
                 </Section>
             )}
             {(transport.length > 0 || city.transportTrips.length > 0) && (
@@ -149,7 +151,7 @@ export default async function CityPage({ params }: Props) {
                     <div className="mt-4 max-w-3xl whitespace-pre-line leading-relaxed text-[#D5DCEE]">{city.guide}</div>
                 </Section>
             )}
-            <FromBlog cards={blog.cards} guide={blog.guide} lang={lang} />
+            <FromBlog cards={blog.cards} guides={blog.guides} lang={lang} />
             <Section id="preguntas" title={k.faqTitle}>
                 <dl className="mt-4 max-w-3xl space-y-5">
                     {p.faq.map((f) => (
