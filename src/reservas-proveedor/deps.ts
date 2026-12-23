@@ -200,10 +200,22 @@ export function recordatoriosViajeDeps(env: Env): DepsRecordatoriosViaje {
 export function pagoApiDeps(env: Env): DepsPagoApi {
   const b = base(env);
   return { env, ahora: b.ahora, log: b.log, avisarPO: b.pv.avisarPO,
+    saldo: async (provider, r) => { // REQ-11924
+      if (provider === "bigbus-octo") {
+        const { octoApiFromEnv } = await import("@/octo/deps");
+        const x = await octoApiFromEnv()?.getBooking(r.uuid);
+        if (x?.status === "CANCELLED") return "cancelada";
+        const p = x?.pricing;
+        return p?.net != null ? { monto: p.net / 10 ** p.currencyPrecision, moneda: p.currency } : null;
+      }
+      const [{ createTourcmsApi }, { tourcmsConfig }] = await Promise.all([import("@/tourcms/api"), import("@/tourcms/lib/config")]);
+      const config = tourcmsConfig(env);
+      return config && r.supplierReference ? (await createTourcmsApi({ config, fetch }).showBooking(r.supplierReference)).porPagar : null;
+    },
     confirmadas: async (provider, desde, hasta) => {
       const { getD1 } = await import("@/lib/prisma");
       const d1 = getD1() as unknown as { prepare(sql: string): { bind(...v: unknown[]): { all(): Promise<{ results: unknown[] }> } } };
-      return (await d1.prepare(`SELECT r."ref", b."supplierReference" FROM "OctoBooking" b JOIN "TripRequest" r ON r."id" = b."requestId"
+      return (await d1.prepare(`SELECT r."ref", b."uuid", b."supplierReference" FROM "OctoBooking" b JOIN "TripRequest" r ON r."id" = b."requestId"
         WHERE b."provider" = ? AND b."status" = 'CONFIRMED' AND b."updatedAt" >= ? AND b."updatedAt" < ?`).bind(provider, desde, hasta).all()).results as ReservaPorPagar[];
     } };
 }

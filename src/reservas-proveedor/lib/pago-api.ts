@@ -1,6 +1,6 @@
 // Puro · REQ-11923: pago a los proveedores por API (Extime por TourCMS, Big Bus por OCTO). Las dos vías que se negocian,
-// apagadas hasta que se elija según lo que firmen: 'tarjeta' (aviso por reserva; Extime propone pagar en 24 h) o
-// 'semanal' (factura semanal; Extime, saldo máximo de 1 000 €). Sin portal B2B. El agente nunca paga; sin montos aquí.
+// sin API de pago al proveedor en OCTO ni TourCMS para un agente (se paga fuera); el monto sale de la reserva por API. Apagadas hasta que se elija según lo que firmen: 'tarjeta' (aviso por reserva; Extime propone pagar en 24 h) o
+// 'semanal' (factura semanal; Extime, saldo máximo de 1 000 €). Sin portal B2B. El agente nunca paga; ningún monto se escribe en el repo.
 import { altaDe } from "@/proveedores/lib/publicacion";
 
 export type ModoPagoApi = "tarjeta" | "semanal";
@@ -32,17 +32,25 @@ export function ventanasDePago(modo: ModoPagoApi, ahora: Date): { tipo: ModoPago
   return out;
 }
 
-export interface ReservaPorPagar { ref: string; supplierReference: string | null }
+export interface ReservaPorPagar { ref: string; uuid: string; supplierReference: string | null }
+
+/** Lo que dice la API del proveedor: OCTO `pricing.net`; TourCMS Show Booking `balance` a cargo del agente. */
+export interface Saldo { monto: number; moneda: string; vence?: string | null }
 
 // REQ-11923
-export function avisoPagoApi(p: ProveedorApi, modo: ModoPagoApi, tipo: ModoPagoApi, reservas: ReservaPorPagar[]): { asunto: string; texto: string } | null {
+export function avisoPagoApi(p: ProveedorApi, modo: ModoPagoApi, tipo: ModoPagoApi, reservas: (ReservaPorPagar & { saldo: Saldo | null })[]): { asunto: string; texto: string } | null {
   if (!reservas.length) return null;
-  const lista = reservas.map((r) => `- ${r.ref}${r.supplierReference ? ` (${p.nombre}: ${r.supplierReference})` : ""}`).join("\n");
+  const dinero = (m: number, c: string) => `${m.toFixed(2)} ${c}`;
+  const lista = reservas.map((r) => `- ${r.ref}${r.supplierReference ? ` (${p.nombre}: ${r.supplierReference})` : ""}: ` +
+    (r.saldo ? `${dinero(r.saldo.monto, r.saldo.moneda)}${r.saldo.vence ? `, vence ${r.saldo.vence}` : ""}` : "monto no disponible por API, ver factura")).join("\n");
+  const totales = new Map<string, number>();
+  for (const { saldo } of reservas) if (saldo) totales.set(saldo.moneda, (totales.get(saldo.moneda) ?? 0) + saldo.monto);
+  const total = totales.size ? `\nTotal según la API: ${[...totales].map(([c, m]) => dinero(m, c)).join(" + ")}${reservas.some((r) => !r.saldo) ? " (incompleto)" : ""}.` : "";
   const repaso = modo === "tarjeta" && tipo === "semanal";
   const asunto = repaso ? `${p.nombre}: repaso semanal de pagos con tarjeta` : tipo === "semanal" ? `${p.nombre}: toca la factura semanal` : `${p.nombre}: paga con tarjeta`;
   const que = repaso ? "Revisa que cada una ya esté pagada con tarjeta."
     : tipo === "semanal" ? `Paga la factura semanal de estas reservas${p.tope ? ` (saldo pendiente máximo: ${p.tope})` : ""}.`
       : "Paga cada una con tarjeta por el enlace del proveedor en máximo 24 horas.";
   const sinFirma = altaDe(p.id)?.reservarYCobrar.convenioFirmado ? "" : "\nOJO: todavía no hay convenio firmado; confirma las condiciones antes de pagar.";
-  return { asunto, texto: `Reservas confirmadas por API:\n${lista}\n${que}${sinFirma}\nEl agente no paga nada.` };
+  return { asunto, texto: `Reservas confirmadas por API:\n${lista}${total}\n${que}${sinFirma}\nEl agente no paga nada.` };
 }

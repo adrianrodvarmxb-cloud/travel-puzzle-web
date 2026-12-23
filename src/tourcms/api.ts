@@ -31,6 +31,14 @@ interface Deps {
   now?: () => number;
 }
 
+/** REQ-11924: lo que el agente le debe al operador por esa reserva, según Show Booking; null si no lo dice. */
+// REQ-11924
+export function porPagarTourcms(b: XmlNode): { monto: number; moneda: string; vence: string | null } | null {
+  const saldo = text(b.balance);
+  if (text(b.balance_owed_by) !== "A" || saldo === "" || !Number.isFinite(Number(saldo))) return null;
+  return { monto: Number(saldo), moneda: text(b.sale_currency), vence: text(b.balance_due) || null };
+}
+
 // REQ-11174
 export function createTourcmsApi({ config, fetch: fetchImpl, now = Date.now }: Deps) {
   async function call(verb: TourcmsVerb, path: string, body?: string, channelId = config.channelId): Promise<XmlNode> {
@@ -73,7 +81,8 @@ export function createTourcmsApi({ config, fetch: fetchImpl, now = Date.now }: D
     /** REQ-11187: Show Booking, con los códigos por pasajero y los pases por URL del operador. */
     showBooking: async (bookingId: string) => {
       const r = ok(await call("GET", `/c/booking/show.xml?booking_id=${encodeURIComponent(bookingId)}`));
-      return { voucherUrl: text(((r.booking ?? {}) as XmlNode).voucher_url), pases: pasesTourcms((r.booking ?? {}) as XmlNode) };
+      const b = (r.booking ?? {}) as XmlNode;
+      return { voucherUrl: text(b.voucher_url), pases: pasesTourcms(b), porPagar: porPagarTourcms(b) };
     },
     /** Cancelación por API, obligatoria según Palisis. */
     cancelBooking: async (bookingId: string, note?: string) =>
