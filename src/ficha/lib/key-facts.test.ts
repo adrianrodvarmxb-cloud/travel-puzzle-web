@@ -58,3 +58,20 @@ describe("REQ-11065 (pedido de ficha M1 y C2): datos clave en una fila con ícon
     expect(keyFactsRows(fichaEjemplo().facts, "en").find((r) => r.id === "dificultad")?.label).toBe("Physical effort");
   });
 });
+
+describe("REQ-10935: máximo y tipo de grupo, solo con dato", () => {
+  const vacio = { durationMinutes: null, schedule: null, languages: [], season: null, difficulty: null, ages: null };
+
+  it("REQ-10935: máximo de personas y grupo privado salen en el idioma", () => {
+    expect(keyFactsRows({ ...vacio, maxPax: 15, group: "private" }, "es")).toEqual([
+      { id: "maximo", label: "Máximo de personas", value: "15 personas" },
+      { id: "grupo", label: "Tipo de grupo", value: "Privado" },
+    ]);
+    expect(keyFactsRows({ ...vacio, group: "mixed" }, "en")).toEqual([{ id: "grupo", label: "Group type", value: "Private or shared" }]);
+    for (const l of ["pt", "fr", "de", "it"] as const) expect(keyFactsRows({ ...vacio, maxPax: 8, group: "private" }, l)).toHaveLength(2);
+  });
+
+  it("REQ-10935: sin dato, sin casilla", () => {
+    expect(keyFactsRows({ ...vacio, maxPax: null, group: null }, "es")).toEqual([]);
+  });
+});

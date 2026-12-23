@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026 (REQ-10935: datos clave de la ficha)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-10935 | Máximo de personas y tipo de grupo en Datos clave, solo con dato | NUEVO | `src/ficha/lib/key-facts.ts`, `src/ficha/adapters/trip.ts` | `key-facts.test.ts`, `adapters/trip.test.ts` | EN CURSO (falta OK visual y publicar) |
+
 ## Al 23-12-2026: auditorías de accesibilidad, promesas de ficha, SEO de código y código engañoso (solo foliado)
 
 REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesibilidad-y-promesas-2026-12-23/` y `auditorias/seo-codigo-y-deshonesto-2026-12-23/`. No se cambió código.
