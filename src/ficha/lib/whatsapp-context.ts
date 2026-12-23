@@ -59,3 +59,9 @@ export function whatsappContext(f: FichaModel, p: FichaPrefill): string {
 export function whatsappLink(number: string | null | undefined, f: FichaModel, p: FichaPrefill): string | null {
   return waLink(number ?? undefined, whatsappContext(f, p));
 }
+
+/** El mismo enlace de WhatsApp con la liga para volver al paso de la compra donde se quedó el viajero (queda en su chat). */
+// REQ-11764
+export function conVuelta(href: string, url: string, lang: FichaModel["lang"]): string {
+  return `${href}${encodeURIComponent(` ${lang === "es" ? "Para seguir mi compra" : "To continue my booking"}: ${url}`)}`;
+}
