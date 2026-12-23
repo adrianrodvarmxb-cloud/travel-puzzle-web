@@ -44,6 +44,7 @@ describe("REQ-11009: un solo fetchWithReauth con HttpError tipado", () => {
     const f = conRespuestas(401, 200);
     await expect(new FreeTourClient().fetchTourById(7)).resolves.toEqual({ data: { ok: true } });
     expect(f.mock.calls.map(([u]) => String(u).split("v.2.0")[1])).toEqual(["/login", "/tours/7", "/login", "/tours/7"]);
+    for (const [, init] of f.mock.calls as unknown as [string, RequestInit?][]) expect(init?.signal).toBeInstanceOf(AbortSignal); // REQ-10664
   });
 
   it("REQ-11009: el fallo sale como HttpError con su código", async () => {
