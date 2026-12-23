@@ -35,7 +35,7 @@ export function FlowSummaryCard({ page, backLabel }: { page: FlowPageModel; back
     const s = page.summary;
     return (
         <aside data-resumen className="rounded-2xl bg-white/10 p-5 text-white">
-            <p className="font-display text-lg font-bold">{s.title}</p>
+            <h1 className="font-display text-lg font-bold">{s.title}</h1>
             <p className="text-white/80">{s.place}</p>
             {s.duration && <p className="mt-2 text-sm text-white/80">{s.duration}</p>}
             {s.priceText && <p className="mt-2 text-sm font-semibold">{s.priceText}</p>}

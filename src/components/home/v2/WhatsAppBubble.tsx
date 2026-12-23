@@ -28,11 +28,11 @@ export function WhatsAppBubble({ whatsapp, revealAfter }: { whatsapp?: string; r
       rel="noopener noreferrer"
       aria-label={c.waBubble}
       title={c.waBubble}
-      className="fixed bottom-5 right-5 z-50 rounded-full shadow-[0_8px_24px_rgba(10,19,48,0.35)] transition-transform hover:scale-105"
+      className="fixed bottom-3 right-3 z-50 rounded-full md:bottom-5 md:right-5 [body:has([data-menu-open])_&]:hidden  shadow-[0_8px_24px_rgba(10,19,48,0.35)] transition-transform hover:scale-105"
     >
       {/* REQ-11308: lazy para que React no lo precargue en el <head> junto a la foto LCP del carrusel. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/social/whatsapp.png" alt="" width={60} height={60} className="h-[60px] w-[60px] rounded-full" {...imgLoading(false)} />
+      <img src="/brand/social/whatsapp.png" alt="" width={60} height={60} className="h-12 w-12 rounded-full md:h-[60px] md:w-[60px]" /* REQ-11939 */ {...imgLoading(false)} />
     </a>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Stepper } from '@/components/ui/Stepper';
 import type { AddToTripView } from '@/ficha/lib/panel-view';
 // REQ-11396: textos y aviso sin zod; la validación de la ruta (add-request → zod) se pide al enviar, no al abrir la ficha.
 import { addFormCopy, addFormFromFicha, addResultMessage, type AddLocator } from '@/cart/lib/add-form';
@@ -80,13 +81,13 @@ export function AddToTripForm({ view, locator, viaje }: { view: AddToTripView | 
                     <label className="block text-sm text-white/80">{c.date}
                         <input type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={field} />
                     </label>
-                    <div className="grid grid-cols-2 gap-3">
-                        <label className="block text-sm text-white/80">{c.adults}
-                            <input type="number" min={1} max={20} inputMode="numeric" value={form.adults} onChange={(e) => setForm({ ...form, adults: e.target.value })} className={field} />
-                        </label>
-                        <label className="block text-sm text-white/80">{c.children}
-                            <input type="number" min={0} max={20} inputMode="numeric" value={form.children} onChange={(e) => setForm({ ...form, children: e.target.value })} className={field} />
-                        </label>
+                    <div className="flex flex-wrap justify-between gap-3">
+                        <div className="text-sm text-white/80">{c.adults}
+                            <Stepper className="mt-1" label={c.adults} min={1} max={20} value={form.adults} onChange={(e) => setForm({ ...form, adults: e.target.value })} />
+                        </div>
+                        <div className="text-sm text-white/80">{c.children}
+                            <Stepper className="mt-1" label={c.children} min={0} max={20} value={form.children} onChange={(e) => setForm({ ...form, children: e.target.value })} />
+                        </div>
                     </div>
                     {viaje && viaje.options.length > 1 && (
                         <label className="block text-sm text-white/80">{tripCopy(viaje.lang).option}

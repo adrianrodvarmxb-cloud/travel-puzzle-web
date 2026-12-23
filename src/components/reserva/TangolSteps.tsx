@@ -1,4 +1,5 @@
 import { cancellationSummary } from '@/ficha/lib/cancellation';
+import { Stepper } from '@/components/ui/Stepper';
 import type { FichaLang } from '@/ficha/lib/model';
 import type { QuoteLineKind, QuoteReason, TangolStepsModel } from '@/booking/lib/tangol-steps';
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
@@ -92,17 +93,14 @@ export function TangolDateTimeBody({ page, lang }: FlowStepBodyProps) {
 }
 
 function Contador({ name, label, hint, value, min, max }: { name: string; label: string; hint?: string; value: number; min: number; max: number }) {
-  const opciones = Array.from({ length: max - min + 1 }, (_, k) => min + k);
   return (
-    <label className="flex items-center justify-between gap-3 rounded-xl bg-white/10 p-3 text-white">
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-white/10 p-3 text-white">
       <span>
         <span className="font-semibold">{label}</span>
         {hint && <span className="block text-xs text-white/70">{hint}</span>}
       </span>
-      <select name={name} defaultValue={String(value)} className="rounded-lg bg-white px-3 py-1.5 text-[#1A1A1A]">
-        {opciones.map((n) => <option key={n} value={n}>{n}</option>)}
-      </select>
-    </label>
+      <Stepper label={label} name={name} defaultValue={value} min={min} max={max} /* REQ-11938 */ />
+    </div>
   );
 }
 
