@@ -70,6 +70,15 @@ const num = (v: unknown): number | null => { const n = typeof v === "string" ? N
 interface Rule { code?: unknown; startTime?: unknown; hoursBooking?: unknown; hoursCancelation?: unknown }
 const rules = (v: unknown): Rule[] => (v && typeof v === "object" && Array.isArray((v as { options?: unknown }).options) ? ((v as { options: Rule[] }).options) : []);
 
+const TRASLADO = /traslad|transfer|transporte|transportation|pick-?up|recogida/i;
+const SOLO_CON: Record<string, string> = { es: "solo en las opciones con traslado", en: "only in options with transfer", pt: "só nas opções com traslado", fr: "uniquement avec les options transfert", de: "nur bei Optionen mit Transfer", it: "solo nelle opzioni con trasferimento" };
+
+// REQ-11925: si hay opciones con y sin traslado, «Incluye» dice a cuáles aplica.
+function inclusiones(lines: string[], options: readonly FichaOption[], lang: string): string[] {
+  const mixto = options.some((o) => o.transferIncluded === true) && options.some((o) => o.transferIncluded === false);
+  return mixto ? lines.map((l) => (TRASLADO.test(l) ? `${l.replace(/[.\s]+$/, "")} (${SOLO_CON[lang] ?? SOLO_CON.en})` : l)) : lines;
+}
+
 // REQ-10777
 export function tangolToFicha(i: TangolInput): FichaModel {
   const r = i.row;
@@ -114,7 +123,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
     highlights: [],
     descriptionHtml: descripcionPropiaHtml(TANGOL, String(r.externalId), i.lang) ?? sanitizeHtml(i.translation.description), // REQ-11744
     itinerary: [],
-    includes,
+    includes: inclusiones(includes, options, i.lang),
     excludes: strs(r.excludes),
     meeting: i.map?.kind === "exact" ? { kind: "exact", lat: i.map.lat, lng: i.map.lng, title: meetingTitle }
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }

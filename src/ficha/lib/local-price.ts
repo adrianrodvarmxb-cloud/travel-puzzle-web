@@ -91,7 +91,15 @@ const amountFirst = (formatted: string): string => {
 
 /** Precio que ve el visitante: en su moneda si se puede convertir, si no en la del proveedor; siempre con la del cargo. */
 // REQ-10823
-export function localPrice(price: FichaPrice, ctx: { visitorCountry: string | null | undefined; fx: FxTable | null; lang: FichaLang; /** REQ-11211: lo cobra Travel Puzzle con Stripe en pesos. */ cobroStripe?: boolean }): LocalPrice {
+export function localPrice(price: FichaPrice, ctx: Parameters<typeof precioLocal>[1]): LocalPrice {
+  const p = precioLocal(price, ctx);
+  // REQ-11925
+  return price.from && price.amount > 0 ? { ...p, text: `${DESDE[ctx.lang] ?? DESDE.en} ${p.text}` } : p;
+}
+
+const DESDE: Record<FichaLang, string> = { es: "Desde", en: "From", pt: "A partir de", fr: "À partir de", de: "Ab", it: "Da" };
+
+function precioLocal(price: FichaPrice, ctx: { visitorCountry: string | null | undefined; fx: FxTable | null; lang: FichaLang; /** REQ-11211: lo cobra Travel Puzzle con Stripe en pesos. */ cobroStripe?: boolean }): LocalPrice {
   const c = COPY[ctx.lang] ?? COPY.en;
   if (price.amount <= 0) return { shown: { amount: 0, currency: price.currency, approx: false }, charge: null, text: c.free };
   const target = visitorCurrency(ctx.visitorCountry);
@@ -158,6 +166,7 @@ export function stripeChargeMXN(price: Pick<FichaPrice, "amount" | "currency">, 
 export function localPriceUrl(price: FichaPrice, lang: FichaLang, o: { cobroStripe?: boolean } = {}): string {
   const p = new URLSearchParams({ amount: String(price.amount), currency: price.currency, per: price.per, lang });
   if (o.cobroStripe) p.set("cobro", "stripe");
+  if (price.from) p.set("from", "1"); // REQ-11925
   return `/api/precio-local?${p.toString()}`;
 }
 
