@@ -110,6 +110,14 @@ describe("REQ-11722 el índice se rehace por tramos y nunca se queda vacío", ()
     expect(planDe(d, { text: rangeChangedSql(true), args: ["{}", "{}", "{}", 0, 1999] }).join("\n")).toMatch(/SEARCH tr USING INTEGER PRIMARY KEY \(rowid>\? AND rowid<\?\)/);
     expect(planDe(d, { text: rowsInsertSql(true), args: ["{}", "{}", "{}", "[1]"] }).join("\n")).toMatch(/SEARCH tr USING INTEGER PRIMARY KEY \(rowid=\?\)/);
   });
+  it("REQ-11454: el índice se recorre por rowid con límites enteros (D1 manda REAL y FTS5 los ignora)", async () => {
+    const d = seed(), seen: string[] = [], db = asD1(d), prepare = db.prepare;
+    db.prepare = (sql) => { seen.push(sql); return prepare(sql); };
+    await rebuildTourSearch(db);
+    const limits = seen.flatMap((q) => q.match(/FROM "TourSearch" WHERE rowid (?:BETWEEN|>).*/g) ?? []);
+    expect(limits).toHaveLength(2); // el sobrante y el tramo
+    for (const l of limits) expect(l.replace(/CAST\(\?\d AS INTEGER\)/g, "")).not.toContain("?");
+  });
   it.each([false, true])("REQ-11454: solo toca las filas que faltan, sobran o cambiaron (stem: %s)", async (stem) => {
     const d = seed();
     if (stem) d.exec(readFileSync("migrations/0025_tour_search_stem.sql", "utf8"));
