@@ -16,7 +16,7 @@ const de = (id: string, x: Partial<Parameters<typeof classify>[0]> = {}) =>
 describe("REQ-11959: revisión a mano del catálogo", () => {
   it("REQ-11959: los conteos son los aprobados y ningún id repite otra firma", () => {
     expect(n(REVISION.tours)).toEqual({ "experiencia-unica": 177, entradas: 3, alquiler: 1, caminata: 25, tour: 37, traslado: 10, "visita-guiada": 87, "excursion-dia": 27, transporte: 4, circuito: 24 });
-    expect(n(REVISION.viajes)).toEqual({ "excursion-dia": 15, "visita-guiada": 7, "experiencia-unica": 7, circuito: 3, entradas: 5, caminata: 1 });
+    expect(n(REVISION.viajes)).toEqual({ "excursion-dia": 17, "visita-guiada": 7, "experiencia-unica": 7, circuito: 3, entradas: 5, caminata: 1 });
     const ids = Object.values(REVISION.tours).flat();
     expect(new Set(ids).size).toBe(ids.length);
     const antes = new Set(Object.values(FIRMA_TOURS.tours).flatMap((v) => Object.values(v)));
