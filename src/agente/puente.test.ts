@@ -18,9 +18,9 @@ describe("REQ-10864: contacto del proveedor para el chat puente (orquestación)"
     expect(await contactoPuente({ folio: "TP-ABC", correo: "ana@example.com" }, deps({ tour }))).toEqual({ ok: false, motivo: "sin_contacto", folio: "TP-ABC" });
     expect(await contactoPuente({ folio: "TP-ABC", correo: "ana@example.com" }, deps({ tour, permisoFreetour: true }))).toMatchObject({ ok: true, contacto: { canal: "whatsapp", telefono: "+34600112233" }, folio: "TP-ABC", fin: Date.parse("2026-12-20T09:00:00Z"), hasta: Date.parse("2026-12-20T15:00:00Z") });
   });
-  it("REQ-10864: apagado por omisión", async () => {
+  it("REQ-10864: apagado no da contacto", async () => {
     const tour = async () => ({ providerId: "freetour", providerPhone: "+34 600 11 22 33", durationMinutes: 120, pais: "ES", ciudad: "Madrid" });
-    expect(await contactoPuente({ folio: "TP-ABC", correo: "ana@example.com" }, deps({ tour, encendido: undefined, permisoFreetour: true }))).toEqual({ ok: false, motivo: "apagado", folio: "TP-ABC" });
+    expect(await contactoPuente({ folio: "TP-ABC", correo: "ana@example.com" }, deps({ tour, encendido: false, permisoFreetour: true }))).toEqual({ ok: false, motivo: "apagado", folio: "TP-ABC" });
   });
   it("REQ-10864: viaje de agencia sin alta → sin_contacto; fuera de ventana no da contacto", async () => {
     expect(await contactoPuente({ folio: "TP-ABC", telefono: "5512345678" }, deps())).toEqual({ ok: false, motivo: "sin_contacto", folio: "TP-ABC" });

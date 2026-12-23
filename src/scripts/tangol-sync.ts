@@ -15,7 +15,7 @@
  * `wrangler.jsonc` (`TANGOL_ENABLED`) gobierna qué ve el público (gate C, REQ-1625); se enciende en su
  * propio PR (REQ-3506) con preview, humo y OK del PO.
  */
-import { codigosConDecisiones } from "../proveedores/lib/decision-tipo"; // REQ-11594
+import { codigosConDecisiones, sqlPreguntados } from "../proveedores/lib/decision-tipo"; // REQ-11594
 import { claveAviso } from "../taxonomy/lib/tipo-nuevo"; // REQ-11594
 import { CODIGOS_TANGOL, categoriaIdDeTangol } from "../tangol/lib/taxonomia"; // REQ-11594
 import { metaColumnsPresent } from "../tangol/lib/meta-sql";
@@ -29,7 +29,7 @@ import { agencyTripsFromImport, type AgencyTripPlace } from "../tangol/lib/catal
 import { DEFAULT_RATES_CURRENCY, runTangolSyncStep } from "../tangol/sync";
 import { formatTourCountCheck, formatTourCountDetail } from "../tangol/lib/tour-count";
 import { formatCurrencyReport } from "../tangol/lib/currency-report";
-import { avisarTipoNuevo, avisoTipoNuevoDeps } from "../taxonomy/aviso-tipo-nuevo";
+import { avisarTipoNuevo, MAX_DECISIONES_WA, avisoTipoNuevoDeps } from "../taxonomy/aviso-tipo-nuevo";
 import { sendEmail } from "../notifications/resend";
 import { avisarPO, canalesAvisoPODesdeEntorno } from "../notifications/aviso-po";
 import { planCierreTangol, type TourPresenciaRow } from "../tangol/lib/cierre";
@@ -149,7 +149,7 @@ function agencyTrips(): AgencyTripPlace[] {
     api,
     repo,
     categoryId: (tour) => categoriaIdDeTangol(tour, codigosTangol), // REQ-11594
-    tiposYaAvisados: pares.filter((p) => Number(p.nueva) === 1).map((p) => claveAviso("tangol", p.clave)), // REQ-11594
+    tiposYaAvisados: pares.map((p) => claveAviso("tangol", p.clave)), // REQ-11594, REQ-11794: decidido o ya preguntado
     now: new Date(),
     agencyTrips: agencyTrips(),
     ensayo: !escribir,
@@ -228,9 +228,12 @@ function agencyTrips(): AgencyTripPlace[] {
   }
 
   if (escribir) {
+    // REQ-11794: solo si el aviso salió y existe la tabla (export presente); van las preguntas que sí se mandaron.
+    const preguntadosSql = aviso.canales.length && existsSync(join(entrada, "taxonomia-pares.json"))
+      ? sqlPreguntados(report.tiposNuevos.slice(0, MAX_DECISIONES_WA), new Date().toISOString()) : "";
     const stmts = repo.statements();
     const cabecera = `Tangol REQ-3463: ${stmts.length} sentencias · destinos ${report.lote?.from ?? "-"}-${report.lote?.to ?? "-"} de ${report.totalDestinos} · generado ${new Date().toISOString()}`;
-    writeFileSync(join(salida, "tangol.sql"), repo.sql(cabecera) + cierreSql + partidosSql);
+    writeFileSync(join(salida, "tangol.sql"), repo.sql(cabecera) + cierreSql + partidosSql + preguntadosSql);
     console.log(`SQL generado: ${stmts.length} sentencias en ${join(salida, "tangol.sql")} (NO aplicado).${cierreSql ? " Incluye la presencia del cierre (REQ-10877)." : ""}`);
   }
 
