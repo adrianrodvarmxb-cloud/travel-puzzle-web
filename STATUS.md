@@ -1,5 +1,10 @@
 # STATUS — travel-puzzle-web
 
+## Al 22-12-2026 (REQ-11874: la publicación diaria se cancelaba por el tope de la corrida)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11874 | Tope de 240 min y 120 de espera al deploy; aviso aunque se cancele | NUEVO | `.github/workflows/blog-diario.yml`, `.github/workflows/guias-ciudad.yml` | `src/ops/tope-publicacion.test.ts` | CUMPLIDO en código (falta corrida real) |
 ## Al 23-12-2026: auditoría UX/UI, segunda vuelta (solo foliado)
 
 19 hallazgos nuevos, REQ-11925 a REQ-11943, todos PENDIENTE (5 P1: REQ-11925 a 11929). Detalle y capturas en el Proyecto: `auditorias/ux-ui-2026-12-23/`. No se cambió código.
