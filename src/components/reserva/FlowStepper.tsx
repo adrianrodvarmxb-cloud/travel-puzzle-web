@@ -7,9 +7,17 @@ import type { FlowPageModel, FlowStepView } from '@/booking/lib/flow-page';
 export interface FlowStepBodyProps { page: FlowPageModel; lang: FichaLang }
 export type FlowStepBodies = Partial<Record<FlowStep, React.ComponentType<FlowStepBodyProps>>>;
 
+const PASO: Record<FichaLang, [string, string, string]> = {
+    es: ['Paso', 'de', 'Sigue'], en: ['Step', 'of', 'Next'], pt: ['Passo', 'de', 'Depois'],
+    fr: ['Étape', 'sur', 'Ensuite'], de: ['Schritt', 'von', 'Danach'], it: ['Passo', 'di', 'Poi'],
+};
+
 /** REQ-10958 · Barra de pasos: estado por paso; los hechos enlazan, el actual se marca, los pendientes no enlazan. */
-export function FlowSteps({ steps }: { steps: FlowStepView[] }) {
+export function FlowSteps({ steps, lang = 'es' }: { steps: FlowStepView[]; lang?: FichaLang }) {
+    const i = steps.findIndex((s) => s.state === 'current');
+    const [paso, de, sigue] = PASO[lang];
     return (
+        <>
         <ol data-pasos={steps.length} className="flex flex-wrap items-center text-sm sm:gap-x-2">
             {steps.map((s, k) => {
                 // REQ-11749: en celular solo se lee el nombre del paso actual (los demás quedan para lector de pantalla) y todo cabe en una línea.
@@ -27,6 +35,9 @@ export function FlowSteps({ steps }: { steps: FlowStepView[] }) {
                 );
             })}
         </ol>
+        {/* REQ-11943: en celular los demás pasos son solo números; aquí se dice en cuál va y cuál sigue. */}
+        {i >= 0 && <p data-paso-texto className="text-sm text-white/80 sm:hidden">{`${paso} ${i + 1} ${de} ${steps.length}`}{steps[i + 1] && ` · ${sigue}: ${steps[i + 1].label}`}</p>}
+        </>
     );
 }
 
@@ -56,7 +67,7 @@ export function FlowStepper({ page, lang, bodies, fallback, help, backLabel }: {
     const Body = page.current === 'advisor' ? undefined : bodies[page.current];
     return (
         <section data-flujo={page.unified ? 'unico' : 'hoy'} data-canal={page.channel} data-cobro={page.payment} className="mx-auto grid max-w-5xl gap-4 px-4 md:gap-6 md:grid-cols-[1fr_320px] md:grid-rows-[auto_auto_1fr]">
-            <div className="md:col-span-2"><FlowSteps steps={page.steps} /></div>
+            <div className="md:col-span-2"><FlowSteps steps={page.steps} lang={lang} /></div>
             {Body && help && <div className="md:col-start-2 md:row-start-2">{help}</div>}
             <div data-cuerpo={Body ? page.current : 'advisor'} className="min-w-0 md:col-start-1 md:row-span-2 md:row-start-2">
                 {Body ? <Body page={page} lang={lang} /> : fallback}
