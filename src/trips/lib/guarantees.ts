@@ -21,7 +21,7 @@ function hasSpanishGuide(t: GuaranteeTrip): boolean {
 
 const RULES: ReadonlyArray<{ key: Guarantee["key"]; icon: string; when: (t: GuaranteeTrip, f: GuaranteeFlags) => boolean }> = [
   { key: "g1", icon: "🗣️", when: hasSpanishGuide },                               // REQ-154
-  { key: "g2", icon: "🧭", when: () => true },                                     // REQ-157: todo viaje lo atiende un asesor
+  { key: "g2", icon: "🧭", when: () => true },                                     // REQ-157, REQ-11873: a todo viaje lo atiende Mila
   { key: "g3", icon: "🧩", when: (t) => t.kind === "personalizado" },              // REQ-157: solo el personalizado es a la medida
   { key: "g4", icon: "💳", when: (_t, f) => f.onlinePayments },                    // REQ-156
 ];

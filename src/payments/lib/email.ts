@@ -139,7 +139,7 @@ ${m.html}`;
 // REQ-117 REQ-10794
 export function buildPaidCustomerEmail(i: PayMailInput) {
   const subject = `Travel Puzzle / Recibimos tu pago · ${i.ref}`;
-  const lead = `Gracias, ${i.firstName}. Recibimos tu pago y tu asesor te enviará la confirmación de tu viaje.`;
+  const lead = `Gracias, ${i.firstName}. Recibimos tu pago y te enviaremos la confirmación de tu viaje.`;
   const c = constancia(i); // REQ-3523
   const s = summary(i, !c); // REQ-10794: el operador va en la constancia; sin constancia, en el resumen
   const m = mila(i, "tengo una duda");

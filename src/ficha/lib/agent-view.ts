@@ -71,8 +71,8 @@ export function agentView(f: FichaModel, ctx: { path: string; freetour?: boolean
 }
 
 const COPY = {
-  es: { ref: "Código", place: "Dónde", duration: "Duración", langs: "Idioma del guía", price: "Precio", free: "Gratis", per: { person: "por persona", group: "por grupo", total: "en total" }, cancel: "Cancelación", meeting: "Punto de encuentro", includes: "Incluye", excludes: "No incluye", options: "Opciones", operator: "Opera en destino", book: "Reservar", request: "se reserva a solicitud desde la ficha", advisor: "se aparta con un asesor", noPrice: "sin precio" },
-  en: { ref: "Code", place: "Where", duration: "Duration", langs: "Guide language", price: "Price", free: "Free", per: { person: "per person", group: "per group", total: "in total" }, cancel: "Cancellation", meeting: "Meeting point", includes: "Includes", excludes: "Not included", options: "Options", operator: "Operated locally by", book: "Book", request: "booked on request from the page", advisor: "booked with an advisor", noPrice: "no price" },
+  es: { ref: "Código", place: "Dónde", duration: "Duración", langs: "Idioma del guía", price: "Precio", free: "Gratis", per: { person: "por persona", group: "por grupo", total: "en total" }, cancel: "Cancelación", meeting: "Punto de encuentro", includes: "Incluye", excludes: "No incluye", options: "Opciones", operator: "Opera en destino", book: "Reservar", request: "se reserva a solicitud desde la ficha", advisor: "se aparta por WhatsApp", noPrice: "sin precio" },
+  en: { ref: "Code", place: "Where", duration: "Duration", langs: "Guide language", price: "Price", free: "Free", per: { person: "per person", group: "per group", total: "in total" }, cancel: "Cancellation", meeting: "Meeting point", includes: "Includes", excludes: "Not included", options: "Options", operator: "Operated locally by", book: "Book", request: "booked on request from the page", advisor: "booked on WhatsApp", noPrice: "no price" },
 };
 
 const priceText = (p: FichaPrice | null, c: (typeof COPY)["es"], lang: FichaModel["lang"]): string => (p === null ? c.noPrice : p.amount <= 0 ? c.free : `${formatAmount(p.amount, p.currency, lang)} ${c.per[p.per]}`);
