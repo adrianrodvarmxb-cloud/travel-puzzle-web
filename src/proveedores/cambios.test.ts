@@ -188,3 +188,26 @@ describe("REQ-10670: propuestas en el panel", () => {
     expect((await w.deps.repo.paraPanel()).map((f) => f.id)).toEqual(["base"]);
   });
 });
+
+describe("REQ-10680: correo de aplicación al proveedor, solo como borrador", () => {
+  it("REQ-10680: deja un borrador por mensaje del proveedor, una sola vez, y nada de lo aplicado hace días", async () => {
+    const w = await conLiga();
+    const cuerpos: string[] = [];
+    w.deps.borrador = async (_p, cuerpo, id) => { cuerpos.push(`${id} ${cuerpo("es")}`); };
+    await recibirLista(lista(precio("a", 1000, 1100)), w.deps);
+    await aplicarCambios(w.deps);
+    await aplicarCambios(w.deps);
+    expect(cuerpos).toHaveLength(1);
+    expect(cuerpos[0]).toMatch(/<m@x>[^]*de 1,000 USD a 1,100 USD/);
+    expect(w.bitacora("a")).toEqual(["recibido", "aplicado", "correo"]);
+  });
+  it("REQ-10680: apagado no deja borrador; si falla, el precio sigue aplicado y se reintenta", async () => {
+    const w = await conLiga();
+    await recibirLista(lista(precio("a", 1000, 1100)), w.deps);
+    let veces = 0;
+    w.deps.borrador = async () => { if (++veces === 1) throw new Error("sin bandeja"); };
+    expect(await aplicarCambios(w.deps)).toMatchObject({ aplicados: 1, errores: [expect.stringMatching(/no quedó el borrador/)] });
+    expect((await aplicarCambios(w.deps)).errores).toEqual([]);
+    expect(veces).toBe(2);
+  });
+});

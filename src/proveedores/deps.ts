@@ -15,6 +15,7 @@ import { leerDestinos } from "./lib/destinos-po"; // REQ-11234
 import { consultasDeD1 } from "./resumen-diario"; // REQ-10677
 import { avisarAlPO } from "./aviso-po"; // REQ-11234
 import { firmaSeguimiento } from "./lib/metodo-seguimiento"; // REQ-11251
+import { armarCorreo } from "./lib/correo";
 import { createCambiosRepo } from "./cambios-repo";
 import type { DepsCambios } from "./cambios";
 import { createTarifasRepo } from "./tarifa-repo";
@@ -39,6 +40,17 @@ export function cambiosDeps(env: Record<string, string | undefined>, hoy = new D
       const agencyId = (await t.proveedor(proveedorId))?.agencyId;
       return !!agencyId && !!(await getPrisma().trip.findFirst({ where: { id: tripId, agencyId }, select: { id: true } }));
     },
+    // REQ-10680: siempre borrador con el sí del PO (REQ-10693), en el hilo del correo donde llegó la tarifa.
+    borrador: cambiosAplicar(env) && env.PROVEEDORES_CAMBIOS_CORREO_ON === "true" ? async (proveedorId, cuerpo, mensajeId) => {
+      const p = await t.proveedor(proveedorId);
+      const correo = p && armarCorreo({ para: p.correos.filter((x) => !p.correosInvalidos.includes(x)), asunto: p.idioma === "en" ? "Your new rates, as recorded by Travel Puzzle" : "Sus nuevas tarifas, como quedaron registradas en Travel Puzzle",
+        cuerpo: cuerpo(p.idioma, p.contacto || undefined), idioma: p.idioma, inReplyTo: mensajeId?.startsWith("<") ? mensajeId : undefined });
+      if (!correo) throw new Error("el proveedor no tiene un correo válido");
+      const { borrador } = proveedoresDeps(env);
+      if (!borrador) throw new Error("la bandeja de borradores está apagada");
+      await borrador(correo, { proveedorId: p.id, proveedor: p.nombre, tipo: "tarifa", enviarEn: hoy, zonaHoraria: p.zonaHoraria,
+        aprobacion: { contexto: "Ya aplicamos sus nuevas tarifas; este correo le confirma cómo quedaron leídas.", idioma: p.idioma } });
+    } : undefined,
     avisar: (texto) => proveedoresDeps(env).avisarPO("Cambio de precio de un proveedor", texto),
     hash: async (s) => Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))).toString("hex"),
   };

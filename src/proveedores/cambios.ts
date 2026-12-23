@@ -2,6 +2,7 @@
 // Nada de aquí le escribe al proveedor (eso es el PR 4, como borrador). Los avisos van solo a Adri y Claudia.
 import { filtrarAlcance, leerLista, type Cambio, type Ignorado } from "./lib/cambios-lista";
 import { cambioPct, codigoCambio, decidirCambio, FALTA_VIAJE, NO_COINCIDE, referencia, textoAplicado, textoAutorizado, textoDetenido, textoRevertido, textoSolicitud, TOPE_PCT } from "./lib/cambios-regla";
+import { cuerpoAplicacion, gruposDeCorreo } from "./lib/cambios-correo";
 import { accionesDe, textoPropuestas } from "./lib/cambios-propuesta";
 import { aplicarPlan, planPrecios, yaRige, type CambioPrecio } from "./lib/tarifas";
 import type { DepsTarifa } from "./tarifa";
@@ -14,6 +15,8 @@ export interface DepsCambios extends Pick<DepsTarifa, "hoy" | "log"> {
   guardarViaje: NonNullable<DepsTarifa["guardarViaje"]>;
   /** A los números y correos de Adri y Claudia (REQ-11234). Si falla, el aviso queda pendiente y sale en la siguiente vuelta. */
   avisar: (texto: string) => Promise<unknown>;
+  /** REQ-10680: deja el correo al proveedor como borrador; undefined = apagado. Nunca envía. */
+  borrador?: (proveedorId: string, cuerpo: (idioma: "es" | "en", contacto?: string) => string, mensajeId: string | undefined) => Promise<unknown>;
   hash: (texto: string) => Promise<string>;
 }
 export type ResultadoLista = { ok: true; recibidos: number; repetidos: number; ignorados: Ignorado[]; propuestas: string | null } | { ok: false; motivos: string[] };
@@ -104,7 +107,21 @@ export async function aplicarCambios(deps: DepsCambios): Promise<{ aplicados: nu
     else out.errores.push(`${codigoCambio(f.numero)}: ${r.motivo}`);
   }
   await mandarAvisos(deps, out.errores);
+  await dejarCorreos(deps, out.errores);
   return out;
+}
+
+/** Un borrador por proveedor y mensaje. Solo lo aplicado en los últimos 2 días: encender la bandera no escribe sobre lo viejo. */
+// REQ-10680
+async function dejarCorreos(deps: DepsCambios, errores: string[]) {
+  if (!deps.borrador) return;
+  const desde = new Date(Date.parse(deps.hoy) - 2 * 86_400_000).toISOString();
+  for (const g of gruposDeCorreo(await deps.repo.sinCorreo(desde))) {
+    try {
+      await deps.borrador(g.proveedorId, (idioma, contacto) => cuerpoAplicacion(idioma, g.filas, contacto), g.mensajeId);
+      for (const f of g.filas) await deps.repo.anotar(f.id, "correo", "Mila", "borrador al proveedor", deps.hoy);
+    } catch (e) { errores.push(`${g.proveedorId}: no quedó el borrador al proveedor (${(e as Error).message})`); }
+  }
 }
 
 /** Adri o Claudia autoriza un cambio de más de 20 %; el aviso va a los dos, así se entera el otro. */
