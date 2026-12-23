@@ -3132,6 +3132,10 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11825 | El buscador corrige errores de dedo en palabras que no son destinos | NUEVO (prueba integral 22-12) | src/search/lib/fuzzy.ts, src/search/fuzzy.ts, src/search/palabras.ts, src/lib/db/repositories/tour-repository.ts, src/components/tours/ToursPageClient.tsx | src/search/lib/fuzzy.test.ts | EN CURSO (falta publicar) |
 | REQ-11826 | «Big bus» y «autobús turístico» llevan a sus boletos | NUEVO (prueba integral 22-12) | src/search/lib/bus-turistico.ts, src/search/suggest.ts, src/app/tours/page.tsx, src/components/tours/ToursHeader.tsx | src/search/lib/bus-turistico.test.ts | EN CURSO (falta publicar) |
 | REQ-11821 | Actividades, segunda tanda (91) | NUEVO (PO 22-12) | src/destinations/lib/actividades-lista.ts | src/destinations/lib/actividades.test.ts | EN CURSO (falta OK visual y publicar) |
+| REQ-11900 | Excursiones desde cada ciudad (42) | NUEVO (PO 23-12) | src/destinations/lib/actividades-lista.ts, atracciones.ts, src/search/lib/pagina-destino.ts | src/destinations/lib/actividades.test.ts | EN CURSO (falta OK visual y publicar) |
+| REQ-11901 | Informe de tendencias con encuesta propia | NUEVO (PO 23-12) | — | — | EN CURSO (preguntas y plan) |
+| REQ-11902 | Programa de creadores | NUEVO (PO 23-12) | — | — | EN CURSO (propuesta) |
+| REQ-11903 | Estrellas en Google con reseñas propias | NUEVO (PO 23-12) | src/seo/lib/ficha-ld.ts | src/seo/lib/ficha-ld.test.ts | PENDIENTE (0 reseñas propias) |
 | REQ-11762 | Primeros artículos de Caribe, Chile, Brasil y Ecuador | NUEVO | src/blog/content/calendario.ts, docs/blog/calendario.md | src/blog/lib/calendario.test.ts | CUMPLIDO (en producción, 22-12-2026) |
 | REQ-11580 | Mantener «entradas» en español (G-MX4) | NUEVO | docs/seo/estrategia-mexico-organico-2026-12-18.md | — | CUMPLIDO (definición) |
 | REQ-11581 | Título y descripción del inicio como Mega Travel, superándolo | NUEVO | src/seo/lib/meta.ts, src/i18n/lib/copy.ts, src/app/layout.tsx | src/seo/lib/meta.test.ts | CUMPLIDO |

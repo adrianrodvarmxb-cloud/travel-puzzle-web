@@ -30,7 +30,7 @@ function armar(tree: CountryNode[], a: Atraccion): AtraccionPagina | null {
   const vistos = new Set<string>();
   const tours = [city, ...country.cities.filter((c) => a.cerca?.includes(c.slug))]
     .flatMap((c) => [...c.freeTours, ...c.paidTours, ...c.ownTrips])
-    .filter((t) => !TRASLADO.test(plano(t.title)) && a.titulo.test(plano(`${t.title} · ${t.titleEn ?? ""}`)) && !vistos.has(t.id) && !!vistos.add(t.id));
+    .filter((t) => !TRASLADO.test(plano(t.title)) && !a.sin?.test(plano(t.title)) && a.titulo.test(plano(`${t.title} · ${t.titleEn ?? ""}`)) && !vistos.has(t.id) && !!vistos.add(t.id));
   if (tours.length < ATRACCION_MIN_TOURS) return null;
   // Mismo criterio que la ciudad: se indexa con 3 o más tours de proveedores con permiso (REQ-830) y si su ciudad se indexa.
   const conPermiso = tours.filter((t) => t.kind === "own" || indexableProvider(t.providerId ?? "freetour")).length;
@@ -86,7 +86,8 @@ const COPY_ACTIVIDAD: Record<SupportedLanguage, Copy> = {
 // REQ-11579: textos con datos reales (conteo y ciudad), sin afirmar nada de la atracción.
 export function atraccionCopy(p: AtraccionPagina, lang: SupportedLanguage, ciudad: string): Copy {
   const nombre = atraccionNombre(p.atraccion, lang);
-  const pon = (s: string) => s.replace("{n}", nombre).replace("{m}", nombre.toLowerCase()).replace("{c}", ciudad).replace("{t}", String(p.tours.length));
+  const lugar = (s: string) => (p.atraccion.desde ? s.replace(" en {c}", " desde {c}").replace(" in {c}", " from {c}") : s); // REQ-11900
+  const pon = (s: string) => lugar(s).replace("{n}", nombre).replace("{m}", nombre.toLowerCase()).replace("{c}", ciudad).replace("{t}", String(p.tours.length));
   const textos = p.atraccion.actividad ? COPY_ACTIVIDAD : COPY;
   const c = textos[lang] ?? textos.en;
   const titulo = `${pon(c.titulo)} | Travel Puzzle`;

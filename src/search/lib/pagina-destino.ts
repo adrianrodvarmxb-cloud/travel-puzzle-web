@@ -13,7 +13,7 @@ export const MAX_ATRACCIONES = 6;
 
 const palabras = (s: string) => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
 /** Sin palabras vacías ni genéricas: «tours en barco en París» → barco, paris. */
-const conContenido = (s: string) => palabras(s).filter((w) => !STOPWORDS.has(w) && !GENERIC.has(w));
+const conContenido = (s: string) => palabras(s).filter((w) => !STOPWORDS.has(w) && !GENERIC.has(w) && w !== "desde" && w !== "from");
 
 /** Nombre de la ciudad y del país de cada atracción en los idiomas de `trees`. */
 function lugares(trees: CountryNode[][]) {
@@ -60,7 +60,7 @@ export function paginaExacta(trees: CountryNode[][], q: string): string | null {
   if (paises.length) return unica(paises);
   const lugar = lugares(trees);
   return unica(atraccionesPorNombre(trees[0] ?? [], (nombres, a) => // REQ-11820: también «Safaris en Nairobi»
-    nombres.some((n) => fold(n) === f || lugar(a).ciudad.some((c) => [`${n} ${c}`, `${n} en ${c}`, `${n} in ${c}`].some((x) => fold(x) === f)))).map((a) => a.href));
+    nombres.some((n) => fold(n) === f || lugar(a).ciudad.some((c) => [`${n} ${c}`, `${n} en ${c}`, `${n} in ${c}`, `${n} desde ${c}`, `${n} from ${c}`].some((x) => fold(x) === f)))).map((a) => a.href));
 }
 
 /** Bloque de /destinos: las atracciones con más tours, a lo más `porCiudad` de cada ciudad para que haya variedad. */

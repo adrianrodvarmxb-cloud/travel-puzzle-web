@@ -5,7 +5,7 @@
  */
 import type { Atraccion } from "./atracciones-lista";
 
-type Tipo = Pick<Atraccion, "slug" | "es" | "en" | "titulo"> & { ciudades: string };
+type Tipo = Pick<Atraccion, "slug" | "es" | "en" | "titulo" | "sin" | "desde"> & { ciudades: string };
 
 const TIPOS: readonly Tipo[] = [
   { slug: "safaris", es: "Safaris", en: "Safaris", titulo: /\bsafari|game drive/, ciudades: "ke/nairobi tz/arusha tz/dar-es-salaam lk/tissamaharama lk/bahia-de-arugam eg/hurghada" },
@@ -29,7 +29,11 @@ const TIPOS: readonly Tipo[] = [
   { slug: "arte-urbano", es: "Arte urbano", en: "Street art", titulo: /arte urbano|graf+iti|street art|arte callejero|\bmurales\b/, ciudades: "ar/buenos-aires pt/lisboa gr/atenas mx/ciudad-de-mexico gb/londres cl/valparaiso it/napoles" },
   { slug: "ballenas-delfines-y-pinguinos", es: "Ballenas, delfines y pingüinos", en: "Whales, dolphins and penguins", titulo: /ballena|delfin|pinguin|lobos marinos|\bwhale|dolphin|penguin/, ciudades: "ar/puerto-madryn ar/ushuaia tz/zanzibar cl/punta-arenas" },
   { slug: "cabalgatas", es: "Cabalgatas", en: "Horseback riding", titulo: /cabalgata|a caballo|\bhorse/, ciudades: "ar/el-calafate ar/mendoza" },
+  // REQ-11900: lo que sale de la ciudad («Excursiones desde Sevilla»), como Civitatis. Fuera Agra, Pekín, Zagreb, París y Moshi, que repiten una atracción.
+  { slug: "excursiones", es: "Excursiones", en: "Day trips", desde: true, titulo: /excursion(es)? ([a-z]+ ){0,3}de (un|1|medio) dia|excursion (en grupo |privada |guiada )?(a|al) |excursion.* desde |desde .*excursion|dia completo|full[- ]day|day trip|^excursiones/, sin: /free tour|a (pie|caballo)\b|\b([2-9]|dos|tres|cuatro|cinco) dias|(dia|completo) (por|en) /, ciudades: "ma/marrakech ma/fez ma/agadir ma/tanger eg/el-cairo eg/hurghada eg/asuan es/sevilla es/madrid pt/lisboa it/napoles it/matera cz/praga nl/amsterdam be/bruselas is/reikiavik ba/sarajevo bg/sofia bg/veliko-tarnovo al/tirana ge/tiflis ge/kutaisi am/erevan az/baku uz/samarcanda uz/tashkent uz/khiva tr/esmirna tr/side lk/kandy lk/colombo in/bombay in/jaipur cn/chengdu cn/guilin tz/arusha tz/zanzibar ke/nairobi co/bogota co/medellin pe/cusco ar/salta" },
 ];
 
 export const ACTIVIDADES: readonly Atraccion[] = TIPOS.flatMap(({ ciudades, ...t }) =>
-  ciudades.split(" ").map((c) => { const [pais, ciudad] = c.split("/"); return { ...t, pais, ciudad, actividad: true }; }));
+  ciudades.split(" ").map((c) => { const [pais, ciudad] = c.split("/"); 
+    const sin = t.sin && new RegExp(`${t.sin.source}|\\ba ${ciudad.replace(/-/g, " ")}\\b`); // un tour «a Marrakech» no sale de Marrakech
+    return { ...t, sin, pais, ciudad, actividad: true }; }));

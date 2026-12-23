@@ -54,7 +54,7 @@ describe("REQ-11799: página por tipo de actividad y ciudad", () => {
     const k = (a: { pais: string; ciudad: string; slug: string }) => `${a.pais}/${a.ciudad}/${a.slug}`;
     const todas = [...ATRACCIONES, ...ACTIVIDADES].map(k);
     expect(new Set(todas).size).toBe(todas.length);
-    expect(ACTIVIDADES).toHaveLength(220); // REQ-11813 y REQ-11821: 33 + 96 de la primera tanda + 91 de la segunda
+    expect(ACTIVIDADES).toHaveLength(262); // 220 de REQ-11799, REQ-11813 y REQ-11821 + 42 de REQ-11900
     for (const a of ACTIVIDADES) for (const n of [a.es, a.en]) expect(a.titulo.test(n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()), n).toBe(true);
   });
   it("REQ-11820: el buscador encuentra la actividad por ciudad, por país o por otra palabra del mismo tipo; Enter abre su página", () => {
@@ -62,5 +62,20 @@ describe("REQ-11799: página por tipo de actividad y ciudad", () => {
     for (const q of ["safaris en arusha", "safari tanzania", "tour de safari en Arusha", "game drive arusha", "safaricos arusha", "arusha", "safar"]) expect(sugerirAtracciones([t], q).map((a) => a.href), q).toEqual([href]);
     for (const q of ["safari paris", "tanzania", "tours", "museo arusha"]) expect(sugerirAtracciones([t], q), q).toEqual([]);
     expect(paginaExacta([t], "Safaris en Arusha")).toBe(href);
+  });
+  it("REQ-11900: las excursiones salen de la ciudad: título «desde», sin las que llegan a ella, las de varios días ni las de a pie", () => {
+    const e = { ...fx.countries[0], id: 910, translations: { es: "España", en: "Spain" }, slug: "es", iso2: "ES" };
+    const c = { ...ciudad, id: 911, countryId: 910, translations: { es: "Sevilla", en: "Seville" }, slug: "sevilla" };
+    const x = (title: string) => tour(911, 910, { title, price: 50, providerId: "tangol" });
+    const buenas = [x("Excursión a Ronda y los pueblos blancos desde Sevilla"), x("Excursión de un día a Córdoba"), x("Excursión a Cádiz y Jerez")];
+    const malas = [x("Excursión a Sevilla desde Málaga"), x("Excursión de tres días desde Sevilla"), x("Excursión a pie por Triana desde Sevilla"), x("Tour de día completo por Sevilla")];
+    const t = destinationTree({ countries: [e], cities: [c], tours: [...buenas, ...malas], trips: [], now: new Date("2026-12-22T00:00:00Z") });
+    const p = atraccionEn(t, "es", "sevilla", "excursiones")!;
+    expect(p.tours.map((y) => y.title).sort()).toEqual(["Excursión a Cádiz y Jerez", "Excursión a Ronda y los pueblos blancos desde Sevilla", "Excursión de un día a Córdoba"]);
+    expect(atraccionCopy(p, "es", "Sevilla")).toMatchObject({ h1: "Excursiones desde Sevilla", titulo: "Excursiones desde Sevilla: 3 opciones | Travel Puzzle" });
+    expect(atraccionCopy(p, "es", "Sevilla").intro).toContain("¿Buscas excursiones desde Sevilla?");
+    expect(atraccionCopy(p, "en", "Seville").h1).toBe("Day trips from Seville");
+    for (const q of ["excursiones desde sevilla", "excursiones sevilla", "sevilla excursiones", "day trips from sevilla", "excursiones de un dia sevilla"]) expect(sugerirAtracciones([t], q).map((a) => a.href), q).toEqual(["/destinos/es/sevilla/excursiones"]);
+    expect(paginaExacta([t], "Excursiones desde Sevilla")).toBe("/destinos/es/sevilla/excursiones");
   });
 });
