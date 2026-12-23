@@ -14,7 +14,7 @@ export function ventanaPuente(salida: Date, fin: Date | null, ahora: Date): bool
   return t >= salida.getTime() - 24 * H && t <= (fin ?? salida).getTime() + 6 * H;
 }
 
-export type ContactoPuente = { canal: "whatsapp"; telefono: string } | { canal: "correo"; correo: string };
+export type ContactoPuente = { canal: "whatsapp"; telefono: string } | { canal: "correo"; correo: string } | { canal: "conversacion" }; // REQ-12276
 type ConfigContacto = { proveedorId: string; correoReservas?: string | null; emergencia?: { telefono: string } | null };
 type Opciones = { config?: ConfigContacto[]; permisoFreetour?: boolean; encendido?: boolean };
 

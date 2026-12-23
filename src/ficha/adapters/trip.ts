@@ -7,6 +7,7 @@
  * `difficultyLevel`), código Travel Puzzle visible, itinerario por día en circuitos. Sin neto (REQ-10636): solo precios
  * finales que ya están en la fila pública.
  */
+import { idiomasSegunIncluye, lineasDeUnaCiudad, sinExtrasNoNombrados, sinGuiaEnEspanol } from "../lib/promesas"; // REQ-11964, REQ-11969
 import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
 import type { FichaLang, FichaModel, FichaOption, FichaSection } from "../lib/model";
 import type { TaxonomyBlock } from "@/taxonomy/lib/block";
@@ -29,6 +30,8 @@ export const TRANSFER_FORMATS = new Set(["transporte", "traslado"]);
 
 export interface TripRow {
   id: string; slug: string; code: string; agencyId: string | null; kind: string; purchaseMode: string;
+  /** REQ-11964: ciudades del programa. */
+  cities?: unknown;
   durationDays: number | null; priceFrom: number | null; currency: string; priceNote: string;
   meetingPoints: unknown; hotelPickup: boolean | number; itinerary: unknown; includes: unknown; excludes: unknown;
   highlights: unknown; importantInfo: string; whatToBring: string; accessibility: string; difficultyLevel: number | null;
@@ -127,6 +130,10 @@ export function tripToFicha(i: TripInput): FichaModel {
     .filter(Boolean).join("\n\n"));
   // REQ-11166: la edad de niño solo sale de una opción con tarifa de niño del proveedor (sin ella no se inventa el 3–11).
   const endText = htmlToText(i.texts.endPoint ?? r.endPoint ?? "").trim(); // REQ-10901
+  // REQ-11964: destacados e «Incluye» sin lo que un programa de una sola ciudad no puede cumplir.
+  const deLaCiudad = (v: unknown) => lineasDeUnaCiudad(strs(v), Array.isArray(r.cities) ? strs(r.cities) : [], r.durationDays);
+  const includes = sinExtrasNoNombrados(deLaCiudad(r.includes), options.map((o) => o.name)); // REQ-11972
+  const languages = idiomasSegunIncluye(strs(r.languages).map((l) => l.toLowerCase()), includes); // REQ-11969
   const ages = options.length ? (r.options as RawOption[]).map((o) => childRange({ child: typeof o.child === "number" ? o.child : null, infant: null, childAgeMin: o.childAgeMin as number, childAgeMax: o.childAgeMax as number })).find((x) => x !== null) ?? null : null;
 
   return {
@@ -136,22 +143,22 @@ export function tripToFicha(i: TripInput): FichaModel {
     gallery: i.gallery.filter((g) => /^https?:\/\//.test(g.url)),
     title: htmlToText(i.texts.title),
     rating: null,
-    taxonomy: i.taxonomy,
+    taxonomy: sinGuiaEnEspanol(i.taxonomy, languages), // REQ-11969
     facts: {
       durationMinutes: r.durationDays && r.durationDays > 0 ? r.durationDays * 24 * 60 : null,
       durationText: i.durationText ?? null, // REQ-10870
       schedule: infoDepartureTime(r.importantInfo), // REQ-10898
-      languages: strs(r.languages).map((l) => l.toLowerCase()),
+      languages,
       season: tripSeason(r.availability, i.today, i.lang), // REQ-10598: solo si opera unos meses (opción B, 16-12-2026)
       difficulty: level(r.difficultyLevel),
       ages,
       minPax: typeof r.minPax === "number" && r.minPax > 0 ? r.minPax : null, // REQ-10898
     },
     brief: htmlToText(i.texts.summary) || null,
-    highlights: strs(r.highlights),
+    highlights: deLaCiudad(r.highlights),
     descriptionHtml: descripcionPropiaHtml(TRIP_PROVIDER, r.code, i.lang) ?? sanitizeHtml(/<[a-z][\s\S]*>/i.test(i.texts.description ?? "") ? i.texts.description : (i.texts.description ? `<p>${htmlToText(i.texts.description)}</p>` : null)),
     itinerary: days,
-    includes: strs(r.includes),
+    includes,
     excludes: strs(r.excludes),
     meeting: i.map?.kind === "exact" ? { kind: "exact", lat: i.map.lat, lng: i.map.lng, title: meetingTitle }
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }
