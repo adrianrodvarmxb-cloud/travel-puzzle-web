@@ -1,5 +1,10 @@
 # STATUS — travel-puzzle-web
 
+## Al 22-12-2026 (REQ-11874: la publicación diaria se cancelaba por el tope de la corrida)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11874 | Tope de 240 min y 120 de espera al deploy; aviso aunque se cancele | NUEVO | `.github/workflows/blog-diario.yml`, `.github/workflows/guias-ciudad.yml` | `src/ops/tope-publicacion.test.ts` | CUMPLIDO en código (falta corrida real) |
 ## Al 23-12-2026: auditoría UX/UI, segunda vuelta (solo foliado)
 
 19 hallazgos nuevos, REQ-11925 a REQ-11943, todos PENDIENTE (5 P1: REQ-11925 a 11929). Detalle y capturas en el Proyecto: `auditorias/ux-ui-2026-12-23/`. No se cambió código.
@@ -3168,6 +3173,11 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11681 | Carrusel del inicio con encuadre propio en celular | RETRO | src/home/lib/hero.ts, src/components/home/v2/HeroSearch.tsx | src/home/lib/hero-layout.test.ts, src/home/lib/featured.test.ts | CUMPLIDO |
 | REQ-11772 | Portada del inicio con video y contenido centrado (como wtm.com) | NUEVO | `src/home/lib/hero-video.ts`, `src/components/home/v2/HeroVideo.tsx`, `HeroSearch.tsx`, `src/components/layout/Navbar.tsx` | `src/home/lib/hero-video.test.ts`, `src/styles/lib/marca-tech.test.ts` | CUMPLIDO (OK del PO y en producción 22-12-2026: PR 1693, corrida 51036963128 con humo de producción verde) |
 | REQ-11773 | En el inicio el aviso de cookies es una barra abajo | NUEVO (reemplaza REQ-11469) | `src/legal/lib/cookies-banner-layout.ts` | `src/legal/lib/cookies-banner-layout.test.ts` | CUMPLIDO (OK del PO y en producción 22-12-2026: PR 1693, corrida 51036963128 con humo de producción verde) |
+| REQ-11772 | Portada del inicio con video y contenido centrado (como wtm.com) | NUEVO | `src/home/lib/hero-video.ts`, `src/components/home/v2/HeroVideo.tsx`, `HeroSearch.tsx`, `src/components/layout/Navbar.tsx` | `src/home/lib/hero-video.test.ts`, `src/styles/lib/marca-tech.test.ts` | EN CURSO (verdes; falta OK visual) |
+| REQ-11773 | En el inicio el aviso de cookies es una barra abajo | NUEVO (reemplaza REQ-11469) | `src/legal/lib/cookies-banner-layout.ts` | `src/legal/lib/cookies-banner-layout.test.ts` | EN CURSO (verdes; falta OK visual) |
+| REQ-11785 | La portada es solo video y carga rápido | NUEVO (cita REQ-11772) | `src/home/lib/hero-video.ts`, `src/components/home/v2/HeroVideo.tsx`, `HeroSearch.tsx`, `public/home/video/` | `src/home/lib/hero-video.test.ts` | EN CURSO (verdes; falta OK visual) |
+| REQ-11806 | El botón de la portada dice el lugar del video y lleva a él | NUEVO (cita REQ-11785) | `src/home/lib/escenas.ts`, `src/components/home/v2/HeroSearch.tsx`, `HeroVideo.tsx`, `src/app/page.tsx` | `src/home/lib/escenas.test.ts` | EN CURSO (verdes; falta OK visual) |
+| REQ-11824 | Antes de publicar se revisa la guía de UX/UI | NUEVO (cita REQ-11771) | `docs/guia-ux-ui-referentes.md` | `src/home/lib/escenas.test.ts` | EN CURSO |
 | REQ-11682 | Causa raíz de INC-030 con el stack del próximo 5xx de /en | NUEVO | docs/incidentes/INC-030.md | (al reproducirse) | PENDIENTE |
 | REQ-11683 | Regla «Antes de preguntarle al PO» | NUEVO | CLAUDE.md | — (DEFINICIÓN) | CUMPLIDO |
 | REQ-11771 | Las decisiones de UX/UI salen de la guía de referentes | NUEVO (PO 22-12) | `docs/guia-ux-ui-referentes.md`, `CLAUDE.md` | — (DEFINICIÓN) | CUMPLIDO |
@@ -3272,3 +3282,4 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-10933 | Controles de la ficha ≥ 44 px y foco visible | Anexo 4.8 | `Breadcrumbs.tsx`, `EnBreveBlock.tsx`, `PreguntasBlock.tsx`, `Navbar.tsx`, `src/scripts/toque-ficha.ts` | `ficha/blocks/toque-ficha.test.ts` | EN CURSO (falta medir en producción) |
+| REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |

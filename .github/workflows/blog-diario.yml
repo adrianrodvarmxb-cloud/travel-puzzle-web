@@ -45,7 +45,7 @@ env:
 jobs:
   publicar:
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 90
+    timeout-minutes: 240 # REQ-11874: preparar + esperar a main + humo repetido + 120 min de deploy
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -245,7 +245,7 @@ jobs:
           gh api -X POST "repos/$REPO/actions/workflows/deploy-cloudflare.yml/dispatches" -f ref=main
           # REQ-10521 (INC-018): si un push a main reemplaza en la cola al deploy despachado («cancelled»), el que lo
           # reemplaza también publica la entrada; se espera a cualquier deploy de main que contenga el merge.
-          npx tsx src/scripts/esperar-deploy.ts "${{ steps.merge.outputs.sha }}" --desde "$desde" --minutos 60 --motivo "$RUNNER_TEMP/blog/motivo"
+          npx tsx src/scripts/esperar-deploy.ts "${{ steps.merge.outputs.sha }}" --desde "$desde" --minutos 120 --motivo "$RUNNER_TEMP/blog/motivo"
 
       - name: Aviso a IndexNow (si está encendido)
         continue-on-error: true
@@ -267,7 +267,7 @@ jobs:
         run: gh api -X POST "repos/$REPO/actions/workflows/redes-diario.yml/dispatches" -f ref=main -f "inputs[ruta]=$RUTA_BLOG"
 
       - name: Dejar el motivo en un issue (NO PUBLICADO)
-        if: failure()
+        if: failure() || cancelled()
         run: |
           B="$RUNNER_TEMP/blog"
           paso=$(cat "$B/paso" 2>/dev/null || echo "desconocido")
