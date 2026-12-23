@@ -1136,6 +1136,11 @@
         "espectaculo",
         "concert",
         "concierto"
+      ],
+      "excluir": [
+        "\\d+ noches?",
+        "\\d+ nights?",
+        "noche en campamento"
       ]
     },
     {

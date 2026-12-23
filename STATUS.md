@@ -3278,3 +3278,11 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11812 | 121 recorridos y viajes toman el formato que firmó el PO | NUEVO (PO 22-12) | `taxonomy/data/clasificacion-firmada.json`, `taxonomy/lib/clasificacion-firmada.ts`, `taxonomy/lib/format.ts` | `taxonomy/lib/clasificacion-firmada.test.ts` | EN CURSO (falta OK visual y publicar) |
+
+## 23-12-2026: revisión a mano del catálogo (REQ-11959)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11959 | 395 recorridos y 38 viajes toman el formato aprobado; «N noches» no pone Noche y espectáculos | NUEVO (PO 23-12) | `taxonomy/data/revision-catalogo.json`, `taxonomy/lib/revision-catalogo.ts`, `format.ts`, `themes.ts`, `formato-firmado.ts`, `dictionary.json` | `taxonomy/lib/revision-catalogo.test.ts` | CUMPLIDO en código, sin publicar. Falta: OK del PO, humo y verificación en producción |
+
+Pendiente: 4 Versalles con transporte (tarjeta abierta). Depende de #1739 (REQ-11812).

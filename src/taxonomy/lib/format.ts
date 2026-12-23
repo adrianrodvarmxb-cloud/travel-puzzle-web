@@ -8,6 +8,7 @@ import { CIRCUITO_MIN_MINUTOS, EXCURSION_MIN_MINUTOS, type Gates } from "./gates
 import { matches, namesCity, norm } from "./text";
 import { combinado } from "./combined";
 import { formatoTourFirmado, GUIADOS } from "./clasificacion-firmada";
+import { formatoTourRevisado } from "./revision-catalogo";
 import { veredictoDecision9 } from "./aventura-senderismo";
 import { esTrayectoEntreCiudades } from "./trayecto";
 import type { ClassifyInput, Decision, FormatoOEstado } from "./types";
@@ -29,6 +30,8 @@ export function findCategoria(mapping: Mapping | undefined, id: ClassifyInput["c
 // REQ-11812: lo firmado tour por tour gana sobre la regla.
 export function classifyFormato(input: ClassifyInput, dict: Dictionary, mapping: Mapping | undefined, gates: Gates): Decision<FormatoOEstado> {
   const d = porRegla(input, dict, mapping, gates);
+  const revisado = formatoTourRevisado(input.id); // REQ-11959
+  if (revisado && d.valor !== "pieza-libre" && d.valor !== "por-revisar") return { valor: revisado, regla: `firma del PO (REQ-11959) para ${input.id}` };
   const firmado = formatoTourFirmado(input.id);
   return firmado && GUIADOS.has(d.valor) ? { valor: firmado, regla: `firma del PO (REQ-11812) para ${input.id}` } : d;
 }
