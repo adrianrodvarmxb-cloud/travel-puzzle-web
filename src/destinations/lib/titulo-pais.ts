@@ -6,10 +6,9 @@ import type { CountryNode } from "./catalog";
 const tieneCircuitos = (country: CountryNode) => country.cities.some((c) => c.ownTrips.some((t) => t.formato === "circuito"));
 
 // REQ-11576 (G-MX1, Adri 18-12-2026 16:10 UTC): título de país en español con intención «desde México».
-// null = se queda el título de antes (los demás idiomas). México (REQ-12247) va sin «desde México».
+// null = se queda el título de antes (México mismo y los demás idiomas).
 export function tituloPais(country: CountryNode, lang: SupportedLanguage): string | null {
-  if (lang !== "es") return null;
-  if (country.iso2 === "MX") return `Tours en ${country.name}: excursiones y free tours | ${SITE_META.name}`; // REQ-12247
+  if (lang !== "es" || country.iso2 === "MX") return null;
   return tieneCircuitos(country)
     ? `Viajes a ${country.name} desde México: circuitos y tours | ${SITE_META.name}`
     : `Tours en ${country.name} desde México: excursiones y free tours | ${SITE_META.name}`;

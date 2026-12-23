@@ -5,7 +5,6 @@ import { atraccionCopy, atraccionNombre, type AtraccionPagina } from "@/destinat
 import { hubCopy } from "@/destinations/lib/hub-copy";
 import { ISO_COUNTRY_NAMES } from "@/destinations/lib/ids";
 import { regionDescription, type Region } from "@/destinations/lib/regiones";
-import { tituloPais } from "@/destinations/lib/titulo-pais";
 import { faqTopics } from "@/help/lib/faq";
 import { tituloSinGratuito } from "@/tours/lib/titulo-free-tour";
 import { descripcionGuardada } from "./descripcion-propia";
@@ -39,7 +38,7 @@ describe("REQ-12246: atracciones en los 6 idiomas", () => {
   });
 });
 
-describe("REQ-12247: gramática de países, free tour y México", () => {
+describe("REQ-12247: gramática de países y free tour", () => {
   it.each([["fr", "Espagne et France"], ["it", "Spagna e Francia"], ["pt", "Espanha e França"], ["de", "Schweiz und Türkei"]])("REQ-12247: destinos en %s sin preposición ante la lista de países", (lang, where) => {
     expect(hubCopy(lang).destinosDescription(where)).toContain(`: ${where}`);
   });
@@ -60,7 +59,4 @@ describe("REQ-12247: gramática de países, free tour y México", () => {
     ["Visite guidée gratuite et privée à Tirana", "Free tour privé à Tirana"],
     ["Visita guiada gratuita y degustación en Tirana", "Free tour y degustación en Tirana"],
   ])("REQ-12247: %s", (de_, a) => expect(tituloSinGratuito(de_)).toBe(a));
-  it("REQ-12247: /destinos/mx dice el valor primero", () => {
-    expect(tituloPais({ iso2: "MX", name: "México", cities: [] } as never, "es")).toBe("Tours en México: excursiones y free tours | Travel Puzzle");
-  });
 });

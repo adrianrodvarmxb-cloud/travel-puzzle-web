@@ -37,7 +37,7 @@ describe("REQ-099: titles y H1 por página", () => {
     expect(destinosPage(tree, site).meta.title).toBe("Destinos: viajes y tours desde México | Travel Puzzle"); // REQ-11758
     // REQ-173 (PO, 6 nov 2026): description SEO de /destinos.
     expect(destinosPage(tree, site).meta.description).toMatch(/^Compara tours, traslados y free tours en /);
-    expect(countryPage(tree[0], site).meta.title).toBe("Tours en México: excursiones y free tours | Travel Puzzle"); // REQ-12247
+    expect(countryPage(tree[0], site).meta.title).toBe("México | Travel Puzzle");
     expect(cityPage(cdmx.country, cdmx.city, site).meta.title).toBe("Tours en Ciudad de México: excursiones y free tours | Travel Puzzle");
     expect(cityPage(cdmx.country, cdmx.city, site).h1).toBe("Ciudad de México");
   });
