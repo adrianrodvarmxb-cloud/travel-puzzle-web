@@ -102,7 +102,7 @@ export const ATRACCIONES: readonly Atraccion[] = [
   { pais: "us", ciudad: "nueva-york", slug: "greenwich-village", es: "Greenwich Village", en: "Greenwich Village", titulo: /greenwich village|west village/ },
   { pais: "us", ciudad: "nueva-york", slug: "chinatown-y-little-italy", es: "Chinatown y Little Italy", en: "Chinatown and Little Italy", titulo: /chinatown|barrio chino|little italy/ },
   { pais: "us", ciudad: "nueva-york", slug: "grand-central", es: "Grand Central", en: "Grand Central", titulo: /grand central/ },
-  { pais: "us", ciudad: "nueva-york", slug: "high-line", es: "High Line", en: "High Line", titulo: /high line/ },
+  { pais: "us", ciudad: "nueva-york", slug: "high-line", es: "High Line", en: "High Line", titulo: /high[ -]line/ },
   { pais: "us", ciudad: "nueva-orleans", slug: "barrio-frances", es: "Barrio Francés", en: "French Quarter", titulo: /barrio frances|french quarter/ },
   { pais: "uy", ciudad: "montevideo", cerca: ["punta-del-este"], slug: "bodega-spinoglio", es: "Bodega Spinoglio", en: "Spinoglio Winery", titulo: /spinoglio/ },
   { pais: "uy", ciudad: "garzon", cerca: ["punta-del-este"], slug: "bodega-garzon", es: "Bodega Garzón", en: "Garzón Winery", titulo: /bodega garzon|garzon winery/ },

@@ -25,6 +25,11 @@ describe("REQ-11579: página por atracción", () => {
     expect(p.href).toBe("/destinos/mx/san-juan-teotihuacan/piramides-de-teotihuacan");
   });
 
+  it("REQ-11730: High Line cuenta los títulos con guion («High-Line»), como en el catálogo de Nueva York", () => {
+    const { titulo } = ATRACCIONES.find((x) => x.slug === "high-line")!;
+    for (const t of ["recorrido a pie por la high-line y hudson yards de nueva york", "excursion urbana gratuita por el high line"]) expect(titulo.test(t)).toBe(true);
+  });
+
   it("REQ-11579: con 2 tours no existe, ni en el sitemap", () => {
     expect(ver(tres.slice(0, 2))).toBeNull();
     expect(sitemapInput(arbol(tres.slice(0, 2)), site).atracciones).toEqual([]);
