@@ -5,6 +5,12 @@
 REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesibilidad-y-promesas-2026-12-23/` y `auditorias/seo-codigo-y-deshonesto-2026-12-23/`. No se cambió código.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|----|----|----|----|----|----|
+| REQ-12270 | Mes del calendario sin «De» | auditoría 22-12 | calendarios de la ficha | ux-22dic-menores.test.ts | EN CURSO (falta OK visual) |
+| REQ-12271 | Error con botón de WhatsApp | auditoría 22-12 | app/error.tsx | ux-22dic-menores.test.ts | EN CURSO (falta OK visual) |
+| REQ-12272 | Enlaces legales de 24 px o más | auditoría 22-12 | SiteFooter.tsx | ux-22dic-menores.test.ts | EN CURSO (falta OK visual) |
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11962 | P1 · El precio es por grupo y la ficha dice «por persona» | NUEVO | — | — | PENDIENTE |
 | REQ-11963 | P1 · Precio publicado con la compra vencida | NUEVO | — | — | PENDIENTE |
