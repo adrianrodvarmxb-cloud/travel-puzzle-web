@@ -3272,4 +3272,11 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-10933 | Controles de la ficha ≥ 44 px y foco visible | Anexo 4.8 | `Breadcrumbs.tsx`, `EnBreveBlock.tsx`, `PreguntasBlock.tsx`, `Navbar.tsx`, `src/scripts/toque-ficha.ts` | `ficha/blocks/toque-ficha.test.ts` | EN CURSO (falta medir en producción) |
+
+## 23-12-2026: píxel de Meta y API de conversiones (frente #1782)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11952 | Píxel y API de conversiones con permiso, apagados | NUEVO (PO 23-12) | `src/analitica/lib/meta.ts`, `src/analitica/meta-cliente.ts`, `src/app/api/meta/route.ts` | `src/analitica/lib/meta.test.ts` | EN CURSO (apagado; falta publicar) |
+| REQ-11953 | Texto legal que nombra a Meta y encendido | NUEVO (PO 23-12) | `docs/legal/borrador-cookies-meta-2026-12-23.md` | — | PENDIENTE (Consulta Legal y OK del PO) |
 | REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |
