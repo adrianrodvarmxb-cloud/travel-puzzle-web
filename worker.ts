@@ -13,13 +13,16 @@ import { serveWithCache, type PageCache } from "./src/perf/worker-cache";
 import { enVentanaBigBus } from "./src/octo/lib/sync-window";
 import { tocaCorrer as tocaTraducciones } from "./src/traducciones/lib/plan";
 import { tocaCorrerDescripciones } from "./src/seo/lib/descripcion-propia";
+import { tocaCorrerLargas } from "./src/seo/lib/descripcion-larga"; // REQ-11702
 import { tocaResumenDiarioCron } from "./src/proveedores/lib/resumen-diario";
 import { conBanderas } from "./src/site/lib/banderas";
+import { limitPost, type RateLimiter } from "./src/ops/lib/limite-post";
 
 interface Env {
   CRON_SECRET?: string;
   // REQ-10971 (INC-031): id de la versión publicada (binding version_metadata de wrangler.jsonc); parte de la llave de la caché.
   CF_VERSION_METADATA?: { id?: string; tag?: string };
+  POST_LIMIT?: RateLimiter; // REQ-11005
 }
 
 // Tipos mínimos del runtime de Workers (el archivo de tipos generado solo trae las variables).
@@ -35,6 +38,8 @@ export default {
   // REQ-10971 (INC-031): la llave lleva la versión del Worker: una copia de la versión anterior nunca sale desde la nueva.
   async fetch(request: Request, rawEnv: Env, ctx: WorkerContext): Promise<Response> {
     const env = conBanderas(rawEnv); // REQ-11662: banderas de FLAGS; la variable vieja manda
+    const limited = await limitPost(request, env.POST_LIMIT); // REQ-11005
+    if (limited) return limited;
     return serveWithCache(request, () => handler.fetch(request, env, ctx), (caches as unknown as { default: PageCache }).default, ctx, { build: env.CF_VERSION_METADATA?.id ?? "" });
   },
 
@@ -127,6 +132,12 @@ export default {
     if (tocaCorrerDescripciones(now)) {
       const descripciones = new Request("https://internal/api/cron/descripciones", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
       ctx.waitUntil(handler.fetch(descripciones, env, ctx).then(async (res: Response) => console.log(`[cron] descripciones → ${res.status} ${await res.text()}`)));
+    }
+    // REQ-11702: minutos 3, 6, 9… (sin el 0 ni el 30), descripciones largas de las fichas con reseñas, con Workers AI.
+    // La ruta no hace nada mientras LOCALE_URLS_ENABLED no traiga «descripciones-largas».
+    if (tocaCorrerLargas(now)) {
+      const largas = new Request("https://internal/api/cron/descripciones-largas", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+      ctx.waitUntil(handler.fetch(largas, env, ctx).then(async (res: Response) => console.log(`[cron] descripciones-largas → ${res.status} ${await res.text()}`)));
     }
     // Cada 5 minutos: recordatorios y reseña post-tour.
     if (new Date().getUTCMinutes() % 5 === 0) {

@@ -10,6 +10,8 @@ const conConvenioDePrueba = () => true;
 const AHORA = new Date("2026-12-11T12:00:00.000Z");
 const REF = "SOL-20261211-ABCD";
 
+const viajeros = () => Object.fromEntries(["Ana Pérez", "Luis Pérez", "Sofía Pérez"].flatMap((n, i) => [[`pasaporte_${i + 1}_nombre`, n], [`pasaporte_${i + 1}_numero`, `G123456${i}`], [`pasaporte_${i + 1}_nacionalidad`, "Mexicana"], [`pasaporte_${i + 1}_vence`, "2031-05-01"]]));
+
 async function montar(modo = "directo") {
   const { db, sql } = dbDePrueba();
   sembrar(sql, { reservaModo: modo }); // datos obligatorios del fixture: nombres y pasaporte
@@ -32,16 +34,24 @@ describe("REQ-11667: «Datos para el operador» en Mi cuenta", () => {
 
   it("REQ-11667: los manda por el hilo de la reserva, marca la fecha sin guardar el pasaporte y avisa al PO sin él", async () => {
     const t = await montar();
-    expect(await enviarDatosOperador(REF, "ana@example.com", { consiento: "si", pasaporte: "Ana Pérez G1234567" }, t.deps)).toEqual({ r: "ok" });
+    expect(await enviarDatosOperador(REF, "ana@example.com", { consiento: "si", ...viajeros() }, t.deps)).toEqual({ r: "ok" });
     const c = t.enviados[1];
     expect(c.to).toEqual(["spain@exoticescapes.co.in"]);
     expect(c.inReplyTo).toBe("<m1@tp>");
-    expect(c.text).toContain("Pasaportes: Ana Pérez G1234567");
+    expect(c.text).toContain("Pasaportes: \n1. Ana Pérez · G1234560 · Mexicana · vence 2031-05-01\n2. Luis Pérez");
     expect(t.detalle().datosEnviadosAt).toBe("2026-12-12T08:00:00.000Z");
     expect(JSON.stringify(t.detalle())).not.toContain("G1234567");
     expect(t.avisos.join()).not.toContain("G1234567");
     expect(await datosPendientes(REF, "ana@example.com", t.deps)).toBeNull(); // una sola vez
     expect((await enviarDatosOperador(REF, "ana@example.com", { consiento: "si", pasaporte: "otro" }, t.deps)).r).toBe("no_encontrada");
+  });
+
+  it("REQ-11770: la reserva de 2 adultos y 1 niño pide 3 viajeros; si falta uno no sale nada", async () => {
+    const t = await montar();
+    expect((await datosPendientes(REF, "ana@example.com", t.deps))?.viajeros).toBe(3);
+    const { pasaporte_3_numero: _, ...incompleto } = viajeros();
+    expect(await enviarDatosOperador(REF, "ana@example.com", { consiento: "si", ...incompleto }, t.deps)).toEqual({ r: "invalido", campo: "pasaporte" });
+    expect(t.enviados).toHaveLength(1);
   });
 
   it("REQ-11667: sin el dato, o con un correo ajeno, no sale nada", async () => {

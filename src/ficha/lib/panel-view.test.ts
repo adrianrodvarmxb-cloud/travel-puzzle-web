@@ -79,7 +79,13 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
     expect(apagado.addToTrip!.note).toBeNull(); // REQ-11458: con precio fijo, nunca «Por cotizar»
   });
 
-  it("REQ-10856: acceso a Mila en el panel (decisión 43); en FREETOUR el asesor por WhatsApp, nunca Mila (decisión 42)", () => {
+  it("REQ-11788: con la autorización de FREETOUR (REQ-11205) su ayuda también es Mila; con Mila apagada, el asesor", () => {
+    const ft = ficha({ provider: "freetour" });
+    expect(view(ft, off, ctx({ milaFreetour: true })).advisor).toMatchObject({ kind: "mila", cta: "Escribir a Mila" });
+    expect(view(ft, off, ctx({ milaFreetour: true, milaEnabled: false })).advisor!.kind).toBe("asesor");
+  });
+
+  it("REQ-10856: acceso a Mila en el panel (decisión 43); en FREETOUR sin autorización, el asesor por WhatsApp (decisión 42)", () => {
     const v = view(ficha(), off);
     expect(v.advisor!.kind).toBe("mila");
     expect(v.advisor!.cta).toBe("Escribir a Mila");

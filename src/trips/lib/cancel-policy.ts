@@ -1,3 +1,4 @@
+import { tramosReembolso } from "./tramos-reembolso"; // REQ-10915
 import { CANCELACION_TRAMOS_CORREGIDOS, POLITICA_POR_AGENCIA, colchonHoras, verPolitica } from "@/proveedores/lib/cancelacion-respaldo"; // REQ-11465
 
 /**
@@ -44,10 +45,10 @@ export function policyNote(p: Pick<CancellationPolicy, "note" | "noteEn">, lang:
 
 /** REQ-11331: los renglones de la política en la ficha: con nota, la nota; si no, estándar, sin reembolso o los tramos (como antes). */
 // REQ-11331
-export function policyLines(p: CancellationPolicy, c: { cancelStandard: string; cancelNone: string; cancelTier: (d: number, p: number) => string }, lang: string): string[] {
+export function policyLines(p: CancellationPolicy, c: { cancelStandard: string; cancelNone: string }, lang: string): string[] {
   const note = policyNote(p, lang);
   if (note) return [note];
-  return p.type === "standard" ? [c.cancelStandard] : p.type === "none" ? [c.cancelNone] : p.tiers.map((t) => c.cancelTier(t.daysBefore, t.refundPct));
+  return p.type === "standard" ? [c.cancelStandard] : p.type === "none" ? [c.cancelNone] : tramosReembolso(p.tiers, lang).map((t) => t.linea);
 }
 
 /**

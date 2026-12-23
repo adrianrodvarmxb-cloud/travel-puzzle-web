@@ -15,7 +15,7 @@ import { clasesAvisoCookies, TEXT_CLASSES, TEXT_OPEN_CLASSES } from '@/legal/lib
 // REQ-11395
 export function CookiesAviso({ lang, conConsentimiento, onCerrado }: { lang: string | undefined; conConsentimiento: boolean; onCerrado: () => void }) {
   const [abierto, setAbierto] = useState(false); // REQ-11164
-  const ruta = usePathname(); // REQ-11469: en el inicio, en escritorio, el aviso sube sobre la tarjeta «En pantalla»
+  const ruta = usePathname(); // REQ-11773: en el inicio el aviso es una barra abajo
   if (conConsentimiento) return <AvisoConsentimiento lang={lang} onElegido={onCerrado} />;
   const t = textoBanner(lang);
   const cerrar = () => {

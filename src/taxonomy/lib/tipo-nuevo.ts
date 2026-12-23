@@ -37,6 +37,7 @@ export function tiposNuevos(tours: readonly TourTipado[], yaAvisados: Iterable<s
   const grupos = new Map<string, TipoNuevo>();
   for (const t of tours) {
     if (!t.sinMapear) continue;
+    if (/\[METHOD ERROR/i.test(t.clave)) continue; // REQ-11794: error del servidor del proveedor, no es un tipo
     const k = claveAviso(t.proveedor, t.clave);
     if (vistos.has(k)) continue;
     const g = grupos.get(k) ?? { proveedor: t.proveedor, clave: t.clave, tours: 0, ejemplos: [] };

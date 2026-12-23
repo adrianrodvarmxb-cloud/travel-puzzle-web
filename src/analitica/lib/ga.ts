@@ -1,4 +1,6 @@
 import { pillarForPath } from "@/blog/lib/related";
+import { pillarBySlug } from "@/blog/lib/pillars";
+import { splitLocale } from "@/i18n/lib/path";
 
 /**
  * REQ-11313: Google Analytics 4 de Travel Puzzle (propiedad travelpuzzle.com.mx, flujo web 16532889176). El ID de
@@ -10,12 +12,14 @@ export const GA_MEASUREMENT_ID = "G-S37E5NNXWQ";
 // REQ-11395: la regla de carga vive en ./decision (sin los pilares del blog); se reexporta aquí sin cambios.
 export { HOSTS_PRODUCCION, debeCargarGa } from "./decision";
 
-// REQ-11313 (skill topic cluster §8): content_group = pilar del destino (/destinos/{pais}[/{ciudad}]); si no hay, "otros".
+// REQ-11313, REQ-11750 (skill topic cluster §8): content_group = pilar del destino (/destinos/{pais}[/{ciudad}]) o del
+// artículo (/blog/{pilar}/...), en cualquier idioma; si no hay, "blog" u "otros".
 export function grupoContenido(path: string): string {
-  const m = /^\/destinos\/([^/?#]+)(?:\/([^/?#]+))?/.exec(path);
-  if (!m) return path.startsWith("/blog") ? "blog" : "otros";
-  const ciudad = m[2] ? pillarForPath(`/destinos/${m[1]}/${m[2]}`) : null;
-  return (ciudad ?? pillarForPath(`/destinos/${m[1]}`))?.slug ?? "otros";
+  const { rest } = splitLocale(path);
+  const [, seccion, a, b] = rest.split(/[?#]/)[0].split("/");
+  if (seccion === "blog") return pillarBySlug(a)?.slug ?? "blog";
+  if (seccion !== "destinos" || !a) return "otros";
+  return ((b && pillarForPath(`/destinos/${a}/${b}`)) || pillarForPath(`/destinos/${a}`))?.slug ?? "otros";
 }
 
 // REQ-11313: sin señales de Google ni personalización de anuncios (lo que promete /cookies).

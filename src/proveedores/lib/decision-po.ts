@@ -24,6 +24,7 @@ export function opcionesRespuesta(d: { proveedorId: string; proveedor: string; c
   const cerrar = `cerrar ${d.proveedorId} ${d.contestadas.map((p) => p.id).join(",")}`;
   if (d.contestadas.length && cerrar.length <= MAX_COMANDO)
     out.push({ titulo: "Cerrar en la ficha", comando: cerrar }, { titulo: "Dejarlas abiertas", comando: `dejar ${d.proveedorId}` });
+  else out.push({ titulo: "Dejarlo así", comando: `dejar ${d.proveedorId}` }); // REQ-11839
   const estado = `estado ${d.proveedor}`;
   if (estado.length <= 66) out.push({ titulo: "Ver estado", comando: estado }); // «estado» + 60 (REQ-11289)
   return out;

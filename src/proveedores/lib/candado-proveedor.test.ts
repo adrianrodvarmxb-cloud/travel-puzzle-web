@@ -19,7 +19,7 @@ describe("REQ-11457 (hallazgo H-34, candado proveedor del PO 17-12): ningún cor
     expect(revisarCandadoProveedor(lleno, { llevaAcuerdo: false })).toEqual([]);
   });
 
-  it("REQ-11483: sin la sección, o con un paso faltante, en «no» o sin evidencia, no sale (REQ-11457)", () => {
+  it("REQ-11457: sin la sección, o con un paso faltante, en «no» o sin evidencia, no sale", () => {
     expect(revisarCandadoProveedor(null, { llevaAcuerdo: false })).toHaveLength(8);
     const sin3 = lleno.replace(/^3\..*$/m, "");
     expect(revisarCandadoProveedor(sin3, { llevaAcuerdo: false }).join(" ")).toMatch(/3/);
@@ -57,5 +57,14 @@ describe("REQ-11457 (hallazgo H-34, candado proveedor del PO 17-12): ningún cor
     expect(revisarCandadoProveedor(lleno, o).join(" ")).toMatch(/1\..*exploración/);
     const conExp = lleno.replace(/^1\..*$/m, "1. sí — exploración inicial en agente-convenios/exploracion/inca-world.md (3 cuentas, 21 correos)");
     expect(revisarCandadoProveedor(conExp, o)).toEqual([]);
+  });
+
+  it("REQ-11483: basta un paso sin evidencia para detener el correo, y dice cuál", () => {
+    for (const paso of PASOS_CANDADO.map((_, i) => i + 1).filter((n) => n !== 4)) {
+      const texto = lleno.replace(new RegExp(`^${paso}\\. sí — .*$`, "m"), `${paso}. sí`);
+      const faltantes = revisarCandadoProveedor(texto, { llevaAcuerdo: false });
+      expect(faltantes).toHaveLength(1);
+      expect(faltantes[0]).toContain(String(paso));
+    }
   });
 });

@@ -13,6 +13,7 @@
  * - No inventa cifras: todo número que diga tiene que estar en los datos.
  * Huella: si cambian los datos o las reseñas que se usaron, la huella cambia y el cron la vuelve a escribir.
  */
+import { revisarTexto } from "./guia-redaccion";
 import { fingerprint } from "@/trips/lib/translation";
 import { listaDeBandera } from "@/traducciones/lib/modo";
 
@@ -54,7 +55,7 @@ export function duracionLegible(d: string | null): string | null {
   const min = Number(m[2]);
   return [h ? `${h} h` : "", min ? `${min} min` : ""].filter(Boolean).join(" ") || null;
 }
-const calificacion1 = (c: number | null) => (c === null || !Number.isFinite(c) ? null : Math.round(c * 10) / 10);
+export const calificacion1 = (c: number | null) => (c === null || !Number.isFinite(c) ? null : Math.round(c * 10) / 10);
 /** Números que la IA puede decir: los de los datos, más la duración en horas con decimal (2:30 → 2.5). */
 function numerosPermitidos(f: FuenteDescripcion): Set<string> {
   const m = /^(\d{1,2}):(\d{2})$/.exec((f.duracion ?? "").trim());
@@ -64,8 +65,8 @@ function numerosPermitidos(f: FuenteDescripcion): Set<string> {
   return new Set([...horas, miles, ...numeros([f.titulo, texto(f.resumen), texto(f.descripcion), duracionLegible(f.duracion), f.duracion, calificacion1(f.calificacion), f.numResenas, ...resenasUtiles(f.resenas).map((r) => r.content)].map((x) => String(x ?? "")).join(" "))]);
 }
 
-const texto = (html: string | null | undefined) => (html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
-const corto = (s: string, max: number) => (s.length > max ? `${s.slice(0, max).replace(/\s+\S*$/, "")}…` : s);
+export const texto = (html: string | null | undefined) => (html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+export const corto = (s: string, max: number) => (s.length > max ? `${s.slice(0, max).replace(/\s+\S*$/, "")}…` : s);
 
 // REQ-11519: las reseñas útiles (con texto), primero las mejor calificadas, recortadas.
 export function resenasUtiles(rs: readonly ResenaFuente[]): ResenaFuente[] {
@@ -82,7 +83,7 @@ export function huellaDescripcion(f: FuenteDescripcion): string {
   return fingerprint([f.titulo, f.resumen, f.descripcion, f.ciudad, f.pais, f.duracion, f.calificacion, f.numResenas, r].map((x) => String(x ?? "")).join("\u0001"));
 }
 
-const NOMBRE: Record<IdiomaDescripcion, string> = { es: "español neutro de México (tuteo, nunca voseo)", en: "English", pt: "português do Brasil", fr: "français", de: "Deutsch (Sie)", it: "italiano" };
+export const NOMBRE: Record<IdiomaDescripcion, string> = { es: "español neutro de México (tuteo, nunca voseo)", en: "English", pt: "português do Brasil", fr: "français", de: "Deutsch (Sie)", it: "italiano" };
 
 // REQ-11519: mensajes para la IA (una llamada, los 6 idiomas en JSON).
 export function promptDescripcion(f: FuenteDescripcion): { role: string; content: string }[] {
@@ -103,6 +104,7 @@ export function promptDescripcion(f: FuenteDescripcion): { role: string; content
     "Investiga en las reseñas qué destacan los viajeros (el guía, lo que se ve, el ritmo, la comida…) y úsalo si hay reseñas; si no hay, apóyate en lo que se hace y se ve.",
     "Escribe con tus palabras: no copies frases del resumen ni de la descripción del proveedor.",
     "No empieces con «Descubre», «Explora» ni «Conoce» (ni sus equivalentes en otros idiomas): abre con lo más distintivo de esta experiencia y, si hay reseñas, di en concreto qué destacan los viajeros.",
+    "El viajero es el protagonista: háblale de tú sobre lo que vivirá, con lo que obtiene en la primera frase. Sin urgencia ni escasez, sin descuentos y sin adjetivos inflados («increíble», «el mejor», «garantizado»).", // REQ-11757
     `Cada texto: una o dos frases, entre ${MIN_CARACTERES + 30} y ${MAX_CARACTERES - 5} caracteres, sin comillas, sin emojis, sin signos de exclamación.`,
     "No repitas el nombre de la experiencia palabra por palabra: di con otras palabras qué se hace.",
     "Si das una cifra (duración, calificación, número de reseñas), cópiala exacta de los datos: sin redondear ni cambiarla.",
@@ -125,21 +127,27 @@ export function promptCorreccion(f: FuenteDescripcion, previo: string, rechazos:
   ];
 }
 
-const GRATIS: Record<IdiomaDescripcion, RegExp> = {
+export const GRATIS: Record<IdiomaDescripcion, RegExp> = {
   es: /gratis|gratuit/i, en: /\bfree\b|\bgratis\b/i, pt: /gr[aá]tis|gratuit/i, fr: /gratuit|\bgratis\b|\bfree\b/i, de: /kostenlos|gratis|umsonst|\bfree\b/i, it: /gratis|gratuit/i,
 };
-const VOSEO = /(?<!\p{L})(viví|descubrí|reservá|conocé|disfrutá|recorré|explorá|caminá|visitá|podés|tenés|querés|sabés|vení|mirá|probá|aprendé|elegí|aprovechá|sentí|sumate|animate|dejate)(?!\p{L})/iu;
-const PRECIO = /[$€£]|\b(MXN|USD|EUR|pesos?|d[oó]lares?|euros?)\b/i;
-const PLATAFORMAS = /freetour|tangol|civitatis|getyourguide|viator|tripadvisor|big ?bus|extime|tourcms|travel ?puzzle/i;
+export const VOSEO = /(?<!\p{L})(viví|descubrí|reservá|conocé|disfrutá|recorré|explorá|caminá|visitá|podés|tenés|querés|sabés|vení|mirá|probá|aprendé|elegí|aprovechá|sentí|sumate|animate|dejate)(?!\p{L})/iu;
+export const PRECIO = /[$€£]|\b(MXN|USD|EUR|pesos?|d[oó]lares?|euros?)\b/i;
+export const PLATAFORMAS = /freetour|tangol|civitatis|getyourguide|viator|tripadvisor|big ?bus|extime|tourcms|travel ?puzzle/i;
 
 const palabras = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z0-9ñ]+/g) ?? [];
-function nGramas(s: string, n: number): Set<string> {
+export function nGramas(s: string, n: number): Set<string> {
   const w = palabras(s);
   const out = new Set<string>();
   for (let i = 0; i + n <= w.length; i++) out.add(w.slice(i, i + n).join(" "));
   return out;
 }
-const numeros = (s: string) => (s.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", "."));
+// REQ-11744: tramos de `n` palabras seguidas del texto propio que también están en el del proveedor.
+export function frasesCopiadas(propio: string, original: string, n = 6): string[] {
+  const g = nGramas(texto(original), n);
+  return [...nGramas(texto(propio), n)].filter((x) => g.has(x));
+}
+
+export const numeros = (s: string) => (s.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", "."));
 
 // REQ-11519: limpia la salida de la IA (comillas, espacios) sin cambiar el texto.
 export function limpiarDescripcion(s: string): string {
@@ -153,6 +161,8 @@ export function problemasDescripcion(t: string, lang: IdiomaDescripcion, f: Fuen
   if (/[\n\r]/.test(t)) out.push("más de una línea");
   if (/!|\p{Extended_Pictographic}/u.test(t)) out.push("exclamación o emoji");
   if (GRATIS[lang].test(t)) out.push("dice gratis");
+  const guia = revisarTexto(t).filter((r) => r !== "gratis"); // REQ-11757
+  if (guia.length) out.push(`fuera de la guía: ${guia.join(", ")}`);
   if (PRECIO.test(t)) out.push("menciona precio o moneda");
   if (PLATAFORMAS.test(t)) out.push("nombra una plataforma o agencia");
   if (f.operador && f.operador.trim().length >= 4 && t.toLowerCase().includes(f.operador.trim().toLowerCase())) out.push("nombra al operador");

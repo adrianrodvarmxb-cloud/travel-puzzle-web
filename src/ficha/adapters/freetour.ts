@@ -15,6 +15,7 @@
  * - REQ-10925 (paridad): los horarios de salida de `availabilityRules.options[].startTime` van a los datos clave como
  *   «Hora de salida» (REQ-10898), con la misma lectura que la plantilla vieja (`departureTimes`, REQ-10538); sin dato, null.
  */
+import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
 import type { FichaLang, FichaModel } from "../lib/model";
 import { tituloSinGratuito } from "@/tours/lib/titulo-free-tour";
 import type { TaxonomyBlock } from "@/taxonomy/lib/block";
@@ -144,7 +145,7 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
     facts: { durationMinutes: r.durationMinutes && r.durationMinutes > 0 ? r.durationMinutes : null, schedule: freetourSchedule(r.availabilityRules) /* REQ-10925 */, languages: strs(r.guideLanguages).map((l) => l.toLowerCase()), season: null, difficulty: dif?.nivel ?? null, ages: null },
     brief: htmlToText(i.translation.brief) || null, // REQ-11197: con el permiso de FREETOUR, «En breve» como Tangol (antes oculto, REQ-570)
     highlights: [],
-    descriptionHtml,
+    descriptionHtml: descripcionPropiaHtml(FREETOUR, String(r.externalId), i.lang) ?? descriptionHtml, // REQ-11744
     itinerary: [],
     includes: strs(r.includes),
     excludes: list(r.excludes), // REQ-10924

@@ -4,6 +4,7 @@ import type { QuoteLineKind, QuoteReason, TangolStepsModel } from '@/booking/lib
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
 import type { FlowStepBodyProps } from './FlowStepper';
 import { AutoSubmitForm } from './AutoSubmitForm';
+import { longDayIn } from '@/cart/lib/copy';
 
 /**
  * REQ-10959 · Ola 8, PR 3: cuerpos «fecha y horario» y «personas» de un tour de Tangol en la página del paso de
@@ -45,8 +46,8 @@ const COPY: Record<FichaLang, Copy> = {
 
 const copy = (lang: FichaLang): Copy => COPY[lang] ?? COPY.es;
 
-const boton = 'inline-block rounded-full bg-[#C12909] px-5 py-2 text-sm font-semibold text-white hover:bg-[#a52208]';
-const enlace = 'text-sm text-white underline-offset-2 hover:underline';
+const boton = 'inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#C12909] px-8 text-base font-semibold text-white hover:bg-[#a52208] sm:w-auto'; // REQ-11749
+const enlace = 'inline-flex min-h-11 items-center text-sm text-white underline underline-offset-2';
 
 // REQ-10959
 export function TangolDateTimeBody({ page, lang }: FlowStepBodyProps) {
@@ -57,13 +58,13 @@ export function TangolDateTimeBody({ page, lang }: FlowStepBodyProps) {
     <div data-tangol="date-time" className="space-y-6">
       <h2 className="font-display text-xl font-bold text-white">{c.pickDate}</h2>
       {t.calendar && (
-        <div className="rounded-2xl bg-white p-4 text-[#1A1A1A]">
+        <div data-calendario className="rounded-2xl border border-white/10 bg-[#121D45] p-4 text-white">{/* REQ-11748: el calendario usa los colores del tema oscuro; sobre blanco no se leía */}
           <ProviderDateCalendar view={t.calendar} selectHref={t.dateHrefBase} selected={t.date} />
         </div>
       )}
       {t.date && (
         <div className="space-y-3">
-          <h3 className="font-semibold text-white">{c.optionsOf} {t.date}</h3>
+          <h3 className="font-semibold text-white">{c.optionsOf} {longDayIn(t.date, lang)}</h3>{/* REQ-11748 */}
           {t.options.length === 0 && <p className="text-sm text-white/80">{c.noOptions}</p>}
           <ul className="space-y-2">
             {t.options.map((o) => (
@@ -79,7 +80,7 @@ export function TangolDateTimeBody({ page, lang }: FlowStepBodyProps) {
                     </span>
                     {cancellationSummary(o.hoursCancelation, lang) && <span className="block text-xs text-white/70">{cancellationSummary(o.hoursCancelation, lang)}</span>}{/* REQ-11725: la misma frase que la ficha */}
                   </span>
-                  <span className={boton}>{c.choose}</span>
+                  <span className="rounded-full bg-[#C12909] px-5 py-2 text-sm font-semibold text-white">{c.choose}</span>
                 </a>
               </li>
             ))}
@@ -124,7 +125,7 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
     <div data-tangol="people" className="space-y-6 text-white">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-xl font-bold">{c.people}</h2>
-        <p className="text-sm text-white/80">{t.date}{t.option.startTime ? ` · ${t.option.startTime}` : ''} · {t.option.name} · <a href={t.dateStepHref} className={enlace}>{c.changeDate}</a></p>
+        <p className="text-sm text-white/80">{longDayIn(t.date, lang)}{t.option.startTime ? ` · ${t.option.startTime}` : ''} · {t.option.name} · <a href={t.dateStepHref} className={enlace}>{c.changeDate}</a></p>
       </div>
       {/* REQ-11333: el total se recalcula al cambiar las personas (el formulario se manda solo); sin botón «Actualizar». */}
       <AutoSubmitForm action={page.steps.find((s) => s.id === 'people')?.href.split('?')[0]} className="space-y-3" fallbackLabel={c.update}>

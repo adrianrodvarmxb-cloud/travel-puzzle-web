@@ -10,6 +10,8 @@ import { contactFromEnv } from '@/booking/tour-summary';
 import { TransfersWidget } from '@/components/transfers/TransfersWidget';
 import { transfersWidgetUrl } from '@/transfers/lib/widget';
 import { trasladosView } from '@/transfers/lib/page-mode';
+import { hubIn, trasladosCopy } from '@/transfers/lib/hub-copy'; // REQ-11784
+import { getRouteLanguage } from '@/i18n/server';
 import { SectionBoundary } from '@/components/common/SectionBoundary';
 import { ComplementsHub } from '@/components/companions/ComplementsHub';
 import { DEFAULT_REGISTRY, hubModel } from '@/companions/lib/registry';
@@ -21,7 +23,11 @@ import { TRANSPORT_SECTION_ID, transportTrips } from '@/trips/lib/public';
 import { leerTripCard, unaTarjetaPorMarca } from '@/trips/lib/equivalentes';
 import { tripCopy } from '@/trips/lib/copy';
 import { ExperienceCard } from '@/components/tours/ExperienceCard';
-import { fromTripCard } from '@/tours/lib/card-sources';
+import { fromTripCard, withFinalTripPath } from '@/tours/lib/card-sources';
+import { canonicalHrefs, itemListJsonLd } from '@/seo/lib/itemlist'; // REQ-11755
+import { breadcrumbJsonLd } from '@/seo/lib/jsonld';
+import { getDestinations, siteUrl } from '@/destinations/server';
+import { JsonLd } from '@/components/destinations/JsonLd';
 
 export const dynamic = 'force-dynamic';
 
@@ -50,38 +56,48 @@ async function loadHub(env: Record<string, string | undefined>) {
 export default async function TrasladosPage() {
   const env = process.env as Record<string, string | undefined>;
   const { mode, transport, found } = trasladosView(env);
+  const lang = await getRouteLanguage(); // REQ-11784: toda la página en el idioma de la visita
+  const c = trasladosCopy(lang);
   if (!found) notFound();
   const hub = mode === 'cart-entry' ? await loadHub(env) : null;
   // REQ-172: viajes de tipo transporte publicados (Big Bus…), con TRANSPORT_ENABLED y sin depender de ARMA_TU_VIAJE_ENABLED.
   // loadTripCards ya respeta el interruptor y, si la base falla, devuelve [] (la sección no sale y el resto sigue).
-  const transportList = transport ? unaTarjetaPorMarca(transportTrips(await loadTripCards('es')), leerTripCard) /* REQ-11715 */ : [];
+  // REQ-11756: cada tarjeta enlaza su ficha de /destinos, sin el 301 de /viajes; sin árbol, el enlace de siempre.
+  const finTrip = withFinalTripPath(transport ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined);
+  const transportList = transport ? unaTarjetaPorMarca(transportTrips(await loadTripCards(lang)), leerTripCard).map(finTrip) /* REQ-11715 */ : [];
   if (mode === 'hidden' && !transportList.length) notFound();
-  const tc = tripCopy('es');
+  const tc = tripCopy(lang);
   const contact = contactFromEnv(env);
   const footer = { whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials };
 
+  const site = siteUrl().replace(/\/+$/, '');
+  const jsonLd = [
+    breadcrumbJsonLd([{ name: 'Inicio', url: site }, { name: c.eyebrow, url: `${site}/traslados` }]),
+    itemListJsonLd({ siteUrl: site, name: c.busTitle, items: transportList.map((t) => ({ name: t.title, href: t.path })) }),
+  ].filter(Boolean);
+
   return (
     <div className="min-h-screen bg-background">
+      <JsonLd data={jsonLd} />
       <Navbar />
       <main className="tp-dark">
-        <section className="mx-auto max-w-5xl px-4 py-12 md:py-16">
-          <p className="text-xs font-semibold uppercase tracking-widest text-sky-400">Traslados</p>
+        <section className="mx-auto max-w-5xl px-4 pb-12 pt-28 md:pb-16">
+          <p className="text-xs font-semibold uppercase tracking-widest text-sky-400">{c.eyebrow}</p>
           {mode === 'cart-entry' ? (
             <>
-              <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">Transporte para tu viaje</h1>
+              <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{c.h1}</h1>
               <p className="mt-3 max-w-2xl text-slate-300">
-                Complementos para moverte en tu destino. También aparecen en «Arma tu viaje», junto a tu tour, con la ciudad
-                y la fecha ya escritas. Cada tarjeta dice quién lo cobra.
+                {c.intro}
               </p>
               <SectionBoundary name="hub-transporte">
-                <ComplementsHub groups={hub ?? []} transferWidgetSrc={transfersWidgetUrl('es')} />
+                <ComplementsHub groups={hubIn(hub ?? [], lang)} transferWidgetSrc={transfersWidgetUrl(lang)} labels={c.labels} lang={lang} />
               </SectionBoundary>
               <div className="mt-10 flex flex-wrap gap-3">
                 <Link href="/tours" className="inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">
-                  Elegir un tour
+                  {c.pickTour}
                 </Link>
                 <Link href="/arma-tu-viaje" className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white hover:bg-white/10">
-                  Ir a Arma tu viaje
+                  {c.goToTrip}
                 </Link>
               </div>
             </>
@@ -97,18 +113,18 @@ export default async function TrasladosPage() {
               </div>
             </>
           ) : (
-            <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">Transporte turístico</h1>
+            <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{c.busTitle}</h1>
           )}
         </section>
         {transportList.length > 0 && (
           <SectionBoundary name="transporte-turistico">
             {/* REQ-172: el transporte no es un tour; es una categoría propia, aquí y no en /tours. */}
-            <section id={TRANSPORT_SECTION_ID} aria-label="Transporte turístico" className="mx-auto max-w-5xl scroll-mt-24 px-4 pb-14 md:pb-20">
-              {mode !== 'hidden' && <h2 className="text-2xl font-bold text-white md:text-3xl">Transporte turístico</h2>}
+            <section id={TRANSPORT_SECTION_ID} aria-label={c.busTitle} className="mx-auto max-w-5xl scroll-mt-24 px-4 pb-14 md:pb-20">
+              {mode !== 'hidden' && <h2 className="text-2xl font-bold text-white md:text-3xl">{c.busTitle}</h2>}
               {/* REQ-11595: sin explicar retención ni solicitud al cliente; eso va en el acompañamiento. */}
-              <p className="mt-3 max-w-2xl text-slate-300">Buses turísticos para moverte por la ciudad a tu ritmo.</p>
+              <p className="mt-3 max-w-2xl text-slate-300">{c.busIntro}</p>
               <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {transportList.map((t) => <ExperienceCard key={t.id} card={fromTripCard(t, 'es', tc.from)} />) /* REQ-520 */}
+                {transportList.map((t) => <ExperienceCard key={t.id} card={fromTripCard(t, lang, tc.from)} />) /* REQ-520 */}
               </div>
             </section>
           </SectionBoundary>

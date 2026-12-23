@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { assertRealEmpty, searchTourIds, rebuildTourSearch, searchIndexIncomplete, type D1Batch } from "./fts-search";
-import { rangeInsertSql, REBUILD_SQL } from "./lib/fts-query";
+import { rangeChangedSql, REBUILD_SQL, rowsInsertSql } from "./lib/fts-query";
 import { REPAIR_MINUTE, repairSearchIndex } from "./rebuild";
 import { baseConMigraciones, planDe } from "@/lib/d1/prisma-en-memoria";
 
@@ -88,6 +88,7 @@ describe("REQ-11722 el índice se rehace por tramos y nunca se queda vacío", ()
   });
   it("REQ-11722: si el INSERT falla, ese tramo conserva lo anterior y la búsqueda sigue encontrando", async () => {
     const d = seed(); await rebuildTourSearch(asD1(d));
+    d.exec(`UPDATE TourTranslation SET brief = 'Torre Eiffel' WHERE id = '4'`);
     const db = asD1(d), prepare = db.prepare;
     db.prepare = (sql) => { if (/^INSERT/.test(sql)) return { bind: () => ({ all: async () => ({ results: [] }), run: async () => { throw new Error("D1_ERROR"); } }) }; return prepare(sql); };
     await expect(rebuildTourSearch(db)).rejects.toThrow("D1_ERROR");
@@ -106,8 +107,24 @@ describe("REQ-11722 el índice se rehace por tramos y nunca se queda vacío", ()
   });
   it("REQ-11722 REQ-11454: cada tramo entra por rowid, no por el índice de tours activos", () => {
     const d = baseConMigraciones();
-    const [first] = planDe(d, { text: rangeInsertSql(true), args: [0, 1999, "{}", "{}", "{}"] });
-    expect(first).toMatch(/SEARCH tr USING INTEGER PRIMARY KEY \(rowid>\? AND rowid<\?\)/);
+    expect(planDe(d, { text: rangeChangedSql(true), args: ["{}", "{}", "{}", 0, 1999] }).join("\n")).toMatch(/SEARCH tr USING INTEGER PRIMARY KEY \(rowid>\? AND rowid<\?\)/);
+    expect(planDe(d, { text: rowsInsertSql(true), args: ["{}", "{}", "{}", "[1]"] }).join("\n")).toMatch(/SEARCH tr USING INTEGER PRIMARY KEY \(rowid=\?\)/);
+  });
+  it.each([false, true])("REQ-11454: solo toca las filas que faltan, sobran o cambiaron (stem: %s)", async (stem) => {
+    const d = seed();
+    if (stem) d.exec(readFileSync("migrations/0025_tour_search_stem.sql", "utf8"));
+    const written: number[][] = [], db = asD1(d), prepare = db.prepare;
+    db.prepare = (sql) => { const s = prepare(sql); return /^DELETE.*json_each/.test(sql) ? { bind: (...v) => { written.push(JSON.parse(String(v[0]))); return s.bind(...v); } } : s; };
+    const run = async () => { written.length = 0; await rebuildTourSearch(db, { stem }); return written.flat().sort(); };
+    await run();
+    expect(await run()).toEqual([]);
+    d.exec(`UPDATE TourTranslation SET title = 'Louvre sin fila' WHERE id = '4'; UPDATE Tour SET isActive = 1 WHERE id = 'old'; UPDATE Tour SET isActive = 0 WHERE id = 'free'`);
+    expect(await run()).toEqual([3, 4, 5]); // sale, cambia, entra
+    expect(ids(d)).toEqual(["1:mp", "2:mp", "4:par", "5:old"]);
+    expect(await searchTourIds(asD1(d), "es", "louvre fila")).toEqual(["par"]);
+    d.exec(`UPDATE City SET translations = '{"es":"Cuzco imperial"}' WHERE id = 10`);
+    expect(await run()).toEqual([1, 2]); // cambió el nombre de su ciudad
+    if (stem) { d.exec(`UPDATE TourSearch SET stem = 'viejo' WHERE rowid = 1`); expect(await run()).toEqual([1]); }
   });
   it("REQ-11722: «sin resultados» solo se guarda en la caché si el índice está completo", async () => {
     const d = seed(); await rebuildTourSearch(asD1(d));
@@ -117,14 +134,14 @@ describe("REQ-11722 el índice se rehace por tramos y nunca se queda vacío", ()
     expect(await assertRealEmpty(asD1(d), ["mp"])).toEqual(["mp"]);
     expect(readFileSync("src/search/ranked.ts", "utf8")).toMatch(/return assertRealEmpty\(db, ids\)/);
   });
-  it("REQ-11454: una palabra que sale en todo agrupa solo las 6,000 coincidencias más relevantes", async () => {
+  it("REQ-11454: una palabra que sale en todo agrupa solo las 2,000 coincidencias más relevantes", async () => {
     const d = seed(); await rebuildTourSearch(asD1(d));
     // 7,000 tours que solo la traen en el resumen y uno que la trae en el título, el último en entrar
     d.exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 7000)
       INSERT INTO TourSearch(tourId, language, title, brief, place) SELECT 'x' || i, 'es', 'Paseo largo por la ciudad vieja', 'un kayak entre muchas otras palabras del resumen', '' FROM n;
       INSERT INTO TourSearch(tourId, language, title, brief, place) VALUES ('mejor', 'es', 'Kayak', '', '')`);
     const ids = await searchTourIds(asD1(d), "es", "kayak", 10_000);
-    expect(ids).toHaveLength(6000);
+    expect(ids).toHaveLength(2000);
     expect(ids![0]).toBe("mejor");
   });
   it("REQ-11722: la revisión corre una vez por hora, rellena si falta y respeta el interruptor", async () => {

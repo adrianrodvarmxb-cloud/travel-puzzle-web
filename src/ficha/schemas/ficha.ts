@@ -68,7 +68,7 @@ export const fichaSchema = z.object({
   whatToBring: z.array(z.string().min(1)),
   visa: z.array(z.string().min(1)).optional(), // REQ-10907
   requirements: z.array(z.string().min(1)),
-  cancellation: z.object({ hours: z.number().positive().nullable(), text: z.string().nullable(), tag: z.string().nullable().optional() /* REQ-11331 */ }).nullable(),
+  cancellation: z.object({ hours: z.number().positive().nullable(), text: z.string().nullable(), tag: z.string().nullable().optional() /* REQ-11331 */, tiers: z.array(z.object({ plazo: z.string().min(1), reembolso: z.string().min(1) })).optional() /* REQ-10915 */ }).nullable(),
   notes: z.array(z.string().min(1)),
   endPoint: z.object({ text: z.string().min(1), lat: z.number().nullable(), lng: z.number().nullable() }).nullable().optional(), // REQ-10901
   operator: z.string().nullable(),

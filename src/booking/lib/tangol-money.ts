@@ -8,6 +8,7 @@
  * Lo que NO cambia aquí: el total que viaja al cobro (campo oculto `total`) y la comparación de precio al re-cotizar
  * siguen en USD (`priceChanged`, G10 = A); Stripe convierte con la misma fórmula al abrir la retención.
  */
+import { DESDE } from "@/trips/lib/copy-desde"; // REQ-11783
 import { finalMXN, MOSTRAR_MONEDA_PROVEEDOR, providerCurrencyText, type FxRates } from "@/trips/lib/money";
 import { formatAmount } from "@/ficha/lib/local-price";
 import { providerPriceText } from "@/ficha/lib/readers/common";
@@ -37,14 +38,14 @@ export function tangolPriceText(amount: number | null, currency: string | null, 
 }
 
 /**
- * Encabezado de /reservar («MXN $3,531 por persona»): el precio de la ficha en pesos finales, la misma cifra que la ficha
+ * Encabezado de /reservar («Desde MXN $3,531 por persona»: es la opción más barata, la elegida puede costar más, REQ-11783): el precio de la ficha en pesos finales, la misma cifra que la ficha
  * y que Stripe retiene. Sin tipo de cambio, gratis o sin precio, queda el texto que ya traía. Puro.
  */
 // REQ-11324
 export function summaryPriceText(price: FichaPrice | null, fallback: string | null, fx: FxRates | null, lang: FichaLang): string | null {
   if (!price || !(price.amount > 0) || price.currency === "MXN") return fallback;
   const mxn = pesosFinales(price.amount, price.currency, fx);
-  return mxn === null ? fallback : providerPriceText({ ...price, amount: mxn, currency: "MXN" }, lang);
+  return mxn === null ? fallback : `${DESDE[lang]} ${providerPriceText({ ...price, amount: mxn, currency: "MXN" }, lang)}`;
 }
 
 /** «Equivale a $172 USD» junto a los pesos del encabezado del paso; null si no se convirtió o ya es MXN. */
