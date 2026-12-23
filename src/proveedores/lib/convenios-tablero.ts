@@ -17,6 +17,8 @@ export type FilaConvenio = {
   version: string;
   siguiente: string;
   quien: Quien;
+  /** Cuándo toca el siguiente paso (AAAA-MM-DD, día de CDMX). Obligatoria mientras alguien lo tenga. */
+  fecha?: string;
   puntosSinPropuesta: number;
   novedad?: string;
   decision?: Decision;
@@ -31,6 +33,7 @@ export function validarTablero(filas: FilaConvenio[]): { errores: string[] } {
     vistos.add(f.slug);
     if (!ETAPAS.includes(f.etapa)) errores.push(`${f.slug}: etapa «${f.etapa}» no existe`);
     if (!QUIEN.includes(f.quien)) errores.push(`${f.slug}: quien «${f.quien}» no existe`);
+    if (f.fecha ? !/^\d{4}-\d{2}-\d{2}$/.test(f.fecha) || Number.isNaN(Date.parse(f.fecha)) : f.quien !== "nadie_aun") errores.push(`${f.slug}: falta la fecha del siguiente paso`);
     if (!Number.isInteger(f.puntosSinPropuesta) || f.puntosSinPropuesta < 0) errores.push(`${f.slug}: puntosSinPropuesta inválido`);
     if ((f.etapa === "version_acordada" || f.etapa === "firma_digital") && f.puntosSinPropuesta > 0)
       errores.push(`${f.slug}: no puede pasar a ${f.etapa} con puntos abiertos (${f.puntosSinPropuesta})`);
