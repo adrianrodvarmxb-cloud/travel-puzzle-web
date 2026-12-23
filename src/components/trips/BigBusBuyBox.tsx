@@ -11,12 +11,12 @@ import { paxCounts } from '@/octo/lib/units';
 
 const COPY = {
     es: {
-        title: 'Compra tu boleto', option: 'Opción', date: 'Fecha', people: 'Personas', from: 'Desde', first: 'Nombre', last: 'Apellido',
+        title: 'Compra tu boleto', option: 'Opción', date: 'Fecha', people: 'Personas', less: 'Quitar', more: 'Agregar', from: 'Desde', first: 'Nombre', last: 'Apellido',
         email: 'Correo', phone: 'Teléfono', consent: 'Acepto el', privacy: 'aviso de privacidad', pay: 'Ir al pago', paying: 'Abriendo el pago…',
         note: 'Pagas en pesos con tarjeta. Apartamos tu lugar mientras pagas y te mandamos el boleto por correo.', noDates: 'Sin fechas disponibles en los próximos días.',
     },
     en: {
-        title: 'Buy your ticket', option: 'Option', date: 'Date', people: 'People', from: 'From', first: 'First name', last: 'Last name',
+        title: 'Buy your ticket', option: 'Option', date: 'Date', people: 'People', less: 'Remove', more: 'Add', from: 'From', first: 'First name', last: 'Last name',
         email: 'Email', phone: 'Phone', consent: 'I accept the', privacy: 'privacy notice', pay: 'Go to payment', paying: 'Opening payment…',
         note: 'You pay in Mexican pesos by card. We hold your spot while you pay and email your ticket.', noDates: 'No dates available in the coming days.',
     },
@@ -97,7 +97,7 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
         }
     }
 
-    const input = 'w-full rounded-lg border border-white/15 bg-[#0B1430] px-3 py-2 text-white';
+    const input = 'min-h-11 w-full rounded-lg border border-white/15 bg-[#0B1430] px-3 py-2 text-white';
     return (
         <section className="rounded-2xl border border-white/10 bg-[#121D45] p-5 text-sm text-[#D5DCEE]" data-compra="bigbus">
             <h2 className="mb-3 text-lg font-semibold text-white">{c.title}</h2>
@@ -134,18 +134,28 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
                 {option.units.map((u) => (
                     <div key={u.id} className="mb-2 flex items-center justify-between gap-3">
                         <span>{unitLabel(u, lang)}</span>
-                        <input type="number" min={0} max={20} className={`${input} w-20`} value={qty[u.id] ?? 0}
-                            onChange={(e) => setQty({ ...qty, [u.id]: Math.max(0, Math.min(20, Number(e.target.value) || 0)) })} aria-label={unitLabel(u, lang)} />
+                        {/* UX-18 (Baymard) y UX-01: − y + de 44 px. */}
+                        <span className="flex items-center gap-2">
+                            {([-1, 1] as const).map((step) => (
+                                <button key={step} type="button" aria-label={`${step < 0 ? c.less : c.more} ${unitLabel(u, lang)}`}
+                                    onClick={() => setQty({ ...qty, [u.id]: Math.max(0, Math.min(20, (qty[u.id] ?? 0) + step)) })}
+                                    className={`h-11 w-11 rounded-full border border-white/30 text-lg font-bold text-white ${step < 0 ? 'order-1' : 'order-3'}`}>
+                                    {step < 0 ? '−' : '+'}
+                                </button>
+                            ))}
+                            <output className="order-2 w-6 text-center text-lg font-bold text-white">{qty[u.id] ?? 0}</output>
+                        </span>
                     </div>
                 ))}
             </fieldset>
             {/* REQ-11075: sin sesión, «Entra para reservar» en lugar de los datos y el pago. */}
             <LoginToBook lang={lang}>
             <div className="mb-3 grid grid-cols-2 gap-2">
-                <input className={input} placeholder={c.first} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} autoComplete="given-name" />
-                <input className={input} placeholder={c.last} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} autoComplete="family-name" />
-                <input className={`${input} col-span-2`} type="email" placeholder={c.email} value={sessionEmail ?? form.email} readOnly={!!sessionEmail} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" />
+                <label><span className="mb-1 block text-xs">{c.first}</span><input className={input} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} autoComplete="given-name" /></label>
+                <label><span className="mb-1 block text-xs">{c.last}</span><input className={input} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} autoComplete="family-name" /></label>
+                <label className="col-span-2"><span className="mb-1 block text-xs">{c.email}</span><input className={input} type="email" value={sessionEmail ?? form.email} readOnly={!!sessionEmail} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" /></label>
                 {/* Selector de lada (PO, 16-12-2026): el número llega en E.164 (vacío si no es válido). */}
+                <span className="col-span-2 -mb-1 text-xs">{c.phone}</span>
                 <PhoneField lang={lang} required placeholder={c.phone} fieldClassName={input} className="col-span-2" onValueChange={(phone) => setForm((f) => ({ ...f, phone }))} />
             </div>
             <label className="mb-3 flex items-start gap-2">
@@ -165,7 +175,7 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
             )}{/* REQ-11410 */}
             <AceptaTerminos lang={lang} className="mb-3 text-xs text-[#C9D6F5]" />{/* REQ-11363 */}
             {error && <p className="mb-3 rounded-lg bg-red-500/15 p-2 text-red-200" role="alert">{error}</p>}
-            <button type="button" disabled={!canPay} onClick={pay} className="w-full rounded-xl bg-[#FFB400] px-4 py-3 font-semibold text-[#0B1430] disabled:opacity-50">
+            <button type="button" disabled={!canPay} onClick={pay} className="w-full min-h-12 rounded-xl bg-[#C12909] px-4 py-3 font-semibold text-white disabled:opacity-50">
                 {busy ? c.paying : c.pay}
             </button>
             <p className="mt-2 text-xs">{c.note}</p>
