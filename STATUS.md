@@ -3268,3 +3268,17 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-10933 | Controles de la ficha ≥ 44 px y foco visible | Anexo 4.8 | `Breadcrumbs.tsx`, `EnBreveBlock.tsx`, `PreguntasBlock.tsx`, `Navbar.tsx`, `src/scripts/toque-ficha.ts` | `ficha/blocks/toque-ficha.test.ts` | EN CURSO (falta medir en producción) |
+
+## Limpieza de código engañoso y de calidad (23-12-2026, frente #1769)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|----|-----------|--------|------------|------|--------|
+| REQ-11641 | Pendientes de la auditoría de código engañoso del 18-12 | NUEVO | `payments/service.ts`, `notifications/whatsapp-po.ts`, `tangol/booking.ts`, `tangol/sync.ts` | sus `*.test.ts` | EN CURSO (falta fusionar) |
+| REQ-11914 | Sin el catálogo anterior de Big Bus no se escribe | NUEVO | `octo/catalog-sync.ts` | `catalog-sync.test.ts` | EN CURSO |
+| REQ-11915 | «Catálogo conservado» avisa al PO | NUEVO | `octo/lib/sync-window.ts`, ruta `bigbus-sync` | `sync-window.test.ts` | EN CURSO |
+| REQ-11916 | Cancelación de Big Bus con la base caída | NUEVO | `octo/purchase.ts` | `purchase.test.ts` | EN CURSO |
+| REQ-11009 | Sync legado apagado y un solo GET de FREETOUR | NUEVO | `lib/api/freetour-client.ts`, `lib/db/sync/tour-sync.ts` | `freetour-reauth.test.ts` | EN CURSO |
+| REQ-11637 | Revisión de tipos estable | NUEVO | `package.json` | `typecheck-script.test.ts` | EN CURSO |
+| REQ-307 | Importar y publicar no corren a la par | NUEVO | `importar-viajes.yml`, `deploy-cloudflare.yml` | `importar-viajes-workflow.test.ts` | EN CURSO |
+
+Siguen en este frente: REQ-11027, 11026 y 11040.
