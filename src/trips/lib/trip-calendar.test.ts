@@ -82,7 +82,7 @@ describe("REQ-10863: el calendario de un viaje de PDF, mes por mes", () => {
       expect(texto, prohibido).not.toContain(prohibido);
     }
     const celdas = vista.months.flatMap((m) => m.cells).filter((c): c is NonNullable<typeof c> => c !== null);
-    const permitidas = new Set(["bookable", "date", "day", "price", "quote"]);
+    const permitidas = new Set(["bookable", "date", "day", "price", "quote", "why"]); // REQ-10914: motivo ya traducido
     for (const c of celdas) for (const k of Object.keys(c)) expect(permitidas.has(k), k).toBe(true);
   });
 });
@@ -108,5 +108,34 @@ describe("REQ-10863: cableado en la ficha del viaje y bandera en wrangler.jsonc"
     const wrangler = expandirWrangler(require("node:fs").readFileSync(new URL("../../../wrangler.jsonc", import.meta.url), "utf-8"));
     expect(wrangler).toMatch(/"TRIP_CALENDAR_ENABLED": "true"/);
     expect(isTripCalendarEnabled("false")).toBe(false);
+  });
+});
+
+describe("REQ-10914: el calendario dice vigencia, aviso mínimo y por qué un día no sale", () => {
+  const cal = tripCalendar({ ...viaje, availability: { ...viaje.availability, validTo: "2027-01-31" } }, { today: "2026-12-21", months: 3 })!;
+  const why = (d: string) => cal.months.flatMap((m) => m.days).find((x) => x.date === d)!.why;
+
+  it("REQ-10914: cada día cerrado lleva su motivo; los que se ofrecen y los pasados, ninguno", () => {
+    expect(why("2026-12-22")).toBe("notice"); // 48 h de aviso
+    expect(why("2026-12-25")).toBe("closed"); // cierre del operador
+    expect(why("2026-12-23")).toBe("weekday"); // miércoles
+    expect(why("2027-02-01")).toBe("validity");
+    expect(why("2026-12-24")).toBeUndefined();
+    expect(why("2026-12-01")).toBeUndefined();
+  });
+
+  it("REQ-10914: la vista trae la línea de vigencia y aviso, y los motivos del mes, en el idioma", () => {
+    const view = calendarView(cal, "es");
+    expect(view.terms).toBe("Tarifas vigentes del 1 ene 2026 al 31 ene 2027 · Se pide con 48 h de anticipación");
+    expect(view.months[0].why).toBe("Días tachados: antes del aviso mínimo, cerrado por el operador, sin salida ese día de la semana.");
+    expect(view.months[2].why).toBe("Días tachados: fuera de la vigencia de las tarifas.");
+    expect(view.months[0].quote).toBe("Por confirmar: el operador aún no publica tarifa para esa fecha.");
+    expect(calendarView(cal, "en").terms).toContain("Rates valid from 1 Jan 2026 to 31 Jan 2027");
+  });
+
+  it("REQ-10914: un calendario sin vigencia ni aviso (Tangol, Freetour) queda como hoy", () => {
+    const view = calendarView({ currency: "USD", start: 0, months: [{ month: "2027-01", days: [{ date: "2027-01-01", bookable: false, from: null, currency: null }] }] }, "es");
+    expect(view.terms).toBeUndefined();
+    expect(view.months[0].why).toBeUndefined();
   });
 });
