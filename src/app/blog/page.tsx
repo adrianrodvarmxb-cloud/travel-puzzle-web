@@ -61,8 +61,8 @@ export default async function BlogIndex() {
         )}
       </PageHeader>
       <section className="mx-auto max-w-5xl space-y-6 px-4 pb-16">
-        <PostCard p={first} featured />
-        {rest.length > 0 && <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{rest.map((p) => <PostCard key={p.href} p={p} />)}</div>}
+        <PostCard p={first} featured heading="h2" />
+        {rest.length > 0 && <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{rest.map((p) => <PostCard key={p.href} p={p} heading="h2" />)}</div>}
       </section>
     </BlogShell>
   );

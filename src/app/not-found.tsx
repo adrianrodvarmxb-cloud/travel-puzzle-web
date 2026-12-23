@@ -20,7 +20,8 @@ export default async function NotFound() {
     return (
         <div className="min-h-screen bg-background relative">
             <Navbar />
-            <div
+            {/* REQ-12286 */}
+            <main
                 className="relative min-h-[calc(100vh-64px)] flex justify-center pt-16"
                 style={{ backgroundImage: 'url(/404-background.png)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }}
             >
@@ -40,7 +41,7 @@ export default async function NotFound() {
                         </a>
                     )}
                 </div>
-            </div>
+            </main>
             <SiteFooter contact={{ whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO || undefined, socials: contact.socials }} helpEnabled={isHelpVisible(env.BOOKINGS_ENABLED)} />
         </div>
     );

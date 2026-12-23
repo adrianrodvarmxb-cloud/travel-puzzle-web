@@ -86,6 +86,8 @@ export default async function ReservarPage({ params, searchParams }: Props) {
             tangol = tangolSteps({ rates, today: now.toISOString().slice(0, 10), now, months: 6, lang, slug, query, ages: f.facts.ages, prefill: { adults: read.prefill.adultos, children: read.prefill.ninos } /* REQ-11333: lo vacío no pisa la omisión */, fx, cancelHours: f.cancellation?.hours ?? null /* REQ-11725 */ });
             // REQ-11334: la fecha con un solo horario avanza sola al paso «personas» (como los referentes).
             if (tangol.autoAdvanceHref && (query.paso ?? 'date-time') === 'date-time') redirect(tangol.autoAdvanceHref);
+            // REQ-12284: enlace directo a un paso sin fecha elegida: se elige la fecha, no «ya no se ofrece».
+            if ((query.paso === 'people' || query.paso === 'details') && !query.fecha) redirect(base.steps[0].href);
             tangolDetails = tangolDetailsModel({ tangol, lang, slug, query });
             bodies = { 'date-time': TangolDateTimeBody, people: TangolPeopleBody, details: TangolDetailsBody };
         }
@@ -109,6 +111,7 @@ export default async function ReservarPage({ params, searchParams }: Props) {
         <div className="min-h-screen bg-background">
             <Navbar />
             <main className="tp-dark py-8">
+                <h1 className="sr-only">{f.title}</h1>
                 <FlowStepper page={page} lang={lang} bodies={bodies} fallback={<AdvisorLink view={advisor} />} help={ayuda} backLabel={BACK[lang]} />
             </main>
             <SiteFooter {...siteFooterFromEnv(env)} />

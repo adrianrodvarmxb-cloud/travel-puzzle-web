@@ -6,6 +6,9 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-12284 | en /reservar hay un h1 y un enlace directo a «personas» o «datos» sin fecha lleva a elegir fecha, no al aviso «ya no se ofrece» | auditoría premium 23-12 | src/app/reservar/[slug]/page.tsx | src/ops/lib/ux-23dic-premium.test.ts | EN CURSO (falta publicar) |
+| REQ-12285 | las tarjetas del índice del blog son h2 (sin salto h1→h3) | auditoría premium 23-12 | src/app/blog/page.tsx, PostCard.tsx | src/ops/lib/ux-23dic-premium.test.ts | EN CURSO (falta publicar) |
+| REQ-12286 | la página 404 tiene contenido principal <main> | auditoría premium 23-12 | src/app/not-found.tsx | src/ops/lib/ux-23dic-premium.test.ts | EN CURSO (falta publicar) |
 | REQ-11962 | P1 · El precio es por grupo y la ficha dice «por persona» | NUEVO | — | — | PENDIENTE |
 | REQ-11963 | P1 · Precio publicado con la compra vencida | NUEVO | — | — | PENDIENTE |
 | REQ-11964 | P2 · Promete vuelos domésticos en un viaje de una sola ciudad | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
