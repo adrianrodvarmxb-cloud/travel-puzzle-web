@@ -3,6 +3,8 @@
  * Ventrata no pide IP registrada: el Worker llama directo con la llave como secreto de Cloudflare.
  * La llave nunca va en el repo ni en `vars`: secreto BIGBUS_OCTO_API_KEY.
  */
+import { isPreviewHost } from "@/ficha/lib/flags";
+
 export const VENTRATA_OCTO_BASE_URL = "https://api.ventrata.com/octo";
 
 export type OctoEnv = "test" | "live";
@@ -25,14 +27,19 @@ interface BigBusOctoEnv {
  * Configuración o null si la bandera está apagada o falta la llave. Con null no se llama a Ventrata.
  * Modo prueba por omisión: solo "live" exacto vende de verdad.
  */
-// REQ-3324
-export function bigBusOctoConfig(env: BigBusOctoEnv): OctoConfig | null {
-  if (env.BIGBUS_OCTO_ENABLED !== "true") return null;
+// REQ-3324 · REQ-3329: "preview" = solo en versiones sin tráfico (OK visual del PO); sin host, apagada.
+export function bigBusOctoConfig(env: BigBusOctoEnv, host?: string | null): OctoConfig | null {
+  if (!bigBusOn(env, host)) return null;
   const apiKey = env.BIGBUS_OCTO_API_KEY?.trim();
   if (!apiKey) return null;
   const baseUrl = (env.BIGBUS_OCTO_BASE_URL?.trim() || VENTRATA_OCTO_BASE_URL).replace(/\/+$/, "");
   if (!baseUrl.startsWith("https://")) return null;
   return { baseUrl, apiKey, env: env.BIGBUS_OCTO_ENV === "live" ? "live" : "test" };
+}
+
+// REQ-3329
+export function bigBusOn(env: BigBusOctoEnv, host?: string | null): boolean {
+  return env.BIGBUS_OCTO_ENABLED === "true" || (env.BIGBUS_OCTO_ENABLED === "preview" && isPreviewHost(host));
 }
 
 /** Capacidades que pedimos. Precios es obligatorio para revendedores (certificación de Ventrata). */

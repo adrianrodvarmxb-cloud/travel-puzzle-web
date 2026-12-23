@@ -1,5 +1,5 @@
 /** Lo que sale al navegador de la compra directa de Big Bus: sin net ni datos internos. Puro. */
-import type { CatalogPlan, CityPlan } from "./catalog";
+import type { CatalogPlan, CityPlan, PlanOption } from "./catalog";
 import type { OctoCalendarDay } from "./schemas";
 import { guestPrice } from "./pricing";
 import type { StartResult } from "../purchase";
@@ -22,7 +22,7 @@ export function publicCalendar(days: OctoCalendarDay[]): PublicDay[] {
   return days.map((d) => ({
     date: d.localDate,
     available: d.available && d.status !== "SOLD_OUT" && d.status !== "CLOSED",
-    from: d.pricingFrom ? guestPrice(d.pricingFrom) : null,
+    from: d.pricingFrom?.retail ? guestPrice(d.pricingFrom) : null, // retail 0: sin precio por día
   }));
 }
 
@@ -105,4 +105,35 @@ export function buildPurchaseBody(s: BuyState) {
 export function plainPrice(p: { amount: number; currency: string } | null): string {
   if (!p) return "";
   return `${p.currency} ${Number.isInteger(p.amount) ? p.amount : p.amount.toFixed(2)}`;
+}
+
+type Unit = PlanOption["units"][number];
+
+/** La caja abre con 2 adultos; sin unidad de adulto, 2 de la primera. */
+// REQ-3423
+export function defaultQty(units: Unit[]): Record<string, number> {
+  const main = units.find((u) => u.type === "ADULT") ?? units[0];
+  return Object.fromEntries(units.map((u) => [u.id, u === main ? 2 : 0]));
+}
+
+const UNIT_NAMES: Record<string, { es: string; en: string }> = {
+  ADULT: { es: "Adulto", en: "Adult" },
+  CHILD: { es: "Niño", en: "Child" },
+  YOUTH: { es: "Joven", en: "Youth" },
+  INFANT: { es: "Bebé", en: "Infant" },
+  SENIOR: { es: "Adulto mayor", en: "Senior" },
+  STUDENT: { es: "Estudiante", en: "Student" },
+  FAMILY: { es: "Familia", en: "Family" },
+};
+
+// REQ-3423
+export function unitLabel(u: Unit, lang: "es" | "en"): string {
+  const name = UNIT_NAMES[u.type]?.[lang] ?? u.name;
+  return u.minAge != null && u.maxAge != null ? `${name} (${u.minAge}–${u.maxAge})` : name;
+}
+
+/** Ventrata llama «DEFAULT» a la opción única: se muestra el producto. */
+// REQ-3423
+export function optionLabel(product: string, option: string): string {
+  return option === "DEFAULT" ? product : `${product} · ${option}`;
 }
