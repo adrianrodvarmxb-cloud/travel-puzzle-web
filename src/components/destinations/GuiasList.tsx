@@ -20,7 +20,7 @@ export function GuiasList({ index, counts, label, none }: { index: GuideCountry[
         return () => window.removeEventListener('hashchange', abrir);
     }, []);
     return (
-        <div className="mx-auto max-w-6xl px-4">
+        <div className="mt-6">
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label={label} placeholder={label} className="min-h-12 w-full rounded-full border border-white/40 bg-[#121D45] px-5 text-base text-white placeholder:text-[#A9B6D6] sm:max-w-md" />
             <p role="status" className="mt-3 text-[#A9B6D6]">{found.length ? '' : none}</p>
             {found.map((country) => (
