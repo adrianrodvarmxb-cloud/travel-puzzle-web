@@ -50,8 +50,13 @@ Antes de cada tarea se leen las lecciones de su área; toda corrección agrega s
 ## Candado de publicación por proveedor (REQ-10623, REQ-10625, REQ-10628; construido en REQ-11436…11439)
 - Un proveedor solo se ve, reserva o cobra si tiene alta en `src/proveedores/lib/publicacion.ts` con sus fuentes: para mostrarse, respuesta escrita, permiso de contenido y los datos de Mila (T&C, canales, cancelación, contacto); para reservar y cobrar, además convenio firmado, revisión del abogado y cuenta verificada. Lo que falte solo se salta con una excepción escrita del PO, citada en el registro. Sin alta, el candado lo deja fuera aunque se encienda su bandera o se publiquen sus viajes.
 
+## Reglas permanentes y auditorías finales (REQ-12226, REQ-12229; PO, 23-12-2026: «que sigan creciendo con esas mismas reglas»)
+- Toda regla nueva queda con su prueba en la suite (bloquea el PR) y su fila en `docs/reglas-permanentes.md`; lo que no se pueda probar entra a la revisión semanal descrita ahí.
+- Las auditorías y las revisiones periódicas van en secuencia, una a la vez.
+- Alta, actualización y seguimiento de proveedores: un solo proceso, `agente-convenios/proceso-unico-proveedores.md` en el Proyecto.
+
 ## Expediente de proveedor (REQ-10717 y REQ-10718, regla del PO, 15-11-2026)
-- Cada proveedor tiene un expediente en el Proyecto de Claude: `proveedores/<slug>-expediente-<fecha>.md`, con las 11 secciones de `proveedores/plantilla-expediente-proveedor.md` (REQ-10690).
+- Cada proveedor tiene un expediente en el Proyecto de Claude: `proveedores/<slug>-expediente-<fecha>.md`, con las 12 secciones de `proveedores/plantilla-expediente-proveedor.md` (REQ-10690).
 - Siempre que una sesión, agente o Mila encuentre información legal, operativa, comercial o de cualquier tipo de un proveedor (cuerpo de un correo, adjunto, enlace compartido, documento o conversación), actualiza el expediente en ese momento, con la fuente y la fecha. Antes de escribirle a un proveedor se lee su expediente, su hilo completo y su documentación, para no preguntar lo que ya respondió.
 - Nunca van al expediente ni al repo: claves, tokens y números de cuenta. Netos, comisiones y acuerdos solo en el Proyecto y en almacenamiento privado, nunca en el repo (es público).
 - El expediente está para consulta del PO y de Mila. Frente a un cliente, Mila solo comparte lo que le corresponde al cliente (cómo se reserva, cancelación y cambios, reglas operativas, quién opera); nunca netos, comisiones, cuentas de pago, contactos internos, acuerdos ni pendientes.

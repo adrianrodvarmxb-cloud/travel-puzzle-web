@@ -89,7 +89,8 @@ export function FichaView({ order, views, panel, mobileAdd, mobileBar, enrichmen
     const top = order.filter((id) => TOP.has(id));
     const main = order.filter((id) => !TOP.has(id));
     return (
-        <article data-ficha="unica" {...(enrichment !== undefined ? { 'data-enriquecimiento': String(enrichment) } : {})} className="mx-auto max-w-6xl px-4 pb-24 lg:pb-8">
+        // REQ-12252: región principal para lectores de pantalla (WCAG 1.3.1).
+        <main><article data-ficha="unica" {...(enrichment !== undefined ? { 'data-enriquecimiento': String(enrichment) } : {})} className="mx-auto max-w-6xl px-4 pb-24 lg:pb-8">
             {top.map(render)}
             <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
                 <div>
@@ -105,6 +106,6 @@ export function FichaView({ order, views, panel, mobileAdd, mobileBar, enrichmen
                     : <div data-panel-columna className="hidden lg:block"><div className="sticky top-8">{panel}</div></div>)}
             </div>
             {mobileBar && <div className="lg:hidden">{mobileBar}</div>}
-        </article>
+        </article></main>
     );
 }

@@ -18,7 +18,7 @@ async function main() {
   if (!/^docs\/proveedores\/correos\/[a-z0-9-]+\.md$/.test(archivo)) throw new Error("ARCHIVO debe estar en docs/proveedores/correos/");
   const correo = leerCorreoPuntual(readFileSync(archivo, "utf8"));
   if (!correo) throw new Error("El archivo no trae asunto, idioma y cuerpo");
-  // REQ-11457 (H-34, candado proveedor del PO 17-12): los 8 pasos con evidencia o no sale; la sección no se envía.
+  // REQ-11457 (H-34, candado proveedor del PO 17-12): los 15 pasos (REQ-12227) con evidencia o no sale; la sección no se envía.
   const { cuerpo, candado } = separarCandado(correo.cuerpo);
   const crudo = readFileSync(archivo, "utf8");
   const faltan = revisarCandadoProveedor(candado, {

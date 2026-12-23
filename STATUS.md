@@ -1,5 +1,18 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026: auditorías finales, proveedores y reglas permanentes (frente #1792)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12226 | Auditorías finales ordenadas | NUEVO | `docs/reglas-permanentes.md` y documento del Proyecto | (definición) | EN CURSO |
+| REQ-12227 | Candado de 15 pasos en el correo por workflow (reemplaza REQ-11483) | NUEVO | `src/proveedores/lib/candado-proveedor.ts` | `src/proveedores/lib/candado-proveedor.test.ts` | CUMPLIDO |
+| REQ-12228 | Proceso único de alta, actualización y seguimiento | NUEVO | Proyecto: `agente-convenios/` | (definición) | EN CURSO |
+| REQ-12229 | Reglas permanentes con prueba | NUEVO | `docs/reglas-permanentes.md`, `CLAUDE.md` | `src/ops/reglas-permanentes.test.ts` | CUMPLIDO |
+| REQ-12230 | happy-dom 21 (cierra 1 falla crítica) | NUEVO | `package.json`, `package-lock.json` | `src/ops/deps-happy-dom.test.ts` | CUMPLIDO |
+| REQ-12249 | Aviso de privacidad según art. 15, 6 idiomas | NUEVO | `src/legal/lib/privacidad.ts`, `src/legal/lib/traducciones/` | `src/legal/lib/privacidad-art15.test.ts` | CUMPLIDO |
+| REQ-12252 | Región principal en la ficha | NUEVO | `src/components/ficha/FichaView.tsx`, `src/components/tours/one/TourDetailClient.tsx` | `src/components/ficha/ficha-main.test.ts` | CUMPLIDO |
+| REQ-12253 | Restauración de D1 documentada y ensayada en local | NUEVO | `docs/runbooks/rollback.md` | `src/ops/runbook-d1.test.ts` | CUMPLIDO |
+
 ## Al 22-12-2026 (REQ-11874: la publicación diaria se cancelaba por el tope de la corrida)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
