@@ -30,6 +30,8 @@ import { tripFormat } from "@/tours/lib/card-format";
 import { tripCardSourcesMemo } from "./card-sources-cache"; // REQ-11454
 import { esHopOn } from "./lib/equivalentes"; // REQ-11674
 
+import { sinPrecioVencido } from "./lib/compra-vencida"; // REQ-11963
+
 export const isOwnToursEnabled = (v: string | undefined) => v === "true";
 /** Interruptores leídos del entorno (viajes propios y transporte por separado). */
 export const siteVisibility = () => visibilityFromEnv(process.env as Record<string, string | undefined>);
@@ -157,7 +159,7 @@ export async function loadTripCards(lang: string): Promise<TripCard[]> {
     return await cached(cacheKey("tripCards", { lang, own: String(vis.own), transport: String(vis.transport), v: "12" /* REQ-11211 precio final en pesos con el colchón; REQ-3526 las tarjetas llevan mapPoint (la copia v10 no lo trae); REQ-1344 todos los publicados (sin tope de 200); REQ-1250 Tour / Visita guiada / Caminata; REQ-524 con proveedor; REQ-535/540…545 formato con el criterio del PO */ }), POLICY.toursList, () => withRetry(async () => {
       // REQ-11454: las filas se leen una vez para los 6 idiomas; aquí solo se arma la tarjeta en el idioma pedido.
       const [sources, fx] = await Promise.all([loadCardSources(vis, tripCardSourcesMemo), loadFx()]);
-      return sources.map((s) => toCard(s, lang, fx));
+      return sources.map((s) => toCard(sinPrecioVencido(s), lang, fx)); // REQ-11963
     }));
   } catch (error) {
     console.error("[viajes] no se cargaron las tarjetas:", (error as Error).message);
@@ -195,7 +197,7 @@ export const loadTripBySlug = cache(async (slug: string) => {
   if (!anyVisible(vis)) return null;
   const data = await tripBySlug(slug);
   if (!data) return null;
-  return { ...data, fx: await loadFx() };
+  return { ...data, trip: sinPrecioVencido(data.trip), fx: await loadFx() }; // REQ-11963
 });
 
 
@@ -215,7 +217,7 @@ export async function requestDeps(): Promise<import("./requests").RequestDeps> {
     fx: loadFx, // REQ-11458
     async findTrip(id) {
       const t = await repo.findById(id);
-      return t && t.status === "published" && isKindVisible(t.kind, siteVisibility()) ? { ...t, path: tripPath(t) } : null;
+      return t && t.status === "published" && isKindVisible(t.kind, siteVisibility()) ? { ...sinPrecioVencido(t), path: tripPath(t) } : null; // REQ-11963
     },
     async save(row) { await prisma.tripRequest.create({ data: row as unknown as import("@prisma/client").Prisma.TripRequestUncheckedCreateInput }); },
     sendCustomer: send,
