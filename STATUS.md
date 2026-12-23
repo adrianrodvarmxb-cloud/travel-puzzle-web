@@ -3267,4 +3267,5 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11905 | Encuesta de viajes 2027 en /encuesta, anónima, en tres pasos | NUEVO (PO 23-12) | src/encuesta/lib/preguntas.ts, src/encuesta/guardar.ts, src/app/encuesta/page.tsx, src/app/api/encuesta/route.ts, src/components/encuesta/EncuestaForm.tsx, migrations/0061_encuesta.sql | src/encuesta/encuesta.test.ts | EN CURSO (falta OK visual, migración 0061 y publicar) |
 | REQ-10933 | Controles de la ficha ≥ 44 px y foco visible | Anexo 4.8 | `Breadcrumbs.tsx`, `EnBreveBlock.tsx`, `PreguntasBlock.tsx`, `Navbar.tsx`, `src/scripts/toque-ficha.ts` | `ficha/blocks/toque-ficha.test.ts` | EN CURSO (falta medir en producción) |
