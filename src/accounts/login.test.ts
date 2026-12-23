@@ -30,9 +30,9 @@ describe("REQ-1599: pedir el enlace", () => {
     expect(await requestLoginLink("ana@x.com", d)).toBe("sent");
     expect(sent).toHaveLength(0);
   });
-  it("REQ-1599: si el envío falla, responde igual y no lanza", async () => {
+  it("REQ-11986: si el envío falla lo dice, sin lanzar (cambia REQ-1599)", async () => {
     const { d } = deps({ send: async () => { throw new Error("resend caído"); } });
-    expect(await requestLoginLink("ana@x.com", d)).toBe("sent");
+    expect(await requestLoginLink("ana@x.com", d)).toBe("error");
   });
 });
 

@@ -1,4 +1,6 @@
 import { notFound } from 'next/navigation';
+import { freeTourClient } from '@/lib/api/freetour-client';
+import { publicTourId } from '@/lib/api/lib/public-proxy';
 import { isMarketingConsentEnabled } from '@/legal/lib/marketing-consent';
 import { EventDetailClient } from '@/components/events/EventDetailClient';
 import { getRouteLanguage } from '@/i18n/server';
@@ -28,6 +30,9 @@ interface EventDetailPageProps {
 
 export const dynamic = 'force-dynamic';
 
+// REQ-12002: el paso de reserva no se indexa.
+export const metadata = { robots: { index: false, follow: true } };
+
 export default async function EventDetailPage({ params, searchParams }: EventDetailPageProps) {
     // Get language from cookies, default to 'en'
     const language = await getRouteLanguage();
@@ -36,9 +41,9 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
     const { id } = await params;
     const eventId = id;
 
-    if (!eventId) {
-        notFound();
-    }
+    // REQ-12002: 404 solo si FREETOUR dice que no existe; si está caído, la página se pinta como antes.
+    if (!publicTourId(eventId)) notFound();
+    await freeTourClient.fetchEventDetailById(eventId).catch((e: { status?: number }) => { if (e?.status === 404) notFound(); });
 
     // Extract search params
     const resolvedSearchParams = await searchParams;

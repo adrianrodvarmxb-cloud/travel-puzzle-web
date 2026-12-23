@@ -30,23 +30,23 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-11983 | P1 · Chat puente: el texto libre al proveedor se da por entregado si la API no lanza error. Meta lo acepta y lo descarta después fuera de 24 h (131047; lo documenta… | NUEVO | — | — | PENDIENTE |
 | REQ-11984 | P2 · La fila pasa a «offered» antes de avisar. Si el correo falla solo queda logAviso; a las 2 h vence y no vuelve a la fila. El cron responde success:true | NUEVO | — | — | PENDIENTE |
 | REQ-11985 | P2 · El error de cancelByToken se traga y redirige a ?hecho=1 | NUEVO | — | — | PENDIENTE |
-| REQ-11986 | P2 · Falla el envío del enlace de acceso y se responde «sent» | NUEVO | — | — | PENDIENTE |
+| REQ-11986 | P2 · Falla el envío del enlace de acceso y se responde «sent» | NUEVO | `accounts/login.ts`, `api/cuenta/enlace`, `AccountSignIn.tsx` | `accounts/login.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción. En la cuenta de cliente el fallo de envío ya se dice; en la contraseña del equipo no se puede sin revelar quién es administrador, así que la pantalla pide volver a intentarlo) |
 | REQ-11987 | P2 · Negocio cliente sin la plantilla aviso_equipo aprobada: el aviso al equipo sale como texto libre y se registra delivered:true aunque Meta lo descarte | NUEVO | — | — | PENDIENTE |
 | REQ-11988 | P3 · «Enviar ya» responde ok:true aunque salida.errores traiga el fallo | NUEVO | — | — | PENDIENTE |
-| REQ-11989 | P3 · No se revisa res.ok | NUEVO | — | — | PENDIENTE |
-| REQ-11990 | P3 · Un 500 o fallo de red se muestra como enlace no válido | NUEVO | — | — | PENDIENTE |
-| REQ-11991 | P3 · Cualquier fallo (500, red) se muestra como dato mal escrito | NUEVO | — | — | PENDIENTE |
-| REQ-11992 | P3 · fetch sin catch | NUEVO | — | — | PENDIENTE |
+| REQ-11989 | P3 · No se revisa res.ok | NUEVO | `lib/pedir.ts`, `RequestStatusControl.tsx`, `TranslationEditor.tsx` | `lib/pedir.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
+| REQ-11990 | P3 · Un 500 o fallo de red se muestra como enlace no válido | NUEVO | `ModerateButtons.tsx` | `lib/pedir.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
+| REQ-11991 | P3 · Cualquier fallo (500, red) se muestra como dato mal escrito | NUEVO | `lib/pedir.ts`, `AccountSettings.tsx`, `AccountSignIn.tsx`, `AdminSignIn.tsx` | `lib/pedir.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
+| REQ-11992 | P3 · fetch sin catch | NUEVO | `lib/pedir.ts`, `components/admin/*` | `lib/pedir.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
 | REQ-11993 | P3 · Un 4xx o 5xx cuenta como «enviado» | NUEVO | — | — | PENDIENTE |
 | REQ-11994 | P3 · Un adjunto que no se sube solo se registra en el log; fallidos no lo lee nadie y el mensaje queda como procesado | NUEVO | — | — | PENDIENTE |
 | REQ-11995 | P3 · Publicación correcta y fallo de registrar se reportan como «fallo» | NUEVO | — | — | PENDIENTE |
 | REQ-11996 | P3 · Corridas con errores parciales terminan en verde (los errores internos del resumen no cuentan; Gmail solo pone ::warning::) | NUEVO | — | — | PENDIENTE |
-| REQ-11997 | P3 · Lo marcado como spam responde éxito. Es antispam deliberado, pero la regla de más de 2 enlaces puede atrapar a una persona | NUEVO | — | — | PENDIENTE |
+| REQ-11997 | P3 · Lo marcado como spam responde éxito. Es antispam deliberado, pero la regla de más de 2 enlaces puede atrapar a una persona | NUEVO | `contact/send.ts` | `contact/send.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
 | REQ-11998 | P3 · Un error después de marcar el mensaje como procesado solo va al log | NUEVO | — | — | PENDIENTE |
-| REQ-11999 | P3 · openGraph.url: "/" se hereda | NUEVO | — | — | PENDIENTE |
+| REQ-11999 | P3 · openGraph.url: "/" se hereda | NUEVO | `app/layout.tsx` | `components/tours/paginacion-enlaces.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
 | REQ-12000 | P3 · Canonical y og:url siempre en español, sin hreflang | NUEVO | — | — | PENDIENTE |
-| REQ-12001 | P3 · Paginación con <button> | NUEVO | — | — | PENDIENTE |
-| REQ-12002 | P3 · Sin metadata ni noindex; un id inexistente responde 200 | NUEVO | — | — | PENDIENTE |
+| REQ-12001 | P3 · Paginación con <button> | NUEVO | `ToursPageClient.tsx` | `components/tours/paginacion-enlaces.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
+| REQ-12002 | P3 · Sin metadata ni noindex; un id inexistente responde 200 | NUEVO | `app/events/[id]/page.tsx` | `components/tours/paginacion-enlaces.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
 | REQ-12003 | P3 · Sin meta noindex; solo robots | NUEVO | — | — | PENDIENTE |
 
 ## Al 23-12-2026: revisión integral (solo foliado)

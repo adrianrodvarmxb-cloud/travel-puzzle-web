@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { errorDeFormulario } from '@/lib/pedir';
 import { signIn } from 'next-auth/react';
 import { inputCls, primaryBtn, ghostBtn } from './styles';
 
@@ -16,7 +17,7 @@ export function AccountSignIn({ returnTo = '/mi-cuenta/reservas' }: { returnTo?:
         const email = String(new FormData(e.currentTarget).get('email') ?? '').trim();
         const res = await fetch('/api/cuenta/enlace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, volver: returnTo }) }).catch(() => null);
         setBusy(false);
-        if (!res?.ok) return setError(res?.status === 429 ? 'Demasiados intentos. Espera un minuto.' : 'Escribe un correo válido.');
+        if (!res?.ok) return setError(errorDeFormulario(res?.status ?? 0, 'Escribe un correo válido.'));
         setSentTo(email);
     }
 

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { errorDeFormulario } from '@/lib/pedir';
 import { signOut } from 'next-auth/react';
 import { inputCls, primaryBtn, ghostBtn } from './styles';
 
@@ -15,7 +16,7 @@ export function AccountSettings({ name, email }: { name: string | null; email: s
         setBusy(true);
         const res = await fetch('/api/cuenta', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: value }) }).catch(() => null);
         setBusy(false);
-        setMsg(res?.ok ? 'Guardado.' : 'Escribe un nombre de 1 a 80 caracteres.');
+        setMsg(res?.ok ? 'Guardado.' : errorDeFormulario(res?.status ?? 0, 'Escribe un nombre de 1 a 80 caracteres.'));
     }
 
     async function remove() {
