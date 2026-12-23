@@ -25,7 +25,9 @@ const hora = (t: string): string | null => {
 
 /** REQ-11263: datos del correo de solicitud (lib/solicitud.ts). */
 export function datosDeViaje(v: ViajeSolicitado): DatosSolicitud {
-  const nombre = `${v.firstName ?? ""} ${v.lastName ?? ""}`.trim();
+  // REQ-12267: nombre y hotel van en una línea y sin enlaces en el correo al proveedor.
+  const unaLinea = (s: string) => s.replace(/(https?:\/\/|www\.)\S*/gi, "").replace(/[\s\u0000-\u001f]+/g, " ").trim();
+  const nombre = unaLinea(`${v.firstName ?? ""} ${v.lastName ?? ""}`);
   const fechas = v.endDate && v.endDate !== v.date ? `${v.date} – ${v.endDate}` : v.date;
   return {
     ref: v.ref,
@@ -34,7 +36,7 @@ export function datosDeViaje(v: ViajeSolicitado): DatosSolicitud {
     hora: hora(v.time),
     personas: personasDe(v),
     puntoEncuentro: null,
-    datos: { ...(nombre && { nombres: nombre }), fechas, ...(v.hotel?.trim() && { recogida: v.hotel.trim() }) },
+    datos: { ...(nombre && { nombres: nombre }), fechas, ...(unaLinea(v.hotel ?? "") && { recogida: unaLinea(v.hotel ?? "") }) },
     desglose: desgloseDe(v), // REQ-11370
     opcion: (v.optionName ?? "").trim() || null,
     comentarios: limpiarComentarios(v.comments),
