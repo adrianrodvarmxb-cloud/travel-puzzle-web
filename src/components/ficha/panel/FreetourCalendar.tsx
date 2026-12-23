@@ -4,6 +4,8 @@ import { useLanguage } from '@/lib/language-context';
 import { useEventsByTourFTData } from '@/lib/api/hooks/useEventsByTourFTData';
 import { TourAvailabilityCalendar } from '@/components/tours/one/TourAvailabilityCalendar';
 import { TourAvailabilityCalendarSkeleton } from '@/components/tours/one/TourAvailabilityCalendarSkeleton';
+import { CalendarError } from './CalendarError';
+import { calendarState } from '@/ficha/lib/calendar-state';
 import type { FreetourCalendarSource } from '@/ficha/lib/calendar-control';
 
 /**
@@ -14,8 +16,10 @@ import type { FreetourCalendarSource } from '@/ficha/lib/calendar-control';
  */
 export function FreetourCalendar({ tourId, sourceId }: FreetourCalendarSource) {
     const { t } = useLanguage();
-    const { data: events, isLoading } = useEventsByTourFTData(sourceId);
-    if (isLoading) return <TourAvailabilityCalendarSkeleton />;
-    if (!events.length) return <div className="text-center py-6 text-muted-foreground">{t('tours.noAvailability')}</div>;
+    const { data: events, isLoading, error, refetch } = useEventsByTourFTData(sourceId);
+    const state = calendarState({ isLoading, error, count: events.length }); // REQ-11927
+    if (state === 'loading') return <TourAvailabilityCalendarSkeleton />;
+    if (state === 'error') return <CalendarError onRetry={() => void refetch()} />;
+    if (state === 'empty') return <div className="text-center py-6 text-muted-foreground">{t('tours.noAvailability')}</div>;
     return <TourAvailabilityCalendar events={events} tourId={tourId} />;
 }

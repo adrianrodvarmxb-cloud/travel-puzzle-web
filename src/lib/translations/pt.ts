@@ -82,6 +82,8 @@ export const pt = {
   'tours.provider': 'Provedor',
   'tours.availability': 'Disponibilidade e Idioma',
   'tours.noAvailability': 'Não há disponibilidade no momento',
+  'tours.availabilityError': 'Não foi possível carregar as datas.', // REQ-11927
+  'tours.retry': 'Tentar novamente', // REQ-11927
   'tours.filters.title': 'Filtros',
   'tours.filters.search': 'Procurar',
   'tours.filters.searchPlaceholder': "Para onde você vai? Cidade, país ou experiência",

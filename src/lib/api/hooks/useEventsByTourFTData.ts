@@ -8,7 +8,7 @@ interface FreeTourEventsResponse {
 }
 
 export function useEventsByTourFTData(tourId: string | number | null | undefined) {
-    const { data, isLoading, error } = useQuery<FreeTourEventsResponse>({
+    const { data, isLoading, error, refetch } = useQuery<FreeTourEventsResponse>({
         queryKey: ['tour-events-ft-data', tourId],
         queryFn: async () => {
             // Call our Next.js API route instead of FreeTour API directly
@@ -41,7 +41,8 @@ export function useEventsByTourFTData(tourId: string | number | null | undefined
     return {
         data: data?.data || [],
         isLoading,
-        error
+        error,
+        refetch // REQ-11927
     };
 }
 

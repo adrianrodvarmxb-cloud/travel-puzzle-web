@@ -103,6 +103,8 @@ export const es = {
   'tours.guideLanguage': "Idioma del guía",
   'tours.availability': 'Disponibilidad e Idioma',
   'tours.noAvailability': 'No hay disponibilidad en este momento',
+  'tours.availabilityError': 'No pudimos cargar las fechas.', // REQ-11927
+  'tours.retry': 'Reintentar', // REQ-11927
   'tours.filters.title': 'Filtros',
   'tours.filters.search': 'Buscar',
   'tours.filters.searchPlaceholder': "¿A dónde vas? Ciudad, país o experiencia",
