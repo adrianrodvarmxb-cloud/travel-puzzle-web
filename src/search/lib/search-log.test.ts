@@ -5,7 +5,7 @@ import path from "node:path";
 import {
   businessDay, lastWeek, logQuery, logStatement, looksPersonal, parseClick, purgeBefore, PURGE_SQL, WEEKLY_ZERO_SQL,
 } from "./search-log";
-import { isSearchLog, recordSearchEvent } from "../log";
+import { isSearchLog, purgeSearchLog, recordSearchEvent } from "../log";
 
 const require_ = createRequire(import.meta.url);
 type Stmt = { run: (...p: unknown[]) => unknown; all: (...p: unknown[]) => unknown[] };
@@ -92,5 +92,17 @@ describe("REQ-342 clics y bandera", () => {
     const files: string[] = require_("node:fs").readdirSync(path.join(process.cwd(), "migrations"));
     expect(files.filter((f) => /search_log/.test(f))).toEqual(["0019_search_log_daily.sql"]);
     expect(MIGRATION.split("\n").filter((l) => !l.trim().startsWith("--")).join("\n")).not.toMatch(/\b(DROP|DELETE|UPDATE|ALTER)\b/);
+  });
+});
+
+describe("REQ-1311: borrado automático a los 400 días", () => {
+  it("REQ-1311: borra lo anterior a la retención; si D1 falla no tumba el cron", async () => {
+    const llamadas: unknown[][] = [];
+    const ok = { prepare: (sql: string) => ({ bind: (...v: unknown[]) => ({ run: async () => llamadas.push([sql, ...v]) }) }) };
+    expect(await purgeSearchLog(() => ok, NOW)).toBe(true);
+    expect(llamadas).toEqual([[PURGE_SQL, purgeBefore(NOW)]]);
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await purgeSearchLog(() => { throw new Error("D1 caída"); }, NOW)).toBe(false);
+    err.mockRestore();
   });
 });
