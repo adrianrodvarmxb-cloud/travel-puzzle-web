@@ -19,6 +19,9 @@ describe("REQ-11005: tope de POST por IP", () => {
     const es = await limitPost(post("/api/contacto/"), limiter(false));
     expect((await es!.json()).error).toMatch(/Demasiados intentos/);
   });
+  it("REQ-11767: la plática con Mila también tiene tope por IP", async () => {
+    expect((await limitPost(post("/api/reserva/mila"), limiter(false)))?.status).toBe(429);
+  });
   it("REQ-11005: dentro del tope, en lectura, en otra ruta, en llamadas internas o con el contador caído, sigue", async () => {
     expect(await limitPost(post("/api/contacto"), limiter(true))).toBeNull();
     expect(await limitPost(post("/api/contacto", {}, "GET"), limiter(false))).toBeNull();

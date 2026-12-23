@@ -7,9 +7,12 @@ Adri, 22-12-2026: «guías de Nielsen Norman, Apple, Google y Baymard, esto mét
 2. Si la guía no la resuelve, se busca en la fuente original y se agrega la regla aquí con su enlace, en el mismo turno.
 3. Solo si tampoco así se resuelve, se le pregunta a Adri. Las opciones salen de aquí, cada una con su fuente.
 4. Orden cuando algo choca: ley y accesibilidad (WCAG) → decisión escrita de Adri → esta guía → lo que hagan Viator, GetYourGuide o Civitatis.
-5. Esto no sustituye el OK visual de Adri antes de publicar un cambio visible, ni sus candados.
+5. Antes de publicar cualquier cambio visible se vuelve a pasar por esta guía buscando mejoras, no solo incumplimientos. Lo que mejore se aplica y a Adri le llegan las capturas con cada cambio y su clave (Adri, 22-12-2026; REQ-11823).
+6. Esto no sustituye el OK visual de Adri antes de publicar un cambio visible, ni sus candados.
 
 Fuentes leídas en su página el 22-12-2026. Clave: NN = Nielsen Norman Group, HIG = Apple, M3 = Material 3 de Google, BAY = Baymard.
+
+6. Antes de publicar cualquier cambio visible se pasa la pantalla por esta guía, se aplican las mejoras que salgan y se citan sus claves en la tarjeta del OK visual (REQ-11824; Adri, 22-12-2026).
 
 ## Botones
 | Clave | Regla | Fuente |
@@ -68,7 +71,8 @@ Excepción de Adri a la compra como invitado que recomienda Baymard: se compra c
 | UX-45 | Si la plática se corta, se retoma sin empezar de cero. | [NN chat](https://www.nngroup.com/articles/chat-ux/) |
 | UX-46 | Los mensajes de cada quien se distinguen a simple vista. | [NN chat](https://www.nngroup.com/articles/chat-ux/) |
 | UX-47 | La IA pide confirmación antes de algo que no se puede deshacer, como comprar o cancelar. La compra también se puede terminar sin ella. | [HIG IA](https://developer.apple.com/design/human-interface-guidelines/generative-ai) |
-| UX-48 | Respuestas concretas y sin saludos de relleno. | [NN chat](https://www.nngroup.com/articles/chat-ux/) |
+| UX-48 | Respuestas concretas y sin saludos de relleno: primero solo lo que se preguntó. Varios puntos van en lista con viñetas, no en un párrafo. | [NN chat](https://www.nngroup.com/articles/chat-ux/), [NN respuestas cortas](https://www.nngroup.com/articles/less-chat-more-answer/) |
+| UX-49 | Después de contestar se ofrecen las preguntas que siguen, para tocarlas. El detalle que no se pidió va ahí, no en la respuesta. | [NN respuestas cortas](https://www.nngroup.com/articles/less-chat-more-answer/) |
 
 ## Celular
 | Clave | Regla | Fuente |
