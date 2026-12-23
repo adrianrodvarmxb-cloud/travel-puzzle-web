@@ -26,6 +26,14 @@ describe("REQ-10958: página del paso de reserva único (componentes)", () => {
     expect(out).not.toContain('href="/reservar/tour-ejemplo?paso=payment"');
   });
 
+  it("REQ-11943: en celular se lee en qué paso va y cuál sigue; en el último no dice «Sigue»", () => {
+    const page = flowPage({ read, flow, lang: "es", slug: "tour-ejemplo", query: { paso: "people" } });
+    const out = r(createElement(FlowSteps, { steps: page.steps, lang: "es" }));
+    expect(out).toContain(`Paso 2 de 6 · Sigue: ${page.steps[2].label}`);
+    const fin = page.steps.map((s, k) => ({ ...s, state: k === 5 ? ("current" as const) : ("done" as const) }));
+    expect(r(createElement(FlowSteps, { steps: fin, lang: "en" }))).toContain("Step 6 of 6</p>");
+  });
+
   it("REQ-10958: el cuerpo registrado se monta; sin cuerpo registrado cae al asesor y nunca pinta un cobro", () => {
     const page = flowPage({ read, flow, lang: "es", slug: "tour-ejemplo", query: {} });
     const con = r(createElement(FlowStepper, { page, lang: "es", bodies: { "date-time": Fecha }, fallback: asesor, backLabel: "Volver a la ficha" }));
