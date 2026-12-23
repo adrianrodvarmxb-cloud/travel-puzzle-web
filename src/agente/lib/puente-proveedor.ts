@@ -4,8 +4,8 @@
 import { CONFIG_RESERVA_INICIAL } from "@/reservas-proveedor/lib/config-inicial";
 import { inicioUtc } from "@/acompanamiento/lib/zona";
 
-/** REQ-10864: nace apagado; encender = OK del PO (mensajes a proveedores y clientes). */
-export const PUENTE_PROVEEDOR_ON = false;
+/** REQ-10864, REQ-11790: encendido junto con las cláusulas §O de /terminos (OK del PO al fusionar). */
+export const PUENTE_PROVEEDOR_ON = true;
 
 const H = 3_600_000;
 // REQ-10864 (G1): desde 24 h antes de la salida hasta 6 h después del fin (sin fin conocido, el fin es la salida).
@@ -14,9 +14,12 @@ export function ventanaPuente(salida: Date, fin: Date | null, ahora: Date): bool
   return t >= salida.getTime() - 24 * H && t <= (fin ?? salida).getTime() + 6 * H;
 }
 
-export type ContactoPuente = { canal: "whatsapp"; telefono: string } | { canal: "correo"; correo: string };
+export type ContactoPuente = { canal: "whatsapp"; telefono: string } | { canal: "correo"; correo: string } | { canal: "conversacion" }; // REQ-12276
 type ConfigContacto = { proveedorId: string; correoReservas?: string | null; emergencia?: { telefono: string } | null };
 type Opciones = { config?: ConfigContacto[]; permisoFreetour?: boolean; encendido?: boolean };
+
+// REQ-11790: proveedores con API, sin alta en la config de reserva. Tangol: WhatsApp de la firma de Hernán Garriga (expediente §2).
+const SIN_ALTA_RESERVA: ConfigContacto[] = [{ proveedorId: "tangol", emergencia: { telefono: "+54 911 6235-9999" } }];
 
 const telefono = (s?: string | null) => { const d = String(s ?? "").replace(/\D/g, ""); return d.length >= 8 ? `+${d}` : null; };
 
@@ -27,7 +30,7 @@ export function contactoProveedor(t: { proveedorId: string; providerPhone?: stri
     const tel = o.permisoFreetour ? telefono(t.providerPhone) : null;
     return tel ? { canal: "whatsapp", telefono: tel } : null;
   }
-  const c = (o.config ?? CONFIG_RESERVA_INICIAL).find((x) => x.proveedorId === t.proveedorId);
+  const c = (o.config ?? [...CONFIG_RESERVA_INICIAL, ...SIN_ALTA_RESERVA]).find((x) => x.proveedorId === t.proveedorId);
   const tel = telefono(c?.emergencia?.telefono);
   if (tel) return { canal: "whatsapp", telefono: tel };
   return c?.correoReservas ? { canal: "correo", correo: c.correoReservas } : null;
@@ -69,6 +72,6 @@ export function correoPuente(p: { folio: string; nombre: string; texto: string; 
   const en = p.lang === "en";
   const t = sinTelefonos(p.texto.trim(), en ? "[phone hidden]" : "[teléfono oculto]");
   return en
-    ? { subject: `Travel Puzzle · Message from your traveler, booking ${p.folio}`, text: `Hello,\n\nYour traveler ${p.nombre || "(no name)"} (booking ${p.folio}) sent you this message through Travel Puzzle:\n\n${t}\n\nPlease reply to this email and I will pass your answer on to the traveler by WhatsApp.` }
-    : { subject: `Travel Puzzle · Mensaje de su viajero, reserva ${p.folio}`, text: `Hola:\n\nSu viajero ${p.nombre || "(sin nombre)"} (reserva ${p.folio}) le manda este mensaje por Travel Puzzle:\n\n${t}\n\nPor favor responda a este correo y le paso su respuesta al viajero por WhatsApp.` };
+    ? { subject: `Travel Puzzle · Message from your traveler, booking ${p.folio}`, text: `Hello,\n\nYour traveler ${p.nombre || "(no name)"} (booking ${p.folio}) sent you this message through Travel Puzzle:\n\n${t}\n\nPlease reply to this email and I will pass your answer on to the traveler by WhatsApp. Messages in this chat are kept for up to 90 days.` }
+    : { subject: `Travel Puzzle · Mensaje de su viajero, reserva ${p.folio}`, text: `Hola:\n\nSu viajero ${p.nombre || "(sin nombre)"} (reserva ${p.folio}) le manda este mensaje por Travel Puzzle:\n\n${t}\n\nPor favor responda a este correo y le paso su respuesta al viajero por WhatsApp. Los mensajes de este chat se guardan hasta 90 días.` };
 }

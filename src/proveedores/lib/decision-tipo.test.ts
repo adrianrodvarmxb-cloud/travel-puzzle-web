@@ -1,7 +1,9 @@
 // REQ-11594 (regla REQ-10698; PO 18-12-2026 «si haboia toma de descion con botoens»): cada tipo nuevo llega con una lista de
 // categorías sugeridas + «Nueva categoría», y lo que toca Adri se aplica en el catálogo.
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { sugerencias, opcionesTipo, leerComandoTipo, codigosConDecisiones, textoDecisionTipo } from "./decision-tipo";
+import { avisarTipoNuevo } from "@/taxonomy/aviso-tipo-nuevo";
+import { sinPreguntar } from "./decision-tipo";
 import { CODIGOS_TANGOL } from "@/tangol/lib/taxonomia";
 import tangol from "@/taxonomy/data/mapping/tangol.json";
 
@@ -36,5 +38,31 @@ describe("REQ-11594: sugerencias y opciones", () => {
     expect(c["SHOW|CENA FIN DE AÑO"]).toBe(9000028);
     expect(c["CLASES|SPANISH LESSONS"]).toBeUndefined();
     expect(c["SHOW|TANGO"]).toBe(9000029);
+  });
+});
+
+import { sqlPreguntados } from "./decision-tipo";
+import { tiposNuevos } from "@/taxonomy/lib/tipo-nuevo";
+describe("REQ-11794: cada tipo nuevo se pregunta una sola vez y sin basura del proveedor", () => {
+  it("REQ-11794: la basura de error del proveedor nunca se pregunta", () => {
+    const t = { proveedor: "tangol", externalId: "1", titulo: "Mountain Bike", sinMapear: true };
+    expect(tiposNuevos([{ ...t, clave: "EXCURSION|[METHOD ERROR 504]" }])).toEqual([]);
+  });
+  it("REQ-11794: lo preguntado queda anotado sin categoría y sin pisar lo ya decidido", () => {
+    const sql = sqlPreguntados([{ proveedor: "tangol", clave: "Excursion|Tango's Tours", tours: 3, ejemplos: [] }], "2026-12-22T00:00:00Z");
+    expect(sql).toContain(`INSERT OR IGNORE INTO "TaxonomiaPar"`);
+    expect(sql).toContain("'EXCURSION|TANGO''S TOURS',NULL,0,'2026-12-22T00:00:00Z'");
+  });
+});
+
+describe("REQ-12225: clasificar un tipo no se le pregunta al PO", () => {
+  it("REQ-12225: sin preguntas por WhatsApp; el correo dice que no hay que contestar", async () => {
+    const correo = vi.fn<(c: { asunto: string; texto: string }) => Promise<void>>(async () => {});
+    const whatsapp = vi.fn(async () => {});
+    const r = await avisarTipoNuevo([{ proveedor: "tangol", clave: "SHOW|X", tours: 1, ejemplos: [] }], sinPreguntar({ encendido: true, hoy: "2026-12-23", correo, whatsapp }));
+    expect(whatsapp).not.toHaveBeenCalled();
+    expect(r.canales).toEqual(["correo"]);
+    expect(correo.mock.calls[0][0].texto).toContain("No tienes que contestar");
+    expect(correo.mock.calls[0][0].texto).not.toContain("decir a qué categoría");
   });
 });

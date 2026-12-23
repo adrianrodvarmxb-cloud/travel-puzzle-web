@@ -1,11 +1,13 @@
+import { requireAdmin } from '@/trips/deps';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { TARGET_LANGS, LANG_LABEL_ES, sourceStrings, translationStatus, type TargetLang } from '@/trips/lib/translation';
 import { translationDeps } from '@/trips/deps';
 import { TranslationEditor } from '@/components/admin/trips/TranslationEditor';
 
 /** Revisar y corregir las traducciones automáticas de un viaje. */
 export default async function TripTranslationsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ lang?: string }> }) {
+    if (!(await requireAdmin())) redirect('/admin/entrar?callbackUrl=/admin/viajes'); // REQ-12231
     const id = (await params).id;
     const q = await searchParams;
     const lang = (TARGET_LANGS as readonly string[]).includes(q.lang ?? '') ? (q.lang as TargetLang) : 'en';

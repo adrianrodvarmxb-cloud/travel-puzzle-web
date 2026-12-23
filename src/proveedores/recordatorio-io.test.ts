@@ -21,6 +21,7 @@ const fch = (x: Partial<ProveedorFila> = {}) => base({ id: "fantastica-china", n
 function memoria(lista: ProveedorFila[], hilo: MensajeHilo[]) {
   const fijados: { id: string; recordarEl: string | null; motivo: string }[] = [];
   const repo: ProveedoresRepo = {
+    proveedorDeMensaje: async () => null, // REQ-11840
     todos: async () => lista.map((p) => ({ ...p })),
     guardarEstado: async (id, s) => { Object.assign(lista.find((x) => x.id === id)!, s); },
     registrarMensaje: async (m) => { hilo.push({ direccion: m.direccion, fecha: m.fecha, texto: m.resumen, tipo: m.tipo }); },

@@ -28,6 +28,7 @@ function memoria(lista: ProveedorFila[], previos: string[] = []) {
   const mensajes: { id: string; proveedorId: string; direccion: string; tipo: string; resumen: string; fecha: string }[] = previos.map((id) => ({ id, proveedorId: "ejemplo", direccion: "entrada", tipo: "respuesta", resumen: "", fecha: "2026-12-01T00:00:00.000Z" }));
   const documentos: { id: string; mensajeId: string }[] = [];
   const repo: ProveedoresRepo = {
+    proveedorDeMensaje: async () => null, // REQ-11840
     todos: async () => lista.map((p) => ({ ...p })),
     guardarEstado: async (id, s) => { Object.assign(lista.find((x) => x.id === id)!, s); },
     registrarMensaje: async (m) => { mensajes.push(m); },
@@ -51,7 +52,7 @@ function memoria(lista: ProveedorFila[], previos: string[] = []) {
   return { repo, lectura, mensajes, documentos, consultas, sitio };
 }
 
-function google(hilos: GmailHiloApi[], opciones: { fallaHilo?: string; fallaToken?: boolean; enviados?: { id: string; messageId: string; para: string }[] } = {}) {
+function google(hilos: GmailHiloApi[], opciones: { fallaHilo?: string; fallaToken?: boolean; enviados?: { id: string; messageId: string; para: string }[]; recibidos?: string[] } = {}) {
   const llamadas: { url: string; init?: RequestInit }[] = [];
   const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
@@ -60,6 +61,7 @@ function google(hilos: GmailHiloApi[], opciones: { fallaHilo?: string; fallaToke
     if (url === "https://oauth2.googleapis.com/token") return opciones.fallaToken ? json({ error: "invalid_grant" }, 400) : json({ access_token: "token-de-prueba", expires_in: 3599 });
     if (url.endsWith("/users/me/profile")) return json({ emailAddress: "buzon@gmail.com" });
     if (url.includes("/users/me/threads?")) return json({ threads: hilos.map((h) => ({ id: h.id })) });
+    if (url.includes("/users/me/messages?") && !decodeURIComponent(url).includes("q=in:sent")) return json({ messages: (opciones.recibidos ?? []).map((threadId) => ({ id: `r-${threadId}`, threadId })) });
     if (url.includes("/users/me/messages?")) return json({ messages: (opciones.enviados ?? []).map((e) => ({ id: e.id })) });
     const m = /\/messages\/([^/?]+)\?format=metadata/.exec(url);
     const e = m && opciones.enviados?.find((x) => x.id === m[1]);
@@ -190,6 +192,29 @@ describe("REQ-11295 leerGmail", () => {
     expect(mensajes).toHaveLength(0);
     expect(llamadas.some((l) => l.url.includes("/attachments/"))).toBe(false);
     expect(consultas.map((c) => c.proveedorId)).toEqual(["ejemplo"]);
+  });
+
+  it("REQ-12254: lo recibido en los últimos 2 días se lee aunque su proveedor no alcance turno, y lo ajeno no consume el tope de mensajes", async () => {
+    const m = memoria([base({})], ["<nuestro@tp>"]);
+    m.repo.proveedorDeMensaje = async (id) => (id === "<nuestro@tp>" ? "ejemplo" : null);
+    const ajenos = Array.from({ length: 45 }, (_, i) => mensaje({ id: `a${i}`, messageId: `<a${i}@x>`, de: "boletin@ajeno.test", para: "comercial@travelpuzzle.com.mx", fechaMs: T - 1000 - i, texto: "x" }));
+    const nuevo = mensaje({ id: "g9", messageId: "<r@otro>", de: "nueva@otrodominio.test", para: "comercial@travelpuzzle.com.mx", fechaMs: T, texto: "Minimum annual volume applies." });
+    nuevo.payload!.headers!.push({ name: "In-Reply-To", value: "<nuestro@tp>" });
+    const g = google([hilo("h1", ajenos), hilo("h9", [nuevo])], { recibidos: ["h1", "h9"] });
+    // La búsqueda por proveedor no trae nada: el hilo solo llega por «recibidos».
+    const f = (async (input: RequestInfo | URL, init?: RequestInit) => String(input).includes("/users/me/threads?") ? new Response("{}") : g.f(input, init)) as typeof fetch;
+    expect(await leerGmail({ credencial: CRED, fetch: f, sitio: m.sitio, hoy: HOY })).toMatchObject({ registrados: 1 });
+    expect(m.mensajes.at(-1)).toMatchObject({ id: "<r@otro>", proveedorId: "ejemplo" });
+  });
+
+  it("REQ-11840: la respuesta de un contacto nuevo a un hilo registrado sí llega al sitio", async () => {
+    const m = memoria([base({})], ["<nuestro@tp>"]);
+    m.repo.proveedorDeMensaje = async (id) => (id === "<nuestro@tp>" ? "ejemplo" : null);
+    const nuevo = mensaje({ id: "g9", messageId: "<r@otro>", de: "nueva@otrodominio.test", para: "comercial@travelpuzzle.com.mx", fechaMs: T, texto: "Please complete the form." });
+    nuevo.payload!.headers!.push({ name: "In-Reply-To", value: "<nuestro@tp>" });
+    const { f } = google([hilo("h9", [nuevo])]);
+    expect(await leerGmail({ credencial: CRED, fetch: f, sitio: m.sitio, hoy: HOY })).toMatchObject({ registrados: 1 });
+    expect(m.mensajes.at(-1)).toMatchObject({ id: "<r@otro>", proveedorId: "ejemplo" });
   });
 });
 

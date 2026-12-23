@@ -5,6 +5,7 @@
 import { textoResumenDiario, type DatosResumenDiario, type Pendiente } from "./lib/resumen-diario";
 import { codigoBorrador } from "./lib/aprobacion-whatsapp";
 import { esBoletin } from "./lib/convenios-tablero";
+import { loQuePide } from "./lib/aviso-respuesta";
 import { siguienteAccion } from "./lib/seguimiento";
 import type { Borrador, EstadoBorrador } from "./lib/borradores";
 import type { Db, ProveedoresRepo } from "./repository";
@@ -24,6 +25,7 @@ export interface DepsResumenDiario {
 }
 
 const DIA = 86_400_000;
+const AUTOMATICA = /\b(out of (the )?office|automatic reply|respuesta autom[aá]tica)\b/i;
 // REQ-10670 (19-12-2026): el adaptador D1 de Prisma entrega las cadenas ISO como Date; aquí se comparan como texto ISO.
 const isoTexto = (v: string | Date) => (v instanceof Date ? v.toISOString() : v);
 const fechaCorta = (iso: string) =>
@@ -33,26 +35,37 @@ const fechaCorta = (iso: string) =>
 export async function datosResumenDiario(deps: Omit<DepsResumenDiario, "avisar" | "destinos">): Promise<DatosResumenDiario> {
   const hasta = deps.hoy;
   const desde = new Date(Date.parse(hasta) - DIA).toISOString();
-  const [proveedores, mensajes, programados, fallidos, ventas, reservas] = await Promise.all([
-    deps.repo.todos(), deps.repo.mensajesDesde(desde), deps.borradores.porEstado(["programado"]),
+  // REQ-11795: 120 días de mensajes para saber cuál fue de verdad nuestro último correo.
+  const [proveedores, historial, programados, fallidos, ventas, reservas] = await Promise.all([
+    deps.repo.todos(), deps.repo.mensajesDesde(new Date(Date.parse(hasta) - 120 * DIA).toISOString()), deps.borradores.porEstado(["programado"]),
     deps.borradores.porEstado(["error", "vencido"], 50), deps.consultas.ventas(desde, hasta), deps.consultas.reservas(desde, hasta),
   ]);
   const nombre = new Map(proveedores.map((p) => [p.id, p.nombre]));
+  const mensajes = historial.filter((m) => isoTexto(m.fecha) >= desde);
+  const salio = new Map<string, string>();
+  for (const m of historial) if (m.direccion === "salida") salio.set(m.proveedor, isoTexto(m.fecha)); // vienen en orden de fecha
   // 1. Proveedores que escribieron (el último mensaje de cada uno; sin boletines).
   const ultimo = new Map<string, string>();
-  for (const m of mensajes) if (m.direccion === "entrada" && !esBoletin({ asunto: "", resumen: m.resumen })) ultimo.set(m.proveedor, m.resumen);
+  // REQ-12201: lo leído de Gmail lleva «[gmail]» y no por eso es boletín; el tipo ya viene clasificado al entrar.
+  for (const m of mensajes) {
+    const texto = m.resumen.replace(/^\[gmail\]\s*/, "");
+    if (m.direccion !== "entrada" || m.tipo === "boletin" || esBoletin({ asunto: "", resumen: texto })) continue;
+    ultimo.set(m.proveedor, m.tipo === "automatica" || AUTOMATICA.test(texto) ? "respuesta automática, está fuera de la oficina" : loQuePide(texto));
+  }
   const respondieron = [...ultimo].map(([proveedor, resumen]) => ({ proveedor, resumen }));
   // 2. Decisiones: borradores que esperan su «sí B-…».
   const decisiones = programados.map((b) => ({ codigo: codigoBorrador(b.id), proveedor: nombre.get(b.proveedorId) ?? b.proveedorId, asunto: b.asunto }));
-  // 4. Incidencias: correos que no salieron en 24 h y correos de proveedor que rebotan.
+  // Incidencias: correos que no salieron en 24 h. REQ-11795: los rebotes ya no se repiten a diario (van en el semanal).
   const incidencias = [
     ...fallidos.filter((b) => isoTexto(b.updatedAt) >= desde).map((b) => ({ area: "proveedores" as const, texto: `No salió el correo a ${nombre.get(b.proveedorId) ?? b.proveedorId} (${b.estado}): ${b.asunto}` })),
-    ...proveedores.filter((p) => p.correosInvalidos.length).map((p) => ({ area: "proveedores" as const, texto: `Rebota ${p.correosInvalidos.join(", ")} (${p.nombre})` })),
   ];
   // 5. Lo que sale hoy: recordatorios y reintentos.
   const hoyLista: Pendiente[] = [];
   for (const p of proveedores) {
-    const a = siguienteAccion(p, hasta);
+    if (p.recordarEl && p.recordarEl.slice(0, 10) > hasta.slice(0, 10)) continue; // REQ-12201: fecha de seguimiento ya decidida
+    const real = salio.get(p.nombre);
+    const ultimoNuestro = p.ultimoNuestro && isoTexto(p.ultimoNuestro);
+    const a = siguienteAccion({ ...p, ultimoNuestro: real && (!ultimoNuestro || real > ultimoNuestro) ? real : ultimoNuestro }, hasta);
     if (a === "recordatorio" || a === "reintento") hoyLista.push({ area: "proveedores", texto: `${a === "recordatorio" ? "Recordatorio" : "Reintento"} a ${p.nombre}` });
   }
   return { fecha: fechaCorta(hasta), respondieron, decisiones, ventas, reservas, incidencias, hoy: hoyLista };
