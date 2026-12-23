@@ -303,18 +303,21 @@ export async function cancelPurchase(p: { ref: string; email: string }, d: Purch
   if (!req || !b || b.status !== "CONFIRMED") return "not_found";
   try {
     const live = await d.api.getBooking(b.uuid);
-    if (!live.cancellable) return "not_cancellable";
-    await d.api.cancel(b.uuid, "Cancelación del cliente");
+    // REQ-12266: si Big Bus ya la canceló en un intento anterior (y falló la base), se termina el registro.
+    if (live.status !== "CANCELLED") {
+      if (!live.cancellable) return "not_cancellable";
+      await d.api.cancel(b.uuid, "Cancelación del cliente");
+    }
   } catch (e) {
     log(`cancelar ${req.ref}`, e);
     return "error";
   }
-  await d.updateBooking(b.id, { status: "CANCELLED" });
   await d.setRequestStatus(req.id, "cancel_refund_pending");
   // REQ-11369: queda «devolución pedida» al proveedor (REQ-11213: se reembolsa solo lo que devuelva). No mueve dinero.
   if (d.registrarDevolucion) {
     await d.registrarDevolucion(req.id, `Cancelada por el cliente en Big Bus (OCTO ${b.uuid}); reembolso según lo que devuelva el operador.`).catch((e) => log(`devolución pedida ${req.ref}`, e));
   }
+  await d.updateBooking(b.id, { status: "CANCELLED" }); // REQ-12266: al final, para que un fallo se pueda reintentar
   await d.sendCustomer({ to: req.email, ...buildCancelCustomerEmail({ ref: req.ref, title: req.tripTitle, firstName: req.firstName, logoUrl: d.logoUrl, lang: idiomaCliente(req) /* REQ-11538 */, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) /* REQ-11178 */ }) }).catch((e) => log(`correo de cancelación ${req.ref}`, e));
   await alertTeam(d, req.ref, "Cancelación de compra directa: procesar el reembolso", b);
   return "cancelled";

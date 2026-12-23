@@ -25,11 +25,13 @@ export async function GET(request: Request) {
     const plan = planBigBus({ now, okHoy });
     if (!plan.correr) return NextResponse.json({ status: 'skipped', reason: 'ya salió bien hoy' });
     const result = await runBigBusCatalogSync(catalogSyncDeps(now));
-    if (result.status !== 'error') {
+    // REQ-12266: «se conservó el anterior» no cuenta como éxito: se reintenta y, al último, se avisa.
+    const fallo = result.status === 'error' ? result.message : result.status === 'kept' ? result.reason : null;
+    if (fallo === null) {
         await kv?.put(bigbusOkKey(now), result.status, { expirationTtl: 2 * 24 * 3600 }).catch(() => undefined);
     } else if (plan.ultimo) {
         await avisarPO(
-            { asunto: 'Falló el catálogo diario de Big Bus', texto: `Los 4 intentos de hoy (12:20 a 12:50 UTC) fallaron: ${result.message}. El sitio sigue con el catálogo anterior.` },
+            { asunto: 'Falló el catálogo diario de Big Bus', texto: `Los 4 intentos de hoy (12:20 a 12:50 UTC) fallaron: ${fallo}. El sitio sigue con el catálogo anterior.` },
             canalesAvisoPODesdeEntorno(process.env, { fetch, sendEmail, log: console.log }),
         ).catch((e) => console.error('[bigbus-sync] no se pudo avisar al PO:', (e as Error).message));
     }
