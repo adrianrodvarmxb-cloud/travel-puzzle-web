@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import {
-  businessDay, lastWeek, logQuery, logStatement, looksPersonal, parseClick, purgeBefore, PURGE_SQL, WEEKLY_ZERO_SQL,
+  PURGE_RARE_SQL, isRarePurgeHour, rareBefore, businessDay, lastWeek, logQuery, logStatement, looksPersonal, parseClick, purgeBefore, PURGE_SQL, WEEKLY_ZERO_SQL,
 } from "./search-log";
 import { isSearchLog, purgeSearchLog, recordSearchEvent } from "../log";
 
@@ -104,5 +104,26 @@ describe("REQ-1311: borrado automático a los 400 días", () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await purgeSearchLog(() => { throw new Error("D1 caída"); }, NOW)).toBe(false);
     err.mockRestore();
+  });
+});
+
+describe("REQ-12238: lo poco repetido se borra a los 30 días", () => {
+  it("REQ-12238: borra solo lo de menos de 5 búsquedas y de más de 30 días", () => {
+    const db = new DatabaseSync(":memory:");
+    db.exec(MIGRATION);
+    const add = (day: string, query: string, n: number) => db.prepare(`INSERT INTO "search_log_daily" ("day","lang","query","searches") VALUES (?,'es',?,?)`).run(day, query, n);
+    add("2026-09-01", "juan perez", 1);
+    add("2026-09-01", "roma", 3); add("2026-09-02", "roma", 2);
+    add("2026-11-01", "ana lopez", 1);
+    db.prepare(PURGE_RARE_SQL).run(rareBefore(NOW), 5);
+    expect(db.prepare(`SELECT DISTINCT "query" FROM "search_log_daily" ORDER BY "query"`).all()).toEqual([{ query: "ana lopez" }, { query: "roma" }]);
+  });
+  it("REQ-12238: el cron lo corre solo a las 3 a. m. de Ciudad de México", async () => {
+    const tres = Date.parse("2026-11-06T09:30:00Z");
+    expect([isRarePurgeHour(tres), isRarePurgeHour(NOW)]).toEqual([true, false]);
+    const sqls: string[] = [];
+    const ok = { prepare: (sql: string) => ({ bind: () => ({ run: async () => sqls.push(sql) }) }) };
+    await purgeSearchLog(() => ok, tres);
+    expect(sqls).toEqual([PURGE_SQL, PURGE_RARE_SQL]);
   });
 });

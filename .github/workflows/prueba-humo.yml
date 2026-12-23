@@ -99,15 +99,7 @@ jobs:
         env:
           FREETOUR_EMAIL: ${{ secrets.FREETOUR_EMAIL }}
           FREETOUR_PASSWORD: ${{ secrets.FREETOUR_PASSWORD }}
-        run: |
-          npx tsx src/scripts/version-humo.ts ci
-          nohup npx wrangler dev -c wrangler.ci.jsonc --port 8787 > wrangler-dev.log 2>&1 &
-          for i in $(seq 1 60); do
-            c=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 http://localhost:8787/ || true)
-            [ "$c" = "200" ] && { echo "url=http://localhost:8787" >> "$GITHUB_OUTPUT"; exit 0; }
-            sleep 5
-          done
-          echo "::error::El sitio no levantó (último código $c)."; tail -60 wrangler-dev.log; exit 1
+        run: bash src/scripts/levantar-sitio.sh
       # REQ-10943 (INC-029, opción A del PO, 26-11-2026): la primera petición a «/en» del preview recién subido devolvía 503
       # (arranque en frío) y tumbaba el contrato de idioma. Se calientan «/» y «/en» antes; este paso no decide nada:
       # un 503 real en el contrato sigue contando a la primera (REQ-1579).

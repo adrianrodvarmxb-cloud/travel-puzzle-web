@@ -40,7 +40,7 @@ export async function GET(request: Request) {
     const carrito = await barrerCarrito(process.env as Record<string, string | undefined>)
         .catch((e) => { console.error('[carrito] barrido:', (e as Error).message); return { error: 'carrito' as const }; });
     console.log('[carrito]', JSON.stringify(carrito));
-    // REQ-1311: borrado de búsquedas con más de 400 días; una sola sentencia por llave de día. Corre aun con el registro apagado.
+    // REQ-1311, REQ-12238: borrado de búsquedas viejas (400 días) y, a las 3 a. m., de las poco repetidas de más de 30. Corre aun con el registro apagado.
     await purgeSearchLog(() => getD1() as unknown as LogDb, Date.now());
     return NextResponse.json({ success: true, ...summary, reservas, viajes, colgadas, carrito });
 }
