@@ -65,6 +65,8 @@ export interface TangolStepsModel {
   date: string | null;
   options: TangolOptionChoice[];
   option: TangolOptionChoice | null;
+  /** REQ-11835: política escrita del tour sin cancelación sin cargo; null si hay plazo. */
+  cancelText: string | null;
   people: TangolPeople;
   ages: { childFrom: number; childTo: number; infantFrom?: number; infantTo?: number } | null; // REQ-10646
   allowedAge: EdadPermitida | null; // REQ-11775
@@ -236,6 +238,8 @@ export function tangolSteps(i: {
   fx: FxRates | null;
   /** REQ-11725: plazo de cancelación de la ficha (horas); la opción nunca promete menos anticipación que ella (REQ-10654). */
   cancelHours?: number | null;
+  /** REQ-11835: la política escrita cuando el tour no tiene cancelación sin cargo («no reembolsable»): se dice antes de pagar. */
+  cancelText?: string | null;
 }): TangolStepsModel {
   const base = bookingPagePath(i.slug);
   const people = tangolPeopleFromQuery(i.query, i.prefill);
@@ -266,6 +270,7 @@ export function tangolSteps(i: {
     date,
     options,
     option,
+    cancelText: i.cancelText ?? null,
     people,
     ages: i.ages,
     allowedAge: i.allowedAge ?? null,

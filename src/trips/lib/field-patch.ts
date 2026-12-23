@@ -4,6 +4,7 @@
  * no toca estado, código, slug, fotos, taxonomía ni dificultad. El id sale de la referencia del operador (idFor).
  */
 import { idFor } from "./bulk-import";
+import { EDITADO } from "./editado";
 import { priceFrom } from "./pricing";
 
 /** Campos que se pueden corregir así. Lista cerrada: agregar uno es una decisión, no un parámetro libre. */
@@ -17,7 +18,8 @@ import { priceFrom } from "./pricing";
 export const PATCHABLE_FIELDS = ["minPax", "priceNote", "importantInfo", "options", "extras", "minNoticeHours", "cancellation", "excludes"] as const;
 export type PatchableField = (typeof PATCHABLE_FIELDS)[number];
 
-export interface PatchRow { ref: string; trip: Record<string, unknown> }
+/** REQ-11835: `id` = el id real del viaje cuando no se cargó con `idFor` (Big Bus se dio de alta a mano en el panel). */
+export interface PatchRow { ref: string; id?: string; trip: Record<string, unknown> }
 export interface PatchResult { sql: string[]; ids: string[] }
 
 const q = (v: unknown): string => {
@@ -37,7 +39,7 @@ export function buildFieldPatchSql(rows: PatchRow[], initials: string, fields: r
   for (const row of rows) {
     for (const f of fields) if (!(f in row.trip)) throw new Error(`${row.ref}: el archivo no trae «${f}»`);
     checkShape(row.ref, row.trip, fields); // REQ-11331
-    const id = idFor(initials, row.ref);
+    const id = row.id ?? idFor(initials, row.ref); // REQ-11835
     ids.push(id);
     const parts = fields.map((f) => `"${f}"=${q(row.trip[f])}`);
     if (fields.includes("options")) {
@@ -47,7 +49,7 @@ export function buildFieldPatchSql(rows: PatchRow[], initials: string, fields: r
       if (desde === null) throw new Error(`${row.ref}: «options» sin precio de adulto: no se escribe`);
       parts.push(`"priceFrom"=${desde}`);
     }
-    const set = parts.join(",");
+    const set = [...parts, EDITADO].join(","); // REQ-11454
     sql.push(`UPDATE "Trip" SET ${set} WHERE "id"=${q(id)} AND "agencyId"=${q(agencyId)};`);
   }
   return { sql, ids };

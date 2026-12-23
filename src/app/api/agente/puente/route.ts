@@ -22,6 +22,8 @@ async function depsPuente() {
         },
         trip: (id: string) => prisma.trip.findUnique({ where: { id }, select: { agencyId: true } }),
         ahora: new Date(),
+        // REQ-12276
+        reservaFreetour: (ref: string) => prisma.freetourBooking.findUnique({ where: { refNumber: ref }, select: { email: true, phone: true, status: true, eventUtcDate: true } }),
     };
 }
 
@@ -53,6 +55,7 @@ export async function POST(req: NextRequest) {
         const lang = s('lang', 2) === 'en' ? 'en' : 'es';
         const r = await enviarCorreoPuente({ folio, telefono: s('telefono', 20) || undefined, correo: s('correo', 200) || undefined, nombre: s('nombre', 80), texto, lang }, {
             ...(await depsPuente()),
+            conversar: async (ref, t) => (await import('@/agente/conversacion-deps')).conversacionDeps(env).enviar(ref, t), // REQ-12276
             enviar: (c) => enviarComoMila(c, { db: baseDeD1(getD1() as never), ahora: new Date().toISOString(), idioma: lang,
                 enviar: (m) => sendEmail({ apiKey: env.RESEND_API_KEY ?? '', fetch }, { ...m, to: m.to[0], html: m.html ?? '', from: MILA_REMITENTE, replyTo: MILA_CORREO, idempotencyKey: `puente-${folio}-${huella(texto)}` /* un reintento del mismo mensaje no duplica */ }) }),
         });

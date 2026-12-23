@@ -91,6 +91,7 @@ describe("REQ-10843: fila de Tour (Tangol) → entrada del adaptador → modelo"
 
   it("REQ-10843: las columnas JSON que llegan como texto desde SQL se leen igual que por Prisma", () => {
     const s = tourFichaSource(source().tour, { guideLanguages: '["pt"]', excludes: '["Propinas"]', availabilityRules: JSON.stringify({ options: [{ code: 1, startTime: "08:00", hoursCancelation: 72 }, { code: 2, startTime: "10:00" }] }) });
+    (s.tour as { includes: unknown }).includes = []; // REQ-11969: sin guía en «Incluye», manda la columna
     const f = tourFichaModel(s, { lang: "es", env })!;
     expect(f.facts.languages).toEqual(["pt"]);
     expect(f.excludes).toEqual(["Propinas"]);

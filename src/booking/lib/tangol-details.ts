@@ -176,7 +176,7 @@ export interface TangolDetailsModel {
   /** G9 = B: leyenda visible con liga al aviso de privacidad; sin casilla. */
   legend: { text: string; privacyHref: string; privacyLabel: string };
   /** `total` y `currency` son los del cobro (USD, campo oculto); `view` es lo que se pinta: pesos finales (REQ-11324). */
-  summary: { lines: QuoteLine[]; total: number; currency: string | null; cancelHours: number | null; view: TangolQuoteView | null };
+  summary: { lines: QuoteLine[]; total: number; currency: string | null; cancelHours: number | null; cancelText: string | null; view: TangolQuoteView | null };
   /** A dónde se manda el formulario (POST). */
   action: string;
   backHref: string;
@@ -249,7 +249,7 @@ export function tangolDetailsModel(i: { tangol: TangolStepsModel; lang: FichaLan
     guardian: { required: carriesMinor(t.people), text: guardianText(i.lang) }, // REQ-11410
     operator: OPERATOR,
     legend: { text: LEGEND[i.lang] ?? LEGEND.es, privacyHref: PRIVACY, privacyLabel: PRIVACY_LABEL[i.lang] ?? PRIVACY_LABEL.es },
-    summary: { lines: t.quote.lines, total: t.quote.total, currency: t.quote.currency, cancelHours: t.option.hoursCancelation, view: t.quoteView }, // REQ-11324
+    summary: { lines: t.quote.lines, total: t.quote.total, currency: t.quote.currency, cancelHours: t.option.hoursCancelation, cancelText: t.cancelText /* REQ-11835 */, view: t.quoteView }, // REQ-11324
     action: "/api/tangol/compra",
     backHref: `${bookingPagePath(i.slug)}?${tangolQuery({ paso: "people", date: t.date, option: t.option.code, people: t.people })}`,
     error: errorDeQuery(i.query),

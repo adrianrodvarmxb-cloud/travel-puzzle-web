@@ -11,5 +11,6 @@
  */
 export const L1_LIMITS: Readonly<Record<string, number>> = Object.freeze({
   catalog: 1,
+  tripCardSources: 1, // REQ-11454: la llave cambia con cada edición; sin tope quedarían las copias viejas (4.6 MB cada una)
   destinos: 1,
 });
