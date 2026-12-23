@@ -26,6 +26,7 @@ import { getDestinations } from '@/destinations/server';
 import { canonicalHrefs } from '@/seo/lib/itemlist';
 import { withFinalHref } from '@/tours/lib/card-sources';
 import { loadFreeCancelIds } from '@/tours/card-cancel-load'; // REQ-11140
+import { loadGrupos } from '@/tours/grupo-load'; // REQ-11904
 import { getD1 } from '@/lib/prisma';
 import { loadCitiesFromApi } from '@/tours/cities-api'; // REQ-11285
 
@@ -93,7 +94,8 @@ export async function fetchTours(
     const cardHrefs: Record<string, string> = Object.fromEntries(rows.map((t) => [t.id, fin(t).href]));
     const paid = rows.filter((t) => Number(t.priceValue ?? 0) > 0);
     const rates = paid.length ? await loadFx().catch(() => null) : null;
-    const priceLabels: CardPriceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.priceValue, currency: t.priceCurrency, providerId: t.providerId })), rates, filters.language ?? 'en'); // REQ-11427 REQ-11528: el idioma tal cual (la lib formatea cifras es/en y textos en 6 idiomas)
+    const grupos = await loadGrupos(); // REQ-11904
+    const priceLabels: CardPriceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.priceValue, currency: t.priceCurrency, providerId: t.providerId, grupoMin: grupos[t.id] })), rates, filters.language ?? 'en'); // REQ-11427 REQ-11528: el idioma tal cual (la lib formatea cifras es/en y textos en 6 idiomas)
     return { ...list, priceLabels, cardFormats, cardHrefs };
   } catch (error) {
     console.error('Error fetching tours:', error);

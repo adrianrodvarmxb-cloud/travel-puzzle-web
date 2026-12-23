@@ -12,6 +12,7 @@ import type { FxRates } from '@/trips/lib/money';
 import { ExperienceCard } from '@/components/tours/ExperienceCard';
 import { fromDestinationTour } from '@/tours/lib/card-sources';
 import { tourPriceLabel } from '@/tours/lib/price-label';
+import { textoGrupo } from '@/tours/lib/grupo'; // REQ-11904
 import { CardImage } from '@/components/ui/CardImage'; // REQ-11013
 import { seccionesCopy } from '@/destinations/lib/secciones-copy';
 
@@ -80,7 +81,7 @@ export function TourGrid({ tours, rates = null, lang = 'es', limit = Infinity }:
     /* REQ-520: tarjeta única (guideCopy de T5 no aplica: la tarjeta nombra al operador sin «guía local»); el precio de pago (REQ-170, D4) se arma aquí en el servidor con idioma fijo. */
     const item = (t: TourCardModel) => {
         const label = t.isFreeTour ? null : t.kind === 'own' ? ownTripLabel(t, rates, lang) : tourPriceLabel(t.price, t.currency, rates, lang, { providerId: t.providerId }); // REQ-11211, REQ-11458
-        return <li key={t.id}><ExperienceCard card={fromDestinationTour(t, { price: label ? { main: label.main, approx: label.approx } : null, lang })} /></li>;
+        return <li key={t.id}><ExperienceCard card={fromDestinationTour(t, { price: label ? { main: label.main, approx: label.approx, grupo: textoGrupo(t.grupoMin, lang) } : null, lang }) /* REQ-11904 */} /></li>;
     };
     const rest = tours.slice(limit);
     const c = seccionesCopy(lang);

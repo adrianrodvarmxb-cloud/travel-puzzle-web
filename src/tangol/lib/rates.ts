@@ -1,3 +1,4 @@
+import { grupoMinimo } from "@/tours/lib/grupo"; // REQ-11904
 import type { TangolRate, TangolRates } from "./schemas";
 import type { RangeRates } from "../../tours/lib/provider-availability";
 import { parseOperationDays, weekdayOf } from "./operation-days";
@@ -76,6 +77,8 @@ export interface AvailabilityRules {
   /** Vigencia de las tarifas por opción (sin montos). */
   validity: { option: string; from: string | null; to: string | null }[];
   blackouts: { from: string; to: string }[];
+  /** REQ-11904: personas que exige la tarifa de adulto más baja; solo si son 2 o más. */
+  grupoMin?: number;
 }
 
 /**
@@ -96,6 +99,7 @@ export function availabilityRules(s: RatesSummary): AvailabilityRules {
     })),
     validity,
     blackouts: mergeBlackouts(s.blackouts),
+    ...(grupoMinimo(s.rates) > 1 ? { grupoMin: grupoMinimo(s.rates) } : {}), // REQ-11904
   };
 }
 

@@ -13,6 +13,7 @@ import { toMetadata } from '@/destinations/metadata';
 import { FromBlog } from '@/components/blog/FromBlog';
 import { destinosLanguage, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import { hubCopy } from '@/destinations/lib/hub-copy';
+import { conGrupo, loadGrupos } from '@/tours/grupo-load'; // REQ-11904
 import { TourGrid } from '@/components/destinations/DestinationTourCard';
 import { ciudadesPais, destacadasPais } from '@/destinations/lib/secciones'; // REQ-11736
 import { seccionesCopy } from '@/destinations/lib/secciones-copy';
@@ -44,7 +45,7 @@ export default async function CountryPage({ params }: Props) {
     const p = countryPage(country, siteUrl(), lang);
     const c = seccionesCopy(lang);
     const { principales, resto } = ciudadesPais(country, lang);
-    const destacadas = destacadasPais(country);
+    const destacadas = conGrupo(destacadasPais(country), await loadGrupos()); // REQ-11904
     const rates = await loadFx().catch(() => null); // como en la ciudad: sin tipo de cambio, el precio sale en la moneda del proveedor
     const blog = fromBlog({ pais: (await params).pais }, lang); // REQ-11268
     return (

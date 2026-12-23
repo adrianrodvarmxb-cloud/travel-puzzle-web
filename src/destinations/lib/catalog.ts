@@ -70,6 +70,8 @@ export interface TripRow {
 }
 
 export interface TourCardModel {
+  /** REQ-11904: personas que exige su «Desde». */
+  grupoMin?: number;
   id: string;
   href: string;
   title: string;

@@ -18,6 +18,7 @@ export function PricePanel({ price, cancellation, children }: { price: PriceView
                     {price.localUrl ? <LocalPrice text={price.text} localUrl={price.localUrl} note={price.note} withNote /> : <>{price.text}{price.note && <PriceNote text={price.note} />}</>}
                 </p>
             )}
+            {price?.grupo && <p data-grupo className="mt-1 text-sm text-[#E3E9F7]">{price.grupo}</p> /* REQ-11904 */}
             {cancellation && <p data-cancelacion className="mt-1 text-sm text-[#E3E9F7]">{cancellation}</p>}
             {children && <div className="mt-5 space-y-4">{children}</div>}
         </aside>

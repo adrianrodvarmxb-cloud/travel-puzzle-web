@@ -13,6 +13,7 @@
  *   total y se dice por qué: nunca se inventa un precio (REQ-076, G10 = A: el precio se pide en vivo, no de la base).
  * Lo que no hace: no llama a Tangol ni a Stripe, no reserva (`MakeBooking` es del siguiente PR) y no cobra.
  */
+import { grupoMinimo, textoGrupo } from "@/tours/lib/grupo"; // REQ-11904
 import type { TangolRates } from "@/tangol/lib/schemas";
 import { normalizeCurrency } from "@/tangol/lib/currency";
 import type { FxRates } from "@/trips/lib/money";
@@ -207,24 +208,6 @@ const NOTA_ELIGE: Record<FichaLang, string> = {
   it: "Scegli una data. Prezzo per adulto per ogni data; il totale esce con le persone.",
 };
 
-const GRUPO: Record<FichaLang, (n: number) => string> = {
-  es: (n) => `con ${n} o más personas`,
-  en: (n) => `for ${n} or more people`,
-  pt: (n) => `para ${n} ou mais pessoas`,
-  fr: (n) => `à partir de ${n} personnes`,
-  de: (n) => `ab ${n} Personen`,
-  it: (n) => `per ${n} o più persone`,
-};
-
-/** El precio de adulto más bajo de esas tarifas a veces exige grupo: desde cuántas personas vale; null si vale para una. */
-// REQ-11904
-function notaGrupo(tarifas: readonly { paxFrom: number | null; rackAdult: number }[], lang: FichaLang): string | null {
-  if (!tarifas.length) return null;
-  const minimo = Math.min(...tarifas.map((r) => r.rackAdult));
-  const desde = Math.min(...tarifas.filter((r) => r.rackAdult === minimo).map((r) => r.paxFrom ?? 1));
-  return desde > 1 ? (GRUPO[lang] ?? GRUPO.es)(desde) : null;
-}
-
 /** Personas de la URL (adultos 1–20, niños y bebés 0–20); lo inválido vuelve al valor por omisión. */
 // REQ-10959
 export function tangolPeopleFromQuery(q: Query, fallback: Partial<TangolPeople> = {}): TangolPeople {
@@ -260,13 +243,13 @@ export function tangolSteps(i: {
   const cal = tangolCalendar(i.rates, { today: i.today, now: i.now, months: i.months });
   const calendar = cal ? calendarViewInPesos(cal, i.fx, i.lang) : null; // REQ-11324
   const s = summarizeRates(i.rates);
-  const desdeNota = notaGrupo(s.rates.filter((r) => !r.validTo || r.validTo >= i.today), i.lang); // REQ-11904
+  const desdeNota = textoGrupo(grupoMinimo(s.rates.filter((r) => !r.validTo || r.validTo >= i.today)), i.lang); // REQ-11904
   if (calendar) calendar.copy = { ...calendar.copy, note: [NOTA_ELIGE[i.lang] ?? NOTA_ELIGE.es, desdeNota && `(${desdeNota})`].filter(Boolean).join(" ") };
 
   const pedida = uno(i.query, "fecha");
   const fecha = pedida && FECHA.test(pedida) ? pedida : null;
   const options = fecha
-    ? tangolDateOptions(i.rates, fecha, { now: i.now, hrefFor: (code) => `${base}?${tangolQuery({ paso: "people", date: fecha, option: code, people })}` }).map((o) => ({ ...o, priceText: tangolPriceText(o.adult, o.currency, i.fx, i.lang), grupo: notaGrupo(s.rates.filter((r) => r.option === o.code && cubre(r, fecha)), i.lang), hoursCancelation: strictestHours(o.hoursCancelation, i.cancelHours) })) // REQ-11324, REQ-11725
+    ? tangolDateOptions(i.rates, fecha, { now: i.now, hrefFor: (code) => `${base}?${tangolQuery({ paso: "people", date: fecha, option: code, people })}` }).map((o) => ({ ...o, priceText: tangolPriceText(o.adult, o.currency, i.fx, i.lang), grupo: textoGrupo(grupoMinimo(s.rates.filter((r) => r.option === o.code && cubre(r, fecha))), i.lang), hoursCancelation: strictestHours(o.hoursCancelation, i.cancelHours) })) // REQ-11324, REQ-11725
     : [];
   const date = options.length ? fecha : null;
   const codigo = uno(i.query, "opcion");

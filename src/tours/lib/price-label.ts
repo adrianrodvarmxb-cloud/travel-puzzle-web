@@ -3,6 +3,7 @@
  * pesos es aproximada y puede haber comisiones del banco. Puro; se calcula en el servidor con idioma fijo
  * (INC-001) y el cliente solo pinta los textos.
  */
+import { textoGrupo } from "./grupo"; // REQ-11904
 import { FREE_TOUR_LABEL } from "./notice"; // REQ-11250
 import { finalMXN, formatMoney, MOSTRAR_MONEDA_PROVEEDOR, providerCurrencyText, toMXN, type FxRates } from "@/trips/lib/money";
 
@@ -12,6 +13,8 @@ export interface TourPriceLabel {
   main: string;
   approx: string | null;
   note: string;
+  /** REQ-11904 */
+  grupo?: string | null;
 }
 
 type Lang6 = "es" | "en" | "pt" | "fr" | "it" | "de";
@@ -43,7 +46,7 @@ const PAY_DAY: Record<Lang6, string> = {
 };
 
 // REQ-170, REQ-11211
-export function tourPriceLabel(price: number, currency: string, rates: FxRates | null, lang: string, o: { providerId?: string | null } = {}): TourPriceLabel | null {
+export function tourPriceLabel(price: number, currency: string, rates: FxRates | null, lang: string, o: { providerId?: string | null; grupoMin?: number } = {}): TourPriceLabel | null {
   if (!Number.isFinite(price) || price <= 0) return null;
   if (currency !== "EUR" && currency !== "USD") return null;
   // REQ-11427 REQ-11528: el texto en el idioma de la página; las cifras siguen con el formato es/en de formatMoney (como hoy).
@@ -77,11 +80,11 @@ export function cardPrice(t: CardPriceInput, rates: FxRates | null): { main: str
 export type CardPriceLabels = Record<string, { main: string; approx: string | null }>;
 
 /** REQ-170: etiquetas de precio por id para tarjetas de cliente (/tours, destacadas del inicio); se arman en el servidor (INC-001). */
-export function priceLabelsFor(items: readonly { id: string; price: number | string | null | undefined; currency: string | null | undefined; providerId?: string | null }[], rates: FxRates | null, lang: string): CardPriceLabels {
+export function priceLabelsFor(items: readonly { id: string; price: number | string | null | undefined; currency: string | null | undefined; providerId?: string | null; grupoMin?: number }[], rates: FxRates | null, lang: string): CardPriceLabels {
   const out: CardPriceLabels = {};
   for (const it of items) {
     const label = tourPriceLabel(Number(it.price ?? 0), String(it.currency ?? ""), rates, lang, { providerId: it.providerId }); // REQ-11211
-    if (label) out[it.id] = { main: label.main, approx: label.approx };
+    if (label) out[it.id] = { main: label.main, approx: label.approx, ...(textoGrupo(it.grupoMin, lang) ? { grupo: textoGrupo(it.grupoMin, lang) } : {}) }; // REQ-11904
   }
   return out;
 }

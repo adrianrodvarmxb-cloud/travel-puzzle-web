@@ -13,6 +13,8 @@ import type { PanelView } from "./panel-view";
 export interface MobileBarView {
   /** Precio del proveedor, igual para todos (null = sin precio: solo el botón). */
   priceText: string | null;
+  /** REQ-11904 */
+  grupo?: string | null;
   /** REQ-10874: ruta para pedir el precio en la moneda del visitante; null = no se pide. */
   localUrl: string | null;
   /** PO 16 dic 2026: nota chica del precio (moneda del proveedor). */
@@ -49,6 +51,7 @@ export function mobileBarView(panel: PanelView, lang: FichaLang): MobileBarView 
   if (!cta) return null;
   return {
     priceText: panel.price?.text?.trim() || null,
+    ...(panel.price?.grupo ? { grupo: panel.price.grupo } : {}), // REQ-11904
     localUrl: panel.price?.localUrl ?? null,
     note: notaBarra(panel.price?.note ?? null), // PO 16 dic 2026; REQ-11458: corta para que no se corte
     cta,

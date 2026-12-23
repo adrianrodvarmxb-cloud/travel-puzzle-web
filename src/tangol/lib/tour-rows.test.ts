@@ -236,6 +236,7 @@ describe("REQ-10511 / REQ-10510 / REQ-10513: la fila enriquecida", () => {
       options: [{ code: "REG", startTime: "09:00", operationDays: [1, 3, 5], operationDaysRaw: "Lunes, Miércoles, Viernes", hoursBooking: 48, hoursCancelation: 24 }],
       validity: [{ option: "REG", from: "2026-11-01", to: "2027-03-31" }],
       blackouts: [],
+      grupoMin: expect.any(Number), // REQ-11904
     });
     expect(JSON.stringify(r.tour.availabilityRules)).not.toMatch(/Rack|Utilidad|Net/);
   });

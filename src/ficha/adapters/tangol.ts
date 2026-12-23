@@ -69,6 +69,12 @@ const num = (v: unknown): number | null => { const n = typeof v === "string" ? N
 interface Rule { code?: unknown; startTime?: unknown; hoursBooking?: unknown; hoursCancelation?: unknown }
 const rules = (v: unknown): Rule[] => (v && typeof v === "object" && Array.isArray((v as { options?: unknown }).options) ? ((v as { options: Rule[] }).options) : []);
 
+// REQ-11904
+const grupoDe = (v: unknown): { grupoMin?: number } => {
+  const n = v && typeof v === "object" ? (v as { grupoMin?: unknown }).grupoMin : null;
+  return typeof n === "number" && Number.isInteger(n) && n > 1 ? { grupoMin: n } : {};
+};
+
 // REQ-10777
 export function tangolToFicha(i: TangolInput): FichaModel {
   const r = i.row;
@@ -117,7 +123,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }
       : { kind: "none", title: meetingTitle },
     meetingText: multilineText(r.meetingPoint?.title), // REQ-11071 (pedido de ficha C3)
-    price: price !== null && price > 0 && r.priceCurrency ? { amount: price, currency: r.priceCurrency, per: "person" } : null,
+    price: price !== null && price > 0 && r.priceCurrency ? { amount: price, currency: r.priceCurrency, per: "person", ...grupoDe(r.availabilityRules) } : null,
     options: options.length > 1 ? options : [],
     // REQ-10881 (ola 12): el traslado como adicional, solo cuando las opciones traen precio y dato de traslado (REQ-10944: desde `TourOption`).
     addons: [transferAddonFromOptions(options, i.lang)].filter((a): a is NonNullable<typeof a> => a !== null),

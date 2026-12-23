@@ -129,6 +129,7 @@ describe("tarifas de Tangol", () => {
         { option: "PM", from: "2026-11-01", to: "2027-03-31" },
       ],
       blackouts: [{ from: "2026-12-24", to: "2026-12-25" }],
+      grupoMin: expect.any(Number), // REQ-11904: en este ejemplo la tarifa más baja exige grupo
     });
     expect(JSON.stringify(a)).not.toMatch(/Rack|rack|Utilidad|Net|price|Price/);
   });
