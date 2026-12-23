@@ -22,10 +22,10 @@ describe("REQ-11593: comandos de decisión", () => {
     ]);
     expect(o.every((x) => x.comando.length <= MAX_COMANDO && x.titulo.length <= 20)).toBe(true);
   });
-  it("REQ-11593: sin nada contestado solo queda «Ver estado»; demasiados ids no rompen el límite (se omite cerrar)", () => {
-    expect(opcionesRespuesta({ proveedorId: "prov_1", proveedor: "Tangol", contestadas: [] })).toEqual([{ titulo: "Ver estado", comando: "estado Tangol" }]);
+  it("REQ-11593, REQ-11839: sin nada contestado quedan «Dejarlo así» y «Ver estado»; demasiados ids no rompen el límite (se omite cerrar)", () => {
+    expect(opcionesRespuesta({ proveedorId: "prov_1", proveedor: "Tangol", contestadas: [] })).toEqual([{ titulo: "Dejarlo así", comando: "dejar prov_1" }, { titulo: "Ver estado", comando: "estado Tangol" }]);
     const muchas = Array.from({ length: 40 }, (_, i) => p(`proveedor-largo:${i}`, "x"));
     const o = opcionesRespuesta({ proveedorId: "prov_1", proveedor: "Tangol", contestadas: muchas });
-    expect(o.map((x) => x.titulo)).toEqual(["Ver estado"]);
+    expect(o.map((x) => x.titulo)).toEqual(["Dejarlo así", "Ver estado"]);
   });
 });

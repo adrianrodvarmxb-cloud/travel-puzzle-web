@@ -18,6 +18,7 @@ function memoria(lista: ProveedorFila[]) {
   const mensajes: { id: string; proveedorId: string; direccion: string; tipo: string }[] = [];
   const documentos: { id: string }[] = [];
   const repo: ProveedoresRepo = {
+    proveedorDeMensaje: async () => null, // REQ-11840
     todos: async () => lista.map((p) => ({ ...p })),
     guardarEstado: async (id, s) => { const p = lista.find((x) => x.id === id)!; Object.assign(p, s); },
     registrarMensaje: async (m) => { mensajes.push(m); },
@@ -166,10 +167,10 @@ describe("REQ-1568: envío del resumen", () => {
   it("REQ-1568: lo manda a cada número de la lista y anota los que fallan sin detener a los demás", async () => {
     const m = memoria([base({ id: "a", nombre: "Tangol", correos: ["x@tangol.com"] })]);
     const llegaron: string[] = [];
-    const r = await mandarResumen({ repo: m.repo, hoy: "2026-11-09T15:00:00Z", destinos: ["5215548538822", "falla", "5215550000002"],
+    const r = await mandarResumen({ repo: m.repo, hoy: "2026-11-09T15:00:00Z", destinos: ["5215550000001", "falla", "5215550000002"],
       avisar: async (n, t) => { if (n === "falla") throw new Error("403"); llegaron.push(n); expect(t).toContain("Esperan tu primer correo: 1"); } });
     expect(r).toEqual({ enviados: 2, errores: ["falla: 403"] });
-    expect(llegaron).toEqual(["5215548538822", "5215550000002"]);
+    expect(llegaron).toEqual(["5215550000001", "5215550000002"]);
   });
 });
 
@@ -304,7 +305,7 @@ describe("REQ-10811: respuesta del proveedor → propuesta de cierre al PO", () 
     expect(m.lista[0].preguntas?.every((q) => q.cerrada === null)).toBe(true);
   });
 
-  it("REQ-10811 (LSP): sin avisarPO o sin preguntas abiertas, el resultado es el de hoy y no se avisa nada", async () => {
+  it("REQ-10811 (LSP), REQ-11839: sin avisarPO no se avisa; sin preguntas abiertas el resultado es el de hoy y sí se avisa", async () => {
     const m = memoria([fila()]);
     const r = await procesarEntrante(correo("Child price is 50 %."), { repo: m.repo, subir: async () => {} });
     expect(r).toEqual({ estado: "registrado", proveedorId: "jordan", documentos: 0, fallidos: 0 });
@@ -312,7 +313,7 @@ describe("REQ-10811: respuesta del proveedor → propuesta de cierre al PO", () 
     const avisos: string[] = [];
     const r2 = await procesarEntrante({ ...correo("Hola"), de: "x@a.com" }, { repo: sin.repo, subir: async () => {}, avisarPO: async (_a, t) => { avisos.push(t); } });
     expect(r2).toEqual({ estado: "registrado", proveedorId: "a", documentos: 0, fallidos: 0 });
-    expect(avisos).toEqual([]);
+    expect(avisos).toHaveLength(1);
   });
 
   it("REQ-10811: si el aviso al PO falla, el correo queda registrado igual", async () => {

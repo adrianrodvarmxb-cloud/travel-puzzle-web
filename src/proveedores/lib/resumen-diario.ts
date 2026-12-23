@@ -44,20 +44,20 @@ export function esLlamadaResumenDiario(url: string): boolean {
 // REQ-10677
 export function textoResumenDiario(d: DatosResumenDiario): string {
   const bloques: string[] = [`*Resumen diario de Mila · Travel Puzzle · ${d.fecha}*`];
-  if (d.respondieron.length) bloques.push(["*1. Proveedores que escribieron*", ...d.respondieron.slice(0, 10).map((m) => `• ${m.proveedor}: ${linea(m.resumen)}`)].join("\n"));
+  if (d.respondieron.length) bloques.push(["*Proveedores que escribieron*", ...d.respondieron.slice(0, 10).map((m) => `• ${m.proveedor}: ${linea(m.resumen)}`)].join("\n"));
   if (d.decisiones.length) {
     const ls = d.decisiones.slice(0, MAX_DECISIONES).map((x) => `• ${x.proveedor}: ${linea(x.asunto, 90)} → responde «sí ${x.codigo}» o «no ${x.codigo}»`);
     if (d.decisiones.length > MAX_DECISIONES) ls.push(`• …y ${d.decisiones.length - MAX_DECISIONES} más en el panel`);
-    bloques.push(["*2. Tus decisiones*", ...ls].join("\n"));
+    bloques.push(["*Tus decisiones*", ...ls].join("\n"));
   }
   bloques.push([
-    "*3. Ventas y reservas (ayer)*",
+    "*Ventas y reservas (ayer)*",
     `• Cobros pagados: ${d.ventas.pagados} (${pesos.format(d.ventas.mxn)})`,
     `• Retenidos: ${d.ventas.retenidos} · Cancelados: ${d.ventas.cancelados}`,
     `• Reservas nuevas: ${d.reservas.nuevas} · Confirmadas: ${d.reservas.confirmadas}`,
   ].join("\n"));
-  if (d.incidencias.length) bloques.push(["*4. Incidencias*", ...d.incidencias.slice(0, 8).map((x) => `• ${linea(conResponsable(x))}`)].join("\n"));
-  if (d.hoy.length) bloques.push(["*5. Hoy sale*", ...d.hoy.slice(0, 10).map((x) => `• ${linea(conResponsable(x))}`)].join("\n"));
+  if (d.incidencias.length) bloques.push(["*Incidencias*", ...d.incidencias.slice(0, 8).map((x) => `• ${linea(conResponsable(x))}`)].join("\n"));
+  if (d.hoy.length) bloques.push(["*Toca dar seguimiento (no sale sin tu OK)*", ...d.hoy.slice(0, 10).map((x) => `• ${linea(conResponsable(x))}`)].join("\n"));
   const cierre = `*Responsables*\n${lineaResponsables()}`; // REQ-10677: siempre sale, aunque se recorte lo de arriba
   const t = bloques.join("\n\n");
   const max = MAX - cierre.length - 2;

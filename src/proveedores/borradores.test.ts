@@ -137,10 +137,10 @@ describe("REQ-10762: modo manual de la bandeja", () => {
     expect(avisoInterno(b, "Tangol", "https://s/admin/borradores#b1", undefined, "manual").texto).not.toMatch(/si no lo cancelas/);
     expect(avisoInterno(b, "Tangol", "https://s/admin/borradores#b1").texto).toMatch(/si no lo cancelas/);
   });
-  it("REQ-10762: la bandera de modo viene de wrangler.jsonc: PROVEEDORES_BORRADORES_ON encendida y MODO «manual»; sin MODO se asume manual", () => {
+  it("REQ-10762: la bandera de modo viene de wrangler.jsonc: PROVEEDORES_BORRADORES_ON encendida y MODO «whatsapp» (REQ-11156: sale solo con «sí B-…» del PO); sin MODO se asume manual", () => {
     const w = expandirWrangler(readFileSync("wrangler.jsonc", "utf8"));
     expect(w).toMatch(/"PROVEEDORES_BORRADORES_ON": "true"/);
-    expect(w).toMatch(/"PROVEEDORES_BORRADORES_MODO": "manual"/);
+    expect(w).toMatch(/"PROVEEDORES_BORRADORES_MODO": "whatsapp"/);
     expect(modoBorradores({})).toBe("manual");
     expect(modoBorradores({ PROVEEDORES_BORRADORES_MODO: "auto" })).toBe("auto");
     expect(modoBorradores({ PROVEEDORES_BORRADORES_MODO: "AUTO" })).toBe("manual");

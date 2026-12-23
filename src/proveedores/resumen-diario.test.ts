@@ -37,8 +37,26 @@ describe("REQ-10677: datos del resumen diario", () => {
     const d = await datosResumenDiario(deps());
     expect(d.respondieron).toEqual([{ proveedor: "Tangol", resumen: "Confirma tarifas 2027" }]);
     expect(d.decisiones).toEqual([{ codigo: "B-AAAAAA", proveedor: "Tangol", asunto: "Firma del anexo" }]);
-    expect(d.incidencias).toEqual([{ area: "proveedores", texto: "No salió el correo a Exotic Escapes (error): v5.2" }, { area: "proveedores", texto: "Rebota x@exotic.in (Exotic Escapes)" }]);
+    expect(d.incidencias).toEqual([{ area: "proveedores", texto: "No salió el correo a Exotic Escapes (error): v5.2" }]);
     expect(d.ventas.mxn).toBe(308);
+  });
+});
+
+describe("REQ-12201: el resumen dice lo que de verdad llegó y respeta lo ya decidido", () => {
+  const con = (mensajes: object[], filas: ProveedorFila[] = []) => deps({ repo: { todos: async () => filas, mensajesDesde: async () => mensajes as never } });
+  const entrada = (proveedor: string, resumen: string, tipo = "respuesta") => ({ proveedor, direccion: "entrada", tipo, resumen, fecha: HOY });
+  it("REQ-12201: una respuesta leída de Gmail sale en el resumen, sin la marca; un boletín clasificado no", async () => {
+    const d = await datosResumenDiario(con([entrada("Hotelbeds", "[gmail] Dear Mila,\n\nYour certification is approved."), entrada("Holafly", "[gmail] IMPACT, la plataforma de pagos", "boletin")]));
+    expect(d.respondieron).toEqual([{ proveedor: "Hotelbeds", resumen: "Your certification is approved." }]);
+  });
+  it("REQ-12201: dice lo que el proveedor pide, no su presentación", async () => {
+    const d = await datosResumenDiario(con([entrada("Asian Spirit", "Hola Mila, buenos dias\n\nEspero estes bien!\n\nAngela es nuestra representante comercial.\n\nMe gustaría coordinar una videollamada la primera semana de Enero.")]));
+    expect(d.respondieron[0].resumen).toBe("Me gustaría coordinar una videollamada la primera semana de Enero.");
+  });
+  it("REQ-12201: con fecha de seguimiento decidida, no se lista antes de ese día", async () => {
+    const viejo = { ultimoNuestro: "2026-11-16T11:00:00.000Z" };
+    const d = await datosResumenDiario(con([], [prov("p1", "Multitravel", { ...viejo, recordarEl: "2027-01-12" }), prov("p2", "Mondial Trails", { ...viejo, recordarEl: "2026-12-17" })]));
+    expect(d.hoy).toEqual([{ area: "proveedores", texto: "Recordatorio a Mondial Trails" }]);
   });
 });
 
@@ -49,13 +67,13 @@ describe("REQ-10670: envío por WhatsApp a cada número", () => {
     expect(r).toEqual({ enviados: 2, errores: [] });
     expect(enviados.map((e) => e[0])).toEqual(["5215550000001", "5215536490320"]);
     expect(enviados[0][1]).toContain("«sí B-AAAAAA»");
-    expect(enviados[0][1]).toContain("Amatista · Rebota x@exotic.in"); // responsable del área
+    expect(enviados[0][1]).toContain("Amatista · No salió el correo"); // responsable del área
     expect(enviados[0][1]).toBe(enviados[1][1]);
   });
   it("REQ-10670: con las fechas como Date (adaptador D1 de Prisma, 19-12 «a2.slice is not a function») el resumen sale igual", async () => {
     const enviados: string[] = [];
     const conDate = deps({
-      repo: { ...deps().repo, todos: async () => [prov("p1", "Tangol", { ultimoNuestro: new Date("2026-12-08T15:00:00Z") as never }), prov("p2", "Exotic Escapes")] },
+      repo: { mensajesDesde: async () => [], todos: async () => [prov("p1", "Tangol", { ultimoNuestro: new Date("2026-12-08T15:00:00Z") as never }), prov("p2", "Exotic Escapes")] },
       borradores: { porEstado: async (e) => (e.includes("programado") ? [] : [borr("bbbbbb-222", "p2", "error", "v5.2", new Date(HOY) as never)]) },
       avisar: async (_n, t) => { enviados.push(t); },
     });
@@ -83,5 +101,29 @@ describe("REQ-10677: consultas de ventas y reservas en D1", () => {
     const desde = "2026-12-16T14:05:00.000Z";
     expect(await c.ventas(desde, HOY)).toEqual({ pagados: 1, mxn: 308, retenidos: 1, cancelados: 1 });
     expect(await c.reservas(desde, HOY)).toEqual({ nuevas: 1, confirmadas: 1 });
+  });
+});
+
+describe("REQ-11795: el resumen diario dice solo lo que es cierto y sin repetir", () => {
+  it("REQ-11795: un correo nuestro ya salido no vuelve a salir como recordatorio pendiente", async () => {
+    const d = await datosResumenDiario(deps({ repo: {
+      todos: async () => [prov("p1", "Mondial", { ultimoNuestro: "2026-11-06T00:00:00Z" })],
+      mensajesDesde: async () => [{ proveedor: "Mondial", direccion: "salida", tipo: "recordatorio", resumen: "", fecha: "2026-12-16T00:00:00Z" }],
+    } }));
+    expect(d.hoy).toEqual([]);
+  });
+  it("REQ-11795: sin saludos, sin números de sección, fuera de oficina en claro y sin rebotes repetidos", async () => {
+    const enviados: string[] = [];
+    await mandarResumenDiario(deps({ avisar: async (_n, t) => { enviados.push(t); }, repo: {
+      todos: async () => [prov("p2", "Exotic", { correosInvalidos: ["x@exotic.in"] })],
+      mensajesDesde: async () => [
+        { proveedor: "FC", direccion: "entrada", tipo: "respuesta", resumen: "Estimada Mila, Buenos dias! Ya firmamos el contrato.", fecha: HOY },
+        { proveedor: "Hotelbeds", direccion: "entrada", tipo: "respuesta", resumen: "Good day, Thank you. I will be out of the office until January 4th 2027.", fecha: HOY },
+      ],
+    } }));
+    expect(enviados[0]).toContain("• FC: Ya firmamos el contrato.");
+    expect(enviados[0]).toContain("• Hotelbeds: respuesta automática, está fuera de la oficina");
+    expect(enviados[0]).not.toMatch(/\*\d\. /);
+    expect(enviados[0]).not.toContain("Rebota");
   });
 });
