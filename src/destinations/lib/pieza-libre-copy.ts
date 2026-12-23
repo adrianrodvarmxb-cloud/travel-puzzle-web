@@ -33,7 +33,7 @@ export function fallbackTourTitle(externalId: number | null | undefined, lang: s
 // REQ-11063
 export function cityFreeExplainer(city: string, lang = "es"): { title: string; body: string[] } | null {
   if (lang === "en") return {
-    title: `${FREE_PUZZLE_LABEL} in ${city}`,
+    title: `How a free tour works in ${city}`,
     body: [
       `A free tour in ${city} is a walk with a local guide who charges no fee up front: you book your place at no cost and, at the end, you give the guide what you feel is fair.`,
       `It is a good way to start getting to know ${city}: in a few hours you get your bearings and decide what you want to see at a slower pace. If your plans change, you cancel at no cost.`,

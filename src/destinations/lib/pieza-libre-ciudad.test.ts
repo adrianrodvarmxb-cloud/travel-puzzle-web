@@ -23,7 +23,7 @@ describe("REQ-11063: sección «Pieza libre en {ciudad}» con texto propio", () 
   it("REQ-11063: en inglés, texto propio con «free tour in {ciudad}»; los idiomas que no se indexan, sin sección", () => {
     const en = cityFreeExplainer("Lisbon", "en")!;
     const t = [en.title, ...en.body].join(" ");
-    expect(en.title).toBe("Free Puzzle in Lisbon");
+    expect(en.title).toBe("How a free tour works in Lisbon");
     expect(t).toContain("free tour in Lisbon");
     expect(t).not.toMatch(/\d|freetour|best|guarantee|un asesor/i);
     for (const l of ["pt", "fr", "de", "it"]) expect(cityFreeExplainer("Lisboa", l)).toBeNull();
