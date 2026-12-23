@@ -4,6 +4,8 @@
 # REQ-745 (Ola R1): la copia exacta de cada item y del documento original se prepara en crudo/ (NO se sube como artefacto)
 # y solo se escribe en el bucket PRIVADO travel-puzzle-raw + ProviderRecord con escribir=true y RAW_ARCHIVE_ENABLED="true".
 name: Importar viajes
+# REQ-307: el nombre de la corrida dice si escribe; la publicación espera a las que escriben.
+run-name: "Importar viajes${{ github.event_name == 'workflow_dispatch' && inputs.escribir && ' (escribe)' || ' (ensayo)' }}"
 on:
   push:
     branches: [feat/inca-carga]
@@ -28,6 +30,7 @@ env:
 # REQ-11024/REQ-11023 (auditoría 4-12-2026, H23): GITHUB_TOKEN con permisos mínimos (solo lee el repo; subir artefactos no requiere más).
 permissions:
   contents: read
+  actions: read
 
 jobs:
   importar:
@@ -79,6 +82,17 @@ jobs:
         run: |
           # REQ-11684: la bandera vive dentro de FLAGS (REQ-11663); grep sobre el texto ya no la encuentra.
           if [ "$(npx tsx src/scripts/bandera-wrangler.ts leer RAW_ARCHIVE_ENABLED)" = "true" ]; then echo "on=true" >> "$GITHUB_OUTPUT"; else echo "on=false" >> "$GITHUB_OUTPUT"; echo "RAW_ARCHIVE_ENABLED apagada: la copia exacta queda solo en el runner"; fi
+      - name: Sin publicación en curso (REQ-307)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.escribir }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=0
+          for st in in_progress queued; do
+            c=$(gh api "repos/${{ github.repository }}/actions/workflows/deploy-cloudflare.yml/runs?status=$st&per_page=1" --jq '.total_count')
+            n=$((n + c))
+          done
+          if [ "$n" -ne 0 ]; then echo "::error::Hay $n publicación(es) en curso o en fila: no se escribe (REQ-307)."; exit 1; fi
       - name: Copia exacta a R2 privado + índice
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.escribir && steps.crudo.outputs.on == 'true' }}
         run: |

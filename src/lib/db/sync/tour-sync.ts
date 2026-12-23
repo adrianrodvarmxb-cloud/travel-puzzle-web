@@ -40,6 +40,10 @@ interface SyncResult {
  * @param startPage - Page to resume from (for retries)
  */
 export async function syncToursFromAPI(maxPages?: number, startPage: number = 1): Promise<SyncResult> {
+  // REQ-11009: sync legado, apagado; el vigente es el guarded-sync. Regreso: LEGACY_SYNC_ENABLED="true".
+  if (process.env.LEGACY_SYNC_ENABLED !== 'true') {
+    return { success: false, toursCount: 0, countriesCount: 0, citiesCount: 0, duration: 0, error: 'Sync legado apagado (LEGACY_SYNC_ENABLED).' };
+  }
   const startTime = Date.now();
   console.log(`🚀 Starting incremental tour sync from FreeTour API (from page ${startPage})...`);
 

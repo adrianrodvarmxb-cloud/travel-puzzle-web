@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { transformFTTourToUITour } from "@/lib/db/tour-transformer";
 import { useLanguage } from "@/lib/language-context";
 import { Tour, TourAPI } from "@/types";
+import { HttpError } from '@/lib/api/lib/http-error';
 
 interface FreeTourTourResponse {
     data: TourAPI;
@@ -20,10 +21,7 @@ export function useToursFTData(tourId: string | null | undefined) {
             
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                const error = new Error(errorData.error || `Failed to fetch tour: ${response.statusText}`);
-                // Attach status code to error for retry logic
-                (error as any).status = response.status;
-                throw error;
+                throw new HttpError(errorData.error || `Failed to fetch tour: ${response.statusText}`, response.status);
             }
             
             return response.json();

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { TourEvent } from "@/lib/api/freetour-client";
 import { LIVE_TIMEOUT_MS, TIMEOUT_STATUS } from "@/lib/api/lib/live-timeout";
+import { HttpError } from '@/lib/api/lib/http-error';
 
 interface FreeTourEventsResponse {
     data: TourEvent[];
@@ -17,10 +18,7 @@ export function useEventsByTourFTData(tourId: string | number | null | undefined
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                const error = new Error(errorData.error || `Failed to fetch tour events: ${response.statusText}`);
-                // Attach status code to error for retry logic
-                (error as any).status = response.status;
-                throw error;
+                throw new HttpError(errorData.error || `Failed to fetch tour events: ${response.statusText}`, response.status);
             }
 
             return response.json();

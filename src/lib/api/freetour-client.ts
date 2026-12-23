@@ -1,5 +1,6 @@
 import { TourAPI } from '@/types';
 import { IzFTEventDetail } from './schemas/FTEvent.Schema';
+import { HttpError } from './lib/http-error';
 import { fetchConLimite } from './lib/live-timeout'; // REQ-10664 (INC-024): tope en las llamadas en vivo
 
 interface FreeTourAuthResponse {
@@ -172,222 +173,47 @@ export class FreeTourClient {
     }
   }
 
-  async fetchTours(page: number = 1): Promise<FreeTourToursResponse> {
-    await this.ensureAuthenticated();
-
-    if (!this.accessToken) {
-      throw new Error('FreeTour authentication failed: No access token available');
+  /** REQ-11009: GET con sesión; ante un 401 vuelve a entrar una sola vez. */
+  private async fetchWithReauth<T>(path: string, que: string): Promise<T> {
+    const pedir = async () => {
+      await this.ensureAuthenticated();
+      return fetchConLimite(`${this.baseURL}${path}`, {
+        headers: { 'Authorization': `Bearer ${this.accessToken}`, 'Content-Type': 'application/json' },
+      });
+    };
+    let response = await pedir();
+    if (response.status === 401) {
+      console.log('[FreeTourClient] Received 401, re-authenticating...');
+      this.accessToken = null;
+      this.tokenExpiresAt = null;
+      response = await pedir();
     }
-
-    const response = await fetchConLimite(`${this.baseURL}/tours?page=${page}`, {
-      headers: {
-        'Authorization': `Bearer ${this.accessToken}`,
-        'Content-Type': 'application/json',
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`FreeTour tours fetch failed: ${response.statusText}`);
-    }
-
+    if (!response.ok) throw new HttpError(`FreeTour ${que} fetch failed: ${response.statusText}`, response.status);
     return response.json();
+  }
+
+  async fetchTours(page: number = 1): Promise<FreeTourToursResponse> {
+    return this.fetchWithReauth(`/tours?page=${page}`, 'tours');
   }
 
   async fetchTourById(tourId: string | number): Promise<FreeTourTourResponse> {
-    await this.ensureAuthenticated();
-
-    if (!this.accessToken) {
-      throw new Error('FreeTour authentication failed: No access token available');
-    }
-
-    const response = await fetchConLimite(`${this.baseURL}/tours/${tourId}`, {
-      headers: {
-        'Authorization': `Bearer ${this.accessToken}`,
-        'Content-Type': 'application/json',
-      },
-    });
-
-    if (!response.ok) {
-      // If we get a 401, try to re-authenticate once
-      if (response.status === 401) {
-        console.log('[FreeTourClient] Received 401, re-authenticating...');
-        this.accessToken = null;
-        this.tokenExpiresAt = null;
-        await this.ensureAuthenticated();
-
-        if (!this.accessToken) {
-          throw new Error('FreeTour authentication failed after retry: No access token available');
-        }
-
-        // Retry the request once
-        const retryResponse = await fetchConLimite(`${this.baseURL}/tours/${tourId}`, {
-          headers: {
-            'Authorization': `Bearer ${this.accessToken}`,
-            'Content-Type': 'application/json',
-          },
-        });
-
-        if (!retryResponse.ok) {
-          const error = new Error(`FreeTour tour fetch failed: ${retryResponse.statusText}`);
-          (error as any).status = retryResponse.status;
-          throw error;
-        }
-
-        return retryResponse.json();
-      }
-
-      const error = new Error(`FreeTour tour fetch failed: ${response.statusText}`);
-      (error as any).status = response.status;
-      throw error;
-    }
-
-    return response.json();
+    return this.fetchWithReauth(`/tours/${tourId}`, 'tour');
   }
 
   async fetchCountries(): Promise<FreeTourCountriesResponse> {
-    await this.ensureAuthenticated();
-
-    if (!this.accessToken) {
-      throw new Error('FreeTour authentication failed: No access token available');
-    }
-
-    const response = await fetchConLimite(`${this.baseURL}/countries`, {
-      headers: {
-        'Authorization': `Bearer ${this.accessToken}`,
-        'Content-Type': 'application/json',
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`FreeTour countries fetch failed: ${response.statusText}`);
-    }
-
-    return response.json();
+    return this.fetchWithReauth('/countries', 'countries');
   }
 
   async fetchCities(countryId: number): Promise<FreeTourCitiesResponse> {
-    await this.ensureAuthenticated();
-
-    if (!this.accessToken) {
-      throw new Error('FreeTour authentication failed: No access token available');
-    }
-
-    const response = await fetchConLimite(`${this.baseURL}/cities/${countryId}?haveActive=1`, {
-      headers: {
-        'Authorization': `Bearer ${this.accessToken}`,
-        'Content-Type': 'application/json',
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`FreeTour cities fetch failed: ${response.statusText}`);
-    }
-
-    return response.json();
+    return this.fetchWithReauth(`/cities/${countryId}?haveActive=1`, 'cities');
   }
 
   async fetchEventsByTourId(tourId: string | number): Promise<FreeTourEventsResponse> {
-    await this.ensureAuthenticated();
-
-    if (!this.accessToken) {
-      throw new Error('FreeTour authentication failed: No access token available');
-    }
-
-    const response = await fetchConLimite(`${this.baseURL}/tours/${tourId}/events`, {
-      headers: {
-        'Authorization': `Bearer ${this.accessToken}`,
-        'Content-Type': 'application/json',
-      },
-    });
-
-    if (!response.ok) {
-      // If we get a 401, try to re-authenticate once
-      if (response.status === 401) {
-        console.log('[FreeTourClient] Received 401, re-authenticating...');
-        this.accessToken = null;
-        this.tokenExpiresAt = null;
-        await this.ensureAuthenticated();
-
-        if (!this.accessToken) {
-          throw new Error('FreeTour authentication failed after retry: No access token available');
-        }
-
-        // Retry the request once
-        const retryResponse = await fetchConLimite(`${this.baseURL}/tours/${tourId}/events`, {
-          headers: {
-            'Authorization': `Bearer ${this.accessToken}`,
-            'Content-Type': 'application/json',
-          },
-        });
-
-        if (!retryResponse.ok) {
-          const error = new Error(`FreeTour events fetch failed: ${retryResponse.statusText}`);
-          (error as any).status = retryResponse.status;
-          throw error;
-        }
-
-        return retryResponse.json();
-      }
-
-      const error = new Error(`FreeTour events fetch failed: ${response.statusText}`);
-      (error as any).status = response.status;
-      throw error;
-    }
-
-    return response.json();
+    return this.fetchWithReauth(`/tours/${tourId}/events`, 'events');
   }
 
   async fetchEventDetailById(eventId: string | number): Promise<FreeTourEventDetailResponse> {
-    await this.ensureAuthenticated();
-
-    if (!this.accessToken) {
-      throw new Error('FreeTour authentication failed: No access token available');
-    }
-
-    const response = await fetchConLimite(`${this.baseURL}/event/${eventId}`, {
-      headers: {
-        'Authorization': `Bearer ${this.accessToken}`,
-        'Content-Type': 'application/json',
-      },
-    });
-
-    if (!response.ok) {
-      // If we get a 401, try to re-authenticate once
-      if (response.status === 401) {
-        console.log('[FreeTourClient] Received 401, re-authenticating...');
-        this.accessToken = null;
-        this.tokenExpiresAt = null;
-        await this.ensureAuthenticated();
-
-        if (!this.accessToken) {
-          throw new Error('FreeTour authentication failed after retry: No access token available');
-        }
-
-        // Retry the request once
-        const retryResponse = await fetchConLimite(`${this.baseURL}/event/${eventId}`, {
-          headers: {
-            'Authorization': `Bearer ${this.accessToken}`,
-            'Content-Type': 'application/json',
-          },
-        });
-
-        if (!retryResponse.ok) {
-          const error = new Error(`FreeTour event detail fetch failed: ${retryResponse.statusText}`);
-          (error as any).status = retryResponse.status;
-          throw error;
-        }
-
-        const retryData = await retryResponse.json();
-        return retryData;
-      }
-
-      const error = new Error(`FreeTour event detail fetch failed: ${response.statusText}`);
-      (error as any).status = response.status;
-      throw error;
-    }
-
-    const data = await response.json();
-    return data;
+    return this.fetchWithReauth(`/event/${eventId}`, 'event detail');
   }
 
   async fetchAllTours(maxPages?: number): Promise<TourAPI[]> {
