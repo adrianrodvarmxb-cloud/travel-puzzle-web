@@ -38,3 +38,10 @@ describe("Auditoría UX: despliegue, buscador, Reservar, cantidades y burbuja", 
     expect(f("src/components/layout/Navbar.tsx")).toContain('data-menu-open=""');
   });
 });
+
+it('REQ-11936: la portada no recorta las sugerencias ni las tapa la franja de abajo', () => {
+  const src = readFileSync('src/components/home/v2/HeroSearch.tsx', 'utf8');
+  const hero = src.match(/<section className="([^"]+)"/)![1].split(' ');
+  expect(hero).not.toContain('overflow-hidden');
+  expect(hero).toContain('z-10');
+});
