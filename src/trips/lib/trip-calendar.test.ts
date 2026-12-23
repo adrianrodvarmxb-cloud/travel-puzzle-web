@@ -126,7 +126,7 @@ describe("REQ-10914: el calendario dice vigencia, aviso mínimo y por qué un d�
 
   it("REQ-10914: la vista trae la línea de vigencia y aviso, y los motivos del mes, en el idioma", () => {
     const view = calendarView(cal, "es");
-    expect(view.terms).toBe("Tarifas vigentes del 1 ene 2026 al 31 ene 2027 · Se pide con 48 h de anticipación");
+    expect(view.terms).toBe("Tarifas vigentes del 1 ene 2026 al 31 ene 2027 · Se pide con 2 días de anticipación");
     expect(view.months[0].why).toBe("Días tachados: antes del aviso mínimo, cerrado por el operador, sin salida ese día de la semana.");
     expect(view.months[2].why).toBe("Días tachados: fuera de la vigencia de las tarifas.");
     expect(view.months[0].quote).toBe("Por confirmar: el operador aún no publica tarifa para esa fecha.");
