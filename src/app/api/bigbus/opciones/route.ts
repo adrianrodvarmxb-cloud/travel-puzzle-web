@@ -8,6 +8,12 @@ export const dynamic = 'force-dynamic';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+// REQ-12267: fechas reales, desde ayer y a lo más 62 días (la caja pide 60).
+const rangoValido = (from: string, to: string) => {
+    const a = Date.parse(`${from}T00:00:00Z`), b = Date.parse(`${to}T00:00:00Z`);
+    return a >= Date.now() - 2 * 864e5 && b >= a && b - a <= 62 * 864e5;
+};
+
 /**
  * REQ-3423: opciones y calendario de compra directa de Big Bus para la ficha (?ref=NYC; con productId, optionId,
  * from y to trae el calendario en vivo). Sin BIGBUS_OCTO_ENABLED responde 404. Nunca devuelve el net.
@@ -27,7 +33,7 @@ export async function GET(request: Request) {
     const optionId = q.get('optionId');
     const from = q.get('from') ?? '';
     const to = q.get('to') ?? '';
-    if (!productId || !optionId || !DATE.test(from) || !DATE.test(to)) return NextResponse.json({ city });
+    if (!productId || !optionId || !DATE.test(from) || !DATE.test(to) || !rangoValido(from, to)) return NextResponse.json({ city });
     const product = city.products.find((p) => p.productId === productId);
     const option = product?.options.find((o) => o.optionId === optionId);
     if (!option) return NextResponse.json({ error: 'not_found' }, { status: 404 });

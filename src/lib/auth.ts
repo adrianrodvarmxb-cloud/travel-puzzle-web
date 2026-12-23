@@ -10,6 +10,9 @@ import { passwordLoginAllowed } from '@/accounts/lib/policy';
 import { checkWithLock } from '@/accounts/lib/login-lock';
 import { cacheKvText } from '@/cache/kv-binding';
 
+/** Hash de relleno (nadie conoce su contraseña), mismo costo que los reales. */
+const DUMMY_HASH = '$2b$10$GqY9fXgicQ2Gxbgnfe6ZIekRVmnnX9k3KRdJQerw/KHtku39Zo3KO';
+
 export const authConfig: NextAuthConfig = {
   trustHost: true, // Trust the host (fixes UntrustedHost error in development)
   providers: [
@@ -41,12 +44,13 @@ export const authConfig: NextAuthConfig = {
           },
         });
 
-        if (!user) return null;
         // REQ-1592: la contraseña solo sirve para cuentas del equipo; los clientes entran con enlace o Google.
+        // REQ-12267: un correo sin contraseña tarda lo mismo en rechazarse que uno del equipo.
+        if (!user?.password) {
+          await bcrypt.compare(password, DUMMY_HASH);
+          return null;
+        }
         if (!passwordLoginAllowed(user.role)) return null;
-
-        // Check if user has a password (OAuth users won't have one)
-        if (!user.password) return null;
 
         // Verify password
         const isValid = await checkWithLock(email, cacheKvText(), () => bcrypt.compare(password, user.password!)); // REQ-11005
