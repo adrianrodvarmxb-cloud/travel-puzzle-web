@@ -1,3 +1,5 @@
+import { requireAdmin } from '@/trips/deps';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { tutorMenor } from '@/agente/lib/cliente';
 import { REQUEST_STATUSES, REQUEST_STATUS_LABEL, type RequestStatus } from '@/trips/lib/request';
@@ -19,6 +21,7 @@ const TONO: Record<TonoReserva, string> = { ok: 'text-[#7EE2A8]', espera: 'text-
 
 /** Panel de solicitudes de cotización (gate M). */
 export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ estado?: string }> }) {
+    if (!(await requireAdmin())) redirect('/admin/entrar?callbackUrl=/admin/solicitudes'); // REQ-12231
     const q = await searchParams;
     const estado = (REQUEST_STATUSES as readonly string[]).includes(q.estado ?? '') ? (q.estado as RequestStatus) : null;
     const rows = await getPrisma().tripRequest.findMany({ where: estado ? { status: estado } : {}, orderBy: { createdAt: 'desc' }, take: 200 });
