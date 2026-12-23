@@ -68,6 +68,9 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
   const d1 = (() => { try { return getD1(); } catch { return null; } })() as unknown as D1 | null;
   if (!d1) throw new Error('sin D1 para revisar reservas por API');
   const reservaApi = await d1.prepare('SELECT provider, status FROM "OctoBooking" WHERE "requestId" = ? ORDER BY "createdAt" DESC LIMIT 1').bind(r.id).first<ReservaApi>();
+  // REQ-12255: confirmada por un proveedor sin API (migración 0041; sin la tabla no hay ninguna).
+  const confirmadaConProveedor = !!(await d1.prepare('SELECT 1 AS "x" FROM "ReservaSolicitud" WHERE "ref" = ? AND "estado" = \'confirmada\' LIMIT 1').bind(r.ref).first()
+    .catch((e) => { if (/no such table/i.test((e as Error).message)) return null; throw e; }));
   // REQ-11398 (parte 2): la reserva de Tangol la cancela Mila por el titular, tras la retención y dentro del plazo sin cargo,
   // con `cancelTangolBooking` (misma regla que Mi cuenta). Apagada (TANGOL_RESERVA_AUTO_ENABLED) o sin reserva guardada: sigue igual.
   if (pedido.accion === 'cancelar' && quien !== 'admin' && r.status !== 'closed' && reservaApi?.provider === 'tangol' && !apiSuelta(reservaApi)) {
@@ -84,7 +87,7 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
   const solicitud = { id: r.id, ref: r.ref, status: r.status, date: r.date, endDate: r.endDate, time: r.time, tripTitle: r.tripTitle };
   const ahora = new Date();
   const plan = decidirGestion({
-    accion: pedido.accion, solicitud, pagos, politica: vigente.politica, politicaFuente: vigente.fuente ?? undefined, terminosConvenio: vigente.terminosConvenio, reservaApi, ahora, // REQ-11350, REQ-11351
+    accion: pedido.accion, solicitud, pagos, politica: vigente.politica, confirmadaConProveedor, politicaFuente: vigente.fuente ?? undefined, terminosConvenio: vigente.terminosConvenio, reservaApi, ahora, // REQ-11350, REQ-11351
     nuevaFecha: pedido.nuevaFecha, nuevaHora: pedido.nuevaHora, retencionOfrecida: pedido.retencionOfrecida, aceptaSinReembolso: pedido.aceptaSinReembolso,
     dinero: dineroEncendido(env), poAprobado: pedido.poAprobado,
   });
