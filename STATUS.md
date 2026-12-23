@@ -8,6 +8,7 @@
 | REQ-12227 | Candado de 15 pasos en el correo por workflow (reemplaza REQ-11483) | NUEVO | `src/proveedores/lib/candado-proveedor.ts` | `src/proveedores/lib/candado-proveedor.test.ts` | CUMPLIDO |
 | REQ-12228 | Proceso único de alta, actualización y seguimiento | NUEVO | Proyecto: `agente-convenios/` | (definición) | EN CURSO |
 | REQ-12229 | Reglas permanentes con prueba | NUEVO | `docs/reglas-permanentes.md`, `CLAUDE.md` | `src/ops/reglas-permanentes.test.ts` | CUMPLIDO |
+| REQ-12230 | happy-dom 21 (cierra 1 falla crítica) | NUEVO | `package.json`, `package-lock.json` | `src/ops/deps-happy-dom.test.ts` | CUMPLIDO |
 
 ## Al 23-12-2026: auditoría UX/UI, segunda vuelta (solo foliado)
 
