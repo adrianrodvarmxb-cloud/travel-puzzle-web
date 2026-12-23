@@ -86,6 +86,7 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                                 </>
                             );
                             const comunes = {
+                                'aria-label': c.bookable ? [`${c.day} ${mes.label}`, c.price ?? (c.quote ? view.copy.quote : undefined)].filter(Boolean).join(', ') : undefined, // REQ-11982
                                 'data-ofrecido': c.bookable ? 'true' : 'false',
                                 'data-elegido': elegido ? 'true' : undefined,
                                 'aria-current': elegido ? ('date' as const) : undefined,

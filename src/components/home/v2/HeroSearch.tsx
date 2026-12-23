@@ -105,7 +105,7 @@ export function HeroSearch({ slides, quickCities, sceneHrefs }: { slides: HeroSl
           <p className="font-slogan mb-7 mt-2 text-3xl text-[#EAF54F] md:text-4xl">{c.heroSlogan}</p>
           <form onSubmit={submit} role="search" className="mx-auto flex max-w-2xl flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl sm:flex-row">
             <label htmlFor="home-search" className="sr-only">{c.searchPlaceholder}</label>
-            <div className="relative flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white px-4 text-left">
+            <div className="relative flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white px-4 text-left focus-within:ring-4 focus-within:ring-[#008DFF]" /* REQ-11976 */>
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#304A9F" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
               <input id="home-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={c.searchPlaceholder} className="peer min-w-0 flex-1 bg-transparent py-4 text-base text-[#0A1330] outline-none placeholder:text-transparent sm:placeholder:text-gray-500" />
               {/* REQ-173: en celular, frase corta para que no se corte; solo CSS, mismo HTML en servidor y navegador (INC-001). */}

@@ -27,10 +27,13 @@ const shapeStyles: Record<LogoShape, string> = {
   faded: 'rounded-lg opacity-70 blur-[0.5px]',
 };
 
+const LOGO_ANIMADO: boolean = false;
+
 /** REQ-11060: primero el cuadro final (≈ 2 KB) y, con el navegador libre, el video animado de ≤ 40 KB. */
 function useLogoAnimado(): boolean {
   const [animado, setAnimado] = useState(false);
   useEffect(() => {
+    if (!LOGO_ANIMADO) return; // REQ-11981: bucle sin pausa (WCAG 2.2.2)
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     let vivo = true;
     void whenIdle().then(() => { if (vivo) setAnimado(true); });
