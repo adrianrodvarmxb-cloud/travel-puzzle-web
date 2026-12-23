@@ -73,11 +73,11 @@ function factRows(lang: string): { label: string; value: string }[] {
 const ES = (): AboutContent => ({
   eyebrow: "Nosotros",
   h1: "Nosotros",
-  lead: "Somos Travel Puzzle, una agencia de viajes mexicana. Te armamos tu viaje: te ayudamos a elegir tours y traslados en tu destino, y un asesor te acompaña por WhatsApp.",
+  lead: "Somos Travel Puzzle, una agencia de viajes mexicana. Te armamos tu viaje: te ayudamos a elegir tours y traslados en tu destino, y Mila, nuestra asistente con IA, te acompaña por WhatsApp.",
   breadcrumbHome: "Inicio",
   meta: {
     title: "Agencia de viajes mexicana: quiénes somos", // REQ-11611: la marca con lo que es, para la búsqueda «Travel Puzzle»
-    description: "Conoce Travel Puzzle, agencia de viajes mexicana: te ayudamos a elegir tours y traslados en tu destino, con un asesor por WhatsApp.",
+    description: "Conoce Travel Puzzle, agencia de viajes mexicana: te ayudamos a elegir tours y traslados en tu destino, con Mila, asistente con IA, por WhatsApp.",
   },
   sections: [
     {
@@ -101,7 +101,7 @@ const ES = (): AboutContent => ({
     {
       id: "como-trabajamos", kind: "cards", status: "aprobado", eyebrow: "Cómo trabajamos", title: "Así te ayudamos",
       cards: [
-        { title: "Tú eliges la ciudad y el tour", text: "Busca por ciudad y elige tu tour. Si quieres ayuda, un asesor de Travel Puzzle te propone tours y horarios para los días que tienes." },
+        { title: "Tú eliges la ciudad y el tour", text: "Busca por ciudad y elige tu tour. Si quieres ayuda, Mila, nuestra asistente con IA, te propone tours y horarios para los días que tienes." },
         { title: "Guías locales en cada destino", text: "Los tours los operan guías y agencias de cada ciudad. Nosotros te ayudamos a elegirlos y a reservarlos." },
         { title: "Hablas con Travel Puzzle", text: "Toda la comunicación sobre tus reservas es con nosotros, por WhatsApp o en info@travelpuzzle.com.mx, de 10:00 a 14:00 y de 16:00 a 20:00 horas." },
         { title: "Reglas a la vista", text: "Las condiciones de reserva y cancelación están publicadas antes de que reserves.", link: { label: "Términos y condiciones", href: "/terminos" } },
@@ -133,7 +133,7 @@ const ES = (): AboutContent => ({
 const EN = (): AboutContent => ({
   eyebrow: "About us",
   h1: "About us",
-  lead: "We are Travel Puzzle, a Mexican travel agency. We build your trip: we help you choose tours and transfers at your destination, and an advisor is with you on WhatsApp.",
+  lead: "We are Travel Puzzle, a Mexican travel agency. We build your trip: we help you choose tours and transfers at your destination, and Mila, our AI assistant, is with you on WhatsApp.",
   breadcrumbHome: "Home",
   meta: ES().meta, // REQ-243: metadatos solo en español (D7).
   sections: [
@@ -154,7 +154,7 @@ const EN = (): AboutContent => ({
     {
       id: "como-trabajamos", kind: "cards", status: "aprobado", eyebrow: "How we work", title: "How we help you",
       cards: [
-        { title: "You choose the city and the tour", text: "Search by city and pick your tour. If you want help, a Travel Puzzle advisor will suggest tours and times for the days you have." },
+        { title: "You choose the city and the tour", text: "Search by city and pick your tour. If you want help, Mila, our AI assistant, will suggest tours and times for the days you have." },
         { title: "Local guides at every destination", text: "Tours are run by guides and agencies in each city. We help you choose and book them." },
         { title: "You talk to Travel Puzzle", text: "All communication about your bookings is with us, on WhatsApp or at info@travelpuzzle.com.mx, from 10:00 to 14:00 and 16:00 to 20:00." },
         { title: "Clear rules", text: "Booking and cancellation conditions are published before you book.", link: { label: "Terms and conditions", href: "/terminos" } },
