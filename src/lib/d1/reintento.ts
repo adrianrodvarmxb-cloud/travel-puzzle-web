@@ -1,5 +1,5 @@
 /**
- * REQ-11823: mientras un `d1 execute --file` (sync diario) importa, D1 rechaza toda consulta con «long-running
+ * REQ-11898: mientras un `d1 execute --file` (sync diario) importa, D1 rechaza toda consulta con «long-running
  * import» y la ficha sin caché daba 500. La sentencia rechazada no se ejecutó, así que repetirla es seguro.
  * shortcut: espera hasta ~5 s; si un import dura más, partir el SQL del sync en archivos chicos.
  */
