@@ -2,8 +2,11 @@ import { getPrisma } from '@/lib/prisma';
 import { createTarifasRepo } from '@/proveedores/tarifa-repo';
 import { dbDePrisma } from '@/proveedores/repository';
 import { codigoAviso, lineaConcepto, lineaPrecio, type CambioConcepto } from '@/proveedores/lib/tarifas';
-import { proveedoresEncendido, tarifaDeps } from '@/proveedores/deps';
+import { propuestasEncendido, proveedoresEncendido, tarifaDeps } from '@/proveedores/deps';
 import { vistaPrevia } from '@/proveedores/tarifa';
+import { createCambiosRepo } from '@/proveedores/cambios-repo';
+import { planPrecios } from '@/proveedores/lib/tarifas';
+import { CambiosProveedor } from '@/components/admin/CambiosProveedor';
 import { TarifaAvisoControl } from '@/components/admin/TarifaAvisoControl';
 import { TarifaViajeSelector, type ViajeElegible } from '@/components/admin/TarifaViajeSelector';
 
@@ -28,13 +31,19 @@ export default async function TarifasPage() {
     const deps = tarifaDeps(process.env as Record<string, string | undefined>);
     const agencias = new Map((await prisma.$queryRawUnsafe<{ id: string; agencyId: string | null }[]>(`SELECT "id","agencyId" FROM "Proveedor"`)).map((p) => [p.id, p.agencyId]));
     const viajes = new Map<string, ViajeElegible[]>();
-    for (const a of avisos) {
+    // REQ-10670: cambios de proveedores sin API, tras su bandera; usan los mismos viajes elegibles.
+    const cambios = propuestasEncendido(process.env as Record<string, string | undefined>) ? await createCambiosRepo(dbDePrisma(prisma as never)).paraPanel() : [];
+    for (const a of [...avisos, ...cambios.map((c) => ({ proveedorId: c.proveedorId, tarifaId: c.tipo === 'precio' && c.estado === 'propuesta' ? null : 'no-se-elige' }))]) {
         const ag = agencias.get(a.proveedorId);
         if (a.tarifaId || viajes.has(a.proveedorId)) continue;
         const filas = ag ? await prisma.trip.findMany({ where: { agencyId: ag }, select: { id: true, code: true, titleEs: true, options: true }, orderBy: { code: 'asc' }, take: 500 }) : [];
         viajes.set(a.proveedorId, filas.map((t) => ({ id: t.id, etiqueta: `${t.code} · ${t.titleEs}`, opciones: ((t.options ?? []) as unknown as { id: string; name?: string }[]).map((o) => ({ id: o.id, nombre: o.name || o.id })) })));
     }
     const previas = new Map(await Promise.all(avisos.map(async (a) => [a.id, a.tarifaId ? null : await vistaPrevia(a, deps)] as const)));
+    const enPagina = new Map(await Promise.all(cambios.filter((c) => c.tipo === 'precio' && !c.precios && c.tripId && c.optionId && c.concepto && c.netoAntes && c.netoNuevo).map(async (c) => {
+        const v = await deps.viaje!(c.tripId!);
+        return [c.id, v ? planPrecios(v, c.optionId!, [{ concepto: c.concepto!, nombre: c.nombre ?? undefined, netoAntes: c.netoAntes!, netoNuevo: c.netoNuevo! }], c.moneda) : null] as const;
+    })));
     return (
         <>
             <h1 className="font-display text-4xl font-bold text-white">Tarifas</h1>
@@ -66,6 +75,7 @@ export default async function TarifasPage() {
                     );
                 })}
             </ul>
+            {cambios.length > 0 && <CambiosProveedor cambios={cambios} nombres={nombres} viajes={viajes} previas={enPagina} />}
         </>
     );
 }

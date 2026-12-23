@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { cambiosAplicar, cambiosDeps, cambiosEncendido } from '@/proveedores/deps';
+import { cambiosAplicar, cambiosDeps, cambiosEncendido, propuestasEncendido } from '@/proveedores/deps';
 import { aplicarCambios, recibirLista } from '@/proveedores/cambios';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
 
@@ -14,6 +14,8 @@ export async function POST(request: Request) {
     const deps = cambiosDeps(env);
     const r = await recibirLista(await request.text(), deps);
     if (!r.ok) return NextResponse.json({ success: false, motivos: r.motivos }, { status: 400 });
+    // REQ-10670: si el aviso falla, las propuestas siguen en el panel.
+    if (r.propuestas && propuestasEncendido(env)) await deps.avisar(r.propuestas).catch((e: Error) => console.error('[cambios] aviso de propuestas:', e.message));
     const aplicacion = cambiosAplicar(env) ? await aplicarCambios(deps) : null;
     return NextResponse.json({ success: true, recibidos: r.recibidos, repetidos: r.repetidos, ignorados: r.ignorados, aplicacion });
 }

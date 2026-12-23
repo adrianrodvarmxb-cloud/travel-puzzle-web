@@ -1,7 +1,8 @@
 // I/O · REQ-10684, REQ-10678, REQ-10885 (plan REQ-10886, PR 2): cambios de proveedores sin API. Todo por parámetro.
 // Nada de aquí le escribe al proveedor (eso es el PR 4, como borrador). Los avisos van solo a Adri y Claudia.
 import { filtrarAlcance, leerLista, type Cambio, type Ignorado } from "./lib/cambios-lista";
-import { codigoCambio, decidirCambio, referencia, textoAplicado, textoAutorizado, textoDetenido, textoRevertido, textoSolicitud } from "./lib/cambios-regla";
+import { cambioPct, codigoCambio, decidirCambio, FALTA_VIAJE, NO_COINCIDE, referencia, textoAplicado, textoAutorizado, textoDetenido, textoRevertido, textoSolicitud, TOPE_PCT } from "./lib/cambios-regla";
+import { accionesDe, textoPropuestas } from "./lib/cambios-propuesta";
 import { aplicarPlan, planPrecios, yaRige, type CambioPrecio } from "./lib/tarifas";
 import type { DepsTarifa } from "./tarifa";
 import type { CambiosRepo, FilaCambio } from "./cambios-repo";
@@ -15,7 +16,7 @@ export interface DepsCambios extends Pick<DepsTarifa, "hoy" | "log"> {
   avisar: (texto: string) => Promise<unknown>;
   hash: (texto: string) => Promise<string>;
 }
-export type ResultadoLista = { ok: true; recibidos: number; repetidos: number; ignorados: Ignorado[] } | { ok: false; motivos: string[] };
+export type ResultadoLista = { ok: true; recibidos: number; repetidos: number; ignorados: Ignorado[]; propuestas: string | null } | { ok: false; motivos: string[] };
 export type ResultadoCambio = { ok: true; estado: FilaCambio["estado"] } | { ok: false; motivo: string };
 
 const textoDe = (c: Cambio) => (c.tipo === "precio" ? "" : c.tipo === "vigencia" ? `Del ${c.temporada.desde} al ${c.temporada.hasta}.${c.texto ? ` ${c.texto}` : ""}` : c.texto);
@@ -29,6 +30,7 @@ export async function recibirLista(raw: string, deps: DepsCambios): Promise<Resu
   const hash = await deps.hash(raw);
   const { dentro, ignorados } = filtrarAlcance(l.lista);
   let recibidos = 0, repetidos = 0;
+  const propuestas: Parameters<typeof textoPropuestas>[0] = [];
   for (const c of dentro) {
     if (await deps.repo.existe(c.id)) { repetidos++; continue; }
     const p = await deps.proveedor(c.proveedor);
@@ -42,12 +44,13 @@ export async function recibirLista(raw: string, deps: DepsCambios): Promise<Resu
       tripId: ref.tripId, optionId: ref.optionId, precios: null, autorizadoPor: null, aplicadoEn: null,
       origen: JSON.stringify({ archivo: l.lista.origen, fecha: l.lista.generadoEn, hash, fuente: c.fuente }), createdAt: deps.hoy,
     };
-    await deps.repo.crear(f, (x) => (x.estado === "por_autorizar" ? textoSolicitud(x, p.nombre) : null));
+    const creada = await deps.repo.crear(f, (x) => (x.estado === "por_autorizar" ? textoSolicitud(x, p.nombre) : null));
     await deps.repo.anotar(c.id, "recibido", "Mila", [d.estado, d.motivo].filter(Boolean).join(": "), deps.hoy);
+    if (creada.estado === "propuesta") propuestas.push({ ...creada, proveedor: p.nombre });
     recibidos++;
   }
   for (const i of ignorados) await deps.repo.anotar(i.id, "ignorado", "Mila", `${i.proveedor}: ${i.motivo}`, deps.hoy);
-  return { ok: true, recibidos, repetidos, ignorados };
+  return { ok: true, recibidos, repetidos, ignorados, propuestas: textoPropuestas(propuestas) };
 }
 
 const nombreDe = async (f: FilaCambio, deps: DepsCambios) => (await deps.proveedor(f.proveedorId))?.nombre ?? f.proveedorId;
@@ -65,7 +68,7 @@ async function aplicarUno(f: FilaCambio, deps: DepsCambios): Promise<ResultadoCa
   if (!f.precios) {
     // Otro cambio pudo aplicarse desde que llegó este: se vuelve a comparar con el neto vigente.
     const { vigente } = referencia(await deps.repo.delProveedor(f.proveedorId), f);
-    if (vigente && Math.abs(vigente - f.netoAntes) > 0.005) return detener(f, "el neto anterior no coincide con el último aplicado", deps);
+    if (vigente && Math.abs(vigente - f.netoAntes) > 0.005) return detener(f, NO_COINCIDE, deps);
     const plan = planPrecios(v, f.optionId, [{ concepto: f.concepto, nombre: f.nombre ?? undefined, netoAntes: f.netoAntes, netoNuevo: f.netoNuevo }], f.moneda);
     if (!plan.ok) return detener(f, plan.motivo, deps);
     // Se guarda antes de tocar el viaje: si algo se corta, la siguiente vuelta no calcula sobre un precio ya cambiado.
@@ -109,7 +112,12 @@ export async function aplicarCambios(deps: DepsCambios): Promise<{ aplicados: nu
 export async function autorizarCambio(numero: number, quien: string, deps: DepsCambios): Promise<ResultadoCambio> {
   const f = await deps.repo.porNumero(numero);
   if (!f) return { ok: false, motivo: "no existe ese cambio" };
-  if (f.estado !== "por_autorizar") return { ok: false, motivo: `el cambio está «${f.estado}»` };
+  if (!accionesDe(f).includes("autorizar")) return { ok: false, motivo: f.estado === "propuesta" ? `falta completarlo: ${f.motivo}` : `el cambio está «${f.estado}»` };
+  if (f.tipo !== "precio") { // REQ-10670: aprobado; alguien lo carga en la ficha y luego lo marca
+    await deps.repo.guardar(f.id, { estado: "por_aplicar", autorizadoPor: quien, motivo: "" }, deps.hoy);
+    await deps.repo.anotar(f.id, "autorizado", quien, "", deps.hoy);
+    return { ok: true, estado: "por_aplicar" };
+  }
   const a = { ...f, estado: "por_aplicar" as const, autorizadoPor: quien };
   await deps.repo.guardar(f.id, { estado: a.estado, autorizadoPor: quien, motivo: "", avisoPendiente: textoAutorizado(a, await nombreDe(f, deps)) }, deps.hoy);
   await deps.repo.anotar(f.id, "autorizado", quien, "", deps.hoy);
@@ -134,6 +142,34 @@ export async function revertirCambio(numero: number, quien: string, deps: DepsCa
   await deps.repo.anotar(f.id, "revertido", quien, "", deps.hoy);
   await avisarYRegistrar(deps);
   return { ok: true, estado: "revertido" };
+}
+
+/** Liga un cambio de precio a su viaje y opción. Si solo faltaba eso, queda listo o pide autorización según el tope. */
+// REQ-10670, REQ-10684
+export async function ligarCambio(numero: number, tripId: string, optionId: string, quien: string, deps: DepsCambios & { esSuyo: (proveedorId: string, tripId: string) => Promise<boolean> }): Promise<ResultadoCambio> {
+  const f = await deps.repo.porNumero(numero);
+  if (!f) return { ok: false, motivo: "no existe ese cambio" };
+  if (!accionesDe(f).includes("ligar")) return { ok: false, motivo: `el cambio está «${f.estado}»` };
+  if (!(await deps.esSuyo(f.proveedorId, tripId))) return { ok: false, motivo: "ese viaje no es de este proveedor" };
+  const v = await deps.viaje(tripId);
+  if (!v?.options.some((o) => o.id === optionId)) return { ok: false, motivo: "no encontré esa opción del viaje" };
+  const estado = f.motivo !== FALTA_VIAJE ? f.estado : Math.abs(cambioPct(f.netoAntes!, f.netoNuevo!)) <= TOPE_PCT + 1e-9 ? "por_aplicar" : "por_autorizar";
+  const aviso = estado === "por_autorizar" ? { avisoPendiente: textoSolicitud(f, await nombreDe(f, deps)) } : {};
+  await deps.repo.guardar(f.id, { tripId, optionId, estado, motivo: estado === "propuesta" ? f.motivo : "", ...aviso }, deps.hoy);
+  await deps.repo.anotar(f.id, "ligado", quien, `${tripId} ${optionId}`, deps.hoy);
+  return { ok: true, estado };
+}
+
+/** «Ya está en la ficha» para un texto aprobado, o descartar un cambio que no va. */
+// REQ-10670
+export async function cerrarCambio(numero: number, accion: "cargado" | "descartar", quien: string, deps: DepsCambios): Promise<ResultadoCambio> {
+  const f = await deps.repo.porNumero(numero);
+  if (!f) return { ok: false, motivo: "no existe ese cambio" };
+  if (!accionesDe(f).includes(accion)) return { ok: false, motivo: `el cambio está «${f.estado}»` };
+  const estado = accion === "cargado" ? "aplicado" : "descartado";
+  await deps.repo.guardar(f.id, { estado, avisoPendiente: null, ...(estado === "aplicado" && { aplicadoEn: deps.hoy }) }, deps.hoy);
+  await deps.repo.anotar(f.id, estado, quien, "", deps.hoy);
+  return { ok: true, estado };
 }
 
 async function avisarYRegistrar(deps: DepsCambios) {

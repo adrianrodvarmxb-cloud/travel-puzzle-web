@@ -5,6 +5,8 @@ import { validarCambio, type Cambio, type TipoCambio } from "./cambios-lista";
 import { lineaConcepto, lineaPrecio, type CambioPrecio, type Concepto, type Moneda } from "./tarifas";
 
 export const TOPE_PCT = 20; // REQ-10684, PO 15-11-2026
+export const FALTA_VIAJE = "falta elegir el viaje y la opción";
+export const NO_COINCIDE = "el neto anterior no coincide con el último aplicado";
 export type EstadoCambio = "propuesta" | "por_autorizar" | "por_aplicar" | "aplicado" | "revertido" | "descartado";
 
 export interface CambioPrevio {
@@ -35,13 +37,14 @@ export function referencia(previos: CambioPrevio[], c: PrecioDe): Referencia {
 export function decidirCambio(c: Cambio, ref: Referencia): Decision {
   const propuesta = (motivo: string, netoAntes: number | null = null): Decision => ({ estado: "propuesta", motivo, netoAntes });
   const v = validarCambio(c);
-  if (c.tipo !== "precio" || !v.aplicableSolo) return propuesta(v.motivos.join("; "));
+  if (c.tipo !== "precio") return propuesta(v.motivos.join("; "));
+  const antes = c.neto.anterior ?? ref.vigente ?? null;
+  if (!v.aplicableSolo) return propuesta(v.motivos.join("; "), antes);
   if (!c.concepto) return propuesta("no dice a qué precio aplica (adulto, niño, temporada, extra)");
-  const antes = c.neto.anterior ?? ref.vigente;
   if (!antes) return propuesta("falta el neto anterior para medir el cambio");
-  if (ref.vigente && !igual(antes, ref.vigente)) return propuesta("el neto anterior no coincide con el último aplicado", antes);
+  if (ref.vigente && !igual(antes, ref.vigente)) return propuesta(NO_COINCIDE, antes);
   if (igual(antes, c.neto.monto)) return { estado: "descartado", motivo: "el neto es el mismo que ya rige", netoAntes: antes };
-  if (!ref.tripId || !ref.optionId) return propuesta("falta elegir el viaje y la opción", antes);
+  if (!ref.tripId || !ref.optionId) return propuesta(FALTA_VIAJE, antes);
   // El margen de 1e-9 evita que un 20 % exacto pase del tope por redondeo binario.
   return Math.abs(cambioPct(antes, c.neto.monto)) <= TOPE_PCT + 1e-9
     ? { estado: "por_aplicar", motivo: "", netoAntes: antes }

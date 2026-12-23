@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
-import { aplicarCambios, autorizarCambio, recibirLista, revertirCambio, type DepsCambios } from "./cambios";
+import { aplicarCambios, autorizarCambio, cerrarCambio, ligarCambio, recibirLista, revertirCambio, type DepsCambios } from "./cambios";
 import { createCambiosRepo } from "./cambios-repo";
 import type { ViajePrecios } from "./lib/tarifas";
 
@@ -16,7 +16,8 @@ function mundo(hoy = "2027-04-02T18:00:00Z") {
   const viaje: { v: ViajePrecios } = { v: { titulo: "Ruta", moneda: "USD", options: [{ id: "o1", name: "Clásica", adult: 1300, child: 700 }], extras: [], seasons: [] } };
   const avisos: string[] = [];
   const estado = { avisoFalla: false, guardados: 0 };
-  const deps: DepsCambios = {
+  const deps: DepsCambios & { esSuyo: (p: string, t: string) => Promise<boolean> } = {
+    esSuyo: async (_p, t) => t === "t1",
     repo: createCambiosRepo({ all: async (s, ...p) => d.prepare(s).all(...p) as never, run: async (s, ...p) => { d.prepare(s).run(...p); } }),
     hoy, proveedor: async (id) => (id === "demo" ? { id, nombre: "Demo Viajes" } : null),
     viaje: async () => structuredClone(viaje.v), guardarViaje: async (_t, v) => { viaje.v = v; estado.guardados++; },
@@ -142,5 +143,48 @@ describe("REQ-10678: regreso en un paso", () => {
     w.viaje.v.options[0].adult = 1500;
     expect(await revertirCambio(2, "Adri", w.deps)).toMatchObject({ ok: false });
     expect(w.viaje.v.options[0].adult).toBe(1500);
+  });
+});
+
+describe("REQ-10670: propuestas en el panel", () => {
+  it("REQ-10670: al elegir el viaje, un cambio completo de hasta 20 % se aplica y uno mayor pide autorización", async () => {
+    const w = mundo();
+    const r = await recibirLista(lista(precio("a", 1000, 1100), precio("b", 1000, 1300, { concepto: "nino" })), w.deps);
+    expect(r.ok && r.propuestas).toMatch(/2 propuestas/);
+    expect(await ligarCambio(1, "ajeno", "o1", "Adri", w.deps)).toMatchObject({ ok: false, motivo: "ese viaje no es de este proveedor" });
+    expect(await ligarCambio(1, "t1", "o1", "Adri", w.deps)).toEqual({ ok: true, estado: "por_aplicar" });
+    expect(await ligarCambio(2, "t1", "o1", "Adri", w.deps)).toEqual({ ok: true, estado: "por_autorizar" });
+    expect((await aplicarCambios(w.deps)).aplicados).toBe(1);
+    expect(w.viaje.v.options[0]).toMatchObject({ adult: 1430, child: 700 });
+    expect(w.avisos.some((t) => /C-2 necesita autorización/.test(t))).toBe(true);
+  });
+  it("REQ-10678: un precio sin doble lectura no se aplica al elegir el viaje; solo con el sí de una persona", async () => {
+    const w = mundo();
+    await recibirLista(lista(precio("a", 1000, 1100, { neto: { monto: 1100, moneda: "USD", anterior: 1000 } })), w.deps);
+    await ligarCambio(1, "t1", "o1", "Adri", w.deps);
+    await aplicarCambios(w.deps);
+    expect(w.viaje.v.options[0].adult).toBe(1300);
+    // el neto anterior se guarda aunque falte la doble lectura, para que se pueda autorizar
+    expect(await autorizarCambio(1, "Adri", w.deps)).toEqual({ ok: true, estado: "aplicado" });
+    expect(w.viaje.v.options[0].adult).toBe(1430);
+  });
+  it("REQ-10670: una descripción aprobada no toca la ficha y se cierra cuando alguien dice que ya está cargada", async () => {
+    const w = mundo();
+    await recibirLista(lista({ id: "d", proveedor: "demo", tipo: "descripcion", producto: "Ruta", texto: "Texto nuevo", fuente: { mensajeId: "<m@x>", fecha: "2027-03-01" } }), w.deps);
+    expect(await cerrarCambio(1, "cargado", "Adri", w.deps)).toMatchObject({ ok: false });
+    expect(await autorizarCambio(1, "Adri", w.deps)).toEqual({ ok: true, estado: "por_aplicar" });
+    await aplicarCambios(w.deps);
+    expect(w.estado.guardados).toBe(0);
+    expect(w.fila("d").estado).toBe("por_aplicar");
+    expect(await cerrarCambio(1, "cargado", "Claudia", w.deps)).toEqual({ ok: true, estado: "aplicado" });
+    expect(w.bitacora("d")).toEqual(["recibido", "autorizado", "aplicado"]);
+  });
+  it("REQ-10670: descartar cierra el cambio y cancela su aviso", async () => {
+    const w = await conLiga();
+    await recibirLista(lista(precio("a", 1000, 1300)), w.deps);
+    expect(await cerrarCambio(2, "descartar", "Adri", w.deps)).toEqual({ ok: true, estado: "descartado" });
+    await aplicarCambios(w.deps);
+    expect(w.avisos).toEqual([]);
+    expect((await w.deps.repo.paraPanel()).map((f) => f.id)).toEqual(["base"]);
   });
 });

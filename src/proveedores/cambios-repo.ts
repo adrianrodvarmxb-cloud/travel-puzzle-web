@@ -6,7 +6,7 @@ export interface FilaCambio extends CambioPrevio {
   numero: number; proveedorId: string; texto: string; netoAntes: number | null; desde: string | null; motivo: string;
   precios: string | null; autorizadoPor: string | null; avisoPendiente: string | null; origen: string; createdAt: string;
 }
-export type AccionCambio = "recibido" | "ignorado" | "autorizado" | "aplicado" | "revertido" | "detenido";
+export type AccionCambio = "recibido" | "ignorado" | "autorizado" | "aplicado" | "revertido" | "detenido" | "ligado" | "descartado";
 export type CambioParcial = Partial<Pick<FilaCambio, "estado" | "motivo" | "tripId" | "optionId" | "precios" | "autorizadoPor" | "aplicadoEn" | "avisoPendiente">>;
 
 const COLS = ["id", "numero", "proveedorId", "tipo", "producto", "texto", "concepto", "nombre", "netoAntes", "netoNuevo", "moneda", "desde", "estado", "motivo",
@@ -29,6 +29,12 @@ export function createCambiosRepo(db: Db) {
     },
     async porEstado(estado: EstadoCambio): Promise<FilaCambio[]> {
       return db.all<FilaCambio>(`SELECT * FROM "ProveedorCambio" WHERE "estado"=? ORDER BY "numero"`, estado);
+    },
+    /** REQ-10670: lo que se ve en el panel: todo lo abierto y lo último aplicado, por si hay que revertir. */
+    async paraPanel(): Promise<FilaCambio[]> {
+      return db.all<FilaCambio>(`SELECT * FROM "ProveedorCambio" WHERE "estado" IN ('por_autorizar','propuesta','por_aplicar')
+        OR "id" IN (SELECT "id" FROM "ProveedorCambio" WHERE "estado"='aplicado' ORDER BY "aplicadoEn" DESC LIMIT 20)
+        ORDER BY CASE "estado" WHEN 'por_autorizar' THEN 0 WHEN 'propuesta' THEN 1 WHEN 'por_aplicar' THEN 2 ELSE 3 END, "numero" DESC LIMIT 200`);
     },
     async conAviso(): Promise<FilaCambio[]> {
       return db.all<FilaCambio>(`SELECT * FROM "ProveedorCambio" WHERE "avisoPendiente" IS NOT NULL ORDER BY "numero"`);

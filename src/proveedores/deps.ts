@@ -30,10 +30,15 @@ import { priceFrom } from "../trips/lib/pricing";
 // REQ-10885: la entrada de la lista diaria solo registra; aplicar y avisar va tras su propia bandera (REQ-10684).
 export const cambiosEncendido = (env: Record<string, string | undefined>) => proveedoresEncendido(env) && env.PROVEEDORES_CAMBIOS_ON === "true";
 export const cambiosAplicar = (env: Record<string, string | undefined>) => cambiosEncendido(env) && env.PROVEEDORES_CAMBIOS_APLICAR_ON === "true";
-export function cambiosDeps(env: Record<string, string | undefined>, hoy = new Date().toISOString()): DepsCambios {
+export const propuestasEncendido = (env: Record<string, string | undefined>) => cambiosEncendido(env) && env.PROVEEDORES_CAMBIOS_PROPUESTAS_ON === "true"; // REQ-10670
+export function cambiosDeps(env: Record<string, string | undefined>, hoy = new Date().toISOString()): DepsCambios & { esSuyo: (proveedorId: string, tripId: string) => Promise<boolean> } {
   const t = tarifaDeps(env, hoy);
   return {
     repo: createCambiosRepo(dbDePrisma(getPrisma() as never)), hoy, log: console.log, proveedor: t.proveedor, viaje: t.viaje!, guardarViaje: t.guardarViaje!,
+    async esSuyo(proveedorId, tripId) {
+      const agencyId = (await t.proveedor(proveedorId))?.agencyId;
+      return !!agencyId && !!(await getPrisma().trip.findFirst({ where: { id: tripId, agencyId }, select: { id: true } }));
+    },
     avisar: (texto) => proveedoresDeps(env).avisarPO("Cambio de precio de un proveedor", texto),
     hash: async (s) => Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))).toString("hex"),
   };

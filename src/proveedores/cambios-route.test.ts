@@ -8,7 +8,7 @@ import { POST } from "@/app/api/proveedores/cambios/route";
 
 const pedir = (clave?: string) => POST(new Request("https://x/api/proveedores/cambios", { method: "POST", body: "{}", headers: clave ? { authorization: `Bearer ${clave}` } : {} }));
 beforeEach(() => {
-  m.recibir.mockReset().mockResolvedValue({ ok: true, recibidos: 1, repetidos: 0, ignorados: [] });
+  m.recibir.mockReset().mockResolvedValue({ ok: true, recibidos: 1, repetidos: 0, ignorados: [], propuestas: null });
   m.aplicar.mockReset().mockResolvedValue({ aplicados: 1, errores: [] });
   vi.stubEnv("PROVEEDORES_CAMBIOS_SECRET", "clave-de-prueba"); vi.stubEnv("PROVEEDORES_MILA_ON", "true");
 });
