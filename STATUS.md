@@ -3356,3 +3356,4 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | REQ-12235 | Una ruta rara no tumba la pasarela | NUEVO (escaneo 23-12) | `gateway/lib/ruta.js`, `server.js` | `gateway/lib/ruta.test.js` | CUMPLIDO |
 | REQ-12236 | Humo sin direcciones de prueba públicas | NUEVO (tarjeta 23-12) | `worker.ts`, `smoke.ts`, `version-humo.ts`, workflows, `wrangler.jsonc` | `src/ops/lib/version-humo.test.ts` | CUMPLIDO |
 | REQ-12237 | Sin avisos críticos de librerías | NUEVO (23-12) | `package.json`, `package-lock.json` | `src/ops/dependencias-criticas.test.ts` | CUMPLIDO |
+| REQ-12238 | Búsquedas poco repetidas se borran a los 30 días | NUEVO (dictamen 23-12) | `src/search/lib/search-log.ts`, `log.ts` | `src/search/lib/search-log.test.ts` | CUMPLIDO |
