@@ -28,6 +28,14 @@ export interface BookingRef {
   children: number;
 }
 
+export interface BookingMessage {
+  id: number;
+  isOwn: number;
+  userName: string;
+  message: string;
+  createdAt: number;
+}
+
 export class GatewayError extends Error {
   constructor(message: string, readonly status: number, readonly errorCode: number | null) {
     super(message);
@@ -80,6 +88,9 @@ export function createGatewayClient({ url, secret, fetch, now = Date.now, timeou
     cancelBooking: (p: BookingRef) => call<{ refNumber: string }>("cancelBooking", p),
     editBooking: (p: BookingRef) => call<Booking>("editBooking", p),
     getEventForEdit: (eventId: number, refNumber: string) => call<unknown>("getEventForEdit", { eventId, refNumber }),
+    // REQ-12273
+    getMessages: (refNumber: string) => call<{ messages: BookingMessage[] }>("getMessages", { refNumber }),
+    sendMessage: (refNumber: string, message: string) => call<{ message: BookingMessage }>("sendMessage", { refNumber, message }),
     createPayment: (p: { refNumber: string; successUrl: string; cancelUrl: string }) =>
       call<{ paymentUrl: string; checkoutSessionId: string; createdAt: string; expiresAt: string }>("createPayment", p),
     getPaymentStatus: (checkoutSessionId: string) => call<{ refNumber: string; paymentStatus: number }>("getPaymentStatus", { checkoutSessionId }),
