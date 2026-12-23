@@ -37,7 +37,7 @@ export async function carritoDeps(host: string | null = null): Promise<CarritoDe
                 ficha: load.ficha, plan: panelPlan(load.ficha, planFlags),
                 // REQ-11723: un viaje personalizado no tiene salidas ni opciones; sigue por cotizar.
                 ...(t.kind === 'personalizado' ? {} : { viaje: {
-                    options: t.options, availability: t.availability, minNoticeHours: t.minNoticeHours, extras: t.extras,
+                    options: t.options, availability: t.availability, minNoticeHours: t.minNoticeHours, extras: t.extras, priceNote: t.priceNote,
                     textos: { opciones: t.options.map((o) => L(`options.${o.id}.name`, o.name)), extras: t.extras.map((x, i) => ({ name: L(`extras.${i}.name`, x.name) })) },
                 } }),
             };

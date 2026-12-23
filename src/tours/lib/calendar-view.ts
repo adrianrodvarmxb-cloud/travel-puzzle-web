@@ -78,6 +78,16 @@ const TEXTOS: Record<string, Pick<CalendarCopy, "title" | "note" | "closed" | "p
   it: { title: "Date e prezzi", note: "Prezzo per adulto per ogni data. La data si conferma alla prenotazione.", closed: "Nessuna partenza", prev: "Mese precedente", next: "Mese successivo", quote: "Prezzo su richiesta" },
 };
 
+// REQ-11962
+const NOTA_GRUPO: Record<string, string> = {
+  es: "Precio por grupo de cada fecha. La fecha se confirma al apartar.",
+  en: "Price per group for each date. The date is confirmed when you book.",
+  pt: "Preço por grupo em cada data. A data se confirma na reserva.",
+  de: "Preis pro Gruppe für jedes Datum. Das Datum wird bei der Buchung bestätigt.",
+  fr: "Prix par groupe pour chaque date. La date est confirmée à la réservation.",
+  it: "Prezzo per gruppo per ogni data. La data si conferma alla prenotazione.",
+};
+
 // REQ-3469
 export function calendarCopy(lang: string): CalendarCopy {
   const l = MESES[lang] ? lang : "en";
@@ -125,6 +135,6 @@ export function calendarView(cal: ProviderCalendar, lang: string): CalendarViewM
     weekdays: copy.weekdays,
     currency: cal.currency,
     start: cal.start,
-    copy: { title: copy.title, note: copy.note, closed: copy.closed, prev: copy.prev, next: copy.next, quote: copy.quote },
+    copy: { title: copy.title, note: cal.porGrupo ? NOTA_GRUPO[MESES[lang] ? lang : "en"] : copy.note, closed: copy.closed, prev: copy.prev, next: copy.next, quote: copy.quote },
   };
 }

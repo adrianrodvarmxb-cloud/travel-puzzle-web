@@ -45,11 +45,13 @@ export function estimateFor(
   option: { id: string; adult: number | null; child: number | null; infant: number | null } | null,
   pax: { adults: number; children: number; infants: number },
   date: string,
-  av: DayAvailability
+  av: DayAvailability,
+  grupo = false // REQ-11962: el precio es del grupo entero
 ): number | null {
   if (!option || option.adult === null) return null;
   const day = dayPrice(date, { ...av, validFrom: null, validTo: null, closedDates: [], weekdays: [], weekdayRules: [] }, option);
   if (day.status !== "open") return null;
+  if (grupo) return day.adult;
   const m = minorUnits(option, day.adult); // REQ-11166
   return pax.adults * day.adult + pax.children * m.child + pax.infants * m.infant;
 }

@@ -21,6 +21,7 @@ import { TripMeetingPoints } from '@/components/trips/TripMeetingPoints';
 import { TripRequestForm } from '@/components/trips/TripRequestForm';
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
 import { calendarViewFinal } from '@/ficha/lib/calendar-pesos'; // REQ-11458
+import { porGrupo } from '@/trips/lib/pricing'; // REQ-11962
 import { isTripCalendarEnabled, tripCalendar } from '@/trips/lib/trip-calendar'; // REQ-10863
 import { BigBusBuyBox } from '@/components/trips/BigBusBuyBox';
 import { bigBusRefForTrip } from '@/octo/lib/public-view';
@@ -97,7 +98,7 @@ export async function TripDetailView({ data, path, breadcrumbs, nav, prellenado 
     // REQ-10863 (plan REQ-3454, G1–G5 = A): calendario con precio por día del viaje, tras TRIP_CALENDAR_ENABLED. Apagada, o sin
     // un solo día que salga en la ventana, queda en null y la ficha se ve como hoy (nunca un calendario vacío ni un neto).
     const calendario = isTripCalendarEnabled(env.TRIP_CALENDAR_ENABLED)
-        ? (() => { const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 }); return cal ? calendarViewFinal(cal, fx, lang) : null; /* REQ-11458 */ })()
+        ? (() => { const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours, porGrupo: porGrupo(trip.priceNote) }, { today: new Date().toISOString().slice(0, 10), months: 6 }); return cal ? calendarViewFinal(cal, fx, lang) : null; /* REQ-11458 */ })()
         : null;
     // REQ-3423
     const bigBusRef = bigBusOctoConfig(process.env as Record<string, string | undefined>) ? bigBusRefForTrip(trip.id, Object.keys(bigBusCities).filter((k) => !k.startsWith('_')), trip.code, bigBusCities._codigos) : null;
@@ -143,7 +144,7 @@ export async function TripDetailView({ data, path, breadcrumbs, nav, prellenado 
                                         {trip.options.map((o) => (
                                             <div key={o.id} className="rounded-xl border border-white/10 p-4">
                                                 <p className="font-semibold text-white">{L(`options.${o.id}.name`, o.name)}{(() => { const m = o.mode === 'private' ? c.private : c.group; return L(`options.${o.id}.name`, o.name).toLowerCase() === m.toLowerCase() ? null : <span className="text-xs text-[#A9B6D6]"> · {m}</span>; })()}</p>
-                                                <p className="mt-1 text-sm">{c.adult}: {opt(o.adult)}{o.child !== null ? ` · ${c.child(o.childAgeMin, o.childAgeMax)}: ${opt(o.child)}` : ''}{o.infant !== null ? ` · ${c.infant}: ${opt(o.infant)}` : ''}</p>
+                                                <p className="mt-1 text-sm">{porGrupo(trip.priceNote) ? c.perGroup : c.adult}: {opt(o.adult)}{o.child !== null ? ` · ${c.child(o.childAgeMin, o.childAgeMax)}: ${opt(o.child)}` : ''}{o.infant !== null ? ` · ${c.infant}: ${opt(o.infant)}` : ''}</p>
                                             </div>
                                         ))}
                                         {trip.extras.length > 0 && (
@@ -176,7 +177,7 @@ export async function TripDetailView({ data, path, breadcrumbs, nav, prellenado 
                             )}
                         </div>
                         <aside className="space-y-5">
-                            <TripPriceBox price={card.price} c={c} whatsappUrl={wa} policy={SHOW_POLICY_ON_PAGE ? policy : undefined} />
+                            <TripPriceBox porGrupo={porGrupo(trip.priceNote)} price={card.price} c={c} whatsappUrl={wa} policy={SHOW_POLICY_ON_PAGE ? policy : undefined} />
                             {/* REQ-10863: fechas y precios por día (tras TRIP_CALENDAR_ENABLED). Si falla el pintado, la sección se oculta y la ficha sigue. */}
                             {calendario && (
                                 <SectionBoundary name="calendario-viaje">
@@ -200,7 +201,7 @@ export async function TripDetailView({ data, path, breadcrumbs, nav, prellenado 
                                 options={trip.options.map((o) => ({ ...o, name: L(`options.${o.id}.name`, o.name) }))} availability={trip.availability}
                                 minNoticeHours={trip.minNoticeHours} hotelPickup={trip.hotelPickup} policy={policy.text}
                                 policyItems={cancel} policyTitle={c.cancellation} closeLabel="OK" bookTitle={steps.formTitle} bookNote={steps.formNote} prellenado={prellenado}
-                                rates={fx} cardHold={isCardHoldEnabled(env.STRIPE_HOLD_ENABLED)} /* REQ-11374 */ />
+                                rates={fx} cardHold={isCardHoldEnabled(env.STRIPE_HOLD_ENABLED)} /* REQ-11374 */ porGrupo={porGrupo(trip.priceNote)} />
                             <div className="rounded-2xl border border-white/10 bg-[#121D45] p-5 text-sm text-[#D5DCEE]">
                                 <ul className="space-y-2">
                                     {trip.languages.length > 0 && <li>{/* REQ-146 */}{isAudio ? '🎧' : '🗣️'} {languagesLabel(trip, c)}{isAudio ? ' ' : ': '}{languageNames.join(', ')}</li>}
