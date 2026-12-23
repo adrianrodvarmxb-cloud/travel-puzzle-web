@@ -9,7 +9,9 @@ describe("descripciones propias", () => {
       for (const l of IDIOMAS) {
         const html = descripcionPropiaHtml(...(clave.split(":") as [string, string]), l);
         expect(html, `${clave} ${l}`).toBeTruthy();
-        expect(porIdioma[l].destacan.length).toBeGreaterThanOrEqual(3);
+        const n = porIdioma[l].destacan.length; // 0 = sin reseñas reales: la sección se omite
+        expect(n === 0 || n >= 3, `${clave} ${l}`).toBe(true);
+        expect(html).not.toContain("<ul></ul>");
         expect(html).not.toMatch(/gratis|gratuit|kostenlos|\bfree\b(?! time)|[$€£]|tangol|tripadvisor|losviajeros|civitatis/i);
         if (l === "es") expect(html).not.toMatch(/(?<!\p{L})(podés|tenés|vení|llevá|reservá|recorré|disfrutá|conocé|elegí|revisá)(?!\p{L})/iu);
       }
