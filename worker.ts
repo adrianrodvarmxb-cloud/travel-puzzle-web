@@ -17,6 +17,7 @@ import { tocaCorrerLargas } from "./src/seo/lib/descripcion-larga"; // REQ-11702
 import { tocaResumenDiarioCron } from "./src/proveedores/lib/resumen-diario";
 import { conBanderas } from "./src/site/lib/banderas";
 import { limitPost, type RateLimiter } from "./src/ops/lib/limite-post";
+import { conVersion } from "./src/ops/lib/version-humo";
 
 interface Env {
   CRON_SECRET?: string;
@@ -40,7 +41,8 @@ export default {
     const env = conBanderas(rawEnv); // REQ-11662: banderas de FLAGS; la variable vieja manda
     const limited = await limitPost(request, env.POST_LIMIT); // REQ-11005
     if (limited) return limited;
-    return serveWithCache(request, () => handler.fetch(request, env, ctx), (caches as unknown as { default: PageCache }).default, ctx, { build: env.CF_VERSION_METADATA?.id ?? "" });
+    const res = await serveWithCache(request, () => handler.fetch(request, env, ctx), (caches as unknown as { default: PageCache }).default, ctx, { build: env.CF_VERSION_METADATA?.id ?? "" });
+    return conVersion(res, env.CF_VERSION_METADATA?.id ?? ""); // REQ-12236
   },
 
   async email(message: IncomingEmail, rawEnv: Env, ctx: WorkerContext) {
