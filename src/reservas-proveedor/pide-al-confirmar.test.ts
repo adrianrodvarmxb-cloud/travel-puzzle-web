@@ -35,7 +35,9 @@ describe("REQ-11871: Gran Lujo de Fantástica China fija la cancelación en cada
     const sin = await responderEnlace(t.token, FORM, t.deps);
     expect(sin.status).toBe(400);
     expect(sin.html).toContain("importe de cancelación");
-    expect((await responderEnlace(t.token, { ...FORM, cancelacion: "30 % desde el 1 de febrero" }, t.deps)).status).toBe(200);
+    const con = await responderEnlace(t.token, { ...FORM, cancelacion: "30 % desde el 1 de febrero" }, t.deps);
+    expect(con.status).toBe(200);
+    expect(con.html).not.toContain("algo cambió"); // se le pidió el dato: no cambió nada
     expect(await t.repo.porFolio(REF)).toMatchObject({ estado: "revision", detalle: { cancelacion: "30 % desde el 1 de febrero", motivos: ["cancelacion"] } });
     expect(t.avisos[0]).toContain("Cancelación y partes no reembolsables: 30 % desde el 1 de febrero");
   });

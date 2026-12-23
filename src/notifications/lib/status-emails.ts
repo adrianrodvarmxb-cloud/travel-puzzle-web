@@ -353,7 +353,7 @@ const T = {
       hero: "Deine Buchung wurde storniert",
       intro: (n: string) => `Hallo ${n}, der Zahlungslink ist abgelaufen und wir haben keine Zahlung erhalten. Deshalb haben wir die Buchung storniert und den Platz freigegeben. Dir wurde nichts berechnet. Wenn du trotzdem teilnehmen möchtest, kannst du erneut buchen.`,
       reason: "",
-      cta: "Will ich noch einmal",
+      cta: "Ich möchte es noch einmal",
       moreTitle: (c: string | null) => (c ? `Weitere Erlebnisse in ${c}` : "Weitere Ideen für deine Reise"),
     },
     ref: "Buchungsnummer", when: "Wann", who: "Wer", lang: "Sprache", tour: "Tour",

@@ -15,7 +15,7 @@ const T = {
     precio: "El precio de la solicitud se mantiene (sin cargos ni suplementos nuevos)", notaAviso: "Si escribe una nota o el precio cambia, revisamos con el viajero antes de cobrar.", // REQ-11375
     cancelacion: "Importe de cancelación y partes no reembolsables, desde cuándo (obligatorio)", emergencia: "Teléfono de emergencias 24 h para el viajero, con código de país (obligatorio)", // REQ-11871 REQ-11872
     confirmo: "Confirmo la reserva", rechazo: "No hay lugar", motivo: "Motivo (opcional)",
-    hecho: { confirmada: "Gracias: la reserva quedó confirmada.", revision: "Gracias: recibimos su confirmación y la revisamos con el viajero porque algo cambió.", rechazada: "Gracias por avisarnos: registramos que no hay lugar." },
+    hecho: { confirmada: "Gracias: la reserva quedó confirmada.", revision: "Gracias: recibimos su confirmación y la revisamos con el viajero antes de cerrarla.", rechazada: "Gracias por avisarnos: registramos que no hay lugar." },
     invalido: { formato: "Este enlace no es válido.", firma: "Este enlace no es válido.", vencido: "Este enlace venció. Respondan el correo, por favor.", usado: "Este enlace ya se usó o la solicitud ya se cerró. Si algo cambió, respondan el correo.",
       // REQ-11348: el viajero canceló o cambió la fecha: el enlace ya no está vigente y no confirma nada.
       cancelada: "Esta solicitud ya no está vigente: el viajero la canceló o pidió otra fecha. No hace falta confirmarla. Si ya la habían reservado, respondan el correo, por favor." },
@@ -27,7 +27,7 @@ const T = {
     precio: "The price of this request stays the same (no new charges or supplements)", notaAviso: "If you add a note or the price changes, we'll check with the traveler before charging.", // REQ-11375
     cancelacion: "Cancellation charge and non-refundable parts, from when (required)", emergencia: "24 h emergency phone for the traveler, with country code (required)",
     confirmo: "I confirm the booking", rechazo: "No availability", motivo: "Reason (optional)",
-    hecho: { confirmada: "Thank you: the booking is confirmed.", revision: "Thank you: we received your confirmation and will check the changes with the traveler.", rechazada: "Thank you for letting us know: no availability recorded." },
+    hecho: { confirmada: "Thank you: the booking is confirmed.", revision: "Thank you: we received your confirmation and will review it with the traveler before closing it.", rechazada: "Thank you for letting us know: no availability recorded." },
     invalido: { formato: "This link is not valid.", firma: "This link is not valid.", vencido: "This link has expired. Please reply to the email.", usado: "This link was already used or the request is closed. If anything changed, please reply to the email.",
       cancelada: "This request is no longer valid: the traveler cancelled it or asked for another date. There is no need to confirm it. If you had already booked it, please reply to the email." },
     faltan: "Missing:",
