@@ -5,6 +5,7 @@
  * (precio null, traslado null): nunca se inventa. Puro.
  */
 import type { FichaOption, FichaPrice } from "./model";
+import { nombresDeOpciones } from "./promesas"; // REQ-11971
 
 export interface TourOptionRecord {
   code: string;
@@ -60,5 +61,5 @@ export function optionsWithRecords(options: readonly FichaOption[], records: rea
     seen.add(rec.code);
     out.push({ id: rec.code, name: rec.startTime ? `${title} · ${rec.startTime}` : title, price: priceOf(rec), transferIncluded: typeof rec.transferIncluded === "boolean" ? rec.transferIncluded : null, startTime: rec.startTime });
   }
-  return out;
+  return nombresDeOpciones(out, new Map(records.map((r) => [r.code, r.description]))); // REQ-11971
 }
