@@ -12,7 +12,7 @@ const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1
 // REQ-099: description de la home con los destinos principales.
 export function homeDescription(destinations: string[]): string {
   const where = destinations.length ? ` en ${list(destinations)}` : " en todo el mundo";
-  return clip(`Free tours, experiencias y traslados${where}, con guías locales y un asesor en español por WhatsApp.`);
+  return clip(`Free tours, experiencias y traslados${where}, con guías locales y Mila, asistente con IA, por WhatsApp.`);
 }
 
 // REQ-11273 (sitelinks, como en Valor Proyectos): toda página indexable lleva «Sección | Travel Puzzle». El separador
