@@ -1,6 +1,8 @@
 import type React from 'react';
 import type { ComponentProps } from 'react';
 import type { BlockId } from '@/ficha/lib/blocks';
+import { COMPARTIR_GUARDAR_ON } from '@/ficha/lib/compartir';
+import { CompartirGuardar } from './CompartirGuardar';
 import { MigasBlock } from './blocks/MigasBlock';
 import { GaleriaBlock } from './blocks/GaleriaBlock';
 import { TituloBlock } from './blocks/TituloBlock';
@@ -96,6 +98,7 @@ export function FichaView({ order, views, panel, mobileAdd, mobileBar, enrichmen
                     {main.map((id) => (
                         <div key={id} data-slot={id}>
                             {render(id)}
+                            {COMPARTIR_GUARDAR_ON && id === 'titulo' && <CompartirGuardar />}
                             {id === 'titulo' && mobileAdd && <div data-agregar-celular className="mb-6 lg:hidden">{mobileAdd}</div>}
                         </div>
                     ))}
