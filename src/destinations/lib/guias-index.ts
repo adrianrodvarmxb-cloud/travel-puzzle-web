@@ -47,7 +47,7 @@ export function guidesLangs(guides: CityGuide[]): GuideLang[] {
   return guides.some((g) => guideLangs(g).includes("en")) ? ["es", "en"] : ["es"];
 }
 
-const PAGE: Record<GuideLang, { title: string; description: string; h1: string; lead: string; count: (n: number) => string; home: string }> = {
+const PAGE: Record<GuideLang, { title: string; description: string; h1: string; lead: string; count: (n: number) => string; home: string; search: string; none: string }> = {
   es: {
     title: hubTitle("Guías de ciudad"), // REQ-11273
     description: "Guías de ciudad de Travel Puzzle para preparar tu viaje desde México: qué ver, cómo moverte y qué reservar, con fuentes públicas enlazadas.",
@@ -55,6 +55,8 @@ const PAGE: Record<GuideLang, { title: string; description: string; h1: string; 
     lead: "Qué ver, cómo moverte y qué reservar en cada ciudad, con fuentes públicas enlazadas.",
     count: (n) => `${n} ${n === 1 ? "guía" : "guías"}`,
     home: "Inicio",
+    search: "Busca una ciudad o país",
+    none: "No hay guías con ese nombre.",
   },
   en: {
     title: hubTitle("City guides"), // REQ-11273
@@ -63,6 +65,8 @@ const PAGE: Record<GuideLang, { title: string; description: string; h1: string; 
     lead: "What to see, how to get around and what to book in each city, with public sources linked.",
     count: (n) => `${n} ${n === 1 ? "guide" : "guides"}`,
     home: "Home",
+    search: "Search a city or country",
+    none: "No guides match that name.",
   },
 };
 
