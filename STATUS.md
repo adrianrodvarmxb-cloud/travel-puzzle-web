@@ -3279,3 +3279,4 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 |---|---|---|---|---|---|
 | REQ-11952 | Píxel y API de conversiones con permiso, apagados | NUEVO (PO 23-12) | `src/analitica/lib/meta.ts`, `src/analitica/meta-cliente.ts`, `src/app/api/meta/route.ts` | `src/analitica/lib/meta.test.ts` | EN CURSO (apagado; falta publicar) |
 | REQ-11953 | Texto legal que nombra a Meta y encendido | NUEVO (PO 23-12) | `docs/legal/borrador-cookies-meta-2026-12-23.md` | — | PENDIENTE (Consulta Legal y OK del PO) |
+| REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |
