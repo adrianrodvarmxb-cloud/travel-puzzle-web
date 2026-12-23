@@ -109,6 +109,54 @@ const EN: ContactCopy = {
   },
 };
 
+const PT: ContactCopy = {
+  ...EN,
+  eyebrow: "Contato", h1: "Contato", lead: "Tem uma dúvida ou quer que montemos sua viagem? Escreva para nós. Uma pessoa da Travel Puzzle responde.", breadcrumbHome: "Início",
+  wa: { title: "Escreva pelo WhatsApp", text: "A forma mais rápida. Conte para onde vai e quantos dias tem.", cta: "Abrir WhatsApp", prefill: "Olá Travel Puzzle, tenho uma pergunta: " },
+  email: { title: "E-mail", text: "Para dúvidas ou assuntos da sua reserva.", subject: "Contato pelo site" },
+  hours: { title: "Horário", text: "Das 10:00 às 14:00 e das 16:00 às 20:00." },
+  socials: { title: "Siga-nos" },
+  booked: { title: "Já reservou?", text: "Todas as informações da reserva estão no link do e-mail de confirmação.", help: "Ver perguntas frequentes" },
+  privacy: { text: "Para exercer seus direitos ARCO, escreva para info@travelpuzzle.com.mx com o assunto «Derechos ARCO».", link: "Aviso de privacidade" },
+  form: { title: "Envie uma mensagem", text: "Respondemos no e-mail que você informar.", name: "Nome", email: "E-mail", phone: "Telefone (opcional)", phoneHint: "Se preferir que escrevamos pelo WhatsApp.", topic: "Assunto", topics: { viaje: "Quero montar uma viagem", reserva: "Tenho uma reserva", otro: "Outro assunto" }, message: "Mensagem", consentA: "Li e aceito o", consentLink: "Aviso de privacidade", send: "Enviar mensagem", sending: "Enviando…", sent: "Recebemos sua mensagem.", sentText: "Respondemos no e-mail informado, das 10:00 às 14:00 e das 16:00 às 20:00.", sentWa: "Para atendimento agora, continue no WhatsApp: sua mensagem já está escrita e a Mila, nossa assistente virtual, responde ali.", sentWaCta: "Continuar no WhatsApp com a Mila", sentWaMail: "Se preferir, respondemos no e-mail informado, das 10:00 às 14:00 e das 16:00 às 20:00.", errorGeneric: "Não foi possível enviar. Revise os dados ou escreva pelo WhatsApp.", errorUnavailable: "O formulário não está disponível agora. Escreva pelo WhatsApp ou por e-mail.", fallback: "Escreva pelo WhatsApp" },
+};
+
+const FR: ContactCopy = {
+  ...EN,
+  eyebrow: "Contact", h1: "Contact", lead: "Une question ou envie que nous composions votre voyage ? Écrivez-nous. Une personne de Travel Puzzle vous répond.", breadcrumbHome: "Accueil",
+  wa: { title: "Écrivez-nous sur WhatsApp", text: "Le plus rapide. Dites-nous où vous allez et pour combien de jours.", cta: "Ouvrir WhatsApp", prefill: "Bonjour Travel Puzzle, j’ai une question : " },
+  email: { title: "E-mail", text: "Pour vos questions ou votre réservation.", subject: "Contact depuis le site" },
+  hours: { title: "Horaires", text: "De 10 h à 14 h et de 16 h à 20 h." },
+  socials: { title: "Suivez-nous" },
+  booked: { title: "Déjà réservé ?", text: "Toutes les informations de votre réservation sont dans le lien de l’e-mail de confirmation.", help: "Voir les questions fréquentes" },
+  privacy: { text: "Pour exercer vos droits ARCO, écrivez à info@travelpuzzle.com.mx avec l’objet « Derechos ARCO ».", link: "Avis de confidentialité" },
+  form: { title: "Envoyez-nous un message", text: "Nous répondons à l’e-mail indiqué.", name: "Nom", email: "E-mail", phone: "Téléphone (facultatif)", phoneHint: "Si vous préférez que nous vous écrivions sur WhatsApp.", topic: "Sujet", topics: { viaje: "Je veux composer un voyage", reserva: "J’ai une réservation", otro: "Autre sujet" }, message: "Message", consentA: "J’ai lu et j’accepte l’", consentLink: "Avis de confidentialité", send: "Envoyer le message", sending: "Envoi…", sent: "Nous avons reçu votre message.", sentText: "Nous répondons à l’e-mail indiqué, de 10 h à 14 h et de 16 h à 20 h.", sentWa: "Pour une aide immédiate, continuez sur WhatsApp : votre message est déjà rédigé et Mila, notre assistante virtuelle, vous y répond.", sentWaCta: "Continuer sur WhatsApp avec Mila", sentWaMail: "Si vous préférez, nous répondons à l’e-mail indiqué, de 10 h à 14 h et de 16 h à 20 h.", errorGeneric: "Envoi impossible. Vérifiez les données ou écrivez-nous sur WhatsApp.", errorUnavailable: "Le formulaire est indisponible pour le moment. Écrivez-nous sur WhatsApp ou par e-mail.", fallback: "Écrivez-nous sur WhatsApp" },
+};
+
+const DE: ContactCopy = {
+  ...EN,
+  eyebrow: "Kontakt", h1: "Kontakt", lead: "Hast du eine Frage oder sollen wir deine Reise zusammenstellen? Schreib uns. Eine Person von Travel Puzzle antwortet dir.", breadcrumbHome: "Startseite",
+  wa: { title: "Schreib uns auf WhatsApp", text: "Der schnellste Weg. Sag uns, wohin du reist und wie viele Tage du hast.", cta: "WhatsApp öffnen", prefill: "Hallo Travel Puzzle, ich habe eine Frage: " },
+  email: { title: "E-Mail", text: "Für Fragen oder deine Buchung.", subject: "Kontakt über die Website" },
+  hours: { title: "Zeiten", text: "Von 10:00 bis 14:00 und von 16:00 bis 20:00 Uhr." },
+  socials: { title: "Folge uns" },
+  booked: { title: "Schon gebucht?", text: "Alle Infos zu deiner Buchung stehen im Link deiner Bestätigungs-E-Mail.", help: "Häufige Fragen ansehen" },
+  privacy: { text: "Um deine ARCO-Rechte auszuüben, schreib an info@travelpuzzle.com.mx mit dem Betreff «Derechos ARCO».", link: "Datenschutzhinweis" },
+  form: { title: "Sende uns eine Nachricht", text: "Wir antworten an die E-Mail, die du angibst.", name: "Name", email: "E-Mail", phone: "Telefon (optional)", phoneHint: "Falls wir dir lieber auf WhatsApp schreiben sollen.", topic: "Thema", topics: { viaje: "Ich möchte eine Reise planen", reserva: "Ich habe eine Buchung", otro: "Anderes Thema" }, message: "Nachricht", consentA: "Ich habe gelesen und akzeptiere den", consentLink: "Datenschutzhinweis", send: "Nachricht senden", sending: "Wird gesendet…", sent: "Wir haben deine Nachricht erhalten.", sentText: "Wir antworten an deine E-Mail, von 10:00 bis 14:00 und von 16:00 bis 20:00 Uhr.", sentWa: "Für sofortige Hilfe geht es auf WhatsApp weiter: Deine Nachricht ist schon geschrieben und Mila, unsere virtuelle Assistentin, antwortet dir dort.", sentWaCta: "Auf WhatsApp mit Mila weiter", sentWaMail: "Wenn du möchtest, antworten wir an deine E-Mail, von 10:00 bis 14:00 und von 16:00 bis 20:00 Uhr.", errorGeneric: "Senden nicht möglich. Prüfe die Angaben oder schreib uns auf WhatsApp.", errorUnavailable: "Das Formular ist gerade nicht verfügbar. Schreib uns auf WhatsApp oder per E-Mail.", fallback: "Schreib uns auf WhatsApp" },
+};
+
+const IT: ContactCopy = {
+  ...EN,
+  eyebrow: "Contatti", h1: "Contatti", lead: "Hai un dubbio o vuoi che componiamo il tuo viaggio? Scrivici. Ti risponde una persona di Travel Puzzle.", breadcrumbHome: "Home",
+  wa: { title: "Scrivici su WhatsApp", text: "Il modo più rapido. Dicci dove vai e quanti giorni hai.", cta: "Apri WhatsApp", prefill: "Ciao Travel Puzzle, ho una domanda: " },
+  email: { title: "E-mail", text: "Per dubbi o questioni sulla tua prenotazione.", subject: "Contatto dal sito" },
+  hours: { title: "Orari", text: "Dalle 10:00 alle 14:00 e dalle 16:00 alle 20:00." },
+  socials: { title: "Seguici" },
+  booked: { title: "Hai già prenotato?", text: "Tutte le informazioni della prenotazione sono nel link dell’e-mail di conferma.", help: "Vedi le domande frequenti" },
+  privacy: { text: "Per esercitare i tuoi diritti ARCO scrivi a info@travelpuzzle.com.mx con oggetto «Derechos ARCO».", link: "Informativa sulla privacy" },
+  form: { title: "Inviaci un messaggio", text: "Rispondiamo all’e-mail che ci indichi.", name: "Nome", email: "E-mail", phone: "Telefono (facoltativo)", phoneHint: "Se preferisci che ti scriviamo su WhatsApp.", topic: "Argomento", topics: { viaje: "Voglio organizzare un viaggio", reserva: "Ho una prenotazione", otro: "Altro" }, message: "Messaggio", consentA: "Ho letto e accetto l’", consentLink: "Informativa sulla privacy", send: "Invia messaggio", sending: "Invio…", sent: "Abbiamo ricevuto il tuo messaggio.", sentText: "Rispondiamo all’e-mail indicata, dalle 10:00 alle 14:00 e dalle 16:00 alle 20:00.", sentWa: "Per assistenza immediata continua su WhatsApp: il messaggio è già scritto e Mila, la nostra assistente virtuale, ti risponde lì.", sentWaCta: "Continua su WhatsApp con Mila", sentWaMail: "Se preferisci, rispondiamo all’e-mail indicata, dalle 10:00 alle 14:00 e dalle 16:00 alle 20:00.", errorGeneric: "Invio non riuscito. Controlla i dati o scrivici su WhatsApp.", errorUnavailable: "Il modulo non è disponibile ora. Scrivici su WhatsApp o per e-mail.", fallback: "Scrivici su WhatsApp" },
+};
+
 export function contactCopy(lang: string): ContactCopy {
-  return lang === "es" ? ES : EN;
+  return ({ es: ES, pt: PT, fr: FR, de: DE, it: IT } as Record<string, ContactCopy>)[lang] ?? EN; // REQ-11931
 }

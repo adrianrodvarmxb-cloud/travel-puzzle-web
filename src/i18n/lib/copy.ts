@@ -1,6 +1,6 @@
 /**
  * REQ-665 (Gate 3): title y description de home y /traslados por idioma. Puro. Español = exactamente el texto de
- * siempre (SITE_META y la metadata de /traslados); los demás idiomas usan el inglés (van con noindex, REQ-662).
+ * siempre (SITE_META y la metadata de /traslados); REQ-11932: pt, fr, de e it en su idioma (traducción de cortesía).
  */
 import { SITE_META } from "@/seo/lib/meta";
 
@@ -8,10 +8,26 @@ const EN = {
   home: { title: "We put your trip together: tours & experiences | Travel Puzzle" /* REQ-11547 */, ogTitle: "Travel Puzzle · We put your trip together", description: "Tours with local guides all over the world and a Spanish-speaking advisor who stays with you on WhatsApp." },
   traslados: { title: "Airport transfers to your hotel", description: "Book your private transfer from the airport to your hotel and other transport for your trip, with an advisor on WhatsApp." },
 };
+const PT: typeof EN = {
+  home: { title: "Montamos sua viagem: passeios e experiências | Travel Puzzle", ogTitle: "Travel Puzzle · Montamos sua viagem", description: "Passeios com guias locais no mundo todo e um consultor que fala espanhol e acompanha você pelo WhatsApp." },
+  traslados: { title: "Traslados do aeroporto ao seu hotel", description: "Reserve seu traslado privado do aeroporto ao hotel e outros transportes para sua viagem, com um consultor no WhatsApp." },
+};
+const FR: typeof EN = {
+  home: { title: "Nous composons votre voyage : visites guidées | Travel Puzzle", ogTitle: "Travel Puzzle · Nous composons votre voyage", description: "Des visites avec des guides locaux dans le monde entier et un conseiller hispanophone qui vous accompagne sur WhatsApp." },
+  traslados: { title: "Transferts de l’aéroport à votre hôtel", description: "Réservez votre transfert privé de l’aéroport à l’hôtel et d’autres transports pour votre voyage, avec un conseiller sur WhatsApp." },
+};
+const DE: typeof EN = {
+  home: { title: "Wir stellen deine Reise zusammen: Touren | Travel Puzzle", ogTitle: "Travel Puzzle · Wir stellen deine Reise zusammen", description: "Touren mit lokalen Guides auf der ganzen Welt und eine spanischsprachige Beratung, die dich über WhatsApp begleitet." },
+  traslados: { title: "Transfers vom Flughafen zum Hotel", description: "Buche deinen privaten Transfer vom Flughafen zum Hotel und weitere Transporte für deine Reise, mit Beratung über WhatsApp." },
+};
+const IT: typeof EN = {
+  home: { title: "Componiamo il tuo viaggio: tour ed esperienze | Travel Puzzle", ogTitle: "Travel Puzzle · Componiamo il tuo viaggio", description: "Tour con guide locali in tutto il mondo e un consulente che parla spagnolo e ti segue su WhatsApp." },
+  traslados: { title: "Trasferimenti dall’aeroporto al tuo hotel", description: "Prenota il tuo trasferimento privato dall’aeroporto all’hotel e altri trasporti per il viaggio, con un consulente su WhatsApp." },
+};
 const ES = {
   home: { title: SITE_META.searchTitle /* REQ-11581 */, ogTitle: SITE_META.title, description: SITE_META.searchDescription /* REQ-11581 */ },
   traslados: { title: "Traslados del aeropuerto a tu hotel", description: "Reserva tu traslado privado del aeropuerto a tu hotel y otros transportes para tu viaje, con un asesor en español por WhatsApp." },
 };
 
 // REQ-665
-export const pageCopy = (lang: string) => (lang === "es" ? ES : EN);
+export const pageCopy = (lang: string) => ({ es: ES, pt: PT, fr: FR, de: DE, it: IT } as Record<string, typeof EN>)[lang] ?? EN;
