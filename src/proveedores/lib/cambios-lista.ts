@@ -31,7 +31,12 @@ const cambioSchema = z.discriminatedUnion("tipo", [
       moneda: z.enum(["USD", "EUR", "MXN"]),
       /** REQ-10678: doble lectura; sin ella o distinta, el cambio no se aplica solo. */
       montoVerificado: z.number().positive().optional(),
+      /** REQ-10684: neto que regía según el aviso; con él se mide el 20 %. */
+      anterior: z.number().positive().optional(),
     }),
+    /** REQ-10684: a qué precio aplica; sin él queda como propuesta. `nombre` = la temporada o el extra. */
+    concepto: z.enum(["adulto", "nino", "infante", "temporada", "extra"]).optional(),
+    nombre: texto.optional(),
     desde: fecha,
   }),
   z.object({ ...base, tipo: z.literal("descripcion"), texto }),

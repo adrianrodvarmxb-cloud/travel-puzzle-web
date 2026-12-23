@@ -3272,3 +3272,11 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-10933 | Controles de la ficha ≥ 44 px y foco visible | Anexo 4.8 | `Breadcrumbs.tsx`, `EnBreveBlock.tsx`, `PreguntasBlock.tsx`, `Navbar.tsx`, `src/scripts/toque-ficha.ts` | `ficha/blocks/toque-ficha.test.ts` | EN CURSO (falta medir en producción) |
+
+## 23-12-2026: cambios de proveedores sin API, PR 2 (REQ-10885, frente #1785)
+Adri eligió en tarjeta «Construirla como se firmó». Entrada `POST /api/proveedores/cambios`, regla del 20 %, guardado, autorizar y revertir, todo apagado (`PROVEEDORES_CAMBIOS_ON` y `PROVEEDORES_CAMBIOS_APLICAR_ON` en "false"). Ajuste al plan: ya no hay anexo de netos (REQ-10533, REQ-11695), así que el 20 % se mide contra el neto anterior del aviso o el último aplicado, y el precio público conserva su margen. Falta: aplicar la migración 0062, el secreto `PROVEEDORES_CAMBIOS_SECRET` (lo carga el PO), PR 3 (panel), PR 4 (correo, solo borrador) y PR 5 (tarifarios reales).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-10684 | Hasta 20 % se aplica y avisa; más, lo autoriza Adri o Claudia | NUEVO | `src/proveedores/lib/cambios-regla.ts`, `src/proveedores/cambios.ts` | `cambios-regla.test.ts`, `cambios.test.ts` | EN CURSO |
+| REQ-10885 | Recibir la lista diaria con su origen y su alcance | NUEVO | `src/app/api/proveedores/cambios/route.ts`, `src/proveedores/cambios-repo.ts`, `migrations/0062_proveedor_cambio.sql` | `cambios-route.test.ts`, `cambios.test.ts` | EN CURSO |
