@@ -34,7 +34,9 @@ describe("Auditoría UX: despliegue, buscador, Reservar, cantidades y burbuja", 
   it("REQ-11939: con el menú abierto la burbuja se oculta y en celular es más chica", () => {
     const b = f("src/components/home/v2/WhatsAppBubble.tsx");
     expect(b).toContain("[body:has([data-menu-open])_&]:hidden");
-    expect(b).toContain("h-12 w-12 rounded-full md:h-[60px] md:w-[60px]");
+    expect(b).toContain("h-11 w-11 rounded-full md:h-[60px] md:w-[60px]");
+    expect(b).toContain("right-16 top-[10px]");
+    expect(b).not.toContain("bottom-3");
     expect(f("src/components/layout/Navbar.tsx")).toContain('data-menu-open=""');
   });
 });
