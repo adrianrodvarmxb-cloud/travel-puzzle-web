@@ -57,8 +57,8 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 |---|---|---|---|---|---|
 | REQ-11945 | Reservar muestra la cancelación en inglés en pt, fr, de e it | NUEVO | — | — | PENDIENTE |
 | REQ-11946 | El enlace de Kiwitaxi busca «Beijing Solo» | NUEVO | — | — | PENDIENTE |
-| REQ-11947 | «Solo Pekín» se traduce como persona sola («Pequim Sozinho») | NUEVO | — | — | PENDIENTE |
-| REQ-11948 | La caja de compra de Big Bus solo tiene es y en (hoy en preview) | NUEVO | — | — | PENDIENTE |
+| REQ-11947 | «Solo Pekín» se traduce como persona sola («Pequim Sozinho») | NUEVO | `trips/lib/translation.ts` | `trips/lib/translation.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción; las traducciones ya guardadas no cambian hasta volver a traducirlas) |
+| REQ-11948 | La caja de compra de Big Bus solo tiene es y en (hoy en preview) | NUEVO | `BigBusBuyBox.tsx`, `octo/lib/public-view.ts` | `components/trips/big-bus-idiomas.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
 | REQ-11949 | Hay filas de requisitos cuyo estado no se lee por barras sin escapar o celdas de menos | NUEVO | `ops/lib/requisitos-evidencia.ts` | `ops/requisitos-tabla.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
 | REQ-11950 | 202 folios CUMPLIDO sin prueba verde que los cite (15 de código y 30 sin tipo entre ellos) | NUEVO | — | — | PENDIENTE |
 | REQ-11951 | Tours de Tangol con 99 h de cancelación, valor que también traen tours no reembolsables (NO VERIFICADO) | NUEVO | — | — | PENDIENTE |

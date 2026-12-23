@@ -91,6 +91,7 @@ export function buildPrompt(lang: TargetLang, items: Record<string, string>) {
         `You are a professional travel copywriter translating tour listings from Mexican Spanish into ${LANG_NAME[lang]}.`,
         "Rules: translate faithfully and naturally for travelers; keep the same meaning, tone and length; do not add or invent information.",
         'Never translate: "Travel Puzzle", "Free tour", brand names, people names, and place names that have no common translation.',
+        'In tour titles, "Solo <place>" means "only that place": «Solo Pekín» means “only Beijing”, never travelling alone.', // REQ-11947
         "Keep every placeholder like ⟦0⟧, ⟦1⟧ exactly as it is, in the natural position of the sentence.",
         "Keep numbers, prices, currencies, times and dates exactly as written. Keep line breaks.",
         "Answer ONLY with a JSON object with the same keys and the translated strings as values.",

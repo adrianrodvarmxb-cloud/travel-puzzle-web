@@ -193,7 +193,7 @@ export async function TripDetailView({ data, path, breadcrumbs, nav, prellenado 
                             {/* REQ-3423: compra directa de Big Bus (solo con BIGBUS_OCTO_ENABLED; si la API no responde, no pinta nada). */}
                             {bigBusRef && (
                                 <SectionBoundary name="compra-bigbus">
-                                    <BigBusBuyBox cityRef={bigBusRef} lang={lang === 'en' ? 'en' : 'es'} today={new Date().toISOString().slice(0, 10)} />
+                                    <BigBusBuyBox cityRef={bigBusRef} lang={lang} today={new Date().toISOString().slice(0, 10)} />
                                 </SectionBoundary>
                             )}
                             <TripRequestForm tripId={trip.id} custom={trip.kind === 'personalizado'} currency={trip.currency} lang={lang} returnPath={path}

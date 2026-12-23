@@ -20,6 +20,18 @@ const COPY = {
         email: 'Email', phone: 'Phone', consent: 'I accept the', privacy: 'privacy notice', pay: 'Go to payment', paying: 'Opening payment…',
         note: 'You pay in Mexican pesos by card. We hold your spot while you pay and email your ticket.', noDates: 'No dates available in the coming days.',
     },
+    pt: {
+        title: 'Compre seu ingresso', option: 'Opção', date: 'Data', people: 'Pessoas', less: 'Remover', more: 'Adicionar', from: 'A partir de', first: 'Nome', last: 'Sobrenome', email: 'E-mail', phone: 'Telefone', consent: 'Aceito o', privacy: 'aviso de privacidade', pay: 'Ir para o pagamento', paying: 'Abrindo o pagamento…', note: 'Você paga em pesos mexicanos com cartão. Reservamos sua vaga enquanto você paga e enviamos o ingresso por e-mail.', noDates: 'Sem datas disponíveis nos próximos dias.',
+    },
+    fr: {
+        title: 'Achetez votre billet', option: 'Option', date: 'Date', people: 'Personnes', less: 'Retirer', more: 'Ajouter', from: 'À partir de', first: 'Prénom', last: 'Nom', email: 'E-mail', phone: 'Téléphone', consent: 'J’accepte l’', privacy: 'avis de confidentialité', pay: 'Aller au paiement', paying: 'Ouverture du paiement…', note: 'Vous payez en pesos mexicains par carte. Nous gardons votre place pendant le paiement et vous envoyons le billet par e-mail.', noDates: 'Aucune date disponible dans les prochains jours.',
+    },
+    de: {
+        title: 'Ticket kaufen', option: 'Option', date: 'Datum', people: 'Personen', less: 'Entfernen', more: 'Hinzufügen', from: 'Ab', first: 'Vorname', last: 'Nachname', email: 'E-Mail', phone: 'Telefon', consent: 'Ich akzeptiere den', privacy: 'Datenschutzhinweis', pay: 'Zur Zahlung', paying: 'Zahlung wird geöffnet…', note: 'Du zahlst in mexikanischen Pesos per Karte. Wir halten deinen Platz während der Zahlung und schicken das Ticket per E-Mail.', noDates: 'In den nächsten Tagen sind keine Termine verfügbar.',
+    },
+    it: {
+        title: 'Acquista il biglietto', option: 'Opzione', date: 'Data', people: 'Persone', less: 'Rimuovi', more: 'Aggiungi', from: 'Da', first: 'Nome', last: 'Cognome', email: 'Email', phone: 'Telefono', consent: 'Accetto l’', privacy: 'informativa sulla privacy', pay: 'Vai al pagamento', paying: 'Apertura del pagamento…', note: 'Paghi in pesos messicani con carta. Teniamo il tuo posto mentre paghi e ti inviamo il biglietto via email.', noDates: 'Nessuna data disponibile nei prossimi giorni.',
+    },
 } as const;
 
 const DAYS_AHEAD = 60;
@@ -28,8 +40,8 @@ const DAYS_AHEAD = 60;
  * REQ-3423: compra directa de Big Bus en la ficha. Se muestra solo si la API responde (BIGBUS_OCTO_ENABLED
  * encendida y la ciudad en el plan); si no, no pinta nada y queda el formulario de solicitud de siempre.
  */
-export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 'es' | 'en'; today: string }) {
-    const c = COPY[lang];
+export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: string; today: string }) {
+    const c = COPY[lang as keyof typeof COPY] ?? COPY.en; // REQ-11948
     const sessionEmail = useSessionEmail(); // REQ-11075
     const [city, setCity] = useState<CityPlan | null>(null);
     const [key, setKey] = useState('');
@@ -85,7 +97,7 @@ export function BigBusBuyBox({ cityRef, lang, today }: { cityRef: string; lang: 
             const res = await fetch('/api/bigbus/compra', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(buildPurchaseBody({ ref: cityRef, productId, optionId, date, qty, ...form, email: sessionEmail ?? form.email, language: lang })),
+                body: JSON.stringify(buildPurchaseBody({ ref: cityRef, productId, optionId, date, qty, ...form, email: sessionEmail ?? form.email, language: lang === 'es' ? 'es' : 'en' })),
             });
             const j = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
             if (res.ok && j.url) window.location.assign(j.url);
