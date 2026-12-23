@@ -2,7 +2,7 @@
 export type RateLimiter = { limit(o: { key: string }): Promise<{ success: boolean }> };
 
 const LIMITED = new Set([
-  "/api/freetour/booking", "/api/viajes/solicitud", "/api/tangol/compra", "/api/bigbus/compra", "/api/reserva/mila", // REQ-11767
+  "/api/freetour/booking", "/api/viajes/solicitud", "/api/tangol/compra", "/api/bigbus/compra", "/api/reserva/mila", "/api/reserva/codigo", // REQ-11767, REQ-3405
   "/api/contacto", "/api/lista-espera", "/api/client-error",
   "/api/cuenta/enlace", "/api/admin/contrasena", "/api/admin/contrasena/enlace",
   "/api/auth/callback/credentials", "/api/auth/callback/enlace",
