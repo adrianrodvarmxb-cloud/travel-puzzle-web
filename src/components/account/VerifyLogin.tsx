@@ -1,13 +1,14 @@
 'use client';
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
+import { signInCopy, type SignInCopy } from '@/accounts/lib/sign-in-copy';
 import { primaryBtn } from './styles';
 
 /**
  * REQ-1591: el enlace no entra solo al abrirse (los filtros de correo abren enlaces y lo gastarían);
  * el cliente confirma con un botón.
  */
-export function VerifyLogin({ email, exp, sig, returnTo = '/mi-cuenta/reservas' }: { email: string; exp: string; sig: string; returnTo?: string }) {
+export function VerifyLogin({ email, exp, sig, returnTo = '/mi-cuenta/reservas', c = signInCopy('es') }: { email: string; exp: string; sig: string; returnTo?: string; c?: SignInCopy }) {
     const [busy, setBusy] = useState(false);
     const [failed, setFailed] = useState(false);
 
@@ -24,15 +25,15 @@ export function VerifyLogin({ email, exp, sig, returnTo = '/mi-cuenta/reservas' 
     if (failed) {
         return (
             <div className="mt-8 space-y-4" role="alert">
-                <p className="text-sm text-[#D5DCEE]">El enlace venció o ya se usó. Pide uno nuevo: llega en segundos.</p>
-                <a href="/mi-cuenta/entrar" className={`${primaryBtn} block text-center`}>Pedir otro enlace</a>
+                <p className="text-sm text-[#D5DCEE]">{c.expired}</p>
+                <a href="/mi-cuenta/entrar" className={`${primaryBtn} block text-center`}>{c.askAnother}</a>
             </div>
         );
     }
     return (
         <div className="mt-8 space-y-3">
-            <p className="text-sm text-[#A9B6D6]">Vas a entrar como <strong className="text-white">{email}</strong>.</p>
-            <button type="button" onClick={enter} disabled={busy} className={primaryBtn}>{busy ? 'Entrando…' : returnTo === '/mi-cuenta/reservas' ? 'Entrar a mi cuenta' : 'Entrar y seguir con mi reserva'}</button>
+            <p className="text-sm text-[#A9B6D6]">{c.willEnter} <strong className="text-white">{email}</strong>.</p>
+            <button type="button" onClick={enter} disabled={busy} className={primaryBtn}>{busy ? c.entering : returnTo === '/mi-cuenta/reservas' ? c.toAccount : c.toBooking}</button>
         </div>
     );
 }
