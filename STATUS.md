@@ -3354,5 +3354,20 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | REQ-12233 | Un idioma inventado no rearma el catálogo | NUEVO (escaneo 23-12) | `src/catalog/lib/idioma.ts`, `snapshot.ts` | `src/catalog/lib/idioma.test.ts` | CUMPLIDO |
 | REQ-12234 | Encabezados internos no escriben en la caché | NUEVO (escaneo 23-12) | `src/perf/lib/worker-cache.ts` | `src/perf/lib/worker-cache.test.ts` | CUMPLIDO |
 | REQ-12235 | Una ruta rara no tumba la pasarela | NUEVO (escaneo 23-12) | `gateway/lib/ruta.js`, `server.js` | `gateway/lib/ruta.test.js` | CUMPLIDO |
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12273 | Enviar y leer la conversación de la reserva de FREETOUR | NUEVO (Adri 23-12) | `gateway/lib/operations.js`, `src/booking/gateway-client.ts`, `src/booking/lib/prueba-mensajes.ts`, `src/scripts/freetour-mensajes-prueba.ts` | `gateway/lib/operations.test.js`, `src/booking/lib/prueba-mensajes.test.ts` | EN CURSO (falta la prueba en vivo) |
+
+## Contacto viajero-guía (REQ-12275…12278, 23-12-2026)
+Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpika y el OK del PO. Falta: plantilla de Meta para fuera de 24 h (hoy cae a correo).
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12275 | Dado una reserva con conversación en curso (24 h antes a 6 h después; hoy solo el tour de prueba 6782), cuando el guía escribe, entonces en 10 min el viajero lo recibe por WhatsApp o, si no se puede, por correo, una sola vez; un pedido de pago no pasa y se avisa al PO. | NUEVO | src/agente/conversacion.ts, lib/conversacion.ts, conversacion-deps.ts, api/cron/conversaciones, worker.ts | src/agente/conversacion.test.ts, src/agente/lib/conversacion.test.ts | EN CURSO (código y pruebas en verde; falta publicar y probar en vivo) |
+| REQ-12276 | Dado el titular de esa reserva, cuando le escribe a Mila, entonces el mensaje entra a la conversación de la reserva sin enlaces. | NUEVO | src/agente/puente.ts, api/agente/puente | src/agente/puente-conversacion.test.ts | EN CURSO (código y pruebas en verde; falta publicar y probar en vivo) |
+| REQ-12277 | Dado el titular, cuando contesta un correo de su reserva, entonces su texto (sin cita, firma ni enlaces) entra a la conversación. | NUEVO | src/agente/conversacion.ts, api/proveedores/correo | src/agente/conversacion.test.ts, src/agente/lib/conversacion.test.ts | EN CURSO (código y pruebas en verde; falta publicar y probar en vivo) |
+| REQ-12278 | Dado una reserva con conversación, cuando sale su confirmación o recordatorio, entonces dice cómo avisar al guía y la respuesta llega a comercial@. | NUEVO | src/notifications/lib/booking-email.ts, src/booking/notify.ts | src/booking/conversacion-correo.test.ts | EN CURSO (código y pruebas en verde; falta publicar y probar en vivo) |
+| REQ-12236 | Humo sin direcciones de prueba públicas | NUEVO (tarjeta 23-12) | `worker.ts`, `smoke.ts`, `version-humo.ts`, workflows, `wrangler.jsonc` | `src/ops/lib/version-humo.test.ts` | EN CURSO |
 | REQ-12236 | Humo sin direcciones de prueba públicas | NUEVO (tarjeta 23-12) | `worker.ts`, `smoke.ts`, `version-humo.ts`, workflows, `wrangler.jsonc` | `src/ops/lib/version-humo.test.ts` | CUMPLIDO |
 | REQ-12237 | Sin avisos críticos de librerías | NUEVO (23-12) | `package.json`, `package-lock.json` | `src/ops/dependencias-criticas.test.ts` | CUMPLIDO |
