@@ -5,6 +5,7 @@
  * Reglas firmadas que aplica: nota oculta (decisión 18), operador discreto (38), una sola cancelación (34),
  * dificultad 1–5 (12), marca blanca (REQ-10540: sin teléfonos ni correos), nada inventado (dato ausente → null/[]).
  */
+import { idiomasSegunIncluye, sinGuiaEnEspanol, tituloCorregido } from "../lib/promesas"; // REQ-11969, REQ-11970
 import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
 import type { FichaLang, FichaModel, FichaOption } from "../lib/model";
 import { optionsWithRecords, type TourOptionRecord } from "../lib/option-records";
@@ -95,6 +96,8 @@ export function tangolToFicha(i: TangolInput): FichaModel {
   const dif = dificultadDesdeTexto(r.difficulty ?? r.physicalRequirements);
   const price = num(r.priceValue);
   const partido = (r.providerId ?? "").trim().toLowerCase() === TANGOL_PARTIDOS; // REQ-11173
+  const includes = strs(r.includes);
+  const languages = idiomasSegunIncluye(strs(r.guideLanguages).map((l) => l.toLowerCase()), includes); // REQ-11969
   const meetingTitle = htmlToText(r.meetingPoint?.title) || null;
   const gallery = strs(r.images).filter((u) => /^https?:\/\//.test(u));
   const inf = r.infantAgeFrom != null && r.infantAgeTo != null && r.infantAgeTo >= r.infantAgeFrom ? { infantFrom: r.infantAgeFrom, infantTo: r.infantAgeTo } : {}; // REQ-10646
@@ -105,13 +108,13 @@ export function tangolToFicha(i: TangolInput): FichaModel {
     providerId: r.providerId ?? TANGOL, // REQ-10889
     country: i.country, city: i.city,
     gallery: (gallery.length ? gallery : r.titleImageURL ? [r.titleImageURL] : []).map((url) => ({ url, alt: null })),
-    title, // REQ-10995 (pedido de ficha D1)
+    title: tituloCorregido(r.slug, i.lang, title), // REQ-10995 (pedido de ficha D1), REQ-11970
     rating: rating === null && reviews === 0 ? null : { value: rating, count: reviews, favorite: isTravelerFavorite({ rating, reviews }) },
-    taxonomy: i.taxonomy,
+    taxonomy: sinGuiaEnEspanol(i.taxonomy, languages), // REQ-11969
     facts: {
       durationMinutes: r.durationMinutes && r.durationMinutes > 0 ? r.durationMinutes : null,
       schedule: starts.length ? starts.join(" · ") : null,
-      languages: strs(r.guideLanguages).map((l) => l.toLowerCase()),
+      languages,
       season: soloTemporada(r.seasonMonths, i.lang), // REQ-11434 + REQ-10598: «De julio a septiembre»…; todo el año o sin meses, null
       difficulty: dif?.nivel ?? null,
       ages,
@@ -120,7 +123,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
     highlights: [],
     descriptionHtml: descripcionPropiaHtml(TANGOL, String(r.externalId), i.lang) ?? sanitizeHtml(i.translation.description), // REQ-11744
     itinerary: [],
-    includes: inclusiones(strs(r.includes), options, i.lang),
+    includes: inclusiones(includes, options, i.lang),
     excludes: strs(r.excludes),
     meeting: i.map?.kind === "exact" ? { kind: "exact", lat: i.map.lat, lng: i.map.lng, title: meetingTitle }
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }

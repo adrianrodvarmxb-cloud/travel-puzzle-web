@@ -12,7 +12,7 @@ const deploy = readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8");
 describe("REQ-226: los PR no suben versiones mientras main publica", () => {
   it("REQ-226: antes de subir, el PR espera a que no haya «Publicar en Cloudflare» en curso", () => {
     const espera = pr.indexOf("name: Esperar a que main termine de publicar");
-    const subir = pr.indexOf("name: Subir versión (sin tráfico)");
+    const subir = pr.indexOf("name: Levantar el sitio (sin subir versión)");
     expect(espera).toBeGreaterThan(0);
     expect(espera).toBeLessThan(subir);
     const paso = pr.slice(espera, subir);
@@ -25,7 +25,7 @@ describe("REQ-226: los PR no suben versiones mientras main publica", () => {
   // también ahí, pero solo por publicaciones en curso (una en fila espera un hueco que el PR ocuparía: se trabarían).
   it("REQ-11672: en el runner propio la espera también corre y solo cuenta publicaciones en curso", () => {
     const espera = pr.indexOf("name: Esperar a que main termine de publicar");
-    const paso = pr.slice(espera, pr.indexOf("name: Subir versión (sin tráfico)"));
+    const paso = pr.slice(espera, pr.indexOf("name: Levantar el sitio (sin subir versión)"));
     expect(paso).not.toMatch(/runner\.environment == 'github-hosted'/);
     expect(paso).toMatch(/\[ "\$RUNNER_ENVIRONMENT" = "self-hosted" \] && estados="in_progress"/);
   });
