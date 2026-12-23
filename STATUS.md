@@ -3374,3 +3374,9 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 | REQ-12240 | Aviso de privacidad informa el registro de búsquedas | NUEVO (tarjeta 23-12) | `privacidad.ts`, `traducciones/{en,pt,fr,de,it}.ts` | `src/legal/lib/privacidad-dictamen.test.ts` | CUMPLIDO |
 | REQ-12237 | Sin avisos críticos de librerías | NUEVO (23-12) | `package.json`, `package-lock.json` | `src/ops/dependencias-criticas.test.ts` | CUMPLIDO |
 | REQ-12238 | Búsquedas poco repetidas se borran a los 30 días | NUEVO (dictamen 23-12) | `src/search/lib/search-log.ts`, `log.ts` | `src/search/lib/search-log.test.ts` | CUMPLIDO |
+
+## Recuperación de chats de viajes 2024 (REQ-12292, 23-12-2026)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12292 | Revisar uno a uno los respaldos de mensajería de los viajes 2024 y anotar el resultado fuera del repo | NUEVO | (tarea a mano, sin código) | (sin test: tarea del PO) | EN CURSO |
