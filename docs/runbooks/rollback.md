@@ -25,3 +25,14 @@
 - Las banderas (BOOKINGS_ENABLED, TRANSPORT_ENABLED, etc.) se apagan con un PR que cambie `wrangler.jsonc`;
   nunca editando variables a mano en Cloudflare, porque el siguiente deploy las pisa.
 - Si el deploy tenía migración de D1: el rollback del Worker NO regresa la base. Pide el plan antes de tocarla (candado).
+
+## Restaurar la base D1 (REQ-12253). Nunca sobre producción sin el OK del PO
+1. **Primero Time Travel** (30 días en plan de pago): `npx wrangler d1 time-travel info travel-puzzle --timestamp=<ISO>` y, con OK del PO, `time-travel restore travel-puzzle --bookmark=<marca>`. Sobrescribe la base.
+2. **La exportación completa falla** porque el índice de búsqueda `TourSearch` es FTS5 (`cannot export databases with Virtual Tables`). Exporta solo datos, con un `--table` por cada tabla excepto `TourSearch*` y `d1_migrations`:
+   `npx wrangler d1 export travel-puzzle --remote --no-schema --output tmp/datos.sql --table <T1> --table <T2> …`
+   La lista sale de `SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite%' AND name NOT LIKE '_cf%' AND name NOT LIKE 'TourSearch%'`.
+3. En una base nueva y vacía: `wrangler d1 migrations apply <base> --remote` y luego `wrangler d1 execute <base> --remote --file tmp/datos.sql`.
+4. El índice de búsqueda queda vacío: se reconstruye con la sincronización del catálogo antes de apuntar el sitio a la base nueva.
+5. `tmp/datos.sql` trae datos de clientes: no se sube al repo y se borra al terminar.
+
+Ensayado el 23-12-2026 solo en copia local con datos inventados (55 tablas, 34 con fila, 0 diferencias). No ensayado: Time Travel, volumen real ni reconstrucción del índice.
