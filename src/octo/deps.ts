@@ -31,8 +31,8 @@ export const BIGBUS_CITY_REFS = (bigbusImport as { trips: { ref: string }[] }).t
 export const BIGBUS_CITY_KEYWORDS = cityKeywords as unknown as CityKeywords;
 
 /** Cliente OCTO o null (bandera apagada o sin llave). */
-export function octoApiFromEnv() {
-  const config = bigBusOctoConfig(env());
+export function octoApiFromEnv(host?: string | null) {
+  const config = bigBusOctoConfig(env(), host);
   return config ? createOctoApi({ config, fetch }) : null;
 }
 
@@ -99,7 +99,7 @@ function mailer() {
   return { send, team: conWhatsAppPO((m: { subject: string; html: string; text: string }) => send({ ...m, to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx" }), e) };
 }
 
-export function purchaseDeps(): PurchaseDeps {
+export function purchaseDeps(host?: string | null): PurchaseDeps {
   const e = env();
   const prisma = getPrisma();
   const stripe = createStripeClient({ secretKey: e.STRIPE_SECRET_KEY ?? "", fetch, apiBase: e.STRIPE_API_BASE /* REQ-11532 */ });
@@ -111,7 +111,7 @@ export function purchaseDeps(): PurchaseDeps {
     siteUrl: site,
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
     cushionPct: cushion,
-    api: octoApiFromEnv(),
+    api: octoApiFromEnv(host),
     stripeEnabled: isStripeEnabled(e.STRIPE_ENABLED),
     newUuid: () => crypto.randomUUID(),
     newId: (p) => `${p}_${crypto.randomUUID().replace(/-/g, "")}`,
@@ -147,7 +147,7 @@ export function purchaseDeps(): PurchaseDeps {
     sendCustomer: m.send,
     sendTeam: m.team,
     // REQ-11366: con BIGBUS_OCTO_ENV en prueba y Stripe real no se vende.
-    modoPruebaConCobroReal: modoPruebaConCobroReal(bigBusOctoConfig(e)?.env ?? null, e.STRIPE_SECRET_KEY),
+    modoPruebaConCobroReal: modoPruebaConCobroReal(bigBusOctoConfig(e, host)?.env ?? null, e.STRIPE_SECRET_KEY),
     ...(e.WHATSAPP_NUMBER?.trim() ? { whatsapp: e.WHATSAPP_NUMBER.trim() } : {}), // REQ-11367, REQ-11368
     // REQ-11369: devolución pedida al proveedor en ProviderSettlement (REQ-11213); no reembolsa.
     registrarDevolucion: (requestId, nota) => registrarDevolucion(getD1() as unknown as D1Devolucion, requestId, "devolucion_pedida", nota, new Date(), "Cliente"),

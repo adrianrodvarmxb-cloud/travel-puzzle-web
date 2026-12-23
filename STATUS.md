@@ -1432,7 +1432,7 @@ Cliente OCTO tras `BIGBUS_OCTO_ENABLED="false"` (nadie lo llama aún). Plan y ol
 | REQ-3326 | Cliente: catálogo paginado, disponibilidad, apartar, confirmar, cancelar, errores | NUEVO | `src/octo/api.ts` | `src/octo/api.test.ts` | CUMPLIDO |
 | REQ-3327 | Cliente paga retail; net oculto; sin precio no se vende | NUEVO | `src/octo/lib/pricing.ts` | `src/octo/lib/pricing.test.ts` | CUMPLIDO |
 | REQ-3328 | Apartado vigente, liberar sin pago, voucher/tickets con referencia | NUEVO | `src/octo/lib/booking-flow.ts` | `src/octo/lib/booking-flow.test.ts` | CUMPLIDO |
-| REQ-3329 | Encender BIGBUS_OCTO_ENABLED | NUEVO | `wrangler.jsonc` | — | PENDIENTE (REQ-3330, REQ-3331) |
+| REQ-3329 | Encender BIGBUS_OCTO_ENABLED | NUEVO | `src/octo/lib/config.ts`, `wrangler.jsonc` | `src/octo/lib/config.test.ts` | EN CURSO ("preview"; falta OK visual, REQ-3424) |
 | REQ-3330 | Cuenta Ventrata y secreto BIGBUS_OCTO_API_KEY | NUEVO | `src/ops/lib/worker-secrets.ts`, `.github/workflows/deploy-cloudflare.yml` | `src/ops/bigbus-secreto-deploy.test.ts` | CUMPLIDO (22-12, deploy 51133552557) |
 | REQ-3331 | Certificación Ventrata y llave de Big Bus | NUEVO | — | — | PENDIENTE (PO + tercero) |
 | REQ-3332 | 29 ciudades en modo solicitud | NUEVO | `imports/bigbus-2026.json` (D1) | — | BLOQUEADO (REQ-1607) |
