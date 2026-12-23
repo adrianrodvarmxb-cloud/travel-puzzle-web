@@ -19,13 +19,13 @@ const post = (host: string, body: unknown) => POST(new Request(`https://${host}/
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe("REQ-11767: plática con Mila en la compra", () => {
-  it("REQ-11767: en producción nace apagada; en la vista previa se ve", () => {
+  it("REQ-11767: apagada sin bandera; «preview» solo en la vista previa; encendida en producción", () => {
     expect(milaChatOn({}, "localhost")).toBe(false);
     expect(milaChatOn({ MILA_CHAT_WEB_ON: "preview" }, "travelpuzzle.com.mx")).toBe(false);
     expect(milaChatOn({ MILA_CHAT_WEB_ON: "preview" }, "localhost")).toBe(true);
     expect(milaChatOn({ MILA_CHAT_WEB_ON: "true" }, "travelpuzzle.com.mx")).toBe(true);
     const flags = JSON.parse(/"FLAGS":\s*("(?:[^"\\]|\\.)*")/.exec(readFileSync("wrangler.jsonc", "utf8"))![1]) as string;
-    expect(leerFlags(flags).MILA_CHAT_WEB_ON).toBe("preview");
+    expect(leerFlags(flags).MILA_CHAT_WEB_ON).toBe("true");
   });
 
   it("REQ-11767: a Mila le llega la opción con su nombre, su horario y su plazo, como los ve la persona", () => {

@@ -122,9 +122,9 @@ export function quitarCitado(t: string): string {
   const corte = (i: number) => {
     const l = lineas[i].trim();
     const dos = `${l} ${(lineas[i + 1] ?? "").trim()}`;
-    if (/^-{2,}\s*(original message|mensaje original|forwarded message|mensaje reenviado)\s*-{2,}$/i.test(l)) return true;
+    if (/^-{2,}\s*(original message|mensaje original|forwarded message|mensaje reenviado|原始邮件)\s*-{2,}$/i.test(l)) return true;
     if (/^(on|el)\s.+(wrote|escribió|escribio):$/i.test(l) || /^(on|el)\s.+(wrote|escribió|escribio):$/i.test(dos)) return true;
-    if (/^(from|de):\s/i.test(l)) return lineas.slice(i + 1, i + 5).some((x) => /^(sent|enviado|date|fecha):\s/i.test(x.trim()));
+    if (/^(from|de|发件人)\s?:/i.test(l)) return lineas.slice(i + 1, i + 5).some((x) => /^(sent|enviado|enviado el|envoyé|date|fecha|发送时间)\s?:/i.test(x.trim()));
     return false;
   };
   const fin = lineas.findIndex((_, i) => corte(i));
