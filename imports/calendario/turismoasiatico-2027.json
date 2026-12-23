@@ -1,0 +1,13 @@
+{
+ "_nota": "REQ-11921 (frente 4, plan REQ-3454 G5, tanda 2). Solo la vigencia que la ficha ya publica en «Información importante»; precios sin cambio (base = opciones en D1, 23-12-2026).",
+ "agency": {"id": "ag-tas", "initials": "TAS"},
+ "trips": [
+  {"ref": "MYS-01", "validFrom": "2027-03-03", "validTo": "2027-10-06", "base": {"h4": 1836, "h5": 2352, "h4per": 2256, "h4lgk": 2250}},
+  {"ref": "BOR-01", "validFrom": "2027-03-03", "validTo": "2027-10-06", "base": {"base": 1698, "eq5": 1884, "per4": 2286, "lgk4": 2208}},
+  {"ref": "SGP-PRE", "validFrom": "2027-02-28", "validTo": "2027-10-03", "base": {"h4": 1068, "h5": 1188}},
+  {"ref": "SIN-01", "validFrom": "2027-01-01", "validTo": "2027-12-31", "base": {"compartido": 72}},
+  {"ref": "SIN-02", "validFrom": "2027-01-01", "validTo": "2027-12-31", "base": {"p2": 360, "p3": 246, "p4": 190, "p5": 155}},
+  {"ref": "SIN-03", "validFrom": "2027-01-01", "validTo": "2027-12-31", "base": {"p2": 494, "p3": 350, "p4": 279, "p5": 235}},
+  {"ref": "SIN-04", "validFrom": "2027-01-01", "validTo": "2027-12-31", "base": {"p2": 404, "p3": 290, "p4": 233, "p5": 199}}
+ ]
+}

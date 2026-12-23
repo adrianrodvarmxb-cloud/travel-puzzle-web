@@ -1,0 +1,16 @@
+{
+ "_nota": "REQ-11921 (frente 4, plan REQ-3454 G5, tanda 2). Solo la vigencia que la ficha ya publica en «Información importante»; precios sin cambio (base = opciones en D1, 23-12-2026).",
+ "agency": {"id": "ag-dco", "initials": "DCO"},
+ "trips": [
+  {"ref": "PC-016", "validFrom": "2027-01-01", "validTo": "2027-12-20", "base": {"tur": 804, "pri": 970, "sup": 1200, "lujo": 2044}},
+  {"ref": "PC-017", "validFrom": "2027-01-01", "validTo": "2027-12-14", "base": {"tsup": 1322, "tur": 1398, "sup": 2260}},
+  {"ref": "PC-018", "validFrom": "2027-01-01", "validTo": "2027-12-19", "base": {"tur": 897, "pri": 1067, "tsup": 1133, "sup": 1478}},
+  {"ref": "PC-020", "validFrom": "2027-01-01", "validTo": "2027-12-20", "base": {"tur": 989, "pri": 1061, "tsup": 1204, "sup": 1677}},
+  {"ref": "PC-021", "validFrom": "2027-01-01", "validTo": "2027-12-20", "base": {"tur": 1198, "pri": 1364, "tsup": 1437, "sup": 1846}},
+  {"ref": "PC-023", "validFrom": "2027-01-01", "validTo": "2027-12-15", "base": {"tur": 1134, "tsup": 1442, "pri": 1473, "sup": 1629}},
+  {"ref": "PC-024", "validFrom": "2027-01-01", "validTo": "2027-11-30", "base": {"tur": 938, "pri": 1452, "sup": 1463, "lujo": 2780}},
+  {"ref": "PC-025", "validFrom": "2027-01-01", "validTo": "2027-12-19", "base": {"tur": 1160, "pri": 1378, "tsup": 1389, "sup": 1901}},
+  {"ref": "PC-028", "validFrom": "2027-01-01", "validTo": "2027-12-20", "base": {"tur": 998, "tsup": 1131, "pri": 1181, "sup": 1760}},
+  {"ref": "PC-030", "validFrom": "2027-01-01", "validTo": "2027-12-20", "base": {"tur": 2457, "tsup": 2954, "pri": 3246, "sup": 3502}}
+ ]
+}
