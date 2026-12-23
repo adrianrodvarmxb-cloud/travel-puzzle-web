@@ -78,6 +78,12 @@ describe("REQ-11601: encabezados sin saltos (h1 → h2 → h3)", () => {
     expect(read("src/components/tours/ToursPageClient.tsx")).toMatch(/<h2 className="sr-only">\{t\('tours\.resultsHeading'/);
     for (const lang of ["es", "en", "pt", "fr", "it", "de"]) expect(read(`src/lib/translations/${lang}.ts`), lang).toContain("'tours.resultsHeading':");
   });
+  it("REQ-12274: en /tours el h2 va antes de los viajes propios, que son las primeras tarjetas", () => {
+    const src = read("src/components/tours/ToursPageClient.tsx");
+    const h2 = src.indexOf("<h2 className=\"sr-only\">{t('tours.resultsHeading'");
+    expect(h2).toBeGreaterThan(-1);
+    expect(h2).toBeLessThan(src.indexOf("<OwnTripsInTours "));
+  });
   it("REQ-11601: /arma-tu-viaje pone un h2 antes del carrusel de sugerencias", () => {
     expect(read("src/app/arma-tu-viaje/page.tsx")).toMatch(/<h2 className="sr-only">\{t\.startRail\}<\/h2>/);
   });

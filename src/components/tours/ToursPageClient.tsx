@@ -505,6 +505,7 @@ export function ToursPageClient({
                         {taxonomy
                             ? <FormatChips ariaLabel={filtersCopy(language).experienceType /* REQ-11426 REQ-11528 */} chips={formatChips(formatCounts, language, formatDefs)} value={extra.formatos.length === 1 ? extra.formatos[0] : null} onChange={(slug) => changeExtra({ ...extra, formatos: slug ? [slug] : [] })} />
                             : ownView.total > 0 && <ToursKindChips value={kind} onChange={changeKind} lang={language} kinds={ownView.kinds} />}
+                        <h2 className="sr-only">{t('tours.resultsHeading', 'Results')}</h2>{/* REQ-11601, REQ-12274: sin salto h1 → h3; va antes de los viajes propios */}
                         {ownView.total > 0 && (pagination.page ?? 1) === 1 && (
                             <SectionBoundary name="viajes-en-tours"><OwnTripsInTours trips={ownMatches} matched={{ list: ownMatches, total: ownView.matchCount }} onMore={needAllTrips} kind={taxonomy ? 'all' : kind} lang={language} countryCode={uiFilters.countryId ? countryCodeById[uiFilters.countryId] ?? null : null} search={uiFilters.search} extra={extra} cityName={uiFilters.cityId ? cities.find((x) => x.id === uiFilters.cityId)?.name ?? null : null} minPrice={uiFilters.minPrice} maxPrice={uiFilters.maxPrice} /></SectionBoundary>
                         )}
@@ -524,7 +525,6 @@ export function ToursPageClient({
                                 {showSuggest && uiFilters.search && (
                                     <SectionBoundary name="busqueda-nota"><SearchNote q={uiFilters.search} language={language} recoveredFrom={recoveredFrom} /></SectionBoundary>
                                 )}
-                                <h2 className="sr-only">{t('tours.resultsHeading', 'Results')}</h2>{/* REQ-11601: sin salto h1 → h3 */}
                                 <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
                                     {tours.map((tour, i) => (
                                         <div key={tour.id} onMouseEnter={() => setActiveId(tour.id)} onMouseLeave={() => setActiveId(null)}
