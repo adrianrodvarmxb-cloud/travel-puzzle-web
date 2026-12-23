@@ -1,5 +1,19 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026: revisión integral (solo foliado)
+
+REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMPLIDO sin prueba propia (REQ-11950). Informe en el Proyecto: `auditorias/integral-2026-12-23/`. No se cambió código.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11945 | Reservar muestra la cancelación en inglés en pt, fr, de e it | NUEVO | — | — | PENDIENTE |
+| REQ-11946 | El enlace de Kiwitaxi busca «Beijing Solo» | NUEVO | — | — | PENDIENTE |
+| REQ-11947 | «Solo Pekín» se traduce como persona sola («Pequim Sozinho») | NUEVO | — | — | PENDIENTE |
+| REQ-11948 | La caja de compra de Big Bus solo tiene es y en (hoy en preview) | NUEVO | — | — | PENDIENTE |
+| REQ-11949 | Hay filas de requisitos cuyo estado no se lee por barras sin escapar o celdas de menos | NUEVO | — | — | PENDIENTE |
+| REQ-11950 | 202 folios CUMPLIDO sin prueba verde que los cite (15 de código y 30 sin tipo entre ellos) | NUEVO | — | — | PENDIENTE |
+| REQ-11951 | Tours de Tangol con 99 h de cancelación, valor que también traen tours no reembolsables (NO VERIFICADO) | NUEVO | — | — | PENDIENTE |
+
 ## Al 23-12-2026: auditoría UX/UI, segunda vuelta (solo foliado)
 
 19 hallazgos nuevos, REQ-11925 a REQ-11943, todos PENDIENTE (5 P1: REQ-11925 a 11929). Detalle y capturas en el Proyecto: `auditorias/ux-ui-2026-12-23/`. No se cambió código.
