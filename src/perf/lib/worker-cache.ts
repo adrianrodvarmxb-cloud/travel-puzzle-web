@@ -2,6 +2,8 @@
 import { edgeCacheHeader, EDGE_CACHE_HEADER } from './edge-cache';
 
 const NEXT_INTERNAL = ['rsc', 'next-router-prefetch', 'next-router-state-tree', 'next-action'];
+// REQ-12234: encabezados internos de Next/OpenNext que cambian la respuesta y no van en la llave.
+const INTERNAL_PREFIX = /^(x-middleware-|x-next|x-now-|x-matched-path|next-)/;
 const NOT_PAGES = ['/_next/', '/cdn-cgi/'];
 const BROWSER_NO_STORE = 'private, no-cache, no-store, max-age=0, must-revalidate';
 /** Gate B: 5 minutos fresca. */
@@ -34,7 +36,7 @@ export const BUILD_PARAM = '__tpv';
  */
 export function workerCacheKey(request: Request, build: string = ''): string | null {
   if (request.method !== 'GET') return null;
-  if (NEXT_INTERNAL.some((h) => request.headers.has(h))) return null;
+  if (NEXT_INTERNAL.some((h) => request.headers.has(h)) || [...request.headers.keys()].some((h) => INTERNAL_PREFIX.test(h))) return null;
   const url = new URL(request.url);
   if (NOT_PAGES.some((p) => url.pathname.startsWith(p))) return null;
   const cookies = parseCookies(request.headers.get('cookie'));
