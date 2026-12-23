@@ -190,3 +190,11 @@ describe("REQ-11573: título de la ficha de FREETOUR sin «gratuito»", () => {
     expect(f.title).toBe("Descubre Tallin: free tour por el casco antiguo");
   });
 });
+
+describe("REQ-11899: descripciones de FREETOUR sin rehacer (PO, 23-12-2026)", () => {
+  it("REQ-11899: un tour con texto propio guardado muestra el del proveedor", () => {
+    const f = freetourToFicha({ ...base(), row: { ...base().row, externalId: 4032 } });
+    expect(f.descriptionHtml).toBeTruthy();
+    expect(f.descriptionHtml).not.toContain("Sachsenhausen");
+  });
+});
