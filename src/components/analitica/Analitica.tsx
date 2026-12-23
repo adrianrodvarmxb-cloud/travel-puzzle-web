@@ -19,7 +19,7 @@ export function Analitica({ enabled }: { enabled: boolean }) {
     const revisar = () => {
       let raw: string | null = null;
       try { raw = localStorage.getItem(CLAVE_CONSENTIMIENTO); } catch { /* sin almacenamiento: sin analítica */ }
-      if (!debeCargarGa({ host: window.location.hostname, consentimiento: leerConsentimiento(raw) })) return;
+      if (!debeCargarGa({ host: window.location.hostname, consentimiento: leerConsentimiento(raw), path: window.location.pathname })) return;
       // REQ-11567: sin GA4 en el EEE ni en el Reino Unido; si no se puede saber el país, tampoco se carga.
       fetch('/api/dirigido', { headers: { Accept: 'application/json' } })
         .then((r) => (r.ok ? r.json() : null))

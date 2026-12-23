@@ -18,6 +18,11 @@ describe("REQ-11313: Google Analytics 4 con consentimiento", () => {
     expect(debeCargarGa({ host: "localhost", consentimiento: "aceptadas" })).toBe(false);
   });
 
+  it("REQ-12281: nunca se carga en el itinerario (la URL firmada no llega a Google)", () => {
+    expect(debeCargarGa({ host: "travelpuzzle.com.mx", consentimiento: "aceptadas", path: "/itinerario/SOL-1" })).toBe(false);
+    expect(debeCargarGa({ host: "travelpuzzle.com.mx", consentimiento: "aceptadas", path: "/tours" })).toBe(true);
+  });
+
   it("REQ-11313: content_group es el pilar del destino (ciudad primero), blog o otros", () => {
     expect(grupoContenido("/destinos/pe")).toBe("peru");
     expect(grupoContenido("/destinos/mx/cancun")).toBe("caribe-mexicano");

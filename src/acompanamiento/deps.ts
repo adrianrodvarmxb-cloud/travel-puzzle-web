@@ -55,7 +55,7 @@ function marcas() {
 
 type Reserva = { requestId: string; provider: string; status: string; supplierReference: string | null; uuid: string };
 
-async function reservasDe(requestIds: string[]): Promise<Map<string, Reserva>> {
+export async function reservasDe(requestIds: string[]): Promise<Map<string, Reserva>> {
   const out = new Map<string, Reserva>();
   if (!requestIds.length) return out;
   const marks = requestIds.map(() => "?").join(", ");
@@ -68,7 +68,7 @@ async function reservasDe(requestIds: string[]): Promise<Map<string, Reserva>> {
 }
 
 /** REQ-11789: solicitudes bajo pedido confirmadas por el operador, por folio. */
-async function solicitudesConfirmadasDe(refs: string[]): Promise<Map<string, NonNullable<ViajeCandidato["solicitud"]>>> {
+export async function solicitudesConfirmadasDe(refs: string[]): Promise<Map<string, NonNullable<ViajeCandidato["solicitud"]>>> {
   const out = new Map<string, NonNullable<ViajeCandidato["solicitud"]>>();
   // shortcut: D1 admite 100 parámetros; por tandas de 90.
   for (let i = 0; i < refs.length; i += 90) {

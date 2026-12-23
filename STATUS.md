@@ -1,5 +1,15 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026: itinerario digital (apagado)
+
+ITINERARIO_ON=false. Falta el OK visual de Adri para encenderlo.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12279 | Itinerario digital del viajero, por día y al momento | NUEVO | src/itinerario/{lib/view,load,ItinerarioView}, src/app/itinerario/[ref] | src/itinerario/lib/view.test.ts | EN CURSO |
+| REQ-12280 | Reglas de contenido por proveedor en el itinerario | NUEVO | src/itinerario/lib/view.ts | src/itinerario/lib/view.test.ts | EN CURSO |
+| REQ-12281 | Enlace privado del itinerario, apagado, y primero en los avisos de Mila | NUEVO | src/itinerario/lib/link.ts, src/acompanamiento, src/analitica/lib/decision.ts, src/seo/lib/robots.ts | src/itinerario/lib/link.test.ts, src/analitica/lib/ga.test.ts, src/seo/lib/robots.test.ts | EN CURSO |
+
 ## Al 23-12-2026: auditorías de accesibilidad, promesas de ficha, SEO de código y código engañoso (solo foliado)
 
 REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesibilidad-y-promesas-2026-12-23/` y `auditorias/seo-codigo-y-deshonesto-2026-12-23/`. No se cambió código.

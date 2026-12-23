@@ -10,6 +10,8 @@ import type { Consentimiento } from "@/legal/lib/consentimiento";
 export const HOSTS_PRODUCCION: readonly string[] = ["travelpuzzle.com.mx", "www.travelpuzzle.com.mx"];
 
 // REQ-11313: GA se carga solo en producción y solo si el visitante pulsó «Aceptar».
-export function debeCargarGa(d: { host: string; consentimiento: Consentimiento | null }): boolean {
+// REQ-12281: nunca en el itinerario: su URL firmada abre datos del viajero y no debe llegar a terceros.
+export function debeCargarGa(d: { host: string; consentimiento: Consentimiento | null; path?: string }): boolean {
+  if (d.path?.startsWith("/itinerario/")) return false;
   return HOSTS_PRODUCCION.includes(d.host.toLowerCase()) && d.consentimiento === "aceptadas";
 }
