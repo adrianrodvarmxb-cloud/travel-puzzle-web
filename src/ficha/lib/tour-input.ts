@@ -96,7 +96,7 @@ function commonInput(s: TourFichaSource, o: TourFichaOptions, providerId: string
   const cityName = cityLabel(t.city.translations, o.lang) ?? "";
   const iso2 = (t.country.iso2 ?? "").trim().toUpperCase();
   const classifier = o.classifier ?? catalogClassifier(DEFAULT_DICTIONARY, DEFAULT_MAPPINGS);
-  const cls = classifier({ providerId, categoryId: t.categoryId, price: num(t.priceValue), durationMinutes: t.durationMinutes, title: htmlToText(title), cities: cityName ? [cityName] : undefined, languages });
+  const cls = classifier({ id: t.id, providerId, categoryId: t.categoryId, price: num(t.priceValue), durationMinutes: t.durationMinutes, title: htmlToText(title), cities: cityName ? [cityName] : undefined, languages });
   return {
     translation: { title, brief: tr?.brief ?? null, description: tr?.description ?? null },
     city: { slug: t.city.slug ?? "", name: cityName },
