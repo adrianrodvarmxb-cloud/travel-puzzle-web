@@ -46,6 +46,7 @@ import { loadCatalogTotal } from "@/catalog/snapshot";
 import { experienciasDisponibles } from "@/tours/lib/available";
 import { taxonomyFiltersEnabled } from "@/taxonomy/lib/filters";
 import { withToursText } from "@/home/lib/hero";
+import { escenaHrefs } from "@/home/lib/escenas"; // REQ-11806
 import { JsonLd } from "@/components/destinations/JsonLd";
 import { homeJsonLd } from "@/seo/lib/home-jsonld";
 import { siteUrl } from "@/destinations/server";
@@ -98,7 +99,8 @@ export default async function Home() {
   const priceLabels = priceLabelsFor(paid.map((t) => ({ id: t.id, price: t.price, currency: t.currency })), rates, lang); // REQ-11427 REQ-11528: textos del precio en el idioma de la página
   const contact = contactFromEnv(env);
   // REQ-582: ItemList de los carruseles con la URL canónica de cada tarjeta. Si el árbol falla, sin resolver (nunca tumba el inicio).
-  const resolve = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? canonicalHrefs(await getDestinations().catch(() => null)) : undefined;
+  const tree = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? await getDestinations().catch(() => null) : null;
+  const resolve = isPrimeraPiezaEnabled(env.PRIMERA_PIEZA_ENABLED) ? canonicalHrefs(tree) : undefined;
   const carouselLists = homeItemLists({ siteUrl: siteBase(), lang, featured: data.featured, dayTrips: data.dayTrips, resolve });
   // REQ-668 (Gate 3): las tarjetas enlazan la ficha final (LocalizedLink le pone el prefijo del idioma), sin el 301 de /tours/{id}.
   const fin = withFinalHref(resolve);
@@ -120,7 +122,7 @@ export default async function Home() {
       {/* Header y footer se conservan como están (decisión del PO) */}
       <Navbar overHero />
       <main className="tp-dark">
-        <HeroSearch slides={hero} quickCities={destinations.slice(0, 5)} suggest={isSearchSuggest(env.SEARCH_SUGGEST_ENABLED)} />
+        <HeroSearch slides={hero} quickCities={destinations.slice(0, 5)} sceneHrefs={escenaHrefs(tree, lang)} suggest={isSearchSuggest(env.SEARCH_SUGGEST_ENABLED)} />
         <ProofStrip stats={stats} counts={counts} />
         <PopularDestinations destinations={destinations} totalCities={data.stats.cities} />
         <FeaturedTours tours={featured.map((t) => slimHomeTour(t, lang)) /* REQ-857; REQ-668 conserva href */} priceLabels={priceLabels} hasMore={data.carouselMore?.elegidos ?? false} />
