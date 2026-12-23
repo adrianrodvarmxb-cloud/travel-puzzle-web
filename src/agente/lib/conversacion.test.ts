@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { hasLink } from "@/booking/lib/provider-message";
 import { conversacionPermitida, enVentana, mensajesNuevos, paraViajero, pidePago, respuestaSinCita, correoDelGuia } from "./conversacion";
 
 const ref = "6782-20261104175548-748";
@@ -42,5 +43,13 @@ describe("REQ-12277: respuesta al correo", () => {
     expect(respuestaSinCita("Voy 10 min tarde\nhttps://x.com\n\nOn Wed, Travel Puzzle wrote:\n> hola")).toBe("Voy 10 min tarde");
     expect(respuestaSinCita("Llego ya\n-- \nAna Ruiz")).toBe("Llego ya");
     expect(respuestaSinCita("> solo cita")).toBe("");
+  });
+  it("REQ-12277: corta el encabezado de la cita aunque Gmail lo parta en dos líneas", () => {
+    expect(respuestaSinCita("Voy tarde\n\nEl mié, 23 dic a las 10:00, Travel Puzzle <\ncomercial@travelpuzzle.com.mx> escribió:")).toBe("Voy tarde");
+  });
+  it("REQ-12276: lo que sale nunca tiene algo que la pasarela rechace como enlace", () => {
+    const t = respuestaSinCita("Ya voy.de camino, mi correo es ana@hotmail.fr");
+    expect(hasLink(t)).toBe(false);
+    expect(t).toContain("camino");
   });
 });

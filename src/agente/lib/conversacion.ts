@@ -2,6 +2,7 @@
 // (Partners API v2.2). Mila es el puente.
 import { ventanaPuente } from "./puente-proveedor";
 import { durationMinutes } from "@/booking/lib/schedule";
+import { hasLink } from "@/booking/lib/provider-message";
 
 /** REQ-12275: hasta que la prueba de Mpika salga bien y el PO dé su OK, solo el tour de prueba 6782. */
 export const CONVERSACION_SOLO_PRUEBA = true;
@@ -34,10 +35,12 @@ export function paraViajero(texto: string): string {
 const PAGO = /\b(clabe|iban|paypal|zelle|western union|bizum|transferencia|dep[oó]sito|cuenta bancaria|bank account|tarjeta de cr[eé]dito|card number)\b/i;
 export const pidePago = (texto: string) => PAGO.test(texto);
 
-const CITA = /^(>|On .+wrote:|El .+escribió:|Le .+a écrit|Am .+schrieb|Il .+ha scritto|Em .+escreveu|(De|From):\s|-{2,}\s*(Original|Mensaje)|--\s*$|Enviado desde|Sent from)/i;
+const CITA = /^(>|(El|On) .*<|On .+wrote:|El .+escribió:|Le .+a écrit|Am .+schrieb|Il .+ha scritto|Em .+escreveu|(De|From):\s|-{2,}\s*(Original|Mensaje)|--\s*$|Enviado desde|Sent from)/i;
 const ENLACE = /\b(https?:\/\/|www\.)\S+|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|net|org|mx|es|io|co|me|app|link|ly)\b\S*/gi;
 /** REQ-12276: la API rechaza mensajes con enlaces. */
-export const sinEnlaces = (texto: string) => texto.replace(ENLACE, "").trim().slice(0, 5000);
+export const sinEnlaces = (texto: string) => texto.replace(ENLACE, "")
+  // «voy.de» o «@hotmail.fr» la API los toma por enlace: se separan en vez de perder el mensaje.
+  .replace(/\S+/g, (p) => (hasLink(p) ? p.replace(/\./g, ". ") : p)).trim().slice(0, 5000);
 /** REQ-12277: lo que escribió el viajero, sin la cita, la firma ni enlaces (la API los rechaza). */
 export function respuestaSinCita(texto: string): string {
   const lineas = texto.split(/\r?\n/);

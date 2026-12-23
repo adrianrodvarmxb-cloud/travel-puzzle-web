@@ -26,7 +26,8 @@ export async function POST(request: Request) {
     const m = await PostalMime.parse(await request.arrayBuffer());
     const { repo, subir, avisarPO, expedientes } = proveedoresDeps(env); // REQ-11296
     // REQ-12277: el viajero contesta el correo de su reserva → entra a la conversación con su guía.
-    if (!autenticacionFallida(Object.fromEntries((m.headers ?? []).map((h) => [h.key, h.value])))) {
+    const h = Object.fromEntries((m.headers ?? []).map((x) => [x.key, x.value]));
+    if (!autenticacionFallida(h) && tipoEntrante({ de: m.from?.address ?? '', asunto: m.subject ?? '', encabezados: h }) === 'persona') {
         try {
             const [{ viajeroPorCorreo }, { conversacionDeps }] = await Promise.all([import('@/agente/conversacion'), import('@/agente/conversacion-deps')]);
             const r = await viajeroPorCorreo({ de: m.from?.address ?? '', asunto: m.subject ?? '', texto: m.text ?? '' }, conversacionDeps(env));
