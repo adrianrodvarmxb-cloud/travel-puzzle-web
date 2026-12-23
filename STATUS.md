@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026 (REQ-12297: fecha llena sin invitar a reservar)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12297 | Encabezado y datos del paso de reserva con la fecha llena | NUEVO | `src/waitlist/lib/messages.ts`, `src/components/events/` | `src/waitlist/lib/messages.test.ts` | EN CURSO (falta OK visual y publicar) |
+
 ## Al 23-12-2026 (REQ-11063: «Pieza libre en {ciudad}» en 6 idiomas)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

@@ -22,3 +22,10 @@ export function waitlistMessage(status: number, body: { status?: string; error?:
 export function eventIsFull(ev: { isAvailable: boolean; availableAdultPlaces: number } | undefined | null): boolean {
   return !!ev && (!ev.isAvailable || ev.availableAdultPlaces < 1);
 }
+
+/** Encabezado del paso de reserva: con la fecha llena (lista de espera encendida) no invita a reservar. */
+// REQ-12297
+export function encabezadoReserva(llena: boolean, bookingsEnabled: boolean): { status: string; title: string; subtitle: string } {
+  if (llena) return { status: "Fecha llena", title: "Avísame si se libera", subtitle: "Déjanos tus datos y te avisamos por orden de llegada." };
+  return { status: bookingsEnabled ? "Estás por reservar" : "Reservas en línea muy pronto", title: "Aparta tu lugar", subtitle: "Confirma las personas y tus datos; te mandamos todo por correo." };
+}

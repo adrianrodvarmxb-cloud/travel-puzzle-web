@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventIsFull, waitlistMessage } from "./messages";
+import { eventIsFull, waitlistMessage, encabezadoReserva } from "./messages";
 
 describe("REQ-11408: textos de «Avísame si se libera»", () => {
   it("REQ-11408: al anotarse promete solo los canales que hay y las 2 horas", () => {
@@ -20,5 +20,14 @@ describe("REQ-11408: textos de «Avísame si se libera»", () => {
     expect(eventIsFull({ isAvailable: false, availableAdultPlaces: 9 })).toBe(true);
     expect(eventIsFull({ isAvailable: true, availableAdultPlaces: 2 })).toBe(false);
     expect(eventIsFull(undefined)).toBe(false);
+  });
+});
+
+describe("REQ-12297: con la fecha llena el encabezado no invita a reservar", () => {
+  it("REQ-12297: llena dice que está llena; con lugar, como hoy", () => {
+    const llena = encabezadoReserva(true, true);
+    expect(llena).toEqual({ status: "Fecha llena", title: "Avísame si se libera", subtitle: "Déjanos tus datos y te avisamos por orden de llegada." });
+    expect(encabezadoReserva(false, true)).toMatchObject({ status: "Estás por reservar", title: "Aparta tu lugar" });
+    expect(encabezadoReserva(false, false).status).toBe("Reservas en línea muy pronto");
   });
 });

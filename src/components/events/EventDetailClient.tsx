@@ -7,6 +7,8 @@ import { EmailFrame, Hero } from '@/components/booking/email-ui';
 import type { SiteFooterData } from '@/layout/lib/site-footer';
 import { EventBackButton } from './EventBackButton';
 import { EventBookingFormClient } from './EventBookingFormClient';
+import { useEventDetailFTData } from '@/lib/api/hooks';
+import { encabezadoReserva, eventIsFull } from '@/waitlist/lib/messages';
 
 interface EventDetailClientProps {
     eventId: string;
@@ -55,17 +57,20 @@ export function EventDetailClient({
     cartAdd = false,
 }: EventDetailClientProps) {
     const { t } = useLanguage();
+    const { data } = useEventDetailFTData(eventId); // misma consulta que el formulario (react-query la comparte)
+    const llena = !!waitlist && !!eventDate && !!eventTime && eventIsFull(data?.data); // REQ-12297
+    const encabezado = encabezadoReserva(llena, bookingsEnabled);
     const languageDisplayName = CalendarAvailabilityService.LANGUAGE_NAMES[eventLanguage] || eventLanguage;
     const languageFlag = CalendarAvailabilityService.LANGUAGE_FLAGS[eventLanguage] || '🌐';
 
     return (
         <EmailFrame wa={contact.wa} socials={contact.socials} site={site}>
             <Hero
-                status={bookingsEnabled ? 'Estás por reservar' : 'Reservas en línea muy pronto'}
+                status={encabezado.status}
                 dot={bookingsEnabled ? 'bg-[#EAF54F]' : 'bg-[#9AAEE0]'}
                 statusText="text-[#F3F8B0]"
-                title="Aparta tu lugar"
-                subtitle="Confirma las personas y tus datos; te mandamos todo por correo."
+                title={encabezado.title}
+                subtitle={encabezado.subtitle}
             />
             <div className="px-5 pt-4">
                 <EventBackButton backText={t('common.back', 'Back')} />

@@ -78,7 +78,8 @@ function Steps({ language, languageDisplayName, languageFlag, date, time, eventI
                 <BookingPass
                     label="Fecha de la experiencia"
                     value={CalendarAvailabilityService.formatDateDisplay(date, uiLanguage)}
-                    cells={[['Hora', time], ['Idioma', `${languageFlag} ${languageDisplayName}`], ['Quiénes', `${people} ${people === 1 ? 'persona' : 'personas'}`]]}
+                    /* REQ-12297: con la fecha llena aún no hay personas elegidas; las pide la lista de espera. */
+                    cells={[['Hora', time], ['Idioma', `${languageFlag} ${languageDisplayName}`], ...(waitlist && eventIsFull(eventDetailData) ? [] : [['Quiénes', `${people} ${people === 1 ? 'persona' : 'personas'}`] as [string, string]])]}
                 />
             </div>
             {segundoPago && <p data-segundo-pago className="mx-5 mt-4 rounded-xl border border-[#E6EBF5] bg-[#F4F7FD] px-4 py-3 text-sm font-semibold text-[#0A1330]">{segundoPago}</p>}
