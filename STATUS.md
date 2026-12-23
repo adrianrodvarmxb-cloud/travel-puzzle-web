@@ -63,6 +63,11 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | REQ-11950 | 202 folios CUMPLIDO sin prueba verde que los cite (15 de código y 30 sin tipo entre ellos) | NUEVO | — | — | PENDIENTE |
 | REQ-11951 | Tours de Tangol con 99 h de cancelación, valor que también traen tours no reembolsables (NO VERIFICADO) | NUEVO | — | — | PENDIENTE |
 
+## Al 22-12-2026 (REQ-11874: la publicación diaria se cancelaba por el tope de la corrida)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11874 | Tope de 240 min y 120 de espera al deploy; aviso aunque se cancele | NUEVO | `.github/workflows/blog-diario.yml`, `.github/workflows/guias-ciudad.yml` | `src/ops/tope-publicacion.test.ts` | CUMPLIDO en código (falta corrida real) |
 ## Al 23-12-2026: auditoría UX/UI, segunda vuelta (solo foliado)
 
 19 hallazgos nuevos, REQ-11925 a REQ-11943, todos PENDIENTE (5 P1: REQ-11925 a 11929). Detalle y capturas en el Proyecto: `auditorias/ux-ui-2026-12-23/`. No se cambió código.
