@@ -302,3 +302,29 @@ describe("REQ-11410: Big Bus con un menor pide la confirmación del padre, madre
     expect("minorGuardian" in [...requests.values()][0]).toBe(false);
   });
 });
+
+describe("REQ-11916: Big Bus cancela y la base falla", () => {
+  const p = { ref: "SOL-20261112-AB12", email: "ana@example.test" };
+  async function comprada(over: Partial<PurchaseDeps>) {
+    const s = setup(over);
+    await startPurchase(input, s.d);
+    await onPurchasePaid([...s.requests.keys()][0], s.d);
+    return s;
+  }
+  it("REQ-11916: la cancelación se informa, se pide la devolución y el equipo sabe qué no se guardó", async () => {
+    const regs: string[] = [];
+    const s = await comprada({ registrarDevolucion: async (id) => { regs.push(id); } });
+    s.d.updateBooking = async () => { throw new Error("D1"); };
+    s.d.setRequestStatus = async () => { throw new Error("D1"); };
+    expect(await cancelPurchase(p, s.d)).toBe("cancelled");
+    expect(regs).toHaveLength(1);
+    expect(s.team.at(-1)?.text).toContain("no se guardó");
+  });
+  it("REQ-11916: si Big Bus ya la tiene cancelada, el reintento la anota sin volver a cancelar", async () => {
+    const s = await comprada({});
+    s.api.getBooking.mockResolvedValueOnce(bookingSchema.parse(sampleBooking({ status: "CANCELLED", cancellable: false })));
+    expect(await cancelPurchase(p, s.d)).toBe("cancelled");
+    expect(s.api.cancel).not.toHaveBeenCalled();
+    expect([...s.requests.values()][0].status).toBe("cancel_refund_pending");
+  });
+});

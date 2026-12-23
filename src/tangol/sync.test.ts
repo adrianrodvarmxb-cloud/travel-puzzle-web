@@ -418,3 +418,14 @@ describe("REQ-11049: una falla pasajera de tarifas no oculta tours de Tangol", (
     expect(guardado.length).toBeGreaterThan(0);
   });
 });
+
+describe("REQ-11641: detalle que no llega de un tour suelto", () => {
+  it("REQ-11641: si la respuesta omite un tour, su ficha no se reescribe y cuenta como visto", async () => {
+    const { repo, guardado } = spyRepo();
+    const report = await correr({ ensayo: false, api: fakeApi({ getTourDetailsList: async (p) => p.tourIds.filter((id) => id !== 1234).map((TourId) => ({ TourId, Description: "Paseo." })) }) }, repo);
+    const filas = guardado.find((g) => (g as { tour?: unknown }[])[0]?.tour) as { tour: { externalId: number } }[];
+    expect(filas.map((f) => f.tour.externalId)).not.toContain(1234);
+    expect(filas.length).toBeGreaterThan(0);
+    expect(report.errores.some((e) => e.error.includes("1234"))).toBe(true);
+  });
+});

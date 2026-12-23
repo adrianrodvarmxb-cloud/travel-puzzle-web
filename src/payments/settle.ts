@@ -125,9 +125,9 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   return { ok: true, result: "captured", centavos, ...(sinAnotar ? { sinAnotar: true as const } : {}), ...(original && original.currency !== "MXN" ? { original } : {}) };
 }
 
-const FALLO = Symbol("fallo");
+export const FALLO = Symbol("fallo");
 /** REQ-11536: 3 intentos (0, 0.3 y 0.9 s) para escrituras de D1 que pueden fallar de forma pasajera bajo carga. */
-async function conReintentos<T>(f: () => Promise<T>, sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)), que = "D1"): Promise<T | typeof FALLO> {
+export async function conReintentos<T>(f: () => Promise<T>, sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)), que = "D1"): Promise<T | typeof FALLO> {
   for (const espera of [0, 300, 900]) {
     if (espera) await sleep(espera);
     try { return await f(); } catch (e) { console.warn(`[pagos] reintento de ${que}:`, (e as Error).message); }

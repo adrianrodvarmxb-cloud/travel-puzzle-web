@@ -69,7 +69,9 @@ export async function runBigBusCatalogSync(d: CatalogSyncDeps): Promise<CatalogS
     : null;
 
   const plan = buildCatalogPlan(res.items, d.cityRefs, d.map, d.now);
-  const prev = await d.store.load().catch(() => null);
+  // REQ-11914: sin poder leer el plan anterior no hay contra qué comparar; no se escribe.
+  let prev: CatalogPlan | null;
+  try { prev = await d.store.load(); } catch (e) { return { status: "error", message: (e as Error).message }; }
   if (plan.cities.length === 0 && prev && prev.cities.length > 0) {
     console.warn("[bigbus-octo] la API no trajo ciudades; se conserva el plan anterior");
     return { status: "kept", reason: "La API no trajo ningún producto ligado; se conservó el plan anterior" };

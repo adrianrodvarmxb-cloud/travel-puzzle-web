@@ -58,7 +58,7 @@ export type TangolReadOp = "getCountries" | "getDestinations" | "getTourList" | 
 
 /**
  * Cliente de solo lectura de Tangol (ola 1). Todo va por la pasarela firmada (`POST /tangol`), que se
- * autentica con Tangol y sale por la IP registrada. Reservas y cancelaciones: ola 8, PR 4a (REQ-10558, REQ-10559), aún sin quién las llame (orquestador REQ-10565).
+ * autentica con Tangol y sale por la IP registrada. Reservas y cancelaciones: ola 8, PR 4a (REQ-10558, REQ-10559), las llama el orquestador de REQ-10565 (en real desde el 12-12-2026, REQ-11328).
  */
 // REQ-1552, REQ-1541, REQ-1542
 export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, timeoutMs = 35_000, onRaw }: Deps) {

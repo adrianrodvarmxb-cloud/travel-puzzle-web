@@ -36,3 +36,15 @@ describe("REQ-11342: aviso al PO por WhatsApp de cada venta, cobro, cancelación
     expect(textoWhatsAppPO("A", "x".repeat(2000)).length).toBe(900);
   });
 });
+
+describe("REQ-11641: el aviso al PO no depende del correo", () => {
+  const dest = { RESUMEN_DESTINOS: "5215550000001:correo,5215550000002", WA_AVISOS_URL: "https://mila.example", WA_AVISOS_SECRET: "s".repeat(20) };
+  it("REQ-11641: si el correo falla, el WhatsApp sale igual; solo falla si fallan los dos", async () => {
+    const correo = vi.fn(async () => { throw new Error("Resend 500"); });
+    const ok = vi.fn(async () => ({ ok: true, status: 200 }));
+    await expect(conWhatsAppPO(correo, env, ok)({ subject: "Pago recibido SOL-1", text: "t" })).resolves.toBeUndefined();
+    expect(ok).toHaveBeenCalled();
+    const malo = vi.fn(async () => { throw new Error("red"); });
+    await expect(conWhatsAppPO(correo, env, malo)({ subject: "Pago recibido SOL-1", text: "t" })).rejects.toThrow("Resend 500");
+  });
+});
