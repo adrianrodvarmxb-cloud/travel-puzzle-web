@@ -94,6 +94,8 @@ const ENTRADAS: Entrada[] = [
   // Extime §3: Amandine escribe en español; «Estimada Amandine:», de usted (desde el 25 nov).
   // REQ-11303: «pasaporte» y «vuelos» venían de nuestro borrador v5 (cl. 7.2, sin firmar); sus T&C piden hotel y teléfono para la recogida.
   { proveedorId: "extime-travel", canalReserva: "api", idioma: "es", datosObligatorios: ["nombres", "recogida", "contacto"], zonaHoraria: "Europe/Paris",
+    // REQ-11790: WhatsApp de atención en destino (no es para reservas).
+    emergencia: { telefono: "+33 6 14 96 42 81", fuente: "Correo de Extime, msg 1a298ac08060f3e6 (dic 2026): WhatsApp de atención en destino" },
     contactoReservas: "Amandine Da Cal Alves", saludo: "Estimada Amandine:", trato: "usted",
     fuente: { tipo: "terminos", fecha: "2026-11-23", canal: "api", correos: [],
       referencia: "Sales Terms and Conditions B2B 2026 de Extime (PDF del 27 may 2026) y correos de Amandine Da Cal Alves del 23 nov 2026: reserva en el portal pro.extimetravel.com, efectiva solo con su confirmación; cancelación solo por portal o API; pago con tarjeta al reservar; hoja «Cancellation and change policy_ExtimeTravel_16.10.26»" },
