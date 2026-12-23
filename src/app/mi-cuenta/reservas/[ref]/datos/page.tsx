@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
+import { loginUrlFor } from '@/accounts/lib/booking-identity';
 import { datosOperadorDeps } from '@/reservas-proveedor/deps';
 import { datosPendientes } from '@/reservas-proveedor/datos-operador';
 import { CAMPOS_VIAJERO, campoConCasillaSensible, porViajero } from '@/reservas-proveedor/lib/datos-operador';
@@ -19,7 +20,7 @@ export default async function OperatorDataPage({ params, searchParams }: { param
     const sp = await searchParams;
     const pieza = typeof sp.t === 'string' ? leerRefPieza(ref) : null; // REQ-11732
     const email = pieza ? null : (await auth().catch(() => null))?.user?.email;
-    if (!pieza && !email) redirect('/mi-cuenta/entrar');
+    if (!pieza && !email) redirect(loginUrlFor(`/mi-cuenta/reservas/${encodeURIComponent(ref)}/datos`)); // REQ-11895: tras entrar regresa al formulario
     const lang = cartLang(sp.idioma);
     const c = datosCopy(lang);
     const firma = pieza ? `?${new URLSearchParams({ t: sp.t!, idioma: lang })}` : '';

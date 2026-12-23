@@ -53,6 +53,7 @@ async function montar(p: { cobroAuto?: boolean; mila?: Mila; telefono?: string; 
   };
   const cliente: DepsAvisoCliente = {
     cliente: (ref) => repo.cliente(ref),
+    datosObligatorios: (id) => repo.datosObligatorios(id),
     mila: async (c) => { mila.push(c); if (p.mila === "falla") throw new Error("avisos/reserva 503"); return { ok: true, ...(p.mila ?? { enviado: true }) }; },
     correo: async (m) => { correosCliente.push({ to: m.to, subject: m.subject, text: m.text }); },
     logoUrl: "https://travelpuzzle.com.mx/brand/logo-tp-oscuro.png",
@@ -193,6 +194,18 @@ describe("avisos al viajero por Mila y correo de respaldo (REQ-11319)", () => {
     await responderEnlace(t.confirmar(), { ...FORM, punto: "Lobby Hotel Taj" }, t.deps());
     expect(t.mila[1]).toMatchObject({ estado: "confirmada", confirmacion: "EX-4471", cobrado: true });
     expect(t.mila[1]).not.toHaveProperty("liberada");
+  });
+
+  it("REQ-11895: «¡Confirmado!» le pide al viajero los datos del convenio con su enlace; rechazada no los pide y Mila no recibe campos extra", async () => {
+    const t = await montar();
+    await responderEnlace(t.confirmar(), FORM, t.deps());
+    const c = t.correosCliente.find((x) => x.subject.includes("confirmada"))!;
+    expect(c.text).toContain("Te falta un paso\nEl operador necesita estos datos para tu reserva: pasaportes. Mándalos cuanto antes.");
+    expect(c.text).toContain(`https://travelpuzzle.com.mx/mi-cuenta/reservas/${REF}/datos`);
+    expect(Object.keys(t.mila[1]).filter((k) => k.startsWith("datos"))).toEqual([]);
+    const r = await montar({ telefono: "" });
+    await responderEnlace(r.rechazar(), {}, r.deps());
+    expect(r.correosCliente[0].text).not.toContain("/datos");
   });
 
   it("REQ-11319: rechazada → liberada:true solo si se canceló en Stripe", async () => {
