@@ -42,7 +42,7 @@ export async function sendConfirmationFor(record: BookingRecord, lang: EmailLang
         send: (email) =>
             sendEmail(
                 { apiKey: process.env.RESEND_API_KEY ?? '', fetch },
-                { ...email, from: process.env.EMAIL_FROM ?? '', replyTo: process.env.EMAIL_REPLY_TO }
+                { replyTo: process.env.EMAIL_REPLY_TO, ...email, from: process.env.EMAIL_FROM ?? '' }
             ),
     });
 }

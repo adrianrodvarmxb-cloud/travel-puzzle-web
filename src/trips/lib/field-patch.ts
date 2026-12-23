@@ -4,6 +4,7 @@
  * no toca estado, código, slug, fotos, taxonomía ni dificultad. El id sale de la referencia del operador (idFor).
  */
 import { idFor } from "./bulk-import";
+import { EDITADO } from "./editado";
 import { priceFrom } from "./pricing";
 
 /** Campos que se pueden corregir así. Lista cerrada: agregar uno es una decisión, no un parámetro libre. */
@@ -47,7 +48,7 @@ export function buildFieldPatchSql(rows: PatchRow[], initials: string, fields: r
       if (desde === null) throw new Error(`${row.ref}: «options» sin precio de adulto: no se escribe`);
       parts.push(`"priceFrom"=${desde}`);
     }
-    const set = parts.join(",");
+    const set = [...parts, EDITADO].join(","); // REQ-11454
     sql.push(`UPDATE "Trip" SET ${set} WHERE "id"=${q(id)} AND "agencyId"=${q(agencyId)};`);
   }
   return { sql, ids };

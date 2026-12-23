@@ -40,3 +40,10 @@ describe("REQ-3502 de un tour de Tangol a la categoría del mapeo", () => {
     for (const c of DEFAULT_MAPPINGS.tangol.categorias) expect(Number(c.id)).toBeGreaterThan(9_000_000);
   });
 });
+
+describe("REQ-12225: tipos vistos el 22-23 dic, clasificados sin preguntar", () => {
+  it("REQ-12225: los tours de tango van a shows de tango y la cena de fin de año a espectáculos", () => {
+    expect(categoriaIdDeTangol({ typeCode: "EXCURSION", subTypeCode: "TANGO TOURS" })).toBe(9_000_029);
+    expect(categoriaIdDeTangol({ typeCode: "SHOW", subTypeCode: " cena fin de año" })).toBe(9_000_028);
+  });
+});

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { dayPrice } from "./day-price";
 import { leerArchivoCalendario, planCalendario, verificarCalendario, type FilaViaje } from "./calendario-carga";
@@ -65,7 +66,12 @@ describe("carga del calendario con precio por día (REQ-10866, plan REQ-3454 G5)
 
   it("REQ-10866: el SQL escribe solo availability por id y el regreso devuelve el valor anterior", () => {
     const plan = planCalendario(leerArchivoCalendario(archivo), [fila("exe-to7", opcionesTo7, d1To7)]);
-    expect(plan.sql).toMatch(/^UPDATE "Trip" SET "availability" = '\{[^\n]*\}' WHERE "id" = 'exe-to7' AND "agencyId" = 'ag-exe';\n$/);
+    expect(plan.sql).toMatch(/^UPDATE "Trip" SET "availability" = '\{[^\n]*\}', "updatedAt" = strftime\('[^']*', 'now'\) WHERE "id" = 'exe-to7' AND "agencyId" = 'ag-exe';\n$/);
+    // REQ-11454: el candado del workflow (solo líneas permitidas) acepta este mismo SQL y rechaza cualquier otro.
+    const filtro = /grep -vE "(\^\(UPDATE.*?\$)" cal\//.exec(readFileSync(".github/workflows/calendario-viajes.yml", "utf8"))![1].replace(/\\"/g, '"');
+    const permitido = (l: string) => new RegExp(filtro).test(l);
+    expect(plan.sql.split("\n").every(permitido)).toBe(true);
+    expect(permitido('DELETE FROM "Trip";')).toBe(false);
     expect(plan.sql).not.toMatch(/"status"|"options"|"priceFrom"/);
     expect(plan.regreso).toContain(`'${JSON.stringify(d1To7)}'`);
     expect(plan.regreso).toContain("WHERE \"id\" = 'exe-to7'");
