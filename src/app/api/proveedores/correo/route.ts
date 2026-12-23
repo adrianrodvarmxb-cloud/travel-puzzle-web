@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     const env = process.env as Record<string, string | undefined>;
     if (!proveedoresEncendido(env)) return NextResponse.json({ success: true, skipped: 'proveedores_off' });
     const m = await PostalMime.parse(await request.arrayBuffer());
-    const { repo, subir, avisarPO, expedientes } = proveedoresDeps(env); // REQ-11296
+    const { repo, subir, avisarPO, expedientes, traducir } = proveedoresDeps(env); // REQ-11296
     // REQ-11697: si escribe un cliente del formulario, Mila le contesta en el hilo y no pasa a proveedores.
     if (CORREO_CLIENTE_ON) {
         const encabezados = Object.fromEntries((m.headers ?? []).map((h) => [h.key, h.value]));
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
             tipo: a.mimeType ?? 'application/octet-stream',
             contenido: typeof a.content === 'string' ? new TextEncoder().encode(a.content) : new Uint8Array(a.content),
         })),
-    }, { repo, subir, log: console.log, tarifa: (p, msg) => revisarTarifa(p, msg, tarifaDeps(env)), avisarPO,
+    }, { repo, subir, traducir /* REQ-12268 */, log: console.log, tarifa: (p, msg) => revisarTarifa(p, msg, tarifaDeps(env)), avisarPO,
         reserva: (msg) => procesarRespuestaCorreo(msg, responderDeps(env)), anotar: expedientes?.anotar }); // REQ-1672, REQ-10811, REQ-11266, REQ-11296
     return NextResponse.json({ success: true, ...r });
 }
