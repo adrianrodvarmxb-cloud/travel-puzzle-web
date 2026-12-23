@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { EDITADO } from "./lib/editado";
 import { L1_LIMITS } from "@/cache/lib/l1-limits";
 
 type Db = { exec: (s: string) => void; prepare: (s: string) => { all: () => unknown[] } };
@@ -40,5 +41,14 @@ describe("REQ-11454: los viajes se releen solo si alguno se editó", () => {
     db.exec(readFileSync("migrations/0060_trip_updated_idx.sql", "utf8"));
     const plan = db.prepare('EXPLAIN QUERY PLAN SELECT "updatedAt" FROM "Trip" ORDER BY "updatedAt" DESC LIMIT 1').all() as { detail: string }[];
     expect(plan.map((p) => p.detail).join()).toMatch(/USING COVERING INDEX Trip_updatedAt_idx/);
+  });
+
+  it("REQ-11454: el sello de un UPDATE a mano gana al que guarda Prisma (mismo formato de fecha)", () => {
+    const db = new DatabaseSync(":memory:");
+    db.exec(`CREATE TABLE "Trip" ("id" TEXT, "updatedAt" DATETIME); INSERT INTO "Trip" VALUES ('a','2026-12-10T20:32:49.495+00:00'), ('b','2026-12-01T00:00:00.000+00:00')`);
+    db.exec(`UPDATE "Trip" SET ${EDITADO} WHERE "id"='b'`);
+    const [r] = db.prepare('SELECT "id","updatedAt" AS "u" FROM "Trip" ORDER BY "updatedAt" DESC LIMIT 1').all() as { id: string; u: string }[];
+    expect(r.id).toBe("b");
+    expect(r.u).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
   });
 });
