@@ -1,4 +1,6 @@
 /** Dependencias reales de las cuentas de cliente (D1 y Resend). REQ-1591…1594 y REQ-1599. */
+import { dentroDelTope } from "@/ops/lib/tope";
+import { cacheKvText } from "@/cache/kv-binding";
 import { getD1, getPrisma } from "@/lib/prisma";
 import { ACCOUNTS_ENABLED } from "@/lib/features";
 import { getTourSummary } from "@/booking/tour-summary";
@@ -17,6 +19,8 @@ export async function loginDeps(): Promise<LoginDeps> {
     secret: process.env.AUTH_SECRET ?? "",
     siteUrl: process.env.SITE_URL ?? "",
     accountsEnabled: ACCOUNTS_ENABLED,
+    // REQ-12262: 5 enlaces por correo cada hora y 300 al día en total.
+    permitir: async (email) => (await dentroDelTope(cacheKvText(), `enlace:${email}`, 5, 3600)) && dentroDelTope(cacheKvText(), "enlace:total", 300),
     findUser: (email) => prisma.user.findUnique({ where: { email }, select: userSelect }),
     createUser: (email) => prisma.user.create({ data: { email, name: null, password: null, role: "CLIENT" }, select: userSelect }),
     touchUser: async (id) => { await prisma.user.update({ where: { id }, data: { updatedAt: new Date() } }); },
