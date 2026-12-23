@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     const who = await sessionIdentity(parsed.data.email);
     if (!who.ok) return NextResponse.json({ error: 'Entra a tu cuenta para reservar.', code: 'login_required' }, { status: 401 });
     parsed.data.email = who.email;
-    const r = await startPurchase(parsed.data, purchaseDeps());
+    const r = await startPurchase(parsed.data, purchaseDeps(request.headers.get('host')));
     if (r.ok) return NextResponse.json({ url: r.url, ref: r.ref });
     const m = purchaseErrorMessage(r.code);
     return NextResponse.json({ error: m.message, code: r.code }, { status: m.status });

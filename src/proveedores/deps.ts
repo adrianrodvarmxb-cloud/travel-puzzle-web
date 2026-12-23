@@ -98,7 +98,11 @@ export function tarifaDeps(env: Record<string, string | undefined>, hoy = new Da
   // El aviso va al PO (sus números en RESUMEN_DESTINOS o TARIFAS_AVISO_A), solo con el puente de Mila configurado (REQ-1663).
   // REQ-11234: a todos los números del PO (y por correo, vía avisarPO).
   return {
-    repo: createTarifasRepo(dbDePrisma(prisma as never)), enviar: base.enviar, hoy, rates: leerRates(env.MARKUP_RATES), nuevoId: () => crypto.randomUUID(), log: console.log,
+    repo: createTarifasRepo(dbDePrisma(prisma as never)), enviar: base.enviar, hoy,
+    // REQ-11156: sin la bandeja de borradores no sale nada; el aviso queda en /admin/tarifas.
+    preguntar: async (c, p) => base.borrador?.(c, { proveedorId: p.id, proveedor: p.nombre, tipo: "tarifa", enviarEn: hoy, zonaHoraria: p.zonaHoraria,
+      aprobacion: { contexto: "Avisó un cambio de tarifa y falta un dato para aplicarlo.", idioma: p.idioma } }),
+    rates: leerRates(env.MARKUP_RATES), nuevoId: () => crypto.randomUUID(), log: console.log,
     avisarPO: env.MILA_AVISOS_URL ? (texto: string) => base.avisarPO("Aviso de tarifa de proveedor", texto) : undefined, // REQ-11234
     async precioOpcion(tripId, optionId) {
       const t = await prisma.trip.findUnique({ where: { id: tripId }, select: { currency: true, options: true } });
