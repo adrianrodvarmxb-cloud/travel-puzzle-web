@@ -97,6 +97,9 @@ describe("REQ-11295 texto citado y direcciones", () => {
     expect(quitarCitado("Listo.\n\nOn Wed, Dec 9, 2026 at 10:00 AM Adrián <a@b.test>\nwrote:\n> hola")).toBe("Listo.");
     expect(quitarCitado("Va.\n-----Original Message-----\nFrom: x")).toBe("Va.");
     expect(quitarCitado("Ok.\n\nDe: Adrián <a@b.test>\nEnviado: miércoles\nPara: x\n\nhola")).toBe("Ok.");
+    expect(quitarCitado("Ok.\n\nDe: Mila <a@b.test>\nEnviado el: domingo\nPara: x\n\nhola")).toBe("Ok.");
+    expect(quitarCitado("Ok.\n\nDe : Mila <a@b.test>\nEnvoyé : lundi\nÀ : x\n\nhola")).toBe("Ok.");
+    expect(quitarCitado("Ok.\n\n-----原始邮件-----\n发件人:\"Mila\" <a@b.test>\nhola")).toBe("Ok.");
     expect(quitarCitado("De: lunes a viernes abrimos.\nGracias")).toBe("De: lunes a viernes abrimos.\nGracias");
     expect(quitarCitado("Arriba\n> citado\nAbajo")).toBe("Arriba\nAbajo");
   });
