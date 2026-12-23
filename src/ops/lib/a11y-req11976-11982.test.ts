@@ -11,7 +11,8 @@ describe('accesibilidad, auditoría 23-12', () => {
   it('REQ-11977: hay «Saltar al contenido» y cada paso de Reservar recibe el foco', () => {
     expect(navbar()).toContain('href="#contenido"');
     expect(navbar()).toContain('<span id="contenido" tabIndex={-1} />');
-    expect(f('src/components/reserva/FlowStepper.tsx')).toMatch(/tabIndex=\{-1\} autoFocus/);
+    expect(f('src/components/reserva/FlowStepper.tsx')).toContain('<FocoAlPaso />');
+    expect(f('src/components/reserva/FocoAlPaso.tsx')).toContain("querySelector<HTMLElement>('[data-cuerpo]')?.focus(");
   });
   it('REQ-11978: el menú móvil se cierra cuando el foco sale de él', () => {
     expect(navbar()).toContain('!e.currentTarget.contains(e.relatedTarget)) setMobileMenuOpen(false)');
