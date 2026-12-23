@@ -241,6 +241,37 @@ describe("REQ-11665, REQ-11666: antes del viaje con el operador (Fantástica Chi
   });
 });
 
+describe("REQ-11917: pago a proveedores que aún no firman", () => {
+  async function jordan(pagoProveedor: boolean) {
+    const t = await montar({ cobroAuto: true });
+    await responderEnlace(tok(t.correo().text, 0), FORM, t.deps());
+    t.sql.prepare(`INSERT INTO "Proveedor" ("id","nombre") VALUES ('jordan-experience','Jordan')`).run();
+    t.sql.prepare(`UPDATE "ReservaSolicitud" SET "proveedorId"='jordan-experience'`).run();
+    const po: string[] = [];
+    const run = (fecha: string) => recordarViajes({ repo: t.repo, ahora: new Date(fecha), correo: async () => {}, logoUrl: "logo",
+      operador: { pagoProveedor, avisarPO: async (a, x) => { po.push(`${a}\n${x}`); } } });
+    return { po, run };
+  }
+
+  it("REQ-11917: con la bandera avisa al confirmar y una semana antes de su plazo, sin repetir y sin pagar sin firma", async () => {
+    const f = await jordan(true); // llegada 2027-03-10
+    await f.run("2027-01-01T12:00:00.000Z");
+    await f.run("2027-01-01T13:00:00.000Z");
+    expect(f.po).toHaveLength(1);
+    expect(f.po[0]).toMatch(/Ya confirmó/);
+    expect(f.po[0]).toMatch(/No pagues hasta tener la firma/);
+    await f.run("2027-02-28T12:00:00.000Z");
+    expect(f.po).toHaveLength(2);
+    expect(f.po[1]).toMatch(/Faltan 14 días/);
+  });
+
+  it("REQ-11917: con PAGO_PROVEEDOR_ON apagada no avisa nada", async () => {
+    const f = await jordan(false);
+    await f.run("2027-03-01T12:00:00.000Z");
+    expect(f.po).toEqual([]);
+  });
+});
+
 describe("REQ-11383: al retener, un solo correo al viajero", () => {
   it("REQ-11383: la solicitud que sale directo no manda además «Pedimos tu lugar» por correo (el de la retención ya lleva el plazo)", async () => {
     const t = await montar();

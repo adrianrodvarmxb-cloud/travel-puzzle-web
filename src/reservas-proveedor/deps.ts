@@ -3,6 +3,8 @@
 // Lo que enciende cada proveedor es su fila (reservaModo); hoy los 8 están en 'apagado'.
 // REQ-11317, REQ-11318, REQ-11319: el dinero (settleHold) solo se mueve con cobroAuto=1 en la fila del proveedor (los 8
 // en 0); el aviso a Mila va al origen de MILA_AVISOS_URL + /api/avisos/reserva con MILA_AVISOS_SECRET (sin variable nueva).
+import type { DepsPagoApi } from "./pago-api"; // REQ-11923
+import type { ReservaPorPagar } from "./lib/pago-api";
 import { getPrisma } from "@/lib/prisma";
 import { proveedoresDeps, borradoresEncendido } from "@/proveedores/deps";
 import { modoBorradores } from "@/proveedores/lib/borradores";
@@ -189,7 +191,31 @@ export function recordatoriosViajeDeps(env: Env): DepsRecordatoriosViaje {
   const site = (env.SITE_URL ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "");
   const conBandeja = borradoresEncendido(env) && modoBorradores(env) !== "auto" && b.pv.borrador; // gate B: el guía sale con «sí B-…»
   return { repo: b.repo, ahora: b.ahora, log: b.log, logoUrl: `${site}/brand/logo-tp-oscuro.png`,
-    operador: { avisarPO: b.pv.avisarPO, dejarBorrador: conBandeja ? (c, p) => b.pv.borrador!(c, p) : undefined }, // REQ-11665 REQ-11666
+    operador: { pagoProveedor: env.PAGO_PROVEEDOR_ON === "true", /* REQ-11917 */ avisarPO: b.pv.avisarPO, dejarBorrador: conBandeja ? (c, p) => b.pv.borrador!(c, p) : undefined }, // REQ-11665 REQ-11666
     ...(env.WHATSAPP_NUMBER?.trim() ? { whatsapp: env.WHATSAPP_NUMBER.trim() } : {}), // REQ-11178 REQ-11389
     correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); } };
+}
+
+// REQ-11923
+export function pagoApiDeps(env: Env): DepsPagoApi {
+  const b = base(env);
+  return { env, ahora: b.ahora, log: b.log, avisarPO: b.pv.avisarPO,
+    saldo: async (provider, r) => { // REQ-11924
+      if (provider === "bigbus-octo") {
+        const { octoApiFromEnv } = await import("@/octo/deps");
+        const x = await octoApiFromEnv()?.getBooking(r.uuid);
+        if (x?.status === "CANCELLED") return "cancelada";
+        const p = x?.pricing;
+        return p?.net != null ? { monto: p.net / 10 ** p.currencyPrecision, moneda: p.currency } : null;
+      }
+      const [{ createTourcmsApi }, { tourcmsConfig }] = await Promise.all([import("@/tourcms/api"), import("@/tourcms/lib/config")]);
+      const config = tourcmsConfig(env);
+      return config && r.supplierReference ? (await createTourcmsApi({ config, fetch }).showBooking(r.supplierReference)).porPagar : null;
+    },
+    confirmadas: async (provider, desde, hasta) => {
+      const { getD1 } = await import("@/lib/prisma");
+      const d1 = getD1() as unknown as { prepare(sql: string): { bind(...v: unknown[]): { all(): Promise<{ results: unknown[] }> } } };
+      return (await d1.prepare(`SELECT r."ref", b."uuid", b."supplierReference" FROM "OctoBooking" b JOIN "TripRequest" r ON r."id" = b."requestId"
+        WHERE b."provider" = ? AND b."status" = 'CONFIRMED' AND b."updatedAt" >= ? AND b."updatedAt" < ?`).bind(provider, desde, hasta).all()).results as ReservaPorPagar[];
+    } };
 }
