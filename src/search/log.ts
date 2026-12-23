@@ -3,7 +3,7 @@
  * Recibe la base y el reloj por parámetro (DIP). Nunca tumba la página: si la tabla no existe (migración sin
  * aplicar) o D1 falla, se registra una línea en los logs del Worker y se sigue.
  */
-import { PURGE_SQL, logStatement, purgeBefore, type LogEvent } from "./lib/search-log";
+import { logStatement, type LogEvent } from "./lib/search-log";
 
 /** Interruptor SEARCH_LOG_ENABLED (apagado por defecto). */
 export const isSearchLog = (v: string | undefined) => v === "true";
@@ -22,17 +22,6 @@ export async function recordSearchEvent(deps: LogDeps, event: LogEvent): Promise
     return true;
   } catch (error) {
     console.error("[busqueda-log] no se registró:", (error as Error).message);
-    return false;
-  }
-}
-
-/** REQ-1311: borra lo que ya pasó los 400 días de retención. La llama el cron de cada hora; nunca lo tumba. */
-export async function purgeSearchLog(db: () => LogDb, now: number): Promise<boolean> {
-  try {
-    await db().prepare(PURGE_SQL).bind(purgeBefore(now)).run();
-    return true;
-  } catch (error) {
-    console.error("[busqueda-log] no se purgó:", (error as Error).message);
     return false;
   }
 }

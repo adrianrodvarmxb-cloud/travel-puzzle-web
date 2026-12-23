@@ -8,8 +8,6 @@ import { recordarViajes } from '@/reservas-proveedor/recordatorios-viaje';
 import { revisarColgadas } from '@/tangol/colgadas';
 import { barrerCarrito } from '@/cart/viaje-deps';
 import { colgadasDepsFromEnv } from '@/tangol/colgadas-deps';
-import { getD1 } from '@/lib/prisma';
-import { purgeSearchLog, type LogDb } from '@/search/log';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,7 +38,5 @@ export async function GET(request: Request) {
     const carrito = await barrerCarrito(process.env as Record<string, string | undefined>)
         .catch((e) => { console.error('[carrito] barrido:', (e as Error).message); return { error: 'carrito' as const }; });
     console.log('[carrito]', JSON.stringify(carrito));
-    // REQ-1311: borrado de búsquedas con más de 400 días; una sola sentencia por llave de día. Corre aun con el registro apagado.
-    await purgeSearchLog(() => getD1() as unknown as LogDb, Date.now());
     return NextResponse.json({ success: true, ...summary, reservas, viajes, colgadas, carrito });
 }
