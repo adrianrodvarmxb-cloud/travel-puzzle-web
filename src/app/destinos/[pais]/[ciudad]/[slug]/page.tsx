@@ -13,6 +13,8 @@ import { Breadcrumbs } from '@/components/destinations/Breadcrumbs';
 import { JsonLd } from '@/components/destinations/JsonLd';
 import { TripDetailView, tripMetadata } from '@/components/trips/TripDetailView';
 import { descripcionPropia, leerD1 } from '@/seo/descripcion-ficha';
+import { descripcionLarga } from '@/seo/descripcion-larga-ficha'; // REQ-11702
+import { descripcionParaFicha, largasEncendidas } from '@/seo/lib/descripcion-larga'; // REQ-11702
 import { allTours, fichaTours, findCity, type CityNode, type CountryNode } from '@/destinations/lib/catalog';
 import { canonicalHrefs } from '@/seo/lib/itemlist'; // REQ-11756
 import { withFinalTripPath } from '@/tours/lib/card-sources';
@@ -53,7 +55,7 @@ import { loadOtherExperiences, cachedOtherExperiencesDeps } from '@/ficha/others
 import { paidInRecommendations } from '@/booking/lib/flags'; // REQ-014
 import { localCurrencyOn } from '@/ficha/lib/flags'; // REQ-10893
 import { AtraccionesNav } from '@/components/destinations/AtraccionesNav'; // REQ-11731
-import { atracciones } from '@/destinations/lib/atracciones';
+import { atraccionesDelTour } from '@/destinations/lib/atracciones';
 import { AtraccionView, atraccionDe } from '@/components/destinations/AtraccionView'; // REQ-11579
 import { atraccionPage } from '@/destinations/lib/page-model';
 import type { FichaLang } from '@/ficha/lib/model';
@@ -131,6 +133,12 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
     const block = taxonomyBlockEnabled(process.env as Record<string, string | undefined>);
     const model = tourPage({ country, city, tour, siteUrl: siteUrl(), lang, labels, block }); // REQ-667
 
+    // REQ-11731: la ficha enlaza a las atracciones que visita (mismo árbol en caché), sea viaje o tour.
+    const lugares = await getDestinations()
+        .then((arbol) => atraccionesDelTour(arbol, { pais: country.slug, ciudad: city.slug }, tour))
+        .catch((e) => { console.error('[ficha] atracciones:', e); return []; });
+    const nav = lugares.length > 0 && <div className="tp-dark flow-root"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} /></div></div>;
+
     if (tour.kind === 'own') {
         const data = await loadTripBySlug((await params).slug);
         if (!data) notFound();
@@ -139,14 +147,14 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         // bandera devuelve la plantilla de hoy.
         if (tripUsesFichaUnica(process.env as Record<string, string | undefined>, (await headers()).get('host'))) {
             // REQ-10872: la ciudad de la URL es la del catálogo (la de inicio, REQ-1349): el bloque 20 la usa sin otra consulta.
-            const unica = await TripFichaUnica({ data, path: tour.href, query: (await searchParams) ?? {}, cityId: city.id, crumbs: model.crumbs, finTrip });
+            const unica = await TripFichaUnica({ data, path: tour.href, query: (await searchParams) ?? {}, cityId: city.id, crumbs: model.crumbs, finTrip, nav });
             if (unica) return <>{/* REQ-576: migas de /destinos en el marcado; la plantilla única trae las suyas en el bloque 1. */}<JsonLd data={model.jsonLd.slice(1)} />{unica}</>;
         }
         return (
             <>
                 {/* REQ-576: el nodo Product+TouristTrip del viaje lo pinta TripDetailView (también en /viajes); aquí van las migas. */}
                 <JsonLd data={model.jsonLd.slice(1)} />
-                <TripDetailView data={data} path={tour.href} breadcrumbs={<Breadcrumbs items={model.crumbs} />} prellenado={leerPrellenado((await searchParams) ?? {})} /* REQ-150 */ />
+                <TripDetailView data={data} path={tour.href} breadcrumbs={<Breadcrumbs items={model.crumbs} />} nav={nav} prellenado={leerPrellenado((await searchParams) ?? {})} /* REQ-150 */ />
             </>
         );
     }
@@ -169,20 +177,18 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
         const guide = full.facts.guideLanguages ? guideLanguagesLabel(row?.guideLanguages, language) : [];
         // REQ-10651: la casilla Proveedor y la tarjeta lateral dicen la marca que vende; el operador va en «Opera en destino».
         // REQ-10995 (pedido de ficha D1): el título de Tangol ya llega normalizado desde `transformDBTourToUITour`.
-        const shownTour = props.initialTour ? { ...props.initialTour, provider: sellerFor(row?.providerId, props.initialTour.provider) ?? props.initialTour.provider } : props.initialTour;
+        // REQ-11702 (decisión 1 del PO, 20-12-2026): la descripción larga propia, si existe, reemplaza la del proveedor en las dos plantillas.
+        const larga = await descripcionLarga(tour.id, language, leerD1, largasEncendidas(process.env as Record<string, string | undefined>));
+        const shownTour = props.initialTour ? { ...props.initialTour, provider: sellerFor(row?.providerId, props.initialTour.provider) ?? props.initialTour.provider, ...(larga ? { description: descripcionParaFicha(larga, props.initialTour.description) ?? props.initialTour.description } : {}) } : props.initialTour;
         const guideClientOnly = !full.enrichment ? { label: filtersCopy(language).language, codes: row?.guideLanguages ?? null } : null;
         // REQ-10859 (ola 7, plan §7: Tangol primero): con FICHA_UNICA_TANGOL_ENABLED ("true", o "preview" solo en versiones
         // sin tráfico) la ficha se pinta con la plantilla única de 21 bloques desde el modelo común; el JSON-LD es el mismo.
         // Si el modelo no se arma, sigue la plantilla de hoy. Apagar la bandera devuelve la plantilla de hoy.
         const envUnica = process.env as Record<string, string | undefined>;
         // REQ-1101 (D07): el mismo pie del home, una sola vez por ficha, en cualquiera de las dos plantillas.
-        // REQ-11731: la ficha enlaza a las atracciones que visita (mismo árbol en caché).
-        const lugares = await getDestinations()
-            .then((arbol) => atracciones(arbol, { pais: country.slug, ciudad: city.slug }).filter((a) => a.tours.some((t) => t.id === tour.id)))
-            .catch((e) => { console.error('[ficha] atracciones:', e); return []; });
         const footer = (
             <>
-                {lugares.length > 0 && <div className="tp-dark flow-root"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} /></div></div>}
+                {nav}
                 <SiteFooter {...siteFooterFromEnv(envUnica)} />
             </>
         );
@@ -201,6 +207,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 kiwitaxi: props.transfer ?? null,
                 others, // REQ-10862
                 host: h.get('host'), // REQ-10973: con FICHA_UNICA_FREETOUR_ENABLED para este host se monta el adaptador de FREETOUR
+                descripcionHtml: larga ? descripcionParaFicha(larga, null) : null, // REQ-11702
             }).catch((e) => { console.error('[destinos] ficha única:', (e as Error).message); return null; });
             if (unica) {
                 // REQ-10860: el mapa del punto de encuentro (mismo mapa de cliente de hoy) va como children del bloque 11.

@@ -123,4 +123,9 @@ describe("REQ-11324: con tipo de cambio, los pasos de Tangol muestran pesos fina
     const out = r(createElement(TangolPeopleBody, { page: pagina({ fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "1", bebes: "0" }, FX), lang: "es" }));
     expect(out).toContain("Equivale a $250 USD · Precio final en pesos");
   });
+
+  it("REQ-11749: «Continuar» mide 48 px de alto y ocupa el ancho en celular", () => {
+    const out = r(createElement(TangolPeopleBody, { page: pagina({ fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "0", bebes: "0" }), lang: "es" }));
+    expect(out).toMatch(/data-siguiente="" href="[^"]+" class="[^"]*min-h-12 w-full/);
+  });
 });

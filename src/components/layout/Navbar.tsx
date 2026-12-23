@@ -199,7 +199,7 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-white hover:bg-white/10 rounded-md transition-colors"
+              className="md:hidden -m-0.5 p-2.5 text-white hover:bg-white/10 rounded-md transition-colors" // REQ-10933: 44 px
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <CloseIcon /> : <MenuIcon />}

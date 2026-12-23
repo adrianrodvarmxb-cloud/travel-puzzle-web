@@ -48,7 +48,7 @@ describe("REQ-103: llms.txt", () => {
   });
   // REQ-11250: la explicación definida del free tour se conserva.
   it("REQ-11250: La Primera Pieza conserva la explicación definida del free tour", () => {
-    expect(llmsTxt({ siteUrl: "https://t.mx", destinations })).toContain("reservar es gratis y al final");
+    expect(llmsTxt({ siteUrl: "https://t.mx", destinations })).toContain("reservas sin pagar y al final");
   });
 });
 
