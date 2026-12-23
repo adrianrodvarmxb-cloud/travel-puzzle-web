@@ -3282,3 +3282,10 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 |---|---|---|---|---|---|
 | REQ-11812 | 121 recorridos y viajes toman el formato que firmó el PO | NUEVO (PO 22-12) | `taxonomy/data/clasificacion-firmada.json`, `taxonomy/lib/clasificacion-firmada.ts`, `taxonomy/lib/format.ts` | `taxonomy/lib/clasificacion-firmada.test.ts` | EN CURSO (falta OK visual y publicar) |
 | REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |
+
+## Auditoría de requisitos, 23-12-2026 (petición del PO)
+
+NO CUMPLIDO: estos folios están marcados CUMPLIDO en docs/requisitos.md, pero no tienen prueba verde ni evidencia declarada. Ninguno es de tipo CÓDIGO.
+
+- Definiciones, tareas y datos (66): REQ-1653, REQ-1312, REQ-1675, REQ-1667, REQ-1668, REQ-3429, REQ-1545, REQ-1546, REQ-1554, REQ-1556, REQ-1559, REQ-1601, REQ-3425, REQ-3440, REQ-10574, REQ-10580, REQ-10581, REQ-10582, REQ-10586, REQ-10588, REQ-10589, REQ-10590, REQ-10591, REQ-10592, REQ-10593, REQ-10596, REQ-10600, REQ-10602, REQ-10605, REQ-10606, REQ-10607, REQ-10608, REQ-10610, REQ-10611, REQ-10612, REQ-10613, REQ-10615, REQ-10616, REQ-10617, REQ-10618, REQ-10619, REQ-10626, REQ-10627, REQ-10633, REQ-10645, REQ-3541, REQ-10654, REQ-10657, REQ-10661, REQ-10673, REQ-10674, REQ-10689, REQ-10698, REQ-10707, REQ-10743, REQ-10759, REQ-10764, REQ-10765, REQ-10797, REQ-10888, REQ-10886, REQ-10955, REQ-10983, REQ-11117, REQ-11138, REQ-3403
+- Filas viejas sin tipo (13): REQ-044, REQ-047, REQ-060, REQ-054, REQ-061, REQ-063, REQ-343, REQ-362, REQ-364, REQ-366, REQ-855, REQ-1050, REQ-10961
