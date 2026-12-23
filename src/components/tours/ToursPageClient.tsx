@@ -549,17 +549,17 @@ export function ToursPageClient({
                                 {pageInfo && pageInfo.totalPages > 1 && (
                                     <nav aria-label="Paginación" className="mt-10 flex items-center justify-center gap-3">
                                         {(pagination.page || 1) <= 1 ? (
-                                            <span aria-disabled="true" className="rounded-xl border border-white/20 px-5 py-3 font-semibold text-white cursor-not-allowed opacity-40">← {t('pagination.previous')}</span>
+                                            <span aria-disabled="true" className="whitespace-nowrap rounded-xl border border-white/20 px-4 py-3 font-semibold text-white cursor-not-allowed opacity-40">← {t('pagination.previous')}</span>
                                         ) : (
-                                            <a href={pageHref((pagination.page || 1) - 1)} onClick={goToPage((pagination.page || 1) - 1)} className="rounded-xl border border-white/20 px-5 py-3 font-semibold text-white hover:border-[#008DFF]">← {t('pagination.previous')}</a>
+                                            <a href={pageHref((pagination.page || 1) - 1)} onClick={goToPage((pagination.page || 1) - 1)} className="whitespace-nowrap rounded-xl border border-white/20 px-4 py-3 font-semibold text-white hover:border-[#008DFF]">← {t('pagination.previous')}</a>
                                         )}
                                         <span className="font-data px-2 text-xs uppercase tracking-[0.2em] text-[#A9B6D6]">
                                             {t('pagination.pageOf', 'Page {current} of {total}').replace('{current}', String(pageInfo.currentPage)).replace('{total}', String(pageInfo.totalPages))}
                                         </span>
                                         {(pagination.page || 1) >= pageInfo.totalPages ? (
-                                            <span aria-disabled="true" className="rounded-xl border border-white/20 px-5 py-3 font-semibold text-white cursor-not-allowed opacity-40">{t('pagination.next')} →</span>
+                                            <span aria-disabled="true" className="whitespace-nowrap rounded-xl border border-white/20 px-4 py-3 font-semibold text-white cursor-not-allowed opacity-40">{t('pagination.next')} →</span>
                                         ) : (
-                                            <a href={pageHref((pagination.page || 1) + 1)} onClick={goToPage((pagination.page || 1) + 1)} className="rounded-xl border border-white/20 px-5 py-3 font-semibold text-white hover:border-[#008DFF]">{t('pagination.next')} →</a>
+                                            <a href={pageHref((pagination.page || 1) + 1)} onClick={goToPage((pagination.page || 1) + 1)} className="whitespace-nowrap rounded-xl border border-white/20 px-4 py-3 font-semibold text-white hover:border-[#008DFF]">{t('pagination.next')} →</a>
                                         )}
                                     </nav>
                                 )}
