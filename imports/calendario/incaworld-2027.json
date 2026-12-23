@@ -1,0 +1,9 @@
+{
+ "_nota": "REQ-11921 (frente 4, plan REQ-3454 G5, tanda 2). Solo la vigencia que la ficha ya publica en «Información importante»; precios sin cambio (base = opciones en D1, 23-12-2026).",
+ "agency": {"id": "ag-iwp", "initials": "IWP"},
+ "trips": [
+  {"ref": "PROG-IWP-01", "validFrom": "2027-01-01", "validTo": "2027-12-31", "base": {"pp": 2064}},
+  {"ref": "PROG-IWP-02", "validFrom": "2027-01-01", "validTo": "2027-12-31", "base": {"pp": 1866}},
+  {"ref": "PROG-IWP-04", "validFrom": "2027-01-01", "validTo": "2027-12-31", "base": {"pp": 1986}}
+ ]
+}

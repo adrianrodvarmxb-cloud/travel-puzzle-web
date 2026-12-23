@@ -41,6 +41,8 @@ export interface ProviderCalendar {
   currency: string | null;
   /** Índice del primer mes con alguna fecha que se ofrece. */
   start: number;
+  /** REQ-10914: vigencia de las tarifas y aviso mínimo del producto. */
+  terms?: { validFrom: string | null; validTo: string | null; noticeHours: number | null };
 }
 
 /**

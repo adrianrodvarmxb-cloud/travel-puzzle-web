@@ -32,6 +32,8 @@ export interface DayAvailability {
   currency: string | null;
   /** Se ofrece sin precio publicado: «precio por confirmar», se puede solicitar (REQ-10650, G3). */
   quote?: true;
+  /** REQ-10914: por qué no se ofrece (solo viajes de PDF). */
+  why?: "validity" | "closed" | "weekday" | "notice";
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

@@ -10,7 +10,7 @@
  */
 import { fromTripAvailability } from "../../tours/lib/date-availability";
 import { buildCalendar, minAdvanceDays, type ProviderCalendar } from "../../tours/lib/provider-availability";
-import type { DayAvailability } from "./day-price";
+import { closedReason, type DayAvailability } from "./day-price";
 
 export interface TripCalendarInput {
   availability: DayAvailability;
@@ -34,10 +34,21 @@ export function isTripCalendarEnabled(value: string | undefined): boolean {
 // REQ-10863
 export function tripCalendar(trip: TripCalendarInput, opts: { today: string; months: number }): ProviderCalendar | null {
   const viaje = { availability: trip.availability, options: trip.options, currency: trip.currency };
-  return buildCalendar((month) => fromTripAvailability(viaje, month), {
-    today: opts.today,
-    months: opts.months,
-    minDays: minAdvanceDays(trip.minNoticeHours),
-    currency: trip.currency,
-  });
+  const minDays = minAdvanceDays(trip.minNoticeHours);
+  const cal = buildCalendar((month) => fromTripAvailability(viaje, month), { today: opts.today, months: opts.months, minDays, currency: trip.currency });
+  if (!cal) return null;
+  // REQ-10914: motivo de cada día cerrado, de hoy en adelante.
+  const primero = new Date(Date.parse(`${opts.today}T00:00:00Z`) + minDays * 86_400_000).toISOString().slice(0, 10);
+  const motivo = (date: string) => (date < primero ? ("notice" as const) : closedReason(date, trip.availability));
+  return {
+    ...cal,
+    months: cal.months.map((m) => ({
+      ...m,
+      days: m.days.map((d) => {
+        const why = d.bookable || d.date < opts.today ? null : motivo(d.date);
+        return why ? { ...d, why } : d;
+      }),
+    })),
+    terms: { validFrom: trip.availability.validFrom ?? null, validTo: trip.availability.validTo ?? null, noticeHours: trip.minNoticeHours ?? null },
+  };
 }
