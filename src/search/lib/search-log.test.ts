@@ -127,3 +127,10 @@ describe("REQ-12238: lo poco repetido se borra a los 30 días", () => {
     expect(sqls).toEqual([PURGE_SQL, PURGE_RARE_SQL]);
   });
 });
+
+describe("REQ-1311: registro de búsquedas encendido", () => {
+  it("REQ-1311: SEARCH_LOG_ENABLED queda encendida en producción (aviso de privacidad ya publicado, REQ-12240)", () => {
+    expect(readFileSync("wrangler.jsonc", "utf8")).toMatch(/\\"SEARCH_LOG_ENABLED\\":\\"true\\"/);
+    expect(readFileSync("src/legal/lib/privacidad.ts", "utf8")).toContain("Registro de búsquedas en el sitio");
+  });
+});
