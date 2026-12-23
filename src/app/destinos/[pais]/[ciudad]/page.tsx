@@ -111,7 +111,7 @@ export default async function CityPage({ params }: Props) {
             {city.freeTours.length > 0 && (
                 <Section id="free-tours" title={es ? freeSectionTitle() : k.freeHeading(city.name)} subtitle={es ? k.freeSubtitle : k.freeLead}>{/* REQ-1329 */}
                     {/* REQ-11063: texto propio «Pieza libre en {ciudad}» (lo que se indexa); las tarjetas, con data-nosnippet. */}
-                    {es && (() => { const x = cityFreeExplainer(city.name); return (
+                    {(() => { const x = cityFreeExplainer(city.name, lang); return x && (
                         <div className="mt-4 max-w-3xl">
                             <h3 className="font-display text-lg font-bold text-white">{x.title}</h3>
                             {x.body.map((t) => <p key={t} className="mt-2 text-sm leading-relaxed text-[#C9D6F5]">{t}</p>)}

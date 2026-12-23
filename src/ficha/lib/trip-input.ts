@@ -12,6 +12,7 @@
  *   coordenadas de ciudad, que un viaje no trae: null).
  * Puro: sin Prisma, sin `fetch`, sin `process.env` (las banderas llegan por parámetro).
  */
+import { DEFAULT_DICTIONARY } from "@/taxonomy/data";
 import { tripToFicha, type TripInput } from "../adapters/trip";
 import { displayTitle } from "./title-normalize";
 import type { FichaLang, FichaModel } from "./model";
@@ -53,6 +54,14 @@ export function absoluteUrl(siteUrl: string, path: string): string {
   return `${siteUrl.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
 }
 
+const CON_GUIA = new Set<string>(DEFAULT_DICTIONARY.terminos.flatMap((x) => (x.eje === "formato" && x.guiaEnPersona ? [x.slug] : [])));
+
+/** REQ-10940: la insignia «En español» sale solo si el viaje declara español (REQ-433) y su formato lleva guía en persona. */
+// REQ-10940
+export function spanishGuide(languages: readonly string[], format: string): boolean {
+  return CON_GUIA.has(format) && languages.some((l) => l.trim().toLowerCase() === "es");
+}
+
 /** Entrada del adaptador desde el viaje guardado. Expuesta para probar cada pieza. */
 // REQ-10835
 export function tripFichaInput(s: TripFichaSource, o: TripFichaOptions): TripInput {
@@ -81,7 +90,7 @@ export function tripFichaInput(s: TripFichaSource, o: TripFichaOptions): TripInp
     city: { slug: slugify(cityName), name: cityName },
     country: { code, name: code ? countryName(code, o.lang) : "" },
     lang: o.lang,
-    taxonomy: taxonomyBlock({ formato: format, temas: [], atributos: [] }, { proveedor: TRIP_TAXONOMY_PROVIDER, lang: o.lang, decision11: true }),
+    taxonomy: taxonomyBlock({ formato: format, temas: [], atributos: spanishGuide(t.languages, format) ? ["idioma-es"] : [] }, { proveedor: TRIP_TAXONOMY_PROVIDER, lang: o.lang, decision11: true }),
     format,
     map: fichaMapView(firstPoint(t.meetingPoints), null, o.env),
     agencyName: s.agencyName,

@@ -35,6 +35,8 @@ export interface TripRow {
   languages: unknown; options: unknown; minNoticeHours: number; cancellation: unknown; endPoint: string;
   /** REQ-10898: mínimo de personas (dato del proveedor); opcional. */
   minPax?: number | null;
+  /** REQ-10935: tope de personas (dato del proveedor); opcional. */
+  maxPax?: number | null;
   /** REQ-10907: texto de visa del gestor (en español); opcional. */
   visaInfo?: string | null;
   /** REQ-11169: adicionales del viaje (precio público); opcional. */
@@ -104,6 +106,14 @@ function cancellation(v: unknown, lang: FichaLang, ids: { tripId: string; agency
   return { hours: null, text: policyText(s, tripCopy(lang)), ...tiers };
 }
 
+/** REQ-10935: privado si todas las opciones lo son; los dos si hay de ambos; «grupo» es el valor por defecto del gestor, no un dato: null. */
+// REQ-10935
+export function serviceOf(options: unknown): "private" | "both" | null {
+  const modes = (Array.isArray(options) ? options : []).map((o: { mode?: unknown }) => o?.mode);
+  if (!modes.includes("private")) return null;
+  return modes.every((m) => m === "private") ? "private" : "both";
+}
+
 // REQ-10779
 export function tripToFicha(i: TripInput): FichaModel {
   const r = i.row;
@@ -146,6 +156,8 @@ export function tripToFicha(i: TripInput): FichaModel {
       difficulty: level(r.difficultyLevel),
       ages,
       minPax: typeof r.minPax === "number" && r.minPax > 0 ? r.minPax : null, // REQ-10898
+      maxPax: typeof r.maxPax === "number" && r.maxPax > 0 ? r.maxPax : null, // REQ-10935
+      service: serviceOf(r.options), // REQ-10935
     },
     brief: htmlToText(i.texts.summary) || null,
     highlights: strs(r.highlights),

@@ -52,6 +52,10 @@ export interface FichaKeyFacts {
   ages: { childFrom: number; childTo: number; /** REQ-10646: edades de bebé del proveedor (Tangol InfFrom–InfTo). */ infantFrom?: number; infantTo?: number } | null;
   /** REQ-10898: mínimo de personas para que el servicio se confirme (dato del proveedor); null = no lo dice. */
   minPax?: number | null;
+  /** REQ-10935: tope de personas del grupo (dato del proveedor); null = no lo dice. */
+  maxPax?: number | null;
+  /** REQ-10935: privado, o privado y en grupo. «En grupo» solo no se declara (es el valor por defecto del gestor), así que no sale. */
+  service?: "private" | "both" | null;
 }
 
 export type FichaMeeting =
