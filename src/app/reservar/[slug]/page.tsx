@@ -5,18 +5,25 @@ import { Navbar } from '@/components/layout/Navbar';
 import { SiteFooter } from '@/components/home/v2/SiteFooter';
 import { siteFooterFromEnv } from '@/layout/lib/site-footer';
 import { AdvisorLink } from '@/components/ficha/panel/AdvisorLink';
+import { MilaAcompana } from '@/components/reserva/MilaAcompana'; // REQ-11760
+import { MilaChat } from '@/components/reserva/MilaChat'; // REQ-11767
+import { MILA_CHAT_COPY, milaChatOn, milaContexto } from '@/booking/lib/mila-chat';
+import { firmaContexto } from '@/booking/mila-chat';
+import { longDayIn, peopleIn } from '@/cart/lib/copy';
 import { FlowStepper, type FlowStepBodies } from '@/components/reserva/FlowStepper';
 import { TangolDateTimeBody, TangolPeopleBody } from '@/components/reserva/TangolSteps';
 import { TangolDetailsBody } from '@/components/reserva/TangolDetails';
 import { bookingFlow, bookingFlowUnicoOn } from '@/booking/lib/flow';
 import { flowPage } from '@/booking/lib/flow-page';
-import { tangolSteps, type TangolStepsModel } from '@/booking/lib/tangol-steps';
+import { tangolQuery, tangolSteps, type TangolStepsModel } from '@/booking/lib/tangol-steps';
 import { tangolDetailsModel, type TangolDetailsModel } from '@/booking/lib/tangol-details';
 import { loadTangolRates, tangolRatesDeps } from '@/booking/tangol-rates';
 import { loadFx } from '@/trips/public-load';
 import { summaryPriceText, summaryEquivalentText } from '@/booking/lib/tangol-money';
 import type { FichaLang } from '@/ficha/lib/model';
 import { advisorLinkView } from '@/ficha/lib/panel-view';
+import { absoluteUrl } from '@/ficha/lib/trip-input';
+import { conVuelta } from '@/ficha/lib/whatsapp-context';
 import { readBooking } from '@/ficha/lib/readers/booking';
 import { pageFlags } from '@/ficha/page';
 import { loadTourFicha, tourFichaDeps } from '@/ficha/source-tour';
@@ -86,11 +93,23 @@ export default async function ReservarPage({ params, searchParams }: Props) {
     // REQ-11324: el encabezado también en pesos finales («MXN $3,531 por persona»), como la ficha.
     const page = { ...base, summary: { ...base.summary, priceText: summaryPriceText(f.price, base.summary.priceText, fx, lang), priceNote: summaryEquivalentText(f.price, fx, lang) }, tangol, tangolDetails };
 
+    // REQ-11764: la liga para volver a este paso, con lo elegido, viaja en el mensaje a Mila.
+    const vuelta = tangol && absoluteUrl(env.SITE_URL ?? 'https://travelpuzzle.com.mx', `${base.steps[0].href.split('?')[0]}?${tangolQuery({ paso: base.current, date: tangol.date, option: tangol.option?.code ?? null, people: tangol.people })}`);
+    const mila = advisor && vuelta ? { ...advisor, href: conVuelta(advisor.href, vuelta, lang) } : advisor;
+
+    // REQ-11767: con la plática encendida, la tarjeta abre a Mila aquí mismo; WhatsApp queda como segunda salida.
+    const secreto = env.MILA_AVISOS_SECRET;
+    const contexto = milaContexto({ slug, paso: base.current, fecha: tangol?.date ?? null, opcion: tangol?.option ?? null, total: tangol?.quoteView?.total ?? null, personas: tangol?.people ?? null });
+    const personas = tangol && base.current !== 'date-time' ? peopleIn(tangol.people.adults, tangol.people.children + tangol.people.infants, lang) : null;
+    const ayuda = mila?.kind === 'mila' && secreto && milaChatOn(env, h.get('host'))
+        ? <MilaChat copy={MILA_CHAT_COPY[lang]} whatsappHref={mila.href} compra={{ contexto, firma: await firmaContexto(secreto, contexto) }} resumen={[f.title, tangol?.date && longDayIn(tangol.date, lang), personas].filter(Boolean).join(' · ')} />
+        : <MilaAcompana view={mila} lang={lang} />;
+
     return (
         <div className="min-h-screen bg-background">
             <Navbar />
             <main className="tp-dark py-8">
-                <FlowStepper page={page} lang={lang} bodies={bodies} fallback={<AdvisorLink view={advisor} />} backLabel={BACK[lang]} />
+                <FlowStepper page={page} lang={lang} bodies={bodies} fallback={<AdvisorLink view={advisor} />} help={ayuda} backLabel={BACK[lang]} />
             </main>
             <SiteFooter {...siteFooterFromEnv(env)} />
         </div>
