@@ -5,6 +5,7 @@
  */
 import type { Categoria, Dictionary, Mapping, TerminoTema } from "../schemas/dictionary";
 import { matches, norm, without } from "./text";
+import { sinTema } from "./revision-catalogo";
 import { combinado, TEMA_DE_ACTIVIDAD } from "./combined";
 import { MAX_TEMAS, type ClassifyInput, type Decision, type FormatoOEstado, type Tema } from "./types";
 
@@ -39,8 +40,8 @@ export function classifyTemas(
     const t = TEMA_DE_ACTIVIDAD[a];
     if (t && !extra.some((x) => x.valor === t)) extra.push(out.find((x) => x.valor === t) ?? { valor: t, regla: `combinado: ${a}` });
   }
-  if (extra.length) return [...extra, ...out.filter((x) => !extra.some((e) => e.valor === x.valor))].slice(0, MAX_TEMAS);
-  return out.slice(0, MAX_TEMAS);
+  const todos = extra.length ? [...extra, ...out.filter((x) => !extra.some((e) => e.valor === x.valor))] : out;
+  return todos.filter((x) => !sinTema(x.valor, input.id)).slice(0, MAX_TEMAS); // REQ-11959
 }
 
 /** Temas que pueden ser chip (REQ-411: «Ciudad y barrios» es base, no filtro). */
