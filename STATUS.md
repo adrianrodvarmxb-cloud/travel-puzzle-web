@@ -1,5 +1,14 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026: auditorías finales, proveedores y reglas permanentes (frente #1792)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12226 | Auditorías finales ordenadas | NUEVO | `docs/reglas-permanentes.md` y documento del Proyecto | (definición) | EN CURSO |
+| REQ-12227 | Candado de 15 pasos en el correo por workflow (reemplaza REQ-11483) | NUEVO | `src/proveedores/lib/candado-proveedor.ts` | `src/proveedores/lib/candado-proveedor.test.ts` | CUMPLIDO |
+| REQ-12228 | Proceso único de alta, actualización y seguimiento | NUEVO | Proyecto: `agente-convenios/` | (definición) | EN CURSO |
+| REQ-12229 | Reglas permanentes con prueba | NUEVO | `docs/reglas-permanentes.md`, `CLAUDE.md` | `src/ops/reglas-permanentes.test.ts` | CUMPLIDO |
+
 ## Al 23-12-2026: auditoría UX/UI, segunda vuelta (solo foliado)
 
 19 hallazgos nuevos, REQ-11925 a REQ-11943, todos PENDIENTE (5 P1: REQ-11925 a 11929). Detalle y capturas en el Proyecto: `auditorias/ux-ui-2026-12-23/`. No se cambió código.
