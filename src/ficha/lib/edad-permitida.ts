@@ -10,7 +10,7 @@ import type { FichaKeyFacts, FichaLang } from "./model";
 
 export interface EdadPermitida { min: number | null; max: number | null }
 
-const NO_ES_REGLA = /recom|aconsej|ideal|alcohol|degustacion|consum|gratis|no (?:pagan|abonan)|descuento|tarifa|tirolesa|canoas|(?:tomar|realizar) la cabalgata|snorkel|segway|entradas? de adulto|audioguia/;
+const NO_ES_REGLA = /recom|aconsej|ideal|alcohol|degustacion|consum|gratis|\b(?:pagan|abonan)\b|para la opcion|descuento|tarifa|tirolesa|canoas|(?:tomar|realizar) la cabalgata|snorkel|segway|entradas? de adulto|audioguia/;
 const MIN = [
   /edad minima[^0-9]{0,60}(\d{1,2})\b/g,
   /minimo de edad[^0-9]{0,60}(\d{1,2})\b/g,

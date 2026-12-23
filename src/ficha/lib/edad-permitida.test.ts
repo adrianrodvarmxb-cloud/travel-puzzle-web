@@ -76,6 +76,10 @@ describe("REQ-11836: edad permitida en los textos de FREETOUR (D1, 22-12-2026)",
 });
 
 describe("REQ-11775: la tarifa de niño se recorta a la edad permitida", () => {
+  it("REQ-11836: una edad de cobro o de una sola opción no limita el tour", () => {
+    for (const t of ["Niños a partir de 4 años pagan entrada", "Para la opción rafting la edad mínima es 14 años"]) expect(edadPermitida([t]), t).toBeNull();
+    expect(edadPermitida(["Edad mínima 16 años\nLos que no reman van en 4x4 abonando el 50% de la tarifa"])).toEqual({ min: 16, max: null }); // Tangol 6850
+  });
   it("REQ-11775: 18 a 50 años: ni niños ni bebés; desde 8 años: niños de 8 a 9 y sin bebés; sin límite, igual que antes", () => {
     const big = { min: 18, max: 50 }, ocho = { min: 8, max: null };
     expect(edadesConLimite(NINO, big)).toBeNull();
