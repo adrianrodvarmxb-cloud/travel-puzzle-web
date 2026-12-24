@@ -197,7 +197,7 @@ export function validateDailyEntry(input: unknown, ctx: DiarioCtx): DailyResult 
     }
   }
 
-  // REQ-11608: título para Google con la búsqueda primero, corto y con año, en español y en cada idioma que venga.
+  // REQ-11608: título para Google con la búsqueda primero y corto (el año es opcional), en español y en cada idioma que venga.
   problems.push(...tituloBusquedaProblems(p.seoTitle));
   for (const lang of ["en", "pt", "fr", "de", "it"] as const) if (p[lang]) problems.push(...tituloBusquedaProblems(p[lang]!.seoTitle, lang));
 
