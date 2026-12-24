@@ -40,7 +40,7 @@ const ENTRADAS: Entrada[] = [
       cambios: "En destino pueden cambiar orden de visitas, hoteles y horarios sin reembolso; precio ajustable por tipo de cambio hasta 30 días antes y suplemento en reservas dentro de los 28 días previos.",
       pago: "Pago total por transferencia en la fecha límite de la factura de cada confirmación (referencia: 30 a 45 días antes; Gran Lujo 35). No aceptan tarjeta.",
       // REQ-11303 REQ-11351: tramos de la cl. 4 del v6 (Tour Regular): % que se devuelve si se cancela con al menos N días.
-      politica: { type: "custom", tiers: [{ daysBefore: 46, refundPct: 100 }, { daysBefore: 30, refundPct: 90 }, { daysBefore: 17, refundPct: 80 }, { daysBefore: 11, refundPct: 70 }, { daysBefore: 3, refundPct: 50 }, { daysBefore: 0, refundPct: 0 }] } } },
+      politica: { type: "custom", tiers: [{ daysBefore: 46, refundPct: 100 }, { daysBefore: 30, refundPct: 90 }, { daysBefore: 17, refundPct: 80 }, { daysBefore: 11, refundPct: 70 }, { daysBefore: 2, refundPct: 50 }, { daysBefore: 0, refundPct: 0 }] } } },
   { proveedorId: "exotic-escapes", canalReserva: "correo", correoReservas: "spain@exoticescapes.co.in", plazoHoras: 48,
     datosObligatorios: ["nombres", "pasaporte", "habitaciones", "regimen", "vuelos"], zonaHoraria: "Asia/Kolkata",
     // §3.4: «Estimada Priya:», en español (§3.3; el cambio a inglés es una decisión pendiente del PO); copia a Priya y Angela.

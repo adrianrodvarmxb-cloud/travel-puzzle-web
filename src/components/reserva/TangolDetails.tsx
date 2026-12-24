@@ -1,5 +1,6 @@
 import { longDayIn } from '@/cart/lib/copy'; // REQ-11748
 import { cancellationSummary } from '@/ficha/lib/cancellation';
+import { limiteSinCargo } from '@/booking/lib/cancel-policy';
 import type { FichaLang } from '@/ficha/lib/model';
 import type { QuoteLineKind } from '@/booking/lib/tangol-steps';
 import { tangolDetailsErrorText, type TravellerKind } from '@/booking/lib/tangol-details';
@@ -86,6 +87,8 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
     );
   }
   const v = m.summary.view; // REQ-11324
+  const politica = cancellationSummary(m.summary.cancelHours, lang) ?? m.summary.cancelText; // REQ-11725, REQ-11835
+  const limite = limiteSinCargo(m.date, m.option.startTime, m.summary.cancelHours, lang); // REQ-11835
   return (
     <div data-tangol="details" className="mx-auto max-w-xl space-y-6 text-white">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -104,10 +107,10 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
         <p className="mt-3 flex justify-between text-lg font-bold"><span>{c.total}</span><span>{v?.total ?? `${m.summary.currency ?? ''} ${m.summary.total}`.trim()}</span></p>
         {v?.note && <p className="mt-1 text-xs text-white/70">{v.note}</p>}
         <p className="mt-2 text-xs text-white/70">{c.operator}</p>
-        {cancellationSummary(m.summary.cancelHours, lang) && <p className="text-xs text-white/70">{cancellationSummary(m.summary.cancelHours, lang)}</p>}{/* REQ-11725: la misma frase que la ficha */}
+        {politica && <p data-cancelacion className="mt-2 text-sm text-white/80">{politica}{limite && <span data-limite-cancelacion className="block font-semibold text-white">{limite}</span>}</p>}{/* REQ-11725: la misma frase que la ficha */}
       </div>
 
-      {m.error && <p data-error={m.error} role="alert" className="rounded-xl bg-white/20 p-3 text-sm">{tangolDetailsErrorText(m.error, lang)}</p>}
+      {m.error && <p data-error={m.error} role="alert" className="rounded-xl bg-white/20 p-3 text-sm">{tangolDetailsErrorText(m.error, lang)}{m.error === 'age' && m.ageNotice ? ` ${m.ageNotice}` : ''}</p>}
 
       {/* REQ-11075: sin sesión, «Entra para reservar» en lugar del formulario. */}
       <LoginToBook lang={lang}>
@@ -146,10 +149,10 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
               <div className="grid gap-5">
               <Texto name={`viajero_${t.index}_nombre`} label={c.firstName} />
               <Texto name={`viajero_${t.index}_apellido`} label={c.lastName} />
-              {/* REQ-11769: la fecha real que se le manda a Tangol. */}
+              {/* REQ-11769: la fecha real que se le manda a Tangol. REQ-11775: la edad se dice y se valida aquí mismo (UX-26, UX-52). */}
               <label className={etiqueta}>
-                <span className={rotulo}>{c.birth}</span>
-                <input name={`viajero_${t.index}_nacimiento`} type="date" required min="1900-01-01" autoComplete="off" className={campo} />
+                <span className={rotulo}>{c.birth}{m.ageNotice && <span data-edad-permitida="" className="mt-1 block text-white/80">{m.ageNotice}</span>}</span>
+                <input name={`viajero_${t.index}_nacimiento`} type="date" required min={m.birthRange.min ?? '1900-01-01'} max={m.birthRange.max} autoComplete="off" className={campo} />
               </label>
               {t.kind === 'child' && (
                 <label className={etiqueta}>

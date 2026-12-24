@@ -26,7 +26,7 @@ export async function tangolPurchaseDeps(env: Record<string, string | undefined>
       const f = load.ficha;
       const externalId = Number(f.externalRef);
       if (f.provider.trim().toLowerCase() !== TANGOL || !Number.isInteger(externalId) || externalId <= 0) return null;
-      return { id: f.id, slug, title: f.title, externalId, ages: f.facts.ages };
+      return { id: f.id, slug, title: f.title, externalId, ages: f.facts.ages, allowedAge: f.facts.allowedAge ?? null /* REQ-11775 */ };
     },
     loadRates: (externalId) => loadTangolRates(externalId, rates),
     newId: () => `req_${crypto.randomUUID().replace(/-/g, "")}`,

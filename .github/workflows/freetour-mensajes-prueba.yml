@@ -1,0 +1,35 @@
+# REQ-12273: a mano. Lee o envía mensajes SOLO en una reserva del tour de prueba 6782 (Mpika), por la pasarela.
+name: Prueba de mensajes FREETOUR (tour 6782)
+on:
+  workflow_dispatch:
+    inputs:
+      accion:
+        type: choice
+        options: [leer, enviar]
+        default: leer
+      referencia:
+        description: refNumber de la reserva de prueba (6782-…)
+        required: true
+      texto:
+        description: Solo para enviar (sin enlaces)
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  prueba:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Leer o enviar
+        env:
+          GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
+          ACCION: ${{ inputs.accion }}
+          REFERENCIA: ${{ inputs.referencia }}
+          TEXTO: ${{ inputs.texto }}
+        run: |
+          GATEWAY_URL=$(grep -oE '"GATEWAY_URL": *"[^"]+"' wrangler.jsonc | head -1 | sed -E 's/.*"(https[^"]+)"/\1/') npx tsx src/scripts/freetour-mensajes-prueba.ts

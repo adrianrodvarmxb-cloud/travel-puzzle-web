@@ -42,6 +42,24 @@ describe("REQ-10677: datos del resumen diario", () => {
   });
 });
 
+describe("REQ-12201: el resumen dice lo que de verdad llegó y respeta lo ya decidido", () => {
+  const con = (mensajes: object[], filas: ProveedorFila[] = []) => deps({ repo: { todos: async () => filas, mensajesDesde: async () => mensajes as never } });
+  const entrada = (proveedor: string, resumen: string, tipo = "respuesta") => ({ proveedor, direccion: "entrada", tipo, resumen, fecha: HOY });
+  it("REQ-12201: una respuesta leída de Gmail sale en el resumen, sin la marca; un boletín clasificado no", async () => {
+    const d = await datosResumenDiario(con([entrada("Hotelbeds", "[gmail] Dear Mila,\n\nYour certification is approved."), entrada("Holafly", "[gmail] IMPACT, la plataforma de pagos", "boletin")]));
+    expect(d.respondieron).toEqual([{ proveedor: "Hotelbeds", resumen: "Your certification is approved." }]);
+  });
+  it("REQ-12201: dice lo que el proveedor pide, no su presentación", async () => {
+    const d = await datosResumenDiario(con([entrada("Asian Spirit", "Hola Mila, buenos dias\n\nEspero estes bien!\n\nAngela es nuestra representante comercial.\n\nMe gustaría coordinar una videollamada la primera semana de Enero.")]));
+    expect(d.respondieron[0].resumen).toBe("Me gustaría coordinar una videollamada la primera semana de Enero.");
+  });
+  it("REQ-12201: con fecha de seguimiento decidida, no se lista antes de ese día", async () => {
+    const viejo = { ultimoNuestro: "2026-11-16T11:00:00.000Z" };
+    const d = await datosResumenDiario(con([], [prov("p1", "Multitravel", { ...viejo, recordarEl: "2027-01-12" }), prov("p2", "Mondial Trails", { ...viejo, recordarEl: "2026-12-17" })]));
+    expect(d.hoy).toEqual([{ area: "proveedores", texto: "Recordatorio a Mondial Trails" }]);
+  });
+});
+
 describe("REQ-10670: envío por WhatsApp a cada número", () => {
   it("REQ-10670: manda el mismo texto a Adri y a Claudia, con la decisión contestable por WhatsApp", async () => {
     const enviados: [string, string][] = [];

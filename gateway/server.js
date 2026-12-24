@@ -20,6 +20,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { handleRequest } from "./lib/handler.js";
+import { rutaDe } from "./lib/ruta.js";
 import { createFreetourClient } from "./lib/freetour.js";
 import { createFileStore } from "./lib/dedupe-store.js";
 import { createDedupe } from "./lib/dedupe.js";
@@ -75,8 +76,7 @@ const server = http.createServer((req, res) => {
   });
   req.on("end", async () => {
     if (tooBig) return;
-    // cPanel puede montar la app bajo una ruta (p. ej. /pasarela); solo cuenta el final.
-    const path = new URL(req.url, "http://x").pathname.replace(/\/+$/, "").replace(/^.*(\/health|\/freetour|\/tangol)$/, "$1");
+    const path = rutaDe(req.url); // REQ-12235
     const out = await handleRequest(
       { method: req.method, path, headers: req.headers, body },
       { secret: process.env.GATEWAY_SECRET, now: Date.now, freetour, tangol, log, dedupe, tangolBookingLive: process.env.TANGOL_BOOKING_LIVE === "true", tangolResellerId: process.env.TANGOL_RESELLER_ID || process.env.TANGOL_CLAVE, version } // REQ-10558, REQ-11131, REQ-11292

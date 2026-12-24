@@ -167,10 +167,10 @@ describe("REQ-1568: envío del resumen", () => {
   it("REQ-1568: lo manda a cada número de la lista y anota los que fallan sin detener a los demás", async () => {
     const m = memoria([base({ id: "a", nombre: "Tangol", correos: ["x@tangol.com"] })]);
     const llegaron: string[] = [];
-    const r = await mandarResumen({ repo: m.repo, hoy: "2026-11-09T15:00:00Z", destinos: ["5215548538822", "falla", "5215550000002"],
+    const r = await mandarResumen({ repo: m.repo, hoy: "2026-11-09T15:00:00Z", destinos: ["5215550000001", "falla", "5215550000002"],
       avisar: async (n, t) => { if (n === "falla") throw new Error("403"); llegaron.push(n); expect(t).toContain("Esperan tu primer correo: 1"); } });
     expect(r).toEqual({ enviados: 2, errores: ["falla: 403"] });
-    expect(llegaron).toEqual(["5215548538822", "5215550000002"]);
+    expect(llegaron).toEqual(["5215550000001", "5215550000002"]);
   });
 });
 

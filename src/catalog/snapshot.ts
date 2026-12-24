@@ -11,6 +11,7 @@ import { storedReadVersion } from '@/taxonomy/stored-read';
 import { catalogExperiencesTotal } from '@/tours/lib/available-catalog';
 import { readPaged } from './lib/paged-read';
 import { placeNamesMap, withPlaceNames } from './lib/place-names';
+import { idiomaCatalogo } from './lib/idioma';
 
 /**
  * REQ-035: índice compacto del catálogo por idioma. Una sola consulta (JOIN, sin parámetros por id)
@@ -31,6 +32,7 @@ const CITY_NAMES_SQL = 'SELECT id, translations FROM City';
 const COUNTRY_NAMES_SQL = 'SELECT id, translations FROM Country';
 
 export function loadCatalog(language: string): Promise<CatalogEntry[]> {
+  language = idiomaCatalogo(language); // REQ-12233
   // REQ-058: la firma de forma invalida la caché cuando cambian los campos del índice
   // T4: v3 agrega el formato de la taxonomía a cada entrada (lo usa /tours solo con TAXONOMY_FILTERS_ENABLED).
   const storedVersion = storedReadVersion(process.env as Record<string, string | undefined>); // REQ-11445
@@ -64,6 +66,7 @@ export function loadCatalog(language: string): Promise<CatalogEntry[]> {
  * recalcula, en segundo plano, cuando vence (1 h; la copia sirve hasta 7 días). El catálogo se sincroniza una vez al día.
  */
 export function loadCatalogTotal(language: string, taxonomy: boolean): Promise<number> {
+  language = idiomaCatalogo(language); // REQ-12233
   return cached(cacheKey('catalogTotal', { language, taxonomy, v: CATALOG_VERSION }), { ttlSec: 3600, staleSec: 7 * 86400 },
     () => loadCatalog(language).then((e) => catalogExperiencesTotal(e, taxonomy)), { swr: true });
 }

@@ -11,7 +11,7 @@ import { tocFor } from "./toc";
 
 const PROHIBIDO = /\bgratis\b|gratuit|oferta|descuento|última oportunidad|últimos lugares|no te lo puedes perder|irresistible|garantizad|el mejor|los mejores|\bmiles de\b/i;
 const guias = Object.entries(GUIAS_PILAR);
-const texto = (slug: string) => { const g = GUIAS_PILAR[slug]; return [g.respuesta, ...g.sections.flatMap((s) => [s.h2, s.answer, ...(s.list ?? [])])]; };
+const texto = (slug: string) => { const g = GUIAS_PILAR[slug]; return [g.apertura ?? "", g.respuesta, ...g.sections.flatMap((s) => [s.h2, s.answer, ...(s.list ?? [])])]; };
 
 describe("REQ-11761: guía propia de cada pilar", () => {
   it("REQ-11761: cada guía es de un pilar activo, trae índice y cumple la venta ética", () => {
@@ -27,6 +27,16 @@ describe("REQ-11761: guía propia de cada pilar", () => {
       const g = GUIAS_PILAR[slug];
       for (const t of [g.respuesta, ...g.sections.map((s) => [s.answer, ...(s.list ?? [])].join(" "))]) if (/\$\d/.test(t)) expect(t, t).toMatch(/en diciembre de 2026/i);
     }
+  });
+  it("REQ-11798: el primer párrafo es el elegido por Adri, breve, con la cifra del catálogo y sin enlace", () => {
+    for (const slug of ["europa", "china", "peru", "colombia", "argentina", "mexico"]) {
+      const a = GUIAS_PILAR[slug].apertura ?? "";
+      expect(a, slug).toMatch(/\d+ experiencias/);
+      expect(a.length, slug).toBeLessThanOrEqual(170);
+      expect(a, slug).not.toMatch(/\]\(/);
+    }
+    // Claudia solo confirmó haber recorrido China; en Perú, Colombia, Argentina y México no se afirma.
+    expect(guias.filter(([, g]) => /Claudia ya recorrió/.test(g.apertura ?? "")).map(([s]) => s)).toEqual(["china"]);
   });
   it("REQ-11761: portada y fotos salen de artículos publicados, con archivo, texto alternativo, crédito y licencia", () => {
     const posts = loadPosts().filter((p) => !p.draft);

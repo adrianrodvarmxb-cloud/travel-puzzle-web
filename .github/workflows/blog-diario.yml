@@ -45,7 +45,7 @@ env:
 jobs:
   publicar:
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 90
+    timeout-minutes: 240 # REQ-11874: preparar + esperar a main + humo repetido + 120 min de deploy
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -182,14 +182,15 @@ jobs:
             echo "Hay $n publicación(es) de main en curso; espero 30 s ($i/40)."; sleep 30
           done
 
-      - name: Subir versión (sin tráfico)
+      # REQ-12239: sin Preview URLs (REQ-12236), el humo corre contra el Worker levantado en el runner.
+      - name: Levantar el sitio (sin subir versión)
         id: version
+        env:
+          FREETOUR_EMAIL: ${{ secrets.FREETOUR_EMAIL }}
+          FREETOUR_PASSWORD: ${{ secrets.FREETOUR_PASSWORD }}
         run: |
-          echo "Subir versión de preview" > "$RUNNER_TEMP/blog/paso"
-          npx opennextjs-cloudflare upload --preview-alias "blog-${{ steps.pr.outputs.number }}" 2>&1 | tee upload.log || npx opennextjs-cloudflare upload 2>&1 | tee upload.log
-          url=$(grep -oE "https://[a-z0-9-]+-travel-puzzle-web\.[a-z0-9-]+\.workers\.dev" upload.log | tail -1)
-          [ -n "$url" ] || { echo "- no se obtuvo la URL de preview" > "$RUNNER_TEMP/blog/motivo"; exit 1; }
-          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Levantar el sitio en el runner" > "$RUNNER_TEMP/blog/paso"
+          bash src/scripts/levantar-sitio.sh || { echo "- el sitio no levantó en el runner" > "$RUNNER_TEMP/blog/motivo"; exit 1; }
 
       - name: Navegador
         run: npx playwright install $([ "$RUNNER_ENVIRONMENT" = "github-hosted" ] && echo --with-deps) chromium
@@ -211,6 +212,13 @@ jobs:
           echo "::warning::La prueba de humo falló; se repite completa en 90 s (REQ-11232). La evidencia de la primera queda en el artefacto."
           sleep 90
           SMOKE_EVIDENCE_DIR=smoke-evidencia/blog-2 npx tsx src/scripts/smoke.ts "$PREVIEW"
+
+      - name: Cerrar el sitio local
+        if: always()
+        run: |
+          pkill -f "wrangler dev" || true
+          rm -f .dev.vars wrangler.ci.jsonc
+          [ -f wrangler-dev.log ] && grep -iE "error|exception" wrangler-dev.log | head -60 || true
 
       - name: Evidencia de la prueba de humo
         if: always()
@@ -245,7 +253,7 @@ jobs:
           gh api -X POST "repos/$REPO/actions/workflows/deploy-cloudflare.yml/dispatches" -f ref=main
           # REQ-10521 (INC-018): si un push a main reemplaza en la cola al deploy despachado («cancelled»), el que lo
           # reemplaza también publica la entrada; se espera a cualquier deploy de main que contenga el merge.
-          npx tsx src/scripts/esperar-deploy.ts "${{ steps.merge.outputs.sha }}" --desde "$desde" --minutos 60 --motivo "$RUNNER_TEMP/blog/motivo"
+          npx tsx src/scripts/esperar-deploy.ts "${{ steps.merge.outputs.sha }}" --desde "$desde" --minutos 120 --motivo "$RUNNER_TEMP/blog/motivo"
 
       - name: Aviso a IndexNow (si está encendido)
         continue-on-error: true
@@ -267,7 +275,7 @@ jobs:
         run: gh api -X POST "repos/$REPO/actions/workflows/redes-diario.yml/dispatches" -f ref=main -f "inputs[ruta]=$RUTA_BLOG"
 
       - name: Dejar el motivo en un issue (NO PUBLICADO)
-        if: failure()
+        if: failure() || cancelled()
         run: |
           B="$RUNNER_TEMP/blog"
           paso=$(cat "$B/paso" 2>/dev/null || echo "desconocido")

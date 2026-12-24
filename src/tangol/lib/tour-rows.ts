@@ -5,6 +5,7 @@ import type { TangolRate, TangolTour } from "./schemas";
 import { availabilityRules, publicPrice, type AvailabilityRules, type RatesSummary } from "./rates";
 import { tourOptionRows, type TourOptionRow } from "./option-rows";
 import { parseTourDetails } from "./details";
+import { textoPoliticaTangol } from "./cancelacion-respaldo"; // REQ-11835
 import { seasonMonths } from "./season";
 import { scrubProviderName } from "./text";
 import { findProviderErrorValue } from "./data-hygiene";
@@ -89,6 +90,7 @@ export type DiscardReason =
   | "sin-moneda"
   | "moneda-desconocida"
   | "dato-de-error-del-proveedor"
+  | "precio-por-confirmar"
   | "error-inesperado";
 
 export interface TangolRowDeps {
@@ -140,6 +142,13 @@ export function tangolDurationMinutes(value: string | null | undefined): number 
   return total > 0 ? Math.round(total) : null;
 }
 
+/**
+ * Precios que Tangol tiene mal cargados: id del tour → tope USD por adulto. Sobre el tope no se publica; al corregirlo
+ * Tangol, vuelve solo. 49164 (22-12-2026): da 9,933 USD donde su gemelo 49166 da 442; son pesos cargados como dólares.
+ */
+// REQ-11866
+const TOPE_PRECIO_POR_TOUR: Readonly<Record<number, number>> = { 49164: 2000 };
+
 /** La tarifa pública de adulto más baja (precio «desde»); una tarifa en cero no es precio. */
 // REQ-3372
 function cheapestPublicRate(summary: RatesSummary): TangolRate | null {
@@ -166,6 +175,7 @@ export function toTangolTourRow(tour: TangolTour, deps: TangolRowDeps): Converte
   if (!summary || !rate) return { ok: false, reason: "sin-precio-publico" };
 
   const price = publicPrice(rate);
+  if (price.adult > (TOPE_PRECIO_POR_TOUR[tour.tourId] ?? Infinity)) return { ok: false, reason: "precio-por-confirmar", detail: `adulto ${price.adult}` }; // REQ-11866
   // REQ-10543: el código crudo (el de la tarifa, el del encabezado o el de respaldo) se normaliza con un mapa
   // explícito (1 → USD); uno desconocido no se adivina: el tour se descarta y queda en el reporte.
   const rawCurrency = [price.currency, summary.currency, deps.fallbackCurrency].map((c) => (c ?? "").trim()).find(Boolean) ?? "";
@@ -204,7 +214,7 @@ export function toTangolTourRow(tour: TangolTour, deps: TangolRowDeps): Converte
     lastSeenAt: deps.seenAt,
     // REQ-10511 / REQ-10513: columnas de la 0031 (las escribe el repositorio aparte del UPSERT de Tour).
     excludes: details.excludes,
-    cancellationPolicy: details.cancellationPolicy,
+    cancellationPolicy: textoPoliticaTangol(tour.tourId, details.cancellationPolicy), // REQ-11835
     availabilityRules: availabilityRules(summary),
     guideLanguages: details.languages,
     // REQ-10537 / REQ-10538: columnas de la 0032.

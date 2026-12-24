@@ -3,7 +3,7 @@
  * viaje propio en CADA visita a su URL (18,242 veces al día; el middleware corre antes de cualquier caché de página).
  * Las ciudades con slug cambian solo con el sync diario (el slug, una vez puesto, no cambia), así que se sirven de la
  * caché compartida (L1 del isolate + Cache API del centro de datos). Puro: la caché se inyecta.
- * Familia propia (`ciudadesDeViaje`): no entra al tope de L1 de `destinos` (REQ-10994) ni a KV (gate A1: solo datos pesados).
+ * Familia propia (`ciudadesDeViaje`): no entra al tope de L1 de `destinos` (REQ-10994). REQ-11454: va a KV (~2,400 lecturas al día × 220 filas por centro de datos).
  */
 import { cacheKey } from "@/cache/lib/shared-cache";
 import type { DestinationsRepo } from "../repository";

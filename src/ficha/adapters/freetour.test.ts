@@ -34,6 +34,11 @@ describe("REQ-10778: FREETOUR → modelo de la ficha", () => {
     expect(f.booking).toEqual({ mode: "calendar", chargedBy: "none", leadHours: null });
     expect(f.cancellation).toEqual({ hours: null, text: "Cancelación gratis hasta el inicio del tour." }); // gratis hasta el inicio (D3, REQ-10923)
   });
+  it("REQ-11836: la edad mínima que escribe el guía sale en los datos clave, en cualquier idioma", () => {
+    const f = freetourToFicha({ ...base(), lang: "en", textosEs: ["La visita no es apta para menores de 14 años (según normativa del memorial)"] });
+    expect(checkFicha(f).ok).toBe(true);
+    expect(f.facts.allowedAge).toEqual({ min: 14, max: null });
+  });
   it("REQ-10921: un free tour lleva la guía de propina de hoy (título, cómo funciona, sugerido del destino y consejos), sin precio y sin nombrar a FREETOUR; un tour de pago no la lleva", () => {
     const f = freetourToFicha(base());
     expect(f.tipGuide).toMatchObject({ title: "¿Cómo funciona un free tour?", amountLabel: "Sugerido en este destino" });

@@ -7,6 +7,7 @@
  * (INC-001). Qué bloque sale lo decide `blocksFor` (REQ-10780); aquí solo se arma lo que cada bloque pinta.
  * Un bloque cuya vista queda en null igual recibe sus props: el componente ya devuelve vacío sin «N/D».
  */
+import { encabezadoIncluye } from "./promesas"; // REQ-11975
 import { OPERATOR_AT_END } from "./operator"; // REQ-11189
 import { bookingSteps } from "@/trips/lib/booking-steps";
 import type { TransferCardView } from "@/trips/lib/transfer-card";
@@ -178,7 +179,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx"> & { 
     destacado: { items: highlightItems(f.highlights), heading: contentHeading("destacado", lang) },
     descripcion: { html: descriptionHtml(f.descriptionHtml, f.provider), heading: contentHeading("descripcion", lang) },
     itinerario: { days: itineraryDays(f.itinerary, lang), heading: contentHeading("itinerario", lang) },
-    incluye: { view: includesView(f.includes, f.excludes), headings: { incluye: practicalText("incluye", lang), noIncluye: practicalText("noIncluye", lang) } },
+    incluye: { view: includesView(f.includes, f.excludes), headings: { incluye: encabezadoIncluye(f.provider === FREETOUR_PROVIDER && f.price === null, lang, practicalText("incluye", lang)) /* REQ-11975 */, noIncluye: practicalText("noIncluye", lang) } },
     "punto-de-encuentro": {
       view: meetingView(f.meeting, f.meetingText ?? null), // REQ-11071 (pedido de ficha C3)
       pickup: pickupLine(f.hotelPickup, lang), // REQ-10908

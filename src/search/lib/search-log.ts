@@ -93,3 +93,12 @@ export const RETENTION_DAYS = 400;
 export const PURGE_SQL = `DELETE FROM "search_log_daily" WHERE "day" < ?1`;
 // REQ-341
 export const purgeBefore = (nowMs: number) => businessDay(nowMs - RETENTION_DAYS * 86_400_000);
+
+/** REQ-12238 (dictamen Consulta Legal 23-12, condición 1): lo poco repetido puede llevar un nombre; se borra a los 30 días. */
+export const RARE_DAYS = 30;
+export const RARE_MIN_SEARCHES = 5;
+export const PURGE_RARE_SQL = `DELETE FROM "search_log_daily" WHERE "day" < ?1 AND ("lang", "query") IN
+(SELECT "lang", "query" FROM "search_log_daily" GROUP BY "lang", "query" HAVING SUM("searches") < ?2)`;
+export const rareBefore = (nowMs: number) => businessDay(nowMs - RARE_DAYS * 86_400_000);
+/** Recorre toda la tabla: solo en la corrida de las 3 a. m. de Ciudad de México (D1 cobra por fila leída). */
+export const isRarePurgeHour = (nowMs: number) => new Date(nowMs + BUSINESS_UTC_OFFSET_HOURS * 3_600_000).getUTCHours() === 3;

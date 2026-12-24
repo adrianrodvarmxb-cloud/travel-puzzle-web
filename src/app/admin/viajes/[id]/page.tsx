@@ -1,10 +1,12 @@
+import { requireAdmin } from '@/trips/deps';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { TripForm, StatusButtons } from '@/components/admin/trips';
 import { tripRepo } from '@/trips/deps';
 import { tripInputSchema } from '@/trips/schemas/trip';
 
 export default async function EditTripPage({ params }: { params: Promise<{ id: string }> }) {
+    if (!(await requireAdmin())) redirect('/admin/entrar?callbackUrl=/admin/viajes'); // REQ-12231
     const repo = tripRepo();
     const trip = await repo.findById((await params).id);
     if (!trip) notFound();

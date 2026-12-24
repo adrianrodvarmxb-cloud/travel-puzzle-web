@@ -10,6 +10,9 @@ const isHttpsUrl = (v) => {
 const isIdemKey = (v) => typeof v === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(v);
 const seg = (v) => encodeURIComponent(String(v));
 const bad = (reason) => ({ ok: false, reason });
+// REQ-807, REQ-12273: sin enlaces (FREETOUR, A5). Copia de src/booking/lib/provider-message.ts: la pasarela se publica sola.
+const ENLACE = [/\b(?:https?|ftp|mailto|whatsapp|tg):/i, /\bwww\./i, /\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|info|biz|io|co|me|mx|es|ly|gl|app|dev|link|site|online|tours?|travel|ru|de|fr|it|uk|us|eu|be|to)\b/i];
+const hasLink = (text) => ENLACE.some((re) => re.test(text));
 
 const bookingRef = (p) => isStr(p.refNumber, 64) && isInt(p.eventId, 1) && isInt(p.adults, 1) && isInt(p.children, 0);
 const pickRef = (p) => ({ refNumber: p.refNumber, eventId: p.eventId, adults: p.adults, children: p.children });
@@ -39,6 +42,15 @@ const OPERATIONS = {
     return isInt(p.eventId, 1) && isStr(p.refNumber, 64)
       ? { ok: true, method: "GET", path: `/event/${p.eventId}/${seg(p.refNumber)}` }
       : bad("evento");
+  },
+  // REQ-12273: conversación de la reserva con el operador (solo existe en la API v.2.2).
+  getMessages(p) {
+    return isStr(p.refNumber, 64) ? { ok: true, method: "GET", path: `/booking/${seg(p.refNumber)}/messages` } : bad("refNumber");
+  },
+  sendMessage(p) {
+    return isStr(p.refNumber, 64) && isStr(p.message, 5000) && !hasLink(p.message)
+      ? { ok: true, method: "POST", path: "/booking/messages", body: { refNumber: p.refNumber, message: p.message } }
+      : bad("mensaje");
   },
   createPayment(p) {
     if (!isStr(p.refNumber, 64) || !isHttpsUrl(p.successUrl) || !isHttpsUrl(p.cancelUrl)) return bad("datos del pago");

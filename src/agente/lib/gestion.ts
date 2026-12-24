@@ -70,11 +70,12 @@ const sumarDias = (date: string, dias: number) => new Date(Date.parse(`${date}T1
 export function decidirGestion(e: EntradaGestion): PlanGestion {
   const s = e.solicitud;
   if (s.status === "closed") return { ok: false, code: "cerrada", motivo: "Esta solicitud ya está cerrada." };
-  // REQ-11351: el texto del convenio es lo que se le repite al cliente (antes que el de la ficha).
+  // REQ-11835 (reemplaza en parte a REQ-11351): el texto del convenio se le repite al cliente solo si se decide con sus tramos;
+  // si se decide con la ficha, se le dice el plazo que vio en ella (puede cerrar antes que el del operador).
   const conv = e.terminosConvenio ?? null;
   const evaluada = e.politica ? evaluarPolitica(e.politica, { date: s.date, time: s.time }, e.ahora) : null;
-  const ev0 = evaluada && conv ? { ...evaluada, politica: `${conv.cancelacion} Cambios: ${conv.cambios}` } : evaluada;
-  const extra = { ...(ev0 && { cancelacionYCambios: ev0 }), ...(conv && { terminosConvenio: conv }) };
+  const ev0 = evaluada && conv && e.politicaFuente === "convenio" ? { ...evaluada, politica: `${conv.cancelacion} Cambios: ${conv.cambios}` } : evaluada;
+  const extra = { ...(ev0 && { cancelacionYCambios: ev0 }), ...(conv && (!ev0 || e.politicaFuente === "convenio") && { terminosConvenio: conv }) };
   // REQ-11350: la reserva hecha por API (Tangol, Big Bus) se revisa antes que la política: ya no cae en sin_politica. REQ-11347: CONFIRM_FAILED de Tangol cuenta como viva.
   if (e.reservaApi && !apiSuelta(e.reservaApi)) {
     return { ok: false, code: "proveedor_api", motivo: "Esta reserva está hecha en el sistema del operador; el cambio o la cancelación se hace con él y el equipo lo ejecuta.", ...extra };

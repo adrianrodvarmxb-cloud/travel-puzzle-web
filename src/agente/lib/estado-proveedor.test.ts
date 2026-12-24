@@ -1,6 +1,6 @@
 // REQ-11350, REQ-11351, REQ-11353, REQ-11354, REQ-11355 (frente #1206). npx vitest run src/agente/lib/estado-proveedor.test.ts
 import { describe, expect, it } from "vitest";
-import { estadoConProveedor, freetourDelTitular, horaMexico, pasesDeReservaApi, politicaDeTour, politicaVigente, resumenFreetour, type FilaFreetour, type FilaSolicitudProveedor } from "./estado-proveedor";
+import { estadoConProveedor, freetourDelTitular, horaMexico, pasesDeReservaApi, politicaDeFicha, politicaDeTour, politicaVigente, resumenFreetour, type FilaFreetour, type FilaSolicitudProveedor } from "./estado-proveedor";
 import { evaluarPolitica } from "./politica";
 
 describe("REQ-11350: política de los tours de catálogo (Tangol vive en Tour)", () => {
@@ -12,6 +12,31 @@ describe("REQ-11350: política de los tours de catálogo (Tangol vive en Tour)",
     const ev = evaluarPolitica(politicaDeTour({ availabilityRules: { options: [{ hoursCancelation: 48 }] } }).politica!, { date: "2026-12-20", time: "10:00" }, new Date("2026-12-12T12:00:00Z"));
     expect(ev.cancelar).toMatchObject({ procede: true, reembolsoPct: 100 });
   });
+});
+
+describe("REQ-11835: Mila dice la misma cancelación que la ficha", () => {
+  const eval40 = (p: ReturnType<typeof politicaDeFicha>, date: string) => evaluarPolitica(p!, { date, time: "10:00" }, new Date("2026-12-12T12:00:00Z"));
+  it("REQ-11835: Big Bus a 2 días devuelve el total aunque la fila diga «none» (Tony, 4-12-2026)", () => {
+    const p = politicaDeFicha({ type: "none", tiers: [] }, { tripId: "x", agencyId: "cmw1i6ny60000psp7qpewtc21" });
+    expect(eval40(p, "2026-12-14").cancelar).toMatchObject({ procede: true, reembolsoPct: 100 });
+  });
+  it("REQ-11835: con el colchón del acuerdo, Inca cierra 24 h antes que su proveedor", () => {
+    const p = politicaDeFicha({ type: "custom", tiers: [{ daysBefore: 62, refundPct: 100 }, { daysBefore: 0, refundPct: 0 }] }, { tripId: "iwp-lim-01", agencyId: "ag-iwp" });
+    expect(p!.tiers[0].daysBefore).toBe(63);
+  });
+  it("REQ-11835: Gran Lujo es caso por caso: ni los tramos de la ficha ni los generales del convenio", () => {
+    const ficha = politicaDeFicha({ type: "custom", tiers: [{ daysBefore: 46, refundPct: 100 }] }, { tripId: "fch-fch-l01", agencyId: "ag-fch" });
+    const v = politicaVigente({ convenio: { cancelacion: "x", cambios: "y", politica: { type: "custom", tiers: [{ daysBefore: 46, refundPct: 100 }] } }, ficha });
+    expect(v.fuente).toBe("ficha");
+    expect(eval40(v.politica, "2027-06-01")).toMatchObject({ segunProveedor: true, politica: expect.stringMatching(/por escrito/) });
+    expect(eval40(v.politica, "2027-06-01").politica).not.toMatch(/%/);
+  });
+  it("REQ-11835: Tangol, la nota del operador o al menos 24 h", () => {
+    const row = (externalId: number, h: number) => ({ providerId: "tangol", externalId, availabilityRules: { options: [{ hoursCancelation: h }] }, cancellationPolicy: null });
+    expect(politicaDeTour(row(48, 24)).politica).toEqual({ type: "none", tiers: [] });
+    expect(politicaDeTour(row(999999, 10)).politica).toEqual({ type: "standard", tiers: [] });
+  });
+  it("REQ-11835: una política ilegible no se inventa", () => { expect(politicaDeFicha("x", { tripId: "x", agencyId: null })).toBeNull(); });
 });
 
 describe("REQ-11351: la política del convenio manda sobre la ficha", () => {
