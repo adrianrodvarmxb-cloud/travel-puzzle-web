@@ -6,7 +6,7 @@ import { bookingCopy } from "./booking-cta";
 
 const FUENTES = [
   "src/advisors/lib/copy.ts", "src/booking/lib/flow-page.ts", "src/booking/lib/tangol-details.ts", "src/components/reserva/TangolSteps.tsx",
-  "src/components/reviews/ReviewForm.tsx", "src/ficha/lib/agent-view.ts", "src/ficha/lib/mobile-bar.ts", "src/home/lib/copy.ts", "src/i18n/lib/copy.ts",
+  "src/components/reviews/ReviewForm.tsx", "src/ficha/lib/agent-view.ts", "src/ficha/lib/mobile-bar.ts", "src/ficha/lib/descripciones-propias.ts", "src/tangol/lib/partidos.ts", "src/home/lib/copy.ts", "src/i18n/lib/copy.ts",
   "src/payments/lib/email.ts", "src/site/lib/pages.ts", "src/tours/lib/booking-cta.ts", "src/tours/lib/catalog-name.ts",
   "src/trips/lib/copy.ts", "src/trips/lib/cross-sell-copy.ts", "src/trips/lib/request-email.ts",
 ];
