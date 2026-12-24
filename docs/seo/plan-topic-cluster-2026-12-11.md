@@ -28,7 +28,7 @@ Regla aplicada para decidir sin preguntar (PO, 10 dic): «como los referentes» 
 - **Pilar del blog = país** (como Civitatis «Viajar a X»); **hub del sitio = `/destinos/{pais}`**. Son pareja: la página comercial vende, el pilar del blog explica, y cada uno enlaza al otro.
 - Un pilar nuevo solo se pinta cuando tiene al menos un artículo publicado (ya es así: sin artículos da 404).
 - Fase 2, sin fecha: Turquía, Egipto, Marruecos, Japón, India, Jordania. Hay búsqueda, pero falta inventario con costo o acuerdo firmado; el copy solo promete lo que hay en producción.
-- Cobertura: los 10 pilares tienen o tendrán artículos; free tours sigue BLOQUEADO (B1).
+- Cobertura: los 10 pilares tienen o tendrán artículos; free tours se encendió el 23-12-2026 (REQ-12050, REQ-12100).
 
 ## 2. Clúster (spokes)
 - 15 a 17 ideas por pilar en el mapa (Europa 27), priorizando intención de decidir («cuánto cuesta», «requisitos», «presupuesto», «itinerario») y de contratar («excursiones desde», «tour a»).

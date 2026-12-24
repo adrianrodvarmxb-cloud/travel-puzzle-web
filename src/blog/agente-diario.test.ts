@@ -62,16 +62,16 @@ describe("agente diario", () => {
     expect(prompt).toContain("issue «Redes del día»");
   });
   // REQ-10784: caracterización del enfoque de pago (70/20/10) y de que las entradas no nombran proveedores.
-  it("REQ-10784: el prompt prioriza 7/2/1 (pago de Tangol y otros, pago de FREETOUR, free tour a pago con B1 bloqueado) sin nombrar proveedores en la entrada", () => {
+  it("REQ-10784: el prompt prioriza 7/2/1 (pago de Tangol y otros, pago de FREETOUR, free tour) sin nombrar proveedores en la entrada", () => {
     // Regla 7/2/1 en el prompt que lee la tarea en cada corrida.
     expect(prompt).toContain("REQ-10784 (PO, 17 nov 2026; rige desde el 18 nov 2026)");
     expect(prompt).toMatch(/de cada 10 entradas: \*\*7\*\* de experiencias de pago de Tangol y de los demás proveedores de pago/);
     expect(prompt).toContain("**2** de experiencias de pago de FREETOUR; **1** de free tour.");
-    expect(prompt).toContain("Mientras `FREE_TOUR_POSTS_B1` siga en `false`, la cuota de free tour (1 de 10) se escribe de pago");
+    expect(prompt).toContain("Free tour: 1 de cada 10 entradas, con las experiencias con costo primero");
     // La preferencia solo se nota al elegir el tema: no se nombra a ningún proveedor.
     expect(prompt).toContain("**no** nombres a Tangol ni a ningún proveedor en el texto");
-    // B1 sigue bloqueado, así que la cuota de free tour se escribe de pago.
-    expect(FREE_TOUR_POSTS_B1).toBe(false);
+    // REQ-12100: B1 encendido; free tour, 1 de cada 10.
+    expect(FREE_TOUR_POSTS_B1).toBe(true);
     // Ninguna entrada publicada desde el 18-11-2026 nombra a un proveedor (incluido Tangol).
     const desde18 = DIARIO_POSTS.filter((p) => p.publishedAt >= "2026-11-18");
     expect(desde18.length).toBeGreaterThan(0);
