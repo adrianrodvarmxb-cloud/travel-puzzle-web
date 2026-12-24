@@ -2,6 +2,8 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../../../tests/fixtures/tangol/tour-43-glaciar-perito-moreno.json";
 import { tangolToFicha, type TangolInput } from "./tangol";
+import { keyFactsRows } from "../lib/key-facts";
+import { faqFor } from "../lib/faq";
 import { checkFicha } from "../schemas/ficha";
 
 const base = (): TangolInput => ({
@@ -122,6 +124,29 @@ describe("descripción propia", () => {
     expect(con(1679, "es", 48)).toMatchObject({ hours: 360, tiers: [{ plazo: "15 días antes o más", reembolso: "100 %" }, { plazo: "De 14 a 7 días antes", reembolso: "50 %" }, { plazo: "Menos de 7 días antes", reembolso: "Sin reembolso" }] });
     expect(con(1679, "it", 48)!.tiers![0].plazo).toBe("15 giorni prima o più");
     expect(con(1, "es", 0)).toEqual({ hours: 24, text: null });
+  });
+});
+
+describe("REQ-11775: la ficha no contradice la edad que el proveedor permite", () => {
+  it("REQ-11775: Big Ice (18 a 50 años con tarifa de niño de 3 a 9) sale con su edad permitida y sin edad de niño, en cualquier idioma", () => {
+    for (const lang of ["es", "en"] as const) {
+      const f = tangolToFicha({ ...base(), lang, row: { ...base().row, physicalRequirements: "- Solo apta para personas entre 18 y 50 años" } });
+      expect(checkFicha(f).ok).toBe(true);
+      expect(f.facts).toMatchObject({ ages: null, allowedAge: { min: 18, max: 50 } });
+      const filas = keyFactsRows(f.facts, lang).map((r) => r.id);
+      expect(filas).toContain("permitida");
+      expect(filas).not.toContain("edades");
+      expect(faqFor(f).find((q) => q.id === "ninos")?.a).toBe(lang === "es" ? "No. Edad permitida: 18 a 50 años." : "No. Age allowed: 18 to 50 years.");
+    }
+  });
+  it("REQ-11775: si el límite solo está en la descripción en español, también vale", () => {
+    expect(tangolToFicha({ ...base(), lang: "en", textosEs: ["<p>Edad mínima: 14 años</p>"] }).facts).toMatchObject({ ages: null, allowedAge: { min: 14, max: null } });
+    expect(tangolToFicha(base()).facts.allowedAge).toBeUndefined();
+  });
+  it("REQ-11836: el 99 que manda Tangol no es una edad de niño: no se dice «3 a 99 años»", () => {
+    const con = (childAgeTo: number) => tangolToFicha({ ...base(), row: { ...base().row, childAgeFrom: 3, childAgeTo, physicalRequirements: null, difficulty: null, providerNotes: null } }).facts.ages;
+    expect(con(99)).toBeNull();
+    expect(con(18)).toMatchObject({ childFrom: 3, childTo: 18 });
   });
 });
 
