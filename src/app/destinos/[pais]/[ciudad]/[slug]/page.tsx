@@ -17,12 +17,12 @@ import { TripDetailView, tripMetadata } from '@/components/trips/TripDetailView'
 import { descripcionPropia, leerD1 } from '@/seo/descripcion-ficha';
 import { descripcionLarga } from '@/seo/descripcion-larga-ficha'; // REQ-11702
 import { descripcionParaFicha, largasEncendidas } from '@/seo/lib/descripcion-larga'; // REQ-11702
-import { allTours, fichaTours, findCity, type CityNode, type CountryNode } from '@/destinations/lib/catalog';
+import { allTours, fichaAunEnUnida, fichaTours, findCity, type CityNode, type CountryNode } from '@/destinations/lib/catalog';
 import { canonicalHrefs } from '@/seo/lib/itemlist'; // REQ-11756
 import { withFinalTripPath } from '@/tours/lib/card-sources';
 import { tourPage } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
-import { destinosLanguage, getDestinations, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
+import { destinosLanguage, fichaEnCiudadUnida, getDestinations, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import type { SupportedLanguage } from '@/types';
 import { tagProviderReviews } from '@/ficha/lib/closing-view';
 import { loadTourDetailProps } from '@/tours/detail-props';
@@ -71,7 +71,14 @@ async function resolve(params: Props['params'], lang: SupportedLanguage): Promis
     const { pais, ciudad, slug } = await params;
     const tree = await getDestinationsIn(lang);
     const hit = findCity(tree, pais, ciudad);
-    if (!hit) return null;
+    if (!hit) {
+        const nueva = await fichaEnCiudadUnida(tree, pais, ciudad, slug); // REQ-12336
+        if (nueva) {
+            const { hreflang } = await destinosLanguage();
+            permanentRedirect(hreflang && lang !== 'es' ? `/${lang}${nueva}` : nueva);
+        }
+        return null;
+    }
     const href = `/destinos/${pais}/${ciudad}/${slug}`;
     const tour = fichaTours(hit.city).find((t) => t.href === href); // REQ-1262: también las experiencias en línea
     if (tour) return { ...hit, tour, tree };
@@ -82,6 +89,8 @@ async function resolve(params: Props['params'], lang: SupportedLanguage): Promis
         const { hreflang } = await destinosLanguage();
         permanentRedirect(hreflang && lang !== 'es' ? `/${lang}${canonical.href}` : canonical.href);
     }
+    const aun = fichaAunEnUnida(hit.country, hit.city, slug); // REQ-12336
+    if (aun) return { country: hit.country, ...aun, tree };
     return null;
 }
 

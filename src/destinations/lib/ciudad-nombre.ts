@@ -1,3 +1,5 @@
+import { NOMBRE_UNIDA } from "./ciudades-unidas";
+
 /**
  * REQ-11575 · Nombres de ciudad con su ortografía (hallazgo 7 de la revisión SEO del 17-12-2026: «Logrono», «Guatape»).
  * El proveedor manda algunos nombres sin tildes, eñes ni cedillas. Se corrigen al pintar el árbol de destinos (H1,
@@ -6,7 +8,7 @@
  */
 export const ORTOGRAFIA: Record<string, string> = {
   // España
-  "Logrono": "Logroño", "Javea": "Jávea", "Jerica": "Jérica", "Siguenza": "Sigüenza", "Alcudia": "Alcúdia", "Pollenca": "Pollença", "Cadiz": "Cádiz", "Malaga": "Málaga", "Cordoba (ES)": "Córdoba (ES)", "Leon": "León", "Avila": "Ávila", "Caceres": "Cáceres", "Almeria": "Almería", "Jaen": "Jaén",
+  "Logrono": "Logroño", "Javea": "Jávea", "Jerica": "Jérica", "Siguenza": "Sigüenza", "Alcudia": "Alcúdia", "Pollenca": "Pollença", "Cadiz": "Cádiz", "Malaga": "Málaga", "Leon": "León", "Avila": "Ávila", "Caceres": "Cáceres", "Almeria": "Almería", "Jaen": "Jaén",
   // México y Centroamérica
   "San Juan Teotihuacan": "San Juan Teotihuacán", "Juayua": "Juayúa", "Samana": "Samaná", "Merida": "Mérida", "Queretaro": "Querétaro", "Cancun": "Cancún",
   // Sudamérica
@@ -28,7 +30,16 @@ export const ORTOGRAFIA: Record<string, string> = {
   "Chambery": "Chambéry", "Cesky Krumlov": "Český Krumlov", "Tromso": "Tromsø", "Goreme": "Göreme", "Cefalu": "Cefalù",
 };
 
-// REQ-11575
-export function nombreCiudad(name: string): string {
-  return ORTOGRAFIA[name] ?? name;
+/** REQ-12336: «Cartagena (CO)» → «Cartagena»; el código de país es del proveedor, no del nombre. */
+export const sinCodigoPais = (name: string): string => name.replace(/ \([A-Z]{2}\)$/, "");
+
+// REQ-11575 REQ-12336
+export function nombreCiudad(name: string, id?: number): string {
+  const n = sinCodigoPais(name);
+  return (id !== undefined ? NOMBRE_UNIDA[id] : undefined) ?? ORTOGRAFIA[n] ?? n;
+}
+
+/** REQ-12336: mapa idioma → nombre visible de una ciudad (la ortografía es la del español). */
+export function nombresVisibles<T extends Record<string, string>>(names: T, id?: number): T {
+  return Object.fromEntries(Object.entries(names).map(([l, n]) => [l, l === "es" ? nombreCiudad(n, id) : (id !== undefined ? NOMBRE_UNIDA[id] : undefined) ?? sinCodigoPais(n)])) as T;
 }

@@ -9,7 +9,8 @@
  * - Indexación: cityMeetsRule + la gracia de 14 días con el estado guardado (REQ-089/090/091); solo cuentan los tours
  *   indexables (REQ-1200) y la guía propia indexa por sí sola (REQ-1201).
  */
-import { nombreCiudad } from "./ciudad-nombre";
+import { nombreCiudad, nombresVisibles } from "./ciudad-nombre";
+import { ciudadQueQueda } from "./ciudades-unidas"; // REQ-12336
 import { nonFreetourFirst } from "@/tours/lib/orden-origen"; // REQ-11116
 import { cityName } from "./dry-run";
 import { countryIso2, countryTranslations } from "./ids";
@@ -128,11 +129,11 @@ export interface CityNode {
 export interface CountryNode { id: number; iso2: string; slug: string; name: string; href: string; indexable: boolean; cities: CityNode[]; /** REQ-665 */ names?: Record<string, string> }
 
 /** REQ-665: traducciones de un país o ciudad como mapa idioma → nombre (solo textos no vacíos). */
-export function placeNames(translations: unknown): Record<string, string> {
+export function placeNames(translations: unknown, cityId?: number): Record<string, string> {
   let t: unknown = translations;
   if (typeof t === "string") { try { t = JSON.parse(t); } catch { t = null; } }
   if (!t || typeof t !== "object") return {};
-  return Object.fromEntries(Object.entries(t as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === "string" && !!e[1].trim()).map(([k, v]) => [k, k === "es" ? nombreCiudad(v.trim()) : v.trim()])); // REQ-11575
+  return nombresVisibles(Object.fromEntries(Object.entries(t as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === "string" && !!e[1].trim()).map(([k, v]) => [k, v.trim()])), cityId); // REQ-11575
 }
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -146,8 +147,8 @@ function names(translations: unknown): string[] {
 }
 
 /** Nombre visible de un país o ciudad: español, luego inglés, luego el primero; si no hay, el respaldo. */
-export function placeName(translations: unknown, fallback = ""): string {
-  return nombreCiudad(cityName(translations)) || fallback; // REQ-11575
+export function placeName(translations: unknown, fallback = "", cityId?: number): string {
+  return nombreCiudad(cityName(translations), cityId) || fallback; // REQ-11575
 }
 
 /** ¿Este tour se publica en /destinos? Con slug, activo y no removed (missing sigue sirviéndose). */
@@ -156,14 +157,14 @@ export function isListed(t: Pick<TourRow, "slug" | "isActive" | "status">): bool
   return !!t.slug && SLUG.test(t.slug) && t.isActive && t.status !== "removed";
 }
 
-export function tourCard(t: TourRow, countrySlug: string, citySlug: string, taxonomy?: CatalogClassifier, cityName: string | null = null): TourCardModel {
+export function tourCard(t: TourRow, countrySlug: string, citySlug: string, taxonomy?: CatalogClassifier, cityName: string | null = null, /** nombre del proveedor, con el que se guarda la clasificación */ rawCity = cityName): TourCardModel {
   // REQ-406 (T3, tras TAXONOMY_PUBLISH_ENABLED): Free tour = formato pieza-libre; apagada, precio 0 como hoy.
   // REQ-1253: con el nombre de la ciudad base (un «Viaje de 1 día» que la nombra y no sale se queda en la ciudad).
-  const ct = cityName ? { ...t, cities: [cityName] } : t;
+  const ct = rawCity ? { ...t, cities: [rawCity] } : t;
   const cls = taxonomy?.(ct);
   const isFreeTour = cls ? cls.formato === "pieza-libre" : Number(t.price) === 0;
   // REQ-522: con T3 apagada la tarjeta usa el mismo clasificador por defecto (sin guiaEnPersona, que es de T5).
-  const formato = cls?.formato ?? (t.categoryId === undefined || t.categoryId === null ? undefined : catalogTourFormat({ categoryId: t.categoryId, price: t.price, durationMinutes: t.durationMinutes ?? null, titles: [t.title], cities: cityName ? [cityName] : undefined }));
+  const formato = cls?.formato ?? (t.categoryId === undefined || t.categoryId === null ? undefined : catalogTourFormat({ categoryId: t.categoryId, price: t.price, durationMinutes: t.durationMinutes ?? null, titles: [t.title], cities: rawCity ? [rawCity] : undefined }));
   return {
     ...(cls && { guiaEnPersona: cls.guiaEnPersona, atributos: cls.atributos ?? [] }),
     ...(formato && { formato }),
@@ -217,6 +218,9 @@ export function destinationTree({ countries, cities, tours, trips, now, taxonomy
   // REQ-1349: una sola URL por viaje, bajo su ciudad de inicio; las demás ciudades lo listan con esa misma URL.
   const isoByCountry = new Map([...groups].flatMap(([iso, rows]) => rows.map((r) => [r.id, iso] as const)));
   const placeable = cities.flatMap((x) => (isoByCountry.has(x.countryId) ? [{ ...x, iso2: isoByCountry.get(x.countryId)! }] : []));
+  // REQ-12336: ciudad que queda → las que se le unieron (sus nombres también ubican viajes).
+  const unidasA = new Map<number, CityRow[]>();
+  for (const x of cities) { const q = ciudadQueQueda(x.id); if (q !== x.id) unidasA.set(q, [...(unidasA.get(q) ?? []), x]); }
   const canonicalHref = new Map(trips.map((tr) => {
     const at = ownTripPlace(tr, placeable);
     return [tr.id, at ? tourPath(at.countrySlug, at.citySlug, at.slug) : null] as const;
@@ -228,12 +232,15 @@ export function destinationTree({ countries, cities, tours, trips, now, taxonomy
     const nodes: CityNode[] = [];
     for (const city of cities.filter((x) => ids.has(x.countryId) && x.slug && SLUG.test(x.slug))) {
       const citySlug = city.slug!;
-      const cityLabel = placeName(city.translations, citySlug);
+      const cityLabel = placeName(city.translations, citySlug, city.id);
+      const rawCity = cityName(city.translations) || citySlug;
       const listed = toursByCity.get(city.id) ?? [];
-      const mine = listed.filter((t) => !inTransfers(t)).map((t) => tourCard(t, slug, citySlug, taxonomy, cityLabel));
-      const freetourTransfers = listed.filter(inTransfers).map((t) => tourCard(t, slug, citySlug, taxonomy, cityLabel));
+      // REQ-12336: una ciudad unida sin tours propios no revive por un viaje; sus viajes salen en la que queda.
+      if (!listed.length && ciudadQueQueda(city.id) !== city.id) continue;
+      const mine = listed.filter((t) => !inTransfers(t)).map((t) => tourCard(t, slug, citySlug, taxonomy, cityLabel, rawCity));
+      const freetourTransfers = listed.filter(inTransfers).map((t) => tourCard(t, slug, citySlug, taxonomy, cityLabel, rawCity));
       const here = trips
-        .filter((tr) => SLUG.test(tr.slug) && tripInCity(tr, iso2, city.translations))
+        .filter((tr) => SLUG.test(tr.slug) && (tripInCity(tr, iso2, city.translations) || (unidasA.get(city.id) ?? []).some((u) => tripInCity(tr, iso2, u.translations))))
         .map((tr): TourCardModel => ({
           id: tr.id, href: canonicalHref.get(tr.id) ?? tourPath(slug, citySlug, tr.slug) /* REQ-1349 */, title: tr.title, provider: tripProvider(tr), image: tr.image, isFreeTour: false,
           price: 0, currency: "", rating: null, reviews: 0, duration: null, kind: "own", priceLabel: tr.priceLabel, updatedAt: tr.updatedAt,
@@ -264,8 +271,8 @@ export function destinationTree({ countries, cities, tours, trips, now, taxonomy
         paidTours: mine.filter((t) => !t.isFreeTour).sort(byReviews),
         ownTrips: own,
         transportTrips: [...transport, ...freetourTransfers],
-        names: placeNames(city.translations), // REQ-665
-        onlineTours: (onlineByCity.get(city.id) ?? []).map((t) => tourCard(t, slug, citySlug, taxonomy, cityLabel)), // REQ-1262
+        names: placeNames(city.translations, city.id), // REQ-665
+        onlineTours: (onlineByCity.get(city.id) ?? []).map((t) => tourCard(t, slug, citySlug, taxonomy, cityLabel, rawCity)), // REQ-1262
       });
     }
     if (!nodes.length) continue;
@@ -319,10 +326,12 @@ export const NEAREST_CITY: Readonly<Record<string, Readonly<Record<string, strin
 // REQ-092 (gate 4): a qué ciudad de /destinos entra un viaje propio.
 // REQ-1349: su URL canónica = la ciudad de INICIO (la primera del viaje que tenga página), no el orden de la base;
 // la usan el árbol (tarjetas de todas sus ciudades), el sitemap y el 301 de las URLs alternativas.
-export function ownTripPlace(trip: Pick<TripRow, "slug" | "countries" | "cities">, cities: readonly (Pick<CityRow, "slug" | "translations"> & { iso2: string })[]): { countrySlug: string; citySlug: string; slug: string } | null {
+export function ownTripPlace(trip: Pick<TripRow, "slug" | "countries" | "cities">, cities: readonly (Pick<CityRow, "slug" | "translations"> & { id?: number; iso2: string })[]): { countrySlug: string; citySlug: string; slug: string } | null {
   if (!SLUG.test(trip.slug)) return null;
   for (const name of trip.cities) {
-    const city = cities.find((c) => c.slug && SLUG.test(c.slug) && tripInCity({ countries: trip.countries, cities: [name] }, c.iso2, c.translations));
+    const hit = cities.find((c) => c.slug && SLUG.test(c.slug) && tripInCity({ countries: trip.countries, cities: [name] }, c.iso2, c.translations));
+    const queda = hit?.id === undefined ? undefined : ciudadQueQueda(hit.id); // REQ-12336
+    const city = queda === undefined || queda === hit!.id ? hit : cities.find((c) => c.id === queda && c.slug && SLUG.test(c.slug)) ?? hit;
     if (city) return { countrySlug: city.iso2.toLowerCase(), citySlug: city.slug!, slug: trip.slug };
   }
   return null;
@@ -336,6 +345,25 @@ export function findCity(tree: CountryNode[], pais: string, ciudad: string): { c
   const country = findCountry(tree, pais);
   const city = country?.cities.find((c) => c.slug === ciudad);
   return country && city ? { country, city } : null;
+}
+
+/** REQ-12336: la ciudad con página que reemplaza a la de la URL; null si la de la URL no está unida a otra. */
+export function ciudadDeUnida(tree: CountryNode[], pais: string, ciudad: string, cities: readonly Pick<CityRow, "id" | "slug">[]): CityNode | null {
+  const row = cities.find((c) => c.slug === ciudad);
+  if (!row || ciudadQueQueda(row.id) === row.id) return null;
+  return findCountry(tree, pais)?.cities.find((c) => c.id === ciudadQueQueda(row.id)) ?? null;
+}
+
+/**
+ * REQ-12336: tras el sync el tour ya vive en la ciudad que queda, pero el árbol en caché (3 h) aún lo cuelga de la vieja.
+ * Mientras vence, la URL nueva muestra esa ficha en vez de un 404.
+ */
+export function fichaAunEnUnida(country: CountryNode, city: CityNode, slug: string): { city: CityNode; tour: TourCardModel } | null {
+  for (const c of country.cities) {
+    const tour = c.id !== city.id && ciudadQueQueda(c.id) === city.id ? fichaTours(c).find((t) => t.href.endsWith(`/${slug}`)) : undefined;
+    if (tour) return { city: c, tour };
+  }
+  return null;
 }
 
 /**

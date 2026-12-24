@@ -80,8 +80,8 @@ Derivado del catálogo publicado el 6 nov 2026 (sitemaps y páginas de ciudad de
 | 67 | EU-16 | europa | pago | pompeya desde napoles | /destinos/it/napoles |
 | 68 | CM-03 | caribe-mexicano | pago | tour a chichen itza desde cancun | /destinos/mx/cancun |
 | 69 | PE-07 | peru | pago | tour al valle sagrado de los incas | /destinos/pe/cusco |
-| 70 | FT-CL-01 | chile | free | free tour en santiago de chile | /destinos/cl/santiago |
-| 71 | CL-03 | chile | pago | que hacer en santiago de chile en 3 dias | /destinos/cl/santiago |
+| 70 | FT-CL-01 | chile | free | free tour en santiago de chile | /destinos/cl/santiago-de-chile |
+| 71 | CL-03 | chile | pago | que hacer en santiago de chile en 3 dias | /destinos/cl/santiago-de-chile |
 | 72 | CN-10 | china | pago | viaje al tibet desde mexico | /tours?search=China |
 | 73 | BR-03 | brasil | pago | cuanto cuesta un viaje a brasil | /destinos/br |
 | 74 | CO-08 | colombia | pago | presupuesto para un viaje a colombia | /destinos/co |
@@ -93,7 +93,7 @@ Derivado del catálogo publicado el 6 nov 2026 (sitemaps y páginas de ciudad de
 | 80 | FT-EC-01 | ecuador | free | free tour en quito | /destinos/ec |
 | 81 | CM-04 | caribe-mexicano | pago | tour de cenotes en tulum | /destinos/mx/cancun |
 | 82 | PE-08 | peru | pago | requisitos para viajar a peru siendo mexicano | /destinos/pe |
-| 83 | CL-04 | chile | pago | excursiones desde santiago de chile | /destinos/cl/santiago |
+| 83 | CL-04 | chile | pago | excursiones desde santiago de chile | /destinos/cl/santiago-de-chile |
 | 84 | CN-11 | china | pago | cuanto cuesta viajar a china desde mexico | /destinos/cn |
 | 85 | FT-PE-02 | peru | free | free tour en cusco | /destinos/pe/cusco |
 | 86 | BR-04 | brasil | pago | que hacer en rio de janeiro en 3 dias | /destinos/br |
@@ -106,7 +106,7 @@ Derivado del catálogo publicado el 6 nov 2026 (sitemaps y páginas de ciudad de
 | 93 | CM-05 | caribe-mexicano | pago | tour a cozumel desde cancun | /destinos/mx/cancun |
 | 94 | PE-09 | peru | pago | machu picchu desde lima | /destinos/pe/lima |
 | 95 | FT-CO-03 | colombia | free | free tour en medellin | /destinos/co/medellin |
-| 96 | CL-05 | chile | pago | valparaiso desde santiago | /destinos/cl/santiago |
+| 96 | CL-05 | chile | pago | valparaiso desde santiago | /destinos/cl/santiago-de-chile |
 | 97 | CN-12 | china | pago | itinerario china 15 dias | /destinos/cn |
 | 98 | BR-05 | brasil | pago | como llegar al cristo redentor | /destinos/br |
 | 99 | CO-10 | colombia | pago | que hacer en bogota en 2 dias | /destinos/co/bogota |

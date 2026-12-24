@@ -1,3 +1,4 @@
+import { nombreCiudad } from '@/destinations/lib/ciudad-nombre';
 import { sellerFor } from "@/ficha/lib/operator";
 import { tituloSinGratuito } from '@/tours/lib/titulo-free-tour';
 import { normalizeProviderTitle } from '@/ficha/lib/title-normalize';
@@ -22,7 +23,7 @@ export function transformDBTourToUITour(dbTour: TourWithRelations, language: str
   
   // Extract city name from JSON translations object
   const cityTranslations = dbTour.city.translations as Record<string, string> | null;
-  const cityName = cityTranslations?.[language] || cityTranslations?.en || `City ${dbTour.cityId}`;
+  const cityName = nombreCiudad(cityTranslations?.[language] || cityTranslations?.en || `City ${dbTour.cityId}`, dbTour.cityId); // REQ-12336
 
   // Parse images from JSON
   const images = Array.isArray(dbTour.images)
@@ -100,7 +101,7 @@ export function transformCountryForFilter(country: CountryWithTranslations, lang
 export function transformCityForFilter(city: CityWithTranslations, language: string = 'en') {
   // Extract name from JSON translations object
   const translations = city.translations as Record<string, string> | null;
-  const name = translations?.[language] || translations?.en || `City ${city.id}`;
+  const name = nombreCiudad(translations?.[language] || translations?.en || `City ${city.id}`, city.id); // REQ-12336
   
   return {
     id: city.id,

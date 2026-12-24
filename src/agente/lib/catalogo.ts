@@ -3,6 +3,7 @@
 // de docs/freetour), G2 C (busca cuando el mensaje trae destino/fecha/tipo; revisa en vivo antes de dar la liga) y
 // G3 C (liga a la ficha con fecha y personas ya puestas; se reserva y paga en el sitio).
 
+import { sinCodigoPais } from "@/destinations/lib/ciudad-nombre";
 import { precioAgente } from "./precio";
 import type { FxRates } from "@/trips/lib/money";
 import { tourPath } from "@/destinations/lib/routes";
@@ -32,7 +33,7 @@ export interface TourIndiceRow {
 
 const etiqueta = (translations: unknown, lang: string): string | null => {
   const t = (typeof translations === "string" ? (() => { try { return JSON.parse(translations); } catch { return {}; } })() : translations ?? {}) as Record<string, string | undefined>;
-  return t[lang] ?? t.es ?? t.en ?? null;
+  return sinCodigoPais(t[lang] ?? t.es ?? t.en ?? "") || null; // REQ-12336
 };
 const sinHtml = (html: string | null | undefined): string => (html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 export const fechas = (raw: unknown): string[] => {

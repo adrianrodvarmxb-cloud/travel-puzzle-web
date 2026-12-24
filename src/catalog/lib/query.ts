@@ -3,6 +3,7 @@
  * compacto del catálogo (una lectura por idioma cada 30 min), en vez de COUNT + LIKE en D1 en cada
  * visita. D1 solo entrega los 20 tours de la página por id. Puro.
  */
+import { ciudadQueQueda } from "@/destinations/lib/ciudades-unidas";
 import { conCostoPrimero, pideGratis } from "@/tours/lib/orden-origen"; // REQ-11116 REQ-11218 REQ-11248
 import { FORMATOS_FILTRO } from "@/taxonomy/lib/filters";
 import { durationRangeWhere, type DurationRange } from "@/tours/lib/duration";
@@ -187,7 +188,7 @@ export function queryCatalog(entries: CatalogEntry[], f: CatalogFilters, p: Cata
   const base = entries.filter((x) =>
     inTours(x) &&
     (!f.countryId || x.countryId === f.countryId) &&
-    (!f.cityId || x.cityId === f.cityId) &&
+    (!f.cityId || ciudadQueQueda(x.cityId) === ciudadQueQueda(f.cityId)) /* REQ-12336: un filtro guardado con la ciudad vieja */ &&
     (!f.categoryId || x.categoryId === f.categoryId) &&
     (f.minPrice === undefined || f.minPrice === null || (x.price ?? 0) >= f.minPrice) &&
     (f.maxPrice === undefined || f.maxPrice === null || (x.price ?? 0) <= f.maxPrice) &&
