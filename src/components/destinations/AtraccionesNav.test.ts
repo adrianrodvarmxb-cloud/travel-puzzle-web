@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { fx, tour } from "@/destinations/fixtures/destinos";
-import { atracciones, atraccionesDelTour } from "@/destinations/lib/atracciones";
+import { atracciones, atraccionesDelTour, lugaresDeLaFicha } from "@/destinations/lib/atracciones";
 import { destinationTree } from "@/destinations/lib/catalog";
 import { AtraccionesNav } from "./AtraccionesNav";
 
@@ -15,9 +15,10 @@ const pinta = (p: Partial<Parameters<typeof AtraccionesNav>[0]> = {}) => renderT
 
 describe("REQ-11731: enlaces entre atracciones, guía y ciudad", () => {
   it("REQ-11731: enlaza cada atracción y la guía de la ciudad", () => {
-    const html = pinta({ guia: { href: "/destinos/mx/ciudad-de-mexico#guia", label: "Guía de Ciudad de México" } });
+    const html = pinta({ guias: [{ href: "/destinos/mx/ciudad-de-mexico#guia", label: "Guía de Ciudad de México" }] });
     for (const h of ["/coyoacan", "/chapultepec", "#guia"]) expect(html).toContain(`href="/destinos/mx/ciudad-de-mexico${h}"`);
     expect(html).toContain("Guía de Ciudad de México");
+    expect(html.match(/<nav/g)).toHaveLength(2); // REQ-11956: guía y atracciones, cada una en su renglón
   });
 
   it("REQ-11731: sin guía no la menciona; sin atracciones ni guía no pinta nada", () => {
@@ -29,5 +30,13 @@ describe("REQ-11731: enlaces entre atracciones, guía y ciudad", () => {
     const slugs = (t: Parameters<typeof atraccionesDelTour>[2]) => atraccionesDelTour(arbol, CDMX, t).map((a) => a.atraccion.slug);
     expect(slugs({ id: "v1", kind: "own" })).toEqual(["coyoacan"]);
     expect(slugs({ id: "otro", kind: "own" })).toEqual([]);
+  });
+
+  it("REQ-11961: la ficha enlaza primero los lugares que visita y después los demás de su ciudad, sin repetir", () => {
+    const slugs = (id: string, n?: number) => lugaresDeLaFicha(arbol, CDMX, { id, kind: "own" }, n).map((a) => a.atraccion.slug);
+    const todas = lugares.map((a) => a.atraccion.slug);
+    expect(slugs("v1")[0]).toBe("coyoacan");
+    expect([...slugs("v1")].sort()).toEqual([...todas].sort());
+    expect(slugs("otro", 1)).toHaveLength(1);
   });
 });

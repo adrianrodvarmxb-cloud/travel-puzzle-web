@@ -7,6 +7,7 @@
 import type { FichaLang, FichaMeeting, FichaOption } from "./model";
 import { formatAmount, localPrice, localPriceUrl, type FxTable } from "./local-price";
 import { meetingGroups, type MeetingGroup } from "./meeting-groups";
+import { unidadPrecio } from "./unidad-precio";
 
 const clean = (items: string[]) => [...new Set(items.map((s) => s.trim()).filter(Boolean))];
 
@@ -107,7 +108,7 @@ export function optionCards(options: FichaOption[], lang: FichaLang, opts: { loc
       id: o.id,
       name: o.name.trim(),
       startTimes: o.startTime?.trim() ? [o.startTime.trim()] : timeInName(o.name) ? [timeInName(o.name) as string] : [], // REQ-11085
-      priceLabel: pesos ? pesos.text : o.price && o.price.amount > 0 ? `${formatAmount(o.price.amount, o.price.currency, lang)} ${c.per[o.price.per]}` : null,
+      priceLabel: pesos ? pesos.text : o.price && o.price.amount > 0 ? `${formatAmount(o.price.amount, o.price.currency, lang)} ${unidadPrecio(o.price, c.per, lang)}` : null,
       ...(pesos?.note ? { note: pesos.note } : {}),
       localUrl: opts.localCurrency && o.price && o.price.amount > 0 ? localPriceUrl(o.price, lang, { cobroStripe: opts.cobroStripe }) : null, // REQ-10879, REQ-11211
       transfer: o.transferIncluded === null ? null : o.transferIncluded ? c.withTransfer : c.withoutTransfer,

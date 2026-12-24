@@ -170,3 +170,18 @@ describe("REQ-11737: la pieza guarda la foto, el enlace y el operador de su fich
     expect(leida({ path: "/tours/x", image: "javascript:alert(1)" }).ficha).toEqual({ path: "/tours/x" });
   });
 });
+
+describe("REQ-12391: tour de Tangol en el carrito", () => {
+  const f = { ...tour, price: { amount: 80, currency: "MXN", per: "person" as const } };
+  const rates = { tourId: 839, currency: "USD", discarded: 0, blackouts: [], options: [{ code: "A", description: "Regular", startTime: "09:30", minRate: null, hoursBooking: 24, hoursCancelation: 48, operationDaysRaw: null }],
+    rates: [{ option: "A", currency: "USD", paxFrom: 1, paxTo: 1, rackAdult: 150, rackChild: null, rackInfant: null, validFrom: "2026-12-01", validTo: "2027-03-31" }] };
+  const con = (tangol: typeof rates | null) => deps({ ficha: async () => ({ ficha: f, plan, tangol }) });
+  it("REQ-12391: guarda la tarifa de 1 persona en su moneda, no el «desde» de la ficha; si Tangol no contesta, por cotizar", async () => {
+    const a = con(rates);
+    expect((await postCarrito(a.d, null, { ...add, adults: 1 })).status).toBe(200);
+    expect(a.store.get(ID)!.lines[0]).toMatchObject({ amount: 150, currency: "USD", quote: false });
+    const b = con(null);
+    await postCarrito(b.d, null, { ...add, adults: 1 });
+    expect(b.store.get(ID)!.lines[0]).toMatchObject({ amount: null, quote: true });
+  });
+});

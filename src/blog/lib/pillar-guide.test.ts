@@ -7,6 +7,7 @@ import { existsSync } from "node:fs";
 import { loadPosts } from "../load";
 import { fotoDelBlog, guiaDelPilar, guiasDelPilar } from "./pillar-guide";
 import { PILLARS, pillarBySlug } from "./pillars";
+import { pillarsWithPosts, postsDelPilar } from "./registry";
 import { tocFor } from "./toc";
 
 const PROHIBIDO = /\bgratis\b|gratuit|oferta|descuento|última oportunidad|últimos lugares|no te lo puedes perder|irresistible|garantizad|el mejor|los mejores|\bmiles de\b/i;
@@ -67,7 +68,25 @@ describe("REQ-11761: guía propia de cada pilar", () => {
     expect(de("caribe-mexicano")).toContain("/destinos/mx/cancun#guia");
     expect(de("caribe-mexicano").join()).not.toMatch(/ciudad-de-mexico|puerto-escondido/);
     expect(de("europa").join()).toMatch(/\/fr\/paris/);
-    for (const p of PILLARS.filter((x) => x.status === "activo")) expect(de(p.slug).length, p.slug).toBeGreaterThan(0);
+    for (const p of PILLARS.filter((x) => x.status === "activo" && x.slug !== "free-tours")) expect(de(p.slug).length, p.slug).toBeGreaterThan(0);
+  });
+
+  it("REQ-12050: la guía de free tours define, compara y enlaza primero lo que tiene costo; no nombra la marca", () => {
+    const t = texto("free-tours").join("\n");
+    expect(GUIAS_PILAR["free-tours"].respuesta).toMatch(/^Un free tour es/);
+    expect(t).not.toMatch(/freetour|guruwalk|civitatis/i);
+    expect(t.indexOf("desde $")).toBeGreaterThan(0);
+    expect(t.indexOf("/tours?search=visita%20guiada")).toBeLessThan(t.indexOf("/la-primera-pieza"));
+    expect(t.indexOf("**Visita guiada con costo:**")).toBeLessThan(t.indexOf("**Free tour:**"));
+  });
+  it("REQ-12050: el pilar existe con su guía aprobada o con artículos de free tour de cualquier destino", () => {
+    const post = (pillar: string, mix: "pago" | "free") => ({ ...loadPosts()[0], pillar, mix });
+    expect(postsDelPilar("free-tours", [post("mexico", "free"), post("mexico", "pago")])).toHaveLength(1);
+    expect(postsDelPilar("mexico", [post("mexico", "free"), post("peru", "pago")])).toHaveLength(1);
+    const conFree = pillarsWithPosts([post("mexico", "free")], "en").map((p) => p.slug);
+    expect(conFree).toEqual(["mexico", "free-tours"]);
+    expect(pillarsWithPosts([], "es").some((p) => p.slug === "free-tours")).toBe(GUIAS_PILAR["free-tours"].aprobado);
+    expect(pillarsWithPosts([], "en")).toEqual([]);
   });
 
   it('REQ-11761: ningún artículo contradice el plazo del Check-Mig de Migración Colombia (72 h a 1 h antes)', () => {
