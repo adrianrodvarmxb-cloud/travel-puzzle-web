@@ -8,6 +8,10 @@ import { GalleryViewer } from '@/components/trips/TripGallery';
 import { FiltersSheet } from '@/components/tours/filters/FiltersSheet';
 import { PriceSlider } from '@/components/tours/filters/PriceSlider';
 import { DurationSlider } from '@/components/tours/filters/DurationSlider';
+import { Dropdown } from '@/components/ui/Dropdown';
+import { AddToTripForm } from '@/components/ficha/panel/AddToTripForm';
+import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
+import { ariaCopy } from '@/i18n/lib/aria-copy';
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 afterEach(() => { document.body.innerHTML = ''; });
@@ -104,5 +108,51 @@ describe('REQ-12356: los deslizadores dicen qué son y cuánto marcan', () => {
 describe('REQ-12357: el número de resultados se anuncia', () => {
   it('REQ-12357: el contador de /tours es una región de estado', () => {
     expect(readFileSync('src/components/tours/ToursHeader.tsx', 'utf8')).toMatch(/<p role="status"[^>]*>\{t\('tours\.eyebrow'/);
+  });
+});
+
+describe('REQ-12358: el menú de idioma', () => {
+  it('REQ-12358: dice si está abierto y Escape lo cierra devolviendo el foco', async () => {
+    const { el } = await pinta(createElement(Dropdown, { buttonContent: 'ES', children: createElement('button', null, 'English') }));
+    const boton = el.querySelector('button')!;
+    expect(boton.getAttribute('aria-expanded')).toBe('false');
+    await act(async () => { boton.click(); });
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
+    const opcion = [...el.querySelectorAll('button')][1];
+    opcion.focus();
+    await tecla(opcion, 'Escape');
+    expect(el.querySelectorAll('button')).toHaveLength(1);
+    expect(document.activeElement).toBe(boton);
+  });
+});
+
+describe('REQ-12359: «Agregar a mi viaje» no pierde el foco', () => {
+  it('REQ-12359: al abrir va a la fecha y al cancelar regresa al botón', async () => {
+    const { el } = await pinta(createElement(AddToTripForm, { view: { label: 'Agregar a mi viaje', ref: 'x', quote: false, note: null } as never, locator: { lang: 'es' } as never }));
+    await act(async () => { el.querySelector('button')!.click(); });
+    expect((document.activeElement as HTMLInputElement).type).toBe('date');
+    await act(async () => { el.querySelector<HTMLButtonElement>('form button[type=button]')!.click(); });
+    expect(document.activeElement?.textContent).toBe('Agregar a mi viaje');
+  });
+});
+
+describe('REQ-12360: el calendario se entiende sin verlo', () => {
+  it('REQ-12360: cada día dice día de la semana, mes y si no hay salida; el mes se anuncia', async () => {
+    const view = { start: 0, weekdays: ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'], copy: { title: 't', prev: 'p', next: 'n', note: '', closed: 'sin salida' },
+      months: [{ label: 'enero 2027', cells: [{ date: '2027-01-04', day: 4, bookable: false }] }] };
+    const { el } = await pinta(createElement(ProviderDateCalendar, { view: view as never }));
+    expect(el.querySelector('[data-ofrecido]')?.textContent).toBe('lun 4 enero 2027, sin salida');
+    expect(el.querySelector('[aria-live=polite]')?.textContent).toBe('enero 2027');
+  });
+});
+
+describe('REQ-12361: nombres en el idioma del sitio', () => {
+  it('REQ-12361: menú, carrusel y paginación en los 6 idiomas', () => {
+    expect(ariaCopy('de')).toEqual({ destinos: 'Reiseziele', anterior: 'zurück', siguiente: 'weiter', paginacion: 'Seitennavigation' });
+    for (const l of ['es', 'en', 'pt', 'de', 'fr', 'it']) expect(Object.values(ariaCopy(l)).every(Boolean)).toBe(true);
+    for (const f of ['src/components/layout/Navbar.tsx', 'src/components/home/v2/SiteFooter.tsx']) {
+      expect(readFileSync(f, 'utf8')).toContain('destinos: ariaCopy(language).destinos');
+    }
+    expect(readFileSync('src/components/tours/CardRail.tsx', 'utf8')).toContain('${a.anterior}');
   });
 });

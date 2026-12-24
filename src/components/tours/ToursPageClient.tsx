@@ -1,4 +1,5 @@
 'use client';
+import { ariaCopy } from '@/i18n/lib/aria-copy';
 import { SectionBoundary } from '@/components/common/SectionBoundary';
 
 import { useState, useEffect, useCallback, useRef, useMemo, startTransition } from 'react';
@@ -536,7 +537,7 @@ export function ToursPageClient({
                                 </div>
 
                                 {pageInfo && pageInfo.totalPages > 1 && (
-                                    <nav aria-label="Paginación" className="mt-10 flex items-center justify-center gap-3">
+                                    <nav aria-label={ariaCopy(language).paginacion /* REQ-12361 */} className="mt-10 flex items-center justify-center gap-3">
                                         <button
                                             onClick={() => handlePaginationChange(Math.max(1, (pagination.page || 1) - 1))}
                                             disabled={pagination.page === 1}

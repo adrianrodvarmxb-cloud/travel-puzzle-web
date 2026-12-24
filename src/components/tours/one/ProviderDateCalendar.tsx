@@ -39,7 +39,7 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                 >
                     <ChevronLeftIcon className="h-5 w-5" />
                 </button>
-                <span className="rounded-full bg-muted px-4 py-1.5 text-sm font-medium capitalize">{mes.label}</span>
+                <span aria-live="polite" /* REQ-12360 */ className="rounded-full bg-muted px-4 py-1.5 text-sm font-medium capitalize">{mes.label}</span>
                 <button
                     type="button"
                     onClick={() => setI((n) => Math.min(view.months.length - 1, n + 1))}
@@ -75,7 +75,9 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                             }`;
                             const contenido = (
                                 <>
+                                    <span className="sr-only">{`${view.weekdays[k % 7]} `}</span>
                                     <span className="text-sm font-medium leading-none">{c.day}</span>
+                                    <span className="sr-only">{` ${mes.label}${c.bookable ? '' : `, ${view.copy.closed}`}`}</span>
                                     {c.price && <span className={`mt-1 block text-[11px] leading-none ${elegido ? 'text-white/90' : 'text-muted-foreground'}`}>{c.price}</span>}
                                     {/* REQ-11458: la moneda del proveedor bajo los pesos finales; REQ-11599: a 11 px. */}
                                     {c.price && c.sub && <span data-precio-proveedor className={`mt-0.5 block text-[11px] leading-none ${elegido ? 'text-white/80' : 'text-muted-foreground/80'}`}>{c.sub}</span>}

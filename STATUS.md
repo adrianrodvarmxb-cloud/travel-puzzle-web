@@ -3399,3 +3399,22 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 | REQ-12331 | El viajero no paga más que en la web del proveedor cuando este publica oferta | NUEVO | (PO 24-12: dejar precios como están) | (sin test: aún sin código) | REEMPLAZADO |
 | REQ-12333 | Tarifa por grupo de Tangol: se muestra «por grupo» y no se cobra en línea | NUEVO | src/tangol/lib/por-grupo.ts, src/ficha/adapters/tangol.ts, src/booking/tangol-purchase.ts | src/ficha/adapters/tangol.test.ts, src/booking/tangol-purchase.test.ts | EN CURSO (falta publicar) |
 | REQ-12334 | Cobrar una sola vez el precio de grupo | NUEVO | (sin código) | (sin test) | PENDIENTE |
+
+## Auditoría UX 24-12: teclado, lector e idioma (sin publicar)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12352 | En /tours el país (y por eso la ciudad) se elige con teclado | Auditoría 24-12 | src/components/forms/SearchDropdown.tsx, src/components/tours/TourFiltersPanel.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
+| REQ-12353 | La galería de la ficha no suelta el foco | Auditoría 24-12 | src/lib/use-modal-focus.ts, src/components/trips/TripGallery.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
+| REQ-12354 | El panel de filtros en celular no suelta el foco | Auditoría 24-12 | src/components/tours/filters/FiltersSheet.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
+| REQ-12355 | La barra fija no tapa el botón enfocado | Auditoría 24-12 | src/app/globals.css | src/lib/a11y-teclado.test.ts | EN CURSO |
+| REQ-12356 | Los deslizadores dicen precio y duración | Auditoría 24-12 | src/components/tours/filters/PriceSlider.tsx, DurationSlider.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
+| REQ-12357 | El número de resultados se anuncia | Auditoría 24-12 | src/components/tours/ToursHeader.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
+| REQ-12358 | El menú de idioma cierra con Escape y dice si está abierto | Auditoría 24-12 | src/components/ui/Dropdown.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
+| REQ-12359 | «Agregar a mi viaje» no pierde el foco | Auditoría 24-12 | src/components/ficha/panel/AddToTripForm.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
+| REQ-12360 | El calendario de Reservar se entiende sin verlo | Auditoría 24-12 | src/components/tours/one/ProviderDateCalendar.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
+| REQ-12361 | Menú, carrusel y paginación nombrados en el idioma del sitio | Auditoría 24-12 | src/i18n/lib/aria-copy.ts, Navbar.tsx, SiteFooter.tsx, CardRail.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
+| REQ-12362 | La ficha traducida muestra incluye/no incluye, punto de encuentro y cancelación en el idioma elegido; alemán sin «bei der Veranstalter» ni mezcla de tú y usted (idiomas 2, 4, 8, 9, 14) | Auditoría 24-12 | — | — | PENDIENTE |
+| REQ-12363 | Compra en celular y escritorio: horarios visibles al tocar fecha, «Continuar» a la vista, panel fijo que quepa y un solo formulario (compra 3 a 6). Necesita diseño y OK del PO | Auditoría 24-12 | — | — | PENDIENTE |
+| REQ-12364 | Menores de accesibilidad y uso: nombres cortos en tarjetas, región del aviso de cookies, migas y fotos en 6 idiomas, mapa enlazado en Arma tu viaje, «Lo quiero» claro, botones de 44 px, horario de contacto con días y zona, título de la 404, «13 días» (compra 9 a 14, accesibilidad 10, idiomas 11 y 12) | Auditoría 24-12 | — | — | PENDIENTE |
+| REQ-12365 | SEO e idioma: hreflang de la ficha en es y en, título del inicio y formato de números por idioma (idiomas 5, 7, 13) | Auditoría 24-12 | — | — | PENDIENTE |

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { AddToTripView } from '@/ficha/lib/panel-view';
 // REQ-11396: textos y aviso sin zod; la validación de la ruta (add-request → zod) se pide al enviar, no al abrir la ficha.
 import { addFormCopy, addFormFromFicha, addResultMessage, type AddLocator } from '@/cart/lib/add-form';
@@ -26,6 +26,7 @@ export function AddToTripForm({ view, locator, viaje }: { view: AddToTripView | 
     const [addonIds, setAddonIds] = useState<string[]>([]);
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+    const volver = useRef(false); // REQ-12359: al cancelar, el foco regresa al botón.
     if (!view) return null;
     const c = addFormCopy(locator.lang);
     // REQ-11723: solo los adicionales de la fecha elegida; el total lo pone el servidor.
@@ -72,13 +73,13 @@ export function AddToTripForm({ view, locator, viaje }: { view: AddToTripView | 
     return (
         <div data-agregar={view.quote ? 'por-cotizar' : 'con-precio'} data-carrito="servidor">
             {!open ? (
-                <button type="button" data-ref={view.ref} onClick={abrir} className="inline-flex w-full items-center justify-center rounded-xl border border-[#008DFF] px-5 py-3 font-semibold text-white hover:bg-[#008DFF]/20">
+                <button type="button" data-ref={view.ref} onClick={abrir} ref={(b) => { if (b && volver.current) { volver.current = false; b.focus(); } }} className="inline-flex w-full items-center justify-center rounded-xl border border-[#008DFF] px-5 py-3 font-semibold text-white hover:bg-[#008DFF]/20">
                     {view.label}
                 </button>
             ) : (
                 <form className="space-y-3 rounded-xl border border-white/15 p-3" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
                     <label className="block text-sm text-white/80">{c.date}
-                        <input type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={field} />
+                        <input type="date" required autoFocus /* REQ-12359 */ value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={field} />
                     </label>
                     <div className="grid grid-cols-2 gap-3">
                         <label className="block text-sm text-white/80">{c.adults}
@@ -110,7 +111,7 @@ export function AddToTripForm({ view, locator, viaje }: { view: AddToTripView | 
                     )}
                     <div className="flex gap-2">
                         <button type="submit" disabled={busy} className="flex-1 rounded-xl bg-tp-cta px-4 py-2 font-semibold text-white disabled:opacity-60">{busy ? c.sending : c.confirm}</button>
-                        <button type="button" onClick={() => { setOpen(false); setMsg(null); }} className="rounded-xl border border-white/20 px-4 py-2 text-white/80">{c.cancel}</button>
+                        <button type="button" onClick={() => { volver.current = true; setOpen(false); setMsg(null); }} className="rounded-xl border border-white/20 px-4 py-2 text-white/80">{c.cancel}</button>
                     </div>
                 </form>
             )}

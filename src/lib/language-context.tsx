@@ -175,6 +175,9 @@ export function LanguageProvider({ children, onReady, initialLanguage, locked = 
   );
 }
 
+/** REQ-12361: para piezas que también se pintan sin proveedor (es el idioma del servidor). */
+export const useIdioma = () => useContext(LanguageContext)?.language ?? 'es';
+
 export function useLanguage() {
   const context = useContext(LanguageContext);
   if (!context) {

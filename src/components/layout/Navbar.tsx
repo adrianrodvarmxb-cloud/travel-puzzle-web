@@ -1,4 +1,5 @@
 'use client';
+import { ariaCopy } from '@/i18n/lib/aria-copy';
 import { useFeatureFlags } from '@/components/providers/FeatureFlags';
 import { headerLinks, mobileSectionLinks, sessionNavLinks, adminPanelLinks, ACCOUNT_PAGES_READY, LEGACY_DASHBOARD_LINKS, ACCOUNT_ROUTES } from '@/layout/lib/nav-model';
 import { PASSWORD_SIGNUP_ENABLED } from '@/accounts/lib/password';
@@ -63,7 +64,7 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
   // REQ-600: «La Primera Pieza» fuera del menú (MENU_PRIMERA_PIEZA en src/tours/lib/menu.ts).
   // REQ-1400 (PO, 7 nov 2026): header = Destinos · Experiencias · Traslados · Blog (Blog solo con artículos visibles).
   const publicLinks = headerLinks({
-    labels: { destinos: language === 'es' ? 'Destinos' : 'Destinations', tours: t('nav.tours'), transfers: t('nav.transfers'), blog: 'Blog' },
+    labels: { destinos: ariaCopy(language).destinos, tours: t('nav.tours'), transfers: t('nav.transfers'), blog: 'Blog' },
     transfers: !!transfers,
     primeraPieza: !!primeraPieza,
     blog: !!pages?.blog,

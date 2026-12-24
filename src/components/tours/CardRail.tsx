@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useIdioma } from '@/lib/language-context';
+import { ariaCopy } from '@/i18n/lib/aria-copy';
 
 /**
  * REQ-527: carrusel de tarjetas. En celular la siguiente tarjeta se asoma (84 % de ancho, como Airbnb y Klook);
@@ -15,6 +17,7 @@ const WIDTHS = {
 const FEATURE_FIRST = 'md:[&>*:first-child]:w-[calc(2*(100%-1.25rem)/2.3+1.25rem)] lg:[&>*:first-child]:w-[calc(2*(100%-3.75rem)/3.3+1.25rem)]';
 
 export function CardRail({ children, label, look = 'standard', featureFirst = false, onNearEnd }: { children: React.ReactNode; label: string; look?: keyof typeof WIDTHS; featureFirst?: boolean; /** REQ-851: se acerca al final (carga la página siguiente). */ onNearEnd?: () => void }) {
+    const a = ariaCopy(useIdioma()); // REQ-12361
     const ref = useRef<HTMLDivElement>(null);
     const [edges, setEdges] = useState({ start: true, end: false });
 
@@ -42,8 +45,8 @@ export function CardRail({ children, label, look = 'standard', featureFirst = fa
     return (
         <div className="relative">
             <div className="mb-3 hidden justify-end gap-2 md:flex" data-testid="rail-arrows">
-                <button type="button" className={arrow} onClick={() => go(-1)} disabled={edges.start} aria-label={`${label}: anterior`}>‹</button>
-                <button type="button" className={arrow} onClick={() => go(1)} disabled={edges.end} aria-label={`${label}: siguiente`}>›</button>
+                <button type="button" className={arrow} onClick={() => go(-1)} disabled={edges.start} aria-label={`${label}: ${a.anterior}`}>‹</button>
+                <button type="button" className={arrow} onClick={() => go(1)} disabled={edges.end} aria-label={`${label}: ${a.siguiente}`}>›</button>
             </div>
             <div
                 ref={ref}

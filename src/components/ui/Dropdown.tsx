@@ -39,12 +39,20 @@ export const Dropdown = ({
     };
   }, [isOpen]);
 
+  // REQ-12358: Escape cierra y devuelve el foco al botón.
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Escape' || !isOpen) return;
+    setIsOpen(false);
+    dropdownRef.current?.querySelector('button')?.focus();
+  };
+
   return (
-    <div className={`relative ${classNameWrapper}`} ref={dropdownRef}>
+    <div className={`relative ${classNameWrapper}`} ref={dropdownRef} onKeyDown={onKeyDown}>
       <Button
         variant="ghost"
         size='sm'
         onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
         className={`gap-2 text-white hover:bg-white/10 flex items-center ${className}`}
       >
         {buttonContent}
