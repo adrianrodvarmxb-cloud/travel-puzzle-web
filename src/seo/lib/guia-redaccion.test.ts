@@ -10,6 +10,10 @@ describe("guía de redacción", () => {
   it("REQ-11757: deja pasar un texto que cumple, con «free tour» y «no está garantizado»", () => {
     expect(revisarTexto("Camina con guía por San Telmo en un free tour con cancelación gratis. Ver fauna no está garantizado; el último día es libre.")).toEqual([]);
   });
+  it("REQ-11757: «AmazingLanka» es el nombre de una fuente, no un adjetivo; «amazing» suelto sí", () => {
+    expect(revisarTexto("recomienda [AmazingLanka](https://amazinglanka.com/wp/museo).")).toEqual([]);
+    expect(revisarTexto("An amazing tour.")).toEqual(["inflado"]);
+  });
 });
 
 describe("textos propios que leen Google y las IA", () => {
