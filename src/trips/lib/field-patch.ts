@@ -14,7 +14,8 @@ import { priceFrom } from "./pricing";
 // 7 proveedores de carga manual sin recargar los viajes; se escribe como JSON y no toca «priceFrom».
 // REQ-11331 (PO, 12-12-2026: «Sí, corregir y publicar», fichas de Destino Colombia): «minNoticeHours» (anticipación mínima),
 // «cancellation» (política, con su nota opcional) y «excludes» (no incluye) entran a la lista; se escriben tal cual (JSON los dos últimos).
-export const PATCHABLE_FIELDS = ["minPax", "importantInfo", "options", "extras", "minNoticeHours", "cancellation", "excludes"] as const;
+// REQ-11836 (Adri, 22-12-2026: edades según cada proveedor): «priceNote» entra para quitar «Edad de niño: se confirma al reservar».
+export const PATCHABLE_FIELDS = ["minPax", "priceNote", "importantInfo", "options", "extras", "minNoticeHours", "cancellation", "excludes"] as const;
 export type PatchableField = (typeof PATCHABLE_FIELDS)[number];
 
 /** REQ-11835: `id` = el id real del viaje cuando no se cargó con `idFor` (Big Bus se dio de alta a mano en el panel). */
@@ -61,6 +62,7 @@ function checkShape(ref: string, trip: Record<string, unknown>, fields: readonly
     const h = trip.minNoticeHours;
     if (typeof h !== "number" || !Number.isInteger(h) || h < 0 || h > 24 * 60) throw new Error(`${ref}: «minNoticeHours» inválido`);
   }
+  if (fields.includes("priceNote") && typeof trip.priceNote !== "string") throw new Error(`${ref}: «priceNote» debe ser texto`); // REQ-11836
   if (fields.includes("excludes")) {
     const x = trip.excludes;
     if (!Array.isArray(x) || !x.every((e) => typeof e === "string" && e.trim() !== "")) throw new Error(`${ref}: «excludes» debe ser una lista de textos`);
