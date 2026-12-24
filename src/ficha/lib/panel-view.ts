@@ -163,7 +163,7 @@ export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): Pane
           ...(f.priceFor ? { desde: f.priceFor } : {}), // REQ-11967, REQ-11968
           localUrl: c.localCurrency && f.price.amount > 0 ? localPriceUrl(f.price, f.lang, { cobroStripe }) : null, // REQ-10874, REQ-11211
         }
-      : null,
+      : !f.price && f.priceFor ? { text: f.priceFor } : null, // REQ-11963
     // REQ-10897: resumen corto de la política real junto al precio: horas resumidas o, si no, el texto real del producto; sin dato, null.
     cancellation: cancellationTag(f.cancellation?.hours, f.lang) ?? (f.cancellation?.tag?.trim() || null) /* REQ-11331 */ ?? (f.cancellation?.text?.trim() || null), // REQ-10998 (D3): etiqueta corta; la completa va en Condiciones
     payment: ((t) => (t ? { key: plan.paymentNote, text: t } : null))(paymentNoteText(payPlan, payF)), // REQ-11211

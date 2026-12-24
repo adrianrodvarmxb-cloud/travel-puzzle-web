@@ -38,6 +38,8 @@ Fuentes leídas en su página el 22-12-2026. Clave: NN = Nielsen Norman Group, H
 
 Excepción de Adri a la compra como invitado que recomienda Baymard: se compra con correo verificado (REQ-11075).
 
+| UX-72 | Junto a cada precio se dice su unidad (por persona o por grupo) y a qué corresponde si es el más bajo; sin precio, qué sigue. Lectura de Adri (24-12-2026): «creo que no se entiende». | [BAY precio por unidad](https://baymard.com/blog/price-per-unit), UX-11 |
+
 ## Formularios
 | Clave | Regla | Fuente |
 |---|---|---|

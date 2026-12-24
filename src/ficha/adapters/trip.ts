@@ -8,7 +8,7 @@
  * finales que ya están en la fila pública.
  */
 import { idiomasSegunIncluye, lineasDeUnaCiudad, sinExtrasNoNombrados, sinGuiaEnEspanol } from "../lib/promesas"; // REQ-11964, REQ-11969
-import { condicionDelDesde, textoCondicion } from "@/trips/lib/condicion-desde";
+import { condicionDelDesde, textoCondicion, TEXTO_COTIZAR } from "@/trips/lib/condicion-desde";
 import { porGrupo } from "../../trips/lib/pricing";
 import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
 import type { FichaLang, FichaModel, FichaOption, FichaSection } from "../lib/model";
@@ -115,7 +115,8 @@ export function tripToFicha(i: TripInput): FichaModel {
   const section: FichaSection = TRANSFER_FORMATS.has(i.format) ? "traslados" : "experiencias";
   const per = porGrupo(r.priceNote) ? "group" as const : "person" as const; // REQ-11962
   const condicion = typeof r.priceFrom === "number" ? condicionDelDesde(Array.isArray(r.options) ? r.options as RawOption[] : [], r.priceFrom) : null;
-  const priceFor = condicion ? textoCondicion(condicion, i.lang) : null; // REQ-11967, REQ-11968
+  const priceFor = typeof r.priceFrom !== "number" ? TEXTO_COTIZAR[i.lang] ?? TEXTO_COTIZAR.en // REQ-11963
+    : condicion ? textoCondicion(condicion, i.lang) : null; // REQ-11967, REQ-11968
   const options: FichaOption[] = (Array.isArray(r.options) ? (r.options as RawOption[]) : [])
     .filter((o) => typeof o.id === "string" && typeof o.name === "string")
     .map((o) => ({

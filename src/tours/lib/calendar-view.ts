@@ -88,6 +88,16 @@ const NOTA_GRUPO: Record<string, string> = {
   it: "Prezzo per gruppo per ogni data. La data si conferma alla prenotazione.",
 };
 
+// REQ-11963, UX-72: calendario sin ningún precio no promete «precio por adulto».
+const NOTA_COTIZAR: Record<string, string> = {
+  es: "Elige tu fecha; te cotizamos antes de cobrar.",
+  en: "Pick your date; we quote before charging.",
+  pt: "Escolha a data; enviamos a cotação antes de cobrar.",
+  de: "Wählen Sie Ihr Datum; wir nennen den Preis vor der Zahlung.",
+  fr: "Choisissez votre date ; nous envoyons un devis avant tout paiement.",
+  it: "Scegli la data; inviamo il preventivo prima di addebitare.",
+};
+
 // REQ-3469
 export function calendarCopy(lang: string): CalendarCopy {
   const l = MESES[lang] ? lang : "en";
@@ -130,11 +140,14 @@ export function monthGrid(days: readonly DayAvailability[]): (CellView | null)[]
 // REQ-3469, REQ-3471
 export function calendarView(cal: ProviderCalendar, lang: string): CalendarViewModel {
   const copy = calendarCopy(lang);
+  const abiertos = cal.months.flatMap((m) => m.days).filter((d) => d.bookable);
+  const soloCotizar = abiertos.length > 0 && abiertos.every((d) => d.quote);
+  const l = MESES[lang] ? lang : "en";
   return {
     months: cal.months.map((m) => ({ month: m.month, label: monthLabel(m.month, copy), cells: monthGrid(m.days) })),
     weekdays: copy.weekdays,
     currency: cal.currency,
     start: cal.start,
-    copy: { title: copy.title, note: cal.porGrupo ? NOTA_GRUPO[MESES[lang] ? lang : "en"] : copy.note, closed: copy.closed, prev: copy.prev, next: copy.next, quote: copy.quote },
+    copy: { title: copy.title, note: soloCotizar ? NOTA_COTIZAR[l] : cal.porGrupo ? NOTA_GRUPO[l] : copy.note, closed: copy.closed, prev: copy.prev, next: copy.next, quote: copy.quote },
   };
 }

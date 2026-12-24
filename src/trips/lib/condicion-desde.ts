@@ -16,13 +16,24 @@ export function condicionDelDesde(options: { name?: unknown; adult?: unknown }[]
   return g ? { viajeros: g[2] ? `${g[1]}–${g[2]}` : g[1] } : null;
 }
 
+// UX-72: la línea se lee como etiqueta del precio grande que va debajo.
 const TEXTO: Record<string, { grupo: (n: string) => string; temporada: (e: "verano" | "invierno", a: string) => string }> = {
-  es: { grupo: (n) => `Desde: precio por persona en grupo de ${n} viajeros`, temporada: (e, a) => `Desde: precio de ${e} ${a}` },
-  en: { grupo: (n) => `From: price per person for a group of ${n}`, temporada: (e, a) => `From: ${e === "verano" ? "summer" : "winter"} ${a} price` },
-  pt: { grupo: (n) => `A partir de: preço por pessoa em grupo de ${n}`, temporada: (e, a) => `A partir de: preço de ${e === "verano" ? "verão" : "inverno"} ${a}` },
-  fr: { grupo: (n) => `À partir de : prix par personne pour un groupe de ${n}`, temporada: (e, a) => `À partir de : tarif ${e === "verano" ? "été" : "hiver"} ${a}` },
-  de: { grupo: (n) => `Ab: Preis pro Person bei einer Gruppe von ${n}`, temporada: (e, a) => `Ab: Preis ${e === "verano" ? "Sommer" : "Winter"} ${a}` },
-  it: { grupo: (n) => `Da: prezzo a persona per un gruppo di ${n}`, temporada: (e, a) => `Da: tariffa ${e === "verano" ? "estate" : "inverno"} ${a}` },
+  es: { grupo: (n) => `Precio más bajo, en grupo de ${n} personas:`, temporada: (e, a) => `Precio más bajo, en ${e} ${a}:` },
+  en: { grupo: (n) => `Lowest price, for a group of ${n}:`, temporada: (e, a) => `Lowest price, in ${e === "verano" ? "summer" : "winter"} ${a}:` },
+  pt: { grupo: (n) => `Preço mais baixo, em grupo de ${n} pessoas:`, temporada: (e, a) => `Preço mais baixo, no ${e === "verano" ? "verão" : "inverno"} ${a}:` },
+  fr: { grupo: (n) => `Prix le plus bas, pour un groupe de ${n} :`, temporada: (e, a) => `Prix le plus bas, en ${e === "verano" ? "été" : "hiver"} ${a} :` },
+  de: { grupo: (n) => `Niedrigster Preis, bei ${n} Personen:`, temporada: (e, a) => `Niedrigster Preis, im ${e === "verano" ? "Sommer" : "Winter"} ${a}:` },
+  it: { grupo: (n) => `Prezzo più basso, per un gruppo di ${n}:`, temporada: (e, a) => `Prezzo più basso, in ${e === "verano" ? "estate" : "inverno"} ${a}:` },
+};
+
+// REQ-11963, UX-72: sin precio se dice qué sigue.
+export const TEXTO_COTIZAR: Record<string, string> = {
+  es: "Precio por cotizar",
+  en: "Price on request",
+  pt: "Preço sob consulta",
+  fr: "Prix sur demande",
+  de: "Preis auf Anfrage",
+  it: "Prezzo su richiesta",
 };
 
 export function textoCondicion(c: Condicion, lang: string): string {

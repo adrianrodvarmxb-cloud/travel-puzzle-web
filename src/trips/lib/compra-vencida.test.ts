@@ -18,7 +18,8 @@ describe("REQ-11963: tarifa con la compra vencida", () => {
   });
   it("REQ-11963: vencida, tampoco quedan suplementos con precio ni líneas con la tarifa vieja", () => {
     const t = { importantInfo: `Salidas diarias.\n${texto}\nHabitación sencilla desde: Turista 1216 USD.`, extras: [{ id: "individual", price: 412 }, { id: "monserrate", price: 0 }] };
-    const r = sinPrecioVencido(t, hoy);
+    const r = sinPrecioVencido({ ...t, priceNote: "temporada más baja" }, hoy);
+    expect(r.priceNote).toBe("");
     expect(r.importantInfo).toBe("Salidas diarias.");
     expect(r.extras).toEqual([{ id: "monserrate", price: 0 }]);
   });
