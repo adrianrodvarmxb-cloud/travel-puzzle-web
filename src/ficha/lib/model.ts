@@ -62,7 +62,7 @@ export type FichaMeeting =
   | { kind: "zone"; lat: number; lng: number; radiusM: number; title: string | null }
   | { kind: "none"; title: string | null };
 
-export interface FichaPrice { amount: number; currency: string; per: "person" | "group" | "total" }
+export interface FichaPrice { amount: number; currency: string; per: "person" | "group" | "total"; /** REQ-12334: cupo cuando el precio es por grupo. */ upTo?: number }
 
 export interface FichaOption {
   id: string;

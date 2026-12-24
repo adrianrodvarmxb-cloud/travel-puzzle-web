@@ -79,6 +79,7 @@ export function pricedPieceFrom(
   if (viaje) return { provider: proveedorId, title, quote: false, amount: viaje.amount, currency: p.currency, ...lugar };
   // Sin regla de menores del proveedor, el menor paga como adulto (REQ-11166).
   const people = input.adults + input.children;
+  if (p.upTo && people > p.upTo) return { provider: proveedorId, title, quote: true, amount: null, currency: null, ...lugar }; // REQ-12334
   const amount = p.per === "person" ? Math.round(p.amount * people * 100) / 100 : p.amount;
   return { provider: proveedorId, title, quote: false, amount, currency: p.currency, ...lugar };
 }
