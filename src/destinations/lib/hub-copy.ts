@@ -73,7 +73,7 @@ const ES: HubCopy = {
   mixedCityTitle: (city) => `Tours en ${city.trim()}: excursiones y free tours | ${BRAND}`,
   cityToursTitle: (city) => `Qué hacer en ${city.trim()}: tours y excursiones | ${BRAND}`, // REQ-11015
   cityDescription: (free, tours, city, country) => `Compara ${counts([[tours, plural(tours, "tour", "tours")], [free, plural(free, "free tour", "free tours")]], "y")} en ${city}, ${country}, con el precio en pesos a la vista. Reserva en línea o con Mila, asistente con IA, por WhatsApp.`, // REQ-11015
-  cityFreeIntro: (city, free, tours) => `${counts([[free, `${free} en Pieza libre`], [tours, plural(tours, "tour", "tours")]], "y")} con guías locales en ${city}.`, // REQ-11015
+  cityFreeIntro: (city, free, tours) => `${counts([[tours, plural(tours, "tour", "tours")], [free, `${free} en Pieza libre`]], "y")} con guías locales en ${city}.`, // REQ-11015
   freeSection: `Pieza libre (${PRIMERA_PIEZA_LABEL})`,
   freeSubtitle: "Reservas sin pagar; al final le das al guía lo que consideres justo.",
   freeHeading: () => `Pieza libre (${PRIMERA_PIEZA_LABEL})`, // REQ-1329: en español, igual que hoy
@@ -119,7 +119,7 @@ const EN: HubCopy = {
   cityToursTitle: (city) => `Things to do in ${city.trim()}: tours and excursions | ${BRAND}`, // REQ-11015
   cityDescription: (free, tours, city, country) => `${counts([[tours, plural(tours, "tour", "tours")], [free, plural(free, "free tour", "free tours")]], "and")} in ${city}, ${country}, with local guides. Book online or with Mila, our AI assistant, on WhatsApp.`, // REQ-11015
   // REQ-1103 (PO 7-11 06:06, reemplaza REQ-1102): en inglés la categoría es «Free Puzzle»; «La Primera Pieza» no cambia.
-  cityFreeIntro: (city, free, tours) => `${counts([[free, `${free} in ${FREE_PUZZLE_LABEL}`], [tours, plural(tours, "tour", "tours")]], "and")} with local guides in ${city}.`, // REQ-11015
+  cityFreeIntro: (city, free, tours) => `${counts([[tours, plural(tours, "tour", "tours")], [free, `${free} in ${FREE_PUZZLE_LABEL}`]], "and")} with local guides in ${city}.`, // REQ-11015
   freeSection: `${FREE_PUZZLE_LABEL} (${PRIMERA_PIEZA_LABEL})`,
   freeSubtitle: "Booking is free; at the end you give the guide what you think is fair.",
   // REQ-1329 (PO 7-11 15:29): texto propio; la última frase es obligatoria (D2: un grupo grande puede pagar tarifa fija).
@@ -170,7 +170,7 @@ const PT: HubCopy = {
   mixedCityTitle: (city) => `Passeios em ${city.trim()}: excursões e free tours | ${BRAND}`,
   cityToursTitle: (city) => `O que fazer em ${city.trim()}: tours e excursões | ${BRAND}`,
   cityDescription: (free, tours, city, country) => `${counts([[tours, plural(tours, "tour", "tours")], [free, plural(free, "free tour", "free tours")]], "e")} em ${city}, ${country}, com guias locais. Reserve on-line ou com a Mila, assistente com IA, pelo WhatsApp.`,
-  cityFreeIntro: (city, free, tours) => `${counts([[free, `${free} em ${FREE_PUZZLE_LABEL}`], [tours, plural(tours, "tour", "tours")]], "e")} com guias locais em ${city}.`,
+  cityFreeIntro: (city, free, tours) => `${counts([[tours, plural(tours, "tour", "tours")], [free, `${free} em ${FREE_PUZZLE_LABEL}`]], "e")} com guias locais em ${city}.`,
   freeSection: `${FREE_PUZZLE_LABEL} (${PRIMERA_PIEZA_LABEL})`,
   freeSubtitle: "Reservar é grátis; no final você dá ao guia o que achar justo.",
   freeHeading: (city) => `${FREE_PUZZLE_LABEL}: free walking tours em ${city.trim()}`,
@@ -215,7 +215,7 @@ const FR: HubCopy = {
   mixedCityTitle: (city) => `Visites à ${city.trim()} : excursions et free tours | ${BRAND}`,
   cityToursTitle: (city) => `Que faire à ${city.trim()} : visites et excursions | ${BRAND}`,
   cityDescription: (free, tours, city, country) => `${counts([[tours, plural(tours, "visite", "visites")], [free, plural(free, "free tour", "free tours")]], "et")} à ${city} (${country}), avec des guides locaux. Réservez en ligne ou avec Mila, assistante IA, sur WhatsApp.`,
-  cityFreeIntro: (city, free, tours) => `${counts([[free, `${free} dans ${FREE_PUZZLE_LABEL}`], [tours, plural(tours, "visite", "visites")]], "et")} avec des guides locaux à ${city}.`,
+  cityFreeIntro: (city, free, tours) => `${counts([[tours, plural(tours, "visite", "visites")], [free, `${free} dans ${FREE_PUZZLE_LABEL}`]], "et")} avec des guides locaux à ${city}.`,
   freeSection: `${FREE_PUZZLE_LABEL} (${PRIMERA_PIEZA_LABEL})`,
   freeSubtitle: "La réservation est gratuite ; à la fin, vous donnez au guide ce qui vous semble juste.",
   freeHeading: (city) => `${FREE_PUZZLE_LABEL} : free walking tours à ${city.trim()}`,
@@ -260,7 +260,7 @@ const IT: HubCopy = {
   mixedCityTitle: (city) => `Tour a ${city.trim()}: escursioni e free tour | ${BRAND}`,
   cityToursTitle: (city) => `Cosa fare a ${city.trim()}: tour ed escursioni | ${BRAND}`,
   cityDescription: (free, tours, city, country) => `${counts([[tours, plural(tours, "tour", "tour")], [free, plural(free, "free tour", "free tour")]], "e")} a ${city} (${country}), con guide locali. Prenota online o con Mila, assistente con IA, su WhatsApp.`,
-  cityFreeIntro: (city, free, tours) => `${counts([[free, `${free} in ${FREE_PUZZLE_LABEL}`], [tours, plural(tours, "tour", "tour")]], "e")} con guide locali a ${city}.`,
+  cityFreeIntro: (city, free, tours) => `${counts([[tours, plural(tours, "tour", "tour")], [free, `${free} in ${FREE_PUZZLE_LABEL}`]], "e")} con guide locali a ${city}.`,
   freeSection: `${FREE_PUZZLE_LABEL} (${PRIMERA_PIEZA_LABEL})`,
   freeSubtitle: "Prenotare è gratis; alla fine dai alla guida quello che ritieni giusto.",
   freeHeading: (city) => `${FREE_PUZZLE_LABEL}: free walking tour a ${city.trim()}`,
@@ -305,7 +305,7 @@ const DE: HubCopy = {
   mixedCityTitle: (city) => `Touren in ${city.trim()}: Ausflüge und Free tours | ${BRAND}`,
   cityToursTitle: (city) => `Unternehmungen in ${city.trim()}: Touren und Ausflüge | ${BRAND}`,
   cityDescription: (free, tours, city, country) => `${counts([[tours, plural(tours, "Tour", "Touren")], [free, plural(free, "Free tour", "Free tours")]], "und")} in ${city} (${country}), mit lokalen Guides. Online buchen oder mit Mila, der KI-Assistentin, auf WhatsApp.`,
-  cityFreeIntro: (city, free, tours) => `${counts([[free, `${free} bei ${FREE_PUZZLE_LABEL}`], [tours, plural(tours, "Tour", "Touren")]], "und")} mit lokalen Guides in ${city}.`,
+  cityFreeIntro: (city, free, tours) => `${counts([[tours, plural(tours, "Tour", "Touren")], [free, `${free} bei ${FREE_PUZZLE_LABEL}`]], "und")} mit lokalen Guides in ${city}.`,
   freeSection: `${FREE_PUZZLE_LABEL} (${PRIMERA_PIEZA_LABEL})`,
   freeSubtitle: "Die Buchung ist kostenlos; am Ende geben Sie dem Guide, was Sie für angemessen halten.",
   freeHeading: (city) => `${FREE_PUZZLE_LABEL}: Free Walking Tours in ${city.trim()}`,
