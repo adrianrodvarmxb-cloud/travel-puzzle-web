@@ -47,7 +47,7 @@ Te devuelve `hoy`, `toca` (`pago`, `free` o `ninguno`), `motivo`, `clusterSugeri
    - los tipos de experiencia (Caminata, Visita guiada, Excursión de un día, Autoguiado…);
    - los títulos de las fichas, escritos entre «»;
    - las duraciones;
-   - el precio en el formato de la ficha («desde aprox. MXN … · EUR …»).
+   - el precio en el formato de la ficha («desde MXN … · EUR …»).
    **Nunca copies descripciones de las fichas** (regla C2: el texto es propio; el validador rechaza 12 palabras seguidas iguales). Si el catálogo no tiene experiencias del clúster, toma el siguiente de `siguientesPendientes` del mismo tipo.
 
 ## Paso 3 — Escribe la entrada (método de referentes, plantilla del agente)
