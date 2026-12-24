@@ -30421,5 +30421,868 @@
         }
       ]
     }
+  },
+  {
+    "slug": "free-tour-en-ciudad-de-mexico",
+    "pillar": "mexico",
+    "draft": false,
+    "publishedAt": "2026-12-24",
+    "author": "claudia",
+    "categoria": "viajes",
+    "origen": "agente-diario",
+    "mix": "free",
+    "tema": {
+      "tipo": "calendario",
+      "clusterId": "FT-MX-01",
+      "fuentes": []
+    },
+    "targetTerm": "free tour en ciudad de mexico",
+    "title": "¿Cómo elegir un free tour en Ciudad de México y qué zona recorrer?",
+    "seoTitle": "Free tour en Ciudad de México: zonas y cómo funciona",
+    "summary": "Centro Histórico, Coyoacán o Roma-Condesa: cómo funciona un free tour en CDMX y cuándo conviene un recorrido con precio fijo.",
+    "enBreve": "En un free tour reservar no tiene costo y al final le das al guía lo que consideres justo. Si quieres un tema concreto, mira primero recorridos con precio como [«Recorrido a pie Murales de Ciudad de México»](/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico). Para una primera vuelta, el [free tour del Centro Histórico](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) dura 2 h; Coyoacán y Roma-Condesa son buenas opciones para otro día.",
+    "entrada": "Llegas a la Ciudad de México con poco tiempo y no sabes por qué barrio empezar. Aquí comparas zonas, duración y formato, como parte de la guía [Qué hacer en la Ciudad de México](/blog/mexico); para ver fechas y fichas, entra a las [experiencias en la Ciudad de México](/destinos/mx/ciudad-de-mexico).",
+    "sections": [
+      {
+        "h2": "¿Cuándo conviene un recorrido con precio fijo?",
+        "answer": "Cuando ya sabes qué te interesa: un tema, como los murales o la comida, o un idioma que necesitas confirmar.",
+        "body": [
+          "Estas tres salidas tienen precio publicado en su ficha y ayudan a comparar antes de decidir."
+        ],
+        "list": [
+          "[«Recorrido a pie Murales de Ciudad de México»](/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico): 3 h, desde MXN $637 · €30 EUR.",
+          "[«Tour Centro Histórico de México»](/destinos/mx/ciudad-de-mexico/tour-centro-historico-de-mexico): 2 h 30 min, desde MXN $892 · €42 EUR.",
+          "[«Tour de Comida Callejera en el Centro Histórico de México»](/destinos/mx/ciudad-de-mexico/tour-de-comida-callejera-en-el-centro-historico-de-mexico): 3 h, desde MXN $1,592 · €75 EUR, con guía en inglés."
+        ]
+      },
+      {
+        "h2": "¿Qué es un free tour y cuánto se paga?",
+        "answer": "Es una visita a pie en la que reservar no tiene costo; al terminar, le das al guía la cantidad que te parezca justa, como explica la [guía de free tours](/blog/free-tours).",
+        "body": [
+          "No hay un monto fijo que debas dar. Lleva efectivo en pesos y decide al final, según cómo te haya parecido la visita."
+        ]
+      },
+      {
+        "h2": "¿Qué ves en un free tour por el Centro Histórico?",
+        "answer": "Un primer mapa de la zona: la ficha del [free tour del Centro Histórico](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) incluye la Catedral Metropolitana, el Templo Mayor y el Palacio de Bellas Artes.",
+        "body": [
+          "La duración que marca [la ficha](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) es de 2 h, con guía en inglés o español, y el encuentro es en la entrada principal de la Catedral.",
+          "El Centro Histórico es [Patrimonio de la Humanidad desde 1987](https://es.wikipedia.org/wiki/Centro_hist%C3%B3rico_de_la_Ciudad_de_M%C3%A9xico). Si prefieres preparar la ruta, lee antes el [tour a pie por el Centro Histórico](/blog/mexico/tour-a-pie-por-el-centro-historico-de-la-cdmx)."
+        ]
+      },
+      {
+        "h2": "¿Vale la pena salir del Centro a Coyoacán o Roma-Condesa?",
+        "answer": "Sí, si ya conoces el primer cuadro o quieres un barrio con calles más tranquilas; cada zona tiene su propio recorrido.",
+        "body": [
+          "En Coyoacán, el recorrido «Free tour por Coyoacán: el barrio de Frida Kahlo, arte e historia» dura [2 h](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-coyoacan-el-barrio-de-frida-kahlo) y termina frente a la Casa Azul, hoy Museo Frida Kahlo.",
+          "Si te atrae más la vida de barrio, «Free tour por Roma-Condesa, Ciudad de México: donde la ciudad marca las tendencias» dura [2 h](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-roma-condesa-ciudad-de-mexico)."
+        ]
+      },
+      {
+        "h2": "¿Cómo reservas sin llevarte sorpresas?",
+        "answer": "Revisa en la ficha la duración, el idioma y el punto de encuentro antes de confirmar.",
+        "body": [
+          "Llega unos minutos antes y avisa si no podrás ir, para que el guía no te espere."
+        ],
+        "list": [
+          "Idioma del guía que aparece en la ficha.",
+          "Punto de encuentro y cómo llegar.",
+          "Calzado cómodo, agua y bloqueador."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 24 de diciembre de 2026) y del catálogo del sitio.",
+    "faq": [
+      {
+        "q": "¿El free tour incluye la entrada al Museo Frida Kahlo?",
+        "a": "No lo des por hecho: el recorrido termina frente a la casa, según [la ficha](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-coyoacan-el-barrio-de-frida-kahlo). Si quieres entrar, compra tu boleto aparte."
+      },
+      {
+        "q": "¿Puedo hacer dos recorridos el mismo día?",
+        "a": "Sí, si los horarios te dan. Deja margen para comer y trasladarte, porque cada uno dura [al menos 2 h](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de)."
+      }
+    ],
+    "cta": {
+      "kind": "comercial",
+      "label": "Ver experiencias en la Ciudad de México"
+    },
+    "visual": {
+      "kind": "tabla",
+      "caption": "Recorridos para comparar en la Ciudad de México",
+      "head": [
+        "Recorrido",
+        "Zona o tema",
+        "Duración",
+        "Cómo se paga"
+      ],
+      "rows": [
+        [
+          "Murales",
+          "Arte en el Centro",
+          "3 h",
+          "Desde MXN $637 · €30 EUR"
+        ],
+        [
+          "Centro Histórico",
+          "Monumentos",
+          "2 h 30 min",
+          "Desde MXN $892 · €42 EUR"
+        ],
+        [
+          "Free tour Centro",
+          "Primera vuelta",
+          "2 h",
+          "Lo que consideres justo"
+        ],
+        [
+          "Free tour Coyoacán",
+          "Barrio y Frida Kahlo",
+          "2 h",
+          "Lo que consideres justo"
+        ]
+      ],
+      "source": {
+        "label": "Fichas de Travel Puzzle",
+        "url": "https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico"
+      }
+    },
+    "datos": [
+      {
+        "text": "El Centro Histórico de la Ciudad de México fue declarado Patrimonio de la Humanidad en 1987.",
+        "source": {
+          "label": "Wikipedia: Centro histórico de la Ciudad de México",
+          "url": "https://es.wikipedia.org/wiki/Centro_hist%C3%B3rico_de_la_Ciudad_de_M%C3%A9xico"
+        },
+        "checkedAt": "2026-12-24"
+      },
+      {
+        "text": "El free tour del Centro Histórico del catálogo dura 2 horas y suma 2,442 reseñas del recorrido.",
+        "source": {
+          "label": "Ficha de Travel Puzzle",
+          "url": "https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de"
+        },
+        "checkedAt": "2026-12-24"
+      },
+      {
+        "text": "Si buscas muralismo, hay una salida guiada con precio publicado desde MXN $637 (€30 EUR).",
+        "source": {
+          "label": "Ficha de Travel Puzzle",
+          "url": "https://travelpuzzle.com.mx/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico"
+        },
+        "checkedAt": "2026-12-24"
+      }
+    ],
+    "en": {
+      "targetTerm": "free walking tour mexico city",
+      "title": "How do you choose a free tour in Mexico City and which area to walk?",
+      "seoTitle": "Free tour Mexico City: areas and how it works",
+      "summary": "Historic Center, Coyoacán or Roma-Condesa: how a free tour works in Mexico City and when a fixed-price walk suits you better.",
+      "enBreve": "On a free tour booking costs nothing and at the end you give the guide what you think is fair. If you want a specific theme, look first at priced walks such as [«Recorrido a pie Murales de Ciudad de México»](/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico). For a first look, the [Historic Center free tour](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) lasts 2 h; Coyoacán and Roma-Condesa are good options for another day.",
+      "entrada": "You land in Mexico City with little time and do not know which neighborhood to start with. Here you compare areas, length and format, as part of the guide [What to do in Mexico City](/blog/mexico); for dates and listings, see [experiences in Mexico City](/destinos/mx/ciudad-de-mexico).",
+      "sections": [
+        {
+          "h2": "When is a fixed-price walk the better choice?",
+          "answer": "When you already know what interests you: a theme such as murals or food, or a language you need to confirm.",
+          "body": [
+            "These three walks show a price on their listing and help you compare before deciding."
+          ],
+          "list": [
+            "[«Recorrido a pie Murales de Ciudad de México»](/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico): 3 h, from MXN $637 · €30 EUR.",
+            "[«Tour Centro Histórico de México»](/destinos/mx/ciudad-de-mexico/tour-centro-historico-de-mexico): 2 h 30 min, from MXN $892 · €42 EUR.",
+            "[«Tour de Comida Callejera en el Centro Histórico de México»](/destinos/mx/ciudad-de-mexico/tour-de-comida-callejera-en-el-centro-historico-de-mexico): 3 h, from MXN $1,592 · €75 EUR, with a guide in English."
+          ]
+        },
+        {
+          "h2": "What is a free tour and how much do you pay?",
+          "answer": "It is a walking visit where booking costs nothing; at the end you give the guide the amount you consider fair, as the [free tour guide](/blog/free-tours) explains.",
+          "body": [
+            "There is no set amount you have to give. Carry cash in pesos and decide at the end, based on how you found the visit."
+          ]
+        },
+        {
+          "h2": "What do you see on a free tour of the Historic Center?",
+          "answer": "A first map of the area: the listing for the [Historic Center free tour](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) includes the Metropolitan Cathedral, the Templo Mayor and the Palacio de Bellas Artes.",
+          "body": [
+            "The length shown on [the listing](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) is 2 h, with a guide in English or Spanish, and you meet at the main entrance of the Cathedral.",
+            "The Historic Center has been a [World Heritage site since 1987](https://es.wikipedia.org/wiki/Centro_hist%C3%B3rico_de_la_Ciudad_de_M%C3%A9xico). To prepare the route, read the [walking tour of the Historic Center](/blog/mexico/tour-a-pie-por-el-centro-historico-de-la-cdmx) first."
+          ]
+        },
+        {
+          "h2": "Is it worth leaving the Center for Coyoacán or Roma-Condesa?",
+          "answer": "Yes, if you already know the main square or want a neighborhood with calmer streets; each area has its own walk.",
+          "body": [
+            "In Coyoacán, the walk «Free tour por Coyoacán: el barrio de Frida Kahlo, arte e historia» lasts [2 h](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-coyoacan-el-barrio-de-frida-kahlo) and ends in front of the Casa Azul, today the Frida Kahlo Museum.",
+            "If neighborhood life appeals to you more, «Free tour por Roma-Condesa, Ciudad de México: donde la ciudad marca las tendencias» lasts [2 h](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-roma-condesa-ciudad-de-mexico)."
+          ]
+        },
+        {
+          "h2": "How do you book without surprises?",
+          "answer": "Check the length, language and meeting point on the listing before you confirm.",
+          "body": [
+            "Arrive a few minutes early and cancel if you cannot make it, so the guide does not wait for you."
+          ],
+          "list": [
+            "The guide's language shown on the listing.",
+            "Meeting point and how to get there.",
+            "Comfortable shoes, water and sunscreen."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with AI support, from the linked public sources (checked on December 24, 2026) and the site catalog.",
+      "faq": [
+        {
+          "q": "Does the free tour include entry to the Frida Kahlo Museum?",
+          "a": "Do not assume so: the walk ends in front of the house, according to [the listing](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-coyoacan-el-barrio-de-frida-kahlo). If you want to go in, buy your ticket separately."
+        },
+        {
+          "q": "Can you do two walks on the same day?",
+          "a": "Yes, if the times fit. Leave room to eat and get around, because each lasts [at least 2 h](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de)."
+        }
+      ],
+      "cta": {
+        "kind": "comercial",
+        "label": "See experiences in Mexico City"
+      },
+      "visual": {
+        "kind": "tabla",
+        "caption": "Walks to compare in Mexico City",
+        "head": [
+          "Walk",
+          "Area or theme",
+          "Length",
+          "How you pay"
+        ],
+        "rows": [
+          [
+            "Murals",
+            "Art in the Center",
+            "3 h",
+            "From MXN $637 · €30 EUR"
+          ],
+          [
+            "Historic Center",
+            "Monuments",
+            "2 h 30 min",
+            "From MXN $892 · €42 EUR"
+          ],
+          [
+            "Center free tour",
+            "First look",
+            "2 h",
+            "What you consider fair"
+          ],
+          [
+            "Coyoacán free tour",
+            "Neighborhood and Frida Kahlo",
+            "2 h",
+            "What you consider fair"
+          ]
+        ]
+      },
+      "datos": [
+        {
+          "text": "The Historic Center of Mexico City was declared a World Heritage site in 1987."
+        },
+        {
+          "text": "The Historic Center free tour in the catalog lasts 2 hours and has 2,442 reviews of the walk."
+        },
+        {
+          "text": "For muralism there is a guided outing with a published price from MXN $637 (€30 EUR)."
+        }
+      ],
+      "cover": {
+        "alt": "Mexico City Metropolitan Cathedral on a clear day"
+      },
+      "imagenes": [
+        {
+          "pie": "The Palacio de Bellas Artes and a pedestrian street downtown.",
+          "alts": [
+            "Palacio de Bellas Artes with its golden dome and the city behind",
+            "People walking along a pedestrian street between tall buildings"
+          ]
+        }
+      ]
+    },
+    "pt": {
+      "targetTerm": "free tour na cidade do mexico",
+      "title": "Como escolher um free tour na Cidade do México e qual região percorrer?",
+      "seoTitle": "Free tour na Cidade do México: regiões e como funciona",
+      "summary": "Centro Histórico, Coyoacán ou Roma-Condesa: como funciona um free tour na Cidade do México e quando vale um passeio com preço fixo.",
+      "enBreve": "Em um free tour, reservar não custa nada e no final você dá ao guia o que achar justo. Se quiser um tema específico, veja primeiro passeios com preço como [«Recorrido a pie Murales de Ciudad de México»](/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico). Para um primeiro contato, o [free tour do Centro Histórico](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) dura 2 h; Coyoacán e Roma-Condesa são boas opções para outro dia.",
+      "entrada": "Você chega à Cidade do México com pouco tempo e não sabe por qual bairro começar. Aqui você compara regiões, duração e formato, como parte do guia [O que fazer na Cidade do México](/blog/mexico); para ver datas e fichas, veja as [experiências na Cidade do México](/destinos/mx/ciudad-de-mexico).",
+      "sections": [
+        {
+          "h2": "Quando vale mais um passeio com preço fixo?",
+          "answer": "Quando você já sabe o que lhe interessa: um tema, como os murais ou a comida, ou um idioma que precisa confirmar.",
+          "body": [
+            "Estes três passeios mostram o preço na ficha e ajudam a comparar antes de decidir."
+          ],
+          "list": [
+            "[«Recorrido a pie Murales de Ciudad de México»](/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico): 3 h, a partir de MXN $637 · €30 EUR.",
+            "[«Tour Centro Histórico de México»](/destinos/mx/ciudad-de-mexico/tour-centro-historico-de-mexico): 2 h 30 min, a partir de MXN $892 · €42 EUR.",
+            "[«Tour de Comida Callejera en el Centro Histórico de México»](/destinos/mx/ciudad-de-mexico/tour-de-comida-callejera-en-el-centro-historico-de-mexico): 3 h, a partir de MXN $1,592 · €75 EUR, com guia em inglês."
+          ]
+        },
+        {
+          "h2": "O que é um free tour e quanto se paga?",
+          "answer": "É uma visita a pé em que reservar não custa nada; no final, você dá ao guia a quantia que achar justa, como explica o [guia de free tours](/blog/free-tours).",
+          "body": [
+            "Não há um valor fixo a dar. Leve dinheiro em pesos e decida no final, conforme o que achou da visita."
+          ]
+        },
+        {
+          "h2": "O que se vê em um free tour pelo Centro Histórico?",
+          "answer": "Um primeiro mapa da região: a ficha do [free tour do Centro Histórico](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) inclui a Catedral Metropolitana, o Templo Mayor e o Palácio de Belas Artes.",
+          "body": [
+            "A duração indicada [na ficha](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) é de 2 h, com guia em inglês ou espanhol, e o encontro é na entrada principal da Catedral.",
+            "O Centro Histórico é [Patrimônio da Humanidade desde 1987](https://es.wikipedia.org/wiki/Centro_hist%C3%B3rico_de_la_Ciudad_de_M%C3%A9xico). Para preparar o trajeto, leia antes o [tour a pé pelo Centro Histórico](/blog/mexico/tour-a-pie-por-el-centro-historico-de-la-cdmx)."
+          ]
+        },
+        {
+          "h2": "Vale a pena sair do Centro para Coyoacán ou Roma-Condesa?",
+          "answer": "Sim, se você já conhece a praça central ou quer um bairro de ruas mais tranquilas; cada região tem seu próprio passeio.",
+          "body": [
+            "Em Coyoacán, o passeio «Free tour por Coyoacán: el barrio de Frida Kahlo, arte e historia» dura [2 h](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-coyoacan-el-barrio-de-frida-kahlo) e termina em frente à Casa Azul, hoje Museu Frida Kahlo.",
+            "Se a vida de bairro o atrai mais, «Free tour por Roma-Condesa, Ciudad de México: donde la ciudad marca las tendencias» dura [2 h](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-roma-condesa-ciudad-de-mexico)."
+          ]
+        },
+        {
+          "h2": "Como reservar sem surpresas?",
+          "answer": "Confira na ficha a duração, o idioma e o ponto de encontro antes de confirmar.",
+          "body": [
+            "Chegue alguns minutos antes e avise se não puder ir, para que o guia não espere."
+          ],
+          "list": [
+            "Idioma do guia indicado na ficha.",
+            "Ponto de encontro e como chegar.",
+            "Calçado confortável, água e protetor solar."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Redigido pela equipe editorial da Travel Puzzle com apoio de IA, a partir das fontes públicas com link (consultadas em 24 de dezembro de 2026) e do catálogo do site.",
+      "faq": [
+        {
+          "q": "O free tour inclui a entrada no Museu Frida Kahlo?",
+          "a": "Não presuma isso: o passeio termina em frente à casa, segundo [a ficha](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-coyoacan-el-barrio-de-frida-kahlo). Se quiser entrar, compre o ingresso à parte."
+        },
+        {
+          "q": "Dá para fazer dois passeios no mesmo dia?",
+          "a": "Sim, se os horários permitirem. Reserve tempo para comer e se deslocar, pois cada um dura [pelo menos 2 h](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de)."
+        }
+      ],
+      "cta": {
+        "kind": "comercial",
+        "label": "Ver experiências na Cidade do México"
+      },
+      "visual": {
+        "kind": "tabla",
+        "caption": "Passeios para comparar na Cidade do México",
+        "head": [
+          "Passeio",
+          "Região ou tema",
+          "Duração",
+          "Como se paga"
+        ],
+        "rows": [
+          [
+            "Murais",
+            "Arte no Centro",
+            "3 h",
+            "A partir de MXN $637 · €30 EUR"
+          ],
+          [
+            "Centro Histórico",
+            "Monumentos",
+            "2 h 30 min",
+            "A partir de MXN $892 · €42 EUR"
+          ],
+          [
+            "Free tour Centro",
+            "Primeira volta",
+            "2 h",
+            "O que você achar justo"
+          ],
+          [
+            "Free tour Coyoacán",
+            "Bairro e Frida Kahlo",
+            "2 h",
+            "O que você achar justo"
+          ]
+        ]
+      },
+      "datos": [
+        {
+          "text": "O Centro Histórico da Cidade do México foi declarado Patrimônio da Humanidade em 1987."
+        },
+        {
+          "text": "O free tour do Centro Histórico do catálogo dura 2 horas e soma 2,442 avaliações do passeio."
+        },
+        {
+          "text": "Para o muralismo, há uma saída guiada com preço publicado a partir de MXN $637 (€30 EUR)."
+        }
+      ],
+      "cover": {
+        "alt": "Catedral Metropolitana da Cidade do México em um dia limpo"
+      },
+      "imagenes": [
+        {
+          "pie": "O Palácio de Belas Artes e uma rua de pedestres do centro.",
+          "alts": [
+            "Palácio de Belas Artes com sua cúpula dourada e a cidade ao fundo",
+            "Pessoas caminhando por uma rua de pedestres entre prédios altos"
+          ]
+        }
+      ]
+    },
+    "fr": {
+      "targetTerm": "free tour a mexico",
+      "title": "Comment choisir un free tour à Mexico et quel quartier parcourir ?",
+      "seoTitle": "Free tour à Mexico : quartiers et fonctionnement",
+      "summary": "Centre historique, Coyoacán ou Roma-Condesa : le fonctionnement d'un free tour à Mexico et les cas où une visite à prix fixe convient mieux.",
+      "enBreve": "Lors d'un free tour, la réservation ne coûte rien et à la fin vous donnez au guide ce qui vous semble juste. Pour un thème précis, regardez d'abord les visites à prix affiché comme [«Recorrido a pie Murales de Ciudad de México»](/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico). Pour une première découverte, le [free tour du centre historique](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) dure 2 h ; Coyoacán et Roma-Condesa conviennent pour un autre jour.",
+      "entrada": "Vous arrivez à Mexico avec peu de temps et ne savez pas par quel quartier commencer. Vous comparez ici les quartiers, la durée et la formule, dans le cadre du guide [Que faire à Mexico](/blog/mexico) ; pour les dates et les fiches, voyez les [expériences à Mexico](/destinos/mx/ciudad-de-mexico).",
+      "sections": [
+        {
+          "h2": "Quand choisir plutôt une visite à prix fixe ?",
+          "answer": "Quand vous savez déjà ce qui vous intéresse : un thème, comme les fresques ou la cuisine, ou une langue à confirmer.",
+          "body": [
+            "Ces trois visites affichent un prix sur leur fiche et aident à comparer avant de choisir."
+          ],
+          "list": [
+            "[«Recorrido a pie Murales de Ciudad de México»](/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico) : 3 h, à partir de MXN $637 · €30 EUR.",
+            "[«Tour Centro Histórico de México»](/destinos/mx/ciudad-de-mexico/tour-centro-historico-de-mexico) : 2 h 30 min, à partir de MXN $892 · €42 EUR.",
+            "[«Tour de Comida Callejera en el Centro Histórico de México»](/destinos/mx/ciudad-de-mexico/tour-de-comida-callejera-en-el-centro-historico-de-mexico) : 3 h, à partir de MXN $1,592 · €75 EUR, avec un guide en anglais."
+          ]
+        },
+        {
+          "h2": "Qu'est-ce qu'un free tour et combien paie-t-on ?",
+          "answer": "C'est une visite à pied dont la réservation ne coûte rien ; à la fin, vous donnez au guide la somme qui vous semble juste, comme l'explique le [guide des free tours](/blog/free-tours).",
+          "body": [
+            "Aucun montant n'est imposé. Prévoyez des pesos en espèces et décidez à la fin, selon votre avis sur la visite."
+          ]
+        },
+        {
+          "h2": "Que voit-on lors d'un free tour dans le centre historique ?",
+          "answer": "Un premier repérage du secteur : la fiche du [free tour du centre historique](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) mentionne la cathédrale métropolitaine, le Templo Mayor et le palais des Beaux-Arts.",
+          "body": [
+            "La durée indiquée sur [la fiche](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) est de 2 h, avec un guide en anglais ou en espagnol, et le rendez-vous est à l'entrée principale de la cathédrale.",
+            "Le centre historique est inscrit au [patrimoine mondial depuis 1987](https://es.wikipedia.org/wiki/Centro_hist%C3%B3rico_de_la_Ciudad_de_M%C3%A9xico). Pour préparer l'itinéraire, lisez d'abord la [visite à pied du centre historique](/blog/mexico/tour-a-pie-por-el-centro-historico-de-la-cdmx)."
+          ]
+        },
+        {
+          "h2": "Faut-il quitter le centre pour Coyoacán ou Roma-Condesa ?",
+          "answer": "Oui, si vous connaissez déjà la place centrale ou cherchez un quartier aux rues plus calmes ; chaque secteur a sa propre visite.",
+          "body": [
+            "À Coyoacán, la visite «Free tour por Coyoacán: el barrio de Frida Kahlo, arte e historia» dure [2 h](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-coyoacan-el-barrio-de-frida-kahlo) et se termine devant la Casa Azul, aujourd'hui musée Frida Kahlo.",
+            "Si la vie de quartier vous attire davantage, «Free tour por Roma-Condesa, Ciudad de México: donde la ciudad marca las tendencias» dure [2 h](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-roma-condesa-ciudad-de-mexico)."
+          ]
+        },
+        {
+          "h2": "Comment réserver sans surprise ?",
+          "answer": "Vérifiez sur la fiche la durée, la langue et le point de rendez-vous avant de confirmer.",
+          "body": [
+            "Arrivez quelques minutes en avance et prévenez si vous ne pouvez pas venir, pour que le guide ne vous attende pas."
+          ],
+          "list": [
+            "La langue du guide indiquée sur la fiche.",
+            "Le point de rendez-vous et l'accès.",
+            "Des chaussures confortables, de l'eau et de la crème solaire."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Rédigé par l'équipe éditoriale de Travel Puzzle avec l'aide de l'IA, à partir des sources publiques liées (consultées le 24 décembre 2026) et du catalogue du site.",
+      "faq": [
+        {
+          "q": "Le free tour comprend-il l'entrée au musée Frida Kahlo ?",
+          "a": "Ne le supposez pas : la visite se termine devant la maison, selon [la fiche](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-coyoacan-el-barrio-de-frida-kahlo). Pour entrer, achetez votre billet séparément."
+        },
+        {
+          "q": "Peut-on faire deux visites le même jour ?",
+          "a": "Oui, si les horaires le permettent. Gardez du temps pour manger et vous déplacer, car chacune dure [au moins 2 h](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de)."
+        }
+      ],
+      "cta": {
+        "kind": "comercial",
+        "label": "Voir les expériences à Mexico"
+      },
+      "visual": {
+        "kind": "tabla",
+        "caption": "Visites à comparer à Mexico",
+        "head": [
+          "Visite",
+          "Quartier ou thème",
+          "Durée",
+          "Paiement"
+        ],
+        "rows": [
+          [
+            "Fresques",
+            "Art au centre",
+            "3 h",
+            "Dès MXN $637 · €30 EUR"
+          ],
+          [
+            "Centre historique",
+            "Monuments",
+            "2 h 30 min",
+            "Dès MXN $892 · €42 EUR"
+          ],
+          [
+            "Free tour centre",
+            "Première découverte",
+            "2 h",
+            "Ce qui vous semble juste"
+          ],
+          [
+            "Free tour Coyoacán",
+            "Quartier et Frida Kahlo",
+            "2 h",
+            "Ce qui vous semble juste"
+          ]
+        ]
+      },
+      "datos": [
+        {
+          "text": "Le centre historique de Mexico a été inscrit au patrimoine mondial en 1987."
+        },
+        {
+          "text": "Le free tour du centre historique du catalogue dure 2 heures et compte 2,442 avis sur la visite."
+        },
+        {
+          "text": "Pour le muralisme, une sortie guidée affiche un prix dès MXN $637 (€30 EUR)."
+        }
+      ],
+      "cover": {
+        "alt": "La cathédrale métropolitaine de Mexico par temps clair"
+      },
+      "imagenes": [
+        {
+          "pie": "Le palais des Beaux-Arts et une rue piétonne du centre.",
+          "alts": [
+            "Le palais des Beaux-Arts, sa coupole dorée et la ville à l'arrière-plan",
+            "Des passants dans une rue piétonne entre de hauts immeubles"
+          ]
+        }
+      ]
+    },
+    "de": {
+      "targetTerm": "free walking tour mexiko stadt",
+      "title": "Wie wählst du eine Free Tour in Mexiko-Stadt und welches Viertel?",
+      "seoTitle": "Free Tour Mexiko-Stadt: Viertel und Ablauf",
+      "summary": "Historisches Zentrum, Coyoacán oder Roma-Condesa: So läuft eine Free Tour in Mexiko-Stadt ab, und dann lohnt ein Rundgang zum Festpreis.",
+      "enBreve": "Bei einer Free Tour kostet die Buchung nichts, und am Ende gibst du dem Guide, was du für angemessen hältst. Für ein bestimmtes Thema lohnt zuerst ein Rundgang mit Preis wie [«Recorrido a pie Murales de Ciudad de México»](/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico). Für den Einstieg dauert die [Free Tour im historischen Zentrum](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) 2 h; Coyoacán und Roma-Condesa passen gut an einem anderen Tag.",
+      "entrada": "Du kommst mit wenig Zeit in Mexiko-Stadt an und weißt nicht, in welchem Viertel du anfangen sollst. Hier vergleichst du Viertel, Dauer und Format, als Teil des Ratgebers [Was tun in Mexiko-Stadt](/blog/mexico); Termine und Angebote findest du unter [Erlebnisse in Mexiko-Stadt](/destinos/mx/ciudad-de-mexico).",
+      "sections": [
+        {
+          "h2": "Wann ist ein Rundgang zum Festpreis sinnvoller?",
+          "answer": "Wenn du schon weißt, was dich interessiert: ein Thema wie Wandmalerei oder Essen oder eine Sprache, die du bestätigt haben möchtest.",
+          "body": [
+            "Diese drei Rundgänge zeigen in der Beschreibung einen Preis und helfen beim Vergleich."
+          ],
+          "list": [
+            "[«Recorrido a pie Murales de Ciudad de México»](/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico): 3 h, ab MXN $637 · €30 EUR.",
+            "[«Tour Centro Histórico de México»](/destinos/mx/ciudad-de-mexico/tour-centro-historico-de-mexico): 2 h 30 min, ab MXN $892 · €42 EUR.",
+            "[«Tour de Comida Callejera en el Centro Histórico de México»](/destinos/mx/ciudad-de-mexico/tour-de-comida-callejera-en-el-centro-historico-de-mexico): 3 h, ab MXN $1,592 · €75 EUR, mit Guide auf Englisch."
+          ]
+        },
+        {
+          "h2": "Was ist eine Free Tour und wie viel zahlt man?",
+          "answer": "Es ist ein Stadtspaziergang, dessen Buchung nichts kostet; am Ende gibst du dem Guide den Betrag, den du angemessen findest, wie der [Ratgeber zu Free Tours](/blog/free-tours) erklärt.",
+          "body": [
+            "Einen festen Betrag gibt es nicht. Nimm Bargeld in Pesos mit und entscheide am Ende, je nachdem, wie dir der Rundgang gefallen hat."
+          ]
+        },
+        {
+          "h2": "Was sieht man bei einer Free Tour im historischen Zentrum?",
+          "answer": "Eine erste Orientierung: Die Beschreibung der [Free Tour im historischen Zentrum](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) nennt die Kathedrale, den Templo Mayor und den Palast der Schönen Künste.",
+          "body": [
+            "Die [Beschreibung](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) nennt eine Dauer von 2 h mit Guide auf Englisch oder Spanisch; Treffpunkt ist der Haupteingang der Kathedrale.",
+            "Das historische Zentrum ist seit [1987 Welterbe](https://es.wikipedia.org/wiki/Centro_hist%C3%B3rico_de_la_Ciudad_de_M%C3%A9xico). Zur Vorbereitung lies zuerst den [Rundgang durch das historische Zentrum](/blog/mexico/tour-a-pie-por-el-centro-historico-de-la-cdmx)."
+          ]
+        },
+        {
+          "h2": "Lohnt sich der Weg nach Coyoacán oder Roma-Condesa?",
+          "answer": "Ja, wenn du den Hauptplatz schon kennst oder ein Viertel mit ruhigeren Straßen suchst; jede Gegend hat ihren eigenen Rundgang.",
+          "body": [
+            "In Coyoacán dauert der Rundgang «Free tour por Coyoacán: el barrio de Frida Kahlo, arte e historia» [2 h](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-coyoacan-el-barrio-de-frida-kahlo) und endet vor der Casa Azul, heute das Frida-Kahlo-Museum.",
+            "Wenn dich das Leben im Viertel mehr reizt: «Free tour por Roma-Condesa, Ciudad de México: donde la ciudad marca las tendencias» dauert [2 h](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-roma-condesa-ciudad-de-mexico)."
+          ]
+        },
+        {
+          "h2": "Wie buchst du ohne Überraschungen?",
+          "answer": "Prüfe vor der Bestätigung Dauer, Sprache und Treffpunkt in der Beschreibung.",
+          "body": [
+            "Komm ein paar Minuten früher und sag ab, falls du verhindert bist, damit der Guide nicht wartet."
+          ],
+          "list": [
+            "Sprache des Guides laut Beschreibung.",
+            "Treffpunkt und Anfahrt.",
+            "Bequeme Schuhe, Wasser und Sonnenschutz."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Verfasst vom Redaktionsteam von Travel Puzzle mit Unterstützung durch KI, auf Basis der verlinkten öffentlichen Quellen (geprüft am 24. Dezember 2026) und des Katalogs der Website.",
+      "faq": [
+        {
+          "q": "Ist der Eintritt ins Frida-Kahlo-Museum in der Free Tour enthalten?",
+          "a": "Davon solltest du nicht ausgehen: Laut [Beschreibung](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-coyoacan-el-barrio-de-frida-kahlo) endet der Rundgang vor dem Haus. Das Ticket kaufst du separat."
+        },
+        {
+          "q": "Kann man zwei Rundgänge am selben Tag machen?",
+          "a": "Ja, wenn die Zeiten passen. Plane Zeit zum Essen und für den Weg ein, denn jeder dauert [mindestens 2 h](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de)."
+        }
+      ],
+      "cta": {
+        "kind": "comercial",
+        "label": "Erlebnisse in Mexiko-Stadt ansehen"
+      },
+      "visual": {
+        "kind": "tabla",
+        "caption": "Rundgänge in Mexiko-Stadt im Vergleich",
+        "head": [
+          "Rundgang",
+          "Viertel oder Thema",
+          "Dauer",
+          "Bezahlung"
+        ],
+        "rows": [
+          [
+            "Wandmalerei",
+            "Kunst im Zentrum",
+            "3 h",
+            "Ab MXN $637 · €30 EUR"
+          ],
+          [
+            "Historisches Zentrum",
+            "Bauwerke",
+            "2 h 30 min",
+            "Ab MXN $892 · €42 EUR"
+          ],
+          [
+            "Free Tour Zentrum",
+            "Erster Überblick",
+            "2 h",
+            "Was du angemessen findest"
+          ],
+          [
+            "Free Tour Coyoacán",
+            "Viertel und Frida Kahlo",
+            "2 h",
+            "Was du angemessen findest"
+          ]
+        ]
+      },
+      "datos": [
+        {
+          "text": "Das historische Zentrum von Mexiko-Stadt wurde 1987 zum Welterbe erklärt."
+        },
+        {
+          "text": "Die Free Tour im historischen Zentrum aus dem Katalog dauert 2 Stunden und hat 2,442 Bewertungen des Rundgangs."
+        },
+        {
+          "text": "Für Wandmalerei gibt es eine geführte Tour mit ausgewiesenem Preis ab MXN $637 (€30 EUR)."
+        }
+      ],
+      "cover": {
+        "alt": "Die Kathedrale von Mexiko-Stadt an einem klaren Tag"
+      },
+      "imagenes": [
+        {
+          "pie": "Der Palast der Schönen Künste und eine Fußgängerstraße im Zentrum.",
+          "alts": [
+            "Der Palast der Schönen Künste mit goldener Kuppel vor der Stadt",
+            "Menschen in einer Fußgängerstraße zwischen hohen Gebäuden"
+          ]
+        }
+      ]
+    },
+    "it": {
+      "targetTerm": "free tour a citta del messico",
+      "title": "Come scegliere un free tour a Città del Messico e quale zona visitare?",
+      "seoTitle": "Free tour a Città del Messico: zone e come funziona",
+      "summary": "Centro Storico, Coyoacán o Roma-Condesa: come funziona un free tour a Città del Messico e quando conviene una visita a prezzo fisso.",
+      "enBreve": "In un free tour prenotare non costa nulla e alla fine dai alla guida quello che ritieni giusto. Se cerchi un tema preciso, guarda prima le visite con prezzo come [«Recorrido a pie Murales de Ciudad de México»](/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico). Per un primo giro, il [free tour del Centro Storico](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) dura 2 h; Coyoacán e Roma-Condesa sono buone scelte per un altro giorno.",
+      "entrada": "Arrivi a Città del Messico con poco tempo e non sai da quale quartiere cominciare. Qui confronti zone, durata e formula, all'interno della guida [Cosa fare a Città del Messico](/blog/mexico); per date e schede, guarda le [esperienze a Città del Messico](/destinos/mx/ciudad-de-mexico).",
+      "sections": [
+        {
+          "h2": "Quando conviene una visita a prezzo fisso?",
+          "answer": "Quando sai già che cosa ti interessa: un tema, come i murales o il cibo, o una lingua da confermare.",
+          "body": [
+            "Queste tre visite mostrano il prezzo nella scheda e aiutano a confrontare prima di decidere."
+          ],
+          "list": [
+            "[«Recorrido a pie Murales de Ciudad de México»](/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico): 3 h, da MXN $637 · €30 EUR.",
+            "[«Tour Centro Histórico de México»](/destinos/mx/ciudad-de-mexico/tour-centro-historico-de-mexico): 2 h 30 min, da MXN $892 · €42 EUR.",
+            "[«Tour de Comida Callejera en el Centro Histórico de México»](/destinos/mx/ciudad-de-mexico/tour-de-comida-callejera-en-el-centro-historico-de-mexico): 3 h, da MXN $1,592 · €75 EUR, con guida in inglese."
+          ]
+        },
+        {
+          "h2": "Che cos'è un free tour e quanto si paga?",
+          "answer": "È una visita a piedi in cui prenotare non costa nulla; alla fine dai alla guida la cifra che ritieni giusta, come spiega la [guida ai free tour](/blog/free-tours).",
+          "body": [
+            "Non c'è una cifra obbligatoria. Porta contanti in pesos e decidi alla fine, in base a come ti è sembrata la visita."
+          ]
+        },
+        {
+          "h2": "Che cosa si vede in un free tour del Centro Storico?",
+          "answer": "Un primo orientamento nella zona: la scheda del [free tour del Centro Storico](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) include la Cattedrale metropolitana, il Templo Mayor e il Palazzo delle Belle Arti.",
+          "body": [
+            "La durata indicata [nella scheda](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de) è di 2 h, con guida in inglese o spagnolo, e l'incontro è all'ingresso principale della Cattedrale.",
+            "Il Centro Storico è [Patrimonio dell'Umanità dal 1987](https://es.wikipedia.org/wiki/Centro_hist%C3%B3rico_de_la_Ciudad_de_M%C3%A9xico). Per preparare il percorso, leggi prima il [tour a piedi del Centro Storico](/blog/mexico/tour-a-pie-por-el-centro-historico-de-la-cdmx)."
+          ]
+        },
+        {
+          "h2": "Vale la pena lasciare il Centro per Coyoacán o Roma-Condesa?",
+          "answer": "Sì, se conosci già la piazza centrale o cerchi un quartiere con strade più tranquille; ogni zona ha la sua visita.",
+          "body": [
+            "A Coyoacán, la visita «Free tour por Coyoacán: el barrio de Frida Kahlo, arte e historia» dura [2 h](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-coyoacan-el-barrio-de-frida-kahlo) e termina davanti alla Casa Azul, oggi Museo Frida Kahlo.",
+            "Se ti attira di più la vita di quartiere, «Free tour por Roma-Condesa, Ciudad de México: donde la ciudad marca las tendencias» dura [2 h](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-roma-condesa-ciudad-de-mexico)."
+          ]
+        },
+        {
+          "h2": "Come prenotare senza sorprese?",
+          "answer": "Controlla nella scheda durata, lingua e punto d'incontro prima di confermare.",
+          "body": [
+            "Arriva qualche minuto prima e avvisa se non puoi andare, così la guida non ti aspetta."
+          ],
+          "list": [
+            "Lingua della guida indicata nella scheda.",
+            "Punto d'incontro e come arrivare.",
+            "Scarpe comode, acqua e crema solare."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Redatto dal team editoriale di Travel Puzzle con il supporto dell'IA, a partire dalle fonti pubbliche collegate (consultate il 24 dicembre 2026) e dal catalogo del sito.",
+      "faq": [
+        {
+          "q": "Il free tour include l'ingresso al Museo Frida Kahlo?",
+          "a": "Non darlo per scontato: la visita termina davanti alla casa, secondo [la scheda](/destinos/mx/ciudad-de-mexico/visita-guiada-gratuita-por-coyoacan-el-barrio-de-frida-kahlo). Per entrare, compra il biglietto a parte."
+        },
+        {
+          "q": "Si possono fare due visite nello stesso giorno?",
+          "a": "Sì, se gli orari lo permettono. Lascia tempo per mangiare e spostarti, perché ognuna dura [almeno 2 h](/destinos/mx/ciudad-de-mexico/recorrido-gratuito-por-el-centro-historico-de-la-ciudad-de)."
+        }
+      ],
+      "cta": {
+        "kind": "comercial",
+        "label": "Vedi le esperienze a Città del Messico"
+      },
+      "visual": {
+        "kind": "tabla",
+        "caption": "Visite da confrontare a Città del Messico",
+        "head": [
+          "Visita",
+          "Zona o tema",
+          "Durata",
+          "Come si paga"
+        ],
+        "rows": [
+          [
+            "Murales",
+            "Arte in Centro",
+            "3 h",
+            "Da MXN $637 · €30 EUR"
+          ],
+          [
+            "Centro Storico",
+            "Monumenti",
+            "2 h 30 min",
+            "Da MXN $892 · €42 EUR"
+          ],
+          [
+            "Free tour Centro",
+            "Primo giro",
+            "2 h",
+            "Quello che ritieni giusto"
+          ],
+          [
+            "Free tour Coyoacán",
+            "Quartiere e Frida Kahlo",
+            "2 h",
+            "Quello che ritieni giusto"
+          ]
+        ]
+      },
+      "datos": [
+        {
+          "text": "Il Centro Storico di Città del Messico è stato dichiarato Patrimonio dell'Umanità nel 1987."
+        },
+        {
+          "text": "Il free tour del Centro Storico in catalogo dura 2 ore e conta 2,442 recensioni della visita."
+        },
+        {
+          "text": "Per il muralismo c'è un'uscita guidata con prezzo pubblicato da MXN $637 (€30 EUR)."
+        }
+      ],
+      "cover": {
+        "alt": "La Cattedrale metropolitana di Città del Messico in una giornata serena"
+      },
+      "imagenes": [
+        {
+          "pie": "Il Palazzo delle Belle Arti e una via pedonale del centro.",
+          "alts": [
+            "Il Palazzo delle Belle Arti con la cupola dorata e la città sullo sfondo",
+            "Persone a piedi in una via pedonale tra edifici alti"
+          ]
+        }
+      ]
+    },
+    "cover": {
+      "src": "/blog/img/free-tour-en-ciudad-de-mexico/portada-catedral",
+      "alt": "Catedral Metropolitana de la Ciudad de México en un día despejado",
+      "credit": "Foto: Hangyu Tu / Unsplash",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "origen": {
+        "banco": "unsplash",
+        "id": "86XqzOa300o",
+        "pagina": "https://unsplash.com/photos/metropolitan-cathedral-of-mexico-city-on-a-clear-day-86XqzOa300o",
+        "autor": "Hangyu Tu",
+        "descarga": "https://images.unsplash.com/photo-1778556757849-02ed1d968dd1"
+      }
+    },
+    "imagenes": [
+      {
+        "formato": "dos",
+        "despues": 2,
+        "pie": "El Palacio de Bellas Artes y una calle peatonal del centro.",
+        "fotos": [
+          {
+            "src": "/blog/img/free-tour-en-ciudad-de-mexico/palacio-de-bellas-artes",
+            "alt": "Palacio de Bellas Artes con su cúpula dorada y la ciudad al fondo",
+            "credit": "Foto: Carlos Aguilar / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "oGRrpBX2ER4",
+              "pagina": "https://unsplash.com/photos/aerial-photo-of-dome-building-under-blue-sky-at-daytime-oGRrpBX2ER4",
+              "autor": "Carlos Aguilar",
+              "descarga": "https://images.unsplash.com/photo-1547686669-9a8cb1a22d91"
+            }
+          },
+          {
+            "src": "/blog/img/free-tour-en-ciudad-de-mexico/calle-peatonal-del-centro",
+            "alt": "Personas caminando por una calle peatonal entre edificios altos",
+            "credit": "Foto: Jezael Melgoza / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "AefaQXogQ9I",
+              "pagina": "https://unsplash.com/photos/a-group-of-people-walking-down-a-street-next-to-tall-buildings-AefaQXogQ9I",
+              "autor": "Jezael Melgoza",
+              "descarga": "https://images.unsplash.com/photo-1697572057542-c7043e7923b7"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
