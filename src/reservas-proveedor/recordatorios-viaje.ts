@@ -75,9 +75,7 @@ export async function recordarViajes(d: DepsRecordatoriosViaje): Promise<{ envia
       const m = correoRecordatorioViaje({
         idioma: c.idioma, email: c.email, nombre: c.nombre, folio: s.ref, viaje: s.detalle.viaje ?? "", fecha: s.detalle.fecha ?? "", hora: s.detalle.hora,
         punto: s.detalle.puntoEncuentro, confirmacion: s.confirmacionProveedor, dias: toca.dias, // REQ-11869
-       
         datos: CONFIG_RESERVA_INICIAL.find((x) => x.proveedorId === s.proveedorId)?.datosObligatorios ?? [], visa: c.visa, emergencia: s.detalle.emergencia ?? emergenciaDe(s.proveedorId), // REQ-11872
-       
         operador: s.detalle.proveedor ?? null, // REQ-11133
         whatsapp: d.whatsapp ?? null, // REQ-11178 REQ-11389
       }, d.logoUrl);

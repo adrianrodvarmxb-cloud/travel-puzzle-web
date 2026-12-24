@@ -6,6 +6,7 @@ import { createReservasRepo } from "./repo";
 import { solicitarReserva } from "./solicitar";
 import { responderEnlace, verEnlace, type DepsResponder } from "./responder";
 import { avisarCliente } from "./resolucion";
+import { barrerSolicitudes } from "./barrido";
 
 const AHORA = new Date("2026-12-11T12:00:00.000Z");
 const REF = "SOL-20261211-ABCD";
@@ -40,6 +41,14 @@ describe("REQ-11871: Gran Lujo de Fantástica China fija la cancelación en cada
     expect(con.html).not.toContain("algo cambió"); // se le pidió el dato: no cambió nada
     expect(await t.repo.porFolio(REF)).toMatchObject({ estado: "revision", detalle: { cancelacion: "30 % desde el 1 de febrero", motivos: ["cancelacion"] } });
     expect(t.avisos[0]).toContain("Cancelación y partes no reembolsables: 30 % desde el 1 de febrero");
+  });
+  it("REQ-11871: con el importe ya escrito no vence al corte: no se le dice al viajero que el operador no confirmó", async () => {
+    const barrer = (x: Awaited<ReturnType<typeof enviada>>) => barrerSolicitudes({ repo: x.repo, ahora: new Date("2026-12-20T12:00:00.000Z"), enviar: async () => "x", avisarPO: async () => {} });
+    const t = await enviada("fantastica-china", "fch-fch-l01");
+    await responderEnlace(t.token, { ...FORM, cancelacion: "30 % desde el 1 de febrero" }, t.deps);
+    expect(await barrer(t)).toMatchObject({ vencidas: 0 });
+    expect((await t.repo.porFolio(REF))?.estado).toBe("revision");
+    expect(await barrer(await enviada("fantastica-china", "fch-fch-l01")), "sin respuesta sí vence").toMatchObject({ vencidas: 1 });
   });
   it("REQ-11871: un Tour Regular no lo pide y se confirma igual que antes", async () => {
     const t = await enviada("fantastica-china", "fch-fch-01");
