@@ -3382,4 +3382,4 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12292 | Revisar uno a uno los respaldos de mensajería de los viajes 2024 y anotar el resultado fuera del repo | NUEVO | (tarea a mano, sin código) | (sin test: tarea del PO) | EN CURSO |
-| REQ-12331 | El viajero no paga más que en la web del proveedor cuando este publica oferta | NUEVO | (pendiente de decisión del PO) | (sin test: aún sin código) | PENDIENTE |
+| REQ-12331 | El viajero no paga más que en la web del proveedor cuando este publica oferta | NUEVO | (PO 24-12: dejar precios como están) | (sin test: aún sin código) | REEMPLAZADO |
