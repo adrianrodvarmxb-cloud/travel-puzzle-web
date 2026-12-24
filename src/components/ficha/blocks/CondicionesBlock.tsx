@@ -12,6 +12,7 @@ export function CondicionesBlock({ view, text }: { view: ConditionsView; text: {
             {view.cancellation && (
                 <p data-cancelacion className="mb-4 leading-relaxed text-[#E3E9F7]"><span className="font-semibold text-white">{text.cancellation}:</span> {view.cancellation}</p>
             )}
+            {view.excepcion && <p data-excepcion-cancelacion className="mb-4 max-w-xl text-sm leading-6 text-[#E3E9F7]">{view.excepcion}</p> /* REQ-12393 */}
             {view.tiers && (
                 <div className="mb-8 mt-5 max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-[#0E1A40]">{/* REQ-10915 */}
                     <table data-tramos-cancelacion className="w-full text-left text-base leading-6 text-[#E3E9F7]">
@@ -32,7 +33,6 @@ export function CondicionesBlock({ view, text }: { view: ConditionsView; text: {
                     </table>
                 </div>
             )}
-            {view.excepcion && <p data-excepcion-cancelacion className="-mt-4 mb-8 max-w-xl text-sm leading-6 text-[#E3E9F7]">{view.excepcion}</p> /* REQ-12393 */}
             {view.howSteps.length > 0 && (
                 <div>
                     <h3 className="mb-2 font-semibold text-white">{view.howTitle}</h3>

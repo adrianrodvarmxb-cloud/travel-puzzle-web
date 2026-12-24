@@ -2,6 +2,11 @@
 import { describe, expect, it } from "vitest";
 import { policyLines, politicaConRespaldo, type CancellationPolicy } from "./cancel-policy";
 import { fichaCancellation } from "@/ficha/adapters/trip";
+import { fichaEjemplo } from "@/ficha/lib/fixtures";
+import { checkFicha } from "@/ficha/schemas/ficha";
+import { CondicionesBlock } from "@/components/ficha/blocks/CondicionesBlock";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { conditionsView } from "@/ficha/lib/conditions-view";
 import { politicaAceptada, politicaEnTexto } from "@/reservas-proveedor/lib/voucher";
 
@@ -21,6 +26,12 @@ describe("REQ-12393: la excepción de pago anticipado acompaña a los tramos", (
     expect(textos[0]).toContain("con más de 45 días");
     expect(new Set(textos).size).toBe(6);
     expect(textos.every(Boolean)).toBe(true);
+  });
+  it("REQ-12393: pasa la validación de la ficha y se pinta entre el plazo y la tabla", () => {
+    const r = checkFicha({ ...fichaEjemplo(), cancellation: fichaCancellation(TRAMOS, "es", REGULAR) });
+    if (!r.ok) throw new Error(JSON.stringify(r));
+    const html = renderToStaticMarkup(createElement(CondicionesBlock, { view: conditionsView(r.ficha.cancellation, "es", how), text: { heading: "Condiciones", cancellation: "Cancelación" } }));
+    expect(html).toMatch(/hasta 46 días antes.*Excepción: si tu reserva.*<table/);
   });
   it("REQ-12393: carrito y comprobante la dicen al final de los tramos", () => {
     const lineas = policyLines(politicaConRespaldo(TRAMOS, REGULAR), { cancelStandard: "", cancelNone: "" }, "es");
