@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CatalogEntry } from "@/catalog/lib/query";
+import { queryCatalog, type CatalogEntry } from "@/catalog/lib/query";
 import type { FuzzyResult } from "./fuzzy";
 import {
   cleanQuery, didYouMean, dropOneWord, highlight, visibles, nextActive, planRecovery, planSuggestions, suggestCategories,
@@ -184,5 +184,28 @@ describe("REQ-1615: viajes de agencia en el autocompletado", () => {
     expect(suggestTrips(trips, "machu explorer", 4).map((t) => t.id)).toEqual(["b"]);
     expect(suggestTrips(trips, "ma", 4)).toEqual([]);
     expect(suggestTrips(trips, "tokio", 4)).toEqual([]);
+  });
+});
+
+describe("REQ-12397 un lugar que lleva el nombre de otra ciudad", () => {
+  const ar = ["argentina"], co = ["colombia"];
+  const mapa = [
+    e(50, ["rosario"], 60, ar, "tour de messi en rosario argentina", 12, 90),
+    e(50, ["rosario"], 60, ar, "paseo en velero desde rosario argentina", 12, 40),
+    e(51, ["cartagena"], 61, co, "tour a las islas del rosario y playa blanca cartagena colombia", 12, 5),
+  ];
+  it.each(["islas del rosario", "islas rosario"])("REQ-12397: «%s» lleva al tour de Cartagena, no a Rosario", (q) => {
+    const p = planSuggestions(mapa, res(q), true);
+    expect(p.destinations).toEqual([]);
+    expect(p.tourIds).toEqual([mapa[2].id]);
+  });
+  it.each(["rosario", "tour rosario", "velero rosario", "hoteles rosario"])("REQ-12397: «%s» sigue llevando a Rosario", (q) => {
+    const p = planSuggestions(mapa, res(q), true);
+    expect(p.destinations.map((d) => d.id)).toEqual([50]);
+    expect(p.tourIds).not.toContain(mapa[2].id);
+  });
+  it("REQ-12397: /tours lista lo mismo que las sugerencias", () => {
+    expect(queryCatalog(mapa, { search: "islas del rosario", searchV2: true }, {}).ids).toEqual([mapa[2].id]);
+    expect(queryCatalog(mapa, { search: "velero rosario", searchV2: true }, {}).ids).not.toContain(mapa[2].id);
   });
 });
