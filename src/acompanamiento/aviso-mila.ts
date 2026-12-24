@@ -6,6 +6,8 @@
  * Nunca lanza: si Mila no lo manda (enviado:false, 404, 503 o falla de red) no pasa nada más; el correo sale igual.
  */
 import { urlAvisosReserva, type CuerpoAvisoMila } from "@/reservas-proveedor/lib/aviso-cliente";
+import { ITINERARIO_ON, rutaItinerario } from "@/itinerario/lib/link";
+import { linkSecret } from "@/ops/lib/purpose-key";
 import { extrasAvisoMila, type ExtrasAvisoMila } from "./lib/aviso-mila-extras";
 
 /**
@@ -66,6 +68,11 @@ export function extrasDesdeD1(env: Env): Extras {
       const rd = tripReviewDeps();
       resenaUrl = rd.secret && rd.siteUrl ? await signTripReviewLink(c.folio, rd).catch(() => null) : null;
     }
-    return extrasAvisoMila({ estado: c.estado, imagesJson: trip?.images, resenaUrl, siteUrl });
+    let itinerario: string | null = null;
+    if (ITINERARIO_ON && (req || /^\d/.test(c.folio))) { // REQ-12281 REQ-12283 (folio de free tour)
+      const secret = linkSecret(env, "itinerary-link");
+      itinerario = secret ? await rutaItinerario(c.folio, secret, new Date()) : null;
+    }
+    return extrasAvisoMila({ estado: c.estado, imagesJson: trip?.images, resenaUrl, siteUrl, itinerario });
   };
 }

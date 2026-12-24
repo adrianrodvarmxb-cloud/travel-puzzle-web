@@ -25,6 +25,8 @@ export interface MarketingDeps {
 }
 
 export interface TourSummary {
+  /** REQ-12289: ISO-2 del país. */
+  country?: string | null;
   title: string;
   provider: string | null;
   duration: string | null;

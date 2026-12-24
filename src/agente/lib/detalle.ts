@@ -7,6 +7,7 @@
  */
 import type { FichaModel } from "@/ficha/lib/model";
 import type { MilaRead } from "@/ficha/lib/readers/mila";
+import { ADICIONALES, type Adicionales } from "./adicionales";
 import { enlacePrellenado } from "./catalogo";
 import { precioAgente } from "./precio";
 import type { FxRates } from "@/trips/lib/money";
@@ -34,6 +35,8 @@ export interface DetalleAgente {
   reserva: { modo: string; enlace: string };
   fotos: { url: string; alt: string | null }[];
   enlace: string;
+  /** REQ-12287: complementos de aliados con su liga (Mila por WhatsApp y el chat de la reserva). */
+  adicionales: Adicionales;
   /** Texto corto para el prompt (mismo dato que la ficha pública). */
   texto: string;
 }
@@ -43,7 +46,7 @@ export interface DetalleAgente {
 export const proveedorDeViaje = (agencyId: string | null): string => (agencyId ? `agencia:${agencyId}` : "propios");
 
 // REQ-10837
-export function detalleAgente(f: FichaModel, read: MilaRead, o: { base: string; agencyId: string | null; /** REQ-10845: id del proveedor de un tour (`tangol`); sin él, el de viajes. */ proveedor?: string; /** REQ-11206: tipo de cambio para dar el precio en pesos. */ rates?: FxRates | null }): DetalleAgente {
+export function detalleAgente(f: FichaModel, read: MilaRead, o: { base: string; agencyId: string | null; /** REQ-10845: id del proveedor de un tour (`tangol`); sin él, el de viajes. */ proveedor?: string; /** REQ-11206: tipo de cambio para dar el precio en pesos. */ rates?: FxRates | null; /** REQ-12290: los del destino. */ adicionales?: Adicionales }): DetalleAgente {
   const v = read.view;
   const enlace = enlacePrellenado(o.base, v.booking.path, {});
   const precio = (p: FichaModel["price"]) => (p ? { monto: p.amount, moneda: p.currency, por: p.per } : null);
@@ -73,6 +76,7 @@ export function detalleAgente(f: FichaModel, read: MilaRead, o: { base: string; 
     reserva: { modo: v.booking.mode, enlace },
     fotos: f.gallery.filter((g) => /^https:\/\//.test(g.url)).map((g) => ({ url: g.url, alt: g.alt })),
     enlace,
+    adicionales: o.adicionales ?? ADICIONALES, // REQ-12287
     texto: enPesos ? `${read.text}\n${f.lang === "en" ? "Price (say it exactly like this)" : "Precio (dalo así al cliente)"}: ${enPesos}` : read.text, // REQ-11206
   };
 }

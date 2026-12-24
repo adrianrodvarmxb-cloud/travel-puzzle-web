@@ -4,6 +4,8 @@ import { auth } from '@/lib/auth';
 import { loadAccountRows } from '@/accounts/deps';
 import { accountBookings } from '@/accounts/lib/bookings';
 import { BookingList } from '@/components/account/BookingList';
+import { HolaflyCard } from '@/components/companions/HolaflyCard';
+import { holaflyPara } from '@/companions/lib/holafly';
 
 import { Navbar } from '@/components/layout/Navbar';
 
@@ -32,7 +34,11 @@ export default async function MyBookingsPage() {
                             <Link href="/tours" className="mt-3 inline-block text-[#008DFF] underline">Ver experiencias</Link>
                         </div>
                     ) : (
-                        <BookingList items={items} />
+                        <>
+                            <BookingList items={items} />
+                            {/* REQ-12289 */}
+                            <div className="mt-6"><HolaflyCard esim={holaflyPara(null, 'es')} /></div>
+                        </>
                     )}
                 </div>
                 </section>

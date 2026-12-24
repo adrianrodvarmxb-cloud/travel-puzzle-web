@@ -13,8 +13,8 @@ describe("REQ-11427: la ficha no cae a inglés en pt, fr, de ni it", () => {
   });
   it("REQ-11427: «Completa tu viaje» en francés y alemán", () => {
     const card = { id: "x", title: "Bus", href: "/x", provider: "bigbus" };
-    expect(completeTripBlockView({ id: "a", provider: "extime", lang: "fr" }, [card], null)?.heading).toBe("Complétez votre voyage");
-    expect(completeTripBlockView({ id: "a", provider: "extime", lang: "de" }, [card], null)?.heading).not.toBe(EN.completa);
+    expect(completeTripBlockView({ id: "a", provider: "extime", lang: "fr", country: { code: "AR", name: "Argentina" } }, [card], null)?.heading).toBe("Complétez votre voyage");
+    expect(completeTripBlockView({ id: "a", provider: "extime", lang: "de", country: { code: "AR", name: "Argentina" } }, [card], null)?.heading).not.toBe(EN.completa);
   });
   it("REQ-11427: español e inglés siguen igual", () => {
     expect(cancellationTag(24, "es")).toBe("Cancelación gratis hasta 24 h");

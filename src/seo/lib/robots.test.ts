@@ -56,7 +56,7 @@ describe("REQ-11030: robots.txt como los referentes (Civitatis, GetYourGuide, Vi
   const r = robotsTxt({});
   const groups = r.split(/\n\s*\n/);
   it("REQ-11030: cada grupo (Google y buscadores de IA) bloquea lo técnico, la cuenta, las confirmaciones, el paso de reserva y el carrito", () => {
-    for (const g of groups) for (const p of ["/api/", "/admin/", "/mi-cuenta", "/reserva/", "/reservar", "/events/", "/arma-tu-viaje"]) expect(g).toContain(`Disallow: ${p}`);
+    for (const g of groups) for (const p of ["/api/", "/admin/", "/mi-cuenta", "/reserva/", "/reservar", "/events/", "/arma-tu-viaje", "/itinerario/" /* REQ-12281 */]) expect(g).toContain(`Disallow: ${p}`);
   });
   it("REQ-11030: también con el prefijo de idioma", () => {
     expect(r).toContain("Disallow: /en/mi-cuenta");

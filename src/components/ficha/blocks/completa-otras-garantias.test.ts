@@ -26,7 +26,7 @@ describe("Bloques 19, 20 y 21 de la ficha única", () => {
     expect(out).toContain("Completa tu viaje");
     expect(out).toContain(GUARANTEE_L.afiliado);
     expect(out).toContain('rel="noopener noreferrer sponsored"');
-    expect(completeTripBlockView(f, [], null)).toBeNull();
+    expect(completeTripBlockView(f, [], null)).toMatchObject({ transport: [], affiliate: null, esim: { url: "https://holafly.sjv.io/yZ70B3" } }); // REQ-12289
     expect(r(createElement(CompletaTuViajeBlock, { view: null }))).toBe("");
   });
 

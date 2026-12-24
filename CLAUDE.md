@@ -42,6 +42,7 @@ Antes de cada tarea se leen las lecciones de su área; toda corrección agrega s
 
 ## Catálogo único (REQ-1605, regla del PO)
 - Todo producto publicado de cualquier proveedor sale en el mapa, en /tours, en el buscador y en los filtros, como en GetYourGuide, Civitatis y Viator. Proveedor nuevo = mismo trato; una excepción solo con decisión escrita del PO.
+- Todo lo que se suma al catálogo se revisa e integra en cada canal (PO, 23-12-2026): sitio, ficha, carrito, chat de reserva, Mila por WhatsApp, correos, itinerario digital y Mi reserva.
 
 ## Definiciones del PO: valen para todos los proveedores (REQ-10709, regla del PO, 15-11-2026)
 - Toda definición que dé el PO (taxonomía, etiquetas, nombres, reglas de ficha, cobro, textos) aplica siempre a todos los proveedores, actuales y futuros, aunque la haya dado al revisar uno solo. Se implementa como regla del diccionario o del dominio, no como caso de un proveedor.

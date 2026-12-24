@@ -17,7 +17,7 @@ export function Eyebrow({ n, children, dim }: { n: number; children: ReactNode; 
 
 export function Ghost({ href, children, external = true }: { href: string; children: ReactNode; external?: boolean }) {
     return (
-        <a href={href} {...(external && { target: '_blank', rel: 'noopener' })} className="inline-block rounded-[10px] border border-[#E6EBF5] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#0A1330] hover:bg-[#F4F7FD]">
+        <a href={href} {...(external && { target: '_blank', rel: 'noopener' })} className="inline-flex min-h-11 items-center rounded-[10px] border border-[#E6EBF5] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#0A1330] hover:bg-[#F4F7FD]">
             {children}
         </a>
     );

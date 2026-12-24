@@ -257,7 +257,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 </SectionBoundary>
                             )}
                             <SectionBoundary name="carrusel-arma-tu-viaje">
-                                <CompanionCarousel cards={model.cards} cityCode={model.cityCode ?? ''} transferWidgetSrc={transfersWidgetUrl(lang)} lang={lang} />
+                                <CompanionCarousel cards={model.cards} cityCode={model.cityCode ?? ''} country={pieza?.country ?? ''} transferWidgetSrc={transfersWidgetUrl(lang)} lang={lang} />
                             </SectionBoundary>
                         </>
                     ) : (
@@ -281,7 +281,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                             {seccionPago}
                             {delCarrito && ( // REQ-11723: complementos con el viaje armado desde las fichas
                                 <SectionBoundary name="carrusel-arma-tu-viaje">
-                                    <CompanionCarousel cards={model.cards} cityCode={model.cityCode ?? ''} transferWidgetSrc={transfersWidgetUrl(lang)} lang={lang} />
+                                    <CompanionCarousel cards={model.cards} cityCode={model.cityCode ?? ''} country={pieza?.country ?? ''} transferWidgetSrc={transfersWidgetUrl(lang)} lang={lang} />
                                 </SectionBoundary>
                             )}
                             {porDia.empty && ( // REQ-11737: con piezas, «Agregar más experiencias» va bajo la lista

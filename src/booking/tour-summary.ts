@@ -10,7 +10,7 @@ export async function getTourSummary(prisma: PrismaClient, tourExternalId: numbe
     where: { providerId_externalId: { providerId: 'freetour', externalId: tourExternalId } }, // REQ-1623
     select: {
       providerTitle: true, duration: true, meetingPoint: true, titleImageURL: true, images: true, priceValue: true,
-      id: true, rating: true, reviewsNumber: true, city: { select: { translations: true } },
+      id: true, rating: true, reviewsNumber: true, city: { select: { translations: true } }, country: { select: { code: true, iso2: true } },
       translations: { select: { language: true, title: true } },
     },
   });
@@ -31,6 +31,7 @@ export async function getTourSummary(prisma: PrismaClient, tourExternalId: numbe
     rating: tour.rating && tour.reviewsNumber > 0 ? { value: Number(tour.rating), count: tour.reviewsNumber } : null,
     cityName: cityName(tour.city?.translations, lang),
     pageId: tour.id,
+    country: tour.country?.iso2 ?? tour.country?.code ?? null, // REQ-12289
   };
 }
 

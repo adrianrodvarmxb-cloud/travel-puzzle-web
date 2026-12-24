@@ -1,4 +1,6 @@
 'use client';
+import { holaflyPara } from '@/companions/lib/holafly';
+import { HolaflyCard } from './HolaflyCard';
 import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import { useEffect, useState } from 'react';
 import type { CarouselCard } from '@/companions/lib/carousel';
@@ -31,7 +33,7 @@ function track(name: CarouselEventName, card: CarouselCard, cityCode: string) {
  * escritorio (máx. 4) (REQ-184).
  * Nada viene preseleccionado: cada acción es un toque del cliente. Cada tarjeta dice quién cobra.
  */
-export function CompanionCarousel({ cards, cityCode, transferWidgetSrc, lang = 'es' }: { cards: CarouselCard[]; cityCode: string; transferWidgetSrc?: string; /** REQ-11428 */ lang?: string }) {
+export function CompanionCarousel({ cards, cityCode, country = '', transferWidgetSrc, lang = 'es' }: { cards: CarouselCard[]; cityCode: string; /** REQ-12289: ISO-2; el slug de la ciudad no sirve (Cusco no es Cuba). */ country?: string; transferWidgetSrc?: string; /** REQ-11428 */ lang?: string }) {
     const t = cartCopy(lang);
     const [panel, setPanel] = useState<CarouselCard | null>(null);
     useEffect(() => {
@@ -87,6 +89,10 @@ export function CompanionCarousel({ cards, cityCode, transferWidgetSrc, lang = '
                                 {a.label}
                             </a>
                             )}
+                            {/* REQ-12289: junto a la eSIM, la de Holafly (no vende Cuba). */}
+                            {card.category === 'esim' && card.chargedBy !== 'Holafly' && holaflyPara(country, lang) ? (
+                                <div className="mt-3"><HolaflyCard esim={holaflyPara(country, lang)} /></div>
+                            ) : null}
                             {/* REQ-120: el buscador de traslados vive dentro del carrito, en un panel; nunca como sección suelta. */}
                             {card.type === 'transfer' && a.kind === 'deeplink' && transferWidgetSrc ? (
                                 <button

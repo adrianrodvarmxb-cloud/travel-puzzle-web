@@ -66,7 +66,7 @@ export function aTourAgente(r: TourIndiceRow, lang: string, o: { freetour?: bool
   const calcula = () => precioTour(providerId, Number(r.priceValue), r.priceCurrency, lang, o.rates);
   const v = {
     slug: r.slug, path, title: sinHtml(r.title), summary: sinHtml(r.brief),
-    places: country ?? "", cities: city ? [city] : [], kind: "tour", agencyId: null, proveedor: providerId,
+    places: country ?? "", cities: city ? [city] : [], kind: "tour", agencyId: null, proveedor: providerId === "tangol-partidos" ? "tangol" : providerId, // REQ-12290: mismo interruptor de Tangol
     price: null as string | null,
     durationDays: r.durationMinutes ? Math.max(1, Math.ceil(r.durationMinutes / 1440)) : null,
     dates: fechas(r.departureDates),

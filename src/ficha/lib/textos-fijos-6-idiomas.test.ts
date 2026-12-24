@@ -68,11 +68,11 @@ describe("REQ-11427: textos fijos de la ficha y del sitio en los 6 idiomas", () 
 
   it("REQ-11527 REQ-11427: la nota §L de Kiwitaxi sale traducida con su leyenda §J; en español, sin leyenda", () => {
     const kiwi = { id: "k", url: "https://x", title: "t", by: "b", external: true as const };
-    const fr = completeTripBlockView({ id: "a", provider: "extime", lang: "fr" }, [], kiwi)!;
+    const fr = completeTripBlockView({ id: "a", provider: "extime", lang: "fr", country: { code: "AR", name: "Argentina" } }, [], kiwi)!;
     expect(fr.affiliate?.note).not.toBe(GUARANTEE_L.afiliado);
     expect(fr.affiliate?.noteLang).toBe("fr");
     expect(fr.affiliate?.aviso?.lang).toBe("fr");
-    const es = completeTripBlockView({ id: "a", provider: "extime", lang: "es" }, [], kiwi)!;
+    const es = completeTripBlockView({ id: "a", provider: "extime", lang: "es", country: { code: "AR", name: "Argentina" } }, [], kiwi)!;
     expect(es.affiliate?.note).toBe(GUARANTEE_L.afiliado);
     expect(es.affiliate?.aviso).toBeNull();
   });

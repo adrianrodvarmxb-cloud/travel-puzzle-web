@@ -3,6 +3,7 @@
  * (`CrossSellLoaderDeps`); la lógica vive en lib/cross-sell.ts. Nunca lanza: si algo falla, el correo sale sin bloque.
  */
 import type { BookingRecord } from "@/booking/lib/booking-record";
+import { holaflyPara } from "@/companions/lib/holafly";
 import { pickByPlace } from "@/trips/lib/match";
 import type { TripCard } from "@/trips/public-load";
 import { buildEmailCrossSell, REQUIRE_NO_PUBLICIDAD, type CrossSellBlock, type CrossSellEmail, type EmailCrossSellCandidate } from "./lib/cross-sell";
@@ -46,7 +47,10 @@ export function candidatesFor(place: CrossSellPlace, cards: TripCard[], transfer
   const transfer: EmailCrossSellCandidate[] = transfers
     ? [{ source: "affiliate", category: "transfer", title: TRANSFER_TITLE[lang], provider: "Kiwitaxi", url: "/traslados", dates: "any" }]
     : [];
-  return [...own, ...transfer];
+  // REQ-12289: la eSIM de Holafly; el correo solo enlaza al sitio (/traslados, donde está su tarjeta).
+  const h = holaflyPara(place.country, lang);
+  const esim: EmailCrossSellCandidate[] = h ? [{ source: "affiliate", category: "esim", title: h.title, provider: "Holafly", url: "/traslados", dates: "any" }] : [];
+  return [...own, ...transfer, ...esim];
 }
 
 export async function loadEmailCrossSell(

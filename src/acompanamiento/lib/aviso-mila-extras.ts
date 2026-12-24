@@ -29,23 +29,24 @@ export function fotoDelViaje(imagesJson: unknown, siteUrl: string): string | und
 
 /** REQ-11416: la ruta del botón; en la reseña, el enlace firmado (absoluto → ruta relativa al sitio). */
 // REQ-11416
-export function enlaceAviso(estado: EstadoAviso, resenaUrl: string | null | undefined, siteUrl: string): string | undefined {
+export function enlaceAviso(estado: EstadoAviso, resenaUrl: string | null | undefined, siteUrl: string, itinerario?: string | null): string | undefined {
   if (estado === "rechazada" || estado === "vencida") return undefined;
   if (estado === "resena") {
     const origen = siteUrl.replace(/\/+$/, "");
     const rel = resenaUrl && origen && resenaUrl.startsWith(`${origen}/`) ? resenaUrl.slice(origen.length + 1) : "";
     return ENLACE.test(rel) && rel.length <= 500 ? rel : undefined;
   }
-  return ENLACE_MI_CUENTA;
+  // REQ-12281: con el itinerario encendido, lo primero que abre el viajero es su itinerario.
+  return itinerario && ENLACE.test(itinerario) && itinerario.length <= 500 ? itinerario : ENLACE_MI_CUENTA;
 }
 
 /** REQ-11415 · REQ-11416: los extras que caben en el contrato de Mila. */
 // REQ-11415 REQ-11416
-export function extrasAvisoMila(a: { estado: EstadoAviso; imagesJson?: unknown; resenaUrl?: string | null; siteUrl: string }): ExtrasAvisoMila {
+export function extrasAvisoMila(a: { estado: EstadoAviso; imagesJson?: unknown; resenaUrl?: string | null; siteUrl: string; itinerario?: string | null }): ExtrasAvisoMila {
   const out: ExtrasAvisoMila = {};
   const foto = fotoDelViaje(a.imagesJson, a.siteUrl);
   if (foto) out.foto = foto;
-  const enlace = enlaceAviso(a.estado, a.resenaUrl, a.siteUrl);
+  const enlace = enlaceAviso(a.estado, a.resenaUrl, a.siteUrl, a.itinerario);
   if (enlace) out.enlace = enlace;
   return out;
 }
