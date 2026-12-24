@@ -1,7 +1,10 @@
 // REQ-10777: adaptador de Tangol contra un fixture real (D1 de producción, 17-11-2026, datos públicos).
+import { providerPriceText } from "../lib/readers/common";
 import { describe, expect, it } from "vitest";
 import fixture from "../../../tests/fixtures/tangol/tour-43-glaciar-perito-moreno.json";
 import { tangolToFicha, type TangolInput } from "./tangol";
+import { keyFactsRows } from "../lib/key-facts";
+import { faqFor } from "../lib/faq";
 import { checkFicha } from "../schemas/ficha";
 
 const base = (): TangolInput => ({
@@ -125,11 +128,35 @@ describe("descripción propia", () => {
   });
 });
 
-describe("REQ-12333: precio por grupo de Tangol", () => {
-  it("REQ-12333: un tour con tarifa de grupo dice «por grupo» y se aparta sin cobro en línea", () => {
+describe("REQ-11775: la ficha no contradice la edad que el proveedor permite", () => {
+  it("REQ-11775: Big Ice (18 a 50 años con tarifa de niño de 3 a 9) sale con su edad permitida y sin edad de niño, en cualquier idioma", () => {
+    for (const lang of ["es", "en"] as const) {
+      const f = tangolToFicha({ ...base(), lang, row: { ...base().row, physicalRequirements: "- Solo apta para personas entre 18 y 50 años" } });
+      expect(checkFicha(f).ok).toBe(true);
+      expect(f.facts).toMatchObject({ ages: null, allowedAge: { min: 18, max: 50 } });
+      const filas = keyFactsRows(f.facts, lang).map((r) => r.id);
+      expect(filas).toContain("permitida");
+      expect(filas).not.toContain("edades");
+      expect(faqFor(f).find((q) => q.id === "ninos")?.a).toBe(lang === "es" ? "No. Edad permitida: 18 a 50 años." : "No. Age allowed: 18 to 50 years.");
+    }
+  });
+  it("REQ-11775: si el límite solo está en la descripción en español, también vale", () => {
+    expect(tangolToFicha({ ...base(), lang: "en", textosEs: ["<p>Edad mínima: 14 años</p>"] }).facts).toMatchObject({ ages: null, allowedAge: { min: 14, max: null } });
+    expect(tangolToFicha(base()).facts.allowedAge).toBeUndefined();
+  });
+  it("REQ-11836: el 99 que manda Tangol no es una edad de niño: no se dice «3 a 99 años»", () => {
+    const con = (childAgeTo: number) => tangolToFicha({ ...base(), row: { ...base().row, childAgeFrom: 3, childAgeTo, physicalRequirements: null, difficulty: null, providerNotes: null } }).facts.ages;
+    expect(con(99)).toBeNull();
+    expect(con(18)).toMatchObject({ childFrom: 3, childTo: 18 });
+  });
+});
+
+describe("REQ-12334: precio por grupo de Tangol", () => {
+  it("REQ-12334: un tour con tarifa de grupo dice «por grupo» y se reserva en línea", () => {
     const b = base();
     const f = tangolToFicha({ ...b, row: { ...b.row, externalId: 9974 } });
-    expect(f.price?.per).toBe("group");
-    expect(f.booking).toMatchObject({ mode: "advisor", chargedBy: "none" });
+    expect(f.price).toMatchObject({ per: "group", upTo: 7 });
+    expect(providerPriceText(f.price, "es")).toContain("en total, de 1 a 7 personas");
+    expect(f.booking).toMatchObject({ mode: "request", chargedBy: "travelpuzzle" });
   });
 });

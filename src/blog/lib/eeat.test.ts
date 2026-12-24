@@ -51,7 +51,7 @@ describe("REQ-11508: consejo de experiencia propia por pilar", () => {
 describe("REQ-11508: biografías de los autores desde /nosotros (texto aprobado)", () => {
   it("REQ-11508: Claudia y Adrián tienen biografía, foto y el cargo de /nosotros", () => {
     expect(AUTHORS.claudia.jobTitle).toBe("CEO & Founder");
-    expect(AUTHORS.adrian.jobTitle).toBe("Director Growth Marketing"); // REQ-11270 sin cambio
+    expect(AUTHORS.adrian.jobTitle).toBe("Co-Founder & Growth Marketing Director"); // REQ-11841: el mismo de /nosotros
     expect(AUTHORS.claudia.photo).toBe("/nosotros/claudia-rodriguez.jpg");
     expect(AUTHORS.adrian.photo).toBe("/nosotros/adrian-rodvar.jpg");
     expect(AUTHORS.claudia.bio).toMatch(/más de 40 países/);

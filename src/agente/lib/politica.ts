@@ -5,6 +5,7 @@
  * Como Viator, GetYourGuide y Civitatis: cancelación gratis dentro del plazo; un cambio de fecha se trata como cancelar y
  * volver a reservar (sujeto a lugar), así que procede sin cargo solo dentro del plazo gratis. Sin reloj propio (`ahora`).
  */
+import { inicioUtc } from "@/acompanamiento/lib/zona";
 import { policyNote, type CancellationPolicy } from "@/trips/lib/cancel-policy";
 
 export interface EvaluacionPolitica {
@@ -52,12 +53,19 @@ export function textoPolitica(p: CancellationPolicy): string {
   return tiers.map((t) => `${t.refundPct}% de reembolso cancelando con ${t.daysBefore} días o más de anticipación`).join("; ") + "; fuera de eso, sin reembolso.";
 }
 
-/** `salida`: AAAA-MM-DD (y hora HH:MM si la hay), hora del centro de México (UTC-6). */
+/** Instante (ms) en que empieza el servicio, con la hora local del destino; sin zona conocida, la del centro de México (UTC-6). */
+// REQ-12341
+export function inicioServicio(date: string, time?: string, zona?: string | null): number {
+  const hora = /^\d{2}:\d{2}$/.test(time ?? "") ? time! : "00:00";
+  const utc = inicioUtc(date, hora, zona ?? null);
+  return Date.parse(utc ? `${utc.replace(" ", "T")}Z` : `${date}T${hora}:00-06:00`);
+}
+
+/** `salida`: AAAA-MM-DD (y hora HH:MM si la hay) en la zona del destino. */
 // REQ-11181
 // REQ-11331
-export function evaluarPolitica(p: CancellationPolicy, salida: { date: string; time?: string }, ahora: Date): EvaluacionPolitica {
-  const hora = /^\d{2}:\d{2}$/.test(salida.time ?? "") ? salida.time! : "00:00";
-  const inicio = Date.parse(`${salida.date}T${hora}:00-06:00`);
+export function evaluarPolitica(p: CancellationPolicy, salida: { date: string; time?: string; zona?: string | null }, ahora: Date): EvaluacionPolitica {
+  const inicio = inicioServicio(salida.date, salida.time, salida.zona); // REQ-12341
   const horasAntes = Number.isFinite(inicio) ? (inicio - ahora.getTime()) / HORA : -1;
   const pct = reembolsoPct(p, horasAntes);
   const politica = textoPolitica(p);

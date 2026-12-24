@@ -35,6 +35,7 @@ Fuentes leídas en su página el 22-12-2026. Clave: NN = Nielsen Norman Group, H
 | UX-16 | Si el pago o el formulario falla, no se borra nada de lo escrito. | [BAY compra](https://baymard.com/blog/checkout-flow-ux-optimization), [NN formularios](https://www.nngroup.com/articles/web-form-design/) |
 | UX-17 | Un paso terminado se resume a la vista, con opción de cambiarlo. | [BAY estado de la compra](https://baymard.com/blog/current-state-of-checkout-ux) |
 | UX-18 | Las cantidades se cambian con botones − y +, no con una lista larga. | [BAY estado de la compra](https://baymard.com/blog/current-state-of-checkout-ux) |
+| UX-19 | Al elegir personas, cada categoría dice su edad («Adultos, 18 a 50 años»), solo se ofrecen las categorías que pueden ir y se dice a quién no se admite. En la ficha, la edad es un dato propio con su etiqueta (REQ-11775). | [Viator, categorías de edad](https://partnerresources.viator.com/travel-commerce/merchant/agebands-pax-mix) («Adult (18-60)»; las combinaciones no válidas no se pueden elegir), [Civitatis](https://www.civitatis.com/es/el-calafate/senderismo-glaciar-perito-moreno/) (dato «Edad mínima») |
 
 Excepción de Adri a la compra como invitado que recomienda Baymard: se compra con correo verificado (REQ-11075).
 
@@ -99,3 +100,4 @@ Excepción de Adri a la compra como invitado que recomienda Baymard: se compra c
 |---|---|---|
 | UX-99 | Con la fecha ya elegida, el límite para cancelar sin cargo se dice con día y hora local; el viajero no hace la cuenta. Sin hora de salida, solo el plazo del proveedor. | [NN 10 principios](https://www.nngroup.com/articles/ten-usability-heuristics/) (5 y 6: evitar errores y no obligar a recordar) |
 | UX-100 | Si el total se ve en otra moneda, junto a él va el monto y la moneda en que se cobra. | [NN 10 principios](https://www.nngroup.com/articles/ten-usability-heuristics/) (1: nada con consecuencias sin avisar), REQ-11837 |
+| UX-101 | Un precio por grupo dice siempre cuántas personas cubre («en total · De 1 a 7 personas»; «por grupo» no se entiende, PO 24-12-2026) y, en el paso de personas, que de 1 a ese cupo se paga lo mismo. | [NN 10 principios](https://www.nngroup.com/articles/ten-usability-heuristics/) (2: hablar como el usuario), REQ-12334 |

@@ -12,6 +12,8 @@ import { correoRespaldo, cuerpoAvisoMila, necesitaCorreo, type CuerpoAvisoMila, 
 import type { Cliente, Solicitud } from "./repo";
 import { listaDe, politicaEnTexto, type DatosVoucher } from "./lib/voucher";
 import { emergenciaDe } from "./lib/config-inicial";
+import type { DatoReserva } from "./lib/config";
+import { faltantesParaViajero, rutaDatos } from "./lib/datos-operador";
 import { fechaLimiteRetencion } from "./lib/plazo-cliente";
 
 // REQ-11372, REQ-11377: el comprobante con lo que el operador confirmó y lo que el cliente aceptó en la ficha.
@@ -43,6 +45,8 @@ export interface DepsAvisoCliente {
   siteUrl?: string;
   /** REQ-11360: alternativas para el correo de «no hubo lugar»; opcional. */
   alternativas?(ref: string): Promise<AlternativasCorreo | null>;
+  /** REQ-11895: datos que exige el convenio del proveedor, para pedírselos al viajero en «¡Confirmado!». */
+  datosObligatorios?(proveedorId: string): Promise<DatoReserva[]>;
 }
 
 export interface DepsResolucion {
@@ -116,6 +120,11 @@ export async function avisarCliente(s: Solicitud, estado: EstadoAviso, extra: Pi
     if (d.soloMila) return "sin_canal"; // REQ-11383
     // REQ-11360
     if ((estado === "rechazada" || estado === "vencida") && !extra.liberada && d.alternativas) a.alternativas = await d.alternativas(s.ref).catch(() => null);
+    // REQ-11895: si la lectura falla, el correo sale igual, sin el botón (sigue en «Mis reservas»).
+    if (estado === "confirmada" && d.datosObligatorios) {
+      a.datosFaltan = await d.datosObligatorios(s.proveedorId).then((k) => faltantesParaViajero(k, s)).catch((x) => { log(`datos que faltan: ${(x as Error).message}`); return []; });
+      a.datosHref = `${site}${rutaDatos(s.ref, { idioma: c.idioma })}`; // el formulario abre en el idioma de la compra
+    }
     const m = correoRespaldo(a, d.logoUrl);
     if (!m) return "sin_canal";
     await d.correo(m);
