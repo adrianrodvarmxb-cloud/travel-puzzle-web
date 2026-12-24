@@ -14,7 +14,7 @@ import type { TaxonomyBlock } from "@/taxonomy/lib/block";
 import type { FichaMapView } from "@/map/lib/city-pin";
 import { operatorLine } from "../lib/operator";
 import { tramosReembolso } from "@/trips/lib/tramos-reembolso"; // REQ-10915
-import { policyNote, policySummary, policyText, politicaConRespaldo, type CancellationPolicy } from "@/trips/lib/cancel-policy";
+import { excepcionLinea, policyNote, policySummary, policyText, politicaConRespaldo, type CancellationPolicy } from "@/trips/lib/cancel-policy";
 import { tripCopy } from "@/trips/lib/copy";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { infoDepartureTime } from "@/trips/lib/trip-facts";
@@ -106,7 +106,8 @@ export function fichaCancellation(v: unknown, lang: FichaLang, ids: { tripId: st
   if (note && !pol.conditional /* REQ-11835: ese texto ya sale en los 6 idiomas, abajo */) return { hours: null, text: note, tag: policyText(s, tripCopy(lang)) };
   // REQ-10915: con más de un tramo, todos salen a la vista en «Condiciones», incluido el «sin cargo».
   const tramos = pol.type === "custom" ? tramosReembolso(pol.tiers, lang).map(({ plazo, reembolso }) => ({ plazo, reembolso })) : [];
-  const tiers = tramos.length > 1 ? { tiers: tramos } : {};
+  const [excepcion] = excepcionLinea(pol.excepcion, lang); // REQ-12393
+  const tiers = { ...(tramos.length > 1 ? { tiers: tramos } : {}), ...(excepcion ? { excepcion } : {}) };
   if (s.kind === "free") return { hours: "hours" in s ? s.hours : s.days * 24, text: null, ...tiers };
   if (s.kind === "see") return { hours: null, text: CONDICIONES_ESPECIALES[lang] ?? CONDICIONES_ESPECIALES.en, tag: policyText(s, tripCopy(lang)) }; // REQ-11465
   return { hours: null, text: policyText(s, tripCopy(lang)), ...tiers };
