@@ -50,6 +50,15 @@ describe("REQ-11427: preguntas frecuentes y garantías en cada idioma, con la cl
     expect(guaranteesBlockView(tour("en")).items[0].text).toMatch(/^Final price/);
   });
 
+  it("REQ-11822: la garantía no promete horas de cancelación en ningún idioma: manda el plazo de la ficha", () => {
+    for (const lang of ["es", "en", "pt", "fr", "it", "de"] as const) {
+      const texto = guaranteesBlockView(tour(lang)).items[0];
+      expect(texto.lang ?? "es").toBe(lang);
+      expect(texto.text).not.toMatch(/24|48/);
+      expect(texto.text).toMatch(/100 %/);
+    }
+  });
+
   it("REQ-11427: las garantías de cada proveedor salen en pt/fr/it/de; en inglés, las de su tabla", () => {
     const it_ = providerGuaranteesFor({ providerId: "ag-bbt", lang: "it" });
     expect(it_[0]).toMatchObject({ id: "proveedor-reembolso", lang: "it" });

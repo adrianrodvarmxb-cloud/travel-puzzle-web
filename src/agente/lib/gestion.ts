@@ -9,10 +9,10 @@
  * se reembolsa según lo que devuelva el proveedor; un cambio de fecha procede sin costo solo dentro del plazo gratis, sujeto a lugar.
  */
 import type { CancellationPolicy } from "@/trips/lib/cancel-policy";
-import { evaluarPolitica, SEGUN_PROVEEDOR } from "./politica";
+import { evaluarPolitica, inicioServicio, SEGUN_PROVEEDOR } from "./politica";
 
 export type AccionGestion = "cambiar_fecha" | "cancelar";
-export interface SolicitudGestion { id: string; ref: string; status: string; date: string; endDate: string | null; time: string; tripTitle: string }
+export interface SolicitudGestion { id: string; ref: string; status: string; date: string; endDate: string | null; time: string; tripTitle: string; /** REQ-12341: zona del destino. */ zona?: string | null }
 export interface PagoGestion { id: string; status: string; amountCentavos: number; paymentIntent: string | null; stripeSessionId: string }
 /** Reserva hecha por API con el proveedor (tabla OctoBooking: Big Bus OCTO, Tangol). */
 export interface ReservaApi { provider: string; status: string }
@@ -63,7 +63,6 @@ const API_SUELTA = new Set(["REJECTED", "CANCELLED", "EXPIRED", "CONFIRM_FAILED"
 /** REQ-11347: en Tangol, CONFIRM_FAILED = Tangol confirmó y falló solo nuestro cobro: la reserva sigue viva con él. */
 export const apiSuelta = (r: ReservaApi) => API_SUELTA.has(r.status) && !(r.provider === "tangol" && r.status === "CONFIRM_FAILED");
 
-const salida = (date: string, time: string) => Date.parse(`${date}T${HORA.test(time) ? time : "00:00"}:00-06:00`);
 const sumarDias = (date: string, dias: number) => new Date(Date.parse(`${date}T12:00:00Z`) + dias * DIA).toISOString().slice(0, 10);
 
 // REQ-11192
@@ -73,7 +72,7 @@ export function decidirGestion(e: EntradaGestion): PlanGestion {
   // REQ-11835 (reemplaza en parte a REQ-11351): el texto del convenio se le repite al cliente solo si se decide con sus tramos;
   // si se decide con la ficha, se le dice el plazo que vio en ella (puede cerrar antes que el del operador).
   const conv = e.terminosConvenio ?? null;
-  const evaluada = e.politica ? evaluarPolitica(e.politica, { date: s.date, time: s.time }, e.ahora) : null;
+  const evaluada = e.politica ? evaluarPolitica(e.politica, { date: s.date, time: s.time, zona: s.zona }, e.ahora) : null;
   const ev0 = evaluada && conv && e.politicaFuente === "convenio" ? { ...evaluada, politica: `${conv.cancelacion} Cambios: ${conv.cambios}` } : evaluada;
   const extra = { ...(ev0 && { cancelacionYCambios: ev0 }), ...(conv && (!ev0 || e.politicaFuente === "convenio") && { terminosConvenio: conv }) };
   // REQ-11350: la reserva hecha por API (Tangol, Big Bus) se revisa antes que la política: ya no cae en sin_politica. REQ-11347: CONFIRM_FAILED de Tangol cuenta como viva.
@@ -91,8 +90,8 @@ export function decidirGestion(e: EntradaGestion): PlanGestion {
     if (!ev.cambiar.procede) return { ok: false, code: "no_procede", motivo: ev.cambiar.motivo };
     const fecha = e.nuevaFecha ?? "";
     const hora = HORA.test(e.nuevaHora ?? "") ? e.nuevaHora! : s.time;
-    if (!FECHA.test(fecha) || !Number.isFinite(salida(fecha, hora))) return { ok: false, code: "invalido", motivo: "Falta la nueva fecha (AAAA-MM-DD)." };
-    const t = salida(fecha, hora);
+    if (!FECHA.test(fecha) || !Number.isFinite(inicioServicio(fecha, hora, s.zona))) return { ok: false, code: "invalido", motivo: "Falta la nueva fecha (AAAA-MM-DD)." };
+    const t = inicioServicio(fecha, hora, s.zona); // REQ-12341
     if (t - e.ahora.getTime() < DIA) return { ok: false, code: "invalido", motivo: "La nueva fecha debe ser al menos 24 h a partir de hoy." };
     if (t - e.ahora.getTime() > 548 * DIA) return { ok: false, code: "invalido", motivo: "La nueva fecha está demasiado lejos (más de 18 meses)." };
     if (fecha === s.date && hora === s.time) return { ok: false, code: "invalido", motivo: "Es la misma fecha que ya tiene." };
