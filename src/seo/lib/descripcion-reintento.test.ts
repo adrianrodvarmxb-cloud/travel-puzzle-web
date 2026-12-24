@@ -70,14 +70,25 @@ describe("REQ-11590: menos rechazos sin bajar las reglas", () => {
     const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { DatabaseSync: new (p: string) => Db };
     const d = new DatabaseSync(":memory:");
     d.exec(`CREATE TABLE "Tour"("id" TEXT PRIMARY KEY, "reviewsNumber" INTEGER, "isActive" INTEGER);
-      INSERT INTO "Tour" VALUES ('ok', 9, 1), ('viejo', 8, 1), ('nuevo', 7, 1), ('sd', 6, 1), ('nada', 5, 1);`);
+      INSERT INTO "Tour" VALUES ('ok', 9, 1), ('viejo', 8, 1), ('nuevo', 7, 1), ('escala', 6, 1), ('sd', 6, 1), ('nada', 5, 1);`);
     d.exec(readFileSync("migrations/0050_tour_descripcion_propia.sql", "utf8"));
     d.prepare(SQL_GUARDAR).run("ok", "es", "Texto", "h", "x");
     d.prepare(SQL_GUARDAR).run("viejo", "es", "", "abc123", "x");
     d.prepare(SQL_GUARDAR).run("nuevo", "es", "", `${MARCA_RECHAZO}es: largo 200`, "x");
+    d.prepare(SQL_GUARDAR).run("escala", "es", "", "rechazo:es: cifras que no están en los datos: 5", "x");
     d.prepare(SQL_GUARDAR).run("sd", "es", "", "sin-datos", "x");
-    expect(d.prepare(SQL_PENDIENTES).all(10).map((r) => r.id)).toEqual(["viejo", "nada"]);
+    expect(d.prepare(SQL_PENDIENTES).all(10).map((r) => r.id)).toEqual(["viejo", "escala", "nada"]);
     // La lista guardada (REQ-11454) usa la misma regla: si «viejo» contara como hecho, nunca se reintentaría.
-    expect(d.prepare(SQL_HECHAS).all('["ok","viejo","nuevo","sd","nada"]').map((r) => r.id).sort()).toEqual(["nuevo", "ok", "sd"]);
+    expect(d.prepare(SQL_HECHAS).all('["ok","viejo","nuevo","escala","sd","nada"]').map((r) => r.id).sort()).toEqual(["nuevo", "ok", "sd"]);
+  });
+
+  it("REQ-11590: «4.8 de 5» no cuenta como cifra inventada (es la escala del dato); un 5 suelto o sin calificación, sí", () => {
+    const con = { ...f(), calificacion: 4.81 };
+    const cifras = (t: string, l: "es" | "en" | "de", x: FuenteDescripcion) => problemasDescripcion(t, l, x).filter((p) => p.startsWith("cifras"));
+    expect(cifras("Con una calificación de 4.8 de 5 de los viajeros.", "es", con)).toEqual([]);
+    expect(cifras("Rated 4.8 out of 5 by travellers.", "en", con)).toEqual([]);
+    expect(cifras("Bewertet mit 4,8 von 5 Punkten.", "de", con)).toEqual([]);
+    expect(cifras("Recorre 5 barrios con calificación 4.8.", "es", con)).toEqual(["cifras que no están en los datos: 5"]);
+    expect(cifras("Calificación de 4.8 de 5.", "es", { ...f(), calificacion: null })).not.toEqual([]);
   });
 });

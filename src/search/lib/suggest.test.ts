@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CatalogEntry } from "@/catalog/lib/query";
 import type { FuzzyResult } from "./fuzzy";
 import {
-  cleanQuery, didYouMean, dropOneWord, highlight, nextActive, planRecovery, planSuggestions, suggestCategories,
+  cleanQuery, didYouMean, dropOneWord, highlight, visibles, nextActive, planRecovery, planSuggestions, suggestCategories,
   suggestDestinations, MAX_ITEMS_DESKTOP, MIN_CHARS, DEBOUNCE_MS, MAX_ITEMS_MOBILE,
 } from "./suggest";
 import { categoryHref, fill, searchHref, suggestCopy, tourCount, whatsappHref, WHATSAPP_NUMBER } from "./suggest-copy";
@@ -108,18 +108,34 @@ describe("REQ-293 teclado y resaltado", () => {
     expect(nextActive(1, "a", 3)).toBe(1);
     expect(nextActive(0, "ArrowDown", 0)).toBe(-1);
   });
-  it("resalta lo que falta por escribir, sin importar acentos ni mayúsculas", () => {
-    expect(highlight("Barcelona", "bar")).toEqual([{ text: "Bar", strong: false }, { text: "celona", strong: true }]);
-    expect(highlight("Ciudad de México", "mexi")).toEqual([{ text: "Ciudad de ", strong: true }, { text: "Méxi", strong: false }, { text: "co", strong: true }]);
-    expect(highlight("Roma", "xyz")).toEqual([{ text: "Roma", strong: true }]);
+  it("REQ-11820: resalta lo escrito esté donde esté, palabra por palabra, sin importar acentos ni mayúsculas (UX-85)", () => {
+    expect(highlight("Barcelona", "bar")).toEqual([{ text: "Bar", strong: true }, { text: "celona", strong: false }]);
+    expect(highlight("Ciudad de México", "mexi")).toEqual([{ text: "Ciudad de ", strong: false }, { text: "Méxi", strong: true }, { text: "co", strong: false }]);
+    expect(highlight("China: ¿necesito visa?", "visa china").filter((x) => x.strong).map((x) => x.text)).toEqual(["China", "visa"]);
+    expect(highlight("Ciudad de México", "ciudad de mex").filter((x) => x.strong).map((x) => x.text)).toEqual(["Ciudad", "Méx"]);
+    expect(highlight("Roma", "xyz")).toEqual([{ text: "Roma", strong: false }]);
     expect(highlight("Roma", "")).toEqual([{ text: "Roma", strong: false }]);
+  });
+  it("REQ-11820: la lista cierra con «Ver todos los resultados»: 10 renglones en escritorio y 7 en celular (UX-81, UX-88)", () => {
+    const items = Array.from({ length: 10 }, (_, i) => ({ group: i < 5 ? "tour" : "guide", n: i }));
+    const todos = { group: "all", n: 99 };
+    expect(visibles(items, false, todos)).toHaveLength(10);
+    expect(visibles(items, true, todos)).toHaveLength(7);
+    expect(visibles(items, true, todos).at(-1)).toBe(todos);
+    // Solo guías: el listado de tours saldría vacío, así que no se ofrece.
+    expect(visibles(items.slice(5), false, todos)).not.toContain(todos);
+    expect(visibles([], false, todos)).toEqual([]);
   });
 });
 
 describe("REQ-294 textos: solo prometen lo que existe", () => {
-  it("es y en completos; otros idiomas caen a inglés", () => {
+  it("REQ-11820: los seis idiomas del sitio completos; otro cae a inglés", () => {
     expect(suggestCopy("es").didYouMean).toBe("¿Quisiste decir…?");
-    expect(suggestCopy("pt")).toEqual(suggestCopy("en"));
+    for (const l of ["pt", "fr", "de", "it"]) {
+      expect(suggestCopy(l).viewAll, l).not.toBe(suggestCopy("en").viewAll);
+      for (const v of ["viewAll", "showingFor", "noResultsFor", "whatsappText"] as const) expect(suggestCopy(l)[v], l).toContain("{q}");
+    }
+    expect(suggestCopy("ja")).toEqual(suggestCopy("en"));
   });
   it("ningún texto promete gratis, rapidez, disponibilidad ni precio", () => {
     for (const lang of ["es", "en"]) {

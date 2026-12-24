@@ -4,6 +4,7 @@ import { corePagesUrls, hubPagesUrls, pagesWithLocales, sitePagesUrls, TRANSFERS
 import { isHelpVisible } from "@/help/lib/faq";
 import { blogEnv, loadPosts, loadVisiblePosts } from "@/blog/load";
 import { blogLangs } from "@/blog/lib/i18n";
+import { pillarPath, pillarsWithPosts } from "@/blog/lib/registry";
 import { englishLlmsEntries } from "@/seo/lib/robots";
 import { trasladosView } from "@/transfers/lib/page-mode";
 import { blogSitemapUrls, blogLlmsEntries, blogSitemapLangs } from "@/blog/lib/seo";
@@ -67,6 +68,23 @@ export function sitePagesForLlms(): { name: string; url: string }[] {
 /** REQ-973: entradas del blog para llms.txt (vacío si el blog está apagado o sin publicados). */
 export function blogForLlms(): { name: string; url: string }[] {
   return blogEnv(env()).enabled ? blogLlmsEntries(loadPosts(), site()) : [];
+}
+
+/** REQ-11918: secciones que faltaban en llms.txt (traslados, guías de ciudad y ayuda), solo si su página existe. */
+export function seccionesForLlms(): { name: string; url: string }[] {
+  const e = env();
+  const t = trasladosView(e);
+  return [
+    ...(t.found && t.mode !== "hidden" ? [{ name: "Traslados", url: `${site()}${TRANSFERS_PAGE_PATH}` }] : []),
+    ...(isPrimeraPiezaEnabled(e.PRIMERA_PIEZA_ENABLED) && loadGuides().length ? [{ name: "Guías de ciudad", url: `${site()}${GUIDES_PATH}` }] : []),
+    ...(isHelpVisible(e.BOOKINGS_ENABLED) ? [{ name: "Ayuda", url: `${site()}/ayuda` }] : []),
+  ];
+}
+
+/** REQ-11918: las guías por destino del blog (pilares con entradas) para llms.txt. */
+export function pilaresForLlms(): { name: string; url: string }[] {
+  const be = blogEnv(env());
+  return be.enabled ? pillarsWithPosts(loadVisiblePosts({ ...be, showDrafts: false })).map((p) => ({ name: p.h1, url: `${site()}${pillarPath(p.slug)}` })) : [];
 }
 
 /**
