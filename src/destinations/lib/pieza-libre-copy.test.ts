@@ -10,8 +10,10 @@ describe("REQ-271 «Pieza libre» en la ciudad, los pines del mapa y los asuntos
     expect(freeSectionTitle()).toBe("Pieza libre (La Primera Pieza)");
   });
   it("REQ-271 intro de la ciudad sin «free tours»", () => {
-    expect(cityFreeIntro("Barcelona", 67, 35)).toBe("67 en Pieza libre y 35 tours con guías locales en Barcelona.");
-    expect(cityFreeIntro("Lima", 1, 1)).toBe("1 en Pieza libre y 1 tour con guías locales en Lima.");
+    expect(cityFreeIntro("Barcelona", 67, 35)).toBe("35 tours y 67 en Pieza libre con guías locales en Barcelona.");
+    // REQ-12200 y REQ-416: con costo primero; sin «guías locales» si alguna experiencia no tiene guía en persona.
+    expect(cityFreeIntro("Roma", 3, 2, false)).toBe("2 tours y experiencias, y 3 en Pieza libre en Roma.");
+    expect(cityFreeIntro("Lima", 1, 1)).toBe("1 tour y 1 en Pieza libre con guías locales en Lima.");
   });
   it("REQ-271 asunto de los correos cuando no hay título del tour: «Pieza libre 6782» (en: «Free Puzzle 6782», REQ-1103)", () => {
     expect(fallbackTourTitle(6782, "es")).toBe("Pieza libre 6782");

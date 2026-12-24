@@ -89,7 +89,7 @@ const ES: HubCopy = {
     { q: `¿Cuántas experiencias hay en ${city}?`, a: `Hoy puedes elegir entre ${counts([[tours, plural(tours, "tour", "tours")], [free, plural(free, "free tour", "free tours")]], "y")} en ${city}. Cada uno muestra su precio, su duración y qué incluye antes de reservar.` },
     {
       q: "¿Puedo cancelar mi reserva?",
-      a: "Sí. Un free tour se cancela sin costo; si tu grupo paga tarifa fija, tienes reembolso hasta 24 h antes. Cada tour con costo tiene su propio plazo: lo ves en su ficha antes de reservar.",
+      a: "Sí. Cada tour con costo tiene su propio plazo: lo ves en su ficha antes de reservar. Un free tour se cancela sin costo; si tu grupo paga tarifa fija, tienes reembolso hasta 24 h antes.",
     },
     { q: "¿Me ayudan con el resto del viaje?", a: "Sí. Nos cuentas qué fechas tienes y qué te gusta, y Mila, nuestra asistente con IA, te ayuda por WhatsApp a sumar traslados y otras experiencias." },
   ],

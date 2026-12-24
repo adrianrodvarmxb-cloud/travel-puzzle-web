@@ -3,7 +3,7 @@ import { fromBlog } from '@/blog/related-server';
 import { cityToursSection } from '@/destinations/lib/catalog'; // REQ-11116
 import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
 import { ToursByFormat } from '@/components/destinations/ToursByFormat';
-import { cityFormatChips, cityIntro, taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
+import { cityFormatChips, taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
 import { cityFreeExplainer, cityFreeIntro, enlaceFreeTours, freeSectionTitle } from '@/destinations/lib/pieza-libre-copy';
 import type { Metadata } from 'next';
 import Link from '@/components/i18n/LocalizedLink';
@@ -94,7 +94,7 @@ export default async function CityPage({ params }: Props) {
     const guiaLd = cityGuideArticleLd({ siteUrl: siteUrl(), cityUrl, destinationId: `${cityUrl}#destino`, guide: guia });
     return (
         <DestinationsLayout eyebrow={country.name} h1={p.h1} crumbs={p.crumbs} featured={p.featured} jsonLd={guiaLd ? [...p.jsonLd, guiaLd] : p.jsonLd}
-            intro={labels ? cityIntro(city.name, city.freeTours.length, tours) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length)}>
+            intro={labels ? cityFreeIntro(city.name, city.freeTours.length, tours.length, tours.every((t) => t.guiaEnPersona !== false)) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length)}>
             {/* REQ-11579: atracciones de la ciudad con 3 o más tours */}
             <AtraccionesNav lugares={lugares} lang={lang} />
             {/* REQ-11218: lo que tiene costo va antes que Pieza libre (revisión de diseño, 17-12-2026). */}

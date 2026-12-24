@@ -15,7 +15,7 @@ async function main() {
   const rutas: string[] = JSON.parse(readFileSync("tests/smoke/capturas.json", "utf8"));
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   for (const width of [390, 1366]) {
-    const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : 900 }, deviceScaleFactor: 2 });
+    const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : 900 }, deviceScaleFactor: 2, locale: "es-MX" });
     for (const ruta of rutas) {
       const [path, id] = ruta.split("#");
       const nombre = `${ruta.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "inicio"}-${width}.jpg`;
