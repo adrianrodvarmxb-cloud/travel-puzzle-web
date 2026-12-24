@@ -3383,3 +3383,4 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12292 | Revisar uno a uno los respaldos de mensajería de los viajes 2024 y anotar el resultado fuera del repo | NUEVO | (tarea a mano, sin código) | (sin test: tarea del PO) | EN CURSO |
+| REQ-12330 | El blog y las guías no anuncian viajes ocultos | NUEVO (PO 24-12) | `src/blog/content/diario.json`, `src/blog/content/pilares.ts`, `src/destinations/content/guias.json` | `src/blog/enlaces-viajes-ocultos.test.ts` | EN CURSO |
