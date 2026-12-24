@@ -1,9 +1,10 @@
 // REQ-11005 (auditoría H05): tope de POST por IP y ruta, con el binding ratelimits de Cloudflare (sin panel ni llaves).
 export type RateLimiter = { limit(o: { key: string }): Promise<{ success: boolean }> };
 
+const MCP = "/api/mcp"; // REQ-11742
 const LIMITED = new Set([
   "/api/freetour/booking", "/api/viajes/solicitud", "/api/tangol/compra", "/api/bigbus/compra", "/api/reserva/mila", // REQ-11767
-  "/api/contacto", "/api/encuesta", "/api/lista-espera", "/api/client-error",
+  "/api/contacto", "/api/encuesta", MCP, "/api/lista-espera", "/api/client-error",
   "/api/cuenta/enlace", "/api/admin/contrasena", "/api/admin/contrasena/enlace",
   "/api/auth/callback/credentials", "/api/auth/callback/enlace",
 ]);
@@ -26,12 +27,15 @@ export async function limitPost(request: Request, limiter: RateLimiter | undefin
   const path = pathname.replace(/\/+$/, "");
   const ip = request.headers.get("cf-connecting-ip");
   if (!ip || !LIMITED.has(path)) return null;
+  // REQ-11742: ChatGPT y Claude llegan por pocas IP compartidas. Con el mismo contador, una llave por cada 5 s = 10 cada 5 s, 120 por minuto.
+  // shortcut: tope por IP del asistente, no por usuario; pasar a un binding propio si el uso real llega a 429.
+  const turno = path === MCP ? `:${Math.floor(Date.now() / 5000) % 12}` : "";
   try {
-    if ((await limiter.limit({ key: `${path}:${ip}` })).success) return null;
+    if ((await limiter.limit({ key: `${path}:${ip}${turno}` })).success) return null;
   } catch (e) {
     console.error("[limite] contador no disponible; la petición sigue", e);
     return null;
   }
   // `url` la necesita signIn() de next-auth, que lee el error de ahí.
-  return Response.json({ error: messageFor(request.headers.get("referer")), url: `${origin}/admin/entrar?error=demasiados` }, { status: 429, headers: { "retry-after": "60" } });
+  return Response.json({ error: messageFor(request.headers.get("referer")), ...(path === MCP ? {} : { url: `${origin}/admin/entrar?error=demasiados` }) }, { status: 429, headers: { "retry-after": "60" } });
 }

@@ -50,6 +50,12 @@ describe("REQ-11799: página por tipo de actividad y ciudad", () => {
     expect(atraccionesDestacadas(t)).toEqual([]);
     expect(isFichaPath("/destinos/tz/arusha/safaris")).toBe(false);
   });
+  it("REQ-11813: la primera tanda son 96 páginas y sin las que se quitaron (Nueva Delhi, Cartagena, París)", () => {
+    const tanda = ACTIVIDADES.filter((a) => ["gastronomia", "vino-y-catas", "paseos-en-barco", "clases-y-talleres", "espectaculos"].includes(a.slug));
+    expect(tanda).toHaveLength(96);
+    const claves = tanda.map((a) => `${a.ciudad}/${a.slug}`);
+    expect(claves.filter((c) => c.startsWith("nueva-delhi/") || /^cartagena.*\/(vino|paseos)/.test(c) || c === "paris/espectaculos")).toEqual([]);
+  });
   it("REQ-11799: ninguna dirección se repite ni choca con una atracción, y cada nombre cumple su regla", () => {
     const k = (a: { pais: string; ciudad: string; slug: string }) => `${a.pais}/${a.ciudad}/${a.slug}`;
     const todas = [...ATRACCIONES, ...ACTIVIDADES].map(k);
