@@ -87,6 +87,7 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | REQ-12201 | Resumen diario: respuestas de Gmail, lo que piden y fechas de seguimiento | NUEVO | src/proveedores/resumen-diario.ts, lib/aviso-respuesta.ts | src/proveedores/resumen-diario.test.ts | CUMPLIDO |
 | REQ-12254 | El lector de Gmail lee siempre lo recibido en 2 días | NUEVO | src/proveedores/gmail.ts, lib/gmail.ts | src/proveedores/gmail.test.ts | CUMPLIDO |
 | REQ-12268 | Lo que escribe un proveedor se cita en español | NUEVO | src/proveedores/lib/traducir.ts, deps.ts | src/proveedores/lib/traducir.req12268.test.ts | CUMPLIDO |
+| REQ-12347 | Los correos largos de proveedor se traducen completos | NUEVO | src/proveedores/lib/traducir.ts | src/proveedores/lib/traducir.req12268.test.ts | CUMPLIDO (sin publicar) |
 | REQ-12269 | El signo € no sale roto | NUEVO | src/proveedores/lib/gmail.ts | src/proveedores/lib/gmail-euro.req12269.test.ts | CUMPLIDO |
 | REQ-12225 | Clasificar tipos de tour sin preguntarle | NUEVO | src/tangol/lib/taxonomia.ts, src/proveedores/lib/decision-tipo.ts, src/scripts/tangol-sync.ts | taxonomia.test.ts, decision-tipo.test.ts | CUMPLIDO |
 | REQ-11795 | Avisos y resumen diario verídicos, claros y sin repetidos | NUEVO | src/proveedores/resumen-diario.ts, src/proveedores/lib/resumen-diario.ts, src/proveedores/lib/aviso-respuesta.ts | src/proveedores/resumen-diario.test.ts | CUMPLIDO |
