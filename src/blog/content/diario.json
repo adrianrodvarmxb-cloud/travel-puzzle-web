@@ -5937,7 +5937,7 @@
         "h2": "¿Puedo comprar el boleto de la Ciudad Prohibida el mismo día?",
         "answer": "No: el Museo del Palacio no tiene boletos del mismo día y toda visita se reserva antes, según las [pautas publicadas por el gobierno de Pekín](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html) en junio de 2023.",
         "body": [
-          "La reservación se hace solo en el mini-programa oficial del museo, que no tiene agentes autorizados de venta, y cada persona puede tener un boleto de entrada por fecha, según la [misma nota](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
+          "La reservación se hace con el número de tu pasaporte en el mini-programa oficial del museo o en su sitio de boletos, enlazado en la [página del museo](https://intl.dpm.org.cn/visit.html). Cada persona puede tener un boleto de entrada por fecha, según la [nota del gobierno de Pekín](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
           "Las citas se abren siete días antes de la visita, a las 20:00, de acuerdo con esa [nota del gobierno de Pekín](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html). Es una página de 2023: antes de comprar tus vuelos, confirma las reglas vigentes con el museo."
         ]
       },
@@ -5950,18 +5950,19 @@
       },
       {
         "h2": "¿Qué días y a qué hora puedo ir?",
-        "answer": "El museo cierra los lunes, salvo festivos nacionales, según el [gobierno de Pekín](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
+        "answer": "De martes a domingo desde las 8:30; cierra los lunes, salvo festivos nacionales, según el [Museo del Palacio](https://intl.dpm.org.cn/visit.html).",
         "body": [],
         "list": [
-          "Temporada baja, del 1 de noviembre al 31 de marzo: la taquilla de la plaza Duanmen atiende de 08:30 a 15:40 ([nota del gobierno de Pekín](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html)).",
-          "Temporada alta, del 1 de abril al 31 de octubre: de 08:30 a 16:10 ([misma nota](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html))."
+          "Temporada baja, del 1 de noviembre al 31 de marzo: de 8:30 a 16:30, con última entrada a las 15:30 y boleto de 40 yuanes ([Museo del Palacio](https://intl.dpm.org.cn/visit.html)).",
+          "Temporada alta, del 1 de abril al 31 de octubre: de 8:30 a 17:00, con última entrada a las 16:00 y boleto de 60 yuanes ([misma página](https://intl.dpm.org.cn/visit.html)).",
+          "La Galería del Tesoro y la Galería de los Relojes se pagan aparte, a 10 yuanes cada una ([misma página](https://intl.dpm.org.cn/visit.html))."
         ]
       },
       {
         "h2": "¿Hay un límite de visitantes al día?",
-        "answer": "Sí hubo tope diario: [China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html) cuenta que empezó el 13 de junio de 2015 como prueba, con 80,000 personas al día, y que después se redujo a 40,000.",
+        "answer": "Sí: el museo limita la entrada a 40,000 personas al día y recomienda reservar en línea con anticipación, según el [Museo del Palacio](https://intl.dpm.org.cn/visit.html).",
         "body": [
-          "La nota es del 29 de octubre de 2025 ([China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html)). El texto del [gobierno de Pekín](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html) no menciona una cifra de aforo, así que toma esos números como referencia y confirma con el museo."
+          "El tope empezó el 13 de junio de 2015 como prueba, con 80,000 personas al día, y después se redujo a 40,000, cuenta [China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html) en una nota del 29 de octubre de 2025."
         ]
       },
       {
@@ -6003,7 +6004,7 @@
         "checkedAt": "2026-11-14"
       }
     ],
-    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 14 de noviembre de 2026) y del catálogo del sitio. La página oficial del Museo del Palacio no se pudo consultar directamente; las reglas de visita salen de una nota del gobierno de Pekín de junio de 2023 y pueden haber cambiado.",
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 14 de noviembre de 2026) y del catálogo del sitio. El horario, los precios y el tope diario salen de la página oficial del Museo del Palacio, consultada el 24 de diciembre de 2026; las demás reglas de reservación, de una nota del gobierno de Pekín de junio de 2023, y pueden haber cambiado.",
     "visual": {
       "kind": "tabla",
       "caption": "Cuatro visitas a la Ciudad Prohibida en el catálogo de Pekín. Precios aproximados de cada ficha.",
@@ -6119,7 +6120,7 @@
           "h2": "Can I buy a Forbidden City ticket on the same day?",
           "answer": "No: the Palace Museum has no same-day tickets and every visit is booked in advance, according to the [guidelines published by the Beijing government](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html) in June 2023.",
           "body": [
-            "Booking is only through the museum's official mini-program, which has no authorized sales agents, and each person can hold one entry ticket per date, according to the [same note](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
+            "You book with your passport number in the museum's official mini-program or on its ticket site, linked from the [museum's page](https://intl.dpm.org.cn/visit.html). Each person can hold one entry ticket per date, according to the [Beijing government note](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
             "Appointments open seven days before the visit, at 20:00, according to that [Beijing government note](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html). It's a 2023 page: before buying your flights, confirm the current rules with the museum."
           ]
         },
@@ -6132,18 +6133,19 @@
         },
         {
           "h2": "Which days and hours can I go?",
-          "answer": "The museum closes on Mondays except national holidays, according to the [Beijing government](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
+          "answer": "Tuesday to Sunday from 8:30; it closes on Mondays except national holidays, according to the [Palace Museum](https://intl.dpm.org.cn/visit.html).",
           "body": [],
           "list": [
-            "Low season, 1 November to 31 March: the Duanmen Square ticket office is open from 08:30 to 15:40 ([Beijing government note](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html)).",
-            "High season, 1 April to 31 October: from 08:30 to 16:10 ([same note](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html))."
+            "Low season, 1 November to 31 March: 8:30 to 16:30, last entry at 15:30, ticket 40 yuan ([Palace Museum](https://intl.dpm.org.cn/visit.html)).",
+            "High season, 1 April to 31 October: 8:30 to 17:00, last entry at 16:00, ticket 60 yuan ([same page](https://intl.dpm.org.cn/visit.html)).",
+            "The Treasure Gallery and the Gallery of Clocks are paid separately, at 10 yuan each ([same page](https://intl.dpm.org.cn/visit.html))."
           ]
         },
         {
           "h2": "Is there a daily visitor limit?",
-          "answer": "There was a daily cap: [China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html) reports it began on 13 June 2015 as a trial, at 80,000 people a day, and was later reduced to 40,000.",
+          "answer": "Yes: the museum limits entry to 40,000 people a day and recommends booking online in advance, according to the [Palace Museum](https://intl.dpm.org.cn/visit.html).",
           "body": [
-            "The article is from 29 October 2025 ([China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html)). The [Beijing government](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html) text doesn't mention a capacity figure, so treat those numbers as a reference and confirm with the museum."
+            "The cap began on 13 June 2015 as a trial, at 80,000 people a day, and was later reduced to 40,000, [China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html) reports in an article from 29 October 2025."
           ]
         },
         {
@@ -6175,7 +6177,7 @@
           "text": "The Forbidden City was the seat of supreme power from 1416 to 1911 and has been on the World Heritage List since 1987."
         }
       ],
-      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI (AI-assisted), based on the public sources linked (checked on 14 November 2026) and the site's catalog. The Palace Museum's official page couldn't be checked directly; the visiting rules come from a Beijing government note of June 2023 and may have changed.",
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI (AI-assisted), based on the public sources linked (checked on 14 November 2026) and the site's catalog. The hours, prices and daily cap come from the Palace Museum's official page, checked on 24 December 2026; the other booking rules come from a Beijing government note of June 2023 and may have changed.",
       "visual": {
         "caption": "Four Forbidden City visits in the Beijing catalog. Approximate prices from each listing.",
         "head": [
@@ -6239,7 +6241,7 @@
           "h2": "Posso comprar o ingresso da Cidade Proibida no mesmo dia?",
           "answer": "Não: o Museu do Palácio não tem ingressos do mesmo dia e toda visita é reservada antes, segundo as [diretrizes publicadas pelo governo de Pequim](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html) em junho de 2023.",
           "body": [
-            "A reserva é feita apenas no mini-programa oficial do museu, que não tem agentes autorizados de venda, e cada pessoa pode ter um ingresso de entrada por data, segundo a [mesma nota](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
+            "A reserva é feita com o número do passaporte no mini-programa oficial do museu ou no site de ingressos dele, com link na [página do museu](https://intl.dpm.org.cn/visit.html). Cada pessoa pode ter um ingresso de entrada por data, segundo a [nota do governo de Pequim](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
             "Os agendamentos abrem sete dias antes da visita, às 20h, de acordo com essa [nota do governo de Pequim](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html). É uma página de 2023: antes de comprar seus voos, confirme as regras vigentes com o museu."
           ]
         },
@@ -6252,18 +6254,19 @@
         },
         {
           "h2": "Que dias e a que horas posso ir?",
-          "answer": "O museu fecha às segundas, exceto feriados nacionais, segundo o [governo de Pequim](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
+          "answer": "De terça a domingo a partir das 8h30; fecha às segundas, exceto feriados nacionais, segundo o [Museu do Palácio](https://intl.dpm.org.cn/visit.html).",
           "body": [],
           "list": [
-            "Baixa temporada, de 1º de novembro a 31 de março: a bilheteria da praça Duanmen atende das 8h30 às 15h40 ([nota do governo de Pequim](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html)).",
-            "Alta temporada, de 1º de abril a 31 de outubro: das 8h30 às 16h10 ([mesma nota](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html))."
+            "Baixa temporada, de 1º de novembro a 31 de março: das 8h30 às 16h30, com última entrada às 15h30 e ingresso de 40 yuans ([Museu do Palácio](https://intl.dpm.org.cn/visit.html)).",
+            "Alta temporada, de 1º de abril a 31 de outubro: das 8h30 às 17h, com última entrada às 16h e ingresso de 60 yuans ([mesma página](https://intl.dpm.org.cn/visit.html)).",
+            "A Galeria do Tesouro e a Galeria dos Relógios são pagas à parte, a 10 yuans cada uma ([mesma página](https://intl.dpm.org.cn/visit.html))."
           ]
         },
         {
           "h2": "Há um limite de visitantes por dia?",
-          "answer": "Sim, houve um teto diário: o [China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html) conta que começou em 13 de junho de 2015 como teste, com 80.000 pessoas por dia, e que depois foi reduzido para 40.000.",
+          "answer": "Sim: o museu limita a entrada a 40.000 pessoas por dia e recomenda reservar on-line com antecedência, segundo o [Museu do Palácio](https://intl.dpm.org.cn/visit.html).",
           "body": [
-            "A nota é de 29 de outubro de 2025 ([China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html)). O texto do [governo de Pequim](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html) não menciona um número de capacidade, então tome esses números como referência e confirme com o museu."
+            "O teto começou em 13 de junho de 2015 como teste, com 80.000 pessoas por dia, e depois foi reduzido para 40.000, conta o [China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html) em uma nota de 29 de outubro de 2025."
           ]
         },
         {
@@ -6295,7 +6298,7 @@
           "text": "A Cidade Proibida foi sede do poder supremo de 1416 a 1911 e está na Lista do Patrimônio Mundial desde 1987."
         }
       ],
-      "comoLoSabemos": "Foi redigido pela equipe editorial da Travel Puzzle com apoio de IA, a partir das fontes públicas linkadas (consultadas em 14 de novembro de 2026) e do catálogo do site. A página oficial do Museu do Palácio não pôde ser consultada diretamente; as regras de visita vêm de uma nota do governo de Pequim de junho de 2023 e podem ter mudado.",
+      "comoLoSabemos": "Foi redigido pela equipe editorial da Travel Puzzle com apoio de IA, a partir das fontes públicas linkadas (consultadas em 14 de novembro de 2026) e do catálogo do site. O horário, os preços e o teto diário vêm da página oficial do Museu do Palácio, consultada em 24 de dezembro de 2026; as demais regras de reserva vêm de uma nota do governo de Pequim de junho de 2023 e podem ter mudado.",
       "visual": {
         "caption": "Quatro visitas à Cidade Proibida no catálogo de Pequim. Preços aproximados de cada ficha.",
         "head": [
@@ -6359,7 +6362,7 @@
           "h2": "Puis-je acheter le billet de la Cité interdite le jour même ?",
           "answer": "Non : le musée du Palais n'a pas de billets pour le jour même et toute visite se réserve à l'avance, selon les [directives publiées par le gouvernement de Pékin](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html) en juin 2023.",
           "body": [
-            "La réservation se fait uniquement dans le mini-programme officiel du musée, qui n'a pas d'agents de vente agréés, et chaque personne peut avoir un billet d'entrée par date, selon la [même note](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
+            "La réservation se fait avec votre numéro de passeport dans le mini-programme officiel du musée ou sur son site de billetterie, accessible depuis la [page du musée](https://intl.dpm.org.cn/visit.html). Chaque personne peut avoir un billet d'entrée par date, selon la [note du gouvernement de Pékin](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
             "Les créneaux s'ouvrent sept jours avant la visite, à 20 h, d'après cette [note du gouvernement de Pékin](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html). C'est une page de 2023 : avant d'acheter vos vols, confirmez les règles en vigueur auprès du musée."
           ]
         },
@@ -6372,18 +6375,19 @@
         },
         {
           "h2": "Quels jours et à quelle heure puis-je y aller ?",
-          "answer": "Le musée ferme le lundi, sauf jours fériés nationaux, selon le [gouvernement de Pékin](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
+          "answer": "Du mardi au dimanche à partir de 8 h 30 ; il ferme le lundi, sauf jours fériés nationaux, selon le [musée du Palais](https://intl.dpm.org.cn/visit.html).",
           "body": [],
           "list": [
-            "Basse saison, du 1er novembre au 31 mars : la billetterie de la place Duanmen est ouverte de 8 h 30 à 15 h 40 ([note du gouvernement de Pékin](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html)).",
-            "Haute saison, du 1er avril au 31 octobre : de 8 h 30 à 16 h 10 ([même note](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html))."
+            "Basse saison, du 1er novembre au 31 mars : de 8 h 30 à 16 h 30, dernière entrée à 15 h 30, billet à 40 yuans ([musée du Palais](https://intl.dpm.org.cn/visit.html)).",
+            "Haute saison, du 1er avril au 31 octobre : de 8 h 30 à 17 h, dernière entrée à 16 h, billet à 60 yuans ([même page](https://intl.dpm.org.cn/visit.html)).",
+            "La galerie du Trésor et la galerie des Horloges se paient à part, 10 yuans chacune ([même page](https://intl.dpm.org.cn/visit.html))."
           ]
         },
         {
           "h2": "Y a-t-il une limite de visiteurs par jour ?",
-          "answer": "Oui, il y a eu un plafond quotidien : [China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html) raconte qu'il a commencé le 13 juin 2015 à titre d'essai, avec 80 000 personnes par jour, puis a été réduit à 40 000.",
+          "answer": "Oui : le musée limite l'entrée à 40 000 personnes par jour et recommande de réserver en ligne à l'avance, selon le [musée du Palais](https://intl.dpm.org.cn/visit.html).",
           "body": [
-            "La note date du 29 octobre 2025 ([China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html)). Le texte du [gouvernement de Pékin](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html) ne mentionne pas de chiffre de capacité ; prenez donc ces nombres comme référence et confirmez auprès du musée."
+            "Le plafond a commencé le 13 juin 2015 à titre d'essai, avec 80 000 personnes par jour, puis a été réduit à 40 000, raconte [China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html) dans un article du 29 octobre 2025."
           ]
         },
         {
@@ -6415,7 +6419,7 @@
           "text": "La Cité interdite fut le siège du pouvoir suprême de 1416 à 1911 et figure sur la Liste du patrimoine mondial depuis 1987."
         }
       ],
-      "comoLoSabemos": "Rédigé par l'équipe éditoriale de Travel Puzzle avec l'aide de l'IA, à partir des sources publiques liées (consultées le 14 novembre 2026) et du catalogue du site. La page officielle du musée du Palais n'a pas pu être consultée directement ; les règles de visite proviennent d'une note du gouvernement de Pékin de juin 2023 et ont pu changer.",
+      "comoLoSabemos": "Rédigé par l'équipe éditoriale de Travel Puzzle avec l'aide de l'IA, à partir des sources publiques liées (consultées le 14 novembre 2026) et du catalogue du site. Les horaires, les prix et le plafond quotidien proviennent de la page officielle du musée du Palais, consultée le 24 décembre 2026 ; les autres règles de réservation, d'une note du gouvernement de Pékin de juin 2023, et ont pu changer.",
       "visual": {
         "caption": "Quatre visites de la Cité interdite dans le catalogue de Pékin. Prix approximatifs de chaque fiche.",
         "head": [
@@ -6479,7 +6483,7 @@
           "h2": "Kann ich das Ticket für die Verbotene Stadt am selben Tag kaufen?",
           "answer": "Nein: Das Palastmuseum hat keine Tickets für denselben Tag, und jeder Besuch wird vorher reserviert, laut den im Juni 2023 von der [Regierung von Peking veröffentlichten Richtlinien](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
           "body": [
-            "Die Reservierung erfolgt nur im offiziellen Mini-Programm des Museums, das keine autorisierten Verkaufsstellen hat, und jede Person kann pro Datum ein Eintrittsticket haben, laut der [selben Mitteilung](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
+            "Sie reservieren mit Ihrer Reisepassnummer im offiziellen Mini-Programm des Museums oder auf seiner Ticketseite, die auf der [Seite des Museums](https://intl.dpm.org.cn/visit.html) verlinkt ist. Jede Person kann pro Datum ein Eintrittsticket haben, laut der [Mitteilung der Regierung von Peking](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
             "Die Termine werden sieben Tage vor dem Besuch um 20:00 Uhr freigeschaltet, laut dieser [Mitteilung der Regierung von Peking](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html). Es ist eine Seite von 2023: Bestätigen Sie vor dem Flugkauf die geltenden Regeln beim Museum."
           ]
         },
@@ -6492,18 +6496,19 @@
         },
         {
           "h2": "An welchen Tagen und um wie viel Uhr kann ich hingehen?",
-          "answer": "Das Museum ist montags geschlossen, außer an nationalen Feiertagen, laut der [Regierung von Peking](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
+          "answer": "Dienstag bis Sonntag ab 8:30 Uhr; montags geschlossen, außer an nationalen Feiertagen, laut dem [Palastmuseum](https://intl.dpm.org.cn/visit.html).",
           "body": [],
           "list": [
-            "Nebensaison, vom 1. November bis 31. März: Der Schalter am Duanmen-Platz ist von 08:30 bis 15:40 Uhr besetzt ([Mitteilung der Regierung von Peking](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html)).",
-            "Hauptsaison, vom 1. April bis 31. Oktober: von 08:30 bis 16:10 Uhr ([selbe Mitteilung](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html))."
+            "Nebensaison, vom 1. November bis 31. März: 8:30 bis 16:30 Uhr, letzter Einlass 15:30 Uhr, Ticket 40 Yuan ([Palastmuseum](https://intl.dpm.org.cn/visit.html)).",
+            "Hauptsaison, vom 1. April bis 31. Oktober: 8:30 bis 17:00 Uhr, letzter Einlass 16:00 Uhr, Ticket 60 Yuan ([selbe Seite](https://intl.dpm.org.cn/visit.html)).",
+            "Die Schatzgalerie und die Uhrengalerie kosten extra, je 10 Yuan ([selbe Seite](https://intl.dpm.org.cn/visit.html))."
           ]
         },
         {
           "h2": "Gibt es eine Obergrenze an Besuchern pro Tag?",
-          "answer": "Ja, es gab eine tägliche Obergrenze: [China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html) berichtet, dass sie am 13. Juni 2015 als Test mit 80.000 Personen pro Tag begann und später auf 40.000 gesenkt wurde.",
+          "answer": "Ja: Das Museum begrenzt den Einlass auf 40.000 Personen pro Tag und empfiehlt, vorab online zu reservieren, laut dem [Palastmuseum](https://intl.dpm.org.cn/visit.html).",
           "body": [
-            "Der Artikel stammt vom 29. Oktober 2025 ([China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html)). Der Text der [Regierung von Peking](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html) nennt keine Kapazitätszahl, nehmen Sie diese Zahlen also als Richtwert und bestätigen Sie beim Museum."
+            "Die Obergrenze begann am 13. Juni 2015 als Test mit 80.000 Personen pro Tag und wurde später auf 40.000 gesenkt, berichtet [China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html) in einem Artikel vom 29. Oktober 2025."
           ]
         },
         {
@@ -6535,7 +6540,7 @@
           "text": "Die Verbotene Stadt war von 1416 bis 1911 Sitz der höchsten Macht und steht seit 1987 auf der Welterbeliste."
         }
       ],
-      "comoLoSabemos": "Verfasst vom Redaktionsteam von Travel Puzzle mit Unterstützung von KI, auf Grundlage der verlinkten öffentlichen Quellen (abgerufen am 14. November 2026) und des Katalogs der Website. Die offizielle Seite des Palastmuseums konnte nicht direkt abgerufen werden; die Besuchsregeln stammen aus einer Mitteilung der Regierung von Peking vom Juni 2023 und können sich geändert haben.",
+      "comoLoSabemos": "Verfasst vom Redaktionsteam von Travel Puzzle mit Unterstützung von KI, auf Grundlage der verlinkten öffentlichen Quellen (abgerufen am 14. November 2026) und des Katalogs der Website. Öffnungszeiten, Preise und Tagesobergrenze stammen von der offiziellen Seite des Palastmuseums, abgerufen am 24. Dezember 2026; die übrigen Reservierungsregeln stammen aus einer Mitteilung der Regierung von Peking vom Juni 2023 und können sich geändert haben.",
       "visual": {
         "caption": "Vier Besichtigungen der Verbotenen Stadt im Katalog von Peking. Ungefähre Preise jeder Katalogseite.",
         "head": [
@@ -6599,7 +6604,7 @@
           "h2": "Posso comprare il biglietto della Città Proibita lo stesso giorno?",
           "answer": "No: il Museo del Palazzo non ha biglietti per lo stesso giorno e ogni visita si prenota prima, secondo le [linee guida pubblicate dal governo di Pechino](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html) a giugno 2023.",
           "body": [
-            "La prenotazione si fa solo nel mini-programma ufficiale del museo, che non ha agenti di vendita autorizzati, e ogni persona può avere un biglietto d'ingresso per data, secondo la [stessa nota](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
+            "La prenotazione si fa con il numero del passaporto nel mini-programma ufficiale del museo o sul suo sito dei biglietti, collegato dalla [pagina del museo](https://intl.dpm.org.cn/visit.html). Ogni persona può avere un biglietto d'ingresso per data, secondo la [nota del governo di Pechino](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
             "Gli appuntamenti si aprono sette giorni prima della visita, alle 20:00, secondo quella [nota del governo di Pechino](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html). È una pagina del 2023: prima di comprare i voli, conferma le regole in vigore con il museo."
           ]
         },
@@ -6612,18 +6617,19 @@
         },
         {
           "h2": "In quali giorni e a che ora posso andare?",
-          "answer": "Il museo chiude il lunedì, tranne nelle festività nazionali, secondo il [governo di Pechino](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html).",
+          "answer": "Dal martedì alla domenica dalle 8:30; chiude il lunedì, tranne nelle festività nazionali, secondo il [Museo del Palazzo](https://intl.dpm.org.cn/visit.html).",
           "body": [],
           "list": [
-            "Bassa stagione, dal 1° novembre al 31 marzo: la biglietteria della piazza Duanmen è aperta dalle 08:30 alle 15:40 ([nota del governo di Pechino](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html)).",
-            "Alta stagione, dal 1° aprile al 31 ottobre: dalle 08:30 alle 16:10 ([stessa nota](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html))."
+            "Bassa stagione, dal 1° novembre al 31 marzo: dalle 8:30 alle 16:30, ultimo ingresso alle 15:30, biglietto da 40 yuan ([Museo del Palazzo](https://intl.dpm.org.cn/visit.html)).",
+            "Alta stagione, dal 1° aprile al 31 ottobre: dalle 8:30 alle 17:00, ultimo ingresso alle 16:00, biglietto da 60 yuan ([stessa pagina](https://intl.dpm.org.cn/visit.html)).",
+            "La Galleria del Tesoro e la Galleria degli Orologi si pagano a parte, 10 yuan ciascuna ([stessa pagina](https://intl.dpm.org.cn/visit.html))."
           ]
         },
         {
           "h2": "C'è un limite di visitatori al giorno?",
-          "answer": "Sì, c'è stato un tetto giornaliero: [China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html) racconta che è iniziato il 13 giugno 2015 come prova, con 80.000 persone al giorno, e che poi è stato ridotto a 40.000.",
+          "answer": "Sì: il museo limita l'ingresso a 40.000 persone al giorno e consiglia di prenotare online in anticipo, secondo il [Museo del Palazzo](https://intl.dpm.org.cn/visit.html).",
           "body": [
-            "La nota è del 29 ottobre 2025 ([China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html)). Il testo del [governo di Pechino](https://english.beijing.gov.cn/latest/news/202306/t20230629_3150036.html) non cita una cifra di capienza, quindi considera quei numeri come riferimento e conferma con il museo."
+            "Il tetto è iniziato il 13 giugno 2015 come prova, con 80.000 persone al giorno, e poi è stato ridotto a 40.000, racconta [China Daily](https://govt.chinadaily.com.cn/s/202510/29/WS6901bbba498e368550336f12/palace-museum-introduces-daily-visitor-cap-in-2015.html) in un articolo del 29 ottobre 2025."
           ]
         },
         {
@@ -6655,7 +6661,7 @@
           "text": "La Città Proibita fu sede del potere supremo dal 1416 al 1911 ed è nella Lista del Patrimonio Mondiale dal 1987."
         }
       ],
-      "comoLoSabemos": "Scritto dal team editoriale di Travel Puzzle con il supporto dell'IA, a partire dalle fonti pubbliche collegate (consultate il 14 novembre 2026) e dal catalogo del sito. La pagina ufficiale del Museo del Palazzo non è stato possibile consultarla direttamente; le regole di visita provengono da una nota del governo di Pechino di giugno 2023 e potrebbero essere cambiate.",
+      "comoLoSabemos": "Scritto dal team editoriale di Travel Puzzle con il supporto dell'IA, a partire dalle fonti pubbliche collegate (consultate il 14 novembre 2026) e dal catalogo del sito. Orari, prezzi e tetto giornaliero provengono dalla pagina ufficiale del Museo del Palazzo, consultata il 24 dicembre 2026; le altre regole di prenotazione, da una nota del governo di Pechino di giugno 2023, e potrebbero essere cambiate.",
       "visual": {
         "caption": "Quattro visite alla Città Proibita nel catalogo di Pechino. Prezzi indicativi di ogni scheda.",
         "head": [
@@ -15983,6 +15989,7 @@
         "answer": "A fines de julio de 2026 se difundió un video de una avalancha de hielo y nieve cerca de la laguna, sin personas heridas, según [La República](https://larepublica.pe/sociedad/2026/07/28/video-de-avalancha-en-laguna-humantay-enciende-alarmas-inaigem-pide-evaluar-riesgos-para-proteger-a-turistas-1393616).",
         "body": [
           "La nota del 29 de julio de 2026 agrega que el Inaigem pide una evaluación de riesgos y que la laguna aún no tenía un sistema de alerta temprana. También indica que almacena unos 500 mil metros cúbicos de agua ([La República](https://larepublica.pe/sociedad/2026/07/28/video-de-avalancha-en-laguna-humantay-enciende-alarmas-inaigem-pide-evaluar-riesgos-para-proteger-a-turistas-1393616)).",
+          "Hubo otro desprendimiento el 23 de septiembre de 2026, con unos diez turistas cerca, según [El Comercio](https://elcomercio.pe/peru/nueva-avalancha-sorprende-a-turistas-en-la-laguna-humantay-ultimas-noticia/).",
           "Las fuentes que consultamos no reportan un cierre, pero el estado puede cambiar: pregunta por él al confirmar tu reserva."
         ]
       },
@@ -16193,6 +16200,7 @@
           "answer": "In late July 2026 a video was shared of an ice and snow avalanche near the lake, with no injuries, according to [La República](https://larepublica.pe/sociedad/2026/07/28/video-de-avalancha-en-laguna-humantay-enciende-alarmas-inaigem-pide-evaluar-riesgos-para-proteger-a-turistas-1393616).",
           "body": [
             "The July 29, 2026 article adds that Inaigem is asking for a risk assessment and that the lake still had no early warning system. It also says the lake stores about 500 thousand cubic meters of water ([La República](https://larepublica.pe/sociedad/2026/07/28/video-de-avalancha-en-laguna-humantay-enciende-alarmas-inaigem-pide-evaluar-riesgos-para-proteger-a-turistas-1393616)).",
+            "There was another ice fall on 23 September 2026, with about ten tourists nearby, according to [El Comercio](https://elcomercio.pe/peru/nueva-avalancha-sorprende-a-turistas-en-la-laguna-humantay-ultimas-noticia/).",
             "The sources we consulted do not report a closure, but the status can change: ask about it when you confirm your booking."
           ]
         },
@@ -16324,6 +16332,7 @@
           "answer": "No fim de julho de 2026 circulou um vídeo de uma avalanche de gelo e neve perto da lagoa, sem feridos, segundo o [La República](https://larepublica.pe/sociedad/2026/07/28/video-de-avalancha-en-laguna-humantay-enciende-alarmas-inaigem-pide-evaluar-riesgos-para-proteger-a-turistas-1393616).",
           "body": [
             "A nota de 29 de julho de 2026 acrescenta que o Inaigem pede uma avaliação de riscos e que a lagoa ainda não tinha um sistema de alerta precoce. Também indica que armazena cerca de 500 mil metros cúbicos de água ([La República](https://larepublica.pe/sociedad/2026/07/28/video-de-avalancha-en-laguna-humantay-enciende-alarmas-inaigem-pide-evaluar-riesgos-para-proteger-a-turistas-1393616)).",
+            "Houve outro desprendimento em 23 de setembro de 2026, com cerca de dez turistas por perto, segundo o [El Comercio](https://elcomercio.pe/peru/nueva-avalancha-sorprende-a-turistas-en-la-laguna-humantay-ultimas-noticia/).",
             "As fontes que consultamos não relatam um fechamento, mas a situação pode mudar: pergunte por ela ao confirmar a sua reserva."
           ]
         },
@@ -16455,6 +16464,7 @@
           "answer": "Fin juillet 2026, une vidéo d'une avalanche de glace et de neige près de la lagune a circulé, sans blessés, selon [La República](https://larepublica.pe/sociedad/2026/07/28/video-de-avalancha-en-laguna-humantay-enciende-alarmas-inaigem-pide-evaluar-riesgos-para-proteger-a-turistas-1393616).",
           "body": [
             "L'article du 29 juillet 2026 ajoute que l'Inaigem demande une évaluation des risques et que la lagune n'avait pas encore de système d'alerte précoce. Il indique aussi qu'elle stocke environ 500 000 mètres cubes d'eau ([La República](https://larepublica.pe/sociedad/2026/07/28/video-de-avalancha-en-laguna-humantay-enciende-alarmas-inaigem-pide-evaluar-riesgos-para-proteger-a-turistas-1393616)).",
+            "Une autre chute de glace a eu lieu le 23 septembre 2026, avec une dizaine de touristes à proximité, selon [El Comercio](https://elcomercio.pe/peru/nueva-avalancha-sorprende-a-turistas-en-la-laguna-humantay-ultimas-noticia/).",
             "Les sources que nous avons consultées ne signalent pas de fermeture, mais la situation peut changer : renseignez-vous en confirmant votre réservation."
           ]
         },
@@ -16586,6 +16596,7 @@
           "answer": "Ende Juli 2026 wurde ein Video einer Eis- und Schneelawine in der Nähe der Lagune verbreitet, ohne Verletzte, laut [La República](https://larepublica.pe/sociedad/2026/07/28/video-de-avalancha-en-laguna-humantay-enciende-alarmas-inaigem-pide-evaluar-riesgos-para-proteger-a-turistas-1393616).",
           "body": [
             "Der Artikel vom 29. Juli 2026 ergänzt, dass das Inaigem eine Risikobewertung fordert und die Lagune noch kein Frühwarnsystem hatte. Er gibt außerdem an, dass sie etwa 500 Tausend Kubikmeter Wasser speichert ([La República](https://larepublica.pe/sociedad/2026/07/28/video-de-avalancha-en-laguna-humantay-enciende-alarmas-inaigem-pide-evaluar-riesgos-para-proteger-a-turistas-1393616)).",
+            "Am 23. September 2026 gab es einen weiteren Eisabbruch, etwa zehn Touristen waren in der Nähe, laut [El Comercio](https://elcomercio.pe/peru/nueva-avalancha-sorprende-a-turistas-en-la-laguna-humantay-ultimas-noticia/).",
             "Die von uns geprüften Quellen melden keine Schließung, aber der Stand kann sich ändern: Fragen Sie bei der Bestätigung Ihrer Buchung danach."
           ]
         },
@@ -16717,6 +16728,7 @@
           "answer": "Alla fine di luglio 2026 è circolato un video di una valanga di ghiaccio e neve vicino alla laguna, senza feriti, secondo [La República](https://larepublica.pe/sociedad/2026/07/28/video-de-avalancha-en-laguna-humantay-enciende-alarmas-inaigem-pide-evaluar-riesgos-para-proteger-a-turistas-1393616).",
           "body": [
             "La nota del 29 luglio 2026 aggiunge che l'Inaigem chiede una valutazione dei rischi e che la laguna non aveva ancora un sistema di allerta precoce. Indica anche che accumula circa 500 mila metri cubi d'acqua ([La República](https://larepublica.pe/sociedad/2026/07/28/video-de-avalancha-en-laguna-humantay-enciende-alarmas-inaigem-pide-evaluar-riesgos-para-proteger-a-turistas-1393616)).",
+            "C'è stato un altro distacco di ghiaccio il 23 settembre 2026, con una decina di turisti nelle vicinanze, secondo [El Comercio](https://elcomercio.pe/peru/nueva-avalancha-sorprende-a-turistas-en-la-laguna-humantay-ultimas-noticia/).",
             "Le fonti che abbiamo consultato non segnalano una chiusura, ma lo stato può cambiare: chiedilo al momento di confermare la prenotazione."
           ]
         },
