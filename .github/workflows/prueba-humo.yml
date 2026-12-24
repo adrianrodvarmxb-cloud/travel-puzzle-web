@@ -10,8 +10,10 @@ concurrency:
   group: smoke-${{ github.head_ref }}
   cancel-in-progress: true
 
+# REQ-226: solo lectura de Actions, para esperar a que main termine de publicar antes de subir la versión del PR.
 permissions:
   contents: read
+  actions: read
 
 env:
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -37,6 +39,18 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Cambio de flujo (PO, 11 nov 2026): si el PR solo toca docs/, no cambia código del sitio y no hay que
+      # esperar a que main publique. El resto del PR sigue igual.
+      - name: Detectar PR solo de documentación
+        id: cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --paginate --jq '.[].filename' | grep -qvE '^docs/'; then
+            echo "solo_docs=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "solo_docs=true" >> "$GITHUB_OUTPUT"
+          fi
       # REQ-1587: un folio REQ de la rama no puede chocar con main y, desde REQ-1588, debe estar apartado
       # en el registro de la rama folios/registro (src/scripts/folio.ts apartar).
       - name: Folios REQ sin choques
@@ -62,6 +76,27 @@ jobs:
         run: npx tsc --noEmit
       - name: Construir
         run: npx opennextjs-cloudflare build
+      # REQ-226: si main está publicando, se espera (máx. 20 min). Una versión de PR subida a la mitad de la publicación
+      # deja a main sin poder cargar sus secretos ni correr la prueba de humo en producción (6 nov 2026, 15e7cfd).
+      # REQ-11672: con varias instancias del runner propio el deploy y este job sí corren a la vez, así que también se
+      # espera ahí, pero solo por publicaciones en curso: una en fila espera el hueco que este job ocupa y se trabarían.
+      - name: Esperar a que main termine de publicar
+        if: steps.cambios.outputs.solo_docs != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          estados="in_progress queued"
+          [ "$RUNNER_ENVIRONMENT" = "self-hosted" ] && estados="in_progress"
+          for i in $(seq 1 40); do
+            n=0
+            for st in $estados; do
+              c=$(gh api "repos/${{ github.repository }}/actions/workflows/deploy-cloudflare.yml/runs?status=$st&per_page=1" --jq '.total_count' 2>/dev/null || echo 0)
+              n=$((n + c))
+            done
+            [ "$n" -eq 0 ] && { echo "Sin publicación en curso."; exit 0; }
+            echo "Hay $n publicación(es) de main en curso; espero 30 s ($i/40)."; sleep 30
+          done
+          echo "::warning::main sigue publicando después de 20 min; se sube de todos modos."
       # REQ-12236: el PR ya no sube versiones (cada una quedaba pública con datos reales). El Worker construido corre en
       # el runner, con la base y las fotos de producción por «remote bindings»; la caché KV es local.
       - name: Levantar el sitio (sin subir versión)
