@@ -93,8 +93,8 @@ export function tangolToFicha(i: TangolInput): FichaModel {
   const price = num(r.priceValue);
   const partido = (r.providerId ?? "").trim().toLowerCase() === TANGOL_PARTIDOS; // REQ-11173
   const cupo = cupoDelGrupo(Number(r.externalId)); // REQ-12334
-  // REQ-12348: en un tour por grupo cada opción también es por grupo; el cupo solo se dice en la del precio verificado.
-  const opciones = cupo ? options.map((o) => (o.price ? { ...o, price: { ...o.price, per: "group" as const, ...(o.price.amount === price ? { upTo: cupo } : {}) } } : o)) : options;
+  // REQ-12348: en un tour por grupo cada opción se cobra una vez («en total»: el PO dijo que «por grupo» no se entiende); el cupo solo se dice en la del precio verificado.
+  const opciones = cupo ? options.map((o) => (o.price ? { ...o, price: { ...o.price, ...(o.price.amount === price ? { per: "group" as const, upTo: cupo } : { per: "total" as const }) } } : o)) : options;
   // REQ-11835: la nota del proveedor y las 24 h del acuerdo cuentan junto con las horas de la API; vale lo más estricto. Los partidos tienen su propia regla.
   const nota = partido ? null : politicaTangol(Number(r.externalId));
   const plazo = singleCancellation({ structuredHours: opts.map((o) => (partido ? num(o.hoursCancelation) : plazoTangol(Number(r.externalId), num(o.hoursCancelation)))), text: r.cancellationPolicy });
