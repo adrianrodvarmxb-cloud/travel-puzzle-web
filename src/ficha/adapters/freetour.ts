@@ -15,6 +15,7 @@
  * - REQ-10925 (paridad): los horarios de salida de `availabilityRules.options[].startTime` van a los datos clave como
  *   «Hora de salida» (REQ-10898), con la misma lectura que la plantilla vieja (`departureTimes`, REQ-10538); sin dato, null.
  */
+import { edadPermitida } from "../lib/edad-permitida"; // REQ-11836
 import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
 import type { FichaLang, FichaModel } from "../lib/model";
 import { tituloSinGratuito } from "@/tours/lib/titulo-free-tour";
@@ -27,6 +28,7 @@ import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { hoursFromPolicyText, singleCancellation } from "../lib/cancellation";
 import { dificultadDesdeTexto } from "@/taxonomy/lib/difficulty";
 import { departureTimes, whiteLabelList, whiteLabelText } from "@/tours/lib/practical-info";
+import { notaEntradas } from "../lib/promesas"; // REQ-11974
 import { tipGuide } from "@/tours/lib/tip-guide";
 import { visaPorPaises } from "@/ficha/lib/visa-pais";
 
@@ -83,6 +85,8 @@ export interface FreetourInput {
   lang: FichaLang;
   taxonomy: TaxonomyBlock;
   map: FichaMapView | null;
+  /** REQ-11836: textos del proveedor en español, de donde se lee la edad permitida en todos los idiomas. */
+  textosEs?: (string | null)[];
 }
 
 const num = (v: unknown): number | null => { const n = typeof v === "string" ? Number(v) : v; return typeof n === "number" && Number.isFinite(n) ? n : null; };
@@ -134,6 +138,7 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
   const meetingTitle = htmlToText(r.meetingPoint?.title) || null;
   const descriptionHtml = /<[a-z][\s\S]*>/i.test(i.translation.description ?? "") ? sanitizeHtml(i.translation.description) : plainToHtml(i.translation.description);
   const dif = dificultadDesdeTexto(r.difficulty ?? r.physicalRequirements); // REQ-10974
+  const allowedAge = edadPermitida(i.textosEs ?? []); // REQ-11836
 
   return {
     id: r.id, provider: FREETOUR, externalRef: String(r.externalId), code: null, slug: r.slug, lang: i.lang, section: "experiencias",
@@ -142,7 +147,7 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
     title: tituloSinGratuito(htmlToText(i.translation.title)), // REQ-11573
     rating: rating === null && reviews === 0 ? null : { value: rating, count: reviews, favorite: isTravelerFavorite({ rating, reviews }) },
     taxonomy: i.taxonomy,
-    facts: { durationMinutes: r.durationMinutes && r.durationMinutes > 0 ? r.durationMinutes : null, schedule: freetourSchedule(r.availabilityRules) /* REQ-10925 */, languages: strs(r.guideLanguages).map((l) => l.toLowerCase()), season: null, difficulty: dif?.nivel ?? null, ages: null },
+    facts: { durationMinutes: r.durationMinutes && r.durationMinutes > 0 ? r.durationMinutes : null, schedule: freetourSchedule(r.availabilityRules) /* REQ-10925 */, languages: strs(r.guideLanguages).map((l) => l.toLowerCase()), season: null, difficulty: dif?.nivel ?? null, ages: null, ...(allowedAge ? { allowedAge } : {}) },
     brief: htmlToText(i.translation.brief) || null, // REQ-11197: con el permiso de FREETOUR, «En breve» como Tangol (antes oculto, REQ-570)
     highlights: [],
     descriptionHtml: descripcionPropiaHtml(FREETOUR, String(r.externalId), i.lang) ?? descriptionHtml, // REQ-11744
@@ -158,7 +163,7 @@ export function freetourToFicha(i: FreetourInput): FichaModel {
     visa: visaPorPaises([i.country.code], i.lang), // REQ-11473: requisitos por país (pasaporte mexicano), con fuente
     requirements: providerLines(r.physicalRequirements), // REQ-10924, REQ-10974
     cancellation: free ? freeTourCancellation(i.lang) : paidTourCancellation(r.cancellationPolicy), // REQ-10923, REQ-10924
-    notes: providerLines(r.providerNotes), // REQ-10974
+    notes: [...providerLines(r.providerNotes) /* REQ-10974 */, ...[free ? null : notaEntradas(strs(r.includes), i.lang)].filter((n): n is string => n !== null) /* REQ-11974 */],
     tipGuide: free ? tipGuide(i.country.code, i.lang) : null, // REQ-10921
     operator: underTitleOperator(providerId, r.providerTitle),
     booking: { mode: "calendar", chargedBy: free ? "none" : "provider", leadHours: null },

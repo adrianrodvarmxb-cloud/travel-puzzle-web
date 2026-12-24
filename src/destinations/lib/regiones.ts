@@ -47,12 +47,12 @@ export function regionTitle(r: Region, lang: string): string {
 }
 
 const DESC: Txt = {
-  es: "{h1}: circuitos, tours, free tours y traslados en {paises}, con precio final en pesos y un asesor en español por WhatsApp.",
-  en: "{h1}: tours, multi-day tours, free tours and transfers in {paises}, with an advisor on WhatsApp.",
-  pt: "{h1}: circuitos, passeios, free tours e traslados em {paises}, com um assessor pelo WhatsApp.",
-  fr: "{h1} : circuits, visites, free tours et transferts en {paises}, avec un conseiller sur WhatsApp.",
-  de: "{h1}: Rundreisen, Touren, Free Tours und Transfers in {paises}, mit Beratung über WhatsApp.",
-  it: "{h1}: tour, circuiti, free tour e trasferimenti in {paises}, con un consulente su WhatsApp.",
+  es: "{h1}: circuitos, tours, free tours y traslados en {paises}, con precio final en pesos y la ayuda de Mila, asistente con IA, por WhatsApp.",
+  en: "{h1}: tours, multi-day tours, free tours and transfers in {paises}, with Mila, our AI assistant, on WhatsApp.",
+  pt: "{h1}: circuitos, passeios, free tours e traslados em {paises}, com a Mila, assistente com IA, pelo WhatsApp.",
+  fr: "{h1} : circuits, visites, free tours et transferts en {paises}, avec Mila, assistante IA, sur WhatsApp.",
+  de: "{h1}: Rundreisen, Touren, Free Tours und Transfers in {paises}, mit Mila, der KI-Assistentin, auf WhatsApp.",
+  it: "{h1}: tour, circuiti, free tour e trasferimenti in {paises}, con Mila, assistente con IA, su WhatsApp.",
 };
 // REQ-11609
 export const regionDescription = (r: Region, lang: string, paises: string) => L(DESC, lang).replace("{h1}", L(r.h1, lang)).replace("{paises}", paises);

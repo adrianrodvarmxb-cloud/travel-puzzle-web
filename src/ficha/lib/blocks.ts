@@ -41,7 +41,7 @@ export function blockVisible(id: BlockId, f: FichaModel, c: BlockContext): boole
     case "galeria": return f.gallery.length > 0;
     case "titulo": return true;
     case "taxonomia": return !!f.taxonomy.tipo || f.taxonomy.temas.length > 0 || f.taxonomy.atributos.length > 0;
-    case "datos-clave": return f.facts.durationMinutes !== null || !!f.facts.schedule || f.facts.languages.length > 0 || !!f.facts.season || f.facts.difficulty !== null || !!f.facts.ages;
+    case "datos-clave": return f.facts.durationMinutes !== null || !!f.facts.schedule || f.facts.languages.length > 0 || !!f.facts.season || f.facts.difficulty !== null || !!f.facts.ages || !!f.facts.allowedAge; // REQ-11775
     case "en-breve": return !freetour && has(f.brief);
     case "destacado": return f.highlights.length > 0;
     case "descripcion": return has(f.descriptionHtml);

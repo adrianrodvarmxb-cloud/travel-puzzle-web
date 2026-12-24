@@ -12,6 +12,7 @@
  * `MakeBooking` por la pasarela (tras el aviso «held» del webhook) es el PR 4a. Todas las dependencias entran por
  * parámetro (DIP, como `src/octo/purchase.ts`); `tangol-purchase-deps.ts` arma las reales.
  */
+import { esPrecioPorGrupo } from "@/tangol/lib/por-grupo";
 import { guardarConFolioUnico } from "@/trips/lib/request";
 import type { TangolRates } from "@/tangol/lib/schemas";
 import { transferFromDescription } from "@/tangol/lib/option-transfer";
@@ -21,6 +22,7 @@ import type { PayCurrency, PaymentKind } from "@/payments/lib/checkout";
 import { checkTravellers, type TangolDetailsInput } from "./lib/tangol-details";
 import { tangolDateOptions, tangolPeopleQuote } from "./lib/tangol-steps";
 import { payCurrency, priceChanged, tangolRequestRow, type PurchaseCode, type TangolTourInfo } from "./lib/tangol-purchase";
+import { menoresPermitidos } from "@/ficha/lib/edad-permitida"; // REQ-11775
 import { permite } from "@/proveedores/lib/publicacion";
 
 export interface TangolPurchaseDeps {
@@ -52,6 +54,7 @@ export async function startTangolPurchase(input: TangolDetailsInput, seen: numbe
   try {
     tour = await d.findTour(input.slug);
     if (!tour) return falla("not-found");
+    if (esPrecioPorGrupo(tour.externalId)) return falla("disabled"); // REQ-12333: el total multiplicaría el precio del grupo
     rates = await d.loadRates(tour.externalId);
   } catch (e) {
     d.log(`[reserva tangol] ${input.slug}`, e);
@@ -61,10 +64,10 @@ export async function startTangolPurchase(input: TangolDetailsInput, seen: numbe
 
   const option = tangolDateOptions(rates, input.date, { now: d.now }).find((o) => o.code === input.option) ?? null;
   if (!option) return falla("not-offered");
-  const quote = tangolPeopleQuote(rates, { date: input.date, option: input.option, ...input.people });
+  const quote = tangolPeopleQuote(rates, { date: input.date, option: input.option, ...input.people, menores: menoresPermitidos(tour.ages, tour.allowedAge) /* REQ-11775 */ });
   if (!quote.ok || quote.total === null) return falla("not-offered");
 
-  const check = checkTravellers(input, { ages: tour.ages, pickup: transferFromDescription(option.name) === true });
+  const check = checkTravellers(input, { ages: tour.ages, allowedAge: tour.allowedAge /* REQ-11775 */, pickup: transferFromDescription(option.name) === true });
   if (!check.ok) return falla(check.code);
   if (priceChanged(seen, quote.total)) return falla("price-changed");
   const currency = payCurrency(quote.currency);

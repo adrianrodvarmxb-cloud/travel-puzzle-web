@@ -134,7 +134,8 @@ export function tourFichaInput(s: TourFichaSource, o: TourFichaOptions): TangolI
     seasonMonths: parseSeasonMonths(p.seasonMonths), // REQ-11434 (0047; sin la columna, [] y la fila no sale)
   };
   const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;
-  return { row: aplicarPractica(row, o.lang === "es" ? null : s.practica ?? null) /* REQ-11704 */, ...commonInput(s, o, providerId, languages), optionRecords: s.options ?? [] }; // REQ-10944
+  const textosEs = [(t.translations ?? []).find((x) => x.language === "es")?.description ?? null, row.providerNotes]; // REQ-11775: la edad se lee en español en todos los idiomas
+  return { row: aplicarPractica(row, o.lang === "es" ? null : s.practica ?? null) /* REQ-11704 */, ...commonInput(s, o, providerId, languages), textosEs, optionRecords: s.options ?? [] }; // REQ-10944
 }
 
 /**
@@ -163,7 +164,8 @@ export function freetourFichaInput(s: TourFichaSource, o: TourFichaOptions): Fre
     availabilityRules: json(p.availabilityRules) ?? t.availabilityRules ?? null, // REQ-10925
   };
   const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;
-  return { row, ...commonInput(s, o, providerId, languages) };
+  const textosEs = [(t.translations ?? []).find((x) => x.language === "es")?.description ?? null, row.providerNotes ?? null, row.physicalRequirements ?? null]; // REQ-11836
+  return { row, ...commonInput(s, o, providerId, languages), textosEs };
 }
 
 /**
