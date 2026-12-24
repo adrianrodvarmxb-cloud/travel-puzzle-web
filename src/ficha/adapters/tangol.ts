@@ -5,6 +5,7 @@
  * Reglas firmadas que aplica: nota oculta (decisión 18), operador discreto (38), una sola cancelación (34),
  * dificultad 1–5 (12), marca blanca (REQ-10540: sin teléfonos ni correos), nada inventado (dato ausente → null/[]).
  */
+import { horaSalida } from "@/tangol/lib/hora"; // REQ-12392
 import { cupoDelGrupo } from "@/tangol/lib/por-grupo";
 import { idiomasSegunIncluye, sinGuiaEnEspanol, tituloCorregido } from "../lib/promesas"; // REQ-11969, REQ-11970
 import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
@@ -84,7 +85,8 @@ export function tangolToFicha(i: TangolInput): FichaModel {
   const title = normalizeProviderTitle(htmlToText(i.translation.title)); // REQ-10995 (pedido de ficha D1)
   const sinPrecio: FichaOption[] = opts
     .filter((o) => typeof o.code === "string" || typeof o.code === "number")
-    .map((o) => ({ id: String(o.code), name: typeof o.startTime === "string" ? `${title} · ${o.startTime}` : title, price: null, transferIncluded: null, startTime: typeof o.startTime === "string" ? o.startTime : null }));
+    .map((o) => ({ o, hora: typeof o.startTime === "string" ? horaSalida(o.startTime) : null }))
+    .map(({ o, hora }) => ({ id: String(o.code), name: hora ? `${title} · ${hora}` : title, price: null, transferIncluded: null, startTime: hora }));
   // REQ-10944: precio público y traslado de cada opción desde `TourOption`; sin filas, igual que antes.
   const options: FichaOption[] = i.optionRecords?.length ? optionsWithRecords(sinPrecio, i.optionRecords, title) : sinPrecio;
   const starts = [...new Set(options.map((o) => o.startTime).filter((s): s is string => !!s))].sort(); // REQ-11065: «HH:MM» en orden

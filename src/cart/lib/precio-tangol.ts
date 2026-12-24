@@ -3,6 +3,7 @@
  * día para ese tamaño de grupo, o una sola tarifa si es por grupo). Sin opción elegida va la más barata que cubre al
  * grupo y la línea dice cuál es. El menor paga como adulto porque el carrito no pide edades (REQ-11166). Puro.
  */
+import { horaSalida } from "@/tangol/lib/hora"; // REQ-12392
 import { tangolDateOptions, tangolPeopleQuote } from "@/booking/lib/tangol-steps";
 import type { TangolRates } from "@/tangol/lib/schemas";
 import type { PedidoViaje, PrecioViaje } from "./precio-viaje";
@@ -20,6 +21,7 @@ export function precioTangol(rates: TangolRates | null, p: PedidoViaje, now: Dat
     .filter((x) => x.q.ok && x.q.total !== null && x.q.currency)
     .sort((a, b) => a.q.total! - b.q.total!)[0];
   if (!mejor) return { ok: true, amount: null, detalle: "" };
-  const hora = mejor.o.startTime && !mejor.o.name.includes(mejor.o.startTime) ? ` ${mejor.o.startTime}` : "";
+  const salida = horaSalida(mejor.o.startTime);
+  const hora = salida && !mejor.o.name.includes(salida) ? ` ${salida}` : "";
   return { ok: true, amount: mejor.q.total, currency: mejor.q.currency!, detalle: dia.length > 1 ? ` · ${mejor.o.name}${hora}` : "" };
 }

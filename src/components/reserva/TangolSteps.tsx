@@ -1,3 +1,4 @@
+import { horaSalida } from '@/tangol/lib/hora'; // REQ-12392
 import { cancellationSummary } from '@/ficha/lib/cancellation';
 import { GRUPO_COPY } from '@/booking/lib/grupo-copy';
 import { avisoEdad, edadAdultos, rangoEdad } from '@/ficha/lib/edad-permitida';
@@ -81,8 +82,8 @@ export function TangolDateTimeBody({ page, lang }: FlowStepBodyProps) {
                   <span>
                     <span className="block font-semibold">{o.name}</span>
                     <span className="block text-sm text-white/80">
-                      {o.startTime && <span>{o.startTime}</span>}
-                      {o.startTime && o.priceText !== null && <span> · </span>}
+                      {horaSalida(o.startTime) && <span>{o.startTime}</span>}
+                      {horaSalida(o.startTime) && o.priceText !== null && <span> · </span>}
                       {o.priceText !== null && <span>{o.priceText} {t.group ? c.perGroup : c.perAdult}</span>}
                     </span>
                     {(cancellationSummary(o.hoursCancelation, lang) ?? t.cancelText) && <span data-cancelacion className="block text-xs text-white/70">{cancellationSummary(o.hoursCancelation, lang) ?? t.cancelText}</span>}{/* REQ-11725: la misma frase que la ficha */}
@@ -120,7 +121,7 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
     <div data-tangol="people" className="space-y-6 text-white">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-xl font-bold">{c.people}</h2>
-        <p className="text-sm text-white/80">{longDayIn(t.date, lang)}{t.option.startTime ? ` · ${t.option.startTime}` : ''} · {t.option.name}</p>
+        <p className="text-sm text-white/80">{longDayIn(t.date, lang)}{horaSalida(t.option.startTime) ? ` · ${t.option.startTime}` : ''} · {t.option.name}</p>
         <a href={t.dateStepHref} className={enlace}>{c.changeDate}</a>{/* REQ-11775 */}
       </div>
       {/* REQ-11333: el total se recalcula al cambiar las personas (el formulario se manda solo); sin botón «Actualizar». */}
