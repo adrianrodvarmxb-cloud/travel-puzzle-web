@@ -21,7 +21,12 @@ export interface KvLike {
 // REQ-11454 (reporte de D1 del 21-12-2026, run 50933474167): `fichaOtros` («Otras experiencias», por ciudad y sin idioma): ~23 mil
 // lecturas al día (~1.2 M filas) porque cada centro de datos armaba su copia.
 // REQ-11776: `agenteTours`, el índice de la búsqueda de Mila (~6 MB).
-export const KV_FAMILIES = ["catalog", "destinos", "home", "homeCarouselOrder", "homeCarouselPage", "catalogTotal", "homeTourCandidates", "homeStats", "homeGeo", "tours-metadata", "countries", "tripCardSources", "fichaOtros", "agenteTours"] as const;
+// REQ-11454 (reporte por minuto del 22-12-2026, run 51217353741): listas cortas que duran de 1 a 24 h pero leen cientos o miles
+// de filas. Con la copia solo en cada centro de datos se rearmaban en todos, y los crons corren en uno distinto cada vez, así
+// que casi nunca la encontraban. El gate A de REQ-11002 sigue: las páginas HTML y las llaves por visita no van a KV.
+export const KV_FAMILIES = ["catalog", "destinos", "home", "homeCarouselOrder", "homeCarouselPage", "catalogTotal", "homeTourCandidates", "homeStats", "homeGeo", "tours-metadata", "countries", "tripCardSources", "fichaOtros", "agenteTours",
+  "providerCities", "ciudadesDeViaje", "viajes-sitemap", "countryCodes",
+  "traduccionesPendientes", "tablaPractica", "viajesPublicados", "descripcionesPendientes", "descripcionesLargasPendientes", "tablaDescripciones", "reviewsStale"] as const;
 /**
  * REQ-10987 (18-12-2026, «D1 DB is overloaded» del deploy 50145104415): familias con candado global de recarga. Solo un
  * isolate en el mundo rearma de D1 a la vez el índice del catálogo o el árbol de destinos.

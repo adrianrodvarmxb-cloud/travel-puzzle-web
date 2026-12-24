@@ -41,6 +41,12 @@ describe("REQ-10779: viaje de agencia → modelo de la ficha", () => {
     expect(f.booking).toEqual({ mode: "request", chargedBy: "travelpuzzle", leadHours: 744 });
     expect(f.notes[0]).toMatch(/^Salidas regulares/);
   });
+  it("REQ-11836: si el operador confirma la edad de niño al reservar (Big Bus Londres y Mascate), no se dice un rango", () => {
+    const r = base().row;
+    const options = [{ id: "A", name: "24 h", adult: 40, child: 30, childAgeMin: 3, childAgeMax: 11 }];
+    expect(tripToFicha({ ...base(), row: { ...r, options, priceNote: "Precio por persona, desde." } }).facts.ages).toEqual({ childFrom: 3, childTo: 11 });
+    expect(tripToFicha({ ...base(), row: { ...r, options, priceNote: "Precio por persona, desde. Edad de niño: se confirma al reservar." } }).facts.ages).toBeNull();
+  });
   it("REQ-10779: una sola cancelación (decisión 34): sin tramo con reembolso íntegro queda «parcial»; estándar = 24 h; con 100 % a N días, N×24 h", () => {
     expect(tripToFicha(base()).cancellation).toEqual({ hours: null, text: "Reembolso parcial según anticipación", tiers: [{ plazo: "47 días antes o más", reembolso: "85 %" }, { plazo: "De 46 a 31 días antes", reembolso: "70 %" }, { plazo: "De 30 a 16 días antes", reembolso: "30 %" }, { plazo: "Menos de 16 días antes", reembolso: "Sin reembolso" }] }); // REQ-10890, REQ-10915
     expect(tripToFicha({ ...base(), row: { ...base().row, cancellation: { type: "standard", tiers: [] } } }).cancellation).toEqual({ hours: 24, text: null });
