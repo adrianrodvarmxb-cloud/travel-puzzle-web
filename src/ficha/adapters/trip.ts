@@ -91,14 +91,14 @@ const CONDICIONES_ESPECIALES: Record<string, string> = {
 
 // REQ-10890: «partial» y «none» salen con su texto real en el idioma de la ficha (`tripCopy`), nunca la clave interna
 // («Cancelación: none» en SIN-01, revisión visual del PO del 26-11-2026); sin política, null y la línea no se muestra.
-function cancellation(v: unknown, lang: FichaLang, ids: { tripId: string; agencyId: string | null } = { tripId: "", agencyId: null }): FichaModel["cancellation"] {
+export function fichaCancellation(v: unknown, lang: FichaLang, ids: { tripId: string; agencyId: string | null } = { tripId: "", agencyId: null }): FichaModel["cancellation"] {
   const p = v as Partial<CancellationPolicy> | null;
   if (!p || typeof p !== "object" || !p.type) return null;
   const pol = politicaConRespaldo({ type: p.type, tiers: Array.isArray(p.tiers) ? p.tiers : [], note: typeof p.note === "string" ? p.note : undefined, noteEn: typeof p.noteEn === "string" ? p.noteEn : undefined }, ids); // REQ-11465
   const s = policySummary(pol);
   // REQ-11331: con nota del proveedor, la nota completa va en Condiciones y junto al precio la etiqueta corta («Reembolso parcial…»).
   const note = policyNote(pol, lang);
-  if (note) return { hours: null, text: note, tag: policyText(s, tripCopy(lang)) };
+  if (note && !pol.conditional /* REQ-11835: ese texto ya sale en los 6 idiomas, abajo */) return { hours: null, text: note, tag: policyText(s, tripCopy(lang)) };
   // REQ-10915: con más de un tramo, todos salen a la vista en «Condiciones», incluido el «sin cargo».
   const tramos = pol.type === "custom" ? tramosReembolso(pol.tiers, lang).map(({ plazo, reembolso }) => ({ plazo, reembolso })) : [];
   const tiers = tramos.length > 1 ? { tiers: tramos } : {};
@@ -171,7 +171,7 @@ export function tripToFicha(i: TripInput): FichaModel {
     whatToBring: htmlToLines(r.whatToBring),
     visa: tripVisa(i), // REQ-10907 + REQ-11473 (el texto del gestor tal cual; sin él, por país; VISA_ENABLED no cambia)
     requirements: htmlToLines(r.accessibility),
-    cancellation: cancellation(r.cancellation, i.lang, { tripId: r.id, agencyId: r.agencyId ?? null }), // REQ-10890, REQ-11465
+    cancellation: fichaCancellation(r.cancellation, i.lang, { tripId: r.id, agencyId: r.agencyId ?? null }), // REQ-10890, REQ-11465
     // REQ-10901: el punto final ya no va como nota suelta: va al bloque 11 («Termina en» o «Regresa al mismo punto»).
     notes: [...htmlToLines(r.importantInfo), ...(r.priceNote ? [htmlToText(r.priceNote)] : [])],
     endPoint: endText ? { text: endText, lat: null, lng: null } : null, // REQ-10901 (los viajes no traen coordenadas del final)
