@@ -67,8 +67,8 @@ export interface TangolStepsModel {
   option: TangolOptionChoice | null;
   /** REQ-11835: política escrita del tour sin cancelación sin cargo; null si hay plazo. */
   cancelText: string | null;
-  /** REQ-12334: la tarifa es por grupo (no «por adulto»). */
-  group: boolean;
+  /** REQ-12334: cupo cuando la tarifa es por grupo (no «por adulto»); si no, null. */
+  group: number | null;
   people: TangolPeople;
   ages: { childFrom: number; childTo: number; infantFrom?: number; infantTo?: number } | null; // REQ-10646
   childrenOffered: boolean;
@@ -214,13 +214,13 @@ const NOTA_ELIGE: Record<FichaLang, string> = {
 };
 
 // REQ-12334
-const NOTA_GRUPO: Record<FichaLang, string> = {
-  es: "Elige una fecha. El precio de cada fecha es por el grupo completo.",
-  en: "Choose a date. Each date shows the price for the whole group.",
-  pt: "Escolha uma data. O preço de cada data é pelo grupo inteiro.",
-  fr: "Choisissez une date. Le prix de chaque date est pour tout le groupe.",
-  de: "Wählen Sie ein Datum. Der Preis je Datum gilt für die ganze Gruppe.",
-  it: "Scegli una data. Il prezzo di ogni data è per tutto il gruppo.",
+const NOTA_GRUPO: Record<FichaLang, (n: number) => string> = {
+  es: (n) => `Elige una fecha. Cada precio es por todo el grupo, de 1 a ${n} personas.`,
+  en: (n) => `Choose a date. Each price covers the whole group, 1 to ${n} people.`,
+  pt: (n) => `Escolha uma data. Cada preço é pelo grupo inteiro, de 1 a ${n} pessoas.`,
+  fr: (n) => `Choisissez une date. Chaque prix couvre tout le groupe, de 1 à ${n} personnes.`,
+  de: (n) => `Wählen Sie ein Datum. Jeder Preis gilt für die ganze Gruppe, 1 bis ${n} Personen.`,
+  it: (n) => `Scegli una data. Ogni prezzo vale per tutto il gruppo, da 1 a ${n} persone.`,
 };
 
 /** Personas de la URL (adultos 1–20, niños y bebés 0–20); lo inválido vuelve al valor por omisión. */
@@ -259,7 +259,8 @@ export function tangolSteps(i: {
   const people = tangolPeopleFromQuery(i.query, i.prefill);
   const cal = tangolCalendar(i.rates, { today: i.today, now: i.now, months: i.months });
   const calendar = cal ? calendarViewInPesos(cal, i.fx, i.lang) : null; // REQ-11324
-  if (calendar) calendar.copy = { ...calendar.copy, note: (cupoDelGrupo(i.rates.tourId) === null ? NOTA_ELIGE : NOTA_GRUPO)[i.lang] };
+  const cupo = cupoDelGrupo(i.rates.tourId); // REQ-12334
+  if (calendar) calendar.copy = { ...calendar.copy, note: cupo === null ? NOTA_ELIGE[i.lang] ?? NOTA_ELIGE.es : (NOTA_GRUPO[i.lang] ?? NOTA_GRUPO.es)(cupo) };
 
   const pedida = uno(i.query, "fecha");
   const fecha = pedida && FECHA.test(pedida) ? pedida : null;
@@ -284,7 +285,7 @@ export function tangolSteps(i: {
     options,
     option,
     cancelText: i.cancelText ?? null,
-    group: cupoDelGrupo(i.rates.tourId) !== null, // REQ-12334
+    group: cupoDelGrupo(i.rates.tourId), // REQ-12334
     people,
     ages: i.ages,
     childrenOffered,

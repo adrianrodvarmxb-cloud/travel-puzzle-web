@@ -1,4 +1,5 @@
 // REQ-10777: adaptador de Tangol contra un fixture real (D1 de producción, 17-11-2026, datos públicos).
+import { providerPriceText } from "../lib/readers/common";
 import { describe, expect, it } from "vitest";
 import fixture from "../../../tests/fixtures/tangol/tour-43-glaciar-perito-moreno.json";
 import { tangolToFicha, type TangolInput } from "./tangol";
@@ -129,7 +130,8 @@ describe("REQ-12334: precio por grupo de Tangol", () => {
   it("REQ-12334: un tour con tarifa de grupo dice «por grupo» y se reserva en línea", () => {
     const b = base();
     const f = tangolToFicha({ ...b, row: { ...b.row, externalId: 9974 } });
-    expect(f.price?.per).toBe("group");
+    expect(f.price).toMatchObject({ per: "group", upTo: 7 });
+    expect(providerPriceText(f.price, "es")).toContain("por grupo de hasta 7 personas");
     expect(f.booking).toMatchObject({ mode: "request", chargedBy: "travelpuzzle" });
   });
 });

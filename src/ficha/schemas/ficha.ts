@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { FichaModel } from "../lib/model";
 
 const term = z.object({ slug: z.string().min(1), label: z.string().min(1) });
-const price = z.object({ amount: z.number().finite().nonnegative(), currency: z.string().length(3), per: z.enum(["person", "group", "total"]) });
+const price = z.object({ amount: z.number().finite().nonnegative(), currency: z.string().length(3), per: z.enum(["person", "group", "total"]), upTo: z.number().int().positive().optional() });
 const lat = z.number().min(-90).max(90);
 const lng = z.number().min(-180).max(180);
 

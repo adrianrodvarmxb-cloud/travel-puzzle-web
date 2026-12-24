@@ -99,3 +99,4 @@ Excepción de Adri a la compra como invitado que recomienda Baymard: se compra c
 |---|---|---|
 | UX-99 | Con la fecha ya elegida, el límite para cancelar sin cargo se dice con día y hora local; el viajero no hace la cuenta. Sin hora de salida, solo el plazo del proveedor. | [NN 10 principios](https://www.nngroup.com/articles/ten-usability-heuristics/) (5 y 6: evitar errores y no obligar a recordar) |
 | UX-100 | Si el total se ve en otra moneda, junto a él va el monto y la moneda en que se cobra. | [NN 10 principios](https://www.nngroup.com/articles/ten-usability-heuristics/) (1: nada con consecuencias sin avisar), REQ-11837 |
+| UX-101 | Un precio por grupo dice siempre cuántas personas cubre («por grupo de hasta 7 personas») y, en el paso de personas, que de 1 a ese cupo se paga lo mismo. | [NN 10 principios](https://www.nngroup.com/articles/ten-usability-heuristics/) (2: hablar como el usuario), REQ-12334 |

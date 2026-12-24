@@ -1,4 +1,5 @@
 import { cancellationSummary } from '@/ficha/lib/cancellation';
+import { GRUPO_COPY } from '@/booking/lib/grupo-copy';
 import type { FichaLang } from '@/ficha/lib/model';
 import type { QuoteLineKind, QuoteReason, TangolStepsModel } from '@/booking/lib/tangol-steps';
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
@@ -146,9 +147,10 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
           </ul>
           <p className="mt-3 flex justify-between text-lg font-bold"><span>{c.total}</span><span>{v.total}</span></p>
           {v.note && <p className="mt-1 text-xs text-white/70">{v.equivale ? `${v.equivale} · ` : ""}{v.note}</p> /* REQ-11458 */}
+          {t.group && <p data-grupo="" className="mt-2 text-sm font-semibold text-white">{GRUPO_COPY[lang].nota(t.group)}</p> /* REQ-12334 */}
         </div>
       )}
-      {q && !q.ok && q.reason && <p data-motivo={q.reason} className="text-sm text-white/80">{c.reason[q.reason]}</p>}
+      {q && !q.ok && q.reason && <p data-motivo={q.reason} className="text-sm text-white/80">{q.reason === 'no-range' && t.group ? GRUPO_COPY[lang].excede(t.group) /* REQ-12334 */ : c.reason[q.reason]}</p>}
       {t.nextHref && <a data-siguiente="" href={t.nextHref} className={boton}>{c.next}</a>}
     </div>
   );
