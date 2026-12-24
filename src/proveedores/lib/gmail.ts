@@ -11,7 +11,7 @@ export interface GmailCredencial { client_id: string; client_secret: string; ref
 /** REQ-11295: el scope es solo lectura. */
 export const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
 /** REQ-11295: topes por corrida (el workflow corre cada hora en horario de oficina). */
-export const TOPES = { hilosPorProveedor: 5, hilos: 15, mensajes: 40, bytesAdjunto: 15 * 1024 * 1024, enviados: 30 } as const;
+export const TOPES = { hilosPorProveedor: 5, hilos: 15, mensajes: 40, recibidos: 50, bytesAdjunto: 15 * 1024 * 1024, enviados: 30 } as const;
 /** REQ-11295: sin lectura previa del proveedor, se leen los últimos 30 días; nunca más de 90. */
 export const DIAS = { porOmision: 30, maximo: 90, margen: 1 } as const;
 /** REQ-11295: marca del origen en `ProveedorMensaje.resumen` (sin migración; igual que «[borrador programado …]»). */
@@ -96,6 +96,8 @@ export function decodificarBase64Url(s: string): Uint8Array {
 
 const charsetDe = (ct?: string) => /charset="?([^";\s]+)"?/i.exec(ct ?? "")?.[1]?.toLowerCase() ?? "utf-8";
 function texto(bytes: Uint8Array, charset: string): string {
+  // REQ-12269: la API de Gmail suele entregar UTF-8 aunque el encabezado diga latin-1 («€» salía «â‚¬»).
+  if (/^(iso-8859|windows-12|us-ascii|latin)/.test(charset)) try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { /* no es UTF-8 */ }
   try { return new TextDecoder(charset).decode(bytes); } catch { return new TextDecoder("utf-8").decode(bytes); }
 }
 
@@ -122,9 +124,9 @@ export function quitarCitado(t: string): string {
   const corte = (i: number) => {
     const l = lineas[i].trim();
     const dos = `${l} ${(lineas[i + 1] ?? "").trim()}`;
-    if (/^-{2,}\s*(original message|mensaje original|forwarded message|mensaje reenviado)\s*-{2,}$/i.test(l)) return true;
+    if (/^-{2,}\s*(original message|mensaje original|forwarded message|mensaje reenviado|原始邮件)\s*-{2,}$/i.test(l)) return true;
     if (/^(on|el)\s.+(wrote|escribió|escribio):$/i.test(l) || /^(on|el)\s.+(wrote|escribió|escribio):$/i.test(dos)) return true;
-    if (/^(from|de):\s/i.test(l)) return lineas.slice(i + 1, i + 5).some((x) => /^(sent|enviado|date|fecha):\s/i.test(x.trim()));
+    if (/^(from|de|发件人)\s?:/i.test(l)) return lineas.slice(i + 1, i + 5).some((x) => /^(sent|enviado|enviado el|envoyé|date|fecha|发送时间)\s?:/i.test(x.trim()));
     return false;
   };
   const fin = lineas.findIndex((_, i) => corte(i));

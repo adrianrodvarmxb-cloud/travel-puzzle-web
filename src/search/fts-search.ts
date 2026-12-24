@@ -1,5 +1,5 @@
 /** REQ-048: búsqueda FTS5 en D1. Recibe la base por parámetro (DIP); la ruta arma las dependencias. */
-import { ftsQueries, INDEX_INCOMPLETE_SQL, placeNamesSql, RANGE_ROWS, rangeChangedSql, ROWS_DELETE_SQL, rowsInsertSql, SEARCH_SQL } from "./lib/fts-query";
+import { ftsQueries, INDEX_INCOMPLETE_SQL, placeNamesSql, RANGE_ROWS, rangeChangedSql, ROWS_DELETE_SQL, rowsInsertSql, SEARCH_SQL, TAIL_DELETE_SQL } from "./lib/fts-query";
 import { ftsStemQueries, SEARCH_STEM_SQL, STEM_SOURCE_SQL, stemText } from "./lib/fts-stem";
 import type { SynonymMap } from "./lib/synonyms";
 
@@ -42,8 +42,7 @@ export async function rebuildTourSearch(db: D1Batch, { stem = false, size = RANG
     JSON.stringify(Object.fromEntries((await db.prepare(placeNamesSql(table)).bind().all()).results.map((r) => [String(r.id), String(r.names ?? "")])));
   const places = [await names("City"), await names("Country")];
   let stems = 0;
-  // lo que sobra después de la última traducción
-  await db.prepare(`DELETE FROM "TourSearch" WHERE rowid > ?1`).bind(max).run();
+  await db.prepare(TAIL_DELETE_SQL).bind(max).run();
   for (let from = Math.floor(max / size) * size; from >= 0; from -= size) {
     const range = [from, from + size - 1];
     const source: unknown[] = [...places];

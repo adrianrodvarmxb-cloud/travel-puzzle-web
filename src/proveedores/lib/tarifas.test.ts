@@ -14,6 +14,22 @@ describe("REQ-1672: detectar y leer el aviso de cambio de tarifa", () => {
     expect(pareceCambioTarifa("Rates", "Please note our new rate for Kerala: 850 USD")).toBe(true);
     expect(pareceCambioTarifa("Fotos", "Les mando las fotos del hotel")).toBe(false);
   });
+  // Formas de los 57 avisos falsos que había en producción el 23-12-2026 (textos parafraseados).
+  it.each([
+    ["Nuevo Portafolio 2027 - 2028", "Nuestras tarifas son netas. Pedí un archivo actualizado de imágenes. Con tarjeta hay un suplemento del 3 %."],
+    ["Acuerdo", "El precio es ajustable por tipo de cambio hasta 30 días antes; pago en USD 45 días antes."],
+    ["Contrato", "Valida que los correos para notificar los cambios de tarifas estén creados. Te llamo a las 10."],
+    ["Programa de verano 2027", "Las tarifas de las tablas son indicativas porque son dinámicas. Pedimos un depósito de 1.000 €."],
+    ["EURORUTAS", "Tenemos nuevos programas cargados en la web a muy buen precio. Las reservas se pagan 35 días antes."],
+    ["Partner booking platform", "The 20% is calculated on the in-city price. All products have a 24-hour refund policy."],
+    ["Tarifario 2027", "El tarifario 2027 tiene vigencia del 1 de enero al 31 de diciembre de 2027. El tour cuesta USD 70."],
+  ])("REQ-1672: hablar de tarifas no es avisar un cambio (%s)", (asunto, texto) => {
+    expect(pareceCambioTarifa(asunto, texto)).toBe(false);
+  });
+  it("REQ-1672: un cambio con fecha y sin monto sí cuenta", () => {
+    expect(pareceCambioTarifa("Aviso", "Nuestros precios suben a partir del 1 de abril de 2027.")).toBe(true);
+    expect(pareceCambioTarifa("Notice", "Our rates will increase from April 1st.")).toBe(true);
+  });
   it("REQ-1672: lee antes, después, moneda y fecha", () => {
     expect(leerCambio("A partir del 1 de abril de 2027, el Triángulo de Oro sube de 1,000 a 1,080 USD.", "2026-11-11")).toEqual({ netoAntes: 1000, netoNuevo: 1080, moneda: "USD", desde: "2027-04-01" });
     expect(leerCambio("Kerala now costs EUR 850, effective from April 1st", "2026-11-11")).toMatchObject({ netoNuevo: 850, moneda: "EUR", desde: "2027-04-01" });
