@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { useModalFocus } from '@/lib/use-modal-focus';
 import { filtersCopy } from '@/tours/lib/filters-copy';
 import { FILTERS_DESKTOP_CLASS } from '@/tours/lib/filters-layout';
 
@@ -11,6 +12,8 @@ import { FILTERS_DESKTOP_CLASS } from '@/tours/lib/filters-layout';
  */
 export function FiltersSheet({ open, onClose, onClear, count, lang, children }: { open: boolean; onClose: () => void; onClear: () => void; count: number; lang: string; children: ReactNode }) {
     const c = filtersCopy(lang);
+    const panel = useRef<HTMLDivElement>(null);
+    useModalFocus(panel, onClose, open); // REQ-12354
     useEffect(() => {
         if (!open) return;
         const mq = window.matchMedia('(max-width: 1023px)');
@@ -18,7 +21,7 @@ export function FiltersSheet({ open, onClose, onClear, count, lang, children }: 
         return () => { document.body.style.overflow = ''; };
     }, [open]);
     return (
-        <div className={open ? 'fixed inset-0 z-[60] flex flex-col bg-[#0A1330] lg:static lg:z-auto lg:block lg:bg-transparent' : FILTERS_DESKTOP_CLASS} role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-label={c.title}>
+        <div ref={panel} className={open ? 'fixed inset-0 z-[60] flex flex-col bg-[#0A1330] lg:static lg:z-auto lg:block lg:bg-transparent' : FILTERS_DESKTOP_CLASS} role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-label={c.title}>
             <div className="flex items-center gap-3 border-b border-white/10 px-4 py-4 lg:hidden">
                 <button type="button" onClick={onClose} aria-label={c.back} className="rounded-full px-2 py-1 text-2xl text-white">←</button>
                 <p className="flex-1 text-center font-display text-xl font-bold text-white">{c.title}</p>

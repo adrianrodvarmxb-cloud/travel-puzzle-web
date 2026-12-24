@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useModalFocus } from '@/lib/use-modal-focus';
 import { mosaicLayout } from '@/trips/lib/gallery-layout';
 import { imgLoading, transformedSrc, transformedSrcSet, HERO_WIDTHS } from '@/perf/lib/image';
 
@@ -35,13 +36,10 @@ export function TripGallery({ images, title }: { images: Img[]; title: string })
 
 /** Visor a pantalla completa: la galería anterior (foto grande + flechas + miniaturas), ahora dentro de un modal. */
 export function GalleryViewer({ images, title, start, onClose }: { images: Img[]; title: string; start: number; onClose: () => void }) {
-    useEffect(() => {
-        const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-        window.addEventListener('keydown', k);
-        return () => window.removeEventListener('keydown', k);
-    }, [onClose]);
+    const dialog = useRef<HTMLDivElement>(null);
+    useModalFocus(dialog, onClose); // REQ-12353
     return (
-        <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0A1330]/95 p-4" onClick={onClose}>
+        <div ref={dialog} role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0A1330]/95 p-4" onClick={onClose}>
             <div className="w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
                 <div className="mb-2 flex justify-end">
                     <button type="button" onClick={onClose} aria-label="Cerrar" className="h-11 w-11 rounded-full bg-white/10 text-white hover:bg-white/20">✕</button>

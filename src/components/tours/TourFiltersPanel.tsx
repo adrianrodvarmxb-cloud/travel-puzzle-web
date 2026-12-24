@@ -28,6 +28,7 @@ export const TourFiltersPanel: React.FC<TourFiltersPanelProps> = ({
   hidePrice = false,
 }) => {
   const cityId = React.useId(); // REQ-11597
+  const countryId = React.useId(); // REQ-12352
   const { t } = useLanguage();
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -90,10 +91,11 @@ export const TourFiltersPanel: React.FC<TourFiltersPanelProps> = ({
 
         {/* Country */}
         <div>
-          <label className="block text-sm font-medium mb-2">
+          <label htmlFor={countryId} className="block text-sm font-medium mb-2">
             {t('tours.filters.country')}
           </label>
           <SearchDropdown
+            id={countryId}
             placeholder={t('tours.filters.allCountries')}
             value={selectedCountryName || undefined}
             onValueChange={(value) => {

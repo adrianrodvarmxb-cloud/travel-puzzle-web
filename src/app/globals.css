@@ -301,3 +301,8 @@ body {
   .xc-foot { @apply mt-2 flex items-center justify-between gap-3 border-t border-white/10 pt-2.5 text-sm; }
   .xc-prov { @apply min-w-0 truncate text-right text-xs text-[#A9B6D6]; }
 }
+
+/* REQ-12355: con la barra fija abajo, el foco del teclado queda arriba de ella y no tapado. */
+@media (max-width: 1023px) {
+  html:has([data-barra-celular]), html:has([data-barra-carrito]) { scroll-padding-bottom: 7rem; }
+}
