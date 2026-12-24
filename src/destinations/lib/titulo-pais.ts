@@ -19,5 +19,5 @@ export function descripcionPais(country: CountryNode, lang: SupportedLanguage, c
   if (lang !== "es" || country.iso2 === "MX") return null;
   const que = tieneCircuitos(country) ? "Circuitos, tours y free tours" : "Tours y free tours";
   const donde = mas ? `${ciudades.replace(/ y (?!.* y )/, ", ")} y más` : ciudades; // un solo «y»: «París, Niza, Lyon y más»
-  return `${que} en ${donde}. Compara con el precio en pesos a la vista y arma tu viaje desde México con un asesor por WhatsApp.`;
+  return `${que} en ${donde}. Compara con el precio en pesos a la vista y arma tu viaje desde México con Mila, asistente con IA, por WhatsApp.`;
 }

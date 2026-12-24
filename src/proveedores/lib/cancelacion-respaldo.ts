@@ -59,5 +59,11 @@ export const POLITICA_POR_AGENCIA: Readonly<Record<string, { type: "standard"; f
 
 // REQ-11465
 export const colchonHoras = (agencyId: string | null | undefined): number => (agencyId ? COLCHON_CANCELACION_HORAS[agencyId]?.horas ?? 0 : 0);
+/** REQ-11835: lo que dicen el comprobante, el carrito y Mila cuando la ficha dice «Ver política»: sin porcentajes que el proveedor no fijó. */
+export const NOTA_VER_POLITICA = {
+  note: "La devolución depende de los servicios incluidos (vuelos, entradas o fechas especiales): el operador fija por escrito el monto para tu reserva.",
+  noteEn: "Your refund depends on the services included (flights, tickets or special dates): the operator sets the amount for your booking in writing.",
+} as const;
+
 // REQ-11465
 export const verPolitica = (tripId: string): boolean => tripId in CANCELACION_VER_POLITICA;

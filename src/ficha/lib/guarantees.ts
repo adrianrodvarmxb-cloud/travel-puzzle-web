@@ -22,6 +22,7 @@
  * - Siempre: enlace a /terminos. El ancla del apartado de cada proveedor se pasa cuando exista (REQ-3345); sin ella,
  *   el enlace va a la página completa.
  */
+import { verPolitica } from "@/proveedores/lib/cancelacion-respaldo"; // REQ-11965
 import { OPERATOR_AT_END, bookedWithAndOperatedLabel, soldAndOperatedLabel } from "./operator"; // REQ-11189 REQ-11209
 import { LEGAL_PATHS } from "@/legal/lib/labels";
 import { NO_SHOW_G } from "@/legal/lib/no-show";
@@ -68,7 +69,7 @@ const EXCURSION_TIPOS = new Set(["excursion-dia", "excursion-de-un-dia", "visita
 /** Garantías específicas de la ficha, en orden; [] si no tiene. */
 // REQ-10804
 export function guaranteesFor(
-  f: Pick<FichaModel, "provider" | "section" | "taxonomy" | "price" | "booking"> & Partial<Pick<FichaModel, "providerId" | "lang">>,
+  f: Pick<FichaModel, "provider" | "section" | "taxonomy" | "price" | "booking"> & Partial<Pick<FichaModel, "providerId" | "lang" | "id">>,
   opts: { freetourGuarantees?: boolean; providerGuarantees?: boolean } = {},
 ): FichaGuarantee[] {
   const tipo = f.taxonomy.tipo?.slug ?? "";
@@ -81,7 +82,10 @@ export function guaranteesFor(
   if (f.provider === TRIP_PROVIDER || tipo === "circuito") {
     // REQ-10889 (REQ-10888, «Solo las del proveedor»): en viajes de agencia, con la bandera, ya no sale el §L «circuito»
     // ni PROFECO; solo lo que consta del proveedor. Sin dato, nada (el bloque lleva solo el enlace a /terminos).
-    if (opts.providerGuarantees === true) return providerGuaranteesFor({ providerId: f.providerId ?? null, lang: f.lang ?? "es" });
+    if (opts.providerGuarantees === true) {
+      const hechos = providerGuaranteesFor({ providerId: f.providerId ?? null, lang: f.lang ?? "es" });
+      return verPolitica(f.id ?? "") ? hechos.filter((g) => g.id !== "proveedor-cancelacion") : hechos; // REQ-11965: caso por caso, sin tabla general
+    }
     return [{ id: "circuito", text: GUARANTEE_L.circuito }];
   }
   if (tipo === "entradas") return [{ id: "boletos", text: GUARANTEE_L.boletos }];

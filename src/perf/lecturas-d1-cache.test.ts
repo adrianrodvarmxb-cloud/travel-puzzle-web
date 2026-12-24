@@ -49,9 +49,9 @@ describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
     }
   });
   // Reporte de D1 del 17-12-2026 (run 50067639290): Trip + Agency de las ciudades de Big Bus, 6,042 lecturas × 558 filas sin caché.
-  it("REQ-11454: las ciudades de los complementos se cachean 3 h, como el árbol de destinos (sin idioma; fuera de KV por el gate A: no son datos pesados) en las 3 páginas que las leen", () => {
+  it("REQ-11454: las ciudades de los complementos se cachean 3 h, como el árbol de destinos (sin idioma, en KV) en las 3 páginas que las leen", () => {
     expect(POLICY.companionCities.ttlSec).toBe(POLICY.destinos.ttlSec);
-    expect(KV_FAMILIES).not.toContain("providerCities");
+    expect(KV_FAMILIES).toContain("providerCities");
     expect(readFileSync("src/companions/cities-cache.ts", "utf8")).toMatch(/cacheKey\("providerCities"[^)]*\), POLICY\.companionCities/);
     for (const p of ["src/app/destinos/[pais]/[ciudad]/page.tsx", "src/app/traslados/page.tsx", "src/app/arma-tu-viaje/page.tsx"]) {
       expect(readFileSync(p, "utf8")).toMatch(/providerCities\(db, e\.provider, providerCitiesMemo\)/);
@@ -83,5 +83,18 @@ describe("REQ-11412: menos lecturas de D1 por rearmados de caché", () => {
   });
   it("REQ-11412: los listados de /tours siguen en 5 min (filtros y búsqueda frescos)", () => {
     expect(POLICY.toursList.ttlSec).toBe(300);
+  });
+});
+
+// Reporte por minuto del 22-12-2026 (run 51217353741): cada familia de KV corresponde a una llave que el código usa de verdad.
+describe("REQ-11454: las listas cortas de los crons y de las páginas comparten la copia de KV", () => {
+  it.each([
+    ["ciudadesDeViaje", "src/destinations/lib/ciudades-de-cache.ts"], ["viajes-sitemap", "src/destinations/server.ts"],
+    ["countryCodes", "src/app/tours/page.tsx"], ["traduccionesPendientes", "src/traducciones/deps.ts"], ["tablaPractica", "src/traducciones/deps.ts"],
+    ["viajesPublicados", "src/traducciones/deps.ts"], ["descripcionesPendientes", "src/seo/descripciones-deps.ts"], ["tablaDescripciones", "src/seo/descripciones-deps.ts"],
+    ["descripcionesLargasPendientes", "src/seo/descripcion-larga-deps.ts"], ["reviewsStale", "src/reviews/service.ts"],
+  ])("REQ-11454: %s", (family, file) => {
+    expect(KV_FAMILIES).toContain(family);
+    expect(readFileSync(file, "utf8")).toMatch(new RegExp(`["']${family}[?"']`));
   });
 });

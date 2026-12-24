@@ -1,4 +1,4 @@
-# REQ-003 (INC-001): en cada PR se sube una versión SIN tráfico y se le corre la prueba de humo
+# REQ-003 (INC-001) y REQ-12236: en cada PR se levanta el Worker en el runner y se le corre la prueba de humo
 # con navegador real (390 y 1366 px). Producción no cambia. Si falla, el PR no se debe fusionar.
 name: Prueba de humo (PR)
 
@@ -92,13 +92,14 @@ jobs:
             echo "Hay $n publicación(es) de main en curso; espero 30 s ($i/40)."; sleep 30
           done
           echo "::warning::main sigue publicando después de 20 min; se sube de todos modos."
-      - name: Subir versión (sin tráfico)
+      # REQ-12236: el PR ya no sube versiones (cada una quedaba pública con datos reales). El Worker construido corre en
+      # el runner, con la base y las fotos de producción por «remote bindings»; la caché KV es local.
+      - name: Levantar el sitio (sin subir versión)
         id: version
-        run: |
-          npx opennextjs-cloudflare upload --preview-alias "pr-${{ github.event.pull_request.number }}" 2>&1 | tee upload.log || npx opennextjs-cloudflare upload 2>&1 | tee upload.log
-          url=$(grep -oE "https://[a-z0-9-]+-travel-puzzle-web\.[a-z0-9-]+\.workers\.dev" upload.log | tail -1)
-          if [ -z "$url" ]; then echo "::error::No se obtuvo la URL de preview."; exit 1; fi
-          echo "url=$url" >> "$GITHUB_OUTPUT"
+        env:
+          FREETOUR_EMAIL: ${{ secrets.FREETOUR_EMAIL }}
+          FREETOUR_PASSWORD: ${{ secrets.FREETOUR_PASSWORD }}
+        run: bash src/scripts/levantar-sitio.sh
       # REQ-10943 (INC-029, opción A del PO, 26-11-2026): la primera petición a «/en» del preview recién subido devolvía 503
       # (arranque en frío) y tumbaba el contrato de idioma. Se calientan «/» y «/en» antes; este paso no decide nada:
       # un 503 real en el contrato sigue contando a la primera (REQ-1579).
@@ -123,6 +124,12 @@ jobs:
       # REQ-1564: la carga inicial (sin scroll) a 390 y 1366 px no descarga imágenes fuera de la pantalla.
       - name: Imágenes fuera de pantalla (REQ-1564)
         run: npx tsx src/scripts/offscreen-images.ts "${{ steps.version.outputs.url }}" / /tours /viajes/reino-unido/bus-turistico-hop-on-hop-off-en-londres-bbt-gb-m01-010 /destinos/mx/ciudad-de-mexico /destinos/ar/el-calafate/minitrekking-glaciar-perito-moreno
+      - name: Cerrar el sitio local
+        if: always()
+        run: |
+          pkill -f "wrangler dev" || true
+          rm -f .dev.vars wrangler.ci.jsonc
+          [ -f wrangler-dev.log ] && grep -iE "error|exception" wrangler-dev.log | head -60 || true
       - name: Evidencia de la prueba de humo
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
