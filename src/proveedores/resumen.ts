@@ -3,7 +3,7 @@ import { textoResumen } from "./lib/resumen";
 import { siguienteAccion } from "./lib/seguimiento";
 import type { ProveedoresRepo } from "./repository";
 
-export interface DepsResumen { repo: ProveedoresRepo; avisar: (numero: string, texto: string) => Promise<void>; destinos: string[]; hoy: string }
+export interface DepsResumen { repo: ProveedoresRepo; avisar: (numero: string, texto: string) => Promise<void>; destinos: string[]; hoy: string; traducir?: (texto: string) => Promise<string> /* REQ-12268 */ }
 
 export async function mandarResumen(deps: DepsResumen): Promise<{ enviados: number; errores: string[] }> {
   const desde = new Date(Date.parse(deps.hoy) - 7 * 86_400_000).toISOString();
@@ -17,7 +17,9 @@ export async function mandarResumen(deps: DepsResumen): Promise<{ enviados: numb
       if (a === "recordatorio" || a === "reintento") { proximos.push(`${a === "recordatorio" ? "Recordatorio" : "Reintento"} a ${p.nombre} (${dia.slice(0, 10)})`); break; }
     }
   }
-  const texto = textoResumen({ proveedores, mensajes, documentos, proximos });
+  const t = deps.traducir;
+  const enEspanol = t ? await Promise.all(mensajes.map(async (m) => (m.direccion === "entrada" && m.tipo === "respuesta" ? { ...m, resumen: await t(m.resumen.replace(/^\[gmail\]\s*/, "")) } : m))) : mensajes; // REQ-12268
+  const texto = textoResumen({ proveedores, mensajes: enEspanol, documentos, proximos });
   const r = { enviados: 0, errores: [] as string[] };
   for (const n of deps.destinos) {
     try { await deps.avisar(n, texto); r.enviados++; } catch (e) { r.errores.push(`${n}: ${(e as Error).message}`); }
