@@ -88,6 +88,11 @@ interface RawMeeting { name?: unknown; instructions?: unknown }
 const CONDICIONES_ESPECIALES: Record<string, string> = {
   es: "La cancelación de esta experiencia depende de los servicios incluidos (vuelos, entradas o fechas especiales). Pregúntale a Mila por las condiciones de tu fecha antes de reservar.",
   en: "Cancellation for this experience depends on the services included (flights, tickets or special dates). Ask Mila about the conditions for your date before booking.",
+  // REQ-12349
+  pt: "O cancelamento desta experiência depende dos serviços incluídos (voos, ingressos ou datas especiais). Pergunte à Mila pelas condições da sua data antes de reservar.",
+  fr: "L'annulation de cette expérience dépend des services inclus (vols, billets d'entrée ou dates spéciales). Demandez à Mila les conditions pour votre date avant de réserver.",
+  de: "Die Stornierung dieses Erlebnisses hängt von den enthaltenen Leistungen ab (Flüge, Eintrittskarten oder besondere Termine). Fragen Sie Mila vor der Buchung nach den Bedingungen für Ihren Termin.",
+  it: "La cancellazione di questa esperienza dipende dai servizi inclusi (voli, biglietti o date speciali). Chiedi a Mila le condizioni per la tua data prima di prenotare.",
 };
 
 // REQ-10890: «partial» y «none» salen con su texto real en el idioma de la ficha (`tripCopy`), nunca la clave interna

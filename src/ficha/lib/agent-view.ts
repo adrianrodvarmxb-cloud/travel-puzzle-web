@@ -8,6 +8,7 @@
  * - Texto plano para el prompt, en el idioma de la ficha (es/en; los demás usan inglés), sin HTML.
  * Puro.
  */
+import { unidadPrecio } from "./unidad-precio";
 import { FREETOUR_PROVIDER } from "./blocks";
 import { cancellationSummary } from "./cancellation";
 import { keyFactsRows } from "./key-facts";
@@ -75,7 +76,7 @@ const COPY = {
   en: { ref: "Code", place: "Where", duration: "Duration", langs: "Guide language", price: "Price", free: "Free", per: { person: "per person", group: "per group", total: "in total" }, cancel: "Cancellation", meeting: "Meeting point", includes: "Includes", excludes: "Not included", options: "Options", operator: "Operated locally by", book: "Book", request: "booked on request from the page", advisor: "booked with an advisor", noPrice: "no price" },
 };
 
-const priceText = (p: FichaPrice | null, c: (typeof COPY)["es"], lang: FichaModel["lang"]): string => (p === null ? c.noPrice : p.amount <= 0 ? c.free : `${formatAmount(p.amount, p.currency, lang)} ${c.per[p.per]}`);
+const priceText = (p: FichaPrice | null, c: (typeof COPY)["es"], lang: FichaModel["lang"]): string => (p === null ? c.noPrice : p.amount <= 0 ? c.free : `${formatAmount(p.amount, p.currency, lang)} ${unidadPrecio(p, c.per, lang)}`);
 
 /** Texto corto para el prompt de Mila; null si la ficha no puede llegar a Mila. */
 // REQ-10825
