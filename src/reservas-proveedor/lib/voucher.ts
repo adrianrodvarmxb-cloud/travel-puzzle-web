@@ -131,6 +131,14 @@ export function listaDe(raw: unknown): string[] {
   return Array.isArray(a) ? a.filter((x): x is string => typeof x === "string" && x.trim().length > 0).map((x) => x.trim()) : [];
 }
 
+const CANCELACION_OPERADOR = {
+  es: "Importe que el operador fijó para tu reserva", en: "Amount set by the operator for your booking", pt: "Valor definido pelo operador para sua reserva",
+  fr: "Montant fixé par l'opérateur pour votre réservation", de: "Vom Veranstalter für Ihre Buchung festgelegter Betrag", it: "Importo stabilito dall'operatore per la tua prenotazione",
+} as const;
+/** REQ-12390: lo que el operador escribió sobre la cancelación de esa reserva (REQ-11871), tal cual, junto a la política. */
+export const lineaCancelacion = (texto: string | undefined, idioma: keyof typeof CANCELACION_OPERADOR): string[] =>
+  texto?.trim() ? [`${CANCELACION_OPERADOR[idioma]}: ${texto.trim()}`] : [];
+
 const mapa = (punto: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(punto)}`;
 
 /** REQ-11386: el pie legal con enlaces (mismo que renderShell) para el texto plano. */

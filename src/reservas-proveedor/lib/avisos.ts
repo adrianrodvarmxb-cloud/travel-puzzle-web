@@ -4,7 +4,7 @@ import { armarCorreo, type Correo } from "@/proveedores/lib/correo";
 import { firmaSeguimiento } from "@/proveedores/lib/metodo-seguimiento";
 import { bloqueosSolicitud, horaProveedor, saludoDe, traeDatosDeDinero } from "./solicitud";
 import type { Trato } from "./config";
-import type { MotivoRevision } from "./estado";
+import { motivosCierran, type MotivoRevision } from "./estado";
 import { asuntoDinero, lineaDinero, type ResultadoDinero } from "./dinero";
 
 /** Cuando no se movió dinero (o no aplica), cada aviso lo dice para que el PO lo haga a mano. REQ-11317/11318 ponen la línea real. */
@@ -51,6 +51,9 @@ export function avisoRespuestaEnlace(r: Ref, p: { estado: "confirmada" | "revisi
     p.cancelacion ? `Cancelación y partes no reembolsables: ${p.cancelacion}` : "", // REQ-11871
     p.nota ? `Nota del proveedor: ${p.nota}` : "",
     dinero ? lineaDinero(dinero, p.numero) : SIN_DINERO,
+    // REQ-12390
+    p.estado === "revision" ? (motivosCierran(p.motivos) ? "Cuando el cliente acepte, cobra desde /admin/solicitudes: la reserva queda confirmada y le llega su comprobante."
+      : "Si la cobras desde el panel solo le llega el recibo del pago: pídele al operador que confirme lo pedido y mándale el comprobante.") : "",
   ];
   const corto = { confirmada: "confirmó", rechazada: "no hay lugar", revision: "revisar" }[p.estado];
   return { asunto: (dinero && asuntoDinero(r, dinero)) || `Reserva ${r.folio}: ${r.proveedor} ${corto}`, texto: lineas.filter(Boolean).join("\n") };

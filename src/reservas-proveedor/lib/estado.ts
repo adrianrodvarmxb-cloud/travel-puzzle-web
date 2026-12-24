@@ -58,6 +58,14 @@ export function motivosExtra(e: Extra): MotivoRevision[] {
     ...(e.cancelacion ? ["cancelacion" as const] : [])];
 }
 
+// REQ-12390: con estos motivos lo confirmado sigue siendo lo pedido (el punto ya es el del operador); con otra fecha, hora o personas, no.
+const CERRABLES: readonly string[] = ["punto", "nota", "precio", "cancelacion"] satisfies MotivoRevision[];
+export const motivosCierran = (m: readonly string[] = []) => m.length > 0 && m.every((x) => CERRABLES.includes(x));
+/** REQ-12390: ¿cobrarla desde el panel (OK del PO) la confirma? Solo si el operador ya dio su número por el enlace y nada pedido cambió. */
+export const seCierraAlCobrar = (s: { estado: EstadoSolicitud; confirmacionProveedor: string | null; detalle: { motivos?: string[]; cambioDeFecha?: unknown; rechazoPorCorreo?: boolean; canceladaPorCliente?: string; reemplazadaPorCambio?: string } }) =>
+  s.estado === "revision" && !!s.confirmacionProveedor?.trim() && motivosCierran(s.detalle.motivos)
+  && !s.detalle.cambioDeFecha && !s.detalle.rechazoPorCorreo && !s.detalle.canceladaPorCliente && !s.detalle.reemplazadaPorCambio;
+
 export type Resultado =
   | { ok: true; estado: EstadoSolicitud; motivos: MotivoRevision[] }
   | { ok: false; motivo: "transicion_invalida" };
