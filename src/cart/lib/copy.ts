@@ -135,7 +135,7 @@ export interface CartCopy {
   eyebrow: string; tripTo: (city: string) => string; firstPiece: string; status: Record<"Confirmada" | "Solicitada", string>;
   addonsTitle: string; addonsLead: string; onRequest: string; from: string; perPerson: string; perGroup: string; askMila: string;
   emptyTitle: string; emptyLead: string; tripTitle: string; seeExperiences: string; addMore: string; startRail: string;
-  carouselTitle: string; addTransfer: string; transferPanel: string; close: string; usdPrices: string; byDay: string; remove: string; total: string;
+  carouselTitle: string; addTransfer: string; transferPanel: string; close: string; usdPrices: string; byDay: string; remove: string; /** REQ-11811 */ removeError: string; total: string;
   quotes: (n: number) => string; toQuote: string; quotePrice: string; cost0: string; fixedGroup: (label: string) => string; priceTbc: string;
   advisorQuotes: string; bookWith: (who: string) => string;
   /** REQ-11737: pantalla del carrito. */
@@ -152,7 +152,7 @@ const COPY: Record<CartLang, CartCopy> = {
     emptyTitle: "Tu viaje empieza con tu primera pieza", emptyLead: "Reserva un tour y desde el enlace de tu reserva te ayudamos a armar lo demás.",
     tripTitle: "Tu viaje", seeExperiences: "Ver experiencias", addMore: "Agregar más experiencias", startRail: "Experiencias para empezar tu viaje",
     carouselTitle: "Ya tienes tu primera pieza. ¿Armamos las demás?", addTransfer: "Agregar traslado", transferPanel: "Agrega tu traslado", close: "Cerrar", usdPrices: "precios en dólares (USD)",
-    byDay: "Tu viaje por día", remove: "Quitar", total: "Total",
+    byDay: "Tu viaje por día", remove: "Quitar", removeError: "No se pudo quitar. Inténtalo otra vez.", total: "Total",
     quotes: (n) => `${n === 1 ? "1 pieza por cotizar" : `${n} piezas por cotizar`}: Mila te confirma precio y disponibilidad.`,
     toQuote: "Por cotizar", quotePrice: "A cotizar", cost0: "Costo 0", fixedGroup: (l) => `Tarifa fija del grupo: ${l}`, priceTbc: "Precio por confirmar",
     advisorQuotes: "Te lo cotiza tu asesor de Travel Puzzle", bookWith: (w) => `Lo reservas con ${w}`,
@@ -166,7 +166,7 @@ const COPY: Record<CartLang, CartCopy> = {
     emptyTitle: "Your trip starts with your first piece", emptyLead: "Book a tour and, from your booking link, we'll help you plan the rest.",
     tripTitle: "Your trip", seeExperiences: "See experiences", addMore: "Add more experiences", startRail: "Experiences to start your trip",
     carouselTitle: "You have your first piece. Shall we add the rest?", addTransfer: "Add transfer", transferPanel: "Add your transfer", close: "Close", usdPrices: "prices in US dollars (USD)",
-    byDay: "Your trip day by day", remove: "Remove", total: "Total",
+    byDay: "Your trip day by day", remove: "Remove", removeError: "We couldn't remove it. Try again.", total: "Total",
     quotes: (n) => `${n === 1 ? "1 piece to be quoted" : `${n} pieces to be quoted`}: Mila will confirm price and availability.`,
     toQuote: "To be quoted", quotePrice: "Quote on request", cost0: "Free", fixedGroup: (l) => `Fixed group rate: ${l}`, priceTbc: "Price to be confirmed",
     advisorQuotes: "Your Travel Puzzle advisor will quote it", bookWith: (w) => `You book it with ${w}`,
@@ -180,7 +180,7 @@ const COPY: Record<CartLang, CartCopy> = {
     emptyTitle: "Sua viagem começa com sua primeira peça", emptyLead: "Reserve um tour e, pelo link da sua reserva, ajudamos você a montar o resto.",
     tripTitle: "Sua viagem", seeExperiences: "Ver experiências", addMore: "Adicionar mais experiências", startRail: "Experiências para começar sua viagem",
     carouselTitle: "Você já tem sua primeira peça. Vamos montar as outras?", addTransfer: "Adicionar traslado", transferPanel: "Adicione seu traslado", close: "Fechar", usdPrices: "preços em dólares (USD)",
-    byDay: "Sua viagem dia a dia", remove: "Remover", total: "Total",
+    byDay: "Sua viagem dia a dia", remove: "Remover", removeError: "Não foi possível remover. Tente de novo.", total: "Total",
     quotes: (n) => `${n === 1 ? "1 peça a orçar" : `${n} peças a orçar`}: a Mila confirma preço e disponibilidade.`,
     toQuote: "A orçar", quotePrice: "Sob orçamento", cost0: "Grátis", fixedGroup: (l) => `Tarifa fixa do grupo: ${l}`, priceTbc: "Preço a confirmar",
     advisorQuotes: "Seu assessor da Travel Puzzle faz o orçamento", bookWith: (w) => `Você reserva com ${w}`,
@@ -194,7 +194,7 @@ const COPY: Record<CartLang, CartCopy> = {
     emptyTitle: "Votre voyage commence par votre première pièce", emptyLead: "Réservez une visite et, depuis le lien de votre réservation, nous vous aidons à organiser le reste.",
     tripTitle: "Votre voyage", seeExperiences: "Voir les expériences", addMore: "Ajouter d’autres expériences", startRail: "Des expériences pour commencer votre voyage",
     carouselTitle: "Vous avez votre première pièce. On compose la suite ?", addTransfer: "Ajouter un transfert", transferPanel: "Ajoutez votre transfert", close: "Fermer", usdPrices: "prix en dollars américains (USD)",
-    byDay: "Votre voyage jour par jour", remove: "Retirer", total: "Total",
+    byDay: "Votre voyage jour par jour", remove: "Retirer", removeError: "Impossible de le retirer. Réessayez.", total: "Total",
     quotes: (n) => `${n === 1 ? "1 pièce à chiffrer" : `${n} pièces à chiffrer`} : Mila vous confirme le prix et la disponibilité.`,
     toQuote: "À chiffrer", quotePrice: "Sur devis", cost0: "Gratuit", fixedGroup: (l) => `Tarif fixe du groupe : ${l}`, priceTbc: "Prix à confirmer",
     advisorQuotes: "Votre conseiller Travel Puzzle vous fait un devis", bookWith: (w) => `Vous réservez avec ${w}`,
@@ -208,7 +208,7 @@ const COPY: Record<CartLang, CartCopy> = {
     emptyTitle: "Il tuo viaggio inizia dal primo pezzo", emptyLead: "Prenota un tour e, dal link della prenotazione, ti aiutiamo a organizzare il resto.",
     tripTitle: "Il tuo viaggio", seeExperiences: "Vedi esperienze", addMore: "Aggiungi altre esperienze", startRail: "Esperienze per iniziare il tuo viaggio",
     carouselTitle: "Hai già il primo pezzo. Componiamo gli altri?", addTransfer: "Aggiungi transfer", transferPanel: "Aggiungi il tuo transfer", close: "Chiudi", usdPrices: "prezzi in dollari (USD)",
-    byDay: "Il tuo viaggio giorno per giorno", remove: "Rimuovi", total: "Totale",
+    byDay: "Il tuo viaggio giorno per giorno", remove: "Rimuovi", removeError: "Non è stato possibile rimuoverlo. Riprova.", total: "Totale",
     quotes: (n) => `${n === 1 ? "1 pezzo da quotare" : `${n} pezzi da quotare`}: Mila ti conferma prezzo e disponibilità.`,
     toQuote: "Da quotare", quotePrice: "Su preventivo", cost0: "Gratis", fixedGroup: (l) => `Tariffa fissa del gruppo: ${l}`, priceTbc: "Prezzo da confermare",
     advisorQuotes: "Il tuo consulente Travel Puzzle ti fa un preventivo", bookWith: (w) => `Lo prenoti con ${w}`,
@@ -222,7 +222,7 @@ const COPY: Record<CartLang, CartCopy> = {
     emptyTitle: "Ihre Reise beginnt mit dem ersten Puzzleteil", emptyLead: "Buchen Sie eine Tour, und über den Link Ihrer Buchung helfen wir Ihnen beim Rest.",
     tripTitle: "Ihre Reise", seeExperiences: "Erlebnisse ansehen", addMore: "Weitere Erlebnisse hinzufügen", startRail: "Erlebnisse für den Start Ihrer Reise",
     carouselTitle: "Ihr erstes Puzzleteil steht. Planen wir den Rest?", addTransfer: "Transfer hinzufügen", transferPanel: "Transfer hinzufügen", close: "Schließen", usdPrices: "Preise in US-Dollar (USD)",
-    byDay: "Ihre Reise Tag für Tag", remove: "Entfernen", total: "Gesamt",
+    byDay: "Ihre Reise Tag für Tag", remove: "Entfernen", removeError: "Entfernen hat nicht geklappt. Versuchen Sie es noch einmal.", total: "Gesamt",
     quotes: (n) => `${n === 1 ? "1 Teil noch anzufragen" : `${n} Teile noch anzufragen`}: Mila bestätigt Preis und Verfügbarkeit.`,
     toQuote: "Preis auf Anfrage", quotePrice: "Auf Anfrage", cost0: "Kostenlos", fixedGroup: (l) => `Festpreis für die Gruppe: ${l}`, priceTbc: "Preis wird bestätigt",
     advisorQuotes: "Ihr Travel-Puzzle-Berater erstellt ein Angebot", bookWith: (w) => `Sie buchen bei ${w}`,

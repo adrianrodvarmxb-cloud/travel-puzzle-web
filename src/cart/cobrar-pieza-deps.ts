@@ -36,6 +36,7 @@ export function cobroDeLaPieza(repo: CargoRepo, io: CobroIO): CobroDeps {
         lineas: a.lineas, servicios: a.servicios, cargo, yaCobradas: Object.keys(a.cargos).filter((k) => a.cargos[k].estado === "cobrado") };
     },
     marcarCorreo: (folio, itemId, at) => repo.marcarCorreo(folio, itemId, at),
+    marcarEnlace: (folio, itemId, at) => repo.marcarEnlace(folio, itemId, at),
     apartar: (folio, itemId, montoMxn, at) => repo.apartar(folio, itemId, montoMxn, at),
     enviar: io.enviar,
     cobrar: io.cobrar,
