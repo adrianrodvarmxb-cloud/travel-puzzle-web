@@ -1,6 +1,7 @@
 {
   "agency": {
     "id": "ag-bbt",
+    "idProduccion": "cmw1i6ny60000psp7qpewtc21",
     "name": "Big Bus Tours",
     "initials": "BBT",
     "notes": "Partner B2B (bigbuspartners.com). Sin API: reservas bajo solicitud; Travel Puzzle compra el boleto en la plataforma del proveedor."
@@ -10,6 +11,7 @@
   "trips": [
     {
       "ref": "NYC",
+      "id": "cmw1i7cb50000psp7g2yv313s",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/new-york/new-york-tour-tickets-and-passes",
@@ -44,7 +46,7 @@
           "Lower Manhattan"
         ],
         "descriptionEs": "Conoce Nueva York a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Times Square, Quinta Avenida, Empire State Building.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: boletos no reembolsables, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante); sin reembolso por clima si el bus opera. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, tampoco por clima si el bus opera, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante). Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -143,6 +145,7 @@
     },
     {
       "ref": "CHI",
+      "id": "cmw1i8v9l0000psp7967qbdxq",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/chicago/chicago-tour-tickets-and-passes",
@@ -177,7 +180,7 @@
           "Wrigley Building"
         ],
         "descriptionEs": "Conoce Chicago a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Willis Tower, Millennium Park, Field Museum y Adler Planetarium.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: boletos no reembolsables, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante); sin reembolso por clima si el bus opera. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, tampoco por clima si el bus opera, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante). Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -262,6 +265,7 @@
     },
     {
       "ref": "BOS",
+      "id": "cmw1i8vif0001psp7ll3khs4z",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/boston",
@@ -295,7 +299,7 @@
           "USS Constitution"
         ],
         "descriptionEs": "Conoce Boston a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Massachusetts State House, Boston Common, Beacon Hill.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en varios idiomas (sin español confirmado).\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: boletos no reembolsables, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante); sin reembolso por clima si el bus opera. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en varios idiomas (sin español confirmado).\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, tampoco por clima si el bus opera, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante). Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -389,6 +393,7 @@
     },
     {
       "ref": "WAS",
+      "id": "cmw1i8vn20002psp7ec4iyjlu",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/washington-dc/washington-dc-tour-tickets-and-passes",
@@ -418,7 +423,7 @@
           "Museos del Smithsonian"
         ],
         "descriptionEs": "Conoce Washington DC a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Capitolio, Casa Blanca, Lincoln Memorial.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: boletos no reembolsables, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante); sin reembolso por clima si el bus opera. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, tampoco por clima si el bus opera, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante). Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -516,6 +521,7 @@
     },
     {
       "ref": "PHL",
+      "id": "cmw1i8vt60003psp7ydytjgl6",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/philadelphia/philadelphia-tour-tickets-and-passes",
@@ -549,7 +555,7 @@
           "Museo de Arte de Filadelfia"
         ],
         "descriptionEs": "Conoce Filadelfia a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Independence Hall, Campana de la Libertad, Ayuntamiento de Filadelfia.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nComentario con guía en vivo en inglés.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: boletos no reembolsables, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante); sin reembolso por clima si el bus opera. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nComentario con guía en vivo en inglés.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, tampoco por clima si el bus opera, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante). Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -643,6 +649,7 @@
     },
     {
       "ref": "SFO",
+      "id": "cmw1i8vyq0004psp7jhgke97a",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/san-francisco/san-francisco-tour-tickets-and-passes",
@@ -677,7 +684,7 @@
           "Union Square"
         ],
         "descriptionEs": "Conoce San Francisco a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Golden Gate Bridge, Fisherman's Wharf, Chinatown.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: boletos no reembolsables, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante); sin reembolso por clima si el bus opera. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, tampoco por clima si el bus opera, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante). Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -777,6 +784,7 @@
     },
     {
       "ref": "LAX",
+      "id": "cmw1i8w4g0005psp7csp4iesl",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/los-angeles/tickets-passes",
@@ -811,7 +819,7 @@
           "Venice Beach"
         ],
         "descriptionEs": "Conoce Los Angeles a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Paseo de la Fama de Hollywood, Letrero de Hollywood, Beverly Hills.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en varios idiomas (sin español confirmado).\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: boletos no reembolsables, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante); sin reembolso por clima si el bus opera. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en varios idiomas (sin español confirmado).\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, tampoco por clima si el bus opera, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante). Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -905,6 +913,7 @@
     },
     {
       "ref": "LAS",
+      "id": "cmw1i8wah0006psp7a10bx5o5",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/las-vegas/las-vegas-tour-tickets-and-passes",
@@ -939,7 +948,7 @@
           "The Venetian"
         ],
         "descriptionEs": "Conoce Las Vegas a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por The Strip, Letrero Welcome to Fabulous Las Vegas, Fremont Street.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: boletos no reembolsables, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante); sin reembolso por clima si el bus opera. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, tampoco por clima si el bus opera, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante). Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -1034,6 +1043,7 @@
     },
     {
       "ref": "MIA",
+      "id": "cmw1i8wge0007psp7eltnyds8",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/miami/miami-tour-tickets-and-passes/bus-tours",
@@ -1068,7 +1078,7 @@
           "Bayside Marketplace"
         ],
         "descriptionEs": "Conoce Miami a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por South Beach, Art Deco District, Little Havana.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: boletos no reembolsables, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante); sin reembolso por clima si el bus opera. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, tampoco por clima si el bus opera, salvo que Big Bus no pueda operar o se cancele tu transporte a la ciudad (con comprobante). Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -1166,6 +1176,7 @@
     },
     {
       "ref": "LON",
+      "id": "cmw1i8wlt0008psp75joe3p6h",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/london/london-tour-tickets-and-passes",
@@ -1200,7 +1211,7 @@
           "Torre de Londres"
         ],
         "descriptionEs": "Conoce Londres a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Tower Bridge, Palacio de Westminster y Big Ben, Catedral de San Pablo.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nPrecio publicado en GBP y convertido a USD con el tipo de cambio del 6 nov 2026 (redondeado hacia arriba); se confirma al reservar.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nPrecio publicado en GBP y convertido a USD con el tipo de cambio del 6 nov 2026 (redondeado hacia arriba); se confirma al reservar.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -1310,6 +1321,7 @@
     },
     {
       "ref": "EDI",
+      "id": "cmw1i8wrq0009psp731jifkht",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/edinburgh/edinburgh-tour-tickets-and-passes",
@@ -1344,7 +1356,7 @@
           "Royal Yacht Britannia"
         ],
         "descriptionEs": "Conoce Edimburgo a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Castillo de Edimburgo, Royal Mile, Catedral de St Giles.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nPrecio publicado en GBP y convertido a USD con el tipo de cambio del 6 nov 2026 (redondeado hacia arriba); se confirma al reservar.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nPrecio publicado en GBP y convertido a USD con el tipo de cambio del 6 nov 2026 (redondeado hacia arriba); se confirma al reservar.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -1445,6 +1457,7 @@
     },
     {
       "ref": "DUB",
+      "id": "cmw1iaaps0000psp7dghnmv6m",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/dublin/dublin-tour-tickets-and-passes",
@@ -1479,7 +1492,7 @@
           "Castillo de Dublín"
         ],
         "descriptionEs": "Conoce Dublín a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Guinness Storehouse, Trinity College, Temple Bar.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nComentario con guía en vivo en inglés.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nComentario con guía en vivo en inglés.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -1573,6 +1586,7 @@
     },
     {
       "ref": "PAR",
+      "id": "cmw1iaayz0001psp7fadjppd3",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/paris/paris-tour-tickets-and-passes",
@@ -1607,7 +1621,7 @@
           "Campos Elíseos"
         ],
         "descriptionEs": "Conoce París a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Torre Eiffel, Museo del Louvre, Arco del Triunfo.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -1708,6 +1722,7 @@
     },
     {
       "ref": "ROM",
+      "id": "cmw1iab750002psp78yxmzbs0",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/rome/rome-tour-tickets-and-passes",
@@ -1742,7 +1757,7 @@
           "Piazza Venezia"
         ],
         "descriptionEs": "Conoce Roma a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Coliseo, Ciudad del Vaticano, Foro Romano.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -1842,6 +1857,7 @@
     },
     {
       "ref": "MAD",
+      "id": "cmw1iabhx0003psp7xak1ukq2",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/madrid/madrid-tour-tickets-and-passes",
@@ -1876,7 +1892,7 @@
           "Palacio Real"
         ],
         "descriptionEs": "Conoce Madrid a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Puerta del Sol, Gran Vía, Plaza de Cibeles.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nComentario con guía en vivo en inglés.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nComentario con guía en vivo en inglés.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -1971,6 +1987,7 @@
     },
     {
       "ref": "PRG",
+      "id": "cmw1iabn00004psp7i4hdua4q",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/prague/prague-tour-tickets-and-passes",
@@ -2005,7 +2022,7 @@
           "Crucero por el Moldava"
         ],
         "descriptionEs": "Conoce Praga a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Plaza de la Ciudad Vieja, Puente de Carlos, Castillo de Praga.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en 24 idiomas.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en 24 idiomas.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -2099,6 +2116,7 @@
     },
     {
       "ref": "VIE",
+      "id": "cmw1iabsw0005psp74irsran9",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/vienna/vienna-tour-tickets-and-passes",
@@ -2133,7 +2151,7 @@
           "Noria Riesenrad"
         ],
         "descriptionEs": "Conoce Viena a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Palacio de Schönbrunn, Catedral de San Esteban, Ópera Estatal.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -2233,6 +2251,7 @@
     },
     {
       "ref": "BER",
+      "id": "cmw1iac0c0006psp75frlv4nl",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/berlin/berlin-tour-tickets-and-passes",
@@ -2267,7 +2286,7 @@
           "Kurfürstendamm"
         ],
         "descriptionEs": "Conoce Berlín a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Puerta de Brandeburgo, Reichstag, Checkpoint Charlie.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en varios idiomas (sin español confirmado).\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en varios idiomas (sin español confirmado).\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -2362,6 +2381,7 @@
     },
     {
       "ref": "MUC",
+      "id": "cmw1iac740007psp7sldextj9",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/munich/munich-tour-tickets-and-passes",
@@ -2396,7 +2416,7 @@
           "Schwabing"
         ],
         "descriptionEs": "Conoce Múnich a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Marienplatz, Frauenkirche, Palacio de Nymphenburg.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en 9 idiomas.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en 9 idiomas.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -2490,6 +2510,7 @@
     },
     {
       "ref": "BUD",
+      "id": "cmw1iacd80008psp7xfujduuk",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/budapest/budapest-tour-tickets-and-passes",
@@ -2524,7 +2545,7 @@
           "Crucero por el Danubio"
         ],
         "descriptionEs": "Conoce Budapest a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Parlamento de Budapest, Puente de las Cadenas, Bastión de los Pescadores.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -2624,6 +2645,7 @@
     },
     {
       "ref": "ATH",
+      "id": "cmw1idsek0000psp7jr3wx6oe",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/athens/athens-tour-tickets-and-passes",
@@ -2658,7 +2680,7 @@
           "Plaka"
         ],
         "descriptionEs": "Conoce Atenas a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Acrópolis, Templo de Zeus Olímpico, Ágora Antigua.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -2749,6 +2771,7 @@
     },
     {
       "ref": "SKG",
+      "id": "cmw1idsoc0000psp7lq2ryd89",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/thessaloniki/thessaloniki-tour-tickets-and-passes",
@@ -2783,7 +2806,7 @@
           "Estatua de Alejandro Magno"
         ],
         "descriptionEs": "Conoce Salónica a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Torre Blanca, Arco de Galerio, Iglesia de San Demetrio.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -2881,6 +2904,7 @@
     },
     {
       "ref": "YVR",
+      "id": "cmw1idsz60001psp7bg0m7qfh",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/vancouver/vancouver-tour-tickets-and-passes",
@@ -2915,7 +2939,7 @@
           "Canada Place"
         ],
         "descriptionEs": "Conoce Vancouver a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Stanley Park, Granville Island, Gastown.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nPrecio publicado en CAD y convertido a USD con el tipo de cambio del 6 nov 2026 (redondeado hacia arriba); se confirma al reservar.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nPrecio publicado en CAD y convertido a USD con el tipo de cambio del 6 nov 2026 (redondeado hacia arriba); se confirma al reservar.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -3005,6 +3029,7 @@
     },
     {
       "ref": "DXB",
+      "id": "cmw1idt520002psp7c6csrfma",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/dubai/dubai-tour-tickets-and-passes",
@@ -3039,7 +3064,7 @@
           "Crucero en dhow por Dubai Creek"
         ],
         "descriptionEs": "Conoce Dubai a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Burj Khalifa, Dubai Mall, Dubai Marina.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -3137,6 +3162,7 @@
     },
     {
       "ref": "AUH",
+      "id": "cmw1idtat0003psp7807uuu7a",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/abu-dhabi/tickets-passes",
@@ -3166,7 +3192,7 @@
           "Emirates Palace"
         ],
         "descriptionEs": "Conoce Abu Dhabi a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Gran Mezquita Sheikh Zayed, Louvre Abu Dabi, Palacio Presidencial.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en varios idiomas (sin español confirmado).\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en varios idiomas (sin español confirmado).\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -3260,6 +3286,7 @@
     },
     {
       "ref": "MCT",
+      "id": "cmw1idtha0004psp790rtx201",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/muscat/muscat-tour-tickets-and-passes",
@@ -3288,7 +3315,7 @@
           "Playa Qurum"
         ],
         "descriptionEs": "Conoce Mascate a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Gran Mezquita del Sultán Qaboos, Zoco de Mutrah, Corniche de Mutrah.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en varios idiomas (sin español confirmado).\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en varios idiomas (sin español confirmado).\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -3382,6 +3409,7 @@
     },
     {
       "ref": "SIN",
+      "id": "cmw1idtmg0005psp73ay0km14",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/singapore/tickets-passes",
@@ -3411,7 +3439,7 @@
           "Orchard Road"
         ],
         "descriptionEs": "Conoce Singapur a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Marina Bay Sands, Gardens by the Bay, Chinatown.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en varios idiomas (sin español confirmado).\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en varios idiomas (sin español confirmado).\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -3511,6 +3539,7 @@
     },
     {
       "ref": "HKG",
+      "id": "cmw1idtw60006psp77etezs1f",
       "status": "published",
       "hold": "",
       "source": "https://bigbustours.com/en/hong-kong/hong-kong-tour-tickets-and-passes",
@@ -3545,7 +3574,7 @@
           "Avenida de las Estrellas"
         ],
         "descriptionEs": "Conoce Hong Kong a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Bahía Victoria, Star Ferry, Victoria Peak.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en 9 idiomas.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en 9 idiomas.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",
@@ -3639,6 +3668,7 @@
     },
     {
       "ref": "SYD",
+      "id": "cmw1idu2b0007psp73m8e96ke",
       "status": "published",
       "hold": "",
       "source": "https://www.bigbustours.com/en/sydney/sydney-tour-tickets-and-passes",
@@ -3668,7 +3698,7 @@
           "Circular Quay"
         ],
         "descriptionEs": "Conoce Sydney a tu ritmo a bordo del autobús panorámico de Big Bus Tours. Con tu boleto subes y bajas cuantas veces quieras en las paradas de la ruta durante su vigencia y pasas por Ópera de Sídney, Harbour Bridge, Bondi Beach.\n\nElige la opción que mejor te acomode; las de mayor vigencia suman rutas o actividades según la ciudad. Tu asesor de Travel Puzzle confirma la disponibilidad y compra el boleto por ti.",
-        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nPrecio publicado en AUD y convertido a USD con el tipo de cambio del 6 nov 2026 (redondeado hacia arriba); se confirma al reservar.\nCancelación: sin reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
+        "importantInfo": "Reserva bajo solicitud: confirmamos disponibilidad y precio con el operador en 24 a 48 horas hábiles antes de cualquier cobro.\nOperador local: Big Bus Tours.\nSube y baja en cualquier parada de la ruta durante la vigencia de tu boleto; tu asesor te comparte el mapa de paradas y los horarios.\nAudioguía en español.\nPrecio por persona publicado por Big Bus en su sitio el 5 nov 2026; puede cambiar por promociones o temporada.\nPrecio publicado en AUD y convertido a USD con el tipo de cambio del 6 nov 2026 (redondeado hacia arriba); se confirma al reservar.\nCancelación: sin cargo hasta 24 horas antes de la fecha elegida; después no hay reembolso, salvo que Big Bus no pueda prestar el servicio dentro de la vigencia del boleto. Los boletos Fully Flexible permiten cambiar la fecha sin costo.",
         "whatToBring": "Boleto digital en tu celular o impreso.",
         "accessibility": "",
         "difficulty": "facil",

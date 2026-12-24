@@ -94,6 +94,7 @@ Excepción de Adri a la compra como invitado que recomienda Baymard: se compra c
 | UX-70 | Contraste mínimo de 4.5:1 en texto y 3:1 en texto grande, bordes de control y foco. | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (1.4.3, 1.4.11) |
 | UX-71 | Los títulos van en orden, sin saltar niveles. | [M3 estructura](https://m3.material.io/foundations/designing/structure) |
 
+<<<<<<< HEAD
 ## Buscador (REQ-11820)
 | Clave | Regla | Fuente |
 |---|---|---|
@@ -119,3 +120,10 @@ Excepción de Adri a la compra como invitado que recomienda Baymard: se compra c
 | Clave | Regla | Fuente |
 |---|---|---|
 | UX-103 | Lo que el cliente vino a ver (los tours) va primero; los enlaces a otras páginas van después. La primera pantalla se lleva cerca del 57 % del tiempo de lectura. | [NN atención y desplazamiento](https://www.nngroup.com/articles/scrolling-and-attention/) |
+=======
+## Cancelación y moneda
+| Clave | Regla | Fuente |
+|---|---|---|
+| UX-99 | Con la fecha ya elegida, el límite para cancelar sin cargo se dice con día y hora local; el viajero no hace la cuenta. Sin hora de salida, solo el plazo del proveedor. | [NN 10 principios](https://www.nngroup.com/articles/ten-usability-heuristics/) (5 y 6: evitar errores y no obligar a recordar) |
+| UX-100 | Si el total se ve en otra moneda, junto a él va el monto y la moneda en que se cobra. | [NN 10 principios](https://www.nngroup.com/articles/ten-usability-heuristics/) (1: nada con consecuencias sin avisar), REQ-11837 |
+>>>>>>> local/guias

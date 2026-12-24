@@ -8,7 +8,7 @@ import { esc, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { CONTRATO_PROFECO_PATH, CREDENCIALES_VIGENTES } from "@/legal/lib/credenciales-vista";
 import { tripCopy } from "@/trips/lib/copy";
-import { politicaConRespaldo, type CancellationPolicy } from "@/trips/lib/cancel-policy"; // REQ-10915
+import { policyNote, politicaConRespaldo, type CancellationPolicy } from "@/trips/lib/cancel-policy"; // REQ-10915
 import { tramosReembolso } from "@/trips/lib/tramos-reembolso"; // REQ-10915
 import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telOperadorDe } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 
@@ -93,7 +93,7 @@ const T = {
   },
 } as const;
 
-type Cancelacion = { type?: unknown; tiers?: unknown; note?: unknown; nota?: unknown } | null;
+type Cancelacion = { type?: unknown; tiers?: unknown; note?: unknown; noteEn?: unknown; nota?: unknown } | null;
 
 /** REQ-10915: la política que el cliente vio en la ficha (con el colchón y los ajustes del acuerdo), no la fila cruda del import. */
 // REQ-10915
@@ -111,6 +111,9 @@ export function politicaEnTexto(raw: unknown, idioma: "es" | "en" | "pt" | "fr" 
   try { c = (typeof raw === "string" ? JSON.parse(raw) : raw) as Cancelacion; } catch { c = null; }
   if (!c || typeof c !== "object") return [];
   const t = tripCopy(idioma);
+  // REQ-11835: la nota del proveedor manda sobre los tramos (caso por caso) y sale en el idioma de la compra.
+  const nota = policyNote({ note: typeof c.note === "string" ? c.note : typeof c.nota === "string" ? c.nota : "", noteEn: typeof c.noteEn === "string" ? c.noteEn : undefined }, idioma);
+  if (nota) return [nota];
   const lineas: string[] = [];
   if (c.type === "standard") lineas.push(t.cancelStandard);
   else if (c.type === "none") lineas.push(t.cancelNone);
@@ -118,8 +121,6 @@ export function politicaEnTexto(raw: unknown, idioma: "es" | "en" | "pt" | "fr" 
     const tramos = (c.tiers as { daysBefore?: unknown; refundPct?: unknown }[]).map((x) => ({ daysBefore: Number(x?.daysBefore), refundPct: Number(x?.refundPct) }));
     lineas.push(...tramosReembolso(tramos.filter((x) => Number.isFinite(x.daysBefore) && Number.isFinite(x.refundPct)), idioma).map((x) => x.linea));
   }
-  const nota = typeof c.note === "string" ? c.note : typeof c.nota === "string" ? c.nota : "";
-  if (nota.trim()) lineas.push(nota.trim());
   return lineas;
 }
 
