@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { destinationTree, findCity, type TourCardModel } from "./catalog";
 import { fx, tour } from "../fixtures/destinos";
-import { ciudadesPais, destacadasPais, separarCircuitos, variadas } from "./secciones";
+import { ciudadesPais, destacadasPais, otrasCiudades, separarCircuitos, variadas } from "./secciones";
 import { SECCIONES_COPY, seccionesCopy } from "./secciones-copy";
 
 vi.mock("@/components/i18n/LocalizedLink", () => ({ default: ({ href, children, ...p }: { href: string; children: unknown }) => createElement("a", { href, ...p }, children as never) }));
@@ -69,6 +69,15 @@ describe("REQ-11736: el país con ciudades en foto y experiencias", () => {
     expect(principales.every((c) => c.image)).toBe(true);
     expect([...principales, ...resto].map((c) => c.href).sort()).toEqual(country.cities.map((c) => c.href).sort());
     expect(principales[0].tours).toBe(3);
+  });
+  it("REQ-11960: la ciudad enlaza las otras ciudades indexables del país, con más experiencias primero y sin ella misma", () => {
+    const pais = { ...country, cities: [["A", 1, true], ["B", 9, true], ["C", 5, true], ["D", 7, false]].map(([name, activeTours, indexed], id) => ({ ...country.cities[0], id, name, href: `/${name}`, activeTours, indexed })) } as typeof country;
+    expect(otrasCiudades(pais, 0)).toEqual([{ href: "/B", label: "B" }, { href: "/C", label: "C" }]);
+    expect(otrasCiudades(pais, 0, 1)).toHaveLength(1);
+    // REQ-12200: gana la que tiene más experiencias con costo, aunque otra tenga más free tours.
+    const conCosto = { ...pais, cities: pais.cities.map((c) => (c.name === "C" ? { ...c, paidTours: [...c.paidTours, card("x"), card("y")] } : c)) } as typeof country;
+    expect(otrasCiudades(conCosto, 0)[0].label).toBe("C");
+    expect(readFileSync("src/app/destinos/[pais]/[ciudad]/page.tsx", "utf8")).toContain("otrasCiudades(country, city.id)");
   });
   it("REQ-11736: las destacadas reparten entre ciudades, con costo primero y sin repetir", () => {
     expect(destacadasPais(country, 4).map((t) => t.title)).toEqual(["Lucha libre", "Monte Albán", "Teotihuacán", "Free Puebla"]);

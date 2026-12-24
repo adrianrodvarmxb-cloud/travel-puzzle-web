@@ -15,7 +15,7 @@ describe("registro de artículos", () => {
   it("REQ-256: solo se ven los publicados; un borrador sale solo con BLOG_SHOW_DRAFTS (preview) y nunca de un pilar bloqueado", () => {
     const pub = ok();
     const draft = ok({ slug: "borrador", targetTerm: "otro", draft: true });
-    const blocked = ok({ slug: "ft", targetTerm: "ft", pillar: "free-tours" });
+    const blocked = { ...ok({ slug: "ft", targetTerm: "ft" }), pillar: "sin-pilar" };
     expect(visiblePosts([pub, draft, blocked], { showDrafts: false }).map((p) => p.slug)).toEqual(["articulo-de-prueba"]);
     expect(visiblePosts([pub, draft, blocked], { showDrafts: true }).map((p) => p.slug)).toEqual(["articulo-de-prueba", "borrador"]);
   });
@@ -79,7 +79,8 @@ describe("registro de artículos", () => {
     expect(commercialHref(pillarBySlug("china")!, false)).toBe("/tours?search=China");
     // REQ-977: la ruta de país es por código; /destinos/china daba 404 (REEMPLAZA el valor anterior de este test).
     expect(commercialHref(pillarBySlug("china")!, true)).toBe("/destinos/cn");
-    expect(pillarBySlug("free-tours")!.status).toBe("bloqueado");
+    // REQ-12050: con costo primero: el botón del pilar lleva a las visitas guiadas.
+    expect(commercialHref(pillarBySlug("free-tours")!, true)).toBe("/tours?search=visita%20guiada");
   });
 
   it("REQ-273: pilares y artículos sin FREETOUR, proveedores, «expertos» ni vocabulario prohibido", () => {

@@ -56,7 +56,7 @@ const COPY: Record<FichaLang, Copy> = {
 const clean = (s: string | null | undefined) => (s ?? "").trim() || null;
 
 /** REQ-11065 (pedido de ficha M1): la cancelación entra a los datos clave como etiqueta corta; el texto completo va solo en Condiciones (REQ-10998). */
-export interface KeyFactsExtra { cancellationHours?: number | null }
+export interface KeyFactsExtra { cancellationHours?: number | null; /** REQ-12344: sin plazo gratis pero con tramos, su resumen corto; el renglón no desaparece. */ cancellationTiers?: string | null }
 
 const cancelValue = (hours: number | null | undefined, c: Copy): string | null =>
   typeof hours === "number" && Number.isFinite(hours) && hours > 0 ? (hours >= 72 && hours % 24 === 0 ? c.cancel.d(hours / 24) : c.cancel.h(hours)) : null;
@@ -71,7 +71,7 @@ export function keyFactsRows(f: FichaKeyFacts, lang: FichaLang, extra: KeyFactsE
     duracion: clean(f.durationText) ?? (f.durationMinutes ? cardDuration({ minutes: f.durationMinutes }, lang) : null),
     horarios: clean(f.schedule),
     idiomas: langs.length ? langs.join(", ") : null,
-    cancelacion: cancelValue(extra.cancellationHours, c), // REQ-11065
+    cancelacion: cancelValue(extra.cancellationHours, c) ?? clean(extra.cancellationTiers), // REQ-11065 REQ-12344
     minimo: f.minPax && f.minPax > 0 ? c.people(f.minPax) : null, // REQ-10898
     temporada: clean(f.season),
     dificultad: f.difficulty ? `${f.difficulty} ${c.of} 5` : null,

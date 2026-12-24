@@ -7,7 +7,7 @@
  * tienen página; solo se pintan las que existen en el árbol.
  * Puro.
  */
-import type { Continent } from "@/home/lib/continents";
+import { continentOf, type Continent } from "@/home/lib/continents";
 import type { SupportedLanguage } from "@/types";
 
 export type RegionSlug = "europa" | "sudamerica" | "asia";
@@ -36,6 +36,10 @@ export const REGIONES: readonly Region[] = [
 export const regionPath = (r: Pick<Region, "slug">) => `/destinos/${r.slug}`;
 // REQ-11609: los países usan su código ISO de 2 letras; una región nunca choca con un país.
 export const regionBySlug = (slug: string): Region | null => REGIONES.find((r) => r.slug === slug) ?? null;
+
+// REQ-11955: la región con página de un país (null: África, Oceanía, Norteamérica) y la de una guía pilar del blog.
+export const regionDePais = (iso: string): Region | null => REGIONES.find((r) => r.continent === continentOf(iso)) ?? null;
+export const regionDePilar = (slug: string): Region | null => REGIONES.find((r) => r.pillars.includes(slug)) ?? null;
 
 const L = (t: Txt, lang: string) => t[lang as SupportedLanguage] ?? t.en;
 
