@@ -12,6 +12,9 @@ const POR_PAIS: Readonly<Record<string, string>> = {
   DO: "America/Santo_Domingo", MX: "America/Mexico_City", ES: "Europe/Madrid", FR: "Europe/Paris", IT: "Europe/Rome",
   DE: "Europe/Berlin", GB: "Europe/London", PT: "Europe/Lisbon", NL: "Europe/Amsterdam", AT: "Europe/Vienna",
   HU: "Europe/Budapest", CZ: "Europe/Prague", AE: "Asia/Dubai", HK: "Asia/Hong_Kong", SG: "Asia/Singapore",
+  // REQ-12341: los demás países con viajes publicados.
+  CN: "Asia/Shanghai", IN: "Asia/Kolkata", NP: "Asia/Kathmandu", LK: "Asia/Colombo", MY: "Asia/Kuala_Lumpur", JO: "Asia/Amman",
+  OM: "Asia/Muscat", GR: "Europe/Athens", IE: "Europe/Dublin", BE: "Europe/Brussels",
 };
 
 /** Países con más de una zona: la ciudad decide; sin coincidencia, la del país (la más poblada). */
@@ -24,6 +27,8 @@ const POR_CIUDAD: readonly [string, RegExp, string][] = [
   ["EC", /gal[aá]pagos/i, "Pacific/Galapagos"],
   ["ES", /canarias|tenerife|gran canaria|lanzarote/i, "Atlantic/Canary"],
   ["US", /new york|nueva york|washington|boston|miami|orlando/i, "America/New_York"],
+  ["AU", /s[ií]dney|sydney/i, "Australia/Sydney"],
+  ["CA", /vancouver/i, "America/Vancouver"],
   ["US", /chicago/i, "America/Chicago"],
   ["US", /las vegas|los [aá]ngeles|san francisco|san diego/i, "America/Los_Angeles"],
 ];
