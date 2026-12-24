@@ -130,4 +130,27 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
       { h2: "¿Cómo encuentro guía en español?", foto: "tour-a-pie-por-paris-con-guia/montmartre", answer: "El idioma está en cada ficha. Revísalo antes de reservar, porque en una misma ciudad hay recorridos en español y otros solo en inglés." },
     ],
   },
+  "free-tours": {
+    aprobado: true, // REQ-12050: OK de Adri, 23-12-2026
+    respuesta: "Un free tour es un recorrido a pie con guía local que reservas sin pagar; al terminar, le das al guía lo que consideres justo. Sirve para ubicarte al llegar. Para entrar a museos, ir en grupo chico o salir de la ciudad, te conviene una [visita guiada con costo](/tours?search=visita%20guiada).",
+    portada: "tours-a-pie-en-londres-huelga-metro-diciembre-2026/puente",
+    sections: [
+      { h2: "¿Visita guiada o free tour?", foto: "tour-a-pie-por-paris-con-guia/montmartre", answer: "Depende de lo que quieras ver ese día.", list: [
+        "**Visita guiada con costo:** conoces el precio antes de reservar. Elígela si buscas entradas a monumentos, un tema específico, comida incluida o un paseo privado.",
+        "**Excursión de un día:** elígela si el lugar queda fuera de la ciudad y quieres el transporte resuelto.",
+        "**Free tour:** elígelo para tu primera caminata por el centro. La entrada a los monumentos va aparte, salvo que la ficha diga otra cosa.",
+      ] },
+      { h2: "¿Cuánto cuesta una visita guiada?", foto: "excursiones-de-un-dia-desde-sevilla/portada-catedral", answer: "En diciembre de 2026 encuentras, por persona y en pesos mexicanos:", list: [
+        "[Murales de la Ciudad de México a pie](/destinos/mx/ciudad-de-mexico/recorrido-a-pie-murales-de-ciudad-de-mexico), 3 horas, desde $641.",
+        "[Alcázar, Catedral y Giralda en Sevilla](/destinos/es/sevilla/tour-por-el-alcazar-catedral-y-la-giralda), 3 horas y media, desde $1,389.",
+        "[Montmartre a pie con degustaciones en París](/destinos/fr/paris/montmartre-a-pie-con-degustaciones-ext-fr-t01-169), desde $2,178.",
+      ] },
+      { h2: "¿Cómo funciona un free tour?", foto: "visitas-guiadas-en-barcelona/calle-arbolada", answer: "Eliges ciudad, idioma y horario, y apartas tu lugar sin pagar. Te llega un correo con el punto de encuentro. Caminas con el grupo, casi siempre entre una hora y media y tres horas, y al final decides cuánto darle al guía." },
+      { h2: "¿Cuánto le doy al guía?", answer: "No hay una tarifa fija y la costumbre cambia de un país a otro. Piensa en cuánto duró, qué tanto te sirvió y tu presupuesto. Lleva efectivo en moneda local, porque no todos los guías aceptan tarjeta." },
+      { h2: "¿Quién paga al guía?", answer: "Tú, con lo que le das al final. Cuentan que la idea se hizo popular en Berlín, cuando un guía que perdió su empleo se paró junto a la Puerta de Brandeburgo a ofrecer recorridos a cambio de propina, según [The Berliner](https://www.the-berliner.com/berlin/no-such-thing-as-a-free-tour-berlin-tour-guide-revolution/)." },
+      { h2: "¿Y si ya no puedo ir?", answer: "Cancela desde el enlace de tu correo; no tiene costo. Avisar importa: el guía cuenta contigo y, en algunas empresas, paga una cuota por cada persona inscrita, según el mismo reportaje de [The Berliner](https://www.the-berliner.com/berlin/no-such-thing-as-a-free-tour-berlin-tour-guide-revolution/)." },
+      { h2: "¿Puede ir mi grupo?", answer: "Sí, pero revisa la ficha: algunos free tours tienen tarifa fija para grupos grandes, y la ves antes de reservar. Si van en familia o quieren su propio ritmo, compara con una visita privada." },
+      { h2: "¿Dónde reservo?", foto: "tour-a-pie-por-el-centro-historico-de-la-cdmx/bellas-artes-aerea", answer: "En la página de cada ciudad ves primero las experiencias con costo y después los free tours: empieza por la [Ciudad de México](/destinos/mx/ciudad-de-mexico), [Madrid](/destinos/es/madrid) o [París](/destinos/fr/paris). Si ya sabes que quieres un free tour, están reunidos en [La Primera Pieza](/la-primera-pieza)." },
+    ],
+  },
 };

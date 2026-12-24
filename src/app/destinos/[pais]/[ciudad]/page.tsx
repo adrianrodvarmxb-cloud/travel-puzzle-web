@@ -3,8 +3,8 @@ import { fromBlog } from '@/blog/related-server';
 import { cityToursSection } from '@/destinations/lib/catalog'; // REQ-11116
 import { isOrdenNoFreetourPrimero } from '@/tours/lib/orden-origen'; // REQ-11116
 import { ToursByFormat } from '@/components/destinations/ToursByFormat';
-import { cityFormatChips, cityIntro, taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
-import { cityFreeExplainer, cityFreeIntro, freeSectionTitle } from '@/destinations/lib/pieza-libre-copy';
+import { cityFormatChips, taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
+import { cityFreeExplainer, cityFreeIntro, enlaceFreeTours, freeSectionTitle } from '@/destinations/lib/pieza-libre-copy';
 import type { Metadata } from 'next';
 import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
@@ -32,7 +32,7 @@ import { cityGuideArticleLd } from '@/seo/lib/guia-ld';
 import { localizedUrl } from '@/i18n/lib/alternates';
 import { AtraccionesNav } from '@/components/destinations/AtraccionesNav';
 import { atracciones } from '@/destinations/lib/atracciones'; // REQ-11579
-import { OTROS_VISIBLES, separarCircuitos, TOURS_VISIBLES, variadas } from '@/destinations/lib/secciones'; // REQ-11735
+import { otrasCiudades, OTROS_VISIBLES, separarCircuitos, TOURS_VISIBLES, variadas } from '@/destinations/lib/secciones'; // REQ-11735
 import { seccionesCopy } from '@/destinations/lib/secciones-copy';
 import { unaTarjetaPorMarca } from '@/trips/lib/equivalentes'; // REQ-11715
 
@@ -86,12 +86,14 @@ export default async function CityPage({ params }: Props) {
     const guia = guiaRepo ? guideIn(guiaRepo, lang) : null;
     const lugares = atracciones(await getDestinations(), { pais, ciudad }); // REQ-11579: mismo árbol en caché, en español
     const blog = fromBlog({ pais, ciudad }, lang); // REQ-11268
+    const freeTours = enlaceFreeTours(lang);
+    const ciudades = otrasCiudades(country, city.id); // REQ-11960
     // REQ-11271: con guía publicada, un Article (author/publisher → #organization, about → el TouristDestination); sin guía, nada.
     const cityUrl = localizedUrl(siteUrl(), city.href, lang);
     const guiaLd = cityGuideArticleLd({ siteUrl: siteUrl(), cityUrl, destinationId: `${cityUrl}#destino`, guide: guia });
     return (
         <DestinationsLayout eyebrow={country.name} h1={p.h1} crumbs={p.crumbs} featured={p.featured} jsonLd={guiaLd ? [...p.jsonLd, guiaLd] : p.jsonLd}
-            intro={labels ? cityIntro(city.name, city.freeTours.length, tours) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length)}>
+            intro={labels ? cityFreeIntro(city.name, city.freeTours.length, tours.length, tours.every((t) => t.guiaEnPersona !== false)) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length)}>
             {/* REQ-11579: atracciones de la ciudad con 3 o más tours */}
             <AtraccionesNav lugares={lugares} lang={lang} />
             {/* REQ-11218: lo que tiene costo va antes que Pieza libre (revisión de diseño, 17-12-2026). */}
@@ -117,6 +119,7 @@ export default async function CityPage({ params }: Props) {
                     <div data-nosnippet="">
                     <TourGrid tours={city.freeTours} lang={lang} limit={OTROS_VISIBLES} />
                     </div>
+                    {freeTours && <Link href={freeTours.href} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[#7CC4FF] hover:underline">{freeTours.label} →</Link>}{/* REQ-11958 */}
                 </Section>
             )}
             {(transport.length > 0 || city.transportTrips.length > 0) && (
@@ -148,7 +151,12 @@ export default async function CityPage({ params }: Props) {
                     <div className="mt-4 max-w-3xl whitespace-pre-line leading-relaxed text-[#D5DCEE]">{city.guide}</div>
                 </Section>
             )}
-            <FromBlog cards={blog.cards} guide={blog.guide} lang={lang} />
+            <FromBlog cards={blog.cards} guides={blog.guides} lang={lang} />
+            {ciudades.length > 0 && (
+                <Section id="mas-ciudades" title={s.masCiudades(country.name)}>{/* REQ-11960 */}
+                    <AtraccionesNav lugares={[]} lang={lang} guias={ciudades} />
+                </Section>
+            )}
             <Section id="preguntas" title={k.faqTitle}>
                 <dl className="mt-4 max-w-3xl space-y-5">
                     {p.faq.map((f) => (

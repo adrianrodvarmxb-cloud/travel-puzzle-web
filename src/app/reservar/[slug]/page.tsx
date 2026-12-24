@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { getRouteLanguage } from '@/i18n/server';
@@ -46,6 +47,7 @@ import { loadTourFicha, tourFichaDeps } from '@/ficha/source-tour';
  * Solo tours (`Tour`); los viajes de agencia y Big Bus (`Trip`) entran cuando su cuerpo exista.
  */
 export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { robots: { index: false, follow: false } }; // REQ-12003
 
 const BACK: Record<FichaLang, string> = { es: 'Volver a la ficha', en: 'Back to the experience', pt: 'Voltar à ficha', fr: 'Retour à la fiche', de: 'Zurück zur Übersicht', it: 'Torna alla scheda' };
 const LANGS: readonly FichaLang[] = ['es', 'en', 'pt', 'fr', 'de', 'it'];
@@ -83,7 +85,7 @@ export default async function ReservarPage({ params, searchParams }: Props) {
         const rates = await loadTangolRates(externalId, await tangolRatesDeps(env));
         if (rates) {
             const now = deps.now();
-            tangol = tangolSteps({ rates, today: now.toISOString().slice(0, 10), now, months: 6, lang, slug, query, ages: f.facts.ages, prefill: { adults: read.prefill.adultos, children: read.prefill.ninos } /* REQ-11333: lo vacío no pisa la omisión */, fx, cancelHours: f.cancellation?.hours ?? null /* REQ-11725 */, cancelText: f.cancellation?.hours ? null : f.cancellation?.text ?? null /* REQ-11835 */ });
+            tangol = tangolSteps({ rates, today: now.toISOString().slice(0, 10), now, months: 6, lang, slug, query, ages: f.facts.ages, allowedAge: f.facts.allowedAge ?? null /* REQ-11775 */, prefill: { adults: read.prefill.adultos, children: read.prefill.ninos } /* REQ-11333: lo vacío no pisa la omisión */, fx, cancelHours: f.cancellation?.hours ?? null /* REQ-11725 */, cancelText: f.cancellation?.hours ? null : f.cancellation?.text ?? null /* REQ-11835 */ });
             // REQ-11334: la fecha con un solo horario avanza sola al paso «personas» (como los referentes).
             if (tangol.autoAdvanceHref && (query.paso ?? 'date-time') === 'date-time') redirect(tangol.autoAdvanceHref);
             tangolDetails = tangolDetailsModel({ tangol, lang, slug, query });
