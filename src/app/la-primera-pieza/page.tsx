@@ -6,6 +6,8 @@ import { TourGrid } from '@/components/destinations/DestinationTourCard';
 import { primeraPiezaPage } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
 import { getDestinations, primeraPiezaOn, siteUrl } from '@/destinations/server';
+import { FromBlog } from '@/components/blog/FromBlog';
+import { fromBlogPilares } from '@/blog/related-server';
 import { BASE_FREE_NOTICE } from '@/tours/lib/notice';
 
 export const dynamic = 'force-dynamic';
@@ -76,6 +78,8 @@ export default async function PrimeraPiezaPage() {
                     ))}
                 </dl>
             </section>
+            {/* REQ-12050: la guía y los artículos de free tours. */}
+            <FromBlog {...fromBlogPilares(['free-tours'], 'es')} lang="es" />
         </DestinationsLayout>
     );
 }
