@@ -11,6 +11,12 @@ describe("REQ-11356 / REQ-11358: zona del destino e inicio en UTC", () => {
     expect(zonaDeDestino("ZZ", "X")).toBeNull();
     expect(zonaDeDestino(null, null)).toBeNull();
   });
+  it("REQ-12341: todo país con viajes publicados tiene zona", () => {
+    const publicados: [string, string][] = [["FR", "París"], ["CN", "Beijing"], ["PE", "Lima"], ["IN", "Delhi"], ["US", "Nueva York"], ["MY", "Kuala Lumpur"], ["SG", "Singapur"],
+      ["AE", "Dubai"], ["DE", "Berlín"], ["GB", "Londres"], ["GR", "Atenas"], ["LK", "Colombo"], ["AT", "Viena"], ["AU", "Sydney"], ["CA", "Vancouver"], ["CZ", "Praga"], ["ES", "Madrid"],
+      ["HK", "Hong Kong"], ["HU", "Budapest"], ["IE", "Dublín"], ["IT", "Roma"], ["OM", "Mascate"], ["JO", "Amán"]];
+    expect(publicados.filter(([p, c]) => !zonaDeDestino(p, c))).toEqual([]);
+  });
   it("REQ-11358: 08:00 en Buenos Aires (UTC-3) → 11:00 UTC; Madrid en verano (UTC+2) → 06:00 UTC", () => {
     expect(inicioUtc("2026-12-20", "08:00", "America/Argentina/Buenos_Aires")).toBe("2026-12-20 11:00:00");
     expect(inicioUtc("2027-07-10", "08:00", "Europe/Madrid")).toBe("2027-07-10 06:00:00");

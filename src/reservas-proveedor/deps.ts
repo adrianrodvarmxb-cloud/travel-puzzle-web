@@ -37,6 +37,7 @@ function clienteDeps(env: Env, b: ReturnType<typeof base>): DepsAvisoCliente {
   const site = (env.SITE_URL ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "");
   return {
     cliente: (ref) => b.repo.cliente(ref),
+    datosObligatorios: (id) => b.repo.datosObligatorios(id), // REQ-11895
     mila: enviarAvisoMila(env), // REQ-11319 (REQ-11415: el mismo envío que las compras con API)
     correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); },
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
