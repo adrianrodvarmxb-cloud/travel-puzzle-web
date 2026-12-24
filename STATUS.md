@@ -3403,7 +3403,7 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11905 | Encuesta de viajes 2027 en /encuesta, anónima, en tres pasos | NUEVO (PO 23-12) | src/encuesta/lib/preguntas.ts, src/encuesta/guardar.ts, src/app/encuesta/page.tsx, src/app/api/encuesta/route.ts, src/components/encuesta/EncuestaForm.tsx, migrations/0061_encuesta.sql | src/encuesta/encuesta.test.ts | CUMPLIDO (24-12-2026: en producción con el PR #1850, 67c453fd7, humo de producción verde; migración 0061 aplicada y respuesta de prueba guardada) |
-| REQ-11907 | Invitación a la encuesta en redes, blog y contactos | NUEVO (PO 23-12) | — | — | EN CURSO (textos escritos; falta publicar la página) |
+| REQ-11907 | Invitación a la encuesta en redes, blog y contactos | NUEVO (PO 23-12) | `src/redes/lib/encuesta.ts`, `src/redes/run.ts`, `.github/workflows/redes-encuesta.yml` | `src/redes/lib/encuesta.test.ts` | EN CURSO (prueba verde; falta publicar en redes, el recuadro del blog y el enlace en el perfil de Instagram) |
 | REQ-11908 | Anuncios en Meta para la encuesta | NUEVO (PO 23-12) | — | — | PENDIENTE (presupuesto del PO, después de medir la vía sin costo) |
 | REQ-11909 | Correo de la encuesta a clientes con consentimiento | NUEVO (PO 23-12) | — | — | BLOQUEADO (nadie ha aceptado promociones todavía) |
 | REQ-11910 | Informe 2027 y envío a medios | NUEVO (PO 23-12) | — | — | PENDIENTE (respuestas de la encuesta) |
