@@ -26,6 +26,11 @@ env:
 jobs:
   smoke:
     if: github.event.pull_request.head.repo.full_name == github.repository
+    # REQ-12345 (INC-044): un solo humo de PR a la vez contra la D1 real; los demás hacen fila (tope de GitHub: 100).
+    concurrency:
+      group: smoke-en-fila
+      queue: max
+      cancel-in-progress: false
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
