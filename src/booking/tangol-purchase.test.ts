@@ -153,6 +153,30 @@ describe("REQ-11410: el alta de la reserva guarda la confirmación del tutor con
   });
 });
 
+describe("REQ-11775: el servidor tampoco cobra a un menor fuera de la edad permitida", () => {
+  const tour = { id: "tour_1", slug: "tour-ejemplo", title: "Big Ice", externalId: 2490 };
+  it("REQ-11775: con 18 a 50 años y un niño en el formulario no se guarda ni se retiene nada", async () => {
+    const { d, saved } = deps({ findTour: async () => ({ ...tour, ages: null, allowedAge: { min: 18, max: 50 } }) });
+    expect(await startTangolPurchase(input, 150, d)).toEqual({ ok: false, code: "not-offered" });
+    expect(saved).toHaveLength(0);
+    expect(d.createHold).not.toHaveBeenCalled();
+  });
+  it("REQ-11775: desde 9 años, un niño de 8 se rechaza por su edad", async () => {
+    const { d } = deps({ findTour: async () => ({ ...tour, ages: { childFrom: 9, childTo: 11 }, allowedAge: { min: 9, max: null } }) });
+    expect(await startTangolPurchase(input, 150, d)).toEqual({ ok: false, code: "child-age" });
+  });
+  it("REQ-11775: de 18 a 50 años, un adulto con 51 (o 17) cumplidos el día del tour no se guarda ni se retiene; con 50, sí", async () => {
+    const con = async (birthDate: string) => {
+      const { d } = deps({ findTour: async () => ({ ...tour, ages: null, allowedAge: { min: 18, max: 50 } }) });
+      return startTangolPurchase({ ...input, people: { adults: 1, children: 0, infants: 0 }, travellers: [{ kind: "adult", firstName: "Ana", lastName: "Pérez", age: null, birthDate }] }, 100, d);
+    };
+    expect(await con("1975-12-02")).toEqual({ ok: false, code: "age" }); // cumple 51 ese día
+    expect(await con("1975-12-03")).toMatchObject({ ok: true }); // todavía 50
+    expect(await con("2008-12-03")).toEqual({ ok: false, code: "age" }); // todavía 17
+    expect(await con("2008-12-02")).toMatchObject({ ok: true }); // cumple 18 ese día
+  });
+});
+
 describe("REQ-12333: precio por grupo de Tangol", () => {
   it("REQ-12333: no se retiene nada aunque se envíe el formulario directo", async () => {
     const { d, saved } = deps({ findTour: async () => ({ id: "tour_g", slug: "tour-ejemplo", title: "Traslado", externalId: 9974, ages: { childFrom: 3, childTo: 11 } }) });

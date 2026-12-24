@@ -21,6 +21,7 @@ import { plazoTangol, politicaTangol } from "@/tangol/lib/cancelacion-respaldo";
 import { fichaCancellation } from "./trip"; // REQ-11835
 import { transferAddonFromOptions } from "../lib/addons";
 import { isTravelerFavorite } from "@/tours/lib/favorite";
+import { edadesConLimite, edadPermitida } from "../lib/edad-permitida"; // REQ-11775
 import { dificultadDesdeTexto } from "@/taxonomy/lib/difficulty";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { multilineText } from "../lib/meeting-groups";
@@ -58,6 +59,8 @@ export interface TangolRow {
 export interface TangolInput {
   row: TangolRow;
   translation: { title: string; brief: string | null; description: string | null };
+  /** REQ-11775: descripción y notas en español, de donde se lee la edad permitida en cualquier idioma. */
+  textosEs?: (string | null)[];
   city: { slug: string; name: string };
   country: { code: string; name: string };
   lang: FichaLang;
@@ -100,7 +103,8 @@ export function tangolToFicha(i: TangolInput): FichaModel {
   const meetingTitle = htmlToText(r.meetingPoint?.title) || null;
   const gallery = strs(r.images).filter((u) => /^https?:\/\//.test(u));
   const inf = r.infantAgeFrom != null && r.infantAgeTo != null && r.infantAgeTo >= r.infantAgeFrom ? { infantFrom: r.infantAgeFrom, infantTo: r.infantAgeTo } : {}; // REQ-10646
-  const ages = r.childAgeFrom !== null && r.childAgeTo !== null && r.childAgeTo >= r.childAgeFrom ? { childFrom: r.childAgeFrom, childTo: r.childAgeTo, ...inf } : null;
+  const allowedAge = edadPermitida([r.physicalRequirements, r.difficulty, r.providerNotes, ...(i.textosEs ?? [])]); // REQ-11775
+  const ages = edadesConLimite(r.childAgeFrom !== null && r.childAgeTo !== null && r.childAgeTo >= r.childAgeFrom && r.childAgeTo <= 18 /* REQ-11836: Tangol manda 99 cuando el tour no tiene tarifa de niño */ ? { childFrom: r.childAgeFrom, childTo: r.childAgeTo, ...inf } : null, allowedAge);
 
   return {
     id: r.id, provider: partido ? TANGOL_PARTIDOS : TANGOL, externalRef: String(r.externalId), code: null, slug: r.slug, lang: i.lang, section: "experiencias",
@@ -117,6 +121,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
       season: soloTemporada(r.seasonMonths, i.lang), // REQ-11434 + REQ-10598: «De julio a septiembre»…; todo el año o sin meses, null
       difficulty: dif?.nivel ?? null,
       ages,
+      ...(allowedAge ? { allowedAge } : {}), // REQ-11775
     },
     brief: htmlToText(i.translation.brief) || null,
     highlights: [],
