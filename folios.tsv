@@ -10501,3 +10501,4 @@ REQ-12393	local/fantastica-pago-anticipado	2026-12-24 17:40	Fantástica: pago an
 REQ-12394	local/conector-2	2026-12-24 17:44	Inscribir el conector en los directorios de Claude y ChatGPT
 REQ-12395	local/conector-3	2026-12-24 18:01	Aviso de privacidad: consultas desde ChatGPT y Claude
 REQ-12396	local/conector-3	2026-12-24 18:07	Conector en Google, registro MCP, Meta, Alexa+ y Copilot
+REQ-12397	local/conector-3	2026-12-24 18:48	Buscador: nombre de lugar que contiene el de otra ciudad
