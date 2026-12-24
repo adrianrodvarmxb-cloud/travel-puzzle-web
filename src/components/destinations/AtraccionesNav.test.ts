@@ -18,6 +18,7 @@ describe("REQ-11731: enlaces entre atracciones, guía y ciudad", () => {
     const html = pinta({ guias: [{ href: "/destinos/mx/ciudad-de-mexico#guia", label: "Guía de Ciudad de México" }] });
     for (const h of ["/coyoacan", "/chapultepec", "#guia"]) expect(html).toContain(`href="/destinos/mx/ciudad-de-mexico${h}"`);
     expect(html).toContain("Guía de Ciudad de México");
+    expect(html.match(/<nav/g)).toHaveLength(2); // REQ-11956: guía y atracciones, cada una en su renglón
   });
 
   it("REQ-11731: sin guía no la menciona; sin atracciones ni guía no pinta nada", () => {
