@@ -15,7 +15,13 @@ export function compraVencida(texto: string | null | undefined, hoy: Date): bool
 type Opcion = { adult: number | null; child: number | null; infant: number | null };
 
 // REQ-11963
-export function sinPrecioVencido<T extends { importantInfo?: string | null; priceFrom?: number | null; options?: Opcion[] }>(t: T, hoy: Date = new Date()): T {
+export function sinPrecioVencido<T extends { importantInfo?: string | null; priceFrom?: number | null; options?: Opcion[]; extras?: { price: number | null }[] }>(t: T, hoy: Date = new Date()): T {
   if (!compraVencida(t.importantInfo, hoy)) return t;
-  return { ...t, priceFrom: null, ...(t.options && { options: t.options.map((o) => ({ ...o, adult: null, child: null, infant: null })) }) };
+  return {
+    ...t,
+    priceFrom: null,
+    importantInfo: t.importantInfo!.split("\n").filter((l) => !/comprar hasta|\d\s*USD|USD\s*\$?\d/i.test(l)).join("\n"),
+    ...(t.options && { options: t.options.map((o) => ({ ...o, adult: null, child: null, infant: null })) }),
+    ...(t.extras && { extras: t.extras.filter((e) => !e.price) }),
+  };
 }

@@ -16,6 +16,12 @@ describe("REQ-11963: tarifa con la compra vencida", () => {
     expect(sinPrecioVencido(t, hoy)).toMatchObject({ priceFrom: null, options: [{ id: "a", adult: null, child: null, infant: null }] });
     expect(sinPrecioVencido(t, new Date("2026-12-10T00:00:00Z"))).toBe(t);
   });
+  it("REQ-11963: vencida, tampoco quedan suplementos con precio ni líneas con la tarifa vieja", () => {
+    const t = { importantInfo: `Salidas diarias.\n${texto}\nHabitación sencilla desde: Turista 1216 USD.`, extras: [{ id: "individual", price: 412 }, { id: "monserrate", price: 0 }] };
+    const r = sinPrecioVencido(t, hoy);
+    expect(r.importantInfo).toBe("Salidas diarias.");
+    expect(r.extras).toEqual([{ id: "monserrate", price: 0 }]);
+  });
   it("REQ-11963: «Arma tu viaje» tampoco sugiere el precio vencido", async () => {
     const row = { id: "1", slug: "c", kind: "circuito", titleEs: "C", countries: ["co"], cities: [], priceFrom: 804, currency: "USD", images: [], meetingPoints: [], durationDays: 8, agency: null, importantInfo: "comprar hasta el 1 de enero de 2020" };
     const [c] = await loadNearbyCandidates({ trip: { findMany: async () => [row] } } as never, { own: true, transport: true });
