@@ -5,6 +5,7 @@ import fixture from "../../../tests/fixtures/tangol/tour-43-glaciar-perito-moren
 import { tangolToFicha, type TangolInput } from "./tangol";
 import { keyFactsRows } from "../lib/key-facts";
 import { faqFor } from "../lib/faq";
+import { optionCards } from "../lib/practical-view";
 import { checkFicha } from "../schemas/ficha";
 
 const base = (): TangolInput => ({
@@ -158,5 +159,17 @@ describe("REQ-12334: precio por grupo de Tangol", () => {
     expect(f.price).toMatchObject({ per: "group", upTo: 7 });
     expect(providerPriceText(f.price, "es")).toContain("en total, de 1 a 7 personas");
     expect(f.booking).toMatchObject({ mode: "request", chargedBy: "travelpuzzle" });
+  });
+  it("REQ-12348: sus opciones también son por grupo; el cupo solo va en la del precio de la ficha", () => {
+    const b = base();
+    const rec = (code: string, rackAdult: number) => ({ code, description: null, startTime: null, currency: "USD", rackAdult, transferIncluded: null });
+    const con = (externalId: number) => tangolToFicha({ ...b, row: { ...b.row, externalId }, optionRecords: [rec("38", 98), rec("53673", 150)] });
+    const f = con(9974);
+    expect(f.options.map((o) => [o.price?.amount, o.price?.per, o.price?.upTo])).toEqual([[98, "group", 7], [150, "group", undefined]]);
+    const tarjetas = optionCards(f.options, "es", { localCurrency: true });
+    expect(tarjetas[0].priceLabel).toContain("en total, de 1 a 7 personas");
+    expect(tarjetas[0].localUrl).toContain("per=group&lang=es&upTo=7");
+    expect(JSON.stringify(tarjetas)).not.toContain("por persona");
+    expect(con(43).options.every((o) => o.price?.per === "person")).toBe(true);
   });
 });
