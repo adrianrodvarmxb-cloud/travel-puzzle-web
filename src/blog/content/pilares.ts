@@ -4,6 +4,8 @@
  */
 export interface GuiaPilar {
   aprobado: boolean;
+  /** REQ-11798: primer párrafo, elegido por Adri (y por Claudia) en tarjeta el 22-12-2026. Cifras del catálogo de ese día. */
+  apertura?: string;
   respuesta: string;
   /** Fotos con licencia y crédito que ya usan los artículos del pilar: «artículo/foto» de public/blog/img. */
   portada: string;
@@ -13,6 +15,7 @@ export interface GuiaPilar {
 export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   peru: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 07:57 UTC
+    apertura: "Reunimos 140 experiencias en Perú. Lo primero que se aparta es Machu Picchu, antes que el vuelo.",
     respuesta: "Para tu primer viaje a Perú, deja Cusco como base, compra Machu Picchu antes que nada y guarda los primeros días para acostumbrarte a la altura. En diciembre de 2026, la excursión de un día a Machu Picchu desde Cusco está desde MXN $10,724 por persona, con tren, bus, entrada y guía, según [su ficha](/destinos/pe/cusco/machu-picchu-full-day-desde-cusco-iwp-pe-t01-023).",
     portada: "boletos-para-machu-picchu-2027/machu-picchu-entre-nubes",
     sections: [
@@ -31,6 +34,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   },
   china: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:28 UTC
+    apertura: "Claudia ya recorrió China; nuestro catálogo reúne 300 experiencias ahí. El consejo es uno: deja listos pago, apps y VPN antes de volar.",
     respuesta: "Para viajar a China como turista necesitas visa, una forma de pago probada y las apps instaladas antes de volar. En diciembre de 2026, un circuito de 8 días por Pekín, Xi'an y Shanghái está desde MXN $31,802 por persona, según [su ficha](/destinos/cn/pekin/china-beijing-xi-an-shanghai-8-dias-fch-cn-c08-002).",
     portada: "excursion-a-la-gran-muralla-desde-pekin/portada-gran-muralla",
     sections: [
@@ -49,7 +53,8 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   },
   colombia: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:31 UTC
-    respuesta: "Entras sin visa como turista y con una semana alcanza para combinar dos o tres regiones, si las unes en avión. En diciembre de 2026, un circuito de 8 días por el Caribe colombiano está desde MXN $20,318 por persona, según [su ficha](/destinos/co/cartagena/colombia-tres-perlas-del-caribe-8-dias-dco-co-c08-004).",
+    apertura: "Reunimos más de 240 experiencias en Colombia. Entre Bogotá, Medellín y Cartagena, vuela: por carretera se te va el viaje.",
+    respuesta: "Entras sin visa como turista y con una semana alcanza para combinar dos o tres regiones, si las unes en avión. En diciembre de 2026, una excursión de un día a las Islas del Rosario y Playa Blanca está desde EUR 39 por persona, según [su ficha](/destinos/co/cartagena-co/tour-a-las-islas-del-rosario-y-playa-blanca).",
     portada: "visita-guiada-ciudad-amurallada-cartagena/portada-cartagena",
     sections: [
       { h2: "¿Qué documentos me piden?", answer: "Pasaporte, boleto de salida y prueba de que puedes pagar tu estancia, según la [Guía del Viajero de la SRE](https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/255-colombia). Puedes quedarte hasta 90 días. El [Check-Mig](https://www.migracioncolombia.gov.co/tramites-y-servicios/aplicativos/checkmig) es un prerregistro en línea sin costo; conviene llenarlo antes del vuelo." },
@@ -59,15 +64,17 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
         "**[Medellín](/destinos/co/medellin):** la Comuna 13, a la que se llega por la estación de metro San Javier, según [Medellín.Travel](https://www.medellin.travel/comuna-13-3/?lang=en).",
         "**[Cartagena](/destinos/co/cartagena-co):** la ciudad amurallada y las Islas del Rosario, a unos 45 minutos en lancha, según [Colombia Travel](https://colombia.travel/pt/cartagena/ilhas-do-rosario-e-sao-bernardo).",
       ] },
-      { h2: "¿Cuántos días necesito y cuánto cuesta?", answer: "Con ocho o nueve días recorres una región con calma o unes varias. En diciembre de 2026, estos circuitos están, por persona y en pesos mexicanos:", list: [
-        "**Caribe colombiano, 8 días:** [Tres Perlas del Caribe](/destinos/co/cartagena/colombia-tres-perlas-del-caribe-8-dias-dco-co-c08-004), desde $20,318.",
-        "**Montaña, café y mar:** [Medellín, Eje Cafetero y Cartagena](/destinos/co/medellin/colombia-imperdible-medellin-eje-cafetero-y-cartagena-dco-co-c09-009), desde $20,503.",
+      { h2: "¿Cuántos días necesito y cuánto cuestan las excursiones?", answer: "Con ocho o nueve días recorres una región con calma o unes varias. En diciembre de 2026, estas excursiones de un día están, por persona:", list: [
+        "**Caribe, desde Cartagena:** [Islas del Rosario y Playa Blanca](/destinos/co/cartagena-co/tour-a-las-islas-del-rosario-y-playa-blanca), desde EUR 39.",
+        "**Montaña, desde Medellín:** [Guatapé y la Piedra del Peñol](/destinos/co/medellin/tour-guatape-desde-medellin-y-piedra-del-penol), desde EUR 42.",
+        "**Desde Bogotá:** [Catedral de Sal de Zipaquirá](/destinos/co/bogota/catedral-de-sal-zipaquira-tour-grupal-con-salida-diaria), desde EUR 55.",
       ], foto: "islas-del-rosario-desde-cartagena/portada-lancha-cartagena" },
       { h2: "¿Qué reviso antes de reservar?", foto: "excursiones-de-un-dia-desde-bogota/frailejon-sumapaz", answer: "Que la ficha diga si la entrada y el traslado van incluidos. Para el Parque Chingaza hace falta reserva confirmada, seguro y guía, según [Parques Nacionales](https://www.parquesnacionales.gov.co/wp-content/uploads/2025/07/ABC_visita_Parque-Nacional-Natural-Chingaza.pdf)." },
     ],
   },
   argentina: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:32 UTC
+    apertura: "Claudia ha recorrido más de 40 países; reunimos más de 530 experiencias en Argentina. El consejo es uno: elige la región antes que la fecha.",
     respuesta: "Elige primero la región y después las fechas, porque cada una tiene su temporada. Entras sin visa como turista. En diciembre de 2026, el [bus de ida y vuelta al glaciar Perito Moreno](/destinos/ar/el-calafate/bus-ida-y-vuelta-al-glaciar-perito-moreno) desde El Calafate está desde MXN $1,130 y la [caminata larga sobre el hielo](/destinos/ar/el-calafate/big-ice-glaciar-perito-moreno), desde MXN $11,690.",
     portada: "cuando-viajar-a-argentina/portada-glaciar",
     sections: [
@@ -87,6 +94,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   },
   mexico: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:33 UTC
+    apertura: "Reunimos 66 experiencias en la Ciudad de México. No intentes cruzarla en un día: elige una zona y disfrútala completa.",
     respuesta: "En un fin de semana te alcanza para una zona por día: Chapultepec el sábado y Teotihuacán o Coyoacán el domingo. El museo y el castillo cuestan 105 pesos cada uno para visitantes nacionales y 210 para extranjeros, según el INAH ([museo](https://lugares.inah.gob.mx/en/node/4955), [castillo](https://lugares.inah.gob.mx/en/node/4961)).",
     portada: "que-hacer-en-la-ciudad-de-mexico-en-un-fin-de-semana/portada-angel-independencia",
     sections: [
@@ -99,6 +107,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   },
   europa: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:33 UTC
+    apertura: "Claudia ha recorrido más de 40 países; nuestro catálogo reúne 4,500 experiencias en Europa. El consejo es uno: aparta antes lo que entra por horario.",
     respuesta: "Para tu primer viaje, elige dos o tres ciudades y reserva los museos antes de volar. No necesitas visa para turismo de hasta 90 días en el espacio Schengen. En diciembre de 2026, una visita al Louvre con guía en español está desde MXN $1,958, según [su ficha](/destinos/fr/paris/louvre-con-guia-en-espanol-y-acceso-reservado-ext-fr-t01-027).",
     portada: "requisitos-para-entrar-a-europa-2026/paris",
     sections: [

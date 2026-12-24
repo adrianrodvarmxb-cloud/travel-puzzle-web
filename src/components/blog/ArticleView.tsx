@@ -94,7 +94,7 @@ export function ArticleView({ m }: { m: ArticleModel }) {
             {s.body.map((b) => <p key={b} className={`mt-4 ${gapCls(b)}`}><Inline text={b} /></p>)}
             {s.list && <ul className="mt-4 list-disc space-y-1 pl-6">{s.list.map((li) => <li key={li}><Inline text={li} /></li>)}</ul>}
             {/* REQ-1053: imágenes del cuerpo después de su sección */}
-            {(p.imagenes ?? []).filter((b) => b.despues === si).map((b) => <BlogImageBlock key={b.fotos[0].src} b={b} />)}
+            {(p.imagenes ?? []).filter((b) => b.despues === si).map((b, bi) => <BlogImageBlock key={bi} b={b} />)}
           </section>
         ))}
 
