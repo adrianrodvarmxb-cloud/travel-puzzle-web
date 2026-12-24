@@ -3376,7 +3376,7 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 
 ## Tablero de Travel por responsable (23-12-2026)
 
-Vista nueva armada y sin publicar: espera el OK visual del PO y decidir quién ve el Tablero (hoy es público con enlace). El código vive en el Proyecto (`estructura-agentes/`), no en este repo.
+Vista nueva publicada el 24-12-2026 00:05 UTC, con el Tablero ya privado (solo el PO). Falta que el PO la confirme en pantalla. El código vive en el Proyecto (`estructura-agentes/`), no en este repo.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
