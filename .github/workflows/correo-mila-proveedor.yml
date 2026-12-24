@@ -2,6 +2,8 @@
 # Sale desde comercial@ en el hilo del proveedor (hiloId de D1), con la firma de su método, y queda registrado en la bandeja
 # (ProveedorBorrador «enviado»), en ProveedorMensaje y en hiloId. El texto vive en docs/proveedores/correos/ (público: nunca
 # netos, comisiones, cuentas ni datos personales; el script lo bloquea). Sin confirmar=SI solo muestra la vista previa.
+# REQ-11485: adjuntos privados con `adjuntos: <proveedor>/<archivo>.pdf` en el encabezado; el archivo se sube antes a R2,
+# travel-puzzle-raw/correo-adjuntos/<proveedor>/ (nunca al repo).
 name: Correo puntual de Mila a proveedor
 on:
   workflow_dispatch:

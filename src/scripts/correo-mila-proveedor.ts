@@ -4,11 +4,12 @@
  * Uso: ARCHIVO=docs/proveedores/correos/<x>.md PROVEEDOR=tangol PARA=a@b.com HILO="<id> <id>" ENVIAR=SI RESEND_API_KEY=… \
  *      npx tsx src/scripts/correo-mila-proveedor.ts
  */
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 import { sendEmail } from "@/notifications/resend";
-import { MILA_CORREO, MILA_REMITENTE } from "@/notifications/lib/remitente-mila";
-import { leerCorreoPuntual, prepararCorreoPuntual } from "@/proveedores/lib/correo-puntual";
+import { leerCorreoPuntual, prepararCorreoPuntual, salidaResend } from "@/proveedores/lib/correo-puntual";
 import { externos, prepararCorreoMila } from "@/notifications/lib/correo-mila"; // INC-039
 import { revisarCandadoProveedor, separarCandado } from "@/proveedores/lib/candado-proveedor"; // REQ-11457 (H-34)
 
@@ -17,7 +18,7 @@ async function main() {
   const archivo = (process.env.ARCHIVO ?? "").trim();
   if (!/^docs\/proveedores\/correos\/[a-z0-9-]+\.md$/.test(archivo)) throw new Error("ARCHIVO debe estar en docs/proveedores/correos/");
   const correo = leerCorreoPuntual(readFileSync(archivo, "utf8"));
-  if (!correo) throw new Error("El archivo no trae asunto, idioma y cuerpo");
+  if (!correo) throw new Error("El archivo no trae asunto, idioma y cuerpo, o `adjuntos:` tiene una llave inválida");
   // REQ-11457 (H-34, candado proveedor del PO 17-12): los 8 pasos con evidencia o no sale; la sección no se envía.
   const { cuerpo, candado } = separarCandado(correo.cuerpo);
   const crudo = readFileSync(archivo, "utf8");
@@ -37,10 +38,19 @@ async function main() {
   if (!m.ok) throw new Error(`No sale: ${m.motivo}`);
   r.correo = m.correo;
   console.log(`De: ${r.correo.from}\nPara: ${r.correo.to.join(", ")}\nCC: ${r.correo.cc.join(", ")}\nAsunto: ${r.correo.subject}\nIn-Reply-To: ${r.headers["In-Reply-To"] ?? "(nuevo hilo)"}\nMessage-ID: ${r.messageId}\n\n${r.correo.text}\n`);
+  // REQ-11485: se bajan del bucket privado también en la vista previa (nombre, tamaño y huella de lo que saldrá).
+  mkdirSync("tmp/correo-puntual/adjuntos", { recursive: true });
+  const adjuntos = correo.adjuntos.map((llave) => {
+    const filename = basename(llave);
+    const destino = `tmp/correo-puntual/adjuntos/${filename}`;
+    execFileSync("npx", ["wrangler", "r2", "object", "get", `travel-puzzle-raw/correo-adjuntos/${llave}`, "--file", destino, "--remote"], { stdio: ["ignore", "ignore", "inherit"] });
+    const bytes = readFileSync(destino);
+    console.log(`Adjunto: ${filename} (${bytes.length} bytes, sha256 ${createHash("sha256").update(bytes).digest("hex")})`);
+    return { filename, content: bytes.toString("base64") };
+  });
   if (process.env.ENVIAR !== "SI") { console.log("Sin ENVIAR=SI: solo vista previa, no se envió."); return; }
-  const resendId = await sendEmail({ apiKey: process.env.RESEND_API_KEY ?? "", fetch }, { from: MILA_REMITENTE, to: r.correo.to[0], cc: r.correo.cc, subject: r.correo.subject, text: r.correo.text, html: "", replyTo: MILA_CORREO, idempotencyKey: r.correo.idempotencyKey, headers: r.headers });
+  const resendId = await sendEmail({ apiKey: process.env.RESEND_API_KEY ?? "", fetch }, salidaResend(r.correo, r.headers, adjuntos));
   console.log(`ENVIADO por Resend (${resendId}).`);
-  mkdirSync("tmp/correo-puntual", { recursive: true });
   const presentada = externos(r.correo.to).map((x) => `INSERT OR IGNORE INTO "MilaContacto" ("correo","presentadaEn") VALUES ('${x.replace(/'/g, "''")}','${new Date().toISOString()}');`);
   writeFileSync("tmp/correo-puntual/registrar.sql", `${[r.sql, ...presentada].join("\n")}\n`);
 }
