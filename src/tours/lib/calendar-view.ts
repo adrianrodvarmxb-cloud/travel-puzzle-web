@@ -90,12 +90,12 @@ const NOTA_GRUPO: Record<string, string> = {
 
 // REQ-11963, UX-72: calendario sin ningún precio no promete «precio por adulto».
 const NOTA_COTIZAR: Record<string, string> = {
-  es: "Elige tu fecha; te cotizamos antes de cobrar.",
-  en: "Pick your date; we quote before charging.",
-  pt: "Escolha a data; enviamos a cotação antes de cobrar.",
-  de: "Wählen Sie Ihr Datum; wir nennen den Preis vor der Zahlung.",
-  fr: "Choisissez votre date ; nous envoyons un devis avant tout paiement.",
-  it: "Scegli la data; inviamo il preventivo prima di addebitare.",
+  es: "Elige tu fecha. Confirmamos el precio antes de cualquier cobro.",
+  en: "Pick your date. We confirm the price before any charge.",
+  pt: "Escolha a data. Confirmamos o preço antes de qualquer cobrança.",
+  de: "Wählen Sie Ihr Datum. Wir bestätigen den Preis vor jeder Zahlung.",
+  fr: "Choisissez votre date. Nous confirmons le prix avant tout paiement.",
+  it: "Scegli la data. Confermiamo il prezzo prima di ogni addebito.",
 };
 
 // REQ-3469

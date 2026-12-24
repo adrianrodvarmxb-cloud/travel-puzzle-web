@@ -85,6 +85,6 @@ describe("REQ-11963: calendario sin ningún precio", () => {
   it("REQ-11963: con todas las fechas por cotizar, la nota no promete precio por adulto", () => {
     const d = { date: "2026-12-27", bookable: true, from: null, currency: "USD", quote: true };
     const v = calendarView({ currency: "USD", start: "2026-12", months: [{ month: "2026-12", days: [d] }] } as never, "es");
-    expect(v.copy.note).toBe("Elige tu fecha; te cotizamos antes de cobrar.");
+    expect(v.copy.note).toBe("Elige tu fecha. Confirmamos el precio antes de cualquier cobro.");
   });
 });

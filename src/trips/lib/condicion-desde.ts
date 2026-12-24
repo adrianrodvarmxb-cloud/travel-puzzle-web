@@ -28,7 +28,7 @@ const TEXTO: Record<string, { grupo: (n: string) => string; temporada: (e: "vera
 
 // REQ-11963, UX-72: sin precio se dice qué sigue.
 export const TEXTO_COTIZAR: Record<string, string> = {
-  es: "Precio por cotizar",
+  es: "Precio a consultar",
   en: "Price on request",
   pt: "Preço sob consulta",
   fr: "Prix sur demande",
