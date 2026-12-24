@@ -8,7 +8,7 @@ import { esc, UI } from "@/notifications/lib/email-layout";
 import { BRAND as B } from "@/notifications/lib/brand";
 import { CONTRATO_PROFECO_PATH, CREDENCIALES_VIGENTES } from "@/legal/lib/credenciales-vista";
 import { tripCopy } from "@/trips/lib/copy";
-import { policyNote, politicaConRespaldo, type CancellationPolicy } from "@/trips/lib/cancel-policy"; // REQ-10915
+import { excepcionLinea, policyNote, politicaConRespaldo, type CancellationPolicy } from "@/trips/lib/cancel-policy"; // REQ-10915
 import { tramosReembolso } from "@/trips/lib/tramos-reembolso"; // REQ-10915
 import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telOperadorDe } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 
@@ -93,7 +93,7 @@ const T = {
   },
 } as const;
 
-type Cancelacion = { type?: unknown; tiers?: unknown; note?: unknown; noteEn?: unknown; nota?: unknown } | null;
+type Cancelacion = { type?: unknown; tiers?: unknown; note?: unknown; noteEn?: unknown; nota?: unknown; excepcion?: CancellationPolicy["excepcion"] } | null;
 
 /** REQ-10915: la política que el cliente vio en la ficha (con el colchón y los ajustes del acuerdo), no la fila cruda del import. */
 // REQ-10915
@@ -121,6 +121,7 @@ export function politicaEnTexto(raw: unknown, idioma: "es" | "en" | "pt" | "fr" 
     const tramos = (c.tiers as { daysBefore?: unknown; refundPct?: unknown }[]).map((x) => ({ daysBefore: Number(x?.daysBefore), refundPct: Number(x?.refundPct) }));
     lineas.push(...tramosReembolso(tramos.filter((x) => Number.isFinite(x.daysBefore) && Number.isFinite(x.refundPct)), idioma).map((x) => x.linea));
   }
+  lineas.push(...excepcionLinea(c.excepcion, idioma)); // REQ-12393
   return lineas;
 }
 

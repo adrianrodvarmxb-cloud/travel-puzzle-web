@@ -32,6 +32,7 @@ export function CondicionesBlock({ view, text }: { view: ConditionsView; text: {
                     </table>
                 </div>
             )}
+            {view.excepcion && <p data-excepcion-cancelacion className="-mt-4 mb-8 max-w-xl text-sm leading-6 text-[#E3E9F7]">{view.excepcion}</p> /* REQ-12393 */}
             {view.howSteps.length > 0 && (
                 <div>
                     <h3 className="mb-2 font-semibold text-white">{view.howTitle}</h3>
