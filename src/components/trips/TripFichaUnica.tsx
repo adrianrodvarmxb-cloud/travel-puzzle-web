@@ -133,7 +133,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
         ? (() => {
             const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 });
             if (!cal) return null;
-            const vista = calendarViewFinal(cal, fx, lang); // REQ-11458: pesos finales y moneda del proveedor
+            const vista = calendarViewFinal(cal, fx, lang, new Set((trip.options ?? []).map((o) => o.adult)).size > 1 /* REQ-12351 */); // REQ-11458: pesos finales y moneda del proveedor
             return conAdicionales ? markSpecialDays(vista, (d) => isSpecialDay(d, trip), lang) : vista;
         })()
         : null;

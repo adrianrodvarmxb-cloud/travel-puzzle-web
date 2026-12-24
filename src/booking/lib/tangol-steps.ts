@@ -136,20 +136,23 @@ function opcionesDelDia(s: RatesSummary, date: string, now: Date): OptionSummary
   return s.options.filter((o) => isDateBookable({ rates: s.rates, blackouts: s.blackouts, options: [o] }, date, { now }));
 }
 
-const adultoDesde = (s: RatesSummary, option: string, date: string): number | null => {
-  const adultos = s.rates.filter((r) => r.option === option && cubre(r, date)).map((r) => r.rackAdult);
+/** REQ-12350: con `pax`, la tarifa de ese tamaño de grupo (la que se va a cobrar); si ninguna lo cubre, la más baja del día. */
+const adultoDesde = (s: RatesSummary, option: string, date: string, pax?: number): number | null => {
+  const delDia = s.rates.filter((r) => r.option === option && cubre(r, date));
+  const propias = pax ? delDia.filter((r) => enRango(r, pax)) : [];
+  const adultos = (propias.length ? propias : delDia).map((r) => r.rackAdult);
   return adultos.length ? Math.min(...adultos) : null;
 };
 
 /** Opciones y horarios del día elegido con su tarifa pública de adulto; vacío si el día no se ofrece. */
 // REQ-10959
-export function tangolDateOptions(rates: TangolRates, date: string, opts: { now: Date; hrefFor?: (code: string) => string }): TangolOptionChoice[] {
+export function tangolDateOptions(rates: TangolRates, date: string, opts: { now: Date; pax?: number; hrefFor?: (code: string) => string }): TangolOptionChoice[] {
   const s = summarizeRates(rates);
   return opcionesDelDia(s, date, opts.now).map((o) => ({
     code: o.code,
     name: o.description?.trim() || o.code,
     startTime: o.startTime,
-    adult: adultoDesde(s, o.code, date),
+    adult: adultoDesde(s, o.code, date, opts.pax),
     currency: rateCurrency(s.rates.find((r) => r.option === o.code && cubre(r, date)), rates), // REQ-11323
     priceText: null, // REQ-11324: lo llena `tangolSteps`, que conoce el tipo de cambio y el idioma
     hoursCancelation: o.hoursCancelation,
@@ -162,7 +165,7 @@ export function tangolDateOptions(rates: TangolRates, date: string, opts: { now:
  * `isDateBookable` acepta con las opciones (REQ-10513); el «desde» del día es el de las opciones que salen ese día.
  */
 // REQ-10959
-export function tangolCalendar(rates: TangolRates, opts: { today: string; now: Date; months: number }): ProviderCalendar | null {
+export function tangolCalendar(rates: TangolRates, opts: { today: string; now: Date; months: number; pax?: number }): ProviderCalendar | null {
   const s = summarizeRates(rates);
   const rango = rangeRatesFromTangol(rates);
   const base = buildCalendar(availabilityFromRanges(rango), { today: opts.today, months: opts.months, minDays: minAdvanceDays(rango.hoursBooking), currency: rango.currency });
@@ -173,7 +176,7 @@ export function tangolCalendar(rates: TangolRates, opts: { today: string; now: D
       if (!d.bookable) return d;
       const ops = opcionesDelDia(s, d.date, opts.now);
       if (!ops.length) return { ...d, bookable: false, from: null };
-      const precios = ops.map((o) => adultoDesde(s, o.code, d.date)).filter((p): p is number => p !== null);
+      const precios = ops.map((o) => adultoDesde(s, o.code, d.date, opts.pax)).filter((p): p is number => p !== null);
       return { ...d, from: precios.length ? Math.min(...precios) : null };
     }),
   }));
@@ -217,6 +220,25 @@ const NOTA_ELIGE: Record<FichaLang, string> = {
   fr: "Choisissez une date. Prix par adulte pour chaque date ; le total s'affiche avec les personnes.",
   de: "Wählen Sie ein Datum. Preis pro Erwachsenen je Datum; die Summe ergibt sich mit den Personen.",
   it: "Scegli una data. Prezzo per adulto per ogni data; il totale esce con le persone.",
+};
+
+/** REQ-12350: ¿la tarifa por adulto cambia según cuántos viajen? */
+const cambiaPorPersonas = (r: TangolRates): boolean => {
+  const vistas = new Map<string, number>();
+  return r.rates.some((x) => {
+    const k = `${x.option}|${x.validFrom}|${x.validTo}`, antes = vistas.get(k);
+    vistas.set(k, x.rackAdult);
+    return antes !== undefined && antes !== x.rackAdult;
+  });
+};
+
+const NOTA_PERSONAS: Record<FichaLang, (n: number) => string> = {
+  es: (n) => `Elige una fecha. Precio por adulto si ${n === 1 ? "viaja 1 persona" : `viajan ${n} personas`}; cambia según cuántas vayan.`,
+  en: (n) => `Choose a date. Price per adult for ${n === 1 ? "1 traveler" : `${n} travelers`}; it changes with the group size.`,
+  pt: (n) => `Escolha uma data. Preço por adulto para ${n === 1 ? "1 pessoa" : `${n} pessoas`}; muda conforme o número de pessoas.`,
+  fr: (n) => `Choisissez une date. Prix par adulte pour ${n === 1 ? "1 personne" : `${n} personnes`} ; il change selon le nombre de personnes.`,
+  de: (n) => `Wählen Sie ein Datum. Preis pro Erwachsenen für ${n === 1 ? "1 Person" : `${n} Personen`}; er ändert sich je nach Personenzahl.`,
+  it: (n) => `Scegli una data. Prezzo per adulto per ${n === 1 ? "1 persona" : `${n} persone`}; cambia in base al numero di persone.`,
 };
 
 // REQ-12334
@@ -264,15 +286,16 @@ export function tangolSteps(i: {
 }): TangolStepsModel {
   const base = bookingPagePath(i.slug);
   const people = tangolPeopleFromQuery(i.query, i.prefill);
-  const cal = tangolCalendar(i.rates, { today: i.today, now: i.now, months: i.months });
+  const pax = people.adults + people.children; // REQ-12350
+  const cal = tangolCalendar(i.rates, { today: i.today, now: i.now, months: i.months, pax });
   const calendar = cal ? calendarViewInPesos(cal, i.fx, i.lang) : null; // REQ-11324
   const cupo = cupoDelGrupo(i.rates.tourId); // REQ-12334
-  if (calendar) calendar.copy = { ...calendar.copy, note: cupo === null ? NOTA_ELIGE[i.lang] ?? NOTA_ELIGE.es : (NOTA_GRUPO[i.lang] ?? NOTA_GRUPO.es)(cupo) };
+  if (calendar) calendar.copy = { ...calendar.copy, note: cupo === null ? (cambiaPorPersonas(i.rates) ? (NOTA_PERSONAS[i.lang] ?? NOTA_PERSONAS.es)(pax) : NOTA_ELIGE[i.lang] ?? NOTA_ELIGE.es) : (NOTA_GRUPO[i.lang] ?? NOTA_GRUPO.es)(cupo) };
 
   const pedida = uno(i.query, "fecha");
   const fecha = pedida && FECHA.test(pedida) ? pedida : null;
   const options = fecha
-    ? tangolDateOptions(i.rates, fecha, { now: i.now, hrefFor: (code) => `${base}?${tangolQuery({ paso: "people", date: fecha, option: code, people })}` }).map((o) => ({ ...o, priceText: tangolPriceText(o.adult, o.currency, i.fx, i.lang), hoursCancelation: strictestHours(o.hoursCancelation, i.cancelHours) })) // REQ-11324, REQ-11725
+    ? tangolDateOptions(i.rates, fecha, { now: i.now, pax, hrefFor: (code) => `${base}?${tangolQuery({ paso: "people", date: fecha, option: code, people })}` }).map((o) => ({ ...o, priceText: tangolPriceText(o.adult, o.currency, i.fx, i.lang), hoursCancelation: strictestHours(o.hoursCancelation, i.cancelHours) })) // REQ-11324, REQ-11725
     : [];
   const date = options.length ? fecha : null;
   const codigo = uno(i.query, "opcion");
