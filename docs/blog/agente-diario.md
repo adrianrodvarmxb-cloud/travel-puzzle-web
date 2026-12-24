@@ -60,7 +60,7 @@ Archivo JSON con estos campos (el esquema está en `src/blog/lib/schema.ts`):
 | `pillar` | el del clúster o el del tema trending (pilar activo) |
 | `targetTerm` | un término por artículo; nunca repetido ni casi igual a otro |
 | `title` (bloque 1) | pregunta real del viajero, específica (país, año), ≤120 caracteres |
-| `seoTitle` | **título para Google (REQ-11608, Adri 18 dic 2026):** la frase que la gente busca al inicio, ≤60 caracteres, sin signos de pregunta y con el año (p. ej. «Pagar en China como turista 2026: tarjeta, QR o efectivo»). El H1 sigue siendo `title`. Va también en `en` y en cada idioma que entregues. El validador lo exige |
+| `seoTitle` | **título para Google (REQ-11608, Adri 18 dic 2026):** la frase que la gente busca al inicio, ≤60 caracteres, sin signos de pregunta. El año va solo si el contenido trae un dato anual, como tarifas, requisitos o un calendario (p. ej. «Requisitos de entrada a Chile 2026 para mexicanos»); si no, sin año (p. ej. «Tours guiados en Budapest: a pie, crucero o bicicleta»). El H1 sigue siendo `title`. Va también en `en` y en cada idioma que entregues. El validador lo exige |
 | `summary` | ≤155 caracteres, coherente con el texto |
 | `draft` | `false` |
 | `publishedAt` | `hoy` del paso 1. **Sin** `updatedAt` |
@@ -230,7 +230,7 @@ Cada guía va también en inglés, en su campo `en` (gate B2, REQ-3337; ver `doc
 
 ## Correcciones de posicionamiento que aplican a toda publicación nueva (REQ-11608)
 Adri (18 dic 2026): «las correcciones que estás haciendo para el posicionamiento en Google, pide que las nuevas publicaciones lo consideren». Cada corrección que salga del hilo de posicionamiento se agrega aquí y en `docs/guias/agente-guias.md`, y si se puede revisar con código, entra al validador con su test y su folio.
-1. Título para Google con la búsqueda primero, corto (≤60) y con año: campo `seoTitle` (lo revisa `src/seo/lib/titulo-busqueda.ts`).
+1. Título para Google con la búsqueda primero y corto (≤60); el año solo si el contenido trae un dato anual: campo `seoTitle` (lo revisa `src/seo/lib/titulo-busqueda.ts`).
 2. Sin FAQPage en los datos estructurados: Google ya no lo muestra para agencias. Las preguntas van en el texto.
 3. Los textos para redes usan el `seoTitle` o el `title`, nunca uno distinto que prometa otra cosa.
 
