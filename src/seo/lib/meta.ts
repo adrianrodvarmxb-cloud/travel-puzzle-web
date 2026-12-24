@@ -8,8 +8,8 @@ export const SITE_META = {
   title: "Travel Puzzle · Te armamos tu viaje",
   // REQ-11581 (Adri, tarjeta 18-12-2026 16:31 UTC; reemplaza a REQ-11547 en español): <title> y descripción del inicio en Google; `title` y `description` quedan para compartir.
   searchTitle: "Travel Puzzle: viajes, circuitos y tours desde México",
-  searchDescription: "Agencia de viajes desde México: circuitos, tours, free tours y traslados en todo el mundo, con precio final en pesos y un asesor en español por WhatsApp.",
-  description: "Tours con guías locales en todo el mundo y un asesor en español que te acompaña por WhatsApp.",
+  searchDescription: "Agencia de viajes desde México: circuitos, tours, free tours y traslados en todo el mundo, con precio final en pesos y Mila, asistente con IA, por WhatsApp.",
+  description: "Tours con guías locales en todo el mundo y Mila, asistente con IA, que te acompaña por WhatsApp.",
   // Nombre nuevo para que WhatsApp y Facebook no muestren la imagen anterior en caché.
   image: "/og-2.jpg",
 };

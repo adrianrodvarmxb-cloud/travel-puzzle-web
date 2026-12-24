@@ -114,10 +114,12 @@ describe("frente #1206: gestión de Mila con el proveedor", () => {
       expect(p.ok && p.mensaje).not.toMatch(/Listo: tu solicitud queda/);
     }
   });
-  it("REQ-11351: con términos del convenio, Mila repite su texto; si los tramos salen de la ficha, no promete un porcentaje", () => {
+  it("REQ-11351: con términos del convenio, Mila no promete un porcentaje si los tramos salen de la ficha; REQ-11835: y repite el plazo de la ficha", () => {
     const conv = { cancelacion: "Sin cargo hasta 15 días antes; 7 días antes 50 %.", cambios: "Sin gastos si no es de último momento." };
     const r = decidirGestion(base({ terminosConvenio: conv, politicaFuente: "ficha" }));
-    expect(r).toMatchObject({ ok: false, code: "retencion", cancelacionYCambios: { politica: `${conv.cancelacion} Cambios: ${conv.cambios}` } });
+    expect(r).toMatchObject({ ok: false, code: "retencion", cancelacionYCambios: { politica: expect.not.stringContaining(conv.cancelacion) } });
+    expect(r).not.toHaveProperty("terminosConvenio");
+    expect(decidirGestion(base({ terminosConvenio: conv, politicaFuente: "convenio" }))).toMatchObject({ cancelacionYCambios: { politica: `${conv.cancelacion} Cambios: ${conv.cambios}` } });
     const pagos = [pago("paid")];
     const c = decidirGestion(base({ pagos, retencionOfrecida: true, terminosConvenio: conv, politicaFuente: "ficha" }));
     expect(c.ok && c.mensaje).toMatch(/la devolución que marquen sus términos/);

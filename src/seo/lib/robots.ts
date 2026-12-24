@@ -51,7 +51,7 @@ export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english 
     "# Travel Puzzle",
     "",
     // REQ-11218: con costo primero (hallazgo de la revisión SEO del 17-12-2026, frente #1122).
-    "> Agencia de viajes mexicana para quien quiere viajar sin armar todo por su cuenta: compara tours, circuitos, traslados y free tours en todo el mundo con el precio en pesos a la vista, y un asesor en español ayuda por WhatsApp a unir las piezas del viaje.",
+    "> Agencia de viajes mexicana para quien quiere viajar sin armar todo por su cuenta: compara tours, circuitos, traslados y free tours en todo el mundo con el precio en pesos a la vista, y Mila, asistente con IA, ayuda por WhatsApp a unir las piezas del viaje.",
     "",
     ...(marca.length ? ["## Sobre Travel Puzzle", "", ...marca.map((m) => `- ${m.q} ${m.a}`), ""] : []),
     "## Secciones",
