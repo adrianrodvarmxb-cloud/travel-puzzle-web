@@ -83,7 +83,7 @@ jobs:
             const desde=(o)=>{const p=o.map(x=>x.adult).filter(x=>typeof x==='number'&&x>0);return p.length?Math.min(...p):null;};
             const id=(r)=>(b.agency.initials+'-'+r).toLowerCase().replace(/[^a-z0-9]+/g,'-');
             let mal=0;
-            for(const t of viajes){const f=d.find(x=>x.id===id(t.ref)); for(const c of campos){ if(!f||!igual(c,f[c],t.trip[c])) mal++; } if(f&&campos.includes('options')&&f.priceFrom!==desde(t.trip.options)) mal++;}
+            for(const t of viajes){const f=d.find(x=>x.id===(t.id||id(t.ref))); for(const c of campos){ if(!f||!igual(c,f[c],t.trip[c])) mal++; } if(f&&campos.includes('options')&&f.priceFrom!==desde(t.trip.options)) mal++;}
             console.log('Viajes verificados:',viajes.length,'· diferencias:',mal);
             if(mal) process.exit(1);
           "
