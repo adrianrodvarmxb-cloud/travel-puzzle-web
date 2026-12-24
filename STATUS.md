@@ -3396,3 +3396,4 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 | REQ-12331 | El viajero no paga más que en la web del proveedor cuando este publica oferta | NUEVO | (PO 24-12: dejar precios como están) | (sin test: aún sin código) | REEMPLAZADO |
 | REQ-12333 | Tarifa por grupo de Tangol: se muestra «por grupo» y no se cobra en línea | NUEVO | src/tangol/lib/por-grupo.ts, src/ficha/adapters/tangol.ts, src/booking/tangol-purchase.ts | src/ficha/adapters/tangol.test.ts, src/booking/tangol-purchase.test.ts | EN CURSO (falta publicar) |
 | REQ-12334 | Cobrar una sola vez el precio de grupo | NUEVO | (sin código) | (sin test) | PENDIENTE |
+| REQ-12335 | Una ciudad sin viajes publicados redirige a su gemela o a su país, no da 404 | NUEVO | `src/destinations/lib/catalog.ts`, `src/destinations/server.ts`, `src/app/destinos/[pais]/[ciudad]/page.tsx` | `src/destinations/lib/ciudad-sin-tours.test.ts` | EN CURSO (falta publicar) |

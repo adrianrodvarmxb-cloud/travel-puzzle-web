@@ -10,10 +10,9 @@ import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { DestinationsLayout, Section } from '@/components/destinations/DestinationsLayout';
 import { TourGrid } from '@/components/destinations/DestinationTourCard';
-import { findCity } from '@/destinations/lib/catalog';
 import { cityPage, cityTransportCards } from '@/destinations/lib/page-model';
 import { toMetadata } from '@/destinations/metadata';
-import { destinosLanguage, getDestinations, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
+import { cityOrRedirect, destinosLanguage, getDestinations, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import { hubCopy } from '@/destinations/lib/hub-copy';
 import { DEFAULT_REGISTRY, hubModel } from '@/companions/lib/registry';
 import { contactFromEnv } from '@/booking/tour-summary';
@@ -44,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!primeraPiezaOn()) return {};
     const { pais, ciudad } = await params;
     const { lang, hreflang } = await destinosLanguage(); // REQ-660…665
-    const hit = findCity(await getDestinationsIn(lang), pais, ciudad);
+    const hit = await cityOrRedirect(pais, ciudad, lang, hreflang); // REQ-12335
     return hit ? toMetadata(cityPage(hit.country, hit.city, siteUrl(), lang).meta, null, { hreflang }) : {};
 }
 
@@ -55,9 +54,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CityPage({ params }: Props) {
     if (!primeraPiezaOn()) notFound();
     const { pais, ciudad } = await params;
-    const { lang } = await destinosLanguage();
+    const { lang, hreflang } = await destinosLanguage();
     const k = hubCopy(lang);
-    const hit = findCity(await getDestinationsIn(lang), pais, ciudad);
+    const hit = await cityOrRedirect(pais, ciudad, lang, hreflang); // REQ-12335
     if (!hit) notFound();
     const { country } = hit;
     // REQ-11427 REQ-11528: en pt/fr/it/de, títulos y resúmenes guardados en ese idioma (caída al español); en es y en, igual que hoy.
