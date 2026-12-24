@@ -60,10 +60,10 @@ describe("REQ-11427: preguntas frecuentes y garantías en cada idioma, con la cl
   });
 
   it("REQ-11427: las garantías de cada proveedor salen en pt/fr/it/de; en inglés, las de su tabla", () => {
-    const it_ = providerGuaranteesFor({ providerId: "cmw1i6ny60000psp7qpewtc21", lang: "it" });
+    const it_ = providerGuaranteesFor({ providerId: "ag-bbt", lang: "it" });
     expect(it_[0]).toMatchObject({ id: "proveedor-reembolso", lang: "it" });
     expect(it_[0].text).toMatch(/pesos messicani/);
-    expect(providerGuaranteesFor({ providerId: "cmw1i6ny60000psp7qpewtc21", lang: "en" })[0].text).toBe(PROVIDER_GUARANTEES["cmw1i6ny60000psp7qpewtc21"][0].text.en);
+    expect(providerGuaranteesFor({ providerId: "ag-bbt", lang: "en" })[0].text).toBe(PROVIDER_GUARANTEES["ag-bbt"][0].text.en);
   });
 
   it("REQ-11427: el centro de ayuda tiene sus preguntas y textos en los 6 idiomas, con los mismos ids y enlaces", () => {

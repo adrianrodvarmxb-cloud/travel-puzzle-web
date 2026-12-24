@@ -117,8 +117,8 @@ const fuentes = (): readonly Fuente[] => [
     it: "L'operatore non modifica le tariffe contrattate, salvo variazioni del cambio USD/RMB o prenotazioni dell'ultimo minuto.",
     de: "Der Veranstalter ändert die vereinbarten Preise nicht, außer bei Schwankungen des Wechselkurses USD/RMB oder bei Last-Minute-Buchungen.",
   }],
-  [PROVEEDOR("cmw1i6ny60000psp7qpewtc21", 0).es, {
-    en: PROVEEDOR("cmw1i6ny60000psp7qpewtc21", 0).en,
+  [PROVEEDOR("ag-bbt", 0).es, {
+    en: PROVEEDOR("ag-bbt", 0).en,
     pt: "Se você cancelar a tempo, reembolsamos o total que você pagou, em pesos mexicanos, assim que o operador nos devolver o pagamento.",
     fr: "Si vous annulez à temps, nous vous remboursons la totalité de ce que vous avez payé, en pesos mexicains, dès que l'opérateur nous restitue le paiement.",
     it: "Se cancelli in tempo, ti rimborsiamo tutto quello che hai pagato, in pesos messicani, non appena l'operatore ci restituisce il pagamento.",
