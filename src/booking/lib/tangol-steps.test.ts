@@ -216,4 +216,9 @@ describe("REQ-11324: los pasos de /reservar muestran pesos finales (REQ-11211, o
     const m = tangolSteps({ ...base, rates: conUno, fx, query: { fecha: "2026-12-02", opcion: "B", adultos: "1", ninos: "0", bebes: "0" } });
     expect(m.quoteView?.total).toBe("MXN $2,287");
   });
+
+  it("REQ-11835: un tour no reembolsable lleva su política escrita a los pasos de compra; con plazo, no hace falta", () => {
+    expect(tangolSteps({ ...base, query: {}, cancelHours: null, cancelText: "Sin reembolso." }).cancelText).toBe("Sin reembolso.");
+    expect(tangolSteps({ ...base, query: {} }).cancelText).toBeNull();
+  });
 });

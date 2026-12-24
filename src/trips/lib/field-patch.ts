@@ -17,7 +17,8 @@ import { priceFrom } from "./pricing";
 export const PATCHABLE_FIELDS = ["minPax", "importantInfo", "options", "extras", "minNoticeHours", "cancellation", "excludes"] as const;
 export type PatchableField = (typeof PATCHABLE_FIELDS)[number];
 
-export interface PatchRow { ref: string; trip: Record<string, unknown> }
+/** REQ-11835: `id` = el id real del viaje cuando no se cargó con `idFor` (Big Bus se dio de alta a mano en el panel). */
+export interface PatchRow { ref: string; id?: string; trip: Record<string, unknown> }
 export interface PatchResult { sql: string[]; ids: string[] }
 
 const q = (v: unknown): string => {
@@ -37,7 +38,7 @@ export function buildFieldPatchSql(rows: PatchRow[], initials: string, fields: r
   for (const row of rows) {
     for (const f of fields) if (!(f in row.trip)) throw new Error(`${row.ref}: el archivo no trae «${f}»`);
     checkShape(row.ref, row.trip, fields); // REQ-11331
-    const id = idFor(initials, row.ref);
+    const id = row.id ?? idFor(initials, row.ref); // REQ-11835
     ids.push(id);
     const parts = fields.map((f) => `"${f}"=${q(row.trip[f])}`);
     if (fields.includes("options")) {
