@@ -36,10 +36,10 @@ const now = new Date("2026-11-28T15:00:00Z");
 const FX = { USD: 18.5, EUR: 21, date: "2026-12-11" };
 
 /** Sin `fx` (Banxico caído) el resumen se queda en la moneda del proveedor, como antes de REQ-11324. */
-function pagina(query: Record<string, string>, lang: "es" | "en" = "es", fx: typeof FX | null = null): FlowPageModel {
+function pagina(query: Record<string, string>, lang: "es" | "en" = "es", fx: typeof FX | null = null, allowedAge: { min: number | null; max: number | null } | null = null): FlowPageModel {
   const read = readBooking(fichaEjemplo(), { path: "/destinos/argentina/el-calafate/tour-ejemplo", flags, query });
   const page = flowPage({ read, flow, lang, slug: "tour-ejemplo", query });
-  const tangol = tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang, slug: "tour-ejemplo", query, ages: { childFrom: 3, childTo: 11 }, fx });
+  const tangol = tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang, slug: "tour-ejemplo", query, ages: { childFrom: 3, childTo: 11 }, allowedAge, fx });
   return { ...page, tangol, tangolDetails: tangolDetailsModel({ tangol, lang, slug: "tour-ejemplo", query }) };
 }
 
@@ -133,5 +133,14 @@ describe("REQ-11410: casilla del padre, madre o tutor en «tus datos»", () => {
     expect(con).toContain("Confirmo que soy padre, madre o tutor del menor, o que tengo su autorización, y que lo acompañará un adulto.");
     const sin = r(createElement(TangolDetailsBody, { page: pagina({ ...q, ninos: "0" }), lang: "es" }));
     expect(sin).not.toContain('type="checkbox"');
+  });
+
+  it("REQ-11775: la fecha de nacimiento dice la edad permitida junto al campo y no acepta una fuera de ella (UX-16, UX-26); sin límite queda como estaba", () => {
+    const con = r(createElement(TangolDetailsBody, { page: pagina({ ...q, ninos: "0" }, "es", null, { min: 18, max: 50 }), lang: "es" }));
+    expect(con.match(/data-edad-permitida=""[^>]*>No admite menores de 18 ni mayores de 50 años\./g)).toHaveLength(2);
+    expect(con).toContain('min="1975-12-03" max="2008-12-02"');
+    const sin = r(createElement(TangolDetailsBody, { page: pagina(q), lang: "es" }));
+    expect(sin).not.toContain("data-edad-permitida");
+    expect(sin).toContain('min="1900-01-01"');
   });
 });

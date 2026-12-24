@@ -22,6 +22,7 @@
  * - Siempre: enlace a /terminos. El ancla del apartado de cada proveedor se pasa cuando exista (REQ-3345); sin ella,
  *   el enlace va a la página completa.
  */
+import { verPolitica } from "@/proveedores/lib/cancelacion-respaldo"; // REQ-11965
 import { OPERATOR_AT_END, bookedWithAndOperatedLabel, soldAndOperatedLabel } from "./operator"; // REQ-11189 REQ-11209
 import { LEGAL_PATHS } from "@/legal/lib/labels";
 import { NO_SHOW_G } from "@/legal/lib/no-show";
@@ -39,7 +40,9 @@ const textoEn = (text: string, lang: string) => { const t = textoLegalEn(text, l
 export const GUARANTEE_L = {
   // REQ-11458 (PO 17-12-2026, «ponlo como lo hacen referentes»): pesos finales como GetYourGuide y Viator; el abogado lo
   // revisa después (pendiente en su paquete). Texto literal anterior del §L en `LEGACY_TOUR_CON_COSTO`.
-  tourConCosto: "Precio final en pesos a la vista, sin cargos ocultos: es el mismo monto que se cobra, con su equivalente en la moneda del operador. Cancelación gratuita hasta 24/48 h antes según lo indicado en la ficha. Si el operador cancela la actividad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.",
+  // REQ-11822 (dictamen de Consulta Legal 22-12-2026): el plazo lo da cada ficha (hay de 7 y de 63 días); antes decía
+  // «Cancelación gratuita hasta 24/48 h antes según lo indicado en la ficha.»
+  tourConCosto: "Precio final en pesos a la vista, sin cargos ocultos: es el mismo monto que se cobra, con su equivalente en la moneda del operador. Cancelación según el plazo y las condiciones que ves en esta ficha antes de pagar. Si el operador cancela la actividad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.",
   boletos: "Tu boleto llega por correo electrónico con código de acceso. Si el operador no puede emitirlo por falta de disponibilidad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.",
   // REQ-10991 (pedido-garantias-sin-adhesion, PO 1-12-2026): el contrato de adhesión 6635-2023 aplica solo a lo que opera
   // Travel Puzzle (hoy nada publicado); cada experiencia se rige por los términos de su proveedor. Texto aprobado por el PO.
@@ -66,7 +69,7 @@ const EXCURSION_TIPOS = new Set(["excursion-dia", "excursion-de-un-dia", "visita
 /** Garantías específicas de la ficha, en orden; [] si no tiene. */
 // REQ-10804
 export function guaranteesFor(
-  f: Pick<FichaModel, "provider" | "section" | "taxonomy" | "price" | "booking"> & Partial<Pick<FichaModel, "providerId" | "lang">>,
+  f: Pick<FichaModel, "provider" | "section" | "taxonomy" | "price" | "booking"> & Partial<Pick<FichaModel, "providerId" | "lang" | "id">>,
   opts: { freetourGuarantees?: boolean; providerGuarantees?: boolean } = {},
 ): FichaGuarantee[] {
   const tipo = f.taxonomy.tipo?.slug ?? "";
@@ -79,7 +82,10 @@ export function guaranteesFor(
   if (f.provider === TRIP_PROVIDER || tipo === "circuito") {
     // REQ-10889 (REQ-10888, «Solo las del proveedor»): en viajes de agencia, con la bandera, ya no sale el §L «circuito»
     // ni PROFECO; solo lo que consta del proveedor. Sin dato, nada (el bloque lleva solo el enlace a /terminos).
-    if (opts.providerGuarantees === true) return providerGuaranteesFor({ providerId: f.providerId ?? null, lang: f.lang ?? "es" });
+    if (opts.providerGuarantees === true) {
+      const hechos = providerGuaranteesFor({ providerId: f.providerId ?? null, lang: f.lang ?? "es" });
+      return verPolitica(f.id ?? "") ? hechos.filter((g) => g.id !== "proveedor-cancelacion") : hechos; // REQ-11965: caso por caso, sin tabla general
+    }
     return [{ id: "circuito", text: GUARANTEE_L.circuito }];
   }
   if (tipo === "entradas") return [{ id: "boletos", text: GUARANTEE_L.boletos }];

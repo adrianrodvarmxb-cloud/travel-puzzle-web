@@ -151,14 +151,15 @@ jobs:
             echo "Hay $n publicación(es) de main en curso; espero 30 s ($i/40)."; sleep 30
           done
 
-      - name: Subir versión (sin tráfico)
+      # REQ-12239: sin Preview URLs (REQ-12236), el humo corre contra el Worker levantado en el runner.
+      - name: Levantar el sitio (sin subir versión)
         id: version
+        env:
+          FREETOUR_EMAIL: ${{ secrets.FREETOUR_EMAIL }}
+          FREETOUR_PASSWORD: ${{ secrets.FREETOUR_PASSWORD }}
         run: |
-          echo "Subir versión de preview" > "$RUNNER_TEMP/guias/paso"
-          npx opennextjs-cloudflare upload --preview-alias "guias-${{ steps.pr.outputs.number }}" 2>&1 | tee upload.log || npx opennextjs-cloudflare upload 2>&1 | tee upload.log
-          url=$(grep -oE "https://[a-z0-9-]+-travel-puzzle-web\.[a-z0-9-]+\.workers\.dev" upload.log | tail -1)
-          [ -n "$url" ] || { echo "- no se obtuvo la URL de preview" > "$RUNNER_TEMP/guias/motivo"; exit 1; }
-          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Levantar el sitio en el runner" > "$RUNNER_TEMP/guias/paso"
+          bash src/scripts/levantar-sitio.sh || { echo "- el sitio no levantó en el runner" > "$RUNNER_TEMP/guias/motivo"; exit 1; }
 
       - name: Navegador
         run: npx playwright install $([ "$RUNNER_ENVIRONMENT" = "github-hosted" ] && echo --with-deps) chromium
@@ -183,6 +184,13 @@ jobs:
           echo "::warning::La prueba de humo falló; se repite completa en 90 s (REQ-11232). La evidencia de la primera queda en el artefacto."
           sleep 90
           SMOKE_EVIDENCE_DIR=smoke-evidencia/guias-2 npx tsx src/scripts/smoke.ts "$PREVIEW"
+
+      - name: Cerrar el sitio local
+        if: always()
+        run: |
+          pkill -f "wrangler dev" || true
+          rm -f .dev.vars wrangler.ci.jsonc
+          [ -f wrangler-dev.log ] && grep -iE "error|exception" wrangler-dev.log | head -60 || true
 
       - name: Evidencia de la prueba de humo
         if: always()

@@ -9,6 +9,8 @@
   // Dominio propio (zona en Cloudflare).
   // Mantener viva la dirección workers.dev: correos ya enviados usan esas URLs (logos, "Mi reserva").
   "workers_dev": true,
+  // REQ-12236: apagadas. Cada versión subida quedaba pública con datos reales. No volver a encender.
+  "preview_urls": false,
   "routes": [
     { "pattern": "travelpuzzle.com.mx", "custom_domain": true },
     { "pattern": "www.travelpuzzle.com.mx", "custom_domain": true }

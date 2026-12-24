@@ -66,7 +66,7 @@ jobs:
         run: |
           set -euo pipefail
           npx tsx src/scripts/calendario-viajes.ts preparar "$ARCHIVO" cal/filas.json cal | tee -a "$GITHUB_STEP_SUMMARY"
-          grep -vE "^(UPDATE \"Trip\" SET \"availability\" = '[^']*' WHERE \"id\" = '[a-z0-9-]+' AND \"agencyId\" = '[a-z0-9-]+';|)$" cal/calendario.sql && { echo "::error::El SQL trae líneas no permitidas."; exit 1; } || true
+          grep -vE "^(UPDATE \"Trip\" SET \"availability\" = '[^']*', \"updatedAt\" = strftime\('[^']*', 'now'\) WHERE \"id\" = '[a-z0-9-]+' AND \"agencyId\" = '[a-z0-9-]+';|)$" cal/calendario.sql && { echo "::error::El SQL trae líneas no permitidas."; exit 1; } || true
           grep -iE "net|neto|margen" cal/calendario.sql && { echo "::error::El SQL menciona netos o márgenes: no se escribe."; exit 1; } || true
           n=$(jq '.cambios | length' cal/plan.json)
           echo "Filas que cambian: $n (esperadas: $ESPERADOS)" | tee -a "$GITHUB_STEP_SUMMARY"

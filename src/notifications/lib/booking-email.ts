@@ -51,6 +51,8 @@ export interface BookingEmailData {
   reviews?: { name: string; rate: number; text: string }[];
   /** Confirmación (por defecto) o recordatorio: mismo contenido, otro encabezado. */
   variant?: "confirmation" | "reminder48" | "dayOf";
+  /** REQ-12278: el viajero puede avisar al guía por WhatsApp o contestando el correo. */
+  conversacion?: boolean;
   /** Free tour (recordar la propina). */
   isFree?: boolean;
   /** REQ-182: enlace a «Arma tu viaje» (solo con ARMA_TU_VIAJE_ENABLED); sin él no se menciona el carrito. */
@@ -470,6 +472,16 @@ export function meetingPointText(mp: unknown, lang: EmailLang): string | null {
 
 // REQ-079 REQ-800 REQ-801: confirmación y recordatorios con los 9 datos de Modo 2 (título, proveedor, fecha, duración,
 // idioma, adultos y niños, refNumber, punto de encuentro y enlace de cancelación).
+// REQ-12278
+const AVISA_GUIA: Record<EmailLang, string> = {
+  es: "Si vas tarde o no encuentras el punto de encuentro, escríbenos por WhatsApp o responde este correo y le avisamos a tu guía.",
+  en: "If you are running late or can't find the meeting point, message us on WhatsApp or reply to this email and we will tell your guide.",
+  pt: "Se você estiver atrasado ou não encontrar o ponto de encontro, escreva no WhatsApp ou responda este e-mail e avisamos seu guia.",
+  fr: "Si vous êtes en retard ou ne trouvez pas le point de rendez-vous, écrivez-nous sur WhatsApp ou répondez à cet e-mail et nous préviendrons votre guide.",
+  de: "Wenn du dich verspätest oder den Treffpunkt nicht findest, schreib uns per WhatsApp oder antworte auf diese E-Mail und wir sagen deinem Guide Bescheid.",
+  it: "Se sei in ritardo o non trovi il punto d'incontro, scrivici su WhatsApp o rispondi a questa e-mail e avvisiamo la tua guida.",
+};
+
 // REQ-1596: invitación discreta; nunca bloquea nada (la reserva ya está hecha sin cuenta).
 const ACCOUNT_COPY: Record<EmailLang, { title: string; sub: string; cta: string }> = {
   es: { title: "Guarda tus reservas en tu cuenta", sub: "Opcional: entra con este mismo correo y ve todas tus reservas juntas. Sin contraseñas.", cta: "Entrar a mi cuenta" },
@@ -514,7 +526,8 @@ export function buildBookingConfirmationEmail(d: BookingEmailData) {
   // REQ-800: A2 es obligatorio; si un dato no llegó, la fila sale «Por confirmar» (el enlace de la reserva va abajo).
   // REQ-801: el proveedor nunca nombra a FREETOUR; sin nombre utilizable, «Un guía local».
   // REQ-812 (D1, D3): con política de pago no hay consejo de propina y van las líneas de 24 h.
-  const tips = d.paidPolicy ? [...t.tips(false), d.paidPolicy.cancel, d.paidPolicy.noShow] : t.tips(!!d.isFree);
+  const base = d.paidPolicy ? [...t.tips(false), d.paidPolicy.cancel, d.paidPolicy.noShow] : t.tips(!!d.isFree);
+  const tips = d.conversacion ? [AVISA_GUIA[d.lang], ...base] : base; // REQ-12278
   const orTbc = (v: string | null | undefined) => (v && v.trim() ? v.trim() : t.tbc);
   const rows: [string, string][] = [
     [t.ref, d.refNumber],

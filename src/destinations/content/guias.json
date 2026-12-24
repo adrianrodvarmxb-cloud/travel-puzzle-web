@@ -764,10 +764,10 @@
         ]
       },
       {
-        "h2": "¿Cómo se visita Bogotá dentro de un circuito por Colombia?",
-        "answer": "El circuito [«Colombia Esencial: Bogotá, Medellín y Cartagena, 8 días»](/destinos/co/bogota/colombia-esencial-bogota-medellin-y-cartagena-8-dias-dco-co-c08-001), desde MXN $14,979 · USD $804, incluye Monserrate, el Museo del Oro y La Candelaria.",
+        "h2": "¿Cómo ver lo principal de Bogotá en un día?",
+        "answer": "El tour [«La Candelaria, Monserrate y Museos Bogotá City Tour»](/destinos/co/bogota/la-candelaria-monserrate-y-museos-bogota-city-tour), de 7 horas y desde EUR 33 por persona, incluye la entrada al Museo del Oro y al Museo Botero y el teleférico a Monserrate.",
         "body": [
-          "En la página de [Bogotá](/destinos/co/bogota) puedes comparar otras rutas que salen de la capital hacia el Eje Cafetero o el Caribe."
+          "En la página de [Bogotá](/destinos/co/bogota) puedes comparar otras visitas por la ciudad y excursiones de un día que salen de la capital."
         ]
       }
     ],
@@ -801,10 +801,10 @@
           ]
         },
         {
-          "h2": "How do you visit Bogotá as part of a circuit around Colombia?",
-          "answer": "The [«Essential Colombia: Bogotá, Medellín and Cartagena, 8 days»](/destinos/co/bogota/colombia-esencial-bogota-medellin-y-cartagena-8-dias-dco-co-c08-001) circuit, from MXN $14,979 · USD $804, includes Monserrate, the Gold Museum and La Candelaria.",
+          "h2": "How can you see the highlights of Bogotá in one day?",
+          "answer": "The [«La Candelaria, Monserrate y Museos Bogotá City Tour»](/destinos/co/bogota/la-candelaria-monserrate-y-museos-bogota-city-tour), 7 hours and from EUR 33 per person, includes entry to the Gold Museum and the Botero Museum and the cable car to Monserrate.",
           "body": [
-            "On the [Bogotá](/destinos/co/bogota) page you can compare other routes that leave the capital for the Coffee Region or the Caribbean."
+            "On the [Bogotá](/destinos/co/bogota) page you can compare other city tours and day trips that leave from the capital."
           ]
         }
       ],
@@ -10874,7 +10874,7 @@
         "h2": "¿Qué conviene revisar antes de ir?",
         "answer": "Que la UNESCO sigue de cerca el estado del Cerro Rico: en su [página de conservación](https://whc.unesco.org/en/soc/2036), el sitio figura en la Lista del Patrimonio Mundial en Peligro desde 2014.",
         "body": [
-          "Por eso conviene confirmar con quien opera tu recorrido las condiciones de la visita a la mina antes de reservar. Si prefieres que alguien te oriente, un asesor de viaje de Travel Puzzle te ayuda en español por WhatsApp, según la [página de Potosí](/tours?search=Potosí)."
+          "Por eso conviene confirmar con quien opera tu recorrido las condiciones de la visita a la mina antes de reservar. Si prefieres que alguien te oriente, Mila, la asistente con IA de Travel Puzzle, te ayuda en español por WhatsApp, según la [página de Potosí](/tours?search=Potosí)."
         ]
       }
     ],
@@ -10916,7 +10916,7 @@
           "h2": "What should I check before going?",
           "answer": "That UNESCO keeps a close eye on the state of Cerro Rico: on its [conservation page](https://whc.unesco.org/en/soc/2036), the site appears on the List of World Heritage in Danger since 2014.",
           "body": [
-            "That is why it pays to confirm the conditions of the mine visit with whoever runs your tour before booking. If you'd rather have someone guide you, a Travel Puzzle travel advisor helps you in Spanish on WhatsApp, according to the [Potosí page](/tours?search=Potosí)."
+            "That is why it pays to confirm the conditions of the mine visit with whoever runs your tour before booking. If you'd rather have someone guide you, Mila, Travel Puzzle's AI assistant, helps you on WhatsApp, according to the [Potosí page](/tours?search=Potosí)."
           ]
         }
       ],
@@ -10945,7 +10945,7 @@
         "h2": "¿Cómo se llega desde Río de Janeiro?",
         "answer": "Por carretera, a unos 155 km y unas 2 horas en auto por la Via Lagos, según [Correio Braziliense](https://www.correiobraziliense.com.br/cbradar/fundada-em-1615-e-batizada-pela-agua-que-fica-fria-a-princesa-do-atlantico-tem-forte-de-400-anos-e-a-4a-praia-mais-fotografada-do-brasil/).",
         "body": [
-          "Es un dato de prensa, no de un organismo oficial, así que confirma el tiempo según la hora del día y la temporada. Si no quieres manejar, pregunta a un asesor de viaje por traslados."
+          "Es un dato de prensa, no de un organismo oficial, así que confirma el tiempo según la hora del día y la temporada. Si no quieres manejar, pregunta a Mila, nuestra asistente con IA, por traslados."
         ]
       },
       {
@@ -10988,7 +10988,7 @@
           "h2": "How do I get there from Rio de Janeiro?",
           "answer": "By road, about 155 km and around 2 hours by car on the Via Lagos, according to [Correio Braziliense](https://www.correiobraziliense.com.br/cbradar/fundada-em-1615-e-batizada-pela-agua-que-fica-fria-a-princesa-do-atlantico-tem-forte-de-400-anos-e-a-4a-praia-mais-fotografada-do-brasil/).",
           "body": [
-            "This is a press figure, not an official one, so confirm the time for the hour of day and the season. If you'd rather not drive, ask a travel advisor about transfers."
+            "This is a press figure, not an official one, so confirm the time for the hour of day and the season. If you'd rather not drive, ask Mila, our AI assistant, about transfers."
           ]
         },
         {
@@ -16135,6 +16135,371 @@
         }
       ],
       "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 22 December 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "br",
+    "ciudad": "belo-horizonte",
+    "nombre": "Belo Horizonte",
+    "targetTerm": "que hacer en belo horizonte",
+    "titulo": "Qué hacer en Belo Horizonte: Inhotim y Mercado Central",
+    "publishedAt": "2026-12-23",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Belo Horizonte combina un recorrido por la ciudad y su Mercado Central con una salida de día completo a Inhotim o a las ciudades históricas. La entrada a Inhotim cuesta R$60 según sus [preguntas frecuentes](https://www.inhotim.org.br/en/perguntas-frequentes/), y el mercado abre todos los días según el [portal turístico de la ciudad](https://portalbelohorizonte.com.br/o-que-fazer/compras-e-moda/mercados/mercado-central).",
+    "sections": [
+      {
+        "h2": "¿Cuánto cuesta entrar a Inhotim?",
+        "answer": "La entrada general cuesta R$60 y la media entrada R$30, según las [preguntas frecuentes de Inhotim](https://www.inhotim.org.br/en/perguntas-frequentes/).",
+        "body": [
+          "Los miércoles son de entrada gratuita, igual que el último domingo de cada mes, y en ambos casos hay que reservar antes por Sympla, explica la misma [página del instituto](https://www.inhotim.org.br/en/perguntas-frequentes/). La media entrada aplica, entre otros, a estudiantes, mayores de 60 años y menores de 6 a 18 años.",
+          "El recinto es grande: para dos o tres días el instituto recomienda su pase, que sale más barato que las entradas sueltas, según sus [preguntas frecuentes](https://www.inhotim.org.br/en/perguntas-frequentes/). Lleva calzado cómodo y revisa antes de salir qué galerías están abiertas."
+        ]
+      },
+      {
+        "h2": "¿Qué horario tiene el Mercado Central?",
+        "answer": "De lunes a sábado de 8:00 a 18:00 y los domingos de 8:00 a 13:00, según el [portal turístico de Belo Horizonte](https://portalbelohorizonte.com.br/o-que-fazer/compras-e-moda/mercados/mercado-central).",
+        "body": [
+          "Está en la avenida Augusto de Lima 744, en el centro, y tiene estacionamiento y lugares para comer, indica la misma [ficha del mercado](https://portalbelohorizonte.com.br/o-que-fazer/compras-e-moda/mercados/mercado-central). Es una buena parada para probar quesos, dulces y café de Minas Gerais sin salir de la ciudad.",
+          "Ve temprano entre semana si prefieres caminar los pasillos con calma, y deja espacio en la maleta para lo que se pueda llevar."
+        ]
+      },
+      {
+        "h2": "¿Qué excursiones con guía puedes reservar?",
+        "answer": "Primero las que tienen costo: el recorrido por la ciudad, Sabará y Congonhas, el museo de Inhotim y Ouro Preto con Mariana.",
+        "body": [
+          "Todas aparecen en la [página de experiencias en Belo Horizonte](/destinos/br/belo-horizonte). Las salidas fuera de la ciudad ocupan buena parte del día, así que conviene dejar una sola por jornada y reservar la más importante al principio del viaje.",
+          "También hay un free tour a pie: reservar no tiene costo y al terminar decides cuánto darle al guía.",
+          "Si vas a seguir por el país, mira las opciones en [Brasil](/destinos/br) o la guía de [Río de Janeiro](/destinos/br/rio-de-janeiro). Escríbenos con tus fechas y te ayudamos a ordenar los días."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 23 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Belo Horizonte",
+      "targetTerm": "things to do in belo horizonte",
+      "titulo": "Things to do in Belo Horizonte: Inhotim and the market",
+      "enBreve": "In Belo Horizonte, pair a city tour and the Central Market with a full day out to Inhotim or the historic towns. Inhotim admission is 60 Brazilian reais according to its [FAQ page](https://www.inhotim.org.br/en/perguntas-frequentes/), and the market opens every day according to the [city's tourism portal](https://portalbelohorizonte.com.br/o-que-fazer/compras-e-moda/mercados/mercado-central).",
+      "sections": [
+        {
+          "h2": "How much does it cost to visit Inhotim?",
+          "answer": "General admission is R$60 and half price is R$30, according to the [Inhotim FAQ](https://www.inhotim.org.br/en/perguntas-frequentes/).",
+          "body": [
+            "Wednesdays are free, as is the last Sunday of each month, and both need prior booking through Sympla, explains the same [institute page](https://www.inhotim.org.br/en/perguntas-frequentes/). Half price applies to students, visitors over 60 and children aged 6 to 18, among others.",
+            "The grounds are large: for two or three days the institute recommends its passport, which is cheaper than single tickets, according to its [FAQ](https://www.inhotim.org.br/en/perguntas-frequentes/). Wear comfortable shoes and check which galleries are open before you go."
+          ]
+        },
+        {
+          "h2": "What are the Central Market's opening hours?",
+          "answer": "Monday to Saturday from 8:00 to 18:00 and Sundays from 8:00 to 13:00, according to the [Belo Horizonte tourism portal](https://portalbelohorizonte.com.br/o-que-fazer/compras-e-moda/mercados/mercado-central).",
+          "body": [
+            "It is at Avenida Augusto de Lima 744, downtown, with parking and places to eat, says the same [market listing](https://portalbelohorizonte.com.br/o-que-fazer/compras-e-moda/mercados/mercado-central). It is a good stop to taste cheese, sweets and coffee from Minas Gerais without leaving the city.",
+            "Go early on a weekday if you prefer to walk the aisles calmly, and leave some room in your suitcase for what you can take home."
+          ]
+        },
+        {
+          "h2": "Which guided trips can you book?",
+          "answer": "Paid ones first: the city tour, Sabará and Congonhas, the Inhotim museum, and Ouro Preto with Mariana.",
+          "body": [
+            "They are all on the [Belo Horizonte experiences page](/destinos/br/belo-horizonte). Trips out of town take up much of the day, so plan one per day and book the one you care about most early in your stay.",
+            "There is also a free walking tour: booking costs nothing and at the end you decide how much to give your guide.",
+            "If you are travelling on, see the options in [Brazil](/destinos/br) or our [Rio de Janeiro guide](/destinos/br/rio-de-janeiro). Write to us with your dates and we'll help you order your days."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 23 December 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "es",
+    "ciudad": "cordoba",
+    "nombre": "Córdoba",
+    "targetTerm": "que ver en cordoba",
+    "titulo": "Qué ver en Córdoba: Mezquita-Catedral y Medina Azahara",
+    "publishedAt": "2026-12-23",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Córdoba empieza por la Mezquita-Catedral, cuya entrada general cuesta 15 euros según su [sitio oficial](https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/entradas-y-horarios/mezquita-catedral/), y sigue a pie por el barrio judío. Para otro medio día, Medina Azahara queda a unos 10 kilómetros y tiene autobús directo desde la ciudad, según el [portal turístico de España](https://www.spain.info/es/destino/cordoba/).",
+    "sections": [
+      {
+        "h2": "¿Cuánto cuesta entrar a la Mezquita-Catedral?",
+        "answer": "La entrada general cuesta 15 euros y los menores de 10 años no pagan, según el [sitio oficial de la Mezquita-Catedral](https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/entradas-y-horarios/mezquita-catedral/).",
+        "body": [
+          "Hay tarifa de 12 euros para mayores de 65 años y estudiantes de 15 a 26, y de 8 euros para niños de 10 a 14, detalla la misma [página de entradas](https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/entradas-y-horarios/mezquita-catedral/).",
+          "De lunes a sábado existe una franja de visita sin costo de 8:30 a 9:30, sin grupos, y el desalojo empieza a las 9:20, según el [sitio oficial](https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/entradas-y-horarios/mezquita-catedral/). Confirma el calendario antes de ir, porque las celebraciones religiosas pueden cambiar el acceso."
+        ]
+      },
+      {
+        "h2": "¿Cómo se llega a Medina Azahara?",
+        "answer": "Con el autobús directo que sale de martes a domingo a las 10:00 y a las 10:45, según [Spain.info](https://www.spain.info/es/destino/cordoba/).",
+        "body": [
+          "Es un sitio arqueológico a unos 10 kilómetros de Córdoba y está en la lista del Patrimonio Mundial desde 2018, indica el mismo [portal turístico](https://www.spain.info/es/destino/cordoba/). Aparta media jornada entre traslado y recorrido, y lleva agua y gorra si viajas en los meses de calor.",
+          "Si prefieres no depender de horarios, una excursión con guía resuelve el traslado y te explica lo que ves entre los restos de la antigua ciudad."
+        ]
+      },
+      {
+        "h2": "¿Qué experiencias puedes reservar en Córdoba?",
+        "answer": "Primero las que tienen costo: visitas guiadas a la Mezquita-Catedral, la excursión a Medina Azahara, los patios y el recorrido de tapas.",
+        "body": [
+          "Las encuentras en la [página de experiencias en Córdoba](/destinos/es/cordoba), junto con visitas al barrio judío y al alcázar. Revisa en cada ficha si incluye las entradas antes de reservar.",
+          "Después vienen los free tours a pie: no pagas al reservar y al final tú pones el monto para el guía.",
+          "Para seguir el viaje, tienes la guía de [Sevilla](/destinos/es/sevilla), las opciones en [España](/destinos/es) y nuestros artículos para [viajar a Europa](/blog/europa). Escríbenos con tus fechas y armamos la ruta."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 23 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Cordoba",
+      "targetTerm": "what to see in cordoba",
+      "titulo": "What to see in Cordoba: Mosque-Cathedral and Azahara",
+      "enBreve": "In Cordoba, start with the Mosque-Cathedral, where general admission is 15 euros according to its [official site](https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/entradas-y-horarios/mezquita-catedral/), then walk through the Jewish quarter. For another half day, Medina Azahara is about 10 kilometres away with a direct bus from town, according to [Spain's tourism portal](https://www.spain.info/es/destino/cordoba/).",
+      "sections": [
+        {
+          "h2": "How much are tickets for the Mosque-Cathedral?",
+          "answer": "General admission is 15 euros and children under 10 get in free, according to the [official Mosque-Cathedral site](https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/entradas-y-horarios/mezquita-catedral/).",
+          "body": [
+            "There is a 12 euro fare for visitors over 65 and students aged 15 to 26, and an 8 euro fare for children aged 10 to 14, says the same [tickets page](https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/entradas-y-horarios/mezquita-catedral/).",
+            "Monday to Saturday there is a no-charge visiting slot from 8:30 to 9:30, with no groups, and visitors start leaving at 9:20, according to the [official site](https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/entradas-y-horarios/mezquita-catedral/). Check the calendar before you go, because religious services can change access."
+          ]
+        },
+        {
+          "h2": "How do you get to Medina Azahara?",
+          "answer": "By the direct bus that leaves Tuesday to Sunday at 10:00 and 10:45, according to [Spain.info](https://www.spain.info/es/destino/cordoba/).",
+          "body": [
+            "It is an archaeological site about 10 kilometres from Cordoba and has been on the World Heritage List since 2018, says the same [tourism portal](https://www.spain.info/es/destino/cordoba/). Allow half a day for the ride and the visit, and bring water and a hat in the hot months.",
+            "If you would rather not depend on timetables, a guided trip takes care of the transfer and explains what you see among the remains of the old city."
+          ]
+        },
+        {
+          "h2": "Which experiences can you book in Cordoba?",
+          "answer": "Paid ones first: guided visits to the Mosque-Cathedral, the trip to Medina Azahara, the courtyards and the tapas tour.",
+          "body": [
+            "You will find them on the [Cordoba experiences page](/destinos/es/cordoba), along with visits to the Jewish quarter and the fortress palace. Check on each listing whether tickets are included before booking.",
+            "Then come the free walking tours: you pay nothing when you book and you set the amount for the guide at the end.",
+            "To keep going, there is our [Seville guide](/destinos/es/sevilla), the options in [Spain](/destinos/es) and our articles on [travelling to Europe](/blog/europa). Write to us with your dates and we'll plan the route."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 23 December 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "es",
+    "ciudad": "granada",
+    "nombre": "Granada",
+    "targetTerm": "que ver en granada",
+    "titulo": "Qué ver en Granada: la Alhambra y el centro histórico",
+    "publishedAt": "2026-12-23",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Granada lo primero es apartar la Alhambra, porque el acceso a los Palacios Nazaríes tiene hora fija, según el [portal turístico de España](https://www.spain.info/es/top/como-comprar-entradas-alhambra-visitarla/). El resto del tiempo va bien en el centro, con la capilla donde descansan los Reyes Católicos, que abre todos los días salvo tres fechas según su [sitio oficial](https://capillarealgranada.com/en/cultural-visit/).",
+    "sections": [
+      {
+        "h2": "¿Cómo se compran las entradas de la Alhambra?",
+        "answer": "En la web oficial del Patronato o por teléfono, hasta con tres meses de anticipación, según [Spain.info](https://www.spain.info/es/top/como-comprar-entradas-alhambra-visitarla/).",
+        "body": [
+          "La hora de los Palacios Nazaríes se elige al comprar y después no se puede cambiar; la visita completa toma cerca de tres horas, indica el mismo [artículo de entradas](https://www.spain.info/es/top/como-comprar-entradas-alhambra-visitarla/).",
+          "Para entrar se presenta el boleto con código QR y la identificación o el pasaporte. Los menores de 3 a 11 años no pagan, pero deben reservarse junto con los adultos, según [Spain.info](https://www.spain.info/es/top/como-comprar-entradas-alhambra-visitarla/)."
+        ]
+      },
+      {
+        "h2": "¿Cuándo abre la capilla de los Reyes Católicos?",
+        "answer": "De lunes a sábado de 10:15 a 18:30 y los domingos y festivos religiosos de 11:00 a 18:00, según el [sitio oficial de la capilla](https://capillarealgranada.com/en/cultural-visit/).",
+        "body": [
+          "La entrada individual cuesta 5 euros e incluye audioguía; los estudiantes de hasta 25 años pagan 3.50 euros y los niños de hasta 12 no pagan, informa la misma [página de visita](https://capillarealgranada.com/en/cultural-visit/).",
+          "Cierra el Viernes Santo, el 25 de diciembre y el 1 de enero, y el 2 de enero y el 12 de octubre abre desde las 15:00, detalla el [sitio de la capilla](https://capillarealgranada.com/en/cultural-visit/)."
+        ]
+      },
+      {
+        "h2": "¿Qué experiencias puedes reservar en Granada?",
+        "answer": "Primero las que tienen costo: visitas guiadas a la Alhambra, el Albaicín y el Sacromonte, y la ruta de tapas con flamenco.",
+        "body": [
+          "Están en la [página de experiencias en Granada](/destinos/es/granada). Conviene reservar la Alhambra primero y acomodar los paseos por los barrios altos alrededor de esa hora, con calzado cómodo para las cuestas.",
+          "También hay free tours por el centro: la reserva no se cobra y al final decides la propina del guía.",
+          "Si sigues por Andalucía, revisa las guías de [Sevilla](/destinos/es/sevilla), las opciones en [España](/destinos/es) y los artículos para [viajar a Europa](/blog/europa). Escríbenos con tus fechas y te ayudamos a ordenar el recorrido."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 23 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Granada",
+      "targetTerm": "what to see in granada",
+      "titulo": "What to see in Granada: the Alhambra and old centre",
+      "enBreve": "In Granada, book the Alhambra first, because entry to the Nasrid Palaces has a fixed time slot, according to [Spain's tourism portal](https://www.spain.info/es/top/como-comprar-entradas-alhambra-visitarla/). The rest of your time fits well in the centre, with the Royal Chapel, which opens every day except three dates according to its [official site](https://capillarealgranada.com/en/cultural-visit/).",
+      "sections": [
+        {
+          "h2": "How do you buy Alhambra tickets?",
+          "answer": "On the official website of the Alhambra trust or by phone, up to three months ahead, according to [Spain.info](https://www.spain.info/es/top/como-comprar-entradas-alhambra-visitarla/).",
+          "body": [
+            "The Nasrid Palaces time is chosen when you buy and cannot be changed afterwards; the full visit takes about three hours, says the same [ticket article](https://www.spain.info/es/top/como-comprar-entradas-alhambra-visitarla/).",
+            "At the entrance you show the QR ticket and your ID or passport. Children aged 3 to 11 do not pay, but must be booked together with the adults, according to [Spain.info](https://www.spain.info/es/top/como-comprar-entradas-alhambra-visitarla/)."
+          ]
+        },
+        {
+          "h2": "When is the Royal Chapel open?",
+          "answer": "Monday to Saturday from 10:15 to 18:30, and Sundays and religious holidays from 11:00 to 18:00, according to the [official chapel site](https://capillarealgranada.com/en/cultural-visit/).",
+          "body": [
+            "Individual admission is 5 euros with an audio guide; students up to 25 pay 3.50 euros and children up to 12 pay nothing, says the same [visit page](https://capillarealgranada.com/en/cultural-visit/).",
+            "It closes on Good Friday, 25 December and 1 January, and on 2 January and 12 October it opens from 15:00, according to the [chapel website](https://capillarealgranada.com/en/cultural-visit/)."
+          ]
+        },
+        {
+          "h2": "Which experiences can you book in Granada?",
+          "answer": "Paid ones first: guided visits to the Alhambra, the Albaicín and Sacromonte, and the tapas and flamenco route.",
+          "body": [
+            "They are on the [Granada experiences page](/destinos/es/granada). Book the Alhambra first and fit your walks through the hillside quarters around that time, with comfortable shoes for the slopes.",
+            "There are also free walking tours of the centre: booking is not charged and at the end you decide the guide's tip.",
+            "If you are touring Andalusia, see the [Seville guide](/destinos/es/sevilla), the options in [Spain](/destinos/es) and our articles on [travelling to Europe](/blog/europa). Write to us with your dates and we'll help you order the route."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 23 December 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "it",
+    "ciudad": "napoles",
+    "nombre": "Nápoles",
+    "targetTerm": "que ver en napoles",
+    "titulo": "Qué ver en Nápoles: museo arqueológico y Pompeya",
+    "publishedAt": "2026-12-23",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Nápoles combina un paseo por el centro y sus subterráneos con el Museo Arqueológico, que cierra los martes según el [Ministerio de Cultura de Italia](https://cultura.gov.it/luogo/museo-archeologico-nazionale-di-napoli-1), y dedica otro día a Pompeya, donde el boleto es nominativo y tiene cupo diario, según el [sitio oficial del parque](https://pompeiisites.org/en/visiting-info/timetables-and-tickets/).",
+    "sections": [
+      {
+        "h2": "¿Qué días abre el Museo Arqueológico de Nápoles?",
+        "answer": "Abre de miércoles a lunes de 9:00 a 19:30 y cierra los martes, según la [ficha del Ministerio de Cultura](https://cultura.gov.it/luogo/museo-archeologico-nazionale-di-napoli-1).",
+        "body": [
+          "La taquilla atiende hasta las 18:30, la entrada completa cuesta 20 euros y reservar es opcional, indica la misma [ficha oficial](https://cultura.gov.it/luogo/museo-archeologico-nazionale-di-napoli-1).",
+          "Si vas a visitar Pompeya, el museo es un buen complemento: ahí se entiende mejor lo que viste o lo que vas a ver en las excavaciones. Deja un par de horas como mínimo."
+        ]
+      },
+      {
+        "h2": "¿Cómo se visita Pompeya?",
+        "answer": "Con un boleto a tu nombre; el parque admite hasta 20,000 personas al día, según el [sitio oficial de Pompeya](https://pompeiisites.org/en/visiting-info/timetables-and-tickets/).",
+        "body": [
+          "Del 16 de marzo al 14 de octubre abre de 9:00 a 19:00, con último ingreso a las 17:30, y del 15 de octubre al 15 de marzo cierra a las 17:00, con último ingreso a las 15:30, según los [horarios del parque](https://pompeiisites.org/en/visiting-info/timetables-and-tickets/).",
+          "En 2026 el boleto de la ciudad antigua cuesta 20 euros, y el parque anuncia un sistema nuevo a partir del 1 de enero de 2027, así que revisa precios en el [sitio oficial](https://pompeiisites.org/en/visiting-info/timetables-and-tickets/) antes de viajar."
+        ]
+      },
+      {
+        "h2": "¿Qué experiencias puedes reservar en Nápoles?",
+        "answer": "Primero las que tienen costo: excursiones a Pompeya y el Vesubio, el Nápoles subterráneo, clases de pizza y la costa de Amalfi.",
+        "body": [
+          "Las ves en la [página de experiencias en Nápoles](/destinos/it/napoles). Para Pompeya, una excursión con traslado ayuda a no perder tiempo en conexiones; revisa en la ficha si el boleto de entrada está incluido.",
+          "Después puedes sumar un free tour por el centro: apartas tu lugar sin pagar y al final le das al guía lo que te parezca.",
+          "Para más ideas, mira las opciones en [Italia](/destinos/it) y los artículos para [viajar a Europa](/blog/europa). Escríbenos con tus fechas y te ayudamos a ordenar los días."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 23 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Naples",
+      "targetTerm": "what to see in naples",
+      "titulo": "What to see in Naples: archaeology museum and Pompeii",
+      "enBreve": "In Naples, pair a walk through the centre and its underground with the Archaeological Museum, which closes on Tuesdays according to the [Italian Ministry of Culture](https://cultura.gov.it/luogo/museo-archeologico-nazionale-di-napoli-1), and give another day to Pompeii, where tickets carry your name and daily entries are capped, according to the [official park site](https://pompeiisites.org/en/visiting-info/timetables-and-tickets/).",
+      "sections": [
+        {
+          "h2": "What days is the Naples Archaeological Museum open?",
+          "answer": "It opens Wednesday to Monday from 9:00 to 19:30 and closes on Tuesdays, according to the [Ministry of Culture listing](https://cultura.gov.it/luogo/museo-archeologico-nazionale-di-napoli-1).",
+          "body": [
+            "The ticket office runs until 18:30, full admission is 20 euros and booking is optional, says the same [official listing](https://cultura.gov.it/luogo/museo-archeologico-nazionale-di-napoli-1).",
+            "If you are visiting Pompeii, the museum is a good companion: it helps you understand what you saw or are about to see at the excavations. Allow at least a couple of hours."
+          ]
+        },
+        {
+          "h2": "How do you visit Pompeii?",
+          "answer": "With a ticket in your name; the park admits up to 20,000 people a day, according to the [official Pompeii site](https://pompeiisites.org/en/visiting-info/timetables-and-tickets/).",
+          "body": [
+            "From 16 March to 14 October it opens from 9:00 to 19:00, with last entry at 17:30, and from 15 October to 15 March it closes at 17:00, with last entry at 15:30, according to the [park's timetable](https://pompeiisites.org/en/visiting-info/timetables-and-tickets/).",
+            "In 2026 the ticket for the ancient city costs 20 euros, and the park announces a new system from 1 January 2027, so check prices on the [official site](https://pompeiisites.org/en/visiting-info/timetables-and-tickets/) before you travel."
+          ]
+        },
+        {
+          "h2": "Which experiences can you book in Naples?",
+          "answer": "Paid ones first: trips to Pompeii and Vesuvius, underground Naples, pizza classes and the Amalfi coast.",
+          "body": [
+            "You can see them on the [Naples experiences page](/destinos/it/napoles). For Pompeii, a trip with transfer saves time on connections; check on the listing whether the entry ticket is included.",
+            "You can then add a free walking tour of the centre: you hold your place without paying and give the guide what you see fit at the end.",
+            "For more ideas, see the options in [Italy](/destinos/it) and our articles on [travelling to Europe](/blog/europa). Write to us with your dates and we'll help you order your days."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 23 December 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "nl",
+    "ciudad": "amsterdam",
+    "nombre": "Ámsterdam",
+    "targetTerm": "que ver en amsterdam",
+    "titulo": "Qué ver en Ámsterdam: Casa de Ana Frank, museos y molinos",
+    "publishedAt": "2026-12-23",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Ámsterdam aparta primero la Casa de Ana Frank, que vende sus boletos solo en línea y con hora fija, según su [página de entradas](https://www.annefrank.org/en/museum/tickets/). Reparte los grandes museos en días distintos y deja una jornada para los molinos, fuera de la ciudad, con menos filas si reservas antes, como aconseja [I amsterdam](https://www.iamsterdam.com/en/see-and-do/top-tips-to-beat-the-crowds-in-amsterdam).",
+    "sections": [
+      {
+        "h2": "¿Cuándo salen los boletos de la Casa de Ana Frank?",
+        "answer": "Cada martes a las 10:00, hora de Europa central, se abren los de las visitas de seis semanas después, según el [sitio oficial de la Casa de Ana Frank](https://www.annefrank.org/en/museum/tickets/).",
+        "body": [
+          "No hay venta en la puerta, el boleto vale solo para el día y la hora elegidos y no admite cambios ni reembolso, indica la misma [página de entradas](https://www.annefrank.org/en/museum/tickets/). El pago es con tarjeta y los niños de 0 a 9 años también necesitan boleto en línea.",
+          "En horario general abre de 9:00 a 22:00, con excepciones en días festivos, según el [museo](https://www.annefrank.org/en/museum/tickets/). Revisa la fecha exacta antes de comprar tu vuelo o tu tren."
+        ]
+      },
+      {
+        "h2": "¿Cómo evitar filas en los museos?",
+        "answer": "Reserva en línea antes de ir y elige las horas tranquilas, recomienda la oficina de turismo [I amsterdam](https://www.iamsterdam.com/en/see-and-do/top-tips-to-beat-the-crowds-in-amsterdam).",
+        "body": [
+          "Para el Rijksmuseum sugiere llegar a la apertura, a las 9:00, o después de las 15:00, y el Museo Van Gogh abre los viernes hasta las 21:00, según la misma [guía de consejos](https://www.iamsterdam.com/en/see-and-do/top-tips-to-beat-the-crowds-in-amsterdam), actualizada en abril de 2026.",
+          "No juntes dos museos grandes el mismo día: entre uno y otro, un paseo junto a los canales descansa la vista y los pies."
+        ]
+      },
+      {
+        "h2": "¿Qué experiencias puedes reservar en Ámsterdam?",
+        "answer": "Primero las que tienen costo: la excursión a Zaanse Schans, Edam, Volendam y Marken, el paseo en bicicleta y los canales.",
+        "body": [
+          "Están en la [página de experiencias en Ámsterdam](/destinos/nl/amsterdam). La salida a los molinos y pueblos ocupa buena parte del día, así que acomódala en una fecha sin museos con hora fija.",
+          "También hay free tours por el centro: apartas tu lugar sin pagar y al final le das al guía lo que te parezca.",
+          "Para seguir, mira las opciones en [Países Bajos](/destinos/nl) y los artículos para [viajar a Europa](/blog/europa). Escríbenos con tus fechas y te ayudamos a ordenar los días."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 23 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Amsterdam",
+      "targetTerm": "what to see in amsterdam",
+      "titulo": "What to see in Amsterdam: Anne Frank, museums, windmills",
+      "enBreve": "In Amsterdam, secure the Anne Frank House first, since it sells tickets only online for a set time, according to its [ticket page](https://www.annefrank.org/en/museum/tickets/). Spread the big museums over different days and keep one for the windmills outside the city, with shorter lines if you book ahead, as [I amsterdam](https://www.iamsterdam.com/en/see-and-do/top-tips-to-beat-the-crowds-in-amsterdam) advises.",
+      "sections": [
+        {
+          "h2": "When are Anne Frank House tickets released?",
+          "answer": "Every Tuesday at 10:00 Central European Time, tickets open for visits six weeks later, according to the [official Anne Frank House site](https://www.annefrank.org/en/museum/tickets/).",
+          "body": [
+            "There are no door sales, the ticket is valid only for the chosen day and time and cannot be exchanged or refunded, says the same [ticket page](https://www.annefrank.org/en/museum/tickets/). Payment is by card and children aged 0 to 9 also need an online ticket.",
+            "General opening hours are 9:00 to 22:00, with exceptions on public holidays, according to the [museum](https://www.annefrank.org/en/museum/tickets/). Check your exact date before buying your flight or train."
+          ]
+        },
+        {
+          "h2": "How can you avoid museum lines?",
+          "answer": "Book online before you go and pick quieter hours, recommends the tourism office [I amsterdam](https://www.iamsterdam.com/en/see-and-do/top-tips-to-beat-the-crowds-in-amsterdam).",
+          "body": [
+            "For the Rijksmuseum it suggests arriving at the 9:00 opening or after 15:00, and the Van Gogh Museum stays open until 21:00 on Fridays, according to the same [tips guide](https://www.iamsterdam.com/en/see-and-do/top-tips-to-beat-the-crowds-in-amsterdam), updated in April 2026.",
+            "Don't put two big museums on the same day: a walk along the canals in between rests your eyes and feet."
+          ]
+        },
+        {
+          "h2": "Which experiences can you book in Amsterdam?",
+          "answer": "Paid ones first: the trip to Zaanse Schans, Edam, Volendam and Marken, the bike tour and the canals.",
+          "body": [
+            "They are on the [Amsterdam experiences page](/destinos/nl/amsterdam). The windmills and villages trip takes up much of the day, so fit it on a date without timed museum tickets.",
+            "There are also free walking tours of the centre: you hold your place without paying and give the guide what you see fit at the end.",
+            "To keep going, see the options in the [Netherlands](/destinos/nl) and our articles on [travelling to Europe](/blog/europa). Write to us with your dates and we'll help you order your days."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 23 December 2026) and the site's catalog."
     }
   }
 ]

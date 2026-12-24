@@ -1,6 +1,9 @@
 // I/O · arma las dependencias reales (D1, Resend y cPanel) desde el entorno. Solo lo usan las rutas.
 import { MILA_CORREO, MILA_REMITENTE } from "../notifications/lib/remitente-mila"; // REQ-11284
 import { getPrisma } from "@/lib/prisma";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { aEspanol } from "./lib/traducir"; // REQ-12268
+import { TRANSLATION_MODEL } from "../trips/translate";
 import type { OpcionPO } from "./lib/decision-po"; // REQ-11593
 import { sendEmail } from "@/notifications/resend";
 import { enviarComoMila } from "@/notifications/mila-envio"; // INC-039
@@ -74,7 +77,14 @@ export function proveedoresDeps(env: Record<string, string | undefined>) {
   // REQ-11291: tras enviar un borrador, el hilo del proveedor queda en el Message-ID real (cadena acumulada).
   const guardarHilo = (proveedorId: string, hilo: string, ahora: string) => guardarHiloProveedor(db, proveedorId, hilo, ahora);
   const consultas = consultasDeD1(db); // REQ-10677: ventas y reservas del resumen diario
-  return { repo, enviar, subir, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, recordatorios, guardarHilo, consultas };
+  // REQ-12268: Workers AI (binding AI); fuera del Worker queda el texto original.
+  const traducir = (texto: string) => {
+    let ai: { run(model: string, input: unknown): Promise<{ response?: unknown }> } | undefined;
+    try { ai = (getCloudflareContext().env as unknown as { AI?: typeof ai }).AI; } catch { ai = undefined; }
+    const con = ai;
+    return aEspanol(texto, con && (async (messages) => String((await con.run(TRANSLATION_MODEL, { messages, max_tokens: 1024, temperature: 0 })).response ?? "")));
+  };
+  return { repo, enviar, subir, avisar, traducir, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, recordatorios, guardarHilo, consultas };
 }
 
 /** REQ-10693: la bandeja de borradores programados; exige la migración 0034 aplicada. */

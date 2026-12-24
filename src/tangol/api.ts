@@ -1,6 +1,7 @@
 import type { TangolConfig } from "./lib/config";
 import { countrySchema, destinationSchema, infoTourSchema, parseEach, parseTourRates } from "./lib/schemas";
 import { parseEntradas, parseEstadios, parsePartidos } from "./lib/partidos";
+import { plazoTangol } from "./lib/cancelacion-respaldo"; // REQ-11835
 import { signRequest } from "../booking/lib/signature";
 import { makeBookingPayload, parseMakeBooking, parseCancelBooking, parseBookingDetails, type MakeBookingInput } from "./lib/booking";
 
@@ -123,7 +124,8 @@ export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, time
     },
     // REQ-1542
     async getTourRates(p: { tourId: number; languageCode: string; currency: string }) {
-      return parseTourRates(await read("getTourRates", { ...p }));
+      const r = parseTourRates(await read("getTourRates", { ...p }));
+      return { ...r, options: r.options.map((o) => ({ ...o, hoursCancelation: plazoTangol(p.tourId, o.hoursCancelation) })) }; // REQ-11835
     },
     // REQ-11172: partidos con sus entradas. REQ-3404: `parsePartidos` deja fuera Neto, Comision y Link.
     async getAvailableGamesAndTickets(p: { languageCode: string; currency: string }) {

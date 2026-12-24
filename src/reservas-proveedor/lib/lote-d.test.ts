@@ -79,7 +79,14 @@ describe("REQ-11372: la política aceptada en texto", () => {
     expect(politicaEnTexto('{"type":"standard"}', "es")).toEqual(["Cancelación gratuita hasta 24 h antes."]);
     expect(politicaEnTexto({ type: "none" }, "en")).toEqual(["Non-refundable."]);
     expect(politicaEnTexto({ type: "tiers", tiers: [{ daysBefore: 30, refundPct: 90 }], note: "Hoteles según cada hotel." }, "es"))
-      .toEqual(["30 días antes o más: 90 % de reembolso.", "Hoteles según cada hotel."]);
+      .toEqual(["Hoteles según cada hotel."]); // REQ-11835: con nota, solo la nota, igual que la ficha
     expect(politicaEnTexto("x", "es")).toEqual([]);
+  });
+  it("REQ-11835: Gran Lujo no lista porcentajes (acuerdo v6, cl. 4.1) y la nota sale en el idioma de la compra", () => {
+    const tramos = { type: "custom", tiers: [{ daysBefore: 46, refundPct: 100 }, { daysBefore: 30, refundPct: 90 }, { daysBefore: 0, refundPct: 0 }] };
+    const lujo = politicaAceptada(tramos, { tripId: "fch-fch-l01", agencyId: "ag-fch" });
+    expect(politicaEnTexto(lujo, "es").join(" ")).toMatch(/^La devolución depende.*por escrito/);
+    expect(politicaEnTexto(lujo, "en").join(" ")).toMatch(/^Your refund depends.*in writing/);
+    expect(politicaEnTexto(politicaAceptada(tramos, { tripId: "fch-fch-r1", agencyId: "ag-fch" }), "es")).toHaveLength(3);
   });
 });

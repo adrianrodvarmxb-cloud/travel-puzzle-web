@@ -14,6 +14,7 @@
 import { z } from "zod";
 import { availabilitySchema } from "../schemas/trip";
 import { dayPrice, departsOn, type DayAvailability } from "./day-price";
+import { EDITADO } from "./editado"; // REQ-11454
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const zFecha = z.string().regex(ISO_DATE);
@@ -162,7 +163,7 @@ function resumir(id: string, ref: string, av: Disponibilidad, opciones: { id: st
 }
 
 const update = (agencyId: string, id: string, availabilityJson: string) =>
-  `UPDATE "Trip" SET "availability" = ${q(availabilityJson)} WHERE "id" = ${q(id)} AND "agencyId" = ${q(agencyId)};`;
+  `UPDATE "Trip" SET "availability" = ${q(availabilityJson)}, ${EDITADO} WHERE "id" = ${q(id)} AND "agencyId" = ${q(agencyId)};`;
 
 // REQ-10866
 export function planCalendario(archivo: ArchivoCalendario, filas: FilaViaje[]): PlanCalendario {

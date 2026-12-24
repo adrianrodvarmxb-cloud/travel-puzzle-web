@@ -48,7 +48,8 @@ export interface ImportantInfoView {
 /** REQ-11073: notas de cómo se publicó o convirtió el precio: van en letra chica. */
 const FINE_PRINT = /tipo de cambio|exchange rate|publicado (por|en)|published (by|in)|^\s*precio por persona, desde\b|^\s*price per person, from\b/i;
 /** REQ-11073: la cancelación del proveedor ya sale completa en «Condiciones» (REQ-10998): aquí no se repite. */
-const CANCEL_NOTE = /^\s*(cancelación|cancelacion|cancellation)\s*:/i;
+// REQ-11835: en los 6 idiomas; el plural de Inca World («Cancelaciones: …») sigue saliendo.
+const CANCEL_NOTE = /^\s*(cancelaci[oó]n|cancellation|cancelamento|annulation|stornierung|cancellazione)\s*:/i;
 const norm = (s: string) => s.toLowerCase().replace(/[.;:,\s]+$/g, "").replace(/\s+/g, " ").trim();
 
 /** REQ-11073: fuera una nota que ya está dicha dentro de otra (p. ej. «Cualquier parada de la ruta.» suelta). */

@@ -16,15 +16,17 @@ import type { TargetLang } from "@/trips/lib/translation";
 
 type D1 = { prepare(sql: string): { bind(...v: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }>; run(): Promise<unknown> } } };
 
+const HORA = { ttlSec: 3600, staleSec: 0 };
+
 // REQ-11427 / REQ-11033 / REQ-11529
 export async function traduccionesDeps(env: Record<string, string | undefined>, now: Date): Promise<CronTraduccionesDeps> {
   const prisma = getPrisma({ todosLosProveedores: true });
   const db = getD1() as unknown as D1;
   const tdeps = await translationDeps();
   const todas = async (sql: string, ...v: unknown[]) => (await db.prepare(sql).bind(...v).all()).results ?? [];
-  // REQ-11454: lista por hora (caché del centro de datos) y, en cada corrida, lectura por llave de los que siguen pendientes.
+  // REQ-11454: lista por hora (en KV) y, en cada corrida, lectura por llave de los que siguen pendientes.
   const deLista = async (sql: string, soloIngles: 0 | 1, limit: number) => {
-    const ids = await cached(cacheKey("traduccionesPendientes", { v: 1, soloIngles }), { ttlSec: 3600, staleSec: 0 },
+    const ids = await cached(cacheKey("traduccionesPendientes", { v: 1, soloIngles }), HORA,
       async () => (await todas(sql, LOTE_SIN_INGLES)).map((r) => String(r.id)));
     return ids.length ? (await todas(SQL_TOURS_DE_LISTA, JSON.stringify(ids), soloIngles)).slice(0, limit).map(tourDeFila) : [];
   };
@@ -34,7 +36,8 @@ export async function traduccionesDeps(env: Record<string, string | undefined>, 
     reloj: () => Date.now(),
     ai: tdeps.ai,
     viajes: {
-      contar: () => prisma.trip.count({ where: { status: "published" } }),
+      // REQ-11454: solo reparte las páginas entre corridas; con una hora de atraso alcanza (279 filas × 480 corridas al día).
+      contar: () => cached(cacheKey("viajesPublicados", { v: 1 }), HORA, () => prisma.trip.count({ where: { status: "published" } })),
       async pagina(offset, limit) {
         const rows = await prisma.trip.findMany({ where: { status: "published" }, orderBy: { id: "asc" }, skip: offset, take: limit });
         return rows.map((r) => ({ id: r.id, source: sourceStrings(toTrip(r)), translations: (r.translations ?? {}) as Translations }));
@@ -50,7 +53,7 @@ export async function traduccionesDeps(env: Record<string, string | undefined>, 
       pagina: async (offset, limit) => (await todas(SQL_PAGINA_TOURS, limit, offset)).map(tourDeFila),
       // REQ-11704: piezas prácticas (tabla de su migración; sin ella, el cron no las toca).
       practica: {
-        tablaExiste: async () => Number((await todas(SQL_TABLA_PRACTICA))[0]?.n ?? 0) > 0,
+        tablaExiste: () => cached(cacheKey("tablaPractica", { v: 1 }), HORA, async () => Number((await todas(SQL_TABLA_PRACTICA))[0]?.n ?? 0) > 0), // REQ-11454
         pendientes: async (limit) => (await todas(SQL_PRACTICA_PENDIENTES, limit)).map((r) => ({
           tourId: String(r.tourId), language: String(r.language) as TargetLang,
           es: practicaDeFila(r) ?? { includes: [], excludes: [], meetingPoint: null, providerNotes: null },

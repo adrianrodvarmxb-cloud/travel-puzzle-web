@@ -1,7 +1,7 @@
 // REQ-10889 (REQ-10888, PO 26-11-2026: «Solo las del proveedor»): garantías por proveedor en el bloque 21.
 import { describe, expect, it } from "vitest";
 import { GUARANTEE_L, guaranteesBlockView, guaranteesFor } from "./guarantees";
-import { PROVIDER_GUARANTEES, providerGuaranteesFor } from "./provider-guarantees";
+import { CANCELACION_EN_FICHA, PROVIDER_GUARANTEES, providerGuaranteesFor } from "./provider-guarantees";
 import type { FichaModel } from "./model";
 
 const viaje = (over: Partial<Pick<FichaModel, "providerId" | "lang" | "provider" | "section" | "price" | "booking" | "taxonomy">> = {}) => ({
@@ -22,7 +22,7 @@ describe("REQ-10889: garantías por proveedor (bloque 21)", () => {
     expect(JSON.stringify(con)).not.toMatch(/PROFECO|6635-2023|circuito/i);
     // Turismo Asiático: el depósito no reembolsable (T&C 2026, correo del 6-11-2026) llega a la ficha.
     expect(con[0].text).toContain("depósito no reembolsable de entre el 30 % y el 50 %");
-    expect(con[1].text).toContain("hasta 30 días antes se cobra el 30 %");
+    expect(con[1].text).toBe(CANCELACION_EN_FICHA.es); // REQ-11822: el plazo lo da la ficha
   });
 
   it("REQ-10889: con la bandera apagada el bloque es el de hoy (§L circuito, REQ-10804)", () => {
@@ -42,8 +42,12 @@ describe("REQ-10889: garantías por proveedor (bloque 21)", () => {
 
   it("REQ-10889: mismo patrón en los demás proveedores con expediente: Fantástica China (cancelación por tramos) y Big Bus (reembolso total)", () => {
     expect(providerGuaranteesFor({ providerId: "ag-fch", lang: "es" }).map((g) => g.id)).toEqual(["proveedor-cancelacion", "proveedor-reembolso"]);
-    expect(providerGuaranteesFor({ providerId: "ag-fch", lang: "es" })[0].text).toContain("46, 30, 17, 11 o 3 días");
+    expect(providerGuaranteesFor({ providerId: "ag-fch", lang: "es" })[0].text).toBe(CANCELACION_EN_FICHA.es);
     expect(providerGuaranteesFor({ providerId: "ag-bbt", lang: "es" }).map((g) => g.id)).toEqual(["proveedor-reembolso"]);
+  });
+
+  it("REQ-11822: ninguna garantía de proveedor repite plazos de cancelación", () => {
+    for (const fila of Object.values(PROVIDER_GUARANTEES)) for (const g of fila) if (g.id === "cancelacion") expect(g.text.es).not.toMatch(/\d/);
   });
 
   it("REQ-10889: en inglés sale la traducción; otros idiomas caen al español (versión vinculante, §J); la clave no distingue mayúsculas", () => {

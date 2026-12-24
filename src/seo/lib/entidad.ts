@@ -51,8 +51,11 @@ export function founderRefs(siteUrl: string, people: Author[] = sitePeople()) {
   return people.filter((a) => /\bfounder\b/i.test(a.jobTitle ?? "")).map((a) => ({ "@id": personId(siteUrl, a) }));
 }
 
+/** REQ-11841: página de empresa de Travel Puzzle en LinkedIn; va solo en el marcado. */
+const LINKEDIN_EMPRESA = "https://www.linkedin.com/company/travel-puzzle/";
+
 /** REQ-11270: grafo del layout: la Organization (con founder) y los nodos Person completos a los que apuntan los @id. */
-export function siteEntityGraph<O extends object>(org: O, siteUrl: string, people: Author[] = sitePeople()) {
+export function siteEntityGraph<O extends { sameAs: string[] }>(org: O, siteUrl: string, people: Author[] = sitePeople()) {
   const founder = founderRefs(siteUrl, people);
-  return [{ ...org, ...(founder.length ? { founder } : {}) }, ...people.map((a) => personLd(siteUrl, a))];
+  return [{ ...org, sameAs: [...org.sameAs, LINKEDIN_EMPRESA], ...(founder.length ? { founder } : {}) }, ...people.map((a) => personLd(siteUrl, a))];
 }

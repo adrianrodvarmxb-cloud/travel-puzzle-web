@@ -71,9 +71,14 @@ const wantedSql = (stem: boolean, where: string) => `SELECT tr.rowid AS "rid", t
    CROSS JOIN "Tour" t ON t."id" = tr."tourId" AND +t."isActive" = 1
    WHERE tr.rowid ${where}`;
 const between = (stem: boolean) => (stem ? "BETWEEN ?4 AND ?5" : "BETWEEN ?3 AND ?4");
+/** D1 manda los números de JS como REAL y FTS5 ignora un límite de rowid que no sea entero: sin CAST recorre todo el índice (53,730 filas en vez de 1,796 por tramo, medido el 23-12). */
+const ftsInt = (param: string) => `CAST(${param} AS INTEGER)`;
+const ftsBetween = (from: string, to: string) => `BETWEEN ${ftsInt(from)} AND ${ftsInt(to)}`;
+/** Lo que sobra después de la última traducción. */
+export const TAIL_DELETE_SQL = `DELETE FROM "TourSearch" WHERE rowid > ${ftsInt("?1")}`;
 /** Filas del tramo que faltan, sobran o cambiaron: las iguales salen dos veces (lo que debe decir y lo que dice). */
 export const rangeChangedSql = (stem: boolean) => `SELECT DISTINCT "rid" FROM (${wantedSql(stem, between(stem))}
-   UNION ALL SELECT rowid, ${columns(stem)} FROM "TourSearch" WHERE rowid ${between(stem)})
+   UNION ALL SELECT rowid, ${columns(stem)} FROM "TourSearch" WHERE rowid ${stem ? ftsBetween("?4", "?5") : ftsBetween("?3", "?4")})
    GROUP BY "rid", ${columns(stem)} HAVING COUNT(*) = 1`;
 export const ROWS_DELETE_SQL = `DELETE FROM "TourSearch" WHERE rowid IN (SELECT value FROM json_each(?1))`;
 export const rowsInsertSql = (stem: boolean) => `INSERT INTO "TourSearch" (rowid, ${columns(stem)})
