@@ -217,3 +217,32 @@ describe("REQ-11695: cambio de tarifa con el mismo margen, por precio nombrado",
     expect(w.enviados).toEqual([]);
   });
 });
+
+describe("REQ-10535: el aviso se liga al viaje por el código del proveedor", () => {
+  const texto = "A partir del 1 de abril de 2027, TO7 sube: adulto de 1,000 a 1,080 USD.";
+  const sinAnexo = (opciones: string[], falla = false) => {
+    const w = mundo();
+    w.anexo.length = 0;
+    w.deps.codigos = async () => { if (falla) throw new Error("sin tabla"); return [{ codigo: "TO7", tripId: "t1" }]; };
+    w.deps.viaje = async () => ({ titulo: "Triángulo de Oro", moneda: "USD", options: opciones.map((id) => ({ id, adult: 1300 })), extras: [], seasons: [] });
+    return w;
+  };
+  it("REQ-10535: con el código liga viaje y única opción y avisa el viaje, sin cambiar precios", async () => {
+    const w = sinAnexo(["o1"]);
+    const a = await revisarTarifa(exotic, msg(texto), w.deps);
+    expect(a).toMatchObject({ estado: "por_confirmar", tripId: "t1", optionId: "o1" });
+    expect(w.avisos[0]).toMatchObject({ tripId: "t1", optionId: "o1" });
+    expect(w.whatsapp[0]).toContain("Triángulo de Oro");
+    expect(w.enviados).toEqual([]);
+  });
+  it("REQ-10535: con varias opciones liga el viaje y el PO elige la opción", async () => {
+    const w = sinAnexo(["o1", "o2"]);
+    expect(await revisarTarifa(exotic, msg(texto), w.deps)).toMatchObject({ tripId: "t1", optionId: null });
+  });
+  it("REQ-10535: si falla la consulta de códigos, el aviso se registra sin liga", async () => {
+    const w = sinAnexo(["o1"], true);
+    const a = await revisarTarifa(exotic, msg(texto), w.deps);
+    expect(a?.estado).toBe("por_confirmar");
+    expect(a?.tripId).toBeUndefined();
+  });
+});
