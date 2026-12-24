@@ -21,6 +21,7 @@ import { isDateBookable, rangeRatesFromTangol, summarizeRates, type OptionSummar
 import { availabilityFromRanges, buildCalendar, minAdvanceDays, type ProviderCalendar } from "@/tours/lib/provider-availability";
 import type { CalendarViewModel } from "@/tours/lib/calendar-view";
 import type { FichaLang } from "@/ficha/lib/model";
+import { menoresPermitidos, type EdadPermitida } from "@/ficha/lib/edad-permitida"; // REQ-11775
 import { strictestHours } from "@/ficha/lib/cancellation"; // REQ-11725
 import type { Query } from "@/ficha/lib/prefill";
 import { bookingPagePath } from "./flow-page";
@@ -71,6 +72,7 @@ export interface TangolStepsModel {
   group: number | null;
   people: TangolPeople;
   ages: { childFrom: number; childTo: number; infantFrom?: number; infantTo?: number } | null; // REQ-10646
+  allowedAge: EdadPermitida | null; // REQ-11775
   childrenOffered: boolean;
   infantsOffered: boolean;
   quote: TangolQuote | null;
@@ -78,6 +80,8 @@ export interface TangolStepsModel {
   quoteView: TangolQuoteView | null;
   /** Enlace al paso «tus datos» cuando la cotización es válida; si no, null (no se avanza sin total). */
   nextHref: string | null;
+  /** REQ-11775: mismo paso sin menores, cuando la opción no los admite y el enlace los traía; si no, null. */
+  adultsOnlyHref: string | null;
   /** Enlace para volver a elegir fecha. */
   dateStepHref: string;
   /**
@@ -178,9 +182,9 @@ export function tangolCalendar(rates: TangolRates, opts: { today: string; now: D
   return { months, currency: normalizeCurrency(base.currency), start }; // REQ-11323
 }
 
-/** Total por personas con la tarifa pública del rango de grupo que cubre a adultos + niños. */
+/** Total por personas (REQ-11775: `menores` dice si la edad permitida deja ir a niños y bebés) con la tarifa pública del rango de grupo que cubre a adultos + niños. */
 // REQ-10959
-export function tangolPeopleQuote(rates: TangolRates, i: { date: string; option: string; adults: number; children: number; infants: number }): TangolQuote {
+export function tangolPeopleQuote(rates: TangolRates, i: { date: string; option: string; adults: number; children: number; infants: number; menores?: { ninos: boolean; bebes: boolean } }): TangolQuote {
   const s = summarizeRates(rates);
   const sin = (reason: QuoteReason): TangolQuote => ({ ok: false, lines: [], total: null, currency: rateCurrency(null, rates), reason }); // REQ-11323
   if (!opcionesDelDia(s, i.date, new Date(0)).some((o) => o.code === i.option)) return sin("not-offered");
@@ -191,6 +195,8 @@ export function tangolPeopleQuote(rates: TangolRates, i: { date: string; option:
   const candidatas = s.rates.filter((r) => r.option === i.option && cubre(r, i.date) && enRango(r, pax));
   if (!candidatas.length) return sin("no-range");
   const r = candidatas.reduce((a, b) => (b.rackAdult < a.rackAdult ? b : a));
+  if (i.children > 0 && i.menores?.ninos === false) return sin("no-children");
+  if (i.infants > 0 && i.menores?.bebes === false) return sin("no-infants");
   // REQ-12334: la tarifa de grupo se cobra una sola vez, vayan los que vayan dentro del cupo.
   if (cupo !== null) {
     return { ok: true, lines: [{ kind: "group", count: 1, unit: r.rackAdult, subtotal: r.rackAdult }], total: r.rackAdult, currency: rateCurrency(r, rates), reason: null };
@@ -246,6 +252,7 @@ export function tangolSteps(i: {
   slug: string;
   query: Query;
   ages: { childFrom: number; childTo: number; infantFrom?: number; infantTo?: number } | null; // REQ-10646
+  allowedAge?: EdadPermitida | null; // REQ-11775
   /** Personas que ya traía la ficha (prellenado de Mila, REQ-10820); si no, 2/0/0. */
   prefill?: Partial<TangolPeople>;
   /** REQ-11324: FIX de Banxico para mostrar pesos finales; null = sin tipo de cambio, se queda la moneda del proveedor. */
@@ -273,9 +280,10 @@ export function tangolSteps(i: {
 
   const s = summarizeRates(i.rates);
   const tarifas = option && date ? s.rates.filter((r) => r.option === option.code && cubre(r, date)) : [];
-  const childrenOffered = tarifas.some((r) => r.rackChild !== null);
-  const infantsOffered = tarifas.some((r) => r.rackInfant !== null);
-  const quote = option && date ? tangolPeopleQuote(i.rates, { date, option: option.code, ...people }) : null;
+  const menores = menoresPermitidos(i.ages, i.allowedAge); // REQ-11775
+  const childrenOffered = menores.ninos && tarifas.some((r) => r.rackChild !== null);
+  const infantsOffered = menores.bebes && tarifas.some((r) => r.rackInfant !== null);
+  const quote = option && date ? tangolPeopleQuote(i.rates, { date, option: option.code, ...people, menores }) : null;
   const quoteView = quote?.ok && quote.total !== null ? tangolQuoteView({ lines: quote.lines, total: quote.total, currency: quote.currency }, i.fx, i.lang) : null; // REQ-11324
 
   return {
@@ -288,11 +296,13 @@ export function tangolSteps(i: {
     group: cupoDelGrupo(i.rates.tourId), // REQ-12334
     people,
     ages: i.ages,
+    allowedAge: i.allowedAge ?? null,
     childrenOffered,
     infantsOffered,
     quote,
     quoteView,
     nextHref: quote?.ok && option && date ? `${base}?${tangolQuery({ paso: "details", date, option: option.code, people })}` : null,
+    adultsOnlyHref: option && date && (quote?.reason === "no-children" || quote?.reason === "no-infants") ? `${base}?${tangolQuery({ paso: "people", date, option: option.code, people: { ...people, children: 0, infants: 0 } })}` : null,
     dateStepHref: `${base}?${tangolQuery({ paso: "date-time", date, option: null, people })}`,
     autoAdvanceHref: date && !codigo && options.length === 1 ? options[0].href : null, // REQ-11334
   };

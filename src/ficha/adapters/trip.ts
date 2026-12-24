@@ -134,7 +134,9 @@ export function tripToFicha(i: TripInput): FichaModel {
   const deLaCiudad = (v: unknown) => lineasDeUnaCiudad(strs(v), Array.isArray(r.cities) ? strs(r.cities) : [], r.durationDays);
   const includes = sinExtrasNoNombrados(deLaCiudad(r.includes), options.map((o) => o.name)); // REQ-11972
   const languages = idiomasSegunIncluye(strs(r.languages).map((l) => l.toLowerCase()), includes); // REQ-11969
-  const ages = options.length ? (r.options as RawOption[]).map((o) => childRange({ child: typeof o.child === "number" ? o.child : null, infant: null, childAgeMin: o.childAgeMin as number, childAgeMax: o.childAgeMax as number })).find((x) => x !== null) ?? null : null;
+  // REQ-11836: Big Bus Londres y Mascate dicen «Edad de niño: se confirma al reservar»; el 3–11 es el relleno del esquema.
+  const edadPorConfirmar = /edad de niño: se confirma/i.test(r.priceNote ?? "");
+  const ages = options.length && !edadPorConfirmar ? (r.options as RawOption[]).map((o) => childRange({ child: typeof o.child === "number" ? o.child : null, infant: null, childAgeMin: o.childAgeMin as number, childAgeMax: o.childAgeMax as number })).find((x) => x !== null) ?? null : null;
 
   return {
     id: r.id, provider: TRIP_PROVIDER, externalRef: r.code, code: r.code, slug: r.slug, lang: i.lang, section,
