@@ -1,4 +1,5 @@
 // REQ-11742: conector público (MCP) para ChatGPT y Claude. npx vitest run src/agente/lib/mcp.test.ts
+import { readFileSync } from "node:fs";
 import { describe, it, expect, vi } from "vitest";
 import { responderMcp, proveedoresConector, paginasConCosto, HERRAMIENTAS, VERSIONES, type McpDeps } from "./mcp";
 import type { AtraccionPagina } from "@/destinations/lib/atracciones";
@@ -122,5 +123,13 @@ describe("REQ-11742: qué proveedores salen", () => {
   it("REQ-11742: FREETOUR no va con los de costo; una agencia sin alta en el candado no sale; Tangol solo con su bandera", () => {
     expect(proveedoresConector(["sin-alta"], true)).toEqual(["propios", "tangol"]);
     expect(proveedoresConector([], false)).toEqual(["propios"]);
+  });
+});
+
+describe("REQ-12396: registro oficial de conectores (MCP Registry)", () => {
+  it("REQ-12396: el sitio publica la prueba de dominio con una llave pública Ed25519", () => {
+    const prueba = readFileSync("public/.well-known/mcp-registry-auth", "utf8").trim();
+    const llave = /^v=MCPv1; k=ed25519; p=([A-Za-z0-9+/]+=*)$/.exec(prueba)?.[1] ?? "";
+    expect(Buffer.from(llave, "base64")).toHaveLength(32);
   });
 });
