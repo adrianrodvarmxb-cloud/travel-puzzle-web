@@ -131,7 +131,7 @@ describe("REQ-12334: precio por grupo de Tangol", () => {
     const b = base();
     const f = tangolToFicha({ ...b, row: { ...b.row, externalId: 9974 } });
     expect(f.price).toMatchObject({ per: "group", upTo: 7 });
-    expect(providerPriceText(f.price, "es")).toContain("por grupo de hasta 7 personas");
+    expect(providerPriceText(f.price, "es")).toContain("en total, de 1 a 7 personas");
     expect(f.booking).toMatchObject({ mode: "request", chargedBy: "travelpuzzle" });
   });
 });

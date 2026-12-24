@@ -26,6 +26,7 @@ import { tagProviderReviews } from '@/ficha/lib/closing-view';
 import { loadTourDetailProps } from '@/tours/detail-props';
 import { isTravelerFavorite } from '@/tours/lib/favorite';
 import { tourPriceLabel } from '@/tours/lib/price-label';
+import { cupoDelGrupo } from '@/tangol/lib/por-grupo';
 import { loadTripBySlug, loadFx } from '@/trips/public-load';
 import { getRouteLanguage } from '@/i18n/server';
 import { metaDetailFor } from '@/destinations/meta-detail'; // REQ-11032
@@ -233,7 +234,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                                 // REQ-11159: con el calendario de FREETOUR, el panel se pinta también en celular y la barra salta a
                                 // `#disponibilidad`, como la plantilla vieja; sin calendario, el asesor (Tangol, REQ-10573; REQ-10860).
                                 panelOnMobile={movil.panelOnMobile}
-                                mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language, { providerId: row?.providerId }) : null} mode={movil.barMode} whatsapp={props.whatsapp} /> : undefined}
+                                mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language, { providerId: row?.providerId }) : null} mode={movil.barMode} whatsapp={props.whatsapp} cupo={row?.providerId === 'tangol' ? cupoDelGrupo(Number((props.initialTourData as unknown as { externalId?: number } | null)?.externalId ?? 0)) : null} /> : undefined}
                             />
                         </div>
                         {footer}
