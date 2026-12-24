@@ -4,7 +4,7 @@
  * (src/search/suggest.ts) pone nombres y títulos. Sin Intl, sin fechas, sin azar (INC-001).
  */
 import { conCostoPrimero, pideGratis } from "@/tours/lib/orden-origen"; // REQ-11116 REQ-11218 REQ-11248
-import { splitDestination, type CatalogEntry } from "@/catalog/lib/query";
+import { esParteDeOtroNombre, splitDestination, type CatalogEntry } from "@/catalog/lib/query";
 import { CATEGORY_GROUPS, categoryGroupOf } from "@/tours/lib/extra-filters";
 import { fold, foldTokens } from "./normalize";
 import { STOPWORDS } from "./words";
@@ -68,7 +68,9 @@ export function suggestDestinations(entries: CatalogEntry[], resolved: FuzzyResu
   const out: DestinationHit[] = [];
   for (const d of destinationsOf(entries)) {
     const isCorrected = d.names.some((n) => corrected.has(n));
-    const hit = isCorrected || d.names.some((n) => n.startsWith(fq) || n.includes(` ${fq}`) || (fq.includes(" ") && fq.startsWith(n)) || fq.split(" ").includes(n));
+    const suyo = (x: CatalogEntry) => (d.kind === "city" ? x.cityId : x.countryId) === d.id;
+    const hit = isCorrected || d.names.some((n) => n.startsWith(fq) || n.includes(` ${fq}`)
+      || (((fq.includes(" ") && fq.startsWith(n)) || fq.split(" ").includes(n)) && !esParteDeOtroNombre(entries, fq, n, suyo))); // REQ-12397
     if (hit) out.push({ kind: d.kind, id: d.id, count: d.count, corrected: isCorrected });
   }
   return out.sort(byCount).slice(0, max);
