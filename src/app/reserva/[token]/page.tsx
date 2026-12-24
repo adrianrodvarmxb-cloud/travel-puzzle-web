@@ -18,6 +18,7 @@ import { reservaLanguage } from '@/booking/reserva-lang';
 import { voucherHref, mensajeGuiaPerdido, type ReservaLang } from '@/booking/lib/reserva-extras';
 import { reservaCopy, describeIn, cancelNoticeIn } from '@/booking/lib/reserva-copy';
 import { isFreeBooking } from '@/booking/lib/free-booking';
+import { holaflyPara } from '@/companions/lib/holafly';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Mi reserva', robots: { index: false, follow: false } };
@@ -81,6 +82,7 @@ export default async function ManageBookingPage({ params, searchParams }: { para
             tripUrl={tripUrl({ site: '', token, enabled: cartFlags(process.env as Record<string, string | undefined>).enabled, status })}
             payHref={payHref} cancelNotice={notice} lang={lang}
             extras={extras}
+            esim={holaflyPara(tour?.country, lang)}
             accountInvite={showAccountInvite({ accountsEnabled: ACCOUNTS_ENABLED, signedIn: ACCOUNTS_ENABLED ? !!(await auth().catch(() => null))?.user : false })}
         />
     );

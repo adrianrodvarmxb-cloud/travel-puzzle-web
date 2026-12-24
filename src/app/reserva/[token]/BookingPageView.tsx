@@ -42,12 +42,14 @@ export interface BookingPageViewProps {
     accountInvite?: boolean;
     /** REQ-10604: idioma de la página (por omisión, español). */
     lang?: ReservaLang;
+    /** REQ-12289: la eSIM de Holafly (null donde no vende). */
+    esim?: { title: string; url: string } | null;
     /** REQ-10642: voucher, «Antes de ir» y «¿No encuentras a tu guía?» (como GetYourGuide y Civitatis). */
     extras?: { voucherHref: string; free: boolean; guideWa: string | null } | null;
 }
 
 /** Vista de la página (solo presentación). */
-export function BookingPageView({ token, title, firstName, refNumber, status, canCancel, canEdit, changed, offline, days, imageUrl, rows, when, people, tourLang, maps, cal, wa, socials, site, tripUrl, payHref, cancelNotice, accountInvite, lang = 'es', extras = null }: BookingPageViewProps) {
+export function BookingPageView({ token, title, firstName, refNumber, status, canCancel, canEdit, changed, offline, days, imageUrl, rows, when, people, tourLang, maps, cal, wa, socials, site, tripUrl, payHref, cancelNotice, accountInvite, lang = 'es', extras = null, esim = null }: BookingPageViewProps) {
     // REQ-065: el titular sale del estado; solo «active» promete el lugar. REQ-10604: en el idioma de la página.
     const st = { ...bookingHeadline(status, payHref), ...headlineIn(lang, status, payHref) };
     const active = st.active;
@@ -155,6 +157,12 @@ export function BookingPageView({ token, title, firstName, refNumber, status, ca
                 {active && tripUrl && (
                     <section className="px-6 pt-7">
                         <TripLinkCard href={tripUrl} copy={t.trip} />
+                    </section>
+                )}
+
+                {active && esim && (
+                    <section className="px-6 pt-5 text-center">
+                        <Ghost href={esim.url}>{esim.title} · Holafly ↗</Ghost>
                     </section>
                 )}
 
