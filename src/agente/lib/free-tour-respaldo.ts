@@ -8,6 +8,7 @@ import type { CityNode, CountryNode } from "@/destinations/lib/catalog";
 import { costoDeTarjeta } from "@/destinations/lib/atracciones";
 import { isNonFreetour } from "@/tours/lib/orden-origen";
 import { fold } from "@/search/lib/normalize";
+import { GENERIC, STOPWORDS } from "@/search/lib/words";
 
 const frase = (s: string) => ` ${fold(s).split(/[^a-z0-9]+/).filter(Boolean).join(" ")} `;
 const nombra = (texto: string, lugar: string) => frase(texto).includes(frase(lugar.replace(/\([^)]*\)/g, ""))); // «Cartagena (CO)» = «cartagena»
@@ -29,7 +30,11 @@ export async function buscarConRespaldo(q: string, tree: CountryNode[], buscar: 
   const enLugar = (x: ResultadoAgente) => !lugar || [x.titulo, x.lugares, ...x.ciudades].some((t) => nombra(t, lugar));
   // Sin nada con costo en el lugar que pidió, un tour de otra ciudad que solo comparte una palabra («nocturno») no cuenta.
   const pagados = (await buscar.conCosto(q)).filter(enLugar);
-  if (pagados.length) return pagados;
+  // REQ-12397: «islas del rosario» solo comparte palabras sueltas con lo hallado; si otro tour con costo la nombra entera, ese es el que pidió.
+  const pedidas = frase(q).split(" ").filter((w) => w && !STOPWORDS.has(w) && !GENERIC.has(w));
+  const cumple = (x: ResultadoAgente) => { const t = frase([x.titulo, x.resumen, x.lugares, ...x.ciudades].join(" ")); return pedidas.every((w) => t.includes(` ${w} `)); };
+  if (pagados.length && (pedidas.length < 2 || pagados.some(cumple))) return pagados;
+  if (pagados.length) { const nombrados = (await buscar.freeTours(q)).filter((x) => nombra(x.titulo, q) && x.precio && !/^free tour/i.test(x.precio)); return nombrados.length ? nombrados : pagados; }
   const libres = (await buscar.freeTours(q)).filter(enLugar);
   return libres.length || !lugar ? libres : (await buscar.freeTours(lugar)).filter(enLugar);
 }
