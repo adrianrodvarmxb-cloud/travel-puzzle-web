@@ -16,6 +16,21 @@ export interface TripAddonTexts { name?: string | null; condition?: string | nul
 
 const s = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 
+const PAY_ON_SITE = "pay-on-site";
+const PAY_LABEL: Record<string, string> = { es: "Se paga en destino", en: "Paid locally", pt: "Pago no destino", fr: "À payer sur place", de: "Vor Ort zu zahlen", it: "Da pagare in loco" };
+
+// REQ-10917: impuestos, entradas o propinas que el viajero paga allá; con monto solo si el proveedor lo da (price > 0).
+export function payOnSiteLines(extras: unknown, o: { currency: string; lang: string; texts?: TripAddonTexts[] }): string[] {
+  if (!Array.isArray(extras)) return [];
+  return extras.flatMap((raw, i) => {
+    const x = (raw ?? {}) as Record<string, unknown>;
+    const name = s(o.texts?.[i]?.name) || s(x.name);
+    if (x.kind !== PAY_ON_SITE || !name) return [];
+    const amount = typeof x.price === "number" && x.price > 0 ? ` (${o.currency} ${x.price})` : "";
+    return [`${PAY_LABEL[o.lang] ?? PAY_LABEL.en}: ${name}${amount}`];
+  });
+}
+
 // REQ-11169
 export function tripAddons(extras: unknown, o: { currency: string; texts?: TripAddonTexts[] }): FichaAddon[] {
   if (!Array.isArray(extras)) return [];
@@ -23,6 +38,7 @@ export function tripAddons(extras: unknown, o: { currency: string; texts?: TripA
   extras.forEach((raw, i) => {
     if (!raw || typeof raw !== "object") return;
     const x = raw as Record<string, unknown>;
+    if (x.kind === PAY_ON_SITE) return; // REQ-10917: no se vende; sale en «No incluye»
     const t = o.texts?.[i];
     const name = s(t?.name) || s(x.name);
     if (!name) return;

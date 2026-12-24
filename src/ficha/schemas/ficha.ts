@@ -34,6 +34,7 @@ export const fichaSchema = z.object({
     ages: z.object({ childFrom: z.number().int().nonnegative(), childTo: z.number().int().nonnegative(), infantFrom: z.number().int().nonnegative().optional(), infantTo: z.number().int().nonnegative().optional() /* REQ-10646 */ }).nullable(),
     allowedAge: z.object({ min: z.number().int().positive().nullable(), max: z.number().int().positive().nullable() }).nullable().optional(), // REQ-11775
     minPax: z.number().int().positive().nullable().optional(), // REQ-10898
+    maxPax: z.number().int().positive().nullable().optional(), // REQ-10916
   }),
   brief: z.string().nullable(),
   highlights: z.array(z.string().min(1)),

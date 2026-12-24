@@ -1,6 +1,6 @@
 // REQ-1672, REQ-1581, REQ-1582
 import { describe, it, expect } from "vitest";
-import { pareceCambioTarifa, leerCambio, leerFecha, estadoInicial, renglonDelAviso, precioNuevo, puedeConfirmar, yaRige, textoAvisoPO, correoPideFecha, correoEnterados, leerComandoConfirmo, codigoAviso, type RenglonAnexo } from "./tarifas";
+import { pareceCambioTarifa, leerCambio, leerFecha, estadoInicial, renglonDelAviso, precioNuevo, puedeConfirmar, yaRige, textoAvisoPO, correoPideFecha, correoEnterados, leerComandoConfirmo, codigoAviso, type RenglonAnexo , viajePorCodigo } from "./tarifas";
 
 const rates = { pct: { programa: 0.3, tour: 0.3, privado: 0.25, traslado: 0.3 }, minTourUsd: 10 };
 const anexo: RenglonAnexo[] = [
@@ -169,5 +169,16 @@ describe("REQ-11695: aplicar el precio guardado una sola vez", () => {
     expect(correoPideConcepto("es", "Angela", false)).toMatch(/a qué precio aplica[\s\S]*adulto, niño, infante/);
     expect(correoPideConcepto("es", undefined, true)).toMatch(/a partir de qué fecha/);
     expect(correoPideConcepto("en", "Angela", false)).toMatch(/which price/);
+  });
+});
+
+describe("REQ-10535: liga por código del proveedor", () => {
+  const codigos = [{ codigo: "TO7", tripId: "t1" }, { codigo: "TOB9", tripId: "t2" }, { codigo: "PC-001", tripId: "t3" }, { codigo: "1080", tripId: "t4" }];
+  it("REQ-10535: liga solo con un código completo y de un solo viaje", () => {
+    expect(viajePorCodigo("El programa (to7) sube.", codigos)).toBe("t1");
+    expect(viajePorCodigo("PC-001: adulto", codigos)).toBe("t3");
+    expect(viajePorCodigo("TO7 y TOB9 suben", codigos)).toBeNull();
+    expect(viajePorCodigo("TO70, PC-0012 y XTO7", codigos)).toBeNull();
+    expect(viajePorCodigo("adulto de 1000 a 1080 USD", codigos)).toBeNull(); // un código solo numérico se confunde con un precio
   });
 });

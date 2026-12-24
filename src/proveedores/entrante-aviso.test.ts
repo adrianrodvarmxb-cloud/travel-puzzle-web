@@ -28,4 +28,13 @@ describe("aviso de respuesta de proveedor", () => {
     const x = deps();
     expect(await procesarEntrante({ ...correo("alguien@otro.com"), encabezados: {} }, x.d)).toEqual({ estado: "sin_proveedor" });
   });
+  it("REQ-11994: un adjunto que no se sube sale en el aviso al PO y en la bitácora", async () => {
+    const x = deps();
+    const anotar = vi.fn(async () => true);
+    Object.assign(x.repo, { registrarDocumento: async () => {}, marcarChecklist: async () => {} });
+    const d = { ...x.d, anotar, subir: async () => { throw new Error("cPanel 500"); } };
+    await procesarEntrante({ ...correo("apitude@hotelbeds.com"), adjuntos: [{ nombre: "tarifas.pdf", tipo: "application/pdf", contenido: new ArrayBuffer(1) }] } as unknown as CorreoEntrante, d);
+    expect((x.avisarPO.mock.calls[0] as unknown[])[1]).toContain("No se pudo guardar: tarifas.pdf");
+    expect((anotar.mock.calls[0] as unknown[])[1]).toMatchObject({ resumen: expect.stringContaining("no se pudo guardar tarifas.pdf") });
+  });
 });

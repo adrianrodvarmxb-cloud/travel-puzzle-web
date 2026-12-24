@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { leerCorreoPuntual, prepararCorreoPuntual } from "./correo-puntual";
+import { leerCorreoPuntual, prepararCorreoPuntual, salidaResend } from "./correo-puntual";
+import { MILA_REMITENTE } from "@/notifications/lib/remitente-mila";
 import { REMITENTE } from "./correo";
 
 const md = readFileSync("docs/proveedores/correos/tangol-2026-12-15-getbookingdetails-500.md", "utf8");
@@ -37,5 +38,25 @@ describe("REQ-11457: correo puntual de Mila a un proveedor", () => {
   it("REQ-11457: no sale si trae algo prohibido en un seguimiento (netos, comisión)", () => {
     const r = prepararCorreoPuntual({ ...base, correo: { asunto: "Hola", idioma: "es", cuerpo: "Revisa la comisión del tour." } });
     expect(r.ok).toBe(false);
+  });
+});
+
+describe("REQ-11485: adjuntos privados y todos los destinatarios", () => {
+  const conAdjuntos = (v: string) => `---\nasunto: Hola\nidioma: es\nadjuntos: ${v}\n---\nHola:\n\nVa el documento.`;
+
+  it("REQ-11485: el archivo declara solo llaves del almacén privado; una ruta rara no sale", () => {
+    expect(leerCorreoPuntual(conAdjuntos("tangol/anexo-v2.pdf, tangol/tabla.docx"))?.adjuntos).toEqual(["tangol/anexo-v2.pdf", "tangol/tabla.docx"]);
+    expect(leerCorreoPuntual(md)?.adjuntos).toEqual([]);
+    for (const malo of ["../secreto.pdf", "tangol/../x.pdf", "tangol/a b.pdf", "tangol/x.sh", "https://x.com/a.pdf"]) expect(leerCorreoPuntual(conAdjuntos(malo))).toBeNull();
+  });
+
+  it("REQ-11485: el envío lleva los adjuntos, a todos los destinatarios y la copia a Adri y Claudia", () => {
+    const correo = { from: REMITENTE, to: ["a@x.com", "b@x.com"], cc: ["adri@travelpuzzle.com.mx"], subject: "s", text: "t", idempotencyKey: "k" };
+    const adjuntos = [{ filename: "anexo.pdf", content: "JVBE" }];
+    const e = salidaResend(correo, { "In-Reply-To": "<x>" }, adjuntos);
+    expect(e.to).toBe("a@x.com");
+    expect(e.cc).toEqual(["b@x.com", "adri@travelpuzzle.com.mx"]);
+    expect(e.attachments).toEqual(adjuntos);
+    expect(e.from).toBe(MILA_REMITENTE);
   });
 });

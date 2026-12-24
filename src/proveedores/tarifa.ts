@@ -3,7 +3,7 @@
 import { armarCorreo, type Correo } from "./lib/correo";
 import { asuntoRespuesta } from "./lib/borrador";
 import { quitarCitado } from "./lib/gmail";
-import { codigoAviso, correoEnterados, correoPideFecha, estadoInicial, leerCambio, leerFecha, pareceCambioTarifa, precioNuevo, puedeConfirmar, renglonDelAviso, textoAvisoPO, yaRige, type Moneda } from "./lib/tarifas";
+import { codigoAviso, correoEnterados, correoPideFecha, estadoInicial, leerCambio, leerFecha, pareceCambioTarifa, precioNuevo, puedeConfirmar, renglonDelAviso, textoAvisoPO, viajePorCodigo, yaRige, type CodigoViaje, type Moneda } from "./lib/tarifas";
 import { aplicarPlan, correoEnteradosDetalle, correoPideConcepto, leerConceptos, lineaConcepto, planPrecios, type CambioConcepto, type CambioPrecio, type ViajePrecios } from "./lib/tarifas";
 import type { MarkupRates } from "../trips/lib/markup";
 import type { ProveedorFila } from "./repository";
@@ -24,6 +24,8 @@ export interface DepsTarifa {
   /** REQ-11695: precios públicos del viaje (opciones, extras y temporadas) y su guardado. */
   viaje?: (tripId: string) => Promise<ViajePrecios | null>;
   guardarViaje?: (tripId: string, v: ViajePrecios) => Promise<void>;
+  /** REQ-10535: códigos del proveedor de sus viajes (ProviderRecord); sin esto el PO elige el viaje. */
+  codigos?: (proveedorId: string) => Promise<CodigoViaje[]>;
   precioOpcion: (tripId: string, optionId: string) => Promise<PrecioViaje | null>;
   guardarPrecio: (tripId: string, optionId: string, adult: number) => Promise<void>;
   nuevoId: () => string;
@@ -110,10 +112,24 @@ async function avisoPorConcepto(p: ProveedorFila, m: MensajeProveedor, c: Return
   const a = await deps.repo.crearAviso({ id: deps.nuevoId(), proveedorId: p.id, mensajeId: m.messageId, asunto: m.asunto, texto: m.texto, tarifaId: null,
     netoAntes: c.netoAntes ?? null, netoNuevo: c.netoNuevo ?? leido.conceptos[0]?.netoNuevo ?? null, moneda: c.moneda ?? null, desde: c.desde ?? null, estado,
     conceptos: conConcepto ? JSON.stringify(leido.conceptos) : null, pidioConcepto: montoSinConcepto ? ahora : null, createdAt: ahora }, ahora);
+  await ligarPorCodigo(a, `${m.asunto}\n${m.texto}`, deps);
   if (montoSinConcepto) await pedirFecha(p, m, deps, correoPideConcepto(p.idioma, p.contacto || undefined, !c.desde));
   else if (estado === "falta_fecha") await pedirFecha(p, m, deps);
   await notificar(p, a, deps);
   return a;
+}
+
+// REQ-10535: liga sola por el código del proveedor; la opción solo si el viaje tiene una. El PO confirma igual.
+async function ligarPorCodigo(a: Aviso, texto: string, deps: DepsTarifa) {
+  if (!deps.codigos || !deps.viaje) return;
+  try {
+    const tripId = viajePorCodigo(texto, await deps.codigos(a.proveedorId));
+    const v = tripId ? await deps.viaje(tripId) : null;
+    if (!tripId || !v) return;
+    const liga = { tripId, optionId: v.options.length === 1 ? v.options[0].id : null };
+    await deps.repo.guardarAviso(a.id, liga, deps.hoy);
+    Object.assign(a, liga);
+  } catch (e) { deps.log?.(`[tarifas] no se ligó el viaje por código: ${(e as Error).message}`); }
 }
 
 export type Resultado = { ok: true; estado: "confirmado" | "aplicado" } | { ok: false; motivo: string };

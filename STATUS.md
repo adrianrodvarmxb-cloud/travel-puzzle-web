@@ -38,9 +38,12 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-11991 | P3 · Cualquier fallo (500, red) se muestra como dato mal escrito | NUEVO | — | — | PENDIENTE |
 | REQ-11992 | P3 · fetch sin catch | NUEVO | — | — | PENDIENTE |
 | REQ-11993 | P3 · Un 4xx o 5xx cuenta como «enviado» | NUEVO | — | — | PENDIENTE |
-| REQ-11994 | P3 · Un adjunto que no se sube solo se registra en el log; fallidos no lo lee nadie y el mensaje queda como procesado | NUEVO | — | — | PENDIENTE |
+| REQ-11994 | P3 · Un adjunto que no se sube solo se registra en el log; fallidos no lo lee nadie y el mensaje queda como procesado | NUEVO | src/proveedores/entrante.ts | src/proveedores/entrante-aviso.test.ts | EN CURSO (prueba verde 23-12; falta publicar) |
 | REQ-11995 | P3 · Publicación correcta y fallo de registrar se reportan como «fallo» | NUEVO | — | — | PENDIENTE |
-| REQ-11996 | P3 · Corridas con errores parciales terminan en verde (los errores internos del resumen no cuentan; Gmail solo pone ::warning::) | NUEVO | — | — | PENDIENTE |
+| REQ-11996 | P3 · Corridas con errores parciales terminan en verde (los errores internos del resumen no cuentan; Gmail solo pone ::warning::) | NUEVO | api/cron/proveedores, scripts/gmail-proveedores.ts, src/ops/lib/fallo-total.ts | src/ops/lib/fallo-total.test.ts | EN CURSO (prueba verde 23-12; falta publicar) |
+| REQ-10916 | Cupo máximo y reglas de niños en la ficha | RETRO | `src/ficha/adapters/trip.ts`, `src/ficha/lib/key-facts.ts` | `src/ficha/adapters/trip.test.ts` | EN CURSO (solo cupo máximo; falta publicar) |
+| REQ-10917 | Fila «Se paga en destino» | RETRO | `src/ficha/lib/trip-addons.ts`, `src/trips/lib/addon-pick.ts`, `src/trips/schemas/trip.ts` | `src/ficha/adapters/trip.test.ts`, `src/trips/lib/addon-pick.test.ts` | EN CURSO (falta cargar datos y publicar) |
+| REQ-12299 | Aliado de asesoría de visa antes de encender VISA_ENABLED | NUEVO | — | — (sin código todavía) | EN CURSO (lista corta entregada) |
 | REQ-11997 | P3 · Lo marcado como spam responde éxito. Es antispam deliberado, pero la regla de más de 2 enlaces puede atrapar a una persona | NUEVO | — | — | PENDIENTE |
 | REQ-11998 | P3 · Un error después de marcar el mensaje como procesado solo va al log | NUEVO | — | — | PENDIENTE |
 | REQ-11999 | P3 · openGraph.url: "/" se hereda | NUEVO | — | — | PENDIENTE |
@@ -56,7 +59,7 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11945 | Reservar muestra la cancelación en inglés en pt, fr, de e it | NUEVO | — | — | PENDIENTE |
-| REQ-11946 | El enlace de Kiwitaxi busca «Beijing Solo» | NUEVO | — | — | PENDIENTE |
+| REQ-11946 | El enlace de Kiwitaxi busca «Beijing Solo» | NUEVO | src/cart/adapters/kiwitaxi.ts | src/cart/adapters/kiwitaxi.test.ts | EN CURSO (prueba verde 23-12; falta publicar) |
 | REQ-11947 | «Solo Pekín» se traduce como persona sola («Pequim Sozinho») | NUEVO | — | — | PENDIENTE |
 | REQ-11948 | La caja de compra de Big Bus solo tiene es y en (hoy en preview) | NUEVO | — | — | PENDIENTE |
 | REQ-11949 | Hay filas de requisitos cuyo estado no se lee por barras sin escapar o celdas de menos | NUEVO | — | — | PENDIENTE |
@@ -84,6 +87,7 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | REQ-12201 | Resumen diario: respuestas de Gmail, lo que piden y fechas de seguimiento | NUEVO | src/proveedores/resumen-diario.ts, lib/aviso-respuesta.ts | src/proveedores/resumen-diario.test.ts | CUMPLIDO |
 | REQ-12254 | El lector de Gmail lee siempre lo recibido en 2 días | NUEVO | src/proveedores/gmail.ts, lib/gmail.ts | src/proveedores/gmail.test.ts | CUMPLIDO |
 | REQ-12268 | Lo que escribe un proveedor se cita en español | NUEVO | src/proveedores/lib/traducir.ts, deps.ts | src/proveedores/lib/traducir.req12268.test.ts | CUMPLIDO |
+| REQ-12347 | Los correos largos de proveedor se traducen completos | NUEVO | src/proveedores/lib/traducir.ts | src/proveedores/lib/traducir.req12268.test.ts | CUMPLIDO (sin publicar) |
 | REQ-12269 | El signo € no sale roto | NUEVO | src/proveedores/lib/gmail.ts | src/proveedores/lib/gmail-euro.req12269.test.ts | CUMPLIDO |
 | REQ-12225 | Clasificar tipos de tour sin preguntarle | NUEVO | src/tangol/lib/taxonomia.ts, src/proveedores/lib/decision-tipo.ts, src/scripts/tangol-sync.ts | taxonomia.test.ts, decision-tipo.test.ts | CUMPLIDO |
 | REQ-11795 | Avisos y resumen diario verídicos, claros y sin repetidos | NUEVO | src/proveedores/resumen-diario.ts, src/proveedores/lib/resumen-diario.ts, src/proveedores/lib/aviso-respuesta.ts | src/proveedores/resumen-diario.test.ts | CUMPLIDO |
@@ -3153,7 +3157,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11483 | Candado proveedor: 8 pasos con evidencia antes de cada correo | NUEVO (PO, 17-12-2026; libro H-34) | `docs/requisitos.md` | `src/proveedores/lib/candado-proveedor.test.ts` | CUMPLIDO (22-12-2026: PR #1382 fusionado el 18-12; el workflow de correo de Mila corre el candado; prueba en `src/proveedores/lib/candado-proveedor.test.ts`) |
 | REQ-11482 | Todo acuerdo pasa por Consulta Legal desde la v1 | NUEVO (PO, 17-12-2026; libro H-30) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | CUMPLIDO |
 | REQ-11484 | ALTO TOTAL a proveedores hasta firmar el flujo | NUEVO (PO, 17-12-2026; libro —) | `docs/requisitos.md` | sin prueba unitaria (VALIDACIÓN) | CUMPLIDO |
-| REQ-11485 | Mila envía todo correo a proveedor con firma y copia | NUEVO (PO, 17-12-2026; libro H-20) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | EN CURSO |
+| REQ-11485 | Mila envía todo correo a proveedor con firma y copia | NUEVO (PO, 17-12-2026; libro H-20) | `src/proveedores/lib/correo-puntual.ts`, `src/scripts/correo-mila-proveedor.ts` | `proveedores/lib/correo-puntual.test.ts` (REQ-11485: adjuntos privados desde R2 y todos los destinatarios) | EN CURSO: falta probar un envío real con adjunto |
 | REQ-11486 | Plugin code-review en cada PR | NUEVO (PO, 17-12-2026; libro H-19a) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11487 | Plugin dishonest-code-audit sobre sync y cobro | NUEVO (PO, 17-12-2026; libro H-19b) | `docs/requisitos.md` | sin prueba unitaria (TAREA): informe auditorias/dishonest-code-2026-12-22 en el Proyecto | CUMPLIDO |
 | REQ-11488 | Plugin spec-security-review con Claude Security | NUEVO (PO, 17-12-2026; libro H-19c) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
@@ -3405,5 +3409,12 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 | REQ-12349 | Cancelación «según los servicios» en los 6 idiomas, en ficha y comprobante | NUEVO | src/proveedores/lib/cancelacion-respaldo.ts, src/trips/lib/cancel-policy.ts, src/ficha/adapters/trip.ts | src/trips/lib/cancelacion-respaldo.test.ts | EN CURSO (falta publicar) |
 | REQ-12331 | El viajero no paga más que en la web del proveedor cuando este publica oferta | NUEVO | (PO 24-12: dejar precios como están) | (sin test: aún sin código) | REEMPLAZADO |
 | REQ-12333 | Tarifa por grupo de Tangol: se muestra «por grupo» y no se cobra en línea | NUEVO | src/tangol/lib/por-grupo.ts, src/ficha/adapters/tangol.ts, src/booking/tangol-purchase.ts | src/ficha/adapters/tangol.test.ts, src/booking/tangol-purchase.test.ts | EN CURSO (falta publicar) |
+| REQ-12334 | Cobrar una sola vez el precio de grupo | NUEVO | (sin código) | (sin test) | PENDIENTE |
+
+## 24-12-2026: el aviso de tarifa se liga al viaje por el código del proveedor (REQ-10535)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-10535 | Aviso de tarifa ligado al viaje por ProviderRecord | NUEVO | `src/proveedores/lib/tarifas.ts`, `src/proveedores/tarifa.ts`, `src/proveedores/deps.ts` | `src/proveedores/lib/tarifas.test.ts`, `src/proveedores/tarifa.test.ts` | EN CURSO (falta liga por nombre original y publicar) |
 | REQ-12334 | Cobrar una sola vez el precio de grupo, hasta el cupo (reemplaza la contención REQ-12333) | NUEVO | src/tangol/lib/por-grupo.ts, src/booking/lib/tangol-steps.ts, src/ficha/adapters/tangol.ts, src/components/reserva/Tangol*.tsx | src/booking/tangol-purchase.test.ts, src/ficha/adapters/tangol.test.ts | EN CURSO (falta OK del PO para publicar) |
 | REQ-12342 | Precio de venta propio en Mendoza (31 USD) y Perito Moreno ida y vuelta (269 USD) | PO, 24-12 04:12 UTC «actualiza los que xonsideres» | `src/tangol/lib/precio-venta.ts`, `src/tangol/lib/schemas.ts` | `src/tangol/lib/precio-venta.test.ts` | EN CURSO (falta publicar y correr el sync) |

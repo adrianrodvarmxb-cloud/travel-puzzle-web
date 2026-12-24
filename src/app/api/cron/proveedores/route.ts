@@ -12,6 +12,7 @@ import { tarifaDeps } from '@/proveedores/deps';
 import { aplicarVigentes } from '@/proveedores/tarifa';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
 import { correrEtapa } from '@/ops/lib/etapas';
+import { falloTotal } from '@/ops/lib/fallo-total';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +30,8 @@ export async function GET(request: Request) {
     if (esLlamadaResumenDiario(request.url)) {
         const errores: { etapa: string; error: string }[] = [];
         const resumenDiario = esHoraResumenDiario(hoy) && env.MILA_AVISOS_URL ? await correrEtapa("resumen-diario", () => mandarResumenDiario({ repo, borradores, consultas, avisar, destinos, hoy, traducir }), errores) : null;
+        // REQ-11996: si ningún envío salió, la llamada no termina en verde (sin números de teléfono en la respuesta).
+        if (resumenDiario && falloTotal(resumenDiario.enviados, resumenDiario.errores)) errores.push({ etapa: "resumen-diario", error: "no salió a ningún destino" });
         return NextResponse.json({ success: errores.length === 0, resumenDiario, errores });
     }
     // REQ-10693: sin `borrador` (bandeja apagada) la revisión no manda nada directo: lo reporta como detenido.

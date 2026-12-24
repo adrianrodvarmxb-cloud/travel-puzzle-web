@@ -11,7 +11,7 @@ import { edadPermitidaTexto, rangoEdad } from "./edad-permitida"; // REQ-11775
 import { cardDuration } from "@/tours/lib/experience-card";
 import { guideLanguageName } from "@/tours/lib/filters-copy";
 
-export type KeyFactId = "duracion" | "horarios" | "idiomas" | "cancelacion" | "minimo" | "temporada" | "dificultad" | "permitida" | "edades";
+export type KeyFactId = "duracion" | "horarios" | "idiomas" | "cancelacion" | "minimo" | "maximo" | "temporada" | "dificultad" | "permitida" | "edades";
 export interface KeyFactRow { id: KeyFactId; label: string; value: string }
 
 interface Copy {
@@ -22,32 +22,32 @@ interface Copy {
 }
 const COPY: Record<FichaLang, Copy> = {
   es: {
-    labels: { duracion: "Duración", horarios: "Hora de salida", idiomas: "Idioma del guía", cancelacion: "Cancelación", minimo: "Mínimo de personas", temporada: "Temporada", dificultad: "Esfuerzo físico", edades: "Edad de niño" },
+    labels: { duracion: "Duración", horarios: "Hora de salida", idiomas: "Idioma del guía", cancelacion: "Cancelación", minimo: "Mínimo de personas", maximo: "Máximo de personas", temporada: "Temporada", dificultad: "Esfuerzo físico", edades: "Edad de niño" },
     of: "de", people: (n) => `${n} ${n === 1 ? "persona" : "personas"}`,
     cancel: { h: (n) => `Gratis hasta ${n} h antes`, d: (n) => `Gratis hasta ${n} días antes` },
   },
   en: {
-    labels: { duracion: "Duration", horarios: "Departure time", idiomas: "Guide language", cancelacion: "Cancellation", minimo: "Minimum group", temporada: "Season", dificultad: "Physical effort", edades: "Child age" },
+    labels: { duracion: "Duration", horarios: "Departure time", idiomas: "Guide language", cancelacion: "Cancellation", minimo: "Minimum group", maximo: "Maximum group", temporada: "Season", dificultad: "Physical effort", edades: "Child age" },
     of: "of", people: (n) => `${n} ${n === 1 ? "person" : "people"}`,
     cancel: { h: (n) => `Free up to ${n} h before`, d: (n) => `Free up to ${n} days before` },
   },
   pt: {
-    labels: { duracion: "Duração", horarios: "Hora de saída", idiomas: "Idioma do guia", cancelacion: "Cancelamento", minimo: "Mínimo de pessoas", temporada: "Temporada", dificultad: "Esforço físico", edades: "Idade de criança" },
+    labels: { duracion: "Duração", horarios: "Hora de saída", idiomas: "Idioma do guia", cancelacion: "Cancelamento", minimo: "Mínimo de pessoas", maximo: "Máximo de pessoas", temporada: "Temporada", dificultad: "Esforço físico", edades: "Idade de criança" },
     of: "de", people: (n) => `${n} ${n === 1 ? "pessoa" : "pessoas"}`,
     cancel: { h: (n) => `Grátis até ${n} h antes`, d: (n) => `Grátis até ${n} dias antes` },
   },
   fr: {
-    labels: { duracion: "Durée", horarios: "Heure de départ", idiomas: "Langue du guide", cancelacion: "Annulation", minimo: "Minimum de personnes", temporada: "Saison", dificultad: "Effort physique", edades: "Âge enfant" },
+    labels: { duracion: "Durée", horarios: "Heure de départ", idiomas: "Langue du guide", cancelacion: "Annulation", minimo: "Minimum de personnes", maximo: "Maximum de personnes", temporada: "Saison", dificultad: "Effort physique", edades: "Âge enfant" },
     of: "sur", people: (n) => `${n} ${n === 1 ? "personne" : "personnes"}`,
     cancel: { h: (n) => `Gratuite jusqu’à ${n} h avant`, d: (n) => `Gratuite jusqu’à ${n} jours avant` },
   },
   de: {
-    labels: { duracion: "Dauer", horarios: "Abfahrtszeit", idiomas: "Sprache des Guides", cancelacion: "Stornierung", minimo: "Mindestteilnehmer", temporada: "Saison", dificultad: "Körperliche Anstrengung", edades: "Kinderalter" },
+    labels: { duracion: "Dauer", horarios: "Abfahrtszeit", idiomas: "Sprache des Guides", cancelacion: "Stornierung", minimo: "Mindestteilnehmer", maximo: "Höchstteilnehmer", temporada: "Saison", dificultad: "Körperliche Anstrengung", edades: "Kinderalter" },
     of: "von", people: (n) => `${n} ${n === 1 ? "Person" : "Personen"}`,
     cancel: { h: (n) => `Kostenlos bis ${n} h vorher`, d: (n) => `Kostenlos bis ${n} Tage vorher` },
   },
   it: {
-    labels: { duracion: "Durata", horarios: "Orario di partenza", idiomas: "Lingua della guida", cancelacion: "Cancellazione", minimo: "Minimo di persone", temporada: "Stagione", dificultad: "Sforzo fisico", edades: "Età bambino" },
+    labels: { duracion: "Durata", horarios: "Orario di partenza", idiomas: "Lingua della guida", cancelacion: "Cancellazione", minimo: "Minimo di persone", maximo: "Massimo di persone", temporada: "Stagione", dificultad: "Sforzo fisico", edades: "Età bambino" },
     of: "su", people: (n) => `${n} ${n === 1 ? "persona" : "persone"}`,
     cancel: { h: (n) => `Gratis fino a ${n} h prima`, d: (n) => `Gratis fino a ${n} giorni prima` },
   },
@@ -73,6 +73,7 @@ export function keyFactsRows(f: FichaKeyFacts, lang: FichaLang, extra: KeyFactsE
     idiomas: langs.length ? langs.join(", ") : null,
     cancelacion: cancelValue(extra.cancellationHours, c), // REQ-11065
     minimo: f.minPax && f.minPax > 0 ? c.people(f.minPax) : null, // REQ-10898
+    maximo: f.maxPax && f.maxPax > 0 ? c.people(f.maxPax) : null, // REQ-10916
     temporada: clean(f.season),
     dificultad: f.difficulty ? `${f.difficulty} ${c.of} 5` : null,
     permitida: permitida?.value ?? null, // REQ-11775
