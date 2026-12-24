@@ -1,5 +1,5 @@
 import { tramosReembolso } from "./tramos-reembolso"; // REQ-10915
-import { CANCELACION_TRAMOS_CORREGIDOS, POLITICA_POR_AGENCIA, NOTA_VER_POLITICA, colchonHoras, verPolitica } from "@/proveedores/lib/cancelacion-respaldo"; // REQ-11465
+import { CANCELACION_TRAMOS_CORREGIDOS, POLITICA_POR_AGENCIA, NOTA_VER_POLITICA, NOTA_VER_POLITICA_TRAD, colchonHoras, verPolitica } from "@/proveedores/lib/cancelacion-respaldo"; // REQ-11465
 
 /**
  * REQ-040: resumen de la política de cancelación de una ficha, para mostrarla antes de reservar
@@ -40,7 +40,8 @@ export function policyText(s: PolicySummary, c: { policyFreeHours: (h: number) =
 export function policyNote(p: Pick<CancellationPolicy, "note" | "noteEn">, lang: string): string | null {
   const es = p.note?.trim();
   if (!es) return null;
-  return lang === "es" ? es : (p.noteEn?.trim() || es);
+  if (lang === "es") return es;
+  return (es === NOTA_VER_POLITICA.note && NOTA_VER_POLITICA_TRAD[lang]) || p.noteEn?.trim() || es; // REQ-12349
 }
 
 /** REQ-11331: los renglones de la política en la ficha: con nota, la nota; si no, estándar, sin reembolso o los tramos (como antes). */

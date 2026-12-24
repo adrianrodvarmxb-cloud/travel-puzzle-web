@@ -64,6 +64,13 @@ export const NOTA_VER_POLITICA = {
   note: "La devolución depende de los servicios incluidos (vuelos, entradas o fechas especiales): el operador fija por escrito el monto para tu reserva.",
   noteEn: "Your refund depends on the services included (flights, tickets or special dates): the operator sets the amount for your booking in writing.",
 } as const;
+/** REQ-12349: la misma nota en los otros idiomas en que se vende. */
+export const NOTA_VER_POLITICA_TRAD: Readonly<Record<string, string>> = {
+  pt: "O reembolso depende dos serviços incluídos (voos, ingressos ou datas especiais): o operador define por escrito o valor para a sua reserva.",
+  fr: "Le remboursement dépend des services inclus (vols, billets d'entrée ou dates spéciales) : l'opérateur fixe par écrit le montant pour votre réservation.",
+  de: "Die Erstattung hängt von den enthaltenen Leistungen ab (Flüge, Eintrittskarten oder besondere Termine): Der Veranstalter legt den Betrag für Ihre Buchung schriftlich fest.",
+  it: "Il rimborso dipende dai servizi inclusi (voli, biglietti o date speciali): l'operatore stabilisce per iscritto l'importo per la tua prenotazione.",
+};
 
 // REQ-11465
 export const verPolitica = (tripId: string): boolean => tripId in CANCELACION_VER_POLITICA;
