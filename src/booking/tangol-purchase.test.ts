@@ -176,3 +176,12 @@ describe("REQ-11775: el servidor tampoco cobra a un menor fuera de la edad permi
     expect(await con("2008-12-02")).toMatchObject({ ok: true }); // cumple 18 ese día
   });
 });
+
+describe("REQ-12333: precio por grupo de Tangol", () => {
+  it("REQ-12333: no se retiene nada aunque se envíe el formulario directo", async () => {
+    const { d, saved } = deps({ findTour: async () => ({ id: "tour_g", slug: "tour-ejemplo", title: "Traslado", externalId: 9974, ages: { childFrom: 3, childTo: 11 } }) });
+    expect(await startTangolPurchase(input, 150, d)).toEqual({ ok: false, code: "disabled" });
+    expect(saved).toHaveLength(0);
+    expect(d.createHold).not.toHaveBeenCalled();
+  });
+});
