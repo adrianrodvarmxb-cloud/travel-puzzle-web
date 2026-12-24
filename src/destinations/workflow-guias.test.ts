@@ -1,3 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -33,5 +37,28 @@ describe("gate G5", () => {
     const gate = readFileSync("docs/gates-blog-diario-2026-11-06.md", "utf8");
     expect(gate).toMatch(/\| G5\.1 \|[^\n]*5 guías por día[^\n]*\[x\] PO, 7 nov 2026, 07:50/);
     expect(wf).toContain("Arreglo JSON con 1 a 5 guías");
+  });
+});
+
+describe("aviso cuando la publicación falla", () => {
+  it("REQ-12346: guías y blog no dicen «sin fusionar» ni «NO PUBLICADO» si el PR ya se fusionó", () => {
+    for (const nombre of ["guias-ciudad", "blog-diario"]) {
+    const yml = readFileSync(`.github/workflows/${nombre}.yml`, "utf8");
+    const paso = yml.slice(yml.indexOf("- name: Dejar el motivo en un issue"));
+    const guion = paso.slice(paso.indexOf("run: |") + 6, paso.indexOf('gh api "repos/$REPO/labels"'));
+    const aviso = (sha: string) => {
+      const tmp = mkdtempSync(join(tmpdir(), "aviso-"));
+      const b = join(tmp, nombre === "blog-diario" ? "blog" : "guias");
+      mkdirSync(b);
+      writeFileSync(join(b, "pr"), "1803");
+      execFileSync("bash", ["-euc", guion.replace("${{ steps.merge.outputs.sha }}", sha).replace(/\$\{\{[^}]*\}\}/g, "x")], { env: { ...process.env, RUNNER_TEMP: tmp } });
+      return readFileSync(join(b, "issue.md"), "utf8");
+    };
+    expect(aviso("")).toContain("**NO PUBLICADO**");
+    expect(aviso("")).toContain("PR sin fusionar: #1803");
+    expect(aviso("bb117eb")).toContain("**FUSIONADO, PUBLICACIÓN SIN CONFIRMAR**");
+    expect(aviso("bb117eb")).toContain("PR ya fusionado: #1803");
+    expect(aviso("bb117eb")).not.toMatch(/sin fusionar|NO PUBLICADO/);
+    }
   });
 });

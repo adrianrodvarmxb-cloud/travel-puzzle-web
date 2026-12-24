@@ -282,7 +282,10 @@ jobs:
           motivo=$(cat "$B/motivo" 2>/dev/null || echo "- ver el registro de la corrida")
           pr=$(cat "$B/pr" 2>/dev/null || echo "")
           run="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          printf '%s\n' "**NO PUBLICADO** — $(date -u +%Y-%m-%d) (UTC)" "" "Paso que falló: $paso" "" "Motivo:" "$motivo" "" "${pr:+PR sin fusionar: #$pr}" "Corrida: $run" > "$B/issue.md"
+          # REQ-12346: con el merge hecho, un deploy caído no es «sin fusionar»: el siguiente de main incluye el contenido.
+          titulo="NO PUBLICADO"; estado="sin fusionar"
+          if [ -n "${{ steps.merge.outputs.sha }}" ]; then titulo="FUSIONADO, PUBLICACIÓN SIN CONFIRMAR"; estado="ya fusionado"; motivo="$motivo"$'\n'"- No relanzar esta corrida: el siguiente deploy de main lo incluye; revisar la página. Las redes no se lanzaron."; fi
+          printf '%s\n' "**$titulo** — $(date -u +%Y-%m-%d) (UTC)" "" "Paso que falló: $paso" "" "Motivo:" "$motivo" "" "${pr:+PR $estado: #$pr}" "Corrida: $run" > "$B/issue.md"
           gh api "repos/$REPO/labels" -f name=blog-diario -f color=d93f0b -f description="Avisos del blog diario" > /dev/null 2>&1 || true
           n=$(gh api "repos/$REPO/issues?state=open&labels=blog-diario&per_page=1" --jq '.[0].number // empty')
           if [ -n "$n" ]; then
