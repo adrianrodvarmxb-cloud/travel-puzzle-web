@@ -1,0 +1,81 @@
+{
+  "pais": "tr",
+  "ciudad": "estambul",
+  "nombre": "Estambul",
+  "targetTerm": "guia de viaje de estambul",
+  "titulo": "Guía de viaje de Estambul: Santa Sofía, Topkapi y Bósforo",
+  "publishedAt": "2026-12-24",
+  "author": "editorial",
+  "origen": "agente-diario",
+  "enBreve": "Para una primera visita a Estambul, dedica un día a la ciudad vieja con Santa Sofía y el palacio de Topkapi, y otro al Bósforo. Topkapi cierra los martes, según [Advantour](https://www.advantour.com/turkey/istanbul/topkapi-palace.htm), y Santa Sofía limita las visitas los viernes, así que conviene acomodar esos dos días antes de reservar.",
+  "sections": [
+    {
+      "h2": "¿Cuánto cuesta entrar a Santa Sofía y en qué horario?",
+      "answer": "Los visitantes extranjeros pagan 25 euros por la galería superior, con los mosaicos, según [HagiaSophia.com](https://www.hagiasophia.com/hagia-sophia-entrance-fee).",
+      "body": [
+        "La misma [página](https://www.hagiasophia.com/hagia-sophia-entrance-fee) indica que el recorrido abre de 9:00 a 19:30 y que los viernes se cierra a turistas de 12:30 a 14:30 por la oración. Ese sitio aclara que no es la taquilla oficial, así que confirma en la entrada antes de pagar."
+      ]
+    },
+    {
+      "h2": "¿Cuándo se puede visitar el palacio de Topkapi?",
+      "answer": "Abre de 9:00 a 18:00 y cierra los martes y el primer día de la fiesta del fin del Ramadán, según [Advantour](https://www.advantour.com/turkey/istanbul/topkapi-palace.htm).",
+      "body": [
+        "Las taquillas atienden de 9:00 a 17:00 y el boleto que describe [Advantour](https://www.advantour.com/turkey/istanbul/topkapi-palace.htm) incluye el harén y la iglesia de Santa Irene. El precio en liras cambia con frecuencia, por lo que conviene revisarlo el día de la visita. Se llega en el tranvía T1 hasta Sultanahmet y después se camina."
+      ]
+    },
+    {
+      "h2": "¿Cómo vestir y qué evitar en la ciudad vieja?",
+      "answer": "Para entrar a mezquitas lleva hombros y rodillas cubiertos; las mujeres también el cabello. Usa calzado cómodo y fácil de quitar.",
+      "body": [
+        "En Santa Sofía tampoco conviene cargar maletas grandes, porque el recorrido no tiene guardarropa, advierte [HagiaSophia.com](https://www.hagiasophia.com/hagia-sophia-entrance-fee). Lleva una botella de agua y deja margen para las filas de seguridad en las horas de mayor afluencia."
+      ]
+    },
+    {
+      "h2": "¿Qué experiencias reservar en Estambul?",
+      "answer": "Primero las que tienen costo: el crucero por el Cuerno de Oro y el Bósforo, la visita guiada por las calles secretas y la excursión de un día a Bursa.",
+      "body": [
+        "Las encuentras en la [página de experiencias en Estambul](/destinos/tr/estambul), junto con talleres de azulejos, ceremonias de derviches y recorridos autoguiados. Después están los free tours: apartar lugar no cuesta y al terminar decides cuánto darle al guía.",
+        "Si vas a seguir por el país, revisa las [experiencias en Turquía](/destinos/tr). Con pocos días, reserva primero el crucero y la visita guiada, y deja una tarde libre para recorrer los barrios a pie."
+      ]
+    }
+  ],
+  "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 24 de diciembre de 2026) y del catálogo del sitio.",
+  "en": {
+    "nombre": "Istanbul",
+    "targetTerm": "istanbul travel guide",
+    "titulo": "Istanbul travel guide: Hagia Sophia, Topkapi, Bosphorus",
+    "enBreve": "For a first visit to Istanbul, spend one day in the old city with Hagia Sophia and Topkapi Palace, and another on the Bosphorus. Topkapi closes on Tuesdays, according to [Advantour](https://www.advantour.com/turkey/istanbul/topkapi-palace.htm), and Hagia Sophia limits visits on Fridays, so plan around those two days before booking.",
+    "sections": [
+      {
+        "h2": "How much is Hagia Sophia and what are the visiting hours?",
+        "answer": "Foreign visitors pay 25 euros for the upper gallery with the mosaics, according to [HagiaSophia.com](https://www.hagiasophia.com/hagia-sophia-entrance-fee).",
+        "body": [
+          "The same [page](https://www.hagiasophia.com/hagia-sophia-entrance-fee) says the visitor route opens from 9:00 to 19:30 and closes to tourists on Fridays from 12:30 to 14:30 for prayer. That site states it is not the official ticket office, so confirm at the entrance before paying."
+        ]
+      },
+      {
+        "h2": "When can you visit Topkapi Palace?",
+        "answer": "It opens from 9:00 to 18:00 and closes on Tuesdays and the first day of the holiday that ends Ramadan, according to [Advantour](https://www.advantour.com/turkey/istanbul/topkapi-palace.htm).",
+        "body": [
+          "Ticket offices run from 9:00 to 17:00 and the ticket described by [Advantour](https://www.advantour.com/turkey/istanbul/topkapi-palace.htm) includes the Harem and Hagia Irene. The price in lira changes often, so check it on the day of your visit. Take the T1 tram to Sultanahmet and walk from there."
+        ]
+      },
+      {
+        "h2": "What should you wear and avoid in the old city?",
+        "answer": "Cover shoulders and knees to enter mosques; women also cover their hair. Wear comfortable shoes that are easy to take off.",
+        "body": [
+          "Avoid carrying large bags to Hagia Sophia, because the route has no cloakroom, warns [HagiaSophia.com](https://www.hagiasophia.com/hagia-sophia-entrance-fee). Bring a water bottle and leave time for security queues at busy hours."
+        ]
+      },
+      {
+        "h2": "Which experiences should you book in Istanbul?",
+        "answer": "Paid ones first: the Golden Horn and Bosphorus cruise, the guided walk through hidden streets and the day trip to Bursa.",
+        "body": [
+          "You will find them on the [Istanbul experiences page](/destinos/tr/estambul), along with tile workshops, dervish ceremonies and self-guided routes. Then come the free tours: booking costs nothing and at the end you decide what to give your guide.",
+          "If you are continuing through the country, see the [experiences in Turkey](/destinos/tr). With few days, book the cruise and the guided walk first, and keep an afternoon free to explore the neighborhoods on foot."
+        ]
+      }
+    ],
+    "comoLoSabemos": "The Travel Puzzle editorial team wrote it with the help of AI, based on the linked public sources (checked on December 24, 2026) and the site's catalog."
+  }
+}
