@@ -5,6 +5,7 @@
  * Reglas firmadas que aplica: nota oculta (decisión 18), operador discreto (38), una sola cancelación (34),
  * dificultad 1–5 (12), marca blanca (REQ-10540: sin teléfonos ni correos), nada inventado (dato ausente → null/[]).
  */
+import { horaSalida } from "@/tangol/lib/hora"; // REQ-12392
 import { cupoDelGrupo } from "@/tangol/lib/por-grupo";
 import { idiomasSegunIncluye, sinGuiaEnEspanol, tituloCorregido } from "../lib/promesas"; // REQ-11969, REQ-11970
 import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
@@ -84,7 +85,8 @@ export function tangolToFicha(i: TangolInput): FichaModel {
   const title = normalizeProviderTitle(htmlToText(i.translation.title)); // REQ-10995 (pedido de ficha D1)
   const sinPrecio: FichaOption[] = opts
     .filter((o) => typeof o.code === "string" || typeof o.code === "number")
-    .map((o) => ({ id: String(o.code), name: typeof o.startTime === "string" ? `${title} · ${o.startTime}` : title, price: null, transferIncluded: null, startTime: typeof o.startTime === "string" ? o.startTime : null }));
+    .map((o) => ({ o, hora: typeof o.startTime === "string" ? horaSalida(o.startTime) : null }))
+    .map(({ o, hora }) => ({ id: String(o.code), name: hora ? `${title} · ${hora}` : title, price: null, transferIncluded: null, startTime: hora }));
   // REQ-10944: precio público y traslado de cada opción desde `TourOption`; sin filas, igual que antes.
   const options: FichaOption[] = i.optionRecords?.length ? optionsWithRecords(sinPrecio, i.optionRecords, title) : sinPrecio;
   const starts = [...new Set(options.map((o) => o.startTime).filter((s): s is string => !!s))].sort(); // REQ-11065: «HH:MM» en orden
@@ -93,6 +95,8 @@ export function tangolToFicha(i: TangolInput): FichaModel {
   const price = num(r.priceValue);
   const partido = (r.providerId ?? "").trim().toLowerCase() === TANGOL_PARTIDOS; // REQ-11173
   const cupo = cupoDelGrupo(Number(r.externalId)); // REQ-12334
+  // REQ-12348: en un tour por grupo cada opción se cobra una vez («en total»: el PO dijo que «por grupo» no se entiende); el cupo solo se dice en la del precio verificado.
+  const opciones = cupo ? options.map((o) => (o.price ? { ...o, price: { ...o.price, ...(o.price.amount === price ? { per: "group" as const, upTo: cupo } : { per: "total" as const }) } } : o)) : options;
   // REQ-11835: la nota del proveedor y las 24 h del acuerdo cuentan junto con las horas de la API; vale lo más estricto. Los partidos tienen su propia regla.
   const nota = partido ? null : politicaTangol(Number(r.externalId));
   const plazo = singleCancellation({ structuredHours: opts.map((o) => (partido ? num(o.hoursCancelation) : plazoTangol(Number(r.externalId), num(o.hoursCancelation)))), text: r.cancellationPolicy });
@@ -134,9 +138,9 @@ export function tangolToFicha(i: TangolInput): FichaModel {
       : { kind: "none", title: meetingTitle },
     meetingText: multilineText(r.meetingPoint?.title), // REQ-11071 (pedido de ficha C3)
     price: price !== null && price > 0 && r.priceCurrency ? { amount: price, currency: r.priceCurrency, per: cupo ? "group" : "person", ...(cupo ? { upTo: cupo } : {}) } : null, // REQ-12334
-    options: options.length > 1 ? options : [],
+    options: opciones.length > 1 ? opciones : [],
     // REQ-10881 (ola 12): el traslado como adicional, solo cuando las opciones traen precio y dato de traslado (REQ-10944: desde `TourOption`).
-    addons: [transferAddonFromOptions(options, i.lang)].filter((a): a is NonNullable<typeof a> => a !== null),
+    addons: [transferAddonFromOptions(opciones, i.lang)].filter((a): a is NonNullable<typeof a> => a !== null),
     whatToBring: htmlToLines(r.whatToBring),
     visa: visaPorPaises([i.country.code], i.lang), // REQ-11473: requisitos por país (pasaporte mexicano), con fuente
     requirements: effortLine(htmlToLines(r.physicalRequirements), i.lang), // REQ-10996 (pedido de ficha D4)
