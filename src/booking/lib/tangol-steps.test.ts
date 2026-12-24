@@ -216,4 +216,25 @@ describe("REQ-11324: los pasos de /reservar muestran pesos finales (REQ-11211, o
     const m = tangolSteps({ ...base, rates: conUno, fx, query: { fecha: "2026-12-02", opcion: "B", adultos: "1", ninos: "0", bebes: "0" } });
     expect(m.quoteView?.total).toBe("MXN $2,287");
   });
+
+  it("REQ-11835: un tour no reembolsable lleva su política escrita a los pasos de compra; con plazo, no hace falta", () => {
+    expect(tangolSteps({ ...base, query: {}, cancelHours: null, cancelText: "Sin reembolso." }).cancelText).toBe("Sin reembolso.");
+    expect(tangolSteps({ ...base, query: {} }).cancelText).toBeNull();
+  });
+});
+
+describe("REQ-11775: la edad permitida del proveedor manda sobre la tarifa de niño", () => {
+  const query = { fecha: "2026-12-02", opcion: "A", adultos: "1", ninos: "1", bebes: "0" };
+  it("REQ-11775: con 18 a 50 años no se ofrecen niños ni bebés aunque haya tarifa, y no se avanza con uno en el enlace", () => {
+    const t = tangolSteps({ ...base, ages: null, allowedAge: { min: 18, max: 50 }, query });
+    expect(t).toMatchObject({ childrenOffered: false, infantsOffered: false, nextHref: null, allowedAge: { min: 18, max: 50 } });
+    expect(t.quote).toMatchObject({ ok: false, reason: "no-children" });
+    expect(t.adultsOnlyHref).toBe("/reservar/tour-ejemplo?paso=people&fecha=2026-12-02&opcion=A&adultos=1&ninos=0&bebes=0");
+  });
+  it("REQ-11775: desde 8 años con tarifa de 8 a 11: niños sí, bebés no; sin edad permitida, igual que antes", () => {
+    const t = tangolSteps({ ...base, ages: { childFrom: 8, childTo: 11 }, allowedAge: { min: 8, max: null }, query });
+    expect(t).toMatchObject({ childrenOffered: true, infantsOffered: false, adultsOnlyHref: null });
+    expect(t.nextHref).not.toBeNull();
+    expect(tangolSteps({ ...base, query })).toMatchObject({ childrenOffered: true, infantsOffered: true, allowedAge: null });
+  });
 });
