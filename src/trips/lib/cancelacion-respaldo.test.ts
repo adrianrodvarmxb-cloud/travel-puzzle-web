@@ -1,6 +1,8 @@
 import { ALTA_PROVEEDORES } from "@/proveedores/lib/publicacion";
 import { describe, expect, it } from "vitest";
-import { politicaConRespaldo, policySummary, policyText } from "./cancel-policy";
+import { politicaConRespaldo, policyNote, policySummary, policyText } from "./cancel-policy";
+import { politicaEnTexto } from "@/reservas-proveedor/lib/voucher";
+import { fichaCancellation } from "@/ficha/adapters/trip";
 import { tripCopy } from "./copy";
 import { hoursFromPolicyText } from "@/ficha/lib/cancellation";
 
@@ -41,5 +43,18 @@ describe("REQ-11465: Big Bus (PO, 16-12-2026: «Gratis hasta 24 h»)", () => {
     expect(tag(politicaConRespaldo({ type: "none", tiers: [] }, { tripId: "bbt-nyc", agencyId: "ag-bbt" }))).toBe("Cancelación gratuita hasta 24 h antes");
     // Id real de Big Bus en producción (registro de publicación), no el del archivo de carga
     expect(tag(politicaConRespaldo({ type: "none", tiers: [] }, { tripId: "bbt-au-m01-029", agencyId: proveedorBigBus() }))).toBe("Cancelación gratuita hasta 24 h antes");
+  });
+});
+
+describe("REQ-12349: la cancelación «según los servicios» sale en el idioma del cliente", () => {
+  it("REQ-12349: comprobante y ficha la dicen en los 6 idiomas, sin caer al inglés ni al español", () => {
+    const pol = politicaConRespaldo(EXOTIC, { tripId: "exe-tob9", agencyId: "ag-exe" });
+    const idiomas = ["es", "en", "pt", "fr", "de", "it"] as const;
+    const comprobante = idiomas.map((l) => politicaEnTexto(pol, l).join(" "));
+    const ficha = idiomas.map((l) => fichaCancellation(EXOTIC, l, { tripId: "exe-tob9", agencyId: "ag-exe" })!.text);
+    expect(new Set(comprobante).size).toBe(6);
+    expect(new Set(ficha).size).toBe(6);
+    expect(comprobante[2]).toMatch(/^O reembolso depende/);
+    expect(policyNote({ note: "Nota propia", noteEn: "Own note" }, "fr")).toBe("Own note");
   });
 });
