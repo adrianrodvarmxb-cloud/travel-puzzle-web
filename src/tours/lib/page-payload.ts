@@ -37,6 +37,7 @@ export interface ToursPagePayload<R> {
   data: R[];
   pagination?: unknown;
   facets?: unknown;
+  busqueda?: string; // REQ-11825
   priceLabels?: unknown;
   cardFormats?: unknown;
   cardHrefs?: unknown;

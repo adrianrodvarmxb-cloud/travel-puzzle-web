@@ -7,6 +7,7 @@ import { hubLocaleMetadata } from '@/i18n/metadata';
 import { OG_IMAGES } from '@/seo/lib/meta';
 import type { TourFilters } from '@/lib/db/repositories/tour-repository';
 import type { PaginationParams } from '@/lib/db/pagination';
+import { paginaCanonica } from '@/tours/lib/pagina-canonica';
 import { parseSort, sortToPagination } from '@/tours/lib/sort';
 import { parseExtraFilters } from '@/tours/lib/extra-filters';
 import { parseDurationRange } from '@/tours/lib/duration';
@@ -30,6 +31,7 @@ import { withFinalTripPath } from '@/tours/lib/card-sources';
 import { getDestinations, getDestinationsIn, primeraPiezaOn, siteUrl } from '@/destinations/server';
 import { redirect } from 'next/navigation';
 import { localizePath } from '@/i18n/lib/path';
+import { BUS_HREF, soloBus } from '@/search/lib/bus-turistico';
 import { paginaExacta } from '@/search/lib/pagina-destino'; // REQ-11759
 import { transformDBToursToUITours } from '@/lib/db/tour-transformer';
 import type { TourWithRelations } from '@/lib/db/repositories/tour-repository';
@@ -44,9 +46,16 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const lang = await getRouteLanguage();
   const title = catalogTitle(lang);
   const description = catalogDescription(lang); // REQ-11563
-  const r = toursRobots(toQuery(await searchParams), taxonomyOn());
+  const q = toQuery(await searchParams);
+  const r = toursRobots(q, taxonomyOn());
   // REQ-660 REQ-661 REQ-670 (Gate 3): con LOCALE_URLS_ENABLED, canonical del idioma y hreflang; con filtro, noindex y sin hreflang.
   const loc = await hubLocaleMetadata('/tours', { filtered: !!r.robots });
+  // REQ-12001: la página 2 en adelante se canoniza a sí misma (Google: no usar la primera como canonical de las demás).
+  const pagina = r.robots ? null : paginaCanonica(q);
+  if (loc && pagina) {
+    const url = `${loc.meta.alternates?.canonical}?page=${pagina}`;
+    return { title: { absolute: title }, description, ...loc.meta, alternates: { canonical: url }, openGraph: { title, description, ...loc.meta.openGraph, url } };
+  }
   if (loc) return { title: { absolute: title }, description, ...loc.meta, openGraph: { title, description, ...loc.meta.openGraph } };
   return { title: { absolute: title }, description, openGraph: { title, description, images: OG_IMAGES /* REQ-11014 */ }, ...(r.robots ? { robots: r.robots, alternates: { canonical: r.canonical } } : {}) };
 }
@@ -75,6 +84,7 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
   // REQ-11759: buscar solo «París» o «Torre Eiffel» abre su página, desde cualquier buscador del sitio; con filtros, la lista de siempre.
   if (params.search && Object.keys(params).length === 1) {
     const { locked } = await routeLanguageState();
+    if (soloBus(params.search)) redirect(locked ? localizePath(BUS_HREF, language) : BUS_HREF); // REQ-11826
     const destino = await Promise.all([getDestinations(), getDestinationsIn(language)]).then((t) => paginaExacta(t, params.search!)).catch((e) => { console.error('[tours] página del destino:', (e as Error).message); return null; });
     if (destino) redirect(locked ? localizePath(destino, language) : destino);
   }
@@ -169,7 +179,7 @@ export default async function ToursPage({ searchParams }: ToursPageProps) {
       // REQ-10979: compactos, con tabla de textos repetidos (el JSON-LD de arriba usa las tarjetas completas).
       // REQ-11307: ya no viajan los 246 en el HTML: solo las 24 tarjetas visibles y los conteos; la lista completa
       // la pide el navegador después (/api/tours/viajes); antes viajaba completa en `ownTripsCompact`.
-      ownTripsFirstPaint={ownTripsFirstPaint(ownTrips, ownTripsQueryFromParams(toQuery(params), { countryCodeById, today, taxonomy }))}
+      ownTripsFirstPaint={ownTripsFirstPaint(ownTrips, { ...ownTripsQueryFromParams(toQuery(params), { countryCodeById, today, taxonomy }), search: (toursData as { busqueda?: string } | null)?.busqueda ?? params.search /* REQ-11825 */ })}
       countryCodeById={countryCodeById}
       today={today}
       showDepartures={process.env.DEPARTURE_FILTERS_ENABLED === 'true'}

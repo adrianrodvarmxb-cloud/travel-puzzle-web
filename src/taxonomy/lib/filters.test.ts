@@ -87,3 +87,12 @@ describe("REQ-269 chip de pieza-libre = «Pieza libre» (PO 6-11 10:43)", () => 
     expect(FORMATO_LABEL["pieza-libre"]).toMatchObject({ es: t.termino_es, en: t.termino_en });
   });
 });
+
+describe("REQ-416: etiquetas del diccionario en los seis idiomas", () => {
+  it("REQ-416: cada formato tiene nombre en es, en, pt, fr, de e it, con los términos mexicanos en español", () => {
+    for (const f of FORMATOS_FILTRO) for (const l of ["es", "en", "pt", "fr", "de", "it"] as const) expect(FORMATO_LABEL[f][l], `${f} ${l}`).toBeTruthy();
+    expect(formatoLabel("entradas", "es")).toBe("Boletos y entradas");
+    expect(formatoLabel("excursion-dia", "es")).toBe("Excursión de un día");
+    for (const l of ["en", "pt", "fr", "de", "it"]) expect(formatoLabel("excursion-dia", l)).not.toBe("Excursión de un día");
+  });
+});

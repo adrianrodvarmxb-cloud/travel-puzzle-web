@@ -116,6 +116,8 @@ export interface FichaCancellation {
   tag?: string | null;
   /** REQ-10915: los tramos de reembolso del producto, ya en el idioma de la ficha. Opcional. */
   tiers?: { plazo: string; reembolso: string }[];
+  /** REQ-12393: excepción del acuerdo, ya en el idioma de la ficha. */
+  excepcion?: string;
 }
 
 export interface FichaItineraryDay { day: number; title: string | null; text: string }

@@ -77,3 +77,21 @@ export const NOTA_VER_POLITICA_TRAD: Readonly<Record<string, string>> = {
 
 // REQ-11465
 export const verPolitica = (tripId: string): boolean => tripId in CANCELACION_VER_POLITICA;
+
+/**
+ * REQ-12393: excepción del acuerdo que no cabe en los tramos y va junto a ellos. Fantástica China (Tour Regular): con más de
+ * 45 días no hay cargo, salvo que la factura fije un pago anterior; ahí se cobra solo lo que el operador no recupere.
+ */
+export const EXCEPCION_POR_AGENCIA: Readonly<Record<string, { texto: Readonly<Record<string, string>>; fuente: string }>> = {
+  "ag-fch": {
+    fuente: "Acuerdo Fantástica China v6 firmado, cl. 4.1 y 4.6",
+    texto: {
+      es: "Excepción: si tu reserva exige un pago anticipado al operador (hoteles de alta gama, vuelos muy solicitados o temporada alta), puede haber un cargo aunque canceles con más de 45 días. Es solo lo que el operador no pueda recuperar, con comprobante.",
+      en: "Exception: if your booking requires an advance payment to the operator (high-end hotels, high-demand flights or peak season), a charge may apply even if you cancel more than 45 days ahead. It covers only what the operator cannot recover, with proof.",
+      pt: "Exceção: se a sua reserva exigir um pagamento antecipado ao operador (hotéis de alto padrão, voos muito procurados ou alta temporada), pode haver uma cobrança mesmo que você cancele com mais de 45 dias. É só o que o operador não conseguir recuperar, com comprovante.",
+      fr: "Exception : si votre réservation exige un paiement anticipé à l'opérateur (hôtels haut de gamme, vols très demandés ou haute saison), des frais peuvent s'appliquer même si vous annulez plus de 45 jours avant. Ils couvrent uniquement ce que l'opérateur ne peut pas récupérer, justificatif à l'appui.",
+      de: "Ausnahme: Verlangt Ihre Buchung eine Vorauszahlung an den Veranstalter (gehobene Hotels, stark gefragte Flüge oder Hochsaison), können auch bei einer Stornierung mehr als 45 Tage vorher Kosten anfallen. Berechnet wird nur, was der Veranstalter nicht zurückerhält, mit Nachweis.",
+      it: "Eccezione: se la tua prenotazione richiede un pagamento anticipato all'operatore (hotel di alta gamma, voli molto richiesti o alta stagione), può esserci un addebito anche se cancelli con più di 45 giorni di anticipo. Copre solo ciò che l'operatore non può recuperare, con ricevuta.",
+    },
+  },
+};

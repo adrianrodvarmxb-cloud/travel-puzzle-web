@@ -7,13 +7,18 @@ const card = { href: '/blog/colombia/x', pillar: 'Colombia', title: 'T', summary
 
 describe('FromBlog (REQ-11268)', () => {
   it('REQ-11268: sin artículos no pinta nada', () => {
-    expect(renderToStaticMarkup(createElement(FromBlog, { cards: [], guide: null, lang: 'es' }))).toBe('');
+    expect(renderToStaticMarkup(createElement(FromBlog, { cards: [], guides: [], lang: 'es' }))).toBe('');
   });
   it('REQ-11268 + REQ-1564: imágenes en lazy, guía del pilar y enlace a todos los artículos', () => {
-    const html = renderToStaticMarkup(createElement(FromBlog, { cards: [card], guide: { href: '/blog/colombia', label: 'Viajar a Colombia desde México' }, lang: 'es' }));
+    const html = renderToStaticMarkup(createElement(FromBlog, { cards: [card], guides: [{ href: "/blog/colombia", label: "Viajar a Colombia desde México" }], lang: 'es' }));
     expect(html).toContain('loading="lazy"');
     expect(html).toContain('Del blog');
     expect(html).toContain('href="/blog/colombia"');
     expect(html).toContain('href="/blog"');
+  });
+
+  it('REQ-11954: sin artículos pero con guía pilar, enlaza la guía; varias guías, todas', () => {
+    const html = renderToStaticMarkup(createElement(FromBlog, { cards: [], guides: [{ href: '/blog/peru', label: 'Perú' }, { href: '/blog/chile', label: 'Chile' }], lang: 'es' }));
+    for (const h of ['/blog/peru', '/blog/chile']) expect(html).toContain(`href="${h}"`);
   });
 });
