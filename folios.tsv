@@ -10500,3 +10500,4 @@ REQ-12392	local/carrito-tangol-personas	2026-12-24 10:41	tangol: no mostrar 00:0
 REQ-12393	local/fantastica-pago-anticipado	2026-12-24 17:40	Fantástica: pago anticipado en cancelación (cl. 4.1)
 REQ-12394	local/conector-2	2026-12-24 17:44	Inscribir el conector en los directorios de Claude y ChatGPT
 REQ-12395	local/conector-3	2026-12-24 18:01	Aviso de privacidad: consultas desde ChatGPT y Claude
+REQ-12396	local/conector-3	2026-12-24 18:07	Conector en Google, registro MCP, Meta, Alexa+ y Copilot
