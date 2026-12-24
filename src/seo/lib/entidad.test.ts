@@ -52,6 +52,11 @@ describe("REQ-11270: una sola entidad de negocio con founder y personas con @id 
     for (const ref of orgs[0].founder as { "@id": string }[]) expect(ids(g)).toContain(ref["@id"]);
   });
 
+  it("REQ-11841: el LinkedIn de Adri va en su ficha y el de Claudia no, sin su OK", () => {
+    expect(personLd(site, AUTHORS.adrian)).toMatchObject({ sameAs: ["https://www.linkedin.com/in/adrianrodvar/"] });
+    expect(personLd(site, AUTHORS.claudia)).not.toHaveProperty("sameAs");
+  });
+
   it("REQ-11270: la Organization del layout lleva el contactPoint que antes repetían /nosotros y /contacto", () => {
     const o = siteOrganizationLd(site, socials, { whatsapp: "5215512345678", email: "hola@travelpuzzle.com.mx" });
     expect(o).toMatchObject({ "@id": ORG, contactPoint: { "@type": "ContactPoint", telephone: "+5215512345678", email: "hola@travelpuzzle.com.mx" } });
