@@ -152,7 +152,7 @@ describe("REQ-1636: aviso integral v2", () => {
   it("REQ-1636: lista a los proveedores que tratan datos por cuenta de Travel Puzzle", () => {
     expect(PRIVACIDAD_INTEGRAL).toContain("## Proveedores que tratan datos por cuenta de Travel Puzzle");
     for (const s of ["Stripe", "Cloudflare", "Resend", "Google"]) expect(PRIVACIDAD_INTEGRAL).toContain(s);
-    expect(PRIVACIDAD_INTEGRAL).toMatch(/nunca guardamos el número completo de su tarjeta/);
+    expect(PRIVACIDAD_INTEGRAL).toMatch(/[Nn]unca guardamos el número completo de su tarjeta/);
   });
 });
 

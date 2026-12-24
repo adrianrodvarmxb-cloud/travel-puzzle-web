@@ -1,3 +1,4 @@
+import { pagoCopy } from '@/cart/lib/pago-copy';
 import { longDayIn } from '@/cart/lib/copy'; // REQ-11748
 import { GRUPO_COPY } from '@/booking/lib/grupo-copy';
 import { cancellationSummary } from '@/ficha/lib/cancellation';
@@ -107,6 +108,7 @@ export function TangolDetailsBody({ page, lang }: FlowStepBodyProps) {
         </ul>
         <p className="mt-3 flex justify-between text-lg font-bold"><span>{c.total}</span><span>{v?.total ?? `${m.summary.currency ?? ''} ${m.summary.total}`.trim()}</span></p>
         {v?.note && <p className="mt-1 text-xs text-white/70">{v.note}</p>}
+        {v?.final && <p className="mt-1 text-sm text-white/80">{pagoCopy(lang).enPesos /* REQ-11619 */}</p>}
         {page.tangol?.group && <p data-grupo="" className="mt-2 text-sm font-semibold text-white">{GRUPO_COPY[lang].nota(page.tangol.group)}</p> /* REQ-12334 */}
         <p className="mt-2 text-xs text-white/70">{c.operator}</p>
         {politica && <p data-cancelacion className="mt-2 text-sm text-white/80">{politica}{limite && <span data-limite-cancelacion className="block font-semibold text-white">{limite}</span>}</p>}{/* REQ-11725: la misma frase que la ficha */}
